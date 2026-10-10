@@ -343,18 +343,17 @@ prefix is an error; another stored moment is never substituted.
 
 ### A run directory
 
-`meta.json` (run format 16, seed, content and battle fingerprints, code identity,
+`meta.json` (run format 19, seed, content and battle fingerprints, code identity,
 players, day cap, end reason, final hash, elapsed time, optional profile, and `floors`: each
 floor completed, in the order they fell, with its number, its boss, the minute
 and day the boss fell and the hash of the world stored for that minute),
-`content.pack`, `battle.pack`, `battle-text.pack`, `codex.pack`, `telling.pack` (the words the
-run is told in, bound to `content.pack` by its fingerprint and outside it), `snapshots/` (`d000.bin` and
+`release/` (the complete immutable artifact: manifest, build recipe, effective
+calibration and six packs, including the telling bound to the world fingerprint), `snapshots/` (`d000.bin` and
 retained daily `dNNN.bin` boundaries, then `final.bin`, and `floor-NN.bin` for
 each completed floor), `inputs.log` (the external players' turns; empty for an all-heuristic
 run), `chronicle.bin`, `fights.bin` (kept fights, boss attempts among them),
 `propagation.bin`, optional `decisions.bin` (choice scores requested with
-`worldlab keep-decisions RUN`; §9), `story.pack` (observer patterns compiled against world schemas),
-`story-log.bin` (derived typed matches),
+`worldlab keep-decisions RUN`; §9), `story-log.bin` (derived typed matches),
 `observations.json` (every story match: storylet, cast, completing event, evidence,
 whether it is a repeat), `peak-state-bytes.txt` (the sampled peak allocation bound),
 `weekly.bin` (the compact state and ledger series; §10) and `tuning.bin` (the passive
@@ -380,14 +379,17 @@ stored) with the turns logged up to it, so it is a state the run passed through.
 A run saved inside the minute of a clear lists that floor at its next save.
 Readers that replay take a floor's snapshot as a stored state like any day's.
 
-`meta.format` is `RUN_FORMAT` (`18`); the other formats are in
+`meta.format` is `RUN_FORMAT` (`19`); the other formats are in
 [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts). A directory with another
 format, or whose packs, final snapshot, hash and input log disagree, is
 refused. So is one with a listed floor whose snapshot is missing, is not at the
 listed minute and hash, is not the world at that floor's completion or holds
 inputs the run does not, and one whose final world has completed a floor that
 is not listed. `meta.code` is the digest of the executable that wrote the run; whether
-another build may replay the run is decided by reproducing the stored hashes.
+another build may replay the run requires matching engine semantics and reproducing
+the stored hashes. Read-only inspection does not require engine identity equality.
+The required release binding and compiler-free consumption are described in
+[RELEASE-WORLDLAB.md](RELEASE-WORLDLAB.md).
 The weekly series is required and verified against the final snapshot; missing
 or damaged evidence is refused.
 

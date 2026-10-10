@@ -173,7 +173,13 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         "bench" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Bench { scenario, fights: fights.unwrap_or(2000) } }
         "tournament" => { positionals(values, [])?; Cmd::Tournament { seeds: seed_count.unwrap_or(a2_battlelab::bounds::TOURNAMENT_SEEDS), only, dashboard, json } }
         "audit" => {positionals(values,[])?;Cmd::Audit {check:audit_check,review:review.unwrap_or_else(||"docs/battle/semantic-review.json".into())}}
-        "check" => { positionals(values, [])?; Cmd::Check { full, docs, only } }
+        "check" => {
+            positionals(values, [])?;
+            if let Some(name) = &only && !check::suites().iter().any(|suite| suite.name == name) {
+                return Err(format!("unknown check suite '{name}'").into());
+            }
+            Cmd::Check { full, docs, only }
+        }
         other => unreachable!("{other} is in COMMANDS but has no case"),
     };
     Ok(Parsed::Run(Cli { sources, cmd }))
@@ -307,6 +313,13 @@ mod tests {
     fn parsed(args: &[&str]) -> ParseResult<Parsed> { parse(args.iter().map(OsString::from)) }
     fn cli(args: &[&str]) -> Cli { match parsed(args) { Ok(Parsed::Run(cli)) => cli, Ok(Parsed::Help) => panic!("{args:?} asked for help"), Err(error) => panic!("{args:?}: {error}") } }
     fn error(args: &[&str]) -> String { match parsed(args) { Err(error) => error.to_string(), Ok(_) => panic!("{args:?} parsed") } }
+
+    #[test]
+    fn a_removed_or_unknown_check_suite_is_rejected() {
+        assert!(error(&["check", "--only", "boss-clears"]).contains("unknown check suite 'boss-clears'"));
+        assert!(error(&["check", "--only", "misspelled"]).contains("unknown check suite 'misspelled'"));
+        assert!(matches!(cli(&["check", "--only", "boss-tail"]).cmd, Cmd::Check { only: Some(name), .. } if name == "boss-tail"));
+    }
 
     #[test]
     fn omitted_options_take_their_defaults() {

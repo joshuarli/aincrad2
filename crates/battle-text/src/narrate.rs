@@ -84,6 +84,8 @@ pub struct Narrator<'r, 'a> {
     /// The clause wordings used last, so that a list of clauses does not say each the same way.
     recent_clauses: Vec<(u32, u16)>,
     said: HashMap<String, u8>,
+    /// Distinct rescue receipts admitted by this viewpoint, grouped by patient and rescuer.
+    stabilizations: HashMap<(ActorId,ActorId),HashSet<EventId>>,
     /// The beat being worded and the choices made for it so far.
     beat: u32,
     counter: u32,
@@ -187,7 +189,7 @@ const NUMBERS: [&str; 13] = ["no", "one", "two", "three", "four", "five", "six",
 
 impl<'r, 'a> Narrator<'r, 'a> {
     pub fn new(reading: &'r Reading<'a>, viewpoint: Viewpoint) -> Narrator<'r, 'a> {
-        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), recent_clauses: Vec::new(), said: HashMap::new(), beat: 0, counter: 0, reached: None, missed: None, stated: Vec::new() }
+        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), recent_clauses: Vec::new(), said: HashMap::new(), stabilizations: HashMap::new(), beat: 0, counter: 0, reached: None, missed: None, stated: Vec::new() }
     }
 
     /// Whether a technique has a name a telling owes it: anything that stands above a basic blow.
@@ -209,6 +211,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
             "left" => has(Hole::Wound) == features.wound.is_some() && has(Hole::States) != features.left.is_empty(),
             "spent" => has(Hole::Degree),
             "deed" => has(Hole::Count) == (features.count > 1),
+            "stabilized" => !has(Hole::Count) || features.count > 1,
             // Short count variants are for concealed inventories; omitting a known
             // count could replace the changed eyes with an unchanged head count.
             "anatomy-observed" if features.sight!=Some(false) => has(Hole::LiveHeads)==features.live_heads.is_some()&&has(Hole::LiveEyes)==features.live_eyes.is_some(),
@@ -357,7 +360,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
             Cond::Knows(knows) => features.ability.is_some_and(|ability| source.knows(self.viewpoint, ability, lead)) == knows,
             Cond::Person(person) => features.actor.is_some_and(|actor| self.named(actor)) == person,
             Cond::Participant(inside) => matches!(self.viewpoint, Viewpoint::Participant(_)) == inside,
-            Cond::CountAtLeast(count) => features.count >= count,
+            Cond::CountAtLeast(count) => features.count >= u32::from(count),
             Cond::Duel(duel) => self.reading.duel == duel,
             Cond::Species(species) => features.actor.and_then(|actor| source.species(actor)) == Some(species),
             Cond::Desperate(desperate) => features.desperate == desperate,
@@ -510,7 +513,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 Marked::mention(&pack.prosthetics[prosthetic.index()].name, Mention::Prosthetic(prosthetic))
             }
             Hole::Fact => { let fact = features.fact?; Marked::mention(&self.term(TermKind::Fact, fact.0, &pack.facts[fact.index()].name), Mention::Fact(fact)) }
-            Hole::Count => NUMBERS.get(usize::from(features.count)).map_or_else(|| features.count.to_string(), |word| (*word).to_owned()).into(),
+            Hole::Count => match features.count {0..=12=>NUMBERS[features.count as usize].to_owned(),count=>count.to_string()}.into(),
             Hole::Verb => {
                 let chosen = self.verb(features, frame.finishing)?;
                 *verb = Some(chosen.clone());
@@ -669,7 +672,14 @@ impl<'r, 'a> Narrator<'r, 'a> {
         if matches!(self.viewpoint,Viewpoint::Participant(who) if self.reading.source.log.events.get(lead).is_some_and(|event|matches!(event.kind,EventKind::GaugeChanged {actor,..} if actor!=who))) {return None;}
         if matches!(self.viewpoint,Viewpoint::Participant(who) if self.reading.source.log.events.get(lead).is_some_and(|event|matches!(event.kind,EventKind::FactLearned {actor,..} if actor!=who))) {return None;}
         if matches!(self.viewpoint, Viewpoint::Participant(viewer) if self.reading.source.log.events.get(lead).is_some_and(|event| match event.kind { EventKind::AnatomyObserved { audience,actor,.. } => actor==viewer||!self.reading.source.log.observes(audience,viewer), EventKind::AnatomyChanged { actor, .. } => actor != viewer, _ => false })) { return None; }
-        let projected = self.reading.projected_features(features, self.viewpoint, lead);
+        let mut projected = self.reading.projected_features(features, self.viewpoint, lead);
+        if key=="stabilized"&&saying.storylet.is_none()
+            && let Some(Event {id,kind:EventKind::Stabilized {actor,by},..})=self.reading.source.log.events.get(lead) {
+            assert_eq!((features.actor,features.target),(Some(*actor),Some(*by)),"stabilization wording roles must match its receipt");
+            let receipts=self.stabilizations.entry((*actor,*by)).or_default();
+            receipts.insert(*id);
+            projected.count=u32::try_from(receipts.len()).expect("distinct stabilization receipts fit the u32 event-identity envelope");
+        }
         let features = &projected;
         if self.reading.source.log.events.get(lead).is_some_and(|event| matches!(event.kind, EventKind::AnatomyChanged {..} | EventKind::AnatomyObserved {..})) {
             if !features.anatomy_change { return None; }
@@ -746,6 +756,27 @@ impl<'r, 'a> Narrator<'r, 'a> {
         features
     }
 
+    // Live inventory changes are lasting anatomy facts. Function can instead return
+    // after a stun; exhausting its wording must not suppress a distinct inventory loss.
+    fn live_inventory_changed(&self, beat: &Beat) -> bool {
+        if !beat.features.anatomy_change || !matches!(beat.key,"anatomy-changed"|"anatomy-observed") {return false;}
+        let features=self.reading.projected_features(&beat.features,self.viewpoint,beat.lead);
+        let Some(subject)=features.anatomy_of else {return false;};
+        let (mut heads,mut eyes)=(None,None);
+        for event in self.reading.source.log.events[..beat.lead].iter().rev() {
+            let counts=match (self.viewpoint,&event.kind) {
+                (Viewpoint::Omniscient,EventKind::AnatomyChanged {actor,live_heads,live_eyes,..}) if *actor==subject => Some((Some(*live_heads),Some(*live_eyes))),
+                (Viewpoint::Participant(viewer),EventKind::AnatomyChanged {actor,live_heads,live_eyes,..}) if *actor==subject&&viewer==subject => Some((Some(*live_heads),Some(*live_eyes))),
+                (Viewpoint::Participant(viewer),EventKind::AnatomyObserved {actor,audience,live_heads,live_eyes,..}) if *actor==subject&&viewer!=subject&&self.reading.source.log.observes(*audience,viewer) => Some((*live_heads,*live_eyes)),
+                _=>None,
+            };
+            if let Some((prior_heads,prior_eyes))=counts {heads=heads.or(prior_heads);eyes=eyes.or(prior_eyes);}
+            if heads.is_some()&&eyes.is_some() {break;}
+        }
+        matches!((heads,features.live_heads),(Some(before),Some(after)) if before!=after)
+            || matches!((eyes,features.live_eyes),(Some(before),Some(after)) if before!=after)
+    }
+
     /// The sentences of one beat: its own, then one for each consequence the chosen
     /// wording did not already tell.
     fn beat_sentences(&mut self, beat: &Beat, floor: i32, out: &mut Vec<Sentence>) {
@@ -760,8 +791,9 @@ impl<'r, 'a> Narrator<'r, 'a> {
         // A beat named for a consequence is told about whoever that consequence befell.
         let mut features = if beat.lead == beat.root { beat.features.clone() } else { self.focus(beat, beat.lead) };
         if beat.key == "battle-ended" { features.ending = Some(self.ending()); }
-        // A blow that took something is always told: its damage belongs in a sentence, not between two.
-        let essential = !beat.features.dealt.is_empty() || beat.features.anatomy_change&&matches!(beat.key,"anatomy-changed"|"anatomy-observed") || beat.evidence.iter().filter_map(|id| source.log.get(*id)).any(|event| must(&event.kind));
+        // Damage, wounds, falls and live inventory changes must be told. Temporary changes such as
+        // repeated stun and recovery use the ordinary fresh-wording policy.
+        let essential = !beat.features.dealt.is_empty() || self.live_inventory_changed(beat) || beat.evidence.iter().filter_map(|id| source.log.get(*id)).any(|event| must(&event.kind));
         let Some((mut sentence, told)) = self.realize(beat.key, &features, beat.lead, Saying { beat: beat.id, evidence: beat.evidence.clone(), storylet: beat.storylet, essential }) else { return; };
         if beat.key=="entered-hurt" && let Some(actor)=features.actor
             && let Some(injury)=source.entrant(actor).and_then(|entrant|entrant.injuries.iter().find(|injury|Some(injury.part)==features.part)) {
@@ -862,7 +894,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
         self.reached = (!struck.is_empty()).then(|| join(struck));
         self.missed = (!spared.is_empty()).then(|| self.list(&spared));
         let lead = &first.features;
-        let features = Features { actor: lead.actor, ability: lead.ability, weapon: lead.weapon, weapon_provenance: lead.weapon_provenance, family: lead.family, channel: lead.channel, source:lead.source,source_owner:lead.source_owner,source_action:lead.source_action,source_part:lead.source_part,source_clock:lead.source_clock,count: blows.len() as u16, ..Features::default() };
+        let features = Features { actor: lead.actor, ability: lead.ability, weapon: lead.weapon, weapon_provenance: lead.weapon_provenance, family: lead.family, channel: lead.channel, source:lead.source,source_owner:lead.source_owner,source_action:lead.source_action,source_part:lead.source_part,source_clock:lead.source_clock,count: u32::try_from(blows.len()).expect("sweep blow count fits the u32 event-identity envelope"), ..Features::default() };
         let evidence: Vec<EventId> = blows.iter().flat_map(|blow| blow.evidence.iter().copied()).collect();
         let sentence = self.realize("sweep", &features, first.lead, Saying { beat: first.id, evidence, storylet: None, essential: true });
         (self.reached, self.missed) = (None, None);
@@ -895,7 +927,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let beats: Vec<&Beat> = run.iter().map(|id| &self.reading.beats[*id as usize]).collect();
         let evidence: Vec<EventId> = beats.iter().flat_map(|beat| beat.evidence.iter().copied()).collect();
         let mut features = beats[0].features.clone();
-        features.count = beats.len() as u16;
+        features.count = u32::try_from(beats.len()).expect("exchange count fits the u32 event-identity envelope");
         let (lead, id) = (beats[0].lead, beats[0].id);
         // Runs draw from their own half of the beat's key space.
         (self.beat, self.counter) = (id, 1 << 16);
@@ -1003,7 +1035,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
 }
 
 impl<'a> Clone for Narrator<'_, 'a> {
-    fn clone(&self) -> Self { Narrator { reading: self.reading, viewpoint: self.viewpoint, seed: self.seed, recent: self.recent.clone(), recent_verbs: self.recent_verbs.clone(), recent_clauses: self.recent_clauses.clone(), said: self.said.clone(), beat: self.beat, counter: self.counter, reached: self.reached.clone(), missed: self.missed.clone(), stated: self.stated.clone() } }
+    fn clone(&self) -> Self { Narrator { reading: self.reading, viewpoint: self.viewpoint, seed: self.seed, recent: self.recent.clone(), recent_verbs: self.recent_verbs.clone(), recent_clauses: self.recent_clauses.clone(), said: self.said.clone(), stabilizations: self.stabilizations.clone(), beat: self.beat, counter: self.counter, reached: self.reached.clone(), missed: self.missed.clone(), stated: self.stated.clone() } }
 }
 
 /// Narrates a battle at one tier from one viewpoint.
@@ -1084,6 +1116,114 @@ mod source_wording_tests {
         assert_eq!(narrator.verb(&hidden, false).as_deref(), Some("struck"));
         let observed = Features { family: Some(FamilyId(0)), ..hidden };
         assert_eq!(narrator.verb(&observed, false).as_deref(), Some("drove the knife into"));
+    }
+
+    #[test]
+    fn repeated_temporary_anatomy_changes_do_not_repeat_exhausted_wordings() {
+        let mut pack=BattlePack::default();pack.tags=vec!["head".into(),"eye".into()];
+        let text=NarrationPack {keys:vec!["anatomy-changed".into()],weights:vec![400;a2_battle::record::EVENT_KINDS],phrases:vec![
+            Phrase {key:KeyId(0),when:vec![Cond::Sight(false)],texts:vec![Template {pieces:vec![Piece::Text("could not see.".into())]}],claims:vec![MechanicalClaim::Blinded]},
+            Phrase {key:KeyId(0),when:vec![Cond::Sight(true)],texts:vec![Template {pieces:vec![Piece::Text("had ".into()),Piece::Hole(Hole::LiveHeads),Piece::Text(" and ".into()),Piece::Hole(Hole::LiveEyes),Piece::Text("; ".into()),Piece::Hole(Hole::WorkingHeads),Piece::Text(" and ".into()),Piece::Hole(Hole::WorkingEyes),Piece::Text(" worked again.".into())]}],claims:Vec::new()},
+        ],..NarrationPack::default()};
+        let setup=Setup {seed:1,limits:Limits {max_events:100,max_ticks:100},arena:Arena::default(),sides:Vec::new(),combatants:Vec::new(),script:Vec::new(),opening:None};
+        let dossier=crate::Dossier::default();
+        let log=Log {audiences:Vec::new(),events:[true,false,true,false,true].into_iter().enumerate().map(|(id,sight)|Event {id:EventId(id as u32),tick:id as u32,cause:None,kind:EventKind::AnatomyChanged {actor:ActorId(1),live_heads:1,working_heads:u8::from(sight),live_eyes:2,working_eyes:if sight {2} else {0},sight}}).collect()};
+        let reading=Reading::new(Source {pack:&pack,text:&text,setup:&setup,dossier:&dossier,log:&log,trace:None});
+        for viewpoint in [Viewpoint::Omniscient,Viewpoint::Participant(ActorId(1))] {
+            let told=narrate(&reading,Tier::Full,viewpoint);
+            assert_eq!(told.sentences.iter().map(|sentence|sentence.text.as_str()).collect::<Vec<_>>(),vec!["Could not see.","Had one head and two eyes; one head and two eyes worked again."]);
+            assert!(told.covers(EventId(1))&&told.covers(EventId(2)),"both temporary conditions are told when their wording is fresh");
+        }
+    }
+
+    #[test]
+    fn distinct_losses_of_live_heads_are_each_told() {
+        let mut pack=BattlePack::default();pack.tags=vec!["head".into()];
+        let text=NarrationPack {keys:vec!["anatomy-changed".into()],weights:vec![400;a2_battle::record::EVENT_KINDS],phrases:vec![Phrase {key:KeyId(0),when:Vec::new(),texts:vec![Template {pieces:vec![Piece::Text("had ".into()),Piece::Hole(Hole::LiveHeads),Piece::Text(" left.".into())]}],claims:Vec::new()}],..NarrationPack::default()};
+        let setup=Setup {seed:1,limits:Limits {max_events:100,max_ticks:100},arena:Arena::default(),sides:Vec::new(),combatants:Vec::new(),script:Vec::new(),opening:None};
+        let dossier=crate::Dossier::default();
+        let log=Log {audiences:Vec::new(),events:[3,2,1,0].into_iter().enumerate().map(|(id,heads)|Event {id:EventId(id as u32),tick:id as u32,cause:None,kind:EventKind::AnatomyChanged {actor:ActorId(1),live_heads:heads,working_heads:heads,live_eyes:0,working_eyes:0,sight:false}}).collect()};
+        let reading=Reading::new(Source {pack:&pack,text:&text,setup:&setup,dossier:&dossier,log:&log,trace:None});
+        for viewpoint in [Viewpoint::Omniscient,Viewpoint::Participant(ActorId(1))] {
+            let told=narrate(&reading,Tier::Full,viewpoint);
+            assert_eq!(told.sentences.iter().map(|sentence|sentence.text.as_str()).collect::<Vec<_>>(),vec!["Had two heads left.","Had one head left.","Had no heads left."]);
+            for loss in 1..=3 {assert!(told.covers(EventId(loss)),"each distinct inventory loss keeps its receipt");}
+        }
+    }
+
+    #[test]
+    fn live_inventory_losses_keep_receipts_when_the_blindness_wording_is_exhausted() {
+        use a2_battle::record::ObservationAudience;
+        let pack=BattlePack::default();
+        let phrase=|key|Phrase {key:KeyId(key),when:vec![Cond::Sight(false)],texts:vec![Template {pieces:vec![Piece::Text("could not see.".into())]}],claims:vec![MechanicalClaim::Blinded]};
+        let text=NarrationPack {keys:vec!["anatomy-changed".into(),"anatomy-observed".into()],weights:vec![400;a2_battle::record::EVENT_KINDS],phrases:vec![phrase(0),phrase(1)],..NarrationPack::default()};
+        let setup=Setup {seed:1,limits:Limits {max_events:100,max_ticks:100},arena:Arena::default(),sides:Vec::new(),combatants:Vec::new(),script:Vec::new(),opening:None};
+        let dossier=crate::Dossier::default();
+        let mut log=Log::default();
+        for (tick,heads) in [3,2,1].into_iter().enumerate() {
+            let id=log.events.len() as u32;
+            log.events.push(Event {id:EventId(id),tick:tick as u32,cause:None,kind:EventKind::AnatomyChanged {actor:ActorId(2),live_heads:heads,working_heads:0,live_eyes:0,working_eyes:0,sight:false}});
+            log.events.push(Event {id:EventId(id+1),tick:tick as u32,cause:Some(EventId(id)),kind:EventKind::AnatomyObserved {audience:ObservationAudience::One(ActorId(0)),actor:ActorId(2),live_heads:Some(heads),working_heads:None,live_eyes:Some(0),working_eyes:None,sight:Some(false)}});
+        }
+        let reading=Reading::new(Source {pack:&pack,text:&text,setup:&setup,dossier:&dossier,log:&log,trace:None});
+        for viewpoint in [Viewpoint::Omniscient,Viewpoint::Participant(ActorId(2)),Viewpoint::Participant(ActorId(0))] {
+            let told=narrate(&reading,Tier::Full,viewpoint);
+            assert_eq!(told.sentences.len(),2,"each lasting loss is told even without fresh wording");
+            let offset=u32::from(viewpoint==Viewpoint::Participant(ActorId(0)));
+            assert!(told.covers(EventId(2+offset))&&told.covers(EventId(4+offset)),"both lasting inventory changes retain the viewpoint's receipts");
+        }
+    }
+
+    #[test]
+    fn stabilizations_count_distinct_visible_receipts_per_patient_and_rescuer() {
+        let pack=BattlePack::default();
+        let who=|role|Piece::Hole(Hole::Person(role,Form::Name));
+        let text=NarrationPack {keys:vec!["stabilized".into()],weights:vec![400;a2_battle::record::EVENT_KINDS],phrases:vec![
+            Phrase {key:KeyId(0),when:Vec::new(),texts:vec![Template {pieces:vec![who(Role::Target),Piece::Text(" reached ".into()),who(Role::Actor),Piece::Text(" in time.".into())]}],claims:Vec::new()},
+            Phrase {key:KeyId(0),when:vec![Cond::CountAtLeast(2)],texts:vec![Template {pieces:vec![who(Role::Target),Piece::Text(" had reached ".into()),who(Role::Actor),Piece::Text(" in time ".into()),Piece::Hole(Hole::Count),Piece::Text(" times now.".into())]}],claims:Vec::new()},
+        ],..NarrationPack::default()};
+        let setup=Setup {seed:1,limits:Limits {max_events:100,max_ticks:100},arena:Arena::default(),sides:Vec::new(),combatants:Vec::new(),script:Vec::new(),opening:None};
+        let dossier=crate::Dossier {people:["Asha","Bren","Cyn","Dara"].into_iter().enumerate().map(|(id,name)|crate::PersonCard {actor:ActorId(id as u16),name:name.into(),..crate::PersonCard::default()}).collect(),..crate::Dossier::default()};
+        let log=Log {audiences:Vec::new(),events:[(2,0),(2,0),(2,1),(2,0),(3,0),(2,0)].into_iter().enumerate().map(|(id,(actor,by))|Event {id:EventId(id as u32),tick:(id*100) as u32,cause:None,kind:EventKind::Stabilized {actor:ActorId(actor),by:ActorId(by)}}).collect()};
+        let reading=Reading::new(Source {pack:&pack,text:&text,setup:&setup,dossier:&dossier,log:&log,trace:None});
+        for viewpoint in [Viewpoint::Omniscient,Viewpoint::Participant(ActorId(0))] {
+            let told=narrate(&reading,Tier::Full,viewpoint);
+            assert_eq!(told.sentences.iter().map(|sentence|sentence.text.as_str()).collect::<Vec<_>>(),vec!["Asha reached Cyn in time.","Asha had reached Cyn in time two times now.","Bren reached Cyn in time.","Asha had reached Cyn in time three times now.","Asha reached Dara in time.","Asha had reached Cyn in time four times now."]);
+            for id in 0..6 {assert!(told.covers(EventId(id)),"every rescue keeps its receipt");}
+        }
+        // A participant's selected receipt stream need not include all authoritative
+        // rescues. An omitted earlier receipt must not leak through the count.
+        let mut narrator=Narrator::new(&reading,Viewpoint::Participant(ActorId(0)));
+        for (index,count) in [(0,None),(3,Some("two")),(5,Some("three")),(5,Some("three"))] {
+            let beat=&reading.beats[reading.owner[index].unwrap() as usize];
+            let sentence=narrator.realize("stabilized",&beat.features,index,Saying {beat:beat.id,evidence:beat.evidence.clone(),storylet:None,essential:true}).unwrap().0;
+            match count {Some(count)=>assert!(sentence.text.contains(&format!("{count} times now"))),None=>assert_eq!(sentence.text,"Asha reached Cyn in time.")}
+        }
+    }
+
+    #[test]
+    fn counted_stabilization_semantics_require_matching_pack_formats() {
+        use crate::pack::{NARRATION_FORMAT,NARRATION_MAGIC};
+        use a2_battle::pack::{LoadError,frame,unframe};
+        let text=NarrationPack::default();
+        let old=frame(NARRATION_MAGIC,15,&text);
+        assert!(matches!(NarrationPack::from_bytes(&old),Err(LoadError::Format {found:15,expected:NARRATION_FORMAT})));
+        assert!(matches!(unframe::<NarrationPack>(NARRATION_MAGIC,15,&text.to_bytes()),Err(LoadError::Format {found:NARRATION_FORMAT,expected:15})));
+        assert_eq!(NarrationPack::from_bytes(&text.to_bytes()).unwrap(),text);
+    }
+
+    #[test]
+    fn counts_larger_than_an_authored_threshold_are_rendered_without_narrowing() {
+        let pack=BattlePack::default();let text=NarrationPack::default();let dossier=crate::Dossier::default();let log=Log::default();
+        let setup=Setup {seed:1,limits:Limits {max_events:100,max_ticks:100},arena:Arena::default(),sides:Vec::new(),combatants:Vec::new(),script:Vec::new(),opening:None};
+        let reading=Reading::new(Source {pack:&pack,text:&text,setup:&setup,dossier:&dossier,log:&log,trace:None});
+        let mut narrator=Narrator::new(&reading,Viewpoint::Omniscient);
+        let frame=Frame {lead:0,finishing:false,names:false,degree:false,guard:false};
+        for count in [u32::from(u16::MAX),u32::from(u16::MAX)+1,u32::MAX] {
+            let features=Features {count,..Features::default()};
+            assert!(narrator.holds(&Cond::CountAtLeast(u16::MAX),&features,0));
+            assert_eq!(narrator.fill_words(Hole::Count,&features,frame,&mut None).unwrap().as_str(),count.to_string());
+        }
     }
 
     #[test]

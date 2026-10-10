@@ -3,9 +3,41 @@
 What is left to do, in the order it is meant to happen. What exists is in the
 subsystem docs; why it is shaped as it is is in [DECISIONS.md](DECISIONS.md).
 
+## Port first, then qualify the world
+
+Owner sequencing decision, 2026-10-10:
+
+1. **Finish Rust portability and verification.** The numeric handoff is implemented;
+   [bounded seven-day and snapshot/replay evidence](BOUNDED-PORTABILITY-EVIDENCE.md)
+   is recorded. The full `make ci` gate is being checked separately. CI covers
+   software correctness, reproducibility and battle checks; it does not execute
+   the twenty-seed world qualification below or impose its world-clear rates.
+2. **Complete the release-artifact M1 in Aincrad2.** Follow
+   [the release-runtime campaign](../aincrad2-release-runtime-campaign.md#6-m1--first-class-release-artifact-consumed-by-worldlab)
+   to freeze the six packs, support source-free execution and retain self-contained
+   saved runs. This is preparation for the port, not a balance campaign. Later
+   scheduler, server and deployment milestones are not prerequisites for it.
+3. **Complete the Goose reimplementation in sibling `../aincrad3`.** Its
+   [port plan](../../aincrad3/docs/PORTING.md) and
+   [architecture](../../aincrad3/docs/ARCHITECTURE.md) govern the candidate.
+   Aincrad2 remains the pinned executable reference. M0 probes are complete within
+   their recorded scope; [the measured report](../../aincrad3/evidence/m0/REPORT.md)
+   retains the viability and iteration limitations. Full-port implementation and
+   cutover are not completed by those probes or by release packaging.
+4. **Resume world qualification and intentional rebalancing after the port.**
+   Choose the primary implementation at the port's acceptance/cutover gate before
+   tuning it. Keep the existing clear-rate, society, difficulty and ablation gates.
+
+During the port, fix reproducible software defects and preserve numeric,
+subjective-view, deterministic and replay contracts. Do not tune calibration,
+content difficulty, economy or pacing to force qualification or parity results.
+Changes to the Rust reference must be committed and evaluated before re-pinning
+Aincrad3; the candidate must not chase an unversioned moving reference.
+
 ## In flight
 
-Campaign expansion stopped on 2026-10-09. What is open:
+Campaign expansion stopped on 2026-10-09. These reference acceptance items remain
+open, subject to the sequence above:
 
 1. **Cooking overhaul: acceptance.** The world eats what its cooks make: three tiers of
    food, the carry rule, kitchens, hosting, counters (houses, stalls, bars), taverns and
@@ -16,11 +48,17 @@ Campaign expansion stopped on 2026-10-09. What is open:
 2. **Battle audit.** Findings, the acceptance matrix and what is still missing are
    [BATTLE-SYSTEM-AUDIT.md](BATTLE-SYSTEM-AUDIT.md) and
    [battle/AUDIT-COMPLETION-REVIEW.md](battle/AUDIT-COMPLETION-REVIEW.md). A battle
-   overhaul is planned and will move every battle-dependent number.
-3. **The Goose port.** The Rust simplification that precedes it is done
-   ([PORTABILITY.md](PORTABILITY.md)); the port itself is not started.
+   rebalancing pass is deferred until after Goose cutover; preserve the current
+   mechanics while completing evidence-backed correctness repairs.
+3. **The Goose port in Aincrad3.** Rust preparation and M0 probes have evidence
+   ([PORTABILITY-HANDOFF.md](PORTABILITY-HANDOFF.md),
+   [Aincrad3](../../aincrad3/README.md)); the full reimplementation remains open.
+   Follow the sequence above before balance acceptance work.
 
 ## Qualify the world
+
+Deferred until the Goose port and cutover are accepted. These gates remain
+required; they are not part of the current portability or release-artifact work.
 
 No candidate has passed these gates ([BALANCE.md](BALANCE.md) records where the world
 stands). Each stage uses the shipped pack, no easing overlay and the stall rule on, and
@@ -89,15 +127,16 @@ still eases some numbers that must be set properly. Not built:
 
 ## After
 
-Directions, not a schedule, in the order the project has always had.
+Longer-term directions after port cutover and world qualification. They are not
+prerequisites for the native Goose port; its accepted plan governs implementation.
 
 - **The observer.** Make the living floor visible without letting visibility touch
   causality. The browser build, the MCP server, the generated TypeScript and JSON Schema
   contracts and the projection layout were removed during prototyping
-  ([D53](DECISIONS.md)); they return here as a `wasm-bindgen` build of `sim` in a Web
-  Worker, a read-only typed-array projection, a WebGPU renderer, one inspector panel and
-  browser play with the human as an `External` controller in lockstep. Renderer
-  language (TypeScript with raw WebGPU, or Rust `wgpu`) is the first decision. Gate:
+  ([D53](DECISIONS.md)); their return needs a browser/runtime design for the accepted implementation,
+  a read-only projection, a renderer, one inspector panel and browser play with the
+  human as an `External` controller. Select that design after Goose cutover; the old
+  Rust/Wasm direction is not a port prerequisite. Gate:
   the same seed headless and through the browser runtime gives an identical world hash;
   100 players at 60 fps; a person who has never seen the project can watch a seed and
   point at a story.

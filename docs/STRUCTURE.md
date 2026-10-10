@@ -55,6 +55,7 @@ aincrad2/
 │   ├── battle-text/ a2-battle-text battle narration: phrasebook, storylets,
 │   │                              beats, prose and sheet fragments
 │   ├── battlelab/   a2-battlelab  CLI `battlelab`: scenarios, sweeps, checks
+│   ├── release/     a2-release    immutable artifacts, bounded loading and pack-set validation
 │   ├── cardinal/    a2-cardinal   KDL → pack compiler (lib + bin); world,
 │   │                              battle, narration, scenario and story targets
 │   ├── cards/       a2-cards      card validation, schemas, prompts and imports (bin)
@@ -97,9 +98,10 @@ Edges, from each crate's `Cargo.toml`. Dev-dependencies are marked.
 | `a2-sim` | `a2-base`, `a2-content`, `a2-model`, `a2-agent`, `a2-protocol`, `a2-battle`, `serde`, `postcard`, `blake3`; optional: `a2-allocation-audit`; dev: `a2-cardinal` |
 | `a2-story` | `a2-base`, `serde`, `postcard`, `blake3` |
 | `a2-analysis` | `a2-base`, `a2-content`, `a2-protocol`, `a2-sim`, `a2-battle`, `a2-battle-text`, `a2-story`, `serde`, `postcard`; dev: `a2-cardinal` |
-| `a2-cardinal` | `a2-base`, `a2-story`, `a2-content`, `a2-battle`, `a2-battle-text`, `blake3`, `lexopt`; dev: `a2-sim` |
+| `a2-release` | `a2-base`, `a2-content`, `a2-battle`, `a2-battle-text`, `a2-story`, `serde`, `serde_json`, `postcard`, `blake3` |
+| `a2-cardinal` | `a2-release`, `a2-base`, `a2-story`, `a2-content`, `a2-battle`, `a2-battle-text`, `blake3`, `lexopt`; dev: `a2-sim` |
 | `a2-battlelab` | `a2-base`, `a2-battle`, `a2-battle-text`, `a2-cardinal`, `lexopt`, `serde`, `serde_json`, `postcard`, `blake3` |
-| `a2-worldlab` | `a2-base`, `a2-protocol`, `a2-content`, `a2-sim`, `a2-battle`, `a2-battle-text`, `a2-analysis`, `a2-story`, `a2-cardinal`, `lexopt`, `minijinja` (the history page's templates), `serde`, `serde_json`, `postcard`, `blake3`; optional: `a2-allocation-audit` |
+| `a2-worldlab` | `a2-base`, `a2-protocol`, `a2-content`, `a2-sim`, `a2-battle`, `a2-battle-text`, `a2-analysis`, `a2-story`, `a2-release`, `lexopt`, `minijinja` (the history page's templates), `serde`, `serde_json`, `postcard`, `blake3`; optional: `a2-allocation-audit`, `a2-cardinal` (default-enabled `authoring`) |
 | `a2-cards` | `a2-cardinal`, `a2-content`, `a2-battle`, `lexopt`, `serde`, `serde_json`, `schemars` |
 | `xtask` | `a2-base` |
 
@@ -114,6 +116,12 @@ The world reaches the battle engine only through the bridge
 [BATTLE.md](BATTLE.md)). The engine does not know who is deciding for a combatant:
 the bridge hands it one `Deciders` for the fight, and a test fails if the engine's
 sources ever name a kind of controller.
+
+Worldlab with `--no-default-features` has no normal/build dependency path to
+Cardinal. `a2-release` validates the complete six-pack set without invoking a
+compiler; Cardinal depends on that boundary to publish immutable artifacts.
+[RELEASE-FORMAT.md](RELEASE-FORMAT.md) defines identity and limits, and
+[RELEASE-WORLDLAB.md](RELEASE-WORLDLAB.md) defines consumer and archive contracts.
 
 ### Rules
 
@@ -159,10 +167,12 @@ all historical participants in growable actor lists; their group bound is the
 maximum roster minus their separately named primary actor. Compiled world and
 story packs must be rebuilt. Single-person story bindings enumerate the actual
 group linearly; multi-person combinatorial limits remain explicit. Stored event
-actors already use sequences, so their encoding and world save format 59 remain
-unchanged. The protocol remains version 38. A changed pack fingerprint prevents
+actors already use sequences, so that widening left their encoding and world
+save format 59 unchanged. The later outing-purpose field uses save format 60.
+The release archive uses run format 19; the protocol remains version 38. A changed pack fingerprint prevents
 an old snapshot from being loaded against different compiled content.
-| **Run directory** (`meta.json`, snapshots, input log, packs) | `crates/worldlab` | worldlab | postcard and JSON | `RUN_FORMAT` |
+| **Release artifact** (`release.json`, recipe, calibration, six packs) | `crates/release` (+ Cardinal producer) | worldlab | strict canonical JSON and bounded pack codecs | `RELEASE_FORMAT` |
+| **Run directory** (`meta.json`, snapshots, input log, retained release) | `crates/worldlab` | worldlab | postcard and JSON | `RUN_FORMAT` |
 
 Each version constant lives beside its format (`PROTOCOL_VERSION` in
 `crates/protocol/src/lib.rs`, `PACK_FORMAT` in `crates/content/src/lib.rs`, and so on;

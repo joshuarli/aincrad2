@@ -311,7 +311,22 @@ fn a_warning_gives_the_listener_the_speakers_timing_and_only_that() {
     let warning = ability(&lab, "warning");
     let (mut warned, mut alone, mut fights) = ((0u32, 0u32), (0u32, 0u32), 0);
     for seed in 1..=100 {
-        let outcome = a2_battle::resolve(&lab.pack, &watched_duel(&lab, "lookout", seed), &mut Doctrine::new(&lab.pack), Recorder::Log);
+        let fight = watched_duel(&lab, "lookout", seed);
+        let mut battle = Battle::new(&lab.pack, &fight, Recorder::Log);
+        let mut minds = Doctrine::new(&lab.pack);
+        // A timed cue need not reveal its primary target. This speaker warns from
+        // its own reading without waiting to know the blow is aimed elsewhere.
+        let outcome = loop {
+            match battle.advance() {
+                Step::Done(outcome) => break outcome,
+                Step::Need(request) => {
+                    let choice = if request.actor == ActorId(1) && request.view.intents.iter().any(|intent| intent.specificity >= 2 && intent.eta.is_some()) {
+                        Single { want: warning, wait: lab.pack.core.wait }.choose(&request.view)
+                    } else { minds.choose(&request.view) };
+                    battle.submit(request.actor, choice).unwrap();
+                }
+            }
+        };
         let log = &outcome.log;
         for said in resolved(log, 1, warning) {
             // What the speaker had read when they spoke is the most the listener can be handed.

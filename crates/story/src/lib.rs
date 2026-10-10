@@ -41,11 +41,22 @@ impl StoryPack {
     /// Decodes only the current story format. Programs are rebuilt against their schemas
     /// after loading so invalid authored data cannot enter recognition.
     pub fn from_bytes(bytes: &[u8]) -> Result<Self, StoryLoadError> {
+        Self::from_bytes_bounded(bytes, &mut a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED))
+    }
+
+    /// Decodes one complete pack while charging the caller's shared allocation budget.
+    pub fn from_bytes_bounded(bytes: &[u8], budget: &mut a2_base::decode::DecodeBudget) -> Result<Self, StoryLoadError> {
         if bytes.get(..4) != Some(&STORY_MAGIC) { return Err(StoryLoadError::NotAStoryPack); }
         let version = bytes.get(4..8).and_then(|slice| slice.try_into().ok()).map(u32::from_le_bytes).ok_or(StoryLoadError::Truncated)?;
         if version != STORY_FORMAT { return Err(StoryLoadError::Format { found: version, expected: STORY_FORMAT }); }
         let world_fingerprint = bytes.get(8..40).ok_or(StoryLoadError::Truncated)?.try_into().map_err(|_| StoryLoadError::Truncated)?;
-        let definition = postcard::from_bytes(&bytes[40..]).map_err(|_| StoryLoadError::Decode)?;
+        let mut decoder = postcard::Deserializer::from_bytes(&bytes[40..]);
+        let definition = a2_base::decode::bounded(&mut decoder, budget).map_err(|_| match budget.failure() {
+            Some(limit) => StoryLoadError::Limit(limit),
+            None => StoryLoadError::Decode,
+        })?;
+        let remaining = decoder.finalize().map_err(|_| StoryLoadError::Decode)?;
+        if !remaining.is_empty() { return Err(StoryLoadError::TrailingBytes { remaining: remaining.len() }); }
         Ok(Self { world_fingerprint, definition })
     }
 
@@ -65,6 +76,8 @@ pub enum StoryLoadError {
     NotAStoryPack,
     Truncated,
     Decode,
+    Limit(a2_base::decode::LimitExceeded),
+    TrailingBytes { remaining: usize },
     Format { found: u32, expected: u32 },
     WorldFingerprint,
 }
@@ -74,6 +87,8 @@ impl core::fmt::Display for StoryLoadError {
         match self {
             Self::NotAStoryPack => write!(f, "not an aincrad2 story pack (bad magic)"),
             Self::Truncated => write!(f, "story pack header is truncated"),
+            Self::Limit(error) => write!(f, "pack decode limit: {error}"),
+            Self::TrailingBytes { remaining } => write!(f, "pack has {remaining} trailing bytes"),
             Self::Decode => write!(f, "story pack decode error"),
             Self::Format { found, expected } => write!(f, "story pack format {found}, expected {expected}"),
             Self::WorldFingerprint => write!(f, "story pack was compiled against a different world pack fingerprint"),
@@ -82,3 +97,27 @@ impl core::fmt::Display for StoryLoadError {
 }
 
 impl std::error::Error for StoryLoadError {}
+
+#[cfg(test)]
+mod strict_decode_tests {
+    use super::*;
+
+    #[test]
+    fn trailing_pack_bytes_are_rejected() {
+        let pack = StoryPack { world_fingerprint: [0; 32], definition: ProgramDef::default() };
+        let mut bytes = pack.to_bytes();
+        bytes.push(0);
+        assert!(matches!(StoryPack::from_bytes(&bytes), Err(StoryLoadError::TrailingBytes { remaining: 1 })));
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED);
+        assert!(matches!(StoryPack::from_bytes_bounded(&bytes, &mut budget), Err(StoryLoadError::TrailingBytes { remaining: 1 })));
+    }
+    #[test]
+    fn bounded_pack_decoding_enforces_limits() {
+        let bytes = StoryPack { world_fingerprint: [0; 32], definition: ProgramDef::default() }.to_bytes();
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED);
+        assert!(StoryPack::from_bytes_bounded(&bytes, &mut budget).is_ok());
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits { max_depth: 0, ..a2_base::decode::DecodeLimits::UNLIMITED });
+        assert!(matches!(StoryPack::from_bytes_bounded(&bytes, &mut budget), Err(StoryLoadError::Limit(limit)) if limit.kind == a2_base::decode::LimitKind::Depth));
+    }
+
+}

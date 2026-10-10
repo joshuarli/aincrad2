@@ -149,6 +149,8 @@ impl Battle<'_> {
             }
             self.st.actors[actor].vital_lost=self.survival_lost(actor);
         }
+        // A side can lose its last action source while its bearer remains alive.
+        if to >= Condition::Crippled { self.st.recount = true; }
         // A hand that cannot close drops what it held; worn gear leaves only with a part that is gone.
         for index in 0..self.st.actors[actor].gear.len() {
             let gear = self.st.actors[actor].gear[index];

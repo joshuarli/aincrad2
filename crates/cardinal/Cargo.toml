@@ -13,6 +13,7 @@ path = "src/main.rs"
 [dependencies]
 hashbrown.workspace = true
 a2-base.workspace = true
+a2-release.workspace = true
 a2-protocol.workspace = true
 a2-story.workspace = true
 a2-content.workspace = true
@@ -20,6 +21,7 @@ a2-battle.workspace = true
 a2-battle-text.workspace = true
 blake3 = { workspace = true, features = ["std"] }
 lexopt.workspace = true
+serde_json.workspace = true
 
 [lints]
 workspace = true

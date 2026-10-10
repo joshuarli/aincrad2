@@ -540,7 +540,7 @@ fn a_made_hand_closes_on_a_hilt_again_but_not_as_a_hand_does_and_can_be_knocked_
         let carried: Vec<_> = outcome.carryover[0].injuries.iter().filter(|injury| injury.part == hand).collect();
         // Unless the arm above it went this time: then the arm is the loss, and what it wore went with it.
         let arm = body.parts[hand.index()].parent.unwrap();
-        if outcome.carryover[0].injuries.iter().any(|injury| injury.part == arm && injury.wound.is_none()) { assert!(carried.is_empty(), "seed {seed}"); continue; }
+        if outcome.carryover[0].injuries.iter().any(|injury| injury.part == arm && injury.condition == a2_battle::Condition::Gone && injury.wound.is_none()) { assert!(carried.is_empty(), "seed {seed}"); continue; }
         assert_eq!(carried.len(), 1, "seed {seed}: the lost hand is one injury going out as it was coming in");
         assert_eq!(carried[0].wound, None);
         match carried[0].prosthetic { Some(worn) => { assert_eq!(worn, iron); kept += 1; } None => knocked_off += 1 }

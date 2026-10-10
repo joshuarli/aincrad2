@@ -1134,7 +1134,8 @@ a talwar, whose techniques start exactly like the long blade's and land at a dif
 moment. Knowing a technique is being able to time it: a party briefed with the old story
 times the blow for the wrong moment, and that is how a wrong briefing bites without any
 rule of its own (§4.10). Over 400 seeds, the reference company clears him in 68.0% of
-fights told the truth, 34.5% told the old story, and 20.7% told nothing (`boss-clears`, §10).
+fights told the truth, 34.5% told the old story, and 20.7% told nothing
+(`battlelab sweep boss-floor1`; historical measurement, not a current acceptance band).
 The reference company matches the authored minimum raid: three adventurers of the
 second level (`raid-min-level 2`, `raid-min-size 3`) with the sword the floor's smiths
 sell, the cloak everyone starts in and one draught each. The first authored company
@@ -1307,9 +1308,16 @@ scenario).
 
 *The lord of a floor* (§9).
 
-- `boss-clears`: the reference company (three adventurers of the second level, one draught
-  each) told the truth clears `boss-floor1` in 35 to 75% of fights; told the old story it
-  clears at least 20 points less often; one adventurer alone clears under 5%.
+The owner removed `boss-clears` on 2026-10-10: reference-company clear rates,
+the stale-briefing win-rate gap and solo clear rates are diagnostics, not CI gates.
+`battlelab sweep boss-floor1` still reports every company and briefing cell. The
+removed suite's structural-limit check was shared with `limits`, which still
+checks every boss cell over the first 100 seeds (all 400 under `--full`).
+`invariants-scenarios`, `determinism` and `scenario-equivalence` continue to
+check boss mechanics, reproducibility and recorder behavior. The roster test
+still checks that the reference company matches the authored minimum raid.
+Other suites and acceptance bounds remain unchanged.
+
 - `boss-tail`: a company ordered to take the tail breaks it in at least 25% of fights;
   once broken the lord never begins another tail sweep; the broken part is in the
   carryover.

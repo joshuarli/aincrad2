@@ -148,6 +148,12 @@ phrase "stabilized" {
     text "{by} got to {actor} and bound what could be bound."
 }
 
+// The receipt count is per patient and rescuer, so a repeated rescue stays distinct
+// without claiming that another person's intervention was this person's work.
+phrase "stabilized" when="count-at-least=2" {
+    text "{by} had reached {actor} in time {count} times now."
+}
+
 phrase "action-interrupted" {
     text "{actor}'s {ability} never landed."
     text "{actor} lost the {ability} {actor.they} had begun."

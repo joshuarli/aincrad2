@@ -558,11 +558,13 @@ leaves the group rather than follow it into the boss room.
 The boss is measured against the least the floor lets through the door as a raid:
 three adventurers of the second level with the sword the floor's smiths sell, in the
 cloaks they started in, one draught each
-([boss.kdl scenarios](../tests/battle/scenarios/boss.kdl), `battlelab check
---only boss-clears`, 400 seeds). Told the truth they must clear him in 35–75% of
-fights; told the Talwar story, at least 20 percentage points less often; one alone,
-under 5% (`crates/battlelab/src/bounds.rs`). The pair is a diagnostic. Exact values
-are defined in content and the battle pack.
+([boss.kdl scenarios](../tests/battle/scenarios/boss.kdl), `battlelab sweep
+boss-floor1`, 400 seeds). Clear rates for the true, Talwar and absent briefings,
+and the pair and solo companies, are diagnostics. The owner removed the
+`boss-clears` rate gate on 2026-10-10. Structural limits, invariants, determinism,
+recorder equivalence and tail behavior remain checked. The roster test keeps
+the reference company tied to the authored minimum raid. Exact values are
+defined in content and the battle pack.
 
 ## 12. Population and calibration targets
 

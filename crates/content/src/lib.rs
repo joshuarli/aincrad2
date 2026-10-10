@@ -9,6 +9,7 @@ pub const PACK_FORMAT: u32 = 65;
 #[macro_use]
 pub mod stats;
 mod native_chronicles;
+mod integrity;
 mod definitions;
 pub use definitions::*;
 pub use a2_base::ArmorSlot;
@@ -223,6 +224,8 @@ pub enum LoadError {
     NotAPack,
     Format { found: u32, expected: u32 },
     Decode(postcard::Error),
+    Limit(a2_base::decode::LimitExceeded),
+    TrailingBytes { remaining: usize },
     Runtime(String),
 }
 
@@ -230,6 +233,8 @@ impl core::fmt::Display for LoadError {
     fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result {
         match self {
             LoadError::NotAPack => write!(f, "not an aincrad2 content pack (bad magic)"),
+            LoadError::Limit(error) => write!(f, "content pack decode limit: {error}"),
+            LoadError::TrailingBytes { remaining } => write!(f, "content pack has {remaining} trailing bytes"),
             LoadError::Decode(e) => write!(f, "content pack decode error: {e}"),
             LoadError::Runtime(e) => write!(f, "content pack runtime reference error: {e}"),
             LoadError::Format { found, expected } => {
@@ -395,6 +400,11 @@ impl Content {
     }
 
     pub fn from_bytes(bytes: &[u8]) -> Result<Content, LoadError> {
+        Self::from_bytes_bounded(bytes, &mut a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED))
+    }
+
+    /// Decodes one complete pack while charging the caller's shared allocation budget.
+    pub fn from_bytes_bounded(bytes: &[u8], budget: &mut a2_base::decode::DecodeBudget) -> Result<Content, LoadError> {
         let (magic, rest) = bytes.split_at_checked(4).ok_or(LoadError::NotAPack)?;
         if magic != MAGIC {
             return Err(LoadError::NotAPack);
@@ -407,13 +417,20 @@ impl Content {
                 expected: PACK_FORMAT,
             });
         }
-        let mut c: Content = postcard::from_bytes(body).map_err(LoadError::Decode)?;
+        let mut decoder = postcard::Deserializer::from_bytes(body);
+        let mut c: Content = a2_base::decode::bounded(&mut decoder, budget).map_err(|error| match budget.failure() {
+            Some(limit) => LoadError::Limit(limit),
+            None => LoadError::Decode(error),
+        })?;
+        let remaining = decoder.finalize().map_err(LoadError::Decode)?;
+        if !remaining.is_empty() { return Err(LoadError::TrailingBytes { remaining: remaining.len() }); }
         if c.meta.format != PACK_FORMAT {
             return Err(LoadError::Format {
                 found: c.meta.format,
                 expected: PACK_FORMAT,
             });
         }
+        c.validate_integrity().map_err(LoadError::Runtime)?;
         c.validate_numeric_rules().map_err(LoadError::Runtime)?;
         c.validate_armor_slots().map_err(LoadError::Runtime)?;
         c.validate_dwelling_capacities().map_err(LoadError::Runtime)?;
@@ -555,6 +572,7 @@ mod tests {
     #[test]
     fn dwelling_household_receipt_capacity_is_checked_when_loading() {
         let mut content=Content::empty("dwelling-capacity");
+        content.locations.push(LocationDef {id:a2_base::ids::LocationId(0),name:"Town".into(),kind:LocationKind::Town,safe:true,level_min:1,level_max:1,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false});
         content.dwellings.push(DwellingDef {id:a2_base::ids::DwellingId(0),name:"Test Loft".into(),location:a2_base::ids::LocationId(0),rung:DwellingRung::LetRoom,
             rent_weekly:Some(420),price:None,beds:64,comfort:3,features:Vec::new(),furnish_slots:4,describe:"A loft.".into(),drawback:String::new()});
         assert_eq!(Content::from_bytes(&content.to_bytes()).unwrap().dwellings[0].beds,64);
@@ -635,6 +653,9 @@ mod numeric_boundary_tests {
     #[test]
     fn water_and_deed_numeric_contracts_cover_loaded_partial_packs() {
         let mut content=Content::empty("numeric-ingress");
+        content.locations.push(LocationDef {id:a2_base::ids::LocationId(0),name:"Shore".into(),kind:LocationKind::Field,safe:false,level_min:1,level_max:1,hidden:false,difficulty:0,inn_price:0,encounter_table:None,encounters_per_hour:0,spawn_pool:0,respawn_per_hour:0,tavern_sessions:Vec::new(),monument:false});
+        content.items.push(ItemKindDef {id:a2_base::ids::ItemKindId(0),name:"Fish".into(),kind:ItemKind::Ingredient,rarity:ItemRarity::Common,attack:0,defense:0,per_plus:0,max_plus:0,durability:0,heal:0,buy_price:0,sell_price:0,weapon_type:None,armor_slot:None});
+        content.fish.push(FishDef {item:a2_base::ids::ItemKindId(0),named:false,strength:None,lore:None});
         content.waters.push(WaterDef {id:a2_base::ids::WaterId(0),name:"Mere".into(),location:a2_base::ids::LocationId(0),hidden:false,describe:String::new(),stock_per_day:0,named_fish:None,catches:Vec::new()});
         assert!(Content::from_bytes(&content.to_bytes()).unwrap_err().to_string().contains("catch weights"));
         content.waters[0].catches.push(CatchDef {fish:a2_base::ids::ItemKindId(0),weight:1000,min_proficiency:0,hours:None,weather:None,bait:None});
@@ -657,6 +678,30 @@ mod numeric_boundary_tests {
             assert!(Content::from_bytes(&content.to_bytes()).unwrap_err().to_string().contains("lean"));
             assert!(content.validate_runtime().unwrap_err().contains("lean"));
         }
+    }
+
+}
+
+#[cfg(test)]
+mod strict_decode_tests {
+    use super::*;
+
+    #[test]
+    fn trailing_pack_bytes_are_rejected() {
+        let pack = Content::empty("strict");
+        let mut bytes = pack.to_bytes();
+        bytes.push(0);
+        assert!(matches!(Content::from_bytes(&bytes), Err(LoadError::TrailingBytes { remaining: 1 })));
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED);
+        assert!(matches!(Content::from_bytes_bounded(&bytes, &mut budget), Err(LoadError::TrailingBytes { remaining: 1 })));
+    }
+    #[test]
+    fn bounded_pack_decoding_enforces_limits() {
+        let bytes = Content::empty("bounded").to_bytes();
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits::UNLIMITED);
+        assert!(Content::from_bytes_bounded(&bytes, &mut budget).is_ok());
+        let mut budget = a2_base::decode::DecodeBudget::new(a2_base::decode::DecodeLimits { max_depth: 0, ..a2_base::decode::DecodeLimits::UNLIMITED });
+        assert!(matches!(Content::from_bytes_bounded(&bytes, &mut budget), Err(LoadError::Limit(limit)) if limit.kind == a2_base::decode::LimitKind::Depth));
     }
 
 }

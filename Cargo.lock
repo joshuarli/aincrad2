@@ -89,11 +89,13 @@ dependencies = [
  "a2-battle-text",
  "a2-content",
  "a2-protocol",
+ "a2-release",
  "a2-sim",
  "a2-story",
  "blake3",
  "hashbrown",
  "lexopt",
+ "serde_json",
 ]
 
 [[package]]
@@ -141,6 +143,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "a2-release"
+version = "0.0.0"
+dependencies = [
+ "a2-base",
+ "a2-battle",
+ "a2-battle-text",
+ "a2-content",
+ "a2-story",
+ "blake3",
+ "postcard",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
 name = "a2-sim"
 version = "0.0.0"
 dependencies = [
@@ -181,6 +198,7 @@ dependencies = [
  "a2-cardinal",
  "a2-content",
  "a2-protocol",
+ "a2-release",
  "a2-sim",
  "a2-story",
  "blake3",

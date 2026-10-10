@@ -9,6 +9,12 @@ const HELP: &str = "Compile aincrad2 content packs
 Usage: a2-cardinal <COMMAND>
 
 Commands:
+  release build <DIR> --out <OUT> [--overlay <OVERLAY>]... [--players <N>] [--floors <N>]
+      Freeze all six packs into an experimental immutable release directory.
+  release inspect <DIR> [--json]
+      Inspect verified payloads and deterministic build provenance.
+  release verify <DIR>
+      Verify every payload and compatibility with this execution engine.
   build <DIR> -o, --out <OUT> [--overlay <OVERLAY>]...
       Compile a pack directory into a .pack file.
   build-battle <DIR> -o, --out <OUT> [--with <LAYER>]...
@@ -36,9 +42,12 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS: [&str; 10] = ["build", "build-battle", "check-bridge", "build-battle-text", "build-scenarios", "build-story", "story-explain", "build-codex", "build-telling", "codex-gaps"];
+const COMMANDS: [&str; 11] = ["release", "build", "build-battle", "check-bridge", "build-battle-text", "build-scenarios", "build-story", "story-explain", "build-codex", "build-telling", "codex-gaps"];
 
 enum Cmd {
+    ReleaseBuild { dir: PathBuf, out: PathBuf, overlay: Vec<PathBuf>, players: Option<u16>, floors: Option<u8> },
+    ReleaseInspect { dir: PathBuf, json: bool },
+    ReleaseVerify { dir: PathBuf },
     Build { dir: PathBuf, out: PathBuf, overlay: Vec<PathBuf> },
     BuildBattle { dir: PathBuf, layers: Vec<PathBuf>, out: PathBuf },
     CheckBridge { world: PathBuf, battle: PathBuf },
@@ -71,13 +80,24 @@ fn positionals<const N: usize>(values: Vec<OsString>, names: [&str; N]) -> Parse
 
 fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
     let mut parser = lexopt::Parser::from_args(args);
-    let name = match parser.next()? {
+    let mut name = match parser.next()? {
         Some(Short('h') | Long("help")) => return Ok(Parsed::Help),
         Some(Value(name)) => name.string()?,
         Some(arg) => return Err(arg.unexpected().into()),
         None => return Err("missing command; see --help".into()),
     };
     if !COMMANDS.contains(&name.as_str()) { return Err(format!("unknown command '{name}'; see --help").into()); }
+    if name=="release" {
+        let subcommand=match parser.next()? {
+            Some(Short('h') | Long("help"))=>return Ok(Parsed::Help),
+            Some(Value(value))=>value.string()?,
+            Some(arg)=>return Err(arg.unexpected().into()),
+            None=>return Err("missing release command; use build, inspect or verify".into()),
+        };
+        if !["build","inspect","verify"].contains(&subcommand.as_str()) { return Err(format!("unknown release command '{subcommand}'").into()); }
+        name=format!("release-{subcommand}");
+    }
+    let (mut players,mut floors,mut json)=(None,None,false);
     let mut values = Vec::new();
     let (mut out, mut battle_pack, mut world_pack) = (None, None, None);
     let (mut overlay, mut layers) = (Vec::new(), Vec::new());
@@ -85,15 +105,21 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         match (name.as_str(), arg) {
             (_, Short('h') | Long("help")) => return Ok(Parsed::Help),
             (_, Value(value)) => values.push(value),
-            ("build" | "build-battle" | "build-battle-text" | "build-scenarios" | "build-story" | "build-codex" | "build-telling", Short('o') | Long("out")) => out = Some(path(&mut parser)?),
-            ("build" | "build-story" | "story-explain", Long("overlay")) => overlay.push(path(&mut parser)?),
+            ("release-build" | "build" | "build-battle" | "build-battle-text" | "build-scenarios" | "build-story" | "build-codex" | "build-telling", Short('o') | Long("out")) => out = Some(path(&mut parser)?),
+            ("release-build" | "build" | "build-story" | "story-explain", Long("overlay")) => overlay.push(path(&mut parser)?),
             ("build-battle", Long("with")) => layers.push(path(&mut parser)?),
             ("build-battle-text" | "build-scenarios", Long("battle-pack")) => battle_pack = Some(path(&mut parser)?),
             ("build-story", Long("world-pack")) => world_pack = Some(path(&mut parser)?),
+            ("release-build",Long("players"))=>players=Some(parser.value()?.string()?.parse::<u16>().map_err(|_|"--players must fit an unsigned 16-bit integer")?),
+            ("release-build",Long("floors"))=>floors=Some(parser.value()?.string()?.parse::<u8>().map_err(|_|"--floors must fit an unsigned 8-bit integer")?),
+            ("release-inspect",Long("json"))=>json=true,
             (_, arg) => return Err(arg.unexpected().into()),
         }
     }
     let cmd = match name.as_str() {
+        "release-build"=>{ let [dir]=positionals(values,["DIR"])?; Cmd::ReleaseBuild {dir,out:required(out,"--out")?,overlay,players,floors} }
+        "release-inspect"=>{ let [dir]=positionals(values,["DIR"])?; Cmd::ReleaseInspect {dir,json} }
+        "release-verify"=>{ let [dir]=positionals(values,["DIR"])?; Cmd::ReleaseVerify {dir} }
         "build" => { let [dir] = positionals(values, ["DIR"])?; Cmd::Build { dir, out: required(out, "--out")?, overlay } }
         "build-battle" => { let [dir] = positionals(values, ["DIR"])?; Cmd::BuildBattle { dir, layers, out: required(out, "--out")? } }
         "check-bridge" => { let [world, battle] = positionals(values, ["WORLD", "BATTLE"])?; Cmd::CheckBridge { world, battle } }
@@ -131,6 +157,23 @@ fn main() -> ExitCode {
 
 fn run(cmd: Cmd) -> Result<()> {
     match cmd {
+        Cmd::ReleaseBuild {dir,out,overlay,players,floors}=>{
+            let options=a2_cardinal::release::BuildOptions {world:dir.clone(),battle:dir.clone(),narration:dir,overlays:overlay,players,floors};
+            let release=a2_cardinal::release::build_release(options,&a2_release::EngineDescriptor::current(),&out)?;
+            println!("experimental release {} {}",release.manifest().release_id.hex(),out.display());
+            Ok(())
+        }
+        Cmd::ReleaseInspect {dir,json}=>{
+            let inspected=a2_release::inspect(&dir)?;
+            if json { println!("{}",serde_json::to_string_pretty(&inspected)?); }
+            else { println!("experimental release {}\norigin {:?}\npayloads {}",inspected.manifest().release_id.hex(),inspected.manifest().core.origin.class,inspected.manifest().core.entries.len()); }
+            Ok(())
+        }
+        Cmd::ReleaseVerify {dir}=>{
+            let release=a2_release::load(&dir,&a2_release::EngineDescriptor::current())?;
+            println!("verified release {}",release.manifest().release_id.hex());
+            Ok(())
+        }
         Cmd::Build { dir, out, overlay } => {
             let pack = a2_cardinal::compile_with_overlays(&dir, &overlay)?;
             if let Some(parent) = out.parent() {
@@ -220,6 +263,18 @@ mod tests {
     fn parsed(args: &[&str]) -> ParseResult<Parsed> { parse(args.iter().map(OsString::from)) }
     fn command(args: &[&str]) -> Cmd { match parsed(args) { Ok(Parsed::Command(cmd)) => cmd, Ok(Parsed::Help) => panic!("{args:?} asked for help"), Err(error) => panic!("{args:?}: {error}") } }
     fn error(args: &[&str]) -> String { match parsed(args) { Err(error) => error.to_string(), Ok(_) => panic!("{args:?} parsed") } }
+
+    #[test]
+    fn release_commands_keep_ordered_inputs_and_validate_options() {
+        let Cmd::ReleaseBuild {dir,out,overlay,players,floors}=command(&["release","build","content","--out","artifact","--players","6","--floors","1","--overlay","second.patch","--overlay","first.patch"]) else {panic!("not release build")};
+        assert_eq!((dir,out,players,floors),(PathBuf::from("content"),PathBuf::from("artifact"),Some(6),Some(1)));
+        assert_eq!(overlay,vec![PathBuf::from("second.patch"),PathBuf::from("first.patch")]);
+        assert!(matches!(command(&["release","inspect","artifact","--json"]),Cmd::ReleaseInspect {json:true,..}));
+        assert!(matches!(command(&["release","verify","artifact"]),Cmd::ReleaseVerify {..}));
+        assert!(error(&["release","build","content"]).contains("--out"));
+        assert!(error(&["release","verify","artifact","--players","6"]).contains("--players"));
+        assert!(error(&["release","build","content","--out","artifact","--floors","256"]).contains("--floors"));
+    }
 
     #[test]
     fn options_come_in_any_order_and_either_spelling() {

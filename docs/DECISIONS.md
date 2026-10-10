@@ -1591,3 +1591,38 @@ cooking bout, and its entrants' spare servings feed the town's table. `PACK_FORM
 bounds); learning a partner's dish by watching (a second way to teach beside lessons); an entry fee
 and purse (col held between entry and judging outside every wallet). The design notes are rows
 C5.7, C5.8, C5.12 and C5.13 of the decision log of [COOKING-OVERHAUL.md](COOKING-OVERHAUL.md).
+
+
+### D84 — Goose cutover precedes world qualification and rebalancing
+
+**Decision (owner, 2026-10-10).** Finish Rust portability verification and the
+release-artifact M1, then complete the source-guided reimplementation in sibling
+[Aincrad3](../../aincrad3/README.md) before resuming world qualification and intentional
+balance changes. Rust remains a committed, pinned executable reference during the
+port. Software defects may be repaired with evidence; calibration and content are
+not tuned to make parity or qualification pass. Existing qualification gates remain.
+
+**Why.** Avoid balancing a moving Rust target while replacing its implementation.
+The release artifact supplies a stable content boundary; Goose cutover selects the
+primary implementation against which later tuning is measured. CI reproducibility
+checks do not constitute the roadmap's world qualification.
+
+**Revisit.** If measured port evidence requires an owner decision to change the
+implementation or sequence. The M0 report retains its limitations; this sequencing
+decision is not a claim that the full port or its acceptance gates already passed.
+
+
+### D85 — Remove the boss clear-rate qualification check
+
+**Decision (owner, 2026-10-10).** Remove the `boss-clears` outcome-rate check and
+its unused acceptance bounds. The owner does not consider that rate gate useful.
+Keep the remaining CI suites and thresholds, authored boss scenarios, roster integrity,
+structural limits, invariants, determinism and replay checks.
+
+**Why.** A prescribed success-rate band is not the selected criterion for validating
+the boss implementation during the Goose port. This changes the qualification
+contract, not gameplay content, calibration or combat rules. The roadmap's world
+qualification remains deferred until port cutover.
+
+**Revisit.** If a future explicit qualification campaign proposes a useful boss
+outcome metric with its workload and interpretation defined.

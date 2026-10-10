@@ -1,4 +1,5 @@
 use std::fs;
+use std::io::Read;
 use std::path::{Path, PathBuf};
 
 use a2_analysis::floors::{self,Clear};
@@ -8,7 +9,7 @@ use a2_sim::World;
 use crate::Result;
 use serde::{Deserialize, Serialize};
 
-pub const RUN_FORMAT: u32 = 18;
+pub const RUN_FORMAT: u32 = 19;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct RunMeta {
@@ -29,9 +30,87 @@ pub struct RunMeta {
     pub floors: Vec<FloorMeta>,
 }
 
+/// The execution contract and immutable artifact retained beside one recorded run.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ReleaseBinding {
+    pub format:u32,
+    pub release_id:a2_release::Digest,
+    pub manifest_digest:a2_release::Digest,
+    pub manifest_format:u32,
+    pub execution:ExecutionIdentity,
+    pub scenario:Scenario,
+}
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct ExecutionIdentity {
+    pub engine:a2_release::EngineDescriptor,
+    pub executable_digest:a2_release::Digest,
+    pub target:String,
+    pub toolchain:String,
+    pub profile:String,
+    pub features:Vec<String>,
+}
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Scenario {
+    pub seed:u64,
+    pub day_cap:u32,
+    pub external_players:Vec<u32>,
+    pub profile:Option<String>,
+}
+#[derive(Serialize,Deserialize)]
+struct ArchivedRunMeta {
+    #[serde(flatten)]
+    run:RunMeta,
+    release:ReleaseBinding,
+}
+impl ExecutionIdentity {
+    fn validate(&self,code:&str)->Result<()> {
+        if code!=self.executable_digest.hex() {return Err("run executable digest differs from its recorded code identity".into());}
+        if self.target.trim().is_empty()||self.toolchain.trim().is_empty()||self.profile.trim().is_empty() {return Err("run execution identity has an empty build field".into());}
+        const FEATURES:&[&str]=&["allocation-audit","authoring","memory-audit"];
+        if self.features.windows(2).any(|pair|pair[0]>=pair[1])||self.features.iter().any(|feature|!FEATURES.contains(&feature.as_str())) {return Err("run execution features must be known, sorted and unique".into());}
+        Ok(())
+    }
+    fn current()->Result<Self> {
+        let mut features=Vec::new();
+        if cfg!(feature="allocation-audit") {features.push("allocation-audit".into());}
+        if cfg!(feature="authoring") {features.push("authoring".into());}
+        if cfg!(feature="memory-audit") {features.push("memory-audit".into());}
+        Ok(Self {engine:a2_release::EngineDescriptor::current(),executable_digest:a2_release::Digest::parse(&code_identity()?)?,target:env!("A2_BUILD_TARGET").into(),toolchain:env!("A2_BUILD_TOOLCHAIN").into(),profile:crate::BUILD_PROFILE.into(),features})
+    }
+}
+fn scenario(world:&World,day_cap:u32,profile:Option<&str>)->Scenario {
+    Scenario {seed:world.seed,day_cap,external_players:world.players.iter().filter(|player|matches!(player.controller,a2_sim::state::Controller::External(_))).map(|player|player.id.0).collect(),profile:profile.map(str::to_owned)}
+}
+fn read_archived_meta(root:&Path)->Result<ArchivedRunMeta> {
+    let mut bytes=Vec::new();
+    fs::File::open(root.join("meta.json"))?.take(1_048_577).read_to_end(&mut bytes)?;
+    if bytes.len()>1_048_576 {return Err("run metadata exceeds 1 MiB".into());}
+    #[derive(Deserialize)]
+    struct Format {format:u32}
+    let value:serde_json::Value=a2_release::decode_json(&bytes,"run metadata")?;
+    let format:Format=serde_json::from_value(value.clone())?;
+    if format.format!=RUN_FORMAT {return Err(format!("run format {}, expected {RUN_FORMAT}; use the preserved executable that recorded this run",format.format).into());}
+    const FIELDS:&[&str]=&["format","seed","content_fingerprint","battle_fingerprint","code","players","day_cap","end_reason","final_hash","elapsed_micros","profile","floors","release"];
+    let fields=value.as_object().ok_or("run metadata must be an object")?;
+    for field in fields.keys() {if !FIELDS.contains(&field.as_str()) {return Err(format!("unknown run metadata field {field}").into());}}
+    let archived:ArchivedRunMeta=serde_json::from_value(value)?;
+    if archived.run.floors.len()>usize::from(u8::MAX) {return Err("run metadata lists more than 255 floors".into());}
+    Ok(archived)
+}
+/// Inspection validates stored state without asserting that this engine reproduces it.
+/// Causal replay additionally requires the archived and recorded engine contracts.
+pub fn require_execution(saved:&SavedRun)->Result<()> {
+    saved.release.execution.engine.check(&a2_release::EngineDescriptor::current())?;
+    Ok(())
+}
+
 /// A floor's completion as a run's metadata lists it: the minute its boss fell, the day
 /// that minute is in, and the hash of the world stored for it.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct FloorMeta {
     pub floor: u8,
     pub boss: String,
@@ -55,6 +134,7 @@ pub use a2_sim::state::InputRecord as Input;
 pub struct SavedRun {
     pub root: PathBuf,
     pub meta: RunMeta,
+    pub release: ReleaseBinding,
     pub content: Content,
     pub battle: a2_battle::BattlePack,
     /// The narration fights are told with, compiled against `battle`.
@@ -174,60 +254,42 @@ pub fn read_inputs(path: &Path) -> Result<Vec<Input>> {
     Ok(inputs)
 }
 
-pub fn create(root: &Path, content: &Content, battle: &a2_battle::BattlePack, text: &a2_battle_text::NarrationPack, story: &a2_story::StoryPack, codex: &a2_content::codex::CodexPack, world: &World) -> Result<()> {
-    story.check_world(&content.fingerprint())?;
-    codex.check_world(&content.fingerprint())?;
-    if let Some(parent) = root.parent().filter(|parent| !parent.as_os_str().is_empty()) {
-        fs::create_dir_all(parent)?;
-    }
+pub fn create_release(root:&Path,release:&a2_release::LoadedRelease,world:&World)->Result<()> {
+    if world.content_fp!=release.packs().content().fingerprint()||world.battle_fp!=release.packs().battle().fingerprint() {return Err("initial world does not use the retained release".into());}
+    if world.telling.as_ref()!=release.packs().telling().as_ref() {return Err("initial world telling differs from the retained release".into());}
+    if let Some(parent)=root.parent().filter(|parent|!parent.as_os_str().is_empty()) {fs::create_dir_all(parent)?;}
     fs::create_dir(root)?;
     fs::create_dir(root.join("snapshots"))?;
-    fs::write(root.join("content.pack"), content.to_bytes())?;
-    fs::write(root.join("battle.pack"), battle.to_bytes())?;
-    fs::write(root.join("battle-text.pack"), text.to_bytes())?;
-    fs::write(root.join("story.pack"), story.to_bytes())?;
-    fs::write(root.join("codex.pack"), codex.to_bytes())?;
-    // A world told in no words is saved as one, so a run always has a pack of its own to be told again from.
-    let unworded = a2_content::telling::TellingPack { world_fingerprint: content.fingerprint(), words: Default::default() };
-    fs::write(root.join("telling.pack"), if world.telling.sentences_empty() { &unworded } else { &*world.telling }.to_bytes())?;
-    write_snapshot(&root.join("snapshots/d000.bin"), world)?;
-    write_inputs(&root.join("inputs.log"), &[])?;
+    release.write_to(&root.join("release"))?;
+    write_snapshot(&root.join("snapshots/d000.bin"),world)?;
+    write_inputs(&root.join("inputs.log"),&[])?;
     crate::weekly::Writer::begin(root,world)?.finish(world)
 }
 
 pub fn finish(root: &Path, meta: &RunMeta, world: &mut World) -> Result<()> {
+    let execution=ExecutionIdentity::current()?;execution.validate(&meta.code)?;
+    let release=a2_release::load(&root.join("release"),&a2_release::EngineDescriptor::current())?;
+    if world.content_fp!=release.packs().content().fingerprint()||world.battle_fp!=release.packs().battle().fingerprint()||world.telling.as_ref()!=release.packs().telling().as_ref() {return Err("final world does not use the retained release".into());}
     crate::weekly::read(root,world)?;
     world.validate_invariants().map_err(|error|format!("final world violates an invariant: {error}"))?;
     fs::write(root.join("chronicle.bin"),a2_analysis::chronicle_storage::encode(&world.chronicle,&world.content_fp)?)?;
     write_checkpoint(&root.join("snapshots/final.bin"), world)?;
     write_inputs(&root.join("inputs.log"), &world.input_log)?;
-    fs::write(root.join("meta.json"), serde_json::to_vec_pretty(meta)?)
+    let binding=ReleaseBinding {format:1,release_id:release.id(),manifest_digest:release.manifest_digest(),manifest_format:release.manifest().release_format,execution,scenario:scenario(world,meta.day_cap,meta.profile.as_deref())};
+    fs::write(root.join("meta.json"), serde_json::to_vec_pretty(&ArchivedRunMeta {run:meta.clone(),release:binding})?)
         .map_err(Into::into)
 }
 
 pub fn load(root: &Path) -> Result<SavedRun> {
-    let meta: RunMeta = serde_json::from_slice(&fs::read(root.join("meta.json"))?)
-        ?;
-    if meta.format != RUN_FORMAT {
-        return Err(format!("run format {}, expected {}", meta.format, RUN_FORMAT).into());
-    }
-    let content = Content::from_bytes(&fs::read(root.join("content.pack"))?)
-        .map_err(|error| error.to_string())?;
-    let battle = a2_battle::BattlePack::from_bytes(&fs::read(root.join("battle.pack"))?)
-        .map_err(|error| error.to_string())?;
-    let text = a2_battle_text::NarrationPack::from_bytes(&fs::read(root.join("battle-text.pack"))?)
-        .map_err(|error| error.to_string())?;
-    if text.battle != battle.fingerprint() { return Err("run narration pack was compiled against another battle pack".into()); }
-    let story = a2_story::StoryPack::from_bytes(&fs::read(root.join("story.pack"))?)
-        .map_err(|error| error.to_string())?;
-    story.check_world(&content.fingerprint()).map_err(|error| error.to_string())?;
-    let story_program = story.program().map_err(|error| error.to_string())?;
-    let codex = a2_content::codex::CodexPack::from_bytes(&fs::read(root.join("codex.pack"))?)
-        .map_err(|error| error.to_string())?;
-    codex.check_world(&content.fingerprint()).map_err(|error| error.to_string())?;
-    let telling = std::sync::Arc::new(a2_content::telling::TellingPack::from_bytes(&fs::read(root.join("telling.pack"))?)
-        .map_err(|error| error.to_string())?);
-    telling.check_world(&content.fingerprint()).map_err(|error| error.to_string())?;
+    let archived=read_archived_meta(root)?;let meta=archived.run;let binding=archived.release;
+    binding.execution.validate(&meta.code)?;
+    let release=a2_release::inspect(&root.join("release"))?;
+    if binding.format!=1||binding.release_id!=release.id()||binding.manifest_digest!=release.manifest_digest()||binding.manifest_format!=release.manifest().release_format {return Err("run release binding does not match its retained artifact".into());}
+    if binding.scenario.seed!=meta.seed||binding.scenario.day_cap!=meta.day_cap||binding.scenario.profile!=meta.profile {return Err("run scenario differs from its metadata".into());}
+    binding.execution.engine.check(&release.manifest().core.engine_requirement)?;
+    let packs=release.packs();
+    let content=packs.content().as_ref().clone();let battle=packs.battle().as_ref().clone();let text=packs.narration().as_ref().clone();
+    let story=packs.story().as_ref().clone();let story_program=packs.story_program().as_ref().clone();let codex=packs.codex().as_ref().clone();let telling=packs.telling().clone();
     let chronicle=a2_analysis::chronicle_storage::decode(&fs::read(root.join("chronicle.bin"))?,&content.fingerprint())?;
     let mut world = restore_shared_checkpoint(&content, &battle, &root.join("snapshots/final.bin"),&chronicle)?;
     if world.chronicle.len()!=chronicle.len() {return Err("final checkpoint does not use the complete saved chronicle".into());}
@@ -242,6 +304,7 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     if world.players.len() != meta.players as usize || world.seed != meta.seed || a2_sim::world::hex(&world.hash()) != meta.final_hash {
         return Err("stored final snapshot does not match run metadata".into());
     }
+    if binding.scenario!=scenario(&world,meta.day_cap,meta.profile.as_deref()) {return Err("run scenario differs from its stored world".into());}
     let inputs = read_inputs(&root.join("inputs.log"))?;
     if inputs != world.input_log { return Err("input log differs from final snapshot".into()); }
     crate::weekly::read(root,&world)?;
@@ -254,7 +317,7 @@ pub fn load(root: &Path) -> Result<SavedRun> {
     }
     let recognised = a2_analysis::stories::Recognised::from_matches(&story_program, &world, &content, story_matches);
     let decisions = crate::decisions::read(root)?;
-    Ok(SavedRun { root: root.to_owned(), meta, content, battle, text, story, codex, story_program, recognised, world, inputs, floors, decisions })
+    Ok(SavedRun { root: root.to_owned(), meta, release:binding, content, battle, text, story, codex, story_program, recognised, world, inputs, floors, decisions })
 }
 
 /// Each listed floor's stored world, required to be the state the metadata names: of this
@@ -356,9 +419,12 @@ mod tests {
         let root=std::env::temp_dir().join(format!("a2-old-run-format-test-{}",std::process::id()));
         fs::create_dir(&root).unwrap();
         let meta=RunMeta {format:14,seed:0,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:0,day_cap:0,end_reason:String::new(),final_hash:String::new(),elapsed_micros:0,profile:None,floors:Vec::new()};
-        fs::write(root.join("meta.json"),serde_json::to_vec(&meta).unwrap()).unwrap();
-        let error=load(&root).err().expect("old run formats must fail");
-        assert_eq!(error.to_string(),format!("run format 14, expected {RUN_FORMAT}"));
+        for format in [14,17,18] {
+            let meta=RunMeta {format,..meta.clone()};
+            fs::write(root.join("meta.json"),serde_json::to_vec(&meta).unwrap()).unwrap();
+            let error=load(&root).err().expect("old run formats must fail before opening packs");
+            assert_eq!(error.to_string(),format!("run format {format}, expected {RUN_FORMAT}; use the preserved executable that recorded this run"));
+        }
         fs::remove_dir_all(root).unwrap();
     }
     #[test]
@@ -417,19 +483,85 @@ mod snapshot_tests {
 
     fn day_fixture(name:&str)->SavedRun {
         let root=std::env::temp_dir().join(format!("a2-saved-day-{name}-{}",std::process::id()));
-        let content=Content::empty("saved day test");let mut world=World::new(&content,&a2_battle::BattlePack::default(),19);
-        let text=a2_battle_text::NarrationPack {battle:world.battle_fp,..Default::default()};
-        let story=a2_story::StoryPack {world_fingerprint:content.fingerprint(),definition:a2_story::ProgramDef::default()};
-        create(&root,&content,&world.battle,&text,&story,&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();
+        let release=crate::test_support::quiet_release();let content=release.packs().content();
+        let mut world=World::new_shared(content.clone(),release.packs().battle().clone(),19).told_in(release.packs().telling().clone());
+        create_release(&root,release,&world).unwrap();
         let mut weekly=crate::weekly::Writer::resume(&root,&world).unwrap();
         world.run_until(SimTime(1440));world.next_episode=7;
         write_snapshot(&root.join("snapshots/d001.bin"),&world).unwrap();
         world.run_until(SimTime(4320));
-        let meta=RunMeta {format:RUN_FORMAT,seed:19,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:"another executable".into(),players:0,day_cap:3,end_reason:"day-cap".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
+        let meta=RunMeta {format:RUN_FORMAT,seed:19,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:code_identity().unwrap(),players:0,day_cap:3,end_reason:"day-cap".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         weekly.checkpoint(&world).unwrap();
         write_binary(&root.join("story-log.bin"),&Vec::<a2_story::StoryMatch>::new()).unwrap();
         finish(&root,&meta,&mut world).unwrap();load(&root).unwrap()
     }
+    #[test]
+    fn run_binding_is_required_strict_and_matches_the_retained_release() {
+        let saved=day_fixture("binding-errors");let path=saved.root.join("meta.json");let bytes=fs::read(&path).unwrap();
+        let original:serde_json::Value=serde_json::from_slice(&bytes).unwrap();
+        let mut missing=original.clone();missing.as_object_mut().unwrap().remove("release");fs::write(&path,serde_json::to_vec(&missing).unwrap()).unwrap();
+        assert!(load(&saved.root).err().unwrap().to_string().contains("release"));
+        for (field,value) in [("release_id",a2_release::Digest::of(b"another release").hex().into()),("manifest_digest",a2_release::Digest::of(b"another manifest").hex().into()),("format",2.into()),("manifest_format",2.into())] {
+            let mut changed=original.clone();changed["release"][field]=value;fs::write(&path,serde_json::to_vec(&changed).unwrap()).unwrap();
+            assert!(load(&saved.root).err().unwrap().to_string().contains("release binding"));
+        }
+        let mut scenario=original.clone();scenario["release"]["scenario"]["seed"]=20.into();fs::write(&path,serde_json::to_vec(&scenario).unwrap()).unwrap();
+        assert!(load(&saved.root).err().unwrap().to_string().contains("scenario"));
+        let mut unknown=original.clone();unknown["unknown"]=true.into();fs::write(&path,serde_json::to_vec(&unknown).unwrap()).unwrap();
+        assert!(load(&saved.root).err().unwrap().to_string().contains("unknown run metadata field"));
+        let json=String::from_utf8(bytes.clone()).unwrap();let duplicate=json.replacen("{",&format!("{{\"format\":{RUN_FORMAT},"),1);fs::write(&path,duplicate).unwrap();
+        assert!(load(&saved.root).err().unwrap().to_string().contains("duplicate"));
+        fs::write(&path,bytes).unwrap();assert_eq!(load(&saved.root).unwrap().release,saved.release);
+        fs::remove_dir_all(saved.root).unwrap();
+    }
+
+    #[test]
+    fn executable_identity_is_consistent_without_requiring_the_current_binary() {
+        let saved=day_fixture("executable-identity");let path=saved.root.join("meta.json");let original=fs::read(&path).unwrap();
+        let recorded:serde_json::Value=serde_json::from_slice(&original).unwrap();
+        let other=a2_release::Digest::of(b"another preserved executable");
+        let mut wrong_meta=saved.meta.clone();wrong_meta.code=other.hex();let mut world=saved.world.clone();
+        let snapshot_before=fs::read(saved.root.join("snapshots/final.bin")).unwrap();
+        assert!(finish(&saved.root,&wrong_meta,&mut world).err().unwrap().to_string().contains("executable"));
+        assert_eq!(fs::read(&path).unwrap(),original);assert_eq!(fs::read(saved.root.join("snapshots/final.bin")).unwrap(),snapshot_before);
+        for field in ["code","executable_digest"] {
+            let mut changed=recorded.clone();
+            if field=="code" {changed["code"]=other.hex().into();} else {changed["release"]["execution"][field]=other.hex().into();}
+            fs::write(&path,serde_json::to_vec(&changed).unwrap()).unwrap();
+            assert!(load(&saved.root).err().unwrap().to_string().contains("executable"));
+        }
+        for features in [vec!["unknown-feature"],vec!["authoring","authoring"],vec!["memory-audit","authoring"]] {
+            let mut changed=recorded.clone();changed["release"]["execution"]["features"]=serde_json::to_value(features).unwrap();
+            fs::write(&path,serde_json::to_vec(&changed).unwrap()).unwrap();
+            assert!(load(&saved.root).err().unwrap().to_string().contains("features"));
+        }
+        let mut changed=recorded;changed["code"]=other.hex().into();changed["release"]["execution"]["executable_digest"]=other.hex().into();
+        fs::write(&path,serde_json::to_vec(&changed).unwrap()).unwrap();
+        let inspected=load(&saved.root).unwrap();assert_eq!(inspected.release.execution.executable_digest,other);
+        assert_ne!(inspected.meta.code,code_identity().unwrap());assert_eq!(inspected.world.hash(),saved.world.hash());
+        require_execution(&inspected).unwrap();assert!(!crate::report::render(&inspected).is_empty());
+        fs::remove_dir_all(saved.root).unwrap();
+    }
+    #[test]
+    fn compatible_forensic_reads_do_not_authorize_a_different_engine_to_replay() {
+        let saved=day_fixture("forensic-engine");let path=saved.root.join("release/release.json");
+        let mut manifest:a2_release::ReleaseManifest=serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        let other_engine=a2_release::Digest::of(b"another engine");manifest.core.engine_requirement.semantics_source_id=other_engine;
+        let inputs_path=saved.root.join("release/build-inputs.json");let mut inputs:a2_release::BuildInputs=serde_json::from_slice(&fs::read(&inputs_path).unwrap()).unwrap();
+        inputs.producer.semantics_source_id=other_engine;let inputs_bytes=a2_release::canonical_json(&inputs).unwrap();fs::write(inputs_path,&inputs_bytes).unwrap();
+        manifest.core.origin.recipe_digest=inputs.identity().unwrap();
+        let entry=manifest.core.entries.iter_mut().find(|entry|entry.role==a2_release::PayloadRole::BuildInputs).unwrap();entry.blake3=a2_release::Digest::of(&inputs_bytes);entry.length_decimal=inputs_bytes.len().to_string();
+        manifest.release_id=manifest.core.identity().unwrap();
+        let manifest_bytes=a2_release::canonical_json(&manifest).unwrap();fs::write(&path,&manifest_bytes).unwrap();
+        let meta_path=saved.root.join("meta.json");let mut archived:ArchivedRunMeta=serde_json::from_slice(&fs::read(&meta_path).unwrap()).unwrap();
+        archived.release.release_id=manifest.release_id;archived.release.manifest_digest=a2_release::Digest::of(&manifest_bytes);archived.release.execution.engine=manifest.core.engine_requirement;
+        fs::write(&meta_path,serde_json::to_vec(&archived).unwrap()).unwrap();
+        let inspected=load(&saved.root).unwrap();assert_eq!(inspected.world.hash(),saved.world.hash());
+        assert!(require_execution(&inspected).err().unwrap().to_string().contains("engine"));
+        assert!(!crate::report::render(&inspected).is_empty());
+        fs::remove_dir_all(saved.root).unwrap();
+    }
+
     #[test]
     fn invalid_world_is_rejected_before_a_snapshot_or_checkpoint_is_written() {
         let saved=day_fixture("invalid-writer");let mut world=saved.world.clone();
@@ -466,12 +598,9 @@ mod snapshot_tests {
     #[test]
     fn saved_pack_restores_runtime_content_and_rejects_snapshot_tampering() {
         let root = std::env::temp_dir().join(format!("a2-snapshot-test-{}", std::process::id()));
-        let mut content = Content::empty("storage test");
-        content.resolve_runtime().unwrap();
-        let mut world = World::new(&content,&a2_battle::BattlePack::default(),19);
-        let text = a2_battle_text::NarrationPack { battle: world.battle_fp, ..Default::default() };
-        let story = a2_story::StoryPack { world_fingerprint: content.fingerprint(), definition: a2_story::ProgramDef::default() };
-        create(&root, &content, &world.battle, &text, &story,&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();
+        let release=crate::test_support::quiet_release();let content=release.packs().content();
+        let mut world=World::new_shared(content.clone(),release.packs().battle().clone(),19).told_in(release.packs().telling().clone());
+        create_release(&root,release,&world).unwrap();
         let mut weekly=crate::weekly::Writer::resume(&root,&world).unwrap();
         world.run_until(SimTime(1440));
         let meta = RunMeta { format: RUN_FORMAT, seed: 19,
@@ -493,7 +622,7 @@ mod snapshot_tests {
         let mut wrong=shared.clone();wrong[5]^=1;fs::write(root.join("chronicle.bin"),wrong).unwrap();
         assert!(load(&root).err().unwrap().to_string().contains("fingerprint"));
         fs::write(root.join("chronicle.bin"),shared).unwrap();
-        assert_eq!(*restored.world.content, content);
+        assert_eq!(restored.world.content.as_ref(), content.as_ref());
         restored.world.content.validate_runtime_cache().unwrap();
         restored.world.validate_invariants().unwrap();
         let initial=nearest_snapshot(&restored, SimTime::ZERO).unwrap();

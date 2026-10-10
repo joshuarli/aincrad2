@@ -223,7 +223,7 @@ mod tests {
         let mut lab = crate::tests::lab();
         let scenario = lab.scenarios.scenarios.iter_mut().find(|scenario| scenario.name == "party-leader-death").unwrap();
         scenario.seeds = (1, 1);
-        scenario.script[0].at = 70;
+        scenario.script[0].at = scenario.limits.max_ticks + 1;
         let failure = morale_cascade(&lab, false).unwrap_err();
         assert!(failure.contains("leader removal script never ran"), "{failure}");
     }

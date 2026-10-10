@@ -48,6 +48,9 @@ pub(super) fn tally(pack:&a2_battle::BattlePack,fight:&FightRecord,outcome:&Outc
         let entered=fights::entrants(fight).find(|combatant|combatant.id==carry.actor).expect("everyone carried out of a fight entered it");
         Tally {actor:carry.actor,side:entered.side,species:entered.species,arrived:None,start:carry.vitality_start,end:carry.vitality,max:carry.vitality_max,state:carry.status,dealt:0,taken:0,healed:0,kills:carry.kills,last_blow:false,settled:true}
     }).collect();
+    // Initial entrants exist even when they never act; missing statistics are an
+    // integrity failure, unlike a planned summon whose trigger never fired.
+    for combatant in &fight.setup.combatants {assert!(rows.iter().any(|row|row.actor==combatant.id),"the outcome must retain every initial combatant");}
     let at=|rows:&[Tally],actor:ActorId|rows.iter().position(|row|row.actor==actor).expect("the log names only combatants");
     // Vitality as the log lets it be followed, to know what each blow found left to take.
     let mut left:Vec<i32>=rows.iter().map(|row|row.start).collect();

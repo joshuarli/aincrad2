@@ -34,6 +34,74 @@ fn context(battle:&Battle<'_>) -> Ctx {
     Ctx {source_part:None,offense:None,owner:None,actor:0,ability:None,via:None,aim:None,part:None,contact:None,cause:battle.st.root,depth:0,counter:0,quality:1000}
 }
 
+#[test]
+fn losing_the_last_action_source_ends_the_fight_without_killing_the_injured_actor() {
+    let mut pack=pack();let mut setup=setup();setup.limits.max_events=1000;
+    pack.bodies[0].parts[0].source=Some(0);pack.species[0].sources=vec!["body".into()];
+    pack.wounds.push(WoundDef {name:"broken-source".into(),cripples:true,..Default::default()});
+    setup.script.push(ScriptStep {when:ScriptWhen::At(1),action:ScriptAction::Effect(ActorId(1),Effect::Wound {wound:WoundId(0),part:TagId(0)})});
+    let mut digest=None;
+    for recorder in [crate::Recorder::Off,crate::Recorder::Log,crate::Recorder::Full] {
+        let mut battle=Battle::new(&pack,&setup,recorder);let outcome=battle.run(&mut crate::Doctrine::new(&pack));
+        assert!(!outcome.stalled,"a permanently disabled final source cannot keep its side fighting");
+        assert_eq!(outcome.duration,1);assert_eq!(outcome.results,[(SideId(0),SideResult::Won),(SideId(1),SideResult::Lost)]);
+        assert!(outcome.carryover[1].alive);assert_eq!(battle.state().actors[1].gauges[0].cur,1000);
+        assert_eq!(outcome.carryover[1].injuries[0].condition,crate::Condition::Crippled);
+        assert!(outcome.deaths.is_empty());
+        if recorder!=crate::Recorder::Off {assert!(matches!(outcome.log.events.last().unwrap().kind,crate::EventKind::BattleEnded {stalled:false}));}
+        if let Some(expected)=digest {assert_eq!(outcome.state_digest,expected);} else {digest=Some(outcome.state_digest);}
+    }
+}
+
+#[test]
+fn a_remaining_action_source_keeps_its_side_fighting_until_the_final_source_is_lost() {
+    let mut pack=pack();let mut setup=setup();setup.limits.max_events=1000;
+    pack.rules.opening_ticks=0;
+    pack.tags.push("second-source".into());pack.bodies[0].parts[0].source=Some(0);
+    pack.bodies[0].parts.push(PartDef {source:Some(1),tags:vec![TagId(1)],integrity:1000,..Default::default()});
+    pack.species[0].sources=vec!["body".into(),"second".into()];
+    pack.wounds.push(WoundDef {name:"broken-source".into(),cripples:true,..Default::default()});
+    for (tick,part) in [(1,TagId(0)),(5,TagId(1))] {setup.script.push(ScriptStep {when:ScriptWhen::At(tick),action:ScriptAction::Effect(ActorId(1),Effect::Wound {wound:WoundId(0),part})});}
+    let mut battle=Battle::new(&pack,&setup,crate::Recorder::Log);let outcome=battle.run(&mut crate::Doctrine::new(&pack));
+    assert!(!outcome.stalled);assert_eq!(outcome.duration,5);assert!(outcome.carryover[1].alive);
+    assert!(outcome.log.events.iter().any(|event|event.tick>1&&event.tick<5&&matches!(event.kind,crate::EventKind::ActionStarted {actor:ActorId(1),source,..} if source.clock==1)));
+}
+
+#[test]
+fn temporary_source_control_keeps_its_side_fighting_through_recovery() {
+    let mut pack=pack();let mut setup=setup();setup.limits.max_events=1000;
+    pack.rules.opening_ticks=0;
+    pack.bodies[0].parts[0].source=Some(0);pack.species[0].sources=vec!["body".into()];
+    pack.statuses.push(StatusDef {name:"brief-control".into(),no_act:true,duration:5,..Default::default()});
+    setup.sides[0].objective=Objective::Survive(10);
+    setup.script.push(ScriptStep {when:ScriptWhen::At(1),action:ScriptAction::Effect(ActorId(1),Effect::ApplyStatus {status:StatusId(0),ticks:5,stacks:1,who:Who::Target,scope:StatusScope::Body})});
+    let mut battle=Battle::new(&pack,&setup,crate::Recorder::Log);let outcome=battle.run(&mut crate::Doctrine::new(&pack));
+    assert!(!outcome.stalled);assert_eq!(outcome.duration,10);
+    assert!(outcome.log.events.iter().any(|event|event.tick>=6&&matches!(event.kind,crate::EventKind::ActionStarted {actor:ActorId(1),..})));
+}
+
+#[test]
+fn a_disabled_action_source_cannot_execute_or_decide_mercy_for_a_fallen_opponent() {
+    for mercy in [false,true] {
+        let mut pack=pack();let mut setup=setup();setup.limits.max_events=1000;
+        pack.bodies[0].parts[0].source=Some(0);pack.species[0].sources=vec!["body".into()];pack.species[0].downed=true;
+        pack.wounds.push(WoundDef {name:"broken-source".into(),cripples:true,..Default::default()});
+        pack.doctrines.push(DoctrineDef {mercy,..Default::default()});
+        setup.combatants[1].id=ActorId(2);
+        let mut ally=setup.combatants[0].clone();ally.id=ActorId(1);ally.doctrine=DoctrineId(1);setup.combatants.push(ally);
+        setup.script.push(ScriptStep {when:ScriptWhen::At(1),action:ScriptAction::Effect(ActorId(0),Effect::Wound {wound:WoundId(0),part:TagId(0)})});
+        setup.script.push(ScriptStep {when:ScriptWhen::At(2),action:ScriptAction::Effect(ActorId(2),Effect::Gauge {gauge:GaugeId(0),amount:crate::expr::Quantity::Const(-1000),share:false,who:Who::Target})});
+        let mut battle=Battle::new(&pack,&setup,crate::Recorder::Log);let outcome=battle.run(&mut crate::Doctrine::new(&pack));
+        assert!(!outcome.stalled);assert_eq!(outcome.duration,2);assert!(outcome.carryover[0].alive);
+        if mercy {
+            assert!(outcome.carryover[2].alive);assert!(outcome.deaths.is_empty());
+            assert!(outcome.log.events.iter().any(|event|matches!(event.kind,crate::EventKind::MercyShown {actor:ActorId(1),to:ActorId(2)})));
+        } else {
+            assert!(!outcome.carryover[2].alive);assert_eq!(outcome.deaths[0].by,Some(ActorId(1)));
+        }
+    }
+}
+
 /// A made part that took a blow and stayed on comes out of the fight once, as the loss it
 /// stands for with the blow on it; carried out a second time as a hurt part, the world would
 /// hold the one injury twice.
@@ -680,7 +748,11 @@ mod literal_acceptance {
             for (name,power,channel) in [("blunt-weakening",900,ChannelId(0)),("fresh-cut",cut,ChannelId(1))] {
                 pack.abilities.push(AbilityDef {name:name.into(),target:TargetKind::Enemy,aimable:true,restricted:Some(TagId(1)),startup:1,recovery:100,effects:vec![Effect::Damage(contact(power,channel))],..Default::default()});
             }
-            let mut target=setup.combatants[1].clone();target.id=ActorId(2);target.equipment.clear();setup.combatants[1].side=SideId(0);setup.combatants.push(target);
+            // The core keeps the target fighting after its attachment source is
+            // crippled, so the fresh cut can test destruction versus severance.
+            let mut target_body=pack.bodies[0].clone();target_body.parts[1].source=Some(1);pack.bodies.push(target_body);
+            let mut target_species=pack.species[0].clone();target_species.body=BodyPlanId(1);target_species.sources=vec!["attachment".into(),"core".into()];pack.species.push(target_species);
+            let mut target=setup.combatants[1].clone();target.id=ActorId(2);target.body=BodyPlanId(1);target.species=SpeciesId(1);target.equipment.clear();setup.combatants[1].side=SideId(0);setup.combatants.push(target);
             for (index,actor) in setup.combatants.iter_mut().enumerate() {actor.equipment.clear();actor.damage_origin=Some(DamageOriginId(index as u32));actor.origins=vec![(DamageOriginId(index as u32),Some(actor.id))];}
             setup.combatants[0].build.abilities=vec![AbilityId(1)];setup.combatants[1].build.abilities=vec![AbilityId(2)];
             let mut battle=Battle::new(&pack,&setup,Recorder::Full);let mut committed=[false;2];let mut selected=[None;2];

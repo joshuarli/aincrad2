@@ -4,7 +4,7 @@ use std::collections::{BTreeMap,BTreeSet};
 use a2_base::{calibration::*, fixed::{ceil_div, mul_div}};
 use crate::{Error, Result, kdl::{Node, Value}, source::{self, SourceNode, Facet}};
 
-pub(crate) const SOURCE_PATH: &str = "@calibration/v1";
+pub(crate) const SOURCE_PATH: &str = a2_base::calibration::SOURCE_PATH;
 
 pub(crate) struct Calibrator<'a>(&'a Calibration);
 impl<'a> Calibrator<'a> { pub(crate) fn new(calibration: &'a Calibration) -> Self { Self(calibration) } }
@@ -740,12 +740,6 @@ impl Calibrator<'_> {
     }
 }
 
-pub(crate) fn check_stamps(world: &a2_content::Content, battle: &a2_battle::BattlePack) -> Result<()> {
-    let world = world.meta.sources.iter().find(|source| source.path == SOURCE_PATH).map(|source| source.blake3);
-    let battle = battle.sources.iter().find(|(path, _)| path == SOURCE_PATH).map(|(_, hash)| *hash);
-    if world != battle { return Err(Error::new("world and battle packs were compiled with different calibration or boss classifications")); }
-    Ok(())
-}
 
 impl Calibrator<'_> {
     fn creature_modifiers(&self, nodes: &mut [SourceNode], bosses: &BTreeMap<String, bool>, player: Option<&str>) -> Result<()> {

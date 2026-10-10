@@ -54,7 +54,7 @@ fn climb()->&'static (SavedRun,String) {
         world.run_until(SimTime(8*1440));
         let meta=RunMeta {format:RUN_FORMAT,seed:3,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let content=world.content.as_ref().clone();let (story,story_program,recognised)=story_runtime(&content,&world);
-        let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![first]};
+        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![first]};
         let html=render(&saved);
         (saved,html)
     })
@@ -92,7 +92,7 @@ fn make_fixture()->SavedRun {
     let mut world=crate::test_support::told_world(&content,pack,1);world.chronicle.clear();world.time=SimTime(14400);world.ended=Some(EndReason::Stalled);
     let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:10,end_reason:"Stalled".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
     let (story,story_program,recognised)=story_runtime(&content,&world);
-    SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]}
+    SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]}
 }
 /// The worlds of the floors a corpus run completed, as a saved run keeps them: each as the run stood when its boss fell.
 fn floors_completed(world:&World,seed:u64)->Vec<crate::storage::FloorSnapshot> {
@@ -130,7 +130,7 @@ fn fame_fixture()->&'static SavedRun {
         };
         let (story,story_program,recognised)=story_runtime(&content,&world);
         let floors=floors_completed(&world,world.seed);
-        SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),
+        SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),
             codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},
             story,story_program,recognised,world,inputs:vec![],floors}
     })
@@ -251,11 +251,13 @@ fn won_boss_fight(saved:&mut SavedRun)->a2_battle::Outcome {
     let attempt=event(saved,"boss-attempt",vec![PlayerId(0),PlayerId(1),PlayerId(2)],100);
     let players=vec![PlayerId(0),PlayerId(1),PlayerId(2)];
     for player in &players {let body=&mut saved.world.players[player.index()].body;body.level=11;}
+    let nodachi=a2_battle::EquipmentId(saved.battle.equipment.iter().position(|equipment|equipment.name=="lord-nodachi").unwrap() as u16);
     let (setup,outcome)=(0..200).find_map(|episode|{
         let setup=saved.world.boss_setup(&players,BossId(0),EpisodeId(episode),0);
-        let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
-        (!outcome.carryover[3].alive).then_some((setup,outcome))
-    }).expect("three of the eleventh level beat him in some attempt");
+        let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Log);
+        let drawn=outcome.log.events.iter().any(|event|matches!(event.kind,a2_battle::EventKind::WeaponDrawn {actor:a2_battle::ActorId(3),equipment,..} if equipment==nodachi));
+        (!outcome.carryover[3].alive&&drawn).then_some((setup,outcome))
+    }).expect("three of the eleventh level beat him after his last-quarter weapon draw in some attempt");
     saved.world.fights.push(FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Won,events:vec![attempt],significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new(),expedition:None});
     outcome
 }
@@ -447,7 +449,7 @@ fn a_work_is_told_in_the_chronicles_own_words_with_what_it_names_as_links() {
     let mut told=0;
     for seed in [1,2] {
         let world=corpus(seed).clone();let (story,story_program,recognised)=story_runtime(&content,&world);
-        let run=SavedRun {decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]};
+        let run=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]};
         let ctx=context(&run);
         for work in a2_analysis::works::notable(&run.world,&run.content) {
             for id in std::iter::once(work.event).chain(work.story.iter().copied()) {
@@ -484,6 +486,32 @@ fn boss_and_raid_attempts_are_labelled_and_linked_from_lives_and_chapters() {
     }
 }
 #[test]
+fn a_fight_roster_omits_a_planned_summon_that_never_entered() {
+    use a2_battle::{ActorId,EventKind,Recorder,ScriptAction,ScriptStep,ScriptWhen};
+    let mut saved=fixture();let mut fight=kept_fight(&saved,Vec::new());
+    let mut late=fight.setup.combatants.last().unwrap().clone();
+    late.id=ActorId(fight.setup.combatants.iter().map(|actor|actor.id.0).max().unwrap().checked_add(1).unwrap());
+    let late_id=late.id;
+    fight.setup.script.push(ScriptStep {when:ScriptWhen::At(fight.setup.limits.max_ticks.checked_add(1).unwrap()),action:ScriptAction::Spawn(Box::new(late))});
+    let outcome=a2_battle::resolve(&saved.battle,&fight.setup,&mut a2_battle::Doctrine::new(&saved.battle),Recorder::Full);
+    assert!(!outcome.carryover.iter().any(|carry|carry.actor==late_id));
+    assert!(!outcome.log.events.iter().any(|event|matches!(event.kind,EventKind::Summoned {actor,..} if actor==late_id)),"the planned arrival never occurred");
+    fight.digest=outcome.state_digest;saved.world.fights.push(fight);
+    let fight=&saved.world.fights[0];let ctx=context(&saved);
+    let roster=ctx.fight_sheet(fight).body;
+    assert_eq!(roster.matches("<li class=\"fighter\" data-actor=").count(),outcome.carryover.len());
+    assert!(!roster.contains(&format!("data-actor=\"{}\"",late_id.0)));
+    let rows=super::fight::tally(&saved.battle,fight,&outcome);
+    for (row,carry) in rows.iter().zip(&outcome.carryover) {assert_eq!((row.actor,row.start,row.end,row.max,row.state,row.kills),(carry.actor,carry.vitality_start,carry.vitality,carry.vitality_max,carry.status,carry.kills));}
+    let dossier=a2_analysis::fights::DossierIndex::new(&saved.world,&saved.content).dossier(fight);
+    let reading=a2_battle_text::Reading::new(a2_battle_text::Source {pack:&saved.battle,text:&saved.text,setup:&fight.setup,dossier:&dossier,log:&outcome.log,trace:outcome.trace.as_ref()});
+    assert_eq!(reading.source.entrants().count(),outcome.carryover.len(),"narration uses actual entrants too");
+    assert!(reading.source.entrant(late_id).is_none());
+    let mut incomplete=outcome.clone();let missing=fight.setup.combatants[0].id;incomplete.carryover.retain(|carry|carry.actor!=missing);
+    assert!(std::panic::catch_unwind(||super::fight::tally(&saved.battle,fight,&incomplete)).is_err(),"missing statistics for an actual entrant remain an integrity failure");
+}
+
+#[test]
 fn a_boss_fight_sheet_tells_the_turns_the_fight_took() {
     let mut saved=fixture();won_boss_fight(&mut saved);
     let linked=hydrated_fight_sheet(&saved);let sheet=unlinked(&linked);
@@ -492,7 +520,11 @@ fn a_boss_fight_sheet_tells_the_turns_the_fight_took() {
     assert!(told(&["backed to the middle of the room","gave ground for the first time","drew back, covered up"]),"past half he holds back, and the sheet says so");
     assert!(told(&["came through it at a run","with its poleaxe leveled","Armor rang on stone"]),"his sentinel is seen arriving");
     assert!(told(&["It was no longer the company against one","did not mean to finish this alone","what the stories meant by the lord"]),"and what its coming means is said");
-    assert!(told(&["drew the long blade from its back","came on with the long blade","What the Kobold Lord drew in its place was longer"]),"the last quarter is marked");
+    let fight=&saved.world.fights[0];
+    let outcome=a2_analysis::fights::replay(&saved.battle,fight);
+    let nodachi=a2_battle::EquipmentId(saved.battle.equipment.iter().position(|equipment|equipment.name=="lord-nodachi").unwrap() as u16);
+    assert!(outcome.log.events.iter().any(|event|matches!(event.kind,a2_battle::EventKind::WeaponDrawn {actor:a2_battle::ActorId(3),equipment,..} if equipment==nodachi)),"the fixture reaches the lord's last-quarter weapon draw");
+    assert!(sheet.contains("Kobold Lord draws long blade"),"the last-quarter draw is told by its authored weapon-drawn phrase: {sheet}");
     assert!(told(&["That was the blow that ended","had struck last","the last blow had a name on it"]),"and so is whose blow ended it");
     assert!(!sheet.contains("Something outside the fight")&&!sheet.contains("omeone"),"nothing in it is unnamed");
     // Everyone in it is a link: the lord and the guard he called, in the summary, the blow by blow and the calculations.
@@ -789,7 +821,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
         let meta=RunMeta {format:RUN_FORMAT,seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         let (story,story_program,recognised)=story_runtime(&content,&world);
         let floors=floors_completed(&world,seed);
-        let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors};
+        let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors};
         let ctx=context(&saved);
         // What the tellings recall from before each fight is in the dossier, or this fails naming the sentence.
         let recollection=a2_analysis::fights::recollection(&saved.world,&saved.content,text).unwrap();
@@ -1409,7 +1441,7 @@ fn a_floor_capped_guide_excludes_bosses_outside_the_runtime_order() {
     let (pack,text)=battle();let world=crate::test_support::told_world(&content,pack,1);world.validate_invariants().unwrap();
     let (story,story_program,recognised)=story_runtime(&content,&world);
     let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:6,day_cap:0,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
-    let saved=SavedRun {decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]};
+    let saved=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta,content,battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world,inputs:vec![],floors:vec![]};
     let boss=|name:&str|saved.content.bosses.iter().find(|boss|boss.name==name).unwrap();
     let built=[boss("Bullbous Bow"),boss("Asterius The Taurus King")];
     let future=[boss("Nephila Regina"),boss("Nerius The Evil Treant")];
@@ -1480,7 +1512,7 @@ fn a_real_runs_report_says_quantities_in_words_outside_its_calculation_views() {
     let mut world=corpus(3).clone();
     // Someone the standings name, alive and practiced at a slotted skill, so their sheet is in the page.
     let (story,story_program,recognised)=story_runtime(&content,&world);
-    let run=SavedRun {decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.clone(),inputs:vec![],floors:floors_completed(&world,3)};
+    let run=SavedRun {release:crate::test_support::binding(),decisions:Vec::new(),root:"unused".into(),meta:fixture().meta,content:content.clone(),battle:pack.clone(),text:text.clone(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,story_program,recognised,world:world.clone(),inputs:vec![],floors:floors_completed(&world,3)};
     let practiced=|player:&a2_sim::state::Player|player.slots.iter().flatten().find_map(|skill|player.proficiency.get(skill).filter(|held|held.get()>0).map(|held|(*skill,i32::from(held.get()))));
     let (player,(skill,held))=Standings::new(&run).order.iter().take(10).find_map(|id|{let player=&world.players[id.index()];practiced(player).filter(|_|player.is_alive()).map(|found|(*id,found))}).expect("one of the ten strongest is alive and practiced");
     let condition=content.conditions.iter().find(|condition|condition.graded).expect("the pack has a graded condition");

@@ -112,7 +112,8 @@ pub struct Features {
     pub cue: Option<CueId>,
     pub gauge: Option<GaugeId>,
     pub fact: Option<FactKey>,
-    pub count: u16,
+    /// Rendered counts cover the u32 event-identity envelope; authored thresholds are narrower.
+    pub count: u32,
     pub desperate: bool,
     pub ending: Option<Ending>,
     pub side: Option<SideId>,
@@ -171,12 +172,17 @@ pub struct Reading<'a> {
 impl<'a> Source<'a> {
     pub fn index_of(&self, id: EventId) -> Option<usize> { self.log.events.binary_search_by_key(&id, |event| event.id).ok() }
     /// A combatant as it entered the fight, whether it stood there at the start or was
-    /// brought in by the fight's script.
+    /// actually brought in by the fight's script.
     pub fn entrant(&self, actor: ActorId) -> Option<&'a CombatantSetup> { self.entrants().find(|combatant| combatant.id == actor) }
-    /// Everyone who is ever in the fight: those there at the start, then those who arrive.
+    /// Everyone actually in the fight: initial entrants and recorded arrivals. An
+    /// unfired spawn remains a plan, even though its definition is retained in the setup.
     pub fn entrants(&self) -> impl Iterator<Item = &'a CombatantSetup> + 'a {
         let setup = self.setup;
-        setup.combatants.iter().chain(setup.script.iter().filter_map(|step| match &step.action { ScriptAction::Spawn(combatant) => Some(&**combatant), _ => None }))
+        let log=self.log;
+        setup.combatants.iter().chain(setup.script.iter().filter_map(move |step| match &step.action {
+            ScriptAction::Spawn(combatant) if log.events.iter().any(|event|matches!(event.kind,EventKind::Summoned {actor,..} if actor==combatant.id)) => Some(&**combatant),
+            _ => None,
+        }))
     }
     /// The fight as it would open with everyone who is ever in it already there. The
     /// engine's opening state supplies what the log cannot: gauge maxima and what each
@@ -244,7 +250,7 @@ impl<'a> Reading<'a> {
         let mut beats: Vec<Beat<'a>> = Vec::new();
         let mut hits = 0;
         // Count catches per runner so later attempts can be worded as repeats.
-        let mut failed_flees: Vec<(ActorId, u16)> = Vec::new();
+        let mut failed_flees: Vec<(ActorId, u32)> = Vec::new();
         for (index, event) in events.iter().enumerate() {
             let parent = event.cause.filter(|cause| Some(*cause) != root).and_then(|cause| source.index_of(cause)).and_then(|at| owner[at]);
             // Everything one combatant brought into the fight from before it is one moment, however many hurts it was.
@@ -346,7 +352,7 @@ impl<'a> Reading<'a> {
                     features.actor = Some(actor);
                 }
                 EventKind::EnteredHurt { actor, part, wound, prosthetic } => {
-                    features.count += 1;
+                    features.count = features.count.checked_add(1).expect("carried injury count fits the u32 event-identity envelope");
                     if prosthetic.is_some() { made.push((actor, part)); }
                     // The gravest of them is the one told by name: a part gone before a wound.
                     if features.actor.is_none() || (wound.is_none() && !features.severed && !features.made) {
@@ -396,7 +402,7 @@ impl<'a> Reading<'a> {
                 }
                 EventKind::Caught { actor, by } => {
                     let count = match failed_flees.iter_mut().find(|(known, _)| *known == actor) {
-                        Some((_, count)) => { *count += 1; *count },
+                        Some((_, count)) => { *count = count.checked_add(1).expect("failed escape count fits the u32 event-identity envelope"); *count },
                         None => { failed_flees.push((actor, 1)); 1 },
                     };
                     features.actor = Some(actor);

@@ -336,7 +336,7 @@ mod tests {
         // A run of the campaign's scope: a thousand people and floors 1 to 3, as `--floors 3` builds it.
         let mut content=crate::test_support::content().clone();content.population.count=1000;content.floors.retain(|floor|floor.number<=3);content.resolve_runtime().unwrap();let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);world.set_telling(crate::test_support::telling(&content));
         let story=a2_story::StoryPack {world_fingerprint:content.fingerprint(),definition:a2_story::ProgramDef::default()};
-        let mut saved=SavedRun {root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:1,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:world.players.len() as u32,day_cap:180,end_reason:"running".into(),final_hash:String::new(),elapsed_micros:0,profile:None,floors:Vec::new()},
+        let mut saved=SavedRun {release:crate::test_support::binding(),root:PathBuf::new(),meta:RunMeta {format:storage::RUN_FORMAT,seed:1,content_fingerprint:String::new(),battle_fingerprint:String::new(),code:String::new(),players:world.players.len() as u32,day_cap:180,end_reason:"running".into(),final_hash:String::new(),elapsed_micros:0,profile:None,floors:Vec::new()},
             battle:(*world.battle).clone(),text:a2_battle_text::NarrationPack::default(),story_program:story.program().unwrap(),codex:a2_content::codex::CodexPack {world_fingerprint:story.world_fingerprint,lore:Default::default()},story,recognised:Default::default(),content,world,inputs:Vec::new(),floors:Vec::new(),decisions:Vec::new()};
         let report=observe(&saved).unwrap();
         assert_eq!(report["balance"]["gate_markers"],31);assert_eq!(report["balance"]["gate_reader_coverage_complete"],true);
@@ -378,12 +378,11 @@ mod tests {
     #[test]
     fn a_matrix_seed_can_be_inspected_as_one_saved_run() {
         let root=std::env::temp_dir().join(format!("a2-health-matrix-seed-{}",std::process::id())).join("baseline/s1");
-        let content=Content::empty("health matrix seed");let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
-        let text=a2_battle_text::NarrationPack {battle:world.battle_fp,..Default::default()};
-        let story=a2_story::StoryPack {world_fingerprint:content.fingerprint(),definition:a2_story::ProgramDef::default()};
-        storage::create(&root,&content,&world.battle,&text,&story,&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();
+        let release=super::test_support::quiet_release();let content=release.packs().content();
+        let mut world=World::new_shared(content.clone(),release.packs().battle().clone(),1).told_in(release.packs().telling().clone());
+        storage::create_release(&root,release,&world).unwrap();
         storage::write_binary(&root.join("story-log.bin"),&Vec::<a2_story::StoryMatch>::new()).unwrap();
-        let meta=RunMeta {format:storage::RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:"test".into(),players:0,day_cap:180,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
+        let meta=RunMeta {format:storage::RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity().unwrap(),players:0,day_cap:180,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
         storage::finish(&root,&meta,&mut world).unwrap();
         fs::write(root.join("job.json"),serde_json::to_vec(&json!({"variant":"baseline","seed":1,"status":"complete"})).unwrap()).unwrap();
         let report=assemble(&root).unwrap();
