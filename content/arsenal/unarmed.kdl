@@ -9,6 +9,7 @@ battle {
     }
 
     ability "punch" tags="melee basic unarmed" {
+        hands 1
         intent "damage" "single"
         phases startup=6 resolve=2 recovery=12
         cost stamina=3
@@ -19,8 +20,8 @@ battle {
         interrupt by="stagger"
     }
 
-    equipment "fists" slot="natural" natural=#true {
-        weapon family="unarmed" power=4 channel="blunt" hands=0
+    equipment "fists" slot="fist" natural=#true {
+        weapon family="unarmed" power=4 channel="blunt" hands=1
     }
 }
 

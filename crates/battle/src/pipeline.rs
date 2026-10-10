@@ -43,9 +43,9 @@ impl Battle<'_> {
         let mut before=[0i32;64];for (index,part) in self.st.actors[redirected].parts.iter().enumerate() {before[index]=part.damage;}
         let struck=self.strike_inner(spec,ctx,target);
         let structural=struck.part.map_or(0,|part|self.st.actors[struck.target].parts[part.index()].damage.saturating_sub(before[part.index()]));
-        let gear=ctx.via.map(|via|self.st.actors[ctx.actor].gear[usize::from(via)]);
+        let gear=ctx.offense.and_then(|offense|offense.gear).or_else(||ctx.via.map(|via|self.st.actors[ctx.actor].gear[usize::from(via)]));
         self.st.impacts.push(crate::record::ImpactRecord {
-            cause:struck.event,attacker:self.st.actors[ctx.actor].id,ability:ctx.ability,source:gear.and_then(|gear|gear.part),equipment:gear.map(|gear|gear.def),
+            cause:struck.event,attacker:self.st.actors[ctx.actor].id,ability:ctx.ability,source:ctx.source_part.or_else(||gear.and_then(|gear|gear.part)),equipment:gear.map(|gear|gear.def),
             intended:self.st.actors[target].id,intended_part:ctx.part,target:self.st.actors[struck.target].id,part:struck.part,surface:struck.surface,
             degree:struck.degree,force:struck.force,penetration:struck.delivered,transfer:struck.transfer,structural:structural.max(0),vitality:struck.vitality,guarded:struck.guarded,
         });
@@ -68,16 +68,17 @@ impl Battle<'_> {
             target = protector;
         }
         let target_id = self.st.actors[target].id;
-        let weapon = ctx.via.and_then(|gear| match &pack.equipment[self.st.actors[attacker].gear[usize::from(gear)].def.index()].kind { EquipKind::Weapon(weapon) => Some(weapon), EquipKind::Armor(_) => None });
+        let gear=ctx.offense.and_then(|offense|offense.gear).or_else(||ctx.via.map(|via|self.st.actors[attacker].gear[usize::from(via)]));
+        let weapon = gear.and_then(|gear| match &pack.equipment[gear.def.index()].kind { EquipKind::Weapon(weapon) => Some(weapon), EquipKind::Armor(_) => None });
         let channel = spec.channel.or(weapon.map(|weapon| weapon.channel)).unwrap_or(ChannelId(0));
         let channel_def = &pack.channels[channel.index()];
-        let base = match spec.power { Power::Weapon => weapon.zip(ctx.via).map_or(0, |(weapon, gear)| pm(weapon.power, self.gear_worth(attacker, usize::from(gear)))), Power::Fixed(power) => pm(power, ctx.quality) };
-        let power_stat = pack.core.power.map_or(1000, |stat| self.st.actors[attacker].stats[stat.index()]);
+        let base = match spec.power { Power::Weapon => weapon.zip(ctx.via).map_or(0, |(weapon, gear)| pm(weapon.power, ctx.offense.map_or_else(||self.gear_worth(attacker,usize::from(gear)),|offense|offense.worth))), Power::Fixed(power) => pm(power, ctx.quality) };
+        let power_stat=ctx.offense.map_or_else(||pack.core.power.map_or(1000,|stat|self.source_stat(attacker,ctx.source_part,Some(stat))),|offense|offense.power);
         // What the attacker has made of this technique, and the defender of the one they are holding.
-        let (tuned_power, tuned_accuracy) = if spec.unavoidable { (0, 0) } else { (self.tuned(attacker, ctx.ability, Tuned::Power), self.tuned(attacker, ctx.ability, Tuned::Accuracy)) };
+        let (tuned_power, tuned_accuracy) = if spec.unavoidable { (0, 0) } else { ctx.offense.map_or_else(||(self.tuned_source(attacker,ctx.ability,ctx.via,Tuned::Power),self.tuned_source(attacker,ctx.ability,ctx.via,Tuned::Accuracy)),|offense|(offense.tuned_power,offense.tuned_accuracy)) };
         let held = if spec.unavoidable { None } else { self.holding(target) };
         let mut power = pm(pm(base, spec.scale + tuned_power), if spec.unavoidable { 1000 } else { power_stat }).max(0);
-        if !spec.unavoidable { power=pm(power,pack.species[self.st.actors[attacker].species.index()].damage_scale); }
+        if !spec.unavoidable { power=pm(power,ctx.offense.map_or(pack.species[self.st.actors[attacker].species.index()].damage_scale,|offense|offense.damage_scale)); }
 
         // Stage: the margin ladder.
         let helpless = self.helpless(target) || self.surprised(target);
@@ -90,7 +91,7 @@ impl Battle<'_> {
         } else {
             let open = self.has_flag(target, |def| def.open);
             let aim = if ctx.aim.is_some() { rules.aim_penalty } else { 0 };
-            let attack = self.stat(attacker, pack.core.accuracy) + spec.accuracy + tuned_accuracy - aim;
+            let attack = ctx.offense.map_or_else(||self.source_stat(attacker,ctx.source_part, pack.core.accuracy),|offense|offense.accuracy) + spec.accuracy + tuned_accuracy - aim;
             let posture = if helpless { 0 } else { self.posture(target) };
             let slip = self.tuned(target, held, Tuned::Evasion);
             // Having timed the blow is worth a step out of its way; having timed it for
@@ -108,13 +109,19 @@ impl Battle<'_> {
             let precise_at = rules.crit_margin - if open || helpless { rules.open_crit_shift } else { 0 };
             degree = if margin >= precise_at { Degree::Precise } else if margin >= 0 || helpless { Degree::Hit } else if margin >= -rules.graze_band { Degree::Graze } else { Degree::Miss };
             let located = if degree == Degree::Miss { None } else { self.locate(attacker, target, if intended!=target {Ctx {part:None,aim:None,ability:None,..ctx}} else {ctx}) };
+            if degree!=Degree::Miss&&located.is_none() {degree=Degree::Miss;}
             part = located.map(|(part, _, _)| part);
             event = self.emit(EventKind::AttackResolved { attacker: attacker_id, target: target_id, ability: ctx.ability.unwrap_or(pack.core.wait), location: part.map(|part| PartId(part as u8)), margin, degree }, Some(ctx.cause));
             if let Some((part, roll, total)) = located { self.detail(event, Detail::Location { roll, total, part: PartId(part as u8), aimed: ctx.aim }); }
             if self.tracing() {
-                for what in [Tuned::Power, Tuned::Accuracy] { self.note_tuned(attacker, ctx.ability, what, event); }
+                for what in [Tuned::Power, Tuned::Accuracy] { self.note_tuned_source(attacker, ctx.ability,ctx.via, what, event); }
                 self.note_tuned(target, held, Tuned::Evasion, event);
-                if let Some(accuracy) = pack.core.accuracy { let parts = self.explain_stat(attacker, accuracy); let value = self.st.actors[attacker].stats[accuracy.index()]; self.detail(event, Detail::Stat { actor: attacker_id, stat: accuracy, value, parts }); }
+                if let Some(accuracy) = pack.core.accuracy {
+                    // A released payload retains its measured accuracy. Current
+                    // modifiers cannot provide the previous release's breakdown.
+                    let (value,parts)=ctx.offense.map_or_else(||self.explain_source_stat(attacker,ctx.source_part,accuracy),|offense|(offense.accuracy,Vec::new()));
+                    self.detail(event, Detail::Stat { actor: attacker_id, stat: accuracy, value, parts });
+                }
                 if let Some(evasion) = pack.core.evasion { let parts = self.explain_stat(target, evasion); let value = self.st.actors[target].stats[evasion.index()]; self.detail(event, Detail::Stat { actor: target_id, stat: evasion, value, parts }); }
                 self.detail(event, Detail::Margin { attack, defense, posture, aim, perturbation, stream: (RngTag::MarginPerturbation as u8, attacker_id.0, ctx.counter), margin, graze_band: rules.graze_band, precise_at, helpless });
             }
@@ -127,7 +134,7 @@ impl Battle<'_> {
             }
             if degree == Degree::Graze { power = pm(power, rules.graze_damage); }
             // Every blow that lands or is stopped takes something off the weapon that struck it.
-            if rules.weapon_wear > 0 && let Some(index) = ctx.via.map(usize::from) {
+            if ctx.ability.is_none_or(|ability|!matches!(pack.abilities[ability.index()].delivery,crate::pack::Delivery::Projectile {..}))&&rules.weapon_wear > 0 && let Some(index) = ctx.via.map(usize::from) {
                 let gear = self.st.actors[attacker].gear[index];
                 if !pack.equipment[gear.def.index()].natural && gear.integrity > 0 {
                     let left = (gear.integrity - rules.weapon_wear).max(0);
@@ -147,7 +154,7 @@ impl Battle<'_> {
             let blocking=(0..self.st.actors[target].gear.len()).filter(|&index| self.st.actors[target].gear[index].usable).filter_map(|index| match &pack.equipment[self.st.actors[target].gear[index].def.index()].kind { EquipKind::Weapon(weapon) => Some((pm(weapon.block, self.gear_worth(target, index)),std::cmp::Reverse(index))), EquipKind::Armor(_) => None }).max();
             let block=blocking.map_or(0,|piece|piece.0);
             let guard = self.stat(target, pack.core.guard) + if self.on_ground(target,crate::tempo::Ground::High(self.st.actors[target].side)) {pack.rules.tempo_high_guard} else {0} + defend.bonus + self.tuned(target, held, Tuned::Guard);
-            let attack = self.stat(attacker, pack.core.accuracy) + spec.accuracy + tuned_accuracy;
+            let attack = ctx.offense.map_or_else(||self.source_stat(attacker,ctx.source_part, pack.core.accuracy),|offense|offense.accuracy) + spec.accuracy + tuned_accuracy;
             let toll = (1000 + self.tuned(target, held, Tuned::Toll)).max(0);
             let (stopped, absorbed) = match defend.kind {
                 // A guard score of 100 delivers the blocking piece's full value.
@@ -265,7 +272,7 @@ impl Battle<'_> {
 
         // Stage: the body.
         let already_down = self.st.actors[target].life == LifeState::Downed;
-        if delivered>0||transfer>0 {surface=crate::record::ContactSurface::Body;}
+        if delivered>0 {surface=crate::record::ContactSurface::Body;}
         let reached = self.wound(target, part, delivered, transfer, channel, degree, Some(attacker), event, ctx, force);
         // Stage: poise, momentum, and what the blow interrupts.
         self.shake(target, pm(force, channel_def.poise), Some(attacker), event);
@@ -315,17 +322,20 @@ impl Battle<'_> {
     fn locate(&self, attacker: usize, target: usize, ctx: Ctx) -> Option<(usize, u32, u32)> {
         let pack = self.pack;
         let body = &pack.bodies[self.st.actors[target].body.index()];
-        if let Some(part)=ctx.part {
-            return self.st.actors[target].parts.get(part.index()).filter(|state|state.condition!=Condition::Gone).map(|_|(part.index(),0,1));
-        }
-        let weight = |part: usize| -> u32 {
-            if self.st.actors[target].parts[part].condition == Condition::Gone { return 0; }
+        let eligible=|part:usize| {
+            if self.st.actors[target].parts[part].condition==Condition::Gone {return false;}
             if let Some(ability)=ctx.ability {
                 let def=&pack.abilities[ability.index()];
-                if ctx.ability.is_some_and(|ability|pack.abilities[ability.index()].restricted.is_some()) && self.part_reason(attacker,target,ability,PartId(part as u8)).is_some() {return 0;}
-                if !self.part_in_reach(attacker,target,ability,PartId(part as u8)) {return 0;}
-                if def.height.is_some_and(|height|if self.helpless(target) {height!=0} else {body.parts[part].height!=height}) {return 0;}
+                if def.restricted.is_some_and(|tag|!body.parts[part].tags.contains(&tag)) {return false;}
+                if ctx.offense.map_or_else(||!self.part_in_reach(attacker,target,ability,ctx.via,PartId(part as u8)),|offense|!self.helpless(target)&&offense.reach==0&&body.parts[part].height>offense.height) {return false;}
+                if def.height.is_some_and(|height|if self.helpless(target) {height!=0}else{body.parts[part].height!=height}) {return false;}
+                if (def.restricted.is_some()||ctx.part.is_some()||ctx.aim.is_some())&&self.st.actors[target].gear.iter().any(|gear|!gear.lost&&gear.integrity>0&&!gear.visor_open&&crate::stats::mount_covers(pack,&self.st.actors[target],gear,part)&&matches!(&pack.equipment[gear.def.index()].kind,EquipKind::Armor(armor) if armor.occludes.iter().any(|tag|body.parts[part].tags.contains(tag)))) {return false;}
             }
+            true
+        };
+        if let Some(part)=ctx.part {return (part.index()<body.parts.len()&&eligible(part.index())).then_some((part.index(),0,1));}
+        let weight = |part: usize| -> u32 {
+            if !eligible(part) {return 0;}
             let base = u32::from(body.parts[part].weight);
             match ctx.aim { Some(aim) if body.parts[part].tags.contains(&aim) => base * u32::try_from(pack.rules.aim_focus.max(0)).expect("focus is not negative") / 1000, _ => base }
         };

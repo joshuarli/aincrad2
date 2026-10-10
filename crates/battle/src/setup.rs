@@ -102,6 +102,13 @@ pub enum OrderScope {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct CombatantSetup {
+    /// Absent for a fresh authored body; retained bodies keep their exact physiological life.
+    pub initial_life:Option<LifeState>,
+    pub stabilized_ticks:u32,
+    /// Opaque persistent attribution keys are associated with current encounter actors separately.
+    pub damage_origin:Option<DamageOriginId>,
+    pub origins:Vec<(DamageOriginId,Option<ActorId>)>,
+    pub next_injury:u32,
     pub order_scope:OrderScope,
     pub orders: Vec<ScopedOrder>,
     pub company: Option<CompanyId>,
@@ -142,14 +149,18 @@ pub struct CombatantSetup {
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Bond { pub other: ActorId, pub strength: i32, pub fights: u16 }
 
+/// Full world minute and tick-rate domains require a wide reprieve duration.
+/// Adding any native u32 clock to their largest product remains within u64.
+pub(crate) const MAX_NERVE_REPRIEVE_TICKS:u64=(u32::MAX as u64)*(u32::MAX as u64);
+
 /// Opaque world table identities accompany only the fight effects the engine reads.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct NerveSetup {
     pub armed: u8,
     pub strain_share: i32,
     pub levels: Vec<NerveLevel>,
-    pub reprieve_ticks: u32,
-    pub reprieve_remaining: u32,
+    pub reprieve_ticks: u64,
+    pub reprieve_remaining: u64,
 }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct NerveLevel {
@@ -204,6 +215,11 @@ pub struct Equipped {
 /// A structural injury. `wound` is `None` for a part that is gone.
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
 pub struct Injury {
+    pub id:InjuryInstanceId,
+    pub origin:Option<DamageOriginId>,
+    /// This event belongs to the originating receipt, never to the new encounter log.
+    pub origin_event:Option<EventId>,
+    pub bled:u16,
     /// Structural state survives encounter boundaries until explicit recovery.
     pub condition: crate::record::Condition,
     pub damage: i32,
@@ -309,9 +325,12 @@ pub enum SideResult {
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Carryover {
+    pub lost_equipment:Vec<Equipped>,
+    pub stabilized_ticks:u32,
+    pub next_injury:u32,
     pub equipment: Vec<Equipped>,
     pub nerve_armed: u8,
-    pub nerve_reprieve_ticks: u32,
+    pub nerve_reprieve_ticks: u64,
     pub actor: ActorId,
     pub vitality: i32,
     /// What vitality could have been and what it was on entering, so whoever keeps the
@@ -321,6 +340,7 @@ pub struct Carryover {
     pub blood: i32,
     pub gauges: Vec<(GaugeId, i32)>,
     pub injuries: Vec<Injury>,
+    /// Legacy slot summary for diagnostics; unique ownership and wear use equipment provenance.
     pub integrity: Vec<(EquipSlot, i32)>,
     /// Pieces that ended the fight out of their owner's hands or off their body.
     pub dropped: Vec<EquipSlot>,
@@ -399,6 +419,6 @@ pub struct Outcome {
 }
 
 #[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
-pub struct DeathRecord {pub target:ActorId,pub by:Option<ActorId>,pub cause:EventId}
+pub struct DeathRecord {pub target:ActorId,pub by:Option<ActorId>,pub origin:Option<DamageOriginId>,pub cause:EventId}
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
 pub struct PhaseRecord {pub actor:ActorId,pub doctrine:DoctrineId,pub cause:EventId,pub observers:Vec<ActorId>}

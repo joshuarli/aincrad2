@@ -214,10 +214,10 @@ battle {
 }
 
 text {
-    term "family" "greatsword" "two-handed sword"
-    term "equipment" "greatsword" "two-handed sword"
-    term "ability" "greatsword-hewing-cut" "two-handed hewing cut"
-    term "ability" "greatsword-placed-hew" "placed two-handed cut"
+    term "family" "greatsword" "two-handed sword" claims="two-handed"
+    term "equipment" "greatsword" "two-handed sword" claims="two-handed"
+    term "ability" "greatsword-hewing-cut" "hewing cut"
+    term "ability" "greatsword-placed-hew" "placed cut"
     term "ability" "greatsword-receding-cut" "receding long cut"
     term "ability" "iron-gate" "braced rising cut" known="Iron Gate"
     term "ability" "cleaving-step" "advancing cleave" known="Cleaving Step"
@@ -228,7 +228,7 @@ text {
     term "cue" "cleaving-step-stride" "a long step beginning before the hips turn"
     term "cue" "greatsword-shortened-grip" "one hand sliding halfway up the blade"
     term "cue" "half-sword-point" "the point lining with a narrow gap"
-    term "cue" "greatsword-overhead-set" "both hands raising the sword straight overhead"
+    term "cue" "greatsword-overhead-set" "the sword rising straight overhead"
     term "cue" "kings-fall-drop" "the elbows locking for the fall"
     term "ability" "greatsword-ward" "half-sword ward"
     term "ability" "greatsword-ward-cut" "cut out of the ward"

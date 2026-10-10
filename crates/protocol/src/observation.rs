@@ -823,10 +823,19 @@ contract! {
         pub switch_enemy:Option<u16>,
         pub gauges: Vec<BattleGauge>,
         pub statuses: Vec<String>,
+        pub part_statuses: Vec<BattlePartStatus>,
         pub hurt_parts: Vec<BattlePart>,
         pub morale: String,
         /// Distance band from the middle of the field.
         pub band: u8,
+    }
+
+    pub struct BattlePartStatus {
+        pub name: String,
+        pub part: u8,
+        pub part_name: String,
+        pub stacks: u8,
+        pub ends_in: Option<u32>,
     }
 
     pub struct BattleOrder {
@@ -871,9 +880,19 @@ contract! {
         pub hurt_parts: Vec<BattlePart>,
     }
 
+    /// Another actor's distinguished physical source, without private inventory identity.
+    pub struct BattleObservedActionSource {
+        pub clock:u8,
+        pub part:Option<u8>,
+        pub hands:u8,
+    }
+
     /// A blow being readied, as far as the decider could read it.
     pub struct BattleIntent {
-        pub clock:u8,
+        /// Observed physical detail never exposes another actor's ability inventory.
+        pub detail: Option<BattleObservedActionSource>,
+        /// Known only when the emitting source is visible.
+        pub clock:Option<u8>,
         pub source: u16,
         pub cue: String,
         /// 1 something is coming, 2 its timing is known, 3 its name is.
@@ -884,13 +903,15 @@ contract! {
         pub at_me: bool,
     }
 
+    pub struct BattleAbilitySource {pub instance:u32,pub generation:u32,pub clock:u8,pub part:Option<u8>,pub part_name:Option<String>,pub hands:u8}
+
     /// One thing the decider may do now.
+    pub struct BattleOptionTarget {pub actor:Option<u16>,pub parts:Vec<BattleTargetPart>,pub aims:Vec<String>}
+
     pub struct BattleOption {
-        pub parts:Vec<BattleTargetPart>,
-        pub ability: String,
-        pub target: Option<u16>,
-        /// Kinds of body part the blow may be aimed at; empty when it cannot be aimed.
-        pub aims: Vec<String>,
+        pub sources:Vec<BattleAbilitySource>,
+        pub ability:String,
+        pub target_group:u32,
     }
 
     /// A fight waiting on this player. The view is theirs alone: what they perceive,
@@ -906,6 +927,7 @@ contract! {
         pub allies: Vec<BattleOther>,
         pub enemies: Vec<BattleOther>,
         pub intents: Vec<BattleIntent>,
+        pub target_groups: Vec<Vec<BattleOptionTarget>>,
         pub options: Vec<BattleOption>,
     }
 

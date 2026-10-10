@@ -336,6 +336,15 @@ ability "call-out" tags="speech" {
     charges 1
 }
 
+// Calls name decisive falls the speaker knows; nearby allies hear the account.
+ability "report-defeat" tags="speech" {
+    intent "speech"
+    phases startup=3 recovery=3
+    selector "self"
+    requires "known(decisive-defeat)"
+    effect "report-defeat" share=1000
+}
+
 // A leader naming who everyone is to go for. From anyone else it would be a suggestion.
 ability "order" tags="speech" {
     intent "speech"

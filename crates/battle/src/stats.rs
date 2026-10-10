@@ -39,7 +39,7 @@ impl Battle<'_> {
         let unchanged = after == before && !fighter.mods_dirty;
         fighter.capacities = after;
         fighter.dirty = false;
-        if unchanged { return; }
+        if unchanged {self.record_anatomy(actor);return;}
         fighter.mods_dirty = false;
         let body = &pack.bodies[fighter.body.index()];
         fighter.hands = match pack.core.grip {
@@ -54,7 +54,8 @@ impl Battle<'_> {
             });
             if covered { fighter.covered |= 1 << part; }
         }
-        let mut allocated=0u64;
+        let holding:Vec<_>=fighter.gear.iter().map(|gear|!pack.equipment[gear.def.index()].natural&&matches!(pack.equipment[gear.def.index()].kind,EquipKind::Armor(_))&&matches!(pack.slots[gear.slot.index()].as_str(),"main-hand"|"off-hand")&&gear.part.is_some_and(|part|effective(pack,body,&fighter.parts,part.index())<Condition::Crippled&&pack.core.grip.is_none_or(|grip|local_capacity(pack,fighter,part.index(),grip)>0))).collect();
+        let mut allocated=fighter.gear.iter().enumerate().filter(|(index,gear)|!gear.lost&&holding[*index]).fold(0u64,|bits,(_,gear)|bits|gear.part.map_or(0,|part|1u64<<part.0));
         for index in 0..fighter.gear.len() {
             let gear = fighter.gear[index];
             let def = &pack.equipment[gear.def.index()];
@@ -63,7 +64,7 @@ impl Battle<'_> {
             let mounted = gear.part.is_none_or(|part| effective(pack, body, &fighter.parts, part.index()) < broken);
             let in_hand = def.natural || !matches!(def.kind, EquipKind::Weapon(_)) || pack.core.grip.is_none_or(|grip| gear.part.is_some_and(|part| body.parts[part.index()].capacities.iter().any(|(capacity, amount)| *capacity == grip && *amount > 0)));
             let mut usable=!gear.lost&&mounted&&in_hand&&gear.part.is_none_or(|part|def.natural||!matches!(def.kind,EquipKind::Weapon(_))||pack.core.grip.is_none_or(|grip|local_capacity(pack,fighter,part.index(),grip)>0));
-            let mut grips=0u64;
+            let mut grips=if usable&&holding[index] {gear.part.map_or(0,|part|1u64<<part.0)} else {0};
             if usable&&!def.natural&&let EquipKind::Weapon(weapon)=&def.kind&&let Some(grip)=pack.core.grip {
                 if let Some(part)=gear.part {grips=1u64<<part.0;}
                 if grips&allocated!=0 {usable=false;} else {
@@ -94,6 +95,66 @@ impl Battle<'_> {
         }
         let id=fighter.id;
         for (gauge,from,to) in changes {self.emit(crate::record::EventKind::GaugeChanged {actor:id,gauge,from,to},None);}
+        self.record_anatomy(actor);
+    }
+
+    pub(crate) fn record_anatomy(&mut self,actor:usize) {
+        if !self.st.actors[actor].anatomy_ready {return;}
+        let fighter=&self.st.actors[actor];let body=&self.pack.bodies[fighter.body.index()];
+        let count=|tag:&str,working:bool|body.parts.iter().enumerate().filter(|(part,def)|def.tags.iter().any(|id|self.pack.tags[id.index()]==tag)&&effective(self.pack,body,&fighter.parts,*part)!=Condition::Gone&&(!working||fighter.life!=LifeState::Dead&&effective(self.pack,body,&fighter.parts,*part)<Condition::Crippled&&!fighter.statuses.iter().any(|status|scope_contains(body,status.scope,Some(PartId(*part as u8)))&&self.pack.statuses[status.status.index()].no_act)&&self.pack.capacities.iter().position(|capacity|capacity=="vision").is_none_or(|vision|tag!="eye"||local_capacity(self.pack,fighter,*part,CapacityId(vision as u8))>0))).count() as u8;
+        let values=(count("head",false),count("head",true),count("eye",false),count("eye",true),fighter.life!=LifeState::Dead&&self.visual(actor));
+        let before=fighter.anatomy;if before==Some(values) {return;}
+        let id=fighter.id;if before.is_none_or(|before|before.4!=values.4) {self.visual_audience=None;}self.st.actors[actor].anatomy=Some(values);
+        let (live_heads,working_heads,live_eyes,working_eyes,sight)=values;
+        self.emit(crate::record::EventKind::AnatomyChanged {actor:id,live_heads,working_heads,live_eyes,working_eyes,sight},None);
+        self.observe_anatomy(actor);
+        if before.is_some_and(|before|!before.4&&sight) {for subject in 0..self.st.actors.len() {if subject!=actor {self.observe_anatomy(subject);}}}
+    }
+
+    pub(crate) fn observe_anatomy(&mut self,actor:usize) {
+        if !self.observing_admission()||!self.admission_event() {return;}
+        let Some((live_heads,working_heads,live_eyes,working_eyes,sight))=self.st.actors[actor].anatomy else {return;};
+        let id=self.st.actors[actor].id;
+        let (audience,viewer)=self.anatomy_audience();
+        if let Some(viewer)=viewer {
+            let mut seen=crate::perception::Perceived::default();self.perceive(usize::from(viewer),actor,&mut seen);
+            let body=&self.pack.bodies[self.st.actors[actor].body.index()];
+            let count=|tag:&str|body.parts.iter().enumerate().filter(|(part,def)|def.tags.iter().any(|id|self.pack.tags[id.index()]==tag)&&!seen.concealed.contains(&PartId(*part as u8))&&!seen.injuries.contains(&(PartId(*part as u8),Condition::Gone))).count() as u8;
+            let concealed=|tag:&str|seen.concealed.iter().any(|part|body.parts[part.index()].tags.iter().any(|id|self.pack.tags[id.index()]==tag));
+            let dead=self.st.actors[actor].life==LifeState::Dead;
+            self.emit(crate::record::EventKind::AnatomyObserved {audience:crate::record::ObservationAudience::Set(audience),actor:id,live_heads:(!concealed("head")).then(||count("head")),working_heads:dead.then_some(working_heads),live_eyes:(!concealed("eye")).then(||count("eye")),working_eyes:dead.then_some(working_eyes),sight:dead.then_some(sight)},None);
+        }
+        // Public sightings never erase what a person knows of their own body.
+        self.emit(crate::record::EventKind::AnatomyObserved {audience:crate::record::ObservationAudience::One(id),actor:id,live_heads:Some(live_heads),working_heads:Some(working_heads),live_eyes:Some(live_eyes),working_eyes:Some(working_eyes),sight:Some(sight)},None);
+    }
+
+    fn anatomy_audience(&mut self)->(ObservationAudienceId,Option<u16>) {
+        if let Some(audience)=self.visual_audience {return audience;}
+        let actors:Vec<_>=self.st.actors.iter().filter(|actor|actor.anatomy_ready&&actor.life==LifeState::Active&&actor.anatomy.is_some_and(|anatomy|anatomy.4)).map(|actor|actor.id).collect();
+        let viewer=actors.first().map(|actor|self.index_of(*actor).expect("cohort actor exists") as u16);
+        let id=if self.st.recorder==crate::setup::Recorder::Off||viewer.is_none() {ObservationAudienceId(0)}else {
+            let index=if let Some(index)=self.st.log.audiences.iter().position(|known|*known==actors) {index}else {self.st.log.audiences.push(actors);self.st.log.audiences.len()-1};ObservationAudienceId(u32::try_from(index).expect("audience count cannot exceed event count"))
+        };
+        self.visual_audience=Some((id,viewer));(id,viewer)
+    }
+
+    pub(crate) fn source_stat(&self,actor:usize,source:Option<PartId>,stat:Option<StatId>)->i32 {
+        let Some(stat)=stat else {return 0;};
+        self.compute_source_stat(actor,source,stat,None)
+    }
+
+    pub(crate) fn explain_source_stat(&self,actor:usize,source:Option<PartId>,stat:StatId)->(i32,Vec<StatPart>) {
+        let mut parts=Vec::new();let value=self.compute_source_stat(actor,source,stat,Some(&mut parts));(value,parts)
+    }
+
+    fn compute_source_stat(&self,actor:usize,source:Option<PartId>,stat:StatId,mut sink:Option<&mut Vec<StatPart>>)->i32 {
+        let fighter=&self.st.actors[actor];let modifiers=self.modifiers_for(actor,source);
+        if source.is_none()||!fighter.statuses.iter().any(|status|matches!(status.scope,crate::state::ControlScope::Part(_))&&!self.pack.statuses[status.status.index()].modifiers.is_empty()) {return self.compute_stat(actor,stat,&modifiers,&fighter.stats,sink);}
+        // A local input also changes stats derived from it. Reusing the body's
+        // aggregate prerequisites would discard that part's modifiers.
+        let mut values=fighter.stats.clone();
+        for &next in &self.pack.stat_order {values[next.index()]=self.compute_stat(actor,next,&modifiers,&values,if next==stat {sink.take()}else {None});if next==stat {return values[next.index()];}}
+        unreachable!("the compiled stat order contains every requested stat")
     }
 
     pub(crate) fn gauge_max(&self, actor: usize, gauge: GaugeId) -> i32 {
@@ -109,33 +170,28 @@ impl Battle<'_> {
         out.iter_mut().for_each(|value| *value = 0);
         for (part, def) in body.parts.iter().enumerate() {
             if def.capacities.is_empty() { continue; }
-            let keep = match effective(pack, body, &fighter.parts, part) {
-                Condition::Sound => 1000,
-                Condition::Wounded => pack.rules.capacity_wounded,
-                Condition::Crippled => pack.rules.capacity_crippled,
-                Condition::Gone => 0,
-            };
-            // Wounds on the part take their share of what the condition left.
+            for &(capacity, _amount) in &def.capacities {
+                out[capacity.index()] += local_capacity(pack,fighter,part,capacity);
 
-            // A made part gives each capacity only as far as it was built to.
-            let built = fighter.parts[part].prosthetic.map(|prosthetic| &pack.prosthetics[prosthetic.index()].capacities);
-            for &(capacity, amount) in &def.capacities {
-                let penalty:i32=wound_penalty(pack,fighter,part,capacity);
-                let keep=pm(keep,(1000-penalty).max(0));
-                let restored = built.map_or(1000, |built| built.iter().find(|(known, _)| *known == capacity).map_or(0, |(_, share)| *share));
-                out[capacity.index()] += pm(pm(amount, keep), restored);
             }
         }
     }
 
-    fn modifiers(&self, actor: usize) -> Vec<Sourced> {
+    fn modifiers(&self,actor:usize)->Vec<Sourced> {self.modifiers_for(actor,None)}
+
+    fn modifiers_for(&self, actor: usize,source:Option<PartId>) -> Vec<Sourced> {
         let pack = self.pack;
         let fighter = &self.st.actors[actor];
+        let anchor=source.and_then(|part| {
+            let mut at=Some(part);let mut clock=0;while let Some(part)=at {if let Some(found)=pack.bodies[fighter.body.index()].parts[part.index()].source {clock=found;break;}at=pack.bodies[fighter.body.index()].parts[part.index()].parent;}
+            fighter.clocks.get(usize::from(clock)).and_then(|clock|clock.part)
+        });
         let mut out = Vec::new();
         for modifier in &pack.species[fighter.species.index()].modifiers {
             out.push(Sourced {modifier:*modifier,amount:modifier.amount,from:From::Species(fighter.species)});
         }
         for status in &fighter.statuses {
+            if !scope_contains(&pack.bodies[fighter.body.index()],status.scope,source)&&!scope_contains(&pack.bodies[fighter.body.index()],status.scope,anchor) {continue;}
             if self.pack.core.guild_standards[0].is_some_and(|tag|pack.statuses[status.status.index()].tags.contains(&tag))&&!self.shield_neighbour(actor) {continue;}
             for modifier in &pack.statuses[status.status.index()].modifiers {
                 let amount = if modifier.per_stack { modifier.amount * i32::from(status.stacks) } else { modifier.amount };
@@ -287,6 +343,17 @@ impl Battle<'_> {
         self.tunes(actor, ability, what).map(|(_, amount)| amount).sum()
     }
 
+    pub(crate) fn tuned_source(&self,actor:usize,ability:Option<AbilityId>,via:Option<u8>,what:Tuned)->i32 {
+        let Some(ability)=ability else {return 0;};
+        let family=via.and_then(|via|match &self.pack.equipment[self.st.actors[actor].gear[usize::from(via)].def.index()].kind {EquipKind::Weapon(weapon)=>Some(weapon.family),_=>None});
+        self.tunes(actor,ability,what).filter(|(node,_)|self.pack.spec_nodes[node.index()].requires_family.is_none_or(|required|family==Some(required))).map(|(_,amount)|amount).sum()
+    }
+
+    pub(crate) fn tuned_ticks_source(&self,actor:usize,ability:AbilityId,via:Option<u8>,what:Tuned,base:u32)->u32 {
+        let shift=self.tuned_source(actor,Some(ability),via,what);
+        if shift==0 {base}else{u32::try_from(pm(i32::try_from(base).expect("authored duration fits"),(1000+shift).max(0))).expect("scaled duration is nonnegative")}
+    }
+
     /// Records, for the trace, each node's part in `tuned`.
     pub(crate) fn note_tuned(&mut self, actor: usize, ability: Option<AbilityId>, what: Tuned, event: EventId) {
         let Some(ability) = ability else { return; };
@@ -296,10 +363,11 @@ impl Battle<'_> {
         for (node, amount) in parts { self.detail(event, crate::record::Detail::Tuned { actor: id, node, what, amount }); }
     }
 
-    /// An authored duration of `ability` as its holder's nodes leave it.
-    pub(crate) fn tuned_ticks(&self, actor: usize, ability: AbilityId, what: Tuned, base: u32) -> u32 {
-        let shift = self.tuned(actor, Some(ability), what);
-        if shift == 0 { base } else { u32::try_from(pm(i32::try_from(base).expect("an authored duration fits"), (1000 + shift).max(0))).expect("a scaled duration is not negative") }
+    pub(crate) fn note_tuned_source(&mut self,actor:usize,ability:Option<AbilityId>,via:Option<u8>,what:Tuned,event:EventId) {
+        let Some(ability)=ability else {return;};if !self.tracing() {return;}
+        let family=via.and_then(|via|match &self.pack.equipment[self.st.actors[actor].gear[usize::from(via)].def.index()].kind {EquipKind::Weapon(weapon)=>Some(weapon.family),_=>None});
+        let parts:Vec<_>=self.tunes(actor,ability,what).filter(|(node,_)|self.pack.spec_nodes[node.index()].requires_family.is_none_or(|required|family==Some(required))).collect();
+        for (node,amount) in parts {self.detail(event,crate::record::Detail::Tuned {actor:self.st.actors[actor].id,node,what,amount});}
     }
 
     pub(crate) fn proficiency(&self, actor: usize, family: FamilyId) -> i32 {
@@ -307,7 +375,11 @@ impl Battle<'_> {
     }
 
     pub(crate) fn has_flag(&self, actor: usize, test: fn(&StatusDef) -> bool) -> bool {
-        self.st.actors[actor].statuses.iter().any(|status| test(&self.pack.statuses[status.status.index()]))
+        self.st.actors[actor].statuses.iter().any(|status| status.scope==crate::state::ControlScope::Body&&test(&self.pack.statuses[status.status.index()]))
+    }
+
+    pub(crate) fn scope_applies(&self,actor:usize,scope:crate::state::ControlScope,part:Option<PartId>)->bool {
+        scope_contains(&self.pack.bodies[self.st.actors[actor].body.index()],scope,part)
     }
 
     /// Cannot avoid, guard or react: under a helpless status, or down.
@@ -399,16 +471,16 @@ impl Lens for TruthLens<'_, '_> {
     }
     fn threat_eta(&self) -> i32 {
         let unread = self.battle.pack.rules.unread_eta;
-        self.battle.st.actors[self.who].intents.iter().filter(|intent| intent.at_me).map(|intent| intent.eta.unwrap_or(intent.seen + unread))
+        self.battle.st.actors[self.who].intents.iter().map(|intent|&intent.observed).filter(|intent| intent.at_me).map(|intent| intent.eta.unwrap_or(intent.seen + unread))
             .map(|eta| i32::try_from(eta.saturating_sub(self.battle.st.now)).expect("eta fits")).min().unwrap_or(FAR)
     }
-    fn threat_read(&self) -> i32 { self.battle.st.actors[self.who].intents.iter().filter(|intent| intent.at_me).map(|intent| i32::from(intent.specificity)).max().unwrap_or(0) }
+    fn threat_read(&self) -> i32 { self.battle.st.actors[self.who].intents.iter().map(|intent|&intent.observed).filter(|intent| intent.at_me).map(|intent| i32::from(intent.specificity)).max().unwrap_or(0) }
     fn believes(&self, fact: FactKey, value: i32) -> bool {
         let sure = self.battle.pack.rules.known_confidence;
         self.battle.st.actors[self.who].facts.iter().any(|known| known.key == fact && known.value == value && known.confidence >= sure)
     }
     fn expects(&self, tag: TagId) -> bool { self.battle.expects(self.who, tag) }
-    fn watched_read(&self) -> i32 { self.battle.st.actors[self.who].intents.iter().filter(|intent| !intent.at_me).map(|intent| i32::from(intent.specificity)).max().unwrap_or(0) }
+    fn watched_read(&self) -> i32 { self.battle.st.actors[self.who].intents.iter().map(|intent|&intent.observed).filter(|intent| !intent.at_me).map(|intent| i32::from(intent.specificity)).max().unwrap_or(0) }
     fn tide(&self) -> i32 {match self.battle.st.actors[self.who].side {0=>self.battle.st.tempo.tide,1=>-self.battle.st.tempo.tide,_=>0}}
     fn leads(&self) -> bool { self.battle.st.actors[self.who].leader }
     fn proficiency(&self) -> i32 { self.battle.wielded_proficiency(self.who) }
@@ -431,7 +503,7 @@ impl Lens for TruthLens<'_, '_> {
         let me = &self.battle.st.actors[self.who];
         self.battle.st.actors.iter().any(|other| other.side != me.side && other.life == LifeState::Active && other.band.abs_diff(me.band) <= bands)
     }
-    fn ability_ready(&self, ability: AbilityId) -> bool { self.battle.unusable(self.who, 0, ability).is_none() }
+    fn ability_ready(&self, ability: AbilityId) -> bool { self.battle.st.actors[self.who].abilities.iter().enumerate().any(|(slot,known)|known.ability==ability&&self.battle.unusable(self.who,known.clock.unwrap_or(0),AbilityInstanceId(slot as u32)).is_none()) }
     fn opening(&self, bands: u8) -> bool {
         let me = &self.battle.st.actors[self.who];
         self.battle.st.actors.iter().enumerate().any(|(index, other)| other.side != me.side && other.life == LifeState::Active && other.band.abs_diff(me.band) <= bands
@@ -452,7 +524,12 @@ pub(crate) fn local_capacity(pack:&BattlePack,fighter:&crate::state::Fighter,par
     let body=&pack.bodies[fighter.body.index()];let def=&body.parts[part];
     let condition=effective(pack,body,&fighter.parts,part);
     let keep=match condition {Condition::Sound=>1000,Condition::Wounded=>pack.rules.capacity_wounded,Condition::Crippled=>pack.rules.capacity_crippled,Condition::Gone=>0};
-    let penalty:i32=wound_penalty(pack,fighter,part,capacity);
+    let penalty:i32=wound_penalty(pack,fighter,part,capacity)+fighter.statuses.iter().filter(|status|scope_contains(body,status.scope,Some(PartId(part as u8)))).map(|status|pack.statuses[status.status.index()].impairs.iter().filter(|(id,_)|*id==capacity).map(|(_,share)|*share*i32::from(status.stacks)).sum::<i32>()).sum::<i32>();
+    let inhibited=fighter.statuses.iter().any(|status|scope_contains(body,status.scope,Some(PartId(part as u8)))&&{
+        let def=&pack.statuses[status.status.index()];
+        def.no_act||def.name=="blinded"&&pack.capacities[capacity.index()]=="vision"||def.no_move&&pack.capacities[capacity.index()]=="locomotion"
+    });
+    if inhibited {return 0;}
     let restored=fighter.parts[part].prosthetic.map_or(1000,|prosthetic|pack.prosthetics[prosthetic.index()].capacities.iter().find(|(id,_)|*id==capacity).map_or(0,|(_,value)|*value));
     pm(pm(pm(def.capacities.iter().find(|(id,_)|*id==capacity).map_or(0,|(_,value)|*value),keep),(1000-penalty).max(0)),restored)
 }
@@ -475,4 +552,9 @@ pub(crate) fn mount_covers(pack:&BattlePack,fighter:&crate::state::Fighter,gear:
 fn wound_penalty(pack:&BattlePack,fighter:&crate::state::Fighter,part:usize,capacity:CapacityId)->i32 {
     let body=&pack.bodies[fighter.body.index()];
     fighter.wounds.iter().filter(|wound|fighter.parts[wound.part.index()].prosthetic.is_none()).filter(|wound|{let mut at=Some(PartId(part as u8));while let Some(part)=at {if part==wound.part {return true;}at=body.parts[part.index()].parent;}false}).map(|wound|&pack.wounds[wound.wound.index()]).filter(|wound|wound.impairs.is_empty()||wound.impairs.contains(&capacity)).fold(0i32,|sum,wound|sum.saturating_add(wound.penalty)).clamp(0,1000)
+}
+
+pub(crate) fn scope_contains(body:&BodyPlanDef,scope:crate::state::ControlScope,part:Option<PartId>)->bool {
+    let crate::state::ControlScope::Part(root)=scope else {return true;};
+    let mut at=part;while let Some(part)=at {if part==root {return true;}at=body.parts[part.index()].parent;}false
 }

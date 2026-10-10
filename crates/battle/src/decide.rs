@@ -14,6 +14,8 @@ use crate::setup::{LifeState, Order, Outcome};
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct ActionIntent {
+    pub instance: AbilityInstanceId,
+    pub generation: SourceGeneration,
     pub ability: AbilityId,
     pub targets: TargetSpec,
     pub aim: Option<PartTag>,
@@ -54,6 +56,8 @@ pub enum Reject {
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum LegalityReason {
     UnknownAbility,
+    UnknownInstance,
+    StaleSource,
     WrongClock,
     Cooldown,
     Spent,
@@ -89,47 +93,46 @@ pub trait Deciders {
 pub struct Doctrine<'p> {
     pub pack: &'p BattlePack,
     /// Why the last choice came out as it did: the rule that fired (or none) and the score.
-    pub last: (Option<u16>, i32, u32),
+    pub last: (Option<u16>, i32, u64),
 }
 
 impl<'p> Doctrine<'p> {
     pub fn new(pack: &'p BattlePack) -> Doctrine<'p> { Doctrine { pack, last: (None, 0, 0) } }
 
     fn intent(&self, view:&CombatView, legal: LegalIntent, aim: Option<PartTag>) -> ActionIntent {
-        let targets = match legal.target { Some(target) => TargetSpec::Actors(vec![target]), None => match self.pack.abilities[legal.ability.index()].target { TargetKind::Zone => TargetSpec::Zone(ZoneId(0)), _ => TargetSpec::SelfOnly } };
+        let targets = legal.target.map_or(TargetSpec::SelfOnly,|target|TargetSpec::Actors(vec![target]));
         let targets=if self.pack.abilities[legal.ability.index()].restricted.is_some() || aim.is_some() {
-            legal.target.and_then(|target|view.anatomy.iter().find(|choice|choice.ability==legal.ability&&choice.actor==target).and_then(|choice|choice.parts.iter().find(|part|aim.is_none_or(|tag|view.other(target).is_some_and(|seen|self.pack.bodies[self.pack.species[seen.species.index()].body.index()].parts[part.index()].tags.contains(&tag))))).map(|&part|TargetSpec::Part {actor:target,part})).unwrap_or(targets)
+            legal.target.and_then(|target|Some(view.part_choices(legal.instance,target)).and_then(|parts|parts.iter().find(|part|aim.is_none_or(|tag|view.other(target).is_some_and(|seen|self.pack.bodies[self.pack.species[seen.species.index()].body.index()].parts[part.index()].tags.contains(&tag))))).map(|&part|TargetSpec::Part {actor:target,part})).unwrap_or(targets)
         } else {targets};
-        let aim=aim.filter(|tag|legal.target.and_then(|target|view.other(target)).is_some_and(|target|view.anatomy.iter().find(|choice|choice.ability==legal.ability&&choice.actor==target.id).is_some_and(|choice|choice.parts.iter().any(|part|self.pack.bodies[self.pack.species[target.species.index()].body.index()].parts[part.index()].tags.contains(tag)))));
-        ActionIntent { ability: legal.ability, targets, aim, stance: None }
+        let aim=aim.filter(|tag|legal.target.and_then(|target|view.other(target)).is_some_and(|target|view.part_choices(legal.instance,target.id).iter().any(|part|self.pack.bodies[self.pack.species[target.species.index()].body.index()].parts[part.index()].tags.contains(tag))));
+        ActionIntent { instance: legal.instance, generation: legal.generation, ability: legal.ability, targets, aim, stance: None }
     }
 
     /// Picks which of an ability's legal targets a selector means.
-    fn pick(&self, view: &CombatView, selector: &Selector, options: &[LegalIntent]) -> Option<(LegalIntent, Option<PartTag>)> {
+    fn pick(&self, view: &CombatView, selector: &Selector, mut options: impl Iterator<Item=LegalIntent>) -> Option<(LegalIntent, Option<PartTag>)> {
         let seen = |legal: &LegalIntent| legal.target.and_then(|id| view.other(id));
         // Someone still fighting always comes before someone already down. Among equals,
         // whoever fewer companions are already on comes first, so a side does not pile onto
         // one opponent for no reason; ties end in ascending id.
         let standing = |legal: &LegalIntent| seen(legal).is_some_and(|other| other.life == Some(LifeState::Active));
         let crowded = |legal: &LegalIntent| seen(legal).map_or(0, |other| other.pressed_by);
-        let default = || options.iter().copied().min_by_key(|legal| (!standing(legal), crowded(legal), legal.target));
         match selector {
-            Selector::Own => options.iter().copied().find(|legal| legal.target.is_none() || legal.target == Some(view.me.id)).map(|legal| (legal, None)),
+            Selector::Own => options.find(|legal| legal.target.is_none() || legal.target == Some(view.me.id)).map(|legal| (legal, None)),
             Selector::Lowest(q) | Selector::Highest(q) => {
                 let value = |legal: &LegalIntent| seen(legal).map_or(0, |other| quantity(q, &ViewLens { view, other: Some(other), rules: &self.pack.rules, pack: self.pack }));
                 let lowest = matches!(selector, Selector::Lowest(_));
-                options.iter().copied().min_by_key(|legal| (!standing(legal), if lowest { value(legal) } else { -value(legal) }, crowded(legal), legal.target)).map(|legal| (legal, None))
+                options.min_by_key(|legal| (!standing(legal), if lowest { value(legal) } else { -value(legal) }, crowded(legal), legal.target)).map(|legal| (legal, None))
             }
-            Selector::Nearest => options.iter().copied().min_by_key(|legal| (!standing(legal), seen(legal).map_or(u8::MAX, |other| other.distance), crowded(legal), legal.target)).map(|legal| (legal, None)),
+            Selector::Nearest => options.min_by_key(|legal| (!standing(legal), seen(legal).map_or(u8::MAX, |other| other.distance), crowded(legal), legal.target)).map(|legal| (legal, None)),
             Selector::Part(tag) => {
                 // The first exposed part that answers to the tag; the shot is called at exactly that part.
                 let shows = |legal: &LegalIntent| seen(legal).and_then(|other| {
                     let parts = &self.pack.bodies[self.pack.species[other.species.index()].body.index()].parts;
                     other.exposed.iter().find(|part| tag.is_none_or(|tag| parts[part.index()].tags.contains(&tag))).map(|part| parts[part.index()].name_tag)
                 });
-                options.iter().copied().filter(|legal| shows(legal).is_some()).min_by_key(|legal| (!standing(legal), legal.target)).map(|legal| (legal, shows(&legal)))
+                options.filter(|legal| shows(legal).is_some()).min_by_key(|legal| (!standing(legal), legal.target)).map(|legal| (legal, shows(&legal)))
             }
-            _ => default().map(|legal| (legal, None)),
+            _ => options.min_by_key(|legal| (!standing(legal), crowded(legal), legal.target)).map(|legal| (legal, None)),
         }
     }
 
@@ -209,7 +212,7 @@ impl Decider for Doctrine<'_> {
     fn choose(&mut self, view: &CombatView) -> ActionIntent {
         let pack = self.pack;
         let doctrine = &pack.doctrines[view.me.doctrine.index()];
-        self.last = (None, 0, u32::try_from(view.legal.len()).expect("offers fit the actor and ability bounds"));
+        self.last = (None, 0, view.legal.len());
         let lens = ViewLens { view, other: None, rules: &pack.rules, pack };
         // An order to go for a part is followed with whatever blow can be placed: the chosen
         // technique if it can be aimed, or else a measured blow at the same target in its
@@ -217,28 +220,22 @@ impl Decider for Doctrine<'_> {
         let ordered = |legal: LegalIntent| -> (LegalIntent, Option<TagId>) {
             let has = |tag: &TagId| legal.target.and_then(|id| view.other(id)).is_some_and(|target| pack.bodies[pack.species[target.species.index()].body.index()].parts.iter().any(|part| part.tags.contains(tag)));
             let Some(tag) = view.me.orders.iter().chain(view.me.scoped_orders.iter().filter(|command|command.authority>0).map(|command|&command.order)).find_map(|order| match order { Order::FocusPart(tag) => Some(*tag), _ => None }).filter(has) else { return (legal, None); };
-            let can_aim=|choice:&LegalIntent|pack.abilities[choice.ability.index()].aimable&&view.anatomy.iter().any(|anatomy|anatomy.ability==choice.ability&&Some(anatomy.actor)==choice.target&&view.other(anatomy.actor).is_some_and(|target|anatomy.parts.iter().any(|part|pack.bodies[pack.species[target.species.index()].body.index()].parts[part.index()].tags.contains(&tag))));
+            let can_aim=|choice:&LegalIntent|pack.abilities[choice.ability.index()].aimable&&choice.target.and_then(|id|view.other(id)).is_some_and(|target|view.part_choices(choice.instance,target.id).iter().any(|part|pack.bodies[pack.species[target.species.index()].body.index()].parts[part.index()].tags.contains(&tag)));
             if can_aim(&legal) { return (legal, Some(tag)); }
             if !pack.abilities[legal.ability.index()].intents.contains(&IntentKind::Damage) { return (legal, None); }
             match view.legal.iter().find(|other| other.target == legal.target && can_aim(other) && pack.abilities[other.ability.index()].intents.contains(&IntentKind::Damage)) {
-                Some(&placed) => (placed, Some(tag)),
+                Some(placed) => (placed, Some(tag)),
                 None => (legal, None),
             }
         };
-        let mut options: Vec<LegalIntent> = Vec::new();
         for (index, rule) in doctrine.rules.iter().enumerate() {
             if !holds(&rule.when, &lens) { continue; }
-            options.clear();
-            match rule.ability {
-                AbilityRef::Id(ability) => options.extend(view.legal.iter().copied().filter(|legal| legal.ability == ability)),
-                AbilityRef::Tag(tag) => {
-                    // Prefer the usable held weapon while retaining ascending IDs within each source.
-                    if let Some(first) = view.legal.iter().filter(|legal| pack.abilities[legal.ability.index()].tags.contains(&tag)).min_by_key(|legal| (!view.me.weapon_abilities.contains(&legal.ability),legal.ability,legal.target)) {
-                        options.extend(view.legal.iter().copied().filter(|legal| legal.ability == first.ability));
-                    }
-                }
-            }
-            if let Some((legal, aim)) = self.pick(view, &rule.target, &options) {
+            let wanted=match rule.ability {
+                AbilityRef::Id(ability)=>Some(ability),
+                AbilityRef::Tag(tag)=>view.legal.sources.iter().filter(|choice|pack.abilities[choice.ability.index()].tags.contains(&tag)).min_by_key(|choice|(!view.me.weapon_abilities.contains(&choice.ability),choice.ability,choice.source.instance)).map(|choice|choice.ability),
+            };
+            let Some(wanted)=wanted else {continue;};
+            if let Some((legal, aim)) = self.pick(view, &rule.target,view.legal.iter().filter(|legal|legal.ability==wanted)) {
                 self.last.0 = Some(index as u16);
                 let aimable = pack.abilities[legal.ability.index()].aimable;
                 // A rule's standing aim only means something against a body that has such a part.
@@ -251,7 +248,7 @@ impl Decider for Doctrine<'_> {
         // Utility fallback: the best-scoring legal choice; the earliest wins a tie, and
         // the legal list is in the order its owner holds abilities, then ascending target.
         let mut best: Option<(i32, LegalIntent)> = None;
-        for &legal in &view.legal {
+        for legal in view.legal.iter() {
             let score = self.utility(view, doctrine, legal);
             if best.is_none_or(|(top, _)| score > top) { best = Some((score, legal)); }
         }
@@ -276,7 +273,7 @@ mod tests {
             doctrines:vec![DoctrineDef {utility:vec![(IntentKind::Idle,1000),(IntentKind::Defense,1000)],boldness:500,..Default::default()}],
             ..Default::default()
         };
-        let view=CombatView {legal:vec![LegalIntent {ability:AbilityId(0),target:None},LegalIntent {ability:AbilityId(1),target:None}],..Default::default()};
+        let view=CombatView {legal:vec![LegalIntent {instance:AbilityInstanceId(0),generation:SourceGeneration(0),source:crate::record::ActionSource {instance:AbilityInstanceId(0),generation:SourceGeneration(0),clock:0,part:None,hands:0},ability:AbilityId(0),target:None},LegalIntent {instance:AbilityInstanceId(1),generation:SourceGeneration(0),source:crate::record::ActionSource {instance:AbilityInstanceId(1),generation:SourceGeneration(0),clock:0,part:None,hands:0},ability:AbilityId(1),target:None}].try_into().unwrap(),..Default::default()};
         (pack,view)
     }
 
@@ -300,10 +297,11 @@ mod tests {
         pack.doctrine_scoring.threat_damage_bonus=i32::MAX;
         pack.doctrine_scoring.threat_damage_cap=u8::MAX;
         view.enemies.push(crate::perception::Perceived {id:ActorId(1),life:Some(LifeState::Active),pressed_by:u8::MAX,threat:u8::MAX,..Default::default()});
-        view.legal[0].target=Some(ActorId(1));
-        assert_eq!(Doctrine::new(&pack).utility(&view,&pack.doctrines[0],view.legal[0]),i32::MAX);
+        let mut choice=view.legal.first().unwrap();
+        choice.target=Some(ActorId(1));
+        assert_eq!(Doctrine::new(&pack).utility(&view,&pack.doctrines[0],choice),i32::MAX);
         pack.doctrines[0].utility[0].1=i32::MIN;
-        assert_eq!(Doctrine::new(&pack).utility(&view,&pack.doctrines[0],view.legal[0]),i32::MIN);
+        assert_eq!(Doctrine::new(&pack).utility(&view,&pack.doctrines[0],choice),i32::MIN);
     }
 
     #[test]
@@ -311,6 +309,6 @@ mod tests {
         let (mut pack,view)=utility_choices();
         pack.doctrines[0].utility=vec![(IntentKind::Idle,-333)];
         let doctrine=Doctrine::new(&pack);
-        assert_eq!(doctrine.utility(&view,&pack.doctrines[0],view.legal[0]),-34);
+        assert_eq!(doctrine.utility(&view,&pack.doctrines[0],view.legal.first().unwrap()),-34);
     }
 }

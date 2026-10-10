@@ -10,6 +10,34 @@ scenario "audit-two-headed-drake" determinism=#true {
         combatant "drake" species="two-headed-drake"
     }
 }
+// Targeting one redundant source can disable it while the other still acts.
+scenario "audit-two-headed-drake-heads" determinism=#true {
+    seeds 1 30
+    side "party" objective="kill" {
+        order "focus-part" "head"
+        combatant "hunter" species="human" doctrine="swing" count=6 {
+            equip weapon="longsword" armor="mail-shirt"
+        }
+    }
+    side "drake" objective="kill" {
+        // A deeper vitality pool lets the head's own integrity fail before the body dies.
+        combatant "drake" species="two-headed-drake" {
+            attribute "endurance" 40
+        }
+    }
+}
+scenario "audit-two-headed-drake-eyes" determinism=#true {
+    seeds 1 30
+    side "party" objective="kill" {
+        order "focus-part" "eye"
+        combatant "hunter" species="human" doctrine="swing" count=3 {
+            equip weapon="longsword" armor="mail-shirt"
+        }
+    }
+    side "drake" objective="kill" {
+        combatant "drake" species="two-headed-drake"
+    }
+}
 scenario "audit-cyclops" determinism=#true {
     seeds 1 30
     side "hunter" objective="kill" {

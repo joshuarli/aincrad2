@@ -84,7 +84,7 @@ phrase "rescue-tended" {
     text "{rescued} had lain where {downer} left {rescued.them} ever since; {rescuer} had not forgotten."
     text "{downer} had put {rescued} on the ground to die there. {rescuer} did not let it end that way."
     text "{rescued} lived because {rescuer} came back for {rescued.them}, after what {downer} had done."
-    text "What {downer} had begun on {rescued}, {rescuer} undid with both hands and a strip of cloth."
+    text "What {downer} had begun on {rescued}, {rescuer} undid with a strip of cloth."
 }
 
 // ── last stand ───────────────────────────────────────────────────────────────────
@@ -117,7 +117,7 @@ phrase "last-stand" when="person=false" {
 // ── disarm ───────────────────────────────────────────────────────────────────────
 
 storylet "disarm" kind="observe" {
-    anchor on="item-dropped"
+    anchor on="item-dropped" where="weapon"
     role "disarmer" from="event-target"
     role "disarmed" from="event-actor"
     require "different-side" a="disarmer" b="disarmed"
@@ -125,19 +125,19 @@ storylet "disarm" kind="observe" {
     weight 560
     present "disarm"
 }
-phrase "disarm" {
+phrase "disarm" claims="disarmed" {
     text "{disarmer} had disarmed {disarmed}, and {disarmed} never got the weapon back."
-    text "{disarmed} fought the rest of it without the weapon {disarmer} had struck from {disarmed.their} grip."
-    text "What {disarmer} had knocked out of {disarmed}'s hand stayed where it fell until the fight was over."
+    text "{disarmed} fought the rest of it without the weapon {disarmer} had made {disarmed.them} lose."
+    text "What {disarmer} had made {disarmed} drop stayed where it fell until the fight was over."
 }
-phrase "disarm" when="person=true" {
+phrase "disarm" claims="disarmed" when="person=true" {
     text "{disarmer} had disarmed {disarmed}, and the {item} stayed on the ground for the rest of the fight."
     text "{disarmed} never held the {item} again: {disarmer} had seen to that."
     text "The {item} lay where {disarmer} had made {disarmed} drop it, and {disarmed} never found the moment to take it up."
 }
-phrase "disarm" when="person=false" {
-    text "{disarmer} had torn the {item} out of {disarmed}'s grip, and {disarmed} never got it back."
-    text "{disarmed} never held the {item} again after {disarmer} had finished with that hand."
+phrase "disarm" claims="disarmed" when="person=false" {
+    text "{disarmer} had made {disarmed} lose the {item}, and {disarmed} never got it back."
+    text "{disarmed} never held the {item} again after losing it to {disarmer}."
     text "The {item} lay where {disarmer} had made {disarmed} drop it until the fight was done."
 }
 
@@ -258,14 +258,14 @@ storylet "ironic-reversal-disarmed" kind="observe" {
     role "avenger" from="event-target"
     role "fallen" from="event-actor"
     require "different-side" a="avenger" b="fallen"
-    before kind="item-dropped" on="avenger" by="fallen"
+    before kind="item-dropped" where="weapon" on="avenger" by="fallen"
     weight 600
     present "reversal-disarmed"
 }
-phrase "reversal-disarmed" {
-    text "{fallen} had struck the weapon out of {avenger}'s hand and thought the matter settled; {avenger} killed {fallen.them} regardless."
+phrase "reversal-disarmed" claims="disarmed" {
+    text "{fallen} had made {avenger} lose the weapon; {avenger} killed {fallen.them} regardless."
     text "It was the one {fallen} had disarmed who killed {fallen.them}: {avenger}."
-    text "{fallen} had seen {avenger} empty-handed once in this fight, and died at {avenger}'s hands anyway."
+    text "Losing the weapon to {fallen} had not kept {avenger} from killing {fallen.them}."
     text "Disarming {avenger} had not been enough. {fallen} learned that last of all."
 }
 

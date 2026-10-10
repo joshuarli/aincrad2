@@ -24,7 +24,7 @@ impl Battle<'_> {
             let entry=*level.entries.iter().filter(eligible).find(|entry|{if roll<entry.weight {true} else {roll-=entry.weight;false}}).expect("weighted entry");
             let event=self.emit(EventKind::NerveTest {actor:id,level:level.level,entry:entry.entry,mark:entry.mark,held},Some(cause));
             self.st.nerve_tests.push(NerveTest {actor:id,level:level.level,entry:entry.entry,mark:entry.mark,held,cause:event,tick:self.st.now});
-            self.st.actors[actor].nerve_reprieve_until=self.st.now+self.st.actors[actor].nerve.as_ref().expect("nerve setup").reprieve_ticks;
+            self.st.actors[actor].nerve_reprieve_until=u64::from(self.st.now)+self.st.actors[actor].nerve.as_ref().expect("nerve setup").reprieve_ticks;
             match entry.effect {
                 NerveEffect::Hold=>{
                     if let Some(other)=self.st.actors.iter().find(|other|other.id!=id&&other.side==self.st.actors[actor].side&&other.life==LifeState::Active).map(|other|other.id) {self.emit(EventKind::Deed {actor:id,target:other,kind:Deed::Held},Some(event));}
@@ -36,13 +36,13 @@ impl Battle<'_> {
                 }
                 NerveEffect::Run=>{
                     self.st.actors[actor].nerve_running=true;
-                    let ctx=crate::engine::Ctx {actor,ability:None,via:None,aim:None,part:None,contact:None,cause:event,depth:0,counter:self.bump(actor),quality:1000};
+                    let ctx=crate::engine::Ctx {source_part:None,offense:None,owner:None,actor,ability:None,via:None,aim:None,part:None,contact:None,cause:event,depth:0,counter:self.bump(actor),quality:1000};
                     self.apply_effect(&crate::pack::Effect::Leave(Leave::Flee),ctx,actor);
                 }
                 NerveEffect::Berserk {status,ticks}=>{self.st.actors[actor].nerve_berserk_until=self.st.now+ticks;self.apply_status(actor,crate::statuses::Applying {ticks,carried:true,..crate::statuses::Applying::new(status,Some(actor))},event);}
                 NerveEffect::Drop=>{
                     let gear:Vec<_>=self.st.actors[actor].gear.iter().enumerate().filter(|(_,gear)|gear.usable&&!gear.lost&&!self.pack.equipment[gear.def.index()].natural&&matches!(self.pack.equipment[gear.def.index()].kind,EquipKind::Weapon(_))).map(|(index,gear)|(index,*gear)).collect();
-                    for (index,gear) in gear {self.st.actors[actor].gear[index].lost=true;self.emit(EventKind::ItemDropped {actor:id,equipment:gear.def,slot:gear.slot},Some(event));}
+                    for (index,gear) in gear {self.st.actors[actor].gear[index].lost=true;self.st.actors[actor].gear[index].dropped_at=Some(self.st.actors[actor].band);self.emit(EventKind::ItemDropped {actor:id,equipment:gear.def,slot:gear.slot},Some(event));}
                     self.st.actors[actor].mods_dirty=true;self.refresh(actor);
                 }
             }

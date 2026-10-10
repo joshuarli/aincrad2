@@ -39,7 +39,9 @@ fn climb()->&'static (SavedRun,String) {
         let boss=content.floors[0].boss.expect("the first floor has a boss");
         assert!(world.bosses[boss.index()].fallen.is_none()&&world.floors[1].opened.is_none(),"the seed leaves floor 1 standing for its first four days");
         let by=world.players.iter().filter(|player|player.is_alive()).max_by_key(|player|(player.body.level,std::cmp::Reverse(player.id))).unwrap().id;
-        world.bosses[boss.index()].fallen=Some((world.time,by));world.bosses[boss.index()].engaged_by=None;
+        // A recorded fall requires terminal physiology as well as the chronicle's claim.
+        world.bosses[boss.index()].fallen=Some((world.time,by));world.bosses[boss.index()].life=a2_battle::LifeState::Dead;
+        world.bosses[boss.index()].hp=0;world.bosses[boss.index()].engaged_by=None;
         // What a boss's fall ends with it: the time it was to recover in, and every company gathered against it.
         world.queue.retain(|_,event|!matches!(event,a2_sim::state::EventKind::BossReset {boss:pending} if *pending==boss));
         let gathered:Vec<_>=world.raids.iter_mut().filter(|raid|raid.boss==boss&&raid.active).map(|raid|{raid.active=false;raid.members.clone()}).collect();

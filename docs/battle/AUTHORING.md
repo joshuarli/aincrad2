@@ -306,6 +306,13 @@ To meet it in the world, add a `group "Marsh Toad" count=1 weight=20` line to an
 a scenario under `tests/battle/scenarios/` (`combatant "t" species="marsh-toad"`)
 and sweep it.
 
+A fist is mounted on an actual gripping hand through the `fist` slot. Its weapon
+and Punch technique require one free functional grip at that same mount. Losing
+both hands removes every Punch offer; a occupied or disabled hand cannot borrow
+another hand's grip. Handless gel appendages use their own `pseudopod` slot and
+family with zero hand demand. A humanoid's body clock depends on its actual head;
+its jaws are mounted on that head rather than its torso.
+
 Numbers to start from, taken from the first floor as shipped: a natural weapon has
 `power` 3 to 5 and an `accuracy` modifier around -50; a creature's attributes sit
 near 6 to 12 with `experience` near its level; `bulk` is permille of a person. Then
@@ -329,6 +336,73 @@ Each is shown in the creature above; the rules for each:
   conditions hold is used, and several `text` lines give it variety. Holes are the
   moment's people and things: `{actor}`, `{target}`, `{weapon}`, `{part}`, and the
   roles a story shape casts.
+Functional wording requires `claims="severed destroyed blinded disarmed two-handed"`
+with only the assertions the phrase makes. The compiler checks every literal variant,
+including term `known`, `plural` and `note` fields and verb tiers/finishers. A declaration
+alone is insufficient: severing needs a `part-severed` event or `severed=true` on a
+strike; destruction needs `part-destroyed` or `destroyed=true`; disarming needs a
+weapon drop with `item-weapon=true` or its recorded status. A story shape uses
+`where="weapon"` on its anchor or required earlier drop. Armor lost with a limb is
+not evidence of disarming.
+Weapon-loss evidence identifies the lost weapon; it does not establish that every
+other carried weapon was lost or that the fighter became unable to act.
+Damage severity, a head tag and a technique's name prove none of these consequences.
+
+Blindness wording uses `anatomy-changed` or `anatomy-observed` with `sight=false`.
+Losing an eye does not prove that every sight function has failed. Participant readings
+use their own anatomy observations; visible head/eye inventories do not establish
+another combatant's working organs or sight. Concealed inventories have unknown
+counts rather than a zero count. `{live-heads}`, `{working-heads}`,
+`{live-eyes}` and `{working-eyes}` fill counted noun phrases only from recorded,
+known counts. Baseline inventory is not repeated; subsequent changes compare typed
+records for the same subject and observer.
+
+Public anatomy observations share an immutable, sorted audience stored in the log.
+Keep that audience registry with archived events: a participant's membership is part
+of the evidence. Audience identifiers do not identify a viewer's knowledge history;
+compare the subject's prior facts that actually reached that viewer. A subject who
+belongs to the visual cohort has ordinary membership; its separate private
+observation retains exact working functions. An initial observation is a baseline, including when a viewer
+first gains sight of someone later in the fight.
+
+An action's `{source-part}` and `{source-clock}` come from its exact instance,
+incarnation and emitting clock. The `source-known=true` condition selects a wording
+with a recorded source; a participant cannot obtain an unobserved source from an
+authoritative causal parent. Own and omniscient records retain `ActionSource` with
+the stable instance and incarnation. Foreign cue detail is `ObservedActionSource`:
+only the distinguished clock, visible part and actual observed grip count. Private
+inventory can shift an actor's sorted ability slots without changing a visible
+gesture, so no foreign slot or incarnation is exposed. Public intent clocks are
+optional: a vague cue from a concealed source cannot identify its private head
+clock. The engine retains exact tracking separately for timing and expiration.
+Participant text preserves
+that distinction and does not identify private granting gear from the causal source.
+An interruption identifies the action it canceled and
+records source loss, target loss, scoped control or ordinary interruption. Wording
+can select `interruption=source-lost`, `target-lost`, `control-body` or `interrupted`.
+Story shapes linking a read cue to an interruption or strike must match that exact
+startup, even when another source uses the same technique. Participant story prose
+cannot cite another combatant's private cue reading or learned belief.
+
+A `defeat-reported` event names the speaker, defeated actor, exact earlier death
+receipt and immutable hearing audience. Its words say that the speaker reported
+the fall; they do not say every listener saw it or that the speaker killed it.
+Participant narration requires audience membership. Sentence evidence retains both
+the report and death receipt without retelling that death as a new event.
+The core block binds `defeat "decisive-defeat"` to the authored fact. A generic
+`effect "report-defeat" share=1000` conveys the speaker's own confident, unreported
+defeat facts to allies who actually hear it; `share` is a bounded 0–1000 confidence
+share. Ordinary sight supplies an observed attestation, and credible hearing can
+supply a later one. Both require the actual decisive body's death receipt. Reporting
+availability reads the speaker's own beliefs and previous calls. Repeated reports
+or reports to already informed witnesses do not repeat morale or tide rewards;
+objective resolution alone is not evidence that a fighter learned the news.
+Two-hand action prose additionally needs `source-hands-at-least=2`, which checks the
+actual grip allocation recorded at commitment. A technique or cue term needs the
+technique's own hand requirement; an equipment term needs that weapon's requirement,
+and a family term needs every weapon in the family to require two hands. Verb tiers cannot
+assert these functional losses: use a conditioned event phrase.
+
 - **Story shape.** A `storylet` starts from every event of its `anchor` kind, casts
   roles from that event, and checks `require`, `before`, `after`, `within` and
   `never` against the fight's log. It holds no prose: `present` names a phrase. Give
@@ -382,14 +456,15 @@ or high-left / high-right (owned by that principal side). Rules bind their five 
 Narration terms and phrases can author a single `note`; deed phrases select a
 `deed=` condition. Notes explain the rule once per fight.
 
-## Anatomical and physical contracts (battle format 15)
+## Anatomical and physical contracts
 
-Use `battlelab audit` to export schema-1 JSON for every compiled ability,
-equipment definition, body, species, wound, status, boss phase and narration
-claim. The default includes the test layer; production-only inventories can
-use `--layer content`. IDs are dense source-order IDs within this fingerprint.
+Use `battlelab audit` to export schema-2 JSON with named production mechanical
+contracts beside the compiled inventory. The compiled inventory includes the test
+layer by default; `--layer content` selects production alone. Review identities
+use category plus authored name and a normalized contract digest, independent of
+dense source-order IDs.
 
-An ability may declare `restricted="head"` and `height=2`. Restriction is an
+An ability may declare child nodes `restricted "head"` and `height 2`. Restriction is an
 enforceable contact requirement: a caller cannot override it with a leg aim.
 Named part choices select one surviving accessible instance. Reach includes
 the usable emitting weapon; a helpless lowered body changes its vertical
@@ -401,9 +476,16 @@ and capacity contributions serve different purposes. All members of a
 survival group gone means death; one remaining head preserves that group.
 A non-vital neck must parent its head. Parent order is arbitrary, but cycles,
 duplicate names, more than 64 parts and invalid mount references are rejected.
+A body with one brain-bearing part must mark that physical controller `source=0`,
+so head control also reaches the main clock's hand and limb actions. Multiple-brain
+plans retain their explicit independent anchors. Non-brain bodies use authored
+controller anchors; no physical controller is inferred.
+
 Independent source numbers give two heads separate clocks and Bite instances.
 
-Eye parts contribute vision independently and use eye tissue. A wound can
+Finite eye parts contribute vision independently. Organic eyes use eye and blood
+tissue; an explicitly authored stone/bone sensory organ may supply vision without
+acquiring organic physiology. A wound can
 declare `tissues`, `impairs` and `destroys=#true`: every requested tissue must
 exist on the contacted part, and penalties affect only named capacities.
 An eye may use `inherit-protection=#true` to share its parent's protective
@@ -443,8 +525,57 @@ costs per ability is rejected. Zone-target abilities are currently unsupported
 and rejected rather than silently ignored. Legal choices, armor layers and
 wound candidates have no historical truncation caps.
 
-Breaking layouts: battle pack 15, scenario 6, text pack 14, world save 47,
-protocol 27 and worldlab run 16. Snapshots use `A2BS`, frame version 1, a
+Breaking layouts: battle pack 17, scenario 7, text pack 15, world save 59,
+protocol 38 and worldlab run 17. Snapshots use `A2BS`, frame version 2, a
 32-byte battle-content fingerprint, then state. Use `try_new`/`Setup::validate`
 and `try_restore` at untrusted boundaries; incompatible frames fail explicitly.
 Regenerate and commit battle/text locks with content changes.
+
+
+## Source delivery, local impairment and semantic review
+
+Body grants cannot use weapon power, including through a triggered technique; a
+weapon grants those actions or they declare explicit power. Status callbacks have
+no equipment source and must use explicit power. Environment reactions retain the
+actual incoming effect context. Trigger inspection follows the runtime depth bound.
+
+An omitted delivery node is contact at startup completion. `delivery "projectile"
+travel-ticks=3` freezes its offensive payload at launch and schedules a later impact.
+Projectile gauge effects must use constant amounts on the target, and conditional
+effects may read only supported target facts. Source mutations and reactions are
+rejected. `delivery "sustained" interval-ticks=3` requires a positive authored active
+duration and a viable source for every pulse. It can own damage, gauge and status
+effects. An owned status must have no periodic or trigger effects: callbacks may
+create independent mutations after their source retires. Owned zones and other
+persistent mutations are rejected. Regrowth and
+source replacement are unsupported declarations and fail explicitly.
+
+An actual-contact status uses `effect "apply-status" "stunned" scope="contact"`
+inside damage `on-hit` or `on-contact`. Head control should also declare
+`local-tags="head" local-tissues="brain"`. Actor-wide stagger uses body scope.
+A status can declare `impairs "mobility" share=350`: this removes that share of
+the affected subtree's capacity contribution, and never disables an unrelated head.
+Status impairment shares are unique per capacity and within 1..=1000. Bleeding
+wounds require blood tissue; crippling fractures require a rigid tissue. A
+calcified plant may explicitly declare bone without acquiring circulating blood.
+
+Stabilization buys a positive safety window, packed from the central 120 tick
+default and calibrated like other condition durations. It closes no wound and
+restores no organ. The world carries the remaining window and elapsed time.
+
+The checked-in [semantic review](semantic-review.json) stores a claim, implementing
+field/effect reference, disposition, field-specific reason and required fixture
+for each reviewed subject of every production entry. Common conversion rules are
+justified once; each row still contains its own actual values and deviation digest.
+Every ability must include its complete ordered effect tree, nested conditions
+and followups, with the actual parameters and mechanical meaning. A digest alone
+cannot replace this effect review.
+Shared attribute, stat, gauge and capacity definitions participate in each named
+contract, including effects that inherit weapon power without naming its stat.
+Run `battlelab audit --check` after any mechanical content edit. Missing or stale
+rows and impossible field/fixture references fail. Adding a row with a missing
+mechanism fails too. Update the actual mechanism or correct its wording, review
+the changed fields, then update its digest; a row count cannot substitute for this
+review. This check also runs as a battlelab test in the repository gate. The
+[compiler acceptance ledger](compiler-acceptance.json) records execution evidence
+separately from the review artifact and the causal pack fingerprint.

@@ -15,7 +15,7 @@ body-plan "serpent" engage=2 {
         slot "natural"
         slot "hide"
     }
-    part "head" parent="neck" weight=10 integrity=55 tags="vital head sense" vital-share=1300 tissues="flesh blood nerve bone tendon brain" height=0 severable=#true {
+    part "head" source=0 parent="neck" weight=10 integrity=55 tags="vital head sense" vital-share=1300 tissues="flesh blood nerve bone tendon brain" height=0 severable=#true {
         slot "head"
         capacity "vision" 0
             capacity "hearing" 1000
@@ -44,7 +44,7 @@ body-plan "bird" engage=2 {
         slot "natural"
         slot "hide"
     }
-    part "head" parent="body" weight=9 integrity=35 tags="vital head sense" vital-share=1300 tissues="flesh blood nerve bone tendon brain" height=2 severable=#true {
+    part "head" source=0 parent="body" weight=9 integrity=35 tags="vital head sense" vital-share=1300 tissues="flesh blood nerve bone tendon brain" height=2 severable=#true {
         slot "head"
         capacity "vision" 0
             capacity "hearing" 1000
@@ -79,7 +79,7 @@ body-plan "giant" engage=3 {
         slot "natural"
         slot "hide"
     }
-    part "head" parent="torso" weight=9 integrity=90 tags="vital head sense" vital-share=1400 tissues="flesh blood nerve bone tendon brain" height=3 severable=#true {
+    part "head" source=0 parent="torso" weight=9 integrity=90 tags="vital head sense" vital-share=1400 tissues="flesh blood nerve bone tendon brain" height=3 severable=#true {
         slot "head"
         capacity "vision" 0
             capacity "hearing" 1000
@@ -88,10 +88,12 @@ body-plan "giant" engage=3 {
     part "left-arm" parent="torso" weight=12 integrity=95 tags="arm limb" severable=#true vital-share=300 side="left" tissues="flesh blood nerve bone tendon" height=1 {
         slot "arms"
         capacity "grip" 500
+        slot "fist"
         slot "off-hand"
     }
     part "right-arm" parent="torso" weight=12 integrity=95 tags="arm limb" severable=#true vital-share=300 side="right" tissues="flesh blood nerve bone tendon" height=1 {
         capacity "grip" 500
+        slot "fist"
         slot "main-hand"
     }
     part "left-leg" parent="torso" weight=11 integrity=120 tags="leg limb" vital-share=450 side="left" tissues="flesh blood nerve bone tendon" height=0 {
@@ -120,7 +122,7 @@ body-plan "ox" engage=3 {
         slot "natural"
         slot "hide"
     }
-    part "head" parent="body" weight=9 integrity=75 tags="vital head sense" vital-share=1300 tissues="flesh blood nerve bone tendon brain" height=2 severable=#true {
+    part "head" source=0 parent="body" weight=9 integrity=75 tags="vital head sense" vital-share=1300 tissues="flesh blood nerve bone tendon brain" height=2 severable=#true {
         slot "head"
         capacity "vision" 0
             capacity "hearing" 1000
@@ -160,7 +162,7 @@ body-plan "spider" engage=3 {
     }
     part "thorax" parent="abdomen" weight=25 integrity=105 tags="vital thorax torso" vital-share=1000 tissues="flesh blood nerve chitin" height=0 {
     }
-    part "head" parent="thorax" weight=7 integrity=35 tags="head sense" vital-share=700 tissues="flesh blood nerve chitin brain" height=0 severable=#true {
+    part "head" source=0 parent="thorax" weight=7 integrity=35 tags="head sense" vital-share=700 tissues="flesh blood nerve chitin brain" height=0 severable=#true {
         slot "head"
         capacity "vision" 0
             capacity "hearing" 1000
@@ -201,7 +203,7 @@ body-plan "fish" engage=2 {
         slot "natural"
         slot "hide"
     }
-    part "head" parent="body" weight=12 integrity=45 tags="vital head sense" vital-share=1300 tissues="flesh blood nerve bone tendon brain" height=0 severable=#true {
+    part "head" source=0 parent="body" weight=12 integrity=45 tags="vital head sense" vital-share=1300 tissues="flesh blood nerve bone tendon brain" height=0 severable=#true {
         slot "head"
         capacity "vision" 0
             capacity "hearing" 1000
@@ -230,7 +232,7 @@ body-plan "bat" engage=2 {
         slot "natural"
         slot "hide"
     }
-    part "head" parent="body" weight=10 integrity=28 tags="vital head sense" vital-share=1400 tissues="flesh blood nerve bone tendon brain" height=2 severable=#true {
+    part "head" source=0 parent="body" weight=10 integrity=28 tags="vital head sense" vital-share=1400 tissues="flesh blood nerve bone tendon brain" height=2 severable=#true {
         slot "head"
         capacity "vision" 0
             capacity "hearing" 1000
@@ -267,7 +269,7 @@ body-plan "turtle" engage=2 {
     }
     part "shell" parent="body" weight=34 integrity=220 tags="shell" vital-share=80 tissues="flesh blood nerve bone tendon" height=0 {
     }
-    part "head" parent="body" weight=8 integrity=50 tags="vital head sense" vital-share=1300 tissues="flesh blood nerve bone tendon brain" height=0 severable=#true {
+    part "head" source=0 parent="body" weight=8 integrity=50 tags="vital head sense" vital-share=1300 tissues="flesh blood nerve bone tendon brain" height=0 severable=#true {
         slot "head"
         capacity "vision" 0
             capacity "hearing" 1000
@@ -299,7 +301,7 @@ body-plan "lizard" engage=2 {
         slot "natural"
         slot "hide"
     }
-    part "head" parent="body" weight=10 integrity=48 tags="vital head sense" vital-share=1300 tissues="flesh blood nerve bone tendon brain" height=2 severable=#true {
+    part "head" source=0 parent="body" weight=10 integrity=48 tags="vital head sense" vital-share=1300 tissues="flesh blood nerve bone tendon brain" height=2 severable=#true {
         slot "head"
         capacity "vision" 0
             capacity "hearing" 1000

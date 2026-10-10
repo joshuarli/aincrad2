@@ -446,15 +446,24 @@ protocol carries:
 1. **The question** is an ordinary pending decision. The player's observation
    carries `battle`, a `BattleRequest`: `encounter`, `actor` (their own id in the
    fight), `tick`, `self` (their gauges, statuses, hurt parts, morale and band,
-   exactly, with any orders in force and a switch offered to them), `allies` and
-   `enemies` (each as perceived: id, name, kind, coarse health, out, distance,
-   engaged, guarding, open, visibly hurt parts and the postures they can see),
-   `intents` (blows they can see coming, and how much of each they can read) and
-   `options` (every legal choice: an ability name, a target, the `aims` it may take
-   and the target's parts).
-2. **The answer** is a `Turn` whose action is `battle-move { option, aim }`: an
-   index into `options`, and an aim from that option's `aims` (omitted or `null`
-   when the blow cannot be aimed). While a fight waits, every act fails and every
+   exactly, with any orders in force and a switch offered to them), `allies` and `enemies` (each as perceived: id, name, kind, coarse
+   health, out, distance, engaged, guarding, open, visibly hurt parts and the postures they can see), `intents`
+   (blows they can see coming, and how much of each they can read) and `options`
+   (complete groups of an ability, exact `sources`, and a `u32` `target_group`
+   into the request's shared `target_groups`; each target has individual part
+   choices and `aims`). Sources contain a `u32` actor-local
+   ability instance, generation, clock, physical part and actual hand allocation.
+   An intent's optional `detail` contains the observed clock, physical part and
+   grip count. Another actor's private ability instance and incarnation are absent;
+   a hidden stowed item cannot change that actor's visible source description.
+   The outer intent `clock` is optional too: a covered or unheard emitting source
+   has no public clock identity. Exact internal tracking is never projected.
+   Equal target sets are shared; choices are never truncated at 48 or 65,536.
+2. **The answer** is a `Turn` whose action is `battle-move { option, instance, target, aim }`.
+   `option` and `instance` are `u32`; the selected actor `target` is `u16` or
+   `null` for a self-only move. The instance must belong to that option, and the
+   target and optional aim must belong to its target list. There is no default
+   source. An omitted or `null` aim selects an ordinary uncalled move. While a fight waits, every act fails and every
    other action is refused (`not-allowed-here`); a choice that was not offered is
    `invalid-params` and the question stands. Outside a fight `battle-move` is
    `not-allowed-here`. A third refusal lets habit take the choice.
@@ -572,7 +581,7 @@ under `--json`):
 
 `tell <player>` alone is an introduction. Locations, item kinds, quests, skills and
 fact kinds are given by name or id; players by id (or by name for someone in view). A
-fight's choice is `battle-move <option> [aim]` (also `move`). Private settings are
+fight's choice is `battle-move <option> <source> <target or self> [aim]` (also `move`). Private settings are
 `support-availability available|unavailable`, `romantic-preference any|men|women|none`
 and `forgive-incident EVENT`. The session ends on `quit`, at end of input or at the day
 cap, and prints the final world hash.

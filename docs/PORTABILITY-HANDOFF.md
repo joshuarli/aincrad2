@@ -32,18 +32,42 @@ payloads match with the existing compiler provenance stamp accounted for explici
 Battle digests, snapshot resume, view isolation and complete HTML comparison pass.
 Focused checks cover the changed contracts, including full-time meal reporting.
 This is a portability comparison, not a campaign gate. The 319 bounded checks
-pass; the full-year native/owned check fails on seed 42's same-minute decision
-loop before its final comparison. The remaining battle gate includes repairing
-that execution failure. No full CI success or performance improvement is claimed.
+passed at the portability reference. Its full-year native/owned check failed on
+seed 42's same-minute decision loop before the final comparison. Subsequent
+execution fixes are merged; that full-year check has not been rerun on the final
+integration. No full CI success or performance improvement is claimed.
 
 Source manifests, caller proofs, reproduced failures, build logs, frozen tools,
 exact native comparisons and focused results are in `.work/portability-resume/`,
 with current evidence in `post-pull/`. Historical shutdown preparation is retained
 in `.work/portability-20261009/`; its results qualify only its original source.
 
-## Parallel battle work
+## Battle integration and deferred verification
 
-Battle audit implementation continues in `/home/josh/d/aincrad2-battle-completion`,
-branch `work/battle-completion-20261009`. Integrate its verified changes after this
-reference, preserving the pulled cooking changes and documentation cleanup.
-Its acceptance matrix and final gate remain separate from portability verification.
+The battle implementation and pull conflict resolutions are merged into `main`
+through `cbc30f2b`, preserving the owner's cooking changes, checked arithmetic,
+unsigned KDL values and controller routing. Pre-pull focused verification passed all 84
+native battle tests and exact reruns of all 106 historical repository failures.
+The [battle completion review](battle/AUDIT-COMPLETION-REVIEW.md) records the
+implementation, evidence and remaining qualification.
+
+Native battle nerve durations now retain their full unsigned minute/rate product;
+World export uses checked deadlines and the shared unsigned ceiling helper.
+Protocol and save format changes are recorded in [AUTHORING.md](battle/AUTHORING.md).
+The Goose port remains future work.
+
+On 2026-10-09 the user prioritized merging and committing before incoming changes.
+Full CI, the final full-year controller comparison, complete battle qualification,
+paired World runs and final candidate release measurements are deferred at that
+request. The repository is committed; the complete audit gate is not claimed.
+
+## Latest pull reconciliation
+
+On 2026-10-09 the rebase onto `873b14d9` retained incoming cooking, stalking,
+gardens, taverns and other owner changes alongside portability and battle work.
+Dense battle ID locks retain both sets of declarations. The combined schemas
+use World pack 64, battle pack 17, protocol 38 and World save 59. Work profiles
+retain stalking game data in construction and heap accounting. Importer probes
+respect current manual content ownership. No tests or builds were run for this
+reconciliation; earlier results above qualify their original source. Updated
+semantic/narration evidence and full qualification remain deferred.

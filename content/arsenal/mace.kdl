@@ -66,7 +66,7 @@ battle {
         selector "enemy"
         effect "damage" local-tags="head" local-tissues="brain" scale=1350 accuracy=3 {
             on-hit {
-                effect "apply-status" "dazed" ticks=30
+                effect "apply-status" "dazed" ticks=30 scope="contact"
             }
         }
         telegraph at=0 cue="mace-shoulder-cock" specificity=1
@@ -191,9 +191,9 @@ battle {
         phases startup=29 resolve=3 recovery=48
         cost stamina=28 momentum=12
         selector "enemy"
-        effect "damage" scale=3000 accuracy=32 {
+        effect "damage" local-tags="head" local-tissues="brain" scale=3000 accuracy=32 {
             on-hit {
-                effect "apply-status" "dazed" ticks=40
+                effect "apply-status" "dazed" ticks=40 scope="contact"
             }
         }
         telegraph at=0 cue="mace-high-reach" specificity=1
@@ -232,7 +232,7 @@ text {
     term "ability" "mace-short-return" "short return blow"
     term "ability" "mace-false-heft" "false heft" known="False Heft"
     term "ability" "trinity-arts" "three falling blows" known="Trinity Arts"
-    term "cue" "mace-two-handed" "a mace taken in both hands"
+    term "cue" "mace-two-handed" "a mace taken in both hands" claims="two-handed"
     term "cue" "trinity-first-fall" "a mace already falling with two more behind it"
     verbs "mace" family="mace" {
         tier 0 "clipped" "glanced off"

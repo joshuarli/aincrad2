@@ -784,8 +784,9 @@ nested owned allocations.
 | Persistent membership | `Option<Membership>` is bounded to 80 B inline with no heap: group ID, open membership receipt, weekly earnings, join time, own standing and five terms, private backing, an accepted explicit attack order, one knowledge visit day, and grievance provenance. This is the reserved membership reference; active membership does not occupy one of the eight ordinary work refs. The shared founding receipt retains a separate terminal obligation for each founder |
 | Standing | `Standing { commitments, inbox }`, 48 B inline, two vector handles: at most 8 commitment refs (active commitments, the terminal results the current intention still references, and the person's own refused proposals until their windows close, so a refusal keeps answering a repeat of the same offer), at most 32 inbox refs; the full history is world-owned |
 | Quests, exploration and failures | active and completed quest refs, completed explorations (`explored_locations`), rewarded discoveries and failures, each a vector at capacity × element size (2 B for a location id); the last action outcome (128 B inline, its loot, learned facts and event strings on the heap) |
-| Fighting carry | `FightingCarry { injuries, build }` is 96 B inline: the `Vec<Wounding>` handle (56 B per wound, including condition, structural damage, detachment and a 64-bit treatment mask; records are retained until recovery), and a `Build` of three vectors (72 B inline; one 8 B entry per weapon family used). A piece of gear remembers its last mending and what it was won from inside its 144 B item instance, no heap |
-| Conditions | `Vec<ActiveCondition>`: 8 B each (kind, grade, the minute it ends), at most 10 (one per slot and three unslotted): 80 B of backing plus the 24 B handle inline. Each held condition also has one `ConditionEnd` in the world's scheduler (12 B payload, counted with the queue) |
+| Active battle readings | Each fighter owns one 24 B vector handle of `TrackedIntent` rows, bounded by the active opponents × their at most 256 action clocks. Backing is vector capacity × `size_of::<TrackedIntent>()`; each row has the exact private `u8` clock alongside an inline subjective reading and owns no nested allocation. Controllers receive only the reading, whose emitting clock is optional when concealed. Resolved fights discard this tracking state. |
+| Fighting carry | `FightingCarry { injuries, build, equipment, life, blood, next_injury, stabilized_ticks, stabilization_checked }` is 144 B inline on the 64-bit target. Each `Wounding` is 96 B, including a persistent identity, typed world source and encounter receipt, historic event, elapsed clotting, structural condition and damage, detachment and separate treatment dimensions. The equipment vector stores one 8 B `(ItemId, EquippedMount)` per carried unique battle piece, retaining its actual holding/stowed slot, part and visor state. The `Build` is 72 B inline and keeps one 8 B proficiency entry per weapon family used. Wound records remain until explicit recovery; their monotonic counter prevents identity reuse. Remaining stabilization ticks consume elapsed world time. Item ownership stays in the existing 144 B item instance |
+| Conditions | `Vec<ActiveCondition>`: 8 B each (kind, grade, the minute it ends), at most 8 (one per slot and three unslotted): 64 B of backing plus the 24 B handle inline. Each held condition also has one `ConditionEnd` in the world's scheduler (12 B payload, counted with the queue) |
 | Habits | `Vec<HabitState>`: 8 B each (kind, level, last use day), at most 4: 32 B of backing plus the 24 B handle inline |
 | Making | `Making`, 272 B inline, includes five `u16` stocks, five `u8` part counts, the known-recipe handle, existing production bookkeeping and the count of apprentices graduated under the person (`graduates`, 2 B in existing padding) and the 4 B optional brewery place (where the person last laid a drink down to stand; it fits existing padding); known recipes use a vector at capacity × 2 B |
 | Apprenticeships | World-owned, not per person: `World.apprenticeships`, one 40 B `Term` (the opening agreement, master, apprentice, skill, fee, start and end, the place agreed, lessons given and the day of the last) for each term under way, ascending by agreement. A person is master in at most one term and apprentice in at most one, so at most half the population is in training; an ended term is removed and survives only in the chronicle. Vector capacity is counted. A controller sees its own terms in `self.making.apprenticeships` |
@@ -1039,21 +1040,72 @@ Counted in the same bound but not per player:
 
 ### Battle injury and boss storage
 
-On the native target `Wounding` is 56 B, battle `Injury`
-is 24 B, `Equipped` is 20 B and `BossState` is 136 B inline. Boss state adds
-three vector handles for retained injuries, gear and extraction identities,
-and one for surviving guard setups; `CombatantSetup::heap_bytes` accounts
+Measured with the pinned nightly on x86_64: `Wounding` is 96 B, battle `Injury`
+is 48 B, `Equipped` is 20 B and `BossState` is 208 B inline. Boss state retains
+vector handles for injuries, gear, extraction identities, originating receipts,
+boss-specific contribution and surviving guard setups; `CombatantSetup::heap_bytes` accounts
 for each guard's nested collections. The world memory audit counts these
-capacities. Active injury records are never evicted.
+capacities. Injury records no longer silently evict active injuries at twelve.
+
+The exact native nerve timer uses `u64` durations and deadlines: `NerveSetup` is
+48 B inline, `Fighter` is 872 B, `Carryover` is 280 B and `CombatantSetup` is
+456 B on that target. Collection backing remains accounted separately. World
+player carry remains 144 B; World minutes and controller fields retain `u32`.
+The native timer preserves the full minute/rate product and native clock offset.
+Export uses the shared unsigned ceiling helper and rejects a new deadline outside
+the finite World minute domain instead of shortening the real window.
 
 Battle parts retain detachment and attributable stump trauma; wounds retain
-a 64-bit treatment mask and causal attribution. Perception adds complete
+a 64-bit treatment mask and causal attribution. Each battle fighter carries an
+explicit anatomy admission flag: snapshots require completed admission, and
+physiology emits its first baseline only after carried statuses and exact life
+are applied. Perception adds complete
 source postures, factored live part choices and the viewer's usable carried
 weapon techniques. Impact/death/phase ledgers survive recorder-off operation
 and participate in outcome equality and hashing. These are per-fight vectors,
 not additional inline fields on every world player. Bodies support 64 parts,
 256 source keys and 256 gear instances. Snapshot frames bind state to the
 compiled battle content fingerprint; hashing is deferred to snapshot use.
+
+Native battle offers store exact actor-local source slots separately from shared
+target lists. A source slot carries a `u32` ability instance and source generation;
+there are at most `258 × 65,536` distinct gear, unbound ability and consumable
+identity combinations. Source generation is currently zero because source replacement
+and regrowth are rejected. Snapshots retain the admission order and reject duplicated
+or reordered source slots, so restoration cannot alias or reassign instance IDs.
+A target list contains at most 65,536 actor identities
+plus a self-only entry. Native counts use `u64`, while owned protocol selection uses
+`u32` option/instance and `u16` actor IDs; no Cartesian pair index crosses the protocol.
+The owned request also shares target and part lists across ability options, so
+its representation does not multiply target storage by the number of abilities.
+Anatomical lists are shared by target set, reach class, restriction and authored
+height. Doctrine choices iterate these factored offers without allocating a second
+Cartesian list. Per-fight released work has stable slots and an explicit active
+registry; owned control states refer to those slots and retire with their owner.
+
+Berserk compulsion ranks targets by perceived distance and ascending actor ID.
+Visual range or existing contact supplies proximity; detected targets with unknown
+distance follow known distances and tie by actor ID. Hidden placement cannot narrow
+otherwise identical offers through compulsion.
+
+Battle logs retain immutable, sorted audience sets for grouped public anatomy
+observations and separate private observations of a person's own body. Snapshots
+retain the complete log and reject unknown audience references, unsorted or duplicate
+members, and members outside the retained roster. Historical viewers remain valid
+after death or departure. Kept world fights retain setup, choices and digest; replay
+regenerates both events and audience sets, with no duplicate log stored per player.
+
+Decisive-death knowledge occupies the existing bounded combat fact store. Battle
+tempo adds two ordered sets of speaker/defeated and listener/defeated identities
+to keep calls and news rewards distinct and prevent repeats. These are per-fight
+collections, with two 24 B handles on the 64-bit target and backing proportional
+to actual witnessed or reported receipts. Reports cite a real death and retain
+their hearing audience in the battle log; they never recreate the objective defeat
+or its tactical tide change. A report requires the speaker's own attested sight
+or credible hearing receipt as well as a confident current belief; confidence
+alone cannot cause repeated unverifiable calls or query hidden death. Later sight
+of the actual corpse can provide the missing attestation. No inline state is
+added to world players.
 
 ### The bound and its verification
 

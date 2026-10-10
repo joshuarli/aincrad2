@@ -28,7 +28,7 @@ leisure "rules" {
     strain "drink-return" 10
     strain "fight" 0
     strain "rout" 8
-    // Harming a person and passing one in trouble put on someone what the violence rules say.
+    // Violence already supplies these graded impulses when it records the deed.
     strain "having-done-harm" 0
     strain "passed-by-trouble" 0
 

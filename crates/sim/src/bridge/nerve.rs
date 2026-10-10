@@ -27,7 +27,7 @@ impl World {
             }
             NerveLevel {level:u8::try_from(at+1).expect("five levels"),threshold:i32::from(self.nerve_threshold(id,at)),rearm_below:i32::from(self.nerve_threshold(id,at.saturating_sub(1))),hold_permille,entries}
         }).collect();
-        Some(NerveSetup {armed:course.armed,strain_share:i32::try_from(self.rate(id,a2_content::stats::Stat::StressGain)).expect("strain share fits"),levels,reprieve_ticks:u32::from(self.content.nerve.reprieve_minutes).checked_mul(self.battle.rules.nerve_ticks_per_minute).expect("reprieve fits"),reprieve_remaining:course.reprieve_until.0.saturating_sub(self.time.0).checked_mul(self.battle.rules.nerve_ticks_per_minute).expect("reprieve fits")})
+        Some(NerveSetup {armed:course.armed,strain_share:i32::try_from(self.rate(id,a2_content::stats::Stat::StressGain)).expect("strain share fits"),levels,reprieve_ticks:u64::from(self.content.nerve.reprieve_minutes)*u64::from(self.battle.rules.nerve_ticks_per_minute),reprieve_remaining:u64::from(course.reprieve_until.0.saturating_sub(self.time.0))*u64::from(self.battle.rules.nerve_ticks_per_minute)})
     }
     pub(crate) fn prepare_bonds(&self,setup:&mut Setup,party:&[PlayerId]) {
         for (slot,&id) in party.iter().enumerate() {
@@ -88,8 +88,8 @@ impl World {
             let carry=&outcome.carryover[slot];
             if let Some(gauge)=self.battle.core.stress {assert_eq!(i32::from(self.players[id.index()].nerve.stress),carry.gauges.iter().find(|(id,_)|*id==gauge).expect("stress carried out").1,"stress ledger covers every change");}
             self.players[id.index()].nerve.course.armed=carry.nerve_armed;
-            let minutes=u32::try_from(ceil_div(i64::from(carry.nerve_reprieve_ticks),i64::from(self.battle.rules.nerve_ticks_per_minute))).expect("reprieve fits");
-            self.players[id.index()].nerve.course.reprieve_until=self.time.plus_minutes(minutes);
+            let minutes=u32::try_from(a2_base::fixed::ceil_div_u64(carry.nerve_reprieve_ticks,u64::from(self.battle.rules.nerve_ticks_per_minute))).expect("reprieve fits the world minute domain");
+            self.players[id.index()].nerve.course.reprieve_until=SimTime(self.time.0.checked_add(minutes).expect("nerve reprieve deadline exceeds the world minute domain"));
             self.settle_nerve(id);self.trim_beliefs(id);self.tuning_nerve_state(id);
         }
         fought
@@ -138,6 +138,26 @@ mod tests {
             let location=world.players[id.index()].body.location;world.battle_nerve_outcome(&[id],&setup,&first,location,None);
             assert_eq!(world.players[id.index()].nerve.stress,if share==1000 {14} else {10});
         }
+    }
+    fn carried_reprieve_at_world_boundary(at:SimTime)->(World,Setup,a2_battle::Outcome) {
+        let mut world=crate::combat::tests::fixture(1);let id=PlayerId(0);
+        let mut setup=world.encounter_setup(&[id],world.content.monsters[0].id,1,EpisodeId(0),0);setup.limits.max_ticks=1;
+        let ticks=world.battle.rules.nerve_ticks_per_minute;assert!(ticks>1);
+        setup.combatants[0].nerve=Some(a2_battle::setup::NerveSetup {armed:0,strain_share:1000,levels:Vec::new(),reprieve_ticks:0,reprieve_remaining:u64::from(ticks)});
+        let outcome=a2_battle::resolve(&world.battle,&setup,&mut a2_battle::Doctrine::new(&world.battle),Recorder::Off);
+        assert!(outcome.carryover[0].nerve_reprieve_ticks>0&&outcome.carryover[0].nerve_reprieve_ticks<=u64::from(ticks));world.time=at;
+        (world,setup,outcome)
+    }
+    #[test]
+    fn a_carried_reprieve_can_end_at_the_final_representable_world_minute() {
+        let (mut world,setup,outcome)=carried_reprieve_at_world_boundary(SimTime(u32::MAX-1));let location=world.players[0].body.location;
+        world.battle_nerve_outcome(&[PlayerId(0)],&setup,&outcome,location,None);assert_eq!(world.players[0].nerve.course.reprieve_until,SimTime(u32::MAX));
+    }
+    #[test]
+    #[should_panic(expected="nerve reprieve deadline exceeds the world minute domain")]
+    fn a_carried_reprieve_never_silently_shortens_past_the_world_clock_domain() {
+        let (mut world,setup,outcome)=carried_reprieve_at_world_boundary(SimTime(u32::MAX));let location=world.players[0].body.location;
+        world.battle_nerve_outcome(&[PlayerId(0)],&setup,&outcome,location,None);
     }
     #[test]
     fn combat_nerve_bridge_records_engine_crossings_once_and_keeps_saved_marks() {

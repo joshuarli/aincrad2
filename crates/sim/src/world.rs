@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=58;
+pub const SAVE_FORMAT:u32=59;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -160,7 +160,7 @@ impl World {
         let mut world=Self {crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),telling:Arc::default(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
             players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
-            bosses:content.bosses.iter().map(|b|BossState {guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
+            bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
             work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),registries:Vec::new(),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],goal_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
             trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),tuning_trace:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
@@ -252,7 +252,12 @@ impl World {
     fn restore_bound(content:&Content,battle:&BattlePack,mut world:Self)->Result<Self,String> {
         if world.content_fp!=content.fingerprint() {return Err("snapshot content fingerprint differs".into());}
         if world.battle_fp!=battle.fingerprint() {return Err("snapshot battle pack fingerprint differs".into());}
-        let mut restored_content=content.clone();restored_content.resolve_runtime()?;world.content=Arc::new(restored_content);world.battle=Arc::new(battle.clone());world.links=crate::bridge::Links::new(&world.content,&world.battle);world.validate_invariants()?;
+        let mut restored_content=content.clone();restored_content.resolve_runtime()?;world.content=Arc::new(restored_content);world.battle=Arc::new(battle.clone());world.links=crate::bridge::Links::new(&world.content,&world.battle);
+        if let Some(waiting)=&world.pending_battle {
+            if waiting.player.index()>=world.players.len()||waiting.party.is_empty()||waiting.party.windows(2).any(|pair|pair[0]>=pair[1])||waiting.party.iter().any(|id|id.index()>=world.players.len())||waiting.party.get(usize::from(waiting.actor))!=Some(&waiting.player)||waiting.view.me.id!=a2_battle::ActorId(waiting.actor) {return Err("pending battle identity violated".into());}
+            waiting.view.validate(&world.battle).map_err(|error|format!("pending battle view: {error}"))?;
+        }
+        world.validate_invariants()?;
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
         Ok(world)}
     pub fn setup_external(&mut self,player:PlayerId,slot:u16)->Result<(),String> {let p=self.players.get_mut(player.index()).ok_or("unknown player")?;if !p.is_alive(){return Err("player is dead".into());}p.controller=Controller::External(slot);Ok(())}
@@ -350,7 +355,7 @@ impl World {
                 EventKind::CommitmentWindowOpen {id}=>self.open_commitment(id),
                 EventKind::CommitmentDeadline {id}=>self.deadline(id),
                 EventKind::TavernSession {location,slot}=>self.gossip(location,slot),
-                EventKind::BossReset {boss} if self.bosses[boss.index()].fallen.is_none()&&self.bosses[boss.index()].hp>0=>{let state=&mut self.bosses[boss.index()];state.hp=self.content.bosses[boss.index()].phases.iter().map(|p|p.hp).sum();state.phase=0;state.engaged_by=None;state.injuries.clear();state.gear.clear();state.equipment_kept=false;state.guards.clear();state.killer=None;state.extracted.clear();},
+                EventKind::BossReset {boss} if self.bosses[boss.index()].fallen.is_none()&&self.bosses[boss.index()].hp>0=>{let state=&mut self.bosses[boss.index()];state.hp=self.content.bosses[boss.index()].phases.iter().map(|p|p.hp).sum();state.phase=0;state.life=a2_battle::LifeState::Active;state.blood=None;state.stabilized_ticks=0;state.engaged_by=None;state.injuries.clear();state.contribution.clear();state.origins.clear();state.injured_at=self.time;state.gear.clear();state.equipment_kept=false;state.guards.clear();state.killer=None;state.extracted.clear();},
                 EventKind::GuildMeal {day}=>{if self.time.day()==day {self.daily_guild_halls();}},
                 EventKind::CookOffJudged {day}=>self.judge_cook_offs(day),
                 EventKind::GuildMeetingDeadline {group,until}=>{if self.groups[group.index()].guild.meeting.as_ref().is_some_and(|meeting|meeting.until==until){self.guild_meeting_review(group);}},
@@ -600,7 +605,7 @@ impl World {
         }
         if self.items[item.index()].maker.is_some()&&matches!(owner,ItemOwner::Player(_))&&self.items[item.index()].owner!=owner {self.tallies.note(crate::instrumentation::Stage::MadeTransferred,None,Ok(()));}
         if let ItemOwner::Player(old)=self.items[item.index()].owner {self.players[old.index()].unique_items.retain(|id|*id!=item);if self.players[old.index()].weapon==Some(item){self.players[old.index()].weapon=None;}
-        self.players[old.index()].armor.remove(item);}
+        self.players[old.index()].armor.remove(item);self.players[old.index()].fighting.equipment.retain(|(held,_)|*held!=item);}
         if let ItemOwner::Player(p)=owner {self.players[p.index()].unique_items.push(item);self.players[p.index()].unique_items.sort();let owners=&mut self.items[item.index()].owners;if owners.len()>=16{owners.remove(0);}owners.push(p);}let left=match (&self.items[item.index()].owner,&owner) {(ItemOwner::Player(old),ItemOwner::Player(new)) if old!=new=>Some(*old),_=>None};let company=match (&self.items[item.index()].owner,&owner) {(ItemOwner::Group(group),_)|(_,ItemOwner::Group(group))=>Some(*group),_=>None};let went=match owner {ItemOwner::Player(_)=>TRANSFER_TO_SOMEONE,ItemOwner::Location(_)=>TRANSFER_LEFT_LYING,ItemOwner::Destroyed=>TRANSFER_DESTROYED,ItemOwner::Group(_)=>TRANSFER_INTO_A_GROUP,ItemOwner::Dwelling(_)=>TRANSFER_INTO_A_HOME};self.items[item.index()].owner=owner.clone();let actors:Vec<PlayerId>=self.items[item.index()].owners.last().copied().into_iter().chain(left).collect();let location=match owner{ItemOwner::Player(p)=>self.players[p.index()].body.location,ItemOwner::Location(l)=>l,ItemOwner::Destroyed=>self.content.population.start,ItemOwner::Group(group)=>self.groups[group.index()].address,ItemOwner::Dwelling(dwelling)=>self.content.dwellings[dwelling.index()].location};self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::ItemTransferred {keeper:receipt_actors.next().expect("receipt requires keeper"),previous_owner:receipt_actors.next(),piece:item,destination:went,company};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location);}
     fn goal_event(&self,player:PlayerId,goal:GoalKindId)->Option<EventId> {
         self.goal_events.get(player.index())?.iter().flatten().find_map(|(kind,event)|(*kind==goal).then_some(*event))
@@ -745,6 +750,8 @@ impl World {
             if p.mind.goals.len()>3||p.mind.intention.as_ref().is_some_and(|i|i.steps.len()>a2_content::registry::MAX_INTENTION_STEPS||i.assumptions.len()>4||i.reasons.len()>3) {return Err("mind budget violated".into());}
             if p.slots.iter().enumerate().any(|(slot,held)|held.is_some()&&p.slots[..slot].contains(held))||p.slots.iter().flatten().any(|id|id.index()>=self.content.skills.len()) {return Err("skill slots violated".into());}
             for item in p.weapon.into_iter().chain(p.armor.iter().copied()) {if !self.items.get(item.index()).is_some_and(|i|i.owner==ItemOwner::Player(p.id)){return Err("equipped item ownership violated".into());}}
+            let battle_body=self.battle.bridge.as_ref().map(|bridge|&self.battle.bodies[self.battle.species[bridge.player_species.index()].body.index()]);
+            if p.fighting.equipment.windows(2).any(|pair|pair[0].0>=pair[1].0)||p.fighting.equipment.iter().any(|(item,mount)|!self.items.get(item.index()).is_some_and(|piece|piece.owner==ItemOwner::Player(p.id))||mount.slot.index()>=self.battle.slots.len()||mount.part.is_some_and(|part|battle_body.is_none_or(|body|part.index()>=body.parts.len()||!body.parts[part.index()].slots.contains(&mount.slot)))) {return Err("persistent equipment ownership or mounting violated".into());}
             if p.weapon.is_some_and(|item|self.content.items[self.items[item.index()].kind.index()].kind!=a2_content::ItemKind::Weapon) {return Err("equipped weapon kind violated".into());}
             for (slot,item) in p.armor.slots() {
                 let definition=&self.content.items[self.items[item.index()].kind.index()];

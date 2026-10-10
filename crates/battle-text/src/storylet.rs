@@ -77,10 +77,12 @@ pub enum Qualifier {
     /// `part-condition-changed`: the part stopped working, having worked until then.
     Broken,
     Turned,
+    /// `item-dropped`: a carried weapon, rather than armor or a natural appendage.
+    Weapon,
 }
 
 impl Qualifier {
-    pub const NAMES: [(&'static str, Qualifier); 6] = [("landed", Qualifier::Landed), ("missed", Qualifier::Missed), ("timed", Qualifier::Timed), ("overturning", Qualifier::Overturning), ("broken", Qualifier::Broken), ("turned", Qualifier::Turned)];
+    pub const NAMES: [(&'static str, Qualifier); 7] = [("landed", Qualifier::Landed), ("missed", Qualifier::Missed), ("timed", Qualifier::Timed), ("overturning", Qualifier::Overturning), ("broken", Qualifier::Broken), ("turned", Qualifier::Turned), ("weapon", Qualifier::Weapon)];
 
     /// The event kind key this qualifier narrows.
     pub fn kind(self) -> &'static str {
@@ -90,6 +92,7 @@ impl Qualifier {
             Qualifier::Overturning => "fact-learned",
             Qualifier::Broken => "part-condition-changed",
             Qualifier::Turned => "tide-changed",
+            Qualifier::Weapon => "item-dropped",
         }
     }
 
@@ -108,8 +111,38 @@ impl Qualifier {
 impl Pattern {
     fn fits(&self, source: Source<'_>, position: usize) -> bool {
         let kind = &source.log.events[position].kind;
-        kind.index() == usize::from(self.kind) && self.qualifier.is_none_or(|qualifier| if qualifier==Qualifier::Turned {crate::tempo::turned(source,&source.log.events[position])} else {qualifier.holds(kind)})
+        kind.index() == usize::from(self.kind) && self.qualifier.is_none_or(|qualifier| match qualifier {
+            Qualifier::Turned => crate::tempo::turned(source,&source.log.events[position]),
+            Qualifier::Weapon => matches!(kind, EventKind::ItemDropped {equipment,..} if !source.pack.equipment[equipment.index()].natural && matches!(source.pack.equipment[equipment.index()].kind,a2_battle::pack::EquipKind::Weapon(_))),
+            _ => qualifier.holds(kind),
+        })
             && self.tagged.is_none_or(|tag| tagged(source, position, tag))
+    }
+}
+
+#[cfg(test)]
+mod weapon_drop_tests {
+    use super::*;
+    use a2_battle::pack::{ArmorDef, BattlePack, EquipKind, EquipmentDef, WeaponDef};
+    use a2_battle::record::Log;
+    use a2_battle::setup::{Arena, Limits, Setup};
+
+    #[test]
+    fn disarming_evidence_excludes_dropped_armor_and_natural_sources() {
+        let equipment=|kind,natural|EquipmentDef {name:String::new(),slot:EquipSlot(0),kind,integrity:100,encumbrance:0,abilities:Vec::new(),modifiers:Vec::new(),tags:Vec::new(),natural,mirrors:None};
+        let pack=BattlePack {equipment:vec![equipment(EquipKind::Weapon(WeaponDef::default()),false),equipment(EquipKind::Armor(ArmorDef::default()),false),equipment(EquipKind::Weapon(WeaponDef::default()),true)],..BattlePack::default()};
+        let setup=Setup {seed:1,limits:Limits {max_events:100,max_ticks:100},arena:Arena::default(),sides:Vec::new(),combatants:Vec::new(),script:Vec::new(),opening:None};
+        let dossier=crate::dossier::Dossier::default();
+        let text=crate::pack::NarrationPack::default();
+        let mut log=Log::default();
+        for index in 0..3 {
+            log.events.push(Event {id:EventId(index),tick:0,kind:EventKind::ItemDropped {actor:ActorId(0),equipment:EquipmentId(index as u16),slot:EquipSlot(0)},cause:None});
+        }
+        let source=Source {pack:&pack,text:&text,setup:&setup,dossier:&dossier,log:&log,trace:None};
+        let pattern=Pattern {kind:log.events[0].kind.index() as u8,qualifier:Some(Qualifier::Weapon),tagged:None};
+        assert!(pattern.fits(source,0));
+        assert!(!pattern.fits(source,1),"losing armor cannot prove a weapon loss");
+        assert!(!pattern.fits(source,2),"a natural source is anatomy, not a carried weapon");
     }
 }
 
@@ -274,7 +307,7 @@ pub fn technique(source: Source<'_>, position: usize) -> Option<AbilityId> {
     for _ in 0..=CAUSE_DEPTH {
         let event = &events[at?];
         match event.kind {
-            EventKind::ActionStarted { ability, .. } | EventKind::ActionInterrupted { ability, .. } | EventKind::ActionResolved { ability, .. } | EventKind::AttackResolved { ability, .. }
+            EventKind::ActionStarted { ability, .. } | EventKind::ActionInterrupted { ability, .. } | EventKind::ActionResolved { ability, .. } | EventKind::ActionLaunched { ability, .. } | EventKind::AttackResolved { ability, .. }
             | EventKind::SpeechAct { ability, .. } | EventKind::Reacted { ability, .. } => return Some(ability),
             EventKind::ActionIntentObserved { ability: Some(ability), .. } => return Some(ability),
             _ => at = event.cause.and_then(|cause| source.index_of(cause)),
@@ -322,7 +355,8 @@ pub fn participants(source: Source<'_>, position: usize) -> Participants {
         EventKind::PartDestroyed {actor,by,..} | EventKind::BossDefeated {actor,by,..} | EventKind::PartSevered { actor, by, .. } => harmed(by.or_else(agent), actor),
         EventKind::GuardResolved { defender, attacker, .. } => suffering(defender, Some(attacker)),
         EventKind::ActionStarted { actor, target, .. } | EventKind::SpeechAct { actor, target, .. } => doing(actor, target),
-        EventKind::ActionResolved { actor, .. } => doing(actor, None),
+        EventKind::DefeatReported {actor,defeated,..}=>doing(actor,Some(defeated)),
+        EventKind::ActionResolved { actor, .. } | EventKind::ActionLaunched { actor, .. } | EventKind::AnatomyChanged { actor, .. } | EventKind::AnatomyObserved { actor, .. } => doing(actor, None),
         EventKind::Reacted { actor, against: target, .. } | EventKind::Engaged { actor, with: target } | EventKind::Disengaged { actor, from: target } | EventKind::MercyShown { actor, to: target } => doing(actor, Some(target)),
         EventKind::ActionIntentObserved { observer, source: watched, .. } => doing(observer, Some(watched)),
         EventKind::ActionInterrupted { actor, by, .. } | EventKind::StatusApplied { actor, by, .. } | EventKind::Downed { actor, by } | EventKind::Died { actor, by } | EventKind::Summoned { actor, by } => suffering(actor, by.or_else(agent)),
@@ -423,7 +457,7 @@ impl<'a> Matcher<'a> {
                 EventKind::Died { actor, .. } => if let Some(course) = course_mut(&mut courses, actor) { course.died = true; course.fighting.push((position, false)); },
                 EventKind::Fled { actor } | EventKind::Surrendered { actor } | EventKind::Left { actor, .. } => if let Some(course) = course_mut(&mut courses, actor) { course.fighting.push((position, false)); },
                 // Losing the downed state is how the log shows someone got back up.
-                EventKind::StatusExpired { actor, status } if Some(status) == pack.core.downed => if let Some(course) = course_mut(&mut courses, actor) && !course.died { course.fighting.push((position, true)); },
+                EventKind::StatusExpired { actor, status, .. } if Some(status) == pack.core.downed => if let Some(course) = course_mut(&mut courses, actor) && !course.died { course.fighting.push((position, true)); },
                 EventKind::SideResolved { side, result } => results.push((side, result)),
                 _ => {}
             }
@@ -629,6 +663,16 @@ impl<'a> Matcher<'a> {
         let same = temporal.same_technique.then(|| technique(self.source, anchor));
         let fits = |position: usize| {
             if position == anchor || !temporal.pattern.fits(self.source, position) { return false; }
+            // One creature can offer the same technique from several sources, or
+            // begin it again. A reading supports only the exact startup it observed.
+            if let EventKind::ActionIntentObserved {started,..}=self.event(position).kind {
+                let startup=match self.event(anchor).kind {
+                    EventKind::ActionInterrupted {started,..}=>Some(started),
+                    EventKind::AttackResolved {..}=>self.event(anchor).cause.and_then(|cause|self.source.log.get(cause)).and_then(|action|match action.kind {EventKind::ActionStarted {..}=>Some(action.id),EventKind::ActionResolved {..}|EventKind::ActionLaunched {..}=>action.cause,_=>None}),
+                    _=>None,
+                };
+                if matches!(self.event(anchor).kind,EventKind::ActionInterrupted {..}|EventKind::AttackResolved {..})&&startup!=Some(started) {return false;}
+            }
             if same.is_some_and(|wanted| wanted.is_none() || technique(self.source, position) != wanted) { return false; }
             if temporal.on.is_none() && temporal.by.is_none() { return true; }
             let people = participants(self.source, position);

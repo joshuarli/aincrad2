@@ -43,7 +43,7 @@ pub fn random_setup(pack: &BattlePack, seed: u64) -> Setup {
             for item in 0..pack.items.len() {
                 if rng.range(0, 3) == 0 { consumables.push((ItemRef(item as u16), 1 + rng.range(0, 2) as u16)); }
             }
-            combatants.push(CombatantSetup {
+            combatants.push(CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,
                 id: ActorId(id), side: SideId(side as u8), species: SpeciesId(species as u16), body: def.body, attributes, build: Build::default(), equipment, consumables, qualities: Vec::new(),
                 injuries: Vec::new(), start_shares: Vec::new(), start_gauges: Vec::new(), start_statuses: Vec::new(), order_scope:a2_battle::OrderScope::Side, orders: Vec::new(), company: None, bonds: Vec::new(), nerve: None, knowledge: Vec::new(), doctrine: DoctrineId(pick(&mut rng, pack.doctrines.len()) as u16),
                 placement: Placement { band: pick(&mut rng, usize::from(bands)) as u8, slot: pick(&mut rng, 3) as u8, zone: None }, leader: rng.range(0, 4) == 0,

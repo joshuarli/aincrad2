@@ -376,21 +376,54 @@ mod tests {
         out
     }
 
+    fn kept_paths(before:&BTreeMap<String,String>,imported:&Imported)->Vec<String> {
+        imported.files.iter().filter(|file|before.get(&file.path).is_some_and(|text|!text.lines().take(4).any(|line|line==MARK))).map(|file|file.path.clone()).collect()
+    }
+
+    #[test]
+    fn imported_taverns_sell_drinks_and_keep_dishes_for_cooks() {
+        let raw = || ["content/cards/pack-02", "content/cards/pack-03/corrected"].into_iter().flat_map(|dir| std::fs::read_dir(root().join(dir)).unwrap().map(|entry|entry.unwrap().path())).filter(|path|path.extension().is_some_and(|extension|extension=="json")).map(|path|{let bytes=std::fs::read(&path).unwrap();(path,bytes)}).collect::<BTreeMap<_,_>>();
+        let before=raw();
+        let parts=shipped();let have=Inventory::default();let life=Life {parts:&parts,have:&have};
+        let imported=import(&parts,&have);
+        let dishes:Vec<_>=life.cards().filter_map(|card|match card {Card::Dish(dish)=>Some(dish),_=>None}).collect();
+        let shared=life.of(None);
+        let feast:std::collections::BTreeSet<_>=shared.iter().filter_map(|card|match card {Card::FeastDay(day)=>Some(day.served.as_str()),_=>None}).collect();
+        let fare:Vec<_>=shared.iter().filter_map(|card|match card {Card::Drink(drink) if drink.kind!=crate::life::DrinkKind::Draught&&!feast.contains(drink.id.as_str())=>Some(drink),_=>None}).collect();
+        let text=imported.files.iter().map(|file|file.text.as_str()).collect::<Vec<_>>().join("\n");
+        assert!(!dishes.is_empty()&&!fare.is_empty());
+        for dish in &dishes {
+            assert!(text.contains(&format!("dish {:?} {{",dish.name)),"{} keeps its dish definition",dish.id);
+            assert!(text.contains(&format!("recipe {:?} {{",dish.id)),"{} keeps its cooking recipe",dish.id);
+        }
+        let mut towns=0;
+        for town in life.cards().filter_map(|card|match card {Card::Town(town)=>Some(town),_=>None}) {
+            towns+=1;
+            let start=format!("vendor {:?} {{",format!("{}-tavern",town.zone));
+            let shelf=text.split_once(&start).unwrap().1.split_once("\n}").unwrap().0;
+            for dish in &dishes {assert!(!shelf.contains(&format!("stock {:?} ",dish.name)),"{} must be cooked rather than stocked by {}",dish.name,town.zone);}
+            for drink in &fare {assert!(shelf.contains(&format!("stock {:?} price={}",drink.name,drink.price)),"{} keeps shared drink {}",town.zone,drink.id);}
+            let house=life.cards().find_map(|card|match card {Card::Drink(drink) if drink.id==town.house_drink=>Some(drink),_=>None}).unwrap();
+            assert!(shelf.contains(&format!("stock {:?} price={}",house.name,house.price)),"{} keeps its house drink",town.zone);
+            let house_dish=life.called(&[Kind::Dish],&town.house_dish).unwrap();
+            let place=text.split_once(&format!("town {:?} {{",town.zone)).unwrap().1.split_once("\n}").unwrap().0;
+            assert!(place.contains(&format!("house-dish {house_dish:?}")),"{} keeps its house dish metadata",town.zone);
+        }
+        assert!(towns>0);
+        assert_eq!(raw(),before,"received cards retain their exact bytes");
+    }
+
     #[test]
     fn importing_the_shipped_life_pack_into_the_shipped_tree_changes_nothing() {
         let dir = tree("life");
         let before = sources(&dir);
         let (imported, kept) = into(&dir, &shipped(), false).unwrap_or_else(|error| panic!("the import lands: {error}"));
-        // Files taken over by hand since (shop meals, kitchen fees, food hazards, a tavern's house
-        // events, cook-offs, inns, cellars, seed and gardens) are kept as they are: the only ones the
-        // import leaves are those without its mark.
-        let taken: Vec<&str> = imported.files.iter().map(|file| file.path.as_str()).filter(|path| before.get(*path).is_some_and(|text| !text.contains(MARK))).collect();
-        assert_eq!(kept.iter().map(String::as_str).collect::<Vec<_>>(), taken);
-        // What the tree ships is what the cards say, file for file, and nothing an earlier import wrote is left over.
-        for file in imported.files.iter().filter(|file| !taken.contains(&file.path.as_str())) {
+        assert_eq!(kept,kept_paths(&before,&imported));
+        // Imported files still match their cards; files maintained by hand retain their exact source.
+        for file in &imported.files {
             assert!(owns(&file.path), "{} is a life pack's file", file.path);
             assert!(file.text.lines().take(4).any(|line| line == MARK), "{} carries the mark", file.path);
-            assert_eq!(before.get(&file.path), Some(&file.text), "{} is as the import writes it", file.path);
+            if !kept.contains(&file.path) {assert_eq!(before.get(&file.path), Some(&file.text), "{} is as the import writes it", file.path);}
         }
         assert_eq!(sources(&dir), before);
         let written: Vec<&str> = imported.files.iter().map(|file| file.path.as_str()).collect();
@@ -402,10 +435,13 @@ mod tests {
         let world = a2_cardinal::compile(&dir).unwrap_or_else(|error| panic!("the world pack compiles: {error:?}"));
         assert_eq!(world.floors.iter().map(|floor| floor.number).collect::<Vec<_>>(), [1]);
         let built: Vec<Part> = shipped().into_iter().filter(|part| crate::life_check::floor_of(&part.part).is_none_or(|floor| floor == 1)).collect();
-        // The imported conditions, and those written by hand beside them: fear, gas, the sicknesses
-        // of food and the many states other rules give.
+        let declarations=a2_cardinal::declarations(&dir).unwrap();
+        let declared_names=|category:&str|declarations.iter().filter(|entry|entry.facet=="world"&&entry.category==category).map(|entry|entry.name.clone()).collect::<std::collections::BTreeSet<_>>();
+        // Imported conditions coexist with the actual authored medicine and expedition conditions.
         assert_eq!((world.scales.len(), world.habits.len()), (16, 4));
-        assert!(world.conditions.len() >= count(&built, Kind::Condition), "every condition card is in the table");
+        let conditions:std::collections::BTreeSet<_>=world.conditions.iter().map(|condition|condition.name.clone()).collect();
+        assert_eq!(conditions,declared_names("condition"),"every authored condition has its compiled entry");
+        for card in built.iter().flat_map(|part|&part.cards).filter(|card|card.kind()==Kind::Condition) {assert!(conditions.contains(&card.id()),"{} is compiled from its card",card.id());}
         let rungs = |name: &str| world.scales.iter().find(|scale| scale.name == name).unwrap().rungs.iter().map(|rung| rung.at).collect::<Vec<_>>();
         assert_eq!(rungs("stress"), [20, 40, 60, 80, 95]);
         assert_eq!(rungs("belief-age"), [1, 3, 5, 7, 9]);
@@ -416,24 +452,34 @@ mod tests {
         // storytelling nights and the feast-day gathering.
         assert_eq!(world.pastimes.len(), cards(Kind::Pastime) + 4);
         assert_eq!(world.backgrounds.len(), cards(Kind::Background));
-        // The tree also holds traits no card wrote: the ways of life that happen to someone and the
-        // innate natures of renown, written by hand.
-        assert!(world.traits.len() >= cards(Kind::Trait), "every trait card is in the table");
-        assert_eq!(world.materials.len(), cards(Kind::Material));
-        assert_eq!(world.keys.len(), cards(Kind::Key));
-        // The larder also holds ingredients written by hand: look-alike doubles, provisions and the finds of the countryside.
-        assert!(world.ingredients.len() >= cards(Kind::Ingredient), "every ingredient card is in the table");
-        assert_eq!((world.fish.len(), world.waters.len()), (cards(Kind::Fish), cards(Kind::Water)));
-        // The two draughts among the drink cards are quick draughts of the apothecary's shelf.
-        assert!(world.dishes.len() >= cards(Kind::Dish) && world.drinks.len() + 2 >= cards(Kind::Drink), "every dish and drink card is in its table");
-        // Tempering and the made limbs are the rules' own recipes and come from no card.
-        // So do the apothecary's: sixteen recipes for its remedies, its medkit and its field tools and the two books that teach them, written by hand.
-        assert!(world.recipes.iter().filter(|recipe| !world.bespoke(recipe)).count() >= cards(Kind::Recipe) + cards(Kind::Dish) + cards(Kind::Drink) + 16, "every card has its recipe");
-        assert!(world.tools.len() >= cards(Kind::Tool) && world.furnishings.len() >= cards(Kind::Furnishing), "every tool and furnishing card is in its table");
-        assert!(world.books.len() >= cards(Kind::Book) && world.chests.len() >= cards(Kind::Chest), "every book and chest card is in its table");
-        // The floor's twelve further places to live are another pack's, written beside these.
-        assert!(world.dwellings.len() >= cards(Kind::Dwelling) + 12 && world.vistas.len() >= cards(Kind::Vista) && world.towns.len() >= cards(Kind::Town), "every dwelling, vista and town card is in its table");
-        assert!(world.floor_lives.len() >= cards(Kind::FloorLife) && world.feast_days.len() >= cards(Kind::FeastDay) && world.errands.len() >= cards(Kind::Errand), "every floor-life, feast-day and errand card is in its table");
+        // Carded axes and traits coexist with every authored fighting style and earned way of life.
+        let traits=world.traits.iter().map(|trait_def|trait_def.name.clone()).collect::<std::collections::BTreeSet<_>>();
+        assert_eq!(traits,declared_names("trait"));
+        for card in built.iter().flat_map(|part|&part.cards).filter(|card|card.kind()==Kind::Trait) {let id=card.id();assert!(traits.contains(trait_name(&id)),"{id} has its actual typed trait entry");}
+        for (category,names) in [
+            ("material",world.materials.iter().map(|entry|world.items[entry.item.index()].name.clone()).collect::<std::collections::BTreeSet<_>>()),
+            ("key",world.keys.iter().map(|entry|world.items[entry.item.index()].name.clone()).collect()),
+            ("ingredient",world.ingredients.iter().map(|entry|world.items[entry.item.index()].name.clone()).collect()),
+            ("fish",world.fish.iter().map(|entry|world.items[entry.item.index()].name.clone()).collect()),
+            ("water",world.waters.iter().map(|entry|entry.name.clone()).collect()),
+            ("dish",world.dishes.iter().map(|entry|world.items[entry.item.index()].name.clone()).collect()),
+            ("drink",world.drinks.iter().map(|entry|world.items[entry.item.index()].name.clone()).collect()),
+        ] {assert_eq!(names,declared_names(category),"each {category} declaration keeps its typed entry");}
+        // Authored remedies, tools and books remain beside the incoming recipes and shelves.
+        let recipes=world.recipes.iter().map(|recipe|recipe.name.clone()).collect::<std::collections::BTreeSet<_>>();assert_eq!(recipes,declared_names("recipe"));
+        for card in built.iter().flat_map(|part|&part.cards).filter(|card|card.kind()==Kind::Recipe) {assert!(recipes.contains(&card.id()),"{} remains a compiled recipe",card.id());}
+        assert_eq!(world.tools.iter().map(|tool|world.items[tool.item.index()].name.clone()).collect::<std::collections::BTreeSet<_>>(),declared_names("tool"));
+        assert_eq!(world.books.iter().map(|book|world.items[book.item.index()].name.clone()).collect::<std::collections::BTreeSet<_>>(),declared_names("book"));
+        for (category,names) in [
+            ("furnishing",world.furnishings.iter().map(|entry|world.items[entry.item.index()].name.clone()).collect::<std::collections::BTreeSet<_>>()),
+            ("chest",world.chests.iter().map(|entry|entry.name.clone()).collect()),
+            ("dwelling",world.dwellings.iter().map(|entry|entry.name.clone()).collect()),
+            ("vista",world.vistas.iter().map(|entry|entry.name.clone()).collect()),
+            ("town",world.towns.iter().map(|entry|world.locations[entry.location.index()].name.clone()).collect()),
+            ("floor-life",world.floor_lives.iter().map(|entry|entry.floor.to_string()).collect()),
+            ("feast-day",world.feast_days.iter().map(|entry|entry.name.clone()).collect()),
+            ("errand",world.errands.iter().map(|entry|entry.name.clone()).collect()),
+        ] {assert_eq!(names,declared_names(category),"each {category} declaration keeps its typed entry");}
         // Each rule the import applies is said once.
         for note in ["scale stress: its rungs are written on 0 to 1000 and stress is carried on 0 to 100; each rung is written at (at + 50) / 10: 150 to 20, 350 to 40, 550 to 60, 750 to 80, 900 to 95",
             "scale belief-age: the age of a belief is read in whole days; each rung is written at at / 100: 100 to 1, 300 to 3, 500 to 5, 700 to 7, 900 to 9",
@@ -501,16 +547,20 @@ mod tests {
         let arsenal = before.iter().filter(|(path, text)| !owns(path) && text.lines().take(4).any(|line| line == MARK)).count();
         assert!(arsenal > 0, "the shipped tree holds files an arsenal pack wrote");
         // A stale file of its own is replaced; one somebody took over is kept as it is.
-        std::fs::write(dir.join("rules/world/habits.kdl"), before["rules/world/habits.kdl"].replace("gain-per-use 30", "gain-per-use 31")).unwrap();
-        assert!(before["rules/world/furnishings.kdl"].contains(MARK), "the shipped furnishings are an imported file");
+        let stale=before["rules/world/habits.kdl"].replace("gain-per-use 24", "gain-per-use 25");assert_ne!(stale,before["rules/world/habits.kdl"],"the fixture actually changes a marked rule");
+        std::fs::write(dir.join("rules/world/habits.kdl"), stale).unwrap();
+        assert!(before["rules/world/furnishings.kdl"].lines().take(4).any(|line|line==MARK),"the controlled furnishings file is imported");
         let mine = before["rules/world/furnishings.kdl"].replace(MARK, "// Mine now.");
+        assert_ne!(mine,before["rules/world/furnishings.kdl"],"the fixture actually takes over a marked file");
         std::fs::write(dir.join("rules/world/furnishings.kdl"), &mine).unwrap();
-        let (_, kept) = into(&dir, &shipped(), false).unwrap_or_else(|error| panic!("the import lands: {error}"));
-        assert!(kept.iter().any(|path| path == "rules/world/furnishings.kdl"), "the file somebody took over is kept: {kept:?}");
-        for path in kept.iter().filter(|path| *path != "rules/world/furnishings.kdl") { assert!(!before[path.as_str()].contains(MARK), "{path} was taken over before this import"); }
+        let changed=sources(&dir);
+        let (imported, kept) = into(&dir, &shipped(), false).unwrap_or_else(|error| panic!("the import lands: {error}"));
+        assert_eq!(kept,kept_paths(&changed,&imported));
+        assert!(kept.iter().any(|path|path=="rules/world/furnishings.kdl"));
         let after = sources(&dir);
         assert_eq!(after["rules/world/furnishings.kdl"], mine);
         assert_eq!(after["rules/world/habits.kdl"], before["rules/world/habits.kdl"]);
+        for path in &kept {assert_eq!(after.get(path),changed.get(path),"{path} stays exactly as its owner wrote it");}
         for (path, text) in &before { if !owns(path) { assert_eq!(after.get(path), Some(text), "{path} is as it was"); } }
         assert_eq!(after.keys().collect::<Vec<_>>(), before.keys().collect::<Vec<_>>());
         // With no scales the world pack does not build: the import says so and changes nothing.

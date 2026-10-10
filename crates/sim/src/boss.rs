@@ -20,7 +20,7 @@ use crate::World;
 const LIMITS:Limits=Limits {max_events:160_000,max_ticks:16_000};
 
 impl World {
-    fn boss_mapping(&self,boss:BossId)->&BossBridge {
+    pub(crate) fn boss_mapping(&self,boss:BossId)->&BossBridge {
         let index=self.links.bosses[boss.index()].expect("every world boss has a battle counterpart");
         &self.bridge().bosses[usize::from(index)]
     }
@@ -73,24 +73,26 @@ impl World {
         // What earlier attempts took from it is still gone until it has had time to recover.
         let total:u32=authored.phases.iter().map(|phase|phase.hp).sum();
         let share=i32::try_from(mul_div(i64::from(self.bosses[boss.index()].hp.min(total)),1000,i64::from(total.max(1)))).expect("share fits").clamp(0,1000);
-        combatants.push(CombatantSetup {order_scope:a2_battle::OrderScope::Side,orders:Vec::new(),company:None,id:lord,side:MONSTERS,species:mapping.species,body:species.body,attributes:Vec::new(),build:Build::default(),
+        combatants.push(CombatantSetup {initial_life:Some(if matches!(self.bosses[boss.index()].life,a2_battle::LifeState::Fled|a2_battle::LifeState::Surrendered) {a2_battle::LifeState::Active}else{self.bosses[boss.index()].life}),stabilized_ticks:self.bosses[boss.index()].stabilized_ticks.saturating_sub(self.time.0.saturating_sub(self.bosses[boss.index()].injured_at.0).saturating_mul(pack.rules.nerve_ticks_per_minute)),damage_origin:None,origins:Vec::new(),next_injury:self.bosses[boss.index()].next_injury,order_scope:a2_battle::OrderScope::Side,orders:Vec::new(),company:None,id:lord,side:MONSTERS,species:mapping.species,body:species.body,attributes:Vec::new(),build:Build::default(),
             equipment:if self.bosses[boss.index()].equipment_kept {self.bosses[boss.index()].gear.clone()} else {species.loadout.iter().map(|&equipment|{let def=&pack.equipment[equipment.index()];Equipped {visor_open:false,part:None,slot:def.slot,equipment,integrity:def.integrity,quality:1000,provenance:0}}).collect()},
-            consumables:Vec::new(),qualities:Vec::new(),injuries:self.bosses[boss.index()].injuries.clone(),start_shares:vec![(pack.core.vitality,share)],start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),bonds:Vec::new(),nerve:None,doctrine:mapping.phases[0].doctrine,
+            consumables:Vec::new(),qualities:Vec::new(),injuries:self.bosses[boss.index()].injuries.clone(),start_shares:vec![(pack.core.vitality,share)],start_gauges:pack.core.blood.zip(self.bosses[boss.index()].blood).into_iter().chain((self.bosses[boss.index()].life==a2_battle::LifeState::Downed).then_some((pack.core.vitality,0))).collect(),start_statuses:Vec::new(),knowledge:Vec::new(),bonds:Vec::new(),nerve:None,doctrine:mapping.phases[0].doctrine,
             placement:Placement::default(),leader:species.commander,retreat_below:0,potion_below:0});
         let state=&self.bosses[boss.index()];
+        let elapsed=self.time.0.saturating_sub(state.injured_at.0);let upkeeps=crate::bridge::elapsed_blood_upkeeps(elapsed,pack);for injury in &mut combatants[party.len()].injuries {injury.bled=injury.bled.saturating_add(upkeeps);}
         let current=usize::from(state.phase).min(mapping.phases.len()-1);
         if state.equipment_kept {combatants[party.len()].doctrine=mapping.phases[current].doctrine;combatants[party.len()].start_statuses=mapping.phases.iter().take(current+1).filter_map(|phase|phase.status.map(|status|(status,1))).collect();}
-        for (index,guard) in state.guards.iter().enumerate() {let mut guard=guard.clone();guard.id=ActorId(lord.0+1+index as u16);combatants.push(guard);}
+        for (index,guard) in state.guards.iter().enumerate() {let mut guard=guard.clone();for injury in &mut guard.injuries {injury.bled=injury.bled.saturating_add(upkeeps);}guard.stabilized_ticks=guard.stabilized_ticks.saturating_sub(elapsed.saturating_mul(pack.rules.nerve_ticks_per_minute));guard.origins.clear();guard.id=ActorId(lord.0+1+index as u16);combatants.push(guard);}
         let mut script=mapping.script(pack,lord,MONSTERS,lord.0+1+state.guards.len() as u16,party.len());
         // Previous phase transitions and reinforcements persist; corpses do not start new forms.
         let threshold=|predicate:&a2_battle::expr::Predicate|match predicate {
             a2_battle::expr::Predicate::Cmp(_,a2_battle::expr::Op::Lt,a2_battle::expr::Quantity::Const(below))=>Some(*below),
             a2_battle::expr::Predicate::And(parts)=>parts.iter().find_map(|predicate|match predicate {a2_battle::expr::Predicate::Cmp(_,a2_battle::expr::Op::Lt,a2_battle::expr::Quantity::Const(below))=>Some(*below),_=>None}),_=>None,
         };
-        script.retain(|step|state.hp>0&&!(state.equipment_kept&&matches!(&step.when,a2_battle::setup::ScriptWhen::Once(_,predicate) if threshold(predicate).is_some_and(|below|mapping.phases.iter().position(|phase|phase.below==below).is_some_and(|phase|phase<=current)))));
+        script.retain(|step|state.life!=a2_battle::LifeState::Dead&&!(state.equipment_kept&&matches!(&step.when,a2_battle::setup::ScriptWhen::Once(_,predicate) if threshold(predicate).is_some_and(|below|mapping.phases.iter().position(|phase|phase.below==below).is_some_and(|phase|phase<=current)))));
         let mut next=lord.0+1+state.guards.len() as u16;for step in &mut script {if let a2_battle::setup::ScriptAction::Spawn(actor)=&mut step.action {actor.id=ActorId(next);next+=1;}}
-        Setup { opening: None,seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,arena:Arena {zones:Vec::new(),bands:1},
-            sides:vec![SideSetup {id:PARTY,objective:Objective::Kill,orders:self.harvest_orders(party,a2_content::Origin::BossPart(boss),species.body)},SideSetup {id:MONSTERS,objective:Objective::Kill,orders:Vec::new()}],combatants,script}
+        let mut setup=Setup { opening: None,seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,arena:Arena {zones:Vec::new(),bands:1},
+            sides:vec![SideSetup {id:PARTY,objective:Objective::Kill,orders:self.harvest_orders(party,a2_content::Origin::BossPart(boss),species.body)},SideSetup {id:MONSTERS,objective:Objective::Kill,orders:Vec::new()}],combatants,script};
+        self.prepare_damage_origins(&mut setup,party,Some(boss),episode,index);setup
     }
 
     pub(crate) fn validate_boss_carry(&self)->Result<(),String> {
@@ -98,15 +100,33 @@ impl World {
         for (index,state) in self.bosses.iter().enumerate() {
             let id=BossId(index as u16);let authored=&self.content.bosses[index];
             // The world pack may author a boss with no phases; it stands at phase 0, the only one it has.
-            if state.hp>authored.phases.iter().map(|phase|phase.hp).sum()||usize::from(state.phase)>=authored.phases.len().max(1)||state.killer.is_some_and(|id|id.index()>=self.players.len()) {return Err("invalid boss vitality, phase or killer".into());}
+            if state.injured_at>self.time||state.origins.windows(2).any(|pair|pair[0]>=pair[1])||state.origins.iter().any(|origin|match origin.source {crate::bridge::WorldDamageSource::Player(id)=>id.index()>=self.players.len(),crate::bridge::WorldDamageSource::Boss(id)=>id.index()>=self.bosses.len(),crate::bridge::WorldDamageSource::Monster {monster,..}=>monster.index()>=self.content.monsters.len(),_=>false})||state.injuries.iter().any(|injury|injury.origin.is_some_and(|origin|origin.index()>=state.origins.len()))||state.guards.iter().any(|guard|guard.damage_origin.is_some_and(|origin|origin.index()>=state.origins.len())||guard.injuries.iter().any(|injury|injury.origin.is_some_and(|origin|origin.index()>=state.origins.len()))) {return Err("invalid retained boss damage origin".into());}
+            let injury_ids_valid=|injuries:&[a2_battle::Injury],next:u32|injuries.iter().enumerate().all(|(at,injury)|injury.id.0<next&&injuries[..at].iter().all(|known|known.id!=injury.id));
+            if !injury_ids_valid(&state.injuries,state.next_injury)||state.guards.iter().any(|guard|!injury_ids_valid(&guard.injuries,guard.next_injury)) {return Err("invalid retained boss injury identity".into());}
+            if state.contribution.windows(2).any(|pair|pair[0].0>=pair[1].0)||state.contribution.iter().any(|(id,damage)|id.index()>=self.players.len()||*damage==0) {return Err("invalid boss contribution".into());}
+            if state.blood.is_some_and(|blood|blood<0)||state.stabilized_ticks>self.battle.core.stabilized.map_or(0,|status|self.battle.statuses[status.index()].duration)||state.hp>authored.phases.iter().map(|phase|phase.hp).sum()||usize::from(state.phase)>=authored.phases.len().max(1)||state.killer.is_some_and(|id|id.index()>=self.players.len()) {return Err("invalid boss vitality, phase or killer".into());}
             let Some(mapping)=self.links.bosses.get(index).copied().flatten() else {
-                if state.equipment_kept||!state.injuries.is_empty()||!state.gear.is_empty()||!state.guards.is_empty()||!state.extracted.is_empty()||state.killer.is_some() {return Err("unmapped boss retains battle carry".into());}
+                if state.equipment_kept||!state.injuries.is_empty()||!state.gear.is_empty()||!state.guards.is_empty()||!state.extracted.is_empty()||!state.origins.is_empty()||!state.contribution.is_empty()||state.killer.is_some() {return Err("unmapped boss retains battle carry".into());}
                 continue;
             };
-            let body=&self.battle.bodies[self.battle.species[self.bridge().bosses[usize::from(mapping)].species.index()].body.index()];
+            let species=self.bridge().bosses[usize::from(mapping)].species;let sentinel=self.links.monster(authored.sentinel);
+            if state.guards.iter().any(|guard|guard.species!=sentinel||guard.body!=self.battle.species[sentinel.index()].body) {return Err("invalid retained guard species or body".into());}
+            if state.equipment_kept||!state.injuries.is_empty()||!state.gear.is_empty()||!state.guards.is_empty() {self.boss_setup(&[],id,EpisodeId(0),0).validate(&self.battle).map_err(|error|format!("boss carry: {error}"))?;}
+            for guard in &state.guards {
+                let blood=self.battle.core.blood.and_then(|blood|guard.start_gauges.iter().rev().find(|(gauge,_)|*gauge==blood).map(|(_,value)|*value));
+                if guard.initial_life.is_some()&&self.battle.core.blood.is_some()&&blood.is_none()||!self.carried_blood_valid(blood,sentinel,||guard.clone()) {return Err("invalid retained guard physiology".into());}
+            }
+            if state.equipment_kept&&state.blood.is_none()||!self.carried_blood_valid(state.blood,species,||self.boss_setup(&[],id,EpisodeId(0),0).combatants.into_iter().next().expect("a boss setup contains its boss"))||state.life==a2_battle::LifeState::Dead&&state.hp!=0||state.fallen.is_some()&&state.life!=a2_battle::LifeState::Dead||state.stabilized_ticks>0&&state.life!=a2_battle::LifeState::Downed {return Err("invalid retained boss physiology".into());}
+            let body=&self.battle.bodies[self.battle.species[species.index()].body.index()];
             if state.extracted.iter().any(|part|part.index()>=body.parts.len())||state.extracted.iter().enumerate().any(|(i,part)|state.extracted[..i].contains(part)) {return Err("invalid extracted boss instance".into());}
-            if state.equipment_kept {let setup=self.boss_setup(&[],id,EpisodeId(0),0);setup.validate(&self.battle).map_err(|error|format!("boss carry: {error}"))?;}
         }Ok(())
+    }
+
+    /// The killing source wins if still alive; otherwise actual damage to this boss decides,
+    /// with ascending player identity breaking equal contributions.
+    fn boss_prize_winner(&self,boss:BossId,living:&[PlayerId])->PlayerId {
+        let state=&self.bosses[boss.index()];
+        state.killer.filter(|id|living.contains(id)).or_else(||state.contribution.iter().filter(|(id,_)|living.contains(id)).max_by_key(|(id,damage)|(*damage,std::cmp::Reverse(*id))).map(|(id,_)|*id)).unwrap_or(*living.first().expect("a prize requires a surviving recipient"))
     }
 
     /// The belief a fight proved wrong, if the group went in with a plan for a phase it
@@ -164,14 +184,20 @@ impl World {
         // What the fight took from the boss stays taken until it resets.
         let total:u32=boss.phases.iter().map(|phase|phase.hp).sum();
         self.bosses[boss.id.index()].hp=if lord.alive {u32::try_from(mul_div(i64::from(lord.vitality.max(0)),i64::from(total),i64::from(lord.vitality_max.max(1)))).expect("boss hp fits").clamp(1,total)}else{0};
-        self.bosses[boss.id.index()].injuries=lord.injuries.clone();
+        self.bosses[boss.id.index()].life=lord.status;self.bosses[boss.id.index()].blood=Some(lord.blood);self.bosses[boss.id.index()].stabilized_ticks=lord.stabilized_ticks;self.bosses[boss.id.index()].injuries=lord.injuries.clone();self.bosses[boss.id.index()].origins=engaged.origins.clone();self.bosses[boss.id.index()].next_injury=lord.next_injury;self.bosses[boss.id.index()].injured_at=self.time;
         self.bosses[boss.id.index()].gear=lord.equipment.clone();self.bosses[boss.id.index()].equipment_kept=true;
         let mut guards=Vec::new();
         for carry in outcome.carryover.iter().skip(party.len()+1).filter(|carry|matches!(carry.status,a2_battle::LifeState::Active|a2_battle::LifeState::Downed)) {
-            let mut guard=self.monster_combatant(boss.sentinel,carry.actor);guard.injuries=carry.injuries.clone();guard.equipment=carry.equipment.clone();guard.start_shares=vec![(self.battle.core.vitality,a2_battle::num::share(carry.vitality,carry.vitality_max))];guard.start_gauges=carry.gauges.clone();guard.start_statuses=carry.statuses.iter().map(|status|(*status,1)).collect();guards.push(guard);
+            let mut guard=self.monster_combatant(boss.sentinel,carry.actor);guard.initial_life=Some(carry.status);guard.injuries=carry.injuries.clone();guard.next_injury=carry.next_injury;guard.stabilized_ticks=carry.stabilized_ticks;guard.damage_origin=self.fights.iter().find(|record|record.id==fight).expect("boss fight is retained").setup.combatants.iter().chain(self.fights.iter().find(|record|record.id==fight).expect("boss fight is retained").setup.script.iter().filter_map(|step|match &step.action {a2_battle::setup::ScriptAction::Spawn(actor)=>Some(actor.as_ref()),_=>None})).find(|actor|actor.id==carry.actor).and_then(|actor|actor.damage_origin);guard.equipment=carry.equipment.clone();guard.start_shares=vec![(self.battle.core.vitality,a2_battle::num::share(carry.vitality,carry.vitality_max))];guard.start_gauges=carry.gauges.iter().copied().chain(self.battle.core.blood.map(|blood|(blood,carry.blood))).collect();guard.start_statuses=carry.statuses.iter().filter(|status|Some(**status)!=self.battle.core.stabilized).map(|status|(*status,1)).collect();guards.push(guard);
         }
         self.bosses[boss.id.index()].guards=guards;
-        if self.bosses[boss.id.index()].killer.is_none() {self.bosses[boss.id.index()].killer=outcome.deaths.iter().find(|death|death.target==lord.actor).and_then(|death|death.by).and_then(|actor|party.get(actor.index()).copied());}
+        if self.bosses[boss.id.index()].killer.is_none() {self.bosses[boss.id.index()].killer=outcome.deaths.iter().find(|death|death.target==lord.actor).and_then(|death|death.origin).and_then(|origin|engaged.origins.get(origin.index())).and_then(|origin|match origin.source {crate::bridge::WorldDamageSource::Player(player)=>Some(player),_=>None});}
+        for impact in outcome.impacts.iter().filter(|impact|impact.target==lord.actor&&impact.vitality>0) {
+            let Some(&player)=party.get(impact.attacker.index()) else {continue;};
+            let contribution=&mut self.bosses[boss.id.index()].contribution;
+            let at=match contribution.binary_search_by_key(&player,|(player,_)|*player) {Ok(at)=>at,Err(at)=>{contribution.insert(at,(player,0));at}};
+            contribution[at].1=contribution[at].1.checked_add(u32::try_from(impact.vitality).expect("positive vitality damage")).expect("boss contribution fits");
+        }
         let living=self.living_members(&members);
         // A part of it broken off is a thing someone carries home, whoever's turn it is.
         if !living.is_empty()&&outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==a2_battle::SideResult::Won) {
@@ -188,10 +214,7 @@ impl World {
         let mut fallen_to=None;
         if cleared {
             // The prize goes to whoever struck the blow that ended it, or failing that to whoever did the most.
-            let standing=|actor:ActorId|party.get(usize::from(actor.0)).copied().filter(|id|living.contains(id));
-            let winner=self.bosses[boss.id.index()].killer.filter(|id|living.contains(id))
-                .or_else(||outcome.contribution.iter().filter_map(|share|standing(share.actor).map(|id|(share.damage_share,std::cmp::Reverse(id)))).max().map(|(_,id)|id.0))
-                .unwrap_or(living[0]);
+            let winner=self.boss_prize_winner(boss.id,&living);
             self.find_book(winner,location);
             let item=self.create_item(boss.reward,winner, crate::ledger::Source::Dropped);
             if self.players[winner.index()].unique_items.len()>16 {self.transfer_item(item,ItemOwner::Location(location));}
@@ -278,7 +301,7 @@ pub(crate) mod tests {
         // The lord is worth less than a level here, so that nobody grows in the telling of something else.
         content.tuning.fled_xp_share=500;
         let mut world=world_of(&content);
-        world.bosses[0]=BossState {guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:2500,phase:0,engaged_by:Some(PlayerId(0)),attempts:1,fallen:None};
+        world.bosses[0]=BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:2500,phase:0,engaged_by:Some(PlayerId(0)),attempts:1,fallen:None};
         for id in 0..count {
             let id=PlayerId(u32::from(id));let blade=world.create_item(BLADE,id, crate::ledger::Source::Birth);
             let player=&mut world.players[id.index()];
@@ -433,13 +456,15 @@ pub(crate) mod tests {
         let witness=after.players.iter().find(|player|player.is_alive()).unwrap();
         let seen:Vec<Belief>=witness.beliefs.iter().filter(|belief|belief.key.kind==FactKindId(0)).cloned().collect();
         assert_eq!(seen.iter().map(|belief|(belief.key.b,belief.value)).collect::<Vec<_>>(),vec![(1,0),(2,1),(3,2)]);
-        // ...and tells the next company what they saw. The lord is whole again; only what they know has changed.
-        let mut told=fresh.clone();
+        // The next companies are one level above the lord: both can win and either can be hurt.
+        // The lord is whole again; their equipment and level agree, and only the briefing differs.
+        let mut next_company=fresh.clone();at_level(&mut next_company,3);
+        let mut told=next_company.clone();
         for listener in members {
             for belief in &seen {told.learn(listener,Belief {source:Source::Told(witness.id),hops:1,learned:SimTime::ZERO,..belief.clone()});}
         }
         assert_eq!(told.boss_preparation(LORD,&members).len(),3);
-        let ((before,lost_before),(next,lost_next))=(tally(&fresh,60),tally(&told,60));
+        let ((before,lost_before),(next,lost_next))=(tally(&next_company,60),tally(&told,60));
         assert!(next>=before+10&&lost_next<lost_before,"told nothing they clear {before}/60 losing {lost_before}; told what the last attempt saw, {next}/60 losing {lost_next}");
     }
 
@@ -617,7 +642,7 @@ pub(crate) mod tests {
             let Some(request)=world.observe(me).battle else {break;};
             assert!(events(&world,"boss-attempt").is_empty(),"nothing of the attempt has happened while its fight waits on a choice");
             assert_eq!(request.enemies.len(),1,"the lord, alone until he calls for help");
-            assert_eq!(world.submit_external(me,Turn {acts:Vec::new(),action:Action::BattleMove {option:0,aim:None}}).action_failure,None);
+            assert_eq!(world.submit_external(me,Turn {acts:Vec::new(),action:Action::BattleMove {option:0,instance:request.options[0].sources[0].instance,target:request.target_groups[request.options[0].target_group as usize][0].actor,aim:None}}).action_failure,None);
             asked+=1;
             assert!(asked<5000,"the attempt ends");
         }
@@ -629,15 +654,211 @@ pub(crate) mod tests {
         world.validate_invariants().unwrap();
     }
     #[test]
+    fn retained_boss_and_guard_clotting_keeps_exact_full_clock_division() {
+        let mut world=chamber(3);let cut=a2_battle::WoundId(world.battle.wounds.iter().position(|wound|wound.name=="cut"&&wound.clots>0).unwrap() as u8);
+        let part=|species:a2_battle::SpeciesId|a2_battle::PartId(world.battle.bodies[world.battle.species[species.index()].body.index()].parts.iter().position(|part|part.name=="torso").unwrap() as u8);
+        let boss_part=part(world.boss_mapping(LORD).species);let mut guard=world.monster_combatant(MonsterId(1),ActorId(4));let guard_part=part(guard.species);
+        let injury=|part|a2_battle::Injury {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,part,wound:Some(cut),severity:1,permanent:false,treated:false,prosthetic:None,condition:a2_battle::Condition::Sound,damage:0,detached:false,care:0};
+        world.bosses[0].injuries.push(injury(boss_part));world.bosses[0].next_injury=1;
+        guard.injuries.push(injury(guard_part));guard.next_injury=1;world.bosses[0].guards.push(guard);
+        let pack=std::sync::Arc::make_mut(&mut world.battle);pack.rules.nerve_ticks_per_minute=u32::MAX;pack.rules.upkeep_ticks=u32::MAX;world.time=SimTime(u32::MAX);
+        let setup=world.boss_setup(&[PlayerId(0),PlayerId(1),PlayerId(2)],LORD,EpisodeId(1),0);
+        assert_eq!((setup.combatants[3].injuries[0].bled,setup.combatants[4].injuries[0].bled),(u16::MAX,u16::MAX),"tick products are divided before the bounded clot counter saturates");
+    }
+
+    #[test]
+    fn the_lord_can_offer_and_apply_an_actual_blow_to_a_waiting_person() {
+        let mut world=chamber(1);at_level(&mut world,2);let mut setup=world.boss_setup(&[PlayerId(0)],LORD,EpisodeId(0),0);setup.limits.max_ticks=200;
+        let mut engine=a2_battle::Battle::new(&world.battle,&setup,Recorder::Log);
+        let admission:Vec<_>=engine.state().actors.iter().map(|actor|(actor.id,actor.side,actor.life,actor.gauges.clone(),actor.clocks.clone(),actor.anatomy)).collect();
+        assert!(engine.state().actors.iter().all(|actor|actor.life==a2_battle::LifeState::Active),"a fresh chamber admits two active sides: {admission:?}");
+        for _ in 0..1000 {
+            let step=engine.advance();
+            let log=match &step {a2_battle::Step::Done(outcome)=>&outcome.log,a2_battle::Step::Need(_)=>engine.log()};
+            if log.events.iter().any(|event|matches!(event.kind,a2_battle::EventKind::DamageApplied {target:ActorId(0),by:Some(ActorId(1)),vitality,..} if vitality>0)) {return;}
+            let a2_battle::Step::Need(request)=&step else {
+                let starts:Vec<_>=log.events.iter().filter(|event|matches!(event.kind,a2_battle::EventKind::ActionStarted {actor:ActorId(1),..})).take(5).collect();
+                let resolves:Vec<_>=log.events.iter().filter(|event|matches!(event.kind,a2_battle::EventKind::ActionResolved {actor:ActorId(1),..})).take(5).collect();
+                let attacks:Vec<_>=log.events.iter().filter(|event|matches!(event.kind,a2_battle::EventKind::AttackResolved {attacker:ActorId(1),..})).take(5).collect();
+                panic!("the lord must deliver a real blow before this controlled fight ends at {}: admission={admission:?}, final actors={:?}, starts={starts:?}, resolves={resolves:?}, attacks={attacks:?}",engine.state().now,engine.state().actors.iter().map(|actor|(actor.id,actor.life,actor.clocks.clone())).collect::<Vec<_>>());
+            };
+            let legal=(request.actor==ActorId(1)).then(||request.view.legal.iter().find(|legal|legal.target==Some(ActorId(0))&&world.battle.abilities[legal.ability.index()].effects.iter().any(|effect|matches!(effect,a2_battle::pack::Effect::Damage(_))))).flatten()
+                .or_else(||(request.actor==ActorId(1)).then(||request.view.legal.iter().find(|legal|world.battle.abilities[legal.ability.index()].name=="advance")).flatten())
+                .or_else(||request.view.legal.iter().find(|legal|legal.ability==world.battle.core.wait)).expect("each waiting source can advance or wait until its blow is available");
+            engine.submit(request.actor,a2_battle::ActionIntent {instance:legal.instance,generation:legal.generation,ability:legal.ability,targets:legal.target.map_or(a2_battle::TargetSpec::SelfOnly,|target|a2_battle::TargetSpec::Actors(vec![target])),aim:world.battle.abilities[legal.ability.index()].restricted,stance:None}).unwrap();
+        }
+        panic!("the first boss phase must admit and resolve an actual blow");
+    }
+
+    #[test]
+    fn retained_guard_retry_keeps_a_strict_replayable_fight_identity() {
+        let mut world=chamber(3);briefed(&mut world);company(&mut world);
+        let guard=world.monster_combatant(MonsterId(1),ActorId(4));
+        world.bosses[0].guards.push(guard);
+        world.attempt_boss(PlayerId(0),EpisodeId(0));
+        let fight=&world.fights[0];
+        assert_eq!(fight.count,1,"the encounter count names the boss alone");
+        assert_eq!(fight.setup.combatants.len(),fight.players.len()+2,"the retained guard is an initial participant");
+        let outcome=fight.resolve(&world.battle,Recorder::Off);assert_eq!(outcome.state_digest,fight.digest);
+        let mut actual=std::collections::BTreeMap::<PlayerId,u32>::new();
+        for impact in outcome.impacts.iter().filter(|impact|impact.target.index()==fight.players.len()&&impact.vitality>0) {
+            if let Some(&player)=fight.players.get(impact.attacker.index()) {*actual.entry(player).or_default()+=u32::try_from(impact.vitality).unwrap();}
+        }
+        assert!(!actual.is_empty(),"the retry includes actual harm to the lord");
+        assert_eq!(world.bosses[0].contribution,actual.into_iter().collect::<Vec<_>>(),"guard harm never enters retained boss contribution");
+        let lord=&outcome.carryover[fight.players.len()];assert_eq!((world.bosses[0].life,world.bosses[0].blood,world.bosses[0].stabilized_ticks),(lord.status,Some(lord.blood),lord.stabilized_ticks));
+        let restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();
+        let retry=restored.boss_setup(&fight.players,LORD,EpisodeId(1),0);let engine=a2_battle::Battle::new(&restored.battle,&retry,Recorder::Off);
+        assert_eq!(engine.state().actors[fight.players.len()].gauges[world.battle.core.blood.unwrap().index()].cur,lord.blood,"retained boss blood never resets on retry");
+        world.validate_fights().unwrap();
+        let mut corrupt=world.clone();corrupt.fights[0].setup.combatants.last_mut().unwrap().species=world.bridge().player_species;
+        assert_eq!(corrupt.validate_fights().unwrap_err(),"kept fight initial roster violated");
+        let mut corrupt=world.clone();corrupt.fights[0].setup.combatants[0].species=world.links.monster(MonsterId(1));
+        assert_eq!(corrupt.validate_fights().unwrap_err(),"kept fight initial roster violated");
+        let mut corrupt=world.clone();corrupt.fights[0].count=2;
+        assert_eq!(corrupt.validate_fights().unwrap_err(),"kept fight initial roster violated");
+        let mut corrupt=world.clone();corrupt.fights[0].id=FightId(corrupt.fight_count);
+        assert_eq!(corrupt.validate_fights().unwrap_err(),"kept fight identity or ordering violated");
+    }
+
+    #[test]
+    fn a_retained_boss_and_guard_cannot_restore_without_their_measured_blood() {
+        let mut world=chamber(1);let guard_species=world.links.monster(MonsterId(1));
+        let pack=std::sync::Arc::make_mut(&mut world.battle);let idle=a2_battle::DoctrineId(pack.doctrines.iter().position(|def|def.name=="idle").unwrap() as u16);
+        pack.bridge.as_mut().unwrap().player_doctrine=idle;pack.bridge.as_mut().unwrap().bosses[0].phases[0].doctrine=idle;for phase in &mut pack.bridge.as_mut().unwrap().bosses[0].phases {phase.adds=0;phase.adds_per=0;}pack.species[guard_species.index()].doctrine=idle;
+        let guard=world.monster_combatant(MonsterId(1),ActorId(2));world.bosses[0].guards.push(guard);world.battle_fp=world.battle.fingerprint();
+        world.attempt_boss(PlayerId(0),EpisodeId(0));assert!(world.bosses[0].equipment_kept);assert_eq!(world.bosses[0].guards.len(),1);World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();
+        let mut missing_boss=world.clone();missing_boss.bosses[0].blood=None;
+        assert!(World::restore(&missing_boss.content,&missing_boss.battle,&missing_boss.snapshot()).is_err(),"a measured retained boss cannot regain blood by removing its receipt");
+        let blood=world.battle.core.blood.unwrap();world.bosses[0].guards[0].start_gauges.retain(|(gauge,_)|*gauge!=blood);
+        assert!(World::restore(&world.content,&world.battle,&world.snapshot()).is_err(),"a measured retained guard cannot regain blood by removing its receipt");
+    }
+
+    #[test]
+    fn a_retained_guard_rejects_foreign_species_before_building_its_origin_registry() {
+        let mut world=chamber(1);let mut guard=world.monster_combatant(MonsterId(1),ActorId(2));guard.species=world.bridge().player_species;world.bosses[0].guards.push(guard);world.bosses[0].equipment_kept=true;
+        assert!(World::restore(&world.content,&world.battle,&world.snapshot()).is_err(),"a boss guard must retain its authored sentinel species");
+    }
+
+    #[test]
+    fn boss_prize_fallback_uses_only_retained_boss_damage_and_stable_ties() {
+        let mut world=chamber(3);let survivors=[PlayerId(0),PlayerId(1),PlayerId(2)];
+        world.bosses[0].contribution=vec![(PlayerId(0),40),(PlayerId(1),50),(PlayerId(2),50)];
+        assert_eq!(world.boss_prize_winner(LORD,&survivors),PlayerId(1));
+        world.bosses[0].killer=Some(PlayerId(2));assert_eq!(world.boss_prize_winner(LORD,&survivors),PlayerId(2));
+        assert_eq!(world.boss_prize_winner(LORD,&survivors[..2]),PlayerId(1));
+        world.bosses[0].contribution.clear();world.bosses[0].killer=None;
+        assert_eq!(world.boss_prize_winner(LORD,&survivors),PlayerId(0));
+    }
+
+    /// Exact release timing isolates world death attribution from the authored lord's
+    /// changing techniques. Every lethal result still comes from a released native hit.
+    fn death_receipt_chamber(mutual:bool)->World {
+        use a2_battle::expr::{Moment,Op,Predicate,Quantity,Selector};
+        use a2_battle::pack::{AbilityRef,DamageSpec,DoctrineDef,Effect,Power,Rule,TargetKind,Who};
+        let mut world=chamber(if mutual {1}else{2});if !mutual {company(&mut world);}
+        for player in &mut world.players {player.policy.retreat_below=Permille::ZERO;player.policy.potion_below=Permille::ZERO;player.nerve.stress=0;}
+        let lord=world.boss_mapping(LORD).species;let sentinel=world.links.monster(MonsterId(1));
+        let pack=std::sync::Arc::make_mut(&mut world.battle);
+        let rate=&mut pack.stats[pack.core.rate.index()];rate.base=1000;rate.terms.clear();rate.scale_by.clear();rate.min=1000;rate.max=1000;
+        let role=a2_battle::TagId(pack.tags.len() as u16);pack.tags.push("death-receipt-technique".into());
+        let boss_tag=a2_battle::TagId(pack.tags.len() as u16);pack.tags.push("death-receipt-lord".into());pack.species[lord.index()].tags.push(boss_tag);
+        let blood=pack.core.blood.expect("the fixture has measured blood");
+        let mut add=|name:&str,startup:u32,target_requires:Predicate| {
+            let id=a2_battle::AbilityId(pack.abilities.len() as u16);let mut ability=pack.abilities[pack.core.wait.index()].clone();
+            ability.name=name.into();ability.tags=vec![role];ability.startup=startup;ability.recovery=100;ability.costs.clear();ability.requires=Predicate::True;ability.target_requires=target_requires;ability.target=TargetKind::Enemy;ability.shape=Selector::Enemy;ability.reach=Some(255);ability.hands=0;ability.proficiency=0;
+            ability.effects=vec![Effect::Damage(DamageSpec {guard_damage:0,local_tags:Vec::new(),local_tissues:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new(),power:Power::Fixed(100_000),scale:1000,channel:None,accuracy:1000,penetration:100_000,unavoidable:true,on_hit:vec![Effect::Gauge {gauge:blood,amount:Quantity::Const(-100_000),share:false,who:Who::Target}]})];
+            pack.abilities.push(ability);id
+        };
+        let boss_killing=add("death-receipt-lord-hit",5,if mutual {Predicate::True}else{Predicate::HasTag(boss_tag)});
+        let guard_killing=(!mutual).then(||add("death-receipt-guard-hit",25,Predicate::Not(Box::new(Predicate::HasTag(boss_tag)))));
+        let waiting=Rule {when:Predicate::Cmp(Quantity::TicksSince(Moment::BattleStart),Op::Lt,Quantity::Const(10)),ability:AbilityRef::Id(pack.core.wait),target:Selector::Own,aim:None};
+        let doctrine=a2_battle::DoctrineId(pack.doctrines.len() as u16);pack.doctrines.push(DoctrineDef {name:"death-receipt-release".into(),rules:vec![waiting,Rule {when:Predicate::True,ability:AbilityRef::Tag(role),target:Selector::Enemy,aim:None},Rule {when:Predicate::True,ability:AbilityRef::Id(pack.core.wait),target:Selector::Own,aim:None}],..DoctrineDef::default()});
+        let idle=a2_battle::DoctrineId(pack.doctrines.iter().position(|def|def.name=="idle").unwrap() as u16);
+        let bridge=pack.bridge.as_mut().unwrap();bridge.player_doctrine=doctrine;
+        bridge.bosses[0].phases[0].doctrine=if mutual {doctrine}else{idle};for phase in &mut bridge.bosses[0].phases {phase.adds=0;phase.adds_per=0;}
+        if mutual {pack.species[lord.index()].abilities.push(boss_killing);}else{pack.species[sentinel.index()].doctrine=idle;}
+        world.players[if mutual {0}else{1}].fighting.build.abilities.push(boss_killing);
+        if let Some(ability)=guard_killing {world.players[0].fighting.build.abilities.push(ability);let guard=world.monster_combatant(MonsterId(1),ActorId(3));world.bosses[0].guards.push(guard);}
+        world.battle_fp=world.battle.fingerprint();world
+    }
+
+    #[test]
+    fn an_actual_mutual_boss_fall_keeps_both_death_sources_without_awarding_a_prize() {
+        let mut world=death_receipt_chamber(true);world.attempt_boss(PlayerId(0),EpisodeId(0));
+        let fight=&world.fights[0];let outcome=fight.resolve(&world.battle,Recorder::Log);
+        let person=outcome.deaths.iter().find(|death|death.target==ActorId(0)).expect("the lord's released blow killed the person");
+        let lord=outcome.deaths.iter().find(|death|death.target==ActorId(1)).expect("the person's released blow killed the lord");
+        assert_eq!((person.by,lord.by),(Some(ActorId(1)),Some(ActorId(0))));assert_eq!(outcome.log.events.iter().find(|event|event.id==person.cause).unwrap().tick,outcome.log.events.iter().find(|event|event.id==lord.cause).unwrap().tick,"both already released blows land in the same trade");
+        assert_eq!(world.players[0].fighting.life,Some(a2_battle::LifeState::Dead));assert_eq!(world.bosses[0].life,a2_battle::LifeState::Dead);assert_eq!(world.bosses[0].killer,Some(PlayerId(0)));
+        assert!(!world.players[0].is_alive());assert_eq!(World::battle_death_cause(ActorId(0),&outcome,&world.bosses[0].origins),DeathCause::Combatant(Combatant::Boss(LORD)));
+        assert!(events(&world,"last-attack").is_empty());assert!(world.players[0].unique_items.iter().all(|id|world.items[id.index()].kind!=COAT));assert!(!cleared(&world));
+        let restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();assert_eq!(restored.bosses[0].life,a2_battle::LifeState::Dead);assert!(restored.boss_setup(&[],LORD,EpisodeId(1),0).script.is_empty());
+    }
+
+    #[test]
+    fn a_later_guard_killing_never_takes_the_prize_from_the_actual_boss_killer() {
+        let mut world=death_receipt_chamber(false);world.attempt_boss(PlayerId(0),EpisodeId(0));
+        let outcome=world.fights[0].resolve(&world.battle,Recorder::Log);
+        let lord=outcome.deaths.iter().find(|death|death.target==ActorId(2)).expect("the lord has an actual killing receipt");
+        let guard=outcome.deaths.iter().find(|death|death.target==ActorId(3)).expect("the retained sentinel is killed later");
+        assert_eq!((lord.by,guard.by),(Some(ActorId(1)),Some(ActorId(0))));assert!(outcome.log.events.iter().find(|event|event.id==lord.cause).unwrap().tick<outcome.log.events.iter().find(|event|event.id==guard.cause).unwrap().tick);
+        assert_eq!(world.bosses[0].killer,Some(PlayerId(1)));assert!(!world.bosses[0].contribution.iter().any(|(id,_)|*id==PlayerId(0)),"guard damage never becomes boss contribution");
+        let prize=world.items.iter().find(|item|item.kind==COAT).expect("the cleared lord yields its real unique prize");assert_eq!(prize.owner,ItemOwner::Player(PlayerId(1)));
+        assert_eq!(events(&world,"last-attack")[0].actors,vec![PlayerId(1)]);assert!(cleared(&world));
+        assert_eq!(world.bosses[0].phase,0,"a lethal first-phase blow does not enter a later form");
+        assert!(outcome.phases.iter().filter(|phase|phase.actor==ActorId(2)).all(|phase|phase.doctrine==world.boss_mapping(LORD).phases[0].doctrine));
+        for player in &world.players {assert_eq!(player.beliefs.iter().filter(|belief|belief.key.kind==FactKindId(0)).map(|belief|belief.key.b).collect::<Vec<_>>(),vec![1],"survivors learn only the first form they actually observed");}
+        World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();
+    }
+
+    #[test]
+    fn surviving_retreat_after_the_boss_dies_requires_holding_the_field_for_a_prize() {
+        use a2_battle::expr::{Moment,Op,Predicate,Quantity,Selector};use a2_battle::pack::{AbilityRef,Rule};
+        let mut world=death_receipt_chamber(false);world.players[0].fighting.build.abilities.clear();
+        let pack=std::sync::Arc::make_mut(&mut world.battle);let doctrine=pack.bridge.as_ref().unwrap().player_doctrine;let flee=pack.core.flee.expect("the fixture has the shared escape action");
+        pack.doctrines[doctrine.index()].rules.insert(0,Rule {when:Predicate::Cmp(Quantity::TicksSince(Moment::BattleStart),Op::Ge,Quantity::Const(30)),ability:AbilityRef::Id(flee),target:Selector::Own,aim:None});world.battle_fp=world.battle.fingerprint();
+        world.attempt_boss(PlayerId(0),EpisodeId(0));let outcome=world.fights[0].resolve(&world.battle,Recorder::Log);
+        let lord=outcome.deaths.iter().find(|death|death.target==ActorId(2)).expect("the boss was killed before anyone retreated");let killed=outcome.log.events.iter().find(|event|event.id==lord.cause).unwrap().tick;
+        assert_eq!(lord.by,Some(ActorId(1)));assert!(world.players.iter().all(|player|player.is_alive()));assert!(outcome.carryover[..2].iter().all(|carry|carry.status==a2_battle::LifeState::Fled));
+        for person in [ActorId(0),ActorId(1)] {assert!(outcome.log.events.iter().any(|event|event.tick>killed&&matches!(event.kind,a2_battle::EventKind::Fled {actor} if actor==person)));}
+        assert_eq!(world.bosses[0].life,a2_battle::LifeState::Dead);assert_eq!(world.bosses[0].killer,Some(PlayerId(1)));assert_eq!(world.bosses[0].guards.len(),1);
+        assert!(events(&world,"last-attack").is_empty());assert!(!world.items.iter().any(|item|item.kind==COAT));assert!(!cleared(&world),"living raiders who leave the guarded room have not held the field");World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();
+    }
+
+    #[test]
+    fn a_disabled_attached_tail_yields_no_detached_material() {
+        let mut world=chamber(4);briefed(&mut world);company(&mut world);
+        let body=world.battle.species[world.boss_mapping(LORD).species.index()].body;
+        let tail=world.battle.bodies[body.index()].parts.iter().position(|part|part.name=="tail").unwrap() as u8;
+        std::sync::Arc::make_mut(&mut world.battle).bodies[body.index()].parts[usize::from(tail)].integrity=10000;
+        world.bosses[0].injuries.push(a2_battle::Injury {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,part:a2_battle::PartId(tail),wound:None,severity:2,permanent:false,treated:true,prosthetic:None,condition:a2_battle::Condition::Crippled,damage:1,detached:false,care:0});world.bosses[0].next_injury=1;
+        let world=attempt_where(&world,cleared);
+        assert!(world.bosses[0].extracted.is_empty());
+        assert!(world.players.iter().all(|player|!player.inventory.contains_key(&ItemKindId(4))));
+    }
+
+    #[test]
+    fn explicit_boss_reset_restores_anatomy_without_recycling_injury_identity() {
+        let mut world=chamber(1);world.queue.clear();world.decision_queue.clear();
+        let body=world.battle.species[world.boss_mapping(LORD).species.index()].body;
+        let tail=a2_battle::PartId(world.battle.bodies[body.index()].parts.iter().position(|part|part.name=="tail").unwrap() as u8);
+        world.bosses[0].injuries.push(a2_battle::Injury {id:a2_battle::InjuryInstanceId(8),origin:None,origin_event:None,bled:0,part:tail,wound:None,severity:3,permanent:true,treated:true,prosthetic:None,condition:a2_battle::Condition::Gone,damage:40,detached:true,care:0});world.bosses[0].next_injury=9;world.bosses[0].extracted.push(tail);world.bosses[0].engaged_by=None;
+        let before=world.boss_setup(&[PlayerId(0)],LORD,EpisodeId(0),0);assert_eq!(before.combatants[1].injuries[0].part,tail);
+        world.schedule(SimTime(1),EventKind::BossReset {boss:LORD});world.run_until(SimTime(1));
+        let after=world.boss_setup(&[PlayerId(0)],LORD,EpisodeId(1),0);assert!(after.combatants[1].injuries.is_empty());assert_eq!(after.combatants[1].next_injury,9);assert!(world.bosses[0].extracted.is_empty());
+    }
+
+    #[test]
     fn audit_retry_preserves_the_boss_form_body_and_empty_loadout() {
         let mut world=chamber(3);let mapping=world.boss_mapping(LORD).clone();let body=world.battle.species[mapping.species.index()].body;let tail=a2_battle::PartId(world.battle.bodies[body.index()].parts.iter().position(|part|part.name=="tail").unwrap() as u8);
-        world.bosses[0].phase=2;world.bosses[0].hp=300;world.bosses[0].equipment_kept=true;world.bosses[0].gear.clear();world.bosses[0].injuries.push(a2_battle::Injury {part:tail,wound:None,severity:3,permanent:true,treated:true,prosthetic:None,condition:a2_battle::Condition::Gone,damage:40,detached:true,care:0});
+        world.bosses[0].phase=2;world.bosses[0].hp=300;world.bosses[0].equipment_kept=true;world.bosses[0].gear.clear();world.bosses[0].injuries.push(a2_battle::Injury {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,part:tail,wound:None,severity:3,permanent:true,treated:true,prosthetic:None,condition:a2_battle::Condition::Gone,damage:40,detached:true,care:0});world.bosses[0].next_injury=1;
         let setup=world.boss_setup(&[PlayerId(0),PlayerId(1),PlayerId(2)],LORD,EpisodeId(0),0);setup.validate(&world.battle).unwrap();let boss=&setup.combatants[3];assert_eq!(boss.doctrine,mapping.phases[2].doctrine);assert!(boss.equipment.is_empty());assert_eq!(boss.injuries,world.bosses[0].injuries);
         let mut battle=a2_battle::Battle::new(&world.battle,&setup,Recorder::Log);let outcome=battle.run(&mut a2_battle::Doctrine::new(&world.battle));assert!(outcome.phases.iter().filter(|phase|phase.actor==boss.id).all(|phase|phase.doctrine==mapping.phases[2].doctrine));
     }
     #[test]
     fn audit_dead_boss_does_not_spawn_or_teach_unseen_later_forms_on_retry() {
-        let mut world=chamber(3);world.bosses[0].hp=0;world.bosses[0].equipment_kept=true;let guard=world.monster_combatant(MonsterId(1),ActorId(4));world.bosses[0].guards.push(guard);
+        let mut world=chamber(3);world.bosses[0].hp=0;world.bosses[0].life=a2_battle::LifeState::Dead;world.bosses[0].equipment_kept=true;let guard=world.monster_combatant(MonsterId(1),ActorId(4));world.bosses[0].guards.push(guard);
         let setup=world.boss_setup(&[PlayerId(0),PlayerId(1),PlayerId(2)],LORD,EpisodeId(0),0);assert_eq!(setup.combatants.len(),5);assert!(setup.script.is_empty());let outcome=a2_battle::resolve(&world.battle,&setup,&mut a2_battle::Doctrine::new(&world.battle),Recorder::Log);assert!(outcome.phases.is_empty());assert!(!outcome.log.events.iter().any(|event|matches!(event.kind,a2_battle::EventKind::BossDefeated {..}|a2_battle::EventKind::Summoned {..})));
     }
     /// A lord who kept the guards an earlier attempt left standing meets the next attempt
@@ -653,7 +874,7 @@ pub(crate) mod tests {
     #[test]
     fn audit_boss_material_extraction_deduplicates_one_detached_instance() {
         let mut world=chamber(3);briefed(&mut world);company(&mut world);let body=world.battle.species[world.boss_mapping(LORD).species.index()].body;let tail=a2_battle::PartId(world.battle.bodies[body.index()].parts.iter().position(|part|part.name=="tail").unwrap() as u8);let fracture=a2_battle::WoundId(world.battle.wounds.iter().position(|wound|wound.name=="fracture").unwrap() as u8);
-        let injury=a2_battle::Injury {part:tail,wound:None,severity:3,permanent:true,treated:true,prosthetic:None,condition:a2_battle::Condition::Gone,damage:40,detached:true,care:0};world.bosses[0].injuries=vec![injury.clone(),a2_battle::Injury {wound:Some(fracture),..injury}];let world=attempt_where(&world,cleared);assert_eq!(world.bosses[0].extracted.iter().filter(|part|**part==tail).count(),1);assert_eq!(world.players.iter().map(|player|u32::from(player.inventory.get(&ItemKindId(4)).copied().unwrap_or(0))).sum::<u32>(),1);
+        let injury=a2_battle::Injury {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,part:tail,wound:None,severity:3,permanent:true,treated:true,prosthetic:None,condition:a2_battle::Condition::Gone,damage:40,detached:true,care:0};world.bosses[0].injuries=vec![injury.clone(),a2_battle::Injury {id:a2_battle::InjuryInstanceId(1),wound:Some(fracture),..injury}];world.bosses[0].next_injury=2;let world=attempt_where(&world,cleared);assert_eq!(world.bosses[0].extracted.iter().filter(|part|**part==tail).count(),1);assert_eq!(world.players.iter().map(|player|u32::from(player.inventory.get(&ItemKindId(4)).copied().unwrap_or(0))).sum::<u32>(),1);
     }
 
 }

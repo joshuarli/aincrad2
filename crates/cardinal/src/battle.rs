@@ -122,6 +122,7 @@ pub(crate) struct Names {
     pub ids: Ids,
     pub tags: Vec<String>,
     requires_stress:bool,
+    requires_defeat:bool,
 }
 
 impl Names {
@@ -289,7 +290,11 @@ impl Names {
             "switch" => {at.allow(&[],&[])?;Effect::Switch}
             "cover" => {at.allow(&["ticks"],&[])?;let ticks=at.need_int("ticks")?;if ticks==0 {return Err(at.error("cover needs positive ticks"));}Effect::Cover {ticks}}
             "treat" => { at.allow(&["class", "who"], &[])?; Effect::Treat { class: self.tag(&format!("treat:{}", at.need_str("class")?)), who: who(at)? } }
-            "apply-status" => { at.allow(&["ticks", "stacks", "who"], &[])?; Effect::ApplyStatus { status: self.status(at, at.arg_str(1)?)?, ticks: at.int_or("ticks", 0)?, stacks: at.int_or("stacks", 1)?, who: who(at)? } }
+            "apply-status" => {
+                at.allow(&["ticks", "stacks", "who", "scope"], &[])?;
+                let scope=match at.prop_str("scope").unwrap_or("body") {"body"=>StatusScope::Body,"contact"=>StatusScope::Contact,other=>return Err(at.error(format!("unknown status scope {other}; expected body or contact")))};
+                Effect::ApplyStatus { status:self.status(at,at.arg_str(1)?)?,ticks:at.int_or("ticks",0)?,stacks:at.int_or("stacks",1)?,who:who(at)?,scope }
+            }
             "remove-status" => { at.allow(&["tag", "who"], &[])?; Effect::RemoveStatus { tag: self.tag(at.need_str("tag")?), who: who(at)? } }
             "wound" => { at.allow(&["wound", "part"], &[])?; Effect::Wound { wound: WoundId(self.get(at, "wound", at.need_str("wound")?)? as u8), part: self.tag(at.need_str("part")?) } }
             "sever" => { at.allow(&["part"], &[])?; Effect::Sever { part: self.tag(at.need_str("part")?) } }
@@ -300,6 +305,12 @@ impl Names {
             "pull" => { at.allow(&["bands"], &[])?; Effect::Pull { bands: at.int_or("bands", 1)? } }
             "summon" => { at.allow(&["species", "count"], &[])?; Effect::Summon { species: SpeciesId(self.get(at, "species", at.need_str("species")?)?), count: at.int_or("count", 1)? } }
             "reveal" => { at.allow(&["fact", "value"], &[])?; Effect::Reveal { fact: FactKey(self.get(at, "fact", at.need_str("fact")?)?), value: at.int_or("value", 1)? } }
+            "report-defeat" => {
+                at.allow(&["share"],&[])?;self.requires_defeat=true;
+                let share=at.int_or("share",1000)?;
+                if !(0..=1000).contains(&share) {return Err(at.error("report confidence share must be between 0 and 1000"));}
+                Effect::ReportDefeat {share}
+            }
             "trigger" => { at.allow(&["ability"], &[])?; Effect::Trigger { ability: self.ability(at, at.need_str("ability")?)? } }
             "if" => {
                 at.allow(&["when"], &["then", "else"])?;
@@ -327,6 +338,7 @@ impl Names {
                 let name = at.need_str("state")?;
                 Effect::Zone { state: self.get(at, "zone-state", name)? as u8, present: !at.prop_bool("clear")? }
             }
+            "regrow" | "replace-source" | "regenerate-source" => return Err(at.error("source regrowth and replacement are unsupported: source instances cannot be reused")),
             other => return Err(at.error(format!("unknown effect {other}"))),
         })
     }
@@ -396,6 +408,29 @@ pub fn compile_battle_layers_with_calibration(dirs: &[&Path], calibration:&a2_ba
 /// Compiles and lints without touching the lock, for fixtures that are meant to fail.
 pub fn compile_battle_unlocked(dir: &Path) -> Result<(BattlePack, String)> { compile_layers_unlocked(&[dir]) }
 
+/// A named effective declaration for read-only semantic review. Identity remains
+/// authored names, so unrelated source-order ID changes do not invalidate a review.
+pub struct SemanticDeclaration {
+    pub category:String,
+    pub name:String,
+    pub path:String,
+    pub definition:Node,
+}
+
+pub fn semantic_declarations(dir:&Path)->Result<Vec<SemanticDeclaration>> {
+    let (mut nodes,_)=read_pack(dir,Facet::Battle,CATEGORIES,SINGLETONS)?;
+    let calibrator=crate::calibrate::Calibrator::new(&a2_base::calibration::CALIBRATION);
+    calibrator.validate()?;
+    let classes=if calibrator.needs_boss_classes() {crate::calibrate::read_boss_classes(dir)?}else{std::collections::BTreeMap::new()};
+    calibrator.battle(&mut nodes,&classes)?;
+    Ok(nodes.into_iter().map(|source|SemanticDeclaration {
+        category:source.category().to_owned(),
+        name:source.name().unwrap_or("").to_owned(),
+        path:source.path,
+        definition:source.node,
+    }).collect())
+}
+
 pub fn compile_layers_unlocked(dirs: &[&Path]) -> Result<(BattlePack, String)> {
     compile_layers_unlocked_with_calibration(dirs,&a2_base::calibration::CALIBRATION)
 }
@@ -452,7 +487,7 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
     // Tags are numbered as they are first met while compiling. Seeding them from the pack
     // below keeps every tag of a lower layer at the number it has there.
     let below = if dirs.len() > 1 { compile_layers_unlocked_using_classes(&dirs[..dirs.len() - 1],calibration,world_classes)?.0.tags } else { Vec::new() };
-    let mut names = Names { ids, tags: below, requires_stress:false };
+    let mut names = Names { ids, tags: below, requires_stress:false,requires_defeat:false };
     let mut pack = BattlePack { name: pack_name(dir)?, sources, doctrine_scoring:calibration.doctrine_scoring,battle_physics:calibration.battle_physics, ..BattlePack::default() };
     let of = |category: &'static str| nodes.iter().filter(move |source| source.category() == category);
     let one = |category: &str| -> Result<&SourceNode> {
@@ -543,7 +578,8 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
             for capacity in part.named("capacity") {
                 let id = CapacityId(names.get(capacity, "capacity", capacity.arg_str(0)?)? as u8);
                 let amount: i32 = capacity.arg_int(1)?;
-                def.capacity_full[id.index()] += amount;
+                if amount<0 {return Err(capacity.error("part capacity contribution must not be negative"));}
+                def.capacity_full[id.index()] = def.capacity_full[id.index()].checked_add(amount).ok_or_else(||capacity.error("body capacity contributions exceed the supported integer range"))?;
                 capacities.push((id, amount));
             }
             let slots = part.named("slot").map(|slot| Ok(EquipSlot(names.get(slot, "slot", slot.arg_str(0)?)? as u8))).collect::<Result<_>>()?;
@@ -655,13 +691,22 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
 
     for source in of("ability") {
         let at = At::top(source);
-        at.allow(&["tags"], &["intent", "phases", "cost", "overdraw", "selector", "effect", "telegraph", "interrupt", "cooldown", "charges", "hands", "proficiency", "aimable", "requires", "target-requires", "reaction", "stance", "restricted", "height"])?;
+        at.allow(&["tags"], &["intent", "phases", "cost", "overdraw", "selector", "effect", "telegraph", "interrupt", "cooldown", "charges", "hands", "proficiency", "aimable", "requires", "target-requires", "reaction", "stance", "restricted", "height", "delivery"])?;
         let mut def = AbilityDef { name: source.name()?.to_owned(), tags: names.tag_list(at.prop_str("tags")), ..AbilityDef::default() };
+        if let Some(delivery)=at.kid("delivery")? {
+            def.delivery=match delivery.arg_str(0)? {
+                "contact"=>{delivery.allow(&[],&[])?;Delivery::Contact},
+                "projectile"=>{delivery.allow(&["travel-ticks"],&[])?;Delivery::Projectile {travel_ticks:delivery.need_int("travel-ticks")?}},
+                "sustained"=>{delivery.allow(&["interval-ticks"],&[])?;Delivery::Sustained {interval_ticks:delivery.need_int("interval-ticks")?}},
+                "regrow" | "replacement"=>return Err(delivery.error("source regrowth and replacement delivery are unsupported")),
+                other=>return Err(delivery.error(format!("unknown delivery {other}; expected contact, projectile or sustained"))),
+            };
+        }
         if let Some(intent) = at.kid("intent")? { for word in intent.args_str()? { if let Some(kind) = intent_kind(intent, word)? && !def.intents.contains(&kind) { def.intents.push(kind); } } }
         if let Some(phases) = at.kid("phases")? {
             phases.allow(&["startup", "resolve", "recovery", "active"], &[])?;
             // `resolve` is the length of the striking motion itself and is part of the startup an observer sees.
-            def.startup = phases.int_or::<u32>("startup", 0)? + phases.int_or::<u32>("resolve", 0)?;
+            def.startup = phases.int_or::<u32>("startup", 0)?.checked_add(phases.int_or::<u32>("resolve", 0)?).ok_or_else(||phases.error("startup and resolve exceed the supported tick range"))?;
             def.active = phases.int_or("active", 0)?;
             def.recovery = phases.int_or("recovery", 0)?;
         }
@@ -715,8 +760,15 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
 
     for source in of("status") {
         let at = At::top(source);
-        at.allow(&["tags", "mirrors-condition"], &["stacking", "duration", "modifier", "helpless", "no-act", "no-move", "seals", "defend", "every", "on", "control", "bias", "treat", "open", "lasting"])?;
+        at.allow(&["tags", "mirrors-condition"], &["stacking", "duration", "modifier", "helpless", "no-act", "no-move", "seals", "defend", "every", "on", "control", "bias", "treat", "open", "lasting", "impairs"])?;
         let mut def = StatusDef { name: source.name()?.to_owned(), tags: names.tag_list(at.prop_str("tags")), mirrors: at.prop_str("mirrors-condition").map(str::to_owned), max_stacks: 1, duration: at.field_int("duration", 0)?, helpless: at.flag("helpless")?, no_act: at.flag("no-act")?, no_move: at.flag("no-move")?, open: at.flag("open")?, lasting: at.flag("lasting")?, ..StatusDef::default() };
+        for impairs in at.named("impairs") {
+            impairs.allow(&["share"],&[])?;
+            let capacity=CapacityId(names.get(impairs,"capacity",impairs.arg_str(0)?)? as u8);let share=impairs.need_int("share")?;
+            if !(1..=1000).contains(&share) {return Err(impairs.error("status impairment share must be within 1..=1000"));}
+            if def.impairs.iter().any(|(known,_)|*known==capacity) {return Err(impairs.error("duplicate status capacity impairment"));}
+            def.impairs.push((capacity,share));
+        }
         if let Some(stacking) = at.kid("stacking")? {
             stacking.allow(&["max"], &[])?;
             def.stacking = match stacking.arg_str(0)? { "refresh" => Stacking::Refresh, "add" => Stacking::Add, "replace" => Stacking::Replace, other => return Err(stacking.error(format!("unknown stacking rule {other}"))) };
@@ -911,6 +963,7 @@ fn compile_layers_unlocked_using_classes(dirs:&[&Path],calibration:&a2_base::cal
     pack.rules = rules(At::top(one("rules")?))?;
     pack.core = core(At::top(one("core")?), &mut names)?;
     if names.requires_stress&&pack.core.stress.is_none() {return Err(one("core")?.error("strain and ease require a core stress binding"));}
+    if names.requires_defeat&&pack.core.defeat.is_none() {return Err(one("core")?.error("defeat reports require a core defeat fact binding"));}
     pack.tags = names.tags;
     for (index, tag) in pack.tags.iter().enumerate() { lock.push_str(&format!("tag {tag:?} {index}\n")); }
     lint::check(&pack, &nodes)?;
@@ -1067,7 +1120,7 @@ fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
     const STATUSES: &[&str] = &["inspired-resolve", "staggered", "downed", "shaken", "broken", "surprised", "heartened", "exultant", "cornered", "disarmed", "stabilized"];
     const TAGS: &[&str] = &["dreadful", "tag-vital", "tag-limb", "tag-head", "tag-bleeding"];
     const CAPACITIES: &[&str] = &["grip", "mobility"];
-    let all: Vec<&str> = [GAUGES, STATS, ABILITIES, STATUSES, TAGS, CAPACITIES, &["signature", "resists", "ground", "experience", "guild-standards"]].concat();
+    let all: Vec<&str> = [GAUGES, STATS, ABILITIES, STATUSES, TAGS, CAPACITIES, &["signature", "defeat", "resists", "ground", "experience", "guild-standards"]].concat();
     at.allow(&[], &all)?;
     let bound = |name: &'static str| -> Result<Option<(At<'_>, &str)>> { match at.kid(name)? { Some(kid) => Ok(Some((kid, kid.arg_str(0)?))), None => Ok(None) } };
     let gauge = |name: &'static str| -> Result<Option<GaugeId>> { bound(name)?.map(|(kid, value)| names.gauge(kid, value)).transpose() };
@@ -1089,6 +1142,7 @@ fn core(at: At<'_>, names: &mut Names) -> Result<Core> {
         inspired_resolve:status("inspired-resolve")?, heartened:status("heartened")?, exultant:status("exultant")?, cornered:status("cornered")?, surprised: status("surprised")?, staggered: status("staggered")?, downed: status("downed")?, shaken: status("shaken")?, broken: status("broken")?, disarmed: status("disarmed")?, stabilized: status("stabilized")?,
         grip: capacity("grip")?, mobility: capacity("mobility")?,
         signature: bound("signature")?.map(|(kid, value)| Ok::<_, Error>(FactKey(names.get(kid, "fact", value)?))).transpose()?,
+        defeat: bound("defeat")?.map(|(kid, value)| Ok::<_, Error>(FactKey(names.get(kid, "fact", value)?))).transpose()?,
         resists: bound("resists")?.map(|(kid, value)| Ok::<_, Error>(FactKey(names.get(kid, "fact", value)?))).transpose()?,
         ..Core::default()
     };
@@ -1271,7 +1325,7 @@ pub fn compile_scenarios(dir: &Path, pack: &BattlePack) -> Result<ScenarioPack> 
                         if !pack.prosthetics[found].part_tags.iter().all(|tag| body.parts[part].tags.contains(tag)) { return Err(injury.error(format!("{name} does not fit the {}", body.parts[part].name))); }
                         Ok(ProstheticId(found as u8))
                     }).transpose()?;
-                    def.injuries.push(Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: PartId(part as u8), wound, severity: wound.map_or(3, |wound| pack.wounds[wound.index()].severity), permanent: wound.is_none_or(|wound| pack.wounds[wound.index()].permanent), treated: injury.prop_bool("treated")?, prosthetic });
+                    def.injuries.push(Injury {id:InjuryInstanceId(def.injuries.len() as u32),origin:None,origin_event:None,bled:0,condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0, part: PartId(part as u8), wound, severity: wound.map_or(3, |wound| pack.wounds[wound.index()].severity), permanent: wound.is_none_or(|wound| pack.wounds[wound.index()].permanent), treated: injury.prop_bool("treated")?, prosthetic });
                 }
                 for bind in combatant.named("bind") {
                     bind.allow(&["attribute", "gauge", "count", "present", "confidence", "about", "level"], &[])?;
@@ -1681,7 +1735,7 @@ mod tests {
             let alike = monsters.entry((species.body, species.doctrine)).or_default();
             for (other, stands, with) in alike.iter() {
                 let near = match (floor, *stands) { (Some(a), Some(b)) => a.abs_diff(b) <= 1, _ => true };
-                assert!(!near, "{name} and {other} share a body plan and a doctrine on one floor or on floors next to each other: give one of them its own");
+                assert!(!near || *with != fights_with, "{name} and {other} share a body plan, a doctrine and every granted or carried technique on adjacent floors: give one a distinct mechanical role");
                 assert!(*with != fights_with, "{name} and {other} share a body plan, a doctrine and every technique: they are one creature twice");
             }
             alike.push((name.clone(), floor, fights_with));

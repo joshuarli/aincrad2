@@ -102,7 +102,7 @@ mod tests {
             assert_eq!(master.state_digest,solve(1000).state_digest);
             assert!(a2_battle::work::grade(profile,&master)>a2_battle::work::grade(profile,&novice),"{}: master {}, novice {}",profile.name,a2_battle::work::grade(profile,&master),a2_battle::work::grade(profile,&novice));
             assert!(novice.carryover[0].statuses.iter().any(|status|profile.phases.iter().any(|phase|phase.mishap==*status)),"a missed reading leaves a permanent mishap");
-            assert_eq!(master.log.events.iter().filter(|event|matches!(event.kind,a2_battle::record::EventKind::ActionResolved {actor,ability} if actor==a2_battle::ActorId(1)&&profile.phases.iter().any(|phase|phase.ability==ability))).count(),3);
+            assert_eq!(master.log.events.iter().filter(|event|matches!(event.kind,a2_battle::record::EventKind::ActionResolved {actor,ability,..} if actor==a2_battle::ActorId(1)&&profile.phases.iter().any(|phase|phase.ability==ability))).count(),3);
         }
     }
     #[test]

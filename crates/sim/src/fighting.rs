@@ -14,8 +14,14 @@ use crate::state::StyleCounts;
 use crate::World;
 
 /// The wounds and fighting practice a person carries from one encounter to the next.
+/// Living physiology is unmeasured until the first battle. A world death also marks
+/// an unmeasured body dead; later admission preserves both measured blood and life.
 #[derive(Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
-pub struct FightingCarry {pub injuries:Vec<crate::bridge::Wounding>,pub build:a2_battle::Build}
+pub struct FightingCarry {pub life:Option<a2_battle::LifeState>,pub blood:Option<i32>,pub stabilized_ticks:u32,pub stabilization_checked:a2_base::SimTime,pub next_injury:u32,pub injuries:Vec<crate::bridge::Wounding>,pub build:a2_battle::Build,pub equipment:Vec<(ItemId,EquippedMount)>}
+
+/// Actual mounting belongs to the unique piece, including a weapon drawn into a different hand.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
+pub struct EquippedMount {pub slot:a2_battle::EquipSlot,pub part:Option<a2_battle::PartId>,pub visor_open:bool}
 
 /// How one person came out of one fight, for the counts kept of each way of fighting.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

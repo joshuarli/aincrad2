@@ -58,7 +58,7 @@ impl Ctx<'_> {
             },
             Effect::Strain {amount,who}=>EffectLine {tone:Tone::Loss,said:Prose::new(format!("+{amount} stress{}",on(who)))},
             Effect::Ease {amount,who}=>EffectLine {tone:Tone::Gain,said:Prose::new(format!("-{} stress{}",at_quality(*amount,quality),on(who)))},
-            Effect::ApplyStatus {status,ticks,stacks,who}=>{
+            Effect::ApplyStatus {status,ticks,stacks,who,..}=>{
                 let def=&pack.statuses[status.index()];
                 let lasting=if *ticks>0 {*ticks} else {def.duration};
                 let lasting=u32::try_from(at_quality(i32::try_from(lasting).expect("a duration fits"),quality)).expect("a scaled duration is not negative");

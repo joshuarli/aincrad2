@@ -850,8 +850,8 @@ pub(crate) mod tests {
     /// How a creature of `parts` left a fight: these parts crippled, and these gone.
     fn fallen(broken:&[usize],gone:&[usize])->Carryover {
         let part=|index:&usize|a2_battle::PartId(u8::try_from(*index).unwrap());
-        Carryover {equipment:Vec::new(),nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(1),vitality:0,vitality_max:100,vitality_start:100,blood:0,gauges:Vec::new(),
-            injuries:gone.iter().map(|index|a2_battle::Injury {condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0,part:part(index),wound:None,severity:3,permanent:true,treated:false,prosthetic:None}).collect(),
+        Carryover {lost_equipment:Vec::new(),stabilized_ticks:0,next_injury:0,equipment:Vec::new(),nerve_armed:0,nerve_reprieve_ticks:0,actor:a2_battle::ActorId(1),vitality:0,vitality_max:100,vitality_start:100,blood:0,gauges:Vec::new(),
+            injuries:gone.iter().enumerate().map(|(id,index)|a2_battle::Injury {id:a2_battle::InjuryInstanceId(u32::try_from(id).unwrap()),origin:None,origin_event:None,bled:0,condition:a2_battle::record::Condition::Sound,damage:0,detached:false,care:0,part:part(index),wound:None,severity:3,permanent:true,treated:false,prosthetic:None}).collect(),
             integrity:Vec::new(),dropped:Vec::new(),broken:broken.iter().map(part).collect(),consumed:Vec::new(),proficiency:Vec::new(),alive:false,status:a2_battle::LifeState::Dead,statuses:Vec::new(),kills:0}
     }
 

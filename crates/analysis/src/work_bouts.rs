@@ -19,7 +19,7 @@ pub fn reading(pack:&a2_battle::BattlePack,record:&Record)->Reading {
     let mut slips=Vec::new();
     for event in &outcome.log.events {
         match event.kind {
-            EventKind::ActionResolved {actor,ability} if actor==worker&&profile.phases.iter().any(|phase|phase.response==ability)=>answered=answered.checked_add(1).expect("a profile has few phases"),
+            EventKind::ActionResolved {actor,ability,..} if actor==worker&&profile.phases.iter().any(|phase|phase.response==ability)=>answered=answered.checked_add(1).expect("a profile has few phases"),
             EventKind::StatusApplied {actor,status,..} if actor==worker=>if let Some(phase)=profile.phases.iter().find(|phase|phase.mishap==status) {
                 slips.push(format!("{} left {}",phase.name,pack.statuses[status.index()].name.trim_start_matches(&format!("{}-",profile.name)).replace('-'," ")));
             },

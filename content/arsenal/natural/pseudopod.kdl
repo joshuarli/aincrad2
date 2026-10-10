@@ -1,0 +1,33 @@
+// A finite gel appendage emits its own attack without claiming a hand or grip.
+battle {
+    cue "pseudopod-drawn"
+    family "pseudopod" {
+        ability "pseudopod-lash"
+    }
+    ability "pseudopod-lash" tags="melee basic natural" {
+        intent "damage" "single"
+        phases startup=6 resolve=2 recovery=12
+        cost stamina=3
+        overdraw
+        selector "enemy" range="engaged"
+        effect "damage" scale=1000
+        telegraph at=0 cue="pseudopod-drawn" specificity=1
+        interrupt by="stagger"
+    }
+    equipment "gel-pseudopod" slot="pseudopod" natural=#true {
+        weapon family="pseudopod" power=4 channel="blunt" hands=0
+    }
+}
+text {
+    term "family" "pseudopod" "pseudopod"
+    term "equipment" "gel-pseudopod" "gel pseudopod"
+    term "ability" "pseudopod-lash" "pseudopod lash"
+    term "cue" "pseudopod-drawn" "a gel appendage drawing back"
+    verbs "pseudopod" family="pseudopod" {
+        tier 0 "brushed" "grazed"
+        tier 1 "struck" "lashed" "thumped"
+        tier 2 "pounded" "battered"
+        tier 3 "smashed" "battered"
+        finisher "knocked down" "felled"
+    }
+}

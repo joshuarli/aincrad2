@@ -40,7 +40,7 @@ battle {
             slot "belt"
             slot "natural"
         }
-        part "head" parent="neck" weight=4 integrity=150 tags="vital head sense" vital-share=1500 tissues="flesh blood nerve bone tendon brain" height=2 severable=#true {
+        part "head" source=0 parent="neck" weight=4 integrity=150 tags="vital head sense" vital-share=1500 tissues="flesh blood nerve bone tendon brain" height=2 severable=#true {
             capacity "vision" 0
             capacity "hearing" 1000
             slot "head"
@@ -50,11 +50,13 @@ battle {
         }
         part "left-hand" parent="left-arm" weight=4 integrity=45 tags="limb arm hand" severable=#true vital-share=300 side="left" tissues="flesh blood nerve bone tendon" height=1 {
             capacity "grip" 1000
+            slot "fist"
             slot "off-hand"
         }
         part "right-arm" parent="torso" weight=9 integrity=75 tags="limb arm" severable=#true vital-share=500 side="right" tissues="flesh blood nerve bone tendon" height=1
         part "right-hand" parent="right-arm" weight=4 integrity=45 tags="limb arm hand" severable=#true vital-share=300 side="right" tissues="flesh blood nerve bone tendon" height=1 {
             capacity "grip" 1000
+            slot "fist"
             slot "main-hand"
         }
         part "left-leg" parent="torso" weight=13 integrity=95 tags="limb leg" severable=#true vital-share=600 side="left" tissues="flesh blood nerve bone tendon" height=0 {
@@ -390,9 +392,9 @@ text {
     }
 
     phrase "status-applied" when="status=lord-enraged" {
-        text "{actor} flung the axe away across the floor and drew the long blade from its back."
-        text "{actor} roared, cast the axe aside, and came on with the long blade in both hands."
-        text "The axe went spinning into the dark. What {actor} drew in its place was longer, and it was done being careful."
+        text "{actor} stopped holding back and pressed the attack."
+        text "{actor} roared and pressed forward, past all caution."
+        text "{actor} abandoned its caution and came on without hesitation."
     }
 
     phrase "summoned" when="species=ruin-kobold-sentinel" {

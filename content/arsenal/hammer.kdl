@@ -58,7 +58,7 @@ battle {
         selector "enemy"
         effect "damage" local-tags="head" local-tissues="brain" scale=1200 {
             on-hit {
-                effect "apply-status" "stunned"
+                effect "apply-status" "stunned" scope="contact"
             }
         }
         telegraph at=0 cue="hammer-hefted" specificity=1
@@ -161,7 +161,7 @@ text {
     term "ability" "hammer-butt-jab" "butt jab"
     term "ability" "hammer-false-heft" "false heft" known="False Swing"
     term "ability" "numbing-impact" "ground-shaking blow" known="Numbing Impact"
-    term "cue" "hammer-overhead" "a hammer carried up over the head in both hands"
+    term "cue" "hammer-overhead" "a hammer carried up over the head"
     term "cue" "hammer-falling" "a hammer coming down on the ground itself"
 
     verbs "weight" family="hammer" channel="blunt" {

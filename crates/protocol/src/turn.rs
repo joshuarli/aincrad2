@@ -52,7 +52,7 @@ contract! {
         /// `options` of the observation's `battle`, and `aim` is one of that option's
         /// `aims`. It is the only action accepted while a fight waits, and is refused
         /// at any other time.
-        BattleMove { option: u32, aim: Option<String> },
+        BattleMove { option: u32, instance:u32, target:Option<u16>, aim: Option<String> },
         /// Make what a recipe makes, at a station for it. `item` is the piece worked on
         /// when the recipe tempers one; with any other recipe it is a made thing of the
         /// recipe's own kind, taken apart to learn how it was made. `patient` is who a
@@ -517,13 +517,13 @@ mod tests {
     fn a_move_in_a_fight_is_a_turn_like_any_other_on_the_wire() {
         let value: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/battle-move.json")).unwrap();
         let turn: Turn = serde_json::from_value(value.clone()).unwrap();
-        assert_eq!(turn, Turn { acts: Vec::new(), action: Action::BattleMove { option: 2, aim: Some("limb".into()) } });
+        assert_eq!(turn, Turn { acts: Vec::new(), action: Action::BattleMove { option: 2, instance:5,target:Some(1),aim: Some("limb".into()) } });
         assert_eq!(serde_json::to_value(turn).unwrap(), value);
         // A blow that is not aimed says so with nothing, written or left out.
-        for unaimed in [serde_json::json!({"battle-move":{"option":2}}), serde_json::json!({"battle-move":{"option":2,"aim":null}})] {
-            assert_eq!(serde_json::from_value::<Action>(unaimed).unwrap(), Action::BattleMove { option: 2, aim: None });
+        for unaimed in [serde_json::json!({"battle-move":{"option":2,"instance":5,"target":1}}), serde_json::json!({"battle-move":{"option":2,"instance":5,"target":1,"aim":null}})] {
+            assert_eq!(serde_json::from_value::<Action>(unaimed).unwrap(), Action::BattleMove { option: 2, instance:5,target:Some(1),aim: None });
         }
-        assert!(serde_json::from_value::<Action>(serde_json::json!({"battle-move":{"option":2,"target":1}})).is_err(), "the option already names its target");
+        assert!(serde_json::from_value::<Action>(serde_json::json!({"battle-move":{"option":2,"target":1}})).is_err(), "an exact offered source is required");
     }
 
     #[test]

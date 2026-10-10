@@ -21,9 +21,9 @@ battle {
         cost stamina=5
         overdraw
         selector "enemy"
-        effect "damage" scale=1000 accuracy=2 channel="blunt" {
+        effect "damage" local-tags="head" local-tissues="brain" scale=1000 accuracy=2 channel="blunt" {
             on-hit {
-                effect "apply-status" "dazed" ticks=16
+                effect "apply-status" "dazed" ticks=16 scope="contact"
             }
         }
         telegraph at=0 cue="mist-moth-dust-thickening" specificity=1
@@ -76,7 +76,7 @@ battle {
 text {
     term "cue" "mist-moth-dust-thickening" "the fog glittering with wing-dust"
     term "cue" "mist-moth-wings-shivering" "the great wings shivering in place"
-    term "ability" "mist-moth-wing-buffet" "blinding wing-beat"
+    term "ability" "mist-moth-wing-buffet" "buffeting wing-beat"
     term "ability" "mist-moth-dust-veil" "veil of wing-dust"
     term "equipment" "mist-moth-winglash" "wing edge"
     term "species" "mist-moth" "mist moth" plural="mist moths"

@@ -5,6 +5,10 @@
 //! authored differences. Compilers bake effective values into fingerprinted packs.
 //! Runtime decisions and resolvers read those packs, including archived runs.
 
+/// A rescue halts active decline for a short safety window. Cardinal
+/// stores the calibrated duration in the stabilization status; runtime reads it there.
+pub const STABILIZATION_TICKS:u32=120;
+
 macro_rules! multipliers {
     ($name:ident { $($field:ident),+ $(,)? }) => {
         #[derive(Clone, Copy, Debug, PartialEq, Eq)]

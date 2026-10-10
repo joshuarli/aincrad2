@@ -85,7 +85,7 @@ fn fights_put_the_killings_first_and_tally_them_by_kind() {
     let mut saved=fixture();
     let at=|saved:&mut SavedRun,kind:ViolenceKind,dead:[bool;2],winner:Option<PlayerId>,watching:usize|{
         let event=happening(saved,7);
-        saved.world.violence.fights.push(ViolenceRecord {fight:a2_base::ids::FightId(900+u32::try_from(saved.world.violence.fights.len()).unwrap()),time:SimTime(7*1440),pair:[PlayerId(0),PlayerId(1)],kind,winner,dead,harmed:[true,true],witnesses:(2..2+u32::try_from(watching).unwrap()).map(PlayerId).collect(),event});
+        saved.world.violence.fights.push(ViolenceRecord {episode:a2_base::ids::EpisodeId(900+u32::try_from(saved.world.violence.fights.len()).unwrap()),killers:std::array::from_fn(|slot|dead[slot].then_some(PlayerId(1-u32::try_from(slot).unwrap()))),fight:a2_base::ids::FightId(900+u32::try_from(saved.world.violence.fights.len()).unwrap()),time:SimTime(7*1440),pair:[PlayerId(0),PlayerId(1)],kind,winner,dead,harmed:[true,true],witnesses:(2..2+u32::try_from(watching).unwrap()).map(PlayerId).collect(),event});
     };
     let duel=|public|ViolenceKind::Duel {promise:CommitmentId(0),terms:DuelTerms::FirstBlood,public};
     for _ in 0..5 {at(&mut saved,duel(true),[false,false],Some(PlayerId(0)),0);}

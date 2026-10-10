@@ -29,6 +29,22 @@ pub const MONSTERS:SideId=SideId(1);
 const LIMITS:Limits=Limits {max_events:60_000,max_ticks:8_000};
 const MINUTES_PER_DAY:u32=1440;
 
+/// Both clock factors span u32. Saturation is decided by an exact u64 threshold;
+/// below it the product is less than u16MAX × u32MAX and fits signed helper arithmetic.
+pub(crate) fn elapsed_blood_upkeeps(minutes:u32,pack:&BattlePack)->u16 {
+    let rate=pack.rules.nerve_ticks_per_minute;let upkeep=pack.rules.upkeep_ticks.max(1);
+    if u64::from(minutes)*u64::from(rate)>=u64::from(u16::MAX)*u64::from(upkeep) {return u16::MAX;}
+    u16::try_from(mul_div(i64::from(minutes),i64::from(rate),i64::from(upkeep))).expect("clot counter is below its saturation threshold")
+}
+
+/// Encounter actor slots identify monsters only inside their originating receipt.
+/// People and bosses retain their world identities when the next roster changes.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub enum WorldDamageSource {Player(PlayerId),Boss(BossId),Monster {monster:MonsterId,episode:EpisodeId,index:u16,actor:ActorId},Environment}
+
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub struct WoundOrigin {pub source:WorldDamageSource,pub episode:EpisodeId,pub index:u16}
+
 /// Which battle entry stands for each world entry, resolved once from the packs'
 /// `mirrors` declarations so nothing is looked up by name at run time.
 #[derive(Clone, PartialEq, Eq, Debug, Default)]
@@ -149,10 +165,10 @@ fn techniques(battle:&BattlePack,species:SpeciesId)->Vec<AbilityId> {
 pub fn confidence_permille(confidence:u8)->i32 {i32::try_from(mul_div(i64::from(confidence),1000,255)).expect("a permille")}
 pub fn confidence_byte(permille:i32)->u8 {u8::try_from(mul_div(i64::from(permille.clamp(0,1000)),255,1000)).expect("a byte")}
 
-/// An injury a person carries between fights. `wound` is `None` for a part that is gone;
-/// `mends` is `None` for what never will.
+/// An injury a person carries between fights. `wound` is `None` for structural damage;
+/// permanent damage has no mending deadline.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Wounding {pub condition:a2_battle::record::Condition,pub damage:i32,pub detached:bool,pub care:u64,pub part:u8,pub wound:Option<u8>,pub severity:u8,pub permanent:bool,pub treated:bool,pub since:SimTime,pub mends:Option<SimTime>,
+pub struct Wounding {pub id:a2_battle::InjuryInstanceId,pub origin:Option<WoundOrigin>,pub origin_event:Option<a2_battle::EventId>,pub bled:u16,pub blood_checked:SimTime,pub condition:a2_battle::record::Condition,pub damage:i32,pub detached:bool,pub care:u64,pub part:u8,pub wound:Option<u8>,pub severity:u8,pub permanent:bool,pub treated:bool,pub since:SimTime,pub mends:Option<SimTime>,
     /// The made part worn where this one was lost.
     pub prosthetic:Option<ItemId>,
     /// How well it is dressed, 1..=5; 0 for one nobody has dressed.
@@ -173,13 +189,14 @@ impl Wounding {
     pub fn lasting(&self,pack:&BattlePack)->bool {self.permanent||self.wound.is_some_and(|wound|pack.wounds[usize::from(wound)].needs_treatment)}
     /// The form the chronicle keeps it in: part in the low byte, wound above it, zero for a part lost.
     pub fn chronicle_value(&self)->i32 {i32::from(self.part)|(self.wound.map_or(0,|wound|i32::from(wound)+1)<<8)}
-    /// The injury as a fight at `now` sees it. A wound keeps the treatment it has had. A lost
-    /// part whose stump has closed over enters bound, dressed or not: it no longer bleeds,
-    /// and what remains of it is what it does to the body.
-    fn injury(&self,prosthetic:Option<ProstheticId>,now:SimTime)->Injury {
-        let closed_stump=self.wound.is_none()&&self.condition==a2_battle::record::Condition::Gone&&!self.open(now);
-        Injury {condition:self.condition,damage:self.damage,detached:self.detached,care:self.care,part:PartId(self.part),wound:self.wound.map(WoundId),severity:self.severity,permanent:self.permanent,treated:self.treated||closed_stump,prosthetic}
-    }
+    /// Elapsed time advances clotting. Skin closure controls bleeding without completing
+    /// other treatment dimensions such as fracture support.
+    fn injury(&self,prosthetic:Option<ProstheticId>,now:SimTime,pack:&BattlePack)->Injury {
+        let elapsed=now.0.saturating_sub(self.blood_checked.0);
+        let upkeeps=elapsed_blood_upkeeps(elapsed,pack);
+        let mut care=self.care;
+        if self.open_until.is_some_and(|until|until<=now)&&let Some(kind)=self.wound {for (dimension,tag) in pack.wounds[usize::from(kind)].treat_tags.iter().enumerate() {if pack.tags[tag.index()]=="treat:bleed" {care|=1u64<<dimension;}}}
+        Injury {id:self.id,origin:None,origin_event:self.origin_event,bled:self.bled.saturating_add(upkeeps),condition:self.condition,damage:self.damage,detached:self.detached,care,part:PartId(self.part),wound:self.wound.map(WoundId),severity:self.severity,permanent:self.permanent,treated:self.treated||self.wound.is_none()&&self.condition==a2_battle::Condition::Gone&&!self.open(now),prosthetic}}
     /// A wound that will not mend rightly until someone sets or dresses it.
     pub fn untended(&self,pack:&BattlePack)->bool {!(self.condition==a2_battle::record::Condition::Gone&&self.wound.is_some())&&!self.treated&&!self.permanent&&self.wound.is_some_and(|wound|pack.wounds[usize::from(wound)].needs_treatment)}
     /// A part that is gone with nothing worn in its place.
@@ -188,7 +205,7 @@ impl Wounding {
     pub fn open(&self,now:SimTime)->bool {!(self.condition==a2_battle::record::Condition::Gone&&self.wound.is_some())&&self.prosthetic.is_none()&&self.open_until.is_some_and(|until|until>now)}
     /// A wound as a fight leaves it, before anyone has seen to it.
     pub fn fresh(part:u8,wound:Option<u8>,severity:u8,permanent:bool,treated:bool,since:SimTime,mends:Option<SimTime>)->Wounding {
-        Wounding {condition:if wound.is_none()&&permanent {a2_battle::record::Condition::Gone} else {a2_battle::record::Condition::Sound},damage:0,detached:false,care:0,part,wound,severity,permanent,treated,since,mends,prosthetic:None,dressing:0,open_until:None,tended:since,foul:0,infected:false}
+        Wounding {id:a2_battle::InjuryInstanceId(0),origin:None,origin_event:None,bled:0,blood_checked:since,condition:if wound.is_none()&&permanent {a2_battle::record::Condition::Gone} else {a2_battle::record::Condition::Sound},damage:0,detached:false,care:0,part,wound,severity,permanent,treated,since,mends,prosthetic:None,dressing:0,open_until:None,tended:since,foul:0,infected:false}
     }
 }
 
@@ -327,6 +344,87 @@ pub struct TempoMetrics {
 }
 
 impl World {
+    /// Attribution keys are local to this setup; their receipts keep stable world identities.
+    pub(crate) fn prepare_damage_origins(&self,setup:&mut Setup,party:&[PlayerId],boss:Option<BossId>,episode:EpisodeId,index:u16)->Vec<WoundOrigin> {
+        let mut current:Vec<(ActorId,WoundOrigin)>=Vec::new();
+        for actor in setup.combatants.iter().chain(setup.script.iter().filter_map(|step|match &step.action {a2_battle::setup::ScriptAction::Spawn(actor)=>Some(actor.as_ref()),_=>None})) {
+            let source=if let Some(player)=party.get(actor.id.index()) {WorldDamageSource::Player(*player)}
+                else if boss.is_some()&&actor.id.index()==party.len() {WorldDamageSource::Boss(boss.expect("boss present"))}
+                else {boss.and_then(|boss|self.bosses[boss.index()].guards.get(actor.id.index().saturating_sub(party.len()+1)).and_then(|guard|guard.damage_origin).and_then(|origin|self.bosses[boss.index()].origins.get(origin.index())).map(|origin|origin.source)).unwrap_or(WorldDamageSource::Monster {monster:MonsterId(u16::try_from(self.links.monsters.iter().position(|species|*species==Some(actor.species)).expect("encounter creature has a world counterpart")).expect("monster identity fits")),episode,index,actor:actor.id})};
+            current.push((actor.id,WoundOrigin {source,episode,index}));
+        }
+        let mut origins:Vec<_>=current.iter().map(|(_,origin)|*origin).chain(party.iter().flat_map(|id|self.players[id.index()].fighting.injuries.iter().filter_map(|wound|wound.origin))).chain(boss.into_iter().flat_map(|boss|{let state=&self.bosses[boss.index()];state.injuries.iter().filter_map(|injury|injury.origin).chain(state.guards.iter().flat_map(|guard|guard.injuries.iter().filter_map(|injury|injury.origin).chain(guard.damage_origin))).map(|origin|state.origins[origin.index()])})).collect();
+        origins.sort();origins.dedup();
+        let lookup:Vec<_>=origins.iter().enumerate().map(|(at,origin)|(a2_battle::DamageOriginId(u32::try_from(at).expect("origins fit")),current.iter().find(|(_,now)|now.source==origin.source).map(|(actor,_)|*actor))).collect();
+        for actor in setup.combatants.iter_mut().chain(setup.script.iter_mut().filter_map(|step|match &mut step.action {a2_battle::setup::ScriptAction::Spawn(actor)=>Some(actor.as_mut()),_=>None})) {
+            if actor.origins.is_empty() {for injury in &mut actor.injuries {
+                let origin=if let Some(player)=party.get(actor.id.index()) {self.players[player.index()].fighting.injuries.iter().find(|wound|wound.id==injury.id).and_then(|wound|wound.origin)}
+                    else {boss.and_then(|boss|injury.origin.and_then(|origin|self.bosses[boss.index()].origins.get(origin.index()).copied()))};
+                injury.origin=origin.map(|origin|a2_battle::DamageOriginId(u32::try_from(origins.binary_search(&origin).expect("carried origin collected")).expect("origins fit")));
+            }
+            }
+            let origin=current.iter().find(|(id,_)|*id==actor.id).expect("every combatant has an origin").1;
+            actor.damage_origin=Some(a2_battle::DamageOriginId(u32::try_from(origins.binary_search(&origin).expect("current origin collected")).expect("origins fit")));
+            actor.origins=lookup.iter().copied().filter(|(id,_)|Some(*id)==actor.damage_origin||actor.injuries.iter().any(|injury|injury.origin==Some(*id))).collect();
+        }
+        origins
+    }
+
+    /// Explicit world healing can wake a living fallen body; admission alone cannot.
+    /// The admitted healthy-life probe uses the same structural and control physiology
+    /// as a fight, while retaining actual blood and every continuing injury.
+    pub(crate) fn awaken_after_vitality_recovery(&mut self,id:PlayerId,before:u32)->bool {
+        let person=&self.players[id.index()];
+        if !person.is_alive()||person.fighting.life!=Some(LifeState::Downed)||person.body.hp<=before {return false;}
+        let carry=&mut self.players[id.index()].fighting;
+        let elapsed=self.time.0.saturating_sub(carry.stabilization_checked.0).saturating_mul(self.battle.rules.nerve_ticks_per_minute);carry.stabilized_ticks=carry.stabilized_ticks.saturating_sub(elapsed);carry.stabilization_checked=self.time;
+        if carry.blood.is_none_or(|blood|blood<=0) {return false;}
+        let mut actor=self.combatant(id,ActorId(0),false,&[]);actor.initial_life=Some(LifeState::Active);actor.stabilized_ticks=0;actor.start_gauges.retain(|(gauge,_)|*gauge!=self.battle.core.vitality);
+        let setup=Setup {seed:self.seed,limits:LIMITS,arena:Arena {bands:1,zones:Vec::new()},sides:vec![SideSetup {id:PARTY,objective:Objective::Kill,orders:Vec::new()}],combatants:vec![actor],script:Vec::new(),opening:None};
+        let engine=a2_battle::Battle::new(&self.battle,&setup,a2_battle::Recorder::Off);let body=&engine.state().actors[0];let plan=&self.battle.bodies[body.body.index()];
+        let heads=plan.parts.iter().any(|part|part.tags.iter().any(|tag|self.battle.tags[tag.index()]=="head"));
+        if body.life!=LifeState::Active||heads&&body.anatomy.expect("admitted body has its physiology baseline").1==0||body.statuses.iter().any(|status|status.scope==a2_battle::state::ControlScope::Body&&self.battle.statuses[status.status.index()].no_act) {return false;}
+        let carry=&mut self.players[id.index()].fighting;carry.life=Some(LifeState::Active);carry.stabilized_ticks=0;carry.stabilization_checked=self.time;
+        true
+    }
+
+    /// A stat-derived maximum uses the retained body's admitted physiology. The probe
+    /// omits the saved blood value so admission cannot repair a malformed measurement.
+    pub(crate) fn carried_blood_valid(&self,blood:Option<i32>,species:a2_battle::SpeciesId,make_actor:impl FnOnce()->CombatantSetup)->bool {
+        let Some(value)=blood else {return true;};if value<0 {return false;}
+        let Some(gauge)=self.battle.core.blood else {return value==0;};let creature=&self.battle.species[species.index()];
+        if gauge!=self.battle.core.vitality&&!creature.gauges.contains(&gauge) {return value==0;}
+        let def=&self.battle.gauges[gauge.index()];
+        if def.max_stat.is_none() {return value<=a2_battle::num::pm(def.max_base,creature.gauge_scale(gauge)).max(0);}
+        let mut actor=make_actor();if actor.species!=species {return false;}
+        actor.id=ActorId(0);actor.side=PARTY;actor.company=None;actor.orders.clear();actor.bonds.clear();actor.damage_origin=None;actor.origins.clear();
+        for injury in &mut actor.injuries {injury.origin=None;}
+        actor.start_gauges.retain(|(id,_)|*id!=gauge);
+        let setup=Setup {seed:self.seed,limits:LIMITS,arena:Arena {bands:1,zones:Vec::new()},sides:vec![SideSetup {id:PARTY,objective:Objective::Kill,orders:Vec::new()}],combatants:vec![actor],script:Vec::new(),opening:None};
+        a2_battle::Battle::try_new(&self.battle,&setup,a2_battle::Recorder::Off).is_ok_and(|engine|value<=engine.state().actors[0].gauges[gauge.index()].max)
+    }
+
+    pub(crate) fn death_cause_from_source(source:WorldDamageSource)->crate::state::DeathCause {
+        match source {
+            WorldDamageSource::Player(player)=>crate::state::DeathCause::Player(player),
+            WorldDamageSource::Boss(boss)=>crate::state::DeathCause::Combatant(crate::state::Combatant::Boss(boss)),
+            WorldDamageSource::Monster {monster,..}=>crate::state::DeathCause::Combatant(crate::state::Combatant::Monster(monster)),
+            WorldDamageSource::Environment=>crate::state::DeathCause::Bleeding,
+        }
+    }
+
+    pub(crate) fn battle_death_cause(target:ActorId,outcome:&a2_battle::Outcome,origins:&[WoundOrigin])->crate::state::DeathCause {
+        let death=outcome.deaths.iter().find(|death|death.target==target).expect("a dead combatant has a death receipt");
+        death.origin.map_or(crate::state::DeathCause::Unknown,|origin|Self::death_cause_from_source(origins[origin.index()].source))
+    }
+
+    pub(crate) fn add_wounding(&mut self,id:PlayerId,mut wound:Wounding) {
+        let carry=&mut self.players[id.index()].fighting;
+        wound.id=a2_battle::InjuryInstanceId(carry.next_injury);
+        carry.next_injury=carry.next_injury.checked_add(1).expect("injury identity fits");
+        carry.injuries.push(wound);
+    }
+
     pub(crate) fn bridge(&self)->&BridgeDef {self.battle.bridge.as_ref().expect("a world's battle pack declares a bridge")}
 
     /// One person as a combatant: who they are now, what they carry, and what earlier
@@ -361,12 +459,15 @@ impl World {
             }
         }
         let mut equipment=Vec::new();let mut proficiency=player.fighting.build.proficiency.clone();
-        if let Some(item)=player.weapon&&let Some(kind)=self.links.equipment[self.items[item.index()].kind.index()] {
+        let mut weapons:Vec<_>=player.weapon.into_iter().chain(player.fighting.equipment.iter().filter_map(|(item,_)|matches!(self.content.items[self.items[item.index()].kind.index()].kind,a2_content::ItemKind::Weapon).then_some(*item))).collect();
+        weapons.sort();weapons.dedup();
+        for item in weapons {let Some(kind)=self.links.equipment[self.items[item.index()].kind.index()] else {continue;};
             let (instance,def)=(&self.items[item.index()],&pack.equipment[kind.index()]);let world_kind=&self.content.items[instance.kind.index()];
             // A made weapon enters at its grade: a plain one as its kind is, and each grade above or below that is worth what the pack says.
             let quality=if world_kind.attack==0 {1000}else{mul_div(i64::from(world_kind.attack)+i64::from(world_kind.per_plus)*i64::from(instance.plus),1000,i64::from(world_kind.attack))};
             let quality=i32::try_from(mul_div(quality,self.grade_quality(instance.grade),1000)).expect("quality fits");
-            equipment.push(Equipped {visor_open:false,part:None,slot:def.slot,equipment:kind,integrity:integrity_of(def.integrity,instance.durability,world_kind.durability),quality,provenance:item.0+1});
+            let mount=player.fighting.equipment.iter().find(|(held,_)|*held==item).map(|(_,mount)|*mount).unwrap_or(crate::fighting::EquippedMount {slot:def.slot,part:None,visor_open:false});
+            equipment.push(Equipped {visor_open:mount.visor_open,part:mount.part,slot:mount.slot,equipment:kind,integrity:integrity_of(def.integrity,instance.durability,world_kind.durability),quality,provenance:item.0+1});
         }
         // The world's combat skill is skill with whatever is in hand, on top of what that kind of weapon has taught by use.
         if let Some((family,known))=self.hand_proficiency(id) {
@@ -375,7 +476,8 @@ impl World {
         for &item in player.armor.iter() {
             let kind=self.links.equipment[self.items[item.index()].kind.index()].expect("equipped armor has a battle counterpart");
             let (instance,def)=(&self.items[item.index()],&pack.equipment[kind.index()]);
-            equipment.push(Equipped {visor_open:false,part:None,slot:def.slot,equipment:kind,integrity:integrity_of(def.integrity,instance.durability,self.content.items[instance.kind.index()].durability),quality:i32::try_from(self.grade_quality(instance.grade)).expect("quality fits"),provenance:item.0+1});
+            let mount=player.fighting.equipment.iter().find(|(held,_)|*held==item).map(|(_,mount)|*mount).unwrap_or(crate::fighting::EquippedMount {slot:def.slot,part:None,visor_open:false});
+            equipment.push(Equipped {visor_open:mount.visor_open,part:mount.part,slot:mount.slot,equipment:kind,integrity:integrity_of(def.integrity,instance.durability,self.content.items[instance.kind.index()].durability),quality:i32::try_from(self.grade_quality(instance.grade)).expect("quality fits"),provenance:item.0+1});
         }
         // The briefing: what this person believes about how each kind they are about to meet
         // fights, as sure as they are of it and from wherever they have it.
@@ -394,10 +496,10 @@ impl World {
         let mut start_shares=vec![(pack.core.vitality,i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max))).expect("share fits").max(1))];
         if self.content.nerve.levels.len()==5&&self.nerve_level(id)>=3&&let Some(morale)=pack.core.morale {start_shares.push((morale,i32::from(self.content.nerve.shaken_morale)));}
         if let Some(stamina)=pack.core.stamina {start_shares.push((stamina,1000-pm(i32::from(player.body.fatigue).min(1000),bridge.fatigue_stamina)));}
-        CombatantSetup {order_scope:a2_battle::OrderScope::Side,orders:Vec::new(),company:player.group.map(|membership|a2_battle::CompanyId(membership.group.0)),id:actor,side:PARTY,species:bridge.player_species,body:species.body,attributes,
+        CombatantSetup {initial_life:player.fighting.life.map(|life|if matches!(life,LifeState::Fled|LifeState::Surrendered) {LifeState::Active}else{life}),stabilized_ticks:player.fighting.stabilized_ticks.saturating_sub(self.time.0.saturating_sub(player.fighting.stabilization_checked.0).saturating_mul(pack.rules.nerve_ticks_per_minute)),damage_origin:None,origins:Vec::new(),order_scope:a2_battle::OrderScope::Side,orders:Vec::new(),company:player.group.map(|membership|a2_battle::CompanyId(membership.group.0)),next_injury:player.fighting.next_injury,id:actor,side:PARTY,species:bridge.player_species,body:species.body,attributes,
             build:Build {nodes:self.held_nodes(id),abilities:player.fighting.build.abilities.clone(),proficiency},equipment,consumables,qualities,
-            injuries:player.fighting.injuries.iter().map(|injury|injury.injury(injury.prosthetic.and_then(|item|self.links.prosthetics[self.items[item.index()].kind.index()]),self.time)).collect(),start_shares,
-            start_gauges:pack.core.stress.map(|stress|(stress,i32::from(player.nerve.stress))).into_iter().collect(),
+            injuries:player.fighting.injuries.iter().map(|injury|injury.injury(injury.prosthetic.and_then(|item|self.links.prosthetics[self.items[item.index()].kind.index()]),self.time,pack)).collect(),start_shares,
+            start_gauges:pack.core.stress.map(|stress|(stress,i32::from(player.nerve.stress))).into_iter().chain(pack.core.blood.zip(player.fighting.blood)).chain((player.fighting.life==Some(LifeState::Downed)).then_some((pack.core.vitality,0))).collect(),
             start_statuses:player.conditions.iter().filter_map(|held|self.links.conditions[held.kind.index()].map(|status|(status,held.grade))).collect(),
             knowledge,bonds:Vec::new(),nerve:self.battle_nerve_setup(id),doctrine:self.fighting_doctrine(id),placement:Placement::default(),leader,
             retreat_below:self.retreat_share(id),potion_below:i32::from(player.policy.potion_below.get())}
@@ -413,7 +515,7 @@ impl World {
 
     pub(crate) fn monster_combatant(&self,monster:MonsterId,actor:ActorId)->CombatantSetup {
         let pack=&self.battle;let id=self.links.monster(monster);let species=&pack.species[id.index()];
-        CombatantSetup {order_scope:a2_battle::OrderScope::Side,orders:Vec::new(),company:None,id:actor,side:MONSTERS,species:id,body:species.body,attributes:Vec::new(),build:Build::default(),
+        CombatantSetup {initial_life:None,stabilized_ticks:0,damage_origin:None,origins:Vec::new(),next_injury:0,order_scope:a2_battle::OrderScope::Side,orders:Vec::new(),company:None,id:actor,side:MONSTERS,species:id,body:species.body,attributes:Vec::new(),build:Build::default(),
             equipment:species.loadout.iter().map(|&equipment|{let def=&pack.equipment[equipment.index()];Equipped {visor_open:false,part:None,slot:def.slot,equipment,integrity:def.integrity,quality:1000,provenance:0}}).collect(),
             consumables:Vec::new(),qualities:Vec::new(),injuries:Vec::new(),start_shares:Vec::new(),start_gauges:Vec::new(),start_statuses:Vec::new(),knowledge:Vec::new(),bonds:Vec::new(),nerve:None,doctrine:species.doctrine,placement:Placement::default(),leader:false,retreat_below:0,potion_below:0}
     }
@@ -429,10 +531,11 @@ impl World {
             if enraged {creature.start_statuses.push((self.links.treat_enraged.expect("creature tastes require an authored enrage status"),1));}
             combatants.push(creature);
         }
-        Setup { opening: None,seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,
+        let mut setup=Setup { opening: None,seed:a2_base::rng::stream_key(self.seed,crate::rng::RngTag::BattleSeed as u64,u64::from(episode.0),u64::from(index)),limits:LIMITS,
             arena:Arena {zones:Vec::new(),bands:1},
             sides:vec![SideSetup {id:PARTY,objective:Objective::Kill,orders:self.monster_orders(party,monster)},SideSetup {id:MONSTERS,objective:Objective::Kill,orders:Vec::new()}],
-            combatants,script:Vec::new()}
+            combatants,script:Vec::new()};
+        self.prepare_damage_origins(&mut setup,party,None,episode,index);setup
     }
 
     /// The bridge knows why the meeting occurred; the engine receives only its opening.
@@ -483,19 +586,19 @@ impl World {
 
     /// Reads one person's carryover as hit points and new injuries. Only the change in
     /// vitality is converted, so nothing is lost to rounding by merely having fought.
-    pub(crate) fn aftermath(&self,id:PlayerId,carry:&Carryover,entered:&CombatantSetup)->Aftermath {
+    pub(crate) fn aftermath(&self,id:PlayerId,carry:&Carryover,entered:&CombatantSetup,origins:&[WoundOrigin])->Aftermath {
         let (pack,bridge,body)=(&self.battle,self.bridge(),&self.players[id.index()].body);
         let change=mul_div(i64::from(carry.vitality-carry.vitality_start),i64::from(body.hp_max),i64::from(carry.vitality_max.max(1)));
         let hp=if carry.alive {u32::try_from((i64::from(body.hp)+change).clamp(1,i64::from(body.hp_max))).expect("clamped")}else{0};
         // What was carried in comes back out with everything new; take the old away one for one.
         let mut old:Vec<Injury>=entered.injuries.clone();let mut fresh=Vec::new();
         for injury in &carry.injuries {
-            if let Some(at)=old.iter().position(|known|(known.part,known.wound,known.severity)==(injury.part,injury.wound,injury.severity)) {old.swap_remove(at);continue;}
+            if let Some(at)=old.iter().position(|known|known.id==injury.id) {old.swap_remove(at);continue;}
             let def=injury.wound.map(|wound|&pack.wounds[wound.index()]);
             let days=def.map_or_else(||pack.wounds.iter().filter(|def|!def.permanent&&def.heal_days>0&&def.tissues.iter().all(|tag|pack.bodies[entered.body.index()].parts[injury.part.index()].tissues.contains(tag))).map(|def|i64::from(def.heal_days)).min().unwrap_or(0),|def|{let days=i64::from(def.heal_days);if def.needs_treatment&&!injury.treated {mul_div(days,i64::from(bridge.untreated_heal),1000)}else{days}});
             let mends=if injury.permanent||days==0 {None}else{Some(SimTime(self.time.0.saturating_add(u32::try_from(days).expect("heal days fit").saturating_mul(MINUTES_PER_DAY))))};
             let mut made=Wounding::fresh(injury.part.0,injury.wound.map(|wound|wound.0),injury.severity,injury.permanent,injury.treated,self.time,mends);
-            made.condition=injury.condition;made.damage=injury.damage;made.detached=injury.detached;made.care=injury.care;
+            made.id=injury.id;made.origin=injury.origin.map(|origin|origins[origin.index()]);made.origin_event=injury.origin_event;made.bled=injury.bled;made.condition=injury.condition;made.damage=injury.damage;made.detached=injury.detached;made.care=injury.care;
             fresh.push(made);
         }
         // A made part that went in and is not worn coming out was knocked off, or went with the limb above it.
@@ -511,34 +614,40 @@ impl World {
         below[1..].iter().map(|index|u8::try_from(*index).expect("parts fit")).collect()
     }
 
-    pub(crate) fn retain_carried_injuries(&mut self,id:PlayerId,carry:&Carryover) {
+    pub(crate) fn retain_carried_injuries(&mut self,id:PlayerId,carry:&Carryover,origins:&[WoundOrigin]) {
+        self.players[id.index()].fighting.life=Some(carry.status);self.players[id.index()].fighting.blood=Some(carry.blood);self.players[id.index()].fighting.next_injury=carry.next_injury;self.players[id.index()].fighting.stabilized_ticks=carry.stabilized_ticks;self.players[id.index()].fighting.stabilization_checked=self.time;
         let mut returned=carry.injuries.clone();
         self.players[id.index()].fighting.injuries.retain_mut(|known| {
-            let Some(at)=returned.iter().position(|injury|injury.part.0==known.part&&injury.wound.map(|wound|wound.0)==known.wound&&injury.severity==known.severity) else {return false;};
-            let injury=returned.remove(at);known.condition=injury.condition;known.damage=injury.damage;known.detached=injury.detached;known.care=injury.care;known.treated=injury.treated;known.permanent=injury.permanent;
+            let Some(at)=returned.iter().position(|injury|injury.id==known.id) else {return false;};
+            let injury=returned.remove(at);known.condition=injury.condition;known.damage=injury.damage;known.detached=injury.detached;known.care=injury.care;known.treated=injury.treated;known.permanent=injury.permanent;known.bled=injury.bled;known.blood_checked=self.time;known.origin=injury.origin.map(|origin|origins[origin.index()]);known.origin_event=injury.origin_event;
             if known.condition==a2_battle::record::Condition::Gone&&known.wound.is_some() {known.open_until=None;known.infected=false;}
             true
         });
     }
 
     pub(crate) fn wear_equipment(&mut self,id:PlayerId,location:LocationId,carry:&Carryover,entered:&CombatantSetup) {
-        let player=&self.players[id.index()];
-        let worn:Vec<_>=player.weapon.into_iter().chain(player.armor.iter().copied()).collect();
+        let worn:Vec<_>=entered.equipment.iter().filter_map(|gear|gear.provenance.checked_sub(1).map(ItemId)).collect();
         for item in worn {
+            assert_eq!(self.items[item.index()].owner,crate::state::ItemOwner::Player(id),"battle gear belongs to its entrant");
             let wear=self.gear_wear(item,carry,entered);
             self.items[item.index()].durability-=wear;
-            if !carry.dropped.is_empty()&&entered.equipment.iter().any(|gear|gear.provenance==item.0+1)&&!carry.equipment.iter().any(|gear|gear.provenance==item.0+1) {self.transfer_item(item,crate::state::ItemOwner::Location(location));}
+            if !carry.equipment.iter().any(|gear|gear.provenance==item.0+1) {self.transfer_item(item,crate::state::ItemOwner::Location(location));}
         }
+        let mounts=carry.equipment.iter().filter_map(|gear|gear.provenance.checked_sub(1).map(|raw|(ItemId(raw),crate::fighting::EquippedMount {slot:gear.slot,part:gear.part,visor_open:gear.visor_open}))).collect::<Vec<_>>();
+        self.players[id.index()].fighting.equipment=mounts;
+        self.players[id.index()].fighting.equipment.sort_by_key(|(item,_)|*item);
+        let held=carry.equipment.iter().filter(|gear|gear.provenance>0&&matches!(self.battle.equipment[gear.equipment.index()].kind,EquipKind::Weapon(_))&&gear.part.is_some_and(|part|self.battle.bodies[entered.body.index()].parts[part.index()].capacities.iter().any(|(capacity,amount)|Some(*capacity)==self.battle.core.grip&&*amount>0))).min_by_key(|gear|(self.battle.slots[gear.slot.index()]!="main-hand",gear.provenance));
+        self.players[id.index()].weapon=held.map(|gear|ItemId(gear.provenance-1));
         if let Some(item)=self.players[id.index()].weapon {self.items[item.index()].kills=self.items[item.index()].kills.checked_add(u32::from(carry.kills)).expect("weapon kills fit");}
     }
 
-    /// Durability a carried piece lost: its share of integrity spent, in the world item's own points.
+    /// Durability follows the unique piece even when its holding slot changes.
     pub(crate) fn gear_wear(&self,item:ItemId,carry:&Carryover,entered:&CombatantSetup)->u16 {
         let instance=&self.items[item.index()];let world_kind=&self.content.items[instance.kind.index()];
         let Some(kind)=self.links.equipment[instance.kind.index()] else {return 0;};
         let def=&self.battle.equipment[kind.index()];
-        let Some(before)=entered.equipment.iter().find(|equipped|equipped.equipment==kind).map(|equipped|equipped.integrity) else {return 0;};
-        let after=carry.integrity.iter().find(|(slot,_)|*slot==def.slot).map_or(before,|(_,integrity)|*integrity);
+        let Some(before)=entered.equipment.iter().find(|equipped|equipped.provenance==item.0+1).map(|equipped|equipped.integrity) else {return 0;};
+        let after=carry.equipment.iter().chain(&carry.lost_equipment).find(|equipped|equipped.provenance==item.0+1).expect("every entering unique piece has an equipment receipt").integrity;
         let spent=i64::from((before-after).max(0));
         if spent==0||def.integrity<=0 {return 0;}
         u16::try_from(ceil_div(spent*i64::from(world_kind.durability)*i64::from(self.bridge().wear),i64::from(def.integrity)*1000)).expect("wear fits").min(instance.durability)
@@ -683,6 +792,13 @@ impl World {
                 ||fight.events.windows(2).any(|pair|pair[0]>=pair[1])||fight.rewards.windows(2).any(|pair|pair[0].player>=pair[1].player) {
                 return Err("kept fight identity or ordering violated".into());
             }
+            // Retry guards belong to the initial boss roster; later script summons do not.
+            let initial_foes=&fight.setup.combatants[fight.players.len().min(fight.setup.combatants.len())..];
+            let roster_valid=if let Some(boss)=fight.boss {
+                self.content.bosses.get(boss.index()).is_some_and(|authored|fight.count==1&&fight.monster==authored.sentinel&&initial_foes.first().is_some_and(|lord|lord.species==self.boss_mapping(boss).species)&&initial_foes[1..].iter().all(|guard|guard.species==self.links.monster(authored.sentinel)))
+            } else {fight.setup.combatants.len()==fight.players.len()+usize::from(fight.count)&&initial_foes.iter().all(|foe|foe.species==self.links.monster(fight.monster))};
+            let people_valid=fight.setup.combatants.iter().take(fight.players.len()).all(|person|person.species==self.bridge().player_species);
+            if !roster_valid||!people_valid||fight.setup.combatants.iter().enumerate().any(|(slot,actor)|actor.id.index()!=slot||actor.side!=if bout {SideId(u8::try_from(slot).expect("two people fit"))}else if slot<fight.players.len() {PARTY}else{MONSTERS}) {return Err("kept fight initial roster violated".into());}
             for reward in &fight.rewards {
                 if !fight.players.contains(&reward.player)||reward.loot.iter().any(|loot|match loot {
                     FightLoot::Stack {kind,quantity}=>*quantity==0||kind.index()>=self.content.items.len(),
@@ -717,13 +833,14 @@ mod chosen_tests {
     use a2_battle::{ActionIntent, CombatView, Decider, Deciders, TargetSpec};
 
     fn intent(ability:u16)->ActionIntent {
-        ActionIntent {ability:AbilityId(ability),targets:TargetSpec::SelfOnly,aim:None,stance:None}
+        ActionIntent {instance:a2_battle::AbilityInstanceId(u32::from(ability)),generation:a2_battle::SourceGeneration(0),ability:AbilityId(ability),targets:TargetSpec::SelfOnly,aim:None,stance:None}
     }
 
     fn view(actor:u16,now:u32)->CombatView {
         let mut view=CombatView::default();
         view.me.id=ActorId(actor);view.now=now;
-        view.legal=vec![a2_battle::perception::LegalIntent {ability:AbilityId(0),target:None}];
+        let source=a2_battle::record::ActionSource {instance:a2_battle::AbilityInstanceId(0),generation:a2_battle::SourceGeneration(0),clock:0,part:None,hands:0};
+        view.legal=vec![a2_battle::perception::LegalIntent {instance:source.instance,generation:source.generation,source,ability:AbilityId(0),target:None}].try_into().unwrap();
         view
     }
 

@@ -534,6 +534,7 @@ impl<'a> Goods<'a, '_> {
                 Some(price) => { let _ = writeln!(out, "    stock {:?} price={price}", self.named(&[Kind::Drink], id, &by)); }
                 None => self.notes.push(format!("{by}: its house drink `{id}` has no price, so its tavern does not sell it")),
             }
+            self.notes.push(format!("{by}: its house dish `{}` remains a cooking recipe and town speciality, not vendor stock",town.house_dish));
             close(out);
             open(out, "vendor", &format!("{}-grocer", town.zone));
             word(out, "location", &zone);

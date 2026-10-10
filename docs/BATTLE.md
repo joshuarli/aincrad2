@@ -191,8 +191,12 @@ Stackable combat modifiers (accuracy, evasion, damage dealt and taken) are
 them and logs can explain them.
 
 A world level maps to the sixth attribute, `experience`: a new player has one point,
-and each later level adds four points through the authored `bridge`. Every monster
-uses the same mapping from its world level. Accuracy, evasion, power,
+and each later level adds four points through the authored `bridge`. Monster
+declarations normally use the same mapping from their world level. An explicit
+creature declaration can override that baseline for a stated mechanical constraint:
+the Quarry Seam Mason authors combat experience 18 so a disabled mason remains
+hittable by the level-six reference. Compilation preserves that authored value.
+Accuracy, evasion, power,
 toughness, frame and fleetness each take a term from it, and nobody has any unless a
 setup says so. Five body attributes could not carry the weight levels need (at ten points
 apiece a level's worth of agility moves the action rate by a tenth), and one attribute
@@ -794,6 +798,55 @@ coatings spent, proficiency gains from use, kills and assists, and learned facts
 Contribution accounting (damage shares, assists, last hit, rescues) feeds XP, danger
 and envy rules. Loot and XP remain world-side.
 
+Each carried wound has a monotonic identity scoped to its bearer, so equal wounds on
+one part can receive different care without exchanging their histories. Structural
+damage also retains its own identity and source alongside categorical wounds. The world
+keeps the originating player, boss, encounter monster or environment and the encounter
+receipt separately from the battle's current actor roster. Setup assigns opaque origin
+keys and associates them with current actors when those sources are present. Bleeding
+can therefore retain an absent or dead attacker without crediting whoever occupies
+that attacker's former actor slot. Historic battle event IDs never become causal
+parents in a new encounter log.
+
+Death receipts use that retained source. A delayed wound from player violence also
+keeps its original encounter's authorization and witnesses; a different current
+opponent cannot inherit the blame. Existing marking and killing consequences use
+the original attack context. A witness learns the historical killer only after seeing
+both the original harm and the later death. Synthetic or environmental injuries can
+have no player violence authorization receipt.
+
+Reentry preserves remaining blood and the physiological life state of players, bosses
+and retained guards. An executed body stays dead even when it had blood remaining;
+a downed body stays downed while its rescue window runs. Leaving or surrendering
+an encounter permits a living body to enter a new one as active. No blood recovery
+is inferred from entering another encounter.
+
+Explicit world rest, convalescence or a healing draught can awaken a living downed
+person only when the operation actually increases vitality and the remaining blood,
+head function and body controls permit consciousness. Dead bodies remain terminal.
+Changing maximum vitality, loading a save or entering a fight cannot awaken anyone.
+Awakening consumes the old stabilization window and restores no blood. Native
+in-fight gauge healing still requires the separate rousing effect.
+
+Nerve reprieve durations, native absolute deadlines and exported remaining ticks use
+`u64` internally. This preserves every exact `u32` world-minute × `u32` tick-rate
+product and a native `u32` clock offset without truncating a genuine safety window.
+World minutes and controller protocol fields retain their existing `u32` domains;
+export rounds the remaining native duration up to whole world minutes. A newly
+exported deadline must fit the finite World minute domain; an unrepresentable
+deadline fails explicitly instead of silently shortening the reprieve.
+
+Clotting retains elapsed upkeep time across encounters, including elapsed world time.
+Skin closure controls the bleeding dimension without setting a fracture. Stabilization
+provides a bounded safety window using the packed status duration; its remaining ticks
+survive world saves, and elapsed time consumes the window while an open wound can
+remain untreated. Detached tissue keeps its injury history without active physiology.
+
+Unique world equipment retains its actual holding or stowed mount and visor state.
+Durability follows the item's provenance when equal weapons coexist or a weapon moves
+to another hand. Transfers, drops and destruction retire the previous owner's mount;
+explicit equipment replacement selects the new item through the ordinary equip verb.
+
 - **Healing is slow and structural.** A wound's healing profile is three authored facts:
   `heal-days`, `needs-treatment` and `permanent`. Rest mends bruises and light wounds;
   a broken bone that nobody sets takes twice its days, and set, its days run from the
@@ -1038,8 +1091,8 @@ A fight can be played through the same protocol as everything else. A person who
 carries a `battle` request (their own state exactly, everyone else as they perceive them,
 the blows they can read and what they may do, all by name: a projection of `CombatView`,
 since engine ids mean nothing to a controller and the protocol crate depends on nothing
-of the engine) and the answer is a turn whose action is `battle-move` (an option and an
-optional aim). A turn has exactly one action, and in a fight the move is it. Habit stays
+of the engine) and the answer is a turn whose action is `battle-move` (an option, exact
+ability instance, target and optional aim). A turn has exactly one action, and in a fight the move is it. Habit stays
 the default for every controller, so nobody is asked who did not ask to be: a controller
 that played a hundred days would otherwise answer some thirty questions in each of
 thousands of fights with no way to decline. The rule reads the policy, never the kind of
@@ -1056,7 +1109,7 @@ the world does not need them. A kept fight stores the choices made in it, so a f
 human played is read back and told exactly as it was played. To try it: `worldlab play
 --as <player>`, then `set-policy {"potion_below":400,"retreat_below":300,"tavern_talk":1,
 "share":"open","fights":"by-hand"}`, travel to a field, `hunt 1`, and answer each
-request with `battle-move <option> [aim]`.
+request with `battle-move <option> <source> <target or self> [aim]`.
 
 ### Bosses
 
@@ -1870,6 +1923,6 @@ new observer patterns have executable positive and near-miss fixtures.
 
 The original design above describes the pre-audit model in several places.
 The current executable contracts, carried injury fields, source release policy
-and format versions are documented in [battle/AUTHORING.md](battle/AUTHORING.md#anatomical-and-physical-contracts-battle-format-15).
+and format versions are documented in [battle/AUTHORING.md](battle/AUTHORING.md#anatomical-and-physical-contracts-battle-format-16).
 The audit and its qualification record are [BATTLE-SYSTEM-AUDIT.md](BATTLE-SYSTEM-AUDIT.md)
 and [battle/AUDIT-QUALIFICATION.md](battle/AUDIT-QUALIFICATION.md).

@@ -1294,15 +1294,13 @@ mod tests {
     #[test]
     fn the_shipped_pack_is_whole_but_for_what_is_allowed_by_name() {
         let (have, kept) = every_floor();
-        let checked = check(&shipped(), &have, &kept);
+        let parts=shipped();let checked = check(&parts, &have, &kept);
         assert_eq!(checked.problems, Vec::<String>::new());
-        // The floors' libraries are kept by hand since their labyrinths were shortened: their
-        // books are the cards' and their chests stand where the levels kept put them. The larder
-        // and the waters are kept by hand since cooked food stopped being sold and raw food took
-        // its hazards: their ingredients, fish, dishes and drinks are the cards' too. Nothing
-        // else the pack describes is.
-        let kept_by_hand = [" / book ", " / chest ", " / ingredient ", " / fish ", " / dish ", " / drink "];
-        assert!(!checked.superseded.is_empty() && checked.superseded.iter().all(|card| kept_by_hand.iter().any(|kind| card.contains(kind))), "{:#?}", checked.superseded);
+        // Differences are superseded only for the actual item or chest declarations kept by hand.
+        let held:std::collections::BTreeSet<_>=kept.iter().filter(|(facet,category,_)|facet=="world"&&matches!(category.as_str(),"item"|"chest")).map(|(_,_,name)|crate::cards::hyphenated(name)).collect();
+        let prefixes:Vec<_>=parts.iter().flat_map(|part|part.cards.iter().filter(|card|held.contains(&card.id())).map(|card|format!("{} / {} {}:",part.part,card.kind().name(),card.id()))).collect();
+        assert!(!checked.superseded.is_empty());
+        for difference in &checked.superseded {assert!(prefixes.iter().any(|prefix|difference.starts_with(prefix)),"no manual declaration supports {difference}");}
         // Every allowance is still needed: one that matches nothing has outlived its reason.
         for allowance in ALLOWANCES { assert!(checked.allowed.iter().any(|allowed| allowed.starts_with(allowance.problem)), "nothing needs the allowance for `{}`", allowance.problem); }
         assert_eq!(checked.allowed.len(), ALLOWANCES.len());

@@ -179,7 +179,7 @@ battle {
         proficiency 450
     }
 
-    // The war pick's last word: the spike set, both hands found, and everything driven through
+    // The war pick's last word: the spike set and everything driven through
     // one point. It goes through plate, and it stays there: the pick has to be worked loose
     // before its user can do anything else.
     // Like every weapon's last word it asks for the top of the weapon's skill and is paid for in
@@ -232,8 +232,8 @@ text {
     term "ability" "war-pick-beak-rip" "ripping return"
     term "ability" "war-pick-back-spike" "back-spike return"
     term "ability" "war-pick-false-cock" "false cock" known="False Cock"
-    term "ability" "adamant-breaker" "two-handed spike driven home" known="Adamant Breaker"
-    term "cue" "war-pick-both-hands" "a war pick taken in both hands"
+    term "ability" "adamant-breaker" "spike driven home" known="Adamant Breaker"
+    term "cue" "war-pick-both-hands" "a war pick braced for the drive"
     term "cue" "war-pick-spike-set" "a spike lined up and already coming down"
     verbs "war-pick" family="war-pick" {
         tier 0 "pricked" "skimmed"

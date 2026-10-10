@@ -1,0 +1,1007 @@
+{
+  "schema": 1,
+  "scope": "Event-only battle narration, typed mechanical prose claims and subjective observation checks.",
+  "qualification": "Actual narration records regenerated with the merged iteration CLI against the frozen main96 integration candidate. Focused implementation check transcripts are retained from the prior completion candidate; this metadata pass does not claim a complete CI gate.",
+  "base_revision": "60663210ba4912f16657f346ea64db5e9f42678e",
+  "branch": "work/battle-integration-20261009",
+  "profile": "iteration-test",
+  "battle_pack_format": 16,
+  "narration_pack_format": 15,
+  "layered_battle_fingerprint": "607b9d883a200c141114b71cdb1f7ab5adb486528eee211f73258d6865a6a8f7",
+  "production_battle_fingerprint": "5df9e87f5bfc02a565079c7660efe7d8e03a07a8f2b6e34e16067abb2e5612ad",
+  "checks": [
+    {
+      "scope": "battle-text",
+      "passed": 23,
+      "transcript": ".work/events-claims/battle-text-freeze.log",
+      "sha256": "51479fb45411d4b5ba8a913e3c43b86f88552925afada2763808a6fabdd8d7f4",
+      "candidate": "prior completion source",
+      "profile": "iteration-test"
+    },
+    {
+      "scope": "presentation",
+      "passed": 6,
+      "transcript": ".work/events-claims/presentation-current.log",
+      "sha256": "c8adab96d12162a23d4df337b51fa52a7f63ccd0dc0ba64014eb5576fd84abd9",
+      "candidate": "prior completion source",
+      "profile": "iteration-test"
+    },
+    {
+      "scope": "storylets",
+      "passed": 26,
+      "transcript": ".work/events-claims/storylets-current.log",
+      "sha256": "faa59e8afeb793fbf773fcde8023565d6d6fb2177e912d891c6a8be96688d24c",
+      "candidate": "prior completion source",
+      "profile": "iteration-test"
+    },
+    {
+      "scope": "privacy",
+      "passed": 10,
+      "transcript": ".work/events-claims/leak-current.log",
+      "sha256": "e11a6a6b8a780d035f594e51c2df7beed27dcc938cc24f635b95dab3a98871e4",
+      "candidate": "prior completion source",
+      "profile": "iteration-test"
+    },
+    {
+      "scope": "functional compiler",
+      "passed": 1,
+      "transcript": ".work/events-claims/cardinal-functional-current.log",
+      "sha256": "7cbbde2401ddf1332eaae5f8f4c4c1c41ec85c401efac745a9a5aefce5a918cb",
+      "artifact": "Existing Cardinal artifact reused for unchanged text compiler source; sibling final compiler rebuild also queues these exact filters.",
+      "candidate": "prior completion source",
+      "profile": "iteration-test"
+    },
+    {
+      "scope": "shipping compiler",
+      "passed": 1,
+      "transcript": ".work/events-claims/cardinal-shipping-current.log",
+      "sha256": "e3215b8ffd0c9f72e294ca19c202a9f378885b024ca8f74db74c61f48c677bd0",
+      "artifact": "Existing Cardinal artifact reused for unchanged text compiler source; sibling final compiler rebuild also queues these exact filters.",
+      "candidate": "prior completion source",
+      "profile": "iteration-test"
+    },
+    {
+      "scope": "owned subjective protocol projection",
+      "passed": 1,
+      "transcript": ".work/events-claims/projection-final.log",
+      "sha256": "f14924228355b06e2e6cfa035e9269a642dfaa5b48beaac6d087ebf5d63639ee",
+      "candidate": "prior completion source",
+      "profile": "iteration-test"
+    }
+  ],
+  "cases": [
+    {
+      "scenario": "audit-two-headed-drake-heads",
+      "seed": 1,
+      "cell": 0,
+      "recorder": "Log",
+      "participant": 4,
+      "subject": 6,
+      "duration": 150,
+      "stalled": false,
+      "audiences": [
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6
+        ],
+        [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      ],
+      "state_digest": "a53a8e04393bf6f267f9a942e7088d144d255fe1ceeb169699b24a42991bdf2c",
+      "log_digest": "cdeacd3698730340d62990db8379b3b9bd8b92ae1b7aed624c3e4fca67374ab8",
+      "events": [
+        {
+          "id": 622,
+          "tick": 106,
+          "cause": null,
+          "kind": {
+            "ActionStarted": {
+              "actor": 6,
+              "ability": 573,
+              "target": 0,
+              "aim": null,
+              "source": {
+                "instance": 0,
+                "generation": 0,
+                "clock": 1,
+                "part": 2,
+                "hands": 0
+              }
+            }
+          }
+        },
+        {
+          "id": 624,
+          "tick": 106,
+          "cause": 622,
+          "kind": {
+            "ActionIntentObserved": {
+              "observer": 0,
+              "source": 6,
+              "cue": 742,
+              "specificity": 1,
+              "ability": null,
+              "eta": null,
+              "detail": null,
+              "started": 622
+            }
+          }
+        },
+        {
+          "id": 630,
+          "tick": 106,
+          "cause": null,
+          "kind": {
+            "ActionStarted": {
+              "actor": 6,
+              "ability": 573,
+              "target": 0,
+              "aim": null,
+              "source": {
+                "instance": 1,
+                "generation": 0,
+                "clock": 2,
+                "part": 4,
+                "hands": 0
+              }
+            }
+          }
+        },
+        {
+          "id": 633,
+          "tick": 106,
+          "cause": 630,
+          "kind": {
+            "ActionIntentObserved": {
+              "observer": 1,
+              "source": 6,
+              "cue": 742,
+              "specificity": 1,
+              "ability": null,
+              "eta": null,
+              "detail": null,
+              "started": 630
+            }
+          }
+        },
+        {
+          "id": 636,
+          "tick": 106,
+          "cause": 630,
+          "kind": {
+            "ActionIntentObserved": {
+              "observer": 4,
+              "source": 6,
+              "cue": 742,
+              "specificity": 1,
+              "ability": null,
+              "eta": null,
+              "detail": null,
+              "started": 630
+            }
+          }
+        },
+        {
+          "id": 678,
+          "tick": 110,
+          "cause": 677,
+          "kind": {
+            "PartConditionChanged": {
+              "actor": 6,
+              "part": 2,
+              "from": "Wounded",
+              "to": "Crippled"
+            }
+          }
+        },
+        {
+          "id": 702,
+          "tick": 110,
+          "cause": null,
+          "kind": {
+            "AnatomyChanged": {
+              "actor": 6,
+              "live_heads": 2,
+              "working_heads": 1,
+              "live_eyes": 2,
+              "working_eyes": 2,
+              "sight": true
+            }
+          }
+        },
+        {
+          "id": 703,
+          "tick": 110,
+          "cause": null,
+          "kind": {
+            "AnatomyObserved": {
+              "audience": {
+                "Set": 0
+              },
+              "actor": 6,
+              "live_heads": 2,
+              "working_heads": null,
+              "live_eyes": 2,
+              "working_eyes": null,
+              "sight": null
+            }
+          }
+        },
+        {
+          "id": 704,
+          "tick": 110,
+          "cause": null,
+          "kind": {
+            "AnatomyObserved": {
+              "audience": {
+                "One": 6
+              },
+              "actor": 6,
+              "live_heads": 2,
+              "working_heads": 1,
+              "live_eyes": 2,
+              "working_eyes": 2,
+              "sight": true
+            }
+          }
+        },
+        {
+          "id": 705,
+          "tick": 110,
+          "cause": 678,
+          "kind": {
+            "ActionInterrupted": {
+              "actor": 6,
+              "ability": 573,
+              "by": null,
+              "refund": false,
+              "source": {
+                "instance": 0,
+                "generation": 0,
+                "clock": 1,
+                "part": 2,
+                "hands": 0
+              },
+              "started": 622,
+              "reason": "SourceLost"
+            }
+          }
+        },
+        {
+          "id": 713,
+          "tick": 110,
+          "cause": 711,
+          "kind": {
+            "StatusApplied": {
+              "actor": 6,
+              "status": 19,
+              "stacks": 1,
+              "by": null,
+              "scope": "Body",
+              "until": 0
+            }
+          }
+        },
+        {
+          "id": 714,
+          "tick": 110,
+          "cause": 713,
+          "kind": {
+            "ActionInterrupted": {
+              "actor": 6,
+              "ability": 573,
+              "by": null,
+              "refund": false,
+              "source": {
+                "instance": 1,
+                "generation": 0,
+                "clock": 2,
+                "part": 4,
+                "hands": 0
+              },
+              "started": 630,
+              "reason": {
+                "Control": "Body"
+              }
+            }
+          }
+        },
+        {
+          "id": 715,
+          "tick": 110,
+          "cause": null,
+          "kind": {
+            "AnatomyChanged": {
+              "actor": 6,
+              "live_heads": 2,
+              "working_heads": 0,
+              "live_eyes": 2,
+              "working_eyes": 0,
+              "sight": false
+            }
+          }
+        },
+        {
+          "id": 716,
+          "tick": 110,
+          "cause": null,
+          "kind": {
+            "AnatomyObserved": {
+              "audience": {
+                "Set": 1
+              },
+              "actor": 6,
+              "live_heads": 2,
+              "working_heads": null,
+              "live_eyes": 2,
+              "working_eyes": null,
+              "sight": null
+            }
+          }
+        },
+        {
+          "id": 717,
+          "tick": 110,
+          "cause": null,
+          "kind": {
+            "AnatomyObserved": {
+              "audience": {
+                "One": 6
+              },
+              "actor": 6,
+              "live_heads": 2,
+              "working_heads": 0,
+              "live_eyes": 2,
+              "working_eyes": 0,
+              "sight": false
+            }
+          }
+        },
+        {
+          "id": 964,
+          "tick": 150,
+          "cause": null,
+          "kind": {
+            "AnatomyChanged": {
+              "actor": 6,
+              "live_heads": 2,
+              "working_heads": 1,
+              "live_eyes": 2,
+              "working_eyes": 2,
+              "sight": true
+            }
+          }
+        },
+        {
+          "id": 985,
+          "tick": 150,
+          "cause": null,
+          "kind": {
+            "AnatomyChanged": {
+              "actor": 6,
+              "live_heads": 2,
+              "working_heads": 0,
+              "live_eyes": 2,
+              "working_eyes": 0,
+              "sight": false
+            }
+          }
+        },
+        {
+          "id": 1005,
+          "tick": 150,
+          "cause": 992,
+          "kind": {
+            "Died": {
+              "actor": 6,
+              "by": 1
+            }
+          }
+        }
+      ],
+      "excerpts": [
+        {
+          "viewpoint": "participant",
+          "participant": 4,
+          "text": "The two headed drake's bite never landed.",
+          "evidence": [
+            705
+          ],
+          "transcript": ".work/events-claims/drake-heads-merged-participant.txt",
+          "sha256": "830c35cc325a4ab1f2915a353c3226843e942162c11d77d89d167956c57d88e0"
+        },
+        {
+          "viewpoint": "omniscient",
+          "participant": null,
+          "text": "The two headed drake's left head could not finish its bite.",
+          "evidence": [
+            705
+          ],
+          "transcript": ".work/events-claims/drake-heads-merged-omniscient.txt",
+          "sha256": "cbc35ae9693ff8a58e00226a9d8a10f41f5bb3d0fb7abdd46d1ef61c1cb66a3e"
+        },
+        {
+          "viewpoint": "omniscient",
+          "participant": null,
+          "text": "The two headed drake had two heads and two eyes left; one head and two eyes still worked.",
+          "evidence": [
+            702
+          ],
+          "transcript": ".work/events-claims/drake-heads-merged-omniscient.txt",
+          "sha256": "cbc35ae9693ff8a58e00226a9d8a10f41f5bb3d0fb7abdd46d1ef61c1cb66a3e"
+        },
+        {
+          "viewpoint": "omniscient",
+          "participant": null,
+          "text": "The two headed drake had two heads and two eyes left; one head and two eyes still worked.",
+          "evidence": [
+            964
+          ],
+          "transcript": ".work/events-claims/drake-heads-merged-omniscient.txt",
+          "sha256": "cbc35ae9693ff8a58e00226a9d8a10f41f5bb3d0fb7abdd46d1ef61c1cb66a3e"
+        }
+      ],
+      "raw_record_transcript": ".work/events-claims/drake-heads-merged-events.txt",
+      "raw_record_sha256": "0cccfa62f7ddb4ea226d030ebe4296344c1c440b3f1c4b770dac9cbb793ef7e0"
+    },
+    {
+      "scenario": "audit-two-headed-drake-eyes",
+      "seed": 1,
+      "cell": 0,
+      "recorder": "Log",
+      "participant": 0,
+      "subject": 3,
+      "duration": 168,
+      "stalled": false,
+      "audiences": [
+        [
+          0,
+          1,
+          2,
+          3
+        ],
+        [
+          0,
+          1,
+          2
+        ]
+      ],
+      "state_digest": "0bd2e69d4616068c0ac498a06d6354657c6a5e90dc5a32748c5820705107e8cb",
+      "log_digest": "7a2878f0a79cf95412eacc0a46df55511fe6f90a64c5c40822d5f23ef088aa02",
+      "events": [
+        {
+          "id": 90,
+          "tick": 30,
+          "cause": 89,
+          "kind": {
+            "DamageApplied": {
+              "target": 3,
+              "by": 0,
+              "part": 5,
+              "channel": 0,
+              "amount": 21,
+              "vitality": 0
+            }
+          }
+        },
+        {
+          "id": 98,
+          "tick": 30,
+          "cause": 97,
+          "kind": {
+            "DamageApplied": {
+              "target": 3,
+              "by": 1,
+              "part": 5,
+              "channel": 0,
+              "amount": 21,
+              "vitality": 0
+            }
+          }
+        },
+        {
+          "id": 110,
+          "tick": 30,
+          "cause": null,
+          "kind": {
+            "AnatomyChanged": {
+              "actor": 3,
+              "live_heads": 2,
+              "working_heads": 2,
+              "live_eyes": 2,
+              "working_eyes": 1,
+              "sight": true
+            }
+          }
+        },
+        {
+          "id": 118,
+          "tick": 30,
+          "cause": 117,
+          "kind": {
+            "DamageApplied": {
+              "target": 3,
+              "by": 2,
+              "part": 5,
+              "channel": 0,
+              "amount": 21,
+              "vitality": 0
+            }
+          }
+        },
+        {
+          "id": 121,
+          "tick": 30,
+          "cause": 120,
+          "kind": {
+            "PartDestroyed": {
+              "actor": 3,
+              "part": 5,
+              "by": 2
+            }
+          }
+        },
+        {
+          "id": 122,
+          "tick": 30,
+          "cause": null,
+          "kind": {
+            "AnatomyChanged": {
+              "actor": 3,
+              "live_heads": 2,
+              "working_heads": 2,
+              "live_eyes": 1,
+              "working_eyes": 1,
+              "sight": true
+            }
+          }
+        },
+        {
+          "id": 123,
+          "tick": 30,
+          "cause": null,
+          "kind": {
+            "AnatomyObserved": {
+              "audience": {
+                "Set": 0
+              },
+              "actor": 3,
+              "live_heads": 2,
+              "working_heads": null,
+              "live_eyes": 1,
+              "working_eyes": null,
+              "sight": null
+            }
+          }
+        },
+        {
+          "id": 124,
+          "tick": 30,
+          "cause": null,
+          "kind": {
+            "AnatomyObserved": {
+              "audience": {
+                "One": 3
+              },
+              "actor": 3,
+              "live_heads": 2,
+              "working_heads": 2,
+              "live_eyes": 1,
+              "working_eyes": 1,
+              "sight": true
+            }
+          }
+        },
+        {
+          "id": 311,
+          "tick": 70,
+          "cause": 302,
+          "kind": {
+            "PartDestroyed": {
+              "actor": 3,
+              "part": 6,
+              "by": 1
+            }
+          }
+        },
+        {
+          "id": 312,
+          "tick": 70,
+          "cause": null,
+          "kind": {
+            "AnatomyChanged": {
+              "actor": 3,
+              "live_heads": 2,
+              "working_heads": 2,
+              "live_eyes": 0,
+              "working_eyes": 0,
+              "sight": false
+            }
+          }
+        },
+        {
+          "id": 313,
+          "tick": 70,
+          "cause": null,
+          "kind": {
+            "AnatomyObserved": {
+              "audience": {
+                "Set": 1
+              },
+              "actor": 3,
+              "live_heads": 2,
+              "working_heads": null,
+              "live_eyes": 0,
+              "working_eyes": null,
+              "sight": null
+            }
+          }
+        },
+        {
+          "id": 314,
+          "tick": 70,
+          "cause": null,
+          "kind": {
+            "AnatomyObserved": {
+              "audience": {
+                "One": 3
+              },
+              "actor": 3,
+              "live_heads": 2,
+              "working_heads": 2,
+              "live_eyes": 0,
+              "working_eyes": 0,
+              "sight": false
+            }
+          }
+        },
+        {
+          "id": 687,
+          "tick": 168,
+          "cause": null,
+          "kind": {
+            "AnatomyChanged": {
+              "actor": 3,
+              "live_heads": 2,
+              "working_heads": 0,
+              "live_eyes": 0,
+              "working_eyes": 0,
+              "sight": false
+            }
+          }
+        },
+        {
+          "id": 688,
+          "tick": 168,
+          "cause": null,
+          "kind": {
+            "AnatomyObserved": {
+              "audience": {
+                "Set": 1
+              },
+              "actor": 3,
+              "live_heads": 2,
+              "working_heads": 0,
+              "live_eyes": 0,
+              "working_eyes": 0,
+              "sight": false
+            }
+          }
+        },
+        {
+          "id": 689,
+          "tick": 168,
+          "cause": null,
+          "kind": {
+            "AnatomyObserved": {
+              "audience": {
+                "One": 3
+              },
+              "actor": 3,
+              "live_heads": 2,
+              "working_heads": 0,
+              "live_eyes": 0,
+              "working_eyes": 0,
+              "sight": false
+            }
+          }
+        }
+      ],
+      "excerpts": [
+        {
+          "viewpoint": "participant",
+          "participant": 0,
+          "text": "The two headed drake had two heads and one eye still attached.",
+          "evidence": [
+            123
+          ],
+          "transcript": ".work/events-claims/drake-eyes-merged-participant.txt",
+          "sha256": "1354322469f44e002d4138fcfc49dc4c884176e1dbdcb150d72af01994c208e3"
+        },
+        {
+          "viewpoint": "participant",
+          "participant": 0,
+          "text": "The two headed drake had two heads and no eyes still attached.",
+          "evidence": [
+            313
+          ],
+          "transcript": ".work/events-claims/drake-eyes-merged-participant.txt",
+          "sha256": "1354322469f44e002d4138fcfc49dc4c884176e1dbdcb150d72af01994c208e3"
+        },
+        {
+          "viewpoint": "omniscient",
+          "participant": null,
+          "text": "The two headed drake could not see.",
+          "evidence": [
+            312
+          ],
+          "transcript": ".work/events-claims/drake-eyes-merged-omniscient.txt",
+          "sha256": "1724f29b082637601e3bc3405ebace7cf29ab6912cb90be77e1f4cdfbe075658"
+        }
+      ],
+      "raw_record_transcript": ".work/events-claims/drake-eyes-merged-events.txt",
+      "raw_record_sha256": "e7b241d324fe0bf4f78da4af02d380472802d364a7cb16a8c08022403299bc67"
+    },
+    {
+      "native_fixture": "a_witness_can_report_through_an_ordinary_offer_and_submission_without_repaying_news_or_tide",
+      "qualification": "Actual emitted native fixture with explicit dossier role names, not a production balance example. The immutable source packet was replayed through the previously qualified narrator artifact; its report-reader source hashes are unchanged in the merged candidate.",
+      "seed": 7,
+      "recorder": "Log",
+      "audiences": [
+        [
+          0,
+          1,
+          2
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          0,
+          3
+        ]
+      ],
+      "events": [
+        {
+          "cause": 0,
+          "id": 15,
+          "kind": {
+            "Died": {
+              "actor": 1,
+              "by": null
+            }
+          },
+          "tick": 0
+        },
+        {
+          "cause": 24,
+          "id": 26,
+          "kind": {
+            "DefeatReported": {
+              "actor": 0,
+              "audience": {
+                "Set": 2
+              },
+              "confidence": 255,
+              "defeat": 15,
+              "defeated": 1
+            }
+          },
+          "tick": 0
+        },
+        {
+          "cause": 26,
+          "id": 27,
+          "kind": {
+            "FactLearned": {
+              "actor": 3,
+              "fact": 0,
+              "overturned": null,
+              "subject": {
+                "Actor": 1
+              },
+              "value": 1
+            }
+          },
+          "tick": 0
+        },
+        {
+          "cause": 26,
+          "id": 28,
+          "kind": {
+            "GaugeChanged": {
+              "actor": 3,
+              "from": 500,
+              "gauge": 1,
+              "to": 550
+            }
+          },
+          "tick": 0
+        }
+      ],
+      "excerpts": [
+        {
+          "evidence": [
+            15,
+            26
+          ],
+          "text": "Witness reported the fall of Boss.",
+          "viewpoint": "omniscient"
+        },
+        {
+          "evidence": [
+            15,
+            26
+          ],
+          "text": "Witness reported the fall of Boss.",
+          "viewpoint": "sender"
+        },
+        {
+          "evidence": [
+            15,
+            26
+          ],
+          "text": "Witness reported the fall of Boss.",
+          "viewpoint": "listener"
+        },
+        {
+          "evidence": null,
+          "text": null,
+          "viewpoint": "excluded-guard"
+        }
+      ],
+      "raw_record_json": ".work/events-claims/actual-report-current.json",
+      "raw_record_sha256": "e2050e1fb3be550b17bc5f99f1eed9bf5d99eda02dcceccd8978190a1342a774",
+      "source_packet": "/home/josh/d/aincrad2/.work/battle-completion/actual-report-fixture.postcard",
+      "source_packet_sha256": "65536018060b861672cd66903516da28ea007d3ed4596084b5be40386b4d0945"
+    }
+  ],
+  "repairs": [
+    {
+      "cause": "A zero vitality share does not mean no structural harm.",
+      "change": "Neutral hit wording replaced no-harm/cost-nothing variants; finite-eye fixture requires positive structural damage and zero vitality plus supported inventory prose.",
+      "evidence": "finite_eye_damage_is_harmful_without_vitality_loss_and_foreign_sight_stays_unknown"
+    },
+    {
+      "cause": "A crippled head can coexist with two working eyes and sight=true.",
+      "change": "Removed four unsupported vision/eye-bleeding variants; direct could-not/no-longer-see wording requires typed blindness evidence.",
+      "evidence": "Head event702 and functional compiler fixture"
+    },
+    {
+      "cause": "The head fixture also applies independent Body control.",
+      "change": "Corrected the unsupported head2-restart assertion to check distinct committed startup and Control(Body), retaining source-loss and untargeted near-miss checks.",
+      "evidence": "focused_head_failure_cancels_its_source_and_untargeted_twin_lacks_that_change"
+    },
+    {
+      "cause": "Temporal actor/time matching joined an observation of startup630 to interruption of startup622.",
+      "change": "Require exact startup identity for a cue supporting an interruption or strike.",
+      "red_transcript": ".work/events-claims/storylet-identity-before.log",
+      "evidence": "a_telegraph_is_punished_when_whoever_read_it_interrupts_it_in_time"
+    },
+    {
+      "cause": "Participant hunter5 cited another actor private cue reading.",
+      "change": "Participant storylets reject foreign ActionIntentObserved and FactLearned evidence; own and omniscient positive cases remain.",
+      "red_transcript": ".work/events-claims/storylet-privacy-before.log",
+      "evidence": "private_reading_storylets_are_only_told_to_the_reader"
+    },
+    {
+      "cause": "Opening truth does not record which foreign carried injury a viewer perceived.",
+      "change": "Foreign EnteredHurt is suppressed; exact own injuries and omniscient records remain, for both visible and covered eye cases.",
+      "evidence": "participants_do_not_recover_foreign_carried_eye_injuries_from_opening_setup"
+    },
+    {
+      "cause": "Public cohort identifiers can change without changing one viewer knowledge.",
+      "change": "Compare prior anatomy by viewer membership and preserve exact own function independently of public cohort facts.",
+      "evidence": "shared_audiences_compare_each_viewers_history_and_preserve_private_own_function"
+    },
+    {
+      "cause": "Stowed inventory shifts a foreign actor private stable ability ordinal without changing its visible startup.",
+      "change": "ObservedActionSource carries physical clock/part/hands only; SourceDetail keeps exact own/omniscient identity distinct.",
+      "evidence": "a_stowed_weapon_does_not_reveal_private_source_ordinals_in_a_visible_startup",
+      "red_transcript": ".work/events-claims/ordinal-source-before.log",
+      "green_transcript": ".work/events-claims/ordinal-source-current.log"
+    },
+    {
+      "cause": "A vague cue exposed which covered independent head supplied it through its outer clock.",
+      "change": "TrackedIntent retains exact clock inside the engine; public native/protocol clocks are optional and available only for visible source posture.",
+      "evidence": "a_concealed_source_clock_is_not_part_of_a_vague_cue",
+      "red_transcript": ".work/events-claims/clock-source-before.log",
+      "green_transcript": ".work/events-claims/clock-source-current.log"
+    },
+    {
+      "cause": "Report beat children included another listener private fact and exact morale gauge in sentence evidence.",
+      "change": "The report sentence cites only the actual Died receipt and public DefeatReported event; audience membership controls telling.",
+      "evidence": "defeat_reports_use_the_exact_receipt_and_only_reach_the_recorded_audience",
+      "red_transcript": ".work/events-claims/report-evidence-before.log",
+      "green_transcript": ".work/events-claims/battle-text-current.log"
+    }
+  ],
+  "source_sha256": {
+    "crates/battle/src/record.rs": "e9389c6eb5934fff3e5fe80b4445042f17a04a8d0d1e6dadda873ab3e716bc4f",
+    "crates/battle-text/src/reading.rs": "d51a161ab49d8e911443459af4befd81001543cc54c756344d75d4f4a2d3b877",
+    "crates/battle-text/src/narrate.rs": "1a9ce44f37c0c1014e8b918ad6ef52c182f140582a69978b27a221b7640db5a0",
+    "crates/battle-text/src/storylet.rs": "25f6d947b28fc899a7d87cd6446a915096b721f21b8f945840df98e468291224",
+    "crates/battle-text/src/pack.rs": "7101438bd1199e8998cc12fb5c853182d9b0d1cf164a6246df759715294b992c",
+    "crates/cardinal/src/battle/text.rs": "a6776627df11c41a2232e181285bedd0e585649346d82c56ee3986f0f581288a",
+    "crates/cardinal/src/battle/text_claims.rs": "e869f05423140afc2ad2df0b77fc224001b230fb01885449175bd14225a418c7",
+    "crates/battlelab/src/presentation_tests.rs": "51be531994e6903ff34cc27be72ba862f8212530b790080cc8cc68d56e12648b",
+    "crates/battlelab/src/leak.rs": "dcd2b5caaee1d7790c253580e648d6d041028198d62f4d03440dbd8a60895891",
+    "crates/battlelab/src/storylet_tests.rs": "6b53cb2e76ebe9d21b092b751d125ce6c73828dd5b3e576a6327cd3e5cdf4124",
+    "content/rules/text/consequences.kdl": "9ad2774d3e18a63ef9ab3342e4aa0f84f6a1142f3389ee57fa2aff323b42bcb6",
+    "content/rules/text/storylets.kdl": "89cae6dcbf7c78867f1f06ee5903a946b83550433064c68c4dbd268c26d67f49",
+    "content/rules/text/strikes.kdl": "1cecb0d5eda40f931bd42f4274ef26142b6c8b1dee2b3c74d1a0f5440fc408ee",
+    "tests/battle/scenarios/anatomy.kdl": "766fb0f5aa3d5aef9c7eced92f98e876b465c7dace8af32865c76d6a46ddfd51",
+    "crates/battle/src/perception.rs": "adfa43530275905ee56e325a89e981041f06b059fe3be53d0e5fa383d66491af",
+    "crates/battle/src/effects.rs": "6772a3796074effd3e656ff80b61a896ac3776940844dfa8f38cc62c1e7075cc",
+    "crates/battle/src/state.rs": "8ed738d3ab74b973879b86c8cdb866b4cd4cc84f153082e3ba436f188a22e156",
+    "crates/protocol/src/observation.rs": "e4fa7dc9d299bd6fabe1481293342f2103105d71a97f087eb72aafc67cbda3f8",
+    "crates/sim/src/observation.rs": "6f526ebdefa39d9b8ddaaa196531e84e008bdfe392ccf8a49f66306045555004",
+    "crates/battle/src/tide_tests.rs": "738faa73d41627102fd6f044a3d15e3699f4711b61d50d48064ce3c6643b5472",
+    "crates/battle/src/engine.rs": "279d68856e247257af0047e9616bb271f448f1df3b74b2d4f0e6c52c0026ccb9",
+    "crates/battle/src/stats.rs": "4d6bd4e78f9a623e734f1c434cf8965fd67b76dbbe4f3b0245efdf2dbf977b48",
+    "crates/battle/src/pipeline.rs": "6dd7a4698c4fce62ad38383320c8ef6190fd71eb6bebab704e8095db41e57d2b",
+    "content/rules/battle/rules.kdl": "4688fa7c28626cf4d96372fea2342a346afa31003b56ab1b3c019813774f15fc",
+    "content/rules/battle/actions.kdl": "d9b5557fb1cf93d3dba9319b7af4c74be5d1b61f2ac528a522f9f176237b1bce",
+    "content/rules/battle/people.kdl": "196744df90d6be7481a7eb1f30fd8987e67a88eceda173477512d40a3dbffa22"
+  },
+  "freeze_inputs": {
+    "cli": "/home/josh/d/aincrad2/target/iteration/battlelab",
+    "cli_sha256": "ca2f6b13b2887f098609afdb25f2a79c9cb89209e3b1e12d0df63d5510148324",
+    "layered_inventory": ".work/events-claims/layered-inventory-merged.json",
+    "layered_inventory_sha256": "b76664cbc8a94901e8999f1674788c54b9e14150676ca155e4d9b66fcf24631c",
+    "actual_report_decoder": ".work/events-claims/archive-narration.rs",
+    "actual_report_decoder_sha256": "3e9f81e8d2f7d84595123df0cb4b9e9db0fd23d0c90ef99b9ab7016f36955f52",
+    "actual_report_proof_transcript": ".work/events-claims/archive-merged.log",
+    "native_admission_producer": [
+      "crates/battle/src/engine.rs",
+      "crates/battle/src/stats.rs"
+    ],
+    "cli_profile": "iteration"
+  },
+  "prior_candidate": {
+    "base_revision": "898521c03b201d73004c5d9cadbef4e8da273f88",
+    "branch": "work/battle-completion-20261009",
+    "production_battle_fingerprint": "157672b155eafc59d08e041fab9d3311f401b4e3d04d812ff7f6e824a435bb7e",
+    "layered_battle_fingerprint": "cf53d89e35920f74e00c32f0298e393fd31682dbc0d8db3c1a9a2baef1b3388d",
+    "source_sha256": {
+      "crates/battle/src/record.rs": "e9389c6eb5934fff3e5fe80b4445042f17a04a8d0d1e6dadda873ab3e716bc4f",
+      "crates/battle-text/src/reading.rs": "d51a161ab49d8e911443459af4befd81001543cc54c756344d75d4f4a2d3b877",
+      "crates/battle-text/src/narrate.rs": "1a9ce44f37c0c1014e8b918ad6ef52c182f140582a69978b27a221b7640db5a0",
+      "crates/battle-text/src/storylet.rs": "25f6d947b28fc899a7d87cd6446a915096b721f21b8f945840df98e468291224",
+      "crates/battle-text/src/pack.rs": "7101438bd1199e8998cc12fb5c853182d9b0d1cf164a6246df759715294b992c",
+      "crates/cardinal/src/battle/text.rs": "a6776627df11c41a2232e181285bedd0e585649346d82c56ee3986f0f581288a",
+      "crates/cardinal/src/battle/text_claims.rs": "e869f05423140afc2ad2df0b77fc224001b230fb01885449175bd14225a418c7",
+      "crates/battlelab/src/presentation_tests.rs": "51be531994e6903ff34cc27be72ba862f8212530b790080cc8cc68d56e12648b",
+      "crates/battlelab/src/leak.rs": "dcd2b5caaee1d7790c253580e648d6d041028198d62f4d03440dbd8a60895891",
+      "crates/battlelab/src/storylet_tests.rs": "6b53cb2e76ebe9d21b092b751d125ce6c73828dd5b3e576a6327cd3e5cdf4124",
+      "content/rules/text/consequences.kdl": "9ad2774d3e18a63ef9ab3342e4aa0f84f6a1142f3389ee57fa2aff323b42bcb6",
+      "content/rules/text/storylets.kdl": "89cae6dcbf7c78867f1f06ee5903a946b83550433064c68c4dbd268c26d67f49",
+      "content/rules/text/strikes.kdl": "1cecb0d5eda40f931bd42f4274ef26142b6c8b1dee2b3c74d1a0f5440fc408ee",
+      "tests/battle/scenarios/anatomy.kdl": "766fb0f5aa3d5aef9c7eced92f98e876b465c7dace8af32865c76d6a46ddfd51",
+      "crates/battle/src/perception.rs": "adfa43530275905ee56e325a89e981041f06b059fe3be53d0e5fa383d66491af",
+      "crates/battle/src/effects.rs": "6772a3796074effd3e656ff80b61a896ac3776940844dfa8f38cc62c1e7075cc",
+      "crates/battle/src/state.rs": "8ed738d3ab74b973879b86c8cdb866b4cd4cc84f153082e3ba436f188a22e156",
+      "crates/protocol/src/observation.rs": "e4fa7dc9d299bd6fabe1481293342f2103105d71a97f087eb72aafc67cbda3f8",
+      "crates/sim/src/observation.rs": "6f526ebdefa39d9b8ddaaa196531e84e008bdfe392ccf8a49f66306045555004",
+      "crates/battle/src/tide_tests.rs": "738faa73d41627102fd6f044a3d15e3699f4711b61d50d48064ce3c6643b5472",
+      "crates/battle/src/engine.rs": "279d68856e247257af0047e9616bb271f448f1df3b74b2d4f0e6c52c0026ccb9",
+      "crates/battle/src/stats.rs": "4d6bd4e78f9a623e734f1c434cf8965fd67b76dbbe4f3b0245efdf2dbf977b48",
+      "crates/battle/src/pipeline.rs": "6dd7a4698c4fce62ad38383320c8ef6190fd71eb6bebab704e8095db41e57d2b",
+      "content/rules/battle/rules.kdl": "4688fa7c28626cf4d96372fea2342a346afa31003b56ab1b3c019813774f15fc",
+      "content/rules/battle/actions.kdl": "d9b5557fb1cf93d3dba9319b7af4c74be5d1b61f2ac528a522f9f176237b1bce",
+      "content/rules/battle/people.kdl": "196744df90d6be7481a7eb1f30fd8987e67a88eceda173477512d40a3dbffa22"
+    }
+  }
+}

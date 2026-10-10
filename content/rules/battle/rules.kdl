@@ -205,6 +205,7 @@ core {
     grip "grip"
     mobility "mobility"
     signature "signature"
+    defeat "decisive-defeat"
     resists "resists"
 }
 
@@ -424,6 +425,8 @@ gauge "morale" {
 }
 
 fact "signature" salience=20
+
+fact "decisive-defeat" salience=40
 
 // Whether a kind of opponent accepts a surrender.
 fact "takes-prisoners" salience=30

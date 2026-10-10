@@ -13,7 +13,7 @@ pub enum ViolenceKind {Duel {promise:CommitmentId,terms:DuelTerms,public:bool},A
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
 pub struct PendingViolence {pub battle:crate::bridge::players::PlayerBattle,pub groups:[Option<GroupId>;2],pub kind:ViolenceKind,pub witnesses:Vec<PlayerId>,pub event_start:u32}
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
-pub struct ViolenceRecord {pub fight:FightId,pub time:SimTime,pub pair:[PlayerId;2],pub kind:ViolenceKind,pub winner:Option<PlayerId>,pub dead:[bool;2],pub harmed:[bool;2],pub witnesses:Vec<PlayerId>,pub event:EventId}
+pub struct ViolenceRecord {pub episode:EpisodeId,pub killers:[Option<PlayerId>;2],pub fight:FightId,pub time:SimTime,pub pair:[PlayerId;2],pub kind:ViolenceKind,pub winner:Option<PlayerId>,pub dead:[bool;2],pub harmed:[bool;2],pub witnesses:Vec<PlayerId>,pub event:EventId}
 #[derive(Clone,PartialEq,Eq,Debug,Default,Serialize,Deserialize)]
 pub struct ViolenceState {pub fights:Vec<ViolenceRecord>,pub pending:Option<PendingViolence>,pub guilt:Vec<PlayerId>,pub strikes:Vec<(PlayerId,PlayerId,EventId)>,#[serde(skip)] resolving:bool}
 
@@ -144,7 +144,7 @@ impl World {
         // authorize another strike only after both bodies and receipts are final.
         assert!(!self.violence.resolving,"player fights settle without recursive violence");self.violence.resolving=true;
         let mark=match pending.kind {ViolenceKind::Attack {attacker,exempt,..}=>Some((attacker,exempt)),_=>None};
-        let Some(fight)=self.resolve_player_battle(&pending.battle,mark) else {self.violence.pending=Some(pending);self.violence.resolving=false;return;};
+        let Some(fight)=self.resolve_player_battle(&pending.battle,mark,&pending.witnesses) else {self.violence.pending=Some(pending);self.violence.resolving=false;return;};
         let event_start=usize::try_from(pending.event_start).expect("event index fits");
         let location=pending.battle.location;
         let event=match pending.kind {
@@ -157,7 +157,7 @@ impl World {
                     self.duel_deed(event,winner,loser,terms,public,&pending.witnesses);
                     let righteous=self.players[loser.index()].renown.mark!=Mark::Clear||self.players[loser.index()].renown.karma<self.content.violence.kill_ceiling;
                     if righteous {self.players[winner.index()].renown.karma=self.players[winner.index()].renown.karma.saturating_add(self.content.violence.righteousness_karma).min(self.players[winner.index()].renown.ceiling);}
-                    if fight.dead.iter().any(|dead|*dead) {self.killing_cost(winner,loser,event,true,righteous,&pending.witnesses);}
+                    let loser_slot=usize::from(loser!=fight.pair[0]);if fight.dead[loser_slot]&&fight.killers[loser_slot]==Some(winner)&&fight.death_origins[loser_slot].is_some_and(|origin|origin.episode==pending.battle.episode&&origin.index==0) {self.killing_cost(winner,loser,event,true,righteous,&pending.witnesses);}
                     if loser==challenger&&public {self.record(Receipt::DuelLost {challenger,opponent,promise},location);}
                 }
                 for index in 0..commitment.obligations.len() {self.terminal_obligation(promise,index,OStatus::Met);}
@@ -175,7 +175,7 @@ impl World {
                     self.harm_strain(attacker,self.content.violence.harm_strain,event);
                 }
                 for (slot,&victim) in fight.pair.iter().enumerate() {if fight.dead[slot] {
-                    let killer=fight.pair[1-slot];
+                    let Some(killer)=fight.killers[slot].filter(|killer|fight.pair.contains(killer)&&fight.death_origins[slot].is_some_and(|origin|origin.episode==pending.battle.episode&&origin.index==0)) else {continue;};
                     let kill_situation=if killer==attacker {situation} else {AttackSituation::Defense};
                     let kill=self.record_with_causes(Receipt::KilledPlayer {killer,victim,situation:kill_situation.value()},location,Some(Vec::new()),vec![Reason {reference:ReasonRef::Event(event),weight:1000}],None);
                     let protected=killer!=attacker||exempt;
@@ -188,9 +188,33 @@ impl World {
             },
         };
         if let Some(record)=self.fights.iter_mut().find(|record|record.id==fight.id) {let pair=fight.pair;record.events=self.chronicle[event_start..].iter().filter(|event|event.location==location&&event.actors.iter().any(|id|pair.contains(id))).map(|event|event.id).collect();record.significance=record.significance.max(u32::from(self.content.chronicle_kinds[self.chronicle[event.index()].kind.index()].significance));}
-        self.violence.fights.push(ViolenceRecord {fight:fight.id,time:self.time,pair:fight.pair,kind:pending.kind,winner:fight.winner,dead:fight.dead,harmed:fight.harmed,witnesses:pending.witnesses,event});
+        self.violence.fights.push(ViolenceRecord {episode:pending.battle.episode,killers:fight.killers,fight:fight.id,time:self.time,pair:fight.pair,kind:pending.kind,winner:fight.winner,dead:fight.dead,harmed:fight.harmed,witnesses:pending.witnesses,event});
         self.violence.resolving=false;
         for person in fight.pair {if self.players[person.index()].is_alive()&&self.players[person.index()].activity.is_none() {let generation=self.players[person.index()].wake_gen;self.schedule(self.time,crate::state::EventKind::Wake {player:person,generation});}}
+    }
+
+    /// A carried wound keeps the authorization and witnesses of the attack that made it.
+    /// Current bystanders learn its source only if they also witnessed that original harm.
+    pub(crate) fn delayed_player_killing(&mut self,victim:PlayerId,origin:crate::bridge::WoundOrigin,death:EventId,witnesses:&[PlayerId]) {
+        let crate::bridge::WorldDamageSource::Player(killer)=origin.source else {return;};
+        if killer==victim {return;}
+        let Some(original)=self.violence.fights.iter().find(|fight|fight.episode==origin.episode&&origin.index==0&&fight.pair.contains(&victim)&&fight.pair.contains(&killer)).cloned() else {return;};
+        let seen:Vec<_>=witnesses.iter().copied().filter(|witness|original.witnesses.contains(witness)).collect();
+        match original.kind {
+            ViolenceKind::Attack {attacker,situation,exempt}=>{
+                let situation=if killer==attacker {situation}else{AttackSituation::Defense};
+                let protected=killer!=attacker||exempt;
+                let location=self.players[victim.index()].body.location;
+                let event=self.record_with_causes(Receipt::KilledPlayer {killer,victim,situation:situation.value()},location,Some(Vec::new()),vec![Reason {reference:ReasonRef::Event(original.event),weight:1000},Reason {reference:ReasonRef::Event(death),weight:1000}],None);
+                if !protected {self.mark_criminal(killer,Mark::Red);}
+                self.killing_cost(killer,victim,event,false,protected,&seen);
+                self.collect_bounty(killer,victim,original.fight,event);
+            }
+            ViolenceKind::Duel {..}=>{
+                let righteous=self.players[victim.index()].renown.mark!=Mark::Clear||self.players[victim.index()].renown.karma<self.content.violence.kill_ceiling;
+                self.killing_cost(killer,victim,death,true,righteous,&seen);
+            }
+        }
     }
 
     fn teach_player_harm(&mut self,event:EventId,kind:FactName,victim:PlayerId,attacker:PlayerId,witnesses:&[PlayerId]) {
@@ -237,8 +261,10 @@ impl World {
 
     pub(crate) fn violence_holds_stress(&self,person:PlayerId)->bool {self.violence.guilt.binary_search(&person).is_ok()}
     pub(crate) fn validate_violence(&self)->Result<(),String> {
+        let mut episodes:Vec<_>=self.violence.fights.iter().map(|fight|fight.episode).collect();episodes.sort();
+        if episodes.windows(2).any(|pair|pair[0]==pair[1]) {return Err("duplicate player violence episode".into());}
         if self.violence.fights.windows(2).any(|pair|pair[0].fight>=pair[1].fight)||self.violence.guilt.windows(2).any(|pair|pair[0]>=pair[1]) {return Err("player violence history or guilt ordering violated".into());}
-        for fight in &self.violence.fights {if fight.pair[0]>=fight.pair[1]||fight.time>self.time||fight.fight.0>=self.fight_count||fight.event.index()>=self.chronicle.len()||fight.pair.iter().any(|person|person.index()>=self.players.len())||fight.witnesses.windows(2).any(|pair|pair[0]>=pair[1]) {return Err("player violence identity violated".into());}}
+        for fight in &self.violence.fights {if fight.pair[0]>=fight.pair[1]||fight.time>self.time||fight.episode.0>=self.next_episode||fight.fight.0>=self.fight_count||fight.event.index()>=self.chronicle.len()||fight.pair.iter().any(|person|person.index()>=self.players.len())||fight.witnesses.windows(2).any(|pair|pair[0]>=pair[1])||fight.witnesses.iter().any(|person|person.index()>=self.players.len())||fight.killers.iter().enumerate().any(|(slot,killer)|killer.is_some()&&!fight.dead[slot]||killer.is_some_and(|killer|killer.index()>=self.players.len())) {return Err("player violence identity violated".into());}}
         if let Some(pending)=&self.violence.pending {if pending.battle.pair[0]>=pending.battle.pair[1]||pending.battle.pair.iter().any(|person|person.index()>=self.players.len()||!self.players[person.index()].is_alive())||!self.pending_battle.as_ref().is_some_and(|battle|battle.episode==pending.battle.episode&&battle.party==pending.battle.pair) {return Err("pending player fight is inconsistent".into());}}
         Ok(())
     }

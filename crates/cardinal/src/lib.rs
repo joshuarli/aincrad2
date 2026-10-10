@@ -357,11 +357,23 @@ mod tests {
         /// The one file of that name, wherever in the pack it lies. A name with a directory in
         /// it is matched by its last components, for a file name more than one directory uses.
         fn file(&self,name:&str)->PathBuf {
+            let rules=self.dir.join("rules/world").join(name);
+            if rules.is_file() {return rules;}
             let found:Vec<_>=source::source_files(&self.dir).unwrap().into_iter().filter(|path|path.ends_with(name)).collect();
             assert_eq!(found.len(),1,"one file named {name}");
             found.into_iter().next().unwrap()
         }
         pub(crate) fn replace(&self,file:&str,from:&str,to:&str) {let path=self.file(file);let text=std::fs::read_to_string(&path).unwrap();assert!(text.contains(from));std::fs::write(path,text.replace(from,to)).unwrap();}
+        fn remove_field(&self,file:&str,field:&str) {
+            let path=self.file(file);let source=std::fs::read_to_string(&path).unwrap();
+            let prefix=format!("{field} ");let lines:Vec<_>=source.lines().filter(|line|line.trim_start().starts_with(&prefix)).collect();
+            assert_eq!(lines.len(),1,"the fixture removes exactly one domain field");
+            std::fs::write(path,source.replacen(&format!("{}\n",lines[0]),"",1)).unwrap();
+        }
+        fn declared(&self,category:&str)->Vec<source::SourceNode> {
+            source::read_facet(&self.dir,source::Facet::World).unwrap().into_iter().flat_map(|file|file.nodes).filter(|node|node.category()==category).collect()
+        }
+        fn names(&self,category:&str)->Vec<String> {self.declared(category).into_iter().map(|node|node.name().unwrap().to_owned()).collect()}
     }
     impl Drop for Fixture {fn drop(&mut self){std::fs::remove_dir_all(&self.root).unwrap();}}
 
@@ -523,7 +535,10 @@ mod tests {
         let fixture=Fixture::new();let first=compile(&fixture.dir).unwrap();let lock=std::fs::read(fixture.root.join("ids.lock")).unwrap();
         let second=compile(&fixture.dir).unwrap();assert_eq!(first,second);assert_eq!(first,Content::from_bytes(&first.to_bytes()).unwrap());
         assert_eq!(lock,std::fs::read(fixture.root.join("ids.lock")).unwrap());
-        assert_eq!(first.locations.iter().filter(|location|!first.is_retired(location.id)).count(),10);assert_eq!(first.population.count,200);assert_eq!(first.facts.len(),39);assert_eq!(first.verbs.len(),119);
+        assert_eq!(first.locations.iter().map(|location|location.name.clone()).collect::<Vec<_>>(),fixture.names("location"));
+        assert_eq!(first.facts.iter().map(|fact|fact.name.clone()).collect::<Vec<_>>(),fixture.names("fact"));
+        assert_eq!(first.verbs.iter().map(|verb|verb.name.clone()).collect::<Vec<_>>(),fixture.names("verb"));
+        assert_eq!(first.population.count,200);
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="upgrade").unwrap().magnitude_curve.is_some());
         assert!(first.chronicle_kinds.iter().find(|kind|kind.name=="career-change").unwrap().magnitude_curve.is_none());
         let death=&first.chronicle_kinds.iter().find(|kind|kind.name=="death").unwrap().schema;
@@ -744,7 +759,7 @@ mod tests {
     fn invalid_curves_unknown_fields_and_missing_tuning_fail() {
         let fixture=Fixture::new();fixture.replace("tuning.kdl","point 200 100","point 0 100");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("strictly ascending"));
         let fixture=Fixture::new();fixture.replace("world.kdl","inn-price 10","inn-price 10\n    typo 7");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("unknown field typo"));
-        let fixture=Fixture::new();fixture.replace("tuning.kdl","    hp-base 160\n","");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("missing integer hp-base"));
+        let fixture=Fixture::new();fixture.remove_field("tuning.kdl","hp-base");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("missing integer hp-base"));
         let fixture=Fixture::new();fixture.replace("items.kdl","attack 20","attack \"invalid\"");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("attack must be an integer"));
         let fixture=Fixture::new();fixture.replace("careers.kdl","gate=#true","gate=1");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("invalid property type gate"));
         let fixture=Fixture::new();fixture.replace("tuning.kdl","wealth-loss-threshold 500","wealth-loss-threshold 1001");let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains("tuning.kdl:"));assert!(error.contains("shock thresholds"));
@@ -1052,10 +1067,16 @@ mod tests {
     fn the_shipped_tree_holds_what_a_sheet_is_dealt_from() {
         use a2_content::runtime::{ScaleName,TraitName};
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
-        assert_eq!((pack.traits.len(),pack.backgrounds.len(),pack.weapon_types.len(),pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).collect::<BTreeSet<_>>().len()),(132,16,15,36));
+        assert_eq!(pack.traits.iter().map(|definition|definition.name.clone()).collect::<Vec<_>>(),fixture.names("trait"));
+        assert_eq!(pack.backgrounds.iter().map(|definition|definition.name.clone()).collect::<Vec<_>>(),fixture.names("background"));
+        assert_eq!(pack.weapon_types.iter().map(|definition|definition.name.clone()).collect::<Vec<_>>(),fixture.names("weapon-type"));
+        assert_eq!(pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).collect::<BTreeSet<_>>().len(),36);
         assert_eq!(pack.backgrounds.iter().flat_map(|def|&def.comfort_foods).max().unwrap().index(),35,"the dishes of the backgrounds come first, whoever else names one");
         let count=|family:TraitFamily|pack.traits.iter().filter(|def|def.family==family).count();
-        assert_eq!([TraitFamily::Temperament,TraitFamily::Gift,TraitFamily::Flaw,TraitFamily::Fear,TraitFamily::Aptitude,TraitFamily::Knack,TraitFamily::Appetite,TraitFamily::Keeping,TraitFamily::Lifestyle,TraitFamily::Innate].map(count),[7,16,14,5,24,8,2,2,50,4]);
+        let authored_traits=fixture.declared("trait");
+        for family in [TraitFamily::Temperament,TraitFamily::Gift,TraitFamily::Flaw,TraitFamily::Fear,TraitFamily::Aptitude,TraitFamily::Knack,TraitFamily::Appetite,TraitFamily::Keeping,TraitFamily::Lifestyle,TraitFamily::Innate] {
+            assert_eq!(count(family),authored_traits.iter().filter(|source|source.node.children().unwrap_or(&[]).iter().any(|child|child.name()=="family"&&child.arg(0).and_then(kdl::Value::as_string)==Some(family.name()))).count());
+        }
         // The axes decision code reads keep their names, in the order they are drawn; longing is drawn last.
         // Files are read by path, so traits written in files before the traits file come first.
         let axes:Vec<&TraitDef>=pack.traits.iter().filter(|def|def.family==TraitFamily::Temperament).collect();
@@ -1134,7 +1155,9 @@ mod tests {
         use a2_content::runtime::ScaleName;
         use a2_content::stats::Stat;
         let fixture=Fixture::new();let pack=compile(&fixture.dir).unwrap();
-        assert_eq!((pack.scales.len(),pack.conditions.len(),pack.habits.len()),(16,62,4));
+        assert_eq!(pack.scales.iter().map(|definition|definition.name.clone()).collect::<Vec<_>>(),fixture.names("scale"));
+        assert_eq!(pack.conditions.iter().map(|definition|definition.name.clone()).collect::<Vec<_>>(),fixture.names("condition"));
+        assert_eq!(pack.habits.iter().map(|definition|definition.name.clone()).collect::<Vec<_>>(),fixture.names("habit"));
         assert_eq!(pack,Content::from_bytes(&pack.to_bytes()).unwrap());
         for &name in ScaleName::ALL {assert_eq!(pack.scales[pack.runtime.scale(name).unwrap().index()].name,name.name());}
         // Stress is carried on 0..100 and nerve is shaken at 60: the scale's word for 60 has to be that one.

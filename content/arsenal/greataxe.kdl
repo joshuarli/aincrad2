@@ -215,9 +215,9 @@ battle {
 }
 
 text {
-    term "family" "greataxe" "two-handed axe"
-    term "equipment" "greataxe" "two-handed axe"
-    term "ability" "greataxe-hew" "two-handed axe hew"
+    term "family" "greataxe" "two-handed axe" claims="two-handed"
+    term "equipment" "greataxe" "two-handed axe" claims="two-handed"
+    term "ability" "greataxe-hew" "axe hew"
     term "ability" "greataxe-placed-hew" "placed greataxe blow"
     term "ability" "greataxe-parting-butt" "parting haft blow"
     term "ability" "timber-fall" "overhead axe fall" known="Timber Fall"

@@ -91,7 +91,7 @@ fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
 
 #[test]
 fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
-    let (saved,html)=reasoned();let world=&saved.world;
+    let (saved,html)=reasoned();let world=&saved.world;let ctx=context(saved);
     let decisions=Decisions::new(world.players.len(),&saved.decisions);
     let (mut chained,mut outings)=(0,0);
     for player in world.players.iter().filter(|player|!player.is_alive()) {
@@ -109,7 +109,13 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         assert_eq!(sheet.contains("This death followed from a false belief."),story.underrated());
         let chain=sheet.split("<h3>How it came to this</h3>").nth(1).unwrap().split("</ol>").next().unwrap();
         for step in ["The fight","Companions","Carried","Why there","Danger believed"] {assert!(chain.contains(&format!("<span class=\"day\">{step}</span>")),"{step}");}
-        if let Some(fight)=story.fight {assert!(opened(chain).contains(&Ref::Fight(fight).key().as_str()),"the kept fight is linked");}
+        // Retained fights are named; only the tab's budget gives them linked sheets.
+        if let Some(fight)=story.fight {
+            let target=Ref::Fight(fight);let key=target.key();let admitted=ctx.has_sheet(target);
+            assert_eq!(has_entry(html,"world",&key),admitted,"the fight's sheet follows the tab's budget");
+            assert_eq!(opened(chain).contains(&key.as_str()),admitted,"an admitted fight opens its sheet; an omitted fight has no dangling link");
+            assert!(unlinked(chain).contains(&ctx.label(target)),"the retained fight is still named even without its own sheet");
+        }
         let outing=story.fight.and_then(|fight|world.expedition_of_fight(fight)).or_else(||world.expedition_of_event(story.event)).map(|outing|Ref::Expedition(outing.id).key()).filter(|key|has_entry(html,"world",key));
         assert_eq!(opened(chain).into_iter().find(|key|key.starts_with('x')),outing.as_deref(),"the outing they died on is linked where the run holds it and the tab gives it a sheet, and nowhere else");
         outings+=usize::from(outing.is_some());

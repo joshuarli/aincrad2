@@ -463,7 +463,7 @@ impl<'a> Ctx<'a> {
             Effect::Switch=>Prose::new("calls a companion into the opening; timing improves with fights together"),
             Effect::Cover {ticks:lasting}=>Prose::new(format!("stands over a fallen companion for {}",ticks(*lasting))),
             Effect::Treat {class,who}=>Prose::new(format!("treats {}{}",self.tag(*class),on(who))),
-            Effect::ApplyStatus {status,ticks:lasting,stacks,who}=>Prose::new("applies ").then(self.rule(Rule::Status(*status)))
+            Effect::ApplyStatus {status,ticks:lasting,stacks,who,..}=>Prose::new("applies ").then(self.rule(Rule::Status(*status)))
                 .say(if *stacks>1 {format!(" ×{stacks}")} else {String::new()}).say(if *lasting>0 {format!(" for {}",ticks(*lasting))} else {String::new()}).say(on(who)),
             Effect::RemoveStatus {tag,who}=>Prose::new(format!("removes {} statuses{}",self.tag(*tag),on(who))),
             Effect::Wound {wound,part}=>Prose::new("leaves ").then(self.rule(Rule::Wound(*wound))).say(format!(" on a {} part",self.tag(*part))),
@@ -490,6 +490,7 @@ impl<'a> Ctx<'a> {
             Effect::Swap=>Prose::new("swaps to another weapon"),
             Effect::Warn=>Prose::new("shares the user's read of every incoming blow"),
             Effect::Tell {share}=>Prose::new(format!("tells the target what the user knows, at {} confidence",percent(i64::from(*share)))),
+            Effect::ReportDefeat {share}=>Prose::new(format!("reports a witnessed or credibly heard decisive defeat to allies who can hear, at {} confidence",percent(i64::from(*share)))),
             Effect::Visor {open}=>Prose::new(if *open {"raises its visor"} else {"closes its visor"}),
             Effect::Draw {equipment}=>Prose::new(format!("draws {} when its hands can hold it",pack.equipment[equipment.index()].name)),
             Effect::Order {part}=>Prose::new(format!("orders allies onto the target{}",part.map_or(String::new(),|part|format!("'s {}",self.tag(part))))),

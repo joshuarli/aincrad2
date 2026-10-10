@@ -111,6 +111,13 @@ pub fn ceil_div(a: i64, b: i64) -> i64 {
     a.div_euclid(b) + i64::from(a.rem_euclid(b) != 0)
 }
 
+/// Unsigned durations round upward without forming the overflowing sum `a + b - 1`.
+#[inline]
+pub fn ceil_div_u64(a:u64,b:u64)->u64 {
+    assert!(b>0,"ceil_div_u64 divisor must be positive");
+    a/b+u64::from(a%b!=0)
+}
+
 /// `floor(x * p / 1000)`.
 #[inline]
 pub fn mul_pm(x: i32, p: Permille) -> i32 {
@@ -249,6 +256,19 @@ mod tests {
         assert_eq!(ceil_div(15, 7), 3);
         assert_eq!(ceil_div(i64::MAX, 1), i64::MAX);
     }
+
+    #[test]
+    fn unsigned_ceil_div_preserves_the_full_duration_domain() {
+        let values=[0,1,2,7,u64::from(u32::MAX),u64::from(u32::MAX)*u64::from(u32::MAX),u64::MAX-1,u64::MAX];
+        for a in values {for b in values.into_iter().filter(|b|*b>0) {
+            let expected=(u128::from(a)+u128::from(b)-1)/u128::from(b);
+            assert_eq!(ceil_div_u64(a,b),u64::try_from(expected).unwrap());
+        }}
+    }
+
+    #[test]
+    #[should_panic(expected="ceil_div_u64 divisor must be positive")]
+    fn unsigned_ceil_div_rejects_zero_divisor() {ceil_div_u64(1,0);}
 
     #[test]
     fn permille_clamps() {

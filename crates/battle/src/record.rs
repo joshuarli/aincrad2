@@ -45,6 +45,10 @@ pub struct Event {
     pub kind: EventKind,
 }
 
+/// A private observation or a shared fact addressed to an immutable recorded cohort.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum ObservationAudience {One(ActorId),Set(ObservationAudienceId)}
+
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum ContactSurface {None,Body,Armor(EquipmentId),Guard(EquipmentId),Barrier}
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -54,16 +58,49 @@ pub struct ImpactRecord {
     pub degree:Degree,pub force:i32,pub penetration:i32,pub transfer:i32,pub structural:i32,pub vitality:i32,pub guarded:bool,
 }
 
+/// The exact ability instance and anatomical source that committed an action.
+/// Grip occupancy records the allocation at commitment, including a second hand.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub struct ActionSource {
+    pub instance: AbilityInstanceId,
+    pub generation: SourceGeneration,
+    pub clock: u8,
+    pub part: Option<PartId>,
+    pub hands: u8,
+}
+
+/// Physical source facts a watcher distinguished. Ability slots belong to the
+/// actor's private inventory and cannot identify another combatant's gesture.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub struct ObservedActionSource {
+    pub clock:u8,
+    pub part:Option<PartId>,
+    pub hands:u8,
+}
+
+impl ActionSource {
+    pub fn observed(self)->ObservedActionSource {ObservedActionSource {clock:self.clock,part:self.part,hands:self.hands}}
+}
+
+/// The contract that invalidated a committed action.
+#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub enum InterruptionReason {
+    SourceLost,
+    TargetLost,
+    Control(crate::state::ControlScope),
+    Interrupted,
+}
+
 /// Append-only: new kinds go at the end so recorded logs keep their meaning.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum EventKind {
     BattleStarted,
     /// What `observer` could make of `source`'s telegraph. Distinct from the action's start:
     /// `ability` and `eta` are present only when the reading was specific enough.
-    ActionIntentObserved { observer: ActorId, source: ActorId, cue: CueId, specificity: u8, ability: Option<AbilityId>, eta: Option<u32> },
-    ActionStarted { actor: ActorId, ability: AbilityId, target: Option<ActorId>, aim: Option<PartTag> },
-    ActionInterrupted { actor: ActorId, ability: AbilityId, by: Option<ActorId>, refund: bool },
-    ActionResolved { actor: ActorId, ability: AbilityId },
+    ActionIntentObserved { observer: ActorId, source: ActorId, cue: CueId, specificity: u8, ability: Option<AbilityId>, eta: Option<u32>, detail: Option<ObservedActionSource>, started: EventId },
+    ActionStarted { actor: ActorId, ability: AbilityId, target: Option<ActorId>, aim: Option<PartTag>, source: ActionSource },
+    ActionInterrupted { actor: ActorId, ability: AbilityId, by: Option<ActorId>, refund: bool, source: ActionSource, started: EventId, reason: InterruptionReason },
+    ActionResolved { actor: ActorId, ability: AbilityId, source: ActionSource },
     AttackResolved { attacker: ActorId, target: ActorId, ability: AbilityId, location: Option<PartId>, margin: i32, degree: Degree },
     GuardResolved { defender: ActorId, attacker: ActorId, kind: GuardKind, held: bool, absorbed: i32 },
     ArmorDamaged { actor: ActorId, piece: EquipSlot, equipment: EquipmentId, amount: i32, broken: bool },
@@ -72,8 +109,8 @@ pub enum EventKind {
     PartConditionChanged { actor: ActorId, part: PartId, from: Condition, to: Condition },
     PartSevered { actor: ActorId, part: PartId, by: Option<ActorId> },
     ItemDropped { actor: ActorId, equipment: EquipmentId, slot: EquipSlot },
-    StatusApplied { actor: ActorId, status: StatusId, stacks: u8, by: Option<ActorId> },
-    StatusExpired { actor: ActorId, status: StatusId },
+    StatusApplied { actor: ActorId, status: StatusId, stacks: u8, by: Option<ActorId>, scope: crate::state::ControlScope, until: u32 },
+    StatusExpired { actor: ActorId, status: StatusId, scope: crate::state::ControlScope },
     GaugeChanged { actor: ActorId, gauge: GaugeId, from: i32, to: i32 },
     MoraleStateChanged { actor: ActorId, state: MoraleState },
     Moved { actor: ActorId, from: u8, to: u8, forced: bool },
@@ -94,7 +131,7 @@ pub enum EventKind {
     Disengaged { actor: ActorId, from: ActorId },
     ItemUsed { actor: ActorId, item: ItemRef },
     Treated { actor: ActorId, by: ActorId, part: Option<PartId>, wound: Option<WoundId> },
-    Reacted { actor: ActorId, ability: AbilityId, against: ActorId },
+    Reacted { actor: ActorId, ability: AbilityId, against: ActorId, source: ActionSource },
     IntentRejected { actor: ActorId, ability: AbilityId },
     Summoned { actor: ActorId, by: Option<ActorId> },
     /// `overturned` is the fact held on someone's word that this one, seen firsthand, replaced.
@@ -125,10 +162,18 @@ pub enum EventKind {
     PhaseEntered {actor:ActorId,doctrine:DoctrineId},
     PartDestroyed {actor:ActorId,part:PartId,by:Option<ActorId>},
     WeaponDrawn {actor:ActorId,equipment:EquipmentId,part:PartId},
+    /// Actual structural and functional anatomy after a causal change.
+    AnatomyChanged { actor: ActorId, live_heads: u8, working_heads: u8, live_eyes: u8, working_eyes: u8, sight: bool },
+    /// Anatomy learned by this observer. Visible structure alone cannot establish function.
+    AnatomyObserved { audience: ObservationAudience, actor: ActorId, live_heads: Option<u8>, working_heads: Option<u8>, live_eyes: Option<u8>, working_eyes: Option<u8>, sight: Option<bool> },
+    /// The projectile has left its source; later source loss cannot recall it.
+    ActionLaunched { actor: ActorId, ability: AbilityId, source: ActionSource, impact_at: u32 },
+    /// The call cites an actual death; its audience heard the account, not necessarily the death.
+    DefeatReported { actor:ActorId, defeated:ActorId, defeat:EventId, audience:ObservationAudience, confidence:u8 },
 }
 
 /// Number of `EventKind` variants, for tables keyed by kind.
-pub const EVENT_KINDS: usize = 60;
+pub const EVENT_KINDS: usize = 64;
 
 impl EventKind {
     /// Dense index of the variant, in declaration order.
@@ -146,7 +191,7 @@ impl EventKind {
             Reacted { .. } => 34, IntentRejected { .. } => 35, Summoned { .. } => 36, FactLearned { .. } => 37, Left { .. } => 38,
             SideResolved { .. } => 39, ZoneChanged { .. } => 40, TempoGranted { .. } => 41, MercyShown { .. } => 42,
             SurrenderRefused { .. } => 43, Caught { .. } => 44, ItemRecovered { .. } => 45, WeaponWorn { .. } => 46, EnteredHurt { .. } => 47,
-            Opening { .. } => 48, FirstMove { .. } => 49, Deed { .. } => 50, TideChanged { .. } => 51, SecondWind {..}=>52, NerveTest {..}=>53, Switched {..}=>54, Covered {..}=>55,BossDefeated {..}=>56,PhaseEntered {..}=>57,PartDestroyed {..}=>58,WeaponDrawn {..}=>59,
+            Opening { .. } => 48, FirstMove { .. } => 49, Deed { .. } => 50, TideChanged { .. } => 51, SecondWind {..}=>52, NerveTest {..}=>53, Switched {..}=>54, Covered {..}=>55,BossDefeated {..}=>56,PhaseEntered {..}=>57,PartDestroyed {..}=>58,WeaponDrawn {..}=>59,AnatomyChanged {..}=>60,AnatomyObserved {..}=>61,ActionLaunched {..}=>62,DefeatReported {..}=>63,
         }
     }
 
@@ -161,15 +206,23 @@ pub const EVENT_KEYS: [&str; EVENT_KINDS] = [
     "morale-state-changed", "moved", "intercepted", "speech-act", "downed", "stabilized", "died", "fled", "routed",
     "surrendered", "objective-met", "script-event", "trigger-capped", "battle-ended", "engaged", "disengaged",
     "item-used", "treated", "reacted", "intent-rejected", "summoned", "fact-learned", "left", "side-resolved",
-    "zone-changed", "tempo-granted", "mercy-shown", "surrender-refused", "caught", "item-recovered", "weapon-worn", "entered-hurt", "opening", "first-move", "deed", "tide-changed", "second-wind", "nerve-test", "switched", "covered", "boss-defeated", "phase-entered", "part-destroyed", "weapon-drawn",
+    "zone-changed", "tempo-granted", "mercy-shown", "surrender-refused", "caught", "item-recovered", "weapon-worn", "entered-hurt", "opening", "first-move", "deed", "tide-changed", "second-wind", "nerve-test", "switched", "covered", "boss-defeated", "phase-entered", "part-destroyed", "weapon-drawn", "anatomy-changed", "anatomy-observed", "action-launched", "defeat-reported",
 ];
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
 pub struct Log {
     pub events: Vec<Event>,
+    /// Sorted immutable viewer ids, shared by facts with the same audience.
+    pub audiences: Vec<Vec<ActorId>>,
 }
 
 impl Log {
+    pub fn observes(&self,audience:ObservationAudience,observer:ActorId)->bool {
+        match audience {
+            ObservationAudience::One(known)=>known==observer,
+            ObservationAudience::Set(set)=>self.audiences.get(set.index()).expect("an observation audience must name a recorded set").binary_search(&observer).is_ok(),
+        }
+    }
     /// The event with this id. Ids are dense and ascending, but a Log may have been trimmed.
     pub fn get(&self, id: EventId) -> Option<&Event> {
         self.events.binary_search_by_key(&id, |event| event.id).ok().map(|index| &self.events[index])

@@ -38,7 +38,7 @@ impl World {
         // while it waits, and the choice is checked against what was offered.
         if self.pending_battle.as_ref().is_some_and(|waiting|waiting.player==id) {
             let act_failures=(0..turn.acts.len()).map(|index|(u8::try_from(index).expect("acts fit"),Failure::NotAllowedHere)).collect();
-            let action_failure=match &turn.action {Action::BattleMove {option,aim}=>self.battle_move(*option,aim.as_deref()).err(),_=>Some(Failure::NotAllowedHere)};
+            let action_failure=match &turn.action {Action::BattleMove {option,instance,target,aim}=>self.battle_move(*option,*instance,*target,aim.as_deref()).err(),_=>Some(Failure::NotAllowedHere)};
             return TurnReport {act_failures,action_failure};
         }
         if turn.acts.len()<=MAX_ACTS_PER_TURN&&self.players[id.index()].romance.episode.is_some()&&turn.acts.iter().any(|act|matches!(act,Act::Withdraw {..})) {
@@ -168,7 +168,7 @@ impl World {
             Act::TurnIn {quest}=>{let q=self.content.quests.get(quest.index()).ok_or(Failure::TargetUnavailable)?.clone();if q.location!=location{return Err(Failure::NotAtLocation);}
         if !self.players[id.index()].quests.contains(&quest){return Err(Failure::InvalidParams);}
         if self.players[id.index()].unique_items.len()>=16{return Err(Failure::InvalidParams);}self.pay_need(id,q.needs,q.quantity, crate::ledger::Loss::Quest)?;self.players[id.index()].quests.retain(|q|*q!=quest);self.players[id.index()].completed_quests.push(quest);self.players[id.index()].completed_quests.sort();let item=self.create_item(q.reward,id, crate::ledger::Source::Quest);self.record(Receipt::QuestCompleted {quester:id,reward:Some(item),quest},location);}
-            Act::Equip {item}=>{let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id){return Err(Failure::MissingItems);}let made=instance.maker.is_some();match self.content.items[instance.kind.index()].kind {ItemKind::Weapon=>self.players[id.index()].weapon=Some(item),ItemKind::Armor=>{let slot=self.content.items[instance.kind.index()].armor_slot.expect("armor has an authored slot");self.players[id.index()].armor.set(slot,Some(item));},_=>return Err(Failure::InvalidParams)}if made {self.tallies.note(crate::instrumentation::Stage::MadeEquipped,None,Ok(()));}self.tuning_item_used(id,item);}
+            Act::Equip {item}=>{let instance=self.items.get(item.index()).ok_or(Failure::MissingItems)?;if instance.owner!=ItemOwner::Player(id){return Err(Failure::MissingItems);}let made=instance.maker.is_some();let previous=match self.content.items[instance.kind.index()].kind {ItemKind::Weapon=>self.players[id.index()].weapon,ItemKind::Armor=>self.content.items[instance.kind.index()].armor_slot.and_then(|slot|self.players[id.index()].armor.get(slot)),_=>None};match self.content.items[instance.kind.index()].kind {ItemKind::Weapon=>self.players[id.index()].weapon=Some(item),ItemKind::Armor=>{let slot=self.content.items[instance.kind.index()].armor_slot.expect("armor has an authored slot");self.players[id.index()].armor.set(slot,Some(item));},_=>return Err(Failure::InvalidParams)}self.players[id.index()].fighting.equipment.retain(|(held,_)|*held!=item&&Some(*held)!=previous);if made {self.tallies.note(crate::instrumentation::Stage::MadeEquipped,None,Ok(()));}self.tuning_item_used(id,item);}
             Act::Use {kind,grade,on}=>self.use_remedy(id,kind,grade,on)?,
             Act::Belt {places}=>self.hang_belt(id,&places)?,
             Act::Practise {open}=>self.keep_practice(id,open)?,
@@ -440,9 +440,12 @@ impl World {
     }
     /// Takes one choice in the fight that is waiting: an offered option, aimed only where the
     /// option allows. The episode the fight belongs to ends again from its start with it.
-    pub(crate) fn battle_move(&mut self,option:u32,aim:Option<&str>)->Result<(),Failure> {
+    pub(crate) fn battle_move(&mut self,option:u32,instance:u32,target:Option<u16>,aim:Option<&str>)->Result<(),Failure> {
         let waiting=self.pending_battle.as_ref().expect("checked by the caller");
-        let legal=*waiting.view.legal.get(usize::try_from(option).map_err(|_|Failure::InvalidParams)?).ok_or(Failure::InvalidParams)?;
+        let request=self.battle_request(waiting);
+        let offered=request.options.get(usize::try_from(option).map_err(|_|Failure::InvalidParams)?).ok_or(Failure::InvalidParams)?;
+        if !offered.sources.iter().any(|source|source.instance==instance)||!request.target_groups[offered.target_group as usize].iter().any(|offered|offered.actor==target) {return Err(Failure::InvalidParams);}
+        let legal=waiting.view.legal_intent(a2_battle::AbilityInstanceId(instance),target.map(a2_battle::ActorId)).ok_or(Failure::InvalidParams)?;
         let aim=match aim {
             None=>None,
             Some(name)=>{
@@ -453,10 +456,10 @@ impl World {
         };
         let targets=legal.target.map_or(a2_battle::TargetSpec::SelfOnly,|target|{
             let body=waiting.view.other(target).map(|seen|&self.battle.bodies[self.battle.species[seen.species.index()].body.index()]);
-            let part=waiting.view.anatomy.iter().find(|choice|choice.actor==target&&choice.ability==legal.ability).and_then(|choice|choice.parts.iter().copied().find(|part|body.is_some_and(|body|aim==Some(body.parts[part.index()].name_tag))));
+            let part=waiting.view.part_choices(legal.instance,target).iter().copied().find(|part|body.is_some_and(|body|aim==Some(body.parts[part.index()].name_tag)));
             part.map_or_else(||a2_battle::TargetSpec::Actors(vec![target]),|part|a2_battle::TargetSpec::Part {actor:target,part})
         });
-        let input=BattleInput {episode:waiting.episode,index:waiting.index,actor:waiting.actor,intent:a2_battle::ActionIntent {ability:legal.ability,targets,aim,stance:None}};
+        let input=BattleInput {episode:waiting.episode,index:waiting.index,actor:waiting.actor,intent:a2_battle::ActionIntent {instance:legal.instance,generation:legal.generation,ability:legal.ability,targets,aim,stance:None}};
         self.battle_inputs.push(input);self.pending_battle=None;
         if self.violence.pending.is_some() {self.resume_player_violence();}
         Ok(())
@@ -467,11 +470,13 @@ impl World {
         if !pack.abilities[legal.ability.index()].aimable {return Vec::new();}
         let Some(target)=legal.target.and_then(|target|view.other(target)) else {return Vec::new();};
         let body=&pack.bodies[pack.species[target.species.index()].body.index()];
-        let mut tags:Vec<_>=view.anatomy.iter().filter(|choice|choice.ability==legal.ability&&Some(choice.actor)==legal.target).flat_map(|choice|choice.parts.iter()).flat_map(|part|body.parts[part.index()].tags.iter().copied()).collect();tags.sort();tags.dedup();tags
+        let mut tags:Vec<_>=view.part_choices(legal.instance,target.id).iter().flat_map(|part|body.parts[part.index()].tags.iter().copied()).collect();tags.sort();tags.dedup();tags
     }
-    /// What sleep restores: breath and blood, by the time spent.
+    /// Sleep restores fatigue and vitality according to the time spent and the bed.
     fn rest(&mut self,members:&[PlayerId],minutes:u32) {
         for &member in members {
+            if !self.players[member.index()].is_alive() {continue;}
+            let before=self.players[member.index()].body.hp;
             let minutes=minutes.checked_sub(self.blocked_rest_minutes(member,minutes)).expect("blocked rest is within the episode");
             let bed=self.bed_rest(member);
             let (rest,recovery)=(mul_div(self.rate(member,Stat::RestRate),bed,1000),mul_div(self.rate(member,Stat::HpRecovery),bed,1000));
@@ -484,6 +489,7 @@ impl World {
             // Recovery is capped by maximum HP only after this exact rounded amount.
             let heal=i64::try_from((i128::from(work)*i128::from(recovery)).div_euclid(i128::from(divisor))).expect("rest healing fits");
             p.body.hp=u32::try_from((i64::from(p.body.hp)+heal).min(i64::from(p.body.hp_max))).expect("hp fits");
+            self.awaken_after_vitality_recovery(member,before);
         }
     }
     /// Bed rest: every wound that is mending mends that much sooner, and the nerves settle.

@@ -1,4 +1,3 @@
-// Imported from content cards.
 // The beak, a weapon creatures are born with: its techniques, how they look coming, and the words for them.
 
 battle {
@@ -27,9 +26,9 @@ battle {
         phases startup=21 resolve=2 recovery=32
         cost stamina=13
         selector "enemy"
-        effect "damage" scale=2400 accuracy=-3 channel="blunt" {
+        effect "damage" local-tags="head" local-tissues="brain" scale=2400 accuracy=-3 channel="blunt" {
             on-hit {
-                effect "apply-status" "dazed" ticks=28
+                effect "apply-status" "dazed" ticks=28 scope="contact"
             }
         }
         telegraph at=0 cue="bird-neck-drawn" specificity=1

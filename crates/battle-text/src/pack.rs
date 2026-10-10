@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::storylet::Storylet;
 
-pub const NARRATION_FORMAT: u32 = 14;
+pub const NARRATION_FORMAT: u32 = 15;
 pub const NARRATION_MAGIC: [u8; 4] = *b"A2BN";
 
 #[derive(Clone, PartialEq, Eq, Debug, Default, Serialize, Deserialize)]
@@ -126,6 +126,13 @@ pub enum Cond {
     /// What the part the moment is about had already come to before it: `Wounded` once it
     /// carried any wound, `Sound` while it was untouched.
     PartWas(Condition),
+    Destroyed(bool),
+    Sight(bool),
+    SourceHandsAtLeast(u8),
+    SourceKnown(bool),
+    AnatomyChange(bool),
+    Interruption(a2_battle::record::InterruptionReason),
+    ItemWeapon(bool),
 }
 
 /// The visible consequence of an armed nerve test.
@@ -148,11 +155,21 @@ pub enum Ending {
     Stalemate,
 }
 
+/// A functional assertion whose evidence must exist in the moment being worded.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
+pub enum MechanicalClaim { Severed, Destroyed, Blinded, Disarmed, TwoHanded }
+
+impl MechanicalClaim {
+    pub const ALL: [Self; 5] = [Self::Severed, Self::Destroyed, Self::Blinded, Self::Disarmed, Self::TwoHanded];
+    pub fn key(self) -> &'static str { match self { Self::Severed => "severed", Self::Destroyed => "destroyed", Self::Blinded => "blinded", Self::Disarmed => "disarmed", Self::TwoHanded => "two-handed" } }
+}
+
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Phrase {
     pub key: KeyId,
     pub when: Vec<Cond>,
     pub texts: Vec<Template>,
+    pub claims: Vec<MechanicalClaim>,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -197,6 +214,12 @@ pub enum Hole {
     Person(Role, Form),
     Shape,
     Part,
+    SourcePart,
+    SourceClock,
+    LiveHeads,
+    WorkingHeads,
+    LiveEyes,
+    WorkingEyes,
     /// The acting combatant's weapon.
     Weapon,
     /// The piece of equipment the moment is about (dropped, recovered, damaged).
@@ -263,6 +286,7 @@ pub struct VerbTable {
     /// Tier 0 graze, 1 light, 2 solid, 3 grave.
     pub tiers: [Vec<String>; 4],
     pub finishers: Vec<String>,
+    pub claims: Vec<MechanicalClaim>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug, Serialize, Deserialize)]
@@ -291,6 +315,7 @@ pub enum TermKind {
 pub struct Term {
     /// One short sentence saying what the thing is, for a reader who has never met it.
     pub note: Option<String>,
+    pub claims: Vec<MechanicalClaim>,
     pub kind: TermKind,
     pub id: u16,
     pub text: String,
@@ -340,8 +365,9 @@ pub fn roles(key: &str) -> &'static [(&'static str, Role)] {
     match key {
         "attack-resolved" | "exchange-run" | "damage-applied" | "wound-created" | "part-destroyed" | "part-severed" | "dealt" | "left" | "spent" | "sweep" | "sweep-struck" => &[("attacker", A), ("actor", A), ("victim", T), ("target", T)],
         "guard-resolved" => &[("defender", A), ("actor", A), ("attacker", T), ("target", T)],
-        "switched" | "covered" | "deed" | "action-started" | "action-resolved" | "reacted" | "speech-act" | "engaged" | "disengaged" | "mercy-shown" => &[("actor", A), ("target", T)],
+        "switched" | "covered" | "deed" | "action-started" | "action-resolved" | "action-launched" | "reacted" | "speech-act" | "engaged" | "disengaged" | "mercy-shown" => &[("actor", A), ("target", T)],
         "action-intent-observed" => &[("observer", A), ("actor", A), ("source", T), ("target", T)],
+        "defeat-reported" => &[("actor", A), ("defeated", T), ("victim", T), ("target", T)],
         "action-interrupted" | "status-applied" | "downed" | "died" | "stabilized" | "treated" | "summoned" | "tempo-granted" | "surrender-refused" | "caught" | "part-condition-changed" => &[("actor", A), ("victim", A), ("by", T), ("target", T)],
         "meanwhile" => &[("victim", T), ("target", T)],
         "recall-friend" | "recall-saved-by" => &[("actor", A), ("friend", T), ("savior", T), ("target", T)],
@@ -370,6 +396,8 @@ pub fn owed(key: &str) -> &'static [Hole] {
 /// mean something only where a blow is being told.
 pub fn offered(key: &str, hole: Hole) -> bool {
     match hole {
+        Hole::SourcePart | Hole::SourceClock => matches!(key, "action-started" | "action-interrupted" | "action-resolved" | "action-launched" | "action-intent-observed" | "reacted" | "attack-resolved" | "sweep-struck"),
+        Hole::LiveHeads | Hole::WorkingHeads | Hole::LiveEyes | Hole::WorkingEyes => matches!(key, "anatomy-changed" | "anatomy-observed"),
         Hole::Damage => matches!(key, "attack-resolved" | "sweep-struck"),
         Hole::Amount | Hole::Channel => key == "dealt",
         Hole::Degree => matches!(key, "attack-resolved" | "sweep-struck" | "dealt" | "spent"),
@@ -397,12 +425,15 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
         // Harm can come from nobody in particular (a bleed, a fall): only the one harmed is certain.
         ("damage-applied" | "wound-created" | "part-destroyed" | "part-severed", role) => role == Role::Target,
         (_, Role::Actor) => true,
-        ("switched" | "covered" | "deed" | "attack-resolved" | "sweep-struck" | "dealt" | "left" | "spent" | "exchange-run" | "guard-resolved" | "intercepted" | "mercy-shown" | "caught" | "surrender-refused" | "stabilized" | "treated" | "tempo-granted" | "engaged" | "disengaged" | "reacted", Role::Target) => true,
+        ("defeat-reported" | "switched" | "covered" | "deed" | "attack-resolved" | "sweep-struck" | "dealt" | "left" | "spent" | "exchange-run" | "guard-resolved" | "intercepted" | "mercy-shown" | "caught" | "surrender-refused" | "stabilized" | "treated" | "tempo-granted" | "engaged" | "disengaged" | "reacted", Role::Target) => true,
         ("intercepted", Role::Other) => true,
         ("recall-friend" | "recall-saved-by", Role::Target) => true,
         _ => false,
     };
     match hole {
+        Hole::SourcePart | Hole::SourceClock => false,
+        // Authoritative tuples have every count; observer tuples can conceal any of them.
+        Hole::LiveHeads | Hole::WorkingHeads | Hole::LiveEyes | Hole::WorkingEyes => key=="anatomy-changed",
         Hole::Shape => matches!(key, "battle-ended" | "fight-shape"),
         Hole::Person(role, _) => person(role),
         Hole::Verb => matches!(key, "attack-resolved" | "sweep-struck"),
@@ -420,7 +451,7 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
         Hole::Item => matches!(key, "item-dropped" | "item-recovered" | "weapon-worn" | "weapon-drawn"),
         Hole::Consumable => key == "item-used",
         Hole::Armor => matches!(key, "armor-damaged"),
-        Hole::Ability => matches!(key, "action-started" | "action-resolved" | "action-interrupted" | "speech-act" | "reacted" | "intent-rejected" | "attack-resolved" | "sweep"),
+        Hole::Ability => matches!(key, "action-started" | "action-resolved" | "action-launched" | "action-interrupted" | "speech-act" | "reacted" | "intent-rejected" | "attack-resolved" | "sweep"),
         Hole::Status => matches!(key, "status-applied" | "status-expired"),
         Hole::Wound => matches!(key, "wound-created" | "recall-wound"),
         Hole::Cue => matches!(key, "action-intent-observed"),
