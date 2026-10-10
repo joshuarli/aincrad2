@@ -2415,7 +2415,7 @@ fn the_world_is_told_as_a_front_page_threads_and_records_and_no_longer_by_topic(
     for thread in &threads {
         assert!(thread.paragraphs.last().unwrap().text.starts_with("The last of it came on day"));
         assert!(thread.paragraphs.iter().filter(|paragraph|paragraph.text.starts_with("Day ")).count()>=1);
-        assert!(thread.paragraphs.iter().all(|paragraph|!paragraph.text.contains("In this death game")),"a thread tells each thing in its first sentence");
+        assert!(thread.paragraphs.iter().all(|paragraph|paragraph.text.matches('"').count()%2==0),"a thread tells each thing whole, so no quotation is left open");
     }
     let front=&told[1];
     assert!(front.paragraphs.iter().filter(|paragraph|paragraph.text.starts_with("Day ")).count()<=10,"ten headlines at most");

@@ -135,6 +135,22 @@ fn a_section_offers_each_chip_once_and_an_outing_it_told_in_its_own_words_is_not
 }
 
 #[test]
+fn a_thing_is_told_in_all_of_its_sentences_and_a_sentence_is_ended_only_outside_a_quotation() {
+    // An accusation is told in three wordings, one of which is a quotation with a full stop inside; a death carries its second sentence.
+    let saved=recorded(&[("death",&[5],at(5,9,0)),("affair-accused",&[0,1,2],at(5,9,10)),("affair-accused",&[1,2,3],at(5,9,20)),("affair-accused",&[2,3,4],at(5,9,30))]);
+    let stages=stages_of(&saved);
+    let quoted=stages.iter().find(|text|text.contains("to their face")).expect("one accusation is told in the wording with a quotation");
+    assert!(quoted.ends_with("I know.\""),"{quoted}");
+    let death=stages.iter().find(|text|text.contains(" died in ")).expect("the death is told");
+    assert!(death.contains("In this death game there is no respawn, only another name for the Monument of Life"),"{death}");
+    let first=super::super::threads::first_sentence;
+    assert_eq!(first("Tolbana is quiet. Its bakers rise early."),"Tolbana is quiet.");
+    assert_eq!(first("The baker whistled back, \"A child whistles. Another answers.\" Then it was quiet."),"The baker whistled back, \"A child whistles. Another answers.\"");
+    assert_eq!(first("They said \u{201c}Wait. Please.\u{201d} and left. Later."),"They said \u{201c}Wait. Please.\u{201d} and left.");
+    assert_eq!(first("No full stop at the end"),"No full stop at the end");
+}
+
+#[test]
 fn someone_recorded_twice_in_a_list_of_people_is_named_once() {
     let saved=fixture();
     let ctx=context(&saved);

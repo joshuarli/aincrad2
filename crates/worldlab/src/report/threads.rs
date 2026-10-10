@@ -38,13 +38,33 @@ fn fill(tab:&Tab,name:&str,values:&[(&str,String)])->String {say(&tab.saved.worl
 /// An event in the chronicle's words, its people and place put as tokens a page turns into links.
 fn said(tab:&Tab,event:&ChronicleEvent)->String {
     let saved=&tab.saved;let (world,content)=(&saved.world,&saved.content);
-    // A thread tells each thing in its first sentence; the chronicle's second sentence is a refrain.
-    let full=history::sentence(world,event,&[]);
-    let mut text=full.split_once(". ").map_or(full.clone(),|(first,_)|format!("{first}."));
+    // The whole of what the chronicle says: it is never cut at a full stop, since what follows may be what a quoted person
+    // goes on to say, or the point of the thing.
+    let mut text=history::sentence(world,event,&[]);
     let mut named:Vec<(String,String)>=event.actors.iter().map(|id|(history::player_name(world,content,*id).to_owned(),ptok(*id))).collect();
     named.push((content.locations[event.location.index()].name.clone(),ltok(event.location)));
     named.sort_by_key(|(name,_)|std::cmp::Reverse(name.len()));named.dedup_by(|a,b|a.0==b.0);
     for (name,token) in named {if !name.is_empty() {text=text.replace(&name,&token);}}
+    text
+}
+
+/// The first sentence of some text: up to the first full stop, question mark or exclamation mark that ends a sentence outside
+/// quotation marks, with the closing quotation mark that follows it. Text with no such end is one sentence.
+pub(super) fn first_sentence(text:&str)->&str {
+    let (mut inside,mut ended)=(false,false);
+    for (at,letter) in text.char_indices() {
+        match letter {
+            // A straight quotation mark opens and closes by turns; the curly ones say which they are.
+            '"'=>inside=!inside,
+            '\u{201c}'=>inside=true,
+            '\u{201d}'=>inside=false,
+            '.'|'!'|'?'=>ended=true,
+            // A closing quotation that is followed by more of the same sentence ("Wait." and left.) does not end it.
+            _ if letter.is_whitespace()&&ended&&!inside&&text[at..].trim_start().chars().next().is_none_or(|next|!next.is_lowercase())=>return &text[..at],
+            _ if matches!(letter,'\''|'\u{2019}')=>{}
+            _=>ended=false,
+        }
+    }
     text
 }
 
@@ -196,8 +216,7 @@ pub(super) fn chapters(tab:&Tab,reckoning:&Reckoning,stories:Vec<Story>)->Vec<Ch
         // What the place is like, the first time a thread is set in it.
         if lead_places.insert(lead.location) {
             if let Some((_,says))=saved.codex.lore.places.iter().find(|(known,_)|*known==lead.location) {
-                let first_sentence=says.split_once(". ").map_or(says.clone(),|(first,_)|format!("{first}."));
-                chapter.add(fill(tab,"thread-place",&[("{says}",first_sentence)]),[thread.lead]);
+                chapter.add(fill(tab,"thread-place",&[("{says}",first_sentence(says).to_owned())]),[thread.lead]);
             }
         }
         // The same thing said again and again is said once, with how often: every event of the thread is counted
