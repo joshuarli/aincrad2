@@ -229,7 +229,7 @@ pub fn blocks(html:&str)->Vec<Block> {
                 } else if in_gutter {current.gutter.push_str(&text);}
                 else {
                     // A link that opens the reasons behind a line is a button on the page, not a word of it: it cuts the line and says nothing.
-                    let why=stack.iter().rev().find_map(|open|open.link).and_then(|index|current.links.get(index)).is_some_and(|link|is_why(&link.target));
+                    let why=stack.iter().rev().find_map(|open|open.link).and_then(|index|current.links.get(index)).is_some_and(|link|is_why(&link.target)||link.target.starts_with('d')&&text.trim()=="?");
                     if why {current.marked.push('\u{2}');} else {current.text.push_str(&text);current.marked.push_str(&text);}
                     if let Some(index) = stack.iter().rev().find_map(|open|open.link) {if let Some(link)=current.links.get_mut(index) {link.label.push_str(&text);}}
                 }

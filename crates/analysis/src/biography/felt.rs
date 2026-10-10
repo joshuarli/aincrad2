@@ -19,12 +19,22 @@ impl Context<'_> {
         let sayable=|felt:&Felt|!matches!(felt,Felt::Mourned {of,..} if Some(*of)==widowing)&&felt.cause().is_none_or(|cause|self.has(&format!("felt-cause-{}",self.content.stress_causes[cause.index()].name)));
         highlights::felt_near(self.content,player,self.events[player.index()].iter().map(|(event,_)|*event),anchor,sayable)
     }
+    /// The feeling a line is itself, where its lead event is a recorded reaction of the person's: a break or a hold, a
+    /// mourning, a heartening. The line says it in its own words, so it has no clause beside it, and the event it rests on is the feeling's.
+    pub(super) fn own_felt(&self,player:PlayerId,line:&BiographyLine)->Option<Felt> {
+        if line.tally {return None;}
+        let lead=self.lead(line)?;
+        if !self.is_reaction(lead) {return None;}
+        highlights::felt_of(self.content,player,self.events[player.index()].iter().map(|(event,_)|*event),lead)
+            .filter(|felt|felt.cause().is_none_or(|cause|self.has(&format!("felt-cause-{}",self.content.stress_causes[cause.index()].name))))
+    }
     /// The line with its felt clause, where it has one; the clause's event is among what the line rests on.
     pub(super) fn felt(&self,player:PlayerId,mut line:BiographyLine,told:&mut BTreeSet<EventId>)->BiographyLine {
         let Some(felt)=self.felt_near(player,&line).filter(|felt|!told.contains(&felt.event())) else {return line;};
         told.insert(felt.event());
-        // "There" is said only of a feeling recorded in the place the line is about; one from another place in that hour is said as around then.
-        let there=self.lead(&line).zip(self.event(felt.event())).is_some_and(|(anchor,own)|highlights::is_there(own,anchor));
+        // "There" is said only where the line names a place and the feeling was recorded in it; otherwise the feeling is said as around then.
+        let named_place=line.mentions.iter().any(|mention|matches!(mention.entity,Entity::Location(_)));
+        let there=named_place&&self.lead(&line).zip(self.event(felt.event())).is_some_and(|(anchor,own)|highlights::is_there(own,anchor));
         let mut told=Told {text:std::mem::take(&mut line.text),mentions:std::mem::take(&mut line.mentions)};
         told.push(" ");
         told.push(self.felt_told(felt,there));

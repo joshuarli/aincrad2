@@ -83,6 +83,8 @@ impl BiographyIndex {
             let felt:Vec<(BiographyLine,bool)>=joined.into_iter().map(|(line,turn)|(context.felt(player,line,&mut told),turn)).collect();
             let used:BTreeSet<EventId>=felt.iter().filter_map(|(line,_)|line.felt.map(Felt::event)).collect();
             let (lines,turns):(Vec<_>,Vec<_>)=felt.into_iter().filter(|(line,_)|!(alone(line)&&used.contains(&line.evidence[0]))).unzip();
+            // A line that is a recorded reaction itself is told as the feeling it is.
+            let lines:Vec<BiographyLine>=lines.into_iter().map(|mut line|{if line.felt.is_none() {line.felt=context.own_felt(player,&line);}line}).collect();
             starts.push(shape::cut(&turns));players.push(lines);
         }
         let openings=world.players.iter().map(|player|context.opening(player.id)).collect();
@@ -1638,20 +1640,21 @@ mod tests {
         assert!(lives.lines(PlayerId(1)).iter().all(|line|line.felt.is_none()||line.felt.map(Felt::who)==Some(PlayerId(1))));
     }
 
-    /// "There" is said only of a feeling recorded where the line is; the same hour elsewhere is said as around then, and a
-    /// line of low stakes is felt too when the person's own event is by.
+    /// "There" is said only where the line names a place and the feeling was recorded in it; the same hour elsewhere, or a line that
+    /// names no place, is said as around then.
     #[test]
-    fn a_feeling_from_another_place_in_the_same_hour_is_told_as_around_then_and_not_as_there() {
+    fn a_feeling_is_told_as_there_only_where_the_line_names_the_place_it_was_felt_in() {
         let (content,mut world)=fixture();
         let cause=content.stress_causes.iter().find(|cause|cause.name=="dark").unwrap();
         let eased=|id:u32,minute:u32,who:u32,location:a2_base::ids::LocationId|{let mut event=recorded(&content,id,minute,"nerve-eased",&[who],5);event.location=location;event.second=Some(i32::from(cause.id.0));event};
         let (here,elsewhere)=(LocationId(0),LocationId(1));
-        // A clear missed, and a relief felt in the same place at the same time; and another, with the relief felt a street away.
-        world.chronicle=vec![recorded(&content,0,5000,"clear-missed",&[0],0),eased(1,5020,0,here),recorded(&content,2,9000,"clear-missed",&[2],0),eased(3,9020,2,elsewhere)];
-        world.time=SimTime(10000);
-        let lives=BiographyIndex::at_floor(&world,&content,&[1000,1000,1000,1000],i32::MIN);
+        // A close call and a relief in the same place at the same time; the relief a street away; and a clear missed, which names no place.
+        world.chronicle=vec![recorded(&content,0,5000,"near-death",&[0],10),eased(1,5020,0,here),recorded(&content,2,9000,"near-death",&[2],10),eased(3,9020,2,elsewhere),recorded(&content,4,12000,"clear-missed",&[4],0),eased(5,12020,4,here)];
+        world.time=SimTime(14000);
+        let lives=BiographyIndex::at_floor(&world,&content,&[1000;6],i32::MIN);
         let felt=|player:u32|lives.lines(PlayerId(player)).iter().find(|line|line.felt.is_some()).map(|line|line.text.clone()).unwrap_or_else(||panic!("player {player}: {:?}",lives.lines(PlayerId(player))));
         assert!(felt(0).ends_with("Their nerve eased there, with the dark."),"{}",felt(0));
         assert!(felt(2).ends_with("Around then their nerve eased, with the dark."),"{}",felt(2));
+        assert!(felt(4).ends_with("Around then their nerve eased, with the dark."),"{}",felt(4));
     }
 }

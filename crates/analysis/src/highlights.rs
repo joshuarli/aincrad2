@@ -92,6 +92,28 @@ pub fn nerve_level(content:&Content,stress:i32)->u8 {
     u8::try_from(content.nerve.levels.iter().filter(|level|i32::from(level.at)<=stress).count()).expect("the nerve ladder is short")
 }
 
+/// The feeling `event` records for `person`, where it records one: a break or a hold of their nerve, a mourning, being put
+/// heart back into, a relief, a level of strain newly reached. `own` is every event of the person's, in chronicle order.
+pub fn felt_of<'a>(content:&Content,person:PlayerId,own:impl IntoIterator<Item=&'a ChronicleEvent>+Clone,event:&ChronicleEvent)->Option<Felt> {
+    let name=content.runtime.chronicle_name(event.kind)?;
+    let primary=event.actors.first().copied();
+    let cause=event.second.and_then(|id|u16::try_from(id).ok()).map(StressCauseId);
+    match name {
+        ChronicleName::Broke if primary==Some(person)=>cause.zip(u16::try_from(event.value).ok()).map(|(cause,entry)|Felt::Broke {who:person,entry:NerveEntryId(entry),cause,event:event.id}),
+        ChronicleName::Held if primary==Some(person)=>cause.map(|cause|Felt::Held {who:person,cause,event:event.id}),
+        ChronicleName::Grief if primary==Some(person)=>event.actors.get(1).map(|of|Felt::Mourned {who:person,of:*of,event:event.id}),
+        ChronicleName::Heartened if event.actors.get(1)==Some(&person)=>primary.map(|by|Felt::Steadied {by,who:person,event:event.id}),
+        ChronicleName::NerveEased if primary==Some(person)=>cause.map(|cause|Felt::Eased {who:person,cause,event:event.id}),
+        ChronicleName::NerveStrained if primary==Some(person)=>{
+            // A crossing: the level this reached is higher than the one the person stood at before it.
+            let before=own.into_iter().take_while(|earlier|earlier.id!=event.id).filter(|earlier|earlier.actors.first()==Some(&person)&&matches!(content.runtime.chronicle_name(earlier.kind),Some(ChronicleName::NerveStrained|ChronicleName::NerveEased))).last().map_or(0,|earlier|earlier.value);
+            let (was,now)=(nerve_level(content,before),nerve_level(content,event.value));
+            cause.filter(|_|now>was).map(|cause|Felt::Strain {who:person,to:now,cause,event:event.id})
+        }
+        _=>None,
+    }
+}
+
 /// Whether an event happened in the place or on the outing that `anchor` did.
 pub fn is_there(event:&ChronicleEvent,anchor:&ChronicleEvent)->bool {event.location==anchor.location||event.expedition.is_some()&&event.expedition==anchor.expedition}
 
@@ -105,24 +127,7 @@ pub fn felt_near<'a>(content:&Content,person:PlayerId,own:impl IntoIterator<Item
     let near=|event:&ChronicleEvent|event.id!=anchor.id&&(from..=to).contains(&event.time.0);
     let mut found:Vec<(Felt,SimTime,bool)>=Vec::new();
     for event in own.clone().into_iter().filter(|event|near(event)) {
-        let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
-        let primary=event.actors.first().copied();
-        let cause=event.second.and_then(|id|u16::try_from(id).ok()).map(StressCauseId);
-        let felt=match name {
-            ChronicleName::Broke if primary==Some(person)=>cause.zip(u16::try_from(event.value).ok()).map(|(cause,entry)|Felt::Broke {who:person,entry:NerveEntryId(entry),cause,event:event.id}),
-            ChronicleName::Held if primary==Some(person)=>cause.map(|cause|Felt::Held {who:person,cause,event:event.id}),
-            ChronicleName::Grief if primary==Some(person)=>event.actors.get(1).map(|of|Felt::Mourned {who:person,of:*of,event:event.id}),
-            ChronicleName::Heartened if event.actors.get(1)==Some(&person)=>primary.map(|by|Felt::Steadied {by,who:person,event:event.id}),
-            ChronicleName::NerveEased if primary==Some(person)=>cause.map(|cause|Felt::Eased {who:person,cause,event:event.id}),
-            ChronicleName::NerveStrained if primary==Some(person)=>{
-                // A crossing: the level this reached is higher than the one the person stood at before it.
-                let before=own.clone().into_iter().take_while(|earlier|earlier.id!=event.id).filter(|earlier|earlier.actors.first()==Some(&person)&&matches!(content.runtime.chronicle_name(earlier.kind),Some(ChronicleName::NerveStrained|ChronicleName::NerveEased))).last().map_or(0,|earlier|earlier.value);
-                let (was,now)=(nerve_level(content,before),nerve_level(content,event.value));
-                cause.filter(|_|now>was).map(|cause|Felt::Strain {who:person,to:now,cause,event:event.id})
-            }
-            _=>None,
-        };
-        if let Some(felt)=felt.filter(|felt|sayable(felt)) {found.push((felt,event.time,is_there(event,anchor)));}
+        if let Some(felt)=felt_of(content,person,own.clone(),event).filter(|felt|sayable(felt)) {found.push((felt,event.time,is_there(event,anchor)));}
     }
     found.into_iter().min_by_key(|(felt,time,there)|(!*there,felt.rank(),*time,felt.event())).map(|(felt,..)|felt)
 }
