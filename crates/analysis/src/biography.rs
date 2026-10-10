@@ -80,7 +80,8 @@ impl BiographyIndex {
             // and where no line is by, it stands; a feeling the life tells elsewhere in its own words is not told again.
             let alone=|line:&BiographyLine|line.evidence.len()==1&&!line.tally&&context.lead(line).is_some_and(|event|context.is_reaction(event));
             let mut told:BTreeSet<EventId>=joined.iter().filter(|(line,_)|!alone(line)).flat_map(|(line,_)|line.evidence.iter().copied()).collect();
-            let felt:Vec<(BiographyLine,bool)>=joined.into_iter().map(|(line,turn)|(context.felt(player,line,&mut told),turn)).collect();
+            let mut said=BTreeSet::<String>::new();
+            let felt:Vec<(BiographyLine,bool)>=joined.into_iter().map(|(line,turn)|(context.felt(player,line,&mut told,&mut said),turn)).collect();
             let used:BTreeSet<EventId>=felt.iter().filter_map(|(line,_)|line.felt.map(Felt::event)).collect();
             let (lines,turns):(Vec<_>,Vec<_>)=felt.into_iter().filter(|(line,_)|!(alone(line)&&used.contains(&line.evidence[0]))).unzip();
             // A line that is a recorded reaction itself is told as the feeling it is.

@@ -29,15 +29,18 @@ impl Context<'_> {
             .filter(|felt|felt.cause().is_none_or(|cause|self.has(&format!("felt-cause-{}",self.content.stress_causes[cause.index()].name))))
     }
     /// The line with its felt clause, where it has one; the clause's event is among what the line rests on.
-    pub(super) fn felt(&self,player:PlayerId,mut line:BiographyLine,told:&mut BTreeSet<EventId>)->BiographyLine {
+    /// `told` is the events whose feeling the life has told, and `said` the clauses it has said: the same feeling in the same words is not said twice.
+    pub(super) fn felt(&self,player:PlayerId,mut line:BiographyLine,told:&mut BTreeSet<EventId>,said:&mut BTreeSet<String>)->BiographyLine {
         let Some(felt)=self.felt_near(player,&line).filter(|felt|!told.contains(&felt.event())) else {return line;};
-        told.insert(felt.event());
         // "There" is said only where the line names a place and the feeling was recorded in it; otherwise the feeling is said as around then.
         let named_place=line.mentions.iter().any(|mention|matches!(mention.entity,Entity::Location(_)));
         let there=named_place&&self.lead(&line).zip(self.event(felt.event())).is_some_and(|(anchor,own)|highlights::is_there(own,anchor));
+        let clause=self.felt_told(felt,there);
+        if !said.insert(clause.text.clone()) {return line;}
+        told.insert(felt.event());
         let mut told=Told {text:std::mem::take(&mut line.text),mentions:std::mem::take(&mut line.mentions)};
         told.push(" ");
-        told.push(self.felt_told(felt,there));
+        told.push(clause);
         line.text=told.text;line.mentions=told.mentions;
         if !line.evidence.contains(&felt.event()) {line.evidence.push(felt.event());}
         line.felt=Some(felt);
