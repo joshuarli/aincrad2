@@ -359,7 +359,7 @@ whether it is a repeat), `peak-state-bytes.txt` (the sampled peak allocation bou
 `weekly.bin` (the compact state and ledger series; §10) and `tuning.bin` (the passive
 trace, written by every simulating command but `play`). Readers add `history.html`
 (§9), `economy-days.bin` (§9), `health.json` and `memory-audit.json`.
-`history`, `prose`, `bio` and `sample` take `--telling DIR` and `--story DIR` to tell a
+`history`, `prose`, `bio` and `sample` take `--telling DIR` and `--story DIR` (`chronicle` takes `--telling DIR`) to tell a
 saved run in the words and patterns a content tree holds now, without simulating
 anything; `stories` takes `--story DIR` with `--overlay`. `make run` caches the exact executable once in
 `runs/programs/<code digest>` and writes `program.txt` in the run directory with

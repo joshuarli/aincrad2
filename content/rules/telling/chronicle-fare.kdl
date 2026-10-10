@@ -12,6 +12,6 @@ sentence "cook-off-won" "{winner} won the feast-day cook-off in {loc} with {dish
 sentence "feast-shared" "The cooks of {loc}'s feast, {cook} and {cooks}, shared {servings} servings out to the town for {feast}."
 sentence "first-drunk" "{drinker} got drunk in {loc}, for the first time since the gates closed."
 sentence "secret-slipped" "{speaker}, drunk at a table in {loc}, said in front of {listeners} what they had meant to keep." stakes=400
-sentence "drunk-promise" "{promiser}, drunk in {loc}, gave {recipient} their word on {promise}."
+sentence "drunk-promise" "{promiser}, drunk, gave {recipient} their word on {promise}."
 sentence "became-dependent" "{user} found, in {loc}, that a day without it had become a day to be got through."
 sentence "got-out" "{user} had gone without for long enough that it no longer had hold of them."

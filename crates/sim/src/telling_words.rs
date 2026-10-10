@@ -49,15 +49,23 @@ impl World {
 
     /// What a bundle holds, in words.
     fn bundle_words(&self, bundle: &Bundle) -> String {
-        listed(bundle.goods.iter().map(|good| match good {
-            Good::Col { amount } => format!("{amount} col"),
-            Good::Items { kind, qty } => format!("{qty} {}", self.content.items[kind.index()].name),
-            Good::Item { item } => self.content.items[self.items[item.index()].kind.index()].name.clone(),
-            Good::Fact { fact } => format!("what they knew of {}", self.fact_words(FactKey { kind: fact.kind, a: fact.a, b: fact.b })),
-            Good::Stock { stock, amount } => format!("{amount} {}", stock.name()),
-            Good::Parts { part, qty } => format!("{qty} {}", part.name()),
-            Good::Graded { kind, grade, qty } => format!("{qty} {} of grade {grade}", self.content.items[kind.index()].name),
-        }).collect())
+        let mut parts: Vec<String> = bundle.goods.iter().filter_map(|good| match good {
+            Good::Col { amount } => Some(format!("{amount} col")),
+            Good::Items { kind, qty } => Some(format!("{qty} {}", self.content.items[kind.index()].name)),
+            Good::Item { item } => Some(self.content.items[self.items[item.index()].kind.index()].name.clone()),
+            Good::Fact { .. } => None,
+            Good::Stock { stock, amount } => Some(format!("{amount} {}", stock.name())),
+            Good::Parts { part, qty } => Some(format!("{qty} {}", part.name())),
+            Good::Graded { kind, grade, qty } => Some(format!("{qty} {} of grade {grade}", self.content.items[kind.index()].name)),
+        }).collect();
+        // Knowledge is traded by the handful, and naming every fact would say one thing a dozen times: the first is named and the rest counted.
+        let facts: Vec<String> = bundle.goods.iter().filter_map(|good| match good { Good::Fact { fact } => Some(self.fact_words(FactKey { kind: fact.kind, a: fact.a, b: fact.b })), _ => None }).collect();
+        if let Some((first, rest)) = facts.split_first() {
+            let told = if rest.is_empty() { self.told_word("bundle-fact").map(|template| filled(template, &[("fact", first.clone())])) }
+                else { self.told_word("bundle-facts").map(|template| filled(template, &[("fact", first.clone()), ("more", rest.len().to_string())])) };
+            parts.push(told.unwrap_or_else(|| format!("what they knew of {}", facts.join(", "))));
+        }
+        listed(parts)
     }
 
     /// The name of a proposal's kind and the values its promise template may name, in the order

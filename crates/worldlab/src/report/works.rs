@@ -131,6 +131,11 @@ impl<'a> Ctx<'a> {
             return Some(escape(a2_protocol::GroupLeaveReason::ALL[usize::try_from(event.second.expect("a departure names its reason")).expect("departure code is nonnegative")].words()));
         }
         let field=schema.fields.iter().find(|field|field.name==token);
+        // A number the pack gives words for, one value at a time, is told in them.
+        if let Some(field)=field.filter(|field|field.value_type==ChronicleValueType::Number) {
+            let raw=match field.slot {ChronicleFieldSlot::Value=>Some(event.value),ChronicleFieldSlot::Second=>event.second,_=>None};
+            if let Some(said)=raw.and_then(|raw|saved.world.told_word(&format!("{}-{}-{raw}",content.chronicle_kinds[event.kind.index()].name,field.name))) {return Some(escape(said));}
+        }
         // A kind's own words are words for its first number; every other field is said as what it names.
         if let Some(field)=field.filter(|field|field.slot!=ChronicleFieldSlot::Value) {
             return Some(match field.slot {

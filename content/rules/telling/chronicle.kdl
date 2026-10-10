@@ -44,7 +44,7 @@ sentence "misinformed" "{learner} found that {teller} had been wrong about {what
 sentence "commitment-refused" "{refuser} turned down {proposer}'s offer of {promise}: {reasons}." stakes=400 family="promises" unsaid="refused-ground"
 sentence "commitment-refused-2" "\"No,\" {refuser} told {proposer}, turning down {promise}: {reasons}."
 sentence "commitment-withdrawn" "{withdrawer} withdrew their sworn word{?participants to {participants}} on {promise} before its hour came." family="promises"
-sentence "commitment-void" "{promiser}'s promise of {promise}{?participants to {participants}} lapsed at {loc}: nothing was left to keep or break." family="promises"
+sentence "commitment-void" "{promiser}'s promise of {promise}{?participants to {participants}} lapsed: nothing was left to keep or break." family="promises"
 // This is the wording for a reader who knows only the event: the roster names everyone who went in, the dead among them,
 // so it says who went in beside the leader and not who stood. The retellings below are for a reader who has the record.
 sentence "boss-cleared" "{leader} led the company that brought down {boss} at {loc}; {raiders} went in beside them." stakes=1000 family="boss"
