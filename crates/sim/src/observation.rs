@@ -228,7 +228,7 @@ impl World {
     pub fn event_words(&self,event:&ChronicleEvent)->String {
         let kind=&self.content.chronicle_kinds[event.kind.index()];let content=&self.content;
         // A world with no words tells an event as its kind's name.
-        let Some(sentence)=self.telling.sentence_for(kind.id,event.id.0) else {return kind.name.clone();};
+        let Some(sentence)=self.telling.sentence(kind.id) else {return kind.name.clone();};
         let mut text=Self::counted_nouns(kind,event,Self::optional_clauses(sentence,kind,event));
         text=text.replace("{loc}",&content.locations[event.location.index()].name);
         let mut actors=event.actors.iter().map(|&id|self.player_name(id));

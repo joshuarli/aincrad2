@@ -44,9 +44,9 @@ pub(super) fn ground(kind:LocationKind)->&'static str {
 }
 
 /// A length of time as a lifeline counts it: days to the nearest once there is one, else hours.
-pub(super) fn span_said(minutes:u32)->String {
+pub(super) fn span_said(telling:&a2_content::telling::TellingPack,minutes:u32)->String {
     let days=if minutes<MINUTES_PER_DAY {0} else {(minutes+MINUTES_PER_DAY/2)/MINUTES_PER_DAY};
-    match days {0=>{let hours=(minutes/60).max(1);format!("{hours} hour{}",if hours==1 {""} else {"s"})},1=>"1 day".into(),days=>format!("{days} days")}
+    match days {0=>super::told::say_counted(telling,"timeline-span-hours",u64::from((minutes/60).max(1)),&[]),days=>super::told::say_counted(telling,"timeline-span-days",u64::from(days),&[])}
 }
 
 /// The run's minutes laid across a plot, from the first to the history's moment.
@@ -174,8 +174,8 @@ impl Ctx<'_> {
         let floors_height=i64::try_from(told_floors.len()).expect("floors fit")*28;let mut said=Vec::new();
         let rows:Vec<_>=told_floors.iter().enumerate().map(|(row,floor)| {
             let (from,to)=(scale.x(floor.opened),scale.x(floor.cleared.unwrap_or(told.end)));
-            let state=match floor.cleared {Some(at)=>format!("fell day {}",at.day()),None=>"standing".into()};
-            let label=format!("Floor {} · opened day {} · {state}",floor.floor,floor.opened.day());
+            let state=match floor.cleared {Some(at)=>self.say_plain("timeline-floor-fell",&[("{day}",at.day().to_string())]),None=>self.say_plain("timeline-floor-standing",&[])};
+            let label=self.say_plain("timeline-floor-label",&[("{floor}",floor.floor.to_string()),("{opened}",floor.opened.day().to_string()),("{state}",state)]);
             let (label_x,anchor)=if from>scale.width-170 {(scale.width,"end")} else {(from,"start")};
             said.push(label.clone());
             // The fall opens the fight that won it where the run kept it, and the boss's own sheet otherwise.
@@ -185,7 +185,7 @@ impl Ctx<'_> {
             });
             context! {
                 top=>i64::try_from(row).expect("floors fit")*28,label,label_x,anchor,open=>floor.cleared.is_none(),from,to,wide=>(to-from).max(2),fall,
-                reached=>match floor.reached {Some((at,Some(by)))=>Some(context! {x=>scale.x(at),said=>format!("Day {} · {} was the first to stand on floor {}",at.day(),name(by),floor.floor)}),_=>None},
+                reached=>match floor.reached {Some((at,Some(by)))=>Some(context! {x=>scale.x(at),said=>self.say_plain("timeline-floor-first",&[("{day}",at.day().to_string()),("{who}",name(by)),("{floor}",floor.floor.to_string())])}),_=>None},
                 field_bosses=>floor.field_bosses.iter().map(|(boss,at)|{let (key,kind,result)=self.opens(Ref::Boss(*boss),"boss");context! {key,kind,result,x=>scale.x(*at)}}).collect::<Vec<_>>(),
             }
         }).collect();
@@ -202,7 +202,7 @@ impl Ctx<'_> {
         write!(line,"H{}",scale.width).expect("string write");
         let alive=context! {
             figure=>format!("{} of {people}",told.living_after(dead)),height,line,
-            said=>format!("{} alive on day {}, {} on day {days}",told.living_after(before),from.day(),told.living_after(dead)),
+            said=>self.say_plain("timeline-alive",&[("{first}",told.living_after(before).to_string()),("{from}",from.day().to_string()),("{last}",told.living_after(dead).to_string()),("{to}",days.to_string())]),
             first=>told.living_after(before),first_y=>y(before)+13,last=>(dead>0).then(||told.living_after(dead)),last_y=>y(dead)-5,
         };
 
@@ -218,8 +218,10 @@ impl Ctx<'_> {
             }).map(|(x,y,player)|{let (key,kind,result)=self.opens(Ref::Death(player),"death");context! {key,kind,result,x,y}}).collect();
             let dead=dead-before;
             let said=match by_day.iter().min_by_key(|(day,fallen)|(std::cmp::Reverse(fallen.len()),**day)) {
-                Some((worst_day,worst))=>format!("{dead} deaths on {} days; the most on one day was {} on day {worst_day}",by_day.len(),worst.len()),
-                None=>"No deaths".into(),
+                Some((worst_day,_)) if dead==1=>self.say_plain("timeline-deaths-one",&[("{day}",worst_day.to_string())]),
+                Some((worst_day,_)) if by_day.len()==1=>self.say_counted("timeline-deaths-one-day",dead,&[("{day}",worst_day.to_string())]),
+                Some((worst_day,worst))=>self.say_counted("timeline-deaths-spread",dead,&[("{days}",by_day.len().to_string()),("{most}",worst.len().to_string()),("{day}",worst_day.to_string())]),
+                None=>self.say_plain("timeline-deaths-none",&[]),
             };
             context! {figure=>dead,height,marks,falls=>self.guides(&scale,height),said}
         };
@@ -236,7 +238,7 @@ impl Ctx<'_> {
                 let x=scale.x(mark.time);
                 match mark.step {
                     RaidStep::Called=>write!(calls,"M{x} 6v8").expect("string write"),
-                    RaidStep::Mustered=>marks.push(context! {step=>"mustered",x,said=>format!("Day {} · a company of {} mustered at {} under {}",mark.time.day(),mark.company,place(mark.location),name(mark.leader))}),
+                    RaidStep::Mustered=>marks.push(context! {step=>"mustered",x,said=>self.say_counted("timeline-mustered",mark.company,&[("{day}",mark.time.day().to_string()),("{place}",place(mark.location)),("{leader}",name(mark.leader))])}),
                     // The outing tells the raid whole and opens its fight; where the run no longer holds it the mark opens the fight itself.
                     RaidStep::Fought=>marks.push(match (world.expedition_of_event(mark.event),self.fight_of(mark.event)) {
                         (Some(outing),_)=>context! {step=>"fought",x,key=>self.key(Ref::Expedition(outing.id)),kind=>"expedition",result=>self.expedition_result(outing.id)},
@@ -245,7 +247,7 @@ impl Ctx<'_> {
                     }),
                 }
             }
-            context! {figure=>format!("{mustered} mustered · {fought} fought"),said=>format!("{called} called, {mustered} mustered, {fought} fought"),calls,called,marks,falls=>self.guides(&scale,20)}
+            context! {figure=>format!("{mustered} mustered · {fought} fought"),said=>self.say_plain("timeline-raids",&[("{called}",called.to_string()),("{mustered}",mustered.to_string()),("{fought}",fought.to_string())]),calls,called,marks,falls=>self.guides(&scale,20)}
         };
 
         // Kept fights and the notable works, each a mark where it happened.
@@ -261,17 +263,22 @@ impl Ctx<'_> {
             context! {
                 height,marks,falls=>self.guides(&scale,height),
                 figure=>format!("{} of {}",kept.len(),grouped(fought)),
-                said=>format!("{} fights kept of {fought} fought",kept.len()),
+                said=>self.say_counted("timeline-fights-kept",fought,&[("{kept}",kept.len().to_string())]),
             }
         };
         let lane=|shelf:Shelf|{
             let listed:Vec<_>=self.listed_works(shelf).into_iter().filter(|(_,time)|within(*time)).collect();
             let mut seen=HashMap::new();
             let marks:Vec<_>=listed.iter().map(|(work,time)|{let (key,kind,result)=self.opens(Ref::Work(*work),"work");context! {key,kind,result,x=>scale.x(*time),y=>row_y(&mut seen,time.day())}}).collect();
-            context! {height,marks,falls=>self.guides(&scale,height),figure=>listed.len(),said=>format!("{} {}",listed.len(),shelf.title().to_lowercase())}
+            context! {height,marks,falls=>self.guides(&scale,height),figure=>listed.len(),said=>self.say_counted(match shelf {Shelf::Events=>"timeline-lane-events",Shelf::Works=>"timeline-lane-works"},listed.len(),&[])}
         };
         let (events,works)=(lane(Shelf::Events),lane(Shelf::Works));
         self.assets.render("timeline.html",context! {anchor,width=>WORLD_WIDTH,floors,falls=>self.guides(&scale,34),alive,deaths,raids,fights,events,works,days=>axis(&scale,days),since=>(from.0>0).then(||from.day())})
+    }
+
+    /// A day or a run of days, as a caption names them.
+    fn days_said(&self,from:u32,to:u32)->String {
+        if from==to {self.say_plain("timeline-day",&[("{day}",from.to_string())])} else {self.say_plain("timeline-days",&[("{from}",from.to_string()),("{to}",to.to_string())])}
     }
 
     /// One life on the scale of the run: level and purse as two lines, a bar for each state
@@ -292,9 +299,9 @@ impl Ctx<'_> {
             let level=|mark:&DayMark|i64::from(mark.level);let purse=|mark:&DayMark|i64::from(mark.wallet);
             // The end of a life is ruled through its first line.
             let died=match player.life {Life::Dead {at,..}=>Some(context! {x=>scale.x(at).min(scale.width-1),day=>at.day()}),Life::Alive=>None};
-            courses.push(context! {name=>"Level",figure=>format!("{} → {}",first.level,last.level),path=>line(&level),died,said=>format!("Level {} on day {}, {} on day {}",first.level,first.day,last.level,last.day)});
+            courses.push(context! {name=>"Level",figure=>format!("{} → {}",first.level,last.level),path=>line(&level),died,said=>self.say_plain("timeline-level-said",&[("{first}",first.level.to_string()),("{first_day}",first.day.to_string()),("{last}",last.level.to_string()),("{last_day}",last.day.to_string())])});
             let most=marks.iter().map(|mark|mark.wallet).max().expect("a mark");
-            courses.push(context! {name=>"Purse",died=>None::<Value>,figure=>format!("{} col",grouped(u64::from(last.wallet))),path=>line(&purse),said=>format!("{} col on day {}, {} on day {}; the most was {}",grouped(u64::from(first.wallet)),first.day,grouped(u64::from(last.wallet)),last.day,grouped(u64::from(most)))});
+            courses.push(context! {name=>"Purse",died=>None::<Value>,figure=>format!("{} col",grouped(u64::from(last.wallet))),path=>line(&purse),said=>self.say_plain("timeline-purse-said",&[("{first}",grouped(u64::from(first.wallet))),("{first_day}",first.day.to_string()),("{last}",grouped(u64::from(last.wallet))),("{last_day}",last.day.to_string()),("{most}",grouped(u64::from(most)))])});
         }
 
         // What they held: a bar through each stretch of days a state lasted. A nerve broken is last, with the course of stress under it.
@@ -303,7 +310,7 @@ impl Ctx<'_> {
             if spells.is_empty() {return None;}
             let days:u32=spells.iter().map(|(from,to)|to-from+1).sum();
             let path:String=spells.iter().map(|(from,to)|{let (x0,x1)=(scale.x(day_start(*from)),scale.x(day_start(to+1).min(end)));format!("M{x0} 3h{}",(x1-x0).max(2))}).collect();
-            Some(context! {name,figure=>format!("{days} d"),path,said=>format!("{name} on {days} day{}: {}",if days==1 {""} else {"s"},spells.iter().map(|(from,to)|if from==to {format!("day {from}")} else {format!("days {from}–{to}")}).collect::<Vec<_>>().join(", "))})
+            Some(context! {name,figure=>format!("{days} d"),path,said=>self.say_counted("timeline-held-said",days,&[("{name}",name.to_owned()),("{spells}",spells.iter().map(|(from,to)|self.days_said(*from,*to)).collect::<Vec<_>>().join(", "))])})
         }).collect();
 
         // The courses of stress, karma and fame: each a line with a dot at the few changes that moved it most.
@@ -316,9 +323,9 @@ impl Ctx<'_> {
             let peak=changes.iter().map(|(change,_)|change).max_by_key(|change|(change.after,std::cmp::Reverse(change.minute))).expect("a change");
             traces.push(trace(&scale,end,Trace {
                 name:"Stress",figure:format!("{} of 100",last.after.min(100)),zero:None,low:0,high:100,
-                said:format!("Stress {} of 100 on day {}; the highest was {} on day {}",last.after.min(100),end.day(),peak.after.min(100),peak.minute/MINUTES_PER_DAY),
+                said:self.say_plain("timeline-stress-said",&[("{last}",last.after.min(100).to_string()),("{day}",end.day().to_string()),("{peak}",peak.after.min(100).to_string()),("{peak_day}",(peak.minute/MINUTES_PER_DAY).to_string())]),
                 points:std::iter::once((SimTime(0),0)).chain(changes.iter().map(|(change,_)|(SimTime(change.minute),i64::from(change.after.min(100))))).collect(),
-                dots:largest.into_iter().take(NOTABLE).map(|(change,event)|(SimTime(change.minute),i64::from(change.after.min(100)),format!("Day {} · {} · {:+} · leaving {} of 100",SimTime(change.minute).day(),change.cause.map_or("Relief",|cause|content.stress_causes[cause.index()].title.as_str()),change.change,change.after),self.why_key(*event))).collect(),
+                dots:largest.into_iter().take(NOTABLE).map(|(change,event)|(SimTime(change.minute),i64::from(change.after.min(100)),self.say_plain("timeline-stress-dot",&[("{day}",SimTime(change.minute).day().to_string()),("{cause}",change.cause.map_or_else(||self.say_plain("timeline-relief",&[]),|cause|content.stress_causes[cause.index()].title.clone())),("{change}",format!("{:+}",change.change)),("{after}",change.after.to_string())]),self.why_key(*event))).collect(),
             }));
         }
         if !content.deeds.is_empty() {
@@ -331,9 +338,9 @@ impl Ctx<'_> {
                 let mut largest=judged.clone();largest.sort_by_key(|judged|(std::cmp::Reverse(judged.amount.unsigned_abs()),judged.time));
                 traces.push(trace(&scale,end,Trace {
                     name:"Karma",figure:format!("{:+}",course.last().expect("a start").1),zero:Some(0),low:-limit,high:limit,
-                    said:format!("Hidden karma {:+} on day {}; it ranged from {lowest:+} to {highest:+} of ±{limit}",course.last().expect("a start").1,end.day()),
+                    said:self.say_plain("timeline-karma-said",&[("{karma}",format!("{:+}",course.last().expect("a start").1)),("{day}",end.day().to_string()),("{low}",format!("{lowest:+}")),("{high}",format!("{highest:+}")),("{limit}",limit.to_string())]),
                     points:course.iter().map(|(time,karma)|(*time,i64::from(*karma))).collect(),
-                    dots:largest.into_iter().take(NOTABLE).map(|judged|(judged.time,after(judged.time),format!("Day {} · {} · {:+} · karma {:+} of ±{limit}",judged.time.day(),readable(&content.chronicle_kinds[judged.kind.index()].name),judged.amount,after(judged.time)),self.why_key(judged.event))).collect(),
+                    dots:largest.into_iter().take(NOTABLE).map(|judged|(judged.time,after(judged.time),self.say_plain("timeline-karma-dot",&[("{day}",judged.time.day().to_string()),("{kind}",readable(&content.chronicle_kinds[judged.kind.index()].name)),("{amount}",format!("{:+}",judged.amount)),("{karma}",format!("{:+}",after(judged.time))),("{limit}",limit.to_string())]),self.why_key(judged.event))).collect(),
                 }));
             }
             let fame=self.fame_course(id);
@@ -349,11 +356,11 @@ impl Ctx<'_> {
                 rises.sort_by_key(|(day,rise,_)|(std::cmp::Reverse(*rise),*day));
                 traces.push(trace(&scale,world.time,Trace {
                     name:"Fame",figure:fame_level(last).to_owned(),zero:None,low:0,high:i64::from(highest.max(1)),
-                    said:format!("Fame {last} ({}) on day {}; the highest was {highest}",fame_level(last),world.time.day()),
+                    said:self.say_plain("timeline-fame-said",&[("{fame}",last.to_string()),("{level}",fame_level(last).to_owned()),("{day}",world.time.day().to_string()),("{highest}",highest.to_string())]),
                     points,
                     dots:rises.into_iter().take(NOTABLE).map(|(day,rise,value)| {
-                        let heard=self.fame_deed_on_day(id,day).map_or(String::new(),|deed|format!(" · heard: {}",deed_words(&content.deeds[deed.index()])));
-                        (at(day),i64::from(value),format!("Day {day} · {rise:+} since day {} · fame {value}{heard}",day-1),self.fame_deed_event(id,day).and_then(|event|self.why_key(event)))
+                        let heard=self.fame_deed_on_day(id,day).map_or(String::new(),|deed|self.say_plain("timeline-fame-heard",&[("{deed}",deed_words(&content.deeds[deed.index()]).to_string())]));
+                        (at(day),i64::from(value),self.say_plain("timeline-fame-dot",&[("{day}",day.to_string()),("{rise}",format!("{rise:+}")),("{before}",(day-1).to_string()),("{value}",value.to_string()),("{heard}",heard)]),self.fame_deed_event(id,day).and_then(|event|self.why_key(event)))
                     }).collect(),
                 }));
             }
@@ -363,10 +370,10 @@ impl Ctx<'_> {
         // and the longest stretch of days no line of the story covers.
         let mut notes=Vec::new();
         if let Some(stay)=timeline::longest(stays) {
-            notes.push(format!("Longest in one place: {} in {}, {}.",span_said(stay.minutes()),self.mention(Ref::Location(stay.place)),if stay.from.day()==stay.to.day() {format!("day {}",stay.from.day())} else {format!("days {}–{}",stay.from.day(),stay.to.day())}));
+            notes.push(self.say_plain("timeline-longest-stay",&[("{span}",span_said(&self.saved.world.telling,stay.minutes())),("{place}",self.mention(Ref::Location(stay.place))),("{days}",self.days_said(stay.from.day(),stay.to.day()))]));
         }
         if let Some(reached)=marks.iter().find(|mark|mark.level==player.body.level)&&player.body.level>1&&end.day()-u32::from(reached.day)>=QUIET_DAYS {
-            notes.push(format!("Level {} since day {}: {} days without another.",player.body.level,reached.day,end.day()-u32::from(reached.day)));
+            notes.push(self.say_counted("timeline-level-since",end.day()-u32::from(reached.day),&[("{level}",player.body.level.to_string()),("{day}",reached.day.to_string())]));
         }
         let mut spans:Vec<(u32,u32)>=lines.iter().map(|line|(line.from.day(),line.to.day())).collect();
         spans.sort_unstable();
@@ -375,7 +382,7 @@ impl Ctx<'_> {
             if from>covered&&from-covered>silent.1-silent.0 {silent=(covered,from);}
             covered=covered.max(to);
         }
-        if silent.1-silent.0>=QUIET_DAYS {notes.push(format!("Nothing is told of days {}–{}: {} days.",silent.0,silent.1,silent.1-silent.0));}
+        if silent.1-silent.0>=QUIET_DAYS {notes.push(self.say_counted("timeline-silent",silent.1-silent.0,&[("{from}",silent.0.to_string()),("{to}",silent.1.to_string())]));}
         self.assets.render("lifeline.html",context! {
             width=>LIFE_WIDTH,falls=>self.guides(&scale,LINE_HEIGHT),falls_trace=>self.guides(&scale,TRACE_HEIGHT),courses,held,traces,days=>axis(&scale,world.time.day()),
             notes=>notes.into_iter().map(html).collect::<Vec<_>>(),

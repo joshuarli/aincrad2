@@ -1,7 +1,7 @@
 use a2_analysis::{history,scales,told::Rule};
 use a2_base::{fixed::mul_div,ids::PlayerId};
 use a2_content::runtime::ScaleName;
-use super::super::{grouped,codex::{Term,Word},sheets::{Ctx,Facts,Ref},works::plural};
+use super::super::{grouped,codex::{Term,Word},sheets::{Ctx,Facts,Ref}};
 
 impl Ctx<'_> {
     /// What takes a line to say of how they stand: a row each.
@@ -21,10 +21,10 @@ impl Ctx<'_> {
             let bar=|kind:&str,share:i64,what:&str,reading:String,reveal:String|self.assets.render("reading-bar.html",minijinja::context! {kind,share,said=>what,reading=>super::super::assets::html(reading),reveal});
             let health=i32::try_from(mul_div(i64::from(player.body.hp),1000,i64::from(player.body.hp_max.max(1)))).expect("a share fits");
             let level=saved.world.nerve_level(id);
-            held_facts=held_facts.add(self.mention_as(Word::Health,"Health"),bar("health",i64::from(health)/10,"Health",said(ScaleName::HealthBetweenFights,health),format!("Health {} of {} HP",player.body.hp,player.body.hp_max)))
-                .add("Fatigue",bar("fatigue",i64::from(player.body.fatigue.min(1000))/10,"Fatigue",said(ScaleName::Fatigue,i32::from(player.body.fatigue)),format!("Fatigue {} of 1000",player.body.fatigue)))
+            held_facts=held_facts.add(self.mention_as(Word::Health,"Health"),bar("health",i64::from(health)/10,"Health",said(ScaleName::HealthBetweenFights,health),self.say_plain("facts-health",&[("{hp}",player.body.hp.to_string()),("{max}",player.body.hp_max.to_string())])))
+                .add("Fatigue",bar("fatigue",i64::from(player.body.fatigue.min(1000))/10,"Fatigue",said(ScaleName::Fatigue,i32::from(player.body.fatigue)),self.say_plain("facts-fatigue",&[("{fatigue}",player.body.fatigue.to_string())])))
                 // Stress is read on the track nerve is read on; the nerve level it has reached is behind the word.
-                .add("Stress",bar("stress",i64::from(player.nerve.stress.min(100)),"Stress",said(ScaleName::Stress,i32::from(player.nerve.stress)),format!("Stress {} of 100 · nerve level {level}",player.nerve.stress)));
+                .add("Stress",bar("stress",i64::from(player.nerve.stress.min(100)),"Stress",said(ScaleName::Stress,i32::from(player.nerve.stress)),self.say_plain("facts-stress",&[("{stress}",player.nerve.stress.to_string()),("{level}",level.to_string())])));
         }
         held_facts=held_facts.add(if player.is_alive() {"Knows"} else {"Knew"},self.say_counted("sheet-players-known",known,&[]));
         let skills:Vec<String>=player.slots.iter().flatten().map(|skill|format!("{} {}",self.mention(Term::Skill(*skill)),read(ScaleName::SkillProficiency,player.proficiency.get(skill).map_or(0,|held|i32::from(held.get())),""))).collect();
@@ -47,9 +47,9 @@ impl Ctx<'_> {
             if !best.is_empty() {
                 held_facts=held_facts.add("Knows best",best.iter().take(3).map(|edge|{
                     let mut known=self.mention(Ref::Player(edge.to));
-                    if let Some(career)=edge.occupation {known.push_str(&format!(" · {}",self.mention(Term::Career(career))));}
-                    if let Some(seen)=edge.seen {known.push_str(&format!(" · last seen in {} on day {}",self.mention(Ref::Location(seen.at)),seen.time.day()));}
-                    if edge.dead {known.push_str(" · known to be dead");}
+                    if let Some(career)=edge.occupation {known.push_str(&self.say_plain("facts-known-career",&[("{career}",self.mention(Term::Career(career)))]));}
+                    if let Some(seen)=edge.seen {known.push_str(&self.say_plain("facts-known-seen",&[("{place}",self.mention(Ref::Location(seen.at))),("{day}",seen.time.day().to_string())]));}
+                    if edge.dead {known.push_str(&self.say_plain("facts-known-dead",&[]));}
                     known
                 }).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets)));
             }
@@ -58,31 +58,31 @@ impl Ctx<'_> {
         let places:Vec<String>=player.map.places().map(|place|self.mention(Ref::Location(place))).collect();
         if !places.is_empty() {
             let (ways,barred)=(player.map.ways().count(),player.map.ways().filter(|way|player.map.shut(*way)).count());
-            held_facts=held_facts.add("Map",format!("{} · {} known{}",places.join(" · "),plural(i64::try_from(ways).expect("ways fit"),"way","ways"),if barred>0 {format!(", {barred} barred when last seen")} else {String::new()}));
+            held_facts=held_facts.add("Map",self.say_counted("facts-map",ways,&[("{places}",places.join(" · ")),("{barred}",if barred>0 {self.say_plain("facts-map-barred",&[("{barred}",barred.to_string())])} else {String::new()})]));
         }
         if let Some(bridge)=&saved.battle.bridge {
             let body=saved.battle.species[bridge.player_species.index()].body;
             let hurts:Vec<String>=player.fighting.injuries.iter().map(|injury|{
                 let part=self.mention(Rule::Part {body,part:a2_battle::PartId(injury.part)});
-                let what=match injury.wound {Some(wound)=>format!("{} in the {part}",self.mention(Rule::Wound(a2_battle::WoundId(wound)))),None=>format!("the {part} lost")};
+                let what=match injury.wound {Some(wound)=>self.say_plain("facts-injury-wound",&[("{wound}",self.mention(Rule::Wound(a2_battle::WoundId(wound)))),("{part}",part.clone())]),None=>self.say_plain("facts-injury-lost",&[("{part}",part.clone())])};
                 // A wound whose skin is still broken says how it is dressed, and whether it has gone bad.
-                let dressed=if injury.open(saved.world.time)||injury.infected {format!(", {}",self.mention_as(Word::Dressing,a2_sim::life::medicine::dressing_word(injury.dressing)))} else {String::new()};
-                format!("{what}{dressed}{}",if injury.infected {format!(", {}",self.mention_as(Word::Infection,"gone bad"))} else {String::new()})
+                let dressed=if injury.open(saved.world.time)||injury.infected {self.say_plain("facts-injury-dressed",&[("{dressing}",self.mention_as(Word::Dressing,a2_sim::life::medicine::dressing_word(injury.dressing)))])} else {String::new()};
+                format!("{what}{dressed}{}",if injury.infected {self.say_plain("facts-injury-bad",&[("{bad}",self.mention_as(Word::Infection,&self.say_plain("facts-gone-bad",&[])))])} else {String::new()})
             }).collect();
             if !hurts.is_empty() {held_facts=held_facts.add(self.mention_as(Word::OldWounds,"Injuries"),hurts.join(" · "));}
-            if saved.world.bleeding_out(player) {held_facts=held_facts.add(self.mention_as(Word::BleedingOut,"Bleeding out"),"a stump or a deep wound unbound");}
+            if saved.world.bleeding_out(player) {held_facts=held_facts.add(self.mention_as(Word::BleedingOut,"Bleeding out"),self.say_plain("facts-bleeding-out",&[]));}
             let tally=&player.medicine.tally;
             let mut tended=Vec::new();
-            if let Some(at)=player.medicine.practice {tended.push(format!("keeps a {} in {}",self.mention_as(Word::PaidCare,"practice"),self.mention(Ref::Location(at))));}
-            if tally.patients>0 {tended.push(format!("{} seen for {} col",plural(i64::from(tally.patients),"patient","patients"),grouped(u64::from(tally.fees))));}
+            if let Some(at)=player.medicine.practice {tended.push(self.say_plain("facts-practice",&[("{practice}",self.mention_as(Word::PaidCare,"practice")),("{place}",self.mention(Ref::Location(at)))]));}
+            if tally.patients>0 {tended.push(self.say_counted("facts-patients",tally.patients,&[("{fees}",grouped(u64::from(tally.fees)))]));}
             let (own,others)=(tally.dressed_own.iter().map(|count|u32::from(*count)).sum::<u32>(),tally.dressed_others.iter().map(|count|u32::from(*count)).sum::<u32>());
-            if own+others>0 {tended.push(format!("{} of their own dressed and {others} of other people's",plural(i64::from(own),"wound","wounds")));}
-            if tally.staunched>0 {tended.push(format!("{} stopped",plural(i64::from(tally.staunched),"bleed","bleeds")));}
-            if tally.cured>0 {tended.push(format!("{} ended",plural(i64::from(tally.cured),"infection","infections")));}
-            if tally.limbs_taken>0 {tended.push(format!("{} taken off",plural(i64::from(tally.limbs_taken),"limb","limbs")));}
-            if tally.infections>0 {tended.push(format!("{} of their own gone bad",plural(i64::from(tally.infections),"wound","wounds")));}
-            if tally.paid+tally.paid_town>0 {tended.push(format!("{} col paid to be tended",grouped(u64::from(tally.paid+tally.paid_town))));}
-            if tally.forage_minutes>0 {tended.push(format!("{} of {}, {} found{}",scales::duration(tally.forage_minutes),self.mention_as(Word::Foraging,"foraging"),plural(i64::from(tally.foraged),"thing","things"),if tally.forage_finds>0 {format!(" and {}",plural(i64::from(tally.forage_finds),"hidden way","hidden ways"))} else {String::new()}));}
+            if own+others>0 {tended.push(self.say_counted("facts-dressed",own,&[("{others}",others.to_string())]));}
+            if tally.staunched>0 {tended.push(self.say_counted("facts-staunched",tally.staunched,&[]));}
+            if tally.cured>0 {tended.push(self.say_counted("facts-cured",tally.cured,&[]));}
+            if tally.limbs_taken>0 {tended.push(self.say_counted("facts-limbs",tally.limbs_taken,&[]));}
+            if tally.infections>0 {tended.push(self.say_counted("facts-went-bad",tally.infections,&[]));}
+            if tally.paid+tally.paid_town>0 {tended.push(self.say_plain("facts-paid",&[("{col}",grouped(u64::from(tally.paid+tally.paid_town)))]));}
+            if tally.forage_minutes>0 {tended.push(self.say_plain("facts-forage",&[("{time}",scales::duration(tally.forage_minutes)),("{foraging}",self.mention_as(Word::Foraging,"foraging")),("{things}",self.say_counted("facts-things",tally.foraged,&[])),("{ways}",if tally.forage_finds>0 {self.say_counted("facts-forage-ways",tally.forage_finds,&[])} else {String::new()})]));}
             if !tended.is_empty() {held_facts=held_facts.add(self.mention_as(Word::Dressing,"Medicine"),tended.join(" · "));}
         }
         held_facts.html(self.assets,"wide")

@@ -584,7 +584,7 @@ enforced by `a2-cardinal build-telling`:
   was to the dead, a boss's fall by who struck the last blow, a death by how it came, and so on).
   A retold template is a plain template of the pack that names its own tokens; the kind's sentence
   stays the wording for every other event. Variety is chosen by such features, never by the
-  event's number: a numbered `sentence "kind-2"` is not used for variety.
+  event's number: a numbered `sentence "kind-2"` is refused as naming no kind.
 - **Reasons** are the clauses of `reason-*`: a cause that is an earlier event reads as that event's
   sentence, a belief as what it was a belief of, a promise as its terms. A wound that cites nothing
   is told with no cause.

@@ -5,6 +5,7 @@ use a2_analysis::fields::{self,Field};
 use a2_analysis::told::Told;
 use a2_content::runtime::SkillName;
 use super::sheets::Ctx;
+use super::told::{say,say_counted};
 use super::{grouped,kind,Tab};
 
 
@@ -17,8 +18,9 @@ pub(super) fn fighting(saved:&crate::storage::SavedRun,standings:&super::Standin
         let entries=saved.world.players.iter().filter_map(|player|{
             let (xp,won)=(standings.players[player.id.index()].xp,wins[player.id.index()]);
             if xp==0&&won==0 {return None;}
-            let mut figures=vec![Told::from(format!("level {}",player.body.level)),format!("{} XP",grouped(xp)).into()];
-            if won>0 {figures.push(format!("{} fight{} won",grouped(won),if won==1 {""} else {"s"}).into());}
+            let telling=&saved.world.telling;
+            let mut figures=vec![Told::from(say(telling,"board-level",&[("{level}",player.body.level.to_string())])),say(telling,"board-xp",&[("{xp}",grouped(xp))]).into()];
+            if won>0 {figures.push(say_counted(telling,"board-fights-won",won,&[]).into());}
             Some((player.id,vec![xp],figures))
         }).collect();
         Field::ranked("Fighting",saved.content.runtime.skill(SkillName::Combat),"experience earned, as the standings are",entries)
@@ -41,15 +43,15 @@ pub(super) fn moved(before:Option<usize>,now:usize)->Option<minijinja::Value> {
 fn nerve_fields(saved:&crate::storage::SavedRun)->Vec<Field> {
     let players=&saved.world.players;
     let most_stressed=players.iter().filter(|player|player.is_alive()&&player.nerve.stress>0).map(|player|{
-        (player.id,vec![u64::from(player.nerve.stress)],vec![format!("{}/100 stress",player.nerve.stress).into()])
+        (player.id,vec![u64::from(player.nerve.stress)],vec![say(&saved.world.telling,"board-stress",&[("{stress}",player.nerve.stress.to_string())]).into()])
     }).collect();
     let held=players.iter().filter_map(|player|{
         let count=player.nerve.course.holds.iter().map(|count|u64::from(*count)).sum::<u64>();
-        (count>0).then(||(player.id,vec![count],vec![format!("{count} tests held").into()]))
+        (count>0).then(||(player.id,vec![count],vec![say_counted(&saved.world.telling,"board-tests-held",count,&[]).into()]))
     }).collect();
     let edge=players.iter().filter(|player|player.nerve.course.highest==5).map(|player|{
         let count=u64::try_from(player.nerve.course.marks.len()).expect("nerve marks fit");
-        (player.id,vec![count],vec![format!("{count} lasting marks").into()])
+        (player.id,vec![count],vec![say_counted(&saved.world.telling,"board-marks",count,&[]).into()])
     }).collect();
     [
         Field::ranked("Most stressed",None,"stress still carried",most_stressed),

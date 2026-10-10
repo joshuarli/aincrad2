@@ -118,7 +118,7 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
     }
     let mut cost_parts:Vec<String>=by_heir.iter().take(3).map(|(heir,items)|{
         let things:Vec<String>=items.iter().map(|item|gtok(*item)).collect();
-        say(telling,"death-cost-heir",&[("{heir}",ptok(*heir)),("{things}",list(&things))])
+        say(telling,"death-cost-heir",&[("{heir}",ptok(*heir)),("{things}",list(telling,&things))])
     }).collect();
     if by_heir.len()>3 {cost_parts.push(say(telling,"death-cost-more",&[("{count}",a2_base::prose::number_word(by_heir.len()-3))]));}
     if let Some((heir,event))=death.home_left_to {
@@ -139,14 +139,14 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
     let named:Vec<String>=death.named.iter().map(|id|ptok(*id)).collect();
     let mut grief=match count {
         0=>None,
-        1|2|3=>Some(say(telling,"death-grief-few",&[("{names}",list(&death.mourners.iter().map(|id|ptok(*id)).collect::<Vec<_>>())),("{who}",who.clone()),("{day}",day.clone()),("{wakes}",wakes.clone())])),
+        1|2|3=>Some(say(telling,"death-grief-few",&[("{names}",list(telling,&death.mourners.iter().map(|id|ptok(*id)).collect::<Vec<_>>())),("{who}",who.clone()),("{day}",day.clone()),("{wakes}",wakes.clone())])),
         _=>Some(match death.spouse.filter(|spouse|death.mourners.contains(&spouse.who)) {
             Some(spouse)=>{
                 let others:Vec<String>=death.named.iter().filter(|id|**id!=spouse.who).map(|id|ptok(*id)).collect();
-                let values=[("{count}",dtok(death.dead,&people(count))),("{who}",who.clone()),("{day}",day.clone()),("{spouse}",ptok(spouse.who)),("{married}",spouse.married.day().to_string()),("{others}",list(&others)),("{wakes}",wakes)];
+                let values=[("{count}",dtok(death.dead,&people(count))),("{who}",who.clone()),("{day}",day.clone()),("{spouse}",ptok(spouse.who)),("{married}",spouse.married.day().to_string()),("{others}",list(telling,&others)),("{wakes}",wakes)];
                 say(telling,if others.is_empty() {"death-grief-widow-alone"} else {"death-grief-widow"},&values)
             },
-            None=>say(telling,"death-grief",&[("{count}",dtok(death.dead,&people(count))),("{who}",who.clone()),("{day}",day.clone()),("{named}",list(&named)),("{wakes}",wakes)]),
+            None=>say(telling,"death-grief",&[("{count}",dtok(death.dead,&people(count))),("{who}",who.clone()),("{day}",day.clone()),("{named}",list(telling,&named)),("{wakes}",wakes)]),
         }),
     };
     // The one who stood over the dead is said to have only when they were there within the hour, in the words of their own grief.
@@ -164,7 +164,7 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
     told.extend(minute_events.iter().filter(|event|named_kind(event,ChronicleName::Flight)||named_kind(event,ChronicleName::Abandoned)).map(|event|event.id));
     let mourned=match count {
         0=>None,
-        1|2|3=>Some(say(telling,"death-mourned-few",&[("{names}",list(&death.mourners.iter().map(|id|ptok(*id)).collect::<Vec<_>>())),("{day}",death.counted_to.to_string())])),
+        1|2|3=>Some(say(telling,"death-mourned-few",&[("{names}",list(telling,&death.mourners.iter().map(|id|ptok(*id)).collect::<Vec<_>>())),("{day}",death.counted_to.to_string())])),
         _=>Some(say(telling,"death-mourned",&[("{count}",count.to_string()),("{day}",death.counted_to.to_string())])),
     };
     let mut changes=Vec::new();
@@ -175,6 +175,4 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
 }
 
 /// Some tokens or names as a list in a sentence: "A", "A and B", "A, B and C".
-fn list(items:&[String])->String {
-    match items {[]=>String::new(),[one]=>one.clone(),_=>format!("{} and {}",items[..items.len()-1].join(", "),items[items.len()-1])}
-}
+fn list(telling:&a2_content::telling::TellingPack,items:&[String])->String {super::list_and(telling,items)}

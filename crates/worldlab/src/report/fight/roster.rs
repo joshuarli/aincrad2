@@ -24,10 +24,10 @@ impl<'a> Ctx<'a> {
                 let part=self.mention(Rule::Part {body:combatant.body,part:injury.part});
                 let said=match (injury.wound,injury.condition) {
                     (Some(wound),_)=>format!("{} on the {part}",self.mention(Rule::Wound(wound))),
-                    (None,a2_battle::Condition::Gone)=>format!("the {part} gone"),
-                    (None,a2_battle::Condition::Crippled)=>format!("the {part} crippled"),
-                    (None,a2_battle::Condition::Wounded)=>format!("the {part} hurt"),
-                    (None,a2_battle::Condition::Sound)=>format!("the {part} made good"),
+                    (None,a2_battle::Condition::Gone)=>self.say_plain("roster-the-gone",&[("{part}",(part).to_string())]),
+                    (None,a2_battle::Condition::Crippled)=>self.say_plain("roster-the-crippled",&[("{part}",(part).to_string())]),
+                    (None,a2_battle::Condition::Wounded)=>self.say_plain("roster-the-hurt",&[("{part}",(part).to_string())]),
+                    (None,a2_battle::Condition::Sound)=>self.say_plain("roster-the-made-good",&[("{part}",(part).to_string())]),
                 };
                 match wounds.iter_mut().find(|(known,_)|*known==said) {Some(entry)=>entry.1+=1,None=>wounds.push((said,1))}
             }
