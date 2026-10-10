@@ -150,7 +150,11 @@ warms both directed ties. Refusing to listen is not a betrayal.
 `keep-wake` for a dead friend costs `wake-cost` (25 col) and needs at least two guests
 warm to the dead. Each guest is eased by `confide-eases` (plus a guild memorial's
 ease) and their loss is marked supported. It does not end anyone's mourning. The
-`wake-kept` event cites the death.
+`wake-kept` event cites the death. A host can keep the same wake again, and each
+time pays and eases the guests; but the chronicle tells it once for each host, dead
+friend and night (a night runs from one waking hour to the next), and the loss is
+marked supported by that record. A busy wake was told over a thousand times for one
+death, in the same words.
 
 Treatment, gifts, shelter, escort, teaching and ritual keep their own resource,
 consent and competence rules; no verb moves another person's mood directly.

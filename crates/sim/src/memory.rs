@@ -220,7 +220,7 @@ fn player_backing(player: &Player) -> u64 {
         + vec_backing(injuries) + build_backing(build) + vec_backing(equipment)
         + vec_backing(conditions) + vec_backing(habits) + sheet_backing(sheet)
         + vec_backing(&whimsy.journal) + vec_backing(&whimsy.ways)
-        + making.backing() + larder.backing() + home.backing() + leisure.backing() + vec_backing(&course.losses)+vec_backing(&course.recent)+vec_backing(&course.marks) + apothecary.backing()
+        + making.backing() + larder.backing() + home.backing() + leisure.backing() + vec_backing(&course.losses)+vec_backing(&course.wakes)+vec_backing(&course.recent)+vec_backing(&course.marks) + apothecary.backing()
         + counter.as_ref().map_or(0, crate::life::Counter::backing)
         + vec_backing(days)
 }
@@ -1298,7 +1298,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(4136,272,376,36,144,112,2,6,4,8,20),"a native player is 4,136 B inline, including 68 B of optional membership, 112 B of romance, 40 B of armor slots, the 144 B fighting carry, the 104 B activity, the 136 B last outcome and the 320 B larder with 64 B of countryside state, 20 B of stalking tally, 8 B of sitting, the named dish and the praise, houses and bad-serving handles; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(4160,272,376,36,144,112,2,6,4,8,20),"a native player is 4,160 B inline, including 68 B of optional membership, 112 B of romance, 40 B of armor slots, the 144 B fighting carry, the 104 B activity, the 136 B last outcome and the 320 B larder with 64 B of countryside state, 20 B of stalking tally, 8 B of sitting, the named dish and the praise, houses and bad-serving handles; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
     }
 
     #[test]
@@ -1308,7 +1308,7 @@ mod tests {
         world.players[0].nerve.course.recent.reserve_exact(16);world.players[0].nerve.course.marks.reserve_exact(6);
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(16*size_of::<LedgerLine>()+6*size_of::<MarkGrade>()).unwrap());
         eprintln!("campaign sizes: belief={} evidence={} loss={} relationship={} player={} course={} nerve={} mark={}",size_of::<crate::Belief>(),size_of::<a2_protocol::EvidenceStatus>(),size_of::<a2_protocol::LossStatus>(),size_of::<crate::state::Relationship>(),size_of::<Player>(),size_of::<Course>(),size_of::<crate::life::leisure::Nerve>(),size_of::<MarkGrade>());
-        assert_eq!((size_of::<Course>(),size_of::<crate::life::leisure::Nerve>(),size_of::<LedgerLine>(),size_of::<MarkGrade>(),size_of::<crate::expedition::MemberNerve>(),size_of::<crate::expedition::NerveStage>()),(168,320,12,28,16,12));
+        assert_eq!((size_of::<Course>(),size_of::<crate::life::leisure::Nerve>(),size_of::<LedgerLine>(),size_of::<MarkGrade>(),size_of::<crate::expedition::MemberNerve>(),size_of::<crate::expedition::NerveStage>()),(192,344,12,28,16,12));
     }
 
     #[test]

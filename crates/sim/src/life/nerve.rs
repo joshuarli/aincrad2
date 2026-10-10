@@ -11,9 +11,13 @@ use crate::{World,chance::Odds,rng::RngTag};
 pub struct LedgerLine {pub minute:u32,pub cause:Option<StressCauseId>,pub change:i16,pub after:u16}
 #[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
 pub struct MarkGrade {pub event:Option<EventId>,pub until:Option<u32>,pub entry:NerveEntryId,pub grade:u8,pub day:u32,pub cause:StressCauseId}
+/// A wake the person has kept tonight. Keeping one again the same night does its work again but is
+/// not told again: the chronicle holds one `wake-kept` for each host, dead friend and night.
+#[derive(Clone,Copy,PartialEq,Eq,Debug,Serialize,Deserialize)]
+pub struct KeptWake {pub dead:PlayerId,pub night:u32,pub event:EventId}
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
-pub struct Course {pub support_available:bool,pub losses:Vec<a2_protocol::LossStatus>,pub background_loss_until:u32,pub armed:u8,pub highest:u8,pub breaks:[u16;5],pub holds:[u16;5],pub recent:Vec<LedgerLine>,pub marks:Vec<MarkGrade>,pub reprieve_until:SimTime,pub poor_sleep_until:u32,pub no_rest_until:SimTime,pub unfed_until:u32,pub next_grade_loss:bool,pub drink_return:u16,pub bathed_day:Option<u32>,pub confided_day:Option<u32>,pub light_until:SimTime,pub dungeon_strain_remainder:u16,pub collapse_until:u32,pub wandering_until:u32,pub ignored_by:Option<PlayerId>,pub asked_turnback:bool,pub light_from:SimTime,pub fire_until:SimTime}
-impl Default for Course {fn default()->Self {Self {support_available:true,losses:Vec::new(),background_loss_until:0,armed:31,highest:0,breaks:[0;5],holds:[0;5],recent:Vec::new(),marks:Vec::new(),reprieve_until:SimTime(0),poor_sleep_until:0,no_rest_until:SimTime::ZERO,unfed_until:0,next_grade_loss:false,drink_return:0,bathed_day:None,confided_day:None,light_until:SimTime(0),dungeon_strain_remainder:0,collapse_until:0,wandering_until:0,ignored_by:None,asked_turnback:false,light_from:SimTime(0),fire_until:SimTime(0)}}}
+pub struct Course {pub support_available:bool,pub losses:Vec<a2_protocol::LossStatus>,pub background_loss_until:u32,pub armed:u8,pub highest:u8,pub breaks:[u16;5],pub holds:[u16;5],pub recent:Vec<LedgerLine>,pub marks:Vec<MarkGrade>,pub reprieve_until:SimTime,pub poor_sleep_until:u32,pub no_rest_until:SimTime,pub unfed_until:u32,pub next_grade_loss:bool,pub drink_return:u16,pub bathed_day:Option<u32>,pub confided_day:Option<u32>,pub light_until:SimTime,pub dungeon_strain_remainder:u16,pub collapse_until:u32,pub wandering_until:u32,pub ignored_by:Option<PlayerId>,pub asked_turnback:bool,pub light_from:SimTime,pub fire_until:SimTime,pub wakes:Vec<KeptWake>}
+impl Default for Course {fn default()->Self {Self {support_available:true,losses:Vec::new(),background_loss_until:0,armed:31,highest:0,breaks:[0;5],holds:[0;5],recent:Vec::new(),marks:Vec::new(),reprieve_until:SimTime(0),poor_sleep_until:0,no_rest_until:SimTime::ZERO,unfed_until:0,next_grade_loss:false,drink_return:0,bathed_day:None,confided_day:None,light_until:SimTime(0),dungeon_strain_remainder:0,collapse_until:0,wandering_until:0,ignored_by:None,asked_turnback:false,light_from:SimTime(0),fire_until:SimTime(0),wakes:Vec::new()}}}
 impl World {
     pub fn nerve_threshold(&self,id:PlayerId,level:usize)->u16 {let base=i32::from(self.content.nerve.levels[level].at);u16::try_from(self.stat(id,Stat::Steadiness,base).clamp(1,100)).expect("threshold fits")}
     // Pack masks omit sources whose steadiness reduction only adds zero.
@@ -201,6 +205,8 @@ impl World {
         for (from,target) in [(id,to),(to,id)] {self.players[from.index()].nerve.course.confided_day=Some(self.time.day());self.relation_effect(from,target,a2_content::runtime::RelRuleName::Confided,event,None);}
         Ok(())
     }
+    /// Which night a minute belongs to: nights are counted from the waking hour, so the evening and the small hours after it are one.
+    fn night_of(&self,time:SimTime)->u32 {(time.0+a2_base::time::MINUTES_PER_DAY-u32::from(self.content.leisure.day.wake))/a2_base::time::MINUTES_PER_DAY}
     pub(crate) fn can_keep_wake(&self,id:PlayerId,dead:PlayerId)->Result<(),a2_protocol::Failure> {
         let person=self.players.get(dead.index()).ok_or(a2_protocol::Failure::TargetUnavailable)?;let player=&self.players[id.index()];
         if person.is_alive()||!self.content.locations[player.body.location.index()].safe||!player.relations.iter().any(|tie|tie.to==dead&&tie.affinity.get()>=self.content.leisure.company_from) {return Err(a2_protocol::Failure::InvalidParams);}
@@ -211,7 +217,19 @@ impl World {
         self.can_keep_wake(id,dead)?;self.pay_sink(id,u32::from(self.content.nerve.wake_cost),crate::ledger::MoneySink::Pastime)?;
         let here=self.players[id.index()].body.location;
         let guests=self.wake_guests(id,dead);
-        let supported=self.record_with_causes(Receipt::WakeKept {who:id,other:dead,value:i32::try_from(guests.len()).expect("guests fit")},here,Some(Vec::new()),self.death_reason(dead).into_iter().collect(),None);
+        // The host pays and the guests are eased every time; only the telling folds. A wake kept again
+        // the same night is the same wake in the record, and the guests' loss points at that one.
+        let night=self.night_of(self.time);
+        let supported=match self.players[id.index()].nerve.course.wakes.iter().find(|kept|kept.dead==dead&&kept.night==night) {
+            Some(kept)=>kept.event,
+            None=>{
+                let event=self.record_with_causes(Receipt::WakeKept {who:id,other:dead,value:i32::try_from(guests.len()).expect("guests fit")},here,Some(Vec::new()),self.death_reason(dead).into_iter().collect(),None);
+                let wakes=&mut self.players[id.index()].nerve.course.wakes;
+                wakes.retain(|kept|kept.night==night);
+                wakes.push(KeptWake {dead,night,event});
+                event
+            }
+        };
         for guest in guests {if let Some(loss)=self.players[guest.index()].nerve.course.losses.iter_mut().find(|loss|loss.deceased==dead) {loss.supported=Some(supported);}let memorial=u16::try_from(self.guild_work_effect(guest,a2_protocol::GuildWork::Memorial).max(0)).expect("memorial ease fits");self.ease_nerve_from(guest,self.content.nerve.confide_eases.saturating_add(memorial),self.cause_named("wake"));}Ok(())
     }
     pub(crate) fn light_nerve(&mut self,id:PlayerId,kind:ItemKindId)->Result<(),a2_protocol::Failure> {
@@ -708,6 +726,7 @@ impl World {
         let player=&self.players[id.index()];let course=&player.nerve.course;
         if !self.content.nerve.levels.is_empty()&&player.nerve.stress>100 {return Err("stress leaves its 0..100 scale".into());}
         if course.armed&!31!=0||course.highest>5||course.dungeon_strain_remainder>=60_000||course.marks.len()>self.content.nerve_entries.len()*3||course.recent.len()>16||course.recent.windows(2).any(|pair|pair[0].minute>pair[1].minute) {return Err("nerve bounds violated".into());}
+        if course.wakes.iter().any(|kept|kept.dead.index()>=self.players.len()||self.chronicle.get(kept.event.index()).is_none_or(|event|event.id!=kept.event||event.actors!=[id,kept.dead]||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::WakeKept)))||course.wakes.windows(2).any(|pair|pair[0].night!=pair[1].night) {return Err("wake record does not name a wake this person kept".into());}
         if course.losses.len()>8||course.losses.iter().any(|loss|loss.deceased.index()>=self.players.len()||loss.learned>self.time||loss.event.index()>=self.chronicle.len()||loss.supported.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("loss bounds or provenance invalid".into());}
         for line in &course.recent {if line.minute>self.time.0||line.cause.is_some_and(|cause|cause.index()>=self.content.stress_causes.len()) {return Err("nerve ledger names an unknown source or future time".into());}}
         for (at,mark) in course.marks.iter().enumerate() {let row=self.content.nerve_entries.get(mark.entry.index()).ok_or("nerve mark names an unknown entry")?;if !(1..=3).contains(&mark.grade)||mark.event.is_some_and(|event|event.index()>=self.chronicle.len())||mark.day>self.time.day()||mark.cause.index()>=self.content.stress_causes.len()||player.nerve.leisure.level(row.mark)<mark.grade||course.marks[..at].iter().any(|earlier|self.content.nerve_entries[earlier.entry.index()].mark==row.mark&&earlier.grade==mark.grade) {return Err("nerve mark provenance violated".into());}}
