@@ -613,14 +613,19 @@ mod tests {
         let mut off=content.clone();off.population.cast=false;
         // The same pack had nobody been written: no cast, and none of their names, which come after everyone's.
         let mut bare=content.clone();bare.names.truncate(bare.names.len()-bare.cast.len());bare.cast.clear();
-        for seed in [1,2] {
-            let (mut switched,mut unwritten)=(World::new(&off,&battle,seed),World::new(&bare,&battle,seed));
-            switched.run_until(SimTime(2*1440));unwritten.run_until(SimTime(2*1440));
-            // All that differs is which pack each says it came from.
-            unwritten.content_fp=switched.content_fp;
-            assert_eq!(switched.hash(),unwritten.hash(),"seed {seed}");
-            assert_ne!(World::new(&content,&battle,seed).players[0].name,switched.players[0].name);
-        }
+        // The seeds are separate worlds over the same packs, so they play side by side.
+        let (content,battle,off,bare)=(&content,&battle,&off,&bare);
+        std::thread::scope(|scope| {
+            let seeds:Vec<_>=[1,2].map(|seed| scope.spawn(move || {
+                let (mut switched,mut unwritten)=(World::new(off,battle,seed),World::new(bare,battle,seed));
+                switched.run_until(SimTime(2*1440));unwritten.run_until(SimTime(2*1440));
+                // All that differs is which pack each says it came from.
+                unwritten.content_fp=switched.content_fp;
+                assert_eq!(switched.hash(),unwritten.hash(),"seed {seed}");
+                assert_ne!(World::new(content,battle,seed).players[0].name,switched.players[0].name);
+            })).into_iter().collect();
+            for seed in seeds {if let Err(panic)=seed.join() {std::panic::resume_unwind(panic);}}
+        });
     }
 
     #[test]

@@ -12,8 +12,12 @@ fn relocated_sources_produce_identical_complete_releases() {
     let first=Stage::new(&std::env::temp_dir(),"release-relocation-a").unwrap();
     let second=Stage::new(&std::env::temp_dir(),"release-relocation-b").unwrap();
     let engine=EngineDescriptor::current();
-    let left=compile_release(sources(&first.path),&engine).unwrap();
-    let right=compile_release(sources(&second.path),&engine).unwrap();
+    // The two compile separate copies of the tree, so they run side by side.
+    let (left,right)=std::thread::scope(|scope| {
+        let left=scope.spawn(|| compile_release(sources(&first.path),&engine));
+        let right=compile_release(sources(&second.path),&engine);
+        (left.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic)).unwrap(),right.unwrap())
+    });
     assert_eq!(left.manifest(),right.manifest());
     assert_eq!(left.build_inputs(),right.build_inputs());
     left.write_to(&first.path.join("artifact")).unwrap();
@@ -33,9 +37,14 @@ fn overlay_order_is_preserved_in_effective_values_and_recipe() {
     fs::write(&second,"patch monster \"Dire Wolf\" { level 21; }\n").unwrap();
     options.overlays=vec![first.clone(),second.clone()];
     let engine=EngineDescriptor::current();
-    let left=compile_release(options.clone(),&engine).unwrap();
-    options.overlays.reverse();
-    let right=compile_release(options,&engine).unwrap();
+    let mut reversed=options.clone();
+    reversed.overlays.reverse();
+    // The same sources under the overlays in either order, compiled side by side.
+    let (left,right)=std::thread::scope(|scope| {
+        let left=scope.spawn(|| compile_release(options.clone(),&engine));
+        let right=compile_release(reversed,&engine);
+        (left.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic)).unwrap(),right.unwrap())
+    });
     assert_ne!(left.manifest().release_id,right.manifest().release_id);
     let level=|release:&LoadedRelease| release.packs().content().monsters.iter().find(|monster|monster.name=="Dire Wolf").unwrap().level;
     assert_eq!((level(&left),level(&right)),(21,20));

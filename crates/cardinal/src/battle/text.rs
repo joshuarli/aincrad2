@@ -502,11 +502,17 @@ mod tests {
     use std::path::PathBuf;
 
     fn root() -> PathBuf { Path::new(env!("CARGO_MANIFEST_DIR")).parent().and_then(Path::parent).expect("workspace root").to_path_buf() }
-    fn battle() -> BattlePack { super::super::compile_battle_unlocked(&root().join("content")).unwrap().0 }
+    /// The shipped battle rules, compiled once for every test of the process.
+    fn battle() -> BattlePack {
+        static SHIPPED: std::sync::OnceLock<BattlePack> = std::sync::OnceLock::new();
+        SHIPPED.get_or_init(|| super::super::compile_battle_unlocked(&root().join("content")).unwrap().0).clone()
+    }
 
     /// A scratch copy of the shipped narration with one more file.
     fn with_extra(name: &str, extra: &str, drop: Option<&str>) -> (PathBuf, String) {
-        let dir = std::env::temp_dir().join(format!("a2-battle-text-{name}-{}", std::process::id()));
+        // Tests, and the cases of one test, run side by side, so a name alone is not a directory of one's own.
+        static NEXT: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let dir = std::env::temp_dir().join(format!("a2-battle-text-{name}-{}-{}", std::process::id(), NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed)));
         let _ = std::fs::remove_dir_all(&dir);
         std::fs::create_dir_all(&dir).unwrap();
         crate::source::export_facet(&root().join("content"), "text", &dir).unwrap();
@@ -595,35 +601,36 @@ mod tests {
 
     #[test]
     fn functional_wording_requires_typed_claims_and_specific_event_evidence() {
-        for (wording, claim) in [("severed", "severed"), ("decapitating", "severed"), ("beheaded", "severed"), ("shattered", "destroyed"), ("destroying", "destroyed"), ("blinded", "blinded"), ("could no longer see", "blinded"), ("disarmed", "disarmed"), ("used both hands", "two-handed")] {
+        // Each case compiles a narration pack of its own, so the cases of a table run side by side.
+        crate::tests::each_in_parallel(&[("severed", "severed"), ("decapitating", "severed"), ("beheaded", "severed"), ("shattered", "destroyed"), ("destroying", "destroyed"), ("blinded", "blinded"), ("could no longer see", "blinded"), ("disarmed", "disarmed"), ("used both hands", "two-handed")], |&(wording, claim)| {
             let extra = format!("phrase \"action-started\" {{\n text \"{{actor}} {wording}.\"\n}}\n");
             let error = rejection(&format!("claim-missing-{claim}"), &extra);
             assert!(error.contains(&format!("asserts {claim}")), "{error}");
             let extra = format!("phrase \"action-started\" claims=\"{claim}\" {{\n text \"{{actor}} {wording}.\"\n}}\n");
             let error = rejection(&format!("claim-unproven-{claim}"), &extra);
             assert!(error.contains("unsupported by action-started"), "{error}");
-        }
-        for extra in [
+        });
+        crate::tests::each_in_parallel(&[
             "phrase \"part-severed\" claims=\"severed\" { text \"{victim}'s {part} was severed.\" }\n",
             "phrase \"attack-resolved\" when=\"severed=true\" claims=\"severed\" { text \"{victim}'s {part} was severed.\" }\n",
             "phrase \"part-destroyed\" claims=\"destroyed\" { text \"{victim}'s {part} was shattered.\" }\n",
             "phrase \"anatomy-observed\" when=\"sight=false\" claims=\"blinded\" { text \"{actor} was blinded.\" }\n",
             "phrase \"item-dropped\" when=\"item-weapon=true\" claims=\"disarmed\" { text \"{actor} was disarmed.\" }\n",
             "phrase \"action-started\" when=\"source-hands-at-least=2\" claims=\"two-handed\" { text \"{actor} began the two-handed action.\" }\n",
-        ] {
+        ], |extra| {
             assert!(rejection("claim-positive", extra).is_empty(), "{extra}");
-        }
-        for (extra, expected) in [
+        });
+        crate::tests::each_in_parallel(&[
             ("phrase \"item-dropped\" claims=\"disarmed\" { text \"{actor} was disarmed.\" }\n", "unsupported by item-dropped"),
             ("phrase \"attack-resolved\" when=\"severity=grave part-tag=head\" claims=\"blinded\" { text \"{victim} was blinded.\" }\n", "unsupported by attack-resolved"),
             ("verbs \"claim-probe\" ability=\"slash\" { tier 3 \"shattered\" }\n", "asserts destroyed"),
             ("verbs \"claim-probe\" ability=\"slash\" claims=\"destroyed\" { tier 3 \"shattered\" }\n", "unsupported by verb tiers"),
             ("verbs \"claim-probe\" ability=\"slash\" { tier 1 \"struck\"; finisher \"shattered\"; }\n", "asserts destroyed"),
             ("phrase \"died\" claims=\"unknown\" { text \"{actor} died.\" }\n", "unknown mechanical claim"),
-        ] {
+        ], |&(extra, expected)| {
             let error = rejection("claim-negative", extra);
             assert!(error.contains(expected), "wanted {expected}: {error}");
-        }
+        });
     }
 
     #[test]
@@ -770,10 +777,10 @@ mod tests {
             ("observe".into(), with("supersedes \"probe\""), TOLD, "a storylet cannot supersede itself"),
             ("observe".into(), with("supersedes \"first-blood\""), TOLD, "`first-blood` is anchored on a different event kind"),
         ];
-        for (kind, body, phrase, expected) in cases {
-            let error = rejection("storylet-checks", &storylet_source(&kind, &body, phrase));
+        crate::tests::each_in_parallel(&cases, |(kind, body, phrase, expected)| {
+            let error = rejection("storylet-checks", &storylet_source(kind, body, phrase));
             assert!(error.contains(expected) && error.contains("zz-extra.kdl:"), "wanted `{expected}` with a file and line in {error}");
-        }
+        });
         // Two storylets may share their words only if they cast the same people in the same order.
         let second = "storylet \"probe-two\" kind=\"observe\" {\n    anchor on=\"died\"\n    role \"killer\" from=\"event-target\"\n    role \"fallen\" from=\"event-actor\"\n    weight 500\n    present \"probe-told\"\n}\n";
         let error = rejection("storylet-shared", &format!("{}{second}", storylet_source("observe", SOUND, TOLD)));

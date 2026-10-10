@@ -49,13 +49,15 @@ template "beat-days" { text "on days {days}" }
 template "beat-days-span" { text "from day {first} to day {last}" }
 template "beat-crowd-also" { text "{text} {people} were in it too." }
 
+// A death's title says "the loss of" and not "the death of": the chapter that links to it, the records line and the death's own
+// lines already say "died" and "death", and a reader should not meet the same words three times for one person.
 // A title names the people of the one role of the turning point that it is about, and that role is written in it:
 // `{who}` is the dead of a death, `{survivor}` the one who is left. A scene with more than one death is told in the `-many` title with all
 // of the dead. The telling compiler checks that a title names only a role of its own kind.
-template "thread-title-death" { text "The death of {who}" }
-template "thread-title-death-many" { text "The deaths of {who}" }
-template "thread-title-bled-out" { text "The death of {deceased}" }
-template "thread-title-bled-out-many" { text "The deaths of {deceased}" }
+template "thread-title-death" { text "The loss of {who}" }
+template "thread-title-death-many" { text "The loss of {who}" }
+template "thread-title-bled-out" { text "The loss of {deceased}" }
+template "thread-title-bled-out-many" { text "The loss of {deceased}" }
 // The lord of a floor is the boss whose fall opens the next floor, a field boss only bars its own ground, and one person alone is no company.
 template "thread-title-boss-cleared" { text "The fall of the floor's lord" }
 template "thread-title-boss-cleared-alone" { text "{leader} alone against the floor's lord" }

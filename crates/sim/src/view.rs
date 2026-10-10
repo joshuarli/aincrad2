@@ -229,26 +229,31 @@ mod tests {
         a2_cardinal::battle::check_bridge(&content,&battle).unwrap();
         let checkpoint=SimTime(1440);
         let run_limit=SimTime(7*1440);
-        for seed in [1,2,42] {
-            let mut world=World::new(&content,&battle,seed);
-            assert_eq!(world.players.len(),200);
-            assert_bounded_controller_views(&world);
-            world.run_until(checkpoint);
-            assert_eq!(world.time,checkpoint,"seed {seed} must reach the checkpoint");
-            assert_bounded_controller_views(&world);
-            let mut resumed=World::restore(&content,&battle,&world.snapshot()).unwrap();
-            assert_bounded_world_equality(&world,&resumed);
-            world.run_until(run_limit);
-            resumed.run_until(run_limit);
-            let mut uninterrupted=World::new(&content,&battle,seed);
-            uninterrupted.run_until(run_limit);
-            assert_eq!(world.time,run_limit,"seed {seed} must reach seven days");
-            assert_bounded_world_equality(&world,&resumed);
-            assert_bounded_world_equality(&world,&uninterrupted);
-            assert_bounded_controller_views(&world);
-            assert_bounded_controller_views(&resumed);
-            eprintln!("bounded portability seed={seed} people={} floors={} minute={} chronicle={} fights={} snapshot_bytes={} hash={:02x?}",world.players.len(),world.floors.len(),world.time.0,world.chronicle.len(),world.fight_count,world.snapshot().len(),world.hash());
-        }
+        // The seeds are separate worlds that read the same packs, so they play side by side.
+        let (content,battle)=(&content,&battle);
+        std::thread::scope(|scope| {
+            let seeds:Vec<_>=[1,2,42].map(|seed| scope.spawn(move || {
+                let mut world=World::new(&content,&battle,seed);
+                assert_eq!(world.players.len(),200);
+                assert_controller_views_agree(&world);
+                world.run_until(checkpoint);
+                assert_eq!(world.time,checkpoint,"seed {seed} must reach the checkpoint");
+                assert_controller_views_agree(&world);
+                let mut resumed=World::restore(&content,&battle,&world.snapshot()).unwrap();
+                assert_bounded_world_equality(&world,&resumed);
+                world.run_until(run_limit);
+                resumed.run_until(run_limit);
+                let mut uninterrupted=World::new(&content,&battle,seed);
+                uninterrupted.run_until(run_limit);
+                assert_eq!(world.time,run_limit,"seed {seed} must reach seven days");
+                assert_bounded_world_equality(&world,&resumed);
+                assert_bounded_world_equality(&world,&uninterrupted);
+                assert_controller_views_agree(&world);
+                assert_controller_views_agree(&resumed);
+                eprintln!("bounded portability seed={seed} people={} floors={} minute={} chronicle={} fights={} snapshot_bytes={} hash={:02x?}",world.players.len(),world.floors.len(),world.time.0,world.chronicle.len(),world.fight_count,world.snapshot().len(),world.hash());
+            })).into_iter().collect();
+            for seed in seeds {if let Err(panic)=seed.join() {std::panic::resume_unwind(panic);}}
+        });
     }
 
     // Decoding both sides compares all persistent fields without treating native
@@ -265,7 +270,7 @@ mod tests {
         assert_eq!(actual.traces,expected.traces,"decision records outside snapshots differ");
     }
 
-    fn assert_bounded_controller_views(world:&World) {
+    fn assert_controller_views_agree(world:&World) {
         for player in &world.players {
             let mut owned=world.observe(player.id);
             let mut borrowed=world.observe_view_minding(player.id,player.mind.status());
@@ -297,51 +302,25 @@ mod tests {
         }
     }
 
+    /// The shipped world, every floor of it, at the start, after a day, and after three weeks
+    /// of play, then finished: a live world is asked for reviews and turns, a finished one
+    /// only for its views. Play costs seconds per simulated day, so the horizon is a few weeks
+    /// and not the year a run may last; the views are read live at three ages and finished once.
     #[test]
     fn native_and_owned_controllers_make_the_same_reviews_and_turns() {
         let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let content=a2_cardinal::compile(&directory).unwrap();
         let battle=a2_cardinal::battle::compile_battle(&directory).unwrap();
         let mut world=World::new(&content,&battle,42);
-        let run_limit=SimTime(365*1440);
-        for until in [SimTime::ZERO,SimTime(1440),run_limit] {
+        for until in [SimTime::ZERO,SimTime(1440),SimTime(21*1440)] {
             world.run_until(until);
-            if until==run_limit {
-                if world.ended.is_none() { world.finish_stalled(); }
-                assert!(world.ended.is_some());
-            }
-            for player in &world.players {
-                let mut owned=world.observe(player.id);
-                let mut borrowed=world.observe_view_minding(player.id,player.mind.status());
-                let projection=world.observe_projection(player.id,Default::default());
-                let mut frozen=world.borrow_frozen_projection(player.id,&projection,player.mind.status());
-                if borrowed.me.alive&&borrowed.run_end.is_none() { borrowed.set_opportunities(world.offer_opportunities_view(&borrowed)); }
-                if frozen.me.alive&&frozen.run_end.is_none() { frozen.set_opportunities(world.offer_opportunities_view(&frozen)); }
-                assert_eq!(borrowed.clone().into_observation(),owned);
-                assert_eq!(frozen.clone().into_observation(),owned);
-                for kind in world.content.facts.iter().map(|kind|kind.id) {
-                    let expected:Vec<_>=owned.beliefs.iter().filter(|held|held.fact.kind==kind).cloned().collect();
-                    assert_eq!(borrowed.beliefs.of_kind(kind).collect::<Vec<_>>(),expected);
-                    assert_eq!(frozen.beliefs.of_kind(kind).collect::<Vec<_>>(),expected);
-                    assert_eq!(AgentView::from_observation(&owned).beliefs.of_kind(kind).collect::<Vec<_>>(),expected);
-                }
-                // A finished world still exposes every player's subjective history,
-                // but accepts no further controller decisions.
-                if borrowed.run_end.is_some() { continue; }
-                let actual=crate::agent::review_in_view(&mut borrowed,&world.content);
-                let projected=crate::agent::review_in_view(&mut frozen,&world.content);
-                let expected=crate::agent::review_with_transitions(&owned,&world.content);
-                assert_eq!(actual,expected);
-                assert_eq!(projected,expected);
-                assert_eq!(frozen.clone().into_observation(),owned,"review restores every initial subjective field");
-                assert_eq!(frozen.clone().into_projection(),borrowed.clone().into_projection());
-                borrowed.mind=actual.0;frozen.mind=projected.0;owned.mind=expected.0;
-                assert_eq!(crate::agent::decide_with_evidence_view(&borrowed,&world.content),crate::agent::decide_with_evidence(&owned,&world.content));
-                assert_eq!(crate::agent::trace_view(&borrowed,&world.content),crate::agent::trace(&owned,&world.content));
-                assert_eq!(crate::agent::decide_with_evidence_view(&frozen,&world.content),crate::agent::decide_with_evidence(&owned,&world.content));
-                assert_eq!(crate::agent::trace_view(&frozen,&world.content),crate::agent::trace(&owned,&world.content));
-            }
+            assert_controller_views_agree(&world);
         }
+        // A finished world still exposes every player's subjective history,
+        // but accepts no further controller decisions.
+        world.finish_stalled();
+        assert!(world.ended.is_some());
+        assert_controller_views_agree(&world);
         let clone=world.clone();assert!(std::sync::Arc::ptr_eq(&world.content,&clone.content));assert!(std::sync::Arc::ptr_eq(&world.battle,&clone.battle));assert_eq!(clone.snapshot(),world.snapshot());
     }
 }

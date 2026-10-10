@@ -71,6 +71,10 @@ lto = "thin"
 [profile.iteration]
 inherits = "release"
 opt-level = 2
+# No debug information: profiling uses the release profile, and without it an edit to the
+# simulation rebuilds its dependents about a sixth faster and a worktree's target directory
+# stays several gigabytes smaller. Panic messages keep their file and line.
+debug = 0
 codegen-units = 16
 lto = false
 incremental = true
