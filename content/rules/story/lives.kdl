@@ -550,7 +550,9 @@ fixture "the-duel-that-kept-being-called" {
     miss "other" at="second"
 }
 
-// A march on a boss that took the door and brought it down. Marches on the same boss that turned back before are its precedent.
+// A march on a boss that took the door and brought it down, by a company or by one. The calls its leader had sounded in the month before
+// and how many answered the one that mustered are its setup; what the fight cost the leader and what it did to their nerve are its feeling.
+// Marches on the same boss that turned back before are its precedent. Boss falls anywhere count, a field boss's as well as a floor lord's.
 storylet "the-call-that-held" {
     kind "observe"
     form "episode"
@@ -558,35 +560,53 @@ storylet "the-call-that-held" {
     stakes 1000
     role "leader" "l"
     role "boss" "b"
-    role "raider" "r" many=6
     stage "retreat" { phase "setup"; optional; many; kind "boss-retreat"; bind "boss" "b"; }
-    // Those who stepped through the door beside the leader; a leader who went in alone has none.
-    stage "attempt" { phase "act"; optional; many; kind "boss-attempt"; bind "boss" "b"; bind "raiders" "r"; where "ne(r, l)"; }
-    stage "cleared" { phase "resolution"; kind "boss-cleared"; bind "leader" "l"; bind "boss" "b"; where "boss-door(place)"; directly-because "attempt"; }
+    // The calls the leader had sounded in the month before the door, whether or not each mustered: how long they had been at it.
+    stage "calls" { phase "setup"; optional; many; kind "raid-announced"; bind "organizer" "l"; }
+    // Who answered the call that mustered, and where.
+    stage "muster" { phase "setup"; optional; kind "raid-formed"; bind "raiders" "l"; }
+    // The door the leader went through, with all who went in by it; a leader who went in alone went in by themselves.
+    stage "door" { phase "act"; kind "boss-attempt"; bind "boss" "b"; bind "raiders" "l"; within "calls" days=30; }
+    stage "surprise" { phase "turn"; optional; unordered; kind "boss-surprise"; bind "raiders" "l"; after "door" minutes=0; }
+    stage "hurt" { phase "feeling"; optional; unordered; kind "lasting-injury"; bind "injured" "l"; after "door" minutes=0; }
+    stage "strain" { phase "feeling"; optional; unordered; kind "nerve-strained"; bind "who" "l"; after "door" minutes=0; }
+    stage "blow" { phase "resolution"; optional; unordered; kind "last-attack"; bind "boss" "b"; after "door" minutes=0; }
+    stage "cleared" { phase "resolution"; kind "boss-cleared"; bind "leader" "l"; bind "boss" "b"; directly-because "door"; }
     weight 900
     title "{leader}'s march on {boss}"
-    lead "{leader} brought down {boss} at {cleared.place} on day {cleared.day}{?raider|, with {raider} beside them}{?retreat|, after {#retreat.count march|marches} had turned back from it}."
-    dek "{cleared.sentence}"
+    lead "{leader} brought down {boss} at {cleared.place} on day {cleared.day}{?retreat|, after {#retreat.count march|marches} had turned back from it}."
+    dek "{?calls|{leader} had sounded the call {#calls.count time|times} in the month before. }{?muster|{muster.size} answered at {muster.place}.}"
+    beat "door" "{door.sentence}"
+    beat "surprise" "{surprise.sentence}"
+    beat "blow" "{blow.winner} took {blow.reward}."
+    beat "cleared" "{cleared.sentence}"
+    feel "hurt" "{hurt.sentence}"
+    feel "strain" "{strain.sentence}"
     why "precedent" from="retreat" "It was not the first march on {boss}: {#retreat.count march|marches} had turned back before it, the last on day {retreat.last-day}."
     why "motive" from="cleared" "{cleared.reasons}"
     why-gap "Nothing recorded says why they went in when they did."
 }
 fixture "the-call-that-held" {
-    event "alone-door" kind="boss-attempt" day=1 place="Illfang's Chamber" { raiders 7; boss 0 }
-    event "alone-cleared" kind="boss-cleared" day=1 minute=90 place="Illfang's Chamber" { leader 7; boss 0; because "alone-door" }
-    event "turned-back" kind="boss-retreat" day=4 place="Illfang's Chamber" { raiders 1 2 3; boss 0 }
-    event "door" kind="boss-attempt" day=10 place="Illfang's Chamber" { raiders 1 4 6; boss 0 }
-    event "cleared" kind="boss-cleared" day=10 minute=90 place="Illfang's Chamber" { leader 1; raiders 4 6; boss 0; because "door" }
-    event "uncited" kind="boss-cleared" day=12 place="West Field" { leader 8; raiders 9; boss 0 }
+    event "call-one" kind="raid-announced" day=1 { organizer 7; promise 0 }
+    event "call-two" kind="raid-announced" day=2 { organizer 7; promise 1 }
+    event "alone-muster" kind="raid-formed" day=3 place="Illfang's Chamber" { raiders 7; signup 1; size 1 }
+    event "alone-door" kind="boss-attempt" day=4 place="Illfang's Chamber" { raiders 7; boss 0 }
+    event "alone-hurt" kind="lasting-injury" day=4 minute=20 place="Illfang's Chamber" { injured 7; injury 1 }
+    event "alone-strain" kind="nerve-strained" day=4 minute=21 place="Illfang's Chamber" { who 7; value 31; source "fight" }
+    event "alone-blow" kind="last-attack" day=4 minute=30 place="Illfang's Chamber" { winner 7; reward 0; reward-kind 0; boss 0 }
+    event "alone-cleared" kind="boss-cleared" day=4 minute=31 place="Illfang's Chamber" { leader 7; boss 0; because "alone-door" }
+    event "turned-back" kind="boss-retreat" day=10 place="Illfang's Chamber" { raiders 1 2 3; boss 0 }
+    event "door" kind="boss-attempt" day=20 place="Illfang's Chamber" { raiders 1 4 6; boss 0 }
+    event "cleared" kind="boss-cleared" day=20 minute=90 place="Illfang's Chamber" { leader 1; raiders 4 6; boss 0; because "door" }
+    event "uncited" kind="boss-cleared" day=30 place="West Field" { leader 8; raiders 9; boss 0 }
     expect "alone-cleared"
     expect "cleared"
-    expect-lead "alone-cleared" "p7 brought down Illfang the Kobold Lord at Illfang's Chamber on day 1."
-    expect-lead "cleared" "p1 brought down Illfang the Kobold Lord at Illfang's Chamber on day 10, with p4 and p6 beside them, after one march had turned back from it."
-    expect-why "cleared" "It was not the first march on Illfang the Kobold Lord: one march had turned back before it, the last on day 4."
-    miss "uncited" at="cleared"
+    expect-lead "alone-cleared" "p7 brought down Illfang the Kobold Lord at Illfang's Chamber on day 4."
+    expect-lead "cleared" "p1 brought down Illfang the Kobold Lord at Illfang's Chamber on day 20, after one march had turned back from it."
+    expect-why "cleared" "It was not the first march on Illfang the Kobold Lord: one march had turned back before it, the last on day 10."
+    miss "uncited" at="door"
     miss-why "alone-cleared" from="retreat"
 }
-
 // A breach of the marriage vow, and the telling of it.
 storylet "the-vow-and-the-confession" {
     kind "observe"

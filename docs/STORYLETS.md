@@ -51,7 +51,9 @@ Significance is quantitative; storylets are semantic ("this completes a betrayal
 recognizes a pattern in what happened (`broken-commitment-refusal`: b broke a commitment to a, later a
 refused b citing it). Recognition reads the chronicle after the fact and its matches are derived and
 saved apart from the world, so it can never feed back into behavior. Matches feed worldlab's emergence
-checks, biography lines and the history's threads ([STORY.md](STORY.md)).
+checks, biography lines and the history's threads ([STORY.md](STORY.md)). An observe storylet with a `lead` is an episode
+told as a card, as of the moment a page is made: its stages after the core are read from the events that came next, so a
+card says whether what it awaited came, is still awaited, or lapsed ([STORY.md §4.5](STORY.md#45-episodes-and-cards)).
 
 ### Event storylets — Cardinal acts
 

@@ -34,7 +34,7 @@ Offer storylets, which are part of a person's decisions, are in
    forward is a different job with different costs, and is not built (§8). A stage that
    may come after the core is not a half-finished match: it is a keyed read of the events
    after the core, limited by a horizon, made when a card is told (§4.5), so the costs of
-   §8 do not apply to it. Only the stages before the core are built.
+   §8 do not apply to it. The stages before the core are matched; the stages after it are read, as of the moment told.
 5. **Recognition is not ranking.** A match says a shape occurred. Whether it is worth a
    line, to whom, and when, is the reader's decision. No pattern carries a pacing rule.
    A match is weighed by how common it is in its world: a line most lives could be told
@@ -180,10 +180,21 @@ binds, the values that variable took are the fold's roster (§3.6), and no other
 cite it as a cause or read it. A folded last stage is how an episode grows (§3.6). A fold
 may also be optional.
 
-An optional stage after the core would be a keyed forward read of later events, limited by
-a horizon and made when a card is told, as of the moment told; it would not be a pool of
-half-finished matches, so the costs of forward recognition (§8) would not apply to it. It is
-the next step and is not built.
+**A stage after the core** (`horizon days=N`, listed after the core) is read forward when a card is told (§4.5), never during recognition. It
+is a keyed read of the events of its kinds that came after the core event, no later than its horizon after it, among those recorded by the
+moment told, so a floor tab told at an earlier moment gets the card as it stood then. It is not a pool of half-finished matches, so the costs of
+forward recognition (§8) do not apply. It is always optional. Variables the core bound are joined; variables only it binds belong to optional roles or to
+a roster; a link may hold it to the core or to a stage after the core before it. A card with such stages ends in one of three ways at the moment told: by the
+stage that came (`outcome "<stage>"`), still open if the horizon of what it awaits has not passed (`open`), or lapsed (`lapsed`); a card is never open
+past the horizon.
+
+**An unordered stage** (`unordered`) is an optional stage held to the others by time alone: the injury, the strain and the last blow of one fight come
+in no order the stage list could state. It is bounded by the core and bounds nothing before it, and is found by its key.
+
+**A symmetric pair** (`bind-pair "<field>" "<field>" "<x>" "<y>"`) binds two fields of one event that name the same two things whichever way round,
+as a wedding names its spouses: the stage fits when the pair of values is the pair of variables in either order. It is found through either field. Where
+neither variable is bound, the pair is taken lower id first, so one pair is one instance. **A group-valued variable** (`bind-group "<field>" "<x>"`) holds
+the whole group, so two stages can agree on it, and `member(who, group)` asks whether a person is among it.
 
 ### 3.4 A tally counts instances
 
@@ -369,6 +380,7 @@ when removing it would have turned the answer.
 | `form`, `family`, `stakes` | what it is (`episode`, `habit` or `moment`; inferred as a tally is a habit, one stage a moment and anything else an episode); the family it belongs to for the limit on how many of one a surface tells (the storylet's own name if none); what it puts at risk, in the points of a telling sentence's `stakes=` |
 | `role "<name>" "<var>" [optional=#true] [many=N]` | names a part of the shape and replaces `cast`. A role every match has is the cast, unless an `identity` line says otherwise. `optional` is for a variable only an optional stage binds. `many=N` is a roster: bound by one folded stage and nothing else, at most N of its values named |
 | `identity "<var>"…`, `episode-gap days=N` | the variables that make two matches one, and how long a quiet stretch ends an episode; a folded last stage, the gap and (by default) the roles every match has go together |
+| in a stage: `horizon days=N`, `unordered`, `bind-pair`, `bind-group` | a stage read forward after the core (§3.3); an optional stage in no order with its fellows; two fields that name a pair either way round; the whole of a group field in one variable |
 | in a stage: `phase`, `optional`, `many` | the part the stage plays in the telling (`setup`, `act`, `complication`, `turn`, `resolution`, `aftermath`, `feeling`); that the stage may be absent; that it takes every event that fits (§3.3) |
 | `title`, `lead`, `dek`, `beat`, `feel`, `why`, `why-gap`, `outcome` | the words of a card (§4.5) |
 
@@ -390,6 +402,7 @@ same parser: `ge(plus, 1)`, `and(ne(b, s), hidden(what-first))`.
 | `broken.time` | a field of another stage's event |
 | `eq ne lt le ge gt` | comparison; ordering is for numbers only |
 | `and or not` | as they read |
+| `member(who, group)` | whether a person is among the members of a group variable |
 | `hidden(x)`, `book(x)`, `boss-door(x)`, `below(x)`, `ran(x)`, `drinking(x)`, `never-dungeon(x)` | membership in a content table, a set of ids fixed when the pack is compiled |
 
 There is no arithmetic. A filter that reads a field its event does not have fails. A
@@ -428,10 +441,13 @@ An episode's fixture also holds its words, which the compiler tells and compares
     expect-lead "seen" "p1 took 20 col from p2 at Town of Beginnings on day 3, and p3 and p4 saw it."
     expect-why "seen" "It was not the first time: one theft by p1 before it, the first on day 1."
     miss-why "seen-much-later" from="habit"
+    expect-outcome "seen" day=40 standing="open" "No answer from p2 has been recorded yet."
 ```
 
 A fixture names people `p<id>`, and what the pack names by its name. `expect-lead` is required of every
-episode: the words are in the diff. `miss-why` is required of an episode that gives a precedent or a circumstance: it names a
+episode: the words are in the diff. `expect-outcome "<event>" day=N standing="settled"|"open"|"lapsed" "<words>"` tells the card at that event as of the end of day N (the events after it
+had not happened) and compares the ending and how the card stood; an episode that awaits something is required to prove all three standings.
+`miss-why` is required of an episode that gives a precedent or a circumstance: it names a
 correct match where the reason from that stage must not be told, because what it would
 have rested on is another person's or another boss's.
 
@@ -500,7 +516,10 @@ Cardinal refuses an episode that is flat, before any fixture runs:
 - *golden words*: the fixture states the lead, and a reason from an optional stage has a fixture
   where it is not told.
 
-`lapsed` and `open` endings, and stages after the core, are not built (§8).
+A card that awaits something after its core says how it stood at the moment told: `outcome "lapsed"` and `outcome "open"` are required beside the
+outcome of any stage after the core, so the card has an ending in a world where nothing came. `{x.span}` of a folded stage is the days its events run
+over, first to last counted ("four days"). A role, or a variable, that only a stage bound may be told inside that stage's own beat, outcome or reason without a
+span.
 
 **The one ranked list.** `a2_analysis::cards::rank` tells every episode of a world as it stands and ranks
 them once, in integers: the worth of the events it rests on (the core twice, the best twelve),
@@ -541,8 +560,9 @@ ignores it, so trying a pattern leaves the world fingerprint unchanged.
 **Cards and reach.** `worldlab stories <RUN> --cards [--storylet S]` prints each card as it reads, with its tier and score;
 `worldlab stories <RUN> --cut` counts the matches and told lines that reach some surface (the page, a life story) and, for those that do not, says why
 (budget, family cap, tier, merged into the card it stands behind, outweighed by the storylet's best match).
-The page model there is the one the report is wired to: the tab's lines of what else was said hold a dozen, and the
-cards of tiers A to C compete for them with the one line each storylet without a card keeps.
+The page model there is the one the report is wired to: the cards of tiers A and B are chapters, the tab's lines of what else was said hold
+a dozen, and the cards of tier C compete for them with the one line each storylet without a card keeps. `--cut` also counts the cards
+that await something after their core by how they stand (open within the horizon, lapsed, settled).
 
 **`explain`** (`a2-cardinal story-explain <tree> <storylet>`) prints the plan: the
 trigger, each stage's access path and key, where each variable is first bound, the bound
@@ -574,7 +594,7 @@ a saved run with a tree's current patterns.
 
 ### 5.1 The corpus
 
-`content/rules/story/` holds 80 storylets in eight files and `words.kdl`:
+`content/rules/story/` holds 80 storylets in nine files and `words.kdl`:
 
 | File | What it recognises |
 |---|---|
@@ -584,7 +604,8 @@ a saved run with a tree's current patterns.
 | `lives.kdl` | the shape of a life: heirs, homes and rent, books, errands, outings made up, a raid left before it went, a death in the boss's room before the lord fell or the company turned back, names worn for a week and lost, comebacks, vows and confessions |
 | `intrigue.kdl` | `theft-exposed` (one episode per thief, however many saw and however often), thieves posted, friends who broke faith (the first time), rivals, and guild aims, offices, pacts, plots and halls. Guild meetings, votes and standing reviews are no storylet: a count of routine acts is a statistic (rule 8) |
 | `nerve-tempo.kdl` | nerve and leadership: who broke in the boss's room after stepping through its door, held where others ran, turned fights, was pushed past and broke, was confided in |
-| `relationships.kdl` | courtship, marriage, the breach of its vow (joined by the bond the wedding and the breach both record, once for each place the unfaithful spouse may stand in the wedding), care, affairs and false accusations, reconciliation (the first mending after a confession), widowhood |
+| `relationships.kdl` | courtship, marriage, the breach of its vow (joined by the bond the wedding and the breach both record, the wedding's pair matched either way round), care, affairs and false accusations, reconciliation (the first mending after a confession), widowhood |
+| `accusations.kdl` | an accusation to the face with the reply it was given, however often it was made; an accusation and the death of the one accused within the week, with what the death left (the widowing, the bed left to the one named, the mourners, a second marriage) read forward |
 | `trades.kdl` | work done for other people's tables: a regular at a counter, a stall that became a house, an apprentice cook who opened a counter, a pupil who took pupils, the last meal at a host's table, a crop lost to blight and grown again, a brewer's casks carried on by the heir. Written from the chronicle kinds the counters, apprenticeships, gardens and breweries record, before saved runs were read for them: each is to be confirmed or dropped against a full-length batch (rule 1) |
 | `cooks.kdl` | cooks and tables: `the-cook-everyone-waits-for`, eight different diners served a cook's named dish after it took their name |
 
@@ -734,8 +755,15 @@ keep rarity scores of their own, and the Monument lists every death in order.
   retell. The front page pins each floor's fall with what it cost and takes headlines whose
   turning event carries stakes; the Records open on the single most notable fact.
 - **Cards** (`a2_analysis::cards`): a recognised episode told as of a moment (§4.5), ranked in one list with tiers
-  A to D. The report's lines of what else was said take the cards of tiers A to C beside the one line each storylet
-  without a card keeps (`report.rs`, `recognised`); chapters for tiers A and B are left to the surface.
+  A to D, and what the report's pages make of each (`report/story_cards.rs`, wired in `report/threads.rs`). A card of tier A
+  leads the front page, in its own words with a link to its chapter, and the fall of a floor's lord it tells is not pinned a second time. A card of
+  tier A or B is a chapter, and the chapter is the card: a header of place, days and people, its lead, its dek, its dated beats, its reasons
+  (or what the record lacks), its cost and its ending, resting on the events the card rests on and no others. A thread of the episode grouping whose
+  turning point such a card tells is that card's and has no chapter of its own; a death keeps its own card, which a story's chapter links to
+  rather than tells again. Two cards of one title are told by the day their core fell on, so titles stay unique in a tab and equal in every tab.
+  A card of tier C is a line (its lead and dek) among what else was said, under the pack's heading for it (`also-this-stretch` among its
+  words, "Meanwhile" where a pack says none); a card of tier D is told only in lives, by the storylet's `told` lines. Every event a chapter or a lead
+  rests on is claimed, so the gazette and the lines that follow do not tell it again.
 - **Deaths** (`a2_analysis::aftermath`): an obituary, what followed (who mourned, who
   inherited, who took the room, who changed course) and the Monument, every death in
   order.
@@ -791,11 +819,10 @@ keep rarity scores of their own, and the Monument lists every death in order.
 - **Measurement.** No ten-seed batch at full length reports, for each storylet, the
   worlds it matches in and the lives it touches; `worldlab batch` could report lives
   touched so a storylet's ceiling is a metric.
-- **Episodes not built.** Stages after the core (an accusation, a posting, a repeat) with a horizon, and the
-  `lapsed` and `open` endings read as of the tab; `bind-pair` (a symmetric role, so a wedding is one storylet and
-  not one for each place the unfaithful spouse may stand) and `member()` (a group-valued variable, so the raiders
-  of one march can be joined to the musters they came from). Until they are built the marches that came apart
-  before reaching the door, and the death in the boss's room, are not part of the card of the march that took it.
+- **Episodes, what is left.** The marches that came apart before reaching the door, and the death in the boss's room, are still not part of the
+  card of the march that took it: a card's core is the event that completes it, and a march that turned back is a core of its own that no card
+  tells. A raid's call records no boss, so a storylet can count the calls a leader sounded but not the calls on one boss; the raid sheet's "calls
+  that mustered nobody" is still reckoned in Rust. The people index lists tier D cards by `told` lines only.
 - **Not built, and what would bring each back:**
   - `earn` patterns (`sum` and `level` measures, `lapses-days`, the size of a group in a
     filter): hosting lifestyle traits and relationship roles as patterns, which needs an

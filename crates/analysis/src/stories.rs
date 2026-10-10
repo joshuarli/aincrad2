@@ -86,9 +86,42 @@ impl<'a> Typist<'a> {
     }
 }
 
-/// A card reads the events it rests on without their causes, which only recognition needs.
-impl a2_story::Record for Typist<'_> {
-    fn event(&self, id: EventId) -> a2_story::Event { self.typed(&self.world.chronicle[id.index()], Vec::new()) }
+/// What a card reads of the chronicle: the events it rests on, the causes some of them cite, and the events of some kinds that came after one.
+/// Only the kinds a story's stages after its core look for are indexed, so that a window of a few days is found without a scan of the run.
+pub struct Reader<'a> { typist: Typist<'a>, causes: crate::history::Causes<'a>, wanted: Vec<Vec<u32>> }
+
+impl<'a> Reader<'a> {
+    pub fn new(world: &'a World, content: &'a Content, program: &Program) -> Result<Self, StoryError> {
+        let typist = Typist::new(world, content, program)?;
+        let mut wanted = vec![Vec::new(); content.chronicle_kinds.len()];
+        let looked_for: BTreeSet<usize> = program.forward_kinds().into_iter().filter_map(|kind| typist.kinds.iter().position(|known| *known == kind)).collect();
+        if !looked_for.is_empty() {
+            for (position, event) in world.chronicle.iter().enumerate() {
+                if looked_for.contains(&event.kind.index()) { wanted[event.kind.index()].push(u32::try_from(position).expect("a chronicle fits its ids")); }
+            }
+        }
+        Ok(Self { causes: crate::history::Causes::new(world), typist, wanted })
+    }
+}
+
+impl a2_story::Record for Reader<'_> {
+    fn event(&self, id: EventId) -> a2_story::Event { self.typist.typed(&self.typist.world.chronicle[id.index()], Vec::new()) }
+    fn causes(&self, id: EventId) -> Vec<EventId> {
+        let event = &self.typist.world.chronicle[id.index()];
+        if self.typist.content.chronicle_kinds[event.kind.index()].schema.caused { self.causes.direct(event) } else { Vec::new() }
+    }
+    fn later(&self, kinds: &[a2_story::KindId], after: EventId, until: SimTime, visible: u32) -> Vec<a2_story::Event> {
+        let world = self.typist.world;
+        let mut found: Vec<u32> = Vec::new();
+        for kind in kinds {
+            let Some(index) = self.typist.kinds.iter().position(|known| known == kind) else { continue; };
+            let positions = &self.wanted[index];
+            let from = positions.partition_point(|position| *position <= after.0);
+            found.extend(positions[from..].iter().copied().take_while(|position| *position < visible && world.chronicle[*position as usize].time <= until));
+        }
+        found.sort_unstable();
+        found.into_iter().map(|position| self.event(world.chronicle[position as usize].id)).collect()
+    }
 }
 
 /// The chronicle as typed events, each with its recorded direct causes.

@@ -9,6 +9,7 @@ words {
     day-after "the next day"
     days-after "{n} days later"
     more "and {n} more"
+    also-this-stretch "Also this stretch"
     separator ", "
     last-separator " and "
     day-part 0 "in the small hours"

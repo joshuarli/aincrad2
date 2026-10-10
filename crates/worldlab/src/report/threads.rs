@@ -11,7 +11,7 @@ use a2_base::ids::{EventId,LocationId,PlayerId};
 use a2_content::LocationKind;
 use a2_content::runtime::ChronicleName;
 use super::told::{exactly,roster,said,say,surprise_said};
-use super::{htok,ltok,ptok,vtok,ytok,Chapter,ChapterParagraph,Tab};
+use super::{htok,ltok,ptok,story_cards,vtok,ytok,Chapter,ChapterParagraph,Tab};
 
 /// How many stories a tab is told through at most.
 pub(super) const THREADS:usize=tuning::STORIES_SHOWN;
@@ -207,12 +207,14 @@ struct Told1 {index:usize,beats:Vec<Beat>}
 
 /// The stories a tab is told through, best first: every death of the stretch's best few, and the best of the rest, no family of
 /// them more than twice. Only what a tab's stretch holds counts toward a story's lines.
-fn choose(tab:&Tab)->Vec<Told1> {
+fn choose(tab:&Tab,covered:&HashSet<EventId>,room:usize)->Vec<Told1> {
     let told=&tab.told;
     let mut deaths:Vec<Told1>=Vec::new();
     let mut others:Vec<Told1>=Vec::new();
     for (index,thread) in told.episodes.threads.iter().enumerate() {
         if told.titles[index].is_empty()||!told_here(tab,thread.turning) {continue;}
+        // A scene a card tells is the card's; a death keeps its own card.
+        if covered.contains(&thread.turning)&&!matches!(thread.shape,Shape::Death {..}) {continue;}
         let beats:Vec<Beat>=thread.beats.iter().filter_map(|beat|clip(tab,beat)).collect();
         let wanted=matches!(thread.shape,Shape::Death {..})||beats.len()>=2;
         if !wanted {continue;}
@@ -225,7 +227,7 @@ fn choose(tab:&Tab)->Vec<Told1> {
     let mut families=HashMap::<u32,usize>::new();
     let mut chosen=deaths;
     for one in others {
-        if chosen.len()>=THREADS {break;}
+        if chosen.len()>=room {break;}
         let thread=&told.episodes.threads[one.index];
         let kind=tab.saved.world.chronicle[thread.turning.index()].kind;
         let family=told.rules.family_of(kind);
@@ -387,30 +389,58 @@ pub(super) struct Claimed {pub(super) events:HashSet<EventId>,pub(super) places:
 /// A card's thread, its place among the tab's chapters and its title.
 pub(super) struct CardPlace {pub(super) thread:usize,pub(super) chapter:usize,pub(super) title:String}
 
+/// How many chapters the cards of the story pack may take: the tab tells at most `THREADS` stories, and the deaths it tells in full keep their places.
+pub(super) fn chapter_room(tab:&Tab)->usize {
+    let told=&tab.told;
+    let deaths=told.episodes.threads.iter().enumerate().filter(|(index,thread)|matches!(thread.shape,Shape::Death {..})&&!told.titles[*index].is_empty()&&told_here(tab,thread.turning)).count().min(tuning::DEATHS_IN_FULL);
+    THREADS.saturating_sub(deaths)
+}
+
 /// The chapters a tab tells after its overview: the front page, the stories, what else was said in the meantime. The overview
 /// stands first, so the first of them is the second chapter. Says too what they have told, and the recognised stories the cards took in
 /// are not among the `stories` they leave to "Meanwhile".
 pub(super) fn chapters(tab:&Tab,stories:Vec<Story>)->(Vec<Chapter>,Claimed) {
     let told=&tab.told;
-    let cards=choose(tab);
+    // The cards of the story pack that are chapters come first. A thread whose turning point a card tells is that card's, and a death
+    // keeps its own card, which the story links to rather than tells again.
+    let ranked=story_cards::ranked(tab);
+    let wide=story_cards::chaptered(&ranked,chapter_room(tab));
+    let told_by_chapters=story_cards::events(&wide);
+    let covered=story_cards::covered(&ranked);
+    let cards=choose(tab,&covered,THREADS.saturating_sub(wide.len()));
     let mut claimed=claims(tab,&cards);
+    let story_titles=story_cards::titles(tab,&wide);
+    let thread_claims:HashMap<EventId,usize>=claimed.clone();
+    for id in &told_by_chapters {claimed.entry(*id).or_insert(usize::MAX-2);}
+    let leads=story_cards::leads(tab,&ranked,&wide,&story_titles);
     let mut absorbed=Vec::new();
     let made:Vec<Chapter>=cards.iter().map(|one|card(tab,one,&mut absorbed)).collect();
     let mut out=Vec::new();
-    if let Some(front)=front_page(tab,&cards,&mut claimed,&made) {out.push(front);}
+    // The front page links its cards from the third chapter on, the overview and the front page standing before them.
+    if let Some(front)=front_page(tab,&cards,&mut claimed,&made,&leads,&covered,2+wide.len()) {out.push(front);}
+    // A death a story's chapter has in it is linked to the death's own chapter, which stands after the stories' chapters.
+    let after_stories=1+out.len()+wide.len();
+    let dead_cards:HashMap<EventId,(usize,String)>={
+        let mut dead=HashMap::new();
+        for (at,one) in cards.iter().enumerate().filter(|(_,one)|matches!(told.episodes.threads[one.index].shape,Shape::Death {..})) {
+            for (id,claimant) in &thread_claims {if *claimant==at {dead.insert(*id,(after_stories+at,told.titles[one.index].clone()));}}
+        }
+        dead
+    };
+    out.extend(wide.iter().zip(&story_titles).map(|(card,title)|story_cards::chapter(tab,card,title.clone(),&dead_cards)));
     let places:Vec<CardPlace>=cards.iter().zip(&made).enumerate().map(|(at,(one,chapter))|CardPlace {thread:one.index,chapter:1+out.len()+at,title:chapter.title.clone()}).collect();
     out.extend(made);
     // Meanwhile: the best of what no card or headline took and the recognised stories none of the cards took in, best first. A story
     // that is told replaces the lines it rests on, and the same thing recorded again and again is one line with how often.
-    let mut meanwhile=Chapter::new(fill(tab,"meanwhile-title",&[]));
+    let mut meanwhile=Chapter::new(story_cards::also_title(tab));
     struct Candidate {worth:i64,text:String,evidence:Vec<EventId>,story:bool,events:Vec<EventId>,beat:Option<Beat>}
     let mut candidates:Vec<Candidate>=stories.into_iter().filter(|story|!absorbed.contains(&story.evidence)&&story.evidence.iter().all(|id|!claimed.contains_key(id)))
         .map(|story|Candidate {worth:story.weight,text:story.text,evidence:story.evidence.iter().copied().take(CHIPPED).collect(),story:true,events:story.evidence,beat:None}).collect();
     for (index,thread) in told.episodes.threads.iter().enumerate() {
-        if cards.iter().any(|one|one.index==index)||!told_here(tab,thread.turning)||matches!(thread.shape,Shape::Death {..}) {continue;}
+        if cards.iter().any(|one|one.index==index)||!told_here(tab,thread.turning)||matches!(thread.shape,Shape::Death {..})||covered.contains(&thread.turning) {continue;}
         let in_a_story=|beat:&Beat|beat.kind!=BeatKind::Story&&tab.told.hits.iter().any(|hit|beat.events.iter().any(|id|hit.evidence.contains(id)));
         let untold=thread.beats.iter().filter(|beat|!in_a_story(beat)).filter_map(|beat|clip(tab,beat))
-            .filter(|beat|beat.events.iter().all(|id|!claimed.contains_key(id))&&!matches!(told.rules.kinds[beat.lead_kind.index()].role,Role::Aftermath))
+            .filter(|beat|beat.events.iter().all(|id|!claimed.contains_key(id)&&!covered.contains(id))&&!matches!(told.rules.kinds[beat.lead_kind.index()].role,Role::Aftermath))
             .max_by_key(|beat|(beat.score,std::cmp::Reverse(beat.lead)));
         let Some(beat)=untold else {continue;};
         candidates.push(Candidate {worth:thread.score,text:beat_text(tab,&beat,&|hit|story_words(tab,hit)),evidence:beat.events.iter().copied().take(CHIPPED).collect(),story:false,events:beat.events.clone(),beat:Some(beat)});
@@ -446,15 +476,15 @@ pub(super) fn chapters(tab:&Tab,stories:Vec<Story>)->(Vec<Chapter>,Claimed) {
 
 /// The front page: the banner of a floor's fall with its cost, the best of the stories as a line each with a link to its card, and the
 /// people the day was about by what has not been told yet.
-fn front_page(tab:&Tab,cards:&[Told1],claimed:&mut HashMap<EventId,usize>,made:&[Chapter])->Option<Chapter> {
+fn front_page(tab:&Tab,cards:&[Told1],claimed:&mut HashMap<EventId,usize>,made:&[Chapter],leads:&[story_cards::Lead],covered:&HashSet<EventId>,base:usize)->Option<Chapter> {
     let saved=&tab.saved;let (world,content)=(&saved.world,&saved.content);
     let told=&tab.told;
     let event=|id:EventId|&world.chronicle[id.index()];
     let mut front=Chapter::new(fill(tab,"front-title",&[]));
-    // Where the first card stands: after the overview and this page.
-    let base=2;
+    // The cards of the story pack that lead come first; the thread cards stand after the chapters of those, which `base` counts.
     let mut lines:Vec<(String,Vec<EventId>)>=Vec::new();
-    let mut taken:HashSet<EventId>=HashSet::new();
+    let mut taken:HashSet<EventId>=covered.clone();
+    let mut led=vec![false;leads.len()];
     // The banner: the falls of the stretch, a floor's first fall before any other lord's, then the latest of the rest. Each is told from the
     // fight: who struck the last blow, who fell, who ran and who stood to the end.
     let falls:Vec<&episodes::Fall>=told.falls.iter().filter(|fall|tab.tells(fall.time)).collect();
@@ -469,11 +499,20 @@ fn front_page(tab:&Tab,cards:&[Told1],claimed:&mut HashMap<EventId,usize>,made:&
     others.sort_by_key(|fall|std::cmp::Reverse((fall.time,fall.event)));
     let pinned:Vec<&episodes::Fall>=first_of_floor.into_iter().chain(others).take(FALLS_ON_THE_FRONT).collect();
     for fall in pinned {
+        // A fall a card tells is told by the card.
+        if let Some(at)=leads.iter().position(|lead|lead.events.contains(&fall.event)) {
+            if !led[at] {led[at]=true;lines.push((leads[at].text.clone(),leads[at].evidence.clone()));}
+            continue;
+        }
         let mut evidence=vec![fall.event];
         evidence.extend(fall.struck.map(|(_,id)|id));
         evidence.extend(fall.fell.iter().filter_map(|(who,_)|told.cards.get(who)).map(|card|card.headline_events[0]));
         lines.push((super::told::fall_said(saved,fall),evidence));
         taken.insert(fall.event);
+    }
+    // The cards of tier A that tell no fall come next.
+    for (at,lead) in leads.iter().enumerate().filter(|(_,lead)|lead.tier_a) {
+        if !led[at] {led[at]=true;lines.push((lead.text.clone(),lead.evidence.clone()));}
     }
     // The stories, best first, no family of event more than twice. A story with a card is linked to it.
     let mut families=HashMap::<String,usize>::new();

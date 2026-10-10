@@ -35,11 +35,12 @@ pub(crate) fn definition(patterns: Vec<PatternDef>) -> ProgramDef {
             same_day: "the same day".into(), one_day: "a day".into(), days: "{n} days".into(), day_after: "the day after".into(), days_after: "{n} days after".into(),
             more: "and {n} more".into(), separator: ", ".into(), last_separator: " and ".into(),
             day_parts: vec![(0, "in the small hours".into()), (5, "at dawn".into()), (8, "in the morning".into()), (12, "at midday".into()), (14, "in the afternoon".into()), (17, "at dusk".into()), (20, "at night".into())],
+            also_this_stretch: String::new(),
         },
     }
 }
 pub(crate) fn stage(name: &str, kinds: &[&str], binds: &[(&str, &[&str])], filters: &[&str], links: &[(LinkKind, &str, u32)]) -> StageDef {
-    StageDef { name: name.into(), kinds: kinds.iter().map(|kind| (*kind).into()).collect(), binds: binds.iter().map(|(field, variables)| BindDef { field: (*field).into(), variables: variables.iter().map(|variable| (*variable).into()).collect() }).collect(),
+    StageDef { name: name.into(), kinds: kinds.iter().map(|kind| (*kind).into()).collect(), binds: binds.iter().map(|(field, variables)| BindDef { field: (*field).into(), variables: variables.iter().map(|variable| (*variable).into()).collect(), whole: false }).collect(),
         filters: filters.iter().map(|filter| (*filter).into()).collect(), links: links.iter().map(|(kind, stage, minutes)| LinkDef { kind: *kind, stage: (*stage).into(), minutes: *minutes }).collect(), ..StageDef::default() }
 }
 pub(crate) fn pattern(name: &str, stages: Vec<StageDef>, cast: &[&str]) -> PatternDef {

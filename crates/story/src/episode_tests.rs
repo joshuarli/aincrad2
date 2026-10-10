@@ -44,7 +44,14 @@ fn saw(chronicle: &mut Chronicle<'_>, minute: u32, thief: u32, witness: u32, the
 }
 
 struct Events<'a>(&'a [Event]);
-impl Record for Events<'_> { fn event(&self, id: EventId) -> Event { self.0[id.0 as usize].clone() } }
+impl Record for Events<'_> {
+    fn event(&self, id: EventId) -> Event { self.0[id.0 as usize].clone() }
+    fn causes(&self, id: EventId) -> Vec<EventId> { self.0[id.0 as usize].causes.clone() }
+    fn later(&self, kinds: &[KindId], after: EventId, until: SimTime, visible: u32) -> Vec<Event> {
+        let from = (self.0[after.0 as usize].time, after);
+        self.0.iter().filter(|event| kinds.contains(&event.kind) && (event.time, event.id) > from && event.time <= until && event.id.0 < visible).cloned().collect()
+    }
+}
 
 fn say(segs: &[Seg]) -> String {
     plain(segs, &|value| match value { Value::Entity(EntityId { domain: DomainId(0), id }) => format!("L{id}"), Value::Entity(entity) => format!("P{}", entity.id), other => format!("{other:?}") }, &|event| format!("<{}>", event.0), &|event| format!("<reasons {}>", event.0))
@@ -107,7 +114,7 @@ fn a_card_is_told_from_the_match_as_of_a_moment() {
     let matches = recognise(&program, &chronicle.events).unwrap();
     assert_eq!(matches.len(), 1);
     let record = Events(&chronicle.events);
-    let told = |visible: u32| Facts { program: &program, pattern: 0, matched: &matches[0], record: &record, visible, as_of: SimTime(3 * DAY) }.card();
+    let told = |visible: u32| Facts::new(&program, 0, &matches[0], &record, visible, SimTime(3 * DAY)).card();
 
     let card = told(chronicle.events.len() as u32);
     assert_eq!(say(&card.title), "P1's theft from P3");
@@ -133,7 +140,7 @@ fn a_reason_from_a_stage_is_not_told_when_that_stage_was_not_found() {
     saw(&mut chronicle, DAY + 6, 1, 5, taking);
     let matches = recognise(&program, &chronicle.events).unwrap();
     let record = Events(&chronicle.events);
-    let card = Facts { program: &program, pattern: 0, matched: &matches[0], record: &record, visible: chronicle.events.len() as u32, as_of: SimTime(DAY) }.card();
+    let card = Facts::new(&program, 0, &matches[0], &record, chronicle.events.len() as u32, SimTime(DAY)).card();
     assert!(card.whys.is_empty());
     assert_eq!(say(&card.lead), "P1 took 30 col from P3 at L0, and P4 and P5 saw it.");
 }
@@ -199,7 +206,7 @@ fn a_fold_counts_in_the_noun_that_agrees_with_it() {
     saw(&mut chronicle, DAY + 6, 1, 5, taking);
     let two = recognise(&program, &chronicle.events).unwrap();
     let record = Events(&chronicle.events);
-    let told = |matched: &StoryMatch| say(Facts { program: &program, pattern: 0, matched, record: &record, visible: chronicle.events.len() as u32, as_of: SimTime(DAY) }.card().dek.as_deref().unwrap());
+    let told = |matched: &StoryMatch| say(Facts::new(&program, 0, matched, &record, chronicle.events.len() as u32, SimTime(DAY)).card().dek.as_deref().unwrap());
     assert_eq!(told(&one[0]), "one sighting.");
     assert_eq!(told(&two[0]), "two sightings.");
 }
@@ -231,7 +238,7 @@ fn episodes_need_their_parts_named_and_a_gap() {
     assert!(Program::build(definition(vec![optional_core])).unwrap_err().0.contains("cannot be optional"));
     // A roster is bound by one folded stage and nothing else.
     let mut tied = theft(None);
-    tied.stages[1].binds.push(BindDef { field: "victim".into(), variables: vec!["w".into()] });
+    tied.stages[1].binds.push(BindDef { field: "victim".into(), variables: vec!["w".into()], whole: false });
     tied.stages[1].binds.remove(1);
     assert!(Program::build(definition(vec![tied])).is_err());
 }
@@ -240,9 +247,152 @@ fn episodes_need_their_parts_named_and_a_gap() {
 fn nothing_after_a_stage_that_may_be_absent_depends_on_it() {
     let mut pattern = theft(None);
     // The victim is found only through the optional habit: without it nothing could be looked up.
-    pattern.stages[0].binds.push(BindDef { field: "victim".into(), variables: vec!["u".into()] });
+    pattern.stages[0].binds.push(BindDef { field: "victim".into(), variables: vec!["u".into()], whole: false });
     pattern.stages[1].filters.push("ne(u, v)".into());
     let error = Program::build(definition(vec![pattern])).unwrap_err().0;
     assert!(error.contains("optional or folded"), "{error}");
     let _: BTreeMap<String, Value> = BTreeMap::new();
+}
+
+/// The theft episode with a stage after its core: someone names the thief at the Registry within three days of the first sighting.
+fn theft_awaiting_a_naming() -> PatternDef {
+    let mut named = stage("named", &["accused"], &[("accuser", &["a"]), ("accused", &["t"])], &[], &[]);
+    named.horizon_minutes = Some(3 * DAY);
+    named.phase = Some(Phase::Turn);
+    let mut pattern = theft(Some(EpisodeDef {
+        dek: Some("{outcome}".into()),
+        outcomes: vec![
+            OutcomeDef { when: OutcomeWhen::Stage("named".into()), text: "{accuser} named {thief} on day {named.day}.".into() },
+            OutcomeDef { when: OutcomeWhen::Lapsed, text: "Nobody named {thief}.".into() },
+            OutcomeDef { when: OutcomeWhen::Open, text: "Nobody had named {thief} yet.".into() },
+        ],
+        ..words()
+    }));
+    pattern.stages.push(named);
+    pattern.roles.push(role("accuser", "a", true, None));
+    pattern
+}
+
+fn told_dek(program: &Program, chronicle: &Chronicle<'_>, matched: &StoryMatch, visible: u32, as_of: u32) -> (String, Standing) {
+    let card = Facts::new(program, 0, matched, &Events(&chronicle.events), visible, SimTime(as_of)).card();
+    (say(card.dek.as_deref().unwrap()), card.standing)
+}
+
+#[test]
+fn what_is_awaited_after_the_core_is_read_as_of_the_moment_told_and_is_open_only_within_its_horizon() {
+    let program = Program::build(definition(vec![theft_awaiting_a_naming()])).unwrap();
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    let taking = stole(&mut chronicle, DAY, 1, 3, 30);
+    saw(&mut chronicle, DAY + 5, 1, 4, taking);
+    // An accusation of someone else, and one after the horizon, do not count.
+    chronicle.add("accused", DAY + 6, vec![Some(person(8)), Some(person(9))], &[]);
+    let named = chronicle.add("accused", 3 * DAY, vec![Some(person(6)), Some(person(1))], &[]);
+    chronicle.add("accused", 5 * DAY, vec![Some(person(7)), Some(person(1))], &[]);
+    let matches = recognise(&program, &chronicle.events).unwrap();
+    assert_eq!(matches.len(), 1);
+    let all = chronicle.events.len() as u32;
+
+    // Told on the day after the sighting, nobody had named the thief and there was still time.
+    assert_eq!(told_dek(&program, &chronicle, &matches[0], all, 2 * DAY), ("Nobody had named P1 yet.".into(), Standing::Open));
+    // Told on the day of the naming it was resolved, by the one who named.
+    assert_eq!(told_dek(&program, &chronicle, &matches[0], all, 3 * DAY), ("P6 named P1 on day 3.".into(), Standing::Settled));
+    // A tab that stood before the naming does not know of it, even if its moment is later than the naming.
+    assert_eq!(told_dek(&program, &chronicle, &matches[0], named, 2 * DAY + 100).1, Standing::Open);
+    // With no naming inside the three days, the card says it lapsed rather than waiting.
+    let without: Vec<Event> = chronicle.events.iter().filter(|event| event.id.0 != named).cloned().collect();
+    let matches = recognise(&program, &without).unwrap();
+    let chronicle = Chronicle { program: &program, events: without };
+    assert_eq!(told_dek(&program, &chronicle, &matches[0], chronicle.events.len() as u32, 6 * DAY), ("Nobody named P1.".into(), Standing::Lapsed));
+}
+
+#[test]
+fn a_card_is_never_open_past_the_horizon_of_what_it_awaits() {
+    let program = Program::build(definition(vec![theft_awaiting_a_naming()])).unwrap();
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    let taking = stole(&mut chronicle, DAY, 1, 3, 30);
+    let first = saw(&mut chronicle, DAY + 5, 1, 4, taking);
+    let matches = recognise(&program, &chronicle.events).unwrap();
+    let core = chronicle.events[first as usize].time.0;
+    for as_of in (core..core + 8 * DAY).step_by(60) {
+        let (_, standing) = told_dek(&program, &chronicle, &matches[0], chronicle.events.len() as u32, as_of);
+        assert_eq!(standing == Standing::Open, as_of <= core + 3 * DAY, "at minute {as_of}");
+        assert_eq!(standing == Standing::Lapsed, as_of > core + 3 * DAY, "at minute {as_of}");
+    }
+}
+
+#[test]
+fn an_episode_that_awaits_something_says_how_it_stands_open_and_lapsed() {
+    let mut pattern = theft_awaiting_a_naming();
+    pattern.episode.as_mut().unwrap().outcomes.retain(|outcome| outcome.when != OutcomeWhen::Open);
+    assert!(Program::build(definition(vec![pattern])).unwrap_err().0.contains("`lapsed` and an `open`"));
+    // Lapsed and open are for a shape that awaits something with an ending of its own.
+    let mut nothing = theft(Some(words()));
+    nothing.episode.as_mut().unwrap().outcomes.push(OutcomeDef { when: OutcomeWhen::Open, text: "Not yet.".into() });
+    assert!(Program::build(definition(vec![nothing])).unwrap_err().0.contains("lapsed or open"));
+    // A stage after the core is last, and awaited for some time.
+    let mut early = theft_awaiting_a_naming();
+    early.stages[3].horizon_minutes = None;
+    early.stages[0].horizon_minutes = Some(DAY);
+    assert!(Program::build(definition(vec![early])).is_err());
+    let mut no_time = theft_awaiting_a_naming();
+    no_time.stages[3].horizon_minutes = Some(0);
+    assert!(Program::build(definition(vec![no_time])).unwrap_err().0.contains("no time"));
+}
+
+#[test]
+fn a_symmetric_pair_fits_whichever_way_round_the_event_names_it() {
+    // Whoever was seen with stolen goods and the one they quarrelled with, the accusation going either way.
+    let mut accusation = stage("accusation", &["accused"], &[], &[], &[]);
+    accusation.pairs.push(PairDef { fields: ["accuser".into(), "accused".into()], variables: ["p".into(), "q".into()] });
+    let seen = stage("seen", &["seen"], &[("thief", &["p"])], &[], &[]);
+    let program = Program::build(definition(vec![pattern("quarrelled-over-goods", vec![accusation, seen], &["p", "q"])])).unwrap();
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    chronicle.add("accused", 0, vec![Some(person(5)), Some(person(1))], &[]);
+    chronicle.add("accused", 10, vec![Some(person(1)), Some(person(6))], &[]);
+    chronicle.add("accused", 20, vec![Some(person(7)), Some(person(8))], &[]);
+    chronicle.add("accused", 30, vec![Some(person(1)), Some(person(1))], &[]);
+    chronicle.add("seen", 40, vec![Some(person(1)), Some(person(9))], &[]);
+    let found = chronicle.completed();
+    assert_eq!(found, [(4, vec![person(1), person(5)]), (4, vec![person(1), person(6)])]);
+}
+
+#[test]
+fn a_group_is_a_value_that_two_stages_can_agree_on_and_a_person_can_be_asked_to_be_among() {
+    // Someone seen by a member of a party, citing the hunt the party went on: only a member of that very party counts.
+    let mut hunt = stage("hunt", &["hunt"], &[], &[], &[]);
+    hunt.binds.push(BindDef { field: "members".into(), variables: vec!["party".into()], whole: true });
+    let seen = stage("seen", &["seen"], &[("thief", &["t"]), ("witness", &["w"])], &["member(w, party)"], &[(LinkKind::DirectlyBecause, "hunt", 0)]);
+    let program = Program::build(definition(vec![pattern("seen-by-the-party", vec![hunt, seen], &["t", "party"])])).unwrap();
+    let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+    let group = |members: &[u32]| Value::Group(members.iter().map(|id| EntityId { domain: DomainId(PERSON), id: *id }).collect());
+    let went = chronicle.add("hunt", 0, vec![Some(group(&[1, 2, 3]))], &[]);
+    let by_a_member = chronicle.add("seen", 10, vec![Some(person(9)), Some(person(2))], &[went]);
+    let by_a_stranger = chronicle.add("seen", 20, vec![Some(person(9)), Some(person(4))], &[went]);
+    assert_eq!(chronicle.completed(), [(by_a_member, vec![person(9), group(&[1, 2, 3])])]);
+    assert_eq!(chronicle.stopped("seen-by-the-party", by_a_stranger), "seen");
+}
+
+#[test]
+fn stages_that_happen_during_a_scene_are_found_in_either_order_when_unordered() {
+    // A theft, a quarrel and a sighting during the days before the thief was named, in whichever order they came.
+    let build = |unordered: bool| {
+        let taking = stage("taking", &["stole"], &[("thief", &["t"])], &[], &[]);
+        let mut sighted = stage("sighted", &["seen"], &[("thief", &["t"])], &[], &[(LinkKind::After, "taking", 0)]);
+        let mut quarrel = stage("quarrel", &["quarrel"], &[("who", &["t"])], &[], &[(LinkKind::After, "taking", 0)]);
+        for each in [&mut sighted, &mut quarrel] { each.optional = true; each.unordered = unordered; }
+        let named = stage("named", &["accused"], &[("accused", &["t"])], &[], &[]);
+        Program::build(definition(vec![pattern("named-after", vec![taking, sighted, quarrel, named], &["t"])])).unwrap()
+    };
+    for (unordered, found) in [(true, 4), (false, 3)] {
+        let program = build(unordered);
+        let mut chronicle = Chronicle { program: &program, events: Vec::new() };
+        chronicle.add("stole", 10, vec![Some(person(1)), None, Some(Value::Number(5))], &[]);
+        // The quarrel came before the sighting, and the stages are listed the other way round.
+        chronicle.add("quarrel", 20, vec![Some(person(1))], &[]);
+        chronicle.add("seen", 30, vec![Some(person(1)), Some(person(2))], &[0]);
+        chronicle.add("accused", 40, vec![Some(person(3)), Some(person(1))], &[]);
+        let matches = recognise(&program, &chronicle.events).unwrap();
+        assert_eq!(matches.len(), 1);
+        assert_eq!(matches[0].stage_events.iter().flatten().count(), found, "unordered: {unordered}");
+    }
 }

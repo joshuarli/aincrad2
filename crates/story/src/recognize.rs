@@ -7,8 +7,90 @@ use a2_base::ids::EventId;
 use serde::Serialize;
 use crate::{StoryError, build::{Access, Bind, CAUSE_DEPTH, Episode, Expr, Op, Path, Pattern, Program, Stage, Tally, Type}, model::*};
 
-type Env = Vec<Option<Value>>;
+pub(crate) type Env = Vec<Option<Value>>;
 const UNBOUND: u32 = u32::MAX;
+
+/// The value a stage's event holds in a field.
+pub(crate) fn field_of(stage: &Stage, field: usize, event: &Event) -> Option<Value> {
+    let accesses = &stage.fields[field].2;
+    read(event, accesses[stage.kinds.iter().position(|kind| *kind == event.kind).unwrap_or(0)])
+}
+
+/// Every environment in which one binding holds of an event. A group gives one for each choice of members; anything else at most one.
+pub(crate) fn bind_event(stage: &Stage, bind: &Bind, event: &Event, envs: Vec<Env>) -> Vec<Env> {
+    let Some(value) = field_of(stage, bind.field, event) else { return Vec::new(); };
+    let mut out = Vec::new();
+    match value {
+        Value::Group(members) if bind.whole => for mut env in envs { if set(&mut env, bind.vars[0], Value::Group(members.clone())) { out.push(env); } },
+        Value::Group(members) => for mut env in envs {
+            match (bind.vars.as_slice(), bind.vars.first().and_then(|variable| env[*variable].clone())) {
+                ([_], Some(Value::Entity(held))) => if members.binary_search(&held).is_ok() { out.push(env); },
+                ([variable], None) => for member in &members { let mut next = env.clone(); next[*variable] = Some(Value::Entity(*member)); out.push(next); },
+                ([_], Some(_)) => {}
+                _ => choose(&members, &bind.vars, std::mem::take(&mut env), &mut out),
+            }
+        },
+        Value::Fact(parts) => {
+            let variables = bind.parts.expect("a fact binding has its part variables");
+            for mut env in envs {
+                let whole = set(&mut env, bind.vars[0], Value::Fact(parts.clone()));
+                // A part the fact lacks cannot equal anything already bound.
+                let each = (0..3).all(|part| match parts.get(part) { Some(value) => set(&mut env, variables[part], value.clone()), None => env[variables[part]].is_none() });
+                if whole && each { out.push(env); }
+            }
+        }
+        value => for mut env in envs { if set(&mut env, bind.vars[0], value.clone()) { out.push(env); } },
+    }
+    out
+}
+
+/// Every environment in which an event's two paired fields hold the pair of variables, whichever way round. Two people the event gives
+/// as one are not a pair, and where neither variable is bound the pair is taken lower id first, so one pair is one environment.
+pub(crate) fn bind_pairs(stage: &Stage, event: &Event, envs: Vec<Env>) -> Vec<Env> {
+    let mut envs = envs;
+    for pair in &stage.pairs {
+        let (Some(a), Some(b)) = (field_of(stage, pair.fields[0], event), field_of(stage, pair.fields[1], event)) else { return Vec::new(); };
+        if a == b { return Vec::new(); }
+        let mut out = Vec::new();
+        for env in envs {
+            let free = env[pair.vars[0]].is_none() && env[pair.vars[1]].is_none();
+            for (first, second) in [(&a, &b), (&b, &a)] {
+                if free && first > second { continue; }
+                let mut next = env.clone();
+                if set(&mut next, pair.vars[0], first.clone()) && set(&mut next, pair.vars[1], second.clone()) { out.push(next); }
+            }
+        }
+        envs = out;
+    }
+    envs
+}
+
+/// The value of an expression, or nothing where it reads what an event lacks. `field` reads a field of a stage's event, or of the event
+/// a negative stage is trying when it names no stage.
+pub(crate) fn eval(tables: &[Vec<Value>], expr: &Expr, env: &Env, field: &dyn Fn(Option<usize>, usize) -> Option<Value>) -> Option<Value> {
+    let truth = |expr: &Expr| match eval(tables, expr, env, field)? { Value::Bool(value) => Some(value), _ => None };
+    Some(match expr {
+        Expr::Const(value) => value.clone(),
+        Expr::Var(variable) => env[*variable].clone()?,
+        Expr::Field { stage, field: at } => field(*stage, *at)?,
+        Expr::Compare(op, left, right) => {
+            let (left, right) = (eval(tables, left, env, field)?, eval(tables, right, env, field)?);
+            Value::Bool(match op {
+                Op::Eq => left == right,
+                Op::Ne => left != right,
+                _ => { let (Value::Number(left), Value::Number(right)) = (left, right) else { return None; }; match op { Op::Lt => left < right, Op::Le => left <= right, Op::Ge => left >= right, _ => left > right } }
+            })
+        }
+        Expr::And(parts) => { let mut all = true; for part in parts { all &= truth(part)?; } Value::Bool(all) }
+        Expr::Or(parts) => { let mut any = false; for part in parts { any |= truth(part)?; } Value::Bool(any) }
+        Expr::Not(part) => Value::Bool(!truth(part)?),
+        Expr::In(table, part) => Value::Bool(tables[*table].binary_search(&eval(tables, part, env, field)?).is_ok()),
+        Expr::Member(who, group) => match (eval(tables, who, env, field)?, eval(tables, group, env, field)?) {
+            (Value::Entity(who), Value::Group(members)) => Value::Bool(members.binary_search(&who).is_ok()),
+            _ => return None,
+        },
+    })
+}
 
 /// A checked chronicle. Events are in chronicle order (time, then id), so a position in
 /// `events` orders two events and every list below is ascending.
@@ -76,10 +158,7 @@ impl<'a> Index<'a> {
     fn position(&self, id: EventId) -> u32 { self.ids[self.ids.binary_search_by_key(&id, |(known, _)| *known).expect("a recorded cause is an event of the chronicle")].1 }
     fn event(&self, at: u32) -> &'a Event { &self.events[at as usize] }
 
-    fn field(&self, stage: &Stage, field: usize, event: &Event) -> Option<Value> {
-        let accesses = &stage.fields[field].2;
-        read(event, accesses[stage.kinds.iter().position(|kind| *kind == event.kind).unwrap_or(0)])
-    }
+    fn field(&self, stage: &Stage, field: usize, event: &Event) -> Option<Value> { field_of(stage, field, event) }
 
     /// Every event a chain of at most `CAUSE_DEPTH` direct causes leads back to, latest first.
     fn ancestors(&self, at: u32) -> Vec<u32> {
@@ -92,6 +171,15 @@ impl<'a> Index<'a> {
             frontier = next;
         }
         found.into_iter().rev().collect()
+    }
+
+    /// As `keyed`, for a pair of fields that name the same two people in either order: the events that hold `key` in either.
+    fn paired(&self, stage: &Stage, fields: [usize; 2], key: &Value, after: Option<u32>, before: u32) -> Vec<u32> {
+        let mut found = self.keyed(stage, fields[0], key, after, before);
+        found.extend(self.keyed(stage, fields[1], key, after, before));
+        found.sort_unstable();
+        found.dedup();
+        found
     }
 
     /// The events of a stage's kinds that hold `key` where its lookup reads, between two
@@ -123,9 +211,11 @@ struct FoldHit { event: u32, value: Option<Value> }
 /// absent; a folded stage stands there by its earliest event and keeps all its hits in `folds`.
 struct Instance { env: Env, events: Vec<u32>, folds: Vec<Vec<FoldHit>> }
 
-/// The event of the nearest stage after `at` that was found: every stage before it must come earlier.
-fn before(bound: &[u32], at: usize) -> u32 {
-    bound[at + 1..].iter().copied().find(|event| *event != UNBOUND).expect("the trigger is bound before any earlier stage")
+/// The event of the nearest stage after `at` that was found and is in order with it: every stage before it must come earlier. A stage
+/// that is unordered is bounded by the core alone and bounds nothing before it.
+fn before(stages: &[Stage], bound: &[u32], at: usize) -> u32 {
+    if stages[at].unordered { return bound[stages.len() - 1]; }
+    bound[at + 1..].iter().zip(&stages[at + 1..]).find(|(event, stage)| **event != UNBOUND && !stage.unordered).map(|(event, _)| *event).expect("the trigger is bound before any earlier stage")
 }
 
 struct Search<'a> {
@@ -156,61 +246,21 @@ impl<'a> Search<'a> {
         }
     }
 
-    /// Every environment in which one binding holds of an event. A group gives one for
-    /// each choice of members; anything else at most one.
-    fn apply(&self, stage: &Stage, bind: &Bind, event: &Event, envs: Vec<Env>) -> Vec<Env> {
-        let Some(value) = self.index.field(stage, bind.field, event) else { return Vec::new(); };
-        let mut out = Vec::new();
-        match value {
-            Value::Group(members) => for mut env in envs {
-                match (bind.vars.as_slice(), bind.vars.first().and_then(|variable| env[*variable].clone())) {
-                    ([_], Some(Value::Entity(held))) => if members.binary_search(&held).is_ok() { out.push(env); },
-                    ([variable], None) => for member in &members { let mut next = env.clone(); next[*variable] = Some(Value::Entity(*member)); out.push(next); },
-                    ([_], Some(_)) => {}
-                    _ => choose(&members, &bind.vars, std::mem::take(&mut env), &mut out),
-                }
-            },
-            Value::Fact(parts) => {
-                let variables = bind.parts.expect("a fact binding has its part variables");
-                for mut env in envs {
-                    let whole = set(&mut env, bind.vars[0], Value::Fact(parts.clone()));
-                    // A part the fact lacks cannot equal anything already bound.
-                    let each = (0..3).all(|part| match parts.get(part) { Some(value) => set(&mut env, variables[part], value.clone()), None => env[variables[part]].is_none() });
-                    if whole && each { out.push(env); }
-                }
-            }
-            value => for mut env in envs { if set(&mut env, bind.vars[0], value.clone()) { out.push(env); } },
-        }
-        out
-    }
+    /// Every environment in which one binding holds of an event.
+    fn apply(&self, stage: &Stage, bind: &Bind, event: &Event, envs: Vec<Env>) -> Vec<Env> { bind_event(stage, bind, event, envs) }
 
     /// The value of a filter's expression, or nothing where it reads what an event lacks.
     fn value(&self, expr: &Expr, env: &Env, bound: &[u32], trying: Option<(&Stage, &Event)>) -> Option<Value> {
-        let truth = |expr: &Expr| match self.value(expr, env, bound, trying)? { Value::Bool(value) => Some(value), _ => None };
-        Some(match expr {
-            Expr::Const(value) => value.clone(),
-            Expr::Var(variable) => env[*variable].clone()?,
-            Expr::Field { stage: Some(stage), field } => self.index.field(&self.pattern.stages[*stage], *field, self.index.event(bound[*stage]))?,
-            Expr::Field { stage: None, field } => { let (stage, event) = trying?; self.index.field(stage, *field, event)? }
-            Expr::Compare(op, left, right) => {
-                let (left, right) = (self.value(left, env, bound, trying)?, self.value(right, env, bound, trying)?);
-                Value::Bool(match op {
-                    Op::Eq => left == right,
-                    Op::Ne => left != right,
-                    _ => { let (Value::Number(left), Value::Number(right)) = (left, right) else { return None; }; match op { Op::Lt => left < right, Op::Le => left <= right, Op::Ge => left >= right, _ => left > right } }
-                })
-            }
-            Expr::And(parts) => { let mut all = true; for part in parts { all &= truth(part)?; } Value::Bool(all) }
-            Expr::Or(parts) => { let mut any = false; for part in parts { any |= truth(part)?; } Value::Bool(any) }
-            Expr::Not(part) => Value::Bool(!truth(part)?),
-            Expr::In(table, part) => Value::Bool(self.program.tables[*table].binary_search(&self.value(part, env, bound, trying)?).is_ok()),
+        eval(&self.program.tables, expr, env, &|stage, field| match stage {
+            Some(stage) => self.index.field(&self.pattern.stages[stage], field, self.index.event(bound[stage])),
+            None => { let (stage, event) = trying?; self.index.field(stage, field, event) }
         })
     }
 
     /// The events that could be stage `at`, latest first.
     fn candidates(&self, at: usize, env: &Env, bound: &[u32]) -> Vec<u32> {
         let stage = &self.pattern.stages[at];
-        let before = before(bound, at);
+        let before = before(&self.pattern.stages, bound, at);
         let mut found = match &stage.path {
             Path::Trigger => unreachable!("only the last stage is a trigger"),
             // A stage found from the causes of an optional stage that was absent has nothing to be found from.
@@ -218,6 +268,7 @@ impl<'a> Search<'a> {
             Path::DirectCauses(later) => { let mut causes: Vec<_> = self.index.event(bound[*later]).causes.iter().map(|cause| self.index.position(*cause)).collect(); causes.sort_unstable(); causes }
             Path::Ancestors(later) => { let mut causes = self.index.ancestors(bound[*later]); causes.reverse(); causes }
             Path::Lookup { field, var } => env[*var].as_ref().map_or_else(Vec::new, |key| self.index.keyed(stage, *field, key, None, before)),
+            Path::PairLookup { fields, var } => env[*var].as_ref().map_or_else(Vec::new, |key| self.index.paired(stage, *fields, key, None, before)),
         };
         found.retain(|event| *event < before && (stage.kinds.is_empty() || stage.kinds.contains(&self.index.event(*event).kind)));
         found.reverse();
@@ -231,10 +282,11 @@ impl<'a> Search<'a> {
         for link in &stage.links {
             if bound[link.later] == UNBOUND { continue; }
             let (earlier, later) = (index.event(event), index.event(bound[link.later]));
-            let gap = later.time.0 - earlier.time.0;
+            // An unordered stage may lie on either side of the one it is held to.
+            let gap = i64::from(later.time.0) - i64::from(earlier.time.0);
             let holds = match link.kind {
-                LinkKind::After => gap >= link.minutes,
-                LinkKind::Within => gap <= link.minutes,
+                LinkKind::After => gap >= i64::from(link.minutes),
+                LinkKind::Within => (0..=i64::from(link.minutes)).contains(&gap),
                 LinkKind::DirectlyBecause => later.causes.contains(&earlier.id),
                 // The stage's own candidates already come from that chain.
                 LinkKind::Because => matches!(stage.path, Path::Ancestors(found) if found == link.later) || index.ancestors(bound[link.later]).contains(&event),
@@ -260,6 +312,10 @@ impl<'a> Search<'a> {
         for bind in &stage.binds {
             envs = self.apply(stage, bind, index.event(event), envs);
             if envs.is_empty() { self.note(depth, &stage.name, Some(event), || format!("{} is not {}", stage.fields[bind.field].0, bind.vars.iter().map(|variable| pattern.variables[*variable].as_str()).collect::<Vec<_>>().join(", "))); return envs; }
+        }
+        if !stage.pairs.is_empty() {
+            envs = bind_pairs(stage, index.event(event), envs);
+            if envs.is_empty() { self.note(depth, &stage.name, Some(event), || format!("{} are not {}", stage.pairs.iter().map(|pair| format!("{} and {}", stage.fields[pair.fields[0]].0, stage.fields[pair.fields[1]].0)).collect::<Vec<_>>().join(", "), stage.pairs.iter().map(|pair| format!("{} and {}", pattern.variables[pair.vars[0]], pattern.variables[pair.vars[1]])).collect::<Vec<_>>().join(", "))); }
         }
         envs
     }

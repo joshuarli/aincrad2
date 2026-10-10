@@ -93,7 +93,9 @@ impl CardPlan {
         }
 
         let ends_with_outcome = self.dek.as_ref().is_some_and(|dek| { let mut uses = false; walk(dek, true, &mut |part| uses |= matches!(part, Part::Outcome)); uses });
-        if ends_with_outcome && !self.outcomes.iter().any(|(at, _)| matches!(at, OutcomeAt::Stage(stage) if !stages[*stage].optional)) {
+        let always_ends = self.outcomes.iter().any(|(at, _)| matches!(at, OutcomeAt::Stage(stage) if !stages[*stage].optional))
+            || (self.outcomes.iter().any(|(at, _)| *at == OutcomeAt::Lapsed) && self.outcomes.iter().any(|(at, _)| *at == OutcomeAt::Open));
+        if ends_with_outcome && !always_ends {
             return fail("dek tells {outcome}, but no ending is kept for a stage every match has".into());
         }
         Ok(())

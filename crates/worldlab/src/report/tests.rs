@@ -2614,7 +2614,7 @@ fn the_world_is_told_as_a_front_page_threads_and_records_and_no_longer_by_topic(
     for gone in ["Parties","Work and trade","Consequences","Nerve","Exploration","Beginnings"] {assert!(!titles.contains(&gone),"{gone} is no longer a chapter: {titles:?}");}
     assert_eq!(*titles.last().unwrap(),"Ending");assert!(titles.contains(&"Records"));
     // The cards stand between the front page and what is told in the meantime: each opens with where, when and who.
-    let first=2;let last=titles.iter().position(|title|*title=="Meanwhile"||*title=="Records").expect("the cards are followed by the records");
+    let first=2;let last=titles.iter().position(|title|*title=="Meanwhile"||*title=="Also this stretch"||*title=="Records").expect("the cards are followed by the records");
     let threads:Vec<&Chapter>=told[first..last].iter().collect();
     assert!(!threads.is_empty()&&threads.len()<=threads::THREADS,"a run of eight days has a story or more: {titles:?}");
     let mut seen=std::collections::BTreeSet::new();

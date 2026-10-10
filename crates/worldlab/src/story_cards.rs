@@ -7,7 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use a2_analysis::{biography::BiographyIndex, cards::{self, Cut, Ranked, Tier}, motive::{CauseIndex, Motive, Slot}, notability::Reckoning, ties::Ties, told::Told, why::Decisions};
 use a2_base::ids::EventId;
-use a2_story::{Form, StoryMatch};
+use a2_story::{Form, Standing, StoryMatch};
 use crate::{Result, storage::SavedRun};
 
 /// How many lines a tab tells of the stories no card took in.
@@ -67,7 +67,10 @@ pub fn print_cards(saved: &SavedRun, storylet: Option<&str>) -> Result<()> {
         for why in &card.whys { println!("  why ({}): {}", why.kind.name(), why.told.text); }
         if let Some(gap) = &card.gap { println!("  why: [gap] {gap}"); }
         for feel in &card.feels { println!("    felt: {}", feel.told.text); }
-        if let Some(outcome) = &card.outcome { println!("  ended: {}", outcome.text); }
+        if let Some(outcome) = &card.outcome {
+            let standing = match card.standing { Standing::Settled => "ended", Standing::Open => "still open", Standing::Lapsed => "lapsed" };
+            println!("  {standing}: {}", outcome.text);
+        }
         println!("  rests on {} events; {} people", card.events.len(), card.people.len());
     }
     Ok(())
@@ -91,9 +94,12 @@ pub fn print_cut(saved: &SavedRun) -> Result<()> {
     let weight = |matched: &StoryMatch| matched.evidence.iter().take(8).map(|id| reckoning.parts(id.index()).total()).sum::<i64>();
     let mut fate = BTreeMap::<usize, String>::new();
     let mut lines: Vec<(i64, usize, bool)> = Vec::new();
+    // The cards of tiers A and B are chapters (the first few lead the front page) and are on the page whatever the lines do.
+    let mut chapters = BTreeSet::<usize>::new();
     for placed in &ranked.placed {
         match (placed.tier, placed.cut) {
-            (Some(Tier::D), Some(cut)) => { fate.insert(placed.card.index, format!("tier D, {} (lives and the people index only)", reason(cut))); }
+            (Some(Tier::D), Some(cut)) => { fate.insert(placed.card.index, format!("tier D, {} (lives only)", reason(cut))); }
+            (Some(Tier::A | Tier::B), _) => { chapters.insert(placed.card.index); }
             (Some(_), _) => lines.push((placed.card.score.total, placed.card.index, true)),
             (None, Some(cut)) => { fate.insert(placed.card.index, reason(cut)); }
             (None, None) => unreachable!("a card is placed or cut"),
@@ -108,7 +114,7 @@ pub fn print_cut(saved: &SavedRun) -> Result<()> {
         if let Some((index, matched)) = matches.iter().enumerate().filter(|(_, matched)| matched.pattern == pattern && !matched.repeat).min_by_key(|(_, matched)| (std::cmp::Reverse(weight(matched)), matched.completed, matched.cast.clone())) { lines.push((weight(matched), index, false)); }
     }
     lines.sort_by_key(|(worth, index, _)| (std::cmp::Reverse(*worth), matches[*index].completed));
-    let mut on_page = BTreeSet::<usize>::new();
+    let mut on_page = chapters.clone();
     for (at, (_, index, _)) in lines.iter().enumerate() {
         if at < LINES_OF_UNCARDED_STORIES { on_page.insert(*index); fate.remove(index); }
         else { fate.insert(*index, "budget (the tab tells a dozen such lines)".to_owned()); }
@@ -137,12 +143,15 @@ pub fn print_cut(saved: &SavedRun) -> Result<()> {
     let carded = matches.iter().filter(|matched| !matched.repeat && program.has_card(matched.pattern) && program.form(matched.pattern) != Form::Habit).count();
     println!("{} players, {} days; {} matches, {} that are not repeats ({} with a card, {} without)", world.players.len(), world.time.day(), matches.len(), counted, carded, counted - carded);
     let merged = ranked.placed.iter().filter(|placed| placed.tier.is_none()).count();
+    let standing = |wanted: Standing| ranked.placed.iter().filter(|placed| placed.tier.is_some() && placed.card.standing == wanted).count();
+    println!("cards that await something after their core: {} open within their horizon, {} lapsed, {} settled or awaiting nothing", standing(Standing::Open), standing(Standing::Lapsed), standing(Standing::Settled));
     let tiers: Vec<String> = [Tier::A, Tier::B, Tier::C, Tier::D].iter().map(|tier| format!("{} {}", tier.letter(), ranked.tier(*tier).count())).collect();
     println!("cards: {} episodes told ({}); {merged} merged into another of the same storylet and identity", ranked.len(), tiers.join(", "));
     let only_in_a_life = lived.difference(&on_page).filter(|index| !matches[**index].repeat).count();
-    let page_cards = lines.iter().take(LINES_OF_UNCARDED_STORIES).filter(|(_, _, card)| *card).count();
-    let behind: usize = lines.iter().take(LINES_OF_UNCARDED_STORIES).map(|(_, index, card)| if *card { ranked.placed.iter().find(|placed| placed.card.index == *index).map_or(0, |placed| placed.card.events.len()) } else { matches[*index].evidence.len() }).sum();
-    println!("matches that reach some surface: {} of {counted} ({} on the page, {page_cards} of them cards, {only_in_a_life} more only in a life story)", on_page.len() + only_in_a_life, on_page.len());
+    let page_cards = chapters.len() + lines.iter().take(LINES_OF_UNCARDED_STORIES).filter(|(_, _, card)| *card).count();
+    let behind: usize = chapters.iter().map(|index| ranked.placed.iter().find(|placed| placed.card.index == *index).map_or(0, |placed| placed.card.events.len())).sum::<usize>()
+        + lines.iter().take(LINES_OF_UNCARDED_STORIES).map(|(_, index, card)| if *card { ranked.placed.iter().find(|placed| placed.card.index == *index).map_or(0, |placed| placed.card.events.len()) } else { matches[*index].evidence.len() }).sum::<usize>();
+    println!("matches that reach some surface: {} of {counted} ({} on the page, {page_cards} of them cards and {} of those chapters, {only_in_a_life} more only in a life story)", on_page.len() + only_in_a_life, on_page.len(), chapters.len());
     println!("events the page's lines rest on: {behind}");
     println!("told lines: {told_lines}; in some life story: {in_a_life} ({}%)", if told_lines == 0 { 0 } else { in_a_life * 100 / told_lines });
     println!();

@@ -1,0 +1,139 @@
+pack "story"
+
+// An accusation to the face, with the reply it was given and what came after. However many times the same person
+// charges the same other within ten days, it is one episode: the charge is told once, with how often it was made.
+storylet "affair-accusation" {
+    kind "observe"
+    form "episode"
+    family "love"
+    stakes 600
+    identity "a" "d"
+    episode-gap days=10
+    role "accuser" "a"
+    role "accused" "d"
+    role "lover" "l" many=3
+    // Whether the two were married, if the record has the wedding.
+    stage "wed" { phase "setup"; optional; kind "wedding"; bind-pair "first_spouse" "second_spouse" "a" "d"; }
+    // What the accuser had heard in the days before, and the blow it was to them.
+    stage "heard" { phase "setup"; optional; kind "affair-discovered"; bind "learner" "a"; bind "accused" "d"; }
+    stage "strain" { phase "feeling"; optional; kind "nerve-strained"; bind "who" "a"; bind "source" "cause"; where "eq(cause, stress-cause:betrayed)"; }
+    stage "accusation" { phase "act"; many; kind "affair-accused"; bind "accuser" "a"; bind "accused" "d"; bind "lover" "l"; within "heard" days=3; within "strain" days=3; }
+    // The reply, if one was recorded, and what came of it.
+    stage "denied" { phase "turn"; horizon days=3; kind "affair-denied"; bind "denier" "d"; bind "listener" "a"; }
+    stage "confessed" { phase "turn"; horizon days=3; kind "affair-confessed"; bind "confessor" "d"; bind "listener" "a"; }
+    stage "forgave" { phase "resolution"; horizon days=3; kind "forgave-incident"; bind "forgiver" "a"; bind "accused" "d"; }
+    stage "parted" { phase "aftermath"; horizon days=10; kind "separated"; bind-pair "leaver" "spouse" "a" "d"; }
+    weight 700
+    title "{accuser} accused {accused}{?accusation.again|: {#accusation.count accusation|accusations} in {accusation.span}}"
+    lead "{accuser} accused {accused} of an affair with {lover} at {accusation.place} on day {accusation.day}{?accusation.again|, and {#accusation.count time|times} in all by day {accusation.last-day}}."
+    dek "{outcome}"
+    beat "heard" "{heard.sentence}"
+    beat "denied" "{denied.sentence}"
+    beat "confessed" "{confessed.sentence}"
+    beat "forgave" "{forgave.sentence}"
+    beat "parted" "{parted.sentence}"
+    feel "strain" "{strain.sentence}"
+    why "circumstance" from="wed" "{accuser} and {accused} had been married since day {wed.day}."
+    why-gap "Nothing recorded says what the accuser had to go on."
+    outcome "confessed" "{accused} owned to it on day {confessed.day}."
+    outcome "denied" "{accused} denied it."
+    outcome "lapsed" "No answer from {accused} is on record."
+    outcome "open" "No answer from {accused} has been recorded yet."
+    told "a" "Accused {d} of an affair with {l}." many="Accused {others} of affairs, {count} times in all."
+    told "d" "Was accused by {a} of an affair with {l}." many="Was accused of affairs by {others}, {count} times in all."
+}
+fixture "affair-accusation" {
+    event "wed" kind="wedding" day=1 { first_spouse 1; second_spouse 2; promise 0; bond 0; }
+    event "heard" kind="affair-discovered" day=9 { learner 1; accused 2; lover 3; evidence 0; }
+    event "strain" kind="nerve-strained" day=9 minute=5 { who 1; value 50; source "betrayed"; }
+    event "mood" kind="nerve-strained" day=9 minute=6 { who 1; value 60; source "dark"; }
+    event "accusation" kind="affair-accused" day=10 { accuser 1; accused 2; lover 3; claim 1; }
+    event "denied" kind="affair-denied" day=10 minute=5 { denier 2; listener 1; lover 3; }
+    event "someone-else" kind="affair-accused" day=10 minute=9 { accuser 5; accused 6; lover 7; claim 0; }
+    event "again" kind="affair-accused" day=12 { accuser 1; accused 2; lover 4; claim 1; }
+    event "forgave" kind="forgave-incident" day=12 minute=5 { forgiver 1; accused 2; }
+    event "later" kind="affair-accused" day=40 { accuser 1; accused 2; lover 3; claim 1; }
+    event "silence" kind="affair-accused" day=41 { accuser 5; accused 8; lover 7; claim 0; }
+    expect "accusation" 1 2
+    expect "someone-else" 5 6
+    expect "later" 1 2
+    expect "silence" 5 8
+    expect-lead "accusation" "p1 accused p2 of an affair with p3 and p4 at Town of Beginnings on day 10, and two times in all by day 12."
+    expect-why "accusation" "p1 and p2 had been married since day 1."
+    expect-lead "later" "p1 accused p2 of an affair with p3 at Town of Beginnings on day 40."
+    expect-outcome "accusation" day=10 standing="settled" "p2 denied it."
+    expect-outcome "accusation" day=12 standing="settled" "p2 denied it."
+    expect-outcome "silence" day=41 standing="open" "No answer from p8 has been recorded yet."
+    expect-outcome "silence" day=60 standing="lapsed" "No answer from p8 is on record."
+    miss "again" at="episode"
+    miss-why "silence" from="wed"
+}
+
+// An accusation, and the death of the one accused within the week. The record shows the two one after the other; it does not say the one
+// bore on the other, and the card does not either. What the death left is read forward: the widowing, the bed left to the one named, the
+// mourners, and whether the one who accused married again.
+storylet "accused-then-lost" {
+    kind "observe"
+    form "episode"
+    family "love"
+    stakes 900
+    role "accuser" "a"
+    role "accused" "d"
+    role "lover" "l"
+    role "mourner" "m" many=3
+    role "new" "n" optional=#true
+    stage "wed" { phase "setup"; optional; kind "wedding"; bind-pair "first_spouse" "second_spouse" "a" "d"; }
+    stage "accusation" { phase "act"; kind "affair-accused"; bind "accuser" "a"; bind "accused" "d"; bind "lover" "l"; }
+    stage "denied" { phase "turn"; optional; kind "affair-denied"; bind "denier" "d"; bind "listener" "a"; after "accusation" minutes=0; }
+    stage "death" { phase "resolution"; kind "death"; bind "who" "d"; within "accusation" days=7; }
+    stage "widowed" { phase "aftermath"; horizon days=1; kind "widowed"; bind "survivor" "a"; bind "deceased" "d"; }
+    stage "inherited" { phase "aftermath"; horizon days=3; kind "home-inherited"; bind "heir" "l"; bind "deceased" "d"; }
+    stage "mourned" { phase "aftermath"; many; horizon days=3; kind "grief"; bind "mourner" "m"; bind "deceased" "d"; }
+    stage "remarried" { phase "aftermath"; horizon days=45; kind "wedding"; bind-pair "first_spouse" "second_spouse" "a" "n"; where "ne(n, d)"; after "widowed" minutes=1; }
+    weight 850
+    title "{accuser}'s charge against {accused}, and the loss that followed"
+    lead "{accuser} accused {accused} of an affair with {lover} on day {accusation.day}, and lost {accused} {accusation.since death} at {death.place}."
+    dek "{outcome}"
+    beat "denied" "{denied.sentence}"
+    beat "death" "{death.sentence}"
+    beat "widowed" "{widowed.sentence}"
+    beat "inherited" "{inherited.sentence}"
+    beat "mourned" "{mourner} mourned {accused}."
+    why "circumstance" from="wed" "{accuser} and {accused} had been married since day {wed.day}."
+    why-gap "The record shows the accusation and the death one after the other, and nothing between them."
+    outcome "remarried" "{accuser} married {new} on day {remarried.day}."
+    outcome "lapsed" "{?widowed|{accuser} did not marry again.}"
+    outcome "open" "{?widowed|{accuser} had not married again by day {as-of.day}.}"
+    told "a" "Accused {d} of an affair with {l} on day {accusation.day}, and lost them within the week."
+    told "d" "Was accused by {a} of an affair with {l} on day {accusation.day}, and died within the week."
+}
+fixture "accused-then-lost" {
+    event "wed" kind="wedding" day=1 { first_spouse 2; second_spouse 1; promise 0; bond 0; }
+    event "accusation" kind="affair-accused" day=10 { accuser 1; accused 2; lover 3; claim 0; }
+    event "denied" kind="affair-denied" day=10 minute=5 { denier 2; listener 1; lover 3; }
+    event "unwed-accusation" kind="affair-accused" day=11 { accuser 6; accused 7; lover 8; claim 1; }
+    event "death" kind="death" day=11 minute=100 { who 2; cause 0; }
+    event "widowed" kind="widowed" day=11 minute=101 { survivor 1; deceased 2; bond 0; }
+    event "inherited" kind="home-inherited" day=11 minute=102 { heir 3; deceased 2; dwelling 0; }
+    event "grief" kind="grief" day=11 minute=103 { mourner 1; deceased 2; stress 10; }
+    event "grief-too" kind="grief" day=11 minute=104 { mourner 3; deceased 2; stress 10; }
+    event "stranger-dies" kind="death" day=11 minute=200 { who 9; cause 0; }
+    event "unwed-death" kind="death" day=12 { who 7; cause 0; }
+    event "too-late" kind="death" day=30 { who 6; cause 0; }
+    event "spouse-accusation" kind="affair-accused" day=32 { accuser 10; accused 11; lover 12; claim 0; }
+    event "spouse-death" kind="death" day=33 { who 11; cause 0; }
+    event "spouse-widowed" kind="widowed" day=33 minute=1 { survivor 10; deceased 11; bond 2; }
+    event "remarriage" kind="wedding" day=40 { first_spouse 1; second_spouse 4; promise 1; bond 1; }
+    expect "death" 1 2 3
+    expect "unwed-death" 6 7 8
+    expect "spouse-death" 10 11 12
+    expect-lead "death" "p1 accused p2 of an affair with p3 on day 10, and lost p2 the next day at Town of Beginnings."
+    expect-why "death" "p1 and p2 had been married since day 1."
+    expect-outcome "death" day=11 standing="open" "p1 had not married again by day 11."
+    expect-outcome "death" day=40 standing="settled" "p1 married p4 on day 40."
+    expect-outcome "spouse-death" day=34 standing="open" "p10 had not married again by day 34."
+    expect-outcome "spouse-death" day=90 standing="lapsed" "p10 did not marry again."
+    miss "stranger-dies" at="accusation"
+    miss "too-late" at="accusation"
+    miss-why "unwed-death" from="wed"
+}

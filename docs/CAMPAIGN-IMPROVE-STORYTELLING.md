@@ -1499,6 +1499,12 @@ history, commit on `main` only after the merged tree compiles and its focused te
    have merged. No new dependency is added except `postgres-protocol` (owner-approved by choosing this option).
    **Re-prioritised by the owner the same day: schemars first, then tokio, then the rest of the queue.** Both lanes (DEPS-1 schemars,
    DEPS-2 the Postgres client) were launched at once, ahead of the hold on new lanes, which the owner thereby lifted for them.
+14. Owner decisions of 2026-10-10 ("take your recommendations for all decisions"): P1C, SIM-D and BT3 are part of the plan and run before
+   the audit, with one fix pass after Reader 3 for plan gates it shows still failing (no further rounds); the fight-log
+   "The floor's lord was dead" lines in `content/floors/1/boss.kdl` are reworded and the world fingerprint is allowed to move (it moves
+   anyway with the dependency work); the `death-sections` gate on floor 2 is met by rewording the "More: The death of X" link text,
+   not by merging the death chapter into the story chapter. Order after PERF-DEV settles: refs, Reader 3 and NO-DROP, P1C, SIM-D and
+   BT3 (wave 5, at most five code lanes at once), the fix pass, Docs F, the P7 audit.
 
 6. Own initiatives, to start when lanes are free: battle sheets in the world report judged on real fights; the same
    fold-and-group treatment for the in-run `worldlab history` Monument and Gazette; the wording of sentences that
@@ -1649,6 +1655,21 @@ All counts are grep counts on r3's dump (Reader 1's measure), before to after, f
   fast-check suite also needs network for a dependency download.
 - **Owner decisions** (queue items 11 to 13): no new lanes until the perf lanes settle; no dropdowns anywhere; stop when the original
   plan is done; replace the Postgres driver with a synchronous `postgres-protocol` client (drops tokio), delete the schemars schemas.
+
+### Checkpoint 8: P5b, DEPS-1, DEPS-2 merged; main green for worldlab (2026-10-10, integrator)
+
+- **P5b** (STORY_FORMAT 9): `horizon`, `bind-pair`, `bind-group`, `unordered`, `also-this-stretch`, `expect-outcome`; tier A leads the page,
+  B are chapters, C one line each under 'Also this stretch', D in lives; cards 27 to 52 and matches reaching a surface 152 to 162 (r3);
+  'to their face' 58 to 11; solo boss kills and the Sasha/Sota and Hina Sato callbacks told. Unmet: `death-sections` on floor 2 (3, limit 2),
+  14 other prose-gate rows, two cards can still tell one scene.
+- **DEPS-1**: `schemars` and the generated schemas gone (`profile.schema.json`, `calibration schema`, `cards-schema`); the 897-parameter
+  catalogue is key-for-key identical (only `legal_range` dropped); every removed range attribute has a matching check in
+  `Calibrator::validate` (none unenforced); card shapes now come from `docs/content/card-format.md`, held complete by a test.
+- **DEPS-2**: `tokio`, `tokio-postgres`, `postgres` and 45 more packages gone from `Cargo.lock`; `a2-server` talks through `crates/server/src/pg.rs`
+  over `postgres-protocol`, trust authentication only, drills pass against PostgreSQL 18.4 (15 + live recovery + 4 client tests).
+- Main after the merges: worldlab lib 294 passed, bin 210 passed; analysis, cardinal, content, story, base, cards, release, server unit tests
+  pass; `battlelab check --only dependencies` ok. Known failing: `morale-cascade` only (balance finding), and the fast-check suite's
+  dependency step needs network offline.
 
 (Empty. One entry per checkpoint: phase, commit hash, what landed, measured values against §7.2, the packet path, the
 owner's read, anything unmet. The final report goes at the end: outcome (§0.6), what changed, every §7.2 measure before

@@ -6,7 +6,7 @@ use hashbrown::HashMap;
 use std::path::{Path, PathBuf};
 use a2_base::{SimTime, ids::EventId};
 use a2_content::{ChronicleDomain, ChronicleValueType, Content, FactType, ItemKind};
-use a2_story::{BeatDef, BindDef, CastDef, Chapter, ConstantDef, DomainId, EntityId, EpisodeDef, Event, FieldDef, Form, Glue, HistoryDef, LinkDef, LinkKind, NegativeDef, OutcomeDef, OutcomeWhen, PatternDef, Phase, Program, ProgramDef, RoleDef, SchemaDef, StageDef, StoryPack, TableDef, TallyDef, ToldDef, Value, ValueType, WhyDef, WhyKind};
+use a2_story::{BeatDef, BindDef, PairDef, Standing, CastDef, Chapter, ConstantDef, DomainId, EntityId, EpisodeDef, Event, FieldDef, Form, Glue, HistoryDef, LinkDef, LinkKind, NegativeDef, OutcomeDef, OutcomeWhen, PatternDef, Phase, Program, ProgramDef, RoleDef, SchemaDef, StageDef, StoryPack, TableDef, TallyDef, ToldDef, Value, ValueType, WhyDef, WhyKind};
 use crate::{Error, Result, kdl::Node, source::{self, Facet, SourceNode, children, integer, string}};
 
 /// Compiles the observation half of the content into its independent story pack. The
@@ -52,6 +52,12 @@ pub fn compile(tree: &Path, overlays: &[PathBuf], world: &Content) -> Result<Sto
         let pattern = program.pattern_id(name).map(|index| &program.definition.patterns[usize::from(index)]);
         if let Some(episode) = pattern.and_then(|pattern| pattern.episode.as_ref()) {
             if !proven("expect-lead") { return Err(source.error("an episode enters the pack with its golden words: a fixture that says its lead with `expect-lead`")); }
+            if episode.outcomes.iter().any(|outcome| outcome.when == OutcomeWhen::Lapsed) {
+                let stands = |standing: &str| fixtures.iter().filter(|fixture| string(&fixture.node, 0) == string(&source.node, 0)).flat_map(|fixture| children(&fixture.node)).any(|node| node.name() == "expect-outcome" && node.prop("standing").and_then(|value| value.as_string()) == Some(standing));
+                for standing in ["settled", "open", "lapsed"] {
+                    if !stands(standing) { return Err(source.error(format!("an episode that awaits something enters the pack with a fixture that expects its ending when {standing}: `expect-outcome` with standing=\"{standing}\""))); }
+                }
+            }
             if episode.whys.iter().any(|why| why.kind != WhyKind::Motive) && !proven("miss-why") { return Err(source.error("an episode that gives a precedent or circumstance enters the pack with a fixture that names where it must not be told: `miss-why`")); }
         }
     }
@@ -72,6 +78,7 @@ fn parse_glue(source: &SourceNode) -> Result<Glue> {
             "more" => glue.more = text()?,
             "separator" => glue.separator = text()?,
             "last-separator" => glue.last_separator = text()?,
+            "also-this-stretch" => glue.also_this_stretch = text()?,
             "day-part" => {
                 validate_shape(source, node, 2, 2, &[], false)?;
                 let hour = integer(node, 0).and_then(|hour| u8::try_from(hour).ok()).ok_or_else(|| source.error("a part of the day begins at an hour from 0 to 23"))?;
@@ -261,11 +268,29 @@ fn parse_stage(source: &SourceNode, node: &Node, negative: bool) -> Result<(Stag
             "phase" if !negative => { validate_string_args(source,clause,1,1,&[],false)?; stage.phase=Some(Phase::parse(&first()).ok_or_else(||source.error("a phase is setup, act, complication, turn, resolution, aftermath or feeling"))?); }
             "optional" if !negative => { validate_shape(source,clause,0,0,&[],false)?; stage.optional=true; }
             "many" if !negative => { validate_shape(source,clause,0,0,&[],false)?; stage.many=true; }
+            "unordered" if !negative => { validate_shape(source,clause,0,0,&[],false)?; stage.unordered=true; }
             "kind" => { validate_string_args(source,clause,1,usize::MAX,&[],false)?; stage.kinds.extend(positional_strings(clause).map(str::to_owned)); }
             "bind" => {
                 validate_string_args(source,clause,2,usize::MAX,&[],false)?;
                 let mut values = positional_strings(clause).map(str::to_owned);
-                stage.binds.push(BindDef { field: values.next().expect("validated"), variables: values.collect() });
+                stage.binds.push(BindDef { field: values.next().expect("validated"), variables: values.collect(), whole: false });
+            }
+            // The whole of a group field in one variable, to be joined to the same group elsewhere or asked about with `member`.
+            "bind-group" if !negative => {
+                validate_string_args(source,clause,2,2,&[],false)?;
+                stage.binds.push(BindDef { field: first(), variables: vec![string(clause,1).expect("validated").to_owned()], whole: true });
+            }
+            // Two fields that name the same two people in either order, as a wedding names its spouses.
+            "bind-pair" if !negative => {
+                validate_string_args(source,clause,4,4,&[],false)?;
+                let names: Vec<String> = positional_strings(clause).map(str::to_owned).collect();
+                stage.pairs.push(PairDef { fields: [names[0].clone(), names[1].clone()], variables: [names[2].clone(), names[3].clone()] });
+            }
+            // How long after the core event a stage is awaited; it is read forward when a card is told.
+            "horizon" if !negative => {
+                validate_string_args(source,clause,0,0,&[("days",PropertyType::Integer)],false)?;
+                let days=clause.prop("days").and_then(|value|value.as_integer()).filter(|days|*days>0).ok_or_else(||source.error("horizon needs days=<a positive number>"))?;
+                stage.horizon_minutes=Some(days.checked_mul(1440).and_then(|minutes|u32::try_from(minutes).ok()).ok_or_else(||source.error("horizon exceeds simulation time"))?);
             }
             "where" => { validate_string_args(source,clause,1,1,&[],false)?; stage.filters.push(first()); }
             "because" => { validate_string_args(source,clause,1,1,&[],false)?; stage.links.push(LinkDef { kind: LinkKind::Because, stage: first(), minutes: 0 }); }
@@ -424,6 +449,7 @@ fn check_fixture(source: &SourceNode, world: &Content, program: &Program) -> Res
     let mut events = Vec::new();
     let (mut expected, mut missed) = (Vec::new(), Vec::new());
     let (mut leads, mut told_whys, mut missed_whys) = (Vec::new(), Vec::new(), Vec::new());
+    let mut outcomes: Vec<(EventId, u32, String, String)> = Vec::new();
     for node in children(&source.node) {
         let named = |names: &HashMap<String, u32>, name: &str| names.get(name).copied().map(EventId).ok_or_else(|| source.error(format!("fixture refers to event `{name}` before it happens")));
         match node.name() {
@@ -479,6 +505,12 @@ fn check_fixture(source: &SourceNode, world: &Content, program: &Program) -> Res
                 let words = string(node, 1).ok_or_else(|| source.error(format!("{} gives the words it must tell", node.name())))?.to_owned();
                 if node.name() == "expect-lead" { leads.push((event, words)); } else { told_whys.push((event, words)); }
             }
+            "expect-outcome" => {
+                let event = named(&names, string(node, 0).ok_or_else(|| source.error("expect-outcome names an event"))?)?;
+                let day = node.prop("day").and_then(|value| value.as_integer()).and_then(|day| u32::try_from(day).ok()).ok_or_else(|| source.error("expect-outcome says day=<the day it is told on>"))?;
+                let standing = node.prop("standing").and_then(|value| value.as_string()).filter(|standing| ["settled", "open", "lapsed"].contains(standing)).ok_or_else(|| source.error("expect-outcome says standing=\"settled\", \"open\" or \"lapsed\""))?;
+                outcomes.push((event, day, standing.to_owned(), string(node, 1).ok_or_else(|| source.error("expect-outcome gives the ending it must tell"))?.to_owned()));
+            }
             "miss-why" => missed_whys.push((named(&names, string(node, 0).ok_or_else(|| source.error("miss-why names an event"))?)?, node.prop("from").and_then(|value| value.as_string()).ok_or_else(|| source.error("miss-why says from=\"<the stage whose reason must not be told>\""))?)),
             other => return Err(source.error(format!("unknown fixture clause `{other}`"))),
         }
@@ -502,10 +534,10 @@ fn check_fixture(source: &SourceNode, world: &Content, program: &Program) -> Res
             return Err(source.error(format!("`{storylet}` at `{}` was expected to stop at `{at}`, and {}", said(event), if answer.matched { "matched".to_owned() } else { format!("stopped at `{}`: {}", answer.stopped_at.as_deref().unwrap_or("nothing"), answer.detail) })));
         }
     }
-    if (!leads.is_empty() || !told_whys.is_empty() || !missed_whys.is_empty()) && !program.has_card(pattern) { return Err(source.error(format!("`{storylet}` has no episode, so there are no words to expect"))); }
+    if (!leads.is_empty() || !told_whys.is_empty() || !missed_whys.is_empty() || !outcomes.is_empty()) && !program.has_card(pattern) { return Err(source.error(format!("`{storylet}` has no episode, so there are no words to expect"))); }
     if program.has_card(pattern) {
         let record = FixtureRecord(&events);
-        let card = |matched: &a2_story::StoryMatch| a2_story::Facts { program, pattern, matched, record: &record, visible: u32::try_from(events.len()).expect("a fixture is short"), as_of: events.last().map_or(SimTime::ZERO, |event| event.time) }.card();
+        let card = |matched: &a2_story::StoryMatch| a2_story::Facts::new(program, pattern, matched, &record, u32::try_from(events.len()).expect("a fixture is short"), events.last().map_or(SimTime::ZERO, |event| event.time)).card();
         let name = |value: &Value| fixture_name(program, &events, value);
         let say = |segs: &[a2_story::Seg]| a2_story::plain(segs, &name, &|event| format!("[{}]", program.definition.schemas[usize::from(events[event.0 as usize].kind.0)].kind), &|_| "[reasons]".to_owned());
         let at = |event: EventId| matches.iter().find(|matched| matched.completed == event);
@@ -518,6 +550,18 @@ fn check_fixture(source: &SourceNode, world: &Content, program: &Program) -> Res
             let matched = at(*event).ok_or_else(|| source.error(format!("expect-why names `{}`, where `{storylet}` does not match", said(*event))))?;
             let card = card(matched);
             if !card.whys.iter().any(|why| say(&why.segs) == *golden) { return Err(source.error(format!("`{storylet}` at `{}` tells its reasons as {:?}, and the fixture expects {golden:?}", said(*event), card.whys.iter().map(|why| say(&why.segs)).collect::<Vec<_>>()))); }
+        }
+        // An ending is told as of the end of a day of the world's clock, which begins at 18:00 of day 0: the events of that day and before had happened, and nothing later.
+        for (event, day, standing, golden) in &outcomes {
+            let matched = at(*event).ok_or_else(|| source.error(format!("expect-outcome names `{}`, where `{storylet}` does not match", said(*event))))?;
+            let end = SimTime(((day + 1) * a2_base::time::MINUTES_PER_DAY).saturating_sub(a2_base::time::T0_MINUTE_OF_DAY + 1));
+            let visible = u32::try_from(events.iter().take_while(|event| event.time <= end).count()).expect("a fixture is short");
+            let told = a2_story::Facts::new(program, pattern, matched, &record, visible, end).card();
+            let ending = told.outcome.as_deref().map(&say);
+            let reached = match told.standing { Standing::Settled => "settled", Standing::Open => "open", Standing::Lapsed => "lapsed" };
+            if reached != standing || ending.as_deref() != Some(golden.as_str()) {
+                return Err(source.error(format!("`{storylet}` at `{}`, told on day {day}, is {reached} and ends {ending:?}; the fixture expects it {standing} and ending {golden:?}", said(*event))));
+            }
         }
         for (event, from) in &missed_whys {
             let matched = at(*event).ok_or_else(|| source.error(format!("miss-why names `{}`, where `{storylet}` does not match", said(*event))))?;
@@ -533,6 +577,11 @@ struct FixtureRecord<'a>(&'a [Event]);
 
 impl a2_story::Record for FixtureRecord<'_> {
     fn event(&self, id: EventId) -> Event { self.0[id.0 as usize].clone() }
+    fn causes(&self, id: EventId) -> Vec<EventId> { self.0[id.0 as usize].causes.clone() }
+    fn later(&self, kinds: &[a2_story::KindId], after: EventId, until: SimTime, visible: u32) -> Vec<Event> {
+        let from = (self.0[after.0 as usize].time, after);
+        self.0.iter().filter(|event| kinds.contains(&event.kind) && (event.time, event.id) > from && event.time <= until && event.id.0 < visible).cloned().collect()
+    }
 }
 
 /// How a fixture names a value in a golden line: people by number (`p3`), what the pack names by its name, numbers as they are.
@@ -618,6 +667,18 @@ mod episode_tests {
         compile(&root, &[overlay], &world).err().map(|error| error.to_string()).unwrap_or_default()
     }
 
+    /// A story tree of nothing but the pack's words and one storylet with its fixture; says why it was refused, or nothing.
+    fn alone(name: &str, text: &str) -> String {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let world = crate::compile(&root).unwrap();
+        let dir = std::env::temp_dir().join(format!("a2-story-tree-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("words.kdl"), std::fs::read_to_string(root.join("rules/story/words.kdl")).unwrap()).unwrap();
+        std::fs::write(dir.join("episode.kdl"), format!("pack \"story\"\n{text}")).unwrap();
+        compile(&dir, &[], &world).err().map(|error| error.to_string()).unwrap_or_default()
+    }
+
     #[test]
     fn a_lead_that_is_the_chronicles_own_sentence_does_not_build() {
         let error = tried("restated", r#"storylet "accusation-restated" {
@@ -649,6 +710,72 @@ mod episode_tests {
     why-gap "Nothing recorded says why."
 }"#);
         assert!(error.contains("records no reason of its own"), "{error}");
+    }
+
+    #[test]
+    fn an_episode_that_awaits_something_must_prove_each_way_it_can_stand() {
+        let error = alone("awaits", r#"storylet "accusation-answered-once" {
+    kind "observe"
+    form "episode"
+    stage "accusation" { kind "affair-accused"; bind "accuser" "a"; bind "accused" "u"; where "ne(a, u)"; }
+    stage "denied" { horizon days=2; kind "affair-denied"; bind "denier" "u"; bind "listener" "a"; }
+    role "accuser" "a"
+    role "accused" "u"
+    weight 500
+    title "{accuser} and {accused}"
+    lead "{accuser} stood up in {accusation.place} and named {accused} on day {accusation.day}."
+    dek "{outcome}"
+    why-gap "Nothing recorded says why."
+    outcome "denied" "{accused} denied it on day {denied.day}."
+    outcome "lapsed" "{accused} never answered."
+    outcome "open" "{accused} had not yet answered."
+}
+fixture "accusation-answered-once" {
+    event "accusation" kind="affair-accused" day=1 { accuser 1; accused 2; lover 3; claim 1 }
+    event "denied" kind="affair-denied" day=1 minute=5 { denier 2; listener 1; lover 3 }
+    event "oneself" kind="affair-accused" day=2 { accuser 7; accused 7; lover 8; claim 1 }
+    event "stranger" kind="affair-accused" day=9 { accuser 4; accused 5; lover 6; claim 1 }
+    expect "accusation" 1 2
+    expect "stranger" 4 5
+    expect-lead "accusation" "p1 stood up in Town of Beginnings and named p2 on day 1."
+    miss "oneself" at="accusation"
+}"#);
+        assert!(error.contains("expect-outcome") && error.contains("settled"), "{error}");
+    }
+
+    #[test]
+    fn an_ending_the_fixture_tells_as_another_standing_does_not_build() {
+        let error = alone("standing", r#"storylet "accusation-answered-twice" {
+    kind "observe"
+    form "episode"
+    stage "accusation" { kind "affair-accused"; bind "accuser" "a"; bind "accused" "u"; where "ne(a, u)"; }
+    stage "denied" { horizon days=2; kind "affair-denied"; bind "denier" "u"; bind "listener" "a"; }
+    role "accuser" "a"
+    role "accused" "u"
+    weight 500
+    title "{accuser} and {accused}"
+    lead "{accuser} stood up in {accusation.place} and named {accused} on day {accusation.day}."
+    dek "{outcome}"
+    why-gap "Nothing recorded says why."
+    outcome "denied" "{accused} denied it on day {denied.day}."
+    outcome "lapsed" "{accused} never answered."
+    outcome "open" "{accused} had not yet answered."
+}
+fixture "accusation-answered-twice" {
+    event "accusation" kind="affair-accused" day=1 { accuser 1; accused 2; lover 3; claim 1 }
+    event "denied" kind="affair-denied" day=1 minute=5 { denier 2; listener 1; lover 3 }
+    event "oneself" kind="affair-accused" day=2 { accuser 7; accused 7; lover 8; claim 1 }
+    event "stranger" kind="affair-accused" day=9 { accuser 4; accused 5; lover 6; claim 1 }
+    expect "accusation" 1 2
+    expect "stranger" 4 5
+    expect-lead "accusation" "p1 stood up in Town of Beginnings and named p2 on day 1."
+    expect-outcome "stranger" day=9 standing="lapsed" "p5 never answered."
+    expect-outcome "stranger" day=70 standing="lapsed" "p5 never answered."
+    expect-outcome "accusation" day=1 standing="settled" "p2 denied it on day 1."
+    miss "oneself" at="accusation"
+}"#);
+        // On the day it was made, the answer still had time to come: the fixture says it had lapsed.
+        assert!(error.contains("is open") && error.contains("expects it lapsed"), "{error}");
     }
 
     #[test]

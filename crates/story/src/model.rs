@@ -60,7 +60,17 @@ pub struct ProgramDef {
 pub struct StoryPack { pub world_fingerprint: [u8; 32], pub definition: ProgramDef }
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct BindDef { pub field: String, pub variables: Vec<String> }
+pub struct BindDef {
+    pub field: String,
+    pub variables: Vec<String>,
+    /// For a group field: the one variable takes the whole group and not a member of it.
+    pub whole: bool,
+}
+
+/// Two fields of an event that name the same two things in either order, as a wedding names its spouses: the stage fits when
+/// the pair of values is the pair of variables, whichever way round.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct PairDef { pub fields: [String; 2], pub variables: [String; 2] }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum LinkKind { Because, DirectlyBecause, After, Within }
@@ -96,6 +106,13 @@ pub struct StageDef {
     pub optional: bool,
     /// Every event that fits the stage, as a fold, instead of the latest one. A fold constrains nothing after it.
     pub many: bool,
+    pub pairs: Vec<PairDef>,
+    /// The stage happened at some time before the stages after it and not in any order with the stages between: it is bounded by the core
+    /// alone, and the stages before it are not bounded by it. For things that happen during a scene and are not one after another.
+    pub unordered: bool,
+    /// A stage after the core: how long after the core event it is awaited. It is read forward when a card is told, as of that moment, and is
+    /// never part of recognition.
+    pub horizon_minutes: Option<u32>,
 }
 
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
@@ -193,6 +210,8 @@ pub struct Glue {
     pub last_separator: String,
     /// The part of the day each hour begins, by the hour it starts at, ascending from 0.
     pub day_parts: Vec<(u8, String)>,
+    /// The heading of the lines of what else was said in a stretch, after the chapters of its cards. A pack may leave it unsaid.
+    pub also_this_stretch: String,
 }
 
 impl Glue {
