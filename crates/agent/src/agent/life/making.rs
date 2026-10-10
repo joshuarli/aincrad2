@@ -19,7 +19,7 @@ mod materials;
 mod apprenticeship;
 mod family;
 pub(in crate::agent) use materials::{book_worth, could_hunt, lesson_value, loan_value};
-pub(in crate::agent) use apprenticeship::{apprenticeship_value, slot_for};
+pub(in crate::agent) use apprenticeship::{apprenticeship_value, could_take_apprenticeship, slot_for};
 
 pub(super) fn candidates(view: &Deliberation, content: &Content) -> Vec<Candidate> {
     let mut offered = materials::candidates(view, content);

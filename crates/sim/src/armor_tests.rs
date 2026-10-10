@@ -716,9 +716,11 @@ fn persisted_wound_identity_and_origin_registry_reject_malformed_state() {
     let deep=world.battle.wounds.iter().position(|wound|wound.name=="deep-cut").unwrap() as u8;
     for _ in 0..2 {world.add_wounding(me,crate::bridge::Wounding::fresh(torso,Some(deep),2,false,false,world.time,None));}
     let mut duplicate=world.clone();duplicate.players[0].fighting.injuries[1].id=duplicate.players[0].fighting.injuries[0].id;
-    assert!(World::restore(&duplicate.content,&duplicate.battle,&duplicate.snapshot()).unwrap_err().contains("persistent injury identity"));
+    let refused=World::restore(&duplicate.content,&duplicate.battle,&duplicate.snapshot()).unwrap_err();
+    assert!(refused.contains("persistent injury identity")&&refused.contains(&format!("{} (0)'s injury 0 is held twice",world.player_name(me))),"the refusal names whose injury and why: {refused}");
     let mut wrong_source=world.clone();wrong_source.players[0].fighting.injuries[0].origin=Some(crate::bridge::WoundOrigin {source:crate::bridge::WorldDamageSource::Player(PlayerId(u32::MAX)),episode:EpisodeId(0),index:0});
-    assert!(World::restore(&wrong_source.content,&wrong_source.battle,&wrong_source.snapshot()).unwrap_err().contains("persistent injury identity"));
+    let refused=World::restore(&wrong_source.content,&wrong_source.battle,&wrong_source.snapshot()).unwrap_err();
+    assert!(refused.contains("persistent injury identity")&&refused.contains("names an unknown origin"),"{refused}");
     let setup=world.encounter_setup(&[me],MonsterId(0),1,EpisodeId(0),0);let engine=a2_battle::Battle::new(&world.battle,&setup,a2_battle::Recorder::Off);let mut state=engine.state().clone();state.actors[0].wounds[0].origin=Some(a2_battle::DamageOriginId(u32::MAX));
     let frame=postcard::to_extend(&state,engine.snapshot()[..40].to_vec()).unwrap();
     assert!(a2_battle::Battle::try_restore(&world.battle,&frame).err().expect("malformed origin must reject").contains("invalid state damage origin"));

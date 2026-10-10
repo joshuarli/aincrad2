@@ -1,6 +1,23 @@
 //! Validation for untrusted setup and snapshot indices. Positional layouts never cross packs.
 use crate::{pack::BattlePack,setup::*,state::*};
 fn require(ok:bool,message:&str)->Result<(),String> {if ok {Ok(())} else {Err(message.into())}}
+/// A piece a combatant brings must be a known piece in a known slot, unbroken, of no negative
+/// make, and, where it names a body part, on a part the body has that offers that slot. The
+/// refusal names the combatant, the piece and the first of these it fails.
+fn equipped_fits(pack:&BattlePack,actor:&CombatantSetup,parts:usize,gear:&Equipped)->Result<(),String> {
+    let failed=if gear.equipment.index()>=pack.equipment.len() {Some("is no known equipment".to_string())}
+        else if gear.slot.index()>=pack.slots.len() {Some(format!("names unknown slot {}",gear.slot.0))}
+        else if gear.integrity<0 {Some(format!("has negative integrity {}",gear.integrity))}
+        else if gear.quality<0 {Some(format!("has negative quality {}",gear.quality))}
+        else if let Some(part)=gear.part {
+            if part.index()>=parts {Some(format!("names part {} of a body with {parts}",part.0))}
+            else {let def=&pack.bodies[actor.body.index()].parts[part.index()];(!def.slots.contains(&gear.slot)).then(||format!("is mounted on {} (part {}), which has no {} slot",def.name,part.0,pack.slots[gear.slot.index()]))}
+        } else {None};
+    let Some(failed)=failed else {return Ok(());};
+    let piece=pack.equipment.get(gear.equipment.index()).map_or("?",|def|def.name.as_str());
+    let species=&pack.species[actor.species.index()].name;
+    Err(format!("invalid equipment: actor {} ({species}) carries {piece} (equipment {}) in slot {} that {failed}",actor.id.0,gear.equipment.0,gear.slot.0))
+}
 pub(crate) fn validate_setup(pack:&BattlePack,setup:&Setup)->Result<(),String> {
     let actors:Vec<_>=setup.combatants.iter().chain(setup.script.iter().filter_map(|step|match &step.action {ScriptAction::Spawn(actor)=>Some(actor.as_ref()),_=>None})).map(|actor|actor.id).collect();
     validate_setup_context(pack,setup,&actors)
@@ -35,7 +52,8 @@ fn validate_setup_context(pack:&BattlePack,setup:&Setup,actors:&[crate::ids::Act
         require(actor.build.proficiency.iter().all(|(id,_)|id.index()<pack.families.len())&&actor.knowledge.iter().all(|fact|fact.key.index()<pack.facts.len()&&subject_ok(pack,fact.subject)),"invalid proficiency or knowledge")?;
         require(setup.sides.iter().any(|side|side.id==actor.side),"actor side is absent")?;
         require(actor.attributes.iter().all(|(id,_)|id.index()<pack.attributes.len())&&actor.build.abilities.iter().all(|id|id.index()<pack.abilities.len())&&actor.build.nodes.iter().all(|node|node.node.index()<pack.spec_nodes.len()&&node.level>0&&node.level<=pack.spec_nodes[node.node.index()].levels.max(1)),"invalid build")?;
-        require(actor.equipment.len()+pack.species[actor.species.index()].equipment.len()<=256&&actor.equipment.iter().all(|gear|gear.equipment.index()<pack.equipment.len()&&gear.slot.index()<pack.slots.len()&&gear.integrity>=0&&gear.quality>=0&&gear.part.is_none_or(|part|part.index()<parts&&pack.bodies[actor.body.index()].parts[part.index()].slots.contains(&gear.slot))),"invalid equipment")?;
+        require(actor.equipment.len()+pack.species[actor.species.index()].equipment.len()<=256,"invalid equipment: too many pieces")?;
+        for gear in &actor.equipment {equipped_fits(pack,actor,parts,gear)?;}
         require(actor.injuries.iter().all(|injury|injury.part.index()<parts&&injury.wound.is_none_or(|id|id.index()<pack.wounds.len())&&injury.prosthetic.is_none_or(|id|id.index()<pack.prosthetics.len())&&injury.damage>=0&&injury.id.0<u32::MAX&&injury.prosthetic.is_none_or(|id|pack.prosthetics[id.index()].part_tags.iter().all(|tag|body.parts[injury.part.index()].tags.contains(tag)))),"invalid injury")?;
         require(actor.injuries.iter().enumerate().all(|(i,injury)|actor.injuries[..i].iter().all(|known|known.id!=injury.id)),"duplicate injury identity")?;
         require(actor.origins.windows(2).all(|pair|pair[0].0<pair[1].0)&&actor.damage_origin.is_none_or(|id|actor.origins.iter().any(|(known,_)|*known==id))&&actor.injuries.iter().all(|injury|injury.origin.is_none_or(|id|actor.origins.iter().any(|(known,_)|*known==id))),"invalid damage origin")?;

@@ -403,6 +403,9 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
             =>super::life::loan_value(view,content,*item)>=0,
         Proposal::Bribe {amount,purpose,..}=>super::renown::bribe_value(view,content,*amount,purpose)>=0,
         Proposal::Duel {terms,..}=>super::renown::duel_value(view,content,message.from,*terms)>=0,
+        // Nor can regard open a term the person could not take: the world would void it the
+        // moment it was agreed, and the master, seeing no refusal, would only offer it again.
+        Proposal::Apprenticeship {skill,fee,..}=>super::life::could_take_apprenticeship(view,content,*skill,*fee),
         _=>true,
     };
     let relationship_fits = !romance::shared(proposal) || romance::proposal_allowed(view,content,message.from,proposal)
