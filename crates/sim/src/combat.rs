@@ -1330,7 +1330,11 @@ pub(crate) mod tests {
             assert!(world.fights.is_empty()&&world.chronicle.is_empty(),"a fight that is waiting has not happened yet");
             let view=world.observe(PlayerId(0));let request=view.battle.expect("the one asked sees the question");
             assert!(world.observe(PlayerId(1)).battle.is_none(),"and nobody else does");
-            assert_eq!((request.actor,request.options.len(),request.allies.len(),request.enemies.len()),(0,usize::try_from(waiting.view.legal.len()).unwrap(),1,2));
+            // An option gathers every source of one technique against one target list, so it
+            // stands for each of its sources against each of its targets: no more and no fewer
+            // than the engine's legal choices.
+            let offered:usize=request.options.iter().map(|option|option.sources.len()*request.target_groups[option.target_group as usize].len()).sum();
+            assert_eq!((request.actor,offered,request.allies.len(),request.enemies.len()),(0,usize::try_from(waiting.view.legal.len()).unwrap(),1,2));
             assert_eq!(request.allies[0].name,world.observe(PlayerId(1)).me.name);
             assert!(request.enemies.iter().all(|enemy|enemy.name.is_empty()&&enemy.kind=="frenzy-boar"),"what was met is known by its kind");
             // What is offered is exactly what the engine offers, by name.
@@ -1686,6 +1690,7 @@ pub(crate) mod tests {
         world.time=SimTime(now.0+1440);world.mend();
         assert_eq!(world.players[0].fighting.injuries.len(),2);assert_eq!(world.players[0].nerve.stress,25-fade);
         world.time=SimTime(now.0+10*1440);world.mend();
-        assert_eq!(world.players[0].fighting.injuries,vec![wound(None,true)]);
+        // A wound keeps the identity it was given; the permanent one was the third.
+        assert_eq!(world.players[0].fighting.injuries,vec![crate::bridge::Wounding {id:a2_battle::InjuryInstanceId(2),..wound(None,true)}]);
     }
 }
