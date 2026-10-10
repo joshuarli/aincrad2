@@ -5,13 +5,20 @@
 //! returns derived matches that can be discarded and rebuilt.
 
 mod build;
+mod card;
+mod episode;
 mod expr;
+mod lint;
 mod model;
 mod recognize;
+#[cfg(test)]
+mod episode_tests;
 #[cfg(test)]
 mod tests;
 
 pub use build::{HistoryLine, Program, ToldLine};
+pub use card::{CardPlan, Guard, OutcomeAt, Part, PlannedWhy, StageWhat};
+pub use episode::{CardBeat, CardSegs, CardWhy, Facts, Record, Seg, plain};
 pub use model::*;
 pub use recognize::{WhyNot, recognise};
 
@@ -24,7 +31,7 @@ impl core::fmt::Display for StoryError {
 }
 impl std::error::Error for StoryError {}
 
-pub const STORY_FORMAT: u32 = 6;
+pub const STORY_FORMAT: u32 = 7;
 const STORY_MAGIC: [u8; 4] = *b"A2ST";
 
 impl StoryPack {

@@ -125,3 +125,10 @@ It contains nine files totaling 6,015,881 bytes. The calibration description is
 took 1.115 seconds and verification 0.040 seconds. All six pack files are
 byte-identical to the earlier fixture. This is intermediate evidence before
 later source-identity and engine fixes, not the final combined integration build.
+
+Complete calibration profiles are accepted by `release build --calibration PROFILE`.
+The profile is validated before both world and battle compilation; the artifact
+retains it in effective-report format 2 with its own framed digest.
+`calibration export-default`, `validate`, `schema`, `catalogue` and `grid` provide
+the authoring workflow; `release diff LEFT RIGHT --json` reports identified
+profile, effective-pack, definition and provenance differences. See [TUNING.md](TUNING.md).

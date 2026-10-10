@@ -29,27 +29,31 @@ impl World {
 
     pub(crate) fn refused_duel(&mut self,id:CommitmentId) {
         let commitment=&self.standing.commitments[id.index()];
-        let Proposal::Duel {public:true,..}=commitment.proposal else {return;};
-        let (challenger,refuser)=(commitment.created_by,commitment.recipient);
+        let Proposal::Duel {public:true,terms:duel_terms,..}=commitment.proposal else {return;};
+        let (challenger,refuser,terms)=(commitment.created_by,commitment.recipient,duel_terms.value());
         // Refusal judges the strength the recipient has seen, rather than hidden builds.
         let view=self.observe_view_minding(refuser,self.players[refuser.index()].mind.status());
         let Some(other)=view.here.players.iter().find(|person|person.player==challenger) else {return;};
         if mul_div(i64::from(other.level),1000,i64::from(view.me.level.max(1)))>i64::from(self.content.violence.equal_strength) {return;}
-        self.record(Receipt::DuelRefused {refuser,challenger,promise:id},self.players[refuser.index()].body.location);
+        let evidence=self.duel_answer_evidence(refuser,challenger,duel_terms);
+        self.record_with_evidence(Receipt::DuelRefused {refuser,challenger,terms,promise:id},self.players[refuser.index()].body.location,evidence,None);
     }
 
     pub(crate) fn settle_duel(&mut self,id:CommitmentId) {
         if self.violence.pending.is_some()||self.violence.resolving {return;}
+        if self.live_encounters&&self.standing.commitments.get(id.index()).is_some_and(|commitment|[commitment.created_by,commitment.recipient].iter().any(|player|self.encounter_for(*player).is_some())) {return;}
         let commitment=self.standing.commitments[id.index()].clone();
         let Proposal::Duel {terms,public,at,window}=commitment.proposal else {return;};
         if commitment.phase!=CPhase::Open||self.time<window.start||self.time>window.end {return;}
         let pair=[commitment.created_by,commitment.recipient];
         if pair.iter().any(|id|!self.players[id.index()].is_alive()||self.players[id.index()].body.location!=at||self.players[id.index()].activity.as_ref().is_some_and(|activity|matches!(activity.action,a2_protocol::Action::Travel {..}))) {return;}
         let witnesses=self.player_fight_witnesses(pair,public);
+        if self.live_encounters {for person in pair {self.interrupt_activity_for_live_combat(person);}}
         let battle=self.player_battle(pair[0],pair[1],Some(terms));
         let groups=battle.pair.map(|person|self.players[person.index()].group.map(|member|member.group));
-        self.violence.pending=Some(PendingViolence {battle,groups,kind:ViolenceKind::Duel {promise:id,terms,public},witnesses,event_start:u32::try_from(self.chronicle.len()).expect("events fit")});
-        self.resume_player_violence();
+        let pending=PendingViolence {battle,groups,kind:ViolenceKind::Duel {promise:id,terms,public},witnesses,event_start:u32::try_from(self.chronicle.len()).expect("events fit")};
+        if self.live_encounters {self.live_admit_player_violence(pending).expect("validated player fight admission");}
+        else {self.violence.pending=Some(pending);self.resume_player_violence();}
     }
 
     pub(crate) fn attack_player(&mut self,attacker:PlayerId,target:PlayerId,situation:AttackSituation)->Result<(),Failure> {
@@ -57,15 +61,17 @@ impl World {
         let person=&self.players[attacker.index()];
         if attacker==target||!person.is_alive()||!victim.is_alive()||person.body.location!=victim.body.location {return Err(Failure::TargetUnavailable);}
         if self.content.locations[person.body.location.index()].safe {return Err(Failure::NotAllowedHere);}
-        if self.violence.pending.is_some()||self.violence.resolving||[person,victim].iter().any(|player|player.activity.as_ref().is_some_and(|activity|matches!(activity.action,a2_protocol::Action::Travel {..}|a2_protocol::Action::Hunt {..}|a2_protocol::Action::Explore|a2_protocol::Action::FightBoss))) {return Err(Failure::TargetUnavailable);}
+        if self.violence.pending.is_some()||self.violence.resolving||self.encounter_for(attacker).is_some()||self.encounter_for(target).is_some()||[person,victim].iter().any(|player|player.activity.as_ref().is_some_and(|activity|matches!(activity.action,a2_protocol::Action::Travel {..}|a2_protocol::Action::Hunt {..}|a2_protocol::Action::Explore|a2_protocol::Action::FightBoss))) {return Err(Failure::TargetUnavailable);}
         if !self.attack_situation_held(attacker,target,situation) {return Err(Failure::InvalidParams);}
         if self.battle.bridge.is_none() {return Err(Failure::NotAllowedHere);}
         let exempt=match situation {AttackSituation::Defense=>self.defense_truth(attacker,target)||self.caught_thief(attacker,target),AttackSituation::Bounty=>self.marked_bounty(target),_=>false};
         let witnesses=self.player_fight_witnesses([attacker,target],true);
+        if self.live_encounters {for person in [attacker,target] {self.interrupt_activity_for_live_combat(person);}}
         let battle=self.player_battle(attacker,target,None);
         let groups=battle.pair.map(|person|self.players[person.index()].group.map(|member|member.group));
-        self.violence.pending=Some(PendingViolence {battle,groups,kind:ViolenceKind::Attack {attacker,situation,exempt},witnesses,event_start:u32::try_from(self.chronicle.len()).expect("events fit")});
-        self.resume_player_violence();Ok(())
+        let pending=PendingViolence {battle,groups,kind:ViolenceKind::Attack {attacker,situation,exempt},witnesses,event_start:u32::try_from(self.chronicle.len()).expect("events fit")};
+        if self.live_encounters {self.live_admit_player_violence(pending).expect("validated player fight admission");}
+        else {self.violence.pending=Some(pending);self.resume_player_violence();}Ok(())
     }
 
     fn player_fight_witnesses(&self,pair:[PlayerId;2],public:bool)->Vec<PlayerId> {
@@ -134,8 +140,8 @@ impl World {
     fn nerve_strike_target(&self,person:PlayerId)->Option<PlayerId> {
         let location=self.players[person.index()].body.location;
         let unavailable=|player:&crate::state::Player|player.activity.as_ref().is_some_and(|activity|matches!(activity.action,a2_protocol::Action::Travel {..}|a2_protocol::Action::Hunt {..}|a2_protocol::Action::Explore|a2_protocol::Action::FightBoss));
-        if self.content.locations[location.index()].safe||unavailable(&self.players[person.index()])||self.violence.pending.is_some()||self.violence.resolving||self.battle.bridge.is_none() {return None;}
-        self.players[person.index()].relations.iter().filter(|tie|tie.affinity.get()<0).map(|tie|tie.to).find(|target|self.players[target.index()].is_alive()&&self.players[target.index()].body.location==location&&!unavailable(&self.players[target.index()]))
+        if self.content.locations[location.index()].safe||unavailable(&self.players[person.index()])||self.violence.pending.is_some()||self.violence.resolving||self.encounter_for(person).is_some()||self.battle.bridge.is_none() {return None;}
+        self.players[person.index()].relations.iter().filter(|tie|tie.affinity.get()<0).map(|tie|tie.to).find(|target|self.players[target.index()].is_alive()&&self.players[target.index()].body.location==location&&self.encounter_for(*target).is_none()&&!unavailable(&self.players[target.index()]))
     }
 
     pub(crate) fn resume_player_violence(&mut self) {
@@ -145,6 +151,24 @@ impl World {
         assert!(!self.violence.resolving,"player fights settle without recursive violence");self.violence.resolving=true;
         let mark=match pending.kind {ViolenceKind::Attack {attacker,exempt,..}=>Some((attacker,exempt)),_=>None};
         let Some(fight)=self.resolve_player_battle(&pending.battle,mark,&pending.witnesses) else {self.violence.pending=Some(pending);self.violence.resolving=false;return;};
+        self.finish_player_violence(pending,fight);
+    }
+
+    /// The criminal mark follows actual retained impacts and their original authorized source.
+    pub(crate) fn publish_player_violence(&mut self,pending:&PendingViolence,state:&a2_battle::state::State) {
+        let ViolenceKind::Attack {attacker,exempt:false,..}=pending.kind else {return;};
+        let pair=pending.battle.pair;
+        let victim=state.actors.iter().find(|actor|pair[actor.id.index()]!=attacker).expect("player attack has a victim");
+        if state.deaths.iter().any(|death|death.target==victim.id&&death.origin.is_some_and(|origin|pending.battle.origins[origin.index()].source==crate::bridge::WorldDamageSource::Player(attacker)&&pending.battle.origins[origin.index()].episode==pending.battle.episode&&pending.battle.origins[origin.index()].index==0)) {self.mark_criminal(attacker,Mark::Red);}
+        else if state.impacts.iter().any(|impact|impact.target==victim.id&&impact.vitality>0&&pair[impact.attacker.index()]==attacker) {self.mark_criminal(attacker,Mark::Orange);}
+    }
+
+    pub(crate) fn begin_player_violence_settlement(&mut self) {self.violence.resolving=true;}
+
+    pub(crate) fn finish_player_violence(&mut self,pending:PendingViolence,fight:crate::bridge::players::PlayerFight) {self.finish_player_violence_at(pending,fight,self.time.into());}
+
+    pub(crate) fn finish_player_violence_at(&mut self,pending:PendingViolence,fight:crate::bridge::players::PlayerFight,instant:a2_base::SimInstant) {
+        self.violence.resolving=true;
         let event_start=usize::try_from(pending.event_start).expect("event index fits");
         let location=pending.battle.location;
         let event=match pending.kind {
@@ -190,7 +214,7 @@ impl World {
         if let Some(record)=self.fights.iter_mut().find(|record|record.id==fight.id) {let pair=fight.pair;record.events=self.chronicle[event_start..].iter().filter(|event|event.location==location&&event.actors.iter().any(|id|pair.contains(id))).map(|event|event.id).collect();record.significance=record.significance.max(u32::from(self.content.chronicle_kinds[self.chronicle[event.index()].kind.index()].significance));}
         self.violence.fights.push(ViolenceRecord {episode:pending.battle.episode,killers:fight.killers,fight:fight.id,time:self.time,pair:fight.pair,kind:pending.kind,winner:fight.winner,dead:fight.dead,harmed:fight.harmed,witnesses:pending.witnesses,event});
         self.violence.resolving=false;
-        for person in fight.pair {if self.players[person.index()].is_alive()&&self.players[person.index()].activity.is_none() {let generation=self.players[person.index()].wake_gen;self.schedule(self.time,crate::state::EventKind::Wake {player:person,generation});}}
+        for person in fight.pair {if self.players[person.index()].is_alive()&&self.players[person.index()].activity.is_none() {let generation=self.players[person.index()].wake_gen;self.schedule(instant.minute.plus_minutes(u32::from(instant.subminute_millis>0)),crate::state::EventKind::Wake {player:person,generation});}}
     }
 
     /// A carried wound keeps the authorization and witnesses of the attack that made it.

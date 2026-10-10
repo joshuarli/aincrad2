@@ -6,9 +6,9 @@ use crate::{Error, Result, kdl::{Node, Value}, source::{self, SourceNode, Facet}
 
 pub(crate) const SOURCE_PATH: &str = a2_base::calibration::SOURCE_PATH;
 
-pub(crate) struct Calibrator<'a>(&'a Calibration);
-impl<'a> Calibrator<'a> { pub(crate) fn new(calibration: &'a Calibration) -> Self { Self(calibration) } }
-impl std::ops::Deref for Calibrator<'_> { type Target = Calibration; fn deref(&self) -> &Calibration { self.0 } }
+pub(crate) struct Calibrator<'a>(&'a Calibration<'a>);
+impl<'a> Calibrator<'a> { pub(crate) fn new(calibration: &'a Calibration<'a>) -> Self { Self(calibration) } }
+impl<'a> std::ops::Deref for Calibrator<'a> { type Target = Calibration<'a>; fn deref(&self) -> &Calibration<'a> { self.0 } }
 impl Calibrator<'_> {
     pub(crate) fn validate(&self) -> Result<()> {
         for (name,value) in [
@@ -56,6 +56,7 @@ impl Calibrator<'_> {
             cohesion.prestige_ambition_weight].iter().any(|weight|*weight<0) {
             return Err(Error::new("guild cohesion weights must be nonnegative"));
         }
+        if self.world_physics.battle_tick_millis==0 {return Err(Error::new("battle_tick_millis must be positive"));}
         if self.world_physics.starting_tavern_talk>4 {return Err(Error::new("starting_tavern_talk must be within 0..=4"));}
         if self.world_physics.withdrawal_hold_after_days==0 {return Err(Error::new("withdrawal_hold_after_days must be positive"));}
         if self.world_physics.fight_attribute_step>i16::MAX as u16 {return Err(Error::new("fight_attribute_step must fit a signed combat attribute adjustment"));}
@@ -1469,8 +1470,8 @@ species "guard" { scale "hp" 2000; }
 
 trait ApplyWorldPolicy { fn apply(&self, node: &mut Node) -> Result<()>; }
 macro_rules! world_policy {
-    ($name:ident { $($field:ident: $ty:ty => $setter:ident($($selector:expr),*)),* $(,)? }) => {
-        impl ApplyWorldPolicy for $name {
+    ($name:ident $(<$lt:lifetime>)? { $($field:ident: $ty:ty => $setter:ident($($selector:expr),*)),* $(,)? }) => {
+        impl ApplyWorldPolicy for $name $(<$lt>)? {
             fn apply(&self, node: &mut Node) -> Result<()> {
                 $(if let Some(value)=self.$field { $setter(node,$($selector,)*value)?; })*
                 Ok(())
@@ -1517,15 +1518,15 @@ fn policy_rows<'a>(node: &'a mut Node, name: &str, count: usize) -> Result<Vec<&
     if rows.len() != count || count == 0 { return Err(Error::new(format!("policy {name} requires {count} authored rows, found {}", rows.len()))); }
     Ok(rows)
 }
-fn policy_row_values<T: Into<i64> + Copy + 'static>(node: &mut Node, name: &str, index: usize, values: &'static [T]) -> Result<()> {
+fn policy_row_values<T: Into<i64> + Copy>(node: &mut Node, name: &str, index: usize, values: & [T]) -> Result<()> {
     for (row, value) in policy_rows(node, name, values.len())?.into_iter().zip(values) { policy_set_arg(row, index, *value)?; }
     Ok(())
 }
-fn policy_row_properties<T: Into<i64> + Copy + 'static>(node: &mut Node, name: &str, property: &str, values: &'static [T]) -> Result<()> {
+fn policy_row_properties<T: Into<i64> + Copy>(node: &mut Node, name: &str, property: &str, values: & [T]) -> Result<()> {
     for (row, value) in policy_rows(node, name, values.len())?.into_iter().zip(values) { policy_set_prop(row, property, *value)?; }
     Ok(())
 }
-fn policy_row_children<T: Into<i64> + Copy + 'static>(node: &mut Node, name: &str, child: &str, values: &'static [T]) -> Result<()> {
+fn policy_row_children<T: Into<i64> + Copy>(node: &mut Node, name: &str, child: &str, values: & [T]) -> Result<()> {
     for (row, value) in policy_rows(node, name, values.len())?.into_iter().zip(values) { policy_child_value(row, child, 0, *value)?; }
     Ok(())
 }
@@ -1570,19 +1571,19 @@ world_policy!(FarePolicy {
     drink_stress: u16 => policy_child_value("drink-stress", 0),
 });
 
-world_policy!(HouseholdPolicy {
-    bed_comfort: &'static [u8] => policy_row_properties("bed", "comfort"),
-    bed_price: &'static [u16] => policy_row_properties("bed", "price"),
-    bed_rest: &'static [u16] => policy_row_properties("bed", "rest"),
-    tenure_comfort_cap: &'static [u8] => policy_row_properties("tenure", "comfort-cap"),
-    tenure_places: &'static [u16] => policy_row_properties("tenure", "places"),
+world_policy!(HouseholdPolicy<'_> {
+    bed_comfort: & [u8] => policy_row_properties("bed", "comfort"),
+    bed_price: & [u16] => policy_row_properties("bed", "price"),
+    bed_rest: & [u16] => policy_row_properties("bed", "rest"),
+    tenure_comfort_cap: & [u8] => policy_row_properties("tenure", "comfort-cap"),
+    tenure_places: & [u16] => policy_row_properties("tenure", "places"),
     places_stack: u16 => policy_property_value("places", "stack"),
     places_stock: u16 => policy_property_value("places", "stock"),
     places_parts: u8 => policy_property_value("places", "parts"),
     places_remedy: u8 => policy_optional_property_value("places", "remedy"),
-    storing_places: &'static [u16] => policy_row_properties("storing", "places"),
-    storing_per_grade: &'static [u16] => policy_row_properties("storing", "per-grade"),
-    keeps_places: &'static [u16] => policy_row_properties("keeps", "places"),
+    storing_places: & [u16] => policy_row_properties("storing", "places"),
+    storing_per_grade: & [u16] => policy_row_properties("storing", "per-grade"),
+    keeps_places: & [u16] => policy_row_properties("keeps", "places"),
     comfort_need: u8 => policy_child_value("comfort-need", 0),
     badly_short: u8 => policy_child_value("badly-short", 0),
     night_minutes: u16 => policy_child_value("night-minutes", 0),
@@ -1597,10 +1598,10 @@ world_policy!(HouseholdPolicy {
     heir_affinity: i16 => policy_child_value("heir-affinity", 0),
 });
 
-world_policy!(MaterialsRulesPolicy {
+world_policy!(MaterialsRulesPolicy<'_> {
     stock_spread: u16 => policy_child_value("stock-spread", 0),
     stock_swing: u16 => policy_child_value("stock-swing", 0),
-    game_grades: &'static [u16] => policy_row_values("game-grade", 0),
+    game_grades: & [u16] => policy_row_values("game-grade", 0),
     third_slot_level: u8 => policy_child_value("third-slot-level", 0),
     chest_notice: u16 => policy_child_value("chest-notice", 0),
     lesson_minutes: u16 => policy_child_value("lesson-minutes", 0),
@@ -1741,19 +1742,19 @@ world_policy!(PatronagePolicy {
     critic_curiosity: u16 => policy_child_value("critic-curiosity", 0),
 });
 
-world_policy!(MedicinePolicy {
+world_policy!(MedicinePolicy<'_> {
     quality_hand: u8 => policy_property_value("quality", "hand"),
     quality_step: u8 => policy_property_value("quality", "step"),
     quality_per_grade: u8 => policy_property_value("quality", "per-grade"),
-    place_points: &'static [i8] => policy_row_values("place", 1),
+    place_points: & [i8] => policy_row_values("place", 1),
     mends: [u16; 6] => policy_values("mends"),
     close_days: u8 => policy_child_value("close-days", 0),
     chance: [u16; 6] => policy_values("chance"),
     rise: [u16; 6] => policy_values("rise"),
     severity: [u16; 3] => policy_values("severity"),
-    stage_throws_off: &'static [u16] => policy_row_properties("stage", "throws-off"),
-    stage_cures_at: &'static [u8] => policy_row_properties("stage", "cures-at"),
-    stage_fee: &'static [u16] => policy_row_properties("stage", "fee"),
+    stage_throws_off: & [u16] => policy_row_properties("stage", "throws-off"),
+    stage_cures_at: & [u8] => policy_row_properties("stage", "cures-at"),
+    stage_fee: & [u16] => policy_row_properties("stage", "fee"),
     poultice_cures: u8 => policy_child_value("poultice-cures", 0),
     rot_limb: u16 => policy_child_value("rot-limb", 0),
     bleeding_out_minutes: u16 => policy_property_value("bleeding-out", "minutes"),
@@ -1814,11 +1815,11 @@ world_policy!(ApothecaryPolicy {
     first_aid_devotion: u8 => policy_property_value("first-aid", "devotion"),
 });
 
-world_policy!(NervePolicy {
+world_policy!(NervePolicy<'_> {
     gain_share: u16 => policy_child_value("gain-share", 0),
     shaken_morale: u16 => policy_child_value("shaken-morale", 0),
-    level_thresholds: &'static [u16] => policy_row_values("level", 0),
-    standing_effect_amounts: &'static [i16] => policy_row_values("level-effect", 2),
+    level_thresholds: & [u16] => policy_row_values("level", 0),
+    standing_effect_amounts: & [i16] => policy_row_values("level-effect", 2),
     hold_odds: u16 => policy_child_value("hold-odds", 0),
     resolve_step: u16 => policy_child_value("resolve-step", 0),
     support_fatigue: u16 => policy_child_value("support-fatigue", 0),
@@ -1866,7 +1867,7 @@ world_policy!(RelationshipsPolicy {
     cooldown_days: u8 => policy_child_value("cooldown-days", 0),
 });
 
-world_policy!(GuildsPolicy {
+world_policy!(GuildsPolicy<'_> {
     registration_members: u8 => policy_child_value("registration-members", 0),
     registration_fame: u32 => policy_child_value("registration-fame", 0),
     registration_fee: u32 => policy_child_value("registration-fee", 0),
@@ -1882,19 +1883,19 @@ world_policy!(GuildsPolicy {
     meeting_minutes: u16 => policy_child_value("meeting-minutes", 0),
     backing_threshold: i16 => policy_child_value("backing-threshold", 0),
     prestige_shelter_penalty: u32 => policy_child_value("prestige-shelter-penalty", 0),
-    level_members: &'static [u8] => policy_row_children("level", "members"),
-    level_officers: &'static [u8] => policy_row_children("level", "officers"),
-    level_standards: &'static [u8] => policy_row_children("level", "standards"),
-    level_works: &'static [u8] => policy_row_children("level", "works"),
-    level_prestige: &'static [u32] => policy_row_children("level", "prestige"),
-    level_fee: &'static [u32] => policy_row_children("level", "fee"),
-    level_weekly: &'static [u32] => policy_row_children("level", "weekly"),
-    work_cost: &'static [u32] => policy_row_children("work", "cost"),
-    work_upkeep: &'static [u32] => policy_row_children("work", "upkeep"),
-    work_effect: &'static [i16] => policy_row_children("work", "effect"),
-    standard_cost: &'static [u32] => policy_row_children("standard", "cost"),
-    standard_cooldown_days: &'static [u16] => policy_row_children("standard", "cooldown-days"),
-    standard_effect: &'static [i16] => policy_row_children("standard", "effect"),
+    level_members: & [u8] => policy_row_children("level", "members"),
+    level_officers: & [u8] => policy_row_children("level", "officers"),
+    level_standards: & [u8] => policy_row_children("level", "standards"),
+    level_works: & [u8] => policy_row_children("level", "works"),
+    level_prestige: & [u32] => policy_row_children("level", "prestige"),
+    level_fee: & [u32] => policy_row_children("level", "fee"),
+    level_weekly: & [u32] => policy_row_children("level", "weekly"),
+    work_cost: & [u32] => policy_row_children("work", "cost"),
+    work_upkeep: & [u32] => policy_row_children("work", "upkeep"),
+    work_effect: & [i16] => policy_row_children("work", "effect"),
+    standard_cost: & [u32] => policy_row_children("standard", "cost"),
+    standard_cooldown_days: & [u16] => policy_row_children("standard", "cooldown-days"),
+    standard_effect: & [i16] => policy_row_children("standard", "effect"),
 });
 
 world_policy!(DungeonPolicy {
@@ -1906,8 +1907,8 @@ world_policy!(DungeonPolicy {
     practice: u16 => policy_child_value("practice", 0),
 });
 
-world_policy!(LeisurePolicy {
-    strain: &'static [u16] => policy_row_values("strain", 1),
+world_policy!(LeisurePolicy<'_> {
+    strain: & [u16] => policy_row_values("strain", 1),
     grief_from: i16 => policy_property_value("grief", "from"),
     grief_days: u8 => policy_property_value("grief", "days"),
     grief_warmest: u16 => policy_property_value("grief", "warmest"),
@@ -1955,13 +1956,13 @@ world_policy!(FightingPolicy {
     feared_danger_per_level: u16 => policy_child_value("feared-danger-per-level", 0),
 });
 
-world_policy!(PopulationPolicy {
-    gender_weights: &'static [u16] => policy_row_properties("gender","share"),
-    background_weights: &'static [u16] => policy_row_properties("background","share"),
-    weapon_type_weights: &'static [u16] => policy_row_properties("weapon-type","share"),
-    purchase_weights: &'static [u16] => policy_row_properties("buy","share"),
-    starting_kit_quantities: &'static [u16] => policy_row_values("kit",1),
-    temperament_ranges: &'static [[u16;3]] => population_temperament_ranges("trait"),
+world_policy!(PopulationPolicy<'_> {
+    gender_weights: & [u16] => policy_row_properties("gender","share"),
+    background_weights: & [u16] => policy_row_properties("background","share"),
+    weapon_type_weights: & [u16] => policy_row_properties("weapon-type","share"),
+    purchase_weights: & [u16] => policy_row_properties("buy","share"),
+    starting_kit_quantities: & [u16] => policy_row_values("kit",1),
+    temperament_ranges: & [[u16;3]] => population_temperament_ranges("trait"),
 
     wallet: u32 => policy_child_value("wallet", 0),
     friend_count: u16 => policy_child_value("friend-count", 0),
@@ -1974,7 +1975,7 @@ world_policy!(PopulationPolicy {
 });
 
 trait WorldPolicyApplication {fn apply(&self,node:&mut Node)->Result<()>;fn require_active_categories(&self,nodes:&[SourceNode])->Result<()>;}
-impl WorldPolicyApplication for WorldPolicies {
+impl WorldPolicyApplication for WorldPolicies<'_> {
     fn apply(&self, node: &mut Node) -> Result<()> {
         match node.name() {
             "fare" => self.fare.apply(node),
@@ -2043,7 +2044,7 @@ fn battle_policy_bool(node: &mut Node, name: &str, value: bool) -> Result<()> {
     Ok(())
 }
 
-fn battle_policy_argument_values(node: &mut Node, name: &str, values: &'static [i32]) -> Result<()> {
+fn battle_policy_argument_values(node: &mut Node, name: &str, values: & [i32]) -> Result<()> {
     let row = policy_child(node, name)?;
     if values.is_empty() || row.entries().len() != values.len()
         || row.entries().iter().any(|entry| entry.name().is_some() || entry.value().as_integer().is_none()) {
@@ -2060,7 +2061,7 @@ fn battle_policy_named_property<T: Into<i64>>(node: &mut Node, category: &str, n
     policy_set_prop(row, property, value)
 }
 
-world_policy!(BattleRulesPolicy {
+world_policy!(BattleRulesPolicy<'_> {
     guild_scouts_watch: i32 => policy_child_value("guild-scouts-watch", 0),
     guild_cover_share: i32 => policy_child_value("guild-cover-share", 0),
     guild_rescue_upkeeps: u16 => policy_child_value("guild-rescue-upkeeps", 0),
@@ -2169,7 +2170,7 @@ world_policy!(BattleRulesPolicy {
     health_bands: u8 => policy_child_value("health-bands", 0),
     poise_reset: i32 => policy_child_value("poise-reset", 0),
     downed_upkeeps: u16 => optional_battle_child_value("downed-upkeeps", 0),
-    read_thresholds: &'static [i32] => battle_policy_argument_values("read-thresholds"),
+    read_thresholds: & [i32] => battle_policy_argument_values("read-thresholds"),
     flee_edge: i32 => policy_child_value("flee-edge", 0),
     known_confidence: u8 => policy_child_value("known-confidence", 0),
     opening_ticks: u32 => policy_child_value("opening-ticks", 0),
@@ -2214,7 +2215,7 @@ world_policy!(BridgePolicy {
 });
 
 trait BattlePolicyApplication {fn apply(&self,node:&mut Node)->Result<()>;fn require_active_categories(&self,nodes:&[SourceNode])->Result<()>;}
-impl BattlePolicyApplication for BattlePolicies {
+impl BattlePolicyApplication for BattlePolicies<'_> {
     fn apply(&self, node: &mut Node) -> Result<()> {
         match node.name() {
             "rules" => self.rules.apply(node),
@@ -2330,7 +2331,7 @@ fn policy_optional_property_value<T:Into<i64>>(node:&mut Node,name:&str,key:&str
     if child.prop(key).is_none() {child.push_prop(key,Value::Integer(value.into()));Ok(())}else{policy_set_prop(child,key,value)}
 }
 
-fn population_temperament_ranges(node:&mut Node,name:&str,ranges:&'static [[u16;3]])->Result<()> {
+fn population_temperament_ranges(node:&mut Node,name:&str,ranges:& [[u16;3]])->Result<()> {
     for (row,range) in policy_rows(node,name,ranges.len())?.into_iter().zip(ranges) {
         for (index,&value) in range.iter().enumerate() {policy_set_arg(row,index+1,value)?;}
     }

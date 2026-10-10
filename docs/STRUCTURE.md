@@ -6,7 +6,7 @@ the **contracts** between them, so that the project can grow into a serious engi
 without the seams drifting. It owns the crate list, the boundaries, the table of
 formats and versions, and the Makefile targets.
 
-The project is native tools only. The browser build (WASM and the `web/`
+The project includes native laboratory tools and a local realm server. The browser build (WASM and the `web/`
 packages), the MCP server, the TypeScript toolchain and the generated TypeScript
 and JSON Schema contracts were removed and return with the observer (see
 [ROADMAP.md](ROADMAP.md) and DECISIONS D52 and D53).
@@ -47,6 +47,8 @@ aincrad2/
 │   ├── model/       a2-model      shared state, subjective views, pure reckonings
 │   ├── agent/       a2-agent      deterministic decisions over model views
 │   ├── sim/         a2-sim        world, scheduler, resolvers, bridge
+│   ├── runtime/     a2-runtime    transport-free sessions and complete causal checkpoints
+│   ├── server/      a2-server     fenced PostgreSQL writer, pacing and durable receipts
 │   ├── analysis/    a2-analysis   chronicle queries, biographies, metrics,
 │   │                              story recognition adapters (read-only)
 │   ├── story/       a2-story      bounded patterns over typed chronicle events
@@ -87,7 +89,7 @@ Edges, from each crate's `Cargo.toml`. Dev-dependencies are marked.
 
 | Crate | Depends on |
 |---|---|
-| `a2-base` | `serde` |
+| `a2-base` | `serde`, `schemars` (complete calibration schema) |
 | `a2-allocation-audit` | standard library only; optional measurement dependency |
 | `a2-content` | `a2-base`, `serde`, `postcard`, `blake3` |
 | `a2-protocol` | `a2-base`, `serde` |
@@ -96,12 +98,14 @@ Edges, from each crate's `Cargo.toml`. Dev-dependencies are marked.
 | `a2-model` | `a2-base`, `a2-content`, `a2-protocol`, `serde`; optional: `a2-allocation-audit` |
 | `a2-agent` | `a2-base`, `a2-content`, `a2-protocol`, `a2-model`, `serde` |
 | `a2-sim` | `a2-base`, `a2-content`, `a2-model`, `a2-agent`, `a2-protocol`, `a2-battle`, `serde`, `postcard`, `blake3`; optional: `a2-allocation-audit`; dev: `a2-cardinal` |
+| `a2-runtime` | `a2-base`, `a2-content`, `a2-protocol`, `a2-sim`, `a2-battle`, `a2-agent`, `serde`, `postcard`, `blake3`; dev: `a2-cardinal` |
+| `a2-server` | `a2-base`, `a2-protocol`, `a2-runtime`, `a2-release`, `a2-sim`, `serde`, `serde_json`, `postcard`, `blake3`, `postgres` |
 | `a2-story` | `a2-base`, `serde`, `postcard`, `blake3` |
 | `a2-analysis` | `a2-base`, `a2-content`, `a2-protocol`, `a2-sim`, `a2-battle`, `a2-battle-text`, `a2-story`, `serde`, `postcard`; dev: `a2-cardinal` |
 | `a2-release` | `a2-base`, `a2-content`, `a2-battle`, `a2-battle-text`, `a2-story`, `serde`, `serde_json`, `postcard`, `blake3` |
 | `a2-cardinal` | `a2-release`, `a2-base`, `a2-story`, `a2-content`, `a2-battle`, `a2-battle-text`, `blake3`, `lexopt`; dev: `a2-sim` |
 | `a2-battlelab` | `a2-base`, `a2-battle`, `a2-battle-text`, `a2-cardinal`, `lexopt`, `serde`, `serde_json`, `postcard`, `blake3` |
-| `a2-worldlab` | `a2-base`, `a2-protocol`, `a2-content`, `a2-sim`, `a2-battle`, `a2-battle-text`, `a2-analysis`, `a2-story`, `a2-release`, `lexopt`, `minijinja` (the history page's templates), `serde`, `serde_json`, `postcard`, `blake3`; optional: `a2-allocation-audit`, `a2-cardinal` (default-enabled `authoring`) |
+| `a2-worldlab` | `a2-base`, `a2-protocol`, `a2-content`, `a2-sim`, `a2-runtime`, `a2-battle`, `a2-battle-text`, `a2-analysis`, `a2-story`, `a2-release`, `lexopt`, `minijinja` (the history page's templates), `serde`, `serde_json`, `postcard`, `blake3`; optional: `a2-allocation-audit`, `a2-cardinal` (default-enabled `authoring`) |
 | `a2-cards` | `a2-cardinal`, `a2-content`, `a2-battle`, `lexopt`, `serde`, `serde_json`, `schemars` |
 | `xtask` | `a2-base` |
 
@@ -117,6 +121,11 @@ The world reaches the battle engine only through the bridge
 the bridge hands it one `Deciders` for the fight, and a test fails if the engine's
 sources ever name a kind of controller.
 
+The runtime and server have no production dependency path to Cardinal or Worldlab;
+`battlelab check` enforces their allowed dependency lists. The runtime also cannot
+reach PostgreSQL, network runtimes or the server. Server persistence stores session
+state and ordered inputs; it does not own a second inventory or health model.
+
 Worldlab with `--no-default-features` has no normal/build dependency path to
 Cardinal. `a2-release` validates the complete six-pack set without invoking a
 compiler; Cardinal depends on that boundary to publish immutable artifacts.
@@ -127,7 +136,7 @@ compiler; Cardinal depends on that boundary to publish immutable artifacts.
 
 | Rule | Why |
 |---|---|
-| `base`, `content`, `protocol`, `model`, `agent`, `sim`, `analysis`, `battle`, `battle-text` contain no floats (`make lint-floats`) or wall clock, unkeyed randomness or free threads (`make lint-banned`); causal crates (`base`, `content`, `protocol`, `model`, `agent`, `sim`, `battle`) also ban `HashMap`/`HashSet`. Read-side lookup indexes may use `hashbrown`, with explicitly ordered output. Overflow checks remain on in every profile | determinism (AGENTS.md invariant 1) |
+| `base`, `content`, `protocol`, `model`, `agent`, `sim`, `runtime`, `analysis`, `battle`, `battle-text` contain no floats (`make lint-floats`) or wall clock, unkeyed randomness or free threads (`make lint-banned`); causal crates (`base`, `content`, `protocol`, `model`, `agent`, `sim`, `runtime`, `battle`) also ban `HashMap`/`HashSet`. Read-side lookup indexes may use `hashbrown`, with explicitly ordered output. Overflow checks remain on in every profile | determinism (AGENTS.md invariant 1) |
 | `model` and `agent` join both determinism lints; production dependency edges from `agent` cannot reach `sim`, and `model` cannot reach either `agent` or `sim` | decision code reads only model views; `battlelab check` enforces the crate boundary |
 | Normal `sim` may depend only on `base`, `content`, `model`, `agent`, `protocol`, `battle`, `serde`, `postcard`, `blake3`; the default-off `allocation-audit` feature adds the isolated counter crate; additions need a `DECISIONS.md` entry | every dependency is a determinism risk |
 | `base`, `content`, `protocol`, `model`, and `agent` have no production dependency path to `sim` | the contract and foundation crates stay light and stable |
@@ -159,6 +168,7 @@ implementation. Everything else is a module inside `sim`.
 | **Story pack** | `crates/story` (+ Cardinal) | worldlab analysis | postcard behind a magic and story format; fingerprinted against the world pack | `STORY_FORMAT` |
 | **Telling pack** and **codex pack** | `crates/content` (+ Cardinal) | worldlab, the report | postcard behind a magic and format header | `TELLING_FORMAT`, `CODEX_FORMAT` |
 | **Content identity** | `content/ids.lock`, `content/battle.ids.lock`, `content/text.ids.lock` | Cardinal | KDL, dense source-order IDs | content fingerprint |
+| **Session checkpoint** | `crates/runtime` | Worldlab virtual host, server | postcard behind `A2GS` magic and checked format | `SESSION_FORMAT` |
 | **World snapshot** | `crates/sim` | worldlab | postcard behind the magic `A2SV` and the format | `SAVE_FORMAT` |
 
 World pack format 65 and story pack format 6 widen chronicle group schema maxima
@@ -168,7 +178,10 @@ maximum roster minus their separately named primary actor. Compiled world and
 story packs must be rebuilt. Single-person story bindings enumerate the actual
 group linearly; multi-person combinatorial limits remain explicit. Stored event
 actors already use sequences, so that widening left their encoding and world
-save format 59 unchanged. The later outing-purpose field uses save format 60.
+save format 59 unchanged. The outing-purpose field uses save format 60. Live encounters, continuation
+state, persisted scheduler guards, consent projections and gross-debit counters
+use save format 62. Session format 2 includes that complete retained
+world layout; earlier session format 1 is rejected.
 The release archive uses run format 19; the protocol remains version 38. A changed pack fingerprint prevents
 an old snapshot from being loaded against different compiled content.
 | **Release artifact** (`release.json`, recipe, calibration, six packs) | `crates/release` (+ Cardinal producer) | worldlab | strict canonical JSON and bounded pack codecs | `RELEASE_FORMAT` |
@@ -308,3 +321,7 @@ must be rebuilt to supply that policy; no native fallback is inferred.
 The integrated story and inspection contracts use pack 34, snapshot 36 and run 10.
 Earlier packs must be rebuilt and earlier runs are rejected rather than interpreted
 under the combined layout. Controller protocol 20 is unchanged.
+
+World pack format 66 adds the compiled positive battle tick duration in milliseconds.
+The default live trial is 1,000 ms/tick. It leaves the integer-minute episode
+calendar intact and makes changed live battle pacing an identified release input.

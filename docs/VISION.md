@@ -2,7 +2,8 @@
 
 ## The thesis
 
-aincrad2 is a single-player JRPG that takes place inside a simulated MMORPG.
+aincrad2 is a persistent shared JRPG realm populated by simulated players and
+externally controlled characters.
 The MMO is a death game: the logout button is gone, dying in the game is dying
 for real, and the only way out is to clear all one hundred floors of Aincrad.
 
@@ -85,8 +86,8 @@ added only when they create consequences for those.
     small number of dangerous, decisive fights, from discovery, from trade and
     from knowledge — never from repetition. Weak monsters give nothing; hunting
     grounds run dry; every win pays out in something that matters; outcomes are
-    decided by preparation and knowledge more than dice; travel and waiting are
-    compressed away for the human. These rules bind simulated players too, so
+    decided by preparation and knowledge more than dice; the laboratory may compress waiting, while a live realm advances shared
+    simulation time independently of any one controller. These rules bind simulated players too, so
     their lives have the same economy of effort.
 12. **Authored content attaches to history as storylets.** Quests, recognizable
     story beats and system events are storylets: authored situations matched
@@ -110,11 +111,12 @@ added only when they create consequences for those.
                                                        ▼
                                deterministic Rust simulation (sim)
                                 │              │               │
-                     native tools     WASM build (not built    controller protocol
-                 (worldlab, batch,    yet: browser game)   (heuristic / human;
-                   traces, tests)              │            MCP agents not built yet)
-                                               ▼
-                                   WebGPU client (not built yet)
+                     native tools       deterministic session       controller protocol
+                 (worldlab, batch,          │                    (heuristic / external)
+                   traces, tests)          ▼
+                                durable native realm server
+                                           │
+                                browser / MCP (future adapters)
 ```
 
 ## What "working" means
@@ -150,3 +152,10 @@ since stopped answering messages.
 
 Nobody scripted any of that. It happened. The JRPG gives you the freedom to
 become part of it.
+
+The live product executes immutable releases in a persistent realm with one
+authoritative writer. Missing external input uses an authorized standing policy;
+it does not pause unrelated inhabitants. A service outage freezes the realm at
+its last durable horizon. Offline laboratory runs and the legacy lockstep text
+client remain useful diagnostic modes. Browser and MCP clients will submit
+intentions and read subjective projections; they will not own simulation time.

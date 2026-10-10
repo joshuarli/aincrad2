@@ -9,7 +9,13 @@ const HELP: &str = "Compile aincrad2 content packs
 Usage: a2-cardinal <COMMAND>
 
 Commands:
-  release build <DIR> --out <OUT> [--overlay <OVERLAY>]... [--players <N>] [--floors <N>]
+  calibration export-default --out <PROFILE>
+  calibration validate <PROFILE>
+  calibration schema --out <SCHEMA>
+  calibration catalogue --out <CATALOGUE>
+  calibration grid <PLAN> --parent <PROFILE> --out <DIR>
+  release diff <BASELINE> <CANDIDATE> [--json]
+  release build <DIR> --out <OUT> [--calibration <PROFILE>] [--overlay <OVERLAY>]... [--players <N>] [--floors <N>]
       Freeze all six packs into an experimental immutable release directory.
   release inspect <DIR> [--json]
       Inspect verified payloads and deterministic build provenance.
@@ -44,10 +50,12 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS: [&str; 12] = ["release", "build", "build-battle", "check-bridge", "build-battle-text", "build-scenarios", "build-story", "story-explain", "build-codex", "build-telling", "codex-gaps", "telling-gaps"];
+const COMMANDS: [&str; 13] = ["release", "calibration", "build", "build-battle", "check-bridge", "build-battle-text", "build-scenarios", "build-story", "story-explain", "build-codex", "build-telling", "codex-gaps", "telling-gaps"];
 
 enum Cmd {
-    ReleaseBuild { dir: PathBuf, out: PathBuf, overlay: Vec<PathBuf>, players: Option<u16>, floors: Option<u8> },
+    ReleaseBuild { dir: PathBuf, out: PathBuf, overlay: Vec<PathBuf>, players: Option<u16>, floors: Option<u8>, calibration: Option<PathBuf> },
+    Calibration(CalibrationCmd),
+    ReleaseDiff { baseline: PathBuf, candidate: PathBuf, json: bool },
     ReleaseInspect { dir: PathBuf, json: bool },
     ReleaseVerify { dir: PathBuf },
     Build { dir: PathBuf, out: PathBuf, overlay: Vec<PathBuf> },
@@ -63,6 +71,10 @@ enum Cmd {
     TellingGaps { dir: PathBuf },
 }
 
+enum CalibrationCmd {
+    ExportDefault {out:PathBuf}, Validate {profile:PathBuf}, Schema {out:PathBuf}, Catalogue {out:PathBuf},
+    Grid {plan:PathBuf,parent:PathBuf,out:PathBuf},
+}
 enum Parsed { Help, Command(Cmd) }
 
 type ParseResult<T> = std::result::Result<T, Box<dyn std::error::Error>>;
@@ -90,17 +102,19 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         None => return Err("missing command; see --help".into()),
     };
     if !COMMANDS.contains(&name.as_str()) { return Err(format!("unknown command '{name}'; see --help").into()); }
-    if name=="release" {
+    if name=="release" || name=="calibration" {
+        let family=name.clone();
         let subcommand=match parser.next()? {
             Some(Short('h') | Long("help"))=>return Ok(Parsed::Help),
             Some(Value(value))=>value.string()?,
             Some(arg)=>return Err(arg.unexpected().into()),
             None=>return Err("missing release command; use build, inspect or verify".into()),
         };
-        if !["build","inspect","verify"].contains(&subcommand.as_str()) { return Err(format!("unknown release command '{subcommand}'").into()); }
-        name=format!("release-{subcommand}");
+        if !(if family=="release" { &["build","inspect","verify","diff"][..] } else { &["export-default","validate","schema","catalogue","grid"][..] }).contains(&subcommand.as_str()) { return Err(format!("unknown {family} command '{subcommand}'").into()); }
+        name=format!("{family}-{subcommand}");
     }
     let (mut players,mut floors,mut json)=(None,None,false);
+    let (mut calibration, mut parent)=(None,None);
     let mut values = Vec::new();
     let (mut out, mut battle_pack, mut world_pack) = (None, None, None);
     let (mut overlay, mut layers) = (Vec::new(), Vec::new());
@@ -108,19 +122,25 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         match (name.as_str(), arg) {
             (_, Short('h') | Long("help")) => return Ok(Parsed::Help),
             (_, Value(value)) => values.push(value),
-            ("release-build" | "build" | "build-battle" | "build-battle-text" | "build-scenarios" | "build-story" | "build-codex" | "build-telling", Short('o') | Long("out")) => out = Some(path(&mut parser)?),
+            ("calibration-export-default" | "calibration-schema" | "calibration-catalogue" | "calibration-grid" | "release-build" | "build" | "build-battle" | "build-battle-text" | "build-scenarios" | "build-story" | "build-codex" | "build-telling", Short('o') | Long("out")) => out = Some(path(&mut parser)?),
             ("release-build" | "build" | "build-story" | "story-explain", Long("overlay")) => overlay.push(path(&mut parser)?),
             ("build-battle", Long("with")) => layers.push(path(&mut parser)?),
             ("build-battle-text" | "build-scenarios", Long("battle-pack")) => battle_pack = Some(path(&mut parser)?),
             ("build-story", Long("world-pack")) => world_pack = Some(path(&mut parser)?),
             ("release-build",Long("players"))=>players=Some(parser.value()?.string()?.parse::<u16>().map_err(|_|"--players must fit an unsigned 16-bit integer")?),
             ("release-build",Long("floors"))=>floors=Some(parser.value()?.string()?.parse::<u8>().map_err(|_|"--floors must fit an unsigned 8-bit integer")?),
-            ("release-inspect",Long("json"))=>json=true,
+            ("release-build",Long("calibration"))=>calibration=Some(path(&mut parser)?),
+            ("calibration-grid",Long("parent"))=>parent=Some(path(&mut parser)?),
+            ("release-inspect" | "release-diff",Long("json"))=>json=true,
             (_, arg) => return Err(arg.unexpected().into()),
         }
     }
     let cmd = match name.as_str() {
-        "release-build"=>{ let [dir]=positionals(values,["DIR"])?; Cmd::ReleaseBuild {dir,out:required(out,"--out")?,overlay,players,floors} }
+        "release-build"=>{ let [dir]=positionals(values,["DIR"])?; Cmd::ReleaseBuild {dir,out:required(out,"--out")?,overlay,players,floors,calibration} }
+        "calibration-export-default" | "calibration-schema" | "calibration-catalogue"=>{ let []=positionals(values,[])?; let out=required(out,"--out")?; Cmd::Calibration(match name.as_str() {"calibration-export-default"=>CalibrationCmd::ExportDefault {out},"calibration-schema"=>CalibrationCmd::Schema {out},_=>CalibrationCmd::Catalogue {out}}) }
+        "calibration-validate"=>{ let [input]=positionals(values,["PROFILE"])?; Cmd::Calibration(CalibrationCmd::Validate {profile:input}) }
+        "calibration-grid"=>{ let [input]=positionals(values,["PLAN"])?; Cmd::Calibration(CalibrationCmd::Grid {plan:input,parent:required(parent,"--parent")?,out:required(out,"--out")?}) }
+        "release-diff"=>{ let [baseline,candidate]=positionals(values,["BASELINE","CANDIDATE"])?; Cmd::ReleaseDiff {baseline,candidate,json} }
         "release-inspect"=>{ let [dir]=positionals(values,["DIR"])?; Cmd::ReleaseInspect {dir,json} }
         "release-verify"=>{ let [dir]=positionals(values,["DIR"])?; Cmd::ReleaseVerify {dir} }
         "build" => { let [dir] = positionals(values, ["DIR"])?; Cmd::Build { dir, out: required(out, "--out")?, overlay } }
@@ -161,11 +181,35 @@ fn main() -> ExitCode {
 
 fn run(cmd: Cmd) -> Result<()> {
     match cmd {
-        Cmd::ReleaseBuild {dir,out,overlay,players,floors}=>{
-            let options=a2_cardinal::release::BuildOptions {world:dir.clone(),battle:dir.clone(),narration:dir,overlays:overlay,players,floors};
+        Cmd::ReleaseBuild {dir,out,overlay,players,floors,calibration}=>{
+            let options=a2_cardinal::release::BuildOptions {world:dir.clone(),battle:dir.clone(),narration:dir,overlays:overlay,players,floors,calibration:calibration.as_deref().map(a2_cardinal::calibration::read).transpose()?};
             let release=a2_cardinal::release::build_release(options,&a2_release::EngineDescriptor::current(),&out)?;
             println!("experimental release {} {}",release.manifest().release_id.hex(),out.display());
             Ok(())
+        }
+        Cmd::Calibration(command)=>{
+            use a2_cardinal::calibration;
+            let (out,value)=match command {
+                CalibrationCmd::ExportDefault {out}=>(out,serde_json::to_value(a2_base::calibration::profile::CalibrationProfile::baseline())?),
+                CalibrationCmd::Schema {out}=>(out,calibration::schema()),
+                CalibrationCmd::Catalogue {out}=>(out,serde_json::to_value(calibration::catalogue())?),
+                CalibrationCmd::Validate {profile}=>{ let profile=calibration::read(&profile)?; println!("validated profile {}",calibration::digest(&profile)?.hex()); return Ok(()); }
+                CalibrationCmd::Grid {plan,parent,out}=>{
+                    let plan=a2_release::decode_json(&std::fs::read(&plan)?,"calibration grid")?;
+                    let parent=calibration::read(&parent)?;
+                    let candidates=calibration::generate(&parent,&plan)?;
+                    std::fs::create_dir(&out)?;
+                    for candidate in &candidates { std::fs::write(out.join(format!("candidate-{:03}.json",candidate.index)),serde_json::to_vec_pretty(&candidate.profile)?)?; }
+                    std::fs::write(out.join("candidates.json"),serde_json::to_vec_pretty(&candidates)?)?;
+                    println!("generated {} candidates ({} invalid)",candidates.len(),candidates.iter().filter(|candidate|candidate.error.is_some()).count()); return Ok(());
+                }
+            };
+            if let Some(parent)=out.parent().filter(|path|!path.as_os_str().is_empty()) {std::fs::create_dir_all(parent)?;}
+            std::fs::write(&out,serde_json::to_vec_pretty(&value)?)?; Ok(())
+        }
+        Cmd::ReleaseDiff {baseline,candidate,json}=>{
+            let diff=a2_release::diff(&a2_release::inspect(&baseline)?,&a2_release::inspect(&candidate)?)?;
+            if json {println!("{}",serde_json::to_string_pretty(&diff)?);} else {println!("{} -> {}\ncalibration {} effective {} authored {} engine {} formats {} provenance {}\ndefinitions added {} removed {}",diff.baseline.hex(),diff.candidate.hex(),diff.calibration.len(),diff.effective_values.len(),diff.authored_inputs.len(),diff.engine.len(),diff.formats.len(),diff.provenance.len(),diff.definitions.added.len(),diff.definitions.removed.len());} Ok(())
         }
         Cmd::ReleaseInspect {dir,json}=>{
             let inspected=a2_release::inspect(&dir)?;
@@ -279,7 +323,7 @@ mod tests {
 
     #[test]
     fn release_commands_keep_ordered_inputs_and_validate_options() {
-        let Cmd::ReleaseBuild {dir,out,overlay,players,floors}=command(&["release","build","content","--out","artifact","--players","6","--floors","1","--overlay","second.patch","--overlay","first.patch"]) else {panic!("not release build")};
+        let Cmd::ReleaseBuild {dir,out,overlay,players,floors,..}=command(&["release","build","content","--out","artifact","--players","6","--floors","1","--overlay","second.patch","--overlay","first.patch"]) else {panic!("not release build")};
         assert_eq!((dir,out,players,floors),(PathBuf::from("content"),PathBuf::from("artifact"),Some(6),Some(1)));
         assert_eq!(overlay,vec![PathBuf::from("second.patch"),PathBuf::from("first.patch")]);
         assert!(matches!(command(&["release","inspect","artifact","--json"]),Cmd::ReleaseInspect {json:true,..}));
@@ -287,6 +331,19 @@ mod tests {
         assert!(error(&["release","build","content"]).contains("--out"));
         assert!(error(&["release","verify","artifact","--players","6"]).contains("--players"));
         assert!(error(&["release","build","content","--out","artifact","--floors","256"]).contains("--floors"));
+    }
+
+    #[test]
+    fn calibration_and_diff_commands_require_concrete_inputs() {
+        assert!(matches!(command(&["calibration","export-default","--out","baseline.json"]),Cmd::Calibration(CalibrationCmd::ExportDefault {..})));
+        assert!(matches!(command(&["calibration","validate","baseline.json"]),Cmd::Calibration(CalibrationCmd::Validate {..})));
+        assert!(matches!(command(&["calibration","grid","grid.json","--parent","baseline.json","--out","candidates"]),Cmd::Calibration(CalibrationCmd::Grid {..})));
+        assert!(matches!(command(&["release","diff","baseline.a2","candidate.a2","--json"]),Cmd::ReleaseDiff {json:true,..}));
+        let Cmd::ReleaseBuild {calibration,..}=command(&["release","build","content","--out","candidate.a2","--calibration","profile.json"]) else {panic!("not release build")};
+        assert_eq!(calibration,Some(PathBuf::from("profile.json")));
+        assert!(error(&["calibration","grid","grid.json","--out","candidates"]).contains("--parent"));
+        assert!(error(&["calibration","export-default"]).contains("--out"));
+        assert!(error(&["calibration","validate","profile.json","--calibration","other.json"]).contains("--calibration"));
     }
 
     #[test]

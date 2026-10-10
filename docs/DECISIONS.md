@@ -1626,3 +1626,29 @@ qualification remains deferred until port cutover.
 
 **Revisit.** If a future explicit qualification campaign proposes a useful boss
 outcome metric with its workload and interpretation defined.
+
+
+### D86 — Release calibration, deterministic sessions and durable realm execution
+
+**Decision (owner, 2026-10-10).** M1 is approved; implement release/runtime M2–M5
+in Aincrad2. Complete calibration profiles are identified compiler inputs, never
+runtime retuning. A transport-free `a2-runtime` owns future causal inputs, control
+generations and standing plans alongside the simulation. `a2-server` owns host
+pacing, PostgreSQL durability, fencing and publication after commit. The owner
+approved the PostgreSQL client dependency. Existing workspace `schemars` describes
+the Rust-owned calibration profile in `a2-base`; it does not add a dynamic policy
+registry to mechanics.
+
+**Why.** Immutable releases must support repeatable experiments and persistent
+execution without a source tree. Silent controllers cannot pause a live realm,
+and retained encounters must recover without replaying the episode per choice.
+No transport, database or wall clock enters causal runtime code. Browser and MCP
+are future clients of server authority; legacy laboratory lockstep remains separate.
+
+**Port sequencing.** Aincrad3 starts stable foundation work against its pinned
+reference while M2–M5 proceed. Live scheduler and persistence contracts are re-pinned
+only after verified recovery and parity evidence. This revises D84's campaign pause
+without authorizing rebalancing or claiming world qualification.
+
+**Acceptance.** Implementation and engineering verification do not authorize a
+public deployment. Product qualification and operational approval remain separate.

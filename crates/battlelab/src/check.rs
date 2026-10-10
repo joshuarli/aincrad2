@@ -86,6 +86,17 @@ fn dependencies(_: &Lab, _: bool) -> SuiteResult {
             return Err(format!("{krate} reaches {forbidden} through non-dev dependencies"));
         }
     }
+    for (krate, allowed) in [
+        ("a2-runtime", &["a2-base", "a2-content", "a2-protocol", "a2-sim", "a2-battle", "a2-agent", "serde", "postcard", "blake3"][..]),
+        ("a2-server", &["a2-base", "a2-protocol", "a2-runtime", "a2-release", "a2-sim", "serde", "serde_json", "postcard", "blake3", "postgres"][..]),
+    ] {
+        let direct = graph.dependencies_of(krate)?;
+        if direct.iter().any(|dep| !allowed.contains(&dep.as_str())) { return Err(format!("{krate} depends directly on {direct:?}; allowed: {allowed:?}")); }
+        for next in graph.reachable_from(krate)? {
+            if ["a2-cardinal", "a2-worldlab", "kdl"].contains(&next.as_str()) { return Err(format!("{krate} reaches authoring/tool dependency {next}")); }
+            if krate == "a2-runtime" && ["postgres", "tokio", "reqwest", "a2-server"].contains(&next.as_str()) { return Err(format!("runtime reaches host dependency {next}")); }
+        }
+    }
     Ok("battle crates remain isolated; a2-agent and a2-model cannot reach the world in production".into())
 }
 

@@ -21,16 +21,17 @@ template "biography-fight-lost-with" {
     text "Lost a fight beside {other} after having the upper hand, in {location}."
     many "Lost {count} fights beside {other} after having the upper hand."
 }
-// What had to be told of a life and had no room to be told one by one: each kind of it counted, in these words.
-// `{parts}` is a row of the phrases below, and a kind with no phrase of its own is one of "other".
+// What had to be told of a life and had no room to be told one by one: the one kind of it that is a figure worth telling,
+// in these words. A kind with no phrase of its own is not counted, and neither is an affair heard of, which is told as an
+// affair or not at all. Where most of a kind was to or from one person, the `-most` wording names them.
 template "biography-rest" { text "Besides these, they {parts}." }
-template "biography-rest-other" { text "met other turns as heavy {times}" }
 template "biography-wealth-loss-rest" { text "lost money {times}" }
 template "biography-promise-broken-to-rest" { text "broke their word {times}" }
+template "biography-promise-broken-to-rest-most" { text "broke their word {times}, most often to {other}" }
 template "biography-promise-broken-by-rest" { text "were let down {times}" }
+template "biography-promise-broken-by-rest-most" { text "were let down {times}, most often by {other}" }
 template "biography-fight-lost-rest" { text "lost a fight they were winning {times}" }
 template "biography-fight-lost-with-rest" { text "lost a winning fight beside another {times}" }
-template "biography-affair-heard-rest" { text "had word of an affair of theirs go round {times}" }
 template "biography-fidelity-breached-rest" { text "broke a marriage vow {times}" }
 template "biography-fidelity-shared-rest" { text "shared intimacy with someone bound by a vow {times}" }
 template "biography-abandoned-rest" { text "were left on the ground {times}" }

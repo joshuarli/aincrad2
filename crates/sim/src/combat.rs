@@ -31,12 +31,24 @@ fn stress_after(entered:&a2_battle::CombatantSetup,gauge:a2_battle::GaugeId,carr
 pub(crate) struct EncounterOutcome {pub wins:u16,pub retreated:bool,pub danger_share:u16}
 /// How one encounter ended for the group that met it. A group that neither won nor
 /// died broke off, and its episode ends there.
+#[derive(Clone)]
 pub(crate) struct Fought {pub won:bool,pub broke_off:bool}
 /// What a group has met.
-#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+#[derive(Clone, Copy, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
 pub(crate) enum Met {Monsters {monster:MonsterId,count:u16},Boss(BossId)}
 /// How a meeting came out, and for a boss what the fight left, for whoever settles the attempt.
+#[derive(Clone)]
 pub(crate) struct Engaged {pub origins:Vec<crate::bridge::WoundOrigin>,pub fought:Fought,pub outcome:Option<Box<a2_battle::Outcome>>,pub party:Vec<PlayerId>}
+
+/// Frozen admission facts survive concurrent world events and checkpoint recovery.
+#[derive(Clone, PartialEq, Eq, Debug, serde::Serialize, serde::Deserialize)]
+pub(crate) struct PreparedEngagement {
+    pub members:Vec<PlayerId>,pub party:Vec<PlayerId>,pub location:LocationId,pub met:Met,
+    pub episode:EpisodeId,pub index:u16,pub decision:Option<EventId>,pub event_start:u32,
+    pub outings:Vec<(ExpeditionId,u32)>,pub remedies_before:u32,pub levels:Vec<(PlayerId,u8)>,
+    pub starting_hp:Vec<u32>,pub share:u16,pub frightened:Vec<(PlayerId,TraitId)>,pub setup:a2_battle::Setup,
+    pub origins:Vec<crate::bridge::WoundOrigin>,
+}
 
 /// The experience someone who left a fight their side went on to win has of it. `full` is
 /// what each who stayed earned, `effort` their own share of everything the party did
@@ -49,7 +61,7 @@ pub(crate) fn fled_xp(full:u32,effort:u16,party:usize,kept:u16)->u32 {
 
 /// Keep fractional encounter exposure until the count draw. Reducing the multiplier
 /// retains the original 0..60 draw at neutral frequency and bounds every draw by 60,000.
-fn encounter_budget(rate:u16,minutes:u32,frequency:u32)->(i64,u32,u32) {
+pub(crate) fn encounter_budget(rate:u16,minutes:u32,frequency:u32)->(i64,u32,u32) {
     let (mut a,mut b)=(frequency,1000);
     while b!=0 {let remainder=a%b;a=b;b=remainder;}
     let multiplier=mul_div(i64::from(frequency),1,i64::from(a));
@@ -106,6 +118,7 @@ impl World {
     }
 
     pub(crate) fn encounters(&mut self,id:PlayerId,location:LocationId,minutes:u32,rate:u16,episode:EpisodeId)->EncounterOutcome {
+        if let Some(outcome)=self.live_episode_outcome(episode) {return outcome;}
         let mut outcome=EncounterOutcome {wins:0,retreated:false,danger_share:0};
         let Some(table)=self.content.locations[location.index()].encounter_table else{return outcome;};
         let (whole,remainder,denominator)=encounter_budget(rate,minutes,self.content.encounter_frequency);
@@ -146,6 +159,10 @@ impl World {
     /// behind: hit points, wounds, wear, what was drunk, who died, how people treated
     /// each other, and for the winners experience, col and drops.
     pub(crate) fn combat(&mut self,members:&[PlayerId],location:LocationId,monster:MonsterId,count:u16,episode:EpisodeId,index:u16,decision:Option<EventId>)->Fought {
+        if self.live_encounters {
+            self.queue_live_secondary(location,monster,count,episode,index,decision);
+            return Fought {won:false,broke_off:true};
+        }
         self.engage(members,location,Met::Monsters {monster,count},episode,index,decision).fought
     }
 
@@ -163,15 +180,14 @@ impl World {
     /// Resolves a meeting, whatever was met, and applies everything the fight left on the
     /// people in it. What only a kind of meeting has (a hunt's experience and drops, a
     /// boss's phases and prize) is settled around this, not inside the fight.
-    pub(crate) fn engage(&mut self,members:&[PlayerId],location:LocationId,met:Met,episode:EpisodeId,index:u16,decision:Option<EventId>)->Engaged {
+    pub(crate) fn prepare_engagement(&mut self,members:&[PlayerId],location:LocationId,met:Met,episode:EpisodeId,index:u16,decision:Option<EventId>)->Option<PreparedEngagement> {
         let hunted=match met {Met::Monsters {monster,count}=>Some((monster,count,self.content.monsters[monster.index()].clone())),Met::Boss(_)=>None};
-        let event_start=self.chronicle.len();
+        let event_start=u32::try_from(self.chronicle.len()).expect("chronicle event index fits");
         let party=self.living_members(members);
         if self.tuning_trace.is_some() {for &player in &party {let armor=self.players[player.index()].armor;let equipment=[self.players[player.index()].weapon,armor.head,armor.torso,armor.arms,armor.legs,armor.shield];for item in equipment.into_iter().flatten() {self.tuning_item_used(player,item);}}}
         // The outings this fight belongs to are the ones its people are on as it begins: a fight's dead are off theirs before it is logged.
-        let outings=self.outings_entering(&party);
+        let outings=self.outings_entering(&party).into_iter().map(|(id,at)|(id,u32::try_from(at).expect("expedition entry fits"))).collect();
         let remedies_before:u32=party.iter().map(|id|u32::from(self.players[id.index()].episode_remedies)).sum();
-        let mut harm_done=0u32;
         let levels:Vec<_>=party.iter().map(|&id|(id,self.players[id.index()].body.level)).collect();
         let party_size=u16::try_from(party.len()).expect("party fits population limit");
         let share=hunted.as_ref().map_or(0,|&(monster,count,_)|self.danger_share(members,monster,count));
@@ -190,7 +206,7 @@ impl World {
                     if avoid {
                         self.combat_metrics.tempo.declined+=1;
                         self.record(Receipt::SlippedPast {who:party.iter().copied().collect(),monster:*monster},location);
-                        return Engaged {origins:Vec::new(),fought:Fought {won:false,broke_off:false},outcome:None,party};
+                        return None;
                     }
                 }
             }
@@ -203,6 +219,13 @@ impl World {
                 counts.attempts=counts.attempts.checked_add(1).expect("combat attempts fit");
             }
         }
+        let starting_hp=party.iter().map(|id|self.players[id.index()].body.hp).collect();
+        Some(PreparedEngagement {members:members.to_vec(),starting_hp,party,location,met,episode,index,decision,event_start,outings,remedies_before,levels,share,frightened,setup,origins})
+    }
+
+    pub(crate) fn engage(&mut self,members:&[PlayerId],location:LocationId,met:Met,episode:EpisodeId,index:u16,decision:Option<EventId>)->Engaged {
+        let Some(prepared)=self.prepare_engagement(members,location,met,episode,index,decision) else {return Engaged {origins:Vec::new(),fought:Fought {won:false,broke_off:false},outcome:None,party:self.living_members(members)};};
+        let (party,setup)=(&prepared.party,&prepared.setup);
         // Whoever fights by hand fights by the choices they have made; everyone else by habit.
         let choosers:Vec<ActorId>=party.iter().enumerate().filter(|(_,id)|self.players[id.index()].policy.fights==a2_protocol::FightMode::ByHand).map(|(slot,_)|ActorId(u16::try_from(slot).expect("party fits"))).collect();
         let choices:Vec<(ActorId,a2_battle::ActionIntent)>=self.battle_inputs.iter().filter(|input|input.episode==episode&&input.index==index).map(|input|(ActorId(input.actor),input.intent.clone())).collect();
@@ -212,11 +235,23 @@ impl World {
             if let Some((actor,view))=deciders.waiting {
                 // The fight cannot go on without a choice. Nothing of it is applied: the caller is
                 // working on a copy of the world, and will throw it away on seeing the question.
-                self.pending_battle=Some(crate::state::PendingBattle {player:party[usize::from(actor.0)],episode,index,actor:actor.0,view:Box::new(view),party:party.clone()});
-                return Engaged {origins:Vec::new(),fought:Fought {won:false,broke_off:true},outcome:None,party};
+                self.pending_battle=Some(crate::state::PendingBattle {player:party[usize::from(actor.0)],episode,index,actor:actor.0,view:Box::new(view),party:party.to_vec()});
+                return Engaged {origins:Vec::new(),fought:Fought {won:false,broke_off:true},outcome:None,party:party.to_vec()};
             }
             outcome
         };
+        self.settle_engagement(prepared,outcome,choices,None)
+    }
+
+    pub(crate) fn settle_engagement(&mut self,prepared:PreparedEngagement,outcome:a2_battle::Outcome,choices:Vec<(ActorId,a2_battle::ActionIntent)>,nerve:Option<&mut crate::bridge::NervePublication>)->Engaged {
+        let PreparedEngagement {members,party,location,met,episode,index,decision,event_start,outings,remedies_before,levels,starting_hp,share,frightened,setup,origins}=prepared;
+        let event_start=usize::try_from(event_start).expect("chronicle event index fits");
+        let outings:Vec<_>=outings.into_iter().map(|(id,at)|(id,usize::try_from(at).expect("expedition entry fits"))).collect();
+        let members=members.as_slice();
+        let party_size=u16::try_from(party.len()).expect("party fits population limit");
+        let hunted=match met {Met::Monsters {monster,count}=>Some((monster,count,self.content.monsters[monster.index()].clone())),Met::Boss(_)=>None};
+        let choosers:Vec<ActorId>=choices.iter().map(|(actor,_)|*actor).collect();
+        let mut harm_done=0u32;
         self.tuning_battle_support(&party,&setup,&choosers,&choices,&outcome);
         let tempo=&mut self.combat_metrics.tempo;tempo.openings+=1;
         let meeting=setup.opening.as_ref().map(|o|o.reading(&self.battle,setup.seed));
@@ -237,7 +272,7 @@ impl World {
         let (weights,stress_gauge)=(bridge.retain,self.battle.core.stress);
         // Whoever is still on the field when it ends shares what was won and inherits what the dead carried.
         let held:Vec<PlayerId>=party.iter().zip(&outcome.carryover).filter(|(_,carry)|matches!(carry.status,LifeState::Active|LifeState::Downed)).map(|(id,_)|*id).collect();
-        let fought_event=self.battle_nerve_outcome(&party,&setup,&outcome,location,decision);
+        let fought_event=self.battle_nerve_outcome(&party,&setup,&outcome,location,decision,nerve);
         self.complete_guild_support(&setup,&party,&outcome);
         let stress_gain:Vec<i64>=party.iter().map(|&id|self.rate(id,Stat::StressGain)).collect();
         let stress_limit=stress_gauge.map_or(0,|gauge|i64::from(self.battle.gauges[gauge.index()].max_base));
@@ -249,7 +284,7 @@ impl World {
         for (slot,&id) in party.iter().enumerate() {
             let (carry,entered)=(&outcome.carryover[slot],&setup.combatants[slot]);
             assert_eq!(carry.actor,entered.id,"carryover follows the order combatants entered in");
-            let aftermath=self.aftermath(id,carry,entered,&origins);
+            let aftermath=self.aftermath_at_hp(id,carry,entered,&origins,starting_hp[slot]);
             if self.tuning_trace.is_some() {crate::tuning_trace::observer(|| {traced_wounds[slot]=aftermath.fresh.iter().map(|wound|WoundTrace {part:wound.part,wound:wound.wound,severity:wound.severity,permanent:wound.permanent}).collect();});}
             self.record_combat_belief_harm(id,aftermath.harm,!carry.alive,misled);
             let ending=crate::life::apothecary::Ending {fled:carry.status==LifeState::Fled,won:carry.alive&&matches!(carry.status,LifeState::Active|LifeState::Downed)&&outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==SideResult::Won),foes:u16::try_from(setup.combatants.len().saturating_sub(party.len())).expect("an encounter fits")};
@@ -275,6 +310,7 @@ impl World {
             self.retain_carried_injuries(id,carry,&origins);
             let fresh=aftermath.fresh.clone();
             for mut wound in aftermath.fresh {
+                if self.players[id.index()].fighting.injuries.iter().any(|known|known.id==wound.id) {continue;}
                 self.open_wound(&mut wound,foul,bindings[slot].0);
                 if wound.dressing>0 {self.count_dressed(bindings[slot].1,id,wound.dressing,1,true);}
                 let counts=&mut self.combat_metrics.injuries;
@@ -322,10 +358,12 @@ impl World {
             let won=carry.alive&&matches!(carry.status,LifeState::Active|LifeState::Downed)&&outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==SideResult::Won);
             self.count_fared(&setup.combatants[slot],fear.is_some(),crate::fighting::Fared {died:!carry.alive,fled,won});
             if carry.alive {continue;}
-            // The fight is what killed them, and the attempt or hunt it was fought for is what sent them in.
-            let mut reasons=zone_reasons.clone();
-            reasons.extend(std::iter::once(fought_event).chain(decision).map(crate::receipt::event_reason));
-            self.die(id,location,members,&held,&reasons,World::battle_death_cause(carry.actor,&outcome,&origins));
+            if self.players[id.index()].is_alive() {
+                // The fight is what killed them, and the attempt or hunt it was fought for is what sent them in.
+                let mut reasons=zone_reasons.clone();
+                reasons.extend(std::iter::once(fought_event).chain(decision).map(crate::receipt::event_reason));
+                self.die(id,location,members,&held,&reasons,World::battle_death_cause(carry.actor,&outcome,&origins));
+            }
             if let Some(origin)=outcome.deaths.iter().find(|death|death.target==carry.actor).and_then(|death|death.origin).map(|origin|origins[origin.index()]) {
                 let Life::Dead {event,..}=self.players[id.index()].life else {unreachable!("death receipt just recorded");};self.delayed_player_killing(id,origin,event,&party);
             }
@@ -404,7 +442,7 @@ impl World {
                 (SocialKind::AllyRescued,Some(saved))=>{
                     self.combat_metrics.rescues=self.combat_metrics.rescues.checked_add(1).expect("rescue count fits");
                     if !self.players[saved.index()].is_alive() {continue;}
-                    let event=self.record_with_evidence(Receipt::Saved {saved,rescuer:subject,weapon:(self.players[subject.index()].weapon)},location,fight_cause.clone(),None);
+                    let event=self.record_with_evidence(Receipt::Saved {saved,rescuer:subject,weapon:(self.players[subject.index()].weapon),opponent:combatant},location,fight_cause.clone(),None);
                     self.medic_saved(subject,saved,location);
                     self.relation_effect(saved,subject,RelRuleName::Saved,event,None);self.apply_drift(saved,DriftName::Saved);event
                 },
@@ -463,7 +501,7 @@ impl World {
             }
         });}
         crate::tuning_trace::observer(||drop(traced_wounds));
-        self.retain_fight(FightRecord {id:fight,time:self.time,episode,encounter_index:index,location,raid,expedition:outings.first().map(|(id,_)|*id),monster,count,boss,players:party.clone(),setup,result,events,significance,digest:outcome.state_digest,choices,rewards});
+        self.retain_fight(FightRecord {boundaries:Vec::new(),id:fight,started:self.time,time:self.time,episode,encounter_index:index,location,raid,expedition:outings.first().map(|(id,_)|*id),monster,count,boss,players:party.clone(),setup,result,events,significance,digest:outcome.state_digest,choices,rewards});
         let kept=self.fights.iter().any(|kept|kept.id==fight);
         self.expedition_fought(&outings,crate::expedition::Fought {fight,place:location,monster,count,boss,result,harm:harm_done,remedies,xp,col,kept});
         let fought=Fought {won,broke_off:!won&&!survivors.is_empty()};
@@ -1535,6 +1573,7 @@ pub(crate) mod tests {
         let (world,_)=episode_where(&world,&members,HILL_WOLF,1,|world,fought|fought.won&&world.players[0].is_alive()&&world.combat_metrics.rescues==1);
         let saved=events(&world,"saved")[0];
         assert_eq!(saved.actors,vec![PlayerId(0),PlayerId(1)]);
+        assert_eq!(saved.value,i32::from(HILL_WOLF.0),"the rescue records what the companion was rescued from");
         let hunt=events(&world,"hunt")[0];
         assert!(saved.reasons.iter().any(|reason|reason.reference==ReasonRef::Event(hunt.id)));
         assert!(hunt.actors.contains(&PlayerId(0)),"someone carried off the field alive still held it");

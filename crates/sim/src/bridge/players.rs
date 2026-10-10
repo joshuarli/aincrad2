@@ -2,9 +2,10 @@
 use super::*;
 use a2_protocol::{DuelTerms,FightMode};
 
+/// Frozen admission bodies and damage origins prevent intermediate publication from applying harm twice.
 #[derive(Clone,PartialEq,Eq,Debug,Serialize,Deserialize)]
-pub struct PlayerBattle {pub pair:[PlayerId;2],pub episode:EpisodeId,pub location:LocationId,pub setup:Setup}
-impl PlayerBattle {pub(crate) fn backing(&self)->u64 {self.setup.heap_bytes()}}
+pub struct PlayerBattle {pub pair:[PlayerId;2],pub episode:EpisodeId,pub location:LocationId,pub setup:Setup,pub starting_hp:[u32;2],pub origins:Vec<WoundOrigin>}
+impl PlayerBattle {pub(crate) fn backing(&self)->u64 {self.setup.heap_bytes()+u64::try_from(self.origins.capacity()*std::mem::size_of::<WoundOrigin>()).expect("player origin allocation fits")}}
 
 pub(crate) struct PlayerFight {pub death_origins:[Option<WoundOrigin>;2],pub killers:[Option<PlayerId>;2],pub id:FightId,pub pair:[PlayerId;2],pub winner:Option<PlayerId>,pub dead:[bool;2],pub harmed:[bool;2]}
 
@@ -35,12 +36,13 @@ impl World {
             opening.approaches[attacking_side]=a2_battle::tempo::Approach::Hunting;
             opening.approaches[1-attacking_side]=a2_battle::tempo::Approach::Occupied;
         }
-        self.prepare_damage_origins(&mut setup,&pair,None,episode,0);
-        PlayerBattle {pair,episode,location,setup}
+        let origins=self.prepare_damage_origins(&mut setup,&pair,None,episode,0);
+        let starting_hp=pair.map(|id|self.players[id.index()].body.hp);
+        PlayerBattle {pair,episode,location,setup,starting_hp,origins}
     }
 
     pub(crate) fn resolve_player_battle(&mut self,battle:&PlayerBattle,mark:Option<(PlayerId,bool)>,witnesses:&[PlayerId])->Option<PlayerFight> {
-        let pair=battle.pair;let mut origin_setup=battle.setup.clone();let origins=self.prepare_damage_origins(&mut origin_setup,&pair,None,battle.episode,0);let setup=&battle.setup;let location=battle.location;
+        let pair=battle.pair;let origins=&battle.origins;let setup=&battle.setup;
         let choosers:Vec<_>=pair.iter().enumerate().filter(|(_,id)|self.players[id.index()].policy.fights==FightMode::ByHand).map(|(slot,_)|ActorId(u16::try_from(slot).expect("two fit"))).collect();
         let choices:Vec<_>=self.battle_inputs.iter().filter(|input|input.episode==battle.episode&&input.index==0).map(|input|(ActorId(input.actor),input.intent.clone())).collect();
         let pack=self.battle.clone();
@@ -61,8 +63,15 @@ impl World {
                 engine.submit(request.actor,intent).expect("habit and recorded choices are legal in the offered view");
             },
         }};
+        Some(self.settle_player_battle(battle,outcome,choices,witnesses,None))
+    }
+
+    /// Both live and laboratory fights settle one retained engine outcome through the same carryover rules.
+    pub(crate) fn settle_player_battle(&mut self,battle:&PlayerBattle,outcome:a2_battle::Outcome,choices:Vec<(ActorId,a2_battle::ActionIntent)>,witnesses:&[PlayerId],nerve:Option<&mut crate::bridge::NervePublication>)->PlayerFight {
+        self.begin_player_violence_settlement();
+        let pair=battle.pair;let origins=&battle.origins;let setup=&battle.setup;let location=battle.location;
         let event_start=self.chronicle.len();
-        let fought=self.battle_nerve_outcome(&pair,setup,&outcome,location,None);
+        let fought=self.battle_nerve_outcome(&pair,setup,&outcome,location,None,nerve);
         self.complete_guild_support(setup,&pair,&outcome);
         let winner=outcome.results.iter().find(|(_,result)|*result==a2_battle::SideResult::Won).map(|(side,_)|pair[usize::from(side.0)]);
         let dead=std::array::from_fn(|slot|!outcome.carryover[slot].alive);
@@ -72,7 +81,7 @@ impl World {
         let bindings=self.fight_dressings(&pair,&outcome);let foul=self.foul_at(location,0);
         for (slot,&id) in pair.iter().enumerate() {
             let carry=&outcome.carryover[slot];let entered=&setup.combatants[slot];
-            let after=self.aftermath(id,carry,entered,&origins);
+            let after=self.aftermath_at_hp(id,carry,entered,origins,battle.starting_hp[slot]);
             self.settle_belt(id,location,carry,crate::life::apothecary::Ending {fled:carry.status==LifeState::Fled,won:winner==Some(id),foes:1});
             if let Some(contribution)=outcome.contribution.iter().find(|contribution|contribution.actor==entered.id) {self.count_aid(id,contribution);}
             self.wear_equipment(id,location,carry,entered);
@@ -98,6 +107,7 @@ impl World {
             if entered.nerve.is_none() {let cause=self.cause_named("fight");self.nerve_changed(id,before,cause);}
             let fresh=after.fresh.clone();
             for mut wound in after.fresh {
+                if self.players[id.index()].fighting.injuries.iter().any(|known|known.id==wound.id) {continue;}
                 self.open_wound(&mut wound,foul,bindings[slot].0);
                 if wound.dressing>0 {self.count_dressed(bindings[slot].1,id,wound.dressing,1,true);}
                 wound.dealt_in=Some(fought);
@@ -108,7 +118,7 @@ impl World {
             // Active impairment and injury history are not evicted for presentation.
         }
         for (slot,&id) in pair.iter().enumerate() {if dead[slot] {
-            self.die(id,location,&[],&[],&[crate::receipt::event_reason(fought)],World::battle_death_cause(ActorId(slot as u16),&outcome,&origins));
+            if self.players[id.index()].is_alive() {self.die(id,location,&[],&[],&[crate::receipt::event_reason(fought)],World::battle_death_cause(ActorId(slot as u16),&outcome,&origins));}
             if let Some(origin)=death_origins[slot].filter(|origin|origin.episode!=battle.episode||origin.index!=0) {
                 let crate::state::Life::Dead {event,..}=self.players[id.index()].life else {unreachable!("death receipt just recorded");};
                 self.delayed_player_killing(id,origin,event,witnesses);
@@ -117,8 +127,8 @@ impl World {
         let id=FightId(self.fight_count);self.fight_count=self.fight_count.checked_add(1).expect("fight count fits");
         let result=match winner {Some(winner) if winner==pair[0]=>FightResult::Won,Some(_)=>FightResult::Fled,None=>FightResult::Stalemate};
         let events=self.chronicle[event_start..].iter().filter(|event|event.location==location&&event.actors.iter().any(|id|pair.contains(id))).map(|event|event.id).collect();
-        self.retain_fight(FightRecord {id,time:self.time,episode:battle.episode,encounter_index:0,location,raid:None,expedition:None,monster:MonsterId(0),count:0,boss:None,players:pair.to_vec(),setup:setup.clone(),result,events,significance:self.bridge().retain.social.max(1),digest:outcome.state_digest,choices,rewards:Vec::new()});
+        self.retain_fight(FightRecord {boundaries:Vec::new(),id,started:self.time,time:self.time,episode:battle.episode,encounter_index:0,location,raid:None,expedition:None,monster:MonsterId(0),count:0,boss:None,players:pair.to_vec(),setup:setup.clone(),result,events,significance:self.bridge().retain.social.max(1),digest:outcome.state_digest,choices,rewards:Vec::new()});
         self.battle_inputs.retain(|input|input.episode!=battle.episode);
-        Some(PlayerFight {death_origins,killers,id,pair,winner,dead,harmed})
+        PlayerFight {death_origins,killers,id,pair,winner,dead,harmed}
     }
 }

@@ -6,7 +6,6 @@ mod tests;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
-use a2_base::calibration::CALIBRATION;
 use a2_release::{BuildInputs, Digest, EffectiveCalibration, EngineDescriptor, LoadedPacks, LoadedRelease, ProducerIdentity, SourceGroup, SourceInput, BUILD_INPUTS_FORMAT};
 use crate::{Error, Result};
 
@@ -19,6 +18,7 @@ pub struct BuildOptions {
     pub overlays: Vec<PathBuf>,
     pub players: Option<u16>,
     pub floors: Option<u8>,
+    pub calibration: Option<a2_base::calibration::profile::CalibrationProfile>,
 }
 
 /// The compiler writes locks only into private disposable copies. Returned packs have
@@ -44,7 +44,9 @@ pub fn compile_release(options: BuildOptions, engine: &EngineDescriptor) -> Resu
         overlay_paths.push(copied);
     }
     validate_overlays(&overlay_paths)?;
-    let calibration=CALIBRATION;
+    let profile=options.calibration.clone().unwrap_or_else(a2_base::calibration::profile::CalibrationProfile::baseline);
+    crate::calibration::validate(&profile)?;
+    let calibration=profile.borrowed();
     let mut content=crate::compile_with_calibration(&world,&overlay_paths,&calibration)?;
     apply_build_overrides(&mut content,options.players,options.floors)?;
     let battle=crate::battle::compile_battle_for_world_with_calibration(&battle,&content,&calibration)?;
@@ -53,12 +55,14 @@ pub fn compile_release(options: BuildOptions, engine: &EngineDescriptor) -> Resu
     let codex=crate::codex::compile(&world,&content)?;
     let telling=crate::telling::compile(&world,&content)?;
     let packs=LoadedPacks::new(content,battle,narration,story,codex,telling).map_err(Error::new)?;
-    let effective=EffectiveCalibration::new(&calibration,&packs);
+    let mut effective=EffectiveCalibration::new(&calibration,&packs);
+    effective.profile_digest=crate::calibration::digest(&profile)?;
+    effective.profile=profile;
     let inputs=BuildInputs {
         format:BUILD_INPUTS_FORMAT,
         sources,
         overlays,
-        calibration_digest:Digest::of(&calibration.identity_bytes()),
+        calibration_digest:effective.calibration_digest,
         players:options.players,
         floors:options.floors,
         development_variant:None,

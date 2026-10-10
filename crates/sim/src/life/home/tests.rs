@@ -469,6 +469,19 @@ fn naming_an_heir_follows_the_plan_and_the_inheritance_follows_the_death() {
     assert_eq!(causes(&world,"home-inherited"),vec![death]);
 }
 
+/// An heir is named for what the owner has to leave: the home they hold when they name one, if any.
+#[test]
+fn naming_an_heir_records_the_home_the_owner_holds_then() {
+    let fixture=fixture();let mut world=world(&fixture);
+    for id in [A,B,C] {fund(&mut world,id,1_000);}
+    befriend(&mut world,A,B);befriend(&mut world,A,C);
+    let homes=|world:&World|world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="heir-named").map(|event|event.second).collect::<Vec<_>>();
+    world.name_heir(A,Some(B)).unwrap();
+    world.rent(A,LOFT).unwrap();
+    world.name_heir(A,Some(C)).unwrap();
+    assert_eq!(homes(&world),vec![None,Some(i32::from(LOFT.0))]);
+}
+
 #[test]
 fn an_heir_is_left_what_was_theirs_and_the_first_call_on_the_bed() {
     let fixture=fixture();let mut world=world(&fixture);

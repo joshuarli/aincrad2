@@ -1178,15 +1178,51 @@ that played a hundred days would otherwise answer some thirty questions in each 
 thousands of fights with no way to decline. The rule reads the policy, never the kind of
 controller, and the engine never names one (a test fails if its sources do).
 
-The world never holds a half-run battle. The ending episode is tried on a copy of the
-world; a fight that needs a choice discards the copy and asks; each answer re-resolves
-the episode's fights from their setups with the choices made so far, which by determinism
-is the same fight. Mid-fight snapshots are ordinary snapshots and the input log is still a
-list of turns that alone reproduces the world hash. Suspending a `Battle` in place would
-make every action that meets things resumable and add in-flight state to snapshots and a
-frame to the log; `Battle::snapshot` and `restore` exist and are tested in the engine and
-the world does not need them. A kept fight stores the choices made in it, so a fight a
-human played is read back and told exactly as it was played. To try it: `worldlab play
+The legacy text laboratory tries an ending episode on a copy of the world and replays
+the episode's prior choices when another answer arrives. Live sessions instead retain
+an `ActiveEncounter` with its own identity, engine snapshot, participant bindings, fine
+timeline anchor and settlement watermark. `Battle::advance_through` bounds both the tick
+horizon and occurrence count while preserving the engine's phase order. A due decision
+uses an authorized intention assigned before its settlement, or ordinary doctrine at
+that same simulation instant; controller absence adds no protected pause. Independent
+encounters and unrelated world activities continue on their own timelines.
+
+Hunt, exploration, travel and boss episodes retain their original work budget, planned
+meetings and admission outcome baseline. Fighting consumes real time: hunting and
+exploration earn only actual search work; travel postpones arrival by the fight's elapsed
+duration. Bodies, injuries and death are projected from the retained engine as occurrences
+commit. World resource operations cannot mutate a participant or their reserved kit.
+Condition and medical boundaries, weather changes, felt world stress and rejected external
+intentions are typed interventions, retained with their exact engine event frontier. An
+actor ownership index remains valid during body publication: a witnessed death can queue
+felt stress at that same fine instant while combat still owns crossing tests. Stress and
+nerve tests publish once through persisted ledger cursors; finished combat releases nerve
+ownership before terminal world callbacks.
+
+Live reprieve minutes become ticks using the packed real tick duration, rounding up to
+the next tick. Admission subtracts the exact elapsed fine fraction. An imported reprieve
+keeps its existing world deadline when the engine has not reset it. A new crossing keeps
+its actual source instant, including a world boundary between ticks; settlement rounds
+that absolute deadline up to a world minute. Expired windows grant no new protection.
+The legacy synchronous laboratory retains its authored ticks-per-minute mapping.
+
+A boundary between ticks uses the next engine tick label, while the encounter frontier
+retains its actual fine delivery time. Delivery runs no queued native occurrence early.
+Native work resumes on its own grid; terminal settlement, owner release, cleanup and
+episode fighting time use the physical frontier. The same boundary receipts replay the
+engine, including a protected positive stress change normalized to zero. Relief remains
+effective during reprieve.
+Replay boundaries retain both event and processed-occurrence watermarks, so silent
+native work at the same tick cannot move an intervention before or after its source.
+
+Final carryover, consumables, equipment wear and rewards settle once. Finished execution state is removed
+when its activity completes; existing fight records retain the setup, actual choices and
+boundary receipts for replay. A dead boss remains dead even when the surviving party
+withdraws before the remaining enemies are cleared; the floor clear and prize remain a
+separate successful settlement.
+
+A kept fight stores the choices made in it, so a fight a human played is read back and
+told exactly as it was played. To try the legacy text mode: `worldlab play
 --as <player>`, then `set-policy {"potion_below":400,"retreat_below":300,"tavern_talk":1,
 "share":"open","fights":"by-hand"}`, travel to a field, `hunt 1`, and answer each
 request with `battle-move <option> <source> <target or self> [aim]`.

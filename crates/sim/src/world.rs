@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=64;
+pub const SAVE_FORMAT:u32=68;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -31,9 +31,24 @@ const SNAPSHOT_MAGIC:[u8;4]=*b"A2SV";
 fn empty_content()->Arc<Content> { Arc::new(Content::empty("snapshot")) }
 
 
+/// A projection of current session permission used when another actor launches group work.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct ExternalConsent {pub expires:a2_base::SimInstant,pub activities:Vec<a2_protocol::ActivityCategory>,pub commitments:Vec<CommitmentId>,pub spending_remaining:u32}
+
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct World {
     pub work:crate::bridge::work::Work,
+    pub active_encounters:Vec<crate::encounters::ActiveEncounter>,
+    pub live_episodes:Vec<crate::encounters::EpisodeContinuation>,
+    pub live_encounters:bool, pub battle_tick_millis:u16,
+    /// The same-minute decision guard persists across bounded scheduler yields.
+    pub scheduler_minute:SimTime, pub scheduler_decided:u32,
+    pub scheduler_watched:Vec<(PlayerId,Option<Turn>)>,
+    /// Gross resolver debits keep spending ceilings independent of same-turn credits.
+    pub wallet_debits:Vec<u64>,
+    pub external_consent:Vec<Option<ExternalConsent>>,
+    pub encounter_owners:Vec<Option<crate::encounters::EncounterBinding>>,
+    pub encounter_boundaries:Vec<crate::encounters::PendingBoundary>,
     pub crimes:crate::crime::CrimeState,
     pub violence:crate::violence::ViolenceState,
     pub moments:Vec<crate::life::whimsy::MomentState>,
@@ -161,7 +176,7 @@ impl World {
     }
     fn with_shared(content:Arc<Content>,battle:Arc<BattlePack>,seed:u64,given:&[(PlayerId,crate::sheet::Sheet)])->Self {
         validate_content_functions(&content).expect("compiled content references an unavailable function");
-        let mut world=Self {crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),telling:Arc::default(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
+        let mut world=Self {active_encounters:Vec::new(),live_episodes:Vec::new(),live_encounters:false,battle_tick_millis:content.world_physics.battle_tick_millis,scheduler_minute:SimTime::ZERO,scheduler_decided:0,scheduler_watched:Vec::new(),wallet_debits:vec![0;usize::from(content.population.count)],external_consent:vec![None;usize::from(content.population.count)],encounter_owners:vec![None;usize::from(content.population.count)],encounter_boundaries:Vec::new(),crimes:Default::default(),violence:Default::default(), seed,content_fp:content.fingerprint(),battle_fp:battle.fingerprint(),battle:battle.clone(),telling:Arc::default(),links:crate::bridge::Links::new(&content,&battle),time:SimTime::ZERO,seq:0,
             players:Vec::new(),items:Vec::new(),groups:Vec::new(),parties:Vec::new(),raids:Vec::new(),standing:CommitmentHistory::default(),marriages:Vec::new(),
             locations:content.locations.iter().map(|l|LocationState {pool:l.spawn_pool,replenished:SimTime::ZERO,discovered:!l.hidden}).collect(),
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
@@ -261,9 +276,31 @@ impl World {
             if waiting.player.index()>=world.players.len()||waiting.party.is_empty()||waiting.party.windows(2).any(|pair|pair[0]>=pair[1])||waiting.party.iter().any(|id|id.index()>=world.players.len())||waiting.party.get(usize::from(waiting.actor))!=Some(&waiting.player)||waiting.view.me.id!=a2_battle::ActorId(waiting.actor) {return Err("pending battle identity violated".into());}
             waiting.view.validate(&world.battle).map_err(|error|format!("pending battle view: {error}"))?;
         }
-        world.validate_invariants()?;
+        if world.wallet_debits.len()!=world.players.len()||world.external_consent.len()!=world.players.len() {return Err("resolver debit cardinality differs".into());}
+        if world.scheduler_minute>world.time||world.scheduler_decided as usize>DECISIONS_A_MINUTE_EACH*world.players.len().max(1)||world.scheduler_watched.iter().any(|(actor,_)|actor.index()>=world.players.len()) {return Err("bounded scheduler guard violated".into());}
+        world.validate_invariants()?;world.validate_live_encounters()?;
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
         Ok(world)}
+    /// Group authority never grants a leader permission to begin new danger for an absent controller.
+    pub fn group_activity_authorized(&self,leader:PlayerId,action:&Action)->bool {
+        if !self.live_encounters {return true;}
+        let category=a2_protocol::ActivityCategory::of(action);
+        if !matches!(category,a2_protocol::ActivityCategory::Combat|a2_protocol::ActivityCategory::Travel)&&!matches!(action,Action::Rest {..}|Action::RestToHeal {..}) {return true;}
+        self.group_members(leader).iter().all(|member|{
+            if *member==leader||!matches!(self.players[member.index()].controller,Controller::External(_)) {return true;}
+            let fee=match action {Action::Rest {..}|Action::RestToHeal {..}=>self.lodging_quote(&self.players[member.index()]).map_or(0,|quote|quote.fee),Action::Travel {to}=>self.content.hub_travel_fee(self.players[member.index()].body.location,*to).unwrap_or(0),_=>0};
+            if category==a2_protocol::ActivityCategory::Rest&&fee==0 {return true;}
+            let Some(consent)=&self.external_consent[member.index()] else {return false;};
+            if fee>consent.spending_remaining {return false;}
+
+            if consent.expires<=self.time.into()||!consent.activities.contains(&category) {return false;}
+            if matches!(action,Action::FightBoss) {
+                let Some(boss)=self.content.bosses.iter().find(|boss|boss.location==self.players[leader.index()].body.location) else {return false;};
+                return consent.commitments.iter().any(|id|self.standing.commitments.get(id.index()).is_some_and(|commitment|matches!(commitment.proposal,a2_protocol::Proposal::RaidSignup {boss:authorized} if authorized==boss.id)&&commitment.recipient==*member&&matches!(commitment.phase,CPhase::Open|CPhase::Proposed)));
+            }
+            true
+        })
+    }
     pub fn setup_external(&mut self,player:PlayerId,slot:u16)->Result<(),String> {let p=self.players.get_mut(player.index()).ok_or("unknown player")?;if !p.is_alive(){return Err("player is dead".into());}p.controller=Controller::External(slot);Ok(())}
     pub fn pending_decision(&self)->Option<&PendingDecision>{self.pending.as_ref()}
     pub fn pending_battle(&self)->Option<&PendingBattle>{self.pending_battle.as_ref()}
@@ -301,23 +338,42 @@ impl World {
         for player in &mut self.players {if let Some(member)=player.group.as_mut(){member.backing=None;}}
         let value=match &reason{EndReason::FloorCleared {..}=>1,EndReason::AllDead=>2,EndReason::Stalled=>3};self.ended=Some(reason);if !self.content.chronicle_kinds.is_empty(){self.record(Receipt::RunEnded {outcome:value},self.content.population.start);}
     }
+    /// The session may move through an interval only after every due causal event is settled.
+    pub fn advance_idle_clock(&mut self,until:SimTime)->Result<(),String> {
+        if until<self.time {return Err("idle clock cannot rewind".into());}
+        if self.pending.is_some()||!self.decision_queue.is_empty()||self.ended.is_none()&&self.queue.first_key_value().is_some_and(|((at,_),_)|*at<=until) {return Err("idle clock would skip due work".into());}
+        self.move_clock(until);Ok(())
+    }
     pub fn run_until(&mut self,until:SimTime) {self.advance_to(until);}
     pub fn advance_until_external(&mut self)->Option<PlayerId> {if !self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){return None;}self.advance_to(SimTime(u32::MAX));self.pending.as_ref().map(|p|p.player)}
+    /// Legacy handoff reentry starts a new diagnostic window when work can run.
+    /// Idle or blocked calls preserve the checkpoint; bounded execution keeps
+    /// its window across yields until the simulation minute changes.
     fn advance_to(&mut self,until:SimTime) {
+        let runnable=self.ended.is_none()&&self.pending.is_none();
+        let advances=until.0!=u32::MAX||self.players.iter().any(|player|player.is_alive()&&matches!(player.controller,Controller::External(_)));
+        let due=!self.decision_queue.is_empty()||self.queue.first_key_value().is_some_and(|((time,_),_)|*time<=until);
+        if runnable&&(self.violence.pending.is_some()||advances&&due) {self.scheduler_minute=self.time;self.scheduler_decided=0;self.scheduler_watched.clear();}
+        let _=self.advance_bounded(until,u32::MAX);
+    }
+    /// Each event or native decision consumes one work unit. Exhaustion never moves the clock.
+    pub fn advance_bounded(&mut self,until:SimTime,budget:u32)->u32 {
+        let mut work=0u32;
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
         // Decisions made since the clock last moved. People who wake each other as fast as
         // they decide would never let it move again, so past any number a crowd could
         // honestly reach in one minute the run stops and says so. The last stretch of such a
         // minute is kept, who decided and what they did, so the stop names who is waking whom.
-        let (mut minute,mut decided)=(self.time,0usize);
+        let mut minute=self.scheduler_minute;let mut decided=self.scheduler_decided as usize;
         let limit=DECISIONS_A_MINUTE_EACH*self.players.len().max(1);
         let watched_from=limit-WATCHED_DECISIONS_EACH*self.players.len().max(1);
-        let mut watched:Vec<(PlayerId,Option<Turn>)>=Vec::new();
+        let mut watched=std::mem::take(&mut self.scheduler_watched);
         loop {
+            if work>=budget {break;}
             if self.pending.is_none()&&self.violence.pending.is_some() {self.service_player_battle();}
             if self.ended.is_some()||self.pending.is_some(){break;}
             if until.0==u32::MAX&&!self.players.iter().any(|p|p.is_alive()&&matches!(p.controller,Controller::External(_))){break;}
-            if let Some(player)=self.decision_queue.first().copied() {self.decision_queue.remove(0);
+            if let Some(player)=self.decision_queue.first().copied() {work+=1;self.decision_queue.remove(0);
                 if minute!=self.time {(minute,decided)=(self.time,0);watched.clear();}
                 decided+=1;
                 assert!(decided<=limit,"minute {} does not end: {} decisions in it, the last one {}'s; {}",self.time.0,decided,self.player_name(player),self.who_kept_deciding(&watched));
@@ -327,15 +383,16 @@ impl World {
             let Some((&(time,_),_))=self.queue.first_key_value() else {if self.time<until&&until.0!=u32::MAX {self.move_clock(until);}break;};
             if time>until {self.move_clock(until);break;}
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
-            let ((time,event_seq),event)=self.queue.pop_first().expect("queue present");self.move_clock(time);
+            work+=1;let ((time,event_seq),event)=self.queue.pop_first().expect("queue present");self.move_clock(time);
             match event {
                 EventKind::Wake {player,generation} if self.players[player.index()].wake_gen==generation=> {
                     let completed=self.players[player.index()].activity.is_some();
+                    if self.live_encounters&&self.defer_live_episode_completion(player) {continue;}
                     // An episode with fights in it may need a choice from someone who decides for
                     // themself. It is tried on a copy first: if a fight stops for want of a choice,
                     // nothing has happened yet, the question is put, and the episode ends again from
                     // its start once it is answered, every earlier choice replayed.
-                    if completed&&self.fights_may_wait(player) {
+                    if !self.live_encounters&&completed&&self.fights_may_wait(player) {
                         let mut trial=self.clone();trial.complete_episode(player);
                         if let Some(waiting)=trial.pending_battle.take() {
                             // A duel can begin while the completed episode settles promises.
@@ -371,7 +428,14 @@ impl World {
             if let Some(player)=self.decision_queue.first().copied() && matches!(self.players[player.index()].controller,Controller::External(_)) {self.daily_review(player);self.pending=Some(PendingDecision {player,seq:event_seq,attempt:0});self.decision_queue.remove(0);}
             if !self.players.is_empty()&&self.players.iter().all(|p|!p.is_alive()){self.finish(EndReason::AllDead);}
         }
+        self.scheduler_minute=minute;self.scheduler_decided=u32::try_from(decided).expect("decision guard fits");self.scheduler_watched=watched;
         #[cfg(feature = "memory-audit")] crate::memory::capture(self);
+        work
+    }
+    /// Resolve a pending legacy battle choice from the same doctrine used by native combat.
+    pub fn resolve_pending_by_habit(&mut self) {
+        if let Some(waiting)=self.pending_battle.take() {self.fight_by_habit(waiting);self.pending=None;if self.violence.pending.is_some(){self.resume_player_violence();}}
+        else if let Some(pending)=self.pending.take() {self.wait_after_rejection(pending.player);}
     }
     /// Asks a living person for their turn and applies it, trying again on a rejected action.
     /// Gives back the last turn applied, or nothing when the person is dead or decides for
@@ -730,7 +794,8 @@ impl World {
                 ||p.mind.goals.iter().any(|goal|!goals.iter().flatten().any(|(kind,_)|*kind==goal.kind)) {return Err("active goal event references violated".into());}
             if self.career_events[index].is_some_and(|id|self.chronicle.get(id.index()).is_none_or(|event|event.id!=id||event.actors.first()!=Some(&p.id)||self.content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::CareerChange))) {return Err(format!("player {} career event does not name their career change",p.id.0));}
             if let Some(activity)=&p.activity {
-                let minutes=activity.ends.0.checked_sub(activity.started.0).ok_or("activity ends before it starts")?;
+                let nominal=self.live_episodes.iter().find(|continuation|continuation.activity.id==activity.id).map_or(activity,|continuation|&continuation.activity);
+                let minutes=nominal.ends.0.checked_sub(nominal.started.0).ok_or("activity ends before it starts")?;
                 if !matches!(activity.action,Action::Make {..})&&minutes>u32::from(self.content.tuning.max_episode_minutes) {
                     return Err("activity exceeds the episode minute limit".into());
                 }
@@ -1182,6 +1247,39 @@ mod handoff_boundary_tests {
             world.run_until(SimTime(0));
             assert_eq!(world.time,SimTime(0));assert!(world.decision_queue.is_empty());
         }
+    }
+
+    #[test]
+    fn legacy_calls_without_unblocked_work_preserve_the_recorded_guard() {
+        let mut base=fixture(2);base.decision_queue.push(PlayerId(0));assert_eq!(base.advance_bounded(SimTime(0),1),1);
+        for state in ["equal-horizon","idle-target","pending","ended"] {
+            let mut actual=base.clone();let until=if state=="equal-horizon" {SimTime(0)}else{SimTime(1)};
+            if state=="pending" {actual.setup_external(PlayerId(1),0).unwrap();actual.pending=Some(PendingDecision {player:PlayerId(1),seq:actual.seq,attempt:0});actual.decision_queue.push(PlayerId(0));}
+            if state=="ended" {actual.finish_stalled();actual.decision_queue.push(PlayerId(0));}
+            let mut expected=actual.clone();if state=="idle-target" {expected.advance_idle_clock(until).unwrap();}
+            actual.run_until(until);assert!(actual.snapshot()==expected.snapshot(),"{state} changes the recorded guard");
+        }
+    }
+
+    #[test]
+    #[should_panic(expected="minute 0 does not end: 129 decisions")]
+    fn bounded_decision_budget_survives_yields_and_snapshot_restore() {
+        let mut world=fixture(2);let limit=DECISIONS_A_MINUTE_EACH*2;
+        world.decision_queue=vec![PlayerId(0);limit];
+        for _ in 0..limit {assert_eq!(world.advance_bounded(SimTime(0),1),1);}
+        let mut restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();
+        let before=restored.snapshot();assert_eq!(restored.advance_bounded(SimTime(0),0),0);assert_eq!(restored.snapshot(),before);
+        restored.decision_queue.push(PlayerId(0));restored.advance_bounded(SimTime(0),1);
+    }
+
+    #[test]
+    fn bounded_decision_guard_has_the_same_state_across_work_batches() {
+        let mut sliced=fixture(2);sliced.decision_queue=vec![PlayerId(0);DECISIONS_A_MINUTE_EACH*2];let mut whole=sliced.clone();
+        whole.advance_bounded(SimTime(0),u32::MAX);
+        while !sliced.decision_queue.is_empty() {sliced.advance_bounded(SimTime(0),1);}
+        assert_eq!(sliced.snapshot(),whole.snapshot());
+        sliced.advance_idle_clock(SimTime(1)).unwrap();sliced.decision_queue.push(PlayerId(0));
+        assert_eq!(sliced.advance_bounded(SimTime(1),1),1);assert_eq!(sliced.scheduler_decided,1);
     }
 
     #[test]

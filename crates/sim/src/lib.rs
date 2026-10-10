@@ -30,6 +30,7 @@ mod observation;
 mod telling_words;
 mod verbs;
 mod combat;
+pub mod encounters;
 pub mod bridge;
 mod boss;
 mod floors;

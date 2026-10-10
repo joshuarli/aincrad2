@@ -1,0 +1,11 @@
+{
+  "format": 1,
+  "seed": "42",
+  "horizon": {"minute": 4, "subminute_millis": 0},
+  "work_budget": 1,
+  "inputs": [
+    {"at": {"minute": 0, "subminute_millis": 0}, "order": 1, "after": 0, "input": {"take-control": {"actor": 0, "generation": 1}}},
+    {"at": {"minute": 0, "subminute_millis": 0}, "order": 2, "after": 0, "input": {"take-control": {"actor": 1, "generation": 1}}},
+    {"at": {"minute": 1, "subminute_millis": 0}, "order": 3, "after": 0, "input": {"act": {"actor": 0, "generation": 1, "opportunity": 0, "turn": {"acts": [], "action": {"wait": {"minutes": 1}}}}}}
+  ]
+}
