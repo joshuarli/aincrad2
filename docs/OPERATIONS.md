@@ -175,8 +175,9 @@ window, and no zero-loss guarantee is made.
 
 Three tiers, cheapest first. Each is a subset of the next; only the last is the gate.
 
-- `make quick` (about two minutes warm, on an idle machine): `cargo check --workspace
-  --all-features --tests` so every test target compiles, then the tests of `a2-base`,
+- `make quick` (about two minutes on a warm build: the check, then about 75 s of tests; three to
+  four times that while other lanes are compiling): `cargo check --workspace --all-features
+  --tests` so every test target compiles, then the tests of `a2-base`,
   `a2-content`, `a2-protocol`, `a2-model`, `a2-battle`, `a2-battle-text`, `a2-story`,
   `a2-cardinal`, `a2-cards`, `a2-analysis`, `a2-worldlab` and `a2-server` without the tests
   listed in `tools/slow-tests.txt`. `a2-sim`, `a2-agent`, `a2-runtime`, `a2-release` and
@@ -184,8 +185,10 @@ Three tiers, cheapest first. Each is a subset of the next; only the last is the 
   weakened: the list names a filter and a reason per line, and `make test` runs them all.
   The crates are excluded rather than selected with `-p` because cargo resolves features
   over the selected set, and a different set than `make test` rebuilds every dependency.
-- one crate: `cargo test --profile iteration-test -p a2-sim <name>` for a focused test; add
-  `-- -Zunstable-options --report-time --test-threads=1` to see what a test costs on its own.
+- one test: `cargo test --profile iteration-test --workspace --all-features <name>`; keep
+  `--workspace --all-features` (a `-p` selection resolves other features and rebuilds the
+  dependencies, minutes each way). Add `-- -Zunstable-options --report-time --test-threads=1`
+  to see what a test costs on its own.
 - `make test`: the complete set. `make ci`: the gate.
 
 A slow test belongs in `tools/slow-tests.txt` when it costs more than about ten seconds of
@@ -206,8 +209,9 @@ crates/worldlab/src/report -o /tmp/lane/h.html`.
 
 ### Worktree disk
 
-Each worktree has its own `target/`: 10 to 20 GB after a day of edits, most of it superseded
-builds and incremental caches. `make clean-incremental` drops the caches and timing reports and
-keeps the current builds and binaries; `cargo clean --profile iteration-test` drops the test
-builds as well. Run the first whenever `df` falls below 40 GB, and the second when a lane ends.
+Each worktree has its own `target/`: 25 to 40 GB after a day of edits (38 GB measured, 24 GB after
+`make clean-incremental`). The incremental caches are the largest part and also what makes a
+rebuild after an edit take under a minute and not three, so drop them when `df` falls below
+40 GB and not before: `make clean-incremental` keeps the current builds and binaries.
+`cargo clean --profile iteration-test` drops the test builds as well; run it when a lane ends.
 Never point two worktrees at one `CARGO_TARGET_DIR`; they would rebuild each other's crates.
