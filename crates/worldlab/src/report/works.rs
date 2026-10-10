@@ -89,7 +89,7 @@ impl<'a> Ctx<'a> {
         let plain=||escape(&a2_analysis::history::sentence(&saved.world,event,&[]));
         // An event the record tells by another template is told by it, as the plain history does.
         if let Some(retelling)=a2_analysis::retelling::retelling(&saved.world,event) {return self.retold_html(&retelling);}
-        let Some(sentence)=saved.world.telling.sentence_for(event.kind,event.id.0) else {return plain();};
+        let Some(sentence)=saved.world.telling.sentence(event.kind) else {return plain();};
         // The clauses a sentence keeps or drops for what the event recorded are settled before its tokens are read.
         let template=a2_sim::World::counted_nouns(&content.chronicle_kinds[event.kind.index()],event,a2_sim::World::optional_clauses(&a2_analysis::history::without_reasons(sentence),&content.chronicle_kinds[event.kind.index()],event));
         let (mut out,mut rest)=(String::new(),template.as_str());

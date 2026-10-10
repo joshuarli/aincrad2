@@ -12,7 +12,7 @@
 use serde::{Deserialize, Serialize};
 use crate::TemplateDef;
 
-pub const TELLING_FORMAT: u32 = 4;
+pub const TELLING_FORMAT: u32 = 5;
 const TELLING_MAGIC: [u8; 4] = *b"A2TL";
 
 /// The words every event can say beside its kind's roles and fields: what the interpreter derives from the event itself.
@@ -498,10 +498,6 @@ pub struct Words {
     pub families: Vec<String>,
     /// How each kind of event came of its actor, in kind id order.
     pub frames: Vec<Frame>,
-    /// Other wordings of a kind's sentence, in kind id order (`sentence "death-2"` and on): an event
-    /// is told in the sentence its own number chooses among the first and these, so that a run of
-    /// one kind does not read as one line said again.
-    pub variants: Vec<Vec<String>>,
 }
 
 #[derive(Clone, Default, PartialEq, Eq, Debug)]
@@ -597,14 +593,6 @@ impl TellingPack {
     pub fn sentence(&self, kind: a2_base::ids::ChronicleKindId) -> Option<&str> {
         self.words.sentences.get(kind.index()).map(String::as_str)
     }
-
-    /// The wording of a kind's sentence that `choice` picks among its wordings; always the same one for the same choice.
-    pub fn sentence_for(&self, kind: a2_base::ids::ChronicleKindId, choice: u32) -> Option<&str> {
-        let first = self.sentence(kind)?;
-        let others = self.words.variants.get(kind.index()).map_or(&[][..], Vec::as_slice);
-        let at = usize::try_from(choice).expect("a choice fits") % (1 + others.len());
-        Some(if at == 0 { first } else { others[at - 1].as_str() })
-    }
 }
 
 #[cfg(test)]
@@ -619,7 +607,6 @@ mod tests {
             stakes: vec![1500],
             families: vec!["deaths".into()],
             frames: vec![Frame::Befell],
-            variants: vec![vec!["{who} was lost at {loc}.".into()]],
         } };
         let loaded = TellingPack::from_bytes(&pack.to_bytes()).unwrap();
         assert_eq!(loaded, pack);

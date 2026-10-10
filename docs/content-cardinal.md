@@ -865,8 +865,7 @@ A kind's sentence (`content/rules/telling/`) says what its event records. The ru
   plan by what was planned). A retold template is a plain template of the pack that names its own tokens, and a
   retelling may tell several of them one after the other (a boss's fall, then who did not live to see it); the
   kind's sentence stays the wording for every event the record does not tell more of. Variety is chosen by such
-  features, never by the event's number: a numbered `sentence "kind-2"` is not used, and the shipped pack has
-  none. A company of more than six people is said as four names and a count.
+  features, never by the event's number: a numbered `sentence "kind-2"` is refused as naming no kind. A company of more than six people is said as four names and a count.
 - **Reasons** are the clauses of `reason-*`; a cause that is an earlier event reads as that event's own
   sentence (`reason-cause`), a belief as what it was a belief of (`reason-belief-told`), a promise as its terms
   (`reason-promise`). A wound cites the fight, duel or trap it came of. The sentence says only whom the wounded
