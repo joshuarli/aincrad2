@@ -1091,7 +1091,10 @@ impl World {
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             for pending in std::mem::take(&mut self.parties[id.index()].pending_members){self.finish_wait(pending);self.players[pending.index()].wake_gen+=1;let generation=self.players[pending.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:pending,generation});}}
         self.reschedule_group_episode(player);
-        self.record(Receipt::PartyLeft {leaver:player},self.players[player.index()].body.location);
+        // A party of two or more is left one person at a time; leaving it with one other person or none is its end.
+        // The hunts it had made tell a party that did something together from one that was left as soon as it formed.
+        let came_apart=i32::from(self.parties[id.index()].members.len()<2);
+        self.record(Receipt::PartyLeft {leaver:player,hunts:i32::try_from(self.parties[id.index()].hunts).expect("party hunts fit"),came_apart},self.players[player.index()].body.location);
         let commitments=self.players[player.index()].standing.commitments.clone();
         for cid in commitments {let c=self.standing.commitments[cid.index()].clone();if c.phase==CPhase::Open&&matches!(c.proposal,Proposal::Escort {..})&&self.time>=c.window.start {for (i,o) in c.obligations.iter().enumerate(){if o.who==player&&o.status==OStatus::Pending{self.terminal_obligation(cid,i,OStatus::Broken(BreakReason::LeftEarly));}}}}
     }
@@ -2306,6 +2309,20 @@ mod tests {
         w.time=SimTime(60);let event=w.record(Receipt::Death {who:PlayerId(0),cause:DeathCause::Combatant(Combatant::Monster(MonsterId(0))),danger:None,believed_danger:None},LocationId(0));w.players[0].life=Life::Dead {at:w.time,event};w.players[0].body.hp=0;w.players[0].activity=None;w.players[1].activity=None;let events=w.chronicle.len();
         assert_eq!(w.activate_party_joins(PartyId(0)),vec![PlayerId(2)]);assert_eq!(w.parties[0].leader,PlayerId(1));assert_eq!(w.parties[0].members,vec![PlayerId(1),PlayerId(2)]);assert_eq!(w.players[2].party,Some(PartyId(0)));assert_eq!(w.players[2].last_outcome.as_ref().unwrap().action,Action::Wait {minutes:50});
         let formed=w.chronicle[events..].iter().find(|event|w.content.chronicle_kinds[event.kind.index()].name=="party-formed").unwrap();assert_eq!(formed.actors,vec![PlayerId(1),PlayerId(2)]);w.queue.retain(|(at,_),_|*at>=w.time);w.validate_invariants().unwrap();
+    }
+    // A party that formed and was left again without doing anything is a different story from one that hunted
+    // together, and a leaving that leaves one person alone ended the party where a leaving from three did not.
+    #[test]
+    fn a_party_left_records_the_hunts_it_made_and_whether_the_leaving_ended_it() {
+        let left=|w:&World|{let event=w.chronicle.iter().rev().find(|event|w.content.chronicle_kinds[event.kind.index()].name=="party-left").unwrap();(event.actors.clone(),event.value,event.second)};
+        let mut pair=fixture();pair.join_party(PlayerId(0),PlayerId(1)).unwrap();pair.leave_party(PlayerId(1));
+        assert_eq!(left(&pair),(vec![PlayerId(1)],0,Some(1)),"a pair that never hunted came apart");
+        let mut trio=fixture();trio.join_party(PlayerId(0),PlayerId(1)).unwrap();trio.join_party(PlayerId(0),PlayerId(2)).unwrap();
+        let party=trio.players[0].party.unwrap();trio.parties[party.index()].hunts=3;
+        trio.leave_party(PlayerId(2));
+        assert_eq!(left(&trio),(vec![PlayerId(2)],3,Some(0)),"a party of three carried on, with the hunts it had made");
+        trio.leave_party(PlayerId(1));
+        assert_eq!(left(&trio),(vec![PlayerId(1)],3,Some(1)),"the second leaving left one alone");
     }
     #[test]
     fn departure_of_party_leader_transfers_episode_wake_to_remaining_member() {

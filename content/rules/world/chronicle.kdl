@@ -96,6 +96,8 @@ chronicle "party-formed" {
 chronicle "party-left" {
     significance 100
     actor "leaver"
+    value "hunts" type="number"
+    second "came-apart" type="number"
     decided-by "leaver"
     caused
 }

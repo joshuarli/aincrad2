@@ -954,6 +954,8 @@ macro_rules! native_chronicles {
             }
             PartyLeft("party-left", true, Some("leaver")) {
                 leaver: PlayerId => actor("leaver", Person, false, 0),
+                hunts: i32 => value("hunts", Number, false, 0),
+                came_apart: i32 => second("came-apart", Number, false, 0),
             }
             ProstheticLost("prosthetic-lost", false, None) {
                 wearer: PlayerId => actor("wearer", Person, false, 0),

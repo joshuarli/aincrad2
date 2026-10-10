@@ -22,7 +22,7 @@ sentence "commitment-kept" "{keeper} kept their sworn word{?beneficiaries to {be
 sentence "commitment-broken" "{breaker} broke their word{?wronged to {wronged}} on {promise}: {reasons}." stakes=700 family="promises" frame="answered"
 sentence "friend-added" "{befriender} and {friend} became friends; on this floor, that means someone who watches your back." unsaid="promise" frame="acted"
 sentence "party-formed" "{members} linked HP bars." frame="chose"
-sentence "party-left" "{leaver} walked away from the party: {reasons}." frame="answered"
+sentence "party-left" "{leaver} walked away from the party: {reasons}." unsaid="hunts,came-apart" frame="answered"
 sentence "repair" "{owner} {service} their {piece} at {loc}." frame="chose"
 sentence "quest-taken" "{quester} took on the quest \"{quest}\" at {loc} ({reasons})." frame="chose"
 sentence "quest-completed" "{quester} turned in the quest \"{quest}\" at {loc}{?reward and was given {reward}} ({reasons})." frame="chose"

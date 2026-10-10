@@ -857,7 +857,9 @@ in a raid), the number of `hunts` together and a `loot_cursor` for round-robin l
   action conflicts with their obligations, exceeds their risk tolerance, or
   they've soured on the leader; after leaving, their own action can proceed. A
   party left with fewer than two members dissolves; when the leader leaves, the
-  lowest-ID member leads. Leaving is chronicled (`party-left`).
+  lowest-ID member leads. Leaving is chronicled (`party-left`), with the hunts the party had made
+  (`hunts`) and whether the leaving ended it (`came-apart`: one or none left in the party), so a party
+  left as soon as it formed can be told apart from one that hunted together and then went its ways.
 - **Dungeon company**: native scouting adds the authored
   `dungeon-caution-by-companions` penalty to subjective labyrinth danger: two
   levels alone, one with one companion, none with two or more. Only perceived,
