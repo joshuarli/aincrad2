@@ -1426,6 +1426,16 @@ history, commit on `main` only after the merged tree compiles and its focused te
    the owner would, answers the six questions of §7.3 on the same items before and after, and lists what still
    reads flat or false; its findings feed the next lane's brief. Packets go under `docs/story-reading/<phase>/`.
 5. Carry-forward from P0 (see Checkpoint 1) and the `pending.kdl` burn-down list (128 kinds) are filler for idle lanes.
+7. Taste backlog (arbiter's read of r1 at checkpoint 1; see `docs/STORY-STYLE.md`; assign after P2 merges, since
+   several sit in P2's files): gazette 'Klein found that a day without it had become a day to be got through' ('it'
+   = drink; name it) and 'came to an end after 0 lessons'; 'a raid of 1' (a raid of one is 'X alone'); notable
+   expedition rows say the boss fell twice ('the lord of the floor was brought down: out on the raid against
+   Illfang'); small wonders print '<Name>'s The baker whistles back' (possessive on a title) and a blank 'Day 1 |'
+   before each; Monument rows end with a redundant 'died day 15' tag and 'mourned them' for one person;
+   'accused ... saying what X did: took another person's goods' (name victim and thing from the cause event);
+   wedding lines ('accepting a shared marriage agreement'); the heir/bunk line ('what was theirs ... first call on
+   the bed'); chips with no names ('Raid battle · Victory' x3); the identical Overview paragraph.
+
 6. Own initiatives, to start when lanes are free: battle sheets in the world report judged on real fights; the same
    fold-and-group treatment for the in-run `worldlab history` Monument and Gazette; the wording of sentences that
    Cardinal now checks but that still read stiffly ("broke their word to X on a place in a party").
