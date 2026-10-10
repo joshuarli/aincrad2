@@ -912,7 +912,13 @@ others (career changes, goal adoption, achievement and abandonment, refusals, an
 records explicit evidence that its resolver names and nothing else: a theft records the light-fingered or evil
 nature behind it, a challenge the vanity and the grudge, an affair the temperament for and against and the
 sourest memory of the spouse, a friendship or confidence the sociability and warmest memory, a lent, returned
-or sold book its agreement, a career change the event that put the person in the career left. An act the plan
+or sold book its agreement, a career change the event that put the person in the career left, an offered bribe the
+belief of the deed it would bury, a taken or refused bribe greed for it, the natures that will not sell, what the
+witness remembers of the briber on either side and the sum against the going price on the deed's belief (a
+statement they already hold true cannot be bought), a refused public challenge boldness and the name the
+challenger has with the refuser, and a plan nobody came to the plan the absentee was on instead, set against the
+company they like. These weights are for or against the act the event records, except that those of an answer to
+an offer are for or against taking it up, so a refusal is what weighed negative. An act the plan
 did not choose never inherits the plan, so a kind with no evidence has no reasons. That is what makes
 `worldlab why` possible without a replay. The full scoring of a decision (every career and method candidate,
 proposal and obligation) is regenerated from the observation on demand and stored nowhere (`worldlab trace`).

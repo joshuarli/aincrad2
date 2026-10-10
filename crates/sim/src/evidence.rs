@@ -6,9 +6,9 @@
 //! the memories held of the other person) and records them as the act's own reasons.
 //! Reasons are write-only: nothing decides on them.
 use a2_base::{fixed::mul_div,ids::*};
-use a2_content::runtime::{TraitName,TraitName::*};
-use a2_protocol::{Reason,ReasonRef};
-use crate::World;
+use a2_content::runtime::{FactName,TraitName,TraitName::*};
+use a2_protocol::{BribePurpose,DuelTerms,Reason,ReasonRef};
+use crate::{World,state::FactKey};
 
 /// Which side of a person's memories of another a piece of evidence draws from.
 #[derive(Clone,Copy,PartialEq,Eq,Debug)]
@@ -47,6 +47,64 @@ impl World {
     /// grudge against.
     pub(crate) fn challenge_evidence(&self,challenger:PlayerId,opponent:PlayerId)->Vec<Reason> {
         [self.nature_reason(challenger,Vain),self.memory_reason(challenger,opponent,MemorySign::Sour)].into_iter().flatten().collect()
+    }
+    /// The deed someone believes of another that weighs most on how they take a proposal from them, weighed as
+    /// the answer to a proposal weighs the name it makes: a good name for, a bad one against.
+    fn standing_belief_reason(&self,holder:PlayerId,about:PlayerId)->Option<Reason> {
+        let kind=self.content.runtime.fact(FactName::Deed)?;
+        self.players[holder.index()].beliefs.iter().filter(|belief|belief.key.kind==kind&&belief.key.a==about.0)
+            .filter_map(|belief|{
+                let name=a2_model::renown::name(&self.content,about,[crate::renown::status(belief)]);
+                let weight=i32::try_from(mul_div(i64::from(name.standing),i64::from(self.content.renown.proposal_weight),1000)).expect("a standing weight fits");
+                (weight!=0).then_some((weight,belief.key))
+            })
+            .max_by_key(|(weight,key)|(weight.unsigned_abs(),std::cmp::Reverse(*key)))
+            .map(|(weight,key)|Reason {reference:ReasonRef::Belief(key.into()),weight})
+    }
+    /// What weighed on a public challenge being turned down: boldness, which is for taking it up (a fight to the
+    /// death is put to no one's boldness), and the name the challenger has with them, for or against by what it is.
+    /// Weights are for or against taking the challenge up, so the refusal is what weighed against.
+    pub(crate) fn duel_answer_evidence(&self,refuser:PlayerId,challenger:PlayerId,terms:DuelTerms)->Vec<Reason> {
+        let boldness=if terms==DuelTerms::Death {None} else {self.temperament_reason(refuser,Boldness)};
+        boldness.into_iter().chain(self.standing_belief_reason(refuser,challenger)).collect()
+    }
+    /// What weighed on someone's answer to a bribe, for or against taking it up, so that a refusal is what weighed
+    /// negative. Greed is for it and the selfless and the vain do not sell themselves; what they remember of the
+    /// briber leans each way by its side. Where it buys a silence or a statement about a deed they know of, that
+    /// belief carries the sum against the price (the going price, raised by the good name of whom the deed is
+    /// about), and a statement that is no more than what they already hold cannot be bought.
+    pub(crate) fn bribe_answer_evidence(&self,witness:PlayerId,briber:PlayerId,amount:u32,purpose:&BribePurpose)->Vec<Reason> {
+        let mut reasons:Vec<Reason>=[Selfless,Vain].into_iter().filter_map(|name|self.nature_reason(witness,name)).map(|reason|Reason {weight:-reason.weight,..reason}).collect();
+        reasons.extend(self.temperament_reason(witness,Greed));
+        reasons.extend(self.memory_reason(witness,briber,MemorySign::Warm));
+        reasons.extend(self.memory_reason(witness,briber,MemorySign::Sour));
+        if let BribePurpose::Silence {fact}|BribePurpose::FalseWitness {fact,..}=purpose {
+            let key=FactKey::from(fact);
+            let held=self.knowledge_of(witness,&key);
+            if let (BribePurpose::FalseWitness {value,..},Some(held))=(purpose,&held) && held.value==*value {
+                reasons.push(Reason {reference:ReasonRef::Belief(fact.clone()),weight:-1000});
+            } else if held.is_some() {
+                let regard=self.held_name(witness,PlayerId(fact.a)).standing.max(0);
+                let margin=i64::from(amount)-i64::from(self.content.crime.bribe_price)-i64::from(regard);
+                let weight=i32::try_from(margin.clamp(i64::from(i32::MIN),i64::from(i32::MAX))).expect("a clamped margin fits");
+                if weight!=0 {reasons.push(Reason {reference:ReasonRef::Belief(fact.clone()),weight});}
+            }
+        }
+        reasons
+    }
+    /// Why someone offers a bribe for a silence or a statement: the belief they hold of the deed it concerns.
+    pub(crate) fn bribe_offer_evidence(&self,briber:PlayerId,purpose:&BribePurpose)->Vec<Reason> {
+        let (BribePurpose::Silence {fact}|BribePurpose::FalseWitness {fact,..})=purpose else {return Vec::new();};
+        self.knowledge_of(briber,&FactKey::from(fact)).map(|_|Reason {reference:ReasonRef::Belief(fact.clone()),weight:1000}).into_iter().collect()
+    }
+    /// Why someone did not come to a plan to spend time together: the plan they were on instead, with the reasons
+    /// it was taken up for, against the company they like, which draws toward coming. Weights are for or against
+    /// staying away.
+    pub(crate) fn absence_evidence(&self,absentee:PlayerId)->Vec<Reason> {
+        let plan=self.players[absentee.index()].mind.intention.as_ref().into_iter().flat_map(|intention|intention.reasons.iter().cloned())
+            .filter(|reason|!matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_)));
+        let company=self.temperament_reason(absentee,Sociability).filter(|reason|reason.weight>0).map(|reason|Reason {weight:-reason.weight,..reason});
+        plan.chain(company).collect()
     }
     /// An affair is attraction set against loyalty and the state of the marriage it
     /// breaks: sociability and boldness for it, loyalty against it, the spouse tie.

@@ -29,13 +29,14 @@ impl World {
 
     pub(crate) fn refused_duel(&mut self,id:CommitmentId) {
         let commitment=&self.standing.commitments[id.index()];
-        let Proposal::Duel {public:true,terms,..}=commitment.proposal else {return;};
-        let (challenger,refuser,terms)=(commitment.created_by,commitment.recipient,terms.value());
+        let Proposal::Duel {public:true,terms:duel_terms,..}=commitment.proposal else {return;};
+        let (challenger,refuser,terms)=(commitment.created_by,commitment.recipient,duel_terms.value());
         // Refusal judges the strength the recipient has seen, rather than hidden builds.
         let view=self.observe_view_minding(refuser,self.players[refuser.index()].mind.status());
         let Some(other)=view.here.players.iter().find(|person|person.player==challenger) else {return;};
         if mul_div(i64::from(other.level),1000,i64::from(view.me.level.max(1)))>i64::from(self.content.violence.equal_strength) {return;}
-        self.record(Receipt::DuelRefused {refuser,challenger,terms,promise:id},self.players[refuser.index()].body.location);
+        let evidence=self.duel_answer_evidence(refuser,challenger,duel_terms);
+        self.record_with_evidence(Receipt::DuelRefused {refuser,challenger,terms,promise:id},self.players[refuser.index()].body.location,evidence,None);
     }
 
     pub(crate) fn settle_duel(&mut self,id:CommitmentId) {

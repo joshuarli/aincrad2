@@ -16,7 +16,7 @@ impl Renown {pub fn new(ceiling:i16)->Self {Self {mark:Default::default(),harmed
 pub struct RegistryName {pub person:PlayerId,pub weight:u32,pub standing:i32,pub deed:DeedKindId,pub count:i32}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct RegistryBoard {pub location:LocationId,pub day:u32,pub names:Vec<RegistryName>}
-fn status(belief:&Belief)->BeliefStatus {BeliefStatus {retained_confidence:belief.confidence,evidence:Default::default(),fact:belief.key.into(),value:belief.value,confidence:belief.confidence,source:BeliefSource::Observed,learned:belief.learned,last_confirmed:belief.learned,hops:belief.hops}}
+pub(crate) fn status(belief:&Belief)->BeliefStatus {BeliefStatus {retained_confidence:belief.confidence,evidence:Default::default(),fact:belief.key.into(),value:belief.value,confidence:belief.confidence,source:BeliefSource::Observed,learned:belief.learned,last_confirmed:belief.learned,hops:belief.hops}}
 impl World {
     /// Complete calendar-day fame, retained for dead subjects too. The last sample
     /// follows the current minute; earlier samples are sealed when the clock advances.

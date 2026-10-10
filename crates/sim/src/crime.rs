@@ -241,8 +241,9 @@ impl World {
     }
 
     pub fn bribe_refused(&mut self,promise:CommitmentId) {
-        let commitment=&self.standing.commitments[promise.index()];let Proposal::Bribe {amount,..}=commitment.proposal else {return;};let (briber,witness)=(commitment.created_by,commitment.recipient);
-        let event=self.record_with_causes(Receipt::BribeRefused {briber,witness,promise,amount:i32::try_from(amount).expect("bribe fits")},self.players[witness.index()].body.location,Some(Vec::new()),commitment.receipt.map(cause).into_iter().collect(),None);
+        let commitment=&self.standing.commitments[promise.index()];let Proposal::Bribe {amount,purpose,..}=&commitment.proposal else {return;};let (briber,witness)=(commitment.created_by,commitment.recipient);
+        let evidence=self.bribe_answer_evidence(witness,briber,*amount,purpose);
+        let event=self.record_with_causes(Receipt::BribeRefused {briber,witness,promise,amount:i32::try_from(*amount).expect("bribe fits")},self.players[witness.index()].body.location,Some(evidence),commitment.receipt.map(cause).into_iter().collect(),None);
         self.teach_crime(event,briber,"briber",&[witness]);
     }
     pub fn settle_bribe(&mut self,promise:CommitmentId) {
@@ -256,7 +257,8 @@ impl World {
         if match &purpose {BribePurpose::Vote {group,candidate}=>self.validate_bought_vote(taker,*group,*candidate),BribePurpose::BlindEye {group}=>self.validate_blind_eye(taker,*group,briber),_=>Ok(())}.is_err() {return;}
         self.players[briber.index()].wallet-=amount;self.players[taker.index()].wallet+=amount;
         for index in 0..commitment.obligations.len() {if matches!(commitment.obligations[index].duty,Duty::BePresent|Duty::Pay(_))&&commitment.obligations[index].status==OStatus::Pending {self.terminal_obligation(promise,index,OStatus::Met);}}
-        let event=self.record_with_causes(Receipt::BribeTaken {briber,witness:taker,promise,amount:i32::try_from(amount).expect("bribe fits")},at,Some(Vec::new()),commitment.receipt.map(cause).into_iter().collect(),None);
+        let evidence=self.bribe_answer_evidence(taker,briber,amount,&purpose);
+        let event=self.record_with_causes(Receipt::BribeTaken {briber,witness:taker,promise,amount:i32::try_from(amount).expect("bribe fits")},at,Some(evidence),commitment.receipt.map(cause).into_iter().collect(),None);
         self.teach_crime(event,briber,"briber",&[taker]);
         self.crimes.bribes.push(BribeAgreement {commitment:promise,briber,taker,purpose:purpose.clone(),taken:event,broken:None});
         match purpose {
