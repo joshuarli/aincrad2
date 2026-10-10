@@ -39,9 +39,11 @@ impl World {
     }
 
     /// A theft or robbery comes from a thief's nature: the light-fingered take, and the
-    /// evil take when they are hard up. The nature that is held says why.
-    pub(crate) fn theft_evidence(&self,thief:PlayerId)->Vec<Reason> {
-        self.nature_reason(thief,LightFingered).or_else(||self.nature_reason(thief,Evil)).into_iter().collect()
+    /// evil take when they are hard up. The nature that is held says why. A lift from a person the thief
+    /// weighed also cites the sourest memory they keep of that person, the grudge it may have fallen on.
+    pub(crate) fn theft_evidence(&self,thief:PlayerId,victim:Option<PlayerId>)->Vec<Reason> {
+        let nature=self.nature_reason(thief,LightFingered).or_else(||self.nature_reason(thief,Evil));
+        nature.into_iter().chain(victim.and_then(|victim|self.memory_reason(thief,victim,MemorySign::Sour))).collect()
     }
     /// A public challenge is a proud person's, and it falls on someone they hold a
     /// grudge against.
@@ -162,6 +164,14 @@ mod tests {
         let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=0;
         world.lift(PlayerId(0),PlayerId(1),Bundle {goods:vec![Good::Col {amount:1}]}).unwrap();
         assert!(event_of(&world,"stole").reasons.is_empty());
+    }
+    #[test]
+    fn a_lift_from_someone_the_thief_holds_a_grudge_against_cites_the_sourest_memory() {
+        let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=0;
+        let memories=[30,-200,-80].map(|magnitude|crate::state::Memory {kind:MemoryKindId(0),event:EventId(0),day:0,magnitude,commitment:None}).to_vec();
+        world.players[0].relations=vec![crate::state::Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(1),familiarity:a2_base::Permille::ZERO,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:false,last_contact:0,memories,seen:None,dead:false,occupation:None}];
+        world.lift(PlayerId(0),PlayerId(1),Bundle {goods:vec![Good::Col {amount:1}]}).unwrap();
+        assert_eq!(event_of(&world,"stole").reasons,vec![Reason {reference:ReasonRef::Memory {about:PlayerId(1),slot:1},weight:-200}]);
     }
     fn plan_with_reasons(world:&mut World,person:PlayerId,reasons:Vec<Reason>) {
         world.players[person.index()].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:a2_base::SimTime::ZERO,assumptions:a2_base::FixedVec::new(),utility:0,started:a2_base::SimTime::ZERO,protected_until:a2_base::SimTime::ZERO,failures:0,reasons:reasons.into_iter().collect()}).into();

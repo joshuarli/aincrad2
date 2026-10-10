@@ -1482,6 +1482,7 @@ macro_rules! native_chronicles {
                 victim: Option<PlayerId> => actor_optional("victim", Person, true, 0),
                 thing: Option<ItemId> => item_optional("thing", Item, true, 0),
                 amount: i32 => value("amount", Number, false, 0),
+                grounds: Option<i32> => second_optional("grounds", Number, true, 0),
             }
             Robbed("robbed", true, None) {
                 thief: PlayerId => actor("thief", Person, false, 0),

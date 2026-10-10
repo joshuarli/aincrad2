@@ -259,3 +259,50 @@ fn a_refused_challenge_records_the_name_the_challenger_has_with_the_refuser() {
     assert!(reasons.contains(&Reason {reference:ReasonRef::Trait(boldness),weight:300}),"{reasons:?}");
     assert!(reasons.iter().any(|reason|matches!(&reason.reference,ReasonRef::Belief(fact) if crate::state::FactKey::from(fact)==key&&reason.weight<0)),"a thief's name weighs against taking up their challenge: {reasons:?}");
 }
+#[test]
+fn a_reach_into_a_thin_purse_takes_all_it_holds_and_an_empty_one_is_refused() {
+    let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=0;
+    let (thief,victim)=(PlayerId(0),PlayerId(1));world.players[1].wallet=7;let purse=world.players[0].wallet;
+    world.lift(thief,victim,coins(50)).unwrap();
+    assert_eq!((world.players[0].wallet,world.players[1].wallet),(purse+7,0));
+    assert_eq!(world.crimes.ledger[0].goods,coins(7));assert_eq!(world.chronicle[world.crimes.ledger[0].event.index()].value,7);
+    assert_eq!(world.lift(thief,victim,coins(50)),Err(Failure::InsufficientCol));
+}
+#[test]
+fn a_lift_records_what_weighed_with_the_thief_and_the_leading_ground() {
+    for (ground,weights) in [(1,[1000,0,0,0]),(2,[0,1000,0,0]),(3,[0,0,1000,0]),(4,[0,0,0,1000])] {
+        let mut world=world();let rules=&mut std::sync::Arc::make_mut(&mut world.content).crime;rules.lift_notice=0;
+        [rules.theft_weight_resentment,rules.theft_weight_purse,rules.theft_weight_unnoticed,rules.theft_weight_alone]=weights;
+        // A grudge held against the person is what resentment weighs.
+        let tie=world.players[0].relations.iter().position(|tie|tie.to==PlayerId(1));
+        match tie {Some(slot)=>world.players[0].relations[slot].affinity=a2_base::Signed::new(-600),None=>{
+            let mut sour=crate::state::Relationship {reliability:[0;4],routine_kept:0,routine_broken:0,fights:0,to:PlayerId(1),familiarity:Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(-600),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None};
+            sour.familiarity=Permille::ONE;let at=world.players[0].relations.partition_point(|tie|tie.to<PlayerId(1));world.players[0].relations.insert(at,sour);
+        }}
+        world.lift(PlayerId(0),PlayerId(1),coins(5)).unwrap();
+        let record=&world.crimes.ledger[0];let terms=record.weighed.expect("a lift from a person is weighed");
+        assert_eq!(terms.resentment,600);
+        assert_eq!(world.chronicle[record.event.index()].second,Some(ground),"weights {weights:?}");
+    }
+}
+#[test]
+fn a_store_theft_was_not_weighed_and_names_no_ground() {
+    let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.take_notice=0;
+    let (thief,owner)=(PlayerId(0),PlayerId(1));let home=world.content.dwellings[0].id;let at=world.content.dwellings[0].location;
+    world.dwellings[home.index()].tenants=vec![thief,owner];
+    for person in [thief,owner] {world.players[person.index()].home.dwelling=Some(home);world.players[person.index()].body.location=at;}
+    let kind=world.content.books.first().unwrap().item;let item=world.create_item(kind,owner,crate::ledger::Source::Birth);let goods=Bundle {goods:vec![Good::Item {item}]};
+    world.stow(owner,&goods).unwrap();world.steal(thief,StoreTarget::Home(home),goods).unwrap();
+    let record=&world.crimes.ledger[0];assert!(record.weighed.is_none());assert_eq!(world.chronicle[record.event.index()].second,None);
+}
+#[test]
+fn the_resolver_weighs_a_lift_on_the_sight_the_deciding_thief_had() {
+    let mut world=world();
+    // Company, a grudge and a drawn weapon, so every term of the sight is exercised.
+    let sour=crate::state::Relationship {reliability:[0;4],routine_kept:0,routine_broken:0,fights:0,to:PlayerId(1),familiarity:Permille::ONE,trust:a2_base::Signed::new(-300),affinity:a2_base::Signed::new(-600),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None};
+    world.players[0].relations.retain(|tie|tie.to!=PlayerId(1));let at=world.players[0].relations.partition_point(|tie|tie.to<PlayerId(1));world.players[0].relations.insert(at,sour);
+    let view=world.observe_view_minding(PlayerId(0),world.players[0].mind.status());
+    let other=view.here.players.iter().find(|seen|seen.player==PlayerId(1)).expect("the other person is in sight").clone();
+    assert!(other.weapon.is_some()&&view.here.players.len()>2);
+    assert_eq!(theft::sight(&view,&world.content,&other),world.theft_sight(PlayerId(0),PlayerId(1)));
+}

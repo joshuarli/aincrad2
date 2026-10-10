@@ -147,6 +147,18 @@ owned_section!(CrimePolicyControls => super::CrimePolicy, CrimePolicy {
     #[serde(deserialize_with = "required_option")] selfless_chance: Option<u16> => copy,
     #[serde(deserialize_with = "required_option")] vain_chance: Option<u16> => copy,
     #[serde(deserialize_with = "required_option")] light_fingered_chance: Option<u16> => copy,
+    #[serde(deserialize_with = "required_option")] theft_weight_resentment: Option<u16> => copy,
+    #[serde(deserialize_with = "required_option")] theft_weight_purse: Option<u16> => copy,
+    #[serde(deserialize_with = "required_option")] theft_weight_unnoticed: Option<u16> => copy,
+    #[serde(deserialize_with = "required_option")] theft_weight_alone: Option<u16> => copy,
+    #[serde(deserialize_with = "required_option")] theft_purse_per_level: Option<u16> => copy,
+    #[serde(deserialize_with = "required_option")] theft_purse_kit_share: Option<u16> => copy,
+    #[serde(deserialize_with = "required_option")] theft_purse_scale: Option<u16> => copy,
+    #[serde(deserialize_with = "required_option")] theft_level_edge: Option<u16> => copy,
+    #[serde(deserialize_with = "required_option")] theft_take_share: Option<u16> => copy,
+    #[serde(deserialize_with = "required_option")] theft_need_share: Option<u16> => copy,
+    #[serde(deserialize_with = "required_option")] theft_need_col: Option<u16> => copy,
+    #[serde(deserialize_with = "required_option")] theft_take_cap: Option<u16> => copy,
 });
 
 owned_section!(ViolencePolicyControls => super::ViolencePolicy, ViolencePolicy {

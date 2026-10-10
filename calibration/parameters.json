@@ -6057,7 +6057,127 @@
       "world"
     ],
     "classification": "balance",
+    "key": "controls.world_policy.crime.theft_level_edge",
+    "scope": "world_policy",
+    "units": "authored-policy-units",
+    "validation": "legal ranges and cross-field checks in the profile validation (Calibrator::validate); authored world/battle domain checks at compilation"
+  },
+  {
+    "affected_packs": [
+      "world"
+    ],
+    "classification": "balance",
+    "key": "controls.world_policy.crime.theft_need_col",
+    "scope": "world_policy",
+    "units": "authored-policy-units",
+    "validation": "legal ranges and cross-field checks in the profile validation (Calibrator::validate); authored world/battle domain checks at compilation"
+  },
+  {
+    "affected_packs": [
+      "world"
+    ],
+    "classification": "balance",
+    "key": "controls.world_policy.crime.theft_need_share",
+    "scope": "world_policy",
+    "units": "thousandths",
+    "validation": "legal ranges and cross-field checks in the profile validation (Calibrator::validate); authored world/battle domain checks at compilation"
+  },
+  {
+    "affected_packs": [
+      "world"
+    ],
+    "classification": "balance",
+    "key": "controls.world_policy.crime.theft_purse_kit_share",
+    "scope": "world_policy",
+    "units": "thousandths",
+    "validation": "legal ranges and cross-field checks in the profile validation (Calibrator::validate); authored world/battle domain checks at compilation"
+  },
+  {
+    "affected_packs": [
+      "world"
+    ],
+    "classification": "balance",
+    "key": "controls.world_policy.crime.theft_purse_per_level",
+    "scope": "world_policy",
+    "units": "authored-policy-units",
+    "validation": "legal ranges and cross-field checks in the profile validation (Calibrator::validate); authored world/battle domain checks at compilation"
+  },
+  {
+    "affected_packs": [
+      "world"
+    ],
+    "classification": "balance",
+    "key": "controls.world_policy.crime.theft_purse_scale",
+    "scope": "world_policy",
+    "units": "authored-policy-units",
+    "validation": "legal ranges and cross-field checks in the profile validation (Calibrator::validate); authored world/battle domain checks at compilation"
+  },
+  {
+    "affected_packs": [
+      "world"
+    ],
+    "classification": "balance",
     "key": "controls.world_policy.crime.theft_strain",
+    "scope": "world_policy",
+    "units": "authored-policy-units",
+    "validation": "legal ranges and cross-field checks in the profile validation (Calibrator::validate); authored world/battle domain checks at compilation"
+  },
+  {
+    "affected_packs": [
+      "world"
+    ],
+    "classification": "structural",
+    "key": "controls.world_policy.crime.theft_take_cap",
+    "scope": "world_policy",
+    "units": "authored-policy-units",
+    "validation": "legal ranges and cross-field checks in the profile validation (Calibrator::validate); authored world/battle domain checks at compilation"
+  },
+  {
+    "affected_packs": [
+      "world"
+    ],
+    "classification": "balance",
+    "key": "controls.world_policy.crime.theft_take_share",
+    "scope": "world_policy",
+    "units": "thousandths",
+    "validation": "legal ranges and cross-field checks in the profile validation (Calibrator::validate); authored world/battle domain checks at compilation"
+  },
+  {
+    "affected_packs": [
+      "world"
+    ],
+    "classification": "balance",
+    "key": "controls.world_policy.crime.theft_weight_alone",
+    "scope": "world_policy",
+    "units": "authored-policy-units",
+    "validation": "legal ranges and cross-field checks in the profile validation (Calibrator::validate); authored world/battle domain checks at compilation"
+  },
+  {
+    "affected_packs": [
+      "world"
+    ],
+    "classification": "balance",
+    "key": "controls.world_policy.crime.theft_weight_purse",
+    "scope": "world_policy",
+    "units": "authored-policy-units",
+    "validation": "legal ranges and cross-field checks in the profile validation (Calibrator::validate); authored world/battle domain checks at compilation"
+  },
+  {
+    "affected_packs": [
+      "world"
+    ],
+    "classification": "balance",
+    "key": "controls.world_policy.crime.theft_weight_resentment",
+    "scope": "world_policy",
+    "units": "authored-policy-units",
+    "validation": "legal ranges and cross-field checks in the profile validation (Calibrator::validate); authored world/battle domain checks at compilation"
+  },
+  {
+    "affected_packs": [
+      "world"
+    ],
+    "classification": "balance",
+    "key": "controls.world_policy.crime.theft_weight_unnoticed",
     "scope": "world_policy",
     "units": "authored-policy-units",
     "validation": "legal ranges and cross-field checks in the profile validation (Calibrator::validate); authored world/battle domain checks at compilation"

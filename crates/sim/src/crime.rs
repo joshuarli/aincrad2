@@ -1,6 +1,7 @@
 //! Theft is judged through testimony. Its objective ledger is for the reader alone.
 use a2_base::{ids::*,fixed::{mul_div,mul_div_wide},Permille};
 use a2_content::{runtime::FactName,LocationKind};
+use a2_model::theft::{self,TheftTerms,TheftSight};
 use a2_protocol::{BribePurpose,Bundle,CrimeBoard,CrimePosting,Failure,Good,Mark,Proposal,Reason,ReasonRef,StoreTarget,TheftChoice,TheftTarget,WantedEntry,Window};
 use serde::{Deserialize,Serialize};
 use crate::{World,receipt::Receipt,state::{Belief,CPhase,Duty,FactKey,ItemOwner,OStatus,Source}};
@@ -8,7 +9,9 @@ use crate::{World,receipt::Receipt,state::{Belief,CPhase,Duty,FactKey,ItemOwner,
 #[derive(Clone,Default,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct CrimeState {pub attempted:std::collections::BTreeMap<PlayerId,u32>,pub ledger:Vec<CrimeRecord>,pub accusations:Vec<Accusation>,pub postings:Vec<Posting>,pub bribes:Vec<BribeAgreement>,pub bounties:Vec<Bounty>}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
-pub struct CrimeRecord {pub event:EventId,pub thief:PlayerId,pub victim:Option<PlayerId>,pub target:TheftTarget,pub goods:Bundle,pub witnesses:Vec<PlayerId>,pub recognised:Vec<(PlayerId,ItemId)>}
+pub struct CrimeRecord {pub event:EventId,pub thief:PlayerId,pub victim:Option<PlayerId>,pub target:TheftTarget,pub goods:Bundle,pub witnesses:Vec<PlayerId>,pub recognised:Vec<(PlayerId,ItemId)>,
+    /// What the thief weighed in choosing this person, when the take was a lift from a person.
+    pub weighed:Option<TheftTerms>}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct Accusation {pub event:EventId,pub accuser:PlayerId,pub person:PlayerId,pub fact:FactKey,pub weight:u32,pub location:LocationId,pub withdrawn:Option<EventId>}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
@@ -74,18 +77,18 @@ impl World {
         }).map(|person|person.id).collect()
     }
     fn record_theft(&mut self,id:PlayerId,target:TheftTarget,goods:Bundle,witnesses:Vec<PlayerId>,robbery:bool) {
-        self.record_theft_caused(id,target,goods,witnesses,robbery,None);
+        self.record_theft_caused(id,target,goods,witnesses,robbery,None,None);
     }
-    fn record_theft_caused(&mut self,id:PlayerId,target:TheftTarget,goods:Bundle,witnesses:Vec<PlayerId>,robbery:bool,original:Option<EventId>) {
+    fn record_theft_caused(&mut self,id:PlayerId,target:TheftTarget,goods:Bundle,witnesses:Vec<PlayerId>,robbery:bool,original:Option<EventId>,weighed:Option<theft::Weighing>) {
         let at=self.players[id.index()].body.location;
         let victim=match target {TheftTarget::Person(person)=>Some(person),TheftTarget::Home(home)=>self.dwellings[home.index()].tenants.first().copied(),TheftTarget::Group(group)=>self.groups[group.index()].leader};
-        let receipt=if robbery {Receipt::Robbed {thief:id,victim:victim.expect("robbery victim"),thing:piece(&goods),amount:i32::try_from(col(&goods)).expect("validated col")}} else {Receipt::Stole {thief:id,victim,thing:piece(&goods),amount:i32::try_from(col(&goods)).expect("validated col")}};
+        let receipt=if robbery {Receipt::Robbed {thief:id,victim:victim.expect("robbery victim"),thing:piece(&goods),amount:i32::try_from(col(&goods)).expect("validated col")}} else {Receipt::Stole {thief:id,victim,thing:piece(&goods),amount:i32::try_from(col(&goods)).expect("validated col"),grounds:weighed.and_then(|weighing|weighing.leading_ground(&self.content)).map(theft::Ground::code)}};
         // A kept-back entrusted piece is told through the broken word that led to it; any other theft through the nature that drove it.
-        let evidence=if original.is_some() {Vec::new()} else {self.theft_evidence(id)};
+        let evidence=if original.is_some() {Vec::new()} else {self.theft_evidence(id,weighed.and(victim))};
         let event=self.record_with_causes(receipt,at,Some(evidence),original.map(cause).into_iter().collect(),None);
         self.note_crime_attempt(id);
         let group=if let TheftTarget::Group(group)=target {Some(group)}else{None};
-        self.crimes.ledger.push(CrimeRecord {event,thief:id,victim,target,goods:goods.clone(),witnesses:witnesses.clone(),recognised:Vec::new()});
+        self.crimes.ledger.push(CrimeRecord {event,thief:id,victim,target,goods:goods.clone(),witnesses:witnesses.clone(),recognised:Vec::new(),weighed:weighed.map(|weighing|weighing.terms)});
         let mut known=witnesses.clone();known.push(id);known.sort();known.dedup();self.teach_crime(event,id,if robbery {"robber"}else{"thief"},&known);
         for witness in witnesses {self.record_with_causes(Receipt::CaughtStealing {thief:id,witness,thing:piece(&goods)},at,Some(Vec::new()),vec![cause(event)],None);}
         if let Some(group)=group {self.record_group_theft(group,id,&goods,event);}
@@ -95,7 +98,7 @@ impl World {
     // still held. Its lender learns the failed word, not the hidden custody.
     pub(crate) fn kept_entrusted_item(&mut self,keeper:PlayerId,lender:PlayerId,item:ItemId,broken:EventId) {
         if self.items[item.index()].owner!=ItemOwner::Player(keeper) {return;}
-        self.record_theft_caused(keeper,TheftTarget::Person(lender),Bundle {goods:vec![Good::Item {item}]},Vec::new(),false,Some(broken));
+        self.record_theft_caused(keeper,TheftTarget::Person(lender),Bundle {goods:vec![Good::Item {item}]},Vec::new(),false,Some(broken),None);
     }
 
 
@@ -111,10 +114,34 @@ impl World {
         if let Some(item)=actor.unique_items.iter().copied().find(|item|self.items[item.index()].kind==kind&&actor.weapon!=Some(*item)&&!actor.armor.contains(*item)) {self.npc_sale_item_price(person,item)}else{self.vendor_payment(person,u32::from(self.content.items[kind.index()].sell_price))}
     }
 
+    /// What the thief had before them when they chose this person: the same sight a deciding thief
+    /// takes of someone standing by, built from the thief's own perception of the place.
+    fn theft_sight(&self,thief:PlayerId,from:PlayerId)->TheftSight {
+        let person=&self.players[thief.index()];let other=&self.players[from.index()];
+        let tie=person.relations.binary_search_by_key(&from,|tie|tie.to).ok().map(|slot|&person.relations[slot]);
+        TheftSight {
+            thief_level:person.body.level,thief_col:person.wallet,
+            victim_level:other.body.level,
+            victim_kit_price:other.weapon.map_or(0,|item|u32::from(self.content.items[self.items[item.index()].kind.index()].sell_price)),
+            bystanders:u32::try_from(self.attended_players(person).into_iter().filter(|seen|*seen!=from).count()).expect("company fits"),
+            affinity:tie.map_or(0,|tie|tie.affinity.get()),trust:tie.map_or(0,|tie|tie.trust.get()),
+        }
+    }
+    /// A hand in a purse comes out with at most what the purse holds: a reach for more than a person
+    /// carries takes all of it. A person with nothing to take is still refused.
+    fn reach_into_purse(&self,from:PlayerId,goods:Bundle)->Bundle {
+        let held=self.players[from.index()].wallet;
+        match goods.goods.as_slice() {
+            [Good::Col {amount}] if *amount>held&&held>0=>Bundle {goods:vec![Good::Col {amount:held}]},
+            _=>goods,
+        }
+    }
     pub fn lift(&mut self,id:PlayerId,from:PlayerId,goods:Bundle)->Result<(),Failure> {
         self.crime_pair(id,from)?;
         let witnesses=self.theft_witnesses(id,self.content.crime.lift_notice);
-        self.steal_person_goods(id,from,&goods)?;self.record_theft(id,TheftTarget::Person(from),goods,witnesses,false);Ok(())
+        let weighed=theft::weigh(&self.content,&self.theft_sight(id,from));
+        let goods=self.reach_into_purse(from,goods);
+        self.steal_person_goods(id,from,&goods)?;self.record_theft_caused(id,TheftTarget::Person(from),goods,witnesses,false,None,Some(weighed));Ok(())
     }
     pub fn steal(&mut self,id:PlayerId,target:StoreTarget,goods:Bundle)->Result<(),Failure> {
         let target=match target {StoreTarget::Home(home)=>TheftTarget::Home(home),StoreTarget::Group(group)=>TheftTarget::Group(group)};
@@ -403,8 +430,7 @@ impl World {
         };
         let mut thefts=Vec::new();
         for other in self.attended_players(person) {if other==id||!self.players[other.index()].is_alive() {continue;}
-            // The request names an amount, never the hidden contents of another purse.
-            if self.content.crime.theft_col>0 {thefts.push(TheftChoice {target:TheftTarget::Person(other),goods:Bundle {goods:vec![Good::Col {amount:u32::from(self.content.crime.theft_col)}]}});}
+            // A purse is never listed: nobody can see what another person carries, and how much to reach for is the thief's own reckoning.
             if let Some(item)=self.players[other.index()].weapon {thefts.push(TheftChoice {target:TheftTarget::Person(other),goods:Bundle {goods:vec![Good::Item {item}]}});}
         }
         for (raw,home) in self.dwellings.iter().enumerate() {
