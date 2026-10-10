@@ -1111,8 +1111,10 @@ impl<'p> Battle<'p> {
                 let worn = state.prosthetic.filter(|_| state.condition != Condition::Gone);
                 if topmost && (state.condition == Condition::Gone || worn.is_some()) { injuries.push(Injury {id:state.injury.expect("structural injury has identity"),origin:state.origin,origin_event:state.origin_event,bled:0,condition:state.condition,damage:state.damage,detached:state.detached,care:0, part: PartId(part as u8), wound: None, severity: 3, permanent: true, treated: state.bound, prosthetic: worn }); }
             }
+            // A hurt part is carried out as its own injury, unless it already went out above: a
+            // struck made part is the loss it stands for, with the blow on it, and one injury.
             for (part,state) in actor.parts.iter().enumerate() {
-                if state.condition!=Condition::Gone&&(state.condition!=Condition::Sound||state.damage>0)&&let Some(id)=state.injury {injuries.push(Injury {id,origin:state.origin,origin_event:state.origin_event,bled:0,part:PartId(part as u8),condition:state.condition,damage:state.damage,detached:false,care:0,wound:None,severity:1,permanent:false,treated:true,prosthetic:None});}
+                if state.condition!=Condition::Gone&&(state.condition!=Condition::Sound||state.damage>0)&&let Some(id)=state.injury&&!injuries.iter().any(|known|known.id==id) {injuries.push(Injury {id,origin:state.origin,origin_event:state.origin_event,bled:0,part:PartId(part as u8),condition:state.condition,damage:state.damage,detached:false,care:0,wound:None,severity:1,permanent:false,treated:true,prosthetic:None});}
             }
             injuries.sort();
             let vitality = actor.gauges[pack.core.vitality.index()].cur;

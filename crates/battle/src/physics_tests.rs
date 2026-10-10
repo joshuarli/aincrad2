@@ -34,6 +34,23 @@ fn context(battle:&Battle<'_>) -> Ctx {
     Ctx {source_part:None,offense:None,owner:None,actor:0,ability:None,via:None,aim:None,part:None,contact:None,cause:battle.st.root,depth:0,counter:0,quality:1000}
 }
 
+/// A made part that took a blow and stayed on comes out of the fight once, as the loss it
+/// stands for with the blow on it; carried out a second time as a hurt part, the world would
+/// hold the one injury twice.
+#[test]
+fn a_struck_made_part_is_carried_out_as_one_injury() {
+    let mut pack=pack();
+    pack.prosthetics=vec![ProstheticDef {name:"peg".into(),part_tags:vec![TagId(0)],capacities:Vec::new(),integrity:1000,mirrors:None}];
+    let mut setup=setup();setup.limits.max_ticks=2;
+    setup.combatants[0].injuries=vec![Injury {id:InjuryInstanceId(0),origin:None,origin_event:None,bled:0,condition:crate::record::Condition::Gone,damage:0,detached:false,care:0,part:PartId(0),wound:None,severity:3,permanent:true,treated:true,prosthetic:Some(ProstheticId(0))}];
+    setup.combatants[0].next_injury=1;
+    let mut battle=Battle::new(&pack,&setup,crate::Recorder::Off);
+    battle.st.actors[0].parts[0].damage=5;
+    let outcome=battle.run(&mut crate::Doctrine::new(&pack));
+    let carried:Vec<_>=outcome.carryover[0].injuries.iter().map(|injury|(injury.id,injury.prosthetic,injury.damage)).collect();
+    assert_eq!(carried,[(InjuryInstanceId(0),Some(ProstheticId(0)),5)],"once, still worn, with the blow it took");
+}
+
 #[test]
 fn equipment_that_cannot_be_worn_is_refused_naming_the_actor_the_piece_and_why() {
     let pack=pack();
