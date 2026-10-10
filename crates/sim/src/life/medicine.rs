@@ -716,7 +716,14 @@ impl World {
         let rules=&self.content.medicine;
         for player in &self.players {
             let carry=&player.fighting;
-            if player.fighting.injuries.iter().enumerate().any(|(i,wound)|wound.id.0>=player.fighting.next_injury||player.fighting.injuries[..i].iter().any(|known|known.id==wound.id)||wound.blood_checked>self.time||wound.origin.is_some_and(|origin|match origin.source {crate::bridge::WorldDamageSource::Player(id)=>id.index()>=self.players.len(),crate::bridge::WorldDamageSource::Boss(id)=>id.index()>=self.bosses.len(),crate::bridge::WorldDamageSource::Monster {monster,..}=>monster.index()>=self.content.monsters.len(),_=>false})) {return Err("persistent injury identity or origin violated".into());}
+            for (i,wound) in player.fighting.injuries.iter().enumerate() {
+                let failed=if wound.id.0>=player.fighting.next_injury {Some(format!("is not below the next injury id {}",player.fighting.next_injury))}
+                    else if player.fighting.injuries[..i].iter().any(|known|known.id==wound.id) {Some("is held twice".to_string())}
+                    else if wound.blood_checked>self.time {Some(format!("had its bleeding checked at minute {}, after now",wound.blood_checked.0))}
+                    else if wound.origin.is_some_and(|origin|match origin.source {crate::bridge::WorldDamageSource::Player(id)=>id.index()>=self.players.len(),crate::bridge::WorldDamageSource::Boss(id)=>id.index()>=self.bosses.len(),crate::bridge::WorldDamageSource::Monster {monster,..}=>monster.index()>=self.content.monsters.len(),_=>false}) {Some(format!("names an unknown origin {:?}",wound.origin))}
+                    else {None};
+                if let Some(failed)=failed {return Err(format!("persistent injury identity or origin violated: {} ({})'s injury {} {failed}",self.player_name(player.id),player.id.0,wound.id.0));}
+            }
             // The admitted maximum reads injury care and made parts, so validate those
             // references before building the retained body's physiology.
             let body=self.battle.bridge.as_ref().map(|bridge|&self.battle.bodies[self.battle.species[bridge.player_species.index()].body.index()]);
