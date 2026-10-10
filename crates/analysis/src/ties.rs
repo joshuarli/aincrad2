@@ -719,7 +719,9 @@ mod tests {
         let (n0,n1)=(crate::history::player_name(&world,&content,PlayerId(0)).to_owned(),crate::history::player_name(&world,&content,PlayerId(1)).to_owned());
         let ground=content.locations[0].name.clone();
         let said=teller.row(company).text;
-        assert!(said.starts_with(&format!("{} and {} hunted at {ground} 4 times and won 12 fights.",n0,n1)),"{said}");
+        // A company's best fact comes first: the marriage, then what they did together.
+        assert!(said.starts_with(&format!("{} and {} married on day {}.",n0,n1,SimTime(4000).day())),"{said}");
+        assert!(said.contains(&format!("{} and {} hunted at {ground} 4 times and won 12 fights.",n0,n1)),"{said}");
         assert!(said.contains(&format!("{} steadied {} 3 times, and {} steadied {} once.",n0,n1,n1,n0)),"{said}");
         assert!(said.contains("They kept 2 dates.")&&said.contains(&format!("{} and {} married on day {}.",n0,n1,SimTime(4000).day())),"{said}");
         assert!(said.contains(&format!("Each named the other heir, {} on day {} and {} on day {}.",n0,SimTime(4100).day(),n1,SimTime(4200).day())),"{said}");
