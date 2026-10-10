@@ -1,8 +1,8 @@
 pack "telling"
 
-// A tie told: the one act it turned on, said first and with its day, and a repeat of it said once. A friend
-// over a record that says otherwise is said to be so.
-template "tie-repeats" { text " It happened {times}, the last on day {last}." }
+// A tie told: the one act it turned on, said first and with its day, and its deed where the record names it. A marriage
+// is told as a course: the wedding and then what became of it. A friend over a record that says otherwise is said to be
+// so, and of one person only once.
 template "tie-times" { text "{count} times" }
 template "tie-times-twice" { text "twice" }
 template "tie-times-thrice" { text "three times" }
@@ -20,7 +20,13 @@ template "tie-act-bought-knowledge-from" { text "They bought knowledge from {oth
 template "tie-act-kept-word-to" { text "They kept their word to {other}, day {day}." }
 template "tie-act-word-kept-by" { text "{other} kept their word to them, day {day}." }
 template "tie-act-broke-word-to" { text "They broke faith with {other}, day {day}." }
+template "tie-act-broke-word-to-over" { text "On day {day}, they broke their word to {other} over {deed}." }
+template "tie-act-broke-word-to-often" { text "They broke their word to {other} {broken}; the first, on day {day}, was over {deed}." }
+template "tie-act-broke-word-to-after-keeping" { text "They kept their word to {other} {kept} and broke it {broken}; the first break, on day {day}, was over {deed}." }
 template "tie-act-word-broken-by" { text "{other} broke faith with them, day {day}." }
+template "tie-act-broke-word-by-over" { text "On day {day}, {other} broke their word to them over {deed}." }
+template "tie-act-broke-word-by-often" { text "{other} broke their word to them {broken}; the first, on day {day}, was over {deed}." }
+template "tie-act-broke-word-by-after-keeping" { text "{other} kept their word to them {kept} and broke it {broken}; the first break, on day {day}, was over {deed}." }
 template "tie-act-turned-away" { text "They turned {other} away, day {day}." }
 template "tie-act-turned-away-by" { text "{other} turned them away, day {day}." }
 template "tie-act-moved-in-with" { text "They took a room with {other}, day {day}." }
@@ -40,11 +46,30 @@ template "tie-act-steadied" { text "They put heart back into {other}, day {day}.
 template "tie-act-steadied-by" { text "{other} put heart back into them, day {day}." }
 template "tie-act-kept-company" { text "They kept company with {other}, day {day}." }
 template "tie-act-taught" { text "They taught {other} a recipe, day {day}." }
+template "tie-act-taught-recipe" { text "They taught {other} to make {recipe}, day {day}." }
+template "tie-act-taught-by-recipe" { text "{other} taught them to make {recipe}, day {day}." }
 template "tie-act-taught-by" { text "{other} taught them a recipe, day {day}." }
 template "tie-act-named-heir" { text "They named {other} their heir, day {day}." }
 template "tie-act-named-heir-by" { text "{other} named them heir, day {day}." }
 template "tie-act-inherited-from" { text "They were left {other}'s home, day {day}." }
+template "tie-act-dueled" { text "They fought a duel with {other}, day {day}." }
+template "tie-act-killed" { text "They killed {other}, day {day}." }
+template "tie-act-killed-by" { text "{other} killed them, day {day}." }
 template "tie-act-left-to" { text "They left {other} their home, day {day}." }
+
+// What became of a marriage, told after the wedding in the order it happened; "the same day" where it was the wedding day.
+template "tie-marriage-widowed" { text "{other} died on day {day}, and they were widowed." }
+template "tie-marriage-widowed-same-day" { text "{other} died the same day, and they were widowed." }
+template "tie-marriage-left-widowed" { text "They died on day {day}, leaving {other} widowed." }
+template "tie-marriage-left-widowed-same-day" { text "They died the same day, leaving {other} widowed." }
+template "tie-marriage-separated" { text "They ended the marriage on day {day}." }
+template "tie-marriage-separated-same-day" { text "They ended the marriage the same day." }
+template "tie-marriage-separated-by" { text "{other} ended the marriage on day {day}." }
+template "tie-marriage-separated-by-same-day" { text "{other} ended the marriage the same day." }
+template "tie-marriage-unfaithful" { text "They broke the vow with {lover}, day {day}." }
+template "tie-marriage-unfaithful-same-day" { text "They broke the vow with {lover} the same day." }
+template "tie-marriage-betrayed" { text "{other} broke the vow with {lover}, day {day}." }
+template "tie-marriage-betrayed-same-day" { text "{other} broke the vow with {lover} the same day." }
 
 // The legend of the drawing of a person's ties, and what is said of the people they knew less well.
 template "tie-sort-warm" { text "friendship, care and company" }

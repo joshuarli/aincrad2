@@ -44,7 +44,7 @@ pub fn acquaintances(world:&World,from:PlayerId)->usize {standings(world,from).i
 
 /// One kind of thing that passed between two people, as the one whose tie it is lived it.
 #[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord)]
-pub enum Bond {Befriended,HuntedWith,SavedBy,Saved,LeftBehindBy,LeftBehind,Traded,SoldKnowledgeTo,BoughtKnowledgeFrom,KeptWordTo,WordKeptBy,BrokeWordTo,WordBrokenBy,TurnedAway,TurnedAwayBy,MovedInWith,JoinedBy,MovedOutOn,LeftBy,Mourned,MournedBy,Tended,TendedBy,MisledBy,Misled,KeptCompany,Taught,TaughtBy,NamedHeir,NamedHeirBy,InheritedFrom,LeftTo,Wed,Intimate,DateKept,Steadied,SteadiedBy}
+pub enum Bond {Befriended,HuntedWith,SavedBy,Saved,LeftBehindBy,LeftBehind,Traded,SoldKnowledgeTo,BoughtKnowledgeFrom,KeptWordTo,WordKeptBy,BrokeWordTo,WordBrokenBy,TurnedAway,TurnedAwayBy,MovedInWith,JoinedBy,MovedOutOn,LeftBy,Mourned,MournedBy,Tended,TendedBy,MisledBy,Misled,KeptCompany,Taught,TaughtBy,NamedHeir,NamedHeirBy,InheritedFrom,LeftTo,Wed,Intimate,DateKept,Steadied,SteadiedBy,Widowed,LeftWidowed,Separated,SeparatedBy,Unfaithful,Betrayed,Dueled,Killed,KilledBy}
 /// What sort of tie a bond makes, for a drawing that tells sorts apart.
 #[derive(Clone,Copy,Debug,PartialEq,Eq,PartialOrd,Ord)]
 pub enum Sort {Warm,Party,House,Trade,Harm,Loss}
@@ -62,12 +62,13 @@ impl Bond {
             Self::MisledBy=>"misled-by",Self::Misled=>"misled",Self::KeptCompany=>"kept-company",Self::Taught=>"taught",Self::TaughtBy=>"taught-by",Self::NamedHeir=>"named-heir",
             Self::NamedHeirBy=>"named-heir-by",Self::InheritedFrom=>"inherited-from",Self::LeftTo=>"left-to",
             Self::Wed=>"wed",Self::Intimate=>"intimate",Self::DateKept=>"date-kept",Self::Steadied=>"steadied",Self::SteadiedBy=>"steadied-by",
+            Self::Widowed=>"widowed",Self::LeftWidowed=>"left-widowed",Self::Separated=>"separated",Self::SeparatedBy=>"separated-by",Self::Unfaithful=>"unfaithful",Self::Betrayed=>"betrayed",Self::Dueled=>"dueled",Self::Killed=>"killed",Self::KilledBy=>"killed-by",
         }
     }
     /// The same act as the other party lived it: every act is seen from either side.
     pub fn mirror(self)->Bond {
         match self {
-            Self::Befriended|Self::HuntedWith|Self::Traded|Self::KeptCompany|Self::Wed|Self::Intimate|Self::DateKept=>self,
+            Self::Befriended|Self::HuntedWith|Self::Traded|Self::KeptCompany|Self::Wed|Self::Intimate|Self::DateKept|Self::Dueled=>self,
             Self::SavedBy=>Self::Saved,Self::Saved=>Self::SavedBy,Self::LeftBehindBy=>Self::LeftBehind,Self::LeftBehind=>Self::LeftBehindBy,
             Self::SoldKnowledgeTo=>Self::BoughtKnowledgeFrom,Self::BoughtKnowledgeFrom=>Self::SoldKnowledgeTo,Self::KeptWordTo=>Self::WordKeptBy,Self::WordKeptBy=>Self::KeptWordTo,
             Self::BrokeWordTo=>Self::WordBrokenBy,Self::WordBrokenBy=>Self::BrokeWordTo,Self::TurnedAway=>Self::TurnedAwayBy,Self::TurnedAwayBy=>Self::TurnedAway,
@@ -75,21 +76,23 @@ impl Bond {
             Self::Tended=>Self::TendedBy,Self::TendedBy=>Self::Tended,Self::MisledBy=>Self::Misled,Self::Misled=>Self::MisledBy,Self::Taught=>Self::TaughtBy,Self::TaughtBy=>Self::Taught,
             Self::NamedHeir=>Self::NamedHeirBy,Self::NamedHeirBy=>Self::NamedHeir,Self::InheritedFrom=>Self::LeftTo,Self::LeftTo=>Self::InheritedFrom,
             Self::Steadied=>Self::SteadiedBy,Self::SteadiedBy=>Self::Steadied,
+            Self::Widowed=>Self::LeftWidowed,Self::LeftWidowed=>Self::Widowed,Self::Separated=>Self::SeparatedBy,Self::SeparatedBy=>Self::Separated,
+            Self::Unfaithful=>Self::Betrayed,Self::Betrayed=>Self::Unfaithful,Self::Killed=>Self::KilledBy,Self::KilledBy=>Self::Killed,
         }
     }
     /// Whether the other person did this to the one whose tie it is. Acts that are shared are neither.
     pub fn received(self)->Option<bool> {
         match self {
-            Self::SavedBy|Self::LeftBehindBy|Self::WordKeptBy|Self::WordBrokenBy|Self::TurnedAwayBy|Self::JoinedBy|Self::LeftBy|Self::MournedBy|Self::TendedBy|Self::MisledBy|Self::TaughtBy|Self::NamedHeirBy|Self::BoughtKnowledgeFrom|Self::InheritedFrom|Self::SteadiedBy=>Some(true),
-            Self::Saved|Self::LeftBehind|Self::KeptWordTo|Self::BrokeWordTo|Self::TurnedAway|Self::MovedInWith|Self::MovedOutOn|Self::Mourned|Self::Tended|Self::Misled|Self::Taught|Self::NamedHeir|Self::SoldKnowledgeTo|Self::LeftTo|Self::Steadied=>Some(false),
-            Self::Befriended|Self::HuntedWith|Self::Traded|Self::KeptCompany|Self::Wed|Self::Intimate|Self::DateKept=>None,
+            Self::SavedBy|Self::LeftBehindBy|Self::WordKeptBy|Self::WordBrokenBy|Self::TurnedAwayBy|Self::JoinedBy|Self::LeftBy|Self::MournedBy|Self::TendedBy|Self::MisledBy|Self::TaughtBy|Self::NamedHeirBy|Self::BoughtKnowledgeFrom|Self::InheritedFrom|Self::SteadiedBy|Self::LeftWidowed|Self::SeparatedBy|Self::Betrayed|Self::KilledBy=>Some(true),
+            Self::Saved|Self::LeftBehind|Self::KeptWordTo|Self::BrokeWordTo|Self::TurnedAway|Self::MovedInWith|Self::MovedOutOn|Self::Mourned|Self::Tended|Self::Misled|Self::Taught|Self::NamedHeir|Self::SoldKnowledgeTo|Self::LeftTo|Self::Steadied|Self::Widowed|Self::Separated|Self::Unfaithful|Self::Killed=>Some(false),
+            Self::Befriended|Self::HuntedWith|Self::Traded|Self::KeptCompany|Self::Wed|Self::Intimate|Self::DateKept|Self::Dueled=>None,
         }
     }
     pub fn valence(self)->Valence {
         match self {
             Self::Befriended|Self::SavedBy|Self::Saved|Self::KeptWordTo|Self::WordKeptBy|Self::Tended|Self::TendedBy|Self::KeptCompany|Self::Taught|Self::TaughtBy|Self::NamedHeir|Self::NamedHeirBy|Self::InheritedFrom|Self::LeftTo|Self::Wed|Self::Intimate|Self::DateKept|Self::Steadied|Self::SteadiedBy=>Valence::Warm,
             // A proposal turned down is how a crowded world says no, and is no harm to a tie: faith broken, abandonment and lies are.
-            Self::LeftBehindBy|Self::LeftBehind|Self::BrokeWordTo|Self::WordBrokenBy=>Valence::Harm,
+            Self::LeftBehindBy|Self::LeftBehind|Self::BrokeWordTo|Self::WordBrokenBy|Self::Unfaithful|Self::Betrayed|Self::Dueled|Self::Killed|Self::KilledBy=>Valence::Harm,
             _=>Valence::Neutral,
         }
     }
@@ -99,8 +102,8 @@ impl Bond {
             Self::HuntedWith=>Sort::Party,
             Self::MovedInWith|Self::JoinedBy|Self::MovedOutOn|Self::LeftBy=>Sort::House,
             Self::Traded|Self::SoldKnowledgeTo|Self::BoughtKnowledgeFrom|Self::KeptWordTo|Self::WordKeptBy|Self::MisledBy|Self::Misled=>Sort::Trade,
-            Self::LeftBehindBy|Self::LeftBehind|Self::BrokeWordTo|Self::WordBrokenBy|Self::TurnedAway|Self::TurnedAwayBy=>Sort::Harm,
-            Self::Mourned|Self::MournedBy|Self::NamedHeir|Self::NamedHeirBy|Self::InheritedFrom|Self::LeftTo=>Sort::Loss,
+            Self::LeftBehindBy|Self::LeftBehind|Self::BrokeWordTo|Self::WordBrokenBy|Self::TurnedAway|Self::TurnedAwayBy|Self::Separated|Self::SeparatedBy|Self::Unfaithful|Self::Betrayed|Self::Dueled|Self::Killed|Self::KilledBy=>Sort::Harm,
+            Self::Mourned|Self::MournedBy|Self::NamedHeir|Self::NamedHeirBy|Self::InheritedFrom|Self::LeftTo|Self::Widowed|Self::LeftWidowed=>Sort::Loss,
         }
     }
 }
@@ -184,6 +187,13 @@ impl Ties {
                 ChronicleName::HeirNamed=>both(Bond::NamedHeir,Bond::NamedHeirBy),
                 ChronicleName::HomeInherited=>both(Bond::InheritedFrom,Bond::LeftTo),
                 ChronicleName::Wedding=>both(Bond::Wed,Bond::Wed),
+                // The survivor is recorded before the one who died, and whoever ended a marriage before the spouse.
+                ChronicleName::Widowed=>both(Bond::Widowed,Bond::LeftWidowed),
+                ChronicleName::Separated=>both(Bond::Separated,Bond::SeparatedBy),
+                // The vow is broken against the spouse of the unfaithful one, who is not among the event's actors: the marriage names them.
+                ChronicleName::FidelityBreached=>if let Some(spouse)=world.marriages.iter().find(|bond|i64::from(bond.id.0)==i64::from(event.value)).and_then(|bond|bond.other(first)) {note(first,spouse,Bond::Unfaithful,event.id,significance);note(spouse,first,Bond::Betrayed,event.id,significance);},
+                ChronicleName::Duel=>if let Some(&opponent)=others.first() {note(first,opponent,Bond::Dueled,event.id,significance);note(opponent,first,Bond::Dueled,event.id,significance);},
+                ChronicleName::KilledPlayer=>both(Bond::Killed,Bond::KilledBy),
                 ChronicleName::IntimacyShared=>both(Bond::Intimate,Bond::Intimate),
                 ChronicleName::DateKept=>both(Bond::DateKept,Bond::DateKept),
                 // Whoever put heart back into a companion steadied them; the companion was steadied by them.
