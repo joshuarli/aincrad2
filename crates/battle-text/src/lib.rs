@@ -11,6 +11,9 @@ pub mod bounds;
 pub mod dossier;
 pub mod explain;
 mod explanation_templates;
+pub mod lint;
+#[cfg(test)]
+mod lint_tests;
 pub mod mention;
 mod naming;
 pub mod narrate;

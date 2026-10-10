@@ -30,6 +30,10 @@ Commands:
   coverage <SCENARIO> [--seeds <A..B>]
       Narrate a seed range and report what told which events, and what never spoke. The range
       is inclusive and defaults to the scenario's own.
+  measure [SCENARIO...] [--seeds <A..B>] [--detail]
+      How the narration of each scenario reads over a seed range: prose rows per fight, the share of
+      the commonest sentence shape, gauge-only sentences and what the narration lint finds. With no
+      scenario, the standard set. --seeds defaults to 1..20; --detail lists the findings.
   explain <SCENARIO> --event <EVENT> [--seed <SEED>] [--cell <CELL>]
       Show an event, everything it caused, and the recorded calculation behind each step.
       --seed defaults to 1, --cell to 0.
@@ -67,7 +71,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS: [&str; 12] = ["run", "digests", "sweep", "narrate", "coverage", "explain", "html", "trace-diff", "bench", "tournament", "check", "audit"];
+const COMMANDS: [&str; 13] = ["run", "digests", "sweep", "narrate", "coverage", "measure", "explain", "html", "trace-diff", "bench", "tournament", "check", "audit"];
 
 struct Cli {
     sources: Sources,
@@ -81,6 +85,7 @@ enum Cmd {
     Sweep { scenario: String, seeds: Option<String>, json: bool },
     Narrate { scenario: String, seed: u64, tier: String, viewpoint: String, explain: bool, cell: usize },
     Coverage { scenario: String, seeds: Option<String> },
+    Measure { scenarios: Vec<String>, seeds: Option<String>, detail: bool },
     Explain { scenario: String, seed: u64, event: u32, cell: usize },
     Html { scenario: String, seed: u64, viewpoint: String, cell: usize, out: PathBuf },
     TraceDiff { a: PathBuf, b: PathBuf },
@@ -121,7 +126,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
     let (mut seed, mut cell, mut fights, mut seed_count, mut event) = (None::<u64>, None::<usize>, None::<u64>, None::<u32>, None::<u32>);
     let (mut recorder_mode, mut tier, mut viewpoint, mut seeds, mut only) = (None, None, None, None, None);
     let (mut out, mut dashboard, mut review) = (None::<PathBuf>, None::<PathBuf>, None::<PathBuf>);
-    let (mut json, mut explain, mut full, mut docs, mut audit_check) = (false, false, false, false, false);
+    let (mut json, mut explain, mut full, mut docs, mut audit_check, mut detail) = (false, false, false, false, false, false);
     while let Some(arg) = parser.next()? {
         // Sources and help are accepted anywhere: before the command they set the defaults for it, after it they override.
         let command = name.as_deref();
@@ -145,12 +150,13 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
             (Some("narrate"), Long("tier")) => tier = Some(text(&mut parser)?),
             (Some("narrate" | "html"), Long("viewpoint")) => viewpoint = Some(text(&mut parser)?),
             (Some("narrate"), Long("explain")) => explain = true,
-            (Some("sweep" | "coverage"), Long("seeds")) => seeds = Some(text(&mut parser)?),
+            (Some("sweep" | "coverage" | "measure"), Long("seeds")) => seeds = Some(text(&mut parser)?),
             (Some("sweep" | "tournament"), Long("json")) => json = true,
             (Some("explain"), Long("event")) => event = Some(number(&mut parser, "--event")?),
             (Some("bench"), Long("fights")) => fights = Some(number(&mut parser, "--fights")?),
             (Some("tournament"), Long("seeds")) => seed_count = Some(number(&mut parser, "--seeds")?),
             (Some("tournament"), Long("dashboard")) => dashboard = Some(path(&mut parser)?),
+            (Some("measure"), Long("detail")) => detail = true,
             (Some("check"), Long("full")) => full = true,
             (Some("check"), Long("docs")) => docs = true,
             (Some("check" | "tournament"), Long("only")) => only = Some(text(&mut parser)?),
@@ -167,6 +173,7 @@ fn parse(args: impl IntoIterator<Item = OsString>) -> ParseResult<Parsed> {
         "sweep" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Sweep { scenario, seeds, json } }
         "narrate" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Narrate { scenario, seed, tier: tier.unwrap_or_else(|| "full".to_owned()), viewpoint: viewpoint.unwrap_or_else(|| "omniscient".to_owned()), explain, cell } }
         "coverage" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Coverage { scenario, seeds } }
+        "measure" => Cmd::Measure { scenarios: values.into_iter().map(|value| value.string()).collect::<std::result::Result<Vec<_>, _>>()?, seeds, detail },
         "explain" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Explain { scenario, seed, event: required(event, "--event")?, cell } }
         "html" => { let [scenario] = positionals(values, ["SCENARIO"])?; Cmd::Html { scenario, seed, viewpoint: viewpoint.unwrap_or_else(|| "omniscient".to_owned()), cell, out: required(out, "--out")? } }
         "trace-diff" => { let [a, b] = positionals(values, ["A", "B"])?; Cmd::TraceDiff { a: a.into(), b: b.into() } }
@@ -232,6 +239,12 @@ fn run(cli: Cli) -> Result<ExitCode> {
             let scenario = lab.scenario(&scenario)?;
             let seeds = seeds.map(|seeds| sweep::parse_seeds(&seeds)).transpose().map_err(|error| error.to_string())?.unwrap_or(scenario.seeds);
             print!("{}", coverage::text(&lab, &scenario.name, &coverage::run(&lab, scenario, seeds)));
+        }
+        Cmd::Measure { scenarios, seeds, detail } => {
+            let lab = Lab::load(&cli.sources)?;
+            let (from, to) = seeds.map(|seeds| sweep::parse_seeds(&seeds)).transpose().map_err(|error| error.to_string())?.unwrap_or((1, 20));
+            let names: Vec<String> = if scenarios.is_empty() { a2_battlelab::measure::STANDARD.iter().map(|name| (*name).to_owned()).collect() } else { scenarios };
+            for name in names { print!("{}", a2_battlelab::measure::text(&name, &a2_battlelab::measure::run(&lab, &name, from..=to)?, detail)); }
         }
         Cmd::Explain { scenario, seed, event, cell } => {
             let lab = Lab::load(&cli.sources)?;

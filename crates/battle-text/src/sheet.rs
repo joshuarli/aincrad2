@@ -529,6 +529,15 @@ pub fn headline_with_templates(reading: &Reading<'_>, viewpoint: Viewpoint, link
     headline.html(&quoted)
 }
 
+/// How many rows a sheet of this fight shows: sentences of prose, and rows of damage that fell
+/// between them and that no sentence tells.
+pub fn row_counts(reading: &Reading<'_>, viewpoint: Viewpoint) -> (usize, usize) {
+    let full = narrate(reading, Tier::Full, viewpoint);
+    let accounts = accounts(reading, &full, &reading.source.opening(), viewpoint);
+    let prose = full.sentences.iter().filter(|sentence| !only_gauges(reading.source, sentence)).count();
+    (prose, accounts.between.iter().map(Vec::len).sum())
+}
+
 fn render_sheet(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, calc_links: &dyn Links, templates: &dyn Templates) -> String {
     let full = narrate(reading, Tier::Full, viewpoint);
     let opened = reading.source.opening();
