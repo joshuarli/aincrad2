@@ -773,6 +773,7 @@ runs/<name>/
   observations.json  peak-state-bytes.txt                    emergence detections; peak of the memory bound
   decisions.bin      optional: the Tier 3 scoring a history links to (`worldlab keep-decisions`)
   tuning.bin         optional: the opt-in tuning trace (§11)
+  decisions-replayed.bin  economy-days.bin   derived by a history render and bound to its executable; safe to delete
 ```
 
 Daily, final and floor checkpoints store a chronicle prefix length and the complete

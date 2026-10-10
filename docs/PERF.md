@@ -184,3 +184,90 @@ event chronicle (a 200 person, 60 day run) the grouping takes about 1.5 seconds.
 told events, a union-find over their edges with capped scene sizes
 (`SCENE_EVENTS`), and a fold per scene; nothing in it grows with the number of tabs.
 `worldlab episodes` prints the timing with the run's cause coverage.
+
+## Report budget
+
+The report path is `worldlab history`, `prose` and `motive` on a saved run: load the run,
+build the tabs, replay the decisions the page links to, render every tab. The reference run
+is the exercise profile at 60 days (`worldlab world --profile exercise --seed 3 --day-cap 60
+--players 200 -o RUN`, 4.6 million chronicle events, two floors cleared).
+
+### Method
+
+`/usr/bin/time -l worldlab history RUN --assets crates/worldlab/src/report --telling content
+--story content -o OUT.html`, once with `--no-decisions`, and `worldlab prose RUN --telling
+content --story content`. Two figures matter and they differ: the maximum resident set size
+(what `time` calls it, and what the budget below is stated in) and the peak memory footprint
+(`time -l` prints both; the footprint counts compressed pages, so it is the steadier of the two
+when the machine is under pressure). Every figure below is a whole-process figure for one
+command. Sample the resident size while a command runs with `ps -o rss= -p PID` every two
+seconds, and put a temporary probe that prints it at each phase (loaded, tabs built, decisions
+replayed, each page) to find which phase raises it; an allocator that keeps what it freed
+means the resident size only ever steps up, so the step names the phase. The first render by
+any new build decodes every saved day for its economy cache (`economy-days.bin`), so measure
+both a cold render (delete that file) and a warm one; the history of a build you have not
+rendered with yet is the cold one. Machines shared with other builds make wall time
+meaningless (the load average was 15 to 60 during these measurements): compare user CPU time,
+and read wall time only from a quiet machine. The output HTML must be byte-identical before
+and after a change (`cmp`).
+
+### Where the memory was
+
+A chronicle event is a couple of hundred bytes in memory (the struct and the heap behind its
+actors and reasons), so one copy of this run's chronicle is about a gigabyte, and every world
+holds its own. The report held many copies at once:
+
+- the load held the decoded chronicle and a clone of it in the final world at the same time;
+- each floor's stored world, and the tab built from it, held a prefix of the chronicle, and the
+  last tab cloned the whole final world;
+- the first render of a build decoded every saved day on four workers, each clone-and-validate
+  of a day carrying its own prefix, and the decisions replay did the same on four workers;
+- each saved day was validated twice.
+
+### What changed
+
+- `SharedWorld` (an `Arc` that copies on write) replaces the owned world in `SavedRun` and
+  `FloorSnapshot`, so building a tab costs a reference. The final checkpoint takes the decoded
+  chronicle itself instead of a copy.
+- A saved day is validated once (the restore already validates).
+- The decisions replay runs only the days a want touches, stops the last day of each stretch at
+  the last minute wanted, and runs three stretches at a time; the economy cache fill reads two
+  days at a time (`storage::map_worlds` deals jobs out in turn, so the split does not depend on
+  which finishes first). The workers are constants beside their uses
+  (`REPLAY_WORKERS`, `DAYS_READ_AT_ONCE`) with the figure that chose them.
+- What a history replayed is kept in `decisions-replayed.bin`, bound to the executable, the
+  run's final hash and the list of wanted stretches, so the next render by the same build, a
+  `prose` or a `motive`, reads it. `prose`'s stand-in directory leaves it out as it does the
+  economy cache.
+
+### Measured
+
+Seed 3, 200 people, 60 days; baseline is the tree before these changes, same run directory,
+both rendering to the same bytes. Maximum resident set size / peak footprint, user CPU:
+
+| Command | Before | After |
+|---|---:|---:|
+| `history --no-decisions`, warm | 6.4 GB / 6.2 GB, 47 s | 4.7 GB / 4.5 GB, 37 s |
+| `history --no-decisions`, cold | 12.3 GB / 11.4 GB | 6.9 GB / 6.7 GB, 62 s |
+| `history`, cold (first render of a build) | 12.8 GB / 11.7 GB, 213 s | 7.7 GB / 6.6 GB, 173 s |
+| `history`, warm (`--no-decisions` measured 37 s) | 7.8 GB / 6.3 GB, 188 s | 4.7 GB / 4.4 GB, 50 s |
+| `prose`, cold | 13.3 GB / 12.2 GB, 298 s | 7.3 GB / 6.7 GB, 243 s |
+
+The resident size of the cold history is within the 8 GB the budget sets and the warm one is
+far under it. Wall time was not measured on a quiet machine, and a cold replay is not within
+15 s of `--no-decisions` and cannot be: it re-simulates the days that its 200 or so wanted
+windows touch (about 110 s of CPU for this run), which is why the replayed decisions are kept. A warm history with kept decisions costs about 14 s of CPU more than
+`--no-decisions`, most of it finding the wanted windows (`explained`, which builds every
+tab's life stories once before the render builds them again).
+
+### What is left
+
+- The retell (`--story`) rebuilds the typed events of the whole chronicle to recognise stories
+  again: about 1.2 GB for a moment, which the allocator keeps, so a history with `--story` loads
+  at 4.4 GB resident where the load before the retell is 3.2 GB.
+- The floors' stored worlds still hold their chronicle prefixes (about 1.1 GB here). A world
+  that shared one chronicle by reference between its checkpoints would remove that, the
+  replay's per-world prefix (most of a gigabyte each) and the day reads' prefix; it is a change to
+  the world's type and not to the report.
+- `explained` and the render each compute the scores and life stories of every tab; sharing
+  them is worth about 10 s of CPU at this size.

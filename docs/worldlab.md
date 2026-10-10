@@ -398,7 +398,7 @@ run), `chronicle.bin`, `fights.bin` (kept fights, boss attempts among them),
 whether it is a repeat), `peak-state-bytes.txt` (the sampled peak allocation bound),
 `weekly.bin` (the compact state and ledger series; §10) and `tuning.bin` (the passive
 trace, written by every simulating command but `play`). Readers add `history.html`
-(§9), `economy-days.bin` (§9), `health.json` and `memory-audit.json`.
+(§9), `economy-days.bin` (§9), `decisions-replayed.bin` (§9), `health.json` and `memory-audit.json`.
 `history`, `prose`, `bio` and `sample` take `--telling DIR` and `--story DIR` (`chronicle` takes `--telling DIR`) to tell a
 saved run in the words and patterns a content tree holds now, without simulating
 anything; `stories` takes `--story DIR` with `--overlay`. `make run` caches the exact executable once in
@@ -1812,10 +1812,13 @@ boundaries the run stored, on the tools' workers; it prints how many and how lon
 run was saved without the scoring, and no other sheet and no masthead does. `worldlab world` writes its
 page that way, so that a run's own history is quick; `worldlab history RUN` writes it again with the scoring. `worldlab keep-decisions RUN` does
 the same replay once and writes `decisions.bin`, which `history`, `prose` and `motive` then read in place of
-replaying. A replay needs the engine that made the run. Measured on seed 3 (200 people, 60 days, the run took
-169 s): replaying 584 decisions took 40 s and the page 83 s against 57 s with `--no-decisions`; peak memory
-12.5 GB against 6.4 GB. On seed 1 (100 people, 30 days, the run took 24 s): 163 decisions in 14 s; 3.3 GB
-against 1.7 GB.
+replaying. A replay needs the engine that made the run. It runs only the days some wanted window touches, three
+stretches of days at a time, and the decisions it made are kept in `decisions-replayed.bin` beside the run, bound to the
+executable, the run's final hash and the wanted windows, so the next `history`, `prose` or `motive` by the same build reads
+them; any other build replays again and replaces the file. It is derived and safe to delete. Measured on seed 3 (200
+people, 60 days; `docs/PERF.md` has the method and the whole table): the first history of a build, with its decisions and
+its economy cache cold, peaked at 7.7 GB resident (12.8 GB before the report shared its worlds); the next, reading the
+kept decisions, at 4.7 GB and about 14 s of CPU more than `--no-decisions`.
 
 A kept decision is cut down to the four best ways of going on that were open,
 the one chosen wherever it ranked, the four heaviest terms of each, how the way
