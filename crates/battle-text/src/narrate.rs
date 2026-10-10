@@ -1101,6 +1101,11 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 }
                 self.flush_run(&mut run, &mut carry, &mut sentences);
                 if !carry.is_empty() && let Some(last) = sentences.last_mut() { last.evidence.append(&mut carry); }
+                // Two moments that come out as the very same words (a loss of sight seen by several) are told once.
+                let mut at = 1;
+                while at < sentences.len() {
+                    if sentences[at].text == sentences[at - 1].text { let repeat = sentences.remove(at); sentences[at - 1].evidence.extend(repeat.evidence); } else { at += 1; }
+                }
             }
         }
         Narration { tier, sentences }

@@ -224,7 +224,9 @@ phrase "part-destroyed" claims="destroyed" {
 
 weight "weapon-drawn" 500
 phrase "weapon-drawn" {
-    text "{actor} drew {item}."
+    text "{actor} drew the {item}."
+    text "The {item} came out in {actor}'s hand."
+    text "{actor} put a hand to the {item} and brought it out."
 }
 
 weight "anatomy-changed" 400

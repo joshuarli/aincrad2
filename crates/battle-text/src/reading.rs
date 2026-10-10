@@ -187,10 +187,13 @@ impl<'a> Source<'a> {
     /// A combatant as it entered the fight, whether it stood there at the start or was
     /// brought in by the fight's script.
     pub fn entrant(&self, actor: ActorId) -> Option<&'a CombatantSetup> { self.entrants().find(|combatant| combatant.id == actor) }
-    /// Everyone who is ever in the fight: those there at the start, then those who arrive.
+    /// Everyone who is ever in the fight: those there at the start, then those who arrive. A
+    /// reserve whose step never ran (a guard called at half vitality in a fight that never got
+    /// there) was never in it.
     pub fn entrants(&self) -> impl Iterator<Item = &'a CombatantSetup> + 'a {
-        let setup = self.setup;
-        setup.combatants.iter().chain(setup.script.iter().filter_map(|step| match &step.action { ScriptAction::Spawn(combatant) => Some(&**combatant), _ => None }))
+        let (setup, log) = (self.setup, self.log);
+        let ran = move |index: usize| log.events.iter().any(|event| matches!(event.kind, EventKind::ScriptEvent { step, .. } if usize::from(step) == index));
+        setup.combatants.iter().chain(setup.script.iter().enumerate().filter_map(move |(index, step)| match &step.action { ScriptAction::Spawn(combatant) if ran(index) => Some(&**combatant), _ => None }))
     }
     /// The fight as it would open with everyone who is ever in it already there. The
     /// engine's opening state supplies what the log cannot: gauge maxima and what each
@@ -480,7 +483,9 @@ impl<'a> Reading<'a> {
                 EventKind::AnatomyChanged { actor, live_heads, working_heads, live_eyes, working_eyes, sight } => {
                     features.anatomy_change = events[..index].iter().rev().find_map(|prior| match prior.kind {
                         EventKind::AnatomyChanged { actor: known, live_heads: heads, working_heads: working, live_eyes: eyes, working_eyes: seeing, sight: sees } if known == actor => Some((heads, working, eyes, seeing, sees)), _ => None,
-                    }).is_some_and(|before| anatomy_matters(before, (live_heads, working_heads, live_eyes, working_eyes, sight)));
+                    }).is_some_and(|before| anatomy_matters(before, (live_heads, working_heads, live_eyes, working_eyes, sight)))
+                        // Sight that comes and goes is lost once, as far as the telling goes.
+                        && !events[..index].iter().any(|prior| matches!(prior.kind, EventKind::AnatomyChanged { actor: known, sight: false, .. } if known == actor));
                     features.actor = Some(actor); features.anatomy_of = Some(actor);
                     features.live_heads = Some(live_heads); features.working_heads = Some(working_heads);
                     features.live_eyes = Some(live_eyes); features.working_eyes = Some(working_eyes); features.sight = Some(sight);
@@ -649,6 +654,8 @@ impl<'a> Reading<'a> {
                     EventKind::AnatomyObserved {..} => anatomy_weight,
                     // Taking up a stance is not news; what the stance met is told by the blow.
                     EventKind::StatusApplied { status, .. } if renewed[index] || is_stance(status) => 0,
+                    // The status a boss's phase lays on it is the turn the fight takes there, however light a status weighs.
+                    EventKind::StatusApplied { status, .. } if source.pack.bridge.as_ref().is_some_and(|bridge| bridge.bosses.iter().any(|boss| boss.phases.iter().any(|phase| phase.status == Some(status)))) => base.max(source.text.line_threshold),
                     EventKind::GaugeChanged { gauge, from, to, .. } if gauge == source.pack.core.vitality && to > from => recovery_weight,
                     // A wound weighs by how grave it is; a ladder step by how far down it went.
                     EventKind::WoundCreated { severity, .. } => base * i32::from(severity.clamp(1, 3)) / 2,

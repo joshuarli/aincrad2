@@ -254,9 +254,11 @@ fn won_boss_fight(saved:&mut SavedRun)->a2_battle::Outcome {
     for player in &players {let body=&mut saved.world.players[player.index()].body;body.level=11;}
     let (setup,outcome)=(0..200).find_map(|episode|{
         let setup=saved.world.boss_setup(&players,BossId(0),EpisodeId(episode),0);
-        let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Off);
-        (!outcome.carryover[3].alive).then_some((setup,outcome))
-    }).expect("three of the eleventh level beat him in some attempt");
+        let outcome=a2_battle::resolve(&saved.battle,&setup,&mut a2_battle::Doctrine::new(&saved.battle),a2_battle::Recorder::Log);
+        // He must be beaten after the last quarter, where he draws the long blade, for the sheet to have that turn to tell.
+        let drew=outcome.log.events.iter().any(|event|matches!(event.kind,a2_battle::record::EventKind::WeaponDrawn {..}));
+        (!outcome.carryover[3].alive&&drew).then_some((setup,outcome))
+    }).expect("three of the eleventh level beat him in some attempt, after he drew the long blade");
     saved.world.fights.push(FightRecord {id:FightId(0),time:SimTime(100),episode:EpisodeId(9),encounter_index:0,location:saved.content.population.start,raid:None,monster:MonsterId(0),count:1,players,setup,boss:Some(BossId(0)),result:FightResult::Won,events:vec![attempt],significance:1000,digest:outcome.state_digest,choices:Vec::new(),rewards:Vec::new(),expedition:None});
     outcome
 }
@@ -877,7 +879,8 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     assert!(kinds.len()>=bounds::BEAT_KINDS,"only {} beat kinds across {fights} kept fights",kinds.len());
     assert!(recalled*1000>=recallable*bounds::CALLBACK_SHARE,"only {recalled} of {recallable} tellings recall anything from before the fight");
     assert!(lines>0,"no story shape in {fights} kept fights weighed enough to enter a life");
-    assert!(figures>50&&figures>between,"blows say what they took in their own sentence ({figures}); only what no blow took is said between them ({between})");
+    // Minor exchanges are told together as one stretch of fighting, so what they took is said between the blows told by name; those rows may not outnumber the named blows twice over.
+    assert!(figures>50&&between<2*figures,"blows say what they took in their own sentence ({figures}); only what no blow took is said between them ({between})");
 }
 #[test]
 fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() {

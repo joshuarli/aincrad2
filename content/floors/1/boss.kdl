@@ -403,6 +403,12 @@ text {
         text "Armor rang on stone somewhere behind the lord, and then {actor} was in the fight."
     }
 
+    phrase "weapon-drawn" when="species=illfang" {
+        text "{actor} drew the {item} from its back, and the room went quiet."
+        text "{actor} came on with the {item}."
+        text "What {actor} drew in its place was longer."
+    }
+
     phrase "part-condition-changed" when="condition=crippled part-tag=tail" {
         text "{actor}'s tail hung dead behind the lord."
         text "Something in {actor}'s tail gave, and the tail dragged on the stone after that."
