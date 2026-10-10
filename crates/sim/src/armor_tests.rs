@@ -320,6 +320,32 @@ fn world_retreat_keeps_only_a_weapon_recovered_at_its_ground_position() {
     }
 }
 
+/// With the hand that holds it ruined, a dropped weapon is taken up again in the other. It
+/// is held there in a slot that hand has, so the next fight can be set up from what this one
+/// left: a weapon kept in the main-hand slot on the left hand is equipment no fight accepts.
+#[test]
+fn a_weapon_taken_up_again_in_the_other_hand_is_held_in_a_slot_that_hand_has() {
+    let mut world=battle_armor_world(1);let me=PlayerId(0);let item=world.players[0].weapon.unwrap();let location=world.players[0].body.location;
+    let shield=world.players[0].armor.shield.unwrap();world.transfer_item(shield,ItemOwner::Location(location));
+    let mut setup=world.encounter_setup(&[me],MonsterId(0),1,EpisodeId(0),0);setup.arena.bands=3;setup.limits.max_ticks=6;setup.combatants[1].placement.band=2;setup.combatants[0].placement.band=0;
+    let idle=a2_battle::DoctrineId(world.battle.doctrines.iter().position(|doctrine|doctrine.name=="idle").unwrap() as u16);for actor in &mut setup.combatants {actor.doctrine=idle;}
+    let step=|tick,effect|a2_battle::setup::ScriptStep {when:a2_battle::setup::ScriptWhen::At(tick),action:a2_battle::setup::ScriptAction::Effect(a2_battle::ActorId(0),effect)};
+    setup.script.push(step(1,a2_battle::pack::Effect::Rearm));setup.script.push(step(2,a2_battle::pack::Effect::Leave(a2_battle::pack::Leave::Flee)));
+    let engine=a2_battle::Battle::new(&world.battle,&setup,a2_battle::Recorder::Log);let mut state=engine.state().clone();
+    let body=&world.battle.bodies[setup.combatants[0].body.index()];
+    let main_hand=body.parts.iter().position(|part|part.slots.iter().any(|slot|world.battle.slots[slot.index()]=="main-hand")).expect("a body with a main hand");
+    let weapon=state.actors[0].gear.iter_mut().find(|gear|gear.provenance==item.0+1).unwrap();weapon.lost=true;weapon.dropped_at=Some(0);
+    state.actors[0].parts[main_hand].condition=a2_battle::record::Condition::Crippled;state.actors[0].mods_dirty=true;
+    let frame=postcard::to_extend(&state,engine.snapshot()[..40].to_vec()).unwrap();let mut engine=a2_battle::Battle::restore(&world.battle,&frame);
+    let outcome=engine.run(&mut a2_battle::Doctrine::new(&world.battle));
+    let taken_up=outcome.log.events.iter().find_map(|event|match event.kind {a2_battle::EventKind::ItemRecovered {actor:a2_battle::ActorId(0),part,..}=>Some(part),_=>None}).expect("the weapon is taken up again");
+    assert_ne!(taken_up.index(),main_hand,"in the other hand");
+    let carried=outcome.carryover[0].equipment.iter().find(|gear|gear.provenance==item.0+1).expect("the weapon is carried out");
+    assert!(body.parts[taken_up.index()].slots.contains(&carried.slot),"held in {} on {}, which has no such slot",world.battle.slots[carried.slot.index()],body.parts[taken_up.index()].name);
+    world.wear_equipment(me,location,&outcome.carryover[0],&setup.combatants[0]);
+    world.encounter_setup(&[me],MonsterId(0),1,EpisodeId(1),0).validate(&world.battle).expect("the next fight takes the weapon as it was left");
+}
+
 fn persistence_world(players:u16)->World {
     let content=crate::combat::tests::fixture_content(players);
     World::new(&content,crate::combat::tests::battle_pack(),1)

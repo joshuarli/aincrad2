@@ -1,5 +1,11 @@
 //! Shared live-anatomy legality and survival, used at selection and commitment.
 use crate::{engine::Battle,ids::*,record::Condition,decide::LegalityReason};
+/// The slot a weapon is held in when it is taken into `hand`: the main- or off-hand slot that
+/// hand has. A weapon moved to a hand keeps no slot of the hand it left, or the fight's end
+/// would carry out equipment that no later fight accepts.
+pub(crate) fn holding_slot(pack:&crate::pack::BattlePack,body:&crate::pack::BodyPlanDef,hand:usize)->Option<EquipSlot> {
+    body.parts[hand].slots.iter().copied().find(|slot|matches!(pack.slots[slot.index()].as_str(),"main-hand"|"off-hand"))
+}
 impl Battle<'_> {
     pub(crate) fn draw_equipment(&mut self,actor:usize,equipment:EquipmentId,cause:EventId)->bool {
         let fighter=&self.st.actors[actor];let pack=self.pack;let body=&pack.bodies[fighter.body.index()];
@@ -12,7 +18,7 @@ impl Battle<'_> {
         if hands.len()<usize::from(weapon.hands.max(1)) {return false;}
         let stowed=body.parts.iter().position(|part|part.slots.iter().any(|slot|pack.slots[slot.index()]=="belt")).map(|part|PartId(part as u8));
         let primary=hands.iter().copied().find(|part|body.parts[*part].slots.iter().any(|slot|pack.slots[slot.index()]=="main-hand")).unwrap_or(hands[0]);
-        let holding_slot=body.parts[primary].slots.iter().copied().find(|slot|matches!(pack.slots[slot.index()].as_str(),"main-hand"|"off-hand"));
+        let holding_slot=holding_slot(pack,body,primary);
         let stow_slot=stowed.and_then(|part|body.parts[part.index()].slots.iter().copied().find(|slot|pack.slots[slot.index()]=="belt"));
         let mut dropped=Vec::new();
         let fighter=&mut self.st.actors[actor];
