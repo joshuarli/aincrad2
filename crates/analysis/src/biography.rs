@@ -20,6 +20,10 @@ const MAX_LISTED:usize=3;
 /// something at stake it must be, as a fraction: below either the figure is no point of the life.
 const MIN_REST_FIGURE:usize=5;
 const REST_SHARE_OF:usize=2;
+/// How many people mourned make a count with the closest named, and not a roll of names.
+const MIN_COUNTED_MOURNED:usize=3;
+/// How many days after an accusation of an affair a death still reads as what followed from it.
+const CALLBACK_DAYS:u32=2;
 /// The fewest times one person must be the other party for a count to say it was most often them.
 const MIN_MOST_OFTEN:usize=3;
 
@@ -160,6 +164,14 @@ fn decapitalised(mut told:Told)->Told {
     }
     told
 }
+/// A sentence that begins with a verb, set as a sentence.
+fn capitalised(mut told:Told)->Told {
+    if let Some(first)=told.text.chars().next() {
+        let upper:String=first.to_uppercase().collect();
+        if upper.len()==first.len_utf8() {told.text.replace_range(..first.len_utf8(),&upper);}
+    }
+    told
+}
 /// A figure as a reader writes a long one: digits in threes, so that "11163" is "11,163".
 fn grouped(figure:usize)->String {
     let digits=figure.to_string();
@@ -174,6 +186,13 @@ fn grouped(figure:usize)->String {
 fn shape_name(base:&str,key:u32)->String {
     // Two wordings are authored for each template of a life's shape.
     if key%2==0 {base.to_owned()} else {format!("{base}-2")}
+}
+/// What the record says ended a life, as the life tells it: a creature or a boss, or one of the ways to die outside a fight.
+enum Killer {Creature(a2_base::ids::MonsterId),Boss(a2_base::ids::BossId),Trap,Bleeding,Infection}
+/// Whether a frame of a working life says something that marks the person: the most fights or talk in the world, more fights run from
+/// than won, or a trade they plied. The others are where they spent their days, which is true of anyone.
+fn marks_the_person(frame:&str)->bool {
+    frame.ends_with("-most")||frame.ends_with("-ran")||matches!(frame,"biography-maker"|"biography-water-trade")
 }
 /// What a line read out of a kept fight is counted as: it is the narrator's sentence and comes of no template here.
 const KEPT_FIGHT:&str="kept-fight";
@@ -300,6 +319,7 @@ impl Context<'_> {
                 (token,if of_people {self.list(people.into_iter().map(|who|self.player(who)))} else if named.len()<=2 {self.list(named)} else if of_places {self.template("biography-places-several",&[("{count}",self.count(named.len()))])} else {named.truncate(2);self.joined(named,true)})
             }).collect();
             values.push(("{count}",self.count(several.len())));values.push(("{times}",self.times(several.len())));
+            if kind=="biography-grief" {self.closest_mourned(&several,&mut values);}
             let key=several[0].line.evidence.first().map_or(0,|event|event.0).wrapping_add(u32::try_from(several.len()).unwrap_or(0));
             let wording=self.wording(kind,key);
             // A wording without a counted form of its own uses the base template's.
@@ -312,6 +332,20 @@ impl Context<'_> {
                 theme:several[0].theme,score:several.iter().map(|candidate|candidate.score).max().expect("several lines"),mandatory:several.iter().any(|candidate|candidate.mandatory),role:Role::Event});
         }
         out
+    }
+    /// Several mournings in a life are one line that names the person it was heaviest for: the dead they were a friend of, then the one they
+    /// knew best, and then the one they were warmest to. Three or more are counted, and only that one is named.
+    fn closest_mourned(&self,mournings:&[Candidate],values:&mut Vec<(&'static str,Told)>) {
+        let mut dead:Vec<(PlayerId,PlayerId)>=mournings.iter().filter_map(|mourning|self.lead(&mourning.line.line)).filter_map(|event|Some((*event.actors.first()?,*event.actors.get(1)?))).collect();
+        dead.sort_unstable();dead.dedup();
+        let closeness=|(mourner,gone):&(PlayerId,PlayerId)|self.world.players[mourner.index()].relations.iter().find(|edge|edge.to==*gone).map_or((false,0,0),|edge|(edge.friend,i32::from(edge.familiarity.get()),i32::from(edge.affinity.get())));
+        dead.sort_by_key(|pair|(std::cmp::Reverse(closeness(pair)),pair.1));
+        let people:Vec<Told>=dead.iter().map(|(_,gone)|self.player(*gone)).collect();
+        let said=if people.len()>=MIN_COUNTED_MOURNED {
+            let count=self.count(people.len());
+            self.template("biography-grief-closest",&[("{count}",count),("{closest}",people[0].clone())])
+        } else {self.row(people)};
+        match values.iter_mut().find(|(token,_)|*token=="{other}") {Some(slot)=>slot.1=said,None=>values.push(("{other}",said))}
     }
     fn event(&self,id:EventId)->Option<&ChronicleEvent> {self.world.chronicle.get(id.index()).filter(|event|event.id==id)}
     /// The event a line is chiefly about: the first it rests on.
@@ -409,7 +443,9 @@ impl Context<'_> {
         // The working life: the most telling frame of how they got by, and where there is none and nothing else is told, the plainest fact about the whole life.
         // A frame already told to earlier lives about the same place counts for a little less, so that a world is told several ways of getting by.
         let worth=|candidate:&&Candidate|(candidate.score-weigh::WORKING_REPEAT*used.get(&candidate.line.repeat).copied().unwrap_or(0).min(weigh::WORKING_REPEAT_CAP),std::cmp::Reverse(candidate.line.kind));
-        let working=others.iter().filter(|candidate|candidate.role==Role::Working).max_by_key(worth);
+        // How they got by closes a life only where it marks the person: a record, or a trade. Bookkeeping about where they talked and what they
+        // traded is told only of a life with nothing else to tell.
+        let working=others.iter().filter(|candidate|candidate.role==Role::Working&&(out.is_empty()||marks_the_person(candidate.line.kind))).max_by_key(worth);
         let working=working.or_else(||if out.is_empty() {others.iter().filter(|candidate|candidate.role==Role::Filler).max_by_key(|candidate|(candidate.score,std::cmp::Reverse(candidate.line.kind)))} else {None});
         if let Some(working)=working {*used.entry(working.line.repeat.clone()).or_default()+=1;}
         // A life with something recorded and nothing above the floor still says its best.
@@ -418,11 +454,12 @@ impl Context<'_> {
                 out.extend(events[at].take().map(place));
             }
         }
+        // What could not be told one by one is told where it began, among the rest, and not as a closing tally.
+        out.extend(rest.map(|rest|Placed {line:rest,turn:false,joinable:false}));
         out.sort_by_key(|placed|(placed.line.from,placed.line.evidence.first().copied().unwrap_or(EventId(u32::MAX))));
         self.lead_first(player,&mut out);
-        // How they got by comes after what happened to them, and what could not be told one by one closes the account.
+        // How they got by, where it is told, comes after what happened to them.
         out.extend(working.map(|working|Placed {line:working.line.line.clone(),turn:false,joinable:false}));
-        out.extend(rest.map(|rest|Placed {line:rest,turn:false,joinable:false}));
         out
     }
     /// Whether an event is a turn of a marriage, and what it put at stake, for the events a life leads with: a wedding, a
@@ -476,7 +513,7 @@ impl Context<'_> {
             Some((who,_))=>self.template(&format!("{phrase}-most"),&[("{times}",self.times(count)),("{other}",self.player(who))]),
             None=>self.template(&phrase,&[("{times}",self.times(count))]),
         };
-        let told=self.template(REST,&[("{parts}",said)]);
+        let told=capitalised(self.template(REST,&[("{parts}",said)]));
         Some(BiographyLine {from,to,text:told.text,mentions:told.mentions,evidence,tally:false,felt:None})
     }
     /// What a recognised story is when lives are compared: the storylet and the people it names beside the person.
@@ -484,6 +521,16 @@ impl Context<'_> {
         let mut named:Vec<u32>=story.told.mentions.iter().filter_map(|mention|match mention.entity {Entity::Player(who) if who!=player=>Some(who.0),_=>None}).collect();
         named.sort_unstable();named.dedup();
         format!("story|{}|{named:?}",story.pattern)
+    }
+    /// What the person's death was of, read as every teller of a death reads it. `None` where the pack names no cause.
+    fn death_of(&self,player:PlayerId,death:&ChronicleEvent)->Option<Killer> {
+        if !matches!(self.world.players[player.index()].life,Life::Dead {event,..} if event==death.id) {return None;}
+        match crate::why::death_cause(self.world,self.content,player)? {
+            crate::why::DeathCause::Monster(monster)=>Some(Killer::Creature(monster)),
+            crate::why::DeathCause::Boss(boss)=>Some(Killer::Boss(boss)),
+            crate::why::DeathCause::Event(cause)=>match self.kind(self.event(cause)?) {"trap-sprung"=>Some(Killer::Trap),"bled-out"=>Some(Killer::Bleeding),"died-of-infection"=>Some(Killer::Infection),_=>None},
+            crate::why::DeathCause::Unnamed=>None,
+        }
     }
     fn player(&self,player:PlayerId)->Told {Told::naming(history::player_name(self.world,self.content,player),Entity::Player(player))}
     /// Who a person was, in one line: the life they had outside, the two things most marked
@@ -545,7 +592,7 @@ impl Context<'_> {
         match kind {
             "moment-found"|"moment-shared"|"moment-named"|"keepsake-given"=>{
                 let moment=self.content.moments.get(usize::try_from(event.value).ok()?)?;
-                let mut values=vec![("{moment}",moment.title.clone().into()),("{wonder}",moment.describe.clone().into())];
+                let mut values=vec![("{moment}",Told::naming(&moment.title,Entity::Moment(moment.id))),("{wonder}",moment.describe.clone().into())];
                 let template=match kind {
                     "moment-found" if personal=>"biography-moment-found",
                     "moment-shared" if event.actors.contains(&player)=>{let other=event.actors.iter().copied().find(|&id|id!=player)?;values.push(("{other}",self.player(other)));"biography-moment-shared"},
@@ -559,7 +606,7 @@ impl Context<'_> {
                 let moment=self.content.moments.get(usize::try_from(event.value).ok()?)?;
                 let food=self.content.items.get(usize::try_from(event.second?).ok()?)?;
                 let other=event.actors.iter().copied().find(|&id|id!=player)?;
-                Some((self.point(event,if kind=="picnic" {"biography-picnic"}else{"biography-picnic-spoiled"},&[("{moment}",moment.title.clone().into()),("{food}",Told::naming(&food.name,Entity::Kind(food.id))),("{other}",self.player(other))]),Theme::Company))
+                Some((self.point(event,if kind=="picnic" {"biography-picnic"}else{"biography-picnic-spoiled"},&[("{moment}",Told::naming(&moment.title,Entity::Moment(moment.id))),("{food}",Told::naming(&food.name,Entity::Kind(food.id))),("{other}",self.player(other))]),Theme::Company))
             },
             "gift-welcomed"|"gift-slighted" if event.actors.contains(&player)=>{
                 let other=event.actors.iter().copied().find(|&id|id!=player)?;
@@ -581,10 +628,26 @@ impl Context<'_> {
             },
             "death"|"near-death" if personal=>{
                 let causes=self.causes(event);let harm=causes.iter().rev().find(|cause|self.kind(cause)=="misinformation-harm"&&cause.actors.contains(&player));
-                // A death no fight ended is told as what it was.
-                let ended=if kind=="death" {causes.iter().rev().find_map(|cause|match self.kind(cause) {"bled-out"=>Some("biography-bled-out"),"died-of-infection"=>Some("biography-died-of-infection"),"trap-sprung"=>Some("biography-killed-by-trap"),_=>None})} else {None};
-                let template=match (kind,harm.is_some()) {("death",_) if ended.is_some()=>ended.expect("checked"),("death",true)=>"biography-death-misinformed",("death",false)=>"biography-death",(_,true)=>"biography-near-death-misinformed",(_,false)=>"biography-near-death"};
-                let mut line=self.point(event,template,&[]);if let Some(harm)=harm {line.evidence.push(harm.id);}
+                // What ended a life is what the death itself records, which is the one reading every teller of a death shares: a trap that
+                // went off earlier on the same outing and hurt no one is not what a fight later killed them.
+                let killed=if kind=="death" {self.death_of(player,event)} else {None};
+                let template=match (kind,harm.is_some(),&killed) {
+                    ("death",_,Some(Killer::Trap))=>"biography-killed-by-trap",
+                    ("death",_,Some(Killer::Bleeding))=>"biography-bled-out",
+                    ("death",_,Some(Killer::Infection))=>"biography-died-of-infection",
+                    ("death",true,_)=>"biography-death-misinformed",
+                    ("death",false,Some(Killer::Creature(_)))=>"biography-death-by-creature",
+                    ("death",false,Some(Killer::Boss(_)))=>"biography-death-by-boss",
+                    ("death",false,_)=>"biography-death",
+                    (_,true,_)=>"biography-near-death-misinformed",
+                    (_,false,_)=>"biography-near-death",
+                };
+                let named=match &killed {
+                    Some(Killer::Creature(monster))=>vec![("{monster}",Told::naming(&self.content.monsters[monster.index()].name,Entity::Monster(*monster)))],
+                    Some(Killer::Boss(boss))=>vec![("{boss}",Told::naming(&self.content.bosses[boss.index()].name,Entity::Boss(*boss)))],
+                    _=>Vec::new(),
+                };
+                let mut line=self.point(event,template,&named);if let Some(harm)=harm {line.evidence.push(harm.id);}
                 Some((line,Theme::Survival))
             }
             "death"=>Some((self.point(event,"biography-other-death",&[("{other}",self.player(primary))]),Theme::Relationships)),
@@ -619,6 +682,18 @@ impl Context<'_> {
                     (true,false)=>"biography-boss-clear-field",(true,true)=>"biography-boss-clear-field-alone",
                 };
                 Some((self.point(event,template,&[("{boss}",Told::naming(&self.content.bosses[boss.index()].name,Entity::Boss(boss)))]),Theme::Boss))
+            }
+            // A quarrel over an affair and a death that came soon after it are one thing in a life when both are recorded.
+            // The accused is told their own death in the line that tells it, so this is the accuser's.
+            "affair-accused" if personal&&event.actors.len()>=3=>{
+                let (other,lover)=(event.actors[1],event.actors[2]);
+                let Life::Dead {at,event:death}=self.world.players[other.index()].life else {return None;};
+                let gap=at.day().checked_sub(event.time.day()).filter(|gap|*gap<=CALLBACK_DAYS)?;
+                if (at,death)<(event.time,event.id) {return None;}
+                let when=match gap {0=>self.template("biography-same-day",&[]),1=>self.template("biography-next-day",&[]),_=>self.template("biography-days-later",&[("{days}",gap.to_string().into())])};
+                let mut line=self.point(event,"biography-accused-then-died",&[("{other}",self.player(other)),("{lover}",self.player(lover)),("{day}",event.time.day().to_string().into()),("{when}",when)]);
+                line.line.evidence.push(death);
+                Some((line,Theme::Relationships))
             }
             // A floor's fall is told to those who were in the room and to those who missed it with their heart set on it:
             // that every other life lived to see it is a thing true of nearly all of them, and is told of none.
@@ -790,6 +865,10 @@ impl Context<'_> {
             _=>self.fare_turn(event,player).or_else(||self.leisure_turn(event,player,kind,primary)),
         }
     }
+    /// Whether an event is the finding of a small wonder that nobody had found before the person.
+    fn first_wonder(&self,event:&ChronicleEvent,player:PlayerId)->bool {
+        self.kind(event)=="moment-found"&&usize::try_from(event.value).ok().and_then(|moment|self.world.moments.get(moment)).is_some_and(|held|held.first_finder==Some(player)&&held.found==Some(event.time))
+    }
     /// The wedding template for what the two had done together before it, and the values it needs: the
     /// day, the dates and hunts they had behind them, the heirs they named and whether they were
     /// still together. Each of those is told only where it is recorded.
@@ -928,7 +1007,9 @@ impl Context<'_> {
                 // A death someone else met is the other's to tell.
                 let others_death=line.kind=="biography-other-death";
                 let bonus=if self.kind(event)=="expedition-ended" {self.outing_bonus(event)} else {0};
-                candidates.push(Candidate {line,theme,score:*score+bonus,mandatory:own_must||!others_death&&self.must(event,*score),role:Role::Event});
+                // A quarrel and the death that followed it are the point of the line, and so is the first wonder anyone found.
+                let callback=line.kind=="biography-accused-then-died"||self.first_wonder(event,player);
+                candidates.push(Candidate {line,theme,score:*score+bonus,mandatory:own_must||callback||!others_death&&self.must(event,*score),role:Role::Event});
             }
         }
         // What the story program recognised in a life is told in its storylet's words, weighed as the storylet says. A marriage
@@ -1080,7 +1161,7 @@ mod tests {
         for must in [close,marriage,grief] {assert!(told.contains(&must),"{must:?} in {told:?}");}
         assert_eq!(own.len(),4,"{own:?}");
         // What is left over is two single turns of different kinds, which is no figure: nothing is added to count them.
-        assert!(own.iter().all(|line|!line.text.starts_with("Besides these")),"{own:?}");
+        assert!(own.iter().all(|line|!line.text.contains(" times")),"{own:?}");
         let _=(parted,widowed,left);
         // Six words broken, all to one person, in a life that has put four other things at stake: six is a figure, and over half of ten, so
         // it is told, and named for what it was. Four would be no figure, and a life of twenty things at stake would not tell six.
@@ -1093,7 +1174,7 @@ mod tests {
         let lives=BiographyIndex::new(&world,&content,&vec![10;world.chronicle.len()]);
         let own=lives.lines(PlayerId(0));
         let closing=own.last().unwrap();
-        assert!(closing.text.starts_with("Besides these, they broke their word 6 times")&&broken.iter().all(|event|closing.evidence.contains(event)),"{}",closing.text);
+        assert!(closing.text.starts_with("Broke their word 6 times")&&broken.iter().all(|event|closing.evidence.contains(event)),"{}",closing.text);
         // All three were to one person, and the count says so.
         assert!(closing.text.contains(history::player_name(&world,&content,PlayerId(5))),"{}",closing.text);
         assert!(own.iter().all(|line|!line.text.contains("other turns as heavy")),"{own:?}");
@@ -1124,9 +1205,131 @@ mod tests {
         world.time=SimTime(30*1440);
         let lives=BiographyIndex::new(&world,&content,&vec![10;world.chronicle.len()]);
         let split=lives.lines(PlayerId(0)).last().unwrap();
-        assert!(split.text.starts_with("Besides these, they broke their word 6 times")&&!split.text.contains("most often"),"{}",split.text);
+        assert!(split.text.starts_with("Broke their word 6 times")&&!split.text.contains("most often"),"{}",split.text);
         let one=lives.lines(PlayerId(4)).last().unwrap();
         assert!(one.text.contains("most often to")&&one.text.contains(history::player_name(&world,&content,PlayerId(5))),"{}",one.text);
+    }
+
+    /// A life tells what the death cites as its cause. A trap that went off earlier on the same outing, and hurt no one, sits behind
+    /// the fight in the chain of events but is not what killed them.
+    #[test]
+    fn a_life_names_the_cause_the_death_cites_and_not_a_trap_earlier_in_the_chain() {
+        let (content,mut world)=fixture();
+        let monster=&content.monsters[0];
+        let outside=content.monsters.len()+content.bosses.len();
+        let trap=recorded(&content,0,100,"trap-sprung",&[0],0);
+        let mut fought=recorded(&content,1,110,"fight-fought",&[0,1],0);fought.reasons.push(Reason {reference:ReasonRef::Event(EventId(0)),weight:100});
+        let mut killed=recorded(&content,2,120,"death",&[0],0);killed.reasons.push(Reason {reference:ReasonRef::Event(EventId(1)),weight:100});
+        // The second person was sprung on by the trap itself, and the death cites it.
+        let snare=recorded(&content,3,100,"trap-sprung",&[1],0);
+        let mut trapped=recorded(&content,4,120,"death",&[1],i32::try_from(outside).unwrap());trapped.reasons.push(Reason {reference:ReasonRef::Event(EventId(3)),weight:100});
+        world.players[0].life=Life::Dead {at:SimTime(120),event:EventId(2)};
+        world.players[1].life=Life::Dead {at:SimTime(120),event:EventId(4)};
+        world.chronicle=vec![trap,fought,killed,snare,trapped];
+        let lives=index(&world,&content);
+        let death=|player:u32|lives.lines(PlayerId(player)).iter().find(|line|line.evidence.iter().any(|id|matches!(id,EventId(2)|EventId(4)))).map(|line|line.text.clone()).expect("the death is told");
+        let first=death(0);
+        assert!(first.contains(&monster.name)&&!first.contains("trap"),"the life names what the death cites: {first}");
+        assert_eq!(crate::why::death_cause(&world,&content,PlayerId(0)),Some(crate::why::DeathCause::Monster(monster.id)));
+        let second=death(1);
+        assert!(second.contains("trap nobody saw"),"a death that cites the trap is the trap's: {second}");
+    }
+
+    /// A life ends on its last turn. How they got by (where they talked, what they traded) is told only of a life with nothing else to tell,
+    /// or where it marks the person; what could not be told one by one is told where it began, in a sentence of its own, and not as a closing tally.
+    #[test]
+    fn a_life_does_not_close_on_bookkeeping_and_a_count_of_what_befell_them_stands_among_the_rest() {
+        let (content,mut world)=fixture();
+        let mut id=0;
+        let mut record=|world:&mut World,day:u32,kind:&str,actors:&[u32]|{world.chronicle.push(recorded(&content,id,day*1440,kind,actors,0));id+=1;EventId(id-1)};
+        // Someone else talked more than anyone, and this person has a marriage and promises broken to them six times.
+        for day in 1..=6 {record(&mut world,day,"conversation",&[9,20+day]);record(&mut world,day,"conversation",&[9,20+day]);}
+        for day in 1..=2 {record(&mut world,day,"conversation",&[0,20+day]);}
+        record(&mut world,8,"wedding",&[0,1]);
+        let broken:Vec<EventId>=(10..16).map(|day|record(&mut world,day,"commitment-broken",&[5,0])).collect();
+        record(&mut world,20,"wedding",&[0,2]);
+        let last=record(&mut world,22,"near-death",&[0]);
+        world.time=SimTime(30*1440);
+        let lives=BiographyIndex::new(&world,&content,&vec![10;world.chronicle.len()]);
+        let own=lives.lines(PlayerId(0));
+        assert!(own.iter().all(|line|!line.evidence.is_empty()),"a life with its marriages to tell closes on no tally of where they talked: {own:?}");
+        assert_eq!(own.last().unwrap().evidence.first(),Some(&last),"it ends on its last turn: {own:?}");
+        let count=own.iter().find(|line|broken.iter().all(|event|line.evidence.contains(event))).expect("six words broken to them are a figure");
+        assert!(count.text.starts_with("Were let down 6 times"),"{}",count.text);
+        // The same person with nothing else to tell is told how their days went.
+        let (content,mut world)=fixture();
+        world.chronicle=vec![recorded(&content,0,1440,"conversation",&[0,1],0),recorded(&content,1,2*1440,"conversation",&[0,2],0)];world.time=SimTime(30*1440);
+        let own=BiographyIndex::new(&world,&content,&[10,10]).lines(PlayerId(0)).to_vec();
+        assert_eq!(own.len(),1,"{own:?}");assert!(own[0].evidence.is_empty());
+    }
+
+    /// Several mournings are one line that names the person the loss was heaviest for.
+    #[test]
+    fn mourning_three_people_names_the_closest_and_counts_the_rest() {
+        let (content,mut world)=fixture();
+        let edge=|to:u32,friend:bool,familiarity:i32|a2_sim::state::Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(to),familiarity:a2_base::Permille::new(familiarity),trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend,last_contact:0,memories:vec![],seen:None,dead:true,occupation:None};
+        world.players[0].relations=vec![edge(1,false,900),edge(2,true,300),edge(3,false,100)];
+        for (day,dead) in [(1u32,1u32),(2,2),(3,3)] {
+            world.chronicle.push(recorded(&content,day-1,day*1440,"grief",&[0,dead],0));
+        }
+        world.time=SimTime(30*1440);
+        let lives=index(&world,&content);
+        let own=lives.lines(PlayerId(0));
+        assert_eq!(own.len(),1,"{own:?}");
+        let name=|player:u32|history::player_name(&world,&content,PlayerId(player)).to_owned();
+        assert_eq!(own[0].text,format!("Mourned three people, {} the closest to them.",name(2)),"a friend outranks a better-known stranger");
+        assert!(own[0].mentions.iter().any(|mention|mention.entity==Entity::Player(PlayerId(2))));
+    }
+
+    /// A boss is told as who went in: a company, or one person alone; and as a field boss when its fall was not a floor's.
+    #[test]
+    fn a_boss_brought_down_is_told_alone_or_with_a_company() {
+        let (content,mut world)=fixture();
+        let boss=content.bosses[0].id;
+        world.chronicle=vec![recorded(&content,0,1440,"boss-cleared",&[0],i32::from(boss.0)),recorded(&content,1,2*1440,"boss-cleared",&[1,2],i32::from(boss.0))];
+        world.time=SimTime(30*1440);
+        let lives=everything(&world,&content);
+        let text=|player:u32|lives.lines(PlayerId(player)).iter().find(|line|line.evidence.first().is_some_and(|id|id.0<2)).map(|line|line.text.clone()).expect("the clear is told");
+        let (alone,company)=(text(0),text(2));
+        assert!(alone.contains("alone")&&!alone.contains("company"),"{alone}");
+        assert!(!company.contains("alone"),"{company}");
+        assert!(alone.contains(&content.bosses[0].name)&&company.contains(&content.bosses[0].name));
+    }
+
+    /// An accusation of an affair and the death of the accused soon after are one thing in the accuser's life, when both are recorded.
+    #[test]
+    fn an_accusation_and_a_death_the_next_day_are_told_together_in_the_accusers_life() {
+        let (content,mut world)=fixture();
+        world.chronicle=vec![recorded(&content,0,17*1440,"affair-accused",&[0,1,2],0),recorded(&content,1,18*1440,"death",&[1],0)];
+        world.players[1].life=Life::Dead {at:SimTime(18*1440),event:EventId(1)};world.time=SimTime(30*1440);
+        let lives=index(&world,&content);
+        let name=|player:u32|history::player_name(&world,&content,PlayerId(player)).to_owned();
+        let accuser=lives.lines(PlayerId(0)).iter().find(|line|line.evidence.contains(&EventId(0))).expect("the accuser is told it");
+        assert_eq!(accuser.text,format!("Accused {} of an affair with {} on day 17; {} died the next day.",name(1),name(2),name(1)));
+        assert_eq!(accuser.evidence,[EventId(0),EventId(1)]);
+        // The accused is told their death in its own line, and not the accusation again.
+        assert!(lives.lines(PlayerId(1)).iter().all(|line|!line.text.contains("ccused")));
+        // An accusation answered by no death is no line of a life.
+        world.players[1].life=Life::Alive;world.chronicle.truncate(1);
+        assert!(index(&world,&content).lines(PlayerId(0)).iter().all(|line|!line.text.contains("Accused")));
+    }
+
+    /// The first person to find a small wonder is told it, whatever else their life holds; the next to find it is not.
+    #[test]
+    fn the_first_to_find_a_wonder_is_told_it_and_the_next_to_find_it_is_not() {
+        let (content,mut world)=fixture();
+        let mut first=recorded(&content,0,1440,"moment-found",&[0],0);first.second=Some(0);
+        let mut again=recorded(&content,1,2*1440,"moment-found",&[1],0);again.second=Some(0);
+        // Each also has a wedding, which a life tells before a find that scored nothing.
+        world.chronicle=vec![first,again,recorded(&content,2,3*1440,"wedding",&[0,3],0),recorded(&content,3,3*1440,"wedding",&[1,4],0)];
+        world.moments[0].first_finder=Some(PlayerId(0));world.moments[0].found=Some(SimTime(1440));
+        world.time=SimTime(30*1440);
+        // Scored as nothing in a world where it is common, which would leave it out of any life that has anything else.
+        let lives=BiographyIndex::new(&world,&content,&[0,0,1000,1000]);
+        let title=&content.moments[0].title;
+        let told=|player:u32|lives.lines(PlayerId(player)).iter().any(|line|line.text.contains(title.as_str())&&line.mentions.iter().any(|mention|mention.entity==Entity::Moment(content.moments[0].id)));
+        assert!(told(0),"the first finder is told it, and the wonder is a name a page can link");
+        assert!(!told(1),"the second finder found what was found before");
     }
 
     /// A life leads with its marriage and what became of it, in the order it happened, with the days and the names; how
@@ -1156,7 +1359,7 @@ mod tests {
         // How they got by is told after, and nothing is said of what was not a figure.
         let working=own.last().unwrap();
         assert!(working.evidence.is_empty()&&own.len()==4,"{rest:?}");
-        assert!(rest.iter().all(|text|!text.contains("Besides these")&&!text.contains("because of")),"{rest:?}");
+        assert!(rest.iter().all(|text|!text.contains("because of")),"{rest:?}");
     }
 
     /// A cause is named only between two lines that are one event each, in a sentence each, and the earlier is not a day's worth of telling.
@@ -1248,7 +1451,7 @@ mod tests {
         assert_eq!(work.len(),1,"{work:?}");
         assert_eq!(lines.len(),1);assert_eq!(lines[0].evidence,vec![EventId(10)]);
         assert_eq!((lines[0].from,lines[0].to),(SimTime(9*1440),SimTime(9*1440)));
-        assert!(lines[0].render(false).starts_with("Day 9 · Died"));assert!(biography.lines(PlayerId(0)).iter().all(|line|!line.text.contains("Shun Ito")));
+        assert!(lines[0].render(false).starts_with("Day 9 · ")&&lines[0].text.contains(&content.monsters[0].name),"{}",lines[0].text);assert!(biography.lines(PlayerId(0)).iter().all(|line|!line.text.contains("Shun Ito")));
         assert_eq!(world.chronicle.len(),11);
     }
     #[test]
@@ -1400,14 +1603,14 @@ mod tests {
         }
         world.time=SimTime(30*1440);
         let lives=recognising(&world,&content);
-        let told=|player:u32|lives.lines(PlayerId(player)).iter().filter(|line|line.text.starts_with("Turned away")).map(|line|(line.text.clone(),line.evidence.clone())).collect::<Vec<_>>();
+        let told=|player:u32|lives.lines(PlayerId(player)).iter().filter(|line|line.text.starts_with("Turned down")).map(|line|(line.text.clone(),line.evidence.clone())).collect::<Vec<_>>();
         // Two people each turned away with a break cited is one counted line of a life, naming both; the second refusal of the same person is not one more.
-        assert_eq!(told(0),[("Turned away proposals from Riku Sasaki and Mio Abe, two in all, each citing a promise already broken.".to_owned(),[0,1,2,3,4,6].map(EventId).to_vec())]);
+        assert_eq!(told(0),[("Turned down proposals from Riku Sasaki and Mio Abe, every one of whom had broken their word to them first.".to_owned(),[0,1,2,3,4,6].map(EventId).to_vec())]);
         // Whoever was turned away has the broken promise itself, and no line for the refusal.
         assert!(told(2).is_empty()&&told(1).is_empty(),"the one turned away is not told the refusal");
         assert!(lives.lines(PlayerId(1)).iter().chain(lives.lines(PlayerId(2))).all(|line|line.text.contains("Broke their word")),"they have the broken promise itself");
         // The name in the counted line is still a name a page can link.
-        let lines=lives.lines(PlayerId(0));let line=lines.iter().find(|line|line.text.starts_with("Turned away")).unwrap();
+        let lines=lives.lines(PlayerId(0));let line=lines.iter().find(|line|line.text.starts_with("Turned down")).unwrap();
         assert_eq!(line.mentions.iter().map(|mention|(&line.text[mention.range.clone()],mention.entity)).collect::<Vec<_>>(),[("Riku Sasaki",Entity::Player(PlayerId(1))),("Mio Abe",Entity::Player(PlayerId(2)))]);
     }
 
@@ -1538,7 +1741,6 @@ mod tests {
         assert!(lines.iter().any(|line|line.evidence==vec![EventId(death)]));
         // No one of fourteen promises broken to them or by them is a line of its own: they are counted in one.
         assert!(!lines.iter().any(|line|line.evidence.len()==1&&all_broken.contains(&line.evidence[0])));
-        assert_eq!(lines.iter().filter(|line|line.text.starts_with("Besides these")).count(),usize::from(lines.iter().any(|line|line.text.starts_with("Besides these"))));
         let change=lines.iter().find(|line|line.evidence.contains(&EventId(career))).unwrap();
         assert!(change.evidence.contains(all_broken.last().unwrap()));
     }

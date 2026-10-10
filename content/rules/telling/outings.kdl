@@ -135,7 +135,6 @@ template "ordinal-7" { text "seventh" }
 template "ordinal-8" { text "eighth" }
 template "ordinal-9" { text "ninth" }
 template "ordinal-10" { text "tenth" }
-template "ordinal-other" { text "{n}th" }
 
 template "raid-name-cleared" { text "The {ordinal} march on {boss}, which took it" }
 template "raid-name-repelled" { text "The {ordinal} march on {boss}, turned back in {place}" }

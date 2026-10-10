@@ -209,22 +209,50 @@ impl DeathStory<'_> {
     pub fn underrated(&self)->bool {self.danger.believed.zip(self.danger.actual).is_some_and(|(believed,actual)|believed<actual)}
 }
 
-/// The story of someone's death; `None` for the living.
-pub fn death_story<'a>(world:&World,content:&Content,decisions:&'a Decisions,player:PlayerId)->Option<DeathStory<'a>> {
-    let Life::Dead {at,event}=world.players[player.index()].life else {return None;};
-    let record=&world.chronicle[event.index()];let place=record.location;
+/// What a death was of, as the death itself records it. This is the one reading every teller of a death shares (the life,
+/// the Monument, the chapter, the sheet): it comes from what the death cites and records, never from whatever sits
+/// somewhere in the chain of events behind it. A trap that went off earlier in the same outing and left the person
+/// unhurt is part of how they came to be there, not what killed them.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub enum DeathCause {
+    /// A creature of the world, in a fight the run kept or not.
+    Monster(MonsterId),
+    /// A boss, in a fight the run kept.
+    Boss(a2_base::ids::BossId),
+    /// What an event the death cites tells where it was not a fight: a trap, a wound bled out or gone bad.
+    Event(EventId),
+    /// The death records a cause the pack has no name for, or none.
+    Unnamed,
+}
+
+/// What the death of someone was of; `None` for the living.
+pub fn death_cause(world:&World,content:&Content,player:PlayerId)->Option<DeathCause> {
+    let Life::Dead {event,..}=world.players[player.index()].life else {return None;};
+    let record=&world.chronicle[event.index()];
     let name=|event:&ChronicleEvent|content.runtime.chronicle_name(event.kind);
     // A death in a fight cites the fight first (and then the decision that sent them in), which say where it was fought and not what it
     // was of: that is the creature or the boss. A death outside a fight cites the event that tells what it was of.
     let cited:Vec<EventId>=record.reasons.iter().filter_map(|reason|match reason.reference {ReasonRef::Event(cause)=>Some(cause),_=>None}).collect();
     let in_a_fight=cited.first().is_some_and(|first|world.chronicle.get(first.index()).filter(|known|known.id==*first).is_some_and(|known|name(known)==Some(ChronicleName::FightFought)));
-    let of=cited.first().copied().filter(|_|!in_a_fight);
+    if let Some(of)=cited.first().copied().filter(|_|!in_a_fight) {return Some(DeathCause::Event(of));}
+    // Every attempt on a boss is kept, and a death in one records the boss where another records the creature.
+    let kept=world.fights.iter().find(|fight|fight.events.binary_search(&event).is_ok());
+    if let Some(boss)=kept.and_then(|fight|fight.boss) {return Some(DeathCause::Boss(boss));}
+    let monster=usize::try_from(record.value).ok().filter(|index|*index<content.monsters.len()).and_then(|index|u16::try_from(index).ok()).map(MonsterId);
+    Some(monster.map_or(DeathCause::Unnamed,DeathCause::Monster))
+}
+
+/// The story of someone's death; `None` for the living.
+pub fn death_story<'a>(world:&World,content:&Content,decisions:&'a Decisions,player:PlayerId)->Option<DeathStory<'a>> {
+    let Life::Dead {at,event}=world.players[player.index()].life else {return None;};
+    let record=&world.chronicle[event.index()];let place=record.location;
+    let name=|event:&ChronicleEvent|content.runtime.chronicle_name(event.kind);
+    let cause=death_cause(world,content,player)?;
+    let of=match cause {DeathCause::Event(of)=>Some(of),_=>None};
+    let boss=match cause {DeathCause::Boss(boss)=>Some(boss),_=>None};
+    let monster=match cause {DeathCause::Monster(monster)=>Some(monster),_=>None};
     let kept=world.fights.iter().find(|fight|fight.events.binary_search(&event).is_ok());
     let fight=kept.map(|fight|fight.id);
-    // Every attempt on a boss is kept, and a death in one records the boss where another records the creature.
-    let boss=kept.and_then(|fight|fight.boss).filter(|_|of.is_none());
-    let combatant=usize::try_from(record.value).ok();
-    let monster=if of.is_some()||boss.is_some() {None} else {combatant.filter(|index|*index<content.monsters.len()).and_then(|index|u16::try_from(index).ok()).map(MonsterId)};
     let before=&world.chronicle[..event.index()];
     let own=|event:&&ChronicleEvent|event.actors.contains(&player);
     let last_arrival=before.iter().rev().filter(own).find(|event|name(event)==Some(ChronicleName::TravelArrived));

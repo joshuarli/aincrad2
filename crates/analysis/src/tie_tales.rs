@@ -50,10 +50,17 @@ pub fn arc(tie: &Tie, mourned: bool) -> Arc {
 /// does not describe.
 pub struct TieTale { pub arc: Arc, pub told: Told, pub contradicts_friend: bool, pub marriage: bool, pub skeleton: String, pub evidence: Vec<EventId> }
 
-/// How many promises kept to each one broken make the breaking a seldom thing among them.
-const SELDOM_BROKEN: u32 = 5;
-
 pub struct TieTeller<'a> { world: &'a World, content: &'a Content }
+
+/// What a promise was about, without the day it fell due and without a fee of nothing: "a meeting at Hornet Cave", and not "a meeting
+/// at Hornet Cave by day 34".
+fn trimmed_deed(words: &str) -> String {
+    let words = words.replace(", for 0 col,", ",").replace(" for 0 col", "");
+    match words.rfind(" by day ") {
+        Some(at) if words[at + " by day ".len()..].chars().all(|letter| letter.is_ascii_digit()) => words[..at].to_owned(),
+        _ => words,
+    }
+}
 
 /// How much a kind of thing that passed between two people counts toward being the one thing told of them. A
 /// marriage and its endings outweigh any single act; after them come the acts that put a life or a body at risk,
@@ -62,7 +69,7 @@ pub struct TieTeller<'a> { world: &'a World, content: &'a Content }
 fn gravity(bond: Bond) -> u8 {
     match bond {
         Bond::Wed | Bond::Widowed | Bond::LeftWidowed | Bond::Separated | Bond::SeparatedBy | Bond::Unfaithful | Bond::Betrayed => 4,
-        Bond::Killed | Bond::KilledBy | Bond::Dueled | Bond::Saved | Bond::SavedBy => 3,
+        Bond::Killed | Bond::KilledBy | Bond::Dueled | Bond::Saved | Bond::SavedBy | Bond::Intimate => 3,
         Bond::BrokeWordTo | Bond::WordBrokenBy | Bond::LeftBehind | Bond::LeftBehindBy | Bond::Mourned | Bond::MournedBy => 2,
         _ if bond.valence() != Valence::Neutral => 1,
         _ => 0,
@@ -85,11 +92,20 @@ impl<'a> TieTeller<'a> {
     }
     fn player(&self, id: PlayerId) -> Told { Told::naming(crate::history::player_name(self.world, self.content, id), Entity::Player(id)) }
 
-    /// What a promise that was broken was about, as the world words promises, where the event records the promise.
+    /// What a promise was about, as the world words promises, where the event records the promise: the thing promised and where, without the
+    /// day it was due by and a fee that was nothing.
     fn deed(&self, event: EventId) -> Option<Told> {
         let promise = self.world.chronicle[event.index()].commitment?;
         self.world.standing.commitments.get(promise.index())?;
-        Some(Told::from(self.world.promise_words(promise).as_str()))
+        Some(Told::from(trimmed_deed(&self.world.promise_words(promise)).as_str()))
+    }
+    /// The creature or boss a rescue was from, as the rescue records it.
+    fn opponent(&self, event: EventId) -> Option<(Told, bool)> {
+        let value = usize::try_from(self.world.chronicle[event.index()].value).ok()?;
+        match self.content.monsters.get(value) {
+            Some(monster) => Some((Told::naming(&monster.name, Entity::Monster(monster.id)), false)),
+            None => self.content.bosses.get(value - self.content.monsters.len()).map(|boss| (Told::naming(&boss.name, Entity::Boss(boss.id)), true)),
+        }
     }
 
     /// The marriage of a tie told as a short course: the wedding, then what became of it, in the order it happened.
@@ -139,12 +155,26 @@ impl<'a> TieTeller<'a> {
             let name = match (lead.count > 1, kept) {
                 (false, _) => format!("tie-act-broke-word-{side}-over"),
                 (true, 0) => format!("tie-act-broke-word-{side}-often"),
-                // A promise broken now and then among very many kept is said as a share of them.
-                (true, kept) if kept >= lead.count * SELDOM_BROKEN => format!("tie-act-broke-word-{side}-seldom"),
-                (true, kept) if kept >= lead.count => format!("tie-act-broke-word-{side}-after-keeping"),
+                // A promise broken now and then among as many kept is the first break, told as the deed it was, and how often after.
+                (true, kept) if kept >= lead.count => format!("tie-act-broke-word-{side}-again"),
                 (true, _) => format!("tie-act-broke-word-{side}-against-kept"),
             };
-            return (self.fill(&name, &values(vec![("{deed}", deed), ("{broken}", self.times(lead.count)), ("{kept}", self.times(kept)), ("{broken_n}", self.number(lead.count)), ("{kept_n}", self.number(kept))])), name);
+            return (self.fill(&name, &values(vec![("{deed}", deed), ("{broken}", self.times(lead.count)), ("{again}", self.times(lead.count - 1)), ("{kept}", self.times(kept))])), name);
+        }
+        // A promise kept names what it was about where the record does.
+        if let (Bond::KeptWordTo | Bond::WordKeptBy, Some(deed)) = (lead.bond, self.deed(lead.first)) {
+            let name = format!("tie-act-{}-over", lead.bond.name());
+            return (self.fill(&name, &values(vec![("{deed}", deed)])), name);
+        }
+        // A rescue names what it was from.
+        if let (Bond::Saved | Bond::SavedBy, Some((opponent, boss))) = (lead.bond, self.opponent(lead.first)) {
+            let name = format!("tie-act-{}-from{}", lead.bond.name(), if boss { "-boss" } else { "" });
+            return (self.fill(&name, &values(vec![("{opponent}", opponent)])), name);
+        }
+        // An heir named to a home names the home.
+        if let (Bond::NamedHeir | Bond::NamedHeirBy, Some(home)) = (lead.bond, self.world.chronicle[lead.first.index()].second.and_then(|home| usize::try_from(home).ok()).and_then(|home| self.content.dwellings.get(home))) {
+            let name = format!("tie-act-{}-home", lead.bond.name());
+            return (self.fill(&name, &values(vec![("{home}", Told::from(home.name.as_str()))])), name);
         }
         // A lesson names the recipe it taught.
         if let Bond::Taught | Bond::TaughtBy = lead.bond {
@@ -221,7 +251,8 @@ impl<'a> CompanyTeller<'a> {
             (_, Some((place, _))) => self.fill("company-hunted-about", &[("{roster}", roster), ("{ground}", self.place(*place)), ("{times}", self.times(hunts)), ("{won}", won)]),
             (_, None) => self.fill("company-hunted", &[("{roster}", roster), ("{times}", self.times(hunts)), ("{won}", won)]),
         }];
-        parts.extend(self.quarry(company));
+        parts.extend(self.prey(company));
+        parts.extend(self.take(company));
         let shared = &company.shared;
         match (company.members.len(), shared.steadied.as_slice()) {
             (_, []) => {}
@@ -238,23 +269,23 @@ impl<'a> CompanyTeller<'a> {
         Told::join(parts, " ")
     }
 
-    /// What they fought and what it brought, from the fights the run kept of exactly these people: the creature they met most and the
-    /// col that came of those fights. Nothing is said of fights the run did not keep.
-    fn quarry(&self, company: &Company) -> Option<Told> {
+    /// What they hunted: the creature that was most of it, when it was at least half of the hunts the chronicle records of exactly these
+    /// people, and every one of them when it was all.
+    fn prey(&self, company: &Company) -> Option<Told> {
+        let (monster, most) = *company.prey.first()?;
+        let all: u32 = company.prey.iter().map(|(_, count)| *count).sum();
+        if most * 2 < all { return None; }
+        let name = Told::naming(&self.content.monsters[monster.index()].name, Entity::Monster(monster));
+        let values = [("{quarry}", name), ("{most}", Told::from(most.to_string().as_str())), ("{n}", Told::from(all.to_string().as_str()))];
+        Some(self.fill(if most == all { "company-prey-all" } else { "company-prey" }, &values))
+    }
+
+    /// What came of the fights the run kept of exactly these people, in col. Nothing is said of fights the run did not keep.
+    fn take(&self, company: &Company) -> Option<Told> {
         let kept: Vec<&a2_sim::bridge::FightRecord> = company.fights.iter().filter_map(|id| self.world.fights.binary_search_by_key(id, |fight| fight.id).ok().map(|at| &self.world.fights[at])).collect();
-        let mut met: Vec<(a2_base::ids::MonsterId, u32)> = Vec::new();
-        for fight in kept.iter().filter(|fight| fight.boss.is_none()) {
-            match met.iter_mut().find(|(monster, _)| *monster == fight.monster) { Some((_, count)) => *count += 1, None => met.push((fight.monster, 1)) }
-        }
-        met.sort_by_key(|(monster, count)| (std::cmp::Reverse(*count), *monster));
-        let (monster, most) = *met.first()?;
-        let label = &self.content.monsters[monster.index()].name;
-        let quarry = Told::fill("company-quarry", "a {name}", &[("{name}", Told::naming(label, Entity::Monster(monster)))]);
         let col: u32 = kept.iter().flat_map(|fight| fight.rewards.iter()).filter(|reward| company.members.contains(&reward.player)).map(|reward| reward.col).sum();
-        let take = if col == 0 { Told::default() } else { self.fill("company-take", &[("{col}", Told::from(crate::outings::grouped(u64::from(col)).as_str()))]) };
-        let fights = u32::try_from(kept.len()).expect("fights fit");
-        let values = [("{n}", Told::from(fights.to_string().as_str())), ("{most}", Told::from(most.to_string().as_str())), ("{quarry}", quarry), ("{take}", take)];
-        Some(self.fill(if fights == 1 { "company-quarry-one" } else { "company-quarry" }, &values))
+        if col == 0 { return None; }
+        Some(self.fill("company-take", &[("{col}", Told::from(crate::outings::grouped(u64::from(col)).as_str()))]))
     }
 
     /// How their hunting stopped, where a death, a recorded wrong or still being together says so.
@@ -264,6 +295,7 @@ impl<'a> CompanyTeller<'a> {
             Ended::Together => Some(self.fill("company-ended-together", &[("{day}", self.day(self.world.time))])),
             Ended::Died { who, at } => Some(self.fill("company-ended-died", &[("{who}", self.who(who)), ("{day}", self.day(at))])),
             Ended::Quarrel { wrong, by, against, at, .. } => Some(self.fill(match wrong { Wrong::LeftOnTheGround => "company-ended-quarrel-ground", Wrong::BrokenWord => "company-ended-quarrel-word" }, &[("{by}", self.who(by)), ("{against}", self.who(against)), ("{day}", self.day(at))])),
+            Ended::Left { who, at } => Some(self.fill("company-ended-left", &[("{who}", self.who(who)), ("{day}", self.day(at))])),
             Ended::Apart => None,
         }
     }
@@ -398,6 +430,39 @@ mod tests {
         assert_eq!(told_of(&world, &content, 0, 1, false, true).told.text, "They married Ren Kato, day 3. Both broke the vow with Yui Shimizu: Ren Kato on day 5, and they on day 4.");
     }
 
+    /// A tie says the deed that mattered and what the record holds of it: what a rescue was from, the home an heir was named to, what a kept
+    /// promise was about; and a private hour between two who are not married is the tie, over a promise kept.
+    #[test]
+    fn a_tie_names_what_a_rescue_was_from_the_home_an_heir_was_named_to_and_an_affair_is_the_tie() {
+        let (content, mut world) = people(8);
+        let monster = &content.monsters[0];
+        // The saved member is recorded before the rescuer.
+        let rescue = record(&content, &mut world, 4, "saved", &[1, 2], 0, None);
+        assert_eq!(world.chronicle[rescue.index()].value, 0);
+        let rescued = told_of(&world, &content, 1, 2, false, true).told.text;
+        assert_eq!(rescued, format!("Yui Shimizu saved them from a {}, day 4.", monster.name));
+        assert_eq!(told_of(&world, &content, 2, 1, false, true).told.text, format!("They saved Ren Kato from a {}, day 4.", monster.name));
+        // An heir named to a home names it.
+        let named = record(&content, &mut world, 6, "heir-named", &[3, 4], 0, None);
+        world.chronicle[named.index()].second = Some(0);
+        let home = &content.dwellings[0].name;
+        assert_eq!(told_of(&world, &content, 3, 4, false, true).told.text, format!("They named Emiko Ito heir to their place in {home}, day 6."));
+        // An hour shared by two who are not married outweighs the promises kept between them.
+        record(&content, &mut world, 7, "intimacy-shared", &[5, 6], 0, None);
+        for day in 1..=5 { record(&content, &mut world, day, "commitment-kept", &[5, 6], 0, None); }
+        let told = told_of(&world, &content, 5, 6, false, true).told.text;
+        assert!(told.contains("private hour") && !told.contains("kept"), "{told}");
+    }
+
+    /// The day a promise fell due and a fee of nothing are not the deed.
+    #[test]
+    fn a_deed_is_told_without_the_day_it_fell_due_or_a_fee_of_nothing() {
+        assert_eq!(trimmed_deed("a meeting at Hornet Cave by day 34"), "a meeting at Hornet Cave");
+        assert_eq!(trimmed_deed("a lesson in making Sardines on Toast, for 0 col, at Town of Beginnings by day 58"), "a lesson in making Sardines on Toast, at Town of Beginnings");
+        assert_eq!(trimmed_deed("an exchange of 10 hide for 90 col at Town of Beginnings by day 5"), "an exchange of 10 hide for 90 col at Town of Beginnings");
+        assert_eq!(trimmed_deed("a place in a party"), "a place in a party");
+    }
+
     /// Faith broken is told with what the promise was and against the faith kept, and "against the record" is said once, and only where the harm outweighs the faith.
     #[test]
     fn faith_broken_names_the_promise_and_the_faith_kept_and_a_friend_against_the_record_is_said_once() {
@@ -413,15 +478,15 @@ mod tests {
         for day in 9..=10 { record(&content, &mut world, day, "commitment-broken", &[5, 7], 0, Some(1)); }
         let town = &content.locations[content.population.start.index()].name;
         let mixed = told_of(&world, &content, 7, 6, true, true);
-        assert_eq!(mixed.told.text, format!("Daichi Ishikawa kept their word to them 5 times and broke it three times; the first break, on day 6, was over a meeting at {town} by day 40."));
+        assert_eq!(mixed.told.text, format!("On day 6, Daichi Ishikawa broke their word to them over a meeting at {town}, and broke it again twice."));
         assert!(!mixed.contradicts_friend, "five kept against three broken does not go against a friend");
-        // A break now and then among very many kept is said as a share of the promises.
+        // A break now and then among very many kept is the first break as the deed it was, with no count of what was kept.
         world.standing.commitments.push(meeting(2, 2, 7));
         for day in 11..=22 { record(&content, &mut world, day, "commitment-kept", &[2], 0, Some(2)); }
         for day in 23..=24 { record(&content, &mut world, day, "commitment-broken", &[2, 7], 0, Some(2)); }
-        assert_eq!(told_of(&world, &content, 7, 2, false, true).told.text, format!("Of the promises Yui Shimizu made them, 12 were kept and 2 broken; the first break, on day 23, was over a meeting at {town} by day 40."));
+        assert_eq!(told_of(&world, &content, 7, 2, false, true).told.text, format!("On day 23, Yui Shimizu broke their word to them over a meeting at {town}, and broke it again once."));
         let never_kept = told_of(&world, &content, 7, 5, true, true);
-        assert_eq!(never_kept.told.text, format!("Taro Abe broke their word to them twice; the first, on day 9, was over a meeting at {town} by day 40. They still count Taro Abe a friend, against the record."));
+        assert_eq!(never_kept.told.text, format!("Taro Abe broke their word to them twice; the first, on day 9, was over a meeting at {town}. They still count Taro Abe a friend, against the record."));
         assert!(never_kept.contradicts_friend);
         assert!(!told_of(&world, &content, 7, 5, true, false).told.text.contains("against the record"), "said once of a person");
         assert!(!told_of(&world, &content, 7, 5, false, true).told.text.contains("against the record"), "only of a friend");
@@ -429,7 +494,7 @@ mod tests {
         let (content, mut world) = people(8);
         world.standing.commitments.push(meeting(0, 5, 7));
         record(&content, &mut world, 4, "commitment-broken", &[5, 7], 0, Some(0));
-        assert_eq!(told_of(&world, &content, 7, 5, false, true).told.text, format!("On day 4, Taro Abe broke their word to them over a meeting at {town} by day 40."));
+        assert_eq!(told_of(&world, &content, 7, 5, false, true).told.text, format!("On day 4, Taro Abe broke their word to them over a meeting at {town}."));
     }
 
     #[test]

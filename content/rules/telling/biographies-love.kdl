@@ -37,7 +37,7 @@ template "biography-wedding-breached-often" { text "{unfaithful} broke the vow {
 template "biography-wedding-after-widowing" { text "They had been widowed on day {when}, when {late} died." }
 template "biography-wedding-after-parting" { text "Their marriage to {late} had ended on day {when}." }
 template "biography-fidelity-breached" { text "Broke their marriage vow with {other}."; many "Broke their marriage vow {times}: with {other}." }
-template "biography-fidelity-shared" { text "Shared intimacy with {other}, who was bound by a marriage vow."; many "Shared intimacy with {other}, who was bound by a marriage vow, {times} in all." }
+template "biography-fidelity-shared" { text "Shared intimacy with {other}, who was bound by a marriage vow."; many "Shared intimacy with {other}, bound by a marriage vow." }
 template "biography-affair-heard" {
     text "Word of their affair with {other} reached {learner}."
     many "Word of their affair with {other} spread to {learner}."

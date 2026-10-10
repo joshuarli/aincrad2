@@ -849,8 +849,6 @@ template "why-row-of-what-day-tells" { text "of what day {day} tells: {cause}" }
 template "why-row-held-since-day" { text ", held since day {day}" }
 template "why-row-this-death-followed-from-a" { text "This death followed from a false belief. {name} took {place} for {believed} and it was {actual}. It was {whose}{learned}." }
 template "why-row-data-ref" { text "data-ref=\"{key}\"" }
-template "why-row-kept-blow-by-blow" { text "Kept blow by blow: {fight}" }
-template "why-row-the-outing-they-were-on" { text "The outing they were on: {id}" }
 template "why-row-they-came-to-on" { text "They came to {place} on {at}." }
 template "why-row-they-never-reached-it-they" { text "They never reached it: they had set out from {Location} and died on the way to {place}." }
 template "why-row-they-had-not-left-since" { text "They had not left {place} since the first day." }
