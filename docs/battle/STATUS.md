@@ -25,15 +25,16 @@ works is in [../BATTLE.md](../BATTLE.md); how to add to it is in [AUTHORING.md](
   gauge that losing companions breaks harder when the leader falls, a living leader
   steadies and rallies, and a front-liner cuts what reaches the rear by more than half.
 - **Narration** (`crates/battle-text`) tells any fight at three tiers and from the
-  chronicler's or a participant's viewpoint, from the event log alone. Twenty-three
-  storylets recognize story shapes (first blood, rescues, last stands, disarms, comebacks,
+  chronicler's or a participant's viewpoint, from the event log alone. Storylets
+  recognize story shapes (first blood, rescues, last stands, disarms, comebacks,
   tells recognized, wrong briefings, rout cascades, ironic reversals, and the lord's
   turns). `battlelab narrate --explain` names the phrase and evidence behind every
   sentence, `explain` prints a blow's calculation from the trace, and a telling can recall
   one thing known of the principal from before the fight, checked against the dossier.
-  Summaries tell witnessed deeds beside the moments that caused them; omitted repeated
-  deeds with the same doer, target and meaning share a counted account. Each account
-  cites the deeds and their reactions without changing the significance or length limits.
+  A telling is short (about 25 lines for a party against three, 35 for a floor's lord,
+  a handful for a hunt): damage and nerve are in the ledger beside each sentence, and
+  prose tells a deed the others saw only where it decided something. `battlelab measure`
+  reports lines, sentence shapes, nerve chatter and what the lint finds.
 - **The bridge** (`crates/sim/src/bridge.rs`, `combat.rs`, `boss.rs`) makes every world
   encounter and the floor boss a fight in the engine. People carry injuries that mend by
   the day or never, stress, wear on their gear and what their weapon family has taught

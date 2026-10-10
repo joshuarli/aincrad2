@@ -1389,7 +1389,7 @@ mod tests {
         world.chronicle.push(recorded(&content,2,30,"abandoned",&[2,3],0));
         let lives=everything(&world,&content);let place=&content.locations[0].name;
         let told=|player:u32|lives.lines(PlayerId(player)).iter().map(|line|line.text.clone()).collect::<Vec<_>>();
-        assert!(told(0).contains(&format!("Came away from {place} with a scarred hand in the right hand.")),"{:?}",told(0));
+        assert!(told(0).contains(&format!("Came away from {place} with a scarred right hand.")),"{:?}",told(0));
         assert!(told(1).contains(&format!("Came away from {place} with the loss of the right hand.")),"{:?}",told(1));
         assert!(told(2).iter().any(|line|line.starts_with("Was left on the ground")&&line.contains(history::player_name(&world,&content,PlayerId(3)))));
         assert!(told(3).iter().any(|line|line.starts_with("Ran from a fight")&&line.contains(history::player_name(&world,&content,PlayerId(2)))));

@@ -68,3 +68,25 @@ fn skeletons_mask_names_and_figures() {
     let b = said(marked!(person(3, "Kaito"), " cut ", person(0, "Ren"), " for 7 damage."));
     assert_eq!(skeleton(&a), skeleton(&b));
 }
+
+#[test]
+fn a_body_told_as_it_was_is_found_and_a_loss_is_not() {
+    use crate::lint::nerve_chatter;
+    use a2_battle::record::{Event, EventKind};
+    let pack = BattlePack::default();
+    let text = NarrationPack { keys: vec!["anatomy-changed".into()], ..NarrationPack::default() };
+    let setup = Setup { seed: 1, limits: Limits { max_events: 10, max_ticks: 10 }, arena: Arena::default(), sides: Vec::new(), combatants: Vec::new(), script: Vec::new(), opening: None };
+    let dossier = Dossier::default();
+    let changed = |id: u32, working_eyes: u8, live_eyes: u8, sight: bool| Event { id: EventId(id), tick: id, cause: None, kind: EventKind::AnatomyChanged { actor: ActorId(1), live_heads: 1, working_heads: 1, live_eyes, working_eyes, sight } };
+    // Sight went and came back with both eyes still in the head; then one eye was lost.
+    let log = Log { audiences: Vec::new(), events: vec![changed(0, 2, 2, true), changed(1, 2, 2, true), changed(2, 1, 1, true)] };
+    let source = Source { pack: &pack, text: &text, setup: &setup, dossier: &dossier, log: &log, trace: None };
+    let told = |event: u32, words: &str| Sentence { evidence: vec![EventId(event)], ..said(marked!(person(1, "Mei"), words)) };
+    let nothing = Narration { tier: Tier::Headline, sentences: Vec::new() };
+    let found = findings(source, &Narration { tier: Tier::Full, sentences: vec![told(1, " was down to one head and two eyes."), told(2, " had one eye left.")] }, &nothing);
+    assert_eq!(found.unchanged_body.len(), 1, "{found:?}");
+    let vague = vec![said(marked!(person(0, "Ren"), " had broken something in ", person(2, "the kobold"), ".")), said(marked!("The jaws ground until something in it came apart."))];
+    assert_eq!(findings(source, &Narration { tier: Tier::Full, sentences: vague }, &nothing).vague.len(), 1);
+    let chatter = Narration { tier: Tier::Full, sentences: vec![said(marked!(person(0, "Ren"), "'s blow turned the fight, and Mei took heart.")), said(marked!(person(0, "Ren"), " cut the wolf.")), said(marked!("Kaito faltered."))] };
+    assert_eq!(nerve_chatter(&chatter), (2, 3));
+}

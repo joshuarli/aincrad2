@@ -207,7 +207,8 @@ impl Marked {
         let mut edits: Vec<(usize, isize)> = Vec::new();
         let mut start = 0;
         for sentence in self.text.split_inclusive(". ") {
-            match sentence.char_indices().find(|(_, c)| c.is_alphabetic()) {
+            // A sentence that opens on a figure ("13 blows went each way") keeps its words as they are.
+            match sentence.char_indices().find(|(_, c)| c.is_alphanumeric()).filter(|(_, c)| c.is_alphabetic()) {
                 Some((at, first)) if first.is_lowercase() => {
                     let upper: String = first.to_uppercase().collect();
                     text.push_str(&sentence[..at]);

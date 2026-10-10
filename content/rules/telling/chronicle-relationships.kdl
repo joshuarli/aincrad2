@@ -1,28 +1,28 @@
 pack "telling"
 
-sentence "date-kept" "{suitor} and {companion} kept their date in {loc}." family="love" unsaid="promise"
+sentence "date-kept" "{suitor} and {companion} kept their date in {loc}." family="love" unsaid="promise" frame="acted"
 // The bond is the marriage the two entered and the promise the wedding they had arranged; the sentence tells that they married.
-sentence "wedding" "{first_spouse} and {second_spouse} married in {loc}." unsaid="bond,promise" stakes=700 family="love"
+sentence "wedding" "{first_spouse} and {second_spouse} married in {loc}." unsaid="bond,promise" stakes=700 family="love" frame="acted"
 // The promise is the private time the two had arranged, at this place and day.
-sentence "intimacy-shared" "{lover} and {partner} spent the hour they had arranged alone together in {loc}." unsaid="promise" family="love"
-sentence "fidelity-breached" "{unfaithful} shared intimacy with {lover}, breaking their vow in {bond}." stakes=700 family="love"
-sentence "affair-discovered" "{learner} heard{?evidence that {accused} and {lover} were having an affair}{!evidence that there was nothing between {accused} and {lover}}." stakes=700 family="love"
+sentence "intimacy-shared" "{lover} and {partner} spent the hour they had arranged alone together in {loc}." unsaid="promise" family="love" frame="acted"
+sentence "fidelity-breached" "{unfaithful} shared intimacy with {lover}, breaking their vow in {bond}." stakes=700 family="love" frame="acted"
+sentence "affair-discovered" "{learner} heard{?evidence that {accused} and {lover} were having an affair}{!evidence that there was nothing between {accused} and {lover}}." stakes=700 family="love" frame="reacted"
 // An accusation is only made on a claim the accuser holds, so the claim is always set.
-sentence "affair-accused" "{accuser} accused {accused} of an affair with {lover}." unsaid="claim" stakes=400 family="love"
-sentence "affair-denied" "{denier} denied to {listener} having an affair with {lover}." family="love"
-sentence "affair-confessed" "{confessor} admitted to {listener} having an affair with {lover}." stakes=400 family="love"
+sentence "affair-accused" "{accuser} accused {accused} of an affair with {lover}." unsaid="claim" stakes=400 family="love" frame="reacted"
+sentence "affair-denied" "{denier} denied to {listener} having an affair with {lover}." family="love" frame="reacted"
+sentence "affair-confessed" "{confessor} admitted to {listener} having an affair with {lover}." stakes=400 family="love" frame="reacted"
 // The promise is the talk the two had arranged, at this place and day.
-sentence "reconciled" "{forgiver} and {spouse} sat down together in {loc}, and chose to put it behind them." unsaid="promise" stakes=400 family="love"
+sentence "reconciled" "{forgiver} and {spouse} sat down together in {loc}, and chose to put it behind them." unsaid="promise" stakes=400 family="love" frame="reacted"
 // The bond is the marriage of the two people named.
-sentence "spouse-cared" "{carer} stayed to care for {spouse} in {loc}." unsaid="bond" family="love"
-sentence "separated" "{leaver} separated from {spouse}, ending their marriage." unsaid="bond" stakes=700 family="love"
-sentence "widowed" "{survivor} lost their spouse {deceased} and became widowed." unsaid="bond" stakes=700 family="death"
+sentence "spouse-cared" "{carer} stayed to care for {spouse} in {loc}." unsaid="bond" family="love" frame="acted"
+sentence "separated" "{leaver} separated from {spouse}, ending their marriage." unsaid="bond" stakes=700 family="love" frame="reacted"
+sentence "widowed" "{survivor} lost their spouse {deceased} and became widowed." unsaid="bond" stakes=700 family="death" frame="reacted"
 // The promise is the shared time the two had arranged; the sentence tells that it ended early.
-sentence "relationship-interrupted" "{withdrawer} and {companion} cut short the time they had arranged together." unsaid="promise"
+sentence "relationship-interrupted" "{withdrawer} and {companion} cut short the time they had arranged together." unsaid="promise" frame="befell"
 
-sentence "forgave-incident" "{forgiver} privately forgave one answered accusation concerning {accused}." stakes=200 family="love"
+sentence "forgave-incident" "{forgiver} privately forgave one answered accusation concerning {accused}." stakes=200 family="love" frame="reacted"
 
-sentence "fabrication-admitted" "{speaker} told {listener} they had deliberately fabricated the claim about {what}." stakes=300 family="words"
+sentence "fabrication-admitted" "{speaker} told {listener} they had deliberately fabricated the claim about {what}." stakes=300 family="words" frame="reacted"
 
 // A wedding is told for what the record knows of the two: a spouse already lost, or dates already kept together.
 template "wedding-after-loss" { text "{survivor}, who had been widowed before, married {other} in {loc}." }
@@ -37,7 +37,7 @@ template "widowed-long" { text "{survivor} and {deceased} had been married {days
 
 // A reconciliation is told for the accusation it settled, and an accusation by a spouse is told as a confrontation.
 template "reconciled-over-accusation" { text "{forgiver} and {spouse} sat down together in {loc} over {accuser}'s accusation about {lover}, and chose to put it behind them." }
-template "affair-accused-by-spouse" { text "{accuser} faced {accused} with it: \"You and {lover}. I know.\"" }
+template "affair-accused-by-spouse" { text "{accuser} accused {accused} of an affair with {lover}, to their face: \"You and {lover}. I know.\"" }
 
 // What is said of an affair to the one it wrongs is said in their own words; to anyone else it is the kind's own account.
 template "affair-confessed-to-spouse" { text "{confessor} told {listener}, \"It is true. I have been with {lover}.\"" }

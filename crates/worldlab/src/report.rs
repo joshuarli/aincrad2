@@ -119,6 +119,10 @@ fn mtok(id:MonsterId,label:&str)->String {format!("\0M{}:{label}\0",id.0)}
 fn gtok(id:ItemId)->String {format!("\0G{}\0",id.0)}
 /// A person's death sheet under the words a sentence uses for it ("49 people").
 fn dtok(id:PlayerId,label:&str)->String {format!("\0D{}:{label}\0",id.0)}
+/// The why of an event, offered after the sentence that tells it where that has anything to say.
+fn ytok(id:a2_base::ids::EventId)->String {format!("\0Y{}\0",id.0)}
+/// What the motive digest of an event says it was done for, where it says anything; nothing where it does not.
+fn vtok(id:a2_base::ids::EventId)->String {format!("\0V{}\0",id.0)}
 /// A chapter of the same tab, by its place among the tab's chapters, under the words a sentence uses for it.
 fn htok(chapter:usize,label:&str)->String {format!("\0H{chapter}:{label}\0")}
 /// A word of the chapter's own that is a term of the game: `label` is what the sentence
@@ -151,7 +155,14 @@ fn rich_in(ctx:&Ctx,text:&str,chapter_link:&dyn Fn(usize)->Option<String>)->Stri
     let mut out=String::new();let mut token=false;
     for part in text.split('\0') {
         if token {
-            if let Some(rest)=part.strip_prefix('H') {
+            if let Some(event)=part.strip_prefix('V') {
+                let digest=ctx.motive().digest(ctx.event(a2_base::ids::EventId(event.parse().expect("a motive token carries an event ID"))));
+                // Its first word on why: what drove them, or else what began it.
+                if let Some(line) = digest.speaks().then(||digest.lines.iter().find(|line|line.slot==a2_analysis::motive::Slot::Want).or(digest.lines.first())).flatten() {out.push_str(&ctx.told(&line.told.text,&line.told.mentions));}
+            } else if let Some(event)=part.strip_prefix('Y') {
+                let link=ctx.mention(Ref::Why(a2_base::ids::EventId(event.parse().expect("a why token carries an event ID"))));
+                if !link.is_empty() {out.push(' ');out.push_str(&link);}
+            } else if let Some(rest)=part.strip_prefix('H') {
                 let (chapter,label)=rest.split_once(':').expect("a chapter token carries its words");
                 match chapter.parse().ok().and_then(chapter_link) {
                     Some(anchor)=>out.push_str(&format!("<a class=\"thread-link\" href=\"#{anchor}\" data-chapter=\"{anchor}\">{}</a>",escape(label))),
@@ -619,7 +630,10 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
 /// is the summary of a disclosure.
 fn paragraph_html(ctx:&Ctx,paragraph:&ChapterParagraph,shown:&mut Shown,chapter_link:&dyn Fn(usize)->Option<String>)->String {
     let lead=paragraph.label.map_or(String::new(),|label|format!("<strong class=\"lead\">{}</strong> ",escape(label)));
-    let body=rich_in(ctx,&paragraph.text,chapter_link)+&ctx.chips(&paragraph.evidence,shown);
+    let said=rich_in(ctx,&paragraph.text,chapter_link);
+    // A why that the motive digest has nothing to say of is left out, slot and all.
+    if paragraph.label==Some("Why")&&said.is_empty() {return String::new();}
+    let body=said+&ctx.chips(&paragraph.evidence,shown);
     if paragraph.more.is_empty() {return format!("<p>{lead}{body}</p>");}
     let inside:String=paragraph.more.iter().map(|line|paragraph_html(ctx,line,shown,chapter_link)).collect();
     format!("<details class=\"more\"><summary>{lead}{body}</summary>{inside}</details>")

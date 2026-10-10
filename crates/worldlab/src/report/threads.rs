@@ -11,7 +11,7 @@ use a2_base::ids::{EventId,LocationId,PlayerId};
 use a2_content::LocationKind;
 use a2_content::runtime::ChronicleName;
 use super::told::{exactly,roster,said,say,surprise_said};
-use super::{htok,ltok,ptok,Chapter,ChapterParagraph,Tab};
+use super::{htok,ltok,ptok,vtok,ytok,Chapter,ChapterParagraph,Tab};
 
 /// How many stories a tab is told through at most.
 pub(super) const THREADS:usize=tuning::STORIES_SHOWN;
@@ -145,7 +145,8 @@ fn nerve_run(tab:&Tab,beat:&Beat,held:bool)->String {
 }
 
 /// What a beat says: its lead event in the chronicle's words, with what makes it more than that event said about the rest.
-fn beat_text(tab:&Tab,beat:&Beat,stories:&dyn Fn(usize)->Option<String>)->String {
+fn beat_text(tab:&Tab,beat:&Beat,stories:&dyn Fn(usize)->Option<String>)->String {format!("{}{}",beat_words(tab,beat,stories),ytok(beat.lead))}
+fn beat_words(tab:&Tab,beat:&Beat,stories:&dyn Fn(usize)->Option<String>)->String {
     let saved=&tab.saved;let world=&saved.world;
     let lead=&world.chronicle[beat.lead.index()];
     let sentence=said(saved,lead);
@@ -338,7 +339,8 @@ fn death_paragraphs(tab:&Tab,one:&Told1,dead:&[PlayerId],chapter:&mut Chapter,st
     let line=|text:String,label:Option<&'static str>,evidence:Vec<EventId>|ChapterParagraph {text,evidence,counts:false,label,more:Vec::new()};
     for card in &cards {
         chapter.paragraphs.push(line(card.headline.clone(),None,card.headline_events.clone()));
-        if let Some(why)=&card.why {chapter.paragraphs.push(line(why.clone(),Some("Why"),Vec::new()));}
+        // A misjudged place is a why of its own; otherwise the motive digest speaks if it has anything to say.
+        chapter.paragraphs.push(line(card.why.clone().unwrap_or_else(||vtok(card.headline_events[0])),Some("Why"),Vec::new()));
     }
     // The fight is one, however many fell in it.
     if let Some(how)=cards.iter().find_map(|card|card.how.clone()) {chapter.paragraphs.push(line(how,Some("How"),cards.iter().map(|card|card.headline_events[0]).collect()));}

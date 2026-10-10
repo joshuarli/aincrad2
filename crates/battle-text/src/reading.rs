@@ -637,6 +637,16 @@ impl<'a> Reading<'a> {
         projected
     }
 
+    /// The heads and eyes a viewpoint last knew a body to have before the event at `before`.
+    pub fn anatomy_before(&self, viewpoint: Viewpoint, subject: ActorId, before: usize) -> Option<(Option<u8>, Option<u8>)> {
+        self.source.log.events[..before.min(self.source.log.events.len())].iter().rev().find_map(|event| match (viewpoint, &event.kind) {
+            (Viewpoint::Omniscient, EventKind::AnatomyChanged { actor, live_heads, live_eyes, .. }) if *actor == subject => Some((Some(*live_heads), Some(*live_eyes))),
+            (Viewpoint::Participant(viewer), EventKind::AnatomyChanged { actor, live_heads, live_eyes, .. }) if *actor == subject && viewer == subject => Some((Some(*live_heads), Some(*live_eyes))),
+            (Viewpoint::Participant(viewer), EventKind::AnatomyObserved { audience, actor, live_heads, live_eyes, .. }) if *actor == subject && self.source.log.observes(*audience, viewer) && (subject != viewer || *audience == ObservationAudience::One(viewer)) => Some((*live_heads, *live_eyes)),
+            _ => None,
+        })
+    }
+
     /// Names each beat for its heaviest event and weighs it.
     fn weigh(&mut self) {
         let source = self.source;
@@ -645,19 +655,68 @@ impl<'a> Reading<'a> {
         let anatomy_weight = source.text.weight(a2_battle::record::EVENT_KEYS.iter().position(|key| *key == "anatomy-changed").expect("anatomy event kind"));
         // Vitality coming back is a recovery; any other gauge moving is for the ledger beside the prose.
         let recovery_weight = source.text.weight(a2_battle::record::EVENT_KEYS.iter().position(|key| *key == "second-wind").expect("second-wind event kind"));
+        // Whether a deed settled something between the sides, as distinct from a blow the others merely saw land: a
+        // word that rallied someone who had lost heart or shook someone, a turn nobody had foretold, and the fall of the side's leader.
+        // The first blood, a part broken, a telling blow, a blow turned aside, a wind-up broken and a rescue are told by
+        // the blow or the rescue itself.
+        let decides = |index: usize, kind: a2_battle::tempo::Deed, actor: Option<ActorId>, target: Option<ActorId>| {
+            use a2_battle::tempo::Deed;
+            // The last thing the log says of someone's nerve before this moment.
+            let shaken = |who: Option<ActorId>| who.is_some_and(|who| events[..index].iter().rev().find_map(|event| match event.kind { EventKind::MoraleStateChanged { actor, state } if actor == who => Some(matches!(state, MoraleState::Shaken | MoraleState::Broken)), _ => None }).unwrap_or(false));
+            match kind {
+                // Heart put back into someone who had lost it.
+                Deed::Rallied => shaken(target),
+                // Caught unprepared by a turn nobody foretold is news the first time it happens to someone, not each time.
+                Deed::UnknownPhase => !events[..index].iter().any(|earlier| matches!(earlier.kind, EventKind::Deed { kind: Deed::UnknownPhase, actor: caught, .. } if Some(caught) == actor)),
+                Deed::Taunted | Deed::Switched | Deed::Held | Deed::Abandoned => true,
+                Deed::FoeFelled => target.is_some_and(|felled| source.setup.combatants.iter().find(|combatant| combatant.id == felled).is_some_and(|combatant| combatant.leader || source.pack.species[combatant.species.index()].commander)),
+                Deed::FirstBlood | Deed::TellingBlow | Deed::PartBroken | Deed::TurnedAside | Deed::Interrupted | Deed::Rescued | Deed::ExpectedPhase => false,
+            }
+        };
+        // A rout of someone who then ran is told by the flight: their nerve broke and they went, one telling.
+        let quiet_rout: Vec<bool> = events.iter().enumerate().map(|(index, event)| match event.kind {
+            EventKind::Routed { actor } => events[index..].iter().any(|later| matches!(later.kind, EventKind::Fled { actor: ran } | EventKind::Left { actor: ran, how: a2_battle::pack::Leave::Flee } if ran == actor)),
+            _ => false,
+        }).collect();
+        let flickers = sight_flickers(source);
+        // Of one person's rescues of another, the first and the last are told (the last says how many there were); those between are the count.
+        let middle_rescue: Vec<bool> = events.iter().enumerate().map(|(index, event)| match event.kind {
+            EventKind::Stabilized { actor, by } => {
+                let same = |other: &Event| matches!(other.kind, EventKind::Stabilized { actor: patient, by: rescuer } if (patient, rescuer) == (actor, by));
+                events[..index].iter().any(same) && events[index + 1..].iter().any(same)
+            }
+            _ => false,
+        }).collect();
         let stance_tag = source.pack.tag("stance");
         let is_stance = |status: StatusId| stance_tag.is_some_and(|tag| source.pack.statuses[status.index()].tags.contains(&tag));
         for beat in &mut self.beats {
             let positions: Vec<usize> = beat.evidence.iter().filter_map(|id| source.index_of(*id)).collect();
+            let quiet_deed = beat.features.deed.is_some_and(|kind| !decides(beat.lead, kind, beat.features.actor, beat.features.target));
+            let core = &source.pack.core;
             let weight = |index: usize| -> i32 {
                 let event: &Event = &events[index];
                 let base = source.text.weight(event.kind.index());
                 match event.kind {
                     EventKind::AnatomyChanged {..} | EventKind::AnatomyObserved {..} if !beat.features.anatomy_change => 0,
-                    EventKind::AnatomyObserved {..} => anatomy_weight,
-                    // Someone taking heart from a blow is the blow's good news, not a turn of its own; it is told when it turned the fight or when someone else lost heart with it.
-                    EventKind::Deed { kind: a2_battle::tempo::Deed::TellingBlow | a2_battle::tempo::Deed::PartBroken, .. } | EventKind::MoraleStateChanged { .. }
-                        if matches!(beat.features.deed, Some(a2_battle::tempo::Deed::TellingBlow | a2_battle::tempo::Deed::PartBroken)) && !beat.features.turn && beat.features.unnerved.is_empty() => base / 2,
+                    // A lapse of sight too brief to matter is the stun that caused it, which the blow already told.
+                    EventKind::AnatomyChanged {..} if flickers[index] => anatomy_weight / 4,
+                    // A head or an eye lost with sight to spare was told as the part destroyed or severed; the count adds nothing to it.
+                    EventKind::AnatomyObserved { actor, .. } => {
+                        // What was seen of a body's change belongs to the authoritative change it follows.
+                        let change = events[..index].iter().rposition(|earlier| earlier.tick == event.tick && matches!(earlier.kind, EventKind::AnatomyChanged { actor: owner, .. } if owner == actor));
+                        if change.is_some_and(|change| flickers[change]) { anatomy_weight / 4 } else { anatomy_weight }
+                    }
+                    // Courage rising or failing in witnesses is the news of the blow that moved them, and the ledger beside it
+                    // carries the figures; it is a moment of its own only where something was decided.
+                    EventKind::Deed { kind, actor, target } if !decides(index, kind, Some(actor), Some(target)) => base / 2,
+                    EventKind::Routed { .. } if quiet_rout[index] => 0,
+                    EventKind::Stabilized { .. } if middle_rescue[index] => base / 4,
+                    // Two sides meeting with neither a step ahead of the other is what the fight's first sentence already says.
+                    EventKind::Opening { kind: a2_battle::tempo::Meeting::Meeting, .. } => base / 4,
+                    // The first form a creature takes is how it came, not a turn; and a turn the fight's script tells in its own words needs no second telling.
+                    EventKind::PhaseEntered { .. } if !events[..index].iter().any(|earlier| matches!(earlier.kind, EventKind::AttackResolved { .. })) || events.iter().any(|other| other.tick == event.tick && matches!(other.kind, EventKind::ScriptEvent { .. })) => base / 4,
+                    EventKind::MoraleStateChanged { .. } if quiet_deed => 0,
+                    EventKind::StatusApplied { status, .. } | EventKind::StatusExpired { status, .. } if quiet_deed && [core.heartened, core.exultant, core.shaken, core.broken].contains(&Some(status)) => 0,
                     // Taking up a stance is not news; what the stance met is told by the blow.
                     EventKind::StatusApplied { status, .. } if renewed[index] || is_stance(status) => 0,
                     // The status a boss's phase lays on it is the turn the fight takes there, however light a status weighs.
@@ -670,7 +729,14 @@ impl<'a> Reading<'a> {
                     _ => base,
                 }
             };
-            let lead_is_action = matches!(events[beat.lead].kind, EventKind::ActionStarted { .. } | EventKind::ActionResolved { .. } | EventKind::ScriptEvent { .. });
+            let line = source.text.line_threshold;
+            // A deed that decided nothing, or harm no blow dealt (a venom's tick), gives way to what its moment did tell (a rout it set off, a fall).
+            // So does a blow that only broke someone's action off and left nothing else behind it: the interruption is the news.
+            let breaks_off = matches!(events[beat.lead].kind, EventKind::AttackResolved { .. }) && weight(beat.lead) < line
+                && positions.iter().any(|&index| matches!(events[index].kind, EventKind::ActionInterrupted { .. }))
+                && !positions.iter().any(|&index| matches!(events[index].kind, EventKind::WoundCreated { .. } | EventKind::PartConditionChanged { .. } | EventKind::PartSevered { .. } | EventKind::PartDestroyed { .. } | EventKind::Died { .. } | EventKind::Downed { .. } | EventKind::ItemDropped { .. } | EventKind::StatusApplied { .. } | EventKind::Routed { .. } | EventKind::Fled { .. } | EventKind::Stabilized { .. }));
+            let lead_is_action = matches!(events[beat.lead].kind, EventKind::ActionStarted { .. } | EventKind::ActionResolved { .. } | EventKind::ScriptEvent { .. })
+                || (matches!(events[beat.lead].kind, EventKind::Deed { .. } | EventKind::DamageApplied { .. }) && weight(beat.lead) < line) || breaks_off;
             // A plain action is named for what it did (fled, recovered a weapon, raised a guard),
             // and so is a turn the fight was scripted to take (who arrived, what came over whom).
             if lead_is_action && let Some(&best) = positions.iter().skip(1).max_by_key(|&&index| (weight(index), std::cmp::Reverse(index))) && weight(best) > weight(beat.lead) {
@@ -680,10 +746,8 @@ impl<'a> Reading<'a> {
             let heaviest = positions.iter().map(|&index| weight(index)).max().unwrap_or(0);
             let rest: i32 = positions.iter().map(|&index| weight(index)).sum::<i32>() - heaviest;
             beat.significance = (heaviest + rest / 8).clamp(0, 1000);
-            let line = source.text.line_threshold;
             // A rout is told as the rout: not also as the state that names it, nor as the wavering that led there in the same breath.
             let routs = |actor: ActorId| positions.iter().any(|&index| matches!(events[index].kind, EventKind::Routed { actor: routed } if routed == actor));
-            let core = &source.pack.core;
             let redundant = |kind: &EventKind| matches!(kind, EventKind::StatusApplied { actor, status, .. } if Some(*status) == core.downed || Some(*status) == core.disarmed || Some(*status) == core.stabilized
                 || ((Some(*status) == core.broken || Some(*status) == core.shaken) && routs(*actor)));
             beat.followups = positions.iter().copied().filter(|&index| index != beat.lead && weight(index) >= line && followup(&events[index].kind) && !redundant(&events[index].kind)).collect();
@@ -693,10 +757,36 @@ impl<'a> Reading<'a> {
 
 /// Whether a change in a body's heads and eyes (live heads, working heads, live eyes, working eyes,
 /// sight) is news. A head or an eye lost is, and sight lost or come back is; whether the one head or
-/// the two eyes of an ordinary body still work, with sight unchanged, is not, since there is nothing
-/// else they could be.
+/// the two eyes of a body still work, with sight unchanged, is not, since the body is what it was.
 fn anatomy_matters(before: (u8, u8, u8, u8, bool), now: (u8, u8, u8, u8, bool)) -> bool {
-    before.0 != now.0 || before.2 != now.2 || before.4 != now.4 || (now.0 > 1 && before.1 != now.1) || (now.2 > 2 && before.3 != now.3)
+    before.0 != now.0 || before.2 != now.2 || before.4 != now.4
+}
+
+/// Ticks within which sight lost and found again is a flicker, not an event: the head that stopped
+/// working a moment is the stun that caused it.
+const SIGHT_FLICKER: u32 = 60;
+
+/// For each event of the log, whether it is one end of a lapse of sight shorter than `SIGHT_FLICKER`
+/// in a body that lost no head or eye while it lasted.
+fn sight_flickers(source: Source<'_>) -> Vec<bool> {
+    let events = &source.log.events;
+    let mut flickers = vec![false; events.len()];
+    // For each body, the event where sight was lost and the counts it had then.
+    let mut blind: Vec<(ActorId, usize, (u8, u8))> = Vec::new();
+    // Bodies whose lapse of sight has been told once: a body that goes dark and clears again and again is not told each time.
+    let mut told: Vec<ActorId> = Vec::new();
+    for (index, event) in events.iter().enumerate() {
+        let EventKind::AnatomyChanged { actor, live_heads, live_eyes, sight, .. } = event.kind else { continue; };
+        let now = (live_heads, live_eyes);
+        if !sight {
+            if !blind.iter().any(|(known, ..)| *known == actor) { blind.push((actor, index, now)); }
+        } else if let Some(at) = blind.iter().position(|(known, ..)| *known == actor) {
+            let (_, lost, held) = blind.remove(at);
+            let brief = held == now && event.tick.saturating_sub(events[lost].tick) < SIGHT_FLICKER;
+            if brief || told.contains(&actor) { flickers[lost] = true; flickers[index] = true; } else { told.push(actor); }
+        }
+    }
+    flickers
 }
 
 /// For each event of the log, whether it lays a status again on someone still under it.

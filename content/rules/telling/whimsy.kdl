@@ -31,14 +31,14 @@ template "biography-way-lost" {
     many "Their {way} way of life faded to level {level} without new experience."
 }
 
-sentence "moment-found" "{finder} stopped in {loc} and found {moment}{?keepsake, taking {keepsake} home}{?eased, easing {#eased point|points} of strain}." family="wonders"
+sentence "moment-found" "{finder} stopped in {loc} and found {moment}{?keepsake, taking {keepsake} home}{?eased, easing {#eased point|points} of strain}." family="wonders" frame="befell"
 // How much strain the find eased is a figure on the stress scale.
-sentence "moment-echo" "{finder} found a faint echo of {moment} in {loc}." unsaid="eased" family="wonders"
-sentence "moment-shared" "{finder} and {companion} shared {moment} in {loc}." family="wonders"
-sentence "moment-named" "{finder} gave {moment} a name of their own." family="wonders"
-sentence "keepsake-given" "{giver} gave {keepsake} to {recipient}, carrying the story of {moment}." family="wonders"
-sentence "way-earned" "A widening journal made {who} {way}, at level {level}."
-sentence "way-lost" "Without new discoveries, {who}'s {way} faded to level {level}."
+sentence "moment-echo" "{finder} found a faint echo of {moment} in {loc}." unsaid="eased" family="wonders" frame="befell"
+sentence "moment-shared" "{finder} and {companion} shared {moment} in {loc}." family="wonders" frame="acted"
+sentence "moment-named" "{finder} gave {moment} a name of their own." family="wonders" frame="acted"
+sentence "keepsake-given" "{giver} gave {keepsake} to {recipient}, carrying the story of {moment}." family="wonders" frame="acted"
+sentence "way-earned" "A widening journal made {who} {way}, at level {level}." frame="befell"
+sentence "way-lost" "Without new discoveries, {who}'s {way} faded to level {level}." frame="befell"
 
 // A return to a small wonder is told for who found it first.
 template "moment-echo-again" { text "{finder} came back to \"{title}\" in {loc} and found a faint echo of it." }

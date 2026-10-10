@@ -24,6 +24,7 @@ mod frames;
 mod html;
 mod language;
 mod lint;
+pub mod motive;
 mod redundancy;
 mod structure;
 mod surfaces;
@@ -185,6 +186,8 @@ pub fn measure(saved:&SavedRun,render:bool)->Report {
     let mut since=Instant::now();
     structure::measure(saved,&mut report);
     stamp(&mut report,"structure",&mut since);
+    motive::measure(saved,&mut report);
+    stamp(&mut report,"motive",&mut since);
     if render {
         let (rendered,tabs)=surfaces::render(saved);
         stamp(&mut report,"render",&mut since);

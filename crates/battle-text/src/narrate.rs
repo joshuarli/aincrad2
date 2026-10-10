@@ -119,6 +119,8 @@ pub struct Narrator<'r, 'a> {
     called: Vec<(AbilityId, Option<SideId>, Option<ActorId>)>,
     /// While a move that struck several is worded: no pronoun can stand for one of them.
     crowd: bool,
+    /// How many sentences the telling had when the last stretch of fighting was told.
+    last_run: Option<usize>,
 }
 
 /// One wording, filled.
@@ -201,9 +203,14 @@ fn tells(text: &str, spans: &mut Vec<Span>, about: ActorId, mention: Mention) {
 /// Ticks between two minor exchanges beyond which they are not one stretch of fighting, and the
 /// most of them one sentence will gather.
 const RUN_GAP: u32 = 40;
-const RUN_LENGTH: usize = 16;
+const RUN_LENGTH: usize = 40;
 /// Fewest exchanges that are told as a stretch of fighting.
 const RUN_WORTH: usize = 5;
+/// Sentences told between one stretch of fighting and the next: a fight that is all blows traded is not a list of them.
+const RUN_SPACING: usize = 6;
+
+/// Attempts to get away, by one person, from which they are told as one thing: that they were not let go.
+const HELD_WORTH: usize = 3;
 
 /// Most people of a group named one by one; past that the rest are counted.
 const GROUP_NAMES: usize = 4;
@@ -220,7 +227,7 @@ const NUMBERS: [&str; 13] = ["no", "one", "two", "three", "four", "five", "six",
 
 impl<'r, 'a> Narrator<'r, 'a> {
     pub fn new(reading: &'r Reading<'a>, viewpoint: Viewpoint) -> Narrator<'r, 'a> {
-        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), recent_clauses: Vec::new(), said: HashMap::new(), stabilizations: HashMap::new(), said_private: HashMap::new(), recent_private: Vec::new(), recent_shapes: Vec::new(), recent_shapes_private: Vec::new(), beat: 0, counter: 0, reached: None, missed: None, stated: Vec::new(), called: Vec::new(), crowd: false, plural: std::cell::Cell::new(false), named_roles: std::cell::RefCell::new(Vec::new()) }
+        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), recent_clauses: Vec::new(), said: HashMap::new(), stabilizations: HashMap::new(), said_private: HashMap::new(), recent_private: Vec::new(), recent_shapes: Vec::new(), recent_shapes_private: Vec::new(), beat: 0, counter: 0, reached: None, missed: None, stated: Vec::new(), called: Vec::new(), crowd: false, last_run: None, plural: std::cell::Cell::new(false), named_roles: std::cell::RefCell::new(Vec::new()) }
     }
 
     /// Whether a technique has a name a telling owes it: anything that stands above a basic blow.
@@ -234,6 +241,8 @@ impl<'r, 'a> Narrator<'r, 'a> {
     /// named, and a clause tells exactly what its sentence has left to tell.
     fn fits(&self, key: &str, template: &Template, features: &Features, frame: Frame) -> bool {
         let has = |hole: Hole| template.pieces.contains(&Piece::Hole(hole));
+        // A wording that counts no heads or eyes says only what changed, and fits whatever is known.
+        let counts_none = |template: &Template| ![Hole::LiveHeads, Hole::WorkingHeads, Hole::LiveEyes, Hole::WorkingEyes].into_iter().any(|hole| template.pieces.contains(&Piece::Hole(hole)));
         match key {
             "attack-resolved" => has(Hole::Damage) != features.dealt.is_empty() && has(Hole::Ability) == self.named_technique(features),
             "sweep-struck" => has(Hole::Damage) != features.dealt.is_empty(),
@@ -246,10 +255,17 @@ impl<'r, 'a> Narrator<'r, 'a> {
             "stabilized" => !has(Hole::Count) || features.count > 1,
             // Short count variants are for concealed inventories; omitting a known
             // count could replace the changed eyes with an unchanged head count.
-            "anatomy-observed" if features.sight!=Some(false) => has(Hole::LiveHeads)==features.live_heads.is_some()&&has(Hole::LiveEyes)==features.live_eyes.is_some(),
-            "anatomy-changed" if features.sight!=Some(false) => has(Hole::LiveHeads)==features.live_heads.is_some()&&has(Hole::WorkingHeads)==features.working_heads.is_some()&&has(Hole::LiveEyes)==features.live_eyes.is_some()&&has(Hole::WorkingEyes)==features.working_eyes.is_some(),
+            "anatomy-observed" if features.sight!=Some(false) => counts_none(template)||has(Hole::LiveHeads)==features.live_heads.is_some()&&has(Hole::LiveEyes)==features.live_eyes.is_some(),
+            "anatomy-changed" if features.sight!=Some(false) => counts_none(template)||has(Hole::LiveHeads)==features.live_heads.is_some()&&has(Hole::WorkingHeads)==features.working_heads.is_some()&&has(Hole::LiveEyes)==features.live_eyes.is_some()&&has(Hole::WorkingEyes)==features.working_eyes.is_some(),
             _ => true,
         }
+    }
+
+    /// Whether the size of a blow is itself the news: the blow that ended the leader of a side or a creature that
+    /// commands one.
+    fn figure_is_the_point(&self, features: &Features) -> bool {
+        let source = self.reading.source;
+        features.killed && features.target.is_some_and(|victim| source.setup.combatants.iter().find(|combatant| combatant.id == victim).is_some_and(|combatant| combatant.leader || source.pack.species[combatant.species.index()].commander))
     }
 
     fn term(&self, kind: TermKind, id: u16, fallback: &str) -> String { naming::term(self.reading.source, kind, id, fallback) }
@@ -499,13 +515,17 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 let winners = hole == Hole::Winners;
                 let died = |actor: &ActorId| source.log.events.iter().any(|event| matches!(event.kind, EventKind::Died { actor: dead, .. } if dead == *actor));
                 // The winners are those of the winning side still standing; the losers are all of theirs, fallen or not.
-                let members: Vec<ActorId> = self.results().iter().filter(|(_, result)| (*result == SideResult::Won) == winners).flat_map(|(side, _)| self.side_members(*side)).filter(|actor| !winners || !died(actor)).collect();
+                // Someone who ran did not hold the field, even for the side that won it.
+                let ran = |actor: &ActorId| source.log.events.iter().any(|event| matches!(event.kind, EventKind::Fled { actor: gone } | EventKind::Surrendered { actor: gone } | EventKind::Left { actor: gone, how: a2_battle::pack::Leave::Flee } if gone == *actor));
+                let members: Vec<ActorId> = self.results().iter().filter(|(_, result)| (*result == SideResult::Won) == winners).flat_map(|(side, _)| self.side_members(*side)).filter(|actor| !winners || (!died(actor) && !ran(actor))).collect();
                 if members.is_empty() { return None; }
                 self.list(&members)
             }
             Hole::Damage => {
                 if features.dealt.is_empty() { return None; }
-                let dealt = self.clause("dealt", features, frame)?.0;
+                // The ledger beside the sentence holds every blow's figure; the sentence quotes one only where the
+                // figure is the point, and otherwise says what the blow left behind.
+                let dealt = if self.figure_is_the_point(features) { self.clause("dealt", features, frame)?.0 } else { Marked::default() };
                 // What a blow left someone in hardly matters of someone it felled.
                 if features.finisher || (features.wound.is_none() && features.left.is_empty()) { return Some(dealt); }
                 let left = self.clause("left", features, frame)?.0;
@@ -580,7 +600,16 @@ impl<'r, 'a> Narrator<'r, 'a> {
                         parts.push((part, marked!("the ", self.part(actor, part, None)?)));
                     }
                 }
-                join(parts.into_iter().map(|(_, part)| part).collect())
+                // A long list of old hurts is counted past the third: the sentence says there are many, not which each is.
+                const LISTED: usize = 3;
+                let rest = parts.len().saturating_sub(LISTED);
+                let listed: Vec<Marked> = parts.into_iter().take(LISTED).map(|(_, part)| part).collect();
+                if rest == 0 { join(listed) } else {
+                    let mut said = Marked::default();
+                    for (index, part) in listed.into_iter().enumerate() { if index > 0 { said.push(", "); } said.push(part); }
+                    said.push(format!(" and {} more", NUMBERS.get(rest).map_or_else(|| rest.to_string(), |word| (*word).to_owned())));
+                    said
+                }
             }
             Hole::Prosthetic => {
                 let prosthetic = features.prosthetic?;
@@ -644,7 +673,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
         // word ("gashed ..., a gash") is passed over while another will do.
         let source = self.reading.source;
         let wound = features.wound.filter(|_| !features.dealt.is_empty() && !features.finisher).map(|wound| self.term(TermKind::Wound, u16::from(wound.0), &source.pack.wounds[wound.index()].name));
-        let echoes = |verb: &String| wound.as_deref().is_some_and(|wound| { let first = verb.split(' ').next().unwrap_or(verb); wound.split(' ').any(|word| first.starts_with(word) || word.starts_with(first)) });
+        let echoes = |verb: &String| wound.as_deref().is_some_and(|wound| { let first = verb.split(' ').next().unwrap_or(verb); wound.split(' ').any(|word| first.starts_with(word) || word.starts_with(first)) || verb.split(' ').any(|said| said.len() >= 4 && wound.split(' ').any(|word| word == said)) });
         let turn = || (0..options.len()).map(|step| &options[(start + step) % options.len()]);
         let chosen = turn().find(|verb| !self.recent_verbs.contains(verb) && !echoes(verb)).or_else(|| turn().find(|verb| !echoes(verb))).unwrap_or(&options[start]).clone();
         self.recent_verbs.push(chosen.clone());
@@ -769,6 +798,19 @@ impl<'r, 'a> Narrator<'r, 'a> {
             let receipts=self.stabilizations.entry((*actor,*by)).or_default();
             receipts.insert(*id);
             projected.count=u32::try_from(receipts.len()).expect("distinct stabilization receipts fit the u32 event-identity envelope");
+        }
+        if self.reading.source.log.events.get(lead).is_some_and(|event| matches!(event.kind, EventKind::AnatomyChanged {..} | EventKind::AnatomyObserved {..})) && projected.anatomy_change {
+            // A head or an eye lost says what is left of the one that was lost, and only that: what stayed as it was is not news.
+            let before = projected.anatomy_of.and_then(|subject| self.reading.anatomy_before(self.viewpoint, subject, lead));
+            let fewer = |was: Option<u8>, now: Option<u8>| matches!((was, now), (Some(was), Some(now)) if now < was);
+            let (heads, eyes) = before.map_or((false, false), |(was_heads, was_eyes)| (fewer(was_heads, projected.live_heads), fewer(was_eyes, projected.live_eyes)));
+            if heads || eyes {
+                projected.destroyed = true;
+                if !heads { projected.live_heads = None; }
+                if !eyes { projected.live_eyes = None; }
+                projected.working_heads = None;
+                projected.working_eyes = None;
+            }
         }
         let features = &projected;
         if self.reading.source.log.events.get(lead).is_some_and(|event| matches!(event.kind, EventKind::AnatomyChanged {..} | EventKind::AnatomyObserved {..})) {
@@ -913,13 +955,14 @@ impl<'r, 'a> Narrator<'r, 'a> {
         }
         out.push(sentence);
         let stated = std::mem::take(&mut self.stated);
-        self.followups(beat, beat.id, &told, &stated, floor, out);
+        let wound_named = out.last().is_some_and(|sentence| sentence.spans.iter().any(|span| matches!(span.mention, Mention::Wound(_))));
+        self.followups(beat, beat.id, &told, &stated, wound_named, floor, out);
     }
 
     /// One sentence for each consequence of a blow or an action that the wording chosen for
     /// it did not already tell. `stated` are the statuses that wording named as what the
     /// blow left its target in.
-    fn followups(&mut self, beat: &Beat, at: u32, told: &[Cond], stated: &[StatusId], floor: i32, out: &mut Vec<Sentence>) {
+    fn followups(&mut self, beat: &Beat, at: u32, told: &[Cond], stated: &[StatusId], wound_named: bool, floor: i32, out: &mut Vec<Sentence>) {
         let source = self.reading.source;
         let told = |test: fn(&Cond) -> bool| told.iter().any(test);
         let mut told_now: Vec<(usize, Features)> = Vec::new();
@@ -936,7 +979,9 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 // A head or an eye taken in the same moment has been told as the part destroyed or severed; losing sight with it is still news.
                 EventKind::AnatomyChanged { actor, sight: true, .. } => beat.evidence.iter().filter_map(|id| source.log.get(*id)).any(|other| matches!(other.kind, EventKind::PartDestroyed { actor: owner, .. } | EventKind::PartSevered { actor: owner, .. } if owner == actor)),
                 // A part that came off has already been said to be past using.
-                EventKind::PartConditionChanged { .. } => told(|cond| matches!(cond, Cond::Condition(Condition::Crippled) | Cond::Severed(true))) || beat.features.severed,
+                // The wound a blow names on the part it struck says the part is spoiled; a part gone is still news.
+                EventKind::PartConditionChanged { actor, part, to, .. } => told(|cond| matches!(cond, Cond::Condition(Condition::Crippled) | Cond::Severed(true))) || beat.features.severed
+                    || (wound_named && to == Condition::Crippled && beat.features.part_of == Some(actor) && beat.features.part == Some(part)),
                 _ => false,
             };
             // What became of a limb or a stance hardly matters of someone the same moment killed.
@@ -1040,7 +1085,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
         self.crowd = false;
         let Some((sentence, _)) = sentence else { return; };
         out.push(sentence);
-        for (blow, (conds, stated)) in blows.iter().zip(&told) { self.followups(blow, blow.id, conds, stated, floor, out); }
+        for (blow, (conds, stated)) in blows.iter().zip(&told) { self.followups(blow, blow.id, conds, stated, false, floor, out); }
     }
 
     fn ending(&self) -> Ending {
@@ -1068,16 +1113,17 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let beats: Vec<&Beat> = run.iter().map(|id| &reading.beats[*id as usize]).collect();
         run.clear();
         let landed = |beat: &Beat| beat.features.degree.is_some_and(|degree| degree != Degree::Miss);
-        // A couple of exchanges are not a stretch of fighting worth a sentence: they ride with the next one told.
-        if beats.len() < RUN_WORTH {
-            carry.extend(beats.iter().flat_map(|beat| beat.evidence.iter().copied()));
+        let evidence: Vec<EventId> = beats.iter().flat_map(|beat| beat.evidence.iter().copied()).collect();
+        let wounds = evidence.iter().filter_map(|id| source.log.get(*id)).filter(|event| matches!(event.kind, EventKind::WoundCreated { .. })).count();
+        // A couple of exchanges are not a stretch of fighting worth a sentence, and blows that opened nothing are all the ledger beside the next sentence has to say of them: they ride with it.
+        if beats.len() < RUN_WORTH || wounds == 0 || self.last_run.is_some_and(|told| out.len() < told + RUN_SPACING) {
+            carry.extend(evidence);
             return;
         }
-        let evidence: Vec<EventId> = beats.iter().flat_map(|beat| beat.evidence.iter().copied()).collect();
         let mut features = beats[0].features.clone();
         features.count = u32::try_from(beats.len()).expect("exchange count fits the u32 event-identity envelope");
         features.landed = beats.iter().filter(|beat| landed(beat)).count() as u16;
-        features.wounds = evidence.iter().filter_map(|id| source.log.get(*id)).filter(|event| matches!(event.kind, EventKind::WoundCreated { .. })).count() as u16;
+        features.wounds = wounds as u16;
         features.degree = Some(if features.landed == 0 { Degree::Miss } else { Degree::Hit });
         // The fight in the run is between two sides: the first striker's, with whoever of it took
         // part, and the other, with whoever of it did.
@@ -1100,7 +1146,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
         (self.beat, self.counter) = (id, 1 << 16);
         let essential = evidence.iter().filter_map(|id| source.log.get(*id)).any(|event| matches!(event.kind, EventKind::WoundCreated { .. }));
         let before = out.len();
-        if let Some((sentence, _)) = self.realize("exchange-run", &features, lead, Saying { beat: id, evidence, storylet: None, essential }) { out.push(sentence); }
+        if let Some((sentence, _)) = self.realize("exchange-run", &features, lead, Saying { beat: id, evidence, storylet: None, essential }) { out.push(sentence); self.last_run = Some(out.len()); }
         // A run that could not be worded still counts: what it holds rides with the next sentence.
         if out.len() == before { carry.extend(beats.iter().flat_map(|beat| beat.evidence.iter().copied())); }
     }
@@ -1129,9 +1175,36 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 let mut last_morale: Option<(&[ActorId], &[ActorId])> = None;
                 // What a telling folds away rides in the evidence of what follows only for the one who sees it all; a participant is shown no event they could not have seen.
                 let omniscient = matches!(self.viewpoint, Viewpoint::Omniscient);
+                let mut minor_stories = Vec::new();
+                let mut broken_off: Vec<(ActorId, AbilityId)> = Vec::new();
                 let (chorus, absorbed) = self.choruses();
                 for beat in reading.order.iter().filter(|id| !absorbed.contains(*id)).map(|id| chorus.get(id).unwrap_or(&reading.beats[*id as usize])) {
                     let before = sentences.len();
+                    // A rescue not told is still counted, so the one that is told later says how many there were.
+                    if beat.key == "stabilized" && beat.storylet.is_none() && let Some(Event { id, kind: EventKind::Stabilized { actor, by }, .. }) = reading.source.log.events.get(beat.lead) {
+                        self.stabilizations.entry((*actor, *by)).or_default().insert(*id);
+                        if beat.significance < text.line_threshold { if omniscient { carry.extend(beat.evidence.iter().copied()); } continue; }
+                    }
+                    // A minor story (a habit read, a blow seen coming) is told once about each person it is first about; the same thing again adds nothing.
+                    let cast = beat.storylet.filter(|_| beat.significance < text.promote_threshold).map(|story| (story, beat.features.actor));
+                    if cast.is_some_and(|cast| minor_stories.contains(&cast)) { if omniscient { carry.extend(beat.evidence.iter().copied()); } continue; }
+                    // Someone run down again and again is told as the one thing it was, where the first attempt stands; and the same action broken off again and again is told once.
+                    if beat.storylet.is_none() && beat.key == "caught" && let Some(actor) = beat.features.actor {
+                        let attempts: Vec<EventId> = reading.source.log.events.iter().filter(|event| matches!(event.kind, EventKind::Caught { actor: held, .. } if held == actor)).map(|event| event.id).collect();
+                        if attempts.len() >= HELD_WORTH {
+                            if beat.evidence.contains(&attempts[0]) {
+                                (self.beat, self.counter) = (beat.id, 0);
+                                let features = Features { count: u32::try_from(attempts.len()).expect("attempt count fits the u32 event-identity envelope"), ..beat.features.clone() };
+                                if let Some((sentence, _)) = self.realize("held", &features, beat.lead, Saying { beat: beat.id, evidence: attempts, storylet: None, essential: false }) { sentences.push(sentence); }
+                            } else if omniscient { carry.extend(beat.evidence.iter().copied()); }
+                            continue;
+                        }
+                    }
+                    let interrupted = (beat.storylet.is_none() && beat.key == "action-interrupted").then(|| if beat.lead == beat.root { beat.features.clone() } else { self.focus(beat, beat.lead) });
+                    if let Some(interrupted) = interrupted && let (Some(actor), Some(ability)) = (interrupted.actor, interrupted.ability) {
+                        if broken_off.contains(&(actor, ability)) { if omniscient { carry.extend(beat.evidence.iter().copied()); } continue; }
+                        broken_off.push((actor, ability));
+                    }
                     if beat.key == "speech-act" && beat.storylet.is_none() && let (Some(actor), Some(ability)) = (beat.features.actor, beat.features.ability) {
                         let call = (ability, reading.source.side(actor), beat.features.target);
                         if self.called.contains(&call) { if omniscient { carry.extend(beat.evidence.iter().copied()); } continue; }
@@ -1150,16 +1223,31 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     } else if beat.significance >= text.line_threshold {
                         self.flush_run(&mut run, &mut carry, &mut sentences);
                         if beat.key == "battle-ended" { self.recall(beat, false, &mut sentences); }
-                        self.beat_sentences(beat, text.line_threshold, &mut sentences);
+                        // Where nothing but creatures held the field, a closing line that only says the dead are dead says nothing new.
+                        let restates_the_dead = beat.key == "battle-ended" && self.ending() == Ending::Killed && self.results().iter().filter(|(_, result)| *result == SideResult::Won).flat_map(|(side, _)| self.side_members(*side)).all(|actor| !self.named(actor));
+                        if restates_the_dead { if omniscient { carry.extend(beat.evidence.iter().copied()); } } else { self.beat_sentences(beat, text.line_threshold, &mut sentences); }
                     }
-                    if sentences.len() > before { last_morale = morale; }
+                    if sentences.len() > before { last_morale = morale; minor_stories.extend(cast); }
                     // A moment with weight that no wording told (the morale a rally moved, when the rally has its own line) rides with what follows.
                     else if omniscient && beat.sweep.is_none() && beat.significance >= text.line_threshold && run.is_empty() { carry.extend(beat.evidence.iter().copied()); }
+                    // A deed that decided nothing is the news of the blow it came with, so it rides with what is told next.
+                    else if omniscient && beat.key == "deed" && beat.storylet.is_none() && beat.significance < text.line_threshold { carry.extend(beat.evidence.iter().copied()); }
                     // What was folded rides with the first sentence told after it.
                     if sentences.len() > before && !carry.is_empty() { let first = &mut sentences[before]; first.evidence.append(&mut carry); }
                 }
                 self.flush_run(&mut run, &mut carry, &mut sentences);
                 if !carry.is_empty() && let Some(last) = sentences.last_mut() { last.evidence.append(&mut carry); }
+                // An interruption or a dropped weapon that a storylet tells (it was read coming, recognized, or a disarming) is told once, as that.
+                let interrupted = [text.key("action-interrupted"), text.key("item-dropped")];
+                let mut at = 0;
+                while at < sentences.len() {
+                    let lead = sentences[at].evidence.first().copied();
+                    let told_as_story = sentences[at].storylet.is_none() && interrupted.contains(&Some(sentences[at].key)) && lead.is_some_and(|lead| sentences.iter().any(|other| other.storylet.is_some() && other.evidence.contains(&lead)));
+                    if told_as_story {
+                        let plain = sentences.remove(at);
+                        if let Some(story) = sentences.iter_mut().find(|other| other.storylet.is_some() && plain.evidence.first().is_some_and(|lead| other.evidence.contains(lead))) { story.evidence.extend(plain.evidence); }
+                    } else { at += 1; }
+                }
                 // Two moments that come out as the very same words (a loss of sight seen by several) are told once.
                 // Distinct lasting losses of heads or eyes each keep a sentence of their own, even when only one wording is left.
                 let anatomy = |sentence: &Sentence| matches!(text.keys.get(usize::from(sentence.key.0)).map(String::as_str), Some("anatomy-changed" | "anatomy-observed"));
@@ -1202,13 +1290,15 @@ impl<'r, 'a> Narrator<'r, 'a> {
         let Some(entered) = source.setup.combatants.iter().find(|combatant| combatant.id == who) else { return; };
         let about = Features { actor: Some(who), ..Features::default() };
         let beside = |how: Relation| source.dossier.relations.iter().filter(|(from, to, kind)| *from == who && *kind == how && source.dossier.person(*to).is_some_and(|card| !card.name.is_empty())).map(|(_, to, _)| *to).min();
-        let piece = |wanted: fn(&crate::dossier::ItemCard) -> bool| entered.equipment.iter().find(|equipped| weapon_family(source.pack, equipped.equipment).is_some() && source.dossier.item(equipped.provenance).is_some_and(wanted)).map(|equipped| (equipped.equipment, equipped.provenance));
+        let piece = |wanted: &dyn Fn(&crate::dossier::ItemCard) -> bool| entered.equipment.iter().find(|equipped| weapon_family(source.pack, equipped.equipment).is_some() && source.dossier.item(equipped.provenance).is_some_and(|card| wanted(card))).map(|equipped| (equipped.equipment, equipped.provenance));
         let known = |what: History| source.dossier.person(who).is_some_and(|card| card.history.contains(&what));
         let mut tries: Vec<(&str, Features, Citation)> = Vec::new();
         if let Some(other) = beside(Relation::SavedBy) { tries.push(("recall-saved-by", Features { target: Some(other), ..about.clone() }, Citation::Relation(who, other, Relation::SavedBy))); }
         if let Some(other) = beside(Relation::Friend) { tries.push(("recall-friend", Features { target: Some(other), ..about.clone() }, Citation::Relation(who, other, Relation::Friend))); }
-        if let Some((weapon, provenance)) = piece(|card| card.maker.is_some()) { tries.push(("recall-maker", Features { weapon: Some(weapon), weapon_provenance: provenance, ..about.clone() }, Citation::Maker(provenance))); }
-        if let Some((weapon, provenance)) = piece(|card| !card.repairs.is_empty()) { tries.push(("recall-mender", Features { weapon: Some(weapon), weapon_provenance: provenance, ..about.clone() }, Citation::Mender(provenance))); }
+        // A piece the wielder made or mended themself is not a thing to recall of someone else's hands.
+        let own = |name: &str| source.dossier.person(who).is_some_and(|card| card.name == name);
+        if let Some((weapon, provenance)) = piece(&|card| card.maker.as_ref().is_some_and(|maker| !own(&maker.name))) { tries.push(("recall-maker", Features { weapon: Some(weapon), weapon_provenance: provenance, ..about.clone() }, Citation::Maker(provenance))); }
+        if let Some((weapon, provenance)) = piece(&|card| card.repairs.last().is_some_and(|mender| !own(&mender.name))) { tries.push(("recall-mender", Features { weapon: Some(weapon), weapon_provenance: provenance, ..about.clone() }, Citation::Mender(provenance))); }
         if known(History::Scarred) { tries.push(("recall-scarred", about.clone(), Citation::History(who, History::Scarred))); }
         // The gravest of what was carried in; ties go to the lowest part.
         if wounds && let Some(injury) = entered.injuries.iter().filter(|injury| injury.wound.is_some()).max_by_key(|injury| (injury.severity, std::cmp::Reverse(injury.part))) {
@@ -1228,7 +1318,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
 }
 
 impl<'a> Clone for Narrator<'_, 'a> {
-    fn clone(&self) -> Self { Narrator { reading: self.reading, viewpoint: self.viewpoint, seed: self.seed, recent: self.recent.clone(), recent_verbs: self.recent_verbs.clone(), recent_clauses: self.recent_clauses.clone(), said: self.said.clone(), stabilizations: self.stabilizations.clone(), said_private: self.said_private.clone(), recent_private: self.recent_private.clone(), recent_shapes: self.recent_shapes.clone(), recent_shapes_private: self.recent_shapes_private.clone(), beat: self.beat, counter: self.counter, reached: self.reached.clone(), missed: self.missed.clone(), stated: self.stated.clone(), called: self.called.clone(), crowd: self.crowd, plural: self.plural.clone(), named_roles: self.named_roles.clone() } }
+    fn clone(&self) -> Self { Narrator { reading: self.reading, viewpoint: self.viewpoint, seed: self.seed, recent: self.recent.clone(), recent_verbs: self.recent_verbs.clone(), recent_clauses: self.recent_clauses.clone(), said: self.said.clone(), stabilizations: self.stabilizations.clone(), said_private: self.said_private.clone(), recent_private: self.recent_private.clone(), recent_shapes: self.recent_shapes.clone(), recent_shapes_private: self.recent_shapes_private.clone(), beat: self.beat, counter: self.counter, reached: self.reached.clone(), missed: self.missed.clone(), stated: self.stated.clone(), called: self.called.clone(), crowd: self.crowd, last_run: self.last_run, plural: self.plural.clone(), named_roles: self.named_roles.clone() } }
 }
 
 /// Narrates a battle at one tier from one viewpoint.
@@ -1417,6 +1507,52 @@ mod source_wording_tests {
             assert!(narrator.holds(&Cond::CountAtLeast(u16::MAX),&features,0));
             assert_eq!(narrator.fill_words(Hole::Count,&features,frame,&mut None).unwrap().as_str(),count.to_string());
         }
+    }
+
+    /// A pack whose anatomy wordings are the real pack's in shape: what was lost is said, and only that.
+    fn anatomy_pack() -> (BattlePack, NarrationPack) {
+        let mut pack = BattlePack::default();
+        pack.tags = vec!["head".into(), "eye".into()];
+        let text = |pieces: Vec<Piece>| Template { pieces };
+        let words = |words: &str| Piece::Text(words.into());
+        let phrases = vec![
+            Phrase { key: KeyId(0), when: vec![Cond::Destroyed(true), Cond::Sight(true)], texts: vec![
+                text(vec![words("had "), Piece::Hole(Hole::LiveEyes), words(" left.")]),
+                text(vec![words("had "), Piece::Hole(Hole::LiveHeads), words(" left.")]),
+            ], claims: Vec::new() },
+            Phrase { key: KeyId(0), when: vec![Cond::Destroyed(false), Cond::Sight(true)], texts: vec![text(vec![words("could see again.")])], claims: Vec::new() },
+            Phrase { key: KeyId(0), when: vec![Cond::Sight(false)], texts: vec![text(vec![words("could not see.")])], claims: vec![MechanicalClaim::Blinded] },
+        ];
+        (pack, NarrationPack { keys: vec!["anatomy-changed".into()], weights: vec![400; a2_battle::record::EVENT_KINDS], line_threshold: 200, phrases, ..NarrationPack::default() })
+    }
+
+    fn anatomy_log(states: &[(u32, u8, u8, bool)]) -> Log {
+        Log { audiences: Vec::new(), events: states.iter().enumerate().map(|(id, &(tick, live_eyes, working_eyes, sight))| Event { id: EventId(id as u32), tick, cause: None, kind: EventKind::AnatomyChanged { actor: ActorId(1), live_heads: 1, working_heads: u8::from(sight), live_eyes, working_eyes, sight } }).collect() }
+    }
+
+    fn anatomy_told(states: &[(u32, u8, u8, bool)]) -> Vec<String> {
+        let (pack, text) = anatomy_pack();
+        let setup = Setup { seed: 1, limits: Limits { max_events: 100, max_ticks: 100 }, arena: Arena::default(), sides: Vec::new(), combatants: Vec::new(), script: Vec::new(), opening: None };
+        let dossier = crate::Dossier::default();
+        let log = anatomy_log(states);
+        let reading = Reading::new(Source { pack: &pack, text: &text, setup: &setup, dossier: &dossier, log: &log, trace: None });
+        narrate(&reading, Tier::Full, Viewpoint::Omniscient).sentences.into_iter().map(|sentence| sentence.text).collect()
+    }
+
+    #[test]
+    fn a_body_is_told_only_for_what_it_lost_or_regained() {
+        // One eye of two lost, sight kept: only the eyes are said, and not the head that stayed as it was.
+        assert_eq!(anatomy_told(&[(0, 2, 2, true), (50, 1, 1, true)]), vec!["Had one eye left."]);
+        // The same body again with nothing lost or regained is not told at all.
+        assert!(anatomy_told(&[(0, 2, 2, true), (50, 2, 2, true)]).is_empty());
+    }
+
+    #[test]
+    fn a_brief_lapse_of_sight_is_not_told_and_a_lasting_one_is() {
+        // Sight lost and found again within moments is the stun that caused it.
+        assert!(anatomy_told(&[(0, 2, 2, true), (100, 2, 0, false), (110, 2, 2, true)]).is_empty());
+        assert_eq!(anatomy_told(&[(0, 2, 2, true), (100, 2, 0, false), (400, 2, 2, true)]), vec!["Could not see.", "Could see again."]);
+        assert_eq!(anatomy_told(&[(0, 2, 2, true), (100, 2, 0, false)]), vec!["Could not see."]);
     }
 
     #[test]

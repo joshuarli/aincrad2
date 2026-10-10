@@ -770,9 +770,11 @@ Prose is never stored in a storylet; `present` keys select **phrasebook template
 ### 5.4a Headline
 
 The headline is one sentence from recorded events only: how the fight ended and what it
-cost. Its shape comes from how the fight ran (a rout, a one-sided fight, a close one, a
-flight), the outcome clause names who fell (`{the-fallen}`) and who held the field, and
-no party is named that the telling never mentions.
+cost. Its shape comes from how the fight ran (a rout of the side that lost, a fight one
+side never lost its footing in, a close one, a flight; a comeback is a win by a side that
+had really been behind, by a third of what it finally took), the outcome clause names who
+fell (`{the-fallen}`) and who held the field (never someone who ran), and no party is
+named that the telling never mentions.
 
 ### 5.5 Composition and compression
 
@@ -790,8 +792,25 @@ fight about a third of what it was.
   stretch goes on (`RUN_GAP`, `RUN_LENGTH`): "Eight blows went each way between Ren and
   the second kobold, four drawing blood, and Ren landed more." The run's sentence says
   how many landed, how many drew blood, who had the better of it and whether the other
-  side could answer at all. Its blows ride in the evidence of the sentence told next, so
-  coverage stays whole; their damage is what the sheet says between the blows told by name.
+  side could answer at all. A stretch that opened no wound is not a sentence at all. Its
+  blows ride in the evidence of the sentence told next, so coverage stays whole.
+- **Figures are in the ledger.** Prose carries no per-blow damage: the ledger beside each
+  sentence lists what fell in the moments it tells, one entry for each one hurt and
+  channel with the number of blows it came to (a venom ticking or a bleed rides with the
+  sentence that put it on). A figure is quoted in a sentence only where it is the point:
+  the blow that ended a side's leader.
+- **Courage is the ledger's too.** A deed the others saw (a telling blow, first blood, a
+  part broken, a rescue) is the news of the blow itself, and what it did to the witnesses'
+  nerve is a chip. A deed is a sentence of its own only where it decided something: a word
+  that rallied someone who had lost heart or shook someone, a turn nobody foretold (told
+  once to each person), a companion left to it, the fall of a side's leader. A rout is
+  told for the first of its side to break; the others who then ran are told by their
+  flights. The tide turning for good is the `the-turn` story, and the first blood the
+  `first-blood` story.
+- **One fact, one telling.** An interruption, a dropped weapon or a part crippled that a
+  story or the blow's own wound already tells is not told again; a minor story is told
+  once about each person it is first about; a brief lapse of sight is the stun that caused
+  it, and a body is told only for a head or an eye lost, or sight lost or come back.
 - **Many at once.** The same state falling on several people is one sentence with up to
   four names and then "and N others". A move that struck several (a sweep) is told whole,
   where its first blow stands, and says who it reached and who got clear.

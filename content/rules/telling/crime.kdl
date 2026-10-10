@@ -3,22 +3,22 @@ pack "telling"
 // Why a field is left unsaid (`unsaid=`) in this file: an accusation's weight is a score, and the promise a bribe, a silence or a false witness rests on
 // is its amount and what was sworn, which the sentence tells.
 
-sentence "stole" "{thief} stole{?amount {amount} col}{?thing{?amount and} a {thing}}{!amount{!thing goods}}{?victim from {victim}} at {loc}." stakes=150 family="crime"
-sentence "robbed" "{thief} robbed {victim} of{?amount {amount} col}{?thing{?amount and} a {thing}}{!amount{!thing their goods}} at {loc}." stakes=150 family="crime"
-sentence "caught-stealing" "{witness} saw {thief}{?thing with a {thing}}{!thing with another person's goods} at {loc}." stakes=300 family="crime"
-sentence "bribe-offered" "{briber} offered {witness} {amount} col for their voice at {loc}." family="crime" unsaid="promise"
-sentence "bribe-taken" "{witness} took {amount} col from {briber} at {loc}." stakes=700 family="crime" unsaid="promise"
-sentence "bribe-refused" "{witness} refused {briber}'s offer of {amount} col at {loc}." family="crime" unsaid="promise"
-sentence "silence-broken" "{witness} broke the silence {briber} had bought about {what} at {loc}." stakes=400 family="crime" unsaid="promise"
-sentence "accused" "{accuser} accused {accused} at the Registry in {loc}, saying {what}." unsaid="weight" stakes=400 family="crime"
+sentence "stole" "{thief} stole{?amount {amount} col}{?thing{?amount and} a {thing}}{!amount{!thing goods}}{?victim from {victim}} at {loc}." stakes=150 family="crime" frame="acted"
+sentence "robbed" "{thief} robbed {victim} of{?amount {amount} col}{?thing{?amount and} a {thing}}{!amount{!thing their goods}} at {loc}." stakes=150 family="crime" frame="acted"
+sentence "caught-stealing" "{witness} saw {thief}{?thing with a {thing}}{!thing with another person's goods} at {loc}." stakes=300 family="crime" frame="reacted"
+sentence "bribe-offered" "{briber} offered {witness} {amount} col for their voice at {loc}." family="crime" unsaid="promise" frame="acted"
+sentence "bribe-taken" "{witness} took {amount} col from {briber} at {loc}." stakes=700 family="crime" unsaid="promise" frame="answered"
+sentence "bribe-refused" "{witness} refused {briber}'s offer of {amount} col at {loc}." family="crime" unsaid="promise" frame="answered"
+sentence "silence-broken" "{witness} broke the silence {briber} had bought about {what} at {loc}." stakes=400 family="crime" unsaid="promise" frame="acted"
+sentence "accused" "{accuser} accused {accused} at the Registry in {loc}, saying {what}." unsaid="weight" stakes=400 family="crime" frame="acted"
 // An accusation's weight is a score, told in the posting's consequence and not as a figure.
-sentence "posted" "The Registry posted {accused} at {loc}." unsaid="weight" family="crime"
-sentence "posting-fell" "{answerer}'s evidence overturned the posting against {accused} at {loc}." family="crime"
-sentence "marked" "{person} was marked at {loc} with {mark}." family="crime"
-sentence "penance-done" "{person} completed their penance at {loc}." family="crime"
-sentence "bounty-posted" "{payer} deposited {amount} col for a bounty on {wanted} at {loc}." stakes=700 family="crime"
-sentence "bounty-paid" "{hunter} collected {amount} col for bringing down {wanted} outside town." family="crime"
-sentence "false-witness" "{liar} gave bought testimony for {briber} at {loc}, swearing {what}." stakes=700 family="crime" unsaid="promise"
+sentence "posted" "The Registry posted {accused} at {loc}." unsaid="weight" family="crime" frame="settled"
+sentence "posting-fell" "{answerer}'s evidence overturned the posting against {accused} at {loc}." family="crime" frame="settled"
+sentence "marked" "{person} was marked at {loc} with {mark}." family="crime" frame="settled"
+sentence "penance-done" "{person} completed their penance at {loc}." family="crime" frame="acted"
+sentence "bounty-posted" "{payer} deposited {amount} col for a bounty on {wanted} at {loc}." stakes=700 family="crime" frame="acted"
+sentence "bounty-paid" "{hunter} collected {amount} col for bringing down {wanted} outside town." family="crime" frame="settled"
+sentence "false-witness" "{liar} gave bought testimony for {briber} at {loc}, swearing {what}." stakes=700 family="crime" unsaid="promise" frame="acted"
 
 // An accusation of theft or robbery is told for the theft the record leads back to, and for whom it was: someone else, the accuser
 // themselves, or nobody the record names. Any other deed is told as the deed the accuser said.

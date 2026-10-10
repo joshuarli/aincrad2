@@ -22,13 +22,29 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 use a2_content::{Content, TemplateDef};
-use a2_content::telling::{TellingPack, Words};
+use a2_content::telling::{Frame, TellingPack, Words};
 use crate::{Error, Result, source::{self, Facet, SourceNode, check_fields, string, text}};
 
 /// Words a sentence may name that no schema declares, because the world fills them from the
 /// event itself: the place and reasons, a kind's first number, and the names that
 /// leisure, lots, making and wounds put to what an event is about.
 use a2_content::telling::EVENT_WORDS;
+
+/// Templates the motive digests ask for by name, so that a pack lacking one is refused when it is compiled and not when a digest is
+/// told. The words a digest uses for one trait, memory, fact or bond (`want-trait-<trait>`, `want-memory-<memory>`,
+/// `want-belief-<fact>`, `motive-tie-<bond>`, `settled-<kind>`) are optional: a digest that lacks them says what it has the words for.
+const MOTIVE_TEMPLATES: &[&str] = &[
+    "motive-when-before-day", "motive-when-before-next-day", "motive-when-before-same-day",
+    "motive-when-after-day", "motive-when-after-next-day", "motive-when-after-same-day",
+    "motive-goal", "motive-chose", "motive-chose-though", "motive-plan", "motive-plan-though", "motive-because", "motive-because-though", "motive-acted", "motive-acted-though",
+    "motive-asked", "motive-promised",
+    "want-trait", "clause-trait-against", "clause-trait-for", "want-memory-sour", "want-memory-warm", "clause-memory-sour", "clause-memory-warm", "clause-trait", "clause-appeal",
+    "want-appeal", "want-condition",
+    "want-broken-no-show", "want-broken-goods-unavailable", "want-broken-insufficient-col", "want-broken-left-early",
+    "alt-clear", "alt-close", "alt-held", "alt-tipped", "alt-career", "alt-promise-lost", "alt-promise-weighed",
+    "opportunity-theft-unseen", "opportunity-theft-series", "opportunity-theft-seen", "opportunity-theft-seen-one", "opportunity-accused-short", "opportunity-accused-enough",
+    "befell-doing", "motive-misjudged", "motive-misjudged-told",
+];
 
 /// Compiles the telling half of a content tree against the world pack compiled from the
 /// same tree. Every kind of chronicle event has exactly one sentence, a sentence names only
@@ -93,6 +109,7 @@ fn read(tree: &Path, world: &Content) -> Result<(TellingPack, Audit)> {
     let mut stakes_of: Vec<u16> = vec![0; world.chronicle_kinds.len()];
     let mut variants_of: Vec<Vec<(u32, String)>> = vec![Vec::new(); world.chronicle_kinds.len()];
     let mut families_of: Vec<String> = vec![String::new(); world.chronicle_kinds.len()];
+    let mut frames_of: Vec<Option<Frame>> = vec![None; world.chronicle_kinds.len()];
     let mut unsaid_of: Vec<Vec<String>> = vec![Vec::new(); world.chronicle_kinds.len()];
     let mut pending: BTreeSet<usize> = BTreeSet::new();
     let mut wordings: Vec<Vec<String>> = vec![Vec::new(); world.chronicle_kinds.len()];
@@ -112,13 +129,14 @@ fn read(tree: &Path, world: &Content) -> Result<(TellingPack, Audit)> {
                 templates.push(TemplateDef { name: name.to_owned(), text: said, many: text(&source.node, "many") });
             }
             "sentence" => {
-                check_fields(source, &source.node, &[], &["stakes", "family", "unsaid"])?;
+                check_fields(source, &source.node, &[], &["stakes", "family", "unsaid", "frame"])?;
                 let name = source.name()?;
                 let said = string(&source.node, 1).filter(|said| !said.is_empty()).ok_or_else(|| source.error("a sentence is nonempty text"))?;
                 // `name-2`, `name-3` and on are other wordings of the sentence of kind `name`.
                 if let Some((base, number)) = name.rsplit_once('-')
                     && number.parse::<u32>().is_ok_and(|number| number >= 2)
                     && let Some(kind) = world.chronicle_kinds.iter().find(|kind| kind.name == base) {
+                    if source.node.prop("frame").is_some() { return Err(source.error(format!("{name} is another wording of {base}; the frame is declared on the sentence of {base}"))); }
                     if let Err(error) = check_tokens(source, name, said, kind) { problems.push(error.to_string()); }
                     variants_of[kind.id.index()].push((number.parse().expect("checked"), said.to_owned()));
                     wordings[kind.id.index()].push(said.to_owned());
@@ -138,6 +156,10 @@ fn read(tree: &Path, world: &Content) -> Result<(TellingPack, Audit)> {
                         }
                         unsaid_of[kind.id.index()].push(left_out.to_owned());
                     }
+                }
+                if let Some(frame) = source.node.prop("frame") {
+                    let frame = frame.as_string().and_then(Frame::parse).ok_or_else(|| source.error(format!("a frame is one of {}", Frame::ALL.map(Frame::name).join(", "))))?;
+                    frames_of[kind.id.index()] = Some(frame);
                 }
                 if let Some(family) = source.node.prop("family") {
                     families_of[kind.id.index()] = family.as_string().filter(|family| !family.is_empty()).ok_or_else(|| source.error("a family is a nonempty name"))?.to_owned();
@@ -176,10 +198,15 @@ fn read(tree: &Path, world: &Content) -> Result<(TellingPack, Audit)> {
         }
     }
     for required in a2_content::telling::REQUIRED_TEMPLATES { if !templates.iter().any(|template| template.name == *required) { return Err(Error::new(format!("the telling pack has no template {required}, which a teller asks for"))); } }
+    for required in MOTIVE_TEMPLATES { if !templates.iter().any(|template| template.name == *required) { return Err(Error::new(format!("the telling pack has no template {required}, which a motive digest asks for"))); } }
     for storylet in world.storylets.iter().filter(|def| !world.is_retired(def.id)) {
         if !templates.iter().any(|template| template.name == storylet.present) { return Err(Error::new(format!("storylet {} presents itself as {}, which is no template", storylet.name, storylet.present))); }
     }
-    let pack = TellingPack { world_fingerprint: world.fingerprint(), words: Words { templates, sentences: told, stakes: stakes_of, families: families_of,
+    // Every kind says how its events come of their actor, so that a digest never explains one by a cause it does not have.
+    let missing: Vec<&str> = world.chronicle_kinds.iter().filter(|kind| frames_of[kind.id.index()].is_none()).map(|kind| kind.name.as_str()).collect();
+    if !missing.is_empty() { return Err(Error::new(format!("chronicle kinds with no frame (frame=\"chose|acted|answered|reacted|befell|settled\" on the sentence): {}", missing.join(", ")))); }
+    let frames: Vec<Frame> = frames_of.into_iter().map(|frame| frame.expect("checked")).collect();
+    let pack = TellingPack { world_fingerprint: world.fingerprint(), words: Words { templates, sentences: told, stakes: stakes_of, families: families_of, frames,
         variants: variants_of.into_iter().map(|mut found| { found.sort(); found.into_iter().map(|(_, said)| said).collect() }).collect() } };
     Ok((pack, Audit { unspoken, pending }))
 }
@@ -296,6 +323,16 @@ mod tests {
         assert!(pack.check_world(&world.fingerprint()).is_ok());
     }
 
+    /// A kind with several wordings tells them as templates that a reading chooses from the record (who fell, who was refused, how
+    /// the trap hurt); a numbered `sentence "kind-2"` would be chosen by the event's number, which tells nothing about it.
+    #[test]
+    fn no_kind_is_worded_by_the_number_of_its_event() {
+        let world = crate::compile(&shipped()).unwrap();
+        let pack = compile(&shipped(), &world).unwrap();
+        let numbered: Vec<&str> = world.chronicle_kinds.iter().filter(|kind| !pack.words.variants[kind.id.index()].is_empty()).map(|kind| kind.name.as_str()).collect();
+        assert!(numbered.is_empty(), "wordings chosen by event number: {numbered:?}");
+    }
+
     /// A whole telling file in which every kind names everything it records, except as `death` and
     /// `extra` say otherwise; `extra` is appended as it stands.
     fn every(world: &Content, except: &str, death: Option<&str>, extra: &str) -> String {
@@ -308,10 +345,10 @@ mod tests {
                     format!("Something happened at {{loc}}{}.", names.map(|name| format!(" {{{name}}}")).collect::<String>())
                 }
             };
-            text.push_str(&format!("sentence {:?} {:?}\n", kind.name, said));
+            text.push_str(&format!("sentence {:?} {:?} frame=\"befell\"\n", kind.name, said));
         }
         for storylet in &world.storylets { text.push_str(&format!("template {:?} {{ text \"offer\" }}\n", storylet.present)); }
-        for name in a2_content::telling::REQUIRED_TEMPLATES { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); }
+        for name in a2_content::telling::REQUIRED_TEMPLATES.iter().chain(MOTIVE_TEMPLATES) { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); }
         for (name, _) in referred_templates(world) { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); }
         for consideration in &world.considerations { for name in [format!("reason-{}", consideration.name), format!("reason-{}-against", consideration.name)] { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); } }
         text.push_str(extra);
@@ -329,6 +366,20 @@ mod tests {
     }
 
     #[test]
+    fn a_kind_without_a_frame_or_with_an_unknown_one_is_refused() {
+        let world = crate::compile(&shipped()).unwrap();
+        let whole = every(&world, "none", None, "");
+        let bare = whole.replacen(" frame=\"befell\"", "", 1);
+        let refused = compile(&only("frameless", &bare), &world).unwrap_err().to_string();
+        assert!(refused.contains("no frame") && refused.contains(&world.chronicle_kinds[0].name), "{refused}");
+        let unknown = whole.replacen("frame=\"befell\"", "frame=\"wondered\"", 1);
+        let refused = compile(&only("frame-unknown", &unknown), &world).unwrap_err().to_string();
+        assert!(refused.contains("a frame is one of chose, acted, answered, reacted, befell, settled"), "{refused}");
+        let pack = compile(&only("frames", &whole), &world).unwrap();
+        assert_eq!(pack.frame(world.chronicle_kinds[0].id), Some(Frame::Befell));
+    }
+
+    #[test]
     fn a_sentence_that_leaves_a_recorded_field_unsaid_is_refused_unless_it_allows_it_or_is_pending() {
         let world = crate::compile(&shipped()).unwrap();
         let brief = "{who} died at {loc}.";
@@ -342,11 +393,11 @@ mod tests {
         // Allowing exactly the fields it leaves out is accepted, and a pending line is then stale.
         let death = world.chronicle_kinds.iter().find(|kind| kind.name == "death").unwrap();
         let left_out: Vec<&str> = death.schema.roles.iter().map(|role| role.name.as_str()).chain(death.schema.fields.iter().map(|field| field.name.as_str())).filter(|name| *name != "who").collect();
-        let allowed = every(&world, "death", None, &format!("sentence \"death\" {brief:?} unsaid={:?}\n", left_out.join(",")));
+        let allowed = every(&world, "death", None, &format!("sentence \"death\" {brief:?} unsaid={:?} frame=\"befell\"\n", left_out.join(",")));
         compile(&only("allowed", &allowed), &world).unwrap();
         let stale = compile(&only("stale", &format!("{allowed}pending \"death\"\n")), &world).unwrap_err().to_string();
         assert!(stale.contains("death") && stale.contains("delete its `pending` line"), "{stale}");
-        let unknown = compile(&only("unknown", &every(&world, "death", None, "sentence \"death\" \"{who} died.\" unsaid=\"nothing\"\n")), &world).unwrap_err().to_string();
+        let unknown = compile(&only("unknown", &every(&world, "death", None, "sentence \"death\" \"{who} died.\" unsaid=\"nothing\" frame=\"befell\"\n")), &world).unwrap_err().to_string();
         assert!(unknown.contains("unsaid names nothing"), "{unknown}");
     }
 

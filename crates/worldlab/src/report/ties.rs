@@ -228,11 +228,10 @@ impl<'a> Ctx<'a> {
         if told.len()>STAYS_TOLD {told.sort_by_key(|tenancy|(std::cmp::Reverse(length(tenancy)),tenancy.from,tenancy.who));told.truncate(STAYS_TOLD);told.sort_by_key(|tenancy|(tenancy.from,tenancy.who));}
         let stays_title=if told.len()<ended.len() {format!("The {} longest of {} stays that ended",told.len(),ended.len())} else {"Everyone who lived here and left".to_owned()};
         let stays:Vec<_>=told.into_iter().map(|tenancy| {
-            let (span,how)=match tenancy.to {
-                None=>unreachable!("only stays that ended are told"),
-                Some((at,how))=>(capital_days(tenancy.from.day(),at.day()),match how {Leaving::MovedOut=>"moved out while others stayed".to_owned(),Leaving::PutOut=>"was put out with the rent unpaid".to_owned(),Leaving::Died=>"died".to_owned(),Leaving::GoneBy=>format!("gone by day {}: the day they left is not recorded",at.day())}),
-            };
-            context! {day=>span,told=>html(format!("{} {how}.",self.mention(Ref::Player(tenancy.who))))}
+            let Some((at,how))=tenancy.to else {unreachable!("only stays that ended are told")};
+            let span=capital_days(tenancy.from.day(),at.day());
+            let words=match how {Leaving::MovedOut=>"household-stay-moved-out",Leaving::PutOut=>"household-stay-put-out",Leaving::Died=>"household-stay-died",Leaving::GoneBy=>"household-stay-gone-by"};
+            context! {day=>span,told=>html(self.say_html(words,&[("{who}",self.mention(Ref::Player(tenancy.who))),("{day}",at.day().to_string())]))}
         }).collect();
         // What the chronicle tells of the home beyond who came and went.
         let events:Vec<&a2_sim::state::ChronicleEvent>=home.events.iter().map(|id|&saved.world.chronicle[id.index()]).filter(|event|!matches!(saved.content.runtime.chronicle_name(event.kind),Some(ChronicleName::HomeTaken|ChronicleName::HouseholdFormed|ChronicleName::HouseholdSplit))).collect();

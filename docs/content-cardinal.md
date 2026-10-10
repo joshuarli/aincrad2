@@ -859,10 +859,14 @@ A kind's sentence (`content/rules/telling/`) says what its event records. The ru
   (`a2_analysis::retelling`): the template is chosen from the record (a grief by what the mourner was to the dead
   and where they stood, a wedding by dates kept and a spouse lost, a widowing by the length of the marriage,
   an accusation by the theft it rests on and whose it was, a reconciliation by the accusation it settled,
-  another visit to a small wonder by who found it first). A retold template is a plain template of the pack
-  that names its own tokens; the kind's sentence stays the wording for every event the record does not tell
-  more of. Variety is chosen by such features, never by the event's number. A company of more than six people
-  is said as four names and a count.
+  another visit to a small wonder by who found it first, a boss's fall by who struck the last blow, who fell
+  and who ran, a trap by what it did to the one it caught, a death by how it came, a refusal and a mercy by
+  who it was to, a fortune by its luck, a view by its name, an heir by the home the owner lived in, a broken
+  plan by what was planned). A retold template is a plain template of the pack that names its own tokens, and a
+  retelling may tell several of them one after the other (a boss's fall, then who did not live to see it); the
+  kind's sentence stays the wording for every event the record does not tell more of. Variety is chosen by such
+  features, never by the event's number: a numbered `sentence "kind-2"` is not used, and the shipped pack has
+  none. A company of more than six people is said as four names and a count.
 - **Reasons** are the clauses of `reason-*`; a cause that is an earlier event reads as that event's own
   sentence (`reason-cause`), a belief as what it was a belief of (`reason-belief-told`), a promise as its terms
   (`reason-promise`). A wound cites the fight, duel or trap it came of. The sentence says only whom the wounded

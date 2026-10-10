@@ -108,6 +108,7 @@ pub fn injury_told(world: &World, value: i32) -> Told {
     let (part, wound) = injury_of_value(value);
     let Some(bridge) = &pack.bridge else { return "an injury".into() };
     let plan = pack.species[bridge.player_species.index()].body;
+    let part_name = pack.bodies[plan.index()].parts.get(usize::from(part)).map(|def| def.name.replace('-', " "));
     let part = match pack.bodies[plan.index()].parts.get(usize::from(part)) {
         Some(def) => Told::naming(&def.name.replace('-', " "), Entity::Rule(Rule::Part { body: plan, part: a2_battle::PartId(part) })),
         None => "body".into(),
@@ -116,9 +117,20 @@ pub fn injury_told(world: &World, value: i32) -> Told {
     match wound.filter(|wound| usize::from(*wound) < pack.wounds.len()) {
         Some(wound) => {
             let name = pack.wounds[usize::from(wound)].name.replace('-', " ");
-            told.push(article(&name));
-            told.push(Told::naming(&name, Entity::Rule(Rule::Wound(a2_battle::WoundId(wound)))));
-            told.push(" in the ");
+            let rule = Entity::Rule(Rule::Wound(a2_battle::WoundId(wound)));
+            // A wound that already names the part ("scarred hand") takes the side the part adds: "a scarred right hand".
+            match name.rsplit_once(' ').filter(|(_, last)| part_name.as_deref().is_some_and(|part| part.ends_with(last))) {
+                Some((kind, _)) => {
+                    told.push(article(&name));
+                    told.push(Told::naming(kind, rule));
+                    told.push(" ");
+                }
+                None => {
+                    told.push(article(&name));
+                    told.push(Told::naming(&name, rule));
+                    told.push(" in the ");
+                }
+            }
         }
         None => told.push("the loss of the "),
     }

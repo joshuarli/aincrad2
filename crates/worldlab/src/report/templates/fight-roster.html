@@ -19,12 +19,15 @@
                             {{ hp_bar(fighter.before, fighter.after, fighter.end ~ " of " ~ fighter.max ~ " vitality left") }}
                             {% if fighter.nerve %}<div class="nerve-hp">{{ hp_bar(fighter.nerve.before, fighter.nerve.after, fighter.nerve.said) }}</div>{% endif %}
                         </div>
+                        {# A figure that is nothing is left out: a fighter who dealt, took, healed and felled nothing has no tally. #}
+                        {% if fighter.dealt or fighter.taken or fighter.healed or fighter.kills %}
                         <dl class="fighter-tally">
-                            <div><dt>{{ words.dealt }}</dt><dd><span class="damage-value" data-damage="{{ fighter.dealt }}" data-emphasis="{{ fighter.dealt_emphasis }}">{{ fighter.dealt }}</span></dd></div>
-                            <div><dt>{{ words.taken }}</dt><dd><span class="damage-value" data-damage="{{ fighter.taken }}" data-emphasis="{{ fighter.taken_emphasis }}">{{ fighter.taken }}</span></dd></div>
-                            <div><dt>Healed</dt><dd><span class="healing-value" data-healing="{{ fighter.healed }}" data-emphasis="{{ fighter.healed_emphasis }}">+{{ fighter.healed }}</span></dd></div>
-                            <div><dt>{{ words.kills }}</dt><dd>{{ fighter.kills }}</dd></div>
+                            {% if fighter.dealt %}<div><dt>{{ words.dealt }}</dt><dd><span class="damage-value" data-damage="{{ fighter.dealt }}" data-emphasis="{{ fighter.dealt_emphasis }}">{{ fighter.dealt }}</span></dd></div>{% endif %}
+                            {% if fighter.taken %}<div><dt>{{ words.taken }}</dt><dd><span class="damage-value" data-damage="{{ fighter.taken }}" data-emphasis="{{ fighter.taken_emphasis }}">{{ fighter.taken }}</span></dd></div>{% endif %}
+                            {% if fighter.healed %}<div><dt>Healed</dt><dd><span class="healing-value" data-healing="{{ fighter.healed }}" data-emphasis="{{ fighter.healed_emphasis }}">+{{ fighter.healed }}</span></dd></div>{% endif %}
+                            {% if fighter.kills %}<div><dt>{{ words.kills }}</dt><dd>{{ fighter.kills }}</dd></div>{% endif %}
                         </dl>
+                        {% endif %}
                         {% if fighter.used or fighter.wounds or fighter.statuses %}
                             <dl class="fighter-doings">
                                 {% if fighter.used %}<div><dt>{{ words.struck }}</dt><dd>{% for line in fighter.used %}{% if not loop.first %}<br>{% endif %}{{ line }}{% endfor %}</dd></div>{% endif %}

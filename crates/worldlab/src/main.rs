@@ -74,8 +74,11 @@ Usage: worldlab <COMMAND>
 Commands:
   run [RUN OPTIONS]
   world [RUN OPTIONS]
-  history <RUN> [-o, --output <OUTPUT>] [--assets <DIR>] [--telling <DIR>] [--story <DIR>]
-                                 Render a saved run; --assets reads style, scripts and markup from DIR
+  history <RUN> [-o, --output <OUTPUT>] [--assets <DIR>] [--telling <DIR>] [--story <DIR>] [--no-decisions]
+                                 Render a saved run; --assets reads style, scripts and markup from DIR; the scoring
+                                 of the decisions the page links to is replayed for it unless --no-decisions
+  motive <RUN> [--frame NAME] [--top N] [--all] [--per-kind] [--no-decisions]
+                                 The digests of why for the most notable events of one frame the page links
   keep-decisions <RUN>           Replay detailed choice scores and refresh history
   verify <RUN>
   health <RUN|BATCH> [--json]
@@ -84,7 +87,7 @@ Commands:
   stuck <RUN> [--at <DAY>]
   guilds <RUN>
   weekly <RUN>
-  prose <RUN> [--packet] [--no-render] [--json] [--dump <DIR>] [--telling <DIR>] [--story <DIR>]   Measure the page's sentences against the prose gate; --packet prints the reading packet instead; --dump writes each surface as text
+  prose <RUN> [--packet] [--no-render] [--no-decisions] [--json] [--dump <DIR>] [--telling <DIR>] [--story <DIR>]   Measure the page's sentences against the prose gate; --packet prints the reading packet instead; --dump writes each surface as text
   notable <RUN> [--top <N>] [--explain <EVENT>]   The most notable events of a run with the parts of each score; --explain says why one scored as it did
   episodes <RUN> [--top <N>] [--telling <DIR>] [--story <DIR>]   How the run groups into scenes and stories: cause coverage by kind, what the bridging edges were needed for, the largest scenes and best stories, every death's counts
   bio <RUN> <PLAYER> [--why] [--telling <DIR>] [--story <DIR>]
@@ -135,7 +138,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","stuck","guilds","weekly","prose","notable","episodes","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
+const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
 
 #[derive(Clone)]
 struct RunOptions {
@@ -163,7 +166,7 @@ enum Cmd {
     Run { options:RunOptions },
     Told { options:RunOptions, progress:bool },
     /// `assets` is a directory to read the page's stylesheet, scripts and markup from in place of the compiled-in set.
-    History { run:PathBuf, output:Option<PathBuf>, assets:Option<PathBuf>, retell:Retell },
+    History { run:PathBuf, output:Option<PathBuf>, assets:Option<PathBuf>, retell:Retell, no_decisions:bool },
     KeepDecisions { run:PathBuf },
     #[cfg(feature="memory-audit")]
     AuditMemory { run:PathBuf },
@@ -174,7 +177,8 @@ enum Cmd {
     Guilds { run:PathBuf },
     Stuck { run:PathBuf, at:Option<u32> },
     Weekly { run:PathBuf },
-    Prose { run:PathBuf, packet:bool, render:bool, json:bool, dump:Option<PathBuf>, retell:Retell },
+    Motive { run:PathBuf, frame:String, top:usize, retell:Retell, no_decisions:bool, reading:a2_worldlab::report::prose::motive::Reading },
+    Prose { run:PathBuf, packet:bool, render:bool, json:bool, dump:Option<PathBuf>, retell:Retell, no_decisions:bool },
     Notable { run:PathBuf, top:usize, explain:Option<u32> },
     Episodes { run:PathBuf, top:usize, retell:Retell },
     Bio { run:PathBuf, player:String, why:bool, retell:Retell },
@@ -186,7 +190,7 @@ enum Cmd {
     Rel { run:PathBuf, a:String, b:String },
     /// `story` reads the run again with the story pack of another content tree, and the overlays tried on it.
     Stories { run:PathBuf, storylet:Option<String>, actor:Option<String>, why_not:Option<String>, bindings:Vec<String>, story:Option<PathBuf>, overlay:Vec<PathBuf> },
-    Why { run:PathBuf, event:u32, deep:bool },
+    Why { run:PathBuf, event:u32, deep:bool, retell:Retell },
     Trace { run:PathBuf, player:String, from:String, to:String },
     Batch { seeds:String, options:RunOptions, metrics_only:bool },
     Exercise { options:RunOptions },
@@ -266,7 +270,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut kind,mut actor,mut from,mut to,mut at,mut storylet,mut player)=(None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>);
     let mut bindings=Vec::new();let mut story=None::<PathBuf>;let mut telling=None::<PathBuf>;
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
-    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let (mut packet,mut no_render)=(false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut dump=None::<PathBuf>;
+    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let (mut read_all,mut per_kind)=(false,false);let mut dump=None::<PathBuf>;
     while let Some(arg)=parser.next()? {
         let runs=matches!(name.as_str(),"run"|"world"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play");
         match arg {
@@ -283,7 +287,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("floors") if runs=>{source_flags.push("--floors");options.floors=Some(numeric(&mut parser,"--floors")?);},
             Long("overlay") if runs||name=="stories"=>{source_flags.push("--overlay");options.overlay.push(path(&mut parser)?);},
             Long("story") if matches!(name.as_str(),"stories"|"history"|"prose"|"bio"|"sample"|"episodes")=>story=Some(path(&mut parser)?),
-            Long("telling") if matches!(name.as_str(),"history"|"prose"|"bio"|"sample"|"chronicle"|"episodes")=>telling=Some(path(&mut parser)?),
+            Long("telling") if matches!(name.as_str(),"history"|"prose"|"bio"|"sample"|"chronicle"|"episodes"|"why"|"motive")=>telling=Some(path(&mut parser)?),
             Long("day-cap") if name=="bench"=>bench_day_cap=Some(numeric(&mut parser,"--day-cap")?),
             Long("day-cap") if runs=>{options.day_cap=numeric(&mut parser,"--day-cap")?;explicit_cap=true;},
             Long("metrics-only") if name=="batch"=>metrics_only=true,
@@ -305,10 +309,14 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("storylet") if name=="stories"=>storylet=Some(text(&mut parser)?),
             Long("bind") if name=="stories"=>bindings.push(text(&mut parser)?),
             Long("deep") if name=="why"=>deep=true,
-            Long("top") if matches!(name.as_str(),"notable"|"episodes")=>top=Some(numeric(&mut parser,"--top")?),
+            Long("top") if matches!(name.as_str(),"notable"|"episodes"|"motive")=>top=Some(numeric(&mut parser,"--top")?),
             Long("explain") if name=="notable"=>explain=Some(numeric(&mut parser,"--explain")?),
             Long("packet") if name=="prose"=>packet=true,
             Long("no-render") if name=="prose"=>no_render=true,
+            Long("no-decisions") if matches!(name.as_str(),"history"|"prose"|"motive")=>no_decisions=true,
+            Long("frame") if name=="motive"=>frame=Some(text(&mut parser)?),
+            Long("all") if name=="motive"=>read_all=true,
+            Long("per-kind") if name=="motive"=>per_kind=true,
             Long("dump") if name=="prose"=>dump=Some(path(&mut parser)?),
             Long("player") if name=="trace"=>player=Some(text(&mut parser)?),
             Long("as") if name=="play"=>player=Some(text(&mut parser)?),
@@ -336,7 +344,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let cmd=match name.as_str() {
         "run"=>{positionals(values,[])?;Cmd::Run {options}}
         "world"=>{positionals(values,[])?;Cmd::Told {options,progress}}
-        "history"=>{let [run]=positionals(values,["RUN"])?;Cmd::History {run:run.into(),output:options.output,assets,retell}}
+        "history"=>{let [run]=positionals(values,["RUN"])?;Cmd::History {run:run.into(),output:options.output,assets,retell,no_decisions}}
         "keep-decisions"=>{let [run]=positionals(values,["RUN"])?;Cmd::KeepDecisions {run:run.into()}}
         #[cfg(feature="memory-audit")]
         "audit-memory"=>{let [run]=positionals(values,["RUN"])?;Cmd::AuditMemory {run:run.into()}}
@@ -349,7 +357,8 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "weekly"=>{let [run]=positionals(values,["RUN"])?;Cmd::Weekly {run:run.into()}}
         "notable"=>{let [run]=positionals(values,["RUN"])?;Cmd::Notable {run:run.into(),top:top.unwrap_or(25),explain}}
         "episodes"=>{let [run]=positionals(values,["RUN"])?;Cmd::Episodes {run:run.into(),top:top.unwrap_or(10),retell}}
-        "prose"=>{let [run]=positionals(values,["RUN"])?;Cmd::Prose {run:run.into(),packet,render:!no_render,json,dump,retell}}
+        "motive"=>{let [run]=positionals(values,["RUN"])?;Cmd::Motive {run:run.into(),frame:frame.unwrap_or_else(||"acted".to_owned()),top:top.unwrap_or(10),retell,no_decisions,reading:a2_worldlab::report::prose::motive::Reading {all:read_all,per_kind}}}
+        "prose"=>{let [run]=positionals(values,["RUN"])?;Cmd::Prose {run:run.into(),packet,render:!no_render,json,dump,retell,no_decisions}}
         "bio"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Bio {run:run.into(),player,why,retell}}
         "sample"=>{let [run]=positionals(values,["RUN"])?;Cmd::Sample {run:run.into(),alive:alive.unwrap_or(5),dead:dead.unwrap_or(5),why,retell}}
         "player"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Player {run:run.into(),player,at}}
@@ -370,7 +379,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             if story.is_none()&&!options.overlay.is_empty(){return Err("--overlay is tried on the story pack named by --story".into());}
             Cmd::Stories {run,storylet,actor,why_not,bindings,story,overlay:options.overlay}
         }
-        "why"=>{let [run,event]=positionals(values,["RUN","EVENT"])?;Cmd::Why {run:run.into(),event:number(&event,"<EVENT>")?,deep}}
+        "why"=>{let [run,event]=positionals(values,["RUN","EVENT"])?;Cmd::Why {run:run.into(),event:number(&event,"<EVENT>")?,deep,retell}}
         "trace"=>{let [run]=positionals(values,["RUN"])?;Cmd::Trace {run:run.into(),player:required(player,"--player")?,from:required(from,"--from")?,to:required(to,"--to")?}}
         "exercise"=>{positionals(values,[])?;Cmd::Exercise {options}}
         "probe"=>{positionals(values,[])?;Cmd::Probe {options}}
@@ -437,11 +446,17 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Matrix {..}|Cmd::Exercise {..}|Cmd::Probe {..}|Cmd::Ablate {..}|Cmd::Bench {..}=>return Err("command requires the authoring feature".into()),
         Cmd::Run { options } => { let measured = run(&options)?; println!("{}", a2_sim::world::hex(&measured.world.hash())); }
         Cmd::Told { options,progress } => { let path=run_world_with_progress(&options,progress)?;println!("{}",path.display()); }
-        Cmd::History { run,output,assets,retell } => {
+        Cmd::History { run,output,assets,retell,no_decisions } => {
             let start=Instant::now();
             eprintln!("Loading {}",run.display());
             let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;let path=output.unwrap_or_else(||run.join("history.html"));
             eprintln!("Rendering ({:.1}s to load)",start.elapsed().as_secs_f64());
+            // The scoring of the decisions the page links to is replayed for it, unless asked not to.
+            if !no_decisions {
+                let traced=Instant::now();
+                saved.decisions=a2_worldlab::decisions::for_page(&saved)?;
+                eprintln!("Replayed {} decisions in {:.1}s",saved.decisions.len(),traced.elapsed().as_secs_f64());
+            }
             match assets {
                 Some(dir)=>fs::write(&path,a2_worldlab::report::render_with(&saved,&a2_worldlab::report::Assets::from_dir(&dir)?))?,
                 None=>write_history(&saved,&path)?,
@@ -478,10 +493,18 @@ fn execute(cmd:Cmd)->Result<()> {
             let saved=storage::load(&run)?;let series=weekly::read(&run,&saved.world)?;
             print_json(&serde_json::json!({"columns":{"money_sources":MoneySource::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"money_sinks":MoneySink::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"services":Service::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"sources":Source::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"losses":Loss::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"stock_prices":a2_base::Stock::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>()},"series":series}))?;
         },
-        Cmd::Prose { run,packet,render,json,dump,retell } => {
+        Cmd::Motive { run,frame,top,retell,no_decisions,reading } => {
+            let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
+            if !no_decisions&&saved.decisions.is_empty() {saved.decisions=a2_worldlab::decisions::for_page(&saved)?;}
+            let frame=a2_content::telling::Frame::parse(&frame).ok_or_else(||format!("a frame is one of {}",a2_content::telling::Frame::ALL.map(a2_content::telling::Frame::name).join(", ")))?;
+            print!("{}",a2_worldlab::report::prose::motive::packet(&saved,frame,top,reading));
+        }
+        Cmd::Prose { run,packet,render,json,dump,retell,no_decisions } => {
             let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
             if packet {print!("{}",a2_worldlab::report::prose::packet(&saved));return Ok(());}
             if render||dump.is_some() {a2_worldlab::report::prose::stand_in_for_the_run(&mut saved)?;}
+            // The measure reads the page as a history writes it, with the scoring of the decisions the page links to.
+            if !no_decisions&&saved.decisions.is_empty() {saved.decisions=a2_worldlab::decisions::for_page(&saved)?;}
             if let Some(dir)=dump {return a2_worldlab::report::prose::dump(&saved,&dir);}
             let measured=a2_worldlab::report::prose::measure(&saved,render);
             if json {print_json(&measured.json())?;} else {print!("{}",measured.render());}
@@ -542,7 +565,7 @@ fn execute(cmd:Cmd)->Result<()> {
                 }
             }
         }
-        Cmd::Why { run,event,deep } => { let saved=storage::load(&run)?;
+        Cmd::Why { run,event,deep,retell } => { let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
             let event=saved.world.chronicle.iter().find(|e|e.id==EventId(event)).ok_or_else(||format!("unknown event {event}"))?;
             for linked in history::causal_chain(&saved.world,event.id) {
                 println!("{}",history::render(&saved.world,&saved.content,linked));print_json(&linked.reasons)?;
@@ -554,6 +577,13 @@ fn execute(cmd:Cmd)->Result<()> {
                         }
                     }
                 }
+            }
+            {
+                let (decisions,ties,notable)=(a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),a2_analysis::ties::Ties::new(&saved.world,&saved.content),a2_analysis::notability::Reckoning::new(&saved.world,&saved.content));
+                let index=a2_analysis::motive::CauseIndex::new(&saved.world);let digest=a2_analysis::motive::Motive::new(&saved.world,&decisions,&ties,&notable,&index).digest(event);
+                println!("digest ({}):",saved.world.telling.frame(event.kind).map_or("no frame",|frame|frame.name()));
+                for line in &digest.lines {println!("  [{:?}, {:?}] {}",line.slot,line.provenance,line.told.text);}
+                if digest.is_empty() {println!("  nothing is recorded that says why");}
             }
             if deep {let actor=event.actors.first().ok_or("system event has no player decision")?; trace(&saved,*actor,SimTime(event.time.0.saturating_sub(1440)),event.time)?;} }
         Cmd::Trace { run,player,from,to } => {let saved=storage::load(&run)?;trace(&saved,resolve_player(&saved,&player)?,parse_time(&from)?,parse_time(&to)?)?;}
@@ -812,7 +842,7 @@ fn run_world_with_progress(options:&RunOptions,progress:bool)->Result<PathBuf> {
     let root=options.output.as_ref().ok_or("world requires -o RUN_DIR to preserve the run behind its history")?;
     let _=run_with_progress(options,progress)?;
     // Recorded causes and reasons are enough to read a history. Replaying the world
-    // for alternative choice scores is expensive and belongs to keep-decisions.
+    // for alternative choice scores is expensive and belongs to `history` and keep-decisions.
     let saved=storage::load(root)?;
     let path=root.join("history.html");write_history(&saved,&path)?;Ok(path)
 }
@@ -1464,7 +1494,7 @@ mod tests {
         assert!(recorded.iter().any(|event|!event.reasons.is_empty()),"native decisions retain their reasons");
         let original=fs::read(&page).unwrap();
         let offline=root.join("offline.html");
-        execute(Cmd::History {run:root.clone(),output:Some(offline.clone()),assets:None,retell:Retell::default()}).unwrap();
+        execute(Cmd::History {run:root.clone(),output:Some(offline.clone()),assets:None,retell:Retell::default(),no_decisions:true}).unwrap();
         assert_eq!(fs::read(offline).unwrap(),original,"offline history uses stored causes and reasons");
         // The notice belongs to the sheets of decisions and deaths that are partial for it, not to every tab's masthead.
         let page=String::from_utf8(original).unwrap();
