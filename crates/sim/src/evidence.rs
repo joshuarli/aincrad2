@@ -105,6 +105,19 @@ mod tests {
         world.lift(PlayerId(0),PlayerId(1),Bundle {goods:vec![Good::Col {amount:1}]}).unwrap();
         assert!(event_of(&world,"stole").reasons.is_empty());
     }
+    fn plan_with_reasons(world:&mut World,person:PlayerId,reasons:Vec<Reason>) {
+        world.players[person.index()].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:a2_base::SimTime::ZERO,assumptions:a2_base::FixedVec::new(),utility:0,started:a2_base::SimTime::ZERO,protected_until:a2_base::SimTime::ZERO,failures:0,reasons:reasons.into_iter().collect()}).into();
+    }
+    #[test]
+    fn a_plan_the_person_holds_explains_a_scored_decision_and_no_other_act() {
+        let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=0;
+        let plan=Reason {reference:ReasonRef::Trait(TraitId(0)),weight:77};
+        plan_with_reasons(&mut world,PlayerId(0),vec![plan.clone()]);
+        world.lift(PlayerId(0),PlayerId(1),Bundle {goods:vec![Good::Col {amount:1}]}).unwrap();
+        assert!(event_of(&world,"stole").reasons.is_empty(),"a theft is not chosen by the plan");
+        world.record_with_decision(crate::receipt::Receipt::Rest {resters:[PlayerId(0)].into_iter().collect(),minutes:60},LocationId(0),PlayerId(0));
+        assert_eq!(event_of(&world,"rest").reasons.iter().filter(|reason|**reason==plan).count(),1,"a rest is the plan's own decision");
+    }
     #[test]
     fn a_robbery_by_the_evil_records_evil() {
         let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.robbery_fear=0;

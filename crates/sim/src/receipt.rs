@@ -171,7 +171,9 @@ impl World {
         let definition=&self.content.chronicle_kinds[kind.index()];
         let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));
         let decision_actor=self.decision_actor(&definition.schema,&actors,decision_actor);
-        let terms=reasons.unwrap_or_else(||decision_actor.or_else(||actors.first().copied()).and_then(|id|self.players[id.index()].mind.intention.as_ref()).map(|intention|intention.reasons.iter().cloned().collect()).unwrap_or_default());
+        // Only a kind that declares who decided it takes that person's plan as its reasons. An act the plan
+        // did not choose records the evidence its resolver names, and nothing else.
+        let terms=reasons.unwrap_or_else(||decision_actor.and_then(|id|self.players[id.index()].mind.intention.as_ref()).map(|intention|intention.reasons.iter().cloned().collect()).unwrap_or_default());
         assert!(definition.schema.caused||causes.is_empty(),"chronicle `{}` receives causes without declaring `caused`",definition.name);
         let mut reasons=if terms.is_empty() {
             // Learned facts supply causes without decision terms. Their owned
