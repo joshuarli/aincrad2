@@ -10,8 +10,11 @@
 //! the page links more of them than a history keeps. The keep-decisions command does the
 //! same on request and writes them as `decisions.bin`, which a history then reads in place
 //! of replaying. Rendering a history from decisions replays nothing; a run rendered without
-//! them tells its reasons and says the options were not kept.
+//! them tells its reasons and says the options were not kept. What a history did replay is
+//! kept beside the run for the next render by the same build of the same links.
+use std::fs;
 use std::path::{Path,PathBuf};
+use serde::{Deserialize,Serialize};
 use a2_analysis::why::{self,Decision,Want};
 use a2_base::SimTime;
 use a2_base::time::MINUTES_PER_DAY;
@@ -104,7 +107,13 @@ pub fn stretches(wants:&[Want],longest:u32)->Vec<Stretch> {
 /// nothing to link.
 pub fn for_page(saved:&SavedRun)->Result<Vec<Decision>> {
     if !saved.decisions.is_empty() {return Ok(saved.decisions.clone());}
-    keep(saved)
+    storage::require_execution(saved)?;
+    let wants=wanted(saved);
+    let (code,run)=(storage::code_identity()?,&saved.meta.final_hash);
+    if let Some(kept)=Replayed::read(&saved.root,&code,run,&wants)? {return Ok(kept);}
+    let kept=replay(saved,&wants)?;
+    Replayed::keep(&saved.root,&code,run,&wants,&kept)?;
+    Ok(kept)
 }
 
 /// The decisions this run's page links to, regenerated from the day boundaries the run
@@ -112,12 +121,15 @@ pub fn for_page(saved:&SavedRun)->Result<Vec<Decision>> {
 /// side by side.
 pub fn keep(saved:&SavedRun)->Result<Vec<Decision>> {
     storage::require_execution(saved)?;
-    let wants=wanted(saved);
-    let stretches=stretches(&wants,LONGEST_STRETCH_DAYS);
+    replay(saved,&wanted(saved))
+}
+
+fn replay(saved:&SavedRun,wants:&[Want])->Result<Vec<Decision>> {
+    let stretches=stretches(wants,LONGEST_STRETCH_DAYS);
     let replayed=storage::map_worlds(&stretches,REPLAY_WORKERS,|stretch|->std::result::Result<Vec<Decision>,String> {
         let start=SimTime(stretch.first_day*MINUTES_PER_DAY);
         let world=storage::nearest_snapshot(saved,start).map_err(|error|error.to_string())?;
-        let decisions=trace(world,&wants,&saved.inputs,stretch.until).map_err(|error|error.to_string())?;
+        let decisions=trace(world,wants,&saved.inputs,stretch.until).map_err(|error|error.to_string())?;
         Ok(decisions.into_iter().filter(|decision|decision.time>=start).collect())
     });
     let mut kept=Vec::new();
@@ -134,6 +146,32 @@ pub fn within_cap(mut kept:Vec<Decision>)->Result<Vec<Decision>> {
     Ok(kept)
 }
 
+/// What a history replayed for its page, kept beside the run so that the next render of the same
+/// wants by the same build reads it instead of replaying: a replay costs as much as simulating
+/// the days it touches. It is bound to the executable that replayed it, as the economy cache is,
+/// because the scoring it records is that executable's reading of the replay; a different build,
+/// run or set of wants finds nothing here and replaces it.
+#[derive(Serialize,Deserialize)]
+struct Replayed {code:String,run:String,wants:Vec<(u32,u32,u32)>,decisions:Vec<Decision>}
+/// The file name, for a tool that links a run's files and must not write into the run.
+pub const REPLAYED_FILE:&str="decisions-replayed.bin";
+impl Replayed {
+    fn wants(wants:&[Want])->Vec<(u32,u32,u32)> {wants.iter().map(|want|(want.player.0,want.from.0,want.to.0)).collect()}
+    fn read(root:&Path,code:&str,run:&str,wants:&[Want])->Result<Option<Vec<Decision>>> {
+        let path=root.join(REPLAYED_FILE);
+        let bytes=match fs::read(&path) {Ok(bytes)=>bytes,Err(error) if error.kind()==std::io::ErrorKind::NotFound=>return Ok(None),Err(error)=>return Err(format!("{} could not be read: {error}",path.display()).into())};
+        let kept:Self=postcard::from_bytes(&bytes).map_err(|error|format!("{} is damaged ({error}); delete it and it is made again",path.display()))?;
+        Ok((kept.code==code&&kept.run==run&&kept.wants==Self::wants(wants)).then_some(kept.decisions))
+    }
+    /// Written whole and then moved into place, so a render that stops partway never leaves half a file.
+    fn keep(root:&Path,code:&str,run:&str,wants:&[Want],decisions:&[Decision])->Result<()> {
+        let kept=Self {code:code.to_owned(),run:run.to_owned(),wants:Self::wants(wants),decisions:decisions.to_vec()};
+        let (path,partial)=(root.join(REPLAYED_FILE),root.join(format!("{REPLAYED_FILE}.{}",std::process::id())));
+        fs::write(&partial,storage::encode(&kept)?).and_then(|()|fs::rename(&partial,&path)).map_err(|error|format!("{} could not be written: {error}",path.display()))?;
+        Ok(())
+    }
+}
+
 pub fn write(root:&Path,kept:&[Decision])->Result<()> {storage::write_binary(&path(root),&kept.to_vec())}
 /// The decisions kept beside a run; none where the run was saved without them.
 pub fn read(root:&Path)->Result<Vec<Decision>> {
@@ -148,6 +186,26 @@ mod tests {
 
     fn want(from:u32,to:u32)->Want {Want {player:PlayerId(0),from:SimTime(from),to:SimTime(to)}}
     const DAY:u32=MINUTES_PER_DAY;
+
+    fn decision(minute:u32)->Decision {
+        Decision {time:SimTime(minute),player:PlayerId(0),recorded:minute,method:None,action:a2_protocol::Action::Explore,options:Vec::new(),open:0,held:None,careers:Vec::new(),beliefs:Vec::new(),owed:Vec::new()}
+    }
+
+    #[test]
+    fn replayed_decisions_are_read_back_only_by_the_build_and_run_and_wants_that_replayed_them() {
+        let root=std::env::temp_dir().join(format!("a2-replayed-decisions-{}",std::process::id()));
+        std::fs::create_dir_all(&root).unwrap();
+        let (wants,kept)=([want(100,200)],vec![decision(150)]);
+        assert!(Replayed::read(&root,"build","run",&wants).unwrap().is_none(),"nothing is kept before a replay");
+        Replayed::keep(&root,"build","run",&wants,&kept).unwrap();
+        assert_eq!(Replayed::read(&root,"build","run",&wants).unwrap(),Some(kept.clone()));
+        assert!(Replayed::read(&root,"another build","run",&wants).unwrap().is_none());
+        assert!(Replayed::read(&root,"build","another run",&wants).unwrap().is_none());
+        assert!(Replayed::read(&root,"build","run",&[want(100,201)]).unwrap().is_none());
+        std::fs::write(root.join(REPLAYED_FILE),b"damaged").unwrap();
+        assert!(Replayed::read(&root,"build","run",&wants).unwrap_err().to_string().contains("damaged"));
+        std::fs::remove_dir_all(root).unwrap();
+    }
 
     #[test]
     fn replay_skips_days_no_want_touches_and_stops_at_the_last_minute_wanted() {
