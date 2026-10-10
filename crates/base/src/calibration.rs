@@ -1899,3 +1899,37 @@ impl BattlePhysics {
         bytes.extend_from_slice(&self.crippled_integrity_estimate.to_le_bytes());
     }
 }
+
+/// How a history chooses what to tell of a life or a tie. These weigh words on a page and
+/// never touch a rule of the world, so they are not baked into any pack and do not move a
+/// fingerprint. All are whole numbers in the one unit of a highlight's score.
+pub mod highlights {
+    /// What an event of a kind must put at risk for the person it happens to (a life, a limb, a
+    /// tie that turned) for their life to tell it whatever else it holds.
+    pub const MANDATORY_STAKES: u16 = 700;
+    /// The most events a life must tell one by one; the rest of what it must tell is counted in one line.
+    pub const MAX_MANDATORY: usize = 4;
+    /// The most highlights a life tells in all, those it must tell included.
+    pub const MAX_LIFE_HIGHLIGHTS: usize = 5;
+    /// The least a chosen highlight must score, parts summed: a life with nothing above it is told plainly.
+    pub const LIFE_FLOOR: i32 = 900;
+    /// A candidate's surprise is its significance score divided by this, up to the cap.
+    pub const SURPRISE_DIVISOR: i64 = 2;
+    pub const SURPRISE_CAP: i32 = 600;
+    /// For each distinct thing a line names beyond who and where (a monster, an item, a boss, another person), up to the cap.
+    pub const SPECIFICITY_EACH: i32 = 100;
+    pub const SPECIFICITY_CAP: i32 = 300;
+    /// A line whose event is a recorded reaction (a break, a hold, a grief, a heartening), or that carries a felt clause.
+    pub const EMOTION: i32 = 250;
+    /// Taken off a line for each earlier life that was told the same kind of line about the same object, up to the cap: a
+    /// vignette is told in full to whoever came on it first and fades in the lives that follow.
+    pub const REPEAT_DISCOUNT: i32 = 150;
+    pub const REPEAT_CAP: i32 = 4;
+    /// Taken off a line about where someone slept, a way of life or a pastime: bookkeeping, told only where nothing else is.
+    pub const TRIVIA_PENALTY: i32 = 600;
+    /// A felt clause is built only from the person's own recorded event this many minutes before and after the line's event.
+    pub const FELT_BEFORE_MINUTES: u32 = 30;
+    pub const FELT_AFTER_MINUTES: u32 = 90;
+    /// The most ties a person's sheet tells in words.
+    pub const MAX_TIES_TOLD: usize = 3;
+}

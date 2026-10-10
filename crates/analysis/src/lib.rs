@@ -8,6 +8,7 @@ pub mod history;
 pub mod retelling;
 pub mod chronicle_storage;
 pub mod biography;
+pub mod highlights;
 pub mod cast;
 mod fare;
 mod apothecary;

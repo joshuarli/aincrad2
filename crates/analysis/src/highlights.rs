@@ -1,0 +1,202 @@
+//! What a frame tells of itself: which of the things that happened in it are worth a line,
+//! and how one landed on the people it happened to.
+//!
+//! A frame is a life, a tie between two people, an outing. Each thing that happened in it is a
+//! candidate scored on four parts (how unusual it was, what it put at stake, how much it can
+//! name, and whether a reaction was recorded), less a discount where the same kind of thing
+//! about the same object has already been told to an earlier life. Everything here is whole
+//! numbers over recorded events and an authored pack: the same chronicle always chooses the
+//! same lines.
+use a2_base::{SimTime,calibration::highlights as weigh,ids::{EventId,NerveEntryId,PlayerId,StressCauseId}};
+use a2_content::{Content,runtime::ChronicleName};
+use a2_sim::state::ChronicleEvent;
+
+/// The parts of one candidate's score. `discount` is taken off the sum.
+#[derive(Clone,Copy,Debug,Default,PartialEq,Eq)]
+pub struct Parts {pub surprise:i32,pub stakes:i32,pub specificity:i32,pub emotion:i32,pub discount:i32}
+impl Parts {
+    pub fn total(self)->i32 {self.surprise+self.stakes+self.specificity+self.emotion-self.discount}
+    /// A significance score (already rare, consequential and weighty by the notability reckoning) as the surprise part.
+    pub fn surprise_of(significance:i64)->i32 {i32::try_from((significance/weigh::SURPRISE_DIVISOR).clamp(0,i64::from(weigh::SURPRISE_CAP))).expect("a capped surprise fits")}
+    /// What a line that names `named` distinct things beyond who and where is worth.
+    pub fn specificity_of(named:usize)->i32 {i32::try_from(named).unwrap_or(i32::MAX).saturating_mul(weigh::SPECIFICITY_EACH).min(weigh::SPECIFICITY_CAP)}
+    /// What the earlier tellings of one kind of line about one object cost the next: `earlier` is how many came before it.
+    pub fn discount_of(earlier:usize)->i32 {i32::try_from(earlier).unwrap_or(i32::MAX).min(weigh::REPEAT_CAP)*weigh::REPEAT_DISCOUNT}
+}
+
+/// One thing that could be told, as the choice sees it. `family` is what the line is about: no two
+/// lines of one family are chosen unless they must be told. `order` breaks ties, earliest first.
+#[derive(Clone,Copy,Debug)]
+pub struct Entry {pub parts:Parts,pub family:u8,pub mandatory:bool,pub order:(u32,u32)}
+
+/// What was chosen, as positions in the entries given: `told` in the order given, and `counted`,
+/// the lines that had to be told but did not fit, to be said as a count.
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct Chosen {pub told:Vec<usize>,pub counted:Vec<usize>}
+
+/// Choose from `entries`: the events that must be told first, the heaviest stakes first and up to
+/// `max_mandatory` of them, then the highest scores among the rest that reach `floor`, one to a
+/// family, until `max_total` are told. Ties go to the earlier, then to the lower position.
+pub fn select(entries:&[Entry],max_mandatory:usize,max_total:usize,floor:i32)->Chosen {
+    let mut must:Vec<usize>=(0..entries.len()).filter(|at|entries[*at].mandatory).collect();
+    must.sort_by_key(|at|(std::cmp::Reverse(entries[*at].parts.stakes),std::cmp::Reverse(entries[*at].parts.total()),entries[*at].order,*at));
+    let counted=must.split_off(must.len().min(max_mandatory));
+    let mut told=must;
+    let mut families:Vec<u8>=told.iter().map(|at|entries[*at].family).collect();
+    let mut rest:Vec<usize>=(0..entries.len()).filter(|at|!entries[*at].mandatory).collect();
+    rest.sort_by_key(|at|(std::cmp::Reverse(entries[*at].parts.total()),entries[*at].order,*at));
+    for at in rest {
+        if told.len()>=max_total {break;}
+        let entry=&entries[at];
+        if entry.parts.total()<floor||families.contains(&entry.family) {continue;}
+        families.push(entry.family);told.push(at);
+    }
+    told.sort_unstable();
+    let mut counted=counted;counted.sort_unstable();
+    Chosen {told,counted}
+}
+
+/// How a person felt about what happened, from one event that is theirs. Each carries the event it
+/// was read from, so that a page can show where the feeling is recorded and a gate can refuse one that is not.
+#[derive(Clone,Copy,Debug,PartialEq,Eq)]
+pub enum Felt {
+    /// Their nerve reached a higher level under a cause.
+    Strain {who:PlayerId,to:u8,cause:StressCauseId,event:EventId},
+    Broke {who:PlayerId,entry:NerveEntryId,cause:StressCauseId,event:EventId},
+    Held {who:PlayerId,cause:StressCauseId,event:EventId},
+    /// `by` put heart back into `who`.
+    Steadied {by:PlayerId,who:PlayerId,event:EventId},
+    Eased {who:PlayerId,cause:StressCauseId,event:EventId},
+    Mourned {who:PlayerId,of:PlayerId,event:EventId},
+}
+impl Felt {
+    pub fn event(self)->EventId {
+        match self {Self::Strain {event,..}|Self::Broke {event,..}|Self::Held {event,..}|Self::Steadied {event,..}|Self::Eased {event,..}|Self::Mourned {event,..}=>event}
+    }
+    /// The person who felt it.
+    pub fn who(self)->PlayerId {
+        match self {Self::Strain {who,..}|Self::Broke {who,..}|Self::Held {who,..}|Self::Steadied {who,..}|Self::Eased {who,..}|Self::Mourned {who,..}=>who}
+    }
+    /// Which is told when more than one is recorded near a line: a break, a hold, a mourning, a level crossed, a heartening, a relief.
+    fn rank(self)->u8 {
+        match self {Self::Broke {..}=>0,Self::Held {..}=>1,Self::Mourned {..}=>2,Self::Strain {..}=>3,Self::Steadied {..}=>4,Self::Eased {..}=>5}
+    }
+}
+
+/// The level of the nerve ladder a stress figure stands at: how many rungs it has reached.
+pub fn nerve_level(content:&Content,stress:i32)->u8 {
+    u8::try_from(content.nerve.levels.iter().filter(|level|i32::from(level.at)<=stress).count()).expect("the nerve ladder is short")
+}
+
+/// The feeling of `person` recorded close to `anchor`: an event of their own, in the same place or
+/// outing, from `FELT_BEFORE_MINUTES` before it to `FELT_AFTER_MINUTES` after. `own` is every
+/// event of the person's, in chronicle order. Nothing is read from anywhere else, and a person with
+/// no such event has no felt clause.
+pub fn felt_near<'a>(content:&Content,person:PlayerId,own:impl IntoIterator<Item=&'a ChronicleEvent>+Clone,anchor:&ChronicleEvent)->Option<Felt> {
+    let (from,to)=(anchor.time.0.saturating_sub(weigh::FELT_BEFORE_MINUTES),anchor.time.0.saturating_add(weigh::FELT_AFTER_MINUTES));
+    let here=|event:&ChronicleEvent|event.id!=anchor.id&&(from..=to).contains(&event.time.0)&&(event.location==anchor.location||event.expedition.is_some()&&event.expedition==anchor.expedition);
+    let mut found:Vec<(Felt,SimTime)>=Vec::new();
+    for event in own.clone().into_iter().filter(|event|here(event)) {
+        let Some(name)=content.runtime.chronicle_name(event.kind) else {continue;};
+        let primary=event.actors.first().copied();
+        let cause=event.second.and_then(|id|u16::try_from(id).ok()).map(StressCauseId);
+        let felt=match name {
+            ChronicleName::Broke if primary==Some(person)=>cause.zip(u16::try_from(event.value).ok()).map(|(cause,entry)|Felt::Broke {who:person,entry:NerveEntryId(entry),cause,event:event.id}),
+            ChronicleName::Held if primary==Some(person)=>cause.map(|cause|Felt::Held {who:person,cause,event:event.id}),
+            ChronicleName::Grief if primary==Some(person)=>event.actors.get(1).map(|of|Felt::Mourned {who:person,of:*of,event:event.id}),
+            ChronicleName::Heartened if event.actors.get(1)==Some(&person)=>primary.map(|by|Felt::Steadied {by,who:person,event:event.id}),
+            ChronicleName::NerveEased if primary==Some(person)=>cause.map(|cause|Felt::Eased {who:person,cause,event:event.id}),
+            ChronicleName::NerveStrained if primary==Some(person)=>{
+                // A crossing: the level this reached is higher than the one the person stood at before it.
+                let before=own.clone().into_iter().take_while(|earlier|earlier.id!=event.id).filter(|earlier|earlier.actors.first()==Some(&person)&&matches!(content.runtime.chronicle_name(earlier.kind),Some(ChronicleName::NerveStrained|ChronicleName::NerveEased))).last().map_or(0,|earlier|earlier.value);
+                let (was,now)=(nerve_level(content,before),nerve_level(content,event.value));
+                cause.filter(|_|now>was).map(|cause|Felt::Strain {who:person,to:now,cause,event:event.id})
+            }
+            _=>None,
+        };
+        if let Some(felt)=felt {found.push((felt,event.time));}
+    }
+    found.into_iter().min_by_key(|(felt,time)|(felt.rank(),*time,felt.event())).map(|(felt,_)|felt)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn entry(total:i32,stakes:i32,family:u8,mandatory:bool,at:u32)->Entry {Entry {parts:Parts {surprise:total-stakes,stakes,..Parts::default()},family,mandatory,order:(at,0)}}
+
+    #[test]
+    fn what_must_be_told_comes_first_the_heaviest_stakes_first_and_the_overflow_is_counted() {
+        let entries=[entry(2000,1500,0,true,5),entry(1500,700,1,true,1),entry(1700,1000,2,true,3),entry(1600,700,3,true,2),entry(1400,700,4,true,4),entry(5000,0,5,false,0)];
+        let chosen=select(&entries,3,4,0);
+        // The death, the injury and the heavier wedding fit; the other two are counted, and the best of the rest fills the one place left.
+        assert_eq!(chosen.told,[0,2,3,5]);
+        assert_eq!(chosen.counted,[1,4]);
+    }
+
+    #[test]
+    fn nothing_below_the_floor_is_told_and_no_two_of_a_family_are_chosen() {
+        let entries=[entry(1000,0,1,false,0),entry(1200,0,1,false,1),entry(950,0,2,false,2),entry(400,0,3,false,3)];
+        let chosen=select(&entries,4,5,900);
+        assert_eq!(chosen.told,[1,2],"the better of a family, and what clears the floor");
+        assert!(select(&entries,4,5,2000).told.is_empty(),"a life with nothing above the floor tells no highlight");
+    }
+
+    #[test]
+    fn equal_scores_go_to_the_earlier_then_the_lower_position() {
+        let entries=[entry(1000,0,1,false,9),entry(1000,0,2,false,3),entry(1000,0,3,false,3)];
+        assert_eq!(select(&entries,4,2,0).told,[1,2]);
+    }
+
+    #[test]
+    fn the_repeat_discount_and_the_surprise_are_capped() {
+        assert_eq!(Parts::discount_of(0),0);
+        assert_eq!(Parts::discount_of(2),2*weigh::REPEAT_DISCOUNT);
+        assert_eq!(Parts::discount_of(500),weigh::REPEAT_CAP*weigh::REPEAT_DISCOUNT);
+        assert_eq!(Parts::surprise_of(-5),0);
+        assert_eq!(Parts::surprise_of(1_000_000),weigh::SURPRISE_CAP);
+        assert_eq!(Parts::specificity_of(9),weigh::SPECIFICITY_CAP);
+    }
+
+    fn world() -> (Content,Vec<ChronicleEvent>) {
+        let content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        (content,Vec::new())
+    }
+    fn at(content:&Content,id:u32,minute:u32,kind:ChronicleName,actors:&[u32],value:i32,second:Option<i32>)->ChronicleEvent {
+        ChronicleEvent {id:EventId(id),time:SimTime(minute),kind:content.runtime.chronicle(kind).unwrap(),actors:actors.iter().copied().map(PlayerId).collect(),location:a2_base::ids::LocationId(0),reasons:Vec::new(),item:None,commitment:None,value,expedition:None,fact:None,second}
+    }
+
+    #[test]
+    fn a_felt_clause_is_read_only_from_the_persons_own_event_near_the_anchor_and_a_break_outranks_a_relief() {
+        let (content,_)=world();
+        let entry=i32::from(content.nerve_entries[0].id.0);
+        let anchor=at(&content,10,1000,ChronicleName::BossAttempt,&[0],0,None);
+        let relief=at(&content,11,1010,ChronicleName::NerveEased,&[0],5,Some(0));
+        let broke=at(&content,12,1030,ChronicleName::Broke,&[0],entry,Some(2));
+        let elsewhere=at(&content,13,1020,ChronicleName::Broke,&[1],entry,Some(2));
+        let late=at(&content,14,1000+weigh::FELT_AFTER_MINUTES+1,ChronicleName::Broke,&[0],entry,Some(3));
+        let all=[&anchor,&relief,&broke,&elsewhere,&late];
+        let felt=felt_near(&content,PlayerId(0),all.iter().copied(),&anchor).expect("a break near the anchor is felt");
+        assert!(matches!(felt,Felt::Broke {who,event,..} if who==PlayerId(0)&&event==EventId(12)),"{felt:?}");
+        // Someone else's break, a break outside the window and the anchor itself are no one's feeling.
+        assert_eq!(felt_near(&content,PlayerId(2),all.iter().copied(),&anchor),None);
+        assert_eq!(felt_near(&content,PlayerId(0),[&anchor,&elsewhere,&late],&anchor),None);
+        assert_eq!(felt.who(),PlayerId(0));
+        // The relief alone is felt as itself.
+        assert!(matches!(felt_near(&content,PlayerId(0),[&anchor,&relief],&anchor),Some(Felt::Eased {event,..}) if event==EventId(11)));
+    }
+
+    #[test]
+    fn a_heartening_is_felt_by_the_one_lifted_and_a_crossing_only_where_the_level_rose() {
+        let (content,_)=world();
+        let Some(rung)=content.nerve.levels.iter().map(|level|i32::from(level.at)).find(|at|*at>0) else {return;};
+        let anchor=at(&content,20,5000,ChronicleName::Hunt,&[0,1],0,None);
+        let lifted=at(&content,21,5010,ChronicleName::Heartened,&[1,0],0,None);
+        assert!(matches!(felt_near(&content,PlayerId(0),[&anchor,&lifted],&anchor),Some(Felt::Steadied {by,who,..}) if by==PlayerId(1)&&who==PlayerId(0)));
+        assert_eq!(felt_near(&content,PlayerId(1),[&anchor,&lifted],&anchor),None,"whoever lifted another is not the one steadied");
+        let up=at(&content,22,5020,ChronicleName::NerveStrained,&[0],rung,Some(1));
+        let same=at(&content,23,5030,ChronicleName::NerveStrained,&[0],rung,Some(1));
+        assert!(matches!(felt_near(&content,PlayerId(0),[&anchor,&up],&anchor),Some(Felt::Strain {event,..}) if event==EventId(22)));
+        assert_eq!(felt_near(&content,PlayerId(0),[&anchor,&up,&same],&anchor).map(Felt::event),Some(EventId(22)),"the second event stays at the level the first reached");
+    }
+}
