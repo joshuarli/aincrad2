@@ -127,13 +127,13 @@ template "biography-boss-clear" {
     text "Went in with the company that brought down {boss}, the lord of floor {floor}."
 }
 template "biography-boss-clear-alone" { text "Brought down {boss}, the lord of floor {floor}, alone." }
-template "biography-boss-clear-alone-2" { text "Went into the boss room on floor {floor} alone and brought {boss} down." }
+template "biography-boss-clear-alone-2" { text "Went into the boss room alone and brought down {boss}, the lord of floor {floor}." }
 template "biography-boss-clear-field" { text "Went in with the company that brought down {boss}, a field boss of floor {floor}." }
 template "biography-boss-clear-field-alone" { text "Brought down {boss}, a field boss of floor {floor}, alone." }
 template "biography-boss-clear-field-2" { text "Was among those who brought down {boss}, a field boss of floor {floor}." }
-template "biography-boss-clear-field-alone-2" { text "Took on {boss}, a field boss of floor {floor}, alone, and won." }
-template "biography-boss-clear-2" { text "Was among the company that brought down {boss} on floor {floor}." }
-template "biography-boss-clear-3" { text "Went through the door on floor {floor} with the raid that brought {boss} down." }
+template "biography-boss-clear-field-alone-2" { text "Took on and brought down {boss}, a field boss of floor {floor}, alone." }
+template "biography-boss-clear-2" { text "Was among the company that brought down {boss}, the lord of floor {floor}." }
+template "biography-boss-clear-3" { text "Went through the boss door with the raid that brought down {boss}, the lord of floor {floor}." }
 // A quarrel over an affair and a death that came within days of it, when both are recorded.
 template "biography-accused-then-died" { text "Accused {other} of an affair with {lover} on day {day}; {other} died {when}." }
 template "biography-same-day" { text "that day" }
