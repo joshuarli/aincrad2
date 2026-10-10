@@ -4,6 +4,7 @@ pack "telling"
 // is told as a course: the wedding and then what became of it. A friend over a record that says otherwise is said to be
 // so, and of one person only once.
 template "tie-times" { text "{count} times" }
+template "tie-times-once" { text "once" }
 template "tie-times-twice" { text "twice" }
 template "tie-times-thrice" { text "three times" }
 template "tie-friend-against-record" { text "They still count {other} a friend, against the record." }
@@ -23,10 +24,12 @@ template "tie-act-broke-word-to" { text "They broke faith with {other}, day {day
 template "tie-act-broke-word-to-over" { text "On day {day}, they broke their word to {other} over {deed}." }
 template "tie-act-broke-word-to-often" { text "They broke their word to {other} {broken}; the first, on day {day}, was over {deed}." }
 template "tie-act-broke-word-to-after-keeping" { text "They kept their word to {other} {kept} and broke it {broken}; the first break, on day {day}, was over {deed}." }
+template "tie-act-broke-word-to-against-kept" { text "They broke their word to {other} {broken}, against {kept} kept; the first break, on day {day}, was over {deed}." }
 template "tie-act-word-broken-by" { text "{other} broke faith with them, day {day}." }
 template "tie-act-broke-word-by-over" { text "On day {day}, {other} broke their word to them over {deed}." }
 template "tie-act-broke-word-by-often" { text "{other} broke their word to them {broken}; the first, on day {day}, was over {deed}." }
 template "tie-act-broke-word-by-after-keeping" { text "{other} kept their word to them {kept} and broke it {broken}; the first break, on day {day}, was over {deed}." }
+template "tie-act-broke-word-by-against-kept" { text "{other} broke their word to them {broken}, against {kept} kept; the first break, on day {day}, was over {deed}." }
 template "tie-act-turned-away" { text "They turned {other} away, day {day}." }
 template "tie-act-turned-away-by" { text "{other} turned them away, day {day}." }
 template "tie-act-moved-in-with" { text "They took a room with {other}, day {day}." }

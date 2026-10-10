@@ -45,7 +45,7 @@ pub fn arc(tie: &Tie, mourned: bool) -> Arc {
 }
 
 /// A tie told, with the parts a gate or a page looks at. `skeleton` is the sentence with its people and days
-/// taken out: the shape of the tie, the act it turned on, and whether that act was repeated. `evidence` is the
+/// taken out: the shape of the tie and the wording of the act it turned on. `evidence` is the
 /// events the sentence is read from. `marriage` is whether the tie is told as a marriage, which a friend's label
 /// does not describe.
 pub struct TieTale { pub arc: Arc, pub told: Told, pub contradicts_friend: bool, pub marriage: bool, pub skeleton: String, pub evidence: Vec<EventId> }
@@ -78,7 +78,7 @@ impl<'a> TieTeller<'a> {
     fn number(&self, number: impl ToString) -> Told { Told::from(number.to_string().as_str()) }
     /// How often, as a figure and never as a word for a quantity: "twice", "three times", "7 times".
     fn times(&self, count: u32) -> Told {
-        match count { 2 => self.fill("tie-times-twice", &[]), 3 => self.fill("tie-times-thrice", &[]), _ => self.fill("tie-times", &[("{count}", self.number(count))]) }
+        match count { 1 => self.fill("tie-times-once", &[]), 2 => self.fill("tie-times-twice", &[]), 3 => self.fill("tie-times-thrice", &[]), _ => self.fill("tie-times", &[("{count}", self.number(count))]) }
     }
     fn player(&self, id: PlayerId) -> Told { Told::naming(crate::history::player_name(self.world, self.content, id), Entity::Player(id)) }
 
@@ -91,7 +91,7 @@ impl<'a> TieTeller<'a> {
 
     /// The marriage of a tie told as a short course: the wedding, then what became of it, in the order it happened.
     /// What came after the wedding is told only as the record has it: a death, a leaving, a vow broken and with whom.
-    fn marriage(&self, tie: &Tie, other: &Told) -> (Told, Vec<EventId>) {
+    fn marriage(&self, tie: &Tie, other: &Told) -> (Told, Vec<EventId>, String) {
         let mut acts: Vec<&Passed> = tie.passed.iter().filter(|passed| gravity(passed.bond) == 4).collect();
         acts.sort_by_key(|passed| (passed.first, passed.bond));
         let wedding = acts.iter().find(|passed| passed.bond == Bond::Wed).map(|passed| self.day(passed.first));
@@ -109,30 +109,36 @@ impl<'a> TieTeller<'a> {
             };
             sentences.push(self.fill(&name, &[("{other}", other.clone()), ("{day}", self.number(day)), ("{lover}", lover), ("{times}", self.times(passed.count))]));
         }
-        (Told::join(sentences, " "), acts.iter().map(|passed| passed.first).collect())
+        let course = acts.iter().map(|passed| passed.bond.name()).collect::<Vec<_>>().join("+");
+        (Told::join(sentences, " "), acts.iter().map(|passed| passed.first).collect(), format!("marriage:{course}"))
     }
 
     /// The one act a tie that is not a marriage turned on, said once with its day and, where the record names it, its deed.
     /// Faith broken is told against the faith kept, so that a tie of forty promises kept and ten broken is not told as ten broken.
-    fn act(&self, tie: &Tie, lead: &Passed, other: &Told) -> Told {
+    fn act(&self, tie: &Tie, lead: &Passed, other: &Told) -> (Told, String) {
         let day = self.number(self.day(lead.first));
         let values = |extra: Vec<(&'static str, Told)>| { let mut all = vec![("{other}", other.clone()), ("{day}", day.clone())]; all.extend(extra); all };
         if let (Bond::BrokeWordTo | Bond::WordBrokenBy, Some(deed)) = (lead.bond, self.deed(lead.first)) {
             let (kept_bond, side) = if lead.bond == Bond::BrokeWordTo { (Bond::KeptWordTo, "to") } else { (Bond::WordKeptBy, "by") };
             let kept = tie.passed.iter().find(|passed| passed.bond == kept_bond).map_or(0, |passed| passed.count);
-            let name = match (lead.count > 1, kept > 0) {
+            let name = match (lead.count > 1, kept) {
                 (false, _) => format!("tie-act-broke-word-{side}-over"),
-                (true, false) => format!("tie-act-broke-word-{side}-often"),
-                (true, true) => format!("tie-act-broke-word-{side}-after-keeping"),
+                (true, 0) => format!("tie-act-broke-word-{side}-often"),
+                (true, kept) if kept >= lead.count => format!("tie-act-broke-word-{side}-after-keeping"),
+                (true, _) => format!("tie-act-broke-word-{side}-against-kept"),
             };
-            return self.fill(&name, &values(vec![("{deed}", deed), ("{broken}", self.times(lead.count)), ("{kept}", self.times(kept))]));
+            return (self.fill(&name, &values(vec![("{deed}", deed), ("{broken}", self.times(lead.count)), ("{kept}", self.times(kept))])), name);
         }
         // A lesson names the recipe it taught.
         if let Bond::Taught | Bond::TaughtBy = lead.bond {
             let recipe = self.world.chronicle[lead.first.index()].value;
-            if recipe >= 0 { return self.fill(&format!("tie-act-{}-recipe", lead.bond.name()), &values(vec![("{recipe}", Told::from(self.content.recipe_word(recipe).as_str()))])); }
+            if recipe >= 0 {
+                let name = format!("tie-act-{}-recipe", lead.bond.name());
+                return (self.fill(&name, &values(vec![("{recipe}", Told::from(self.content.recipe_word(recipe).as_str()))])), name);
+            }
         }
-        self.fill(&format!("tie-act-{}", lead.bond.name()), &values(Vec::new()))
+        let name = format!("tie-act-{}", lead.bond.name());
+        (self.fill(&name, &values(Vec::new())), name)
     }
 
     /// The tie with `tie.other`, told. `standing` says whether `from` counts them a friend; `against_record` whether
@@ -144,10 +150,10 @@ impl<'a> TieTeller<'a> {
         // A tie with no act to tell, however often they met, is a passing one.
         let shape = if lead.is_none() { Arc::Brief } else { shape };
         let marriage = lead.is_some_and(|lead| gravity(lead.bond) == 4);
-        let (act, evidence) = match lead {
+        let (act, evidence, form) = match lead {
             Some(_) if marriage => self.marriage(tie, &other),
-            Some(lead) => (self.act(tie, lead, &other), if lead.count > 1 { vec![lead.first, lead.last] } else { vec![lead.first] }),
-            None => (Told::default(), Vec::new()),
+            Some(lead) => { let (told, form) = self.act(tie, lead, &other); (told, if lead.count > 1 { vec![lead.first, lead.last] } else { vec![lead.first] }, form) }
+            None => (Told::default(), Vec::new(), "-".to_owned()),
         };
         // A friend over a record that says otherwise is said to be so: only where the harm is the other's, outweighs the faith kept, and is the act told.
         let kept_against = |lead: &Passed| tie.passed.iter().find(|passed| passed.bond == if lead.bond == Bond::WordBrokenBy { Bond::WordKeptBy } else { Bond::KeptWordTo }).map_or(0, |passed| passed.count);
@@ -155,7 +161,7 @@ impl<'a> TieTeller<'a> {
             && lead.is_some_and(|lead| lead.bond.valence() == Valence::Harm && lead.bond.received() == Some(true) && lead.count > kept_against(lead));
         let friend = if contradicts_friend { self.fill("tie-friend-against-record", &[("{other}", other)]) } else { Told::default() };
         let told = Told::join([act, friend].into_iter().filter(|part| !part.text.is_empty()), " ");
-        TieTale { arc: shape, told, skeleton: format!("{}|{}|{}", shape.name(), lead.map_or("-", |passed| passed.bond.name()), lead.is_some_and(|passed| passed.count > 1)), contradicts_friend, marriage, evidence }
+        TieTale { arc: shape, told, skeleton: format!("{}|{form}|{contradicts_friend}", shape.name()), contradicts_friend, marriage, evidence }
     }
 }
 
