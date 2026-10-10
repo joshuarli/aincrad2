@@ -247,7 +247,7 @@ mod tests {
     }
     fn outing(content:&Content,id:u32,company:Band,members:&[u32],deepest:&str,depth:u8,tally:Tally)->Expedition {
         let place=|name:&str|content.locations.iter().find(|place|place.name==name).unwrap().id;
-        Expedition {nerve:Vec::new(),id:ExpeditionId(id),started:SimTime(id*100),ended:Some(SimTime(id*100+90)),origin:place("Tolbana"),deepest:place(deepest),depth,leader:PlayerId(members[0]),company,members:members.iter().map(|id|PlayerId(*id)).collect(),lost:Vec::new(),ending:Ending::Home,tally,significance:1,detail:None}
+        Expedition {nerve:Vec::new(),id:ExpeditionId(id),started:SimTime(id*100),ended:Some(SimTime(id*100+90)),origin:place("Tolbana"),deepest:place(deepest),depth,leader:PlayerId(members[0]),purpose:None,company,members:members.iter().map(|id|PlayerId(*id)).collect(),lost:Vec::new(),ending:Ending::Home,tally,significance:1,detail:None}
     }
 
     #[test]
