@@ -45,6 +45,8 @@ fn every_fact_of_note_that_is_opened_has_a_sheet_that_draws_how_it_travelled_as_
                 continue;
             };
             reached[usize::from(travel.tracked)]+=1;
+            // A sheet is told once, as of the end of the run, so it is read against that world and not against an earlier tab's.
+            if tab!="floor-2" {continue;}
             let heard=travel.hearings.len();
             if travel.tracked {assert!(unlinked(sheet).contains(&format!("{heard} of {people} people came to hold it and {} never heard; {} hold it ",people-heard,travel.holders)),"{}",unlinked(sheet));}
             else {assert!(unlinked(sheet).contains(&format!(": {heard} of {people} people hold it "))&&sheet.contains("The pack does not record each hearing of this kind of fact"));}
@@ -68,7 +70,8 @@ fn every_fact_of_note_that_is_opened_has_a_sheet_that_draws_how_it_travelled_as_
 fn a_sheet_says_what_its_person_knew_what_they_hold_that_is_not_so_and_what_they_passed_on() {
     let (saved,html)=climb();
     let entries=templates(html);
-    for (tab,world) in [("floor-1",&saved.floors[0].world),("floor-2",&saved.world)] {
+    // A sheet is told once, as of the end of the run, so it is read against that world and not against an earlier tab's.
+    for (tab,world) in [("floor-2",&saved.world)] {
         let travels=knowledge::travels(world,&saved.content);
         let dealings=knowledge::dealings_all(world,&saved.content,&travels);
         let serves=|key:&str|entries.iter().filter(|(known,tabs,_)|*known==key&&tabs.as_ref().is_none_or(|tabs|tabs.contains(&tab))).count();

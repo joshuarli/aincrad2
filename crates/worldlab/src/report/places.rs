@@ -10,6 +10,7 @@ use a2_content::{EdgeDef,FloorDef,LocationDef,LocationKind,Opens,runtime::Chroni
 use a2_sim::bridge::FightResult;
 use super::codex::{place_name,Term,Word};
 use super::sheets::{level_band,Ctx,Entry,Facts,Ref};
+use super::presentation::MORE_ROWS;
 use super::strata::{bead_x,room,Strata,BAND,LEFT,NARROW};
 use super::timeline::ground;
 use super::works::{capital,col,plural};
@@ -226,10 +227,10 @@ impl<'a> Ctx<'a> {
         }
         // The drawing marks every death here that it has room for, each opening its sheet, so the row would only say it again.
         if !held.fell.is_empty()&&!(routes.is_some()&&held.fell.len()<=DEATHS_DRAWN) {
-            let told=held.fell.iter().take(LISTED).map(|(player,at,_)|{
+            let told=held.fell.iter().take(MORE_ROWS).map(|(player,at,_)|{
                 self.meta(self.mention_as(Ref::Death(*player),&self.label(Ref::Player(*player))),format!("day {}, {}",at.day(),self.death_cause(*player)))
-            }).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets));
-            wide=wide.add(format!("Died here ({}): who, the day, and of what",held.fell.len()),self.more(told,held.fell.len(),LISTED));
+            }).collect::<Vec<_>>();
+            wide=wide.add(format!("Died here ({}): who, the day, and of what",held.fell.len()),self.more(told,held.fell.len()));
         }
         // What was found there: chests, waters, views, and the ways that have to be found.
         let mut found=Vec::new();

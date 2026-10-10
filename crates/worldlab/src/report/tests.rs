@@ -15,6 +15,7 @@ mod economy;
 mod livelihood;
 mod knowledge;
 mod places;
+mod redundancy;
 mod sheet_text;
 mod things;
 mod told_threads;
@@ -222,7 +223,15 @@ fn unlinked(html:&str)->String {
         let end=start+rest[start..].find('>').expect("a link tag closes");
         rest=&rest[end+1..];
     }
-    out.push_str(rest);out.replace("</a>","")
+    out.push_str(rest);
+    // A later mention in the same card is the same words and opens nothing: read as the words.
+    let mut out=out.replace("</a>","");
+    while let Some(start)=out.find("<span class=\"ref quiet\"").or_else(||out.find("<span class=\"quiet\"")) {
+        let end=start+out[start..].find('>').expect("a quiet mention's tag closes");
+        let close=end+out[end..].find("</span>").expect("a quiet mention closes");
+        out=format!("{}{}{}",&out[..start],&out[end+1..close],&out[close+"</span>".len()..]);
+    }
+    out
 }
 /// The parts of a fight sheet: the blow by blow, which is the whole sheet, and the
 /// calculations opened inside it.
@@ -418,8 +427,11 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     }
     assert!(sheet.contains("data-kind=\"work\"")&&sheet.contains("data-field=\"finds\""));
     assert!(tip_of(&library,&format!("w{}",opened.0)).starts_with("Day 2 · "));
-    // Whoever it happened to carries it on their own sheet.
-    assert!(sheet_in(&library,"p2").contains(&format!("<h3>Notable events</h3><span class=\"fights\"><a class=\"chip work\" data-ref=\"w{}\"",opened.0)));
+    // Whoever it happened to carries it on their own sheet, once: the life story tells it with its chip,
+    // so a Notable events section would only offer the same chip again and is not written.
+    let finder_sheet=sheet_in(&library,"p2");
+    assert_eq!(finder_sheet.matches(&format!("<a class=\"chip work\" data-ref=\"w{}\"",opened.0)).count(),1,"{finder_sheet}");
+    assert!(!finder_sheet.contains("<h3>Notable events</h3>"),"a section with nothing left to offer is not written");
     assert!(!sheet_in(&library,"p1").contains("<h3>Notable events</h3>"));
     // The page lists it after its chapters and names the section in its guide.
     let scores=history::significance_scores(&saved.world,&saved.content);
@@ -1299,6 +1311,11 @@ fn outside_links(html:&str)->String {
         rest=&rest[start+rest[start..].find("</a>").expect("a link closes")+4..];
     }
     out.push_str(rest);
+    // A later mention in a card is the term as well: its words are not left plain.
+    while let Some(start)=out.find("<span class=\"quiet\">") {
+        let close=start+out[start..].find("</span>").expect("a quiet mention closes");
+        out=format!("{}{}",&out[..start],&out[close+"</span>".len()..]);
+    }
     let mut bare=String::new();let mut quoted=false;
     for letter in unlinked(&out).replace("&#39;","'").chars() {match letter {'“'=>quoted=true,'”'=>quoted=false,_=>if !quoted {bare.push(letter);}}}
     bare
@@ -1486,12 +1503,12 @@ fn a_floor_capped_guide_excludes_bosses_outside_the_runtime_order() {
     }
 }
 #[test]
-fn tooltips_wait_for_hover_intent_and_a_mention_inside_one_opens_another_on_top() {
+fn tooltips_wait_for_hover_intent_are_one_level_deep_and_say_something() {
     let script=include_str!("app.js");
     assert!(script.contains("const HOVER_DELAY = 120;")&&!script.contains("GRACE")&&!script.contains("closingTimer"),"hover waits briefly before opening, with no delayed exit");
     assert!(script.contains("const shown = [];")&&!script.contains("let shown = null;"),"the open tooltips form a chain, outermost first");
     assert!(script.contains("pendingTarget = target;")&&script.contains("if (pendingTarget !== target) return;")&&script.contains("openTip(target, pointer);"),"a quick pass over a mention cancels before the tooltip appears");
-    assert!(script.contains("const depth = tipDepth(target);")&&script.contains("closeTip(depth);"),"a tooltip opened from a mention inside another leaves that one open");
+    assert!(script.contains("const depth = tipDepth(target);")&&script.contains("closeTip(depth);"),"a tooltip is opened at its own depth");
     let pointerout=script.split("document.addEventListener('pointerout'").nth(1).unwrap_or("");
     assert!(pointerout.contains("holder.contains(into)")&&pointerout.contains("shown.slice(at + 1).some(tip => tip.el.contains(into))")&&pointerout.contains("closeTip(at);"),"leaving a tooltip closes it and those opened from it, unless the pointer goes into one of them");
     let pointerover=script.split("document.addEventListener('pointerover'").nth(1).unwrap().split("document.addEventListener('pointerout'").next().unwrap();
@@ -1499,6 +1516,14 @@ fn tooltips_wait_for_hover_intent_and_a_mention_inside_one_opens_another_on_top(
     let close_previous=pointerover.find("closeTip(depth);").unwrap();
     let schedule_next=pointerover.find("scheduleTip(mention, event);").unwrap();
     assert!(close_previous<schedule_next,"moving to a different mention closes the tooltips beyond it before the new delay");
+    // A tooltip is one level deep: a mention inside one is a link and opens no tooltip of its own.
+    assert!(pointerover.contains("if (mention && depth === 0) scheduleTip(mention, event);"),"a mention inside a tooltip schedules none");
+    assert!(script.contains("if (tipDepth(target) === 0 && !handingBack) openTip(target, null);")||script.contains("tipDepth(target) === 0 && !handingBack"),"nor does focus on one");
+    // Nothing to say beyond the name the mention shows: no tooltip. The lede that stands for a tooltip carries no links.
+    assert!(script.contains("if (texts.length === 0 && effects.length === 0 && !target.dataset.note) return;"));
+    assert!(script.contains("for (const link of text.querySelectorAll(MENTION)) link.replaceWith(link.textContent);"));
+    // An entry that is only its tooltip is pinned by a click, and a why opens in the line it explains.
+    assert!(script.contains("dataset.only === 'tip'")&&script.contains("openTip(mention, null, true);")&&script.contains("function toggleWhy(link) {"));
     let style=include_str!("style.css");
     assert!(!style.contains("tip-timer")&&!style.contains("tip-grace"),"immediate exit needs no grace timer");
     assert!(style.contains(".tip[data-side=\"above\"]::before { top: 100%; }")&&style.contains(".tip[data-side=\"below\"]::before { bottom: 100%; }"),"the transparent bridge lets the pointer enter the tooltip with immediate exit");
@@ -1977,28 +2002,26 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     assert_eq!(leaderboard(&html,"floor-1"),[5,4,3,2,1,0],"when the first floor fell the sixth player led");
     assert_eq!(leaderboard(&html,"floor-2"),[0,5,4,3,2,1],"by the second the first player had passed them all");
     assert!(entry_in(&html,"floor-1","directory-floor").contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"0\"")&&entry_in(&html,"floor-2","directory-floor").contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
-    // So is each person's sheet: the one who died on the second floor is alive in the first tab's.
+    // A person's sheet is one entry whichever tab opens it, told so far: the one who died on the second floor is dead in it.
     let (then,later)=(entry_in(&html,"floor-1","p3"),entry_in(&html,"floor-2","p3"));
-    assert!(unlinked(then).contains("<p class=\"lede\">Alive · level 1")&&!then.contains("Died day"),"{then}");
-    assert!(unlinked(later).contains("<p class=\"lede\">Died day 7")&&unlinked(later).contains("<dt>Server rank</dt><dd>#4</dd>"),"{later}");
-    assert!(unlinked(then).contains("<dt>Server rank</dt><dd>#3</dd>"));
-    // A life story is the life so far: the second floor's fall is in neither tab for one who was not there to see the first.
-    let (winner_then,winner_later)=(unlinked(entry_in(&html,"floor-1","p0")),unlinked(entry_in(&html,"floor-2","p0")));
+    assert_eq!(then,later);
+    assert!(unlinked(later).contains("<p class=\"lede\">Died day 7")&&unlinked(later).contains("<dt>Server rank</dt><dd>#4</dd>")&&later.contains("<p class=\"asof\">Told so far: day 9, "),"{later}");
+    // A life story is the life so far, to the end of the run.
+    let winner=unlinked(entry_in(&html,"floor-2","p0"));
     let helped=|page:&str|["Went in with the company that brought down ","Was among the company that brought down ","Went through the door on floor "].iter().map(|words|page.matches(words).count()).sum::<usize>();
-    assert_eq!((helped(&winner_then),helped(&winner_later)),(1,2));
+    assert_eq!(helped(&winner),2);
     assert_eq!((unlinked(then).matches("Survived until").count(),unlinked(later).matches("Survived until").count()),(0,0),"a floor's fall is no line of a life it did not touch");
     // What reads the same in both tabs is stored once and serves both: a rule, a creature, the fight kept before either fall.
     let all=templates(&html);
     let stored=|key:&str|all.iter().filter(|(known,_,_)|*known==key).map(|(_,serves,_)|serves.clone()).collect::<Vec<_>>();
     let level=Ref::Term(Term::Word(Word::Level)).key();
     for shared in [level.as_str(),"m0",&Ref::Term(Term::Rule(a2_analysis::told::Rule::Gauge(saved.battle.core.vitality))).key()] {assert_eq!(stored(shared),[None],"{shared} is stored once for every tab");}
-    // The fight kept before either fall is of the first floor's stretch and the world's, and of the second floor's none.
-    assert_eq!(stored("e0"),[Some(vec!["floor-1","world"])],"e0 is stored once for the tabs whose stretch holds it");
-    for own in ["p0","p3"] {
-        let kept=stored(own);
-        assert_eq!(kept[0],Some(vec!["floor-1"]),"{own} differs between the floors and is kept for the first alone");
-        assert!(kept.iter().all(Option::is_some)&&kept.len()>=2,"{own} is kept for each tab it differs in: {kept:?}");
-    }
+    // The fight kept before either fall is stored once. The sheets of the later tabs open it, so every tab has it.
+    assert_eq!(stored("e0"),[None],"e0 is stored once for every tab that opens it");
+    // A sheet that the tabs would have told differently is stored once for every tab that opens it.
+    for own in ["p0","p3"] {assert_eq!(stored(own),[None],"{own} is stored once, whichever tab opens it");}
+    // The guide to the floor is each tab's own.
+    assert_eq!(stored("directory-floor"),[Some(vec!["floor-1"]),Some(vec!["floor-2","world"])],"a tab keeps its own guide, shared only with a tab that reads the same");
     assert!(all.len()<3*all.iter().filter(|(_,serves,_)|serves.as_ref().is_none_or(|tabs|tabs.contains(&"world"))).count()*3/4,"three tabs store far fewer than three libraries");
     // An entry kept for several tabs does not say where a player stands: the page's script reads that from the tab's own leaderboard.
     let fight=entry_in(&html,"floor-1","e0");
@@ -2018,7 +2041,8 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     assert_eq!((lower_directory.matches("data-kind=\"location\"").count(),upper_directory.matches("data-kind=\"location\"").count()),(saved.content.locations.len()-1,saved.content.locations.len()));
     assert!(lower_directory.contains("<h4>Floor 1</h4>")&&lower_directory.contains("<small>Floor boss · fell day 5</small>")&&!lower_directory.contains("<h4>Floor 2</h4>"));
     assert!(upper_directory.contains("<small>Floor boss · fell day 5</small>")&&upper_directory.contains("<h4>Floor 2</h4>")&&upper_directory.contains("<small>Floor boss · fell day 9</small>"));
-    assert_eq!(stored("b1"),[Some(vec!["floor-2","world"])],"the upper lord has an entry only where his floor has been reached");
+    // The sheets are told to the end of the run, so a tab that opens one has what it opens; the guide to the floors still names only the floors reached.
+    assert_eq!(stored("b1"),[None],"the upper lord has an entry wherever a sheet that opens him is served");
     assert!(html.contains("data-eyebrow=\"Floor 2 boss\"")&&html.contains("data-eyebrow=\"Floor 1 boss\""));
     // Each tab's chapters tell its own floor, between the fall below and its own.
     let (lower,upper)=(unlinked(lower_story),unlinked(upper_story));
@@ -2039,13 +2063,14 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     let page=html.split("<template").next().unwrap();
     let ids:Vec<&str>=page.split(" id=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect();
     assert_eq!(ids.iter().collect::<BTreeSet<_>>().len(),ids.len(),"every id in the page is one element's: {ids:?}");
-    // What an earlier moment's codex counts, it counts as of that moment.
-    let counted:Vec<&str>=all.iter().filter(|(key,serves,_)|["skill-","career-","fact-"].iter().any(|family|key.starts_with(family))&&serves.as_deref()==Some(&["floor-1"][..])).map(|(key,_,_)|*key).collect();
-    assert!(!counted.is_empty(),"some skill, career or kind of fact is counted in both tabs");
+    // What a codex term counts, it counts as of the end of the run, and says so; the tabs read the one sheet.
+    let counted:Vec<&str>=all.iter().filter(|(key,_,body)|["skill-","career-","fact-"].iter().any(|family|key.starts_with(family))&&body.contains("class=\"asof\"")).map(|(key,..)|*key).collect();
+    assert!(!counted.is_empty(),"some skill, career or kind of fact is counted differently by the tabs");
     for key in counted {
-        let (then,later)=(unlinked(entry_in(&html,"floor-1",key)),unlinked(entry_in(&html,"world",key)));
-        assert!(then.contains("when floor 1 fell")&&!then.contains("the run"),"{key} at the first fall: {then}");
-        assert!((later.contains("ended the run")||later.contains("at the end of the run"))&&!later.contains("when floor"),"{key} at the ending: {later}");
+        let (then,later)=(entry_in(&html,"floor-1",key),entry_in(&html,"world",key));
+        assert_eq!(then,later,"{key} is one sheet");
+        let later=unlinked(later);
+        assert!((later.contains("ended the run")||later.contains("at the end of the run"))&&!later.contains("when floor 1 fell"),"{key} at the ending: {later}");
     }
     // The page keeps to words in every tab.
     let told=without_calculations(&html);
@@ -2072,10 +2097,13 @@ fn a_link_names_its_floor_and_opens_its_entry_as_that_floor_knew_it() {
     assert!(script.contains("mention.setAttribute('href', `#${addressOf(tab, key)}`);")&&script.contains("dress(dialog, currentTab);")&&script.contains("for (const name of ['tier', 'rank', 'medal', 'gone']) if (standing[name]) mention.dataset[name] = standing[name];"));
     let style=include_str!("style.css");
     assert!(style.contains(".floor-panel { display: contents; }")&&style.contains(".floor-panel[hidden] { display: none; }"),"a tab's panels lay out as the page always did, and the others are gone");
-    // What the script resolves against is in the page: the second tab's sheet for someone is a different entry from the first's.
+    // What the script resolves against is in the page: a person's sheet is one entry whichever tab opens it, told so far,
+    // while the guide to the floor is each tab's own.
     let (mut saved,first,second)=two_floors();saved.floors=vec![first,second];
     let html=render(&saved);
-    assert_ne!(entry_in(&html,"floor-2","p3"),entry_in(&html,"floor-1","p3"));
+    assert_eq!(entry_in(&html,"floor-2","p3"),entry_in(&html,"floor-1","p3"));
+    assert!(entry_in(&html,"floor-2","p3").contains("<p class=\"asof\">Told so far: day 9, "),"a sheet the tabs would have told differently says as of when");
+    assert_ne!(entry_in(&html,"floor-2","directory-floor"),entry_in(&html,"floor-1","directory-floor"));
     assert_eq!(html.matches("<a href=\"#floor-2\" data-floor=\"floor-2\"").count(),1);
 }
 #[test]

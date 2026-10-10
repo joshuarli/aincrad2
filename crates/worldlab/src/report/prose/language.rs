@@ -194,7 +194,7 @@ mod tests {
         Surface {tab:"world".into(),served:vec!["world".into()],group,name:group.into(),voice,blocks,chapter:None,head:None}
     }
     fn measured(surfaces:Vec<Surface>)->Report {
-        let rendered=Rendered {surfaces,tabs:vec![TabNames {key:"world".into()}],variants:Vec::new()};
+        let rendered=Rendered {surfaces,tabs:vec![TabNames {key:"world".into()}]};
         let mut report=Report::default();
         measure(&rendered,&Words::default(),&mut report);
         report

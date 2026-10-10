@@ -340,6 +340,15 @@ main > section :is(h3, h4) { margin: var(--space-5) 0 var(--space-2); font: 600 
     transition: background var(--duration-1), text-decoration-color var(--duration-1);
 }
 .ref:hover { background: color-mix(in srgb, var(--ref) 13%, transparent); text-decoration-color: var(--ref); }
+/* The reasons behind a line, opened in place under the glyph that asks for them. */
+.why-open { display: block; margin: var(--space-2) 0 var(--space-2) var(--space-4); padding: var(--space-2) var(--space-3); border-left: 2px solid color-mix(in srgb, var(--accent) 45%, var(--line)); background: var(--sunken); font-size: var(--text-sm); }
+.why-open h3 { font-size: var(--text-sm); margin: var(--space-2) 0 var(--space-1); }
+.why-open > * { margin-block: var(--space-1); }
+/* A sheet that is told once however many tabs open it says as of when. */
+.asof { margin-top: var(--space-4); color: var(--text-muted); font-size: var(--text-sm); }
+/* A later mention in the same card keeps the words and the look of its target and opens nothing. */
+.ref.quiet { text-decoration: none; cursor: inherit; }
+.ref.quiet:hover { background: none; }
 
 /* ── Pictures ─────────────────────────────────────────────────────────────── */
 /* A thing or a creature has a small drawing before its name: a shape with a material for each of its

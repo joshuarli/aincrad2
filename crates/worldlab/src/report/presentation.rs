@@ -1,7 +1,14 @@
 //! Small pieces of presentation shared by prose renderers. Callers supply already escaped
 //! prose, including mentions; the templates own its surrounding markup.
 use std::fmt::Display;
+use minijinja::context;
 use super::{Assets,sheets::Ctx};
+
+/// A list longer than this shows only its first `MORE_SHOWN` rows and folds the rest away.
+const MORE_AFTER:usize=6;
+const MORE_SHOWN:usize=4;
+/// The most rows of one list a sheet writes; a list past it says how many it left out.
+pub(super) const MORE_ROWS:usize=24;
 
 impl Ctx<'_> {
     pub(super) fn data(&self,name:&str,value:impl Display)->String {data(self.assets,name,value)}
@@ -23,8 +30,19 @@ impl Ctx<'_> {
         self.assets.render_inline("inline-aside.html",&[("title",title.as_ref()),("said",said.as_ref())])
     }
     pub(super) fn lines(&self,lines:impl IntoIterator<Item=String>)->String {lines.into_iter().collect::<Vec<_>>().join(&line_break(self.assets))}
-    pub(super) fn more(&self,said:String,total:usize,shown:usize)->String {
-        if total>shown {format!("{said}{}and {} more",line_break(self.assets),total-shown)} else {said}
+    /// A list of rows, one to a line. A long one shows its first few rows and keeps the rest behind a
+    /// disclosure that says how many: `rows` are the rows the caller wrote (at most `MORE_ROWS`) and
+    /// `total` how many the list has.
+    pub(super) fn more(&self,rows:Vec<String>,total:usize)->String {
+        let line=line_break(self.assets);
+        if total<=MORE_AFTER {return rows.join(&line);}
+        let (head,rest)=rows.split_at(MORE_SHOWN.min(rows.len()));
+        let mut folded=rest.join(&line);
+        if total>rows.len() {
+            if !folded.is_empty() {folded.push_str(&line);}
+            folded.push_str(&format!("and {} more not listed",total-rows.len()));
+        }
+        format!("{}{line}{}",head.join(&line),self.assets.render("inline-more.html",context! {summary=>format!("and {} more",total-head.len()),said=>super::assets::html(folded)}))
     }
 }
 

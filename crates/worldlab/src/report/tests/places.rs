@@ -61,7 +61,8 @@ fn each_floor_reached_is_a_map_of_its_places_with_who_is_there_and_where_the_dea
 fn a_place_has_a_sheet_of_what_lives_there_who_hunted_and_died_there_and_how_dangerous_it_is_taken_to_be() {
     let (saved,html)=climb();let content=&saved.content;
     let entries=templates(html);
-    for (tab,world,reached) in [("floor-1",&saved.floors[0].world,1u8),("floor-2",&saved.world,2)] {
+    // A sheet is told once, as of the end of the run, so it is read against that world and not against an earlier tab's.
+    for (tab,world,reached) in [("floor-2",&saved.world,2u8)] {
         let figures=places::figures(world,content);
         let serves=|key:&str|entries.iter().filter(|(known,tabs,_)|*known==key&&tabs.as_ref().is_none_or(|tabs|tabs.contains(&tab))).count();
         let living=world.players.iter().filter(|player|player.is_alive()).count();

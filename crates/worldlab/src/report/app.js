@@ -304,6 +304,8 @@ function buildModal(key) {
     dialog.querySelector('.label').textContent = entry.dataset.eyebrow;
     dialog.querySelector('h2').textContent = entry.dataset.title;
     dialog.querySelector('.modal-body').append(entry.content.cloneNode(true));
+    // An entry kept as its tooltip alone has no sheet: opened from a search, it shows the tooltip's words.
+    if (entry.dataset.only === 'tip') dialog.querySelector('.modal-body').append(tipLine('lede', entry.dataset.tip));
     if (entry.dataset.icon) dialog.querySelector('.modal-head').insertAdjacentHTML('afterbegin', iconHtml(entry.dataset.icon));
     dress(dialog, currentTab);
     updatePlayerDirectory(dialog);
@@ -522,14 +524,51 @@ document.addEventListener('click', event => {
         selectFloor(tabLink.dataset.floor);
         return;
     }
+    // A pinned tooltip is dismissed by a click anywhere but on the mention that pinned it.
+    const pinned = shown.find(tip => tip.pinned);
+    if (pinned && !pinned.el.contains(event.target) && !pinned.target.contains(event.target)) closeTip();
+    // A why opens in the line it explains, and a second click closes it.
+    const why = event.target.closest('a.why');
+    if (why && library.has(keyOf(why))) {
+        event.preventDefault();
+        toggleWhy(why);
+        return;
+    }
     const mention = event.target.closest(MENTION);
     if (mention) {
+        // An entry that is nothing more than its tooltip is pinned, not opened.
+        if (library.get(keyOf(mention))?.dataset.only === 'tip') {
+            event.preventDefault();
+            if (pinned?.target === mention) closeTip();
+            else {
+                closeTip(tipDepth(mention));
+                openTip(mention, null, true);
+            }
+            return;
+        }
         if (openModal(keyOf(mention), mention)) event.preventDefault();
         return;
     }
     // The close button, or a click on the dimmed surround outside the dialog.
     if (event.target.closest('.modal-close') || event.target.classList.contains('modal-layer')) closeTop();
 });
+// The reasons behind a line, opened under the glyph that asks for them.
+function toggleWhy(link) {
+    const open = link.nextElementSibling;
+    if (open?.classList.contains('why-open')) {
+        open.remove();
+        link.removeAttribute('aria-expanded');
+        return;
+    }
+    const note = document.createElement('span');
+    note.className = 'why-open';
+    note.append(library.get(keyOf(link)).content.cloneNode(true));
+    // The line it explains stands just above, and the sheet's opening line says it again.
+    note.querySelector(':scope > .lede')?.remove();
+    dress(note, currentTab);
+    link.after(note);
+    link.setAttribute('aria-expanded', 'true');
+}
 document.addEventListener('toggle', event => {
     const hit = event.target;
     if (hit instanceof HTMLDetailsElement && hit.open && hit.matches('[data-battle-sheet] details.hit')) hydrateDeferredReferences(hit);
@@ -562,9 +601,9 @@ document.addEventListener('keydown', event => {
 window.addEventListener('hashchange', openFromAddress);
 
 // Tooltips follow hover and keyboard focus, in the story and inside any dialog alike. Hover has
-// to settle briefly before one opens. A mention inside a tooltip opens a tooltip of its own on top
-// of it, so the open ones form a chain, outermost first, and leaving any of them closes it and
-// those opened from it. Touch has no hover: a tap opens the sheet.
+// to settle briefly before one opens. A tooltip is one level deep: a mention inside one is a link
+// to its sheet and opens no tooltip of its own. Touch has no hover: a tap opens the sheet, or
+// pins the tooltip of an entry that is nothing more. An entry with nothing to say gets no tooltip.
 const HOVER_DELAY = 120;
 const shown = [];
 let pendingTarget = null;
@@ -600,7 +639,7 @@ function tipDepth(target) {
     return holder ? shown.findIndex(tip => tip.el === holder) + 1 : 0;
 }
 
-function openTip(target, pointer) {
+function openTip(target, pointer, pinned = false) {
     const revealed = target.matches(REVEAL);
     const entry = revealed ? null : library.get(keyOf(target));
     if (!revealed && !entry) return;
@@ -630,7 +669,8 @@ function openTip(target, pointer) {
         if (lede && !entry.dataset.tip) {
             const text = tipLine('tip-text', '');
             text.replaceChildren(...Array.from(lede.childNodes, node => node.cloneNode(true)));
-            dress(text, currentTab);
+            // The lede is the tooltip as words; its links are for the sheet.
+            for (const link of text.querySelectorAll(MENTION)) link.replaceWith(link.textContent);
             texts.push(text);
         }
         el.append(tipLine('tip-kind', entry.dataset.eyebrow), tipLine('tip-title', entry.dataset.title));
@@ -638,15 +678,18 @@ function openTip(target, pointer) {
         if (target.dataset.note) el.append(tipLine('tip-note', target.dataset.note));
         el.append(...texts);
         // What a sheet lists as effects, a tooltip lists too: the figures are the point of pointing at it.
-        for (const list of entry.content.querySelectorAll('.effects')) {
+        const effects = Array.from(entry.content.querySelectorAll('.effects'), list => {
             const copy = list.cloneNode(true);
             dress(copy, currentTab);
-            el.append(copy);
-        }
+            return copy;
+        });
+        el.append(...effects);
+        // Nothing to say beyond the name the mention already shows: no tooltip.
+        if (texts.length === 0 && effects.length === 0 && !target.dataset.note) return;
     }
     tips.append(el);
     target.setAttribute('aria-describedby', el.id);
-    shown.push({ el, target });
+    shown.push({ el, target, pinned });
     // A mention that wraps onto two lines is anchored on the line under the pointer.
     const rects = Array.from(target.getClientRects());
     const anchor = rects.find(r => pointer && r.left <= pointer.clientX && pointer.clientX <= r.right && r.top <= pointer.clientY && pointer.clientY <= r.bottom) ?? rects[0];
@@ -675,6 +718,8 @@ function scheduleTip(target, event) {
 
 document.addEventListener('pointerover', event => {
     if (event.pointerType === 'touch') return;
+    // A pinned tooltip stays until it is dismissed.
+    if (shown.some(tip => tip.pinned)) return;
     // Whatever the pointer is in stays open, and so does the chain of tooltips that led to it.
     const depth = tipDepth(event.target);
     const mention = event.target.closest?.(TIPPED);
@@ -683,10 +728,12 @@ document.addEventListener('pointerover', event => {
         closeTip(depth + 1);
     } else {
         closeTip(depth);
-        if (mention) scheduleTip(mention, event);
+        // A mention inside a tooltip is a link and no more.
+        if (mention && depth === 0) scheduleTip(mention, event);
     }
 });
 document.addEventListener('pointerout', event => {
+    if (shown.some(tip => tip.pinned)) return;
     const holder = event.target.closest?.('.tip');
     const at = shown.findIndex(tip => tip.el === holder);
     if (at < 0) return;
@@ -702,11 +749,14 @@ document.documentElement.addEventListener('pointerleave', () => {
     closeTip();
 });
 document.addEventListener('focusin', event => {
+    if (shown.some(tip => tip.pinned)) return;
     const target = event.target.closest?.(TIPPED);
     closeTip(target ? tipDepth(target) : 0);
-    if (target && !handingBack) openTip(target, null);
+    if (target && tipDepth(target) === 0 && !handingBack) openTip(target, null);
 });
-document.addEventListener('focusout', () => closeTip());
+document.addEventListener('focusout', () => {
+    if (!shown.some(tip => tip.pinned)) closeTip();
+});
 document.addEventListener('scroll', () => closeTip(), { capture: true, passive: true });
 
 // Highlight the chapter currently crossing the upper third of the viewport, among its own tab's chapters.

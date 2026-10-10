@@ -58,6 +58,8 @@ pub(super) enum Ref {Directory(Directory),Group(a2_base::ids::GroupId),Player(Pl
     Bands(PlayerId),
     /// The things of one rarity that the economy counts as made, landed or eaten, and were followed.
     Rare(a2_analysis::economy::Counted,a2_content::ItemRarity)}
+/// Whether an entry is a tab's own view of itself and not a sheet about a thing, so that each tab keeps its own.
+pub(super) fn is_view(key:&str)->bool {key.starts_with("directory-")}
 impl From<Entity> for Ref {
     fn from(entity:Entity)->Self {
         match entity {
@@ -173,6 +175,12 @@ struct LinkMetadata {class:&'static str,kind:&'static str,attrs:String,label:Str
 #[derive(Clone,PartialEq,Eq)]
 pub(super) struct Template {head:String,body:String}
 impl Template {
+    /// The keys of the entries its body links to or draws a mark for.
+    pub(super) fn opens(&self)->Vec<&str> {
+        ["data-ref=\"","data-term=\"","data-deferred-ref=\""].iter().flat_map(|attribute|self.body.split(attribute).skip(1).filter_map(|rest|rest.split('"').next())).collect()
+    }
+    /// The same entry with the note that it is told as of a moment, after everything it says.
+    pub(super) fn told_as_of(&self,note:&str)->Template {Template {head:self.head.clone(),body:format!("{}{note}",self.body)}}
     /// The template element. `tabs` names the tabs it serves when it does not serve them all.
     pub(super) fn html(&self,assets:&super::Assets,tabs:Option<&str>)->String {
         let floors=tabs.map_or(String::new(),|tabs|super::presentation::data(assets,"floors",tabs));
@@ -670,9 +678,17 @@ impl<'a> Ctx<'a> {
             let next=self.library.borrow_mut().queued.pop_front();
             let Some(target)=next else {break;};
             self.writing.set(Some(target));
-            let entry=self.entry(target);let key=target.key();
+            let mut entry=self.entry(target);let key=target.key();
+            // A sheet that is only its lede, under a tooltip that would be that same lede, is no sheet: the tooltip
+            // says it, and a click on a mention pins the tooltip.
+            if let Some(lede)=only_a_lede(&entry.body).map(|lede|super::prose::plain(lede).trim().to_owned()).filter(|lede|entry.tip.is_empty()||*lede==entry.tip.trim()) {
+                entry.tip=lede;
+                entry.body=String::new();
+                entry.attrs.push_str(&self.data("only","tip"));
+            }
             let head=self.assets.render_inline("entry-head.html",&[("key",&key),("eyebrow",&entry.eyebrow),("title",&entry.title),("kind",entry.kind),("tip",&entry.tip),("attrs",&entry.attrs)]);
-            self.library.borrow_mut().sheets.insert(key,Template {head,body:entry.body});
+            let body=super::cards::apply(&entry.body,&super::cards::Policy {subject:Some(&key),chips:super::cards::ChipReach::Sheet});
+            self.library.borrow_mut().sheets.insert(key,Template {head,body});
         }
         self.writing.set(None);
         self.library.borrow().sheets.clone()
@@ -959,6 +975,13 @@ impl<'a> Ctx<'a> {
     }
 }
 
+
+/// The words of a sheet whose whole body is its opening line.
+fn only_a_lede(body:&str)->Option<&str> {
+    let rest=body.trim().strip_prefix("<p class=\"lede\">")?;
+    let (lede,after)=rest.split_once("</p>")?;
+    (after.trim().is_empty()&&!lede.contains("<p")).then_some(lede)
+}
 
 fn entity_kind(target:Ref)->&'static str {
     match target {Ref::Directory(_)=>"directory",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)|Ref::Way(..)|Ref::Bands(_)|Ref::Rare(..)=>"record"}
