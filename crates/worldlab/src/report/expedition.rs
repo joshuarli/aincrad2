@@ -28,16 +28,21 @@ pub(super) const TITLE:&str="Notable expeditions";
 
 fn clock(time:SimTime)->String {format!("Day {} · {:02}:{:02}",time.day(),time.minute_of_day()/60,time.minute_of_day()%60)}
 
+/// An outing's aftermath with walking away from a party said once for each who did. An outing of one person had no party to walk away
+/// from, so it says none.
+pub(super) fn walking_away_once<'e>(events:Vec<&'e a2_sim::state::ChronicleEvent>,content:&a2_content::Content,members:usize)->Vec<&'e a2_sim::state::ChronicleEvent> {
+    let mut left=BTreeSet::new();
+    events.into_iter().filter(|event|{
+        if content.runtime.chronicle_name(event.kind)!=Some(a2_content::runtime::ChronicleName::PartyLeft) {return true;}
+        members>1&&left.insert(event.actors.first().copied())
+    }).collect()
+}
+
 impl<'a> Ctx<'a> {
-    /// What came to an outing's people once it was over. Walking away from a party says nothing of an outing that had no party to walk
-    /// from (one person alone), and for a party it is said once for each who left, however often they did.
+    /// What came to an outing's people once it was over.
     fn after_the_outing(&self,expedition:&Expedition)->Vec<&'a a2_sim::state::ChronicleEvent> {
         let (world,content)=(&self.saved.world,&self.saved.content);
-        let mut left=BTreeSet::new();
-        expeditions::aftermath(world,content,expedition,AFTERMATH_MINUTES).into_iter().filter(|event|{
-            if content.runtime.chronicle_name(event.kind)!=Some(a2_content::runtime::ChronicleName::PartyLeft) {return true;}
-            expedition.members.len()>1&&left.insert(event.actors.first().copied())
-        }).collect()
+        walking_away_once(expeditions::aftermath(world,content,expedition,AFTERMATH_MINUTES),content,expedition.members.len())
     }
     pub(super) fn expedition(&self,id:ExpeditionId)->&'a Expedition {self.saved.world.expedition(id).expect("a mentioned expedition is one the run holds")}
     /// The colour a chip or a badge of it takes: a boss brought down as a win, nobody back

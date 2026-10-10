@@ -18,9 +18,10 @@ const HEARTENED: u16 = 12;
 const BROKE: u16 = 13;
 const SURPRISE: u16 = 14;
 const LENT: u16 = 15;
+const JOINED: u16 = 16;
 
 fn rules() -> Rules {
-    let mut kinds = vec![KindRule::PLAIN; 16];
+    let mut kinds = vec![KindRule::PLAIN; 17];
     kinds[usize::from(DEATH)] = KindRule { role: Role::Death, must_tell: true, ..KindRule::PLAIN };
     kinds[usize::from(GRIEF)] = KindRule { role: Role::Aftermath { dead_at: 1 }, phase: Phase::Grief, ..KindRule::PLAIN };
     kinds[usize::from(WAKE)] = KindRule { role: Role::Aftermath { dead_at: 1 }, phase: Phase::Grief, ..KindRule::PLAIN };
@@ -36,6 +37,7 @@ fn rules() -> Rules {
     kinds[usize::from(BROKE)] = KindRule { phase: Phase::Grief, must_tell: true, by_value: true, folds_in_story: true, ..KindRule::PLAIN };
     kinds[usize::from(SURPRISE)] = KindRule { role: Role::Raid, phase: Phase::How, by_value: true, folds_in_story: true, ..KindRule::PLAIN };
     kinds[usize::from(LENT)] = KindRule::PLAIN;
+    kinds[usize::from(JOINED)] = KindRule { role: Role::Founding, by_value: true, ..KindRule::PLAIN };
     Rules { kinds }
 }
 
@@ -348,6 +350,21 @@ fn a_lord_that_changes_form_three_times_is_one_beat_of_three() {
     let surprise: Vec<&Beat> = found.threads[0].beats.iter().filter(|beat| beat.lead_kind == ChronicleKindId(SURPRISE)).collect();
     assert_eq!(surprise.len(), 1, "no line for each phase");
     assert_eq!((surprise[0].kind, surprise[0].count()), (BeatKind::Series, 3));
+}
+
+#[test]
+fn people_joining_one_band_over_several_days_are_one_crowd_and_a_join_of_another_band_is_not_among_them() {
+    let mut run = Chronicle::new();
+    for (day, who, band) in [(2u32, 1u32, 7), (4, 2, 7), (6, 3, 7), (7, 4, 8)] {
+        run.put(JOINED, at(day, 9, 0), 4, &[who], 450);
+        run.last().value = band;
+    }
+    let found = run.build();
+    let gathered: Vec<&Beat> = found.threads.iter().flat_map(|thread| thread.beats.iter()).filter(|beat| beat.kind == BeatKind::Crowd).collect();
+    assert_eq!(gathered.len(), 1, "the three who joined one band are one beat");
+    assert_eq!((gathered[0].roster.clone(), gathered[0].varies, gathered[0].span), (vec![PlayerId(1), PlayerId(2), PlayerId(3)], Some(0), (at(2, 9, 0), at(6, 9, 0))));
+    let alone: Vec<&Beat> = found.threads.iter().flat_map(|thread| thread.beats.iter()).filter(|beat| beat.roster == [PlayerId(4)]).collect();
+    assert_eq!(alone.len(), 1, "the one who joined another band stands alone");
 }
 
 #[test]

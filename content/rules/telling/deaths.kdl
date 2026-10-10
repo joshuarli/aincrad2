@@ -38,7 +38,8 @@ template "death-grief-widow" { text "{count} mourned {who} by day {day}, among t
 template "death-grief-widow-alone" { text "{count} mourned {who} by day {day}, among them {spouse}, their spouse since day {married}{wakes}." }
 template "death-wakes" { text "; {count} kept wakes" }
 template "death-wakes-one" { text "; one kept a wake" }
-template "death-mourned" { text "{count} mourned them by day {day}." }
+// A row of the Monument counts its mourners in figures, so that a column of them reads alike.
+template "death-mourned" { text "Mourned by {count} people by day {day}." }
 template "death-mourned-few" { text "{names} mourned them." }
 
 template "death-more" { text "{count} other things recorded in that scene" }

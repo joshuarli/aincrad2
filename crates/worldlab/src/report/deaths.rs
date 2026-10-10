@@ -165,7 +165,7 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
     let mourned=match count {
         0=>None,
         1|2|3=>Some(say(telling,"death-mourned-few",&[("{names}",list(&death.mourners.iter().map(|id|ptok(*id)).collect::<Vec<_>>())),("{day}",death.counted_to.to_string())])),
-        _=>Some(say(telling,"death-mourned",&[("{count}",capital(&people(count))),("{day}",death.counted_to.to_string())])),
+        _=>Some(say(telling,"death-mourned",&[("{count}",count.to_string()),("{day}",death.counted_to.to_string())])),
     };
     let mut changes=Vec::new();
     for (who,_) in death.took_the_room.iter().take(2) {changes.push(say(telling,"after-room",&[("{who}",ptok(*who))]));}

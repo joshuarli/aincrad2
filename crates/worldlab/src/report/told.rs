@@ -113,7 +113,9 @@ pub(in crate::report) fn fall_said(saved:&SavedRun,fall:&episodes::Fall)->String
     };
     let fell:Vec<PlayerId>=fall.fell.iter().map(|(who,_)|*who).collect();
     let mut after=Vec::new();
-    if !fall.stood.is_empty() {after.push(say(telling,"fall-stood",&[("{names}",people(&fall.stood))]));}
+    // The opening has named whoever led, and leading and not falling or running is standing to the end: only the others are told.
+    let stood:Vec<PlayerId>=fall.stood.iter().copied().filter(|who|*who!=fall.leader).collect();
+    if !stood.is_empty() {after.push(say(telling,"fall-stood",&[("{names}",people(&stood))]));}
     if !fell.is_empty() {
         let widow=if let [only]=fell.as_slice() {episodes::widow_of(world,content,*only)} else {None};
         after.push(match widow {

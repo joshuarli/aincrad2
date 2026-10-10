@@ -141,6 +141,8 @@ pub struct Beat {
     /// For a crowd, the place among the actors that varies.
     pub varies: Option<u8>,
     pub first_actor: Option<PlayerId>,
+    /// The lead's value and second number, which tell which thing of its kind it was.
+    pub marks: (i32, Option<i32>),
     pub span: (SimTime, SimTime),
     pub score: i64,
     /// The recognised story that absorbed it: an index into the stories given to [`build`].
@@ -493,7 +495,7 @@ fn beat(list: &[&Ev], members: &[usize], kind: BeatKind, varies: Option<u8>, rul
     let last = members.iter().map(|at| list[*at].time).max().expect("a beat has events");
     // A crowd is worth its best member and a little for each of the rest; a repeat the same.
     let extra = i64::try_from(members.len().saturating_sub(1)).unwrap_or(i64::MAX).min(8) * lead.score / 16;
-    Beat { phase: rules.of(lead.kind).phase, kind, lead: lead.id, lead_kind: lead.kind, place: lead.place, events, roster, varies, first_actor: lead.actors.first().copied(), span: (first, last), score: lead.score + extra, story: None }
+    Beat { phase: rules.of(lead.kind).phase, kind, lead: lead.id, lead_kind: lead.kind, place: lead.place, events, roster, varies, first_actor: lead.actors.first().copied(), marks: (lead.value, lead.second), span: (first, last), score: lead.score + extra, story: None }
 }
 
 /// Files bookkeeping under the scene it happened in: the same outing at the same place within a scene's reach of one of its events, or
@@ -543,7 +545,7 @@ fn absorb_stories(episodes: &mut [Episode], stories: &[StoryHit<'_>], rules: &Ru
         roster.sort_unstable();
         roster.dedup();
         let story_beat = Beat {
-            phase: lead.phase, kind: BeatKind::Story, lead: lead.lead, lead_kind: lead.lead_kind, place: lead.place, events, roster, varies: None, first_actor: lead.first_actor,
+            phase: lead.phase, kind: BeatKind::Story, lead: lead.lead, lead_kind: lead.lead_kind, place: lead.place, events, roster, varies: None, first_actor: lead.first_actor, marks: lead.marks,
             span: (absorbed.iter().map(|beat| beat.span.0).min().expect("some"), absorbed.iter().map(|beat| beat.span.1).max().expect("some")),
             score: absorbed.iter().map(|beat| beat.score).max().expect("some"), story: Some(index),
         };
@@ -601,6 +603,7 @@ fn thread(episodes: &[Episode], subjects: &[Subject], scenes: Vec<usize>, rules:
     let lead = &episodes[best];
     let mut beats: Vec<Beat> = scenes.iter().flat_map(|at| episodes[*at].beats.iter().cloned()).collect();
     beats = series(beats, rules);
+    beats = gatherings(beats, rules);
     beats.sort_by_key(told_order);
     let score = worth(scenes.iter().map(|at| episodes[*at].score));
     let mut cast: Vec<PlayerId> = lead.cast.clone();
@@ -637,12 +640,45 @@ fn series(beats: Vec<Beat>, rules: &Rules) -> Vec<Beat> {
         roster.dedup();
         for index in &members { folded[*index] = true; }
         out.push(Beat {
-            phase: lead.phase, kind: BeatKind::Series, lead: lead.lead, lead_kind: lead.lead_kind, place: lead.place, events, roster, varies: None, first_actor: lead.first_actor,
+            phase: lead.phase, kind: BeatKind::Series, lead: lead.lead, lead_kind: lead.lead_kind, place: lead.place, events, roster, varies: None, first_actor: lead.first_actor, marks: lead.marks,
             span: (members.iter().map(|index| beats[*index].span.0).min().expect("some"), members.iter().map(|index| beats[*index].span.1).max().expect("some")),
             score: lead.score + members.len().min(8) as i64 * lead.score / 16, story: None,
         });
     }
     out.extend(beats.into_iter().enumerate().filter(|(index, _)| !folded[*index]).map(|(_, beat)| beat));
+    out
+}
+
+/// The same single act by many different people over a story, of a kind whose act is joining one thing (a band, a guild), is one crowd
+/// beat: who joined, the first day to the last. Only acts done by one person alone are gathered, and only where the thing they joined
+/// is the same.
+fn gatherings(beats: Vec<Beat>, rules: &Rules) -> Vec<Beat> {
+    let mut at: HashMap<(ChronicleKindId, (i32, Option<i32>)), Vec<usize>> = HashMap::new();
+    for (index, beat) in beats.iter().enumerate() {
+        let rule = rules.of(beat.lead_kind);
+        if beat.kind == BeatKind::Single && matches!(rule.role, Role::Founding) && rule.by_value && beat.roster.len() == 1 {
+            at.entry((beat.lead_kind, beat.marks)).or_default().push(index);
+        }
+    }
+    let mut gathered = vec![false; beats.len()];
+    let mut out: Vec<Beat> = Vec::new();
+    let mut groups: Vec<Vec<usize>> = at.into_values().filter(|members| members.len() > 1).collect();
+    groups.sort();
+    for members in groups {
+        let lead = members.iter().map(|index| &beats[*index]).max_by_key(|beat| (beat.score, std::cmp::Reverse(beat.lead))).expect("a gathering has beats");
+        let mut events: Vec<EventId> = members.iter().flat_map(|index| beats[*index].events.iter().copied()).collect();
+        events.sort_unstable();
+        let mut roster: Vec<PlayerId> = members.iter().flat_map(|index| beats[*index].roster.iter().copied()).collect();
+        roster.sort_unstable();
+        roster.dedup();
+        for index in &members { gathered[*index] = true; }
+        out.push(Beat {
+            phase: lead.phase, kind: BeatKind::Crowd, lead: lead.lead, lead_kind: lead.lead_kind, place: lead.place, events, roster, varies: Some(0), first_actor: lead.first_actor, marks: lead.marks,
+            span: (members.iter().map(|index| beats[*index].span.0).min().expect("some"), members.iter().map(|index| beats[*index].span.1).max().expect("some")),
+            score: lead.score + members.len().min(8) as i64 * lead.score / 16, story: None,
+        });
+    }
+    out.extend(beats.into_iter().enumerate().filter(|(index, _)| !gathered[*index]).map(|(_, beat)| beat));
     out
 }
 
