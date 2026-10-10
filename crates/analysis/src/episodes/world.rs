@@ -20,6 +20,8 @@ fn character(name: N) -> (Role, Phase, Option<u8>, bool) {
         N::Grief | N::WakeKept | N::Widowed => (Role::Aftermath { dead_at: 1 }, Grief, None, false),
         N::LootAfterDeath => (Role::Aftermath { dead_at: 1 }, Cost, None, false),
         N::HomeInherited => (Role::Aftermath { dead_at: 1 }, Change, None, false),
+        // What a dead reader left lying is part of what the death cost; the owner is the first actor.
+        N::BookLost => (Role::Aftermath { dead_at: 0 }, Cost, None, false),
         N::Stole | N::Robbed | N::CaughtStealing | N::BribeOffered | N::BribeTaken | N::BribeRefused | N::SilenceBroken | N::Posted | N::PostingFell | N::Marked | N::PenanceDone | N::BountyPosted | N::BountyPaid | N::FalseWitness => (Role::Theft, Event, None, false),
         N::Accused => (Role::Theft, Event, None, true),
         N::IntimacyShared | N::FidelityBreached => (Role::Liaison, Event, Some(LIAISON), false),
@@ -76,7 +78,7 @@ pub fn rules_of(world: &World, content: &Content, reckoning: &Reckoning, stories
         };
         let quiet_by_kind = name.is_some_and(is_bookkeeping);
         let bookkeeping = matches!(role, Role::Plain) && (quiet_by_kind || world.telling.stakes(kind.id) == 0 && !followed[kind.id.index()] && !told[kind.id.index()] && !promised[kind.id.index()]);
-        KindRule { role, phase, family, bookkeeping, mirror, must_tell, by_value: matches!(name, Some(N::BossSurprise)) }
+        KindRule { role, phase, family, bookkeeping, mirror, must_tell, by_value: matches!(name, Some(N::BossSurprise)) || names_what_happened(kind) }
     }).collect();
     Rules { kinds }
 }
@@ -96,4 +98,11 @@ pub fn events_of(world: &World, reckoning: &Reckoning, rules: &Rules) -> (Vec<Ev
         told.push(Ev { id: event.id, time: event.time, place: event.location, kind: event.kind, actors: event.actors.clone(), outing: event.expedition, commitment: event.commitment, value: event.value, second: event.second, causes: direct, score });
     }
     (told, quiet)
+}
+
+/// Whether what a kind records in its value or second slot says which thing happened (a last straw, a place, a fact) and not how
+/// much: two events that differ there are two moments and not one thing twice.
+fn names_what_happened(kind: &a2_content::ChronicleKindDef) -> bool {
+    use a2_content::{ChronicleFieldSlot as Slot, ChronicleValueType as Kind};
+    kind.schema.fields.iter().any(|field| matches!(field.slot, Slot::Value | Slot::Second) && matches!(field.value_type, Kind::Id(_) | Kind::Fact))
 }

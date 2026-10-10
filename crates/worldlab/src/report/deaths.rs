@@ -144,6 +144,10 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
         }
     }
     told.extend(death.heirs.iter().map(|(_,_,event)|*event));
+    // The headline has said the march turned back, or took the floor, so the events that record that are told with it.
+    told.extend(minute_events.iter().filter(|event|named_kind(event,ChronicleName::BossRetreat)||named_kind(event,ChronicleName::BossCleared)).map(|event|event.id));
+    // Who ran and who was left is what the fight's telling says of them.
+    told.extend(minute_events.iter().filter(|event|named_kind(event,ChronicleName::Flight)||named_kind(event,ChronicleName::Abandoned)).map(|event|event.id));
     let mourned=match count {
         0=>None,
         1|2|3=>Some(say(telling,"death-mourned-few",&[("{names}",list(&death.mourners.iter().map(|id|ptok(*id)).collect::<Vec<_>>())),("{day}",death.counted_to.to_string())])),

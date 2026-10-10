@@ -423,12 +423,12 @@ fn fold(list: &[&Ev], rules: &Rules) -> Vec<Beat> {
         beats.push(beat(list, &members, BeatKind::Mirror, None, rules));
     }
     // Crowds and repeats: one kind of thing, the actor lists alike but for one place.
-    let mut buckets: HashMap<(ChronicleKindId, Option<LocationId>, Option<i32>), Vec<usize>> = HashMap::new();
+    let mut buckets: HashMap<(ChronicleKindId, Option<LocationId>, Option<(i32, Option<i32>)>), Vec<usize>> = HashMap::new();
     for (at, event) in list.iter().enumerate() {
         if taken[at] { continue; }
         // What follows a death is one crowd wherever and whenever in the aftermath it came.
         let place = if matches!(rules.of(event.kind).role, Role::Aftermath { .. }) { None } else { Some(event.place) };
-        buckets.entry((event.kind, place, rules.of(event.kind).by_value.then_some(event.value))).or_default().push(at);
+        buckets.entry((event.kind, place, rules.of(event.kind).by_value.then_some((event.value, event.second)))).or_default().push(at);
     }
     let mut keys: Vec<_> = buckets.keys().copied().collect();
     keys.sort();

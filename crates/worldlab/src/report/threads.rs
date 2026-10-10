@@ -15,7 +15,7 @@ use super::{htok,ltok,ptok,Chapter,ChapterParagraph,Tab};
 /// How many stories a tab is told through at most.
 pub(super) const THREADS:usize=tuning::STORIES_SHOWN;
 const HEADLINES:usize=10;
-const PEOPLE:usize=12;
+const PEOPLE:usize=5;
 /// How many single events are told beyond the stories.
 const MEANWHILE:usize=12;
 /// How many of the latest falls of a floor's lord are the banner of the front page.
@@ -281,7 +281,7 @@ fn death_paragraphs(tab:&Tab,one:&Told1,dead:&[PlayerId],chapter:&mut Chapter,st
     let mut rest:Vec<&Beat>=one.beats.iter().filter(|beat|{
         let rule=&rules.kinds[beat.lead_kind.index()];
         // What else happened there; the doings of the mourners elsewhere are theirs.
-        (beat.place==place||rule.must_tell)&&!matches!(rule.role,Role::Death|Role::Aftermath {..})&&!beat.events.iter().all(|id|covered.contains(id))&&tab.saved.content.runtime.chronicle_name(beat.lead_kind)!=Some(a2_content::runtime::ChronicleName::BossSurprise)
+        beat.place==place&&!matches!(rule.role,Role::Death|Role::Aftermath {..})&&!beat.events.iter().all(|id|covered.contains(id))&&tab.saved.content.runtime.chronicle_name(beat.lead_kind)!=Some(a2_content::runtime::ChronicleName::BossSurprise)
     }).collect();
     if rest.is_empty() {return;}
     rest.sort_by_key(|beat|(beat.phase,beat.span.0,beat.lead));
@@ -394,7 +394,7 @@ fn front_page(tab:&Tab,cards:&[Told1],claimed:&mut HashMap<EventId,usize>,made:&
         if lines.len()>=HEADLINES {break;}
         let thread=&told.episodes.threads[index];
         let turning=event(thread.turning);
-        if taken.contains(&thread.turning)||left_to_a_story(tab,thread)||matches!(told.rules.kinds[turning.kind.index()].role,Role::Aftermath {..}) {continue;}
+        if taken.contains(&thread.turning)||world.telling.stakes(turning.kind)<tuning::HEADLINE_STAKES||left_to_a_story(tab,thread)||matches!(told.rules.kinds[turning.kind.index()].role,Role::Aftermath {..}) {continue;}
         // The telling pack's family of the kind, or the kind itself.
         let family={let known=world.telling.family(turning.kind);if known.is_empty() {content.chronicle_kinds[turning.kind.index()].name.clone()} else {known.to_owned()}};
         let count=families.entry(family).or_default();
@@ -419,7 +419,7 @@ fn front_page(tab:&Tab,cards:&[Told1],claimed:&mut HashMap<EventId,usize>,made:&
         let thread=&told.episodes.threads[*index];
         let turning=event(thread.turning);
         let Some(who)=turning.actors.first().copied() else {continue;};
-        if taken.contains(&thread.turning)||claimed.contains_key(&thread.turning)||left_to_a_story(tab,thread)||!world.players[who.index()].is_alive()||people.iter().any(|(known,..)|*known==who) {continue;}
+        if taken.contains(&thread.turning)||claimed.contains_key(&thread.turning)||world.telling.stakes(turning.kind)<tuning::HEADLINE_STAKES||left_to_a_story(tab,thread)||!world.players[who.index()].is_alive()||people.iter().any(|(known,..)|*known==who) {continue;}
         if matches!(told.rules.kinds[turning.kind.index()].role,Role::Aftermath {..}|Role::Death) {continue;}
         let words=turning_words(tab,thread);
         if lines.iter().any(|(text,_)|text.starts_with(&words))||people.iter().any(|(_,_,known)|*known==words) {continue;}

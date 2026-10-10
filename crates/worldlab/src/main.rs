@@ -86,7 +86,7 @@ Commands:
   weekly <RUN>
   prose <RUN> [--packet] [--no-render] [--json] [--dump <DIR>] [--telling <DIR>] [--story <DIR>]   Measure the page's sentences against the prose gate; --packet prints the reading packet instead; --dump writes each surface as text
   notable <RUN> [--top <N>] [--explain <EVENT>]   The most notable events of a run with the parts of each score; --explain says why one scored as it did
-  episodes <RUN> [--top <N>]   How the run groups into scenes and stories: cause coverage by kind, what the bridging edges were needed for, the largest scenes and best stories, every death's counts
+  episodes <RUN> [--top <N>] [--telling <DIR>] [--story <DIR>]   How the run groups into scenes and stories: cause coverage by kind, what the bridging edges were needed for, the largest scenes and best stories, every death's counts
   bio <RUN> <PLAYER> [--why] [--telling <DIR>] [--story <DIR>]
   sample <RUN> [--alive <N>] [--dead <N>] [--why] [--telling <DIR>] [--story <DIR>]
   player <RUN> <PLAYER> [--at <TIME>]
@@ -176,7 +176,7 @@ enum Cmd {
     Weekly { run:PathBuf },
     Prose { run:PathBuf, packet:bool, render:bool, json:bool, dump:Option<PathBuf>, retell:Retell },
     Notable { run:PathBuf, top:usize, explain:Option<u32> },
-    Episodes { run:PathBuf, top:usize },
+    Episodes { run:PathBuf, top:usize, retell:Retell },
     Bio { run:PathBuf, player:String, why:bool, retell:Retell },
     Sample { run:PathBuf, alive:usize, dead:usize, why:bool, retell:Retell },
     Player { run:PathBuf, player:String, at:Option<String> },
@@ -282,8 +282,8 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("players") if runs=>{source_flags.push("--players");options.players=Some(numeric(&mut parser,"--players")?);},
             Long("floors") if runs=>{source_flags.push("--floors");options.floors=Some(numeric(&mut parser,"--floors")?);},
             Long("overlay") if runs||name=="stories"=>{source_flags.push("--overlay");options.overlay.push(path(&mut parser)?);},
-            Long("story") if matches!(name.as_str(),"stories"|"history"|"prose"|"bio"|"sample")=>story=Some(path(&mut parser)?),
-            Long("telling") if matches!(name.as_str(),"history"|"prose"|"bio"|"sample"|"chronicle")=>telling=Some(path(&mut parser)?),
+            Long("story") if matches!(name.as_str(),"stories"|"history"|"prose"|"bio"|"sample"|"episodes")=>story=Some(path(&mut parser)?),
+            Long("telling") if matches!(name.as_str(),"history"|"prose"|"bio"|"sample"|"chronicle"|"episodes")=>telling=Some(path(&mut parser)?),
             Long("day-cap") if name=="bench"=>bench_day_cap=Some(numeric(&mut parser,"--day-cap")?),
             Long("day-cap") if runs=>{options.day_cap=numeric(&mut parser,"--day-cap")?;explicit_cap=true;},
             Long("metrics-only") if name=="batch"=>metrics_only=true,
@@ -348,7 +348,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "guilds"=>{let [run]=positionals(values,["RUN"])?;Cmd::Guilds {run:run.into()}}
         "weekly"=>{let [run]=positionals(values,["RUN"])?;Cmd::Weekly {run:run.into()}}
         "notable"=>{let [run]=positionals(values,["RUN"])?;Cmd::Notable {run:run.into(),top:top.unwrap_or(25),explain}}
-        "episodes"=>{let [run]=positionals(values,["RUN"])?;Cmd::Episodes {run:run.into(),top:top.unwrap_or(10)}}
+        "episodes"=>{let [run]=positionals(values,["RUN"])?;Cmd::Episodes {run:run.into(),top:top.unwrap_or(10),retell}}
         "prose"=>{let [run]=positionals(values,["RUN"])?;Cmd::Prose {run:run.into(),packet,render:!no_render,json,dump,retell}}
         "bio"=>{let [run,player]=positionals(values,["RUN","PLAYER"])?;Cmd::Bio {run:run.into(),player,why,retell}}
         "sample"=>{let [run]=positionals(values,["RUN"])?;Cmd::Sample {run:run.into(),alive:alive.unwrap_or(5),dead:dead.unwrap_or(5),why,retell}}
@@ -487,8 +487,8 @@ fn execute(cmd:Cmd)->Result<()> {
             if json {print_json(&measured.json())?;} else {print!("{}",measured.render());}
             if !measured.passes() {return Err("the prose gate is not met".into());}
         }
-        Cmd::Episodes { run,top } => {
-            let saved=storage::load(&run)?;
+        Cmd::Episodes { run,top,retell } => {
+            let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
             print!("{}",a2_worldlab::report::diagnose(&saved,top));
         }
         Cmd::Notable { run,top,explain } => {

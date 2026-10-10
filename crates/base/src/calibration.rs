@@ -1933,4 +1933,7 @@ pub mod storytelling {
     pub const ROSTER_SHOWN: usize = 3;
     /// A story's worth: its best this many lines in full and the rest by a quarter.
     pub const SCORED_IN_FULL: usize = 6;
+    /// A story is a headline of the front page only when the event that turns it is worth at least this much in the telling pack's stakes;
+    /// a band named or a standard chosen is the band's own news.
+    pub const HEADLINE_STAKES: u16 = 150;
 }
