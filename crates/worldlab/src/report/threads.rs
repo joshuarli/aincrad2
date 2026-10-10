@@ -661,7 +661,9 @@ pub(super) fn gazette(tab:&Tab,claimed:&Claimed)->Option<Chapter> {
         rows.push((day,town,things.into_iter().map(|(_,id)|id).collect()));
     }
     // What befell the same two people in a town on the day after is the same item: it is told after what came first, not as an
-    // item of its own on another row.
+    // item of its own on another row. Only things done by a few people are of a pair: a company's muster or a roll of those who stayed
+    // on shares two names with half the town.
+    const A_PAIRS_PEOPLE:usize=3;
     let people_of=|id:EventId|{
         let recorded=&world.chronicle[id.index()];
         let mut people:Vec<PlayerId>=recorded.actors.clone();
@@ -671,14 +673,17 @@ pub(super) fn gazette(tab:&Tab,claimed:&Claimed)->Option<Chapter> {
         }
         people.sort_unstable();people.dedup();people
     };
+    let same_pair=|a:EventId,b:EventId|{
+        let (a,b)=(people_of(a),people_of(b));
+        a.len()<=A_PAIRS_PEOPLE&&b.len()<=A_PAIRS_PEOPLE&&a.iter().filter(|who|b.contains(who)).count()>=2
+    };
     let mut next_day:Vec<Vec<EventId>>=vec![Vec::new();rows.len()];
     for at in 1..rows.len() {
         let (day,town)=(rows[at].0,rows[at].1);
         let mut kept=Vec::new();
         for id in std::mem::take(&mut rows[at].2) {
-            let people=people_of(id);
             let first=(0..at).rev().take_while(|before|rows[*before].0+1>=day).find(|before|{
-                rows[*before].0+1==day&&rows[*before].1==town&&rows[*before].2.iter().any(|earlier|people_of(*earlier).iter().filter(|who|people.contains(who)).count()>=2)
+                rows[*before].0+1==day&&rows[*before].1==town&&rows[*before].2.iter().any(|earlier|same_pair(*earlier,id))
             });
             match first {Some(before)=>next_day[before].push(id),None=>kept.push(id)}
         }

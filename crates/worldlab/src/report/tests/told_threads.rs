@@ -443,6 +443,19 @@ fn the_gazette_tells_what_befell_the_same_two_on_the_day_after_as_one_item_with_
 }
 
 #[test]
+fn the_gazette_does_not_make_a_pair_of_a_company_and_two_of_its_members() {
+    // Five mustered for a raid on one day, and on the next two of them, who are married, one broke the vow: no pair's item.
+    let mut saved=recorded(&[("raid-formed",&[1,2,3,4,5],at(38,9,0)),("fidelity-breached",&[1,3],at(39,9,0))]);
+    saved.world.marriages.push(a2_protocol::MarriageStatus {exclusive:true,id:a2_base::ids::MarriageId(0),first_spouse:PlayerId(1),second_spouse:PlayerId(2),began:at(30,9,0),ended:None});
+    saved.world.time=at(41,0,0);
+    let tab=tabs(&saved).pop().unwrap();
+    let nothing_told=super::super::threads::Claimed {events:Default::default(),places:Vec::new()};
+    let said=lines(&saved,&super::super::threads::gazette(&tab,&nothing_told).expect("the last days held talk"));
+    assert!(said.iter().all(|line|!line.contains("The next day")),"a muster of five is not one of a pair: {said:?}");
+    assert!(said.iter().any(|line|line.contains("was unfaithful to")),"the breach is told on its own day: {said:?}");
+}
+
+#[test]
 fn what_the_death_cites_as_how_it_came_is_not_counted_again_among_the_other_things_of_the_scene() {
     // The trap that killed them is the way they died; the death's own line says it.
     let mut saved=recorded(&[("trap-sprung",&[1],at(5,9,0)),("death",&[1],at(5,9,0)),("near-death",&[1],at(5,9,10))]);
