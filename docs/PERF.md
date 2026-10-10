@@ -271,3 +271,16 @@ tab's life stories once before the render builds them again).
   the world's type and not to the report.
 - `explained` and the render each compute the scores and life stories of every tab; sharing
   them is worth about 10 s of CPU at this size.
+
+### The worldlab test suite
+
+`cargo test --profile iteration-test -p a2-worldlab --lib -- --test-threads=1 -Z unstable-options
+--report-time` times each test by itself (289 tests, 930 s serially on a machine at load 60;
+155 s on four threads on a quieter one, peak resident size of the test process 3.6 to 3.9 GB).
+The slowest are the ones that simulate a real world as a fixture, and the first test to use a
+shared fixture pays for it: `report::tests::kept_fights_from_real_runs_are_narrated_within_the_quality_bounds`
+(four seeds run on, 199 s), `karma_replayed_from_the_chronicle_ends_where_the_world_left_it`
+(115 s, the `climb()` fixture), `by_default_every_listed_person_has_the_full_sheet_however_large_the_world`
+(88 s, same fixture), `tuning_catalogue::tests::overlay_context_is_preserved_and_masked_points_are_explicit`
+(43 s) and `report::tests::why::the_decisions_a_page_links_to_are_kept_and_are_the_same_however_the_days_are_replayed`
+(43 s). Those five are about 55% of the serial time.
