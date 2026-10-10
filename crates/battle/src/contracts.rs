@@ -77,6 +77,10 @@ impl Battle<'_> {
         }
         if target.visible&&def.restricted.is_some()&&!self.pack.bodies[self.pack.species[target.species.index()].body.index()].parts.iter().enumerate().any(|(part,_)|self.sensed_part_reason(actor,instance,target,PartId(part as u8)).is_none()) {return false;}
         if target.visible&&def.effects.iter().any(|effect|matches!(effect,Effect::Cover {..}))&&target.life!=Some(crate::setup::LifeState::Downed) {return false;}
+        // Whom one is already covering is one's own commitment, known without sensing anything.
+        // Offering the same ward again until the cover lapses would let a protector renew it
+        // forever and never strike, so a lone defender beside a fallen friend stalls the fight.
+        if def.effects.iter().any(|effect|matches!(effect,Effect::Cover {..}))&&me.protecting.is_some_and(|(ward,until)|self.st.actors[usize::from(ward)].id==target.id&&until>self.st.now) {return false;}
         if target.visible&&def.effects.iter().any(|effect|matches!(effect,Effect::Switch))&&(target.life!=Some(crate::setup::LifeState::Active)||target.helpless) {return false;}
         crate::perception::sensed_requirement(&def.target_requires,&crate::perception::ViewLens {view,other:Some(target),rules:&self.pack.rules,pack:self.pack})!=Some(false)
     }

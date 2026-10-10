@@ -163,6 +163,9 @@ pub(crate) mod tests {
         world.links=crate::bridge::Links::new(&world.content,&world.battle);
         world
     }
+    /// Fells `boss` as a won fight leaves it: dead at no vitality, then fallen to `by`.
+    /// A fallen boss that still stands is not a state any fight leaves, and a snapshot refuses it.
+    fn slay(world:&mut World,boss:BossId,by:PlayerId) {let state=&mut world.bosses[boss.index()];state.hp=0;state.life=a2_battle::LifeState::Dead;world.boss_fell(boss,by);}
     fn walk(world:&mut World,who:PlayerId,to:LocationId)->Option<Failure> {world.apply(who,Turn {acts:Vec::new(),action:Action::Travel {to}}).action_failure}
     /// Brings `who` to the end of what they are doing, `minutes` on, without anyone deciding anything.
     fn finish(world:&mut World,who:PlayerId,minutes:u32) {world.time=SimTime(world.time.0+minutes);world.complete_episode(who);}
@@ -186,7 +189,7 @@ pub(crate) mod tests {
             content.resolve_runtime().unwrap();
             world.floors.truncate(highest);
             let bosses:Vec<_>=world.content.floors.iter().filter_map(|floor|floor.boss).collect();
-            for boss in bosses {world.boss_fell(boss,PlayerId(0));}
+            for boss in bosses {slay(&mut world,boss,PlayerId(0));}
             let excluded:Vec<_>=world.content.edges.iter().filter(|edge|[edge.from,edge.to].iter().any(|location|world.content.runtime.floor_of(*location)==0)).cloned().collect();
             assert!(excluded.iter().any(|edge|edge.minutes==0)&&excluded.iter().any(|edge|edge.minutes>0));
             let observed=world.observe(PlayerId(0));
@@ -203,7 +206,7 @@ pub(crate) mod tests {
         let (mut world,hubs)=hub_world();let first=PlayerId(0);let at=world.time;let wallet=world.players[0].wallet;
         world.players[0].controller=Controller::External(0);
         assert_eq!(walk(&mut world,first,hubs[1]),Some(Failure::RouteBarred));
-        world.boss_fell(world.content.floors[0].boss.unwrap(),first);
+        {let boss=world.content.floors[0].boss.unwrap();slay(&mut world,boss,first);}
         world.enable_tuning_trace();
         assert!(world.floors[1].reached.is_none());
         let quote=world.observe(first).here.routes.into_iter().find(|route|route.to==hubs[1]).unwrap();assert_eq!((quote.minutes,quote.fee),(0,5));
@@ -226,14 +229,14 @@ pub(crate) mod tests {
     #[test]
     fn hub_travel_charges_each_member_and_refuses_an_unaffordable_group_atomically() {
         let (mut world,hubs)=hub_world();let first=PlayerId(0);let second=PlayerId(1);
-        world.join_party(first,second).unwrap();world.boss_fell(world.content.floors[0].boss.unwrap(),first);
+        world.join_party(first,second).unwrap();{let boss=world.content.floors[0].boss.unwrap();slay(&mut world,boss,first);}
         let cost=world.players[1].wallet-4;world.pay_sink(second,cost,crate::ledger::MoneySink::Service).unwrap();
         let before=world.ledger.clone();let wallets=world.players.iter().map(|player|player.wallet).collect::<Vec<_>>();
         assert_eq!(walk(&mut world,first,hubs[1]),Some(Failure::InsufficientCol));
         assert_eq!(world.ledger,before);assert_eq!(world.players.iter().map(|player|player.wallet).collect::<Vec<_>>(),wallets);
         assert!(world.players.iter().all(|player|player.activity.is_none()&&player.body.location==hubs[0]));
         world.ledger.validate(&world.ledger_holdings()).unwrap();
-        let (mut world,hubs)=hub_world();world.join_party(first,second).unwrap();world.boss_fell(world.content.floors[0].boss.unwrap(),first);
+        let (mut world,hubs)=hub_world();world.join_party(first,second).unwrap();{let boss=world.content.floors[0].boss.unwrap();slay(&mut world,boss,first);}
         let wallets=world.players.iter().map(|player|player.wallet).collect::<Vec<_>>();let sinks=world.money_sinks;
         assert_eq!(walk(&mut world,first,hubs[1]),None);world.complete_episode(first);
         for (player,wallet) in world.players.iter().zip(wallets) {assert_eq!(player.wallet,wallet-5);assert_eq!(player.body.location,hubs[1]);}
@@ -243,7 +246,7 @@ pub(crate) mod tests {
     #[test]
     fn hub_travel_trace_enabled_after_payment_excludes_the_already_paid_fare() {
         let (mut world,hubs)=hub_world();let first=PlayerId(0);
-        world.boss_fell(world.content.floors[0].boss.unwrap(),first);
+        {let boss=world.content.floors[0].boss.unwrap();slay(&mut world,boss,first);}
         assert_eq!(walk(&mut world,first,hubs[1]),None);let paid=world.players[0].wallet;let at=world.time;
         world.enable_tuning_trace();world.complete_episode(first);
         assert_eq!(world.time,at);assert_eq!(world.players[0].wallet,paid);
@@ -256,7 +259,7 @@ pub(crate) mod tests {
     #[test]
     fn hub_travel_skips_open_floors_and_does_not_connect_other_safe_places() {
         let (mut world,hubs)=hub_world();let first=PlayerId(0);
-        for floor in 0..2 {world.boss_fell(world.content.floors[floor].boss.unwrap(),first);}
+        for floor in 0..2 {let boss=world.content.floors[floor].boss.unwrap();slay(&mut world,boss,first);}
         assert_eq!(walk(&mut world,first,hubs[2]),None);world.complete_episode(first);
         assert_eq!(world.players[0].body.location,hubs[2]);assert_eq!(world.players[0].last_outcome.as_ref().unwrap().minutes,0);
         assert_eq!(walk(&mut world,first,hubs[0]),None);world.complete_episode(first);
@@ -276,7 +279,7 @@ pub(crate) mod tests {
     fn hub_travel_arrivals_keep_scheduler_sequence_order_at_the_current_minute() {
         let (mut world,hubs)=hub_world();let (first,second)=(PlayerId(0),PlayerId(1));let at=world.time;
         world.setup_external(first,0).unwrap();world.setup_external(second,1).unwrap();world.queue.clear();world.decision_queue.clear();
-        world.boss_fell(world.content.floors[0].boss.unwrap(),first);let sequence=world.seq;
+        {let boss=world.content.floors[0].boss.unwrap();slay(&mut world,boss,first);}let sequence=world.seq;
         assert_eq!(walk(&mut world,first,hubs[1]),None);assert_eq!(walk(&mut world,second,hubs[1]),None);
         assert!(matches!(world.queue.get(&(at,sequence+1)),Some(EventKind::Wake {player,..}) if *player==first));
         assert!(matches!(world.queue.get(&(at,sequence+2)),Some(EventKind::Wake {player,..}) if *player==second));
@@ -301,7 +304,7 @@ pub(crate) mod tests {
         assert!(world.players[0].beliefs.iter().all(|belief|belief.key!=FactKey {kind:ROUTE,a:0,b:2}),"nobody comes to believe in a way by standing at its shut door");
         assert!(world.players[0].map.shut(EdgeId(1))&&!world.players[0].map.open(EdgeId(1)),"their map shows the stair, and shows it barred");
         // The lord falls: the stair is a way for whoever stands at its foot, and the gate below is still shut.
-        world.boss_fell(LORD,first);
+        slay(&mut world,LORD,first);
         assert_eq!(world.ended,None,"a lower floor's clear ends nothing");
         assert_eq!((route(&world,ROOM,ABOVE),route(&world,BELOW,ABOVE)),(Some(30),None));
         assert!(world.observe(first).here.routes.iter().any(|way|way.to==ABOVE)&&world.observe(first).here.barred.is_empty());
@@ -326,7 +329,7 @@ pub(crate) mod tests {
         world.announce_raid(first,LORD,BELOW,window.clone()).unwrap();
         raid(&mut world,&TRUE_PLAN);
         world.schedule(SimTime(500),EventKind::BossReset {boss:LORD});
-        world.boss_fell(LORD,first);
+        slay(&mut world,LORD,first);
         assert!(world.queue.values().all(|event|!matches!(event,EventKind::BossReset {..})),"what has fallen does not recover");
         assert!(!world.raids[0].active&&world.players.iter().all(|player|player.raid.is_none()),"a raid against it is over");
         assert_eq!(world.standing.commitments[0].phase,CPhase::Closed);assert!(world.standing.commitments[0].obligations.iter().all(|duty|duty.status==OStatus::Void),"nobody is held to a muster against it");
@@ -353,7 +356,7 @@ pub(crate) mod tests {
         }
         world.validate_invariants().unwrap();
         let mut world=world;let survivor=world.players.iter().find(|player|player.is_alive()).unwrap().id;
-        world.boss_fell(KING,survivor);
+        slay(&mut world,KING,survivor);
         assert_eq!(world.ended,Some(EndReason::FloorCleared {boss:KING}));
         world.validate_invariants().unwrap();
     }
@@ -363,7 +366,7 @@ pub(crate) mod tests {
         let mut world=tower(2);let caller=PlayerId(0);
         let window=Window {start:SimTime(60),end:SimTime(120)};
         assert_eq!(world.announce_raid(caller,KING,ABOVE,window.clone()),Err(Failure::RouteBarred),"nobody is called to a floor that cannot be reached");
-        world.boss_fell(LORD,caller);
+        slay(&mut world,LORD,caller);
         assert_eq!(world.announce_raid(caller,KING,BELOW,window.clone()),Err(Failure::NotAllowedHere),"a town on another floor is not where this raid gathers");
         assert_eq!(world.announce_raid(caller,KING,THRONE,window.clone()),Err(Failure::NotAllowedHere),"nor is anywhere unsafe");
         assert_eq!(world.announce_raid(caller,KING,ABOVE,window),Ok(()));
@@ -377,7 +380,7 @@ pub(crate) mod tests {
         let stalled_on=|world:&World,day:u32|{let mut later=world.clone();later.time=SimTime(day*1440);later.front_stalled()};
         assert_eq!((stalled_on(&world,2),stalled_on(&world,3)),(false,true),"the first floor may stand three days");
         // A floor cleared on the first day gives the next its own, shorter, time from the day it opened.
-        world.time=SimTime(1440);world.boss_fell(LORD,PlayerId(0));
+        world.time=SimTime(1440);slay(&mut world,LORD,PlayerId(0));
         assert_eq!((stalled_on(&world,2),stalled_on(&world,3)),(false,true));
         // Once the highest has fallen nothing is waited for.
         world.ended=None;world.bosses[1].fallen=Some((SimTime(1440),PlayerId(0)));

@@ -323,7 +323,7 @@ fn a_new_town_with_no_cook_feeds_everyone_with_col_from_its_shops_its_kitchen_an
     content.population.count = 12; content.population.cast = false; content.population.friend_count = 0;
     let town = content.population.start;
     assert!(content.vendors.iter().all(|vendor| vendor.stock.iter().all(|stock| content.items[stock.item.index()].kind != ItemKind::Food)), "no shop sells a meal: there is no inn cook");
-    let mut world = World::new(&content, crate::combat::tests::battle_pack(), 41);
+    let mut world = World::new(&content, crate::combat::tests::battle_pack(), 1);
     let cooking = world.content.runtime.skill(SkillName::Cooking).unwrap();
     world.players[0].slots[1] = Some(cooking);
     world.players[0].proficiency.insert(cooking, a2_base::Permille::ZERO);
