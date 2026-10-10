@@ -30,6 +30,8 @@ const PLOT_WIDTH:i64=470;
 const LABEL:i64=250;
 /// How long before a death its strip begins: the half day its chain of decisions covers.
 const LAST_MINUTES:u32=720;
+/// How many events a why's sheet lists as what the event came of and as what came of it: the nearest causes and the most notable effects.
+const CAUSES_LISTED:usize=3;
 /// A signed figure of a score: "+420", "−35".
 fn signed(value:i32)->String {if value<0 {format!("−{}",value.unsigned_abs())} else {format!("+{value}")}}
 /// What someone set out to do, in a word or two, from the name of the action.
@@ -299,6 +301,7 @@ impl<'a> Ctx<'a> {
         let decision=if decided {self.decisions.behind(&saved.content,event)} else {None};
         let motive=self.motive();
         let digest=motive.digest(event);
+        let came=motive.came_about(event);
         // The tooltip is the digest's first word on why: what drove them, or else what began it.
         let tip=digest.lines.iter().find(|line|line.slot==a2_analysis::motive::Slot::Want).or(digest.lines.first()).map_or_else(String::new,|line|line.told.text.clone());
         // A run saved without its decisions' scoring is partial in the sheets of decisions, and says so there.
@@ -306,7 +309,7 @@ impl<'a> Ctx<'a> {
         let body=self.assets.render("why-sheet.html",context! {
             told=>html(self.told_event(event)),
             digest=>self.digest_said(&digest),rests=>self.rests_said(&digest),
-            came=>self.chain_said(&motive.came_about(event)),followed=>self.chain_said(&motive.what_followed(event,a2_analysis::motive::Motive::LISTED)),
+            came=>self.chain_said(&came[..came.len().min(CAUSES_LISTED)]),followed=>self.chain_said(&motive.what_followed(event,CAUSES_LISTED)),
             decision=>decision.map(|decision|html(self.decision_said(decision))),
             reasons=>html(self.reasons_said(event,decision)),recorded=>html(if digest.lines.is_empty() {self.recorded_said(event)} else {String::new()}),
             unscored=>if unscored {Some(self.say_plain("reasons-unscored",&[]))} else {None},

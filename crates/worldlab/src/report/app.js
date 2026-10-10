@@ -569,13 +569,6 @@ document.addEventListener('click', event => {
     // A pinned tooltip is dismissed by a click anywhere but on the mention that pinned it.
     const pinned = shown.find(tip => tip.pinned);
     if (pinned && !pinned.el.contains(event.target) && !pinned.target.contains(event.target)) closeTip();
-    // A why opens in the line it explains, and a second click closes it.
-    const why = event.target.closest('a.why');
-    if (why && library.has(keyOf(why))) {
-        event.preventDefault();
-        toggleWhy(why);
-        return;
-    }
     const mention = event.target.closest(MENTION);
     if (mention) {
         // An entry that is nothing more than its tooltip is pinned, not opened.
@@ -594,23 +587,6 @@ document.addEventListener('click', event => {
     // The close button, or a click on the dimmed surround outside the dialog.
     if (event.target.closest('.modal-close') || event.target.classList.contains('modal-layer')) closeTop();
 });
-// The reasons behind a line, opened under the glyph that asks for them.
-function toggleWhy(link) {
-    const open = link.nextElementSibling;
-    if (open?.classList.contains('why-open')) {
-        open.remove();
-        link.removeAttribute('aria-expanded');
-        return;
-    }
-    const note = document.createElement('span');
-    note.className = 'why-open';
-    note.append(library.get(keyOf(link)).content.cloneNode(true));
-    // The line it explains stands just above, and the sheet's opening line says it again.
-    note.querySelector(':scope > .lede')?.remove();
-    dress(note, currentTab);
-    link.after(note);
-    link.setAttribute('aria-expanded', 'true');
-}
 document.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.isComposing) return;
     const typing = event.target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');

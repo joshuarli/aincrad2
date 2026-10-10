@@ -1647,8 +1647,8 @@ fn tooltips_wait_for_hover_intent_are_one_level_deep_and_say_something() {
     // Nothing to say beyond the name the mention shows: no tooltip. The lede that stands for a tooltip carries no links.
     assert!(script.contains("if (texts.length === 0 && effects.length === 0 && !target.dataset.note) return;"));
     assert!(script.contains("for (const link of text.querySelectorAll(MENTION)) link.replaceWith(link.textContent);"));
-    // An entry that is only its tooltip is pinned by a click, and a why opens in the line it explains.
-    assert!(script.contains("dataset.only === 'tip'")&&script.contains("openTip(mention, null, true);")&&script.contains("function toggleWhy(link) {"));
+    // An entry that is only its tooltip is pinned by a click; a why is a link like any other and opens its sheet.
+    assert!(script.contains("dataset.only === 'tip'")&&script.contains("openTip(mention, null, true);")&&!script.contains("toggleWhy"));
     let style=include_str!("style.css");
     assert!(!style.contains("tip-timer")&&!style.contains("tip-grace"),"immediate exit needs no grace timer");
     assert!(style.contains(".tip[data-side=\"above\"]::before { top: 100%; }")&&style.contains(".tip[data-side=\"below\"]::before { bottom: 100%; }"),"the transparent bridge lets the pointer enter the tooltip with immediate exit");

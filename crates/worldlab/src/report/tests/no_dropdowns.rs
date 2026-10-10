@@ -65,5 +65,8 @@ fn the_script_and_style_serve_no_dropdown() {
     for (what,text) in [("the script",script),("the style",style)] {
         for marker in ["details","HTMLDetailsElement","<summary"] {assert!(!text.contains(marker),"{what} still mentions `{marker}`");}
     }
+    // Nothing is opened in place by a click: no opened-in-place note, and no control that marks a part of the page as expanded.
+    assert!(!script.contains("why-open")&&!script.contains("toggleWhy"),"the script still opens a why in place");
+    assert!(!script.contains("aria-expanded', 'true'"),"the script still marks something as expanded by a click");
     assert!(!style.contains("> summary")&&!style.contains("summary::"),"the style still styles a summary");
 }

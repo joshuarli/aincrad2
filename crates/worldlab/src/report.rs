@@ -56,9 +56,8 @@ use minijinja::context;
 use codex::{Term,Word};
 use sheets::{Ctx,Moment,Ref,Template};
 
-/// `counts` says the paragraph is a count over the whole run, which rests on no one event. `label` is the word that leads it, and
-/// `more` the lines that wait behind it: a paragraph with some is the summary of a disclosure.
-struct ChapterParagraph {text:String,evidence:Vec<EventId>,counts:bool,label:Option<&'static str>,more:Vec<ChapterParagraph>}
+/// `counts` says the paragraph is a count over the whole run, which rests on no one event. `label` is the word that leads it.
+struct ChapterParagraph {text:String,evidence:Vec<EventId>,counts:bool,label:Option<&'static str>}
 /// A chapter: its title, its paragraphs, and how the page lays it out beyond them. `headline` is one sentence over the paragraphs that says what
 /// they come to, `heads` the sub-heads that stand before the paragraphs at the places given, and `table` that the paragraphs are rows of a
 /// table when each reads as a day, a place and what was said there.
@@ -80,9 +79,9 @@ impl Ctx<'_> {
 impl Chapter {
     fn new(title:impl Into<String>)->Self {Self {title:title.into(),paragraphs:vec![],headline:None,heads:Vec::new(),table:false}}
     fn add(&mut self,text:String,events:impl IntoIterator<Item=EventId>) {
-        self.paragraphs.push(ChapterParagraph {text,evidence:events.into_iter().collect(),counts:false,label:None,more:Vec::new()});
+        self.paragraphs.push(ChapterParagraph {text,evidence:events.into_iter().collect(),counts:false,label:None});
     }
-    fn add_counts(&mut self,text:String) {self.paragraphs.push(ChapterParagraph {text,evidence:Vec::new(),counts:true,label:None,more:Vec::new()});}
+    fn add_counts(&mut self,text:String) {self.paragraphs.push(ChapterParagraph {text,evidence:Vec::new(),counts:true,label:None});}
 }
 fn escape(text:&str)->String {
     let mut out=String::with_capacity(text.len());
@@ -733,17 +732,14 @@ fn gazette_rows(ctx:&Ctx,chapter:&Chapter,shown:&mut Shown,chapter_link:&dyn Fn(
     (!rows.is_empty()).then_some(rows)
 }
 
-/// One paragraph of a chapter as markup: its words with their links, the chips its evidence asks for, and the lines under it when it
-/// introduces a few more.
+/// One paragraph of a chapter as markup: its words with their links and the chips its evidence asks for.
 fn paragraph_html(ctx:&Ctx,paragraph:&ChapterParagraph,shown:&mut Shown,chapter_link:&dyn Fn(usize)->Option<String>)->String {
     let lead=paragraph.label.map_or(String::new(),|label|format!("<strong class=\"lead\">{}</strong> ",escape(label)));
     let said=rich_in(ctx,&paragraph.text,chapter_link);
     // A why that the motive digest has nothing to say of is left out, slot and all.
     if paragraph.label==Some("Why")&&said.is_empty() {return String::new();}
     let body=said+&ctx.chips(&paragraph.evidence,shown);
-    if paragraph.more.is_empty() {return format!("<p>{lead}{body}</p>");}
-    let inside:String=paragraph.more.iter().map(|line|paragraph_html(ctx,line,shown,chapter_link)).collect();
-    format!("<div class=\"rest\"><p>{lead}{body}</p>{inside}</div>")
+    format!("<p>{lead}{body}</p>")
 }
 
 /// A one-tab page of the run as it ended, telling the chapters given.
