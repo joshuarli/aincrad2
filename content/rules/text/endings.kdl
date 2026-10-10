@@ -129,9 +129,10 @@ phrase "fight-shape" when="shape=see-saw" {
     text "{first-side} against {second-side}, with the lead changing hands; {outcome}."
     text "{first-side} against {second-side}, and neither held the lead for long; {outcome}."
 }
-// A fight of no particular course has no label either: the plain wording above is its headline.
+// A fight the winners led throughout, or won by a wide margin, is said to have been one-sided. A fight of no
+// particular course has no clause of its own: the plain wording above is its headline.
 phrase "fight-shape" when="shape=wire-to-wire" {
-    text "{first-side} against {second-side}, led from the first blow; {outcome}."
+    text "{first-side} against {second-side}, and never close; {outcome}."
     text "{first-side} against {second-side}, all one way; {outcome}."
     text "{first-side} against {second-side}, and never in doubt; {outcome}."
 }

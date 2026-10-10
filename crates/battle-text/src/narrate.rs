@@ -510,9 +510,9 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 // The winners are those of the winning side still standing. The losers are all of theirs when the fight
                 // ended with every one of them dead; otherwise those who lived to run, yield or be let go, since the
                 // fallen are told by their own clause and "broke and ran" is not said of the dead.
-                // Someone who ran did not hold the field, even for the side that won it.
+                // Someone who ran did not hold the field, even for the side that won it; unless winning was getting away, when those who ran are the winners.
                 let ran = |actor: &ActorId| source.log.events.iter().any(|event| matches!(event.kind, EventKind::Fled { actor: gone } | EventKind::Surrendered { actor: gone } | EventKind::Left { actor: gone, how: a2_battle::pack::Leave::Flee } if gone == *actor));
-                let members: Vec<ActorId> = self.results().iter().filter(|(_, result)| (*result == SideResult::Won) == winners).flat_map(|(side, _)| self.side_members(*side)).filter(|actor| if winners { !died(actor) && !ran(actor) } else { features.ending == Some(Ending::Killed) || !died(actor) }).collect();
+                let members: Vec<ActorId> = self.results().iter().filter(|(_, result)| (*result == SideResult::Won) == winners).flat_map(|(side, _)| self.side_members(*side)).filter(|actor| if winners { !died(actor) && (!ran(actor) || features.ending == Some(Ending::Escaped)) } else { features.ending == Some(Ending::Killed) || !died(actor) }).collect();
                 if members.is_empty() { return None; }
                 self.list(&members)
             }
@@ -1212,12 +1212,18 @@ impl<'r, 'a> Narrator<'r, 'a> {
                         if omniscient { carry.extend(beat.evidence.iter().copied()); }
                         continue;
                     }
-                    // A word of advice to the line, from someone with no one in the line beside them, is said to no one.
-                    if beat.key == "speech-act" && beat.storylet.is_none() && let Some(actor) = beat.features.actor && beat.features.target.is_none_or(|target| target == actor)
-                        && matches!(beat.features.ability.map(|ability| reading.source.pack.abilities[ability.index()].name.as_str()), Some("call-out" | "warning" | "rally"))
+                    // A word to the line, or an order for it, from someone with no one in the line beside them, is said to no one.
+                    if beat.key == "speech-act" && beat.storylet.is_none() && let (Some(actor), Some(ability)) = (beat.features.actor, beat.features.ability)
                         && reading.source.side(actor).map_or(0, |side| self.side_members(side).len()) < 2 {
-                        if omniscient { carry.extend(beat.evidence.iter().copied()); }
-                        continue;
+                        let said_to_the_line = match reading.source.pack.abilities[ability.index()].name.as_str() {
+                            "order" => true,
+                            "call-out" | "warning" | "rally" => beat.features.target.is_none_or(|target| target == actor),
+                            _ => false,
+                        };
+                        if said_to_the_line {
+                            if omniscient { carry.extend(beat.evidence.iter().copied()); }
+                            continue;
+                        }
                     }
                     if beat.key == "speech-act" && beat.storylet.is_none() && let (Some(actor), Some(ability)) = (beat.features.actor, beat.features.ability) {
                         let call = (ability, reading.source.side(actor), beat.features.target);

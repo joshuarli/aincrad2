@@ -182,7 +182,7 @@ fn nobody_calls_out_advice_to_a_line_of_one() {
     for scenario in ["floor3-dark-elf-skirmisher", "floor2-storm-hornet", "floor2-windwasp", "duel-mirror"] {
         read(&lab, scenario, 1..=40, |seed, _, full, _, _| {
             let text = full.text();
-            assert!(!text.contains("what to watch for") && !text.contains("what they knew of these"), "{scenario} seed {seed}: {text}");
+            assert!(!text.contains("what to watch for") && !text.contains("what they knew of these") && !text.contains("all of you") && !text.contains("bring down"), "{scenario} seed {seed}: {text}");
         });
     }
     read(&lab, "boss-floor1", 1..=40, |_, _, full, _, _| { said_in_company += usize::from(full.text().contains("what to watch for") || full.text().contains("what they knew of these")); });
