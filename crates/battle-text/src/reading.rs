@@ -722,8 +722,12 @@ impl<'a> Reading<'a> {
             };
             let line = source.text.line_threshold;
             // A deed that decided nothing gives way to what its moment did tell (a rout it set off, a fall).
+            // So does a blow that only broke someone's action off and left nothing else behind it: the interruption is the news.
+            let breaks_off = matches!(events[beat.lead].kind, EventKind::AttackResolved { .. }) && weight(beat.lead) < line
+                && positions.iter().any(|&index| matches!(events[index].kind, EventKind::ActionInterrupted { .. }))
+                && !positions.iter().any(|&index| matches!(events[index].kind, EventKind::WoundCreated { .. } | EventKind::PartConditionChanged { .. } | EventKind::PartSevered { .. } | EventKind::PartDestroyed { .. } | EventKind::Died { .. } | EventKind::Downed { .. } | EventKind::ItemDropped { .. } | EventKind::StatusApplied { .. } | EventKind::Routed { .. } | EventKind::Fled { .. } | EventKind::Stabilized { .. }));
             let lead_is_action = matches!(events[beat.lead].kind, EventKind::ActionStarted { .. } | EventKind::ActionResolved { .. } | EventKind::ScriptEvent { .. })
-                || (matches!(events[beat.lead].kind, EventKind::Deed { .. }) && weight(beat.lead) < line);
+                || (matches!(events[beat.lead].kind, EventKind::Deed { .. }) && weight(beat.lead) < line) || breaks_off;
             // A plain action is named for what it did (fled, recovered a weapon, raised a guard),
             // and so is a turn the fight was scripted to take (who arrived, what came over whom).
             if lead_is_action && let Some(&best) = positions.iter().skip(1).max_by_key(|&&index| (weight(index), std::cmp::Reverse(index))) && weight(best) > weight(beat.lead) {

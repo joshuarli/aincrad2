@@ -205,6 +205,9 @@ const RUN_LENGTH: usize = 40;
 /// Fewest exchanges that are told as a stretch of fighting.
 const RUN_WORTH: usize = 5;
 
+/// Attempts to get away, by one person, from which they are told as one thing: that they were not let go.
+const HELD_WORTH: usize = 3;
+
 /// Most people of a group named one by one; past that the rest are counted.
 const GROUP_NAMES: usize = 4;
 
@@ -666,7 +669,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
         // word ("gashed ..., a gash") is passed over while another will do.
         let source = self.reading.source;
         let wound = features.wound.filter(|_| !features.dealt.is_empty() && !features.finisher).map(|wound| self.term(TermKind::Wound, u16::from(wound.0), &source.pack.wounds[wound.index()].name));
-        let echoes = |verb: &String| wound.as_deref().is_some_and(|wound| { let first = verb.split(' ').next().unwrap_or(verb); wound.split(' ').any(|word| first.starts_with(word) || word.starts_with(first)) });
+        let echoes = |verb: &String| wound.as_deref().is_some_and(|wound| { let first = verb.split(' ').next().unwrap_or(verb); wound.split(' ').any(|word| first.starts_with(word) || word.starts_with(first)) || verb.split(' ').any(|said| said.len() >= 4 && wound.split(' ').any(|word| word == said)) });
         let turn = || (0..options.len()).map(|step| &options[(start + step) % options.len()]);
         let chosen = turn().find(|verb| !self.recent_verbs.contains(verb) && !echoes(verb)).or_else(|| turn().find(|verb| !echoes(verb))).unwrap_or(&options[start]).clone();
         self.recent_verbs.push(chosen.clone());
@@ -1169,12 +1172,30 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 // What a telling folds away rides in the evidence of what follows only for the one who sees it all; a participant is shown no event they could not have seen.
                 let omniscient = matches!(self.viewpoint, Viewpoint::Omniscient);
                 let mut minor_stories = Vec::new();
+                let mut broken_off: Vec<(ActorId, AbilityId)> = Vec::new();
                 let (chorus, absorbed) = self.choruses();
                 for beat in reading.order.iter().filter(|id| !absorbed.contains(*id)).map(|id| chorus.get(id).unwrap_or(&reading.beats[*id as usize])) {
                     let before = sentences.len();
                     // A minor story (a habit read, a blow seen coming) is told once about each person it is first about; the same thing again adds nothing.
                     let cast = beat.storylet.filter(|_| beat.significance < text.promote_threshold).map(|story| (story, beat.features.actor));
                     if cast.is_some_and(|cast| minor_stories.contains(&cast)) { if omniscient { carry.extend(beat.evidence.iter().copied()); } continue; }
+                    // Someone run down again and again is told as the one thing it was, where the first attempt stands; and the same action broken off again and again is told once.
+                    if beat.storylet.is_none() && beat.key == "caught" && let Some(actor) = beat.features.actor {
+                        let attempts: Vec<EventId> = reading.source.log.events.iter().filter(|event| matches!(event.kind, EventKind::Caught { actor: held, .. } if held == actor)).map(|event| event.id).collect();
+                        if attempts.len() >= HELD_WORTH {
+                            if beat.evidence.contains(&attempts[0]) {
+                                (self.beat, self.counter) = (beat.id, 0);
+                                let features = Features { count: u32::try_from(attempts.len()).expect("attempt count fits the u32 event-identity envelope"), ..beat.features.clone() };
+                                if let Some((sentence, _)) = self.realize("held", &features, beat.lead, Saying { beat: beat.id, evidence: attempts, storylet: None, essential: false }) { sentences.push(sentence); }
+                            } else if omniscient { carry.extend(beat.evidence.iter().copied()); }
+                            continue;
+                        }
+                    }
+                    let interrupted = (beat.storylet.is_none() && beat.key == "action-interrupted").then(|| if beat.lead == beat.root { beat.features.clone() } else { self.focus(beat, beat.lead) });
+                    if let Some(interrupted) = interrupted && let (Some(actor), Some(ability)) = (interrupted.actor, interrupted.ability) {
+                        if broken_off.contains(&(actor, ability)) { if omniscient { carry.extend(beat.evidence.iter().copied()); } continue; }
+                        broken_off.push((actor, ability));
+                    }
                     if beat.key == "speech-act" && beat.storylet.is_none() && let (Some(actor), Some(ability)) = (beat.features.actor, beat.features.ability) {
                         let call = (ability, reading.source.side(actor), beat.features.target);
                         if self.called.contains(&call) { if omniscient { carry.extend(beat.evidence.iter().copied()); } continue; }
