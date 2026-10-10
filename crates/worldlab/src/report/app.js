@@ -86,6 +86,13 @@ const libraries = new Map(tabs.map(tab => [tab, new Map()]));
 for (const template of document.querySelectorAll('template[data-sheet]')) {
     for (const tab of template.dataset.floors?.split(' ') ?? tabs) libraries.get(tab).set(template.dataset.sheet, template);
 }
+// An entry that opens nothing (a name and its tooltip, or the sheet its words are kept in) is stored as a bare
+// element and is not counted among the sheets; the page treats it as a template with no content.
+for (const name of document.querySelectorAll('#report-names > [data-sheet]')) {
+    const template = document.createElement('template');
+    Object.assign(template.dataset, name.dataset);
+    for (const tab of template.dataset.floors?.split(' ') ?? tabs) libraries.get(tab).set(template.dataset.sheet, template);
+}
 // Chapters and overview panels have prose of their own. Give search a sheet for
 // each, while their original page anchors continue to scroll to the reading column.
 for (const tab of tabs) {

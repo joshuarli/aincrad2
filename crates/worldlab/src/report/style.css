@@ -1271,6 +1271,8 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
     cursor: pointer;
     transition: background var(--duration-1), border-color var(--duration-1);
 }
+/* A why that is no sheet of its own is a quiet line under the statement it explains. */
+.why-line { display: block; color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); }
 .why:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: var(--accent); }
 .ref[data-kind="death"] { --ref: var(--bad); }
 .modal[data-kind="why"] { --modal-rule: var(--accent); }

@@ -21,7 +21,12 @@ impl Ctx<'_> {
         for (family,held) in character::by_family(content,&traits) {
             who=who.add(self.mention_as(Word::of_family(family),character::family_words(family).1),held.iter().map(|(kind,level)| {
                 let word=character::word(&content.traits[kind.index()],*level);
-                format!("{} {}",if innate(*kind) {self.mention_as(Term::Trait(*kind),word)} else {self.mention_as(super::super::sheets::Ref::Way(id,*kind),word)},scales::numeral(*level))
+                let named=format!("{} {}",self.mention_as(Term::Trait(*kind),word),scales::numeral(*level));
+                // A way come by since the first day says from when, in a line of its own beside the name.
+                match self.way_began(id,*kind).filter(|_|!innate(*kind)) {
+                    Some(day)=>self.meta(named,self.say_plain("way-held",&[("{day}",day.to_string())])),
+                    None=>named,
+                }
             }).collect::<Vec<_>>().join(" · "));
         }
         who.html(self.assets,"wide")

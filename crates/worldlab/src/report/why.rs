@@ -32,6 +32,9 @@ const LABEL:i64=250;
 const LAST_MINUTES:u32=720;
 /// How many events a why's sheet lists as what the event came of and as what came of it: the nearest causes and the most notable effects.
 const CAUSES_LISTED:usize=3;
+/// How many events of what a why came of and what came of it make it worth a sheet of its own. A why with fewer is told in a line
+/// under the statement it explains, where its causes are the lines around it.
+const CHAIN_FOR_A_SHEET:usize=3;
 /// A signed figure of a score: "+420", "−35".
 fn signed(value:i32)->String {if value<0 {format!("−{}",value.unsigned_abs())} else {format!("+{value}")}}
 /// What someone set out to do, in a word or two, from the name of the action.
@@ -221,6 +224,23 @@ impl<'a> Ctx<'a> {
         self.speaks.borrow_mut().insert(event,speaks);
         speaks
     }
+    /// Whether the why of an event is worth a sheet of its own: it weighed scored courses or recorded reasons, or it has a chain of
+    /// causes and effects to list. Any other why is a line under the statement.
+    pub(super) fn why_has_sheet(&self,event:EventId)->bool {
+        if let Some(known)=self.why_sheets.borrow().get(&event) {return *known;}
+        let told=self.event(event);
+        let has=self.speaks(event)&&{
+            let content=&self.saved.content;
+            let decided=is_decision(content,told);
+            let weighed=decided&&(!told.reasons.is_empty()||self.decisions.behind(content,told).is_some_and(|decision|!decision.options.is_empty()||!decision.beliefs.is_empty()));
+            weighed||{
+                let motive=self.motive();
+                motive.came_about(told).len().min(CAUSES_LISTED)+motive.what_followed(told,CAUSES_LISTED).len()>=CHAIN_FOR_A_SHEET
+            }
+        };
+        self.why_sheets.borrow_mut().insert(event,has);
+        has
+    }
     /// The digests of this run's events.
     pub(super) fn motive(&self)->a2_analysis::motive::Motive<'a,'_> {
         let saved=self.saved;
@@ -272,9 +292,15 @@ impl<'a> Ctx<'a> {
     }
     /// The one place the page decides whether to offer the why of an event: only when its digest speaks. Every link to a why,
     /// whatever draws it, asks here.
-    pub(super) fn why_ref(&self,event:EventId)->Option<Ref> {self.speaks(event).then_some(Ref::Why(event))}
-    /// The link to an event's why where it has one, and nothing where it does not.
-    pub(super) fn why_mention(&self,event:EventId)->String {self.why_ref(event).map_or_else(String::new,|why|self.mention(why))}
+    pub(super) fn why_ref(&self,event:EventId)->Option<Ref> {self.why_has_sheet(event).then_some(Ref::Why(event))}
+    /// What follows a statement to say why: the link to its why where that is a sheet, and where it is not, the digest's word on what
+    /// drove them as a line of its own. Nothing where the record names no motive.
+    pub(super) fn why_mention(&self,event:EventId)->String {
+        if let Some(why)=self.why_ref(event) {return self.mention(why);}
+        if !self.speaks(event) {return String::new();}
+        let digest=self.motive().digest(self.event(event));
+        digest.lines.iter().find(|line|line.slot==a2_analysis::motive::Slot::Want).map_or_else(String::new,|line|self.assets.render_inline("inline-why.html",&[("said",&self.told(&line.told.text,&line.told.mentions))]))
+    }
     /// The key a drawing's mark opens for an event's why, where it has one.
     pub(super) fn why_key(&self,event:EventId)->Option<String> {self.why_ref(event).map(|why|self.key(why))}
     /// The why after a line of the chronicle, where someone did what it tells and their reasons were recorded.

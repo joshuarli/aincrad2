@@ -827,7 +827,10 @@ fn stored_sheets(pages:&[Page])->Vec<Stored> {
 
 /// Every tab's entries as inert templates.
 fn library(pages:&[Page],assets:&Assets)->String {
-    stored_sheets(pages).iter().map(|sheet|sheet.template.html(assets,sheet.serves.as_ref().map(|tabs|tabs.join(" ")).as_deref())).collect()
+    let stored=stored_sheets(pages);
+    let (names,sheets):(Vec<&Stored>,Vec<&Stored>)=stored.iter().partition(|sheet|sheet.template.is_name_only());
+    let said=|sheets:Vec<&Stored>|sheets.into_iter().map(|sheet|sheet.template.html(assets,sheet.serves.as_ref().map(|tabs|tabs.join(" ")).as_deref())).collect::<String>();
+    format!("{}<div id=\"report-names\" hidden>{}</div>",said(sheets),said(names))
 }
 mod fragments;
 

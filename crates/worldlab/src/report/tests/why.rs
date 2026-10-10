@@ -169,11 +169,11 @@ fn a_run_saved_without_its_decisions_tells_the_reasons_and_says_what_was_not_kep
     // The apology is on the sheets that are partial for it, once each, and nowhere else.
     assert!(death.matches("saved without the scoring").count()==1&&death.contains("<h3>How it came to this</h3>")&&!death.contains("as they were scored"));
     let decided=|event:&&a2_sim::state::ChronicleEvent|saved.content.chronicle_kinds[event.kind.index()].schema.decided_by.is_some()&&!event.reasons.is_empty()&&!event.actors.is_empty();
-    let event=saved.world.chronicle.iter().find(|event|decided(event)&&ctx.speaks(event.id)).unwrap();
+    let event=saved.world.chronicle.iter().find(|event|decided(event)&&ctx.why_has_sheet(event.id)).unwrap();
     let told=sheet(&ctx,Ref::Why(event.id));
     assert!(told.matches("saved without the scoring").count()==1&&told.contains("<h3>Reasons</h3>")&&!told.contains("The choice"));
     // What nobody decided has no motive to apologise for: its digest and what it followed from are told instead.
-    let other=saved.world.chronicle.iter().find(|event|!decided(event)&&!event.actors.is_empty()&&ctx.speaks(event.id)&&event.reasons.iter().any(|reason|matches!(reason.reference,a2_protocol::ReasonRef::Event(_)))).unwrap();
+    let other=saved.world.chronicle.iter().find(|event|!decided(event)&&!event.actors.is_empty()&&ctx.why_has_sheet(event.id)&&event.reasons.iter().any(|reason|matches!(reason.reference,a2_protocol::ReasonRef::Event(_)))).unwrap();
     let told=sheet(&ctx,Ref::Why(other.id));
     assert!(!told.contains("saved without the scoring")&&!told.contains("<h3>Reasons</h3>")&&told.contains("<ol class=\"motive\">")&&told.contains("<h3>How it came about</h3>"),"{told}");
     // An event with nothing to say beyond where and when is offered no why at all.

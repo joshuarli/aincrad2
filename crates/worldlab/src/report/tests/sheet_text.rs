@@ -67,19 +67,6 @@ fn a_natural_weapon_numbered_by_its_creature_is_named_by_what_it_is() {
 }
 
 #[test]
-fn a_way_of_life_is_titled_with_its_holder_and_its_lede_is_a_sentence_whatever_the_way_is_called() {
-    let (saved,_)=climb();let ctx=context(saved);let content=&saved.content;
-    let way=content.traits.iter().find(|held|held.family==a2_content::TraitFamily::Lifestyle).expect("the pack has ways of life");
-    for who in [PlayerId(0),PlayerId(1)] {
-        let entry=ctx.way_sheet(who,way.id);
-        let name=ctx.label(Ref::Player(who));
-        assert!(entry.title.starts_with(&format!("{name}: ")),"{}",entry.title);
-        let lede=unlinked(entry.body.split("<p class=\"lede\">").nth(1).unwrap().split("</p>").next().unwrap());
-        assert!(lede.starts_with(&name)&&(lede.contains(" holds the way of life “")||lede.contains(" held the way of life “"))&&lede.contains('”'),"{lede}");
-    }
-}
-
-#[test]
 fn a_craft_record_where_every_piece_is_of_the_lowest_grade_says_nothing_of_a_best_grade() {
     let (saved,_)=climb();let ctx=context(saved);
     let mut checked=0;

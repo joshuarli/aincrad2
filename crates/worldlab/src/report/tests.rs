@@ -26,7 +26,7 @@ mod why;
 mod whimsy;
 mod work_bouts;
 
-fn render(saved:&SavedRun)->String { super::fragments::expand_for_test(&compact_render(saved)) }
+fn render(saved:&SavedRun)->String { super::sheets::as_templates(&super::fragments::expand_for_test(&compact_render(saved))) }
 
 /// A real run of the shipped world with two tabs, and its page: seed 3 through four days,
 /// where floor 1's boss is recorded as fallen to the strongest of the living (the world's
@@ -2454,7 +2454,7 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
 }
 
 #[test]
-fn nerve_is_told_with_how_someone_stands_and_a_way_a_test_left_opens_their_own_history_with_it() {
+fn nerve_is_told_with_how_someone_stands_and_a_way_a_test_left_is_a_line_with_the_day_they_came_by_it() {
     let mut saved=fixture();let id=PlayerId(0);let entry=saved.content.nerve_entries.iter().find(|row|row.level==1&&!row.held).unwrap();let cause=saved.content.stress_causes.iter().find(|row|row.name=="dungeon").unwrap().id;
     saved.world.players[id.index()].nerve.stress=20;saved.world.players[id.index()].nerve.course.marks.push(a2_sim::life::nerve::MarkGrade {event:None,until:None,entry:entry.id,grade:1,day:2,cause});
     let way=entry.mark;let level=entry.level;
@@ -2480,11 +2480,12 @@ fn nerve_is_told_with_how_someone_stands_and_a_way_a_test_left_opens_their_own_h
     assert!(life.contains("<span class=\"tl-name\">Stress<small>20 of 100</small>"),"{life}");
     let cause=&saved.content.stress_causes[cause.index()].title;
     assert!(life.contains(&format!("data-reveal=\"Day 1 · {cause} · +12 · leaving 12 of 100\""))&&life.contains(&format!("data-reveal=\"Day 2 · {cause} · +8 · leaving 20 of 100\"")),"{life}");
-    // A way of life they came by is a link to their own history with it, which says what left it and how deep.
-    let key=Ref::Way(id,way).key();
-    assert!(section_of(&sheet,"character").unwrap().contains(&format!("data-ref=\"{key}\" data-kind=\"record\"")),"a way come by since opens their history with it: {sheet}");
-    let told=super::sheets::Ctx::library(&ctx);let told=told.split(&format!("data-sheet=\"{key}\"")).nth(1).expect("the way has a sheet").split("</template>").next().unwrap();
-    assert!(told.contains("data-eyebrow=\"Way of life\"")&&told.contains("<dt>Left by</dt><dd>day 2: dungeon — ")&&told.contains(", to I</dd>")&&told.contains(&format!("data-term=\"{}\"",Ref::Term(Term::Trait(way)).key())),"{told}");
+    // A way of life they came by since the first day is a line beside its name, from the day a test left it, and has no sheet of its own.
+    let character=section_of(&sheet,"character").unwrap();
+    let key=Ref::Term(Term::Trait(way)).key();
+    let at=character.find(&format!("data-term=\"{key}\"")).expect("the way is named in the character section");
+    assert!(character[at..].contains("<span class=\"meta\">since day 2</span>"),"a way come by since says from when: {character}");
+    assert!(!super::sheets::Ctx::library(&ctx).contains("Way of life"),"a way of life is no sheet");
 }
 
 #[test]
