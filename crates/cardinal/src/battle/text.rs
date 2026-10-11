@@ -18,7 +18,7 @@ mod claims;
 const CATEGORIES: &[&str] = &["verbs", "storylet"];
 const SINGLETONS: &[&str] = &["settings", "weight", "term", "phrase"];
 /// Phrase keys that are not event kinds: moments the composer itself recognizes.
-const COMPOSED_KEYS: &[&str] = &["fight-shape", "exchange-run", "toll", "meanwhile", "held", "recall-saved-by", "recall-friend", "recall-maker", "recall-mender", "recall-scarred", "recall-wound", "recall-survivor"];
+const COMPOSED_KEYS: &[&str] = &["fight-shape", "toll", "meanwhile", "held", "recall-saved-by", "recall-friend", "recall-maker", "recall-mender", "recall-scarred", "recall-wound", "recall-survivor"];
 
 fn truth(at: At<'_>, value: &str) -> Result<bool> {
     match value { "true" | "yes" => Ok(true), "false" | "no" => Ok(false), other => Err(at.error(format!("expected true or false, found {other}"))) }

@@ -667,11 +667,11 @@ scripts; it needs no server, network or model call, but it needs JavaScript (wit
 so and shows nothing). The iteration profile keeps the loop quick and does not certify the release
 performance gate.
 
-**Layout contract.** The report is a desktop page. It has no dropdowns: no disclosure element, no
-collapsed section, no click-to-expand control (`report/tests/no_dropdowns.rs` fails on one in a fight,
-death, outing, decision ledger, craft record or crime ledger); a page that runs long is summarised,
-never folded away. It has no mobile layout: under 1000 px of viewport width the page shows only the minimum-width
-notice, which includes the current viewport width. Printing sets out the chapters of the tab in view, or the
+**Layout contract.** The report is a desktop page. It has no dropdowns except one: a fight's move
+sentence opens its calculation on a click (`report/tests/no_dropdowns.rs` fails on any other disclosure in a
+fight, death, outing, decision ledger, craft record or crime ledger); a page that runs long is summarised,
+never folded away. It is styled for viewports of 1200 px and wider only; there is no mobile or narrow-screen
+styling and no notice below that width. Printing sets out the chapters of the tab in view, or the
 open sheet, without sidebar, pager, tooltips and search. The page follows the reader's color scheme
 and reduced-motion preference and uses no external assets.
 

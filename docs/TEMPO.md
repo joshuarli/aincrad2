@@ -213,8 +213,7 @@ blow it can see coming. A rally or taunt that changes morale is a deed.
 
 A phrase may ask for the acting side's **tide band** (`tide=surging`, `back-foot`, `even`)
 and whether the event was a **turn** (`turn=true`: the tide left one band for another on it).
-Runs of minor exchanges (below the line threshold, no finisher) holding at least five and a
-wound compress into one counted sentence (`flush_run`, `crates/battle-text/src/narrate.rs`).
+Minor exchanges (below the line threshold, no finisher) are told one move to a line.
 A deed's sentence can name the witnesses it lifted or unnerved (`heartening=`, `unnerving=` in
 `deeds.kdl`). The headline names the fight's shape from the tide's course, oriented to the
 first principal side (the world party): `see-saw` (three reversals), `comeback`, `collapse`,

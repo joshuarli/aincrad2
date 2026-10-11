@@ -828,13 +828,12 @@ fn no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dism
     assert!(style.contains("#tips, .world-sidebar, .floor-pager, .modal-close, .search-dialog { display: none !important; }")&&style.contains("html[data-modal] #page { display: none; }"),"print sets out the chapters, or the sheet that is open and nothing else");
 }
 #[test]
-fn the_page_is_laid_out_for_1000_px_and_says_so_below_that_without_a_narrow_layout() {
+fn the_page_has_no_narrow_layout_and_no_viewport_notice() {
     let html=render(&fixture());
-    assert!(html.contains("<p id=\"viewport-notice\" role=\"alert\">Minimum viewport width required: 1000px. Current viewport: <span id=\"viewport-width\">—</span>px.</p>"));
+    assert!(!html.contains("viewport-notice")&&!html.contains("Minimum viewport"),"no notice stands in for the page");
     let style=include_str!("style.css");
-    assert!(style.contains("@media screen and (width < 1000px) {")&&style.contains("body > :not(#viewport-notice) { display: none !important; }"),"under 1000 px the notice replaces the page");
     let script=include_str!("app.js");
-    assert!(script.contains("document.documentElement.clientWidth")&&script.contains("window.addEventListener('resize', updateViewportWidth);"),"the notice reports the current viewport width");
+    assert!(!script.contains("viewport-width")&&!style.contains("viewport-notice"),"nothing reports the viewport width");
     assert!(!style.contains("max-width:")||style.lines().filter(|line|line.trim_start().starts_with("@media")).all(|line|!line.contains("max-width")),"no narrow-screen media query remains");
     assert!(!html.contains("nav-toggle")&&!include_str!("app.js").contains("nav-toggle"),"there is no collapsible guide");
 }

@@ -7,6 +7,8 @@ use super::*;
 const COLLAPSING:&[&str]=&["<details","<summary","data-toggle","data-expand","class=\"more\""];
 
 fn assert_shown_whole(html:&str,what:&str) {
+    // A fight's move sentence is the one disclosure the report keeps: it opens the blow's calculation.
+    let html=&html.replace("<details class=\"hit\"","<div class=\"hit\"").replace("</summary>","</div>").replace("<summary>","<div>").replace("</details>","</div>");
     for marker in COLLAPSING {
         assert!(!html.contains(marker),"{what} carries `{marker}`: {}",html.find(marker).map(|at|&html[at.saturating_sub(120)..(at+200).min(html.len())]).unwrap_or_default());
     }
@@ -62,6 +64,9 @@ fn a_crime_ledger_is_shown_whole() {
 #[test]
 fn the_script_and_style_serve_no_dropdown() {
     let script=include_str!("../app.js");let style=include_str!("../style.css");
+    // Only a fight's move sentence opens in place; its script and style are the only mentions allowed.
+    let without=|text:&str,exempt:&str|text.lines().filter(|line|!line.contains(exempt)).collect::<Vec<_>>().join("\n");
+    let (script,style)=(&without(script,"details.hit"),&without(style,".hit"));
     for (what,text) in [("the script",script),("the style",style)] {
         for marker in ["details","HTMLDetailsElement","<summary"] {assert!(!text.contains(marker),"{what} still mentions `{marker}`");}
     }

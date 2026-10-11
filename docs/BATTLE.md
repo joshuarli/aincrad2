@@ -592,10 +592,8 @@ a gauge moved. A beat at or above `line-threshold` is told on its own line.
 - **Cause-closed beats.** An action's begin and resolve are one sentence, and a consequence
   the blow's wording already told (a part crippled, a status left, a death) is not told
   again. What follows more than `LINGER` ticks later is a moment of its own.
-- **Stretches of fighting.** Minor exchanges are told together while the stretch goes on
-  (`RUN_GAP`, `RUN_LENGTH`) as one sentence: how many landed, how many drew blood, who had
-  the better. A stretch needs `RUN_WORTH` exchanges and a wound, and `RUN_SPACING` sentences
-  must separate stretches. Its blows ride in the evidence of the next sentence told.
+- **Every move has its own line.** Minor exchanges are not grouped into stretches of fighting;
+  each move is a sentence of its own. Only one move that strikes several is told whole.
 - **Courage is the ledger's.** A deed the others saw is the news of its blow; its effect on
   witnesses' nerve is a chip. A deed is a sentence of its own only where it decided
   something: a rally or shaking word, a turn nobody foretold, a companion left, a leader's

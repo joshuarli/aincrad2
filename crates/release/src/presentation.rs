@@ -46,7 +46,7 @@ fn pattern(battle: &BattlePack, pattern: Pattern) -> Result<(), String> {
     Ok(())
 }
 
-const COMPOSED_KEYS: &[&str] = &["fight-shape", "exchange-run", "toll", "meanwhile", "held", "recall-saved-by", "recall-friend", "recall-maker", "recall-mender", "recall-scarred", "recall-wound", "recall-survivor"];
+const COMPOSED_KEYS: &[&str] = &["fight-shape", "toll", "meanwhile", "held", "recall-saved-by", "recall-friend", "recall-maker", "recall-mender", "recall-scarred", "recall-wound", "recall-survivor"];
 
 fn validate_narration(battle: &BattlePack, text: &NarrationPack) -> Result<(), String> {
     if text.weights.len() != KINDS || text.weights.iter().any(|weight| !(0..=1000).contains(weight)) || !(0..=1000).contains(&text.line_threshold) || !(0..=1000).contains(&text.promote_threshold) { return Err("narration weights/thresholds must cover all event kinds on the 0..=1000 scale".into()); }

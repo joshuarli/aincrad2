@@ -119,8 +119,6 @@ pub struct Narrator<'r, 'a> {
     called: Vec<(AbilityId, Option<SideId>, Option<ActorId>)>,
     /// While a move that struck several is worded: no pronoun can stand for one of them.
     crowd: bool,
-    /// How many sentences the telling had when the last stretch of fighting was told.
-    last_run: Option<usize>,
 }
 
 /// One wording, filled.
@@ -200,15 +198,6 @@ fn tells(text: &str, spans: &mut Vec<Span>, about: ActorId, mention: Mention) {
     if from < to { spans.insert(at, Span { range: from..to, mention }); }
 }
 
-/// Ticks between two minor exchanges beyond which they are not one stretch of fighting, and the
-/// most of them one sentence will gather.
-const RUN_GAP: u32 = 40;
-const RUN_LENGTH: usize = 40;
-/// Fewest exchanges that are told as a stretch of fighting.
-const RUN_WORTH: usize = 5;
-/// Sentences told between one stretch of fighting and the next: a fight that is all blows traded is not a list of them.
-const RUN_SPACING: usize = 6;
-
 /// Attempts to get away, by one person, from which they are told as one thing: that they were not let go.
 const HELD_WORTH: usize = 3;
 
@@ -227,7 +216,7 @@ const NUMBERS: [&str; 13] = ["no", "one", "two", "three", "four", "five", "six",
 
 impl<'r, 'a> Narrator<'r, 'a> {
     pub fn new(reading: &'r Reading<'a>, viewpoint: Viewpoint) -> Narrator<'r, 'a> {
-        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), recent_clauses: Vec::new(), said: HashMap::new(), stabilizations: HashMap::new(), said_private: HashMap::new(), recent_private: Vec::new(), recent_shapes: Vec::new(), recent_shapes_private: Vec::new(), beat: 0, counter: 0, reached: None, missed: None, stated: Vec::new(), called: Vec::new(), crowd: false, last_run: None, plural: std::cell::Cell::new(false), named_roles: std::cell::RefCell::new(Vec::new()) }
+        Narrator { reading, viewpoint, seed: reading.source.setup.seed, recent: Vec::new(), recent_verbs: Vec::new(), recent_clauses: Vec::new(), said: HashMap::new(), stabilizations: HashMap::new(), said_private: HashMap::new(), recent_private: Vec::new(), recent_shapes: Vec::new(), recent_shapes_private: Vec::new(), beat: 0, counter: 0, reached: None, missed: None, stated: Vec::new(), called: Vec::new(), crowd: false, plural: std::cell::Cell::new(false), named_roles: std::cell::RefCell::new(Vec::new()) }
     }
 
     /// Whether a technique has a name a telling owes it: anything that stands above a basic blow.
@@ -1110,52 +1099,6 @@ impl<'r, 'a> Narrator<'r, 'a> {
         else { Ending::Spared }
     }
 
-    /// Says a run of exchanges nobody needs blow by blow.
-    fn flush_run(&mut self, run: &mut Vec<u32>, carry: &mut Vec<EventId>, out: &mut Vec<Sentence>) {
-        if run.is_empty() { return; }
-        let reading = self.reading;
-        let source = reading.source;
-        let beats: Vec<&Beat> = run.iter().map(|id| &reading.beats[*id as usize]).collect();
-        run.clear();
-        let landed = |beat: &Beat| beat.features.degree.is_some_and(|degree| degree != Degree::Miss);
-        let evidence: Vec<EventId> = beats.iter().flat_map(|beat| beat.evidence.iter().copied()).collect();
-        let wounds = evidence.iter().filter_map(|id| source.log.get(*id)).filter(|event| matches!(event.kind, EventKind::WoundCreated { .. })).count();
-        // A couple of exchanges are not a stretch of fighting worth a sentence, and blows that opened nothing are all the ledger beside the next sentence has to say of them: they ride with it.
-        if beats.len() < RUN_WORTH || wounds == 0 || self.last_run.is_some_and(|told| out.len() < told + RUN_SPACING) {
-            carry.extend(evidence);
-            return;
-        }
-        let mut features = beats[0].features.clone();
-        features.count = u32::try_from(beats.len()).expect("exchange count fits the u32 event-identity envelope");
-        features.landed = beats.iter().filter(|beat| landed(beat)).count() as u16;
-        features.wounds = wounds as u16;
-        features.degree = Some(if features.landed == 0 { Degree::Miss } else { Degree::Hit });
-        // The fight in the run is between two sides: the first striker's, with whoever of it took
-        // part, and the other, with whoever of it did.
-        let first = features.actor.and_then(|actor| source.side(actor));
-        let mut ours: Vec<ActorId> = Vec::new();
-        let mut theirs: Vec<ActorId> = Vec::new();
-        for beat in &beats {
-            for actor in [beat.features.actor, beat.features.target].into_iter().flatten() {
-                let list = if source.side(actor) == first { &mut ours } else { &mut theirs };
-                if !list.contains(&actor) { list.push(actor); }
-            }
-        }
-        features.chorus = ours.iter().copied().filter(|actor| Some(*actor) != features.actor).collect();
-        features.rivals = theirs;
-        let (ours_landed, theirs_landed) = beats.iter().filter(|beat| landed(beat)).fold((0, 0), |(ours, theirs), beat| if beat.features.actor.and_then(|actor| source.side(actor)) == first { (ours + 1, theirs) } else { (ours, theirs + 1) });
-        features.mutual = ours_landed > 0 && theirs_landed > 0;
-        features.ahead = ours_landed > theirs_landed;
-        let (lead, id) = (beats[0].lead, beats[0].id);
-        // Runs draw from their own half of the beat's key space.
-        (self.beat, self.counter) = (id, 1 << 16);
-        let essential = evidence.iter().filter_map(|id| source.log.get(*id)).any(|event| matches!(event.kind, EventKind::WoundCreated { .. }));
-        let before = out.len();
-        if let Some((sentence, _)) = self.realize("exchange-run", &features, lead, Saying { beat: id, evidence, storylet: None, essential }) { out.push(sentence); self.last_run = Some(out.len()); }
-        // A run that could not be worded still counts: what it holds rides with the next sentence.
-        if out.len() == before { carry.extend(beats.iter().flat_map(|beat| beat.evidence.iter().copied())); }
-    }
-
     /// Whether a moment is one of the many minor exchanges of blows, which are told together.
     fn minor(&self, beat: &Beat) -> bool {
         beat.storylet.is_none() && matches!(beat.key, "attack-resolved" | "guard-resolved") && beat.significance < self.reading.source.text.line_threshold && !beat.features.finisher
@@ -1173,7 +1116,6 @@ impl<'r, 'a> Narrator<'r, 'a> {
                 }
             }
             Tier::Full => {
-                let mut run: Vec<u32> = Vec::new();
                 // Blows folded into no sentence of their own, which ride with the next sentence told.
                 let mut carry: Vec<EventId> = Vec::new();
                 // Who took heart or lost it in the deed told last, when the sentence just before was a deed.
@@ -1239,13 +1181,8 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     if morale.is_some() && morale == last_morale { if omniscient { carry.extend(beat.evidence.iter().copied()); } continue; }
                     // A move of several blows is told whole, where its first blow stands.
                     if let Some(first) = beat.sweep {
-                        if first == beat.id { self.flush_run(&mut run, &mut carry, &mut sentences); self.sweep_sentences(beat, text.line_threshold, &mut sentences); }
-                    } else if self.minor(beat) {
-                        // Exchanges that decided nothing are told together while the same stretch of fighting goes on.
-                        if run.last().is_some_and(|last| beat.span.0.saturating_sub(reading.beats[*last as usize].span.1) > RUN_GAP || run.len() >= RUN_LENGTH) { self.flush_run(&mut run, &mut carry, &mut sentences); }
-                        run.push(beat.id);
-                    } else if beat.significance >= text.line_threshold {
-                        self.flush_run(&mut run, &mut carry, &mut sentences);
+                        if first == beat.id { self.sweep_sentences(beat, text.line_threshold, &mut sentences); }
+                    } else if beat.significance >= text.line_threshold || self.minor(beat) {
                         if beat.key == "battle-ended" { self.recall(beat, false, &mut sentences); }
                         // A closing line that only says the dead are dead says nothing new where nothing but creatures held the
                         // field, and where the side that died was one combatant, whose fall has a sentence of its own.
@@ -1258,13 +1195,12 @@ impl<'r, 'a> Narrator<'r, 'a> {
                     }
                     if sentences.len() > before { last_morale = morale; minor_stories.extend(cast); }
                     // A moment with weight that no wording told (the morale a rally moved, when the rally has its own line) rides with what follows.
-                    else if omniscient && beat.sweep.is_none() && beat.significance >= text.line_threshold && run.is_empty() { carry.extend(beat.evidence.iter().copied()); }
+                    else if omniscient && beat.sweep.is_none() && beat.significance >= text.line_threshold { carry.extend(beat.evidence.iter().copied()); }
                     // A deed that decided nothing is the news of the blow it came with, so it rides with what is told next.
                     else if omniscient && beat.key == "deed" && beat.storylet.is_none() && beat.significance < text.line_threshold { carry.extend(beat.evidence.iter().copied()); }
                     // What was folded rides with the first sentence told after it.
                     if sentences.len() > before && !carry.is_empty() { let first = &mut sentences[before]; first.evidence.append(&mut carry); }
                 }
-                self.flush_run(&mut run, &mut carry, &mut sentences);
                 if !carry.is_empty() && let Some(last) = sentences.last_mut() { last.evidence.append(&mut carry); }
                 // An interruption or a dropped weapon that a storylet tells (it was read coming, recognized, or a disarming) is told once, as that.
                 let interrupted = [text.key("action-interrupted"), text.key("item-dropped")];
@@ -1347,7 +1283,7 @@ impl<'r, 'a> Narrator<'r, 'a> {
 }
 
 impl<'a> Clone for Narrator<'_, 'a> {
-    fn clone(&self) -> Self { Narrator { reading: self.reading, viewpoint: self.viewpoint, seed: self.seed, recent: self.recent.clone(), recent_verbs: self.recent_verbs.clone(), recent_clauses: self.recent_clauses.clone(), said: self.said.clone(), stabilizations: self.stabilizations.clone(), said_private: self.said_private.clone(), recent_private: self.recent_private.clone(), recent_shapes: self.recent_shapes.clone(), recent_shapes_private: self.recent_shapes_private.clone(), beat: self.beat, counter: self.counter, reached: self.reached.clone(), missed: self.missed.clone(), stated: self.stated.clone(), called: self.called.clone(), crowd: self.crowd, last_run: self.last_run, plural: self.plural.clone(), named_roles: self.named_roles.clone() } }
+    fn clone(&self) -> Self { Narrator { reading: self.reading, viewpoint: self.viewpoint, seed: self.seed, recent: self.recent.clone(), recent_verbs: self.recent_verbs.clone(), recent_clauses: self.recent_clauses.clone(), said: self.said.clone(), stabilizations: self.stabilizations.clone(), said_private: self.said_private.clone(), recent_private: self.recent_private.clone(), recent_shapes: self.recent_shapes.clone(), recent_shapes_private: self.recent_shapes_private.clone(), beat: self.beat, counter: self.counter, reached: self.reached.clone(), missed: self.missed.clone(), stated: self.stated.clone(), called: self.called.clone(), crowd: self.crowd, plural: self.plural.clone(), named_roles: self.named_roles.clone() } }
 }
 
 /// Narrates a battle at one tier from one viewpoint.

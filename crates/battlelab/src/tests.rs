@@ -236,9 +236,8 @@ fn the_battle_sheet_has_one_article_no_tier_switches_and_strikes_that_carry_thei
     // The headline is the fight's, placed above its sheet by the report, so the sheet itself tells none.
     assert!(!sheet.contains("data-tier-text=\"headline\""), "the sheet leaves the headline to the fight");
     assert!(!a2_battle_text::sheet::headline_with_templates(&reading, Viewpoint::Omniscient, &a2_battle_text::Plain, a2_battle_text::sheet::built_in()).is_empty(), "the fight has a headline");
-    // A strike carries its recorded calculation under it; nothing is computed in the page.
-    assert!(!sheet.contains("<details") && !sheet.contains("<summary") && !sheet.contains("data-toggle"), "a fight's blows and calculations are shown whole, behind no control");
-    let strikes = sheet.matches("<div class=\"hit\"").count();
+    // A strike carries its recorded calculation behind its sentence, which opens on a click; nothing is computed in the page.
+    let strikes = sheet.matches("<details class=\"hit\"").count();
     assert!(strikes > 0 && strikes == sheet.matches("<div class=\"calc\">").count());
     assert!(sheet.contains("data-stage=\"margin\"") && sheet.contains("data-stage=\"location\"") && sheet.contains("data-stage=\"damage\""));
     assert_eq!(sheet.matches("<ol class=\"steps\">").count(), 1, "the blow by blow is one list, each step placed by when it happened");
@@ -312,8 +311,7 @@ fn a_blow_is_one_sentence_that_names_its_technique_says_how_it_came_out_and_what
                     continue;
                 };
                 // The blow is told by one sentence, which quotes the figure it took when it tells that blow alone, and quotes the right one.
-                let telling: Vec<_> = full.sentences.iter().filter(|sentence| sentence.storylet.is_none() && lab.text.key("exchange-run") != Some(sentence.key) && sentence.evidence.contains(&event.id) && reading.beats[sentence.beat as usize].evidence.contains(&event.id)).collect();
-                // A minor exchange is told together with the others of its stretch, in a sentence with a count.
+                let telling: Vec<_> = full.sentences.iter().filter(|sentence| sentence.storylet.is_none() && sentence.evidence.contains(&event.id) && reading.beats[sentence.beat as usize].evidence.contains(&event.id)).collect();
                 if telling.is_empty() {
                     assert!(full.sentences.iter().any(|sentence| sentence.evidence.contains(&event.id)), "{label}: blow #{} is told by no sentence", event.id.0);
                     continue;

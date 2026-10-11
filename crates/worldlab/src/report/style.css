@@ -1014,7 +1014,10 @@ path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin
 .steps > li { position: relative; border-bottom: 1px solid var(--line); }
 .steps > li::before { content: ""; position: absolute; inset: 1.05rem auto auto -1.24rem; width: .38rem; height: .38rem; border: 1px solid color-mix(in srgb, var(--c-battle) 55%, var(--line)); border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 2px var(--surface); }
 .steps > li + li { margin-block-start: var(--tick-space, 0px); }
-.hit > .beat-head, .beat { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); row-gap: var(--space-1); align-items: baseline; padding: var(--space-2) var(--space-2); border-radius: var(--radius-1); }
+.hit > summary, .beat { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); row-gap: var(--space-1); align-items: baseline; padding: var(--space-2) var(--space-2); border-radius: var(--radius-1); }
+.hit > summary:hover, .hit[open] > summary { background: var(--sunken); }
+.hit > summary { list-style: none; cursor: pointer; }
+.hit > summary::-webkit-details-marker { display: none; }
 .hit .line, .beat .line { font-size: var(--text-sm); }
 .dmg { --tone: var(--bad); font: 700 var(--text-md) / 1 var(--font-serif); color: var(--tone); font-variant-numeric: tabular-nums; text-align: right; }
 .hit[data-direction="dealt"] .dmg { --tone: var(--good); }
@@ -1534,13 +1537,7 @@ main > section > h3 { margin-top: var(--space-5); }
 .search-kind { padding: 0 .7em; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-muted); font: 600 var(--text-xs) / 1.9 var(--font-serif); cursor: pointer; }
 .search-kind[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); }
 
-/* ── Narrow viewports: the page is laid out for 1000 px and wider and says so below that ── */
-/* The notice stands in for the page on a screen narrower than the layout assumes; print is unaffected. */
-#viewport-notice { display: none; }
-@media screen and (width < 1000px) {
-    body > :not(#viewport-notice) { display: none !important; }
-    #viewport-notice { display: grid; min-height: 100vh; place-items: center; padding: var(--space-6); text-align: center; font: 600 var(--text-md) / 1.5 var(--font-serif); }
-}
+/* The report is styled for viewports of 1200 px and wider only; there is no mobile or narrow-screen styling. */
 
 /* ── Print: the chapters of the tab in view, or the sheet that is open, set out in full ── */
 @media print {

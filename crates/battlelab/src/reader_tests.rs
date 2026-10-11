@@ -152,30 +152,6 @@ fn a_turn_is_told_only_of_a_fight_that_had_a_course_to_turn() {
 }
 
 #[test]
-fn a_run_of_blows_that_all_drew_blood_says_all_and_never_a_number_equal_to_the_blows() {
-    let lab = lab();
-    const NUMBERS: [&str; 13] = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
-    let word_before = |text: &str, marker: &str| -> Option<String> {
-        let lower = text.to_lowercase();
-        let at = lower.find(marker)?;
-        lower[..at].rsplit(' ').next().map(str::to_owned)
-    };
-    let (mut all, mut runs) = (0, 0);
-    for scenario in ["duel-mirror", "party-vs-kobolds", "party-3v3-wolves", "floor1-ruin-kobold-trooper-pair"] {
-        read(&lab, scenario, 1..=40, |seed, _, full, _, _| {
-            for sentence in full.sentences.iter().filter(|sentence| key(&lab, sentence) == "exchange-run") {
-                runs += 1;
-                all += usize::from(sentence.text.contains("all"));
-                let blows = word_before(&sentence.text, " blows").filter(|word| NUMBERS.contains(&word.as_str()));
-                let drew = [" of the blows", " drawing blood", " drew blood"].iter().find_map(|marker| word_before(&sentence.text, marker)).filter(|word| NUMBERS.contains(&word.as_str()));
-                if let (Some(blows), Some(drew)) = (blows, drew) { assert_ne!(blows, drew, "{scenario} seed {seed}: {}", sentence.text); }
-            }
-        });
-    }
-    assert!(runs > 20 && all > 0, "{runs} runs, {all} in which every blow drew blood");
-}
-
-#[test]
 fn nobody_calls_out_advice_to_a_line_of_one() {
     let lab = lab();
     let mut said_in_company = 0;

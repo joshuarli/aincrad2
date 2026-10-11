@@ -405,7 +405,7 @@ pub fn roles(key: &str) -> &'static [(&'static str, Role)] {
     const T: Role = Role::Target;
     const O: Role = Role::Other;
     match key {
-        "attack-resolved" | "exchange-run" | "damage-applied" | "wound-created" | "part-destroyed" | "part-severed" | "dealt" | "left" | "spent" | "sweep" | "sweep-struck" => &[("attacker", A), ("actor", A), ("victim", T), ("target", T)],
+        "attack-resolved" | "damage-applied" | "wound-created" | "part-destroyed" | "part-severed" | "dealt" | "left" | "spent" | "sweep" | "sweep-struck" => &[("attacker", A), ("actor", A), ("victim", T), ("target", T)],
         "guard-resolved" => &[("defender", A), ("actor", A), ("attacker", T), ("target", T)],
         "switched" | "covered" | "deed" | "action-started" | "action-resolved" | "action-launched" | "reacted" | "speech-act" | "engaged" | "disengaged" | "mercy-shown" => &[("actor", A), ("target", T)],
         "action-intent-observed" => &[("observer", A), ("actor", A), ("source", T), ("target", T)],
@@ -454,7 +454,7 @@ pub fn offered(key: &str, hole: Hole) -> bool {
         Hole::HurtParts => key == "entered-hurt",
         Hole::Prosthetic => key == "entered-hurt",
         Hole::Heartened | Hole::Unnerved => key == "deed",
-        Hole::Rivals | Hole::Wounds => key == "exchange-run",
+        Hole::Rivals | Hole::Wounds => false,
         Hole::FirstSide | Hole::SecondSide => matches!(key, "battle-started" | "battle-ended" | "fight-shape" | "opening"),
         Hole::Fallen => matches!(key, "battle-ended" | "fight-shape" | "outcome"),
         Hole::Outcome => matches!(key, "battle-ended" | "fight-shape"),
@@ -474,7 +474,7 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
         // Harm can come from nobody in particular (a bleed, a fall): only the one harmed is certain.
         ("damage-applied" | "wound-created" | "part-destroyed" | "part-severed", role) => role == Role::Target,
         (_, Role::Actor) => true,
-        ("defeat-reported" | "switched" | "covered" | "deed" | "attack-resolved" | "sweep-struck" | "dealt" | "left" | "spent" | "exchange-run" | "guard-resolved" | "intercepted" | "mercy-shown" | "caught" | "surrender-refused" | "stabilized" | "treated" | "tempo-granted" | "engaged" | "disengaged" | "reacted", Role::Target) => true,
+        ("defeat-reported" | "switched" | "covered" | "deed" | "attack-resolved" | "sweep-struck" | "dealt" | "left" | "spent" | "guard-resolved" | "intercepted" | "mercy-shown" | "caught" | "surrender-refused" | "stabilized" | "treated" | "tempo-granted" | "engaged" | "disengaged" | "reacted", Role::Target) => true,
         ("intercepted", Role::Other) => true,
         ("recall-friend" | "recall-saved-by", Role::Target) => true,
         _ => false,
@@ -489,7 +489,7 @@ pub fn guaranteed(key: &str, hole: Hole) -> bool {
         Hole::Amount | Hole::Channel => key == "dealt",
         // What a clause is for is owed to it, never guaranteed: the narrator picks the wording that says exactly what there is to say.
         Hole::Damage | Hole::Degree | Hole::Ward | Hole::States | Hole::Reached | Hole::Missed => false,
-        Hole::Count => matches!(key, "exchange-run" | "toll" | "meanwhile" | "held"),
+        Hole::Count => matches!(key, "toll" | "meanwhile" | "held"),
         Hole::Parties => true,
         // A stalemate has no winners, so not even the ending can count on them.
         Hole::Winners | Hole::Losers => false,

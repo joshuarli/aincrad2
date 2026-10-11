@@ -33,14 +33,6 @@ function holdStartupCommands() {
 }
 const replayStartupCommands = holdStartupCommands();
 
-// Keep the narrow-screen notice in step with the layout viewport as the window changes size.
-const viewportWidth = document.getElementById('viewport-width');
-function updateViewportWidth() {
-    viewportWidth.textContent = String(document.documentElement.clientWidth);
-}
-updateViewportWidth();
-window.addEventListener('resize', updateViewportWidth);
-
 // Expand shared report fragments, then add the explanations, sheets and tabs.
 // The report and this code are self-contained; nothing fetches or computes history.
 function expandFragments() {
@@ -349,8 +341,6 @@ function buildModal(key) {
     if (entry.dataset.only === 'tip') dialog.querySelector('.modal-body').append(tipLine('lede', entry.dataset.tip));
     if (entry.dataset.icon) dialog.querySelector('.modal-head').insertAdjacentHTML('afterbegin', iconHtml(entry.dataset.icon));
     dress(dialog, currentTab);
-    // The calculations of a fight's blows carry their references as markers until the sheet is built.
-    for (const told of dialog.querySelectorAll('[data-battle-sheet]')) hydrateDeferredReferences(told);
     // A sheet that uses the marks of the page carries their key at its foot.
     const legend = document.querySelector('.start .key');
     if (legend && dialog.querySelector('.ref[data-kind="player"], a.why, .chip')) dialog.querySelector('.modal-body').append(legend.cloneNode(true));
@@ -604,6 +594,10 @@ document.addEventListener('click', event => {
     // The close button, or a click on the dimmed surround outside the dialog.
     if (event.target.closest('.modal-close') || event.target.classList.contains('modal-layer')) closeTop();
 });
+document.addEventListener('toggle', event => {
+    const hit = event.target;
+    if (hit instanceof HTMLDetailsElement && hit.open && hit.matches('[data-battle-sheet] details.hit')) hydrateDeferredReferences(hit);
+}, true);
 document.addEventListener('keydown', event => {
     if (event.defaultPrevented || event.isComposing) return;
     const typing = event.target.closest?.('input, textarea, select, [contenteditable]:not([contenteditable="false"])');
