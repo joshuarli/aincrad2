@@ -2545,48 +2545,43 @@ fn by_default_every_listed_person_has_the_full_sheet_however_large_the_world() {
     }
 }
 #[test]
-fn a_thing_and_a_creature_with_a_recipe_carry_their_picture_and_the_page_draws_it_once() {
-    use a2_content::codex::{MaterialDef,Recipe,ShapeDef};
+fn a_thing_and_a_creature_with_a_picture_carry_it_and_the_page_holds_it_once() {
+    use a2_content::codex::IconImage;
     let mut saved=fixture();
     let item=saved.content.items.iter().find(|item|item.kind==a2_content::ItemKind::Armor).unwrap().id;
+    let bare=saved.content.items.iter().find(|other|other.kind==a2_content::ItemKind::Armor&&other.id!=item).unwrap().id;
     let monster=saved.content.monsters[0].id;
     let icons=&mut saved.codex.lore.icons;
-    icons.ink=[58,46,38];icons.plate=[239,230,210];
-    icons.materials=vec![MaterialDef {name:"oak".into(),base:[134,98,62],shade:[116,86,56],light:[163,135,103]}];
-    icons.shapes=vec![ShapeDef {name:"box".into(),view:240,slots:1,markup:"<path class=\"a\" d=\"M30 30L60 30L60 60Z\"/>".into()}];
-    let recipe=Recipe {shape:0,slots:[Some(0),None,None]};
-    icons.items.push((item,recipe));icons.creatures.push((monster,recipe));
+    icons.images=vec![IconImage {webp:b"RIFF\0\0\0\0WEBPVP8X".to_vec()}];
+    icons.items.push((item,0));icons.creatures.push((monster,0));
     let ctx=context(&saved);
-    ctx.mention(Ref::Kind(item));ctx.mention(Ref::Kind(item));ctx.mention(Ref::Monster(monster));
+    ctx.mention(Ref::Kind(item));ctx.mention(Ref::Kind(item));ctx.mention(Ref::Monster(monster));ctx.mention(Ref::Kind(bare));
     let library=ctx.library();
-    let named:Vec<&str>=library.split("<template data-sheet=\"").skip(1).filter(|entry|entry.split('>').next().unwrap().contains("data-icon=\"box 1 0 0\"")).map(|entry|entry.split('"').next().unwrap()).collect();
-    // The item, the piece it is in a fight, and the creature each name their picture.
-    assert!(named.contains(&Ref::Kind(item).key().as_str())&&named.contains(&Ref::Monster(monster).key().as_str())&&named.len()==3,"an item's entry, its fight counterpart's and a creature's each name their picture: {named:?}");
+    let named:Vec<&str>=library.split("<template data-sheet=\"").skip(1).filter(|entry|entry.split('>').next().unwrap().contains("data-icon=\"0\"")).map(|entry|entry.split('"').next().unwrap()).collect();
+    // The item, the piece it is in a fight, and the creature each name their picture; a thing with no file names none.
+    assert!(named.contains(&Ref::Kind(item).key().as_str())&&named.contains(&Ref::Monster(monster).key().as_str())&&!named.contains(&Ref::Kind(bare).key().as_str())&&named.len()==3,"an item's entry, its fight counterpart's and a creature's each name their picture: {named:?}");
     let used=ctx.icons.take();
-    assert_eq!(used.len(),1,"two entries of one recipe are one rule");
-    let defs=super::icons::defs(ctx.assets,&saved.codex.lore.icons,&used);
-    assert_eq!(defs.matches("<symbol id=\"i-box\" viewBox=\"0 0 240 240\">").count(),1);
-    assert!(defs.contains("[data-i=\"box 1 0 0\"]{--a:#86623e;--a-shade:#745638;--a-light:#a38767;}"),"{defs}");
-    assert!(defs.contains("--ic-plate:#efe6d2"));
-    assert_eq!(super::icons::defs(ctx.assets,&saved.codex.lore.icons,&Default::default()),"","a pack with no pictures adds nothing to the page");
+    assert_eq!(used.len(),1,"two entries of one image are one table row");
+    let table=super::icons::table(&saved.codex.lore.icons,&used);
+    assert_eq!(table.matches("data:image/webp;base64,").count(),1,"{table}");
+    assert!(table.contains("\"0\":\"data:image/webp;base64,UklGRgAAAABXRUJQVlA4WA==\""),"{table}");
+    assert_eq!(super::icons::table(&saved.codex.lore.icons,&Default::default()),"","a page that uses no pictures carries no table");
 }
 #[test]
 fn a_battle_piece_that_is_a_world_item_names_the_items_picture_wherever_it_is_linked() {
-    use a2_content::codex::{MaterialDef,Recipe,ShapeDef};
+    use a2_content::codex::IconImage;
     use a2_analysis::told::Rule;
     let mut saved=fixture();
     // The fight's "in hand" and "worn" links name the battle piece, which is the world item mirrored by it.
     let (kind,equipment)=saved.world.links.equipment.iter().enumerate().find_map(|(index,mirrored)|mirrored.map(|equipment|(a2_base::ids::ItemKindId(index as u16),equipment))).expect("the fight rules mirror a world item");
     let icons=&mut saved.codex.lore.icons;
-    icons.ink=[58,46,38];icons.plate=[239,230,210];
-    icons.materials=vec![MaterialDef {name:"oak".into(),base:[134,98,62],shade:[116,86,56],light:[163,135,103]}];
-    icons.shapes=vec![ShapeDef {name:"box".into(),view:240,slots:1,markup:"<path class=\"a\" d=\"M30 30L60 30L60 60Z\"/>".into()}];
-    icons.items.push((kind,Recipe {shape:0,slots:[Some(0),None,None]}));
+    icons.images=vec![IconImage {webp:b"RIFF\0\0\0\0WEBPVP8X".to_vec()}];
+    icons.items.push((kind,0));
     let ctx=context(&saved);ctx.mention(Term::Rule(Rule::Equipment(equipment)));
     let library=ctx.library();
     let key=Ref::Term(Term::Rule(Rule::Equipment(equipment))).key();
     let head=library.split(&format!("data-sheet=\"{key}\"")).nth(1).expect("the term's entry is in the library").split('>').next().unwrap();
-    assert!(head.contains("data-icon=\"box 1 0 0\""),"a term for a world item names its picture: {head}");
+    assert!(head.contains("data-icon=\"0\""),"a term for a world item names its picture: {head}");
 }
 
 #[test]

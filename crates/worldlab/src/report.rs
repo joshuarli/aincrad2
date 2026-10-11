@@ -634,7 +634,7 @@ fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
 struct Page {
     key:String,label:(String,String),last:bool,
     /// Whether the page opens on this tab: the floor the run was on when it stopped, and the world when no floor is unfinished.
-    home:bool,guide:String,story:String,entries:BTreeMap<String,Template>,icons:BTreeSet<icons::Used>,
+    home:bool,guide:String,story:String,entries:BTreeMap<String,Template>,icons:BTreeSet<u16>,
     /// The moment the page stands at, said as the note a sheet carries when this page's body is the one kept for its key.
     asof:String,
 }
@@ -767,7 +767,7 @@ fn document(saved:&SavedRun,pages:Vec<Page>,assets:&Assets,timings:&mut RenderTi
     let library=library(&pages,assets);
     timings.library+=phase.elapsed();
     let phase=RenderClock::start();
-    let icons=icons::defs(assets,&saved.codex.lore.icons,&pages.iter().flat_map(|page|page.icons.iter().copied()).collect());
+    let icons=icons::table(&saved.codex.lore.icons,&pages.iter().flat_map(|page|page.icons.iter().copied()).collect());
     let out=assets.render("document.html",context! {
         seed=>saved.meta.seed,
         style=>html(assets.style.as_str()),

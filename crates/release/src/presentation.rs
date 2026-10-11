@@ -5,7 +5,7 @@ use a2_battle::record::EVENT_KEYS;
 use a2_battle_text::pack::*;
 use a2_battle_text::storylet::{Pattern, Require, RoleSource, MAX_ROLES, anchor_slots};
 use a2_content::Content;
-use a2_content::codex::{CodexPack, Eaten, Recipe};
+use a2_content::codex::{CodexPack, Eaten};
 use a2_content::telling::TellingPack;
 use a2_story::StoryPack;
 
@@ -180,22 +180,11 @@ fn validate_codex(world: &Content, codex: &CodexPack) -> Result<(), String> {
         }
     }
     let icons = &lore.icons;
-    if icons.shapes.len() > usize::from(u16::MAX) + 1 || icons.materials.len() > usize::from(u16::MAX) + 1 || lore.fodder.len() > usize::from(u16::MAX) + 1 { return Err("codex tables exceed u16 identity space".into()); }
-    unique("codex icon materials", icons.materials.iter().map(|def| def.name.as_str()))?;
-    unique("codex icon shapes", icons.shapes.iter().map(|def| def.name.as_str()))?;
-    for shape in &icons.shapes { if shape.view == 0 || shape.slots & !7 != 0 || shape.markup.is_empty() { return Err("codex icon shape has invalid view, slots or empty markup".into()); } }
+    if icons.images.len() > usize::from(u16::MAX) + 1 || lore.fodder.len() > usize::from(u16::MAX) + 1 { return Err("codex tables exceed u16 identity space".into()); }
+    for image in &icons.images { if !(image.webp.len() > 12 && image.webp.starts_with(b"RIFF") && &image.webp[8..12] == b"WEBP") { return Err("codex icon image is not a WebP file".into()); } }
     sorted_ids("codex item icons", icons.items.iter().map(|(id,_)| id.index()), world.items.len())?;
     sorted_ids("codex creature icons", icons.creatures.iter().map(|(id,_)| id.index()), world.monsters.len())?;
-    for recipe in icons.items.iter().map(|(_,recipe)| recipe).chain(icons.creatures.iter().map(|(_,recipe)| recipe)) { validate_recipe(recipe, icons)?; }
-    Ok(())
-}
-fn validate_recipe(recipe: &Recipe, icons: &a2_content::codex::Icons) -> Result<(), String> {
-    index("codex icon shape", usize::from(recipe.shape), icons.shapes.len())?;
-    let shape = &icons.shapes[usize::from(recipe.shape)];
-    for (at, material) in recipe.slots.iter().enumerate() {
-        if material.is_some() != (shape.slots & (1 << at) != 0) { return Err("codex icon material slots do not match shape".into()); }
-        if let Some(id) = material { index("codex icon material", usize::from(*id), icons.materials.len())?; }
-    }
+    for image in icons.items.iter().map(|(_,image)| *image).chain(icons.creatures.iter().map(|(_,image)| *image)) { index("codex icon image", usize::from(image), icons.images.len())?; }
     Ok(())
 }
 
@@ -229,7 +218,7 @@ fn validate_telling(world: &Content, telling: &TellingPack) -> Result<(), String
 mod tests {
     use super::*;
     use a2_base::ids::{ItemKindId, MonsterId};
-    use a2_content::codex::{CreatureLore, Icons, Lore, ShapeDef};
+    use a2_content::codex::{CreatureLore, IconImage, Icons, Lore};
 
     #[test]
     fn pack_relationships_and_story_rebuild_are_checked() {
@@ -264,10 +253,12 @@ mod tests {
         validate_codex(&world, &codex).unwrap();
         codex.lore.creatures[0].eats.push(Eaten::Creature(MonsterId(0)));
         assert!(validate_codex(&world, &codex).unwrap_err().contains("eats itself"));
-        let icons = Icons { shapes: vec![ShapeDef { name: "shape".into(), view: 16, slots: 1, markup: "<path/>".into() }], ..Icons::default() };
-        assert!(validate_recipe(&Recipe { shape: 0, slots: [None;3] }, &icons).unwrap_err().contains("slots"));
-        assert!(validate_recipe(&Recipe { shape: 0, slots: [Some(0),None,None] }, &icons).unwrap_err().contains("material"));
-        assert!(validate_recipe(&Recipe { shape: 1, slots: [None;3] }, &icons).unwrap_err().contains("shape"));
+        codex.lore.creatures.clear();
+        codex.lore.icons = Icons { images: vec![IconImage { webp: b"not an image".to_vec() }], ..Icons::default() };
+        assert!(validate_codex(&world, &codex).unwrap_err().contains("not a WebP"));
+        codex.lore.icons.images[0].webp = b"RIFF\0\0\0\0WEBPVP8X".to_vec();
+        codex.lore.icons.items.push((ItemKindId(0), 1));
+        assert!(validate_codex(&world, &codex).unwrap_err().contains("codex item icons"));
     }
 
     #[test]

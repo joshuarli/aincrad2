@@ -8,7 +8,7 @@
 use a2_base::ids::{ItemKindId, LocationId, MonsterId};
 use serde::{Deserialize, Serialize};
 
-pub const CODEX_FORMAT: u32 = 3;
+pub const CODEX_FORMAT: u32 = 4;
 const CODEX_MAGIC: [u8; 4] = *b"A2CX";
 
 /// Something a creature eats that the world pack has no entry for: a grass, a reed bed,
@@ -33,35 +33,37 @@ pub enum Eaten {
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct CreatureLore { pub monster: MonsterId, pub says: String, pub sign: Option<String>, pub eats: Vec<Eaten>, pub eats_nothing: bool }
 
-/// A colour as red, green and blue.
-pub type Rgb = [u8; 3];
-
-/// One substance, in three tones: its base, a shade for the side away from the light and a
-/// light for the side toward it. Every icon of the castle draws from the same few.
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct MaterialDef { pub name: String, pub base: Rgb, pub shade: Rgb, pub light: Rgb }
-
-/// A drawing with no colours of its own. `markup` is the file's paths, which carry a class
-/// naming the slot (`a`, `b` or `c`) and tone they take; `slots` has a bit set for each slot
-/// the drawing uses (1 for `a`, 2 for `b`, 4 for `c`); `view` is the side of its square grid.
-#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct ShapeDef { pub name: String, pub view: u16, pub slots: u8, pub markup: String }
-
-/// A shape in materials: `shape` indexes [`Icons::shapes`] and each slot the shape uses
-/// indexes [`Icons::materials`].
-#[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Recipe { pub shape: u16, pub slots: [Option<u16>; 3] }
-
-/// The small pictures of things and creatures: a shape and materials for each, and the
-/// ink and plate they are all drawn on. Lists are in ascending id order.
+/// The small pictures of things and creatures: static WebP files, each held once however
+/// many things share it. `items` and `creatures` list, in ascending id order, the things
+/// that have a picture and the index into `images` of theirs; a thing with no file has none.
+/// `images` is in the order the lists first use them.
 #[derive(Clone, Default, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Icons {
-    pub ink: Rgb,
-    pub plate: Rgb,
-    pub materials: Vec<MaterialDef>,
-    pub shapes: Vec<ShapeDef>,
-    pub items: Vec<(ItemKindId, Recipe)>,
-    pub creatures: Vec<(MonsterId, Recipe)>,
+    pub images: Vec<IconImage>,
+    pub items: Vec<(ItemKindId, u16)>,
+    pub creatures: Vec<(MonsterId, u16)>,
+}
+
+/// One WebP file. The bytes are written as a byte string, not a list of numbers, so that
+/// decoding charges them to the byte budget and not to the item budget.
+#[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
+pub struct IconImage { #[serde(with = "byte_string")] pub webp: Vec<u8> }
+
+mod byte_string {
+    use serde::{Deserializer, Serializer, de};
+
+    pub fn serialize<S: Serializer>(bytes: &[u8], serializer: S) -> Result<S::Ok, S::Error> { serializer.serialize_bytes(bytes) }
+
+    pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<Vec<u8>, D::Error> {
+        struct Bytes;
+        impl de::Visitor<'_> for Bytes {
+            type Value = Vec<u8>;
+            fn expecting(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result { f.write_str("a byte string") }
+            fn visit_bytes<E: de::Error>(self, value: &[u8]) -> Result<Vec<u8>, E> { Ok(value.to_vec()) }
+            fn visit_byte_buf<E: de::Error>(self, value: Vec<u8>) -> Result<Vec<u8>, E> { Ok(value) }
+        }
+        deserializer.deserialize_byte_buf(Bytes)
+    }
 }
 
 /// Each list is in ascending id order and holds an id at most once; `fodder` is in
@@ -153,11 +155,13 @@ impl CodexPack {
         self.lore.creatures.binary_search_by_key(&monster, |lore| lore.monster).ok().map(|at| &self.lore.creatures[at])
     }
 
-    pub fn item_icon(&self, item: ItemKindId) -> Option<Recipe> {
+    /// The index into [`Icons::images`] of an item's picture.
+    pub fn item_icon(&self, item: ItemKindId) -> Option<u16> {
         self.lore.icons.items.binary_search_by_key(&item, |(id, _)| *id).ok().map(|at| self.lore.icons.items[at].1)
     }
 
-    pub fn creature_icon(&self, monster: MonsterId) -> Option<Recipe> {
+    /// The index into [`Icons::images`] of a creature's picture.
+    pub fn creature_icon(&self, monster: MonsterId) -> Option<u16> {
         self.lore.icons.creatures.binary_search_by_key(&monster, |(id, _)| *id).ok().map(|at| self.lore.icons.creatures[at].1)
     }
 

@@ -292,7 +292,7 @@ impl<'a> Ctx<'a> {
     }
     /// The picture of the world item a battle piece or draught is in a fight. A piece with no
     /// world counterpart, such as a creature's natural weapon, has none.
-    fn term_icon(&self,term:Term)->Option<a2_content::codex::Recipe> {
+    fn term_icon(&self,term:Term)->Option<u16> {
         let links=&self.saved.world.links;
         let kind=match term {
             Term::Rule(Rule::Equipment(id))=>links.equipment.iter().position(|mirrored|*mirrored==Some(id)),

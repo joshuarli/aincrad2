@@ -21,8 +21,8 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 use a2_content::Content;
-use a2_content::codex::{CodexPack, CreatureLore, Eaten, FodderDef, Icons, Lore, MaterialDef, Recipe};
-use crate::{Error, Result, icons, source::{self, Facet, SourceNode, check_fields, children, string}};
+use a2_content::codex::{CodexPack, CreatureLore, Eaten, FodderDef, IconImage, Icons, Lore};
+use crate::{Error, Result, source::{self, Facet, SourceNode, check_fields, children, string}};
 
 /// Compiles the codex half of a content tree against the world pack compiled from the
 /// same tree. Every name must be one the world pack declares, or fodder the codex declares, a
@@ -48,24 +48,9 @@ pub fn compile(tree: &Path, world: &Content) -> Result<CodexPack> {
         lore.fodder.push(FodderDef { name: name.to_owned(), says });
     }
 
-    let mut icons = Icons { shapes: icons::read_shapes(tree)?, ..Icons::default() };
-    let (mut ink, mut plate) = (None, None);
     for source in &nodes {
         match source.category() {
-            "fodder" | "icon" => {}
-            "ink" | "plate" => {
-                check_fields(source, &source.node, &[], &[])?;
-                let colour = string(&source.node, 0).and_then(icons::hex).ok_or_else(|| source.error(format!("{} is a colour written #rrggbb", source.category())))?;
-                let slot = if source.category() == "ink" { &mut ink } else { &mut plate };
-                if slot.replace(colour).is_some() { return Err(source.error(format!("{} is declared once", source.category()))); }
-            }
-            "material" => {
-                check_fields(source, &source.node, &[], &["base", "shade", "light"])?;
-                let name = source.name()?;
-                if icons.materials.iter().any(|known| known.name == name) { return Err(source.error(format!("material {name} is declared twice"))); }
-                let tone = |property: &str| source.node.prop(property).and_then(|value| value.as_string()).and_then(icons::hex).ok_or_else(|| source.error(format!("material {name} has {property}=\"#rrggbb\"")));
-                icons.materials.push(MaterialDef { name: name.to_owned(), base: tone("base")?, shade: tone("shade")?, light: tone("light")? });
-            }
+            "fodder" => {}
             "item" => {
                 check_fields(source, &source.node, &[], &[])?;
                 let name = source.name()?;
@@ -114,41 +99,66 @@ pub fn compile(tree: &Path, world: &Content) -> Result<CodexPack> {
             other => return Err(source.error(format!("unknown codex declaration `{other}`"))),
         }
     }
-    for source in nodes.iter().filter(|source| source.category() == "icon") {
-        check_fields(source, &source.node, &[], &["shape", "a", "b", "c"])?;
-        let name = source.name()?;
-        let shape = source.node.prop("shape").and_then(|value| value.as_string()).ok_or_else(|| source.error(format!("icon {name} names a shape")))?;
-        let shape_at = icons.shapes.iter().position(|known| known.name == shape).ok_or_else(|| source.error(format!("icon {name}: no drawing named {shape}")))?;
-        let mut slots = [None; 3];
-        for (at, letter) in ["a", "b", "c"].into_iter().enumerate() {
-            let used = icons.shapes[shape_at].slots & (1 << at) != 0;
-            match (source.node.prop(letter).and_then(|value| value.as_string()), used) {
-                (Some(material), true) => slots[at] = Some(icons.materials.iter().position(|known| known.name == material).ok_or_else(|| source.error(format!("icon {name}: no material named {material}")))? as u16),
-                (None, true) => return Err(source.error(format!("icon {name}: {shape} has a slot {letter}; give it a material"))),
-                (Some(_), false) => return Err(source.error(format!("icon {name}: {shape} has no slot {letter}"))),
-                (None, false) => {}
-            }
-        }
-        let recipe = Recipe { shape: shape_at as u16, slots };
-        if let Some(item) = world.items.iter().find(|def| def.name == name) {
-            if icons.items.iter().any(|(id, _)| *id == item.id) { return Err(source.error(format!("icon {name} is declared twice"))); }
-            icons.items.push((item.id, recipe));
-        } else if let Some(monster) = world.monsters.iter().find(|def| def.name == name) {
-            if icons.creatures.iter().any(|(id, _)| *id == monster.id) { return Err(source.error(format!("icon {name} is declared twice"))); }
-            icons.creatures.push((monster.id, recipe));
-        } else { return Err(source.error(format!("icon {name}: no item or creature of that name"))); }
-    }
-    if !icons.shapes.is_empty() || !icons.items.is_empty() || !icons.creatures.is_empty() || !icons.materials.is_empty() {
-        icons.ink = ink.ok_or_else(|| Error::new("pictures need an ink: ink \"#rrggbb\""))?;
-        icons.plate = plate.ok_or_else(|| Error::new("pictures need a plate: plate \"#rrggbb\""))?;
-    }
-    icons.items.sort_by_key(|(id, _)| *id);
-    icons.creatures.sort_by_key(|(id, _)| *id);
-    lore.icons = icons;
+    lore.icons = read_icons(tree, world)?;
     lore.items.sort_by_key(|(id, _)| *id);
     lore.places.sort_by_key(|(id, _)| *id);
     lore.creatures.sort_by_key(|known| known.monster);
     Ok(CodexPack { world_fingerprint: world.fingerprint(), lore })
+}
+
+/// A name as its picture's file is named: lowercase, each run of characters that are not
+/// ASCII letters or digits one hyphen, none at either end.
+fn icon_slug(name: &str) -> String {
+    let mut slug = String::new();
+    for letter in name.chars() {
+        if letter.is_ascii_alphanumeric() { slug.push(letter.to_ascii_lowercase()); }
+        else if !slug.is_empty() && !slug.ends_with('-') { slug.push('-'); }
+    }
+    slug.truncate(slug.trim_end_matches('-').len());
+    slug
+}
+
+/// The pictures under `tree/icons`: `<slug>.webp` is the picture of the item or creature whose
+/// name has that slug. A thing with no file has no picture, so pictures can be added later
+/// without touching anything else; a file that names no thing is refused, since it is a
+/// misspelling or a picture of something that no longer exists.
+fn read_icons(tree: &Path, world: &Content) -> Result<Icons> {
+    let dir = tree.join("icons");
+    let mut files: BTreeMap<String, std::path::PathBuf> = BTreeMap::new();
+    if dir.is_dir() {
+        for entry in std::fs::read_dir(&dir)? {
+            let path = entry?.path();
+            if path.extension().is_some_and(|extension| extension == "webp") {
+                let slug = path.file_stem().and_then(|stem| stem.to_str()).ok_or_else(|| Error::new(format!("{}: a picture is named by its file", path.display())))?.to_owned();
+                files.insert(slug, path);
+            }
+        }
+    }
+    let mut icons = Icons::default();
+    // Slug to index into `images`, so things that share a name's slug share the bytes.
+    let mut loaded: BTreeMap<String, u16> = BTreeMap::new();
+    let mut load = |name: &str| -> Result<Option<u16>> {
+        let slug = icon_slug(name);
+        if let Some(&at) = loaded.get(&slug) { return Ok(Some(at)); }
+        let Some(path) = files.get(&slug) else { return Ok(None); };
+        let webp = std::fs::read(path)?;
+        if !(webp.len() > 12 && webp.starts_with(b"RIFF") && &webp[8..12] == b"WEBP") { return Err(Error::new(format!("{}: not a WebP file", path.display()))); }
+        let at = u16::try_from(icons.images.len()).map_err(|_| Error::new("more pictures than a codex pack can index"))?;
+        icons.images.push(IconImage { webp });
+        loaded.insert(slug, at);
+        Ok(Some(at))
+    };
+    let mut items = Vec::new();
+    for def in &world.items { if let Some(at) = load(&def.name)? { items.push((def.id, at)); } }
+    let mut creatures = Vec::new();
+    for def in &world.monsters { if let Some(at) = load(&def.name)? { creatures.push((def.id, at)); } }
+    icons.items = items;
+    icons.creatures = creatures;
+    let named: std::collections::BTreeSet<String> = world.items.iter().map(|def| icon_slug(&def.name)).chain(world.monsters.iter().map(|def| icon_slug(&def.name))).collect();
+    if let Some((slug, path)) = files.iter().find(|(slug, _)| !named.contains(*slug)) {
+        return Err(Error::new(format!("{}: no item or creature is named {slug}", path.display())));
+    }
+    Ok(icons)
 }
 
 /// A name in an `eats` line: a creature first, then a thing of the world pack, then fodder.
@@ -164,7 +174,7 @@ fn eaten(world: &Content, fodder: &[FodderDef], name: &str) -> Option<Eaten> {
 /// in id order.
 pub fn gaps(world: &Content, codex: &CodexPack) -> Vec<String> {
     let mut out = Vec::new();
-    let pictured = !codex.lore.icons.shapes.is_empty();
+    let pictured = !codex.lore.icons.images.is_empty();
     for def in &world.items { if codex.item(def.id).is_none() { out.push(format!("item {}", def.name)); } }
     for def in &world.locations { if codex.place(def.id).is_none() { out.push(format!("place {}", def.name)); } }
     for def in &world.monsters {
@@ -258,39 +268,42 @@ mod tests {
         assert!(refused("field", "creature \"Frenzy Boar\" {\n    says \"A pig.\"\n    lives \"West Field\"\n}").contains("unknown field lives"));
     }
 
-    /// A tree holding one drawing and `codex`, against the shipped world pack.
-    fn with_icons(name: &str, codex: &str) -> String {
-        let (dir, world) = with_codex(name, codex);
-        std::fs::create_dir_all(dir.join("icons/shapes")).unwrap();
-        std::fs::write(dir.join("icons/shapes/box.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 240\">\n<!-- a: body  b: band -->\n<path class=\"a\" d=\"M30 30L60 30L60 60Z\"/>\n<path class=\"b\" d=\"M40 40L50 40L50 50Z\"/>\n</svg>\n").unwrap();
-        match compile(&dir, &world) { Ok(_) => String::new(), Err(refusal) => refusal.to_string() }
+    /// The smallest bytes the compiler takes for a WebP: its container header.
+    const WEBP: &[u8] = b"RIFF    WEBPVP8X";
+
+    fn with_pictures(name: &str, files: &[(&str, &[u8])]) -> (PathBuf, Content) {
+        let (dir, world) = with_codex(name, "");
+        std::fs::create_dir_all(dir.join("icons")).unwrap();
+        for (file, bytes) in files { std::fs::write(dir.join("icons").join(file), bytes).unwrap(); }
+        (dir, world)
     }
-    const PALETTE: &str = "ink \"#3a2e26\"\nplate \"#efe6d2\"\nmaterial \"oak\" base=\"#86623e\" shade=\"#745638\" light=\"#a38767\"\nmaterial \"horn\" base=\"#d8ccaa\" shade=\"#b2a68a\" light=\"#ded3b0\"\n";
 
     #[test]
-    fn an_icon_is_a_shape_in_materials_and_reads_back() {
-        let (dir, world) = with_codex("icon-ok", &format!("{PALETTE}icon \"Boar Hide\" shape=\"box\" a=\"oak\" b=\"horn\"\n"));
-        std::fs::create_dir_all(dir.join("icons/shapes")).unwrap();
-        std::fs::write(dir.join("icons/shapes/box.svg"), "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 240 240\">\n<!-- a: body  b: band -->\n<path class=\"a\" d=\"M30 30L60 30L60 60Z\"/>\n<path class=\"b\" d=\"M40 40L50 40L50 50Z\"/>\n</svg>\n").unwrap();
+    fn a_picture_is_found_by_the_things_name_and_a_thing_without_one_has_none() {
+        let (dir, world) = with_pictures("icon-ok", &[("boar-hide.webp", WEBP), ("frenzy-boar.webp", WEBP)]);
         let pack = compile(&dir, &world).unwrap();
         let hide = world.items.iter().find(|item| item.name == "Boar Hide").unwrap().id;
-        let recipe = pack.item_icon(hide).unwrap();
-        assert_eq!(pack.lore.icons.shapes[usize::from(recipe.shape)].name, "box");
-        assert_eq!(recipe.slots, [Some(0), Some(1), None]);
+        let boar = world.monsters.iter().find(|monster| monster.name == "Frenzy Boar").unwrap().id;
+        let pelt = world.items.iter().find(|item| item.name == "Wolf Pelt").unwrap().id;
+        assert_eq!(pack.item_icon(hide), Some(0));
+        assert_eq!(pack.creature_icon(boar), Some(1));
+        assert_eq!(pack.item_icon(pelt), None);
         assert_eq!(CodexPack::from_bytes(&pack.to_bytes()).unwrap(), pack);
         assert!(!gaps(&world, &pack).contains(&"item Boar Hide has no icon".to_owned()));
         assert!(gaps(&world, &pack).contains(&"item Wolf Pelt has no icon".to_owned()));
     }
 
     #[test]
-    fn an_icon_that_cannot_be_drawn_is_refused() {
-        let icon = |line: &str| with_icons("icon-bad", &format!("{PALETTE}{line}\n"));
-        assert!(icon("icon \"Boar Hide\" shape=\"nope\" a=\"oak\" b=\"horn\"").contains("no drawing named nope"));
-        assert!(icon("icon \"Boar Hide\" shape=\"box\" a=\"oak\" b=\"tin\"").contains("no material named tin"));
-        assert!(icon("icon \"Boar Hide\" shape=\"box\" a=\"oak\"").contains("slot b"));
-        assert!(icon("icon \"Boar Hide\" shape=\"box\" a=\"oak\" b=\"horn\" c=\"oak\"").contains("slot c"));
-        assert!(icon("icon \"No Such Thing\" shape=\"box\" a=\"oak\" b=\"horn\"").contains("no item or creature of that name"));
-        assert!(icon("icon \"Boar Hide\" shape=\"box\" a=\"oak\" b=\"horn\"\nicon \"Boar Hide\" shape=\"box\" a=\"horn\" b=\"oak\"").contains("twice"));
-        assert!(with_icons("icon-noink", &format!("{}icon \"Boar Hide\" shape=\"box\" a=\"oak\" b=\"horn\"\n", PALETTE.replace("ink \"#3a2e26\"\n", ""))).contains("need an ink"));
+    fn a_picture_that_cannot_belong_is_refused() {
+        let refusal = |files: &[(&str, &[u8])]| { let (dir, world) = with_pictures("icon-bad", files); compile(&dir, &world).unwrap_err().to_string() };
+        assert!(refusal(&[("no-such-thing.webp", WEBP)]).contains("no item or creature is named no-such-thing"));
+        assert!(refusal(&[("boar-hide.webp", b"GIF89a plus padding")]).contains("not a WebP file"));
+    }
+
+    #[test]
+    fn names_become_slugs_as_the_atlas_writes_them() {
+        assert_eq!(icon_slug("Tolbana Iron Sabre"), "tolbana-iron-sabre");
+        assert_eq!(icon_slug("Founder's  Token (Old)"), "founder-s-token-old");
+        assert_eq!(icon_slug("Green-Scale Plate"), "green-scale-plate");
     }
 }

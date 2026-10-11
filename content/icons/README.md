@@ -1,0 +1,1 @@
+One `<slug>.webp` per item or creature, named by the thing's name (lowercase, runs of non-alphanumerics become one hyphen). Converted from the icon atlas (github.com/joshuarli/icons) by `scripts/refresh-icons.py ATLAS_DIR`, which takes only manifest rows with `qc` true; a thing with no file has no icon. See docs/ICONS.md.

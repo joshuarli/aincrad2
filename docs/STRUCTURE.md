@@ -30,7 +30,7 @@ aincrad2/
 ├── .cargo/config.toml      `cargo xtask` alias; mold linker on Linux
 ├── Makefile                developer porcelain (`make help`)
 ├── calibration/            the baseline calibration profile, its schema and parameter catalogue
-├── tools/                  engine_identity.rs (build-time identity shared by build scripts), icons/ authoring scripts, release_acceptance.py
+├── tools/                  engine_identity.rs (build-time identity shared by build scripts), release_acceptance.py
 │
 ├── crates/
 │   ├── base/             a2-base             IDs, fixed-point, time, keyed RNG, calibration

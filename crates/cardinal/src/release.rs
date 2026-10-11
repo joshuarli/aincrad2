@@ -116,7 +116,7 @@ fn staged_source(source: &Path, stage: &Path, role: &str, inputs: &mut Vec<Sourc
     Ok(destination)
 }
 
-/// Only compiler inputs enter the recipe: source KDL and codex SVG drawings.
+/// Only compiler inputs enter the recipe: source KDL and codex WebP pictures.
 /// ID locks are generated authoring outputs and are never inputs to dense compilation.
 fn copy_sources(source: &Path, destination: &Path, role: &str, inputs: &mut Vec<SourceInput>) -> Result<()> {
     read_source_inputs(source,Some(destination),role,inputs)
@@ -134,7 +134,7 @@ fn read_source_inputs(source: &Path, destination: Option<&Path>, role: &str, inp
             let copied=destination.map(|directory|directory.join(entry.file_name()));
             if kind.is_dir() {
                 if entry.file_name()!=".git" { walk(root,&path,copied.as_deref(),role,inputs)?; }
-            } else if kind.is_file() && (path.extension().is_some_and(|extension|extension=="kdl") || path.strip_prefix(root).ok().is_some_and(|relative|relative.starts_with("icons/shapes")&&path.extension().is_some_and(|extension|extension=="svg"))) {
+            } else if kind.is_file() && (path.extension().is_some_and(|extension|extension=="kdl") || path.strip_prefix(root).ok().is_some_and(|relative|relative.starts_with("icons/")&&path.extension().is_some_and(|extension|extension=="webp"))) {
                 let relative=path.strip_prefix(root).expect("walk stays within source root").to_str().ok_or_else(||Error::new("source paths must be valid UTF-8"))?.replace('\\',"/");
                 let bytes=fs::read(&path)?;
                 if let Some(copied)=copied { fs::write(copied,&bytes)?; }

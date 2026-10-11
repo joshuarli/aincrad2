@@ -141,7 +141,9 @@ const addressOf = (tab, name) => (tab === lastTab ? name || (homeTab === lastTab
 // Gives the mentions under `root` what only their tab knows: an address that
 // opens the entry in this tab, and for a player where they stand in it.
 // The small drawing a thing or creature carries before its name, named by the entry the mention opens.
-const iconHtml = icon => `<svg class="ic" data-i="${icon}" aria-hidden="true"><use href="#i-${icon.split(' ')[0]}"/></svg>`;
+// The entry names an image by index; the table of data URIs holds each image the page uses once.
+const iconTable = JSON.parse(document.getElementById('icon-table')?.textContent ?? '{}');
+const iconHtml = icon => `<img class="ic" src="${iconTable[icon]}" alt="">`;
 function dressMention(mention, tab) {
     const key = keyOf(mention);
     mention.setAttribute('href', `#${addressOf(tab, key)}`);

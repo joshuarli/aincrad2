@@ -3,7 +3,7 @@
 What the world is made of and how it is written. [CASTLE.md](CASTLE.md) is the canon
 for all hundred floors that the content may not contradict;
 [content-cardinal.md](content-cardinal.md) is the reference for the KDL compiler, its
-validation rules and the content cards; [ICONS.md](ICONS.md) says how things are drawn and
+validation rules and the content cards; [ICONS.md](ICONS.md) says where the static icons come from and
 [WHIMSY.md](WHIMSY.md) what makes a floor delightful to live on. Each built floor has a
 book in `floors/` (§2). `a2-cardinal check-bridge content content` and
 `a2-cardinal codex-gaps content` say what a floor still lacks.
@@ -13,7 +13,7 @@ book in `floors/` (§2). `a2-cardinal check-bridge content content` and
 `content/pack.kdl` builds floors 1 to 10, the Lowlands of [CASTLE.md](CASTLE.md) §4.
 Every world monster, weapon, armor, remedy and field tool has its battle counterpart,
 every item, place and creature has its words, every creature its sign and diet, and
-every item and creature its icon.
+and icons are added to the items and creatures the atlas has approved.
 
 | Floor | Hub; other settlements | Ordinary creatures (levels) | Field boss | Labyrinth | Floor boss |
 |---|---|---|---|---|---|

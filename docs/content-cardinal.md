@@ -19,7 +19,7 @@ Design stance ([D8](DECISIONS.md), [D54](DECISIONS.md)):
 One tree feeds six packs: **world** (what exists and how people live), **battle** (how
 anything fights), **narration** (the words fights are told in), **story** (the patterns
 observers recognise, [STORY.md](STORY.md)), **codex** (what is said of things, and their
-icons) and **telling** (the words the world is told in). The tree is organised by what a
+static icons) and **telling** (the words the world is told in). The tree is organised by what a
 thing is and where it belongs, not by which compiler reads it.
 
 ```
@@ -44,7 +44,7 @@ content/
                            their codex
   cast/                    the authored people, one file each
   whimsy/                  conditions and chronicle kinds of the whimsy layer
-  icons/                   palette.kdl and shapes/*.svg (ICONS.md)
+  icons/                   <slug>.webp, one picture per item or creature (ICONS.md)
   floors/<n>/              everything of a floor: world.kdl (locations, edges, vendors,
                            encounter tables), boss.kdl, bestiary/<creature>.kdl, items,
                            quests, town (with each town's `cellar`), dwellings, lodgings,
@@ -128,7 +128,7 @@ creature "Frenzy Boar" {
 `item`, `place` and `creature` name things of the world pack from the same tree; `fodder` is
 something eaten that the world pack has no entry for. `eats` names creatures, items or fodder (what
 eats a creature is derived); a thing that feeds on nothing says `eats-nothing`. No two things share
-a description. `icon` and `material` lines are in [ICONS.md](ICONS.md).
+a description. A thing's icon is the file `icons/<slug>.webp` for its name; there is no line for it ([ICONS.md](ICONS.md)).
 
 The codex is the only place an item is described: the world pack refuses a `describe` on
 anything a person can hold. What belongs to no floor is described beside its source
@@ -148,7 +148,7 @@ Every command takes tree roots, never single files; `a2-cardinal --help` lists t
 | `build-scenarios DIR --battle-pack P -o OUT` | the scenario files |
 | `check-bridge WORLD BATTLE` | the pairing of world and battle entries (§2) |
 | `build-story DIR --world-pack P -o OUT`, `story-explain DIR STORYLET` | the story pack; why a pattern matched or missed |
-| `build-codex DIR -o OUT`, `codex-gaps DIR` | the codex pack; every item, place and creature it leaves unsaid, every described creature with no sign, every one outside the food web, and (once there are shapes) every item and creature with no icon |
+| `build-codex DIR -o OUT`, `codex-gaps DIR` | the codex pack; every item, place and creature it leaves unsaid, every described creature with no sign, every one outside the food web, and every item and creature with no icon file (once there are any) |
 | `build-telling DIR -o OUT`, `telling-gaps DIR` | the telling pack, against the world pack of the same tree; the kinds whose sentences still leave a recorded field unsaid |
 | `release ...`, `calibration ...` | frozen release artifacts and calibration profiles ([RELEASE-PRODUCER.md](RELEASE-PRODUCER.md)) |
 

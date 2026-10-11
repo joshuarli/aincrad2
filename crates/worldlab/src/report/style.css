@@ -352,32 +352,13 @@ main > section :is(h3, h4) { margin: var(--space-5) 0 var(--space-2); font: 600 
 .ref.quiet:hover { background: none; }
 
 /* ── Pictures ─────────────────────────────────────────────────────────────── */
-/* A thing or a creature has a small drawing before its name: a shape with a material for each of its
-   slots, on a plate of one warm ground in either theme. The page's own rules set the slot colours of
-   each recipe it uses; the drawing's strokes are scaled to a grid of 240. The shapes live in the
-   hidden `.ic-defs` and are drawn by reference. A browser may match a rule against the copy
-   a reference draws, which has no ancestors, so these rules name the shapes' own classes
-   and nothing around them; every shape is a path. */
-.ic-defs { position: absolute; }
-path.a { fill: var(--a); } path.a-shade { fill: var(--a-shade); } path.a-light { fill: var(--a-light); }
-path.b { fill: var(--b); } path.b-shade { fill: var(--b-shade); } path.b-light { fill: var(--b-light); }
-path.c { fill: var(--c); } path.c-shade { fill: var(--c-shade); } path.c-light { fill: var(--c-light); }
-path.a, path.b, path.c { stroke: var(--ic-ink); stroke-width: 10; stroke-linejoin: miter; stroke-miterlimit: 3; paint-order: stroke; }
-path.in { stroke: none; }
-path.k { fill: var(--ic-ink); }
-path.la, path.lb, path.lc { fill: none; stroke-width: 2; stroke-linecap: round; }
-path.la { stroke: var(--a-light); } path.lb { stroke: var(--b-light); } path.lc { stroke: var(--c-light); }
-path.h { fill: none; stroke: var(--ic-ink); stroke-width: 2; stroke-opacity: .8; }
-path.ink { fill: none; stroke: var(--ic-ink); stroke-width: 2.6; stroke-linejoin: miter; stroke-linecap: butt; }
+/* A thing or a creature has a small static picture before its name. */
 .ic {
-    width: 1.35em; height: 1.35em; flex: none;
+    width: 1.35em; height: 1.35em; flex: none; object-fit: contain;
     margin-right: .35em; vertical-align: -.32em;
-    background: var(--ic-plate); border-radius: .26em;
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--ref, var(--text-muted)) 40%, transparent);
     text-decoration: none;
 }
 .modal-head .ic { width: 2.6em; height: 2.6em; margin: 0 .8em 0 0; align-self: center; }
-@media (prefers-color-scheme: dark) { .ic { filter: brightness(.88); } }
 .ref[data-kind="player"] { --ref: var(--c-player); --dot: var(--tier-0); }
 .ref[data-kind="player"]::before {
     content: "";

@@ -399,7 +399,7 @@ pub(super) struct Ctx<'a> {
     /// The markup the entries are written in.
     pub(super) assets:&'a super::Assets,
     /// The pictures the entries written so far ask for, which the page draws once each.
-    pub(super) icons:RefCell<BTreeSet<super::icons::Used>>,
+    pub(super) icons:RefCell<BTreeSet<u16>>,
     /// How the run's stories and deaths are told, built from the final world; a context made without it builds it from its own.
     run:OnceCell<Arc<super::told::Told>>,
 }
@@ -445,12 +445,11 @@ impl<'a> Ctx<'a> {
     pub(super) fn reached_monster(&self,id:MonsterId)->bool {self.within(self.saved.content.floors.iter().find(|floor|floor.monsters.contains(&id)))}
     pub(super) fn reached_boss(&self,id:BossId)->bool {self.saved.content.runtime.boss_order().contains(&id)&&self.reached_location(self.saved.content.bosses[id.index()].location)}
 
-    /// The attribute that gives an entry its picture, and has the page draw the shape and the recipe's colours.
-    pub(super) fn icon_attr(&self,recipe:Option<a2_content::codex::Recipe>)->String {
-        let Some(recipe)=recipe else {return String::new();};
-        let used=super::icons::used(recipe);
-        self.icons.borrow_mut().insert(used);
-        self.data("icon",super::icons::key(&self.saved.codex.lore.icons,used))
+    /// The attribute that gives an entry its picture and has the page carry the image once.
+    pub(super) fn icon_attr(&self,image:Option<u16>)->String {
+        let Some(image)=image else {return String::new();};
+        self.icons.borrow_mut().insert(image);
+        self.data("icon",image)
     }
     /// The inline link for something, under its own name; its entry joins the library the
     /// first time it is mentioned.
