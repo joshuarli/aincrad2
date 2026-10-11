@@ -14,7 +14,7 @@ use a2_base::SimTime;
 use a2_content::making::PLAIN;
 use a2_content::runtime::SkillName;
 use a2_content::stats::Stat;
-use a2_content::{CropDef, CropLoss, IngredientNeed, ItemKind, PlotDef, PlotHolder};
+use a2_content::{CropLoss, IngredientNeed, ItemKind, PlotDef, PlotHolder};
 use a2_protocol::{CropStatus, Failure, GardenWork, PlotStatus};
 use serde::{Deserialize, Serialize};
 use crate::receipt::Receipt;

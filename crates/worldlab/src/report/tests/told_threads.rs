@@ -445,7 +445,7 @@ fn the_gazette_tells_what_befell_the_same_two_on_the_day_after_as_one_item_with_
     saved.world.chronicle[2].value=1;
     saved.world.time=at(41,0,0);
     let tab=tabs(&saved).pop().unwrap();
-    let nothing_told=super::super::threads::Claimed {events:Default::default(),places:Vec::new()};
+    let nothing_told=super::super::threads::Claimed {events:Default::default()};
     let gazette=super::super::threads::gazette(&tab,&nothing_told).expect("the last days held talk");
     let said=lines(&saved,&gazette);
     let (spouse,other)=(name(&saved,2),name(&saved,5));
@@ -462,7 +462,7 @@ fn the_gazette_does_not_make_a_pair_of_a_company_and_two_of_its_members() {
     saved.world.marriages.push(a2_protocol::MarriageStatus {exclusive:true,id:a2_base::ids::MarriageId(0),first_spouse:PlayerId(1),second_spouse:PlayerId(2),began:at(30,9,0),ended:None});
     saved.world.time=at(41,0,0);
     let tab=tabs(&saved).pop().unwrap();
-    let nothing_told=super::super::threads::Claimed {events:Default::default(),places:Vec::new()};
+    let nothing_told=super::super::threads::Claimed {events:Default::default()};
     let said=lines(&saved,&super::super::threads::gazette(&tab,&nothing_told).expect("the last days held talk"));
     assert!(said.iter().all(|line|!line.contains("The next day")),"a muster of five is not one of a pair: {said:?}");
     assert!(said.iter().any(|line|line.contains("was unfaithful to")),"the breach is told on its own day: {said:?}");

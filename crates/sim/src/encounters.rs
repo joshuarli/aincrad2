@@ -683,7 +683,7 @@ impl World {
         for (slot,binding) in self.encounter_owners.iter().enumerate() {if let Some(binding)=binding {if self.active_encounters.iter().all(|encounter|encounter.settled||encounter.id!=binding.id||!encounter.participants.contains(&PlayerId(u32::try_from(slot).expect("player index fits")))) {return Err("encounter body index names no live owner".into());}}}
         for boundary in &self.encounter_boundaries {
             let encounter=self.active_encounters.iter().find(|encounter|encounter.id==boundary.id&&!encounter.settled).ok_or("pending encounter boundary has no live owner")?;
-            let engine=Battle::try_restore(&self.battle,&encounter.engine_snapshot)?;
+            Battle::try_restore(&self.battle,&encounter.engine_snapshot)?;
             let actor=match boundary.event {
                 BoundaryEvent::FeltStress {actor,..}=>actor,
                 BoundaryEvent::CarriedStatus {actor,status,..}=>{if status.index()>=self.battle.statuses.len() {return Err("pending encounter status is unknown".into());}actor},

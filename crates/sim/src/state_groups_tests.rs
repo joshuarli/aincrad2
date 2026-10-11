@@ -49,6 +49,7 @@ struct LegacyPlayer {
 }
 
 #[derive(Serialize, Deserialize)]
+#[allow(dead_code)]
 struct LegacyWorld {
     pub seed:u64, pub content_fp:[u8;32],
     /// Fingerprint of the battle pack fights are resolved under; a snapshot restores only beside the same pack.

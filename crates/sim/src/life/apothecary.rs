@@ -449,7 +449,7 @@ pub(crate) mod tests {
 
     /// A small world with a shelf: a town that sells one of each thing, a field beside it,
     /// a pack of six places and a belt of four.
-    pub(crate) struct Shelved {pub world:World,pub me:PlayerId,pub town:LocationId,pub field:LocationId,pub draught:ItemKindId,pub bandage:ItemKindId,pub slow:ItemKindId,pub antidote:ItemKindId,pub salve:ItemKindId,pub poultice:ItemKindId,pub cordial:ItemKindId,pub sick:ConditionId,pub salved:ConditionId}
+    pub(crate) struct Shelved {pub world:World,pub me:PlayerId,pub town:LocationId,pub field:LocationId,pub draught:ItemKindId,pub bandage:ItemKindId,pub slow:ItemKindId,pub antidote:ItemKindId,pub salve:ItemKindId,pub cordial:ItemKindId,pub sick:ConditionId,pub salved:ConditionId}
     pub(crate) fn shelf_content()->Content {
         let mut c=crate::tests::fixture();
         for name in ["draught-sick","salved"] {c.conditions.push(ConditionDef {id:ConditionId(u16::try_from(c.conditions.len()).unwrap()),name:name.into(),title:name.into(),slot:None,describe:String::new(),lasts_minutes:90,graded:name=="salved",modifiers:Vec::new(),in_a_fight:None,then:None});}
@@ -471,7 +471,7 @@ pub(crate) mod tests {
     pub(crate) fn shelf_world()->Shelved {
         let world=World::new(&shelf_content(),&a2_battle::BattlePack::default(),7);
         let item=|at:u16|ItemKindId(at);
-        Shelved {world,me:PlayerId(0),town:LocationId(0),field:LocationId(1),draught:item(1),bandage:item(2),slow:item(3),antidote:item(4),salve:item(5),poultice:item(6),cordial:item(7),sick:ConditionId(0),salved:ConditionId(1)}
+        Shelved {world,me:PlayerId(0),town:LocationId(0),field:LocationId(1),draught:item(1),bandage:item(2),slow:item(3),antidote:item(4),salve:item(5),cordial:item(7),sick:ConditionId(0),salved:ConditionId(1)}
     }
     fn act(world:&mut World,id:PlayerId,act:Act)->Result<(),Failure> {
         let report=world.apply(id,Turn {acts:vec![act],action:Action::Wait {minutes:1}});

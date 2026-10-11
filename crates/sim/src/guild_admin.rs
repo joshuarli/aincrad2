@@ -456,12 +456,6 @@ impl crate::World {
         self.post_group_bounty(issuer,group,target,amount)?;
         self.record(crate::receipt::Receipt::GuildBountyPosted {member:issuer,other:Some(target),company:group,detail:i32::try_from(amount).expect("bounty validation bounds col")},self.players[issuer.index()].body.location);Ok(())
     }
-    /// Shelter admits a member to their own maintained bed; it grants no public town service.
-    pub(crate) fn guild_hall_shelter(&self,who:PlayerId)->bool {
-        let Some(member)=self.players[who.index()].group else{return false;};
-        let state=&self.groups[member.group.index()].guild;
-        state.level>0&&state.shelter&&!state.red&&self.guild_work_effect(who,GuildWork::Dormitory)>0
-    }
 }
 
 impl crate::World {

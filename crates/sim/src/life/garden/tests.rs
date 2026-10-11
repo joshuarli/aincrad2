@@ -151,7 +151,7 @@ fn a_stray_is_pulled_by_whoever_knows_it_and_brought_in_by_whoever_does_not() {
     let mut world=strays_certain();
     let plot=allotment(&world,P);
     let crocus=kind(&world.content,"Meadow Crocus");
-    let mut harvest=|world:&mut World,id:PlayerId|{
+    let harvest=|world:&mut World,id:PlayerId|{
         let leek=seed(world,id,"Leek Seed",1);
         garden(world,id,plot,GardenWork::Sow {seed:leek}).unwrap();
         world.time=crop(world,plot).unwrap().ready;

@@ -49,10 +49,6 @@ impl Ctx<'_> {
     }
     fn linked(&self,part:Part)->String {match part {Part::Thing(thing)=>self.mention(thing),Part::Words(words)=>escape(&words)}}
     fn plain(&self,part:Part)->String {match part {Part::Thing(thing)=>self.label(thing),Part::Words(words)=>words}}
-    fn fact_about(&self,key:FactKey)->Vec<Part> {
-        let def=&self.saved.content.facts[key.kind.index()];
-        def.args.iter().zip([key.a,key.b]).filter_map(|(of,raw)|self.fact_part(*of,i64::from(raw))).collect()
-    }
     /// What a fact is of, in the telling pack's words for its kind ("the way to Hidden Hollow"), with what it is about linked
     /// where the page has a sheet for it. The plain history and the chronicle's linked form say it the same way.
     pub(super) fn fact_said(&self,key:FactKey)->String {

@@ -192,7 +192,7 @@ pub fn decode(bytes:&[u8],fingerprint:&[u8;32])->Result<Vec<ChronicleEvent>> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use a2_base::{SimTime,ids::*};
+    use a2_base::SimTime;
     use a2_protocol::{FactRef,Reason,ReasonRef};
     use a2_sim::{ChronicleEvent,state::FactKey};
 

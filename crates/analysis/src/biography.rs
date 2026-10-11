@@ -186,11 +186,6 @@ fn grouped(figure:usize)->String {
     }
     out
 }
-/// The wording of a template that `key` chooses among its numbered wordings (`-2`, `-3`), the same every time.
-fn shape_name(base:&str,key:u32)->String {
-    // Two wordings are authored for each template of a life's shape.
-    if key%2==0 {base.to_owned()} else {format!("{base}-2")}
-}
 /// What the record says ended a life, as the life tells it: a creature or a boss, or one of the ways to die outside a fight.
 enum Killer {Creature(a2_base::ids::MonsterId),Boss(a2_base::ids::BossId),Trap,Bleeding,Infection}
 /// Whether a frame of a working life says something that marks the person: the most fights or talk in the world, more fights run from

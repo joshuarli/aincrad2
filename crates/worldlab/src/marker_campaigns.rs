@@ -1,6 +1,6 @@
 //! Uptake and consequences of integrated company and personal mechanics.
 use std::collections::{BTreeMap,BTreeSet};
-use a2_base::{SimTime,ids::*,fixed::mul_div};
+use a2_base::{ids::*,fixed::mul_div};
 use a2_sim::{World,ChronicleEvent,tuning_trace::TuningEvent};
 use serde_json::{Value,json};
 use super::{Result,balance_markers::Context};
@@ -265,6 +265,7 @@ pub(super) fn observe(context:&Context<'_>)->Result<Vec<Value>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use a2_base::SimTime;
     fn world()->World {
         let mut content=crate::test_support::content().clone();content.population.count=4;
         World::new(&content,&a2_battle::BattlePack::default(),1)

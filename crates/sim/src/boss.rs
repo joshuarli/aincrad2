@@ -149,7 +149,6 @@ impl World {
         let members=self.living_members(&self.group_members(id));
         let raid=self.players[id.index()].raid.filter(|raid|self.raids[raid.index()].active);
         let prepared=self.boss_preparation(boss.id,&members);
-        let fact=self.content.runtime.fact(FactName::BossPattern);
         let attempt=self.record_with_decision(Receipt::BossAttempt {raiders:members.iter().copied().collect(),boss:boss.id},location,id);
         let fight=FightId(self.fight_count);
         let engaged=self.engage(&members,location,Met::Boss(boss.id),episode,0,Some(attempt));

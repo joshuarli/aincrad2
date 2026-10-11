@@ -740,7 +740,13 @@ impl World {
             // The admitted maximum reads injury care and made parts, so validate those
             // references before building the retained body's physiology.
             let body=self.battle.bridge.as_ref().map(|bridge|&self.battle.bodies[self.battle.species[bridge.player_species.index()].body.index()]);
-            if carry.injuries.iter().any(|wound|wound.damage<0||body.is_some_and(|body|usize::from(wound.part)>=body.parts.len())||wound.wound.is_some_and(|kind|usize::from(kind)>=self.battle.wounds.len())||wound.prosthetic.is_some_and(|id|self.items.get(id.index()).is_none_or(|item|item.owner!=crate::state::ItemOwner::Player(player.id)||self.links.prosthetics.get(item.kind.index()).copied().flatten().is_none_or(|made|body.is_some_and(|body|self.battle.prosthetics[made.index()].part_tags.iter().any(|tag|!body.parts[usize::from(wound.part)].tags.contains(tag))))))) {return Err("persistent injury anatomy or prosthetic violated".into());}
+            for wound in carry.injuries.iter() {
+                let prosthetic_bad=wound.prosthetic.is_some_and(|id|self.items.get(id.index()).is_none_or(|item|item.owner!=crate::state::ItemOwner::Player(player.id)||self.links.prosthetics.get(item.kind.index()).copied().flatten().is_none_or(|made|body.is_some_and(|body|self.battle.prosthetics[made.index()].part_tags.iter().any(|tag|!body.parts[usize::from(wound.part)].tags.contains(tag))))));
+                if wound.damage<0||body.is_some_and(|body|usize::from(wound.part)>=body.parts.len())||wound.wound.is_some_and(|kind|usize::from(kind)>=self.battle.wounds.len())||prosthetic_bad {
+                    let held=wound.prosthetic.map(|id|format!("{id:?} owned by {:?}",self.items.get(id.index()).map(|item|&item.owner)));
+                    return Err(format!("persistent injury anatomy or prosthetic violated: {} ({})'s injury {} part {} wound {:?} prosthetic {}",self.player_name(player.id),player.id.0,wound.id.0,wound.part,wound.wound,held.as_deref().unwrap_or("none")));
+                }
+            }
             let blood_valid=carry.blood.is_none_or(|blood|blood>=0)&&self.battle.bridge.as_ref().is_none_or(|bridge|self.carried_blood_valid(carry.blood,bridge.player_species,||self.combatant(player.id,a2_battle::ActorId(0),false,&[])));
             let safety=self.battle.core.stabilized.map_or(0,|status|self.battle.statuses[status.index()].duration);
             // A world death can precede any battle measurement; a living retained life

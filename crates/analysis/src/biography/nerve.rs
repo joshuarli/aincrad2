@@ -29,7 +29,7 @@ impl Context<'_> {
 #[cfg(test)]
 mod tests {
     use a2_base::{ids::*,SimTime};
-    use a2_sim::{World,state::ChronicleEvent};
+    use a2_sim::state::ChronicleEvent;
     use crate::biography::BiographyIndex;
     #[test]
     fn nerve_chapter_reads_crossings_and_marks_from_events_without_current_state() {

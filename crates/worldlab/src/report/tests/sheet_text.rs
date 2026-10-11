@@ -1,7 +1,6 @@
 //! The words of the sheets that are not stories: counts, titles, ledgers and the notes a
 //! reader must never meet.
 use super::*;
-use a2_base::ids::PlayerId;
 use a2_sim::state::FactKey;
 
 #[test]

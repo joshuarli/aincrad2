@@ -3,7 +3,7 @@
 //! The words are the telling pack's (`promise-*`, `fact-*`, `goal-*`, `career-*` templates);
 //! this only chooses a template and names the values that fill it. A world with no words for
 //! one of these says it by its raw name, as it says a whole event by its kind's name.
-use a2_base::ids::{CommitmentId, GoalKindId};
+use a2_base::ids::CommitmentId;
 use a2_content::ChronicleDomain;
 use a2_protocol::{Bundle, Good, Proposal};
 use crate::state::FactKey;

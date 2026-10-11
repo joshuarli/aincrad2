@@ -13,7 +13,6 @@ use super::works::capital;
 use super::{btok,dtok,gtok,mtok,ptok,ltok};
 
 pub(in crate::report) struct DeathCard {
-    pub(in crate::report) dead:PlayerId,
     /// Who fell, to what, where and when, and on what kind of march.
     pub(in crate::report) headline:String,
     /// The events the headline stands on, which a chip hangs from.
@@ -166,7 +165,7 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
     for (who,_) in death.took_the_room.iter().take(2) {changes.push(say(telling,"after-room",&[("{who}",ptok(*who))]));}
     for (who,_) in death.changed_course.iter().take(2) {changes.push(say(telling,"after-course",&[("{who}",ptok(*who))]));}
     let change=(!changes.is_empty()).then(||changes.join(" "));
-    DeathCard {dead:death.dead,headline,headline_events,why,decision,how,cost,cost_events,grief,change,mourned,told}
+    DeathCard {headline,headline_events,why,decision,how,cost,cost_events,grief,change,mourned,told}
 }
 
 /// Some tokens or names as a list in a sentence: "A", "A and B", "A, B and C".

@@ -76,6 +76,8 @@ pub(crate) fn told_world(content: &Content, battle: &a2_battle::BattlePack, seed
 }
 
 /// Freeze the synthetic six-pack fixture through the same archive writer as real runs.
+#[cfg(test)]
+#[allow(dead_code)]
 pub(crate) fn create(root:&std::path::Path,content:&Content,battle:&a2_battle::BattlePack,text:&a2_battle_text::NarrationPack,story:&a2_story::StoryPack,codex:&a2_content::codex::CodexPack,world:&a2_sim::World)->super::Result<()> {
     let telling=world.telling.as_ref().clone();
     let packs=a2_release::LoadedPacks::new(content.clone(),battle.clone(),text.clone(),story.clone(),codex.clone(),telling)?;

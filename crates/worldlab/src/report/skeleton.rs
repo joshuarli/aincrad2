@@ -34,6 +34,7 @@ impl Skeleton {
 
 /// The words of a markup heading at the head of `body`, and what follows it. A renderer that heads its own block says what the
 /// block is in a label; the section's claim replaces it.
+#[cfg(test)]
 pub(super) fn without_heading(body:&str)->&str {
     let rest=body.trim_start();
     for tag in ["h3","h4"] {

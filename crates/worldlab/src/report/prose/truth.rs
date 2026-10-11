@@ -31,7 +31,6 @@ struct Record<'a> {
     world:&'a World,
     content:&'a Content,
     names:&'a Names,
-    reckoning:a2_analysis::notability::Reckoning,
     scores:Vec<i64>,
     /// The chronicle's first slot of each day, ending with its length.
     days:Vec<usize>,
@@ -47,7 +46,7 @@ impl<'a> Record<'a> {
         }
         days.push(world.chronicle.len());
         let reckoning=a2_analysis::notability::Reckoning::new(world,content);
-        Self {key,world,content,names,scores:reckoning.scores(),reckoning,days,first_sentences:RefCell::default()}
+        Self {key,world,content,names,scores:reckoning.scores(),days,first_sentences:RefCell::default()}
     }
     fn event(&self,at:usize)->&ChronicleEvent {&self.world.chronicle[at]}
     fn kind(&self,event:&ChronicleEvent)->&str {&self.content.chronicle_kinds[event.kind.index()].name}
@@ -634,7 +633,7 @@ mod tests {
         let said=f.first(death);
         let names=f.names;
         let record=Record::new("world",&f.world,&f.content,&names);
-        let mut check=|clock:&str|{
+        let check=|clock:&str|{
             let page=rendered(vec![surface("world","thread","The death of someone",&[format!("Day 3, {clock}: {said}")])]);
             let located=locate_chapters(&record,&page);
             let (mut examples,mut unknown)=(Examples::default(),0);

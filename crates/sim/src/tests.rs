@@ -325,7 +325,7 @@ fn selling_unique_gear_selects_lowest_unequipped_item_and_keeps_equipment() {
 
 #[test]
 fn journal_renders_names_and_locations_without_another_participants_private_reasons() {
-    let mut c=fixture();
+    let c=fixture();
     let mut w=World::new(&c,&a2_battle::BattlePack::default(),3);tell(&mut w,&[("conversation","{speaker} talked to {partner} at {loc}: {reasons}.")]);let event=w.record(Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},LocationId(0));w.chronicle[event.index()].reasons=vec![Reason {reference:ReasonRef::Consideration {id:ConsiderationId(0),name:"private-plan".into()},weight:100}];
     let owner=w.journal(PlayerId(0));let other=w.journal(PlayerId(1));assert!(owner[0].text.contains("private-plan +100"));assert!(!other[0].text.contains("private-plan"));assert!(other[0].reasons.is_empty());assert!(other[0].text.contains("Town"));assert!(!other[0].text.contains('{'));
 }

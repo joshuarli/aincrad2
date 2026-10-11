@@ -290,11 +290,8 @@ impl Blocks {
     pub(super) fn heading(mut self,said:impl Display)->Self {self.parts.push(context! {is=>"heading",said=>html(said.to_string())});self}
     /// A dated timeline: a day and what happened on it, a line each.
     pub(super) fn story(mut self,lines:Vec<(String,String)>)->Self {self.parts.push(context! {is=>"story",lines=>lines.into_iter().map(|(day,told)|context! {day,told=>html(told)}).collect::<Vec<_>>()});self}
-    /// An ordered list of plain lines, of the kind `class` names.
-    pub(super) fn steps(mut self,class:&str,lines:Vec<String>)->Self {self.parts.push(context! {is=>"steps",class,lines=>lines.into_iter().map(html).collect::<Vec<_>>()});self}
     /// A part another renderer has already laid out.
     pub(super) fn markup(mut self,markup:String)->Self {if !markup.is_empty() {self.parts.push(context! {is=>"markup",markup=>html(markup)});}self}
-    pub(super) fn is_empty(&self)->bool {self.parts.is_empty()}
     pub(super) fn html(self,assets:&super::Assets)->String {if self.parts.is_empty() {String::new()} else {assets.render("blocks.html",context! {blocks=>self.parts})}}
 }
 
@@ -926,7 +923,6 @@ impl<'a> Ctx<'a> {
         let saved=self.saved;let boss=&saved.content.bosses[id.index()];
         let mirrored=saved.world.links.bosses.get(id.index()).copied().flatten().and_then(|index|saved.battle.bridge.as_ref()?.bosses.get(usize::from(index)));
         // The figures under the lede: where it waits, what is advised against it, who guards it, what it gives, and what beating it opens.
-        let mut sheet=None::<Skeleton>;
         let mut figures:Vec<(String,String)>=vec![("Lair".into(),self.mention(Ref::Location(boss.location))),(self.mention_as(Word::AdvisedPower,"Advised power"),boss.recommended_power.to_string()),
             ("Guard".into(),self.mention(Ref::Monster(boss.sentinel))),(self.mention_as(Word::LastBlow,"Reward"),self.mention(Ref::Kind(boss.reward)))];
         if boss.field {
@@ -940,7 +936,7 @@ impl<'a> Ctx<'a> {
         let attempts_made=saved.world.fights.iter().filter(|fight|fight.boss==Some(id)).count();
         let tried=if attempts_made==0 {self.say_html("sheet-boss-unfought",&[])} else {self.say_counted_html("sheet-boss-attempts",attempts_made,&[])};
         let lede=self.say_html("sheet-boss-lede",&[("{kind}",self.say_html(if boss.field {"sheet-boss-field"} else {"sheet-boss-floor"},&[])),("{place}",self.mention(Ref::Location(boss.location))),("{tried}",tried),("{fate}",fate)]);
-        sheet=Some(figures.into_iter().take(super::skeleton::MAX_HIGHLIGHTS).fold(Skeleton::new(lede),|sheet,(label,value)|sheet.highlight(label,value)));
+        let mut sheet=figures.into_iter().take(super::skeleton::MAX_HIGHLIGHTS).fold(Skeleton::new(lede),|sheet,(label,value)|sheet.highlight(label,value));
         let phases:Vec<String>=boss.phases.iter().enumerate().map(|(index,phase)| {
             let mut said=Prose::new(if index==0 {"From the start".to_owned()} else {self.say_plain("sheet-row-below-of-its-strength",&[("{get}",(scales::percent(i64::from(phase.below_hp.get()))).to_string())])}).say(if self.term_label(Term::Pattern(phase.pattern)).to_lowercase().starts_with("the ") {": "} else {": the "}).then(self.the(Term::Pattern(phase.pattern))).say(" pattern");
             if let Some(fought)=mirrored.and_then(|mirrored|mirrored.phases.get(index)) {
@@ -955,7 +951,6 @@ impl<'a> Ctx<'a> {
         }).collect();
         // Every attempt on the boss is kept, so every one is here, in the order they were made.
         let attempts:Vec<String>=saved.world.fights.iter().filter(|fight|fight.boss==Some(id)).map(|fight|format!("Day {} · {} · {} {}",fight.time.day(),super::works::plural(i64::try_from(fight.players.len()).expect("a party fits"),"fighter","fighters"),super::fight::result_name(fight.result).0.to_lowercase(),self.mention(Ref::Fight(fight.id)))).collect();
-        let mut sheet=sheet.expect("the sheet was begun");
         let fought_by=mirrored.map_or(String::new(),|mirrored|self.say_html("sheet-boss-rules-know",&[("{species}",self.mention(Rule::Species(mirrored.species)))]));
         let steps=self.say_plain("sheet-row-ol-class-phases-ol",&[("{String}",(phases.iter().map(|step|format!("<li>{step}</li>")).collect::<String>()).to_string()),("{p}",(if fought_by.is_empty() {String::new()} else {format!("<p class=\"note\">{fought_by}</p>")}).to_string())]);
         sheet=sheet.section("phases",escape(&self.say_counted("sheet-boss-phases",phases.len(),&[])),Some(phases.len()),steps);

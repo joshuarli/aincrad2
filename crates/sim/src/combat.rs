@@ -664,7 +664,7 @@ pub(crate) mod tests {
 
     #[test]
     fn a_journal_says_a_lasting_injury_in_words() {
-        let mut content=fixture_content(1);
+        let content=fixture_content(1);
         let mut world=world_of(&content);world.queue.clear();crate::tests::tell(&mut world,&[("lasting-injury","{injured} came away from {loc} with {injury}.")]);
         // The first wound in the first part of a person, and then that part gone.
         for value in [1<<8,0] {world.record(Receipt::LastingInjury {injured:PlayerId(0),injury:value},LocationId(0));}
@@ -973,6 +973,21 @@ pub(crate) mod tests {
         let arm_gone=lost.players[1].fighting.injuries.iter().any(|injury|injury.wound.is_none()&&injury.condition==a2_battle::record::Condition::Gone&&lost.parts_below(injury.part).contains(&hand.part));
         assert_eq!(lost.players[1].fighting.injuries.iter().filter(|injury|injury.part==hand.part).count(),usize::from(!arm_gone));
         lost.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn a_prosthetic_wearer_who_dies_leaves_no_dangling_limb_behind() {
+        let mut world=ward(2);let (smith,patient)=(PlayerId(0),PlayerId(1));
+        world.players[0].slots[0]=Some(SMITHING);world.players[0].proficiency.insert(SMITHING,Permille::new(500));
+        world.players[1].wallet=150;world.money_initial+=150;world.ledger.money_sources[crate::ledger::MoneySource::Birth as usize]=world.money_initial;
+        let _=wounded(&mut world,patient,"left-hand",None);
+        let limb=|recipe:u16|Action::Make {recipe:RecipeId(recipe),item:None,patient:Some(patient),commission:None};
+        act(&mut world,smith,limb(0));
+        let item=world.players[1].fighting.injuries[0].prosthetic.expect("fitted");
+        world.players[1].body.hp=0;
+        world.die(patient,TOWN,&[smith],&[smith],&[],DeathCause::Bleeding);
+        assert_ne!(world.items[item.index()].owner,ItemOwner::Player(patient),"the dead are looted");
+        world.validate_invariants().unwrap();
     }
 
     #[test]

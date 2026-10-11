@@ -88,7 +88,6 @@ impl<'a> Ctx<'a> {
             raids:groups.raids.iter().filter(|company|scope.tells(company.formed)&&scope.holds(content.bosses[company.boss.index()].location)).collect(),
         }
     }
-    fn day_of(&self,event:EventId)->u32 {self.saved.world.chronicle[event.index()].time.day()}
     /// Everyone named, as links, in a sentence's list.
     pub(super) fn people(&self,who:&[PlayerId])->String {
         // Someone recorded twice is named once.

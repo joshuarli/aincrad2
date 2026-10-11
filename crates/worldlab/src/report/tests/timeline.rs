@@ -142,7 +142,7 @@ fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_t
             let life=lifeline(sheet);
             keys.extend(marked(life));
             // The line of a life is its own days and no later ones: the level and purse it shows are that moment's.
-            let (first,last)=(player.days.first().unwrap(),player.days.last().unwrap());
+            let last=player.days.last().unwrap();
             assert_eq!(lane(life,"Level").unwrap().0,"");
             assert_eq!(lane(life,"Purse").unwrap().0,format!("most {} col",grouped(u64::from(player.days.iter().map(|mark|mark.wallet).max().unwrap()))),"the purse the sheet heads with is today's, so the line says its highest");
             assert!(u32::from(last.day)<=world.time.day());

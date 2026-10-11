@@ -352,15 +352,6 @@ impl<'a> Ctx<'a> {
         Entry {kind:"why",eyebrow:self.say_plain("why-row-why-day",&[("{day}",(event.time.day()).to_string())]),title:format!("{who}: {kind}"),tip,body,attrs:String::new()}
     }
 
-    /// What killed them, in a clause.
-    pub(super) fn killed_by(&self,story:&why::DeathStory)->String {
-        match (story.monster,story.boss,story.of) {
-            (Some(monster),_,_)=>format!("killed by {}",self.mention_as(Ref::Monster(monster),&format!("a {}",self.label(Ref::Monster(monster))))),
-            (None,Some(boss),_)=>format!("killed by {}",self.mention(Ref::Boss(boss))),
-            (None,None,Some(cause))=>self.say_plain("why-row-of-what-day-tells",&[("{day}",(self.event(cause).time.day()).to_string()),("{cause}",(self.told_event(self.event(cause))).to_string())]),
-            (None,None,None)=>"of a cause the chronicle does not name".to_owned(),
-        }
-    }
     pub(super) fn death_sheet(&self,id:PlayerId)->Entry {
         let saved=self.saved;let world=&saved.world;let player=&world.players[id.index()];
         let story=why::death_story(world,&saved.content,&self.decisions,id).expect("a death sheet is of someone who died");

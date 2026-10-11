@@ -80,6 +80,7 @@ impl<'a> Ctx<'a> {
     /// Chips for the expeditions behind some evidence that are worth opening from a line of
     /// prose: the ones whose logs were kept, and every raid.
     /// An outing `shown` holds is not offered again; the ones offered here are held after.
+    #[cfg(test)]
     pub(super) fn expedition_chips(&self,evidence:&[EventId],shown:&mut BTreeSet<ExpeditionId>)->String {
         let offered=self.offered_outings(evidence,shown);
         self.outing_chips(&offered)

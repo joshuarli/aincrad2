@@ -282,7 +282,7 @@ enum FloorState {Cleared {boss:BossId},Unfinished}
 /// happened since the floor below fell. A floor the run stopped on without completing
 /// stands at the end of the run. The world tab stands at the end of the run too and tells
 /// all of it, whatever floors it climbed.
-struct Tab {
+pub(crate) struct Tab {
     /// The tab's name in the page's address and on the panels it shows.
     key:String,
     /// The one floor told, or none for the world tab: the whole run, in a pack with floors
@@ -314,6 +314,7 @@ struct Tab {
 pub(super) struct Scope<'a> {since:Option<SimTime>,places:Option<&'a [LocationId]>}
 impl Scope<'_> {
     /// The whole run, every place: a history that is not one floor's.
+    #[cfg(test)]
     pub(super) const WHOLE:Scope<'static>=Scope {since:None,places:None};
     /// Whether something recorded at `time` is in the stretch told.
     pub(super) fn tells(&self,time:SimTime)->bool {self.since.is_none_or(|since|time>since)}

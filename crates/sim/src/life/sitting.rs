@@ -284,7 +284,7 @@ mod tests {
 
     #[test]
     fn a_serving_held_outside_a_sitting_is_a_broken_world() {
-        let mut world = with_porridge();
+        let world = with_porridge();
         world.validate_invariants().unwrap();
         // Without its sitting, at another place, from another day, or held by the dead.
         let broken = |change: &dyn Fn(&mut World)| { let mut world = world.clone(); change(&mut world); world.validate_invariants().is_err() };

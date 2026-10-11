@@ -618,6 +618,7 @@ impl World {
 
     /// Reads one person's carryover as hit points and new injuries. Only the change in
     /// vitality is converted, so nothing is lost to rounding by merely having fought.
+    #[cfg(test)]
     pub(crate) fn aftermath(&self,id:PlayerId,carry:&Carryover,entered:&CombatantSetup,origins:&[WoundOrigin])->Aftermath {
         self.aftermath_at_hp(id,carry,entered,origins,self.players[id.index()].body.hp)
     }

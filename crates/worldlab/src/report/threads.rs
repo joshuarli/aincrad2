@@ -38,6 +38,7 @@ fn fill(tab:&Tab,name:&str,values:&[(&str,String)])->String {say(&tab.saved.worl
 
 /// The first sentence of some text: up to the first full stop, question mark or exclamation mark that ends a sentence outside
 /// quotation marks, with the closing quotation mark that follows it. Text with no such end is one sentence.
+#[cfg(test)]
 pub(super) fn first_sentence(text:&str)->&str {
     let (mut inside,mut ended)=(false,false);
     for (at,letter) in text.char_indices() {
@@ -379,11 +380,8 @@ fn death_paragraphs(tab:&Tab,one:&Told1,dead:&[PlayerId],chapter:&mut Chapter) {
     chapter.paragraphs.push(ChapterParagraph {text:summary,evidence:Vec::new(),counts:false,label:None});
 }
 
-/// What the cards and the front page of a tab have told, which a later surface links to and does not tell again, and where each card
-/// stands among the tab's chapters.
-pub(super) struct Claimed {pub(super) events:HashSet<EventId>,pub(super) places:Vec<CardPlace>}
-/// A card's thread, its place among the tab's chapters and its title.
-pub(super) struct CardPlace {pub(super) thread:usize,pub(super) chapter:usize,pub(super) title:String}
+/// What the cards and the front page of a tab have told, which a later surface links to and does not tell again.
+pub(super) struct Claimed {pub(super) events:HashSet<EventId>}
 
 /// How many chapters the cards of the story pack may take: the tab tells at most `THREADS` stories, and the deaths it tells in full keep their places.
 pub(super) fn chapter_room(tab:&Tab)->usize {
@@ -424,7 +422,6 @@ pub(super) fn chapters(tab:&Tab,stories:Vec<Story>)->(Vec<Chapter>,Claimed) {
         dead
     };
     out.extend(wide.iter().zip(&story_titles).map(|(card,title)|story_cards::chapter(tab,card,title.clone(),&dead_cards)));
-    let places:Vec<CardPlace>=cards.iter().zip(&made).enumerate().map(|(at,(one,chapter))|CardPlace {thread:one.index,chapter:1+out.len()+at,title:chapter.title.clone()}).collect();
     out.extend(made);
     // Meanwhile: the best of what no card or headline took and the recognised stories none of the cards took in, best first. A story
     // that is told replaces the lines it rests on, and the same thing recorded again and again is one line with how often.
@@ -467,7 +464,7 @@ pub(super) fn chapters(tab:&Tab,stories:Vec<Story>)->(Vec<Chapter>,Claimed) {
         meanwhile.add(text,evidence);
     }
     if !meanwhile.paragraphs.is_empty() {out.push(meanwhile);}
-    (out,Claimed {events:claimed.keys().copied().collect(),places})
+    (out,Claimed {events:claimed.keys().copied().collect()})
 }
 
 /// The affair a broken vow was: the marriage it broke and the lover it was with. The two spouses of one marriage who were each
