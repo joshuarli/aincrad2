@@ -740,8 +740,7 @@ once. Each tab tells its stretch in this order:
    (`#things`), small wonders (`#moments`).
 
 A reader lands on the tab of the floor still being climbed, or the World tab when every floor is cleared, on a start block
-(the front page's lead line, the first chapters that tell a story, a note on what the page is made from and a key to the
-marks). The sidebar guide lists the run at a glance, its story (the chapters) and its ledgers (the panels), with shortcuts
+(the front page's lead line, the first chapters that tell a story and a note on what the page is made from). The sidebar guide lists the run at a glance, its story (the chapters) and its ledgers (the panels), with shortcuts
 for search (`/`) and the Floor guide (`w`). The Floor guide is a four-column directory (Players, Bestiary, Places, Floor
 bosses); the player column lists the tab's first `LISTED_PLAYERS` (200) by standing, searchable by name and sortable by
 fighting, every recorded field and the three nerve measures (a row is the place, the name over the figure the place is by,
@@ -751,8 +750,8 @@ A story section is headed by its title alone. The seed appears in the page title
 what says something new. Wallet-loss events stay in the chronicle (and can still affect drift) but are omitted from
 life-story beats and causal prose. Every sheet of a person, item, creature, boss, place or lot has one skeleton
 (`report/skeleton.rs`): a lede saying in a sentence who or what it is, a row of three to five figures, then sections each
-headed by a claim sentence with a count, all shown, in two columns where wide enough. The words of a lede, a claim, the
-start note and the key are telling-pack templates (`content/rules/telling/sheets-skeleton.kdl`, required by name so a pack
+headed by a claim sentence with a count, all shown, in two columns where wide enough. The words of a lede, a claim and the
+start note are telling-pack templates (`content/rules/telling/sheets-skeleton.kdl`, required by name so a pack
 without one is refused when compiled); the page only fills their tokens, and a counting template has a `many` wording.
 
 **The Monument** (`#monument`, `report/monument.rs`) is every death of the tab's stretch in order, each a sentence that

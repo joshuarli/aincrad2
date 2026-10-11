@@ -10,7 +10,6 @@
         {% if start.lead %}<p class="start-lead">{{ start.lead }}</p>{% endif %}
         {% if start.reads %}<p class="start-read">{{ start.read }} {% for read in start.reads %}<a href="#{{ read.anchor }}" data-chapter="{{ read.anchor }}">{{ read.title }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
         <p class="start-note">{{ start.note }}</p>
-        {{ start.key }}
     </aside>
     {{ header }}
 </header>

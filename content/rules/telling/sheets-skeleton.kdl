@@ -163,18 +163,8 @@ template "sheet-gazette-lede" { text "Talk worth telling from {days}, in {towns}
 template "sheet-gazette-days" { text "{count} day"; many "{count} days" }
 template "sheet-gazette-towns" { text "{count} town"; many "{count} towns" }
 
-// ── Where to start, and the key to the marks ──
+// ── Where to start ──
 
 template "sheet-start-title" { text "Where to start" }
 template "sheet-start-read" { text "Read next:" }
 template "sheet-start-note" { text "Told from the record of one simulated run (seed {seed}): every line rests on something that happened. Open any name for its sheet, or press / to search." }
-template "sheet-key-title" { text "Key to the marks" }
-template "sheet-key-dot-mark" { text "A dot" }
-template "sheet-key-disc-mark" { text "A disc" }
-template "sheet-key-gone-mark" { text "A hollow dot and a dagger" }
-template "sheet-key-chip-mark" { text "A label" }
-template "sheet-key-dot" { text "{mark} shows how strong someone is among everyone, from grey for the weakest to violet for the strongest." }
-template "sheet-key-disc" { text "{mark} marks first, second and third by experience; the rest of the top ten are in bold with a ringed dot." }
-template "sheet-key-gone" { text "{mark} mark someone who has died." }
-template "sheet-key-why" { text "{mark} opens the reasons behind a line, where the record has any." }
-template "sheet-key-chip" { text "{mark} under a line opens the fight, outing or work the line tells of." }

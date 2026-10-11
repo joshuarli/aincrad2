@@ -1501,18 +1501,13 @@ table.gazette tbody th { white-space: nowrap; color: var(--accent); font-weight:
 main > section > .lede { max-width: var(--measure); color: var(--text); }
 main > section > h3 { margin-top: var(--space-5); }
 
-/* ── Where to start, the key, and the kinds a search can be narrowed to ──────── */
+/* ── Where to start, and the kinds a search can be narrowed to ──────────────── */
 #guide { display: contents; }
 .start { max-width: var(--measure); margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border-left: 3px solid var(--accent); background: var(--sunken); border-radius: 0 var(--radius-2) var(--radius-2) 0; }
 .start > * + * { margin-top: var(--space-2); }
 .start-lead { font: var(--text-md) / 1.5 var(--font-serif); }
 .start-read { font: 600 var(--text-sm) / 1.5 var(--font-serif); }
 .start-note { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); }
-.key { font: var(--text-xs) / 1.5 var(--font-serif); color: var(--text-muted); }
-.key-title { font-weight: 600; }
-.key ul { list-style: none; margin: var(--space-2) 0 0; padding: 0; display: grid; gap: var(--space-1); }
-.key .ref, .key .why, .key .chip { pointer-events: none; }
-.modal-body > .key { margin-top: var(--space-6); padding-top: var(--space-3); border-top: 1px solid var(--line); }
 .search-kinds { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
 .search-kinds:empty { display: none; }
 .search-kind { padding: 0 .7em; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-muted); font: 600 var(--text-xs) / 1.9 var(--font-serif); cursor: pointer; }
@@ -1539,7 +1534,6 @@ main > section > h3 { margin-top: var(--space-5); }
     main > section { break-inside: auto; }
     p, li, tr, figure, .timeline, .tl-lane { break-inside: avoid; }
     h2, h3 { break-after: avoid; }
-    .start .key { display: none; }
 }
 
 /* ── A digest of why ─────────────────────────────────────────────────────── */

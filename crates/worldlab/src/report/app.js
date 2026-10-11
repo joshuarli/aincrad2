@@ -343,9 +343,6 @@ function buildModal(key) {
     if (entry.dataset.only === 'tip') dialog.querySelector('.modal-body').append(tipLine('lede', entry.dataset.tip));
     if (entry.dataset.icon) dialog.querySelector('.modal-head').insertAdjacentHTML('afterbegin', iconHtml(entry.dataset.icon));
     dress(dialog, currentTab);
-    // A sheet that uses the marks of the page carries their key at its foot.
-    const legend = document.querySelector('.start .key');
-    if (legend && dialog.querySelector('.ref[data-kind="player"], a.why, .chip')) dialog.querySelector('.modal-body').append(legend.cloneNode(true));
     // A term folded into this sheet is told beside its name in the words of its tooltip.
     for (const fold of dialog.querySelectorAll('[data-fold]')) {
         const said = fold.querySelector(':scope > .lede') ? '' : library.get(fold.dataset.fold)?.dataset.tip;

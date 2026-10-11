@@ -2164,7 +2164,7 @@ fn every_floor_tab_opens_its_records_with_the_one_fact_of_its_stretch_and_tells_
 }
 
 #[test]
-fn every_tab_says_where_to_start_and_keeps_its_caveat_and_key_once() {
+fn every_tab_says_where_to_start_and_keeps_its_caveat_once() {
     let (mut saved,first,second)=two_floors();saved.floors=vec![first,second];
     let html=render(&saved);
     for tab in ["world","floor-1","floor-2"] {
@@ -2173,7 +2173,7 @@ fn every_tab_says_where_to_start_and_keeps_its_caveat_and_key_once() {
         let start=story.split("<aside class=\"start\"").nth(1).unwrap().split("</aside>").next().unwrap();
         assert!(start.contains("class=\"start-lead\""),"{tab}: the front page's lead: {start}");
         assert_eq!(start.matches("class=\"start-note\"").count(),1,"the caveat is said once");
-        assert!(start.contains("<aside class=\"key\">")&&start.contains("A dot")&&start.contains("A hollow dot and a dagger"),"{tab}: the key to dots, medals and daggers");
+        assert!(!start.contains("class=\"key\"")&&!html.contains("Key to the marks"),"{tab}: the marks are not keyed on the page");
         assert!(guide.contains("Ledgers")&&!guide.contains(">Records and"),"{tab}: the ledgers are one group of the guide");
     }
 }

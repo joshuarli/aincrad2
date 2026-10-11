@@ -21,6 +21,8 @@ impl<'a> Ctx<'a> {
             // An injury with no wound kind is a part's state, which is not always that it is gone.
             let mut wounds:Vec<(String,u32)>=Vec::new();
             for injury in &combatant.injuries {
+                // A part sound again but still carrying damage is not an old wound; only a made part stands for a loss.
+                if injury.wound.is_none()&&injury.prosthetic.is_none()&&injury.condition==a2_battle::Condition::Sound {continue;}
                 let part=self.mention(Rule::Part {body:combatant.body,part:injury.part});
                 let said=match (injury.wound,injury.condition) {
                     (Some(wound),_)=>format!("{} on the {part}",self.mention(Rule::Wound(wound))),

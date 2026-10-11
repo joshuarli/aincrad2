@@ -702,23 +702,6 @@ fn start_here(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->Option<
         lead=>lead.map(|paragraph|html(rich_in(ctx,&paragraph.text,link))),reads,
         title=>told_template(tab,"sheet-start-title",&[]),read=>told_template(tab,"sheet-start-read",&[]),
         note=>told_template(tab,"sheet-start-note",&[("{seed}",tab.saved.meta.seed.to_string())]),
-        key=>html(ctx.key_html()),
-    }
-}
-
-impl Ctx<'_> {
-    /// What the small marks of the page mean, drawn with the marks themselves. It stands once at the head of each tab and is offered
-    /// again at the foot of every sheet that uses the marks.
-    fn key_html(&self)->String {
-        let mark=|attrs:&str,label:&str|format!("<span {attrs}>{}</span>",escape(&self.say_plain(label,&[])));
-        let items=[
-            ("sheet-key-dot",mark("class=\"ref\" data-kind=\"player\" data-tier=\"1\"","sheet-key-dot-mark")),
-            ("sheet-key-disc",mark("class=\"ref\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\"","sheet-key-disc-mark")),
-            ("sheet-key-gone",mark("class=\"ref\" data-kind=\"player\" data-tier=\"2\" data-gone=\"true\"","sheet-key-gone-mark")),
-            ("sheet-key-why","<span class=\"why\">?</span>".to_owned()),
-            ("sheet-key-chip",mark("class=\"chip\"","sheet-key-chip-mark")),
-        ].map(|(line,mark)|html(self.say_html(line,&[("{mark}",mark)])));
-        self.assets.render("key.html",context! {title=>self.say_plain("sheet-key-title",&[]),items})
     }
 }
 
