@@ -64,6 +64,34 @@ fn climb()->&'static (SavedRun,String) {
     })
 }
 
+/// An episode folds later events of its last stage into its evidence, past the event
+/// that completed it. A floor tab from before those later events must leave the match
+/// to later tabs rather than read its evidence against a chronicle that ends earlier.
+#[test]
+fn a_match_resting_on_events_past_a_tab_is_told_on_later_tabs_only() {
+    let (saved, _) = climb();
+    let floor_moment = saved.floors[0].world.chronicle.len();
+    assert!(floor_moment < saved.world.chronicle.len());
+    let last = EventId(u32::try_from(saved.world.chronicle.len() - 1).unwrap());
+    // Completed early, resting on the run's last event too.
+    let mut crossed = saved.clone();
+    let mut doctored = crossed.recognised.matches.iter()
+        .find(|matched| matched.evidence.first().is_some_and(|first| first.index() < floor_moment))
+        .expect("the run holds a match that begins before the clear").clone();
+    doctored.completed = doctored.evidence[0];
+    if !doctored.evidence.contains(&last) { doctored.evidence.push(last); }
+    let (pattern, completed) = (doctored.pattern, doctored.completed);
+    crossed.recognised.matches = vec![doctored];
+    let tabs = super::tabs(&crossed);
+    for tab in &tabs {
+        assert!(tab.saved.recognised.matches.iter().all(|held| held.evidence.iter().chain(std::iter::once(&held.completed)).all(|id| id.index() < tab.saved.world.chronicle.len())), "{} tells only what had happened", tab.key);
+    }
+    let floor = tabs.iter().find(|tab| tab.key == "floor-1").expect("a floor tab");
+    let world = tabs.iter().find(|tab| tab.key == "world").expect("a world tab");
+    assert!(!floor.saved.recognised.matches.iter().any(|held| held.pattern == pattern && held.completed == completed));
+    assert!(world.saved.recognised.matches.iter().any(|held| held.pattern == pattern && held.completed == completed));
+}
+
 /// The shipped battle rules and their narration, compiled once.
 fn battle()->&'static (a2_battle::BattlePack,a2_battle_text::NarrationPack) {
     static PACKS:std::sync::OnceLock<(a2_battle::BattlePack,a2_battle_text::NarrationPack)>=std::sync::OnceLock::new();

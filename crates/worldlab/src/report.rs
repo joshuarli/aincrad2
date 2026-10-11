@@ -350,8 +350,10 @@ impl Tab {
 
 /// The run's packs with another moment's world: the run as it stood then.
 fn standing(saved:&SavedRun,world:&crate::storage::SharedWorld)->SavedRun {
-    // A match rests only on events up to the one that completed it, so the matches of an earlier moment are those completed by then.
-    let matches=saved.recognised.matches.iter().filter(|matched|matched.completed.index()<world.chronicle.len()).cloned().collect();
+    // A match is of an earlier moment only when everything it rests on had happened by
+    // then. Completion alone is not enough: an episode folds later events of its last
+    // stage into its evidence, past the event that completed it.
+    let matches=saved.recognised.matches.iter().filter(|matched|matched.evidence.iter().chain(std::iter::once(&matched.completed)).all(|id|id.index()<world.chronicle.len())).cloned().collect();
     let recognised=Recognised::from_matches(&saved.story_program,world,&saved.content,matches);
     SavedRun {release:saved.release.clone(),decisions:saved.decisions.clone(),root:saved.root.clone(),meta:saved.meta.clone(),content:saved.content.clone(),battle:saved.battle.clone(),text:saved.text.clone(),story:saved.story.clone(),codex:saved.codex.clone(),story_program:saved.story_program.clone(),recognised,world:world.clone(),inputs:Vec::new(),floors:Vec::new()}
 }
