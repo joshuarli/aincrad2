@@ -71,6 +71,10 @@ impl Content {
     pub fn nonperishable(&self, item: ItemKindId) -> bool {
         self.items.get(item.index()).is_some_and(|def| def.kind == ItemKind::Food) && self.dish(item).is_some_and(|dish| dish.keeps)
     }
+    /// Whether a recipe makes a dish of the kind asked for: cooked to be eaten at once, or that keeps.
+    pub fn makes_dish(&self, recipe: &RecipeDef, keeps: bool) -> bool {
+        matches!(self.output(recipe), Some(Output::Graded(kind)) if self.items[kind.index()].kind == ItemKind::Food && !self.dish(kind).is_none_or(|dish| dish.genuine) && self.nonperishable(kind) == keeps)
+    }
     /// Whether a recipe is plain fare, which anyone who has what it asks for and a fire to
     /// cook it at may make without the craft slotted: a dish that is the craft's own trade
     /// (no book teaches it), of the common tier or below, and no harder than the pack's

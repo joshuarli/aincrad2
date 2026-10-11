@@ -32,7 +32,11 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
             };
             let standings=ties::standings(world,player.id);
             // The drawing: a dot for each of the first twelve, in rank order, each a link.
-            let drawing=block.split("<figure class=\"ego\">").nth(1).unwrap().split("</figure>").next().unwrap();
+            // A person known only by the groups they were of has a block with no ties to draw or rank.
+            let Some(drawn_part)=block.split("<figure class=\"ego\">").nth(1) else {
+                assert!(!block.contains("<ol class=\"ties\">"),"{tab}: a block with ties is drawn");continue;
+            };
+            let drawing=drawn_part.split("</figure>").next().unwrap();
             let drawn:Vec<String>=ranked.iter().take(12).map(|tie|Ref::Player(tie.other).key()).collect();
             assert_eq!(opened(drawing),drawn,"{tab}: the drawing is of the weightiest ties in order");
             assert_eq!(drawing.matches("class=\"ego-tie\"").count(),drawn.len());

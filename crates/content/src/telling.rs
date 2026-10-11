@@ -1531,7 +1531,18 @@ pub struct Words {
 }
 
 #[derive(Clone, Default, PartialEq, Eq, Debug)]
-pub struct TellingPack { pub world_fingerprint: [u8; 32], pub words: Words }
+pub struct TellingPack { pub world_fingerprint: [u8; 32], pub words: Words, templates_by_name: TemplateIndex }
+
+/// Template positions ordered by name, built on first lookup: a deterministic lookup table that is
+/// derived from the words, never stored, never compared and never part of the pack's bytes. It
+/// records how many templates it was built for, and a pack whose templates have changed length since
+/// is read the long way instead.
+#[derive(Default)]
+struct TemplateIndex(std::sync::OnceLock<(usize, Vec<u32>)>);
+impl Clone for TemplateIndex { fn clone(&self) -> Self { Self::default() } }
+impl PartialEq for TemplateIndex { fn eq(&self, _: &Self) -> bool { true } }
+impl Eq for TemplateIndex {}
+impl core::fmt::Debug for TemplateIndex { fn fmt(&self, f: &mut core::fmt::Formatter<'_>) -> core::fmt::Result { f.write_str("TemplateIndex") } }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum TellingLoadError {
@@ -1561,6 +1572,8 @@ impl core::fmt::Display for TellingLoadError {
 impl std::error::Error for TellingLoadError {}
 
 impl TellingPack {
+    pub fn new(world_fingerprint: [u8; 32], words: Words) -> Self { Self { world_fingerprint, words, templates_by_name: TemplateIndex::default() } }
+
     pub fn to_bytes(&self) -> Vec<u8> {
         let mut bytes = Vec::new();
         bytes.extend_from_slice(&TELLING_MAGIC);
@@ -1587,7 +1600,7 @@ impl TellingPack {
         })?;
         let remaining = decoder.finalize().map_err(|_| TellingLoadError::Decode)?;
         if !remaining.is_empty() { return Err(TellingLoadError::TrailingBytes { remaining: remaining.len() }); }
-        Ok(Self { world_fingerprint, words })
+        Ok(Self::new(world_fingerprint, words))
     }
 
     pub fn fingerprint(&self) -> [u8; 32] { *blake3::hash(&self.to_bytes()).as_bytes() }
@@ -1601,7 +1614,16 @@ impl TellingPack {
 
     /// The template of that name, if the pack has one.
     pub fn template(&self, name: &str) -> Option<&TemplateDef> {
-        self.words.templates.iter().find(|template| template.name == name)
+        let templates = &self.words.templates;
+        let (built_for, order) = self.templates_by_name.0.get_or_init(|| {
+            let mut order: Vec<u32> = (0..u32::try_from(templates.len()).expect("template count fits its index")).collect();
+            order.sort_by(|a, b| templates[*a as usize].name.cmp(&templates[*b as usize].name).then(a.cmp(b)));
+            (templates.len(), order)
+        });
+        if *built_for != templates.len() { return templates.iter().find(|template| template.name == name); }
+        // Ties on a name end in ascending position, so the first listed template wins as it does in a scan.
+        let at = order.partition_point(|&position| templates[position as usize].name.as_str() < name);
+        order.get(at).map(|&position| &templates[position as usize]).filter(|template| template.name == name)
     }
 
     /// What a kind of event puts at risk, in points; none for a kind the pack gives no stakes.
@@ -1631,13 +1653,13 @@ mod tests {
 
     #[test]
     fn a_pack_round_trips_and_is_bound_to_its_world() {
-        let pack = TellingPack { world_fingerprint: [7; 32], words: Words {
+        let pack = TellingPack::new([7; 32], Words {
             templates: vec![TemplateDef { name: "biography-times".into(), text: "{count} times".into(), many: None }],
             sentences: vec!["{who} died at {loc}.".into()],
             stakes: vec![1500],
             families: vec!["deaths".into()],
             frames: vec![Frame::Befell],
-        } };
+        });
         let loaded = TellingPack::from_bytes(&pack.to_bytes()).unwrap();
         assert_eq!(loaded, pack);
         assert_eq!(loaded.template("biography-times").unwrap().text, "{count} times");

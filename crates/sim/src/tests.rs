@@ -722,3 +722,29 @@ fn the_words_a_world_is_told_in_never_reach_what_happens_in_it() {
     };
     assert_eq!(run(&[]),run(&[("conversation","Reworded: {speaker} spoke to {partner}.")]),"a reworded sentence is the same run");
 }
+
+/// The table of plain-meal recipes built when the pack was resolved is exactly what asking each
+/// cooking recipe in turn gives, in the same order.
+#[test]
+fn plain_cooking_recipes_match_asking_every_cooking_recipe() {
+    let content=shipped_pack();
+    let cooking=content.runtime.skill(SkillName::Cooking).expect("the shipped pack has a cooking craft");
+    let asked:Vec<RecipeId>=content.runtime.recipes_for_skill(cooking).iter().copied().filter(|id|{let recipe=&content.recipes[id.index()];content.makes_dish(recipe,false)&&content.plain_fare(recipe)}).collect();
+    assert!(!asked.is_empty(),"the shipped pack has plain fare to cook");
+    assert_eq!(content.runtime.plain_cooking_recipes(),asked);
+    content.validate_runtime_cache().unwrap();
+}
+
+/// Looking a template up by name finds what a scan from the front finds, and nothing for a name it lacks.
+#[test]
+fn template_lookup_matches_a_scan_for_every_template() {
+    let content=shipped_pack();
+    let telling=a2_cardinal::telling::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),content).unwrap();
+    assert!(!telling.words.templates.is_empty());
+    for template in &telling.words.templates {
+        let scanned=telling.words.templates.iter().find(|candidate|candidate.name==template.name).unwrap();
+        assert!(std::ptr::eq(telling.template(&template.name).unwrap(),scanned));
+    }
+    assert!(telling.template("no such template").is_none());
+    assert!(telling.template("").is_none());
+}

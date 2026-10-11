@@ -256,7 +256,7 @@ mod tests {
         let narration = NarrationPack::default();
         let story = StoryPack { world_fingerprint: content.fingerprint(), definition: Default::default() };
         let codex = CodexPack { world_fingerprint: content.fingerprint(), lore: Default::default() };
-        let telling = TellingPack { world_fingerprint: content.fingerprint(), words: Default::default() };
+        let telling = TellingPack::new(content.fingerprint(), Default::default());
         [(PayloadRole::World, content.to_bytes()), (PayloadRole::Battle, battle.to_bytes()), (PayloadRole::Narration, narration.to_bytes()), (PayloadRole::Story, story.to_bytes()), (PayloadRole::Codex, codex.to_bytes()), (PayloadRole::Telling, telling.to_bytes())].into_iter().map(|(role, bytes)| (role, bytes.into())).collect()
     }
 

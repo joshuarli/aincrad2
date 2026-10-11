@@ -532,6 +532,8 @@ impl<'a> Ctx<'a> {
             Ref::Fight(id)=>self.fight_budget().granted.contains(&id),
             Ref::Group(id)=>self.band_budget().granted.contains(&id),
             Ref::Expedition(id)=>self.expedition_budget().granted.contains(&id),
+            // A tab stands at a moment of the run: someone who had not yet died then has no death sheet in it.
+            Ref::Death(id)=>matches!(self.saved.world.players[id.index()].life,Life::Dead {..}),
             _=>true,
         }
     }

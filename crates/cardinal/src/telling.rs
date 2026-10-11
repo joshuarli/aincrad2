@@ -197,7 +197,7 @@ fn read(tree: &Path, world: &Content) -> Result<(TellingPack, Audit)> {
     let missing: Vec<&str> = world.chronicle_kinds.iter().filter(|kind| frames_of[kind.id.index()].is_none()).map(|kind| kind.name.as_str()).collect();
     if !missing.is_empty() { return Err(Error::new(format!("chronicle kinds with no frame (frame=\"chose|acted|answered|reacted|befell|settled\" on the sentence): {}", missing.join(", ")))); }
     let frames: Vec<Frame> = frames_of.into_iter().map(|frame| frame.expect("checked")).collect();
-    let pack = TellingPack { world_fingerprint: world.fingerprint(), words: Words { templates, sentences: told, stakes: stakes_of, families: families_of, frames } };
+    let pack = TellingPack::new(world.fingerprint(), Words { templates, sentences: told, stakes: stakes_of, families: families_of, frames });
     Ok((pack, Audit { unspoken, pending }))
 }
 

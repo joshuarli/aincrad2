@@ -7,7 +7,6 @@
 //! and a fire is found in every town and in the open.
 
 use a2_base::ids::ItemKindId;
-use a2_content::making::Output;
 use a2_content::{Content, IngredientNeed, ItemKind, RecipeDef};
 use a2_protocol::{Act, Action};
 use super::Candidate;
@@ -232,7 +231,7 @@ pub(in crate::agent) fn cookings(view: &AgentView<'_>, content: &Content, within
 
 /// A recipe that makes a dish of the kind asked for: cooked to be eaten at once, or that keeps.
 pub(in crate::agent) fn makes_dish(content: &Content, recipe: &RecipeDef, keeps: bool) -> bool {
-    matches!(content.output(recipe), Some(Output::Graded(kind)) if content.items[kind.index()].kind == ItemKind::Food && !content.dish(kind).is_none_or(|dish| dish.genuine) && content.nonperishable(kind) == keeps)
+    content.makes_dish(recipe, keeps)
 }
 
 /// What a plain meal costs a person who cooks it, a serving's share of the cheapest plain fare
@@ -240,8 +239,7 @@ pub(in crate::agent) fn makes_dish(content: &Content, recipe: &RecipeDef, keeps:
 /// the price of eating when nobody sells a meal. Nothing if no plain fare can be made so.
 pub(in crate::agent) fn plain_cooking_cost(content: &Content) -> Option<u32> {
     let kitchen = content.towns.iter().map(|town| u32::from(town.kitchen_fee)).min().unwrap_or(0);
-    let cooking = content.runtime.skill(a2_content::runtime::SkillName::Cooking)?;
-    content.runtime.recipes_for_skill(cooking).iter().map(|id| &content.recipes[id.index()]).filter(|recipe| makes_dish(content, recipe, false) && content.plain_fare(recipe)).filter_map(|recipe| {
+    content.runtime.plain_cooking_recipes().iter().map(|id| &content.recipes[id.index()]).filter_map(|recipe| {
         let makings = recipe.ingredients.iter().map(|&(need, qty)| match need {
             IngredientNeed::Item(kind) => u32::from(content.items[kind.index()].buy_price).checked_mul(u32::from(qty)).filter(|price| *price > 0),
             IngredientNeed::AnyOf(_) => None,

@@ -403,8 +403,8 @@ fn a_fight_sheet_switches_tiers_and_keeps_each_calculation_inside_its_blow() {
     assert_eq!(sheet.matches("data-battle-sheet").count(),1);
     assert!(!sheet.contains("<button"),"the sheet has no tiers to switch between");
     let full=sheet.as_str();
-    assert!(full.matches("<div class=\"hit\"").count()>=2,"blows carry their calculation under them");
-    assert_eq!(full.matches("<div class=\"hit\"").count(),full.matches("<div class=\"calc\">").count(),"every blow carries its own calculation and nothing else does");
+    assert!(full.matches("<details class=\"hit\"").count()>=2,"blows carry their calculation under them");
+    assert_eq!(full.matches("<details class=\"hit\"").count(),full.matches("<div class=\"calc\">").count(),"every blow carries its own calculation and nothing else does");
     assert!(unlinked(full).contains("<ol class=\"steps\">"));
     assert!(!unlinked(full).contains("<h4>Exchange "),"the tick-spaced log is one continuous timeline");
     assert!(!sheet.contains("recorded event #"));
@@ -521,11 +521,11 @@ fn a_work_is_listed_in_the_tab_of_the_stretch_it_happened_in() {
     saved.floors=vec![first];
     let html=render(&saved);
     // A floor's tab names its sections under its own name; the world's stand bare.
-    for (tab,anchor) in [("floor-2","floor-2/events"),("world","events")] {
-        let (guide,story)=tab_panels(&html,tab);
-        assert!(story.contains(&format!("<section id=\"{anchor}\" class=\"works\">"))&&story.contains(&format!("data-ref=\"w{}\"",opened.0)),"{tab}");
-        assert!(guide.contains(&format!("<a href=\"#{anchor}\" data-chapter=\"{anchor}\">Notable events</a>")),"{tab}");
-    }
+    let (guide,story)=tab_panels(&html,"world");
+    assert!(story.contains("<section id=\"events\" class=\"works\">")&&story.contains(&format!("data-ref=\"w{}\"",opened.0)));
+    assert!(guide.contains("<a href=\"#events\" data-chapter=\"events\">Notable events</a>"));
+    let (guide,story)=tab_panels(&html,"floor-2");
+    assert!(!story.contains("<section id=\"floor-2/events\"")&&!story.contains("<section id=\"floor-2/expeditions\"")&&!guide.contains("data-chapter=\"floor-2/events\"")&&!guide.contains("data-chapter=\"floor-2/expeditions\""),"a floor's front page has no heading for notable stories");
     let (guide,story)=tab_panels(&html,"floor-1");
     assert!(!story.contains("class=\"works\"")&&!guide.contains("Notable events"),"nothing notable had happened when floor 1 fell");
     let key=format!("w{}",opened.0);
@@ -1040,7 +1040,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
                 // Nothing is hung after a sentence.
                 assert!(!told.contains("class=\"tag")&&!told.contains("class=\"outcome"),"{label}: something trails a sentence");
                 for line in told.split("<span class=\"line\">").skip(1) {
-                    let line=&line[..line.find("</span></div>").unwrap()];
+                    let line=&line[..["</span></summary>","</span></div>"].iter().filter_map(|end|line.find(end)).min().unwrap()];
                     let said=unlinked(line);
                     assert!(said.ends_with(['.','!','?','"']),"{label}: `{said}` does not end as a sentence");
                     let here=line.matches("class=\"damage-value\" data-damage=").count();
@@ -1065,8 +1065,8 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
     assert!(kinds.len()>=bounds::BEAT_KINDS,"only {} beat kinds across {fights} kept fights",kinds.len());
     assert!(recalled*1000>=recallable*bounds::CALLBACK_SHARE,"only {recalled} of {recallable} tellings recall anything from before the fight");
     assert!(lines>0,"no story shape in {fights} kept fights weighed enough to enter a life");
-    // Every blow's figure is in the ledger beside its sentence, and the prose quotes it for the blows it tells alone.
-    assert!(ledgered>50&&quoted*2>ledgered,"blows say what they took in their ledgers ({ledgered}); the prose quotes it for most ({quoted})");
+    // The prose quotes the damage of the blows it tells; the ledger beside a sentence no longer repeats each figure.
+    assert!(quoted>=fights,"the prose quotes the damage of the blows it tells ({quoted} figures in {fights} kept fights)");
 }
 #[test]
 fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() {

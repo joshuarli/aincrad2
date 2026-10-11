@@ -724,6 +724,10 @@ pub struct RuntimeRefs {
     book_recipe_ids: Option<Vec<RecipeId>>,
     /// The first dish definition of each item, by item, so that asking whether something is a dish costs one step.
     dish_positions: Option<Vec<Option<u16>>>,
+    /// The cooking recipes that make a plain meal eaten at the sitting it was cooked for, in source
+    /// order: what the price of cooking one's own meal is the cheapest of. Static pack facts, so
+    /// worked out once instead of at every deliberation.
+    plain_cooking_recipes: Option<Vec<RecipeId>>,
     memory_ids: [Option<MemoryKindId>; MemoryName::ALL.len()],
     memory_names: Vec<Option<MemoryName>>,
     drift_ids: [Option<DriftRuleId>; DriftName::ALL.len()],
@@ -759,7 +763,7 @@ impl Default for RuntimeRefs {
         trait_kind_ids: [None; TraitName::ALL.len()],
         trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
         remedy_positions: None, remedy_recipe_ids: None,
-        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None,
+        recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, plain_cooking_recipes: None,
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
         drift_ids: [None; DriftName::ALL.len()],
         rel_rule_ids: [None; RelRuleName::ALL.len()],
@@ -800,6 +804,7 @@ impl RuntimeRefs {
         }
         if let Some(ids)=&self.book_recipe_ids {bytes += backing(ids.capacity(), core::mem::size_of::<RecipeId>());}
         if let Some(positions)=&self.dish_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
+        if let Some(ids)=&self.plain_cooking_recipes {bytes += backing(ids.capacity(), core::mem::size_of::<RecipeId>());}
         for values in &self.abandons { bytes += backing(values.capacity(), core::mem::size_of::<Condition>()); }
         for values in &self.steps { bytes += backing(values.capacity(), core::mem::size_of::<RuntimeStep>()); }
         for storylet in &self.storylets {
@@ -843,6 +848,11 @@ impl RuntimeRefs {
     #[inline]
     pub fn dish_position(&self, item: ItemKindId) -> Option<Option<usize>> {
         self.dish_positions.as_ref().map(|positions| positions.get(item.index()).copied().flatten().map(usize::from))
+    }
+    /// The cooking recipes of a resolved pack that make a plain meal, in source order.
+    #[inline]
+    pub fn plain_cooking_recipes(&self) -> &[RecipeId] {
+        self.plain_cooking_recipes.as_deref().expect("resolve content runtime before querying plain cooking recipes")
     }
     /// How many items the dish table was resolved against.
     #[inline]
@@ -1015,6 +1025,11 @@ impl Content {
                 roles: storylet.roles.iter().map(|role| Ok(RuntimeRole { selector: function!(Selector, &role.selector), requires: predicates(&role.requires)? })).collect::<Result<_, String>>()?,
             });
         }
+        // A pack with no cooking craft has no plain meal to cook, which is an empty list, not an unresolved one.
+        runtime.plain_cooking_recipes = Some(match runtime.skill(SkillName::Cooking) {
+            Some(cooking) => runtime.recipes_for_skill(cooking).iter().copied().filter(|id| { let recipe = &self.recipes[id.index()]; self.makes_dish(recipe, false) && self.plain_fare(recipe) }).collect(),
+            None => Vec::new(),
+        });
         Ok(runtime)
     }
 

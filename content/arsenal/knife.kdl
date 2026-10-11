@@ -82,7 +82,7 @@ battle {
         phases startup=9 resolve=1 recovery=16
         cost stamina=9
         selector "enemy" range="engaged"
-        effect "damage" scale=700 {
+        effect "damage" local-tags="leg" local-tissues="tendon" scale=700 {
             on-hit {
                 effect "apply-status" "slowed" ticks=80
             }

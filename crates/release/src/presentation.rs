@@ -238,7 +238,7 @@ mod tests {
         let mut narration = NarrationPack::default();
         let mut story = StoryPack { world_fingerprint: world.fingerprint(), definition: a2_story::ProgramDef::default() };
         let codex = CodexPack { world_fingerprint: world.fingerprint(), lore: Lore::default() };
-        let telling = TellingPack { world_fingerprint: world.fingerprint(), ..TellingPack::default() };
+        let telling = TellingPack::new(world.fingerprint(), Default::default());
         assert!(validate_presentation(&world,&battle,&narration,&story,&codex,&telling).unwrap_err().contains("narration battle fingerprint"));
         narration.battle = battle.fingerprint();
         story.world_fingerprint = [1;32];

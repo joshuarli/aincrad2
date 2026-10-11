@@ -288,7 +288,7 @@ fn a_blow_is_one_sentence_that_names_its_technique_says_how_it_came_out_and_what
             // A step is its sentence: nothing is hung after it.
             assert!(!sheet.contains("class=\"tag") && !sheet.contains("class=\"outcome"), "{label}: something trails a sentence");
             for line in sheet.split("<span class=\"line\">").skip(1) {
-                let end = line.find("</span></div>").unwrap();
+                let end = ["</span></summary>", "</span></div>"].iter().filter_map(|end| line.find(end)).min().unwrap();
                 assert!(plain_text(&line[..end]).ends_with(['.', '!', '?', '"']), "{label}: `{}` does not end as a sentence", plain_text(&line[..end]));
             }
             // The figures beside the sentences (and the few a sentence quotes) never exceed what the log recorded as taken from
@@ -310,8 +310,8 @@ fn a_blow_is_one_sentence_that_names_its_technique_says_how_it_came_out_and_what
                     }
                     continue;
                 };
-                // The blow is told by one sentence, which quotes the figure it took when it tells that blow alone, and quotes the right one.
-                let telling: Vec<_> = full.sentences.iter().filter(|sentence| sentence.storylet.is_none() && sentence.evidence.contains(&event.id) && reading.beats[sentence.beat as usize].evidence.contains(&event.id)).collect();
+                // The blow is told by one sentence of its own beat (an interruption it caused is told by another), which quotes the figure it took when it tells that blow alone, and quotes the right one.
+                let telling: Vec<_> = full.sentences.iter().filter(|sentence| sentence.storylet.is_none() && sentence.evidence.contains(&event.id) && reading.beats[sentence.beat as usize].key == "attack-resolved" && reading.beats[sentence.beat as usize].evidence.contains(&event.id)).collect();
                 if telling.is_empty() {
                     assert!(full.sentences.iter().any(|sentence| sentence.evidence.contains(&event.id)), "{label}: blow #{} is told by no sentence", event.id.0);
                     continue;
@@ -380,7 +380,7 @@ fn a_technique_that_strikes_several_at_once_is_told_as_one_move_with_a_calculati
                 missed += u32::from(degree == a2_battle::Degree::Miss);
             }
             // The step carries one calculation for each blow.
-            let step = sheet.split("<div class=\"hit\"").find(|step| { let opening = &step[..step.find('>').unwrap_or(step.len())]; opening.contains(&format!(" data-beat=\"{}\"", sentence.beat)) && opening.contains(&format!(" data-blows=\"{}\"", blows.len())) }).unwrap_or_else(|| panic!("seed {seed}: no step of {} blows for `{}`", blows.len(), sentence.text));
+            let step = sheet.split("<details class=\"hit\"").find(|step| { let opening = &step[..step.find('>').unwrap_or(step.len())]; opening.contains(&format!(" data-beat=\"{}\"", sentence.beat)) && opening.contains(&format!(" data-blows=\"{}\"", blows.len())) }).unwrap_or_else(|| panic!("seed {seed}: no step of {} blows for `{}`", blows.len(), sentence.text));
             let step = step.split("<div class=\"beat\"").next().unwrap();
             assert_eq!(step.matches("<section class=\"blow\"").count(), blows.len(), "seed {seed}");
             assert_eq!(step.matches("data-stage=\"margin\"").count(), blows.len(), "seed {seed}: each blow has its own margin");

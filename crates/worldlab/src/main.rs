@@ -777,6 +777,7 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
     let mut world=World::new_shared(Arc::clone(content),Arc::clone(battle),options.seed).told_in(Arc::clone(packs.telling()));
     let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create_release(root,release,&world)?;weekly::Writer::resume(root,&world)})).transpose()?;
     let mut tuning=options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?;
+    let mut checkpoints=storage::CheckpointWriter::default();
     let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=PeakState::default();peak.sample(&world);let mut day100=None;
     for day in 1..=options.day_cap {
         #[allow(clippy::disallowed_types)]
@@ -784,14 +785,16 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
         let start=Instant::now();world.run_until(SimTime(day.checked_mul(1440).expect("validated cap")));let duration=start.elapsed();elapsed+=duration;
         if day==100 {let decisions=world.players.iter().map(|player|u64::from(player.cognition.decisions)).sum::<u64>()-before;if decisions>0 {day100=Some(u64::try_from(duration.as_nanos()/u128::from(decisions))?);}}
         // Saved runs validate before reporting a completed day or publishing a checkpoint.
-        if options.output.is_some() {unmeasured(||world.validate_invariants().map_err(|error|format!("day {day}: {error}")))?;}
+        // A due checkpoint validates the same state itself.
+        if options.output.is_some()&&!storage::daily_snapshot_due(day,&world) {unmeasured(||world.validate_invariants().map_err(|error|format!("day {day}: {error}")))?;}
         peak.sample(&world);
-        if storage::daily_snapshot_due(day,&world) {if let Some(root)=&options.output {unmeasured(|| storage::write_checkpoint(&root.join(format!("snapshots/d{day:03}.bin")),&mut world))?;}}
+        if storage::daily_snapshot_due(day,&world) {if let Some(root)=&options.output {unmeasured(|| checkpoints.submit(&root.join(format!("snapshots/d{day:03}.bin")),&mut world).map_err(|error|format!("day {day}: {error}")))?;}}
         if let Some(weekly)=&mut weekly {unmeasured(|| weekly.sample_if_due(&world))?;}
         if let Some(tuning)=&mut tuning {unmeasured(|| tuning.sample(&mut world))?;}
         if progress {unmeasured(|| eprintln!("Day {day}/{}{}",options.day_cap,if world.ended.is_some() {" — simulation ended"} else {" complete"}));}
         if world.ended.is_some() {break;}
     }
+    unmeasured(|| checkpoints.finish())?;
     world.finish_stalled();peak.sample(&world);
     if let Some(tuning)=tuning {unmeasured(|| tuning.finish(&mut world))?;}
     let elapsed=u64::try_from(elapsed.as_micros())?;

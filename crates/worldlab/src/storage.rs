@@ -222,10 +222,52 @@ impl Prefix<'_> {
     }
 }
 pub fn write_checkpoint(path:&Path,world:&mut World)->Result<()> {
-    world.validate_invariants().map_err(|error|format!("checkpoint {} violates an invariant: {error}",path.display()))?;
-    let hash=world.hash();let chronicle=std::mem::take(&mut world.chronicle);
-    let result=(|| {let checkpoint=CheckpointRef {save_format:a2_sim::world::SAVE_FORMAT,chronicle_len:u32::try_from(chronicle.len())?,hash,world};let mut bytes=CHECKPOINT_MAGIC.to_vec();bytes.extend_from_slice(&encode(&checkpoint)?);fs::write(path,bytes)?;Ok(())})();
-    world.chronicle=chronicle;result
+    let mut writer=CheckpointWriter::default();writer.submit(path,world)?;writer.finish()
+}
+/// Writes checkpoints with the world's hashing and file write on a worker thread.
+///
+/// `submit` does the work that needs the world on the calling thread: it validates the
+/// invariants (concurrently with the full snapshot encoding, both read-only) and encodes the
+/// checkpoint body, then hands the bytes on. The worker hashes the snapshot and writes the
+/// file, so the bytes are identical to a synchronous write. At most one write is in flight:
+/// the next `submit` and `finish` join the previous one, and `finish` must be called before
+/// anything reads the checkpoint or the run is declared complete.
+#[derive(Default)]
+pub struct CheckpointWriter { pending:Option<std::thread::JoinHandle<std::result::Result<(),String>>> }
+impl CheckpointWriter {
+    pub fn submit(&mut self,path:&Path,world:&mut World)->Result<()> {
+        self.finish()?;
+        let (valid,snapshot)=std::thread::scope(|scope| {
+            let validation=scope.spawn(|| world.validate_invariants());
+            let snapshot=world.snapshot();
+            (validation.join().expect("invariant validation panicked"),snapshot)
+        });
+        valid.map_err(|error|format!("checkpoint {} violates an invariant: {error}",path.display()))?;
+        let chronicle=std::mem::take(&mut world.chronicle);
+        // The checkpoint is its header, the hash of the complete snapshot, then the world without its shared chronicle.
+        let encoded=(|| -> Result<(Vec<u8>,Vec<u8>)> {
+            let mut head=CHECKPOINT_MAGIC.to_vec();
+            head.extend_from_slice(&encode(&a2_sim::world::SAVE_FORMAT)?);
+            head.extend_from_slice(&encode(&u32::try_from(chronicle.len())?)?);
+            Ok((head,encode(&*world)?))
+        })();
+        world.chronicle=chronicle;
+        let (head,body)=encoded?;
+        let path=path.to_path_buf();
+        self.pending=Some(std::thread::spawn(move || {
+            let hash=*blake3::hash(&snapshot).as_bytes();
+            let mut bytes=head;bytes.extend_from_slice(&hash);bytes.extend_from_slice(&body);
+            fs::write(&path,bytes).map_err(|error|format!("writing checkpoint {}: {error}",path.display()))
+        }));
+        Ok(())
+    }
+    /// Joins the write in flight, reporting its failure.
+    pub fn finish(&mut self)->Result<()> {
+        match self.pending.take() {
+            None=>Ok(()),
+            Some(handle)=>match handle.join() {Ok(result)=>result.map_err(Into::into),Err(_)=>Err("checkpoint writer panicked".into())},
+        }
+    }
 }
 pub fn restore_snapshot(content:&Content,battle:&a2_battle::BattlePack,path:&Path,chronicle:&[a2_sim::ChronicleEvent])->Result<World> {
     let bytes=fs::read(path)?;

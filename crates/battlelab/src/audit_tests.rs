@@ -379,3 +379,10 @@ fn audit_bone_only_and_flesh_bearing_undead_do_not_share_wound_or_blood_rules() 
     let mut fleshy=skeleton;fleshy.species=species;fleshy.body=lab.pack.species[species.index()].body;
     material_wound_case(&lab,fleshy,"left-arm","cut",Some("shallow cut"));
 }
+#[test]
+fn a_hamstring_cut_is_aimed_at_the_leg() {
+    let lab=lab();let leg=lab.pack.tags.iter().position(|tag|tag=="leg").unwrap();
+    let id=ability(&lab,"hamstring");
+    let Effect::Damage(spec)=&lab.pack.abilities[id.index()].effects[0] else {panic!("damage")};
+    assert_eq!(spec.local_tags,vec![a2_battle::TagId(leg as u16)],"a hamstring cut lands on a leg, never an eye");
+}

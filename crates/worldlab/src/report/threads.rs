@@ -342,9 +342,9 @@ fn death_paragraphs(tab:&Tab,one:&Told1,dead:&[PlayerId],chapter:&mut Chapter) {
     let line=|text:String,label:Option<&'static str>,evidence:Vec<EventId>|ChapterParagraph {text,evidence,counts:false,label};
     for card in &cards {
         chapter.paragraphs.push(line(card.headline.clone(),None,card.headline_events.clone()));
-        // The motive of the decision that sent them leads, where its digest speaks; a misjudged place follows as a why of its own. A death with
+        // The motive of the decision that sent them leads, where its digest speaks and the tab's world has recorded the decision; a misjudged place follows as a why of its own. A death with
         // neither has no why row: its own digest would only say again what the headline does.
-        let why:Vec<String>=card.decision.map(vtok).into_iter().chain(card.why.clone()).collect();
+        let why:Vec<String>=card.decision.filter(|decision|tab.saved.world.chronicle.get(decision.index()).is_some()).map(vtok).into_iter().chain(card.why.clone()).collect();
         if !why.is_empty() {chapter.paragraphs.push(line(why.join(" "),Some("Why"),Vec::new()));}
     }
     // The fight is one, however many fell in it.
