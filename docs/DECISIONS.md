@@ -674,10 +674,10 @@ is summarised: repeated rows become a count in a sentence, near-identical lines 
 Reason: hidden text is unread text, and the reader should judge the whole telling. Cost: the page is larger, which
 is tracked as a size budget rather than answered by hiding.
 
-### D90 — The report is desktop-only: 1440 px minimum viewport
+### D90 — The report is desktop-only: 1000 px minimum viewport
 Owner decision, 2026-10-10. The report carries no mobile layout and no narrow-screen media queries. Below a
-1440 px viewport it shows only "Minimum viewport width required: 1440px." Reason: the report is a reading
-instrument for a wide screen, and a second layout doubled the surface to keep readable. Print styling and colour
+1000 px viewport it shows only the minimum-width notice, including the current viewport width. Reason: the report
+is a reading instrument for a wide screen, and a second layout doubled the surface to keep readable. Print styling and colour
 scheme queries are unaffected. The earlier "no horizontal scroll at 390 px" gate is dropped.
 
 ### D91 — A blow's damage is quoted in its battle sentence

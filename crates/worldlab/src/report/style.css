@@ -1534,10 +1534,10 @@ main > section > h3 { margin-top: var(--space-5); }
 .search-kind { padding: 0 .7em; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-muted); font: 600 var(--text-xs) / 1.9 var(--font-serif); cursor: pointer; }
 .search-kind[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); }
 
-/* ── Narrow viewports: the page is laid out for 1440 px and wider and says so below that ── */
+/* ── Narrow viewports: the page is laid out for 1000 px and wider and says so below that ── */
 /* The notice stands in for the page on a screen narrower than the layout assumes; print is unaffected. */
 #viewport-notice { display: none; }
-@media screen and (width < 1440px) {
+@media screen and (width < 1000px) {
     body > :not(#viewport-notice) { display: none !important; }
     #viewport-notice { display: grid; min-height: 100vh; place-items: center; padding: var(--space-6); text-align: center; font: 600 var(--text-md) / 1.5 var(--font-serif); }
 }

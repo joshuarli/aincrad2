@@ -32,8 +32,8 @@
     <style>{{ style }}</style>
 </head>
 <body>
-    {# The layout assumes 1440 px or more; a narrower window shows this and nothing else (the style sheet hides the rest). #}
-    <p id="viewport-notice" role="alert">Minimum viewport width required: 1440px.</p>
+    {# The layout assumes 1000 px or more; a narrower window shows this and nothing else (the style sheet hides the rest). #}
+    <p id="viewport-notice" role="alert">Minimum viewport width required: 1000px. Current viewport: <span id="viewport-width">—</span>px.</p>
     <noscript><style>#page { display: none; }</style><p>This report needs JavaScript to expand its shared content.</p></noscript>
     <div id="page" data-anchor-kinds="{{ anchor_kinds }}">
         <aside class="world-sidebar">

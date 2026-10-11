@@ -33,6 +33,14 @@ function holdStartupCommands() {
 }
 const replayStartupCommands = holdStartupCommands();
 
+// Keep the narrow-screen notice in step with the layout viewport as the window changes size.
+const viewportWidth = document.getElementById('viewport-width');
+function updateViewportWidth() {
+    viewportWidth.textContent = String(document.documentElement.clientWidth);
+}
+updateViewportWidth();
+window.addEventListener('resize', updateViewportWidth);
+
 // Expand shared report fragments, then add the explanations, sheets and tabs.
 // The report and this code are self-contained; nothing fetches or computes history.
 function expandFragments() {

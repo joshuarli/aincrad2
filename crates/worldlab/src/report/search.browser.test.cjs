@@ -8,7 +8,7 @@ const { join } = require('node:path');
 const report = process.env.A2_SEARCH_REPORT;
 if (!report) throw new Error('A2_SEARCH_REPORT must name an exported HTML history');
 
-// The page lays out for 1440 px and wider and shows only a notice below that.
+// The page lays out for 1000 px and wider and shows only a notice below that.
 async function inReport(run, viewport = { width: 1440, height: 900 }) {
     const browser = await chromium.launch({ headless: true });
     try {
