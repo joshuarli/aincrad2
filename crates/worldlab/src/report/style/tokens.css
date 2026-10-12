@@ -5,7 +5,9 @@
  *   type     28 display, 20 title, 15 body, 12 small (weights 400 and 600)
  *   space    4, 8, 16, 24, 40
  *   radius   4 px; 999 px only for a pill
- *   border   1 px in --rule, the only border; one shadow, on whatever floats
+ *   border   1 px in --rule, the only border, with one exception: a tooltip card's left edge is
+ *            --edge-width wide, in the color of the kind or rarity it is about
+ *   shadow   one drop shadow, --shadow, on whatever floats
  *   color    ink and its quieter grades, one accent, then colors that carry meaning:
  *            rarity of a thing, tier of a person, kind of a place or boss, state of a gauge
  * The stylesheet is joined from the partials of this directory in the order assets.rs lists.
@@ -39,6 +41,7 @@
     --radius: 4px;
     --radius-pill: 999px;
     --shadow: 0 8px 32px rgb(31 36 32 / .12);
+    --edge-width: 3px;
 
     /* Color carries meaning: the rarity or grade of a thing, the tier of a person, the kind of
        a place, boss or battle, the state of a gauge, the outcome of an act. Everything else is
@@ -78,7 +81,6 @@
     --scrim: rgb(31 36 32 / .42);
 
     /* Layout of the page itself. */
-    --column: 72rem;
     /* How wide a line of prose runs before it is hard to follow back. */
     --measure: 72ch;
     /* Every dialog is one width, the width of a sheet. */
