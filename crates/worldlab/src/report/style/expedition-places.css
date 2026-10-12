@@ -1,5 +1,5 @@
-.phases { padding-left: 1.4em; font-size: var(--text-sm); }
-.phases li + li { margin-top: var(--space-2); }
+ol.phases { padding-left: 1.4em; font-size: var(--text-sm); }
+ol.phases li + li { margin-top: var(--space-2); }
 
 /* ── Where an outing went ────────────────────────────────────────────────── */
 /* An outing's route is a cross-section: safe ground at the top and each level of the
