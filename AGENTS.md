@@ -77,7 +77,7 @@ of them in the same change and say which.
   the packs. Do not add scattered gameplay tuning literals or runtime globals.
   Structural limits and unit conversions remain code contracts.
   Complete producer profiles use the Rust-owned `CalibrationProfile`; the
-  checked-in baseline, schema and parameter catalogue live in `calibration/`.
+  checked-in baseline, example grid and parameter catalogue live in `calibration/`.
   Regenerate those artifacts when their owner changes. Runtime consumers use
   compiled pack values, never a mutable profile or the producer's defaults.
 - Fights are resolved only by `a2-battle`, and only `a2_sim::bridge` knows both the
@@ -181,7 +181,7 @@ crates/cardinal   a2-cardinal: KDL → pack compiler, content ID locks
 crates/cards      a2-cards: content-card checking, schemas, prompts and imports
 crates/worldlab   worldlab CLI
 xtask/            determinism, lint-floats, lint-banned, ci
-calibration/      baseline calibration profile, its schema and parameter catalogue
+calibration/      baseline calibration profile, an example grid and the parameter catalogue
 tools/            build-time engine identity source, release acceptance script
 content/          one tree for every pack (KDL); see "Content tree" below
   pack.kdl        the packs' name and the floors they are built from
