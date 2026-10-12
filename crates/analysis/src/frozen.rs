@@ -3,12 +3,17 @@
 //! A history page reads the same few worlds (one for each tab, and the final world twice over) through many
 //! surfaces, and some of what they ask for is found by reading the whole chronicle: the shape of its cause
 //! relation, the floors it completed. Inside `scoped` the first reader of a world finds the answer and the rest are
-//! handed it, and a scope reads each world against the one content its run was made with. Outside a scope every reader
-//! reads the chronicle itself and gets the same answer.
+//! handed it, and a scope reads each world against the one content its run was made with. The same goes for a kept
+//! fight, which every tab of the run holds alike and which is resolved again to be told. Outside a scope every reader
+//! reads the chronicle itself, resolves the fight itself, and gets the same answer.
 use std::cell::{OnceCell,RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
+use std::collections::BTreeMap;
+use a2_base::ids::FightId;
+use a2_battle::{BattlePack,Outcome,Recorder};
 use a2_sim::World;
+use a2_sim::bridge::FightRecord;
 use a2_sim::state::ChronicleEvent;
 use crate::floors::Clear;
 use crate::history::CauseShape;
@@ -36,16 +41,24 @@ struct Frozen {
     dealings:OnceCell<Rc<Vec<Dealings>>>,
 }
 
+/// What one scope has read.
+#[derive(Default)]
+struct Scope {
+    worlds:Vec<(WorldKey,Rc<Frozen>)>,
+    /// Each kept fight resolved so far, with the digest of the record it was resolved from and how much it recorded.
+    fights:BTreeMap<FightId,([u8;32],Recorder,Rc<Outcome>)>,
+}
+
 thread_local! {
-    /// The worlds read by the scope this thread is in, if it is in one.
-    static SCOPE:RefCell<Option<Vec<(WorldKey,Rc<Frozen>)>>>=const {RefCell::new(None)};
+    /// What the scope this thread is in has read, if it is in one.
+    static SCOPE:RefCell<Option<Scope>>=const {RefCell::new(None)};
 }
 
 /// Runs `read` with what it asks of each world found once. The scope is this thread's and ends with `read`, however it ends.
 pub fn scoped<R>(read:impl FnOnce()->R)->R {
-    struct Restore(Option<Vec<(WorldKey,Rc<Frozen>)>>);
+    struct Restore(Option<Scope>);
     impl Drop for Restore {fn drop(&mut self) {SCOPE.with(|scope|*scope.borrow_mut()=self.0.take());}}
-    let _restore=Restore(SCOPE.with(|scope|scope.borrow_mut().replace(Vec::new())));
+    let _restore=Restore(SCOPE.with(|scope|scope.borrow_mut().replace(Scope::default())));
     read()
 }
 
@@ -54,7 +67,7 @@ fn of(world:&World)->Option<Rc<Frozen>> {
     let key=WorldKey::of(world);
     SCOPE.with(|scope|{
         let mut scope=scope.borrow_mut();
-        let worlds=scope.as_mut()?;
+        let worlds=&mut scope.as_mut()?.worlds;
         if let Some((_,known))=worlds.iter().find(|(known,_)|*known==key) {return Some(known.clone());}
         let frozen=Rc::new(Frozen {shape:OnceCell::new(),clears:OnceCell::new(),landmarks:OnceCell::new(),ties:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new()});
         worlds.push((key,frozen.clone()));
@@ -108,6 +121,22 @@ pub fn dealings(world:&World,content:&Content,travels:&[Travel])->Rc<Vec<Dealing
         Some(frozen)=>frozen.dealings.get_or_init(||Rc::new(crate::knowledge::dealings_all(world,content,travels))).clone(),
         None=>Rc::new(crate::knowledge::dealings_all(world,content,travels)),
     }
+}
+
+/// How much a recorder keeps, least first.
+fn kept(recorder:Recorder)->u8 {match recorder {Recorder::Off=>0,Recorder::Log=>1,Recorder::Full=>2}}
+
+/// A kept fight resolved again with at least what `recorder` keeps. Every world of a run that holds the fight holds it as it was
+/// recorded, so inside a scope it is resolved as often as more is wanted of it and no more: the record's digest says it is the
+/// same fight.
+pub fn resolved(pack:&BattlePack,fight:&FightRecord,recorder:Recorder)->Rc<Outcome> {
+    let known=SCOPE.with(|scope|scope.borrow().as_ref().and_then(|scope|scope.fights.get(&fight.id).cloned()));
+    if let Some((digest,had,outcome))=known&&digest==fight.digest&&kept(had)>=kept(recorder) {return outcome;}
+    let outcome=Rc::new(fight.resolve(pack,recorder));
+    SCOPE.with(|scope|{
+        if let Some(scope)=scope.borrow_mut().as_mut() {scope.fights.insert(fight.id,(fight.digest,recorder,outcome.clone()));}
+    });
+    outcome
 }
 
 #[cfg(test)]

@@ -14,8 +14,8 @@ use crate::history::player_name;
 /// Resolves a kept fight again, this time writing everything down. The record holds
 /// what went into the fight and every choice made in it, so this is the fight itself,
 /// not a retelling of it.
-pub fn replay(pack: &BattlePack, fight: &FightRecord) -> Outcome {
-    fight.resolve(pack, Recorder::Full)
+pub fn replay(pack: &BattlePack, fight: &FightRecord) -> std::rc::Rc<Outcome> {
+    crate::frozen::resolved(pack, fight, Recorder::Full)
 }
 
 struct PriorRelation {through:SimTime,first:PlayerId,second:PlayerId,relation:Relation}
@@ -161,7 +161,7 @@ pub fn recollection(world: &World, content: &Content, text: &a2_battle_text::Nar
     let mut found = Recollection::default();
     let dossiers=DossierIndex::new(world,content);
     for fight in &world.fights {
-        let outcome = fight.resolve(pack, Recorder::Log);
+        let outcome = crate::frozen::resolved(pack, fight, Recorder::Log);
         let dossier = dossiers.dossier(fight);
         let reading = Reading::new(Source { pack, text, setup: &fight.setup, dossier: &dossier, log: &outcome.log, trace: None });
         let full = narrate(&reading, Tier::Full, Viewpoint::Omniscient);
@@ -259,7 +259,7 @@ pub fn promoted(world: &World, content: &Content, text: &a2_battle_text::Narrati
     let mut lines = Vec::new();
     let dossiers=DossierIndex::new(world,content);
     for fight in &world.fights {
-        let outcome = fight.resolve(pack, Recorder::Log);
+        let outcome = crate::frozen::resolved(pack, fight, Recorder::Log);
         let dossier = dossiers.dossier(fight);
         let reading = Reading::new(Source { pack, text, setup: &fight.setup, dossier: &dossier, log: &outcome.log, trace: None });
         let full = narrate(&reading, Tier::Full, Viewpoint::Omniscient);
