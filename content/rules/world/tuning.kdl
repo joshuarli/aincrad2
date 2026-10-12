@@ -156,6 +156,11 @@ tuning {
     withhold-gossip 0
     // Roster: the signers a person can see of a call they know of, in their choice to answer it or keep their name on it.
     withhold-roster 0
+    // Zero, as shipped: a raid's leader briefs those present by telling them what the leader holds of
+    // the boss's patterns, and each fighter goes in knowing what they themselves hold. One restores
+    // the earlier muster, which told every raider's pattern beliefs to all of them when the raid
+    // formed and sent every fighter in with the surest belief any of the group held.
+    pooled-muster-briefing 0
     // Encounter XP by signed effective enemy-level difference; permille share of the encounter reward.
     xp-danger -3 0
     xp-danger -2 0

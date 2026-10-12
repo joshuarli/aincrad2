@@ -104,7 +104,7 @@ fn raid_boss_action_uses_authored_duration_within_the_global_episode_cap() {
             c.verbs.push(VerbDef {id:VerbId(0),name:"fight-boss".into(),kind:VerbKind::Action,resolver:"fight-boss".into(),describe:"Fight".into(),min_minutes:1,max_minutes:180,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
             c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(0),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:2});
             let mut w=World::new(&c,&a2_battle::BattlePack::default(),1);w.players[0].controller=controller;
-            w.raids.push(crate::state::Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,muster:None,boss:BossId(0),prepared:Vec::new(),loot_cursor:0});
+            w.raids.push(crate::state::Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,muster:None,boss:BossId(0),loot_cursor:0});
             for player in &mut w.players {player.raid=Some(RaidId(0));}
             let report=w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::FightBoss});
             assert_eq!(report.action_failure,None);assert!(report.act_failures.is_empty());

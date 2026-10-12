@@ -1373,10 +1373,11 @@ impl World {
         self.tallies.note(Stage::BossMuster,Some(boss),Ok(()));
         let leader=if present.contains(&c.created_by){c.created_by}else{self.respected_leader(&present)};
         let raid_id=RaidId(u32::try_from(self.raids.len()).expect("raids fit"));
-        let mut prepared=Vec::new();
         // Sharing can reinforce or contest a donor's held belief. Preserve each
         // original sender with its frozen claim before modifying any listener.
-        let briefed=self.content.tuning.withhold_muster_briefing==0;
+        // Pooling is the earlier muster, kept for the paired experiment; otherwise the
+        // leader's briefing is a telling the leader makes in their own turn.
+        let briefed=self.content.tuning.pooled_muster_briefing!=0&&self.content.tuning.withhold_muster_briefing==0;
         let patterns:Vec<(PlayerId,Belief)>=if briefed {present.iter().flat_map(|p|self.players[p.index()].beliefs.iter().filter(|b|self.content.runtime.fact_name(b.key.kind)==Some(FactName::BossPattern)&&b.key.a==u32::from(boss.0)).map(move |belief|(*p,belief.clone()))).collect()}else{Vec::new()};
         // Every belief of a pattern goes to every other raider: one count for each telling, or one refusal when nobody held any.
         if briefed {
@@ -1384,17 +1385,13 @@ impl World {
             else {self.tallies.note_amount(Stage::MusterBriefing,Some(boss),Ok(()),(patterns.len()*(present.len()-1)) as u64);}
         }
         for listener in &present {for (sender,belief) in &patterns {if sender!=listener{self.tell_fact(*sender,*listener,belief.clone());self.presume_told_fact(*sender,*listener,belief.key,belief.value);}}}
-        for phase in 0..if briefed {self.content.bosses[boss.index()].phases.len()}else{0} {
-            let best=present.iter().flat_map(|p|self.players[p.index()].beliefs.iter().filter(move |b|b.key.a==u32::from(boss.0)&&b.key.b==phase as u32+1).map(move |b|(*p,b))).filter(|(_,b)|self.content.runtime.fact_name(b.key.kind)==Some(FactName::BossPattern)).max_by_key(|(p,b)|(b.confidence,std::cmp::Reverse(*p)));
-            if let Some((_,belief))=best {prepared.push((phase as u16+1,belief.value,belief.confidence));}
-        }
         let mut suspended_parties:Vec<_>=present.iter().filter_map(|p|self.players[p.index()].party).collect();suspended_parties.sort();suspended_parties.dedup();
         for p in &present {if let Some(party)=self.players[p.index()].party {self.parties[party.index()].suspended=true;
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             for pending in std::mem::take(&mut self.parties[party.index()].pending_members){self.finish_wait(pending);self.players[pending.index()].wake_gen+=1;let generation=self.players[pending.index()].wake_gen;self.schedule(self.time,EventKind::Wake {player:pending,generation});}}self.finish_wait(*p);self.players[p.index()].raid=Some(raid_id);}
         // Told here, before the march exists, so that whoever leaves it later can cite its muster.
         let muster=self.record(Receipt::RaidFormed {raiders:present.iter().copied().collect(),signup:id,size:present.len() as i32},at);
-        self.raids.push(Raid {id:raid_id,leader,members:present.clone(),active:true,muster:Some(muster),boss,prepared,loot_cursor:0});
+        self.raids.push(Raid {id:raid_id,leader,members:present.clone(),active:true,muster:Some(muster),boss,loot_cursor:0});
         // A suspended party no longer shares its leader's completion wake.
         // Members staying behind finish their retained episodes independently.
         for party in suspended_parties {
@@ -2113,7 +2110,7 @@ mod tests {
         use crate::instrumentation::{Stage,Reason as R};
         // Hurt past the emergency line, spent in nerve, and absent for no reason the world can read.
         for (case,hp,withdrawn) in [(0,20,false),(1,100,false),(2,20,true)] {
-            let mut w=fixture();{let c=std::sync::Arc::make_mut(&mut w.content);c.tuning.emergency_hp=300;c.tuning.emergency_fatigue=850;}
+            let mut w=fixture();{let c=std::sync::Arc::make_mut(&mut w.content);c.tuning.emergency_hp=300;c.tuning.emergency_fatigue=850;c.tuning.pooled_muster_briefing=1;}
             w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();
             for p in [PlayerId(1),PlayerId(2)] {w.propose(p,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}
             w.players[2].body.location=LocationId(1);w.players[2].body.hp_max=100;w.players[2].body.hp=hp;
@@ -2154,6 +2151,7 @@ mod tests {
     #[test]
     fn raid_pattern_sharing_keeps_original_senders_when_donors_learn_conflicting_claims() {
         let mut w=fixture();let kind=FactKindId(w.content.facts.len() as u16);
+        std::sync::Arc::make_mut(&mut w.content).tuning.pooled_muster_briefing=1;
         std::sync::Arc::make_mut(&mut w.content).facts.push(FactKindDef {id:kind,name:"boss-pattern".into(),args:vec![FactType::Boss,FactType::Phase],value:FactType::Pattern,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:true,floor:1,cap:256});std::sync::Arc::make_mut(&mut w.content).resolve_runtime().unwrap();
         for raw in 0..2 {std::sync::Arc::make_mut(&mut w.content).patterns.push(PatternDef {id:PatternId(raw),name:format!("Pattern {raw}")});}
         std::sync::Arc::make_mut(&mut w.content).bosses[0].phases.push(BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(0),hp:10});
@@ -2166,7 +2164,7 @@ mod tests {
         w.time=SimTime(40);let mut repeated=w.clone();
         // Withheld, nothing is told and no plan is frozen.
         let mut withheld=w.clone();std::sync::Arc::make_mut(&mut withheld.content).tuning.withhold_muster_briefing=1;withheld.open_commitment(CommitmentId(0));
-        assert!(withheld.raids[0].prepared.is_empty()&&withheld.players[2].beliefs.iter().all(|belief|belief.key!=key)&&withheld.tallies.boss(BossId(0),crate::instrumentation::Stage::MusterBriefing).attempts==0);
+        assert!(withheld.players[2].beliefs.iter().all(|belief|belief.key!=key)&&withheld.tallies.boss(BossId(0),crate::instrumentation::Stage::MusterBriefing).attempts==0);
         w.open_commitment(CommitmentId(0));repeated.open_commitment(CommitmentId(0));
         assert_eq!(w.hash(),repeated.hash());assert_eq!(w.raids[0].members,vec![PlayerId(0),PlayerId(1),PlayerId(2)]);
         // Two raiders each held a claim and told it to the two others.
@@ -2174,7 +2172,8 @@ mod tests {
         let held=|player:usize|w.players[player].beliefs.iter().find(|belief|belief.key==key).unwrap();
         assert!(held(0).contested);assert_ne!(held(0),&original);assert_ne!(held(1),&conflicting);
         assert_eq!(held(2).value,0);assert_eq!(held(2).source,Source::Told(PlayerId(0)));assert!(held(2).contested);
-        assert_eq!(w.raids[0].prepared,vec![(1,0,Permille::new(779))]);
+        assert_eq!(w.boss_preparation(BossId(0),&w.raids[0].members),vec![(1,0,Permille::new(779))]);
+        for member in 0..3 {assert_eq!(w.fighter_preparation(BossId(0),PlayerId(member),&w.raids[0].members),vec![(1,0,Permille::new(779))],"pooled, each fighter has the group's plan");}
         w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
     }
     #[test]
@@ -2503,7 +2502,7 @@ mod tests {
     fn leaving_a_raid_cites_the_muster_that_formed_it() {
         let mut world=fixture();world.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(200),end:SimTime(300)}},None).unwrap();let signup=world.standing.commitments[0].id;
         let muster=world.record(Receipt::RaidFormed {raiders:vec![PlayerId(0),PlayerId(1)].into_iter().collect(),signup,size:2},LocationId(0));
-        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,muster:Some(muster),boss:BossId(0),prepared:Vec::new(),loot_cursor:0});
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,muster:Some(muster),boss:BossId(0),loot_cursor:0});
         world.players[0].raid=Some(RaidId(0));world.players[1].raid=Some(RaidId(0));
         world.time=SimTime(10);world.leave_raid(PlayerId(1),RaidId(0));
         let left=world.chronicle.iter().find(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::RaidLeft)).unwrap();
@@ -2778,7 +2777,7 @@ mod tests {
     #[test]
     fn raid_departure_outside_a_turn_retains_a_future_leaver_review() {
         let mut world=fixture();let raid=RaidId(0);
-        world.raids.push(Raid {id:raid,leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,muster:None,boss:BossId(0),prepared:Vec::new(),loot_cursor:0});
+        world.raids.push(Raid {id:raid,leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,muster:None,boss:BossId(0),loot_cursor:0});
         for player in [PlayerId(0),PlayerId(1)] {world.players[player.index()].raid=Some(raid);}
         assert!(world.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());
         let peer_episode=world.players[0].activity.clone();world.time=SimTime(10);world.leave_raid(PlayerId(1),raid);
@@ -3057,4 +3056,101 @@ mod tests {
         assert_eq!((presumed(0,2),presumed(2,0),presumed(2,1),presumed(1,2)),(Some(vec![(0,1,0)]),Some(vec![(0,1,0)]),Some(vec![(0,1,1)]),Some(vec![(0,1,1)])));
     }
 
+    /// A world that has a boss with three phases and the boss-pattern fact, and a raid called by
+    /// person 0 that the other two have signed, not yet formed.
+    fn called_raid(pooled:bool)->World {
+        let mut w=native_fixture();let kind=FactKindId(w.content.facts.len() as u16);
+        {let c=std::sync::Arc::make_mut(&mut w.content);
+            c.facts.push(FactKindDef {id:kind,name:"boss-pattern".into(),args:vec![FactType::Boss,FactType::Phase],value:FactType::Pattern,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:true,floor:1,cap:256});
+            for raw in 0..3 {c.patterns.push(PatternDef {id:PatternId(raw),name:format!("Pattern {raw}")});c.bosses[0].phases.push(BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(raw),hp:10});}
+            c.tuning.pooled_muster_briefing=u16::from(pooled);c.resolve_runtime().unwrap();}
+        w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();
+        for player in [PlayerId(1),PlayerId(2)] {w.propose(player,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}
+        w
+    }
+    fn hold_pattern(w:&mut World,player:u32,phase:u32,value:i32) {
+        let kind=w.content.runtime.fact(FactName::BossPattern).unwrap();
+        w.learn(PlayerId(player),Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:0,b:phase},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
+    }
+    fn form(w:&mut World) {w.time=SimTime(40);w.open_commitment(CommitmentId(0));assert_eq!(w.raids.len(),1);}
+    /// Each of these wakes in turn at the current instant, decides and has the turn applied.
+    fn wake(w:&mut World,players:&[u32]) {
+        for &player in players {let turn=crate::agent::decide(&w.observe(PlayerId(player)),&w.content);w.apply(PlayerId(player),turn);}
+    }
+    fn held_phases(w:&World,player:u32)->Vec<u32> {
+        let kind=w.content.runtime.fact(FactName::BossPattern).unwrap();
+        w.players[player as usize].beliefs.iter().filter(|belief|belief.key.kind==kind).map(|belief|belief.key.b).collect()
+    }
+    fn goes_in_knowing(w:&World,player:u32)->Vec<u16> {
+        w.fighter_preparation(BossId(0),PlayerId(player),&w.raids[0].members).into_iter().map(|(phase,_,_)|phase).collect()
+    }
+
+    #[test]
+    fn muster_tells_nothing_by_itself_and_each_fighter_goes_in_with_only_what_they_hold() {
+        let mut w=called_raid(false);hold_pattern(&mut w,0,1,0);hold_pattern(&mut w,1,2,1);
+        form(&mut w);
+        assert_eq!((held_phases(&w,0),held_phases(&w,1),held_phases(&w,2)),(vec![1],vec![2],Vec::new()));
+        assert_eq!((goes_in_knowing(&w,0),goes_in_knowing(&w,1),goes_in_knowing(&w,2)),(vec![1],vec![2],Vec::new()));
+        assert_eq!(w.tallies.boss(BossId(0),crate::instrumentation::Stage::MusterBriefing).attempts,0);
+    }
+
+    #[test]
+    fn the_same_muster_with_the_switch_pools_every_raiders_patterns_again() {
+        let mut w=called_raid(true);hold_pattern(&mut w,0,1,0);hold_pattern(&mut w,1,2,1);
+        form(&mut w);
+        for player in 0..3 {assert_eq!(held_phases(&w,player),vec![1,2],"person {player} was told what the others held");}
+        for player in 0..3 {assert_eq!(goes_in_knowing(&w,player),vec![1,2],"person {player} goes in with the group's plan");}
+        assert_eq!(w.tallies.boss(BossId(0),crate::instrumentation::Stage::MusterBriefing).passed,4);
+    }
+
+    #[test]
+    fn a_leader_tells_those_present_and_a_raider_tells_the_leader_what_the_leader_lacks() {
+        let mut w=called_raid(false);hold_pattern(&mut w,0,1,0);hold_pattern(&mut w,1,2,1);
+        form(&mut w);wake(&mut w,&[0,1,2]);
+        // The leader briefed both raiders what the leader held; the raider's own phase went to the leader alone.
+        assert_eq!(held_phases(&w,0),vec![1,2]);
+        assert_eq!(held_phases(&w,1),vec![1,2]);
+        assert_eq!(held_phases(&w,2),vec![1],"nobody told the third raider what the second held: the leader had briefed before hearing it");
+        let belief=|player:usize,phase:u32|w.players[player].beliefs.iter().find(|belief|belief.key.b==phase&&belief.key.a==0&&w.content.runtime.fact_name(belief.key.kind)==Some(FactName::BossPattern)).unwrap();
+        assert_eq!(belief(1,1).source,Source::Told(PlayerId(0)));assert_eq!(belief(0,2).source,Source::Told(PlayerId(1)));
+        assert_eq!((goes_in_knowing(&w,2),goes_in_knowing(&w,0)),(vec![1],vec![1,2]));
+    }
+
+    #[test]
+    fn a_raider_who_holds_a_pattern_the_leader_lacks_is_told_by_no_one_at_muster() {
+        let mut w=called_raid(false);hold_pattern(&mut w,1,1,0);
+        form(&mut w);wake(&mut w,&[0,1,2]);
+        // The leader has nothing to tell, and the raider's pattern reaches the leader only.
+        assert_eq!((held_phases(&w,0),held_phases(&w,1),held_phases(&w,2)),(vec![1],vec![1],Vec::new()));
+        assert_eq!(goes_in_knowing(&w,2),Vec::<u16>::new(),"the third raider goes in without it");
+        assert_eq!(goes_in_knowing(&w,1),vec![1]);
+    }
+
+    #[test]
+    fn whoever_arrives_after_the_briefing_has_not_heard_it() {
+        let mut w=called_raid(false);hold_pattern(&mut w,0,1,0);
+        form(&mut w);
+        // The third raider is away when the leader briefs the others, and meets them at the boss's door.
+        w.players[2].body.location=LocationId(1);
+        wake(&mut w,&[0,1]);
+        assert_eq!((held_phases(&w,1),held_phases(&w,2)),(vec![1],Vec::new()));
+        for player in 0..3 {w.players[player].body.location=LocationId(1);w.players[player].activity=None;}
+        wake(&mut w,&[0,2]);
+        assert_eq!(held_phases(&w,2),Vec::<u32>::new());assert_eq!(goes_in_knowing(&w,2),Vec::<u16>::new());
+    }
+
+    #[test]
+    fn the_leaders_briefing_does_not_move_with_what_a_stranger_or_a_raider_holds() {
+        // The leader holds nothing the others lack, so who else holds a pattern must not show in the leader's turn
+        // at the muster, whether that person is outside the raid or in it and has not yet spoken.
+        let leader=PlayerId(0);
+        let base={let mut w=called_raid(false);hold_pattern(&mut w,0,1,0);form(&mut w);w};
+        for holder in [1u32,2] {
+            let mut mutated=base.clone();hold_pattern(&mut mutated,holder,2,1);hold_pattern(&mut mutated,holder,3,2);
+            assert_eq!(base.observe(leader),mutated.observe(leader),"person {holder}: the leader's observation moved");
+            let borrowed=|w:&World|crate::agent::decide_view(&w.observe_view_minding(leader,w.players[leader.index()].mind.status()),&w.content);
+            assert_eq!(crate::agent::decide(&base.observe(leader),&base.content),crate::agent::decide(&mutated.observe(leader),&mutated.content),"person {holder}: the leader's turn moved");
+            assert_eq!(borrowed(&base),borrowed(&mutated),"person {holder}: the leader's borrowed turn moved");
+        }
+    }
 }

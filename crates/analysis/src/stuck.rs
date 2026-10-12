@@ -93,7 +93,7 @@ mod tests {
     fn arrived(world:&mut World) {signed(world);for duty in &mut world.standing.commitments[0].obligations {duty.status=OStatus::Met;}}
     fn muster(world:&mut World) {
         arrived(world);let boss=frontier(world);let people=vec![PlayerId(0),PlayerId(1)];
-        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(1),members:people.clone(),active:true,muster:None,loot_cursor:0,boss,prepared:Vec::new()});
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(1),members:people.clone(),active:true,muster:None,loot_cursor:0,boss});
         world.chronicle.push(ChronicleEvent {id:EventId(0),time:SimTime(40),kind:world.content.runtime.chronicle(ChronicleName::RaidFormed).unwrap(),actors:people,location:world.players[0].body.location,reasons:Vec::new(),item:None,commitment:Some(CommitmentId(0)),value:2,expedition:None,fact:None,second:None});
     }
     fn shortfall(world:&World)->Check {inspect(world).frontier.unwrap().first_shortfall().unwrap()}

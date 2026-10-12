@@ -976,6 +976,7 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
         }
     }
     super::bands::acts(view,content,&mut essential);
+    super::briefing::acts(view,content,&mut essential);
     super::renown::acts(view,content,&mut essential);
     equip_owned_armor(view,content,&mut essential);
     // Accepted invitations replace the selected work below. Budget that waiting

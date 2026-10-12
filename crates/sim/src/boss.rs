@@ -26,11 +26,10 @@ impl World {
     }
 
     /// What a group goes in believing about each phase, as `(phase, pattern, confidence)`:
-    /// the plan a raid agreed on when it formed, or else what its surest member believes.
-    /// A phase nobody believes anything about is absent.
-    pub(crate) fn boss_preparation(&self,boss:BossId,members:&[PlayerId])->Vec<(u16,i32,Permille)> {
-        let raid=members.first().and_then(|id|self.players[id.index()].raid).filter(|raid|self.raids[raid.index()].active);
-        if let Some(raid)=raid {return self.raids[raid.index()].prepared.clone();}
+    /// what its surest member believes. A phase nobody believes anything about is absent.
+    /// This is the group's plan as the record of a surprise reads it; what each fighter knows
+    /// of the techniques is `fighter_preparation`.
+    pub fn boss_preparation(&self,boss:BossId,members:&[PlayerId])->Vec<(u16,i32,Permille)> {
         let Some(kind)=self.content.runtime.fact(FactName::BossPattern) else {return Vec::new();};
         (0..self.content.bosses[boss.index()].phases.len()).filter_map(|phase| {
             let number=u16::try_from(phase+1).expect("phase fits");
@@ -40,15 +39,25 @@ impl World {
         }).collect()
     }
 
+    /// What one fighter goes in believing about each phase, as `(phase, pattern, confidence)`: the
+    /// patterns they hold themselves, and so what they were told by whoever briefed them. Under the
+    /// pooled-briefing switch it is the group's surest belief instead, as every fighter of a raid
+    /// or a party had it before a briefing was a telling.
+    pub(crate) fn fighter_preparation(&self,boss:BossId,fighter:PlayerId,group:&[PlayerId])->Vec<(u16,i32,Permille)> {
+        if self.content.tuning.pooled_muster_briefing!=0 {return self.boss_preparation(boss,group);}
+        self.boss_preparation(boss,&[fighter])
+    }
+
     /// The fight for an attempt: the living group in id order with what they believe of
     /// each phase as knowledge of its techniques, then the boss with whatever earlier
     /// attempts left of it, and the script that carries it through its phases.
     pub fn boss_setup(&self,party:&[PlayerId],boss:BossId,episode:EpisodeId,index:u16)->Setup {
         let (pack,mapping,authored)=(&self.battle,self.boss_mapping(boss),&self.content.bosses[boss.index()]);
         // Believing a phase follows a pattern is knowing the look of the techniques that pattern is made of.
-        let mut briefing:Vec<KnowledgeFact>=Vec::new();
-        if let Some(signature)=pack.core.signature {
-            for (_,pattern,confidence) in self.boss_preparation(boss,party) {
+        let briefed=|fighter:PlayerId|->Vec<KnowledgeFact> {
+            let mut briefing:Vec<KnowledgeFact>=Vec::new();
+            let Some(signature)=pack.core.signature else {return briefing;};
+            for (_,pattern,confidence) in self.fighter_preparation(boss,fighter,party) {
                 let Some(pattern)=u16::try_from(pattern).ok().map(PatternId) else {continue;};
                 let Some(&(_,tag))=self.links.boss_patterns[boss.index()].iter().find(|(known,_)|*known==pattern) else {continue;};
                 let confidence=confidence_byte(i32::from(confidence.get()));
@@ -61,11 +70,12 @@ impl World {
                     }
                 }
             }
-        }
+            briefing
+        };
         let leader=party.first().and_then(|id|{let player=&self.players[id.index()];player.raid.filter(|raid|self.raids[raid.index()].active).map(|raid|self.raids[raid.index()].leader).or(player.party.filter(|group|self.parties[group.index()].active).map(|group|self.parties[group.index()].leader))});
         let mut combatants:Vec<CombatantSetup>=party.iter().enumerate().map(|(slot,&id)|{
             let mut combatant=self.combatant(id,ActorId(u16::try_from(slot).expect("party fits")),party.len()>1&&leader==Some(id),&[]);
-            combatant.knowledge.extend(briefing.iter().copied());
+            combatant.knowledge.extend(briefed(id));
             combatant
         }).collect();
         let lord=ActorId(u16::try_from(party.len()).expect("raid fits"));
@@ -129,16 +139,27 @@ impl World {
         state.killer.filter(|id|living.contains(id)).or_else(||state.contribution.iter().filter(|(id,_)|living.contains(id)).max_by_key(|(id,damage)|(*damage,std::cmp::Reverse(*id))).map(|(id,_)|*id)).unwrap_or(*living.first().expect("a prize requires a surviving recipient"))
     }
 
-    /// The belief a fight proved wrong, if the group went in with a plan for a phase it
-    /// reached and that phase was something else: `(fact, what was believed, whose plan)`.
-    /// Having no plan for a phase is ignorance, not misinformation.
-    pub(crate) fn misleading_briefing(&self,boss:BossId,party:&[PlayerId],outcome:&Outcome)->Option<(FactKey,i32,PlayerId)> {
+    /// The belief a fight proved wrong, if this fighter went in with a plan for a phase they
+    /// reached and that phase was something else: `(fact, what was believed, whose plan)`. The
+    /// plan is the fighter's own belief and whose it is whoever told them, or they themselves
+    /// when they held it from their own sight or another route than a telling. Having no plan
+    /// for a phase is ignorance, not misinformation.
+    pub(crate) fn misleading_briefing(&self,boss:BossId,party:&[PlayerId],fighter:PlayerId,outcome:&Outcome)->Option<(FactKey,i32,PlayerId)> {
         let kind=self.content.runtime.fact(FactName::BossPattern)?;
         let actor=outcome.carryover.get(party.len())?.actor;
-        let planner=party.first().and_then(|id|self.players[id.index()].raid).filter(|raid|self.raids[raid.index()].active).map(|raid|self.raids[raid.index()].leader).or(party.first().copied())?;
-        self.boss_preparation(boss,party).into_iter().filter(|(phase,_,_)|self.boss_mapping(boss).phases.get(usize::from(*phase).saturating_sub(1)).is_some_and(|phase|outcome.phases.iter().any(|entered|entered.actor==actor&&entered.doctrine==phase.doctrine&&entered.observers.iter().any(|actor|actor.index()<party.len()))))
+        let pooled=self.content.tuning.pooled_muster_briefing!=0;
+        self.fighter_preparation(boss,fighter,party).into_iter().filter(|(phase,_,_)|self.boss_mapping(boss).phases.get(usize::from(*phase).saturating_sub(1)).is_some_and(|phase|outcome.phases.iter().any(|entered|entered.actor==actor&&entered.doctrine==phase.doctrine&&entered.observers.iter().any(|actor|actor.index()<party.len()))))
             .find(|(phase,believed,_)|*believed!=i32::from(self.content.bosses[boss.index()].phases[usize::from(*phase)-1].pattern.0))
-            .map(|(phase,believed,_)|(FactKey {kind,a:u32::from(boss.0),b:u32::from(phase)},believed,planner))
+            .map(|(phase,believed,_)|{
+                let key=FactKey {kind,a:u32::from(boss.0),b:u32::from(phase)};
+                // The pooled plan is the group's and the leader laid it; a fighter's own belief is theirs or its teller's.
+                let planner=if pooled {
+                    party.first().and_then(|id|self.players[id.index()].raid).filter(|raid|self.raids[raid.index()].active).map(|raid|self.raids[raid.index()].leader).unwrap_or(party[0])
+                } else {
+                    match self.players[fighter.index()].beliefs.binary_search_by_key(&key,|belief|belief.key) {Ok(at)=>match self.players[fighter.index()].beliefs[at].source {Source::Told(teller)=>teller,_=>fighter},Err(_)=>fighter}
+                };
+                (key,believed,planner)
+            })
     }
 
     /// One attempt on the boss of the room the group stands in.
@@ -355,11 +376,15 @@ pub(crate) mod tests {
         world.parties.push(Party {id:PartyId(0),leader:PlayerId(0),members,pending_members:Vec::new(),active:true,suspended:false,hunts:0,loot_cursor:0});
         for player in &mut world.players {player.party=Some(PartyId(0));}
     }
-    /// Everyone here in a raid called on the lord, agreed on `plan` as `(phase, pattern)`.
+    /// Everyone here in a raid called on the lord, each told `plan` as `(phase, pattern)` by its leader.
     pub(crate) fn raid(world:&mut World,plan:&[(u16,i32)]) {
         let members:Vec<PlayerId>=world.players.iter().map(|player|player.id).collect();
-        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members,active:true,muster:None,boss:LORD,prepared:plan.iter().map(|&(phase,pattern)|(phase,pattern,Permille::ONE)).collect(),loot_cursor:0});
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:members.clone(),active:true,muster:None,boss:LORD,loot_cursor:0});
         for player in &mut world.players {player.raid=Some(RaidId(0));}
+        for member in members {for &(phase,pattern) in plan {
+            let key=FactKey {kind:FactKindId(0),a:0,b:u32::from(phase)};
+            world.learn(member,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:pattern,confidence:Permille::ONE,source:Source::Told(PlayerId(0)),hops:1,learned:SimTime::ZERO,contested:false});
+        }}
     }
     pub(crate) const TRUE_PLAN:[(u16,i32);3]=[(1,0),(2,1),(3,2)];
     /// Everyone in the chamber at `level`. The chamber's own fighters are far past a lord
@@ -415,8 +440,8 @@ pub(crate) mod tests {
     fn a_raid_fights_on_the_plan_it_agreed_and_a_stale_plan_costs_it() {
         // One fighter three levels past what the lord asks: whether they come home turns on the plan.
         let mut sound=chamber(1);at_level(&mut sound,5);raid(&mut sound,&TRUE_PLAN);
-        // The plan was agreed when the raid formed: what its members have learned since does not change it.
-        let mut stale=chamber(1);at_level(&mut stale,5);raid(&mut stale,&[(1,3),(2,1),(3,3)]);briefed(&mut stale);
+        // Each of them was told the plan when the raid formed, and goes in on what they hold.
+        let mut stale=chamber(1);at_level(&mut stale,5);raid(&mut stale,&[(1,3),(2,1),(3,3)]);
         let knows=|world:&World|world.boss_setup(&[PlayerId(0)],LORD,EpisodeId(0),0).combatants[0].knowledge.clone();
         assert!(!knows(&sound).is_empty());assert_ne!(knows(&sound),knows(&stale));
         let (sound_clears,sound_deaths)=tally(&sound,40);let (stale_clears,stale_deaths)=tally(&stale,40);

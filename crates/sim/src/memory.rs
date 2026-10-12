@@ -89,8 +89,8 @@ pub fn state_allocation_bound(world: &World) -> u64 {
             vec_backing(members) + vec_backing(pending_members)
         })
         + table(raids, |raid| {
-            let crate::state::Raid {id: _, leader: _, members, active: _, muster: _, loot_cursor: _, boss: _, prepared} = raid;
-            vec_backing(members) + vec_backing(prepared)
+            let crate::state::Raid {id: _, leader: _, members, active: _, muster: _, loot_cursor: _, boss: _} = raid;
+            vec_backing(members)
         })
         + table(commitments, |commitment| proposal_backing(&commitment.proposal)
             + table(&commitment.obligations, |obligation| match &obligation.duty {
@@ -525,7 +525,7 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
         write_guide_minutes: _, copy_guide_minutes: _, max_episode_minutes: _, npc_success_multiplier: _, npc_upgrade_fee: _,
         npc_repair_fee: _, prosthetic_fee: _, player_repair_fee: _, combat_skill_gain: _, searching_skill_gain: _, smithing_skill_gain: _,
         boss_reset_minutes: _, career_margin: _, method_margin: _, trait_drift_limit: _, confidence_tell: _, belief_limit: _,
-        relationship_limit: _, gossip_facts: _, default_retreat_below: _, default_potion_below: _, stall_days_first: _, stall_days: _, final_boss_ends_run: _, withhold_muster_briefing: _, withhold_combat_support: _, withhold_reply_deeds: _, withhold_reply_reliability: _, withhold_gossip: _, withhold_roster: _, incident_limit: _, gossip_incidents: _, presumed_limit: _, answer_prior: _, approach_floor: _, expect_weight: _, impression_limit: _, gate_fee: _,
+        relationship_limit: _, gossip_facts: _, default_retreat_below: _, default_potion_below: _, stall_days_first: _, stall_days: _, final_boss_ends_run: _, withhold_muster_briefing: _, withhold_combat_support: _, withhold_reply_deeds: _, withhold_reply_reliability: _, withhold_gossip: _, withhold_roster: _, incident_limit: _, gossip_incidents: _, presumed_limit: _, pooled_muster_briefing: _, answer_prior: _, approach_floor: _, expect_weight: _, impression_limit: _, gate_fee: _,
         career_reviews: _, assumption_confidence: _, emergency_hp: _, emergency_fatigue: _, offer_threshold: _, proposal_threshold: _,
         obligation_base: _, obligation_loyalty_weight: _, obligation_relationship_weight: _, offer_trait_threshold: _, raid_grace_minutes: _, raid_notice_minutes: _,
         hop_decay: _, relationship_familiarity_decay: _, relationship_trust_decay: _, relationship_affinity_decay: _, last_attack_envy_divisor: _,

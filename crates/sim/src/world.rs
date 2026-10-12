@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=76;
+pub const SAVE_FORMAT:u32=77;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -1359,7 +1359,7 @@ mod handoff_boundary_tests {
     #[test]
     fn restored_raid_rosters_cannot_exceed_the_active_raid_domain() {
         let mut world=fixture(49);world.validate_invariants().unwrap();
-        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:(0..49).map(PlayerId).collect(),active:false,muster:None,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:(0..49).map(PlayerId).collect(),active:false,muster:None,loot_cursor:0,boss:BossId(0)});
         let result=World::restore(&world.content,&world.battle,&world.snapshot());
         assert_eq!(result.err().as_deref(),Some("raid roster invariant violated"));
     }

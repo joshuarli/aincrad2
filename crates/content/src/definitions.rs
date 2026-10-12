@@ -97,6 +97,12 @@ definition!(#[derive(Default)] TuningDef {
     // How many per mille of its distance from an even chance the expected answer adds to the key
     // that ranks the people a person might turn to. Zero adds nothing.
     expect_weight: u16,
+    // Zero, as shipped: a raid's leader tells those present what they hold of the boss's patterns, an
+    // ordinary telling, and each fighter goes in knowing only what they themselves hold. One restores
+    // the earlier muster: every raider's pattern beliefs are told to all of them when the raid forms,
+    // and every fighter of a raid or a party goes in with the surest belief any of them holds. Not
+    // calibrated, so that an overlay can set it.
+    pooled_muster_briefing: u16,
     // The col each traveler pays for instant travel between unlocked floor hubs.
     // Zero is a kernel pack without gates.
     gate_fee: u16,

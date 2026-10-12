@@ -21,6 +21,7 @@ mod romance;
 mod methods;
 mod actions;
 mod bands;
+mod briefing;
 mod guild_admin;
 mod guild_works;
 mod guild_food;
