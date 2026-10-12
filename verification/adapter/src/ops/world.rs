@@ -45,14 +45,20 @@ fn bound() -> &'static (Content, BattlePack) {
     })
 }
 
-/// A world of `players` people from the shipped pack, untouched by any act.
+/// A world of `players` people from the shipped pack, untouched by any act. Building one
+/// compiles the population, so each size is built once and cloned.
 fn fresh(players: usize) -> World {
-    let (content, battle) = bound();
-    let mut content = content.clone();
-    content.population.count = u16::try_from(players).expect("small worlds fit");
-    content.population.cast = false;
-    content.resolve_runtime().expect("a smaller population still resolves");
-    World::new(&content, battle, SEED)
+    static SIZES: [OnceLock<World>; 9] = [const { OnceLock::new() }; 9];
+    SIZES[players]
+        .get_or_init(|| {
+            let (content, battle) = bound();
+            let mut content = content.clone();
+            content.population.count = u16::try_from(players).expect("small worlds fit");
+            content.population.cast = false;
+            content.resolve_runtime().expect("a smaller population still resolves");
+            World::new(&content, battle, SEED)
+        })
+        .clone()
 }
 
 // ── JSON helpers ──────────────────────────────────────────────────────────────

@@ -1,5 +1,5 @@
 import Aincrad.Oracle.Registry
-import Aincrad.World.Check
+import Aincrad.World.Init
 
 /-!
 The oracle side of the `world` domain: JSON codecs around the model in `Aincrad/World`.
@@ -389,44 +389,12 @@ private def initOp (params : J) : P Answer := do
       let leader ← nat (← field bm "leader")
       let who ← (arr (← field bm "members")).bind (·.mapM nat)
       return (leader, who.mergeSort (· ≤ ·), ← amount (← field bm "purse")))
-    let pa := rows.toArray
-    let ia := itemsAsRows.toArray
-    let ba := bandRows.toArray
-    let dP : Nat × Option Nat := (0, none)
-    let dB : Nat × List Nat × Nat := (0, [], 0)
-    let dI : ItemRow := { kind := 0, cls := "other", owner := .destroyed }
-    let ownedBy := fun (p : Nat) => (List.range ia.size).filter fun i => (ia.getD i dI).owner == .player p
-    let bandOf := fun (p : Nat) => ((List.range ba.size).filter fun g => p ∈ ((ba.getD g (0, [], 0)).2.1)).getLast?
-    let nP := rows.length
-    let initial := (rows.map (·.1)).foldl (· + ·) 0 + (bandRows.map (·.2.2)).foldl (· + ·) 0
-    let w : World :=
-      { rules
-        nPlayers := nP, nGroups := bandRows.length, nItems := itemsAsRows.length
-        nLocations := nLoc, nDwellings := nDw, nCommitments := bandRows.length
-        time := 0, nextEpisode := 0
-        alive := fun _ => true
-        wallet := fun p => (pa.getD p dP).1
-        place := fun _ => start
-        weapon := fun p => (pa.getD p dP).2
-        armor := fun _ _ => none
-        carried := ownedBy
-        member := bandOf
-        memberPromise := bandOf
-        episode := fun _ => none
-        wakeGen := fun _ => 0
-        purse := fun g => (ba.getD g dB).2.2
-        roster := fun g => (ba.getD g dB).2.1
-        leader := fun g => if g < ba.size then some (ba.getD g dB).1 else none
-        store := fun _ => []
-        address := fun _ => start
-        dissolved := fun _ => false
-        kind := fun i => (ia.getD i dI).kind
-        owner := fun i => (ia.getD i dI).owner
-        hearth := fun _ => 0
-        furnished := fun _ => []
-        phase := fun _ => .open_
-        obligations := fun g => ((ba.getD g dB).2.1).map fun p => ⟨p, .membership g, .pending⟩
-        moneyInitial := initial, moneySources := 0, moneySinks := 0, bounties := 0 }
+    let spec : Aincrad.World.Spec :=
+      { rules, nLocations := nLoc, nDwellings := nDw, start
+        players := rows.map fun (w, wp) => ⟨w, wp⟩
+        items := kit.map fun (_, k, o) => ⟨k, o⟩
+        bands := bandRows.map fun (l, m, p) => ⟨l, m, p⟩ }
+    let w := spec.build
     return { input := params, result := .applied (.obj []), events := [], random := [],
              post := encodeWorld w }
   | _ => throw .wrongType
