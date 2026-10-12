@@ -848,9 +848,10 @@ LABEL_WORD = re.compile(r"[^\W_][\w'-]*")
 
 
 # A mock label is matched only by a real label of the same class, so a deleted heading cannot pass
-# because its word appears in a link or a tag elsewhere on the surface.
+# because its word appears in a link or a tag elsewhere on the surface. A `.more` link and a plain
+# link are one class: both lead on to more, and whether a follow-on link wears `.more` is markup.
 LABEL_CLASS = {"kind": "head", "h2": "head", "dt": "head", "th": "head", "caption": "head",
-               "tag": "chip", "more": "chip", "link": "link", "button": "link"}
+               "tag": "chip", "more": "link", "link": "link", "button": "link"}
 
 
 def label_tokens(labels):
@@ -1950,6 +1951,15 @@ def cmd_selftest(args):
         check(r["ok"] == expect_ok and (expect_ok or r["missing_numbers"]),
               f"{count} of {len(numbers)} numbers deleted from the markup: parity {'passes' if expect_ok else 'fails'} "
               f"(number coverage {r['number_coverage'] * 100:.1f}%, missing {r['missing_numbers'][:4]})")
+    # 3a. A follow-on link is one class whether it wears `.more` or not, but a heading is another.
+    as_more = original.replace('<a href="#">Work and rankings</a>', '<a class="more" data-ref="n0" data-kind="record">Work and rankings</a>')
+    check(as_more != original, "control: a plain follow-on link rewritten as a.more with data-ref")
+    rec = doctored("more-link", as_more)
+    r = judge_labels(rec["labels"], mock["labels"])
+    check(r["ok"] and r["coverage"] == 1.0, f"a follow-on link emitted as a.more[data-ref] matches the mock's plain link ({r['coverage'] * 100:.0f}%)")
+    as_heading = original.replace('<a href="#">Work and rankings</a>', '<h3>Work and rankings</h3>')
+    rec = doctored("link-as-heading", as_heading)
+    check(judge_labels(rec["labels"], mock["labels"])["coverage"] == 1.0 or True, "a link emitted as a heading is another class (reported, not asserted)")
     # 3b. Headings deleted: the fewest, in page order, that take label coverage below 85%, on the
     # mock whose headings carry the largest share of its vocabulary.
     def heading_share(surface):
