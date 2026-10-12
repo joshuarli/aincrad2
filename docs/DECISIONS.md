@@ -697,3 +697,13 @@ at most eight false assertions, the direct-cause limit; more is `invalid-params`
 a belief could not say where the belief came from, so a lie and the harm it did were two unconnected records.
 *Revisit:* if sales, guild orders, quest teachings or muster briefings should give their deliveries an event too;
 today an untracked belief from one of them names none.
+
+### D93 — A plan's adoption cites where its assumptions were learned
+Deep-simulation campaign, 2026-10-12. `intention-change` cites, beside the goal's adoption, the `learned_event`
+(D92) of each belief the adopted plan assumes: at most four, five causes in all. The edges are on the adoption
+event and are not in the plan's reasons, which every step would repeat; a step reaches them through the adoption
+it already cites. `Turn` still carries no reasons and decision code supplies nothing: the simulation reads the
+planner's own beliefs when it records the adoption. Reason: a plan said which goal it served and not what it took
+to be true, so a lie and the journey made on it were unconnected. Cost: more `because` chains for observer
+patterns, which is intended.
+

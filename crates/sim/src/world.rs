@@ -513,8 +513,15 @@ impl World {
             let intention=self.players[player.index()].mind.intention.as_ref().map(|intention|(intention.goal,intention.method,intention.started));
             if old_intention!=intention {
                 let method=intention.map(|(_,method,_)|method);
-                let causes=intention.and_then(|(slot,_,_)|self.players[player.index()].mind.goals.get(usize::from(slot)))
+                let mut causes=intention.and_then(|(slot,_,_)|self.players[player.index()].mind.goals.get(usize::from(slot)))
                     .and_then(|goal|self.goal_event(player,goal.kind)).map(|event|vec![Reason {reference:ReasonRef::Event(event),weight:1000}]).unwrap_or_default();
+                // A plan rests on what its holder takes to be so: its adoption names where each assumed belief was
+                // learned. With the goal's adoption that is five causes at most. They are the adoption's alone;
+                // in the plan's own reasons every step would repeat them.
+                let planner=&self.players[player.index()];
+                if let Some(plan)=planner.mind.intention.as_ref() {
+                    causes.extend(plan.assumptions.iter().filter_map(|assumption|planner.beliefs.binary_search_by_key(&FactKey::from(&assumption.fact),|belief|belief.key).ok().and_then(|at|planner.beliefs[at].learned_event)).map(crate::receipt::event_reason));
+                }
                 let event=self.record_with_causes(Receipt::IntentionChange {planner:player,active:i32::from(intention.is_some()),method},self.players[player.index()].body.location,Some(causes),Vec::new(),None);
                 if intention.is_some() {self.players[player.index()].mind.intention.record_adoption(event);}
             }

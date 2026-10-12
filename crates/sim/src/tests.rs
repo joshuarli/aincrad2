@@ -92,6 +92,7 @@ pub(crate) fn recipe(c:&mut Content,craft:SkillId,station:a2_content::Station,ma
     c.recipes.push(a2_content::RecipeDef {id,name:format!("recipe-{}",id.0),craft,station,tier:a2_content::ItemRarity::Common,makes,quantity:1,difficulty:0,minutes:60,fuel:Vec::new(),parts:Vec::new(),keys:Vec::new(),ingredients:Vec::new(),servings:None,batch_days:0,ages:false,needs_cask:false});
     id
 }
+mod causal_links;
 fn wait(minutes:u16)->Turn {Turn {acts:Vec::new(),action:Action::Wait {minutes}}}
 
 #[test]

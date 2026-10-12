@@ -365,6 +365,12 @@ fight is planned, and `location-exists` and `zone-danger` of travel targets. A t
 on their map and is no assumption, and what they know of a proposal's recipient is on the relationship, not a
 belief.
 
+The plan's adoption (`intention-change`) is recorded by the simulation with the goal's adoption as its cause and,
+for each assumption, the event at which the assumed belief was learned, where it has one
+([knowledge-and-social.md §3](knowledge-and-social.md#3-beliefs)): five causes at most. These are on the adoption
+and not in `reasons`; every step of the plan cites the adoption, so the chain from a step to a telling runs
+through it. Decision code neither sees nor supplies them.
+
 Obligations are not intentions. A due commitment is handled in the decision (§9) and the intention resumes
 afterwards.
 

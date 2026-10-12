@@ -89,7 +89,9 @@ What a person learned is tied to what taught it the same way. A belief keeps the
 ([knowledge-and-social.md §3](knowledge-and-social.md#3-beliefs)): a `fact-learned` cites the telling, session,
 reading or deed that delivered it, and a `conversation` cites each `lie` told in it. Whatever a hearer's own
 records cite of something heard in a Tell is the conversation, which they know of, and never the lie, which only
-its teller does.
+its teller does. An `intention-change` that adopts a plan cites, beside the goal's adoption, where each belief
+the plan assumes was learned (at most four, [agents.md §8](agents.md#8-intentions)); the plan's steps cite the
+adoption, so they reach those learnings through it and do not repeat them.
 
 - `directly-because "x"`: stage x's event is a direct cause of this one.
 - `because "x"`: a chain of direct causes of at most eight links leads from this event to x's. The limit is part of
