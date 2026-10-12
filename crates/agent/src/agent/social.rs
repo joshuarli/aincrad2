@@ -310,7 +310,7 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
             && call.window.as_ref().is_some_and(|window|now(view)<window.start)
             && call.obligations.iter().any(|duty|duty.player==view.me.id&&duty.duty==ObligationDuty::Attend&&duty.state==ObligationState::Pending))
             .then(||!known_dead(view,message.from)&&view.here.players.iter().find(|player|player.player==message.from)
-                .is_some_and(|player|u16::from(player.level)>=content.bosses[boss.index()].raid_min_level&&player.raid.is_none()&&player.nerve_band<4))
+                .is_some_and(|player|u16::from(player.level)>=content.bosses[boss.index()].raid_min_level&&player.raid.is_none()&&player.nerve_band<2))
     } else {None};
     let mut terms = Vec::new();
     for belief in view.beliefs.iter().filter(|belief|belief.fact.a==message.from.0) {
@@ -731,6 +731,22 @@ mod tests {
         assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}),"the live-call role does not bypass distrust");
         actor.relationships.clear();actor.commitments.clear();
         assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}),"without an own live call the ordinary invitation score remains");
+    }
+
+    #[test]
+    fn an_applicant_whose_nerve_has_gone_is_not_taken_on_as_a_recruit() {
+        let (mut content,mut actor)=raid_planning_fixture();
+        content.tuning.proposal_threshold=400;
+        content.traits.push(TraitDef::axis(TraitId(4),"ambition"));
+        actor.mind.traits.iter_mut().find(|held|held.kind==TraitId(0)).unwrap().value=Permille::new(243);
+        actor.mind.traits.push(TraitStatus {kind:TraitId(4),value:Permille::new(822)});
+        actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:actor.me.id,recipient:actor.me.id,proposal:Proposal::RaidSignup {boss:BossId(0)},state:CommitmentState::Accepted,
+            obligations:vec![ObligationStatus {player:actor.me.id,duty:ObligationDuty::Attend,state:ObligationState::Pending}],offered_items:vec![],window:Some(Window {start:SimTime(120),end:SimTime(360)}),location:Some(actor.me.location)});
+        actor.inbox=vec![InboxMessage {id:MessageId(0),from:PlayerId(1),time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::RaidSignup {boss:BossId(0)}),via:None,appeal:0}];
+        actor.here.players[0].nerve_band=1;
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:true}),"a shaken applicant still has the nerve for the raid");
+        actor.here.players[0].nerve_band=2;
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}),"an applicant whose nerve has gone is refused");
     }
 
     #[test]

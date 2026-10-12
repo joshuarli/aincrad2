@@ -55,7 +55,7 @@ pub(super) fn proposal_allowed(view:&Deliberation, content:&Content, to:PlayerId
         || at != view.me.location || !content.locations[at.index()].safe || window.end < now(view).plus_minutes(u32::from(duration))
         || window.start > window.end || view.me.party.is_some() || view.me.raid.is_some()
         || view.me.nerve.collapse_until.is_some() || view.me.nerve.wandering_until.is_some()
-        || partner.raid.is_some() || partner.party.is_some() || partner.nerve_band >= 4
+        || partner.raid.is_some() || partner.party.is_some() || partner.nerve_band >= 2
         || cost(content, proposal) > life::means(view, content).spare() { return false; }
     let Some(tie) = view.relationships.with(to).filter(|tie|!tie.dead) else { return false; };
     let rules = &content.relationships;
@@ -232,6 +232,16 @@ mod tests {
         assert!(admissible(&actor, &mut content, &marriage));
         actor.here.players[0].spouse = Some(PlayerId(2));
         assert!(!admissible(&actor, &mut content, &marriage));
+    }
+
+    #[test]
+    fn a_partner_whose_nerve_has_gone_is_not_asked_on_a_date() {
+        let (mut content, mut actor) = couple();
+        let date = Proposal::Date { at:actor.me.location, window:Window { start:SimTime::ZERO, end:SimTime(120) } };
+        actor.here.players[0].nerve_band = 1;
+        assert!(admissible(&actor, &mut content, &date));
+        actor.here.players[0].nerve_band = 2;
+        assert!(!admissible(&actor, &mut content, &date));
     }
 
     #[test]
