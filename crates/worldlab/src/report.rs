@@ -311,8 +311,6 @@ pub(crate) struct Tab {
     ranked:std::cell::OnceCell<Arc<a2_analysis::cards::Ranked>>,
     /// What is derived from the tab's world alone, shared with every other tab that stands on the same world.
     share:Rc<Share>,
-    /// How many hunts the run has recorded at each place by its end: a place's hunts are the run's, not the tab's moment's.
-    hunts:Arc<Vec<u32>>,
 }
 /// What is derived from one world alone and so is read once for every tab that stands on it: the last floor's tab and the world's tab
 /// stand on the same final world.
@@ -395,7 +393,6 @@ pub(crate) fn tabs(saved:&SavedRun)->Vec<Tab> {
     let content=&saved.content;let completed=floors::clears(&saved.world,content);
     let mut tabs=Vec::new();let mut since=None;
     let told=Arc::clone(&a2_analysis::frozen::memo(&saved.world,||Arc::new(told::Told::new(saved))));
-    let hunts=Arc::new(hunts_by_place(saved));
     // Tabs standing on the same world share what is read from it alone.
     let mut shares:Vec<(*const a2_sim::World,Rc<Share>)>=Vec::new();
     let final_reckoning=told.reckoning.clone();
@@ -414,37 +411,29 @@ pub(crate) fn tabs(saved:&SavedRun)->Vec<Tab> {
             None=>{assert_eq!(saved.world.time,clear.time,"floor {}'s world at its completion is stored with the run",clear.floor);&saved.world},
         };
         let stands_on=standing(saved,world);let share=share_of(&stands_on);
-        tabs.push(Tab {key:format!("floor-{}",clear.floor),floor:Some(clear.floor),reached:Some(clear.floor),state:FloorState::Cleared {boss:clear.boss},since,last:false,saved:stands_on,told:told.clone(),claimed:Default::default(),ranked:Default::default(),share,hunts:hunts.clone()});
+        tabs.push(Tab {key:format!("floor-{}",clear.floor),floor:Some(clear.floor),reached:Some(clear.floor),state:FloorState::Cleared {boss:clear.boss},since,last:false,saved:stands_on,told:told.clone(),claimed:Default::default(),ranked:Default::default(),share});
         since=Some(*clear);
     }
     let frontier=floors::frontier(content,&completed).map(|floor|floor.number);
     if let Some(floor)=frontier&&since.is_none_or(|last|saved.world.time>last.time) {
         let stands_on=standing(saved,&saved.world);let share=share_of(&stands_on);
-        tabs.push(Tab {key:format!("floor-{floor}"),floor:Some(floor),reached:Some(floor),state:FloorState::Unfinished,since,last:false,saved:stands_on,told:told.clone(),claimed:Default::default(),ranked:Default::default(),share,hunts:hunts.clone()});
+        tabs.push(Tab {key:format!("floor-{floor}"),floor:Some(floor),reached:Some(floor),state:FloorState::Unfinished,since,last:false,saved:stands_on,told:told.clone(),claimed:Default::default(),ranked:Default::default(),share});
     }
-    tabs.push(current_tab_sharing(saved,told,hunts,&mut share_of));
+    tabs.push(current_tab_sharing(saved,told,&mut share_of));
     tabs
 }
 
 /// Current-world prose can read a projected tab without historical floor snapshots.
 /// Building all floor tabs is only needed when rendering the complete saved history.
-fn current_tab(saved:&SavedRun,told:Arc<told::Told>)->Tab {let hunts=Arc::new(hunts_by_place(saved));current_tab_sharing(saved,told,hunts,|_|Rc::new(Share::new(None)))}
+fn current_tab(saved:&SavedRun,told:Arc<told::Told>)->Tab {current_tab_sharing(saved,told,|_|Rc::new(Share::new(None)))}
 
 /// The world's tab, taking what it shares with the tabs before it from `share_of`.
-fn current_tab_sharing(saved:&SavedRun,told:Arc<told::Told>,hunts:Arc<Vec<u32>>,mut share_of:impl FnMut(&SavedRun)->Rc<Share>)->Tab {
+fn current_tab_sharing(saved:&SavedRun,told:Arc<told::Told>,mut share_of:impl FnMut(&SavedRun)->Rc<Share>)->Tab {
     let completed=floors::clears(&saved.world,&saved.content);
     let reached=floors::frontier(&saved.content,&completed).map(|floor|floor.number)
         .or(completed.last().map(|clear|clear.floor));
     let stands_on=standing(saved,&saved.world);let share=share_of(&stands_on);
-    Tab {key:"world".into(),floor:None,reached,state:FloorState::Unfinished,since:None,last:true,saved:stands_on,told,claimed:Default::default(),ranked:Default::default(),share,hunts:hunts.clone()}
-}
-
-/// The hunts the run's final world records at each place.
-fn hunts_by_place(saved:&SavedRun)->Vec<u32> {
-    let mut hunts=vec![0;saved.content.locations.len()];
-    let Some(kind)=saved.content.runtime.chronicle(a2_content::runtime::ChronicleName::Hunt) else {return hunts;};
-    for event in saved.world.chronicle.iter().filter(|event|event.kind==kind) {hunts[event.location.index()]+=1;}
-    hunts
+    Tab {key:"world".into(),floor:None,reached,state:FloorState::Unfinished,since:None,last:true,saved:stands_on,told,claimed:Default::default(),ranked:Default::default(),share}
 }
 
 /// The life stories of one moment of a run, as its page tells them.
