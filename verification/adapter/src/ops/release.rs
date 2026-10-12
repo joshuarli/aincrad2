@@ -783,3 +783,82 @@ impl Driver for ReleaseDomain {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::wire::{V2_LIMITS, parse_record_with};
+
+    /// The projection of the shipped release as the protocol fixtures carry it.
+    fn fixture_projection() -> Json {
+        let text = include_str!("../../../protocol/fixtures/valid/release-projection.request.jsonl");
+        let line = text.lines().find(|l| l.contains("\"id\":\"rel-valid\"")).expect("rel-valid record");
+        let Json::Obj(top) = parse_record_with(line, V2_LIMITS).expect("fixture parses") else {
+            panic!("record is an object")
+        };
+        top.into_iter().find(|(k, _)| k == "state").expect("state member").1
+    }
+
+    fn set(j: &mut Json, steps: &[&str], value: Json) {
+        let mut cur = j;
+        for (i, key) in steps.iter().enumerate() {
+            let Json::Obj(ms) = cur else { panic!("not an object at {key}") };
+            let slot = &mut ms.iter_mut().find(|(k, _)| k == key).expect("member").1;
+            if i + 1 == steps.len() {
+                *slot = value;
+                return;
+            }
+            cur = slot;
+        }
+    }
+
+    #[test]
+    fn a_valid_projection_violates_no_rule() {
+        assert_eq!(projected_violation(&fixture_projection()), None);
+    }
+
+    #[test]
+    fn each_projection_rule_names_its_violation() {
+        let zero = || text("0".repeat(64));
+        let cases: [(&[&str], Json, &str); 3] = [
+            (&["calibration", "world_fingerprint"], zero(), "links"),
+            (&["manifest", "recipe_digest"], zero(), "identity"),
+            (&["calibration", "calibration_digest"], zero(), "identity"),
+        ];
+        for (path, value, rule) in cases {
+            let mut j = fixture_projection();
+            set(&mut j, path, value);
+            assert_eq!(projected_violation(&j), Some(rule), "{path:?}");
+        }
+    }
+
+    #[test]
+    fn failure_classes_name_variant_role_and_reason() {
+        let invalid = |m: &str| ReleaseError::InvalidManifest { message: m.to_string() };
+        assert_eq!(class_of(&invalid("payload entries are not in canonical role order")), "invalid-manifest-entry-order");
+        assert_eq!(class_of(&invalid("content.pack length is not canonical decimal")), "invalid-manifest-length-not-canonical");
+        assert_eq!(class_of(&invalid("a message nobody wrote")), "invalid-manifest-other");
+        assert_eq!(
+            class_of(&ReleaseError::DuplicateField { payload: "build-inputs.json".into(), field: "x".into() }),
+            "duplicate-field-build-inputs"
+        );
+        assert_eq!(
+            class_of(&ReleaseError::LengthMismatch { role: PayloadRole::Telling, expected: 1, observed: 2 }),
+            "length-mismatch-telling"
+        );
+        assert_eq!(
+            class_of(&ReleaseError::PackLinkMismatch { message: "story.pack world fingerprint x, expected y".into() }),
+            "pack-link-mismatch-story"
+        );
+    }
+
+    #[test]
+    fn references_stay_inside_the_evidence_root() {
+        for ok in ["release/shipped", "release/corpus/a-b_c.d"] {
+            assert!(valid_reference(ok), "{ok}");
+        }
+        for bad in ["", "/etc", "release/../x", "release//x", "./x", "a b", "release\\x"] {
+            assert!(!valid_reference(bad), "{bad:?}");
+        }
+    }
+}

@@ -12,7 +12,7 @@ RELEASE_OUT ?= dist/local.a2
 
 .PHONY: help setup check lint lint-floats lint-banned test quick \
         content battle-content battle-check battle-dashboard determinism release run history probe exercise refs ci clean clean-runs clean-incremental \
-        verification-check verification-negative verification-smoke
+        verification-check verification-negative verification-smoke verification-release-corpus
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -205,3 +205,9 @@ verification-smoke: ## Vertical slice: wire fixtures, Lean oracle against the re
 		$(VERIF_BIN) conform --oracle $(VERIF_ORACLE) --cases verification/corpus/hand-authored/synthetic-counter.trace.jsonl --mode trace --workers 4; \
 		$(VERIF_BIN) conform --oracle $(VERIF_ORACLE) --cases verification/corpus/hand-authored/synthetic-counter.transition.jsonl --mode transition; \
 		$(VERIF_BIN) recipe --oracle $(VERIF_ORACLE) --recipe verification/corpus/generated/synthetic-counter-depth3.json --workers 4
+		$(VERIF_BIN) compare --oracle $(VERIF_ORACLE) --cases verification/corpus/hand-authored/release-decode-budget.jsonl
+verification-release-corpus: ## Release corpus: derive the recipes from the built release (A2_CARDINAL builds it under .work/evidence when absent) and check production and the independent reader
+	@set -eu; \
+		cargo build --quiet --manifest-path $(VERIF_ADAPTER) --profile verif; \
+		(cd $(VERIF_LEAN) && lake build --quiet oracle); \
+		$(VERIF_BIN) release-corpus --oracle $(VERIF_ORACLE)
