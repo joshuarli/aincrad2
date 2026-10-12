@@ -1,0 +1,476 @@
+/* ── Rank medals ─────────────────────────────────────────────────────────── */
+[data-medal="gold"] { --medal: var(--medal-gold); }
+[data-medal="silver"] { --medal: var(--medal-silver); }
+[data-medal="bronze"] { --medal: var(--medal-bronze); }
+[data-medal] { --medal-disc: radial-gradient(circle at 32% 26%, color-mix(in srgb, var(--medal) 45%, #fff), var(--medal) 62%, color-mix(in srgb, var(--medal) 72%, #000)); }
+
+/* ── Mentions ────────────────────────────────────────────────────────────── */
+/* A mention is a link that opens its sheet in a dialog; hover only previews it. */
+.ref {
+    --ref: var(--text);
+    border-radius: var(--radius-1);
+    text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--ref) 45%, transparent);
+    text-decoration-thickness: .08em;
+    text-underline-offset: .22em;
+    cursor: pointer;
+    transition: background var(--duration-1), text-decoration-color var(--duration-1);
+}
+.ref:hover { background: color-mix(in srgb, var(--ref) 13%, transparent); text-decoration-color: var(--ref); }
+/* The terms of the rules folded into the sheet they belong under: a disclosure to a term. */
+.folded { margin-top: var(--space-3); }
+.folded > .fold { border-top: 1px solid var(--line); padding: var(--space-2) 0; }
+.folded > .fold > h4 { font-weight: 600; }
+.folded .fold-tip { display: block; font-weight: 400; color: var(--text-muted); }
+/* A sheet that is told once however many tabs open it says as of when. */
+.asof { margin-top: var(--space-4); color: var(--text-muted); font-size: var(--text-sm); }
+/* A later mention in the same card keeps the words and the look of its target and opens nothing. */
+.ref.quiet { text-decoration: none; cursor: inherit; }
+.ref.quiet:hover { background: none; }
+
+/* ── Pictures ─────────────────────────────────────────────────────────────── */
+/* A thing or a creature has a small static picture before its name. */
+.ic {
+    width: 1.35em; height: 1.35em; flex: none; object-fit: contain;
+    margin-right: .35em; vertical-align: -.32em;
+    text-decoration: none;
+}
+.modal-head .ic { width: 2.6em; height: 2.6em; margin: 0 .8em 0 0; align-self: center; }
+.ref[data-kind="player"] { --ref: var(--c-player); --dot: var(--tier-0); }
+.ref[data-kind="player"]::before {
+    content: "";
+    display: inline-block;
+    width: .46em;
+    height: .46em;
+    margin-right: .32em;
+    border-radius: 50%;
+    background: var(--dot);
+    vertical-align: .08em;
+}
+.ref[data-tier="1"] { --dot: var(--tier-1); }
+.ref[data-tier="2"] { --dot: var(--tier-2); }
+.ref[data-tier="3"] { --dot: var(--tier-3); }
+.ref[data-tier="4"] { --dot: var(--tier-4); }
+.ref[data-rank] { font-weight: 600; }
+.ref[data-rank]::before { box-shadow: 0 0 0 .14em color-mix(in srgb, var(--dot) 30%, transparent); }
+.ref[data-medal] { --dot: var(--medal); }
+.ref[data-medal]::before {
+    content: attr(data-rank);
+    display: inline-grid;
+    place-items: center;
+    width: 1.8em;
+    height: 1.8em;
+    margin-right: .45em;
+    background: var(--medal-disc);
+    color: color-mix(in srgb, var(--medal) 22%, #000);
+    font: 700 .6em / 1 var(--font-serif);
+    vertical-align: .12em;
+    box-shadow: 0 0 0 .2em color-mix(in srgb, var(--medal) 24%, transparent), 0 1px 2px rgba(0, 0, 0, .3);
+}
+/* The dead, wherever they are named: a hollow dot, quieter ink and a dagger after the
+   name. A drawing's hollow dot says the same of them. */
+.ref[data-gone] { color: var(--text-muted); font-weight: inherit; }
+.ref[data-gone]:not([data-medal])::before { background: transparent; box-shadow: inset 0 0 0 .1em var(--dot); }
+.ref[data-gone]::after { content: "†"; margin-left: .18em; color: color-mix(in srgb, var(--bad) 70%, var(--text-muted)); font-size: .8em; vertical-align: .25em; }
+.modal[data-gone] .modal-title h2 { color: var(--text-muted); }
+.modal[data-gone] .modal-title h2::after { content: " †"; color: color-mix(in srgb, var(--bad) 70%, var(--text-muted)); }
+.modal[data-gone]:not([data-medal]) { --modal-rule: color-mix(in srgb, var(--bad) 45%, var(--line-strong)); }
+.ref[data-kind="location"] { --ref: var(--c-place); }
+.ref[data-kind="boss"] { --ref: var(--c-boss); }
+.ref[data-kind="monster"] { --ref: color-mix(in srgb, var(--c-boss) 72%, var(--text)); }
+[data-rarity="poor"] { --rarity: var(--rarity-poor); }
+[data-rarity="common"] { --rarity: var(--rarity-common); }
+[data-rarity="uncommon"] { --rarity: var(--rarity-uncommon); }
+[data-rarity="rare"] { --rarity: var(--rarity-rare); }
+[data-rarity="epic"] { --rarity: var(--rarity-epic); }
+[data-rarity="legendary"] { --rarity: var(--rarity-legendary); }
+.ref[data-kind="item"], .gear { --ref: var(--rarity, var(--rarity-common)); color: var(--rarity, inherit); }
+
+/* A fight chip summarizes a recorded battle and opens its full log. */
+.fights { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.chip {
+    --result: var(--text-muted);
+    display: inline-flex;
+    align-items: center;
+    gap: .5em;
+    padding: .35em .8em;
+    border: 1px solid color-mix(in srgb, var(--c-battle) 35%, var(--line));
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--c-battle) 7%, var(--surface));
+    color: var(--c-battle);
+    font: 500 var(--text-xs) / 1.2 var(--font-serif);
+    text-decoration: none;
+    transition: background var(--duration-1), border-color var(--duration-1);
+}
+.chip::before { content: "⚔"; color: var(--result); font: 600 .9em / 1 var(--font-sans); }
+.chip:hover { background: color-mix(in srgb, var(--c-battle) 15%, var(--surface)); border-color: var(--c-battle); }
+/* How a fight, an outing or a raid came out, in one vocabulary wherever it is shown. Mark the
+   thing `data-result` with won (green), defeated (red) or retreated (amber); any other word
+   (an outing that came home, a stalemate, a raid still mustered) has settled nothing and stays
+   neutral. A thing with no named outcome that is simply to someone's good or ill takes
+   `data-valence` good, bad or mixed instead, and reads in the same three colours. Every element
+   that carries one re-declares --result, so a neutral one never borrows the colour of the sheet
+   it sits in. */
+[data-result] { --result: var(--text-muted); }
+[data-result="won"] { --result: var(--good); }
+[data-result="defeated"] { --result: var(--bad); }
+[data-result="retreated"] { --result: var(--warn); }
+/* A chip wears its outcome all over (text, rim and tint), not in its icon alone. */
+.chip[data-result] { --c-battle: var(--result); color: color-mix(in srgb, var(--result) 78%, var(--text)); }
+/* A mention of a raid takes its outcome the same way; one that settled nothing stays the colour of its kind. */
+.ref[data-kind]:is([data-result="won"], [data-result="defeated"], [data-result="retreated"]) { --ref: var(--result); color: color-mix(in srgb, var(--result) 70%, var(--text)); }
+.outcome[data-result] { color: color-mix(in srgb, var(--result) 78%, var(--text)); }
+.modal[data-result] { --modal-rule: var(--result); }
+.gearlist .slot[data-valence] { color: color-mix(in srgb, var(--tone) 72%, var(--text)); }
+
+/* A work chip opens a notable work: a fight chip in another tint, for what was
+   caught, made, found or kept and not fought. */
+.chip.work { --c-battle: var(--k-lore); }
+.chip.work[data-valence] { --c-battle: var(--tone); }
+.chip.work::before { content: "✦"; color: currentColor; }
+.modal[data-kind="work"] { --modal-rule: var(--k-lore); }
+.modal[data-kind="work"][data-valence] { --modal-rule: var(--tone, var(--k-lore)); }
+/* An expedition chip opens one outing beyond a safe place: a fight chip with a road
+   for a sword, coloured by how the outing ended. */
+.chip.outing::before { content: "➤"; }
+.modal[data-kind="expedition"] .story .fights { display: inline-flex; margin: 0 0 0 var(--space-2); }
+/* The page's list of them: a day, what the chronicle says, and the chip. */
+.worklist { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+.worklist li { display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; padding: var(--space-2) 0; border-bottom: 1px solid var(--line); }
+.worklist .day { font: 600 var(--text-sm) / 1.4 var(--font-serif); color: var(--accent); }
+
+/* ── Terms ───────────────────────────────────────────────────────────────── */
+/* A term of the game, wherever it is named: quieter than a link to a person or
+   a place, with a dotted rule and a tint that says what family of term it is.
+   A mention carries only its key; the key's first word names the family. */
+[data-term] {
+    --term: var(--k-rule);
+    color: color-mix(in srgb, var(--term) 58%, var(--text));
+    border-radius: var(--radius-1);
+    text-decoration: underline dotted;
+    text-decoration-color: color-mix(in srgb, var(--term) 60%, transparent);
+    text-decoration-thickness: .09em;
+    text-underline-offset: .22em;
+    cursor: help;
+    transition: background var(--duration-1), text-decoration-color var(--duration-1);
+}
+[data-term]:hover, [data-term]:focus-visible { background: color-mix(in srgb, var(--term) 14%, transparent); text-decoration-color: var(--term); }
+/* The same tint marks a term's tooltip and its sheet, which know their family by name. */
+[data-kind="status"], [data-term^="status-"], [data-term^="condition-"] { --term: var(--k-status); }
+[data-kind="wound"], [data-term^="wound-"] { --term: var(--k-wound); }
+[data-kind="part"], [data-term^="part-"], [data-term^="body-"], [data-term^="made-"] { --term: var(--k-part); }
+[data-kind="gauge"], [data-term^="gauge-"] { --term: var(--k-gauge); }
+[data-kind="stat"], [data-term^="stat-"], [data-term^="attribute-"], [data-term^="capacity-"], [data-term^="stance-"] { --term: var(--k-stat); }
+[data-kind="channel"], [data-term^="channel-"] { --term: var(--k-channel); }
+[data-kind="technique"], [data-term^="move-"], [data-term^="cue-"] { --term: var(--k-technique); }
+[data-kind="gear"], [data-term^="family-"], [data-term^="arm-"], [data-term^="draught-"], [data-term^="weapon-"] { --term: var(--k-gear); }
+[data-kind="creature"], [data-term^="kind-"], [data-term^="doctrine-"] { --term: var(--k-creature); }
+[data-kind="lore"], [data-term^="lore-"], [data-term^="fact-"], [data-term^="skill-"], [data-term^="career-"], [data-term^="trait-"], [data-term^="background-"], [data-term^="pattern-"], [data-term^="habit-"], [data-term^="scale-"] { --term: var(--k-lore); }
+/* The report's own words and the engine's notions keep the colour of the text around them. */
+[data-term^="rule-"], [data-term^="word-"] { color: inherit; }
+/* A technique says where it stands. A basic blow is a term like any other; a skill is set
+   in the technique colour at full strength; a signature blow is heavier and ruled solid;
+   an ultimate is a plate of its own behind a star. Weight, rule and
+   shape carry the ranks across themes without competing with animated statuses or the
+   relative emphasis of damage figures. The mark is on the mention
+   (a link, or a plain span where nothing opens); a sheet or tooltip carries the same
+   attribute for its title alone. */
+:is(a, span)[data-standing="skill"], :is(a, span)[data-standing="signature"], :is(a, span)[data-standing="ultimate"] { --term: var(--k-technique); color: var(--k-technique); }
+:is(a, span)[data-standing="skill"] { font-weight: 600; }
+:is(a, span)[data-standing="signature"] { font-weight: 700; text-decoration: underline solid; text-decoration-color: var(--k-technique); text-decoration-thickness: .12em; text-underline-offset: .22em; }
+:is(a, span)[data-standing="ultimate"] {
+    padding: .05em .45em;
+    border-radius: var(--radius-1);
+    background: color-mix(in srgb, var(--k-technique) 18%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k-technique) 70%, transparent);
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+}
+:is(a, span)[data-standing="ultimate"]::before { content: "✦"; margin-right: .3em; }
+:is(a, span)[data-standing="ultimate"]:hover, :is(a, span)[data-standing="ultimate"]:focus-visible { background: color-mix(in srgb, var(--k-technique) 30%, transparent); }
+/* The same ranks on a technique's own sheet and tooltip: the title wears what its mentions wear. */
+:is(.modal, .tip)[data-standing="skill"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); }
+:is(.modal, .tip)[data-standing="signature"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); text-decoration: underline solid; text-decoration-thickness: .08em; text-underline-offset: .2em; }
+:is(.modal, .tip)[data-standing="ultimate"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); }
+:is(.modal, .tip)[data-standing="ultimate"] :is(.modal-title h2, .tip-title)::before { content: "✦"; margin-right: .3em; }
+
+/* Good and ill. A trait that is to its holder's good or ill is tinted so wherever it is
+   named, on its sheet and in its tooltip, in place of its family's colour; a figure that
+   helped or hurt is tinted the same way. A trait that leans neither way, as a temperament
+   does, is left the colour of the text so that the tinted ones stand out. The tint is mixed toward the text so that a row
+   of them reads as leaning one way or the other and not as an alarm. */
+[data-term^="trait-"] { --term: var(--k-rule); }
+[data-valence="good"] { --term: var(--good); --tone: var(--good); }
+[data-valence="bad"] { --term: var(--bad); --tone: var(--bad); }
+[data-valence="mixed"] { --term: var(--warn); --tone: var(--warn); }
+:is(b, strong, small, span, td)[data-valence] { color: color-mix(in srgb, var(--tone) 72%, var(--text)); }
+
+/* Flowing glows only while its battle sheet is open. */
+@keyframes status-flowing {
+    0%, 100% { text-shadow: 0 0 .12em color-mix(in srgb, var(--status-flowing) 24%, transparent); }
+    50% { text-shadow: 0 0 .62em color-mix(in srgb, var(--status-flowing) 62%, transparent); }
+}
+.modal[data-kind="battle"] [data-status="flowing"] { color: var(--status-flowing); animation: status-flowing 3.2s ease-in-out infinite; }
+
+/* In a label the dotted rule is enough: the label keeps its own colour and weight. */
+:is(dt, th, h3, h4, .tag, .stage, .hpn) [data-term] { color: inherit; }
+
+/* ── Tooltip ─────────────────────────────────────────────────────────────── */
+/* A mention inside a tooltip opens another on top of it. The clear strip bridges the gap back to its mention without an exit delay. */
+.tip {
+    position: fixed;
+    inset: 0 auto auto 0;
+    z-index: 80;
+    display: grid;
+    gap: var(--space-1);
+    width: max-content;
+    max-width: min(23rem, calc(100vw - 1rem));
+    padding: var(--space-2) var(--space-3) var(--space-3);
+    /* A term's tooltip is capped in its family's colour; anything else has none. */
+    border-top: 3px solid var(--term, transparent);
+    border-radius: var(--radius-2);
+    background: var(--tip-bg);
+    color: var(--tip-text);
+    font: var(--text-xs) / 1.5 var(--font-sans);
+    box-shadow: var(--shadow-2);
+}
+.tip::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 8px;
+    pointer-events: auto;
+}
+.tip[data-side="above"]::before { top: 100%; }
+.tip[data-side="below"]::before { bottom: 100%; }
+.tip a { color: inherit; text-decoration-color: color-mix(in srgb, currentColor 55%, transparent); }
+.tip a:hover { background: color-mix(in srgb, currentColor 16%, transparent); text-decoration-color: currentColor; }
+.tip-kind { font-weight: 600; opacity: .68; }
+.tip-kind:empty { display: none; }
+.tip-title { font: 600 var(--text-sm) / 1.3 var(--font-sans); }
+.tip-text:empty { display: none; }
+.tip-note { font-variant-numeric: tabular-nums; font-weight: 600; }
+
+/* What a thing does when used, a signed line each: green where it is to the good of whoever it
+   lands on, red where to the ill. The tooltip's ground is the opposite of the page's, so it
+   takes the other theme's greens and reds. */
+.effects { display: grid; gap: .15em; margin: 0; padding: 0; list-style: none; font-variant-numeric: tabular-nums; }
+.effects li { font-weight: 600; }
+.effects li[data-tone="gain"] { color: var(--good); }
+.effects li[data-tone="loss"] { color: var(--bad); }
+.effects li[data-tone="plain"] { font-weight: 400; }
+.effects a { color: inherit; }
+.tip .effects { margin-top: .35em; }
+.tip .effects::before { content: attr(data-when); opacity: .68; font-weight: 600; }
+.tip .effects li[data-tone="gain"] { color: var(--tip-good); }
+.tip .effects li[data-tone="loss"] { color: var(--tip-bad); }
+
+/* ── Dialogs ─────────────────────────────────────────────────────────────── */
+/* A sheet opens as a dialog over the page. Opening something from inside one
+   stacks another on top, a step down and to the right. */
+.search-dialog { height: min(38rem, 80dvh); max-height: 80dvh; }
+.search-body { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; min-height: 0; padding: var(--space-4) var(--space-5) 0; }
+.search-body > :not(.search-results) { flex: none; }
+.search-body .note { margin: 0; }
+.search-results { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; list-style: none; margin: 0 calc(-1 * var(--space-3)); padding: 0 0 var(--space-4); }
+.search-results a { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-2); color: var(--text); font-size: var(--text-sm); line-height: 1.45; text-decoration: none; }
+.search-results a:hover, .search-results a:focus-visible { background: var(--sunken); }
+.search-results strong { font-size: var(--text-md); font-weight: 600; }
+.search-results small { display: block; color: var(--text-muted); font-size: var(--text-xs); }
+.search-results .search-result-tip { margin-top: 2px; color: var(--text); font-size: var(--text-sm); }
+.search-results .search-result-tip:empty { display: none; }
+
+/* ── Controls ────────────────────────────────────────────────────────────── */
+/* Whatever is typed into or chosen from wears one look, wherever it stands. */
+.directory-sort, .directory-search, #search-query {
+    width: 100%;
+    min-width: 0;
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-2);
+    background-color: var(--surface);
+    color: var(--text);
+    font: var(--text-sm) / 1.4 var(--font-sans);
+    transition: border-color var(--duration-1);
+}
+:is(.directory-sort, .directory-search, #search-query):hover { border-color: var(--text-muted); }
+:is(.directory-sort, .directory-search, #search-query):focus-visible { outline-offset: 0; border-radius: var(--radius-2); }
+:is(.directory-search, #search-query)::placeholder { color: var(--text-muted); opacity: 1; }
+/* A menu's arrow is drawn, so it is the same arrow in every browser. */
+.directory-sort {
+    appearance: none;
+    padding-right: calc(var(--space-3) + 1.2rem);
+    background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
+    background-position: calc(100% - var(--space-3) - .35rem) 55%, calc(100% - var(--space-3)) 55%;
+    background-size: .35rem .35rem;
+    background-repeat: no-repeat;
+    text-overflow: ellipsis;
+    cursor: pointer;
+}
+#search-query { padding: var(--space-3); font-size: var(--text-md); }
+
+.modal-layer {
+    --depth: 0;
+    position: fixed;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    padding: var(--space-4);
+    background: var(--scrim);
+    animation: layer-in var(--duration-1) ease-out;
+}
+/* The page is dimmed once; each further layer only shades the dialog under it. */
+.modal-layer[hidden] { display: none; }
+.modal-layer + .modal-layer { background: color-mix(in srgb, var(--scrim) 40%, transparent); }
+.modal {
+    --offset: calc(var(--depth) * var(--modal-step));
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(var(--modal-width), 100%);
+    max-height: min(86vh, 100%);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-3);
+    background: var(--surface);
+    box-shadow: var(--shadow-2);
+    font: var(--text-md) / 1.6 var(--font-serif);
+    overflow: hidden;
+    translate: var(--offset) var(--offset);
+    animation: modal-in var(--duration-2) var(--ease);
+}
+.modal:focus { outline: none; }
+.modal[data-size="narrow"] { width: min(var(--modal-narrow), 100%); }
+/* A fight needs room: most of the window, scrolling inside. */
+.modal[data-size="wide"] { width: 80vw; height: 88vh; max-height: none; }
+/* A person's sheet is the page's largest: the life told down one column, the standing beside it. */
+.modal[data-size="sheet"] { width: min(var(--modal-sheet), 100%); height: 92vh; max-height: none; }
+@keyframes layer-in { from { opacity: 0; } }
+@keyframes modal-in { from { opacity: 0; transform: translateY(10px) scale(.985); } }
+/* Closing plays the opening in reverse: the scrim fades and the dialog settles back down. */
+.modal-layer.closing { animation: layer-out var(--duration-2) ease-in forwards; }
+.modal-layer.closing .modal { animation: modal-out var(--duration-2) var(--ease) forwards; }
+@keyframes layer-out { to { opacity: 0; } }
+@keyframes modal-out { to { opacity: 0; transform: translateY(10px) scale(.985); } }
+.modal-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5);
+    border-bottom: 1px solid var(--line);
+    /* A second, heavier rule in the colour of what the dialog is of: how a fight came out, a medal, a death. */
+    box-shadow: inset 0 -2px 0 var(--modal-rule, transparent);
+}
+.modal-title { flex: 1; min-width: 0; }
+.modal-title h2 { margin: var(--space-1) 0 0; font: 500 var(--text-lg) / 1.25 var(--font-serif); letter-spacing: -.01em; overflow-wrap: anywhere; }
+/* A term's sheet wears its family's colour; a fight's, how it came out. */
+.modal[data-kind] .modal-title .label { color: color-mix(in srgb, var(--term, var(--text-muted)) 70%, var(--text-muted)); }
+.modal[data-kind="item"] .modal-title h2 { color: var(--rarity, inherit); }
+/* Top-ten players read as such at a glance; the podium gets its metal. */
+.modal[data-rank] { --modal-rule: var(--accent); }
+.modal[data-medal] .modal-head {
+    background: linear-gradient(120deg, color-mix(in srgb, var(--medal) 24%, var(--surface)), var(--surface) 80%);
+}
+.modal[data-medal] { --modal-rule: var(--medal); }
+.medal-disc {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 50%;
+    background: var(--medal-disc);
+    color: color-mix(in srgb, var(--medal) 22%, #000);
+    font: 700 var(--text-lg) / 1 var(--font-serif);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--medal) 25%, transparent), 0 1px 3px rgba(0, 0, 0, .25);
+}
+.modal[data-medal] .modal-title .label { color: var(--medal); }
+.modal[data-medal] .modal-title h2 { font-family: var(--font-serif); font-weight: 500; font-size: var(--text-xl); }
+.modal[data-medal] .facts.summary > div:first-child { border-color: var(--medal); }
+.icon-button {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: background var(--duration-1), color var(--duration-1);
+}
+.icon-button:hover { background: var(--sunken); color: var(--text); }
+.icon-button svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.modal-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--space-5); }
+.modal-body > * + * { margin-top: var(--space-4); }
+.modal-body h3:not(.headline) { margin-top: var(--space-6); font: 600 var(--text-sm) / 1.2 var(--font-serif); color: var(--text-muted); }
+.modal-body h3 + * { margin-top: var(--space-3); }
+.modal-body h4 { margin-top: var(--space-4); font: 600 var(--text-sm) / 1.4 var(--font-serif); }
+.modal-body h4 + * { margin-top: var(--space-2); }
+/* A person's sheet: the summary across the top, then two columns that scroll as one.
+   The columns are flexible boxes that wrap, so a narrow window gets one column with no
+   breakpoint of its own. */
+/* The shape every sheet shares: a lede, a row of highlights, then sections each headed by a sentence that
+   makes a claim, with how many things it holds at its right. Every section is shown, flowing down two columns
+   where the sheet is wide enough, so a long sheet shows where it needs summarising. */
+.modal-body .lede { max-width: 46rem; font: var(--text-prose) / 1.5 var(--font-serif); }
+.highlights { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); list-style: none; margin: var(--space-4) 0 0; padding: var(--space-3) 0; border-block: 1px solid var(--line); }
+.highlights li { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hl-label { color: var(--text-muted); font: 600 var(--text-xs) / 1.2 var(--font-serif); text-transform: uppercase; letter-spacing: .04em; }
+.hl-value { font: 600 var(--text-md) / 1.3 var(--font-serif); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.hl-value .ref, .hl-value a { font-weight: 600; }
+.sections { columns: 2 26rem; column-gap: var(--space-6); column-rule: 1px solid var(--line); }
+.section { margin-top: var(--space-3); border-top: 1px solid var(--line); }
+.section-head { display: flex; align-items: baseline; gap: var(--space-3); padding: var(--space-2) 0; font: 600 var(--text-md) / 1.4 var(--font-serif); break-after: avoid; }
+.section-head .lead { flex: 1; min-width: 0; }
+.section-head .count { flex: none; padding: 0 .6em; border-radius: var(--radius-pill); background: var(--sunken); color: var(--text-muted); font: 600 var(--text-xs) / 1.7 var(--font-serif); font-variant-numeric: tabular-nums; }
+.section-body { padding: 0 0 var(--space-3); font-size: var(--text-sm); line-height: 1.45; }
+.section-body > * + * { margin-top: var(--space-2); }
+.section-body h4 { margin-top: var(--space-3); }
+
+/* A short list under a line that says what it is, and a table or list that follows its own heading. */
+.rest { margin-top: var(--space-3); font: var(--text-sm) / 1.5 var(--font-serif); }
+.rest-lead { color: var(--text-muted); font-weight: 600; }
+.scores { margin-top: var(--space-3); }
+.scores > h4 { font: 600 var(--text-sm) / 1.4 var(--font-serif); color: var(--text-muted); }
+.modal-body .empty { color: var(--text-muted); }
+.modal-body .note { margin-bottom: 0; }
+.modal[data-size="wide"] .modal-body { padding: var(--space-5) var(--space-6); }
+
+.badge {
+    display: inline-block;
+    margin-right: var(--space-2);
+    padding: .1em .65em;
+    border-radius: var(--radius-pill);
+    background: color-mix(in srgb, var(--result) 14%, transparent);
+    color: var(--result);
+    font: 600 var(--text-sm) / 1.6 var(--font-serif);
+}
+
+/* Key facts: a labelled grid of short values. */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(7.5rem, 1fr)); gap: var(--space-3) var(--space-2); }
+/* A fact is a label over its value beside a hairline: the figures line up without a box each. */
+.facts > div { padding: 0 var(--space-3); border-left: 1px solid var(--line-strong); }
+.facts dt { font: 600 var(--text-xs) / 1.4 var(--font-serif); color: var(--text-muted); }
+.facts dd { font-size: var(--text-sm); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* The few figures a sheet opens with: larger, and as many across as fit. */
+.facts.summary { grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr)); }
+.facts.summary dd { font-size: var(--text-md); font-weight: 600; }
+/* Facts that take a line to say: ruled rows, a label beside its value, with no box round each. */
+.facts.wide { display: block; border-top: 1px solid var(--line); }
+.facts.wide > div { display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: var(--space-3); padding: var(--space-2) 0; border: 0; border-bottom: 1px solid var(--line); }
+.facts.wide > .description { display: block; }
+.facts.wide > .description dd { margin: var(--space-2) 0 0; }
+.facts.wide dt { line-height: 1.7; }
+.facts.wide dd { line-height: 1.6; }
+/* A short ledger: what it was at the left, what it came to at the right. */
+.ledger { list-style: none; padding: 0; border-top: 1px solid var(--line); font-size: var(--text-sm); }
+.ledger li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); padding: var(--space-1) 0; border-bottom: 1px solid var(--line); }
+.ledger li > span { display: block; min-width: 0; }
+.ledger li > span::first-letter { text-transform: uppercase; }
+.ledger small { color: var(--text-muted); font-size: var(--text-xs); }
+.ledger b { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }

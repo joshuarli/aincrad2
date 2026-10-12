@@ -1,0 +1,33 @@
+/* ── Base ────────────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
+/* The page behind an open dialog holds still. */
+html[data-modal] { overflow: hidden; }
+body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: var(--text-prose) / 1.75 var(--font-serif);
+    font-kerning: normal;
+}
+h1, h2, h3, h4, p, ol, ul, dl, dd { margin: 0; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-1); }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+.column { width: min(var(--column), 100% - 2 * var(--space-4)); margin-inline: auto; }
+.label {
+    font: 600 var(--text-sm) / 1.2 var(--font-serif);
+    color: var(--text-muted);
+}
+
+/* ── Masthead ────────────────────────────────────────────────────────────── */
+.masthead { padding-block: var(--space-8) var(--space-6); }
+h1 {
+    margin: var(--space-4) 0 var(--space-4);
+    font-size: var(--text-display);
+    font-weight: 500;
+    line-height: 1.04;
+    letter-spacing: -.03em;
+    text-wrap: balance;
+}
+.dek { font-size: var(--text-lg); line-height: 1.5; color: var(--text-muted); text-wrap: balance; }

@@ -1,0 +1,199 @@
+/*
+ * World history stylesheet.
+ *
+ * The system has three tiers; components only ever read from the last two.
+ *   1. Scales      spacing, type, radius, elevation and motion (theme-independent).
+ *   2. Roles       semantic colors (surface, text, line, accent, outcome, entity,
+ *                  family of term), defined once for light and once for dark.
+ *   3. Components  built from roles and scales, never from raw values.
+ * Data palettes (XP tiers, podium medals, item rarity, chart series) are roles too,
+ * so a single edit restyles every place they appear.
+ */
+
+/* ── 1. Scales ───────────────────────────────────────────────────────────── */
+:root {
+    --font-serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    /* The report's words, figures and labels are serif. Sans stays for what is operated (inputs, the key caps,
+       the tooltip) and for chart text, which has to stay legible at ten pixels beside its marks. */
+    --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+    --text-xs: .75rem;
+    --text-sm: .875rem;
+    --text-md: 1rem;
+    --text-prose: 1.125rem;
+    --text-lg: 1.375rem;
+    --text-xl: 1.875rem;
+    --text-display: clamp(2.5rem, 1.4rem + 4.6vw, 4.25rem);
+
+    --space-1: .25rem;
+    --space-2: .5rem;
+    --space-3: .75rem;
+    --space-4: 1rem;
+    --space-5: 1.5rem;
+    --space-6: 2.25rem;
+    --space-7: 3.5rem;
+    --space-8: 5.5rem;
+
+    --radius-1: 4px;
+    --radius-2: 8px;
+    --radius-3: 14px;
+    --radius-pill: 999px;
+
+    --ease: cubic-bezier(.2, .7, .2, 1);
+    --duration-1: 120ms;
+    --duration-2: 260ms;
+
+    --column: 72rem;
+    /* How wide a line of prose runs before it is hard to follow back. */
+    --measure: 44rem;
+    --sidebar-width: 18rem;
+    --pager-height: 3.5rem;
+    --modal-narrow: 27rem;
+    --modal-width: 38rem;
+    --modal-medium: 48rem;
+    --modal-sheet: 88rem;
+    /* How far each stacked dialog sits down and right of the one beneath it. */
+    --modal-step: 14px;
+}
+
+/* ── 2. Roles ────────────────────────────────────────────────────────────── */
+:root {
+    color-scheme: light dark;
+
+    --bg: #f6f2e9;
+    --surface: #fffdf8;
+    --sunken: #eee8da;
+    --line: #ddd5c3;
+    --line-strong: #c5bba4;
+    --text: #29302c;
+    --text-muted: #6a7068;
+    --accent: #8f3f2a;
+    --focus: #2f6fb0;
+
+    --good: #2c7a4b;
+    --bad: #b03a2a;
+    --warn: #a06c10;
+    --hp-saturation: 52%;
+    --hp-lightness: 40%;
+    --hp-lost: #e2a79d;
+
+    --tip-bg: #22282a;
+    --tip-text: #f4f0e6;
+    --tip-good: #6fcf94;
+    --tip-bad: #ef8a7b;
+    --scrim: rgba(24, 30, 28, .42);
+    --shadow-1: 0 1px 2px rgba(41, 48, 44, .08);
+    --shadow-2: 0 18px 50px rgba(41, 48, 44, .22);
+
+    --c-player: #2f5d78;
+    --c-place: #3a6a4c;
+    --c-boss: #9a2f2f;
+    --c-battle: #9c4f27;
+
+    --tier-0: #9ba49e;
+    --tier-1: #6f9181;
+    --tier-2: #3e8a6b;
+    --tier-3: #3f74b8;
+    --tier-4: #8a5cc4;
+    --medal-gold: #c58b17;
+    --medal-silver: #8796a6;
+    --medal-bronze: #b4713d;
+
+    --rarity-poor: #8a8f8b;
+    --rarity-common: #56615c;
+    --rarity-uncommon: #2a8a1b;
+    --rarity-rare: #1d62c2;
+    --rarity-epic: #8a3fc8;
+    --rarity-legendary: #cc6600;
+
+    /* Families of terms: a mention of a rule is tinted by what kind of rule it is. */
+    --k-status: #7a4a9e;
+    --k-wound: #a5382c;
+    --k-part: #86592a;
+    --k-gauge: #1c7672;
+    --k-stat: #2b5fa3;
+    --k-channel: #ad5516;
+    --k-technique: #846600;
+    --k-gear: #50617a;
+    --k-creature: #96315c;
+    --k-lore: #3a7437;
+    --k-rule: #6a7068;
+    --status-flowing: #087f9b;
+
+    /* Charts: one series colour for a lone measure, and a colour for each place col goes to. */
+    --series-1: #2a78d6;
+    --money-goods: var(--series-1); --money-food: #eb6834; --money-drink: #1baf7a;
+    --money-gear: #eda100; --money-remedies: #e87ba4; --money-bulk-stock: #9266cc;
+    --money-beds: #4f9fba; --money-rent: #cf5860; --money-stations: #718096;
+    --money-repairs: #b27b3c; --money-tempering: #7d9c32; --money-care: #ce6cae;
+    --money-pastimes: #477b5d; --money-services: #c05b2c; --money-lost: #69717d;
+}
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg: #151819;
+        --surface: #1d2122;
+        --sunken: #121516;
+        --line: #2d3435;
+        --line-strong: #414a4b;
+        --text: #e7e3d8;
+        --text-muted: #98a097;
+        --accent: #e39673;
+        --focus: #7db4ea;
+
+        --good: #6fcf94;
+        --bad: #ef8a7b;
+        --warn: #e0b45a;
+        --hp-saturation: 50%;
+        --hp-lightness: 54%;
+        --hp-lost: #7a3e38;
+
+        --tip-bg: #efebe0;
+        --tip-text: #1a1d1e;
+        --tip-good: #2c7a4b;
+        --tip-bad: #b03a2a;
+        --scrim: rgba(0, 0, 0, .55);
+        --shadow-1: none;
+        --shadow-2: 0 18px 50px rgba(0, 0, 0, .55);
+
+        --c-player: #8fb9d3;
+        --c-place: #86c19b;
+        --c-boss: #e98a8a;
+        --c-battle: #e6a272;
+
+        --tier-0: #7d8680;
+        --tier-1: #7fa291;
+        --tier-2: #55b08c;
+        --tier-3: #6a9fe0;
+        --tier-4: #b390e6;
+        --medal-gold: #e8b64a;
+        --medal-silver: #b6c2cf;
+        --medal-bronze: #d9976a;
+
+        --rarity-poor: #9aa09c;
+        --rarity-common: #d3d6d1;
+        --rarity-uncommon: #62d24d;
+        --rarity-rare: #5ea5f2;
+        --rarity-epic: #c083f3;
+        --rarity-legendary: #ff9c40;
+
+        --k-status: #c7a0e6;
+        --k-wound: #f09488;
+        --k-part: #d9ac7c;
+        --k-gauge: #6fd0ca;
+        --k-stat: #8db8ee;
+        --k-channel: #f0a36a;
+        --k-technique: #dcc05a;
+        --k-gear: #a9b8cf;
+        --k-creature: #ec93b8;
+        --k-lore: #8fcf8a;
+        --k-rule: #98a097;
+        --status-flowing: #72e5f0;
+
+        --series-1: #3987e5;
+        --money-food: #d95926; --money-drink: #199e70;
+        --money-gear: #c98500; --money-remedies: #d55181; --money-bulk-stock: #8453ba;
+        --money-beds: #3b829d; --money-rent: #b8424a; --money-stations: #68768a;
+        --money-repairs: #93612a; --money-tempering: #6b8527; --money-care: #b34e91;
+        --money-pastimes: #376648; --money-services: #a94920; --money-lost: #59616e;
+    }
+}
