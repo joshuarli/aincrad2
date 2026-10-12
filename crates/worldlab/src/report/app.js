@@ -156,8 +156,16 @@ function dressMention(mention, tab) {
 function dress(root, tab) {
     for (const mention of root.querySelectorAll(MENTION)) dressMention(mention, tab);
 }
+// A mention said again within one card is a span that is no link but is still the person it names: it takes where
+// they stand in the tab, so that a second mention of someone who fell is marked as the first is.
+function dressQuiet(quiet, tab) {
+    const standing = quiet.dataset.kind === 'player' ? standings.get(tab).get(quiet.dataset.of) : null;
+    if (standing) for (const name of ['tier', 'rank', 'medal', 'gone']) if (standing[name]) quiet.dataset[name] = standing[name];
+}
+
 
 function hydrateDeferredReferences(root) {
+    for (const quiet of root.querySelectorAll('.quiet[data-of]')) dressQuiet(quiet, tab);
     const markers = root.querySelectorAll('m[data-deferred-ref]');
     if (markers.length === 0) return;
     const holder = document.createElement('template');
