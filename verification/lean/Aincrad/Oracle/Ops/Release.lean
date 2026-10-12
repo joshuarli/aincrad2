@@ -1,5 +1,6 @@
 import Aincrad.Oracle.Registry
 import Aincrad.Content.Release
+import Aincrad.Content.Decode
 
 /-!
 The oracle side of the `release` domain: the independent reader of a retained release.
@@ -276,6 +277,7 @@ private def hostDescriptor (args : J) : P (Nat × List String × String × Strin
   let wellFormed := c == "0" || (!c.isEmpty && c.all Char.isDigit && !c.startsWith "0")
   unless wellFormed do throw .malformedNumber
   let some contract := c.toNat? | throw .malformedNumber
+  if contract ≥ 2 ^ 64 then throw .outOfRange
   let feats ← fs.mapM fun f => match f with
     | J.str s => pure s
     | _ => throw .wrongType
@@ -320,5 +322,43 @@ private def stepOp (pre input : J) (_supply : List Nat) : P Answer := do
 
 def domain : Domain :=
   { name := "release", init := initOp, validate := validateOp, step := stepOp }
+
+/-! ### The decoder's accounting -/
+
+open Aincrad.Content.Decode in
+private def limitId : LimitKind → String
+  | .containerItems => "container-items"
+  | .totalItems => "total-items"
+  | .stringBytes => "string-bytes"
+  | .depth => "depth"
+
+private def u64 (j : J) : P Nat := do
+  let J.str s := j | throw .wrongType
+  let wellFormed := s == "0" || (!s.isEmpty && s.all Char.isDigit && !s.startsWith "0")
+  unless wellFormed do throw .malformedNumber
+  let some n := s.toNat? | throw .malformedNumber
+  if n ≥ 2 ^ 64 then throw .outOfRange
+  pure n
+
+open Aincrad.Content.Decode in
+/-- A sequence of `elements` zero-size elements under two item limits and the loader's
+string and depth limits. Elements beyond the first refused one cannot change the verdict
+(a failure is final), so the stream is cut one element past the smaller limit. -/
+private def decodeBudgetOp : OpEntry :=
+  { name := "decode-budget"
+    run := fun args => do
+      let J.obj ms := args | throw .wrongType
+      keysExact ms ["elements", "max_container", "max_total"]
+      let [(_, e), (_, c), (_, t)] := ms | throw .wrongType
+      let n ← u64 e
+      let container ← u64 c
+      let total ← u64 t
+      let L : Aincrad.Content.Decode.Limits := ⟨container, total, 67108864, 128⟩
+      let m := min n (min container total + 1)
+      match Aincrad.Content.Decode.run L {} (Aincrad.Content.Decode.zeroSeq m) with
+      | .ok st => return .applied (.obj [("items", .str (toString st.total))])
+      | .error k => return .refused (limitId k) }
+
+def entries : List OpEntry := [decodeBudgetOp]
 
 end Aincrad.Oracle.Ops.Release

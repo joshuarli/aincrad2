@@ -22,6 +22,7 @@ pub mod info_coverage;
 pub mod info_fields;
 pub mod release;
 pub mod release_corpus;
+pub mod release_decode;
 pub mod synthetic_counter;
 
 /// The class an adapter reports for a panic whose message names none of the
@@ -133,6 +134,7 @@ pub static PURE: &[&dyn PureOp] = &[
     &Reg::<foundation::StreamRoll>::new(),
     &Reg::<foundation::BattleStreamDraws>::new(),
     &Reg::<foundation::RngTagEntry>::new(),
+    &Reg::<release_decode::DecodeBudgetOp>::new(),
 ];
 
 /// Every stateful domain the wire knows, in one table.
