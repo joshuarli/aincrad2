@@ -2482,12 +2482,36 @@ fn nothing_told_of_a_person_calls_them_dead() {
 }
 
 #[test]
+fn a_course_that_ends_where_the_world_did_not_is_not_called_exact() {
+    // The world's own final karma and ceiling are the check on a replay: where they differ, a killing was charged on
+    // the wrong event or twice, and no figure is better than a wrong one.
+    let saved=fixture();let end=saved.world.time;let id=PlayerId(0);
+    assert!(context(&saved).karma_course_exact(id,end),"a replay that ends where the world did is exact");
+    let mut karma=saved.clone();karma.world.players[id.index()].renown.karma-=7;
+    assert!(!context(&karma).karma_course_exact(id,end),"another karma at the end");
+    let mut ceiling=saved.clone();ceiling.world.players[id.index()].renown.ceiling=-300;
+    assert!(!context(&ceiling).karma_course_exact(id,end),"another ceiling at the end");
+    assert!(context(&karma).karma_course_exact(PlayerId(1),end),"someone whose replay did match is still exact");
+}
+
+#[test]
+fn the_deaths_by_a_players_hand_are_counted_after_the_four_outside_a_fight() {
+    // The replay reads a death's cause as the player who struck it; that offset is the pack's own list of ways to die.
+    let saved=fixture();let content=&saved.content;
+    let ways=a2_content::runtime::DEATHS_OUTSIDE_A_FIGHT.len();
+    assert_eq!(content.domain_len(a2_content::ChronicleDomain::DeathCause),Some(content.monsters.len()+content.bosses.len()+ways+usize::from(content.population.count)));
+}
+
+#[test]
 fn a_judgment_marks_the_karma_course_and_is_said_when_pointed_at() {
     use a2_content::ChronicleConsequence;
     let mut saved=fixture();let id=PlayerId(0);
     let (kind,amount)=saved.content.chronicle_kinds.iter().find_map(|kind|kind.consequences.iter().find_map(|line|match line {ChronicleConsequence::Karma {role:0,amount} if *amount!=0=>Some((kind.name.clone(),*amount)),_=>None})).expect("a kind judges its first actor");
     saved.world.chronicle.clear();saved.world.time=SimTime(6*1440);
     event(&mut saved,&kind,vec![id],2*1440);
+    // The world this stands for was settled day by day to where the replay ends; the figure is only drawn when it agrees.
+    let ended=context(&saved).karma_course(id,saved.world.time).last().unwrap().1;
+    saved.world.players[id.index()].renown.karma=ended;
     let ctx=context(&saved);
     let limit=i32::from(saved.content.renown.karma_limit);let settle=i32::from(saved.content.renown.karma_settle);
     let course=ctx.karma_course(id,saved.world.time);
