@@ -26,7 +26,7 @@
    "mock_height": 954,
    "baseline_real_height": 17032,
    "baseline_odiff_percent": 94.79,
-   "budget_odiff_percent": 94.79
+   "budget_odiff_percent": 8.28
   },
   {
    "name": "tab-world",
@@ -39,7 +39,7 @@
    "mock_height": 1785,
    "baseline_real_height": 27487,
    "baseline_odiff_percent": 94.11,
-   "budget_odiff_percent": 94.11
+   "budget_odiff_percent": 19.0
   },
   {
    "name": "sheet-player-busiest",
@@ -52,7 +52,7 @@
    "mock_height": 1705,
    "baseline_real_height": 2922,
    "baseline_odiff_percent": 45.47,
-   "budget_odiff_percent": 45.47,
+   "budget_odiff_percent": 11.6,
    "subject": "Mio Nakamura"
   },
   {
@@ -66,7 +66,7 @@
    "mock_height": 1743,
    "baseline_real_height": 2921,
    "baseline_odiff_percent": 44.17,
-   "budget_odiff_percent": 44.17,
+   "budget_odiff_percent": 16.21,
    "subject": "Emiko Mori"
   },
   {
@@ -80,7 +80,7 @@
    "mock_height": 2469,
    "baseline_real_height": 10512,
    "baseline_odiff_percent": 78.03,
-   "budget_odiff_percent": 78.03,
+   "budget_odiff_percent": 72.06,
    "subject": "Honoka Matsumoto alone against four Storm Hornets, day 44",
    "waivers": [
     {
@@ -108,7 +108,7 @@
    "mock_height": 2921,
    "baseline_real_height": 4989,
    "baseline_odiff_percent": 45.32,
-   "budget_odiff_percent": 45.32,
+   "budget_odiff_percent": 29.96,
    "subject": "Diavel, Kirito and Honoka Yamaguchi against Illfang the Kobold Lord"
   },
   {
@@ -122,7 +122,7 @@
    "mock_height": 1034,
    "baseline_real_height": 3008,
    "baseline_odiff_percent": 67.33,
-   "budget_odiff_percent": 67.33,
+   "budget_odiff_percent": 7.07,
    "subject": "The Church Dormitory"
   },
   {
@@ -136,7 +136,7 @@
    "mock_height": 797,
    "baseline_real_height": 3089,
    "baseline_odiff_percent": 78.59,
-   "budget_odiff_percent": 78.59,
+   "budget_odiff_percent": 8.08,
    "subject": "Raid on Illfang the Kobold Lord (the raid that took the boss, day 19)"
   },
   {
@@ -150,7 +150,7 @@
    "mock_height": 592,
    "baseline_real_height": 1242,
    "baseline_odiff_percent": 54.61,
-   "budget_odiff_percent": 54.61,
+   "budget_odiff_percent": 27.67,
    "subject": "Takumi Yamazaki alone to Hornet Cave"
   },
   {
@@ -164,7 +164,7 @@
    "mock_height": 864,
    "baseline_real_height": 2128,
    "baseline_odiff_percent": 61.38,
-   "budget_odiff_percent": 61.38,
+   "budget_odiff_percent": 8.29,
    "subject": "Hornet Cave"
   },
   {
@@ -178,7 +178,7 @@
    "mock_height": 824,
    "baseline_real_height": 3441,
    "baseline_odiff_percent": 77.29,
-   "budget_odiff_percent": 77.29,
+   "budget_odiff_percent": 5.93,
    "subject": "Storm Hornet"
   },
   {
@@ -192,7 +192,7 @@
    "mock_height": 850,
    "baseline_real_height": 6199,
    "baseline_odiff_percent": 87.02,
-   "budget_odiff_percent": 87.02,
+   "budget_odiff_percent": 14.44,
    "subject": "Illfang the Kobold Lord"
   },
   {
@@ -206,7 +206,7 @@
    "mock_height": 873,
    "baseline_real_height": 5128,
    "baseline_odiff_percent": 83.87,
-   "budget_odiff_percent": 83.87,
+   "budget_odiff_percent": 7.57,
    "subject": "Greataxe"
   },
   {
@@ -220,7 +220,7 @@
    "mock_height": 607,
    "baseline_real_height": 1133,
    "baseline_odiff_percent": 49.39,
-   "budget_odiff_percent": 49.39,
+   "budget_odiff_percent": 6.8,
    "subject": "Shellback Altar Maul"
   }
  ],
