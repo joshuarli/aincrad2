@@ -102,16 +102,24 @@ private def profileJV (p : Profile) : JV :=
 
 private def invalid (reason : String) : Err := .invalidManifest reason
 
-private def isCanonicalDecimal (s : String) : Bool :=
-  !s.isEmpty && s.all Char.isDigit && !(s.length > 1 && s.startsWith "0")
+/-- The value of a string of decimal digits (the value of the digits it has). Written on
+the character list so that closed instances evaluate in the kernel. -/
+def decimalValue (s : String) : Nat :=
+  s.toList.foldl (fun n c => n * 10 + (c.toNat - 48)) 0
+
+/-- A canonical decimal: at least one digit, only digits, no leading zero unless it is
+the single digit zero. -/
+def isCanonicalDecimal (s : String) : Bool :=
+  let cs := s.toList
+  !cs.isEmpty && cs.all Char.isDigit && !(cs.length > 1 && cs.head? == some '0')
 
 /-- One entry's own checks, in the loader's order (after the duplicate-role test). -/
 def entryError (en : Entry) : Option Err :=
   if en.path != en.role.filename then some .unsafePath
   else if en.format != en.role.format then some (.unsupportedPackFormat en.role)
   else if !isCanonicalDecimal en.length then some (invalid "length-not-canonical")
-  else if en.length.toNat! ≥ 2 ^ 64 then some (invalid "length-exceeds-u64")
-  else if en.length.toNat! > en.role.limit then some (.inputLimitExceeded (some en.role))
+  else if decimalValue en.length ≥ 2 ^ 64 then some (invalid "length-exceeds-u64")
+  else if decimalValue en.length > en.role.limit then some (.inputLimitExceeded (some en.role))
   else none
 
 /-- The loop over entries: duplicate role, the entry's own checks, then the running
@@ -124,8 +132,8 @@ def checkEntries : List Role → Nat → List Entry → Except Err Nat
       match entryError en with
       | some e => .error e
       | none =>
-        if total + en.length.toNat! ≥ 2 ^ 64 then .error (.inputLimitExceeded none)
-        else checkEntries (en.role :: seen) (total + en.length.toNat!) rest
+        if total + decimalValue en.length ≥ 2 ^ 64 then .error (.inputLimitExceeded none)
+        else checkEntries (en.role :: seen) (total + decimalValue en.length) rest
 
 def engineError (e : Engine) : Option Err :=
   if e.contract != engineContractVersion || e.time != timeContract then some (invalid "engine-contract")
@@ -214,7 +222,7 @@ private def parseI64 (s : String) : Option Int :=
   let b := body.toString
   if b.isEmpty || !b.all Char.isDigit then none
   else
-    let n : Int := b.toNat!
+    let n : Int := decimalValue b
     let v := if neg then -n else n
     if -(2 ^ 63) ≤ v && v ≤ 2 ^ 63 - 1 then some v else none
 
@@ -238,7 +246,7 @@ private def validateOverride (o : Override) : Except Err Unit := do
   unless sel.endsWith "]" do throw (invalid "variant-selector-slot")
   let term := (sel.dropEnd 1).toString
   let arg := match rsplitOnce term ".arg[" with
-    | some (p, idx) => !p.isEmpty && isCanonicalDecimal idx && idx.toNat! < 2 ^ 32
+    | some (p, idx) => !p.isEmpty && isCanonicalDecimal idx && decimalValue idx < 2 ^ 32
     | none => false
   let prop := match rsplitOnce term ".prop[" with
     | some (p, name) => !p.isEmpty && !name.isEmpty &&
@@ -363,8 +371,8 @@ def readPayload (s : Snapshot) (en : Entry) : Except Err ByteArray :=
   | .missing => .error (.missingPayload en.role)
   | .irregular _ => .error .unsafePath
   | .regular size bytes =>
-    if size > en.length.toNat! then .error (.lengthMismatch en.role)
-    else if bytes.size != en.length.toNat! then .error (.lengthMismatch en.role)
+    if size > decimalValue en.length then .error (.lengthMismatch en.role)
+    else if bytes.size != decimalValue en.length then .error (.lengthMismatch en.role)
     else if hex bytes != en.digest then .error (.digestMismatch en.role)
     else .ok bytes
 
@@ -549,7 +557,7 @@ section Entries
 
 theorem entryError_none (e : Entry) (h : entryError e = none) :
     e.path = e.role.filename ∧ e.format = e.role.format ∧ isCanonicalDecimal e.length = true ∧
-      e.length.toNat! ≤ e.role.limit := by
+      decimalValue e.length ≤ e.role.limit := by
   unfold entryError at h
   split at h
   · simp at h
@@ -567,7 +575,7 @@ theorem entryError_none (e : Entry) (h : entryError e = none) :
 theorem checkEntries_ok (es : List Entry) :
     ∀ (seen : List Role) (total t : Nat), checkEntries seen total es = .ok t →
       (∀ e ∈ es, entryError e = none) ∧ (∀ e ∈ es, e.role ∉ seen) ∧ (es.map (·.role)).Nodup ∧
-        t = total + (es.map (·.length.toNat!)).sum := by
+        t = total + (es.map (fun e => decimalValue e.length)).sum := by
   induction es with
   | nil =>
     intro seen total t h
@@ -585,7 +593,7 @@ theorem checkEntries_ok (es : List Entry) :
     | some e => simp [he] at h
     | none =>
       simp only [he] at h
-      by_cases ho : total + en.length.toNat! ≥ 2 ^ 64
+      by_cases ho : total + decimalValue en.length ≥ 2 ^ 64
       · simp [ho] at h
       simp only [ho, if_false] at h
       obtain ⟨a, b, c, d⟩ := ih (en.role :: seen) _ t h
@@ -617,8 +625,8 @@ declared lengths together within the total limit. -/
 theorem validateCore_ok (m : Manifest) (h : validateCore m = .ok ()) :
     m.entries.map (·.role) = Role.all ∧
     (∀ e ∈ m.entries, e.path = e.role.filename ∧ e.format = e.role.format ∧
-        isCanonicalDecimal e.length = true ∧ e.length.toNat! ≤ e.role.limit) ∧
-    (m.entries.map (·.length.toNat!)).sum ≤ maxTotalBytes ∧
+        isCanonicalDecimal e.length = true ∧ decimalValue e.length ≤ e.role.limit) ∧
+    (m.entries.map (fun e => decimalValue e.length)).sum ≤ maxTotalBytes ∧
     engineError m.engine = none := by
   unfold validateCore at h
   split at h
@@ -644,7 +652,7 @@ section Payloads
 
 theorem readPayload_ok (s : Snapshot) (en : Entry) (b : ByteArray)
     (h : readPayload s en = .ok b) :
-    ∃ size, s.obs en.role.filename = .regular size b ∧ b.size = en.length.toNat! ∧ hex b = en.digest := by
+    ∃ size, s.obs en.role.filename = .regular size b ∧ b.size = decimalValue en.length ∧ hex b = en.digest := by
   unfold readPayload at h
   split at h
   · simp at h
@@ -663,7 +671,7 @@ theorem readPayload_ok (s : Snapshot) (en : Entry) (b : ByteArray)
 theorem readPayloads_ok (s : Snapshot) (es : List Entry) (ps : List (Role × ByteArray))
     (hnd : (es.map (·.role)).Nodup) (h : readPayloads s es = .ok ps) :
     ∀ e ∈ es, ∃ b size, ps.lookup e.role = some b ∧ s.obs e.role.filename = .regular size b ∧
-      b.size = e.length.toNat! ∧ hex b = e.digest := by
+      b.size = decimalValue e.length ∧ hex b = e.digest := by
   induction es generalizing ps with
   | nil => intro e he; simp at he
   | cons en rest ih =>
@@ -725,7 +733,7 @@ theorem inspect_accepted (s : Snapshot) (a : Accepted) (h : inspect s = .ok a) :
     releaseId a.manifest = .ok a.manifest.id ∧
     (∃ l, s.listing = some l ∧ checkRoster l = .ok ()) ∧
     (∀ e ∈ a.manifest.entries, ∃ b size, a.retained.lookup e.role = some b ∧
-      s.obs e.role.filename = .regular size b ∧ b.size = e.length.toNat! ∧ hex b = e.digest) := by
+      s.obs e.role.filename = .regular size b ∧ b.size = decimalValue e.length ∧ hex b = e.digest) := by
   unfold inspect at h
   split at h
   · simp at h
@@ -855,5 +863,32 @@ theorem uint_domain (bound n : Nat) (v : JV) :
   · rintro ⟨rfl, h⟩; simp; omega
 
 end Decoding
+
+
+section Witnesses
+
+/-- The roster check is satisfiable: the nine names as regular files are accepted. -/
+theorem roster_witness : checkRoster (rosterNames.map fun n => (n, Kind.file)) = .ok () := by
+  rw [checkRoster_ok_iff]
+  refine ⟨?_, ?_⟩
+  · intro e he
+    obtain ⟨n, hn, rfl⟩ := List.mem_map.1 he
+    exact ⟨hn, rfl⟩
+  · intro n hn
+    exact ⟨(n, Kind.file), List.mem_map.2 ⟨n, hn, rfl⟩, rfl⟩
+
+/-- A core with the eight roles in order, empty payloads and the engine of this profile is
+accepted: the acceptance statement is not vacuous. -/
+theorem core_witness :
+    validateCore
+      { format := 1, id := "", recipe := "",
+        engine := ⟨1, "", [], timeContract⟩,
+        entries := Role.all.map fun r => ⟨r, r.filename, "0", "", r.format⟩ } = .ok () := by
+  have h0 : decimalValue "0" = 0 := by decide
+  simp [h0, validateCore, engineError, checkEntries, entryError, isCanonicalDecimal, Role.all, Role.filename,
+    Role.format, Role.limit, Role.isJson, engineContractVersion, timeContract, maxTotalBytes,
+    maxJsonBytes, maxPackBytes, maxManifestBytes, Role.ofToken?]
+
+end Witnesses
 
 end Aincrad.Content

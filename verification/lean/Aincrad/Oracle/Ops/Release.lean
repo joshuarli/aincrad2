@@ -199,9 +199,9 @@ private def violation (s : J) : Option String := Id.run do
       | some l =>
         if l.isEmpty || !l.all Char.isDigit || (l.length > 1 && l.startsWith "0") then
           return some "entries-lengths"
-        if l.toNat! > r.limit then return some "entries-lengths"
+        if decimalValue l > r.limit then return some "entries-lengths"
       | none => return some "entries-lengths"
-  let lens := entries.map fun e => ((field? e "length").bind str?).getD "0" |>.toNat!
+  let lens := entries.map fun e => decimalValue (((field? e "length").bind str?).getD "0")
   if lens.foldl (· + ·) 0 > maxTotalBytes then return some "entries-lengths"
   let entry (r : Role) : Option J := entries.find? fun e => (field? e "role").bind str? == some r.token
   let digestOf (r : Role) : Option String := (entry r).bind fun e => (field? e "blake3").bind str?

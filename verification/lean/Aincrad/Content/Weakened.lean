@@ -1,0 +1,137 @@
+import Aincrad.Content.Decode
+import Aincrad.Content.Release
+
+/-!
+Deliberately weakened variants of the release model, each with a counterexample.
+
+None of this is registered: it is here so that a weakened model is a recorded, checked
+object and not a thought. Each section changes one thing in the model and shows an
+input the registered statement refuses and the weakened model accepts. A registered
+statement that a weakened variant also satisfied would not be saying what its contract
+says.
+-/
+
+namespace Aincrad.Content.Weakened
+
+open Aincrad.Content
+open Aincrad.Content.Decode (Limits LimitKind Ev St)
+
+/-! ### A decoder that does not charge an element until it has a size -/
+
+/-- The decoder with the item charge removed: a zero-size element costs nothing. -/
+def stepNoItems (L : Limits) (s : St) : Ev → Except LimitKind St
+  | .item => .ok s
+  | e => Decode.step L s e
+
+def runNoItems (L : Limits) : St → List Ev → Except LimitKind St
+  | s, [] => .ok s
+  | s, e :: es => stepNoItems L s e >>= fun s' => runNoItems L s' es
+
+/-- The registered statement `zero_size_sequence_refused` fails for it: a sequence of
+three zero-size elements under a container limit of one is accepted. -/
+theorem no_item_charge_accepts_oversized_zero_size_sequence :
+    let L : Limits := ⟨1, 10, 100, 8⟩
+    Decode.run L {} (Decode.zeroSeq 3) = .error .containerItems ∧
+    (runNoItems L {} (Decode.zeroSeq 3)).isOk = true := by
+  intro L
+  refine ⟨?_, by decide⟩
+  rw [Decode.zero_size_sequence_refused L (by decide) 3 (by decide) (by decide)]
+
+/-! ### A decoder that charges after construction
+
+Charging each item as the element completes lets a hostile count construct elements
+before any limit is met: here modelled as a charge delayed by one event, so the
+element's own calls run unchecked. -/
+
+/-- With the charge after the element, a depth limit is not applied to the element: its
+calls run first. The weakened decode accepts a value the real one refuses on depth. -/
+def stepNoDepth (L : Limits) (s : St) : Ev → Except LimitKind St
+  | .enter => .ok { s with depth := s.depth + 1 }
+  | e => Decode.step L s e
+
+def runNoDepth (L : Limits) : St → List Ev → Except LimitKind St
+  | s, [] => .ok s
+  | s, e :: es => stepNoDepth L s e >>= fun s' => runNoDepth L s' es
+
+theorem no_depth_check_accepts_deep_nesting :
+    let L : Limits := ⟨10, 10, 100, 3⟩
+    Decode.run L {} (Decode.nest 4 []) = .error .depth ∧
+    (runNoDepth L {} (Decode.nest 4 [])).isOk = true := by
+  intro L
+  refine ⟨?_, by decide⟩
+  have := Decode.wrap_costs_depth_only L 4 0 0 0 [] (by decide)
+  simpa [L] using this
+
+/-! ### A roster that tolerates extra files -/
+
+def rosterOffenceLenient : List (String × Kind) → Option Err
+  | [] => none
+  | (_, kind) :: rest => if kind != .file then some .unsafePath else rosterOffenceLenient rest
+
+/-- The registered statement `checkRoster_ok_iff` refuses a tenth file; a roster that
+only inspects kinds accepts it. -/
+theorem lenient_roster_accepts_extra_file :
+    let listing := (rosterNames.map fun n => (n, Kind.file)) ++ [("notes.txt", Kind.file)]
+    rosterOffenceLenient listing = none ∧ checkRoster listing ≠ .ok () := by
+  intro listing
+  refine ⟨by decide, ?_⟩
+  intro h
+  have := (checkRoster_ok_iff listing).1 h
+  obtain ⟨hall, _⟩ := this
+  have := hall ("notes.txt", Kind.file) (by simp [listing])
+  revert this
+  decide
+
+/-! ### Verifying one read and decoding another -/
+
+/-- Verification and decoding take their bytes from two reads. -/
+def verifyThenReadAgain (verify : ByteArray → Bool) (first second : ByteArray) : Option ByteArray :=
+  if verify first then some second else none
+
+/-- The registered `readPayload_ok` says the bytes handed on are the bytes verified. With
+two reads the verified bytes and the used bytes differ (a file replaced between the
+two): the verdict is "accepted" and the content is not what was verified. -/
+theorem second_read_escapes_verification :
+    let verify : ByteArray → Bool := fun b => b.size == 0
+    ∃ used, verifyThenReadAgain verify ByteArray.empty (ByteArray.mk #[1]) = some used ∧
+      verify used = false := by
+  intro verify
+  exact ⟨ByteArray.mk #[1], by decide, by decide⟩
+
+/-! ### Execution on format equality -/
+
+def executesOnFormat (r h : Engine) : Bool := r.contract == h.contract && r.time == h.time
+
+theorem format_only_compatibility_accepts_foreign_engine :
+    let r : Engine := ⟨1, "a", [], timeContract⟩
+    let h : Engine := ⟨1, "b", [], timeContract⟩
+    executesOnFormat r h = true ∧ executes r h = false := by
+  intro r h
+  exact ⟨by decide, by decide⟩
+
+/-! ### Object keys: last one wins -/
+
+/-- A reader that keeps the last of a repeated key and reports nothing (integer values
+for a decidable comparison). -/
+def lastWins (seen : List (String × Int)) (kv : String × Int) : List (String × Int) :=
+  seen.filter (·.1 != kv.1) ++ [kv]
+
+/-- With a repeated key silently resolved, two different documents have one reading. The
+registered `buildMembers_nodup` leaves no such room: it refuses the first. -/
+theorem last_wins_hides_repeated_key :
+    let a : List (String × Int) := [("k", 1), ("k", 2)]
+    let b : List (String × Int) := [("k", 2)]
+    a ≠ b ∧ a.foldl lastWins [] = b.foldl lastWins [] ∧
+      (Json.buildMembers [] (a.map fun (k, v) => (k, Json.JV.int v))).isOk = false := by
+  intro a b
+  refine ⟨by decide, by decide, by decide⟩
+
+/-! ### An object reader that ignores unknown fields -/
+
+theorem open_object_accepts_unknown_field :
+    closed (.obj [("release_format", .int 1), ("extra", .int 1)]) ["release_format"] = none := by
+  apply closed_rejects_unknown _ _ "extra"
+  · simp
+  · simp
+
+end Aincrad.Content.Weakened
