@@ -37,7 +37,7 @@ impl Eq for LiveCommitments {}
 impl std::fmt::Debug for LiveCommitments {fn fmt(&self,f:&mut std::fmt::Formatter<'_>)->std::fmt::Result {f.write_str("LiveCommitments")}}
 impl LiveCommitments {
     /// Brings the list up to `commitments` and returns it.
-    fn refresh(&mut self,commitments:&[Commitment])->&[CommitmentId] {
+    pub(crate) fn refresh(&mut self,commitments:&[Commitment])->&[CommitmentId] {
         assert!(self.read<=commitments.len(),"the commitment history only grows");
         self.ids.extend(commitments[self.read..].iter().map(|commitment|commitment.id));self.read=commitments.len();
         self.ids.retain(|id|matches!(commitments[id.index()].phase,CPhase::Proposed|CPhase::Open));

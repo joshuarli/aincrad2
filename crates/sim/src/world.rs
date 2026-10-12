@@ -129,6 +129,11 @@ pub struct World {
     #[serde(skip)] pub telling:Arc<a2_content::telling::TellingPack>,
     #[serde(skip)] pub links:crate::bridge::Links,
 }
+/// How much of a world's chronicle has passed validation, and what its events said of the
+/// commitments: the earliest receipt of each commitment the history held, and receipts naming
+/// one it did not hold yet. See `World::validate_invariants_after`.
+#[derive(Clone, Debug, Default)]
+pub struct ChronicleChecked {events:usize,receipts:Vec<Option<(SimTime,EventId)>>,ahead:Vec<(usize,(SimTime,EventId))>}
 /// How many entries a list that keeps a run's history makes room for at a time.
 const HISTORY_STEP:usize=1024;
 /// Makes room for one more entry in a list that only grows and is kept for the whole
@@ -281,6 +286,8 @@ impl World {
         if world.wallet_debits.len()!=world.players.len()||world.external_consent.len()!=world.players.len() {return Err("resolver debit cardinality differs".into());}
         if world.scheduler_minute>world.time||world.scheduler_decided as usize>DECISIONS_A_MINUTE_EACH*world.players.len().max(1)||world.scheduler_watched.iter().any(|(actor,_)|actor.index()>=world.players.len()) {return Err("bounded scheduler guard violated".into());}
         world.validate_invariants()?;world.validate_live_encounters()?;
+        // Readers of a restored world ask after open commitments; list them once, not per question.
+        world.live_commitments.refresh(&world.standing.commitments);
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
         Ok(world)}
     /// Group authority never grants a leader permission to begin new danger for an absent controller.
@@ -722,7 +729,18 @@ impl World {
             _=>None,
         }).collect()
     }
-    pub fn validate_invariants(&self)->Result<(),String> {
+    pub fn validate_invariants(&self)->Result<(),String> {self.validate_invariants_after(&mut ChronicleChecked::default())}
+    /// `validate_invariants` for a caller that validated this world before, with `checked`,
+    /// and has only appended to its chronicle since, as a checkpoint writer following one world
+    /// does: the events checked then are not read again. A failure, or a chronicle shorter than
+    /// was checked, leaves `checked` empty, so the next validation reads the whole chronicle.
+    pub fn validate_invariants_after(&self,checked:&mut ChronicleChecked)->Result<(),String> {
+        let from=std::mem::take(checked);
+        let reached=self.validate_invariants_from(from)?;
+        *checked=reached;
+        Ok(())
+    }
+    fn validate_invariants_from(&self,checked:ChronicleChecked)->Result<ChronicleChecked,String> {
         if self.players.len()>usize::from(u16::MAX) {return Err("population exceeds the birth domain".into());}
         self.validate_romances()?;
         self.validate_crime()?;
@@ -748,10 +766,18 @@ impl World {
         // Only receipts in the preceding prefix can justify a commitment cause.
         // Keep its earliest time/ID pair so repeated causes do not rescan history,
         // including when a malformed chronicle has receipts out of time order.
-        let mut commitment_receipts:Vec<Option<(SimTime,EventId)>>=vec![None;self.standing.commitments.len()];
+        let ChronicleChecked {events:from,receipts:mut commitment_receipts,mut ahead}=checked;
+        if from>self.chronicle.len() {return Err("the chronicle is shorter than when it was last validated".into());}
+        // The commitment history only grows: receipts found for commitments it did not yet hold
+        // count from when it does.
+        commitment_receipts.resize(self.standing.commitments.len().max(commitment_receipts.len()),None);
+        ahead.retain(|(commitment,current)|{
+            let Some(receipt)=commitment_receipts.get_mut(*commitment) else {return true;};
+            *receipt=Some(receipt.map_or(*current,|prior|prior.min(*current)));false
+        });
         // Each kind's actor bounds, reckoned once rather than for each of its events.
         let actor_bounds:Vec<(usize,usize)>=self.content.chronicle_kinds.iter().map(|kind|crate::receipt::actor_count_bounds(&kind.schema)).collect();
-        for (index,event) in self.chronicle.iter().enumerate() {
+        for (index,event) in self.chronicle.iter().enumerate().skip(from) {
             if event.id.index()!=index||event.kind.index()>=self.content.chronicle_kinds.len()||event.actors.iter().any(|actor|actor.index()>=self.players.len()) {return Err("chronicle identity or actor reference violated".into());}
             if matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::NerveStrained|ChronicleName::NerveEased))&&!(0..=i32::from(u16::MAX)).contains(&event.value) {
                 return Err("stress reading exceeds the meter storage domain".into());
@@ -767,17 +793,21 @@ impl World {
                 },
                 ReasonRef::Commitment(prior)=>{
                     causes+=1;
-                    if !schema.caused||!commitment_receipts.get(prior.index()).is_some_and(|receipt|receipt.is_some_and(|receipt|receipt<(event.time,event.id))) {return Err("chronicle commitment cause has no earlier receipt".into());}
+                    if !schema.caused||prior.index()>=self.standing.commitments.len()||!commitment_receipts.get(prior.index()).is_some_and(|receipt|receipt.is_some_and(|receipt|receipt<(event.time,event.id))) {return Err("chronicle commitment cause has no earlier receipt".into());}
                 },
                 _=>{},
             }}
             if causes>8 {return Err("chronicle has more than eight direct causes".into());}
-            if let Some(commitment)=event.commitment && let Some(receipt)=commitment_receipts.get_mut(commitment.index()) {
+            if let Some(commitment)=event.commitment {
                 let current=(event.time,event.id);
-                *receipt=Some(receipt.map_or(current,|prior|prior.min(current)));
+                match commitment_receipts.get_mut(commitment.index()) {
+                    Some(receipt)=>*receipt=Some(receipt.map_or(current,|prior|prior.min(current))),
+                    None=>ahead.push((commitment.index(),current)),
+                }
             }
         }
         if self.standing.commitments.iter().zip(&commitment_receipts).any(|(commitment,receipt)|commitment.receipt!=receipt.map(|(_,id)|id)) {return Err("commitment receipt index disagrees with chronicle".into());}
+        let checked=ChronicleChecked {events:self.chronicle.len(),receipts:commitment_receipts,ahead};
         let holdings=self.ledger_holdings();
         let total=holdings.col;
         let available=self.money_initial.checked_add(self.money_sources).ok_or("money ledger overflow")?;
@@ -905,7 +935,7 @@ impl World {
         self.validate_expeditions()?;
         self.validate_dungeon()?;
         self.validate_fame_history()?;
-        Ok(())
+        Ok(checked)
     }
 
 }
