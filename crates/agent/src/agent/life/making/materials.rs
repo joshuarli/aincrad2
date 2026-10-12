@@ -281,10 +281,11 @@ fn keys(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     // there is no longer time to get it there: then the promise is given back.
     for (commitment,key) in promised(view,content) {
         let Some(window)=&commitment.window else {continue;};
-        let back=commitment.location.and_then(|at|route(view,content,at)).map_or(u32::MAX,|(_,minutes)|minutes);
+        let back=commitment.location.and_then(|at|route(view,content,at)).map(|(_,minutes)|minutes);
         let Some(from)=source(view,content,key) else {continue;};
         let there=route(view,content,from);
-        let late=now(view).plus_minutes(back.saturating_add(u32::from(content.materials_rules.hunt_hours)*60))>=window.start;
+        // With no known way back there is no time left to speak of, so the promise is late without a time being computed.
+        let late=back.is_none_or(|back|now(view).plus_minutes(back+u32::from(content.materials_rules.hunt_hours)*60)>=window.start);
         if late||there.is_none() {
             if now(view)<window.start {offered.push(Candidate {score:content.agent_scoring.withdraw_materials_priority,acts:vec![Act::Withdraw {commitment:commitment.id}],action:None});}
             continue;
@@ -527,6 +528,25 @@ mod tests {
         assert!(offered(&scene,hunter).is_empty());
     }
 
+    #[test]
+    fn a_key_promised_for_a_place_there_is_no_known_way_back_to_is_given_back() {
+        let mut scene=hunting_scene();let (customer,hunter)=(PlayerId(0),PlayerId(1));
+        scene.observers[customer.index()].me.col=1000;
+        scene.mark_task(customer,QuestId(0),false);
+        scene.know_occupation(customer,hunter,CareerId(0));
+        let Some(Candidate {score:PLACE_ORDER,acts,..})=best(&scene,customer) else {panic!("an order is placed");};
+        let [Act::Propose {proposal,..}]=&acts[..] else {panic!("it is proposed");};
+        scene.exchange(customer,hunter,proposal.clone(),true);
+        believe(&mut scene,hunter,FactName::KeySource,u32::from(AMBER.0),0,i32::from(HOLLOW.0));
+        scene.observers[hunter.index()].me.location=HOLLOW;
+        // Where it is to be had is here, but the way back to where it is owed is not known: there is
+        // no time left to speak of, and the promise is given back while there is still a day to give it.
+        scene.content.edges.iter_mut().for_each(|edge|edge.hidden=true);
+        // Any time but the first minute: a far-off arrival would overflow the clock.
+        scene.time=a2_base::SimTime(600);
+        let commitment=scene.observers[hunter.index()].commitments.last().unwrap().id;
+        assert_eq!(best(&scene,hunter),Some(Candidate {score:WITHDRAW,acts:vec![Act::Withdraw {commitment}],action:None}));
+    }
     #[test]
     fn someone_who_knows_where_a_key_is_had_and_not_the_way_asks_the_ablest_person_here_and_tells_them() {
         let mut content=pack();

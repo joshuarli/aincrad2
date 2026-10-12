@@ -189,3 +189,20 @@ fn a_promise_there_is_no_longer_time_to_keep_is_given_back_before_its_day() {
     actor.commitments = vec![taken];
     assert_eq!(offered(&actor, &world.content), [Candidate { score: world.content.agent_scoring.withdraw_materials_priority, acts: vec![Act::Withdraw { commitment: CommitmentId(3) }], action: None }]);
 }
+
+/// Standing at the water with no way back to where the fish are owed known is late without any
+/// time being worked out: the promise is given back while its day is still ahead.
+#[test]
+fn a_promise_owed_where_no_way_back_is_known_is_given_back_before_its_day() {
+    let world = brook();
+    let mut actor = asked_angler(&world);
+    let taken = promise(&actor);
+    actor.inbox.clear();
+    actor.commitments = vec![taken];
+    actor.me.location = BROOK;
+    actor.here.location = BROOK;
+    actor.here.routes = Vec::new();
+    // Past the first minute, where adding an unreachable time would not yet overflow the clock.
+    actor.time = Clock { day: 1, minute_of_day: 600 };
+    assert_eq!(offered(&actor, &world.content), [Candidate { score: world.content.agent_scoring.withdraw_materials_priority, acts: vec![Act::Withdraw { commitment: CommitmentId(3) }], action: None }]);
+}

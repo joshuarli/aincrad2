@@ -165,10 +165,11 @@ fn gather(view: &Deliberation, content: &Content) -> Option<Candidate> {
             .filter_map(|duty| if let ObligationDuty::Give { goods } = &duty.duty { Some(goods) } else { None }).flat_map(|bundle| &bundle.goods)
             .find_map(|good| match good { Good::Graded { kind, grade, qty } if content.gathered(*kind) && reaching(view, *kind, *grade) < u32::from(*qty) => Some(*kind), _ => None });
         let Some(kind) = owed else { continue; };
-        let back = if at == view.me.location { 0 } else { route(view, content, at).map_or(u32::MAX, |(_, minutes)| minutes) };
+        let back = if at == view.me.location { Some(0) } else { route(view, content, at).map(|(_, minutes)| minutes) };
         let there = source(view, content, kind);
         let work = there.as_ref().map_or(0, |(_, action)| crate::agent::action_minutes(view, content, action));
-        let late = now(view).plus_minutes(back.saturating_add(work)) >= window.start;
+        // With no known way back there is no time left to speak of, so the promise is late without a time being computed.
+        let late = back.is_none_or(|back| now(view).plus_minutes(back + work) >= window.start);
         if late || there.is_none() {
             if now(view) < window.start { return Some(Candidate { score: content.agent_scoring.withdraw_materials_priority, acts: vec![Act::Withdraw { commitment: commitment.id }], action: None }); }
             continue;
