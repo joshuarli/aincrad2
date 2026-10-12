@@ -9,7 +9,7 @@ use a2_base::ids::{LocationId,MonsterId,PlayerId};
 use a2_content::{EdgeDef,FloorDef,LocationDef,LocationKind,Opens,runtime::ChronicleName};
 use a2_sim::bridge::FightResult;
 use super::codex::{place_name,Term,Word};
-use super::sheets::{level_band,Ctx,Entry,Ref};
+use super::sheets::{level_band,Ctx,Directory,Entry,Ref};
 use super::skeleton::{Column,Skeleton,MAX_HIGHLIGHTS};
 use super::strata::Strata;
 use super::timeline::ground;
@@ -35,7 +35,9 @@ const DEATHS_DRAWN:usize=6;
 const STOPS_DRAWN:usize=7;
 /// How many rows a list of a place's sheet shows, and how many of what else happened there.
 const ROWS:usize=5;
-const HAPPENED:usize=3;
+const HAPPENED:usize=2;
+/// How many of the dead a place's sheet lists by name; the rest are counted.
+const FELL_ROWS:usize=4;
 /// The drawing of a way's width, and where its first and last stop stand in it.
 const WAY_FROM:i64=80;
 const WAY_TO:i64=730;
@@ -242,12 +244,12 @@ impl<'a> Ctx<'a> {
         if !held.hunters.is_empty() {
             let rows:Vec<_>=held.hunters.iter().take(ROWS).map(|(player,hunts,wins)|context! {name=>html(self.mention(Ref::Player(*player))),said=>format!("{} · {wins} won",plural(i64::from(*hunts),"hunt","hunts"))}).collect();
             let left=held.hunters.len().saturating_sub(ROWS);
-            sheet=sheet.section_in(Column::Left,"hunters","Hunted here most",None,self.assets.render("place-sheet.html",context! {view=>"hunters",rows,more=>(left>0).then(||format!("and {left} more"))}));
+            sheet=sheet.section_in(Column::Left,"hunters","Hunted here most",None,self.assets.render("place-sheet.html",context! {view=>"hunters",rows,more=>(left>0).then(||format!("and {left} more")),guide=>self.key(Ref::Directory(Directory::Floor))}));
         }
         // Who fell here, a row each, opening their death.
         if !held.fell.is_empty() {
-            let rows:Vec<_>=held.fell.iter().take(ROWS).map(|(player,at,_)|context! {name=>html(self.mention_as(Ref::Death(*player),&self.label(Ref::Player(*player)))),said=>self.death_cause(*player),when=>format!("Day\u{a0}{}",at.day())}).collect();
-            let left=held.fell.len().saturating_sub(ROWS);
+            let rows:Vec<_>=held.fell.iter().take(FELL_ROWS).map(|(player,at,_)|context! {name=>html(self.mention_as(Ref::Death(*player),&self.label(Ref::Player(*player)))),said=>self.death_cause(*player),when=>format!("Day\u{a0}{}",at.day())}).collect();
+            let left=held.fell.len().saturating_sub(FELL_ROWS);
             sheet=sheet.section_in(Column::Right,"died","Fell here",None,self.assets.render("place-sheet.html",context! {view=>"died",rows,more=>(left>0).then(||format!("and {left} more"))}));
         }
         // What was found there: chests, waters, views, and the ways that have to be found.
@@ -313,6 +315,12 @@ impl<'a> Ctx<'a> {
         // What it is, where, and at what level it is hunted.
         let mut eyebrow=proper_name(&place_name(place.kind));
         if let Some(floor)=floor {eyebrow=format!("{eyebrow} · Floor {}",floor.number);}
+        if place.level_max>0 {
+            let said=level_band(place);
+            let mut letters=said.chars();
+            let band:String=letters.next().map(|first|first.to_lowercase().chain(letters).collect()).unwrap_or_default();
+            eyebrow=format!("{eyebrow} · hunted at {band}");
+        }
         Entry {kind:"location",eyebrow,title:self.label(Ref::Location(id)),tip:capital(&tip.join("\n")),body,attrs:self.data("size","wide")}
     }
 }

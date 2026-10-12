@@ -1,12 +1,12 @@
-{% from "ui.html" import meter, tag %}
+{% from "ui.html" import meter, tag, more %}
 {#
   The parts of an outing's sheet that the shared shell does not lay out: its lede, the figure of
   what it took, and the rows of its three lists. `view` says which.
 #}
 {% if view == "lede" %}
-    {{ tag(ending, tone) }} {{ said }}{% if company %}<span class="rest">{{ company }}</span>{% endif %}
+    {{ tag(ending, tone) }} {{ said }}{% if company %}{{ more(company.said, company.key, "group") }}{% endif %}
 {% elif view == "takings" %}
-    <span class="xp">{{ xp }} XP</span> · <span class="coin">{{ col }}</span>
+    {% if nothing %}none{% else %}<span class="xp">{{ xp }} XP</span> · <span class="coin">{{ col }}</span>{% endif %}
 {% elif view == "people" %}
     {% for row in rows %}
         <div class="row"><span>{{ row.name }}{% if row.detail %}{{ " " }}<span class="detail">{{ row.detail }}</span>{% endif %}</span><span{% if row.tone %} class="{{ row.tone }}"{% endif %}>{{ row.fate }}</span></div>

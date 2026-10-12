@@ -94,7 +94,7 @@ fn a_raids_sheet_says_how_it_went_in_who_answered_what_it_took_and_what_weighed_
     assert!(sheet.contains("<span class=\"tag good\">Boss fell</span>"),"{sheet}");
     assert!(said.contains("Called on day 1 to gather at 18:00, it went in having worked out 2 phases of the boss and been right about 1."),"{said}");
     // The company it belonged to is a link under the lede, and the company opens the march back.
-    assert!(sheet.contains("The company: <a class=\"ref\" data-ref=\"r0\" data-kind=\"group\" data-result=\"won\">"),"{sheet}");
+    assert!(sheet.contains("<a class=\"more\" data-ref=\"r0\" data-kind=\"group\">The company: "),"{sheet}");
     // What it came to, in two figures.
     for fact in ["Out for5 hours","Takings1,800 XP · 699 col"] {assert!(said.contains(fact),"{fact}: {said}");}
     for cut in ["Set out","Came back","Fights","Found","The route","The log, line by line"] {assert!(!said.contains(cut),"{cut} is cut: {said}");}
@@ -138,7 +138,7 @@ fn an_outing_whose_log_was_not_kept_is_told_from_the_chronicle_and_says_so() {
     assert!(sheet.contains("data-eyebrow=\"Party expedition · day 0\"")&&sheet.contains("data-result=\"retreated\""));
     // A party is told by where it set out and how it ended; with nothing taken there is no figure of takings.
     assert!(said.contains("Set out from")&&said.contains("and was driven off, having got as far as"),"{said}");
-    assert!(said.contains("Out for")&&!said.contains("Takings"),"{said}");
+    assert!(said.contains("Out for")&&said.contains("Takingsnone"),"{said}");
     let listed=crate::report::expedition::section(&ctx,|_|true,"expeditions");
     assert!(listed.contains("data-ref=\"x4\"")&&listed.contains("<h3>What was found</h3>"),"an outing that found several hidden things is listed even outside the labyrinth");
     assert!(listed.contains("<strong>The most found: 3 hidden things.</strong>"),"{listed}");
