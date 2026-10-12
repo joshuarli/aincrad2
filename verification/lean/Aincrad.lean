@@ -11,3 +11,9 @@ import Aincrad.Content.Pack
 import Aincrad.Content.Release
 import Aincrad.Content.Weakened
 import Aincrad.Content.Canon
+import Aincrad.Battle.Anatomy
+import Aincrad.Battle.Survival
+import Aincrad.Battle.Engine
+import Aincrad.Battle.Step
+import Aincrad.Battle.Admit
+import Aincrad.Battle.Theorems

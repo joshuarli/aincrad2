@@ -50,36 +50,42 @@ def dropGear (pk : Pack) (f : Fighter) (below : List Nat) : Fighter × List Ev :
             else (gs ++ [g], evs)) ([], [])
   ({ f with gear := gears }, evs)
 
+/-- One part of the subtree is forced gone: no event of its own beyond the condition
+change, and it takes its parent's detachment. -/
+def goneStep (d : Bool) (st : Fighter × List Ev) (c : Nat) : Fighter × List Ev :=
+  let (g, es) := st
+  let old := g.cond c
+  (modPart g c fun q => { q with cond := .gone, detached := d },
+    if old = .gone then es else es ++ [Ev.condChanged g.id c old .gone])
+
+/-- The loss itself: the part is detached or destroyed in place, and everything hanging
+from it is gone with it, with no event of its own beyond the condition change, no injury
+identity, and the detachment of its parent. -/
+def forceGone (pk : Pack) (f2 : Fighter) (part : Nat) (below : List Nat) : Fighter × List Ev :=
+  let p := f2.part part
+  let kind :=
+    if p.detached && ((pk.body.part? part).any (·.severable)) && p.prosthetic.isNone
+    then Ev.severed f2.id part else Ev.destroyed f2.id part
+  let (fc, evc) := (below.drop 1).foldl (goneStep p.detached) (f2, [])
+  (fc, [kind] ++ evc)
+
+/-- The part gains an injury identity once, the first time it is structurally changed. -/
+def withInjury (f : Fighter) (part : Nat) : Fighter :=
+  if (f.part part).injury.isNone then
+    { (modPart f part fun p => { p with injury := some f.nextInjury }) with
+      nextInjury := f.nextInjury + 1 }
+  else f
+
 /-- Moves a part down the ladder and applies what follows from it; a move that is not
 downward does nothing. -/
 def setCondition (pk : Pack) (f : Fighter) (part : Nat) (to : Cond) : Fighter × List Ev :=
   let from_ := f.cond part
   if !(from_.rank < to.rank) then (f, [])
   else
-    -- the part gains an injury identity once, the first time it is structurally changed
-    let f1 :=
-      if (f.part part).injury.isNone then
-        { (modPart f part fun p => { p with injury := some f.nextInjury }) with
-          nextInjury := f.nextInjury + 1 }
-      else f
-    let f2 := modPart f1 part fun p => { p with cond := to }
+    let f2 := modPart (withInjury f part) part fun p => { p with cond := to }
     let below := pk.body.below part
     let evs0 : List Ev := [.condChanged f.id part from_ to]
-    let (f3, evs1) :=
-      if to = .gone then
-        let p := f2.part part
-        let kind :=
-          if p.detached && ((pk.body.part? part).any (·.severable)) && p.prosthetic.isNone
-          then Ev.severed f.id part else Ev.destroyed f.id part
-        -- Everything hanging from it is gone with it, with no event of its own beyond the
-        -- condition change, no injury identity and the detachment of its parent.
-        let (fc, evc) := (below.drop 1).foldl (fun (st : Fighter × List Ev) c =>
-            let (g, es) := st
-            let old := g.cond c
-            let g' := modPart g c fun q => { q with cond := .gone, detached := p.detached }
-            (g', if old = .gone then es else es ++ [Ev.condChanged f.id c old .gone])) (f2, [])
-        (fc, [kind] ++ evc)
-      else (f2, [])
+    let (f3, evs1) := if to = .gone then forceGone pk f2 part below else (f2, [])
     let (f4, evs2) := dropGear pk f3 below
     let (f5, evs3) := refresh pk f4
     (f5, evs0 ++ evs1 ++ evs2 ++ evs3)
@@ -247,22 +253,22 @@ def holdingSlot (pk : Pack) (hand : Nat) : Option Nat :=
   ((pk.body.part? hand).bind fun d =>
     d.slots.find? fun s => pk.slotIs s "main-hand" || pk.slotIs s "off-hand")
 
-def drawEquipment (pk : Pack) (f : Fighter) (eq : Nat) : Option (Fighter × List Ev) := do
-  let live := (List.range f.gear.length).filter fun i =>
-    ((f.gear[i]?).any fun g => g.def_ = eq && !g.lost)
-  let [index] := live | none
-  let e ← pk.equip? eq
-  let gr ← pk.grip
-  guard e.isWeapon
+/-- Working hands a draw can use: not held by another carried non-weapon, not crippled by
+themselves or what they hang from, and with some grip left. -/
+def drawHands (pk : Pack) (f : Fighter) (index gr : Nat) : List Nat :=
   let occupied : Nat := (List.range f.gear.length).foldl (fun acc i =>
       match f.gear[i]? with
       | some g =>
         if i != index && !g.lost && ((pk.equip? g.def_).any fun d => !d.isWeapon) then acc ||| g.grips
         else acc
       | none => acc) 0
-  let hands := (List.range pk.body.size).filter fun p =>
+  (List.range pk.body.size).filter fun p =>
     !hasBit occupied p && (f.eff pk p).rank < 2 && decide (0 < localCapacity pk f p gr)
-  guard (max e.hands 1 ≤ hands.length)
+
+/-- The draw itself, once it is known to be possible: the weapon goes to the main hand (or
+the first working hand), any other held weapon is stowed on the belt or, with no belt, dropped. -/
+def drawApply (pk : Pack) (f : Fighter) (eq index gr : Nat) : Fighter × List Ev :=
+  let hands := drawHands pk f index gr
   let stowed := (List.range pk.body.size).find? fun p =>
     ((pk.body.part? p).map (·.slots)).any fun ss => ss.any fun s => pk.slotIs s "belt"
   let primary := (hands.find? fun p =>
@@ -289,9 +295,21 @@ def drawEquipment (pk : Pack) (f : Fighter) (eq : Nat) : Option (Fighter × List
         else if i = index then
           (gs ++ [{ g with part := some primary, slot := held.getD g.slot }], ds)
         else (gs ++ [g], ds)) ([], [])
-  let f1 := { f with gear := gears }
-  let (f2, es) := refresh pk f1
-  some (f2, dropped ++ [Ev.drawn f.id eq primary] ++ es)
+  let (f2, es) := refresh pk { f with gear := gears }
+  (f2, dropped ++ [Ev.drawn f.id eq primary] ++ es)
+
+/-- Drawing needs exactly one live piece of that definition, a weapon, a grip capacity and
+as many working hands as the weapon takes. -/
+def drawEquipment (pk : Pack) (f : Fighter) (eq : Nat) : Option (Fighter × List Ev) :=
+  match (List.range f.gear.length).filter (fun i =>
+      (f.gear[i]?).any fun g => g.def_ = eq && !g.lost) with
+  | [index] =>
+    match pk.equip? eq, pk.grip with
+    | some e, some gr =>
+      if e.isWeapon && decide (max e.hands 1 ≤ (drawHands pk f index gr).length)
+      then some (drawApply pk f eq index gr) else none
+    | _, _ => none
+  | _ => none
 
 def effDraw (pk : Pack) (r : Run) (a eq : Nat) : Run :=
   match r.w.fighter? a with
@@ -332,6 +350,39 @@ def effRearm (pk : Pack) (r : Run) (a : Nat) : Run :=
         let f' := { f with gear := setAt f.gear gi g' }
         (r.put a (f', [])).emit (.recovered f.id g.def_ hand)
 
+def bleedingControlled (pk : Pack) (w : WoundState) (d : WoundDef) : Bool :=
+  w.treated ||
+    (d.treatTags.zip (List.range d.treatTags.length)).any fun (t, dim) =>
+      pk.tagIs t "treat:bleed" && hasBit w.care dim
+
+/-- Is the wound still open to the blood: not treated, on a part that is still on and not
+made. A wound on a part that is gone or detached no longer bleeds. -/
+def liveWound (pk : Pack) (f : Fighter) (w : WoundState) : Bool :=
+  !w.treated && f.cond w.part != .gone && (f.part w.part).prosthetic.isNone
+
+/-- Blood a fighter loses at one upkeep: every open, uncontrolled, unclotted wound bleeds,
+and so does every open stump. -/
+def woundBleed (pk : Pack) (f : Fighter) : Int :=
+  f.wounds.foldl (fun acc w =>
+    match pk.wounds[w.wound]? with
+    | none => acc
+    | some d =>
+      if liveWound pk f w && !bleedingControlled pk w d && 0 < d.bleed &&
+          (d.clots = 0 || w.bled < d.clots) then acc + d.bleed else acc) 0
+
+/-- A part cut off a body whose stumps bleed: of flesh, gone, not bound, not made,
+severable, and topmost (nothing above it is already gone). -/
+def openStump (pk : Pack) (f : Fighter) (p : Nat) : Bool :=
+  decide (0 < pk.body.stumpBleed) &&
+  ((pk.body.part? p).map (·.tissues)).any (·.any fun t => pk.tagIs t "blood") &&
+  f.cond p = .gone && !(f.part p).bound && (f.part p).prosthetic.isNone &&
+  ((pk.body.part? p).any (·.severable)) &&
+  !((pk.body.parent p).any fun q => f.cond q = .gone)
+
+def stumpBleed (pk : Pack) (f : Fighter) : Int :=
+  (List.range pk.body.size).foldl
+    (fun acc p => if openStump pk f p then acc + pk.body.stumpBleed else acc) 0
+
 /-- A treatment class closes one care dimension of one wound, or binds a stump. -/
 def effTreat (pk : Pack) (r : Run) (a cls : Nat) : Run :=
   match r.w.fighter? a with
@@ -364,12 +415,7 @@ def effTreat (pk : Pack) (r : Run) (a cls : Nat) : Run :=
             (f', r.emit (.treated f.id w.part w.wound))
       let r2 := r1.put a (f1, [])
       if pk.body.stumpTreat = some cls then
-        let stumps := (List.range pk.body.size).filter fun p =>
-          decide (0 < pk.body.stumpBleed) &&
-          ((pk.body.part? p).map (·.tissues)).any (·.any fun t => pk.tagIs t "blood") &&
-          f1.cond p = .gone && !(f1.part p).bound && (f1.part p).prosthetic.isNone &&
-          ((pk.body.part? p).any (·.severable)) &&
-          !((pk.body.parent p).any fun q => f1.cond q = .gone)
+        let stumps := (List.range pk.body.size).filter (openStump pk f1)
         match stumps with
         | [] => r2
         | p :: _ =>
@@ -392,34 +438,14 @@ def effStrike (pk : Pack) (r : Run) (a channel power : Nat) : Out := do
 
 /-! ### Upkeep (`upkeep`: bleeding) -/
 
-def bleedingControlled (pk : Pack) (w : WoundState) (d : WoundDef) : Bool :=
-  w.treated ||
-    (d.treatTags.zip (List.range d.treatTags.length)).any fun (t, dim) =>
-      pk.tagIs t "treat:bleed" && hasBit w.care dim
-
 def upkeepOne (pk : Pack) (r : Run) (a : Nat) : Run :=
   match r.w.fighter? a, pk.bloodMax with
   | some f, some bmax =>
     if !f.life.present then r
     else
-      let live (w : WoundState) : Bool := !w.treated && f.cond w.part != .gone &&
-        (f.part w.part).prosthetic.isNone
-      let woundBleed : Int := f.wounds.foldl (fun acc w =>
-        match pk.wounds[w.wound]? with
-        | none => acc
-        | some d =>
-          if live w && !bleedingControlled pk w d && 0 < d.bleed &&
-              (d.clots = 0 || w.bled < d.clots) then acc + d.bleed else acc) 0
       let wounds' := f.wounds.map fun w =>
-        if live w then { w with bled := min 65535 (w.bled + 1) } else w
-      let stumpBleed : Int := (List.range pk.body.size).foldl (fun acc p =>
-        if 0 < pk.body.stumpBleed &&
-            ((pk.body.part? p).map (·.tissues)).any (·.any fun t => pk.tagIs t "blood") &&
-            f.cond p = .gone && !(f.part p).bound && (f.part p).prosthetic.isNone &&
-            ((pk.body.part? p).any (·.severable)) &&
-            !((pk.body.parent p).any fun q => f.cond q = .gone)
-        then acc + pk.body.stumpBleed else acc) 0
-      let bleed := woundBleed + stumpBleed
+        if liveWound pk f w then { w with bled := min 65535 (w.bled + 1) } else w
+      let bleed := woundBleed pk f + stumpBleed pk f
       let blood := (f.blood.getD 0)
       let blood' := if 0 < bleed then max 0 (min bmax (blood - bleed)) else blood
       let f' := { f with wounds := wounds', blood := some blood' }

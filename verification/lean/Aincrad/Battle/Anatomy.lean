@@ -100,11 +100,19 @@ def belowPass (b : BodyDef) (below : List Nat) : List Nat :=
     (fun acc c => if !acc.contains c && ((b.parent c).any acc.contains) then acc ++ [c] else acc)
     below
 
-def below (b : BodyDef) (i : Nat) : List Nat :=
-  (List.range b.size).foldl (fun acc _ => b.belowPass acc) [i]
+/-- `k` passes from `{i}`. -/
+def belowIter (b : BodyDef) (k i : Nat) : List Nat :=
+  (List.range k).foldl (fun acc _ => b.belowPass acc) [i]
+
+def below (b : BodyDef) (i : Nat) : List Nat := b.belowIter b.size i
+
+/-- `i` is `p`, or hangs from it through at most `k` steps up. -/
+def hangsK (b : BodyDef) (p : Nat) : Nat → Nat → Bool
+  | 0, i => decide (i = p)
+  | k + 1, i => decide (i = p) || (b.parent i).any (b.hangsK p k)
 
 /-- `i` is `p` or hangs below it. -/
-def hangsFrom (b : BodyDef) (p i : Nat) : Bool := decide (p = i) || (b.ancestors i).contains p
+def hangsFrom (b : BodyDef) (p i : Nat) : Bool := b.hangsK p b.size i
 
 /-- The capability dependency of reference-v1: a part works no better than what it
 hangs from. The relation is kept apart from attachment because a later profile may

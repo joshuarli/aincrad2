@@ -102,10 +102,35 @@ structure Carryover where
   nextInjury : Nat
   deriving DecidableEq, Repr
 
-/-- Injuries ordered by identity (the engine sorts the derived order, whose first key is
-the identity). -/
-def sortInjuries (l : List CarriedInjury) : List CarriedInjury :=
-  l.mergeSort fun a b => decide (a.id ≤ b.id)
+/-- Insertion by identity. -/
+def insertInj (x : CarriedInjury) : List CarriedInjury → List CarriedInjury
+  | [] => [x]
+  | y :: ys => if x.id ≤ y.id then x :: y :: ys else y :: insertInj x ys
+
+/-- Injuries ordered by identity (the engine sorts by the derived order, whose first key is
+the identity; identities are unique, so the first key decides). -/
+def sortInjuries (l : List CarriedInjury) : List CarriedInjury := l.foldr insertInj []
+
+theorem mem_insertInj (a x : CarriedInjury) (l : List CarriedInjury) :
+    a ∈ insertInj x l ↔ a = x ∨ a ∈ l := by
+  induction l with
+  | nil => simp [insertInj]
+  | cons y ys ih =>
+    unfold insertInj
+    by_cases h : x.id ≤ y.id
+    · simp [h]
+    · simp only [h, if_false, List.mem_cons, ih]
+      constructor
+      · rintro (h | h | h) <;> simp [h]
+      · rintro (h | h | h) <;> simp [h]
+
+theorem mem_sortInjuries (a : CarriedInjury) (l : List CarriedInjury) :
+    a ∈ sortInjuries l ↔ a ∈ l := by
+  induction l with
+  | nil => simp [sortInjuries]
+  | cons y ys ih =>
+    unfold sortInjuries at *
+    simp only [List.foldr_cons, mem_insertInj, ih, List.mem_cons]
 
 def carryover (pk : Pack) (f : Fighter) : Carryover :=
   let wounds : List CarriedInjury := f.wounds.filterMap fun w =>
@@ -150,5 +175,17 @@ def carryover (pk : Pack) (f : Fighter) : Carryover :=
     injuries := sortInjuries (known ++ hurt),
     lostEquipment := (f.gear.filter fun g => g.lost && !natural g).map carried,
     nextInjury := f.nextInjury }
+
+/-- The next fight's entrant: what a fighter carries out is exactly what the next fight is
+built from. -/
+def reenter (pk : Pack) (f : Fighter) : ActorInit :=
+  let c := carryover pk f
+  { id := f.id, side := f.side, nextInjury := c.nextInjury, vitality := some f.vitality,
+    equipment := c.equipment.map fun g =>
+      { def_ := g.def_, integrity := g.integrity, part := g.part, slot := g.slot },
+    injuries := c.injuries.map fun i =>
+      { condition := i.condition, damage := i.damage, detached := i.detached, id := i.id,
+        part := i.part, permanent := i.permanent, prosthetic := i.prosthetic,
+        severity := i.severity, treated := i.treated, wound := i.wound } }
 
 end Aincrad.Battle

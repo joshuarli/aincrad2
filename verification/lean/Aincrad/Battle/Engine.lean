@@ -196,14 +196,18 @@ def hasBit (mask i : Nat) : Bool := mask / 2 ^ i % 2 = 1
 
 /-! ### Capacity, hands, gear usability (`stats.rs`) -/
 
+/-- One wound's share of the penalty on a capacity of a part: wounds hanging above or at
+the part count, made parts take none, and a wound that names the capacities it impairs
+counts only for those. -/
+def penaltyStep (pk : Pack) (f : Fighter) (i cap : Nat) (acc : Int) (w : WoundState) : Int :=
+  match pk.wounds[w.wound]? with
+  | none => acc
+  | some d =>
+    if (f.part w.part).prosthetic.isNone && pk.body.hangsFrom w.part i
+        && (d.impairs.isEmpty || d.impairs.contains cap) then acc + d.penalty else acc
+
 def woundPenalty (pk : Pack) (f : Fighter) (i cap : Nat) : Int :=
-  let total := f.wounds.foldl (fun acc w =>
-      match pk.wounds[w.wound]? with
-      | none => acc
-      | some d =>
-        if (f.part w.part).prosthetic.isNone && pk.body.hangsFrom w.part i
-            && (d.impairs.isEmpty || d.impairs.contains cap) then acc + d.penalty else acc) 0
-  max 0 (min 1000 total)
+  max 0 (min 1000 (f.wounds.foldl (penaltyStep pk f i cap) 0))
 
 def localCapacity (pk : Pack) (f : Fighter) (i cap : Nat) : Int :=
   let keep : Int :=
