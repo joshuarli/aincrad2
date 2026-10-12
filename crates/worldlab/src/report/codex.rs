@@ -1753,7 +1753,10 @@ impl Ctx<'_> {
         if let Some(held)=held {sheet=sheet.highlight("Aptitude held by",format!("{held} of {}",saved.world.players.len()));}
         // Techniques by the proficiency they need; the ones that need none follow, and the ultimate is the accent.
         let mut ladder:Vec<(AbilityId,&AbilityDef)>=def.abilities.iter().map(|id|(*id,&pack.abilities[id.index()])).collect();
-        ladder.sort_by_key(|(id,ability)|(ability.proficiency<=0,ability.proficiency,*id));
+        // A named technique (what a weapon is known for, and its ultimate) comes before one that only needs proficiency.
+        let ranks=saved.text.ranks;
+        let named=|id:AbilityId,ability:&AbilityDef|matches!(saved.text.standing(pack,id),Standing::Ultimate)||(matches!(saved.text.standing(pack,id),Standing::Skill)&&ranks.skill.is_some_and(|tag|ability.tags.contains(&tag)));
+        ladder.sort_by_key(|(id,ability)|(!named(*id,ability),ability.proficiency<=0,ability.proficiency,*id));
         let status_of=|effects:&[Effect]|->Option<StatusId> {
             fn first(effects:&[Effect])->Option<StatusId> {
                 effects.iter().find_map(|effect|match effect {
@@ -1782,14 +1785,14 @@ impl Ctx<'_> {
         // The rest of them are kept with the weapon type, whose sheet also lists every weapon of it.
         let fight_techniques=kind.map_or_else(||Ref::Index(super::sheets::IndexPart::Fight),|kind|Ref::Term(Term::WeaponType(kind))).key();
         sheet=sheet.section("techniques","Techniques, by the proficiency they need",None,super::skeleton::rows(self.assets,techniques,|left|More {said:format!("and {left} more techniques"),key:fight_techniques,kind:"gear"}));
-        // Weapons by attack, from the cheapest to the strongest: the two ends and the boss prizes on the way, then the rarest.
+        // Weapons by attack, from the cheapest to the strongest: the two ends and the boss prizes, then the cheapest that remain.
         let prizes:Vec<usize>=weapons.iter().enumerate().filter(|(_,item)|content.bosses.iter().any(|boss|boss.reward==item.id&&self.reached_boss(boss.id))).map(|(at,_)|at).collect();
         let mut chosen:Vec<usize>=Vec::new();
         let lowest=(0..weapons.len()).min_by_key(|at|(weapons[*at].attack,weapons[*at].id));
         let highest=(0..weapons.len()).max_by_key(|at|(weapons[*at].attack,std::cmp::Reverse(weapons[*at].id)));
         for at in lowest.into_iter().chain(highest).chain(prizes) {if !chosen.contains(&at) {chosen.push(at);}}
         let mut rest:Vec<usize>=(0..weapons.len()).filter(|at|!chosen.contains(at)).collect();
-        rest.sort_by_key(|at|(std::cmp::Reverse(weapons[*at].rarity),std::cmp::Reverse(weapons[*at].attack),weapons[*at].id));
+        rest.sort_by_key(|at|(weapons[*at].attack,weapons[*at].id));
         for at in rest {if chosen.len()>=super::skeleton::MAX_ROWS {break;} chosen.push(at);}
         chosen.truncate(super::skeleton::MAX_ROWS);
         chosen.sort_by_key(|at|(weapons[*at].attack,weapons[*at].id));
