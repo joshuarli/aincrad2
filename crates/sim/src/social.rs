@@ -1483,8 +1483,10 @@ impl World {
                     ordered[index]=true;
                 }
                 let share=self.players[speaker.index()].policy.share.clone();
+                // What the listener is taken to hold already, at this value, is not said again.
                 for fact in originals[index].iter().filter(|f| {
                     !crate::life::larder::withheld(&self.content,&share,f)
+                        &&!self.presumes(speaker,listener,&PresumedWhat::Fact {fact:a2_protocol::FactRef::from(f.key),value:f.value})
                 }).take(usize::from(self.content.tuning.gossip_facts)).cloned().collect::<Vec<_>>() {
                     said.push((speaker,listener,PresumedWhat::Fact {fact:a2_protocol::FactRef::from(fact.key),value:fact.value}));
                     self.tell_fact_with_cause(speaker,listener,fact,Some(event));
@@ -1503,7 +1505,8 @@ impl World {
                 let deeds=self.content.runtime.fact(FactName::Deed);
                 let kept_back=deeds.map_or(share==a2_protocol::ShareMode::Secretive,|kind|crate::life::larder::withheld_kind(&self.content,&share,kind));
                 if kept_back {continue;}
-                for incident in acts[index].iter().take(usize::from(self.content.tuning.gossip_incidents)).cloned().collect::<Vec<_>>() {
+                for incident in acts[index].iter().filter(|incident|!self.presumes(speaker,listener,&PresumedWhat::Incident {incident:incident.reference()}))
+                    .take(usize::from(self.content.tuning.gossip_incidents)).cloned().collect::<Vec<_>>() {
                     said.push((speaker,listener,PresumedWhat::Incident {incident:incident.reference()}));
                     self.tell_incident(speaker,listener,incident,None,Some(event));
                 }

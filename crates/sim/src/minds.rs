@@ -1,6 +1,7 @@
 //! What each person takes the people they know to know, and how those people have answered them.
-//! Both live on the relationship and are written here and nowhere else; nothing in this file
-//! reads them to decide anything.
+//! Both live on the relationship and are written here and nowhere else. The only reading here is
+//! `presumes`, which hands a decision the holder's own entry for one person and nothing of the
+//! other's truth.
 use a2_base::ids::PlayerId;
 use a2_model::minds::presume;
 use a2_model::state::{tie,FactKey};
@@ -51,6 +52,16 @@ impl World {
             for (other,_) in witnessed {
                 if other!=holder&&attended.contains(other) {self.presume_of(*holder,*other,PresumedWhat::Incident {incident:held.clone()},false);}
             }
+        }
+    }
+    /// Whether `holder` takes `other` to hold `what`, as the holder's own entries have it. A fact counts
+    /// only at the value it was last said or heard at; nothing the other has learned since is consulted.
+    pub(crate) fn presumes(&self,holder:PlayerId,other:PlayerId,what:&PresumedWhat)->bool {
+        let edges=&self.players[holder.index()].relations;
+        let Some(at)=tie(edges,other) else {return false;};
+        match what {
+            PresumedWhat::Fact {fact,value}=>crate::agent::presumes_fact(&edges[at].presumed,fact,*value),
+            PresumedWhat::Incident {incident}=>crate::agent::presumes_incident(&edges[at].presumed,incident),
         }
     }
     /// How `answerer` came out to `proposer`, as the proposer saw it, counted against the class of the

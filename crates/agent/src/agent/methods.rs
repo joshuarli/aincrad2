@@ -367,7 +367,11 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         let to = view.here.players.iter().filter(|player| raid_recruit(view, content, player)).map(|player| player.player).min()?;
                         (to, facts)
                     } else {
-                        (friend(view).filter(|id| view.here.players.iter().any(|player| player.player == *id))?, guide_facts(view, content).into_iter().take(usize::from(content.tuning.gossip_facts)).collect())
+                        {
+                        let to = friend(view).filter(|id| view.here.players.iter().any(|player| player.player == *id))?;
+                        // What the friend is taken to hold already, at the value held, is left out before the few are kept.
+                        (to, guide_facts(view, content).into_iter().filter(|fact| !super::presumes_viewer_fact(view, content, to, fact)).take(usize::from(content.tuning.gossip_facts)).collect())
+                    }
                     };
                     if facts.is_empty() && !introduction { return None; }
                     BoundStep::Act(Act::Tell { to, facts: facts.into_iter().map(|fact| Assertion {cite_source:true, fact, value: None }).collect(), incidents:Vec::new(),via: None })
