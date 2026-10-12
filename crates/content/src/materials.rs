@@ -61,7 +61,11 @@ impl Content {
     pub fn material(&self,item:ItemKindId)->Option<&MaterialDef> { self.materials.iter().find(|def|def.item==item) }
     pub fn key(&self,item:ItemKindId)->Option<&KeyDef> { self.keys.iter().find(|def|def.item==item) }
     pub fn ingredient(&self,item:ItemKindId)->Option<&IngredientDef> { self.ingredients.iter().find(|def|def.item==item) }
-    pub fn book(&self,item:ItemKindId)->Option<&BookDef> { self.books.iter().find(|def|def.item==item) }
+    pub fn book(&self,item:ItemKindId)->Option<&BookDef> {
+        // The runtime table answers in one step; a pack edited since it was resolved is read the long way.
+        if let Some(found)=self.runtime.book_of_item(item,self.books.len())&&found.is_none_or(|at|self.books[at].item==item) {return found.map(|at|&self.books[at]);}
+        self.books.iter().find(|def|def.item==item)
+    }
     pub fn stock_market(&self,location:LocationId)->Option<&StockMarketDef> { self.stock_markets.iter().find(|def|def.location==location) }
     /// What `qty` of `item` is asked for as. Bulk is asked for by its worth, so anything
     /// of the same stock pays it.
@@ -79,7 +83,10 @@ impl Content {
         self.books.iter().filter_map(move |book|match (book.from,book.price) {(Origin::Shop(seller),Some(price)) if seller.is_none_or(|seller|seller==vendor)=>Some((book,price)),_=>None})
     }
     /// The recipes nobody can be taught but by this book.
-    pub fn book_of(&self,recipe:RecipeId)->Option<&BookDef> { self.books.iter().find(|book|book.teaches.contains(&recipe)) }
+    pub fn book_of(&self,recipe:RecipeId)->Option<&BookDef> {
+        if let Some(found)=self.runtime.book_teaching(recipe,self.books.len())&&found.is_none_or(|at|self.books[at].teaches.contains(&recipe)) {return found.map(|at|&self.books[at]);}
+        self.books.iter().find(|book|book.teaches.contains(&recipe))
+    }
 }
 
 #[cfg(test)]
