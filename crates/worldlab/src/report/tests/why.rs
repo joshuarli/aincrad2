@@ -123,12 +123,14 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         let danger_told=story.danger.believed.is_some()&&story.danger.actual.is_some_and(|actual|actual>0&&story.danger.believed!=Some(actual));
         for step in ["Companions","Carried","Why there"] {assert!(chain.contains(&format!("<span class=\"day\">{step}</span>")),"{step}");}
         assert_eq!(chain.contains("<span class=\"day\">Danger believed</span>"),danger_told);
-        // Retained fights are named; only the tab's budget gives them linked sheets.
+        // Only the tab's budget gives a fight a sheet, and the chain names and links only a fight that has one.
         if let Some(fight)=story.fight {
             let target=Ref::Fight(fight);let key=target.key();let admitted=ctx.has_sheet(target);
             assert_eq!(has_entry(html,"world",&key),admitted,"the fight's sheet follows the tab's budget");
             assert_eq!(opened(chain).contains(&key.as_str()),admitted,"an admitted fight opens its sheet; an omitted fight has no dangling link");
-            assert!(unlinked(chain).contains(&ctx.label(target)),"the retained fight is still named even without its own sheet");
+            // A step with nothing to offer is not written: a fight the tab gave no sheet is neither named nor linked in the chain.
+            if admitted {assert!(unlinked(chain).contains(&ctx.label(target)),"an admitted fight is named in the chain");}
+            else {assert!(!chain.contains(&format!("data-ref=\"{key}\"")),"an omitted fight carries no reference in the chain");}
         }
         let outing=story.fight.and_then(|fight|world.expedition_of_fight(fight)).or_else(||world.expedition_of_event(story.event)).map(|outing|Ref::Expedition(outing.id).key()).filter(|key|has_entry(html,"world",key));
         assert_eq!(opened(chain).into_iter().find(|key|key.starts_with('x')),outing.as_deref(),"the outing they died on is linked where the run holds it and the tab gives it a sheet, and nowhere else");
