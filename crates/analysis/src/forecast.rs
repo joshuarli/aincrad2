@@ -97,7 +97,8 @@ pub fn measure(world: &World, content: &Content, values: &mut BTreeMap<String, i
 mod tests {
     use super::*;
     use a2_base::ids::PlayerId;
-    use a2_protocol::{Act, Action, Proposal, Turn, Window};
+    use a2_protocol::{Proposal, Window};
+    use a2_sim::state::CPhase;
 
     fn row(rows: &[ForecastRow], class: ProposalClass, band: Option<u8>) -> (u32, u32, u32, u32) {
         let row = rows.iter().find(|row| row.class == class && row.band == band).expect("every class and band has a row");
@@ -110,43 +111,46 @@ mod tests {
         assert_eq!([None, Some(0), Some(4)].map(band_name), ["none", "0-199", "800-1000"]);
     }
 
-    /// A small world in which one person asks a friend three times: a practical ask that is taken up,
-    /// the same ask again once that is on record (expected 666 per mille) and refused, and a friendship
-    /// still unanswered. Every figure is read off the chronicle and the promises.
+    /// Four promises put to someone, one tab that ran up unasked, and the forecasts and phases they
+    /// ended in; every figure is read off the chronicle and the promises.
     #[test]
     fn health_rows_count_proposals_by_class_and_band_of_forecast_exactly() {
+        use a2_base::ids::{CommitmentId, EventId, MessageId};
+        use a2_sim::state::{Commitment, Message};
         let mut content = a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
-        content.population.count = 12;
+        content.population.count = 3;
         content.population.cast = false;
         let battle = a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap().0;
         let mut world = crate::test_run::told_world(&content, &battle, 5);
-        let asker = PlayerId(0);
-        let asked = world.players[0].relations[0].to;
-        let town = world.players[0].body.location;
-        world.players[asked.index()].body.location = town;
-        let meet = |world: &World, from: u32| Proposal::Meet { at: town, window: Window { start: world.time.plus_minutes(30 + from), end: world.time.plus_minutes(300 + from) } };
-        let wait = Action::Wait { minutes: 1 };
-        let reply = |world: &mut World, accept: bool| {
-            let message = *world.players[asked.index()].standing.inbox.last().expect("the ask arrived");
-            let report = world.apply(asked, Turn { acts: vec![Act::Reply { message, accept }], action: Action::Wait { minutes: 1 } });
-            assert!(report.act_failures.is_empty(), "{:?}", report.act_failures);
-        };
-        for (from, accept) in [(0, true), (1, false)] {
-            let proposal = meet(&world, from);
-            let report = world.apply(asker, Turn { acts: vec![Act::Propose { to: asked, proposal, via: None }], action: wait.clone() });
-            assert!(report.act_failures.is_empty(), "{:?}", report.act_failures);
-            reply(&mut world, accept);
+        world.chronicle.clear();
+        let proposed = content.chronicle_kinds.iter().find(|kind| kind.name == "commitment-proposed").unwrap().id;
+        let window = Window { start: world.time, end: world.time.plus_minutes(60) };
+        // (what was proposed, whether it was put to someone, its forecast, where it ended)
+        let promises = [
+            (Proposal::Meet { at: content.population.start, window: window.clone() }, true, None, CPhase::Closed),
+            (Proposal::Meet { at: content.population.start, window: window.clone() }, true, Some(666), CPhase::Refused),
+            (Proposal::Meet { at: content.population.start, window: window.clone() }, true, Some(1000), CPhase::Open),
+            (Proposal::Friend, true, Some(166), CPhase::Expired),
+            (Proposal::Friend, true, Some(100), CPhase::Proposed),
+            (Proposal::Pay { amount: 10, at: content.population.start, window: window.clone() }, false, None, CPhase::Open),
+        ];
+        for (raw, (proposal, asked, forecast, phase)) in promises.into_iter().enumerate() {
+            let id = CommitmentId(u32::try_from(raw).unwrap());
+            world.standing.commitments.push(Commitment { receipt: None, id, created: world.time, created_by: PlayerId(0), recipient: PlayerId(1), proposal, window: window.clone(), location: None, obligations: Vec::new(), phase, via: None });
+            if asked {world.standing.messages.push(Message { id: MessageId(id.0), from: PlayerId(0), to: PlayerId(1), created: world.time, commitment: id, read: true, appeal: 0 });}
+            let event = EventId(u32::try_from(world.chronicle.len()).unwrap());
+            world.chronicle.push(a2_sim::ChronicleEvent { id: event, time: world.time, kind: proposed, actors: vec![PlayerId(0), PlayerId(1)], location: content.population.start, reasons: Vec::new(), item: None, commitment: Some(id), fact: None, value: 0, second: forecast, expedition: None });
         }
-        let report = world.apply(asker, Turn { acts: vec![Act::Propose { to: asked, proposal: Proposal::Friend, via: None }], action: wait });
-        assert!(report.act_failures.is_empty(), "{:?}", report.act_failures);
         let rows = forecast_rows(&world, &content);
         assert_eq!(row(&rows, ProposalClass::Practical, None), (1, 1, 0, 0));
         assert_eq!(row(&rows, ProposalClass::Practical, Some(3)), (1, 0, 1, 0));
-        assert_eq!(row(&rows, ProposalClass::Social, None), (1, 0, 0, 0));
-        assert_eq!(rows.iter().map(|row| row.proposals).sum::<u32>(), 3);
+        assert_eq!(row(&rows, ProposalClass::Practical, Some(4)), (1, 1, 0, 0));
+        assert_eq!(row(&rows, ProposalClass::Social, Some(0)), (2, 0, 0, 1));
+        assert_eq!(row(&rows, ProposalClass::Commercial, None), (0, 0, 0, 0), "a tab that ran up unasked is no proposal");
+        assert_eq!(rows.iter().map(|row| row.proposals).sum::<u32>(), 5);
         let mut values = BTreeMap::new();
         measure(&world, &content, &mut values);
-        assert_eq!((values["forecast.practical.600-799.proposals"], values["forecast.practical.600-799.accepted"], values["forecast.practical.none.accepted"]), (1, 0, 1));
-        assert_eq!(values["forecast.command.none.proposals"], 0);
+        assert_eq!((values["forecast.practical.600-799.proposals"], values["forecast.practical.600-799.accepted"], values["forecast.practical.800-1000.accepted"]), (1, 0, 1));
+        assert_eq!((values["forecast.social.0-199.proposals"], values["forecast.command.none.proposals"]), (2, 0));
     }
 }
