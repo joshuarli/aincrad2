@@ -27,7 +27,7 @@ impl Ctx<'_> {
         let (def,held)=(&self.saved.content.moments[id.index()],&self.saved.world.moments[id.index()]);
         let mut rows=Facts::default().add("Where",self.mention(Ref::Location(def.location)));
         if let Some(finder)=held.first_finder {rows=rows.add("First found by",self.mention(Ref::Player(finder)));}
-        if let Some(found)=held.found {rows=rows.add("When",format!("day {}",found.day()));}
+        if let Some(found)=held.found {rows=rows.add("When",format!("Day {}",found.day()));}
         let body=self.assets.render("wonder-sheet.html",context! {lede=>def.describe.clone(),rows=>rows.rows()});
         Entry {kind:"record",eyebrow:"Small wonder".into(),title:self.wonder_title(id),tip:held.found.map_or_else(String::new,|found|format!("Found on day {}",found.day())),body,attrs:String::new()}
     }

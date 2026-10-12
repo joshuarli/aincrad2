@@ -83,7 +83,8 @@ impl<'a> Ctx<'a> {
         let slot=if inline {BAR_SLOT} else {(BAR_ROOM/i64::try_from(span).expect("days fit")).max(2)};
         let bar=(slot*3/4).clamp(2,BAR_WIDE);
         let origin=if inline {BAR_ORIGIN} else {BAR_MARGIN};
-        let width=if inline {origin+i64::try_from(span).expect("days fit")*slot+BAR_MARGIN+BAR_LABEL} else {BAR_VIEW};
+        // Drawn about as wide as the sheet, so the figure's words are the sheet's small size.
+        let width=if inline {(origin+i64::try_from(span).expect("days fit")*slot+BAR_MARGIN+BAR_LABEL).max(BAR_VIEW)} else {BAR_VIEW};
         let step=span.div_ceil(8);
         let height=|count:u32|a2_base::fixed::mul_div(i64::from(count),BAR_TALL,tallest);
         let bars:Vec<_>=days.iter().enumerate().map(|(index,(seen,told))|{
