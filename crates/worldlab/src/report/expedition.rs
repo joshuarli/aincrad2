@@ -135,7 +135,7 @@ impl<'a> Ctx<'a> {
     fn raid_part(&self,expedition:&Expedition)->Option<Value> {
         let (raid,boss)=expedition.raid()?;
         let saved=self.saved;let (world,content)=(&saved.world,&saved.content);
-        let story=expeditions::raid_story(world,content,raid);
+        let story=expeditions::raid_story(world,content,self.outings.chronicled(),raid);
         let who=|id:PlayerId|html(self.mention(Ref::Player(id)));
         let call=story.announced.zip(story.call).map(|(announced,call)| {
             let window=&world.standing.commitments[call.index()].window;

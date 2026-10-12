@@ -26,16 +26,29 @@ impl Line<'_> {
 pub struct Chronicled {
     /// For each expedition by its place among the run's, the positions in the chronicle of the events that name it, ascending.
     slots:Vec<Vec<u32>>,
+    /// The positions of the musterings of raids, in order: the `n`th is the `n`th raid's.
+    musterings:Vec<u32>,
+    /// The position of the first call to a raid for each promise a call carries.
+    calls:std::collections::BTreeMap<CommitmentId,u32>,
+    /// The positions of everyone's leaving a raid, ascending.
+    departures:Vec<u32>,
 }
 impl Chronicled {
     pub fn of(world:&World)->Self {
-        let mut slots:Vec<Vec<u32>>=Vec::new();
+        let runtime=&world.content.runtime;
+        let (formed,announced,left)=(runtime.chronicle(ChronicleName::RaidFormed),runtime.chronicle(ChronicleName::RaidAnnounced),runtime.chronicle(ChronicleName::RaidLeft));
+        let mut found=Self {slots:Vec::new(),musterings:Vec::new(),calls:Default::default(),departures:Vec::new()};
         for (position,event) in world.chronicle.iter().enumerate() {
-            let Some(expedition)=event.expedition else {continue;};
-            if slots.len()<=expedition.index() {slots.resize_with(expedition.index()+1,Vec::new);}
-            slots[expedition.index()].push(u32::try_from(position).expect("chronicle fits"));
+            let position=u32::try_from(position).expect("chronicle fits");
+            if let Some(expedition)=event.expedition {
+                if found.slots.len()<=expedition.index() {found.slots.resize_with(expedition.index()+1,Vec::new);}
+                found.slots[expedition.index()].push(position);
+            }
+            if Some(event.kind)==formed {found.musterings.push(position);}
+            else if Some(event.kind)==announced {if let Some(call)=event.commitment {found.calls.entry(call).or_insert(position);}}
+            else if Some(event.kind)==left {found.departures.push(position);}
         }
-        Self {slots}
+        found
     }
 
     /// Every chronicle event that names an expedition, in order.
@@ -247,12 +260,11 @@ pub struct RaidStory<'a> {
 
 /// The `n`th mustering in the chronicle is the `n`th raid: a raid is made where its
 /// mustering is recorded, and nowhere else.
-pub fn raid_story<'a>(world:&'a World,content:&Content,raid:RaidId)->RaidStory<'a> {
+pub fn raid_story<'a>(world:&'a World,content:&Content,chronicled:&Chronicled,raid:RaidId)->RaidStory<'a> {
     let record=&world.raids[raid.index()];
-    let of_kind=|name:ChronicleName|content.runtime.chronicle(name);
-    let mustered=of_kind(ChronicleName::RaidFormed).and_then(|kind|world.chronicle.iter().filter(|event|event.kind==kind).nth(raid.index()));
+    let mustered=chronicled.musterings.get(raid.index()).map(|position|&world.chronicle[*position as usize]);
     let call=mustered.and_then(|event|event.commitment);
-    let announced=call.and_then(|call|of_kind(ChronicleName::RaidAnnounced).and_then(|kind|world.chronicle.iter().find(|event|event.kind==kind&&event.commitment==Some(call))));
+    let announced=call.and_then(|call|chronicled.calls.get(&call)).map(|position|&world.chronicle[*position as usize]);
     let signed=call.map(|call|world.standing.commitments[call.index()].obligations.iter().map(|duty|(duty.who,duty.status.clone())).collect()).unwrap_or_default();
     let came=mustered.map(|event|event.actors.clone()).unwrap_or_default();
     let phases=&content.bosses[record.boss.index()].phases;
@@ -260,7 +272,9 @@ pub fn raid_story<'a>(world:&'a World,content:&Content,raid:RaidId)->RaidStory<'
     let marches:Vec<ExpeditionId>=world.expeditions.iter().filter(|expedition|matches!(expedition.company,Band::Raid {raid:of,..} if of==raid)).map(|expedition|expedition.id).collect();
     // Leaving a raid is told of whoever left; it is this raid's when they were of it and it had mustered and not yet ended.
     let (from,until)=(mustered.map_or(SimTime::ZERO,|event|event.time),marches.last().and_then(|id|world.expedition(*id)).and_then(|expedition|expedition.ended).unwrap_or(world.time));
-    let left=of_kind(ChronicleName::RaidLeft).map(|kind|world.chronicle.iter().filter(|event|event.kind==kind&&event.time>=from&&event.time<=until&&event.actors.first().is_some_and(|who|came.contains(who))).collect()).unwrap_or_default();
+    let departures=chronicled.departures.partition_point(|position|world.chronicle[*position as usize].time<from);
+    let left=chronicled.departures[departures..].iter().map(|position|&world.chronicle[*position as usize]).take_while(|event|event.time<=until)
+        .filter(|event|event.actors.first().is_some_and(|who|came.contains(who))).collect();
     RaidStory {raid,boss:record.boss,call,announced,mustered,signed,came,plan,marches,left}
 }
 
