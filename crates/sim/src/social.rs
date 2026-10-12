@@ -161,7 +161,24 @@ impl World {
                         (u64::from(b.confidence.get())*u64::from(news)*freshness,b.learned,b.key)
                     },
                     |b|pinned(&b.key)||(content.facts[b.key.kind.index()].args.first()==Some(&FactType::Player)&&friend(b.key.a))).expect("overfull belief set");
-                match victim {Candidate::Held(index)=>{fame.touch(content,beliefs,beliefs[index].key);beliefs.remove(index);},Candidate::Incoming=>pending=None}
+                match victim {
+                    Candidate::Held(index)=>{
+                        fame.touch(content,beliefs,beliefs[index].key);
+                        match pending {
+                            // The eviction that makes room for the newcomer: it takes the evicted slot and
+                            // the beliefs between the two places move by one, which leaves the order removing
+                            // one and inserting the other would, without moving the rest of the memory twice.
+                            Some(retained) if beliefs.len()==limit=>{
+                                let at=beliefs.binary_search_by_key(&retained.key,|b|b.key).expect_err("incoming key is new");
+                                beliefs[index]=retained.clone();
+                                if at<=index {beliefs[at..=index].rotate_right(1);} else {beliefs[index..at].rotate_left(1);}
+                                pending=None;
+                            },
+                            _=>{beliefs.remove(index);},
+                        }
+                    },
+                    Candidate::Incoming=>pending=None,
+                }
             }
             if let Some(retained)=pending {let index=beliefs.binary_search_by_key(&retained.key,|b|b.key).expect_err("incoming key is new");beliefs.insert(index,retained.clone());}
         }
@@ -511,11 +528,13 @@ impl World {
         let msg=self.standing.messages.get(message.index()).ok_or(Failure::TargetUnavailable)?.clone();
         if msg.to!=player||msg.read||accept&&!self.players[msg.from.index()].is_alive() {return Err(Failure::TargetUnavailable);}
         let c=self.standing.commitments[msg.commitment.index()].clone();
-        let (proposal_reasons,refusal_causes)={
-            let mut view=self.observe_view_minding(player,self.players[player.index()].mind.status());
-            if view.me.alive&&view.run_end.is_none() {view.set_opportunities(self.offer_opportunities_view(&view));}
+        // What weighed against the proposal is recorded with a refusal and nowhere else. It is
+        // read from the world as it stands before the answer changes anything; the offers the
+        // person could make bear on no reply, so they are not worked out for it.
+        let refusal_evidence=(!accept).then(||{
+            let view=self.observe_view_minding(player,self.players[player.index()].mind.status());
             crate::agent::reply_evidence_view(&view,&self.content,message)
-        };
+        });
         if matches!(c.proposal,Proposal::RaidSignup {..})&&c.phase==CPhase::Open {
             if self.time>=c.window.start {return Err(Failure::TargetUnavailable);}
             if !accept {let Proposal::RaidSignup {boss}=c.proposal else {unreachable!()};self.tallies.note(crate::instrumentation::Stage::CommitmentAccepted,Some(boss),Err(crate::instrumentation::Reason::Refused));}
@@ -545,7 +564,7 @@ impl World {
             if matches!(c.proposal,Proposal::Bribe {..}) {self.bribe_refused(c.id);}
             // A raid applicant owns the request even though the shared call belongs
             // to its organizer. Refusing that request leaves the call open.
-            let mut reasons=proposal_reasons;reasons.extend(refusal_causes);
+            let (mut reasons,refusal_causes)=refusal_evidence.expect("a refusal reads its evidence");reasons.extend(refusal_causes);
             let ground=match c.proposal {Proposal::RaidSignup {boss}=>Some(self.content.bosses[boss.index()].location),Proposal::Escort {to,..}=>Some(to),Proposal::Meet {at,..}=>Some(at),_=>None};
             let event=self.record_with_evidence(Receipt::CommitmentRefused {refuser:player,proposer:msg.from,promise:c.id,ground},self.players[player.index()].body.location,reasons,None);
             self.relation_effect(msg.from,player,RelRuleName::RefusedMyProposal,event,Some(c.id));
@@ -1698,6 +1717,16 @@ mod tests {
         for aspect in 0..4 {let mut incoming=belief(1,1000,Source::Observed);incoming.key=FactKey {kind:FactKindId(1),a:32,b:aspect};w.learn(PlayerId(0),incoming);
             let first=aspect+1;assert_eq!(w.players[0].beliefs.len(),128);assert_eq!(w.players[0].beliefs.capacity(),128);assert_eq!(w.players[0].beliefs.first().unwrap().key,FactKey {kind:FactKindId(1),a:first/4,b:first%4});
             assert_eq!(w.propagation.len(),propagation+usize::try_from(aspect+1).unwrap());assert_eq!(w.chronicle.len(),events+usize::try_from(aspect+1).unwrap());
+        }
+    }
+    #[test]
+    fn a_newcomer_to_a_full_memory_lands_in_key_order_on_either_side_of_the_evicted_belief() {
+        // The weakest of four is the third; a newcomer may sort before it, onto its place or after it.
+        for (newcomer,expected) in [(0,[0,1,3,7]),(4,[1,3,4,7]),(6,[1,3,6,7]),(9,[1,3,7,9])] {
+            let mut w=fixture();std::sync::Arc::make_mut(&mut w.content).tuning.belief_limit=4;std::sync::Arc::make_mut(&mut w.content).facts[1].cap=10;
+            w.players[0].beliefs=[(1,1000),(3,1000),(5,100),(7,1000)].into_iter().map(|(a,confidence)|{let mut held=belief(1,confidence,Source::Observed);held.key=FactKey {kind:FactKindId(1),a,b:0};held}).collect();
+            let mut incoming=belief(1,1000,Source::Observed);incoming.key=FactKey {kind:FactKindId(1),a:newcomer,b:0};w.learn(PlayerId(0),incoming);
+            assert_eq!(w.players[0].beliefs.iter().map(|held|held.key.a).collect::<Vec<_>>(),expected,"newcomer {newcomer}");
         }
     }
     #[test]

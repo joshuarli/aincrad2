@@ -313,7 +313,9 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
                 .is_some_and(|player|u16::from(player.level)>=content.bosses[boss.index()].raid_min_level&&player.raid.is_none()&&player.nerve_band<4))
     } else {None};
     let mut terms = Vec::new();
-    for belief in view.beliefs.iter().filter(|belief|belief.fact.a==message.from.0) {
+    // Only deeds and luck held of the proposer weigh here.
+    let (deed,luck)=(content.runtime.fact(FactName::Deed),content.runtime.fact(FactName::Luck));
+    for belief in view.beliefs.matching(|kind,_|Some(kind)==deed||Some(kind)==luck).filter(|belief|belief.fact.a==message.from.0) {
         if Some(belief.fact.kind)==content.runtime.fact(FactName::Deed) {
             let name=a2_model::renown::name(content,message.from,[belief.clone()]);
             let weight=mul_div(i64::from(name.standing),i64::from(content.renown.proposal_weight),1000);
