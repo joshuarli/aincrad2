@@ -86,7 +86,7 @@ fn every_company_and_household_has_a_sheet_that_agrees_with_the_world_and_people
         let (guide,story)=tab_panels(html,tab);
         let companies=ties::companies(world,&saved.content);let homes=ties::households(world,&saved.content);
         let anchor=format!("{tab}/groups");
-        assert!(guide.contains(&format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">Companies and households</a></li>")));
+        assert!(guide.contains(">Bands and guilds</a>"),"the companies and households are part of the Bands and guilds destination");
         let section=story.split(&format!("<section id=\"{anchor}\" class=\"groups\">")).nth(1).expect("the groups section").split("</section>").next().unwrap();
         // The tab lists the companies still at it in its stretch and on its floor, with the most hunts first.
         let since=(tab!="floor-1").then(||saved.floors[0].time);

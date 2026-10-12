@@ -14,7 +14,7 @@ const TOLL_FROM:usize=3;
 
 impl Ctx<'_> {
     /// Who died in the stretch, in the order they died.
-    fn deaths_in(&self,scope:Scope)->Vec<(SimTime,a2_base::ids::PlayerId)> {
+    pub(super) fn deaths_in(&self,scope:Scope)->Vec<(SimTime,a2_base::ids::PlayerId)> {
         let mut dead:Vec<_>=self.saved.world.players.iter().filter_map(|player|match player.life {Life::Dead {at,..} if scope.tells(at)=>Some((at,player.id)),_=>None}).collect();
         dead.sort();dead
     }

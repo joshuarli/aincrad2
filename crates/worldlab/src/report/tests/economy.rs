@@ -36,7 +36,7 @@ fn busy()->SavedRun {
 #[test]
 fn a_world_in_which_nothing_changed_hands_has_no_economy_to_show() {
     let html=render(&fixture());
-    assert!(!html.contains("class=\"economy\"")&&!html.contains("href=\"#economy\""));
+    assert!(!html.contains("class=\"economy\"")&&!html.contains("href=\"#section-economy\""));
 }
 
 #[test]
@@ -44,7 +44,7 @@ fn the_economy_is_a_chart_of_col_by_day_and_a_line_for_every_count_with_every_fi
     let saved=busy();
     let html=render(&saved);
     let sidebar=html.split("<aside class=\"world-sidebar\">").nth(1).unwrap().split("</aside>").next().unwrap();
-    assert!(sidebar.contains("<a href=\"#economy\" data-chapter=\"economy\">Economy</a>")&&html.contains("<section id=\"economy\" class=\"economy\">"));
+    assert!(sidebar.contains("<a href=\"#section-economy\" data-chapter=\"economy\">Economy</a>")&&html.contains("<section id=\"economy\" class=\"economy\">"));
     let section=section(&html).expect("the economy section");
     assert!(unlinked(section).contains(&format!("The world began with {} col in its purses. 400 more came in and 1,000 went out for good;",grouped(saved.world.money_initial))),"{section}");
     // The chart: the col in circulation from the first day to this one, as one line with its figures in its title.
@@ -130,8 +130,8 @@ fn each_tab_has_the_economy_as_it_stood_at_its_moment() {
     saved.world=second.world.clone();saved.floors=vec![first,second];
     let html=render(&saved);
     let (lower_guide,lower_story)=tab_panels(&html,"floor-1");let (upper_guide,upper_story)=tab_panels(&html,"floor-2");
-    assert!(lower_story.contains("<section id=\"floor-1/economy\" class=\"economy\">")&&lower_guide.contains("href=\"#floor-1/economy\" data-chapter=\"floor-1/economy\""));
-    assert!(upper_story.contains("<section id=\"floor-2/economy\" class=\"economy\">")&&upper_guide.contains("href=\"#floor-2/economy\" data-chapter=\"floor-2/economy\""));
+    assert!(lower_story.contains("<section id=\"floor-1/economy\" class=\"economy\">")&&lower_guide.contains("href=\"#floor-1/section-economy\" data-chapter=\"floor-1/economy\""));
+    assert!(upper_story.contains("<section id=\"floor-2/economy\" class=\"economy\">")&&upper_guide.contains("href=\"#floor-2/section-economy\" data-chapter=\"floor-2/economy\""));
     assert!(section(lower_story).unwrap().contains("data-flow=\"sink\" data-category=\"beds\"><title>beds: 100 col ("));
     // The later tab tells only the stretch since the floor before fell: its spending is the difference, and its chart starts where that floor fell, so nothing is told a second time.
     let upper=section(upper_story).unwrap();

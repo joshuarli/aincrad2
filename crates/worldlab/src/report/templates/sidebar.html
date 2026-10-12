@@ -1,11 +1,14 @@
-{# One tab's guide: the page's sections in three short lists. #}
+{# One tab's part of the guide: the destinations it holds, in the lists they belong to. Each opens as a sheet over the front page. #}
 <nav class="chapter-nav" aria-label="History chapters">
     {% for list in lists %}
-        <h3>{{ list.title }}</h3>
+        <div class="group">{{ list.title }}</div>
         <ul>
+            {% if list.directory %}<li><a data-ref="{{ list.directory }}" data-kind="directory">People</a></li>{% endif %}
             {% for link in list.links %}
-                <li><a href="#{{ link.anchor }}" data-chapter="{{ link.anchor }}">{{ link.title }}</a></li>
+                <li><a href="#{{ link.anchor }}" data-chapter="{{ link.chapter }}">{{ link.title }}</a></li>
             {% endfor %}
         </ul>
     {% endfor %}
+    {# Each story's own address: its sheet is built from the chapter, and the front page and the stories list open it. #}
+    <ul hidden>{% for link in told %}<li><a href="#{{ link.anchor }}" data-chapter="{{ link.chapter }}">{{ link.title }}</a></li>{% endfor %}</ul>
 </nav>

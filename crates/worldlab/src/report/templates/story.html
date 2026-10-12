@@ -1,32 +1,93 @@
 {#
-  One tab's reading column: the masthead with the run's timeline, then the
-  panels and chapters in the order the guide lists them.
+  One tab's reading column. The front page is the one claim the stretch makes with what
+  supports it; everything else the tab holds is a destination the guide opens, which sits
+  here unshown until it is asked for (the script builds each one's sheet from it).
+  `view` is "page" for the whole column and "chapter" for one chapter's section.
 #}
-<header class="masthead column">
-    <h2>Aincrad</h2>
-    <p class="dek">{{ dek }}</p>
-    {# Where to start: the front page's lead and the chapters worth reading first; what the page is made from is said once and small. #}
-    <aside class="start" aria-label="{{ start.title }}">
-        {% if start.lead %}<p class="start-lead">{{ start.lead }}</p>{% endif %}
-        {% if start.reads %}<p class="start-read">{{ start.read }} {% for read in start.reads %}<a href="#{{ read.anchor }}" data-chapter="{{ read.anchor }}">{{ read.title }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>{% endif %}
-        <p class="start-note">{{ start.note }}</p>
-    </aside>
-    {{ header }}
-</header>
-<main class="column">
-    {{ before }}
-    {% for chapter in chapters %}
-        <section id="{{ chapter.anchor }}">
-            <h2>{{ chapter.title }}</h2>
-            {% if chapter.headline %}<p class="lede">{{ chapter.headline }}</p>{% endif %}
-            {% for paragraph in chapter.paragraphs %}{{ paragraph }}{% endfor %}
-            {% if chapter.rows %}
-                <table class="gazette">
-                    <thead><tr><th scope="col">Day</th><th scope="col">Where</th><th scope="col">What was told</th></tr></thead>
-                    <tbody>{% for row in chapter.rows %}<tr><th scope="row">Day {{ row.day }}</th><td>{{ row.place }}</td><td>{{ row.said }}</td></tr>{% endfor %}</tbody>
-                </table>
-            {% endif %}
-        </section>
+{% if view == "chapter" %}
+<section id="{{ chapter.anchor }}">
+    <h2>{{ chapter.title }}</h2>
+    {% if chapter.headline %}<p class="lede">{{ chapter.headline }}</p>{% endif %}
+    {% for paragraph in chapter.paragraphs %}{{ paragraph }}{% endfor %}
+    {% if chapter.rows %}
+        <table class="gazette">
+            <thead><tr><th scope="col">Day</th><th scope="col">Where</th><th scope="col">What was told</th></tr></thead>
+            <tbody>{% for row in chapter.rows %}<tr><th scope="row">Day {{ row.day }}</th><td>{{ row.place }}</td><td>{{ row.said }}</td></tr>{% endfor %}</tbody>
+        </table>
+    {% endif %}
+</section>
+{% elif view == "stories" %}
+<section id="{{ anchor }}" class="stories">
+    <h2>Stories</h2>
+    {% for story in stories %}
+        <div class="row"><a data-ref="{{ story.key }}" data-kind="record">{{ story.title }}</a>{% if story.detail is defined and story.detail %}<span class="detail">{{ story.detail }}</span>{% endif %}</div>
     {% endfor %}
-    {{ after }}
+</section>
+{% else %}
+{% set also = front.also if front.also is defined else none %}
+{% set noting = front.noting if front.noting is defined else none %}
+{% set losses = front.losses if front.losses is defined else none %}
+<main class="front">
+    <div class="kind">{{ front.kind }}</div>
+    <h1 class="display">{{ front.title }}</h1>
+    {% if front.ending is defined and front.ending %}<p class="lede">{{ front.ending }}</p>{% endif %}
+    {% if front.facts is defined and front.facts %}
+        <div class="facts">
+            {% for fact in front.facts %}<div><div class="k">{{ fact.k }}</div><div class="v">{{ fact.v }}</div></div>{% endfor %}
+        </div>
+    {% endif %}
+    {% if front.lead is defined and front.lead %}
+        <article class="lead">
+            <div class="kind">{{ front.lead.kind }}</div>
+            <h2 class="title"><a data-ref="{{ front.lead.key }}" data-kind="record">{{ front.lead.title }}</a></h2>
+            {% for paragraph in front.lead.paragraphs %}{{ paragraph }}{% endfor %}
+        </article>
+    {% endif %}
+    {% if also and also.rows %}
+        <section class="section">
+            <h2>Also told</h2>
+            {% for row in also.rows %}
+                <div class="row"><a data-ref="{{ row.key }}" data-kind="record">{{ row.title }}</a><span class="detail">{{ row.detail }}</span></div>
+            {% endfor %}
+            {% if also.more %}<a class="more" data-ref="{{ also.more.key }}" data-kind="record">{{ also.more.said }}</a>{% endif %}
+        </section>
+    {% endif %}
+    {% if noting %}
+        <section class="section">
+            <h2>Worth noting</h2>
+            {% for row in noting.rows %}
+                <div class="row dated"><span class="when">{{ row.when }}</span><span class="what">{{ row.told }}</span><span class="detail">{{ row.tag }}</span></div>
+            {% endfor %}
+            {% if noting.more %}<a class="more" data-ref="{{ noting.more.key }}" data-kind="record">{{ noting.more.said }}</a>{% endif %}
+        </section>
+    {% endif %}
+    {% if losses %}
+        <section class="section bare">
+            {% for row in losses.rows %}
+                <div class="row dated"><span class="when">{{ row.when }}</span><span class="what">{{ row.told }}</span>{% if row.tag is defined and row.tag %}<span class="detail">{{ row.tag }}</span>{% endif %}</div>
+            {% endfor %}
+            {% if losses.more %}<a class="more" data-ref="{{ losses.more.key }}" data-kind="record">{{ losses.more.said }}</a>{% endif %}
+        </section>
+    {% endif %}
+    {% if front.map is defined and front.map %}<div class="figure mapfig">{{ front.map }}</div>{% endif %}
+    {% if front.fall is defined and front.fall %}
+        <section class="section">
+            <h2>The fall</h2>
+            {% for row in front.fall %}
+                <div class="row dated"><span class="when">{{ row.when }}</span><span class="what">{{ row.told }}</span></div>
+            {% endfor %}
+        </section>
+    {% endif %}
+    {% if front.places is defined and front.places %}
+        <section class="section bare">
+            {% for place in front.places %}
+                <div class="row"><span class="name">{{ place.name }}</span><span class="detail">{{ place.creatures }}</span><span class="value">{{ place.hunts }}</span></div>
+            {% endfor %}
+            {% if front.places_more is defined and front.places_more %}<a class="more" data-ref="{{ front.places_key }}" data-kind="record">{{ front.places_more }}</a>{% endif %}
+        </section>
+    {% endif %}
+    {% if front.strip is defined and front.strip %}{{ front.strip }}{% endif %}
+    {% if front.flow is defined and front.flow %}{{ front.flow }}{% endif %}
 </main>
+<div class="destinations" hidden>{% for body in destinations %}{{ body }}{% endfor %}</div>
+{% endif %}

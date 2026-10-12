@@ -97,7 +97,7 @@ fn a_made_things_sheet_tells_its_making_and_every_change_of_hands_in_order_with_
     // The page lists it among the things with a history, and the guide links the strip.
     let strip=html.split("<section id=\"things\" class=\"works things\">").nth(1).expect("a strip of things with a history").split("</section>").next().unwrap();
     assert!(unlinked(strip).contains(&format!("<li><span class=\"day\">Day 2</span><span class=\"told\">{named}: made by {} on day 2, passed through 3 hands, tempered to +1, carried into 1 kept fight, now {}'s.</span></li>",who(0),who(3))),"{strip}");
-    assert!(strip.contains(&format!("data-ref=\"{}\"",Ref::Gear(blade).key()))&&html.contains("<a href=\"#things\" data-chapter=\"things\">Notable things</a>"));
+    assert!(strip.contains(&format!("data-ref=\"{}\"",Ref::Gear(blade).key()))&&html.contains("data-chapter=\"records\">Records</a>"),"the strip is part of the Records destination");
 }
 
 #[test]
