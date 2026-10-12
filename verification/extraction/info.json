@@ -4,50 +4,50 @@
   {
    "path": "crates/model/src/state.rs:22",
    "production": "Belief.key",
-   "reason": "FactKey -> FactRef (view.rs:242 belief.key.into()).",
-   "spec": "Info.Belief.fact",
-   "status": "modeled"
+   "reason": "FactKey -> FactRef (view.rs:242 belief.key.into()). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:22",
    "production": "Belief.value",
    "reason": "Copied.",
-   "spec": "Info.Belief.value",
+   "spec": "Aincrad.Information.Claim.value",
    "status": "modeled"
   },
   {
    "path": "crates/model/src/state.rs:22",
    "production": "Belief.confidence",
    "reason": "Projected twice: stored value as retained_confidence, and floor(stored * retrieval_share / 1000) as confidence (view.rs:171,242).",
-   "spec": "Info.Belief.retainedConfidence and Info.Belief.confidence",
+   "spec": "Aincrad.Information.Claim.confidence",
    "status": "modeled"
   },
   {
    "path": "crates/model/src/state.rs:22",
    "production": "Belief.source",
    "reason": "Source::Book(item) becomes Guide{author,item} only when the item has an author, else Observed (view.rs:240); Registry/Told map one to one.",
-   "spec": "Info.Belief.source",
+   "spec": "Aincrad.Information.Basis",
    "status": "modeled"
   },
   {
    "path": "crates/model/src/state.rs:22",
    "production": "Belief.hops",
-   "reason": "Copied.",
-   "spec": "Info.Belief.hops",
-   "status": "modeled"
+   "reason": "Copied. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:22",
    "production": "Belief.learned",
-   "reason": "Copied; last_confirmed = evidence.observed_at else learned.",
-   "spec": "Info.Belief.learned",
-   "status": "modeled"
+   "reason": "Copied; last_confirmed = evidence.observed_at else learned. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:22",
    "production": "Belief.evidence",
    "reason": "EvidenceStatus cloned whole: known_origin, observed_at, received, prior_receipts, support, repetitions, observed_remainder all cross.",
-   "spec": "Info.Belief.evidence",
+   "spec": "Aincrad.Information.Claim.root",
    "status": "modeled"
   },
   {
@@ -74,72 +74,72 @@
   {
    "path": "crates/model/src/state.rs:42",
    "production": "Relationship.to",
-   "reason": "Copied as RelationshipView.player.",
-   "spec": "Info.Relationship.player",
-   "status": "modeled"
+   "reason": "Copied as RelationshipView.player. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:42",
    "production": "Relationship.reliability",
-   "reason": "Copied.",
-   "spec": "Info.Relationship.reliability",
-   "status": "modeled"
+   "reason": "Copied. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:42",
    "production": "Relationship.routine_kept",
-   "reason": "Copied.",
-   "spec": "Info.Relationship.routineKept",
-   "status": "modeled"
+   "reason": "Copied. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:42",
    "production": "Relationship.routine_broken",
-   "reason": "Copied.",
-   "spec": "Info.Relationship.routineBroken",
-   "status": "modeled"
+   "reason": "Copied. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:42",
    "production": "Relationship.fights",
-   "reason": "Copied.",
-   "spec": "Info.Relationship.fights",
-   "status": "modeled"
+   "reason": "Copied. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:42",
    "production": "Relationship.familiarity",
-   "reason": "Copied.",
-   "spec": "Info.Relationship.familiarity",
-   "status": "modeled"
+   "reason": "Copied. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:42",
    "production": "Relationship.trust",
-   "reason": "Signed -> i16 via .get().",
-   "spec": "Info.Relationship.trust",
-   "status": "modeled"
+   "reason": "Signed -> i16 via .get(). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:42",
    "production": "Relationship.affinity",
-   "reason": "Signed -> i16 via .get().",
-   "spec": "Info.Relationship.affinity",
-   "status": "modeled"
+   "reason": "Signed -> i16 via .get(). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:42",
    "production": "Relationship.respect",
-   "reason": "Permille -> i16 with try_from(...).expect (view.rs:305).",
-   "spec": "Info.Relationship.respect",
-   "status": "modeled"
+   "reason": "Permille -> i16 with try_from(...).expect (view.rs:305). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:42",
    "production": "Relationship.friend",
-   "reason": "Copied.",
-   "spec": "Info.Relationship.friend",
-   "status": "modeled"
+   "reason": "Copied. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:42",
@@ -151,58 +151,58 @@
   {
    "path": "crates/model/src/state.rs:42",
    "production": "Relationship.memories",
-   "reason": "Memory projected by Memories::iter: kind name, event, time from the chronicle, weight = magnitude, text = kind name.",
-   "spec": "Info.Relationship.memories",
-   "status": "modeled"
+   "reason": "Memory projected by Memories::iter: kind name, event, time from the chronicle, weight = magnitude, text = kind name. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:42",
    "production": "Relationship.seen",
-   "reason": "Copied Option<Sighting>.",
-   "spec": "Info.Relationship.seen",
-   "status": "modeled"
+   "reason": "Copied Option<Sighting>. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:42",
    "production": "Relationship.dead",
-   "reason": "Copied.",
-   "spec": "Info.Relationship.dead",
-   "status": "modeled"
+   "reason": "Copied. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:42",
    "production": "Relationship.occupation",
-   "reason": "Copied.",
-   "spec": "Info.Relationship.occupation",
-   "status": "modeled"
+   "reason": "Copied. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:42",
    "production": "Relationship.presumed",
    "reason": "Borrowed slice; to_vec in into_status (view.rs:360).",
-   "spec": "Info.Relationship.presumed",
+   "spec": "Aincrad.Information.ClaimWorld.presumed",
    "status": "modeled"
   },
   {
    "path": "crates/model/src/state.rs:42",
    "production": "Relationship.answers",
    "reason": "Copied.",
-   "spec": "Info.Relationship.answers",
+   "spec": "Aincrad.Information.AnswerWorld.answers",
    "status": "modeled"
   },
   {
    "path": "crates/model/src/state.rs:62",
    "production": "Memory.kind",
-   "reason": "Name looked up in content.memory_kinds (view.rs:387).",
-   "spec": "Info.Memory.kind",
-   "status": "modeled"
+   "reason": "Name looked up in content.memory_kinds (view.rs:387). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:62",
    "production": "Memory.event",
-   "reason": "Copied EventId.",
-   "spec": "Info.Memory.event",
-   "status": "modeled"
+   "reason": "Copied EventId. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:62",
@@ -214,9 +214,9 @@
   {
    "path": "crates/model/src/state.rs:62",
    "production": "Memory.magnitude",
-   "reason": "Renamed weight.",
-   "spec": "Info.Memory.weight",
-   "status": "modeled"
+   "reason": "Renamed weight. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:62",
@@ -229,7 +229,7 @@
    "path": "crates/model/src/incident.rs:50",
    "production": "IncidentStore.held",
    "reason": "Borrowed slice in key order (view.rs:410); copied into SelfStatus.incidents by into_observation.",
-   "spec": "Info.Self.incidents",
+   "spec": "Aincrad.Information.ClaimWorld.heldIncident",
    "status": "modeled"
   },
   {
@@ -242,44 +242,44 @@
   {
    "path": "crates/model/src/view.rs:413",
    "production": "Player.impressions",
-   "reason": "Borrowed slice; a reading of a person built from the holder's own incidents.",
-   "spec": "Info.Self.impressions",
-   "status": "modeled"
+   "reason": "Borrowed slice; a reading of a person built from the holder's own incidents. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:56",
    "production": "ItemInstance.author",
-   "reason": "Read only through BeliefProjection::Borrowed.items[item].author (view.rs:240).",
-   "spec": "Info.Belief.source.guide",
-   "status": "modeled"
+   "reason": "Read only through BeliefProjection::Borrowed.items[item].author (view.rs:240). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:56",
    "production": "ItemInstance.plus",
-   "reason": "Own unique items only (view.rs:529).",
-   "spec": "Info.Self.inventory.plus",
-   "status": "modeled"
+   "reason": "Own unique items only (view.rs:529). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:56",
    "production": "ItemInstance.durability",
-   "reason": "Own unique items only.",
-   "spec": "Info.Self.inventory.durability",
-   "status": "modeled"
+   "reason": "Own unique items only. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:56",
    "production": "ItemInstance.grade",
-   "reason": "Own unique items only.",
-   "spec": "Info.Self.inventory.grade",
-   "status": "modeled"
+   "reason": "Own unique items only. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:56",
    "production": "ItemInstance.kind",
-   "reason": "Own unique items only.",
-   "spec": "Info.Self.inventory.kind",
-   "status": "modeled"
+   "reason": "Own unique items only. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:56",
@@ -424,156 +424,156 @@
   {
    "path": "crates/sim/src/observation.rs:136",
    "production": "World::observe_projection.Observation.mind",
-   "reason": "The mind handed in; the live Player.mind is taken out during a decision and a Default MindStatus is passed (world.rs:472).",
-   "spec": "Info.Observation.mind",
-   "status": "modeled"
+   "reason": "The mind handed in; the live Player.mind is taken out during a decision and a Default MindStatus is passed (world.rs:472). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:164",
    "production": "World::observe_projection.Observation.last_outcome",
-   "reason": "Player.last_outcome cloned.",
-   "spec": "Info.Observation.lastOutcome",
-   "status": "modeled"
+   "reason": "Player.last_outcome cloned. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:164",
    "production": "World::observe_projection.Observation.failures",
-   "reason": "Player.failures cloned.",
-   "spec": "Info.Observation.failures",
-   "status": "modeled"
+   "reason": "Player.failures cloned. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:164",
    "production": "World::observe_projection.Observation.battle",
-   "reason": "pending_battle filtered to this player; GameSession::observe overrides it from live_battle_request (runtime/src/lib.rs:47).",
-   "spec": "Info.Observation.battle",
-   "status": "modeled"
+   "reason": "pending_battle filtered to this player; GameSession::observe overrides it from live_battle_request (runtime/src/lib.rs:47). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:164",
    "production": "World::observe_projection.Observation.run_end",
-   "reason": "EndReason::FloorCleared/AllDead/Stalled; the FloorCleared payload is dropped.",
-   "spec": "Info.Observation.runEnd",
-   "status": "modeled"
+   "reason": "EndReason::FloorCleared/AllDead/Stalled; the FloorCleared payload is dropped. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:162",
    "production": "World::observe_projection.Observation.inbox",
-   "reason": "Unread messages only; content is always MessageContent::Proposal (the Information and Reply variants are never produced here).",
-   "spec": "Info.Observation.inbox",
-   "status": "modeled"
+   "reason": "Unread messages only; content is always MessageContent::Proposal (the Information and Reply variants are never produced here). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:163",
    "production": "World::observe_projection.Observation.commitments",
-   "reason": "Phase mapped to CommitmentState; Broken(reason) -> Broken, Void -> Cancelled; Duty::Pay folded into Give(Col); offered_items only while Proposed/Open.",
-   "spec": "Info.Observation.commitments",
-   "status": "modeled"
+   "reason": "Phase mapped to CommitmentState; Broken(reason) -> Broken, Void -> Cancelled; Duty::Pay folded into Give(Col); offered_items only while Proposed/Open. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:146",
    "production": "World::observe_projection.LocalPerception.players",
-   "reason": "attended_players (:91): relationships, party, raid, guild, commitments, unread senders are always kept; other strangers sampled by a seeded stream to the curve quota.",
-   "spec": "Info.Observation.here.players",
-   "status": "modeled"
+   "reason": "attended_players (:91): relationships, party, raid, guild, commitments, unread senders are always kept; other strangers sampled by a seeded stream to the curve quota. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:151",
    "production": "World::observe_projection.LocalPerception.routes",
-   "reason": "Edges at the location that are open and (not hidden or known); retired edges dropped.",
-   "spec": "Info.Observation.here.routes",
-   "status": "modeled"
+   "reason": "Edges at the location that are open and (not hidden or known); retired edges dropped. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:153",
    "production": "World::observe_projection.LocalPerception.barred",
-   "reason": "Shut, non-hidden edges; by = boss named by Opens::Fallen.",
-   "spec": "Info.Observation.here.barred",
-   "status": "modeled"
+   "reason": "Shut, non-hidden edges; by = boss named by Opens::Fallen. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:147",
    "production": "World::observe_projection.LocalPerception.vendors",
-   "reason": "Vendors of the location, retired dropped; cleared for a dead person and for a marked person in a town.",
-   "spec": "Info.Observation.here.vendors",
-   "status": "modeled"
+   "reason": "Vendors of the location, retired dropped; cleared for a dead person and for a marked person in a town. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:146",
    "production": "World::observe_projection.LocalPerception.crime",
-   "reason": "subjective_crime_among; private ledger entries never appear.",
-   "spec": "Info.Observation.here.crime",
-   "status": "modeled"
+   "reason": "subjective_crime_among; private ledger entries never appear. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/view.rs:73",
    "production": "AgentView::into_projection",
-   "reason": "Keeps derived perception, last_outcome, inbox, commitments, opportunities, failures, battle and the owned mind; drops map, beliefs, relationships, and (retain=false) incidents, impressions, name, inventory, skills, explored_locations, sheet traits.",
-   "spec": "Info.Frozen.projection",
-   "status": "modeled"
+   "reason": "Keeps derived perception, last_outcome, inbox, commitments, opportunities, failures, battle and the owned mind; drops map, beliefs, relationships, and (retain=false) incidents, impressions, name, inventory, skills, explored_locations, sheet traits. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/view.rs:78",
    "production": "AgentView::into_observation",
-   "reason": "retain=true: copies every Own-backed collection into the owned Observation; the only constructor of a complete external Observation.",
-   "spec": "Info.Observation",
-   "status": "modeled"
+   "reason": "retain=true: copies every Own-backed collection into the owned Observation; the only constructor of a complete external Observation. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/view.rs:50",
    "production": "AgentView::from_observation",
-   "reason": "Borrows an owned Observation; accessors read the owned slices, so duplicate keys and supplied order are preserved.",
-   "spec": "Info.AgentView.ofObservation",
-   "status": "modeled"
+   "reason": "Borrows an owned Observation; accessors read the owned slices, so duplicate keys and supplied order are preserved. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/view.rs:57",
    "production": "AgentView::borrowed",
-   "reason": "Discards projection.map/beliefs/relationships and re-sources them from Own; keeps projection.me scalars.",
-   "spec": "Info.AgentView.borrowed",
-   "status": "modeled"
+   "reason": "Discards projection.map/beliefs/relationships and re-sources them from Own; keeps projection.me scalars. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/view.rs:65",
    "production": "AgentView::borrowed_projection",
-   "reason": "Same but over a frozen projection reference with a separately supplied mind.",
-   "spec": "Info.AgentView.borrowedProjection",
-   "status": "modeled"
+   "reason": "Same but over a frozen projection reference with a separately supplied mind. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:170",
    "production": "World::observe_view_minding",
-   "reason": "borrow_projection(observe_projection(id, mind)).",
-   "spec": "Info.observeView",
-   "status": "modeled"
+   "reason": "borrow_projection(observe_projection(id, mind)). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:72",
    "production": "World::observe_state",
-   "reason": "observe_minding with the player's own mind status.",
-   "spec": "Info.observe",
-   "status": "modeled"
+   "reason": "observe_minding with the player's own mind status. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:71",
    "production": "World::observe",
-   "reason": "observe_state plus opportunities when alive and the run continues.",
-   "spec": "Info.observe",
-   "status": "modeled"
+   "reason": "observe_state plus opportunities when alive and the run continues. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:70",
    "production": "World::belief_status",
-   "reason": "A second projector of Belief that does not apply retrieval_share (confidence = stored). Used only for ActionOutcome.learned (verbs.rs:745). Disagrees with Beliefs::get.",
-   "spec": "Info.Belief.statusUnrecalled",
-   "status": "modeled"
+   "reason": "A second projector of Belief that does not apply retrieval_share (confidence = stored). Used only for ActionOutcome.learned (verbs.rs:745). Disagrees with Beliefs::get. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:364",
    "production": "World::journal",
-   "reason": "event_known(event,viewer) and not truth_diagnostic; text via event_words; reasons only for first actors; participants = all actors.",
-   "spec": "Info.journal",
-   "status": "modeled"
+   "reason": "event_known(event,viewer) and not truth_diagnostic; text via event_words; reasons only for first actors; participants = all actors. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/model/src/state.rs:66",
@@ -627,16 +627,16 @@
   {
    "path": "crates/sim/src/observation.rs:367",
    "production": "ChronicleEvent.reasons",
-   "reason": "Kept for the first actor, dropped for others; text {reasons} filled by journal_reason.",
-   "spec": "Info.Journal.reasons",
-   "status": "modeled"
+   "reason": "Kept for the first actor, dropped for others; text {reasons} filled by journal_reason. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:370",
    "production": "ChronicleEvent.actors",
-   "reason": "Cloned in full for any event the viewer knows.",
-   "spec": "Info.Journal.participants",
-   "status": "modeled"
+   "reason": "Cloned in full for any event the viewer knows. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/battle/src/perception.rs:261",
@@ -676,9 +676,9 @@
   {
    "path": "crates/battle/src/perception.rs:261",
    "production": "Fighter.morale",
-   "reason": "Others: kept visible only (:412, cleared :415).",
-   "spec": "Info.CombatView.morale",
-   "status": "modeled"
+   "reason": "Others: kept visible only (:412, cleared :415). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/battle/src/perception.rs:261",
@@ -690,51 +690,51 @@
   {
    "path": "crates/battle/src/perception.rs:261",
    "production": "Fighter.moments",
-   "reason": "SelfState.since: ticks since each remembered moment.",
-   "spec": "Info.CombatView.moments",
-   "status": "modeled"
+   "reason": "SelfState.since: ticks since each remembered moment. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/battle/src/perception.rs:261",
    "production": "Fighter.patterns",
-   "reason": "CombatView.patterns, copied (:344).",
-   "spec": "Info.CombatView.patterns",
-   "status": "modeled"
+   "reason": "CombatView.patterns, copied (:344). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/battle/src/perception.rs:261",
    "production": "Fighter.facts",
-   "reason": "CombatView.facts, copied (:342).",
-   "spec": "Info.CombatView.facts",
-   "status": "modeled"
+   "reason": "CombatView.facts, copied (:342). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/battle/src/perception.rs:261",
    "production": "Fighter.intents",
-   "reason": "CombatView.intents, only when visual (:327); clock/detail cleared when the source clock is not visible.",
-   "spec": "Info.CombatView.intents",
-   "status": "modeled"
+   "reason": "CombatView.intents, only when visual (:327); clock/detail cleared when the source clock is not visible. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/battle/src/perception.rs:261",
    "production": "Fighter.parts",
-   "reason": "SelfState.parts exact; others' injuries via the visible, unconcealed ladder.",
-   "spec": "Info.CombatView.parts",
-   "status": "modeled"
+   "reason": "SelfState.parts exact; others' injuries via the visible, unconcealed ladder. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/battle/src/perception.rs:261",
    "production": "State.tempo.tide",
-   "reason": "CombatView.tide, signed by side (:308); native only.",
-   "spec": "Info.CombatView.tide",
-   "status": "modeled"
+   "reason": "CombatView.tide, signed by side (:308); native only. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/battle/src/perception.rs:261",
    "production": "State.zones",
-   "reason": "CombatView.environment; filtered by the viewer's band when not visual (:337).",
-   "spec": "Info.CombatView.zones",
-   "status": "modeled"
+   "reason": "CombatView.environment; filtered by the viewer's band when not visual (:337). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/battle/src/perception.rs:364",
@@ -746,23 +746,23 @@
   {
    "path": "crates/battle/src/perception.rs:364",
    "production": "Perceived.species",
-   "reason": "Kept even when not visible (perception.rs:399); see F01.",
-   "spec": "Info.Perceived.species",
-   "status": "modeled"
+   "reason": "Kept even when not visible (perception.rs:399); see F01. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/battle/src/perception.rs:364",
    "production": "Perceived.side",
-   "reason": "Kept even when not visible.",
-   "spec": "Info.Perceived.side",
-   "status": "modeled"
+   "reason": "Kept even when not visible. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/battle/src/perception.rs:364",
    "production": "Perceived.threat",
-   "reason": "Computed after the not-visible clearing; persists; see F02.",
-   "spec": "Info.Perceived.threat",
-   "status": "modeled"
+   "reason": "Computed after the not-visible clearing; persists; see F02. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:15",
@@ -774,9 +774,9 @@
   {
    "path": "crates/sim/src/observation.rs:15",
    "production": "CombatView.now",
-   "reason": "tick.",
-   "spec": "Info.BattleRequest.tick",
-   "status": "modeled"
+   "reason": "tick. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:15",
@@ -802,9 +802,9 @@
   {
    "path": "crates/sim/src/observation.rs:15",
    "production": "CombatView.anatomy",
-   "reason": "Folded into BattleOptionTarget.parts/aims by part_choices (observation.rs:49).",
-   "spec": "Info.BattleOption.targets.parts",
-   "status": "modeled"
+   "reason": "Folded into BattleOptionTarget.parts/aims by part_choices (observation.rs:49). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:15",
@@ -935,51 +935,51 @@
   {
    "path": "crates/sim/src/observation.rs:15",
    "production": "SelfState.gauges",
-   "reason": "Gauges with max > 0, by name.",
-   "spec": "Info.BattleSelf.gauges",
-   "status": "modeled"
+   "reason": "Gauges with max > 0, by name. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:15",
    "production": "SelfState.statuses",
-   "reason": "Names only; stacks dropped.",
-   "spec": "Info.BattleSelf.statuses",
-   "status": "modeled"
+   "reason": "Names only; stacks dropped. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:15",
    "production": "SelfState.part_statuses",
-   "reason": "Name, part, stacks, remaining ticks.",
-   "spec": "Info.BattleSelf.partStatuses",
-   "status": "modeled"
+   "reason": "Name, part, stacks, remaining ticks. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:15",
    "production": "SelfState.parts",
-   "reason": "Non-sound parts by name and condition.",
-   "spec": "Info.BattleSelf.hurtParts",
-   "status": "modeled"
+   "reason": "Non-sound parts by name and condition. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:15",
    "production": "SelfState.morale",
-   "reason": "Lower-cased debug name.",
-   "spec": "Info.BattleSelf.morale",
-   "status": "modeled"
+   "reason": "Lower-cased debug name. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:15",
    "production": "SelfState.band",
-   "reason": "Copied.",
-   "spec": "Info.BattleSelf.band",
-   "status": "modeled"
+   "reason": "Copied. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:15",
    "production": "SelfState.orders",
-   "reason": "Side orders then scoped orders.",
-   "spec": "Info.BattleSelf.orders",
-   "status": "modeled"
+   "reason": "Side orders then scoped orders. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:15",
@@ -991,16 +991,16 @@
   {
    "path": "crates/sim/src/observation.rs:15",
    "production": "Perceived.species",
-   "reason": "Name string; also used for hurt_parts body lookup; not cleared when not visible (F01).",
-   "spec": "Info.BattleOther.kind",
-   "status": "modeled"
+   "reason": "Name string; also used for hurt_parts body lookup; not cleared when not visible (F01). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:15",
    "production": "Perceived.life",
-   "reason": "life != Active; None (unseen) reads as not out.",
-   "spec": "Info.BattleOther.out",
-   "status": "modeled"
+   "reason": "life != Active; None (unseen) reads as not out. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:15",
@@ -1012,9 +1012,9 @@
   {
    "path": "crates/sim/src/observation.rs:15",
    "production": "Perceived.postures",
-   "reason": "Lower-cased phase names.",
-   "spec": "Info.BattleOther.postures",
-   "status": "modeled"
+   "reason": "Lower-cased phase names. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:15",
@@ -1068,9 +1068,9 @@
   {
    "path": "crates/sim/src/observation.rs:15",
    "production": "Perceived.helpless",
-   "reason": "open || helpless.",
-   "spec": "Info.BattleOther.open",
-   "status": "modeled"
+   "reason": "open || helpless. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:15",
@@ -1110,37 +1110,37 @@
   {
    "path": "crates/sim/src/observation.rs:15",
    "production": "ObservedIntent.eta",
-   "reason": "eta - now, saturating.",
-   "spec": "Info.BattleIntent.landsIn",
-   "status": "modeled"
+   "reason": "eta - now, saturating. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:15",
    "production": "LegalIntent.generation",
-   "reason": "Kept per source.",
-   "spec": "Info.BattleAbilitySource.generation",
-   "status": "modeled"
+   "reason": "Kept per source. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:23",
    "production": "Perceived.id",
-   "reason": "Actor id.",
-   "spec": "Info.BattleOther.actor",
-   "status": "modeled"
+   "reason": "Actor id. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/sim/src/observation.rs:18",
    "production": "(name lookup)",
-   "reason": "party.get(actor) maps a combatant to a person only for people seats; computed regardless of visibility (F01).",
-   "spec": "Info.BattleOther.name",
-   "status": "modeled"
+   "reason": "party.get(actor) maps a combatant to a person only for people seats; computed regardless of visibility (F01). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/runtime/src/lib.rs:21",
    "production": "Slot.wake_generation",
-   "reason": "Copied into SessionOpportunity.revision for non-battle slots.",
-   "spec": "Info.Session.slot.wakeGeneration",
-   "status": "modeled"
+   "reason": "Copied into SessionOpportunity.revision for non-battle slots. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/runtime/src/lib.rs:26",
@@ -1187,16 +1187,16 @@
   {
    "path": "crates/server/src/lib.rs:358",
    "production": "Projection.observation",
-   "reason": "Retained per active actor; returned only by RealmWriter::observe after require_grant; a change publishes ProjectionRef, not the observation.",
-   "spec": "Info.Server.projection",
-   "status": "modeled"
+   "reason": "Retained per active actor; returned only by RealmWriter::observe after require_grant; a change publishes ProjectionRef, not the observation. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/server/src/lib.rs:48",
    "production": "Receipt.result",
-   "reason": "TurnReport of the principal's own command.",
-   "spec": "Info.Server.receipt.result",
-   "status": "modeled"
+   "reason": "TurnReport of the principal's own command. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/protocol/src/session.rs:63",
@@ -1208,9 +1208,9 @@
   {
    "path": "crates/server/src/lib.rs:55",
    "production": "PublicationPayload::ProjectionRef.release",
-   "reason": "Release id (build identity) is published to the principal.",
-   "spec": "Info.Server.projectionRef.release",
-   "status": "modeled"
+   "reason": "Release id (build identity) is published to the principal. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   }
  ]
 }

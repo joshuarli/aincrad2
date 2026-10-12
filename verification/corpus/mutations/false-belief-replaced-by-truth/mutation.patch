@@ -1,0 +1,11 @@
+--- a/crates/sim/src/observation.rs	2026-10-12 22:49:18.313103555 +0000
++++ b/crates/sim/src/observation.rs	2026-10-12 22:49:18.313167446 +0000
+@@ -68,7 +68,7 @@
+     }
+     fn equipment(&self,id:ItemId)->EquipmentStatus {let item=&self.items[id.index()];EquipmentStatus {item:id,kind:item.kind,plus:item.plus,durability:item.durability,grade:item.grade}}
+     pub(crate) fn belief_status(&self,b:&Belief)->BeliefStatus {let source=match b.source {Source::Observed=>BeliefSource::Observed,Source::Registry(location)=>BeliefSource::Registry {location},Source::Told(p)=>BeliefSource::Told {source:p},Source::Book(item)=>self.items[item.index()].author.map_or(BeliefSource::Observed,|author|BeliefSource::Guide {author,item})};BeliefStatus {retained_confidence:b.confidence,evidence:b.evidence.clone(),fact:b.key.into(),value:b.value,confidence:b.confidence,source,learned:b.learned,last_confirmed:b.evidence.observed_at.unwrap_or(b.learned),hops:b.hops}}
+-    pub fn observe(&self,id:PlayerId)->Observation {let mut view=self.observe_state(id);if view.me.alive&&view.run_end.is_none(){view.opportunities=self.offer_opportunities(&view);}view}
++    pub fn observe(&self,id:PlayerId)->Observation {let mut view=self.observe_state(id);if view.me.alive&&view.run_end.is_none(){view.opportunities=self.offer_opportunities(&view);}for held in &mut view.beliefs {if self.content.runtime.fact_name(held.fact.kind)==Some(FactName::BossFallen)&&(held.fact.a as usize)<self.bosses.len() {held.value=i32::from(self.bosses[held.fact.a as usize].fallen.is_some());}}view}
+     pub(crate) fn observe_state(&self,id:PlayerId)->Observation {self.observe_minding(id,self.players[id.index()].mind.status())}
+     // Departed travelers disappear from local company, but people sharing their
+     // leader's current travel can still see each other. Membership alone supplies

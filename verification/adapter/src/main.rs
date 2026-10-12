@@ -39,6 +39,9 @@ const USAGE: &str = "usage: a2-verification <command> [options]
                                            expand a corpus recipe and run every shard; exit 0 only when all finish and pass
   contracts|coverage|matrix|mutations check [--root DIR]
                                            check the registers; exit 0 only when every requirement passes
+  info --oracle PATH [--report PATH] [--mutation CASE] [--mode small-state]
+                                           paired-world information-boundary cases against the policy;
+                                           `info-coverage` checks the surface register against the sources
   conform --oracle PATH --cases PATH [--mode transition|trace|diagnostic-resync] [--workers N]
           [--max-cases N] [--max-steps N] [--timeout-ms N] [--report PATH]
                                            run state-bearing cases; exit 0 only when every case passes";
@@ -234,6 +237,14 @@ fn main() -> ExitCode {
                 Err(e) => fail(e),
             }
         }
+        "info-coverage" => ops::info::run_coverage(&root),
+        "info" => ops::info::run_info(&ops::info::Options {
+            root: root.clone(),
+            oracle: oracle.clone(),
+            report: args.report.clone(),
+            only: args.mutation.clone(),
+            small_state: args.mode.as_deref() == Some("small-state"),
+        }),
         "conform" => {
             let Some(cases) = args.cases.clone() else { return fail("conform needs --cases") };
             let mode = match args.mode.as_deref().map(conform::mode_of) {

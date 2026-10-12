@@ -18,7 +18,15 @@ path = "src/main.rs"
 
 [dependencies]
 a2-base = { path = "../../crates/base" }
+# The information domain drives the real controller surfaces: the world, the
+# deterministic decision code and the compiler that builds a world's content.
+a2-content = { path = "../../crates/content" }
+a2-protocol = { path = "../../crates/protocol" }
+a2-model = { path = "../../crates/model" }
+a2-agent = { path = "../../crates/agent" }
+a2-sim = { path = "../../crates/sim" }
 a2-battle = { path = "../../crates/battle" }
+a2-cardinal = { path = "../../crates/cardinal" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 blake3 = { version = "1.8", default-features = false }

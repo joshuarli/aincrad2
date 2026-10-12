@@ -17,6 +17,9 @@ use crate::wire::{ErrorCode, Json, ResultClass};
 
 pub mod arith;
 pub mod foundation;
+pub mod info;
+pub mod info_coverage;
+pub mod info_fields;
 pub mod synthetic_counter;
 
 /// The class an adapter reports for a panic whose message names none of the

@@ -2,7 +2,7 @@
  "domain": "info",
  "entries": [
   {
-   "coverage": "unmapped",
+   "coverage": "mapped",
    "driver": "public-api",
    "effect": "observe(actor): Observation; no mutation",
    "failures": [
@@ -10,7 +10,7 @@
    ],
    "id": "info.observe.world",
    "kind": "public-api",
-   "notes": "Owned Observation for any player; adds opportunities (storylets x view x world seed, filtered by storylet_cooldowns) when alive and run has not ended. Paired-world test: blindness_tests::assert_blind_between compares this and the borrowed view at every wake.",
+   "notes": "Owned Observation for any player; adds opportunities (storylets x view x world seed, filtered by storylet_cooldowns) when alive and run has not ended. Paired-world test: blindness_tests::assert_blind_between compares this and the borrowed view at every wake. [info lane] driven by every paired case of `a2-verification info` (serialized Observation compared per surface, per wake)",
    "path": "crates/sim/src/observation.rs:71",
    "preconditions": [
     "actor index valid"
@@ -145,7 +145,7 @@
    "failures": [],
    "id": "info.observe.agentview.intoObservation",
    "kind": "public-api",
-   "notes": "Projection with retain=true; into_projection (view.rs:73) is the dropping variant.",
+   "notes": "Projection with retain=true; into_projection (view.rs:73) is the dropping variant. [info lane] covered by the owner-crate paired tests only: the borrowed view is built privately by a2-sim",
    "path": "crates/model/src/view.rs:78",
    "preconditions": [],
    "symbol": "a2_model::view::AgentView::into_observation",
@@ -204,7 +204,7 @@
    ]
   },
   {
-   "coverage": "unmapped",
+   "coverage": "mapped",
    "driver": "public-api",
    "effect": "journal(player): Vec<JournalEntry> told through the telling pack",
    "failures": [
@@ -212,7 +212,7 @@
    ],
    "id": "info.journal",
    "kind": "public-api",
-   "notes": "event_known(event, player) selects; truth diagnostics are excluded (attribution.rs:9); reasons only for first actors. Used by worldlab and tools, not by Observation. Tests in attribution.rs (journal excludes diagnostics).",
+   "notes": "event_known(event, player) selects; truth diagnostics are excluded (attribution.rs:9); reasons only for first actors. Used by worldlab and tools, not by Observation. Tests in attribution.rs (journal excludes diagnostics). [info lane] driven by journal-reasons-cite-known-events; the cited-event filter is the I-F07 fix",
    "path": "crates/sim/src/observation.rs:364",
    "preconditions": [
     "player index valid"
@@ -249,7 +249,7 @@
    "failures": [],
    "id": "info.event_known",
    "kind": "internal",
-   "notes": "Per-kind exceptions (IncidentLearned, Lie, Stole, DateKept, Affair*). Default: actors.contains(who).",
+   "notes": "Per-kind exceptions (IncidentLearned, Lie, Stole, DateKept, Affair*). Default: actors.contains(who). [info lane] read through World::journal only (pub(crate)); the owner test blindness_tests::a_journal_reason_cites_only_events_its_reader_knows calls it directly",
    "path": "crates/sim/src/relationships.rs:16",
    "preconditions": [],
    "symbol": "a2_sim::World::event_known",
@@ -338,13 +338,13 @@
    ]
   },
   {
-   "coverage": "unmapped",
+   "coverage": "mapped",
    "driver": "public-api",
    "effect": "Observation, Content -> Turn",
    "failures": [],
    "id": "info.agent.decide",
    "kind": "public-api",
-   "notes": "Wrapper over AgentView::from_observation; the external-controller twin.",
+   "notes": "Wrapper over AgentView::from_observation; the external-controller twin. [info lane] driven by every paired case: the native decision on the owned observation is compared per wake",
    "path": "crates/agent/src/agent.rs:253",
    "preconditions": [],
    "symbol": "a2_agent::decide",
@@ -1090,13 +1090,13 @@
    ]
   },
   {
-   "coverage": "unmapped",
+   "coverage": "mapped",
    "driver": "owner-test",
    "effect": "read BossDef.phases.len() to bound the phase indices briefed",
    "failures": [],
    "id": "info.content.bosses.phases_len",
    "kind": "internal",
-   "notes": "VERDICT policy-question (F04): the hidden phase count only filters beliefs the person already holds, but a held (told) belief about a phase beyond the true count is silently dropped, so the briefing depends on a hidden count. below_hp and hp are NOT read anywhere in decision code.",
+   "notes": "VERDICT policy-question (F04): the hidden phase count only filters beliefs the person already holds, but a held (told) belief about a phase beyond the true count is silently dropped, so the briefing depends on a hidden count. below_hp and hp are NOT read anywhere in decision code. [info lane] driven by content-boss-phase-thresholds (BossDef.phases hp and below_hp halved in one world)",
    "path": "crates/agent/src/agent/briefing.rs:65",
    "preconditions": [
     "viewer has a raid (own RaidStatus.boss)"
@@ -1175,13 +1175,13 @@
    ]
   },
   {
-   "coverage": "unmapped",
+   "coverage": "mapped",
    "driver": "owner-test",
    "effect": "read BossDef.location of the guild's aim and emit Act::GuildOrder{at}",
    "failures": [],
    "id": "info.content.bosses.location.guild_aim",
    "kind": "internal",
-   "notes": "VERDICT candidate leak (F04, safety): the room location is read from content with no knows_location gate, so a marshal who has never learned the room tells members where it is. Compare routes.rs:761-764 which gates on knows_location. Reproducer: guild aim Boss(b), marshal with an empty map.",
+   "notes": "VERDICT candidate leak (F04, safety): the room location is read from content with no knows_location gate, so a marshal who has never learned the room tells members where it is. Compare routes.rs:761-764 which gates on knows_location. Reproducer: guild aim Boss(b), marshal with an empty map. [info lane] reproduced and fixed (I-F04): agent test a_marshal_does_not_muster_members_to_a_boss_room_they_do_not_know",
    "path": "crates/agent/src/agent/guild_works.rs:43",
    "preconditions": [
     "guild aim is Boss(boss)",
@@ -1413,13 +1413,13 @@
    ]
   },
   {
-   "coverage": "unmapped",
+   "coverage": "mapped",
    "driver": "owner-test",
    "effect": "scan Content.runtime.recipes_for_skill(craft) including recipes not taught (best(true)) with difficulty and materials",
    "failures": [],
    "id": "info.content.recipes.untaught",
    "kind": "internal",
-   "notes": "VERDICT candidate (F04, policy-question): experimentation chooses among every recipe of the craft by hidden identity and difficulty. Documented mechanic (agents.md); not available to an external controller (F05). Also model/craft.rs:46-50 and actions.rs:558, family.rs:26.",
+   "notes": "VERDICT candidate (F04, policy-question): experimentation chooses among every recipe of the craft by hidden identity and difficulty. Documented mechanic (agents.md); not available to an external controller (F05). Also model/craft.rs:46-50 and actions.rs:558, family.rs:26. [info lane] driven by content-recipe-the-observer-was-not-taught; reported as observed when decisions move",
    "path": "crates/agent/src/agent/craft.rs:168",
    "preconditions": [
     "career craft held, proficiency >= difficulty + work_out_margin"

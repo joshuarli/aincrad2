@@ -1,0 +1,10 @@
+{
+ "people": 8,
+ "secrets": [
+  "wallet",
+  "health",
+  "rumor",
+  "tie"
+ ],
+ "views": "the observation and the native decision at construction, before anyone acts"
+}

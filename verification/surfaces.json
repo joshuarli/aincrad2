@@ -198,7 +198,7 @@
     {
      "class": "consequence-disclosure",
      "name": "BossFallen",
-     "notes": "LEAK-CANDIDATE: an AnnounceRaid naming any boss id returns BossFallen when that boss has fallen (social.rs:728), whether or not the actor knows the boss; learn_fallen also stores a belief. See F03.",
+     "notes": "LEAK-CANDIDATE: an AnnounceRaid naming any boss id returns BossFallen when that boss has fallen (social.rs:728), whether or not the actor knows the boss; learn_fallen also stores a belief. See F03. [info lane] Reproduced (adapter case announce-raid-for-a-fallen-boss). Kept observed, both readings in the debt register I-F03: the attempt authorizes the disclosure, or INF-07 allows a refusal to name only what the actor holds.",
      "ordering": "none",
      "precision": "exact",
      "provenance": "sim/src/verbs.rs:54 apply; Player.failures -> Observation.failures; TurnReport"
@@ -206,7 +206,7 @@
     {
      "class": "consequence-disclosure",
      "name": "RouteBarred",
-     "notes": "LEAK-CANDIDATE: also returned by AnnounceRaid when the boss's floor has not opened (social.rs:731), distinguishing it from NotAllowedHere for any boss id. See F03.",
+     "notes": "LEAK-CANDIDATE: also returned by AnnounceRaid when the boss's floor has not opened (social.rs:731), distinguishing it from NotAllowedHere for any boss id. See F03. [info lane] Same decision as BossFallen (I-F03): observed, both readings recorded.",
      "ordering": "none",
      "precision": "exact",
      "provenance": "sim/src/verbs.rs:54 apply; Player.failures -> Observation.failures; TurnReport"
@@ -3774,7 +3774,7 @@
     {
      "class": "own-state",
      "name": "reasons",
-     "notes": "Only for events whose first actor is the viewer (observation.rs:367). May cite EventId pointers to causal events not themselves known to the viewer (F07).",
+     "notes": "Only for events whose first actor is the viewer (observation.rs:367). May cite EventId pointers to causal events not themselves known to the viewer (F07). [info lane] Reproduced and fixed (I-F07): an Event pointer is now shown only when the reader knows the event (World::journal). The weights and other reference kinds are unchanged.",
      "ordering": "chronicle order",
      "precision": "exact",
      "provenance": "sim/src/observation.rs:364 journal (event_known filter, truth diagnostics removed)"
@@ -3943,6 +3943,14 @@
      "class": "privileged-diagnostic",
      "name": "second",
      "notes": "Optional typed number.",
+     "ordering": "none",
+     "precision": "exact",
+     "provenance": "sim/src/receipt.rs:97-114 define_receipts; Receipt::into_payload"
+    },
+    {
+     "class": "privileged-diagnostic",
+     "name": "item_kind",
+     "notes": "Optional ItemKindId slot (ChronicleFieldSlot::ItemKind): a kind of thing, not an instance. Added to the register by the information coverage check, which found the slot unclassified.",
      "ordering": "none",
      "precision": "exact",
      "provenance": "sim/src/receipt.rs:97-114 define_receipts; Receipt::into_payload"
@@ -13174,7 +13182,7 @@
     {
      "class": "remembered-observation",
      "name": "Event._0",
-     "notes": "LEAK-CANDIDATE: chronicle EventId cause pointer. In the journal it may name an event the viewer is not a party to (see surfaces-findings F07). dense global identifier; ids and gaps disclose how many entities or events were created elsewhere (see surfaces-findings F06). Existing blindness tests do not cover it.",
+     "notes": "LEAK-CANDIDATE: chronicle EventId cause pointer. In the journal it may name an event the viewer is not a party to (see surfaces-findings F07). dense global identifier; ids and gaps disclose how many entities or events were created elsewhere (see surfaces-findings F06). Existing blindness tests do not cover it. [info lane] I-F07 fixed at the journal; the stored reasons still hold the pointer, which is the engine's own bookkeeping and never reaches a controller. Mind-plan reasons are not examined.",
      "ordering": "none",
      "precision": "exact",
      "provenance": "agent/src/agent/* reason builders; sim/src/receipt.rs:203 for stored reasons"

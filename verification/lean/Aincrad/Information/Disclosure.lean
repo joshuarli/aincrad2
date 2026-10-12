@@ -167,8 +167,11 @@ theorem false_belief_stays_false :
 /-- A holder's incident: what they hold of an act, whose root of evidence they hold it on,
 and how. An act has one true doer; no holder is shown it. -/
 inductive Basis where
+  | tookPart
   | saw
   | told (by_ : Observer)
+  | read
+  | board
   deriving DecidableEq, Repr
 
 structure Incident where
@@ -211,11 +214,20 @@ theorem presumed_independent_of_real_knowledge (w1 w2 : ClaimWorld)
 from having seen it, and it names the teller. -/
 def Incident.heldAsAct (i : Incident) : Bool :=
   match i.basis with
+  | .tookPart => true
   | .saw => true
   | .told _ => false
+  | .read => false
+  | .board => false
 
+/-- Only what the holder took part in or saw is held as the act; what was told, read or
+posted is a claim of whoever said it. -/
 theorem told_incident_is_not_the_act (doer by_ root : Nat) :
     (Incident.mk doer (.told by_) root).heldAsAct = false := rfl
+
+theorem read_and_posted_incidents_are_not_the_act (doer root : Nat) :
+    (Incident.mk doer .read root).heldAsAct = false ∧
+    (Incident.mk doer .board root).heldAsAct = false := ⟨rfl, rfl⟩
 
 /-- The number of independent pieces of evidence behind a set of claims: one for each
 distinct root, however many copies were heard. -/

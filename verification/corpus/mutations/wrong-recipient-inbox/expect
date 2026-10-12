@@ -1,0 +1,5 @@
+# A mutated engine publishes the next person's inbox to a person.
+# Detector: paired-view-differs. Command: the information-boundary paired-world run.
+detector paired-view-differs
+command info
+cases proposal-to-another
