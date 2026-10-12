@@ -8,8 +8,7 @@
     {% for row in rows %}<div class="row"><span class="nowrap">{{ row.name }}</span><span class="detail wrap">{{ row.said }}</span></div>{% endfor %}
 {% elif view == "hunters" %}
     {% for row in rows %}<div class="row"><span>{{ row.name }}</span><span class="detail">{{ row.said }}</span></div>{% endfor %}
-    {# Whoever hunted here beyond the first few is found in the guide to the floor. #}
-    {% if more %}<a class="more" data-ref="{{ guide }}" data-kind="directory">{{ more }}</a>{% endif %}
+    {{ rest(more) }}
 {% elif view == "died" %}
     {% for row in rows %}<div class="row"><span>{{ row.name }}{% if row.said %}{{ " " }}<span class="detail">{{ row.said }}</span>{% endif %}</span><span class="detail">{{ row.when }}</span></div>{% endfor %}
     {{ rest(more) }}

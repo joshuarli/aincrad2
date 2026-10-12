@@ -31,7 +31,6 @@ const ITEM_WEIGHT:u16=100;
 /// How far back an outing's sole member is looked at for what led to it, and how many of those lines are told.
 const PRIOR_DAYS:u32=14;
 const PRIOR_ROWS:usize=1;
-const PRIOR_FROM:u16=0;
 /// How long after an outing ends what happened to its people is still told as its aftermath.
 const AFTERMATH_MINUTES:u32=1440;
 pub(super) const TITLE:&str="Notable expeditions";
@@ -83,14 +82,6 @@ impl<'a> Ctx<'a> {
         let lost=!expedition.lost.is_empty();
         let ended=match self.expedition_result(id) {"won"=>"expedition-label-boss","defeated"=>"expedition-label-wiped","retreated"=>if expedition.ending==Ending::Fled {"expedition-label-fled"} else {"expedition-label-turned"},"out"=>return self.expedition_band(expedition),_ if lost=>return self.expedition_band(expedition),_=>"expedition-label-home"};
         self.say_plain("expedition-label",&[("{band}",self.expedition_band(expedition)),("{ended}",self.say_plain(ended,&[]))])
-    }
-    /// Chips for the expeditions behind some evidence that are worth opening from a line of
-    /// prose: the ones whose logs were kept, and every raid.
-    /// An outing `shown` holds is not offered again; the ones offered here are held after.
-    #[cfg(test)]
-    pub(super) fn expedition_chips(&self,evidence:&[EventId],shown:&mut BTreeSet<ExpeditionId>)->String {
-        let offered=self.offered_outings(evidence,shown);
-        self.outing_chips(&offered)
     }
     /// The outings behind some evidence that are worth a chip and that `shown` does not hold yet; they are held after.
     pub(super) fn offered_outings(&self,evidence:&[EventId],shown:&mut BTreeSet<ExpeditionId>)->Vec<ExpeditionId> {
@@ -292,7 +283,6 @@ impl<'a> Ctx<'a> {
             let begin=world.chronicle.partition_point(|event|event.time<from);
             let mut prior:Vec<&a2_sim::state::ChronicleEvent>=world.chronicle[begin..].iter().take_while(|event|event.time<expedition.started)
                 .filter(|event|event.expedition.is_none()&&event.actors.first()==Some(&expedition.leader)&&!event.actors.is_empty()).collect();
-            prior.retain(|event|content.chronicle_kinds[event.kind.index()].significance>=PRIOR_FROM);
             prior.sort_by_key(|event|(std::cmp::Reverse(content.chronicle_kinds[event.kind.index()].significance),event.id));
             // One of each kind: two of a kind say what one does.
             let mut kinds=Vec::new();

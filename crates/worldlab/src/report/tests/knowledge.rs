@@ -126,3 +126,23 @@ fn the_board_names_the_costliest_falsehood_with_what_it_cost_and_whose_word_it_w
     let sheet=sheet_in(&html,&Ref::Fact(key).key());
     assert!(sheet.contains("data-section=\"cost\"")&&unlinked(sheet).contains(&format!("First held by {victim} on day 0, from {teller}.")),"{}",unlinked(sheet));
 }
+
+/// A fact first heard over more days than the figure has room for is drawn on a wider ground, so
+/// that no bar stands outside it.
+#[test]
+fn the_days_a_fact_spread_over_are_all_inside_the_drawing_however_many_they_are() {
+    use a2_analysis::knowledge::{Hearing,Travel};
+    use a2_sim::state::FactKey;
+    let saved=fixture();let ctx=context(&saved);
+    let hearing=|day:u32,learner:u32|Hearing {registry:None,time:SimTime(day*1440),learner:PlayerId(learner),value:0,from:None,read:false,hops:0,sold:None};
+    let travel=Travel {key:FactKey {kind:a2_base::ids::FactKindId(0),a:0,b:0},tracked:true,hearings:vec![hearing(0,0),hearing(200,1),hearing(399,2)],tellings:0,sales:Vec::new(),misheard:Vec::new(),costs:Vec::new(),holders:3};
+    let drawn=ctx.hearing_days(&travel);
+    let width:i64=drawn.split("viewBox=\"0 0 ").nth(1).unwrap().split(' ').next().unwrap().parse().unwrap();
+    let mut bars=0;
+    for bar in drawn.split("<rect ").skip(1) {
+        let at=|attribute:&str|->i64 {bar.split(&format!("{attribute}=\"")).nth(1).unwrap().split('"').next().unwrap().parse().unwrap()};
+        assert!(at("x")+at("width")<=width,"a bar at {} of {} is outside the drawing of {width}",at("x"),at("width"));
+        bars+=1;
+    }
+    assert_eq!(bars,3);
+}
