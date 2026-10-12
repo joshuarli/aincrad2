@@ -185,7 +185,7 @@ def World.attach (w : World) (i : Nat) (dst : ItemOwner) (by_ : Nat) : World :=
 left its old container. -/
 def World.hasRoom (w : World) : ItemOwner → Prop
   | .player p => p < w.nPlayers ∧ (w.carried p).length < w.rules.maxCarried
-  | .group g => g < w.nGroups ∧ (w.store g).length < w.rules.maxStore
+  | .group g => g < w.nGroups ∧ (w.store g).length < w.rules.maxStore ∧ w.dissolved g = false
   | .dwelling d => d < w.nDwellings
   | .location l => l < w.nLocations
   | .destroyed => True
