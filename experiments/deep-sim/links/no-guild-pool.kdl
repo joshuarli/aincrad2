@@ -1,0 +1,5 @@
+// Does a guild's pooled knowledge matter? As shipped, members add what they learned that day to the
+// guild's pool and read it back at the hall. Here the pool holds nothing: members never offer a fact
+// and never consult, so `events.guild-fact-pooled` and `events.guild-pool-consulted` are zero. Read
+// what spreads by other channels: `propagation_hops_p50`, belief counts, route and danger knowledge.
+patch guilds { pool-capacity 0; }

@@ -297,8 +297,9 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
 fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, message: &InboxMessage, proposal: &Proposal) -> (ProposalScore,i32) {
     let edge = view.relationships.with(message.from);
     let trust = edge.as_ref().map_or(0, |r| {
-        let competence=if matches!(proposal,Proposal::Exchange {..}|Proposal::Commission {..}|Proposal::Lesson {..}) {i32::from(r.reliability[1])}else{0};
-        let promise=if matches!(proposal,Proposal::Meet {..}|Proposal::Exchange {..}|Proposal::Pay {..}|Proposal::Commission {..}|Proposal::Escort {..}|Proposal::Loan {..}|Proposal::Lesson {..}|Proposal::Outing {..}|Proposal::Spar {..}|Proposal::RaidSignup {..}) {i32::from(r.reliability[3])}else{0};
+        let reliable=content.tuning.withhold_reply_reliability==0;
+        let competence=if reliable&&matches!(proposal,Proposal::Exchange {..}|Proposal::Commission {..}|Proposal::Lesson {..}) {i32::from(r.reliability[1])}else{0};
+        let promise=if reliable&&matches!(proposal,Proposal::Meet {..}|Proposal::Exchange {..}|Proposal::Pay {..}|Proposal::Commission {..}|Proposal::Escort {..}|Proposal::Loan {..}|Proposal::Lesson {..}|Proposal::Outing {..}|Proposal::Spar {..}|Proposal::RaidSignup {..}) {i32::from(r.reliability[3])}else{0};
         i32::from(r.trust)+competence+promise
     });
     let affinity = edge.as_ref().map_or(0, |r| i32::from(r.affinity));
@@ -315,6 +316,7 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
     let mut terms = Vec::new();
     for belief in view.beliefs.iter().filter(|belief|belief.fact.a==message.from.0) {
         if Some(belief.fact.kind)==content.runtime.fact(FactName::Deed) {
+            if content.tuning.withhold_reply_deeds!=0 {continue;}
             let name=a2_model::renown::name(content,message.from,[belief.clone()]);
             let weight=mul_div(i64::from(name.standing),i64::from(content.renown.proposal_weight),1000);
             terms.push(Reason {reference:ReasonRef::Belief(belief.fact),weight:score_input(weight)});
@@ -557,6 +559,15 @@ mod tests {
         let known=score(&actor,&mut content);
         assert!(known.utility>=i32::from(content.tuning.proposal_threshold),"friendship and held kept-word claims outweigh the negative loan value");
         assert!(known.terms.iter().any(|reason|reason.reference==ReasonRef::Belief(fame.clone())&&reason.weight>0));
+        // Each link into the answer can be withheld on its own: the held name, and how reliably the lender has kept promises.
+        content.tuning.withhold_reply_deeds=1;
+        assert!(!score(&actor,&mut content).terms.iter().any(|reason|reason.reference==ReasonRef::Belief(fame.clone())),"a withheld name is not weighed");
+        content.tuning.withhold_reply_deeds=0;
+        actor.relationships.iter_mut().find(|edge|edge.player==lender).unwrap().reliability=[0,0,0,50];
+        let reliable=score(&actor,&mut content).utility;
+        content.tuning.withhold_reply_reliability=1;let unreliable=score(&actor,&mut content).utility;content.tuning.withhold_reply_reliability=0;
+        assert!(reliable>unreliable,"a kept-promise record raises the score only while it is weighed");
+        actor.relationships.iter_mut().find(|edge|edge.player==lender).unwrap().reliability=[0;4];
         assert!(!known.accept,"knowing every recipe leaves nothing to borrow a craft book for");
         actor.me.making.recipes.clear();
         assert!(score(&actor,&mut content).accept,"a readable book teaching an unknown recipe remains worth borrowing");

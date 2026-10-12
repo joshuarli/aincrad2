@@ -1,0 +1,5 @@
+// Does automatic gossip matter? As shipped, two people who talk pass on up to two facts each way, and
+// friends offer to share what they know. With `gossip-facts 0` no news is passed on unprompted; Tell,
+// paid exchange and guidebooks still work. Read `propagation_hops_p50`, `misinformation_*`, belief
+// counts and every outcome that rests on knowing a place or a boss.
+patch tuning { gossip-facts 0; }

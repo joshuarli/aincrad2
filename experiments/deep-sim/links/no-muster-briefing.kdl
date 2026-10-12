@@ -1,0 +1,7 @@
+// Does a raid's briefing at muster matter? As shipped, when a raid forms every raider is told every
+// boss pattern each other raider holds, and the surest belief for each phase is frozen as the plan the
+// whole raid fights on. Here nothing is told and no plan is frozen, so a raid goes in with no pattern
+// knowledge at all, not even its members' own: an upper bound on what the briefing is worth, not the
+// cost of one that someone misses. Read `funnel.boss-muster`, boss surprises, boss deaths and
+// attempts before a clear. `funnel.muster-briefing` is zero.
+patch tuning { withhold-muster-briefing 1; }

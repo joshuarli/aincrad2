@@ -1,0 +1,6 @@
+// Does a sender's record of keeping promises sway how they are answered? As shipped, the score of a
+// reply adds how reliable the sender has been in craft and in promises for the kinds of proposal that
+// rest on either. Here neither is added, though trust and affinity still are. Read acceptance of
+// proposals (`commitments.<kind>.<state>`), raid sign-ups and attendance, and broken promises
+// (`funnel.promise-broken`).
+patch tuning { withhold-reply-reliability 1; }

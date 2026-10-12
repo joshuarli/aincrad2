@@ -118,6 +118,15 @@ tuning {
     // How much more attack, permille, a weapon of another type must have before a person
     // takes it over one of their own type: a tier up is worth changing for, a plus is not.
     weapon-type-margin 250
+    // Experiment switches that each take one link out of the society's causal chain. Zero, as shipped,
+    // leaves the link in; one withholds it. Muster: the boss patterns raiders tell one another when a
+    // raid forms, and the plan frozen from them, so a raid goes in with no pattern knowledge at all.
+    // Combat support: a guild's standards and orders in a fight. Reply deeds and reply reliability:
+    // the names a sender holds, or how reliable they have been, in the score of a proposal's answer.
+    withhold-muster-briefing 0
+    withhold-combat-support 0
+    withhold-reply-deeds 0
+    withhold-reply-reliability 0
     // Encounter XP by signed effective enemy-level difference; permille share of the encounter reward.
     xp-danger -3 0
     xp-danger -2 0

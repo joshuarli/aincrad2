@@ -27,7 +27,7 @@ impl World {
             for &person in &members {
                 let Some(member)=self.players[person.index()].group else {continue;};
                 let guild=&self.groups[member.group.index()].guild;
-                let issuer=guild.level>=3&&guild.combat_commands.iter().any(|command|command.issuer==person&&command.expires>self.time&&match command.squad {
+                let issuer=self.content.tuning.withhold_combat_support==0&&guild.level>=3&&guild.combat_commands.iter().any(|command|command.issuer==person&&command.expires>self.time&&match command.squad {
                     None=>self.guild_power(person,GuildPower::Marshal)==Ok(member.group),
                     Some(captain)=>captain==person&&guild.squads.iter().any(|squad|squad.captain==captain),
                 });
@@ -132,6 +132,11 @@ mod tests {
         assert_eq!(absent.combatants[0].order_scope,OrderScope::Recipients);assert!(absent.combatants[0].orders.is_empty());
         world.set_guild_combat_order(PlayerId(1),GuildCombatOrder::FocusTarget).unwrap();let mut no_target=setup(&world,&party);no_target.combatants.truncate(party.len());world.prepare_guild_support(&mut no_target,&party);
         assert_eq!(no_target.combatants[1].order_scope,OrderScope::Recipients);assert!(no_target.combatants.iter().all(|actor|actor.orders.is_empty()),"absence of a foe cannot create a side-wide fallback");
+        // Withheld, the company enters with neither its standards nor its orders, and nobody is made a recipient.
+        std::sync::Arc::make_mut(&mut world.content).tuning.withhold_combat_support=1;
+        let mut bare=setup(&world,&party);world.prepare_guild_support(&mut bare,&party);
+        let shield=standard(&world,GuildStandard::ShieldWall);
+        assert!(bare.combatants.iter().all(|actor|actor.orders.is_empty()&&actor.order_scope==OrderScope::Side&&!actor.start_statuses.contains(&(shield,1))));
     }
 
     #[test]

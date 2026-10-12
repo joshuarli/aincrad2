@@ -62,6 +62,12 @@ definition!(#[derive(Default)] TuningDef {
     // One lets the fall of the highest floor's boss end the run; zero keeps the world going to
     // its day cap, to observe a settled economy.
     final_boss_ends_run: u16,
+    // Switches that take one link of the society's causal chain out, so that an experiment can
+    // measure what the link carries. Each is zero as shipped, and zero leaves the link in place;
+    // a kernel pack therefore keeps every link. One withholds the boss patterns a raid's members
+    // tell one another at muster and the plan it freezes from them; the guild's combat orders and
+    // standards from fights; deed terms or reliability from the score of a proposal's answer.
+    withhold_muster_briefing: u16, withhold_combat_support: u16, withhold_reply_deeds: u16, withhold_reply_reliability: u16,
     // The col each traveler pays for instant travel between unlocked floor hubs.
     // Zero is a kernel pack without gates.
     gate_fee: u16,

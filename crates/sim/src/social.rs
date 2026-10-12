@@ -1190,12 +1190,15 @@ impl World {
         let mut prepared=Vec::new();
         // Sharing can reinforce or contest a donor's held belief. Preserve each
         // original sender with its frozen claim before modifying any listener.
-        let patterns:Vec<(PlayerId,Belief)>=present.iter().flat_map(|p|self.players[p.index()].beliefs.iter().filter(|b|self.content.runtime.fact_name(b.key.kind)==Some(FactName::BossPattern)&&b.key.a==u32::from(boss.0)).map(move |belief|(*p,belief.clone()))).collect();
+        let briefed=self.content.tuning.withhold_muster_briefing==0;
+        let patterns:Vec<(PlayerId,Belief)>=if briefed {present.iter().flat_map(|p|self.players[p.index()].beliefs.iter().filter(|b|self.content.runtime.fact_name(b.key.kind)==Some(FactName::BossPattern)&&b.key.a==u32::from(boss.0)).map(move |belief|(*p,belief.clone()))).collect()}else{Vec::new()};
         // Every belief of a pattern goes to every other raider: one count for each telling, or one refusal when nobody held any.
-        if patterns.is_empty() {self.tallies.note(Stage::MusterBriefing,Some(boss),Err(Diagnostic::NoUsefulFact));}
-        else {self.tallies.note_amount(Stage::MusterBriefing,Some(boss),Ok(()),(patterns.len()*(present.len()-1)) as u64);}
+        if briefed {
+            if patterns.is_empty() {self.tallies.note(Stage::MusterBriefing,Some(boss),Err(Diagnostic::NoUsefulFact));}
+            else {self.tallies.note_amount(Stage::MusterBriefing,Some(boss),Ok(()),(patterns.len()*(present.len()-1)) as u64);}
+        }
         for listener in &present {for (sender,belief) in &patterns {if sender!=listener{self.tell_fact(*sender,*listener,belief.clone());}}}
-        for phase in 0..self.content.bosses[boss.index()].phases.len() {
+        for phase in 0..if briefed {self.content.bosses[boss.index()].phases.len()}else{0} {
             let best=present.iter().flat_map(|p|self.players[p.index()].beliefs.iter().filter(move |b|b.key.a==u32::from(boss.0)&&b.key.b==phase as u32+1).map(move |b|(*p,b))).filter(|(_,b)|self.content.runtime.fact_name(b.key.kind)==Some(FactName::BossPattern)).max_by_key(|(p,b)|(b.confidence,std::cmp::Reverse(*p)));
             if let Some((_,belief))=best {prepared.push((phase as u16+1,belief.value,belief.confidence));}
         }
@@ -1882,6 +1885,9 @@ mod tests {
         w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();
         for player in [PlayerId(1),PlayerId(2)] {w.propose(player,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}
         w.time=SimTime(40);let mut repeated=w.clone();
+        // Withheld, nothing is told and no plan is frozen.
+        let mut withheld=w.clone();std::sync::Arc::make_mut(&mut withheld.content).tuning.withhold_muster_briefing=1;withheld.open_commitment(CommitmentId(0));
+        assert!(withheld.raids[0].prepared.is_empty()&&withheld.players[2].beliefs.iter().all(|belief|belief.key!=key)&&withheld.tallies.boss(BossId(0),crate::instrumentation::Stage::MusterBriefing).attempts==0);
         w.open_commitment(CommitmentId(0));repeated.open_commitment(CommitmentId(0));
         assert_eq!(w.hash(),repeated.hash());assert_eq!(w.raids[0].members,vec![PlayerId(0),PlayerId(1),PlayerId(2)]);
         // Two raiders each held a claim and told it to the two others.

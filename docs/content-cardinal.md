@@ -611,11 +611,11 @@ patch curve "uncertainty-danger-by-travel-minutes" { point 90 5 }
 
 - A patch replaces the fields it names and adds those the declaration lacks. A field that
   repeats (`point`, `needs`, `group`, `stock`, `goal`, `consider`, `phase`, `drop`, `step`,
-  `xp-danger`, `rung`, ...; the list is in `crates/cardinal/src/lib.rs`) is matched by its first
+  `xp-danger`, `rung`, `standard`, ...; the list is in `crates/cardinal/src/lib.rs`) is matched by its first
   argument, and a condition's `modifier` by its `stat` and `kind`; a curve point or scale rung
   added between two others is inserted in order. A patch on a missing declaration, or one that
   matches a field ambiguously, is an error. `patch` is allowed only in an overlay. The
-  single-block categories (`tuning`, `population`, `fighting`, `fare`, `expeditions`, `bands`)
+  single-block categories (`tuning`, `population`, `fighting`, `fare`, `expeditions`, `bands`, `guilds`)
   are patched without a name.
 - An overlay may also declare new entities; it may not delete a declaration. Inside a patch, a
   line of a repeated field is taken out with `remove=#true` (`stock "Black Bread" remove=#true`);

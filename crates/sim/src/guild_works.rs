@@ -225,6 +225,9 @@ pub(crate) struct GuildBattleSupport {
         let before=world.snapshot();world.guild_provision_company(&[LEADER,MEMBER]);assert_eq!(world.snapshot(),before);
         world.players[0].body.location=LocationId(0);world.players[1].body.location=LocationId(0);
         world.join_party(LEADER,MEMBER).unwrap();
+        // A standard whose supply is nothing issues nothing, and counts nothing.
+        let mut unsupplied=world.clone();std::sync::Arc::make_mut(&mut unsupplied.content).guilds.standards[GuildStandard::Quartermaster as usize].effect=0;
+        let before=unsupplied.snapshot();unsupplied.guild_provision_company(&[LEADER,MEMBER]);assert_eq!(unsupplied.snapshot(),before);
         let report=world.apply(LEADER,a2_protocol::Turn {acts:Vec::new(),action:a2_protocol::Action::Travel {to:LocationId(1)}});
         assert_eq!(report.action_failure,None);
         assert!(world.groups[0].store.is_empty());
@@ -407,8 +410,10 @@ impl World {
         members.iter().filter_map(|&person|{
             let group=self.players[person.index()].group?.group;let state=&self.groups[group.index()].guild;
             if state.level==0||members.iter().filter(|&&other|self.players[other.index()].group.is_some_and(|held|held.group==group)).count()<2 {return None;}
-            let standards=state.standards.clone();let mut conditions:Vec<_>=standards.iter().filter_map(|standard|self.content.guilds.standards[*standard as usize].condition).collect();conditions.sort();conditions.dedup();
-            let command=if state.level>=3 {
+            // Withheld, the company enters a fight without its standards or orders; hearts still lift.
+            let withheld=self.content.tuning.withhold_combat_support!=0;
+            let standards=if withheld {Vec::new()}else{state.standards.clone()};let mut conditions:Vec<_>=standards.iter().filter_map(|standard|self.content.guilds.standards[*standard as usize].condition).collect();conditions.sort();conditions.dedup();
+            let command=if state.level>=3&&!withheld {
                 state.combat_commands.iter().filter(|command|command.expires>self.time&&members.contains(&command.issuer)&&match command.squad {
                     Some(captain)=>captain==command.issuer&&state.squads.iter().any(|squad|squad.captain==captain&&squad.members.contains(&person)),
                     None=>self.guild_power(command.issuer,GuildPower::Marshal).is_ok(),

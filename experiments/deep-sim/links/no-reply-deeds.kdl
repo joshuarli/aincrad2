@@ -1,0 +1,5 @@
+// Does what a person has heard of the sender's deeds sway how they answer a proposal? As shipped, each
+// held deed of the sender adds a term, good or bad, to the score of the reply. Here none does. Deeds are
+// still held, told and weighed everywhere else (whom to ask, whom to follow, whom to hunt). Read
+// acceptance of proposals (`commitments.<kind>.<state>`), raid sign-ups and attendance.
+patch tuning { withhold-reply-deeds 1; }
