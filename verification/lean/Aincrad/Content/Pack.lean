@@ -98,8 +98,8 @@ private def worldLead (d : ByteArray) (at_ : Nat) : Option (String × Nat) × Li
         let (len, a, b) ← string d p
         let (fmt, q) ← varint d b 32
         let (srcs, _) ← varint d q 64
-        pure [("meta_format", num fmt), ("meta_name_bytes", num len),
-          ("meta_name_blake3", JV.str (Blake3.hex (d.extract a b))), ("meta_source_count", num srcs)]
+        pure [("meta_format", JV.str (toString fmt)), ("meta_name_bytes", num len),
+          ("meta_name_blake3", JV.str (Blake3.hex (d.extract a b))), ("meta_source_count", JV.str (toString srcs))]
       (some ("retired", 0), more.getD [])
 
 /-- The battle pack opens with two fixed records of integers (an 8-bit field and five

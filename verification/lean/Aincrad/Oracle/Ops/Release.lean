@@ -113,7 +113,7 @@ private partial def jv : JV → J
 private def packJ (f : Pack.Frame) : J :=
   sortedObj [("body_bytes", num f.bodyBytes), ("extra", sortedObj (f.extra.map fun (k, v) => (k, jv v))),
     ("format", num f.format), ("header_fingerprint", optJ J.str f.fingerprint),
-    ("lead", optJ (fun (field, n) => sortedObj [("count", num n), ("field", .str field)]) f.lead),
+    ("lead", optJ (fun (field, n) => sortedObj [("count", .str (toString n)), ("field", .str field)]) f.lead),
     ("magic", .str f.magic), ("role", .str f.role.token)]
 
 private def hexOf (s : String) : String := Blake3.hex s.toUTF8

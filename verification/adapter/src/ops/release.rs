@@ -204,10 +204,10 @@ fn pack_projection(rel: &InspectedRelease, role: PayloadRole) -> Json {
                 let c = packs.content();
                 let extra = if c.retired.is_empty() {
                     vec![
-                        ("meta_format", num(c.meta.format)),
+                        ("meta_format", text(c.meta.format.to_string())),
                         ("meta_name_blake3", text(blake3_of(c.meta.name.as_bytes()))),
                         ("meta_name_bytes", num(c.meta.name.len())),
-                        ("meta_source_count", num(c.meta.sources.len())),
+                        ("meta_source_count", text(c.meta.sources.len().to_string())),
                     ]
                 } else {
                     Vec::new()
@@ -247,7 +247,7 @@ fn pack_projection(rel: &InspectedRelease, role: PayloadRole) -> Json {
         ("extra", sorted(extra)),
         ("format", num(format)),
         ("header_fingerprint", opt(header_fingerprint.map(text))),
-        ("lead", sorted(vec![("count", num(lead.1)), ("field", text(lead.0))])),
+        ("lead", sorted(vec![("count", text(lead.1.to_string())), ("field", text(lead.0))])),
         ("magic", text(magic)),
         ("role", text(role_token(role))),
     ])

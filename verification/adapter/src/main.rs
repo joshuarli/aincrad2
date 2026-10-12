@@ -44,7 +44,10 @@ const USAGE: &str = "usage: a2-verification <command> [options]
                                            `info-coverage` checks the surface register against the sources
   conform --oracle PATH --cases PATH [--mode transition|trace|diagnostic-resync] [--workers N]
           [--max-cases N] [--max-steps N] [--timeout-ms N] [--report PATH]
-                                           run state-bearing cases; exit 0 only when every case passes";
+                                           run state-bearing cases; exit 0 only when every case passes
+  release-corpus --oracle PATH [--cases RECIPES] [--root DIR]
+                                           derive the release corpus from the built release and check every
+                                           recipe on production and on the independent reader";
 
 const PROFILE: &str = "reference-v1";
 const DEFAULT_MUTATION: &str = "floor-to-truncation";
@@ -269,6 +272,7 @@ fn main() -> ExitCode {
                 Err(e) => fail(e),
             }
         }
+        "release-corpus" => release_corpus(&root, &oracle, args.cases.as_deref()),
         "" | "help" => {
             println!("{USAGE}");
             ExitCode::SUCCESS
@@ -445,4 +449,68 @@ fn smoke(root: &Path, oracle: &Path) -> ExitCode {
     }
     println!("evidence: {}", path.display());
     ExitCode::SUCCESS
+}
+
+/// Derives the release corpus from the release under test and requires every recipe's
+/// two stated answers, then runs the agreeing ones through the conformance modes.
+fn release_corpus(root: &Path, oracle: &Path, recipes: Option<&Path>) -> ExitCode {
+    let recipes_path = recipes
+        .map(Path::to_path_buf)
+        .unwrap_or_else(|| root.join("verification/corpus/releases/recipes.jsonl"));
+    let text = match std::fs::read_to_string(&recipes_path) {
+        Ok(t) => t,
+        Err(e) => return fail(format!("{}: {e}", recipes_path.display())),
+    };
+    let base = "release/shipped";
+    if let Ok(cardinal) = std::env::var("A2_CARDINAL") {
+        let dir = ops::release::evidence_root().join(base);
+        if !dir.exists() {
+            let built = std::process::Command::new(&cardinal)
+                .args(["release", "build", "content", "--out"])
+                .arg(&dir)
+                .current_dir(root)
+                .status();
+            match built {
+                Ok(s) if s.success() => {}
+                other => return fail(format!("cannot build the release under test with {cardinal}: {other:?}")),
+            }
+        }
+    }
+    let report = match ops::release_corpus::run(base, "release/corpus", &text, oracle) {
+        Ok(r) => r,
+        Err(e) => return fail(e),
+    };
+    let mut bad = 0;
+    for o in &report.outcomes {
+        if o.ok() {
+            println!("ok       {:<44} production {:<44} reader {}", o.id, o.rust, o.reader);
+        } else {
+            bad += 1;
+            println!(
+                "WRONG    {:<44} production {} (expected {}) reader {} (expected {})",
+                o.id, o.rust, o.expected_rust, o.reader, o.expected_reader
+            );
+        }
+    }
+    println!("release-corpus: {} recipes, {bad} answered otherwise than written", report.outcomes.len());
+    if bad != 0 {
+        return ExitCode::from(1);
+    }
+    let cases_path = ops::release::evidence_root().join("release/corpus.cases.jsonl");
+    if let Err(e) = std::fs::write(&cases_path, report.cases.join("\n") + "\n") {
+        return fail(format!("{}: {e}", cases_path.display()));
+    }
+    let options = conform::Options {
+        oracle: oracle.to_path_buf(),
+        cases: cases_path,
+        mode: trace::Mode::Trace,
+        workers: 4,
+        budget: trace::Budget::UNLIMITED,
+        timeout: std::time::Duration::from_millis(60_000),
+        report: None,
+    };
+    match conform::run(&options) {
+        Ok(code) => ExitCode::from(code),
+        Err(e) => fail(e),
+    }
 }

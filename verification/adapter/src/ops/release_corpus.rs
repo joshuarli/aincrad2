@@ -1,0 +1,380 @@
+//! The release corpus: recipes that derive negative and control releases from the built
+//! release under test, and the check that every one of them is answered as written.
+//!
+//! A recipe is one JSON line in `verification/corpus/releases/recipes.jsonl`:
+//!
+//! ```text
+//! {"id":"...","why":"...","contracts":["REL-05"],"ops":[...],
+//!  "rust":"applied"|"<class>","reader":"applied"|"<class>","steps":[<input>...]}
+//! ```
+//!
+//! `rust` is the class production's loader must answer for the derived directory and
+//! `reader` the class the independent reader must answer; both are written by hand, never
+//! computed. They differ where a refusal needs a pack body the reader does not decode, or
+//! where the reader's digest-bound link check meets a non-canonical pack. `steps` are
+//! inputs applied after `init` by the conformance run (only for recipes whose two answers
+//! agree).
+//!
+//! Operations (`"op"`): `append`, `truncate`, `overwrite`, `write`, `delete`, `add`,
+//! `mkdir`, `symlink`, `swap`, `replace`, `json-set`, `json-delete`, `reformat-json` and
+//! `rebind` (refresh lengths, digests, recipe digest and release identifier in the
+//! manifest from the files as they now are). The derived directory is a private copy: the
+//! base release is never modified.
+
+use std::path::{Path, PathBuf};
+
+use serde_json::Value;
+
+use crate::ops::release::{evidence_root, inspect_directory};
+
+pub struct Outcome {
+    pub id: String,
+    pub rust: String,
+    pub reader: String,
+    pub expected_rust: String,
+    pub expected_reader: String,
+}
+
+impl Outcome {
+    pub fn ok(&self) -> bool {
+        self.rust == self.expected_rust && self.reader == self.expected_reader
+    }
+}
+
+fn copy_dir(from: &Path, to: &Path) -> Result<(), String> {
+    std::fs::create_dir_all(to).map_err(|e| format!("mkdir {}: {e}", to.display()))?;
+    for entry in std::fs::read_dir(from).map_err(|e| format!("read {}: {e}", from.display()))? {
+        let entry = entry.map_err(|e| e.to_string())?;
+        std::fs::copy(entry.path(), to.join(entry.file_name()))
+            .map_err(|e| format!("copy {}: {e}", entry.path().display()))?;
+    }
+    Ok(())
+}
+
+fn unhex(s: &str) -> Result<Vec<u8>, String> {
+    if s.len() % 2 != 0 {
+        return Err(format!("odd hex length in {s:?}"));
+    }
+    (0..s.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&s[i..i + 2], 16).map_err(|e| format!("{s:?}: {e}")))
+        .collect()
+}
+
+fn str_of<'a>(op: &'a Value, key: &str) -> Result<&'a str, String> {
+    op.get(key).and_then(Value::as_str).ok_or_else(|| format!("operation needs a string `{key}`: {op}"))
+}
+
+fn uint_of(op: &Value, key: &str) -> Result<usize, String> {
+    op.get(key)
+        .and_then(Value::as_u64)
+        .map(|n| n as usize)
+        .ok_or_else(|| format!("operation needs an unsigned `{key}`: {op}"))
+}
+
+fn canonical(v: &Value) -> Result<Vec<u8>, String> {
+    a2_release::canonical_json(v).map_err(|e| e.to_string())
+}
+
+fn read_value(path: &Path) -> Result<Value, String> {
+    serde_json::from_slice(&std::fs::read(path).map_err(|e| format!("{}: {e}", path.display()))?)
+        .map_err(|e| format!("{}: {e}", path.display()))
+}
+
+fn path_mut<'a>(v: &'a mut Value, steps: &[Value]) -> Result<&'a mut Value, String> {
+    let mut cur = v;
+    for s in steps {
+        cur = match s {
+            Value::String(k) => cur.get_mut(k.as_str()).ok_or_else(|| format!("no member {k}"))?,
+            Value::Number(n) => {
+                let i = n.as_u64().ok_or("index")? as usize;
+                cur.get_mut(i).ok_or_else(|| format!("no element {i}"))?
+            }
+            other => return Err(format!("bad path step {other}")),
+        };
+    }
+    Ok(cur)
+}
+
+/// Refreshes the manifest's view of the files as they are now.
+fn rebind(dir: &Path, what: &[String]) -> Result<(), String> {
+    let has = |w: &str| what.iter().any(|x| x == w);
+    let manifest_path = dir.join("release.json");
+    let mut manifest = read_value(&manifest_path)?;
+    if has("lengths") || has("digests") {
+        let entries = manifest["core"]["entries"].as_array_mut().ok_or("manifest has no entries")?;
+        for e in entries {
+            let name = e["path"].as_str().ok_or("entry path")?.to_string();
+            let bytes = std::fs::read(dir.join(&name)).map_err(|e| format!("{name}: {e}"))?;
+            if has("lengths") {
+                e["length_decimal"] = Value::String(bytes.len().to_string());
+            }
+            if has("digests") {
+                e["blake3"] = Value::String(blake3::hash(&bytes).to_hex().to_string());
+            }
+        }
+    }
+    if has("recipe") {
+        let inputs = read_value(&dir.join("build-inputs.json"))?;
+        let digest = blake3::hash(&canonical(&inputs)?).to_hex().to_string();
+        manifest["core"]["origin"]["recipe_digest"] = Value::String(digest);
+    }
+    if has("identity") {
+        let mut h = blake3::Hasher::new();
+        h.update(b"aincrad2-release-core-v1\0");
+        h.update(&canonical(&manifest["core"])?);
+        manifest["release_id"] = Value::String(h.finalize().to_hex().to_string());
+    }
+    std::fs::write(&manifest_path, canonical(&manifest)?).map_err(|e| e.to_string())
+}
+
+fn apply(dir: &Path, op: &Value) -> Result<(), String> {
+    let name = str_of(op, "op")?;
+    let file = |key: &str| -> Result<PathBuf, String> { Ok(dir.join(str_of(op, key)?)) };
+    match name {
+        "append" => {
+            use std::io::Write;
+            let mut f = std::fs::OpenOptions::new().append(true).open(file("file")?).map_err(|e| e.to_string())?;
+            f.write_all(&unhex(str_of(op, "hex")?)?).map_err(|e| e.to_string())
+        }
+        "truncate" => {
+            let f = std::fs::OpenOptions::new().write(true).open(file("file")?).map_err(|e| e.to_string())?;
+            f.set_len(uint_of(op, "length")? as u64).map_err(|e| e.to_string())
+        }
+        "overwrite" => {
+            let p = file("file")?;
+            let mut b = std::fs::read(&p).map_err(|e| e.to_string())?;
+            let at = uint_of(op, "offset")?;
+            let patch = unhex(str_of(op, "hex")?)?;
+            b.get_mut(at..at + patch.len()).ok_or("overwrite beyond the file")?.copy_from_slice(&patch);
+            std::fs::write(&p, b).map_err(|e| e.to_string())
+        }
+        "write" => std::fs::write(file("file")?, str_of(op, "text")?).map_err(|e| e.to_string()),
+        "add" => std::fs::write(file("file")?, unhex(str_of(op, "hex")?)?).map_err(|e| e.to_string()),
+        "delete" => std::fs::remove_file(file("file")?).map_err(|e| e.to_string()),
+        "mkdir" => std::fs::create_dir(file("file")?).map_err(|e| e.to_string()),
+        "symlink" => {
+            let p = file("file")?;
+            let _ = std::fs::remove_file(&p);
+            std::os::unix::fs::symlink(str_of(op, "target")?, &p).map_err(|e| e.to_string())
+        }
+        "pad" => {
+            use std::io::Write;
+            let mut f = std::fs::OpenOptions::new().append(true).open(file("file")?).map_err(|e| e.to_string())?;
+            let byte = u8::try_from(uint_of(op, "byte")?).map_err(|e| e.to_string())?;
+            f.write_all(&vec![byte; uint_of(op, "count")?]).map_err(|e| e.to_string())
+        }
+        "root-symlink" => {
+            std::fs::remove_dir_all(dir).map_err(|e| e.to_string())?;
+            std::os::unix::fs::symlink(str_of(op, "target")?, dir).map_err(|e| e.to_string())
+        }
+        "swap" => {
+            let (a, b) = (file("a")?, file("b")?);
+            let (ab, bb) = (std::fs::read(&a).map_err(|e| e.to_string())?, std::fs::read(&b).map_err(|e| e.to_string())?);
+            std::fs::write(&a, bb).map_err(|e| e.to_string())?;
+            std::fs::write(&b, ab).map_err(|e| e.to_string())
+        }
+        "replace" => {
+            let p = file("file")?;
+            let text = String::from_utf8(std::fs::read(&p).map_err(|e| e.to_string())?).map_err(|e| e.to_string())?;
+            let find = str_of(op, "find")?;
+            if !text.contains(find) {
+                return Err(format!("{find:?} not found in {}", p.display()));
+            }
+            std::fs::write(&p, text.replacen(find, str_of(op, "with")?, 1)).map_err(|e| e.to_string())
+        }
+        "json-set" | "json-delete" => {
+            let p = file("file")?;
+            let mut v = read_value(&p)?;
+            let Some(steps) = op.get("path").and_then(Value::as_array) else {
+                return Err("operation needs a `path` array".to_string());
+            };
+            let (last, parent) = steps.split_last().ok_or("empty path")?;
+            let target = path_mut(&mut v, parent)?;
+            if name == "json-set" {
+                let value = op.get("value").cloned().ok_or("json-set needs a `value`")?;
+                match (target, last) {
+                    (Value::Object(m), Value::String(k)) => {
+                        m.insert(k.clone(), value);
+                    }
+                    (Value::Array(a), Value::Number(n)) => {
+                        let i = n.as_u64().ok_or("index")? as usize;
+                        *a.get_mut(i).ok_or("no such element")? = value;
+                    }
+                    _ => return Err("bad set path".to_string()),
+                }
+            } else {
+                match (target, last) {
+                    (Value::Object(m), Value::String(k)) => {
+                        m.remove(k).ok_or("no such member")?;
+                    }
+                    (Value::Array(a), Value::Number(n)) => {
+                        let i = n.as_u64().ok_or("index")? as usize;
+                        if i >= a.len() {
+                            return Err("no such element".to_string());
+                        }
+                        a.remove(i);
+                    }
+                    _ => return Err("bad delete path".to_string()),
+                }
+            }
+            std::fs::write(&p, canonical(&v)?).map_err(|e| e.to_string())
+        }
+        "patch" => {
+            let p = file("file")?;
+            let b = std::fs::read(&p).map_err(|e| e.to_string())?;
+            let find = str_of(op, "find")?.as_bytes();
+            let at = b.windows(find.len()).position(|w| w == find).ok_or("patch target not found")?;
+            let mut out = b[..at].to_vec();
+            out.extend_from_slice(&unhex(str_of(op, "hex")?)?);
+            out.extend_from_slice(&b[at + find.len()..]);
+            std::fs::write(&p, out).map_err(|e| e.to_string())
+        }
+        "splice" => {
+            let p = file("file")?;
+            let b = std::fs::read(&p).map_err(|e| e.to_string())?;
+            let (at, remove) = (uint_of(op, "offset")?, uint_of(op, "remove")?);
+            if at + remove > b.len() {
+                return Err("splice beyond the file".to_string());
+            }
+            let mut out = b[..at].to_vec();
+            out.extend_from_slice(&unhex(str_of(op, "hex")?)?);
+            out.extend_from_slice(&b[at + remove..]);
+            std::fs::write(&p, out).map_err(|e| e.to_string())
+        }
+        "duplicate-element" => {
+            let p = file("file")?;
+            let mut v = read_value(&p)?;
+            let steps = op.get("path").and_then(Value::as_array).ok_or("path")?;
+            let (last, parent) = steps.split_last().ok_or("empty path")?;
+            let i = last.as_u64().ok_or("index")? as usize;
+            let Value::Array(a) = path_mut(&mut v, parent)? else { return Err("not an array".to_string()) };
+            let copy = a.get(i).cloned().ok_or("no such element")?;
+            a.insert(i + 1, copy);
+            std::fs::write(&p, canonical(&v)?).map_err(|e| e.to_string())
+        }
+        "swap-elements" => {
+            let p = file("file")?;
+            let mut v = read_value(&p)?;
+            let steps = op.get("path").and_then(Value::as_array).ok_or("path")?;
+            let (i, j) = (uint_of(op, "i")?, uint_of(op, "j")?);
+            let Value::Array(a) = path_mut(&mut v, steps)? else { return Err("not an array".to_string()) };
+            a.swap(i, j);
+            std::fs::write(&p, canonical(&v)?).map_err(|e| e.to_string())
+        }
+        "reformat-json" => {
+            let p = file("file")?;
+            let v = read_value(&p)?;
+            std::fs::write(&p, serde_json::to_vec_pretty(&v).map_err(|e| e.to_string())?).map_err(|e| e.to_string())
+        }
+        "rebind" => {
+            let what: Vec<String> = op
+                .get("what")
+                .and_then(Value::as_array)
+                .ok_or("rebind needs `what`")?
+                .iter()
+                .filter_map(|x| x.as_str().map(str::to_string))
+                .collect();
+            rebind(dir, &what)
+        }
+        other => Err(format!("unknown operation {other}")),
+    }
+}
+
+/// Derives `id` under `out` from `base` by `ops`. The result is a fresh private copy.
+pub fn materialize(base: &Path, out: &Path, id: &str, ops: &[Value]) -> Result<PathBuf, String> {
+    let dir = out.join(id);
+    let _ = std::fs::remove_dir_all(&dir);
+    let _ = std::fs::remove_dir_all(dir.with_extension("moved"));
+    copy_dir(base, &dir)?;
+    for op in ops {
+        apply(&dir, op).map_err(|e| format!("{id}: {op}: {e}"))?;
+    }
+    Ok(dir)
+}
+
+/// The class of an `init` reply, from the oracle's record: `applied` or the refusal class.
+fn reply_class(line: &str) -> String {
+    match crate::wire2::parse_reply(line) {
+        Ok(crate::wire2::Reply::Record(r)) => match r.result {
+            crate::wire::ResultClass::Applied(_) => "applied".to_string(),
+            crate::wire::ResultClass::Refused(c) => c,
+            other => format!("unexpected:{}", crate::wire::encode_result(&other)),
+        },
+        Ok(crate::wire2::Reply::Error { code, .. }) => format!("protocol-error:{code}"),
+        Err(code) => format!("unparseable:{code}"),
+    }
+}
+
+pub struct Report {
+    pub outcomes: Vec<Outcome>,
+    /// Conformance cases for the recipes on which production and reader agree.
+    pub cases: Vec<String>,
+}
+
+/// Materializes every recipe, asks production and the oracle, and compares each answer
+/// with the class the recipe states.
+pub fn run(base_rel: &str, out_rel: &str, recipes: &str, oracle: &Path) -> Result<Report, String> {
+    let root = evidence_root();
+    let base = root.join(base_rel);
+    let out = root.join(out_rel);
+    std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
+    let semantics = {
+        let m = read_value(&base.join("release.json"))?;
+        m["core"]["engine_requirement"]["semantics_source_id"]
+            .as_str()
+            .ok_or("the base manifest has no semantics source id")?
+            .to_string()
+    };
+    let mut recipes_v = Vec::new();
+    for (n, line) in recipes.lines().filter(|l| !l.trim().is_empty()).enumerate() {
+        let v: Value = serde_json::from_str(&line.replace("$SEMANTICS", &semantics))
+            .map_err(|e| format!("recipe {}: {e}", n + 1))?;
+        recipes_v.push(v);
+    }
+    let mut ids = Vec::new();
+    let mut requests = Vec::new();
+    let mut rust = Vec::new();
+    for r in &recipes_v {
+        let id = str_of(r, "id")?.to_string();
+        let ops = r.get("ops").and_then(Value::as_array).ok_or_else(|| format!("{id}: no ops"))?;
+        let dir = materialize(&base, &out, &id, ops)?;
+        rust.push(match inspect_directory(&dir) {
+            Ok(_) => "applied".to_string(),
+            Err(class) => class,
+        });
+        requests.push(format!(
+            "{{\"v\":2,\"kind\":\"init\",\"id\":\"{id}\",\"profile\":\"reference-v1\",\"domain\":\"release\",\"params\":{{\"release\":\"{out_rel}/{id}\",\"schema\":\"release.params/1\"}}}}"
+        ));
+        ids.push(id);
+    }
+    let (replies, _) = crate::oracle::exchange(oracle, &requests)?;
+    if replies.len() != requests.len() {
+        return Err(format!("the oracle answered {} of {} requests", replies.len(), requests.len()));
+    }
+    let mut outcomes = Vec::new();
+    let mut cases = Vec::new();
+    for (i, r) in recipes_v.iter().enumerate() {
+        let exp_rust = str_of(r, "rust")?.to_string();
+        let exp_reader = str_of(r, "reader")?.to_string();
+        let reader = reply_class(&replies[i]);
+        let o = Outcome { id: ids[i].clone(), rust: rust[i].clone(), reader, expected_rust: exp_rust, expected_reader: exp_reader };
+        if o.ok() && o.rust == o.reader {
+            let steps = r.get("steps").cloned().unwrap_or(Value::Array(Vec::new()));
+            let steps: Vec<Value> = steps
+                .as_array()
+                .ok_or("steps")?
+                .iter()
+                .map(|s| serde_json::json!({"input": s, "random": []}))
+                .collect();
+            let params = serde_json::json!({"release": format!("{out_rel}/{}", ids[i]), "schema": "release.params/1"});
+            cases.push(format!(
+                "{{\"id\":\"rel-{}\",\"profile\":\"reference-v1\",\"domain\":\"release\",\"params\":{params},\"steps\":{}}}",
+                ids[i],
+                Value::Array(steps)
+            ));
+        }
+        outcomes.push(o);
+    }
+    Ok(Report { outcomes, cases })
+}
