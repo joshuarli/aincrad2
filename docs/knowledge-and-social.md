@@ -382,6 +382,32 @@ promises kept since), `stood-by-me` (two first-hand acts of saving, keeping word
 the holder), `ill-spoken-of` (two told incidents of harm from two different roots), and
 `borne-out` (holding `ill-spoken-of`, then a first-hand incident of harm).
 
+### Other minds: what is presumed and how each has answered
+
+Two small stores sit on each relationship and are seen through `RelationshipStatus` by every
+controller ([protocol.md](protocol.md)). Nothing reads them to decide yet; they are written
+always.
+
+- **Presumed.** A ring of at most `presumed-limit` (4; 0 presumes nothing) entries per
+  relationship: a fact with the value the holder last knew the other to have it, or an act by its
+  identity (kind, doer, target, day), and when. It is written only when the holder told them
+  (a `Tell`, a tavern conversation, a kept sale of a fact, a bar rumour or word at the counter);
+  they told the holder; both were direct witnesses of the same event and the other was among the
+  holder's attended people there; or both were present at a raid's briefing at muster. The same
+  thing again replaces its entry; over the limit the oldest goes, ties by key. Of what was said
+  and what was heard in the same minute, what the other said stands. Nothing is kept of a person
+  the holder has no relationship with, and no rule corrects a presumption except what the holder
+  later sees or hears. Witnessing writes acts only, so it needs an incident kind for the event
+  and is off with `incident-limit 0`.
+- **Answers.** Per relationship and per class of proposal, saturating counts of accepted,
+  refused and left unanswered, as the proposer saw them: counted when the recipient replies, or
+  when the window closes on a proposal nobody answered, and for a proposer who is alive and has
+  a relationship with the recipient. A reply to a proposer who is gone counts for nothing. The
+  class is `Proposal::class()`: commercial (exchange, commission, pay, bribe, guild backing),
+  practical (meet, escort, loan, raid sign-up, tenancy, meal), social (friend, membership, party
+  invitation, the romantic proposals, reconcile, outing, spar, duel, guild pact and merger),
+  information (lesson, apprenticeship) and command (guild attack order, guild order).
+
 ## 4. Gossip
 
 Tavern gossip passes `gossip-facts` facts each way per conversation, and friends make
