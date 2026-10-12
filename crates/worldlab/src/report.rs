@@ -175,7 +175,7 @@ fn rich_in(ctx:&Ctx,text:&str,chapter_link:&dyn Fn(usize)->Option<String>)->Stri
     for part in text.split('\0') {
         if token {
             if let Some(event)=part.strip_prefix('V') {
-                let digest=ctx.motive().digest(ctx.event(a2_base::ids::EventId(event.parse().expect("a motive token carries an event ID"))));
+                let digest=ctx.digest(ctx.event(a2_base::ids::EventId(event.parse().expect("a motive token carries an event ID"))));
                 // Its first word on why: what drove them, or else what began it.
                 if let Some(line) = digest.speaks().then(||digest.lines.iter().find(|line|line.slot==a2_analysis::motive::Slot::Want).or(digest.lines.first())).flatten() {out.push_str(&ctx.told(&line.told.text,&line.told.mentions));}
             } else if let Some(event)=part.strip_prefix('Y') {

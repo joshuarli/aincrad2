@@ -216,11 +216,18 @@ impl<'a> Ctx<'a> {
         };
         self.assets.render("reasons.html",context! {sentence=>html(sentence),figures})
     }
+    /// The motive digest of an event, read once however many surfaces tell it.
+    pub(super) fn digest(&self,event:&a2_sim::state::ChronicleEvent)->std::rc::Rc<a2_analysis::motive::Digest> {
+        if let Some(known)=self.digests.borrow().get(&event.id) {return known.clone();}
+        let digest=std::rc::Rc::new(self.motive().digest(event));
+        self.digests.borrow_mut().insert(event.id,digest.clone());
+        digest
+    }
     /// Whether the digest of an event has anything to say, which is what makes a row worth a why link.
     pub(super) fn speaks(&self,event:EventId)->bool {
         if let Some(known)=self.speaks.borrow().get(&event) {return *known;}
         let told=self.event(event);
-        let speaks=!told.actors.is_empty()&&self.motive().digest(told).speaks();
+        let speaks=!told.actors.is_empty()&&self.digest(told).speaks();
         self.speaks.borrow_mut().insert(event,speaks);
         speaks
     }
@@ -307,7 +314,7 @@ impl<'a> Ctx<'a> {
     pub(super) fn why_mention(&self,event:EventId)->String {
         if let Some(why)=self.why_ref(event) {return self.mention(why);}
         if !self.speaks(event) {return String::new();}
-        let digest=self.motive().digest(self.event(event));
+        let digest=self.digest(self.event(event));
         digest.lines.iter().find(|line|line.slot==a2_analysis::motive::Slot::Want).map_or_else(String::new,|line|self.assets.render_inline("inline-why.html",&[("said",&self.told(&line.told.text,&line.told.mentions))]))
     }
     /// The key a drawing's mark opens for an event's why, where it has one.
@@ -335,7 +342,7 @@ impl<'a> Ctx<'a> {
         let decided=is_decision(&saved.content,event);
         let decision=if decided {self.decisions.behind(&saved.content,event)} else {None};
         let motive=self.motive();
-        let digest=motive.digest(event);
+        let digest=self.digest(event);
         let came=motive.came_about(event);
         // The tooltip is the digest's first word on why: what drove them, or else what began it.
         let tip=digest.lines.iter().find(|line|line.slot==a2_analysis::motive::Slot::Want).or(digest.lines.first()).map_or_else(String::new,|line|line.told.text.clone());
@@ -419,7 +426,7 @@ impl<'a> Ctx<'a> {
             (None,None)=>self.say_plain("why-row-they-had-not-left-since",&[("{place}",(place).to_string())]),
         };
         if let Some((_,taken))=story.pursuing.filter(|(_,taken)|self.speaks(*taken)) {
-            let digest=self.motive().digest(self.event(taken));
+            let digest=self.digest(self.event(taken));
             if let Some(line)=digest.lines.iter().find(|line|line.slot==a2_analysis::motive::Slot::Want).or(digest.lines.first()) {
                 write!(there," {}",self.told(&line.told.text,&line.told.mentions)).expect("string write");
                 if let Some(why)=self.why_ref(taken) {write!(there," {}",self.mention(why)).expect("string write");}

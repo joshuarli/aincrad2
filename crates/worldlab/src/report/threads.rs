@@ -623,14 +623,24 @@ pub(super) fn gazette(tab:&Tab,claimed:&Claimed)->Option<Chapter> {
     let mut times=vec![0usize;content.chronicle_kinds.len()];
     for recorded in &world.chronicle {times[recorded.kind.index()]+=1;}
     let everyday=|kind:a2_base::ids::ChronicleKindId|times[kind.index()]>EVERYDAY_TIMES_A_PERSON*world.players.len()&&world.telling.stakes(kind)==0;
+    // What can be news, newest first: what the rest of the pass leaves out for what it is, and not for having happened before.
+    let may_be_news:Vec<usize>=world.chronicle.iter().enumerate().rev().take_while(|(_,recorded)|recorded.time.day()>=from)
+        .filter(|(_,recorded)|tab.tells(recorded.time)&&content.locations[recorded.location.index()].kind==LocationKind::Town&&!everyday(recorded.kind)&&!NOT_NEWS.contains(&content.chronicle_kinds[recorded.kind.index()].name.as_str()))
+        .map(|(at,_)|at).collect();
+    // Whether the same thing happened to the same people before is asked of the kinds that can be news only, which are few of the chronicle.
+    let mut asked=vec![false;content.chronicle_kinds.len()];
+    let mut candidate=vec![false;world.chronicle.len()];
+    for at in &may_be_news {asked[world.chronicle[*at].kind.index()]=true;candidate[*at]=true;}
     let mut told_before=HashSet::<(a2_base::ids::ChronicleKindId,Vec<PlayerId>)>::new();
     let mut repeats=vec![false;world.chronicle.len()];
-    for (at,recorded) in world.chronicle.iter().enumerate() {
+    for (at,recorded) in world.chronicle.iter().enumerate().filter(|(_,recorded)|asked[recorded.kind.index()]) {
         let mut who=recorded.actors.clone();who.sort_unstable();
-        repeats[at]=!told_before.insert((recorded.kind,who));
+        let first=told_before.insert((recorded.kind,who));
+        repeats[at]=candidate[at]&&!first;
     }
-    for (at,recorded) in world.chronicle.iter().enumerate().rev().take_while(|(_,recorded)|recorded.time.day()>=from) {
-        if !tab.tells(recorded.time)||content.locations[recorded.location.index()].kind!=LocationKind::Town||repeats[at]||everyday(recorded.kind)||NOT_NEWS.contains(&content.chronicle_kinds[recorded.kind.index()].name.as_str()) {continue;}
+    for at in may_be_news {
+        let recorded=&world.chronicle[at];
+        if repeats[at] {continue;}
         let rule=&tab.told.rules.kinds[recorded.kind.index()];
         if rule.bookkeeping||matches!(rule.role,Role::Aftermath)||claimed.events.contains(&recorded.id) {continue;}
         let worth=reckoning.parts(at).total();
