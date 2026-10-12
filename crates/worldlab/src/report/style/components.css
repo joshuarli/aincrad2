@@ -44,7 +44,6 @@
     vertical-align: .08em;
 }
 .ref[data-rank] { font-weight: 600; }
-.ref[data-rank]::before { box-shadow: 0 0 0 .14em color-mix(in srgb, var(--dot) 30%, transparent); }
 .ref[data-medal] { --dot: var(--medal); }
 .ref[data-medal]::before {
     content: attr(data-rank);
@@ -57,12 +56,11 @@
     color: var(--ink);
     font: 600 var(--t-small) / 1 var(--serif);
     vertical-align: .12em;
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--medal) 24%, transparent);
 }
 /* The dead, wherever they are named: a hollow dot, quieter ink and a dagger after the
    name. A drawing's hollow dot says the same of them. */
 .ref[data-gone] { color: var(--muted); font-weight: inherit; }
-.ref[data-gone]:not([data-medal])::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--dot); }
+.ref[data-gone]:not([data-medal])::before { background: radial-gradient(circle, var(--surface) 0 38%, var(--dot) 44%); }
 .ref[data-gone]::after { content: "\2020"; margin-left: var(--s1); color: var(--bad); font-size: .8em; vertical-align: .25em; }
 .modal[data-gone] .modal-title h2, .sheet[data-gone] .title { color: var(--muted); }
 .modal[data-gone] .modal-title h2::after, .sheet[data-gone] .title::after { content: " \2020"; color: var(--bad); }
@@ -368,7 +366,6 @@
     background: var(--medal-disc);
     color: var(--ink);
     font: 600 var(--text-lg) / 1 var(--font-serif);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--medal) 25%, transparent);
 }
 .modal[data-medal] .modal-title .label { color: var(--muted); }
 .modal[data-medal] .modal-title h2 { font-size: var(--text-xl); }
