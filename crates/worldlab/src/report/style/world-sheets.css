@@ -83,3 +83,7 @@ a.more > .ic { display: none; }
 /* What a folded term says of itself, under its name, in the small size. */
 .folded .fold-tip { font-size: var(--t-small); }
 .effects { gap: var(--s1); }
+/* A sheet of a creature, boss, weapon family or thing is one width, as every sheet is. */
+.modal:is([data-kind="monster"], [data-kind="boss"], [data-kind="item"], [data-kind="gear"]):not([data-size]) { width: min(880px, 100%); }
+/* A march is named in the sheet's ink: how it ended is the right-hand words, not its color. */
+[data-section="came"] .ref[data-kind="group"] { color: inherit; }
