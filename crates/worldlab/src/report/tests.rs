@@ -2472,6 +2472,19 @@ fn replayed_karma_of_a_saved_run_matches_the_world_wherever_it_claims_to_be_exac
 }
 
 #[test]
+fn nothing_told_of_a_person_calls_them_dead() {
+    // A person who has fallen is told by the name and the day; the words alive and dead are not for people.
+    let saved=fixture();let telling=&saved.world.telling;
+    let last_reader=saved.content.chronicle_kinds.iter().find(|kind|kind.name=="last-reader-died").expect("the kind exists").id;
+    let sentence=telling.sentence(last_reader).expect("the kind is told");
+    assert!(!sentence.contains("dead"),"{sentence}");
+    for name in ["things-rests-dead","things-lot-held-dead"] {
+        let text=&telling.template(name).unwrap_or_else(||panic!("{name} is told")).text;
+        assert!(!text.contains("dead"),"{name}: {text}");
+    }
+}
+
+#[test]
 fn a_judgment_marks_the_karma_course_and_is_said_when_pointed_at() {
     use a2_content::ChronicleConsequence;
     let mut saved=fixture();let id=PlayerId(0);
