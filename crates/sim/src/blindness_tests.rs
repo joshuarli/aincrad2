@@ -243,3 +243,31 @@ fn that_a_hearer_later_saw_a_told_incident_to_be_false_is_unknown_to_its_teller_
         assert_eq!(found_wrong(world),1,"the hearer found the teller wrong, in an event that names the teller");
     });
 }
+
+/// A raid call the observer knows of and stands in sight of its caller's company for: whoever else
+/// has put their name to it is the caller's and the signers' to know, not the observer's.
+#[test]
+fn who_else_signed_to_a_call_is_unknown_to_someone_who_only_knows_of_it() {
+    use crate::state::{Duty,OStatus,Obligation};
+    let observer=PlayerId(2);
+    let mut world=town_world();
+    let town=world.players[0].body.location;let boss=world.content.bosses[0].id;
+    for person in &mut world.players {person.body.level=30;}
+    world.join_party(PlayerId(0),PlayerId(3)).unwrap();
+    let window=a2_protocol::Window {start:a2_base::SimTime(600),end:a2_base::SimTime(900)};
+    world.announce_raid(PlayerId(0),boss,town,window).unwrap();
+    for (name,value) in [(a2_content::runtime::FactName::RaidMeeting,600),(a2_content::runtime::FactName::RaidMeetingLocation,i32::from(town.0))] {
+        let kind=world.content.runtime.fact(name).unwrap();
+        world.learn(observer,crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::FactKey {kind,a:u32::from(boss.0),b:0},value,confidence:a2_base::Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false});
+    }
+    let call=world.standing.commitments.iter().position(|held|matches!(held.proposal,a2_protocol::Proposal::RaidSignup {..})).expect("the call is a commitment");
+    let seen=world.observe(observer);
+    assert!(seen.here.players.iter().any(|person|person.player==PlayerId(0)&&person.party.is_some()),"the caller is seen with company");
+    assert!(seen.commitments.is_empty(),"the observer holds no part of the call");
+    assert_blind(world,observer,3,|world|{
+        for signer in [PlayerId(5),PlayerId(6)] {
+            world.standing.commitments[call].obligations.push(Obligation {who:signer,duty:Duty::BePresent,status:OStatus::Pending});
+            let id=world.standing.commitments[call].id;world.players[signer.index()].standing.commitments.push(id);
+        }
+    });
+}

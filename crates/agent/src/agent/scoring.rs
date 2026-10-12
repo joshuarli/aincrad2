@@ -31,6 +31,7 @@ pub fn input(view: &Deliberation, content: &Content, name: Input, argument: Opti
         Input::KnownZoneInformationGain => hunting_zone(view, content, false).map_or(0, |location| information_gain(view, content, location)),
         Input::RaidLevelGap => i32::from(raid_level_asked(view, content).saturating_sub(u16::from(view.me.level))),
         Input::RaidLevelReady => if u16::from(view.me.level) >= raid_level_asked(view, content) { 1000 } else { 0 },
+        Input::RaidRosterSeen => roster::seen(view, content),
         Input::FormedRaidMember => if view.me.raid.is_some() { 1000 } else { 0 },
         Input::GuildRaidResolve => cohesion::raid_resolve(view,content),
         Input::UpgradeMaterialDeficit => i32::try_from(upgrade_deficit(view, content)).expect("material deficit fits input"),

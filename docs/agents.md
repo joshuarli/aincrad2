@@ -354,6 +354,16 @@ Subjective-risk rules the inputs share:
 - `friend-to-accompany` selects an actual friend and has no stranger fallback; party recruitment can select
   local players.
 
+The roster input, `raid-roster-seen`, is how many signers a person can see for a raid call they know of, and
+only what their own view shows. For a call they have signed to, it is the pending attendances on that
+commitment other than their own and the caller's. For one they would answer, it is the people seen where they
+stand in the caller's party or guild who meet the boss's level ask and are in no raid, and nothing when the
+caller is not in sight. A signer who is neither is not counted, so the count does not move with who signed out
+of sight. The curve `raid-roster-gathered` is authored in `tuning.kdl` and is zero at none; it shapes the
+`raid-roster-gathered` consideration on `join-raid` and is added to the keep score of a held sign-up
+(below). `withhold-roster 1` turns the input off for both. The funnel row `roster-weighed` counts, per boss,
+the weighings where the term was not zero, passed when the term decided the choice.
+
 ## 8. Intentions
 
 An intention as the mind holds it (`IntentionStatus`) names the goal slot it serves and the method; holds the
@@ -546,6 +556,8 @@ has not opened, and after that the obligation lapses and is broken at the deadli
 with a lucrative alternative and weak ties will flake; a loyal one with friends in the party shows up even when
 it is costly. Withdrawing early is a cheaper failure (smaller trust penalty), which agents prefer when they see
 the conflict early. Counterparties' rules are in [knowledge-and-social.md §7](knowledge-and-social.md#7-relationships).
+A held raid sign-up adds the roster term (`raid-roster-gathered` at the signers its commitment shows) to
+`keep_score`, so a person who sees others signed keeps their name on the call more firmly.
 A group member weighs leaving against the same terms plus `method-margin` and, for a raid heading to its boss,
 the Clear Boss priority. Weights: `obligation-*` in `tuning.kdl`.
 

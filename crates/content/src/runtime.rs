@@ -91,6 +91,7 @@ names!(CurveName {
     PolicyTalkBySociability => "policy-talk-by-sociability",
     ProposalCommercialByGreed => "proposal-commercial-by-greed",
     ProposalExchangeSurplus => "proposal-exchange-surplus",
+    RaidRosterGathered => "raid-roster-gathered",
     ReadinessMet => "readiness-met",
     ReadinessNeeded => "readiness-needed",
     RiskAcceptance => "risk-acceptance",
@@ -423,6 +424,7 @@ names!(Input {
     Proficiency => "proficiency",
     RaidLevelGap => "raid-level-gap",
     RaidLevelReady => "raid-level-ready",
+    RaidRosterSeen => "raid-roster-seen",
     RecruitmentFrontierInformationGain => "recruitment-frontier-information-gain",
     SlotSwitchCost => "slot-switch-cost",
     StalkingGroundKnown => "stalking-ground-known",
@@ -1264,6 +1266,8 @@ impl Content {
         for name in &[ChronicleName::Abandoned, ChronicleName::BossAttempt, ChronicleName::BossCleared, ChronicleName::BossRetreat, ChronicleName::BossSurprise, ChronicleName::Buy, ChronicleName::CareerChange, ChronicleName::ClearMissed, ChronicleName::CommitmentBroken, ChronicleName::CommitmentKept, ChronicleName::CommitmentProposed, ChronicleName::CommitmentRefused, ChronicleName::CommitmentVoid, ChronicleName::CommitmentWithdrawn, ChronicleName::Convalesced, ChronicleName::Conversation, ChronicleName::Death, ChronicleName::Discovery, ChronicleName::Explore, ChronicleName::FactLearned, ChronicleName::FactSold, ChronicleName::FairTrade, ChronicleName::Flight, ChronicleName::FriendAdded, ChronicleName::FriendlyFire, ChronicleName::GoalAbandoned, ChronicleName::GoalAchieved, ChronicleName::GoalAdopted, ChronicleName::GuideCopied, ChronicleName::GuideRead, ChronicleName::GuideSold, ChronicleName::GuideWritten, ChronicleName::Hunt, ChronicleName::HuntEpisode, ChronicleName::IntentionChange, ChronicleName::ItemTransferred, ChronicleName::LastAttack, ChronicleName::LastingInjury, ChronicleName::Lie, ChronicleName::LootAfterDeath, ChronicleName::LootClaim, ChronicleName::Mercy, ChronicleName::MisinformationAttributionUnknown, ChronicleName::MisinformationHarm, ChronicleName::Misinformed, ChronicleName::NearDeath, ChronicleName::NpcUpgrade, ChronicleName::PartyFormed, ChronicleName::PartyHunt, ChronicleName::PartyLeft, ChronicleName::ProstheticLost, ChronicleName::ProstheticMade, ChronicleName::QuestCompleted, ChronicleName::QuestTaken, ChronicleName::RaidAnnounced, ChronicleName::RaidFormed, ChronicleName::RaidLeft, ChronicleName::Repair, ChronicleName::Rest, ChronicleName::Retreated, ChronicleName::RunEnded, ChronicleName::Saved, ChronicleName::Sell, ChronicleName::StoryletOffer, ChronicleName::Surrender, ChronicleName::TraitDrift, ChronicleName::Travel, ChronicleName::TravelArrived, ChronicleName::Treated, ChronicleName::Upgrade, ChronicleName::WealthLoss, ChronicleName::WrongBeliefUse, ChronicleName::BatchLaid, ChronicleName::BatchOpened, ChronicleName::BreweryOpened, ChronicleName::VintageLaid, ChronicleName::BatchSpoiled, ChronicleName::BatchInherited, ChronicleName::MadeRare, ChronicleName::MadeToOrder, ChronicleName::Masterwork, ChronicleName::RecipeFirst, ChronicleName::RecipeWorkedOut, ChronicleName::TakenApart, ChronicleName::FinestYet,
             ChronicleName::FeastAlone, ChronicleName::FeastKept, ChronicleName::Grief, ChronicleName::LifestyleEarned, ChronicleName::LifestyleLost, ChronicleName::NerveBroken, ChronicleName::NerveMended, ChronicleName::OutingBroken, ChronicleName::OutingKept, ChronicleName::Spar, ChronicleName::VistaFound] { if self.runtime.chronicle(*name).is_none() { return Err(format!("missing runtime chronicle {}", name.name())); } }
         for name in &[CurveName::DungeonCautionByCompanions, CurveName::FriendshipEligibility, CurveName::GossipStakeByRelevance, CurveName::GossipWorthByPrice, CurveName::PolicyPotionByBoldness, CurveName::PolicyRetreatByBoldness, CurveName::PolicyShareByGreed, CurveName::PolicyTalkBySociability, CurveName::ProposalCommercialByGreed, CurveName::ProposalExchangeSurplus, CurveName::RiskLevelsByBoldness, CurveName::TrustFactor, CurveName::UncertaintyDangerByTravelMinutes, CurveName::CraftPracticeByTier, CurveName::CraftTrainingCeilingByTier, CurveName::LocalAttentionStrangers] { if self.runtime.curve(*name).is_none() { return Err(format!("missing runtime curve {}", name.name())); } }
+        // With nobody visible on the roster the curve adds nothing, so a person who sees no signers decides as before.
+        if let Some(id)=self.runtime.curve(CurveName::RaidRosterGathered) {let at_none=self.curves[id.index()].curve.eval(0);if at_none!=0 {return Err(format!("{} at 0 must be 0, found {at_none}",CurveName::RaidRosterGathered.name()));}}
         // Crafting evaluates its policy at discrete item rarities. Check every usable
         // tier before the pack reaches a resolver, even when no current recipe uses it.
         let practice=&self.curves[self.runtime.curve(CurveName::CraftPracticeByTier).expect("required craft practice curve").index()].curve;

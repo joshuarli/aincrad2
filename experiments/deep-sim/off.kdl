@@ -4,4 +4,11 @@
 // Incidents in tavern talk: `gossip-incidents 0` (already silent with nobody keeping any; set so that
 // this file names every switch).
 // Impressions: `impression-limit 0` holds none, so none weighs on a decision and `warn-a-friend` is never offered.
-patch tuning { incident-limit 0; gossip-incidents 0; impression-limit 0; }
+// The roster bridge: `withhold-roster 1` takes the signers a person can see out of their choice to
+// answer a raid call and to keep their name on it.
+patch tuning {
+    incident-limit 0
+    gossip-incidents 0
+    impression-limit 0
+    withhold-roster 1
+}

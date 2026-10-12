@@ -302,3 +302,10 @@ consideration "guild-raid-resolve" {
     curve "guild-cohesion-score"
     weight 1000
 }
+
+consideration "raid-roster-gathered" {
+    says "others being seen to have signed to the call"
+    input "raid-roster-seen"
+    curve "raid-roster-gathered"
+    weight 1000
+}

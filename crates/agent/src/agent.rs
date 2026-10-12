@@ -26,6 +26,7 @@ mod guild_works;
 mod guild_food;
 mod guild_politics;
 mod cohesion;
+mod roster;
 mod renown;
 mod life;
 pub(crate) mod craft;

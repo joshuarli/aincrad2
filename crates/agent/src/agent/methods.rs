@@ -563,6 +563,13 @@ pub(super) fn best_method_candidate(view: &Deliberation, content: &Content, mini
         let method=&content.methods[usize::from(candidate.id)];
         if let Some(steps)=bind_method(view,content,goal,method.id,0) {
             rank(&candidate,Ok(()));
+            // The visible roster tips a plan when, without what it adds, a rival or the plan in hand would stand.
+            let roster=super::roster::weighed(view,content,&method.considerations);
+            if roster!=0 {
+                let rival=candidates.find(|other|other.allowed).map_or(i32::MIN,|other|other.utility).max(minimum_utility.unwrap_or(i32::MIN));
+                let boss=if content.runtime.goal_name(goal.kind)==Some(GoalName::ClearBoss) {view.diagnostic_boss(content)}else{None};
+                view.note(crate::instrumentation::Stage::RosterWeighed,boss,if candidate.utility-roster<=rival {Ok(())}else{Err(crate::instrumentation::Reason::Utility)});
+            }
             candidate.terms=scores(view,content,&method.considerations,goal.priority).2;
             return Some((candidate,steps));
         }

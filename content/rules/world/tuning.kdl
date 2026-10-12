@@ -139,6 +139,8 @@ tuning {
     withhold-reply-deeds 0
     withhold-reply-reliability 0
     withhold-gossip 0
+    // Roster: the signers a person can see of a call they know of, in their choice to answer it or keep their name on it.
+    withhold-roster 0
     // Encounter XP by signed effective enemy-level difference; permille share of the encounter reward.
     xp-danger -3 0
     xp-danger -2 0
@@ -273,6 +275,15 @@ curve "risk-levels-by-boldness" {
 curve "proposal-commercial-by-greed" {
     point 0 0
     point 1000 1000
+}
+
+// Signers a person can see of a raid call, from none to a gathering, map to score points: what a
+// visible roster adds to answering the call and to keeping one's name on it. Nobody seen adds nothing.
+curve "raid-roster-gathered" {
+    point 0 0
+    point 1 250
+    point 2 450
+    point 4 600
 }
 
 curve "proposal-exchange-surplus" {

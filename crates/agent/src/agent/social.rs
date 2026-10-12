@@ -480,7 +480,9 @@ pub(super) fn obligation_score(view: &Deliberation, content: &Content, c: &Commi
     let keep = i32::from(content.tuning.obligation_base)
         + mul_pm(i32::from(content.tuning.obligation_loyalty_weight), Permille::new(trait_value(view, content, TraitName::Loyalty)))
         + i32::try_from(mul_div(i64::from(relationship), i64::from(content.tuning.obligation_relationship_weight), 1000)).expect("relationship score fits")
-        + if romance::shared(&c.proposal) {proposal_value(view,content,&c.proposal) + relationship + life::ease_urge(view,content,false)} else {0};
+        + if romance::shared(&c.proposal) {proposal_value(view,content,&c.proposal) + relationship + life::ease_urge(view,content,false)} else {0}
+        // Someone who can see others signed to the same call keeps their name on it the more firmly.
+        + super::roster::kept_by(view, content, c);
     let travel = c.location.as_ref().and_then(|l| route(view, content, *l)).map(|(_, minutes)| minutes);
     let horizon = view.mind.intention.as_ref().and_then(|i| i.steps.get(usize::from(i.step))).map_or(0, |step| match step {
         BoundStep::Action(Action::Hunt { hours } | Action::Rest { hours }) | BoundStep::Repeat { action: Action::Hunt { hours } | Action::Rest { hours }, .. } => u32::from(*hours) * MINUTES_PER_HOUR,

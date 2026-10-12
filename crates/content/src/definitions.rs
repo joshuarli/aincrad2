@@ -71,7 +71,7 @@ definition!(#[derive(Default)] TuningDef {
     // standards from fights; deed terms or reliability from the score of a proposal's answer; the
     // facts people pass on when they talk in a tavern. Gossip has a switch of its own because
     // `gossip-facts` is a calibrated number, which calibration sets after any overlay.
-    withhold_muster_briefing: u16, withhold_combat_support: u16, withhold_reply_deeds: u16, withhold_reply_reliability: u16, withhold_gossip: u16,
+    withhold_muster_briefing: u16, withhold_combat_support: u16, withhold_reply_deeds: u16, withhold_reply_reliability: u16, withhold_gossip: u16, withhold_roster: u16,
     // How many incidents a person keeps. Zero keeps none for anyone, which is how the whole of it
     // is switched off; a kernel pack therefore has none. It is a bound and not a calibrated
     // number, so that an overlay can set it.

@@ -1395,6 +1395,12 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     due.sort_by_key(|(c, score)| (!in_hand.contains(&c.id), std::cmp::Reverse(score.keep), c.id));
     for (commitment, score) in due {
         view.note(crate::instrumentation::Stage::CommitmentDue,match commitment.proposal {Proposal::RaidSignup {boss}=>Some(boss),_=>None},if score.keep>=score.alternative||in_hand.contains(&commitment.id) {Ok(())}else{Err(crate::instrumentation::Reason::Utility)});
+        // Whether the signers the person can see are what keeps their name on a call.
+        let visible = super::roster::kept_by(view, content, commitment);
+        if let (Proposal::RaidSignup { boss }, true) = (&commitment.proposal, visible != 0) {
+            let tipped = score.keep >= score.alternative && score.keep - visible < score.alternative;
+            view.note(crate::instrumentation::Stage::RosterWeighed, Some(*boss), if tipped { Ok(()) } else { Err(crate::instrumentation::Reason::Utility) });
+        }
         if score.keep >= score.alternative || in_hand.contains(&commitment.id) {
             if let Some(action) = attend(view, content, commitment.id) { return finish_decision(view, content, acts, action, capture, false); }
         } else if romance::shared(&commitment.proposal) || commitment.window.as_ref().is_some_and(|w| now(view) < w.start) {
