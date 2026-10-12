@@ -381,7 +381,7 @@ impl<'a> Ctx<'a> {
         let (lede,obituary,aftermath,strip)=(lede,html(self.obituary(&story).unwrap_or_default()),html(self.aftermath_said(id)),html(self.death_strip(&story)));
         let offered=format!("{lede}{obituary}{aftermath}{strip}");
         let new_to_the_sheet=|target:Ref|self.has_sheet(target)&&!offered.contains(&self.say_plain("why-row-data-ref",&[("{key}",(target.key()).to_string())]));
-        // The fight and the outing are each a row in words, with the chip that opens its own sheet where the page has one.
+        // The fight and the outing are each a row in words, with the link that opens its own sheet where the page has one.
         let article=|label:String|format!("{} {label}",if a2_base::prose::takes_an(&label) {"an"} else {"a"});
         let enemy=match (story.monster,story.boss) {
             (Some(monster),_)=>Some(self.mention_as(Ref::Monster(monster),&article(self.label(Ref::Monster(monster))))),
@@ -389,19 +389,19 @@ impl<'a> Ctx<'a> {
             (None,None)=>None,
         };
         if let Some(fight)=story.fight.filter(|fight|new_to_the_sheet(Ref::Fight(*fight))) {
-            let chip=self.fight_chips(self.mention(Ref::Fight(fight)));
+            let link=self.mention(Ref::Fight(fight));
             step("The fight",match enemy {
-                Some(enemy)=>self.say_html("death-step-fight",&[("{enemy}",enemy),("{fight}",chip)]),
-                None=>self.say_html("death-step-fight-bare",&[("{fight}",chip)]),
+                Some(enemy)=>self.say_html("death-step-fight",&[("{enemy}",enemy),("{fight}",link)]),
+                None=>self.say_html("death-step-fight-bare",&[("{fight}",link)]),
             });
         }
         if let Some(outing)=story.fight.and_then(|fight|world.expedition_of_fight(fight)).or_else(||world.expedition_of_event(story.event)).filter(|outing|new_to_the_sheet(Ref::Expedition(outing.id))) {
-            let chip=self.fight_chips(self.mention(Ref::Expedition(outing.id)));
+            let link=self.mention(Ref::Expedition(outing.id));
             let count=a2_base::prose::number_word(outing.members.len());
             step("The outing",match (outing.members.len(),outing.leader==id) {
-                (1,_)=>self.say_html("death-step-outing-alone",&[("{outing}",chip)]),
-                (_,true)=>self.say_html("death-step-outing-led",&[("{count}",count),("{outing}",chip)]),
-                (_,false)=>self.say_html("death-step-outing",&[("{leader}",self.mention(Ref::Player(outing.leader))),("{count}",count),("{outing}",chip)]),
+                (1,_)=>self.say_html("death-step-outing-alone",&[("{outing}",link)]),
+                (_,true)=>self.say_html("death-step-outing-led",&[("{count}",count),("{outing}",link)]),
+                (_,false)=>self.say_html("death-step-outing",&[("{leader}",self.mention(Ref::Player(outing.leader))),("{count}",count),("{outing}",link)]),
             });
         }
         // Who was with them.
