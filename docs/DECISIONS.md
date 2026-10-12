@@ -735,3 +735,14 @@ passes down but a question of the view: the action is what the held plan does ne
 where an action taken for another reason is also the plan's next step. No protocol type changes; `Turn` still
 carries no reasons (decision 5 of the campaign).
 
+### D97 — Causes are read both ways, within bounds, and an edge's role is derived
+Deep-simulation campaign, 2026-10-12. `a2_analysis::history::Causes` gains `effects` (a forward index built the
+first time it is asked for), `walk` (a breadth-first walk under a limit of links and of events that returns the
+events and whether it was complete) and `direct_edges` (each direct cause with its role). The role (`plan`,
+`promise`, `learned`, `recorded`) is `a2_content::runtime::CauseRole`, read by `Content::cause_role` from the two
+kinds and from whether the edge runs through a promise; nothing is stored and `ReasonRef` is unchanged.
+`worldlab why` takes `--roles`, `--effects`, `--max-hops` and `--max-nodes` and prints `causes: complete` or
+`causes: truncated at N` (and the same for `effects`). The unbounded `chain` stays, and story recognition keeps
+its own limit of eight. Reason: the closure of a late event is large, and a reader could not tell a chain that
+ended from one that was cut.
+

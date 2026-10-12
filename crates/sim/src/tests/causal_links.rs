@@ -66,9 +66,10 @@ fn a_plan_names_where_its_assumptions_were_learned() {
     assert!(steps.iter().all(|step|!causes(step).contains(&talk)));
 }
 
-/// Every recorded cause in the world, as the kinds of the effect and of what it cites, in chronicle order.
-fn edges(world:&World)->Vec<(&str,&str)> {
-    world.chronicle.iter().flat_map(|event|causes(event).into_iter().map(move|cause|(kind_name(world,event.id),kind_name(world,cause)))).collect()
+/// Every recorded cause in the world, in chronicle order: the kind of the effect, the kind of what it cites, and
+/// the role the two kinds give the edge. Nothing here is cited through a promise.
+fn edges(world:&World)->Vec<(&str,&str,&str)> {
+    world.chronicle.iter().flat_map(|event|causes(event).into_iter().map(move|cause|(kind_name(world,event.id),kind_name(world,cause),world.content.cause_role(event.kind,world.chronicle[cause.index()].kind,false).name()))).collect()
 }
 
 #[test]
@@ -79,11 +80,11 @@ fn a_lie_told_heard_assumed_used_and_paid_for_is_one_chain_and_nothing_beside_it
     assert_eq!(world.chronicle.iter().map(|event|kind_name(&world,event.id)).collect::<Vec<_>>(),
         vec!["lie","conversation","conversation","career-change","goal-adopted","intention-change","wrong-belief-use","misinformation-harm"]);
     assert_eq!(edges(&world),vec![
-        ("conversation","lie"),
-        ("goal-adopted","career-change"),
-        ("intention-change","goal-adopted"),("intention-change","conversation"),
-        ("wrong-belief-use","conversation"),
-        ("misinformation-harm","wrong-belief-use"),
+        ("conversation","lie","recorded"),
+        ("goal-adopted","career-change","recorded"),
+        ("intention-change","goal-adopted","recorded"),("intention-change","conversation","recorded"),
+        ("wrong-belief-use","conversation","recorded"),
+        ("misinformation-harm","wrong-belief-use","recorded"),
     ]);
     // The lie's talk, not the bystander's, is what the plan and the use cite.
     let (lie,talk,greeting)=(EventId(0),EventId(1),EventId(2));
@@ -100,7 +101,8 @@ fn a_lie_told_heard_assumed_used_and_paid_for_is_one_chain_and_nothing_beside_it
     // The journey itself follows from the plan.
     world.run_until(SimTime(20));
     let plan=events(&world,"intention-change")[0].id;
-    assert!(world.chronicle.iter().any(|event|event.time==SimTime(20)&&event.actors==vec![HEARER]&&causes(event)==vec![plan]),"the journey cites the plan and nothing else");
+    let journey=world.chronicle.iter().find(|event|event.time==SimTime(20)&&event.actors==vec![HEARER]&&causes(event)==vec![plan]).expect("the journey cites the plan and nothing else");
+    assert_eq!(world.content.cause_role(journey.kind,world.chronicle[plan.index()].kind,false),a2_content::runtime::CauseRole::Plan,"a step is its decider's plan carried out");
     world.validate_invariants().unwrap();
 }
 
@@ -109,12 +111,12 @@ fn where_the_chronicle_follows_the_learning_the_chain_runs_through_it() {
     let mut world=lied_to(true);
     world.record_combat_belief_harm(HEARER,5,false,None);
     assert_eq!(edges(&world),vec![
-        ("conversation","lie"),
-        ("fact-learned","conversation"),
-        ("goal-adopted","career-change"),
-        ("intention-change","goal-adopted"),("intention-change","fact-learned"),
-        ("wrong-belief-use","fact-learned"),
-        ("misinformation-harm","wrong-belief-use"),
+        ("conversation","lie","recorded"),
+        ("fact-learned","conversation","recorded"),
+        ("goal-adopted","career-change","recorded"),
+        ("intention-change","goal-adopted","recorded"),("intention-change","fact-learned","learned"),
+        ("wrong-belief-use","fact-learned","learned"),
+        ("misinformation-harm","wrong-belief-use","recorded"),
     ]);
     // What each saw for themself is learned of no event; only the hearer's learning of the lie has a cause.
     let told:Vec<_>=events(&world,"fact-learned").into_iter().filter(|event|!causes(event).is_empty()).map(|event|(event.actors.clone(),event.fact,event.value)).collect();

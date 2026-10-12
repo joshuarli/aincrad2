@@ -81,6 +81,25 @@ what a memory slot holds now is not what it held then. What a belief or a memory
 recorded as an event when the act is (below). `a2_analysis::history::Causes` indexes the relation once per
 chronicle and serves `worldlab why`, biographies, notability and recognition.
 
+`Causes` reads the relation both ways and within bounds. `direct` and `effects` give an event's direct causes and
+what it is a direct cause of. `walk` follows either from an event under a limit of links and a limit of events,
+and returns what it reached with whether that was all there was: a walk that stopped at a limit says so
+(`truncated at N`), and one that says `complete` left nothing out. `chain` remains the whole closure for whoever
+needs it; recognition keeps its own limit of eight links.
+
+An edge has a **role**, which is not stored: it is read from the kinds of the two events and from how the later
+names the earlier (`Content::cause_role`).
+
+| Role | When |
+|---|---|
+| `plan` | the cause is an `intention-change` and the effect's kind is `decided-by`: the plan its decider was carrying out |
+| `promise` | the effect names a promise and the cause is an earlier event that carries it |
+| `learned` | the cause is a `fact-learned` |
+| `recorded` | anything else the resolver named |
+
+A cause the effect names outright is read by its kind even when a promise it names also carries that event. A
+new kind of learning joins `learned` by being added to the one list the rule reads.
+
 Where the resolver knows what an event follows, it records the edge and nothing reconstructs it (a `death` cites
 the fight or trap it fell in and the decision that sent the fighter in; `grief` and `wake-kept` cite the death;
 `commitment-kept` and `commitment-broken` cite their promise). A schema marked `decided-by` records its actor's

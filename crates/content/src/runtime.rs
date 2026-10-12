@@ -775,6 +775,25 @@ impl Default for RuntimeRefs {
         inputs: Vec::new(), completes: Vec::new(), abandons: Vec::new(), steps: Vec::new(), truths: Vec::new(), storylets: Vec::new(), location_floors: Vec::new(), boss_order: Vec::new(),
     } }
 }
+/// Why one recorded event is a cause of another. It is not stored: it is read from the kinds of the two events
+/// and from how the later one names the earlier.
+#[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Debug)]
+pub enum CauseRole {
+    /// The cause is the adoption of the plan the effect's decider was acting on.
+    Plan,
+    /// The cause carries a promise the effect names.
+    Promise,
+    /// The cause is the taking in of something that was then acted on.
+    Learned,
+    /// Anything else the resolver that recorded the effect named.
+    Recorded,
+}
+impl CauseRole {
+    pub const fn name(self) -> &'static str { match self { Self::Plan => "plan", Self::Promise => "promise", Self::Learned => "learned", Self::Recorded => "recorded" } }
+}
+/// The kinds that record a person taking something in. A new kind of learning is added here and nowhere else.
+const LEARNING_KINDS: [ChronicleName; 1] = [ChronicleName::FactLearned];
+
 impl RuntimeRefs {
     pub fn heap_bytes(&self) -> u64 {
         let backing = |capacity:usize, size:usize| u64::try_from(capacity).expect("capacity fits") * u64::try_from(size).expect("element size fits");
@@ -1031,6 +1050,16 @@ impl Content {
             None => Vec::new(),
         });
         Ok(runtime)
+    }
+
+    /// Why an event of kind `cause` is a direct cause of one of kind `effect`. `through_promise` is whether the later
+    /// event names the earlier only by a promise both carry; an event it names outright is read by its kind.
+    pub fn cause_role(&self, effect: ChronicleKindId, cause: ChronicleKindId, through_promise: bool) -> CauseRole {
+        let cause = self.runtime.chronicle_name(cause);
+        if through_promise { CauseRole::Promise }
+        else if cause.is_some_and(|cause| LEARNING_KINDS.contains(&cause)) { CauseRole::Learned }
+        else if cause == Some(ChronicleName::IntentionChange) && self.chronicle_kinds[effect.index()].schema.decided_by.is_some() { CauseRole::Plan }
+        else { CauseRole::Recorded }
     }
 
     /// How many ids of a domain the pack defines. Nothing for what a run mints as it

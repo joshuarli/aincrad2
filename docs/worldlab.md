@@ -433,11 +433,26 @@ Fights have their own bench, `battlelab` (`cargo run -q -p a2-battlelab -- --hel
 
 ## 3. `why`
 
-`why <run> <event-id> [--deep] [--telling DIR]` walks the event's causal chain (the event, then the
-earlier events its reasons reference). For each it prints the rendered line (day, id, text with its
-reasons by name, kind), the reasons as JSON with the weight of each, and for a belief reason its
-propagation per actor. `--deep` also runs the trace of §4 for the event's first actor over the day
-before the event.
+`why <run> <event-id> [--deep] [--roles] [--effects] [--max-hops N] [--max-nodes N] [--telling DIR]`
+walks the event's causal chain (the event, then the earlier events its reasons reference). For each
+it prints the rendered line (day, id, text with its reasons by name, kind), the reasons as JSON with
+the weight of each, and for a belief reason its propagation per actor. `--deep` also runs the trace
+of §4 for the event's first actor over the day before the event.
+
+The walk is bounded when asked. `--max-hops N` follows at most N links from the event and
+`--max-nodes N` holds at most N events, the event itself among them (at least 1). The walk goes a
+link at a time, so a limit leaves out what is furthest from the event; where one link reaches more
+than there is room for, the earliest are kept. After the chain a line says whether that was all of
+it: `causes: complete`, or `causes: truncated at N` for a walk that stopped at a limit holding N
+events. With neither option the whole chain is walked and the line reads `complete`.
+
+`--roles` adds under each event one line per direct cause, `because #ID (role) [kind]`. The role is
+read from the kinds of the two events ([STORY.md §3.2](STORY.md#32-cause-is-a-recorded-relation)):
+`plan` (the adoption of the plan the event's decider was carrying out), `promise` (an event that
+carries a promise the event names), `learned` (a `fact-learned`), `recorded` (anything else the
+resolver named). `--effects` then walks the other way under the same limits, printing what came of
+the event (its line, and its roles when asked), and ends with `effects: complete` or
+`effects: truncated at N`.
 
 ```
 d0 #100    Sora Sasaki made an offer at Town of Beginnings (belief location-exists(0,0), belief zone-danger(0,0), timid). [storylet-offer]
