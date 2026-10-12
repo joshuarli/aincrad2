@@ -551,8 +551,22 @@ digest matches, so an altered or wrong history cannot become a replay boundary, 
 validates the reconstructed world (`World::restore_decoded`: native functions, pack
 fingerprints, runtime link rebinding and every invariant, without an extra serialization
 round trip). The final world restored from its checkpoint and both histories must have
-`meta.json`'s final hash, and each floor's world the hash its entry lists; those and the
-weekly completion are the complete-world hashes a saved run keeps. The initial snapshot
+`meta.json`'s final hash, which saving and loading each compute once and share with the
+weekly series' completion check. Each floor's entry lists its world's hash and its
+checkpoint's digest (BLAKE3 over the magic and encoded head, which names the body digest
+and both prefix digests, so it stands for the complete world the checkpoint restores to);
+loading requires the floor checkpoint to have that digest instead of hashing the floor's
+world again. The floor hashes, the final hash and the weekly completion are the
+complete-world hashes a saved run keeps. Loading digests the floors' history prefixes on its
+one pass over each stored history, so floors cost no further digesting.
+
+A reader that needs only a day's live state (a history's daily economy) reads days with
+`read_saved_days`: each checkpoint's body digest and both prefix digests are checked
+(prefixes in day order, so the histories are digested once), and the minute, seed,
+population and inputs must be the run's, but the histories are not attached, the run's
+already-bound packs are shared rather than rebound, and the invariants the run validated
+before writing that state are not validated again. Such a state never leaves the reader and
+is never a replay boundary; replay, `saved_day` and floors take the full restore. The initial snapshot
 `d000.bin` stays a complete `World`. `chronicle.bin` stores the history through the lossless `A2CH` codec: a
 version and content fingerprint, first-appearance dictionaries, and reversible integer
 distances for times and causal references. Dictionaries live outside `World`; canonical
@@ -560,7 +574,7 @@ serialization and hashing are unchanged, and only the initial snapshot keeps the
 chronicle.
 
 Run output paths must be new directories. Loading a run checks `RUN_FORMAT`, both
-fingerprints, the final hash, the input log against the final snapshot, and the weekly
+fingerprints, the final hash, each floor's checkpoint digest, the input log against the final snapshot, and the weekly
 series' identity, cadence, balances and completion, and refuses on any mismatch. Runs and
 snapshots are not migrated across format versions ([STRUCTURE.md](STRUCTURE.md#4-the-contracts)
 lists the current ones); a run needs the immutable release stored within it. The release
