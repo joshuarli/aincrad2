@@ -121,7 +121,7 @@ first event the delivery was given: the talk a Tell was part of, the tavern sess
 the deed witnessed. Plain perception records no event and leaves it empty. Hearing or seeing
 again the value already held leaves the first learning standing; a delivery that loses to what
 is held changes nothing here, even when the doubt is recorded. A sale, a guild order, a quest's
-teaching and a muster's briefing give their deliveries no event, so an untracked belief that
+teaching give their deliveries no event (nor does the earlier pooled muster, `pooled-muster-briefing 1`), so an untracked belief that
 came by one of them names none. What a guide's page holds is its author's belief without it.
 [STORY.md §3.2](STORY.md#32-cause-is-a-recorded-relation) says what cites it.
 
@@ -812,8 +812,8 @@ the `hunts` together and a `loot_cursor`.
 ### Raids
 
 A raid holds its `id`, `boss`, `leader`, `members` (sorted, at most 48), `active`, a
-`loot_cursor`, its `muster` event and the `prepared` plan: per boss phase, the `boss-pattern`
-value and confidence agreed at formation.
+`loot_cursor` and its `muster` event. A raid holds no plan: what each fighter goes in believing is
+the `boss-pattern` beliefs they hold themselves.
 
 **Announcing.** An organizer calls `announce-raid(boss, at, window)`, which opens a sign-up
 commitment with their own attendance obligation (a second open meeting for the same organizer is
@@ -836,9 +836,17 @@ recruitment does not depend on tavern gossip.
 **Forming.** When the window opens at the meeting place and the commitment kind's grace passes,
 the members present and not busy become a raid if at least the boss's `raid-min-size` are there,
 led by the organizer (or, if absent, the present member with the highest summed respect from the
-rest, ties to lowest ID). Final-grace attendance is evaluated before no-show penalties. Members' parties are suspended, not dissolved. The plan is fixed as it forms:
-members tell each other their `boss-pattern` beliefs, then for each phase the belief held most
-surely among those present is chosen ([floors/01-town-of-beginnings.md](floors/01-town-of-beginnings.md#the-boss-attempt)).
+rest, ties to lowest ID). Final-grace attendance is evaluated before no-show penalties. Members' parties are suspended, not dissolved. Forming tells nothing by itself. The briefing is
+two kinds of ordinary `Tell`, made at the meeting place in the decisions that follow at once: a
+native leader who holds `boss-pattern` beliefs for the boss tells each raider present what they
+hold, and a native raider tells the leader the patterns they hold that the leader did not tell them.
+Whoever is not there then has not heard it, and the raider who spoke after the leader's briefing
+reaches the leader alone. Each fighter, in a raid and in a party alike, goes in with the briefed
+knowledge of their own `boss-pattern` beliefs ([floors/01-town-of-beginnings.md](floors/01-town-of-beginnings.md#the-boss-attempt)),
+and a fight that proves one wrong lays the harm to that belief and to whoever told it.
+`pooled-muster-briefing 1` restores the earlier muster, which told every raider's beliefs to all
+of them and sent each fighter in with the surest belief held among the group;
+`withhold-muster-briefing 1` leaves no one briefed at all.
 
 **Acting.** The raid acts as one group like a party of up to 48: the leader decides travel to the
 boss room and `fight-boss`; members can only leave. Having mustered is an obligation: while the
