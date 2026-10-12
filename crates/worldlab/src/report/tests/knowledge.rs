@@ -21,8 +21,6 @@ fn propagation_record_preserves_original_json_fields_and_order() {
 }
 
 fn opened(fragment:&str)->Vec<&str> {fragment.split("data-ref=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect()}
-/// A person's block of what they knew, where their sheet has one.
-fn knew(sheet:&str)->Option<&str> {super::section_of(sheet,"knowledge")}
 
 #[test]
 fn every_fact_of_note_that_is_opened_has_a_sheet_that_draws_how_it_travelled_as_the_record_has_it() {
@@ -73,29 +71,27 @@ fn every_fact_of_note_that_is_opened_has_a_sheet_that_draws_how_it_travelled_as_
 #[test]
 fn a_sheet_says_what_its_person_knew_what_they_hold_that_is_not_so_and_what_they_passed_on() {
     let (saved,html)=climb();
-    let entries=templates(html);
-    // A sheet is told once, as of the end of the run, so it is read against that world and not against an earlier tab's.
+    // A person's sheet leaves what they knew to a link, so the block is read from the ledger that builds it, as of the end of the run.
+    let ctx=context(saved);
     for (tab,world) in [("floor-2",&saved.world)] {
         let travels=knowledge::travels(world,&saved.content);
         let dealings=knowledge::dealings_all(world,&saved.content,&travels);
-        let serves=|key:&str|entries.iter().filter(|(known,tabs,_)|*known==key&&tabs.as_ref().is_none_or(|tabs|tabs.contains(&tab))).count();
         let (mut told,mut mistaken)=(0,0);
         for player in &world.players {
-            let Some(sheet)=full_sheet(html,tab,player.id) else {continue;};
+            if full_sheet(html,tab,player.id).is_none() {continue;}
             let held=knowledge::held(world,player.id);
             let wrong=held.iter().filter(|belief|belief.wrong()==Some(true)).count();
             let noted=travels.iter().filter(|travel|held.iter().any(|belief|belief.key==travel.key)&&travel.hearings.iter().any(|hearing|hearing.learner==player.id)).count();
             let dealings=&dealings[player.id.index()];
-            let Some(block)=knew(sheet) else {assert!(wrong==0&&noted==0&&dealings.sold.is_empty()&&dealings.told==0);continue;};
+            let Some((claim,_,block))=ctx.knowledge_section_of(player.id) else {assert!(wrong==0&&noted==0&&dealings.sold.is_empty()&&dealings.told==0);continue;};
+            let (claim,block)=(claim.as_str(),block.as_str());
             // What they knew and what was wrong are counted in the claim the section is headed by, and not again under it.
-            let claim=super::lead_of(sheet,"knowledge").expect("a section with a block has a claim");
             assert_eq!(claim.contains(&format!("{} of note",super::super::works::plural(i64::try_from(noted).unwrap(),"fact","facts"))),noted>0,"{tab}: {claim}");
             assert_eq!(claim.contains(&super::super::works::plural(i64::try_from(wrong).unwrap(),"belief","beliefs")),wrong>0,"{tab}: what is false is counted: {claim}");
             assert!(!block.contains(" of note</p>")&&!block.contains("that were wrong</p>"),"{tab}: the claim is not said again over its rows");
             assert_eq!(block.contains(&format!("Sold {} for ",super::super::works::plural(i64::try_from(dealings.sold.len()).unwrap(),"fact","facts"))),!dealings.sold.is_empty());
             assert_eq!(block.contains("<dt>Told</dt>"),dealings.told>0);
             assert_eq!(block.contains("First of anyone to hold "),!dealings.first.is_empty());
-            for key in opened(block) {assert!(opens_one_entry(serves(key),key),"{tab}: {key} opens one entry of this tab");}
             told+=1;mistaken+=wrong;
         }
         // How many know something of note, and whether anyone holds something false, is the world's to

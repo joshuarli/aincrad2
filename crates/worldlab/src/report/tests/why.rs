@@ -99,7 +99,8 @@ fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
         }
         assert_eq!(why.matches("data-section=\"beliefs\"").count(),usize::from(!decision.beliefs.is_empty()),"the beliefs it rested on are told where it rested on any");
     }
-    assert!(whys>10&&decided>0&&scored>0&&scored*10>=decided*8,"the {decided} decided whys of {whys} opened from stories and the kept decisions: {scored} scored");
+    // A person's sheet tells a life in rows with no why link beside them, so every why here is one the tab speaks of.
+    assert!(decided>0&&scored>0&&scored*10>=decided*8,"the {decided} decided whys of {whys} opened from stories and the kept decisions: {scored} scored");
 }
 
 #[test]
@@ -111,7 +112,7 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         let key=Ref::Death(player.id).key();
         let Life::Dead {at,..}=player.life else {unreachable!()};
         // The person's own sheet opens on it, and so does the square of the day on the run's timeline.
-        assert!(entry_in(html,"world",&Ref::Player(player.id).key()).contains(&format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"death\" data-gone=\"true\">died on day {}",at.day())));
+        assert!(entry_in(html,"world",&Ref::Player(player.id).key()).contains(&format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"death\" data-gone=\"true\">Day {}</a>",at.day())));
         assert!(html.contains(&format!("<a class=\"tl-mark\" data-ref=\"{key}\" data-kind=\"death\"><rect class=\"tl-death\"")));
         let sheet=sheet_in(html,&key);
         let story=why::death_story(world,&saved.content,&decisions,player.id).unwrap();

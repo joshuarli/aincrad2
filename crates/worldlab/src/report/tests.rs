@@ -532,10 +532,10 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     }
     assert!(sheet.contains("data-kind=\"work\"")&&sheet.contains("data-field=\"finds\""));
     assert!(tip_of(&library,&format!("w{}",opened.0)).starts_with("Day 2 · "));
-    // Whoever it happened to carries it on their own sheet, once: the life story tells it with its chip,
-    // so a Notable events section would only offer the same chip again and is not written.
+    // A person's sheet tells their life and what they hold and leaves works to the tab's own list of them and to their own
+    // sheets, so a work is on it neither as a chip nor under a Notable events section.
     let finder_sheet=sheet_in(&library,"p2");
-    assert_eq!(finder_sheet.matches(&format!("<a class=\"chip work\" data-ref=\"w{}\"",opened.0)).count(),1,"{finder_sheet}");
+    assert_eq!(finder_sheet.matches(&format!("<a class=\"chip work\" data-ref=\"w{}\"",opened.0)).count(),0,"{finder_sheet}");
     assert!(!finder_sheet.contains("<h3>Notable events</h3>"),"a section with nothing left to offer is not written");
     assert!(!sheet_in(&library,"p1").contains("<h3>Notable events</h3>"));
     // The page lists it after its chapters and names the section in its guide.
@@ -656,7 +656,7 @@ fn boss_and_raid_attempts_are_labelled_and_linked_from_lives_and_chapters() {
         assert!(sheet.contains("data-title=\"Against Illfang the Kobold Lord\"")&&!sheet.contains("Kobold Lord ×"),"a boss is named, not counted: {sheet}");
         let story=html.split("<template").next().unwrap();
         assert!(story.contains(&format!("data-ref=\"{}\"",Ref::Fight(FightId(0)).key())),"the chapters keep a link to the boss fight");
-        assert!(sheet_in(&html,"p0").contains("class=\"chip\""),"the life story links the same fight");
+        assert!(!sheet_in(&html,"p0").contains("class=\"chip\""),"a person's life leaves the fights to the battle sheets and the hunts");
     }
 }
 #[test]
@@ -743,11 +743,10 @@ fn a_persons_sheet_shows_their_map_and_what_they_know_of_the_people_they_know() 
         seen:Some(a2_protocol::Sighting {at:start,time:SimTime(4*1440)}),dead:true,occupation:Some(smith)}];
     let ctx=context(&saved);
     let sheet=unlinked(&sheet(&ctx,Ref::Player(PlayerId(1))));
-    let place=proper_name(&saved.content.locations[start.index()].name);
-    assert!(sheet.contains(&format!(" · {} · last seen in {place} on day 4 · known to be dead",saved.content.careers[0].name)),"what is known of a tie follows how they stand toward it: {sheet}");
-    // Everyone has stood where they began and seen the ways out of it.
-    let ways=saved.world.players[1].map.ways().count();
-    assert!(ways>0&&sheet.contains(&format!("{place} · {ways} way")),"the map names where they have stood and counts the ways they know: {sheet}");
+    // Of the people they know, the ones they know best are named once; where they were seen and the map of where they have stood are no part of the sheet.
+    assert!(sheet.contains("<span class=\"detail\">Knows best</span>")&&sheet.contains(&saved.content.names[saved.world.players[0].name.index()]),"the person they know best is named: {sheet}");
+    assert!(!sheet.contains(" ways known")&&!sheet.contains("last seen in"),"what is only a place and a day is not told: {sheet}");
+    let _=start;
 }
 
 #[test]
@@ -763,9 +762,10 @@ fn repeated_mentions_share_one_link_and_one_sheet_that_reaches_nested_entities()
     let card=cards::apply(&format!("<p>{}</p><p>{}</p>",rich(&ctx,"Before \0P0\0 & after \0P0\0"),rich(&ctx,"Again \0P0\0")),&cards::Policy {subject:None,chips:cards::ChipReach::Section});
     let quiet=link.replacen("<a ","<span ",1).replacen("class=\"ref\"","class=\"ref quiet\"",1).replace(" data-ref=\"p0\""," data-of=\"p0\"").replacen("</a>","</span>",1);
     assert_eq!(card,format!("<p>Before {link} &amp; after {quiet}</p><p>Again {link}</p>"),"in one card the second mention opens nothing, and the next card links again");
+    ctx.mention(Ref::Fight(FightId(0)));
     let library=ctx.library();
     assert_eq!(library.matches("data-sheet=\"p0\"").count(),1);
-    // The life story links the fight, and the fight links its place: both sheets exist.
+    // A fight that is mentioned has its sheet, and the fight links its place: both sheets exist.
     assert_eq!(library.matches("data-sheet=\"e0\"").count(),1);
     assert!(library.contains(&format!("data-sheet=\"l{}\"",saved.content.population.start.0)));
 }
@@ -809,12 +809,13 @@ fn entities_render_as_links_whose_sheets_and_tooltips_live_once_in_the_library()
     assert_eq!(html.matches("data-sheet=\"p0\"").count(),1,"one entry however often the player is named");
     assert!(tip_of(&html,"p0").starts_with("#"),"a player's tooltip gives their rank and life in a line: {}",tip_of(&html,"p0"));
     let player=sheet_in(&html,"p0");
-    assert!(section_of(player,"story").is_some()&&section_of(player,"character").is_some()&&player.contains("<span class=\"kit-label\">Weapon</span>"),"the sheet carries the biography, the character and the kit");
+    assert!(section_of(player,"story").is_some()&&section_of(player,"character").is_some()&&section_of(player,"kit").is_some_and(|kit|kit.contains("data-kind=\"item\"")),"the sheet carries the biography, the character and the kit");
     let name=&saved.content.names[saved.world.players[0].name.index()];
     assert!(html.contains(&format!("data-title=\"{}\"",escape(name))),"sheet titles carry the escaped name");
     assert!(!html.contains("class=\"pill"),"hover cards are gone");
     // A card links each target once: no paragraph, list item, row or definition of the page names the same entry twice as links.
-    let cards=html.replace("<template","\u{1}").replace("<div class=\"row","\u{1}").replace("<article","\u{1}").replace("<p ","\u{1}").replace("<p>","\u{1}").replace("<li","\u{1}").replace("<tr","\u{1}").replace("<dd","\u{1}");
+    // A row of a list, a line of what a person bears and a labelled group each stand alone, as a list item does.
+    let cards=html.replace("<template","\u{1}").replace("<div class=\"row","\u{1}").replace("<article","\u{1}").replace("<p ","\u{1}").replace("<p>","\u{1}").replace("<li","\u{1}").replace("<tr","\u{1}").replace("<dd","\u{1}").replace("<div class=\"items\"","\u{1}").replace("<div class=\"kv\"","\u{1}").replace("<section","\u{1}");
     for card in cards.split('\u{1}') {
         let mut linked=BTreeSet::new();
         for anchor in card.split("<a ").skip(1) {
@@ -891,7 +892,10 @@ fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
     let sheet=sheet_in(&html,"p2");
     // The labels are terms now; what they say is unchanged.
     let sheet=unlinked(sheet);
-    assert!(sheet.contains(": #1,")&&sheet.contains("<dt>Server rank</dt><dd>#1</dd>")&&sheet.contains("<dt>Total XP</dt><dd>101</dd>"));
+    // The fallen player stands first and is not told their place: they are told by the figures they had the day they fell.
+    assert!(sheet.contains("<dt>Level at death</dt>")&&!sheet.contains("<dt>Server rank</dt>"),"{sheet}");
+    let living=unlinked(sheet_in(&html,"p1"));
+    assert!(html.contains("data-sheet=\"p1\" data-eyebrow=\"Player · #2 of 6\"")&&living.contains("<dt>Level</dt>"),"a living person's place is the label over their name");
     // A fallen player keeps their place; the row says so by its mark and the tick that ends its line, not in a word.
     assert!(unlinked(&html).contains("<small class=\"directory-score\">Level 2 · ")&&html.contains("data-gone=\"true\""));
 }
@@ -963,7 +967,7 @@ fn podium_players_carry_rank_styling_in_mentions_and_sheets() {
     event(&mut saved,"death",vec![PlayerId(5)],100);event(&mut saved,"death",vec![PlayerId(0)],101);
     let html=render(&saved);
     assert!(html.contains("data-ref=\"p5\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
-    assert!(html.contains("data-sheet=\"p5\" data-eyebrow=\"Player\" data-title=")&&html.contains(" data-rank=\"1\" data-medal=\"gold\">"));
+    assert!(html.contains("data-sheet=\"p5\" data-eyebrow=\"Player · #1 of 6\" data-title=")&&html.contains(" data-rank=\"1\" data-medal=\"gold\">"));
     let fourth=html.split("data-sheet=\"p2\"").nth(1).unwrap().split('>').next().unwrap();
     assert!(fourth.contains("data-rank=\"4\"")&&!fourth.contains("data-medal"),"ranks four to ten are marked but have no medal: {fourth}");
 }
@@ -1448,7 +1452,7 @@ fn terms_are_explained_in_chapters_sidebar_lives_and_entity_sheets_alike() {
     assert!(story.contains(&format!("{}floor boss</a>",term(Word::FloorBoss)))||story.contains("<a data-term=\""),"chapters name their terms");
     // A life: what the player is, what they hold and what they carry are all terms or links.
     let life=sheet_in(&html,"p0");
-    for named in ["data-term=\"skill-","data-term=\"word-col\"","data-term=\"word-rank\"","data-term=\"word-skill-slot\""] {assert!(life.contains(named),"a life names {named}");}
+    for named in ["data-term=\"skill-","data-term=\"word-col\""] {assert!(life.contains(named),"a life names {named}");}
     let weapon=saved.world.players[0].weapon.unwrap();
     let blade=sheet_in(&html,&Ref::Gear(weapon).key());
     for named in ["data-ref=\"arm-"] {assert!(blade.contains(named),"an item links {named}");}
@@ -1568,16 +1572,17 @@ fn a_player_sheet_lists_only_what_is_worn_and_a_fighter_does_not_list_what_was_c
     saved.world.items.push(piece);saved.world.players[0].unique_items.push(item);saved.world.ledger.items[spare.index()].sources[a2_sim::ledger::Source::Birth as usize]+=1;
     let html=render(&saved);
     let sheet=sheet_in(&html,"p0");
-    assert!(sheet.contains("<span class=\"kit-label\">Weapon</span>")&&!sheet.contains(&format!("data-ref=\"g{}\"",item.0)),"{sheet}");
+    let kit=section_of(sheet,"kit").expect("what they have is a part of the sheet");
+    assert!(kit.contains("<span>Equipped</span>")&&kit.contains(&format!("data-ref=\"g{}\"",weapon.0))&&!kit.contains(&format!("data-ref=\"g{}\"",item.0)),"{kit}");
     // Nor is a pack's emptiness a thing to say.
     saved.world.players[0].inventory.clear();
     // A pack is drawn for what is in it: with only the remedies of the shelf left it shows those, and never says it is empty.
     let emptied=render(&saved);let emptied=sheet_in(&emptied,"p0");
-    assert!(emptied.split("<span class=\"kit-label\">Pack").nth(1).is_none_or(|pack|pack.contains("class=\"kit-item\""))&&!emptied.contains("Empty.")&&!emptied.contains(">empty<"),"{emptied}");
+    assert!(section_of(emptied,"kit").is_some_and(|kit|kit.split("<span>Pack</span>").nth(1).is_none_or(|pack|pack.contains("data-kind=\"item\"")))&&!emptied.contains("Empty.")&&!emptied.contains(">empty<"),"{emptied}");
     // A made part that is worn is.
     saved.world.players[0].fighting.injuries.push(a2_sim::bridge::Wounding {prosthetic:Some(item),..a2_sim::bridge::Wounding::fresh(1,None,3,true,true,SimTime(0),None)});
     let worn=sheet_in(&render(&saved),"p0").to_owned();
-    assert!(worn.contains("<span class=\"kit-label\">Made part</span>")&&worn.contains(&format!("data-ref=\"g{}\"",item.0)),"{worn}");
+    assert!(section_of(&worn,"kit").is_some_and(|kit|kit.contains(&format!("data-ref=\"g{}\"",item.0))),"{worn}");
 }
 #[test]
 fn every_armor_slot_names_its_worn_piece_and_empty_slots_are_clear() {
@@ -1599,18 +1604,17 @@ fn every_armor_slot_names_its_worn_piece_and_empty_slots_are_clear() {
         pieces.push((slot,item,kind));
     }
     let html=render(&saved);let sheet=entry_in(&html,"world",&page);
-    for &(slot,item,kind) in &pieces {
-        let label=proper_name(slot.name());
-        let row=sheet.split(&format!("<span class=\"kit-label\">{label}</span>")).nth(1).unwrap().split("</div>").next().unwrap();
-        assert!(row.contains(&format!("data-ref=\"g{}\"",item.0)),"{label} names its own worn piece: {row}");
-        assert!(row.contains(&format!("Durability {} / {} · Defense {}",saved.world.items[item.index()].durability,saved.content.items[kind.index()].durability,saved.content.items[kind.index()].defense)),"{label} gives that piece's wear and defense: {row}");
+    // What is worn is under Equipped, a piece each; its wear and defense are in its own tooltip.
+    let kit=section_of(sheet,"kit").expect("what they have is a part of the sheet");
+    for &(slot,item,_) in &pieces {
+        assert!(kit.contains(&format!("data-ref=\"g{}\"",item.0)),"{} names its own worn piece: {kit}",slot.name());
     }
     saved.world.players[player.index()].armor=Default::default();
     let empty=render(&saved);let sheet=entry_in(&empty,"world",&page);
+    // A slot with nothing in it is not drawn: what is empty is not mentioned.
+    let kit=section_of(sheet,"kit").expect("what they have is a part of the sheet");
     for &(slot,item,_) in &pieces {
-        let label=proper_name(slot.name());
-        let row=sheet.split(&format!("<span class=\"kit-label\">{label}</span>")).nth(1).unwrap().split("</div>").next().unwrap();
-        assert!(row.contains("<span class=\"kit-none\">none</span>")&&!row.contains(&format!("data-ref=\"g{}\"",item.0)),"{label} is clearly unworn: {row}");
+        assert!(!kit.contains(&format!("data-ref=\"g{}\"",item.0))&&!kit.contains(">none<"),"{} is clearly unworn: {kit}",slot.name());
     }
 }
 #[test]
@@ -1777,17 +1781,16 @@ fn a_real_runs_report_says_quantities_in_words_outside_its_calculation_views() {
         assert!(at.is_none(),"the page says {counted} outside a calculation: …{}…",at.map_or("",|at|{let from=told[..at].char_indices().rev().nth(160).map_or(0,|(index,_)|index);&told[from..(at+160).min(told.len())]}));
     }
     let sheet=unlinked(entry_in(&html,"world",&Ref::Player(player).key()));
-    assert!(sheet.contains(&format!("{} {} ",condition.title,scales::numeral(3)))&&sheet.contains(" h left"),"the condition, its grade and how long it runs: {sheet}");
+    assert!(sheet.contains(&format!("{} {}",condition.title,scales::numeral(3))),"the condition and its grade: {sheet}");
     let reading=scales::read(content,ScaleName::SkillProficiency,held);
     assert!(reading.rank().is_some(),"a practiced skill has a rank");
-    assert!(sheet.contains(&format!("{} {}",content.skills[skill.index()].name.replace('-'," "),reading.short())),"a skill reads as its rank and word, {}: {sheet}",reading.short());
-    assert!(sheet.contains(&format!("{} {}",habit.title,scales::read(content,ScaleName::Habit,i32::from(saved.world.habit_level(player,habit.id))).short())),"a habit reads as how far it has hold: {sheet}");
-    // The words open what they mean, and the figure is behind the word for whoever asks.
+    // A skill is read as its rank, and a habit is no part of what a sheet tells: its figure is in the tallies that hold it.
+    assert!(sheet.contains(&format!("{} {}",content.skills[skill.index()].name.replace('-'," "),reading.rank().unwrap_or(reading.word()))),"a skill reads as its rank, {}: {sheet}",reading.short());
+    let _=habit;
+    // The condition opens what it means.
     let linked=entry_in(&html,"world",&Ref::Player(player).key());
-    assert!(linked.contains(&format!("data-term=\"{}\"",Ref::Term(Term::Condition(condition.id)).key()))&&linked.contains(&format!("data-term=\"{}\"",Ref::Term(Term::Habit(habit.id)).key())));
-    assert!(linked.contains(&format!("data-note=\"{}: {}; ",reading.word(),reading.range()))&&linked.contains(&format!("stands at {held}.\"")),"{linked}");
-    // Each is explained once in a tab.
-    for key in [Ref::Term(Term::Condition(condition.id)).key(),Ref::Term(Term::Habit(habit.id)).key(),Ref::Term(Term::Scale(reading.scale().def.id)).key()] {entry_in(&html,"world",&key);}
+    assert!(linked.contains(&format!("data-term=\"{}\"",Ref::Term(Term::Condition(condition.id)).key())));
+    entry_in(&html,"world",&Ref::Term(Term::Condition(condition.id)).key());
 }
 #[test]
 fn a_condition_is_explained_from_its_definition_and_shown_on_whoever_enters_a_fight_in_it() {
@@ -1859,14 +1862,13 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     let outside=background.first_line.replace("{age}","16");
     let who=section_of(sheet,"character").unwrap();
     // The outside story is the sheet's opening line, so it is not a row as well.
-    assert!(unlinked(sheet).contains(&outside),"the sheet tells the outside story once");
-    assert_eq!(unlinked(who),format!("<dl class=\"facts wide\"><div><dt>Background</dt><dd>{} · age 16 · comfort food: {}</dd></div><div><dt>Temperament</dt><dd>{}</dd></div><div><dt>Gifts</dt><dd>Hardy II</dd></div><div><dt>Fears</dt><dd>Afraid of insects I</dd></div><div><dt>Aptitudes</dt><dd>Sword Aptitude III</dd></div><div><dt>Knacks</dt><dd>Parry I</dd></div></dl>",
-        background.title,content.comfort_foods[background.comfort_foods[0].index()],bold.low[3]),"an axis in its middle band is not listed");
+    // The sheet opens on who they were, as a sentence, and the opening line says it once: the character has no row for it.
+    let capital=format!("{}{}",outside[..1].to_uppercase(),&outside[1..]);
+    assert!(unlinked(sheet).contains(&format!("<p class=\"lede\">{capital}, {} and hardy, afraid of insects.",bold.low[3].to_lowercase())),"the sheet tells the outside story once");
+    assert_eq!(unlinked(who),format!("<div class=\"kv\"><span class=\"k\">Temperament</span><span>{}</span></div><div class=\"kv\"><span class=\"k\">Gifts</span><span>Hardy II · Sword Aptitude III</span></div><div class=\"kv\"><span class=\"k\">Knacks</span><span>Parry I</span></div><div class=\"kv\"><span class=\"k\">Fears</span><span>Afraid of insects I</span></div><div class=\"kv\"><span class=\"k\">Comfort food</span><span>{}</span></div>",
+        bold.low[3],content.comfort_foods[background.comfort_foods[0].index()]),"an axis in its middle band is not listed");
     let key=|term:Term|Ref::Term(term).key();
-    for term in [Term::Background(background.id),Term::Trait(bold.id),Term::Trait(hardy.id),Term::Trait(insects.id),Term::Trait(sword.id),Term::Trait(parry.id)] {assert!(who.contains(&format!("data-term=\"{}\"",key(term))),"{} opens from the sheet",key(term));}
-    // The life story opens on who they were, before its first day.
-    let story=unlinked(section_of(sheet,"story").unwrap());
-    assert!(story.contains(&format!("<div class=\"life\"><p class=\"opening\">{outside}, {} and hardy, afraid of insects</p><p class=\"chapter\"><span class=\"day\">",bold.low[3].to_lowercase())),"{story}");
+    for term in [Term::Trait(bold.id),Term::Trait(hardy.id),Term::Trait(insects.id),Term::Trait(sword.id),Term::Trait(parry.id)] {assert!(who.contains(&format!("data-term=\"{}\"",key(term))),"{} opens from the sheet",key(term));}
     // Each entry says what its kind of trait is, in the pack's words and the stats' own.
     let row=|text:&str,label:&str|text.split(&format!("<dt>{label}</dt><dd>")).nth(1).map(|rest|rest.split("</dd>").next().unwrap().to_owned());
     let entry=|term:Term|{let key=key(term);(sheet_in(&library,&key).split("data-eyebrow=\"").nth(1).unwrap().split('"').next().unwrap().to_owned(),entry_text(&library,&key))};
@@ -2225,7 +2227,7 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     // A person's sheet is one entry whichever tab opens it, told so far: the one who died on the second floor is dead in it.
     let (then,later)=(entry_in(&html,"floor-1","p3"),entry_in(&html,"floor-2","p3"));
     assert_eq!(then,later);
-    assert!(unlinked(later).contains("<p class=\"lede\">")&&unlinked(later).contains(", died on day 7")&&unlinked(later).contains(": #4,")&&later.contains("<p class=\"asof\" data-tab=\"world\">Told so far: day 9, "),"{later}");
+    assert!(unlinked(later).contains("<p class=\"lede\">")&&unlinked(later).contains("<dt>Level at death</dt>")&&!unlinked(later).contains("died on day")&&later.contains("<p class=\"asof\" data-tab=\"world\">Told so far: day 9, "),"{later}");
     // A life story is the life so far, to the end of the run.
     let winner=unlinked(entry_in(&html,"floor-2","p0"));
     let helped=|page:&str|page.matches("rought down ").count();
@@ -2236,8 +2238,8 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     let stored=|key:&str|all.iter().filter(|(known,_,_)|*known==key).map(|(_,serves,_)|serves.clone()).collect::<Vec<_>>();
     let level=Ref::Term(Term::Word(Word::Level)).key();
     for shared in [level.as_str(),"m0",&Ref::Term(Term::Rule(a2_analysis::told::Rule::Gauge(saved.battle.core.vitality))).key()] {assert_eq!(stored(shared),[None],"{shared} is stored once for every tab");}
-    // The fight kept before either fall is stored once. The sheets of the later tabs open it, so every tab has it.
-    assert_eq!(stored("e0"),[None],"e0 is stored once for every tab that opens it");
+    // The fight kept before either fall is stored once, for the tabs whose lists and sheets open it.
+    assert_eq!(stored("e0").len(),1,"e0 is stored once, for the tabs that open it");
     // A sheet that the tabs would have told differently is stored once for every tab that opens it.
     for own in ["p0","p3"] {assert_eq!(stored(own),[None],"{own} is stored once, whichever tab opens it");}
     // The guide to the floor is each tab's own.
@@ -2389,64 +2391,37 @@ fn a_names_course_uses_recorded_daily_fame_and_marks_its_biggest_rises() {
         .map(|days|(days[1].day,days[1].fame-days[0].fame,days[1].fame)).collect();
     rises.sort_by_key(|(day,rise,_)|(std::cmp::Reverse(*rise),*day));
     assert!(!rises.is_empty(),"the real run must contain a daily rise");
-    let life=ctx.lifeline(subject,ctx.biographies.lines(subject));
-    let reveals:Vec<_>=life.split("data-reveal=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect();
-    for (day,rise,fame) in rises.iter().take(super::timeline::NOTABLE) {
-        let said=format!("Day {day} · {rise:+} since day {} · fame {fame}",day-1);
-        assert!(reveals.iter().any(|reveal|reveal.starts_with(&said)),"{said}: {reveals:?}");
-    }
-    assert!(life.contains(&format!("Fame {} (",ctx.fame_now(subject))),"{life}");
-    assert!(life.contains("<span class=\"tl-name\">Fame <small>"),"{life}");
+    // The course is a lane of the life's drawing, said by its peak where that is more than where it ended; the biggest rises are no
+    // dots of it, and what was heard of the day's deed is told by the life's own lines.
+    let life=ctx.person_lifeline(subject,None);
+    assert!(life.contains("<b>Fame</b>")&&life.contains("class=\"line s-tier"),"{life}");
     let figures=ctx.person_highlights(subject);
-    assert!(figures.iter().any(|(label,_)|*label=="Fame"),"{figures:?}");
+    assert!(figures.iter().any(|(label,_)|*label=="Fame"||*label=="Fame at death"),"{figures:?}");
     let page=sheet(&ctx,Ref::Player(subject));
     assert!(!page.contains("Known for")&&!page.contains("Karma changes")&&!page.contains("Fortunes")&&!page.contains("Reputed luck"),"{page}");
 
     // Learned-account receipts cannot reconstruct forgotten beliefs or confidence decay.
-    // Removing those receipts leaves the recorded course and its drawing intact;
-    // only optional words saying what was heard that day can disappear.
+    // Removing those receipts leaves the recorded course and its drawing intact.
     let mut without_accounts=saved.clone();without_accounts.world.propagation.clear();
     let other=context(&without_accounts);
     assert_eq!(other.fame_course(subject),course);
     assert_eq!(other.fame_now(subject),ctx.fame_now(subject));
     assert_eq!(other.person_highlights(subject),figures);
-    let unlabelled=other.lifeline(subject,ctx.biographies.lines(subject));
-    // Compare paths, figures and every dot's position while allowing heard context to vanish.
-    let drawing=|html:&str| {
-        let mut drawn=String::new();let mut rest=html;
-        while let Some((before,label))=rest.split_once("data-reveal=\"") {
-            drawn.push_str(before);rest=label.split_once('"').unwrap().1;
-        }
-        drawn.push_str(rest);
-        // A dot opens the deed it is for only where a heard account names one; without, it is a plain dot of the same place.
-        let mut plain=String::new();let mut rest=drawn.as_str();
-        while let Some((before,after))=rest.split_once("<a class=\"tl-dot\" data-ref=\"y") {
-            plain.push_str(before);plain.push_str("<g class=\"tl-dot\" tabindex=\"0\" >");
-            let (inside,tail)=after.split_once('>').unwrap().1.split_once("</a>").unwrap();
-            plain.push_str(inside);plain.push_str("</g>");rest=tail;
-        }
-        plain.push_str(rest);
-        plain.replace("<g class=\"tl-dot\" tabindex=\"0\"  >","<g class=\"tl-dot\" tabindex=\"0\" >")
-    };
-    assert_eq!(drawing(&unlabelled),drawing(&life));
-    assert!(!unlabelled.contains(" · heard: "));
+    assert_eq!(other.person_lifeline(subject,None),life,"the drawing is the recorded course and nothing a heard account adds");
 
-    // Two equally weighted positive accounts are contextual labels, regardless of log order.
-    // The lower deed ID wins; a denied account never supplies a heard label.
+    // Two equally weighted positive accounts change nothing that is drawn, whatever order the log holds them in.
     let deeds:Vec<_>=saved.content.deeds.iter().filter(|deed|deed.weight>0).take(2).collect();
     assert_eq!(deeds.len(),2);
     let day=rises[0].0;let kind=saved.content.runtime.fact(a2_content::runtime::FactName::Deed).unwrap();
     let account=|deed:a2_base::ids::DeedKindId,value:i32|a2_sim::state::PropagationRecord::new(super::timeline::day_start(day).plus_minutes(1),PlayerId(1),a2_sim::state::FactKey {kind,a:subject.0,b:u32::from(deed.0)},value,a2_base::Permille::ONE,a2_sim::state::Source::Observed,0);
     let mut known_claim=without_accounts.clone();
     known_claim.world.propagation=vec![account(deeds[1].id,i32::from(deeds[0].weight)),account(deeds[0].id,i32::from(deeds[1].weight)),account(deeds[1].id,-1)];
-    let known=context(&known_claim);let labelled=known.lifeline(subject,ctx.biographies.lines(subject));
-    assert!(labelled.contains(&format!(" · heard: {}",escape(renown::deed_words(deeds[0])))),"{labelled}");
-    assert_eq!(drawing(&labelled),drawing(&unlabelled));
+    let known=context(&known_claim);
+    assert_eq!(known.person_lifeline(subject,None),life);
     assert_eq!(known.fame_course(subject),course);
     assert_eq!(known.person_highlights(subject),figures);
     known_claim.world.propagation.reverse();
-    let reversed=context(&known_claim);
-    assert_eq!(reversed.lifeline(subject,ctx.biographies.lines(subject)),labelled);
+    assert_eq!(context(&known_claim).person_lifeline(subject,None),life);
 }
 
 #[test]
@@ -2492,8 +2467,10 @@ fn a_judgment_marks_the_karma_course_and_is_said_when_pointed_at() {
     assert_eq!(course[1],(SimTime(2*1440),i16::try_from(judged).unwrap()));
     let settled=judged-judged.signum()*judged.abs().min(settle);
     assert_eq!(course[2],(super::timeline::day_start(3),i16::try_from(settled).unwrap()),"{course:?}");
-    let life=ctx.lifeline(id,ctx.biographies.lines(id));
-    assert!(life.contains(&format!("data-reveal=\"Day 2 · {} · {amount:+} · karma {judged:+} of ±{limit}\"",readable(&kind))),"{life}");
+    // The course is a lane of the life's drawing; a judgment is a step in it, and what it was is in the life's own lines.
+    let _=(&kind,amount);
+    let life=ctx.person_lifeline(id,None);
+    assert!(life.contains("<b>Karma</b>")&&life.contains("class=\"line s-karma\""),"{life}");
 }
 
 #[test]
@@ -2510,8 +2487,8 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
     assert!(ctx.bands_section("bands",Scope::WHOLE).contains("data-ref=\"u0\""));
     // A person's bands are a sheet of their own, opened from beside the band at the head of theirs.
     let bands=ctx.bands_sheet(founder);
-    assert!(bands.eyebrow=="Bands"&&bands.body.contains("data-ref=\"u0\"")&&bands.body.contains("<span class=\"slot\">member</span>"),"{}",bands.body);
-    assert!(ctx.person_highlights(founder).iter().any(|(_,value)|value.contains(&format!("data-ref=\"{}\" data-kind=\"record\">history</a>",Ref::Bands(founder).key()))));
+    assert!(bands.eyebrow=="Ledger"&&bands.body.contains("data-ref=\"u0\"")&&bands.body.contains("<span class=\"value\">member</span>"),"{}",bands.body);
+    assert!(sheet(&ctx,Ref::Player(founder)).contains(&format!("<p class=\"onward\"><a class=\"ref\" data-ref=\"{}\" data-kind=\"record\">The bands they have been of</a>",Ref::Bands(founder).key())));
     assert_eq!(saved.world.hash(),before);
 }
 
@@ -2568,7 +2545,7 @@ fn karma_is_a_needle_on_a_centered_scale_and_health_shifts_state_as_it_falls() {
     // Health falls from green through yellow to red, a share at a time; the rest of the gauges keep their own hue.
     let ctx=context(&saved);
     let state=|after:u32|{
-        let gauge=ctx.assets.render("reading-bar.html",minijinja::context! {kind=>"health",share=>after,said=>"Health",reveal=>"",reading=>"hale"});
+        let gauge=ctx.assets.render("reading-bar.html",minijinja::context! {gauges=>vec![minijinja::context! {label=>"Health",figure=>"",kind=>"hp",share=>after*10,reveal=>""}],rows=>Vec::<minijinja::Value>::new()});
         gauge.split("data-state=\"").nth(1).expect("a health gauge has a state").split('"').next().unwrap().to_owned()
     };
     assert_eq!((state(100),state(45),state(10)),("high".to_owned(),"mid".to_owned(),"low".to_owned()));
@@ -2590,22 +2567,20 @@ fn nerve_is_told_with_how_someone_stands_and_a_way_a_test_left_is_a_line_with_th
     let sheet=sheet(&ctx,Ref::Player(id));
     let standing=section_of(&sheet,"standing").expect("the sheet says how they stand");
     // Health, fatigue and stress are each a bar beside its word, and the figures behind each are said when the bar is pointed at.
-    let stress=standing.split("<dt>Stress</dt>").nth(1).expect("how they stand says their stress").split("</dd>").next().unwrap();
-    assert!(stress.contains("<span class=\"meter nerve\"")&&stress.contains("--share:20.0")&&stress.contains("data-reveal=\"Stress 20 of 100 · nerve level "),"{stress}");
-    assert!(!stress.contains("20/100</span>")&&!stress.contains("nerve-number")&&!stress.contains("<title>"),"the figure is behind the bar, not beside it: {stress}");
-    let health=standing.split("<dt>").find(|row|row.contains("Health")).expect("health is a row");
-    assert!(health.contains("data-reveal=\"Health ")&&health.contains(" HP\"")&&health.contains("class=\"meter hp\" data-state=\""),"{health}");
-    assert!(standing.contains("<dt>Fatigue</dt><dd><span class=\"reading-bar\"><span class=\"reading-gauge\" data-reveal=\"Fatigue ")&&!standing.contains("Stress over time")&&!standing.contains("Biggest changes")&&!standing.contains("<h4>Nerve</h4>"),"{standing}");
-    // Stress is a course of its own under the states held, with a dot at each of the changes that moved it most.
-    let life=ctx.lifeline(id,ctx.biographies.lines(id));
-    assert!(life.contains("<span class=\"tl-name\">Stress <small>20 of 100</small>"),"{life}");
-    let cause=&saved.content.stress_causes[cause.index()].title;
-    assert!(life.contains(&format!("data-reveal=\"Day 1 · {cause} · +12 · leaving 12 of 100\""))&&life.contains(&format!("data-reveal=\"Day 2 · {cause} · +8 · leaving 20 of 100\"")),"{life}");
-    // A way of life they came by since the first day is a line beside its name, from the day a test left it, and has no sheet of its own.
+    let gauge=|label:&str|standing.split(&format!("<span>{label}</span>")).nth(1).unwrap_or_else(||panic!("how they stand says their {label}")).split("</div>").nth(1).unwrap();
+    let stress=gauge("Stress");
+    assert!(standing.contains("<span>Stress</span><b>20 / 100</b>")&&stress.contains("class=\"meter stress\"")&&stress.contains("--share:20.0")&&stress.contains("data-reveal=\""),"{stress}");
+    assert!(!stress.contains("<title>"),"the words are behind the bar: {stress}");
+    let health=gauge("Health");
+    assert!(health.contains("data-reveal=\"")&&health.contains("class=\"meter hp\" data-state=\""),"{health}");
+    assert!(standing.contains("<span>Fatigue</span>")&&!standing.contains("Stress over time")&&!standing.contains("Biggest changes")&&!standing.contains("<h4>Nerve</h4>"),"{standing}");
+    // Stress is a course of its own among the lanes of the life, peaking where it went.
+    let life=ctx.person_lifeline(id,None);
+    assert!(life.contains("<b>Stress</b>")&&life.contains("class=\"line s-stress\""),"{life}");
+    // A way of life they came by since the first day is named among their character, and has no sheet of its own.
     let character=section_of(&sheet,"character").unwrap();
     let key=Ref::Term(Term::Trait(way)).key();
-    let at=character.find(&format!("data-term=\"{key}\"")).expect("the way is named in the character section");
-    assert!(character[at..].contains("<span class=\"meta\">since day 2</span>"),"a way come by since says from when: {character}");
+    assert!(character.contains(&format!("data-term=\"{key}\"")),"the way is named in the character section: {character}");
     assert!(!super::sheets::Ctx::library(&ctx).contains("Way of life"),"a way of life is no sheet");
 }
 

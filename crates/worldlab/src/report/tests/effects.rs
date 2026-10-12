@@ -12,7 +12,7 @@ fn a_belt_draught_is_named_by_grade_and_its_sheet_gives_the_figures_of_that_grad
     let tonic=saved.content.items.iter().find(|item|item.name=="Quickening Tonic").expect("the shipped shelf has the tonic").id;
     saved.world.players[0].apothecary.belt=vec![(tonic,3)];
     let html=render(&saved);
-    let kit=sheet_in(&html,"p0").split("class=\"kit\"").nth(1).expect("a belt is drawn");
+    let kit=super::section_of(sheet_in(&html,"p0"),"kit").expect("a belt is drawn");
     assert!(unlinked(kit).contains("Quickening Tonic III")&&!kit.contains("grade 3"),"{kit}");
     // Grade III is a better-made tonic: what it restores and how long it works are both a share more of the plain figures.
     let fight=lines(sheet_in(&html,&Ref::Graded(tonic,3).key()),"In a fight");

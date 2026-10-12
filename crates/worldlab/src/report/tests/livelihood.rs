@@ -14,8 +14,7 @@ fn block(sheet:&str,heading:&str)->Option<String> {
 fn a_sheet_says_what_someone_did_for_a_living_and_what_living_cost_them() {
     let mut saved=fixture();
     let untouched=render(&saved);
-    // Living still shows what they have on them; it has no row to say of how they lived.
-    assert!(block(sheet_in(&untouched,"p0"),"Work").is_none()&&!sheet_in(&untouched,"p0").split("<h3>Living</h3>").nth(1).is_some_and(|living|living.split("<h3>").next().unwrap().contains("<dt>")),"nothing is said of someone who has done nothing");
+    assert!(block(sheet_in(&untouched,"p0"),"Work").is_none()&&block(sheet_in(&untouched,"p0"),"Living").is_none(),"nothing is said of someone who has done nothing");
     let content=saved.content.clone();
     let angler=content.careers.iter().find(|career|career.name=="angler").unwrap();
     let fish=content.fish.iter().find(|fish|!fish.named).unwrap().item;
@@ -44,30 +43,21 @@ fn a_sheet_says_what_someone_did_for_a_living_and_what_living_cost_them() {
     let html=render(&saved);
     let sheet=sheet_in(&html,"p0");
     let work=block(sheet,"Work").expect("a work block");
-    let row=|block:&str,label:&str|block.split(&format!("<dt>{label}</dt><dd>")).nth(1).unwrap_or_else(||panic!("a {label} row in {block}")).split("</dd>").next().unwrap().to_owned();
-    assert_eq!(row(&work,"Trade"),"angler since day 2");
-    assert_eq!(row(&work,"Fishing"),format!("2nd of 2 · 12 landed in 30 hours · best: a trophy {} · 80 col from the catch",proper_name(&content.items[fish.index()].name)));
-    assert_eq!(row(&work,"Trading"),"1st of 1 · 80 col from selling");
-    let grade=|scale:ScaleName,grade:i32|scales::read(&content,scale,grade).word().to_owned();
-    assert_eq!(row(&work,"Best works"),format!("{} <span class=\"meta\">({})</span>",escape(&gear_name(&saved,weapon)),grade(ScaleName::GearGrade,3)));
-    assert_eq!(row(&work,"Best catches"),format!("{} <span class=\"meta\">({})</span>",escape(&proper_name(&content.items[fish.index()].name)),grade(ScaleName::FareGrade,5)));
-    assert_eq!(row(&work,"Materials"),"18 metal · 1 recipe known");
-    assert!(!work.contains("Fighting"),"where they stand at fighting is the rank the sheet opens on: {work}");
-    let living=block(sheet,"Living").expect("a living block");
-    assert_eq!(row(&living,"Table"),"21 meals · fed on 9 of 10 days · 2 cups and 1 drink");
-    assert_eq!(row(&living,"Nights"),"5 at home · 4 in a bunk · 1 rough");
-    assert_eq!(row(&living,"Col spent"),"140 on food · 6 on drink · 40 on beds · 300 on rent");
-    // The blocks stand between who the person is and their life story, and what they name opens.
+    let row=|block:&str,label:&str|block.split(&format!("<span class=\"k\">{label}</span><span>")).nth(1).unwrap_or_else(||panic!("a {label} row in {block}")).split("</span></div>").next().unwrap().to_owned();
+    // Their trade is in the strip with their level, and what they landed is the chips of the first of each; what they did for a living is
+    // told by what came of it: what they sold and where they slept.
+    assert_eq!(row(&work,"Trade"),"80 col from selling");
+    assert_eq!(row(&work,"Best works"),format!("{}",escape(&proper_name(&content.items[saved.world.items[weapon.index()].kind.index()].name))),"the best of what they made, a kind once");
+    assert_eq!(row(&work,"Home"),"5 at home, 4 in a bunk, 1 rough");
+    for cut in ["Fishing","Best catches","Materials","Fighting","Table","Col spent"] {assert!(!work.contains(&format!("<span class=\"k\">{cut}</span>")),"{cut} is no row of the sheet: {work}");}
+    // What they hold is drawn above who they are, who they are above how they stand, and how they stand above what they did.
     let at=|heading:&str|sheet.find(&format!("data-section=\"{}\"",heading.to_lowercase())).unwrap_or_else(||panic!("a {heading} block"));
-    assert!(at("Character")<at("Work")&&at("Work")<at("Living"),"the blocks stand in order beneath who the person is");
-    assert!(sheet.find("class=\"kit\"").unwrap()<at("Character"),"what they carry is drawn above who they are");
-    for opened in [Ref::Term(Term::Career(angler.id)).key(),Ref::Term(Term::Skill(content.runtime.skill(SkillName::Fishing).unwrap())).key(),Ref::Gear(weapon).key(),Ref::Kind(fish).key(),Ref::Term(Term::Scale(scales::scale(&content,ScaleName::FareGrade).def.id)).key()] {
+    assert!(at("Kit")<at("Character")&&at("Character")<at("Standing")&&at("Standing")<at("Work"),"the blocks stand in order beneath who the person is");
+    for opened in [Ref::Term(Term::Career(angler.id)).key(),Ref::Gear(weapon).key()] {
         assert!(sheet.contains(&format!("=\"{opened}\""))&&html.contains(&format!("data-sheet=\"{opened}\"")),"{opened} is a link with an entry behind it");
     }
-    // The other angler has the place above, and nothing else to say.
-    let other=block(sheet_in(&html,"p3"),"Work").unwrap();
-    assert_eq!(row(&other,"Fishing"),"1st of 2 · 40 landed in 0 hours");
-    assert!(!block(sheet_in(&html,"p3"),"Living").is_some_and(|living|living.contains("<dt>")),"Living holds what they carry and no row of its own");
+    // The other angler landed more and has nothing else to say.
+    assert!(block(sheet_in(&html,"p3"),"Work").is_none(),"a catch alone is no row of work");
     // A skill of their trade that they have practised is ranked in the directory, not repeated here.
     saved.world.players[0].proficiency.insert(content.runtime.skill(SkillName::Fishing).unwrap(),Permille::new(450));
     assert_eq!(block(sheet_in(&render(&saved),"p0"),"Work"),Some(work));

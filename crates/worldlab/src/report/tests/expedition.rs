@@ -108,11 +108,11 @@ fn a_raids_sheet_says_how_it_went_in_who_answered_what_it_took_and_what_weighed_
     assert!(plain(&listed).contains(&format!("on the raid against {boss}"))&&plain(&listed).contains(&name(0)),"{}",plain(&listed));
     assert!(listed.contains("<strong>The boss fell to a raid of 3.</strong>"),"a listed outing says why it is listed: {listed}");
     assert_eq!(crate::report::expedition::section(&ctx,|time|time<SimTime(4000),"expeditions"),"","an outing is listed in the stretch it set out in and no other");
-    // A life that was on it carries its chip on the line that came of it.
+    // A life that was on it names the company it mustered for beneath its columns, and the company opens each march.
     let life=sheet_in(&library,"p0");
-    assert!(life.contains("data-ref=\"x0\""),"the raid is opened from the life of someone who was on it");
+    assert!(life.contains("data-ref=\"r0\""),"the raid's company is opened from the life of someone who was on it");
     // The company opens each time it set out.
-    assert!(sheet_in(&library,"r0").contains("<h3>The march</h3><p class=\"fights\" data-marches><a class=\"chip outing\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"),"the company opens its march");
+    assert!(sheet_in(&library,"r0").contains("<h2>The march</h2><p class=\"fights\" data-marches><a class=\"chip outing\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"),"the company opens its march");
 }
 
 #[test]
