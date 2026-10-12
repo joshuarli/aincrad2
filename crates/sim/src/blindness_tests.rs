@@ -191,3 +191,34 @@ fn another_persons_incidents_after_tellings_are_unknown_to_a_bystander_and_to_th
 fn the_helper_catches_a_change_the_observer_can_know() {
     assert_blind(town_world(),PlayerId(2),1,|world|world.players[2].wallet+=500);
 }
+
+/// The other order, and the longer one: the hearer believed the teller, the teller took to the road, and
+/// only then did the hearer see for themself who had done it. A journey is told, when it ends, by the
+/// events of its whole length that its traveller knows of, and what the hearer found is none of them.
+#[test]
+fn that_a_hearer_later_saw_a_told_incident_to_be_false_is_unknown_to_its_teller_mid_episode() {
+    let (teller,hearer,thief,victim,framed)=(PlayerId(2),PlayerId(5),PlayerId(3),PlayerId(4),PlayerId(6));
+    let mut world=town_world();world.live_encounters=true;
+    world.lift(thief,victim,Bundle {goods:vec![Good::Col {amount:10}]}).unwrap();
+    let theft=world.crimes.ledger[0].event;assert!(world.crimes.ledger[0].witnesses.is_empty(),"nobody noticed");
+    // The teller holds the theft as the thief's and lays it at another's door.
+    let stole=world.content.incidents.iter().find(|kind|kind.name=="stole").unwrap().id;
+    let truth=a2_protocol::Incident {kind:stole,doer:thief,target:Some(victim),day:world.time.day(),place:None,source:a2_protocol::IncidentSource::Saw,evidence:a2_protocol::EvidenceStatus {known_origin:Some(a2_protocol::EvidenceId {actor:teller,at:world.time}),observed_at:Some(world.time),..Default::default()},confidence:a2_base::Permille::ONE,hops:0,learned:world.time,status:a2_protocol::IncidentStatus::Held};
+    world.hold_incident(teller,truth.clone(),None);
+    let lie=a2_protocol::IncidentAssertion {incident:truth.reference(),doer:Some(framed)};
+    let town=world.players[teller.index()].body.location;
+    let road=world.content.edges.iter().filter(|edge|edge.minutes>0&&!edge.hidden&&world.edge_open(edge)).find_map(|edge|if edge.from==town {Some(edge.to)} else if edge.to==town {Some(edge.from)} else {None}).expect("a way out of town");
+    let report=world.apply(teller,a2_protocol::Turn {acts:vec![a2_protocol::Act::Tell {to:hearer,facts:Vec::new(),incidents:vec![lie],via:None}],action:a2_protocol::Action::Travel {to:road}});
+    assert!(report.act_failures.is_empty()&&report.action_failure.is_none(),"{report:?}");
+    let journey=world.players[teller.index()].activity.as_ref().expect("the teller is on the road when it is found out").id;
+    assert!(world.live_episodes.iter().any(|episode|episode.activity.id==journey&&episode.before.iter().any(|before|before.id==teller)),"the journey's events are gathered from its start");
+    let status=|world:&World|world.players[hearer.index()].incidents.held().iter().find(|held|held.doer==framed).map(|held|held.status);
+    assert_eq!(status(&world),Some(a2_protocol::IncidentStatus::Held));
+    let found_wrong=|world:&World|world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="misinformed"&&event.actors==[hearer,teller]).count();
+    assert_blind(world,teller,3,|world|{
+        // While the teller rests, the hearer comes to have seen the theft with their own eyes.
+        world.witness_incidents(theft,&[hearer]);
+        assert_eq!(status(world),Some(a2_protocol::IncidentStatus::Withdrawn));
+        assert_eq!(found_wrong(world),1,"the hearer found the teller wrong, in an event that names the teller");
+    });
+}

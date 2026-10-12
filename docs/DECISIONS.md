@@ -858,3 +858,13 @@ Deep-simulation campaign, 2026-10-12. Without one, `broke-word` filled about two
 the `broken-word` deed. It is capped at 16 a person, an authoring call and not a measured optimum; within the
 cap the store's own order applies, so a letdown of the holder or of a friend is the last to go. *Revisit:* with
 impressions built, whether an onlooker should hold another's broken promise at all.
+
+### D108 — That a told thing was found wrong is known to the finder alone
+Deep-simulation campaign, 2026-10-12. `misinformed` names its teller as an actor, and an event was "known" to
+every actor it names. A teller on an episode whose events are gathered from its start (a hunt, a journey, a boss
+fight) therefore read `misinformed` in that episode's outcome, and in their journal, when the hearer later saw
+for themself that the word was false: they learned what the hearer had found without anything telling them.
+Reproduced by `blindness_tests::that_a_hearer_later_saw_a_told_incident_to_be_false_is_unknown_to_its_teller_mid_episode`
+(a teller on the road, the hearer correcting by own sight in one world and not in the other). `event_known` and
+`event_witness_allowed` now hold `misinformed` to its first actor, the learner, as they hold `incident-learned`
+to its holder. A rest or a wait never showed it: their outcomes list only what completion itself records.

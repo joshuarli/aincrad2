@@ -19,6 +19,9 @@ impl World {
             Some(ChronicleName::SupportAvailabilityChanged|ChronicleName::RomanticPreferenceChanged|ChronicleName::Lie|ChronicleName::ForgaveIncident)=>event.actors.first()==Some(&who),
             // What someone came to hold is theirs alone to know: not the teller's, who cannot see whether they were believed, nor that of the people it is about.
             Some(ChronicleName::IncidentLearned)=>event.actors.first()==Some(&who),
+            // That a told thing was found wrong is the finder's to know. The teller it names said it and went on, and
+            // nothing they could perceive shows them what their hearer saw afterwards.
+            Some(ChronicleName::Misinformed)=>event.actors.first()==Some(&who),
             Some(ChronicleName::Stole)=>self.crimes.ledger.iter().find(|theft|theft.event==event.id).is_some_and(|theft|theft.thief==who||theft.witnesses.contains(&who)),
             Some(ChronicleName::DateKept)=>event.actors.contains(&who)||self.players[who.index()].romance.evidence.iter().any(|belief|matches!(belief.source,AffairSource::Observation {event:observed} if observed==event.id)),
             Some(ChronicleName::AffairDiscovered)=>event.actors.first()==Some(&who),
@@ -32,7 +35,7 @@ impl World {
     pub(crate) fn event_witness_allowed(&self,event:&ChronicleEvent,who:PlayerId)->bool {
         use a2_content::runtime::ChronicleName;
         match self.content.runtime.chronicle_name(event.kind) {
-            Some(ChronicleName::Stole|ChronicleName::IncidentLearned|ChronicleName::SupportAvailabilityChanged|ChronicleName::RomanticPreferenceChanged|ChronicleName::Lie|ChronicleName::ForgaveIncident|ChronicleName::IntimacyShared|ChronicleName::FidelityBreached|ChronicleName::AffairDiscovered|ChronicleName::AffairAccused|ChronicleName::AffairDenied|ChronicleName::AffairConfessed|ChronicleName::RelationshipInterrupted)=>self.event_known(event,who),
+            Some(ChronicleName::Stole|ChronicleName::IncidentLearned|ChronicleName::Misinformed|ChronicleName::SupportAvailabilityChanged|ChronicleName::RomanticPreferenceChanged|ChronicleName::Lie|ChronicleName::ForgaveIncident|ChronicleName::IntimacyShared|ChronicleName::FidelityBreached|ChronicleName::AffairDiscovered|ChronicleName::AffairAccused|ChronicleName::AffairDenied|ChronicleName::AffairConfessed|ChronicleName::RelationshipInterrupted)=>self.event_known(event,who),
             _=>true,
         }
     }
