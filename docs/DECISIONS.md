@@ -707,3 +707,14 @@ planner's own beliefs when it records the adoption. Reason: a plan said which go
 to be true, so a lie and the journey made on it were unconnected. Cost: more `because` chains for observer
 patterns, which is intended.
 
+### D94 — An act cites what its weighed memories were of, and a refusal the three heaviest beliefs
+Deep-simulation campaign, 2026-10-12. A `Memory {about, slot}` reason recorded on a `caused` kind also records
+`Event(memory.event)`, read at record time (`World::record_weighed`): thefts, bribe answers, breaches of a
+marriage, duel challenges and refusals, as goal changes already did. A refusal now cites every memory of the
+asker it weighed, not only one that decided the answer. `commitment-refused` also cites the `learned_event` (D92)
+of the three heaviest beliefs about the asker among its terms, by magnitude, ties by fact order; "the three
+heaviest" is the definition of the edge set (`docs/STORY.md` §3.2), chosen so that four memories, three learnings
+and the refuser's plan are exactly the eight direct causes a record keeps. The cap is not raised and nothing is
+dropped: a lighter belief stays a reason and was never a cause. Reason: a slot is overwritten, so a reason that
+names one could not be read later. *Revisit:* if another answer (a duel's, a bribe's) should cite its beliefs.
+

@@ -85,7 +85,7 @@ impl World {
         let receipt=if robbery {Receipt::Robbed {thief:id,victim:victim.expect("robbery victim"),thing:piece(&goods),amount:i32::try_from(col(&goods)).expect("validated col")}} else {Receipt::Stole {thief:id,victim,thing:piece(&goods),amount:i32::try_from(col(&goods)).expect("validated col"),grounds:weighed.and_then(|weighing|weighing.leading_ground(&self.content)).map(theft::Ground::code)}};
         // A kept-back entrusted piece is told through the broken word that led to it; any other theft through the nature that drove it.
         let evidence=if original.is_some() {Vec::new()} else {self.theft_evidence(id,weighed.and(victim))};
-        let event=self.record_with_causes(receipt,at,Some(evidence),original.map(cause).into_iter().collect(),None);
+        let event=self.record_weighed(receipt,at,id,evidence,original.map(cause).into_iter().collect());
         self.note_crime_attempt(id);
         let group=if let TheftTarget::Group(group)=target {Some(group)}else{None};
         self.crimes.ledger.push(CrimeRecord {event,thief:id,victim,target,goods:goods.clone(),witnesses:witnesses.clone(),recognised:Vec::new(),weighed:weighed.map(|weighing|weighing.terms)});
@@ -270,7 +270,7 @@ impl World {
     pub fn bribe_refused(&mut self,promise:CommitmentId) {
         let commitment=&self.standing.commitments[promise.index()];let Proposal::Bribe {amount,purpose,..}=&commitment.proposal else {return;};let (briber,witness)=(commitment.created_by,commitment.recipient);
         let evidence=self.bribe_answer_evidence(witness,briber,*amount,purpose);
-        let event=self.record_with_causes(Receipt::BribeRefused {briber,witness,promise,amount:i32::try_from(*amount).expect("bribe fits")},self.players[witness.index()].body.location,Some(evidence),commitment.receipt.map(cause).into_iter().collect(),None);
+        let event=self.record_weighed(Receipt::BribeRefused {briber,witness,promise,amount:i32::try_from(*amount).expect("bribe fits")},self.players[witness.index()].body.location,witness,evidence,commitment.receipt.map(cause).into_iter().collect());
         self.teach_crime(event,briber,"briber",&[witness]);
     }
     pub fn settle_bribe(&mut self,promise:CommitmentId) {
@@ -285,7 +285,7 @@ impl World {
         self.players[briber.index()].wallet-=amount;self.players[taker.index()].wallet+=amount;
         for index in 0..commitment.obligations.len() {if matches!(commitment.obligations[index].duty,Duty::BePresent|Duty::Pay(_))&&commitment.obligations[index].status==OStatus::Pending {self.terminal_obligation(promise,index,OStatus::Met);}}
         let evidence=self.bribe_answer_evidence(taker,briber,amount,&purpose);
-        let event=self.record_with_causes(Receipt::BribeTaken {briber,witness:taker,promise,amount:i32::try_from(amount).expect("bribe fits")},at,Some(evidence),commitment.receipt.map(cause).into_iter().collect(),None);
+        let event=self.record_weighed(Receipt::BribeTaken {briber,witness:taker,promise,amount:i32::try_from(amount).expect("bribe fits")},at,taker,evidence,commitment.receipt.map(cause).into_iter().collect());
         self.teach_crime(event,briber,"briber",&[taker]);
         self.crimes.bribes.push(BribeAgreement {commitment:promise,briber,taker,purpose:purpose.clone(),taken:event,broken:None});
         match purpose {

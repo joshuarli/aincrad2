@@ -783,7 +783,7 @@ impl World {
         let home=&mut self.players[id.index()].home;
         home.dwelling=Some(dwelling);home.away=0;
         if others.is_empty() {self.record(Receipt::HomeTaken {tenant:id,dwelling},location);}
-        else {let evidence=self.companionship_evidence(id,others[0]);let mut actors=vec![id];actors.extend(others);self.record_with_evidence({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::HouseholdFormed {joiner:receipt_actors.next().expect("receipt requires joiner"),housemates:receipt_actors.by_ref().collect(),dwelling};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location,evidence,None);}
+        else {let evidence=self.companionship_evidence(id,others[0]);let mut actors=vec![id];actors.extend(others);self.record_weighed({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::HouseholdFormed {joiner:receipt_actors.next().expect("receipt requires joiner"),housemates:receipt_actors.by_ref().collect(),dwelling};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},location,id,evidence,Vec::new());}
     }
     /// Gives up the home. Whoever took from the store what the others had put there, and
     /// leaves none of theirs behind, is told of as having emptied it.

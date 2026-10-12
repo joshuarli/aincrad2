@@ -166,7 +166,13 @@ impl World {
         self.record_with_causes(receipt,location,None,Vec::new(),Some(decision_actor))
     }
     pub(crate) fn record_with_causes(&mut self,receipt:Receipt,location:LocationId,reasons:Option<Vec<Reason>>,causes:Vec<Reason>,decision_actor:Option<PlayerId>)->EventId {
-        self.record_with_consequence_context(receipt,location,reasons,causes,decision_actor,None)
+        self.record_with_consequence_context(receipt,location,reasons,causes,decision_actor,None,None)
+    }
+    /// Records an act with the evidence that weighed on `weigher`, who did it. A memory among that
+    /// evidence is named by its slot, and a slot later holds another memory; so a kind that keeps
+    /// causes also cites the event each weighed memory is of, as the slot stands at this moment.
+    pub(crate) fn record_weighed(&mut self,receipt:Receipt,location:LocationId,weigher:PlayerId,reasons:Vec<Reason>,causes:Vec<Reason>)->EventId {
+        self.record_with_consequence_context(receipt,location,Some(reasons),causes,None,None,Some(weigher))
     }
     /// Records how one duty of a promise ended. A kept or broken duty cites the promise's first
     /// event (its proposal) when it has one; the other endings carry no cause.
@@ -176,9 +182,9 @@ impl World {
             Receipt::CommitmentKept {promise,..}|Receipt::CommitmentBroken {promise,..}=>self.standing.commitments[promise.index()].receipt.map(|_|promise_reason(*promise)).into_iter().collect(),
             _=>Vec::new(),
         };
-        self.record_with_consequence_context(receipt,location,None,causes,None,broken_word)
+        self.record_with_consequence_context(receipt,location,None,causes,None,broken_word,None)
     }
-    fn record_with_consequence_context(&mut self,receipt:Receipt,location:LocationId,reasons:Option<Vec<Reason>>,causes:Vec<Reason>,decision_actor:Option<PlayerId>,broken_word:Option<&BreakReason>)->EventId {
+    fn record_with_consequence_context(&mut self,receipt:Receipt,location:LocationId,reasons:Option<Vec<Reason>>,mut causes:Vec<Reason>,decision_actor:Option<PlayerId>,broken_word:Option<&BreakReason>,weigher:Option<PlayerId>)->EventId {
         let Payload {name,actors,item,commitment,fact,value,second}=receipt.into_payload(&self.content);
         if matches!(name,ChronicleName::NerveStrained|ChronicleName::NerveEased) {
             assert!((0..=i32::from(u16::MAX)).contains(&value),"stress reading exceeds the meter storage domain");
@@ -191,6 +197,13 @@ impl World {
         // did not choose records the evidence its resolver names, and nothing else.
         let terms=reasons.unwrap_or_else(||decision_actor.and_then(|id|self.players[id.index()].mind.intention.as_ref()).map(|intention|intention.reasons.iter().cloned().collect()).unwrap_or_default());
         assert!(definition.schema.caused||causes.is_empty(),"chronicle `{}` receives causes without declaring `caused`",definition.name);
+        if let Some(weigher)=weigher && definition.schema.caused {
+            let ties=&self.players[weigher.index()].relations;
+            causes.extend(terms.iter().filter_map(|reason|match reason.reference {
+                ReasonRef::Memory {about,slot}=>Some(Reason {reference:ReasonRef::Event(ties.iter().find(|tie|tie.to==about).and_then(|tie|tie.memories.get(usize::from(slot))).expect("a weighed memory is held by whoever weighed it").event),weight:reason.weight}),
+                _=>None,
+            }));
+        }
         let mut reasons=if terms.is_empty() {
             // Learned facts supply causes without decision terms. Their owned
             // buffer can become the stored reasons after filtering in place.

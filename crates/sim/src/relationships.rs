@@ -132,9 +132,10 @@ impl World {
                     self.courtship(who,with).last_intimacy=Some(now);
                     if let Some(bond)=self.players[who.index()].romance.marriage&&self.marriages[bond.index()].exclusive&&self.spouse(who)!=Some(with) {
                         let evidence=self.infidelity_evidence(who,with);
-                        // Every breach of a marriage follows its wedding, and nothing else is claimed as its cause: a repeat does not cite the first.
+                        // Every breach of a marriage follows its wedding and what the unfaithful one remembers of the two people
+                        // it lies between. Nothing else is claimed as its cause: a repeat does not cite the first.
                         let wedding=crate::receipt::event_reason(self.wedding_events[bond.index()]);
-                        let breach=self.record_with_causes(Receipt::FidelityBreached {unfaithful:who,lover:with,bond},location,Some(evidence),vec![wedding],None);
+                        let breach=self.record_weighed(Receipt::FidelityBreached {unfaithful:who,lover:with,bond},location,who,evidence,vec![wedding]);
                         for knower in pair {self.keep_affair(knower,AffairBelief {incident:None,accused:who,lover:with,claim:true,confidence:Permille::ONE,source:AffairSource::Participant,learned:self.time,confronted:false,answered:false,forgiven:false,disclosed:false});}
                         self.strain_romantic(who,rules.guilt_strain,"betrayed",breach);
                     }

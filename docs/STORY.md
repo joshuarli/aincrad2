@@ -77,7 +77,8 @@ causes on a kind that does not declare `caused`, or more than eight direct cause
 An event has **direct causes**: the earlier events its reasons name and, for a reason that names a commitment, the
 earlier events that carry that commitment. An edge to an event that is not strictly earlier in chronicle order
 (time, then id) is not a cause. Nothing else is: not a belief, not a consideration, not a memory slot, because
-what a memory slot holds now is not what it held then. `a2_analysis::history::Causes` indexes the relation once per
+what a memory slot holds now is not what it held then. What a belief or a memory was *of* is a cause, and is
+recorded as an event when the act is (below). `a2_analysis::history::Causes` indexes the relation once per
 chronicle and serves `worldlab why`, biographies, notability and recognition.
 
 Where the resolver knows what an event follows, it records the edge and nothing reconstructs it (a `death` cites
@@ -92,6 +93,20 @@ records cite of something heard in a Tell is the conversation, which they know o
 its teller does. An `intention-change` that adopts a plan cites, beside the goal's adoption, where each belief
 the plan assumes was learned (at most four, [agents.md §8](agents.md#8-intentions)); the plan's steps cite the
 adoption, so they reach those learnings through it and do not repeat them.
+
+An act records what weighed on it, and where one of those reasons is a memory of someone (`Memory {about, slot}`)
+on a kind that keeps causes, the record also cites the event that memory is of, read from the slot at the moment
+of recording. A theft cites the grudge it fell on, a bribe's answer what is remembered of the briber, a breach of
+a marriage what is remembered of the lover and the spouse, a goal's change what is remembered of whom it concerns,
+and a refusal every memory of the asker it weighed, whether or not the memory decided the answer. The slot may
+hold another memory an hour later; the cause does not move.
+
+A refusal (`commitment-refused`) also cites where it learned what it believed of the asker. Its edge set is
+defined, not sampled: of the beliefs about the asker among its terms, **the three heaviest** by the magnitude of
+their weight, ties to the lower fact (kind, then arguments), each contributing the event it was learned at if it
+has one. A lighter belief is still a reason on the record and is not a cause; a heavier one with no recorded
+learning contributes nothing and is not replaced by the fourth. Three is what fits: a refusal can weigh four
+memories of the asker and follows from the refuser's own plan, and a record keeps at most eight direct causes.
 
 - `directly-because "x"`: stage x's event is a direct cause of this one.
 - `because "x"`: a chain of direct causes of at most eight links leads from this event to x's. The limit is part of

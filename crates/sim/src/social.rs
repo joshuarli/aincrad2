@@ -14,6 +14,9 @@ use crate::chance::Odds;
 use crate::state::*;
 use crate::World;
 
+/// How many of the beliefs an answer weighed about its asker it names the learning of.
+const REPLY_BELIEF_CAUSES:usize=3;
+
 /// The bounded references a person keeps to their promises and received messages.
 #[derive(Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct Standing {pub commitments:Vec<CommitmentId>,pub inbox:Vec<MessageId>}
@@ -491,7 +494,7 @@ impl World {
         let receipt=Receipt::CommitmentProposed {proposer:player,recipient:to,promise:id};
         let location=self.players[player.index()].body.location;
         // A challenge is not a scored choice, so the plan the challenger holds says nothing of it.
-        if matches!(self.standing.commitments[id.index()].proposal,Proposal::Duel {..}) {let evidence=self.challenge_evidence(player,to);self.record_with_evidence(receipt,location,evidence,None);}
+        if matches!(self.standing.commitments[id.index()].proposal,Proposal::Duel {..}) {let evidence=self.challenge_evidence(player,to);self.record_weighed(receipt,location,player,evidence,Vec::new());}
         else {self.record(receipt,location);}
         Ok(())
     }
@@ -555,9 +558,19 @@ impl World {
             if matches!(c.proposal,Proposal::Bribe {..}) {self.bribe_refused(c.id);}
             // A raid applicant owns the request even though the shared call belongs
             // to its organizer. Refusing that request leaves the call open.
+            // An answer names where it learned what it weighed of whoever asked: of the beliefs about them among its
+            // terms, the three that weighed most, ties to the lower fact. Three, because four memories of them and
+            // the answerer's own plan can stand beside them and a record keeps eight causes.
+            let refuser=&self.players[player.index()];
+            let mut weighed:Vec<(u32,FactKey)>=proposal_reasons.iter().filter_map(|reason|match &reason.reference {
+                a2_protocol::ReasonRef::Belief(fact) if fact.a==msg.from.0&&self.content.facts[fact.kind.index()].args.first()==Some(&FactType::Player)=>Some((reason.weight.unsigned_abs(),FactKey::from(fact))),
+                _=>None,
+            }).collect();
+            weighed.sort_by_key(|(weight,key)|(std::cmp::Reverse(*weight),*key));
+            let learned:Vec<Reason>=weighed.iter().take(REPLY_BELIEF_CAUSES).filter_map(|(_,key)|refuser.beliefs.binary_search_by_key(key,|belief|belief.key).ok().and_then(|at|refuser.beliefs[at].learned_event)).map(crate::receipt::event_reason).collect();
             let mut reasons=proposal_reasons;reasons.extend(refusal_causes);
             let ground=match c.proposal {Proposal::RaidSignup {boss}=>Some(self.content.bosses[boss.index()].location),Proposal::Escort {to,..}=>Some(to),Proposal::Meet {at,..}=>Some(at),_=>None};
-            let event=self.record_with_evidence(Receipt::CommitmentRefused {refuser:player,proposer:msg.from,promise:c.id,ground},self.players[player.index()].body.location,reasons,None);
+            let event=self.record_weighed(Receipt::CommitmentRefused {refuser:player,proposer:msg.from,promise:c.id,ground},self.players[player.index()].body.location,player,reasons,learned);
             self.relation_effect(msg.from,player,RelRuleName::RefusedMyProposal,event,Some(c.id));
             // Only these proposals ask the recipient to provide assistance.
             // Declining an invitation or negotiation breaks no accepted word.
@@ -663,7 +676,7 @@ impl World {
         if let Proposal::Membership=c.proposal {self.accept_membership(id);return;}
         if let Proposal::Friend=c.proposal {
             for (a,b) in [(c.created_by,c.recipient),(c.recipient,c.created_by)] {
-                let evidence=self.companionship_evidence(a,b);let event=self.record_with_evidence(Receipt::FriendAdded {befriender:a,friend:b,promise:id},self.players[a.index()].body.location,evidence,None);
+                let evidence=self.companionship_evidence(a,b);let event=self.record_weighed(Receipt::FriendAdded {befriender:a,friend:b,promise:id},self.players[a.index()].body.location,a,evidence,Vec::new());
                 self.relation_effect(a,b,RelRuleName::Conversation,event,Some(id));
                 self.players[a.index()].relations.iter_mut().find(|r|r.to==b).expect("friendship edge").friend=true;
             }
@@ -2264,12 +2277,77 @@ mod tests {
     fn refusal_preserves_the_memory_and_original_break_event_as_reasons() {
         let mut w=fixture();w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(200),end:SimTime(300)}},None).unwrap();reply_latest(&mut w,PlayerId(1));let promise=w.standing.commitments.last().unwrap().id;let cause=w.record(Receipt::CommitmentBroken {breaker:PlayerId(0),wronged:vec![PlayerId(1)].into_iter().collect(),promise},LocationId(0));w.relation_effect(PlayerId(1),PlayerId(0),RelRuleName::CommitmentBroken,cause,None);
         w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();let message=*w.players[1].standing.inbox.last().unwrap();
-        // The break is cited as a cause only where it decides the answer: the two are otherwise warm enough to meet, and the bar sits just above the score the memory leaves.
+        // The two are otherwise warm enough to meet, and the bar sits just above the score the memory leaves: the break decides the answer.
         w.players[1].relations.iter_mut().find(|edge|edge.to==PlayerId(0)).unwrap().affinity=a2_base::Signed::new(600);
         let scored=crate::agent::trace(&w.observe(PlayerId(1)),&w.content).proposals.last().unwrap().utility;
         std::sync::Arc::make_mut(&mut w.content).tuning.proposal_threshold=(scored+1).try_into().unwrap();
         w.reply(PlayerId(1),message,false).unwrap();
         let refusal=w.chronicle.iter().find(|e|w.content.chronicle_kinds[e.kind.index()].name=="commitment-refused").unwrap();assert!(refusal.reasons.iter().any(|r|matches!(r.reference,a2_protocol::ReasonRef::Memory {..})));assert!(refusal.reasons.iter().any(|r|r.reference==a2_protocol::ReasonRef::Event(cause)));
+    }
+
+    #[test]
+    fn a_refusal_still_cites_what_a_memory_was_of_after_its_slot_is_reused() {
+        let mut w=fixture();let (asker,refuser)=(PlayerId(0),PlayerId(1));
+        w.propose(asker,refuser,Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(200),end:SimTime(300)}},None).unwrap();reply_latest(&mut w,refuser);let promise=w.standing.commitments.last().unwrap().id;
+        let broke=|w:&mut World|{let event=w.record(Receipt::CommitmentBroken {breaker:asker,wronged:vec![refuser].into_iter().collect(),promise},LocationId(0));w.relation_effect(refuser,asker,RelRuleName::CommitmentBroken,event,None);event};
+        let first=broke(&mut w);
+        w.propose(asker,refuser,Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();let message=*w.players[refuser.index()].standing.inbox.last().unwrap();
+        w.reply(refuser,message,false).unwrap();
+        let refusal=w.chronicle.iter().rev().find(|e|w.content.chronicle_kinds[e.kind.index()].name=="commitment-refused").unwrap().id;
+        let cited=|w:&World|w.chronicle[refusal.index()].reasons.iter().filter_map(|reason|match reason.reference {a2_protocol::ReasonRef::Event(event)=>Some(event),_=>None}).collect::<Vec<_>>();
+        // Nothing but the memory weighed against meeting, so the event it was of is the refusal's one cause, whether or not it decided the answer.
+        assert_eq!(w.chronicle[refusal.index()].reasons.iter().filter(|reason|matches!(reason.reference,a2_protocol::ReasonRef::Memory {about,slot:0} if about==asker)).count(),1);
+        assert_eq!(cited(&w),vec![first]);
+        // Four more breaks fill the four slots and push the first one out: slot 0 now holds another event.
+        let later:Vec<_>=(0..4).map(|_|broke(&mut w)).collect();
+        let held:Vec<_>=w.players[refuser.index()].relations.iter().find(|tie|tie.to==asker).unwrap().memories.iter().map(|memory|memory.event).collect();
+        assert_eq!(held,later);assert_ne!(held[0],first);
+        assert_eq!(cited(&w),vec![first],"the record names the event, not the slot");
+    }
+
+    /// `hearer` hears of six deeds of `about` from the third person, each in its own talk.
+    fn hears_of_deeds(world:&mut World,hearer:PlayerId,about:PlayerId,at:LocationId) {
+        let kind=world.content.runtime.fact(FactName::Deed).unwrap();
+        let deeds:Vec<_>=world.content.deeds.iter().map(|deed|deed.id).take(6).collect();
+        for (count,deed) in deeds.iter().enumerate() {
+            let talk=world.record(Receipt::Conversation {speaker:PlayerId(2),partner:hearer},at);
+            world.learn_with_causes(hearer,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:about.0,b:u32::from(deed.0)},value:i32::try_from(count).unwrap()+1,confidence:Permille::new(900),source:Source::Told(PlayerId(2)),hops:1,learned:world.time,contested:false},&[talk]);
+        }
+    }
+
+    #[test]
+    fn a_refusal_that_weighed_all_it_can_keeps_exactly_eight_causes() {
+        let (mut world,at,window,_)=known_help_recipient();let (asker,refuser)=(PlayerId(0),PlayerId(1));
+        hears_of_deeds(&mut world,refuser,asker,at);
+        // Four broken promises fill what the refuser remembers of the asker, and the refuser is on a plan of their own.
+        world.propose(asker,refuser,Proposal::Meet {at,window:window.clone()},None).unwrap();reply_latest(&mut world,refuser);let promise=world.standing.commitments.last().unwrap().id;
+        for _ in 0..4 {let event=world.record(Receipt::CommitmentBroken {breaker:asker,wronged:vec![refuser].into_iter().collect(),promise},at);world.relation_effect(refuser,asker,RelRuleName::CommitmentBroken,event,None);}
+        let adoption=world.record(Receipt::IntentionChange {planner:refuser,active:1,method:None},at);
+        world.players[refuser.index()].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:a2_base::FixedVec::new(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()}).into();
+        world.players[refuser.index()].mind.intention.record_adoption(adoption);
+        world.propose(asker,refuser,Proposal::Meet {at,window:Window {start:window.end.plus_minutes(60),end:window.end.plus_minutes(120)}},None).unwrap();let message=*world.players[refuser.index()].standing.inbox.last().unwrap();
+        world.reply(refuser,message,false).unwrap();
+        let refusal=world.chronicle.iter().rev().find(|e|world.content.chronicle_kinds[e.kind.index()].name=="commitment-refused").unwrap();
+        let cited:Vec<_>=refusal.reasons.iter().filter_map(|reason|match reason.reference {a2_protocol::ReasonRef::Event(event)=>Some(event),_=>None}).collect();
+        let kinds=|name:&str|cited.iter().filter(|event|world.content.chronicle_kinds[world.chronicle[event.index()].kind.index()].name==name).count();
+        assert_eq!((cited.len(),kinds("commitment-broken"),kinds("fact-learned"),kinds("intention-change")),(8,4,3,1),"four memories, three learnings and the plan: the whole of what a refusal can cite");
+    }
+
+    #[test]
+    fn a_refusal_cites_where_the_three_heaviest_beliefs_about_the_asker_were_learned() {
+        let (mut world,at,window,_)=known_help_recipient();let (asker,refuser)=(PlayerId(0),PlayerId(1));
+        hears_of_deeds(&mut world,refuser,asker,at);
+        world.propose(asker,refuser,Proposal::Meet {at,window},None).unwrap();let message=*world.players[refuser.index()].standing.inbox.last().unwrap();
+        world.reply(refuser,message,false).unwrap();
+        let refusal=world.chronicle.iter().rev().find(|e|world.content.chronicle_kinds[e.kind.index()].name=="commitment-refused").unwrap();
+        let mut weighed:Vec<(u32,FactKey)>=refusal.reasons.iter().filter_map(|reason|match &reason.reference {a2_protocol::ReasonRef::Belief(fact)=>Some((reason.weight.unsigned_abs(),FactKey::from(fact))),_=>None}).collect();
+        assert!(weighed.len()>3,"more beliefs weighed than the answer names: {weighed:?}");
+        weighed.sort_by_key(|(weight,key)|(std::cmp::Reverse(*weight),*key));
+        let learned=|key:&FactKey|world.players[refuser.index()].beliefs.iter().find(|belief|belief.key==*key).unwrap().learned_event.expect("a followed kind records its learning");
+        let cited:Vec<_>=refusal.reasons.iter().filter_map(|reason|match reason.reference {a2_protocol::ReasonRef::Event(event)=>Some(event),_=>None}).collect();
+        assert_eq!(cited,weighed[..3].iter().map(|(_,key)|learned(key)).collect::<Vec<_>>(),"the three heaviest, heaviest first, ties to the lower fact");
+        for (_,key) in &weighed[3..] {assert!(!cited.contains(&learned(key)),"a lighter belief is weighed and not cited");}
+        assert!(cited.iter().all(|event|world.content.chronicle_kinds[world.chronicle[event.index()].kind.index()].name=="fact-learned"));
     }
 
     #[test]

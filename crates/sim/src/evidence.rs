@@ -168,10 +168,12 @@ mod tests {
     #[test]
     fn a_lift_from_someone_the_thief_holds_a_grudge_against_cites_the_sourest_memory() {
         let mut world=world();std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=0;
-        let memories=[30,-200,-80].map(|magnitude|crate::state::Memory {kind:MemoryKindId(0),event:EventId(0),day:0,magnitude,commitment:None}).to_vec();
+        let memories=[30,-200,-80].map(|magnitude|crate::state::Memory {kind:MemoryKindId(0),event:world.record(crate::receipt::Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},LocationId(0)),day:0,magnitude,commitment:None}).to_vec();
+        let grudge=memories[1].event;
         world.players[0].relations=vec![crate::state::Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(1),familiarity:a2_base::Permille::ZERO,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:false,last_contact:0,memories,seen:None,dead:false,occupation:None}];
         world.lift(PlayerId(0),PlayerId(1),Bundle {goods:vec![Good::Col {amount:1}]}).unwrap();
-        assert_eq!(event_of(&world,"stole").reasons,vec![Reason {reference:ReasonRef::Memory {about:PlayerId(1),slot:1},weight:-200}]);
+        // The slot is the reason; what the slot held when the theft was done is the cause.
+        assert_eq!(event_of(&world,"stole").reasons,vec![Reason {reference:ReasonRef::Memory {about:PlayerId(1),slot:1},weight:-200},Reason {reference:ReasonRef::Event(grudge),weight:-200}]);
     }
     #[test]
     fn a_broken_promise_leaves_a_sour_memory_that_a_theft_from_the_breaker_cites() {
