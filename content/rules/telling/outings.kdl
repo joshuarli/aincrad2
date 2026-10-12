@@ -243,3 +243,4 @@ template "expedition-why-remedies" { text "with nothing left on the belt" }
 template "expedition-why-lost" { text "having lost one of its own" }
 template "expedition-why-nerve" { text "with their nerve shaken" }
 template "expedition-why-trapped" { text "after a trap was sprung on it" }
+template "raid-name-unmustered" { text "A raid whose muster the run does not keep" }

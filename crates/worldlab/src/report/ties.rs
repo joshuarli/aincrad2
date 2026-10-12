@@ -105,13 +105,14 @@ impl<'a> Ctx<'a> {
     }
     fn company(&self,first_hunt:EventId)->&Company {self.groups().companies.iter().find(|company|company.hunts[0]==first_hunt).expect("a mentioned company is one of the history's")}
     fn household(&self,dwelling:DwellingId)->&Household {self.groups().households.iter().find(|home|home.dwelling==dwelling).expect("a mentioned household is one of the history's")}
-    fn raid(&self,raid:RaidId)->&RaidCompany {self.groups().raids.iter().find(|company|company.raid==raid).expect("a mentioned raid is one of the history's")}
+    /// The company of a raid, where the run holds one: a fight can name a raid whose muster the chronicle does not keep.
+    fn raid(&self,raid:RaidId)->Option<&RaidCompany> {self.groups().raids.iter().find(|company|company.raid==raid)}
     pub(super) fn group_label(&self,target:Ref)->String {
         match target {
             Ref::Company(hunt)=>self.roster_label(&self.company(hunt).members),
             Ref::Household(dwelling)=>proper_name(&self.saved.content.dwellings[dwelling.index()].name),
             Ref::Raid(raid)=>{
-                let company=self.raid(raid);
+                let Some(company)=self.raid(raid) else {return self.say_plain("raid-name-unmustered",&[]);};
                 let place=self.saved.world.expeditions_of_raid(raid).map(|outing|outing.deepest).last().map_or_else(||self.label(Ref::Location(company.place)),|place|self.label(Ref::Location(place)));
                 let name=match company.outcome {RaidOutcome::Cleared(_)=>"raid-name-cleared",RaidOutcome::Repelled(_)=>"raid-name-repelled",RaidOutcome::BrokeUp=>"raid-name-broke-up",RaidOutcome::Mustered=>"raid-name-mustered"};
                 self.say_plain(name,&[("{ordinal}",self.raid_ordinal(company)),("{boss}",self.label(Ref::Boss(company.boss))),("{place}",place)])
@@ -365,7 +366,7 @@ impl<'a> Ctx<'a> {
     /// going in and leaving it standing a defeat, breaking up without going in a retreat, and
     /// a company still mustered has settled nothing.
     pub(super) fn raid_result(&self,raid:RaidId)->&'static str {
-        match self.raid(raid).outcome {RaidOutcome::Cleared(_)=>"won",RaidOutcome::Repelled(_)=>"defeated",RaidOutcome::BrokeUp=>"retreated",RaidOutcome::Mustered=>"out"}
+        match self.raid(raid).map_or(RaidOutcome::Mustered,|company|company.outcome) {RaidOutcome::Cleared(_)=>"won",RaidOutcome::Repelled(_)=>"defeated",RaidOutcome::BrokeUp=>"retreated",RaidOutcome::Mustered=>"out"}
     }
 
     /// Which march on its boss a raid company was, counting from the first called.
@@ -405,7 +406,11 @@ impl<'a> Ctx<'a> {
     }
 
     pub(super) fn raid_sheet(&self,raid:RaidId)->Entry {
-        let company=self.raid(raid);
+        let Some(company)=self.raid(raid) else {
+            // A fight named this raid, but its muster is not in the record: the sheet says so.
+            let body=self.assets.render("company-sheet.html",context! {lede=>html(escape(&self.say_plain("raid-name-unmustered",&[]))),facts_rows=>Vec::<Value>::new(),near=>Vec::<Value>::new(),fights=>html(String::new())});
+            return Entry {kind:"group",eyebrow:"Raid company".into(),title:self.say_plain("raid-name-unmustered",&[]),tip:String::new(),body,attrs:String::new()};
+        };
         let tip=format!("{} mustered on day {} · {}",company.mustered.len(),company.formed.day(),match company.outcome {RaidOutcome::Cleared(_)=>"the boss fell",RaidOutcome::Repelled(_)=>"the boss stood",RaidOutcome::BrokeUp=>"broke up without going in",RaidOutcome::Mustered=>"still mustered"});
         let lede=self.raid_story(company);
         let (battles,missing)=self.raid_battle_log(company);
