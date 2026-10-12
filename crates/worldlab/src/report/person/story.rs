@@ -52,7 +52,7 @@ impl Ctx<'_> {
         let stakes=|line:&a2_analysis::biography::BiographyLine|line.evidence.iter().map(|event|world.telling.stakes(world.chronicle[event.index()].kind)).max().unwrap_or(0);
         // A stretch of nerve kept is a turn of a life whatever it put at stake, so it outweighs a line that is only a tally.
         let item=|line:&a2_analysis::biography::BiographyLine,least:u16|Item {from:line.from,to:line.to,told:self.told(&line.text,&line.mentions),stakes:stakes(line).max(least)};
-        let mut items:Vec<Item>=self.biographies.lines(id).iter().map(|line|item(line,0)).chain(self.biographies.nerve(id).iter().map(|line|item(line,1))).collect();
+        let mut items:Vec<Item>=self.biographies.lines(id).iter().map(|line|item(line,0)).chain(self.biographies.nerve(id).iter().map(|line|item(line,2))).collect();
         // What they sold of what they knew is one line of the life, on the day of the first sale.
         let dealings=&self.dealings.get_or_init(||a2_analysis::frozen::dealings(world,&self.saved.content,self.travels()))[id.index()];
         if let Some(&(first,..))=dealings.sold.first() {
@@ -61,20 +61,26 @@ impl Ctx<'_> {
             let mut buyers:Vec<PlayerId>=dealings.sold.iter().map(|sale|sale.1).collect();buyers.sort();buyers.dedup();
             let told=match buyers[..] {[buyer]=>self.say_html("sheet-life-sold-to",&[("{sold}",escape(&sold)),("{buyer}",self.mention(Ref::Player(buyer)))]),_=>escape(&sold)+"."};
             let at=world.chronicle[first.index()].time;
-            items.push(Item {from:at,to:world.chronicle[dealings.sold[dealings.sold.len()-1].0.index()].time,told,stakes:1});
+            items.push(Item {from:at,to:world.chronicle[dealings.sold[dealings.sold.len()-1].0.index()].time,told,stakes:2});
         }
         items.sort_by_key(|item|(item.from,item.to));
         let fell=match world.players[id.index()].life {a2_sim::state::Life::Dead {at,..}=>Some(at.day()),a2_sim::state::Life::Alive=>None};
         let turn=match fell {
             Some(day)=>items.iter().rposition(|item|item.to.day()==day),
-            None=>items.iter().enumerate().filter(|(_,item)|item.stakes>1).max_by_key(|(at,item)|(item.stakes,*at)).map(|(at,_)|at),
+            None=>items.iter().enumerate().filter(|(_,item)|item.stakes>2).max_by_key(|(at,item)|(item.stakes,*at)).map(|(at,_)|at),
         };
-        // Past the rows a life has room for, those that put the most at stake stay, and the turn always does.
+        // Past the room a life has beside its drawing, those that put the most at stake stay, and the turn always does: at most
+        // [`LIFE_ROWS`] rows and about [`LIFE_TEXT`] letters, of equals the later, for what a life came to says more of it than where it began.
         let mut chosen:Vec<usize>=(0..items.len()).collect();
-        if chosen.len()>LIFE_ROWS {
-            // Of equals the later stays: what a life came to says more of it than where it began.
+        let plain=|told:&str|{let mut inside=false;told.chars().filter(|letter|match letter {'<'=>{inside=true;false},'>'=>{inside=false;false},_=>!inside}).count()};
+        if chosen.len()>LIFE_MIN_ROWS {
             chosen.sort_by_key(|at|(Some(*at)!=turn,std::cmp::Reverse(items[*at].stakes),std::cmp::Reverse(*at)));
-            chosen.truncate(LIFE_ROWS);
+            let (mut letters,mut kept)=(0,Vec::new());
+            for at in chosen {
+                let size=plain(&items[at].told);
+                if kept.len()<LIFE_MIN_ROWS||(kept.len()<LIFE_ROWS&&letters+size<=LIFE_TEXT) {kept.push(at);letters+=size;}
+            }
+            chosen=kept;
             chosen.sort_unstable();
         }
         let mut rows:Vec<_>=chosen.iter().map(|at|{
@@ -99,3 +105,6 @@ struct Item {from:a2_base::SimTime,to:a2_base::SimTime,told:String,stakes:u16}
 
 /// How many rows a life tells: the lines a sheet's column holds beside the drawing of the same life.
 const LIFE_ROWS:usize=7;
+/// The fewest rows a life with more tells however long they are, and how many letters the rest may add up to.
+const LIFE_MIN_ROWS:usize=4;
+const LIFE_TEXT:usize=620;

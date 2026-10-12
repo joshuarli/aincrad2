@@ -34,13 +34,14 @@ impl Ctx<'_> {
         }
         let mut rows:Vec<Value>=Vec::new();
         let mut row=|label:&str,value:String|rows.push(context! {label,value=>html(value)});
-        // The marks nerve left on them, each once.
+        // The marks nerve left on them when a test broke, each once.
         let mut marks:Vec<a2_base::ids::TraitId>=Vec::new();
-        for mark in &player.nerve.course.marks {
-            let way=content.nerve_entries[mark.entry.index()].mark;
+        for event in self.events_led_by(id) {
+            if content.runtime.chronicle_name(event.kind)!=Some(a2_content::runtime::ChronicleName::Broke) {continue;}
+            let Some(entry)=usize::try_from(event.value).ok().and_then(|entry|content.nerve_entries.get(entry)) else {continue;};
             // A mark that is also a way of life they hold is named in their character, and not again here.
-            let held=player.sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).chain(&player.whimsy.ways).any(|(kind,_)|*kind==way);
-            if !held&&!marks.contains(&way) {marks.push(way);}
+            let held=player.sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).chain(&player.whimsy.ways).any(|(kind,_)|*kind==entry.mark);
+            if !held&&!marks.contains(&entry.mark) {marks.push(entry.mark);}
         }
         if !marks.is_empty() {row("Marks",marks.iter().map(|way|self.mention_as(Term::Trait(*way),&self.term_label(Term::Trait(*way)).to_lowercase())).collect::<Vec<_>>().join(" · "));}
         let skills:Vec<String>=player.slots.iter().flatten().map(|skill|{

@@ -866,3 +866,4 @@ template "moment-floor-fell" { text "when floor {floor} fell" }
 template "moment-count-end" { text "{holders} of {count} player {ended}"; many "{holders} of {count} players {ended}" }
 template "moment-count-floor-fell" { text "{holders} of {count} player {stood} when floor {floor} fell"; many "{holders} of {count} players {stood} when floor {floor} fell" }
 template "report-told-so-far" { text "Told so far: day {day}, {when}." }
+template "life-best-works" { text "Best works: {works}" }

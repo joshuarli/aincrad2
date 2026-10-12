@@ -86,8 +86,8 @@
 .ego circle.gone { fill: var(--surface); stroke-width: 1.5px; }
 .ego circle.gone.t0 { stroke: var(--tier-0); } .ego circle.gone.t1 { stroke: var(--tier-1); } .ego circle.gone.t2 { stroke: var(--tier-2); } .ego circle.gone.t3 { stroke: var(--tier-3); } .ego circle.gone.t4 { stroke: var(--tier-4); }
 .ego a { text-decoration: none; }
-.legend { font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); margin: var(--s2) 0 var(--s3); }
-.legend .warm { color: var(--c-player); } .legend .home { color: var(--c-place); } .legend .harm { color: var(--bad); }
+.ties-key { font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); margin: var(--s2) 0 var(--s3); }
+.ties-key .warm { color: var(--c-player); } .ties-key .home { color: var(--c-place); } .ties-key .harm { color: var(--bad); }
 
 .onward { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); font: 400 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
 

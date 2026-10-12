@@ -12,7 +12,7 @@
             <a class="ego-node" data-ref="{{ node.key }}" data-kind="player"><circle class="t{{ node.tier }}{% if node.gone %} gone{% endif %}" cx="{{ node.x }}" cy="{{ node.y }}" r="3.5"/><text x="{{ node.tx }}" y="{{ node.ty }}" text-anchor="{{ node.anchor }}"{% if node.near or node.gone %} class="{% if node.near %}near{% endif %}{% if node.gone %}{{ " " if node.near }}gone{% endif %}"{% endif %}>{{ node.name }}</text></a>
         {% endfor %}
     </svg>
-    <p class="legend">{% for sort in ego.sorts %}<span class="{{ sort.name }}">{{ sort.said }}</span> · {% endfor %}darker is closer</p>
+    <p class="ties-key">{% for sort in ego.sorts %}<span class="{{ sort.name }}">{{ sort.said }}</span> · {% endfor %}darker is closer</p>
 {% endif %}
 {% for tie in rows %}
     <div class="row person"><span>{{ tie.who }}{% if tie.career %}<span class="detail">{{ tie.career }}</span>{% endif %}</span><span class="detail">{{ tie.how }}</span>{% if tie.said %}<span class="said">{{ tie.said }}</span>{% endif %}</div>
