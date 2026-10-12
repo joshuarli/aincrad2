@@ -395,6 +395,12 @@ pub(super) fn rounds(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Li
         // The frame of the fight is the lede's; a sentence about what a strike's line already said is an echo.
         let echo = sentence.storylet.is_none() && lead.is_some_and(|lead| told[lead] || matches!(events[lead].kind, EventKind::BattleStarted | EventKind::BattleEnded { .. }));
         if echo { continue; }
+        // A fall is told as the strikes tell one, in the one word, whatever phrase the narrator found for it.
+        if sentence.storylet.is_none() && let Some(EventKind::Died { actor, .. }) = lead.map(|lead| events[lead].kind) {
+            let name = said(links, composer.name(actor).capitalized());
+            items.push((in_round(beat.span.0), lead.unwrap_or(beat.root), Item::Beat { html: format!("{name} {}.", composer.word("kill", None, "fell")) }));
+            continue;
+        }
         let text = sentence.html(&Figures { links, amounts: &composer.figures_for_prose(&accounts), counted: false, templates });
         items.push((in_round(beat.span.0), lead.unwrap_or(beat.root), Item::Beat { html: text }));
     }
