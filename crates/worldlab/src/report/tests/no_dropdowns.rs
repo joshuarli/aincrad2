@@ -13,8 +13,8 @@ fn assert_shown_whole(html:&str,what:&str) {
         assert!(!html.contains(marker),"{what} carries `{marker}`: {}",html.find(marker).map(|at|&html[at.saturating_sub(120)..(at+200).min(html.len())]).unwrap_or_default());
     }
     // "and 37 more" is the one link to what a short list leaves out: an anchor that opens an entry, never a control
-    // that opens the list in place.
-    assert_eq!(html.matches("class=\"more\"").count(),html.matches("<a class=\"more\" data-ref=\"").count(),"{what} has a `more` that is no link to an entry");
+    // that opens the list in place; where there is nothing to open it is a plain count in a span.
+    assert_eq!(html.matches("class=\"more\"").count(),html.matches("<a class=\"more\" data-ref=\"").count()+html.matches("<span class=\"more\">").count(),"{what} has a `more` that is neither a link to an entry nor a plain count");
 }
 
 /// A raid's sheet, and the sheet of the fight it won with its blows and their calculations.
