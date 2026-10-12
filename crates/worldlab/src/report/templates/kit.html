@@ -1,25 +1,16 @@
+{% from "ui.html" import row %}
 {#
-  What a person has on them, as a few short lines: the weapon in hand, armor and any made
-  part on the body, the belt at the waist where a fight can reach it, and the pack. A thing
-  is its picture beside its name; the script draws the picture a mention's entry names.
+  What a person has, under their purse: what is wielded and worn, the belt where a fight can reach
+  it and the pack, each a label over a grid of picture-and-name items. A part with nothing in it is
+  not drawn: what is empty is not mentioned.
 #}
-{% macro tile(item) %}
-<span class="kit-item">{{ item.name }}{% if item.note %}{{ " " }}<small>{{ item.note }}</small>{% endif %}</span>
+{% macro items(label, things, said="") %}
+    {% if things %}
+        <div class="subhead"><span>{{ label }}</span>{% if said %}<span>{{ said }}</span>{% endif %}</div>
+        <div class="items">{% for thing in things %}<span>{{ thing.name }}{% if thing.note %}<span class="n">{{ thing.note }}</span>{% endif %}</span>{% endfor %}</div>
+    {% endif %}
 {% endmacro %}
-
-{% macro line(label, items, note="") %}
-<div class="kit-line">
-    <span class="kit-label">{{ label }}{% if note %}{{ " " }}<small>{{ note }}</small>{% endif %}</span>
-    {% if items %}<ul class="kit-items">{% for item in items %}<li>{{ tile(item) }}</li>{% endfor %}</ul>{% else %}<span class="kit-none">none</span>{% endif %}
-</div>
-{% endmacro %}
-
-<div class="kit">
-    {{ line("Weapon", [weapon] if weapon else []) }}
-    {% for slot in armor %}{{ line(slot.label, [slot.item] if slot.item else []) }}{% endfor %}
-    {% for part in made %}{{ line("Made part", [part]) }}{% endfor %}
-    {# A belt or a pack with nothing in it is not drawn: what is empty is not mentioned. #}
-    {% if belt %}{{ line("Belt", belt) }}{% endif %}
-    {# A pack can hold more than its places while a condition has lowered them: it is then said to be over, not at a count above its capacity. #}
-    {% if pack %}{{ line("Pack", pack, ("carrying " ~ used ~ ", over the " ~ places ~ " places it holds" if used > places else used ~ " of " ~ places ~ " places") if places else "") }}{% endif %}
-</div>
+{{ row(purse_label, "", purse) }}
+{{ items("Equipped", equipped) }}
+{{ items("Belt", belt) }}
+{{ items("Pack", pack, pack_held) }}
