@@ -68,84 +68,81 @@ Heaptrack ([worldlab.md](worldlab.md) §7).
 
 ### Reading at scale: 200 people, 10 floors, 60 days (seed 1, macOS, iteration build)
 
-`make run PLAYERS=200 FLOORS=10 DAYS=60`: 198 s wall, of which the simulation was 108 s
-(instrumented). The world stalled rather than ending, 191 million allocation requests.
+`make run PLAYERS=200 FLOORS=10 DAYS=60`, before and after the optimization campaign. The world
+stalls rather than ending; its final hash (`b6bb63ac…`) is the same in both, as is the hash of
+100 people over 7 days (`50167f6c…`). The host is shared and noisy: trust user CPU, instructions
+retired and allocation counts over wall time.
 
-| Phase | Share | Allocs/call | Calls |
-|---|---:|---:|---:|
-| decision (own glue) | 19.1% | 73 | 208 k |
-| offers | 17.7% | 85 | 373 k |
-| view | 14.7% | 175 | 379 k |
-| review | 10.4% | 40 | 208 k |
-| fight | 2.5% | 1,232 | 13 k |
-| other | 35.3% | | |
-
-From 100 people over 7 days to 200 over 60, view allocations per call went from 118 to 175 and
-offers from 66 to 85, so the per-decision cost still grows with the crowd. Fights are cheap
-overall but allocate heavily per call.
-
-What to scale, in order of evidence:
-
-1. **Daily snapshots were quadratic on disk.** Each `snapshots/dNNN.bin` held the whole world
-   with its propagation records, and was hashed whole: 1.3 MB on day 1, 27 MB on day 30, 55 MB
-   on day 59, 1.7 GB for the 64 files. Checkpoints now leave the chronicle and the propagation
-   records to `chronicle.bin` and `propagation.bin` and carry each prefix's length and digest
-   ([architecture.md](architecture.md) §10): 0.96 MB on day 1, 4.9 MB on day 30, 7.9 MB on day
-   59, 295 MB in all, and nothing hashes the complete world while the run goes on. In the
-   whole-process sample, `World::hash` fell from 15.8 k to 3.9 k samples and BLAKE3 from 7.6 k
-   to 2.3 k; the economy's 60 day reads (`saved_day`) from 20.2 k to 7.8 k, since a loaded run
-   digests each part of its histories once. The commitments and messages and the people still
-   grow in every checkpoint, about 0.12 MB a day here.
-2. **`other` is 35% of the simulation.** The scheduler, applying turns and per-day
-   `validate_invariants` (saved runs validate each day) live here and are not split further.
-   Add phase scopes for turn application and the daily validation before optimizing it.
-3. **Belief lookup and name resolution.** `Beliefs::get`, `World::held_name`,
-   `Content::hub_travel_fee`, `Content::book_of` and `agent::life::means` rank high in the
-   sample; these are called per view and per decision, so they are the first candidates for
-   the "build once per place and minute" bound below.
-4. **History page.** `analysis::highlights::felt_near` and `analysis::retelling` appear among
-   the hottest functions, and the 90 s of wall time outside the simulation includes rendering
-   a 16 MB page. It is not simulation cost, but it dominates a short `make run`.
-5. **Allocation traffic.** 324 GB requested over the run; `mi_free`/memmove and the audit
-   counter itself are visible. Views at 175 requests per call are the largest allocator
-   consumer by call count.
-
-The sample is whole-process and the stage split of the 90 s outside the simulation (saving,
-snapshots, hashing, validation, history render) is inferred from function names, not measured.
-Timing those stages is the next instrumentation to add.
-
-### Saved-run reads and writes (seed 1, 200 people, 10 floors, 60 days)
-
-Three costs of saving and reading a run were cut; the final hash and `history.html` are
-unchanged (`cmp`). Figures are iteration builds on a shared 10-core machine (load average 6 to
-25), medians of three interleaved runs; instructions retired are the steady figure.
-
-- **The economy cache fill reads days without restoring them.** A cold render decoded each of
-  the 60 days through a full restore: a clone of its chronicle prefix, the packs rebound and
-  every invariant validated, two days at a time. `storage::read_saved_days` checks the same
-  digests and run identity, digests the history prefixes once in day order, and hands the
-  economy the live state without histories on the tools' workers (architecture.md §10). The
-  fill went from about 132 G instructions (21 s user) to 16 G (about 2 s).
-- **The final world is hashed once at save and once at load**, shared with the weekly series
-  (`weekly::read` and `Writer::checkpoint` take the hash); it had been hashed three times at
-  save and twice at load.
-- **Floors are proven by their checkpoint's digest** (`FloorMeta.checkpoint`, `RUN_FORMAT` 29)
-  rather than by hashing each floor's world at load, and load digests the floors' history
-  prefixes on its one pass over each history.
-
-| Command | Before | After |
+| | Before | After |
 |---|---:|---:|
-| load (`item RUN 0`) | 41.5 G instr, 2.74 s user, 2.76 GB | 25.6 G, 1.97 s, 2.54 GB |
-| `history --no-decisions`, cold | 410 G, 50.3 s user, 5.28 GB | 279 G, 36.6 s, 3.50 GB |
-| `history --no-decisions`, warm | 279 G, 34.8 s user, 3.44 GB | 263 G, 34.2 s, 3.44 GB |
-| `world` (allocation-audit, one run each) | 1,685 G; save_final 6.8 s, history 45.7 s | 1,515 G; 5.3 s, 34.9 s |
+| command wall time | about 198 s | 85.6 s |
+| simulation (instrumented) | 108.5 s | 49.0 s |
+| simulation, uninstrumented `elapsed_micros`, median of 3 | 93.1 s | 39.9 s |
+| allocation requests / requested bytes | 191.6 M / 324 GB | 134.9 M / 258 GB |
+| content/release load | 6.5 s (measured at 100 people, 7 days) | 0.9 s |
+| run directory / daily snapshots | 1.8 GB / 1.7 GB | 429 MB / 295 MB |
+| history load and render | not timed (about 90 s outside the simulation) | 22.6 s |
 
-A cold render now costs what a warm one did. **Delta checkpoints were measured and not
-adopted.** Days 2 to 60 take 291 MB; a zstd delta of each day against the day before would take
-58 MB (1.3 MB on day 60, still growing), and zstd alone 127 MB. Neither makes writing cheaper
-(the body is still encoded and hashed whole) and a delta makes every day read, replay start
-and `stuck --at` reconstruct a chain; compression would need a new dependency. Checkpoint
-writing is 4.7 s of the run's 150 s wall.
+Simulation phases after (exclusive time, share): decision 21.3%, view 15.7%, apply 12.1%,
+event 13.9%, offers 10.7%, review 9.7%, `other` 9.5%, fight 5.8%, day start 0.9%. Before, `other`
+was 35% and nothing split it; the new `apply`, `event` and `day start` scopes did.
+
+What changed, in order of weight:
+
+1. **Decision path** (simulation 2.3 times faster at 200/60). Offers were the largest win: the
+   news to share was a full copy and sort of everything known, for each storylet; it now keeps
+   only the best few. Replies no longer build a full view and every offer to record refusal
+   reasons. Learning a deed recomputed every name the holder knows; now only the touched names.
+   Relationship eviction read the whole run's commitment history; it reads a derived list of
+   commitments that may still be open. Views check adjacency before pricing edges, narrow belief
+   scans to the beliefs asked about (`Beliefs::of_subject`, `matching`), reuse purse and stats
+   within one deliberation, search only each place's own routes, and use lookup tables built when
+   the pack loads for `book_of`, `food_group` and tempering. Interface changes: additive
+   `a2_model` accessors, `World.live_commitments` (derived, unserialized), `FameTouch`,
+   `TopicContext.subjects` in player order, and `&Deliberation` parameters inside `a2_agent`.
+2. **Saved runs** (`RUN_FORMAT` 29). Checkpoints leave the chronicle and the propagation records
+   to `chronicle.bin` and `propagation.bin` and carry each prefix's length and digest
+   ([architecture.md](architecture.md) §10), so nothing hashes the complete world while the run
+   goes on: 1.7 GB of snapshots became 295 MB (0.96 MB on day 1, 7.9 MB on day 59). The economy
+   cache fill reads days without restoring them (`storage::read_saved_days`: same digests and run
+   identity checks, no cloned chronicle prefix, no repeated invariant validation): 21 s to about
+   2 s of user CPU. The final world is hashed once at save and once at load. Floors are proven by
+   their checkpoint's digest (`FloorMeta.checkpoint`).
+3. **History page.** Per-life scans of the chronicle became indexed (`OwnEvents`, `Landmarks`),
+   the cause index is built once per tab and shared, and `knowledge::travels` and
+   `places::figures` stopped computing `world.truth` per belief. A warm render went from about
+   35 s to 21 s of user CPU, a cold one from 62 s to 44 s, page byte-identical.
+4. **Content compile.** The world, battle and narration trees, one directory, were each staged
+   with all 1,870 icons (about 7,400 file creations); a release now stages once and holds KDL and
+   icon bytes in memory: about 5.0 s to 1.3 s.
+5. **`make determinism`** runs 90 days per seed (`DETERMINISM_DAYS`) on at most cores minus two
+   workers; it ran 365 days on every core.
+
+Measured and not adopted: delta checkpoints (days 2 to 60 take 291 MB; a zstd delta would take
+58 MB, but writing is no cheaper because the body is still encoded and hashed whole, every day
+read and replay start would walk a chain, and plain compression needs a new dependency;
+checkpoint writing is 4.7 s of a 150 s run).
+
+Still hot, in order:
+
+- **History load and render, 22.6 s** (26% of the command). Remaining costs there: whole-chronicle
+  passes per tab (`ties::households`, `Reckoning::new`, `floors::clears`, `works::notable`,
+  `aftermath::of`, `CauseShape::of`; a shared per-kind position index would serve all),
+  `fights::promoted` re-resolving every kept fight in every tab (2 to 3 times), and kind-name
+  string matches per event in `biography`.
+- **Snapshot submit (5.0 s) and `save_final` (4.8 s).** Commitments, messages and people are
+  edited in place and still grow in every checkpoint, about 0.12 MB a day.
+- **Daily fight validation**, about 7% of samples: `validate_invariants` re-resolves every kept
+  fight. Validating each kept fight once per process would recover it but weakens a check, so it
+  is left for a decision.
+- **Belief eviction** scans all beliefs to choose a victim whenever memory is full; per-viewer
+  perception rebuilds each perceived person's nerve level and each vendor's quotes for every
+  viewer; the offer pass and the decision could share route and purse results (about 1 to 2%).
+- **Allocation traffic**, 258 GB requested. Views allocate 164 requests per call and fights
+  1,232.
+- `health` and `stage_health` read days 0 to 30 through a full restore and may use
+  `read_saved_days`.
+- Not yet run on the merged tree: `make ci`, `make determinism`, and other seeds.
 
 ## Build, allocator and workers
 
@@ -284,7 +281,7 @@ holds its own. The report held many copies at once:
   the last minute wanted, and runs three stretches at a time (`storage::map_worlds` deals jobs
   out in turn, so the split does not depend on which finishes first). The worker count is a
   constant beside its use (`REPLAY_WORKERS`) with the figure that chose it. The economy cache
-  fill later stopped holding a chronicle per day (see "Saved-run reads and writes"), so it reads
+  fill later stopped holding a chronicle per day (see "Reading at scale"), so it reads
   days on the tools' workers.
 - What a history replayed is kept in `decisions-replayed.bin`, bound to the executable, the
   run's final hash and the list of wanted stretches, so the next render by the same build, a
