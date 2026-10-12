@@ -2738,7 +2738,7 @@ fn a_boss_sheet_links_every_attempt_on_it_floor_boss_and_field_boss_alike() {
         assert!(attempts.len()>=3);
         // A list is five rows: where there are more, the first are kept, then a line that counts the rest, and the last row is the last attempt.
         let came=section_of(&body,"came").expect("a boss tells who came for it");
-        assert!(lead_of(&body,"came")==Some("Who came for it")&&came.matches("class=\"row\"").count()<=5,"{boss:?}: {body}");
+        assert!(lead_of(&body,"came")==Some("Who came for it, march by march")&&came.matches("class=\"row\"").count()<=5,"{boss:?}: {body}");
         let last=attempts.last().unwrap();
         assert!(came.contains(&format!("data-ref=\"{}\"",Ref::Fight(*last).key())),"{boss:?} links its last attempt {last:?}: {came}");
         for words in ["victory"] {assert!(came.contains(words),"{boss:?} says how its last attempt ended: {words}");}

@@ -1049,7 +1049,7 @@ impl<'a> Ctx<'a> {
         if more>0 {rows.drain(super::skeleton::MAX_ROWS-1..rows.len()-1);}
         let came=self.listed(rows,|_|String::new());
         let came=if more>0 {format!("{came}<span class=\"left-out\">and {more} more before it</span>")} else {came};
-        sheet=sheet.section("came","Who came for it",None,came);
+        sheet=sheet.section("came","Who came for it, march by march",None,came);
         // After the fall: where whoever struck it ended up, who mourned them, and where its prize lies.
         if let Some((_,by)) = fallen {
             let mut after:Vec<Row>=Vec::new();
@@ -1066,9 +1066,15 @@ impl<'a> Ctx<'a> {
             }
             // Its prize, where it lies still.
             if let Some(piece)=saved.world.items.iter().find(|piece|piece.kind==boss.reward) {
-                if let a2_sim::state::ItemOwner::Location(place)=piece.owner {
-                    let there=if fell_at==Some(place) {", with nobody to carry it out"} else {""};
-                    after.push(Self::named_row(format!("The {} lies at {} still{there}",self.mention(Ref::Gear(piece.id)),self.mention(Ref::Location(place))),String::new()));
+                let prize=self.mention(Ref::Gear(piece.id));
+                match piece.owner {
+                    a2_sim::state::ItemOwner::Location(place)=>{
+                        let there=if fell_at==Some(place) {", with nobody to carry it out"} else {""};
+                        after.push(Self::named_row(format!("The {prize} lies at {} still{there}",self.mention(Ref::Location(place))),String::new()));
+                    },
+                    a2_sim::state::ItemOwner::Player(holder)=>after.push(Self::named_row(format!("The {prize} is {}'s now",self.mention(Ref::Player(holder))),String::new())),
+                    a2_sim::state::ItemOwner::Destroyed=>after.push(Self::named_row(format!("The {prize} was lost"),String::new())),
+                    _=>{},
                 }
             }
             sheet=sheet.section("after","After the fall",None,self.listed(after,|_|String::new()));
@@ -1125,9 +1131,25 @@ impl<'a> Ctx<'a> {
         }
         fell.sort();
         let places:BTreeSet<LocationId>=fell.iter().map(|(_,_,place)|*place).collect();
+        // How the fights that killed went, where most of them were alike: those who fell were alone against so many.
+        let mut shapes:BTreeMap<(usize,u16),usize>=BTreeMap::new();
+        for (_,player,_) in &fell {
+            let story=a2_analysis::why::death_story(&saved.world,&saved.content,&self.decisions,*player);
+            if let Some(record)=story.and_then(|story|story.fight).and_then(|fight|saved.world.fights.iter().find(|record|record.id==fight)) {
+                *shapes.entry((record.players.len(),record.count)).or_default()+=1;
+            }
+        }
+        let usual=shapes.iter().max_by_key(|(shape,seen)|(**seen,std::cmp::Reverse(**shape))).filter(|(_,seen)|**seen*2>=fell.len());
+        let how=match usual {
+            Some(((people,count),seen)) if *count>1 => {
+                let odds=if *people==1 {format!("alone and {} to one",a2_base::prose::number_word(usize::from(*count)))} else {format!("{} to {}",a2_base::prose::number_word(usize::from(*count)),a2_base::prose::number_word(*people))};
+                format!(", {}{odds},",if *seen==fell.len() {""} else {"mostly "})
+            },
+            _=>String::new(),
+        };
         let heading=match places.iter().next() {
-            Some(place) if places.len()==1=>format!("Killed at {}",self.label(Ref::Location(*place))),
-            _=>"Killed by it".to_owned(),
+            Some(place) if places.len()==1=>format!("Killed{how} at {}",self.label(Ref::Location(*place))),
+            _=>if how.is_empty() {"Killed by it".to_owned()} else {format!("Killed{}",how.trim_end_matches(','))},
         };
         let rows:Vec<Row>=fell.iter().map(|(at,player,_)|Self::named_row(self.mention(Ref::Player(*player)),Self::muted(&format!("Day {}",at.day())))).collect();
         sheet=sheet.section("fell",escape(&heading),None,self.listed(rows,|left|format!("and {left} more")));
