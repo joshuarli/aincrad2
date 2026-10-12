@@ -99,13 +99,14 @@ fn told(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->Option<String
         dead.sort();dead.dedup();dead
     };
     let told=ctx.run();
-    let weight=|story:&Story|dead_in(story).iter().filter_map(|id|told.cards.get(id)).map(mourners).max().unwrap_or(0);
+    // The clearest loss is a story that ends in a death, told most fully, and among those the one most mourned.
+    let weight=|story:&Story|(!dead_in(story).is_empty(),story.chapter.paragraphs.iter().filter(|paragraph|!paragraph.evidence.is_empty()).count(),dead_in(story).iter().filter_map(|id|told.cards.get(id)).map(mourners).max().unwrap_or(0));
     let Some(lead_at)=(0..all.len()).max_by_key(|at|(weight(&all[*at]),std::cmp::Reverse(*at))) else {return (Value::from(()),Value::from(()),Vec::new());};
     let lead=&all[lead_at];
     // A paragraph that rests on nothing is the chapter's own account of where and who, which the line above the title says.
     let told_paragraphs:Vec<_>=lead.chapter.paragraphs.iter().filter(|paragraph|!paragraph.evidence.is_empty()&&!paragraph.text.starts_with('\0')).collect();
     let told_paragraphs=if told_paragraphs.is_empty() {lead.chapter.paragraphs.iter().take(1).collect()} else {told_paragraphs};
-    let paragraphs:Vec<String>=told_paragraphs.into_iter().take(2).map(|paragraph|format!("<p>{}</p>",rich_in(ctx,&paragraph.text,link))).collect();
+    let paragraphs:Vec<String>=told_paragraphs.into_iter().take(4).map(|paragraph|format!("<p>{}</p>",rich_in(ctx,&paragraph.text,link))).collect();
     let lead_value=context! {
         kind=>html(ctx.where_and_when(lead,true)),title=>lead.chapter.title.clone(),key=>opens(&format!("chapter-{}",lead.index)),
         paragraphs=>paragraphs.into_iter().map(html).collect::<Vec<_>>(),
@@ -114,24 +115,35 @@ fn told(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->Option<String
     let rows:Vec<Value>=rest.iter().take(ALSO_TOLD).map(|story|context! {title=>story.chapter.title.clone(),key=>opens(&format!("chapter-{}",story.index)),detail=>html(ctx.where_and_when(story,false))}).collect();
     let left=rest.len().saturating_sub(ALSO_TOLD);
     let more=(left>0).then(||context! {said=>format!("and {left} more {}",if left==1 {"story"} else {"stories"}),key=>opens("stories")});
-    (lead_value,context! {rows,more},dead_in(lead))
+    // The people the lead names are told in it; so are those who struck a floor's last blow, whom the floor's tab tells.
+    let mut spared=dead_in(lead);
+    for paragraph in lead.chapter.paragraphs.iter().take(4) {
+        for token in paragraph.text.split('\0').skip(1).step_by(2) {
+            if let Some(id)=token.strip_prefix('P').and_then(|id|id.parse().ok()) {spared.push(a2_base::ids::PlayerId(id));}
+        }
+    }
+    for clear in floors::clears(&ctx.saved.world,&ctx.saved.content) {
+        if let Some((striker,_))=a2_analysis::episodes::fall_at(&ctx.saved.world,&ctx.saved.content,clear.event.index()).and_then(|fall|fall.struck) {spared.push(striker);}
+    }
+    (lead_value,context! {rows,more},spared)
 }
 
 /// The finds worth noting: the best of each field, events and works together, by the day they happened.
 fn noting(ctx:&Ctx,tab:&Tab)->Value {
     let within=|time:SimTime|tab.since.is_none_or(|since|time>since.time);
-    // What is told of a thing in the world comes first (a find or a making that names a piece of gear), the most notable first; the
-    // five chosen are told by day.
-    let mut ranked:Vec<(bool,std::cmp::Reverse<i64>,SimTime,EventId,String)>=Vec::new();
+    // The finds that name gear come first, the rarest gear first and the most notable among equals; the five chosen are told by day.
+    let mut ranked:Vec<(bool,bool,std::cmp::Reverse<Option<usize>>,std::cmp::Reverse<i64>,SimTime,EventId,String)>=Vec::new();
     for shelf in [Shelf::Events,Shelf::Works] {
         for (event,time) in ctx.listed_works(shelf).into_iter().filter(|(_,time)|within(*time)) {
             let told=ctx.told_event(ctx.chronicled(event));
-            ranked.push((!told.contains("data-kind=\"item\""),std::cmp::Reverse(ctx.work_score(event)),time,event,told));
+            // The rarity of the gear a line names, the rarest first: a rare find is worth more of a reader's notice than a plain one.
+            let rarity=["poor","common","uncommon","rare","epic","legendary"].iter().rposition(|name|told.contains(&format!("data-rarity=\"{name}\"")));
+            ranked.push((rarity.is_none(),false,std::cmp::Reverse(rarity),std::cmp::Reverse(ctx.work_score(event)),time,event,told));
         }
     }
     ranked.sort();
     let left=ranked.len().saturating_sub(WORTH_NOTING);
-    let mut chosen:Vec<(SimTime,EventId,String)>=ranked.into_iter().take(WORTH_NOTING).map(|(_,_,time,event,told)|(time,event,told)).collect();
+    let mut chosen:Vec<(SimTime,EventId,String)>=ranked.into_iter().take(WORTH_NOTING).map(|(_,_,_,_,time,event,told)|(time,event,told)).collect();
     chosen.sort();
     if chosen.is_empty() {return Value::from(());}
     let rows:Vec<Value>=chosen.iter().map(|(time,event,told)|context! {
@@ -177,7 +189,7 @@ pub(super) fn world(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->O
     let mut facts=Vec::new();
     // The next floor's boss is the one thing the run has still to do.
     // Where the page has already said that the run stopped short with a boss behind its door, the boss is not said again.
-    if ending.is_none()&&let Some(boss)=floors::frontier(content,&clears).and_then(|floor|floor.boss) {facts.push(fact("Still to fall",ctx.mention(Ref::Boss(boss))));}
+    if let Some(boss)=floors::frontier(content,&clears).and_then(|floor|floor.boss) {facts.push(fact("Still to fall",ctx.mention(Ref::Boss(boss))));}
     let bands=ctx.scoped_bands(tab.scope()).len();
     if bands>0 {facts.push(fact("Bands founded",bands.to_string()));}
     let crime=super::crime::tally(ctx,tab.scope());
