@@ -1138,7 +1138,9 @@ def gate_browser(args):
         return 1
     page, label = page_for(args)
     env = dict(os.environ, NODE_PATH=str(modules), A2_CHROME=browser, A2_SEARCH_REPORT=str(Path(page).resolve()))
-    done, wall, _, _ = timed([node, "--test", str(ASSETS / "search.browser.test.cjs")], env=env, cwd=str(ROOT))
+    # The reporter is named because the default one depends on the node version and on whether stdout is a terminal;
+    # the pass count below is read from the TAP summary.
+    done, wall, _, _ = timed([node, "--test", "--test-reporter=tap", str(ASSETS / "search.browser.test.cjs")], env=env, cwd=str(ROOT))
     tail = (done.stdout + done.stderr).strip().splitlines()
     print("\n".join(tail[-14:]))
     if done.returncode != 0:
