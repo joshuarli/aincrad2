@@ -266,6 +266,13 @@ impl World {
         for raw in 0..u32::from(population.count) {self.life_spawn(PlayerId(raw));}
         if !self.players.is_empty() {self.schedule(SimTime(360),EventKind::DayStart);}
     }
+    /// Read-only views of the future-causal records the chronicle's referential checks use.
+    /// Each is indexed as the state holds it: by subject, by player, or by marriage.
+    pub fn fame_totals(&self)->&[u32] {&self.fame_totals}
+    pub fn fame_days(&self)->&[Vec<FameDay>] {&self.fame_days}
+    pub fn goal_events(&self)->&[[Option<(GoalKindId,EventId)>;3]] {&self.goal_events}
+    pub fn career_events(&self)->&[Option<EventId>] {&self.career_events}
+    pub fn wedding_events(&self)->&[EventId] {&self.wedding_events}
     pub fn hash(&self)->[u8;32] { *blake3::hash(&self.snapshot()).as_bytes() }
     pub fn snapshot(&self)->Vec<u8> {let mut bytes=Vec::from(SNAPSHOT_MAGIC);bytes.extend_from_slice(&SAVE_FORMAT.to_le_bytes());postcard::to_extend(self,bytes).expect("world serialization cannot fail") }
     pub fn restore(content:&Content,battle:&BattlePack,bytes:&[u8])->Result<Self,String> {validate_content_functions(content)?;let header=bytes.get(..8).ok_or("truncated snapshot header")?;if header[..4]!=SNAPSHOT_MAGIC{return Err("not a simulation snapshot".into());}let version=u32::from_le_bytes(header[4..8].try_into().expect("four bytes"));if version!=SAVE_FORMAT{return Err(format!("snapshot format {version}, expected {SAVE_FORMAT}"));}let world:Self=postcard::from_bytes(&bytes[8..]).map_err(|e|e.to_string())?;Self::restore_bound(content,battle,world)}
@@ -743,6 +750,47 @@ impl World {
         *checked=reached;
         Ok(())
     }
+    /// The ledger holds exactly the money the world created and has not retired, and its classified
+    /// totals agree with the world's. Read-only; `validate_invariants` runs it in its fixed order.
+    pub fn money_conservation(&self)->Result<(),String> {
+        let holdings=self.ledger_holdings();
+        let total=holdings.col;
+        let available=self.money_initial.checked_add(self.money_sources).ok_or("money ledger overflow")?;
+        let expected=available.checked_sub(self.money_sinks).ok_or("money sinks exceed sources")?;
+        if total!=expected {return Err("money conservation violated".into());}
+        self.ledger.validate(&holdings)?;
+        if self.ledger.items.len()!=self.content.items.len()||self.ledger.money_sources[crate::ledger::MoneySource::Birth as usize]!=self.money_initial||self.ledger.money_sources.iter().skip(1).sum::<u64>()!=self.money_sources||self.ledger.money_sinks.iter().sum::<u64>()!=self.money_sinks {return Err("classified money ledger disagrees with world totals".into());}
+        Ok(())
+    }
+    /// Every item slot has exactly the owner its own record names, and each owner lists it once.
+    /// Read-only; `validate_invariants` runs it in its fixed order.
+    pub fn item_ownership(&self)->Result<(),String> {
+        // For each item slot, how many people list it and how many group store lots hold it,
+        // counted once over the people and the stores: a person listing an item twice counts once.
+        let mut listed=vec![0usize;self.items.len()];let mut lister=vec![usize::MAX;self.items.len()];
+        for (person,p) in self.players.iter().enumerate() {
+            for id in &p.unique_items {if id.index()<self.items.len()&&lister[id.index()]!=person {lister[id.index()]=person;listed[id.index()]+=1;}}
+        }
+        let mut stored=vec![0usize;self.items.len()];
+        for lot in self.groups.iter().flat_map(|group|&group.store) {if let a2_protocol::Good::Item {item:id}=lot.good && id.index()<self.items.len() {stored[id.index()]+=1;}}
+        for (index,item) in self.items.iter().enumerate() {
+            if item.id.index()!=index||item.kind.index()>=self.content.items.len() {return Err("item identity violated".into());}
+            let count=listed[index];
+            match item.owner {
+                ItemOwner::Group(group)=>if count!=0||stored[index]!=1||!self.groups.get(group.index()).is_some_and(|group|group.store.iter().any(|lot|matches!(lot.good,a2_protocol::Good::Item {item:id} if id==item.id))){return Err("group item ownership violated".into());},
+                ItemOwner::Player(owner)=>{
+                    if count!=1||!self.players.get(owner.index()).is_some_and(|p|p.unique_items.contains(&item.id)) {return Err("item ownership violated".into());}
+                },
+                ItemOwner::Location(location)=>{
+                    if count!=0||location.index()>=self.locations.len(){return Err("dropped item ownership violated".into());}
+                },
+                ItemOwner::Destroyed=>if count!=0{return Err("destroyed item ownership violated".into());},
+                ItemOwner::Dwelling(dwelling)=>if count!=0||!self.dwellings.get(dwelling.index()).is_some_and(|state|state.holds(item.id)){return Err("furnishing ownership violated".into());},
+            }
+            if item.owners.len()>16||item.upgrades.len()>16||item.facts.len()>16||item.grade>5 {return Err("item history budget violated".into());}
+        }
+        Ok(())
+    }
     fn validate_invariants_from(&self,checked:ChronicleChecked)->Result<ChronicleChecked,String> {
         if self.players.len()>usize::from(u16::MAX) {return Err("population exceeds the birth domain".into());}
         self.validate_romances()?;
@@ -816,38 +864,9 @@ impl World {
         }
         if self.standing.commitments.iter().zip(&commitment_receipts).any(|(commitment,receipt)|commitment.receipt!=receipt.map(|(_,id)|id)) {return Err("commitment receipt index disagrees with chronicle".into());}
         let checked=ChronicleChecked {events:self.chronicle.len(),receipts:commitment_receipts,ahead};
-        let holdings=self.ledger_holdings();
-        let total=holdings.col;
-        let available=self.money_initial.checked_add(self.money_sources).ok_or("money ledger overflow")?;
-        let expected=available.checked_sub(self.money_sinks).ok_or("money sinks exceed sources")?;
-        if total!=expected {return Err("money conservation violated".into());}
-        self.ledger.validate(&holdings)?;
-        if self.ledger.items.len()!=self.content.items.len()||self.ledger.money_sources[crate::ledger::MoneySource::Birth as usize]!=self.money_initial||self.ledger.money_sources.iter().skip(1).sum::<u64>()!=self.money_sources||self.ledger.money_sinks.iter().sum::<u64>()!=self.money_sinks {return Err("classified money ledger disagrees with world totals".into());}
+        self.money_conservation()?;
         if self.queue.keys().any(|(time,_)|*time<self.time) {return Err("event queue contains past events".into());}
-        // For each item slot, how many people list it and how many group store lots hold it,
-        // counted once over the people and the stores: a person listing an item twice counts once.
-        let mut listed=vec![0usize;self.items.len()];let mut lister=vec![usize::MAX;self.items.len()];
-        for (person,p) in self.players.iter().enumerate() {
-            for id in &p.unique_items {if id.index()<self.items.len()&&lister[id.index()]!=person {lister[id.index()]=person;listed[id.index()]+=1;}}
-        }
-        let mut stored=vec![0usize;self.items.len()];
-        for lot in self.groups.iter().flat_map(|group|&group.store) {if let a2_protocol::Good::Item {item:id}=lot.good && id.index()<self.items.len() {stored[id.index()]+=1;}}
-        for (index,item) in self.items.iter().enumerate() {
-            if item.id.index()!=index||item.kind.index()>=self.content.items.len() {return Err("item identity violated".into());}
-            let count=listed[index];
-            match item.owner {
-                ItemOwner::Group(group)=>if count!=0||stored[index]!=1||!self.groups.get(group.index()).is_some_and(|group|group.store.iter().any(|lot|matches!(lot.good,a2_protocol::Good::Item {item:id} if id==item.id))){return Err("group item ownership violated".into());},
-                ItemOwner::Player(owner)=>{
-                    if count!=1||!self.players.get(owner.index()).is_some_and(|p|p.unique_items.contains(&item.id)) {return Err("item ownership violated".into());}
-                },
-                ItemOwner::Location(location)=>{
-                    if count!=0||location.index()>=self.locations.len(){return Err("dropped item ownership violated".into());}
-                },
-                ItemOwner::Destroyed=>if count!=0{return Err("destroyed item ownership violated".into());},
-                ItemOwner::Dwelling(dwelling)=>if count!=0||!self.dwellings.get(dwelling.index()).is_some_and(|state|state.holds(item.id)){return Err("furnishing ownership violated".into());},
-            }
-            if item.owners.len()>16||item.upgrades.len()>16||item.facts.len()>16||item.grade>5 {return Err("item history budget violated".into());}
-        }
+        self.item_ownership()?;
         let metrics=&self.misinformation_metrics;
         if u64::from(metrics.attributed_harms)+u64::from(metrics.unknown_episodes)>u64::from(metrics.injured_episodes) {return Err("misinformation counters disagree".into());}
         let mut condition_ends:Vec<(PlayerId,ConditionId,SimTime)>=self.queue.values().filter_map(|event|match event {EventKind::ConditionEnd {player,condition,until}=>Some((*player,*condition,*until)),_=>None}).collect();
@@ -1162,6 +1181,26 @@ mod daily_fame_tests {
         assert!(world.content.runtime.fact(FactName::Deed).is_none());world.queue.clear();world.decision_queue.clear();world.run_until(SimTime(3000));parity(&world);
         assert!(world.fame_series(PlayerId(0)).iter().all(|sample|sample.fame==0));
         let restored=World::restore(&content,&battle,&world.snapshot()).unwrap();assert_eq!(world.hash(),restored.hash());
+    }
+
+    #[test]
+    fn read_hooks_are_parity_neutral_and_agree_with_validation() {
+        let content=crate::tests::fixture();let battle=BattlePack::default();let mut world=World::new(&content,&battle,11);
+        world.queue.clear();world.decision_queue.clear();world.run_until(SimTime(3000));
+        let (hash,snapshot)=(world.hash(),world.snapshot());
+        assert_eq!(world.fame_totals().len(),world.players.len());assert_eq!(world.fame_days().len(),world.players.len());
+        assert_eq!(world.goal_events().len(),world.players.len());assert_eq!(world.career_events().len(),world.players.len());
+        assert_eq!(world.wedding_events().len(),world.marriages.len());
+        world.money_conservation().unwrap();world.item_ownership().unwrap();world.validate_invariants().unwrap();
+        assert_eq!(world.hash(),hash);assert_eq!(world.snapshot(),snapshot);
+        let mut reference=World::restore(&content,&battle,&snapshot).unwrap();
+        world.run_until(SimTime(6000));reference.run_until(SimTime(6000));
+        let _=(world.fame_totals(),world.fame_days(),world.goal_events(),world.career_events(),world.wedding_events());
+        assert_eq!(world.hash(),reference.hash());
+        let mut broken=world.clone();broken.money_sinks+=1;
+        assert_eq!(broken.money_conservation().unwrap_err(),"money conservation violated");
+        assert_eq!(broken.validate_invariants().unwrap_err(),"money conservation violated");
+        if let Some(item)=broken.items.first_mut() {item.owner=ItemOwner::Destroyed;let named=broken.item_ownership().is_err();assert_eq!(named,broken.validate_invariants().is_err());}
     }
 }
 

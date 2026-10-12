@@ -95,6 +95,25 @@ mod tests {
     }
 
     #[test]
+    fn encounter_read_hooks_are_parity_neutral() {
+        let mut world=live_world(1);hunt(&mut world,PlayerId(0));
+        world.advance_encounters_through(SimInstant::ZERO,1).unwrap();
+        assert_eq!(world.active_encounters.len(),1);assert_eq!(world.live_episodes.len(),1);
+        let (hash,snapshot)=(world.hash(),world.snapshot());
+        let encounter=&world.active_encounters[0];
+        assert_eq!(encounter.owner_kind(),EncounterOwnerKind::World);
+        assert_eq!(encounter.owner_setup(),encounter.owner.setup());
+        let nerve=encounter.nerve_watermarks();assert_eq!(nerve.stress,encounter.nerve.stress);assert_eq!(nerve.sources.len(),encounter.nerve.sources.len());
+        let before=world.live_episodes[0].before_views();
+        assert_eq!(before.len(),world.live_episodes[0].before.len());assert_eq!(before[0].id,PlayerId(0));
+        assert_eq!(world.hash(),hash);assert_eq!(world.snapshot(),snapshot);
+        let mut reference=world.clone();
+        world.advance_encounters_through(SimTime(2).into(),200).unwrap();reference.advance_encounters_through(SimTime(2).into(),200).unwrap();
+        for encounter in &world.active_encounters {let _=(encounter.owner_kind(),encounter.nerve_watermarks());}
+        assert_eq!(world.hash(),reference.hash());
+    }
+
+    #[test]
     fn independent_encounters_progress_and_preserve_single_body_ownership() {
         let mut world=live_world(2);hunt(&mut world,PlayerId(0));hunt(&mut world,PlayerId(1));
         while world.active_encounters.len()<2 {assert_eq!(world.advance_encounters_through(SimInstant::ZERO,1).unwrap(),1);}
@@ -197,6 +216,49 @@ pub struct ActiveEncounter {
     pub boss:Option<BossContinuation>,
     pub(crate) owner:EncounterOwner,
     pub(crate) nerve:crate::bridge::NervePublication,
+}
+
+/// Which side of the engine prepared a retained encounter.
+#[derive(Clone,Copy,PartialEq,Eq,Debug)]
+pub enum EncounterOwnerKind {World,Players}
+
+/// One engine event's stress source, as the nerve publication retains it.
+#[derive(Clone,PartialEq,Eq,Debug)]
+pub struct NerveSourceView {pub engine_event:a2_battle::EventId,pub cause:Option<StressCauseId>,pub source:Option<EventId>,pub at:SimInstant}
+
+/// Ledger cursors and causal sources already published for an encounter's nerve readings.
+#[derive(Clone,PartialEq,Eq,Debug)]
+pub struct NerveWatermarks {
+    pub stress:u32,pub tests:u32,pub last:Vec<Option<EventId>>,pub causes:Vec<Option<StressCauseId>>,
+    pub sources:Vec<NerveSourceView>,pub finalized:bool,pub anchor:Option<EventId>,
+}
+
+/// A member's state when an episode began, which the episode's outcome is measured against.
+#[derive(Clone,PartialEq,Eq,Debug)]
+pub struct EpisodeBeforeView {
+    pub id:PlayerId,pub event_start:u32,pub col:u32,pub xp:u32,pub level:u8,
+    pub inventory:Vec<(ItemKindId,u16)>,pub beliefs:Vec<(a2_model::state::FactKey,i32)>,
+}
+
+impl ActiveEncounter {
+    pub fn owner_kind(&self)->EncounterOwnerKind {match &self.owner {EncounterOwner::World(_)=>EncounterOwnerKind::World,EncounterOwner::Players(_)=>EncounterOwnerKind::Players}}
+    /// The battle setup the encounter was prepared with, whichever side owns it.
+    pub fn owner_setup(&self)->&a2_battle::Setup {self.owner.setup()}
+    pub fn nerve_watermarks(&self)->NerveWatermarks {
+        let nerve=&self.nerve;
+        NerveWatermarks {
+            stress:nerve.stress,tests:nerve.tests,last:nerve.last.clone(),causes:nerve.causes.clone(),
+            sources:nerve.sources.iter().map(|source|NerveSourceView {engine_event:source.engine_event,cause:source.cause,source:source.source,at:source.at}).collect(),
+            finalized:nerve.finalized,anchor:nerve.anchor,
+        }
+    }
+}
+
+impl EpisodeContinuation {
+    /// Per-member snapshots in member order.
+    pub fn before_views(&self)->Vec<EpisodeBeforeView> {
+        self.before.iter().map(|before|EpisodeBeforeView {id:before.id,event_start:before.event_start,col:before.col,xp:before.xp,level:before.level,inventory:before.inventory.clone(),beliefs:before.beliefs.clone()}).collect()
+    }
 }
 
 fn tick_instant(anchor:SimInstant,tick:u32,millis:u16)->Result<SimInstant,String> {
