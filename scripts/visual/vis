@@ -959,23 +959,21 @@ def gate_budget(args):
     if label not in base["runs"]:
         die(f"no baseline for run {label}; baseline.json has {sorted(base['runs'])}")
     ref = base["runs"][label]
-    # Page size is deterministic; time is judged only on a quiet host.
+    # Page size and RSS are deterministic enough to judge anywhere; time only on a quiet host.
+    ready = host_ready()
     first = render_page(args.run, cold=True)
     size_ok = first["bytes"] <= BUDGET_FACTOR * ref["page_bytes"]
     print(f"page {first['bytes'] / 1e6:.2f} MB vs baseline {ref['page_bytes'] / 1e6:.2f} MB (limit {BUDGET_FACTOR}x): {'ok' if size_ok else 'FAIL'}")
     print(f"render rss {first['rss'] / 1e9:.2f} GB (baseline {ref['render_rss_bytes'] / 1e9:.2f} GB)")
-    ready = subprocess.run(["perf-gate-ready"], capture_output=True, text=True) if shutil.which("perf-gate-ready") else None
-    if ready is not None and ready.returncode != 0:
-        print(f"perf gate deferred: host busy ({ready.stderr.strip()})")
+    if not ready:
+        print("perf gate deferred: host busy")
         return DEFERRED if size_ok else 1
     cpus = [first["cpu"]]
     for _ in range(args.runs - 1):
         cpus.append(render_page(args.run, cold=True)["cpu"])
-    if ready is not None:
-        again = subprocess.run(["perf-gate-ready", "-1"], capture_output=True, text=True)
-        if again.returncode != 0:
-            print("perf gate deferred: host busy (load rose during the measurement; run discarded)")
-            return DEFERRED if size_ok else 1
+    if not host_ready(once=True):
+        print("perf gate deferred: host busy (load rose during the measurement; run discarded)")
+        return DEFERRED if size_ok else 1
     best = min(cpus)
     time_ok = best <= BUDGET_FACTOR * ref["render_cpu_seconds"]
     print(f"render cpu min of {args.runs}: {best:.1f}s (runs {', '.join(f'{c:.1f}' for c in cpus)}) vs baseline {ref['render_cpu_seconds']:.1f}s "
