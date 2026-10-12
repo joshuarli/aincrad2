@@ -574,7 +574,7 @@ serialization and hashing are unchanged, and only the initial snapshot keeps the
 chronicle.
 
 Run output paths must be new directories. Loading a run checks `RUN_FORMAT`, both
-fingerprints, the final hash, the input log against the final snapshot, and the weekly
+fingerprints, the final hash, each floor's checkpoint digest, the input log against the final snapshot, and the weekly
 series' identity, cadence, balances and completion, and refuses on any mismatch. Runs and
 snapshots are not migrated across format versions ([STRUCTURE.md](STRUCTURE.md#4-the-contracts)
 lists the current ones); a run needs the immutable release stored within it. The release

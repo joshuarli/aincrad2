@@ -285,7 +285,7 @@ fn digest_prefix<T:Serialize>(prefix:&[T],known:Option<&KnownDigests>)->Result<[
 /// Writes one checkpoint and returns its digest (see `CheckpointDigest`).
 pub fn write_checkpoint(path:&Path,world:&mut World)->Result<CheckpointDigest> {
     let mut writer=CheckpointWriter::default();writer.submit(path,world)?;
-    writer.join()?.ok_or_else(||"a submitted checkpoint was written".into())
+    writer.join()?.ok_or_else(||"the checkpoint writer lost a submitted write".into())
 }
 /// BLAKE3 over a checkpoint's magic and encoded head. The head names the body's digest and
 /// the length and digest of each history prefix, and a restore checks all three, so this one

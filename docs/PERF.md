@@ -114,6 +114,39 @@ The sample is whole-process and the stage split of the 90 s outside the simulati
 snapshots, hashing, validation, history render) is inferred from function names, not measured.
 Timing those stages is the next instrumentation to add.
 
+### Saved-run reads and writes (seed 1, 200 people, 10 floors, 60 days)
+
+Three costs of saving and reading a run were cut; the final hash and `history.html` are
+unchanged (`cmp`). Figures are iteration builds on a shared 10-core machine (load average 6 to
+25), medians of three interleaved runs; instructions retired are the steady figure.
+
+- **The economy cache fill reads days without restoring them.** A cold render decoded each of
+  the 60 days through a full restore: a clone of its chronicle prefix, the packs rebound and
+  every invariant validated, two days at a time. `storage::read_saved_days` checks the same
+  digests and run identity, digests the history prefixes once in day order, and hands the
+  economy the live state without histories on the tools' workers (architecture.md §10). The
+  fill went from about 132 G instructions (21 s user) to 16 G (about 2 s).
+- **The final world is hashed once at save and once at load**, shared with the weekly series
+  (`weekly::read` and `Writer::checkpoint` take the hash); it had been hashed three times at
+  save and twice at load.
+- **Floors are proven by their checkpoint's digest** (`FloorMeta.checkpoint`, `RUN_FORMAT` 29)
+  rather than by hashing each floor's world at load, and load digests the floors' history
+  prefixes on its one pass over each history.
+
+| Command | Before | After |
+|---|---:|---:|
+| load (`item RUN 0`) | 41.5 G instr, 2.74 s user, 2.76 GB | 25.6 G, 1.97 s, 2.54 GB |
+| `history --no-decisions`, cold | 410 G, 50.3 s user, 5.28 GB | 279 G, 36.6 s, 3.50 GB |
+| `history --no-decisions`, warm | 279 G, 34.8 s user, 3.44 GB | 263 G, 34.2 s, 3.44 GB |
+| `world` (allocation-audit, one run each) | 1,685 G; save_final 6.8 s, history 45.7 s | 1,515 G; 5.3 s, 34.9 s |
+
+A cold render now costs what a warm one did. **Delta checkpoints were measured and not
+adopted.** Days 2 to 60 take 291 MB; a zstd delta of each day against the day before would take
+58 MB (1.3 MB on day 60, still growing), and zstd alone 127 MB. Neither makes writing cheaper
+(the body is still encoded and hashed whole) and a delta makes every day read, replay start
+and `stuck --at` reconstruct a chain; compression would need a new dependency. Checkpoint
+writing is 4.7 s of the run's 150 s wall.
+
 ## Build, allocator and workers
 
 - **Profiles** (`Cargo.toml`). `release` keeps overflow checks, limited debug info,
@@ -248,10 +281,11 @@ holds its own. The report held many copies at once:
   chronicle itself instead of a copy.
 - A saved day is validated once (the restore already validates).
 - The decisions replay runs only the days a want touches, stops the last day of each stretch at
-  the last minute wanted, and runs three stretches at a time; the economy cache fill reads two
-  days at a time (`storage::map_worlds` deals jobs out in turn, so the split does not depend on
-  which finishes first). The workers are constants beside their uses
-  (`REPLAY_WORKERS`, `DAYS_READ_AT_ONCE`) with the figure that chose them.
+  the last minute wanted, and runs three stretches at a time (`storage::map_worlds` deals jobs
+  out in turn, so the split does not depend on which finishes first). The worker count is a
+  constant beside its use (`REPLAY_WORKERS`) with the figure that chose it. The economy cache
+  fill later stopped holding a chronicle per day (see "Saved-run reads and writes"), so it reads
+  days on the tools' workers.
 - What a history replayed is kept in `decisions-replayed.bin`, bound to the executable, the
   run's final hash and the list of wanted stretches, so the next render by the same build, a
   `prose` or a `motive`, reads it. `prose`'s stand-in directory leaves it out as it does the
@@ -283,9 +317,9 @@ tab's life stories once before the render builds them again).
   again: about 1.2 GB for a moment, which the allocator keeps, so a history with `--story` loads
   at 4.4 GB resident where the load before the retell is 3.2 GB.
 - The floors' stored worlds still hold their chronicle prefixes (about 1.1 GB here). A world
-  that shared one chronicle by reference between its checkpoints would remove that, the
-  replay's per-world prefix (most of a gigabyte each) and the day reads' prefix; it is a change to
-  the world's type and not to the report.
+  that shared one chronicle by reference between its checkpoints would remove that and the
+  replay's per-world prefix (most of a gigabyte each); it is a change to the world's type and
+  not to the report.
 - `explained` and the render each compute the scores and life stories of every tab; sharing
   them is worth about 10 s of CPU at this size.
 
