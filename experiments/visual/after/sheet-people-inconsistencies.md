@@ -135,3 +135,19 @@ the top of the image in real pixels).
     nothing was left to keep or break". Band y ≈ 580–2010.
 50. **Close button** is a circled ×, the only circular control on the sheet and the only
     one with its own border color. All sheets, top right.
+
+
+## Added from the 90-day run (run.MvPDp3; before captures in runs/visual/before-90)
+
+53. **A battle sheet that does not open.** `sheet-battle-typical` (#world/e5155, "Honoka Yamaguchi, Misaki Abe and 1 more vs Lapis Winder ×2") captures as a blank 913 px page, and the address
+    renders no dialog; its template is present in the page, but nothing shows. Battle typical.
+54. **A kill credited to a creature that did not strike the felling blow.** In the fatal fight (e5804), Storm Hornet 2 of 4 carries "last blow" and Kills 1, while the log's felling move
+    (#2413, tick 937) is the fourth storm hornet's, and the card of Honoka Matsumoto says "downed by the fourth storm hornet". Battle busiest, hornet cards and the log's last row.
+55. **Karma disagrees with itself.** Agil's stat table says Hidden karma +910; the life chart says +948 on day 71. Player (Agil), right column y ≈ 870 and chart y ≈ 760.
+56. **A chart that stops for the dead, except one lane.** Agil's level, purse, stress and karma end at day 71, but the fame lane runs to day 90 ("Fame 22438 on day 90"). Player (Agil).
+57. **Two lines run together.** Mio Nakamura's tie to Koharu Yamaguchi ends "Hard battle · Redstone Burrower · VictoryHard battle · Lesser Taurus Striker · Victory": no separator between the two
+    battle links. Player (Mio Nakamura), left column y ≈ 1,140.
+58. **Two ranks, neither explained.** Emiko Mori's lede says "#1 frontliner" (server rank) and her fame fact "#8 of 100"; the same pair as on the first run's sheets. Player (Emiko Mori), y ≈ 130 and y ≈ 160.
+59. **A "Now at" slot that holds a verdict.** For someone who fell, the facts strip's Now-at reads "Died at South Mistwood" (and the lede says "died on day 71, killed by a Fog Bat"), then the life
+    chapters say it a third time: three statements of one death. Player (Agil), y ≈ 130–215 and the last life line.
+60. **Place tooltips count the dead in words the person tooltips avoid.** "1 died here" on Urbus, "3 died here" on Hornet Cave, while a person's own tooltip is now "fell day N". The mocks say "fell here".

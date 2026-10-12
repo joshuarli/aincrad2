@@ -6,7 +6,8 @@
 
 /* Fighter cards: two columns of bordered boxes, name on top, gauges, a tally, then what
    happened to them and what they carried. */
-.cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3) var(--s5); align-items: start; margin-top: var(--s4); }
+.stacks { align-items: start; margin-top: var(--s4); }
+.stack { display: flex; flex-direction: column; gap: var(--s3); }
 .card { border: 1px solid var(--rule); border-radius: 4px; padding: var(--s3); }
 .card .who { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
 .card .who .name { font-weight: 600; }
@@ -34,11 +35,11 @@
 
 /* The move-by-move log: rounds of one move per line. Each line is a sentence; a move's
    working opens inline under its line (the one disclosure the page allows). */
-.round { margin-top: var(--s4); }
+.round { margin-top: var(--s3); }
 .round > h3 { font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); padding-bottom: var(--s2); border-bottom: 1px solid var(--rule); }
 .log { list-style: none; padding: 0; }
 .log > li { border-bottom: 1px solid var(--rule); }
-.log summary, .log .beat { display: flex; gap: var(--s3); padding: var(--s2) 0; }
+.log summary, .log .beat { display: flex; gap: var(--s3); padding: var(--s1) 0; }
 .log summary { cursor: pointer; list-style: none; }
 .log summary::-webkit-details-marker { display: none; }
 .log summary::after { content: "calculation"; flex: none; margin-left: auto; padding-left: var(--s3); font: 400 var(--t-small) / 1.9 var(--serif); color: var(--muted); }

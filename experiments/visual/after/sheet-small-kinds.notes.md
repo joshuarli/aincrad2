@@ -1,41 +1,39 @@
-# Record, fact and why (`n99`, `f3x3x0`, `y671484`) side by side (round 3)
+# Record, fact and why on the 90-day run (`n4`, `f19x0x1`, `y651729`)
 
-Three short kinds drawn with the same parts. On the page each opens alone at the sheet width.
+All three are about Diavel's last day and how it travelled: the record of their bands, the fact
+they were first to hold (how Illfang fights in phase 1), and the grief it caused.
 
-## Record: Ayaka Yamada: bands
-- Cut as duplicate: the lede that re-told both bands and the dues (the rows and facts say them);
-  the "Bands" section with its formerly/member tags (the lede names both bands); the "Bands 2"
-  fact; the day-10 and day-29 joining/leaving lines that restated the lede (the lede now owns
-  day 29's leaving and joining; row 5 is only the withdrawn word).
-- Merged: 16 timeline lines -> five rows; "Dues paid 228 col" is 2 + 136 + 90 added up here and
-  "Promises kept 3" is the three "kept their word" lines.
-- Link: "and 2 more lines: promises that lapsed on day 30".
-- Colors: the title and every person are player blue with their tier dot (Ayaka Yamada, Yuki
-  Watanabe, Jiro Abe tier 2); Town of Beginnings is place green; the band is ink.
+## Real deaths shown
+- **Diavel** (died day 19): the record's title, the fact's first holder, the why's cause. They fell
+  after the raid (see the boss and raid sheets). Open tooltip on the why: "#98 of 100 . fell day
+  19 . frontliner".
+- **Lind** (day 83) in the record (promised an invitation on day 0); **Mio Tanaka** (day 87) is
+  the why's subject; **Hayato Yamada** (day 54) is the buyer in the fact's last row (open tooltip:
+  "#99 of 100 . fell day 54 . merchant").
 
-## Fact: The hidden warren window
-- Cut as duplicate: "Sold 31 times" + "For 4,087 col" -> one fact; "Aoi Sasaki to Argo" twice ->
-  one row; the caption that restated the bars' labels and counts ("12 saw it themselves, 24 were
-  told"), now "The first 36 of the 88 to hold it, by day".
-- Link: "and 26 more" sales. The 36-row travel chart stays gone.
-- Colors: the bars are lore green (knowledge): solid for those who saw it, light for those who
-  were told; the day-4 rush of 20 told is the rust accent. Sellers and buyers are player blue with
-  tier dots.
+## Record: Diavel: bands
+- Cut: the line-by-line promises (16 lines -> four rows), "Not told line by line ...", and
+  duplicates: the day-19 lines moved to the lede, the dues amounts from the rows (the "Dues paid"
+  fact is their sum, 79 + 46 col), "formerly" tags on three bands.
+- Link: "All 16 lines of the record". "Promises kept 3" is the old sheet's own count.
 
-## Why: Sachi: commitment refused
-- Cut as duplicate: "recorded" first reason ("Keita had asked Sachi..." was the lede); the
-  "learned of the report that Keita kept word at West Field" event, which is the origin of the
-  recorded reason and now sits inside it; the heading "What had happened by day 18" (the kind
-  label says day 18); the two rows that repeated "an invitation to hunt together as a party" from
-  the lede; the repeated subject "Sachi" at the start of each row.
-- Merged: Keita's and Sora Yamamoto's two keeping lines -> one row.
-- Colors: Sachi, Keita and Sora Yamamoto player blue with tier dots (Keita tier 3, Sachi and Sora
-  tier 2); West Field place green. "worked out again" and "recorded" stay muted: they are labels,
-  not outcomes.
+## Fact: How Illfang the Kobold Lord fights in phase 1
+- Cut: the 36-row travel chart; "Heard 36 of 94" label; the sale price repeated on every row (the
+  heading says "120 col each").
+- Merged: Told and Sold rows -> two facts; two sales of Sho Abe to Mio Nakamura -> one row.
+- Link: "and 660 more". Figure: the first 36 of 94 to hold it (3 saw it, 33 were told: 15 on day 19,
+  21 on day 20).
 
-## Round 4
-- Serif everywhere: these files use design.css's serif for every label, number, link, tag, tooltip and chart label (the figures take `.figure svg text`); nothing sans is left in the mock or its css. Tabular figures come from design.css.
-- Form audit: dues, sales and prices are unbounded amounts, so they are figures (and money amber), not bars. The fact's bars are counts per day for 36 people over three days, not a fill toward a total, so they stay a bar chart with its day axis; the doc's "one line, one axis" would draw three points, and the saw-it/told split would be lost. If the run's other 52 hearings were available the form should become a cumulative line over the 30 days. Ranks live in the tooltips as "#77 of 100".
-- Money amber: "228 col", "2 col", "136 col", "29 col", "90 col", "4,087 col", "140 col", "88 col", "121 col", "111 col" are `--col`.
-- Tooltips drop "Alive".
-- CSS: only `.trio` remains in `sheet-small-kinds.css` (the board's layout); the lore green, creature and player colors are design.css tokens and inline `style` on the SVG.
+## Why: Mio Tanaka: grief
+- Cut: "What it rests on" (the event repeated the lede), the how-it-came-about rows that said the
+  death twice; "nobody to bind the wound in time" left to the death sheet.
+- Kept: the run's own line "In this death game there is no respawn, only another name for the
+  Monument of Life."
+
+## Colors and forms
+- Record, fact and why all name people blue with tier dots; the fallen muted with hollow dot and
+  dagger. Money amber (`--col`), lore green for what people knew (solid: saw it; light: told),
+  the day-20 rush the rust accent.
+- Dues and sales are unbounded amounts (figures); the bars are counts per day (a bar chart for
+  three days, with the saw-it/told split; a cumulative line needs all 94 hearings, not the 36
+  the figure holds).

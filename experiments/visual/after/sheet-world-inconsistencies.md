@@ -1,4 +1,9 @@
-# Visual inconsistencies in the BEFORE world sheets
+# Visual and data inconsistencies in the world sheets
+
+Sections up to "Found while applying round 4" were found on the first reference run
+(run.VZ0BUY, 30 days, no deaths) and its before-captures; the dagger/tooltip collision and the
+no-deaths limit below no longer apply (design.css fixed the first; the 90-day run has 16 deaths).
+The last section is new, from run.MvPDp3 (90 days).
 
 Captures in `runs/visual/before/` (1440 px wide). Locations are rough y offsets in the PNG.
 
@@ -134,3 +139,26 @@ Captures in `runs/visual/before/` (1440 px wide). Locations are rough y offsets 
 - **A run with no death cannot exercise `data-gone`.** All 100 players are alive on day 30, so
   the mocks stand a fallen name in and say so.
 - **Tooltips repeated "Alive"** for every player (100 of 100); dropped everywhere in the mocks.
+
+## On the 90-day run (run.MvPDp3)
+- **Three causes for one death.** Diavel's death sheet and tooltip say "not in a fight"; the why
+  sheet for their friends says they "died in Urbus from Illfang the Kobold Lord"; the raid's
+  own log says "Nobody was lost taking it", with the raid's "Lost: nobody" fact, and then
+  "died in Urbus" at 21:53 as an "Afterwards" line. All true by their own definitions, none says
+  the same thing.
+- **A place's events hide most of its deaths.** Hornet Cave's tooltip says "3 died here" and the
+  route marks three, but its "things of weight" list (8 of 204, two of a kind at the most) holds
+  Lisbeth's fall and none of Takumi Yamazaki's or Honoka Matsumoto's.
+- **"Walked away from the party, before it had hunted at all, and it came apart with them"** is
+  told of a person who went alone (Honoka Matsumoto, solo trip `x6124`): a party of one.
+- **A won fight with no row.** Takumi Yamazaki's trip counts "1 won . 1 lost" and 424 XP and 688
+  col taken, but only the lost fight was kept; the sheet cannot say what was won.
+- **`.ic.pad` moves the text.** Its footprint (40 px wide) is 12 px wider than a normal icon's, so
+  in a list of weapons the padded Tolbana Iron Greataxe's name starts 12 px right of its
+  neighbors'.
+- **The fact "87 hold it at the end of the run"** against "94 came to hold it": seven people lost
+  it, and 16 people died in all, but the sheet does not say whether the seven are dead.
+- **Two sheets for one march.** The fifth march on Illfang (`r4`, "which took it") and the raid
+  `x2578` each tell the same day-19 events (the call, the three, the last blow) in different
+  words and different orders, and the raid's "Company" link and the company's "The march" link
+  point at each other.

@@ -10,7 +10,7 @@ main { min-width: 0; padding-top: var(--s2); }
 
 /* Proposed for design.css: a dated row leads with a small day; a place row names the place in a
    fixed column so its details line up. */
-.row .when { flex: 0 0 48px; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.row .when { flex: 0 0 72px; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
 .row .what { flex: 1; }
 .row .tag { align-self: center; }
 .row .name { flex: 0 0 160px; }

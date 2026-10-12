@@ -1,47 +1,31 @@
-# The Lamplighters' Hall: household sheet, busiest (round 4; 2,569 px before, 954 px after)
+# The Church Dormitory: household sheet, busiest (90-day run; before: `before-90/sheet-group-busiest`, #world/h7, 3,008 px; after 1,034 px)
 
-## Round 4: serif, ranks as text, tooltips
+Who lives there, who left, who named whom. Everything is from run.MvPDp3 (h7 and the player sheets for roles, ranks and tiers). Serif only; "#N of 100"
+for ranks; no alive or dead words.
 
-- **Serif everywhere**, including the muted details; tabular figures come from design.css.
-- **A rank is text**: each resident row reads "#2 of 100" (was "#2"), the run's server rank.
-- **Tooltips** no longer say Alive; nobody here has died, so no name is marked `data-gone`.
-- No bar or gauge was ever on this sheet, so no form had to change.
+## Real deaths this sheet shows
 
-
-Who lives there, who left, and who named whom. Every name, number and tooltip is from the run
-(h12, and the player sheets for roles, ranks and tiers).
+- **Aoi Tanaka** (fell day 61) and **Hayato Yamada** (fell day 54) are stays that ended in a fall: dead names (hollow dot, dagger) in the stays list.
+  The open tooltip is Aoi Tanaka's, "#92 · fell day 61 · merchant".
+- **Hina Shimizu** (fell day 57) is a dead name among the heirs; Aoi Tanaka again in the first pair.
 
 ## Cut as duplicate
 
-- **The "Beds 28" fact**: the lede says there were never more than 28 at once, and 28 live there.
-  The strip keeps Rent and Moved out.
-- **The wall of 28 names, the repeated "to have their place ... when they were gone" (twelve times),
-  seven of the fifteen move-outs, and single heir namings** (rounds 1 and 2): kept cut.
-- **The role and rank in tooltips** is shown once in a row, in muted small type, where a tooltip
-  cannot be read at a glance.
+- The "Beds 24" fact: the lede already says never more than 24 at once. The strip keeps Rent and the number of stays that ended.
+- The run's separate "Living here" sentence wall and the 24-line timeline "X moved out, and came back on day N" (nine latest ends shown; the rest is
+  "and 16 more"); twelve "named ... to have their place at the Church Dormitory when they were gone" lines (the heading says it once; pairs are merged:
+  Aoi Tanaka and Kenta Ishikawa named each other; Hina Kimura and Kaito Yamada both named Argo).
+- Roles and levels are shown once in the row (tooltips also give them).
 
-## Merged
+## Colors
 
-- Twelve "X named Y" lines became four pairs; "Moved out" and its two returners are one fact,
-  "15, of whom 2 came back", with Kenta Yamaguchi's row marked "now back".
-
-## Colors, and what each carries
-
-- **Names**: players blue with their tier dot (Akira Tanaka is tier 4, violet; Dale, Silica, Sho
-  Shimizu tier 3, blue); the place (Town of Beginnings) green.
-- **Tooltips**: the run's own player tooltip; the open one is Keita's. Players have no rarity, so
-  their tooltips have no colored edge.
+Players blue with tier dots (Hina Ishikawa tier 0 gray ... Jiro Inoue tier 3 blue); the place (Town of Beginnings) green; the household is ink.
 
 ## Now only a link
 
-The other 20 residents · the other 7 who moved out · the 27 other things that happened here.
+The other 16 stays that ended; the other 24 namings.
 
-## Proposed additions to design.css (in sheet-group.css)
+## Proposed fix for design.css (in sheet-group.css)
 
-- `.row { align-items: baseline }` (fix); `.cols > .section { margin-top: 0 }`.
-
-## The typical group (band "Long Road of the Mill")
-
-Not mocked; the same pattern covers it: a lede ("Founded by Sota Hashimoto at Horunka on day 3;
-still together, with 864 col in the purse"), three facts, five dated lines, and promise bookkeeping
-as a link.
+A fallen name's dagger and its tooltip share `::after` and the dagger rule comes later, so a tooltip on a fallen name shows only a dagger. While open,
+the mock lets the tooltip take the pseudo-element back (`.ref[data-gone][data-tip].open::after`).

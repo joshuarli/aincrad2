@@ -7,3 +7,8 @@
 /* Two lists of equal weight use design.css's .cols; their sections sit flush at the top. */
 .cols { align-items: start; margin-top: var(--s4); }
 .cols > .section { margin-top: 0; }
+
+/* Proposed fix for design.css: a fallen name's dagger and its tooltip share ::after, and the dagger
+   rule comes later, so a tooltip on a fallen name would show only a dagger. While the tooltip is
+   open it takes the pseudo-element back. */
+.ref[data-gone][data-tip].open::after, .ref[data-gone][data-tip]:hover::after { content: attr(data-tip); margin-left: 0; color: var(--surface); font-size: var(--t-small); vertical-align: baseline; }

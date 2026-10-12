@@ -1,33 +1,32 @@
-# Anneal Blade (`#world/k35`): 913 px -> about 570 px (round 3)
+# Shellback Altar Maul (`#world/g835`, run.MvPDp3): about 530 px
 
-Claim: a rare one-handed sword; the ladder says what its 32 attack is worth.
+The item the before-90 capture chose as busiest: the prize for the last blow against Great
+Shellback, which now lies where its bearer fell.
 
-## Cut as duplicate in round 3
-- The "Attack 32" fact: the ladder's highlighted row carries it (in the accent), so the number is
-  said once.
-- The rarity words beside the swords: the name color and tooltip edge carry rarity ("Rare
-  weapon" stays once, in the kind label).
-- The heading "What 32 is worth among the 14 one-handed swords": it restated the number and the
-  count ("and 9 more").
-- "Hands 1" (replaced by the aptitude fact, "31 of 100").
-- Earlier cuts stay: the fight-rules table (damage 16 slash, reach, blocks 8, integrity 120), the
-  heading that repeated the facts, "In a fight: anneal blade", the spacer rule.
+## Real deaths shown
+- **Mio Tanaka** (died day 87, #6, killed by two Fishman Netters at Floodgate Labyrinth): in the
+  first and last rows; the maul lies there still with nobody to carry it out. Open tooltip: "#6 of
+  100 . fell day 87 . frontliner". The Fishman Netter fight is the one lost; the two fights
+  before it at Drowned Orchard were won.
+
+## Cut
+- The "In the rules of the fight / Weapon in a fight" table; the heading that repeated the facts;
+  "In a fight: shellback altar maul"; the old sheet's summary sentence ("The prize for the last
+  blow ... carried into 3 kept fights, lying at ...") that the rows tell.
+- Duplicates: the three fight outcomes written as sentences beside their colors (won/lost words
+  only), "lying at ... where Mio Tanaka fell" said once.
 
 ## Merged
-- "Rare weapon" + the type -> the kind label. Attack / per plus / max plus -> the ladder and two
-  facts.
+- The six provenance lines -> five rows (the last blow, three fights, where it lies).
 
 ## Now only a link
-- "How it cuts, by the rules of the fight"; "and 9 more" swords (`family-19`).
+- "How it strikes, by the rules of the fight"; the family (mace); each creature, place and person.
 
-## Which colors carry which meaning
-- Item names: rarity. The title and its ladder row are rare blue (as on the old page); the
-  Recruit's Practice Blade is poor grey, the plain swords common slate; the open tooltip on the
-  Sleeve Rivet Sword has a rare blue edge. The Nepent Ovule is rare blue too.
-- Horunka: place green. 32: the one rust accent.
+## Colors
+- Title and name rare blue (as on the old page); creatures magenta; places green; Great Shellback
+  red; won green and lost red; the durability gauge has no hue (not a measure the old page
+  colored); rust accent: "with nobody to carry it out".
 
-## Round 4
-- Serif everywhere: these files use design.css's serif for every label, number, link, tag, tooltip and chart label (the figures take `.figure svg text`); nothing sans is left in the mock or its css. Tabular figures come from design.css.
-- Form audit: the attack ladder is unbounded (20 to 102), so it stays a list of figures; "+5" and "+8" are figures. Prices are `--col` amber (100, 900, 270 col). No form changed.
-- Head icon spacing: the sword's icon is not padded, so its text starts 8 px further right than the golem's (design.css `.ic` keeps its right margin inside `.head`); see the inconsistencies file.
-- CSS: no per-surface file.
+## Form audit
+- Durability is a bounded fill (186 of 217): a gauge, its tooltip gives the figures. Attack, plus
+  and maximum are unbounded figures.

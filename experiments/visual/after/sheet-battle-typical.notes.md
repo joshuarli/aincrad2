@@ -1,37 +1,30 @@
-# Against a Thornback Wasp: battle sheet, typical (new in round 4; 1,967 px)
+# Against Illfang the Kobold Lord: battle sheet, typical (stand-in; 90-day run; after 2,921 px)
 
-The same pattern as the busiest battle on a gentler fight (e3238): three fighters against a creature
-that is let go, not killed. Every number, name, part, wound and status is from the run.
+**Why a stand-in.** The manifest's typical battle (e5155, "Honoka Yamaguchi, Misaki Abe and 1 more vs Lapis Winder ×2", floor 2) does not open: its
+before capture (`before-90/sheet-battle-typical`, 913 px) is a blank page, and the address #world/e5155 renders no dialog. The mock shows the raid on Illfang
+the Kobold Lord (e2787, day 19, the first floor's boss), a boss kill with fallen names. Replace it by e5155 once that sheet opens.
 
-## What it shows
+## Real deaths and boss kills this sheet shows
 
-- The same cards (vitality and nerve gauges, dealt, kills, landed, statuses, gear with icons) and the
-  creature's card, with its vitality at 14 of 80 (low, red) and no nerve gauge (the run gives none).
-- The full log: the opening, two rounds, five hits and no misses, each line composed the same way;
-  Silica's third move (the tide turns to "the party is surging") is open with its calculation.
-- The creature is not dead, so its name is plain; the one outcome word is the "let go" tag on its
-  card (the run: "let the thornback wasp go, and nobody fell").
+- **Illfang the Kobold Lord** (a boss, "3 phases, advised power 600") and the **kobold sentinel** both fell: told by their names (muted, dagger) in the lede, their cards
+  and their kill lines ("The kobold sentinel fell", "The Kobold Lord fell"); the phases show in the log as the lord drawing back at half its strength and pressing at its last quarter.
+- **Diavel** struck the last blow and fell later that day at Urbus (the prize's tooltip: "lying at Urbus where Diavel fell"); he is a dead name wherever he appears (muted, hollow
+  dot, tooltip "fell day 19"). **Coat of Midnight** (epic, purple) is the prize for the last blow.
 
-## Lines (examples of the composition)
+## Composition and cuts
 
-"Silica hit the thornback wasp's right wing with a knife quick stab: 5 damage, a dead nerve. First
-blood. The right wing was crippled. It was left bleeding. Kenta Ishikawa was heartened." and
-"Kenta Ishikawa hit the thornback wasp's right wing with a riposte: 7 damage, a deep cut. The right
-wing was severed."
+Lines are composed as on the busiest battle (hit / missed / grazed, N damage, wound, crippled, statuses, kills). The calculation of the felling blow is open. Narrative beats that carry
+something stay in the run's words: the lord drawing back, the sentinel arriving through the door, nerve wavering, the call for an opening that came late, the lord's last quarter,
+"Diavel struck the last blow, and everyone in the room knew what it was worth". Cut as echo: "The party met the Kobold Lord and the kobold sentinel" (the lede), "struck from cover" (the lord's
+"surprised" status), "The Kobold Lord was open, really open", "The other side had yet to move", "With the Kobold Lord down, ..." and the closing "did not survive" frame.
+"It broke and fled" is not said of a creature that fell in the same blow.
 
-## Cut as an echo
+## Cards, form and colors
 
-The run's "The thornback wasp's right wing was off, and lying apart from it" (the previous line
-already says the wing was severed). "Earned +0 col" and "0 XP" (nothing earned). The creature's
-"Taken" figure (the vitality gauge shows it).
+Party cards (vitality and nerve meters, dealt, kills, earned, landed, wounds, statuses, what they entered with, gear with icons) on the left, the two creature cards on the right; the
+"fights as ..." lines are cut as engine terms. The boss is red, the sentinel creature-colored with its icon, players blue with tier dots, gear by rarity (the vest uncommon green, the tonic
+uncommon green with the open tooltip). The rust accent is the tide-turning move (party surging).
 
-## Colors
+## Now only a link
 
-As the busiest battle: tier dots on players, rarity on gear (the practice knife, blade and
-halberd are poor gray), the creature color for the wasp, red for wounds and harmful statuses, green
-for helpful ones; the open tooltip is Hayato Yamada's practice halberd.
-
-## Note
-
-The wasp's icon is a 512 px square, so it takes `.pad`; in running text it is shrunk (see the
-busiest battle's notes).
+The whole fight, blow by blow · Kunimittz's party of 3 · every fighter.
