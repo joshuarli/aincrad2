@@ -1,0 +1,5 @@
+{"v":1,"id":"fx-mf-001","profile":"reference-v1","impl":"IMPL","result":{"integrity-failure":{"class":"divisor-not-positive"}}}
+{"v":1,"id":"fx-mf-002","profile":"reference-v1","impl":"IMPL","result":{"integrity-failure":{"class":"divisor-not-positive"}}}
+{"v":1,"id":"fx-mf-003","profile":"reference-v1","impl":"IMPL","result":{"integrity-failure":{"class":"product-overflow"}}}
+{"v":1,"id":"fx-mf-004","profile":"reference-v1","impl":"IMPL","result":{"integrity-failure":{"class":"product-overflow"}}}
+{"v":1,"id":"fx-mf-005","profile":"reference-v1","impl":"IMPL","result":{"integrity-failure":{"class":"divisor-not-positive"}}}

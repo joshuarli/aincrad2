@@ -1,0 +1,287 @@
+//! `a2-verification`: development-only adapter between the Lean oracle and the real
+//! engine. Nothing here is linked into the simulation.
+
+mod arith;
+mod compare;
+mod evidence;
+mod fixtures;
+mod mutation;
+mod oracle;
+mod wire;
+
+use std::io::Read;
+use std::path::{Path, PathBuf};
+use std::process::ExitCode;
+
+const USAGE: &str = "usage: a2-verification <command> [options]
+  call [--file PATH]                       answer JSON Lines requests with the production helpers
+  compare --oracle PATH --cases PATH [--report PATH]
+                                           compare production and oracle; exit 1 on any mismatch
+  fixtures --oracle PATH [--root DIR]      check the literal wire fixtures against both sides
+  mutation-check --oracle PATH [--root DIR] [--mutation ID]
+                                           apply a mutation to a temporary engine copy and require detection
+  smoke --oracle PATH [--root DIR]         fixtures, comparison, mutation, and the evidence record";
+
+const PROFILE: &str = "reference-v1";
+const DEFAULT_MUTATION: &str = "floor-to-truncation";
+
+struct Args {
+    command: String,
+    file: Option<PathBuf>,
+    oracle: Option<PathBuf>,
+    cases: Option<PathBuf>,
+    report: Option<PathBuf>,
+    root: Option<PathBuf>,
+    mutation: Option<String>,
+}
+
+fn parse_args() -> Result<Args, lexopt::Error> {
+    use lexopt::prelude::*;
+    let mut p = lexopt::Parser::from_env();
+    let mut a = Args {
+        command: String::new(),
+        file: None,
+        oracle: None,
+        cases: None,
+        report: None,
+        root: None,
+        mutation: None,
+    };
+    while let Some(arg) = p.next()? {
+        match arg {
+            Long("file") => a.file = Some(p.value()?.into()),
+            Long("oracle") => a.oracle = Some(p.value()?.into()),
+            Long("cases") => a.cases = Some(p.value()?.into()),
+            Long("report") => a.report = Some(p.value()?.into()),
+            Long("root") => a.root = Some(p.value()?.into()),
+            Long("mutation") => a.mutation = Some(p.value()?.string()?),
+            Value(v) if a.command.is_empty() => a.command = v.string()?,
+            _ => return Err(arg.unexpected()),
+        }
+    }
+    Ok(a)
+}
+
+/// The repository root this adapter was built in (two levels above its manifest).
+fn default_root() -> PathBuf {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    root.canonicalize().unwrap_or(root)
+}
+
+fn fail(msg: impl std::fmt::Display) -> ExitCode {
+    eprintln!("a2-verification: {msg}");
+    ExitCode::from(2)
+}
+
+fn main() -> ExitCode {
+    let args = match parse_args() {
+        Ok(a) => a,
+        Err(e) => {
+            eprintln!("a2-verification: {e}\n{USAGE}");
+            return ExitCode::from(2);
+        }
+    };
+    arith::install_quiet_panic_hook();
+    let root = args.root.clone().unwrap_or_else(default_root);
+    let oracle = args
+        .oracle
+        .clone()
+        .unwrap_or_else(|| root.join("verification/lean/.lake/build/bin/oracle"));
+    match args.command.as_str() {
+        "call" => call(args.file.as_deref()),
+        "compare" => {
+            let Some(cases) = &args.cases else { return fail("compare needs --cases") };
+            run_compare(&oracle, cases, args.report.as_deref())
+        }
+        "fixtures" => match fixtures::check(&root.join("verification/protocol"), &oracle) {
+            Ok(ev) => {
+                println!(
+                    "fixtures: {} valid sets and {} invalid records agree on both sides",
+                    ev.valid_sets.len(),
+                    ev.invalid_records.len()
+                );
+                ExitCode::SUCCESS
+            }
+            Err(failures) => {
+                for f in &failures {
+                    eprintln!("FIXTURE {f}");
+                }
+                ExitCode::from(1)
+            }
+        },
+        "mutation-check" => {
+            let id = args.mutation.as_deref().unwrap_or(DEFAULT_MUTATION);
+            let cases = args.cases.clone().unwrap_or_else(|| default_cases(&root));
+            match run_mutation(&root, id, &oracle, &cases) {
+                Ok(m) => {
+                    report_mutation(&m);
+                    if m.detected { ExitCode::SUCCESS } else { ExitCode::from(1) }
+                }
+                Err(e) => fail(e),
+            }
+        }
+        "smoke" => smoke(&root, &oracle),
+        "" | "help" => {
+            println!("{USAGE}");
+            ExitCode::SUCCESS
+        }
+        other => fail(format!("unknown command {other}\n{USAGE}")),
+    }
+}
+
+fn default_cases(root: &Path) -> PathBuf {
+    root.join("verification/corpus/hand-authored/arith-slice.jsonl")
+}
+
+fn call(file: Option<&Path>) -> ExitCode {
+    let mut bytes = Vec::new();
+    let read = match file {
+        Some(p) => std::fs::read(p).map(|b| bytes = b),
+        None => std::io::stdin().read_to_end(&mut bytes).map(|_| ()),
+    };
+    if let Err(e) = read {
+        return fail(format!("cannot read input: {e}"));
+    }
+    let text = String::from_utf8_lossy(&bytes);
+    let mut any_error = false;
+    for (i, line) in arith::records(&text).into_iter().enumerate() {
+        let (out, was_error) = arith::respond(line, i + 1);
+        any_error |= was_error;
+        println!("{out}");
+    }
+    if any_error { ExitCode::from(2) } else { ExitCode::SUCCESS }
+}
+
+fn run_compare(oracle: &Path, cases: &Path, report: Option<&Path>) -> ExitCode {
+    let text = match std::fs::read_to_string(cases) {
+        Ok(t) => t,
+        Err(e) => return fail(format!("cannot read {}: {e}", cases.display())),
+    };
+    let report_data = match compare::run(oracle, &arith::records(&text)) {
+        Ok(r) => r,
+        Err(e) => return fail(e),
+    };
+    let bad: Vec<_> = report_data.mismatches().collect();
+    for c in &bad {
+        println!(
+            "MISMATCH {} detector={} oracle={} production={}",
+            c.id,
+            c.detector.map_or("?", compare::Detector::id),
+            c.oracle,
+            c.production
+        );
+    }
+    println!(
+        "compare: {} cases, {} mismatches, oracle exit {}",
+        report_data.cases.len(),
+        bad.len(),
+        report_data.oracle_exit
+    );
+    if let Some(path) = report {
+        match serde_json::to_string_pretty(&report_data) {
+            Ok(s) => {
+                if let Err(e) = std::fs::write(path, s + "\n") {
+                    return fail(format!("cannot write {}: {e}", path.display()));
+                }
+            }
+            Err(e) => return fail(e),
+        }
+    }
+    if bad.is_empty() && report_data.oracle_exit == 0 { ExitCode::SUCCESS } else { ExitCode::from(1) }
+}
+
+fn run_mutation(
+    root: &Path,
+    id: &str,
+    oracle: &Path,
+    cases: &Path,
+) -> Result<evidence::MutationEvidence, String> {
+    let text = std::fs::read_to_string(cases).map_err(|e| format!("{}: {e}", cases.display()))?;
+    let dir = root.join("verification/corpus/mutations").join(id);
+    mutation::check(root, &dir, oracle, cases, &text)
+}
+
+fn report_mutation(m: &evidence::MutationEvidence) {
+    println!(
+        "mutation {}: {} (detector {}, failing cases {}, expected {}, unmutated mismatches {})",
+        m.id,
+        if m.detected { "detected" } else { "NOT DETECTED" },
+        m.detector,
+        m.failing_cases.len(),
+        m.expected_failing_cases.len(),
+        m.unmutated_mismatches
+    );
+}
+
+fn smoke(root: &Path, oracle: &Path) -> ExitCode {
+    let fixture_ev = match fixtures::check(&root.join("verification/protocol"), oracle) {
+        Ok(ev) => ev,
+        Err(failures) => {
+            for f in &failures {
+                eprintln!("FIXTURE {f}");
+            }
+            return ExitCode::from(1);
+        }
+    };
+    println!(
+        "fixtures: {} valid sets and {} invalid records agree on both sides",
+        fixture_ev.valid_sets.len(),
+        fixture_ev.invalid_records.len()
+    );
+    let cases_path = default_cases(root);
+    let cases_text = match std::fs::read_to_string(&cases_path) {
+        Ok(t) => t,
+        Err(e) => return fail(format!("{}: {e}", cases_path.display())),
+    };
+    let report = match compare::run(oracle, &arith::records(&cases_text)) {
+        Ok(r) => r,
+        Err(e) => return fail(e),
+    };
+    let mismatches = report.mismatches().count();
+    println!("compare: {} cases, {mismatches} mismatches", report.cases.len());
+    if mismatches != 0 || report.oracle_exit != 0 {
+        for c in report.mismatches() {
+            eprintln!("MISMATCH {} oracle={} production={}", c.id, c.oracle, c.production);
+        }
+        return ExitCode::from(1);
+    }
+    let mutation_ev = match run_mutation(root, DEFAULT_MUTATION, oracle, &cases_path) {
+        Ok(m) => m,
+        Err(e) => return fail(e),
+    };
+    report_mutation(&mutation_ev);
+    if !mutation_ev.detected {
+        return ExitCode::from(1);
+    }
+    let own = match std::env::current_exe() {
+        Ok(p) => p,
+        Err(e) => return fail(e),
+    };
+    let binaries = match (evidence::digest_file(&own), evidence::digest_file(oracle)) {
+        (Ok(a), Ok(o)) => vec![
+            evidence::Binary { role: "adapter".to_string(), blake3: a },
+            evidence::Binary { role: "oracle".to_string(), blake3: o },
+            evidence::Binary {
+                role: "adapter-mutated".to_string(),
+                blake3: mutation_ev.mutated_adapter_blake3.clone(),
+            },
+        ],
+        (a, b) => return fail(a.err().or(b.err()).unwrap_or_default()),
+    };
+    let record = evidence::Evidence {
+        schema: evidence::SCHEMA,
+        profile: PROFILE.to_string(),
+        wire_version: wire::VERSION,
+        binaries,
+        corpus_blake3: evidence::digest_bytes(cases_text.as_bytes()),
+        cases: report.cases,
+        fixtures: fixture_ev,
+        mutation: mutation_ev,
+    };
+    let path = root.join(".work/evidence/slice/evidence.json");
+    if let Err(e) = evidence::write(&path, &record) {
+        return fail(e);
+    }
+    println!("evidence: {}", path.display());
+    ExitCode::SUCCESS
+}

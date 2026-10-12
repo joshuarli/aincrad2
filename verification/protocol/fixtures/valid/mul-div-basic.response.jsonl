@@ -1,0 +1,6 @@
+{"v":1,"id":"fx-md-001","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"10"}}}
+{"v":1,"id":"fx-md-002","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"-1"}}}
+{"v":1,"id":"fx-md-003","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"-11"}}}
+{"v":1,"id":"fx-md-004","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"9223372036854775807"}}}
+{"v":1,"id":"fx-md-005","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"-9223372036854775808"}}}
+{"v":1,"id":"fx-md-006","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"0"}}}
