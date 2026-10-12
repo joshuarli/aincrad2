@@ -1,28 +1,22 @@
-{% from "ui.html" import facts, belief %}
 {#
-  A death, from what killed them back through the half day before: whether it followed from
-  something false, where they were, who was with them, what they carried, and what they chose.
+  A death, said once: what killed them as the claim, what they were remembered for, whether it
+  followed from something false, what came after, the half day before on one line of time and the
+  steps back from the last blow, each a row: who was with them, what they carried, why they were there.
 #}
 <p class="lede">{{ lede }}</p>
 {% if obituary %}<p class="obituary">{{ obituary }}</p>{% endif %}
-{% if aftermath %}<h3>Afterwards</h3>
-<div class="aftermath">{{ aftermath }}</div>{% endif %}
 {# Said plainly: whether the death followed from something false, and whose word it was. #}
 {% for verdict in verdicts %}<p class="verdict"{% if verdict.false %} data-verdict="false"{% endif %}>{{ verdict.said }}</p>{% endfor %}
-{% for held in also_wrong %}<p class="verdict" data-verdict="false">In the half day before, they also acted on this: {{ belief(held) }}.</p>{% endfor %}
-<h3>The last 12 hours</h3>
+{% for held in also_wrong %}<p class="verdict" data-verdict="false">In the half day before, they also acted on this: {{ held.fact }}: believed {{ held.value }}, false, it was {{ held.truth }} · {{ held.source }}.</p>{% endfor %}
+{% if aftermath %}<section class="section" data-section="aftermath"><h2>Afterwards</h2>{{ aftermath }}</section>{% endif %}
 {{ strip }}
-<h3>How it came to this</h3>
-<ol class="story">
-    {% for step in steps %}<li><span class="day">{{ step.head }}</span>{{ step.said }}</li>{% endfor %}
-</ol>
-{# The choice that put them where they died is one sentence; the scoring behind it is the sheet its link opens. #}
-{% if choice %}
-    <h3>The choice</h3>
-    <p>{{ choice }}</p>
-{% else %}
+<section class="section" data-section="steps">
+    <h2>How it came to this</h2>
+    {% for step in steps %}<div class="row"><span>{{ step.said }}</span><span class="detail">{{ step.head }}</span></div>{% endfor %}
+</section>
+{# The choice that put them where they died is a step of its own; where there is none, the sheet says why. #}
+{% if not choice %}
     {% if unchosen %}<p class="note">{{ unchosen }}</p>{% endif %}
     {% if unscored %}<p class="note">{{ unscored }}</p>{% endif %}
 {% endif %}
 {{ reasons }}
-{{ facts(own, "wide") }}

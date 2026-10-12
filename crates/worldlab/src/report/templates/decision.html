@@ -1,48 +1,38 @@
-{% from "ui.html" import belief %}
+{% from "ui.html" import figure %}
 {#
-  What a kept decision weighed. In words first: what was chosen over what, how clearly, and
-  what decided it. The figures follow. Then the beliefs it rested on.
+  What a kept decision weighed, in words first: what was chosen over what, how clearly, and what
+  decided it, then the courses it scored as dots on one line each, better to the right, the chosen
+  one filled. Then the beliefs it rested on, each said true or false where that is known.
 #}
 {% if choice %}{% set plot = choice.plot %}
-    <h3>The choice</h3>
-    <p>{{ choice.said }}</p>
-    {# The courses a decision scored, as dots on one line each: better to the right, the chosen one filled. #}
-    {% if plot %}
-    <figure class="score-plot">
-        <svg class="tl-plot" viewBox="0 0 {{ plot.width }} {{ plot.height }}" role="img" aria-label="The courses scored, the better further right">
-            {% for row in plot.rows %}
-                <g class="score-row"{% if row.chosen %} data-chosen{% elif row.shut %} data-shut{% endif %}>
-                    <title>{{ row.name }}: scored {{ row.score }}{% if row.shut %}, shut out{% endif %}</title>
-                    <text x="{{ plot.label }}" y="{{ row.y + 3 }}" text-anchor="end">{{ row.name }}</text>
-                    <path class="tl-rule" d="M{{ plot.label + 10 }} {{ row.y }}.5H{{ plot.width - 6 }}"/>
-                    <circle cx="{{ row.x }}" cy="{{ row.y }}" r="4"/>
-                </g>
-            {% endfor %}
-        </svg>
-        <figcaption>How good each course looked to them, better to the right. The filled dot is the one they chose.</figcaption>
-    </figure>
-    {% endif %}
-    <div class="scores">
-        <h4>The scores</h4>
-        <p class="note">{{ choice.figures }} Below, the best of the courses with the considerations that counted most in each.</p>
-        <div class="tally-scroll">
-            <table class="tally-table scored">
-                <thead><tr><th scope="col">Course</th><th scope="col" class="num">Score</th><th scope="col">What counted</th></tr></thead>
-                <tbody>
-                    {# One scored way of going on: its name, what it came to, and the terms that weighed most. #}
-                    {% for option in choice.options %}
-                        <tr{% if option.chosen %} data-chosen{% endif %}>
-                            <th scope="row">{{ option.name }}{% if option.chosen %} <span class="state" data-state="alive">chosen</span>{% elif option.shut %} <span class="state">shut out</span>{% endif %}</th>
-                            <td class="num">{{ option.score }}</td>
-                            <td>{% if option.terms %}{{ option.terms|join(" · ") }}{% else %}nothing counted either way{% endif %}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </div>
+    <section class="section" data-section="choice">
+        <h2>The choice</h2>
+        <p>{{ choice.said }}</p>
+        {% if plot %}
+            {% call figure("How good each course looked to them, better to the right. The filled dot is the one they chose.") %}
+            <svg viewBox="0 0 {{ plot.width }} {{ plot.height }}" role="img" aria-label="The courses scored, the better further right">
+                {% for row in plot.rows %}
+                    <g class="score-row"{% if row.chosen %} data-chosen{% elif row.shut %} data-shut{% endif %}>
+                        <title>{{ row.name }}: scored {{ row.score }}{% if row.shut %}, shut out{% endif %}</title>
+                        <text x="{{ plot.label }}" y="{{ row.y + 4 }}" text-anchor="end">{{ row.name }}</text>
+                        <line x1="{{ plot.label + 10 }}" y1="{{ row.y }}" x2="{{ plot.width - 6 }}" y2="{{ row.y }}"/>
+                        <circle{% if row.chosen %} class="point"{% endif %} cx="{{ row.x }}" cy="{{ row.y }}" r="4"/>
+                    </g>
+                {% endfor %}
+            </svg>
+            {% endcall %}
+        {% endif %}
+    </section>
 {% endif %}
 {% if beliefs %}
-    <h3>Beliefs acted on</h3>
-    <ul class="believed">{% for held in beliefs %}<li>{{ belief(held) }}</li>{% endfor %}</ul>
+    <section class="section" data-section="beliefs">
+        <h2>Beliefs acted on</h2>
+        {% for held in beliefs %}
+            <div class="row"><span>{{ held.fact }}: believed {{ held.value }}
+                {%- if held.so == "false" %}, <span class="bad">false</span>, it was {{ held.truth }}
+                {%- elif held.so == "true" %}, <span class="good">true</span>
+                {%- else %}, not known{% endif %} · {{ held.source }}</span></div>
+        {% endfor %}
+        {% if more_beliefs %}<span class="left-out">{{ more_beliefs }}</span>{% endif %}
+    </section>
 {% endif %}

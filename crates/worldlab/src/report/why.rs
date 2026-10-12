@@ -13,8 +13,8 @@ use a2_content::{ConsiderationArgument,runtime::ChronicleName};
 use a2_protocol::{Action,ReasonRef};
 use a2_sim::state::{ChronicleEvent,Life};
 use super::codex::Term;
-use super::sheets::{Ctx,Entry,Facts,Ref};
-use super::works::{capital,plural};
+use super::sheets::{Ctx,Entry,Ref};
+use super::works::{capital,detail_row,plural};
 use super::{escape,readable};
 
 /// A minute as a reader finds it on a day: "day 12, 14:30".
@@ -24,10 +24,13 @@ fn when_said(time:SimTime)->String {
     let part=match time.minute_of_day()/60 {0..=5=>"before dawn on",6..=11=>"on the morning of",12..=17=>"on the afternoon of",_=>"on the evening of"};
     format!("{part} day {}",time.day())
 }
-/// How wide the drawings of a why and a death are, in their own units.
-const PLOT_WIDTH:i64=470;
+/// How wide the drawing of the courses a decision scored is, in its own units: about the width of a sheet, so its words are the
+/// sheet's small size as drawn.
+const PLOT_WIDTH:i64=712;
+/// How wide the half day before a death is drawn, not counting the names at its left, in the same units.
+const STRIP_WIDTH:i64=640;
 /// Where a course's name ends in the drawing of the options, and its line of dots begins.
-const LABEL:i64=250;
+const LABEL:i64=330;
 /// How long before a death its strip begins: the half day its chain of decisions covers.
 const LAST_MINUTES:u32=720;
 /// How many events a why's sheet lists as what the event came of and as what came of it: the nearest causes and the most notable effects.
@@ -35,6 +38,8 @@ const CAUSES_LISTED:usize=3;
 /// How many events of what a why came of and what came of it make it worth a sheet of its own. A why with fewer is told in a line
 /// under the statement it explains, where its causes are the lines around it.
 const CHAIN_FOR_A_SHEET:usize=3;
+/// How many of the beliefs a decision rested on a sheet lists before it says how many more there were.
+const BELIEFS_LISTED:usize=5;
 /// A signed figure of a score: "+420", "−35".
 fn signed(value:i32)->String {if value<0 {format!("−{}",value.unsigned_abs())} else {format!("+{value}")}}
 /// What someone set out to do, in a word or two, from the name of the action.
@@ -114,7 +119,7 @@ impl<'a> Ctx<'a> {
     /// ran, and when they decided, the close call marked. It ends at the death.
     fn death_strip(&self,story:&why::DeathStory)->String {
         let saved=self.saved;let (end,start)=(story.at.0,story.at.0.saturating_sub(LAST_MINUTES));
-        let x=|minute:u32|a2_base::fixed::mul_div(i64::from(minute.clamp(start,end)-start),PLOT_WIDTH,i64::from((end-start).max(1)));
+        let x=|minute:u32|a2_base::fixed::mul_div(i64::from(minute.clamp(start,end)-start),STRIP_WIDTH,i64::from((end-start).max(1)));
         let stays:Vec<_>=self.stays(story.player).iter().filter(|stay|stay.to.0>start&&stay.from.0<end).map(|stay|context! {
             key=>self.key(Ref::Location(stay.place)),ground=>super::timeline::ground(saved.content.locations[stay.place.index()].kind),
             from=>clock(SimTime(stay.from.0.max(start))),to=>clock(SimTime(stay.to.0.min(end))),x=>x(stay.from.0),wide=>(x(stay.to.0)-x(stay.from.0)).max(1),
@@ -125,14 +130,14 @@ impl<'a> Ctx<'a> {
         let y=|stress:u16|2+i64::from(100-stress.min(100))/5;
         let mut path=format!("M0 {}",y(before));let mut last=before;
         for line in changes.iter().filter(|line|line.minute>start&&line.minute<=end) {write!(path,"H{}V{}",x(line.minute),y(line.after)).expect("string write");last=line.after.min(100);}
-        write!(path,"H{PLOT_WIDTH}").expect("string write");
+        write!(path,"H{STRIP_WIDTH}").expect("string write");
         let hours=i64::from((end-start)/60);
         self.assets.render("death-strip.html",context! {
-            width=>PLOT_WIDTH,places=>plural(i64::try_from(stays.len()).expect("stays fit"),"place","places"),stays,died=>clock(story.at),
+            width=>STRIP_WIDTH,places=>plural(i64::try_from(stays.len()).expect("stays fit"),"place","places"),stays,died=>clock(story.at),
             stress=>context! {before,last,path,trend=>if last>before {"rising"} else if last<before {"easing"} else {"steady"}},
-            ticks=>story.chain.iter().enumerate().map(|(index,decision)|context! {close=>story.close==Some(index),x=>x(decision.time.0).clamp(1,PLOT_WIDTH-1),
+            ticks=>story.chain.iter().enumerate().map(|(index,decision)|context! {close=>story.close==Some(index),x=>x(decision.time.0).clamp(1,STRIP_WIDTH-1),
                 said=>html(self.say_plain("why-row-chose-to-then",&[("{time}",(clock(decision.time)).to_string()),("{method}",(decision.method.map_or_else(||"nothing".to_owned(),|method|self.method(method.0))).to_string()),("{action}",(unlinked_action(self,&decision.action)).to_string())]))}).collect::<Vec<_>>(),
-            hours=>[hours,hours/2,0].iter().map(|back|context! {x=>PLOT_WIDTH-a2_base::fixed::mul_div(*back,PLOT_WIDTH,hours.max(1)),anchor=>if *back==0 {"end"} else if *back==hours {"start"} else {"middle"},said=>if *back==0 {"death".to_owned()} else {format!("{back} h before")}}).collect::<Vec<_>>(),
+            hours=>[hours,hours/2,0].iter().map(|back|context! {x=>STRIP_WIDTH-a2_base::fixed::mul_div(*back,STRIP_WIDTH,hours.max(1)),anchor=>if *back==0 {"end"} else if *back==hours {"start"} else {"middle"},said=>if *back==0 {"death".to_owned()} else {format!("{back} h before")}}).collect::<Vec<_>>(),
         })
     }
     /// What a kept decision weighed: the options, what set the chosen one apart, and the beliefs it rested on.
@@ -163,7 +168,11 @@ impl<'a> Ctx<'a> {
             choice=Some(context! {said=>html(said.join(" ")),plot=>self.score_plot(&decision.options,decision.method.map(|method|method.0)),figures=>html(figures.join(" ")),options});
         }
         if choice.is_none()&&decision.beliefs.is_empty() {return String::new();}
-        self.assets.render("decision.html",context! {choice,beliefs=>decision.beliefs.iter().map(|believed|self.believed_said(believed)).collect::<Vec<_>>()})
+        let rest=decision.beliefs.len().saturating_sub(BELIEFS_LISTED);
+        self.assets.render("decision.html",context! {
+            choice,beliefs=>decision.beliefs.iter().take(BELIEFS_LISTED).map(|believed|self.believed_said(believed)).collect::<Vec<_>>(),
+            more_beliefs=>if rest>0 {Some(self.say_counted("sheet-more-unlisted",rest,&[]))} else {None},
+        })
     }
     /// One recorded reason as a clause, as markup or as plain words for a tooltip. A belief is
     /// told with what was believed where the decision it rested on was kept, and otherwise
@@ -264,34 +273,9 @@ impl<'a> Ctx<'a> {
         let saved=self.saved;
         a2_analysis::motive::Motive::new(&saved.world,&self.decisions,self.ties(),self.notability(),self.cause_index.get_or_init(||self.cause_parts.map_or_else(||a2_analysis::motive::CauseIndex::new(&saved.world),|parts|a2_analysis::motive::CauseIndex::over(&saved.world,parts))))
     }
-    /// The sentences of a digest, each with where it came from.
-    fn digest_said(&self,digest:&a2_analysis::motive::Digest)->Vec<Value> {
-        use a2_analysis::motive::Provenance;
-        digest.lines.iter().map(|line|{
-            let (mark,named)=match line.provenance {Provenance::Recorded=>("recorded","The record holds this."),Provenance::WorkedOut=>("worked out again","Read from a replayed decision or from the state the run ended in, not from the event itself.")};
-            context! {told=>html(self.told(&line.told.text,&line.told.mentions)),slot=>format!("{:?}",line.slot).to_lowercase(),mark,named}
-        }).collect()
-    }
-    /// What a digest rests on: the natures, the people, the events and the beliefs it used, each once, a line to a kind of thing. A nature is
-    /// named and linked, for its sheet says what it is.
-    fn rests_said(&self,digest:&a2_analysis::motive::Digest)->Vec<Value> {
-        use a2_analysis::motive::Rest;
-        let mut kinds:Vec<(&str,Vec<String>)>=Vec::new();
-        for rest in &digest.rests_on {
-            let (what,said)=match rest {
-                Rest::Trait(kind)=>("Trait",self.mention(Ref::Term(Term::Trait(*kind)))),
-                Rest::Person(person)=>("Person",self.mention(Ref::Player(*person))),
-                Rest::Event(event)=>{let event=self.event(*event);("Event",format!("day {}: {}",event.time.day(),escape(&a2_analysis::history::recorded_sentence(&self.saved.world,event,&[]))))},
-                Rest::Promise(promise)=>("Promise",escape(&self.saved.world.promise_words(*promise))),
-                Rest::Fact(key)=>("Belief",self.fact_said(*key)),
-            };
-            match kinds.iter_mut().find(|(known,_)|*known==what) {Some((_,held))=>held.push(said),None=>kinds.push((what,vec![said]))}
-        }
-        kinds.into_iter().map(|(what,held)|context! {what,said=>html(held.join(if what=="Event" {"<br>"} else {" · "}))}).collect()
-    }
-    /// A list of events told, one line each with its day, for what a sheet's event came of and what came of it.
-    fn chain_said(&self,events:&[&ChronicleEvent])->Vec<Value> {
-        events.iter().map(|event|context! {day=>format!("Day {}",event.time.day()),told=>html(self.told_event(event))}).collect()
+    /// A list of events told, one row each with its day at the right, for what a sheet's event came of and what came of it.
+    fn chain_said(&self,events:&[&ChronicleEvent])->String {
+        events.iter().map(|event|detail_row(&self.told_event(event),&format!("Day\u{a0}{}",event.time.day()))).collect()
     }
     /// What an event that was no decision does record, where nothing records why it was done:
     /// where and when it happened, and each earlier event or promise it followed from.
@@ -350,15 +334,23 @@ impl<'a> Ctx<'a> {
         let tip=digest.lines.iter().find(|line|line.slot==a2_analysis::motive::Slot::Want).or(digest.lines.first()).map_or_else(String::new,|line|line.told.text.clone());
         // A run saved without its decisions' scoring is partial in the sheets of decisions, and says so there.
         let unscored=decided&&saved.decisions.is_empty();
+        // What came before and what followed, a dated row each; what the digest rests on is in the sentences above, so it is not listed again.
+        let mut sections=Vec::new();
+        let (before,after)=(self.chain_said(&came[..came.len().min(CAUSES_LISTED)]),self.chain_said(&motive.what_followed(event,CAUSES_LISTED)));
+        if !before.is_empty() {sections.push(context! {key=>"came",lead=>"What came before",body=>html(before)});}
+        if !after.is_empty() {sections.push(context! {key=>"followed",lead=>"What followed",body=>html(after)});}
+        // The kind label's last word: whether the record holds what is said or it was worked out again from a replay.
+        let worked_out=digest.lines.iter().any(|line|line.provenance==a2_analysis::motive::Provenance::WorkedOut);
         let body=self.assets.render("why-sheet.html",context! {
             told=>html(self.told_event(event)),
-            digest=>self.digest_said(&digest),rests=>self.rests_said(&digest),
-            came=>self.chain_said(&came[..came.len().min(CAUSES_LISTED)]),followed=>self.chain_said(&motive.what_followed(event,CAUSES_LISTED)),
+            digest=>digest.lines.iter().map(|line|html(self.told(&line.told.text,&line.told.mentions))).collect::<Vec<_>>(),sections,
             decision=>decision.map(|decision|html(self.decision_said(decision))),
             reasons=>html(self.reasons_said(event,decision)),recorded=>html(if digest.lines.is_empty() {self.recorded_said(event)} else {String::new()}),
             unscored=>if unscored {Some(self.say_plain("reasons-unscored",&[]))} else {None},
         });
-        Entry {kind:"why",eyebrow:self.say_plain("why-row-why-day",&[("{day}",(event.time.day()).to_string())]),title:format!("{who}: {kind}"),tip,body,attrs:String::new()}
+        let eyebrow=format!("{} · {}",self.say_plain("why-row-why-day",&[("{day}",(event.time.day()).to_string())]),if worked_out {"worked out again"} else {"recorded"});
+        let subject=event.actors.first().filter(|actor|!saved.world.players[actor.index()].is_alive());
+        Entry {kind:"why",eyebrow,title:format!("{who}: {kind}"),tip,body,attrs:subject.map_or_else(String::new,|_|self.data("gone","true"))}
     }
 
     pub(super) fn death_sheet(&self,id:PlayerId)->Entry {
@@ -459,14 +451,14 @@ impl<'a> Ctx<'a> {
             (None,None)=>None,
         };
         let choice=choice.map(|(said,decision)|match self.decision_event(decision).and_then(|event|self.why_ref(event)) {Some(why)=>format!("{said} {}",self.mention(why)),None=>said});
+        if let Some(choice)=&choice {step("The choice",choice.clone());}
         let body=self.assets.render("death-sheet.html",context! {
             lede=>html(lede),obituary,aftermath,verdicts,also_wrong,strip,steps,choice=>choice.map(html),
             unchosen=>if saved.decisions.is_empty() {""} else {"No decision of theirs falls in the half day before: they were following another's lead, or had been set on this since before it."},
             reasons=>html(self.reasons_said(self.event(story.event),None)),unscored=>if saved.decisions.is_empty() {Some(self.say_plain("reasons-unscored",&[]))} else {None},
-            own=>Facts::default().add("Their own sheet",self.mention(Ref::Player(id))).rows(),
         });
         let tip=format!("Day {} · {}{}",story.at.day(),match (story.monster,story.boss) {(Some(monster),_)=>format!("killed by a {}",self.label(Ref::Monster(monster))),(None,Some(boss))=>format!("killed by {}",self.label(Ref::Boss(boss))),(None,None)=>"not in a fight".to_owned()},if story.underrated() {" · followed from a false belief"} else {""});
-        Entry {kind:"death",eyebrow:self.say_plain("why-row-death-day",&[("{day}",(story.at.day()).to_string())]),title:self.say_plain("why-row-the-death-of",&[("{name}",(name).to_string())]),tip:capital(&tip),body,attrs:String::new()}
+        Entry {kind:"death",eyebrow:self.say_plain("why-row-death-day",&[("{day}",(story.at.day()).to_string())]),title:self.say_plain("why-row-the-death-of",&[("{name}",(name).to_string())]),tip:capital(&tip),body,attrs:self.data("gone","true")}
     }
     /// What they are remembered for, in the telling pack's words: the most notable turn of their life that is no part of its end, and only
     /// where there is one. A wedding, a lord brought down, a rescue or a wonder found is a thing a person is remembered for; a fight lost, a
@@ -486,8 +478,8 @@ impl<'a> Ctx<'a> {
     fn aftermath_said(&self,dead:PlayerId)->String {
         let told=self.run();
         let Some(card)=told.cards.get(&dead) else {return String::new();};
-        let mut parts:Vec<String>=[&card.cost,&card.grief,&card.change].into_iter().flatten().map(|line|format!("<p>{}</p>",super::rich(self,line))).collect();
-        if parts.is_empty() {parts.push(format!("<p>{}</p>",self.say_html("after-nothing",&[])));}
+        let mut parts:Vec<String>=[&card.cost,&card.grief,&card.change].into_iter().flatten().map(|line|format!("<div class=\"row\"><span>{}</span></div>",super::rich(self,line))).collect();
+        if parts.is_empty() {parts.push(format!("<div class=\"row\"><span>{}</span></div>",self.say_html("after-nothing",&[])));}
         parts.join("")
     }
     /// What a mention of a why or a death is called where a passage has no words of its own.

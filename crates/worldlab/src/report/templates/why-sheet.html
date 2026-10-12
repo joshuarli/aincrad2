@@ -1,24 +1,13 @@
-{# The why of one thing the chronicle tells. First the thing, then the digest of why in a few sentences each marked with where it came from,
-   or, where nothing is recorded, what is; then what the digest rests on, what the event came of and what came of it, and the figures. #}
-<p class="lede">{{ told }}</p>
-{% if digest %}
-    <ol class="motive">
-        {% for line in digest %}<li data-slot="{{ line.slot }}">{{ line.told }} <span class="prov" data-prov="{{ line.mark }}" title="{{ line.named }}">{{ line.mark }}</span></li>{% endfor %}
-    </ol>
-{% endif %}
-{% if recorded %}<p>{{ recorded }}</p>{% endif %}
-{% if rests %}
-    <h3>What it rests on</h3>
-    <dl class="facts compact">{% for rest in rests %}<div><dt>{{ rest.what }}</dt><dd>{{ rest.said }}</dd></div>{% endfor %}</dl>
-{% endif %}
-{% if came %}
-    <h3>How it came about</h3>
-    <ol class="story">{% for line in came %}<li><span class="day">{{ line.day }}</span>{{ line.told }}</li>{% endfor %}</ol>
-{% endif %}
-{% if followed %}
-    <h3>What followed</h3>
-    <ol class="story">{% for line in followed %}<li><span class="day">{{ line.day }}</span>{{ line.told }}</li>{% endfor %}</ol>
-{% endif %}
+{#
+  The why of one thing the chronicle tells, in the sheet's own order: the claim (the thing told, then
+  what the digest says drove it, in the one paragraph), what came before and what followed as dated
+  rows, then what a kept decision weighed and what the event records. The digest's sentences are the
+  words of a person; where each came from is the kind label's last word.
+#}
+<p class="lede">{{ told }}{% for line in digest %} {{ line }}{% endfor %}{% if recorded %} {{ recorded }}{% endif %}</p>
+{% for held in sections %}
+    <section class="section" data-section="{{ held.key }}"><h2>{{ held.lead }}</h2>{{ held.body }}</section>
+{% endfor %}
 {% if decision is not none %}{{ decision }}{% endif %}
 {{ reasons }}
 {% if unscored %}<p class="note">{{ unscored }}</p>{% endif %}

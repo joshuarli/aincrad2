@@ -105,7 +105,7 @@ template "sheet-hunter-hunts" { text "{count} hunt"; many "{count} hunts" }
 template "sheet-hunter-won" { text "{count} fight won"; many "{count} fights won" }
 template "sheet-hunter-row" { text "{hunts}, {won}" }
 template "sheet-place-hunted" { text "{count} person hunted here {times} times in all"; many "{count} people hunted here {times} times in all" }
-template "sheet-place-died" { text "{count} person died here"; many "{count} people died here" }
+template "sheet-place-died" { text "{count} person fell here"; many "{count} people fell here" }
 template "sheet-place-found" { text "{count} thing to be found here"; many "{count} things to be found here" }
 template "sheet-sells-vendor" { text "a vendor"; many "{count} vendors" }
 template "sheet-sells-inn" { text "an inn" }

@@ -30,7 +30,6 @@ pub(super) fn reasoned()->&'static (SavedRun,String) {
     })
 }
 fn opened(fragment:&str)->Vec<&str> {fragment.split("data-ref=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect()}
-fn rows(table:&str)->Vec<&str> {table.split("<tbody>").nth(1).unwrap().split("</tbody>").next().unwrap().split("<tr").skip(1).collect()}
 
 #[test]
 fn the_decisions_a_page_links_to_are_kept_and_are_the_same_however_the_days_are_replayed() {
@@ -74,28 +73,31 @@ fn a_line_of_a_life_story_opens_what_its_person_was_choosing_between() {
     for (player,event,why,linked) in &opened {
         whys+=usize::from(*linked);
         // Reasons are told for what the person decided; for anything else the sheet shows what the event followed from.
-        if content.chronicle_kinds[event.kind.index()].schema.decided_by.is_some() {assert!(why.contains("<h3>Reasons</h3>"));decided+=1;}
-        else {assert!(!why.contains("<h3>Reasons</h3>")&&why.contains("<ol class=\"motive\">"),"{why}");}
+        if content.chronicle_kinds[event.kind.index()].schema.decided_by.is_some() {assert!(why.contains("data-section=\"reasons\""));decided+=1;}
+        else {assert!(!why.contains("data-section=\"reasons\"")&&(why.contains("data-section=\"came\"")||why.contains("data-section=\"followed\"")),"{why}");}
         let Some(decision)=decisions.behind(content,event) else {assert!(!why.contains("not kept"),"no sheet apologises for a choice it cannot show");continue;};
         assert!(why::decision_maker(content,event)==Some(*player),"only a decision of theirs has a decision behind it");
         scored+=1;
         if decision.options.is_empty() {continue;}
-        let options=rows(why.split("<h3>The choice</h3>").nth(1).expect("the options are told"));
-        assert_eq!(options.len(),decision.options.len());
-        for (row,option) in options.iter().zip(&decision.options) {
-            let name=escape(&content.methods[usize::from(option.id)].says);
-            assert!(row.contains(&format!("<th scope=\"row\">{name}"))&&row.contains(&format!("<td class=\"num\">{}</td>",option.utility)),"{row}");
-            assert_eq!(row.contains("data-chosen"),decision.method.is_some_and(|method|method.0==option.id));
-            assert_eq!(row.matches(" +").count()+row.matches(" −").count(),option.terms.len(),"each term is said with its weight: {row}");
+        // Each scored course is a dot on its own line of the drawing, the chosen one marked; the terms behind each are the reasons' figures.
+        let choice=why.split("data-section=\"choice\"").nth(1).expect("the choice is told");
+        if decision.options.len()>=2 {
+            let drawn:Vec<&str>=choice.split("<g class=\"score-row\"").skip(1).collect();
+            assert_eq!(drawn.len(),decision.options.len());
+            for (row,option) in drawn.iter().zip(&decision.options) {
+                let name=escape(&content.methods[usize::from(option.id)].says);
+                assert!(row.contains(&format!("<title>{name}: scored {}",option.utility)),"{row}");
+                assert_eq!(row.split("</g>").next().unwrap().contains("data-chosen"),decision.method.is_some_and(|method|method.0==option.id));
+            }
         }
-        if let (Some((margin,_)),Some(other))=(decision.margin(),decision.runner_up()) {
-            let other=escape(&content.methods[usize::from(other.id)].says);
-            // The prose says it in words; the figures are behind the disclosure, and every scored course is a dot.
-            assert!(unlinked(why).contains(&if margin>=0 {format!("The next best, to {other}, was {margin} points behind")} else {format!("To {other} scored {} points higher",-margin)}),"{}",unlinked(why));
+        assert!(!why.contains("<table"),"the scores are not a table");
+        if let (Some((margin,_)),Some(_))=(decision.margin(),decision.runner_up()) {
+            let other=escape(&content.methods[usize::from(decision.runner_up().unwrap().id)].says);
+            // The prose says it in words, and every scored course is a dot.
             assert!(unlinked(why).contains(&if margin>=0 {format!("the next best, to {other}")} else {format!("To {other} looked a little better")}),"{}",unlinked(why));
             assert_eq!(why.matches("<g class=\"score-row\"").count(),decision.options.len());
         }
-        assert_eq!(why.matches("<ul class=\"believed\">").count(),usize::from(!decision.beliefs.is_empty()),"the beliefs it rested on are told where it rested on any");
+        assert_eq!(why.matches("data-section=\"beliefs\"").count(),usize::from(!decision.beliefs.is_empty()),"the beliefs it rested on are told where it rested on any");
     }
     assert!(whys>10&&decided>0&&scored>0&&scored*10>=decided*8,"the {decided} decided whys of {whys} opened from stories and the kept decisions: {scored} scored");
 }
@@ -118,11 +120,11 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         assert!(unlinked(sheet).contains(&format!(" on day {}",at.day()))&&unlinked(sheet).contains(&place),"{}",unlinked(sheet));
         assert_eq!(sheet.matches("<p class=\"verdict\"").count(),usize::from(story.underrated())+story.wrong.iter().filter(|wrong|wrong.key.kind!=saved.content.runtime.fact(a2_content::runtime::FactName::ZoneDanger).unwrap()||wrong.key.a!=u32::from(story.place.0)).count(),"what it came of is said plainly, once");
         assert_eq!(sheet.contains("This death followed from a false belief."),story.underrated());
-        let chain=sheet.split("<h3>How it came to this</h3>").nth(1).unwrap().split("</ol>").next().unwrap();
+        let chain=sheet.split("data-section=\"steps\"").nth(1).unwrap().split("</section>").next().unwrap();
         // A step with nothing to say is not written: the danger believed is told only of a place that has a level to be wrong about.
         let danger_told=story.danger.believed.is_some()&&story.danger.actual.is_some_and(|actual|actual>0&&story.danger.believed!=Some(actual));
-        for step in ["Companions","Carried","Why there"] {assert!(chain.contains(&format!("<span class=\"day\">{step}</span>")),"{step}");}
-        assert_eq!(chain.contains("<span class=\"day\">Danger believed</span>"),danger_told);
+        for step in ["Companions","Carried","Why there"] {assert!(chain.contains(&format!("<span class=\"detail\">{step}</span>")),"{step}");}
+        assert_eq!(chain.contains("<span class=\"detail\">Danger believed</span>"),danger_told);
         // Only the tab's budget gives a fight a sheet, and the chain names and links only a fight that has one.
         if let Some(fight)=story.fight {
             let target=Ref::Fight(fight);let key=target.key();let admitted=ctx.has_sheet(target);
@@ -142,9 +144,9 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         chained+=1;
         // The scoring is not on the death's sheet: the choice is one sentence, and the ledger is the sheet its link opens.
         let weighed=story.chain.iter().filter(|decision|decision.method.is_some()&&!decision.options.is_empty()).count();
-        assert!(!sheet.contains("as they were scored")&&!sheet.contains("<h3>Close calls</h3>")&&!sheet.contains("<h3>The scores</h3>")&&!sheet.contains("<table"),"{sheet}");
-        assert_eq!(sheet.contains("<h3>The choice</h3>"),weighed>0||story.close.is_some(),"a death whose last decisions weighed something tells the choice in a sentence");
-        assert!(sheet.contains("<h3>The last 12 hours</h3><div class=\"timeline life last-hours\">")&&sheet.matches("<g class=\"tl-tick\"").count()==story.chain.len(),"the half day before is one strip with a tick for each decision");
+        assert!(!sheet.contains("as they were scored")&&!sheet.contains("Close calls")&&!sheet.contains("The scores")&&!sheet.contains("<table"),"{sheet}");
+        assert_eq!(sheet.contains("<span class=\"detail\">The choice</span>"),weighed>0||story.close.is_some(),"a death whose last decisions weighed something tells the choice in a sentence");
+        assert!(sheet.matches("<g class=\"tick\"").count()==story.chain.len()&&sheet.contains("in the half day before the death."),"the half day before is one strip with a tick for each decision");
         assert_eq!(sheet.contains("The first time another course came close"),story.close.is_some());
         assert!(!sheet.contains("None of their last decisions was a close call"));
     }
@@ -183,15 +185,15 @@ fn a_run_saved_without_its_decisions_tells_the_reasons_and_says_what_was_not_kep
     let dead=saved.world.players.iter().find(|player|!player.is_alive()).unwrap();
     let death=sheet(&ctx,Ref::Death(dead.id));
     // The apology is on the sheets that are partial for it, once each, and nowhere else.
-    assert!(death.matches("saved without the scoring").count()==1&&death.contains("<h3>How it came to this</h3>")&&!death.contains("as they were scored"));
+    assert!(death.matches("saved without the scoring").count()==1&&death.contains("data-section=\"steps\"")&&!death.contains("as they were scored"));
     let decided=|event:&&a2_sim::state::ChronicleEvent|saved.content.chronicle_kinds[event.kind.index()].schema.decided_by.is_some()&&!event.reasons.is_empty()&&!event.actors.is_empty();
     let event=saved.world.chronicle.iter().find(|event|decided(event)&&ctx.why_has_sheet(event.id)).unwrap();
     let told=sheet(&ctx,Ref::Why(event.id));
-    assert!(told.matches("saved without the scoring").count()==1&&told.contains("<h3>Reasons</h3>")&&!told.contains("The choice"));
+    assert!(told.matches("saved without the scoring").count()==1&&told.contains("data-section=\"reasons\"")&&!told.contains("The choice"));
     // What nobody decided has no motive to apologise for: its digest and what it followed from are told instead.
     let other=saved.world.chronicle.iter().find(|event|!decided(event)&&!event.actors.is_empty()&&ctx.why_has_sheet(event.id)&&event.reasons.iter().any(|reason|matches!(reason.reference,a2_protocol::ReasonRef::Event(_)))).unwrap();
     let told=sheet(&ctx,Ref::Why(other.id));
-    assert!(!told.contains("saved without the scoring")&&!told.contains("<h3>Reasons</h3>")&&told.contains("<ol class=\"motive\">")&&told.contains("<h3>How it came about</h3>"),"{told}");
+    assert!(!told.contains("saved without the scoring")&&!told.contains("data-section=\"reasons\"")&&told.contains("data-section=\"came\""),"{told}");
     // An event with nothing to say beyond where and when is offered no why at all.
     let silent=saved.world.chronicle.iter().find(|event|!event.actors.is_empty()&&!ctx.speaks(event.id)).expect("some event has nothing to say");
     assert!(ctx.mention(Ref::Why(silent.id)).is_empty(),"a why that says nothing is not linked");
@@ -213,7 +215,7 @@ fn a_death_is_told_as_an_obituary_with_what_followed_and_the_monument_lists_ever
         assert_eq!(death.contains("<p class=\"obituary\">"),death.contains("remembered for this"),"{death}");
         assert!(!death.contains("Little is told of them"));
         // Who was with them is a step of how it came to this: a lone death says nobody was, and the others say what each did.
-        assert!(death.contains("<span class=\"day\">Companions</span>"),"and who was with them");
+        assert!(death.contains("<span class=\"detail\">Companions</span>"),"and who was with them");
     }
     let monument=ctx.monument_section("monument",crate::report::Scope::WHOLE);
     assert!(monument.contains("The Monument"));

@@ -1,81 +1,75 @@
-/* ── Why it happened ─────────────────────────────────────────────────────── */
+/* ── Records: why, death, fact, work and craft sheets ────────────────────── */
+/* Written in the design system's tokens only: four type sizes, the spacing steps, one rule color.
+   The sheets themselves are the shared shell (lede, facts, sections of rows, figures); what is
+   here is what only these surfaces draw. */
+
 /* A why is a small word after what it explains: quieter than a chip, in the accent. */
 .why {
-    margin-left: .15em;
-    padding: 0 .45em;
-    border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line));
+    margin-left: var(--s1);
+    padding: 0 var(--s2);
+    border: 1px solid var(--rule);
     border-radius: var(--radius-pill);
     color: var(--accent);
-    font: 600 var(--text-xs) / 1.5 var(--font-serif);
-    letter-spacing: .04em;
+    font: 600 var(--t-small) / 1.5 var(--serif);
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    transition: background var(--duration-1), border-color var(--duration-1);
 }
+.why:hover { border-color: var(--accent); }
 /* A why that is no sheet of its own is a quiet line under the statement it explains. */
-.why-line { display: block; color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); }
-.why:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: var(--accent); }
+.why-line { display: block; color: var(--muted); font: 400 var(--t-small) / 1.5 var(--serif); }
 .ref[data-kind="death"] { color: var(--bad); }
+.ref[data-kind="fact"] { color: var(--lore); }
 .modal[data-kind="why"] { --modal-rule: var(--accent); }
 .modal[data-kind="death"] { --modal-rule: var(--bad); }
+.modal[data-kind="fact"] { --modal-rule: var(--lore); }
 .modal[data-kind="why"], .modal[data-kind="death"] { width: min(var(--modal-medium), 100%); }
-/* What a death came of, said plainly: a rule down the side, red where it was something false. */
-.verdict { padding: var(--space-2) var(--space-4); border-left: 3px solid var(--line-strong); background: var(--sunken); border-radius: 0 var(--radius-2) var(--radius-2) 0; font-size: var(--text-sm); }
-.verdict[data-verdict="false"] { border-left-color: var(--bad); background: color-mix(in srgb, var(--bad) 8%, var(--surface)); }
-.believed { list-style: none; display: grid; gap: var(--space-2); padding: 0; font-size: var(--text-sm); }
-.believed li { padding-left: var(--space-3); border-left: 2px solid var(--line); }
-.believed li::first-letter { text-transform: uppercase; }
-/* The options a decision scored: names and terms wrap, figures and the hour do not. */
-.tally-table.scored th, .tally-table.scored td { vertical-align: top; white-space: normal; }
-.tally-table.scored tbody th, .tally-table.scored .num { white-space: nowrap; }
-.tally-table.scored .meta { display: inline; margin-left: .3em; }
-/* The chosen one is marked, and in a chain the close call. */
-.tally-table tr[data-chosen] > * { background: color-mix(in srgb, var(--good) 7%, transparent); }
-.tally-table tr[data-close] > * { background: color-mix(in srgb, var(--warn) 12%, transparent); }
-/* The courses a decision scored, as dots on one line: the chosen one filled. */
-.score-plot { margin: var(--space-3) 0 0; }
-.score-plot .tl-plot { max-width: 40rem; --tl-surface: var(--surface); }
-.score-plot figcaption { margin-top: var(--space-1); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); }
-.score-row circle { fill: var(--tl-surface); stroke: var(--text-muted); stroke-width: 1.5; }
-.score-row .tl-rule { stroke: var(--line); }
-.score-row[data-chosen] circle { fill: var(--accent); stroke: var(--accent); }
-.score-row[data-chosen] text { fill: var(--text); font-weight: 700; }
-.score-row[data-shut] { opacity: .5; }
-/* The half day before a death: decisions are ticks, the close call in the warning colour. */
-.tl-tick path { fill: none; stroke: var(--text-muted); stroke-width: 1.5; pointer-events: stroke; }
-.tl-tick[data-close] path { stroke: var(--warn); stroke-width: 3; }
-.last-hours { max-width: 40rem; }
-.modal[data-kind="death"] .story .day { color: var(--text-muted); }
-.modal[data-kind="death"] .story li::before { border-color: var(--text-muted); }
 
-/* ── What people knew ────────────────────────────────────────────────────── */
-/* A fact's travel is a tree across the days: a dot where each first held it, a line
-   from whoever told them. Its own eyes are a filled dot; a telling is a ring. */
-.ref[data-kind="fact"] { color: var(--lore); }
-.modal[data-kind="fact"] { --modal-rule: var(--k-lore); }
-.kn-edge { fill: none; stroke: var(--line-strong); stroke-width: 1.25; stroke-linejoin: round; }
-.kn-edge[data-sold] { stroke: var(--k-lore); stroke-dasharray: 4 2; }
-.kn-node circle { fill: var(--tl-surface); stroke: var(--k-lore); stroke-width: 1.75; }
-.kn-node[data-root] circle { fill: var(--k-lore); stroke: var(--tl-surface); }
-.kn-node[data-wrong] circle { stroke: var(--bad); }
-/* A name keeps a margin of the surface round it, so a line that passes under it does not strike it through. */
-.kn-node text { fill: var(--text); font-size: 10px; paint-order: stroke; stroke: var(--tl-surface); stroke-width: 3px; stroke-linejoin: round; }
-.tl-mark.kn-node:hover > text, .tl-mark.kn-node:focus-visible > text { text-decoration: underline; stroke: var(--tl-surface); }
-.knowledge .field-person { margin-top: var(--space-2); }
-.knowledge .worklist li { grid-template-columns: 4rem minmax(0, 1fr); }
+/* A section's rows follow its heading directly. */
+.modal-body .section > h2 { margin: 0; }
+/* What a short list leaves out, said where there is no sheet to open it: the same small muted line the link to the rest is. */
+.left-out { display: block; margin-top: var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+/* Money is amber wherever a sheet says it. */
+.money { color: var(--col); }
+/* A figure in a sheet sits flush with its text; the browser's own margin on a figure is not wanted. */
+.modal-body figure.figure { margin: var(--s4) 0 0; }
+/* What a death came of, said plainly: ink, and the outcome's color where it was something false. */
+.verdict { margin-top: var(--s3); }
+.verdict[data-verdict="false"] { color: var(--bad); }
+.obituary { margin-top: var(--s2); }
+.reasons { font-size: var(--t-body); }
+
+/* The courses a decision scored, as dots on one line each: the chosen one filled and in the accent. */
+.figure svg .score-row text { text-anchor: end; }
+.figure svg .score-row[data-chosen] text { fill: var(--ink); font-weight: 600; }
+.figure svg .score-row[data-shut] { opacity: .5; }
+.figure svg .score-row[data-chosen] circle { fill: var(--accent); stroke: var(--accent); }
+
+/* The half day before a death: a band for each stay tinted by its ground, stress as one line,
+   decisions as ticks, the close call in the accent. */
+.modal[data-kind="death"] .figure svg path { stroke: var(--ink); }
+.figure svg .stay rect { fill: var(--ground, var(--c-place)); }
+.figure svg .tick line { stroke: var(--muted); stroke-width: 1.5; }
+.figure svg .tick[data-close] line { stroke: var(--accent); stroke-width: 3; }
+.figure svg line.point { stroke: var(--accent); stroke-width: 2; }
+.figure svg [data-ground="haven"] { --ground: color-mix(in srgb, var(--c-place) 25%, var(--surface)); }
+.figure svg [data-ground="field"] { --ground: color-mix(in srgb, var(--c-place) 55%, var(--surface)); }
+.figure svg [data-ground="labyrinth"] { --ground: var(--c-place); }
+.figure svg [data-ground="boss"] { --ground: var(--c-boss); }
+
+/* The days a fact spread over: who saw it themselves solid, who was told it light, the busiest day in the accent. */
+.figure svg rect.seen { fill: var(--lore); }
+.figure svg rect.told { fill: var(--lore); opacity: .45; }
+.figure svg rect.peak { fill: var(--accent); }
+.figure svg text.seen { fill: var(--lore); }
 
 /* A discovery's card: the day, its name in the story's face, and the pack's words for it. */
-.wonder .day { color: var(--accent); font: 600 var(--text-sm) / 1.5 var(--font-serif); }
-.wonder h3 { font: 500 var(--text-prose) / 1.35 var(--font-serif); }
-.wonder-text { margin-top: var(--space-2); font: var(--text-sm) / 1.55 var(--font-serif); }
-.worklist small { display: block; color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); }
+.wonder .day { color: var(--accent); font: 600 var(--t-small) / 1.5 var(--serif); }
+.wonder h3 { font: 600 var(--t-body) / 1.35 var(--serif); }
+.wonder-text { margin-top: var(--s2); font: 400 var(--t-body) / 1.55 var(--serif); }
+.knowledge .field-person { margin-top: var(--s2); }
+.knowledge .worklist li { grid-template-columns: 4rem minmax(0, 1fr); }
+.worklist small { display: block; color: var(--muted); font: 400 var(--t-small) / 1.5 var(--serif); }
 
-/* ── A digest of why ─────────────────────────────────────────────────────── */
-/* A few sentences, each with a quiet mark of where it came from. */
-.motive { list-style: none; display: grid; gap: var(--space-2); padding: 0; margin: var(--space-3) 0; font: var(--text-sm) / 1.55 var(--font-serif); }
-.motive li { padding-left: var(--space-3); border-left: 2px solid var(--line-strong); }
-.motive li[data-slot="trigger"] { border-left-color: var(--line); }
-.motive li[data-slot="consequence"] { border-left-color: var(--line); }
-.prov { margin-left: .4em; padding: 0 .5em; border-radius: var(--radius-pill); background: var(--sunken); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); white-space: nowrap; }
-.prov[data-prov="worked out again"] { background: color-mix(in srgb, var(--warn) 12%, transparent); color: var(--warn); }
+/* A record's rows: a kind of thing, its grade and pieces beside it, how many at the right. */
+.modal[data-kind="record"] .row > span > .detail { margin-left: var(--s2); }
