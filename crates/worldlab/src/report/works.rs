@@ -282,17 +282,10 @@ impl<'a> Ctx<'a> {
         let shown=names.into_iter().take(NAMES_LISTED).collect::<Vec<_>>().join(" · ");
         if rest>0 {format!("{shown} · {}",escape(&self.say_counted("sheet-more-unlisted",rest,&[])))} else {shown}
     }
-    pub(super) fn work_chips(&self,evidence:&[EventId])->String {self.work_chips_new(evidence,&mut BTreeSet::new())}
     /// Chips for the notable works among some evidence that `shown` does not hold yet; they are held after.
     pub(super) fn work_chips_new(&self,evidence:&[EventId],shown:&mut BTreeSet<EventId>)->String {
         let chips:Vec<_>=evidence.iter().filter(|event|self.works.of(**event).is_some()&&shown.insert(**event)).map(|event|self.mention(Ref::Work(*event))).collect();
         if chips.is_empty() {String::new()} else {self.fight_chips(chips.join(" "))}
-    }
-    /// The notable things of a shelf someone is first in, in the order they happened.
-    pub(super) fn works_of(&self,player:PlayerId,shelf:Shelf)->Vec<EventId> {
-        let mut theirs:Vec<EventId>=self.works.works.iter().filter(|work|shelf.holds(work)&&self.chronicled(work.event).actors.first()==Some(&player)).map(|work|work.event).collect();
-        theirs.sort();
-        theirs
     }
 
     /// A notable work's tint follows its authored consequence, with dependence and
