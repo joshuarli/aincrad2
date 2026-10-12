@@ -359,6 +359,36 @@ mod tests {
         assert!(fields_of(src, "Missing").is_none());
     }
 
+    /// The register in the tree classifies every field of every type it lists; a field added to
+    /// one of those types without a class fails here.
+    #[test]
+    fn the_surface_register_has_no_unclassified_field() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let text = std::fs::read_to_string(root.join("verification/surfaces.json")).unwrap();
+        let register: serde_json::Value = serde_json::from_str(&text).unwrap();
+        let (gaps, types, fields) = check(&root, &register).unwrap();
+        assert!(types > 200 && fields > 1500, "the register shrank: {types} types, {fields} fields");
+        assert!(gaps.is_empty(), "{}", gaps.iter().map(ToString::to_string).collect::<Vec<_>>().join("\n"));
+    }
+
+    /// A field the source has and the register lacks fails, and so does a class that is not one.
+    #[test]
+    fn a_field_the_register_lacks_and_a_bad_class_are_gaps() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let entry = |name: &str, class: &str| {
+            serde_json::json!({"name": name, "class": class, "provenance": "p", "precision": "exact",
+                "ordering": "none", "notes": ""})
+        };
+        let register = serde_json::json!({"surfaces": [{"surface": "t", "type": "Presumed",
+            "path": "crates/protocol/src/minds.rs:25", "audience": "",
+            "fields": [entry("what", "sourced-belief"), entry("ghost", "open")]}]});
+        let (gaps, _, _) = check(&root, &register).unwrap();
+        let text: Vec<String> = gaps.iter().map(ToString::to_string).collect();
+        assert!(text.contains(&"t/Presumed.when: field in the source is not classified".to_string()), "{text:?}");
+        assert!(text.contains(&"t/Presumed.ghost: classified but not in the source".to_string()), "{text:?}");
+        assert!(text.contains(&"t/Presumed.ghost: `open` is not a class".to_string()), "{text:?}");
+    }
+
     #[test]
     fn a_name_that_is_a_prefix_of_another_is_not_found() {
         assert!(fields_of("pub struct ObservationExtra { a: u8 }", "Observation").is_none());

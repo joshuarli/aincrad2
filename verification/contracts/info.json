@@ -44,10 +44,10 @@
    "status": {
     "bounded-exhaustive": "not-run",
     "checker-run": "pass",
-    "conformance": "not-run",
+    "conformance": "not-applicable",
     "instance-proof": "not-applicable",
     "model-proof": "pass",
-    "mutation-detection": "not-applicable",
+    "mutation-detection": "not-run",
     "recovery-drill": "not-applicable"
    },
    "symbols": [
@@ -74,6 +74,7 @@
     "unnoticed-theft-doer-to-a-bystander",
     "unnoticed-theft-doer-to-the-victim",
     "unheard-telling-to-a-bystander",
+    "small-state profile: 4 secret kinds x 8 subjects x 8 observers = 256 cases, complete",
     "relationship-between-two-others",
     "boss-health-and-phase-unseen",
     "wallet-of-the-observer",
@@ -124,12 +125,12 @@
    "reviewer": null,
    "statement": "Authorized-state equivalence, written from the classification and not from the projector, implies an equal observation, rows included.",
    "status": {
-    "bounded-exhaustive": "not-run",
+    "bounded-exhaustive": "pass",
     "checker-run": "not-applicable",
     "conformance": "pass",
     "instance-proof": "not-applicable",
     "model-proof": "pass",
-    "mutation-detection": "not-run",
+    "mutation-detection": "pass",
     "recovery-drill": "not-applicable"
    },
    "symbols": [
@@ -189,7 +190,7 @@
     "conformance": "pass",
     "instance-proof": "not-applicable",
     "model-proof": "pass",
-    "mutation-detection": "not-applicable",
+    "mutation-detection": "not-run",
     "recovery-drill": "not-applicable"
    },
    "symbols": [
@@ -245,7 +246,7 @@
     "conformance": "pass",
     "instance-proof": "not-applicable",
     "model-proof": "pass",
-    "mutation-detection": "not-run",
+    "mutation-detection": "pass",
     "recovery-drill": "not-applicable"
    },
    "symbols": [
@@ -292,7 +293,7 @@
     "conformance": "pass",
     "instance-proof": "not-applicable",
     "model-proof": "not-run",
-    "mutation-detection": "not-applicable",
+    "mutation-detection": "not-run",
     "recovery-drill": "not-applicable"
    },
    "symbols": [
@@ -336,7 +337,7 @@
     "conformance": "pass",
     "instance-proof": "not-applicable",
     "model-proof": "not-applicable",
-    "mutation-detection": "not-applicable",
+    "mutation-detection": "not-run",
     "recovery-drill": "not-applicable"
    },
    "symbols": [
@@ -376,7 +377,7 @@
     "conformance": "pass",
     "instance-proof": "not-applicable",
     "model-proof": "not-run",
-    "mutation-detection": "not-applicable",
+    "mutation-detection": "not-run",
     "recovery-drill": "not-applicable"
    },
    "symbols": [
@@ -441,7 +442,7 @@
     "conformance": "pass",
     "instance-proof": "not-applicable",
     "model-proof": "pass",
-    "mutation-detection": "not-run",
+    "mutation-detection": "pass",
     "recovery-drill": "not-applicable"
    },
    "symbols": [
@@ -480,7 +481,7 @@
     "conformance": "not-run",
     "instance-proof": "not-applicable",
     "model-proof": "not-run",
-    "mutation-detection": "not-applicable",
+    "mutation-detection": "not-run",
     "recovery-drill": "not-applicable"
    },
    "symbols": [],
@@ -514,7 +515,7 @@
     "conformance": "not-run",
     "instance-proof": "not-applicable",
     "model-proof": "not-run",
-    "mutation-detection": "not-applicable",
+    "mutation-detection": "not-run",
     "recovery-drill": "not-applicable"
    },
    "symbols": [],
@@ -525,12 +526,15 @@
    "assumptions": [
     "Not in the first information tranche."
    ],
-   "cases": [],
+   "cases": [
+    "refusal-with-another-purse",
+    "announce-raid-for-a-fallen-boss"
+   ],
    "depends": [],
    "evidence": [],
    "formal": [],
    "gaps": [
-    "Owned by a later tranche."
+    "Owned by the battle tranche (I2); the engine-level refusal-leak mutation is detected by an information case and the declared AnnounceRaid disclosure is recorded as I-F03."
    ],
    "history": [
     "2026-10-12 opened by lane info (I1)"
@@ -548,7 +552,7 @@
     "conformance": "not-run",
     "instance-proof": "not-applicable",
     "model-proof": "not-run",
-    "mutation-detection": "not-applicable",
+    "mutation-detection": "pass",
     "recovery-drill": "not-applicable"
    },
    "symbols": [],
@@ -564,7 +568,7 @@
    "evidence": [],
    "formal": [],
    "gaps": [
-    "Owned by a later tranche."
+    "Owned by a later tranche. The wrong-recipient-inbox mutation covers the engine's own observation, not the server publication."
    ],
    "history": [
     "2026-10-12 opened by lane info (I1)"
@@ -582,7 +586,7 @@
     "conformance": "not-run",
     "instance-proof": "not-applicable",
     "model-proof": "not-run",
-    "mutation-detection": "not-applicable",
+    "mutation-detection": "not-run",
     "recovery-drill": "not-applicable"
    },
    "symbols": [],
@@ -616,7 +620,7 @@
     "conformance": "not-run",
     "instance-proof": "not-applicable",
     "model-proof": "not-run",
-    "mutation-detection": "not-applicable",
+    "mutation-detection": "not-run",
     "recovery-drill": "not-applicable"
    },
    "symbols": [],
