@@ -1,6 +1,7 @@
 # Deep simulation: incidents, impressions and other minds
 
-Status: **paused in P4, on `main`.** Start from the handoff in §14. Written 2026-10-11 against `main` at `919638d8`, from an outside brief
+Status: **resumed in P4 under orchestrated lanes (§0.7, §14.1), integrated on `campaign/deep-sim`.** Start from the
+handoff in §14. Written 2026-10-11 against `main` at `919638d8`, from an outside brief
 (`deep-simulation.md` at the repository root) checked against the code. Where the two disagreed the code won;
 Appendix A lists the disagreements. Every `path:line` below was read at that commit and is a place to start
 looking, not a promise that the line has not moved.
@@ -34,8 +35,10 @@ D47, D55, D63, D67, D75, D84, D85 and D86 in `docs/DECISIONS.md`. Then §2 of th
 
 ### 0.3 Version control
 
-- Work on the branch `deep-sim`, created from `main` at the start of P0. `main` is the pinned reference for the
-  port (D84, D86) and is not touched. Never push, never rewrite history.
+- The campaign lives on `main` (owner, during P3), reached through the integration branch `campaign/deep-sim`,
+  checked out at `.work/wt/deep-sim`. Each lane works on its own branch in `.work/wt/<lane>` made from the
+  integration branch; the integrator rebases and fast-forwards lanes onto it and fast-forwards `main` to it at the
+  close. Never push, never rewrite published history.
 - A repaired defect that exists on `main` is its own commit, message starting `fix:`, containing nothing else, so
   the owner can cherry-pick it.
 - One commit per numbered item or coherent step, when the tree compiles and its tests pass. The message says what
@@ -46,14 +49,18 @@ D47, D55, D63, D67, D75, D84, D85 and D86 in `docs/DECISIONS.md`. Then §2 of th
 
 ### 0.4 Operating loop
 
-For each item: read the code and its tests; write the failing test where the behaviour is clear; make the change;
-run the narrowest check (the test by name, then the crate's quick tests). At the end of each phase, and only then:
+The work runs as waves of parallel lanes (§0.7, §14.1). Inside a lane, for each item: read the code and its tests;
+write the failing test where the behaviour is clear; make the change; run the narrowest check (the test by name).
+The integrator owns every wider check, and runs them on the merged tree, not in a lane:
 
-1. `make ci`. Reason for the wide run: every phase changes saved state or a wire type, which focused tests do not
-   cover across crates.
-2. `make exercise`.
-3. The standard batch (below), shipped pack against `experiments/deep-sim/off.kdl`, then `worldlab compare`.
-4. Append a row to §13: what landed, the commands, what moved.
+1. After each lane merges: the test suites of the crates it touched, by crate (`cargo test --profile
+   iteration-test -p <crate>`), and `make lint-floats lint-banned` when it touched a simulation crate.
+2. At the end of each wave that changed behaviour: the standard batch, shipped pack against
+   `experiments/deep-sim/off.kdl`, then `worldlab compare`; one row in §13. A batch spans the whole wave, so a
+   number that moved is attributed by the capability's own switch overlay, run on demand or in P7's matrix.
+3. At the close, once: `make ci`, `make exercise` (known to fail at the baseline, §13 P0.1), the §5.6 matrix, and the
+   held-out seeds. Reason for the single wide run: every wave changes saved state or a wire type, which focused
+   tests do not cover across crates.
 
 **The standard batch** is the exercise profile's world (200 people, three floors, 180 days) on seeds 1, 2 and 42:
 `target/iteration/worldlab batch --profile exercise --seeds 1,2,42 [--overlay FILE] -o batches/deep-sim/<name>`
@@ -62,8 +69,10 @@ record the exact command in §13, and reuse it verbatim. The batch's five-second
 build; report it from P7's release run and nowhere else. Seeds 101, 102 and 142 are held out: they are run once,
 in P7, and never before.
 
-The phases are serial: every one of them changes saved state. Subagents may read code and may do worldlab
-read-side work that touches no simulation crate; nothing else is done in parallel.
+Lanes run in parallel when they own disjoint files and are serialized when they do not. Format constants
+(`SAVE_FORMAT`, `PACK_FORMAT`, `PROTOCOL_VERSION`) and their pinned tests are the one shared edit every
+state-changing lane makes: a lane bumps them by one in its own branch and the integrator renumbers at merge, so
+the numbers are settled by merge order and not by the lanes.
 
 ### 0.5 Stop rules
 
@@ -75,8 +84,31 @@ Stop the item, revert it, write the finding in §12 and go on to the next item t
 - a direct-cause cap would have to be raised, or a cause would have to be dropped silently, to make something fit;
 - an impression or a bridge can be made to matter only by tuning boss strength, injury, pacing or a floor's asks.
 
-Stop the campaign and write the final report when two consecutive phases end reverted, or when `make ci` fails for
-a reason that is not in the P0 list of known failures and one working session does not find it.
+Stop the campaign and write the final report when two consecutive waves end with their lanes reverted, or when
+`make ci` fails for a reason that is not in the P0 list of known failures and one working session does not find
+it. A lane that meets a stop rule reports it and stops; the integrator decides whether the item is reverted.
+
+### 0.7 Lane contract
+
+The integrator selects, briefs, reviews, merges and verifies, and writes no feature code while lanes run. A lane
+is a `worker` (an `expert` only on evidence the work was harder than briefed), started fresh with a brief that
+names its items, the files it owns, the files it must not touch, and what earlier waves learned.
+
+- A lane owns the design of its slice inside its files and settles details itself, logging each call in its
+  report. It stops only on a decision this document leaves open, and reports the options.
+- A lane writes its own tests and runs only those, by name, with `cargo build --profile iteration -p <crate>` from
+  its worktree. It does not run suites, `make` targets, batches, release builds or `worldlab matrix`; those are
+  the integrator's, after the merge.
+- Shared files are append-only for a lane: add to a registry at the end of its group, put a new unit in its own
+  file, and do not reorganise, rename or reformat. `docs/DECISIONS.md` and this document's §12 to §14 are the
+  integrator's: a lane reports each contract change with a provisional title and the integrator numbers it.
+- A lane never changes what a boss asks, injury, pacing or calibration, never edits `docs/NUMERIC-ENVELOPE.md`,
+  adds no dependency, never pushes, and cites no document, phase or item number in a code comment.
+- Each lane commits on its branch, one Conventional Commit per coherent step. The final report is at most thirty
+  lines: items delivered; files changed; contract changes; what the integrator's checks should exercise; what it
+  left unverified; what it needs from another lane or from the owner.
+- Known failures (§13 P0.1) are the integrator's. A test that fails for any other reason after a lane's change
+  is the lane's.
 
 ### 0.6 What done is
 
@@ -709,6 +741,12 @@ The executor appends: date, the question, what was assumed, why, and what would 
   the merge are not comparable with those after it: the P3 phase-end batch is the new reference.
 - **An agent's cleanup removed the integrator's scratch directory**, and with it the raw P0 logs. Their
   figures are in §13. Scratch for phase-end runs is now kept apart from the directory agents are told to use.
+- **Owner, 2026-10-12, at the resume: the remaining phases run as orchestrated lanes.** This replaces the serial
+  phases and the one-agent-at-a-time rule of §0.4 and the original §14: lanes in their own worktrees, the integrator
+  verifying after each merge, one wide check at the close (§0.4, §0.7, §14.1). Assumed: the phase-end batch is per
+  wave and not per phase, since the capabilities' own switches attribute a movement; `make ci` and `make exercise`
+  run once, at the close; a lane may not run suites. What would reverse it: a wave whose batch moves and whose
+  switches do not explain it, which sends the lanes back one at a time.
 
 ## 13. Campaign log
 
@@ -800,12 +838,33 @@ P4. 12 `met` (§13). 13 `not run` (two bridges owed). 14 `unmet` on the baseline
 4. **P7.** The §5.6 matrix on seeds 1, 2, 42 and once on the held-out seeds 101, 102, 142 (never yet run); the
    budgets; the reading packets; the full `make ci`; the final report.
 
-**How the work was run.** One agent at a time on the checked-out branch, briefed with the sections to read, the
-scope, the tests required and what not to run; the integrator reviewed its report, ran the batch and wrote §13.
-P3 and P4 each needed splitting: one agent runs out of room after about six steps. Tell agents to use a scratch
-directory of their own and to delete only that. A phase-end batch is about six minutes with the seeds side by
-side; a matrix of eight variants about forty; a warm `make ci` about forty-five, of which the workspace tests
-are twenty-five.
+**How the work was run until the pause.** One agent at a time on the checked-out branch; the integrator reviewed
+its report, ran the batch and wrote §13. P3 and P4 each needed splitting: one agent runs out of room after about
+six steps, so a lane is sized to about six steps and a larger slice is two lanes run in sequence. A phase-end batch
+is about six minutes with the seeds side by side; a matrix of eight variants about forty; a warm `make ci` about
+forty-five, of which the workspace tests are twenty-five.
+
+### 14.1 The remaining plan as waves (owner, 2026-10-12: use standard orchestration and finish quickly)
+
+Lanes follow §0.7. The slices are cut by the files they own, so that what shares files is one lane or two lanes in
+sequence. Each lane's scratch is `.work/tmp/<lane>`; no lane deletes outside it.
+
+| Wave | Lane | Items | Owns | Needs |
+|---|---|---|---|---|
+| 1 | `p4-finish` | the overlays, `worldlab player` impressions, the `impressions.*` batch metrics, the owed docs of step 1 | `experiments/deep-sim/`, `crates/worldlab/`, `crates/analysis/src/metrics.rs`, the overlay assertion in `crates/cardinal/src/lib.rs`, `docs/worldlab.md`, `docs/protocol.md`, `docs/content-cardinal.md` | nothing |
+| 1 | `minds-state` | P5's stores: presumed entries with their four writers, answer counts by proposal class, both views and the protocol, size assertions and the `architecture.md` §11 row, the blindness mutations for both | `crates/model`, `crates/protocol`, the relationship code in `crates/sim`, the tuning fields, `docs/architecture.md` | nothing |
+| 1 | `roster` | the roster bridge (a consideration input from what the view shows of a call's signers), its switch, fixture and counter; the repair of the belief-use pass that notes the `ascent-candidate` funnel twice, as its own `fix:` commit | the raid and sign-up considerations in `crates/agent` and `content/rules/world`, the funnel counters | nothing |
+| 2 | `minds-use` | P5's uses: topic choice, selling and `warn-a-friend` skipping those presumed to hold a fact, the expected answer in `can_propose` and the ranking keys, the forecast field on `commitment-proposed`, the `worldlab health` rows | `crates/agent`'s social and route code, `crates/sim/src/storylet.rs`, `crates/analysis` health | `minds-state` merged |
+| 2 | `briefing` | the briefing bridge: `Raid.prepared` removed, each fighter briefed from their own beliefs, the leader and raiders tell one another, its switch, fixture and mutation | `crates/sim/src/boss.rs`, the muster in `crates/sim/src/social.rs`, a new file in `crates/agent` for the leader's briefing | `minds-state` merged |
+| 3 | `docs` | §9's docs, `STORY.md`, `ROADMAP.md`, `STRUCTURE.md` | `docs/` except the campaign document and `DECISIONS.md` | waves 1 and 2 merged |
+| 3 | `packets` | the ten reading items and three ordinary lives (§6, P7 item 3), chosen by the rule written before the runs are opened, then three reader agents | `docs/story-reading/deep-sim/` | wave 2 merged and its batch |
+
+The integrator's own work between waves: after `p4-finish` merges, the standard batch shipped and with `off.kdl`
+and rule 7 of §4 (a `stood-by-me` count that holds for most people is reauthored by sending `p4-finish` back, not by
+changing the simulation); after wave 2, the batch again and the three-seed read of each bridge against its switch;
+at the close, §0.4 step 3, the budgets, the register and the final report. `minds-use` and `briefing` start as soon as
+`minds-state` merges, not at the end of wave 1. A lane that finishes is briefed again at once if its workstream has
+ready items.
 
 **For the owner, beyond §11.**
 
