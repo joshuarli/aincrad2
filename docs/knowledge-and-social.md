@@ -116,7 +116,7 @@ is in [BATTLE.md §9](BATTLE.md#9-the-world-boundary).
 
 A belief also remembers the chronicle event that taught it (`learned_event`), which like `origin`
 is the simulation's bookkeeping and never reaches a controller. For a `track` kind it is the
-`fact-learned` event that recorded a delivery of the value held. For any other kind it is the
+`fact-learned` event that recorded the first delivery of the value held. For any other kind it is the
 first event the delivery was given: the talk a Tell was part of, the tavern session, the reading,
 the deed witnessed. Plain perception records no event and leaves it empty. Hearing or seeing
 again the value already held leaves the first learning standing; a delivery that loses to what

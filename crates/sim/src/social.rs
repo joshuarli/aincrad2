@@ -62,6 +62,7 @@ impl World {
         // delivery's own event is the first it was given; plain sight has none.
         incoming.learned_event=causes.first().copied();
         let delivered=incoming.value;
+        let mut first_learning_stands=false;
         if incoming.source==Source::Observed && incoming.evidence.known_origin.is_none() {
             incoming.evidence.known_origin=Some(a2_protocol::EvidenceId {actor:player,at:incoming.learned});
             incoming.evidence.observed_at=Some(incoming.learned);
@@ -101,6 +102,7 @@ impl World {
                 else {incoming.evidence.known_origin=evidence.known_origin;}
                 incoming.contested|=old.contested;
                 // Hearing or seeing again what is already held teaches nothing: the first learning stands.
+                first_learning_stands=old.learned_event.is_some();
                 incoming.learned_event=old.learned_event.or(incoming.learned_event);
             } else if incoming.source==Source::Observed {
                 if let Source::Told(teller)=old.source && teller!=player && old.hops==1 {
@@ -179,10 +181,11 @@ impl World {
             self.propagation.push(PropagationRecord::new(self.time,player,incoming.key,incoming.value,incoming.confidence,incoming.source.clone(),incoming.hops));
             let causes=causes.iter().copied().map(|event|Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}).collect();
             let event=self.record_with_causes(Receipt::FactLearned {learner:player,what:incoming.key,value:incoming.value,hops:i32::from(incoming.hops)},self.players[player.index()].body.location,Some(Vec::new()),causes,None);
-            // The recorded learning is where the value was taken in, unless this delivery lost to
-            // what was already held: then the record is of a doubt, and the earlier learning stands.
+            // The recorded learning is where the value was taken in. Not when the value was held already and this
+            // only made it surer, nor when this delivery lost to what was held and the record is of a doubt: then
+            // the earlier learning stands.
             let beliefs=&mut self.players[player.index()].beliefs;
-            if incoming.value==delivered && let Ok(at)=beliefs.binary_search_by_key(&incoming.key,|b|b.key) {beliefs[at].learned_event=Some(event);}
+            if incoming.value==delivered && !first_learning_stands && let Ok(at)=beliefs.binary_search_by_key(&incoming.key,|b|b.key) {beliefs[at].learned_event=Some(event);}
         }
         // Relationship feedback learns an observed reputation and can correct another claim.
         // Commit this correction first so mutually sourced reputations cannot blame stale claims forever.
@@ -1685,9 +1688,13 @@ mod tests {
         let learned=w.chronicle.last().unwrap().id;
         assert_eq!(w.content.chronicle_kinds[w.chronicle[learned.index()].kind.index()].name,"fact-learned");assert_eq!(held(&w,0),Some(learned));
         assert_eq!(World::restore(&w.content,&w.battle,&w.snapshot()).unwrap().players[0].beliefs,w.players[0].beliefs,"a saved world keeps it");
+        // The same value from someone else makes it surer and is recorded, and the first learning stands.
+        w.learn_with_causes(PlayerId(0),at(0,9,500,Source::Told(PlayerId(2))),&[first]);
+        let surer=w.chronicle.last().unwrap().id;
+        assert!(surer>learned);assert_eq!((w.players[0].beliefs[0].confidence.get(),held(&w,0)),(750,Some(learned)));
         // A delivery that loses to what is held is recorded as a doubt and leaves the learning where it was.
         w.learn_with_causes(PlayerId(0),at(0,4,100,Source::Told(PlayerId(2))),&[second]);
-        assert!(w.chronicle.last().unwrap().id>learned);assert!(w.players[0].beliefs[0].contested);assert_eq!(held(&w,0),Some(learned));
+        assert!(w.chronicle.last().unwrap().id>surer);assert!(w.players[0].beliefs[0].contested);assert_eq!(held(&w,0),Some(learned));
         // A kind it does not follow names the first event the delivery was given, whatever came with the copy.
         std::sync::Arc::make_mut(&mut w.content).facts[0].track=false;let events=w.chronicle.len();
         let mut copied=at(1,9,500,Source::Told(PlayerId(1)));copied.learned_event=Some(learned);
