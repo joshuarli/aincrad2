@@ -30,8 +30,11 @@ impl World {
             }
         }
     }
+    /// A wrong belief acted on names where it was learned, while its user still holds it as they used it.
     fn record_wrong_use(&mut self,actor:PlayerId,key:FactKey,believed:i32,actual:i32)->EventId {
-        self.record(Receipt::WrongBeliefUse {user:actor,what:key,actual,believed},self.players[actor.index()].body.location)
+        let user=&self.players[actor.index()];
+        let learned=user.beliefs.binary_search_by_key(&key,|belief|belief.key).ok().map(|at|&user.beliefs[at]).filter(|belief|belief.value==believed).and_then(|belief|belief.learned_event);
+        self.record_with_causes(Receipt::WrongBeliefUse {user:actor,what:key,actual,believed},user.body.location,None,learned.map(crate::receipt::event_reason).into_iter().collect(),None)
     }
     pub(crate) fn record_combat_injury(&mut self,victim:PlayerId,hp_damage:u32) {
         if hp_damage==0{return;}

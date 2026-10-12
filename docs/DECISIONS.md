@@ -718,3 +718,10 @@ and the refuser's plan are exactly the eight direct causes a record keeps. The c
 dropped: a lighter belief stays a reason and was never a cause. Reason: a slot is overwritten, so a reason that
 names one could not be read later. *Revisit:* if another answer (a duel's, a bribe's) should cite its beliefs.
 
+### D95 — A wrong belief used cites its learning
+Deep-simulation campaign, 2026-10-12. `wrong-belief-use` becomes `caused` (the native schema and
+`content/rules/world/chronicle.kdl`) and cites the `learned_event` (D92) of the belief that was used, when its
+user still holds it at the value they used. `misinformation-harm` already cited the use, so a lie, its hearing,
+its use and the harm are one chain of recorded causes. Both kinds remain truth diagnostics that no journal or
+outcome shows. The world pack's fingerprint moves with the schema; no format constant does.
+

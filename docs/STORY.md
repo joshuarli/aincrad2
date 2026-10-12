@@ -108,6 +108,12 @@ has one. A lighter belief is still a reason on the record and is not a cause; a 
 learning contributes nothing and is not replaced by the fourth. Three is what fits: a refusal can weigh four
 memories of the asker and follows from the refuser's own plan, and a record keeps at most eight direct causes.
 
+A `wrong-belief-use` (a decision that rested on a belief that was not so) cites where that belief was learned,
+while its user still holds it as they used it. With the `misinformation-harm` that cites the use, a lie, its
+hearing, the plan made on it, its use and the harm are one chain: `lie` ← `conversation` ← (`fact-learned` ←)
+`intention-change` and `wrong-belief-use` ← `misinformation-harm`. The two diagnostic kinds stay out of every
+journal and outcome; only the observer reads them.
+
 - `directly-because "x"`: stage x's event is a direct cause of this one.
 - `because "x"`: a chain of direct causes of at most eight links leads from this event to x's. The limit is part of
   the meaning and is why the walk is bounded.

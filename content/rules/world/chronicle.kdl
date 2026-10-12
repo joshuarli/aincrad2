@@ -486,6 +486,7 @@ chronicle "wrong-belief-use" {
     fact "what"
     value "actual" type="number"
     second "believed" type="number"
+    caused
 }
 
 chronicle "misinformation-harm" {

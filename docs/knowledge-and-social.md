@@ -193,7 +193,8 @@ blame needs warrant: a speaker who admits deliberately fabricating a told claim
 the engine does not inspect intent or assert the confession is true. The chronicle records the
 difference (`lie`, `misinformed`, `fabrication-admitted`) and measures harm from wrong beliefs
 (`wrong-belief-use`, `misinformation-harm`, `misinformation-attribution-unknown`) for worldlab
-metrics only.
+metrics only. A `wrong-belief-use` cites the event its belief was learned at (§3), so the harm can
+be followed back to the telling.
 
 ## 4. Gossip
 

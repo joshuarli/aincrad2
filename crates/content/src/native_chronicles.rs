@@ -1069,7 +1069,7 @@ macro_rules! native_chronicles {
                 who: PlayerId => actor("who", Person, false, 0),
                 loss: i32 => value("loss", Number, false, 0),
             }
-            WrongBeliefUse("wrong-belief-use", false, None) {
+            WrongBeliefUse("wrong-belief-use", true, None) {
                 user: PlayerId => actor("user", Person, false, 0),
                 what: FactKey => fact("what", Fact, false, 0),
                 actual: i32 => value("actual", Number, false, 0),
