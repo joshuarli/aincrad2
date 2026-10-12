@@ -15,6 +15,12 @@
     {% for row in rows %}
         <div class="row"><span>{{ row.name }}</span>{{ meter("nerve", row.share, row.said, row.said) }}</div>
     {% endfor %}
+{% elif view == "left" %}
+    {% for row in rows %}<div class="row"><span>{{ row.told }}</span></div>{% endfor %}
+{% elif view == "came" %}
+    {% for row in rows %}
+        <div class="row"><span><span class="detail">{{ row.when }}</span> {{ row.told }}{% if row.fight %}{{ " " }}<span class="fights">{{ row.fight }}</span>{% endif %}</span></div>
+    {% endfor %}
 {% else %}
     {% for row in rows %}
         <div class="row"><span>{{ row.told }}{% if row.fight %}{{ " " }}<span class="fights">{{ row.fight }}</span>{% endif %}</span><span class="detail">{{ row.when }}</span></div>
