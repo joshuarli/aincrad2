@@ -86,7 +86,11 @@ pub fn explain_event(lab: &Lab, told: &Told, event: u32) -> Result<String> {
     Ok(explain::text(&lines))
 }
 
-const STYLE: &str = include_str!("../../worldlab/src/report/style.css");
+/// The report's stylesheet partials in cascade order. This crate cannot depend on the report
+/// crate, so the list is written again here; it must match `STYLE_PARTS` in
+/// `crates/worldlab/src/report/assets.rs`, which the `report_style_order` test checks.
+macro_rules! report_style {($($name:literal),* $(,)?)=>{[$(($name,include_str!(concat!("../../worldlab/src/report/style/",$name,".css")))),*]};}
+const REPORT_STYLE: &[(&str, &str)] = &report_style!["tokens", "base", "components", "tabs", "person", "battle", "expedition-places", "world-sheets", "records", "preferences"];
 
 /// Wraps sheet fragments in a standalone page that shares the report's stylesheet.
 pub fn page(title: &str, sheets: &[(String, String)]) -> String {
@@ -94,7 +98,23 @@ pub fn page(title: &str, sheets: &[(String, String)]) -> String {
     for (heading, fragment) in sheets {
         body.push_str(&format!("<section class=\"fight\"><h2>{}</h2>{fragment}</section>", sheet::escape(heading)));
     }
-    format!("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{}</title><style>{STYLE}\nbody {{ max-width: var(--column); margin: var(--space-6) auto; padding: 0 var(--space-4); }}\n.fight {{ margin-block: var(--space-7); }}\n.fight > h2 {{ font: 600 var(--text-xs) / 1.2 var(--font-sans); letter-spacing: .1em; text-transform: uppercase; color: var(--text-muted); margin-bottom: var(--space-3); }}</style></head><body><main>{body}</main></body></html>", sheet::escape(title))
+    let style: String = REPORT_STYLE.iter().map(|(_, css)| *css).collect();
+    format!("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{}</title><style>{style}\nbody {{ max-width: var(--column); margin: var(--s5) auto; padding: 0 var(--s3); }}\n.fight {{ margin-block: var(--s5); }}\n.fight > h2 {{ font: 600 var(--t-small) / 1.2 var(--serif); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: var(--s2); }}</style></head><body><main>{body}</main></body></html>", sheet::escape(title))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::REPORT_STYLE;
+
+    #[test]
+    fn report_style_order() {
+        let source = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/../worldlab/src/report/assets.rs")).unwrap();
+        let line = source.lines().find(|line| line.starts_with("const STYLE_PARTS")).expect("the report lists its stylesheet partials in STYLE_PARTS");
+        let listed: Vec<&str> = line.split("style_partials![").nth(1).and_then(|rest| rest.split(']').next()).expect("STYLE_PARTS is built by style_partials!")
+            .split(',').map(|name| name.trim().trim_matches('"')).collect();
+        let here: Vec<&str> = REPORT_STYLE.iter().map(|(name, _)| *name).collect();
+        assert_eq!(here, listed, "REPORT_STYLE must list the report's partials in the order STYLE_PARTS does");
+    }
 }
 
 pub fn html(lab: &Lab, told: &Told, viewpoint: Viewpoint, title: &str) -> String {
