@@ -915,3 +915,22 @@ is 41; the chronicle storage codec is version 2 (one more reason reference, appe
 `reason-impression` ("they held {other} to be {impression}", a required template) and `want-impression`;
 Cardinal refuses either unless it opens on the holder holding the other to be so, so no wording can tell an
 impression as the subject's doing. The impression's own words are its `says` in the world pack.
+
+### D113 — Three hooks read an impression, and each records it as a term with the learning of what it rests on
+Deep-simulation campaign, 2026-10-12. The closed list: `reply` (a term in `proposal_score` when the sender is the
+subject), `approach` (the sum of the approach weights of the impressions held of a person: `can_propose` refuses
+when it is negative and the proposer's trust does not make it up, `trustworthy` reads trust plus it, and the
+smith and seller keys add it), and a role's `require "impression:<name>"` on an offer storylet, with the selector
+`impression-subject` and the offer kind `warn-friend`. `warn-a-friend` (weight 600, cooldown a week) tells every
+friend standing by who is not the subject the incidents behind `borne-out`; choosing a friend not taken to hold
+them waits for what a person holds of another's knowledge. `PACK_FORMAT` is 81.
+*Recording.* A refusal's terms include `ReasonRef::Impression`; `commitment-proposed` names the approach
+impressions the proposer holds of the recipient beside its plan's reasons; a `storylet-offer` whose roles asked
+for an impression names it at weight 1000. *Causes, within the bound of eight:* a refusal's three learnings are
+now reckoned over beliefs about the asker and the incidents behind impressions of them together (an incident at
+its impression's weight; a belief before an incident of equal weight), so nothing was added to a refusal's
+count. A proposal or an offer cites up to three of those incidents' learning events, taken only as far as the
+causes already among its plan's reasons and the plan's own adoption leave room. *With `impression-limit 0`*
+none is held, so no term is added, no gate closes, no key moves and the offer has no candidate.
+*Why `can_propose` gates only on a negative term:* with no impression held every proposer must behave exactly
+as before, and distrust alone never closed that gate.

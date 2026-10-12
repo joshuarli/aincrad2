@@ -18,6 +18,10 @@ template "hunter-sells-material" {
 template "smith-asks-material" {
     text "{p0} begs {p1} for smithing materials."
 }
+// A warning is what its teller holds of someone, said to a friend: never the act itself.
+template "warn-a-friend" {
+    text "{p0} tells {p1} what they have heard and seen of {p2}."
+}
 template "meet-friend" {
     text "{p0} asks {p1} to meet face to face."
 }

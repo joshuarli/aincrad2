@@ -14,8 +14,13 @@ use crate::chance::Odds;
 use crate::state::*;
 use crate::World;
 
-/// How many of the beliefs an answer weighed about its asker it names the learning of.
+/// How many of the things an answer weighed about its asker it names the learning of: beliefs
+/// about them and the incidents behind impressions of them, reckoned together.
 const REPLY_BELIEF_CAUSES:usize=3;
+/// One thing an answer weighed that its holder learned somewhere. Of two that weighed alike a
+/// belief comes first, by its fact; then an incident, by its impression and how new it is.
+#[derive(Clone,Copy,PartialEq,Eq,PartialOrd,Ord)]
+enum Weighed {Belief(FactKey),Incident(ImpressionId,u8)}
 
 /// The bounded references a person keeps to their promises and received messages.
 #[derive(Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
@@ -605,7 +610,12 @@ impl World {
         let location=self.players[player.index()].body.location;
         // A challenge is not a scored choice, so the plan the challenger holds says nothing of it.
         if matches!(self.standing.commitments[id.index()].proposal,Proposal::Duel {..}) {let evidence=self.challenge_evidence(player,to);self.record_weighed(receipt,location,player,evidence,Vec::new());}
-        else {self.record(receipt,location);}
+        else {
+            // Whom to depend on was weighed with what the proposer holds them to be: where an impression of
+            // the other weighs on that, the proposal names it beside the plan it came from.
+            let held=self.impression_terms(player,to,a2_content::ImpressionHook::Approach);
+            if held.is_empty() {self.record(receipt,location);} else {self.record_holding(receipt,location,player,held);}
+        }
         Ok(())
     }
 
@@ -674,13 +684,20 @@ impl World {
             // An answer names where it learned what it weighed of whoever asked: of the beliefs about them among its
             // terms, the three that weighed most, ties to the lower fact. Three, because four memories of them and
             // the answerer's own plan can stand beside them and a record keeps eight causes.
+            // The incidents behind an impression of them that weighed stand in the same reckoning, each at its
+            // impression's weight: a belief before an incident of equal weight, then the lower impression and its
+            // newer incident. The three are shared, so the record's causes stay within their bound.
             let refuser=&self.players[player.index()];
-            let mut weighed:Vec<(u32,FactKey)>=reasons.iter().filter_map(|reason|match &reason.reference {
-                a2_protocol::ReasonRef::Belief(fact) if fact.a==msg.from.0&&self.content.facts[fact.kind.index()].args.first()==Some(&FactType::Player)=>Some((reason.weight.unsigned_abs(),FactKey::from(fact))),
+            let mut weighed:Vec<(std::cmp::Reverse<u32>,Weighed,Option<EventId>)>=reasons.iter().filter_map(|reason|match &reason.reference {
+                a2_protocol::ReasonRef::Belief(fact) if fact.a==msg.from.0&&self.content.facts[fact.kind.index()].args.first()==Some(&FactType::Player)=>{
+                    let key=FactKey::from(fact);
+                    Some((std::cmp::Reverse(reason.weight.unsigned_abs()),Weighed::Belief(key),refuser.beliefs.binary_search_by_key(&key,|belief|belief.key).ok().and_then(|at|refuser.beliefs[at].learned_event)))
+                },
                 _=>None,
             }).collect();
-            weighed.sort_by_key(|(weight,key)|(std::cmp::Reverse(*weight),*key));
-            let learned:Vec<Reason>=weighed.iter().take(REPLY_BELIEF_CAUSES).filter_map(|(_,key)|refuser.beliefs.binary_search_by_key(key,|belief|belief.key).ok().and_then(|at|refuser.beliefs[at].learned_event)).map(crate::receipt::event_reason).collect();
+            weighed.extend(self.weighed_incidents(player,&reasons).into_iter().map(|(weight,impression,slot,event)|(std::cmp::Reverse(weight),Weighed::Incident(impression,slot),event)));
+            weighed.sort();
+            let learned:Vec<Reason>=weighed.iter().take(REPLY_BELIEF_CAUSES).filter_map(|(_,_,event)|*event).map(crate::receipt::event_reason).collect();
             reasons.extend(refusal_causes);
             let ground=match c.proposal {Proposal::RaidSignup {boss}=>Some(self.content.bosses[boss.index()].location),Proposal::Escort {to,..}=>Some(to),Proposal::Meet {at,..}=>Some(at),_=>None};
             let event=self.record_weighed(Receipt::CommitmentRefused {refuser:player,proposer:msg.from,promise:c.id,ground},self.players[player.index()].body.location,player,reasons,learned);

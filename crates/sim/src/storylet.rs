@@ -103,7 +103,11 @@ fn predicate(view: &AgentView<'_>, content: &Content, name: Predicate, subject: 
         Predicate::KnowsBoss => known_boss(view, content).is_some(),
         Predicate::CanRecruitRaid => known_boss(view, content).is_some_and(|boss| crate::agent::can_announce_raid(&crate::agent::Deliberation::counted(view, content,diagnostics), content, boss))
             && occupation(view, content, view.me.id, CareerName::Frontliner),
-        Predicate::Trustworthy => index.trust(subject).is_none_or(|trust| trust >= 0),
+        // What the person holds the other to be weighs with their trust of them; where they hold nothing that weighs, trust alone decides as it did.
+        Predicate::Trustworthy => match a2_model::impression::weight(view.me.impressions, &content.impressions, subject, a2_content::ImpressionHook::Approach) {
+            0 => index.trust(subject).is_none_or(|trust| trust >= 0),
+            weighed => i32::from(index.trust(subject).unwrap_or(0)) + weighed >= 0,
+        },
         Predicate::OccupationSmith => occupation(view, content, subject, CareerName::Smith),
         Predicate::OccupationBroker => occupation(view, content, subject, CareerName::Broker) || occupation(view, content, subject, CareerName::Scout),
         Predicate::OccupationFrontliner => occupation(view, content, subject, CareerName::Frontliner),
@@ -213,6 +217,8 @@ impl<'a, 'v> CandidateIndex<'a, 'v> {
         let mut known = match selector {
             Selector::NearbyPlayer => self.known().iter().filter(|candidate| candidate.nearby).map(|candidate| &candidate.player).collect(),
             Selector::Friend => self.relationships().iter().filter(|edge| edge.friend && self.eligible(edge.player)).map(|edge| &edge.player).collect(),
+            // Whoever the person holds an impression of, wherever that person is: the reading is the person's own.
+            Selector::ImpressionSubject => self.view.me.impressions.iter().map(|held| &held.about).filter(|about| self.eligible(**about)).collect(),
             Selector::KnownSmith => self.occupations(&[self.content.runtime.career(CareerName::Smith)]),
             Selector::KnownBuyer => self.occupations(&[self.content.runtime.career(CareerName::Smith), self.content.runtime.career(CareerName::Merchant)]),
             Selector::KnownRaidOrganizer => known_boss(self.view,self.content).into_iter().flat_map(|boss| {
@@ -315,6 +321,19 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
         } });
     }
     let to = to?;
+    if *kind == OfferKind::WarnFriend {
+        // Any friend standing here is told. A person keeps nothing yet of what another already
+        // knows; once they do, this is where a friend taken to hold these incidents is passed over.
+        if !view.here.players.iter().any(|present| present.player == to) { return None; }
+        // What is told is what the impressions asked of each role rest on: the teller's own incidents, as held.
+        let mut incidents: Vec<IncidentRef> = content.runtime.storylet(storylet.id).roles.iter().zip(cast.iter().skip(1))
+            .flat_map(|(role, about)| a2_model::impression::held_of(view.me.impressions, *about).iter().filter(|held| role.impressions.contains(&held.impression)))
+            .flat_map(|held| held.supporting()).collect();
+        incidents.sort_by_key(|incident| (incident.kind, incident.doer, incident.target, incident.day));
+        incidents.dedup();
+        if incidents.is_empty() { return None; }
+        return Some(Act::Tell { to, facts: Vec::new(), incidents: incidents.into_iter().map(|incident| IncidentAssertion { incident, doer: None }).collect(), via: Some(storylet.id) });
+    }
     if *kind == OfferKind::ShareFacts {
         if facts.shared.is_empty() { return None; }
         return Some(Act::Tell { to, facts: facts.shared.iter().map(|belief| Assertion {cite_source:true, fact: belief.fact.clone(), value: None }).collect(), incidents:Vec::new(),via: Some(storylet.id) });
@@ -390,7 +409,7 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
                 ||crate::agent::travel_minutes_view(view,content,at).is_none_or(|minutes|minutes>start-time.0) {return None;}
             Proposal::RaidSignup { boss }
         },
-        OfferKind::AnnounceRaid | OfferKind::ShareFacts => unreachable!("handled before target proposals"),
+        OfferKind::AnnounceRaid | OfferKind::ShareFacts | OfferKind::WarnFriend => unreachable!("handled before target proposals"),
     };
     if already_offered(view, to, &proposal) { return None; }
     Some(Act::Propose { to, proposal, via: Some(storylet.id) })
@@ -453,7 +472,7 @@ pub(crate) fn offers_counted_view(view:&AgentView<'_>,content:&Content,seed:u64,
 fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, storylets: impl Iterator<Item = &'a StoryletDef>, claimed: Option<&Act>, available: &dyn Fn(&Opportunity) -> bool,diagnostics:Option<&crate::instrumentation::DecisionTallies>) -> Vec<Opportunity> {
     crate::allocation::phase(crate::allocation::Phase::Offers, || {
     let mut result = Vec::new();
-    let selectors: [OnceCell<Vec<&PlayerId>>; 5] = std::array::from_fn(|_| OnceCell::new());
+    let selectors: [OnceCell<Vec<&PlayerId>>; 6] = std::array::from_fn(|_| OnceCell::new());
     let index = CandidateIndex::new(view, content);
     // Every storylet's considerations are read from the same observation.
     let considered = crate::agent::Deliberation::counted(view, content,diagnostics);
@@ -477,10 +496,13 @@ fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, story
                 Selector::KnownSmith => 2,
                 Selector::KnownBuyer => 3,
                 Selector::KnownRaidOrganizer => 4,
+                Selector::ImpressionSubject => 5,
                 unknown => panic!("unsupported offer role selector {}", unknown.name()),
             };
             selectors[slot].get_or_init(|| index.candidates(role.selector, seed))
-                .iter().copied().filter(|player| role.requires.iter().all(|&name| predicate(view, content, name, **player, &index,diagnostics))).collect()
+                .iter().copied().filter(|player| role.requires.iter().all(|&name| predicate(view, content, name, **player, &index,diagnostics))
+                    // The actor holds each impression the role asks for of this candidate.
+                    && role.impressions.iter().all(|wanted| a2_model::impression::held_of(view.me.impressions, **player).iter().any(|held| held.impression == *wanted))).collect()
         }).collect();
         let partners=roles.iter().all(|role|!role.is_empty());
         if let Some(counts)=diagnostics {counts.note(crate::instrumentation::Stage::OfferPartners,None,if partners {Ok(())}else{Err(crate::instrumentation::Reason::TargetUnavailable)});}

@@ -103,6 +103,7 @@ turn ([agents.md §10](agents.md#10-social-policy-opportunistic-acts)).
 | `commission-upgrade` | `needs-upgrade` | `known-smith`, trustworthy | propose a commission of the next weapon upgrade with the held materials, paid at their sell price, window two days |
 | `join-announced-raid` | `occupation-frontliner`, `knows-boss` | `known-raid-organizer`, trustworthy | propose a raid sign-up, window two days |
 | `make-new-friend` | `loyal` | `nearby-player`, trustworthy | propose friendship |
+| `warn-a-friend` | none | `friend`; `impression-subject` of whom the actor holds `borne-out` | tell a friend standing by the incidents that impression rests on (the teller's own, as held), by the ordinary `Tell`; weight 600, cooldown a week for the same friend and subject |
 | `frontliner-organizes-raid` | `occupation-frontliner`, `can-recruit-raid`, `safe-town` | none | announce a raid at the current place, a safe place on the boss's floor, `window-minutes` (720) ahead, lasting `raid-grace-minutes` (60) |
 
 `quantity` caps the units of an offer (0 means all held or all needed). `price-multiplier` is the permille of the
@@ -115,10 +116,21 @@ already open to that person) produces no match.
 predicate. Non-obvious ones: `needs-party` (the plan includes hunting, exploration, boss combat or unsafe travel;
 the actor is ungrouped or an unsuspended leader of fewer than six; not in a raid), `can-recruit-raid` (a Frontliner
 at or above `raid-min-level` who knows a complete route to the boss room, has a free commitment slot, and has
-neither a raid sign-up nor a reachable trusted meeting), `trustworthy` (no edge, or trust at least zero), `bold` and
+neither a raid sign-up nor a reachable trusted meeting), `trustworthy` (no edge, or trust at least zero; where the
+actor holds an impression of the candidate that weighs on an approach, trust plus that weight at least zero), `bold` and
 `loyal` (trait at or above `offer-trait-threshold`, 600), `needs-escort` (no party and the planned destination
 believed more dangerous than the actor's level). `known-buyer` is a smith or a merchant. The candidate pool is the
 players present and the actor's friends, without the actor and anyone believed dead.
+
+A role may also `require "impression:<name>"`: the actor holds that impression of the candidate
+([knowledge-and-social.md](knowledge-and-social.md#impressions)). It reads the actor's own impressions and nothing
+else, is written only on a role (an impression is of someone), and is how an impression that weighs on nothing is
+read at all. The selector `impression-subject` gives the people the actor holds any impression of, wherever they
+are. The offer kind `warn-friend` builds a `Tell` of the incidents behind the impressions its roles asked for, to
+a friend who is standing there; a `Tell` that claims the offer with other incidents is not that offer. It tells
+every friend present who is not the subject: a person keeps nothing yet of what another already knows, and that
+is the place where a friend taken to hold those incidents will be passed over. When the offer is taken, its
+`storylet-offer` names the impression as a reason and cites where up to three of those incidents were learned.
 
 ## 3. Matching: anchored and bounded
 

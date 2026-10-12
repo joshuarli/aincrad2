@@ -4762,6 +4762,7 @@ rel-rule "housemate-drink" 4
 impression "let-me-down" 0
 impression "stood-by-me" 1
 impression "ill-spoken-of" 2
+impression "borne-out" 3
 incident "stole" 0
 incident "broke-word" 1
 incident "kept-word" 2
@@ -5154,6 +5155,7 @@ storylet "commission-upgrade" 8
 storylet "join-announced-raid" 9
 storylet "make-new-friend" 10
 storylet "frontliner-organizes-raid" 11
+storylet "warn-a-friend" 12
 deed "named-dish" 27
 fact "signature-dish" 34
 chronicle "signature-dish" 317

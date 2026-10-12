@@ -477,6 +477,16 @@ Optional offers respect resources already selected this turn and existing promis
   asked ([DECISIONS.md](DECISIONS.md) D71). Willingness to join is in
   [knowledge-and-social.md §10](knowledge-and-social.md#10-parties-and-raids).
 
+**What a person holds someone to be** weighs on whom they depend on. Each impression held of a person
+([knowledge-and-social.md](knowledge-and-social.md#impressions)) may add an `approach` weight, and the sum of
+those is a term in three places: `can_propose`, which refuses a target when that sum is negative and the
+person's own trust of them does not make it up (`turned_from`; trust alone never closes this gate, so with no
+impression held nothing changes); the `trustworthy` predicate, which then reads trust plus the sum; and the keys
+that choose a smith (`best_smith`) and a seller of materials (`material_seller`). A proposal made to someone the
+proposer holds such an impression of records it as a reason beside the plan's. The offer `warn-a-friend` is made
+by whoever holds `borne-out` of someone ([STORYLETS.md](STORYLETS.md)). An impression sets no trust, affinity,
+goal or membership: these terms and that offer are all it does.
+
 Most social contact happens through the `hang-out` verb at taverns. In each conversation a speaker passes at most
 `gossip-facts` held facts, ranked by topic and filtered by share mode; the share-a-discovery offer shares at most
 as many, and zero turns both off. Explicit Tell, occupation introductions and paid knowledge transfers are
@@ -493,6 +503,11 @@ accept_score = value(proposal)                           // by proposal kind
              + Σ terms                                    // each recorded as a reason
 accept if accept_score ≥ proposal-threshold (and the kind's own consent rule holds)
 ```
+
+Each impression the recipient holds of the proposer adds its `reply` weight as a term
+(`ReasonRef::Impression {impression, about}`), for or against: `let-me-down` -300, `stood-by-me` +300,
+`ill-spoken-of` -150 as shipped. A refusal records the term, and cites where the incidents behind it were
+learned within the three learnings a refusal names ([STORY.md §3.2](STORY.md)).
 
 `proposal_value` and `proposal_score` are in `crates/agent/src/agent/social.rs`. `value` is, by kind: the exchange
 surplus (curve `proposal-exchange-surplus`) for an exchange; the payment for a commission or escort; the amount

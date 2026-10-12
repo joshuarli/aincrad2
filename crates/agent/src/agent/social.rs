@@ -115,6 +115,20 @@ pub(super) fn name_standing(view:&AgentView<'_>,content:&Content,person:PlayerId
     score_input(mul_div(i64::from(name.standing),i64::from(content.renown.proposal_weight),1000))
 }
 
+/// What the impressions the person holds of `of` add to their willingness to depend on them: to
+/// propose to them, to count them trustworthy, to go to them as a smith or a seller. Nothing
+/// where they hold none that weighs there.
+pub(super) fn approach(view:&AgentView<'_>,content:&Content,of:PlayerId)->i32 {
+    a2_model::impression::weight(view.me.impressions,&content.impressions,of,a2_content::ImpressionHook::Approach)
+}
+/// Whether what the person holds of `of` turns them from depending on them: an impression weighs
+/// against it and their own trust of that person does not make it up. Trust alone never does
+/// this, so someone held in no such impression is approached exactly as before.
+pub(super) fn turned_from(view:&AgentView<'_>,content:&Content,of:PlayerId)->bool {
+    let against=approach(view,content,of);
+    against<0&&i32::from(view.relationships.with(of).map_or(0,|edge|edge.trust))+against<0
+}
+
 pub(super) fn same_proposal_purpose(first: &Proposal, second: &Proposal) -> bool {
     match (first, second) {
         (Proposal::Exchange { give: a, want: b, at: c, .. }, Proposal::Exchange { give: x, want: y, at: z, .. }) => a == x && b == y && c == z,
@@ -152,6 +166,7 @@ pub(super) fn commitment_slots_used(view: &AgentView<'_>) -> usize {
 pub(super) fn can_propose(view: &AgentView<'_>, content: &Content, to: PlayerId, proposal: &Proposal) -> bool {
     let active = |commitment: &&CommitmentStatus| matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active);
     commitment_slots_used(view) < 8
+        && !turned_from(view, content, to)
         && (!romance::shared(proposal) || romance::proposal_allowed(&Deliberation::new(view,content),content,to,proposal))
         && (!matches!(proposal,Proposal::PartyInvite)||willing_to_party_view(view,to))
         && !matches!(proposal, Proposal::RaidSignup { boss } if raid_attendance(view, *boss).is_some())
@@ -331,6 +346,9 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
     let proposal_worth=super::guild_politics::social_stance_value(view,content,message.from)+i32::from(if fellow {content.guilds.member_weight}else{0})+(if let Proposal::Duel {terms,..}=proposal {super::renown::duel_value(view,content,message.from,*terms)}else if let Proposal::Lesson {recipe,fee,..}=proposal {super::life::lesson_value(view,content,*recipe,*fee,Some(message.from))}else{proposal_value(view,content,proposal)}) + if matches!(proposal, Proposal::PartyInvite) { dungeon_invitation_value(view, content, message.from) } else { 0 }
         +if matches!(proposal,Proposal::Membership) {super::cohesion::prestige_advantage(view,content,message.from)}else{0};
     for mark in &view.me.nerve.marks {let weight=a2_content::stats::modified(a2_content::stats::Stat::ProposalValue,proposal_worth,content.world_physics.fight_attribute_step,[(content.traits[mark.kind.index()].modifiers.as_slice(),mark.level)])-proposal_worth;if weight!=0 {terms.push(Reason {reference:ReasonRef::Trait(mark.kind),weight});}}
+    // What the person holds the proposer to be, from their own incidents of them, for or against.
+    terms.extend(a2_model::impression::weighed(view.me.impressions,&content.impressions,message.from,a2_content::ImpressionHook::Reply)
+        .map(|(impression,weight)|Reason {reference:ReasonRef::Impression {impression,about:message.from},weight}));
     if let Some(ref edge) = edge {
         for (slot, memory) in edge.memories.iter().enumerate().filter(|(_, m)| m.class.broken || m.class.betrayal) {
             terms.push(Reason { reference: ReasonRef::Memory { about: edge.player, slot: u8::try_from(slot).expect("bounded memory ring") }, weight: -i32::from(memory.weight).abs() });

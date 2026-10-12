@@ -430,11 +430,12 @@ pub(super) fn skill_slot(view: &AgentView<'_>, skill: SkillId) -> Option<u8> {
     view.me.skills.iter().min_by_key(|s| (s.proficiency, s.slot)).map(|s| s.slot)
 }
 
-/// The smith the person would go to: of the people they know to be smiths and do not know to be dead, the one they trust and respect most.
+/// The smith the person would go to: of the people they know to be smiths and do not know to be dead, the one they trust and respect most,
+/// with what they hold each to be from their own incidents of them weighed in.
 pub(super) fn best_smith(view: &AgentView<'_>, content: &Content) -> Option<PlayerId> {
     let smith = content.runtime.career(CareerName::Smith)?;
     view.relationships.iter().filter(|known| known.occupation == Some(smith) && !known.dead && known.player != view.me.id)
-        .map(|known| (known.player, i32::from(known.trust) + i32::from(known.respect) + name_standing(view,content,known.player)))
+        .map(|known| (known.player, i32::from(known.trust) + i32::from(known.respect) + name_standing(view,content,known.player) + approach(view,content,known.player)))
         .min_by_key(|(id, score)| (-*score, *id)).map(|(id, _)| id)
 }
 
@@ -450,7 +451,7 @@ pub(super) fn material_seller(view: &AgentView<'_>, content: &Content) -> Option
         .min_by_key(|player| {
             let hunter = hunter.is_some() && occupation_of(view, player.player) == hunter;
             let trust = view.relationships.with(player.player).map_or(0, |edge| edge.trust);
-            (!hunter, std::cmp::Reverse(i32::from(trust)+name_standing(view,content,player.player)), std::cmp::Reverse(player.level), player.player)
+            (!hunter, std::cmp::Reverse(i32::from(trust)+name_standing(view,content,player.player)+approach(view,content,player.player)), std::cmp::Reverse(player.level), player.player)
         }).map(|player| player.player)
 }
 
@@ -931,6 +932,50 @@ mod tests {
         let held=subjective(&actor,&mut content);
         let (routes,proof)=assert_routes_match_scan(&held,&content,&dungeon,Some(LocationId(2)));
         assert_eq!((routes[1],routes[2],proof),(None,None,None));
+    }
+
+    /// A pack with two impressions that weigh on an approach, against and for, and one that weighs only on a reply.
+    fn weighing_pack()->Content {
+        use a2_content::{ImpressionAbout,ImpressionCount,ImpressionDef,ImpressionHook,ImpressionTarget};
+        let mut content=pack();content.careers[0].name="smith".into();
+        let count=ImpressionCount {kinds:Vec::new(),target:ImpressionTarget::Any,sources:0b11111,at_least:1,within_days:30,min_confidence:0,roots:1};
+        for (raw,weighs) in [vec![(ImpressionHook::Reply,-300),(ImpressionHook::Approach,-200)],vec![(ImpressionHook::Reply,300),(ImpressionHook::Approach,200)],vec![(ImpressionHook::Reply,-150)]].into_iter().enumerate() {
+            content.impressions.push(ImpressionDef {id:ImpressionId(u16::try_from(raw).unwrap()),name:format!("impression-{raw}"),says:String::new(),about:ImpressionAbout::Doer,count:count.clone(),then:None,requires:None,unless:None,unless_after:false,weighs});
+        }
+        content
+    }
+    fn holding(impression:u16,about:u32)->a2_protocol::Impression {a2_protocol::Impression {impression:ImpressionId(impression),about:PlayerId(about),support:[None;4]}}
+    fn known(raw:u32,trust:i16,occupation:Option<CareerId>)->RelationshipStatus {RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:PlayerId(raw),affinity:0,trust,respect:0,familiarity:Permille::ONE,friend:false,memories:vec![],seen:None,dead:false,occupation}}
+
+    #[test]
+    fn what_a_person_holds_a_smith_or_a_seller_to_be_changes_whom_they_go_to_and_holding_nothing_changes_nothing() {
+        let mut content=weighing_pack();let mut actor=view();
+        let smith=Some(CareerId(0));
+        actor.relationships=vec![known(1,100,smith),known(2,100,smith)];
+        for raw in [1,2] {actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,asked_turnback:false,nerve_band:0,group:None,hurt:Default::default(),player:PlayerId(raw),level:3,weapon:None,party:None,raid:None,missing_parts:Vec::new()});}
+        let chosen=|actor:&Observation,content:&mut Content|{let held=subjective(actor,content);(best_smith(&held,content),material_seller(&held,content))};
+        // Trusted alike, the lower of the two is who they go to, for tempering and for materials.
+        assert_eq!(chosen(&actor,&mut content),(Some(PlayerId(1)),Some(PlayerId(1))));
+        // Held to have stood by them, the other is chosen; held to have let them down, the first is passed over.
+        actor.me.impressions=vec![holding(1,2)];
+        assert_eq!(chosen(&actor,&mut content),(Some(PlayerId(2)),Some(PlayerId(2))));
+        actor.me.impressions=vec![holding(0,1)];
+        assert_eq!(chosen(&actor,&mut content),(Some(PlayerId(2)),Some(PlayerId(2))));
+        // An impression that weighs only on a reply does not move an approach, nor does one of somebody else.
+        actor.me.impressions=vec![holding(2,1),holding(0,9)];
+        assert_eq!(chosen(&actor,&mut content),(Some(PlayerId(1)),Some(PlayerId(1))));
+        // Whoever let them down is not proposed to unless their own trust makes it up; nobody else is touched.
+        actor.me.impressions=vec![holding(0,1)];
+        let held=subjective(&actor,&mut content);
+        assert!(!can_propose(&held,&content,PlayerId(1),&Proposal::Friend)&&can_propose(&held,&content,PlayerId(2),&Proposal::Friend));
+        assert_eq!((approach(&held,&content,PlayerId(1)),approach(&held,&content,PlayerId(2)),turned_from(&held,&content,PlayerId(1))),(-200,0,true));
+        actor.relationships[0].trust=200;
+        let held=subjective(&actor,&mut content);
+        assert!(can_propose(&held,&content,PlayerId(1),&Proposal::Friend)&&!turned_from(&held,&content,PlayerId(1)),"trust that makes it up leaves the way open");
+        // Distrust with no impression behind it never closed this gate, and still does not.
+        actor.relationships[0].trust=-900;actor.me.impressions.clear();
+        let held=subjective(&actor,&mut content);
+        assert!(can_propose(&held,&content,PlayerId(1),&Proposal::Friend));
     }
 
     #[test]

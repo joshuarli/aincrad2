@@ -57,6 +57,13 @@ a keyed count over events, but because the simulation reads its results it may n
 relationship roles are not built. `a2-story` depends on no workspace crate but `a2-base`, so an `earn` runtime
 could one day live in the simulation without it learning about story logs.
 
+**`earn` is built, for people, as impressions.** An impression is a keyed count over one person's own incidents
+of another ([knowledge-and-social.md](knowledge-and-social.md#impressions)): a world-pack family with a bounded
+evaluator of its own in `a2-model`, not an observe pattern and not this crate's kernel, which indexes a whole
+chronicle. Its results are that person's state, and decisions read them at three places
+([agents.md §10 and §11](agents.md#10-social-policy-opportunistic-acts)). Lifestyle traits and relationship roles
+earned by counted acts are still not built.
+
 ## 3. The model
 
 ### 3.1 Events have schemas
@@ -126,6 +133,11 @@ their weight, ties to the lower fact (kind, then arguments), each contributing t
 has one. A lighter belief is still a reason on the record and is not a cause; a heavier one with no recorded
 learning contributes nothing and is not replaced by the fourth. Three is what fits: a refusal can weigh four
 memories of the asker and follows from the refuser's own plan, and a record keeps at most eight direct causes.
+The incidents behind an impression of the asker that weighed stand in the same reckoning and share the same
+three: each counts at its impression's weight, a belief comes before an incident of equal weight, then the lower
+impression and its newer incident, and each contributes the event its holder learned it at. A proposal or an
+offer that names an impression (`ReasonRef::Impression`, a term and never a cause) cites up to three of the
+incidents behind it by the same order, as far as the causes its plan already names leave room within eight.
 
 A `wrong-belief-use` (a decision that rested on a belief that was not so) cites where that belief was learned,
 while its user still holds it as they used it. With the `misinformation-harm` that cites the use, a lie, its
@@ -702,6 +714,10 @@ The report's pages and their order are in [worldlab.md](worldlab.md); this is wh
   syntax is designed from.
 
 ## 8. Open
+
+- **Earned recognition beyond impressions.** Impressions are the `earn` kind for what one person makes of another.
+  Traits earned by counted acts and relationship roles have the same shape and are not built; nor is an impression
+  of anything but a person.
 
 - **Shapes the chronicle cannot say.** The angler's secret (a catch does not say its water), a vintage sold far from
   its cellar (a sale names its lot as a number, which a pattern cannot join to the laying down), a field hunted

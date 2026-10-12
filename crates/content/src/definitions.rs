@@ -35,7 +35,9 @@ pub enum VerbKind { Action, Act }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum FactType { Location, Item, Boss, Player, Skill, Quest, Phase, Aspect, Bool, Minutes, Level, Yield, Col, Pattern, Time, Occupation, Opinion, Power, Proficiency, Monster, Water, Stock, Chest, Dwelling, Trap, Room, Deed, Moment, Group }
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum OfferKind { InviteParty, ShareFacts, SellFact, SellMaterials, AskMaterials, Meet, AskEscort, Commission, RaidSignup, Friend, AnnounceRaid }
+pub enum OfferKind { InviteParty, ShareFacts, SellFact, SellMaterials, AskMaterials, Meet, AskEscort, Commission, RaidSignup, Friend, AnnounceRaid,
+    /// Telling a friend the incidents behind an impression the person holds of someone else.
+    WarnFriend }
 
 // Zero tuning denotes a kernel-only pack. Playable packs must populate every field.
 // `fled_xp_share` is what someone who left a fight their party went on to win has of

@@ -360,8 +360,12 @@ impl World {
             let mut cast=[u32::MAX;4];for (slot,player) in offer.cast.iter().take(4).enumerate(){cast[slot]=player.0;}
             self.storylet_cooldowns.insert((id,cast),SimTime(self.time.0.checked_add(u32::from(cooldown)).expect("time fits")));
             let actors:Vec<_>=offer.cast.to_vec();let actor=actors[0];
+            // An offer that asked the actor to hold an impression of someone in its cast was made because they hold it.
+            let held:Vec<a2_protocol::Reason>=self.content.runtime.storylet(id).roles.iter().zip(actors.iter().skip(1)).flat_map(|(role,about)|role.impressions.iter().map(|impression|a2_protocol::Reason {reference:a2_protocol::ReasonRef::Impression {impression:*impression,about:*about},weight:1000})).collect();
             // The chronicle is the record of who used which offer; nothing else keeps one.
-            self.record({let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::StoryletOffer {offerer:receipt_actors.next().expect("receipt requires offerer"),cast:receipt_actors.by_ref().collect(),storylet:id};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt},self.players[actor.index()].body.location);
+            let location=self.players[actor.index()].body.location;
+            let receipt={let mut receipt_actors:std::vec::IntoIter<PlayerId>=(actors).into_iter();let receipt=Receipt::StoryletOffer {offerer:receipt_actors.next().expect("receipt requires offerer"),cast:receipt_actors.by_ref().collect(),storylet:id};assert!(receipt_actors.next().is_none(),"receipt has too many actors");receipt};
+            if held.is_empty() {self.record(receipt,location);} else {self.record_holding(receipt,location,actor,held);}
         }
     }
     pub(crate) fn consume(&mut self,id:PlayerId,kind:ItemKindId,qty:u16,loss:Option<crate::ledger::Loss>)->Result<(),Failure>{let p=&mut self.players[id.index()];let count=p.inventory.get_mut(&kind).ok_or(Failure::MissingItems)?;if *count<qty{return Err(Failure::MissingItems);}*count-=qty;if *count==0 {

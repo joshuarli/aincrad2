@@ -104,3 +104,30 @@ impression "ill-spoken-of" {
         miss "min-confidence" { incident "stole" day=3 source="told" root=1 target="other"; incident "broke-word" day=5 source="told" root=2 target="other" confidence=200; }
     }
 }
+
+// What was only heard is borne out when the holder then meets it at first hand. It weighs on
+// nothing itself: it is what makes a person warn a friend.
+impression "borne-out" {
+    says "someone of whom what they had heard proved true"
+    about "doer"
+    requires "ill-spoken-of"
+    count "stole" "attacked" "killed" "abandoned" "broke-word" "falsely-accused" {
+        source "told" "read" "board"
+        at-least 2
+        within-days 30
+        min-confidence 300
+        roots 2
+    }
+    then "stole" "attacked" "killed" "abandoned" "broke-word" "falsely-accused" "misled" {
+        source "took-part" "saw"
+        at-least 1
+        within-days 30
+        min-confidence 500
+    }
+    fixture {
+        expect { incident "stole" day=3 source="told" root=1 target="other"; incident "broke-word" day=5 source="told" root=2 target="other"; incident "broke-word" day=9; }
+        miss "at-least" { incident "stole" day=3 source="told" root=1 backed=2 target="other"; incident "broke-word" day=9; }
+        miss "roots" { incident "stole" day=3 source="told" root=1 target="other"; incident "broke-word" day=5 source="told" root=1 target="other"; incident "broke-word" day=9; }
+        miss "then" { incident "broke-word" day=2; incident "stole" day=3 source="told" root=1 target="other"; incident "broke-word" day=5 source="told" root=2 target="other"; }
+    }
+}

@@ -80,6 +80,7 @@ pub const RESOLVERS: &[&str] = Resolver::NAMES;
 pub const TRUTHS: &[&str] = Truth::NAMES;
 pub const VIEW_SELECTORS: &[&str] = &[
     Selector::Friend.name(),
+    Selector::ImpressionSubject.name(),
     Selector::KnownBuyer.name(),
     Selector::KnownRaidOrganizer.name(),
     Selector::KnownSmith.name(),
@@ -102,7 +103,11 @@ pub const VIEW_PREDICATES: &[&str] = &[
     Predicate::SafeTown.name(),
     Predicate::Trustworthy.name(),
 ];
-pub fn view_predicate(name: &str) -> bool { VIEW_PREDICATES.binary_search(&name).is_ok() }
+/// How a role's `require` asks that the actor hold an impression of its candidate: this, then the impression's name.
+pub const IMPRESSION_PREDICATE: &str = "impression:";
+/// The impression a `require` asks the actor to hold of a role's candidate, if that is what it asks.
+pub fn impression_predicate(name: &str) -> Option<&str> { name.strip_prefix(IMPRESSION_PREDICATE).filter(|impression| !impression.is_empty()) }
+pub fn view_predicate(name: &str) -> bool { VIEW_PREDICATES.binary_search(&name).is_ok() || impression_predicate(name).is_some() }
 pub fn view_selector(name: &str) -> bool { VIEW_SELECTORS.binary_search(&name).is_ok() }
 
 pub fn contains(category: &str, name: &str) -> bool {
@@ -135,6 +140,9 @@ mod tests {
         // What is recognised in the chronicle is a pattern of the story pack, and no predicate at all.
         assert!(!contains("predicate", "specialist-smith"));
         assert!(view_predicate("knows-boss"));
+        // That the actor holds an impression of a candidate reads the actor's own view too.
+        assert!(view_predicate("impression:borne-out") && impression_predicate("impression:borne-out") == Some("borne-out"));
+        assert!(!view_predicate("impression:") && !view_predicate("impressions") && view_selector("impression-subject"));
         assert!(!contains("resolver", "misspelled-resolver"));
     }
 }

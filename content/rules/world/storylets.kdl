@@ -176,3 +176,20 @@ storylet "frontliner-organizes-raid" {
     present "frontliner-organizes-raid"
 }
 
+
+// Someone who holds an impression that asks for it tells a friend standing by what it rests on:
+// their own incidents of the person, said as they hold them, by the ordinary telling.
+storylet "warn-a-friend" {
+    kind "offer"
+    role "counterparty" from="friend" { }
+    role "about" from="impression-subject" { require "impression:borne-out"; }
+    verb "tell"
+    offer "warn-friend"
+    window-minutes 0
+    quantity 0
+    price-multiplier 1000
+    // A warning comes before the day's other news.
+    weight 600
+    cooldown-minutes 10080
+    present "warn-a-friend"
+}

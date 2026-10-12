@@ -262,7 +262,7 @@ mod tests {
     fn the_shipped_impressions_compile_with_dense_ids_and_every_fixture_reads_as_it_says() {
         let fixture=Fixture::new();let pack=crate::compile(&fixture.dir).unwrap();
         let names:Vec<_>=pack.impressions.iter().map(|impression|impression.name.as_str()).collect();
-        assert!(names.starts_with(&["let-me-down","stood-by-me","ill-spoken-of"]),"{names:?}");
+        assert_eq!(names,["let-me-down","stood-by-me","ill-spoken-of","borne-out"]);
         assert!(pack.impressions.iter().enumerate().all(|(at,impression)|impression.id.index()==at));
         let lock=std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/ids.lock")).unwrap();
         for (at,name) in names.iter().enumerate() {assert!(lock.contains(&format!("impression \"{name}\" {at}\n")),"the lock holds {name}");}
@@ -342,6 +342,20 @@ mod tests {
     fn an_impression_nothing_reads_is_refused() {
         let error=refused(&with(&written("unread",COUNT,CASES)));
         assert!(error.contains("impression `unread` weighs on nothing and no storylet requires it: one nothing reads is not shipped"),"{error}");
+        // An offer that asks for it reads it: the shipped composed impression weighs nowhere and is asked for by a warning.
+        let pack=crate::compile(&Fixture::new().dir).unwrap();
+        let borne=pack.impressions.iter().find(|impression|impression.name=="borne-out").unwrap();
+        assert!(borne.weighs.is_empty()&&borne.requires==pack.impressions.iter().find(|impression|impression.name=="ill-spoken-of").map(|impression|impression.id)&&borne.then.is_some());
+        let warning=pack.storylets.iter().find(|storylet|storylet.name=="warn-a-friend").unwrap();
+        assert_eq!((warning.offer.clone(),warning.roles.iter().map(|role|(role.selector.as_str(),role.requires.clone())).collect::<Vec<_>>()),(Some(OfferKind::WarnFriend),vec![("friend",vec![]),("impression-subject",vec!["impression:borne-out".to_owned()])]));
+        assert_eq!(pack.runtime.storylet(warning.id).roles[1].impressions,[borne.id]);
+        // Without the offer nothing reads it, and the pack is refused; so is an offer asking for an impression the pack has not.
+        let unasked=Fixture::new();unasked.replace("storylets.kdl","    role \"about\" from=\"impression-subject\" { require \"impression:borne-out\"; }\n","    role \"about\" from=\"impression-subject\" { }\n");
+        assert!(refused(&unasked).contains("impression `borne-out` weighs on nothing and no storylet requires it"));
+        let unknown=Fixture::new();unknown.replace("storylets.kdl","require \"impression:borne-out\"","require \"impression:proved-right\"");
+        assert!(refused(&unknown).contains("unknown impression proved-right"));
+        let of_nobody=Fixture::new();of_nobody.replace("storylets.kdl","    role \"counterparty\" from=\"friend\" { }\n    role \"about\"","    require \"impression:borne-out\"\n    role \"counterparty\" from=\"friend\" { }\n    role \"about\"");
+        assert!(refused(&of_nobody).contains("requires an impression of nobody"));
         assert!(rewritten("    weighs \"reply\" -150\n","    weighs \"reply\" 0\n").contains("a weight other than zero"));
         assert!(rewritten("    weighs \"reply\" -150\n","    weighs \"reply\" -150\n    weighs \"reply\" -10\n").contains("weighs names `reply` twice"));
     }

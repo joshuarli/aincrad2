@@ -1,10 +1,14 @@
 //! What each person makes of the people their incidents are of. The reading is the model's and
 //! is pure; here the world keeps its result beside the incidents and reads again whenever those
 //! incidents, the holder's friends or the day change, so that no decision has to work it out.
-use a2_base::ids::PlayerId;
+use a2_base::ids::{EventId,ImpressionId,LocationId,PlayerId};
+use a2_content::ImpressionHook;
 use a2_model::impression::Reading;
-use a2_protocol::Impression;
+use a2_protocol::{Impression,Reason,ReasonRef};
 use crate::World;
+
+/// How many of the incidents behind the impressions an act named it cites the learning of.
+pub(crate) const HELD_INCIDENT_CAUSES:usize=3;
 
 impl World {
     /// What `holder`'s incidents add up to as the world stands now, kept or not.
@@ -25,6 +29,36 @@ impl World {
         if held.capacity()<fresh.len() {held.reserve_exact(fresh.len());}
         held.extend_from_slice(&fresh);
     }
+    /// What the impressions `holder` holds of `about` add at a hook, as the terms a record names.
+    pub(crate) fn impression_terms(&self,holder:PlayerId,about:PlayerId,hook:ImpressionHook)->Vec<Reason> {
+        a2_model::impression::weighed(&self.players[holder.index()].impressions,&self.content.impressions,about,hook).map(|(impression,weight)|Reason {reference:ReasonRef::Impression {impression,about},weight}).collect()
+    }
+    /// The incidents behind the impressions named among `terms`, as `holder` holds them now: each
+    /// with the weight of its impression's term, its impression, its place among that impression's
+    /// support (newest first), and the event its holder learned it at where one was recorded.
+    pub(crate) fn weighed_incidents(&self,holder:PlayerId,terms:&[Reason])->Vec<(u32,ImpressionId,u8,Option<EventId>)> {
+        let person=&self.players[holder.index()];
+        terms.iter().filter_map(|reason|match reason.reference {ReasonRef::Impression {impression,about}=>Some((reason.weight.unsigned_abs(),impression,about)),_=>None})
+            .flat_map(|(weight,impression,about)|a2_model::impression::held_of(&person.impressions,about).iter().filter(move |held|held.impression==impression)
+                .flat_map(move |held|held.supporting().enumerate().map(move |(slot,key)|(weight,impression,u8::try_from(slot).expect("an impression's support is short"),person.incidents.learned_event((key.kind,key.doer,key.target,key.day))))))
+            .collect()
+    }
+    /// Records an act of `holder`'s that came of their plan and of what they held someone to be: the
+    /// plan's reasons, the impressions in `held`, and as causes the learning of up to three of the
+    /// incidents those impressions rest on, heaviest impression first, then the lower impression and
+    /// its newer incident. An impression is a term, never a cause; what it rests on was learned somewhere.
+    /// The three are taken only as far as the causes the plan already names, and its own adoption,
+    /// leave room within what one record may name.
+    pub(crate) fn record_holding(&mut self,receipt:crate::receipt::Receipt,location:LocationId,holder:PlayerId,held:Vec<Reason>)->EventId {
+        let mut behind=self.weighed_incidents(holder,&held);
+        behind.sort_by_key(|(weight,impression,slot,_)|(std::cmp::Reverse(*weight),*impression,*slot));
+        let mut reasons:Vec<Reason>=self.players[holder.index()].mind.intention.as_ref().map(|intention|intention.reasons.iter().cloned().collect()).unwrap_or_default();
+        let named=reasons.iter().filter(|reason|matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_))).count()+1;
+        let room=crate::receipt::MAX_DIRECT_CAUSES.saturating_sub(named).min(HELD_INCIDENT_CAUSES);
+        let causes:Vec<Reason>=behind.iter().take(room).filter_map(|(_,_,_,event)|*event).map(crate::receipt::event_reason).collect();
+        reasons.extend(held);
+        self.record_with_causes(receipt,location,Some(reasons),causes,None)
+    }
 }
 
 #[cfg(test)]
@@ -32,7 +66,7 @@ pub(crate) mod tests {
     use super::*;
     use a2_base::ids::*;
     use a2_base::{Permille,SimTime};
-    use a2_protocol::{Act,Action,EvidenceId,EvidenceStatus,Incident,IncidentAssertion,IncidentSource,IncidentStatus,Turn};
+    use a2_protocol::{Act,Action,EvidenceId,EvidenceStatus,Incident,IncidentAssertion,IncidentSource,IncidentStatus,ReasonRef,Turn};
     use crate::receipt::Receipt;
 
     fn directory()->std::path::PathBuf {std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")}
@@ -159,6 +193,218 @@ pub(crate) mod tests {
         as_read_afresh(&world);
     }
 
+    const HOLDER:PlayerId=PlayerId(0);
+    const THEM:PlayerId=PlayerId(3);
+    fn causes(event:&crate::state::ChronicleEvent)->Vec<EventId> {event.reasons.iter().filter_map(|reason|match reason.reference {ReasonRef::Event(cause)=>Some(cause),_=>None}).collect()}
+    fn events_of<'a>(world:&'a World,name:&str)->Vec<&'a crate::state::ChronicleEvent> {world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name==name).collect()}
+    fn names_impression(world:&World,event:&crate::state::ChronicleEvent,name:&str,about:PlayerId)->Option<i32> {
+        event.reasons.iter().find(|reason|reason.reference==ReasonRef::Impression {impression:impression(world,name),about}).map(|reason|reason.weight)
+    }
+    /// The same people in a world that holds impressions and in one with no room for them.
+    fn with_and_without(prepare:impl Fn(&mut World))->(World,World) {
+        let (mut on,mut off)=(town_world(None),town_world(Some(0)));
+        for world in [&mut on,&mut off] {prepare(world);}
+        assert!(off.players.iter().all(|person|person.impressions.is_empty()));
+        (on,off)
+    }
+    /// `THEM` asks `HOLDER` to meet, here and soon.
+    fn ask(world:&mut World) {
+        let town=world.players[HOLDER.index()].body.location;
+        let window=a2_protocol::Window {start:world.time.plus_minutes(30),end:world.time.plus_minutes(90)};
+        world.propose(THEM,HOLDER,a2_protocol::Proposal::Meet {at:town,window},None).unwrap();
+    }
+    /// What `HOLDER` decides to answer the proposal waiting for them, trusting `THEM` this much.
+    fn answer(world:&World,trust:i16)->(bool,Turn) {
+        let mut world=world.clone();
+        let at=world.ensure_relationship(HOLDER,THEM).unwrap();world.players[HOLDER.index()].relations[at].trust=a2_base::Signed::new(i32::from(trust));
+        let turn=crate::agent::decide(&world.observe(HOLDER),&world.content);
+        let accept=turn.acts.iter().find_map(|act|match act {Act::Reply {accept,..}=>Some(*accept),_=>None}).expect("the proposal is answered");
+        (accept,turn)
+    }
+    /// The least trust of `THEM`, in steps of twenty, at which `HOLDER` accepts in `world`.
+    fn least_accepting_trust(world:&World)->i16 {
+        let found=(-900..=900).step_by(20).find(|trust|answer(world,*trust).0).expect("enough trust accepts");
+        assert!(found>-900,"too little trust refuses");found
+    }
+    /// Applies `HOLDER`'s own decision at that trust and returns the refusal it recorded, if it refused.
+    fn decided(world:&mut World,trust:i16)->Option<crate::state::ChronicleEvent> {
+        let at=world.ensure_relationship(HOLDER,THEM).unwrap();world.players[HOLDER.index()].relations[at].trust=a2_base::Signed::new(i32::from(trust));
+        let turn=crate::agent::decide(&world.observe(HOLDER),&world.content);
+        let before=world.chronicle.len();
+        let report=world.apply(HOLDER,turn);assert!(report.act_failures.is_empty(),"{:?}",report.act_failures);
+        world.chronicle[before..].iter().find(|event|world.content.chronicle_kinds[event.kind.index()].name=="commitment-refused").cloned()
+    }
+
+    #[test]
+    fn let_me_down_refuses_a_proposal_that_was_accepted_and_the_refusal_names_it_and_where_its_incidents_were_learned() {
+        let (mut on,mut off)=with_and_without(|world|{
+            let town=world.players[0].body.location;
+            // Two promises to the holder, a day apart, broken by the same person, as the world records them.
+            for _ in 0..2 {
+                let window=a2_protocol::Window {start:world.time.plus_minutes(30),end:world.time.plus_minutes(60)};
+                world.propose(THEM,HOLDER,a2_protocol::Proposal::Meet {at:town,window},None).unwrap();
+                let message=*world.players[HOLDER.index()].standing.inbox.last().unwrap();world.reply(HOLDER,message,true).unwrap();
+                let promise=world.standing.commitments.last().unwrap().id;
+                let duty=|world:&World,who:PlayerId|world.standing.commitments[promise.index()].obligations.iter().position(|duty|duty.who==who).unwrap();
+                let (came,stayed_away)=(duty(world,HOLDER),duty(world,THEM));
+                world.terminal_obligation(promise,came,crate::state::OStatus::Met);
+                world.terminal_obligation(promise,stayed_away,crate::state::OStatus::Broken(crate::state::BreakReason::NoShow));
+                world.time=world.time.plus_minutes(1441);
+            }
+            // What the holder remembers of it is set aside, so that only the incidents speak.
+            for tie in &mut world.players[HOLDER.index()].relations {tie.memories.clear();}
+            ask(world);
+        });
+        assert_eq!(held(&on,HOLDER),[(THEM,"let-me-down")]);
+        assert_eq!(on.players[HOLDER.index()].incidents,off.players[HOLDER.index()].incidents,"both hold the same incidents");
+        // With just enough trust to say yes where nothing is made of those incidents, the impression says no.
+        let trust=least_accepting_trust(&off);
+        assert!(answer(&off,trust).0&&!answer(&on,trust).0,"an acceptance became a refusal at trust {trust}");
+        assert_eq!(decided(&mut off,trust),None,"with no room for impressions the holder accepts");
+        let refusal=decided(&mut on,trust).expect("the holder refuses");
+        assert_eq!(names_impression(&on,&refusal,"let-me-down",THEM),Some(-300),"the refusal names what it held them to be: {:?}",refusal.reasons);
+        // Its causes reach the events at which the incidents behind the impression were learned: the broken promises themselves.
+        let kept=on.players[HOLDER.index()].impressions[0];
+        let learned:Vec<EventId>=kept.supporting().map(|key|on.players[HOLDER.index()].incidents.learned_event((key.kind,key.doer,key.target,key.day)).expect("a first-hand incident was learned at the act")).collect();
+        assert_eq!(learned.len(),2);
+        assert!(learned.iter().all(|event|on.content.chronicle_kinds[on.chronicle[event.index()].kind.index()].name=="commitment-broken"));
+        assert!(learned.iter().all(|event|causes(&refusal).contains(event)),"{:?} cites {:?}",causes(&refusal),learned);
+        assert!(causes(&refusal).len()<=crate::receipt::MAX_DIRECT_CAUSES);
+        // Nothing but the answer was set by it: the holder's regard for the person is what the events left it.
+        assert!(events_of(&off,"commitment-refused").is_empty()&&off.chronicle.iter().all(|event|event.reasons.iter().all(|reason|!matches!(reason.reference,ReasonRef::Impression {..}))));
+    }
+
+    #[test]
+    fn ill_spoken_of_refuses_a_proposal_that_was_accepted_and_its_causes_are_the_hearings() {
+        let (mut on,mut off)=with_and_without(|world|{
+            let day=world.time.day();
+            // Two people each saw a harm of the same person's and told the holder.
+            for (witness,name,victim) in [(PlayerId(1),"stole",PlayerId(6)),(PlayerId(2),"attacked",PlayerId(7))] {
+                let seen=first_hand(world,witness,name,THEM,Some(victim),day);tell(world,witness,HOLDER,&[seen]);
+            }
+            ask(world);
+        });
+        assert_eq!(held(&on,HOLDER),[(THEM,"ill-spoken-of")]);
+        let trust=least_accepting_trust(&off);
+        assert!(answer(&off,trust).0&&!answer(&on,trust).0,"an acceptance became a refusal at trust {trust}");
+        assert_eq!(decided(&mut off,trust),None);
+        let refusal=decided(&mut on,trust).expect("the holder refuses");
+        assert_eq!(names_impression(&on,&refusal,"ill-spoken-of",THEM),Some(-150));
+        // The hearings are its causes: each incident behind it was learned at the record of being told.
+        let hearings:Vec<EventId>=events_of(&on,"incident-learned").iter().filter(|event|event.actors[0]==HOLDER).map(|event|event.id).collect();
+        assert_eq!(hearings.len(),2);
+        assert!(hearings.iter().all(|event|causes(&refusal).contains(event)),"{:?} cites {:?}",causes(&refusal),hearings);
+        // The same two acts on one person's word are hearsay from one root, and refuse nothing.
+        let (one_root,_)=with_and_without(|world|{
+            let day=world.time.day();
+            let seen=[first_hand(world,PlayerId(1),"stole",THEM,Some(PlayerId(6)),day),first_hand(world,PlayerId(1),"attacked",THEM,Some(PlayerId(7)),day)];
+            tell(world,PlayerId(1),HOLDER,&seen);ask(world);
+        });
+        assert!(held(&one_root,HOLDER).is_empty()&&answer(&one_root,trust).0);
+    }
+
+    #[test]
+    fn stood_by_me_accepts_a_proposal_that_was_refused_and_makes_an_approach_that_was_not_made() {
+        let stood_by=|world:&mut World|{let day=world.time.day();for name in ["kept-word","treated"] {first_hand(world,HOLDER,name,THEM,Some(HOLDER),day);}};
+        let (on,off)=with_and_without(|world|{stood_by(world);ask(world);});
+        assert_eq!(held(&on,HOLDER),[(THEM,"stood-by-me")]);
+        // A little less trust than it takes to say yes: the impression makes up the difference.
+        let trust=least_accepting_trust(&off)-20;
+        assert!(!answer(&off,trust).0&&answer(&on,trust).0,"a refusal became an acceptance at trust {trust}");
+        // The approach: a hunter with materials to sell goes to a smith they count trustworthy. This one they
+        // trust a little less than that, and count trustworthy all the same for having stood by them.
+        let (on,off)=with_and_without(|world|{
+            stood_by(world);
+            let smith=world.content.runtime.career(a2_content::runtime::CareerName::Smith).expect("the pack has smiths");
+            let material=world.content.items.iter().find(|item|item.kind==a2_content::ItemKind::Material&&item.sell_price>0).unwrap().id;
+            world.players[HOLDER.index()].inventory.insert(material,3);
+            for (raw,trust) in [(THEM,-50),(PlayerId(4),-50)] {let at=world.ensure_relationship(HOLDER,raw).unwrap();let tie=&mut world.players[HOLDER.index()].relations[at];tie.trust=a2_base::Signed::new(trust);tie.occupation=Some(smith);}
+        });
+        let selling=|world:&World|->Vec<PlayerId> {
+            let offer=world.content.storylets.iter().find(|storylet|storylet.name=="hunter-sells-material").unwrap().id;
+            crate::agent::decide(&world.observe(HOLDER),&world.content).acts.iter().filter_map(|act|match act {Act::Propose {to,via,..} if *via==Some(offer)=>Some(*to),_=>None}).collect()
+        };
+        assert_eq!(selling(&off),Vec::<PlayerId>::new(),"neither smith is trusted enough to be approached");
+        assert_eq!(selling(&on),[THEM],"the one who stood by them is approached, and the other still is not");
+    }
+
+    /// `HOLDER` has heard two harms of `THEM` from two people, then been let down by them at first hand, and has a friend standing by.
+    fn warned_and_wronged(world:&mut World)->PlayerId {
+        let (friend,day)=(PlayerId(5),world.time.day());
+        for (witness,name,victim) in [(PlayerId(1),"stole",PlayerId(6)),(PlayerId(2),"attacked",PlayerId(7))] {
+            let seen=first_hand(world,witness,name,THEM,Some(victim),day);tell(world,witness,HOLDER,&[seen]);
+        }
+        // Five minutes on, with whatever was due in them due now.
+        let due:Vec<_>=world.queue.values().cloned().collect();world.queue.clear();
+        world.move_clock(world.time.plus_minutes(5));
+        for event in due {world.schedule(world.time,event);}
+        let talk=world.record(Receipt::Conversation {speaker:THEM,partner:HOLDER},world.players[HOLDER.index()].body.location);
+        let own=Incident {kind:incident_kind(world,"broke-word"),doer:THEM,target:Some(HOLDER),day,place:None,source:IncidentSource::TookPart,evidence:EvidenceStatus {known_origin:Some(EvidenceId {actor:HOLDER,at:world.time}),observed_at:Some(world.time),..Default::default()},confidence:Permille::ONE,hops:0,learned:world.time,status:IncidentStatus::Held};
+        world.hold_incident(HOLDER,own,Some(talk));
+        for (from,to) in [(HOLDER,friend),(friend,HOLDER)] {let at=world.ensure_relationship(from,to).unwrap();world.players[from.index()].relations[at].friend=true;}
+        world.read_impressions(HOLDER);
+        friend
+    }
+    fn warning(world:&World)->StoryletId {world.content.storylets.iter().find(|storylet|storylet.name=="warn-a-friend").unwrap().id}
+
+    #[test]
+    fn borne_out_has_a_warning_told_to_a_friend_standing_by_and_with_no_room_for_impressions_nothing_is_said() {
+        let (mut on,off)=with_and_without(|world|{warned_and_wronged(world);});
+        let friend=PlayerId(5);
+        assert_eq!(held(&on,HOLDER),[(THEM,"ill-spoken-of"),(THEM,"borne-out")]);
+        let told=|world:&World|->Vec<Act> {crate::agent::decide(&world.observe(HOLDER),&world.content).acts.into_iter().filter(|act|matches!(act,Act::Tell {via,..} if *via==Some(warning(world)))).collect()};
+        assert!(told(&off).is_empty(),"nothing is made of the same incidents, and nothing is said");
+        assert!(off.observe(HOLDER).opportunities.iter().all(|offer|offer.storylet!=warning(&off)));
+        // Every friend standing by is warned, the one who told the holder part of it among them: the holder
+        // keeps nothing yet of what a friend already knows.
+        let acts=told(&on);
+        let friends:Vec<PlayerId>=on.players[HOLDER.index()].relations.iter().filter(|tie|tie.friend).map(|tie|tie.to).collect();
+        assert!(!acts.is_empty()&&acts.iter().all(|act|matches!(act,Act::Tell {to,..} if friends.contains(to)&&*to!=THEM)),"{acts:?}");
+        let Act::Tell {to,facts,incidents,..}=acts.iter().find(|act|matches!(act,Act::Tell {to,..} if *to==friend)).expect("the friend is warned") else {unreachable!()};
+        let support:Vec<_>=on.players[HOLDER.index()].impressions[1].supporting().collect();
+        assert_eq!((*to,facts.len(),incidents.len()),(friend,0,3));
+        assert!(support.iter().all(|key|incidents.iter().any(|said|said.incident==*key&&said.doer.is_none())),"what is told is what the impression rests on, as held");
+        // The holder's own decision, applied: the friend holds all three on the holder's word, and none as the act.
+        let turn=crate::agent::decide(&on.observe(HOLDER),&on.content);let before=on.chronicle.len();
+        let report=on.apply(HOLDER,turn);assert!(report.act_failures.is_empty(),"{:?}",report.act_failures);
+        let heard=on.players[friend.index()].incidents.held();
+        assert_eq!(heard.len(),3);assert!(heard.iter().all(|held|held.doer==THEM&&held.source==IncidentSource::Told {by:HOLDER}));
+        // The offer's record says why it was made: what the holder held, and where they learned what it rests on.
+        let offered=on.chronicle[before..].iter().find(|event|on.content.chronicle_kinds[event.kind.index()].name=="storylet-offer"&&event.actors.get(1)==Some(&friend)).expect("the offer is recorded").clone();
+        assert_eq!((offered.actors.clone(),names_impression(&on,&offered,"borne-out",THEM)),(vec![HOLDER,friend,THEM],Some(1000)));
+        let learned:Vec<EventId>=support.iter().filter_map(|key|on.players[HOLDER.index()].incidents.learned_event((key.kind,key.doer,key.target,key.day))).collect();
+        assert_eq!(learned.len(),3);assert!(learned.iter().all(|event|causes(&offered).contains(event)));
+        // The same warning is not offered to that friend again at once.
+        assert!(on.observe(HOLDER).opportunities.iter().all(|offer|offer.storylet!=warning(&on)||offer.cast[1]!=friend));
+        // A friend who is elsewhere is not warned, and nobody is warned about themself.
+        let (away,_)=with_and_without(|world|{let friend=warned_and_wronged(world);let town=world.players[0].body.location;world.players[friend.index()].body.location=world.content.locations.iter().find(|place|place.id!=town).unwrap().id;});
+        assert!(told(&away).iter().all(|act|!matches!(act,Act::Tell {to,..} if *to==friend)));
+        let (only_them,_)=with_and_without(|world|{let friend=warned_and_wronged(world);world.players[HOLDER.index()].relations.iter_mut().for_each(|tie|tie.friend=tie.to==THEM);let _=friend;world.read_impressions(HOLDER);});
+        assert!(told(&only_them).is_empty(),"the only friend is the one it is about");
+    }
+
+    #[test]
+    fn an_outside_controller_is_shown_its_impressions_and_offered_the_warning_like_any_offer() {
+        let mut world=town_world(None);let friend=warned_and_wronged(&mut world);
+        world.setup_external(HOLDER,0).unwrap();assert_eq!(world.advance_until_external(),Some(HOLDER));
+        let seen=world.observe(HOLDER);
+        assert_eq!(seen.me.impressions.iter().map(|held|(held.about,world.content.impressions[held.impression.index()].name.as_str())).collect::<Vec<_>>(),[(THEM,"ill-spoken-of"),(THEM,"borne-out")]);
+        let offer=seen.opportunities.iter().find(|offer|offer.storylet==warning(&world)&&offer.cast[1]==friend).expect("the warning is offered").clone();
+        assert_eq!(offer.cast,[HOLDER,friend,THEM]);
+        assert_eq!(offer.description,"warn-a-friend","named by its presentation, which a world with a telling pack puts into words");
+        // The act it carries is an ordinary Tell, which the controller submits as it would any other.
+        let report=world.submit_external(HOLDER,Turn {acts:vec![offer.act.clone()],action:Action::Wait {minutes:10}});
+        assert!(report.act_failures.is_empty()&&report.action_failure.is_none(),"{report:?}");
+        assert_eq!(world.players[friend.index()].incidents.held().iter().filter(|held|held.source==IncidentSource::Told {by:HOLDER}).count(),3);
+        assert_eq!(events_of(&world,"storylet-offer").iter().filter(|event|event.actors==[HOLDER,friend,THEM]).count(),1);
+        // A Tell that claims the offer with other incidents than the impression rests on is not that offer.
+        let mut other=town_world(None);warned_and_wronged(&mut other);
+        let Act::Tell {to,incidents,via,..}=offer.act else {unreachable!()};
+        let fewer=Act::Tell {to,facts:Vec::new(),incidents:incidents[..1].to_vec(),via};
+        other.players[HOLDER.index()].activity=None;
+        assert_eq!(other.apply(HOLDER,Turn {acts:vec![fewer],action:Action::Wait {minutes:1}}).act_failures.first().map(|failure|failure.1.clone()),Some(a2_protocol::Failure::InvalidParams));
+    }
+
     /// What a run did apart from impressions: every event with its reasons, and what each person is, has, believes, holds and thinks of others.
     pub(crate) fn course(world:&World)->impl PartialEq+std::fmt::Debug {
         let events:Vec<_>=world.chronicle.iter().map(|event|(event.time,event.kind,event.actors.clone(),event.location,event.item,event.commitment,event.fact,event.value,event.second,event.reasons.clone())).collect();
@@ -202,8 +448,14 @@ pub(crate) mod tests {
         assert!(on.players.iter().any(|person|!person.impressions.is_empty()),"with room for them, impressions are held");
         assert!(off.players.iter().any(|person|!person.incidents.is_empty()),"incidents are held either way");
         off.validate_invariants().unwrap();
-        // Nothing reads an impression yet, so holding them moves nothing: every event with its reasons, and every person otherwise.
-        assert_eq!(course(&on),course(&off));
+        // With none held, nothing names one: no reason on any event, and no warning offered or told.
+        assert!(off.chronicle.iter().all(|event|event.reasons.iter().all(|reason|!matches!(reason.reference,ReasonRef::Impression {..}))));
+        let warn=off.content.storylets.iter().find(|storylet|storylet.name=="warn-a-friend").unwrap().id;
+        assert!(events_of(&off,"storylet-offer").iter().all(|event|event.value!=i32::from(warn.0)));
+        // Two runs with none held are the same run, whatever the pack's impressions are.
+        let mut bare=none.clone();bare.impressions.iter_mut().for_each(|impression|impression.count.at_least=u16::MAX);
+        let unmade=lived_in(&bare,6);
+        assert_eq!(course(&off),course(&unmade));
     }
 
     #[test]

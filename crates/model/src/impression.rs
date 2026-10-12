@@ -1,9 +1,9 @@
 //! What a person's incidents add up to: the impressions they hold of the people those
 //! incidents are of. Reading is pure and reads nothing but one person's own incidents, so a
 //! person who has not heard of an act holds nothing on its account, whatever happened.
-use a2_base::ids::PlayerId;
+use a2_base::ids::{ImpressionId,PlayerId};
 use a2_base::SimTime;
-use a2_content::{ImpressionAbout,ImpressionCount,ImpressionDef,ImpressionTarget};
+use a2_content::{ImpressionAbout,ImpressionCount,ImpressionDef,ImpressionHook,ImpressionTarget};
 use a2_protocol::{Impression,Incident,IncidentStatus,IMPRESSION_SUPPORT};
 
 /// Whose incidents are read, when, and under what bound: the pack's impressions, the holder,
@@ -105,6 +105,13 @@ pub fn held_of(impressions:&[Impression],about:PlayerId)->&[Impression] {
     &impressions[start..start+impressions[start..].partition_point(|held|held.about==about)]
 }
 
+/// What the impressions held of one person add at a hook: a term for each that weighs there, for or against.
+pub fn weighed<'a>(impressions:&'a [Impression],definitions:&'a [ImpressionDef],about:PlayerId,hook:ImpressionHook)->impl Iterator<Item=(ImpressionId,i32)>+'a {
+    held_of(impressions,about).iter().map(move |held|(held.impression,definitions[held.impression.index()].weight(hook))).filter(|(_,weight)|*weight!=0)
+}
+/// The sum of those terms: nothing where no impression of the person weighs at the hook.
+pub fn weight(impressions:&[Impression],definitions:&[ImpressionDef],about:PlayerId,hook:ImpressionHook)->i32 {weighed(impressions,definitions,about,hook).map(|(_,weight)|weight).sum()}
+
 /// What a restored list of impressions must satisfy before anything reads it.
 pub fn validate(impressions:&[Impression],known:usize,limit:usize)->Result<(),String> {
     if impressions.len()>limit {return Err("a person's impressions exceed their bound".into());}
@@ -116,9 +123,8 @@ pub fn validate(impressions:&[Impression],known:usize,limit:usize)->Result<(),St
 #[cfg(test)]
 mod tests {
     use super::*;
-    use a2_base::ids::{ImpressionId,IncidentKindId};
+    use a2_base::ids::IncidentKindId;
     use a2_base::Permille;
-    use a2_content::ImpressionHook;
     use a2_protocol::{EvidenceId,EvidenceStatus,IncidentSource};
 
     const HOLDER:PlayerId=PlayerId(0);
@@ -235,7 +241,11 @@ mod tests {
         let incidents=vec![incident(BROKE,PlayerId(5),None,3,None),incident(KEPT,PlayerId(5),None,9,None),incident(BROKE,PlayerId(3),None,7,None),incident(KEPT,PlayerId(8),None,7,None),incident(BROKE,PlayerId(2),None,1,None)];
         let all=read(&definitions,12,8,incidents.clone());
         assert_eq!(held(&all),[(2,0),(3,0),(5,0),(5,1),(8,1)]);
-        assert_eq!(held(held_of(&all,PlayerId(5))),[(5,0),(5,1)]);assert!(held_of(&all,PlayerId(4)).is_empty()&&held_of(&all,PlayerId(9)).is_empty());
+        assert_eq!(held(held_of(&all,PlayerId(5))),[(5,0),(5,1)]);
+        // Each weighs where its definition says, and only of the person it is of.
+        let mut weighing=definitions.to_vec();weighing[1].weighs=vec![(ImpressionHook::Reply,40),(ImpressionHook::Approach,25)];
+        assert_eq!(weighed(&all,&weighing,PlayerId(5),ImpressionHook::Reply).collect::<Vec<_>>(),[(ImpressionId(0),-100),(ImpressionId(1),40)]);
+        assert_eq!((weight(&all,&weighing,PlayerId(5),ImpressionHook::Reply),weight(&all,&weighing,PlayerId(5),ImpressionHook::Approach),weight(&all,&weighing,PlayerId(4),ImpressionHook::Reply)),(-60,25,0));assert!(held_of(&all,PlayerId(4)).is_empty()&&held_of(&all,PlayerId(9)).is_empty());
         // Three are kept: the newest, and of the two as new as each other the lower subject.
         assert_eq!(held(&read(&definitions,12,3,incidents.clone())),[(3,0),(5,1),(8,1)]);
         assert_eq!(held(&read(&definitions,12,2,incidents)),[(3,0),(5,1)]);

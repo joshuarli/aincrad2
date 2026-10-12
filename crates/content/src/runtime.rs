@@ -459,6 +459,8 @@ names!(Selector {
     FriendToAccompany => "friend-to-accompany",
     FrontierTarget => "frontier-target",
     GuideContent => "guide-content",
+    // The people the person holds an impression of.
+    ImpressionSubject => "impression-subject",
     KnownArmorVendorLocation => "known-armor-vendor-location",
     KnownBuyer => "known-buyer",
     KnownNpcSmithLocation => "known-npc-smith-location",
@@ -698,7 +700,9 @@ impl MemoryClass {
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct RuntimeStep { pub selector: Option<Selector>, pub argument: Option<StepArgument>, pub until: Option<Condition> }
 #[derive(Clone, PartialEq, Eq, Debug)]
-pub struct RuntimeRole { pub selector: Selector, pub requires: Vec<Predicate> }
+pub struct RuntimeRole { pub selector: Selector, pub requires: Vec<Predicate>,
+    /// The impressions the actor must hold of whoever fills the role.
+    pub impressions: Vec<ImpressionId> }
 #[derive(Clone, PartialEq, Eq, Debug)]
 pub struct RuntimeStorylet { pub requires: Vec<Predicate>, pub roles: Vec<RuntimeRole> }
 #[derive(Clone, PartialEq, Eq, Debug)]
@@ -852,7 +856,7 @@ impl RuntimeRefs {
         for storylet in &self.storylets {
             bytes += backing(storylet.requires.capacity(), core::mem::size_of::<Predicate>());
             bytes += backing(storylet.roles.capacity(), core::mem::size_of::<RuntimeRole>());
-            for role in &storylet.roles { bytes += backing(role.requires.capacity(), core::mem::size_of::<Predicate>()); }
+            for role in &storylet.roles { bytes += backing(role.requires.capacity(), core::mem::size_of::<Predicate>()) + backing(role.impressions.capacity(), core::mem::size_of::<ImpressionId>()); }
         }
         bytes
     }
@@ -1104,10 +1108,14 @@ impl Content {
         }
         for verb in &self.verbs { function!(Resolver, &verb.resolver); }
         for storylet in &self.storylets {
-            let predicates = |names: &[String]| names.iter().map(|name| Predicate::parse(name).ok_or_else(|| format!("unavailable predicate function {name}"))).collect::<Result<Vec<_>, _>>();
+            // A requirement that the actor hold an impression of a role's candidate is kept apart from the predicates that take no argument.
+            let predicates = |names: &[String]| names.iter().filter(|name| crate::registry::impression_predicate(name).is_none()).map(|name| Predicate::parse(name).ok_or_else(|| format!("unavailable predicate function {name}"))).collect::<Result<Vec<_>, _>>();
+            let impressions = |names: &[String]| names.iter().filter_map(|name| crate::registry::impression_predicate(name))
+                .map(|wanted| self.impressions.iter().find(|impression| impression.name == wanted).map(|impression| impression.id).ok_or_else(|| format!("storylet {} requires unknown impression {wanted}", storylet.name))).collect::<Result<Vec<_>, _>>();
+            if !impressions(&storylet.requires)?.is_empty() { return Err(format!("storylet {} requires an impression of nobody: an impression is required of a role's candidate", storylet.name)); }
             runtime.storylets.push(RuntimeStorylet {
                 requires: predicates(&storylet.requires)?,
-                roles: storylet.roles.iter().map(|role| Ok(RuntimeRole { selector: function!(Selector, &role.selector), requires: predicates(&role.requires)? })).collect::<Result<_, String>>()?,
+                roles: storylet.roles.iter().map(|role| Ok(RuntimeRole { selector: function!(Selector, &role.selector), requires: predicates(&role.requires)?, impressions: impressions(&role.requires)? })).collect::<Result<_, String>>()?,
             });
         }
         // A pack with no cooking craft has no plain meal to cook, which is an empty list, not an unresolved one.
