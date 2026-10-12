@@ -270,16 +270,18 @@ impl<'a,'b> Motive<'a,'b> {
     /// named. What does not fit is given up in the order Alternatives, Opportunity, Consequence, Trigger, Want.
     fn within_budget(&self,mut parts:Vec<Part>,actor:Option<PlayerId>)->Vec<Line> {
         parts.retain(|part|words(&part.told.text)<=MAX_SENTENCE_WORDS&&!part.told.text.is_empty());
+        // The words of each part are counted once, and kept beside the part as parts are given up.
+        let mut lengths:Vec<usize>=parts.iter().map(|part|words(&part.told.text)).collect();
         let others=|parts:&[Part]|{
             let mut named=BTreeSet::new();
             for part in parts {for mention in &part.told.mentions {if let Entity::Player(id)=mention.entity {if Some(id)!=actor {named.insert(id);}}}}
             named.len()
         };
-        let over=|parts:&[Part]|parts.len()>MAX_SENTENCES||parts.iter().map(|part|words(&part.told.text)).sum::<usize>()>MAX_WORDS||others(parts)>MAX_NAMED;
+        let over=|parts:&[Part],lengths:&[usize]|parts.len()>MAX_SENTENCES||lengths.iter().sum::<usize>()>MAX_WORDS||others(parts)>MAX_NAMED;
         for slot in Slot::DROPPED {
-            while over(&parts) {
+            while over(&parts,&lengths) {
                 // The last told of a slot goes first.
-                match parts.iter().rposition(|part|part.slot==slot) {Some(at)=>{parts.remove(at);},None=>break}
+                match parts.iter().rposition(|part|part.slot==slot) {Some(at)=>{parts.remove(at);lengths.remove(at);},None=>break}
             }
         }
         parts.sort_by_key(|part|part.slot);

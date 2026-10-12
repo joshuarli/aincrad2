@@ -16,7 +16,7 @@
 //! - a row of facts is left out when it only says again what the sheet's opening line says or what an earlier row said.
 //!
 //! Drawings are left as they are: a mark in a figure is not a mention.
-use std::collections::HashSet;
+use hashbrown::HashSet;
 
 /// Elements that start a new line of reading. A link's card is the outermost of the card
 /// elements around it, or else the line it stands in.

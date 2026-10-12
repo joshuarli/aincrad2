@@ -33,7 +33,11 @@ pub fn render(world: &World, content: &Content, event: &ChronicleEvent) -> Strin
 
 /// A kind's template as it is told when there are no reasons to give: a plain sentence,
 /// with the colon or the brackets that would have introduced them gone with them.
-pub fn without_reasons(template: &str) -> String { template.replace(" ({reasons})", "").replace(": {reasons}", "") }
+pub fn without_reasons(template: &str) -> String {
+    // Most templates give no place for reasons; both wordings below hold the token.
+    if !template.contains("{reasons}") { return template.to_owned(); }
+    template.replace(" ({reasons})", "").replace(": {reasons}", "")
+}
 
 /// What happened, as the event's kind tells it, giving `reasons` for it. A reader who may
 /// not know everyone's reasons is told the event with the ones they do know.
@@ -84,6 +88,8 @@ fn words(world: &World, event: &ChronicleEvent) -> String { tidy(&crate::retelli
 /// number that was already negative ("+-1"), a full stop met by the comma or full stop that follows
 /// it, and a comma met by another. A run of three full stops is an ellipsis and stays.
 pub fn tidy(text: &str) -> String {
+    // Most sentences have none of these stumbles in them and are copied as they are.
+    if !["+-", ".,", ", ,", ",,", " ,", ",.", ".."].iter().any(|stumble| text.contains(stumble)) { return text.to_owned(); }
     let text = text.replace("+-", "-").replace(".,", ",").replace(", ,", ",").replace(",,", ",").replace(" ,", ",").replace(",.", ".");
     let mut out = String::with_capacity(text.len());
     let mut chars = text.chars().peekable();
