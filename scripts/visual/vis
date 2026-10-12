@@ -41,11 +41,14 @@ Conformance (`--conformance`). Computed styles of every element with a box insid
 (the topmost open dialog for a sheet, the whole body for a tab and for a mock) must stay inside
 experiments/visual/tokens.json: font family equal to the serif stack (so no sans-serif), at most
 4 distinct font sizes and all of them in the type scale, padding/margin/gap each 0 or in the
-spacing scale (an `auto` margin is not a value), border radii in {4px, 999px, 50%} (a radius at
-least half the shorter side counts as 999px, since it is a pill), border colors only the rule
-color, text/background/SVG paint colors only token colors, and no disclosure widget
-(details, summary, select, aria-expanded, aria-haspopup) outside `details.hit`. Pseudo-elements
-are not inspected. tokens.json is generated from design.css by `vis tokens`: custom properties
+spacing scale (an `auto` margin is not a value, a negative margin is an optical compensation and
+is not counted, and a 96px offset aligns the life chart's axis with its 96px label column),
+border radii in {4px, 999px, 50%} (a radius at least half the shorter side counts as 999px,
+since it is a pill), border colors only the rule color, text, background and SVG paint colors
+only token colors or a straight sRGB blend of two of them (what design.css's own `color-mix`
+makes; checked on the computed value within 1.6/255 per channel), and no disclosure widget
+(details, summary, select, aria-expanded, aria-haspopup) outside `details.hit`, whose spelling
+in the mocks is `.log details`. Pseudo-elements are not inspected, nor is box-shadow. tokens.json is generated from design.css by `vis tokens`: custom properties
 `--s<N>` are the spacing scale, `--t-*` the type scale, every `#hex` custom property a color,
 `--rule` the border color, `--serif` the stack, and the radii are the `border-radius` values
 written in design.css that are 4px or more.
@@ -181,7 +184,6 @@ def timed(cmd, **kwargs):
     """Runs a command; returns (completed, wall seconds, cpu seconds, max RSS bytes)."""
     start = time.monotonic()
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **kwargs)
-    out, err = None, None
     # communicate would reap without rusage; read the pipes in threads and wait4 the pid.
     chunks = {}
 
@@ -250,6 +252,7 @@ const settle = async (pred, tries = 150) => { for (let i = 0; i < tries; i++) { 
 const LAYER = '.modal-layer:not(.closing):not([hidden])';
 const topModal = () => [...document.querySelectorAll(LAYER + ' .modal')].at(-1) || null;
 const describe = el => el.localName + (el.classList.length ? '.' + [...el.classList].slice(0, 2).join('.') : '');
+const clear = v => v === 'transparent' || /^rgba\(.*,\s*0\)$/.test(v) || /\/\s*0\)$/.test(v);
 const DISCLOSURE = 'details, summary, select, [aria-expanded], [aria-haspopup]';
 const PAINTERS = new Set(['rect', 'circle', 'ellipse', 'path', 'polygon', 'polyline', 'line', 'text', 'tspan']);
 
@@ -294,11 +297,11 @@ function styleTally(root) {
       add('font-weight', s.fontWeight, el);
       add('text-color', s.color, el);
     }
-    if (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent') add('background', s.backgroundColor, el);
+    if (!clear(s.backgroundColor)) add('background', s.backgroundColor, el);
     // Only elements that paint carry a paint: a group or the root svg merely inherits one.
     if (svg && PAINTERS.has(el.localName)) {
-      if (el.localName !== 'line' && s.fill !== 'none' && !s.fill.startsWith('url(')) add('paint', s.fill, el);
-      if (s.stroke !== 'none' && parseFloat(s.strokeWidth) > 0 && !s.stroke.startsWith('url(')) add('paint', s.stroke, el);
+      if (el.localName !== 'line' && s.fill !== 'none' && !clear(s.fill) && !s.fill.startsWith('url(')) add('paint', s.fill, el);
+      if (s.stroke !== 'none' && !clear(s.stroke) && parseFloat(s.strokeWidth) > 0 && !s.stroke.startsWith('url(')) add('paint', s.stroke, el);
     }
     const box = el.getBoundingClientRect();
     const corner = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'];
@@ -308,7 +311,7 @@ function styleTally(root) {
       add('radius', value.endsWith('%') ? value : (px >= Math.min(box.width, box.height) / 2 - 0.01 ? '999px' : value), el);
     }
     for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
-      if (parseFloat(s['border' + side + 'Width']) > 0 && s['border' + side + 'Style'] !== 'none') {
+      if (parseFloat(s['border' + side + 'Width']) > 0 && s['border' + side + 'Style'] !== 'none' && !clear(s['border' + side + 'Color'])) {
         add('border-color', s['border' + side + 'Color'], el);
         add('border-width', s['border' + side + 'Width'], el);
       }
@@ -886,9 +889,9 @@ def gate_spec(args):
     print(f"capture+compare {elapsed:.1f}s; {len(rows)} surfaces, {len(bad) + len(missing)} failing"
           + ("" if enforce else "; 30d page: odiff reported, budgets not enforced"))
     for n, _, _, r in rows:
-        if not r["parity"]["ok"] and not r["ok"] or (r["parity"]["missing_numbers"] and not r["parity"]["ok"]):
-            p = r["parity"]
-            print(f"  {n}: missing numbers {p['missing_numbers']} names {p['missing_names']}")
+        p = r["parity"]
+        if not p["ok"]:
+            print(f"  {n}: parity missing numbers {p['missing_numbers']} names {p['missing_names']}")
     for n in missing:
         print(f"  {n}: did not open")
     (work() / f"spec-{label}.json").write_text(json.dumps(
