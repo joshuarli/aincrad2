@@ -517,6 +517,12 @@ an expectation of records it as the `commitment-proposed` event's `expected-answ
 and, where it weighed (a switch on and an expectation held), as a `ReasonRef::ExpectedAnswer` term whose weight is
 what it added to the key.
 
+**What they are taken to know** weighs on what a person says and sells. A person reads only their own `presumed`
+entry for the listener (`presumed` on `RelationshipStatus`): a fact the listener is taken to hold at the value
+the speaker holds it at is left out of a telling, a conversation and a sale, and a buyer so taken is not asked.
+The leader's and raiders' muster tellings are the same rule ([knowledge-and-social.md](knowledge-and-social.md#what-is-presumed-is-used-for)).
+Nothing here looks at what the listener truly holds; `presumed-limit 0` is the decision made without it.
+
 Most social contact happens through the `hang-out` verb at taverns. In each conversation a speaker passes at most
 `gossip-facts` held facts, ranked by topic and filtered by share mode; the share-a-discovery offer shares at most
 as many, and zero turns both off. Explicit Tell, occupation introductions and paid knowledge transfers are

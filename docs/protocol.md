@@ -72,7 +72,13 @@ Rules that bind every consumer:
   a cause. `tests/conformance/impressions.json` is the wire fixture. A proposer's expectation of
   the one they asked is a reason term too, `{"ref":{"expected-answer":{"of":4,"class":"practical"}},"weight":-34}`:
   `weight` is how far it moved the choice of whom to ask, and the expectation itself, per mille, is
-  `commitment-proposed`'s `expected-answer` field in the chronicle, absent when the proposer had none. `here` is local
+  `commitment-proposed`'s `expected-answer` field in the chronicle, absent when the proposer had none.
+  Each of `relationships` carries two small stores that are the holder's own reckoning of that
+  person: `presumed`, at most `presumed-limit` entries ascending by what, each `{"what":{"fact":{"fact":{…},"value":-20}},"when":4300}`
+  or `{"what":{"incident":{"incident":{…}}},"when":…}`, what the holder takes them to know; and `answers`,
+  saturating `accepted`, `refused` and `unanswered` counts for each of `commercial`, `practical`, `social`,
+  `information` and `command`, how they answered the holder's proposals. Neither says anything of the other's
+  truth. `tests/conformance/minds.json` is the wire fixture. `here` is local
   perception. Beliefs and relationships are bounded. There is no way to ask for truth:
   an external player learns what any player does, by being there, by being told, by
   reading. The chronicle is not pushed; the text client's `journal` reads it on request.

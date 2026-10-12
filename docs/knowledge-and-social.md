@@ -377,7 +377,7 @@ impressions of the same person.
   in the borrowed view ([protocol.md](protocol.md)). Another person's impressions are in nobody
   else's view (`blindness_tests`).
 
-Shipped: `let-me-down` (two first-hand failures toward the holder within thirty days, unless two
+Shipped: `let-me-down` (two first-hand failures toward the holder within a fortnight, unless two
 promises kept since), `stood-by-me` (two first-hand acts of saving, keeping word with or tending
 the holder), `ill-spoken-of` (two told incidents of harm from two different roots), and
 `borne-out` (holding `ill-spoken-of`, then a first-hand incident of harm).
@@ -386,14 +386,16 @@ the holder), `ill-spoken-of` (two told incidents of harm from two different root
 
 Two small stores sit on each relationship and are seen through `RelationshipStatus` by every
 controller ([protocol.md](protocol.md)). They are written always. What is presumed is read
-for what to say and sell ([below](#what-is-presumed-is-used-for)); the answers are not read to decide yet.
+for what to say and sell ([below](#what-is-presumed-is-used-for)); the answers weigh on whom a person asks
+(the expected answer, [agents.md §10](agents.md#10-social-policy-opportunistic-acts)).
 
 - **Presumed.** A ring of at most `presumed-limit` (4; 0 presumes nothing) entries per
   relationship: a fact with the value the holder last knew the other to have it, or an act by its
   identity (kind, doer, target, day), and when. It is written only when the holder told them
   (a `Tell`, a tavern conversation, a kept sale of a fact, a bar rumour or word at the counter);
   they told the holder; both were direct witnesses of the same event and the other was among the
-  holder's attended people there; or both were present at a raid's briefing at muster. The same
+  holder's attended people there; or both were present at the earlier pooled muster
+(`pooled-muster-briefing 1`; a briefing by `Tell` is a telling). The same
   thing again replaces its entry; over the limit the oldest goes, ties by key. Of what was said
   and what was heard in the same minute, what the other said stands. Nothing is kept of a person
   the holder has no relationship with, and no rule corrects a presumption except what the holder
@@ -406,7 +408,8 @@ for what to say and sell ([below](#what-is-presumed-is-used-for)); the answers a
   class is `Proposal::class()`: commercial (exchange, commission, pay, bribe, guild backing),
   practical (meet, escort, loan, raid sign-up, tenancy, meal), social (friend, membership, party
   invitation, the romantic proposals, reconcile, outing, spar, duel, guild pact and merger),
-  information (lesson, apprenticeship) and command (guild attack order, guild order).
+  information (lesson, apprenticeship) and command (guild attack order, guild order). Counts do not
+  decay: what a person is expected to answer is the whole of what they have answered in the class.
 
 #### What is presumed is used for
 
@@ -831,7 +834,10 @@ already signed up reuses that meeting. Heuristic organizers tell local players n
 meet the level ask (or are friends), then friends in their band or guild elsewhere and not known
 dead, each list in ascending ID: the meeting time and location, the boss location, held routes
 to the venue and confident news that preceding bosses fell. Hearing a call compels nothing, and
-recruitment does not depend on tavern gossip.
+recruitment does not depend on tavern gossip. The signers a person can see of a call (the pending
+attendances of a call they hold, or the people standing with the caller where they stand) weigh on
+answering it and on keeping their name on it, through the `raid-roster-seen` input
+([agents.md §7](agents.md#7-considerations-utility)); `withhold-roster 1` withholds it.
 
 **Forming.** When the window opens at the meeting place and the commitment kind's grace passes,
 the members present and not busy become a raid if at least the boss's `raid-min-size` are there,
