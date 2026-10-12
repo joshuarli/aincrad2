@@ -26,7 +26,7 @@
    "mock_height": 954,
    "baseline_real_height": 17150,
    "baseline_odiff_percent": 94.83,
-   "budget_odiff_percent": 10.08
+   "budget_odiff_percent": 10.03
   },
   {
    "name": "tab-world",
@@ -39,7 +39,7 @@
    "mock_height": 1785,
    "baseline_real_height": 27601,
    "baseline_odiff_percent": 94.14,
-   "budget_odiff_percent": 14.97,
+   "budget_odiff_percent": 11.3,
    "label_words_waived": {
     "accusations": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
     "accused": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
@@ -62,7 +62,7 @@
    "mock_height": 1705,
    "baseline_real_height": 2793,
    "baseline_odiff_percent": 42.89,
-   "budget_odiff_percent": 13.21,
+   "budget_odiff_percent": 13.2,
    "subject": "Mio Nakamura",
    "subject_match": {
     "names": 0.71,
@@ -89,7 +89,7 @@
    "mock_height": 1743,
    "baseline_real_height": 3053,
    "baseline_odiff_percent": 46.49,
-   "budget_odiff_percent": 11.04,
+   "budget_odiff_percent": 11.03,
    "subject": "Emiko Mori",
    "subject_match": {
     "names": 0.71,
@@ -171,7 +171,7 @@
    "mock_height": 2921,
    "baseline_real_height": 5478,
    "baseline_odiff_percent": 50.12,
-   "budget_odiff_percent": 17.76,
+   "budget_odiff_percent": 17.8,
    "subject": "Diavel, Kibaou and 2 more vs Asterius The Taurus King",
    "subject_match": {
     "names": 0.3,
@@ -199,7 +199,8 @@
     "shaken": "a term of the previous world that the mock links by name",
     "skull": "a term of the previous world that the mock links by name",
     "slash": "a term of the previous world that the mock links by name"
-   }
+   },
+   "budget_note": "raised from 17.76 to 17.8 by hand: text-underline-offset snapped from 3px to the 4px step in the family partials moved link underlines 1 px; recorded as a spec correction, not a regression"
   },
   {
    "name": "sheet-group-busiest",
@@ -212,7 +213,7 @@
    "mock_height": 1034,
    "baseline_real_height": 3100,
    "baseline_odiff_percent": 68.36,
-   "budget_odiff_percent": 6.69,
+   "budget_odiff_percent": 6.67,
    "subject": "The Church Dormitory",
    "subject_match": {
     "names": 0.84,
@@ -268,7 +269,7 @@
    "mock_height": 592,
    "baseline_real_height": 1374,
    "baseline_odiff_percent": 58.89,
-   "budget_odiff_percent": 14.04,
+   "budget_odiff_percent": 14.06,
    "subject": "Hina Kimura alone to Hornet Cave",
    "subject_match": {
     "names": 0.46,
@@ -284,7 +285,8 @@
     "lines": "the mock's link has no destination in the frozen key scheme",
     "log": "the mock's link has no destination in the frozen key scheme",
     "n": "the mock's link has no destination in the frozen key scheme"
-   }
+   },
+   "budget_note": "raised from 14.04 to 14.06 by hand: text-underline-offset snapped from 3px to the 4px step in the family partials moved link underlines 1 px; recorded as a spec correction, not a regression"
   },
   {
    "name": "sheet-location-busiest",
@@ -354,7 +356,7 @@
    "mock_height": 850,
    "baseline_real_height": 6247,
    "baseline_odiff_percent": 87.13,
-   "budget_odiff_percent": 17.52,
+   "budget_odiff_percent": 17.5,
    "subject": "Illfang the Kobold Lord",
    "subject_match": {
     "names": 0.56,
@@ -385,7 +387,7 @@
    "mock_height": 873,
    "baseline_real_height": 5176,
    "baseline_odiff_percent": 84.03,
-   "budget_odiff_percent": 6.54,
+   "budget_odiff_percent": 6.53,
    "subject": "Greataxe",
    "subject_match": {
     "names": 0.78,
@@ -409,7 +411,7 @@
    "mock_height": 607,
    "baseline_real_height": 833,
    "baseline_odiff_percent": 31.09,
-   "budget_odiff_percent": 14.79,
+   "budget_odiff_percent": 14.76,
    "subject": "Shellback Altar Maul",
    "subject_match": {
     "names": 0.46,
