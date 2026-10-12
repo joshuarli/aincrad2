@@ -739,9 +739,9 @@
   {
    "path": "crates/battle/src/perception.rs:364",
    "production": "Perceived.id",
-   "reason": "Kept for every detected combatant.",
-   "spec": null,
-   "status": "modeled"
+   "reason": "Kept for every detected combatant. Battle surfaces are the second tranche: carried as one classified datum of the abstract world, with no field of its own.",
+   "spec": "Aincrad.Information.World.value",
+   "status": "parsed-unmodeled"
   },
   {
    "path": "crates/battle/src/perception.rs:364",
@@ -1124,7 +1124,7 @@
   {
    "path": "crates/sim/src/observation.rs:23",
    "production": "Perceived.id",
-   "reason": "Actor id. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+   "reason": "Actor id. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own. Battle surfaces are the second tranche: carried as one classified datum of the abstract world, with no field of its own.",
    "spec": "Aincrad.Information.World.value",
    "status": "parsed-unmodeled"
   },

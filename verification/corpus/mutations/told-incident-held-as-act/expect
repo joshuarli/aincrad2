@@ -1,5 +1,7 @@
 # A mutated engine holds a told incident as one the hearer saw.
 # Detector: claim-held-as-act. Command: the information-boundary paired-world run.
 detector claim-held-as-act
+class semantic
+paths crates/sim
 command info
 cases told-incident-is-not-the-act

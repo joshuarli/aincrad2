@@ -3,6 +3,17 @@
 version = 4
 
 [[package]]
+name = "a2-agent"
+version = "0.0.0"
+dependencies = [
+ "a2-base",
+ "a2-content",
+ "a2-model",
+ "a2-protocol",
+ "serde",
+]
+
+[[package]]
 name = "a2-base"
 version = "0.0.0"
 dependencies = [
@@ -20,16 +31,130 @@ dependencies = [
 ]
 
 [[package]]
-name = "a2-verification"
+name = "a2-battle-text"
 version = "0.0.0"
 dependencies = [
  "a2-base",
  "a2-battle",
  "blake3",
+ "hashbrown",
+ "minijinja",
+ "postcard",
+ "serde",
+]
+
+[[package]]
+name = "a2-cardinal"
+version = "0.0.0"
+dependencies = [
+ "a2-base",
+ "a2-battle",
+ "a2-battle-text",
+ "a2-content",
+ "a2-model",
+ "a2-protocol",
+ "a2-release",
+ "a2-story",
+ "blake3",
+ "hashbrown",
  "lexopt",
  "serde",
  "serde_json",
 ]
+
+[[package]]
+name = "a2-content"
+version = "0.0.0"
+dependencies = [
+ "a2-base",
+ "blake3",
+ "postcard",
+ "serde",
+]
+
+[[package]]
+name = "a2-model"
+version = "0.0.0"
+dependencies = [
+ "a2-base",
+ "a2-content",
+ "a2-protocol",
+ "serde",
+]
+
+[[package]]
+name = "a2-protocol"
+version = "0.0.0"
+dependencies = [
+ "a2-base",
+ "serde",
+]
+
+[[package]]
+name = "a2-release"
+version = "0.0.0"
+dependencies = [
+ "a2-base",
+ "a2-battle",
+ "a2-battle-text",
+ "a2-content",
+ "a2-story",
+ "blake3",
+ "postcard",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "a2-sim"
+version = "0.0.0"
+dependencies = [
+ "a2-agent",
+ "a2-base",
+ "a2-battle",
+ "a2-content",
+ "a2-model",
+ "a2-protocol",
+ "blake3",
+ "miniz_oxide",
+ "postcard",
+ "serde",
+]
+
+[[package]]
+name = "a2-story"
+version = "0.0.0"
+dependencies = [
+ "a2-base",
+ "blake3",
+ "hashbrown",
+ "postcard",
+ "serde",
+]
+
+[[package]]
+name = "a2-verification"
+version = "0.0.0"
+dependencies = [
+ "a2-agent",
+ "a2-base",
+ "a2-battle",
+ "a2-cardinal",
+ "a2-content",
+ "a2-model",
+ "a2-protocol",
+ "a2-sim",
+ "blake3",
+ "lexopt",
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "adler2"
+version = "2.0.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "320119579fcad9c21884f5c4861d16174d0e06250625266f50fe6898340abefa"
 
 [[package]]
 name = "arrayvec"
@@ -109,6 +234,21 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "aedcfb3409746eddb02b9e19ebda1c3394f759a152e48ee875a0844d1b955484"
 
 [[package]]
+name = "foldhash"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
+
+[[package]]
+name = "hashbrown"
+version = "0.17.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "ed5909b6e89a2db4456e54cd5f673791d7eca6732202bbf2a9cc504fe2f9b84a"
+dependencies = [
+ "foldhash",
+]
+
+[[package]]
 name = "itoa"
 version = "1.0.18"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -131,6 +271,24 @@ name = "memchr"
 version = "2.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98"
+
+[[package]]
+name = "minijinja"
+version = "3.0.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "13345868cfa94eadafc067112ff29271380a820d5594d9ee6ba81a8d00ea5dc2"
+dependencies = [
+ "serde",
+]
+
+[[package]]
+name = "miniz_oxide"
+version = "0.8.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3be647b768db090acb35d5ec5db2b0e1f1de11133ca123b9eacf5137868f892a"
+dependencies = [
+ "adler2",
+]
 
 [[package]]
 name = "postcard"

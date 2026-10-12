@@ -1,5 +1,7 @@
 # A mutated engine shows the truth of a boss's fall in place of a held belief.
 # Detector: paired-view-differs. Command: the information-boundary paired-world run.
 detector paired-view-differs
+class semantic
+paths crates/sim
 command info
 cases own-belief-against-the-truth

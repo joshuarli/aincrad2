@@ -37,11 +37,15 @@ struct Expect {
     cases: Vec<String>,
     /// Harness mutations: the self-test that must fail.
     selftest: Option<String>,
+    /// The subcommand whose report names the failing cases: `compare` (the default, run over
+    /// the arithmetic cases) or `info` (the information-boundary paired worlds).
+    command: String,
 }
 
 fn parse_expect(text: &str) -> Result<Expect, String> {
     let mut class = Class::Semantic;
     let (mut paths, mut detector, mut cases, mut selftest) = (None, None, None, None);
+    let mut command = "compare".to_string();
     for line in text.lines().filter(|l| !l.trim().is_empty() && !l.starts_with('#')) {
         let mut it = line.split_whitespace();
         match it.next() {
@@ -56,6 +60,10 @@ fn parse_expect(text: &str) -> Result<Expect, String> {
             Some("detector") => detector = it.next().map(str::to_string),
             Some("cases") => cases = Some(it.map(str::to_string).collect::<Vec<_>>()),
             Some("selftest") => selftest = it.next().map(str::to_string),
+            Some("command") => match it.next() {
+                Some(c @ ("compare" | "info")) => command = c.to_string(),
+                other => return Err(format!("unknown command {other:?}")),
+            },
             other => return Err(format!("unknown expect key {other:?}")),
         }
     }
@@ -76,6 +84,7 @@ fn parse_expect(text: &str) -> Result<Expect, String> {
             detector: detector.ok_or("expect file has no `detector`")?,
             cases: cases.ok_or("expect file has no `cases`")?,
             selftest: None,
+            command,
         }),
         Class::Harness => {
             let test = selftest.ok_or("a harness mutation names its `selftest`")?;
@@ -85,6 +94,7 @@ fn parse_expect(text: &str) -> Result<Expect, String> {
                 detector: format!("selftest:{test}"),
                 cases: vec![test.clone()],
                 selftest: Some(test),
+                command,
             })
         }
     }
@@ -110,9 +120,13 @@ fn copy_tree(from: &Path, to: &Path) -> Result<(), String> {
             continue;
         }
         let dest = to.join(&name);
-        // Symlinks are followed: the crates link some template directories.
+        // A symlink is copied as one: the engine identity hashes the presentation template
+        // link by its destination, which resolves inside the copy.
         let path = entry.path();
-        if path.is_dir() {
+        if entry.file_type().map_err(|e| e.to_string())?.is_symlink() {
+            let target = std::fs::read_link(&path).map_err(|e| e.to_string())?;
+            std::os::unix::fs::symlink(&target, &dest).map_err(|e| format!("link {}: {e}", dest.display()))?;
+        } else if path.is_dir() {
             copy_tree(&path, &dest)?;
         } else if path.is_file() {
             std::fs::copy(&path, &dest).map_err(|e| format!("copy {}: {e}", path.display()))?;
@@ -177,7 +191,12 @@ pub fn check(
     }
 
     // The unmutated build must agree before the mutated one is allowed to disagree.
-    let unmutated_mismatches = if expect.class == Class::Semantic {
+    let unmutated_mismatches = if expect.class == Class::Semantic && expect.command == "info" {
+        let own = std::env::current_exe().map_err(|e| e.to_string())?;
+        let report = evidence.join("scratch").join(format!("{id}.clean.json"));
+        std::fs::create_dir_all(report.parent().expect("has a parent")).map_err(|e| e.to_string())?;
+        run_report(&own, "info", root, oracle, cases_path, &report)?.0.len()
+    } else if expect.class == Class::Semantic {
         compare::run(oracle, &crate::serve::records(cases_text))?.mismatches().count()
     } else {
         0
@@ -188,7 +207,8 @@ pub fn check(
         std::fs::remove_dir_all(&copy).map_err(|e| format!("clear {}: {e}", copy.display()))?;
     }
     std::fs::create_dir_all(&copy).map_err(|e| e.to_string())?;
-    for rel in ["rust-toolchain.toml", ".cargo/config.toml"] {
+    // The release crate's build script hashes these at the workspace root.
+    for rel in ["rust-toolchain.toml", ".cargo/config.toml", "Cargo.lock", "docs/NUMERIC-ENVELOPE.md", "tools/engine_identity.rs"] {
         copy_file(root, &copy, rel)?;
     }
     // The crates inherit package and dependency settings from the root manifest, so the
@@ -226,7 +246,7 @@ pub fn check(
         let passed = run_selftest(&copy, test)?;
         (if passed { Vec::new() } else { vec![test.clone()] }, !passed, String::new())
     } else {
-        semantic_run(&copy, &expect, oracle, cases_path, unmutated_mismatches)?
+        semantic_run(&copy, root, &expect, oracle, cases_path, unmutated_mismatches)?
     };
     let mut expected = expect.cases.clone();
     expected.sort();
@@ -266,6 +286,7 @@ pub fn check(
 /// case ids, whether the shape of the failure is the expected one, and the binary digest.
 fn semantic_run(
     copy: &Path,
+    root: &Path,
     expect: &Expect,
     oracle: &Path,
     cases_path: &Path,
@@ -283,18 +304,35 @@ fn semantic_run(
     }
     let binary = copy.join("target/verif/a2-verification");
     let report_path = copy.join("report.json");
-    let ran = Command::new(&binary)
-        .arg("compare")
-        .arg("--oracle")
-        .arg(oracle)
-        .arg("--cases")
-        .arg(cases_path)
-        .arg("--report")
-        .arg(&report_path)
-        .output()
-        .map_err(|e| format!("cannot run mutated adapter: {e}"))?;
+    let (failing, detectors, exit) = run_report(&binary, &expect.command, root, oracle, cases_path, &report_path)?;
+    let shaped = unmutated_mismatches == 0
+        && exit == Some(1)
+        && !failing.is_empty()
+        && detectors.iter().all(|d| *d == expect.detector);
+    Ok((failing, shaped, evidence::digest_file(&binary)?))
+}
+
+/// Runs `binary <command>` writing a report and returns the cases it names as failing, their
+/// detectors and the exit code. `info` reads the content tree of the real checkout: the
+/// mutation is in the engine, not in the content.
+fn run_report(
+    binary: &Path,
+    command: &str,
+    root: &Path,
+    oracle: &Path,
+    cases_path: &Path,
+    report_path: &Path,
+) -> Result<(Vec<String>, Vec<String>, Option<i32>), String> {
+    let mut run = Command::new(binary);
+    run.arg(command).arg("--oracle").arg(oracle).arg("--report").arg(report_path);
+    if command == "info" {
+        run.arg("--root").arg(root);
+    } else {
+        run.arg("--cases").arg(cases_path);
+    }
+    let ran = run.output().map_err(|e| format!("cannot run {}: {e}", binary.display()))?;
     let report: serde_json::Value = serde_json::from_str(
-        &std::fs::read_to_string(&report_path).map_err(|e| format!("mutated run left no report: {e}"))?,
+        &std::fs::read_to_string(report_path).map_err(|e| format!("the run left no report: {e}"))?,
     )
     .map_err(|e| e.to_string())?;
     let mut failing = Vec::new();
@@ -305,11 +343,7 @@ fn semantic_run(
             detectors.push(d.to_string());
         }
     }
-    let shaped = unmutated_mismatches == 0
-        && ran.status.code() == Some(1)
-        && !failing.is_empty()
-        && detectors.iter().all(|d| *d == expect.detector);
-    Ok((failing, shaped, evidence::digest_file(&binary)?))
+    Ok((failing, detectors, ran.status.code()))
 }
 
 #[cfg(test)]
