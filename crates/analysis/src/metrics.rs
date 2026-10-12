@@ -1019,9 +1019,10 @@ mod tests {
         assert_eq!(measured.values["normal_encounter_participant_victories"],2);
         assert_eq!(measured.values["normal_encounter_death_rate_permille"],0);
         assert_eq!(measured.values["misinformation_caused_harms"],0);
+        // The hunt was a turn given from outside the world, and what it rested on was read all the same.
         assert_eq!(measured.values["misinformation_injured_episodes"],1);
-        assert_eq!(measured.values["misinformation_harm_attribution_unknown_episodes"],1);
-        assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],0);
+        assert_eq!(measured.values["misinformation_harm_attribution_unknown_episodes"],0);
+        assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],1000);
         let empty_content=Content::empty("no encounters");let empty=measure(&crate::test_run::told_world(&empty_content,&a2_battle::BattlePack::default(),0),&empty_content);
         assert_eq!(empty.values["normal_encounter_participant_attempts"],0);
         assert!(!empty.values.contains_key("normal_encounter_death_rate_permille"));
@@ -1032,18 +1033,20 @@ mod tests {
     }
 
     #[test]
-    fn injured_external_party_members_are_unclassified_without_recorded_belief_use() {
+    fn injured_external_party_members_have_a_recorded_belief_context_and_no_wrong_belief_to_blame() {
         let world=encounter_world(2,true);
         assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());
         assert_eq!(world.players[1].body.hp,world.players[1].body.hp_max);assert!(world.players[1].fighting.injuries.is_empty());
+        // The leader's hunt came from an external controller. Its beliefs were read as a native decision's are, so the
+        // casualty's injury has a context and nobody's is of unknown attribution; the companion routed without taking damage.
         let unknown=world.chronicle.iter().filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::MisinformationAttributionUnknown)).collect::<Vec<_>>();
-        assert_eq!(unknown.iter().map(|event|event.actors.as_slice()).collect::<Vec<_>>(),vec![&[PlayerId(0)][..]],"the casualty needs attribution; the companion routed without taking damage");
+        assert!(unknown.is_empty());
         let harmed=i64::try_from(world.players.iter().filter(|player|!player.is_alive()||player.body.hp<player.body.hp_max||!player.fighting.injuries.is_empty()).count()).unwrap();
         let measured=measure(&world,&world.content);
         assert_eq!(measured.values["misinformation_injured_episodes"],harmed);
         assert_eq!(measured.values["misinformation_caused_harms"],0);
-        assert_eq!(measured.values["misinformation_harm_attribution_unknown_episodes"],i64::try_from(unknown.len()).unwrap());
-        assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],0);
+        assert_eq!(measured.values["misinformation_harm_attribution_unknown_episodes"],0);
+        assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],1000);
         assert!(!measured.unavailable.iter().any(|name|name=="misinformation_caused_harms"));
         let restored=World::restore(&world.content,battle_pack(),&world.snapshot()).unwrap().told_in(world.telling.clone());
         assert_eq!(measure(&restored,&restored.content).values,measured.values);
