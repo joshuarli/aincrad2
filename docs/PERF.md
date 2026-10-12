@@ -241,29 +241,29 @@ What is left, as a share of a warm render: the page's sheets (36%, flat: the tem
 ### History page, front page and sheet shell
 
 The report was redrawn as a front page, destinations opened as sheets and one sheet shell
-(`worldlab.md` §9). Measured on the 90-day reference run (`make run PLAYERS=100 FLOORS=5 DAYS=90`,
-seed 1, final hash `53e2656c…`, which a fresh `worldlab world` of the same arguments reproduces),
-`scripts/visual/vis page 90d --cold`: the run's derived caches dropped, the iteration profile,
-`--assets crates/worldlab/src/report --telling content` for the current page and the pristine
-binary with its compiled-in assets for the baseline, macOS arm64, 10 cores. CPU is the render
-process's user plus system time.
+(`worldlab.md` §9). The 90-day reference run is `make run PLAYERS=100 FLOORS=5 DAYS=90` (seed 1;
+final hash `10fb0f7f…` for the current world). Every figure is `scripts/visual/vis page 90d
+--cold` (the run's derived caches dropped; `--assets crates/worldlab/src/report --telling
+content` for the current page, the pristine binary with its compiled-in assets for the baseline),
+iteration profile, macOS arm64, 10 cores. CPU is the render process's user plus system time.
 
-| `history`, cold | Pristine page | Current page |
-|---|---:|---:|
-| CPU | 32.6 s | 34.5 s, 33.7 s |
-| Wall | 19.3 s | 36.2 s, 22.1 s |
-| Peak resident size | 4.78 GB | 4.71 GB, 4.55 GB |
-| Page | 16,551,243 bytes | 12,866,907 bytes (the same on both renders) |
+Time gate, on a quiet host (`perf-gate-ready` exited 0 before and after), min of three, with the
+code of `80a3f84f`; the baseline is `origin/main`'s pristine binary and is what
+`experiments/visual/baseline.json` records (`85d145f1`):
 
-The page is 22% smaller. CPU is 3 to 6% above the pristine render, inside the 1.1 times the pristine render that `vis gates --budget` holds.
-The host was busy for every number here (load average 30 to 60 on 10 cores), so wall time is not
-evidence either way and the baseline's own 35.1 s of CPU in `experiments/visual/baseline.json`
-was also taken under load: the CPU difference is within what that noise moves. `perf-gate-ready`
-exited 75 on three checks, so the time gate is deferred: host busy. Page size and memory are not
-time gates and stand.
+| `history`, cold | Pristine page | Redesigned page | Limit (1.1x) |
+|---|---:|---:|---:|
+| CPU | 29.76 s | 29.2 s (29.2, 29.2, 29.3) | 32.7 s |
+| Page | 16.35 MB | 12.81 MB | 18.0 MB |
+| Peak resident size | 5.50 GB | 5.34 GB | |
+
+An earlier measurement at `3c6bb437`, on a host at load 30 to 60 on 10 cores and so not a gate
+(`perf-gate-ready` exited 75, host busy), read 34.5 s and 33.7 s of CPU against 32.6 s for the
+pristine render of the then-world (16.55 MB to 12.87 MB). Its wall times, 36.2 s and 22.1 s
+against 19.3 s, are noise; read it only as agreeing with the gate on size and memory.
 
 Where a render's time goes, from `crates/worldlab/examples/report-timings.rs` (`report-timings
-RUN`, the render without loading or writing; milliseconds of wall time on the busy host, so read the
+RUN`, the render without loading or writing; milliseconds of wall time, taken at `3c6bb437` on that busy host, so read the
 shares):
 
 | Phase | ms | Share of 21,353 |
