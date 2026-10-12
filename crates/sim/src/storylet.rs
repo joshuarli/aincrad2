@@ -62,10 +62,7 @@ fn shortfall(view: &AgentView<'_>, content: &Content) -> Option<(ItemKindId, u16
 }
 
 fn valuable_facts(view: &AgentView<'_>, content: &Content) -> Vec<BeliefStatus> {
-    let mut facts: Vec<_> = view.knowledge(content).filter(|belief| {
-        let kind = &content.facts[belief.fact.kind.index()];
-        kind.price > 0 && belief.confidence.get() >= content.tuning.assumption_confidence
-    }).collect();
+    let mut facts: Vec<_> = view.knowledge_where(content, |kind, confidence| content.facts[kind.index()].price > 0 && confidence.get() >= content.tuning.assumption_confidence).collect();
     facts.sort_by_key(|belief| (std::cmp::Reverse(content.facts[belief.fact.kind.index()].news),
         belief.fact.kind, belief.fact.a, belief.fact.b));
     facts
@@ -100,8 +97,8 @@ fn predicate(view: &AgentView<'_>, content: &Content, name: Predicate, subject: 
         Predicate::NeedsParty => planned_group_work(view, content) && view.me.raid.is_none() && view.me.party.as_ref().is_none_or(|party|
             party.leader == view.me.id && !party.suspended && party.members.len() < 6),
         Predicate::HasMaterials => view.me.inventory.iter().any(|entry| entry.qty > 0 && content.items[entry.kind.index()].kind == ItemKind::Material) || stock_spare(view, content).iter().any(|spare| *spare > 0),
-        Predicate::KnowsValuableFact => view.knowledge(content).any(|belief| content.facts[belief.fact.kind.index()].price > 0
-            && belief.confidence.get() >= content.tuning.assumption_confidence),
+        Predicate::KnowsValuableFact => view.knowledge_where(content, |kind, confidence| content.facts[kind.index()].price > 0
+            && confidence.get() >= content.tuning.assumption_confidence).next().is_some(),
         Predicate::KnowsBoss => known_boss(view, content).is_some(),
         Predicate::CanRecruitRaid => known_boss(view, content).is_some_and(|boss| crate::agent::can_announce_raid(&crate::agent::Deliberation::counted(view, content,diagnostics), content, boss))
             && occupation(view, content, view.me.id, CareerName::Frontliner),
@@ -274,8 +271,8 @@ fn news_to_share(view: &AgentView<'_>, content: &Content) -> Vec<BeliefStatus> {
     let limit = usize::from(content.tuning.gossip_facts);
     let context = crate::topics::TopicContext::from_agent_view(view); let scorer = crate::topics::TopicScorer::new(content, &context);
     let mut best: Vec<((std::cmp::Reverse<i64>, FactKindId, u32, u32, usize), BeliefStatus)> = Vec::with_capacity(limit + 1);
-    for (order, belief) in view.knowledge(content).enumerate().filter(|(_, belief)| belief.confidence.get() >= content.tuning.assumption_confidence
-        && content.facts[belief.fact.kind.index()].news.get() > 0) {
+    for (order, belief) in view.knowledge_where(content, |kind, confidence| confidence.get() >= content.tuning.assumption_confidence
+        && content.facts[kind.index()].news.get() > 0).enumerate() {
         let key = (std::cmp::Reverse(scorer.score(&belief.fact, belief.value, belief.learned)), belief.fact.kind, belief.fact.a, belief.fact.b, order);
         if best.len() == limit && best.last().is_some_and(|(last, _)| key > *last) { continue; }
         let at = best.partition_point(|(held, _)| *held < key);

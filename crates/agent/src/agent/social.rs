@@ -443,7 +443,7 @@ pub(super) fn window(view: &AgentView<'_>, content: &Content) -> Window {
 }
 
 pub(super) fn guide_facts(view: &AgentView<'_>, content: &Content) -> Vec<FactRef> {
-    let mut facts: Vec<_> = view.knowledge(content).filter(|b| b.confidence.get() >= content.tuning.assumption_confidence && content.facts[b.fact.kind.index()].price > 0)
+    let mut facts: Vec<_> = view.knowledge_where(content, |kind, confidence| confidence.get() >= content.tuning.assumption_confidence && content.facts[kind.index()].price > 0)
         .collect();
     facts.sort_by_key(|b| (std::cmp::Reverse(content.facts[b.fact.kind.index()].news), b.fact.kind, b.fact.a, b.fact.b));
     facts.into_iter().take(16).map(|b| b.fact.clone()).collect()

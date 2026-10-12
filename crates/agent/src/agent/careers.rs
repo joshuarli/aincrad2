@@ -140,7 +140,7 @@ pub(super) fn condition(view: &Deliberation, content: &Content, goal: &GoalStatu
         }
         Condition::NoUpgradePath => best_smith(view, content).is_none() && skill_id(content, SkillName::Smithing).is_none_or(|id| !view.me.skills.iter().any(|s| s.skill == id))
             && npc_smith_location(view, content).is_none(),
-        Condition::NothingSellable => !view.knowledge(content).any(|b| content.facts[b.fact.kind.index()].price > 0 && b.confidence.get() >= content.tuning.assumption_confidence)
+        Condition::NothingSellable => view.knowledge_where(content, |kind, confidence| content.facts[kind.index()].price > 0 && confidence.get() >= content.tuning.assumption_confidence).next().is_none()
             && !view.me.inventory.iter().any(|i| i.qty > 0 && content.items[i.kind.index()].kind == ItemKind::Guide),
         Condition::NoSafeHuntingZone => hunting_zone(view, content, true).is_none()
             && !content.locations.iter().any(|place| !place.safe && place.kind!=a2_content::LocationKind::Boss
