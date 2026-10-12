@@ -30,7 +30,6 @@
 <main class="front">
     <div class="kind">{{ front.kind }}</div>
     <h1 class="display">{{ front.title }}</h1>
-    {% if front.ending is defined and front.ending %}<p class="lede">{{ front.ending }}</p>{% endif %}
     {% if front.facts is defined and front.facts %}
         <div class="facts">
             {% for fact in front.facts %}<div><div class="k">{{ fact.k }}</div><div class="v">{{ fact.v }}</div></div>{% endfor %}
@@ -88,6 +87,8 @@
     {% endif %}
     {% if front.strip is defined and front.strip %}{{ front.strip }}{% endif %}
     {% if front.flow is defined and front.flow %}{{ front.flow }}{% endif %}
+    {# Where the stretch ended short of its end, the page says so, and why. #}
+    {% if front.ending is defined and front.ending %}<p class="note">{{ front.ending }}</p>{% endif %}
 </main>
 <div class="destinations" hidden>{% for body in destinations %}{{ body }}{% endfor %}</div>
 {% endif %}
