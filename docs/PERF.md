@@ -238,6 +238,52 @@ What is left, as a share of a warm render: the page's sheets (36%, flat: the tem
 (9%); the per-world passes that remain (`Reckoning::new`, `CauseIndexParts::of`, `knowledge::travels`,
 `Ties::new`, about 2% each).
 
+### History page, front page and sheet shell
+
+The report was redrawn as a front page, destinations opened as sheets and one sheet shell
+(`worldlab.md` §9). Measured on the 90-day reference run (`make run PLAYERS=100 FLOORS=5 DAYS=90`,
+seed 1, final hash `53e2656c…`, which a fresh `worldlab world` of the same arguments reproduces),
+`scripts/visual/vis page 90d --cold`: the run's derived caches dropped, the iteration profile,
+`--assets crates/worldlab/src/report --telling content` for the current page and the pristine
+binary with its compiled-in assets for the baseline, macOS arm64, 10 cores. CPU is the render
+process's user plus system time.
+
+| `history`, cold | Pristine page | Current page |
+|---|---:|---:|
+| CPU | 32.6 s | 34.5 s, 33.7 s |
+| Wall | 19.3 s | 36.2 s, 22.1 s |
+| Peak resident size | 4.78 GB | 4.71 GB, 4.55 GB |
+| Page | 16,551,243 bytes | 12,866,907 bytes (the same on both renders) |
+
+The page is 22% smaller. CPU is 3 to 6% above the pristine render, inside the 1.1 times the pristine render that `vis gates --budget` holds.
+The host was busy for every number here (load average 30 to 60 on 10 cores), so wall time is not
+evidence either way and the baseline's own 35.1 s of CPU in `experiments/visual/baseline.json`
+was also taken under load: the CPU difference is within what that noise moves. `perf-gate-ready`
+exited 75 on three checks, so the time gate is deferred: host busy. Page size and memory are not
+time gates and stand.
+
+Where a render's time goes, from `crates/worldlab/examples/report-timings.rs` (`report-timings
+RUN`, the render without loading or writing; milliseconds of wall time on the busy host, so read the
+shares):
+
+| Phase | ms | Share of 21,353 |
+|---|---:|---:|
+| pages (every tab's guide, front page, destinations) | 15,922 | 75% |
+| chapters | 2,796 | 13% |
+| tabs | 993 | 5% |
+| document | 595 | 3% |
+| progression | 283 | 1% |
+| fragments | 241 | 1% |
+| library | 221 | 1% |
+
+`daily_snapshots` (2,187 ms), `templates` (1,600 ms) and `fight_telling` (307 ms) are nested inside
+pages and chapters. The example reads the run's own telling pack, so it needs a run made by the
+current build (an older run stops with `missing template sheet-onward-knew`); `history` prints no
+stage table. Inside a whole `make run` the page is a small part: the run's `profile-phases.txt` for
+the reference run (a build before the redraw) has the simulation at 52.7 s of 69.4 s wall and
+"history load and render" at 11.1 s, 16%, which is the second table of that file ("Profiling a
+run", above). A page that grows is found by that table first, then by `report-timings`.
+
 ## Build, allocator and workers
 
 - **Profiles** (`Cargo.toml`). `release` keeps overflow checks, limited debug info,
