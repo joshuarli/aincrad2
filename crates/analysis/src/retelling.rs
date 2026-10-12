@@ -7,7 +7,7 @@
 //! never chosen by an event's number: a sentence has several wordings only where the situations
 //! differ, and the situation is read from the record.
 
-use std::borrow::Cow;
+use std::{borrow::Cow, cell::RefCell, collections::BTreeMap, rc::Rc};
 use a2_base::ids::{EventId, GroupId, LocationId, PlayerId};
 use a2_content::runtime::{ChronicleName, FactName, DEATHS_OUTSIDE_A_FIGHT};
 use a2_sim::state::{ChronicleEvent, Life};
@@ -29,6 +29,81 @@ pub enum Named {
     Band(GroupId),
     /// Words that name nothing a page links: a thing taken, a deed, a number of days.
     Words(String),
+}
+
+/// What a frozen chronicle says about its own past that a retelling would otherwise look for by reading
+/// it from the start: whether an earlier death came before, and what two people had been to each
+/// other before they wed. Reading the chronicle once for all of them turns each retelling from a read
+/// of everything that came before it into a lookup.
+pub struct Landmarks {
+    first_death: Option<EventId>,
+    /// Whether the chronicle is in strict (time, id) order with every event at the slot its ID names, which is
+    /// what makes "the events before this one" the slots before its own.
+    in_order: bool,
+    /// For each wedding between two people: the dates they had kept and whoever of them had been widowed first.
+    weddings: BTreeMap<EventId, WeddingPast>,
+}
+
+#[derive(Clone, Copy)]
+struct WeddingPast {
+    dates: usize,
+    widowed: Option<PlayerId>,
+}
+
+impl Landmarks {
+    pub fn of(world: &World) -> Self {
+        let in_order = world.chronicle.iter().enumerate().all(|(slot, event)| event.id.index() == slot)
+            && world.chronicle.windows(2).all(|pair| (pair[0].time, pair[0].id) < (pair[1].time, pair[1].id));
+        let mut landmarks = Self { first_death: None, in_order, weddings: BTreeMap::new() };
+        let mut dates: BTreeMap<(PlayerId, PlayerId), usize> = BTreeMap::new();
+        // The first widowing each person was the survivor of, as the slot it was recorded at.
+        let mut widowed: BTreeMap<PlayerId, usize> = BTreeMap::new();
+        for (slot, event) in world.chronicle.iter().enumerate() {
+            match world.content.runtime.chronicle_name(event.kind) {
+                Some(ChronicleName::Death) if landmarks.first_death.is_none() => landmarks.first_death = Some(event.id),
+                Some(ChronicleName::DateKept) => {
+                    if let [first, second] = event.actors.as_slice() && first != second { *dates.entry((*first.min(second), *first.max(second))).or_default() += 1; }
+                }
+                Some(ChronicleName::Widowed) => {
+                    if let Some(survivor) = event.actors.first() { widowed.entry(*survivor).or_insert(slot); }
+                }
+                Some(ChronicleName::Wedding) => {
+                    if let [first, second] = event.actors.as_slice() && first != second {
+                        let dates = dates.get(&(*first.min(second), *first.max(second))).copied().unwrap_or(0);
+                        let widowed = match (widowed.get(first), widowed.get(second)) {
+                            (Some(a), Some(b)) => Some(if a <= b { *first } else { *second }),
+                            (Some(_), None) => Some(*first),
+                            (None, Some(_)) => Some(*second),
+                            (None, None) => None,
+                        };
+                        landmarks.weddings.insert(event.id, WeddingPast { dates, widowed });
+                    }
+                }
+                _ => {}
+            }
+        }
+        landmarks
+    }
+}
+
+thread_local! {
+    /// The landmarks of the one world a render on this thread is reading, and where that world is.
+    static LANDMARKS: RefCell<Option<(*const World, Rc<Landmarks>)>> = const { RefCell::new(None) };
+}
+
+/// Runs `read` with the landmarks of `world` found once for every retelling of an event of `world` on this
+/// thread. `world` stays borrowed for the whole run, so it cannot change under them; a retelling of any
+/// other world, or on another thread, reads the chronicle itself and says the same.
+pub fn with_landmarks<R>(world: &World, read: impl FnOnce() -> R) -> R {
+    struct Restore(Option<(*const World, Rc<Landmarks>)>);
+    impl Drop for Restore { fn drop(&mut self) { LANDMARKS.with(|slot| *slot.borrow_mut() = self.0.take()); } }
+    let landmarks = Rc::new(Landmarks::of(world));
+    let _restore = Restore(LANDMARKS.with(|slot| slot.borrow_mut().replace((std::ptr::from_ref(world), landmarks))));
+    read()
+}
+
+fn landmarks_of(world: &World) -> Option<Rc<Landmarks>> {
+    LANDMARKS.with(|slot| slot.borrow().as_ref().filter(|(known, _)| std::ptr::eq(*known, world)).map(|(_, landmarks)| landmarks.clone()))
 }
 
 /// The template an event's record calls for, with what each of its tokens names.
@@ -209,8 +284,11 @@ pub(crate) fn inline_name(name: &str) -> String {
 /// of a world is the kind's own sentence, which says there is no coming back; saying it at every death would make it a refrain.
 fn death<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
     let [who] = event.actors.as_slice() else { return None; };
-    let first = world.chronicle.iter().find(|known| kind_is(world, known, ChronicleName::Death));
-    if first.is_none_or(|first| first.id == event.id) { return None; }
+    let first = match landmarks_of(world) {
+        Some(landmarks) => landmarks.first_death,
+        None => world.chronicle.iter().find(|known| kind_is(world, known, ChronicleName::Death)).map(|first| first.id),
+    };
+    if first.is_none_or(|first| first == event.id) { return None; }
     let (monsters, bosses) = (world.content.monsters.len(), world.content.bosses.len());
     let at = usize::try_from(event.value).ok()?;
     let name = if at < monsters { "death-by-creature" }
@@ -468,14 +546,21 @@ fn forgave_incident<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Rete
 /// A wedding is told for what the record knows of the two before it: a spouse already lost, or dates already kept together.
 fn wedding<'a>(world: &'a World, event: &ChronicleEvent) -> Option<Retelling<'a>> {
     let [first, second] = event.actors.as_slice() else { return None; };
-    let before = world.chronicle.iter().take_while(|known| (known.time, known.id) < (event.time, event.id));
-    let (mut dates, mut widowed) = (0usize, None);
-    for known in before {
-        if kind_is(world, known, ChronicleName::DateKept) && known.actors.len() == 2 && known.actors.contains(first) && known.actors.contains(second) { dates += 1; }
-        if kind_is(world, known, ChronicleName::Widowed) && widowed.is_none() {
-            widowed = known.actors.first().copied().filter(|survivor| survivor == first || survivor == second);
+    let known_past = landmarks_of(world).filter(|landmarks| landmarks.in_order && recorded(world, event.id).is_some_and(|slot| slot.time == event.time && slot.actors == event.actors)).and_then(|landmarks| landmarks.weddings.get(&event.id).copied());
+    let WeddingPast { dates, widowed } = match known_past {
+        Some(past) => past,
+        None => {
+            let before = world.chronicle.iter().take_while(|known| (known.time, known.id) < (event.time, event.id));
+            let (mut dates, mut widowed) = (0usize, None);
+            for known in before {
+                if kind_is(world, known, ChronicleName::DateKept) && known.actors.len() == 2 && known.actors.contains(first) && known.actors.contains(second) { dates += 1; }
+                if kind_is(world, known, ChronicleName::Widowed) && widowed.is_none() {
+                    widowed = known.actors.first().copied().filter(|survivor| survivor == first || survivor == second);
+                }
+            }
+            WeddingPast { dates, widowed }
         }
-    }
+    };
     let tokens = |extra: Vec<(&'static str, Named)>| {
         let mut tokens = vec![("first_spouse", person(*first)), ("second_spouse", person(*second)), ("loc", Named::Place(event.location))];
         tokens.extend(extra);
@@ -774,6 +859,35 @@ mod tests {
         world.chronicle.insert(0, recorded(&content, 7, 50, "widowed", &[1, 4], 0, None));
         let told = retold(&world, &wedding).unwrap();
         assert!(told.contains(", who had been widowed before, married"), "{told}");
+    }
+
+    #[test]
+    fn the_landmarks_of_an_ordered_chronicle_say_what_reading_it_from_its_start_says() {
+        let (content, mut world) = fixture();
+        let events = vec![
+            recorded(&content, 0, 10, "date-kept", &[0, 1], 0, None),
+            recorded(&content, 1, 20, "date-kept", &[1, 0], 0, None),
+            recorded(&content, 2, 30, "widowed", &[1, 4], 0, None),
+            recorded(&content, 3, 40, "death", &[2], 0, None),
+            recorded(&content, 4, 50, "death", &[3], 0, None),
+            recorded(&content, 5, 60, "wedding", &[0, 1], 0, None),
+            recorded(&content, 6, 70, "wedding", &[3, 5], 0, None),
+            recorded(&content, 7, 80, "date-kept", &[3, 5], 0, None),
+            recorded(&content, 8, 90, "wedding", &[3, 5], 0, None),
+        ];
+        world.chronicle = events.clone();
+        let outside: Vec<_> = events.iter().map(|event| retold(&world, event)).collect();
+        let inside = with_landmarks(&world, || events.iter().map(|event| retold(&world, event)).collect::<Vec<_>>());
+        assert_eq!(outside, inside);
+        assert_eq!(inside[3], None, "the first death is the kind's own sentence");
+        assert!(inside[4].is_some());
+        assert!(inside[5].as_ref().unwrap().contains(", who had been widowed before, married"));
+        assert_eq!(inside[6], None);
+        assert!(inside[8].as_ref().unwrap().contains("after a date together"));
+        // Another world read inside the scope is read from its own chronicle.
+        let (_, mut other) = fixture();
+        other.chronicle = vec![events[4].clone()];
+        assert_eq!(with_landmarks(&world, || retold(&other, &events[4])), None);
     }
 
     #[test]

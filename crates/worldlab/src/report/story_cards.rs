@@ -21,7 +21,7 @@ fn fill(tab:&Tab,name:&str,values:&[(&str,String)])->String {say(&tab.saved.worl
 pub(super) fn ranked(tab:&Tab)->Arc<Ranked> {
     tab.ranked.get_or_init(||{
         let among:Vec<a2_story::StoryMatch>=tab.saved.recognised.matches.iter().filter(|matched|tab.tells(tab.saved.world.chronicle[matched.completed.index()].time)).cloned().collect();
-        Arc::new(ranking::ranked_among(&tab.saved,&tab.told.reckoning,&among).expect("the cards of a tab are told"))
+        Arc::new(ranking::ranked_among(&tab.saved,&tab.told.reckoning,&among,tab.cause_parts()).expect("the cards of a tab are told"))
     }).clone()
 }
 

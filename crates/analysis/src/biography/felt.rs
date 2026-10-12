@@ -21,7 +21,7 @@ impl Context<'_> {
         // Mourning the spouse whose death the line tells is the line again, not a feeling beside it.
         let widowing=(self.content.runtime.chronicle_name(anchor.kind)==Some(ChronicleName::Widowed)).then(||anchor.actors.get(1).copied()).flatten();
         let sayable=|felt:&Felt|!matches!(felt,Felt::Mourned {of,..} if Some(*of)==widowing)&&felt.cause().is_none_or(|cause|self.has(&format!("felt-cause-{}",self.content.stress_causes[cause.index()].name)));
-        highlights::felt_near(self.content,player,self.events[player.index()].iter().map(|(event,_)|*event),anchor,sayable)
+        highlights::felt_near(self.content,player,&self.own[player.index()],anchor,sayable)
     }
     /// The feeling a line is itself, where its lead event is a recorded reaction of the person's: a break or a hold, a
     /// mourning, a heartening. The line says it in its own words, so it has no clause beside it, and the event it rests on is the feeling's.
@@ -29,7 +29,7 @@ impl Context<'_> {
         if line.tally {return None;}
         let lead=self.lead(line)?;
         if !self.is_reaction(lead) {return None;}
-        highlights::felt_of(self.content,player,self.events[player.index()].iter().map(|(event,_)|*event),lead)
+        highlights::felt_of(self.content,player,&self.own[player.index()],lead)
             .filter(|felt|felt.cause().is_none_or(|cause|self.has(&format!("felt-cause-{}",self.content.stress_causes[cause.index()].name))))
     }
     /// The line with its felt clause, where it has one; the clause's event is among what the line rests on.

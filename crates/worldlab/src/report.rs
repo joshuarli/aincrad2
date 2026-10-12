@@ -306,6 +306,8 @@ pub(crate) struct Tab {
     claimed:std::cell::OnceCell<hashbrown::HashSet<EventId>>,
     /// The cards of the tab's moment, ranked once.
     ranked:std::cell::OnceCell<Arc<a2_analysis::cards::Ranked>>,
+    /// The cause relation of the tab's chronicle, read once for the cards and the why sheets alike.
+    causes:std::cell::OnceCell<a2_analysis::motive::CauseIndexParts>,
 }
 /// What one tab tells: the stretch of time it covers and, for a floor, the places that are its
 /// own. A tab holds the whole world as it stood at its moment, so a section that lists
@@ -326,6 +328,7 @@ impl Scope<'_> {
     pub(super) fn is_partial(&self)->bool {self.since.is_some()}
 }
 impl Tab {
+    fn cause_parts(&self)->&a2_analysis::motive::CauseIndexParts {self.causes.get_or_init(||a2_analysis::motive::CauseIndexParts::of(&self.saved.world))}
     fn scope(&self)->Scope<'_> {Scope {since:self.since.map(|fall|fall.time),places:self.definition().map(|floor|&floor.locations[..])}}
     /// Whether something recorded at `time` is in the stretch this tab tells.
     fn tells(&self,time:SimTime)->bool {self.since.is_none_or(|since|time>since.time)}
@@ -370,12 +373,12 @@ pub(crate) fn tabs(saved:&SavedRun)->Vec<Tab> {
             Some(stored)=>{assert_eq!((stored.floor,stored.time),(clear.floor,clear.time),"the stored floors are the completed floors in order");&stored.world},
             None=>{assert_eq!(saved.world.time,clear.time,"floor {}'s world at its completion is stored with the run",clear.floor);&saved.world},
         };
-        tabs.push(Tab {key:format!("floor-{}",clear.floor),floor:Some(clear.floor),reached:Some(clear.floor),state:FloorState::Cleared {boss:clear.boss},since,last:false,saved:standing(saved,world),told:told.clone(),claimed:Default::default(),ranked:Default::default()});
+        tabs.push(Tab {key:format!("floor-{}",clear.floor),floor:Some(clear.floor),reached:Some(clear.floor),state:FloorState::Cleared {boss:clear.boss},since,last:false,saved:standing(saved,world),told:told.clone(),claimed:Default::default(),ranked:Default::default(),causes:Default::default()});
         since=Some(*clear);
     }
     let frontier=floors::frontier(content,&completed).map(|floor|floor.number);
     if let Some(floor)=frontier&&since.is_none_or(|last|saved.world.time>last.time) {
-        tabs.push(Tab {key:format!("floor-{floor}"),floor:Some(floor),reached:Some(floor),state:FloorState::Unfinished,since,last:false,saved:standing(saved,&saved.world),told:told.clone(),claimed:Default::default(),ranked:Default::default()});
+        tabs.push(Tab {key:format!("floor-{floor}"),floor:Some(floor),reached:Some(floor),state:FloorState::Unfinished,since,last:false,saved:standing(saved,&saved.world),told:told.clone(),claimed:Default::default(),ranked:Default::default(),causes:Default::default()});
     }
     tabs.push(current_tab(saved,told));
     tabs
@@ -387,7 +390,7 @@ fn current_tab(saved:&SavedRun,told:Arc<told::Told>)->Tab {
     let completed=floors::clears(&saved.world,&saved.content);
     let reached=floors::frontier(&saved.content,&completed).map(|floor|floor.number)
         .or(completed.last().map(|clear|clear.floor));
-    Tab {key:"world".into(),floor:None,reached,state:FloorState::Unfinished,since:None,last:true,saved:standing(saved,&saved.world),told,claimed:Default::default(),ranked:Default::default()}
+    Tab {key:"world".into(),floor:None,reached,state:FloorState::Unfinished,since:None,last:true,saved:standing(saved,&saved.world),told,claimed:Default::default(),ranked:Default::default(),causes:Default::default()}
 }
 
 /// The life stories of one moment of a run, as its page tells them.
@@ -500,14 +503,17 @@ fn render_report(saved:&SavedRun,assets:&Assets)->(String,RenderTimings) {
     timings.progression=phase.elapsed();
     let snapshots=Arc::new(economy::DailyEconomies::default());
     let pages:Vec<Page>=tabs.iter().enumerate().map(|(index,tab)|{
-        let phase=RenderClock::start();
-        let scores=a2_analysis::notability::scores(&tab.saved.world,&tab.saved.content);
-        let chapters=chapters(tab,&scores);
-        timings.chapters+=phase.elapsed();
-        let phase=RenderClock::start();
-        let page=page(tab,index.checked_sub(1).map(|before|&tabs[before]),tabs.len()>1,&chapters,&scores,progression.clone(),moment_of[index],snapshots.clone(),assets);
-        timings.pages+=phase.elapsed();
-        page
+        // Every retelling of this moment's events reads the same chronicle: find what they look back for once.
+        a2_analysis::retelling::with_landmarks(&tab.saved.world,||{
+            let phase=RenderClock::start();
+            let scores=a2_analysis::notability::scores(&tab.saved.world,&tab.saved.content);
+            let chapters=chapters(tab,&scores);
+            timings.chapters+=phase.elapsed();
+            let phase=RenderClock::start();
+            let page=page(tab,index.checked_sub(1).map(|before|&tabs[before]),tabs.len()>1,&chapters,&scores,progression.clone(),moment_of[index],snapshots.clone(),assets);
+            timings.pages+=phase.elapsed();
+            page
+        })
     }).collect();
     timings.daily_snapshots=snapshots.elapsed();
     // The page opens on the floor the run is on, not on the whole world: the world is one tab away.
@@ -645,7 +651,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
     let saved=&tab.saved;let world=&saved.world;
     // One moment's snapshot gives every repeated mention the same link and the
     // same sheet; each is rendered once and the sheets live in the library.
-    let ctx=Ctx::new(saved,Standings::new(saved),biographies(saved,scores)).made_of(assets).with_field_progression(progression,progression_index).with_economy_snapshots(snapshots)
+    let ctx=Ctx::new(saved,Standings::new(saved),biographies(saved,scores)).made_of(assets).with_field_progression(progression,progression_index).with_economy_snapshots(snapshots).with_cause_parts(tab.cause_parts())
         .standing(tab.moment(),tab.reached,tab.floor,shared).telling_since(tab.since.map(|fall|fall.time)).run_told(tab.told.clone())
         .after(before.zip(tab.since).map(|(before,_)|{
             let then=&before.saved;

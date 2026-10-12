@@ -92,9 +92,33 @@ pub fn nerve_level(content:&Content,stress:i32)->u8 {
     u8::try_from(content.nerve.levels.iter().filter(|level|i32::from(level.at)<=stress).count()).expect("the nerve ladder is short")
 }
 
+/// Every event of one person's, in chronicle order, kept so that the events near a moment and the events before one
+/// are found without reading the whole life. Chronicle order is time order in a recorded run; where a run's
+/// events are not in time order the lookups read the whole life instead and answer the same.
+pub struct OwnEvents<'a> {events:Vec<&'a ChronicleEvent>,in_time_order:bool}
+impl<'a> OwnEvents<'a> {
+    pub fn new(events:impl IntoIterator<Item=&'a ChronicleEvent>)->Self {
+        let events:Vec<&ChronicleEvent>=events.into_iter().collect();
+        let in_time_order=events.windows(2).all(|pair|pair[0].time<=pair[1].time);
+        Self {events,in_time_order}
+    }
+    /// Every event that can have happened from `from` to `to` minutes: a superset of them where time order is not known.
+    fn window(&self,from:u32,to:u32)->&[&'a ChronicleEvent] {
+        if !self.in_time_order {return &self.events;}
+        let start=self.events.partition_point(|event|event.time.0<from);
+        let end=self.events.partition_point(|event|event.time.0<=to);
+        &self.events[start..end.max(start)]
+    }
+    /// The events that come before `event` in chronicle order, or all of them where it is not one of them.
+    fn before(&self,event:&ChronicleEvent)->&[&'a ChronicleEvent] {
+        let from=if self.in_time_order {self.events.partition_point(|earlier|earlier.time<event.time)} else {0};
+        match self.events[from..].iter().position(|earlier|earlier.id==event.id) {Some(at)=>&self.events[..from+at],None=>&self.events}
+    }
+}
+
 /// The feeling `event` records for `person`, where it records one: a break or a hold of their nerve, a mourning, being put
-/// heart back into, a relief, a level of strain newly reached. `own` is every event of the person's, in chronicle order.
-pub fn felt_of<'a>(content:&Content,person:PlayerId,own:impl IntoIterator<Item=&'a ChronicleEvent>+Clone,event:&ChronicleEvent)->Option<Felt> {
+/// heart back into, a relief, a level of strain newly reached. `own` is every event of the person's.
+pub fn felt_of<'a>(content:&Content,person:PlayerId,own:&OwnEvents<'a>,event:&ChronicleEvent)->Option<Felt> {
     let name=content.runtime.chronicle_name(event.kind)?;
     let primary=event.actors.first().copied();
     let cause=event.second.and_then(|id|u16::try_from(id).ok()).map(StressCauseId);
@@ -106,7 +130,7 @@ pub fn felt_of<'a>(content:&Content,person:PlayerId,own:impl IntoIterator<Item=&
         ChronicleName::NerveEased if primary==Some(person)=>cause.map(|cause|Felt::Eased {who:person,cause,event:event.id}),
         ChronicleName::NerveStrained if primary==Some(person)=>{
             // A crossing: the level this reached is higher than the one the person stood at before it.
-            let before=own.into_iter().take_while(|earlier|earlier.id!=event.id).filter(|earlier|earlier.actors.first()==Some(&person)&&matches!(content.runtime.chronicle_name(earlier.kind),Some(ChronicleName::NerveStrained|ChronicleName::NerveEased))).last().map_or(0,|earlier|earlier.value);
+            let before=own.before(event).iter().rev().find(|earlier|earlier.actors.first()==Some(&person)&&matches!(content.runtime.chronicle_name(earlier.kind),Some(ChronicleName::NerveStrained|ChronicleName::NerveEased))).map_or(0,|earlier|earlier.value);
             let (was,now)=(nerve_level(content,before),nerve_level(content,event.value));
             cause.filter(|_|now>was).map(|cause|Felt::Strain {who:person,to:now,cause,event:event.id})
         }
@@ -122,12 +146,12 @@ pub fn is_there(event:&ChronicleEvent,anchor:&ChronicleEvent)->bool {event.locat
 /// line may say happened "there"; one at another place in that hour is told as around then. `own` is every
 /// event of the person's, in chronicle order. Nothing is read from anywhere else, and a person with
 /// no such event has no felt clause. `sayable` says which feelings the pack has words for.
-pub fn felt_near<'a>(content:&Content,person:PlayerId,own:impl IntoIterator<Item=&'a ChronicleEvent>+Clone,anchor:&ChronicleEvent,sayable:impl Fn(&Felt)->bool)->Option<Felt> {
+pub fn felt_near<'a>(content:&Content,person:PlayerId,own:&OwnEvents<'a>,anchor:&ChronicleEvent,sayable:impl Fn(&Felt)->bool)->Option<Felt> {
     let (from,to)=(anchor.time.0.saturating_sub(weigh::FELT_BEFORE_MINUTES),anchor.time.0.saturating_add(weigh::FELT_AFTER_MINUTES));
     let near=|event:&ChronicleEvent|event.id!=anchor.id&&(from..=to).contains(&event.time.0);
     let mut found:Vec<(Felt,SimTime,bool)>=Vec::new();
-    for event in own.clone().into_iter().filter(|event|near(event)) {
-        if let Some(felt)=felt_of(content,person,own.clone(),event).filter(|felt|sayable(felt)) {found.push((felt,event.time,is_there(event,anchor)));}
+    for event in own.window(from,to).iter().copied().filter(|event|near(event)) {
+        if let Some(felt)=felt_of(content,person,own,event).filter(|felt|sayable(felt)) {found.push((felt,event.time,is_there(event,anchor)));}
     }
     found.into_iter().min_by_key(|(felt,time,there)|(!*there,felt.rank(),*time,felt.event())).map(|(felt,..)|felt)
 }
@@ -189,14 +213,24 @@ mod tests {
         let elsewhere=at(&content,13,1020,ChronicleName::Broke,&[1],entry,Some(2));
         let late=at(&content,14,1000+weigh::FELT_AFTER_MINUTES+1,ChronicleName::Broke,&[0],entry,Some(3));
         let all=[&anchor,&relief,&broke,&elsewhere,&late];
-        let felt=felt_near(&content,PlayerId(0),all.iter().copied(),&anchor,|_|true).expect("a break near the anchor is felt");
+        let felt=felt_near(&content,PlayerId(0),&OwnEvents::new(all.iter().copied()),&anchor,|_|true).expect("a break near the anchor is felt");
         assert!(matches!(felt,Felt::Broke {who,event,..} if who==PlayerId(0)&&event==EventId(12)),"{felt:?}");
         // Someone else's break, a break outside the window and the anchor itself are no one's feeling.
-        assert_eq!(felt_near(&content,PlayerId(2),all.iter().copied(),&anchor,|_|true),None);
-        assert_eq!(felt_near(&content,PlayerId(0),[&anchor,&elsewhere,&late],&anchor,|_|true),None);
+        assert_eq!(felt_near(&content,PlayerId(2),&OwnEvents::new(all.iter().copied()),&anchor,|_|true),None);
+        assert_eq!(felt_near(&content,PlayerId(0),&OwnEvents::new([&anchor,&elsewhere,&late]),&anchor,|_|true),None);
         assert_eq!(felt.who(),PlayerId(0));
         // The relief alone is felt as itself.
-        assert!(matches!(felt_near(&content,PlayerId(0),[&anchor,&relief],&anchor,|_|true),Some(Felt::Eased {event,..}) if event==EventId(11)));
+        assert!(matches!(felt_near(&content,PlayerId(0),&OwnEvents::new([&anchor,&relief]),&anchor,|_|true),Some(Felt::Eased {event,..}) if event==EventId(11)));
+    }
+
+    #[test]
+    fn a_life_not_in_time_order_is_read_in_full() {
+        let (content,_)=world();
+        let anchor=at(&content,40,1000,ChronicleName::BossAttempt,&[0],0,None);
+        let relief=at(&content,41,1010,ChronicleName::NerveEased,&[0],5,Some(0));
+        let late=at(&content,42,1000+weigh::FELT_AFTER_MINUTES+1,ChronicleName::NerveEased,&[0],5,Some(0));
+        let felt=felt_near(&content,PlayerId(0),&OwnEvents::new([&late,&anchor,&relief]),&anchor,|_|true);
+        assert!(matches!(felt,Some(Felt::Eased {event,..}) if event==EventId(41)),"{felt:?}");
     }
 
     #[test]
@@ -206,9 +240,9 @@ mod tests {
         let anchor=at(&content,30,2000,ChronicleName::BossAttempt,&[0],0,None);
         let broke=at(&content,31,2010,ChronicleName::Broke,&[0],entry,Some(2));
         let relief=at(&content,32,2020,ChronicleName::NerveEased,&[0],5,Some(0));
-        let felt=felt_near(&content,PlayerId(0),[&anchor,&broke,&relief],&anchor,|felt|felt.cause()!=Some(StressCauseId(2)));
+        let felt=felt_near(&content,PlayerId(0),&OwnEvents::new([&anchor,&broke,&relief]),&anchor,|felt|felt.cause()!=Some(StressCauseId(2)));
         assert!(matches!(felt,Some(Felt::Eased {event,..}) if event==EventId(32)),"{felt:?}");
-        assert_eq!(felt_near(&content,PlayerId(0),[&anchor,&broke,&relief],&anchor,|_|false),None);
+        assert_eq!(felt_near(&content,PlayerId(0),&OwnEvents::new([&anchor,&broke,&relief]),&anchor,|_|false),None);
     }
 
     #[test]
@@ -217,11 +251,11 @@ mod tests {
         let Some(rung)=content.nerve.levels.iter().map(|level|i32::from(level.at)).find(|at|*at>0) else {return;};
         let anchor=at(&content,20,5000,ChronicleName::Hunt,&[0,1],0,None);
         let lifted=at(&content,21,5010,ChronicleName::Heartened,&[1,0],0,None);
-        assert!(matches!(felt_near(&content,PlayerId(0),[&anchor,&lifted],&anchor,|_|true),Some(Felt::Steadied {by,who,..}) if by==PlayerId(1)&&who==PlayerId(0)));
-        assert_eq!(felt_near(&content,PlayerId(1),[&anchor,&lifted],&anchor,|_|true),None,"whoever lifted another is not the one steadied");
+        assert!(matches!(felt_near(&content,PlayerId(0),&OwnEvents::new([&anchor,&lifted]),&anchor,|_|true),Some(Felt::Steadied {by,who,..}) if by==PlayerId(1)&&who==PlayerId(0)));
+        assert_eq!(felt_near(&content,PlayerId(1),&OwnEvents::new([&anchor,&lifted]),&anchor,|_|true),None,"whoever lifted another is not the one steadied");
         let up=at(&content,22,5020,ChronicleName::NerveStrained,&[0],rung,Some(1));
         let same=at(&content,23,5030,ChronicleName::NerveStrained,&[0],rung,Some(1));
-        assert!(matches!(felt_near(&content,PlayerId(0),[&anchor,&up],&anchor,|_|true),Some(Felt::Strain {event,..}) if event==EventId(22)));
-        assert_eq!(felt_near(&content,PlayerId(0),[&anchor,&up,&same],&anchor,|_|true).map(Felt::event),Some(EventId(22)),"the second event stays at the level the first reached");
+        assert!(matches!(felt_near(&content,PlayerId(0),&OwnEvents::new([&anchor,&up]),&anchor,|_|true),Some(Felt::Strain {event,..}) if event==EventId(22)));
+        assert_eq!(felt_near(&content,PlayerId(0),&OwnEvents::new([&anchor,&up,&same]),&anchor,|_|true).map(Felt::event),Some(EventId(22)),"the second event stays at the level the first reached");
     }
 }

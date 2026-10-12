@@ -105,7 +105,7 @@ pub fn figures(world:&World,content:&Content)->Vec<PlaceFigures> {
         match player.life {
             Life::Alive=>{
                 all[player.body.location.index()].here.push(player.id);
-                if let Some(kind)=danger {for belief in crate::knowledge::held(world,player.id).into_iter().filter(|belief|belief.key.kind==kind) {if let Some(place)=all.get_mut(belief.key.a as usize) {place.believed.push(belief.value);}}}
+                if let Some(kind)=danger {for belief in player.beliefs.iter().filter(|belief|belief.key.kind==kind) {if let Some(place)=all.get_mut(belief.key.a as usize) {place.believed.push(belief.value);}}}
             },
             Life::Dead {at,event}=>all[world.chronicle[event.index()].location.index()].fell.push((player.id,at,event)),
         }
