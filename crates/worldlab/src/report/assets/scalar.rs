@@ -3,7 +3,7 @@
 use super::escape_into;
 
 pub(super) const NAMES:&[&str]=&[
-    "inline-meta.html","inline-meta-only.html","inline-fights.html","inline-bold.html","inline-outcome.html","inline-aside.html","line-break.html",
+    "inline-meta.html","inline-fights.html","inline-bold.html","inline-outcome.html","inline-aside.html","line-break.html",
     "mention.html","term-mention.html","library-entry.html","library-stub.html","inline-why.html","spark-line.html",
     "fragment-bank.html","fragment.html","fragment-marker.html","data-attribute.html","entry-head.html",
 ];
