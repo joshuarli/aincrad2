@@ -52,7 +52,8 @@
    "mock_height": 1705,
    "baseline_real_height": 2922,
    "baseline_odiff_percent": 45.47,
-   "budget_odiff_percent": 45.47
+   "budget_odiff_percent": 45.47,
+   "subject": "Mio Nakamura"
   },
   {
    "name": "sheet-player-typical",
@@ -65,7 +66,8 @@
    "mock_height": 1743,
    "baseline_real_height": 2921,
    "baseline_odiff_percent": 44.17,
-   "budget_odiff_percent": 44.17
+   "budget_odiff_percent": 44.17,
+   "subject": "Emiko Mori"
   },
   {
    "name": "sheet-battle-busiest",
@@ -78,20 +80,36 @@
    "mock_height": 2469,
    "baseline_real_height": 10512,
    "baseline_odiff_percent": 78.03,
-   "budget_odiff_percent": 78.03
+   "budget_odiff_percent": 78.03,
+   "subject": "Honoka Matsumoto alone against four Storm Hornets, day 44",
+   "waivers": [
+    {
+     "gate": "height",
+     "reason": "owner decision: the battle sheet keeps the full move-by-move log (8,048 px against the mock's 2,469 px)"
+    },
+    {
+     "gate": "parity",
+     "reason": "the full move-by-move log carries every move's numbers and names, which the mock's condensed log does not"
+    },
+    {
+     "gate": "odiff-target",
+     "reason": "the full log makes the sheet far taller than the mock, so the 8% final target cannot be reached"
+    }
+   ]
   },
   {
    "name": "sheet-battle-typical",
    "kind": "battle",
-   "address": "#world/e5155",
-   "key": "e5155",
-   "in_30d_run": false,
+   "address": "#world/e2787",
+   "key": "e2787",
+   "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-battle-typical.html",
    "mock_png": "experiments/visual/after/sheet-battle-typical.png",
    "mock_height": 2921,
-   "baseline_real_height": 3900,
-   "baseline_odiff_percent": 30.22,
-   "budget_odiff_percent": 30.22
+   "baseline_real_height": 4989,
+   "baseline_odiff_percent": 45.32,
+   "budget_odiff_percent": 45.32,
+   "subject": "Diavel, Kirito and Honoka Yamaguchi against Illfang the Kobold Lord"
   },
   {
    "name": "sheet-group-busiest",
@@ -104,72 +122,78 @@
    "mock_height": 1034,
    "baseline_real_height": 3008,
    "baseline_odiff_percent": 67.33,
-   "budget_odiff_percent": 67.33
+   "budget_odiff_percent": 67.33,
+   "subject": "The Church Dormitory"
   },
   {
    "name": "sheet-expedition-busiest",
    "kind": "expedition",
-   "address": "#world/x6937",
-   "key": "x6937",
-   "in_30d_run": false,
+   "address": "#world/x2578",
+   "key": "x2578",
+   "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-expedition-busiest.html",
    "mock_png": "experiments/visual/after/sheet-expedition-busiest.png",
    "mock_height": 797,
-   "baseline_real_height": 3537,
-   "baseline_odiff_percent": 80.38,
-   "budget_odiff_percent": 80.38
+   "baseline_real_height": 3089,
+   "baseline_odiff_percent": 78.59,
+   "budget_odiff_percent": 78.59,
+   "subject": "Raid on Illfang the Kobold Lord (the raid that took the boss, day 19)"
   },
   {
    "name": "sheet-expedition-typical",
    "kind": "expedition",
-   "address": "#world/x7271",
-   "key": "x7271",
-   "in_30d_run": false,
+   "address": "#world/x4000",
+   "key": "x4000",
+   "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-expedition-typical.html",
    "mock_png": "experiments/visual/after/sheet-expedition-typical.png",
    "mock_height": 592,
-   "baseline_real_height": 2099,
-   "baseline_odiff_percent": 73.18,
-   "budget_odiff_percent": 73.18
+   "baseline_real_height": 1242,
+   "baseline_odiff_percent": 54.61,
+   "budget_odiff_percent": 54.61,
+   "subject": "Takumi Yamazaki alone to Hornet Cave"
   },
   {
    "name": "sheet-location-busiest",
    "kind": "location",
-   "address": "#world/l30",
-   "key": "l30",
-   "in_30d_run": false,
+   "address": "#world/l16",
+   "key": "l16",
+   "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-location-busiest.html",
    "mock_png": "experiments/visual/after/sheet-location-busiest.png",
    "mock_height": 864,
-   "baseline_real_height": 2502,
-   "baseline_odiff_percent": 67.28,
-   "budget_odiff_percent": 67.28
+   "baseline_real_height": 2128,
+   "baseline_odiff_percent": 61.38,
+   "budget_odiff_percent": 61.38,
+   "subject": "Hornet Cave"
   },
   {
    "name": "sheet-monster-busiest",
    "kind": "monster",
-   "address": "#world/m12",
-   "key": "m12",
+   "address": "#world/m19",
+   "key": "m19",
    "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-monster-busiest.html",
    "mock_png": "experiments/visual/after/sheet-monster-busiest.png",
    "mock_height": 824,
-   "baseline_real_height": 6155,
-   "baseline_odiff_percent": 87.3,
-   "budget_odiff_percent": 87.3
+   "baseline_real_height": 3441,
+   "baseline_odiff_percent": 77.29,
+   "budget_odiff_percent": 77.29,
+   "subject": "Storm Hornet"
   },
   {
    "name": "sheet-boss-busiest",
    "kind": "boss",
-   "address": "#world/b3",
-   "key": "b3",
-   "in_30d_run": false,
+   "address": "#world/b0",
+   "key": "b0",
+   "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-boss-busiest.html",
    "mock_png": "experiments/visual/after/sheet-boss-busiest.png",
    "mock_height": 850,
-   "baseline_real_height": 4961,
-   "baseline_odiff_percent": 83.79,
-   "budget_odiff_percent": 83.79
+   "baseline_real_height": 6199,
+   "baseline_odiff_percent": 87.02,
+   "budget_odiff_percent": 87.02,
+   "subject": "Illfang the Kobold Lord"
   },
   {
    "name": "sheet-gear-busiest",
@@ -182,7 +206,8 @@
    "mock_height": 873,
    "baseline_real_height": 5128,
    "baseline_odiff_percent": 83.87,
-   "budget_odiff_percent": 83.87
+   "budget_odiff_percent": 83.87,
+   "subject": "Greataxe"
   },
   {
    "name": "sheet-item-busiest",
@@ -195,7 +220,8 @@
    "mock_height": 607,
    "baseline_real_height": 1133,
    "baseline_odiff_percent": 49.39,
-   "budget_odiff_percent": 49.39
+   "budget_odiff_percent": 49.39,
+   "subject": "Shellback Altar Maul"
   }
  ],
  "unmocked": [

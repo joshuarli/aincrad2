@@ -813,27 +813,59 @@ def default_jobs():
 # Spec gate
 
 
-def spec_gate(real, mock, budget, kind, diff_png, enforce_odiff=True):
-    """real, mock: {height, text, png}. Returns a result dict; `ok` is the gate verdict."""
+WAIVABLE = ("height", "parity", "odiff-target")
+
+
+def spec_gate(real, mock, budget, kind, diff_png, enforce_odiff=True, waivers=(), final=False):
+    """real, mock: {height, text, png}. Returns a result dict; `ok` is the gate verdict.
+
+    A waiver ({"gate": height|parity|odiff-target, "reason": ...} in spec.json) turns that gate's
+    failure into a reported WAIVED. With `final`, the odiff budget is replaced by the final target
+    (12% for tabs, 8% for sheets) unless that target is waived."""
+    waived = {w["gate"]: w["reason"] for w in waivers}
+    unknown = set(waived) - set(WAIVABLE)
+    if unknown:
+        die(f"unknown waiver {sorted(unknown)}; choose from {WAIVABLE}")
     ratio = real["height"] / mock["height"] if mock["height"] else math.inf
     height_ok = HEIGHT_RATIO[0] <= ratio <= HEIGHT_RATIO[1]
     parity = judge_parity(real["text"], mock["text"])
     pct = odiff(real["png"], mock["png"], diff_png)
-    odiff_ok = pct <= budget + ODIFF_TOLERANCE
     target = TARGET_TAB if kind == "tab" else TARGET_SHEET
-    structural = height_ok and parity["ok"]
+    odiff_ok = pct <= budget + ODIFF_TOLERANCE
+    target_ok = pct <= target
+    held = {}
+    if not height_ok and "height" in waived:
+        held["height"] = waived["height"]
+    if not parity["ok"] and "parity" in waived:
+        held["parity"] = waived["parity"]
+    if final and not target_ok and "odiff-target" in waived:
+        held["odiff-target"] = waived["odiff-target"]
+    structural = (height_ok or "height" in held) and (parity["ok"] or "parity" in held)
+    if final:
+        odiff_pass = target_ok or "odiff-target" in held
+    else:
+        odiff_pass = odiff_ok or not enforce_odiff
     return {"ratio": ratio, "height_ok": height_ok, "parity": parity, "odiff": pct, "odiff_ok": odiff_ok,
-            "budget": budget, "target": target, "target_ok": pct <= target,
-            "structural_ok": structural, "ok": structural and (odiff_ok or not enforce_odiff)}
+            "budget": budget, "target": target, "target_ok": target_ok, "waived": held,
+            "structural_ok": structural, "ok": structural and odiff_pass}
 
 
 def print_spec_table(rows):
     print(f"{'surface':28} {'real':>6} {'mock':>6} {'ratio':>5}  {'num%':>5} {'name%':>5} {'extra%':>6}  {'odiff%':>6} {'budget':>6} {'target':>6}  verdict")
     for name, real_h, mock_h, r in rows:
         p = r["parity"]
-        flags = ("" if r["height_ok"] else "HEIGHT ") + ("" if p["ok"] else "PARITY ") + ("" if r["odiff_ok"] else "ODIFF")
+        flags = [f for f, bad in (("HEIGHT", not r["height_ok"] and "height" not in r["waived"]),
+                                  ("PARITY", not p["ok"] and "parity" not in r["waived"]),
+                                  ("ODIFF", not r["odiff_ok"] and not r.get("final")),
+                                  ("TARGET", r.get("final") and not r["target_ok"] and "odiff-target" not in r["waived"])) if bad]
+        verdict = "ok" if r["ok"] else "FAIL " + " ".join(flags)
+        if r["waived"]:
+            verdict += " [WAIVED " + ",".join(r["waived"]) + "]"
         print(f"{name:28} {real_h:>6} {mock_h:>6} {r['ratio']:>5.2f}  {p['number_coverage'] * 100:>5.1f} {p['name_coverage'] * 100:>5.1f} "
-              f"{p['extra'] * 100:>6.1f}  {r['odiff']:>6.2f} {r['budget']:>6.2f} {r['target']:>5.0f}{'*' if r['target_ok'] else ' '}  {'ok' if r['ok'] else 'FAIL ' + flags.strip()}")
+              f"{p['extra'] * 100:>6.1f}  {r['odiff']:>6.2f} {r['budget']:>6.2f} {r['target']:>5.0f}{'*' if r['target_ok'] else ' '}  {verdict}")
+    for name, _, _, r in rows:
+        for gate, reason in r["waived"].items():
+            print(f"  WAIVED {name} {gate}: {reason}")
 
 
 def measure_spec(args, page, label, spec, tokens=None):
@@ -850,7 +882,9 @@ def measure_spec(args, page, label, spec, tokens=None):
             results[s["name"]] = {"ok": False, "error": "the surface did not open"}
             continue
         results[s["name"]] = spec_gate(r_rec, m_rec, s["budget_odiff_percent"], s["kind"], diff_dir / f"{s['name']}.png",
-                                       enforce_odiff=(label != "30d"))
+                                       enforce_odiff=(label != "30d"), waivers=s.get("waivers", []),
+                                       final=getattr(args, "final", False))
+        results[s["name"]]["final"] = getattr(args, "final", False)
         results[s["name"]]["real_height"], results[s["name"]]["mock_height"] = r_rec["height"], m_rec["height"]
         rows.append((s["name"], r_rec["height"], m_rec["height"], results[s["name"]]))
     return rows, results, elapsed
@@ -1446,6 +1480,17 @@ def cmd_selftest(args):
         rec = doctored(f"height-{factor}", html)
         r = spec_gate(rec, mock, 100.0, victim["kind"], base / "height-diff.png")
         check(r["height_ok"] == expect_ok, f"height {r['ratio']:.2f}x of the mock: gate says height_ok={r['height_ok']} (expected {expect_ok})")
+    # 5b. A waiver turns a failed gate into a reported WAIVED, and only that gate.
+    taller = doctored("waiver", original.replace("</head>", f"<style>body{{padding-bottom:{round(mock['height'] * 0.2) + 40}px}}</style></head>", 1))
+    tall = spec_gate(taller, mock, 100.0, victim["kind"], base / "waiver-diff.png",
+                     waivers=[{"gate": "height", "reason": "control"}])
+    check(not tall["height_ok"] and tall["ok"] and "height" in tall["waived"], "a waived height failure is reported WAIVED and does not fail")
+    other = spec_gate(taller, mock, 100.0, victim["kind"], base / "waiver-diff.png", waivers=[{"gate": "parity", "reason": "control"}])
+    check(not other["ok"], "a waiver for parity does not excuse a height failure")
+    fin = spec_gate(taller, mock, 100.0, "sheet", base / "waiver-diff.png", waivers=[{"gate": "height", "reason": "c"}], final=True)
+    check(not fin["ok"] and not fin["target_ok"], "--final judges odiff against the 8% sheet target, not the budget")
+    fin = spec_gate(taller, mock, 100.0, "sheet", base / "waiver-diff.png", waivers=[{"gate": "height", "reason": "c"}, {"gate": "odiff-target", "reason": "c"}], final=True)
+    check(fin["ok"] and "odiff-target" in fin["waived"], "a waived final target is reported WAIVED")
     # 6. Budgets: a surface over its budget fails, one at it passes (pure gate arithmetic on a real measurement).
     r_hi = spec_gate(rec, mock, 100.0, "sheet", base / "b-diff.png")
     r_lo = spec_gate(rec, mock, 0.0, "sheet", base / "b-diff.png")
@@ -1492,6 +1537,7 @@ def main():
     for gate in ("spec", "conformance", "budget", "browser", "contract"):
         p.add_argument(f"--{gate}", action="store_true")
     p.add_argument("--runs", type=int, default=3, help="renders for --budget (the minimum is judged)")
+    p.add_argument("--final", action="store_true", help="--spec: judge odiff against the final targets (tabs 12%%, sheets 8%%), not the budgets")
     p = add("baseline", cmd_baseline, help="measure the pristine binary: baseline.json, before shots, spec baselines, unmocked pins")
     p.add_argument("--runs", nargs="+", default=["90d", "30d"], help="90d first: it pins the unmocked sheets")
     p.add_argument("-n", type=int, default=3, help="cold renders per run; the minimum cpu is kept; 0 keeps the recorded times")
