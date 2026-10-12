@@ -41,8 +41,8 @@
             {# The shortcuts are buttons: the keys open the same dialogs the buttons do. The floor guide is opened by the People link and by w. #}
             <nav class="shortcuts" aria-label="Shortcuts">
                 <div class="group">Search</div>
-                <button class="shortcut" type="button" data-shortcut="search" aria-haspopup="dialog" aria-controls="report-search" title="Search history (/)">Search · press /</button>
-                <button class="shortcut" type="button" data-shortcut="world" aria-haspopup="dialog" title="Floor guide (w)" hidden>People</button>
+                <button class="shortcut" type="button" data-shortcut="search" aria-controls="report-search" title="Search history (/)">Search · press /</button>
+                <button class="shortcut" type="button" data-shortcut="world" title="Floor guide (w)" hidden>People</button>
             </nav>
         </aside>
         <div class="reading">{% for page in pages %}{{ floor_panel(page, page.story) }}{% endfor %}</div>

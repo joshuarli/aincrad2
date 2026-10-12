@@ -36,7 +36,8 @@
 .front .section.bare .row:first-of-type { border-top: 1px solid var(--rule); }
 .front .mapfig { position: relative; }
 .front .mapfig svg { max-width: 880px; }
-.front .mapfig .note { max-width: 72ch; color: var(--muted); font: 400 var(--t-small) / 1.4 var(--serif); }
+/* The map's own caption says what the title and the legend already say. */
+.front .mapfig .note { display: none; }
 
 /* ── Sections of a destination ───────────────────────────────────────────── */
 h2 { margin: 0 0 var(--s3); font: 600 var(--t-title) / 1.25 var(--serif); }
