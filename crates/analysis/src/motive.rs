@@ -132,6 +132,8 @@ struct CauseTables {
     /// For each consideration that reads a temperament trait, the weights it carried as a reason in this run, ascending: what that trait
     /// usually counts for, which a reason must rise above to be worth telling as what set one person apart.
     spread:Vec<Vec<i32>>,
+    /// For each consideration, the words the pack gives it as a reason for a choice and as a reason against, found the first time one is told.
+    worded:Vec<[std::sync::OnceLock<Option<String>>;2]>,
 }
 /// A world's cause index with nothing borrowed, so that every reader of one frozen world can make its own `CauseIndex` over it
 /// without reading the whole chronicle again.
@@ -170,7 +172,7 @@ impl CauseIndexParts {
         let mut effects=ordered;
         effects.dedup();
         for weights in &mut spread {weights.sort_unstable();}
-        Self {shape:causes.shape(),tables:Arc::new(CauseTables {led,learned,effects,spread})}
+        Self {shape:causes.shape(),tables:Arc::new(CauseTables {led,learned,effects,spread,worded:(0..world.content.considerations.len()).map(|_|Default::default()).collect()})}
     }
 }
 /// A temperament reason is told as a person's own only from this share of the run's weights of it upward, in tenths: the top tenth.
@@ -191,10 +193,11 @@ pub struct Motive<'a,'b> {
     learned:&'b [Vec<u32>],
     effects:&'b [(u32,u32)],
     spread:&'b [Vec<i32>],
+    worded:&'b [[std::sync::OnceLock<Option<String>>;2]],
 }
 impl<'a,'b> Motive<'a,'b> {
     pub fn new(world:&'a World,decisions:&'b Decisions,ties:&'b Ties,notable:&'b Reckoning,index:&'b CauseIndex<'a>)->Self {
-        Self {world,content:&world.content,decisions,ties,notable,causes:&index.causes,led:&index.tables.led,learned:&index.tables.learned,effects:&index.tables.effects,spread:&index.tables.spread}
+        Self {world,content:&world.content,decisions,ties,notable,causes:&index.causes,led:&index.tables.led,learned:&index.tables.learned,effects:&index.tables.effects,spread:&index.tables.spread,worded:&index.tables.worded}
     }
 
     /// The digest of one event.
@@ -485,11 +488,11 @@ impl<'a,'b> Motive<'a,'b> {
     fn reason_clause(&self,actor:PlayerId,event:&ChronicleEvent,reason:&Reason,decision:Option<&Decision>,built:&mut Built)->Option<(Told,Provenance)> {
         let against=reason.weight<0;
         match &reason.reference {
-            ReasonRef::Consideration {name,..}=>{
+            ReasonRef::Consideration {id,name}=>{
                 // The considerations of an event that is neither a scored decision nor one of the few that weigh their reasons are a plan's, not its own.
                 if !self.weighs(event) {built.ambient=true;}
-                let template=format!("reason-{name}{}",if against {"-against"} else {""});
-                Some((self.plain(self.template(&template)?),Provenance::Recorded))
+                let words=self.worded[id.index()][usize::from(against)].get_or_init(||self.template(&format!("reason-{name}{}",if against {"-against"} else {""})).map(str::to_owned));
+                Some((self.plain(words.as_deref()?),Provenance::Recorded))
             },
             ReasonRef::Belief(fact)=>{
                 let key=FactKey::from(fact);
@@ -812,8 +815,9 @@ impl<'a,'b> Motive<'a,'b> {
         // An eviction is the rent missed so many times running, and a missed rent is the one.
         let missed=self.content.runtime.chronicle(ChronicleName::RentMissed);
         let at=self.causes.position_of(event.id).unwrap_or(0);
-        let before=self.led.get(actor.index()).map_or(0,|led|led.iter().take_while(|position|(**position as usize)<at).map(|position|&self.world.chronicle[*position as usize])
-            .filter(|earlier|Some(earlier.kind)==missed&&earlier.time.0+SETTLED_WINDOW>=event.time.0).count());
+        // Rents missed within the window before the event, counted back from it: a person's earlier events run in time order, so the window is where they end.
+        let before=self.led.get(actor.index()).map_or(0,|led|led[..led.partition_point(|position|(*position as usize)<at)].iter().rev().map(|position|&self.world.chronicle[*position as usize])
+            .take_while(|earlier|earlier.time.0+SETTLED_WINDOW>=event.time.0).filter(|earlier|Some(earlier.kind)==missed).count());
         let name=if before==1 {format!("settled-{kind}-once")} else {format!("settled-{kind}")};
         built.push(self.say(&name,&[("{who}",self.person(actor)),("{amount}",amount),("{times}",Told::from(a2_base::prose::number_word(before)))]).map(|told|Part::recorded(Slot::Trigger,told)));
     }
