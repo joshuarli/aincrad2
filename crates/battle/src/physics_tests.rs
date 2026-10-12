@@ -832,3 +832,17 @@ mod literal_acceptance {
         }
     }
 }
+
+// A ground state set on a band no zone covers makes a one-band zone. The next free
+// identity is one past the largest; with the largest at 255 that is not an identity.
+#[test]
+fn a_ground_state_on_an_uncovered_band_takes_a_free_zone_identity_when_the_next_overflows() {
+    let mut pack=pack();pack.zone_tags.push(ZoneTagDef::default());
+    let mut setup=setup();
+    setup.arena=Arena {bands:2,zones:vec![ZoneDef {id:ZoneId(255),from:0,to:0,features:Vec::new(),states:Vec::new()}]};
+    assert!(setup.validate(&pack).is_ok(),"the arena is a legitimate input");
+    let mut battle=Battle::new(&pack,&setup,crate::Recorder::Log);
+    battle.apply_boundary(0,crate::engine::BoundaryEvent::Ground {state:0,present:true}).unwrap();
+    let ids:Vec<_>=battle.state().zones.iter().map(|zone|zone.def.id).collect();
+    assert_eq!(ids,[ZoneId(255),ZoneId(0)]);
+}
