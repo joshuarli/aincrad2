@@ -1027,7 +1027,17 @@ impl<'a> Ctx<'a> {
                 RaidOutcome::BrokeUp=>(company.formed.day(),"broke up"),
                 RaidOutcome::Mustered=>(company.formed.day(),"mustered"),
             };
-            let said=format!("called by {}, {} mustered",self.mention(Ref::Player(company.leader)),company.mustered.len());
+            // The march that took it says who went in with its caller, where the run kept the outing.
+            let mut in_with:Vec<PlayerId>=Vec::new();
+            if took {
+                for outing in saved.world.expeditions_of_raid(company.raid) {
+                    for member in &outing.members {if *member!=company.leader&&!in_with.contains(member) {in_with.push(*member);}}
+                }
+            }
+            let said=if in_with.is_empty() {format!("called by {}, {} mustered",self.mention(Ref::Player(company.leader)),company.mustered.len())} else {
+                let names=in_with.iter().take(3).map(|member|self.mention(Ref::Player(*member))).collect::<Vec<_>>().join(" and ");
+                format!("called by {}; {names} went in with them",self.mention(Ref::Player(company.leader)))
+            };
             Row::Plain {name,detail:format!(" {said}"),value:format!("<span class=\"detail\">Day\u{a0}{day} · {ending}</span>")}
         }).collect();
         for fight in saved.world.fights.iter().filter(|fight|fight.boss==Some(id)&&!companies.iter().any(|company|Some(company.raid)==fight.raid)) {
@@ -1040,13 +1050,28 @@ impl<'a> Ctx<'a> {
         let came=self.listed(rows,|_|String::new());
         let came=if more>0 {format!("{came}<span class=\"left-out\">and {more} more before it</span>")} else {came};
         sheet=sheet.section("came","Who came for it",None,came);
-        // After the fall: where whoever struck it ended up.
-        if let Some((_,by))=fallen {
+        // After the fall: where whoever struck it ended up, who mourned them, and where its prize lies.
+        if let Some((_,by)) = fallen {
+            let mut after:Vec<Row>=Vec::new();
+            let mut fell_at=None;
             if let Life::Dead {at,..}=saved.world.players[by.index()].life {
-                let place=a2_analysis::why::death_story(&saved.world,&saved.content,&self.decisions,by).map(|story|story.place);
-                let said=match place {Some(place)=>format!("{} died in {}",self.mention(Ref::Player(by)),self.mention(Ref::Location(place))),None=>format!("{} died",self.mention(Ref::Player(by)))};
-                sheet=sheet.section("after","After the fall",None,self.listed(vec![Row::Plain {name:said,detail:String::new(),value:format!("<span class=\"detail\">Day\u{a0}{}</span>",at.day())}],|_|String::new()));
+                fell_at=a2_analysis::why::death_story(&saved.world,&saved.content,&self.decisions,by).map(|story|story.place);
+                let clock=format!("{:02}:{:02}",at.minute_of_day()/60,at.minute_of_day()%60);
+                let said=match fell_at {
+                    Some(place)=>format!("{} died in {} at {clock}",self.mention(Ref::Player(by)),self.mention(Ref::Location(place))),
+                    None=>format!("{} died at {clock}",self.mention(Ref::Player(by))),
+                };
+                let mourned=self.run().cards.get(&by).and_then(|card|card.mourned.as_deref()).map(|line|super::rich(self,line)).unwrap_or_default();
+                after.push(Row::Plain {name:said,detail:String::new(),value:if mourned.is_empty() {String::new()} else {format!("<span class=\"detail\">{mourned}</span>")}});
             }
+            // Its prize, where it lies still.
+            if let Some(piece)=saved.world.items.iter().find(|piece|piece.kind==boss.reward) {
+                if let a2_sim::state::ItemOwner::Location(place)=piece.owner {
+                    let there=if fell_at==Some(place) {", with nobody to carry it out"} else {""};
+                    after.push(Self::named_row(format!("The {} lies at {} still{there}",self.mention(Ref::Gear(piece.id)),self.mention(Ref::Location(place))),String::new()));
+                }
+            }
+            sheet=sheet.section("after","After the fall",None,self.listed(after,|_|String::new()));
         }
         let body=sheet.html(self.assets);
         // Field bosses open a labyrinth route; only the floor's completion boss clears it.

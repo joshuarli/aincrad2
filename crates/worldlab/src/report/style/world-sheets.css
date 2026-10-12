@@ -89,3 +89,7 @@ a.more > .ic { display: none; }
 [data-section="came"] .ref[data-kind="group"] { color: inherit; }
 /* What a list leaves out, said in words where there is no sheet to send the reader to. */
 .left-out { display: block; margin-top: var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+/* The guide is four columns read side by side: it takes the window, not a sheet's width. */
+.modal[data-kind="directory"] { width: min(88rem, 100%); }
+/* A name that wraps in a narrow column leaves its note its own line. */
+.directory-entities > li { flex-wrap: wrap; }
