@@ -40,7 +40,25 @@ impl World {
         // Of an act of one's own that adds to a name, the word is a boast and is taken as one.
         if incident.doer==from&&self.content.incidents[incident.kind.index()].deed.is_some() {incident.confidence=incident.confidence.min(Permille::new(i32::from(self.content.renown.brag_confidence)));}
         incident.source=IncidentSource::Told {by:from};incident.hops=incident.hops.saturating_add(1);incident.learned=self.time;
-        self.hold_incident(to,incident,cause)
+        self.hear_incident(to,incident,from,cause)
+    }
+    /// Hands `holder` an incident that reached them by `said_by`'s word, and records the learning where it
+    /// was one: the incident is new to them, or a root they had not heard from now supports it. Nothing is
+    /// written for the same word again, for an arrival that found no room, or for word of what the holder
+    /// took part in or saw, whose record is the act's own event. The record cites what carried the word.
+    pub(crate) fn hear_incident(&mut self,holder:PlayerId,incident:Incident,said_by:PlayerId,cause:Option<EventId>)->Kept {
+        let key=incident.key();
+        let own=self.players[holder.index()].incidents.get(key).is_some_and(|held|held.source.distance()<IncidentSource::Told {by:said_by}.distance());
+        let kept=self.hold_incident(holder,incident,cause);
+        if own||!matches!(kept,Kept::New|Kept::Supported) {return kept;}
+        let person=&self.players[holder.index()];
+        let held=person.incidents.get(key).expect("an incident kept is held");
+        // Where this arrival is how the holder now has it, the record is where they learned it.
+        let adopted=kept==Kept::New||(cause.is_some()&&person.incidents.learned_event(key)==cause);
+        let receipt=crate::receipt::Receipt::IncidentLearned {holder,teller:said_by,doer:held.doer,target:held.target,incident:held.kind,hops:i32::from(held.hops)};
+        let event=self.record_with_causes(receipt,person.body.location,Some(Vec::new()),cause.map(crate::receipt::event_reason).into_iter().collect(),None);
+        if adopted {self.players[holder.index()].incidents.set_learned_event(key,event);}
+        kept
     }
     /// Gives each of `holders` the acts the event's kind declares, as someone who came to know of the
     /// event. It is called wherever the event's deed or its relationship memory is given, with the same
@@ -384,6 +402,46 @@ mod tests {
         }
     }
 
+    #[test]
+    fn an_incident_its_holder_saw_writes_no_learning_and_the_same_incident_told_to_another_writes_exactly_one() {
+        let mut world=town_world();let (medic,patient,hearer,other)=(PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3));
+        let town=world.players[0].body.location;
+        // Two of them are elsewhere while it happens and come back afterwards.
+        let away=world.content.locations.iter().find(|location|location.id!=town).unwrap().id;
+        for absent in [hearer,other] {world.players[absent.index()].body.location=away;}
+        let act=world.record(Receipt::Treated {medic,patient:Some(patient),wounds_treated:1},town);
+        for absent in [hearer,other] {world.players[absent.index()].body.location=town;assert!(world.players[absent.index()].incidents.is_empty());}
+        let held=world.players[patient.index()].incidents.held()[0].clone();
+        assert_eq!(world.players[patient.index()].incidents.learned_event(held.key()),Some(act));
+        assert!(events_of(&world,"incident-learned").is_empty(),"the act's own event is the record of whoever was there");
+        assert!(tell(&mut world,patient,hearer,vec![as_held(&held)]).act_failures.is_empty());
+        let learned=events_of(&world,"incident-learned");assert_eq!(learned.len(),1);
+        let (event,talk)=(learned[0].clone(),events_of(&world,"conversation").last().unwrap().id);
+        assert_eq!((event.actors.clone(),event.value,event.second),(vec![hearer,patient,medic,patient],i32::from(held.kind.0),Some(1)));
+        assert_eq!(causes(&event),[talk],"it cites the talk that carried it and nothing of the act");
+        assert_eq!(world.players[hearer.index()].incidents.learned_event(held.key()),Some(event.id));
+        // Only whoever came to hold it knows that they did: not the teller, nor the people it is about.
+        assert_eq!([hearer,patient,medic].map(|who|world.event_known(&event,who)),[true,false,false]);
+        // The role of an edge that leaves it is a learning's.
+        assert_eq!(world.content.cause_role(event.kind,event.kind,false),a2_content::runtime::CauseRole::Learned);
+        // The same word again is no learning; nor is word of what the hearer saw for themself.
+        assert!(tell(&mut world,patient,hearer,vec![as_held(&held)]).act_failures.is_empty());
+        let heard=world.players[hearer.index()].incidents.held()[0].clone();
+        assert!(tell(&mut world,hearer,medic,vec![as_held(&heard)]).act_failures.is_empty());
+        assert_eq!(events_of(&world,"incident-learned").len(),1);
+        assert_eq!(world.players[medic.index()].incidents.learned_event(held.key()),Some(act));
+        // A second root is a change, recorded once more, and the first learning stands.
+        let own=world.players[medic.index()].incidents.held()[0].clone();
+        assert!(tell(&mut world,medic,hearer,vec![as_held(&own)]).act_failures.is_empty());
+        assert_eq!(events_of(&world,"incident-learned").len(),2);
+        assert_eq!(world.players[hearer.index()].incidents.learned_event(held.key()),Some(event.id));
+        // Someone with no room for incidents learns none.
+        world.players[other.index()].incidents=Default::default();std::sync::Arc::make_mut(&mut world.content).tuning.incident_limit=0;
+        assert!(tell(&mut world,patient,other,vec![as_held(&held)]).act_failures.is_empty());
+        assert_eq!(events_of(&world,"incident-learned").len(),2);
+        std::sync::Arc::make_mut(&mut world.content).tuning.incident_limit=64;world.validate_invariants().unwrap();
+    }
+
     /// What a run did, with incidents and the record of learning them left out: every other event as it was
     /// recorded, and what each person is, has, believes and thinks of others.
     fn course(world:&World)->impl PartialEq+std::fmt::Debug {
@@ -448,10 +506,9 @@ mod tests {
         assert!(off.players.iter().all(|person|off.observe(person.id).me.incidents.is_empty()));
         assert!(on.players.iter().filter(|person|!person.incidents.is_empty()).count()>1,"with room for them, incidents are held");
         assert!(on.players.iter().all(|person|person.incidents.len()<=usize::from(on.content.tuning.incident_limit)));
-        // Nothing but the store itself differs: the same events, and every person otherwise the same.
-        assert_eq!(on.chronicle,off.chronicle);
-        for person in &mut on.players {person.incidents=Default::default();}
-        assert_eq!(on.players,off.players);assert_eq!(on.time,off.time);
+        // Nothing but the incidents and the record of hearing them differs: every other event, and every person otherwise.
+        assert!(events_of(&off,"incident-learned").is_empty());
+        assert_eq!(course(&on),course(&off));
     }
 
     #[test]

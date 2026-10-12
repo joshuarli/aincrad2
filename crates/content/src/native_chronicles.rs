@@ -1693,6 +1693,14 @@ macro_rules! native_chronicles {
                 keeper: PlayerId => actor("keeper", Person, false, 0),
                 stars: i32 => value("stars", Number, false, 0),
             }
+            IncidentLearned("incident-learned", true, None) {
+                holder: PlayerId => actor("holder", Person, false, 0),
+                teller: PlayerId => actor("teller", Person, false, 0),
+                doer: PlayerId => actor("doer", Person, false, 0),
+                target: Option<PlayerId> => actor_optional("target", Person, true, 0),
+                incident: IncidentKindId => value("incident", Incident, false, 0),
+                hops: i32 => second("hops", Number, false, 0),
+            }
         }
     };
 }

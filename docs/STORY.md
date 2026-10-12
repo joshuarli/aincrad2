@@ -94,7 +94,7 @@ names the earlier (`Content::cause_role`).
 |---|---|
 | `plan` | the cause is an `intention-change` and the effect's kind is `decided-by`: the plan its decider was carrying out |
 | `promise` | the effect names a promise and the cause is an earlier event that carries it |
-| `learned` | the cause is a `fact-learned` |
+| `learned` | the cause is a `fact-learned` or an `incident-learned` |
 | `recorded` | anything else the resolver named |
 
 A cause the effect names outright is read by its kind even when a promise it names also carries that event. A

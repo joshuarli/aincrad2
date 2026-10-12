@@ -84,6 +84,11 @@ impl Audit {
             if left.is_empty() && listed {
                 problems.push(format!("kind {} is told in full; delete its `pending` line", kind.name));
             }
+            // Leaving the speaker of a claim for later would tell the claim as the act meanwhile.
+            let speakers = a2_content::runtime::ChronicleName::parse(&kind.name).map_or(&[][..], a2_content::runtime::ChronicleName::claim_speakers);
+            if let Some(silent) = left.iter().find(|name| speakers.contains(&name.as_str())) {
+                problems.push(format!("kind {} records a claim: its sentence says who holds it and who said so, and may not leave {silent} unsaid", kind.name));
+            }
         }
         problems
     }
@@ -142,6 +147,9 @@ fn read(tree: &Path, world: &Content) -> Result<(TellingPack, Audit)> {
                     for left_out in names.split(',') {
                         if !kind.schema.roles.iter().map(|role| role.name.as_str()).chain(kind.schema.fields.iter().map(|field| field.name.as_str())).any(|known| known == left_out) {
                             return Err(source.error(format!("unsaid names {left_out}, which kind {name} does not record")));
+                        }
+                        if a2_content::runtime::ChronicleName::parse(name).is_some_and(|native| native.claim_speakers().contains(&left_out)) {
+                            return Err(source.error(format!("kind {name} records a claim: its sentence says who holds it and who said so, and may not leave {left_out} unsaid")));
                         }
                         unsaid_of[kind.id.index()].push(left_out.to_owned());
                     }
@@ -441,6 +449,33 @@ mod tests {
         assert_eq!(before.fingerprint(), after.fingerprint(), "a reworded sentence is not a different world");
         assert_ne!(told_before.fingerprint(), told_after.fingerprint());
         std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn the_sentence_for_a_learned_incident_says_who_holds_it_and_who_said_so_and_cannot_leave_them_unsaid() {
+        let world = crate::compile(&shipped()).unwrap();
+        let kind = world.chronicle_kinds.iter().find(|kind| kind.name == "incident-learned").expect("the pack has the kind");
+        assert_eq!(a2_content::runtime::ChronicleName::IncidentLearned.claim_speakers(), ["holder", "teller"]);
+        // As shipped it names both, and the act only as what is said of its doer.
+        let told = compile(&shipped(), &world).unwrap();
+        let said = told.sentence(kind.id).expect("the kind has a sentence");
+        assert!(said.contains("{holder}") && said.contains("{teller}") && said.contains("{doer}") && said.contains("{incident}"), "{said}");
+        let (_, audit) = read(&shipped(), &world).unwrap();
+        assert!(audit.unspoken[kind.id.index()].is_empty() && !audit.pending.contains(&kind.id.index()));
+        // A sentence that tells the claim as the act is refused whether it allows the gap or puts it off.
+        for left_out in ["holder", "teller"] {
+            let rest: Vec<&str> = ["holder", "teller"].into_iter().filter(|name| *name != left_out).collect();
+            let bare = format!("{{doer}} did {{incident}} to {{target}} at {{loc}}, {{hops}} {{{}}}.", rest[0]);
+            let allowed = every(&world, "incident-learned", None, &format!("sentence \"incident-learned\" {bare:?} unsaid={left_out:?} frame=\"befell\"\n"));
+            let refused = compile(&only(&format!("claim-unsaid-{left_out}"), &allowed), &world).unwrap_err().to_string();
+            assert!(refused.contains(&format!("kind incident-learned records a claim: its sentence says who holds it and who said so, and may not leave {left_out} unsaid")), "{refused}");
+            let put_off = every(&world, "incident-learned", None, &format!("sentence \"incident-learned\" {bare:?} frame=\"befell\"\npending \"incident-learned\"\n"));
+            let refused = compile(&only(&format!("claim-pending-{left_out}"), &put_off), &world).unwrap_err().to_string();
+            assert!(refused.contains("records a claim") && refused.contains(left_out), "{refused}");
+        }
+        // Other kinds may still leave a person unsaid.
+        let death = world.chronicle_kinds.iter().find(|kind| kind.name == "conversation").unwrap();
+        assert!(a2_content::runtime::ChronicleName::parse(&death.name).unwrap().claim_speakers().is_empty());
     }
 
     #[test]

@@ -792,7 +792,13 @@ impl CauseRole {
     pub const fn name(self) -> &'static str { match self { Self::Plan => "plan", Self::Promise => "promise", Self::Learned => "learned", Self::Recorded => "recorded" } }
 }
 /// The kinds that record a person taking something in. A new kind of learning is added here and nowhere else.
-const LEARNING_KINDS: [ChronicleName; 1] = [ChronicleName::FactLearned];
+const LEARNING_KINDS: [ChronicleName; 2] = [ChronicleName::FactLearned, ChronicleName::IncidentLearned];
+
+impl ChronicleName {
+    /// For a kind that records a claim and not the act claimed, the roles of whoever holds it and
+    /// whoever said so. Its sentence must say them: told without them, a claim reads as the act.
+    pub const fn claim_speakers(self) -> &'static [&'static str] { match self { Self::IncidentLearned => &["holder", "teller"], _ => &[] } }
+}
 
 impl RuntimeRefs {
     pub fn heap_bytes(&self) -> u64 {
@@ -1078,7 +1084,7 @@ impl Content {
             ChronicleDomain::Chest => self.chests.len(), ChronicleDomain::Dwelling => self.dwellings.len(), ChronicleDomain::Trap => self.traps.len(),
             ChronicleDomain::HiddenRoom => self.hidden_rooms.len(), ChronicleDomain::Pattern => self.patterns.len(), ChronicleDomain::Method => self.methods.len(),
             ChronicleDomain::Recipe => self.recipes.len(), ChronicleDomain::Habit => self.habits.len(), ChronicleDomain::Feast => self.feast_days.len(),
-            ChronicleDomain::Storylet => self.storylets.len(), ChronicleDomain::Deed=>self.deeds.len(), ChronicleDomain::Fortune=>self.fortunes.len(),
+            ChronicleDomain::Storylet => self.storylets.len(), ChronicleDomain::Deed=>self.deeds.len(), ChronicleDomain::Incident=>self.incidents.len(), ChronicleDomain::Fortune=>self.fortunes.len(),
             ChronicleDomain::StressCause=>self.stress_causes.len(),ChronicleDomain::NerveEntry=>self.nerve_entries.len(),
         })
     }
@@ -1099,7 +1105,7 @@ impl Content {
             ChronicleDomain::Skill => self.skills[index].name.clone(), ChronicleDomain::Water => self.waters[index].name.clone(), ChronicleDomain::Chest => self.chests[index].name.clone(),
             ChronicleDomain::Dwelling => self.dwellings[index].name.clone(), ChronicleDomain::Trap => self.traps[index].name.clone(), ChronicleDomain::HiddenRoom => self.hidden_rooms[index].name.clone(),
             ChronicleDomain::Pattern => self.patterns[index].name.clone(), ChronicleDomain::Method => self.methods[index].name.clone(), ChronicleDomain::Recipe => self.recipes[index].name.clone(),
-            ChronicleDomain::Habit => self.habits[index].title.clone(), ChronicleDomain::Feast => self.feast_days[index].title.clone(), ChronicleDomain::Storylet => self.storylets[index].name.clone(),ChronicleDomain::StressCause=>self.stress_causes[index].title.clone(),ChronicleDomain::NerveEntry=>self.nerve_entries[index].title.clone(), ChronicleDomain::Deed=>self.deeds[index].describe.clone(), ChronicleDomain::Fortune=>self.fortunes[index].describe.clone(),
+            ChronicleDomain::Habit => self.habits[index].title.clone(), ChronicleDomain::Feast => self.feast_days[index].title.clone(), ChronicleDomain::Storylet => self.storylets[index].name.clone(),ChronicleDomain::StressCause=>self.stress_causes[index].title.clone(),ChronicleDomain::NerveEntry=>self.nerve_entries[index].title.clone(), ChronicleDomain::Deed=>self.deeds[index].describe.clone(), ChronicleDomain::Incident=>self.incidents[index].name.clone(), ChronicleDomain::Fortune=>self.fortunes[index].describe.clone(),
         })
     }
 

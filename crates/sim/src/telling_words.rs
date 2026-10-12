@@ -196,6 +196,8 @@ impl World {
             ChronicleDomain::Method =>self.content.methods.get(index).map(|method| method.says.clone()),
             // A deed is the pack's own phrase for it where it has one (`deed-thief`), else what the world's description of it says.
             ChronicleDomain::Deed => self.told_word(&format!("deed-{}", self.content.deeds.get(index)?.name)).map(str::to_owned).or_else(|| self.content.domain_word(domain, index).map(|sentence| as_phrase(&sentence))),
+            // A kind of incident is the pack's phrase for such an act (`incident-stole`: "a theft"), else the kind's name.
+            ChronicleDomain::Incident => self.content.incidents.get(index).map(|kind| self.told_word(&format!("incident-{}", kind.name)).map_or_else(|| kind.name.clone(), str::to_owned)),
             ChronicleDomain::Fortune => self.content.domain_word(domain, index).map(|sentence| as_phrase(&sentence)),
             // A kind of fact is what a drunk person let slip, said in the pack's words for it (`secret-moment-place`).
             ChronicleDomain::Fact => self.content.facts.get(index).and_then(|fact| self.told_word(&format!("secret-{}", fact.name))).map(str::to_owned).or_else(|| self.content.domain_word(domain, index)),

@@ -815,3 +815,16 @@ deed; a withdrawn incident is never passed on. Zero is the switch for incidents 
 behaviour of a run identical; `withhold-gossip 1` and `incident-limit 0` stop them too.
 `experiments/deep-sim/off.kdl` sets it and `no-incident-talk.kdl` sets it alone. *Revisit:* the bound of one,
 which was chosen for the chronicle's size and not measured against any outcome.
+
+### D104 — `incident-learned`: hearing of an act is recorded as a claim
+Deep-simulation campaign, 2026-10-12. A new `caused` chronicle kind, `incident-learned` (roles `holder`, `teller`,
+`doer`, optional `target`; fields `incident`, typed by the new chronicle domain `incident`, and `hops`;
+significance 100; `PACK_FORMAT` 78). It is written by `World::hear_incident`, the one place word of an incident
+arrives, when the hearer comes to hold an incident they did not hold or a new root supports one they held, and
+it cites the conversation. It is not written for a repeated word, a dropped arrival or word of what the holder
+took part in or saw, so a run writes one per incident per hearer and a few more. `Content::cause_role` reads an
+edge from it as `learned`. `event_known` gives it to the holder alone. The telling pack's sentence says who
+holds it and who said so; a kind that records a claim (`ChronicleName::claim_speakers`) may not have those roles
+left `unsaid` or `pending`, which Cardinal checks. An incident's day is not in the event: the two number slots
+hold the kind and the hops, and the store holds the day. *Not done, against the plan's wording:* a withdrawal
+writes no `incident-learned`; the overturning or the admission is its record, as an act seen is its own.

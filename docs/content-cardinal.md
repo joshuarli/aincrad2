@@ -366,7 +366,8 @@ condition "well-fed" {
   compile errors. `tuning`'s `incident-limit` bounds a person's store; it is not calibrated, so an
   overlay can set it, and `incident-limit 0` switches incidents off. `gossip-incidents`, uncalibrated for
   the same reason, is how many a person passes on in one tavern conversation, each way; zero keeps
-  incidents out of tavern talk.
+  incidents out of tavern talk. A chronicle value may be typed `incident` (the kind an
+  `incident-learned` records); the telling pack's word for a kind is the template `incident-<kind>`.
 ### The battle pack beside the world pack
 
 How a fight goes is not world content. Bodies, wounds, weapons, abilities, statuses,

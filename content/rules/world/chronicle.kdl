@@ -146,6 +146,18 @@ chronicle "fact-learned" {
     second "hops" type="number"
     caused
 }
+// Someone came to hold a particular act on another's word. It records the claim and who made it,
+// never that the act was done.
+chronicle "incident-learned" {
+    significance 100
+    actor "holder"
+    actor "teller"
+    actor "doer"
+    actor "target" optional=#true
+    value "incident" type="incident"
+    second "hops" type="number"
+    caused
+}
 chronicle "trait-drift" {
     significance 500
     actor "who"

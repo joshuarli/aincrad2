@@ -261,7 +261,7 @@ boundary before that minute with the logged turns (a run saved inside that minut
 its next save).
 
 **What loads.** Formats are listed in [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts) (currently
-`SAVE_FORMAT` 73, `PACK_FORMAT` 77, `STORY_FORMAT` 9, `TELLING_FORMAT` 5, `NARRATION_FORMAT` 16). A
+`SAVE_FORMAT` 73, `PACK_FORMAT` 78, `STORY_FORMAT` 9, `TELLING_FORMAT` 5, `NARRATION_FORMAT` 16). A
 directory with another `RUN_FORMAT` is refused: `run format N, expected 29; use the preserved
 executable that recorded this run`. The release manifest records each pack's format, and a pack whose
 recorded format differs from the executable's is refused before any pack is decoded, naming the file
@@ -449,7 +449,7 @@ events. With neither option the whole chain is walked and the line reads `comple
 `--roles` adds under each event one line per direct cause, `because #ID (role) [kind]`. The role is
 read from the kinds of the two events ([STORY.md §3.2](STORY.md#32-cause-is-a-recorded-relation)):
 `plan` (the adoption of the plan the event's decider was carrying out), `promise` (an event that
-carries a promise the event names), `learned` (a `fact-learned`), `recorded` (anything else the
+carries a promise the event names), `learned` (a `fact-learned` or an `incident-learned`), `recorded` (anything else the
 resolver named). `--effects` then walks the other way under the same limits, printing what came of
 the event (its line, and its roles when asked), and ends with `effects: complete` or
 `effects: truncated at N`.

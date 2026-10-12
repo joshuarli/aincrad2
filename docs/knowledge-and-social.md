@@ -299,8 +299,20 @@ cutoff, and a speaker paid for silence about the doer's deed keeps the incident 
 `gossip-incidents 0` keeps incidents out of tavern talk and changes nothing else (the switch;
 `experiments/deep-sim/no-incident-talk.kdl`), and `withhold-gossip 1` stops them with the facts.
 
-Recording that an incident was learned by word, correcting and withdrawing them, and writing them in
-guides and on boards are not built yet (`a2_model::incident::IncidentStore`, `World::hold_incident`).
+**Learning by word is recorded.** When word of an incident leaves its hearer holding one they did
+not hold, or supports one they held with a root they had not heard from, the chronicle gains
+`incident-learned`: the holder, the teller, the doer and target *as said*, the kind and the hops,
+citing the conversation that carried it. It is to incidents what `fact-learned` is to tracked
+facts, its edges read as `learned`, and it becomes the event the holder learned the incident at.
+Nothing is written for the same word again, for an arrival that found no room, or for word of
+something the holder took part in or saw: the act's own event is that record. Only the holder knows
+the event (`event_known`): the teller cannot see whether they were believed, and the people it is
+about are named in it without having been there. Its sentence says who came to hold it and on whose
+word and never that the doer did the thing; Cardinal refuses a sentence for it that leaves the
+holder or the teller unsaid or pending (`ChronicleName::claim_speakers`).
+
+Correcting and withdrawing incidents, and writing them in
+guides and on boards, are not built yet (`a2_model::incident::IncidentStore`, `World::hold_incident`).
 
 ## 4. Gossip
 

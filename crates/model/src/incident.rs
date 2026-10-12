@@ -55,6 +55,8 @@ impl IncidentStore {
     pub fn learned_event(&self,key:IncidentKey)->Option<EventId> {self.slot(key).ok().and_then(|at|self.learned_events[at])}
     /// Each incident with the event its holder learned it at, in key order.
     pub fn with_events(&self)->impl Iterator<Item=(&Incident,Option<EventId>)> {self.held.iter().zip(self.learned_events.iter().copied())}
+    /// Names the event at which the holder came by an incident they hold.
+    pub fn set_learned_event(&mut self,key:IncidentKey,event:EventId) {if let Ok(at)=self.slot(key) {self.learned_events[at]=Some(event);}}
     /// Changes whether the holder still takes an incident to be so. False when it is not held.
     pub fn set_status(&mut self,key:IncidentKey,status:IncidentStatus)->bool {
         let Ok(at)=self.slot(key) else {return false;};
