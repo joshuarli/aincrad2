@@ -39,7 +39,7 @@ use craft::*;
 pub use craft::{missing_material, kept_for, materials_for, recipe_cost};
 pub use routes::{travel_minutes_view,boss_navigation_facts_view};
 pub use careers::{career_reasons_view,goal_reasons_view,trace_view,review_view,review_with_cause_view,review_with_transitions_view};
-pub use actions::{decide_view,decide_with_evidence_view};
+pub use actions::{decide_view,decide_with_evidence_view,belief_uses_view};
 pub use life::Candidate;
 pub use routes::{willing_to_party_view,can_announce_raid,standing_boss};
 pub use scoring::input;
@@ -52,7 +52,8 @@ pub use careers::{recent_career_shock,career_reasons_for_change_view};
 
 pub const MAX_DECISION_BELIEF_USES: usize = 4;
 
-/// Only facts used by an executed decision branch are eligible causal evidence.
+/// A belief a turn rested on. It is read from the view the turn was chosen over and the action
+/// the turn takes, so it is the same whoever chose the turn.
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct DecisionBeliefUse {
     pub decision_maker: PlayerId,
@@ -118,6 +119,9 @@ pub struct Deliberation<'a, 'v> {
     observation: &'a AgentView<'v>,
     diagnostics: Option<&'a crate::instrumentation::DecisionTallies>,
     binding_refusal:std::cell::Cell<Option<crate::instrumentation::Reason>>,
+    /// Set while a question already answered once for this decision is asked again, so the
+    /// second asking is not counted as a second consideration.
+    uncounted:std::cell::Cell<bool>,
     diagnostic_boss:OnceCell<Option<BossId>>,
     content: &'a Content,
     routes: OnceCell<Vec<Option<(u32, LocationId)>>>,
@@ -134,12 +138,14 @@ pub struct Deliberation<'a, 'v> {
 
 impl<'a, 'v> Deliberation<'a, 'v> {
     pub(crate) fn new(observation: &'a AgentView<'v>, content: &'a Content) -> Self {
-        Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), diagnostic_boss:OnceCell::new(), content, routes: OnceCell::new(), known: OnceCell::new(), dangers: OnceCell::new(), risks: OnceCell::new(),
+        Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), uncounted:std::cell::Cell::new(false), diagnostic_boss:OnceCell::new(), content, routes: OnceCell::new(), known: OnceCell::new(), dangers: OnceCell::new(), risks: OnceCell::new(),
             frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()], safe_town: [OnceCell::new(), OnceCell::new()] }
     }
     pub fn counted(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>)->Self {let mut view=Self::new(observation,content);view.diagnostics=diagnostics;view}
     #[inline]
-    pub(crate) fn note(&self,stage:crate::instrumentation::Stage,boss:Option<BossId>,result:Result<(),crate::instrumentation::Reason>) {if let Some(counts)=self.diagnostics {counts.note(stage,boss,result);}}
+    pub(crate) fn note(&self,stage:crate::instrumentation::Stage,boss:Option<BossId>,result:Result<(),crate::instrumentation::Reason>) {if let Some(counts)=self.diagnostics && !self.uncounted.get() {counts.note(stage,boss,result);}}
+    /// Asks again what the decision has already asked, leaving the tallies as the first asking left them.
+    pub(crate) fn uncounted<T>(&self,ask:impl FnOnce()->T)->T {let before=self.uncounted.replace(true);let answer=ask();self.uncounted.set(before);answer}
     // Diagnostic attribution asks for the same subjective front for many candidates.
     // The view and pack are borrowed for this call, so one answer remains valid.
     fn diagnostic_boss(&self,content:&Content)->Option<BossId> {self.same_pack(content);*self.diagnostic_boss.get_or_init(||standing_boss(self,content).map(|boss|boss.id))}
@@ -228,6 +234,7 @@ pub fn review_with_cause(view: &Observation, content: &Content) -> (MindStatus, 
 pub fn review_with_transitions(view: &Observation, content: &Content) -> (MindStatus, ReviewCause, Vec<GoalTransition>) { review_with_transitions_view(&AgentView::from_observation(view),content) }
 pub fn decide(view: &Observation, content: &Content) -> Turn { decide_view(&AgentView::from_observation(view),content) }
 pub fn decide_with_evidence(view: &Observation, content: &Content) -> (Turn, Vec<DecisionBeliefUse>) { decide_with_evidence_view(&AgentView::from_observation(view),content) }
+pub fn belief_uses(view: &Observation, content: &Content, turn: &Turn) -> Vec<DecisionBeliefUse> { belief_uses_view(&AgentView::from_observation(view),content,turn) }
 
 #[cfg(test)]
 mod tests {

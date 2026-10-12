@@ -1030,9 +1030,6 @@ fn field_treat(view:&Deliberation,content:&Content,action:&Action,acts:&[Act])->
     }).min().map(|(monster,kind,grade)|Act::ThrowTreat {monster,kind,grade})
 }
 
-// This is deliberately partial evidence: explicit selected risk inputs and the
-// used first-hop route are covered. Uninstrumented inputs, losing targets and
-// future boss phases cannot become causes just because their facts are held.
 pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: Vec<Act>, action: Action, capture: bool, planned: bool) -> (Turn, Vec<DecisionBeliefUse>) {
     if !planned && matches!(action,Action::Rest {..}|Action::RestToHeal {..}|Action::Treat {..}) {
         prepared_recovery_acts(view,content,&mut acts,&action);
@@ -1042,24 +1039,45 @@ pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: 
     super::life::pack(view, content, &action, &mut acts);
     let mut turn = finish_turn(view, content, acts, action);
     recruit_raid(view, content, &mut turn.acts);
-    if !capture { return (turn, Vec::new()); }
+    let used = if capture { belief_uses(view, content, &turn.action) } else { Vec::new() };
+    (turn, used)
+}
+
+/// Whether going there or working there is what the held plan has its holder do next. Asked of
+/// the view alone, with nothing already bought or said this turn.
+fn plan_takes(view: &Deliberation, content: &Content, action: &Action) -> bool {
+    if view.mind.intention.is_none() { return false; }
+    let next = view.uncounted(|| next_action(view, content, &mut Vec::new()));
+    match (next, action) {
+        (Some(Action::Travel { to: planned }), Action::Travel { to }) => planned == *to,
+        (Some(Action::Hunt { .. }), Action::Hunt { .. }) | (Some(Action::Explore), Action::Explore) => true,
+        _ => false,
+    }
+}
+
+// This is deliberately partial evidence: explicit selected risk inputs and the
+// used first-hop route are covered. Uninstrumented inputs, losing targets and
+// future boss phases cannot become causes just because their facts are held.
+// It reads the view and the action taken and nothing of how the action was chosen,
+// so a turn a person chose for themself and one chosen for them rest on the same beliefs.
+fn belief_uses(view: &Deliberation, content: &Content, action: &Action) -> Vec<DecisionBeliefUse> {
+    let actual = match action {
+        Action::Travel { to } => *to,
+        Action::Hunt { .. } | Action::Explore => view.me.location,
+        _ => return Vec::new(),
+    };
     let mut used = Vec::<BeliefStatus>::new();
-    if let Action::Travel { to } = turn.action
+    if let Action::Travel { to } = action
         && let Some(kind) = fact_kind(content, FactName::Route) {
         let start = u32::from(view.me.location.0);
         let target = u32::from(to.0);
-        let public = view.here.routes.iter().filter(|route| route.to == to).map(|route| i32::from(route.minutes)).min();
+        let public = view.here.routes.iter().filter(|route| route.to == *to).map(|route| i32::from(route.minutes)).min();
         if let Some(route) = view.beliefs.of_kind(kind).filter(|belief| super::routes::route_belief_is_way(content,belief.fact.a,belief.fact.b,belief.value) && belief.confidence.get() >= content.tuning.assumption_confidence)
             .filter(|belief| (belief.fact.a == start && belief.fact.b == target) || (belief.fact.a == target && belief.fact.b == start))
             .min_by_key(|belief| (belief.value, belief.fact.a, belief.fact.b))
             && public.is_none_or(|minutes| route.value < minutes) { used.push(route); }
     }
-    let actual = match turn.action {
-        Action::Travel { to } => Some(to),
-        Action::Hunt { .. } | Action::Explore => Some(view.me.location),
-        _ => None,
-    };
-    if planned && let Some(actual) = actual && let Some(intention) = &view.mind.intention {
+    if let Some(intention) = &view.mind.intention && plan_takes(view, content, action) {
         for weighted in &content.methods[intention.method.index()].considerations {
             let consideration = &content.considerations[weighted.consideration.index()];
             let selected = match content.runtime.input(consideration.id) {
@@ -1085,8 +1103,13 @@ pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: 
     }
     used.sort_by_key(|belief| (belief.fact.kind, belief.fact.a, belief.fact.b));
     used.dedup_by_key(|belief| (belief.fact.kind, belief.fact.a, belief.fact.b));
-    let used = used.into_iter().take(MAX_DECISION_BELIEF_USES).map(|belief| DecisionBeliefUse { decision_maker: view.me.id, fact: belief.fact.clone(), value: belief.value }).collect();
-    (turn, used)
+    used.into_iter().take(MAX_DECISION_BELIEF_USES).map(|belief| DecisionBeliefUse { decision_maker: view.me.id, fact: belief.fact.clone(), value: belief.value }).collect()
+}
+
+/// The beliefs a turn rests on, for whoever chose it: the same reading a person's own decision is
+/// given, made of the view they were shown and the action they took.
+pub fn belief_uses_view(view: &AgentView<'_>, content: &Content, turn: &Turn) -> Vec<DecisionBeliefUse> {
+    belief_uses(&Deliberation::new(view, content), content, &turn.action)
 }
 
 /// All decisions, including social initiatives and recovery, use controller verbs.

@@ -12,6 +12,7 @@ pub(super) fn review_with_transitions(view:&Observation,content:&Content)->(Mind
 pub(super) fn decide(view:&Observation,content:&Content)->Turn {super::decide(view,&prepared(content))}
 
 pub(super) fn decide_with_evidence(view:&Observation,content:&Content)->(Turn,Vec<DecisionBeliefUse>) {super::decide_with_evidence(view,&prepared(content))}
+pub(super) fn belief_uses(view:&Observation,content:&Content,turn:&Turn)->Vec<DecisionBeliefUse> {super::belief_uses(view,&prepared(content),turn)}
 
 pub(super) fn trace(view:&Observation,content:&Content)->DecisionTrace {super::trace(view,&prepared(content))}
 

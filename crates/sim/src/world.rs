@@ -597,7 +597,12 @@ impl World {
         self.daily_review(player);
         if self.tuning_trace.is_some() {let bindable=crate::tuning_trace::observer(||crate::agent::trace_view(&self.observe_view_minding(player,self.players[player.index()].mind.status()),&self.content).methods.iter().any(|row|row.allowed));self.tuning_decision_made(player,bindable);}
         self.input_log.push(InputRecord {time:self.time,seq:pending.seq,player,attempt:pending.attempt,turn:turn.clone()});
+        // What the turn rests on is read from the view its chooser was shown, before the turn changes anything:
+        // the reading a person's own decision is given. Only going somewhere or working a place rests on a belief.
+        let uses=if matches!(turn.action,Action::Travel {..}|Action::Hunt {..}|Action::Explore) {crate::agent::belief_uses_view(&self.observe_view_minding(player,self.players[player.index()].mind.status()),&self.content,&turn)} else {Vec::new()};
+        let (first_episode,action)=(self.next_episode,turn.action.clone());
         let report=self.apply(player,turn);
+        if report.action_failure.is_none() {self.capture_decision_evidence(player,first_episode,&action,uses);}
         self.count_turn_report(player,&report);
         if report.action_failure.is_none(){self.pending=None;}
         else if pending.attempt>=2 {

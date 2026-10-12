@@ -196,6 +196,12 @@ difference (`lie`, `misinformed`, `fabrication-admitted`) and measures harm from
 metrics only. A `wrong-belief-use` cites the event its belief was learned at (§3), so the harm can
 be followed back to the telling.
 
+Which beliefs a turn rested on is read from the view the turn was chosen over and the action it
+takes (`a2_agent::belief_uses_view`), for a native decision and an external controller's turn
+alike: at most four, the `route` belief a journey used where it is shorter than the way in sight,
+and the `zone-danger` the held plan weighed for the place a journey, hunt or exploration goes to,
+when that action is what the plan does next. A turn that does anything else rests on none.
+
 ## 4. Gossip
 
 Tavern gossip passes `gossip-facts` facts each way per conversation, and friends make

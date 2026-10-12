@@ -725,3 +725,13 @@ user still holds it at the value they used. `misinformation-harm` already cited 
 its use and the harm are one chain of recorded causes. Both kinds remain truth diagnostics that no journal or
 outcome shows. The world pack's fingerprint moves with the schema; no format constant does.
 
+### D96 — Belief use is read from the view and the turn, for every controller
+Deep-simulation campaign, 2026-10-12. The beliefs a turn rested on (`DecisionBeliefUse`, at most four) were
+collected inside the native decision and never for an external controller, so an external person's wrong belief
+was never recorded as used and their injuries counted as of unknown attribution. The reading is now
+`a2_agent::belief_uses_view(view, content, turn)`: a function of the view and the action taken, called by the
+native decision and by `World::submit_external`. "The plan weighed this danger" is no longer a flag the decision
+passes down but a question of the view: the action is what the held plan does next. Native results change only
+where an action taken for another reason is also the plan's next step. No protocol type changes; `Turn` still
+carries no reasons (decision 5 of the campaign).
+

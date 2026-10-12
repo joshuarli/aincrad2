@@ -30,7 +30,9 @@ fn danger()->FactRef {FactRef {kind:DANGER,a:1,b:0}}
 /// The liar has seen the field and says it is milder than it is; a bystander greets the hearer in
 /// the same minute and place; the hearer then decides for themself. `followed` is whether the
 /// chronicle records the learning of a field's danger, which the shipped pack does not.
-fn lied_to(followed:bool)->World {
+fn lied_to(followed:bool)->World {let mut world=told(followed);world.run_until(SimTime(0));world}
+/// The same world before the hearer has decided anything.
+fn told(followed:bool)->World {
     let c=content(followed);let mut world=World::new(&c,&a2_battle::BattlePack::default(),3);
     {let content=std::sync::Arc::make_mut(&mut world.content);
         content.monsters.push(MonsterDef {id:MonsterId(0),name:"Dire Wolf".into(),level:3,col_min:0,col_max:0,drops:vec![]});
@@ -42,7 +44,6 @@ fn lied_to(followed:bool)->World {
     let report=world.apply(LIAR,lie);assert_eq!((report.action_failure,report.act_failures),(None,Vec::new()));
     let greeting=Turn {acts:vec![Act::Tell {to:HEARER,facts:Vec::new(),via:None}],action:Action::Wait {minutes:240}};
     let report=world.apply(BYSTANDER,greeting);assert_eq!((report.action_failure,report.act_failures),(None,Vec::new()));
-    world.run_until(SimTime(0));
     world
 }
 
@@ -118,4 +119,33 @@ fn where_the_chronicle_follows_the_learning_the_chain_runs_through_it() {
     // What each saw for themself is learned of no event; only the hearer's learning of the lie has a cause.
     let told:Vec<_>=events(&world,"fact-learned").into_iter().filter(|event|!causes(event).is_empty()).map(|event|(event.actors.clone(),event.fact,event.value)).collect();
     assert_eq!(told,vec![(vec![HEARER],Some(FactKey::from(&danger())),1)]);
+}
+
+/// What an episode is recorded as having wrongly rested on: the fact, what was believed and what was so, and the kinds its record cites.
+fn wrongly_used(world:&World,who:PlayerId)->Vec<(Option<FactKey>,Option<i32>,i32,Vec<&str>)> {
+    let attribution=&world.players[who.index()].activity.as_ref().expect("an episode is under way").attribution;
+    assert!(attribution.known,"the episode's beliefs were read");
+    attribution.wrong_belief_causes.iter().map(|id|{let event=&world.chronicle[id.index()];(event.fact,event.second,event.value,causes(event).into_iter().map(|cause|kind_name(world,cause)).collect())}).collect()
+}
+
+#[test]
+fn a_turn_given_from_outside_rests_on_the_same_beliefs_as_the_one_a_person_chose() {
+    let chosen=lied_to(false);
+    let turn=Turn {acts:Vec::new(),action:chosen.players[HEARER.index()].activity.as_ref().unwrap().action.clone()};
+    assert_eq!(turn.action,Action::Travel {to:LocationId(1)});
+    // The same person with the same plan in mind, whose turn now comes from a controller outside the world.
+    let mut given=told(false);given.setup_external(HEARER,0).unwrap();
+    assert_eq!(given.advance_until_external(),Some(HEARER));
+    given.players[HEARER.index()].mind=crate::mind::Mind::from(chosen.players[HEARER.index()].mind.status());
+    let view=given.observe_view_minding(HEARER,given.players[HEARER.index()].mind.status());
+    assert_eq!(crate::agent::belief_uses_view(&view,&given.content,&turn),vec![crate::agent::DecisionBeliefUse {decision_maker:HEARER,fact:danger(),value:1}]);
+    drop(view);
+    assert_eq!(given.submit_external(HEARER,turn).action_failure,None);
+    assert_eq!(wrongly_used(&given,HEARER),vec![(Some(FactKey::from(&danger())),Some(1),3,vec!["conversation"])]);
+    assert_eq!(wrongly_used(&given,HEARER),wrongly_used(&chosen,HEARER));
+    // Hurt on the way, both are paid for the same.
+    for mut world in [given,chosen] {
+        world.record_combat_belief_harm(HEARER,5,false,None);
+        assert_eq!(world.misinformation_metrics,crate::MisinformationMetrics {injured_episodes:1,attributed_harms:1,unknown_episodes:0});
+    }
 }
