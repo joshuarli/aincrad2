@@ -2,6 +2,7 @@
 #![allow(clippy::print_stdout)]
 
 mod client;
+mod incident;
 mod reader;
 mod stuck;
 mod experiments;
@@ -104,6 +105,7 @@ Commands:
   chronicle <RUN> [--kind <KIND>] [--actor <ACTOR>] [--from <TIME>] [--to <TIME>] [--telling <DIR>]
   item <RUN> <ITEM>
   fact <RUN> <KIND> <A> [--b <B>]
+  incident <RUN> <KIND> <DOER> [--target <PLAYER>] [--day <N>] [--holder <PLAYER>]
   rel <RUN> <A> <B>
   stories <RUN> [--storylet <STORYLET>] [--actor <ACTOR>] [--story <DIR> [--overlay <OVERLAY>]...]
   stories <RUN> why-not <STORYLET> [--bind <VAR>=<PLAYER>]...
@@ -146,7 +148,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","session","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
+const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","session","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","incident","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
 
 #[derive(Clone)]
 struct RunOptions {
@@ -198,6 +200,8 @@ enum Cmd {
     Chronicle { run:PathBuf, kind:Option<String>, actor:Option<String>, from:Option<String>, to:Option<String>, retell:Retell },
     Item { run:PathBuf, item:u32 },
     Fact { run:PathBuf, kind:String, a:String, b:u32 },
+    /// Who holds an act of `kind` laid to `doer`, each traced to where the word began.
+    Incident { run:PathBuf, kind:String, doer:String, target:Option<String>, day:Option<u32>, holder:Option<String> },
     Rel { run:PathBuf, a:String, b:String },
     /// `story` reads the run again with the story pack of another content tree, and the overlays tried on it.
     Stories { run:PathBuf, storylet:Option<String>, actor:Option<String>, why_not:Option<String>, bindings:Vec<String>, story:Option<PathBuf>, overlay:Vec<PathBuf>, cards:bool, cut:bool },
@@ -281,6 +285,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut kind,mut actor,mut from,mut to,mut at,mut storylet,mut player)=(None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>);
     let mut bindings=Vec::new();let (mut cards_view,mut cut)=(false,false);let mut story=None::<PathBuf>;let mut telling=None::<PathBuf>;
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
+    let (mut about,mut on_day,mut held_by)=(None::<String>,None::<u32>,None::<String>);
     let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let (mut roles,mut effects,mut limits)=(false,false,history::WalkLimits::WHOLE);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let (mut read_all,mut per_kind)=(false,false);let mut dump=None::<PathBuf>;
     while let Some(arg)=parser.next()? {
         let runs=matches!(name.as_str(),"run"|"world"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play");
@@ -317,6 +322,9 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("from") if matches!(name.as_str(),"chronicle"|"trace")=>from=Some(text(&mut parser)?),
             Long("to") if matches!(name.as_str(),"chronicle"|"trace")=>to=Some(text(&mut parser)?),
             Long("b") if name=="fact"=>b=Some(numeric(&mut parser,"--b")?),
+            Long("target") if name=="incident"=>about=Some(text(&mut parser)?),
+            Long("day") if name=="incident"=>on_day=Some(numeric(&mut parser,"--day")?),
+            Long("holder") if name=="incident"=>held_by=Some(text(&mut parser)?),
             Long("storylet") if name=="stories"=>storylet=Some(text(&mut parser)?),
             Long("bind") if name=="stories"=>bindings.push(text(&mut parser)?),
             Long("cards") if name=="stories"=>cards_view=true,
@@ -398,6 +406,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "chronicle"=>{let [run]=positionals(values,["RUN"])?;Cmd::Chronicle {run:run.into(),kind,actor,from,to,retell}}
         "item"=>{let [run,item]=positionals(values,["RUN","ITEM"])?;Cmd::Item {run:run.into(),item:number(&item,"<ITEM>")?}}
         "fact"=>{let [run,kind,a]=positionals(values,["RUN","KIND","A"])?;Cmd::Fact {run:run.into(),kind,a,b:b.unwrap_or(0)}}
+        "incident"=>{let [run,kind,doer]=positionals(values,["RUN","KIND","DOER"])?;Cmd::Incident {run:run.into(),kind,doer,target:about,day:on_day,holder:held_by}}
         "rel"=>{let [run,a,b]=positionals(values,["RUN","A","B"])?;Cmd::Rel {run:run.into(),a,b}}
         "stories"=>{
             let (run,why_not)=match values.as_slice() {
@@ -602,9 +611,18 @@ fn execute(cmd:Cmd)->Result<()> {
             let kind=saved.content.facts.iter().find(|f|f.name==kind).ok_or_else(||format!("unknown fact kind {kind}"))?;
             let a=match a.parse::<u32>() {Ok(id)=>id,Err(_)=>u32::from(saved.content.locations.iter().find(|l|l.name==a).ok_or_else(||format!("unknown fact argument {a}"))?.id.0)};
             for record in saved.world.propagation.iter().filter(|r|r.key().kind==kind.id&&r.key().a==a&&r.key().b==b) {print_json(record)?;} }
+        Cmd::Incident { run,kind,doer,target,day,holder } => { let saved=storage::load(&run)?;
+            let kind=saved.content.incidents.iter().find(|known|known.name==kind).ok_or_else(||format!("unknown incident kind {kind}; one of {}",saved.content.incidents.iter().map(|known|known.name.as_str()).collect::<Vec<_>>().join(", ")))?.id;
+            let doer=resolve_player(&saved,&doer)?;
+            let target=target.as_deref().map(|target|resolve_player(&saved,target)).transpose()?;let holder=holder.as_deref().map(|holder|resolve_player(&saved,holder)).transpose()?;
+            let lines=incident::report(&saved.world,&saved.content,kind,doer,target,day,holder);
+            if lines.is_empty() {println!("nobody holds it");}
+            for line in lines {println!("{line}");} }
         Cmd::Rel { run,a,b } => { let saved=storage::load(&run)?; let a=resolve_player(&saved,&a)?;let b=resolve_player(&saved,&b)?;
             for (from,to) in [(a,b),(b,a)] {println!("{} -> {}",history::player_name(&saved.world,&saved.content,from),history::player_name(&saved.world,&saved.content,to));
-                if let Some(edge)=saved.world.players[from.index()].relations.iter().find(|r|r.to==to) { print_json(edge)?; } }
+                if let Some(edge)=saved.world.players[from.index()].relations.iter().find(|r|r.to==to) { print_json(edge)?; }
+                // The particular acts the one holds that the other did or had done to them.
+                for held in saved.world.players[from.index()].incidents.held().iter().filter(|held|held.doer==to||held.target==Some(to)) {println!("  holds {}",incident::line(&saved.world,&saved.content,held));} }
             for event in &saved.world.chronicle {if event.actors.contains(&a)&&event.actors.contains(&b) {println!("{}",history::render(&saved.world,&saved.content,event));}} }
         Cmd::Stories { run,storylet,actor,why_not,bindings,story,overlay,cards,cut } => { let mut saved=storage::load(&run)?; let actor=actor.as_deref().map(|a|resolve_player(&saved,a)).transpose()?;
             // Matches are derived, so a pattern is tried on a finished run by reading it again and simulating nothing.
@@ -2060,6 +2078,8 @@ mod tests {
         assert_eq!((seeds.as_str(),options.overlay,options.output,options.players,options.day_cap),("1..3",vec![PathBuf::from("a.kdl"),PathBuf::from("b.kdl")],Some(PathBuf::from("out")),Some(6),1));
         let Cmd::Batch {seeds,..}=command(&["batch"]) else {panic!("not batch")};
         assert_eq!(seeds,"1..3");
+        let Cmd::Incident {kind,doer,target,day,holder,..}=command(&["incident","runs/s1","stole","Kirito","--target","4","--day","12"]) else {panic!("not incident")};
+        assert_eq!((kind.as_str(),doer.as_str(),target.as_deref(),day,holder),("stole","Kirito",Some("4"),Some(12),None));
         assert!(!metrics_only);
         let Cmd::Batch {metrics_only,..}=command(&["batch","--metrics-only"]) else {panic!("not batch")};
         assert!(metrics_only);

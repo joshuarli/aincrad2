@@ -332,7 +332,13 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
         if let Some(deed_fact)=content.runtime.fact(a2_content::runtime::FactName::Deed) {
             let named=||held().filter_map(|(player,incident)|content.incidents[incident.kind.index()].deed.map(|deed|(player,a2_sim::FactKey {kind:deed_fact,a:incident.doer.0,b:u32::from(deed.0)})));
             values.insert("incidents.of_a_deed_kind".into(),named().count() as i64);
-            values.insert("incidents.without_deed".into(),named().filter(|(player,key)|player.beliefs.binary_search_by_key(key,|belief|belief.key).is_err()).count() as i64);
+            let bare=||held().filter(|(player,incident)|content.incidents[incident.kind.index()].deed.is_some_and(|deed|player.beliefs.binary_search_by_key(&a2_sim::FactKey {kind:deed_fact,a:incident.doer.0,b:u32::from(deed.0)},|belief|belief.key).is_err()));
+            values.insert("incidents.without_deed".into(),bare().count() as i64);
+            // Why: by which road the incident came, and whether its holder's deed beliefs were already at the
+            // kind's cap, so that a deed taught beside the incident had to push another out or go itself.
+            for (name,distance) in [("took-part",0),("saw",1),("told",2)] {values.insert(format!("incidents.without_deed.{name}"),bare().filter(|(_,incident)|incident.source.distance()==distance).count() as i64);}
+            let cap=usize::from(content.facts[deed_fact.index()].cap);
+            values.insert("incidents.without_deed.holder_at_deed_cap".into(),bare().filter(|(player,_)|player.beliefs.iter().filter(|belief|belief.key.kind==deed_fact).count()>=cap).count() as i64);
         }
     }
     if !living.is_empty() {
