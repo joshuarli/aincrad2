@@ -1,25 +1,13 @@
-ol.phases { padding-left: 1.4em; font-size: var(--text-sm); }
-ol.phases li + li { margin-top: var(--space-2); }
-
-/* ── Where an outing went ────────────────────────────────────────────────── */
-/* An outing's route is a cross-section: safe ground at the top and each level of the
-   labyrinth under it, tinted as the floor's map tints them, with the path stepping between
-   them and what happened strung along it. Its marks are the timeline's own. */
-.route { --tl-surface: var(--surface); margin: var(--space-3) 0 0; }
-.route-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-2); }
-.route .tl-plot { min-width: calc(var(--route-width) * 1px); }
-.route-level rect { fill: color-mix(in srgb, var(--ground) 22%, var(--tl-surface)); }
-.route-level text { fill: var(--text-muted); font-weight: 600; }
-.route-path { fill: none; stroke: var(--text); stroke-width: 1.5; stroke-linejoin: round; opacity: .55; }
-.route-stop circle { fill: var(--ground); stroke: var(--tl-surface); stroke-width: 2; }
-.route-name { fill: var(--text); }
-.route-trap { fill: var(--warn); stroke: var(--tl-surface); stroke-width: 1.5; }
-.route-trap[data-safe] { fill: var(--tl-surface); stroke: var(--warn); }
-.route-note { fill: var(--text-muted); stroke: var(--tl-surface); stroke-width: 1; }
-.route-legend { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; padding: 0; color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-sans); }
-.route-legend li { display: flex; align-items: center; gap: var(--space-2); }
-.route-legend svg { width: .7rem; height: .7rem; overflow: visible; }
-.route .note { margin: var(--space-2) 0 0; }
+/* ── An outing's sheet ───────────────────────────────────────────────────── */
+/* What it took, in the colors of what is counted. */
+.xp { color: var(--xp); }
+.coin { color: var(--col); }
+/* What a list leaves out is said once, in words (there is no sheet of the rest); and under a lede
+   the line that names the company a march belonged to has the same quiet voice. */
+.rest { display: block; margin-top: var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.row .fights { display: inline; }
+/* A death a list opens is told by the name alone: the person's own muted ink, not the death's red. */
+.section .ref[data-kind="death"][data-gone] { color: var(--muted); }
 
 /* ── Where it happened ───────────────────────────────────────────────────── */
 /* A floor's schematic. A place is a disc tinted by the ground it stands on (safe ground pale,
@@ -51,22 +39,18 @@ ol.phases li + li { margin-top: var(--space-2); }
 .legend { display: flex; gap: var(--s3); margin-top: var(--s2); font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: var(--s2); }
 .legend i { width: 12px; height: 12px; border-radius: 50%; background: var(--tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent); }
-/* How dangerous a place is taken to be: a bar a level, the level it is in the accent. */
-.danger { display: block; width: auto; margin-top: var(--space-2); --tl-surface: var(--surface); }
-.danger-bar { fill: var(--line-strong); }
-.danger-bar[data-actual] { fill: var(--accent); }
-
-/* ── Worn routes through a place ─────────────────────────────────────────── */
-/* Drawn on the same ground as an outing's route. A way is a stroke whose width and
-   opacity the renderer sets from how many outings walked it, so overlapping strokes
-   darken further; its hit path is wider and invisible so a thin way can still be pointed at. */
-.place-route { fill: none; stroke: var(--text); stroke-linecap: round; }
-.place-routes .place-route-hit { fill: none; stroke: transparent; stroke-width: 12; }
-.place-routes .tl-mark:hover > .place-route-hit, .place-routes .tl-mark:focus-visible > .place-route-hit { stroke: transparent; }
-.place-routes .tl-mark:hover > .place-route, .place-routes .tl-mark:focus-visible > .place-route { stroke: var(--accent); stroke-opacity: 1; }
-.place-routes .route-stop[data-here] circle { stroke: var(--accent); stroke-width: 3; }
-.place-routes .route-name[data-here] { font-weight: 700; fill: var(--text); }
-.route-legend .place-route { stroke: var(--text); }
+/* ── The way through a place ─────────────────────────────────────────────── */
+/* The places the outings stood in, from the highest ground down, on one line: each in the
+   color of its kind, this place in the accent, a dagger over each place for each who fell. */
+.figure.way svg circle { fill: var(--surface); stroke: var(--c-place); stroke-width: 1.5; }
+.figure.way svg text { fill: var(--c-place); }
+.figure.way a[data-kind="boss"] circle { stroke: var(--c-boss); }
+.figure.way a[data-kind="boss"] text { fill: var(--c-boss); }
+.figure.way .way-here circle { fill: var(--accent); stroke: var(--accent); }
+.figure.way .way-here text { fill: var(--accent); }
+.figure.way .way-dagger text { fill: var(--bad); }
+.figure.way a { text-decoration: none; cursor: pointer; }
+.figure.way a:hover text { text-decoration: underline; }
 
 /* The gazette is a table: the day, the place, and what was told there. */
 table.gazette { width: 100%; border-collapse: collapse; font: var(--text-sm) / 1.6 var(--font-serif); }
