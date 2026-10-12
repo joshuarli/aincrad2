@@ -383,7 +383,7 @@ impl<'a> Ctx<'a> {
         Entry {kind:"group",eyebrow:"Raid company".into(),title:self.group_label(Ref::Raid(raid)),tip,body,attrs:self.data("result",self.raid_result(raid))}
     }
 
-    /// The marches mustered on one boss as a line: how many, when, how many never set out, and how the one that decided it came out. A
+    /// The marches mustered on one boss as a line: how many, when, how many broke up before going in, and how the one that decided it came out. A
     /// boss mustered on once is told as that march.
     fn raid_boss_row(&self,marches:&[&RaidCompany])->String {
         let boss=self.mention(Ref::Boss(marches[0].boss));
@@ -436,7 +436,7 @@ impl<'a> Ctx<'a> {
             lists.push(context! {title=>"Households",rows,more=>0});
         }
         if !groups.raids.is_empty() {
-            // Several marches mustered on one boss are one line: how many, over which days, how many never set out and the one that decided it.
+            // Several marches mustered on one boss are one line: how many, over which days, how many broke up before going in and the one that decided it.
             let mut bosses=Vec::new();
             for company in &groups.raids {if !bosses.contains(&company.boss) {bosses.push(company.boss);}}
             let rows:Vec<_>=bosses.into_iter().map(|boss| {

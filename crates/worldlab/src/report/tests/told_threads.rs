@@ -319,7 +319,9 @@ fn a_death_that_cites_its_fight_is_told_as_a_death_by_what_killed_them_and_not_a
 }
 
 #[test]
-fn marches_mustered_on_one_boss_are_one_line_that_says_how_many_never_set_out_and_which_took_it() {
+/// A march that broke up is one with no fight at the boss, whether or not it set out, so it is
+/// said to have broken up before going in and never to have not set out.
+fn marches_mustered_on_one_boss_are_one_line_that_says_how_many_broke_up_and_which_took_it() {
     use a2_analysis::ties::{RaidCompany,RaidOutcome};
     use a2_base::ids::{BossId,RaidId};
     let saved=fixture();
@@ -329,8 +331,9 @@ fn marches_mustered_on_one_boss_are_one_line_that_says_how_many_never_set_out_an
     assert!(ctx.groups.set(crate::report::ties::Groups {companies:Vec::new(),households:Vec::new(),raids:vec![march(0,3,1,RaidOutcome::BrokeUp),march(1,5,2,RaidOutcome::BrokeUp),march(2,8,3,RaidOutcome::Cleared(at(8,12,0)))]}).is_ok());
     let said=unlinked(&ctx.groups_section("groups",crate::report::Scope::WHOLE));
     let boss=&saved.content.bosses[0].name;
-    assert!(said.contains(&format!("Three marches were mustered on {boss}, from day 3 to day 8; two never set out. The third march, {}&#39;s, took it.",name(&saved,3))),"{said}");
-    assert_eq!(said.matches("never set out").count(),1,"three marches are not three lines: {said}");
+    assert!(said.contains(&format!("Three marches were mustered on {boss}, from day 3 to day 8; two broke up before going in. The third march, {}&#39;s, took it.",name(&saved,3))),"{said}");
+    assert_eq!(said.matches("broke up before going in").count(),1,"three marches are not three lines: {said}");
+    assert!(!said.contains("set out"),"{said}");
 }
 
 #[test]

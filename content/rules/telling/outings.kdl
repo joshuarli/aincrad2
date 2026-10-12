@@ -138,15 +138,15 @@ template "ordinal-10" { text "tenth" }
 
 template "raid-name-cleared" { text "The {ordinal} march on {boss}, which took it" }
 template "raid-name-repelled" { text "The {ordinal} march on {boss}, turned back in {place}" }
-template "raid-name-broke-up" { text "The {ordinal} march on {boss}, which never set out" }
+template "raid-name-broke-up" { text "The {ordinal} march on {boss}, which broke up before going in" }
 template "raid-name-mustered" { text "The {ordinal} march on {boss}, still mustered" }
 
-// Several marches mustered on one boss are one line of the list: how many, when, how many never set out and how the deciding one came out.
+// Several marches mustered on one boss are one line of the list: how many, when, how many broke up before going in (set out or not) and how the deciding one came out.
 template "raid-deciding" { text "The {ordinal} march, {leader}'s," }
 template "raid-boss-count" { text "{count} marches were mustered on {boss}, from day {first} to day {last}" }
 template "raid-boss-count-day" { text "{count} marches were mustered on {boss} on day {day}" }
-template "raid-boss-never" { text "; {never} never set out" }
-template "raid-boss-never-any" { text "; none of them set out" }
+template "raid-boss-never" { text "; {never} broke up before going in" }
+template "raid-boss-never-any" { text "; none of them went in" }
 template "raid-boss-took" { text ". {deciding} took it." }
 template "raid-boss-turned" { text ". {deciding} went in and came away with it still standing." }
 template "raid-boss-mustered" { text ". {deciding} is still mustered." }

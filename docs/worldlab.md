@@ -828,7 +828,7 @@ who did not die within the hour; past three mourners the card says how many and 
 **Stories.** Events are joined into scenes and folded into stories before they are told (`analysis::episodes`; the edges,
 folds and told-once ledger are in [STORY.md §6.4](STORY.md#64-the-tellers)). A boss's fall is told from the fight, never
 from the list of those who went in, and a floor's first fall comes before any other lord's. A raid list is one line per
-boss: how many marches mustered, over which days, how many never set out, which one decided it.
+boss: how many marches mustered, over which days, how many broke up before going in, which one decided it.
 
 ### A tab per floor
 
