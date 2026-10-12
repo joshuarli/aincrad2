@@ -161,14 +161,8 @@ impl Composer<'_, '_> {
             (Degree::Miss, _) | (_, None) => self.name(target),
             (_, Some(part)) => marked!(self.name(target), "'s ", self.part(target, part)),
         };
-        // The proper name of a technique belongs to those who know it, as in the narration.
-        let ability_name = {
-            let name = &source.pack.abilities[ability.index()].name;
-            match source.text.term(TermKind::Ability, ability.0) {
-                Some(term) => match (&term.known, source.knows(self.viewpoint, ability, strike.attack)) { (Some(known), true) => known.clone(), _ => term.text.clone() },
-                None => plain(name),
-            }
-        };
+        // A technique is said by the pack's own name for it, as the fighters' cards give it.
+        let ability_name = plain(&source.pack.abilities[ability.index()].name);
         let with = marked!(article(&ability_name), " ", Marked::mention(&ability_name, Mention::Ability(ability)));
         let mut line = format!("{} {verb} {} with {}", said(self.links, self.name(attacker).capitalized()), said(self.links, struck), said(self.links, with));
         if degree != Degree::Miss {
@@ -192,6 +186,8 @@ impl Composer<'_, '_> {
         let target_pronouns = self.pronouns(target);
         let attacker_side = source.side(attacker);
         let mut downed = false;
+        let mut ending: Vec<String> = Vec::new();
+        let mut fled = false;
         let mut tide = None;
         let mut surge = false;
         for index in &strike.moment {
@@ -218,6 +214,8 @@ impl Composer<'_, '_> {
                 EventKind::StatusApplied { .. } if event.cause.is_some_and(|cause| strike.moment.iter().any(|index| events[*index].id == cause && matches!(events[*index].kind, EventKind::Downed { .. }))) => {}
                 EventKind::StatusApplied { actor, status, .. } if self.began.contains(&event.id) => {
                     if actor == target { if self.harmed.borrow_mut().insert((actor, status)) { harmed.push(status); } }
+                    // What a swing leaves its own striker in (off balance, flowing) is not news of the blow.
+                    else if actor == attacker {}
                     else if source.side(actor).is_some() && source.side(actor) == attacker_side {
                         match helped.iter_mut().find(|(known, _)| *known == status) { Some((_, who)) => who.push(actor), None => helped.push((status, vec![actor])) }
                     } else { elsewhere.push((actor, status)); }
@@ -226,14 +224,13 @@ impl Composer<'_, '_> {
                     downed = true;
                     felled = true;
                     let went = format!("went {}", self.word("status down", None, "down"));
-                    sentences.push(format!("{} {went}.", capital(self.pronoun_or_name(actor, target, target_pronouns))));
+                    ending.push(format!("{} {went}.", capital(self.pronoun_or_name(actor, target, target_pronouns))));
                 }
-                EventKind::Fled { actor } if actor == target => {
-                    sentences.push(format!("{} broke and fled.", capital(self.pronoun_or_name(actor, target, target_pronouns))));
-                }
-                EventKind::TideChanged { from, to, .. } => {
+                EventKind::Fled { actor } if actor == target => fled = true,
+                // Only a turn someone's deed made is told; a tide that merely settles back is not news.
+                EventKind::TideChanged { from, to, .. } if crate::tempo::turned(source, event) => {
                     let band = |tide| TideBand::read(tide, &source.pack.rules);
-                    if band(from) != band(to) {
+                    {
                         let party = source.setup.combatants.first().map_or(0, |combatant| combatant.side.index());
                         let band = band(to.abs());
                         tide = Some(if band == TideBand::Even { "The tide evened out.".to_owned() } else {
@@ -253,10 +250,12 @@ impl Composer<'_, '_> {
                 if let EventKind::Died { actor, .. } = events[*index].kind {
                     felled = true;
                     let name = said(self.links, self.name(actor).capitalized());
-                    sentences.push(format!("{name} {}.", self.word("kill", None, "fell")));
+                    ending.push(format!("{name} {}.", self.word("kill", None, "fell")));
                 }
             }
         }
+        // A creature that fell in the blow did not also break and run.
+        if fled && !felled { ending.push(format!("{} broke and fled.", capital(self.pronoun_or_name(target, target, target_pronouns)))); }
         if !harmed.is_empty() {
             let subject = capital(self.pronoun_or_name(target, target, target_pronouns));
             let were = if target_pronouns == Pronouns::They { "were" } else { "was" };
@@ -278,6 +277,7 @@ impl Composer<'_, '_> {
             let word = self.word("status down", None, &said(self.links, Marked::mention(&name, Mention::Status(status))));
             sentences.push(format!("{} was left {word}.", said(self.links, self.name(actor).capitalized())));
         }
+        sentences.extend(ending);
         Told { said: sentences.join(" "), felled, tide, surge }
     }
 
@@ -292,6 +292,8 @@ impl Composer<'_, '_> {
         let lines = explain::explain(source, source.log.events[strike.attack].id);
         let mut stats = 0;
         let mut rows: Vec<Value> = Vec::new();
+        // Lasting effects come as several lines of one kind: one row says them all.
+        let mut lasting: Vec<String> = Vec::new();
         for line in lines.iter().filter(|line| line.stage != "event") {
             let label = match line.stage {
                 "stat" => { stats += 1; match stats { 1 => "Attack", 2 => "Defense", _ => "Stat" } }
@@ -301,12 +303,31 @@ impl Composer<'_, '_> {
                 "armor" => "Armor",
                 "barrier" => "Barrier",
                 "damage" => "Damage",
-                "nerve" => "Nerve",
+                "wound" => "Wound",
+                "threshold" => "Threshold",
+                "capacity" => { lasting.push(tidied(line).html(calc_links)); continue; }
                 _ => continue,
             };
             // The label names a notion of the rules where it stands for one, so it opens its explanation.
             let label = explain::stage_concept(line.stage).map_or_else(|| super::escape(label), |concept| calc_links.link(Mention::Concept(concept), label));
             rows.push(context! {label => html(label), said => html(tidied(line).html(calc_links))});
+        }
+        if !lasting.is_empty() { rows.push(context! {label => "Lasting effect", said => html(lasting.join(" · "))}); }
+        // What the deeds of the moment did to nerve: who moved by how much, for each deed.
+        if let Some(trace) = source.trace {
+            let mut deeds: Vec<(&'static str, Vec<String>)> = Vec::new();
+            for index in &strike.moment {
+                for detail in trace.for_event(source.log.events[*index].id) {
+                    let a2_battle::record::Detail::Nerve { actor, deed, delta, .. } = detail else { continue; };
+                    let word = explain::deed_word(*deed, true);
+                    let who = format!("{} {delta:+}", said(calc_links, naming::combatant(source, *actor)));
+                    match deeds.iter_mut().find(|(known, _)| *known == word) { Some((_, moved)) => moved.push(who), None => deeds.push((word, vec![who])) }
+                }
+            }
+            if !deeds.is_empty() {
+                let said = deeds.into_iter().map(|(word, moved)| format!("{word}: {}", moved.join(", "))).collect::<Vec<_>>().join(" · ");
+                rows.push(context! {label => "Nerve", said => html(said)});
+            }
         }
         // What it did to anyone's gauges, said once for each of them.
         let events = &source.log.events;
@@ -314,7 +335,7 @@ impl Composer<'_, '_> {
         let mut moved: Vec<(ActorId, Vec<(GaugeId, i32)>)> = Vec::new();
         for index in &strike.moment {
             let EventKind::GaugeChanged { actor, gauge, from, to } = events[*index].kind else { continue; };
-            if gauge == vitality { continue; }
+            if gauge == vitality || Some(gauge) == source.pack.core.morale { continue; }
             let who = match moved.iter().position(|(known, _)| *known == actor) { Some(at) => at, None => { moved.push((actor, Vec::new())); moved.len() - 1 } };
             match moved[who].1.iter_mut().find(|(known, _)| *known == gauge) { Some(net) => net.1 += to - from, None => moved[who].1.push((gauge, to - from)) }
         }
@@ -379,6 +400,16 @@ pub(super) fn rounds(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Li
     let mut items: Vec<(u32, usize, Item<'_>)> = Vec::new();
     let mut covered: HashSet<usize> = HashSet::new();
     let in_round = round_of;
+    // The first moments of a fight are the lede's: who saw whom first and who moved first.
+    let frame = |lead: Option<usize>| lead.is_some_and(|lead| matches!(events[lead].kind, EventKind::BattleStarted | EventKind::BattleEnded { .. } | EventKind::Opening { .. } | EventKind::FirstMove { .. }));
+    // What the plain narration tells, and what the frame covers: an interpretation of only those is told twice.
+    let mut said_plain: HashSet<usize> = HashSet::new();
+    for sentence in full.sentences.iter().filter(|sentence| sentence.storylet.is_none() && !only_gauges(source, sentence)) {
+        let lead = sentence.evidence.first().and_then(|id| source.index_of(*id));
+        let has_attack = sentence.evidence.iter().filter_map(|id| source.index_of(*id)).any(|index| matches!(events[index].kind, EventKind::AttackResolved { .. }));
+        if has_attack || (!frame(lead) && lead.is_some_and(|lead| told[lead])) { continue; }
+        said_plain.extend(sentence.evidence.iter().filter_map(|id| source.index_of(*id)));
+    }
     for sentence in &full.sentences {
         if only_gauges(source, sentence) { continue; }
         let lead = sentence.evidence.first().and_then(|id| source.index_of(*id));
@@ -393,7 +424,13 @@ pub(super) fn rounds(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Li
             continue;
         }
         // The frame of the fight is the lede's; a sentence about what a strike's line already said is an echo.
-        let echo = sentence.storylet.is_none() && lead.is_some_and(|lead| told[lead] || matches!(events[lead].kind, EventKind::BattleStarted | EventKind::BattleEnded { .. }));
+        let carries_fall = sentence.evidence.iter().filter_map(|id| source.index_of(*id)).any(|index| matches!(events[index].kind, EventKind::Died { .. } | EventKind::Downed { .. }));
+        let echo = if sentence.storylet.is_none() {
+            frame(lead) || lead.is_some_and(|lead| told[lead])
+        } else {
+            // An interpretation keeps what it alone says: who struck the last blow. The rest repeats a line.
+            !carries_fall && sentence.evidence.iter().filter_map(|id| source.index_of(*id)).any(|index| told[index] || said_plain.contains(&index))
+        };
         if echo { continue; }
         // A fall is told as the strikes tell one, in the one word, whatever phrase the narrator found for it.
         if sentence.storylet.is_none() && let Some(EventKind::Died { actor, .. }) = lead.map(|lead| events[lead].kind) {
