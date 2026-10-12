@@ -25,8 +25,8 @@ fn lifeline(sheet:&str)->&str {super::section_of(sheet,"lifeline").expect("a she
 fn the_run_in_time_is_drawn_under_the_masthead_in_lanes_whose_figures_are_the_worlds() {
     let (saved,html)=climb();
     let (guide,story)=tab_panels(html,"floor-2");
-    assert!(guide.contains("<li><a href=\"#floor-2/timeline\" data-chapter=\"floor-2/timeline\">Timeline</a></li>"));
-    assert!(story.split("<main").next().unwrap().contains("<figure id=\"floor-2/timeline\" class=\"timeline\""),"the timeline is part of the masthead");
+    assert!(guide.contains("<li><a href=\"#floor-2/section-timeline\" data-chapter=\"floor-2/timeline\">Timeline</a></li>"));
+    assert!(story.contains("<figure id=\"floor-2/timeline\" class=\"timeline\""),"the timeline is a destination of the guide");
     let drawn=figure(story);let world=&saved.world;
     let told=timeline::world_timeline(world,&saved.content);
     let alive=world.players.iter().filter(|player|player.is_alive()).count();
@@ -100,7 +100,7 @@ fn a_raid_is_ticks_for_its_calls_a_ring_for_its_muster_and_a_mark_that_opens_the
 #[test]
 fn a_raid_that_went_in_on_an_outing_the_run_holds_is_a_mark_that_opens_the_outing() {
     let saved=super::expedition::raided();
-    let drawn=context(&saved).timeline_figure("time");
+    let drawn=context(&saved).timeline_figure("time",false);
     let (count,raids)=lane(&drawn,"Raids").unwrap();
     assert_eq!(count,"1 mustered · 1 fought");
     assert_eq!(marked(raids),vec![Ref::Expedition(a2_base::ids::ExpeditionId(0)).key()],"going through the door opens the raid told whole, which opens the fight");

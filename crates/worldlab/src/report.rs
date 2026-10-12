@@ -24,6 +24,7 @@ mod whimsy;
 mod work_bouts;
 mod nerve;
 mod panels;
+mod front;
 mod person;
 mod codex;
 mod icons;
@@ -53,7 +54,7 @@ pub use told::diagnose;
 pub mod prose;
 pub use assets::Assets;
 use assets::html;
-use minijinja::context;
+use minijinja::{context,Value};
 use codex::{Term,Word};
 use sheets::{Ctx,Moment,Ref,Template};
 
@@ -368,7 +369,7 @@ impl Tab {
     /// What the tab is called on the tab bar, and the line under it.
     fn label(&self)->(String,String) {
         let day=self.saved.world.time.day();
-        let name=match self.floor {Some(floor)=>format!("Floor {floor}"),None=>"World".into()};
+        let name=match self.floor {Some(floor)=>format!("Floor {floor}"),None=>"Front page".into()};
         (name,match self.state {FloorState::Cleared {..}=>format!("cleared day {day}"),FloorState::Unfinished if self.floor.is_some()=>format!("unfinished · day {day}"),FloorState::Unfinished=>format!("day {day}")})
     }
     /// A floor's tab stands where its boss fell, unless the run stopped on it; the world stands at the end.
@@ -680,20 +681,6 @@ fn chapters(tab:&Tab,scores:&[i64])->Vec<Chapter> {
     chapters
 }
 
-/// One tab's part of the world guide: its chapters and the figures of its moment, as three
-/// lists of links into the page.
-fn guide(ctx:&Ctx,tab:&Tab,chapters:&[Chapter])->String {
-    // The sidebar's world shortcut opens the floor guide without a mention, so the sheet joins
-    // this tab's library here: the script finds it in every tab to read each tab's standings.
-    ctx.key(Ref::Directory(sheets::Directory::Floor));
-    let story=chapters.iter().enumerate().map(|(index,chapter)|context! {anchor=>tab.anchor(index),title=>chapter.title.clone()}).collect::<Vec<_>>();
-    // Three short lists and not one long one: the run at a glance, its story, and its records.
-    let glance:Vec<_>=panels::nav(ctx,tab,panels::Place::Header).into_iter().chain(panels::nav(ctx,tab,panels::Place::BeforeChapters)).collect();
-    ctx.assets.render("sidebar.html",context! {
-        lists=>[context! {title=>"At a glance",links=>glance},context! {title=>"Story",links=>story},context! {title=>"Ledgers",links=>panels::nav(ctx,tab,panels::Place::AfterChapters)}],
-    })
-}
-
 /// One tab, rendered: its name on the tab bar, its part of the guide, its story, and the
 /// entries its mentions open.
 struct Page {
@@ -718,17 +705,13 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
             famous.sort_by_key(|(fame,id)|(std::cmp::Reverse(*fame),*id));
             sheets::Before {famous:famous.into_iter().map(|(_,id)|id).collect(),fought:u64::from(then.world.fight_count),economy:a2_analysis::economy::economy(&then.world,&then.content)}
         }));
-    let guide=guide(&ctx,tab,chapters);
-    // With one floor the day says it all; with more, the dek says which floor this is the history of.
-    let dek=match (saved.content.floors.len()>1,tab.floor,tab.state) {
-        (true,Some(floor),FloorState::Cleared {..})=>told_counted(tab,"dek-floor-fell",world.players.len(),&[("{floor}",floor.to_string()),("{day}",world.time.day().to_string())]),
-        (true,Some(floor),FloorState::Unfinished)=>told_counted(tab,"dek-floor-standing",world.players.len(),&[("{floor}",floor.to_string()),("{day}",world.time.day().to_string())]),
-        _=>told_counted(tab,"dek-world",world.players.len(),&[("{day}",world.time.day().to_string())]),
-    };
+    // The sidebar's People link opens the floor guide, which joins this tab's library here: the script finds it in every tab to read
+    // each tab's standings.
+    let directory=ctx.key(Ref::Directory(sheets::Directory::Floor));
+    let link=link_of(tab,chapters);
     let told:Vec<_>=chapters.iter().enumerate().map(|(index,chapter)| {
         // A fight, a work or an outing a chapter has already opened is not offered again by a later paragraph of it.
         let mut shown=Shown::default();
-        let link=|at:usize|(at<chapters.len()).then(||tab.anchor(at));
         // A table of the day, the place and what was said there where every paragraph reads so; otherwise the paragraphs as they are.
         let rows=chapter.table.then(||gazette_rows(&ctx,chapter,&mut shown,&link)).flatten();
         let headline=match (&chapter.headline,&rows) {
@@ -739,35 +722,87 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
         let paragraphs:Vec<_>=if rows.is_some() {Vec::new()} else {chapter.paragraphs.iter().enumerate().map(|(at,paragraph)|html(chapter.heads.iter().find(|(head,_)|*head==at).map_or(String::new(),|(_,head)|format!("<h3>{}</h3>",escape(head)))+&paragraph_html(&ctx,paragraph,&mut shown,&link))).collect()};
         context! {anchor=>tab.anchor(index),title=>chapter.title.clone(),headline,paragraphs,rows=>rows.map(|rows|rows.into_iter().map(|row|row.0).collect::<Vec<_>>())}
     }).collect();
-    let start=start_here(&ctx,tab,chapters,&link_of(tab,chapters));
-    let story=assets.render("story.html",context! {
-        dek,start,
-        header=>html(panels::render(&ctx,tab,panels::Place::Header)),before=>html(panels::render(&ctx,tab,panels::Place::BeforeChapters)),
-        chapters=>told,after=>html(panels::render(&ctx,tab,panels::Place::AfterChapters)),
-    });
+    let reach=reach(&ctx,tab,chapters,&told,&directory,assets);
+    // Where the stretch ended short of its end, the page says so under its title: it is the one thing the run's claim leaves out.
+    let ending=chapters.iter().find(|chapter|chapter.title=="Ending").filter(|_|match (tab.state,tab.floor) {
+        (FloorState::Cleared {..},_)=>false,
+        (FloorState::Unfinished,Some(_))=>true,
+        (FloorState::Unfinished,None)=>floors::frontier(&saved.content,&floors::clears(world,&saved.content)).is_some()||matches!(world.ended,Some(EndReason::AllDead|EndReason::Stalled)),
+    }).and_then(|chapter|chapter.paragraphs.first()).map(|paragraph|rich_in(&ctx,&paragraph.text,&link));
+    let front=match tab.floor {
+        None=>front::world(&ctx,tab,chapters,&link,ending,ctx.timeline_figure("",true),ctx.economy_flow()),
+        Some(_)=>front::floor(&ctx,tab,chapters,&link,ending,ctx.places_section(&tab.anchor_of("map"))),
+    };
+    let story=assets.render("story.html",context! {view=>"page",front,destinations=>reach.bodies.into_iter().map(html).collect::<Vec<_>>()});
     let story=cards::apply(&story,&cards::Policy {subject:None,chips:cards::ChipReach::Section});
+    let guide=reach.guide;
     let asof=assets.render("asof.html",context! {tab=>&tab.key,said=>told_template(tab,"report-told-so-far",&[("{day}",world.time.day().to_string()),("{when}",tab.moment().when(&tab.saved.world.telling))])});
     Page {key:tab.key.clone(),label:tab.label(),last:tab.last,home:false,guide,story,entries:ctx.entries(),icons:ctx.icons.take(),asof}
 }
 
-/// The address of a chapter of the tab, where there is one.
-fn link_of<'t>(tab:&'t Tab,chapters:&'t [Chapter])->impl Fn(usize)->Option<String>+'t {move |at|(at<chapters.len()).then(||tab.anchor(at))}
+/// The address of a chapter of the tab, where there is one: the sheet the page builds from the chapter.
+fn link_of<'t>(tab:&'t Tab,chapters:&'t [Chapter])->impl Fn(usize)->Option<String>+'t {move |at|(at<chapters.len()).then(||tab.anchor_of(&format!("section-chapter-{at}")))}
 
-/// The first screen's answer to where to start: the front page's lead line, the few chapters that tell a story and are worth reading first,
-/// and, small, what the page is made from and how to move about it. A tab whose chapters hold no front page leads with its overview.
-fn start_here(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->Option<String>)->minijinja::Value {
-    let titles:Vec<String>=["front-title","records-title","gazette-title","meanwhile-title"].iter().filter_map(|name|tab.saved.world.telling.template(name).map(|template|template.text.clone())).collect();
-    let front=tab.saved.world.telling.template("front-title").map(|template|template.text.clone());
-    let lead=chapters.iter().find(|chapter|Some(&chapter.title)==front.as_ref()).and_then(|chapter|chapter.paragraphs.iter().find(|paragraph|!paragraph.evidence.is_empty()))
-        .or_else(||chapters.first().and_then(|chapter|chapter.paragraphs.first()));
-    // A story is any chapter that is not the overview, the ending or one of the pages of lists and headlines.
-    let reads:Vec<_>=chapters.iter().enumerate().filter(|(_,chapter)|!titles.contains(&chapter.title)&&!matches!(chapter.title.as_str(),"Overview"|"Ending")).take(3)
-        .map(|(at,chapter)|context! {anchor=>tab.anchor(at),title=>chapter.title.clone()}).collect();
-    context! {
-        lead=>lead.map(|paragraph|html(rich_in(ctx,&paragraph.text,link))),reads,
-        title=>told_template(tab,"sheet-start-title",&[]),read=>told_template(tab,"sheet-start-read",&[]),
-        note=>told_template(tab,"sheet-start-note",&[("{seed}",tab.saved.meta.seed.to_string())]),
+/// The guide of one tab and the destinations it leads to.
+struct Reach {guide:String,bodies:Vec<String>}
+
+/// What a tab holds beyond its front page, as the guide lists it and as the sections the script builds each destination's sheet from.
+/// A destination of a single panel is that panel's own section; one of several is a section that holds them under its title. The
+/// overview and the ending say again what the front page's title does, and are not told.
+fn reach(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],told:&[Value],directory:&str,assets:&Assets)->Reach {
+    use panels::{Group,DESTINATIONS};
+    let telling=&tab.saved.world.telling;
+    let titled=|name:&str|telling.template(name).map(|template|template.text.clone());
+    let at=|title:Option<String>|title.and_then(|title|chapters.iter().position(|chapter|chapter.title==title));
+    let (records,gazette,meanwhile,front_page)=(at(titled("records-title")),at(titled("gazette-title")),at(titled("meanwhile-title")),at(titled("front-title")));
+    let section=|index:usize|assets.render("story.html",context! {view=>"chapter",chapter=>told[index].clone()});
+    let wrapped=|bare:&str,title:&str,bodies:&[String]|format!("<section id=\"{}\" class=\"destination\"><h2>{}</h2>{}</section>",tab.anchor_of(bare),escape(title),bodies.concat());
+    let panels=panels::render(ctx,tab);
+    let mut bodies=Vec::new();
+    // A destination: the address it is opened by, its words, and the list the guide puts it in.
+    let mut listed:Vec<(String,&'static str,Group)>=Vec::new();
+    let stories=front::stories(tab,chapters);
+    for destination in DESTINATIONS {
+        let own:Vec<&(&str,String,String)>=panels.iter().filter(|(goes_to,..)|*goes_to==destination.id).collect();
+        let (bare,body)=match destination.id {
+            "stories"=>{
+                let rows:Vec<Value>=front_page.into_iter().chain(stories.iter().copied()).map(|index|{
+                    let (place,first,last)=ctx.span_of(&chapters[index]);
+                    context! {title=>chapters[index].title.clone(),key=>front::opens(&format!("chapter-{index}")),detail=>html(ctx.where_and_when(&front::Story {index,chapter:&chapters[index],place,first,last},false))}
+                }).collect();
+                if rows.is_empty() {continue;}
+                let mut bodies=vec![assets.render("story.html",context! {view=>"stories",anchor=>tab.anchor_of("stories"),stories=>rows})];
+                bodies.extend(meanwhile.map(section));
+                ("stories".to_owned(),bodies.concat())
+            },
+            "gazette"=>match gazette {Some(index)=>(format!("chapter-{index}"),section(index)),None=>continue},
+            "records" if own.is_empty()=>match records {Some(index)=>(format!("chapter-{index}"),section(index)),None=>continue},
+            "records"=>{
+                let mut parts:Vec<String>=records.map(section).into_iter().collect();
+                parts.extend(own.iter().map(|(_,_,body)|body.clone()));
+                if parts.is_empty() {continue;}
+                ("records".to_owned(),wrapped("records",destination.title,&parts))
+            },
+            _=>match own.as_slice() {
+                []=>continue,
+                [(_,anchor,body)]=>(anchor.rsplit('/').next().unwrap_or(anchor).to_owned(),body.clone()),
+                several=>(destination.id.to_owned(),wrapped(destination.id,destination.title,&several.iter().map(|(_,_,body)|body.clone()).collect::<Vec<_>>())),
+            },
+        };
+        listed.push((bare,destination.title,destination.group));
+        bodies.push(body);
     }
+    // Each story is its own destination, reached from the front page and the stories list and not listed in the guide.
+    let story_links:Vec<Value>=front_page.into_iter().chain(stories.iter().copied()).map(|index|{
+        bodies.push(section(index));
+        context! {anchor=>tab.anchor_of(&format!("section-chapter-{index}")),chapter=>tab.anchor(index),title=>chapters[index].title.clone()}
+    }).collect();
+    let list=|title:&str,group:Group,directory:Option<&str>|{
+        let links:Vec<Value>=listed.iter().filter(|(_,_,member)|*member==group).map(|(bare,title,_)|context! {anchor=>tab.anchor_of(&format!("section-{bare}")),chapter=>tab.anchor_of(bare),title=>*title}).collect();
+        (!links.is_empty()||directory.is_some()).then(||context! {title,links,directory})
+    };
+    let lists:Vec<Value>=[list("This floor",Group::Floor,None),list("Read",Group::Read,None),list("Look up",Group::LookUp,Some(directory))].into_iter().flatten().collect();
+    Reach {guide:assets.render("sidebar.html",context! {lists,told=>story_links}),bodies}
 }
 
 /// The rows of a chapter laid out as a table, as markup, with each row's place for counting: a paragraph that begins with its day and its

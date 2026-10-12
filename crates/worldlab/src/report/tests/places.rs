@@ -15,7 +15,7 @@ fn each_floor_reached_is_a_map_of_its_places_with_who_is_there_and_where_the_dea
     for (tab,world,reached) in [("floor-1",&saved.floors[0].world,1u8),("floor-2",&saved.world,2)] {
         let (guide,story)=tab_panels(html,tab);
         let anchor=format!("{tab}/places");
-        assert!(guide.contains(&format!("<li><a href=\"#{anchor}\" data-chapter=\"{anchor}\">Floors</a></li>")));
+        assert!(guide.contains(&format!("<li><a href=\"#{tab}/section-places\" data-chapter=\"{anchor}\">Places</a></li>")));
         let drawn=maps(story,&anchor);
         assert_eq!(drawn.iter().map(|(floor,_)|*floor).collect::<Vec<_>>(),vec![reached],"{tab} draws only its current floor");
         let figures=places::figures(world,content);

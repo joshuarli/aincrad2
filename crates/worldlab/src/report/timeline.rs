@@ -159,7 +159,7 @@ impl Ctx<'_> {
     /// A floor's tab draws its own floor and the days it was told in; the world draws the
     /// whole run. Every tab has every lane, so that turning between them changes the
     /// figures and not the shape: a lane with nothing in it says so.
-    pub(super) fn timeline_figure(&self,anchor:&str)->String {
+    pub(super) fn timeline_figure(&self,anchor:&str,compact:bool)->String {
         let saved=self.saved;let world=&saved.world;let told=self.world_timeline();
         // Every lane is drawn over the stretch this tab tells and no more, so that a late floor
         // of a long run is not a sliver at the right of each.
@@ -171,20 +171,23 @@ impl Ctx<'_> {
 
         // Floors: a bar for as long as each stood open, and a mark for each turn of its climb.
         let told_floors:Vec<_>=told.floors.iter().filter(|floor|self.floor.is_none_or(|told|floor.floor==told)).collect();
-        let floors_height=i64::try_from(told_floors.len()).expect("floors fit")*28;let mut said=Vec::new();
+        // The front page's strip lays the floors end to end on one row; the full timeline staggers them so each is named in full.
+        let floor_rows=if compact {1} else {i64::try_from(told_floors.len()).expect("floors fit")};
+        let floors_height=floor_rows*28;let mut said=Vec::new();
         let rows:Vec<_>=told_floors.iter().enumerate().map(|(row,floor)| {
             let (from,to)=(scale.x(floor.opened),scale.x(floor.cleared.unwrap_or(told.end)));
             let state=match floor.cleared {Some(at)=>self.say_plain("timeline-floor-fell",&[("{day}",at.day().to_string())]),None=>self.say_plain("timeline-floor-standing",&[])};
             let label=self.say_plain("timeline-floor-label",&[("{floor}",floor.floor.to_string()),("{opened}",floor.opened.day().to_string()),("{state}",state)]);
             let (label_x,anchor)=if from>scale.width-170 {(scale.width,"end")} else {(from,"start")};
             said.push(label.clone());
+            let label=if compact {format!("Floor {}",floor.floor)} else {label};
             // The fall opens the fight that won it where the run kept it, and the boss's own sheet otherwise.
             let fall=floor.boss.zip(floor.cleared).map(|(boss,_)| {
                 let clear=a2_analysis::floors::clears(world,&saved.content).into_iter().find(|clear|clear.boss==boss);
                 link(match clear.and_then(|clear|self.fight_of(clear.event)) {Some(fight)=>self.opens_fight(fight),None=>self.opens(Ref::Boss(boss),"boss")})
             });
             context! {
-                top=>i64::try_from(row).expect("floors fit")*28,label,label_x,anchor,open=>floor.cleared.is_none(),from,to,wide=>(to-from).max(2),fall,
+                top=>if compact {0} else {i64::try_from(row).expect("floors fit")*28},label,label_x,anchor,open=>floor.cleared.is_none(),from,to,wide=>(to-from).max(2),fall,
                 reached=>match floor.reached {Some((at,Some(by)))=>Some(context! {x=>scale.x(at),said=>self.say_plain("timeline-floor-first",&[("{day}",at.day().to_string()),("{who}",name(by)),("{floor}",floor.floor.to_string())])}),_=>None},
                 field_bosses=>floor.field_bosses.iter().map(|(boss,at)|{let (key,kind,result)=self.opens(Ref::Boss(*boss),"boss");context! {key,kind,result,x=>scale.x(*at)}}).collect::<Vec<_>>(),
             }
@@ -223,7 +226,7 @@ impl Ctx<'_> {
                 Some((worst_day,worst))=>self.say_counted("timeline-deaths-spread",dead,&[("{days}",by_day.len().to_string()),("{most}",worst.len().to_string()),("{day}",worst_day.to_string())]),
                 None=>self.say_plain("timeline-deaths-none",&[]),
             };
-            context! {figure=>dead,height,marks,falls=>self.guides(&scale,height),said}
+            context! {figure=>if compact {String::new()} else {dead.to_string()},height,marks,falls=>self.guides(&scale,height),said}
         };
 
         // Raids: every call as a tick, every muster as a ring, every time a company went in as a mark that opens the outing it went in on, or the fight.
@@ -270,10 +273,32 @@ impl Ctx<'_> {
             let listed:Vec<_>=self.listed_works(shelf).into_iter().filter(|(_,time)|within(*time)).collect();
             let mut seen=HashMap::new();
             let marks:Vec<_>=listed.iter().map(|(work,time)|{let (key,kind,result)=self.opens(Ref::Work(*work),"work");context! {key,kind,result,x=>scale.x(*time),y=>row_y(&mut seen,time.day())}}).collect();
-            context! {height,marks,falls=>self.guides(&scale,height),figure=>listed.len(),said=>self.say_counted(match shelf {Shelf::Events=>"timeline-lane-events",Shelf::Works=>"timeline-lane-works"},listed.len(),&[])}
+            context! {height,marks,falls=>self.guides(&scale,height),figure=>if compact {String::new()} else {listed.len().to_string()},said=>self.say_counted(match shelf {Shelf::Events=>"timeline-lane-events",Shelf::Works=>"timeline-lane-works"},listed.len(),&[])}
         };
         let (events,works)=(lane(Shelf::Events),lane(Shelf::Works));
-        self.assets.render("timeline.html",context! {anchor,width=>WORLD_WIDTH,floors,falls=>self.guides(&scale,34),alive,deaths,raids,fights,events,works,days=>axis(&scale,days),since=>(from.0>0).then(||from.day())})
+        let col=compact.then(||self.col_lane(&scale));
+        self.assets.render("timeline.html",context! {anchor,compact,col,width=>WORLD_WIDTH,floors,falls=>self.guides(&scale,34),alive,deaths,raids,fights,events,works,days=>axis(&scale,days),since=>(from.0>0).then(||from.day())})
+    }
+
+    /// The col the purses held at each day the run kept, as one line on the strip's own days, with a rule at each round figure
+    /// from nothing up to the most the purses held.
+    fn col_lane(&self,scale:&Scale)->Value {
+        const HEIGHT:i64=64;const PAD:i64=6;
+        let held:Vec<(u32,u64)>=self.economy_moments().iter().map(|moment|(moment.minute,moment.economy.held)).collect();
+        let most=held.iter().map(|(_,col)|*col).max().unwrap_or(0).max(1);
+        // The smallest round step (1, 2 or 5 of a power of ten) that puts the most within three steps.
+        let mut step=1u64;
+        'step: loop {for round in [1,2,5] {if most.div_ceil(step*round)<=3 {step*=round;break 'step;}}step*=10;}
+        let top=most.div_ceil(step)*step;
+        let y=|col:u64|HEIGHT-PAD-mul_div(i64::try_from(col).expect("col fits"),HEIGHT-2*PAD,i64::try_from(top).expect("col fits"));
+        let mut line=String::new();
+        for (at,(minute,col)) in held.iter().enumerate() {write!(line,"{}{} {}",if at==0 {"M"} else {"L"},scale.x(SimTime(*minute)),y(*col)).expect("string write");}
+        let last=held.last().copied().unwrap_or((0,0));
+        context! {
+            height=>HEIGHT,falls=>self.guides(scale,HEIGHT),line,end_x=>scale.x(SimTime(last.0)),end_y=>y(last.1),
+            said=>format!("Col in the purses: {} on day {}",grouped(last.1),SimTime(last.0).day()),
+            rules=>(0..=top/step).map(|at|context! {y=>y(at*step),col=>grouped(at*step)}).collect::<Vec<_>>(),
+        }
     }
 
     /// A day or a run of days, as a caption names them.

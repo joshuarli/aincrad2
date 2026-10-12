@@ -4,6 +4,26 @@
   text or a mark's title; a mark only repeats it.
 #}
 
+{# The col as it flowed: where it came from at the left, where it went or still is at the right, every band as thick as its col. #}
+{% macro flow_figure(flow, caption) %}
+<figure class="econ-flow">
+    <svg class="tl-plot flow" viewBox="0 0 {{ flow.width }} {{ flow.height }}" role="img" aria-label="{{ flow.said }}">
+        {% for part in flow.ins + flow.outs %}
+            <g class="flow-part" data-flow="{{ part.flow }}"{% if part.flow == "sink" %} data-category="{{ part.name }}"{% endif %}>
+                <title>{{ part.name }}: {{ part.amount }} col ({{ part.share }})</title>
+                <path class="flow-band" d="{{ part.band }}"></path>
+                <rect class="flow-node" x="{{ part.x }}" y="{{ part.y }}" width="{{ flow.node }}" height="{{ part.thick }}"></rect>
+                <text x="{{ part.label_x }}" y="{{ part.label_y }}" text-anchor="{{ part.anchor }}">{{ part.name }} <tspan class="flow-figure">{{ part.amount }}</tspan></text>
+            </g>
+        {% endfor %}
+        <rect class="flow-trunk" x="{{ flow.trunk_x }}" y="{{ flow.trunk_y }}" width="{{ flow.trunk_w }}" height="{{ flow.trunk_h }}"></rect>
+    </svg>
+    {% if caption %}<figcaption class="note">Col as it flowed: what the purses began with and each way more came in, then each way it went out for good and what is still held. A band is as thick as its col.</figcaption>{% endif %}
+</figure>
+{% endmacro %}
+{% if only_flow %}
+{{ flow_figure(flow, false) }}
+{% else %}
 <section id="{{ anchor }}" class="economy">
     <h2>{{ title }}</h2>
     <p class="note">{% if stretch %}When the floor before fell the purses held{% else %}The world began with{% endif %} {{ began_with }} {{ col }}{% if not stretch %} in its purses{% endif %}. {{ earned }} more came in and {{ spent }} went out for good; purses hold {{ held }}, including {{ estates }} in estates.</p>
@@ -29,20 +49,7 @@
         </figcaption>
     </figure>
     {# All the col there has been: where it came from at the left, where it went or still is at the right, every band as thick as its col. #}
-    <figure class="econ-flow">
-        <svg class="tl-plot" viewBox="0 0 {{ flow.width }} {{ flow.height }}" role="img" aria-label="{{ flow.said }}">
-            {% for part in flow.ins + flow.outs %}
-                <g class="flow-part" data-flow="{{ part.flow }}"{% if part.flow == "sink" %} data-category="{{ part.name }}"{% endif %}>
-                    <title>{{ part.name }}: {{ part.amount }} col ({{ part.share }})</title>
-                    <path class="flow-band" d="{{ part.band }}"></path>
-                    <rect class="flow-node" x="{{ part.x }}" y="{{ part.y }}" width="{{ flow.node }}" height="{{ part.thick }}"></rect>
-                    <text x="{{ part.label_x }}" y="{{ part.label_y }}" text-anchor="{{ part.anchor }}">{{ part.name }} <tspan class="flow-figure">{{ part.amount }}</tspan></text>
-                </g>
-            {% endfor %}
-            <rect class="flow-trunk" x="{{ flow.trunk_x }}" y="{{ flow.trunk_y }}" width="{{ flow.trunk_w }}" height="{{ flow.trunk_h }}"></rect>
-        </svg>
-        <figcaption class="note">Col as it flowed: what the purses began with and each way more came in, then each way it went out for good and what is still held. A band is as thick as its col.</figcaption>
-    </figure>
+    {{ flow_figure(flow, true) }}
     <div class="econ-grid">
         {# What was crafted, caught, eaten and sold: a bar for each row, with the day-by-day figures in its tooltip. #}
         {% for tally in tallies %}
@@ -81,3 +88,4 @@
         {% endif %}
     </div>
 </section>
+{% endif %}

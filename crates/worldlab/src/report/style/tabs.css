@@ -1,182 +1,129 @@
-/* ── World guide ─────────────────────────────────────────────────────────── */
-/* The report's history and its world index stay together as the page scrolls. */
-#page { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr); padding-bottom: var(--pager-height); }
-.world-sidebar {
-    position: sticky;
-    top: 0;
-    align-self: start;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-4);
-    height: calc(100vh - var(--pager-height));
-    padding: var(--space-5) var(--space-4);
-    overflow-y: auto;
-    border-right: 1px solid var(--line);
-    background: var(--bg);
-    scrollbar-width: thin;
-}
-/* The head of the guide: the keys that open search and the floor guide, each a button that says its key. */
-.shortcuts { flex: none; display: flex; align-items: center; justify-content: flex-start; gap: var(--space-2); font: var(--text-sm) / 1.4 var(--font-sans); color: var(--text-muted); }
-.shortcut { display: inline-flex; align-items: center; gap: var(--space-1); padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.shortcut:hover, .shortcut:focus-visible { color: var(--text); }
-.shortcut + .shortcut::before { content: "|"; margin-right: var(--space-2); color: var(--line-strong); }
-
-kbd { padding: 0 .45em; border: 1px solid var(--line-strong); border-radius: var(--radius-1); background: var(--bg); color: var(--text-muted); font: 600 var(--text-xs) / 1.6 var(--font-sans); }
-/* The pager is fixed to the foot of the window, like the pages of a list of results: the world
-   first and then each floor on its own. The tab in view is marked in the accent colour and by a
-   rule along the top edge. */
-.floor-pager {
-    position: fixed;
-    inset: auto 0 0 0;
-    z-index: 20;
-    display: flex;
-    justify-content: center;
-    height: var(--pager-height);
-    border-top: 1px solid var(--line);
-    background: var(--bg);
-    font: 500 var(--text-sm) / 1.2 var(--font-serif);
-}
-.floor-pager ol { display: flex; align-items: stretch; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
-.floor-pager a {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 2px;
-    min-width: 6rem;
-    padding: var(--space-2) var(--space-4) 0;
-    color: var(--text-muted);
-    text-decoration: none;
-    transition: color var(--duration-1), background var(--duration-1);
-}
-.floor-pager a:hover { color: var(--text); background: var(--sunken); }
-.floor-pager a[aria-current="true"] { color: var(--accent); font-weight: 700; }
-.floor-pager a[aria-current="true"]::before { content: ""; position: absolute; inset: -1px 0 auto; height: 3px; background: var(--accent); }
-.floor-pager small { color: var(--text-muted); font: var(--text-xs) / 1.3 var(--font-serif); font-weight: 400; }
+/* ── The page and its guide ──────────────────────────────────────────────── */
+/* The guide stands at the left and the tab's front page beside it; a destination opens as a sheet over both. */
+#page { max-width: 1120px; margin: 0 auto; padding: var(--s5) var(--s3); display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--s5); }
+.reading { min-width: 0; }
+.world-sidebar { position: sticky; top: var(--s5); align-self: start; max-height: calc(100vh - 2 * var(--s5)); overflow-y: auto; font: 400 var(--t-body) / 1.4 var(--serif); scrollbar-width: thin; }
+.world-sidebar .brand { font: 600 var(--t-body) / 1.2 var(--serif); color: var(--ink); margin-bottom: var(--s4); }
+.world-sidebar :is(a, .shortcut) { display: block; padding: var(--s1) 0; border: 0; background: none; color: var(--muted); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.world-sidebar :is(a, .shortcut):hover { color: var(--ink); }
+.world-sidebar .floor-pager a[aria-current="true"] { color: var(--ink); font-weight: 600; }
+.world-sidebar .floor-pager small { display: none; }
+.world-sidebar :is(ol, ul) { list-style: none; margin: 0; padding: 0; }
+/* A list of the guide is headed by a small label under a rule. */
+.world-sidebar .group { margin: var(--s4) 0 var(--s2); padding-top: var(--s3); border-top: 1px solid var(--rule); font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.world-sidebar .shortcut[hidden] { display: none; }
 /* A tab's panels lay out as if they were not wrapped; the ones not shown are gone. */
 .floor-panel { display: contents; }
 .floor-panel[hidden] { display: none; }
-.chapter-nav h3 {
-    margin: 0 0 var(--space-2);
-    font: 600 var(--text-sm) / 1.2 var(--font-serif);
-    color: var(--text-muted);
-}
-.chapter-nav ul { display: grid; gap: 2px; list-style: none; margin: 0; padding: 0; }
-.chapter-nav ul + h3 { margin-top: var(--space-4); }
-.chapter-nav a {
-    display: block;
-    padding: var(--space-1) var(--space-2);
-    border-radius: var(--radius-1);
-    font: 500 var(--text-sm) / 1.4 var(--font-serif);
-    color: var(--text-muted);
-    text-decoration: none;
-    transition: background var(--duration-1), color var(--duration-1);
-}
-.chapter-nav a:hover, .chapter-nav a[aria-current="true"] { color: var(--text); background: var(--sunken); }
-.chapter-nav a[aria-current="true"] { box-shadow: inset 2px 0 0 var(--accent); }
-/* How a place moved since the floor before fell: a small mark after the name. */
-.move { margin-left: var(--space-2); font: 600 var(--text-xs) / 1 var(--font-serif); white-space: nowrap; }
-/* ── Story ───────────────────────────────────────────────────────────────── */
-main > section { margin-block: var(--space-7); scroll-margin-top: var(--space-6); }
-h2 { margin: 0 0 var(--space-4); font-size: var(--text-xl); font-weight: 500; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
-main > section > p { max-width: var(--measure); }
-main > section > p + p { margin-top: var(--space-4); }
-/* A section's parts are headed in the face of its figures, and stand clear of what came before. */
-main > section :is(h3, h4) { margin: var(--space-5) 0 var(--space-2); font: 600 var(--text-md) / 1.3 var(--font-serif); }
+#guide { display: contents; }
+.destinations[hidden] { display: none; }
+
+/* ── The front page ──────────────────────────────────────────────────────── */
+.front { min-width: 0; max-width: 880px; padding-top: var(--s2); }
+.front h1 { margin-top: var(--s2); }
+.front .facts > div { min-width: 120px; }
+/* The lead story: its place and days over its title, and its first paragraph. */
+.lead { margin-top: var(--s5); }
+.lead .title { margin-top: var(--s2); }
+.lead p { margin-top: var(--s2); max-width: 72ch; }
+.front .row .when { flex: 0 0 72px; font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
+.front .row .what { flex: 1; }
+.front .row .name { flex: 0 0 160px; }
+.front .row .name + .detail { flex: 1; text-align: left; }
+.front .row .detail { align-self: baseline; }
+/* A list with no heading of its own takes the top rule a heading would have given. */
+.front .section.bare { margin-top: var(--s4); }
+.front .section.bare .row:first-of-type { border-top: 1px solid var(--rule); }
+.front .mapfig { position: relative; }
+.front .mapfig svg { max-width: 880px; }
+.front .mapfig .note { max-width: 72ch; color: var(--muted); font: 400 var(--t-small) / 1.4 var(--serif); }
+
+/* ── Sections of a destination ───────────────────────────────────────────── */
+h2 { margin: 0 0 var(--s3); font: 600 var(--t-title) / 1.25 var(--serif); }
+section :is(h3, h4) { margin: var(--s4) 0 var(--s2); font: 600 var(--t-body) / 1.3 var(--serif); }
 /* A line about how to read what follows: quieter than the story, and no wider than its prose. */
-.note { max-width: calc(var(--measure) * 1.2); margin-bottom: var(--space-4); font: italic var(--text-sm) / 1.6 var(--font-serif); color: var(--text-muted); }
-:is(ul, ol) + .note { margin-top: var(--space-2); }
+.note { max-width: 72ch; margin-bottom: var(--s3); font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
+:is(ul, ol) + .note { margin-top: var(--s2); }
+
+/* ── Destinations ────────────────────────────────────────────────────────── */
+/* The sections a destination holds when it is open in a sheet. */
+.destination > h2 { margin-bottom: var(--s3); font: 600 var(--t-title) / 1.25 var(--serif); }
+/* In a sheet the destination's own heading is the sheet's title, which is said once. */
+.modal-body > section:not(.section) > h2:first-child { display: none; }
+.destination > section + section { margin-top: var(--s5); }
+.stories .row { padding-block: var(--s2); }
+.stories .row .detail { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
 
 /* ── Ranking and knowledge cards ─────────────────────────────────────────── */
 /* Field cards share a column layout across the fame and knowledge sections. */
-.field-grid { columns: 17rem 3; column-gap: var(--space-6); }
+.field-grid { columns: 272px 3; column-gap: var(--s5); }
 /* A card is its heading under a rule: no box, so the eye meets names and figures and not frames. */
-.field { padding: var(--space-3) 0 var(--space-5); border-top: 2px solid var(--line-strong); break-inside: avoid; }
-.field h3, .econ h3 { margin: 0; font: 600 var(--text-md) / 1.3 var(--font-serif); }
-.field-by { margin-top: 2px; font: var(--text-xs) / 1.4 var(--font-serif); color: var(--text-muted); }
-.field ol { list-style: none; display: grid; gap: var(--space-2); margin-top: var(--space-3); padding: 0; }
-.field li { display: grid; grid-template-columns: 1.1rem minmax(0, 1fr); gap: var(--space-2); align-items: baseline; }
-.field-rank { color: var(--text-muted); font: 600 var(--text-xs) / 1.5 var(--font-serif); font-variant-numeric: tabular-nums; text-align: right; }
-.field-person { min-width: 0; font: var(--text-sm) / 1.5 var(--font-serif); }
-.field-person small { display: block; color: var(--text-muted); font: var(--text-xs) / 1.45 var(--font-serif); font-variant-numeric: tabular-nums; }
-.field-skill { font-size: var(--text-xs); }
-/* A place on a card or in a ranked column is that field's own, and its row already gives the number:
-   the medal of the standings is worn in the story and on a sheet. */
-:is(.field, .directory-person) .ref[data-kind="player"]::before { content: ""; display: inline-block; width: .46em; height: .46em; margin-right: .32em; background: var(--dot); font: inherit; box-shadow: none; vertical-align: .08em; }
-
+.field { padding: var(--s2) 0 var(--s4); border-top: 1px solid var(--rule); break-inside: avoid; }
+.field h3, .econ h3 { margin: 0; font: 600 var(--t-body) / 1.3 var(--serif); }
+.field-by { margin-top: 2px; font: var(--t-small) / 1.4 var(--serif); color: var(--muted); }
+.field ol { list-style: none; display: grid; gap: var(--s2); margin-top: var(--s2); padding: 0; }
+.field li { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: var(--s2); align-items: baseline; }
+.field-rank { color: var(--muted); font: 600 var(--t-small) / 1.5 var(--serif); font-variant-numeric: tabular-nums; text-align: right; }
+.field-person { min-width: 0; font: var(--t-body) / 1.5 var(--serif); }
+.field-person small { display: block; color: var(--muted); font: var(--t-small) / 1.45 var(--serif); font-variant-numeric: tabular-nums; }
+.field-skill { font-size: var(--t-small); }
 /* ── The economy at a glance ─────────────────────────────────────────────── */
-/* A money sink keeps its colour across runs, even when the sinks before it took nothing. */
-[data-category="goods"] { --series: var(--money-goods); }
-[data-category="food"] { --series: var(--money-food); }
-[data-category="drink"] { --series: var(--money-drink); }
-[data-category="gear"] { --series: var(--money-gear); }
-[data-category="remedies"] { --series: var(--money-remedies); }
-[data-category="bulk-stock"] { --series: var(--money-bulk-stock); }
-[data-category="beds"] { --series: var(--money-beds); }
-[data-category="rent"] { --series: var(--money-rent); }
-[data-category="stations"] { --series: var(--money-stations); }
-[data-category="repairs"] { --series: var(--money-repairs); }
-[data-category="tempering"] { --series: var(--money-tempering); }
-[data-category="care"] { --series: var(--money-care); }
-[data-category="pastimes"] { --series: var(--money-pastimes); }
-[data-category="services"] { --series: var(--money-services); }
-[data-category="lost"] { --series: var(--money-lost); }
-.econ-grid { columns: 17rem 2; column-gap: var(--space-6); }
-.econ { padding: var(--space-3) 0 var(--space-5); border-top: 2px solid var(--line-strong); break-inside: avoid; font: var(--text-sm) / 1.5 var(--font-serif); }
-.econ ul { list-style: none; display: grid; gap: var(--space-1); margin-top: var(--space-3); padding: 0; }
+.econ-grid { columns: 272px 2; column-gap: var(--s5); }
+.econ { padding: var(--s2) 0 var(--s4); border-top: 1px solid var(--rule); break-inside: avoid; font: var(--t-body) / 1.5 var(--serif); }
+.econ ul { list-style: none; display: grid; gap: var(--s1); margin-top: var(--s2); padding: 0; }
 /* Col in circulation by day: one line in the text's ink, on hairlines that say the scale. */
-.econ-chart { --tl-surface: var(--bg); margin: 0 0 var(--space-5); }
+.econ-chart { --tl-surface: var(--ground); margin: 0 0 var(--s4); }
 /* The chart keeps the size it was drawn for however wide the column is. */
-.econ-chart .tl-plot { max-width: 46rem; }
-.econ-chart .tl-rule { stroke: var(--line); }
+.econ-chart .tl-plot { max-width: 736px; }
+.econ-chart .tl-rule { stroke: var(--rule); }
 .econ-line polyline { fill: none; stroke: var(--line-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
 .econ-line circle { fill: var(--line-ink); stroke: var(--tl-surface); stroke-width: 2; }
-[data-line="held"] { --line-ink: var(--text); }
-.econ-chart .note { margin: var(--space-1) 0 0; }
+[data-line="held"] { --line-ink: var(--col); }
+.econ-chart .note { margin: var(--s1) 0 0; }
 /* All the col there has been, as it flowed. What came in is the page's good, what the
    purses began with and still hold the text's ink, and each way out its own colour. */
-.econ-flow { --tl-surface: var(--bg); margin: 0 0 var(--space-5); }
-.econ-flow .tl-plot { max-width: 46rem; }
-.econ-flow .note { margin: var(--space-1) 0 0; }
-.flow-part { --flow: var(--series, var(--text-muted)); }
-.flow-part[data-flow="start"], .flow-part[data-flow="held"] { --flow: var(--text); }
+.econ-flow { --tl-surface: var(--ground); margin: var(--s4) 0 0; }
+.econ-flow .note { margin: var(--s1) 0 0; }
+/* The col flow: what came in is green, what went out is amber, what began and what remains is ink. */
+.flow-part { --flow: var(--col); }
+.flow-part[data-flow="start"], .flow-part[data-flow="held"] { --flow: var(--ink); }
 .flow-part[data-flow="source"] { --flow: var(--good); }
 .flow-band { fill: var(--flow); opacity: .28; }
 .flow-part:hover .flow-band { opacity: .5; }
 .flow-node { fill: var(--flow); }
-.flow-trunk { fill: var(--text); }
-.flow-part text { fill: var(--text); }
-.flow-figure { fill: var(--text-muted); }
+.flow-trunk { fill: var(--ink); opacity: .55; }
+.flow-part text { fill: var(--muted); }
+.flow-part .flow-figure { fill: var(--ink); font-weight: 600; }
 /* A catch wears its rarity: the swatch and the bar. */
 .courses [data-rarity] i { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--rarity); }
 .courses [data-rarity] .bar-fill { background: var(--rarity); }
 /* A count: its name, a bar as long as its share of the largest row, and what it came to. The
    day-by-day figures are the row's tooltip. */
-.courses li { display: grid; grid-template-columns: minmax(0, 9rem) minmax(0, 1fr) 3rem; gap: var(--space-2); align-items: center; }
-.courses b { font: 600 var(--text-xs) / 1.4 var(--font-serif); font-variant-numeric: tabular-nums; text-align: right; }
+.courses li { display: grid; grid-template-columns: minmax(0, 144px) minmax(0, 1fr) 48px; gap: var(--s2); align-items: center; }
+.courses b { font: 600 var(--t-small) / 1.4 var(--serif); font-variant-numeric: tabular-nums; text-align: right; }
 .bar-track { display: block; height: 6px; border-radius: 3px; background: var(--sunken); overflow: hidden; }
-.bar-fill { display: block; height: 100%; width: calc(var(--share) * 1%); border-radius: inherit; background: var(--series-1); }
-.bar-label { display: flex; align-items: center; gap: var(--space-2); min-width: 0; color: var(--text-muted); font-size: var(--text-xs); }
-.bar-value { font: 600 var(--text-xs) / 1.4 var(--font-serif); font-variant-numeric: tabular-nums; }
-.legend i { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--series); }
-.legend small { color: var(--text-muted); font-size: inherit; font-variant-numeric: tabular-nums; text-align: right; }
-.prices { width: 100%; margin-top: var(--space-3); border-collapse: collapse; font-size: var(--text-xs); }
-.prices th { font-weight: 500; color: var(--text-muted); text-align: left; }
-.prices thead th { padding-bottom: var(--space-1); font-weight: 600; }
+.bar-fill { display: block; height: 100%; width: calc(var(--share) * 1%); border-radius: inherit; background: var(--muted); }
+.bar-label { display: flex; align-items: center; gap: var(--s2); min-width: 0; color: var(--muted); font-size: var(--t-small); }
+.bar-value { font: 600 var(--t-small) / 1.4 var(--serif); font-variant-numeric: tabular-nums; }
+.legend i { flex: none; width: 8px; height: 8px; border-radius: 2px; background: var(--muted); }
+.legend small { color: var(--muted); font-size: inherit; font-variant-numeric: tabular-nums; text-align: right; }
+.prices { width: 100%; margin-top: var(--s2); border-collapse: collapse; font-size: var(--t-small); }
+.prices th { font-weight: 400; color: var(--muted); text-align: left; }
+.prices thead th { padding-bottom: var(--s1); font-weight: 600; }
 .prices td { padding: 2px 0; white-space: nowrap; }
 /* A price against the stock's average across towns: dearer warm, cheaper cool; the arrow says the move since week one. */
-.bar-value[data-vs="above"] { color: var(--warn); }
+.bar-value[data-vs="above"] { color: var(--col); }
 .bar-value[data-vs="below"] { color: var(--good); }
-.price-move { margin-left: var(--space-1); color: var(--text-muted); }
-.spark { vertical-align: middle; margin-right: var(--space-1); overflow: visible; }
-.spark polyline { fill: none; stroke: var(--series-1); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.spark circle { fill: var(--series-1); stroke: var(--surface); stroke-width: 2; }
+.price-move { margin-left: var(--s1); color: var(--muted); }
+.spark { vertical-align: middle; margin-right: var(--s1); overflow: visible; }
+.spark polyline { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.spark circle { fill: var(--muted); stroke: var(--surface); stroke-width: 2; }
 
 /* A course in the space of a word, in the ink of the text beside it. */
-.spark-line { display: inline-block; width: 3.75rem; height: .875rem; margin-right: var(--space-2); overflow: visible; vertical-align: -.1em; }
+.spark-line { display: inline-block; width: 60px; height: 14px; margin-right: var(--s2); overflow: visible; vertical-align: -1px; }
 .spark-line polyline { fill: none; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
 .spark-line circle { fill: var(--accent); }
-.nerve-reading + .spark-line { margin-left: var(--space-2); }
+.nerve-reading + .spark-line { margin-left: var(--s2); }
 
 /* ── Time made visible ───────────────────────────────────────────────────── */
 /* A timeline is rows of small drawings on one scale of days: a name and a figure at
@@ -184,140 +131,146 @@ main > section :is(h3, h4) { margin: var(--space-5) 0 var(--space-2); font: 600 
    life's on its sheet; both are built from the same few marks. Ink is the text's own
    and one accent; colour is kept for what a mark is (how a fight came out, a death,
    the kind of ground). */
-.timeline { --tl-surface: var(--bg); display: grid; gap: var(--space-2); margin: var(--space-6) 0 0; scroll-margin-top: var(--space-6); }
-.timeline.life { --tl-surface: var(--surface); gap: var(--space-1); margin: var(--space-3) 0 0; }
-.tl-lane { display: grid; grid-template-columns: 7.25rem minmax(0, 1fr); gap: var(--space-3); align-items: center; }
-.life .tl-lane { grid-template-columns: 7.25rem minmax(0, 1fr); gap: var(--space-2); }
-.tl-name { font: 600 var(--text-xs) / 1.3 var(--font-sans); color: var(--text); }
-.tl-name small { display: block; font: var(--text-xs) / 1.3 var(--font-sans); color: var(--text-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.timeline { --tl-surface: var(--ground); display: grid; gap: var(--s2); margin: var(--s4) 0 0; }
+.timeline.life { --tl-surface: var(--surface); gap: var(--s1); margin: var(--s3) 0 0; }
+.tl-lane { display: grid; grid-template-columns: 160px minmax(0, 1fr); gap: var(--s3); align-items: center; }
+.life .tl-lane { grid-template-columns: 116px minmax(0, 1fr); gap: var(--s2); }
+.tl-name { font: 400 var(--t-small) / 1.3 var(--serif); color: var(--ink); }
+.tl-name small { display: block; font: 400 var(--t-small) / 1.3 var(--serif); color: var(--muted); white-space: nowrap; }
 .tl-name small:empty { display: none; }
-.tl-held .tl-name { font-weight: 400; color: var(--text-muted); white-space: nowrap; }
+.tl-held .tl-name { font-weight: 400; color: var(--muted); white-space: nowrap; }
 .tl-held .tl-name small { display: inline; }
 .tl-held .tl-name small::before { content: " · "; }
 .tl-plot { display: block; width: 100%; height: auto; overflow: visible; }
-.tl-plot text { font: 500 10px / 1 var(--font-sans); fill: var(--text-muted); font-variant-numeric: tabular-nums; }
-.tl-rule { fill: none; stroke: var(--line-strong); }
-.tl-guide { fill: none; stroke: var(--line-strong); stroke-dasharray: 2 3; }
+.tl-plot text { font: 400 var(--t-small) / 1 var(--serif); fill: var(--ink); }
+.tl-plot .tl-tick { fill: var(--muted); }
+.tl-col { fill: none; stroke: var(--col); stroke-width: 1.5; stroke-linejoin: round; }
+.tl-col-end { fill: var(--col); stroke: var(--tl-surface); stroke-width: 1.5; }
+/* The front page's strip is ruled between its lanes. */
+.timeline.compact .tl-lane { padding-top: var(--s1); border-top: 1px solid var(--rule); }
+.timeline.compact .tl-axis { border-top: 0; }
+.tl-rule { fill: none; stroke: var(--rule); }
+.tl-guide { fill: none; stroke: var(--rule); stroke-dasharray: 2 3; }
 .tl-floor { fill: color-mix(in srgb, var(--c-place) 32%, var(--tl-surface)); }
 .tl-floor[data-open] { fill: color-mix(in srgb, var(--c-place) 12%, var(--tl-surface)); stroke: color-mix(in srgb, var(--c-place) 55%, var(--tl-surface)); stroke-dasharray: 3 3; }
 .tl-reached { fill: var(--tl-surface); stroke: var(--c-place); stroke-width: 1.5; }
 .tl-boss { fill: var(--c-boss); stroke: var(--tl-surface); stroke-width: 1.5; }
 .tl-living, .tl-line { fill: none; stroke-linejoin: round; stroke-linecap: round; }
 .tl-living { stroke: var(--accent); stroke-width: 2; }
-.tl-line { stroke: var(--text); stroke-width: 1.5; }
+.tl-line { stroke: var(--ink); stroke-width: 1.5; }
 .tl-death { fill: var(--bad); }
-.tl-call { fill: none; stroke: var(--text-muted); opacity: .55; }
+.tl-call { fill: none; stroke: var(--muted); opacity: .55; }
 .tl-muster { fill: var(--tl-surface); stroke: var(--c-boss); stroke-width: 1.5; }
-.tl-fought, .tl-fight { fill: var(--result, var(--text-muted)); stroke: var(--tl-surface); stroke-width: 1.5; }
-.tl-work { fill: var(--k-lore); stroke: var(--tl-surface); stroke-width: 1.5; }
+.tl-fought, .tl-fight { fill: var(--result, var(--muted)); stroke: var(--tl-surface); stroke-width: 1.5; }
+.tl-work { fill: var(--lore); stroke: var(--tl-surface); stroke-width: 1.5; }
 /* A dot on a course says what moved it when it is pointed at or focused; its hit area is wider than the dot. */
-.tl-zero { fill: none; stroke: var(--line-strong); stroke-dasharray: 1 3; }
+.tl-zero { fill: none; stroke: var(--rule); stroke-dasharray: 1 3; }
 .tl-dot { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; user-select: none; }
 .tl-dot:focus { outline: none; }
 .tl-hit { fill: transparent; }
-.tl-pip { fill: var(--tl-surface); stroke: var(--text); stroke-width: 1.5; }
-.tl-dot:hover .tl-pip, .tl-dot:focus-visible .tl-pip, .tl-dot[aria-describedby] .tl-pip { fill: var(--text); }
+.tl-pip { fill: var(--tl-surface); stroke: var(--ink); stroke-width: 1.5; }
+.tl-dot:hover .tl-pip, .tl-dot:focus-visible .tl-pip, .tl-dot[aria-describedby] .tl-pip { fill: var(--ink); }
 .tl-dot:focus-visible .tl-pip { stroke: var(--focus); stroke-width: 2.5; }
-.reading-gauge:focus-visible, .karma-reading:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius-1); }
-.tl-spell { fill: none; stroke: var(--text-muted); stroke-width: 4; stroke-linecap: round; }
+.reading-gauge:focus-visible, .karma-reading:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius); }
+.tl-spell { fill: none; stroke: var(--muted); stroke-width: 4; stroke-linecap: round; }
 .tl-died { fill: none; stroke: var(--bad); stroke-width: 2; }
 /* A mark that opens something answers the pointer a little beyond its own edge. */
 .tl-mark { cursor: pointer; }
 .tl-mark > * { pointer-events: all; }
-.tl-mark:hover > :not(.tl-band), .tl-mark:focus-visible > :not(.tl-band) { stroke: var(--text); }
+.tl-mark:hover > :not(.tl-band), .tl-mark:focus-visible > :not(.tl-band) { stroke: var(--ink); }
 .tl-mark:focus-visible { outline: none; }
 /* Ground, from safe to deepest: the colour of a place stepped light to dark, and a boss's
    room in the colour of its boss. A band and a place on a map both read on these four steps. */
 [data-ground="haven"] { --ground: color-mix(in srgb, var(--c-place) 22%, var(--tl-surface, var(--surface))); }
 [data-ground="field"] { --ground: color-mix(in srgb, var(--c-place) 58%, var(--tl-surface, var(--surface))); }
-[data-ground="labyrinth"] { --ground: color-mix(in srgb, var(--c-place) 80%, var(--text)); }
+[data-ground="labyrinth"] { --ground: color-mix(in srgb, var(--c-place) 80%, var(--ink)); }
 [data-ground="boss"] { --ground: var(--c-boss); }
 .tl-band { fill: none; stroke: var(--ground); stroke-width: 12; }
 .tl-mark:hover > .tl-band, .tl-mark:focus-visible > .tl-band { stroke-width: 14; }
 /* A story line's marker is the bullet its line wears in the list below; pointing at
    either fills both. */
-.timeline .note { margin: var(--space-2) 0 0; }
+.timeline .note { margin: var(--s2) 0 0; }
 
 /* ── The kitchen and the line ────────────────────────────────────────────── */
 /* A bout is a small square: its grade as a digit and a colour from bad to good, so the colour is never the only
    word for it. A dot marks a bout in which something slipped, and a ring the best of its side. */
 .wb-mark {
-    --wb: var(--text-muted);
+    --wb: var(--muted);
     position: relative; display: inline-flex; align-items: center; justify-content: center;
-    box-sizing: border-box; width: 1.45rem; height: 1.45rem; border: 1px solid var(--wb); border-radius: var(--radius-1);
-    background: color-mix(in srgb, var(--wb) 20%, var(--surface)); color: var(--text);
-    font: 600 var(--text-xs) / 1 var(--font-sans); font-style: normal; font-variant-numeric: tabular-nums; text-decoration: none;
+    box-sizing: border-box; width: 24px; height: 24px; border: 1px solid var(--wb); border-radius: var(--radius);
+    background: color-mix(in srgb, var(--wb) 20%, var(--surface)); color: var(--ink);
+    font: 600 var(--t-small) / 1 var(--serif); font-style: normal; font-variant-numeric: tabular-nums; text-decoration: none;
 }
 /* The grade is written by the style sheet, so the bare mark carries no digit into the words of the page. */
 .wb-mark::before { content: attr(data-grade); }
-.wb-lead { color: var(--text-muted); }
+.wb-lead { color: var(--muted); }
 .wb-mark[data-grade="1"] { --wb: var(--bad); }
-.wb-mark[data-grade="2"] { --wb: var(--warn); }
-.wb-mark[data-grade="4"] { --wb: color-mix(in srgb, var(--good) 65%, var(--text-muted)); }
-.wb-mark[data-grade="5"] { --wb: var(--good); background: var(--wb); color: var(--bg); }
+.wb-mark[data-grade="2"] { --wb: var(--col); }
+.wb-mark[data-grade="4"] { --wb: color-mix(in srgb, var(--good) 65%, var(--muted)); }
+.wb-mark[data-grade="5"] { --wb: var(--good); background: var(--wb); color: var(--ground); }
 .wb-mark[data-slips]::after, .wb-dot {
-    width: .38rem; height: .38rem; border-radius: 50%; background: var(--text); box-shadow: 0 0 0 1px var(--surface);
+    width: 8px; height: 8px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 1px var(--surface);
 }
-.wb-mark[data-slips]::after { content: ""; position: absolute; top: -.14rem; right: -.14rem; }
+.wb-mark[data-slips]::after { content: ""; position: absolute; top: -.164px; right: -.164px; }
 .wb-mark[data-best="true"] { box-shadow: 0 0 0 2px var(--surface), 0 0 0 3px var(--wb); }
 a.wb-mark { cursor: pointer; }
-a.wb-mark:hover, a.wb-mark:focus-visible, a.wb-mark[aria-describedby] { border-color: var(--text); }
+a.wb-mark:hover, a.wb-mark:focus-visible, a.wb-mark[aria-describedby] { border-color: var(--ink); }
 a.wb-mark:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.wb-tally { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); margin: var(--space-2) 0 var(--space-3); font: var(--text-sm) / 1.4 var(--font-serif); }
-.wb-keys { display: inline-flex; gap: var(--space-3); }
-.wb-key { display: inline-flex; align-items: center; gap: var(--space-1); font-variant-numeric: tabular-nums; }
-.wb-dot { display: inline-block; margin-right: .1rem; }
-.wb-tally small, .wb-side > small, .wb-fold, .wb-note small { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); }
-.wb-side { margin-top: var(--space-4); }
+.wb-tally { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); margin: var(--s2) 0 var(--s2); font: var(--t-body) / 1.4 var(--serif); }
+.wb-keys { display: inline-flex; gap: var(--s2); }
+.wb-key { display: inline-flex; align-items: center; gap: var(--s1); font-variant-numeric: tabular-nums; }
+.wb-dot { display: inline-block; margin-right: 4px; }
+.wb-tally small, .wb-side > small, .wb-fold, .wb-note small { color: var(--muted); font: var(--t-small) / 1.5 var(--serif); }
+.wb-side { margin-top: var(--s3); }
 .wb-side h3 { display: inline; }
-.wb-rows { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
-.wb-row { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-1) 0; border-top: 1px solid var(--line); font: var(--text-sm) / 1.4 var(--font-serif); }
-.wb-name { flex: 0 0 11rem; min-width: 0; overflow-wrap: anywhere; }
-.wb-run { display: flex; flex-wrap: wrap; gap: .3rem; }
-.wb-fold { margin: var(--space-1) 0 0; }
-.wb-notes { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
-.wb-note { --tone: var(--text-muted); display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); padding: var(--space-1) 0; font: var(--text-sm) / 1.4 var(--font-serif); }
+.wb-rows { list-style: none; margin: var(--s2) 0 0; padding: 0; }
+.wb-row { display: flex; align-items: center; gap: var(--s2); padding: var(--s1) 0; border-top: 1px solid var(--rule); font: var(--t-body) / 1.4 var(--serif); }
+.wb-name { flex: 0 0 176px; min-width: 0; overflow-wrap: anywhere; }
+.wb-run { display: flex; flex-wrap: wrap; gap: .48px; }
+.wb-fold { margin: var(--s1) 0 0; }
+.wb-notes { list-style: none; margin: var(--s2) 0 0; padding: 0; }
+.wb-note { --tone: var(--muted); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); padding: var(--s1) 0; font: var(--t-body) / 1.4 var(--serif); }
 .wb-note[data-tone="good"] { --tone: var(--good); }
 .wb-note[data-tone="bad"] { --tone: var(--bad); }
-.wb-tag { width: 1rem; color: var(--tone); font-weight: 700; text-align: center; }
+.wb-tag { width: 16px; color: var(--tone); font-weight: 600; text-align: center; }
 
 /* ── Crime ledger ────────────────────────────────────────────────────────── */
 /* Each kind of wrongdoing is a disclosure, open, with figures over a short list of the acts worth reading. */
-.crime-ledger { margin-top: var(--space-6); }
-.crime-key { display: inline-flex; flex-wrap: wrap; gap: var(--space-1); margin-left: var(--space-2); vertical-align: middle; }
-.crime-part { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 2px solid var(--line-strong); }
-.crime-part-head { display: flex; align-items: baseline; gap: var(--space-2); margin-bottom: var(--space-3); font: 600 var(--text-md) / 1.3 var(--font-serif); }
-.crime-part-head small { padding: 0 .6em; border-radius: var(--radius-pill); background: var(--sunken); color: var(--text-muted); font: 600 var(--text-xs) / 1.7 var(--font-serif); font-variant-numeric: tabular-nums; }
-.crime-part h4 { margin-top: var(--space-4); font: 600 var(--text-sm) / 1.3 var(--font-serif); }
-.crime-tally { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1) var(--space-2); margin-top: var(--space-3); font: var(--text-xs) / 1.5 var(--font-serif); color: var(--text-muted); }
-.crime-chip { padding: .05em .6em; border: 1px solid var(--line); border-radius: var(--radius-pill); background: var(--surface); color: var(--text); font-variant-numeric: tabular-nums; }
+.crime-ledger { margin-top: var(--s5); }
+.crime-key { display: inline-flex; flex-wrap: wrap; gap: var(--s1); margin-left: var(--s2); vertical-align: middle; }
+.crime-part { margin-top: var(--s3); padding-top: var(--s2); border-top: 1px solid var(--rule); }
+.crime-part-head { display: flex; align-items: baseline; gap: var(--s2); margin-bottom: var(--s2); font: 600 var(--t-body) / 1.3 var(--serif); }
+.crime-part-head small { padding: 0 var(--s2); border-radius: var(--radius-pill); background: var(--sunken); color: var(--muted); font: 600 var(--t-small) / 1.7 var(--serif); font-variant-numeric: tabular-nums; }
+.crime-part h4 { margin-top: var(--s3); font: 600 var(--t-body) / 1.3 var(--serif); }
+.crime-tally { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s2); margin-top: var(--s2); font: var(--t-small) / 1.5 var(--serif); color: var(--muted); }
+.crime-chip { padding: var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font-variant-numeric: tabular-nums; }
 .crime-chip b { color: var(--bad); }
 /* A line is a day, who did what with the small facts under it, and how it ended. */
-.crime-list { list-style: none; display: grid; margin: var(--space-2) 0 0; padding: 0; border-top: 1px solid var(--line); }
-.crime-list > li { display: grid; grid-template-columns: 4rem minmax(0, 1fr) auto; gap: var(--space-3); align-items: baseline; padding: var(--space-2) 0 var(--space-2) var(--space-2); border-bottom: 1px solid var(--line); border-left: 3px solid var(--line-strong); }
+.crime-list { list-style: none; display: grid; margin: var(--s2) 0 0; padding: 0; border-top: 1px solid var(--rule); }
+.crime-list > li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: var(--s2); align-items: baseline; padding: var(--s2) 0 var(--s2) var(--s2); border-bottom: 1px solid var(--rule); border-left: 3px solid var(--rule); }
 .crime-list[data-undated] > li { grid-template-columns: minmax(0, 1fr) auto; }
 .crime-list > li[data-tone="good"] { border-left-color: var(--good); }
-.crime-list > li[data-tone="warn"] { border-left-color: var(--warn); }
+.crime-list > li[data-tone="warn"] { border-left-color: var(--col); }
 .crime-list > li[data-tone="bad"] { border-left-color: var(--bad); }
-.crime-day { font: 600 var(--text-sm) / 1.4 var(--font-serif); color: var(--accent); white-space: nowrap; }
+.crime-day { font: 600 var(--t-body) / 1.4 var(--serif); color: var(--accent); white-space: nowrap; }
 .crime-body { min-width: 0; }
-.crime-head { font: var(--text-sm) / 1.5 var(--font-serif); overflow-wrap: anywhere; }
-.crime-meta { display: flex; flex-wrap: wrap; gap: 0 var(--space-3); font: var(--text-xs) / 1.6 var(--font-serif); color: var(--text-muted); }
-.crime-meta > span + span::before { content: "·"; margin-right: var(--space-3); }
-.crime-badge { display: inline-block; padding: .1em .65em; border-radius: var(--radius-pill); font: 600 var(--text-sm) / 1.6 var(--font-serif); white-space: nowrap; }
+.crime-head { font: var(--t-body) / 1.5 var(--serif); overflow-wrap: anywhere; }
+.crime-meta { display: flex; flex-wrap: wrap; gap: 0 var(--s2); font: var(--t-small) / 1.6 var(--serif); color: var(--muted); }
+.crime-meta > span + span::before { content: "·"; margin-right: var(--s2); }
+.crime-badge { display: inline-block; padding: var(--s1) var(--s2); border-radius: var(--radius-pill); font: 600 var(--t-body) / 1.6 var(--serif); white-space: nowrap; }
 .crime-badge[data-tone="good"] { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
-.crime-badge[data-tone="warn"] { background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); }
+.crime-badge[data-tone="warn"] { background: color-mix(in srgb, var(--col) 15%, transparent); color: var(--col); }
 .crime-badge[data-tone="bad"] { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
-.crime-more { margin-top: var(--space-2); font: italic var(--text-xs) / 1.5 var(--font-serif); color: var(--text-muted); }
+.crime-more { margin-top: var(--s2); font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); }
 
 /* ── Where to start, and the kinds a search can be narrowed to ──────────────── */
 #guide { display: contents; }
-.start { max-width: var(--measure); margin-top: var(--space-4); padding: var(--space-3) var(--space-4); border-left: 3px solid var(--accent); background: var(--sunken); border-radius: 0 var(--radius-2) var(--radius-2) 0; }
-.start > * + * { margin-top: var(--space-2); }
-.start-lead { font: var(--text-md) / 1.5 var(--font-serif); }
-.start-read { font: 600 var(--text-sm) / 1.5 var(--font-serif); }
-.start-note { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); }
-.search-kinds { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); }
+.start { max-width: var(--measure); margin-top: var(--s3); padding: var(--s2) var(--s3); border-left: 3px solid var(--accent); background: var(--sunken); border-radius: 0 var(--radius) var(--radius) 0; }
+.start > * + * { margin-top: var(--s2); }
+.start-lead { font: var(--t-body) / 1.5 var(--serif); }
+.start-read { font: 600 var(--t-body) / 1.5 var(--serif); }
+.start-note { color: var(--muted); font: var(--t-small) / 1.5 var(--serif); }
+.search-kinds { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); }
 .search-kinds:empty { display: none; }
-.search-kind { padding: 0 .7em; border: 1px solid var(--line-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-muted); font: 600 var(--text-xs) / 1.9 var(--font-serif); cursor: pointer; }
+.search-kind { padding: 0 var(--s2); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--surface); color: var(--muted); font: 600 var(--t-small) / 1.9 var(--serif); cursor: pointer; }
 .search-kind[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); }

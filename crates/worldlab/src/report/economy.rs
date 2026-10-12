@@ -230,7 +230,7 @@ impl Ctx<'_> {
     /// held, every band as thick as its col. Both sides come to the same sum, which is the
     /// trunk between them.
     fn col_flow(&self,economy:&Economy)->Value {
-        let (width,top,tall,gap,node,trunk)=(640i64,6i64,236i64,4i64,8i64,14i64);
+        let (width,top,tall,gap,node,trunk)=(880i64,6i64,300i64,4i64,8i64,14i64);
         let (left,right,middle)=(176i64,width-208,width/2-18);
         let ins:Vec<(&str,&str,u64)>=std::iter::once(("held at the start","start",economy.began_with)).chain(economy.earned.parts.iter().map(|part|(part.label.as_str(),"source",part.amount))).filter(|(_,_,col)|*col>0).collect();
         let outs:Vec<(&str,&str,u64)>=economy.spent.parts.iter().map(|part|(part.label.as_str(),"sink",part.amount)).chain(std::iter::once(("still held","held",economy.held))).filter(|(_,_,col)|*col>0).collect();
@@ -248,7 +248,7 @@ impl Ctx<'_> {
                 let bend=(from+to)/2;
                 let ((a0,a1),(b0,b1))=if at<trunk_at {((y,y+thick),(slice,slice+cut))} else {((slice,slice+cut),(y,y+thick))};
                 // Labels keep a line's height between them, so thin bands' names do not overprint.
-                label=(y+thick/2+3).max(label+11);
+                label=(y+thick/2+3).max(label+14);
                 let drawn=context! {
                     name=>*name,flow=>*flow,amount=>grouped(*col),share=>share(*col,u64::try_from(whole).expect("col is not negative")),
                     x=>at,y,thick,band=>format!("M{from} {a0}C{bend} {a0} {bend} {b0} {to} {b0}V{b1}C{bend} {b1} {bend} {a1} {from} {a1}Z"),
@@ -263,6 +263,12 @@ impl Ctx<'_> {
             ins=>side(&ins,left,middle,left-6,"end"),outs=>side(&outs,right,middle+trunk,right+node+6,"start"),
             said=>self.say_plain("economy-flow-said",&[("{col}",grouped(u64::try_from(whole).expect("col is not negative")))]),
         }
+    }
+    /// The flow of col alone, as a figure the front page holds: nothing where nothing changed hands.
+    pub(super) fn economy_flow(&self)->String {
+        let economy=self.economy();
+        if economy.is_quiet() {return String::new();}
+        self.assets.render("economy.html",context! {only_flow=>true,flow=>self.col_flow(economy)})
     }
     /// The economy as a section of the story, or nothing in a world where nothing changed hands.
     pub(super) fn economy_section(&self,anchor:&str)->String {
@@ -300,7 +306,7 @@ impl Ctx<'_> {
             context! {name=>stock.name(),prices}
         }).collect());
         self.assets.render("economy.html",context! {
-            anchor,title=>TITLE,col=>html(self.mention(Word::Col)),col_word=>html(self.mention_as(Word::Col,"Col")),
+            only_flow=>false,anchor,title=>TITLE,col=>html(self.mention(Word::Col)),col_word=>html(self.mention_as(Word::Col,"Col")),
             began_with=>grouped(economy.began_with),held=>grouped(economy.held),estates=>grouped(economy.estates_held),
             earned=>grouped(economy.earned.total),spent=>grouped(economy.spent.total),
             // How many of the run's days have a point of their own: every one, where the run kept each day's state.

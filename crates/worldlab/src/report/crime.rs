@@ -236,6 +236,17 @@ fn wanted(ctx:&Ctx)->Option<Value> {
     })
 }
 
+/// The few counts a front page says of the stretch's wrongdoing.
+pub(super) struct Tally {pub(super) thefts:usize,pub(super) got_away:usize,pub(super) duels:usize}
+/// Thefts, the thefts nobody saw or recognised, and duels fought in the stretch told.
+pub(super) fn tally(ctx:&Ctx,scope:super::Scope)->Tally {
+    let world=&ctx.saved.world;
+    let crimes:Vec<_>=world.crimes.ledger.iter().filter(|crime|scope.tells(world.chronicle[crime.event.index()].time)).collect();
+    let got_away=crimes.iter().filter(|crime|crime.witnesses.is_empty()&&crime.recognised.is_empty()).count();
+    let duels=world.violence.fights.iter().filter(|fight|scope.tells(fight.time)&&matches!(fight.kind,ViolenceKind::Duel {..})).count();
+    Tally {thefts:crimes.len(),got_away,duels}
+}
+
 /// The ledger: nothing at all where no one in the history did wrong.
 // These ledgers are a reader projection. A controller never receives them.
 pub(super) fn section(ctx:&Ctx,scope:super::Scope)->String {

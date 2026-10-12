@@ -5,7 +5,7 @@
   and keep words that need a space between them on one line. What a renderer passes as
   markup is written as it is; anything else is text and is escaped.
 #}
-{# The pager, fixed to the foot of the window: the world first, then each floor on its own. #}
+{# The tabs: the world first, then each floor on its own, as the first list of the guide. #}
 {% macro floor_pager(bar) %}
 <nav class="floor-pager" aria-label="Floors">
     <ol>
@@ -26,7 +26,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="color-scheme" content="light dark">
+    <meta name="color-scheme" content="light">
     {# The seed is the one fact about the run's making a reader may want, and it rides in the title. #}
     <title>A world history · seed {{ seed }}</title>
     <style>{{ style }}</style>
@@ -35,16 +35,18 @@
     <noscript><style>#page { display: none; }</style><p>This report needs JavaScript to expand its shared content.</p></noscript>
     <div id="page" data-anchor-kinds="{{ anchor_kinds }}">
         <aside class="world-sidebar">
-            {# The shortcuts are buttons too: the keys open the same dialogs the buttons do. #}
-            <nav class="shortcuts" aria-label="Shortcuts">
-                <button class="shortcut" type="button" data-shortcut="search" aria-haspopup="dialog" aria-controls="report-search" title="Search history (/)"><kbd>/</kbd> search</button>
-                <button class="shortcut" type="button" data-shortcut="world" aria-haspopup="dialog" title="Floor guide (w)"><kbd>w</kbd> world</button>
-            </nav>
+            <div class="brand">Aincrad</div>
+            {{ floor_pager(bar) }}
             <div id="guide">{% for page in pages %}{{ floor_panel(page, page.guide) }}{% endfor %}</div>
+            {# The shortcuts are buttons: the keys open the same dialogs the buttons do. The floor guide is opened by the People link and by w. #}
+            <nav class="shortcuts" aria-label="Shortcuts">
+                <div class="group">Search</div>
+                <button class="shortcut" type="button" data-shortcut="search" aria-haspopup="dialog" aria-controls="report-search" title="Search history (/)">Search · press /</button>
+                <button class="shortcut" type="button" data-shortcut="world" aria-haspopup="dialog" title="Floor guide (w)" hidden>People</button>
+            </nav>
         </aside>
         <div class="reading">{% for page in pages %}{{ floor_panel(page, page.story) }}{% endfor %}</div>
     </div>
-    {{ floor_pager(bar) }}
     {# Sheets open as stacked dialogs and tooltips preview whatever is hovered or focused; the script fills both from the library. #}
     <div id="modals"></div>
     <div id="tips"></div>

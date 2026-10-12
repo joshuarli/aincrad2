@@ -4,7 +4,7 @@
   kept fights, notable events and notable works, each in a lane of its own on one scale of days. Colour
   is kept for what a mark is: how a fight came out, a death, the kind of ground.
 #}
-<figure id="{{ anchor }}" class="timeline" aria-label="Timeline">
+<figure{% if anchor %} id="{{ anchor }}"{% endif %} class="timeline{% if compact %} compact{% endif %}" aria-label="Timeline">
     {# Floors: a bar for as long as each stood open, and a mark for each turn of its climb. #}
     {% call lane("Floors", "", width, floors.height, floors.said) %}
         {{ guides(floors.falls) }}
@@ -17,13 +17,15 @@
             {% if floor.fall %}{% call mark(floor.fall) %}<circle class="tl-boss" cx="{{ floor.to }}" cy="{{ floor.top + 19 }}" r="5"/>{% endcall %}{% endif %}
         {% endfor %}
     {% endcall %}
-    {# The living: a line that steps down at each death. #}
+    {# The living: a line that steps down at each death. The front page's strip leaves it out: the deaths lane says it. #}
+    {% if not compact %}
     {% call plain_lane("Alive", alive.figure, width, alive.height, alive.said) %}
         {{ guides(falls) }}
         <path class="tl-living" d="{{ alive.line }}"/>
         <text x="0" y="{{ alive.first_y }}">{{ alive.first }}</text>
         {% if alive.last is not none %}<text x="{{ width }}" y="{{ alive.last_y }}" text-anchor="end">{{ alive.last }}</text>{% endif %}
     {% endcall %}
+    {% endif %}
     {# Deaths: one square for each, stacked by the day it fell on. #}
     {% call lane("Deaths", deaths.figure, width, deaths.height, deaths.said) %}
         {{ guides(deaths.falls) }}
@@ -52,5 +54,17 @@
         {{ guides(works.falls) }}
         {% for work in works.marks %}{% call mark(work) %}<path class="tl-work" d="M{{ work.x }} {{ work.y - 4 }}l4 4l-4 4l-4-4z"/>{% endcall %}{% endfor %}
     {% endcall %}
+    {# The col the purses held, on the same days. #}
+    {% if col %}
+    {% call plain_lane("Col in the purses", "", width, col.height, col.said) %}
+        {% for rule in col.rules %}
+            <path class="tl-rule" d="M0 {{ rule.y }}.5H{{ width }}"/>
+            <text class="tl-tick" x="-6" y="{{ rule.y + 4 }}" text-anchor="end">{{ rule.col }}</text>
+        {% endfor %}
+        {{ guides(col.falls) }}
+        <path class="tl-col" d="{{ col.line }}"/>
+        <circle class="tl-col-end" cx="{{ col.end_x }}" cy="{{ col.end_y }}" r="4"/>
+    {% endcall %}
+    {% endif %}
     {{ axis(days) }}
 </figure>
