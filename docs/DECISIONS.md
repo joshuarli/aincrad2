@@ -894,3 +894,24 @@ time, a normal dependency edge `a2-cardinal` -> `a2-model` (`docs/STRUCTURE.md` 
 check forbids nothing on this edge. The alternative kept in reserve (Cardinal only requiring that fixtures exist,
 and a test running them over the shipped tree) was not needed. *Why:* a compiler that could not run the fixtures
 would let a pack ship whose impressions the world reads otherwise than their author showed.
+
+### D111 — Impressions are saved state, read again when incidents, friends or the day change
+Deep-simulation campaign, 2026-10-12. `Player.impressions` holds what the person's incidents add up to as last
+read, 24 B inline and 88 B an impression (two ids and four 20 B incident keys; `impression-limit` 16, so at most
+1,408 B a person). `SAVE_FORMAT` is 74. `World::read_impressions` re-reads the whole of one person's incidents
+(a store holds at most 64, so a whole reading is cheaper than keeping per-subject bookkeeping right) wherever an
+incident of theirs is taken in, made surer, let go or withdrawn, when they make a friend, and for everyone at
+`day_start`, the minute the day number changes. *Why the world's day start and not each person's own daily
+review:* the windows are in days, and a person who has not yet woken would otherwise hold an impression the day
+has already lapsed, so the kept state would differ from a fresh reading for hours. `World::validate_invariants`
+requires kept and fresh to be equal, which makes it an invariant of every restored save and every test that
+checks one. Reading sets no trust, affinity, goal or membership and writes no event.
+
+### D112 — A controller sees its own impressions; `ReasonRef::Impression`
+Deep-simulation campaign, 2026-10-12. `SelfStatus.impressions` (owned) and `SelfView.impressions` (borrowed in
+place) show a person their own impressions, each with `impression`, `about` and four `support` slots of
+incident keys. `ReasonRef` gains `Impression {impression, about}`, a term and never a cause. `PROTOCOL_VERSION`
+is 41; the chronicle storage codec is version 2 (one more reason reference, appended). The telling pack gains
+`reason-impression` ("they held {other} to be {impression}", a required template) and `want-impression`;
+Cardinal refuses either unless it opens on the holder holding the other to be so, so no wording can tell an
+impression as the subject's doing. The impression's own words are its `says` in the world pack.

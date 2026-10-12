@@ -130,6 +130,7 @@ fn read(tree: &Path, world: &Content) -> Result<(TellingPack, Audit)> {
                 let name = source.name()?;
                 if templates.iter().any(|known| known.name == name) { return Err(source.error(format!("template {name} is declared twice"))); }
                 let said = text(&source.node, "text").filter(|said| !said.is_empty()).ok_or_else(|| source.error("a template has nonempty text"))?;
+                if let Some(fault) = a2_content::telling::impression_words_fault(name, &said) { return Err(source.error(fault)); }
                 templates.push(TemplateDef { name: name.to_owned(), text: said, many: text(&source.node, "many") });
             }
             "sentence" => {
@@ -349,7 +350,9 @@ mod tests {
             text.push_str(&format!("sentence {:?} {:?} frame=\"befell\"\n", kind.name, said));
         }
         for storylet in &world.storylets { text.push_str(&format!("template {:?} {{ text \"offer\" }}\n", storylet.present)); }
-        for name in a2_content::telling::REQUIRED_TEMPLATES.iter().chain(MOTIVE_TEMPLATES) { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); }
+        // The words for an impression's reason are held to a shape of their own.
+        let words = |name: &str| a2_content::telling::IMPRESSION_WORDS.iter().find(|(known, _)| *known == name).map_or_else(|| "words".to_owned(), |(_, opening)| format!("{opening}{{other}} to be {{impression}}"));
+        for name in a2_content::telling::REQUIRED_TEMPLATES.iter().chain(MOTIVE_TEMPLATES) { text.push_str(&format!("template {name:?} {{ text {:?} }}\n", words(name))); }
         for (name, _) in referred_templates(world) { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); }
         for consideration in &world.considerations { for name in [format!("reason-{}", consideration.name), format!("reason-{}-against", consideration.name)] { text.push_str(&format!("template {name:?} {{ text \"words\" }}\n")); } }
         text.push_str(extra);
@@ -476,6 +479,37 @@ mod tests {
         // Other kinds may still leave a person unsaid.
         let death = world.chronicle_kinds.iter().find(|kind| kind.name == "conversation").unwrap();
         assert!(a2_content::runtime::ChronicleName::parse(&death.name).unwrap().claim_speakers().is_empty());
+    }
+
+    #[test]
+    fn the_words_for_an_impressions_reason_say_what_the_holder_held_and_cannot_tell_it_as_the_others_doing() {
+        let world = crate::compile(&shipped()).unwrap();
+        let told = compile(&shipped(), &world).unwrap();
+        // As shipped, both say that the holder held the other to be what the impression says.
+        for (name, opening) in a2_content::telling::IMPRESSION_WORDS {
+            let said = &told.template(name).unwrap_or_else(|| panic!("the pack has {name}")).text;
+            assert!(said.starts_with(&format!("{opening}{{other}}")) && said.contains("{impression}"), "{name}: {said}");
+            assert_eq!(a2_content::telling::impression_words_fault(name, said), None);
+        }
+        // What every shipped impression says reads as the holder's own reading, in the holder's "they" and "them".
+        assert!(!world.impressions.is_empty());
+        for impression in &world.impressions { assert!(impression.says.starts_with("someone "), "{}: {}", impression.name, impression.says); }
+        // Words that tell the reading as the other's doing, or leave the holder or the other out, are refused.
+        let file = "rules/telling/reasons.kdl";
+        let shipped_text = std::fs::read_to_string(shipped().join(file)).unwrap();
+        let line = "template \"reason-impression\" { text \"they held {other} to be {impression}\" }";
+        assert!(shipped_text.contains(line));
+        for (at, wrong) in ["{other} was {impression}", "they knew {other} had done it: {impression}", "they held to {impression}", "they held {other} in low regard"].into_iter().enumerate() {
+            let root = std::env::temp_dir().join(format!("a2-telling-impression-{}-{at}", std::process::id()));
+            copy(&shipped(), &root);
+            std::fs::write(root.join(file), shipped_text.replace(line, &format!("template \"reason-impression\" {{ text {wrong:?} }}"))).unwrap();
+            let refused = compile(&root, &world).unwrap_err().to_string();
+            std::fs::remove_dir_all(&root).unwrap();
+            assert!(refused.contains("template reason-impression says what its holder holds, never what the other did"), "{wrong}: {refused}");
+        }
+        assert!(a2_content::telling::impression_words_fault("want-impression", "had been wronged by {other}: {impression}").is_some());
+        assert_eq!(a2_content::telling::impression_words_fault("reason-memory", "anything at all"), None);
+        assert!(a2_content::telling::REQUIRED_TEMPLATES.contains(&a2_content::telling::IMPRESSION_REASON));
     }
 
     #[test]

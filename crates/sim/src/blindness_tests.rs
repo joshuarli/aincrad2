@@ -94,6 +94,27 @@ fn another_persons_incidents_are_unknown_to_a_bystander() {
     });
 }
 
+/// What somebody else makes of people, the observer among them, is theirs: it shows in nothing the
+/// observer perceives, and holding an impression moves nothing else of its holder's.
+#[test]
+fn another_persons_impressions_are_unknown_to_a_bystander_and_to_whoever_they_are_of() {
+    use crate::impressions::tests::{first_hand,held,town_world as people};
+    let (holder,them,bystander)=(PlayerId(5),PlayerId(2),PlayerId(1));
+    for observer in [them,bystander] {
+        assert_blind(people(None),observer,3,|world|{
+            let day=world.time.day();
+            // One person comes to hold that another failed them twice, and a third that the same one stood by them.
+            for name in ["broke-word","abandoned"] {first_hand(world,holder,name,them,Some(holder),day);}
+            for name in ["kept-word","treated"] {first_hand(world,PlayerId(6),name,them,Some(PlayerId(6)),day);}
+            assert_eq!(held(world,holder),[(them,"let-me-down")]);assert_eq!(held(world,PlayerId(6)),[(them,"stood-by-me")]);
+        });
+    }
+    // An impression changed by hand, with the incidents behind it untouched, shows no more.
+    let mut world=people(None);let day=world.time.day();
+    for name in ["broke-word","abandoned"] {first_hand(&mut world,holder,name,them,Some(holder),day);}
+    assert_blind(world,them,3,|world|world.players[holder.index()].impressions.clear());
+}
+
 /// The event an incident was learned at is the simulation's bookkeeping, as it is for a belief: the
 /// holder's own view shows the incident and not the record.
 #[test]

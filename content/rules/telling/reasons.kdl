@@ -100,6 +100,9 @@ template "reason-belief-told" { text "they had their own idea of {fact}" }
 template "reason-promise" { text "they had agreed on {promise}" }
 template "reason-cause" { text "after {cause}" }
 template "reason-condition" { text "they were {condition}" }
+// An impression is the holder's own reading of someone, from what they took part in, saw and were
+// told. Its words say what the holder held, and never that the other did or is the thing.
+template "reason-impression" { text "they held {other} to be {impression}" }
 
 // Three reasons, one sentence.
 template "reasons-for" { text "Because {for}." }

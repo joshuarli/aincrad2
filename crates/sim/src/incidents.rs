@@ -19,7 +19,10 @@ impl World {
     pub(crate) fn hold_incident(&mut self,holder:PlayerId,incident:Incident,learned_event:Option<EventId>)->Kept {
         let content=&self.content;let today=self.time.day();
         let player=&mut self.players[holder.index()];
-        player.incidents.take_in(incident,learned_event,&Keeping {limit:usize::from(content.tuning.incident_limit),kinds:&content.incidents,today,holder,relations:&player.relations})
+        let kept=player.incidents.take_in(incident,learned_event,&Keeping {limit:usize::from(content.tuning.incident_limit),kinds:&content.incidents,today,holder,relations:&player.relations});
+        // Whatever was taken in, made surer or pushed out may change what the holder makes of someone.
+        if kept!=Kept::Dropped {self.read_impressions(holder);}
+        kept
     }
     /// The deed belief the same act adds to, where the incident's kind names one and the pack keeps deeds:
     /// whatever would keep that deed unsaid keeps the incident unsaid.
@@ -125,6 +128,7 @@ impl World {
         // Found false once, it stays so: hearing it again is not being misled again.
         let Some(held)=self.players[holder.index()].incidents.get(told).filter(|held|held.status!=IncidentStatus::Withdrawn).cloned() else {return;};
         self.players[holder.index()].incidents.set_status(told,IncidentStatus::Withdrawn);
+        self.read_impressions(holder);
         let IncidentSource::Told {by}=held.source else {return;};
         if by==holder||held.hops!=1 {return;}
         let Some(what)=self.incident_deed_key(&held) else {return;};
@@ -139,6 +143,7 @@ impl World {
         let store=&mut self.players[holder.index()].incidents;
         let keys:Vec<IncidentKey>=store.held().iter().filter(|held|held.doer==doer&&held.status!=IncidentStatus::Withdrawn&&held.source.distance()>=WORD&&content.incidents[held.kind.index()].deed==Some(deed)&&held.evidence.known_origin.is_some_and(|origin|origin.actor==root)).map(Incident::key).collect();
         for key in &keys {store.set_status(*key,IncidentStatus::Withdrawn);}
+        if !keys.is_empty() {self.read_impressions(holder);}
         keys.len()
     }
 }

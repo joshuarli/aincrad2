@@ -13,6 +13,19 @@ use serde::{Deserialize, Serialize};
 use crate::TemplateDef;
 
 pub const TELLING_FORMAT: u32 = 5;
+/// The template that says an impression weighed on a choice.
+pub const IMPRESSION_REASON: &str = "reason-impression";
+/// The templates that say an impression weighed, each with how its words must open: the full
+/// reason has its holder as the one who holds, and the clause that follows "they" opens on the holding.
+pub const IMPRESSION_WORDS: [(&str, &str); 2] = [(IMPRESSION_REASON, "they held "), ("want-impression", "held ")];
+/// What is wrong with a template that says an impression weighed, if anything. An impression is
+/// what its holder makes of someone from their own incidents, some of them only told: its words
+/// say that the holder held the other to be so, and never that the other is or did so.
+pub fn impression_words_fault(name: &str, text: &str) -> Option<String> {
+    let (_, opening) = IMPRESSION_WORDS.iter().find(|(known, _)| *known == name)?;
+    let said = text.strip_prefix(opening).filter(|rest| rest.starts_with("{other}") && rest.contains("{impression}"));
+    said.is_none().then(|| format!("template {name} says what its holder holds, never what the other did: it opens `{opening}{{other}}` and goes on to `{{impression}}`"))
+}
 const TELLING_MAGIC: [u8; 4] = *b"A2TL";
 
 /// The words every event can say beside its kind's roles and fields: what the interpreter derives from the event itself.
@@ -109,6 +122,7 @@ pub const REQUIRED_TEMPLATES: &[&str] = &[
     "reason-trait",
     "reason-appeal",
     "reason-condition",
+    IMPRESSION_REASON,
     "reasons-for",
     "reasons-against",
     "reasons-both",

@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=73;
+pub const SAVE_FORMAT:u32=74;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -232,7 +232,7 @@ impl World {
             let name=authored.map_or(names[raw as usize],|member|member.handle);
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None,unproductive_training:Vec::new()};
             self.players.push(Player {id,name,gender,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,group:None,party:None,raid:None,expedition:None,wallet:population.wallet,
-                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:content.world_physics.starting_tavern_talk,share:ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:Default::default(),slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},romance:Default::default(),renown:crate::renown::Renown::new(self.content.renown.karma_limit),traits,beliefs:Vec::new(),incidents:Default::default(),relations:Vec::new(),standing:Standing::default(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,whimsy:Default::default(),fighting:FightingCarry::default(),nerve:crate::life::leisure::Nerve::default(),cognition:Default::default(),mind:mind.into(),last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),apothecary:Default::default(),medicine:Default::default(),counter:None,days:Vec::new()});
+                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:content.world_physics.starting_tavern_talk,share:ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:Default::default(),slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},romance:Default::default(),renown:crate::renown::Renown::new(self.content.renown.karma_limit),traits,beliefs:Vec::new(),incidents:Default::default(),impressions:Vec::new(),relations:Vec::new(),standing:Standing::default(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,whimsy:Default::default(),fighting:FightingCarry::default(),nerve:crate::life::leisure::Nerve::default(),cognition:Default::default(),mind:mind.into(),last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),apothecary:Default::default(),medicine:Default::default(),counter:None,days:Vec::new()});
             self.goal_events.push([None;3]);self.career_events.push(None);
             // An authored person arrives with the weapon type written for them; anyone else with that of their best aptitude.
             let kind=authored.map(|member|member.weapon_type).or_else(||crate::sheet::starting_weapon_type(&self.content,self.players[id.index()].sheet.traits.iter().copied()));
@@ -642,6 +642,8 @@ impl World {
         if self.battle.bridge.is_some() {self.mend();}
         self.renown_day();
         self.crime_day();
+        // An act ages out of an impression's window by the day, for everyone at once.
+        for raw in 0..self.players.len() {self.read_impressions(self.players[raw].id);}
         self.habits_day();
         self.life_day();
         self.day_groups();
@@ -755,6 +757,9 @@ impl World {
             if person.beliefs.iter().any(|belief|belief.learned_event.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("a belief names a learning the chronicle does not hold".into());}
             person.incidents.validate(self.content.incidents.len())?;
             if person.incidents.len()>usize::from(self.content.tuning.incident_limit)||person.incidents.with_events().any(|(_,event)|event.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("a person's incidents exceed their bound or name a learning the chronicle does not hold".into());}
+            a2_model::impression::validate(&person.impressions,self.content.impressions.len(),usize::from(self.content.tuning.impression_limit))?;
+            // Impressions are kept, not worked out at each decision, so they must be what a fresh reading gives.
+            if person.impressions!=self.impressions_read_afresh(person.id) {return Err("a person's impressions are not what their incidents make".into());}
             let state=&person.renown;let limit=self.content.renown.karma_limit;
             if state.karma < -limit||state.karma>state.ceiling||state.ceiling>limit||state.ceiling < -limit||state.next>=8||(!state.deeds.is_empty()&&state.deeds.len()!=self.content.deeds.len())||state.named_floors.windows(2).any(|pair|pair[0]>=pair[1])||state.read_boards.windows(2).any(|pair|pair[0].0>=pair[1].0) {return Err("invalid renown state".into());}
             if state.fortunes.iter().flatten().any(|fortune|fortune.kind.index()>=self.content.fortunes.len()) {return Err("fortune kind is outside the pack".into());}

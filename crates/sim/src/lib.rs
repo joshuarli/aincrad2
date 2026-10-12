@@ -4,6 +4,7 @@ pub mod rng;
 pub mod chance;
 pub mod renown;
 mod incidents;
+mod impressions;
 pub mod crime;
 mod evidence;
 pub mod violence;

@@ -366,6 +366,9 @@ contract! {
         pub romance:crate::RomanceStatus,
         /// The particular acts this person holds of people, ascending by kind, doer, target and day.
         pub incidents:Vec<crate::Incident>,
+        /// What those incidents add up to: the impressions this person holds of people, ascending
+        /// by whom each is of and then by impression.
+        pub impressions:Vec<crate::Impression>,
         pub mark:crate::Mark,
         pub fame_rung:FameRung,
         pub registry:Option<RegistryStatus>,
@@ -456,6 +459,9 @@ contract! {
         Appeal(PlayerId),
         /// Something the person is carrying for now that weighed on the choice.
         Condition(ConditionId),
+        /// What the person held `about` to be, from their own incidents of them, that weighed on
+        /// the choice. It is a term, not a cause: the incidents it rests on are the person's own.
+        Impression { impression: ImpressionId, about: PlayerId },
     }
 
     pub struct Reason {

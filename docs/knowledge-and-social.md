@@ -338,6 +338,50 @@ named in the event without being told of it: it is known to the accused and the 
 
 Writing incidents in guides and on boards is not built yet (`a2_model::incident::IncidentStore`, `World::hold_incident`).
 
+### Impressions
+
+An **impression** is what a person's own incidents of someone add up to: a reading of that person
+which the holder alone holds. It is defined in the world pack (`rules/world/impressions.kdl`;
+grammar in [content-cardinal.md](content-cardinal.md)) as counts over the holder's incidents of
+one person, and read by one pure function, `a2_model::impression::Reading::read`, from (the pack's
+impressions, one person's incidents, who they are and whom they count a friend, the day, the
+bound). Nothing else is read. A person who was not there and was never told holds nothing on
+account of an act, and two people who came by different parts of the same events hold different
+impressions of the same person.
+
+- **Counting.** A count takes the holder's incidents of the subject that are of its kinds, done
+  to whom it says (`self`, `friend`, anyone), come by in a way it admits, sure enough, and no
+  older than its window. Each incident is one however often it was told. `roots N` asks besides
+  that the counted incidents go back to N different people (an incident's first root and every
+  root that supports it): the same tale by many mouths is one piece of evidence. A withdrawn
+  incident counts for nothing. Two acts of one kind by one person to the same person on one day
+  are one incident, so an impression that asks for two asks for two days.
+- **Then, requires, unless.** `then` counts incidents the holder came by after the earliest the
+  first count counted; `requires` asks that the holder hold another impression of the same person
+  (one step); `unless` stops the impression when its own count is met. It is a count over what
+  is held: never having heard of a thing does not meet it.
+- **Held, not worked out at each decision.** `Player.impressions` keeps the result, ascending by
+  subject and impression, each with up to four of the incidents it rests on (their keys, not
+  copies): the newest its clauses counted, at least one from each clause. The world reads a
+  person's incidents again whenever one is taken in, made surer, let go or withdrawn
+  (`World::hold_incident` and the two corrections), when the person makes a friend, and for
+  everyone as each day starts, which is when an act ages out of a window.
+  `World::validate_invariants` requires the kept impressions to equal a fresh reading, so a
+  save that disagrees is refused. `impression-limit` (16) bounds them; past it the impressions
+  whose newest support is oldest go first. `impression-limit 0` holds none and is the switch.
+- **Recognition does not act.** Holding an impression sets no trust, affinity, goal or
+  membership and writes no event. It is read at three places and nowhere else
+  ([agents.md](agents.md) §10): a term in the answer to a proposal from its subject, a term in
+  the holder's willingness to depend on its subject, and an offer that asks for it.
+- **Seen by its holder only.** `self.impressions` in the observation and `SelfView.impressions`
+  in the borrowed view ([protocol.md](protocol.md)). Another person's impressions are in nobody
+  else's view (`blindness_tests`).
+
+Shipped: `let-me-down` (two first-hand failures toward the holder within thirty days, unless two
+promises kept since), `stood-by-me` (two first-hand acts of saving, keeping word with or tending
+the holder), `ill-spoken-of` (two told incidents of harm from two different roots), and
+`borne-out` (holding `ill-spoken-of`, then a first-hand incident of harm).
+
 ## 4. Gossip
 
 Tavern gossip passes `gossip-facts` facts each way per conversation, and friends make

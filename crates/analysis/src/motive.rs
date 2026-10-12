@@ -490,6 +490,8 @@ impl<'a,'b> Motive<'a,'b> {
             },
             ReasonRef::Appeal(by)=>{built.rest(Rest::Person(*by));Some((self.say("clause-appeal",&[("{other}",self.person(*by))])?,Provenance::Recorded))},
             ReasonRef::Condition(kind)=>Some((self.say("reason-condition",&[("{condition}",self.plain(self.content.conditions[kind.index()].title.to_lowercase()))])?,Provenance::Recorded)),
+            // What they held the other to be, in the words the impression is given: theirs, and no fact about the other.
+            ReasonRef::Impression {impression,about}=>{built.rest(Rest::Person(*about));Some((self.say("reason-impression",&[("{other}",self.person(*about)),("{impression}",self.plain(self.content.impressions[impression.index()].says.clone()))])?,Provenance::Recorded))},
             ReasonRef::Event(_)|ReasonRef::Commitment(_)=>None,
         }
     }
@@ -618,6 +620,12 @@ impl<'a,'b> Motive<'a,'b> {
                 },
                 ReasonRef::Condition(kind)=>{
                     let Some(predicate)=self.say("want-condition",&[("{condition}",self.plain(self.content.conditions[kind.index()].title.to_lowercase()))]) else {continue;};
+                    let clause=they(&predicate);
+                    (predicate,clause,Provenance::Recorded)
+                },
+                ReasonRef::Impression {impression,about}=>{
+                    built.rest(Rest::Person(*about));
+                    let Some(predicate)=self.say("want-impression",&[("{other}",self.person(*about)),("{impression}",self.plain(self.content.impressions[impression.index()].says.clone()))]) else {continue;};
                     let clause=they(&predicate);
                     (predicate,clause,Provenance::Recorded)
                 },

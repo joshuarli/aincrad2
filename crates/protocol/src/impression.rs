@@ -40,5 +40,9 @@ mod tests {
         let mut extra=value[0].clone();extra.as_object_mut().unwrap().insert("weight".into(),1.into());
         assert!(serde_json::from_value::<Impression>(extra).is_err());
         assert_eq!(size_of::<Impression>(),88,"an impression held is two ids and four incident keys");
+        // Weighed, it is a reason that names the impression and whom it is of, and no cause.
+        let reason=crate::Reason {reference:crate::ReasonRef::Impression {impression:ImpressionId(2),about:PlayerId(4)},weight:-150};
+        let wire=serde_json::json!({"ref":{"impression":{"impression":2,"about":4}},"weight":-150});
+        assert_eq!(serde_json::to_value(&reason).unwrap(),wire);assert_eq!(serde_json::from_value::<crate::Reason>(wire).unwrap(),reason);
     }
 }

@@ -108,6 +108,9 @@ pub struct Player {
     pub beliefs:Vec<Belief>,
     /// The particular acts they hold of people, in key order.
     pub incidents:a2_model::incident::IncidentStore,
+    /// What those incidents add up to, kept as they were last read: ascending by whom each
+    /// impression is of and then by impression. It is read again whenever the incidents or the day change.
+    pub impressions:Vec<a2_protocol::Impression>,
     pub relations:Vec<Relationship>, pub standing:Standing, pub quests:Vec<QuestId>, pub completed_quests:Vec<QuestId>,
     /// Where they have stood and the ways they have seen: kept for good, and no belief.
     pub map:crate::map::Map,

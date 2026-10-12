@@ -234,7 +234,7 @@ fn player_backing(player: &Player) -> u64 {
         episode_damage: _, episode_remedies: _, fighting:crate::state::FightingCarry {life:_,blood:_,stabilized_ticks:_,stabilization_checked:_,next_injury:_,injuries,build,equipment}, nerve:crate::life::leisure::Nerve {stress:_,leisure,course},
         wake_gen: _, group: _, party: _, raid: _, expedition: _, wallet: _, policy: _, inventory, unique_items,
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
-        pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, romance, renown, beliefs, incidents, relations, standing:crate::state::Standing {commitments,inbox}, quests, completed_quests,
+        pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, romance, renown, beliefs, incidents, impressions, relations, standing:crate::state::Standing {commitments,inbox}, quests, completed_quests,
         map, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits, sheet,
         whimsy, making, larder, home, apothecary, medicine: _, counter, days,
     } = player;
@@ -244,7 +244,7 @@ fn player_backing(player: &Player) -> u64 {
         + tree_backing(pending_drift) + tree_backing(drift_week) + knowledge_sales_backing(knowledge_sales)
         + vec_backing(&romance.history)+vec_backing(&romance.courtships)+vec_backing(&romance.evidence)
         + vec_backing(&renown.deeds)+vec_backing(&renown.named_floors)+vec_backing(&renown.read_boards)
-        + drift_week.values().map(drift_week_backing).sum::<u64>() + vec_backing(beliefs) + incidents.backing()
+        + drift_week.values().map(drift_week_backing).sum::<u64>() + vec_backing(beliefs) + incidents.backing() + vec_backing(impressions)
         + table(relations, |relation| vec_backing(&relation.memories))
         + vec_backing(commitments) + vec_backing(inbox) + vec_backing(quests)
         + vec_backing(completed_quests) + map.backing() + vec_backing(rewarded_discoveries)
@@ -328,7 +328,7 @@ fn goal_backing(goal: &a2_protocol::GoalStatus) -> u64 {
 fn reason_backing(reason: &Reason) -> u64 {
     match &reason.reference {
         ReasonRef::Consideration {name,..} => string_backing(name),
-        ReasonRef::Memory {..} | ReasonRef::Trait(_) | ReasonRef::Belief(_) | ReasonRef::Commitment(_) | ReasonRef::Event(_) | ReasonRef::Appeal(_) | ReasonRef::Condition(_) => 0,
+        ReasonRef::Memory {..} | ReasonRef::Trait(_) | ReasonRef::Belief(_) | ReasonRef::Commitment(_) | ReasonRef::Event(_) | ReasonRef::Appeal(_) | ReasonRef::Condition(_) | ReasonRef::Impression {..} => 0,
     }
 }
 
@@ -1254,6 +1254,26 @@ mod tests {
     }
 
     #[test]
+    fn held_impressions_count_their_backing_and_stay_within_the_bound() {
+        use a2_content::{ImpressionAbout,ImpressionCount,ImpressionDef,ImpressionHook,ImpressionTarget};
+        use a2_protocol::{Impression,Incident,IncidentSource,IncidentStatus};
+        let mut world=world();
+        {let content=std::sync::Arc::make_mut(&mut world.content);content.tuning.incident_limit=8;content.tuning.impression_limit=3;
+            content.incidents.push(a2_content::IncidentDef {id:IncidentKindId(0),name:String::new(),deed:None,weight:500,cap:None,lie_allowed:false});
+            content.impressions.push(ImpressionDef {id:ImpressionId(0),name:String::new(),says:String::new(),about:ImpressionAbout::Doer,count:ImpressionCount {kinds:vec![IncidentKindId(0)],target:ImpressionTarget::Any,sources:0b11111,at_least:1,within_days:30,min_confidence:0,roots:1},then:None,requires:None,unless:None,unless_after:false,weighs:vec![(ImpressionHook::Reply,-1)]});}
+        let before=state_allocation_bound(&world);
+        // Five people each did something the holder saw: five impressions could be made, and three are held.
+        for doer in 1..=5 {world.hold_incident(PlayerId(0),Incident {kind:IncidentKindId(0),doer:PlayerId(doer),target:None,day:0,place:None,source:IncidentSource::Saw,evidence:Default::default(),confidence:Permille::ONE,hops:0,learned:SimTime(doer),status:IncidentStatus::Held},None);}
+        let held=&world.players[0].impressions;
+        assert_eq!(held.iter().map(|held|held.about.0).collect::<Vec<_>>(),[3,4,5],"the three whose support is newest");
+        assert_eq!(state_allocation_bound(&world)-before,world.players[0].incidents.backing()+vec_backing(held));
+        assert_eq!(vec_backing(held),u64::try_from(3*size_of::<Impression>()).unwrap(),"the list never takes more than its bound");
+        assert_eq!((size_of::<Impression>(),size_of::<Vec<Impression>>()),(88,24),"an impression held is 88 B: two ids and four incident keys of 20 B, no copy of an incident");
+        // At the shipped bound a person's impressions take at most 1,408 B beside the list itself.
+        assert_eq!(16*size_of::<Impression>(),1408);
+    }
+
+    #[test]
     fn subjective_training_and_public_briefing_rows_count_their_reserved_backing() {
         let mut world=world();
         let before=state_allocation_bound(&world);
@@ -1373,7 +1393,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(4208,272,376,36,144,112,2,6,4,8,20),"a native player is 4,208 B inline, including the 48 B incident store, including 68 B of optional membership, 112 B of romance, 40 B of armor slots, the 144 B fighting carry, the 104 B activity, the 136 B last outcome and the 320 B larder with 64 B of countryside state, 20 B of stalking tally, 8 B of sitting, the named dish and the praise, houses and bad-serving handles; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(4232,272,376,36,144,112,2,6,4,8,20),"a native player is 4,232 B inline, including the 48 B incident store and the 24 B list of impressions, including 68 B of optional membership, 112 B of romance, 40 B of armor slots, the 144 B fighting carry, the 104 B activity, the 136 B last outcome and the 320 B larder with 64 B of countryside state, 20 B of stalking tally, 8 B of sitting, the named dish and the praise, houses and bad-serving handles; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
     }
 
     #[test]

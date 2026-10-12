@@ -809,6 +809,8 @@ impl World {
                 let evidence=self.companionship_evidence(a,b);let event=self.record_weighed(Receipt::FriendAdded {befriender:a,friend:b,promise:id},self.players[a.index()].body.location,a,evidence,Vec::new());
                 self.relation_effect(a,b,RelRuleName::Conversation,event,Some(id));
                 self.players[a.index()].relations.iter_mut().find(|r|r.to==b).expect("friendship edge").friend=true;
+                // What was done to a friend counts toward some impressions, and this person is one now.
+                self.read_impressions(a);
             }
             self.exchange_news(c.created_by,c.recipient);
             for i in 0..c.obligations.len(){self.terminal_obligation(id,i,OStatus::Met);}return;

@@ -82,6 +82,7 @@ template "want-belief-deed" { text "had heard of {a}: {b}" }
 template "want-belief-zone-danger" { text "took the danger of the place for {value}" }
 template "want-appeal" { text "went by how {other} put it" }
 template "want-condition" { text "was {condition}" }
+template "want-impression" { text "held {other} to be {impression}" }
 
 // Why a promise went unmet, as the promise's own record says.
 template "want-broken-no-show" { text "{who} was not there when it fell due." }

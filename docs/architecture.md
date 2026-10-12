@@ -642,6 +642,7 @@ the next table.
 | `Map` | 48 B (T) | two bit lists, see below |
 | `Standing` | 48 B | two vector handles |
 | `IncidentStore` | 48 B (T) | two vector handles: the incidents and, beside each, the event it was learned at |
+| Impressions | 24 B (T) | one vector handle: what the incidents add up to, as last read |
 | `Counter` (`Option`) | 72 B | house, stall or bar; `None` for most people |
 | `ArmorLoadout` | 40 B | five optional item IDs, no heap |
 | Wealth history, drift review day, wealth-loss latch, `Gender`, cognition metrics | `[u32; 7]`, 4 B, 1 B, 1 B, 136 B | cognition metrics grow by backing only (below) |
@@ -652,6 +653,7 @@ the next table.
 |---|---|
 | Beliefs | `belief-limit` (480 shipped; structural ceiling `MAX_BELIEFS` 768), per-kind caps (deed and luck beliefs 24 each). Eviction chooses victims before inserting, so a full cap triggers no temporary growth. Evidence per belief: original observation time, one known root plus four supporting roots, the latest delivery identity plus four recent receipt keys, a saturating repetition count, personally observed deed units; auditor-only origin and the 8 B event that taught the belief never reach a controller view. A belief is 188 B (T), 136 B of it evidence. Vector spare capacity is counted |
 | Incidents | `incident-limit` (64 shipped; 0 keeps none), with a cap of its own per kind where one is authored (`kept-word` 12, `broke-word` 16). An incident is 176 B (T), 136 B of it evidence, and the event it was learned at 8 B (T) in a vector beside it, never shown to a controller: 184 B each, 11,776 B at the shipped bound. Room is made before an arrival is put in and capacity is reserved no further than the bound, so a full store's backing is exactly the bound (T) |
+| Impressions | `impression-limit` (16 shipped; 0 holds none). An impression is 88 B (T): two ids and the keys of up to four supporting incidents at 20 B each, never a copy of an incident. 1,408 B at the shipped bound; the list is reserved only as far as the most it has held |
 | Relationships | `relationship-limit` (64, also the structural cap; ≤32 friends); 72 B per edge (T) including four signed reliability domains and two routine counters; four vivid memories at 20 B. Live commitments protect counterpart ties and memory anchors |
 | Map | 8 B of backing per 32 places and per 32 ways of the pack, laid out when the world is made and no larger however far a person walks (T) |
 | Standing refs | ≤8 commitment refs (active, terminal ones the current intention still references, own refused proposals until their windows close), ≤32 inbox refs; histories are world-owned |

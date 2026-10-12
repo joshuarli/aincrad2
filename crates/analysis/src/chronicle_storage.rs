@@ -5,7 +5,7 @@ use a2_sim::{ChronicleEvent,state::FactKey};
 use serde::{Deserialize,Serialize};
 
 const MAGIC:&[u8;4]=b"A2CH";
-pub const CODEC_VERSION:u8=1;
+pub const CODEC_VERSION:u8=2;
 type Result<T>=std::result::Result<T,Error>;
 
 #[derive(Debug)]
@@ -35,6 +35,7 @@ enum Reference {
     Trait(TraitId),
     Appeal(PlayerId),
     Condition(ConditionId),
+    Impression {impression:ImpressionId,about:PlayerId},
 }
 #[derive(Serialize,Deserialize)]
 struct TemplateReason {reference:Reference,weight:i32}
@@ -138,6 +139,7 @@ pub fn encode(events:&[ChronicleEvent],fingerprint:&[u8;32])->Result<Vec<u8>> {
                 ReasonRef::Trait(id)=>Reference::Trait(*id),
                 ReasonRef::Appeal(id)=>Reference::Appeal(*id),
                 ReasonRef::Condition(id)=>Reference::Condition(*id),
+                ReasonRef::Impression {impression,about}=>Reference::Impression {impression:*impression,about:*about},
             };
             template.push(TemplateReason {reference,weight:reason.weight});
         }
@@ -180,6 +182,7 @@ pub fn decode(bytes:&[u8],fingerprint:&[u8;32])->Result<Vec<ChronicleEvent>> {
                 Reference::Trait(id)=>ReasonRef::Trait(*id),
                 Reference::Appeal(id)=>ReasonRef::Appeal(*id),
                 Reference::Condition(id)=>ReasonRef::Condition(*id),
+                Reference::Impression {impression,about}=>ReasonRef::Impression {impression:*impression,about:*about},
             };
             reasons.push(Reason {reference,weight:reason.weight});
         }
@@ -207,7 +210,8 @@ mod tests {
                 Reason {reference:ReasonRef::Event(EventId(0)),weight:-17},
                 Reason {reference:ReasonRef::Trait(TraitId(u16::MAX)),weight:31},
                 Reason {reference:ReasonRef::Appeal(PlayerId(u32::MAX)),weight:2},
-                Reason {reference:ReasonRef::Condition(ConditionId(u16::MAX)),weight:-3}],
+                Reason {reference:ReasonRef::Condition(ConditionId(u16::MAX)),weight:-3},
+                Reason {reference:ReasonRef::Impression {impression:ImpressionId(u16::MAX),about:PlayerId(u32::MAX)},weight:-300}],
             item:Some(ItemId(u32::MAX)),commitment:Some(CommitmentId(u32::MAX)),fact:Some(FactKey {kind:FactKindId(u16::MAX),a:u32::MAX,b:0}),value:i32::MIN,second:Some(i32::MAX),expedition:Some(ExpeditionId(u32::MAX))}
     }
 
