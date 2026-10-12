@@ -439,7 +439,7 @@ fn current_tab_sharing(saved:&SavedRun,told:Arc<told::Told>,mut share_of:impl Fn
 
 /// The life stories of one moment of a run, as its page tells them.
 fn biographies(saved:&SavedRun,scores:&[i64])->Rc<BiographyIndex> {
-    Rc::new(life_stories(saved,scores,Arc::new(a2_analysis::history::CauseShape::of(&saved.world))))
+    Rc::new(life_stories(saved,scores,a2_analysis::history::Causes::new(&saved.world).shape()))
 }
 /// As `biographies`, where the shape of the world's cause relation has already been read.
 fn life_stories(saved:&SavedRun,scores:&[i64],shape:Arc<a2_analysis::history::CauseShape>)->BiographyIndex {
@@ -541,6 +541,11 @@ pub fn render_with_timings(saved:&SavedRun,assets:&Assets)->(String,RenderTiming
 }
 
 fn render_report(saved:&SavedRun,assets:&Assets)->(String,RenderTimings) {
+    // The tabs read a few worlds through many surfaces; what is found by reading a whole chronicle is found once for each.
+    a2_analysis::frozen::scoped(||render_tabs(saved,assets))
+}
+
+fn render_tabs(saved:&SavedRun,assets:&Assets)->(String,RenderTimings) {
     let mut timings=RenderTimings::default();
     let phase=RenderClock::start();
     let tabs=tabs(saved);

@@ -234,7 +234,7 @@ impl CauseShape {
 }
 
 impl<'a> Causes<'a> {
-    pub fn new(world: &'a World) -> Self { Self::over(world, std::sync::Arc::new(CauseShape::of(world))) }
+    pub fn new(world: &'a World) -> Self { Self::over(world, crate::frozen::cause_shape(world)) }
 
     /// The causes of the chronicle of `world` from a shape already read from that same chronicle.
     pub fn over(world: &'a World, shape: std::sync::Arc<CauseShape>) -> Self { Self { world, shape } }

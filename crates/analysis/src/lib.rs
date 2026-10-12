@@ -23,6 +23,7 @@ pub mod fights;
 pub mod work_bouts;
 pub mod expeditions;
 pub mod floors;
+pub mod frozen;
 pub mod climb;
 pub mod told;
 pub mod scales;

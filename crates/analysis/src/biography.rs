@@ -63,7 +63,7 @@ impl BiographyIndex {
     /// The lives as the chronicle alone tells them, with no recognised shape and no kept fight.
     pub fn new(world:&World,content:&Content,scores:&[i64])->Self {Self::with(world,content,scores,&[],&[])}
     /// As `new`, with what the story program recognised and what kept fights were read as offered as lines too.
-    pub fn with(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted])->Self {Self::with_shape(world,content,scores,stories,promoted,std::sync::Arc::new(history::CauseShape::of(world)))}
+    pub fn with(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted])->Self {Self::with_shape(world,content,scores,stories,promoted,history::Causes::new(world).shape())}
     /// As `with`, from the shape of the world's cause relation where it has already been read from that same world.
     pub fn with_shape(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],shape:std::sync::Arc<history::CauseShape>)->Self {Self::build(world,content,scores,stories,promoted,weigh::LIFE_FLOOR,shape)}
     /// As `with`, choosing the highlights that score at least `floor`.
@@ -1052,7 +1052,7 @@ impl Context<'_> {
 impl BiographyIndex {
     /// As `new`, choosing every highlight that scores at least `floor`, so that a test about who a line is told to
     /// need not make the line score as a notable one.
-    fn at_floor(world:&World,content:&Content,scores:&[i64],floor:i32)->Self {Self::build(world,content,scores,&[],&[],floor,std::sync::Arc::new(history::CauseShape::of(world)))}
+    fn at_floor(world:&World,content:&Content,scores:&[i64],floor:i32)->Self {Self::build(world,content,scores,&[],&[],floor,history::Causes::new(world).shape())}
     /// Everything that could be told of one life, before any of it is chosen: each line of the life, several of a kind said as one.
     fn candidates_of(world:&World,content:&Content,scores:&[i64],player:PlayerId)->Vec<BiographyLine> {
         let mut events=vec![Vec::new();world.players.len()];
