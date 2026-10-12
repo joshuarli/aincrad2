@@ -100,3 +100,21 @@ Adding a rule here means adding an invalid fixture for it in the same change.
 `a2-verification-evidence/1`): profile, wire version, BLAKE3 of the adapter, the oracle and the mutated
 adapter, BLAKE3 of the case corpus, every case with both results and its detector, the fixture sets
 checked, and the mutation outcome (patch digest, detector, expected and actual failing cases).
+
+## Adding an operation (domain-author contract)
+
+An operation is registered on both sides and answered through a table; no shared reader code changes.
+
+- Rust: `adapter/src/ops/<domain>.rs` implements `ops::Op` (`NAME`, `decode`, `call`, `panic_class`,
+  `encode_args`) and is listed once in `ops::PURE`. `decode` reports faults with the wire's codes in
+  the order `unknown-key`, `missing-key`, `key-order`, `wrong-type`, `malformed-number`, `out-of-range`;
+  `call` calls production and names the outcome; a panic is caught by the framework and becomes an
+  `integrity-failure` whose class `panic_class` derives from the violated contract (`unclassified`
+  otherwise, which the oracle never answers).
+- Lean: `lean/Aincrad/Oracle/Ops/<Domain>.lean` defines `OpEntry` values (`name`, `run`) over the
+  model in `Aincrad/Semantics`, listed once in `Aincrad/Oracle/Ops.lean`. The oracle never calls
+  production, and the adapter never states an expected answer.
+- Arguments are one JSON object with fixed key order. A wide integer (beyond 32 bits) is an exact
+  decimal string; a malformed argument is a protocol error, never a result.
+- Every new op ships literal fixtures: a valid request with its two response lines and one invalid
+  record per new refusal path, written by hand.

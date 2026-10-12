@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::arith;
+use crate::serve;
 use crate::evidence::FixtureEvidence;
 use crate::oracle;
 
@@ -49,8 +49,8 @@ pub fn check(protocol_dir: &Path, oracle_path: &Path) -> Result<FixtureEvidence,
                 continue;
             }
         };
-        let req_lines = arith::records(&req_text);
-        let expected = arith::records(&resp_text);
+        let req_lines = serve::records(&req_text);
+        let expected = serve::records(&resp_text);
         if req_lines.len() != expected.len() {
             failures.push(format!("{stem}: request and response record counts differ"));
             continue;
@@ -58,7 +58,7 @@ pub fn check(protocol_dir: &Path, oracle_path: &Path) -> Result<FixtureEvidence,
         let production: Vec<String> = req_lines
             .iter()
             .enumerate()
-            .map(|(i, l)| arith::respond(l, i + 1).0)
+            .map(|(i, l)| serve::respond(l, i + 1).0)
             .collect();
         let owned: Vec<String> = req_lines.iter().map(|l| (*l).to_string()).collect();
         let lean = match oracle::exchange(oracle_path, &owned) {
@@ -74,7 +74,7 @@ pub fn check(protocol_dir: &Path, oracle_path: &Path) -> Result<FixtureEvidence,
         };
         for (i, want) in expected.iter().enumerate() {
             for (who, got, impl_name) in [
-                ("rust-adapter", production.get(i), arith::IMPLEMENTATION),
+                ("rust-adapter", production.get(i), serve::IMPLEMENTATION),
                 ("lean-oracle", lean.get(i), "lean-oracle"),
             ] {
                 let want = want.replace("\"impl\":\"IMPL\"", &format!("\"impl\":\"{impl_name}\""));
@@ -107,13 +107,13 @@ pub fn check(protocol_dir: &Path, oracle_path: &Path) -> Result<FixtureEvidence,
                 continue;
             }
         };
-        let lines = arith::records(&text);
+        let lines = serve::records(&text);
         if lines.len() != 1 {
             failures.push(format!("{name}: an invalid fixture is exactly one record"));
             continue;
         }
         let want = format!("{{\"v\":1,\"error\":{{\"code\":\"{code}\",\"line\":1}}}}");
-        let (rust, was_error) = arith::respond(lines[0], 1);
+        let (rust, was_error) = serve::respond(lines[0], 1);
         if !was_error || rust != want {
             failures.push(format!("{name}: rust-adapter answered {rust}, expected {want}"));
         }

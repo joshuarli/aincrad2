@@ -6,6 +6,9 @@
 
 use std::fmt;
 
+use crate::ops::{self, BoundOp};
+use crate::profiles::Profile;
+
 pub const VERSION: u32 = 1;
 pub const MAX_LINE_BYTES: usize = 4096;
 pub const MAX_DEPTH: usize = 8;
@@ -253,64 +256,26 @@ pub fn parse_record(line: &str) -> Parsed<Json> {
     Ok(value)
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Profile {
-    ReferenceV1,
-}
-
-impl Profile {
-    pub const fn id(self) -> &'static str {
-        match self {
-            Self::ReferenceV1 => "reference-v1",
-        }
-    }
-
-    fn of_id(s: &str) -> Option<Self> {
-        match s {
-            "reference-v1" => Some(Self::ReferenceV1),
-            _ => None,
-        }
-    }
-}
-
-/// The three arithmetic helpers the vertical slice drives.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum OpName {
-    MulDiv,
-    MulDivWide,
-    TryMulDivWide,
-}
-
-impl OpName {
-    pub const fn id(self) -> &'static str {
-        match self {
-            Self::MulDiv => "mul-div",
-            Self::MulDivWide => "mul-div-wide",
-            Self::TryMulDivWide => "try-mul-div-wide",
-        }
-    }
-
-    fn of_id(s: &str) -> Option<Self> {
-        match s {
-            "mul-div" => Some(Self::MulDiv),
-            "mul-div-wide" => Some(Self::MulDivWide),
-            "try-mul-div-wide" => Some(Self::TryMulDivWide),
-            _ => None,
-        }
-    }
-}
-
+/// The result classes of one step of the model. The payload of `Applied` is an object
+/// the operation owns; classes are short kebab-case tokens the operation names.
 #[derive(Clone, Debug, PartialEq, Eq)]
+pub enum ResultClass {
+    Applied(Json),
+    Refused(String),
+    Yielded,
+    Ended,
+    IntegrityFailure(String),
+}
+
+/// A request that parsed: the operation's arguments are decoded and checked.
 pub struct Request {
     pub id: String,
     pub profile: Profile,
-    pub op: OpName,
-    pub a: i64,
-    pub b: i64,
-    pub c: i64,
+    pub op: &'static str,
+    pub bound: Box<dyn BoundOp>,
 }
 
-fn keys_exact(members: &[(String, Json)], expected: &[&str]) -> Parsed<()> {
+pub(crate) fn keys_exact(members: &[(String, Json)], expected: &[&str]) -> Parsed<()> {
     if members.iter().any(|(k, _)| !expected.contains(&k.as_str())) {
         return Err(ErrorCode::UnknownKey);
     }
@@ -323,14 +288,14 @@ fn keys_exact(members: &[(String, Json)], expected: &[&str]) -> Parsed<()> {
     Ok(())
 }
 
-fn valid_id(s: &str) -> bool {
+pub(crate) fn valid_id(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= 64
         && s.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
 }
 
 /// Exact decimal i64: `0` or `-?[1-9][0-9]*`, no `+`, no `-0`, within i64.
-fn parse_i64(s: &str) -> Parsed<i64> {
+pub(crate) fn parse_i64(s: &str) -> Parsed<i64> {
     let digits = s.strip_prefix('-').unwrap_or(s);
     let well_formed = match digits.as_bytes() {
         [b'0'] => s == "0",
@@ -362,57 +327,44 @@ pub fn parse_request(line: &str) -> Parsed<Request> {
     let profile = Profile::of_id(profile).ok_or(ErrorCode::UnknownProfile)?;
     let Json::Obj(op) = &top[3].1 else { return Err(ErrorCode::WrongType) };
     let [(name, body)] = op.as_slice() else { return Err(ErrorCode::WrongType) };
-    let op = OpName::of_id(name).ok_or(ErrorCode::UnknownOp)?;
-    let Json::Obj(args) = body else { return Err(ErrorCode::WrongType) };
-    keys_exact(args, &["a", "b", "c"])?;
-    let mut vals = [0i64; 3];
-    for (slot, (_, v)) in vals.iter_mut().zip(args) {
-        let Json::Str(s) = v else { return Err(ErrorCode::WrongType) };
-        *slot = parse_i64(s)?;
-    }
-    Ok(Request { id: id.clone(), profile, op, a: vals[0], b: vals[1], c: vals[2] })
+    let entry = ops::find_pure(name).ok_or(ErrorCode::UnknownOp)?;
+    let Json::Obj(_) = body else { return Err(ErrorCode::WrongType) };
+    let bound = entry.bind(body)?;
+    Ok(Request { id: id.clone(), profile, op: entry.name(), bound })
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum FailureClass {
-    DivisorNotPositive,
-    ProductOverflow,
-    QuotientOverflow,
-    /// Adapter-only: a panic whose message names none of the production contracts. The
-    /// oracle never produces it, so it always disagrees.
-    Unclassified,
-}
-
-impl FailureClass {
-    pub const fn id(self) -> &'static str {
-        match self {
-            Self::DivisorNotPositive => "divisor-not-positive",
-            Self::ProductOverflow => "product-overflow",
-            Self::QuotientOverflow => "quotient-overflow",
-            Self::Unclassified => "unclassified",
-        }
-    }
-
-    fn of_id(s: &str) -> Option<Self> {
-        match s {
-            "divisor-not-positive" => Some(Self::DivisorNotPositive),
-            "product-overflow" => Some(Self::ProductOverflow),
-            "quotient-overflow" => Some(Self::QuotientOverflow),
-            "unclassified" => Some(Self::Unclassified),
-            _ => None,
+/// A canonical result object: the variant name and its body.
+pub fn encode_result(o: &ResultClass) -> String {
+    match o {
+        ResultClass::Applied(body) => format!("{{\"applied\":{}}}", encode_json(body)),
+        ResultClass::Refused(c) => format!("{{\"refused\":{{\"class\":\"{c}\"}}}}"),
+        ResultClass::Yielded => "{\"yielded\":{}}".to_string(),
+        ResultClass::Ended => "{\"ended\":{}}".to_string(),
+        ResultClass::IntegrityFailure(c) => {
+            format!("{{\"integrity-failure\":{{\"class\":\"{c}\"}}}}")
         }
     }
 }
 
-/// The step result classes of the model. `Yielded` and `Ended` exist on the wire for
-/// the domains that need them; no arithmetic helper produces them.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Outcome {
-    Applied(i64),
-    Refused(FailureClass),
-    Yielded,
-    Ended,
-    IntegrityFailure(FailureClass),
+/// Compact JSON of a parsed value, in document order. Strings need no escaping: the
+/// grammar admits no character that has one.
+pub fn encode_json(v: &Json) -> String {
+    match v {
+        Json::Null => "null".to_string(),
+        Json::Bool(b) => b.to_string(),
+        Json::Num(n) => n.clone(),
+        Json::Str(s) => format!("\"{s}\""),
+        Json::Arr(items) => {
+            format!("[{}]", items.iter().map(encode_json).collect::<Vec<_>>().join(","))
+        }
+        Json::Obj(ms) => format!(
+            "{{{}}}",
+            ms.iter()
+                .map(|(k, v)| format!("\"{k}\":{}", encode_json(v)))
+                .collect::<Vec<_>>()
+                .join(",")
+        ),
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -420,20 +372,7 @@ pub struct Response {
     pub id: String,
     pub profile: Profile,
     pub implementation: String,
-    pub outcome: Outcome,
-}
-
-/// The `result` member of a response record.
-pub fn encode_outcome(o: &Outcome) -> String {
-    match o {
-        Outcome::Applied(v) => format!("{{\"applied\":{{\"value\":\"{v}\"}}}}"),
-        Outcome::Refused(c) => format!("{{\"refused\":{{\"class\":\"{}\"}}}}", c.id()),
-        Outcome::Yielded => "{\"yielded\":{}}".to_string(),
-        Outcome::Ended => "{\"ended\":{}}".to_string(),
-        Outcome::IntegrityFailure(c) => {
-            format!("{{\"integrity-failure\":{{\"class\":\"{}\"}}}}", c.id())
-        }
-    }
+    pub outcome: ResultClass,
 }
 
 pub fn encode_response(r: &Response) -> String {
@@ -442,7 +381,7 @@ pub fn encode_response(r: &Response) -> String {
         r.id,
         r.profile.id(),
         r.implementation,
-        encode_outcome(&r.outcome)
+        encode_result(&r.outcome)
     )
 }
 
@@ -452,13 +391,11 @@ pub fn encode_error(code: ErrorCode, line: usize) -> String {
 
 pub fn encode_request(r: &Request) -> String {
     format!(
-        "{{\"v\":{VERSION},\"id\":\"{}\",\"profile\":\"{}\",\"op\":{{\"{}\":{{\"a\":\"{}\",\"b\":\"{}\",\"c\":\"{}\"}}}}}}",
+        "{{\"v\":{VERSION},\"id\":\"{}\",\"profile\":\"{}\",\"op\":{{\"{}\":{}}}}}",
         r.id,
         r.profile.id(),
-        r.op.id(),
-        r.a,
-        r.b,
-        r.c
+        r.op,
+        r.bound.encode_args()
     )
 }
 
@@ -467,6 +404,13 @@ pub fn encode_request(r: &Request) -> String {
 pub enum Reply {
     Result(Response),
     Error { code: String, line: u64 },
+}
+
+fn valid_class(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= 64
+        && s.starts_with(|c: char| c.is_ascii_lowercase())
+        && s.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
 }
 
 /// Strictly parses one response record. Errors here are protocol failures of the peer.
@@ -498,26 +442,22 @@ pub fn parse_reply(line: &str) -> Parsed<Reply> {
     let profile = Profile::of_id(profile).ok_or(ErrorCode::UnknownProfile)?;
     let [(variant, body)] = result.as_slice() else { return Err(ErrorCode::WrongType) };
     let Json::Obj(fields) = body else { return Err(ErrorCode::WrongType) };
-    let class = |fields: &[(String, Json)]| -> Parsed<FailureClass> {
+    let class = |fields: &[(String, Json)]| -> Parsed<String> {
         keys_exact(fields, &["class"])?;
         let Json::Str(s) = &fields[0].1 else { return Err(ErrorCode::WrongType) };
-        FailureClass::of_id(s).ok_or(ErrorCode::UnknownKey)
+        if valid_class(s) { Ok(s.clone()) } else { Err(ErrorCode::UnknownKey) }
     };
     let outcome = match variant.as_str() {
-        "applied" => {
-            keys_exact(fields, &["value"])?;
-            let Json::Str(s) = &fields[0].1 else { return Err(ErrorCode::WrongType) };
-            Outcome::Applied(parse_i64(s)?)
-        }
-        "refused" => Outcome::Refused(class(fields)?),
-        "integrity-failure" => Outcome::IntegrityFailure(class(fields)?),
+        "applied" => ResultClass::Applied(body.clone()),
+        "refused" => ResultClass::Refused(class(fields)?),
+        "integrity-failure" => ResultClass::IntegrityFailure(class(fields)?),
         "yielded" => {
             keys_exact(fields, &[])?;
-            Outcome::Yielded
+            ResultClass::Yielded
         }
         "ended" => {
             keys_exact(fields, &[])?;
-            Outcome::Ended
+            ResultClass::Ended
         }
         _ => return Err(ErrorCode::UnknownKey),
     };

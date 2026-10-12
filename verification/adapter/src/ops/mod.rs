@@ -1,0 +1,118 @@
+//! The operation registry: how a domain adds wire operations without touching shared code.
+//!
+//! A pure operation is a function of its arguments alone (the arithmetic helpers). It
+//! implements [`Op`]: decode the argument object, call production, name the outcome.
+//! Add the module under `ops/`, one `mod` line and one table line below, and the same
+//! on the Lean side (`Aincrad/Oracle/Ops.lean`). Stateful domains implement
+//! [`crate::driver::Driver`] instead.
+//!
+//! This module decides nothing about what an operation means.
+
+use std::any::Any;
+use std::marker::PhantomData;
+use std::panic::{self, AssertUnwindSafe};
+
+use crate::wire::{ErrorCode, Json, ResultClass};
+
+pub mod arith;
+
+/// The class an adapter reports for a panic whose message names none of the
+/// operation's own contracts. The oracle never answers it, so it never agrees.
+pub const UNCLASSIFIED: &str = "unclassified";
+
+/// One pure operation: argument decoding, the production call, outcome classification.
+pub trait Op: 'static {
+    /// The wire name, kebab-case, unique across the table.
+    const NAME: &'static str;
+    type Args: Send;
+
+    /// Decodes the argument object. The faults are the wire's: `unknown-key`, `missing-key`,
+    /// `key-order`, `wrong-type`, `malformed-number`, `out-of-range`, in that order.
+    fn decode(args: &Json) -> Result<Self::Args, ErrorCode>;
+
+    /// Calls production and names what it returned. A panic is caught by the framework.
+    fn call(args: &Self::Args) -> ResultClass;
+
+    /// The class of the violated contract for a panic message, if the message names one.
+    fn panic_class(message: &str) -> Option<&'static str>;
+
+    /// The canonical argument object, which must decode back to the same arguments.
+    fn encode_args(args: &Self::Args) -> String;
+}
+
+/// A decoded call, ready to run.
+pub trait BoundOp {
+    fn encode_args(&self) -> String;
+    /// Runs production. A panic becomes an integrity failure carrying its class.
+    fn execute(&self) -> ResultClass;
+}
+
+/// A registered pure operation, type-erased.
+pub trait PureOp: Sync {
+    fn name(&self) -> &'static str;
+    fn bind(&self, body: &Json) -> Result<Box<dyn BoundOp>, ErrorCode>;
+}
+
+struct Bound<O: Op>(O::Args);
+
+impl<O: Op> BoundOp for Bound<O> {
+    fn encode_args(&self) -> String {
+        O::encode_args(&self.0)
+    }
+
+    fn execute(&self) -> ResultClass {
+        match panic::catch_unwind(AssertUnwindSafe(|| O::call(&self.0))) {
+            Ok(r) => r,
+            Err(payload) => {
+                let message = panic_message(payload.as_ref());
+                let class = O::panic_class(&message).unwrap_or(UNCLASSIFIED);
+                ResultClass::IntegrityFailure(class.to_string())
+            }
+        }
+    }
+}
+
+/// Table entry for an [`Op`].
+pub struct Reg<O>(PhantomData<fn() -> O>);
+
+impl<O: Op> Reg<O> {
+    pub const fn new() -> Self {
+        Self(PhantomData)
+    }
+}
+
+impl<O: Op> PureOp for Reg<O> {
+    fn name(&self) -> &'static str {
+        O::NAME
+    }
+
+    fn bind(&self, body: &Json) -> Result<Box<dyn BoundOp>, ErrorCode> {
+        Ok(Box::new(Bound::<O>(O::decode(body)?)))
+    }
+}
+
+/// Every pure operation the wire knows, in one table.
+pub static PURE: &[&dyn PureOp] = &[
+    &Reg::<arith::MulDiv>::new(),
+    &Reg::<arith::MulDivWide>::new(),
+    &Reg::<arith::TryMulDivWide>::new(),
+];
+
+pub fn find_pure(name: &str) -> Option<&'static dyn PureOp> {
+    PURE.iter().copied().find(|o| o.name() == name)
+}
+
+/// The text of a panic payload; empty when the payload is neither `&str` nor `String`.
+pub fn panic_message(payload: &(dyn Any + Send)) -> String {
+    payload
+        .downcast_ref::<&str>()
+        .map(|s| (*s).to_string())
+        .or_else(|| payload.downcast_ref::<String>().cloned())
+        .unwrap_or_default()
+}
+
+/// Silences the default panic report: a caught panic is reported as a result, not as
+/// stderr noise. Process-wide, called once at start.
+pub fn install_quiet_panic_hook() {
+    panic::set_hook(Box::new(|_| {}));
+}

@@ -5,9 +5,9 @@ use std::path::Path;
 
 use serde::Serialize;
 
-use crate::arith;
+use crate::serve;
 use crate::oracle;
-use crate::wire::{self, Outcome, Reply};
+use crate::wire::{self, Reply, ResultClass};
 
 /// Why a case failed. `ResultMismatch` is the detector the semantic mutations expect.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
@@ -67,8 +67,8 @@ pub fn run(oracle_path: &Path, request_lines: &[&str]) -> Result<Report, String>
     let (replies, oracle_exit) = oracle::exchange(oracle_path, &lines)?;
     let mut cases = Vec::new();
     for (i, req) in requests.iter().enumerate() {
-        let production = arith::execute(req);
-        let production_json = wire::encode_outcome(&production);
+        let production = serve::execute(req);
+        let production_json = wire::encode_result(&production);
         let (oracle_json, detector) = match replies.get(i).map(|l| wire::parse_reply(l)) {
             None => ("<missing>".to_string(), Some(Detector::OracleMissingReply)),
             Some(Err(code)) => (format!("<unparseable: {code}>"), Some(Detector::OracleProtocolError)),
@@ -76,7 +76,7 @@ pub fn run(oracle_path: &Path, request_lines: &[&str]) -> Result<Report, String>
                 (format!("<error: {code}>"), Some(Detector::OracleProtocolError))
             }
             Some(Ok(Reply::Result(r))) => {
-                let shown = wire::encode_outcome(&r.outcome);
+                let shown = wire::encode_result(&r.outcome);
                 let d = if r.id != req.id {
                     Some(Detector::IdMismatch)
                 } else if r.profile != req.profile {
@@ -100,6 +100,6 @@ pub fn run(oracle_path: &Path, request_lines: &[&str]) -> Result<Report, String>
     Ok(Report { cases, oracle_exit })
 }
 
-fn same_outcome(a: &Outcome, b: &Outcome) -> bool {
+fn same_outcome(a: &ResultClass, b: &ResultClass) -> bool {
     a == b
 }

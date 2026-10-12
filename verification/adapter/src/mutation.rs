@@ -73,7 +73,7 @@ pub fn check(
     )?;
 
     // The unmutated build must agree before the mutated one is allowed to disagree.
-    let lines = crate::arith::records(cases_text);
+    let lines = crate::serve::records(cases_text);
     let clean = compare::run(oracle, &lines)?;
     let unmutated_mismatches = clean.mismatches().count();
 

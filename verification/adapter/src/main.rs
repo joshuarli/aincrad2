@@ -1,7 +1,9 @@
 //! `a2-verification`: development-only adapter between the Lean oracle and the real
 //! engine. Nothing here is linked into the simulation.
 
-mod arith;
+mod ops;
+mod profiles;
+mod serve;
 mod compare;
 mod evidence;
 mod fixtures;
@@ -81,7 +83,7 @@ fn main() -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    arith::install_quiet_panic_hook();
+    ops::install_quiet_panic_hook();
     let root = args.root.clone().unwrap_or_else(default_root);
     let oracle = args
         .oracle
@@ -144,8 +146,8 @@ fn call(file: Option<&Path>) -> ExitCode {
     }
     let text = String::from_utf8_lossy(&bytes);
     let mut any_error = false;
-    for (i, line) in arith::records(&text).into_iter().enumerate() {
-        let (out, was_error) = arith::respond(line, i + 1);
+    for (i, line) in serve::records(&text).into_iter().enumerate() {
+        let (out, was_error) = serve::respond(line, i + 1);
         any_error |= was_error;
         println!("{out}");
     }
@@ -157,7 +159,7 @@ fn run_compare(oracle: &Path, cases: &Path, report: Option<&Path>) -> ExitCode {
         Ok(t) => t,
         Err(e) => return fail(format!("cannot read {}: {e}", cases.display())),
     };
-    let report_data = match compare::run(oracle, &arith::records(&text)) {
+    let report_data = match compare::run(oracle, &serve::records(&text)) {
         Ok(r) => r,
         Err(e) => return fail(e),
     };
@@ -233,7 +235,7 @@ fn smoke(root: &Path, oracle: &Path) -> ExitCode {
         Ok(t) => t,
         Err(e) => return fail(format!("{}: {e}", cases_path.display())),
     };
-    let report = match compare::run(oracle, &arith::records(&cases_text)) {
+    let report = match compare::run(oracle, &serve::records(&cases_text)) {
         Ok(r) => r,
         Err(e) => return fail(e),
     };
