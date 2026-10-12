@@ -37,6 +37,13 @@ pub struct Relationship {
     /// them: where they were last seen and when, that they are dead, and what they do.
     /// It is kept only as long as the relationship is.
     pub seen:Option<a2_protocol::Sighting>, pub dead:bool, pub occupation:Option<CareerId> }
+/// Where the tie with `to` stands among a person's relationships, which are held ascending
+/// by whom each is with, one to a person.
+#[inline]
+pub fn tie(relations:&[Relationship],to:PlayerId)->Option<usize> {relations.binary_search_by_key(&to,|tie|tie.to).ok()}
+/// Whether `to` is among a person's friends.
+#[inline]
+pub fn befriended(relations:&[Relationship],to:PlayerId)->bool {tie(relations,to).is_some_and(|at|relations[at].friend)}
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum ItemOwner { Group(a2_base::ids::GroupId), Player(PlayerId), Location(LocationId), Destroyed,
     /// Standing in a dwelling as one of its furnishings.

@@ -815,10 +815,10 @@ impl World {
     /// How many kept fights are not attempts on a boss, which are the ones the bound is on.
     fn ordinary_fights(&self)->usize {self.fights.iter().filter(|fight|fight.boss.is_none()).count()}
 
-    pub(crate) fn validate_fights(&self)->Result<(),String> {
+    pub(crate) fn validate_fights(&self)->Result<(),String> {self.validate_fights_with(&mut ReplayKeys::new(&self.battle))}
+    pub(crate) fn validate_fights_with(&self,replays:&mut ReplayKeys)->Result<(),String> {
         if self.ordinary_fights()>usize::from(self.battle.bridge.as_ref().map_or(0,|bridge|bridge.retained_fights)) {return Err("more ordinary fights are kept than the bound allows".into());}
         if self.fights.windows(2).any(|pair|pair[0].id>=pair[1].id) {return Err("kept fights are out of order".into());}
-        let mut replays=ReplayKeys::new(&self.battle);
         let mut checked=self.replay_checks.lock();
         let mut passed=Vec::with_capacity(self.fights.len());
         for fight in &self.fights {

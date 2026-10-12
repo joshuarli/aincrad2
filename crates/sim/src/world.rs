@@ -895,9 +895,11 @@ impl World {
         if deaths>self.players.iter().filter(|player|!player.is_alive()).count() as u64 {return Err("combat death count exceeds tombstones".into());}
         let attempts:u64=self.combat_metrics.bands.values().map(|counts|u64::from(counts.attempts)).sum();let wins:u64=self.combat_metrics.wins_by_level.values().map(|&wins|u64::from(wins)).sum();
         if wins.checked_add(deaths).ok_or("combat counter sum overflow")?>attempts {return Err("combat terminal counts exceed attempts".into());}
-        self.validate_fights()?;
+        // The pack's digest is taken once for every replay this validation looks up.
+        let mut replays=crate::bridge::ReplayKeys::new(&self.battle);
+        self.validate_fights_with(&mut replays)?;
         self.validate_boss_carry()?;
-        self.validate_work()?;
+        self.validate_work_with(&mut replays)?;
         self.validate_life()?;
         self.validate_floors()?;
         self.validate_expeditions()?;

@@ -68,10 +68,10 @@ impl World {
             self.work.records.remove(remove);
         }
     }
-    pub(crate) fn validate_work(&self)->Result<(),String> {
+    pub(crate) fn validate_work(&self)->Result<(),String> {self.validate_work_with(&mut crate::bridge::ReplayKeys::new(&self.battle))}
+    pub(crate) fn validate_work_with(&self,replays:&mut crate::bridge::ReplayKeys)->Result<(),String> {
         if self.work.cooking.checked_add(self.work.fishing).and_then(|sum|sum.checked_add(self.work.stalking))!=Some(self.work.count)||self.work.records.len()>usize::from(self.battle.bridge.as_ref().map_or(0,|bridge|bridge.retained_fights))||self.work.attempted.windows(2).any(|p|p[0]>=p[1])||self.work.attempted.iter().any(|(player,recipe)|player.index()>=self.players.len()||recipe.index()>=self.content.recipes.len()) {return Err("work bout accounting violated".into());}
         if self.work.records.windows(2).any(|p|p[0].id>=p[1].id) {return Err("work bout order violated".into());}
-        let mut replays=crate::bridge::ReplayKeys::new(&self.battle);
         let mut checked=self.replay_checks.lock();
         let mut passed=Vec::with_capacity(self.work.records.len());
         for record in &self.work.records {

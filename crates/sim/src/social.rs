@@ -44,6 +44,13 @@ impl LiveCommitments {
         &self.ids
     }
     pub(crate) fn backing(&self)->u64 {crate::memory::vec_backing(&self.ids)}
+    /// Every commitment of `commitments` that may still be open, ascending, read without
+    /// bringing the list up to date: those listed when it was last brought up, then each
+    /// made since. Any commitment not among them is closed, refused or expired.
+    pub(crate) fn may_be_open<'a>(&'a self,commitments:&'a [Commitment])->impl Iterator<Item=&'a Commitment>+'a {
+        assert!(self.read<=commitments.len(),"the commitment history only grows");
+        self.ids.iter().map(|id|&commitments[id.index()]).chain(&commitments[self.read..])
+    }
 }
 
 impl World {
@@ -55,7 +62,7 @@ impl World {
         let fame_before=self.held_fame(id);
         while self.players[id.index()].beliefs.len()>limit {
             let player=&self.players[id.index()];
-            let victim=player.beliefs.iter().enumerate().filter(|(_,belief)|!player.mind.intention.as_ref().is_some_and(|intention|intention.assumptions.iter().any(|assumption|crate::state::FactKey::from(&assumption.fact)==belief.key))&&!(self.content.facts[belief.key.kind.index()].args.first()==Some(&a2_content::FactType::Player)&&player.relations.iter().any(|tie|tie.friend&&tie.to.0==belief.key.a))).min_by_key(|(_,belief)|{let news=self.content.facts[belief.key.kind.index()].news.get();let freshness=mul_div(1000,1,i64::from(self.time.day().saturating_sub(belief.evidence.observed_at.unwrap_or(belief.learned).day()))+1);(i64::from(belief.confidence.get())*i64::from(news)*freshness,belief.learned,belief.key)}).map(|(at,_)|at).expect("memory capacity holds its protected facts");
+            let victim=player.beliefs.iter().enumerate().filter(|(_,belief)|!player.mind.intention.as_ref().is_some_and(|intention|intention.assumptions.iter().any(|assumption|crate::state::FactKey::from(&assumption.fact)==belief.key))&&!(self.content.facts[belief.key.kind.index()].args.first()==Some(&a2_content::FactType::Player)&&a2_model::state::befriended(&player.relations,PlayerId(belief.key.a)))).min_by_key(|(_,belief)|{let news=self.content.facts[belief.key.kind.index()].news.get();let freshness=mul_div(1000,1,i64::from(self.time.day().saturating_sub(belief.evidence.observed_at.unwrap_or(belief.learned).day()))+1);(i64::from(belief.confidence.get())*i64::from(news)*freshness,belief.learned,belief.key)}).map(|(at,_)|at).expect("memory capacity holds its protected facts");
             self.players[id.index()].beliefs.remove(victim);
         }
         self.update_held_fame(id,fame_before);
@@ -90,7 +97,11 @@ impl World {
             incoming.origin=incoming.evidence.known_origin;
         }
         if incoming.confidence.get()<floor{return;}
-        let existing=self.players[player.index()].beliefs.binary_search_by_key(&incoming.key,|b|b.key).ok();
+        // Each kind occupies one sorted range of the memory: the held key is looked for there,
+        // and the range is what the kind's cap counts.
+        let kind_range=|beliefs:&[Belief]|{let start=beliefs.partition_point(|b|b.key.kind<kind_id);(start,start+beliefs[start..].partition_point(|b|b.key.kind<=kind_id))};
+        let (mut start,mut end)=kind_range(&self.players[player.index()].beliefs);
+        let existing=self.players[player.index()].beliefs[start..end].binary_search_by_key(&incoming.key,|b|b.key).ok().map(|at|start+at);
         let old=existing.map(|i|self.players[player.index()].beliefs[i].clone());
         let mut misinformation=None;
         let receipt=incoming.evidence.received;
@@ -141,13 +152,15 @@ impl World {
                 incoming.contested=true;
             }
         }
+        // Recording a correction can move other memories; the kind's range is found again after it.
+        if misinformation.is_some() {(start,end)=kind_range(&self.players[player.index()].beliefs);}
         let beliefs=&self.players[player.index()].beliefs;
         let changed=existing.is_none_or(|i|{let old=&beliefs[i];old.value!=incoming.value||old.confidence!=incoming.confidence||old.source!=incoming.source||old.hops!=incoming.hops||old.contested!=incoming.contested});
         // No memory holds fewer than the pack's limit, so a memory with room for one more under
         // it decides nothing by its own, larger limit, which need not be reckoned.
         let floor_limit=usize::from(self.content.tuning.belief_limit);
         let limit=if beliefs.len()<floor_limit {floor_limit} else {self.belief_limit(player)};
-        let kind_count=beliefs.partition_point(|b|b.key.kind<=kind_id)-beliefs.partition_point(|b|b.key.kind<kind_id);
+        let kind_count=end-start;
         let mut fame=self.fame_touch(player);
         fame.touch(&self.content,beliefs,incoming.key);
         // Replacing a retained key cannot increase either bound. Overfull pinned sets
@@ -162,7 +175,7 @@ impl World {
             let learner=&mut self.players[player.index()];
             let (beliefs,mind,relations)=(&mut learner.beliefs,&learner.mind,&learner.relations);
             let pinned=|key:&FactKey|mind.intention.as_ref().is_some_and(|intention|intention.assumptions.iter().any(|assumption|FactKey::from(&assumption.fact)==*key));
-            let friend=|id:u32|relations.iter().any(|relation|relation.friend&&relation.to==PlayerId(id));
+            let friend=|id:u32|a2_model::state::befriended(relations,PlayerId(id));
             if incoming.confidence.get()<floor&&!pinned(&incoming.key)&&!(player_argument&&friend(incoming.key.a)) {if let Some(index)=existing{beliefs.remove(index);}self.settle_fame(player,fame);return;}
             // Evaluate retention with the incoming key present, but allocate its slot only
             // after eviction. Inserting a temporary extra entry can double a full Vec's backing.
@@ -178,15 +191,28 @@ impl World {
                 }
                 least.map(|(_,candidate)|candidate)
             }
+            // The eviction that makes room for the newcomer: it takes the evicted slot and the
+            // beliefs between the two places move by one, which leaves the order removing one and
+            // inserting the other would, without moving the rest of the memory twice.
+            fn take_place(beliefs:&mut [Belief],index:usize,retained:&Belief) {
+                let at=beliefs.binary_search_by_key(&retained.key,|b|b.key).expect_err("incoming key is new");
+                beliefs[index]=retained.clone();
+                if at<=index {beliefs[at..=index].rotate_right(1);} else {beliefs[index..at].rotate_left(1);}
+            }
             let mut pending=match existing {Some(i)=>{beliefs[i]=incoming.clone();None},None=>Some(&incoming)};
-            // Each kind occupies one sorted range; evictions stay inside it, so only its end moves.
-            let start=beliefs.partition_point(|b|b.key.kind<kind_id);
-            let mut end=beliefs.partition_point(|b|b.key.kind<=kind_id);
+            // Evictions for the kind's cap stay inside its range, so only its end moves.
             loop {
                 if end-start+usize::from(pending.is_some())<=usize::from(cap){break;}
                 let victim=least(beliefs[start..end].iter().enumerate().map(|(i,b)|(Candidate::Held(start+i),b)).chain(pending.iter().map(|b|(Candidate::Incoming,*b))),
                     |b|(b.confidence,b.learned,b.key),|b|pinned(&b.key)||(player_argument&&friend(b.key.a)));
-                let Some(victim)=victim else {break;};match victim {Candidate::Held(index)=>{fame.touch(content,beliefs,beliefs[index].key);beliefs.remove(index);end-=1;},Candidate::Incoming=>pending=None}
+                let Some(victim)=victim else {break;};
+                match (victim,pending) {
+                    // The last eviction the cap asks for, in a memory that then has room: the
+                    // newcomer takes the place made for it.
+                    (Candidate::Held(index),Some(retained)) if end-start<=usize::from(cap)&&beliefs.len()<=limit=>{fame.touch(content,beliefs,beliefs[index].key);take_place(beliefs,index,retained);pending=None;},
+                    (Candidate::Held(index),_)=>{fame.touch(content,beliefs,beliefs[index].key);beliefs.remove(index);end-=1;},
+                    (Candidate::Incoming,_)=>pending=None,
+                }
             }
             let deed=content.runtime.fact(FactName::Deed);
             while beliefs.len()+usize::from(pending.is_some())>limit {
@@ -201,15 +227,7 @@ impl World {
                     Candidate::Held(index)=>{
                         fame.touch(content,beliefs,beliefs[index].key);
                         match pending {
-                            // The eviction that makes room for the newcomer: it takes the evicted slot and
-                            // the beliefs between the two places move by one, which leaves the order removing
-                            // one and inserting the other would, without moving the rest of the memory twice.
-                            Some(retained) if beliefs.len()==limit=>{
-                                let at=beliefs.binary_search_by_key(&retained.key,|b|b.key).expect_err("incoming key is new");
-                                beliefs[index]=retained.clone();
-                                if at<=index {beliefs[at..=index].rotate_right(1);} else {beliefs[index..at].rotate_left(1);}
-                                pending=None;
-                            },
+                            Some(retained) if beliefs.len()==limit=>{take_place(beliefs,index,retained);pending=None;},
                             _=>{beliefs.remove(index);},
                         }
                     },
@@ -289,8 +307,8 @@ impl World {
             },
             Truth::BossPattern=>self.content.bosses.get(usize::try_from(key.a).ok()?)?.phases.get(usize::try_from(key.b.checked_sub(1)?).ok()?).map(|p|i32::from(p.pattern.0)),
             Truth::BossStrength=>self.content.bosses.get(usize::try_from(key.a).ok()?).map(|b|i32::try_from(b.recommended_power).expect("power fits fact")),
-            Truth::RaidMeeting=>self.standing.commitments.iter().find(|c|c.phase==CPhase::Open&&c.created_by.0==key.b&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).map(|c|i32::try_from(c.window.start.0).expect("meeting time fits fact")),
-            Truth::RaidMeetingLocation=>self.standing.commitments.iter().find(|c|c.phase==CPhase::Open&&c.created_by.0==key.b&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).and_then(|c|c.location).map(|at|i32::from(at.0)),
+            Truth::RaidMeeting=>self.live_commitments.may_be_open(&self.standing.commitments).find(|c|c.phase==CPhase::Open&&c.created_by.0==key.b&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).map(|c|i32::try_from(c.window.start.0).expect("meeting time fits fact")),
+            Truth::RaidMeetingLocation=>self.live_commitments.may_be_open(&self.standing.commitments).find(|c|c.phase==CPhase::Open&&c.created_by.0==key.b&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).and_then(|c|c.location).map(|at|i32::from(at.0)),
             Truth::DwellingHolder=>self.dwelling_holder(key.a),
             Truth::TavernStanding=>self.tavern_standing(LocationId(u16::try_from(key.a).ok()?)),
             Truth::TavernGuild=>self.tavern_at(LocationId(u16::try_from(key.a).ok()?)).and_then(|index|self.taverns[index].guild).map(|group|i32::try_from(group.0).expect("a group fits a fact")),
@@ -400,20 +418,19 @@ impl World {
         let limit=usize::from(self.content.tuning.relationship_limit);
         #[cfg(feature = "memory-audit")]
         if self.players[from.index()].relations.len()>=limit&&!self.players[from.index()].relations.iter().any(|edge|edge.to==to) {crate::memory::capture(self);}
-        if !self.players[from.index()].relations.iter().any(|r|r.to==to) {
-            if self.players[from.index()].relations.len()>=limit {
-                // Nobody `from` holds an open agreement with is forgotten. Only the agreements that
-                // may still be open are read, once here and not once per acquaintance.
-                let commitments=&self.standing.commitments;
-                let held:Vec<PlayerId>=self.live_commitments.refresh(commitments).iter().map(|id|&commitments[id.index()]).filter(|c|c.phase==CPhase::Open&&(c.created_by==from||c.recipient==from)).map(|c|if c.created_by==from {c.recipient} else {c.created_by}).collect();
-                let edges=&mut self.players[from.index()].relations;
-                let eviction=edges.iter().enumerate().filter(|(_,r)|!r.friend&&!held.contains(&r.to)).min_by_key(|(_,r)|(i32::from(r.familiarity.get())+i32::from(r.trust.get()).abs()+i32::from(r.affinity.get()).abs(),r.to)).map(|(i,_)|i);
-                if let Some(index)=eviction {edges.remove(index);}else{return None;}
-            }
+        if let Some(at)=a2_model::state::tie(&self.players[from.index()].relations,to) {return Some(at);}
+        if self.players[from.index()].relations.len()>=limit {
+            // Nobody `from` holds an open agreement with is forgotten. Only the agreements that
+            // may still be open are read, once here and not once per acquaintance.
+            let commitments=&self.standing.commitments;
+            let held:Vec<PlayerId>=self.live_commitments.refresh(commitments).iter().map(|id|&commitments[id.index()]).filter(|c|c.phase==CPhase::Open&&(c.created_by==from||c.recipient==from)).map(|c|if c.created_by==from {c.recipient} else {c.created_by}).collect();
             let edges=&mut self.players[from.index()].relations;
-            edges.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to,familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:self.time.day(),memories:Vec::new(),seen:None,dead:false,occupation:None});edges.sort_by_key(|r|r.to);
+            let eviction=edges.iter().enumerate().filter(|(_,r)|!r.friend&&!held.contains(&r.to)).min_by_key(|(_,r)|(i32::from(r.familiarity.get())+i32::from(r.trust.get()).abs()+i32::from(r.affinity.get()).abs(),r.to)).map(|(i,_)|i);
+            if let Some(index)=eviction {edges.remove(index);}else{return None;}
         }
-        self.players[from.index()].relations.iter().position(|edge|edge.to==to)
+        let edges=&mut self.players[from.index()].relations;
+        edges.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to,familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:self.time.day(),memories:Vec::new(),seen:None,dead:false,occupation:None});edges.sort_by_key(|r|r.to);
+        a2_model::state::tie(&self.players[from.index()].relations,to)
     }
     pub(crate) fn relation_effect_id(&mut self,from:PlayerId,to:PlayerId,rule_id:RelRuleId,event:EventId,commitment:Option<CommitmentId>) {
         if from==to {return;}
@@ -1896,6 +1913,18 @@ mod tests {
             w.players[0].beliefs=[(1,1000),(3,1000),(5,100),(7,1000)].into_iter().map(|(a,confidence)|{let mut held=belief(1,confidence,Source::Observed);held.key=FactKey {kind:FactKindId(1),a,b:0};held}).collect();
             let mut incoming=belief(1,1000,Source::Observed);incoming.key=FactKey {kind:FactKindId(1),a:newcomer,b:0};w.learn(PlayerId(0),incoming);
             assert_eq!(w.players[0].beliefs.iter().map(|held|held.key.a).collect::<Vec<_>>(),expected,"newcomer {newcomer}");
+        }
+    }
+    #[test]
+    fn a_newcomer_to_a_full_kind_lands_in_key_order_on_either_side_of_the_evicted_belief() {
+        // The weakest of the kind's four is the third; other kinds' beliefs sit on both sides.
+        for (newcomer,expected) in [(0,[0,1,3,7]),(4,[1,3,4,7]),(6,[1,3,6,7]),(9,[1,3,7,9])] {
+            let mut w=fixture();std::sync::Arc::make_mut(&mut w.content).facts[1].cap=4;
+            let held=|kind:u16,a:u32,confidence:i32|{let mut held=belief(1,confidence,Source::Observed);held.key=FactKey {kind:FactKindId(kind),a,b:0};held};
+            w.players[0].beliefs=std::iter::once(held(0,0,1000)).chain([(1,1000),(3,1000),(5,100),(7,1000)].map(|(a,confidence)|held(1,a,confidence))).chain([held(2,0,1000)]).collect();
+            w.learn(PlayerId(0),held(1,newcomer,1000));
+            let kept:Vec<_>=w.players[0].beliefs.iter().map(|held|(held.key.kind.0,held.key.a)).collect();
+            assert_eq!(kept,std::iter::once((0,0)).chain(expected.map(|a|(1,a))).chain([(2,0)]).collect::<Vec<_>>(),"newcomer {newcomer}");
         }
     }
     #[test]
