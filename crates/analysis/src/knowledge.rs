@@ -4,6 +4,7 @@
 //! a key falls, how a creature fights) is read from who holds it at the world's moment,
 //! which keeps when and from whom each came to hold it and forgets whoever lost it since.
 //! Nothing is resolved again.
+use std::cell::RefCell;
 use std::collections::{BTreeMap,BTreeSet};
 use a2_base::{SimTime,ids::{EventId,PlayerId}};
 use a2_content::{Content,runtime::{ChronicleName,FactName}};
@@ -19,9 +20,26 @@ impl Held {
     pub fn wrong(&self)->Option<bool> {self.truth.map(|truth|truth!=self.value)}
 }
 /// The one place a person's beliefs are read: everything they hold, in the order they keep it.
-pub fn held(world:&World,player:PlayerId)->Vec<Held> {
+pub fn held(world:&World,player:PlayerId)->Vec<Held> {held_by(world,player,&Truths::new(world))}
+
+/// What is so of facts in a frozen world, each worked out once however many people hold it: some kinds of fact are found by reading
+/// everything the world has of one kind.
+pub struct Truths<'a> {world:&'a World,known:RefCell<BTreeMap<FactKey,Option<i32>>>}
+impl<'a> Truths<'a> {
+    pub fn new(world:&'a World)->Self {Self {world,known:RefCell::new(BTreeMap::new())}}
+    /// What `World::truth` says of the fact.
+    pub fn of(&self,key:&FactKey)->Option<i32> {
+        if let Some(known)=self.known.borrow().get(key) {return *known;}
+        let truth=self.world.truth(key);
+        self.known.borrow_mut().insert(*key,truth);
+        truth
+    }
+}
+
+/// As `held`, asking `truths` what is so of each fact.
+pub fn held_by(world:&World,player:PlayerId,truths:&Truths<'_>)->Vec<Held> {
     world.players[player.index()].beliefs.iter().map(|belief|Held {key:belief.key,value:belief.value,confidence:i32::from(belief.confidence.get()),
-        told_by:match belief.source {Source::Told(by)=>Some(by),_=>None},read:matches!(belief.source,Source::Book(_)),hops:belief.hops,learned:belief.learned,truth:world.truth(&belief.key)}).collect()
+        told_by:match belief.source {Source::Told(by)=>Some(by),_=>None},read:matches!(belief.source,Source::Book(_)),hops:belief.hops,learned:belief.learned,truth:truths.of(&belief.key)}).collect()
 }
 
 /// The first time someone came to hold a fact: when, what they took it to be, and from

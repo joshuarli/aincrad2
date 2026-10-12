@@ -246,7 +246,7 @@ pub fn packet(saved:&SavedRun)->String {
         for paragraph in &chapter.paragraphs {writeln!(out,"{}",plain(&rich(&ctx,&paragraph.text))).expect("string write");}
     }
     writeln!(out,"\n== NOTABLE OUTINGS ==").expect("string write");
-    for (note,id) in a2_analysis::expeditions::notable(world,content,|_|true,3) {
+    for (note,id) in a2_analysis::expeditions::notable(world,content,ctx.outings.chronicled(),|_|true,3) {
         writeln!(out,"[{}] day {}: {}",note.title(),ctx.expedition(id).started.day(),plain(&ctx.expedition_line(ctx.expedition(id)))).expect("string write");
     }
     // Five by rank and five by a seeded draw from the rest.

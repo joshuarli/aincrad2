@@ -122,7 +122,7 @@ impl<'a> Ctx<'a> {
     /// was reports of kept promises and how much was wrong, and under it a block for each kind of it.
     pub(super) fn knowledge_section_of(&self,id:PlayerId)->Option<(String,usize,String)> {
         let saved=self.saved;let world=&saved.world;let content=&saved.content;
-        let held=knowledge::held(world,id);
+        let held=knowledge::held_by(world,id,&self.truths);
         let dealings=&self.dealings.get_or_init(||knowledge::dealings_all(world,content,self.travels()))[id.index()];
         // The facts of note they hold, in the order they came to them.
         let held_keys:BTreeSet<_>=held.iter().map(|belief|belief.key).collect();

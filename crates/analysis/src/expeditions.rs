@@ -21,37 +21,55 @@ impl Line<'_> {
     pub fn time(&self)->SimTime {match self {Line::Fight {time,..}|Line::Event {time,..}=>*time}}
 }
 
-/// Every chronicle event that names an expedition, in order.
-pub fn events<'a>(world:&'a World,expedition:&Expedition)->Vec<&'a ChronicleEvent> {
-    let from=world.chronicle.partition_point(|event|event.time<expedition.started);
-    let until=expedition.ended.unwrap_or(world.time);
-    world.chronicle[from..].iter().take_while(|event|event.time<=until).filter(|event|event.expedition==Some(expedition.id)).collect()
+/// Which chronicle events name each expedition, found once for a frozen chronicle: reading the chronicle through an outing's whole
+/// span for every question asked of the outing is most of what telling outings costs.
+pub struct Chronicled {
+    /// For each expedition by its place among the run's, the positions in the chronicle of the events that name it, ascending.
+    slots:Vec<Vec<u32>>,
 }
+impl Chronicled {
+    pub fn of(world:&World)->Self {
+        let mut slots:Vec<Vec<u32>>=Vec::new();
+        for (position,event) in world.chronicle.iter().enumerate() {
+            let Some(expedition)=event.expedition else {continue;};
+            if slots.len()<=expedition.index() {slots.resize_with(expedition.index()+1,Vec::new);}
+            slots[expedition.index()].push(u32::try_from(position).expect("chronicle fits"));
+        }
+        Self {slots}
+    }
 
-/// Who went on an outing: those it was made up of, less those recorded leaving the party or the raid where it began, in the minute it set
-/// out. They were on the call and never went anywhere, so they are neither among those who came back nor among those who did not.
-pub fn went(world:&World,expedition:&Expedition)->Vec<PlayerId> {
-    let leaving:Vec<_>=[ChronicleName::RaidLeft,ChronicleName::PartyLeft].into_iter().filter_map(|name|world.content.runtime.chronicle(name)).collect();
-    let stayed:Vec<PlayerId>=events(world,expedition).into_iter()
-        .filter(|event|leaving.contains(&event.kind)&&event.time==expedition.started&&event.location==expedition.origin)
-        .filter_map(|event|event.actors.first().copied()).collect();
-    let went:Vec<PlayerId>=expedition.members.iter().copied().filter(|member|!stayed.contains(member)).collect();
-    // An outing everyone left was still made by its leader.
-    if went.is_empty() {vec![expedition.leader]} else {went}
-}
+    /// Every chronicle event that names an expedition, in order.
+    pub fn events<'a>(&self,world:&'a World,expedition:&Expedition)->Vec<&'a ChronicleEvent> {
+        let until=expedition.ended.unwrap_or(world.time);
+        self.slots.get(expedition.id.index()).map_or_else(Vec::new,|slots|slots.iter().map(|slot|&world.chronicle[*slot as usize])
+            .filter(|event|event.time>=expedition.started&&event.time<=until).collect())
+    }
 
-/// The lines of an outing in the order they happened. One whose log was kept is told
-/// from it. One whose log was not kept is told from the chronicle events that name it:
-/// its arrivals and whatever else a log would hold. Its fights are not among them,
-/// because a fight that was not kept left nothing that says what it came to; they are in
-/// its tally.
-pub fn lines<'a>(world:&'a World,content:&Content,expedition:&Expedition)->Vec<Line<'a>> {
-    match &expedition.detail {
-        Some(detail)=>detail.log.iter().map(|entry|match entry.what {
-            Logged::Fight {fight,place,monster,count,boss,result,harm,remedies,xp,col}=>Line::Fight {time:entry.time,fight,place,monster,count,boss,result,harm,remedies,xp,col},
-            Logged::Event {mark,event}=>Line::Event {time:entry.time,mark,event:&world.chronicle[event.index()]},
-        }).collect(),
-        None=>events(world,expedition).into_iter().filter_map(|event|content.runtime.chronicle_name(event.kind).and_then(mark_of).map(|mark|Line::Event {time:event.time,mark,event})).collect(),
+    /// Who went on an outing: those it was made up of, less those recorded leaving the party or the raid where it began, in the minute it set
+    /// out. They were on the call and never went anywhere, so they are neither among those who came back nor among those who did not.
+    pub fn went(&self,world:&World,expedition:&Expedition)->Vec<PlayerId> {
+        let leaving:Vec<_>=[ChronicleName::RaidLeft,ChronicleName::PartyLeft].into_iter().filter_map(|name|world.content.runtime.chronicle(name)).collect();
+        let stayed:Vec<PlayerId>=self.events(world,expedition).into_iter()
+            .filter(|event|leaving.contains(&event.kind)&&event.time==expedition.started&&event.location==expedition.origin)
+            .filter_map(|event|event.actors.first().copied()).collect();
+        let went:Vec<PlayerId>=expedition.members.iter().copied().filter(|member|!stayed.contains(member)).collect();
+        // An outing everyone left was still made by its leader.
+        if went.is_empty() {vec![expedition.leader]} else {went}
+    }
+
+    /// The lines of an outing in the order they happened. One whose log was kept is told
+    /// from it. One whose log was not kept is told from the chronicle events that name it:
+    /// its arrivals and whatever else a log would hold. Its fights are not among them,
+    /// because a fight that was not kept left nothing that says what it came to; they are in
+    /// its tally.
+    pub fn lines<'a>(&self,world:&'a World,content:&Content,expedition:&Expedition)->Vec<Line<'a>> {
+        match &expedition.detail {
+            Some(detail)=>detail.log.iter().map(|entry|match entry.what {
+                Logged::Fight {fight,place,monster,count,boss,result,harm,remedies,xp,col}=>Line::Fight {time:entry.time,fight,place,monster,count,boss,result,harm,remedies,xp,col},
+                Logged::Event {mark,event}=>Line::Event {time:entry.time,mark,event:&world.chronicle[event.index()]},
+            }).collect(),
+            None=>self.events(world,expedition).into_iter().filter_map(|event|content.runtime.chronicle_name(event.kind).and_then(mark_of).map(|mark|Line::Event {time:event.time,mark,event})).collect(),
+        }
     }
 }
 
@@ -168,7 +186,7 @@ pub const FINDS_LEAST:u8=3;
 /// record list is filled by the first days of a run, when anything is a first. Equal
 /// measures go to the outing that took more, then to the earlier. None is listed under a
 /// heading it has nothing of.
-pub fn notable(world:&World,content:&Content,tells:impl Fn(SimTime)->bool,per:usize)->Vec<(Note,ExpeditionId)> {
+pub fn notable(world:&World,content:&Content,chronicled:&Chronicled,tells:impl Fn(SimTime)->bool,per:usize)->Vec<(Note,ExpeditionId)> {
     let depth=|expedition:&Expedition|->u64 {if expedition.depth==0 {0} else {u64::from(content.runtime.floor_of(expedition.deepest))*1000+u64::from(expedition.depth)}};
     let col=|expedition:&Expedition|u64::from(expedition.tally.col);
     // An outing still out has no story yet, and nothing is listed twice: it stands under the first heading it earns.
@@ -183,7 +201,7 @@ pub fn notable(world:&World,content:&Content,tells:impl Fn(SimTime)->bool,per:us
                 // Whoever brought a boss down is listed here, a lone fighter too; a raid that did not is listed for its dead or its size.
                 Note::Raid=>{
                     let fell=matches!(expedition.ending,Ending::BossFell(_));
-                    let heads=went(world,expedition).len();
+                    let heads=chronicled.went(world,expedition).len();
                     let in_force=expedition.raid().is_some()&&(!expedition.lost.is_empty()||heads>=RAID_COMPANY);
                     (fell||in_force).then_some((u64::from(fell)*(1<<32)+expedition.lost.len() as u64,heads as u64,fights))
                 }
@@ -400,8 +418,9 @@ mod tests {
         // Someone who left on the way, or left it somewhere else, went.
         let mut later=march.clone();later.members=vec![PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3)];
         recorded(&content,&mut world,ChronicleName::RaidLeft,march.started.0+30,&[3],Some(1),origin);
-        assert_eq!(went(&world,&march),[PlayerId(0)]);
-        assert_eq!(went(&world,&later),[PlayerId(0),PlayerId(3)]);
+        let chronicled=Chronicled::of(&world);
+        assert_eq!(chronicled.went(&world,&march),[PlayerId(0)]);
+        assert_eq!(chronicled.went(&world,&later),[PlayerId(0),PlayerId(3)]);
         world.expeditions=vec![march];
     }
 

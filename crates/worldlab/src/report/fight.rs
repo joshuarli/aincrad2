@@ -3,7 +3,7 @@
 use a2_analysis::{fights,history};
 use a2_analysis::told::Rule;
 use a2_battle::{AbilityId,ActorId,Degree,Event,EventKind,GaugeId,LifeState,Log,Outcome,PartId,SideId,SpeciesId,StatusId,WoundId};
-use a2_battle_text::{DeferredLinks,Links,Mention};
+use a2_battle_text::{DeferredLinks,Links,Mention,Reading,Source};
 use a2_sim::bridge::{FightRecord,FightResult};
 use super::codex::Term;
 use super::sheets::{Ctx,Entry,Ref};
@@ -15,13 +15,13 @@ mod told;
 
 struct Section {
     title:&'static str,
-    render:for<'a> fn(&Ctx<'a>,&'a FightRecord,&Outcome,bool,&str)->String,
+    render:for<'a> fn(&Ctx<'a>,&'a FightRecord,&Outcome,&Reading<'_>,bool,&str)->String,
 }
 
 const SECTIONS:&[Section]=&[
-    Section {title:"Summary",render:|ctx,fight,outcome,_,_|ctx.fight_summary(fight,outcome)},
-    Section {title:"Fighters",render:|ctx,fight,outcome,_,_|ctx.fight_roster(fight,outcome)},
-    Section {title:"The fight",render:|ctx,fight,outcome,deferred,title|ctx.fight_told(fight,outcome,deferred,title)},
+    Section {title:"Summary",render:|ctx,fight,outcome,reading,_,_|ctx.fight_summary(fight,outcome,reading)},
+    Section {title:"Fighters",render:|ctx,fight,outcome,reading,_,_|ctx.fight_roster(fight,outcome,reading)},
+    Section {title:"The fight",render:|ctx,fight,_,reading,deferred,title|ctx.fight_told(fight,reading,deferred,title)},
 ];
 
 
@@ -226,7 +226,10 @@ impl<'a> Ctx<'a> {
     fn fight_sheet_with(&self,fight:&'a FightRecord,deferred:bool)->Entry {
         let saved=self.saved;let pack=&saved.battle;
         let outcome=fights::replay(pack,fight);
-        let body=SECTIONS.iter().map(|section|(section.render)(self,fight,&outcome,deferred,section.title)).collect();
+        // The sections tell the one reading of the fight: preparing it is most of what telling a fight costs.
+        let dossier=self.dossiers.get_or_init(||fights::DossierIndex::new(&saved.world,&saved.content)).dossier(fight);
+        let reading=Reading::new(Source {pack,text:&saved.text,setup:&fight.setup,dossier:&dossier,log:&outcome.log,trace:outcome.trace.as_ref()});
+        let body=SECTIONS.iter().map(|section|(section.render)(self,fight,&outcome,&reading,deferred,section.title)).collect();
         let tip=format!("{} · {}",proper_name(&saved.content.locations[fight.location.index()].name),fighters(fight.players.len()));
         Entry {kind:"battle",eyebrow:format!("{} · day {}",label(self,fight),fight.time.day()),title:self.fight_title(fight),tip,body,
             attrs:format!("{}{}",self.data("size","wide"),self.data("result",result_name(fight.result).1))}

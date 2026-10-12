@@ -14,9 +14,24 @@ impl Shape {
 pub fn tide_before(source: Source<'_>, position: usize) -> i32 {
     source.log.events[..position.min(source.log.events.len())].iter().rev().find_map(|event| match event.kind { EventKind::TideChanged { to, .. } => Some(to), _ => None }).unwrap_or(0)
 }
+/// `tide_before` for every position of the log from the first through one past the last: where a reading asks for the
+/// tide at each of its beats it reads the log once, not back from each.
+pub fn tides_before(source: Source<'_>) -> Vec<i32> {
+    let mut table = Vec::with_capacity(source.log.events.len() + 1);
+    let mut tide = 0;
+    table.push(tide);
+    for event in &source.log.events {
+        if let EventKind::TideChanged { to, .. } = event.kind { tide = to; }
+        table.push(tide);
+    }
+    table
+}
 pub fn band(source: Source<'_>, actor: Option<ActorId>, position: usize) -> TideBand {
-    let tide = tide_before(source, position);
-    TideBand::read(if actor.and_then(|actor| source.side(actor)) == Some(SideId(1)) { -tide } else { tide }, &source.pack.rules)
+    band_of(source, tide_before(source, position), actor.and_then(|actor| source.side(actor)))
+}
+/// The band a tide is in for the side given, the tide being read as the first side sees it.
+pub fn band_of(source: Source<'_>, tide: i32, side: Option<SideId>) -> TideBand {
+    TideBand::read(if side == Some(SideId(1)) { -tide } else { tide }, &source.pack.rules)
 }
 pub fn turned(source: Source<'_>, event: &Event) -> bool {
     matches!(event.kind, EventKind::TideChanged { from, to, by: Some(_), .. } if TideBand::read(from, &source.pack.rules) != TideBand::read(to, &source.pack.rules))

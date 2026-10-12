@@ -7,9 +7,9 @@ use super::super::{assets::html,codex::{Term,Word},sheets::{Ctx,Facts,Ref}};
 use super::summary::reward_loot;
 
 impl<'a> Ctx<'a> {
-    pub(super) fn fight_roster(&self,fight:&'a FightRecord,outcome:&a2_battle::Outcome)->String {
+    pub(super) fn fight_roster(&self,fight:&'a FightRecord,outcome:&a2_battle::Outcome,reading:&a2_battle_text::Reading<'_>)->String {
         let saved=self.saved;let pack=&saved.battle;
-        let tallies=self.fighter_tallies(fight,outcome);
+        let tallies=self.fighter_tallies(fight,outcome,reading);
         // Sides in the order their first fighter entered, so the party's column comes first.
         let mut sides:Vec<(a2_battle::SideId,Vec<Value>)>=Vec::new();
         // Monsters enter a fight without a world player; they are listed by their species.

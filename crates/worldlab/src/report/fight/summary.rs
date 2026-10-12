@@ -2,7 +2,7 @@
 use minijinja::{context,Value};
 use a2_base::fixed::mul_div;
 use a2_analysis::{fights,told::Rule};
-use a2_battle_text::{sheet,Mention,Reading,Source,Viewpoint};
+use a2_battle_text::{sheet,Mention,Reading,Viewpoint};
 use a2_battle::{ActorId,LifeState,Outcome,PartId,StatusId,WoundId};
 use a2_sim::bridge::{FightRecord,FightResult};
 use super::{doings,tally,Origin,Tally};
@@ -55,12 +55,10 @@ pub(super) fn reward_loot(ctx:&Ctx<'_>,loot:&a2_sim::bridge::FightLoot)->String 
 impl<'a> Ctx<'a> {
     /// The fight's headline, with the outing it was fought on and where, as the one line at the
     /// head of its sheet. Each fighter's figures and earnings sit in the fighters' columns below.
-    pub(super) fn fight_summary(&self,fight:&'a FightRecord,outcome:&Outcome)->String {
+    pub(super) fn fight_summary(&self,fight:&'a FightRecord,outcome:&Outcome,reading:&Reading<'_>)->String {
         let saved=self.saved;let pack=&saved.battle;let rows=tally(pack,fight,outcome);
-        let dossier=self.dossiers.get_or_init(||fights::DossierIndex::new(&saved.world,&saved.content)).dossier(fight);
-        let reading=Reading::new(Source {pack,text:&saved.text,setup:&fight.setup,dossier:&dossier,log:&outcome.log,trace:outcome.trace.as_ref()});
         let links=super::FightLinks {ctx:self,fight};
-        let told=sheet::headline_with_templates(&reading,Viewpoint::Omniscient,&links,self.assets).trim_end_matches('.').to_owned();
+        let told=sheet::headline_with_templates(reading,Viewpoint::Omniscient,&links,self.assets).trim_end_matches('.').to_owned();
         let lead=if told.is_empty() {"A fight".to_owned()} else {told};
         // The outing it was fought on, where the run still holds it, is named as a link of its own.
         let outing=fight.expedition.filter(|id|saved.world.expedition(*id).is_some()).map_or_else(String::new,|id|format!(" in an expedition {}",self.mention(Ref::Expedition(id))));
@@ -78,12 +76,10 @@ impl<'a> Ctx<'a> {
     /// Each combatant's tally of the fight, in the order the fight tallies them: how it came
     /// out, the vitality it went in and left with, the nerve it ended on, what it dealt, took
     /// and recovered, and what it struck with, was wounded by and had put on it.
-    pub(super) fn fighter_tallies(&self,fight:&'a FightRecord,outcome:&Outcome)->Vec<(ActorId,Value)> {
+    pub(super) fn fighter_tallies(&self,fight:&'a FightRecord,outcome:&Outcome,reading:&Reading<'_>)->Vec<(ActorId,Value)> {
         let saved=self.saved;let pack=&saved.battle;let rows=tally(pack,fight,outcome);
-        let dossier=self.dossiers.get_or_init(||fights::DossierIndex::new(&saved.world,&saved.content)).dossier(fight);
-        let reading=Reading::new(Source {pack,text:&saved.text,setup:&fight.setup,dossier:&dossier,log:&outcome.log,trace:outcome.trace.as_ref()});
         let links=super::FightLinks {ctx:self,fight};
-        let nerve=sheet::nerve_bars(&reading,Viewpoint::Omniscient);
+        let nerve=sheet::nerve_bars(reading,Viewpoint::Omniscient);
         // A figure stands out by where it falls among the fight's own.
         let mut damage_values:Vec<i64>=rows.iter().flat_map(|row|[row.dealt,row.taken]).filter(|value|*value>0).collect();damage_values.sort_unstable();
         let mut healing_values:Vec<i64>=rows.iter().map(|row|row.healed).filter(|value|*value>0).collect();healing_values.sort_unstable();
@@ -91,7 +87,7 @@ impl<'a> Ctx<'a> {
         let said=doings(&rows,outcome);
         // A source of harm is named as the telling names it: a monster by its place among its kind.
         let by=|origin:Option<Origin>|match origin {
-            Some(Origin::Actor(actor))=>format!(" by {}",a2_battle_text::sheet::combatant_name(&reading,actor,&links)),
+            Some(Origin::Actor(actor))=>format!(" by {}",a2_battle_text::sheet::combatant_name(reading,actor,&links)),
             Some(Origin::Wound(wound))=>format!(" from {}",self.mention(Rule::Wound(wound))),
             Some(Origin::Gauge(gauge))=>format!(" as {} ran out",self.mention(Rule::Gauge(gauge))),
             Some(Origin::Status(status))=>format!(" from {}",self.mention(Rule::Status(status))),

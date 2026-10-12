@@ -278,7 +278,7 @@ impl<'a> Ctx<'a> {
         let mut battles=Vec::<RaidBattle>::new();
         let mut seen=Vec::<FightId>::new();
         for expedition in &outings {
-            for line in expeditions::lines(world,&self.saved.content,expedition) {
+            for line in self.outings.chronicled().lines(world,&self.saved.content,expedition) {
                 let Line::Fight {time,fight,place,monster,count,boss,result,harm,remedies,xp,col}=line else {continue;};
                 if seen.contains(&fight) {continue;}
                 seen.push(fight);

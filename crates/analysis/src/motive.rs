@@ -389,8 +389,11 @@ impl<'a,'b> Motive<'a,'b> {
             return event.second.and_then(|method|u16::try_from(method).ok()).map(MethodId).filter(|method|method.index()<self.content.methods.len());
         }
         let at=self.causes.position_of(event.id)?;
-        self.world.chronicle[..at].iter().rev().take_while(|earlier|earlier.time.0+reach(self.content)>=event.time.0)
-            .find(|earlier|earlier.actors.first()==Some(&actor)&&self.content.runtime.chronicle_name(earlier.kind)==Some(ChronicleName::IntentionChange))
+        // Only what the person led can be their change of plan, so their own events are read back and not everyone's.
+        let led=&self.led[actor.index()];
+        let before=led.partition_point(|slot|(*slot as usize)<at);
+        led[..before].iter().rev().map(|slot|&self.world.chronicle[*slot as usize]).take_while(|earlier|earlier.time.0+reach(self.content)>=event.time.0)
+            .find(|earlier|self.content.runtime.chronicle_name(earlier.kind)==Some(ChronicleName::IntentionChange))
             .and_then(|plan|plan.second.and_then(|method|u16::try_from(method).ok()).map(MethodId)).filter(|method|method.index()<self.content.methods.len())
     }
     /// What they wanted by it, from the reasons the event records for a decision. Whether the sentence told the goal the plan served.

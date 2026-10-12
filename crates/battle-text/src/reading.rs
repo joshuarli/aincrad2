@@ -273,6 +273,23 @@ impl<'a> Reading<'a> {
         let mut stances: Vec<(ActorId, StatusId)> = Vec::new();
         // Count catches per runner so later attempts can be worded as repeats.
         let mut failed_flees: Vec<(ActorId, u32)> = Vec::new();
+        // What the loop asks of the log before an event (the last change of someone's anatomy, whether an opening came) is found by
+        // position in these tables and not by reading the log back from the event, which would read most of it again for each.
+        let mut anatomy_changed: hashbrown::HashMap<ActorId, Vec<(usize, (u8, u8, u8, u8, bool))>> = hashbrown::HashMap::new();
+        let mut anatomy_shared: hashbrown::HashMap<ActorId, usize> = hashbrown::HashMap::new();
+        let mut anatomy_seen: hashbrown::HashMap<(ActorId, ActorId), Vec<(usize, ObservedAnatomy)>> = hashbrown::HashMap::new();
+        let mut first_opening = None;
+        for (at, event) in events.iter().enumerate() {
+            match event.kind {
+                EventKind::AnatomyChanged { actor, live_heads, working_heads, live_eyes, working_eyes, sight } => anatomy_changed.entry(actor).or_default().push((at, (live_heads, working_heads, live_eyes, working_eyes, sight))),
+                EventKind::AnatomyObserved { audience: ObservationAudience::Set(_), actor, .. } => { anatomy_shared.entry(actor).or_insert(at); }
+                EventKind::AnatomyObserved { audience: ObservationAudience::One(observer), actor, live_heads, working_heads, live_eyes, working_eyes, sight } => anatomy_seen.entry((actor, observer)).or_default().push((at, (live_heads, working_heads, live_eyes, working_eyes, sight))),
+                EventKind::Opening { .. } => { first_opening.get_or_insert(at); }
+                _ => {}
+            }
+        }
+        let tides = crate::tempo::tides_before(source);
+        let sides: Vec<(ActorId, SideId)> = source.entrants().map(|combatant| (combatant.id, combatant.side)).collect();
         for (index, event) in events.iter().enumerate() {
             let parent = event.cause.filter(|cause| Some(*cause) != root).and_then(|cause| source.index_of(cause)).and_then(|at| owner[at]);
             // Everything one combatant brought into the fight from before it is one moment, however many hurts it was.
@@ -484,11 +501,10 @@ impl<'a> Reading<'a> {
                     features.opening = Some(match kind {a2_battle::tempo::Meeting::Meeting=>crate::pack::OpeningKind::Meeting,a2_battle::tempo::Meeting::Drop(_)=>crate::pack::OpeningKind::Drop,a2_battle::tempo::Meeting::Ambush(_)=>crate::pack::OpeningKind::Ambush,a2_battle::tempo::Meeting::Blunder=>crate::pack::OpeningKind::Blunder});
                 }
                 EventKind::AnatomyChanged { actor, live_heads, working_heads, live_eyes, working_eyes, sight } => {
-                    features.anatomy_change = events[..index].iter().rev().find_map(|prior| match prior.kind {
-                        EventKind::AnatomyChanged { actor: known, live_heads: heads, working_heads: working, live_eyes: eyes, working_eyes: seeing, sight: sees } if known == actor => Some((heads, working, eyes, seeing, sees)), _ => None,
-                    }).is_some_and(|before| anatomy_matters(before, (live_heads, working_heads, live_eyes, working_eyes, sight)))
+                    features.anatomy_change = latest_before(anatomy_changed.get(&actor), index)
+                        .is_some_and(|before| anatomy_matters(before, (live_heads, working_heads, live_eyes, working_eyes, sight)))
                         // Heads that stop working in the first instant of an ambush are the surprise, which the opening tells.
-                        && !(event.tick == 0 && events[..index].iter().any(|prior| matches!(prior.kind, EventKind::Opening { .. })));
+                        && !(event.tick == 0 && first_opening.is_some_and(|opening| opening < index));
                     features.actor = Some(actor); features.anatomy_of = Some(actor);
                     features.live_heads = Some(live_heads); features.working_heads = Some(working_heads);
                     features.live_eyes = Some(live_eyes); features.working_eyes = Some(working_eyes); features.sight = Some(sight);
@@ -497,10 +513,9 @@ impl<'a> Reading<'a> {
                     // Cohort membership can change while a subject remains unchanged.
                     // Keep later public facts available; each participant compares their own history.
                     features.anatomy_change = match audience {
-                        ObservationAudience::Set(_) => events[..index].iter().any(|prior|matches!(prior.kind,EventKind::AnatomyObserved {audience:ObservationAudience::Set(_),actor:known,..} if known==actor)),
-                        ObservationAudience::One(observer) => events[..index].iter().rev().find_map(|prior|match prior.kind {
-                            EventKind::AnatomyObserved {audience:ObservationAudience::One(seen_by),actor:known,live_heads:heads,working_heads:working,live_eyes:eyes,working_eyes:seeing,sight:sees} if known==actor&&observer==seen_by=>Some((heads,working,eyes,seeing,sees)),_=>None,
-                        }).is_some_and(|before| live_heads.is_some() && before.0 != live_heads || working_heads.is_some() && before.1 != working_heads || live_eyes.is_some() && before.2 != live_eyes || working_eyes.is_some() && before.3 != working_eyes || sight.is_some() && before.4 != sight),
+                        ObservationAudience::Set(_) => anatomy_shared.get(&actor).is_some_and(|first| *first < index),
+                        ObservationAudience::One(observer) => latest_before(anatomy_seen.get(&(actor, observer)), index)
+                            .is_some_and(|before| live_heads.is_some() && before.0 != live_heads || working_heads.is_some() && before.1 != working_heads || live_eyes.is_some() && before.2 != live_eyes || working_eyes.is_some() && before.3 != working_eyes || sight.is_some() && before.4 != sight),
                     };
                     features.actor = Some(actor); features.anatomy_of = Some(actor);
                     features.live_heads = live_heads; features.working_heads = working_heads;
@@ -522,9 +537,7 @@ impl<'a> Reading<'a> {
             }
             if beat.features.anatomy_of.is_none() { beat.features.anatomy_of = beat.features.part_of.or(beat.features.actor); }
             if beat.features.live_heads.is_none() && let Some(actor) = beat.features.anatomy_of {
-                if let Some((heads, working_heads, eyes, working_eyes, sight)) = events[..=beat.lead].iter().rev().find_map(|event| match event.kind {
-                    EventKind::AnatomyChanged { actor: known, live_heads, working_heads, live_eyes, working_eyes, sight } if known == actor => Some((live_heads, working_heads, live_eyes, working_eyes, sight)), _ => None,
-                }) {
+                if let Some((heads, working_heads, eyes, working_eyes, sight)) = latest_before(anatomy_changed.get(&actor), beat.lead + 1) {
                     beat.features.live_heads = Some(heads); beat.features.working_heads = Some(working_heads);
                     beat.features.live_eyes = Some(eyes); beat.features.working_eyes = Some(working_eyes); beat.features.sight = Some(sight);
                 }
@@ -533,7 +546,7 @@ impl<'a> Reading<'a> {
             beat.features.source_clock = beat.features.source.map(SourceDetail::clock);
             // Those who watched a deed are not the one who did it.
             if let Some(doer) = beat.features.actor.filter(|_| beat.features.deed.is_some()) { beat.features.uplifted.retain(|witness| *witness != doer); beat.features.unnerved.retain(|witness| *witness != doer); }
-            beat.features.tide = Some(crate::tempo::band(source, beat.features.actor, beat.root));
+            beat.features.tide = Some(crate::tempo::band_of(source, tides[beat.root.min(events.len())], beat.features.actor.and_then(|actor| sides.iter().find(|(known, _)| *known == actor)).map(|(_, side)| *side)));
             beat.features.turn = beat.evidence.iter().filter_map(|id| source.log.get(*id)).any(|event| crate::tempo::turned(source, event));
         }
         // A deed owns its witnesses, but the blow that caused its turn also gets room.
@@ -758,6 +771,15 @@ impl<'a> Reading<'a> {
 /// Whether a change in a body's heads and eyes (live heads, working heads, live eyes, working eyes,
 /// sight) is news. A head or an eye lost is, and sight lost or come back is; whether the one head or
 /// the two eyes of a body still work, with sight unchanged, is not, since the body is what it was.
+/// What an observer was told of someone's anatomy: heads, working heads, eyes, working eyes, sight.
+type ObservedAnatomy = (Option<u8>, Option<u8>, Option<u8>, Option<u8>, Option<bool>);
+
+/// The latest entry of a history kept in log order that lies before `position`.
+fn latest_before<T: Copy>(history: Option<&Vec<(usize, T)>>, position: usize) -> Option<T> {
+    let history = history?;
+    history.partition_point(|(at, _)| *at < position).checked_sub(1).map(|last| history[last].1)
+}
+
 fn anatomy_matters(before: (u8, u8, u8, u8, bool), now: (u8, u8, u8, u8, bool)) -> bool {
     before.0 != now.0 || before.2 != now.2 || before.4 != now.4
 }

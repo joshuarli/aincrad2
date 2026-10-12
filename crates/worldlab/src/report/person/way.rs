@@ -15,6 +15,7 @@ impl Ctx<'_> {
             _=>false,
         };
         let marks=world.players[who.index()].nerve.course.marks.iter().filter(|mark|content.nerve_entries[mark.entry.index()].mark==kind).map(|mark|mark.day);
-        self.events_led_by(who).iter().copied().filter(|event|of_way(event)).map(|event|event.time.day()).chain(marks).min()
+        // The chronicle runs in time order, so the first line of the way is the earliest.
+        self.events_led_by(who).iter().copied().find(|event|of_way(event)).map(|event|event.time.day()).into_iter().chain(marks).min()
     }
 }
