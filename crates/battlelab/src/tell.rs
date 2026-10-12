@@ -124,5 +124,9 @@ pub fn html(lab: &Lab, told: &Told, viewpoint: Viewpoint, title: &str) -> String
         a2_battle_text::Mention::Ability(ability) => format!("<span data-standing=\"{}\">{}</span>", lab.text.standing(&lab.pack, ability).name(), sheet::escape(label)),
         _ => sheet::escape(label),
     };
-    page(title, &[(title.to_owned(), sheet::sheet(&reading, viewpoint, &links))])
+    // The page tells the fight as the report does: the headline, then the log in rounds of one move to a line.
+    let templates = sheet::built_in();
+    let headline = sheet::headline_with_templates(&reading, viewpoint, &links, templates);
+    let rounds = sheet::rounds_with_templates(&reading, viewpoint, &links, templates);
+    page(title, &[(title.to_owned(), format!("<p class=\"lede\">{headline}</p><div class=\"told\" data-battle-sheet>{rounds}</div>"))])
 }
