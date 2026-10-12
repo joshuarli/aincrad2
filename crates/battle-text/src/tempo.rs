@@ -113,6 +113,23 @@ mod tests {
     }
 
     #[test]
+    fn the_tide_before_each_position_is_read_once_for_all_of_them() {
+        let mut pack=BattlePack::default();
+        pack.rules.tempo_tide_bound=100;pack.rules.tempo_tide_pressing=20;pack.rules.tempo_tide_surging=80;
+        let setup=Setup {opening:None,seed:1,limits:a2_battle::Limits {max_events:100,max_ticks:100},arena:Default::default(),sides:vec![],combatants:vec![],script:vec![]};
+        let mut events=Vec::new();let mut previous=0;
+        for (at,value) in [30,30,-10,80,0].into_iter().enumerate() {
+            events.push(Event {id:EventId(events.len() as u32),tick:at as u32,cause:None,kind:EventKind::TideChanged {from:previous,to:value,by:Some(ActorId(0))}});previous=value;
+            events.push(Event {id:EventId(events.len() as u32),tick:at as u32,cause:None,kind:EventKind::Routed {actor:ActorId(1)}});
+        }
+        let log=Log {audiences:Vec::new(),events};let text=NarrationPack::default();let dossier=Dossier::default();
+        let source=Source {pack:&pack,text:&text,setup:&setup,dossier:&dossier,log:&log,trace:None};
+        let table=tides_before(source);
+        assert_eq!(table.len(),log.events.len()+1);
+        for position in 0..=log.events.len()+2 {assert_eq!(table[position.min(log.events.len())],tide_before(source,position),"position {position}");}
+    }
+
+    #[test]
     fn fight_shapes_use_the_first_sides_course_and_count_reversals_across_even() {
         assert_eq!(read(&[30,80],0,false,false).0,Shape::WireToWire);
         assert_eq!(read(&[-30,0,30],0,false,false),(Shape::Comeback,1));

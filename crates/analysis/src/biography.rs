@@ -1062,7 +1062,7 @@ impl BiographyIndex {
         }
         let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let ledgers=work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(content,PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect());
-        let context=Context {world,content,templates,events:&events,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes:history::Causes::over(world,shape),clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor:i32::MIN};
+        let context=Context {world,content,templates,events:&events,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes:history::Causes::new(world),clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor:i32::MIN};
         context.merged(context.candidates(player,&events[player.index()])).into_iter().map(|candidate|candidate.line.line).collect()
     }
 }
@@ -1092,7 +1092,7 @@ mod tests {
     fn recognising(world:&World,content:&Content)->BiographyIndex {
         let story=a2_cardinal::story::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),&[],content).unwrap();
         let recognised=crate::stories::Recognised::of(&story.program().unwrap(),world,content).unwrap();
-        BiographyIndex::build(world,content,&vec![1000;world.chronicle.len()],&recognised.lines,&[],i32::MIN)
+        BiographyIndex::build(world,content,&vec![1000;world.chronicle.len()],&recognised.lines,&[],i32::MIN,history::Causes::new(world).shape())
     }
     /// An event that carries a promise.
     fn promised(content:&Content,id:u32,time:u32,kind:&str,actors:&[u32],promise:u32)->ChronicleEvent {

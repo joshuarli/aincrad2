@@ -922,6 +922,25 @@ mod tests {
         assert_eq!(slots(&motive.within_budget(crowd,Some(PlayerId(0)))),[Slot::Trigger,Slot::Want,Slot::Consequence]);
     }
 
+    /// What a person believed at the time of an event is the value of the newest record of it that they came to hold by then,
+    /// wherever in the whole propagation record that stands.
+    #[test]
+    fn what_a_person_believed_is_the_newest_record_they_held_by_the_time_of_the_event() {
+        let (content,world)=twelve_days();
+        let (decisions,ties,notable)=(Decisions::new(world.players.len(),&[]),Ties::new(world,content),Reckoning::new(world,content));
+        let index=CauseIndex::new(world);
+        let motive=Motive::new(world,&decisions,&ties,&notable,&index);
+        let mut asked=0;
+        for event in world.chronicle.iter().step_by(1009).take(200) {
+            for record in world.propagation.iter().step_by(1997).take(12) {
+                let scanned=world.propagation.iter().rev().find(|known|known.learner==record.learner&&known.key()==record.key()&&known.time<=event.time).map(|known|known.value);
+                assert_eq!(motive.believed_value(record.learner,record.key(),event),scanned);
+                asked+=1;
+            }
+        }
+        assert!(asked>0,"a real run holds beliefs to ask about");
+    }
+
     #[test]
     fn a_refusal_is_explained_by_what_weighed_against_taking_the_offer_up() {
         let (content,world)=twelve_days();

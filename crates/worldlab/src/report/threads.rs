@@ -429,9 +429,11 @@ pub(super) fn chapters(tab:&Tab,stories:Vec<Story>)->(Vec<Chapter>,Claimed) {
     struct Candidate {worth:i64,text:String,evidence:Vec<EventId>,story:bool,events:Vec<EventId>,beat:Option<Beat>}
     let mut candidates:Vec<Candidate>=stories.into_iter().filter(|story|!absorbed.contains(&story.evidence)&&story.evidence.iter().all(|id|!claimed.contains_key(id)))
         .map(|story|Candidate {worth:story.weight,text:story.text,evidence:story.evidence.iter().copied().take(CHIPPED).collect(),story:true,events:story.evidence,beat:None}).collect();
+    // Everything a recognised story rests on, so that a beat is asked once whether any of its events is among them.
+    let rests_on_a_story:HashSet<EventId>=told.hits.iter().flat_map(|hit|hit.evidence.iter().copied()).collect();
     for (index,thread) in told.episodes.threads.iter().enumerate() {
         if cards.iter().any(|one|one.index==index)||!told_here(tab,thread.turning)||matches!(thread.shape,Shape::Death {..})||covered.contains(&thread.turning) {continue;}
-        let in_a_story=|beat:&Beat|beat.kind!=BeatKind::Story&&tab.told.hits.iter().any(|hit|beat.events.iter().any(|id|hit.evidence.contains(id)));
+        let in_a_story=|beat:&Beat|beat.kind!=BeatKind::Story&&beat.events.iter().any(|id|rests_on_a_story.contains(id));
         let untold=thread.beats.iter().filter(|beat|!in_a_story(beat)).filter_map(|beat|clip(tab,beat))
             .filter(|beat|beat.events.iter().all(|id|!claimed.contains_key(id)&&!covered.contains(id))&&!matches!(told.rules.kinds[beat.lead_kind.index()].role,Role::Aftermath))
             .max_by_key(|beat|(beat.score,std::cmp::Reverse(beat.lead)));

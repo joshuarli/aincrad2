@@ -379,10 +379,10 @@ mod tests {
         // What the run holds of them: four records, nine 4 B names, one empty log of 56 B, shared among five.
         assert_eq!(read("expedition.state_bytes_per_player"),(i64::try_from(4*size_of::<Expedition>()).unwrap()+4*9+56)/5);
         // The list: the raids that count, then what leads each heading, the earlier first among equals; nothing under a heading it has nothing of.
-        let listed=notable(&world,&content,|_|true,2);
+        let listed=notable(&world,&content,&Chronicled::of(&world),|_|true,2);
         let under=|note:Note|listed.iter().filter(|(of,_)|*of==note).map(|(_,id)|id.0).collect::<Vec<_>>();
         assert_eq!((under(Note::Raid),under(Note::Deepest),under(Note::Deadliest),under(Note::Richest),under(Note::Finds)),(vec![7],vec![3,5],vec![],vec![8],vec![]),"an outing stands under the first heading it earns, and is listed once");
-        assert_eq!(notable(&world,&content,|time|time<SimTime(400),2).iter().map(|(note,id)|(*note,id.0)).collect::<Vec<_>>(),vec![(Note::Deepest,3)],"an outing is listed in the stretch it set out in");
+        assert_eq!(notable(&world,&content,&Chronicled::of(&world),|time|time<SimTime(400),2).iter().map(|(note,id)|(*note,id.0)).collect::<Vec<_>>(),vec![(Note::Deepest,3)],"an outing is listed in the stretch it set out in");
     }
 
     #[test]
@@ -394,7 +394,7 @@ mod tests {
         let mut costly=raid(3,&[0,1],Tally {lost:1,..Tally::default()});costly.lost=vec![PlayerId(1)];costly.ending=Ending::WipedOut;
         let mut felled=raid(4,&[0],Tally {won:1,..Tally::default()});felled.ending=Ending::BossFell(BossId(0));
         world.expeditions=vec![errand,company,costly,felled];
-        let raids=|per:usize|notable(&world,&content,|_|true,per).into_iter().filter(|(note,_)|*note==Note::Raid).map(|(_,id)|id.0).collect::<Vec<_>>();
+        let raids=|per:usize|notable(&world,&content,&Chronicled::of(&world),|_|true,per).into_iter().filter(|(note,_)|*note==Note::Raid).map(|(_,id)|id.0).collect::<Vec<_>>();
         assert_eq!(raids(9),vec![4,3,2],"a boss's fall first, then a loss, then the company; the lone walk is left out");
         assert_eq!(raids(2),vec![4,3],"a heading is capped");
     }
@@ -424,6 +424,22 @@ mod tests {
         world.expeditions=vec![march];
     }
 
+    /// The events that name an outing are those the chronicle records between its start and its end, whichever way they are found.
+    #[test]
+    fn the_events_that_name_an_outing_are_found_by_expedition_as_by_reading_the_chronicle() {
+        let (content,world)=crate::test_run::twelve_days();
+        let chronicled=Chronicled::of(world);
+        let mut checked=0;
+        for outing in &world.expeditions {
+            let until=outing.ended.unwrap_or(world.time);
+            let scanned:Vec<_>=world.chronicle.iter().filter(|event|event.expedition==Some(outing.id)&&event.time>=outing.started&&event.time<=until).map(|event|event.id).collect();
+            assert_eq!(chronicled.events(world,outing).into_iter().map(|event|event.id).collect::<Vec<_>>(),scanned);
+            let _=chronicled.lines(world,content,outing);
+            checked+=usize::from(!scanned.is_empty());
+        }
+        assert!(checked>0,"a real run names its outings in the chronicle");
+    }
+
     /// A death on the next march of the same company is told on that march's sheet, not as the aftermath of this one.
     #[test]
     fn what_happened_on_another_outing_is_not_the_aftermath_of_this_one() {
@@ -450,7 +466,7 @@ mod tests {
         let mut felled=outing(&content,4,Band::Alone,&[3],&content.locations[shallow.index()].name,world.depth_of(shallow),Tally {won:1,col:9000,..Tally::default()});
         felled.ending=Ending::BossFell(boss);
         world.expeditions=vec![at(1,deep,10),at(2,deep,20),at(3,deep,30),felled];
-        let listed=notable(&world,&content,|_|true,3);
+        let listed=notable(&world,&content,&Chronicled::of(&world),|_|true,3);
         let under=|note:Note|listed.iter().filter(|(of,_)|*of==note).map(|(_,id)|id.0).collect::<Vec<_>>();
         assert_eq!(under(Note::Deepest),[3],"one place, once, by the outing there that took most");
         assert_eq!(under(Note::Raid),[4],"a lone fighter who brought a boss down is listed with the boss fights");

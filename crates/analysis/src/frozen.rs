@@ -69,3 +69,26 @@ pub(crate) fn clears(world:&World,read:impl FnOnce()->Vec<Clear>)->Vec<Clear> {
         None=>read(),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::history::Causes;
+
+    #[test]
+    fn inside_a_scope_a_world_is_read_once_and_outside_it_every_reader_reads_it() {
+        let (content,world)=crate::test_run::twelve_days();
+        let outside=(Causes::new(world).shape(),Causes::new(world).shape());
+        assert!(!Arc::ptr_eq(&outside.0,&outside.1),"without a scope each reader reads the chronicle");
+        let floors=crate::floors::clears(world,content);
+        scoped(|| {
+            let (first,second)=(Causes::new(world).shape(),Causes::new(world).shape());
+            assert!(Arc::ptr_eq(&first,&second),"the second reader is handed what the first found");
+            assert_eq!(crate::floors::clears(world,content),floors,"what is handed over is what a reading finds");
+            assert_eq!(crate::floors::clears(world,content),floors);
+            let other=world.clone();
+            assert!(!Arc::ptr_eq(&Causes::new(&other).shape(),&first),"another world is another reading");
+        });
+        assert!(!Arc::ptr_eq(&Causes::new(world).shape(),&Causes::new(world).shape()),"the scope ended with its reader");
+    }
+}
