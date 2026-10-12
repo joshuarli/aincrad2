@@ -268,7 +268,7 @@ boundary before that minute with the logged turns (a run saved inside that minut
 its next save).
 
 **What loads.** Formats are listed in [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts) (currently
-`SAVE_FORMAT` 77, `PACK_FORMAT` 85, `STORY_FORMAT` 9, `TELLING_FORMAT` 5, `NARRATION_FORMAT` 16). A
+`SAVE_FORMAT` 77, `PACK_FORMAT` 85, `PROTOCOL_VERSION` 43, `STORY_FORMAT` 9, `TELLING_FORMAT` 5, `NARRATION_FORMAT` 16). A
 directory with another `RUN_FORMAT` is refused: `run format N, expected 29; use the preserved
 executable that recorded this run`. The release manifest records each pack's format, and a pack whose
 recorded format differs from the executable's is refused before any pack is decoded, naming the file
@@ -413,7 +413,6 @@ in `report/prose/mod.rs`) with the sentence that showed it and a near miss that 
   most notable events of one frame with where each sentence came from (`--all` reads every event,
   `--per-kind` takes the most notable of each kind first); frames in [agents.md
   §12](agents.md#12-reason-codes).
-- `player <run> <player> [--at T]`: the player's full state as JSON, at the end or replayed to `T`.
 - `chronicle`: one rendered line per event, filtered by `--kind`, `--actor`, `--from`, `--to`. A line
   names the event's reasons (a consideration or trait by name, `belief <kind>(a,b)`, `memory of
   <name>`, `commitment N`, `event N`) and never what each weighed; `summary`, `item`, `rel` and the
@@ -435,7 +434,7 @@ in `report/prose/mod.rs`) with the sentence that showed it and a near miss that 
   incident from a teller who stands as its root and does not hold it, and their `incident-learned` cites a conversation
   that cites a `lie` by that teller. A conversation that carried both a false fact and a true incident its teller later let
   go would read the same way.
-- `player <run> <player> [--at TIME]` prints the person's whole saved state, their incident store included
+- `player <run> <player> [--at TIME]` prints the person's whole saved state as JSON, at the end or replayed to `TIME`, their incident store included
   (`incidents.held`, with the event each was learned at beside it in `incidents.learned_events`), and then, under
   `impressions held:`, one line for each impression they hold (`<impression> of <person>: <what it says>`) followed by
   an indented `rests on` line for each supporting incident, newest first, in the form `incident` and `rel` use. A
@@ -466,7 +465,7 @@ first person, and what followed: the next events of the persons involved within 
 | Rule | Chooses |
 |---|---|
 | `refusals-naming-impression` | `commitment-refused` events with a reason that names an impression |
-| `refusals-naming-answer` | the same where a reason names an expected answer; fails saying it is unavailable until reasons record one |
+| `refusals-naming-answer` | always fails saying it is unavailable: the expected answer is recorded on a proposal, not on a refusal, and no rule yet chooses by it |
 | `warnings-told` | `storylet-offer` events of `warn-a-friend` |
 
 Each rule orders by notability, highest first, and ends ties in ascending event ID. `--other` writes beside each
@@ -477,9 +476,9 @@ writes `life-<ID>.txt` for each player, the dull case: biography, the last 365 d
 `<rule>-<rank>-event-<ID>.txt`. The same run and arguments give the same bytes.
 
 The experiment plan `experiments/deep-sim/matrix.json` runs the shipped pack, `off` and each single-capability-off
-overlay that exists. Still to be appended by the lanes that add the switches: presumed knowledge, the expected
-answer and the briefing. `no-roster.kdl` needs the roster bridge's `withhold-roster` switch and does not load on a
-pack without it.
+overlay: `no-incidents`, `no-incident-talk`, `no-impressions`, `no-roster`, `no-presumed`, `no-expected-answer`,
+and `no-briefing`, which sets `pooled-muster-briefing 1` (the earlier muster, so the comparison is a briefing by
+telling against pooling, not against none). `no-roster.kdl` does not load on a pack without `withhold-roster`.
 
 Fights have their own bench, `battlelab` (`cargo run -q -p a2-battlelab -- --help`); see
 [BATTLE.md §10](BATTLE.md#10-how-it-is-checked) and [battle/STATUS.md](battle/STATUS.md).
@@ -646,13 +645,14 @@ boss surprises, guild meetings, votes, orders given, standards used and pool con
 
 The roster question, "do musters fail for want of numbers while people who met the level ask stayed unsigned?", is
 answered from truth at each muster that failed as `too-few-signed`. Eligible is living, at or over the boss's
-`raid_min_level`, not signed to that call (the caller counts as signed) and in no raid. All three carry a per-boss row:
+`raid_min_level`, not signed to that call (the caller counts as signed) and in no raid. All four carry a per-boss row (`roster-weighed` is what people saw, not truth):
 
 | Stage | Counts | Passed / refused |
 |---|---|---|
 | `roster-unsigned` | eligible unsigned people, summed over failed musters | `passed` is the sum (`attempts` equals it) |
 | `roster-unsigned-present` | the part of those standing where the caller stood at the muster | `passed` is the sum |
 | `roster-could-form` | failed musters | passed: signed eligible people plus eligible unsigned reached `raid-min-size`, so the muster could have formed; `too-few-signed`: they did not |
+| `roster-weighed` | choices (answering a call, keeping a sign-up) where the visible roster added something | passed: the roster decided it; `utility`: it did not |
 
 **Combat.** `encounters.band.<difference>.group.<size>` holds `attempts`, `deaths` and `death_rate_permille`; difference is
 each participant's pre-fight level minus the monster's base level, size the initial living group; each initial participant
