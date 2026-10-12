@@ -9,7 +9,9 @@ selects mimalloc in both modes; the audit wrapper takes that same allocator as
 
 Use `measure_run` around one worker's simulation, `measure_phase` around named
 operations, `unmeasured` around tool work, and the returned `RunCounts` when
-assembling metrics. Counters and timings never enter simulation state or decisions.
+assembling metrics. Counters and timings never enter simulation state or decisions. Worldlab also times the
+stages of a `world` command (load, setup, validation, snapshots, sampling, recognition, saving,
+history) with `Instant` in the tool crate alone, and writes them beside the phases.
 
 ## Counting contract
 
@@ -25,7 +27,8 @@ assembling metrics. Counters and timings never enter simulation state or decisio
   count too. Elided allocations and direct calls to the inner allocator are not observed.
 - Whole-run totals include all requests while the operation runs. Returning a
   value may allocate inside that operation; its later destruction is excluded.
-- View, review, offers, decision, and fight scopes record invocations, gross costs,
+- View, review, offers, decision, fight, apply (a whole applied turn and its resolvers), event
+  (the scheduler's dispatch of one popped event) and day start scopes record invocations, gross costs,
   and exclusive costs. Gross costs include nested phases; exclusive costs belong
   to the innermost phase. Gross decision costs therefore include nested fights,
   while exclusive decision costs exclude nested fights and other named subphases.
@@ -64,9 +67,9 @@ rustc --edition=2024 --test src/lib.rs -o /tmp/a2-allocation-audit-tests
 /tmp/a2-allocation-audit-tests
 ```
 
-The thirteen tests cover memory forwarding, alignment, retained bytes during resizing,
+The fourteen tests cover memory forwarding, alignment, retained bytes during resizing,
 zero initialization, request/deallocation counts, nested gross/exclusive phases,
-all named subphases, sequential reset, panic restoration, independent threads,
+all named subphases, scheduler phases nesting around applied turns, sequential reset, panic restoration, independent threads,
 exclusion of tool work, balanced nested timings, and abort rather than unwind
 when allocator counters overflow. Tests call the allocator directly so parallel
 test-harness traffic cannot affect their counts.

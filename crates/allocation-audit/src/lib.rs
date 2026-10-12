@@ -94,9 +94,12 @@ pub struct RunCounts {
     pub offers: PhaseCounts,
     pub decisions: PhaseCounts,
     pub fights: PhaseCounts,
+    pub applies: PhaseCounts,
+    pub events: PhaseCounts,
+    pub day_starts: PhaseCounts,
 }
 impl RunCounts {
-    const EMPTY: Self = Self {total: Counters::EMPTY, views: PhaseCounts::EMPTY, reviews: PhaseCounts::EMPTY, offers: PhaseCounts::EMPTY, decisions: PhaseCounts::EMPTY, fights: PhaseCounts::EMPTY};
+    const EMPTY: Self = Self {total: Counters::EMPTY, views: PhaseCounts::EMPTY, reviews: PhaseCounts::EMPTY, offers: PhaseCounts::EMPTY, decisions: PhaseCounts::EMPTY, fights: PhaseCounts::EMPTY, applies: PhaseCounts::EMPTY, events: PhaseCounts::EMPTY, day_starts: PhaseCounts::EMPTY};
 
     fn phase_mut(&mut self, phase: Phase) -> &mut PhaseCounts {
         match phase {
@@ -105,15 +108,19 @@ impl RunCounts {
             Phase::Offers => &mut self.offers,
             Phase::Decision => &mut self.decisions,
             Phase::Fight => &mut self.fights,
+            Phase::Apply => &mut self.applies,
+            Phase::Event => &mut self.events,
+            Phase::DayStart => &mut self.day_starts,
         }
     }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[repr(u8)]
-pub enum Phase { View, Review, Offers, Decision, Fight }
+pub enum Phase { View, Review, Offers, Decision, Fight, Apply, Event, DayStart }
 impl Phase {
-    const ALL: [Self; 5] = [Self::View, Self::Review, Self::Offers, Self::Decision, Self::Fight];
+    const COUNT: usize = 8;
+    const ALL: [Self; Self::COUNT] = [Self::View, Self::Review, Self::Offers, Self::Decision, Self::Fight, Self::Apply, Self::Event, Self::DayStart];
     fn index(self) -> usize { self as usize }
 }
 
@@ -125,13 +132,13 @@ struct State {
     running: bool,
     active: bool,
     phase: Option<Phase>,
-    depths: [u16; 5],
+    depths: [u16; Phase::COUNT],
     child_nanos: u64,
     excluded_nanos: u64,
     counts: RunCounts,
 }
 impl State {
-    const EMPTY: Self = Self {running: false, active: false, phase: None, depths: [0; 5], child_nanos: 0, excluded_nanos: 0, counts: RunCounts::EMPTY};
+    const EMPTY: Self = Self {running: false, active: false, phase: None, depths: [0; Phase::COUNT], child_nanos: 0, excluded_nanos: 0, counts: RunCounts::EMPTY};
 }
 
 // Constant initialization and plain values avoid lazy initialization allocations
@@ -162,7 +169,7 @@ impl Drop for RunScope {
     fn drop(&mut self) { STATE.with(|cell| {cell.replace(self.previous);}); }
 }
 #[allow(clippy::disallowed_types)]
-struct PhaseScope { phase: Phase, previous_phase: Option<Phase>, previous_depths: [u16; 5], previous_child_nanos: u64, excluded_nanos: u64, started: Instant }
+struct PhaseScope { phase: Phase, previous_phase: Option<Phase>, previous_depths: [u16; Phase::COUNT], previous_child_nanos: u64, excluded_nanos: u64, started: Instant }
 impl Drop for PhaseScope {
     fn drop(&mut self) {
         let elapsed = u64::try_from(self.started.elapsed().as_nanos()).unwrap_or_else(|_| std::process::abort());

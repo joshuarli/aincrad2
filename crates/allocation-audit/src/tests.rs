@@ -266,3 +266,26 @@ fn exclusion_unwinding_resumes_counts_and_phase_timing_balances() {
     assert_eq!(counts.decisions.elapsed_nanos, counts.decisions.exclusive_nanos + counts.fights.elapsed_nanos);
     assert_eq!(counts.fights.elapsed_nanos, counts.fights.exclusive_nanos);
 }
+
+#[test]
+fn scheduler_phases_nest_around_applied_turns_and_day_starts() {
+    let (_, counts) = measure_run(|| measure_phase(Phase::Event, || {
+        request(1);
+        measure_phase(Phase::DayStart, || request(2));
+        measure_phase(Phase::Apply, || {
+            request(4);
+            measure_phase(Phase::Fight, || request(8));
+        });
+    }));
+    assert_eq!(counts.total.requested_bytes, 15);
+    assert_eq!(counts.events.gross.requested_bytes, 15);
+    assert_eq!(counts.events.exclusive.requested_bytes, 1);
+    assert_eq!(counts.day_starts.gross, counts.day_starts.exclusive);
+    assert_eq!(counts.day_starts.gross.requested_bytes, 2);
+    assert_eq!(counts.applies.gross.requested_bytes, 12);
+    assert_eq!(counts.applies.exclusive.requested_bytes, 4);
+    assert_eq!(counts.fights.gross.requested_bytes, 8);
+    for phase in [counts.events, counts.day_starts, counts.applies, counts.fights] { assert_eq!(phase.invocations, 1); }
+    let elapsed = counts.events.elapsed_nanos;
+    assert_eq!(counts.events.exclusive_nanos + counts.day_starts.elapsed_nanos + counts.applies.elapsed_nanos, elapsed);
+}

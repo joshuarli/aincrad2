@@ -45,10 +45,17 @@ the seed directories likewise.
 Every `make run` is an `allocation-audit` build and profiles itself into the run directory;
 there is no separate profiling target.
 
-- `profile-phases.txt`: the simulation's time by phase (view, review, offers, decision,
-  fight, and `other`: scheduler, applying turns, bookkeeping), each as exclusive time, share
-  and allocation requests per call. Shares sum to the simulation's time; the clocks include the
-  counting cost, so rank phases by share and do not read the milliseconds as release speed.
+- `profile-phases.txt`, two tables. The first is the simulation's time by phase (view, review,
+  offers, decision, fight, apply, event, day start, and `other`), each as exclusive time, share
+  and allocation requests per call. `apply` is a whole applied turn with its resolvers, `event`
+  is the scheduler's dispatch of one popped event (episode completion, commitments, gossip,
+  conditions; fights and day start inside it are charged to their own rows), `day start` is the
+  daily bookkeeping event, and `other` is what remains: the scheduler loop, decision glue and
+  clock movement. Shares sum to the simulation's time; the clocks include the counting cost, so
+  rank phases by share and do not read the milliseconds as release speed. The second table is the
+  command's wall time by stage (content/release load, world and writer setup, simulation,
+  per-day validation, snapshot submit, weekly and tuning sampling, recognise, save_final, history
+  load and render) plus `unaccounted`; these are tool `Instant` timings that never enter the world.
 - `profile-samples.txt`: the 25 hottest leaf functions by self time over the whole process
   (`scripts/sample-run.sh`: `sample` on macOS, `perf record` on Linux, unsampled with a
   message if `perf` is missing). It covers content compilation, saving, snapshots, hashing and

@@ -384,10 +384,12 @@ impl World {
             if time>until {self.move_clock(until);break;}
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             work+=1;let ((time,event_seq),event)=self.queue.pop_first().expect("queue present");self.move_clock(time);
+            // The whole dispatch is one measured phase; an arm that used to `continue` the scheduler loop now reports it.
+            let skip_rest=crate::allocation::phase(crate::allocation::Phase::Event, || {
             match event {
                 EventKind::Wake {player,generation} if self.players[player.index()].wake_gen==generation=> {
                     let completed=self.players[player.index()].activity.is_some();
-                    if self.live_encounters&&self.defer_live_episode_completion(player) {continue;}
+                    if self.live_encounters&&self.defer_live_episode_completion(player) {return true;}
                     // An episode with fights in it may need a choice from someone who decides for
                     // themself. It is tried on a copy first: if a fight stops for want of a choice,
                     // nothing has happened yet, the question is put, and the episode ends again from
@@ -398,13 +400,13 @@ impl World {
                             // A duel can begin while the completed episode settles promises.
                             // Its frozen setup follows those already finished events, so keep
                             // that prefix and resume the duel without replaying the outing.
-                            if trial.violence.pending.is_some() {trial.pending_battle=Some(waiting);*self=trial;self.service_player_battle();continue;}
+                            if trial.violence.pending.is_some() {trial.pending_battle=Some(waiting);*self=trial;self.service_player_battle();return true;}
                             self.queue.insert((time,event_seq),EventKind::Wake {player,generation});
                             // Only a controller outside the world can be asked. Anyone else who
                             // fights by hand has habit for a hand.
                             if matches!(self.players[waiting.player.index()].controller,Controller::External(_)) {self.pending=Some(PendingDecision {player:waiting.player,seq:event_seq,attempt:0});self.pending_battle=Some(waiting);}
                             else {self.fight_by_habit(waiting);}
-                            continue;
+                            return true;
                         }
                     }
                     let episode=self.players[player.index()].activity.as_ref().map(|activity|activity.id);
@@ -420,10 +422,13 @@ impl World {
                 EventKind::GuildMeal {day}=>{if self.time.day()==day {self.daily_guild_halls();}},
                 EventKind::CookOffJudged {day}=>self.judge_cook_offs(day),
                 EventKind::GuildMeetingDeadline {group,until}=>{if self.groups[group.index()].guild.meeting.as_ref().is_some_and(|meeting|meeting.until==until){self.guild_meeting_review(group);}},
-                EventKind::DayStart=>{self.day_start();},
+                EventKind::DayStart=>{crate::allocation::phase(crate::allocation::Phase::DayStart, || self.day_start());},
                 EventKind::ConditionEnd {player,condition,until}=>self.end_condition(player,condition,until),
                 _=>{}
             }
+            false
+            });
+            if skip_rest {continue;}
             // Sequence identifies the precise event that requested the external decision.
             if let Some(player)=self.decision_queue.first().copied() && matches!(self.players[player.index()].controller,Controller::External(_)) {self.daily_review(player);self.pending=Some(PendingDecision {player,seq:event_seq,attempt:0});self.decision_queue.remove(0);}
             if !self.players.is_empty()&&self.players.iter().all(|p|!p.is_alive()){self.finish(EndReason::AllDead);}

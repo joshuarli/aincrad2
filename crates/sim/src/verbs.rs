@@ -52,6 +52,9 @@ impl World {
     /// Standing doctrine uses the same policy resolver as a controller turn.
     pub fn apply_external_policy(&mut self,id:PlayerId,policy:Policy)->Result<(),Failure> {self.apply_act(id,Act::SetPolicy {policy})}
     pub fn apply(&mut self,id:PlayerId,turn:Turn)->TurnReport {
+        crate::allocation::phase(crate::allocation::Phase::Apply, || self.apply_measured(id,turn))
+    }
+    fn apply_measured(&mut self,id:PlayerId,turn:Turn)->TurnReport {
         // A finished run is immutable; rejected requests after its end are no part of it.
         if self.ended.is_some() {return self.apply_turn(id,turn);}
         let gate=crate::instrumentation::action_gate(self,id,&turn.action);

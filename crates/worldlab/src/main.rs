@@ -429,6 +429,31 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
 #[derive(Clone, Serialize, Deserialize)]
 struct BatchRow { seed:u64, metrics:Metrics, patterns:Vec<String>, elapsed_micros:u64, final_hash:String, invariant_error:Option<String>, peak_state_bytes:u64 }
 
+/// Wall-clock time the tool spent in each stage of a run. These are tool timings for the
+/// run's profile: they never enter simulation state, decisions or the world hash.
+#[derive(Clone, Copy, Default)]
+#[cfg_attr(not(feature="allocation-audit"),allow(dead_code))]
+struct Stages {
+    load: std::time::Duration,
+    setup: std::time::Duration,
+    simulation: std::time::Duration,
+    validation: std::time::Duration,
+    snapshot_submit: std::time::Duration,
+    weekly: std::time::Duration,
+    tuning: std::time::Duration,
+    recognise: std::time::Duration,
+    save_final: std::time::Duration,
+    history_render: std::time::Duration,
+}
+/// Runs `operation` and adds its wall time to `slot`.
+fn timed<R>(slot:&mut std::time::Duration,operation:impl FnOnce()->R)->R {
+    #[allow(clippy::disallowed_types)]
+    let start=Instant::now();
+    let result=operation();
+    *slot+=start.elapsed();
+    result
+}
+
 struct MeasuredRun {
     world: World,
     /// What the story program recognised in the finished run.
@@ -438,6 +463,7 @@ struct MeasuredRun {
     recognition_micros: u64,
     peak_state: PeakState,
     day100_ns_per_decision: Option<u64>,
+    stages: Stages,
     #[cfg(feature="allocation-audit")]
     allocations: a2_allocation_audit::RunCounts,
 }
@@ -755,7 +781,11 @@ fn run(options:&RunOptions)->Result<MeasuredRun> {
     run_with_progress(options,false)
 }
 fn run_with_progress(options:&RunOptions,progress:bool)->Result<MeasuredRun> {
-    let release=load_input(options)?;run_with_release_progress(options,&release,progress)
+    let mut load=std::time::Duration::ZERO;
+    let release=timed(&mut load,||load_input(options))?;
+    let mut run=run_with_release_progress(options,&release,progress)?;
+    run.stages.load=load;
+    Ok(run)
 }
 /// What a story pack recognises in a world as it stands, and how many microseconds finding it took.
 fn recognise(story:&a2_story::StoryPack,world:&World)->Result<(stories::Recognised,u64)> {
@@ -773,11 +803,14 @@ fn run_with_content_progress(options:&RunOptions,content:&Arc<Content>,battle:&B
 fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRelease,progress:bool)->Result<MeasuredRun> {
     let packs=release.packs();let content=packs.content();let story=packs.story();
     let battle=packs.battle();
-    let simulate=|| -> Result<(World,stories::Recognised,u64,u64,PeakState,Option<u64>)> {
+    let simulate=|| -> Result<(World,stories::Recognised,u64,u64,PeakState,Option<u64>,Stages)> {
+    let mut stages=Stages::default();
+    let setup_started=Instant::now();
     let mut world=World::new_shared(Arc::clone(content),Arc::clone(battle),options.seed).told_in(Arc::clone(packs.telling()));
     let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create_release(root,release,&world)?;weekly::Writer::resume(root,&world)})).transpose()?;
     let mut tuning=options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?;
     let mut checkpoints=storage::CheckpointWriter::default();
+    stages.setup=setup_started.elapsed();
     let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=PeakState::default();peak.sample(&world);let mut day100=None;
     for day in 1..=options.day_cap {
         #[allow(clippy::disallowed_types)]
@@ -786,31 +819,32 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
         if day==100 {let decisions=world.players.iter().map(|player|u64::from(player.cognition.decisions)).sum::<u64>()-before;if decisions>0 {day100=Some(u64::try_from(duration.as_nanos()/u128::from(decisions))?);}}
         // Saved runs validate before reporting a completed day or publishing a checkpoint.
         // A due checkpoint validates the same state itself.
-        if options.output.is_some()&&!storage::daily_snapshot_due(day,&world) {unmeasured(||world.validate_invariants().map_err(|error|format!("day {day}: {error}")))?;}
+        if options.output.is_some()&&!storage::daily_snapshot_due(day,&world) {timed(&mut stages.validation,||unmeasured(||world.validate_invariants().map_err(|error|format!("day {day}: {error}"))))?;}
         peak.sample(&world);
-        if storage::daily_snapshot_due(day,&world) {if let Some(root)=&options.output {unmeasured(|| checkpoints.submit(&root.join(format!("snapshots/d{day:03}.bin")),&mut world).map_err(|error|format!("day {day}: {error}")))?;}}
-        if let Some(weekly)=&mut weekly {unmeasured(|| weekly.sample_if_due(&world))?;}
-        if let Some(tuning)=&mut tuning {unmeasured(|| tuning.sample(&mut world))?;}
+        if storage::daily_snapshot_due(day,&world) {if let Some(root)=&options.output {timed(&mut stages.snapshot_submit,||unmeasured(|| checkpoints.submit(&root.join(format!("snapshots/d{day:03}.bin")),&mut world).map_err(|error|format!("day {day}: {error}"))))?;}}
+        if let Some(weekly)=&mut weekly {timed(&mut stages.weekly,||unmeasured(|| weekly.sample_if_due(&world)))?;}
+        if let Some(tuning)=&mut tuning {timed(&mut stages.tuning,||unmeasured(|| tuning.sample(&mut world)))?;}
         if progress {unmeasured(|| eprintln!("Day {day}/{}{}",options.day_cap,if world.ended.is_some() {" — simulation ended"} else {" complete"}));}
         if world.ended.is_some() {break;}
     }
-    unmeasured(|| checkpoints.finish())?;
+    timed(&mut stages.snapshot_submit,||unmeasured(|| checkpoints.finish()))?;
     world.finish_stalled();peak.sample(&world);
-    if let Some(tuning)=tuning {unmeasured(|| tuning.finish(&mut world))?;}
+    if let Some(tuning)=tuning {timed(&mut stages.tuning,||unmeasured(|| tuning.finish(&mut world)))?;}
+    stages.simulation=elapsed;
     let elapsed=u64::try_from(elapsed.as_micros())?;
     // Reading the finished chronicle for stories is no part of the simulation's time, and is timed apart from it.
-    let (recognised,recognition)=unmeasured(|| recognise(story,&world))?;
-    if let Some(root)=&options.output {unmeasured(|| save_final(root,content,story,&recognised,options.profile.as_deref(),options.day_cap,elapsed,peak.bytes,weekly.as_mut().expect("saved runs collect weekly state"),&mut world))?;}
+    let (recognised,recognition)=timed(&mut stages.recognise,||unmeasured(|| recognise(story,&world)))?;
+    if let Some(root)=&options.output {timed(&mut stages.save_final,||unmeasured(|| save_final(root,content,story,&recognised,options.profile.as_deref(),options.day_cap,elapsed,peak.bytes,weekly.as_mut().expect("saved runs collect weekly state"),&mut world)))?;}
     // Persistence allocations stay outside the runtime audit when their owner is released too.
     unmeasured(||drop(weekly));
-    Ok((world,recognised,elapsed,recognition,peak,day100))
+    Ok((world,recognised,elapsed,recognition,peak,day100,stages))
     };
     #[cfg(feature="allocation-audit")]
     let (result,allocations)=a2_allocation_audit::measure_run(simulate);
     #[cfg(not(feature="allocation-audit"))]
     let result=simulate();
-    let (world,recognised,elapsed_micros,recognition_micros,peak_state,day100_ns_per_decision)=result?;
-    Ok(MeasuredRun {world,recognised,elapsed_micros,recognition_micros,peak_state,day100_ns_per_decision,#[cfg(feature="allocation-audit")] allocations})
+    let (world,recognised,elapsed_micros,recognition_micros,peak_state,day100_ns_per_decision,stages)=result?;
+    Ok(MeasuredRun {world,recognised,elapsed_micros,recognition_micros,peak_state,day100_ns_per_decision,stages,#[cfg(feature="allocation-audit")] allocations})
 }
 /// The most state a player may account for at a run's sampled peak, chronicle apart.
 /// A world keeps every commitment, message and story match of its run, so the bound
@@ -878,23 +912,31 @@ fn write_history(saved:&SavedRun,path:&Path)->Result<()> {
 }
 fn run_world_with_progress(options:&RunOptions,progress:bool)->Result<PathBuf> {
     let root=options.output.as_ref().ok_or("world requires -o RUN_DIR to preserve the run behind its history")?;
+    #[allow(clippy::disallowed_types)]
+    let started=Instant::now();
     let measured=run_with_progress(options,progress)?;
     #[cfg(feature="allocation-audit")]
-    phase_profile(root,&measured.allocations,measured.elapsed_micros)?;
+    let (allocations,simulation_micros)=(measured.allocations,measured.elapsed_micros);
+    let mut stages=measured.stages;
     drop(measured);
     // Recorded causes and reasons are enough to read a history. Replaying the world
     // for alternative choice scores is expensive and belongs to `history` and keep-decisions.
-    let saved=storage::load(root)?;
-    let path=root.join("history.html");write_history(&saved,&path)?;Ok(path)
+    let path=root.join("history.html");
+    timed(&mut stages.history_render,||->Result<()> {let saved=storage::load(root)?;write_history(&saved,&path)})?;
+    #[cfg(feature="allocation-audit")]
+    phase_profile(root,&allocations,simulation_micros,&stages,started.elapsed())?;
+    #[cfg(not(feature="allocation-audit"))]
+    let _=started;
+    Ok(path)
 }
 /// Writes where the simulation's time went, from the audit's phase clocks, to the run's
 /// `profile-phases.txt`. The
 /// clocks carry the instrumentation's own cost, so the shares rank phases; the milliseconds
 /// are not the release speed.
 #[cfg(feature="allocation-audit")]
-fn phase_profile(root:&Path,counts:&a2_allocation_audit::RunCounts,simulation_micros:u64)->Result<()> {
+fn phase_profile(root:&Path,counts:&a2_allocation_audit::RunCounts,simulation_micros:u64,stages:&Stages,wall:std::time::Duration)->Result<()> {
     use std::fmt::Write as _;
-    let phases=[("view",counts.views),("review",counts.reviews),("offers",counts.offers),("decision",counts.decisions),("fight",counts.fights)];
+    let phases=[("view",counts.views),("review",counts.reviews),("offers",counts.offers),("decision",counts.decisions),("fight",counts.fights),("apply",counts.applies),("event",counts.events),("day start",counts.day_starts)];
     let simulation=u128::from(simulation_micros)*1_000;
     let in_phases:u128=phases.iter().map(|(_,phase)|u128::from(phase.exclusive_nanos)).sum();
     // Phase clocks only run inside the simulation's timed span, so more phase time than that means a clock leaked.
@@ -908,6 +950,18 @@ fn phase_profile(root:&Path,counts:&a2_allocation_audit::RunCounts,simulation_mi
     }
     writeln!(report,"{:<10}{:>12}{:>12}{:>9}{:>12}","other","-",millis(other),share(other,simulation),"-")?;
     writeln!(report,"Measured run: {} allocation requests, {} requested bytes (world setup and state accounting included)",counts.total.allocation_requests(),counts.total.requested_bytes)?;
+    // Wall-clock stages of the whole command, measured by the tool around existing steps. They
+    // include the instrumentation's cost where the audit is counting, and `unaccounted` is whatever
+    // no stage covers (final checkpoint drain excepted, which counts as snapshot submit).
+    let wall=wall.as_nanos();
+    let rows=[("content/release load",stages.load),("world and writer setup",stages.setup),("simulation",stages.simulation),("per-day validation",stages.validation),("snapshot submit",stages.snapshot_submit),("weekly sampling",stages.weekly),("tuning sampling",stages.tuning),("recognise",stages.recognise),("save_final",stages.save_final),("history load and render",stages.history_render)];
+    let covered:u128=rows.iter().map(|(_,span)|span.as_nanos()).sum();
+    let unaccounted=wall.checked_sub(covered).ok_or("stage clocks exceed the command's wall time")?;
+    writeln!(report)?;
+    writeln!(report,"Wall time {} ms; stages of the command, shares of the wall time",millis(wall))?;
+    writeln!(report,"{:<26}{:>12}{:>9}","stage","ms","share")?;
+    for (name,span) in rows {writeln!(report,"{:<26}{:>12}{:>9}",name,millis(span.as_nanos()),share(span.as_nanos(),wall))?;}
+    writeln!(report,"{:<26}{:>12}{:>9}","unaccounted",millis(unaccounted),share(unaccounted,wall))?;
     fs::write(root.join("profile-phases.txt"),report)?;
     Ok(())
 }
