@@ -1257,9 +1257,14 @@ def cmd_pins(args):
     page, label = page_for(args, baseline=args.baseline)
     html = Path(page).read_text(encoding="utf8")
     mocks = capture_mocks(spec, work("mock-shots"), args.jobs or default_jobs())
+    # A pin must also exist in the page being worked on: the redesigned page keeps fewer sheets.
+    current = Path(args.current) if args.current else work() / f"page-{label}.html"
+    kept = set(re.findall(r'<template data-sheet="([^"]+)"', current.read_text(encoding="utf8"))) if current.exists() and not args.baseline_only else None
     sheets, raw = {}, {}
     for m in re.finditer(r'<template data-sheet="([^"]+)"([^>]*)>(.*?)</template>', html, re.S):
         key, attrs, body = m.groups()
+        if kept is not None and key not in kept:
+            continue
         raw.setdefault(key, body)
         kind = re.search(r'data-kind="([^"]*)"', attrs)
         title = re.search(r'data-title="([^"]*)"', attrs)
@@ -1739,6 +1744,8 @@ def main():
 
     p = runflags(add("pins", cmd_pins, help="pin each mocked sheet to its mock's subject on the page"))
     p.add_argument("--baseline", action="store_true", help="the pristine binary's page")
+    p.add_argument("--current", help="page whose sheets a pin must also exist in (default .work/vis/page-<run>.html)")
+    p.add_argument("--baseline-only", action="store_true", help="pin from the pristine page alone")
     p = add("mocks", cmd_mocks, help="re-shoot every mock and compare with its committed PNG")
     p.add_argument("--jobs", type=int, default=0)
     p.add_argument("--force", action="store_true", help="ignore cached shots")

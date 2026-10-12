@@ -178,24 +178,24 @@
   {
    "name": "sheet-expedition-busiest",
    "kind": "expedition",
-   "address": "#world/x8298",
-   "key": "x8298",
+   "address": "#world/x7884",
+   "key": "x7884",
    "in_30d_run": false,
    "mock_html": "experiments/visual/after/sheet-expedition-busiest.html",
    "mock_png": "experiments/visual/after/sheet-expedition-busiest.png",
    "mock_height": 797,
-   "baseline_real_height": 2119,
-   "baseline_odiff_percent": 68.64,
-   "budget_odiff_percent": 68.64,
-   "subject": "Daiki Ikeda alone to Illfang's Chamber",
+   "baseline_real_height": 1955,
+   "baseline_odiff_percent": 61.26,
+   "budget_odiff_percent": 61.26,
+   "subject": "Raid on Asterius The Taurus King",
    "subject_match": {
-    "names": 0.52,
-    "numbers": 0.31
+    "names": 0.38,
+    "numbers": 0.25
    },
    "size_proxy": {
     "unit": "entries (rows plus 'and N more')",
     "mock": 11,
-    "subject": 16,
+    "subject": 9,
     "comparable": true
    }
   },
