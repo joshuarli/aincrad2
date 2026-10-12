@@ -376,3 +376,26 @@ fn a_boss_pattern_known_to_someone_the_holder_has_no_relationship_with_is_unknow
     assert!(world.players[holder.index()].relations.iter().all(|tie|tie.to!=stranger),"the holder has no relationship with them");
     assert_blind(world,holder,3,|world|{let known=hold(1,world);world.learn(stranger,known);});
 }
+
+/// A journal entry shows its reader the reasons of the events they are first of. A reason that
+/// points at another event is a pointer into the record: it may name only an event the reader
+/// knows of, or the number alone shows how much happened elsewhere.
+#[test]
+fn a_journal_reason_cites_only_events_its_reader_knows() {
+    let mut world=town_world();
+    world.run_until(a2_base::SimTime(0).plus_minutes(a2_base::time::MINUTES_PER_DAY*6));
+    // The record holds causal pointers to events their readers are not party to, so the check has something to refuse.
+    let pointed:usize=world.chronicle.iter().map(|event|event.reasons.iter().filter(|reason|matches!(&reason.reference,a2_protocol::ReasonRef::Event(cause) if event.actors.first().is_some_and(|reader|!world.event_known(&world.chronicle[cause.index()],*reader)))).count()).sum();
+    assert!(pointed>0,"the run recorded no reason that cites an event its reader does not know");
+    let mut unknown=Vec::new();
+    for person in world.players.iter().map(|person|person.id) {
+        for entry in world.journal(person) {
+            for reason in &entry.reasons {
+                if let a2_protocol::ReasonRef::Event(event)=&reason.reference {
+                    if !world.event_known(&world.chronicle[event.index()],person) {unknown.push((person,entry.event,*event));}
+                }
+            }
+        }
+    }
+    assert!(unknown.is_empty(),"journal reasons cite events their reader does not know of: {unknown:?}");
+}
