@@ -21,6 +21,15 @@ use super::{grouped,proper_name};
 const PER_NOTE:usize=3;
 /// How many of what happened on an outing its sheet tells: the ones that weighed most.
 const HAPPENED:usize=5;
+/// What a fight weighs against the events of the chronicle, whose kinds weigh from one to a thousand: the
+/// events that say what it did to people count for more than that it was fought.
+const FIGHT_WEIGHT:u16=450;
+/// What a thing changing hands adds to its event: a prize taken is more to read than a fact learned.
+const ITEM_WEIGHT:u16=100;
+/// How far back an outing's sole member is looked at for what led to it, and how many of those lines are told.
+const PRIOR_DAYS:u32=14;
+const PRIOR_ROWS:usize=2;
+const PRIOR_FROM:u16=0;
 /// How long after an outing ends what happened to its people is still told as its aftermath.
 const AFTERMATH_MINUTES:u32=1440;
 pub(super) const TITLE:&str="Notable expeditions";
@@ -172,7 +181,7 @@ impl<'a> Ctx<'a> {
                     if won>0 {came.push(col(i64::from(won)));}
                     // A fight the run kept ends in what opens it.
                     let kept=saved.world.fights.binary_search_by_key(&fight,|kept|kept.id).is_ok();
-                    (self.say_plain("expedition-log-fought",&[("{met}",met),("{place}",self.mention(Ref::Location(place))),("{how}",how),("{came}",came.join(", "))]),kept.then(||self.mention(Ref::Fight(fight))),u16::MAX)
+                    (self.say_plain("expedition-log-fought",&[("{met}",met),("{place}",self.mention(Ref::Location(place))),("{how}",how),("{came}",came.join(", "))]),kept.then(||self.mention(Ref::Fight(fight))),FIGHT_WEIGHT)
                 },
                 // An arrival is told of whoever arrived: all of them, unless the group had parted.
                 Line::Event {mark:mark @ (Mark::Came|Mark::Reached),event,..}=>{
@@ -180,12 +189,15 @@ impl<'a> Ctx<'a> {
                     let came=match (content.locations[event.location.index()].safe,who.is_some()) {(true,false)=>"expedition-arrive-home",(true,true)=>"expedition-arrive-home-who",(false,false)=>"expedition-arrive",(false,true)=>"expedition-arrive-who"};
                     (self.say_plain(came,&[("{who}",who.unwrap_or_default()),("{place}",self.mention(Ref::Location(event.location))),("{note}",if mark==Mark::Reached {self.say_plain("expedition-arrive-first",&[])} else {String::new()})]),None,1)
                 },
-                Line::Event {event,..}=>(self.told_event(event),None,content.chronicle_kinds[event.kind.index()].significance.max(2)),
+                Line::Event {event,..}=>(self.told_event(event),None,content.chronicle_kinds[event.kind.index()].significance.max(2).saturating_add(if event.item.is_some() {ITEM_WEIGHT} else {0})),
             };
             let this=match *line {Line::Event {mark,time,..}=>Some((time,mark)),Line::Fight {..}=>None};
             // Each death is its own line: a count after one name would hide who else died.
             if this.is_some_and(|(_,mark)|mark!=Mark::Death)&&this==last {
-                beats.last_mut().expect("a run has a first beat").1+=1;
+                // What happened to several at once weighs less than what happened to one.
+                let last=beats.last_mut().expect("a run has a first beat");
+                last.1+=1;
+                if last.1==2 {last.0.weight/=2;}
             } else {
                 beats.push((Beat {time:line.time(),told,fight,weight},1));
             }
@@ -246,7 +258,8 @@ impl<'a> Ctx<'a> {
             context! {name=>html(self.mention(Ref::Player(member.player))),share=>i64::from(stress)*10,said=>format!("{stress} of 100")}
         }).collect();
         // A gauge that is empty for everyone says nothing.
-        let nerve=if nerve.iter().all(|row|row.get_attr("share").is_ok_and(|share|share.as_i64()==Some(0))) {Vec::new()} else {nerve};
+        let solo=went.len()<=1;
+        let nerve=if solo||nerve.iter().all(|row|row.get_attr("share").is_ok_and(|share|share.as_i64()==Some(0))) {Vec::new()} else {nerve};
         // Both columns stand side by side only when there are two lists to put in them.
         let people_lead=if expedition.raid().is_some() {"Who answered the call"} else {"Who went"};
         let (people_at,nerve_at)=if went.len()>1&&!nerve.is_empty() {(Some(Column::Left),Some(Column::Right))} else {(None,None)};
@@ -266,12 +279,40 @@ impl<'a> Ctx<'a> {
         for event in self.after_the_outing(expedition) {
             beats.push(Beat {time:event.time,told:self.told_event(event),fight:None,weight:content.chronicle_kinds[event.kind.index()].significance.max(2)});
         }
-        beats.sort_by_key(|beat|(std::cmp::Reverse(beat.weight),beat.time));
-        beats.truncate(HAPPENED);
-        beats.sort_by_key(|beat|beat.time);
-        if !beats.is_empty() {
-            let rows:Vec<Value>=beats.into_iter().map(|beat|context! {told=>html(beat.told),fight=>beat.fight.map(html),when=>self.when_on(beat.time,expedition.started)}).collect();
-            sheet=sheet.section("happened","What happened",None,self.assets.render("expedition-sheet.html",context! {view=>"happened",rows}));
+        if solo {
+            // One who went alone is told by how it came to this: what weighed on them in the days before, then the outing's own end.
+            let left:Vec<String>=expedition.lost.iter().take(2).filter_map(|dead|self.run().cards.get(dead)).flat_map(|card|[card.cost.clone(),card.mourned.clone().or_else(||card.grief.clone())]).flatten().map(|line|super::rich(self,&line)).collect();
+            if !left.is_empty() {
+                let rows:Vec<Value>=left.into_iter().map(|told|context! {told=>html(told)}).collect();
+                sheet=sheet.section_in(Column::Left,"left","Who they left",None,self.assets.render("expedition-sheet.html",context! {view=>"left",rows}));
+            }
+            let from=SimTime(expedition.started.0.saturating_sub(PRIOR_DAYS*1440));
+            let begin=world.chronicle.partition_point(|event|event.time<from);
+            let mut prior:Vec<&a2_sim::state::ChronicleEvent>=world.chronicle[begin..].iter().take_while(|event|event.time<expedition.started)
+                .filter(|event|event.expedition.is_none()&&event.actors.first()==Some(&expedition.leader)&&!event.actors.is_empty()).collect();
+            prior.retain(|event|content.chronicle_kinds[event.kind.index()].significance>=PRIOR_FROM);
+            prior.sort_by_key(|event|(std::cmp::Reverse(content.chronicle_kinds[event.kind.index()].significance),event.id));
+            // One of each kind: two of a kind say what one does.
+            let mut kinds=Vec::new();
+            prior.retain(|event|{let new=!kinds.contains(&event.kind);kinds.push(event.kind);new});
+            prior.truncate(PRIOR_ROWS);
+            let mut came:Vec<Beat>=prior.into_iter().map(|event|Beat {time:event.time,told:self.told_event(event),fight:None,weight:u16::MAX}).collect();
+            beats.sort_by_key(|beat|(std::cmp::Reverse(beat.weight),beat.time));
+            beats.truncate(HAPPENED-came.len());
+            came.extend(beats);
+            came.sort_by_key(|beat|beat.time);
+            let rows:Vec<Value>=came.into_iter().map(|beat|context! {told=>html(beat.told),fight=>beat.fight.map(html),when=>format!("Day {} ·",beat.time.day())}).collect();
+            if !rows.is_empty() {
+                sheet=sheet.section_in(Column::Right,"came","How it came to this",None,self.assets.render("expedition-sheet.html",context! {view=>"came",rows}));
+            }
+        } else {
+            beats.sort_by_key(|beat|(std::cmp::Reverse(beat.weight),beat.time));
+            beats.truncate(HAPPENED);
+            beats.sort_by_key(|beat|beat.time);
+            if !beats.is_empty() {
+                let rows:Vec<Value>=beats.into_iter().map(|beat|context! {told=>html(beat.told),fight=>beat.fight.map(html),when=>self.when_on(beat.time,expedition.started)}).collect();
+                sheet=sheet.section("happened","What happened",None,self.assets.render("expedition-sheet.html",context! {view=>"happened",rows}));
+            }
         }
         let body=sheet.html(self.assets);
         let eyebrow=self.say_plain(match expedition.company {Band::Raid {..}=>"expedition-eyebrow-raid",Band::Party(_)=>"expedition-eyebrow-party",Band::Alone=>"expedition-eyebrow-alone"},&[("{day}",expedition.started.day().to_string())]);
