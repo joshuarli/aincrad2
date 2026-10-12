@@ -103,6 +103,8 @@ pub(super) struct KarmaMove {pub time:SimTime,pub event:EventId,pub kind:Chronic
 /// `deed_events` are the chronicle events that made someone the subject of a deed, in order.
 struct PersonRenown {karma_moves:Vec<KarmaMove>,heard_deeds:BTreeMap<u32,(i64,DeedKindId)>,deed_events:Vec<(SimTime,DeedKindId,EventId)>}
 pub(super) struct RenownIndex {people:Vec<PersonRenown>,
+    /// Each person's karma as the world reckoned it, day by day from the first to the last of the run.
+    karma:Vec<KarmaLedger>,
     /// Each person's place among everyone by fame, the first being 1; people with equal fame stand in ascending ID order.
     fame_place:Vec<usize>}
 
@@ -162,7 +164,8 @@ impl RenownIndex {
         order.sort_by_key(|id|(std::cmp::Reverse(ctx.fame_now(*id)),*id));
         let mut fame_place=vec![0;world.players.len()];
         for (at,id) in order.into_iter().enumerate() {fame_place[id.index()]=at+1;}
-        Self {people,fame_place}
+        let karma=karma_ledgers(ctx,&people);
+        Self {people,karma,fame_place}
     }
 }
 
@@ -212,28 +215,11 @@ impl Ctx<'_> {
         let (_,deed)=person.heard_deeds.get(&day)?;
         person.deed_events.iter().rev().find(|(time,kind,_)|kind==deed&&time.day()<=day).map(|(_,_,event)|*event)
     }
-    /// Their hidden karma through the days up to `until`, as the world reckoned it: each judgment
-    /// adds to it within the limits, and each new day settles it toward zero.
+    /// Their hidden karma through the days up to `until`, as the world reckoned it: each judgment, killing and
+    /// righteous duel moves it within the limits, and each new day settles it toward zero.
     pub(super) fn karma_course(&self,id:PlayerId,until:SimTime)->Vec<(SimTime,i16)> {
-        let rules=&self.saved.content.renown;let ceiling=i32::from(self.saved.world.players[id.index()].renown.ceiling);
-        let (limit,settle)=(i32::from(rules.karma_limit),i32::from(rules.karma_settle));
-        let mut karma=0_i32;let mut day=0;let mut points=vec![(SimTime(0),0_i16)];
-        let settle_to=|karma:&mut i32,day:&mut u32,points:&mut Vec<(SimTime,i16)>,to:u32| {
-            while *day<to {
-                // Nothing settles from zero, and nothing at all where the pack settles nothing.
-                if *karma==0||settle==0 {*day=to;break;}
-                *day+=1;
-                *karma=(*karma-karma.signum()*karma.abs().min(settle)).min(ceiling);
-                points.push((super::timeline::day_start(*day),i16::try_from(*karma).expect("karma fits")));
-            }
-        };
-        for judged in self.renown_index().people[id.index()].karma_moves.iter().take_while(|judged|judged.time<=until) {
-            settle_to(&mut karma,&mut day,&mut points,judged.time.day());
-            karma=(karma+i32::from(judged.amount)).clamp(-limit,ceiling);
-            points.push((judged.time,i16::try_from(karma).expect("karma fits")));
-        }
-        settle_to(&mut karma,&mut day,&mut points,until.day());
-        points
+        let points=&self.renown_index().karma[id.index()].points;
+        points[..points.partition_point(|(time,_)|*time<=until)].to_vec()
     }
     /// The judgments of someone's karma that moved it most within `until`: what it was, when, and by how much.
     pub(super) fn karma_judgments(&self,id:PlayerId,until:SimTime)->Vec<&KarmaMove> {
@@ -244,4 +230,171 @@ impl Ctx<'_> {
 /// The days of a fame series up to and including the one `end` falls in.
 pub(super) fn fame_until(series:&[a2_sim::state::FameDay],end:SimTime)->&[a2_sim::state::FameDay] {
     &series[..series.partition_point(|sample|sample.day<=end.day())]
+}
+
+/// One person's karma through the run: a point wherever it changed, as the world reckoned it.
+struct KarmaLedger {points:Vec<(SimTime,i16)>}
+
+/// What the chronicle and the saved fights say happened to karma, in the order the world did it.
+enum KarmaOp {
+    Judged {person:PlayerId,time:SimTime,amount:i16},
+    Marked {person:PlayerId,red:bool},
+    Penance {person:PlayerId},
+    /// A fallen posting clears the mark only if no blow of theirs stood against it, which the chronicle does not say.
+    PostingFell {person:PlayerId},
+    /// The winner of a duel is credited with righteousness if the loser stood marked or beneath the kill ceiling,
+    /// and pays the killing cost if the loser died of it.
+    DuelWon {winner:PlayerId,loser:PlayerId,time:SimTime,killed:Option<Unseen>},
+    Killed {killer:PlayerId,time:SimTime,unseen:Unseen},
+    /// A duel's loser who died of the winner's wound some time after, costed at the death.
+    DuelDied {killer:PlayerId,victim:PlayerId,time:SimTime,unseen:Unseen},
+}
+/// Whether nobody but the two of them saw a killing.
+#[derive(Clone,Copy)]
+enum Unseen {Yes,No,Unsaid}
+
+#[derive(Clone,Copy,PartialEq)]
+enum MarkHeld {Clear,Orange,OrangeMaybeCleared,Red}
+
+struct Walk {karma:i32,ceiling:i32,day:u32,mark:MarkHeld,points:Vec<(SimTime,i16)>,exact:bool}
+
+/// Replays the world's karma for everyone at once: a duel's righteousness depends on the loser's karma and mark at
+/// that moment, so no one's course can be read alone.
+fn karma_ledgers(ctx:&Ctx,people:&[PersonRenown])->Vec<KarmaLedger> {
+    let (world,content)=(&ctx.saved.world,&ctx.saved.content);
+    let kind=|name:&str|content.chronicle_kinds.iter().position(|def|def.name==name).map(|at|ChronicleKindId(u16::try_from(at).expect("kinds fit")));
+    let (killed_player,duel,death,marked,penance,fell)=(kind("killed-player"),kind("duel"),kind("death"),kind("marked"),kind("penance-done"),kind("posting-fell"));
+    let player_cause_base=content.monsters.len()+content.bosses.len()+4;
+    let (bled_out,infected,fought)=(kind("bled-out"),kind("died-of-infection"),kind("fight-fought"));
+    // A killing nobody but the two of them saw: of those who watched the first blow, only the killer and the victim were
+    // among those about when the victim died. A death some time after the blow has its own company, which the chronicle
+    // keeps as the people of the fight it came in or the count of those by a bleeding death.
+    let unseen_at=|origin:&a2_sim::violence::ViolenceRecord,pair:[PlayerId;2],death:Option<EventId>|->Unseen {
+        let bystanders=||origin.witnesses.iter().copied().filter(|witness|!pair.contains(witness));
+        if bystanders().next().is_none() {return Unseen::Yes;}
+        let Some(death)=death else {return Unseen::No;};
+        let death=&world.chronicle[death.index()];
+        let mut about:Option<Vec<PlayerId>>=None;
+        for cited in death.reasons.iter().filter_map(|reason|match &reason.reference {a2_protocol::ReasonRef::Event(id)=>Some(&world.chronicle[id.index()]),_=>None}) {
+            if Some(cited.kind)==bled_out||Some(cited.kind)==infected {if cited.value==0 {about=Some(Vec::new());}}
+            else if Some(cited.kind)==fought&&death.actors.first().is_some_and(|victim|cited.actors.contains(victim)) {
+                // Two people's fight keeps its onlookers in its own record, written once the fight is over.
+                let record=world.violence.fights.iter().find(|fight|fight.time==death.time&&fight.event>death.id&&death.actors.first().is_some_and(|victim|fight.pair.contains(victim)));
+                about=Some(record.map_or_else(||cited.actors.clone(),|fight|fight.witnesses.clone()));
+            }
+        }
+        match about {Some(about) if bystanders().all(|witness|!about.contains(&witness))=>Unseen::Yes,Some(_)=>Unseen::No,None=>Unseen::Unsaid}
+    };
+    let fight_of=|event:EventId|world.violence.fights.iter().find(|fight|fight.event==event);
+    let mut ops:Vec<(EventId,KarmaOp)>=Vec::new();
+    for (person,state) in people.iter().enumerate() {
+        for judged in &state.karma_moves {ops.push((judged.event,KarmaOp::Judged {person:PlayerId(u32::try_from(person).expect("people fit")),time:judged.time,amount:judged.amount}));}
+    }
+    // A death by a player's hand is costed at the killing event when the chronicle holds one, at the duel when the
+    // loser fell in it, and otherwise at the death itself.
+    let mut costed:BTreeSet<PlayerId>=BTreeSet::new();
+    for event in &world.chronicle {
+        let at=Some(event.kind);
+        if at==marked {if let Some(&person)=event.actors.first() {ops.push((event.id,KarmaOp::Marked {person,red:event.value==2}));}}
+        else if at==penance {if let Some(&person)=event.actors.first() {ops.push((event.id,KarmaOp::Penance {person}));}}
+        else if at==fell {if let Some(&person)=event.actors.first() {ops.push((event.id,KarmaOp::PostingFell {person}));}}
+        else if at==killed_player&&let [killer,victim,..]=event.actors[..] {
+            let death_event=match world.players[victim.index()].life {a2_sim::state::Life::Dead {event,..}=>Some(event),_=>None};
+            let cited:Vec<EventId>=event.reasons.iter().filter_map(|reason|match &reason.reference {a2_protocol::ReasonRef::Event(id)=>Some(*id),_=>None}).collect();
+            let delayed=death_event.is_some_and(|death|cited.contains(&death));
+            let origin=cited.iter().find_map(|id|fight_of(*id).filter(|fight|fight.pair.contains(&killer)&&fight.pair.contains(&victim)));
+            let unseen=origin.map_or(Unseen::Unsaid,|fight|unseen_at(fight,[killer,victim],death_event.filter(|_|delayed)));
+            if delayed {costed.insert(victim);}
+            ops.push((event.id,KarmaOp::Killed {killer,time:event.time,unseen}));
+        } else if at==duel&&let Some(fight)=fight_of(event.id)&&let Some(winner)=fight.winner {
+            let loser=fight.pair.iter().copied().find(|person|*person!=winner).expect("a duel has a loser");
+            let slot=usize::from(loser!=fight.pair[0]);
+            let direct=fight.dead[slot]&&fight.killers[slot]==Some(winner);
+            let unseen=unseen_at(fight,fight.pair,None);
+            if direct {costed.insert(loser);}
+            ops.push((event.id,KarmaOp::DuelWon {winner,loser,time:event.time,killed:direct.then_some(unseen)}));
+        }
+    }
+    // A player killed some time after the blow: by a monster, or by a wound bled out. A duel's wound has no killing
+    // event of its own, so its cost is found at the death, which names the winner whose wound it was.
+    for event in &world.chronicle {
+        if Some(event.kind)!=death {continue;}
+        let Some(&victim)=event.actors.first() else {continue;};
+        if costed.contains(&victim) {continue;}
+        let player_cause=usize::try_from(event.value).ok().and_then(|raw|raw.checked_sub(player_cause_base));
+        let last_fight=world.violence.fights.iter().rev().find(|fight|fight.time<=event.time&&fight.pair.contains(&victim));
+        let Some(fight)=last_fight else {continue;};
+        let a2_sim::violence::ViolenceKind::Duel {..}=fight.kind else {continue;};
+        let Some(winner)=fight.winner.filter(|winner|*winner!=victim) else {continue;};
+        if player_cause==Some(winner.index()) {
+            ops.push((event.id,KarmaOp::DuelDied {killer:winner,victim,time:event.time,unseen:unseen_at(fight,fight.pair,Some(event.id))}));
+        }
+    }
+    ops.sort_by_key(|(event,_)|*event);
+    let rules=&content.renown;let violence=&content.violence;
+    let (limit,settle)=(i32::from(rules.karma_limit),i32::from(rules.karma_settle));
+    let mut walks:Vec<Walk>=(0..world.players.len()).map(|_|Walk {karma:0,ceiling:limit,day:0,mark:MarkHeld::Clear,points:vec![(SimTime(0),0)],exact:true}).collect();
+    let settle_to=|walk:&mut Walk,to:u32| {
+        while walk.day<to {
+            if walk.karma==0||settle==0 {walk.day=to;break;}
+            walk.day+=1;
+            walk.karma=(walk.karma-walk.karma.signum()*walk.karma.abs().min(settle)).min(walk.ceiling);
+            walk.points.push((super::timeline::day_start(walk.day),i16::try_from(walk.karma).expect("karma fits")));
+        }
+    };
+    let righteous_of=|walks:&mut Vec<Walk>,person:PlayerId,time:SimTime,settle_to:&dyn Fn(&mut Walk,u32)|->Option<bool> {
+        settle_to(&mut walks[person.index()],time.day());
+        let held=&walks[person.index()];
+        let beneath=held.karma<i32::from(violence.kill_ceiling);
+        match held.mark {
+            MarkHeld::Red|MarkHeld::Orange=>Some(true),
+            MarkHeld::Clear if held.exact=>Some(beneath),
+            MarkHeld::OrangeMaybeCleared|MarkHeld::Clear=>(beneath&&held.exact).then_some(true),
+        }
+    };
+    let say=|walk:&mut Walk,time:SimTime| walk.points.push((time,i16::try_from(walk.karma).expect("karma fits")));
+    for (_,op) in ops {
+        match op {
+            KarmaOp::Judged {person,time,amount}=>{
+                let walk=&mut walks[person.index()];settle_to(walk,time.day());
+                walk.karma=(walk.karma+i32::from(amount)).clamp(-limit,walk.ceiling);say(walk,time);
+            },
+            KarmaOp::Marked {person,red}=>{
+                let walk=&mut walks[person.index()];
+                if walk.mark!=MarkHeld::Red {walk.mark=if red {MarkHeld::Red}else{MarkHeld::Orange};}
+            },
+            KarmaOp::Penance {person}=>{let walk=&mut walks[person.index()];if walk.mark!=MarkHeld::Red {walk.mark=MarkHeld::Clear;}},
+            KarmaOp::PostingFell {person}=>{let walk=&mut walks[person.index()];if walk.mark==MarkHeld::Orange {walk.mark=MarkHeld::OrangeMaybeCleared;}},
+            KarmaOp::DuelWon {winner,loser,time,killed}=>{
+                let righteous=righteous_of(&mut walks,loser,time,&settle_to);
+                let walk=&mut walks[winner.index()];settle_to(walk,time.day());
+                match righteous {
+                    Some(true)=>{walk.karma=(walk.karma+i32::from(violence.righteousness_karma)).min(walk.ceiling);say(walk,time);},
+                    Some(false)=>{},
+                    None=>walk.exact=false,
+                }
+                if let Some(unseen)=killed {costed_kill(walk,violence,limit,true,righteous,unseen,time,&say);}
+            },
+            KarmaOp::DuelDied {killer,victim,time,unseen}=>{
+                let righteous=righteous_of(&mut walks,victim,time,&settle_to);
+                let walk=&mut walks[killer.index()];settle_to(walk,time.day());
+                costed_kill(walk,violence,limit,true,righteous,unseen,time,&say);
+            },
+            KarmaOp::Killed {killer,time,unseen}=>{
+                let walk=&mut walks[killer.index()];settle_to(walk,time.day());
+                costed_kill(walk,violence,limit,false,Some(true),unseen,time,&say);
+            },
+        }
+    }
+    let end=world.time.day();
+    walks.into_iter().map(|mut walk|{settle_to(&mut walk,end);KarmaLedger {points:walk.points}}).collect()
+}
+
+/// A killer's karma after the killing: the ceiling lowered for good, the karma held beneath it, and the costs of a
+/// killing nobody saw and of a duel to the death that was not righteous.
+fn costed_kill(walk:&mut Walk,rules:&a2_content::ViolenceRules,limit:i32,duel:bool,righteous:Option<bool>,unseen:Unseen,time:SimTime,say:&dyn Fn(&mut Walk,SimTime)) {
+    walk.ceiling=walk.ceiling.min(i32::from(rules.kill_ceiling));walk.karma=walk.karma.min(walk.ceiling);
+    match unseen {Unseen::Yes=>walk.karma=(walk.karma+i32::from(rules.unseen_kill_karma)).max(-limit),Unseen::No=>{},Unseen::Unsaid=>walk.exact=false}
+    match righteous {Some(false) if duel=>walk.karma=(walk.karma+i32::from(rules.duel_kill_karma)).max(-limit),Some(_)=>{},None=>walk.exact=false}
+    say(walk,time);
 }
