@@ -263,7 +263,8 @@ before `saw` before `told`, `read`, `board`), and the first learning stands othe
 kept through later arrivals.
 
 **Bounds.** A person keeps at most `incident-limit` (`tuning`), and a kind may carry a `cap` of its
-own so that the commonest act (`kept-word`) cannot fill the store. Room is made before an arrival is
+own so that the commonest acts cannot fill the store (`kept-word` 12; `broke-word` 16, most of which
+are onlookers' copies of other people's letdowns). Room is made before an arrival is
 put in. The first to go is the lowest of confidence times the kind's `weight` times freshness
 (`floor(1000 / (days since it happened + 1))`), then the oldest learned, then the lowest (kind, doer,
 target, day); incidents whose target is the holder or a friend of the holder go only when nothing

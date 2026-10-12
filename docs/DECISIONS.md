@@ -851,3 +851,10 @@ as `withdrawn` the incidents they have on an accuser's word of the accused doing
 `admit-fabrication` does the same for its listener and is now also accepted when the listener holds such an
 incident from the speaker and no fact (no protocol change: the act still names the deed's fact).
 `PACK_FORMAT` 79; `ids.lock` regenerated (`refused-help` moves from 9 to 10).
+
+### D107 — `broke-word` has a cap of its own
+Deep-simulation campaign, 2026-10-12. Without one, `broke-word` filled about two thirds of every store (6,316 of
+9,428 incidents in a 20-day exercise world), mostly as onlookers' copies, since everyone standing by is taught
+the `broken-word` deed. It is capped at 16 a person, an authoring call and not a measured optimum; within the
+cap the store's own order applies, so a letdown of the holder or of a friend is the last to go. *Revisit:* with
+impressions built, whether an onlooker should hold another's broken promise at all.

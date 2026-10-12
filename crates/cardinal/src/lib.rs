@@ -1419,8 +1419,9 @@ mod tests {
         let kind=|name:&str|pack.incidents.iter().find(|incident|incident.name==name).unwrap();
         let deed=|name:&str|Some(pack.deeds.iter().find(|deed|deed.name==name).unwrap().id);
         assert_eq!((kind("stole").deed,kind("misled").deed,kind("kept-word").deed),(deed("thief"),None,deed("kept-word")));
-        // The commonest act counts least and alone has a cap of its own.
-        assert!(pack.incidents.iter().all(|incident|incident.cap.is_some()==(incident.name=="kept-word")));
+        // The commonest act counts least; it and the broken promise, which every onlooker holds, have caps of their own.
+        assert!(pack.incidents.iter().all(|incident|incident.cap.is_some()==matches!(incident.name.as_str(),"kept-word"|"broke-word")));
+        assert_eq!((kind("kept-word").cap,kind("broke-word").cap),(Some(12),Some(16)));
         assert_eq!(pack.incidents.iter().min_by_key(|incident|incident.weight).unwrap().name,"kept-word");
         // Another doer may be named only for the acts a person can be charged with at a Registry.
         let charged:Vec<_>=pack.incidents.iter().filter(|incident|incident.lie_allowed).map(|incident|incident.name.as_str()).collect();

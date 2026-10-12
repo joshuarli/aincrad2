@@ -15,7 +15,10 @@ pack "world"
 // true of the acts a person can be accused of at a Registry and of no other: a theft, an attack and
 // a killing can be laid at another's door, and nobody is slandered with a promise or a kindness.
 incident "stole" { deed "thief"; weight 700; lie-allowed #true; }
-incident "broke-word" { deed "broken-word"; weight 600; lie-allowed #false; }
+// A promise broken is seen by everyone standing by, so most of what a person holds of it is other
+// people's letdowns. The cap keeps those from crowding out the rest; within it, the ones done to the
+// holder or a friend are the last to go.
+incident "broke-word" { deed "broken-word"; weight 600; cap 16; lie-allowed #false; }
 // A kept promise is by far the commonest act between people, and the least worth keeping.
 incident "kept-word" { deed "kept-word"; weight 150; cap 12; lie-allowed #false; }
 incident "abandoned" { deed "abandoned-companions"; weight 900; lie-allowed #false; }
