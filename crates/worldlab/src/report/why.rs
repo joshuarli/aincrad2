@@ -345,7 +345,6 @@ impl<'a> Ctx<'a> {
         let saved=self.saved;let world=&saved.world;let player=&world.players[id.index()];
         let story=why::death_story(world,&saved.content,&self.decisions,id).expect("a death sheet is of someone who died");
         let name=self.label(Ref::Player(id));let place=self.mention(Ref::Location(story.place));
-        let _=&place;
         let lede=super::rich(self,&self.run().cards[&id].headline);
         // Said plainly: whether the death followed from something false, and whose word it was.
         let danger=&story.danger;

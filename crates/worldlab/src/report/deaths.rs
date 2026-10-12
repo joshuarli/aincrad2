@@ -29,6 +29,8 @@ pub(in crate::report) struct DeathCard {
     pub(in crate::report) change:Option<String>,
     /// The mourners in a few words, without a link, for a row that already links the death.
     pub(in crate::report) mourned:Option<String>,
+    /// How many mourned them, by the count the record keeps.
+    pub(in crate::report) mourners:usize,
     /// Every event of the death's own scene that the card tells.
     pub(in crate::report) told:Vec<EventId>,
 }
@@ -165,7 +167,7 @@ pub(in crate::report) fn card(saved:&SavedRun,death:&Death)->DeathCard {
     for (who,_) in death.took_the_room.iter().take(2) {changes.push(say(telling,"after-room",&[("{who}",ptok(*who))]));}
     for (who,_) in death.changed_course.iter().take(2) {changes.push(say(telling,"after-course",&[("{who}",ptok(*who))]));}
     let change=(!changes.is_empty()).then(||changes.join(" "));
-    DeathCard {headline,headline_events,why,decision,how,cost,cost_events,grief,change,mourned,told}
+    DeathCard {headline,headline_events,why,decision,how,cost,cost_events,grief,change,mourned,mourners:count,told}
 }
 
 /// Some tokens or names as a list in a sentence: "A", "A and B", "A, B and C".
