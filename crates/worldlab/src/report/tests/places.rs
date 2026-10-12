@@ -97,15 +97,16 @@ fn a_place_has_a_sheet_of_what_lives_there_and_who_hunted_and_died_there() {
                 match super::section_of(sheet,"hunters") {
                     Some(rest)=>{
                         assert!(sheet.contains(&format!("<dd>{}, by {}</dd>",grouped(u64::from(held.hunts)),super::super::works::plural(i64::try_from(held.hunters.len()).unwrap(),"person","people"))));
-                        assert_eq!(opened(rest),held.hunters.iter().take(5).map(|(player,_,_)|Ref::Player(*player).key()).collect::<Vec<_>>());
+                        // What is left out is one link to the floor's guide, not a row.
+                        assert_eq!(opened(rest).into_iter().filter(|key|*key!="directory-floor").collect::<Vec<_>>(),held.hunters.iter().take(5).map(|(player,_,_)|Ref::Player(*player).key()).collect::<Vec<_>>());
                         assert!(rest.contains(&format!("{} · {} won",super::super::works::plural(held.hunters[0].1,"hunt","hunts"),held.hunters[0].2)),"{rest}");
                         hunted+=1;
                     },
                     None=>assert!(held.hunters.is_empty()),
                 }
-                // Who died there, each opening their death, the first five.
+                // Who died there, each opening their death, the first four.
                 match super::section_of(sheet,"died") {
-                    Some(rest)=>{assert_eq!(opened(rest),held.fell.iter().take(5).map(|(player,_,_)|Ref::Death(*player).key()).collect::<Vec<_>>());died+=1;},
+                    Some(rest)=>{assert_eq!(opened(rest),held.fell.iter().take(4).map(|(player,_,_)|Ref::Death(*player).key()).collect::<Vec<_>>());died+=1;},
                     None=>assert!(held.fell.is_empty(),"{tab}: {} lists its dead",def.name),
                 }
                 // How dangerous it is taken to be is not drawn: it is the belief of the living, not of the place.
