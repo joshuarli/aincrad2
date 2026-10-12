@@ -22,6 +22,27 @@ pub struct Standing {pub commitments:Vec<CommitmentId>,pub inbox:Vec<MessageId>}
 #[derive(Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct CommitmentHistory {pub commitments:Vec<Commitment>,pub messages:Vec<Message>}
 
+/// The commitments that may still be open, ascending: each that was proposed or open when
+/// last read, and each made since. A commitment is made proposed or open and is opened only
+/// from proposed; once closed, refused or expired it is never either again, so one this
+/// drops stays dropped and none open is missed. It is derived from the history alone, so
+/// snapshots omit it, comparisons ignore it, and a restored world reads it afresh.
+#[derive(Default, Clone)]
+pub(crate) struct LiveCommitments {read:usize,ids:Vec<CommitmentId>}
+impl PartialEq for LiveCommitments {fn eq(&self,_other:&Self)->bool {true}}
+impl Eq for LiveCommitments {}
+impl std::fmt::Debug for LiveCommitments {fn fmt(&self,f:&mut std::fmt::Formatter<'_>)->std::fmt::Result {f.write_str("LiveCommitments")}}
+impl LiveCommitments {
+    /// Brings the list up to `commitments` and returns it.
+    fn refresh(&mut self,commitments:&[Commitment])->&[CommitmentId] {
+        assert!(self.read<=commitments.len(),"the commitment history only grows");
+        self.ids.extend(commitments[self.read..].iter().map(|commitment|commitment.id));self.read=commitments.len();
+        self.ids.retain(|id|matches!(commitments[id.index()].phase,CPhase::Proposed|CPhase::Open));
+        &self.ids
+    }
+    pub(crate) fn backing(&self)->u64 {crate::memory::vec_backing(&self.ids)}
+}
+
 impl World {
     /// Memory capacity can fall when strain rises or a learned way of life fades.
     /// Keep protected facts; evict the rest by news, confidence, age and key.
@@ -344,9 +365,10 @@ impl World {
         if self.players[from.index()].relations.len()>=limit&&!self.players[from.index()].relations.iter().any(|edge|edge.to==to) {crate::memory::capture(self);}
         if !self.players[from.index()].relations.iter().any(|r|r.to==to) {
             if self.players[from.index()].relations.len()>=limit {
-                // Nobody `from` holds an open agreement with is forgotten. The agreements are the
-                // whole run's history, so they are read once here and not once per acquaintance.
-                let held:Vec<PlayerId>=self.standing.commitments.iter().filter(|c|c.phase==CPhase::Open&&(c.created_by==from||c.recipient==from)).map(|c|if c.created_by==from {c.recipient} else {c.created_by}).collect();
+                // Nobody `from` holds an open agreement with is forgotten. Only the agreements that
+                // may still be open are read, once here and not once per acquaintance.
+                let commitments=&self.standing.commitments;
+                let held:Vec<PlayerId>=self.live_commitments.refresh(commitments).iter().map(|id|&commitments[id.index()]).filter(|c|c.phase==CPhase::Open&&(c.created_by==from||c.recipient==from)).map(|c|if c.created_by==from {c.recipient} else {c.created_by}).collect();
                 let edges=&mut self.players[from.index()].relations;
                 let eviction=edges.iter().enumerate().filter(|(_,r)|!r.friend&&!held.contains(&r.to)).min_by_key(|(_,r)|(i32::from(r.familiarity.get())+i32::from(r.trust.get()).abs()+i32::from(r.affinity.get()).abs(),r.to)).map(|(i,_)|i);
                 if let Some(index)=eviction {edges.remove(index);}else{return None;}
