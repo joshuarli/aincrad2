@@ -78,10 +78,11 @@ fn distinct(mut people: Vec<PlayerId>) -> Vec<PlayerId> {
 /// Every death of the world, in the order they came.
 pub fn deaths_of(world: &World, content: &Content) -> Vec<Death> {
     let mut found = Vec::new();
+    let homes = crate::aftermath::Homes::of(world, content);
     for player in &world.players {
         let Life::Dead { at, event } = player.life else { continue; };
         let place = world.chronicle[event.index()].location;
-        let after = crate::aftermath::of(world, content, player.id).expect("the dead have an aftermath");
+        let after = crate::aftermath::of(world, content, &homes, player.id).expect("the dead have an aftermath");
         let until = SimTime(at.0 + tuning::AFTERMATH_DAYS * a2_base::time::MINUTES_PER_DAY);
         let start = world.chronicle.partition_point(|recorded| recorded.time < at);
         let mut wakes = Vec::new();

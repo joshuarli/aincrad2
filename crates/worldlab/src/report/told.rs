@@ -227,9 +227,12 @@ fn titles(saved:&SavedRun,found:&Episodes)->Vec<String> {
     for pass in 0..3 {
         let before=titles.clone();
         let mut counted:BTreeMap<String,usize>=BTreeMap::new();
+        // How many threads each title stands over, counted once for the pass.
+        let mut standing_over=std::collections::HashMap::<&str,usize>::new();
+        for title in &before {*standing_over.entry(title.as_str()).or_default()+=1;}
         for (at,thread) in found.threads.iter().enumerate() {
             if before[at].is_empty() {continue;}
-            if before.iter().filter(|title|**title==before[at]).count()<2 {continue;}
+            if standing_over[before[at].as_str()]<2 {continue;}
             let turning=&world.chronicle[thread.turning.index()];
             titles[at]=match pass {
                 0=>say(&world.telling,"chapter-title-at",&[("{title}",before[at].clone()),("{place}",content.locations[turning.location.index()].name.clone())]),
