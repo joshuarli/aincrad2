@@ -3,31 +3,33 @@
 html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; scrollbar-gutter: stable; }
 /* The page behind an open dialog holds still. */
 html[data-modal] { overflow: hidden; }
+/* Serif for everything (prose, names, labels, figures), with figures that line up in columns. */
 body {
     margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: var(--text-prose) / 1.75 var(--font-serif);
+    background: var(--ground);
+    color: var(--ink);
+    font: 400 var(--t-body) / 1.55 var(--serif);
     font-kerning: normal;
+    font-variant-numeric: tabular-nums;
 }
 h1, h2, h3, h4, p, ol, ul, dl, dd { margin: 0; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius-1); }
-a { color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius); }
+/* A link is ink, underlined in the rule colour; pointing at it darkens the underline and never changes the hue. */
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+a:hover { text-decoration-color: var(--ink); }
 button { font: inherit; color: inherit; }
-.column { width: min(var(--column), 100% - 2 * var(--space-4)); margin-inline: auto; }
+strong { font-weight: 600; }
+.column { width: min(var(--column), 100% - 2 * var(--s3)); margin-inline: auto; }
 .label {
-    font: 600 var(--text-sm) / 1.2 var(--font-serif);
-    color: var(--text-muted);
+    font: 600 var(--t-small) / 1.2 var(--serif);
+    color: var(--muted);
 }
 
 /* ── Masthead ────────────────────────────────────────────────────────────── */
-.masthead { padding-block: var(--space-8) var(--space-6); }
+.masthead { padding-block: var(--s5) var(--s4); }
 h1 {
-    margin: var(--space-4) 0 var(--space-4);
-    font-size: var(--text-display);
-    font-weight: 500;
-    line-height: 1.04;
-    letter-spacing: -.03em;
+    margin: var(--s3) 0;
+    font: 600 var(--t-display) / 1.2 var(--serif);
     text-wrap: balance;
 }
-.dek { font-size: var(--text-lg); line-height: 1.5; color: var(--text-muted); text-wrap: balance; }
+.dek { font-size: var(--t-body); line-height: 1.55; color: var(--muted); text-wrap: balance; }
