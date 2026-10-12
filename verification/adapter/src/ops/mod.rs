@@ -25,6 +25,7 @@ pub mod release;
 pub mod release_corpus;
 pub mod release_decode;
 pub mod synthetic_counter;
+pub mod world;
 
 /// The class an adapter reports for a panic whose message names none of the
 /// operation's own contracts. The oracle never answers it, so it never agrees.
@@ -142,6 +143,7 @@ pub static PURE: &[&dyn PureOp] = &[
 
 /// Every stateful domain the wire knows, in one table.
 pub static DOMAINS: &[&dyn ErasedDriver] = &[&synthetic_counter::CLEAN, &release::DOMAIN];
+pub static DOMAINS: &[&dyn ErasedDriver] = &[&synthetic_counter::CLEAN, &world::DRIVER];
 
 pub fn find_domain(name: &str) -> Option<&'static dyn ErasedDriver> {
     DOMAINS.iter().copied().find(|d| d.name() == name)

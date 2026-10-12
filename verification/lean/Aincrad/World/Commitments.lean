@@ -77,7 +77,7 @@ def settleAt (t : Status) (k : Nat) (os : List Obligation) : List Obligation :=
 
 /-- Commitments and the membership duties tied to them. -/
 def CommitmentsOk (w : World) : Prop :=
-  (∀ c, c < w.nCommitments → w.phase c = .closed → ∀ o ∈ w.obligations c, o.status ≠ .pending)
+  (∀ c, c < w.nCommitments → (w.phase c).isTerminal = true → ∀ o ∈ w.obligations c, o.status ≠ .pending)
   ∧ (∀ p, p < w.nPlayers → ∀ g, w.member p = some g →
       ∃ c, w.memberPromise p = some c ∧ c < w.nCommitments ∧ w.phase c = .open_
         ∧ ∃ o ∈ w.obligations c, o.who = p ∧ o.duty = .membership g ∧ o.status = .pending)
@@ -263,5 +263,83 @@ theorem settleObligation_ok (w w' : World) (c k : Nat) (t : Status) (hv : Commit
                 exact hx
             exact v4 c1 c2 j1 j2 o1 o2 hc1 hc2 (pick c1 j1 o1 h1 p1) (pick c2 j2 o2 h2 p2) p1 p2 g1 d1 g2 d2 hw
   · simp at h
+
+
+/-! ### Phases -/
+
+/-- The allowed phase moves of one commitment: a proposal is accepted, declined or
+lapses; an accepted commitment closes when none of its duties is pending. -/
+def Phase.step : Phase → Phase → Prop
+  | .proposed, .open_ => True
+  | .proposed, .refused => True
+  | .proposed, .expired => True
+  | .open_, .closed => True
+  | _, _ => False
+
+/-- A terminal phase is final. -/
+theorem terminal_absorbing (p q : Phase) (h : p.isTerminal = true) : ¬ p.step q := by
+  cases p <;> simp_all [Phase.isTerminal, Phase.step]
+
+/-- Declined, expired and closed are three distinct terminal phases. -/
+theorem terminal_phases_distinct :
+    Phase.refused ≠ Phase.expired ∧ Phase.expired ≠ Phase.closed ∧ Phase.refused ≠ Phase.closed := by
+  decide
+
+/-- Refuse or let lapse a proposal: the commitment ends and its duties are void. -/
+def World.endProposal (w : World) (c : Nat) (to : Phase) : Option World :=
+  if c < w.nCommitments ∧ w.phase c = .proposed ∧ (to = .refused ∨ to = .expired) then
+    some { w with
+      phase := upd w.phase c to
+      obligations := upd w.obligations c ((w.obligations c).map fun o => { o with status := .void }) }
+  else none
+
+theorem endProposal_commitments (w w' : World) (c : Nat) (to : Phase) (hv : CommitmentsOk w)
+    (hm : w.endProposal c to = some w') : CommitmentsOk w' := by
+  unfold World.endProposal at hm
+  split at hm
+  · rename_i hg
+    obtain ⟨hc, hph, hto⟩ := hg
+    injection hm with hm; subst hm
+    obtain ⟨v1, v2, v3, v4⟩ := hv
+    have hterm : to.isTerminal = true := by rcases hto with h | h <;> subst h <;> rfl
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro c' hc' hp o' ho'
+      by_cases hcc : c' = c
+      · subst hcc
+        simp only [upd_same] at ho'
+        obtain ⟨o0, _, e⟩ := List.mem_map.mp ho'
+        subst e; simp
+      · simp only [upd_other _ _ _ _ hcc] at hp ho'
+        exact v1 c' hc' hp o' ho'
+    · intro q hq g hmg
+      obtain ⟨c0, h0, h1, h2, o0, ho0, hw0, hd0, hs0⟩ := v2 q hq g hmg
+      have hcc : c0 ≠ c := by
+        intro e; subst e; rw [hph] at h2; cases h2
+      refine ⟨c0, h0, h1, ?_, o0, ?_, hw0, hd0, hs0⟩
+      · simp only [upd_other _ _ _ _ hcc]; exact h2
+      · simp only [upd_other _ _ _ _ hcc]; exact ho0
+    · intro c' hc' o' ho' hp g hd
+      by_cases hcc : c' = c
+      · subst hcc
+        simp only [upd_same] at ho'
+        obtain ⟨o0, _, e⟩ := List.mem_map.mp ho'
+        subst e; simp at hp
+      · simp only [upd_other _ _ _ _ hcc] at ho'
+        exact v3 c' hc' o' ho' hp g hd
+    · intro c1 c2 j1 j2 o1 o2 hc1 hc2 h1 h2 p1 p2 g1 d1 g2 d2 hw
+      have back : ∀ (cx jx : Nat) (ox : Obligation),
+          (upd w.obligations c ((w.obligations c).map fun o => { o with status := .void }) cx)[jx]? = some ox →
+          ox.status = .pending → (w.obligations cx)[jx]? = some ox := by
+        intro cx jx ox hx px
+        by_cases hcx : cx = c
+        · subst hcx
+          simp only [upd_same] at hx
+          rw [List.getElem?_map] at hx
+          cases hh : (w.obligations cx)[jx]? with
+          | none => rw [hh] at hx; simp at hx
+          | some o0 => rw [hh] at hx; simp at hx; subst hx; simp at px
+        · simp only [upd_other _ _ _ _ hcx] at hx; exact hx
+      exact v4 c1 c2 j1 j2 o1 o2 hc1 hc2 (back c1 j1 o1 h1 p1) (back c2 j2 o2 h2 p2) p1 p2 g1 d1 g2 d2 hw
+  · simp at hm
 
 end Aincrad.World

@@ -43,10 +43,19 @@ structure Obligation where
   status : Status
   deriving DecidableEq, Repr
 
+/-- Where a commitment stands. `proposed` is offered and unanswered; `open_` is
+accepted and live; `refused` (declined), `expired` and `closed` are terminal. -/
 inductive Phase where
+  | proposed
+  | refused
+  | expired
   | open_
   | closed
   deriving DecidableEq, Repr
+
+def Phase.isTerminal : Phase → Bool
+  | .refused | .expired | .closed => true
+  | _ => false
 
 /-- Content-derived constants the rules read. They are bound to the pack by the
 driver's parameters; the model never invents them. -/

@@ -89,6 +89,9 @@ theorem set_frame (w : World) (h : Holder) (v : Nat) :
     ∧ (w.set h v).nLocations = w.nLocations := by
   cases h <;> exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
+theorem set_alive (w : World) (h : Holder) (v : Nat) : (w.set h v).alive = w.alive := by
+  cases h <;> rfl
+
 /-- A new unit of money enters the world at a holder: the one primitive that
 raises the minted counter. A holder that would overflow refuses. -/
 def World.mint (w : World) (h : Holder) (n : Nat) : Option World :=

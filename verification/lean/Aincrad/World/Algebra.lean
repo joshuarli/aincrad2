@@ -53,6 +53,7 @@ inductive Effect where
   | join (p g c : Nat)
   | leave (p : Nat) (death : Bool)
   | die (p : Nat)
+  | endProposal (c : Nat) (to : Phase)
 
 def World.apply (w : World) : Effect → Option World
   | .mint h n => w.mint h n
@@ -67,6 +68,7 @@ def World.apply (w : World) : Effect → Option World
   | .join p g c => w.joinBand p g c
   | .leave p d => w.leave p d
   | .die p => w.die p
+  | .endProposal c to => w.endProposal c to
 
 
 theorem createItem_valid (w w' : World) (k p : Nat) (hv : Valid w)
@@ -242,6 +244,16 @@ theorem die_valid (w w' : World) (p : Nat) (hv : Valid w)
       exact markDead_valid w p hv hmem
   · simp at hm
 
+theorem endProposal_valid (w w' : World) (c : Nat) (to : Phase) (hv : Valid w)
+    (hm : w.endProposal c to = some w') : Valid w' := by
+  have hc := endProposal_commitments w w' c to hv.2.2.2.2.2.1 hm
+  unfold World.endProposal at hm
+  split at hm
+  · injection hm with hm; subst hm
+    obtain ⟨m, v1, v2, v3, v4, v5, v6⟩ := hv
+    exact ⟨m, v1, v2, v3, v4, hc, v6⟩
+  · simp at hm
+
 theorem apply_valid (w w' : World) (e : Effect) (hv : Valid w) (hm : w.apply e = some w') :
     Valid w' := by
   cases e with
@@ -257,5 +269,6 @@ theorem apply_valid (w w' : World) (e : Effect) (hv : Valid w) (hm : w.apply e =
   | join p g c => exact joinBand_valid w w' p g c hv hm
   | leave p d => exact leave_valid w w' p d hv hm
   | die p => exact die_valid w w' p hv hm
+  | endProposal c to => exact endProposal_valid w w' c to hv hm
 
 end Aincrad.World

@@ -115,7 +115,7 @@ theorem joinBand_valid (w w' : World) (p g c : Nat) (hv : Valid w)
     · refine ⟨?_, ?_, ?_, ?_⟩
       · intro c' hc' hcl o' ho'
         by_cases hcc : c' = c
-        · subst hcc; rw [hph] at hcl; cases hcl
+        · subst hcc; rw [hph] at hcl; simp [Phase.isTerminal] at hcl
         · simp only [upd_other _ _ _ _ hcc] at ho'; exact c1 c' hc' hcl o' ho'
       · intro q hq g' hmg
         by_cases hqp : q = p
