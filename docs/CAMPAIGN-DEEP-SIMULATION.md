@@ -1,6 +1,6 @@
 # Deep simulation: incidents, impressions and other minds
 
-Status: **in progress on `main`** (see §12 and §13). Written 2026-10-11 against `main` at `919638d8`, from an outside brief
+Status: **paused in P4, on `main`.** Start from the handoff in §14. Written 2026-10-11 against `main` at `919638d8`, from an outside brief
 (`deep-simulation.md` at the repository root) checked against the code. Where the two disagreed the code won;
 Appendix A lists the disagreements. Every `path:line` below was read at that commit and is a place to start
 looking, not a promise that the line has not moved.
@@ -754,6 +754,74 @@ Other figures the counters gave, for the owner: of 1,919 musters in three runs, 
 | Phase | Landed | Commands | Figures | Unverified |
 |---|---|---|---|---|
 | P3 incidents | `df4ce5c7` (record, family of ten kinds, store, recording, both views; `SAVE_FORMAT` 73, `PROTOCOL_VERSION` 39), `54674ada` (metrics, `off.kdl`), `755b1329` (`fix:` the belief-use reading tallies nothing), `ee2c54b5` (`Tell` carries incidents; `PROTOCOL_VERSION` 40), `b7b417a4` (tavern talk, `gossip-incidents`), `b4da3c35` (`incident-learned`), `314c4e29` (correction, withdrawal, `falsely-accused`), `0968168c` (`broke-word` cap 16), `33ed4740` (`worldlab incident`), `2d2714b4`; `PACK_FORMAT` 79; D98 to D107. Then the merge into `main`, `7f8a4107` | on merged `main`: `make ci`; `target/iteration/worldlab batch --overlay experiments/exercise.kdl --floors 3 --day-cap 180 --seeds 1,2,42 --metrics-only -o batches/deep-sim/p3-on`, and the same with `--overlay experiments/deep-sim/off.kdl` into `p3-off` | **`make ci`: only P0's known failures** (`morale-cascade`, `narration-reads-well` and the battlelab test over them); determinism passes. **Incidents are held by everyone in every seed:** 48, 56, 51 at the median and 64 (the cap) at the 99th percentile; by source took part 3,442/3,912/3,871, saw 3,736/2,996/3,668, told 1,303/2,330/1,862, read and board 0. `incident-learned` 4,690, 7,354, 6,388 events. Encoded chronicle 3,761, 4,203, 3,648 (off) to 3,768, 4,211, 3,657 B per player-day. The world is unmoved by incidents, as nothing reads them yet: clear days 68, 100, 82 on and off, and equal to the pre-merge figures, so the owner's performance changes preserved behaviour too. **Incident with no deed of its kind:** 5,125, 4,471, 5,222 of 6,873, 6,091, 6,995, every one in a holder at the `deed` kind's cap of 24 | **Not built:** written incidents (guides and boards), dropped as §5.2 allows. **Unused in the batch, proven by fixture only:** no `lie` and no `posting-fell` in any seed, so correction, withdrawal and `falsely-accused` never happened; `attacked` and `killed` are held by no one, `abandoned` and `saved` by a handful. The text client cannot tell an incident; the protocol can. Correction can blame an honest teller when two people did the same kind of act to the same person on one day (D105). A possible leak through `misinformed` naming its teller in an episode outcome was looked for and not reproduced |
+
+| Phase | Landed | Commands | Figures | Unverified |
+|---|---|---|---|---|
+| P4 impressions, **stopped part-way at the owner's request** | `45b114a8` (`fix:` `misinformed` is known to the learner only: a teller mid-episode could see it in their episode outcome; D108), `3df2a296` (the `impression` family, Cardinal's checks, the evaluator in `a2-model`, fixtures run at compile time; `a2-cardinal` depends on `a2-model`; D109, D110), `4e4b8a2a` (held impressions, saved-equals-fresh invariant, both views, `ReasonRef::Impression`; D111, D112), `916c68c4` (the `reply`, `approach` and storylet `require` hooks; `let-me-down`, `stood-by-me`, `ill-spoken-of`, `borne-out`; `warn-a-friend`; D113). `SAVE_FORMAT` 74, `PACK_FORMAT` 81, `PROTOCOL_VERSION` 41, chronicle `CODEC_VERSION` 2 | the worker's: a2-sim (1,218 pass), a2-agent (477), the a2-cardinal impression and telling tests by name, `cargo check --workspace --all-features --tests`, both lints | **None from a batch.** Each shipped impression changes a chosen act in a fixture and does not with `impression-limit 0` (register row 7, by fixture) | No batch, no smoke: who holds each impression and how often a reason names one is unknown (register row 8 `not run`). The whole a2-cardinal suite, a2-analysis, a2-runtime and worldlab's tests were not run after `916c68c4`; `battlelab check` has not judged the new crate edge; `make ci` not run since P3 |
+
+## 14. Handoff (written when the owner paused the campaign in P4)
+
+**Where things stand.** Everything is on `main`, unpushed; the tree is clean. `deep-sim` still exists at the merge's
+second parent and is not used. P0 to P3 are done and logged in §13. P4's code is in except its inspection, metrics
+and switch overlay, and P4 has never been run in a batch. P5, P6 and P7 are not started.
+
+**Register (§7) as of now.** 1 `met` at P3 (`make ci` with only P0's known failures), `not run` since P4 landed.
+2 `met` for every mutation so far (thief, purse, incidents, impressions, a disbelieved telling, the teller
+mid-episode); the presumed-entries, answers, private backing and boss-pattern mutations are `not run` (their
+stores do not exist yet). 3, 4 `met` by fixture. 5, 6 `met` by test. 7 `met` by fixture. 8 `not run`. 9, 10
+`not run` (P5). 11 `met` through P3 (`p3-off` equals the P2 reference outside timings and sizes), `not run` for
+P4. 12 `met` (§13). 13 `not run` (two bridges owed). 14 `unmet` on the baseline itself: the encoded chronicle is
+3,744 B per player-day against 2,048 and `make exercise` fails before measuring; the campaign has added about
+0.7%. 15 `met` by test through impressions. 16 partly `met` (incidents, impressions, telling an incident and
+`warn-a-friend` by scripted external turn; presumed and answers `not run`). 17, 18 `not run`.
+
+**Next steps, in order.**
+
+1. **Finish P4.**
+   - `experiments/deep-sim/off.kdl` gains `impression-limit 0`; add `experiments/deep-sim/no-impressions.kdl`;
+     extend the overlay assertion in `crates/cardinal/src/lib.rs` beside the `off.gossip_incidents` check.
+   - `worldlab player` prints a person's impressions with their supporting incidents (model:
+     `crates/worldlab/src/incident.rs`). Batch metrics beside the `incidents.*` block in
+     `crates/analysis/src/metrics.rs`: per impression the permille of living people holding it and the count of
+     events whose reasons name it. Document both in `docs/worldlab.md`.
+   - Run the whole a2-cardinal suite, a2-analysis, a2-runtime and a2-worldlab tests.
+   - Run the standard batch shipped and with `off.kdl` (commands in the P3 row), then apply rule 7 of §4. The
+     worker expects `stood-by-me` to hold for most people because `kept-word` is the commonest first-hand act;
+     if so, reauthor its count, not the simulation.
+   - Owed docs: `docs/protocol.md` (that `warn-a-friend` arrives in `opportunities`), `docs/content-cardinal.md`.
+2. **P5, other minds (§5.4).** Memory is the constraint: per-player state has about 25 KB left under the
+   393,215 B stop after incidents (about 11 KB) and impressions (1.4 KB), and presumed entries sit on up to 64
+   relationships, so `presumed-limit` must be small (four entries of about 16 B is 4 KB). Every switch is an
+   uncalibrated `tuning` field (decision log). The seam for presumed knowledge in `warn-a-friend` is the comment
+   in `build()` under `OfferKind::WarnFriend` in `crates/sim/src/storylet.rs`.
+3. **P6, bridges.** Build two: *a briefing someone can miss* (trigger met on the battle-scenario clause only;
+   it needs P5's presumed knowledge) and *the roster as a person sees it* (trigger met emphatically). Do not
+   build *absence with a cause* (1 to 4% of no-shows against a 10% trigger).
+4. **P7.** The §5.6 matrix on seeds 1, 2, 42 and once on the held-out seeds 101, 102, 142 (never yet run); the
+   budgets; the reading packets; the full `make ci`; the final report.
+
+**How the work was run.** One agent at a time on the checked-out branch, briefed with the sections to read, the
+scope, the tests required and what not to run; the integrator reviewed its report, ran the batch and wrote §13.
+P3 and P4 each needed splitting: one agent runs out of room after about six steps. Tell agents to use a scratch
+directory of their own and to delete only that. A phase-end batch is about six minutes with the seeds side by
+side; a matrix of eight variants about forty; a warm `make ci` about forty-five, of which the workspace tests
+are twenty-five.
+
+**For the owner, beyond §11.**
+
+- Three `fix:` commits repair defects that predate the campaign: `d54b9497` (sour memories), `313ed257` (the
+  nerve band check), `a91c2fec` (calibration docs). `755b1329` and `45b114a8` repair defects the campaign
+  introduced.
+- Findings from P1 worth a decision: guild combat support and tavern gossip each made worlds clear sooner when
+  removed; the quartermaster never issues anything; 84% of musters fail for too few signed while about 170
+  eligible people stand unsigned; no native person ever lies, so every lie-driven path (the lie-to-harm chain,
+  correction, withdrawal, `falsely-accused`) is proven by fixture and has never happened in a run.
+- Contract changes that went past the plan's letter: `Tell` records its conversation before its tellings and is
+  refused above eight false assertions; the campaign's switches are uncalibrated tuning fields; four
+  `withhold-*` switches and `withhold-gossip` exist only for the links experiments; written incidents (guides,
+  boards) were not built; a refusal's impression-backed causes share the three belief-learning slots.
+- Only the owned `Observation` carries `opportunities`; a decision over the borrowed view never takes a storylet
+  offer.
 
 ## Appendix A. Where the brief and the code disagreed
 
