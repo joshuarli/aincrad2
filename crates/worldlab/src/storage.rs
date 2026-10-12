@@ -303,13 +303,15 @@ pub type CheckpointDigest=[u8;32];
 /// `finish` must be called before anything reads the checkpoint or the run is declared
 /// complete. One writer follows one world: its digests continue from its last checkpoint.
 #[derive(Default)]
-pub struct CheckpointWriter { pending:Option<std::thread::JoinHandle<std::result::Result<CheckpointDigest,String>>>, chronicle:HistoryDigest, propagation:HistoryDigest }
+pub struct CheckpointWriter { pending:Option<std::thread::JoinHandle<std::result::Result<CheckpointDigest,String>>>, chronicle:HistoryDigest, propagation:HistoryDigest, validated:a2_sim::world::ChronicleChecked }
 impl CheckpointWriter {
     pub fn submit(&mut self,path:&Path,world:&mut World)->Result<()> {
         self.finish()?;
         let (mut chronicle,mut propagation)=(self.chronicle.clone(),self.propagation.clone());
+        let validated=&mut self.validated;
         let (valid,digests)=std::thread::scope(|scope| {
-            let validation=scope.spawn(|| world.validate_invariants());
+            // The chronicle is only appended to, as its digest is: what passed before is not read again.
+            let validation=scope.spawn(|| world.validate_invariants_after(validated));
             let digests=chronicle.extend(&world.chronicle).and_then(|chronicle_digest|Ok((chronicle_digest,propagation.extend(&world.propagation)?)));
             (validation.join().expect("invariant validation panicked"),digests)
         });
