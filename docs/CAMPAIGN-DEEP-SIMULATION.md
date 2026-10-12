@@ -1,6 +1,6 @@
 # Deep simulation: incidents, impressions and other minds
 
-Status: **plan, not started.** Written 2026-10-11 against `main` at `919638d8`, from an outside brief
+Status: **in progress on `deep-sim`** (see §13). Written 2026-10-11 against `main` at `919638d8`, from an outside brief
 (`deep-simulation.md` at the repository root) checked against the code. Where the two disagreed the code won;
 Appendix A lists the disagreements. Every `path:line` below was read at that commit and is a place to start
 looking, not a promise that the line has not moved.
@@ -680,10 +680,29 @@ Each is written into `docs/DECISIONS.md` (from D92) in the commit that makes it,
 
 The executor appends: date, the question, what was assumed, why, and what would reverse it.
 
+- **2026-10-12. The phase-end loop is too slow as written.** Measured on the untouched tree: a cold `make ci`
+  is 57 minutes (15 of build, 26 of workspace tests, 7 of determinism); a 180-day exercise seed is 85 to 265
+  seconds of simulation, not the six the profile's reference implies. The owner asked for the loop to be cut.
+  Assumed: a phase ends with the tests of the crates it touched (by crate, not the workspace), `make exercise`
+  only where its counters matter, and the paired standard batch; the full `make ci` runs after P3 and at the
+  P7 close. Reverse it by running `make ci` at any phase end; nothing else depends on the choice.
+- **2026-10-12. The standard batch does not use `--profile exercise`.** That profile runs its seeds one after
+  another so their timings compare (16 minutes). The same world is
+  `batch --overlay experiments/exercise.kdl --floors 3 --day-cap 180 --seeds 1,2,42 --metrics-only`, which runs
+  the seeds side by side (5.5 minutes) and reaches the same clear days. Timing metrics from these batches are
+  therefore not comparable with the exercise's and are not reported as such. A run directory is 0.7 GB; they
+  are deleted once compared and the metrics files kept.
+- **2026-10-12. `main` moved during P0.** `deep-sim` was fast-forwarded from `9c487211` to `af2f83d5`
+  (worldlab storage only) after the baseline `make ci` and before the exercise and the batch.
+
 ## 13. Campaign log
 
 The executor appends one row per phase end: what landed, the commands run, the figures before and after, what is
 unverified.
+
+| Phase | Landed | Commands | Figures | Unverified |
+|---|---|---|---|---|
+| P0.1 baseline | branch `deep-sim` | `make ci` at `9c487211`; `make exercise` and `target/iteration/worldlab batch --overlay experiments/exercise.kdl --floors 3 --day-cap 180 --seeds 1,2,42 --metrics-only -o batches/deep-sim/base` at `af2f83d5` | **Known failures:** battlelab suites `morale-cascade` (54.7% rout) and `narration-reads-well` (3 unresolved pronouns, `floor1-frenzy-boar`), and so the test `a2-battlelab tests::every_fast_check_suite_passes_on_the_shipped_packs`; `make exercise` fails with "day 100 decision cost was not measured" (seeds 2 and 42 clear floor 3 on days 56 and 88 and the run ends there) and its simulation time is 498 s against a stop of 45 s. Everything else in `make ci` passed, determinism included. Floor 3 cleared on day 119, 56 and 88 (seeds 1, 2, 42) | The exercise's six measures were not printed because the command failed first; the batch's metrics stand in |
 
 ## Appendix A. Where the brief and the code disagreed
 
