@@ -192,4 +192,32 @@ mod tests {
         });
         assert!(!Arc::ptr_eq(&Causes::new(world).shape(),&Causes::new(world).shape()),"the scope ended with its reader");
     }
+
+    #[test]
+    fn a_scope_resolves_a_kept_fight_once_and_keeps_all_of_it_for_whoever_asks() {
+        let (_,world)=crate::test_run::twelve_days();
+        let fight=world.fights.first().expect("twelve days keep a fight");
+        let alone=crate::fights::replay(&world.battle,fight);
+        assert!(!Rc::ptr_eq(&alone,&crate::fights::replay(&world.battle,fight)),"without a scope each reader resolves the fight");
+        scoped(|| {
+            let (full,logged)=(crate::fights::replay(&world.battle,fight),resolved(&world.battle,fight,Recorder::Log));
+            assert!(Rc::ptr_eq(&full,&logged),"one resolution serves the reader who wants less");
+            assert_eq!(*full,*alone,"what is handed over is what resolving finds");
+            assert_eq!(full.state_digest,fight.digest);
+            let mut other=fight.clone();other.digest=[1;32];
+            assert!(!Rc::ptr_eq(&resolved(&world.battle,&other,Recorder::Log),&full),"another record of the same number is another fight");
+        });
+    }
+
+    #[test]
+    fn what_a_caller_finds_of_a_world_is_found_once_for_each_type_in_a_scope() {
+        let (_,world)=crate::test_run::twelve_days();
+        assert!(!Rc::ptr_eq(&memo(world,Vec::<u8>::new),&memo(world,Vec::<u8>::new)),"outside a scope nothing is kept");
+        scoped(|| {
+            let first=memo(world,||vec![1u8]);
+            assert!(Rc::ptr_eq(&first,&memo(world,||vec![2u8])),"the second asker is handed the first answer");
+            assert_eq!(*memo(world,||String::from("other type")),"other type","another type is another answer");
+            scoped(|| assert!(Rc::ptr_eq(&first,&memo(world,Vec::<u8>::new)),"a scope inside a scope is the same scope"));
+        });
+    }
 }

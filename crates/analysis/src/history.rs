@@ -862,6 +862,7 @@ mod tests {
         assert_eq!(tidy("met a turn of fortune: a gift., with a lean"), "met a turn of fortune: a gift, with a lean");
         assert_eq!(tidy("stopped and discovered a view.."), "stopped and discovered a view.");
         assert_eq!(tidy("and then... nothing"), "and then... nothing");
+        assert_eq!(tidy("went out, came back. Twice."), "went out, came back. Twice.", "a sentence with no stumble is as it was");
         assert_eq!(without_place("Griselda found, in \0L3\0, that a day had come.", "\0L3\0"), "Griselda found that a day had come.");
         assert_eq!(without_place("Ren met a friend in \0L3\0.", "\0L3\0"), "Ren met a friend.");
     }
