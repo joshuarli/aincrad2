@@ -213,15 +213,15 @@ fn context(saved:&SavedRun)->Ctx<'_> {
 /// The inert template for one sheet, after requesting its mention.
 /// One section of a sheet, as the skeleton lays it out: its body, up to where it closes. A section with no heading has none to skip.
 fn section_of<'a>(sheet:&'a str,key:&str)->Option<&'a str> {
-    let rest=sheet.split(&format!("data-section=\"{key}\">")).nth(1)?;
+    let rest=sheet.split(&format!("data-section=\"{key}\"")).nth(1)?;
+    let rest=rest.split_once('>')?.1;
     let body=rest.strip_prefix("<h2>").map_or(rest,|after|after.split_once("</h2>").expect("a section's heading closes").1);
     Some(body.split_once("</section>").expect("a section closes").0)
 }
-/// The words a section is headed by, without its count.
+/// The words a section is headed by.
 fn lead_of<'a>(sheet:&'a str,key:&str)->Option<&'a str> {
-    let rest=sheet.split(&format!("data-section=\"{key}\"><h2>")).nth(1)?;
-    let heading=rest.split_once("</h2>")?.0;
-    Some(heading.split_once(" <small class=\"count\">").map_or(heading,|(lead,_)|lead))
+    let rest=sheet.split(&format!("data-section=\"{key}\"")).nth(1)?;
+    rest.split_once('>')?.1.strip_prefix("<h2>")?.split_once("</h2>").map(|(lead,_)|lead)
 }
 fn sheet(ctx:&Ctx,target:Ref)->String {
     ctx.mention(target);let library=ctx.library();

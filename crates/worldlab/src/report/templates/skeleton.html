@@ -2,13 +2,14 @@
 {#
   The shape of a sheet under the head the dialog draws (its kind and title): the lede, a strip
   of facts, then sections, each headed by what it holds. A section is written with no space
-  before the next, so a test can cut one out exactly. Sections a sheet sets in two columns stand
+  before the next, so a test can cut one out exactly. The number of things a section holds is `data-count`:
+  its heading says it once, in its words. Sections a sheet sets in two columns stand
   in one `cols` block where the first of them was given.
 
   The same file writes the rows of a section (`view` is "rows"): at most the rows a section
   shows, then the one link that opens the rest.
 #}
-{% macro section(section) %}<section class="section" data-section="{{ section.key }}">{% if section.lead %}<h2>{{ section.lead }}{% if section.count is not none %}{{ " " }}<small class="count">{{ section.count }}</small>{% endif %}</h2>{% endif %}{{ section.body }}</section>{% endmacro %}
+{% macro section(section) %}<section class="section" data-section="{{ section.key }}"{% if section.count is not none %} data-count="{{ section.count }}"{% endif %}>{% if section.lead %}<h2>{{ section.lead }}</h2>{% endif %}{{ section.body }}</section>{% endmacro %}
 {% if view == "rows" %}
     {% for line in lines %}{% if line.dated %}{{ dated_row(line.when, line.told, line.accent) }}{% else %}{{ row(line.name, line.detail, line.value) }}{% endif %}{% endfor %}
     {% if rest %}{{ more(rest.said, rest.key, rest.kind) }}{% endif %}
