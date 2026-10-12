@@ -1,0 +1,201 @@
+{
+ "comment": "Approved spec for the history-page redesign. Surfaces are pinned by sheet key (stable across runs of the same world), not by size, so the picked sheet does not change when the page does. budget_odiff_percent is a ratchet: it only goes down.",
+ "mock_commit": "2eb1d7d1",
+ "runs": {
+  "90d": {
+   "command": "make run PLAYERS=100 FLOORS=5 DAYS=90",
+   "seed": 1,
+   "final_hash": "53e2656ce2e1bc2783830b7f5b350f5e0ec2ad692966029b539f8fe5a8bd537e"
+  },
+  "30d": {
+   "command": "make run PLAYERS=100 FLOORS=5 DAYS=30",
+   "seed": 1,
+   "prefix_of": "90d",
+   "note": "the 30-day run is the first 30 days of the 90-day world; its d030 checkpoint is byte-identical to the 90-day run's"
+  }
+ },
+ "surfaces": [
+  {
+   "name": "tab-floor-1",
+   "kind": "tab",
+   "address": "#floor-1",
+   "key": null,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/tab-floor-1.html",
+   "mock_png": "experiments/visual/after/tab-floor-1.png",
+   "mock_height": 954,
+   "baseline_real_height": 16969,
+   "baseline_odiff_percent": 94.77,
+   "budget_odiff_percent": 94.77
+  },
+  {
+   "name": "tab-world",
+   "kind": "tab",
+   "address": "#world",
+   "key": null,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/tab-world.html",
+   "mock_png": "experiments/visual/after/tab-world.png",
+   "mock_height": 1785,
+   "baseline_real_height": 27361,
+   "baseline_odiff_percent": 94.09,
+   "budget_odiff_percent": 94.09
+  },
+  {
+   "name": "sheet-player-busiest",
+   "kind": "player",
+   "address": "#world/p58",
+   "key": "p58",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-player-busiest.html",
+   "mock_png": "experiments/visual/after/sheet-player-busiest.png",
+   "mock_height": 1705,
+   "baseline_real_height": 2922,
+   "baseline_odiff_percent": 45.47,
+   "budget_odiff_percent": 45.47
+  },
+  {
+   "name": "sheet-player-typical",
+   "kind": "player",
+   "address": "#world/p63",
+   "key": "p63",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-player-typical.html",
+   "mock_png": "experiments/visual/after/sheet-player-typical.png",
+   "mock_height": 1743,
+   "baseline_real_height": 2921,
+   "baseline_odiff_percent": 44.17,
+   "budget_odiff_percent": 44.17
+  },
+  {
+   "name": "sheet-battle-busiest",
+   "kind": "battle",
+   "address": "#world/e5804",
+   "key": "e5804",
+   "in_30d_run": false,
+   "mock_html": "experiments/visual/after/sheet-battle-busiest.html",
+   "mock_png": "experiments/visual/after/sheet-battle-busiest.png",
+   "mock_height": 2469,
+   "baseline_real_height": 10512,
+   "baseline_odiff_percent": 78.03,
+   "budget_odiff_percent": 78.03
+  },
+  {
+   "name": "sheet-battle-typical",
+   "kind": "battle",
+   "address": "#world/e5155",
+   "key": "e5155",
+   "in_30d_run": false,
+   "mock_html": "experiments/visual/after/sheet-battle-typical.html",
+   "mock_png": "experiments/visual/after/sheet-battle-typical.png",
+   "mock_height": 2921,
+   "baseline_real_height": 913,
+   "baseline_odiff_percent": 69.62,
+   "budget_odiff_percent": 69.62
+  },
+  {
+   "name": "sheet-group-busiest",
+   "kind": "group",
+   "address": "#world/h7",
+   "key": "h7",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-group-busiest.html",
+   "mock_png": "experiments/visual/after/sheet-group-busiest.png",
+   "mock_height": 1034,
+   "baseline_real_height": 3008,
+   "baseline_odiff_percent": 67.33,
+   "budget_odiff_percent": 67.33
+  },
+  {
+   "name": "sheet-expedition-busiest",
+   "kind": "expedition",
+   "address": "#world/x6937",
+   "key": "x6937",
+   "in_30d_run": false,
+   "mock_html": "experiments/visual/after/sheet-expedition-busiest.html",
+   "mock_png": "experiments/visual/after/sheet-expedition-busiest.png",
+   "mock_height": 913,
+   "baseline_real_height": 3537,
+   "baseline_odiff_percent": 77.35,
+   "budget_odiff_percent": 77.35
+  },
+  {
+   "name": "sheet-expedition-typical",
+   "kind": "expedition",
+   "address": "#world/x7271",
+   "key": "x7271",
+   "in_30d_run": false,
+   "mock_html": "experiments/visual/after/sheet-expedition-typical.html",
+   "mock_png": "experiments/visual/after/sheet-expedition-typical.png",
+   "mock_height": 913,
+   "baseline_real_height": 2099,
+   "baseline_odiff_percent": 58.23,
+   "budget_odiff_percent": 58.23
+  },
+  {
+   "name": "sheet-location-busiest",
+   "kind": "location",
+   "address": "#world/l30",
+   "key": "l30",
+   "in_30d_run": false,
+   "mock_html": "experiments/visual/after/sheet-location-busiest.html",
+   "mock_png": "experiments/visual/after/sheet-location-busiest.png",
+   "mock_height": 913,
+   "baseline_real_height": 2502,
+   "baseline_odiff_percent": 65.34,
+   "budget_odiff_percent": 65.34
+  },
+  {
+   "name": "sheet-monster-busiest",
+   "kind": "monster",
+   "address": "#world/m12",
+   "key": "m12",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-monster-busiest.html",
+   "mock_png": "experiments/visual/after/sheet-monster-busiest.png",
+   "mock_height": 913,
+   "baseline_real_height": 6155,
+   "baseline_odiff_percent": 85.87,
+   "budget_odiff_percent": 85.87
+  },
+  {
+   "name": "sheet-boss-busiest",
+   "kind": "boss",
+   "address": "#world/b3",
+   "key": "b3",
+   "in_30d_run": false,
+   "mock_html": "experiments/visual/after/sheet-boss-busiest.html",
+   "mock_png": "experiments/visual/after/sheet-boss-busiest.png",
+   "mock_height": 913,
+   "baseline_real_height": 4961,
+   "baseline_odiff_percent": 82.54,
+   "budget_odiff_percent": 82.54
+  },
+  {
+   "name": "sheet-gear-busiest",
+   "kind": "gear",
+   "address": "#world/family-1",
+   "key": "family-1",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-gear-busiest.html",
+   "mock_png": "experiments/visual/after/sheet-gear-busiest.png",
+   "mock_height": 913,
+   "baseline_real_height": 5128,
+   "baseline_odiff_percent": 83.1,
+   "budget_odiff_percent": 83.1
+  },
+  {
+   "name": "sheet-item-busiest",
+   "kind": "item",
+   "address": "#world/g835",
+   "key": "g835",
+   "in_30d_run": false,
+   "mock_html": "experiments/visual/after/sheet-item-busiest.html",
+   "mock_png": "experiments/visual/after/sheet-item-busiest.png",
+   "mock_height": 913,
+   "baseline_real_height": 1133,
+   "baseline_odiff_percent": 22.82,
+   "budget_odiff_percent": 22.82
+  }
+ ]
+}

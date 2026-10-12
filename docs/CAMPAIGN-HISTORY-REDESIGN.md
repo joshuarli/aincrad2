@@ -1,0 +1,397 @@
+# History page redesign: reproduce the approved mocks in the real report
+
+Status: **ready to run** (preflight verdict in §15). Written 2026-10-12 against `main` at `2eb1d7d1`. Every `path:line`
+was read at that commit and is a place to start, not a promise the line has not moved (function names are the stable
+anchor).
+
+The goal: make the page `worldlab` writes (`history.html`, the tabs and every kind of sheet) look and read as the
+owner-approved mocks in `experiments/visual/after/` drawn from `docs/DESIGN-SYSTEM.md`, and prove it with browser
+screenshots diffed with `odiff`, not with words. Nothing in the world, its saved files or its hashes changes.
+
+## Deliverables
+
+1. **D1 Harness.** `scripts/visual/vis` renders the reference runs, captures the pinned surfaces in parallel, and
+   runs the gates below; it exits non-zero on any failure. It is itself tested against controls (§5, item P0.2).
+2. **D2 Conformance, every surface.** On the 90-day page, every surface of every kind (not only the mocked ones)
+   uses serif only, at most 4 font sizes, spacing from {4, 8, 16, 24, 40} px, radii from {4 px, 999 px, 50%}, borders
+   only in the rule color, colors only from the token set, no disclosure widget except a fight move's calculation,
+   and no sans-serif anywhere. Proof: `vis gates --conformance`.
+3. **D3 Mocked surfaces.** The 14 pinned surfaces (`experiments/visual/spec.json`) meet, each: height within
+   0.85 to 1.15 times the mock's; every number and name of the mock present in the real surface (at least 95%) and
+   at most 15% extra tokens; `odiff` difference at or below the surface's budget, ending at the final targets
+   (tabs 12%, sheets 8%). Proof: `vis gates --spec` on the 90-day run.
+4. **D4 Behavior preserved.** World final hashes unchanged (`53e2656c…` for the 90-day run, §3); the report
+   test suite green (283 tests, with the intentional updates logged); the layout-contract tests green;
+   `search.browser.test.cjs` green (via `vis gates --browser`). Proof: the commands in §6.
+5. **D5 Budgets.** Rendering the 90-day page takes at most 1.1 times the baseline (22.9 s), and the page is no larger
+   than 1.1 times the baseline (16.6 MB). Proof: `vis gates --budget`.
+6. **D6 Docs.** `docs/worldlab.md` §9, `docs/DESIGN-SYSTEM.md` (now describing the shipped stylesheet), and
+   `docs/PERF.md` updated; `experiments/visual/design.css` retired in favor of the report's own stylesheet.
+7. **D7 Review artifacts.** At the close, `vis pdf` writes `runs/visual/review-final.pdf` (real, mock, before) for the
+   mocked surfaces and a before/after PDF for the surfaces that had no mock. They are for the owner's reading; nothing
+   waits on them.
+
+## 1. Charter
+
+The executor runs by these rules.
+
+- **Decide, log, keep going.** Never ask and never wait for approval. No check-ins, no progress reports. Run until
+  every deliverable is met or every remaining item is parked. A call a reader would otherwise miss is one line in
+  the decision log (§13).
+- **Hard stops, each parking its item:** an action outside the repo or irreversible; anything §8 forbids; a loop that
+  cannot check anything. Never push. Never rewrite history. Never add a dependency.
+- **The mocks are the spec; the code is not.** Where a mock and the report disagree about what to show, the mock
+  wins. Where the generator cannot produce a mock's sentence from the data, produce the closest data-driven sentence
+  and log it. A number a designer computed by hand (the mock notes name them, e.g. "228 col of dues") is computed by
+  the generator if that is cheap, else dropped and logged.
+- **Fix on the way what is egregious,** in its own commit, to these thresholds: a command over 5 minutes; a render
+  slower than 1.25 times the baseline; a test red on the baseline that blocks an item. Record anything else seen
+  and leave it.
+- **Time-box a failing item at 3 attempts,** then park it with a finding (the diff image, the command, the cause as far as known) and continue with the next item that does not depend on it.
+- **Parity before polish.** Every surface reaches the structure and content of its mock first. Pixel budgets tighten
+  and dead CSS goes only in the last phases.
+- **Iterate on the 30-day run, verify on the 90-day run** (owner decision). The 30-day run is the first 30 days of
+  the 90-day world, so it is fast (render 6.8 s) and shows the same people and places; it has no deaths after day 30.
+  Per-item checks use it with the structural gates and your own eyes on the capture beside the mock. A lane's last
+  item, and every phase end, runs the 90-day gates.
+- **Look at the picture.** After every visual change, open the capture (`Read` the PNG) beside the mock's PNG and
+  fix what differs before running gates. Gates catch regressions; they do not replace looking.
+- **Width and memory.** Run as wide as ownership allows (P2: six lanes). Memory per lane: 6 GB steady, 9 GB peak.
+  Machine: 32 GB, 10 cores. `vis` takes a lock so at most two 90-day renders run at once. Disk: 75 GB free; a lane's
+  worktree is 4 to 6 GB with the `iteration` profile; lanes build only `--profile iteration` and run
+  `cargo clean --profile iteration-test` when they end.
+- **Worktrees and state live under `.work/`.** Lane worktrees are `.work/wt/<lane>` on branch `redesign-<lane>`
+  from the campaign branch `redesign`; scratch and renders are `.work/vis/`. Never the system temp directory. The coordinator removes
+  a lane's worktree and branch once merged and verified on the merged tree.
+- **Commits** are Conventional Commits scoped to the area (`feat(report): ...`, `test(report): ...`,
+  `chore(visual): ...`). The item ID goes in the body, never the subject. No formatters (the repo has none).
+- **Comments never cite this document** or any plan (`~/.claude/AGENTS.md`).
+- **Verification discipline** (`AGENTS.md`): focused tests by name while working; no workspace-wide runs until the
+  close, where `make ci` runs once, for the reason stated there. The host is noisy: judge speed by user CPU and
+  instructions retired, medians of three interleaved runs; pixel and token gates are deterministic and need no
+  repetition.
+
+## 2. Decisions
+
+### Owner-decided (2026-10-12)
+
+1. **Light theme only.** The dark scheme is dropped. The tests that pin it are updated (the
+   `the_design_system_adapts_to_color_scheme_motion_and_print` test in `crates/worldlab/src/report/tests.rs` keeps
+   its reduced-motion and print assertions and drops the dark ones).
+2. **Surfaces without a mock** (glossary and term sheets, floor guide directory, death, work and band sheets, crime
+   ledger, economy panels) are approved: apply the design system to them by rule, with no further mock round. They
+   are held to D2 only, and D7 gives the owner a before/after PDF of them afterwards.
+3. **A dead person's facts strip shows the figure at death.** Fame (and karma, purse, level) at the day they died,
+   labelled "at death"; no rank for the dead, because standings at that time are not kept.
+4. **Iterate on 30 days, verify on 90** (above).
+5. Settled earlier in the design review and not reopened (they live in `docs/DESIGN-SYSTEM.md` and
+   `.claude/skills/design-review/SKILL.md`): radical cuts of information; serif everywhere; rich two-column player and
+   battle sheets; icons and hover tooltips kept; names and tooltips colored by meaning (rarity, tier, kind); RPG gauges;
+   form follows the kind of data (karma is a `.scale`, not a bar); the dead told by the name alone (muted, hollow
+   dot, dagger; "fell day N" in the tooltip; no "alive" or "dead" elsewhere); duplication hunted; the battle sheet
+   keeps the full move-by-move log with one calculation open.
+
+### Prescribed
+
+- **The stylesheet is split first, then rebuilt.** `style.css` is 1,547 lines in one file that every surface shares,
+  which would make six lanes collide. P1 splits it into ordered partials (tokens, base, components, one file per
+  surface family) with byte-identical output, then ports the design tokens and components in. Reversible: the
+  concatenation is the old file.
+- **Tests that pin deliberately cut content change with the cut, in the same item.** About 890 assertions inspect
+  HTML strings (`tests.rs` 458, `tests/*.rs` 434). A test of data correctness stays and is repointed at the new
+  markup. A test that asserted a thing the design removed is rewritten to assert its replacement, never deleted
+  silently; each such change is one line in the decision log naming the test and why it was right to change
+  (`AGENTS.md`: say so).
+- **The sheet key scheme is frozen** (`anchors.rs` `KINDS`, key letters): addresses (`#floor-1/p3`), the search
+  index and the pinned spec depend on it.
+- **Report wording lives in the telling pack** (`content/rules/telling/`); rewording never changes a world
+  fingerprint. Wording a lane changes there is checked against the world hash.
+- **`odiff` is run as `odiff real.png mock.png diff.png --threshold 0.1 --aa --parsable-stdout`.** It is a developer
+  tool already on this machine (`/opt/homebrew/bin/odiff`), not a dependency of the repo.
+- **Budgets are a ratchet.** `experiments/visual/spec.json` holds each surface's `budget_odiff_percent`, starting at
+  the measured baseline; a change may lower it and may never raise it. Final targets are in D3.
+- **Bugs found by reading real data are fixed, test first** (the report-bug lanes before this campaign did this).
+  A bug in the simulation is not fixed here: park it with a finding.
+
+### Delegated (inside a bound, logged)
+
+- How a mock's cut maps to Rust and templates (any structure that yields the mock's content and passes the gates).
+- Icon trimming at render time for the 185 icons that are 512 px squares with wide margins: any deterministic crop
+  that makes them the size of their neighbors; no change to `content/icons`.
+- The final per-surface budget below the D3 target, if a surface can go lower.
+- Sentence generation for lines the mocks reword: closest data-driven form, logged.
+- Capture strategy (Chrome CLI as in `scripts/visual/capture.py`, or Playwright at `/Users/josh/d/discover`) as long as
+  the full 90-day set captures in at most 45 s.
+
+## 3. Reference: the approved spec
+
+- **Mocks:** `experiments/visual/after/*.html|png|notes.md` (the 90-day-run set, committed at `b3cc2ceb`), the
+  design system `docs/DESIGN-SYSTEM.md` and `experiments/visual/design.css`. Each `.notes.md` lists what was cut,
+  merged, restored, and which colors carry which meaning: it is part of the spec.
+- **Pins:** `experiments/visual/spec.json`: the 14 mocked surfaces by sheet key (`p58`, `p63`, `e5804`, `e5155`,
+  `h7`, `x6937`, `x7271`, `l30`, `m12`, `b3`, `family-1`, `g835`, plus the two tabs), mock heights, baseline real
+  heights and baseline `odiff` percentages, and the 90-day run's final hash. Sheets are pinned by key so the
+  surface does not change when the page does (`capture.py` picks by markup size, which would drift).
+- **Reference runs:** `make run PLAYERS=100 FLOORS=5 DAYS=90` (seed 1, final hash `53e2656c…`) and `… DAYS=30`
+  (final hash `7b88e506…`, whose day-30 checkpoint is byte-identical to the 90-day run's; proven with `cmp`).
+  `runs/ref/` links: `30d`, `90d`, `30d-old` (stale format, viewable only with its preserved executable).
+  `make clean` removes `runs/`; do not run it.
+- **Format bumps stale the reference runs.** The current binary refuses the old 30-day run
+  (`content.pack format 80, expected 81`). If a merge changes `PACK_FORMAT` or `RUN_FORMAT` or the world's hash,
+  `vis refs` regenerates both runs and compares the 90-day hash to the spec pin; a mismatch means the spec's data
+  is stale and the item parks as `spec stale` (the owner reruns the design review). This campaign changes neither.
+
+## 4. Baseline (measured 2026-10-12, `main` at `2eb1d7d1`, iteration build, noisy 10-core host)
+
+- **Known red: two tests fail on `main`** (`cargo test --profile iteration-test -p a2-worldlab --lib`, 281 passed,
+  2 failed, 42.5 s): `report::tests::karma_replayed_from_the_chronicle_ends_where_the_world_left_it` (`tests.rs`,
+  `75 ends where the world has them`, left -300, right -678) and
+  `report::tests::why::every_death_has_a_sheet_that_walks_back_from_the_last_blow` (`tests/why.rs`). Cause is under
+  triage (§5, P0.1); until it is known they are the baseline's red, not an item's.
+- **Loop timings.** Regenerate the 30-day run: 70 s (simulation 10 s). Render the page from a saved run with assets
+  from disk (`worldlab history RUN --assets crates/worldlab/src/report`): **6.8 s** for 30 days (page 12.2 MB, RSS
+  1.4 GB), **22.9 s** for 90 days (page 16.6 MB, RSS 4.8 GB). `cargo build --profile iteration -p a2-worldlab`
+  after a Rust change: about 95 s cold-ish, less incremental. Capture of 34 surfaces with the current
+  `capture.py`: about 115 s (target in P0.2: at most 45 s for the 14 pinned surfaces). `odiff` of a tall pair: 0.5 s.
+  Report test run (283 tests): 42.5 s warm after a 1 to 2 minute test build.
+- **Screenshots are deterministic:** the same mock shot twice, and against its committed PNG, differs by 0 pixels
+  (`odiff` exit 0). So any difference `odiff` reports is a real difference.
+- **Distance from the approved mocks** (real 90-day page vs mock, `odiff --threshold 0.1 --aa`; these are the
+  initial budgets in `spec.json`):
+
+| Surface | Real height | Mock height | Difference |
+|---|---:|---:|---:|
+| tab-floor-1 | 16,969 | 954 | 94.8% |
+| tab-world | 27,361 | 1,785 | 94.1% |
+| sheet-player-busiest (p58) | 2,922 | 1,705 | 45.5% |
+| sheet-player-typical (p63) | 2,921 | 1,743 | 44.2% |
+| sheet-battle-busiest (e5804) | 10,512 | 2,469 | 78.0% |
+| sheet-battle-typical (e5155) | 913 (blank, does not open at this key under `capture.py`) | 2,921 | 69.6% |
+| sheet-group-busiest (h7) | 3,008 | 1,034 | 67.3% |
+| sheet-expedition-busiest (x6937) | 3,537 | 913 | 77.4% |
+| sheet-expedition-typical (x7271) | 2,099 | 913 | 58.2% |
+| sheet-location-busiest (l30) | 2,502 | 913 | 65.3% |
+| sheet-monster-busiest (m12) | 6,155 | 913 | 85.9% |
+| sheet-boss-busiest (b3) | 4,961 | 913 | 82.5% |
+| sheet-gear-busiest (family-1) | 5,128 | 913 | 83.1% |
+| sheet-item-busiest (g835) | 1,133 | 913 | 22.8% |
+
+- **Conformance today** (`audit.py`, world tab): 24 distinct background colors, 15 text colors, 16 border styles, 18
+  spacing values, 8 font sizes, 6 radii, sans-serif on 119 elements; player sheet: 16 text colors, 16 spacing values,
+  8 font sizes. Target: D2.
+- **The sheet-key bug was fixed** before this campaign (`#world/e5155` did not open: a sheet only some tabs hold now
+  opens in the first tab that has it), so `e5155` is capturable; the baseline height for it is re-measured in P0.2.
+- **Disk:** 75 GB free of 460 GB. 37 GB sit in old lane worktrees (`.claude/worktrees/`), of which nine created in the
+  preceding session and the two `report-bugs*` are merged and removable; four others are not from that session and are
+  not to be touched (P0.4).
+
+## 5. Sequence
+
+Phases are strict: an item from a later phase does not start before the phase before it has ended (its checks
+passed on the merged tree). Items name what they own; "prereq" is what must have merged.
+
+### P0 Ground (one phase, three lanes)
+
+- **P0.1 Triage the two red tests** (worker; `root-cause`). Find the commit and cause, decide which side is wrong
+  (code or test), fix it test first. Likely: `karma_replayed…` pins the old end-of-run karma that the
+  "a dead person's karma and fame lane end at the day they died" fix deliberately changed, or a deep-sim world change
+  moved the fixture; the answer is in a bisect between `7f8a4107` and `main`. Owns the two tests and the code they
+  name. Done: both green or parked with the finding; 283 tests pass.
+- **P0.2 The harness `scripts/visual/vis`** (worker). Python, standard library only (`odiff` and Chrome as external
+  tools), building on `capture.py`, `audit.py`, `shoot.py`, `review-pdf.py`. Subcommands: `refs` (run or verify the two
+  reference runs, check the 90-day hash against `spec.json`, check the 30-day day-30 checkpoint equals the 90-day
+  `d030.bin`), `page RUN` (render to `.work/vis/` with `--assets`), `shots` (parallel capture of the spec's
+  surfaces, tabs full height, sheets by pinned key on the capture copy; at most 45 s for 14 surfaces), `gates`
+  (`--browser` as above, with `search.browser.test.cjs` reading an optional `A2_CHROME` executable path (the one allowed edit to that test); `--conformance` over every sheet kind present, sampling up to 5 sheets per kind plus both tabs; `--spec` for the 14
+  surfaces: height, token parity, `odiff` vs budget; `--budget` render time and page bytes; `--contract` the layout
+  tests by name), `ratchet` (lower budgets that improved, never raise), `pdf`. The conformance values come from
+  `experiments/visual/tokens.json`, generated from `design.css` by the harness. Owns `scripts/visual/`,
+  `experiments/visual/spec.json`, `tokens.json`. **Self-tests (no vacuous gates):** mock vs itself passes at 0%; a
+  mock copy with one font size changed fails conformance; with one number deleted fails parity; with a block
+  moved fails `odiff`; a height off by 20% fails. Done: the harness reproduces the baseline table (within 0.1%) and
+  fails on it; the self-tests pass; capture time recorded.
+- **P0.3 Loop timings and the 30-day gates.** With P0.2, record in the campaign log: re-render, capture, gate times
+  on the 30-day and 90-day runs. If capture exceeds 45 s the first P1 item is to fix that.
+- **P0.4 Disk** (coordinator, with P0.2): `git worktree remove` and `git branch -d` the merged worktrees created in
+  the preceding session (`agent-a26f1b58535eb5ceb`, `agent-a2ea1f9356150ec77`, `agent-a449433ba81013a23`,
+  `agent-a452a449422591d18`, `agent-a7467265f3867e515`, `agent-a8104b61bd9d35c5b`, `agent-a87fbd06acee6bc3d`,
+  `agent-aa1fec370c10834e6`, `agent-abb8a7a25eb3bcf1b`, `report-bugs`, `report-bugs-2`) after `git branch --merged main`
+  confirms each. Leave `agent-a7387b686b8745311`, `agent-a8e935cd4510f68cd`, `agent-a9ac2d8906a7e80d9`,
+  `agent-a513255b627bf329b`, `campaign-webgame`, `prototype/vendored-minisearch`: not this campaign's.
+
+Phase end: harness self-tests green; baseline logged; both reference runs verified; the two red tests resolved.
+
+### P1 Foundation (two lanes, disjoint)
+
+These are built before any surface lane starts. Lanes add to a structure; they do not invent it in parallel.
+
+- **F1 Stylesheet** (worker). Owns `style.css` (becoming `style/*.css`), `assets.rs` (the asset list), and the tests
+  that read CSS text. (a) Split `style.css` into ordered partials: `tokens`, `base`, `components`, then one file per
+  surface family (tabs, person, battle, expedition-places, world-sheets, records), concatenated in a fixed order
+  into the one page stylesheet; the concatenation is byte-identical to the old file (proof: `cmp`). (b) Replace the
+  token layer with `design.css`'s (type scale 28/20/15/12, spacing 4/8/16/24/40, radius 4/999, one border, one
+  shadow, rarity/tier/kind/gauge colors, `--col`, `--lore`, `--c-creature`), serif everywhere with tabular figures,
+  light only (decision 1); (c) port the shared components as classes the surfaces will use: `.sheet` shell, `.kind`,
+  `.title`, `.lede`, `.facts`, `.section`, `.row` (`.dated`), `.tag`, `.ref` colors and `data-gone`, tooltip card with
+  kind-colored edge, `.meter` and `.scale`, `.ic` (and `.pad` until icons are trimmed), `.figure` rules, `.phases`.
+  Prereq: P0. Done: the page renders with the new tokens and base on the 30-day run; `vis gates --conformance`
+  fails only on surface markup, not on global CSS; layout-contract CSS tests pass.
+- **F2 Shared markup and script** (worker). Owns `skeleton.rs`/`skeleton.html`, `ui.html` macros, `sheets.rs` shared
+  parts (mention, link, entry head, tooltip attributes), `icons.rs`, `app.js` (tooltip card, `dressMention`), and the
+  markup the components need: the sheet skeleton as the mock's shell (kind, title, lede, facts strip of at most 4,
+  sections of at most 5 rows with an "and N more" link), meter and scale macros, tooltip text builder (no "alive" or
+  "dead"; "fell day N" for the dead), dead-name `data-gone` on every kind of link to a person, rarity/tier/kind
+  attributes on every name, icon trimming at render. Prereq: P0. Does not touch per-surface Rust. Done: a mention in
+  each kind renders with the colors and tooltip of the mock on the 30-day page; the mention and tooltip tests pass
+  or are updated per the prescribed rule.
+
+Phase end (the two merged, in order F1 then F2): checks of the areas touched; 90-day conformance run logged.
+Widest lanes: 2.
+
+### P2 Surfaces (six lanes, disjoint ownership; prereq P1)
+
+Each lane builds its surfaces to the mocks' structure and content, per surface family. Order inside a lane:
+structure and content first, then token conformance, then `odiff`. A lane's items end on the 30-day structural
+gates and the lane's eyes on the capture; its last item runs `vis gates --spec` on the 90-day run for its surfaces.
+
+| Lane | Owns (files) | Surfaces and what the mock asks |
+|---|---|---|
+| **A tabs** | `report.rs`, `panels.rs`, `timeline.rs`, `economy.rs`, `renown.rs`, `crime.rs`, `monument.rs`, `work_bouts.rs`, `story.html`, `sidebar.html`, `document.html`, `timeline.html`, `economy.html`, `renown.html`, `crime-ledger.html`, `work-bouts.html`, the tab CSS partial | `tab-world` (headline claim from the run, four framing numbers, one lead story and the rest as headings, the timeline strip with floors and deaths lanes and compact balance line, economy charts compact; the guide as a serif sidebar), `tab-floor-1` (cleared and unfinished floor templates), all panels moved to their own destinations |
+| **B people** | `person.rs`, `person/*`, `lives.rs`, `livelihood.rs`, `nerve.rs`, `ties.rs`, `bands.rs`, templates `life-story`, `lifeline`, `kit`, `reading-bar`, `ties-of`, `facts`, `*-sheet` for bands/companies/households/raids, the person CSS partial | `sheet-player-busiest/typical` (two columns, life chart, ties diagram with all names, equipment with icons, gauges, karma `.scale`, facts at death for the dead), `sheet-group-busiest` (household with roles and ranks) |
+| **C battle** | `fight.rs`, `fight/*`, `presentation.rs`, `battle-text` crate (`sheet.rs`, `templates/`), the battle CSS partial | `sheet-battle-busiest/typical`: fighter cards, full move-by-move log one move per line, damage colored by size, wounds and statuses by meaning, rounds, one calculation open (`details.hit` stays the only disclosure), improved line wording, "last blow" credit rule kept |
+| **D1 world sheets** | `sheets.rs` (monster, boss, item, directory), `things.rs`, `codex.rs`, `folds.rs`, templates `item-story`, `folded`, `blocks`, `effects`, `floor-guide`, the world-sheets CSS partial, directory JS in `app.js` | `sheet-monster/boss/gear/item`, glossary and term sheets, floor guide and player directory (by rule) |
+| **D2 records** | `why.rs`, `craft.rs`, `whimsy.rs`, `knowledge.rs`, `works.rs`, templates `why-sheet`, `decision`, `death-sheet`, `craft-sheet`, `wonder-sheet`, `fact-sheet`, `travel-tree`, the records CSS partial | why, death, craft record, fact, work sheets (small-kinds board mock, death by rule); a dead person's three statements of death become one |
+| **E expedition and places** | `expedition.rs`, `strata.rs`, `places.rs`, templates `expedition-sheet`, `route*`, `place*`, `floor-map`, `danger`, the expedition-places CSS partial | `sheet-expedition-busiest/typical`, `sheet-location-busiest`, and the floor map (both floor states) that lane A's floor tab embeds as given |
+
+Cross-lane contract: lane A treats `places::floor_map` as a given API; lane E exposes it with the cleared and
+unfinished states in its first item and does not change its signature afterwards. Lane D1 owns `sheets.rs` after F2
+has merged. Shared CSS lives in F1's partials; a lane that needs a new shared component writes it in its own
+partial and reports it (`chore` note in the log); the coordinator promotes it to `components` at phase end.
+Prerequisites across lanes: A needs E's floor map item; nothing else crosses.
+
+Phase end: all six merged one at a time (review diff, rebase onto `redesign`, fast-forward, run the lane's checks on
+the merged tree), then the 90-day `vis gates --spec` and `--conformance` over the whole page, the layout-contract
+tests, and the report tests. Widest lanes: 6.
+
+### P3 Hardening (two lanes)
+
+- **H1 Conformance sweep** (worker): render the 90-day page; for every sheet kind present, the unmocked ones included,
+  fix violations of D2 (fonts, sizes, spacing, radii, borders, colors, disclosure, form-follows-data) in the owning
+  lane's files; log each. Prereq: P2. Owns no new files; works through the lanes' files one family at a time.
+- **H2 Data bugs** (worker; `root-cause`): the open list: facts strip fame (decision 3), `fight` Kills credit beside
+  the last-blow tag, a dead person's death stated once, "died here" place tooltips rewritten to "fell here" (telling
+  pack), plus anything the gates exposed. Prereq: P2. Test first.
+
+Phase end: D2 green on the 90-day page; D3 gates logged; the contract tests green.
+
+### P4 Polish and optimization
+
+- **O1 Ratchet and polish** (one lane): drive each surface's `odiff` from its budget to the D3 targets (tabs 12%,
+  sheets 8%) by fixing the largest differing regions first (`odiff --diff-mask` output); log any surface that cannot
+  reach its target after 3 attempts with its diff image, park it.
+- **O2 Budgets** (one lane): meet D5 (render time and page size at most 1.1 times baseline) by measuring where the
+  render spends time (the `profile-phases.txt` stage table) and where the page grew; remove the CSS the split made
+  dead.
+- **O3 Dead code** (`dead-code-archaeology`): delete CSS selectors that match no element on any rendered page (all
+  sampled surfaces) and are not named in a template or in `app.js`, templates no builder uses, and
+  `experiments/visual/design.css` once the report's stylesheet carries the tokens.
+
+### P5 Close
+
+Coordinator only: `make ci` once, for this reason: the campaign touched the report, `battle-text` and the telling
+pack, which `make ci` exercises together with the battle suites; `vis pdf` for D7; `ultrareview` and fix its P1 and P2
+findings; update `docs/worldlab.md` §9, `docs/DESIGN-SYSTEM.md`, `docs/PERF.md`; write the final report as a last line of §14 and the reply.
+
+## 6. Acceptance (every proof is a command; nothing waits on a person)
+
+| Deliverable | Proof |
+|---|---|
+| D1 | `scripts/visual/vis selftest` passes (the controls in P0.2); `vis shots --run 90d` takes at most 45 s |
+| D2 | `scripts/visual/vis gates --conformance --run 90d` exits 0 |
+| D3 | `scripts/visual/vis gates --spec --run 90d` exits 0 at the final targets; `vis ratchet --check` shows no budget above its baseline |
+| D4 | `target/iteration/worldlab world --profile exercise --content content --seed 1 --day-cap 90 --players 100 --floors 5 -o .work/vis/h` gives `final_hash` equal to the spec pin; `cargo test --profile iteration-test -p a2-worldlab --lib -- report::` passes; `cargo test --profile iteration-test -p a2-battle-text`; `node --test crates/worldlab/src/report/search.test.cjs`; `scripts/visual/vis gates --browser` (runs `search.browser.test.cjs` against the 90-day page through Playwright at `/Users/josh/d/discover/node_modules` and the Chromium app; reports `not run` and fails the gate if either is missing); `scripts/visual/vis gates --contract` |
+| D5 | `scripts/visual/vis gates --budget --run 90d` exits 0 |
+| D6 | `rg -n 'design.css|dark' docs/worldlab.md docs/DESIGN-SYSTEM.md` finds nothing stale; docs diff reviewed in the final report |
+| D7 | `runs/visual/review-final.pdf` and the unmocked before/after PDF exist and open (`qlmanage -t`) |
+
+## 7. Parity register
+
+The reference is the current report plus the mocks. Behaviors of the current report that must survive the redesign
+and are covered by the existing tests: addressing (`#tab/key`, a sheet opening in a tab that lacks it), stacked
+dialogs and Escape, search, tooltips one level deep after hover intent, the economy cache and decisions replay
+(untouched), offline and escaped output, repeatability (same input, same bytes), print layout, reduced motion. A test
+is changed only by the prescribed rule; a behavior with no test that a lane's change could alter gets a test in that
+lane's item.
+
+## 8. Contract changes
+
+- **Pre-authorized:** the HTML structure and `data-` attributes of the page (no external consumer reads them; the
+  search index reads only entry text and the key scheme); `style.css` split into partials and the `assets.rs`
+  asset list; `app.js`; templates; telling-pack wording; report test updates under the prescribed rule; docs; the
+  `vis` tool and spec files; icon trimming at render.
+- **Forbidden:** any change to the simulation crates, `model`, `agent`, `protocol`, content packs other than the
+  telling pack, saved-run formats (`RUN_FORMAT`, `PACK_FORMAT`), the world hash, the sheet key scheme, `make
+  determinism` inputs; a new dependency; a disclosure widget other than `details.hit`; a second stylesheet or script
+  outside the one page.
+- Every contract change made is a line in the decision log, and the final report lists them for the owner.
+
+## 9. Non-goals
+
+Dark mode; mobile or narrow layouts; new content or new world mechanics; changing what is simulated or saved;
+rewording the world's telling beyond the lines the mocks reword; redesigning the mocks (a mock the executor
+believes is wrong is built as drawn and the objection is logged for the owner); an in-page theme switch; animations
+beyond what exists; performance work outside D5.
+
+## 10. Risks and the guards for them
+
+- **Pinned tests are many** (about 890 HTML-string assertions). Guard: update-with-the-cut rule; run the lane's tests
+  by name after each item and the whole `report::` set at phase ends (42.5 s warm).
+- **Hand-written wording in the mocks vs generated sentences.** Guard: token parity gate allows 5% of mock tokens
+  missing and 15% extra; `odiff` budgets start at the baseline and only tighten.
+- **Shared files.** `style.css` (split in P1), `sheets.rs` (F2 then D1), `report.rs` and `places.rs` (A and E
+  with the floor-map contract), `app.js` (F2 owns the tooltip code; D1 the directory block). A lane that must touch
+  a file it does not own stops that item, logs it, and continues with another.
+- **The host is noisy and disk is tight** (75 GB free): per-lane budgets in the charter; no `iteration-test` builds
+  left behind.
+
+## 11. For the owner afterwards
+
+The review PDFs (`runs/visual/review-final.pdf`, the unmocked before/after); the decision log; surfaces parked with
+diff images; the contract changes list; the opinions a lane logged about a mock; the unmerged old worktrees
+the campaign left alone (`agent-a7387b686b8745311`, `agent-a8e935cd4510f68cd`, `agent-a9ac2d8906a7e80d9`,
+`agent-a513255b627bf329b`).
+
+## 12. Reference
+
+### Code map (read at `2eb1d7d1`; the paths are under `crates/worldlab/src/report/` unless they name a crate)
+
+| Surface | Rust builders | Templates (R/templates) | Pinned tests |
+|---|---|---|---|
+| World and floor tabs | `report.rs` (`tabs`, `page`, `chapters`, `guide`, `document`, `Tab`), `panels.rs` (`PANELS`), `timeline.rs`, `economy.rs`, `renown.rs`, `crime.rs`, `monument.rs`, `work_bouts.rs` | `story.html`, `sidebar.html`, `document.html`, `timeline.html`, `economy.html`, `renown.html`, `crime-ledger.html`, `work-bouts.html`, `ui.html` | `tests.rs` tab/panel/address tests, `tests/timeline.rs`, `tests/economy.rs`, `tests/crime.rs`, `tests/work_bouts.rs`, `tests/board.rs` |
+| Player | `person.rs`, `person/{summary,story,kit,identity,facts,lifeline,way}.rs`, `lives.rs`, `livelihood.rs`, `nerve.rs` | `skeleton.html`, `life-story.html`, `lifeline.html`, `kit.html`, `reading-bar.html`, `ties-of.html`, `facts.html` | `tests.rs` person tests, `tests/livelihood.rs`, `tests/knowledge.rs`, `tests/sheet_text.rs` |
+| Group (band, company, household, raid company) | `ties.rs`, `bands.rs` | `band-sheet.html`, `company-sheet.html`, `household-sheet.html`, `raid-sheet.html`, `bands.html` | `tests/ties.rs`, `tests/sheet_text.rs` |
+| Battle | `fight.rs`, `fight/{roster,summary,told}.rs`, `presentation.rs`, crate `battle-text` (`sheet.rs`, `templates/*.html`) | `fight-roster.html`, `fight-summary.html`, `fight-rewards.html`, `battle/step.html` | `tests.rs` fight tests, `tests/no_dropdowns.rs` |
+| Expedition, location, floor map | `expedition.rs`, `strata.rs`, `places.rs` | `expedition-sheet.html`, `route*.html`, `place*.html`, `floor-map.html`, `danger.html` | `tests/expedition.rs`, `tests/places.rs` |
+| Creature, boss, item, gear, glossary, terms, directory | `sheets.rs` (`monster_sheet`, `boss_sheet`, `item_sheet`, `directory_entry`), `things.rs`, `codex.rs`, `folds.rs`, `skeleton.rs` | `skeleton.html`, `item-story.html`, `folded.html`, `blocks.html`, `effects.html`, `floor-guide.html` | `tests.rs` sheet tests, `tests/things.rs`, `tests/effects.rs`, `tests/redundancy.rs` |
+| Why, death, craft/record, fact, work | `why.rs`, `craft.rs`, `whimsy.rs`, `knowledge.rs`, `works.rs`, `economy.rs` (rare sheets) | `why-sheet.html`, `decision.html`, `death-sheet.html`, `craft-sheet.html`, `wonder-sheet.html`, `fact-sheet.html`, `travel-tree.html` | `tests/why.rs`, `tests/told_threads.rs`, `tests/whimsy.rs`, `tests/knowledge.rs` |
+| Shared blocks | mention/tooltip data `sheets.rs` (`mention`, `link_marked`, `entry head`), `icons.rs`, `fragments.rs`, `anchors.rs`, `cards.rs`, `assets.rs` (`BUILT_IN` template list) | `mention.html`, `entry-head.html`, `ui.html` macros (`hp_bar`, `nerve_bar`, `karma_bar`, `lane`) | `tests.rs` (tooltips, anchors), `tests/redundancy.rs` |
+
+Sizes: `style.css` 1,547 lines / 106 KB with 122 custom properties; `app.js` 810 lines; 76 templates. A sheet is
+stored once as `<template data-sheet="KEY" data-eyebrow data-title data-kind data-tip …>` (`entry-head.html`,
+`sheets.rs` `Template`); the tooltip card is built in `app.js` (`openTip`) at hover from those attributes. The only
+`<details>` in a page are the fight blows' `details.hit` (`battle-text/templates/step.html`).
+
+**Layout contract tests** (must stay green; update only as decision 1 or the tests-change-with-the-cut rule says):
+`tests/no_dropdowns.rs` (no `<details>`/`summary`/toggles outside `details.hit`; asserts `app.js` text),
+`history_is_offline_escaped_repeatable_and_honest_about_stalling` (one `<script>`, no external URLs),
+`the_page_has_no_narrow_layout_and_no_viewport_notice`, the stacked-dialog/Escape test (asserts `app.js` and
+`style.css` text: the CSS split must keep the strings those tests search for in the concatenated page CSS),
+and the reduced-motion/print test.
+
+## 13. Decision log (append only: one line per judgment call)
+
+## 14. Campaign log (append only: one line per phase end)
+
+## 15. Preflight verdict
+
+(Written by the planner on completion of the preflight pass; see the reply.)
