@@ -1,10 +1,4 @@
 /* ── An outing's sheet ───────────────────────────────────────────────────── */
-/* What it took, in the colors of what is counted. */
-.xp { color: var(--xp); }
-.coin { color: var(--col); }
-/* What a list leaves out is said once, in words (there is no sheet of the rest); and under a lede
-   the line that names the company a march belonged to has the same quiet voice. */
-.rest { display: block; margin-top: var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
 .row .fights { display: inline; }
 /* A death a list opens is told by the name alone: the person's own muted ink, not the death's red. */
 .section .ref[data-kind="death"][data-gone] { color: var(--muted); }

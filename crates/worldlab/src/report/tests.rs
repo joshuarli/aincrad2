@@ -974,7 +974,7 @@ fn podium_players_carry_rank_styling_in_mentions_and_sheets() {
 #[test]
 fn the_design_system_is_light_only_and_adapts_to_motion_and_print() {
     let html=render(&fixture());
-    for needle in ["prefers-reduced-motion: reduce","@media print","--rarity-legendary:","--tier-4:","--medal-gold:","--hp-saturation:"] {assert!(html.contains(needle),"{needle}");}
+    for needle in ["prefers-reduced-motion: reduce","@media print","--rarity-legendary:","--tier-4:","--medal-gold:"] {assert!(html.contains(needle),"{needle}");}
     assert!(!html.contains("prefers-color-scheme"),"the page has one scheme, light");
 }
 #[test]

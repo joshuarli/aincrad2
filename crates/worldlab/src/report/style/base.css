@@ -28,10 +28,8 @@ strong { font-weight: 600; }
 }
 
 /* ── Masthead ────────────────────────────────────────────────────────────── */
-.masthead { padding-block: var(--s5) var(--s4); }
 h1 {
     margin: var(--s3) 0;
     font: 600 var(--t-display) / 1.2 var(--serif);
     text-wrap: balance;
 }
-.dek { font-size: var(--t-body); line-height: 1.55; color: var(--muted); text-wrap: balance; }

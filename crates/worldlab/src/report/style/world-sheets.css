@@ -50,8 +50,6 @@
 .life-spark .tl-died { stroke-width: 2.5; }
 
 /* ── World sheets: creature, boss, gear, thing ─────────────────────────────── */
-/* What a thing is worth in col is read in col's own color wherever a sheet says it. */
-.money { color: var(--col); }
 /* A muted aside at the right of a row (a day, a rank) is not a figure, so it is not in the figure's weight. */
 .row .value > .detail { font-weight: 400; }
 /* The forms of a boss's fight are one gauge, each as wide as the share of its strength it lasts: the card
@@ -87,8 +85,6 @@ a.more > .ic { display: none; }
 .modal:is([data-kind="monster"], [data-kind="boss"], [data-kind="item"], [data-kind="gear"]):not([data-size]) { width: min(880px, 100%); }
 /* A march is named in the sheet's ink: how it ended is the right-hand words, not its color. */
 [data-section="came"] .ref[data-kind="group"] { color: inherit; }
-/* What a list leaves out, said in words where there is no sheet to send the reader to. */
-.left-out { display: block; margin-top: var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
 /* The guide is four columns read side by side: it takes the window, not a sheet's width. */
 .modal[data-kind="directory"] { width: min(88rem, 100%); }
 /* A name that wraps in a narrow column leaves its note its own line. */
