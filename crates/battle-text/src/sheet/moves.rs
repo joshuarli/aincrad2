@@ -82,6 +82,8 @@ struct Composer<'a, 'r> {
     links: &'r dyn Links,
     templates: &'r dyn Templates,
     began: &'r HashSet<EventId>,
+    /// The harm already told of each person: a venom put on again after it wore off is not told again.
+    harmed: std::cell::RefCell<HashSet<(ActorId, StatusId)>>,
     delivered: &'r HashMap<EventId, i32>,
     /// What strikes took, sorted, for how large a figure is among them.
     figures: &'r [i32],
@@ -215,7 +217,7 @@ impl Composer<'_, '_> {
                 // What going down put on someone is said by the going down.
                 EventKind::StatusApplied { .. } if event.cause.is_some_and(|cause| strike.moment.iter().any(|index| events[*index].id == cause && matches!(events[*index].kind, EventKind::Downed { .. }))) => {}
                 EventKind::StatusApplied { actor, status, .. } if self.began.contains(&event.id) => {
-                    if actor == target { harmed.push(status); }
+                    if actor == target { if self.harmed.borrow_mut().insert((actor, status)) { harmed.push(status); } }
                     else if source.side(actor).is_some() && source.side(actor) == attacker_side {
                         match helped.iter_mut().find(|(known, _)| *known == status) { Some((_, who)) => who.push(actor), None => helped.push((status, vec![actor])) }
                     } else { elsewhere.push((actor, status)); }
@@ -370,7 +372,7 @@ pub(super) fn rounds(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Li
         _ => None,
     }).sum::<i32>()).filter(|sum| *sum > 0).collect();
     sums.sort_unstable();
-    let composer = Composer { reading, viewpoint, links, templates, began: &began, delivered: &accounts.delivered, figures: &sums };
+    let composer = Composer { reading, viewpoint, links, templates, began: &began, harmed: Default::default(), delivered: &accounts.delivered, figures: &sums };
 
     enum Item<'a> { Move { strike: &'a Strike, told: Told }, Beat { html: String } }
     // (round of the line, the line's place in the log, what it is)
@@ -437,5 +439,34 @@ impl Composer<'_, '_> {
     /// The sizes narrated figures are weighed against: the same fight-wide spread the strikes' own figures use.
     fn figures_for_prose(&self, accounts: &Accounts) -> Vec<i32> {
         if self.figures.is_empty() { accounts.damage_values.clone() } else { self.figures.to_vec() }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::mention::Span;
+
+    #[test]
+    fn a_working_line_loses_the_replay_noise_and_keeps_every_mention_on_its_words() {
+        let text = "the wolf's accuracy = 107 () and a margin [stream 2/actor 4/counter 9] of 25";
+        let at = text.find("wolf").unwrap();
+        let margin = text.find("margin").unwrap();
+        let line = explain::Line {
+            event: EventId(1), stage: "stat", text: text.to_owned(),
+            spans: vec![
+                Span { range: at..at + 4, mention: Mention::Combatant(ActorId(0)) },
+                Span { range: margin..margin + 6, mention: Mention::Concept(crate::mention::Concept::Margin) },
+            ],
+        };
+        let tidy = tidied(&line);
+        assert_eq!(tidy.text, "the wolf's accuracy = 107 and a margin of 25");
+        let words: Vec<&str> = tidy.spans.iter().map(|span| &tidy.text[span.range.clone()]).collect();
+        assert_eq!(words, ["wolf", "margin"]);
+    }
+
+    #[test]
+    fn rounds_count_from_one_and_hold_a_stretch_of_ticks() {
+        assert_eq!((round_of(0), round_of(ROUND_TICKS - 1), round_of(ROUND_TICKS)), (1, 1, 2));
     }
 }

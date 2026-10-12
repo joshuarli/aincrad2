@@ -31,7 +31,7 @@
                     {% if fighter.statuses %}<p class="line"><span class="k">Statuses</span>{% for line in fighter.statuses %}{% if not loop.first %}; {% endif %}{{ line }}{% endfor %}.</p>{% endif %}
                     {% if fighter.entered %}<p class="line"><span class="k">Entered with</span>{{ fighter.entered }}.</p>{% endif %}
                     {% if fighter.earned and fighter.earned.loot %}<p class="line"><span class="k">Loot</span>{% for line in fighter.earned.loot %}{% if not loop.first %}; {% endif %}{{ line }}{% endfor %}.</p>{% endif %}
-                    {% if fighter.gear %}<div class="gear">{% for piece in fighter.gear %}<span>{{ piece }}</span>{% endfor %}</div>{% endif %}
+                    {% if fighter.gear %}<div class="carried">{% for piece in fighter.gear %}<span>{{ piece }}</span>{% endfor %}</div>{% endif %}
                 </div>
             {% endfor %}
         </div>

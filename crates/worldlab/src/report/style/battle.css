@@ -9,6 +9,7 @@
 .card .who .detail { margin-left: var(--s2); }
 .card .tags { display: flex; gap: var(--s1); flex: none; }
 /* A creature wears its picture large, in front of its name; the fallen are told by the name alone. */
+.card.foe .name .ref { display: inline-flex; align-items: center; }
 .card.foe .name .ic { width: 40px; height: 40px; margin-right: var(--s2); }
 .card[data-gone] .name .ref { color: var(--muted); }
 .card[data-gone] .name::after { content: "\2020"; margin-left: 2px; color: var(--bad); font-size: .8em; vertical-align: .25em; }
@@ -26,8 +27,8 @@
 .card p.line { margin-top: var(--s2); }
 .card p.line + p.line { margin-top: var(--s1); }
 .card .line .k { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); margin-right: var(--s2); }
-.card .gear { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin-top: var(--s2); }
-.card .gear > span { white-space: nowrap; }
+.card .carried { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin-top: var(--s2); }
+.card .carried > span { white-space: nowrap; }
 
 /* The log: rounds of one move to a line. A line is a sentence; a move's working opens inline
    under it, the one disclosure the page allows. */
@@ -88,14 +89,8 @@
 .tally-table .meta { display: block; font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
 .tally-table th .meta:not(:first-child) { display: inline; margin-left: var(--s1); }
 .tally-table tr[data-outcome="dead"] th, .tally-table tr[data-outcome="dead"] td { color: var(--muted); }
-/* What a fight paid, each recipient's experience, col and loot, for the sheets that list rewards. */
-.reward-summary { padding: var(--s2) var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--sunken); }
-.reward-summary h3 { margin: 0 0 var(--s2); font: 600 var(--t-small) / 1.4 var(--serif); }
-.reward-list { list-style: none; display: grid; gap: var(--s2); margin: 0; padding: 0; }
-.reward-list li { display: grid; grid-template-columns: minmax(128px, .6fr) auto auto minmax(160px, 1.4fr); align-items: baseline; gap: var(--s2); font-size: var(--t-body); }
-.reward-recipient { font-weight: 600; }
-.xp-gain, .col-gain { font-variant-numeric: tabular-nums; }
-.loot-obtained { color: var(--muted); }
+/* What a fight paid is a row to each recipient, in the shared row vocabulary; a recipient's loot is the row's muted detail. */
+.rewards .row .detail { margin-left: var(--s2); }
 /* A short pill that says how someone or something came out. */
 .state { --tone: var(--muted); display: inline-block; padding: 0 var(--s2); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--tone) 14%, transparent); color: var(--tone); font: 600 var(--t-small) / 1.6 var(--serif); }
 .state[data-state="alive"] { --tone: var(--good); }
