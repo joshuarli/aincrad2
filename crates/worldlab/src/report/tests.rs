@@ -2503,6 +2503,25 @@ fn a_judgment_marks_the_karma_course_and_is_said_when_pointed_at() {
 }
 
 #[test]
+fn a_killers_karma_lane_is_drawn_where_the_course_is_exact_though_no_judgment_moved_it() {
+    let (saved,_)=climb();let world=&saved.world;
+    let ctx=context(saved);
+    let limit=i32::from(saved.content.renown.karma_limit);
+    let mut killers=0;
+    for player in &world.players {
+        let end=if let a2_sim::state::Life::Dead {at,..}=player.life {at} else {world.time};
+        let drawn=ctx.person_lifeline(player.id,None).contains("<b>Karma</b>");
+        let exact=ctx.karma_course_exact(player.id,end);
+        let moved=ctx.karma_course(player.id,end).iter().any(|(_,karma)|*karma!=0);
+        let killer=i32::from(player.renown.ceiling)<limit;
+        killers+=usize::from(killer);
+        // Whoever has a gauge by the world's record has a lane to match it, and an inexact course is neither.
+        assert_eq!(drawn,exact&&(moved||killer||!player.is_alive()),"{}: lane {drawn}, exact {exact}, moved {moved}, killer {killer}",player.id.0);
+    }
+    assert!(killers>0,"the test world has killers");
+}
+
+#[test]
 fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
     let mut saved=fixture();saved.world.ended=None;saved.world.queue.clear();
     let (founder,other)=(a2_base::ids::PlayerId(0),a2_base::ids::PlayerId(1));

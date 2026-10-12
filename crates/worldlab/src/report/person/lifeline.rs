@@ -60,8 +60,13 @@ impl Ctx<'_> {
             lanes.push(Lane {name:"Purse",note,class:"s-col".into(),said:"Purse over the run".into(),height:LINE_HEIGHT,zero:None,path});
         }
         let limit=i64::from(content.renown.karma_limit);
-        if !content.deeds.is_empty()&&limit>0&&self.karma_course_exact(id,end)&&!self.karma_judgments(id,end).is_empty() {
-            let course:Vec<(SimTime,i64)>=self.karma_course(id,end).into_iter().map(|(time,karma)|(time,i64::from(karma))).collect();
+        // The lane is the world's own course where it is exact. A killing's cost and a duel's righteousness are no judgments of the
+        // chronicle, so what draws it is that the course moved, or that the person killed or died: a person whose gauge is
+        // drawn has their lane.
+        let course:Vec<(SimTime,i64)>=self.karma_course(id,end).into_iter().map(|(time,karma)|(time,i64::from(karma))).collect();
+        let killer=i64::from(player.renown.ceiling)<limit;
+        let moved=course.iter().any(|(_,karma)|*karma!=0);
+        if !content.deeds.is_empty()&&limit>0&&self.karma_course_exact(id,end)&&(moved||killer||!player.is_alive()) {
             let y=|value:i64|lane_y(value,-limit,limit,COURSE_HEIGHT,4);
             lanes.push(Lane {name:"Karma",note:String::new(),class:"s-karma".into(),said:"Hidden karma over the run".into(),height:COURSE_HEIGHT,zero:Some(y(0)),path:steps(&scale,&course,y,end)});
         }
