@@ -534,14 +534,15 @@ long blade and begin with the same sights, so a party told to expect them takes 
 long blade for them and is still waiting when it arrives. That harms the timing of that
 phase; the same briefing can still teach the earlier phases.
 
-- **Belief.** A raid fights on the plan agreed when it formed: for each phase the
-  `boss-pattern` belief held most surely among those who mustered (ties to the lowest
-  player id). A group that is not a raid uses its surest member's belief now. A phase
-  nobody believes anything about is fought blind.
+- **Belief.** Each fighter, in a raid and in a party alike, goes in with the `boss-pattern`
+  beliefs they hold themselves: what they saw, read or were told, a raid's leader and raiders
+  telling one another at the muster place. Someone who was not there for it goes in with only
+  what they hold. A phase a fighter believes nothing about is fought blind by them.
 - **Teaching.** Every phase the fight reached becomes an observed `boss-pattern` belief at
-  full confidence for everyone who lived. Where the plan said otherwise, or nothing, a
-  `boss-surprise` is chronicled. Harm taken on a wrong plan is laid to that belief
-  (`misinformation-harm`); having no plan is ignorance and is attributed to nothing.
+  full confidence for everyone who lived. Where the group's surest member believed otherwise,
+  or nothing, a `boss-surprise` is chronicled. Harm a fighter took on a wrong belief of their own
+  is laid to that belief and to whoever told it (`misinformation-harm`); having none is ignorance
+  and is attributed to nothing.
 - **Failure.** If he is alive at the end, or nobody is, the attempt is a `boss-retreat`
   and the raid is over; the room is open at once. He keeps his wounds until left alone for
   `boss-reset-minutes`.

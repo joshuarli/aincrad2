@@ -924,16 +924,16 @@ optional lasting status, an optional weapon to draw, and how many sentinels arri
 boss alone). It also maps the world's pattern names to technique tags and broken parts to
 the items they yield. `BossBridge::script` turns that into the fight's script, which the
 log records as authored causes. Believing a phase follows a pattern is knowing the look of
-the techniques carrying its tag, so a raid's agreed plan (or the surest member's belief)
-enters as briefing.
+the techniques carrying its tag, so each fighter's own `boss-pattern` beliefs enter as
+briefing: what they hold, or were told at the muster place.
 
 `sim::boss` is the world's part of an attempt:
 
 - *Before.* The briefing; the boss as earlier attempts left it (vitality, injuries,
   blood, gear, surviving guards, parts extracted); the script for the company's size.
-- *After.* The phases reached become observed beliefs; a plan that was wrong or missing
-  for a phase reached becomes a `boss-surprise` event, and a wrong plan that raised
-  someone's injury is laid to that belief. Broken parts yield their drops. A clear is
+- *After.* The phases reached become observed beliefs; a group plan (its surest member's belief) that
+  was wrong or missing for a phase reached becomes a `boss-surprise` event, and a fighter's own wrong
+  belief that raised their injury is laid to that belief and to whoever told it. Broken parts yield their drops. A clear is
   chronicled with its prize, given to the killing source if alive, else to whoever did
   most damage to the boss; the others' envy scales with ambition. A retreat or wipe
   schedules a `BossReset` after `boss-reset-minutes`, which restores the boss fully; a
