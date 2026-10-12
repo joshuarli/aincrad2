@@ -13,6 +13,8 @@ body {
     font-variant-numeric: tabular-nums;
 }
 h1, h2, h3, h4, p, ol, ul, dl, dd { margin: 0; }
+/* A figure sits flush with its text; the browser's own margin on one is not wanted. */
+figure { margin: 0; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--radius); }
 /* A link is ink, underlined in the rule colour; pointing at it darkens the underline and never changes the hue. */
 a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
