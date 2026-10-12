@@ -1,0 +1,1510 @@
+#!/usr/bin/env python3
+"""vis: the visual harness for the history page (renders, captures, gates, review PDFs).
+
+Python 3.9 standard library only. External tools: headless Chrome or Chromium and `odiff`.
+
+Usage (see `vis SUBCOMMAND --help`):
+
+    vis refs [--verify] [--regenerate]   check (or make) the 30-day and 90-day reference runs
+    vis mocks                            re-shoot every mock on this host; compare with the committed PNGs
+    vis page [RUN]                       render the page for a run into .work/vis/
+    vis shots [--run 30d|90d]            capture the pinned surfaces in parallel
+    vis gates [--run 90d] --spec --conformance --budget --browser --contract
+    vis baseline                         measure the pristine binary: render time, page size, unmocked pins
+    vis ratchet [--check]                lower odiff budgets that improved; never raise
+    vis pdf                              runs/visual/review-final.pdf and review-unmocked.pdf
+    vis tokens                           regenerate experiments/visual/tokens.json from design.css
+    vis selftest                         run the gates against doctored copies of the mocks
+
+Files. Everything the harness writes goes under `<worktree>/.work/vis/`, except what other lanes
+must share: the pristine binary and the "before" shots live in `<primary tree>/.work/vis/baseline*`
+and the reference runs in `<primary tree>/runs/ref/{30d,90d}`.
+
+Rendering. A run is rendered from a private copy of its directory (an APFS clone where possible)
+so the derived caches `worldlab history` writes beside a run (economy days, replayed decisions)
+never race between lanes. At most two renders of a run other than `30d` run at once (a flock).
+
+Capture. One headless Chrome load of the page records every surface's height and visible text
+(tabs by `#tab`, sheets by `#tab/key` on a copy that lays the open dialog out as an ordinary
+block); then one screenshot process per surface runs in parallel at 1440 px wide cut to its height.
+
+Token parity (`--spec`). The visible text of the real surface and of the mock are reduced to two
+sets. NUMBER tokens: every run of digits (thousands commas dropped, decimals kept), so `1,705`
+is `1705` and `12-15` is `12` and `15`. NAME tokens: every word that starts with an uppercase
+letter, is at least two characters and is not an English function word (STOPWORDS), lower-cased
+with a trailing 's removed. Sentence-initial words are names unless they are function words, so
+a mock's labels ("Durability") are part of the spec. Gate: at least 95% of the mock's number
+tokens and 95% of its name tokens occur in the real surface, and at most 15% of the real
+surface's number+name tokens do not occur in the mock. Both are over distinct tokens.
+
+Conformance (`--conformance`). Computed styles of every element with a box inside the surface
+(the topmost open dialog for a sheet, the whole body for a tab and for a mock) must stay inside
+experiments/visual/tokens.json: font family equal to the serif stack (so no sans-serif), at most
+4 distinct font sizes and all of them in the type scale, padding/margin/gap each 0 or in the
+spacing scale (an `auto` margin is not a value), border radii in {4px, 999px, 50%} (a radius at
+least half the shorter side counts as 999px, since it is a pill), border colors only the rule
+color, text/background/SVG paint colors only token colors, and no disclosure widget
+(details, summary, select, aria-expanded, aria-haspopup) outside `details.hit`. Pseudo-elements
+are not inspected. tokens.json is generated from design.css by `vis tokens`: custom properties
+`--s<N>` are the spacing scale, `--t-*` the type scale, every `#hex` custom property a color,
+`--rule` the border color, `--serif` the stack, and the radii are the `border-radius` values
+written in design.css that are 4px or more.
+"""
+import argparse, concurrent.futures, contextlib, fcntl, hashlib, html as htmllib, json, math, os, re
+import resource, shutil, struct, subprocess, sys, tempfile, threading, time, unicodedata
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SPEC_PATH = ROOT / "experiments/visual/spec.json"
+TOKENS_PATH = ROOT / "experiments/visual/tokens.json"
+DESIGN_CSS = ROOT / "experiments/visual/design.css"
+BASELINE_PATH = ROOT / "experiments/visual/baseline.json"
+ASSETS = ROOT / "crates/worldlab/src/report"
+WORK = Path(os.environ.get("A2_VIS_WORK", ROOT / ".work/vis"))
+WIDTH = 1440
+ODIFF_TOLERANCE = 0.01  # percentage points: budgets are stored to two decimals
+HEIGHT_RATIO = (0.85, 1.15)
+PARITY_MISSING = 0.05
+PARITY_EXTRA = 0.15
+TARGET_TAB, TARGET_SHEET = 12.0, 8.0
+BUDGET_FACTOR = 1.1
+DEFERRED = 75  # exit status of a time gate the host was too busy to judge
+SAMPLES_PER_KIND = 5
+# Sheet kinds a pinned mock covers; every other kind present in the page is "unmocked".
+MOCKED_KINDS = {"player", "battle", "group", "expedition", "location", "monster", "boss", "gear", "item"}
+CONTRACT_TESTS = [
+    "no_dropdowns",
+    "history_is_offline_escaped_repeatable_and_honest_about_stalling",
+    "the_page_has_no_narrow_layout_and_no_viewport_notice",
+    "no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dismisses_one_at_a_time",
+    "the_design_system_adapts_to_color_scheme_motion_and_print",
+]
+# no_dropdowns names a module of four tests; every other name is one test.
+CONTRACT_EXPECTED = 4 + len(CONTRACT_TESTS) - 1
+# Offsets that align a block with a column of its neighbor, which the approved mocks use and
+# the spacing scale cannot express: the life chart's day axis starts at its 96px label column.
+ALIGNMENT_PX = {96.0}
+NUMBER_IN_MARKUP = r"(?<![\w.,#-]){}(?!\w|\.\d|,\d)"
+STOPWORDS = set("""a an and are as at be but by for from had has have he her his how i if in into is it its
+me my no not of on or our she so than that the their them then there these they this those to up us was we
+were what when where which while who why will with you your""".split())
+
+# ---------------------------------------------------------------------------------------------
+# Paths and tools
+
+
+def git_primary():
+    out = subprocess.run(["git", "-C", str(ROOT), "rev-parse", "--path-format=absolute", "--git-common-dir"],
+                         capture_output=True, text=True)
+    if out.returncode == 0 and out.stdout.strip():
+        return Path(out.stdout.strip()).parent
+    return ROOT
+
+
+PRIMARY = Path(os.environ.get("A2_PRIMARY", git_primary()))
+RUNS = Path(os.environ.get("A2_RUNS", PRIMARY / "runs"))
+BASELINE_BIN = Path(os.environ.get("A2_BASELINE_BIN", PRIMARY / ".work/vis/baseline/worldlab"))
+BASELINE_SHOTS = Path(os.environ.get("A2_BASELINE_SHOTS", PRIMARY / ".work/vis/baseline-shots"))
+
+
+def die(message, code=1):
+    print(f"vis: {message}", file=sys.stderr)
+    sys.exit(code)
+
+
+def chrome():
+    candidates = [os.environ.get("A2_CHROME"), os.environ.get("CHROME"),
+                  "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome",
+                  "/Applications/Chromium.app/Contents/MacOS/Chromium",
+                  "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable", "/usr/bin/chromium", "/usr/bin/chromium-browser",
+                  shutil.which("google-chrome"), shutil.which("chromium"), shutil.which("chromium-browser")]
+    for path in candidates:
+        if path and os.access(path, os.X_OK):
+            return path
+    die("no Chrome or Chromium found; set A2_CHROME to the executable")
+
+
+def odiff_bin():
+    path = os.environ.get("A2_ODIFF") or shutil.which("odiff") or "/opt/homebrew/bin/odiff"
+    if not os.access(path, os.X_OK):
+        die("odiff not found; set A2_ODIFF")
+    return path
+
+
+def worldlab_bin(baseline=False):
+    if baseline:
+        if not BASELINE_BIN.exists():
+            die(f"no pristine binary at {BASELINE_BIN}")
+        return BASELINE_BIN
+    chosen = os.environ.get("A2_WORLDLAB")
+    for candidate in [chosen, ROOT / "target/iteration/worldlab", PRIMARY / "target/iteration/worldlab"]:
+        if candidate and Path(candidate).exists():
+            if str(candidate) != str(ROOT / "target/iteration/worldlab") and not chosen:
+                print(f"vis: using {candidate} (no build in this worktree)", file=sys.stderr)
+            return Path(candidate)
+    die("no worldlab binary: build target/iteration/worldlab or set A2_WORLDLAB")
+
+
+def load_spec():
+    return json.loads(SPEC_PATH.read_text(encoding="utf8"))
+
+
+def load_tokens():
+    if not TOKENS_PATH.exists():
+        die(f"{TOKENS_PATH} missing: run `vis tokens`")
+    return json.loads(TOKENS_PATH.read_text(encoding="utf8"))
+
+
+def run_dir(arg):
+    if arg in ("30d", "90d"):
+        path = RUNS / "ref" / arg
+        if not path.exists():
+            die(f"{path} missing: run `vis refs --regenerate` in the primary tree")
+        return path.resolve(), arg
+    path = Path(arg).resolve()
+    if not (path / "meta.json").exists():
+        die(f"{path} is not a saved run (no meta.json)")
+    return path, path.name
+
+
+def work(*parts):
+    path = WORK.joinpath(*parts)
+    path.mkdir(parents=True, exist_ok=True)
+    return path
+
+
+# ---------------------------------------------------------------------------------------------
+# Subprocess helpers
+
+
+def timed(cmd, **kwargs):
+    """Runs a command; returns (completed, wall seconds, cpu seconds, max RSS bytes)."""
+    start = time.monotonic()
+    proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, **kwargs)
+    out, err = None, None
+    # communicate would reap without rusage; read the pipes in threads and wait4 the pid.
+    chunks = {}
+
+    def drain(name, stream):
+        chunks[name] = stream.read()
+
+    readers = [threading.Thread(target=drain, args=("out", proc.stdout)), threading.Thread(target=drain, args=("err", proc.stderr))]
+    for reader in readers:
+        reader.start()
+    _, status, usage = os.wait4(proc.pid, 0)
+    for reader in readers:
+        reader.join()
+    proc.returncode = os.waitstatus_to_exitcode(status)
+    wall = time.monotonic() - start
+    rss = usage.ru_maxrss if sys.platform == "darwin" else usage.ru_maxrss * 1024
+    done = subprocess.CompletedProcess(cmd, proc.returncode, chunks.get("out", ""), chunks.get("err", ""))
+    return done, wall, usage.ru_utime + usage.ru_stime, rss
+
+
+# No --user-data-dir: a fresh profile directory makes headless Chromium hang on this host, and the
+# default headless profile is private to each process, so parallel runs do not collide.
+def chrome_args(width, height, budget_ms, *extra):
+    return [chrome(), "--headless=new", "--disable-gpu", "--no-first-run", "--no-default-browser-check", "--hide-scrollbars",
+            "--disable-background-networking",
+            f"--window-size={width},{height}", f"--virtual-time-budget={budget_ms}", *extra]
+
+
+def dump_dom(url, budget_ms, height=1000):
+    done = subprocess.run(chrome_args(WIDTH, height, budget_ms, "--dump-dom", url), capture_output=True, text=True)
+    if done.returncode != 0:
+        die(f"chrome failed on {url}: {done.stderr[-400:]}")
+    return done.stdout
+
+
+def screenshot(url, path, height, budget_ms=8000):
+    path = Path(path)
+    if path.exists():
+        path.unlink()
+    done = subprocess.run(chrome_args(WIDTH, height, budget_ms, f"--screenshot={path}", url), capture_output=True, text=True)
+    if done.returncode != 0 or not path.exists():
+        die(f"chrome screenshot failed for {url}: {done.stderr[-400:]}")
+    return path
+
+
+def png_size(path):
+    with open(path, "rb") as f:
+        head = f.read(24)
+    return struct.unpack(">II", head[16:24])
+
+
+# ---------------------------------------------------------------------------------------------
+# The in-page probe
+
+PROBE_JS = r"""<style>
+html.vis-capture[data-modal] { overflow: visible !important; }
+html.vis-capture body > :not(#modals):not(script):not(style) { display: none !important; }
+html.vis-capture .modal-layer[hidden] { display: none !important; }
+html.vis-capture .modal-layer:not([hidden]) { position: static !important; display: block !important; background: none !important; padding: 16px 0 !important; }
+html.vis-capture .modal { height: auto !important; max-height: none !important; margin: 0 auto !important; translate: none !important; animation: none !important; }
+html.vis-capture .modal-body { overflow: visible !important; }
+</style><script>
+(async () => {
+const CFG = __CFG__;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const settle = async (pred, tries = 150) => { for (let i = 0; i < tries; i++) { if (pred()) return true; await wait(20); } return false; };
+const LAYER = '.modal-layer:not(.closing):not([hidden])';
+const topModal = () => [...document.querySelectorAll(LAYER + ' .modal')].at(-1) || null;
+const describe = el => el.localName + (el.classList.length ? '.' + [...el.classList].slice(0, 2).join('.') : '');
+const DISCLOSURE = 'details, summary, select, [aria-expanded], [aria-haspopup]';
+const PAINTERS = new Set(['rect', 'circle', 'ellipse', 'path', 'polygon', 'polyline', 'line', 'text', 'tspan']);
+
+// Visible text, one space between text nodes: innerText joins inline siblings with nothing, which
+// glues a name to the role beside it.
+function visibleText(root) {
+  const parts = [];
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const seen = new Map();
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.textContent.trim();
+    if (!text) continue;
+    const parent = node.parentElement;
+    if (!seen.has(parent)) {
+      const s = getComputedStyle(parent);
+      seen.set(parent, parent.getClientRects().length > 0 && s.visibility !== 'hidden' && !parent.closest('script, style, noscript, template'));
+    }
+    if (seen.get(parent)) parts.push(text);
+  }
+  return parts.join(' ');
+}
+
+function styleTally(root) {
+  const tally = {};
+  const add = (cat, value, el) => {
+    const t = tally[cat] ??= {};
+    const e = t[value] ??= [0, []];
+    e[0]++;
+    if (e[1].length < 3) { const d = describe(el); if (!e[1].includes(d)) e[1].push(d); }
+  };
+  let boxes = 0;
+  for (const el of [root, ...root.querySelectorAll('*')]) {
+    if (el.getClientRects().length === 0) continue;
+    const s = getComputedStyle(el);
+    if (s.visibility === 'hidden') continue;
+    boxes++;
+    const svg = el instanceof SVGElement;
+    const map = el.computedStyleMap ? el.computedStyleMap() : null;
+    if ([...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim())) {
+      add('font-size', s.fontSize, el);
+      add('font-family', s.fontFamily, el);
+      add('font-weight', s.fontWeight, el);
+      add('text-color', s.color, el);
+    }
+    if (s.backgroundColor !== 'rgba(0, 0, 0, 0)' && s.backgroundColor !== 'transparent') add('background', s.backgroundColor, el);
+    // Only elements that paint carry a paint: a group or the root svg merely inherits one.
+    if (svg && PAINTERS.has(el.localName)) {
+      if (el.localName !== 'line' && s.fill !== 'none' && !s.fill.startsWith('url(')) add('paint', s.fill, el);
+      if (s.stroke !== 'none' && parseFloat(s.strokeWidth) > 0 && !s.stroke.startsWith('url(')) add('paint', s.stroke, el);
+    }
+    const box = el.getBoundingClientRect();
+    const corner = ['borderTopLeftRadius', 'borderTopRightRadius', 'borderBottomRightRadius', 'borderBottomLeftRadius'];
+    for (const value of new Set(corner.map(c => s[c]))) {
+      if (value === '0px') continue;
+      const px = parseFloat(value);
+      add('radius', value.endsWith('%') ? value : (px >= Math.min(box.width, box.height) / 2 - 0.01 ? '999px' : value), el);
+    }
+    for (const side of ['Top', 'Right', 'Bottom', 'Left']) {
+      if (parseFloat(s['border' + side + 'Width']) > 0 && s['border' + side + 'Style'] !== 'none') {
+        add('border-color', s['border' + side + 'Color'], el);
+        add('border-width', s['border' + side + 'Width'], el);
+      }
+      if (svg) continue;
+      const pad = parseFloat(s['padding' + side]);
+      if (pad) add('space', Math.round(pad * 2) / 2 + 'px', el);
+      const auto = map && map.get('margin-' + side.toLowerCase());
+      if (!(auto && auto.value === 'auto')) {
+        const margin = parseFloat(s['margin' + side]);
+        // A negative margin is an optical compensation (a padded icon, a needle's centering), not a gap.
+        if (margin > 0) add('space', Math.round(margin * 2) / 2 + 'px', el);
+      }
+    }
+    if (!svg) for (const p of ['rowGap', 'columnGap']) { const g = parseFloat(s[p]); if (g > 0) add('space', Math.round(g * 2) / 2 + 'px', el); }
+  }
+  const disclosure = [...root.querySelectorAll(DISCLOSURE)].filter(el => !el.closest('details.hit, .log details'));
+  for (const el of disclosure) add('disclosure', describe(el), el);
+  return { boxes, tally };
+}
+
+await new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r));
+await wait(500);
+const out = [];
+for (const it of CFG.items) {
+  const rec = { name: it.name, ok: true };
+  if (!it.static) {
+    for (let i = 0; i < 20; i++) {
+      const b = [...document.querySelectorAll(LAYER + ' .modal-close')].at(-1);
+      if (!b) break;
+      b.click();
+    }
+    await wait(450);
+    document.documentElement.classList.remove('vis-capture');
+    location.hash = it.address;
+    if (it.tab) rec.ok = await settle(() => { const h = document.querySelector('.floor-pager [data-floor][aria-current]'); return h && h.dataset.floor === it.tab; });
+    else rec.ok = await settle(topModal);
+    await wait(60);
+  }
+  const root = it.static ? document.body : (it.tab ? document.body : topModal());
+  if (!root) { out.push({ ...rec, ok: false }); continue; }
+  if (CFG.text) rec.text = visibleText(root);
+  if (CFG.style) rec.style = styleTally(root);
+  if (!it.static && !it.tab) document.documentElement.classList.add('vis-capture');
+  // The document is never shorter than the window, so a page that fits is measured by its body.
+  const doc = document.documentElement;
+  const bodyEnd = document.body.getBoundingClientRect().bottom + scrollY + parseFloat(getComputedStyle(document.body).marginBottom);
+  rec.height = Math.ceil(doc.scrollHeight > innerHeight + 1 ? doc.scrollHeight : bodyEnd);
+  document.documentElement.classList.remove('vis-capture');
+  out.push(rec);
+}
+const pre = document.createElement('pre');
+pre.id = 'vis-result';
+pre.textContent = JSON.stringify(out);
+document.body.appendChild(pre);
+})();
+</script>"""
+
+# The screenshot copy: the same capture rules, switched on by the address the page is opened at.
+CAPTURE_SWITCH = """<script>if (/^#[^\\/]+\\/./.test(location.hash)) document.documentElement.classList.add('vis-capture');</script>"""
+
+
+def probe_copy(source, target, cfg, base=False):
+    html = Path(source).read_text(encoding="utf8")
+    if base:
+        # A static mock links design.css and icons by relative path; the copy lives elsewhere.
+        html = html.replace("<head>", f'<head><base href="{Path(source).resolve().parent.as_uri()}/">', 1)
+    end = html.rindex("</body>")
+    target.write_text(html[:end] + PROBE_JS.replace("__CFG__", json.dumps(cfg)) + html[end:], encoding="utf8")
+    return target
+
+
+def run_probe(source, items, text=True, style=False, tag="probe", base=False):
+    """One Chrome load of `source`, visiting every item; returns {name: record}."""
+    cfg = {"items": items, "text": text, "style": style}
+    target = work("tmp") / f"{tag}-{os.getpid()}-{threading.get_ident()}.html"
+    probe_copy(source, target, cfg, base)
+    try:
+        budget = 15000 + 2500 * len(items)
+        dom = dump_dom(target.as_uri(), budget)
+    finally:
+        target.unlink(missing_ok=True)
+    match = re.search(r'<pre id="vis-result">(.*?)</pre>', dom, re.S)
+    if not match:
+        die(f"the probe of {source} did not finish ({len(items)} items); raise the budget or look at the page for script errors")
+    return {rec["name"]: rec for rec in json.loads(htmllib.unescape(match.group(1)))}
+
+
+def run_probe_parallel(source, items, jobs, **kwargs):
+    if len(items) <= 6 or jobs <= 1:
+        return run_probe(source, items, **kwargs)
+    chunks = [items[i::jobs] for i in range(jobs)]
+    merged = {}
+    with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+        for part in pool.map(lambda chunk: run_probe(source, chunk, **kwargs), [c for c in chunks if c]):
+            merged.update(part)
+    return merged
+
+
+# ---------------------------------------------------------------------------------------------
+# Tokens (design.css -> tokens.json)
+
+
+def hex_to_rgb(value):
+    value = value.lstrip("#")
+    if len(value) == 3:
+        value = "".join(c * 2 for c in value)
+    return ",".join(str(int(value[i:i + 2], 16)) for i in (0, 2, 4))
+
+
+def normalize_family(family):
+    return re.sub(r"\s+", " ", family.replace('"', "").replace("'", "")).replace(", ", ",").strip().lower()
+
+
+def generate_tokens():
+    css = DESIGN_CSS.read_text(encoding="utf8")
+    root_block = re.search(r":root\s*\{(.*?)\n\}", css, re.S).group(1)
+    props = dict(re.findall(r"--([\w-]+)\s*:\s*([^;]+);", root_block))
+    colors = {name: value.strip() for name, value in props.items() if re.fullmatch(r"#[0-9a-fA-F]{3,6}", value.strip())}
+    spacing = sorted({int(v[:-2]) for n, v in props.items() if re.fullmatch(r"s\d+", n)})
+    sizes = sorted({int(v[:-2]) for n, v in props.items() if n.startswith("t-")}, reverse=True)
+    radii = sorted({v for v in re.findall(r"border-radius\s*:\s*([^;}]+)", css) if v.strip().endswith("%") or float(re.match(r"[\d.]+", v.strip()).group()) >= 4},
+                   key=lambda v: (v.endswith("%"), float(re.match(r"[\d.]+", v).group())))
+    radii = [r.strip() for r in radii]
+    tokens = {
+        "comment": "Generated by `vis tokens` from experiments/visual/design.css; do not edit.",
+        "serif": props["serif"].strip(),
+        "font_sizes_px": sizes,
+        "max_font_sizes": 4,
+        "spacing_px": spacing,
+        "radii": radii,
+        "border_color": colors["rule"],
+        "colors": colors,
+        "colors_rgb": sorted({hex_to_rgb(v) for v in colors.values()}),
+    }
+    return tokens
+
+
+def cmd_tokens(args):
+    tokens = generate_tokens()
+    TOKENS_PATH.write_text(json.dumps(tokens, indent=1) + "\n", encoding="utf8")
+    print(f"{TOKENS_PATH.relative_to(ROOT)}: {len(tokens['colors'])} colors, sizes {tokens['font_sizes_px']}, spacing {tokens['spacing_px']}, radii {tokens['radii']}")
+
+
+# ---------------------------------------------------------------------------------------------
+# Conformance judging
+
+
+def rgb_of(css):
+    """(r, g, b) in 0..255 of a computed color, ignoring alpha; None if it is not understood."""
+    match = re.match(r"rgba?\(\s*([\d.]+)[ ,]+([\d.]+)[ ,]+([\d.]+)", css)
+    if match:
+        return tuple(float(v) for v in match.groups())
+    match = re.match(r"color\(srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)", css)
+    if match:
+        return tuple(float(v) * 255 for v in match.groups())
+    return None
+
+
+TINT_TOLERANCE = 1.6  # per channel, out of 255: rounding of a computed color-mix
+
+
+def is_token_tint(color, palette):
+    """True if the color is a palette color or lies on the straight sRGB blend of two of them,
+    which is what design.css's own `color-mix(in srgb, A p%, B)` produces."""
+    for a in palette:
+        if all(abs(color[i] - a[i]) <= TINT_TOLERANCE for i in range(3)):
+            return True
+    for ai, a in enumerate(palette):
+        for b in palette[ai + 1:]:
+            d = [b[i] - a[i] for i in range(3)]
+            norm = sum(v * v for v in d)
+            if norm == 0:
+                continue
+            t = sum((color[i] - a[i]) * d[i] for i in range(3)) / norm
+            if -0.0001 <= t <= 1.0001 and all(abs(a[i] + t * d[i] - color[i]) <= TINT_TOLERANCE for i in range(3)):
+                return True
+    return False
+
+
+def rgb_key(css):
+    rgb = rgb_of(css)
+    return ",".join(str(round(v)) for v in rgb) if rgb else css
+
+
+SANS = re.compile(r"sans-serif|-apple-system|system-ui|helvetica|arial|segoe|roboto|\binter\b|verdana|tahoma", re.I)
+
+
+def judge_conformance(style, tokens):
+    """Returns (counts, violations) for one surface's style tally."""
+    tally = style["tally"]
+    palette = [tuple(float(v) for v in c.split(",")) for c in tokens["colors_rgb"]]
+    rule = hex_to_rgb(tokens["border_color"])
+    serif = normalize_family(tokens["serif"])
+    counts, violations = {}, []
+
+    def entries(cat):
+        return tally.get(cat, {})
+
+    def violate(cat, value, entry, why):
+        violations.append({"rule": cat, "value": value, "count": entry[0], "where": entry[1], "why": why})
+
+    sizes = entries("font-size")
+    counts["font_sizes"] = len(sizes)
+    for value, entry in sizes.items():
+        if round(float(value[:-2])) not in tokens["font_sizes_px"] or abs(float(value[:-2]) - round(float(value[:-2]))) > 0.01:
+            violate("font-size", value, entry, "not in the type scale")
+    if len(sizes) > tokens["max_font_sizes"]:
+        violations.append({"rule": "font-size", "value": f"{len(sizes)} distinct", "count": len(sizes), "where": [],
+                           "why": f"more than {tokens['max_font_sizes']} distinct sizes"})
+    families = entries("font-family")
+    sans = 0
+    counts["font_families"] = len(families)
+    for value, entry in families.items():
+        if normalize_family(value) != serif:
+            violate("font-family", value, entry, "not the serif stack")
+        if SANS.search(value):
+            sans += entry[0]
+    counts["sans_elements"] = sans
+    spacing = entries("space")
+    counts["spacing_values"] = len(spacing)
+    for value, entry in spacing.items():
+        px = float(value[:-2])
+        if px not in tokens["spacing_px"] and px not in ALIGNMENT_PX:
+            violate("spacing", value, entry, "not in {" + ",".join(map(str, tokens["spacing_px"])) + "}")
+    radii = entries("radius")
+    counts["radii"] = len(radii)
+    for value, entry in radii.items():
+        if value not in tokens["radii"]:
+            violate("radius", value, entry, "not in " + str(tokens["radii"]))
+    borders = entries("border-color")
+    counts["border_colors"] = len(borders)
+    counts["border_widths"] = len(entries("border-width"))
+    for value, entry in borders.items():
+        if rgb_key(value) != rule:
+            violate("border-color", value, entry, "not the rule color")
+    for cat, label in (("text-color", "text_colors"), ("background", "background_colors"), ("paint", "paint_colors")):
+        found = entries(cat)
+        counts[label] = len(found)
+        for value, entry in found.items():
+            color = rgb_of(value)
+            if color is None or not is_token_tint(color, palette):
+                violate(cat, value, entry, "not a token color or a blend of two")
+    disclosure = entries("disclosure")
+    counts["disclosures"] = sum(e[0] for e in disclosure.values())
+    for value, entry in disclosure.items():
+        violate("disclosure", value, entry, "only details.hit may disclose")
+    counts["boxes"] = style["boxes"]
+    return counts, violations
+
+
+# ---------------------------------------------------------------------------------------------
+# Token parity
+
+
+NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
+WORD = re.compile(r"[^\W\d_](?:[\w'’-]*[^\W_])?")
+
+
+def tokens_of(text):
+    text = unicodedata.normalize("NFKC", text).replace("’", "'")
+    numbers = {m.group().replace(",", "") for m in NUMBER.finditer(text)}
+    names = set()
+    for m in WORD.finditer(text):
+        word = m.group()
+        if not word[0].isupper() or len(word) < 2:
+            continue
+        word = re.sub(r"'s$", "", word).casefold()
+        if len(word) >= 2 and word not in STOPWORDS:
+            names.add(word)
+    return numbers, names
+
+
+def judge_parity(real_text, mock_text):
+    rn, rw = tokens_of(real_text)
+    mn, mw = tokens_of(mock_text)
+    miss_n, miss_w = mn - rn, mw - rw
+    cov_n = 1 - len(miss_n) / len(mn) if mn else 1.0
+    cov_w = 1 - len(miss_w) / len(mw) if mw else 1.0
+    real, mock = rn | {"w:" + w for w in rw}, mn | {"w:" + w for w in mw}
+    extra = len({t for t in real if t not in mock}) / len(real) if real else 0.0
+    ok = cov_n >= 1 - PARITY_MISSING and cov_w >= 1 - PARITY_MISSING and extra <= PARITY_EXTRA
+    return {"ok": ok, "number_coverage": cov_n, "name_coverage": cov_w, "extra": extra,
+            "missing_numbers": sorted(miss_n)[:12], "missing_names": sorted(miss_w)[:12],
+            "mock_tokens": [len(mn), len(mw)], "real_tokens": [len(rn), len(rw)]}
+
+
+# ---------------------------------------------------------------------------------------------
+# odiff
+
+
+def odiff(real_png, mock_png, diff_png):
+    """Percentage of differing pixels, odiff --threshold 0.1 --aa; sizes may differ."""
+    done = subprocess.run([odiff_bin(), str(real_png), str(mock_png), str(diff_png), "--threshold", "0.1", "--aa", "--parsable-stdout"],
+                          capture_output=True, text=True)
+    out = done.stdout.strip()
+    if done.returncode == 0:
+        return 0.0
+    match = re.fullmatch(r"(\d+);([\d.]+)", out)
+    if done.returncode == 22 and match:
+        return float(match.group(2))
+    die(f"odiff failed ({done.returncode}) on {real_png} vs {mock_png}: {out} {done.stderr[-200:]}")
+
+
+# ---------------------------------------------------------------------------------------------
+# Rendering
+
+
+@contextlib.contextmanager
+def render_slot(label):
+    """At most two renders of a run other than the 30-day one at once."""
+    if label == "30d":
+        yield
+        return
+    lock_dir = RUNS / ".vis-locks" if RUNS.exists() else work("locks")
+    lock_dir.mkdir(exist_ok=True)
+    handles = [open(lock_dir / f"render-{i}.lock", "w") for i in range(2)]
+    noticed = False
+    held = None
+    try:
+        while held is None:
+            for handle in handles:
+                try:
+                    fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    held = handle
+                    break
+                except OSError:
+                    pass
+            if held is None:
+                if not noticed:
+                    print("vis: two renders already running; waiting", file=sys.stderr)
+                    noticed = True
+                time.sleep(2)
+        yield
+    finally:
+        for handle in handles:
+            handle.close()
+
+
+DERIVED = ("economy-days.bin", "decisions.bin", "decisions-replayed.bin", "history.html")
+
+
+def private_run(source, label):
+    """A clone of a run's directory without derived files, so rendering writes caches only here."""
+    source = source.resolve()
+    dest = work("runs") / label
+    marker = dest / ".vis-source"
+    stamp = f"{source}\n{hashlib.sha1((source / 'meta.json').read_bytes()).hexdigest()}"
+    if marker.exists() and marker.read_text() == stamp:
+        return dest
+    shutil.rmtree(dest, ignore_errors=True)
+    dest.mkdir(parents=True)
+    clone = ["cp", "-cR"] if sys.platform == "darwin" else ["cp", "-R", "--reflink=auto"]
+    for entry in sorted(source.iterdir()):
+        if entry.name in DERIVED or entry.name == "program.txt":
+            continue
+        subprocess.run(clone + [str(entry), str(dest / entry.name)], check=True)
+    program = source / "program.txt"
+    if program.exists():
+        (dest / "program.txt").write_text(str((source / program.read_text().strip()).resolve()) + "\n")
+    marker.write_text(stamp)
+    return dest
+
+
+def clear_derived(dest):
+    for name in DERIVED:
+        (dest / name).unlink(missing_ok=True)
+
+
+def render_page(arg, baseline=False, cold=False, out=None):
+    """Renders the run's page; returns dict(page, wall, cpu, rss, bytes)."""
+    source, label = run_dir(arg)
+    binary = worldlab_bin(baseline)
+    dest = private_run(source, label)
+    if cold:
+        clear_derived(dest)
+    page = Path(out) if out else (BASELINE_SHOTS.parent / "baseline" / f"page-{label}.html" if baseline else work() / f"page-{label}.html")
+    page.parent.mkdir(parents=True, exist_ok=True)
+    cmd = [str(binary), "history", str(dest), "-o", str(page)]
+    if not baseline:
+        cmd += ["--assets", str(ASSETS)]
+    env = dict(os.environ, TMPDIR=str(work("tmp")))
+    with render_slot(label):
+        done, wall, cpu, rss = timed(cmd, env=env)
+    if done.returncode != 0:
+        die(f"render failed ({done.returncode}): {done.stderr[-600:] or done.stdout[-600:]}")
+    return {"page": page, "label": label, "wall": wall, "cpu": cpu, "rss": rss, "bytes": page.stat().st_size}
+
+
+def page_for(args, baseline=False):
+    """The page to work on: --page, or a fresh render unless --no-render."""
+    label = args.run if args.run in ("30d", "90d") else Path(args.run).name
+    if getattr(args, "page", None):
+        return Path(args.page).resolve(), label
+    existing = (BASELINE_SHOTS.parent / "baseline" / f"page-{label}.html") if baseline else work() / f"page-{label}.html"
+    if getattr(args, "no_render", False) and existing.exists():
+        return existing, label
+    result = render_page(args.run, baseline=baseline)
+    print(f"render {label}: {result['wall']:.1f}s wall, {result['cpu']:.1f}s cpu, {result['bytes'] / 1e6:.1f} MB page")
+    return result["page"], label
+
+
+# ---------------------------------------------------------------------------------------------
+# Surfaces
+
+
+def surfaces_of(spec, label, unmocked=False):
+    pool = spec["surfaces"] + (spec.get("unmocked", []) if unmocked else [])
+    return [s for s in pool if not (label == "30d" and not s.get("in_30d_run", True))]
+
+
+def probe_items(surfaces):
+    items = []
+    for s in surfaces:
+        if s["kind"] == "tab":
+            items.append({"name": s["name"], "address": s["address"], "tab": s["address"].lstrip("#")})
+        else:
+            items.append({"name": s["name"], "address": s["address"]})
+    return items
+
+
+def capture_copy(page, label):
+    html = Path(page).read_text(encoding="utf8")
+    end = html.rindex("</body>")
+    style = PROBE_JS.split("<script>")[0]
+    target = work("tmp") / f"capture-{label}-{os.getpid()}.html"
+    target.write_text(html[:end] + style + CAPTURE_SWITCH + html[end:], encoding="utf8")
+    return target
+
+
+def capture_real(page, label, surfaces, outdir, jobs, text=True):
+    """Heights and text in one load, then one screenshot per surface in parallel."""
+    outdir.mkdir(parents=True, exist_ok=True)
+    start = time.monotonic()
+    found = run_probe(page, probe_items(surfaces), text=text, tag=f"measure-{label}")
+    measured = time.monotonic() - start
+    copy = capture_copy(page, label)
+    results = {}
+
+    def shoot(s):
+        rec = found[s["name"]]
+        if not rec.get("ok") or "height" not in rec:
+            return s["name"], {"name": s["name"], "ok": False, "height": 0, "text": "", "png": None}
+        # Tabs are shot from the plain page, sheets from the capture copy.
+        url = Path(page).as_uri() + s["address"] if s["kind"] == "tab" else copy.as_uri() + s["address"]
+        png = outdir / f"{s['name']}.png"
+        screenshot(url, png, rec["height"])
+        return s["name"], {"name": s["name"], "ok": True, "height": rec["height"], "text": rec.get("text", ""), "png": png}
+
+    try:
+        with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+            # Tallest first so the long tabs do not start last.
+            order = sorted(surfaces, key=lambda s: -found[s["name"]].get("height", 0))
+            for name, rec in pool.map(shoot, order):
+                results[name] = rec
+    finally:
+        copy.unlink(missing_ok=True)
+    return results, measured, time.monotonic() - start
+
+
+def mock_key(path):
+    h = hashlib.sha1()
+    for p in (path, DESIGN_CSS):
+        h.update(Path(p).read_bytes())
+    h.update(chrome().encode())
+    h.update(PROBE_JS.encode())
+    return h.hexdigest()
+
+
+def capture_mock(html_path, name, outdir, style=False, force=False):
+    """Height, text, (style tally) and PNG of a static mock; cached by content."""
+    outdir.mkdir(parents=True, exist_ok=True)
+    html_path = Path(html_path).resolve()
+    meta, png = outdir / f"{name}.json", outdir / f"{name}.png"
+    key = mock_key(html_path)
+    if not force and meta.exists() and png.exists():
+        rec = json.loads(meta.read_text())
+        if rec.get("key") == key and (rec.get("style") or not style):
+            rec["png"] = png
+            return rec
+    rec = run_probe(html_path, [{"name": name, "static": True}], text=True, style=True, tag=f"mock-{name}", base=True)[name]
+    screenshot(html_path.as_uri(), png, rec["height"], budget_ms=5000)
+    meta.write_text(json.dumps({"key": key, "height": rec["height"], "text": rec["text"], "style": rec["style"]}))
+    rec["key"], rec["png"] = key, png
+    return rec
+
+
+def capture_mocks(spec, outdir, jobs, style=False, names=None):
+    surfaces = [s for s in spec["surfaces"] if not names or s["name"] in names]
+    with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+        recs = list(pool.map(lambda s: capture_mock(ROOT / s["mock_html"], s["name"], outdir, style=style), surfaces))
+    return {s["name"]: rec for s, rec in zip(surfaces, recs)}
+
+
+def default_jobs():
+    return max(2, min(8, (os.cpu_count() or 4) - 2))
+
+
+# ---------------------------------------------------------------------------------------------
+# Spec gate
+
+
+def spec_gate(real, mock, budget, kind, diff_png, enforce_odiff=True):
+    """real, mock: {height, text, png}. Returns a result dict; `ok` is the gate verdict."""
+    ratio = real["height"] / mock["height"] if mock["height"] else math.inf
+    height_ok = HEIGHT_RATIO[0] <= ratio <= HEIGHT_RATIO[1]
+    parity = judge_parity(real["text"], mock["text"])
+    pct = odiff(real["png"], mock["png"], diff_png)
+    odiff_ok = pct <= budget + ODIFF_TOLERANCE
+    target = TARGET_TAB if kind == "tab" else TARGET_SHEET
+    structural = height_ok and parity["ok"]
+    return {"ratio": ratio, "height_ok": height_ok, "parity": parity, "odiff": pct, "odiff_ok": odiff_ok,
+            "budget": budget, "target": target, "target_ok": pct <= target,
+            "structural_ok": structural, "ok": structural and (odiff_ok or not enforce_odiff)}
+
+
+def print_spec_table(rows):
+    print(f"{'surface':28} {'real':>6} {'mock':>6} {'ratio':>5}  {'num%':>5} {'name%':>5} {'extra%':>6}  {'odiff%':>6} {'budget':>6} {'target':>6}  verdict")
+    for name, real_h, mock_h, r in rows:
+        p = r["parity"]
+        flags = ("" if r["height_ok"] else "HEIGHT ") + ("" if p["ok"] else "PARITY ") + ("" if r["odiff_ok"] else "ODIFF")
+        print(f"{name:28} {real_h:>6} {mock_h:>6} {r['ratio']:>5.2f}  {p['number_coverage'] * 100:>5.1f} {p['name_coverage'] * 100:>5.1f} "
+              f"{p['extra'] * 100:>6.1f}  {r['odiff']:>6.2f} {r['budget']:>6.2f} {r['target']:>5.0f}{'*' if r['target_ok'] else ' '}  {'ok' if r['ok'] else 'FAIL ' + flags.strip()}")
+
+
+def measure_spec(args, page, label, spec, tokens=None):
+    jobs = args.jobs or default_jobs()
+    surfaces = surfaces_of(spec, label)
+    shots_dir = work("shots", label)
+    real, measured, elapsed = capture_real(page, label, surfaces, shots_dir, jobs)
+    mocks = capture_mocks(spec, work("mock-shots"), jobs)
+    rows, results = [], {}
+    diff_dir = work("diff", label)
+    for s in surfaces:
+        r_rec, m_rec = real[s["name"]], mocks[s["name"]]
+        if not r_rec["ok"]:
+            results[s["name"]] = {"ok": False, "error": "the surface did not open"}
+            continue
+        results[s["name"]] = spec_gate(r_rec, m_rec, s["budget_odiff_percent"], s["kind"], diff_dir / f"{s['name']}.png",
+                                       enforce_odiff=(label != "30d"))
+        results[s["name"]]["real_height"], results[s["name"]]["mock_height"] = r_rec["height"], m_rec["height"]
+        rows.append((s["name"], r_rec["height"], m_rec["height"], results[s["name"]]))
+    return rows, results, elapsed
+
+
+def cmd_gates(args):
+    chosen = [g for g in ("spec", "conformance", "budget", "browser", "contract") if getattr(args, g)]
+    if not chosen:
+        die("name at least one gate: --spec --conformance --budget --browser --contract")
+    codes = {}
+    for gate in chosen:
+        print(f"\n== gate {gate} ({args.run})")
+        start = time.monotonic()
+        codes[gate] = globals()[f"gate_{gate}"](args)
+        verdict = {0: "ok", DEFERRED: "DEFERRED (host busy; not a pass)"}.get(codes[gate], "FAILED")
+        print(f"-- {gate}: {verdict} in {time.monotonic() - start:.1f}s")
+    failed = [g for g, c in codes.items() if c not in (0, DEFERRED)]
+    deferred = [g for g, c in codes.items() if c == DEFERRED]
+    if failed:
+        print(f"\nFAILED gates: {', '.join(failed)}")
+        sys.exit(1)
+    if deferred:
+        print(f"\ndeferred gates: {', '.join(deferred)}")
+        sys.exit(DEFERRED)
+    print("\nall gates passed")
+
+
+def gate_spec(args):
+    spec = load_spec()
+    page, label = page_for(args)
+    rows, results, elapsed = measure_spec(args, page, label, spec)
+    print_spec_table(rows)
+    enforce = label != "30d"
+    bad = [n for n, _, _, r in rows if not r["ok"]]
+    missing = [n for n, r in results.items() if "error" in r]
+    print(f"capture+compare {elapsed:.1f}s; {len(rows)} surfaces, {len(bad) + len(missing)} failing"
+          + ("" if enforce else "; 30d page: odiff reported, budgets not enforced"))
+    for n, _, _, r in rows:
+        if not r["parity"]["ok"] and not r["ok"] or (r["parity"]["missing_numbers"] and not r["parity"]["ok"]):
+            p = r["parity"]
+            print(f"  {n}: missing numbers {p['missing_numbers']} names {p['missing_names']}")
+    for n in missing:
+        print(f"  {n}: did not open")
+    (work() / f"spec-{label}.json").write_text(json.dumps(
+        {"run": label, "results": {n: {k: v for k, v in r.items() if k != "parity"} | ({"parity_ok": r["parity"]["ok"]} if "parity" in r else {})
+                                   for n, r in results.items()}}, indent=1))
+    return 1 if bad or missing else 0
+
+
+def gate_conformance(args):
+    spec, tokens = load_spec(), load_tokens()
+    page, label = page_for(args)
+    jobs = args.jobs or default_jobs()
+    html = Path(page).read_text(encoding="utf8")
+    items = probe_items([s for s in spec["surfaces"] if s["kind"] == "tab"])
+    by_kind = {}
+    for m in re.finditer(r'<template data-sheet="([^"]+)"([^>]*)>(.*?)</template>', html, re.S):
+        key, attrs, body = m.groups()
+        kind = re.search(r'data-kind="([^"]*)"', attrs)
+        size = by_kind.setdefault(kind.group(1) if kind else "-", {})
+        size[key] = max(size.get(key, 0), len(body))
+    for kind, sizes in sorted(by_kind.items()):
+        ranked = sorted(sizes, key=lambda k: (sizes[k], k))
+        picks = sorted({ranked[round(i * (len(ranked) - 1) / (SAMPLES_PER_KIND - 1))] for i in range(SAMPLES_PER_KIND)}) if len(ranked) > 1 else ranked
+        for key in picks:
+            items.append({"name": f"{kind}:{key}", "address": f"#world/{key}", "kind": kind})
+    start = time.monotonic()
+    found = run_probe_parallel(page, items, jobs, text=False, style=True, tag=f"conf-{label}")
+    print(f"probed {len(items)} surfaces in {time.monotonic() - start:.1f}s")
+    report, failing = {}, []
+    header = f"{'surface':26} {'size':>4} {'fam':>3} {'sans':>4} {'text':>4} {'bg':>3} {'brd':>3} {'spc':>3} {'rad':>3} {'dis':>3} {'viol':>4}"
+    print(header)
+    totals = {}
+    for it in items:
+        rec = found.get(it["name"])
+        if not rec or "style" not in rec:
+            failing.append(it["name"])
+            print(f"{it['name']:26} did not open (no sheet body, or its address is not served)")
+            report[it["name"]] = {"error": "did not open"}
+            continue
+        counts, violations = judge_conformance(rec["style"], tokens)
+        report[it["name"]] = {"counts": counts, "violations": violations}
+        c = counts
+        print(f"{it['name']:26} {c['font_sizes']:>4} {c['font_families']:>3} {c['sans_elements']:>4} {c['text_colors']:>4} {c['background_colors']:>3} "
+              f"{c['border_colors']:>3} {c['spacing_values']:>3} {c['radii']:>3} {c['disclosures']:>3} {len(violations):>4}")
+        for v in violations:
+            totals.setdefault(v["rule"], {}).setdefault(v["value"], 0)
+            totals[v["rule"]][v["value"]] += v["count"]
+        if violations:
+            failing.append(it["name"])
+    out = work() / f"conformance-{label}.json"
+    out.write_text(json.dumps(report, indent=1))
+    print("\nviolations by rule (distinct values, elements):")
+    for rule, values in sorted(totals.items()):
+        print(f"  {rule:14} {len(values):4} values, {sum(values.values()):6} elements; e.g. " + ", ".join(
+            f"{v} x{n}" for v, n in sorted(values.items(), key=lambda kv: -kv[1])[:4]))
+    print(f"{len(failing)} of {len(items)} surfaces fail; detail in {out}")
+    return 1 if failing else 0
+
+
+def gate_budget(args):
+    if not BASELINE_PATH.exists():
+        die(f"{BASELINE_PATH} missing: run `vis baseline` on the pristine binary")
+    base = json.loads(BASELINE_PATH.read_text())
+    label = args.run if args.run in ("30d", "90d") else Path(args.run).name
+    if label not in base["runs"]:
+        die(f"no baseline for run {label}; baseline.json has {sorted(base['runs'])}")
+    ref = base["runs"][label]
+    # Page size is deterministic; time is judged only on a quiet host.
+    first = render_page(args.run, cold=True)
+    size_ok = first["bytes"] <= BUDGET_FACTOR * ref["page_bytes"]
+    print(f"page {first['bytes'] / 1e6:.2f} MB vs baseline {ref['page_bytes'] / 1e6:.2f} MB (limit {BUDGET_FACTOR}x): {'ok' if size_ok else 'FAIL'}")
+    print(f"render rss {first['rss'] / 1e9:.2f} GB (baseline {ref['render_rss_bytes'] / 1e9:.2f} GB)")
+    ready = subprocess.run(["perf-gate-ready"], capture_output=True, text=True) if shutil.which("perf-gate-ready") else None
+    if ready is not None and ready.returncode != 0:
+        print(f"perf gate deferred: host busy ({ready.stderr.strip()})")
+        return DEFERRED if size_ok else 1
+    cpus = [first["cpu"]]
+    for _ in range(args.runs - 1):
+        cpus.append(render_page(args.run, cold=True)["cpu"])
+    if ready is not None:
+        again = subprocess.run(["perf-gate-ready", "-1"], capture_output=True, text=True)
+        if again.returncode != 0:
+            print("perf gate deferred: host busy (load rose during the measurement; run discarded)")
+            return DEFERRED if size_ok else 1
+    best = min(cpus)
+    time_ok = best <= BUDGET_FACTOR * ref["render_cpu_seconds"]
+    print(f"render cpu min of {args.runs}: {best:.1f}s (runs {', '.join(f'{c:.1f}' for c in cpus)}) vs baseline {ref['render_cpu_seconds']:.1f}s "
+          f"(limit {BUDGET_FACTOR}x = {BUDGET_FACTOR * ref['render_cpu_seconds']:.1f}s): {'ok' if time_ok else 'FAIL'}")
+    return 0 if size_ok and time_ok else 1
+
+
+def find_node_modules():
+    candidates = [os.environ.get("A2_PLAYWRIGHT_MODULES"), PRIMARY / ".work/tools/node_modules", ROOT / ".work/tools/node_modules",
+                  "/Users/josh/d/discover/node_modules"]
+    for c in candidates:
+        if c and (Path(c) / "playwright").is_dir():
+            return Path(c)
+    return None
+
+
+def gate_browser(args):
+    modules = find_node_modules()
+    if modules is None:
+        print("not run: playwright not found (set A2_PLAYWRIGHT_MODULES to a node_modules holding it)")
+        return 1
+    node = shutil.which("node")
+    if not node:
+        print("not run: node not found")
+        return 1
+    try:
+        browser = chrome()
+    except SystemExit:
+        print("not run: no Chrome/Chromium")
+        return 1
+    page, label = page_for(args)
+    env = dict(os.environ, NODE_PATH=str(modules), A2_CHROME=browser, A2_SEARCH_REPORT=str(Path(page).resolve()))
+    done, wall, _, _ = timed([node, "--test", str(ASSETS / "search.browser.test.cjs")], env=env, cwd=str(ROOT))
+    tail = (done.stdout + done.stderr).strip().splitlines()
+    print("\n".join(tail[-14:]))
+    if done.returncode != 0:
+        return 1
+    if not re.search(r"# pass [1-9]", done.stdout):
+        print("not run: the test file ran no tests")
+        return 1
+    print(f"browser tests ok in {wall:.1f}s with {modules}")
+    return 0
+
+
+def gate_contract(args):
+    cmd = ["cargo", "test", "--profile", "iteration-test", "-p", "a2-worldlab", "--lib", "--"] + CONTRACT_TESTS
+    env = dict(os.environ, TMPDIR=str(work("tmp")))
+    print(" ".join(cmd))
+    done, wall, _, _ = timed(cmd, cwd=str(ROOT), env=env)
+    text = done.stdout + done.stderr
+    print("\n".join(text.strip().splitlines()[-16:]))
+    if done.returncode != 0:
+        return 1
+    ran = [line for line in done.stdout.splitlines() if re.match(r"test .* \.\.\. ok$", line)]
+    unmatched = [n for n in CONTRACT_TESTS if not any(n in line for line in ran)]
+    if unmatched or len(ran) < CONTRACT_EXPECTED:
+        print(f"vacuous: {len(ran)} tests ran (expected at least {CONTRACT_EXPECTED}); unmatched names: {unmatched}")
+        return 1
+    print(f"{len(ran)} layout-contract tests passed in {wall:.0f}s")
+    return 0
+
+
+# ---------------------------------------------------------------------------------------------
+# Subcommands
+
+
+def cmd_page(args):
+    result = render_page(args.run, baseline=args.baseline, cold=args.cold, out=args.output)
+    print(f"{result['page']}  {result['wall']:.1f}s wall  {result['cpu']:.1f}s cpu  rss {result['rss'] / 1e9:.2f} GB  {result['bytes'] / 1e6:.1f} MB")
+
+
+def cmd_shots(args):
+    spec = load_spec()
+    page, label = page_for(args, baseline=args.baseline)
+    surfaces = surfaces_of(spec, label, unmocked=args.unmocked or args.baseline)
+    if args.only:
+        wanted = set(args.only.split(","))
+        surfaces = [s for s in surfaces if s["name"] in wanted]
+    if args.baseline:
+        outdir = BASELINE_SHOTS / label
+    else:
+        outdir = work("shots", label)
+    start = time.monotonic()
+    results, measured, elapsed = capture_real(page, label, surfaces, outdir, args.jobs or default_jobs())
+    manifest = [{"name": s["name"], "kind": s["kind"], "address": s["address"], "height": results[s["name"]]["height"]} for s in surfaces]
+    (outdir / "manifest.json").write_text(json.dumps(manifest, indent=1))
+    bad = [n for n, r in results.items() if not r["ok"]]
+    for m in manifest:
+        print(f"  {m['name']:28} {m['height']:>6}px")
+    print(f"{len(surfaces)} surfaces in {outdir}: measure {measured:.1f}s, whole capture {elapsed:.1f}s")
+    if bad:
+        die("did not open: " + ", ".join(bad))
+    if args.mocks:
+        capture_mocks(spec, work("mock-shots"), args.jobs or default_jobs())
+
+
+def cmd_mocks(args):
+    """Re-shoots every mock on this host with the capture code the real surfaces use and compares
+    each with the owner-approved PNG committed beside it."""
+    jobs = args.jobs or default_jobs()
+    paths = sorted((ROOT / "experiments/visual/after").glob("*.html"))
+    outdir = work("mock-shots")
+    with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+        recs = list(pool.map(lambda p: capture_mock(p, p.stem, outdir, style=True, force=args.force), paths))
+    print(f"{'mock':32} {'fresh':>6} {'committed':>9} {'odiff%':>7}")
+    changed = 0
+    for path, rec in zip(paths, recs):
+        committed = path.with_suffix(".png")
+        if not committed.exists():
+            print(f"{path.stem:32} {rec['height']:>6} {'-':>9} (no committed png)")
+            continue
+        pct = odiff(rec["png"], committed, work("diff", "mocks") / f"{path.stem}.png")
+        h = png_size(committed)[1]
+        changed += pct > 0
+        print(f"{path.stem:32} {rec['height']:>6} {h:>9} {pct:>7.2f}")
+    print(f"{changed} of {len(paths)} mocks differ from their committed PNG")
+
+
+def cmd_refs(args):
+    spec = load_spec()
+    pin = spec["runs"]["90d"]["final_hash"]
+    ok = True
+    if args.regenerate:
+        for days in ("90", "30"):
+            before = set(RUNS.glob("run.*"))
+            with render_slot("90d" if days == "90" else "30d"):
+                done = subprocess.run(["make", "run", "SEED=1", "PLAYERS=100", "FLOORS=5", f"DAYS={days}"], cwd=str(PRIMARY))
+            if done.returncode != 0:
+                die("make run failed")
+            new = sorted(set(RUNS.glob("run.*")) - before, key=lambda p: p.stat().st_mtime)
+            if not new:
+                die("make run made no new run")
+            link = RUNS / "ref" / f"{days}d"
+            link.parent.mkdir(exist_ok=True)
+            if link.is_symlink() or link.exists():
+                link.unlink()
+            link.symlink_to(os.path.relpath(new[-1], link.parent))
+            print(f"{link} -> {new[-1].name}")
+    paths = {d: RUNS / "ref" / d for d in ("90d", "30d")}
+    for d, p in paths.items():
+        if not (p / "meta.json").exists():
+            print(f"{d}: missing ({p}); run `vis refs --regenerate`")
+            ok = False
+    if not ok:
+        sys.exit(1)
+    meta = {d: json.loads((p / "meta.json").read_text()) for d, p in paths.items()}
+    hash90 = meta["90d"]["final_hash"]
+    print(f"90d final hash {hash90[:12]}  pin {pin[:12]}  {'match' if hash90 == pin else 'MISMATCH (spec stale)'}")
+    ok &= hash90 == pin
+    a, b = paths["30d"] / "snapshots/d030.bin", paths["90d"] / "snapshots/d030.bin"
+    same = a.exists() and b.exists() and a.read_bytes() == b.read_bytes()
+    print(f"30d day-30 checkpoint equals 90d d030.bin: {'yes' if same else 'NO'}")
+    ok &= same
+    binary = worldlab_bin(baseline=BASELINE_BIN.exists() and not (ROOT / "target/iteration/worldlab").exists())
+    for d, p in paths.items():
+        done = subprocess.run([str(binary), "verify" if args.verify else "summary", str(p)], capture_output=True, text=True)
+        status = "readable" if done.returncode == 0 else f"UNREADABLE by {binary}: {(done.stderr or done.stdout).strip()[-200:]}"
+        print(f"{d}: {status}" + (f"; {done.stdout.strip().splitlines()[-1]}" if args.verify and done.returncode == 0 else ""))
+        ok &= done.returncode == 0
+    sys.exit(0 if ok else 1)
+
+
+def kind_pins(page):
+    """Busiest sheet of each kind the mocks do not cover (key, kind), by markup size."""
+    html = Path(page).read_text(encoding="utf8")
+    best = {}
+    for m in re.finditer(r'<template data-sheet="([^"]+)"([^>]*)>(.*?)</template>', html, re.S):
+        key, attrs, body = m.groups()
+        kind = re.search(r'data-kind="([^"]*)"', attrs)
+        kind = kind.group(1) if kind else "-"
+        if kind in MOCKED_KINDS:
+            continue
+        if kind not in best or (len(body), key) > best[kind][0]:
+            best[kind] = ((len(body), key), key)
+    return [{"name": f"unmocked-{kind}", "kind": kind, "address": f"#world/{key}", "key": key, "in_30d_run": False}
+            for kind, (_, key) in sorted(best.items())]
+
+
+def host_ready(once=False):
+    """True when the host is quiet enough for a time measurement (perf-gate-ready), or no such tool."""
+    tool = shutil.which("perf-gate-ready")
+    if not tool:
+        return True
+    done = subprocess.run([tool] + (["-1"] if once else []), capture_output=True, text=True)
+    if done.returncode != 0:
+        print(f"perf gate: host busy ({done.stderr.strip().splitlines()[-1] if done.stderr.strip() else done.returncode})", file=sys.stderr)
+    return done.returncode == 0
+
+
+def cmd_baseline(args):
+    """Measures the pristine binary (compiled-in assets, cold caches): render time, RSS and page size per
+    run, the shared "before" shots, the surfaces' baseline heights and odiff, and the unmocked pins."""
+    spec = load_spec()
+    jobs = args.jobs or default_jobs()
+    # -n 0 keeps the recorded times and takes the shots, heights, odiff and pins again from the
+    # pristine pages already rendered.
+    old = json.loads(BASELINE_PATH.read_text()) if args.n == 0 else None
+    if args.n == 0 and old is None:
+        die("-n 0 needs an existing baseline.json")
+    quiet = old.get("measured_on_quiet_host") if old else host_ready()
+    base = {"comment": "Measured by `vis baseline` with the pristine binary (compiled-in assets, cold caches); budgets are 1.1x these.",
+            "host": old["host"] if old else f"{os.uname().sysname} {os.uname().machine}, {os.cpu_count()} cores", "runs": {}}
+    mocks = capture_mocks(spec, work("mock-shots"), jobs)
+    for label in args.runs:
+        if old:
+            base["runs"][label] = old["runs"][label]
+            r = {"page": BASELINE_SHOTS.parent / "baseline" / f"page-{label}.html"}
+        else:
+            cpus, walls, rss = [], [], 0
+            for _ in range(args.n):
+                r = render_page(label, baseline=True, cold=True)
+                cpus.append(r["cpu"]); walls.append(r["wall"]); rss = max(rss, r["rss"])
+                print(f"{label}: {r['wall']:.1f}s wall {r['cpu']:.1f}s cpu rss {r['rss'] / 1e9:.2f} GB {r['bytes'] / 1e6:.2f} MB")
+            quiet = host_ready(once=True) and quiet
+            base["runs"][label] = {"render_cpu_seconds": round(min(cpus), 2), "render_wall_seconds": round(min(walls), 2),
+                                   "render_rss_bytes": rss, "page_bytes": r["bytes"], "samples": args.n}
+        page = r["page"]
+        html = Path(page).read_text(encoding="utf8")
+        if label == "90d":
+            spec["unmocked"] = kind_pins(page)
+            print("unmocked pins: " + ", ".join(f"{u['kind']}={u['key']}" for u in spec["unmocked"]))
+        surfaces = [s for s in surfaces_of(spec, label)] + [u for u in spec.get("unmocked", []) if f'data-sheet="{u["key"]}"' in html]
+        shots, measured, elapsed = capture_real(page, label, surfaces, BASELINE_SHOTS / label, jobs)
+        (BASELINE_SHOTS / label / "manifest.json").write_text(json.dumps(
+            [{"name": s["name"], "kind": s["kind"], "address": s["address"], "height": shots[s["name"]]["height"]} for s in surfaces], indent=1))
+        print(f"{label}: {len(surfaces)} baseline shots in {elapsed:.1f}s -> {BASELINE_SHOTS / label}")
+        if label == "90d":
+            for s in spec["surfaces"]:
+                rec = shots[s["name"]]
+                if not rec["ok"]:
+                    die(f"{s['name']} did not open on the pristine page")
+                pct = odiff(rec["png"], mocks[s["name"]]["png"], work("diff", "baseline") / f"{s['name']}.png")
+                s["mock_height"] = mocks[s["name"]]["height"]
+                s["baseline_real_height"] = rec["height"]
+                s["baseline_odiff_percent"] = ceil2(pct)
+                s["budget_odiff_percent"] = ceil2(pct)
+                print(f"  {s['name']:28} real {rec['height']:>6}  mock {s['mock_height']:>5}  odiff {pct:6.2f}%")
+        else:
+            present = {u["name"] for u in spec.get("unmocked", []) if f'data-sheet="{u["key"]}"' in html}
+            for u in spec.get("unmocked", []):
+                u["in_30d_run"] = u["name"] in present
+    base["measured_on_quiet_host"] = quiet
+    BASELINE_PATH.write_text(json.dumps(base, indent=1) + "\n", encoding="utf8")
+    SPEC_PATH.write_text(json.dumps(spec, indent=1) + "\n", encoding="utf8")
+    print(f"wrote {BASELINE_PATH.relative_to(ROOT)} and {SPEC_PATH.relative_to(ROOT)}")
+    if not quiet:
+        print("perf gate deferred: host busy; the render times above are provisional (page size, RSS, heights and odiff are not affected)")
+        sys.exit(DEFERRED)
+
+
+def ceil2(value):
+    return math.ceil(value * 100 - 1e-9) / 100
+
+
+def cmd_ratchet(args):
+    spec = load_spec()
+    if args.check:
+        bad = [s["name"] for s in spec["surfaces"] if s["budget_odiff_percent"] > s["baseline_odiff_percent"] + 1e-9]
+        for s in spec["surfaces"]:
+            print(f"{s['name']:28} baseline {s['baseline_odiff_percent']:>6.2f}  budget {s['budget_odiff_percent']:>6.2f}")
+        if bad:
+            die("budget above baseline: " + ", ".join(bad))
+        print("ratchet ok: no budget above its baseline")
+        return
+    if args.run != "90d":
+        die("budgets are 90-day figures: ratchet with --run 90d")
+    page, label = page_for(args)
+    rows, results, _ = measure_spec(args, page, label, spec)
+    changed = 0
+    for s in spec["surfaces"]:
+        r = results.get(s["name"])
+        if not r or "odiff" not in r:
+            continue
+        new = ceil2(r["odiff"])
+        if new < s["budget_odiff_percent"] - 1e-9:
+            print(f"{s['name']:28} {s['budget_odiff_percent']:>6.2f} -> {new:.2f}")
+            s["budget_odiff_percent"] = new
+            changed += 1
+        elif r["odiff"] > s["budget_odiff_percent"] + ODIFF_TOLERANCE:
+            print(f"{s['name']:28} {r['odiff']:.2f} is over its budget {s['budget_odiff_percent']:.2f} (not raised)")
+    if changed:
+        SPEC_PATH.write_text(json.dumps(spec, indent=1) + "\n", encoding="utf8")
+    print(f"{changed} budgets lowered")
+
+
+def notes_html(path):
+    if not path.exists():
+        return ""
+    out, in_list = [], False
+    for line in path.read_text(encoding="utf8").splitlines():
+        text = htmllib.escape(line.strip().replace("**", "").replace("`", ""))
+        if line.startswith(("- ", "* ")):
+            if not in_list:
+                out.append("<ul>")
+                in_list = True
+            out.append(f"<li>{text[2:]}</li>")
+            continue
+        if in_list:
+            out.append("</ul>")
+            in_list = False
+        if not text:
+            continue
+        out.append(f"<h3>{text.lstrip('# ')}</h3>" if line.startswith("#") else f"<p>{text}</p>")
+    if in_list:
+        out.append("</ul>")
+    return "\n".join(out)
+
+
+PDF_CAP = 1250
+
+
+def figure(label, png, shown_width=560):
+    if png is None or not Path(png).exists():
+        return f'<figure><figcaption>{label} · not captured</figcaption></figure>'
+    w, h = png_size(png)
+    shown = min(h, PDF_CAP)
+    note = f"first {shown} px of {h}" if h > PDF_CAP else f"{h} px"
+    return (f'<figure><figcaption>{label} · {note}</figcaption><div class="frame" style="height:{round(shown * shown_width / w)}px">'
+            f'<img src="{Path(png).resolve().as_uri()}" style="width:{shown_width}px"></div></figure>')
+
+
+def build_pdf(pages, out, columns):
+    out = Path(out)
+    width = 1800
+    doc = f"""<!doctype html><meta charset="utf-8"><style>
+@page {{ size: {width}px 1500px; margin: 0 }}
+body {{ margin: 0; font: 15px/1.5 Georgia, serif; color: #222 }}
+.pair {{ width: {width}px; height: 1500px; box-sizing: border-box; padding: 32px 40px; page-break-after: always; overflow: hidden }}
+h2 {{ margin: 0 0 16px; font-size: 20px }} h2 span {{ color: #777; font-weight: 400; margin-left: 12px }}
+.shots {{ display: flex; gap: 24px }} figure {{ margin: 0 }} figcaption {{ font-size: 13px; color: #777; margin-bottom: 6px }}
+.frame {{ overflow: hidden; border: 1px solid #ccc }} .frame img {{ display: block }}
+.notes {{ margin-top: 16px; columns: 2; column-gap: 40px; font-size: 13px }} .notes h3 {{ margin: 8px 0 2px; font-size: 13px }} .notes p, .notes ul {{ margin: 2px 0 }}
+</style><body>{''.join(pages)}</body>"""
+    out.parent.mkdir(parents=True, exist_ok=True)
+    tmp = work("tmp") / (out.stem + ".html")
+    tmp.write_text(doc, encoding="utf8")
+    done = subprocess.run([chrome(), "--headless=new", "--disable-gpu", "--no-pdf-header-footer", f"--print-to-pdf={out.resolve()}", tmp.resolve().as_uri()], capture_output=True, text=True)
+    tmp.unlink()
+    if done.returncode != 0 or not out.exists():
+        die(f"pdf failed: {done.stderr[-300:]}")
+
+
+def cmd_pdf(args):
+    spec = load_spec()
+    label = args.run
+    before_dir = BASELINE_SHOTS / label
+    after_dir = work("shots", label)
+    mock_dir = work("mock-shots")
+    visual = RUNS / "visual"
+    if not (after_dir / "manifest.json").exists():
+        die(f"no current shots in {after_dir}: run `vis shots --run {label}` first")
+    pages = []
+    for s in spec["surfaces"]:
+        if label == "30d" and not s.get("in_30d_run", True):
+            continue
+        mock = mock_dir / f"{s['name']}.png"
+        if not mock.exists():
+            mock = ROOT / s["mock_png"]
+        notes = notes_html((ROOT / s["mock_html"]).with_suffix(".notes.md"))
+        pages.append(f'<section class="pair"><h2>{htmllib.escape(s["name"])} <span>{htmllib.escape(s["address"])}</span></h2><div class="shots">'
+                     f'{figure("Real", after_dir / (s["name"] + ".png"), 560)}{figure("Mock", mock, 560)}{figure("Before", before_dir / (s["name"] + ".png"), 560)}'
+                     f'</div><div class="notes">{notes}</div></section>')
+    build_pdf(pages, visual / "review-final.pdf", 3)
+    print(f"{len(pages)} pages -> {visual / 'review-final.pdf'}")
+    pages = []
+    for u in spec.get("unmocked", []):
+        pages.append(f'<section class="pair"><h2>{htmllib.escape(u["name"])} <span>{htmllib.escape(u["address"])}</span></h2><div class="shots">'
+                     f'{figure("Before", before_dir / (u["name"] + ".png"), 840)}{figure("After", after_dir / (u["name"] + ".png"), 840)}</div></section>')
+    if pages:
+        build_pdf(pages, visual / "review-unmocked.pdf", 2)
+        print(f"{len(pages)} pages -> {visual / 'review-unmocked.pdf'}")
+
+
+# ---------------------------------------------------------------------------------------------
+# Self-test: every gate is run against doctored copies of a mock and must fail where it should.
+
+
+def cmd_selftest(args):
+    spec, tokens = load_spec(), load_tokens()
+    jobs = args.jobs or default_jobs()
+    base = work("selftest")
+    shutil.rmtree(base, ignore_errors=True)
+    site = base / "experiments/visual"
+    (site / "after").mkdir(parents=True)
+    shutil.copy(DESIGN_CSS, site / "design.css")
+    for css in (ROOT / "experiments/visual/after").glob("*.css"):
+        shutil.copy(css, site / "after" / css.name)
+    (base / "content").symlink_to(ROOT / "content")
+    checks = []
+
+    def check(ok, message):
+        checks.append(ok)
+        print(f"  {'PASS' if ok else 'FAIL'}  {message}")
+
+    print("mocks: fresh shots, conformance, and each against its own second capture")
+    mocks = capture_mocks(spec, work("mock-shots"), jobs, style=True)
+    twins = {}
+    with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
+        def again(s):
+            return capture_mock(ROOT / s["mock_html"], s["name"] + "-twin", base / "twin", style=True, force=True)
+        for s, rec in zip(spec["surfaces"], pool.map(again, spec["surfaces"])):
+            twins[s["name"]] = rec
+    for s in spec["surfaces"]:
+        m, t = mocks[s["name"]], twins[s["name"]]
+        r = spec_gate(t, m, 0.0, s["kind"], base / f"{s['name']}-diff.png")
+        check(r["ok"] and r["odiff"] == 0.0 and r["height_ok"] and r["parity"]["ok"],
+              f"{s['name']}: mock vs a second capture of itself: odiff {r['odiff']:.2f}% height {r['ratio']:.2f} parity ok={r['parity']['ok']}")
+        counts, violations = judge_conformance(m["style"], tokens)
+        check(not violations, f"{s['name']}: the mock itself conforms ({counts['font_sizes']} sizes, {counts['spacing_values']} spacing values)"
+              + ("" if not violations else "; " + "; ".join(f"{v['rule']} {v['value']}" for v in violations[:4])))
+
+    # The doctored copies stand in for the real surface; the untouched mock is the spec.
+    victim = next(s for s in spec["surfaces"] if s["name"] == "sheet-player-busiest")
+    original = (ROOT / victim["mock_html"]).read_text(encoding="utf8")
+    mock = mocks[victim["name"]]
+
+    def doctored(name, html):
+        path = site / "after" / f"{name}.html"
+        path.write_text(html, encoding="utf8")
+        return capture_mock(path, name, base / "doctored", style=True, force=True)
+
+    print("controls against", victim["name"])
+    # 1. One font size changed.
+    changed = original.replace('<p class="kind">', '<p class="kind" style="font-size:13px">', 1)
+    check(changed != original, "control 1 doctoring applied")
+    rec = doctored("font", changed)
+    _, violations = judge_conformance(rec["style"], tokens)
+    check(any(v["rule"] == "font-size" for v in violations), "one font size changed (12px -> 13px): conformance fails on font-size")
+    # 2. Other D2 rules, one value each.
+    for label, mutate, rule in (
+        ("a sans-serif face", lambda h: h.replace("<h1 ", '<h1 style="font-family: Helvetica, sans-serif" ', 1), "font-family"),
+        ("an off-scale spacing value", lambda h: h.replace("<h1 ", '<h1 style="margin-bottom: 13px" ', 1), "spacing"),
+        ("a 6px radius", lambda h: h.replace('<p class="kind"', '<p class="kind" style="border-radius:6px;background:#eee8da;padding:4px"', 1), "radius"),
+        ("a border outside the rule color", lambda h: h.replace('<p class="kind"', '<p class="kind" style="border:1px solid #ff0000"', 1), "border-color"),
+        ("a color outside the tokens", lambda h: h.replace('<p class="kind"', '<p class="kind" style="color:#123456"', 1), "text-color"),
+        ("a disclosure widget", lambda h: h.replace("</article>", "<details><summary>more</summary>x</details></article>", 1), "disclosure"),
+    ):
+        mutated = mutate(original)
+        rec = doctored("rule", mutated)
+        _, violations = judge_conformance(rec["style"], tokens)
+        check(mutated != original and any(v["rule"] == rule for v in violations), f"{label}: conformance fails on {rule}")
+    # 3. Numbers deleted: the smallest set that crosses the 5% line, and one fewer that does not.
+    numbers, _ = tokens_of(mock["text"])
+    cut = math.floor(PARITY_MISSING * len(numbers)) + 1
+    in_markup = [n for n in sorted(numbers, key=lambda n: (-len(n), n))
+                 if re.search(NUMBER_IN_MARKUP.format(re.escape(n)), original)]
+    victims = in_markup[:cut]
+    check(len(victims) == cut, f"{cut} of {len(numbers)} numbers can be cut from the markup")
+    for count, expect_ok in ((cut - 1, True), (cut, False)):
+        html = original
+        for number in victims[:count]:
+            html = re.sub(NUMBER_IN_MARKUP.format(re.escape(number)), "", html)
+        rec = doctored(f"numbers-{count}", html)
+        r = judge_parity(rec["text"], mock["text"])
+        check(r["ok"] == expect_ok and (expect_ok or r["missing_numbers"]),
+              f"{count} of {len(numbers)} numbers deleted from the markup: parity {'passes' if expect_ok else 'fails'} "
+              f"(number coverage {r['number_coverage'] * 100:.1f}%, missing {r['missing_numbers'][:4]})")
+    # 4. A block moved.
+    blocks = list(re.finditer(r'<section class="section">.*?</section>', original, re.S))
+    check(len(blocks) >= 2, "the mock has two sections to swap")
+    a, b = blocks[0], blocks[-1]
+    moved = original[:a.start()] + b.group() + original[a.end():b.start()] + a.group() + original[b.end():]
+    rec = doctored("moved", moved)
+    r = spec_gate(rec, mock, 0.5, victim["kind"], base / "moved-diff.png")
+    check(not r["odiff_ok"] and r["odiff"] > 0.5, f"a block moved: odiff {r['odiff']:.2f}% exceeds a 0.5% budget")
+    # 5. Height off by 20% fails; by 10% passes.
+    for factor, expect_ok in ((1.2, False), (1.1, True)):
+        extra = round(mock["height"] * (factor - 1))
+        html = original.replace("</head>", f"<style>body{{padding-bottom:{extra + 40}px}}</style></head>", 1)
+        rec = doctored(f"height-{factor}", html)
+        r = spec_gate(rec, mock, 100.0, victim["kind"], base / "height-diff.png")
+        check(r["height_ok"] == expect_ok, f"height {r['ratio']:.2f}x of the mock: gate says height_ok={r['height_ok']} (expected {expect_ok})")
+    # 6. Budgets: a surface over its budget fails, one at it passes (pure gate arithmetic on a real measurement).
+    r_hi = spec_gate(rec, mock, 100.0, "sheet", base / "b-diff.png")
+    r_lo = spec_gate(rec, mock, 0.0, "sheet", base / "b-diff.png")
+    check(r_hi["odiff_ok"] and (not r_lo["odiff_ok"] or r_lo["odiff"] == 0.0), "odiff budget: passes at a generous budget, fails at zero when pixels differ")
+    failed = [c for c in checks if not c]
+    print(f"\nselftest: {len(checks) - len(failed)} of {len(checks)} checks passed")
+    sys.exit(1 if failed else 0)
+
+
+def main():
+    parser = argparse.ArgumentParser(prog="vis", description=__doc__.split("\n\n")[0])
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    def add(name, fn, **kw):
+        p = sub.add_parser(name, **kw)
+        p.set_defaults(fn=fn)
+        return p
+
+    def runflags(p, render=True):
+        p.add_argument("--run", default="90d", help="30d, 90d (under runs/ref) or a run directory")
+        p.add_argument("--jobs", type=int, default=0, help="parallel Chrome processes (default: cores - 2, at most 8)")
+        if render:
+            p.add_argument("--page", help="use this rendered page instead of rendering")
+            p.add_argument("--no-render", action="store_true", help="reuse the last page rendered for this run")
+        return p
+
+    p = add("mocks", cmd_mocks, help="re-shoot every mock and compare with its committed PNG")
+    p.add_argument("--jobs", type=int, default=0)
+    p.add_argument("--force", action="store_true", help="ignore cached shots")
+    p = add("refs", cmd_refs, help="check the reference runs")
+    p.add_argument("--verify", action="store_true", help="re-simulate each run with worldlab verify")
+    p.add_argument("--regenerate", action="store_true", help="make both runs again with `make run` in the primary tree")
+    p = add("page", cmd_page, help="render a run's page")
+    p.add_argument("run", nargs="?", default="90d")
+    p.add_argument("-o", "--output")
+    p.add_argument("--baseline", action="store_true", help="the pristine binary with its compiled-in assets")
+    p.add_argument("--cold", action="store_true", help="drop the run's derived caches first")
+    p = runflags(add("shots", cmd_shots, help="capture the pinned surfaces"))
+    p.add_argument("--baseline", action="store_true", help="the pristine binary; writes the shared before shots (with the unmocked pins)")
+    p.add_argument("--unmocked", action="store_true", help="also capture the unmocked pins")
+    p.add_argument("--mocks", action="store_true", help="also (re)shoot the mocks into .work/vis/mock-shots")
+    p.add_argument("--only", help="comma-separated surface names")
+    p = runflags(add("gates", cmd_gates, help="run gates; exit non-zero on any failure"))
+    for gate in ("spec", "conformance", "budget", "browser", "contract"):
+        p.add_argument(f"--{gate}", action="store_true")
+    p.add_argument("--runs", type=int, default=3, help="renders for --budget (the minimum is judged)")
+    p = add("baseline", cmd_baseline, help="measure the pristine binary: baseline.json, before shots, spec baselines, unmocked pins")
+    p.add_argument("--runs", nargs="+", default=["90d", "30d"], help="90d first: it pins the unmocked sheets")
+    p.add_argument("-n", type=int, default=3, help="cold renders per run; the minimum cpu is kept; 0 keeps the recorded times")
+    p.add_argument("--jobs", type=int, default=0)
+    p = runflags(add("ratchet", cmd_ratchet, help="lower budgets that improved"))
+    p.add_argument("--check", action="store_true", help="fail if any budget exceeds its baseline; measures nothing")
+    p = add("pdf", cmd_pdf, help="review PDFs under runs/visual")
+    p.add_argument("--run", default="90d")
+    add("tokens", cmd_tokens, help="regenerate tokens.json")
+    p = add("selftest", cmd_selftest, help="run the gates against doctored mocks")
+    p.add_argument("--jobs", type=int, default=0)
+    args = parser.parse_args()
+    args.fn(args)
+
+
+if __name__ == "__main__":
+    main()
