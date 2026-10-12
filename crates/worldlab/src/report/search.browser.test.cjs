@@ -9,7 +9,7 @@ const report = process.env.A2_SEARCH_REPORT;
 if (!report) throw new Error('A2_SEARCH_REPORT must name an exported HTML history');
 
 // The page lays out for 1000 px and wider and shows only a notice below that.
-async function inReport(run, viewport = { width: 1440, height: 900 }) {
+async function inReport(run, viewport = { width: 1440, height: 900 }, hash = '') {
     // A2_CHROME names a Chrome or Chromium executable when Playwright has no browser of its own.
     const browser = await chromium.launch({ headless: true, executablePath: process.env.A2_CHROME || undefined });
     try {
@@ -31,7 +31,7 @@ async function inReport(run, viewport = { width: 1440, height: 900 }) {
                 return document.querySelector(`.world-sidebar [data-floor-panel="${shown}"] .chapter-nav ul[hidden] a[data-chapter]`).textContent.trim();
             };
         });
-        await page.goto(pathToFileURL(report).href);
+        await page.goto(pathToFileURL(report).href + hash);
         await run(page);
         assert.deepEqual(errors, []);
     } finally {
@@ -195,4 +195,24 @@ test('a sheet that only some tabs hold opens from its address in a tab that lack
     assert.equal(await page.locator(`.modal[data-key="${target.key}"] .modal-title h2`).textContent(), target.title);
     const shown = await page.evaluate(() => document.querySelector('.floor-pager [aria-current]').dataset.floor);
     assert.ok(target.held.includes(shown), 'the tab shown is one that holds the sheet');
+}));
+
+// An address that is not valid percent-encoding names nothing. It must not stop the page from starting, which would leave
+// every click and key it held while starting unanswered.
+for (const hash of ['#50%', '#%E0%A4%A']) {
+    test(`a malformed address ${hash} opens the page with working search`, () => inReport(async page => {
+        await page.keyboard.press('/');
+        assert.equal(await page.locator('#search-layer').isVisible(), true);
+        await page.locator('#search-query').fill('Timeline');
+        await page.locator('#search-results a').first().waitFor({ timeout: 5000 });
+    }, undefined, hash));
+}
+
+// The guide's reading lists are stories to a reader, so a search filtered to stories finds them.
+test('a destination from the reading list is filed under stories', () => inReport(async page => {
+    await page.keyboard.press('/');
+    await page.locator('#search-query').fill('Timeline');
+    await page.locator('#search-results a').first().waitFor({ timeout: 5000 });
+    await page.locator('.search-kind', { hasText: /^Stories/ }).click();
+    await page.locator('#search-results a').filter({ has: page.locator('strong', { hasText: /^Timeline$/ }) }).waitFor({ timeout: 5000 });
 }));

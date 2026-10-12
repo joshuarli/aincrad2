@@ -848,7 +848,7 @@ fn no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dism
     assert!(close.contains("const top = stack.pop();")&&close.matches("stack.pop()").count()==1&&close.contains("top.opener.focus("),"one dialog closes and focus goes back to what opened it: {close}");
     for accessible in ["dialog.setAttribute('role', 'dialog');","dialog.setAttribute('aria-modal', 'true');","dialog.setAttribute('aria-labelledby', titleId);","target.setAttribute('aria-describedby', el.id);","el.setAttribute('role', 'tooltip');"] {assert!(script.contains(accessible),"missing {accessible}");}
     // An address that names an entry opens it, and the address follows the topmost dialog.
-    assert!(script.contains("decodeURIComponent(location.hash.slice(1))")&&script.contains("window.addEventListener('hashchange', openFromAddress);")&&script.contains("history.replaceState("));
+    assert!(script.contains("decodeURIComponent(name)")&&script.contains("window.addEventListener('hashchange', openFromAddress);")&&script.contains("history.replaceState("));
     let style=Assets::built_in().style.as_str();
     assert!(style.contains(".modal[data-size=\"wide\"] { height: 88vh;"),"a fight takes most of the window height");
     assert!(style.contains("html[data-modal] { overflow: hidden; }"),"the page behind a dialog holds still");
