@@ -138,6 +138,9 @@ lacked. The pool is bounded (`pool-capacity`): admission removes the least recen
 fact key, recording each removal. A capacity of zero is a guild without a pool: nothing is offered and nothing consulted (an experiment overlay sets it).
 No `withhold-*` switch touches the pool. Those `tuning` switches (zero as shipped) exist for experiments only and take
 other links out of the society, among them `withhold-combat-support` (§4.2).
+The pool is not a raid's briefing either: at a raid's muster the leader and raiders tell one another
+the boss patterns they hold by ordinary `Tell`, whatever their guild ([knowledge-and-social.md](knowledge-and-social.md#raids)),
+and `withhold-muster-briefing 1` withholds that one.
 
 ### 4.4 Who they are to each other
 

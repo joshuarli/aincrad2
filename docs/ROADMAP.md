@@ -78,8 +78,10 @@ still eases some numbers.
 
 - **Builds**: weapon and support skills competing for slots, named techniques, build
   nodes from skills and gear, kinds of tempering.
-- **The raid as a campaign**: what a labyrinth holds, scouting that can be wrong, briefing,
-  assigned tasks, blame; quest graphs across floors, one of them the elf war.
+- **The raid as a campaign**: what a labyrinth holds, scouting that can be wrong, assigned
+  tasks, blame; quest graphs across floors, one of them the elf war. (A briefing is built: told at
+  the muster place, so a fighter can miss it, and the signers a person can see weigh on answering a
+  call and keeping their name on it; [knowledge-and-social.md](knowledge-and-social.md#raids).)
 - **Relationship roles** recognised from history (what one person makes of another is built, as impressions,
   [STORY.md](STORY.md#2-three-kinds-of-recognition); roles and traits earned by counted acts are not);
   **incidents in writing** (a guide or a board carries none, so none is held as read or as posted); **local markets** whose prices move.

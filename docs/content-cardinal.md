@@ -436,6 +436,8 @@ condition "well-fed" {
   calibrated, and `impression-limit 0` switches impressions off: none is held, so none weighs on a
   decision and `warn-a-friend` is never offered. `experiments/deep-sim/no-impressions.kdl` sets only
   that switch, and `experiments/deep-sim/off.kdl` sets it with the incident switches.
+  The other deep-simulation fields of `tuning` (`presumed-limit`, `answer-prior`, `approach-floor`,
+  `expect-weight`, `withhold-roster`, `pooled-muster-briefing`) are likewise not calibrated.
 ### The battle pack beside the world pack
 
 How a fight goes is not world content. Bodies, wounds, weapons, abilities, statuses,
