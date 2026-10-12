@@ -825,7 +825,7 @@ sooner for the shipped pack, the held-out median moved by 8.
 
 | # | Status | Proof |
 |---|---|---|
-| 1 | CI_ROW | `make -k ci` on `37ac57af` (see §15) |
+| 1 | unmet on known failures, plus one new | `make -k ci` on `37ac57af`: determinism passes (five seeds); battle checks fail `morale-cascade` and `narration-reads-well`, and the tests fail `a2-battlelab` `every_fast_check_suite_passes_on_the_shipped_packs`, a2-worldlab `report::tests::karma_replayed_from_the_chronicle_ends_where_the_world_left_it` and `report::tests::a_link_names_its_floor_and_opens_its_entry_as_that_floor_knew_it` (all known or predating the campaign), and a2-worldlab bin `tests::allocation_measurement_preserves_hash_and_excludes_persistence` (new, untriaged: deallocations 2,094,309 against 2,094,306 with equal allocations and bytes); `make exercise` fails as at P0 ("day 100 decision cost was not measured") |
 | 2 | met, with one exception | every mutation of §5.7 is a test over both views except "a guild backing pledged in private", which was not written |
 | 3, 4 | met | P2 fixtures; `worldlab why --roles --effects --max-hops --max-nodes` |
 | 5, 6 | met | P3 and P4 tests |
