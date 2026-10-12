@@ -4,7 +4,7 @@
 {{ facts(facts_rows, "") }}
 <section class="section" data-section="members"><h2>Members</h2>
     {% for member in members %}{{ row(member.name, member.role) }}{% endfor %}
-    {% if members_more %}<span class="detail count-more">and {{ members_more }} more</span>{% endif %}
+    {% if members_more %}<span class="detail caption count-more">and {{ members_more }} more</span>{% endif %}
 </section>
 {% if store %}<section class="section" data-section="store"><h2>In the store</h2>{% for lot in store %}{{ row(lot.name, lot.slot) }}{% endfor %}</section>{% endif %}
 <section class="section" data-section="history"><h2>History</h2>

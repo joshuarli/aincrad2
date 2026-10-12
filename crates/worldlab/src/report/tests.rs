@@ -2521,7 +2521,7 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
     // A person's bands are a sheet of their own, opened from beside the band at the head of theirs.
     let bands=ctx.bands_sheet(founder);
     assert!(bands.eyebrow=="Ledger"&&bands.body.contains("data-ref=\"u0\"")&&bands.body.contains("<span class=\"value\">member</span>"),"{}",bands.body);
-    assert!(sheet(&ctx,Ref::Player(founder)).contains(&format!("<p class=\"onward\"><a class=\"ref\" data-ref=\"{}\" data-kind=\"record\">The bands they have been of</a>",Ref::Bands(founder).key())));
+    assert!(sheet(&ctx,Ref::Player(founder)).contains(&format!("<p class=\"onward\"><a class=\"more\" data-ref=\"{}\" data-kind=\"record\">The bands they have been of</a>",Ref::Bands(founder).key())));
     assert_eq!(saved.world.hash(),before);
 }
 

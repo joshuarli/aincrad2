@@ -165,7 +165,7 @@ fn a_raids_company_has_a_sheet_that_opens_its_fight_and_says_how_it_came_out() {
     let sheet=sheet_in(&html,"r0");
     assert!(unlinked(sheet).contains(" called the first march on Illfang the Kobold Lord on day 0, after 1 call that mustered nobody.")&&unlinked(sheet).contains("They went in on day 0 and came away with Illfang the Kobold Lord still standing."),"{}",unlinked(sheet));
     assert!(sheet.contains("<h2>The fight</h2><p class=\"fights\"><a class=\"chip\" data-ref=\"e0\""),"what the company did together opens the boss fight");
-    for member in [0,1] {assert!(sheet_in(&html,&format!("p{member}")).contains("<a class=\"ref\" data-ref=\"r0\" data-kind=\"group\" data-result=\"defeated\">Marches they mustered for</a>"));}
+    for member in [0,1] {assert!(sheet_in(&html,&format!("p{member}")).contains("<a class=\"more\" data-ref=\"r0\" data-kind=\"group\">Marches they mustered for</a>"));}
     let section=html.split("<section id=\"groups\" class=\"groups\">").nth(1).unwrap().split("</section>").next().unwrap();
     assert!(section.contains("<h3>Raid companies</h3>")&&opened(section).contains(&"r0"));
 }
