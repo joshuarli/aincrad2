@@ -348,20 +348,21 @@ impl Ctx<'_> {
                     dots:largest.into_iter().take(NOTABLE).map(|judged|(judged.time,after(judged.time),self.say_plain("timeline-karma-dot",&[("{day}",judged.time.day().to_string()),("{kind}",readable(&content.chronicle_kinds[judged.kind.index()].name)),("{amount}",format!("{:+}",judged.amount)),("{karma}",format!("{:+}",after(judged.time))),("{limit}",limit.to_string())]),self.why_key(judged.event))).collect(),
                 }));
             }
-            let fame=self.fame_course(id);
+            // A life's lanes all end where it ended. Fame goes on changing in other people's minds after a death, but the
+            // lifeline stops with the person, as the other lanes do.
+            let fame=super::renown::fame_until(self.fame_course(id),end);
             if fame.iter().any(|day|day.fame>0) {
-                // Completed days are sampled at their closing midnight; the current day
-                // ends at this snapshot. Fame keeps changing after its subject dies.
-                let at=|day:u32|day_start(day+1).min(world.time);
+                // Completed days are sampled at their closing midnight; the last day ends at the end of the life or the snapshot.
+                let at=|day:u32|day_start(day+1).min(end);
                 let points:Vec<_>=fame.iter().map(|day|(at(day.day),i64::from(day.fame))).collect();
-                let last=self.fame_now(id);let highest=fame.iter().map(|day|day.fame).max().expect("a recorded day");
+                let last=fame.last().expect("a recorded day").fame;let highest=fame.iter().map(|day|day.fame).max().expect("a recorded day");
                 let mut rises:Vec<_>=fame.windows(2).filter(|days|days[1].fame>days[0].fame)
                     .map(|days|(days[1].day,days[1].fame-days[0].fame,days[1].fame)).collect();
                 // Equal daily rises are marked in ascending calendar day order.
                 rises.sort_by_key(|(day,rise,_)|(std::cmp::Reverse(*rise),*day));
-                traces.push(trace(&scale,world.time,Trace {
+                traces.push(trace(&scale,end,Trace {
                     name:"Fame",figure:grouped(u64::from(last)),zero:None,low:0,high:i64::from(highest.max(1)),
-                    said:self.say_plain("timeline-fame-said",&[("{fame}",last.to_string()),("{level}",fame_level(last).to_owned()),("{day}",world.time.day().to_string()),("{highest}",highest.to_string())]),
+                    said:self.say_plain("timeline-fame-said",&[("{fame}",last.to_string()),("{level}",fame_level(last).to_owned()),("{day}",end.day().to_string()),("{highest}",highest.to_string())]),
                     points,
                     dots:rises.into_iter().take(NOTABLE).map(|(day,rise,value)| {
                         let heard=self.fame_deed_on_day(id,day).map_or(String::new(),|deed|self.say_plain("timeline-fame-heard",&[("{deed}",deed_words(&content.deeds[deed.index()]).to_string())]));

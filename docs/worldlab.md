@@ -897,7 +897,8 @@ or `#e12` (kept fight 12) opens that sheet directly. Keys (`Ref::key` in `report
 | `t{counted}x{rarity}` | the followed things of one rarity |
 
 Terms of the rules, the glossary and the Floor guide have keys of their own; an address may name a tab before the key
-(without one it means the World tab).
+(without one it means the World tab). A sheet is stored for the tabs that mention it, so an address that names a tab
+which does not hold the sheet opens it in the first tab that does, and the address is rewritten to that tab's.
 
 **Folded terms.** Most terms of the rules are never read alone, so a technique, tell, piece of fighting gear, combatant
 kind, body part or rules term is stored as its tooltip plus the key of the sheet it belongs under (`data-parent`), and its
@@ -1009,9 +1010,10 @@ line down every lane at each floor's fall. A mark for something with a sheet is 
 A person's **lifeline** above the life story shows **Level** and **Purse** (a stepped line each), a thin bar per state
 held (housed, wounded, infected, drunk, nerve broken) and courses of stress, karma and fame, each with dots at the three
 changes that moved it most. Stress is read from the chronicle's nerve changes; karma is replayed from its judgments with
-the world's daily settling toward zero and ends where the world has it; fame comes from the simulation's recorded daily
-tally of living holders' beliefs (a subject's fame continues after death; propagation receipts supply no fame values and
-missing history is never fabricated). Under it the dead ends are said in figures: the longest unbroken stay in one place,
+the world's daily settling toward zero and ends where the world has it, or on the day of death for the dead (whose sheet
+states the karma it ends on); fame comes from the simulation's recorded daily tally of living holders' beliefs (a subject's
+fame continues after death, but the lane stops on the day they died, as every lane does; propagation receipts supply no fame
+values and missing history is never fabricated). Under it the dead ends are said in figures: the longest unbroken stay in one place,
 a level not raised for a week or more, and the longest week-plus stretch no line of the story covers. Level, purse and
 states come from the simulation's **day marks** (`DayMark`, 8 bytes, written the first time a person is asked what to do
 on a day). A mark is that day's morning, so the level and purse lines close at the end of the life on the level and purse

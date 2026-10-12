@@ -185,7 +185,13 @@ impl Ctx<'_> {
     pub(super) fn karma_figure(&self,id:PlayerId)->Option<String> {
         let content=&self.saved.content;
         if content.deeds.is_empty() {return None;}
-        let karma=self.saved.world.players[id.index()].renown.karma;
+        let player=&self.saved.world.players[id.index()];
+        // Karma goes on settling toward zero in a dead person's record. Their sheet states what it was when they died,
+        // which is the figure their lifeline ends on.
+        let karma=match player.life {
+            a2_sim::state::Life::Dead {at,..}=>self.karma_course(id,at).last().expect("a start").1,
+            a2_sim::state::Life::Alive=>player.renown.karma,
+        };
         if karma.unsigned_abs()>=content.renown.karma_limit.unsigned_abs() {return None;}
         Some(self.assets.render("karma-bar.html",context! {karma=>karma_bar(karma,content.renown.karma_limit)}))
     }
@@ -233,4 +239,9 @@ impl Ctx<'_> {
     pub(super) fn karma_judgments(&self,id:PlayerId,until:SimTime)->Vec<&KarmaMove> {
         self.renown_index().people[id.index()].karma_moves.iter().take_while(|judged|judged.time<=until).collect()
     }
+}
+
+/// The days of a fame series up to and including the one `end` falls in.
+pub(super) fn fame_until(series:&[a2_sim::state::FameDay],end:SimTime)->&[a2_sim::state::FameDay] {
+    &series[..series.partition_point(|sample|sample.day<=end.day())]
 }

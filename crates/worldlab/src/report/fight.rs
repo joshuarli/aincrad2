@@ -54,7 +54,6 @@ pub(super) fn tally(pack:&a2_battle::BattlePack,fight:&FightRecord,outcome:&Outc
     let at=|rows:&[Tally],actor:ActorId|rows.iter().position(|row|row.actor==actor).expect("the log names only combatants");
     // Vitality as the log lets it be followed, to know what each blow found left to take.
     let mut left:Vec<i32>=rows.iter().map(|row|row.start).collect();
-    let mut last=None;
     for event in &outcome.log.events {
         match event.kind {
             EventKind::Summoned {actor,..}=>{let row=at(&rows,actor);rows[row].arrived=Some(event.tick);},
@@ -64,13 +63,28 @@ pub(super) fn tally(pack:&a2_battle::BattlePack,fight:&FightRecord,outcome:&Outc
                 if let Some(by)=by.filter(|by|*by!=target) {let dealer=at(&rows,by);rows[dealer].dealt+=i64::from(lost);}
             },
             EventKind::GaugeChanged {actor,gauge,from,to} if gauge==pack.core.vitality=>{let row=at(&rows,actor);rows[row].healed+=(i64::from(to)-i64::from(from)).max(0);left[row]=to;},
-            EventKind::Died {by:Some(by),..}|EventKind::Downed {by:Some(by),..}=>last=Some(by),
             _=>{},
         }
     }
-    if let Some(by)=last {let row=at(&rows,by);rows[row].last_blow=true;}
+    if let Some(by)=last_blow(&outcome.log.events) {let row=at(&rows,by);rows[row].last_blow=true;}
     for (row,left) in rows.iter_mut().zip(left) {row.settled=left==row.end;}
     rows
+}
+
+/// Whose blow felled the last to fall. Someone downed who then dies without being struck again bled out or faded: the death
+/// credits whoever made the wound, but the blow that felled them was the one that downed them, and that is the one the log shows.
+pub(super) fn last_blow(events:&[Event])->Option<ActorId> {
+    let mut last=None;
+    let mut unstruck:Vec<ActorId>=Vec::new();
+    for event in events {
+        match event.kind {
+            EventKind::Downed {actor,by}=>{unstruck.push(actor);if by.is_some() {last=by;}},
+            EventKind::DamageApplied {target,..}=>unstruck.retain(|actor|*actor!=target),
+            EventKind::Died {actor,by:Some(by)} if !unstruck.contains(&actor)=>last=Some(by),
+            _=>{},
+        }
+    }
+    last
 }
 
 /// What put a wound or a status on someone.

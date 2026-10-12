@@ -343,6 +343,20 @@ fn won_boss_fight(saved:&mut SavedRun)->a2_battle::Outcome {
     outcome
 }
 
+/// Someone downed by one creature's blow who then bleeds out from another's wound was felled by the first blow: the
+/// death that follows credits the wound's maker, but it is no blow, so it is not the last one.
+#[test]
+fn the_last_blow_is_the_one_that_felled_not_the_bleeding_out_that_followed() {
+    use a2_battle::{ActorId,ChannelId,Event,EventId,EventKind};
+    let event=|id:u32,kind|Event {id:EventId(id),tick:937,cause:None,kind};
+    let (victim,wounder,felling)=(ActorId(0),ActorId(2),ActorId(4));
+    let downed=event(1,EventKind::Downed {actor:victim,by:Some(felling)});
+    let died=event(2,EventKind::Died {actor:victim,by:Some(wounder)});
+    assert_eq!(super::fight::last_blow(&[downed.clone(),died.clone()]),Some(felling),"a death after going down is the wound bleeding out");
+    let finishing=event(3,EventKind::DamageApplied {target:victim,by:Some(wounder),part:None,channel:ChannelId(0),amount:3,vitality:3});
+    assert_eq!(super::fight::last_blow(&[downed,finishing,died]),Some(wounder),"a blow struck after going down, then death, is the last blow");
+}
+
 /// A reserve the script would bring in only if a condition held, which the fight never met, is on
 /// the record as an entrant but never took part: the fighters are those the fight carried out.
 #[test]
@@ -467,6 +481,20 @@ fn fight_chips_use_explicit_event_ids_and_deduplicate_each_fight() {
     assert!(!ctx.fights(&[EventId(902)],&mut shown).is_empty());
     assert!(ctx.fights(&[EventId(901)],&mut shown).is_empty(),"a fight already shown is not repeated");
     assert!(ctx.library().contains("data-battle-sheet"),"a fight that was linked has its sheet");
+}
+/// Chips stand side by side by the page's layout, but their words are also read as text (copied, searched, read aloud),
+/// where they must not run into one another.
+#[test]
+fn two_chips_in_a_row_are_separated_in_the_text_as_well_as_by_the_layout() {
+    let mut saved=fixture();
+    let pushed_fight=boss_fight(&saved,vec![EventId(901)]);saved.world.fights.push(pushed_fight);
+    let mut hunt=kept_fight(&saved,vec![EventId(903)]);hunt.id=FightId(1);saved.world.fights.push(hunt);
+    let ctx=context(&saved);
+    let chips=ctx.fights(&[EventId(901),EventId(903)],&mut BTreeSet::new());
+    assert_eq!(chips.matches("class=\"chip\"").count(),2);
+    let second=chips.match_indices("class=\"chip\"").nth(1).unwrap().0;
+    let opening=chips[..second].rfind("<a ").expect("a chip is a link");
+    assert!(chips[..opening].ends_with("</a> "),"a space between the chips: {chips}");
 }
 /// A chronicle event of a named kind about something its value names, where it happened.
 fn work_event(saved:&mut SavedRun,name:&str,actors:Vec<PlayerId>,time:u32,value:i32,location:LocationId)->EventId {

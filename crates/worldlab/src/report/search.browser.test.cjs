@@ -159,3 +159,24 @@ test('the browser can paint while a large index is being constructed', () => inR
     assert.ok(observed.paints > 0, 'index construction must let animation frames run');
     assert.equal(observed.last, 'p999');
 }));
+
+// A sheet may serve only the tabs that mention it. Its address in a tab that does not hold it must still open it, in a tab that does.
+test('a sheet that only some tabs hold opens from its address in a tab that lacks it', () => inReport(async page => {
+    const target = await page.evaluate(() => {
+        const tabs = Array.from(document.querySelectorAll('.floor-pager [data-floor]'), link => link.dataset.floor);
+        for (const entry of document.querySelectorAll('template[data-sheet][data-floors]')) {
+            // A view such as a floor's guide has an entry of its own for each tab, so it never lacks one.
+            if (document.querySelectorAll(`template[data-sheet="${entry.dataset.sheet}"]`).length > 1) continue;
+            const held = entry.dataset.floors.split(' ');
+            const lacking = tabs.find(tab => !held.includes(tab));
+            if (lacking) return { key: entry.dataset.sheet, lacking, held, title: entry.dataset.title };
+        }
+        return null;
+    });
+    assert.ok(target, 'the page has a sheet that not every tab holds');
+    await page.evaluate(address => { location.hash = address; }, `${target.lacking}/${target.key}`);
+    await page.locator(`.modal[data-key="${target.key}"]`).waitFor({ timeout: 5000 });
+    assert.equal(await page.locator(`.modal[data-key="${target.key}"] .modal-title h2`).textContent(), target.title);
+    const shown = await page.evaluate(() => document.querySelector('.floor-pager [aria-current]').dataset.floor);
+    assert.ok(target.held.includes(shown), 'the tab shown is one that holds the sheet');
+}));

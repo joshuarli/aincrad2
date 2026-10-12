@@ -544,8 +544,12 @@ function openFromAddress() {
     const name = decodeURIComponent(location.hash.slice(1));
     const slash = name.indexOf('/');
     const head = slash < 0 ? name : name.slice(0, slash);
-    const tab = name === '' ? homeTab : libraries.has(head) ? head : lastTab;
+    let tab = name === '' ? homeTab : libraries.has(head) ? head : lastTab;
     const rest = libraries.has(head) ? (slash < 0 ? '' : name.slice(slash + 1)) : name;
+    // A sheet is stored for the tabs that mention it. Its address in another tab still opens it, in the first tab that holds it,
+    // and the address is rewritten to that tab's.
+    const moved = rest !== '' && !libraries.get(tab).has(rest) && !document.getElementById(addressOf(tab, rest));
+    if (moved) tab = tabs.find(candidate => libraries.get(candidate).has(rest)) ?? tab;
     following = true;
     if (tab !== currentTab) {
         while (stack.length > 0) closeTop();
@@ -555,6 +559,7 @@ function openFromAddress() {
         document.getElementById(addressOf(tab, rest))?.scrollIntoView();
     }
     following = false;
+    if (moved) syncAddress();
 }
 
 document.addEventListener('click', event => {
