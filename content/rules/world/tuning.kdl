@@ -123,10 +123,12 @@ tuning {
     // raid forms, and the plan frozen from them, so a raid goes in with no pattern knowledge at all.
     // Combat support: a guild's standards and orders in a fight. Reply deeds and reply reliability:
     // the names a sender holds, or how reliable they have been, in the score of a proposal's answer.
+    // Gossip: the facts tavern talk exchanges (what is told on request or sold is untouched).
     withhold-muster-briefing 0
     withhold-combat-support 0
     withhold-reply-deeds 0
     withhold-reply-reliability 0
+    withhold-gossip 0
     // Encounter XP by signed effective enemy-level difference; permille share of the encounter reward.
     xp-danger -3 0
     xp-danger -2 0

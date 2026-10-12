@@ -1302,7 +1302,7 @@ impl World {
     pub(crate) fn gossip(&mut self,location:LocationId,slot:u8) {
         let mut attendees:Vec<PlayerId>=self.players.iter().filter(|p|p.is_alive()&&p.body.location==location&&p.activity.as_ref().is_some_and(|a|a.ends==self.time&&matches!(a.action,Action::HangOut {slot:s} if s==slot))).map(|p|p.id).collect();
         attendees.sort_unstable();
-        let exchange_facts=self.content.tuning.gossip_facts>0;
+        let exchange_facts=self.content.tuning.gossip_facts>0&&self.content.tuning.withhold_gossip==0;
         self.slips(location,&attendees);
         self.sing(location,&attendees);
         self.sat_together(&attendees);
@@ -2159,6 +2159,15 @@ mod tests {
         assert_eq!(pairs,vec![vec![PlayerId(0),PlayerId(1)],vec![PlayerId(1),PlayerId(2)]]);
     }
 
+    #[test]
+    fn withheld_gossip_passes_no_facts_at_the_tavern_though_gossip_facts_stay_authored() {
+        for withhold in [0,1] {
+            let mut w=gossip_pair(ShareMode::Open,false);{let c=std::sync::Arc::make_mut(&mut w.content);assert!(c.tuning.gossip_facts>0);c.tuning.withhold_gossip=withhold;}
+            w.learn(PlayerId(0),belief(9,1000,Source::Observed));w.time=SimTime(60);w.gossip(LocationId(0),0);
+            assert_eq!(w.players[1].beliefs.is_empty(),withhold==1);
+            assert!(w.players[0].relations.iter().any(|edge|edge.to==PlayerId(1)&&edge.familiarity.get()>0));
+        }
+    }
     #[test]
     fn disabled_gossip_keeps_tavern_contacts_without_transmitting_beliefs() {
         let mut w=gossip_pair(ShareMode::Open,false);std::sync::Arc::make_mut(&mut w.content).tuning.gossip_facts=0;
