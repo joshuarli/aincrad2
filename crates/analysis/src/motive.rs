@@ -125,6 +125,8 @@ pub struct CauseIndex<'a> {
 struct CauseTables {
     /// For each person, the positions of the events they are the first actor of, ascending.
     led:Vec<Vec<u32>>,
+    /// For each person, the positions in the propagation record of what they came to hold, ascending.
+    learned:Vec<Vec<u32>>,
     /// (cause position, effect position), ascending: the cause relation read forwards.
     effects:Vec<(u32,u32)>,
     /// For each consideration that reads a temperament trait, the weights it carried as a reason in this run, ascending: what that trait
@@ -142,6 +144,8 @@ impl CauseIndexParts {
         let causes=Causes::new(world);
         let mut effects=Vec::new();
         let mut led:Vec<Vec<u32>>=vec![Vec::new();world.players.len()];
+        let mut learned:Vec<Vec<u32>>=vec![Vec::new();world.players.len()];
+        for (position,record) in world.propagation.iter().enumerate() {learned[record.learner.index()].push(u32::try_from(position).expect("propagation fits"));}
         let mut spread:Vec<Vec<i32>>=vec![Vec::new();world.content.considerations.len()];
         let mut direct=Vec::new();
         for (position,event) in world.chronicle.iter().enumerate() {
@@ -158,7 +162,7 @@ impl CauseIndexParts {
         }
         effects.sort_unstable();effects.dedup();
         for weights in &mut spread {weights.sort_unstable();}
-        Self {shape:causes.shape(),tables:Arc::new(CauseTables {led,effects,spread})}
+        Self {shape:causes.shape(),tables:Arc::new(CauseTables {led,learned,effects,spread})}
     }
 }
 /// A temperament reason is told as a person's own only from this share of the run's weights of it upward, in tenths: the top tenth.
@@ -176,12 +180,13 @@ pub struct Motive<'a,'b> {
     world:&'a World,content:&'a Content,decisions:&'b Decisions,ties:&'b Ties,notable:&'b Reckoning,
     causes:&'b Causes<'a>,
     led:&'b [Vec<u32>],
+    learned:&'b [Vec<u32>],
     effects:&'b [(u32,u32)],
     spread:&'b [Vec<i32>],
 }
 impl<'a,'b> Motive<'a,'b> {
     pub fn new(world:&'a World,decisions:&'b Decisions,ties:&'b Ties,notable:&'b Reckoning,index:&'b CauseIndex<'a>)->Self {
-        Self {world,content:&world.content,decisions,ties,notable,causes:&index.causes,led:&index.tables.led,effects:&index.tables.effects,spread:&index.tables.spread}
+        Self {world,content:&world.content,decisions,ties,notable,causes:&index.causes,led:&index.tables.led,learned:&index.tables.learned,effects:&index.tables.effects,spread:&index.tables.spread}
     }
 
     /// The digest of one event.
@@ -501,7 +506,8 @@ impl<'a,'b> Motive<'a,'b> {
 
     /// What a person believed of a fact at the time of an event: the value of their latest record of it.
     fn believed_value(&self,actor:PlayerId,key:FactKey,event:&ChronicleEvent)->Option<i32> {
-        self.world.propagation.iter().rev().find(|record|record.learner==actor&&record.key()==key&&record.time<=event.time).map(|record|record.value)
+        // Only what the person themselves came to hold can be what they believed, so their own records are read back from the newest.
+        self.learned[actor.index()].iter().rev().map(|at|&self.world.propagation[*at as usize]).find(|record|record.key()==key&&record.time<=event.time).map(|record|record.value)
     }
     /// What a fact is about, its first and second argument: a person linked, anything else in plain words.
     fn fact_args(&self,key:FactKey)->(Told,Told) {
