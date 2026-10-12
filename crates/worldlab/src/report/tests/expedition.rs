@@ -86,6 +86,29 @@ fn an_outing_that_lost_one_of_its_own_is_not_labelled_as_having_come_home() {
 }
 
 #[test]
+fn two_who_died_in_the_same_minute_each_have_a_line_naming_them() {
+    let mut saved=raided();
+    let (id,room)=(ExpeditionId(0),saved.content.bosses[0].location);
+    let fell:Vec<EventId>=[PlayerId(1),PlayerId(2)].into_iter().map(|player|{
+        let death=event(&mut saved,"death",vec![player],4650);
+        stamp(&mut saved,death,id,room);death
+    }).collect();
+    let expedition=&mut saved.world.expeditions[0];
+    expedition.lost=vec![PlayerId(1),PlayerId(2)];
+    let log=&mut expedition.detail.as_mut().unwrap().log;
+    let at=log.len()-1;
+    for death in fell.into_iter().rev() {log.insert(at,LogEntry {time:SimTime(4650),what:Logged::Event {mark:Mark::Death,event:death}});}
+    let ctx=context(&saved);
+    let lines=log_lines(&sheet(&ctx,Ref::Expedition(id)));
+    let dead:Vec<_>=lines.iter().filter(|(_,said)|said.contains(" died in ")).map(|(_,said)|said.as_str()).collect();
+    assert_eq!(dead.len(),2,"{lines:?}");
+    for player in [1,2] {
+        let name=history::player_name(&saved.world,&saved.content,PlayerId(player));
+        assert!(dead.iter().any(|said|said.contains(&format!("{name} died in "))),"{name}: {dead:?}");
+    }
+}
+
+#[test]
 fn a_raids_sheet_tells_it_from_the_call_to_what_came_after_and_its_fight_opens_and_links_back() {
     let saved=raided();let ctx=context(&saved);
     let sheet=sheet(&ctx,Ref::Expedition(ExpeditionId(0)));let said=plain(&sheet);

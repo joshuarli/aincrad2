@@ -214,7 +214,7 @@ impl<'a> Ctx<'a> {
     }
 
     /// The outing's log: every line dated, in order. Several events of one kind in one minute, such as
-    /// five traps unseen at once, are one beat that says how many.
+    /// five traps unseen at once, are one beat that says how many. Deaths are never joined, since each is of a person.
     fn expedition_log(&self,expedition:&Expedition,lines:&[Line<'_>])->Vec<Value> {
         let saved=self.saved;let content=&saved.content;
         let went=self.outings.chronicled().went(&saved.world,expedition).len();
@@ -242,7 +242,8 @@ impl<'a> Ctx<'a> {
                 Line::Event {event,..}=>("event",self.told_event(event),None),
             };
             let this=match *line {Line::Event {mark,time,..}=>Some((time,mark)),Line::Fight {..}=>None};
-            if this.is_some()&&this==last {
+            // Each death is its own line: a count after one name would hide who else died.
+            if this.is_some_and(|(_,mark)|mark!=Mark::Death)&&this==last {
                 let beat=beats.last_mut().expect("a run has a first beat");
                 beat.4+=1;
             } else {
