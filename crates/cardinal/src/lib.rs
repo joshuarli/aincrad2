@@ -1446,7 +1446,11 @@ mod tests {
         let talk=compile_with_overlays(&fixture.dir,&[experiments.join("no-incident-talk.kdl")]).unwrap().tuning;
         assert_eq!((talk.gossip_incidents,talk.incident_limit),(0,pack.tuning.incident_limit));
         let off=compile_with_overlays(&fixture.dir,&[experiments.join("off.kdl")]).unwrap().tuning;
-        assert_eq!((off.gossip_incidents,off.incident_limit),(0,0));
+        assert_eq!((off.gossip_incidents,off.incident_limit,off.impression_limit),(0,0,0));
+        // Impressions have a switch of their own, which leaves incidents and their telling alone.
+        let silent=compile_with_overlays(&fixture.dir,&[experiments.join("no-impressions.kdl")]).unwrap().tuning;
+        assert!(pack.tuning.impression_limit>0);
+        assert_eq!((silent.impression_limit,silent.incident_limit,silent.gossip_incidents),(0,pack.tuning.incident_limit,pack.tuning.gossip_incidents));
     }
 
     #[test]

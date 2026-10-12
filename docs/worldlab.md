@@ -428,8 +428,12 @@ in `report/prose/mod.rs`) with the sentence that showed it and a near miss that 
   incident from a teller who stands as its root and does not hold it, and their `incident-learned` cites a conversation
   that cites a `lie` by that teller. A conversation that carried both a false fact and a true incident its teller later let
   go would read the same way.
-- `player <run> <player>` prints the person's whole saved state, their incident store included (`incidents.held`, with
-  the event each was learned at beside it in `incidents.learned_events`).
+- `player <run> <player> [--at TIME]` prints the person's whole saved state, their incident store included
+  (`incidents.held`, with the event each was learned at beside it in `incidents.learned_events`), and then, under
+  `impressions held:`, one line for each impression they hold (`<impression> of <person>: <what it says>`) followed by
+  an indented `rests on` line for each supporting incident, newest first, in the form `incident` and `rel` use. A
+  supporting incident the holder has since let go is named by kind, doer and day with `no longer held`. Nothing is
+  printed after the state when they hold none, which is the case for every person in a run with `impression-limit 0`.
 - `guilds <run>`: each persistent company's founding, joins, departures with reasons, dues, policy changes and purse and
   store movements (`a2_analysis::guilds::histories`, typed receipts only; the acts are in [GUILDS.md](GUILDS.md)).
 - `trait-value <batch> [--json]`: for each trait and level, holders against everyone else across a batch's runs (alive,
@@ -570,6 +574,7 @@ run cannot measure (no clear, no raids) is listed under `unavailable`, never giv
 | Cost (batch only where noted) | `elapsed_micros`, `decisions_per_second`, `ns_per_decision`, `day100_ns_per_decision`, `story.recognition_micros`, `peak_allocation_bound_bytes` (batch), `beliefs_p50/p99`, `edges_p50/p99`, `chronicle_bytes_per_player_day` (raw), `chronicle_storage_bytes_per_player_day` (encoded), `snapshot_bytes` |
 | Memory of the living | `beliefs.living_p50/_p90/_p99/_max`, `beliefs.at_limit_permille`, `beliefs.kind.<kind>`, `beliefs.kind_most.<kind>` (the most one living person holds, against its cap) |
 | Incidents of the living | `incidents.living_p50/_p99` (held per person), `incidents.holders_permille`, `incidents.kind.<kind>`, `incidents.source.<took-part\|saw\|told\|read\|board>`, and `incidents.without_deed` of `incidents.of_a_deed_kind`: incidents whose kind names a deed, and how many of them their holder keeps with no deed belief of that kind about the doer; `incidents.without_deed.<took-part\|saw\|told>` splits those by how the incident came, and `incidents.without_deed.holder_at_deed_cap` counts those whose holder already keeps as many deed beliefs as the `deed` fact kind's cap allows. Absent from a pack with no incident kinds |
+| Impressions of the living | `impressions.holders_permille.<impression>`: of the living, the share (permille) who hold that impression of anyone, and `impressions.named_by_events.<impression>`: the events whose reasons name it (a `ReasonRef::Impression` term; once per event however many terms). Absent from a pack with no impressions; both are zero everywhere with `impression-limit 0`. An impression held by no one in three seeds, or by more than half of the living, is rewritten or removed |
 | Narration, tempo | `narration.kept_fights`, `narration.summaries_citing` (batch only); `tempo.*` |
 
 **Funnel.** `funnel.*` reads passive gate tallies rather than reconstructing refusals from the chronicle. Each invocation

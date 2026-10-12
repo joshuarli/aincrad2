@@ -93,7 +93,13 @@ Rules that bind every consumer:
   membership during a raid while ordinary party actions are suspended.
 - **`opportunities`** lists the offer storylets that match this player's view now, each
   with its cast and the act it would submit. Heuristic agents choose among exactly the
-  same matches; an external player may submit, edit or ignore them.
+  same matches; an external player may submit, edit or ignore them. An offer is not always a
+  proposal: `warn-a-friend` arrives here as an `Act::Tell` to a friend standing in the same
+  place, carrying the incidents (`incidents`, each an `IncidentAssertion` with no `doer`) behind the
+  `borne-out` impression the player holds of the person warned of (named in `cast` beside the
+  friend), with `via` set to the offer's storylet. It is offered only to the owned `Observation`; a decision over the borrowed view never
+  takes it. The player may submit it as given, drop incidents from it, or ignore it; a `Tell` that
+  names the storylet in `via` with other incidents is not the offer.
 - **`mind`** holds traits, career, goals with origin and abandonment timers, and the
   intention with its bound steps. A repeat step's `until` is a registered
   `a2_base::Condition`, serialized as its kebab-case name; unknown names are rejected on

@@ -78,6 +78,24 @@ pub(crate) fn line(world:&World,content:&Content,incident:&Incident)->String {
         incident.target.map_or_else(String::new,|target|format!(" to {}",name(world,content,target))),incident.day,incident.hops,incident.confidence.get())
 }
 
+/// What `holder` makes of the people their incidents are of, each impression with the incidents it rests on
+/// as the holder has them now, newest first. Empty when they hold none.
+pub(crate) fn impressions(world:&World,content:&Content,holder:PlayerId)->Vec<String> {
+    let person=&world.players[holder.index()];
+    let mut lines=Vec::new();
+    for held in &person.impressions {
+        let definition=&content.impressions[held.impression.index()];
+        lines.push(format!("{} of {}: {}",definition.name,name(world,content,held.about),definition.says));
+        for support in held.supporting() {
+            match person.incidents.get((support.kind,support.doer,support.target,support.day)) {
+                Some(incident)=>lines.push(format!("  rests on {}",line(world,content,incident))),
+                None=>lines.push(format!("  rests on {} by {} on day {}, no longer held",content.incidents[support.kind.index()].name,name(world,content,support.doer),support.day)),
+            }
+        }
+    }
+    lines
+}
+
 /// Every holder of an incident of `kind` laid to `doer` (narrowed by target, day and holder where given),
 /// each followed back to where the word began.
 pub(crate) fn report(world:&World,content:&Content,kind:IncidentKindId,doer:PlayerId,target:Option<PlayerId>,day:Option<u32>,holder:Option<PlayerId>)->Vec<String> {

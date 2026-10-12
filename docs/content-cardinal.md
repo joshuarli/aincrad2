@@ -405,7 +405,10 @@ condition "well-fed" {
   first counted; `requires "<impression>"` asks that the holder hold that impression of the same
   person; `unless` is a count that stops the impression when met, with `after #true` over
   incidents come by after the latest the first counted. `weighs "<hook>" <weight>` adds a term
-  at `"reply"` or `"approach"` ([agents.md](agents.md) §10).
+  at `"reply"` or `"approach"` ([agents.md](agents.md) §10). The third place an impression is read
+  is an offer storylet's role, `require "impression:<name>"` ([STORYLETS.md](STORYLETS.md) §2); an
+  impression with no `weighs` is valid only because a storylet requires it (`borne-out` and
+  `warn-a-friend`). Cardinal knows the name as this pack's impression, not as a registered predicate.
   A `fixture` gives one `expect` case and at least two `miss` cases, each naming the clause that
   stops it (`at-least`, `source`, `target`, `roots`, `within-days`, `min-confidence`, `then`,
   `requires`, `unless`). A case is `incident "<kind>" day=<n>` lines: an act of the subject's,
@@ -420,13 +423,19 @@ condition "well-fed" {
   says and nothing else. An impression whose counts ask for more than one incident needs a
   `miss "at-least"`; one that asks for `roots` needs a `miss "roots"` (the same word all from
   one root), and otherwise one that restricts `source` needs a `miss "source"`.
+  The check runs inside every compile of the world pack, not only in tests, so a pack whose
+  impression has no fixture or a wrong one does not build, and `a2-cardinal` depends on `a2-model`
+  for it. The shipped set is `let-me-down`, `stood-by-me`, `ill-spoken-of` and `borne-out`
+  (which `requires "ill-spoken-of"`).
   Compile errors: no `about`; more than one `count` or one `then`; a missing or zero
   `within-days` or `at-least`; an unknown incident kind, source, target or hook; an impression
   that requires itself, one that requires it back, or one that itself requires another (depth
   two at most), or one of a different `about`; an impression with no `weighs` that no storylet
   requires; a missing fixture, or one that does not read as it says. `tuning`'s
   `impression-limit` bounds how many impressions a person holds; like `incident-limit` it is not
-  calibrated, and `impression-limit 0` switches impressions off.
+  calibrated, and `impression-limit 0` switches impressions off: none is held, so none weighs on a
+  decision and `warn-a-friend` is never offered. `experiments/deep-sim/no-impressions.kdl` sets only
+  that switch, and `experiments/deep-sim/off.kdl` sets it with the incident switches.
 ### The battle pack beside the world pack
 
 How a fight goes is not world content. Bodies, wounds, weapons, abilities, statuses,

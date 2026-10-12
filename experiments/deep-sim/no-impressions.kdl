@@ -1,0 +1,4 @@
+// Do impressions matter? `impression-limit 0` holds none for anyone: what people make of one another's
+// acts no longer weighs on a reply or an approach, and `warn-a-friend` is never on offer. Incidents are
+// still kept and told. Read the `impressions.*` metrics (absent here) against every outcome.
+patch tuning { impression-limit 0; }

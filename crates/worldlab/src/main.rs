@@ -605,7 +605,11 @@ fn execute(cmd:Cmd)->Result<()> {
         }
         Cmd::Player { run,player,at } => { let saved=storage::load(&run)?; let id=resolve_player(&saved,&player)?;
             let world=if let Some(at)=at { let at=parse_time(&at)?;if at>saved.world.time{return Err("requested time follows the end of the recorded run".into());}require_reproduction(&saved,at,at)?;replay(&saved,Some(at),at)? } else {(*saved.world).clone()};
-            print_json(&world.players[id.index()])?; }
+            print_json(&world.players[id.index()])?;
+            // What they make of whom, and the particular acts it rests on, which the record above holds only as references.
+            let impressions=incident::impressions(&world,&saved.content,id);
+            if !impressions.is_empty() {println!("impressions held:");}
+            for line in impressions {println!("{line}");} }
         Cmd::Chronicle { run,kind,actor,from,to,retell } => { let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
             let filter=ChronicleFilter {kind:kind.as_deref(),actor:actor.as_deref().map(|a|resolve_player(&saved,a)).transpose()?,from:from.as_deref().map(parse_time).transpose()?,to:to.as_deref().map(parse_time).transpose()?};
             for event in history::query(&saved.world,&saved.content,&filter) {println!("{}",history::render(&saved.world,&saved.content,event));} }

@@ -3,4 +3,5 @@
 // Incidents: `incident-limit 0` keeps none for anyone, so none is told and none is recorded as learned.
 // Incidents in tavern talk: `gossip-incidents 0` (already silent with nobody keeping any; set so that
 // this file names every switch).
-patch tuning { incident-limit 0; gossip-incidents 0; }
+// Impressions: `impression-limit 0` holds none, so none weighs on a decision and `warn-a-friend` is never offered.
+patch tuning { incident-limit 0; gossip-incidents 0; impression-limit 0; }
