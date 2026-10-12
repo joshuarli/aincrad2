@@ -213,15 +213,15 @@ fn context(saved:&SavedRun)->Ctx<'_> {
 /// The inert template for one sheet, after requesting its mention.
 /// One section of a sheet, as the skeleton lays it out: its body, up to where it closes. A section with no heading has none to skip.
 fn section_of<'a>(sheet:&'a str,key:&str)->Option<&'a str> {
-    let rest=sheet.split(&format!("data-section=\"{key}\">")).nth(1)?;
+    let rest=sheet.split(&format!("data-section=\"{key}\"")).nth(1)?;
+    let rest=rest.split_once('>')?.1;
     let body=rest.strip_prefix("<h2>").map_or(rest,|after|after.split_once("</h2>").expect("a section's heading closes").1);
     Some(body.split_once("</section>").expect("a section closes").0)
 }
-/// The words a section is headed by, without its count.
+/// The words a section is headed by.
 fn lead_of<'a>(sheet:&'a str,key:&str)->Option<&'a str> {
-    let rest=sheet.split(&format!("data-section=\"{key}\"><h2>")).nth(1)?;
-    let heading=rest.split_once("</h2>")?.0;
-    Some(heading.split_once(" <small class=\"count\">").map_or(heading,|(lead,_)|lead))
+    let rest=sheet.split(&format!("data-section=\"{key}\"")).nth(1)?;
+    rest.split_once('>')?.1.strip_prefix("<h2>")?.split_once("</h2>").map(|(lead,_)|lead)
 }
 fn sheet(ctx:&Ctx,target:Ref)->String {
     ctx.mention(target);let library=ctx.library();
@@ -2509,6 +2509,44 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
     assert!(bands.eyebrow=="Bands"&&bands.body.contains("data-ref=\"u0\"")&&bands.body.contains("<span class=\"slot\">member</span>"),"{}",bands.body);
     assert!(ctx.person_highlights(founder).iter().any(|(_,value)|value.contains(&format!("data-ref=\"{}\" data-kind=\"record\">history</a>",Ref::Bands(founder).key()))));
     assert_eq!(saved.world.hash(),before);
+}
+
+#[test]
+fn a_persons_tooltip_never_says_alive_or_dead_and_gives_the_day_the_fallen_fell() {
+    let mut saved=fixture();
+    let (living,fallen)=(PlayerId(0),PlayerId(1));
+    let minute=10*1440;
+    let death=event(&mut saved,"death",vec![fallen],minute);
+    saved.world.players[fallen.index()].life=a2_sim::state::Life::Dead {at:SimTime(minute),event:death};
+    saved.world.time=SimTime(40*1440);
+    let ctx=context(&saved);
+    ctx.mention(Ref::Player(living));ctx.mention(Ref::Player(fallen));
+    let library=ctx.library();
+    let (alive_tip,fell_tip)=(tip_of(&library,&Ref::Player(living).key()),tip_of(&library,&Ref::Player(fallen).key()));
+    let level=saved.world.players[living.index()].body.level;
+    assert!(alive_tip.contains(&format!(" · level {level} · ")),"the living are told by how far they came: {alive_tip}");
+    assert!(fell_tip.contains(" · fell day 10 · "),"the fallen by the day they fell: {fell_tip}");
+    for tip in [alive_tip,fell_tip] {
+        let lower=tip.to_lowercase();
+        assert!(tip.starts_with('#')&&!lower.contains("alive")&&!lower.contains("dead")&&!lower.contains("died"),"the name says who has fallen, not the tooltip: {tip}");
+    }
+}
+
+#[test]
+fn a_link_to_a_person_who_fell_carries_the_mark_of_every_kind_of_link() {
+    let mut saved=fixture();
+    let (living,fallen)=(PlayerId(0),PlayerId(1));
+    let death=event(&mut saved,"death",vec![fallen],10*1440);
+    saved.world.players[fallen.index()].life=a2_sim::state::Life::Dead {at:SimTime(10*1440),event:death};
+    saved.world.time=SimTime(40*1440);
+    let ctx=context(&saved);
+    let skill=a2_base::ids::SkillId(0);
+    let links=|who:PlayerId|[ctx.mention(Ref::Player(who)),ctx.mention(Ref::Death(who)),ctx.mention(Ref::Craft(who,skill)),ctx.mention(Ref::Bands(who))];
+    for link in links(fallen) {assert!(link.contains(" data-gone=\"true\""),"a link to someone who fell is marked whatever it opens: {link}");}
+    for link in links(living) {assert!(!link.contains("data-gone"),"{link}");}
+    // The mark is the only thing that says it: the tier and kind are what every name carries.
+    let player=ctx.mention(Ref::Player(fallen));
+    assert!(player.contains(" data-kind=\"player\"")&&player.contains(" data-tier=\""),"{player}");
 }
 
 #[test]

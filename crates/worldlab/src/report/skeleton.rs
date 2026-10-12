@@ -53,7 +53,7 @@ impl Skeleton {
     }
     /// A section, the width of the sheet: `key` names what it is for a script or a test to find it by, `lead` is
     /// what it is headed by (a section with no lead is a group with no heading) and `count` how many things it holds,
-    /// where it holds a number of them. A section with nothing in it is left out.
+    /// where it holds a number of them (the lead says it in words; the count is for whoever reads the markup). A section with nothing in it is left out.
     pub(super) fn section(self,key:&str,lead:impl Display,count:Option<usize>,body:impl Display)->Self {self.placed(None,key,lead,count,body)}
     /// The same, set in one of the sheet's two columns. The columns stand where the first section given to one is.
     pub(super) fn section_in(self,column:Column,key:&str,lead:impl Display,count:Option<usize>,body:impl Display)->Self {self.placed(Some(column),key,lead,count,body)}
@@ -108,7 +108,7 @@ mod tests {
     #[test]
     fn a_sheet_is_a_lede_a_strip_of_facts_and_sections_in_the_shells_vocabulary() {
         let html=Skeleton::new("One claim.").highlight("Level","5").section("story","Life",Some(2),"<p>x</p>").section("empty","Nothing",None,"  ").html(assets());
-        assert_eq!(html,"<p class=\"lede\">One claim.</p><dl class=\"facts\"><div><dt>Level</dt><dd>5</dd></div></dl><section class=\"section\" data-section=\"story\"><h2>Life <small class=\"count\">2</small></h2><p>x</p></section>");
+        assert_eq!(html,"<p class=\"lede\">One claim.</p><dl class=\"facts\"><div><dt>Level</dt><dd>5</dd></div></dl><section class=\"section\" data-section=\"story\" data-count=\"2\"><h2>Life</h2><p>x</p></section>");
     }
 
     #[test]

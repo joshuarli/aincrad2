@@ -137,7 +137,13 @@ const addressOf = (tab, name) => (tab === lastTab ? name || (homeTab === lastTab
 // The small drawing a thing or creature carries before its name, named by the entry the mention opens.
 // The entry names an image by index; the table of data URIs holds each image the page uses once.
 const iconTable = JSON.parse(document.getElementById('icon-table')?.textContent ?? '{}');
-const iconHtml = icon => `<img class="ic" src="${iconTable[icon]}" alt="">`;
+// A picture with a margin the table says how to cut comes as the pair of its address and the part of it that is
+// drawn; the rest are the address alone.
+const iconHtml = icon => {
+    const held = iconTable[icon];
+    const [src, view] = Array.isArray(held) ? held : [held];
+    return `<img class="ic" src="${src}"${view ? ` style="object-view-box: ${view}"` : ''} alt="">`;
+};
 function dressMention(mention, tab) {
     const key = keyOf(mention);
     mention.setAttribute('href', `#${addressOf(tab, key)}`);
@@ -662,6 +668,9 @@ function tipDepth(target) {
     return holder ? shown.findIndex(tip => tip.el === holder) + 1 : 0;
 }
 
+// The kinds of entry whose card has an edge in the kind's own color.
+const EDGED_KINDS = new Set(['player', 'location', 'boss', 'monster', 'battle', 'item', 'group']);
+
 function openTip(target, pointer, pinned = false) {
     const revealed = target.matches(REVEAL);
     const entry = revealed ? null : library.get(keyOf(target));
@@ -681,6 +690,12 @@ function openTip(target, pointer, pinned = false) {
         el.append(tipLine('tip-text', target.dataset.reveal));
     } else {
         el.dataset.kind = entry.dataset.kind;
+        // The card takes the meaning the name it is for carries (an item's rarity, a person's tier, the dagger of
+        // someone who fell), so that its edge and its words are colored as the name is.
+        for (const name of ['rarity', 'tier', 'gone']) {
+            const meant = target.dataset[name] ?? entry.dataset[name];
+            if (meant) el.dataset[name] = meant;
+        }
         if (entry.dataset.standing) el.dataset.standing = entry.dataset.standing;
         if (entry.dataset.valence) el.dataset.valence = entry.dataset.valence;
         // An entry with no tooltip text of its own (a term) says in the tooltip what its sheet opens
@@ -696,7 +711,10 @@ function openTip(target, pointer, pinned = false) {
             for (const link of text.querySelectorAll(MENTION)) link.replaceWith(link.textContent);
             texts.push(text);
         }
-        el.append(tipLine('tip-kind', entry.dataset.eyebrow), tipLine('tip-title', entry.dataset.title));
+        // What the name says is not said again: a mention of a person, place, item or the like under the entry's own
+        // name shows only what the entry adds, the kind being the color of the card's edge.
+        const named = EDGED_KINDS.has(entry.dataset.kind) && target.textContent.trim() === entry.dataset.title;
+        if (!named) el.append(tipLine('tip-kind', entry.dataset.eyebrow), tipLine('tip-title', entry.dataset.title));
         // A mention may carry a line of its own, said before the entry's words: the figure behind a word.
         if (target.dataset.note) el.append(tipLine('tip-note', target.dataset.note));
         el.append(...texts);
