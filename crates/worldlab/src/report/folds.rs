@@ -10,7 +10,7 @@
 //!
 //! Terms that belong to nothing in particular are kept in the glossary, in parts.
 use minijinja::context;
-use a2_base::ids::{BossId,ItemKindId,MonsterId};
+use a2_base::ids::{BossId,MonsterId};
 use a2_battle::{AbilityId,EquipmentId,FamilyId,ItemRef,SpeciesId};
 use a2_analysis::told::Rule;
 use super::assets::html;
@@ -38,7 +38,7 @@ impl IndexPart {
             Self::Stats=>"The figures a person and a fighter are made of, and what moves each.",
             Self::Words=>"The words the rules use, and what each one means in a fight and out of it.",
             Self::Lore=>"What a person can be: their gifts and flaws, their careers and backgrounds, and the kinds of fact they can hold.",
-            Self::Fight=>"The techniques, gear and creatures of the fight rules that belong to no one sheet.",
+            Self::Fight=>"The techniques of the weapon families, and the gear and creatures of the fight rules that belong to no one sheet.",
             Self::Places=>"The places of the floors reached that nobody has stood in yet: what is known of each from the world as it was made.",
         }
     }
@@ -49,33 +49,37 @@ impl Ctx<'_> {
     /// has one, else the glossary. Nothing for a term that is a sheet of its own (a weapon family).
     pub(super) fn fold_parent(&self,term:Term)->Option<Ref> {
         let (pack,links)=(self.pack(),&self.saved.world.links);
-        let item=|kind:Option<usize>|kind.map(|kind|Ref::Kind(ItemKindId(u16::try_from(kind).expect("an item kind fits"))));
-        // The monster or boss a kind of combatant is in the world, where its floor has been reached.
+        // The rules of a creature, a piece of gear or a draught are a sheet of their own, which its world sheet links to and
+        // under which every term of its fight is kept; each exists only where the world has the thing to link from.
         let creature=|species:SpeciesId|->Option<Ref> {
-            links.monsters.iter().position(|mirrored|*mirrored==Some(species)).map(|at|MonsterId(u16::try_from(at).expect("a monster fits"))).filter(|monster|self.reached_monster(*monster)).map(Ref::Monster)
-                .or_else(||links.bosses.iter().position(|mapping|mapping.is_some_and(|mapping|pack.bridge.as_ref().is_some_and(|bridge|bridge.bosses[usize::from(mapping)].species==species))).map(|at|BossId(u16::try_from(at).expect("a boss fits"))).filter(|boss|self.reached_boss(*boss)).map(Ref::Boss))
+            let is_met=links.monsters.iter().position(|mirrored|*mirrored==Some(species)).map(|at|MonsterId(u16::try_from(at).expect("a monster fits"))).is_some_and(|monster|self.reached_monster(monster))
+                ||links.bosses.iter().position(|mapping|mapping.is_some_and(|mapping|pack.bridge.as_ref().is_some_and(|bridge|bridge.bosses[usize::from(mapping)].species==species))).map(|at|BossId(u16::try_from(at).expect("a boss fits"))).is_some_and(|boss|self.reached_boss(boss));
+            is_met.then_some(Ref::Term(Term::Rule(Rule::Species(species))))
         };
         let carrier=|species:&dyn Fn(&a2_battle::pack::SpeciesDef)->bool|pack.species.iter().position(species).and_then(|at|creature(SpeciesId(u16::try_from(at).expect("a species fits"))));
+        let worn=|piece:EquipmentId|links.equipment.iter().any(|mirrored|*mirrored==Some(piece));
+        let drunk=|drink:ItemRef|links.consumables.iter().any(|mirrored|*mirrored==Some(drink));
         let equipment=|piece:EquipmentId|->Option<Ref> {
-            if pack.equipment[piece.index()].natural {carrier(&|species|species.equipment.contains(&piece))} else {item(links.equipment.iter().position(|mirrored|*mirrored==Some(piece)))}
+            if pack.equipment[piece.index()].natural {carrier(&|species|species.equipment.contains(&piece))} else {worn(piece).then_some(Ref::Term(Term::Rule(Rule::Equipment(piece))))}
         };
+        // A technique a weapon family grants has no owner but the family, which lists it by what it needs: its card is kept in
+        // the guide of the fight's techniques, not under the family's own short sheet.
         let ability=|id:AbilityId|->Option<Ref> {
-            pack.families.iter().position(|family|family.abilities.contains(&id)).map(|at|Ref::Term(Term::Rule(Rule::Family(FamilyId(u8::try_from(at).expect("a family fits"))))))
-                .or_else(||pack.equipment.iter().position(|piece|piece.abilities.contains(&id)).and_then(|at|equipment(EquipmentId(u16::try_from(at).expect("equipment fits")))))
+            pack.equipment.iter().position(|piece|piece.abilities.contains(&id)).and_then(|at|equipment(EquipmentId(u16::try_from(at).expect("equipment fits"))))
                 .or_else(||carrier(&|species|species.abilities.contains(&id)))
-                .or_else(||item(pack.items.iter().position(|piece|piece.ability==id).and_then(|at|links.consumables.iter().position(|mirrored|*mirrored==Some(ItemRef(u16::try_from(at).expect("an item fits")))))))
+                .or_else(||pack.items.iter().position(|piece|piece.ability==id).map(|at|ItemRef(u16::try_from(at).expect("an item fits"))).filter(|drink|drunk(*drink)).map(|drink|Ref::Term(Term::Consumable(drink))))
         };
         let parent=match term {
             Term::Rule(Rule::Family(_))=>return None,
+            Term::Rule(Rule::Species(species))=>{if creature(species).is_some() {return None;} None},
+            Term::Rule(Rule::Equipment(piece)) if !pack.equipment[piece.index()].natural&&worn(piece)=>return None,
+            Term::Consumable(drink) if drunk(drink)=>return None,
+            Term::Rule(Rule::Prosthetic(made)) if links.prosthetics.iter().any(|mirrored|*mirrored==Some(made))=>return None,
             Term::Rule(Rule::Ability(id))=>ability(id),
             Term::Rule(Rule::Cue(cue))=>pack.abilities.iter().position(|ability|ability.telegraph.iter().any(|tell|tell.cue==cue)).and_then(|at|ability(AbilityId(u16::try_from(at).expect("an ability fits")))),
             Term::Rule(Rule::Equipment(piece))=>equipment(piece),
-            Term::Consumable(drink)=>item(links.consumables.iter().position(|mirrored|*mirrored==Some(drink))),
-            Term::Rule(Rule::Prosthetic(made))=>item(links.prosthetics.iter().position(|mirrored|*mirrored==Some(made))),
-            Term::Rule(Rule::Species(species))=>creature(species),
             Term::Doctrine(doctrine)=>carrier(&|species|species.doctrine==doctrine),
             Term::Rule(Rule::Part {body,..})|Term::Body(body)=>carrier(&|species|species.body==body),
-            Term::WeaponType(kind)=>links.family_types.iter().position(|mirrored|*mirrored==Some(kind)).map(|at|Ref::Term(Term::Rule(Rule::Family(FamilyId(u8::try_from(at).expect("a family fits")))))),
             _=>None,
         };
         parent.or_else(||Some(Ref::Index(match term.kind() {

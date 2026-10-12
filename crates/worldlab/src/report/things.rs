@@ -470,3 +470,48 @@ pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String
         lists=>[minijinja::context! {title=>"",rows}],
     })
 }
+
+/// The pieces the sheets of creatures, bosses, gear and things are built from.
+impl Ctx<'_> {
+    /// The link at the head of a world sheet that opens the rules the fight runs on for it. A rule's sheet
+    /// is its own, not folded into the sheet of the thing, so the thing's sheet stays a few lines.
+    pub(super) fn rules_link(&self,rules:impl Into<Ref>,said:&str)->String {
+        let key=self.key(rules.into());
+        format!("<a class=\"more\" data-term=\"{key}\">{}</a>",escape(said))
+    }
+    /// A list's rows, at most [`super::skeleton::MAX_ROWS`], and a plain note of how many it leaves out where the
+    /// reader has no sheet to be sent to for the rest.
+    pub(super) fn listed(&self,mut rows:Vec<super::skeleton::Row>,rest:impl FnOnce(usize)->String)->String {
+        let left=rows.len().saturating_sub(super::skeleton::MAX_ROWS);
+        rows.truncate(super::skeleton::MAX_ROWS);
+        let list=super::skeleton::rows(self.assets,rows,|_|unreachable!("a list cut to its length has no link"));
+        if left==0 {list} else {format!("{list}<span class=\"more\">{}</span>",escape(&rest(left)))}
+    }
+    /// A row: a name at the left, a figure in the ink of the sheet at the right.
+    pub(super) fn named_row(name:String,value:String)->super::skeleton::Row {super::skeleton::Row::Plain {name,detail:String::new(),value}}
+    /// A muted aside at the right of a row, where the row's value is a day or a count and not a figure.
+    pub(super) fn muted(said:&str)->String {format!("<span class=\"detail\">{}</span>",escape(&said.replace(' ',"\u{a0}")))}
+    /// The sentences of a description a sheet keeps as its lede: how it opens, and the last two that remain once what the
+    /// sheet's own lists say (`named`: places, drops, prey) is taken out. A sentence that names one of them is said once, in the list.
+    pub(super) fn lede_of(text:&str,named:&[String])->String {
+        // A name is told by itself or by its last words ("venom sac" for "Hornet Venom Sac"), where those are more than one word.
+        let mut said:Vec<String>=Vec::new();
+        for name in named.iter().filter(|name|!name.is_empty()) {
+            let lower=name.to_lowercase();
+            if let Some((_,rest))=lower.split_once(' ').filter(|(_,rest)|rest.contains(' ')) {said.push(rest.to_owned());}
+            said.push(lower);
+        }
+        let mut sentences:Vec<&str>=Vec::new();
+        let mut from=0;
+        for (at,_) in text.match_indices(". ") {sentences.push(text[from..=at].trim());from=at+2;}
+        if from<text.len() {sentences.push(text[from..].trim());}
+        let own=|sentence:&&str|{let lower=sentence.to_lowercase();!said.iter().any(|name|lower.contains(name.as_str()))};
+        let first=sentences.first().copied();
+        let mut kept:Vec<&str>=sentences.iter().enumerate().filter(|(at,sentence)|*at==0||own(sentence)).map(|(_,sentence)|*sentence).collect();
+        if kept.len()>3 {
+            let tail=kept.split_off(kept.len()-2);
+            kept=first.into_iter().chain(tail).collect();
+        }
+        kept.join(" ")
+    }
+}
