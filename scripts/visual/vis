@@ -691,7 +691,9 @@ def render_page(arg, baseline=False, cold=False, out=None):
     page.parent.mkdir(parents=True, exist_ok=True)
     cmd = [str(binary), "history", str(dest), "-o", str(page)]
     if not baseline:
-        cmd += ["--assets", str(ASSETS)]
+        # A run keeps the telling pack it was made with; a render of changed wording must read the
+        # tree's own. The pristine baseline render keeps the run's.
+        cmd += ["--assets", str(ASSETS), "--telling", str(ROOT / "content")]
     env = dict(os.environ, TMPDIR=str(work("tmp")))
     with render_slot(label):
         done, wall, cpu, rss = timed(cmd, env=env)
