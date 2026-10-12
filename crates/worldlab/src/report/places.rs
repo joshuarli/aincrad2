@@ -17,11 +17,15 @@ use super::timeline::ground;
 use super::works::{capital,col};
 use super::{escape,grouped,proper_name};
 
-/// A map's width in its own units, how far apart its rows sit, and its margins.
-const WIDTH:i64=580;
-const PITCH:i64=56;
-const EDGE:i64=58;
-const TOP:i64=30;
+/// A map's width in its own units, how far apart its rows sit, and its margins. A boss room's
+/// column is the last, with `NAMES` beside it for the names of the places that stand in it.
+const WIDTH:i64=880;
+const PITCH:i64=87;
+const EDGE:i64=100;
+const NAMES:i64=180;
+const TOP:i64=44;
+/// How far the lowest row's marks reach under it.
+const BELOW:i64=6;
 /// How many of anything a place's sheet lists before it counts the rest.
 const LISTED:usize=8;
 /// How many outings through a place its drawing reads, the latest ones, so that a long
@@ -50,15 +54,22 @@ impl<'a> Ctx<'a> {
     fn waits_on(&self,edge:&EdgeDef)->String {
         match edge.opens {Opens::Always=>String::new(),Opens::Fallen(boss)=>self.say_plain("places-closed-boss",&[("{boss}",self.label(Ref::Boss(boss)))]),Opens::Reached(floor)=>self.say_plain("places-closed-floor",&[("{floor}",floor.to_string())])}
     }
-    /// One floor as a schematic: its places where the layout stands them, its ways between
-    /// them, and at each place how many are there and a square for each who died there.
-    fn floor_map(&self,floor:&FloorDef,layout:&Layout)->String {
+    /// One floor as a schematic with its legend: its places where the layout stands them, its ways
+    /// between them, and at each place how many are there and a square for each who died there.
+    /// It draws the world this page tells, so a floor that has fallen is the floor as it stood at
+    /// the fall (its gates open, nobody of its later days on it) and an unfinished one is the floor
+    /// as the run left it, its dead under the places they fell in. A floor with no places is "".
+    pub(super) fn floor_map(&self,floor:&FloorDef)->String {
+        let layout=places::layout(&self.saved.content,floor);
+        if layout.spots.is_empty() {return String::new();}
+        self.drawn_floor(floor,&layout)
+    }
+    fn drawn_floor(&self,floor:&FloorDef,layout:&Layout)->String {
         let saved=self.saved;let (world,content)=(&saved.world,&saved.content);let figures=self.place_figures();
-        // Every floor is drawn as tall as the tallest floor of the content: a layout depends on the
-        // content alone, so each tab's map keeps the same height as the floor changes.
-        let rows=content.floors.iter().map(|floor|i64::from(places::layout(content,floor).spots.iter().map(|spot|spot.of).max().unwrap_or(1))).max().unwrap_or(1);
-        let height=TOP+(rows-1)*PITCH+40;
-        let step=if layout.columns>1 {(WIDTH-2*EDGE-60)/i64::from(layout.columns-1)} else {0};
+        // A floor is as tall as its own tallest column of places.
+        let rows=i64::from(layout.spots.iter().map(|spot|spot.of).max().unwrap_or(1));
+        let height=TOP+(rows-1)*PITCH+BELOW;
+        let step=if layout.columns>1 {(WIDTH-EDGE-NAMES)/i64::from(layout.columns-1)} else {0};
         let at=|spot:&Spot|{
             let x=EDGE+i64::from(spot.column)*step;
             let y=if spot.deep {TOP+(rows-1)*PITCH-i64::from(spot.slot)*PITCH} else {TOP+(rows-1)*PITCH/2+(2*i64::from(spot.slot)-i64::from(spot.of-1))*PITCH/2};
@@ -112,13 +123,12 @@ impl<'a> Ctx<'a> {
     /// The floors told as a section of the story: a floor's tab draws its own floor, and the
     /// world draws a map for every floor it reached.
     pub(super) fn places_section(&self,anchor:&str)->String {
-        let content=&self.saved.content;
         let maps:Vec<_>=self.floors_told().into_iter().filter_map(|floor| {
-            let layout=places::layout(content,floor);
-            (!layout.spots.is_empty()).then(||context! {floor=>floor.number,map=>html(self.floor_map(floor,&layout))})
+            let map=self.floor_map(floor);
+            (!map.is_empty()).then(||context! {floor=>floor.number,map=>html(map)})
         }).collect();
         if maps.is_empty() {return String::new();}
-        self.assets.render("places.html",context! {anchor,when=>self.moment.when(&self.saved.world.telling),maps})
+        self.assets.render("places.html",context! {anchor,maps})
     }
 
     /// How dangerous the living take a place to be, as a few bars by level with what it is marked.

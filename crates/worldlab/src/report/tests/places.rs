@@ -57,6 +57,20 @@ fn each_floor_reached_is_a_map_of_its_places_with_who_is_there_and_where_the_dea
     assert!(!places::way_open(&before,&saved.content,gate),"in a run where the boss stands the way up is closed");
 }
 
+/// The floor tab embeds the map as it is given: a figure of the floor's places and its legend.
+#[test]
+fn a_floors_map_is_a_figure_of_its_places_under_its_legend_and_a_floor_without_places_has_none() {
+    let (saved,_)=climb();let ctx=context(&saved);
+    let floor=&saved.content.floors[0];
+    let map=ctx.floor_map(floor);
+    assert!(map.starts_with("<figure class=\"figure mapfig\">")&&map.trim_end().ends_with("</figure>"),"{map}");
+    assert_eq!(map.matches("class=\"tl-mark map-place\"").count(),places::layout(&saved.content,floor).spots.len());
+    let legend=map.split("<figcaption class=\"legend\">").nth(1).expect("a legend under the drawing");
+    for ground in ["haven","field","labyrinth","boss"] {assert!(legend.contains(&format!("<i data-ground=\"{ground}\"")),"{ground}");}
+    let mut bare=floor.clone();bare.locations.clear();
+    assert_eq!(ctx.floor_map(&bare),"");
+}
+
 #[test]
 fn a_place_has_a_sheet_of_what_lives_there_who_hunted_and_died_there_and_how_dangerous_it_is_taken_to_be() {
     let (saved,html)=climb();let content=&saved.content;
