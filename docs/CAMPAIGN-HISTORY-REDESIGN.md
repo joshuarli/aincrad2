@@ -394,4 +394,9 @@ and the reduced-motion/print test.
 
 ## 15. Preflight verdict
 
-(Written by the planner on completion of the preflight pass; see the reply.)
+2026-10-12, planner: **ready.** No question is left for runtime; the owner decided dark mode, unmocked surfaces, fame at
+death and the 30/90-day split (§2). The foundation was proven by running real code, not argued: the 30-day run's
+day-30 checkpoint is byte-identical to the 90-day run's (`cmp`), screenshots are deterministic (0 differing pixels
+across repeats and against the committed PNGs), `odiff` runs on mismatched heights and reports a percentage, and the
+re-render and capture loops were timed (§4). Not verified: the cause of the two red tests (triage item P0.1) and whether
+the 45 s capture target is reachable (P0.2 measures it); the report-test run time after a CSS split.
