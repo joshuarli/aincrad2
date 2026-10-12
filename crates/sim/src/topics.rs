@@ -34,12 +34,15 @@ fn sorted_subjects(subjects:impl Iterator<Item=(PlayerId,Permille)>)->Vec<(Playe
 
 // The neutral unit keeps unrelated news eligible; authored curves map monetary
 // worth and personal relevance separately before their dimensionless bonuses combine.
-pub struct TopicScorer<'a> { content:&'a Content, context:&'a TopicContext, worth:&'a Curve, stake:&'a Curve }
+// A kind's worth and an unrelated topic's stake are the same for every fact a scorer
+// ranks, so each is read off its curve once, when the scorer is made.
+pub struct TopicScorer<'a> { content:&'a Content, context:&'a TopicContext, worth:Vec<i32>, stake:&'a Curve, unrelated:i32 }
 impl<'a> TopicScorer<'a> {
     pub fn new(content:&'a Content,context:&'a TopicContext)->Self {
         assert!(context.subjects.is_sorted_by_key(|(player,_)|*player),"topic subjects are ascending by player");
         let curve=|name:CurveName|&content.curves[content.runtime.curve(name).unwrap_or_else(||panic!("missing active topic curve {}",name.name())).index()].curve;
-        Self {content,context,worth:curve(CurveName::GossipWorthByPrice),stake:curve(CurveName::GossipStakeByRelevance)}
+        let (worth,stake)=(curve(CurveName::GossipWorthByPrice),curve(CurveName::GossipStakeByRelevance));
+        Self {content,context,worth:content.facts.iter().map(|kind|worth.eval(i32::from(kind.price))).collect(),stake,unrelated:stake.eval(0)}
     }
     pub fn score(&self,fact:&FactRef,value:i32,learned:SimTime)->i64 {
         let kind=&self.content.facts[fact.kind.index()];
@@ -49,7 +52,7 @@ impl<'a> TopicScorer<'a> {
         let mut subject=|id:u32| {let start=subjects.partition_point(|(player,_)|player.0<id);for &(_,stake) in subjects[start..].iter().take_while(|(player,_)|player.0==id) {relevance=relevance.max(stake);}};
         for (&id,arg) in [fact.a,fact.b].iter().zip(&kind.args) {if *arg==FactType::Player{subject(id);}}
         if kind.value==FactType::Player && let Ok(id)=u32::try_from(value){subject(id);}
-        let worth=self.worth.eval(i32::from(kind.price));let stake=self.stake.eval(i32::from(relevance.get()));
+        let worth=self.worth[fact.kind.index()];let stake=if relevance==Permille::ZERO {self.unrelated} else {self.stake.eval(i32::from(relevance.get()))};
         assert!(worth>=0&&stake>=0,"topic bonuses cannot be negative");
         let significance=1000+i64::from(worth)+i64::from(stake);
         let age=self.context.time.day().saturating_sub(learned.day());
