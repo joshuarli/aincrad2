@@ -20,7 +20,7 @@ figure { margin: 0; }
 a { color: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
 a:hover { text-decoration-color: var(--ink); }
 button { font: inherit; color: inherit; }
-strong { font-weight: 600; }
+b, strong { font-weight: 600; }
 .label {
     font: 600 var(--t-small) / 1.2 var(--serif);
     color: var(--muted);

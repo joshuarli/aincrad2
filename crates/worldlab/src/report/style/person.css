@@ -106,7 +106,7 @@
 /* Karma drawn as columns either side of zero, in the tables of the whole world's people. */
 .karma-reading { display: inline-flex; align-items: center; gap: var(--s2); color: var(--muted); font: var(--t-small) / 1.5 var(--serif); font-variant-numeric: tabular-nums; }
 .karma-reading svg { width: 96px; height: var(--s3); }
-.karma-zero { stroke: var(--muted); stroke-width: 1; }
+.karma-zero { fill: none; stroke: var(--muted); stroke-width: 1; }
 .karma-fill { fill: color-mix(in srgb, var(--bad) 65%, var(--muted)); }
 .karma-fill[data-positive="true"] { fill: color-mix(in srgb, var(--lore) 65%, var(--muted)); }
 .karma-spread { max-width: 352px; margin-top: var(--s3); }
