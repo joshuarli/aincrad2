@@ -13,6 +13,8 @@ use std::sync::Arc;
 use std::collections::BTreeMap;
 use a2_base::ids::FightId;
 use a2_battle::{BattlePack,Outcome,Recorder};
+use a2_battle_text::Dossier;
+use crate::fights::PromotableBeat;
 use a2_sim::World;
 use a2_sim::bridge::FightRecord;
 use a2_sim::state::ChronicleEvent;
@@ -50,6 +52,8 @@ struct Scope {
     worlds:Vec<(WorldKey,Rc<Frozen>)>,
     /// Each kept fight resolved so far, with the digest of the record it was resolved from.
     fights:BTreeMap<FightId,([u8;32],Rc<Outcome>)>,
+    /// What the narrator found worth a life in each kept fight, with the dossier it was told with.
+    narrated:BTreeMap<FightId,(Dossier,Rc<Vec<PromotableBeat>>)>,
 }
 
 thread_local! {
@@ -152,6 +156,19 @@ pub fn resolved(pack:&BattlePack,fight:&FightRecord,recorder:Recorder)->Rc<Outco
         if let Some(scope)=scope.borrow_mut().as_mut() {scope.fights.insert(fight.id,(fight.digest,outcome.clone()));}
     });
     outcome
+}
+
+/// What the narrator finds worth a life in a kept fight told with `dossier`, as `make` finds it. The same fight told with the same
+/// dossier is told the same, so a scope tells it once however many worlds hold it.
+pub(crate) fn narrated(fight:FightId,dossier:&Dossier,make:impl FnOnce()->Vec<PromotableBeat>)->Rc<Vec<PromotableBeat>> {
+    let known=SCOPE.with(|scope|scope.borrow().as_ref().map(|scope|scope.narrated.get(&fight).cloned()));
+    let Some(known)=known else {return Rc::new(make());};
+    if let Some((told_with,beats))=known&&told_with==*dossier {return beats;}
+    let beats=Rc::new(make());
+    SCOPE.with(|scope|{
+        if let Some(scope)=scope.borrow_mut().as_mut() {scope.narrated.insert(fight,(dossier.clone(),beats.clone()));}
+    });
+    beats
 }
 
 #[cfg(test)]

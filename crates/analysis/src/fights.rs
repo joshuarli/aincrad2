@@ -254,26 +254,39 @@ pub struct Promoted {
 /// line for each person cast in each. Recognizing them reads the fights and changes
 /// nothing; the same run and the same narration pack always promote the same lines.
 pub fn promoted(world: &World, content: &Content, text: &a2_battle_text::NarrationPack) -> Vec<Promoted> {
-    use a2_battle_text::{Reading, Source, Tier, Viewpoint, narrate};
     let pack = &world.battle;
     let mut lines = Vec::new();
     let dossiers=DossierIndex::new(world,content);
     for fight in &world.fights {
-        let outcome = crate::frozen::resolved(pack, fight, Recorder::Log);
         let dossier = dossiers.dossier(fight);
-        let reading = Reading::new(Source { pack, text, setup: &fight.setup, dossier: &dossier, log: &outcome.log, trace: None });
-        let full = narrate(&reading, Tier::Full, Viewpoint::Omniscient);
-        for beat in reading.beats.iter().filter(|beat| beat.storylet.is_some() && beat.significance >= text.promote_threshold) {
-            let Some(sentence) = full.sentences.iter().find(|sentence| sentence.beat == beat.id && sentence.storylet == beat.storylet) else { continue; };
-            let roles = text.storylets[usize::from(beat.storylet.expect("filtered"))].roles.len();
-            let cast = [beat.features.actor, beat.features.target, beat.features.other, beat.features.fourth];
-            for player in cast.into_iter().take(roles).flatten().filter_map(|actor| fight.player(actor)) {
-                let mentions = sentence.spans.iter().filter_map(|span| Some(Mentioned { range: span.range.clone(), entity: entity(world, fight, span.mention)? })).collect();
-                lines.push(Promoted { player, fight: fight.id, time: fight.time, text: sentence.text.clone(), mentions, weight: beat.significance, evidence: fight.events.clone() });
+        for beat in crate::frozen::narrated(fight.id, &dossier, || promotable(pack, text, fight, &dossier)).iter() {
+            for player in &beat.cast {
+                let mentions = beat.sentence.spans.iter().filter_map(|span| Some(Mentioned { range: span.range.clone(), entity: entity(world, fight, span.mention)? })).collect();
+                lines.push(Promoted { player: *player, fight: fight.id, time: fight.time, text: beat.sentence.text.clone(), mentions, weight: beat.weight, evidence: fight.events.clone() });
             }
         }
     }
     lines
+}
+
+/// A story shape of a kept fight that weighs enough to belong in a life: what the narrator said of it and the people it is of.
+pub(crate) struct PromotableBeat { cast: Vec<a2_base::ids::PlayerId>, sentence: a2_battle_text::Sentence, weight: i32 }
+
+/// The shapes of a kept fight that belong in the lives of those cast in them, as the narrator tells them with this dossier.
+fn promotable(pack: &BattlePack, text: &a2_battle_text::NarrationPack, fight: &FightRecord, dossier: &Dossier) -> Vec<PromotableBeat> {
+    use a2_battle_text::{Reading, Source, Tier, Viewpoint, narrate};
+    let outcome = crate::frozen::resolved(pack, fight, Recorder::Log);
+    let reading = Reading::new(Source { pack, text, setup: &fight.setup, dossier, log: &outcome.log, trace: None });
+    let full = narrate(&reading, Tier::Full, Viewpoint::Omniscient);
+    let mut found = Vec::new();
+    for beat in reading.beats.iter().filter(|beat| beat.storylet.is_some() && beat.significance >= text.promote_threshold) {
+        let Some(sentence) = full.sentences.iter().find(|sentence| sentence.beat == beat.id && sentence.storylet == beat.storylet) else { continue; };
+        let roles = text.storylets[usize::from(beat.storylet.expect("filtered"))].roles.len();
+        let cast = [beat.features.actor, beat.features.target, beat.features.other, beat.features.fourth];
+        let cast: Vec<_> = cast.into_iter().take(roles).flatten().filter_map(|actor| fight.player(actor)).collect();
+        found.push(PromotableBeat { cast, sentence: sentence.clone(), weight: beat.significance });
+    }
+    found
 }
 
 
