@@ -69,15 +69,19 @@ impl BiographyIndex {
     /// As `with`, choosing the highlights that score at least `floor`.
     fn build(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],floor:i32,shape:std::sync::Arc<history::CauseShape>)->Self {
         assert_eq!(scores.len(),world.chronicle.len(),"one significance score per chronicle event");
-        let mut events=vec![Vec::new();world.players.len()];
-        let mut by_id=Vec::with_capacity(world.chronicle.len());
+        // Each person's events, in chronicle order, with the event's significance. An event is the life of everyone it names, once each.
+        let mut heard_of=vec![0usize;world.players.len()];
+        for event in &world.chronicle {for actor in named_once(event) {heard_of[actor.index()]+=1;}}
+        let mut events:Vec<Vec<(&ChronicleEvent,i64)>>=heard_of.iter().map(|count|Vec::with_capacity(*count)).collect();
         for (index,event) in world.chronicle.iter().enumerate() {
-            by_id.push((event.id,event));
-            let mut actors=event.actors.clone();actors.sort_unstable();actors.dedup();
-            for actor in actors {events[actor.index()].push((event,scores[index]));}
+            for actor in named_once(event) {events[actor.index()].push((event,scores[index]));}
         }
-        by_id.sort_unstable_by_key(|(id,_)|*id);
-        assert!(by_id.windows(2).all(|pair|pair[0].0!=pair[1].0),"chronicle event IDs are unique");
+        // An event sits at the slot its ID names in a chronicle recorded in order, which says every ID is its own without sorting them.
+        if !world.chronicle.iter().enumerate().all(|(slot,event)|event.id.index()==slot) {
+            let mut ids:Vec<EventId>=world.chronicle.iter().map(|event|event.id).collect();
+            ids.sort_unstable();
+            assert!(ids.windows(2).all(|pair|pair[0]!=pair[1]),"chronicle event IDs are unique");
+        }
         let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let ledgers=work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(content,PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect());
         let context=Context {world,content,templates,events:&events,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories,promoted,causes:history::Causes::over(world,shape),clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor};
@@ -201,6 +205,10 @@ const KEPT_FIGHT:&str="kept-fight";
 const RECOGNISED:&str="recognised";
 /// What is said of the turns a life had to tell and had no room to tell one by one.
 const REST:&str="biography-rest";
+/// Everyone an event names, once each.
+fn named_once(event:&ChronicleEvent)->impl Iterator<Item=PlayerId>+'_ {
+    event.actors.iter().enumerate().filter(|(at,actor)|!event.actors[..*at].contains(actor)).map(|(_,actor)|*actor)
+}
 struct Context<'a> {
     world:&'a World,content:&'a Content,templates:HashMap<&'a str,&'a a2_content::TemplateDef>,
     /// Each person's events retain chronicle order, including those where they are
