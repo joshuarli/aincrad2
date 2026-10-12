@@ -132,14 +132,15 @@ pub struct Deliberation<'a, 'v> {
     safe_town: [OnceCell<Option<LocationId>>; 2],
     /// What the purse allows, asked by most of daily life.
     means: OnceCell<life::Means>,
-    /// The person's own stats already reckoned, by stat and base.
-    stats: std::cell::RefCell<Vec<(a2_content::stats::Stat, i32, i32)>>,
+    /// The person's own stats already reckoned, by stat and base. A deliberation asks few,
+    /// so they are kept in place; past that bound a stat is simply reckoned again.
+    stats: std::cell::RefCell<a2_base::FixedVec<(a2_content::stats::Stat, i32, i32), 16>>,
 }
 
 impl<'a, 'v> Deliberation<'a, 'v> {
     pub(crate) fn new(observation: &'a AgentView<'v>, content: &'a Content) -> Self {
         Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), diagnostic_boss:OnceCell::new(), content, routes: OnceCell::new(), known: OnceCell::new(), dangers: OnceCell::new(), risks: OnceCell::new(),
-            frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()], safe_town: [OnceCell::new(), OnceCell::new()], means: OnceCell::new(), stats: std::cell::RefCell::new(Vec::new()) }
+            frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()], safe_town: [OnceCell::new(), OnceCell::new()], means: OnceCell::new(), stats: std::cell::RefCell::new(a2_base::FixedVec::new()) }
     }
     pub fn counted(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>)->Self {let mut view=Self::new(observation,content);view.diagnostics=diagnostics;view}
     #[inline]
@@ -162,7 +163,7 @@ impl<'a, 'v> Deliberation<'a, 'v> {
         self.same_pack(content);
         if let Some(&(_, _, value)) = self.stats.borrow().iter().find(|(held, at, _)| *held == stat && *at == base) { return value; }
         let value = self.observation.stat(content, stat, base);
-        self.stats.borrow_mut().push((stat, base, value));
+        let _ = self.stats.borrow_mut().try_push((stat, base, value));
         value
     }
     fn risks(&self, content: &Content) -> &[OnceCell<i32>] { self.same_pack(content); self.risks.get_or_init(|| vec![OnceCell::new(); content.locations.len()]) }
