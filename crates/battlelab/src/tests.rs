@@ -243,7 +243,11 @@ fn the_battle_sheet_has_one_article_no_tier_switches_and_strikes_that_carry_thei
     assert_eq!(sheet.matches("<ol class=\"steps\">").count(), 1, "the blow by blow is one list, each step placed by when it happened");
     let page = crate::tell::html(&lab, &told, Viewpoint::Omniscient, "duel <mirror>");
     assert!(page.starts_with("<!doctype html>") && page.contains("duel &lt;mirror&gt;") && !page.contains("duel <mirror>"));
-    assert!(page.contains("--font-serif"), "the page embeds the shared stylesheet");
+    assert!(page.contains("--serif:"), "the page embeds the shared stylesheet");
+    // The page tells the fight as the report does: rounds of one move to a line, one working open.
+    assert!(page.contains("<p class=\"lede\">") && page.contains("<div class=\"told\" data-battle-sheet>") && page.contains("<section class=\"round\"><h3>Round 1</h3><ol class=\"log\">"), "the page lays the log out in rounds");
+    assert!(!page.contains("<article class=\"battle-sheet\"") && !page.contains("<ol class=\"steps\">"));
+    assert!(page.matches("<details class=\"hit\"").count() == page.matches("<dl class=\"calc\">").count() && page.matches("<details class=\"hit\" open>").count() == 1);
 }
 
 /// The vitality each blow of a fight took from whoever it was at, as it landed: a blow that

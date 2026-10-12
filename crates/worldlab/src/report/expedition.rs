@@ -1,33 +1,29 @@
-//! An expedition as a sheet: what it came to at the head, then everything that happened
-//! on it in order, each line dated and opening what it names. A raid's sheet tells the
-//! whole of the raid: the call, who signed and who came, the plan and whether it held,
-//! the march, the fights, who got what, and what came after.
+//! An expedition as a sheet: one sentence of how it went, what it was out for and took, who
+//! went and how they were at the end, and the few things that happened on it that weighed most.
+//! The company a raid belonged to and each person, fight and place are links away.
 use minijinja::{context,Value};
 use super::assets::html;
 use std::collections::BTreeSet;
-use std::fmt::Write;
 use a2_analysis::expeditions::{self,Line,Note};
 use a2_analysis::verdicts::Verdict;
 use a2_analysis::scales;
 use a2_base::SimTime;
-use a2_base::ids::{EventId,ExpeditionId,LocationId,PatternId,PlayerId};
+use a2_base::ids::{EventId,ExpeditionId,PlayerId};
 
 use a2_sim::expedition::{Band,Ending,Expedition,Mark};
-use a2_sim::state::{BreakReason,OStatus};
-use super::codex::Term;
-use super::sheets::{Ctx,Entry,Facts,Ref};
-use super::strata::{bead_x,room,Strata,BAND,LEFT,NARROW};
+use super::sheets::{Ctx,Entry,Ref};
+use super::skeleton::{Column,Skeleton};
 use super::works::{col,plural};
 use super::{grouped,proper_name};
 
 /// How many outings the page lists under each heading. The list is for what stands out,
 /// so it stays short however long the run.
 const PER_NOTE:usize=3;
+/// How many of what happened on an outing its sheet tells: the ones that weighed most.
+const HAPPENED:usize=5;
 /// How long after an outing ends what happened to its people is still told as its aftermath.
 const AFTERMATH_MINUTES:u32=1440;
 pub(super) const TITLE:&str="Notable expeditions";
-
-fn clock(time:SimTime)->String {format!("Day {} · {:02}:{:02}",time.day(),time.minute_of_day()/60,time.minute_of_day()%60)}
 
 /// An outing's aftermath with walking away from a party said once for each who did. An outing of one person had no party to walk away
 /// from, so it says none.
@@ -131,97 +127,42 @@ impl<'a> Ctx<'a> {
         format!("<strong>{}</strong> {} ",self.told(&facet.text,&facet.mentions),self.expedition_line(expedition))
     }
 
-    /// The raid around a march: the call, who signed and who came, the plan and whether it held.
-    fn raid_part(&self,expedition:&Expedition)->Option<Value> {
-        let (raid,boss)=expedition.raid()?;
+    /// How a raid went in, in the words that follow the tag in its lede: when it was called and what it
+    /// knew of the boss.
+    fn raid_lede(&self,expedition:&Expedition)->Option<String> {
+        let (raid,_)=expedition.raid()?;
         let saved=self.saved;let (world,content)=(&saved.world,&saved.content);
         let story=expeditions::raid_story(world,content,self.outings.chronicled(),raid);
-        let who=|id:PlayerId|html(self.mention(Ref::Player(id)));
-        let call=story.announced.zip(story.call).map(|(announced,call)| {
-            let window=&world.standing.commitments[call.index()].window;
-            context! {who=>who(world.standing.commitments[call.index()].created_by),boss=>html(self.mention(Ref::Boss(boss))),place=>html(self.mention(Ref::Location(announced.location))),day=>announced.time.day(),
-                gather_day=>window.start.day(),gather_clock=>format!("{:02}:{:02}",window.start.minute_of_day()/60,window.start.minute_of_day()%60)}
-        });
-        let pattern=|id:i32|u16::try_from(id).ok().filter(|id|usize::from(*id)<content.patterns.len()).map_or_else(||"something nobody could name".to_owned(),|id|self.mention(Term::Pattern(PatternId(id))));
-        Some(context! {
-            call,
-            signed=>story.signed.iter().map(|(signer,status)|context! {who=>who(*signer),kept=>match status {OStatus::Met=>"came",OStatus::Broken(BreakReason::NoShow)=>"did not come",OStatus::Broken(_)=>"broke the promise",OStatus::Withdrawn=>"withdrew beforehand",OStatus::Void=>"released",OStatus::Pending=>"still promised"}}).collect::<Vec<_>>(),
-            muster=>story.mustered.map(|mustered|context! {day=>mustered.time.day(),place=>html(self.mention(Ref::Location(mustered.location))),count=>plural(i64::try_from(story.came.len()).expect("a raid fits"),"person","people"),people=>html(self.people(&story.came))}),
-            left=>story.left.iter().map(|left|html(self.told_event(left))).collect::<Vec<_>>(),
-            plan=>story.plan.iter().map(|(phase,believed,confidence,truth)|context! {
-                number=>phase,expected=>html(pattern(*believed)),sure=>scales::percent(i64::from(*confidence)),
-                held=>match truth {Some(truth) if i32::from(truth.0)==*believed=>"right",Some(_)=>"wrong",None=>"none"},
-                truth=>html(truth.map_or(String::new(),|truth|pattern(i32::from(truth.0)))),
-            }).collect::<Vec<_>>(),
-            marches=>story.marches.len(),
-            others=>html(if story.marches.len()>1 {story.marches.iter().filter(|id|**id!=expedition.id).map(|id|self.mention(Ref::Expedition(*id))).collect::<String>()} else {String::new()}),
+        let right=story.plan.iter().filter(|(_,believed,_,truth)|truth.is_some_and(|truth|i32::from(truth.0)==*believed)).count();
+        let knew=match story.plan.len() {
+            0=>"with no word of what the boss does".to_owned(),
+            phases=>format!("having worked out {} of the boss and been right about {right}",plural(i64::try_from(phases).expect("phases fit"),"phase","phases")),
+        };
+        Some(match story.announced.zip(story.call) {
+            Some((announced,call))=>{
+                let window=&world.standing.commitments[call.index()].window;
+                format!("Called on day {} to gather at {:02}:{:02}, it went in {knew}.",announced.time.day(),window.start.minute_of_day()/60,window.start.minute_of_day()%60)
+            },
+            None=>format!("It went in {knew}."),
         })
     }
-
-    /// The outing as the ground it crossed: a stop for each place it came to in the order it
-    /// was walked, set at the depth of the place, with what happened there strung after it.
-    fn expedition_route(&self,expedition:&Expedition,lines:&[Line<'_>])->String {
-        let saved=self.saved;let (world,content)=(&saved.world,&saved.content);
-        struct Stop {place:LocationId,time:SimTime,marks:Vec<(&'static str,Option<String>,&'static str,&'static str,String)>}
-        let mut stops=vec![Stop {place:expedition.origin,time:expedition.started,marks:Vec::new()}];
-        // A thing is told at the place it happened: where the log has no arrival for that place, it is a stop all the same.
-        let at=|stops:&mut Vec<Stop>,place:LocationId,time:SimTime|if stops.last().is_none_or(|stop|stop.place!=place) {stops.push(Stop {place,time,marks:Vec::new()});};
-        for line in lines {
-            match *line {
-                Line::Fight {time,fight,place,monster,count,boss,result,harm,..}=>{
-                    at(&mut stops,place,time);
-                    let met=match boss {Some(boss)=>self.label(Ref::Boss(boss)),None=>format!("{} ×{count}",self.label(Ref::Monster(monster)))};
-                    let how=self.fight_how(result);
-                    let kept=world.fights.binary_search_by_key(&fight,|kept|kept.id).is_ok();
-                    stops.last_mut().expect("a stop was made").marks.push(("fight",kept.then(||self.kept_fight_key(fight)).flatten(),"battle",super::fight::result_name(result).1,self.say_plain("expedition-route-fought",&[("{clock}",clock(time)),("{met}",met),("{how}",how),("{harm}",grouped(u64::from(harm)))])));
-                },
-                Line::Event {time,mark:Mark::Came|Mark::Reached,event}=>at(&mut stops,event.location,time),
-                Line::Event {time,mark,event}=>{
-                    at(&mut stops,event.location,time);
-                    let (shape,key,kind)=match mark {
-                        Mark::Chest|Mark::ChestEmpty|Mark::Found|Mark::RoomFound|Mark::Loot|Mark::Foraged|Mark::Floor=>("find",None,""),
-                        Mark::TrapSprung=>("trap",None,""),
-                        Mark::TrapSpotted|Mark::TrapDisarmed=>("trap-safe",None,""),
-                        Mark::Death=>("death",event.actors.first().map(|dead|self.key(Ref::Death(*dead))),"death"),
-                        Mark::BossFell=>("boss",None,""),
-                        _=>("note",None,""),
-                    };
-                    stops.last_mut().expect("a stop was made").marks.push((shape,key,kind,"",format!("{}: {}",clock(time),a2_analysis::history::sentence(world,event,&[]))));
-                },
-            }
-        }
-        if stops.len()<2&&stops[0].marks.is_empty() {return String::new();}
-        // Safe ground, then the field, then each level of the labyrinth: only the levels it stood on are drawn.
-        let strata=Strata::new(world,content,stops.iter().map(|stop|stop.place));
-        // A place is named under its first stop, which is given the room its name takes.
-        let mut named:Vec<LocationId>=Vec::new();
-        let mut x=LEFT;let mut path=String::new();
-        let drawn:Vec<_>=stops.iter().map(|stop| {
-            let name=(!named.contains(&stop.place)).then(||{named.push(stop.place);self.label(Ref::Location(stop.place))});
-            let (here,height)=(x,strata.y(stop.place));
-            if path.is_empty() {write!(path,"M{here} {height}").expect("string write");} else {write!(path,"H{here}V{height}").expect("string write");}
-            let marks:Vec<_>=stop.marks.iter().enumerate().map(|(index,(shape,key,kind,result,said))|context! {shape=>*shape,key=>key.clone(),kind=>*kind,result=>*result,said=>said.clone(),x=>bead_x(here,index)}).collect();
-            x+=room(stop.marks.len(),name.as_deref());
-            context! {x=>here,y=>height,key=>self.key(Ref::Location(stop.place)),ground=>super::timeline::ground(content.locations[stop.place.index()].kind),note=>self.say_plain("expedition-came-here",&[("{clock}",clock(stop.time))]),name,marks}
-        }).collect();
-        let width=(x+8).max(NARROW);
-        self.assets.render("route.html",context! {
-            width,height=>strata.height(),band=>BAND,levels=>strata.levels(),path,stops=>drawn,
-            // A long outing keeps its scale and scrolls; a short one fills the width it is given.
-            scroll=>if width>NARROW {width} else {0},
-            said=>self.say_counted("expedition-route-said",stops.len(),&[("{band}",self.expedition_band(expedition)),("{origin}",self.label(Ref::Location(expedition.origin)))]),
-        })
+    /// Who called a raid: the one whose call the company mustered on.
+    fn raid_caller(&self,expedition:&Expedition)->Option<PlayerId> {
+        let (raid,_)=expedition.raid()?;
+        let story=expeditions::raid_story(&self.saved.world,&self.saved.content,self.outings.chronicled(),raid);
+        story.call.map(|call|self.saved.world.standing.commitments[call.index()].created_by)
     }
 
-    /// The outing's log: every line dated, in order. Several events of one kind in one minute, such as
-    /// five traps unseen at once, are one beat that says how many. Deaths are never joined, since each is of a person.
-    fn expedition_log(&self,expedition:&Expedition,lines:&[Line<'_>])->Vec<Value> {
+    /// What happened on an outing, a line each, with how much it weighed: a fight is the most, a chronicled
+    /// event what its kind weighs and a mere arrival the least. Several events of one kind in one minute,
+    /// such as five traps unseen at once, are one line that says how many. Deaths are never joined, since each is of a person.
+    fn expedition_beats(&self,expedition:&Expedition,lines:&[Line<'_>])->Vec<Beat> {
         let saved=self.saved;let content=&saved.content;
         let went=self.outings.chronicled().went(&saved.world,expedition).len();
-        let mut beats:Vec<(String,SimTime,String,Option<String>,usize)>=Vec::new();
+        let mut beats:Vec<(Beat,usize)>=Vec::new();
         let mut last:Option<(SimTime,Mark)>=None;
         for line in lines {
-            let (kind,told,fight)=match *line {
+            let (told,fight,weight)=match *line {
                 Line::Fight {fight,place,monster,count,boss,result,harm,remedies,xp,col:won,..}=>{
                     let met=match boss {Some(boss)=>self.mention(Ref::Boss(boss)),None=>format!("{} ×{count}",self.mention(Ref::Monster(monster)))};
                     let how=self.fight_how(result);
@@ -231,30 +172,26 @@ impl<'a> Ctx<'a> {
                     if won>0 {came.push(col(i64::from(won)));}
                     // A fight the run kept ends in what opens it.
                     let kept=saved.world.fights.binary_search_by_key(&fight,|kept|kept.id).is_ok();
-                    ("fight",self.say_plain("expedition-log-fought",&[("{met}",met),("{place}",self.mention(Ref::Location(place))),("{how}",how),("{came}",came.join(", "))]),kept.then(||html(self.mention(Ref::Fight(fight))).to_string()))
+                    (self.say_plain("expedition-log-fought",&[("{met}",met),("{place}",self.mention(Ref::Location(place))),("{how}",how),("{came}",came.join(", "))]),kept.then(||self.mention(Ref::Fight(fight))),u16::MAX)
                 },
                 // An arrival is told of whoever arrived: all of them, unless the group had parted.
                 Line::Event {mark:mark @ (Mark::Came|Mark::Reached),event,..}=>{
                     let who=if event.actors.len()+expedition.lost.len()>=went {None} else {Some(self.people(&event.actors))};
                     let came=match (content.locations[event.location.index()].safe,who.is_some()) {(true,false)=>"expedition-arrive-home",(true,true)=>"expedition-arrive-home-who",(false,false)=>"expedition-arrive",(false,true)=>"expedition-arrive-who"};
-                    ("came",self.say_plain(came,&[("{who}",who.unwrap_or_default()),("{place}",self.mention(Ref::Location(event.location))),("{note}",if mark==Mark::Reached {self.say_plain("expedition-arrive-first",&[])} else {String::new()})]),None)
+                    (self.say_plain(came,&[("{who}",who.unwrap_or_default()),("{place}",self.mention(Ref::Location(event.location))),("{note}",if mark==Mark::Reached {self.say_plain("expedition-arrive-first",&[])} else {String::new()})]),None,1)
                 },
-                Line::Event {event,..}=>("event",self.told_event(event),None),
+                Line::Event {event,..}=>(self.told_event(event),None,content.chronicle_kinds[event.kind.index()].significance.max(2)),
             };
             let this=match *line {Line::Event {mark,time,..}=>Some((time,mark)),Line::Fight {..}=>None};
             // Each death is its own line: a count after one name would hide who else died.
             if this.is_some_and(|(_,mark)|mark!=Mark::Death)&&this==last {
-                let beat=beats.last_mut().expect("a run has a first beat");
-                beat.4+=1;
+                beats.last_mut().expect("a run has a first beat").1+=1;
             } else {
-                beats.push((kind.to_owned(),line.time(),told,fight,1));
+                beats.push((Beat {time:line.time(),told,fight,weight},1));
             }
             last=this;
         }
-        beats.into_iter().map(|(kind,time,told,fight,count)|{
-            let told=if count>1 {self.say_html("outing-log-repeat",&[("{what}",told.trim_end_matches('.').to_owned()),("{count}",count.to_string())])+"."} else {told};
-            context! {kind,when=>clock(time),told=>html(told),fight=>fight.map(html)}
-        }).collect()
+        beats.into_iter().map(|(beat,count)|if count>1 {Beat {told:self.say_html("outing-log-repeat",&[("{what}",beat.told.trim_end_matches('.').to_owned()),("{count}",count.to_string())])+".",..beat} } else {beat}).collect()
     }
 
     pub(super) fn expedition_sheet(&self,id:ExpeditionId)->Entry {
@@ -264,58 +201,79 @@ impl<'a> Ctx<'a> {
         let tally=&expedition.tally;
         let (ending,ended)=expeditions::ending_words(world,content,expedition,self.expedition_verdict(expedition));
         let until=expedition.ended.unwrap_or(world.time);
-        // Those who left where it began went nowhere: the counts are of those who set out.
+        // Those who left where it began went nowhere: those who set out are the ones told.
         let went=self.outings.chronicled().went(world,expedition);
-        let back=went.iter().filter(|member|expedition.ended.is_some()&&!expedition.lost.contains(member)).count();
-        let mut totals=Facts::default()
-            .add("Set out",clock(expedition.started))
-            .add(if expedition.open() {"Out so far"} else {"Out for"},scales::duration(until.0-expedition.started.0))
-            .add("Led by",self.mention(Ref::Player(expedition.leader)))
-            .add("Went",self.say_counted("knowledge-persons",went.len(),&[]))
-            .add("Came back",if expedition.open() {self.say_plain("expedition-still-out-short",&[])} else {self.say_plain("expedition-came-back",&[("{back}",back.to_string()),("{went}",went.len().to_string())])})
-            .add("Lost",if expedition.lost.is_empty() {self.say_plain("expedition-nobody",&[])} else {self.people(&expedition.lost)});
-        // A raid's company has a sheet of its own: who was at the muster, the calls before it and who walked away.
-        if let Band::Raid {raid,boss}=expedition.company {totals=totals.add("Against",self.mention(Ref::Boss(boss))).add("Company",self.mention(Ref::Raid(raid)));}
-        // Fights by outcome, as the tally has them; the log's own count is the same unless it ran out of room.
-        let outcomes=[(tally.won,"expedition-outcome-won"),(tally.fled,"expedition-outcome-fled"),(tally.lost,"expedition-outcome-lost"),(tally.stalled,"expedition-outcome-unresolved")];
-        let heads=u32::try_from(went.len()).expect("members fit").max(1);
-        let mut found=Vec::new();
-        for (count,name) in [(tally.chests,"expedition-found-chests"),(tally.finds,"expedition-found-hidden"),(tally.sprung,"expedition-found-sprung"),(tally.spotted,"expedition-found-spotted"),(tally.disarmed,"expedition-found-disarmed"),(tally.chance,"expedition-found-chance"),(tally.reached,"expedition-found-reached"),(tally.left,"expedition-found-left")] {
-            if count>0 {found.push(self.say_counted(name,count,&[]));}
-        }
-        let logged=expeditions::fights_by_outcome(&lines);
-        let unlogged=expedition.detail.as_ref().map_or(0,|detail|detail.unlogged);
-        let log_state=if expedition.detail.is_none() {"unkept"} else if unlogged>0||logged!=[u32::from(tally.won),u32::from(tally.fled),u32::from(tally.lost),u32::from(tally.stalled)] {"overrun"} else {"kept"};
-        // What a boss's fall paid, where its fight was kept: who got what.
-        let rewards:String=lines.iter().filter_map(|line|match line {Line::Fight {fight,boss:Some(_),..}=>world.fights.binary_search_by_key(fight,|kept|kept.id).ok(),_=>None}).map(|at|self.fight_rewards(&world.fights[at])).collect();
-        // How each member's stress ran where the outing kept its stages.
-        let stages=expedition.detail.as_ref().map_or(&[][..],|detail|&detail.nerve[..]);
-        let course=|player:PlayerId|{
-            let read:Vec<u16>=stages.iter().filter(|stage|stage.player==player).map(|stage|stage.stress.min(100)).collect();
-            if read.len()<2 {return None;}
-            let last=i64::try_from(read.len()-1).expect("stages fit");
-            let points=read.iter().enumerate().map(|(index,stress)|format!("{},{}",2+a2_base::fixed::mul_div(i64::try_from(index).expect("stages fit"),116,last),22-i64::from(*stress)/5)).collect::<Vec<_>>().join(" ");
-            Some(context! {stages=>read.len(),first=>read[0],last=>read[read.len()-1],highest=>read.iter().max().expect("stages were read"),points})
+        // The lede: the one tag that says how it ended, then how it went in (a raid) or where it got to.
+        let lede=match self.raid_lede(expedition) {
+            Some(said)=>said,
+            None=>format!("Set out from {} and {ended}, having got as far as {}.",self.mention(Ref::Location(expedition.origin)),self.place_with_depth(expedition)),
         };
-        let body=self.assets.render("expedition-sheet.html",context! {
-            result=>self.expedition_result(expedition.id),ending,ending_name=>proper_name(ending),band=>self.expedition_band(expedition),
-            origin=>html(self.mention(Ref::Location(expedition.origin))),ended=>ended.clone(),reached=>html(self.place_with_depth(expedition)),
-            totals=>totals.rows(),
-            fights=>context! {said=>outcomes.iter().filter(|(count,_)|*count>0).map(|(count,name)|self.say_counted(name,*count,&[])).collect::<Vec<_>>().join(" · "),counts=>[tally.won,tally.fled,tally.lost,tally.stalled],kept=>tally.kept},
-            // What it cost is what can be held in the mind: the remedies used up, the wounds that lasted and those who died. The damage taken, summed over every blow, is not a cost.
-            cost=>[(tally.remedies>0).then(||self.say_counted("sheet-cost-remedies",tally.remedies,&[])),(tally.wounds>0).then(||self.say_counted("sheet-cost-wounds",tally.wounds,&[])),(!expedition.lost.is_empty()).then(||self.say_counted("sheet-cost-died",expedition.lost.len(),&[]))].into_iter().flatten().collect::<Vec<_>>().join(" · "),
-            takings=>context! {xp=>grouped(u64::from(tally.xp)),col=>col(i64::from(tally.col)),xp_a_head=>grouped(u64::from(tally.xp/heads)),col_a_head=>col(i64::from(tally.col/heads))},
-            found=>if found.is_empty() {self.say_plain("expedition-found-nothing",&[])} else {found.join(" · ")},
-            log_state,unlogged=>self.say_counted("expedition-unlogged",unlogged,&[]),
-            // Where it went comes before who and what: the route is the outing at a glance.
-            route=>html(self.expedition_route(expedition,&lines)),raid=>self.raid_part(expedition),
-            members=>went.iter().map(|member|context! {name=>html(self.mention(Ref::Player(*member))),fate=>if expedition.lost.contains(member) {"died"} else if expedition.open() {if world.players[member.index()].expedition==Some(id) {"still out"} else {"home"}} else {"came back"}}).collect::<Vec<_>>(),
-            rewards=>html(rewards),
-            // The outing keeps a row for everyone it set out with; one who walked away where it began did not go.
-            nerve=>expedition.nerve.iter().filter(|member|went.contains(&member.player)).map(|member|context! {name=>html(self.mention(Ref::Player(member.player))),entering=>html(self.nerve_bar(member.entered,"Entering")),course=>course(member.player),after=>html(self.nerve_bar(member.after,"After")),strain=>member.strain,eased=>member.eased}).collect::<Vec<_>>(),
-            log=>self.expedition_log(expedition,&lines),
-            after=>self.after_the_outing(expedition).into_iter().map(|event|context! {when=>clock(event.time),told=>html(self.told_event(event))}).collect::<Vec<_>>(),
+        let company=expedition.raid().map(|(raid,_)|{
+            let said=self.label(Ref::Raid(raid));
+            let mut letters=said.chars();
+            let lowered:String=letters.next().map(|first|first.to_lowercase().chain(letters).collect()).unwrap_or_default();
+            format!("The company: {}",self.mention_as(Ref::Raid(raid),&lowered))
         });
+        // The one tag that says how it ended; a raid that brought its boss down says so whatever way home it took.
+        let last_blow=expedition.raid().and_then(|(_,boss)|world.bosses[boss.index()].fallen).filter(|(at,_)|*at>=expedition.started&&expedition.ended.is_none_or(|end|*at<=end)).map(|(_,by)|by);
+        let (tag,tone)=match (last_blow.is_some(),ending) {
+            (true,_)|(_,"boss-fell")=>("Boss fell","good"),
+            (_,"wiped-out")=>("Wiped out","bad"),
+            (_,"fled")=>("Driven off",""),
+            (_,"turned-back")=>("Turned back",""),
+            (_,"out")=>("Still out",""),
+            _=>("Came home",""),
+        };
+        let lede=self.assets.render("expedition-sheet.html",context! {view=>"lede",ending=>tag,tone,said=>html(lede),company=>company.map(html)});
+        let mut sheet=Skeleton::new(lede).highlight(if expedition.open() {"Out so far"} else {"Out for"},scales::duration(until.0-expedition.started.0));
+        if tally.xp>0||tally.col>0 {
+            sheet=sheet.highlight("Takings",self.assets.render("expedition-sheet.html",context! {view=>"takings",xp=>grouped(u64::from(tally.xp)),col=>col(i64::from(tally.col))}));
+        }
+        // Who went, and how each came out of it. A raid is told by the call they answered.
+        let caller=self.raid_caller(expedition);
+        // Whoever called or led it first, then the rest as they went.
+        let mut order=went.clone();
+        order.sort_by_key(|member|*member!=caller.unwrap_or(expedition.leader));
+        let people:Vec<(String,String,&str,&str)>=order.iter().map(|member| {
+            let mut said=Vec::new();
+            if caller==Some(*member) {said.push("called it".to_owned());} else if caller.is_none()&&expedition.leader==*member&&went.len()>1 {said.push("led it".to_owned());}
+            if last_blow==Some(*member) {said.push("struck the last blow".to_owned());}
+            let (fate,tone)=if expedition.lost.contains(member) {("fell","bad")} else if expedition.open() {if world.players[member.index()].expedition==Some(id) {("still out","")} else {("home","")}} else {("came back","good")};
+            (self.mention(Ref::Player(*member)),said.join(" · "),fate,tone)
+        }).collect();
+        let nerve:Vec<Value>=expedition.nerve.iter().filter(|member|went.contains(&member.player)).map(|member| {
+            let stress=member.after.min(100);
+            context! {name=>html(self.mention(Ref::Player(member.player))),share=>i64::from(stress)*10,said=>format!("{stress} of 100")}
+        }).collect();
+        // A gauge that is empty for everyone says nothing.
+        let nerve=if nerve.iter().all(|row|row.get_attr("share").is_ok_and(|share|share.as_i64()==Some(0))) {Vec::new()} else {nerve};
+        // Both columns stand side by side only when there are two lists to put in them.
+        let people_lead=if expedition.raid().is_some() {"Who answered the call"} else {"Who went"};
+        let (people_at,nerve_at)=if went.len()>1&&!nerve.is_empty() {(Some(Column::Left),Some(Column::Right))} else {(None,None)};
+        let place=|column:Option<Column>,sheet:Skeleton,key:&str,lead:&str,body:String|match column {Some(column)=>sheet.section_in(column,key,lead,None,body),None=>sheet.section(key,lead,None,body)};
+        // A person alone, with nothing said of them, is the title: no list.
+        if people.len()>1||people.iter().any(|(_,said,_,_)|!said.is_empty()) {
+            let rows:Vec<Value>=people.into_iter().map(|(name,detail,fate,tone)|context! {name=>html(name),detail,fate,tone}).collect();
+            let body=self.assets.render("expedition-sheet.html",context! {view=>"people",rows});
+            sheet=place(people_at,sheet,"people",people_lead,body);
+        }
+        if !nerve.is_empty() {
+            let body=self.assets.render("expedition-sheet.html",context! {view=>"nerve",rows=>nerve});
+            sheet=place(nerve_at,sheet,"nerve","Nerve at the end",body);
+        }
+        // What weighed most of what happened, then in the order it happened: the log and what came after it.
+        let mut beats=self.expedition_beats(expedition,&lines);
+        for event in self.after_the_outing(expedition) {
+            beats.push(Beat {time:event.time,told:self.told_event(event),fight:None,weight:content.chronicle_kinds[event.kind.index()].significance.max(2)});
+        }
+        beats.sort_by_key(|beat|(std::cmp::Reverse(beat.weight),beat.time));
+        beats.truncate(HAPPENED);
+        beats.sort_by_key(|beat|beat.time);
+        if !beats.is_empty() {
+            let rows:Vec<Value>=beats.into_iter().map(|beat|context! {told=>html(beat.told),fight=>beat.fight.map(html),when=>self.when_on(beat.time,expedition.started)}).collect();
+            sheet=sheet.section("happened","What happened",None,self.assets.render("expedition-sheet.html",context! {view=>"happened",rows}));
+        }
+        let body=sheet.html(self.assets);
         let eyebrow=self.say_plain(match expedition.company {Band::Raid {..}=>"expedition-eyebrow-raid",Band::Party(_)=>"expedition-eyebrow-party",Band::Alone=>"expedition-eyebrow-alone"},&[("{day}",expedition.started.day().to_string())]);
         let title=match expedition.company {
             Band::Raid {..}=>self.expedition_band(expedition),
@@ -324,7 +282,16 @@ impl<'a> Ctx<'a> {
         let tip=format!("{}\n{}\n{}",self.say_counted("knowledge-persons",went.len(),&[]),self.say_counted("places-fights",expedition.tally.fights(),&[]),ended);
         Entry {kind:"expedition",eyebrow,title,tip,body,attrs:format!("{}{}",self.data("size","wide"),self.data("result",self.expedition_result(id)))}
     }
+    /// When something happened on an outing: the time of day on the day it set out, else the day too.
+    fn when_on(&self,time:SimTime,started:SimTime)->String {
+        let day_time=format!("{:02}:{:02}",time.minute_of_day()/60,time.minute_of_day()%60);
+        if time.day()==started.day() {day_time} else {format!("Day\u{a0}{} · {day_time}",time.day())}
+    }
 }
+
+/// One thing that happened on an outing: when, what is told of it, the fight it opens where the run kept
+/// one, and how much it weighed against the rest.
+struct Beat {time:SimTime,told:String,fight:Option<String>,weight:u16}
 
 pub(super) fn any(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->bool {!expeditions::notable(&ctx.saved.world,&ctx.saved.content,ctx.outings.chronicled(),tells,PER_NOTE).is_empty()}
 

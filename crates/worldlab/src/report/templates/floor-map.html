@@ -3,7 +3,9 @@
   joined by the ways between them. A closed way is dashed and a hidden one dotted. A way
   off the floor is a short spur with the floor it leads to. Each of the dead is a square
   under the place they fell in, a mark of its own that opens that death.
+  The legend under it says which ground each tint is.
 #}
+<figure class="figure mapfig">
 <svg class="tl-plot map" data-floor="{{ floor }}" viewBox="0 0 {{ width }} {{ height }}" role="img" aria-label="Floor {{ floor }}: {{ here }} people in {{ places|length }} places, {{ fell }} deaths here">
     {% for way in ways %}
         <path class="map-way"{% if way.closed %} data-closed{% endif %}{% if way.hidden %} data-hidden{% endif %} d="M{{ way.x0 }} {{ way.y0 }}L{{ way.x1 }} {{ way.y1 }}"><title>{{ way.said }}</title></path>
@@ -24,3 +26,5 @@
         {% endfor %}
     {% endfor %}
 </svg>
+<figcaption class="legend">{% for ground, said in [("haven", "safe ground"), ("field", "field"), ("labyrinth", "labyrinth"), ("boss", "boss room")] %}<span><i data-ground="{{ ground }}" aria-hidden="true"></i>{{ said }}</span>{% endfor %}</figcaption>
+</figure>

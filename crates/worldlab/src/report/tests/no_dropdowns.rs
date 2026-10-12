@@ -23,7 +23,7 @@ fn a_fight_and_an_outing_are_shown_whole() {
     let saved=super::expedition::raided();let ctx=context(&saved);
     let outing=sheet(&ctx,Ref::Expedition(a2_base::ids::ExpeditionId(0)));
     let fight=fight_sheet(&saved);
-    assert!(outing.contains("data-kind=\"expedition\"")&&outing.contains("data-expedition-log"),"the fixture holds an outing with its log");
+    assert!(outing.contains("data-kind=\"expedition\"")&&outing.contains("data-section=\"happened\""),"the fixture holds an outing with its log");
     assert!(fight.contains("data-battle-sheet")&&fight.contains("class=\"hit\"")&&fight.contains("class=\"calc\""),"the fixture holds a fight with blows and their calculations");
     assert_shown_whole(&outing,"an outing's sheet");
     assert_shown_whole(&fight,"a fight's sheet");
