@@ -36,7 +36,14 @@ pub(super) fn raided()->SavedRun {
     let formed=event(&mut saved,"raid-formed",people.clone(),4380);saved.world.chronicle[formed.index()].commitment=Some(CommitmentId(0));
     // The plan: right about the first phase, wrong about the second.
     let phases:Vec<i32>=saved.content.bosses[0].phases.iter().map(|phase|i32::from(phase.pattern.0)).collect();
-    saved.world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:people.clone(),active:false,muster:None,loot_cursor:0,boss,prepared:vec![(1,phases[0],Permille::new(900)),(2,phases[0],Permille::new(600))]});
+    saved.world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:people.clone(),active:false,muster:None,loot_cursor:0,boss});
+    // Each of them holds that plan, as the surest of what the company holds.
+    let kind=saved.content.runtime.fact(a2_content::runtime::FactName::BossPattern).expect("the pack has boss patterns");
+    for &person in &people {for (phase,confidence) in [(1u32,900),(2,600)] {
+        let key=a2_sim::state::FactKey {kind,a:u32::from(boss.0),b:phase};
+        let belief=a2_sim::state::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:phases[0],confidence:Permille::new(confidence),source:a2_sim::state::Source::Observed,hops:0,learned:SimTime::ZERO,contested:false};
+        let held=&mut saved.world.players[person.index()].beliefs;let at=held.partition_point(|held|held.key<key);held.insert(at,belief);
+    }}
     let arrived=event(&mut saved,"travel-arrived",people.clone(),4500);
     let outcome=won_boss_fight(&mut saved);
     let attempt=saved.world.fights[0].events[0];
