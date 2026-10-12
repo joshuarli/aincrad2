@@ -269,10 +269,26 @@ target, day); incidents whose target is the holder or a friend of the holder go 
 else is left. The arrival itself may be the one that goes. `incident-limit 0` keeps none for anyone
 and is the switch that turns incidents off: nothing else in a run differs.
 
-Telling an incident, passing them on in tavern talk, recording that one was learned by word,
-correcting and withdrawing them, and writing them in guides and on boards are not built yet. The
-store, its merge rule and its statuses are what they will use (`a2_model::incident::IncidentStore`,
-`World::hold_incident`).
+**Telling.** `Tell` carries incidents beside facts (`incidents`, each an `IncidentRef` of kind, doer,
+target and day, with an optional `doer`). The teller must hold the incident and still take it to be
+so: one they do not hold, or hold `withdrawn`, is `invalid-params`. The hearer stores it as `told` by
+that person and one hop further, with the teller's root as its root and the teller's delivery as its
+receipt, and is as sure of it as of a fact from the same mouth: the one reckoning
+(`World::told_confidence`: what the teller can call to mind, at the hearer's trust in them or the
+name they hold for a stranger, times `hop-decay`) serves both, and an act of the teller's own that
+adds to a name is capped at `brag-confidence` as a boasted deed is. Telling takes nothing from the
+teller, teaches no deed, and breaks a silence bought about the incident's deed.
+
+Naming a `doer` other than the one held is a **lie**. It is open only for a kind marked
+`lie-allowed` (`stole`, `attacked`, `killed`: the acts a person can be accused of at a Registry;
+anything else is `lie-not-allowed`), and only of a person who exists and is not the one it was done
+to. The hearer holds the false act with the liar as its only root and nothing of the true one; the
+liar still holds the truth and not their invention. Each false doer writes a `lie` event the liar
+alone knows of, the `conversation` cites it, and a Tell's false facts and false doers together may
+not exceed eight. The native agent never names another doer.
+
+Recording that an incident was learned by word, correcting and withdrawing them, and writing them in
+guides and on boards are not built yet (`a2_model::incident::IncidentStore`, `World::hold_incident`).
 
 ## 4. Gossip
 

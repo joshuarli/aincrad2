@@ -939,7 +939,7 @@ pub(super) fn recruit_raid(view: &Deliberation, content: &Content, acts: &mut Ve
         if acts.len() == MAX_ACTS_PER_TURN { break; }
         if acts.iter().any(|act| matches!(act, Act::Tell { to, facts: assertions, .. } if *to == player
             && assertions.iter().map(|assertion| &assertion.fact).eq(facts.iter()))) { continue; }
-        acts.push(Act::Tell { to: player, facts: facts.iter().cloned().map(|fact| Assertion {cite_source:true, fact, value: None }).collect(), via: None });
+        acts.push(Act::Tell { to: player, facts: facts.iter().cloned().map(|fact| Assertion {cite_source:true, fact, value: None }).collect(), incidents:Vec::new(),via: None });
     }
 }
 
@@ -1468,7 +1468,7 @@ mod tests {
     fn packed_storylet_limit_changes_optional_offers_within_the_turn_budget() {
         let (mut content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
         content.storylets.push(StoryletDef {id:StoryletId(0),name:"offer".into(),roles:vec![],requires:vec![],considerations:vec![],verb:None,offer:Some(OfferKind::AnnounceRaid),window_minutes:120,quantity:0,price_multiplier:1000,base_price:0,weight:1000,cooldown_minutes:0,present:String::new()});
-        actor.opportunities = (1..=3).map(|to| Opportunity {storylet:StoryletId(0),description:String::new(),cast:vec![PlayerId(to)],act:Act::Tell {to:PlayerId(to),facts:vec![Assertion {cite_source:true,fact:FactRef {kind:FactKindId(0),a:0,b:0},value:None}],via:Some(StoryletId(0))}}).collect();
+        actor.opportunities = (1..=3).map(|to| Opportunity {storylet:StoryletId(0),description:String::new(),cast:vec![PlayerId(to)],act:Act::Tell {to:PlayerId(to),facts:vec![Assertion {cite_source:true,fact:FactRef {kind:FactKindId(0),a:0,b:0},value:None}],incidents:Vec::new(),via:Some(StoryletId(0))}}).collect();
         for (limit, expected) in [(2, 2), (1, 1), (0, 0)] {
             content.agent_scoring.storylet_offer_limit = limit;
             let held = subjective(&actor, &mut content);
@@ -1536,7 +1536,7 @@ mod tests {
         let held=subjective(&actor,&mut content);
         let turn=finish_decision(&Deliberation::new(&held,&content),&content,vec![call.clone()],Action::Wait {minutes:60},false,true).0;
         assert_eq!(turn.acts[0],call);
-        assert!(turn.acts.iter().any(|act|matches!(act,Act::Tell {to:PlayerId(1),facts,via:None} if facts.iter().any(|assertion|assertion.fact==clear&&assertion.value.is_none()))));
+        assert!(turn.acts.iter().any(|act|matches!(act,Act::Tell {to:PlayerId(1),facts,incidents:_,via:None} if facts.iter().any(|assertion|assertion.fact==clear&&assertion.value.is_none()))));
         assert_eq!(actor.beliefs.iter().find(|belief|belief.fact==clear).unwrap().source,BeliefSource::Observed);
     }
 
@@ -1561,7 +1561,7 @@ mod tests {
         let held = subjective(&actor, &mut content);
         recruit_raid(&Deliberation::new(&held, &content), &content, &mut acts);
         assert_eq!(acts[0], prefix);
-        let recipients: Vec<_> = acts.iter().filter_map(|act| if let Act::Tell {to,facts,via:None} = act {
+        let recipients: Vec<_> = acts.iter().filter_map(|act| if let Act::Tell {to,facts,incidents:_,via:None} = act {
             assert_eq!(facts[..2].iter().map(|assertion|assertion.fact.clone()).collect::<Vec<_>>(), vec![FactRef {kind:FactKindId(3),a:0,b:actor.me.id.0},FactRef {kind:FactKindId(4),a:0,b:actor.me.id.0}]);
             assert!(facts.iter().all(|assertion|assertion.value.is_none()));
             Some(*to)
@@ -1624,7 +1624,7 @@ mod tests {
             if !preplanned {let mut local=actor.here.players[0].clone();local.player=PlayerId(32);actor.here.players.push(local);}
             let held=subjective(&actor,&mut content);
             let facts=raid_recruitment_facts(&held,&content).unwrap();
-            let planned=Act::Tell {to:PlayerId(32),facts:facts.into_iter().map(|fact|Assertion {cite_source:true,fact,value:None}).collect(),via:None};
+            let planned=Act::Tell {to:PlayerId(32),facts:facts.into_iter().map(|fact|Assertion {cite_source:true,fact,value:None}).collect(),incidents:Vec::new(),via:None};
             let mut acts=if preplanned {vec![planned.clone()]}else{Vec::new()};
             recruit_raid(&Deliberation::new(&held,&content),&content,&mut acts);
             if preplanned {assert_eq!(acts[0],planned);}

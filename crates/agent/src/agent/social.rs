@@ -1639,7 +1639,7 @@ mod tests {
         }
         actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: actor.here.players[0].player, affinity: 100, trust: 100, respect: 0, familiarity: Permille::ONE, friend: true, memories: vec![], seen: None, dead: false, occupation: None });
         let turn = decide(&actor, &content);
-        let recipients: Vec<_> = turn.acts.iter().filter_map(|act| if let Act::Tell { to, facts: assertions, via: None } = act {
+        let recipients: Vec<_> = turn.acts.iter().filter_map(|act| if let Act::Tell { to, facts: assertions, incidents:_,via: None } = act {
             assert_eq!(assertions.iter().map(|assertion| assertion.fact.clone()).collect::<Vec<_>>(), facts);
             assert!(assertions.iter().all(|assertion| assertion.value.is_none()));
             Some(*to)

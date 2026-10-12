@@ -370,7 +370,7 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         (friend(view).filter(|id| view.here.players.iter().any(|player| player.player == *id))?, guide_facts(view, content).into_iter().take(usize::from(content.tuning.gossip_facts)).collect())
                     };
                     if facts.is_empty() && !introduction { return None; }
-                    BoundStep::Act(Act::Tell { to, facts: facts.into_iter().map(|fact| Assertion {cite_source:true, fact, value: None }).collect(), via: None })
+                    BoundStep::Act(Act::Tell { to, facts: facts.into_iter().map(|fact| Assertion {cite_source:true, fact, value: None }).collect(), incidents:Vec::new(),via: None })
                 },
                 VerbName::LeaveParty => BoundStep::Act(Act::LeaveParty),
                 unknown => panic!("unregistered method operator {unknown:?}"),

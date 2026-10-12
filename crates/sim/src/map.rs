@@ -179,7 +179,7 @@ mod tests {
         assert_eq!(world.propagation.iter().map(|record|(record.learner,record.key().kind,record.key().a,record.hops)).collect::<Vec<_>>(),[(OTHER,EXISTS,u32::from(HOLLOW.0),0)],"the first knowledge of a hidden place is on record");
         // Back in town they say so, both that the hollow is there and how long the track is; what the hearer's own map shows is not kept.
         world.players[OTHER.index()].body.location=TOWN;
-        let report=world.apply(OTHER,Turn {acts:vec![a2_protocol::Act::Tell {to:ME,facts:[route(FIELD,HOLLOW),FactKey {kind:EXISTS,a:u32::from(HOLLOW.0),b:0},route(TOWN,FIELD)].into_iter().map(|key|a2_protocol::Assertion {cite_source:true,fact:key.into(),value:None}).collect(),via:None}],action:Action::Wait {minutes:10}});
+        let report=world.apply(OTHER,Turn {acts:vec![a2_protocol::Act::Tell {to:ME,facts:[route(FIELD,HOLLOW),FactKey {kind:EXISTS,a:u32::from(HOLLOW.0),b:0},route(TOWN,FIELD)].into_iter().map(|key|a2_protocol::Assertion {cite_source:true,fact:key.into(),value:None}).collect(),incidents:Vec::new(),via:None}],action:Action::Wait {minutes:10}});
         assert!(report.act_failures.is_empty(),"what the map shows can be told: {:?}",report.act_failures);
         let me=&world.players[ME.index()];
         assert_eq!(me.beliefs.iter().map(|belief|(belief.key,belief.value,belief.source.clone())).collect::<Vec<_>>(),[(route(FIELD,HOLLOW),15,Source::Told(OTHER)),(FactKey {kind:EXISTS,a:u32::from(HOLLOW.0),b:0},1,Source::Told(OTHER))]);

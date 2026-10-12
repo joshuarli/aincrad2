@@ -353,7 +353,7 @@ pub fn act_backing(act: &Act) -> u64 {
         Act::AdmitFabrication {..}|Act::SetSupportAvailability {..}|Act::ForgiveIncident {..}|Act::SetRomanticPreference {..}|Act::Separate|Act::TellAffair {..}|Act::AccuseAffair {..}|Act::AnswerAccusation {..}|Act::GiveKeepsake {..}|Act::GiveGift {..}|Act::ThrowTreat {..}|Act::EnterCookOff {..}=>0,
         Act::AnswerPosting {facts,..} => vec_backing(facts),
         Act::Lift {goods,..}|Act::Steal {goods,..}|Act::Rob {goods,..} => bundle_backing(goods),
-        Act::Tell {facts,..} => vec_backing(facts),
+        Act::Tell {facts,incidents,..} => vec_backing(facts)+vec_backing(incidents),
         Act::Propose {proposal,..} => proposal_backing(proposal),
         Act::GroupStow {goods} | Act::GroupTake {goods} | Act::Stow {goods} | Act::Take {goods} => bundle_backing(goods),
         Act::Belt {places} => vec_backing(places),
@@ -1238,7 +1238,7 @@ mod tests {
     fn held_incidents_count_their_backing_and_an_incident_has_its_stated_size() {
         use a2_protocol::{Incident,IncidentSource,IncidentStatus};
         let mut world=world();
-        {let content=std::sync::Arc::make_mut(&mut world.content);content.tuning.incident_limit=4;content.incidents.push(a2_content::IncidentDef {id:IncidentKindId(0),name:String::new(),deed:None,weight:500,cap:None});}
+        {let content=std::sync::Arc::make_mut(&mut world.content);content.tuning.incident_limit=4;content.incidents.push(a2_content::IncidentDef {id:IncidentKindId(0),name:String::new(),deed:None,weight:500,cap:None,lie_allowed:false});}
         let before=state_allocation_bound(&world);
         for doer in 1..=6 {world.hold_incident(PlayerId(0),Incident {kind:IncidentKindId(0),doer:PlayerId(doer),target:None,day:0,place:None,source:IncidentSource::Saw,evidence:Default::default(),confidence:Permille::ONE,hops:0,learned:SimTime::ZERO,status:IncidentStatus::Held},None);}
         let store=&world.players[0].incidents;

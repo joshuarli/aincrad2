@@ -40,9 +40,9 @@ fn told(followed:bool)->World {
         content.locations[1].encounter_table=Some(EncounterTableId(0));}
     assert_eq!(world.truth(&FactKey::from(&danger())),Some(3));
     world.learn(LIAR,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey::from(&danger()),value:3,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
-    let lie=Turn {acts:vec![Act::Tell {to:HEARER,facts:vec![Assertion {cite_source:true,fact:danger(),value:Some(1)}],via:None}],action:Action::Wait {minutes:240}};
+    let lie=Turn {acts:vec![Act::Tell {to:HEARER,facts:vec![Assertion {cite_source:true,fact:danger(),value:Some(1)}],incidents:Vec::new(),via:None}],action:Action::Wait {minutes:240}};
     let report=world.apply(LIAR,lie);assert_eq!((report.action_failure,report.act_failures),(None,Vec::new()));
-    let greeting=Turn {acts:vec![Act::Tell {to:HEARER,facts:Vec::new(),via:None}],action:Action::Wait {minutes:240}};
+    let greeting=Turn {acts:vec![Act::Tell {to:HEARER,facts:Vec::new(),incidents:Vec::new(),via:None}],action:Action::Wait {minutes:240}};
     let report=world.apply(BYSTANDER,greeting);assert_eq!((report.action_failure,report.act_failures),(None,Vec::new()));
     world
 }

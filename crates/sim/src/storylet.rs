@@ -291,7 +291,7 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
     let to = to?;
     if *kind == OfferKind::ShareFacts {
         if facts.shared.is_empty() { return None; }
-        return Some(Act::Tell { to, facts: facts.shared.iter().map(|belief| Assertion {cite_source:true, fact: belief.fact.clone(), value: None }).collect(), via: Some(storylet.id) });
+        return Some(Act::Tell { to, facts: facts.shared.iter().map(|belief| Assertion {cite_source:true, fact: belief.fact.clone(), value: None }).collect(), incidents:Vec::new(),via: Some(storylet.id) });
     }
     let proposal = match kind {
         OfferKind::InviteParty => {
@@ -1014,7 +1014,7 @@ mod tests {
         let index = CandidateIndex::new(&borrowed, &content);
         let to = **index.candidates(Selector::NearbyPlayer, 42).last().unwrap();
         let Act::Tell { facts, via, .. } = matches[0].act.clone() else { panic!("gossip offer"); };
-        let excluded = Act::Tell { to, facts, via };
+        let excluded = Act::Tell { to, facts, incidents:Vec::new(),via };
         assert!(matches.iter().all(|offer| offer.act != excluded));
         assert!(matching_offer(&view, &content, 42, StoryletId(0), &excluded, |_| true).is_none());
     }

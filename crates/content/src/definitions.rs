@@ -1109,8 +1109,9 @@ definition!(
     DeedDef { id:DeedKindId, name:String, describe:String, witness:DeedWitness, unit:DeedUnit, every:u16, weight:u16, regard:i16, news:Permille, decay_per_day:u16 });
 // One kind of particular act a person can hold against or for another. `deed` is the name it
 // would add to where there is one; `weight` is how much one of them counts when the store must
-// drop something, in permille; `cap` bounds how many of this kind one person keeps.
-definition!(IncidentDef { id:IncidentKindId, name:String, deed:Option<DeedKindId>, weight:u16, cap:Option<u16> });
+// drop something, in permille; `cap` bounds how many of this kind one person keeps. `lie_allowed`
+// lets a teller name someone else as its doer, which is how one person is smeared with another's act.
+definition!(IncidentDef { id:IncidentKindId, name:String, deed:Option<DeedKindId>, weight:u16, cap:Option<u16>, lie_allowed:bool });
 definition!(#[derive(Default)] RenownDef { karma_limit:i16, karma_settle:u16, board_days:u16, board_size:u16, board_confidence:u16, brag_confidence:u16, proposal_weight:u16, cost_threshold:u32, envy:u16, failure_strain:u16, refusal_deed:Option<DeedKindId>, fortune_odds:u16 });
 
 definition!(FortuneDef { id:FortuneKindId, name:String, describe:String, good:bool, weight:u16, col:u16, strain:i16, luck:i16 });

@@ -1422,6 +1422,10 @@ mod tests {
         // The commonest act counts least and alone has a cap of its own.
         assert!(pack.incidents.iter().all(|incident|incident.cap.is_some()==(incident.name=="kept-word")));
         assert_eq!(pack.incidents.iter().min_by_key(|incident|incident.weight).unwrap().name,"kept-word");
+        // Another doer may be named only for the acts a person can be charged with at a Registry.
+        let charged:Vec<_>=pack.incidents.iter().filter(|incident|incident.lie_allowed).map(|incident|incident.name.as_str()).collect();
+        assert_eq!(charged,["stole","attacked","killed"]);
+        assert!(pack.incidents.iter().all(|incident|incident.lie_allowed==incident.deed.is_some_and(|deed|pack.crime.accusation_deeds.contains(&deed))));
         assert!(pack.tuning.incident_limit>0&&kind("kept-word").cap.unwrap()<pack.tuning.incident_limit);
         let lines=|chronicle:&str|pack.chronicle_kinds.iter().find(|kind|kind.name==chronicle).unwrap().consequences.iter().filter_map(|line|match *line {ChronicleConsequence::Incident {kind,doer,target}=>Some((pack.incidents[kind.index()].name.as_str(),doer,target)),_=>None}).collect::<Vec<_>>();
         for (chronicle,expected) in [("stole",("stole",0,Some(1))),("robbed",("stole",0,Some(1))),("caught-stealing",("stole",0,None)),("commitment-kept",("kept-word",0,Some(1))),("commitment-broken",("broke-word",0,Some(1))),
@@ -1449,13 +1453,15 @@ mod tests {
             ("chronicle.kdl","incident \"saved\" doer=\"rescuer\" target=\"saved\"","incident \"saved\" doer=1","incident doer must be an actor role"),
             ("chronicle.kdl","incident \"kept-word\" doer=\"keeper\" target=\"beneficiaries\"","incident \"kept-word\" doer=\"beneficiaries\" target=\"keeper\"","an incident's doer is one required person"),
             ("chronicle.kdl","incident \"treated\" doer=\"medic\" target=\"patient\"","incident \"treated\" doer=\"patient\" target=\"medic\"","an incident's doer is one required person"),
-            ("incidents.kdl","incident \"misled\" { weight 600; }","incident \"misled\" { weight 600; }\nincident \"misled\" { weight 500; }","duplicate"),
-            ("incidents.kdl","incident \"misled\" { weight 600; }","incident \"misled\" { deed \"missing\"; weight 600; }","missing"),
-            ("incidents.kdl","incident \"misled\" { weight 600; }","incident \"misled\" { weight 0; }","incident kinds require a weight in 1..=1000"),
-            ("incidents.kdl","incident \"misled\" { weight 600; }","incident \"misled\" { weight 1001; }","incident kinds require a weight in 1..=1000"),
+            ("incidents.kdl","incident \"misled\" { weight 600; lie-allowed #false; }","incident \"misled\" { weight 600; lie-allowed #false; }\nincident \"misled\" { weight 500; lie-allowed #false; }","duplicate"),
+            ("incidents.kdl","incident \"misled\" { weight 600; lie-allowed #false; }","incident \"misled\" { deed \"missing\"; weight 600; lie-allowed #false; }","missing"),
+            ("incidents.kdl","incident \"misled\" { weight 600; lie-allowed #false; }","incident \"misled\" { weight 0; lie-allowed #false; }","incident kinds require a weight in 1..=1000"),
+            ("incidents.kdl","incident \"misled\" { weight 600; lie-allowed #false; }","incident \"misled\" { weight 1001; lie-allowed #false; }","incident kinds require a weight in 1..=1000"),
             ("incidents.kdl","weight 150; cap 12;","weight 150; cap 0;","a positive cap where they have one"),
-            ("incidents.kdl","incident \"misled\" { weight 600; }","incident \"misled\" { weight 600; regard 5; }","unknown field regard"),
-            ("incidents.kdl","incident \"misled\" { weight 600; }","incident \"misled\" { }","missing integer weight"),
+            ("incidents.kdl","incident \"misled\" { weight 600; lie-allowed #false; }","incident \"misled\" { weight 600; lie-allowed #true; }","an incident kind that may be told of another doer names its deed"),
+            ("incidents.kdl","incident \"misled\" { weight 600; lie-allowed #false; }","incident \"misled\" { weight 600; lie-allowed 1; }","lie-allowed must be boolean"),
+            ("incidents.kdl","incident \"misled\" { weight 600; lie-allowed #false; }","incident \"misled\" { weight 600; regard 5; lie-allowed #false; }","unknown field regard"),
+            ("incidents.kdl","incident \"misled\" { weight 600; lie-allowed #false; }","incident \"misled\" { lie-allowed #false; }","missing integer weight"),
         ] {
             let fixture=Fixture::new();fixture.replace(file,from,to);
             let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains(message),"{message}: {error}");

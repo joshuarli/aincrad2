@@ -26,6 +26,8 @@ pub struct Incident {pub kind:IncidentKindId,pub doer:PlayerId,pub target:Option
 impl Incident {
     /// What makes two records the same incident, and the order a person's incidents are kept in.
     pub fn key(&self)->(IncidentKindId,PlayerId,Option<PlayerId>,u32) {(self.kind,self.doer,self.target,self.day)}
+    /// How a controller names this incident when telling it.
+    pub fn reference(&self)->crate::IncidentRef {crate::IncidentRef {kind:self.kind,doer:self.doer,target:self.target,day:self.day}}
 }
 
 #[cfg(test)]

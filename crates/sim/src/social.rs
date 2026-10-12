@@ -310,6 +310,19 @@ impl World {
         self.relation_effect(to,from,RelRuleName::AdmittedFabrication,event,None);
         Ok(())
     }
+    /// How sure `to` is of something `from` tells them at the teller's own `confidence`: what the teller can
+    /// call to mind of it, taken at the hearer's trust in the teller (or, of a stranger, at the name the hearer
+    /// holds for them, or at the pack's plain share), and lessened by one retelling. A fact and an incident
+    /// are reckoned alike.
+    pub(crate) fn told_confidence(&self,from:PlayerId,to:PlayerId,confidence:Permille)->Permille {
+        let trust=self.players[to.index()].relations.iter().find(|r|r.to==from).map(|r|i32::from(Signed::new(i32::from(r.trust.get())+i32::from(r.reliability[0])).get()));
+        let name=self.held_name(to,from);
+        let reputation=(name.weight>0).then_some(name.standing);
+        let factor=trust.or(reputation).map(|t|self.content.runtime.curve(CurveName::TrustFactor).map(|id|&self.content.curves[id.index()]).expect("trust curve exists").curve.eval(t)).unwrap_or(i32::from(self.content.tuning.confidence_tell));
+        let accessible=mul_div(i64::from(confidence.get()),i64::from(self.retrieval_share(from).get()),1000);
+        let trusted=mul_div(accessible,i64::from(factor),1000);
+        Permille::new(mul_div(trusted,i64::from(self.content.tuning.hop_decay),1000) as i32)
+    }
     pub(crate) fn tell_fact_with_cause(&mut self,from:PlayerId,to:PlayerId,mut belief:Belief,cause:Option<EventId>) {
         if from==to {return;} // Repeating one’s own held claim creates no new delivery.
         if belief.source==Source::Observed&&belief.origin.is_none() {
@@ -318,13 +331,7 @@ impl World {
         }
         belief.evidence.observed_remainder=0;
         belief.evidence.received=Some(a2_protocol::EvidenceId {actor:from,at:belief.learned});
-        let trust=self.players[to.index()].relations.iter().find(|r|r.to==from).map(|r|i32::from(Signed::new(i32::from(r.trust.get())+i32::from(r.reliability[0])).get()));
-        let name=self.held_name(to,from);
-        let reputation=(name.weight>0).then_some(name.standing);
-        let factor=trust.or(reputation).map(|t|self.content.runtime.curve(CurveName::TrustFactor).map(|id|&self.content.curves[id.index()]).expect("trust curve exists").curve.eval(t)).unwrap_or(i32::from(self.content.tuning.confidence_tell));
-        let accessible=mul_div(i64::from(belief.confidence.get()),i64::from(self.retrieval_share(from).get()),1000);
-        let trusted=mul_div(accessible,i64::from(factor),1000);
-        belief.confidence=Permille::new(mul_div(trusted,i64::from(self.content.tuning.hop_decay),1000) as i32);
+        belief.confidence=self.told_confidence(from,to,belief.confidence);
         if Some(belief.key.kind)==self.content.runtime.fact(FactName::Deed)&&belief.key.a==from.0 {belief.confidence=belief.confidence.min(Permille::new(i32::from(self.content.renown.brag_confidence)));}
         belief.source=Source::Told(from);belief.hops=belief.hops.saturating_add(1);belief.learned=self.time;
         self.learn_with_causes(to,belief,cause.as_slice());
@@ -1450,7 +1457,7 @@ mod tests {
         for (caller,start) in [(PlayerId(0),60),(PlayerId(1),120)] {
             world.announce_raid(caller,boss,LocationId(0),Window {start:SimTime(start),end:SimTime(start+30)}).unwrap();
             let facts=world.players[caller.index()].beliefs.iter().filter(|belief|matches!(belief.key.kind,FactKindId(2)|FactKindId(3))).map(|belief|a2_protocol::Assertion {cite_source:true,fact:belief.key.into(),value:None}).collect();
-            let report=world.apply(caller,a2_protocol::Turn {acts:vec![a2_protocol::Act::Tell {to:listener,facts,via:None}],action:Action::Wait {minutes:1}});assert!(report.act_failures.is_empty());
+            let report=world.apply(caller,a2_protocol::Turn {acts:vec![a2_protocol::Act::Tell {to:listener,facts,incidents:Vec::new(),via:None}],action:Action::Wait {minutes:1}});assert!(report.act_failures.is_empty());
         }
         let calls:Vec<_>=world.players[listener.index()].beliefs.iter().filter(|belief|matches!(belief.key.kind,FactKindId(2)|FactKindId(3))).collect();
         assert_eq!(calls.len(),4,"the listener retains both complete calls");
@@ -1539,7 +1546,7 @@ mod tests {
         let report=world.apply(caller,a2_protocol::Turn {acts:vec![
             a2_protocol::Act::Withdraw {commitment:CommitmentId(0)},
             a2_protocol::Act::AnnounceRaid {boss:BossId(0),at:LocationId(0),window:Window {start:SimTime(120),end:SimTime(150)}},
-            a2_protocol::Act::Tell {to:listener,facts:vec![a2_protocol::Assertion {cite_source:true,fact:key.into(),value:None}],via:None}],action:Action::Wait {minutes:1}});
+            a2_protocol::Act::Tell {to:listener,facts:vec![a2_protocol::Assertion {cite_source:true,fact:key.into(),value:None}],incidents:Vec::new(),via:None}],action:Action::Wait {minutes:1}});
         assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
         let held=world.knowledge_of(listener,&key).unwrap();assert_eq!(held.value,120);assert_eq!(held.confidence,Permille::new(540));assert_eq!(held.learned,SimTime::ZERO);
     }
@@ -1563,7 +1570,7 @@ mod tests {
         assert!(world.knowledge_of(caller,&meeting).is_none());
         let report=world.apply(caller,a2_protocol::Turn {acts:vec![
             a2_protocol::Act::AnnounceRaid {boss,at:LocationId(0),window:Window {start:SimTime(60),end:SimTime(90)}},
-            a2_protocol::Act::Tell {to:recruit,facts:vec![a2_protocol::Assertion {cite_source:true,fact:meeting.into(),value:None},a2_protocol::Assertion {cite_source:true,fact:organizer.into(),value:None}],via:None}],
+            a2_protocol::Act::Tell {to:recruit,facts:vec![a2_protocol::Assertion {cite_source:true,fact:meeting.into(),value:None},a2_protocol::Assertion {cite_source:true,fact:organizer.into(),value:None}],incidents:Vec::new(),via:None}],
             action:Action::Wait {minutes:30}});
         assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
         for (key,value) in [(meeting,60),(organizer,0)] {let held=world.knowledge_of(recruit,&key).expect("the recruit hears the newly established call");assert_eq!(held.value,value);assert_eq!(held.source,Source::Told(caller));}

@@ -346,12 +346,13 @@ condition "well-fed" {
   (`rules/world/incidents.kdl`; [knowledge-and-social.md](knowledge-and-social.md#incidents)):
 
   ```kdl
-  incident "kept-word" { deed "kept-word"; weight 150; cap 12; }
+  incident "kept-word" { deed "kept-word"; weight 150; cap 12; lie-allowed #false; }
   ```
 
   `weight` (1 to 1000) is what one of the kind counts for when a full store lets something go;
   `deed` is optional and names the deed kind the act is an instance of; `cap` is optional and
-  bounds how many of the kind one person keeps (positive when written). Kinds take dense IDs in
+  bounds how many of the kind one person keeps (positive when written); `lie-allowed`
+  (false when absent) says whether a teller may name someone else as the doer, which needs a `deed`. Kinds take dense IDs in
   `ids.lock`. A kind is recorded by naming it on a chronicle kind, beside that kind's `deed` line:
 
   ```kdl

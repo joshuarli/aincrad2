@@ -125,8 +125,9 @@ absent, and a person with a crime mark sees a town's services closed to them.
 {
   "acts": [
     { "reply": { "message": 912, "accept": true } },
-    { "tell": { "to": 23, "facts": [ { "fact": { "kind": 0, "a": 4, "b": 0 }, "value": null, "cite_source": true } ], "via": null } },
-    { "tell": { "to": 40, "facts": [ { "fact": { "kind": 2, "a": 4, "b": 0 }, "value": 9, "cite_source": true } ], "via": null } }
+    { "tell": { "to": 23, "facts": [ { "fact": { "kind": 0, "a": 4, "b": 0 }, "value": null, "cite_source": true } ], "incidents": [], "via": null } },
+    { "tell": { "to": 40, "facts": [ { "fact": { "kind": 2, "a": 4, "b": 0 }, "value": 9, "cite_source": true } ],
+                "incidents": [ { "incident": { "kind": 0, "doer": 7, "target": 9, "day": 12 }, "doer": null } ], "via": null } }
   ],
   "action": { "hunt": { "hours": 3 } }
 }
@@ -155,8 +156,14 @@ tests. The second `tell` is a lie if the teller does not believe that fact's val
 - **`tell`.** Without `value` it shares what the teller holds (a belief, or something
   their map shows); with a `value` it asserts it, a lie if it differs from what they hold,
   accepted only for fact kinds with `lie-allowed` (else `lie-not-allowed`). `cite_source`
-  (default `true`) says whether the teller passes on where they had it. A `tell` with no
-  `facts` is an introduction.
+  (default `true`) says whether the teller passes on where they had it. `incidents` are
+  particular acts the teller holds (`self.incidents`), each named by its `kind`, `doer`,
+  `target` and `day`; one the teller does not hold, or holds `withdrawn`, is
+  `invalid-params`. An inner `doer` other than the held one says that person did it: a lie,
+  accepted only for incident kinds with `lie-allowed` (else `lie-not-allowed`). A tell's
+  false values and false doers together may not exceed eight. `incidents` is always
+  written, empty when there are none; a `tell` with no `facts` and no `incidents` is an
+  introduction. `tests/conformance/tell-incident.json` is the wire fixture.
 - **Money.** A `pay` amount, each Col good and the aggregate Col of a bundle must not
   exceed `i32::MAX`; the aggregate is checked before mutation, so splitting a payment does
   not bypass it. Violations are `invalid-params`.

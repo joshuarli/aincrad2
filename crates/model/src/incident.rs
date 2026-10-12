@@ -144,7 +144,7 @@ mod tests {
 
     const HOLDER:PlayerId=PlayerId(0);
     fn kinds()->Vec<IncidentDef> {
-        [("stole",700,None),("kept-word",150,Some(2)),("killed",1000,None)].into_iter().enumerate().map(|(id,(name,weight,cap))|IncidentDef {id:IncidentKindId(u16::try_from(id).unwrap()),name:name.into(),deed:None,weight,cap}).collect()
+        [("stole",700,None),("kept-word",150,Some(2)),("killed",1000,None)].into_iter().enumerate().map(|(id,(name,weight,cap))|IncidentDef {id:IncidentKindId(u16::try_from(id).unwrap()),name:name.into(),deed:None,weight,cap,lie_allowed:false}).collect()
     }
     fn friend(to:PlayerId)->Relationship {
         Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None}

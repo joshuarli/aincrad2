@@ -788,3 +788,18 @@ Deep-simulation campaign, 2026-10-12. `SelfStatus` gains `incidents` (`Observati
 already used on the wire for the event of an affair accusation (`forgive-incident`, `Reconcile.incident`,
 `AffairBelief.incident`); those keep their names and are event IDs, not incidents in this sense.
 
+
+### D102 — `Tell` carries incidents, and a false doer is a lie
+Deep-simulation campaign, 2026-10-12. `Act::Tell` gains `incidents: Vec<IncidentAssertion>` beside `facts`
+(`IncidentAssertion {incident: IncidentRef {kind, doer, target, day}, doer: Option<PlayerId>}`); the field is
+always written. One verb, one definition: there is no second verb, and every controller says an incident the
+same way. The teller must hold it and not hold it withdrawn. The hearer has it as told by that person, one hop
+further, at `World::told_confidence`, the reckoning `tell_fact_with_cause` now also calls, so a fact and an
+incident from one mouth are equally sure. An inner `doer` other than the held one is a lie: allowed only for an
+incident kind with `lie-allowed` (a new field of the `incident` family, false when absent, which needs a `deed`), recorded
+as a `lie` the liar alone knows of and the conversation cites, with the liar as the false incident's only root.
+The lie-allowed kinds are `stole`, `attacked` and `killed`: exactly those whose deed is in `accusation-deeds`,
+the acts a person can already be falsely charged with. False values and false doers in one Tell share the
+eight-cause limit; a ninth is `invalid-params`. `PROTOCOL_VERSION` is 40, `PACK_FORMAT` 76;
+`tests/conformance/tell-incident.json` is the wire fixture. The native agent tells no incident by `Tell` and never
+names another doer. *Revisit:* a `cite_source` for incidents, which facts have and incidents do not.

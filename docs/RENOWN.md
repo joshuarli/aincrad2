@@ -56,7 +56,10 @@ name and standing are reckoned from. The same recorded event also leaves an *inc
 witnesses: the one act, with its doer, the person it was done to, its day and place
 ([knowledge-and-social.md](knowledge-and-social.md#incidents)). An incident kind names the deed kind it
 is an instance of where there is one. The two are stored and travel apart: holding an incident teaches
-no deed and moves no fame, and a person may come to hold either without the other.
+no deed and moves no fame, and a person may come to hold either without the other. Both are told:
+an incident goes in the same `Tell`, at the same confidence a deed would be heard at, and a boasted
+act of the teller's own is capped as a boasted deed is. The incident kinds a teller may lay at another
+person's door are those whose deed is in `accusation-deeds` (`stole`, `attacked`, `killed`).
 
 ### 2.2 What a name is worth, to each person who holds it
 
