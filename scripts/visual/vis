@@ -1386,15 +1386,18 @@ def cmd_refs(args):
     sys.exit(0 if ok else 1)
 
 
-def kind_pins(page):
-    """Busiest sheet of each kind the mocks do not cover (key, kind), by markup size."""
+def kind_pins(page, current=None):
+    """Busiest sheet of each kind the mocks do not cover (key, kind), by markup size; with
+    `current`, only sheets that page also keeps (the redesigned page stores fewer)."""
     html = Path(page).read_text(encoding="utf8")
+    kept = set(re.findall(r'<template data-sheet="([^"]+)"', Path(current).read_text(encoding="utf8"))) \
+        if current and Path(current).exists() else None
     best = {}
     for m in re.finditer(r'<template data-sheet="([^"]+)"([^>]*)>(.*?)</template>', html, re.S):
         key, attrs, body = m.groups()
         kind = re.search(r'data-kind="([^"]*)"', attrs)
         kind = kind.group(1) if kind else "-"
-        if kind in MOCKED_KINDS:
+        if kind in MOCKED_KINDS or (kept is not None and key not in kept):
             continue
         if kind not in best or (len(body), key) > best[kind][0]:
             best[kind] = ((len(body), key), key)
@@ -1443,7 +1446,7 @@ def cmd_baseline(args):
         page = r["page"]
         html = Path(page).read_text(encoding="utf8")
         if label == "90d":
-            spec["unmocked"] = kind_pins(page)
+            spec["unmocked"] = kind_pins(page, work() / "page-90d.html")
             print("unmocked pins: " + ", ".join(f"{u['kind']}={u['key']}" for u in spec["unmocked"]))
         if label == "30d":
             for pin in spec["surfaces"] + spec.get("unmocked", []):

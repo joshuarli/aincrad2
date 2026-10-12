@@ -458,13 +458,6 @@
    "in_30d_run": true
   },
   {
-   "name": "unmocked-lore",
-   "kind": "lore",
-   "address": "#world/pattern-6",
-   "key": "pattern-6",
-   "in_30d_run": true
-  },
-  {
    "name": "unmocked-part",
    "kind": "part",
    "address": "#world/part-9-6",
@@ -488,9 +481,9 @@
   {
    "name": "unmocked-why",
    "kind": "why",
-   "address": "#world/y951994",
-   "key": "y951994",
-   "in_30d_run": true
+   "address": "#world/y210",
+   "key": "y210",
+   "in_30d_run": false
   },
   {
    "name": "unmocked-work",
