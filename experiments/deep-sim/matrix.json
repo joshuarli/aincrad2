@@ -8,7 +8,7 @@
     2,
     42
   ],
-  "jobs": 4,
+  "jobs": 6,
   "overlays": [
     "experiments/exercise.kdl"
   ],
@@ -41,6 +41,24 @@
       "name": "no-roster",
       "overlays": [
         "experiments/deep-sim/no-roster.kdl"
+      ]
+    },
+    {
+      "name": "no-presumed",
+      "overlays": [
+        "experiments/deep-sim/no-presumed.kdl"
+      ]
+    },
+    {
+      "name": "no-expected-answer",
+      "overlays": [
+        "experiments/deep-sim/no-expected-answer.kdl"
+      ]
+    },
+    {
+      "name": "no-briefing",
+      "overlays": [
+        "experiments/deep-sim/no-briefing.kdl"
       ]
     }
   ]

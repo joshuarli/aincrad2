@@ -1,0 +1,4 @@
+// Does a briefing someone can miss matter? `pooled-muster-briefing 1` restores the muster that tells every
+// raider what the whole raid holds of the boss's patterns, instead of the leader telling those present.
+// Everything else stays as shipped.
+patch tuning { pooled-muster-briefing 1; }
