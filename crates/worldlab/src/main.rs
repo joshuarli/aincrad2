@@ -1749,7 +1749,7 @@ mod tests {
         assert!(after.decisions.iter().any(|decision|!decision.options.is_empty()),"requested scoring keeps the choices considered");
         assert_eq!(after.world.hash(),before.world.hash());assert_eq!(after.world.chronicle,before.world.chronicle);
         let refreshed=fs::read(&page).unwrap();assert_ne!(refreshed,original);
-        assert!(String::from_utf8(refreshed).unwrap().contains("The scores"));
+        assert!(String::from_utf8(refreshed).unwrap().contains("class=\"score-row\""),"the refreshed history draws the scores of the choices considered");
         fs::remove_dir_all(root).unwrap();
     }
     #[test]
