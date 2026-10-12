@@ -189,7 +189,7 @@ projected is recorded as omitted, with a reason, in the domain's extraction regi
   wins (`fail`, `inconclusive`, `unsupported`, `not-run`, `not-applicable`). Reports list cases ordered
   by identity and are byte-identical for equal inputs, whatever the worker count.
 - Case file (one JSON object per line, not a wire record):
-  `{"id","profile","domain","params","steps":[{"input","random"}]}`; `id` is at most 48 characters.
+  `{"id","profile","domain","params","steps":[{"input","random"}]}`; `id` is at most 52 characters.
   `a2-verification conform` runs a file in a mode.
 
 ## Adding a stateful domain (domain-author contract)

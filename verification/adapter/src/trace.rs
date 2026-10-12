@@ -77,8 +77,8 @@ pub struct Case {
 }
 
 /// The longest case identity: calls derive their wire identities by appending a suffix
-/// of at most 16 characters.
-const MAX_CASE_ID: usize = 48;
+/// of at most 12 characters, and a reduced case appends `.min` to its original's identity.
+const MAX_CASE_ID: usize = 52;
 
 /// Reads one case line: `{"id","profile","domain","params","steps":[{"input","random"}]}`.
 pub fn parse_case(line: &str) -> Result<Case, ErrorCode> {
@@ -238,6 +238,30 @@ fn request(case: &Case, suffix: &str, body: Body) -> Request {
         domain: case.domain.clone(),
         body,
     }
+}
+
+/// The canonical case line: what `parse_case` reads back.
+pub fn encode_case(c: &Case) -> String {
+    use crate::wire::encode_json;
+    let steps: Vec<String> = c
+        .steps
+        .iter()
+        .map(|s| {
+            format!(
+                "{{\"input\":{},\"random\":[{}]}}",
+                encode_json(&s.input),
+                s.random.iter().map(|v| format!("\"{v}\"")).collect::<Vec<_>>().join(",")
+            )
+        })
+        .collect();
+    format!(
+        "{{\"id\":\"{}\",\"profile\":\"{}\",\"domain\":\"{}\",\"params\":{},\"steps\":[{}]}}",
+        c.id,
+        c.profile.id(),
+        c.domain,
+        encode_json(&c.params),
+        steps.join(",")
+    )
 }
 
 /// Runs one case against the model with production driver `d`.

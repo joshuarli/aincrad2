@@ -4,6 +4,7 @@
 mod ops;
 mod profiles;
 mod serve;
+mod shrink;
 mod paths;
 mod registers;
 mod checks;
