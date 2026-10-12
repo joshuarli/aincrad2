@@ -327,7 +327,7 @@ impl World {
             let at=leader.body.location;
             for member in squad.members.iter().copied().filter(|member|*member!=squad.captain) {
                 let person=&self.players[member.index()];
-                if !person.is_alive()||!person.group.is_some_and(|held|held.group==group)||person.body.location!=at||person.party.is_some()||person.raid.is_some()||person.activity.is_some()||self.parties.iter().any(|party|party.pending_members.contains(&member)) {continue;}
+                if !person.is_alive()||!person.group.is_some_and(|held|held.group==group)||person.body.location!=at||person.party.is_some()||person.raid.is_some()||person.activity.is_some()||self.waiting_to_join(member) {continue;}
                 if self.players[squad.captain.index()].party.is_some_and(|party|self.parties[party.index()].members.len()+self.parties[party.index()].pending_members.len()>=6) {continue;}
                 self.join_party(squad.captain,member).expect("available standing squad member can rejoin");
             }

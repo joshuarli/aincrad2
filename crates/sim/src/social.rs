@@ -53,7 +53,36 @@ impl LiveCommitments {
     }
 }
 
+/// The parties someone may be waiting to join, ascending: each that had someone waiting when
+/// the list was last brought up, each someone has been put waiting for since, and each made
+/// since. Nobody is put waiting for a party except by `join_party`, which notes it here, and
+/// waiting only ever ends otherwise; so a party not among these has nobody waiting. It is
+/// derived from the parties alone, so snapshots omit it, comparisons ignore it, and a restored
+/// world reads every party afresh.
+#[derive(Default, Clone)]
+pub(crate) struct WaitingParties {read:usize,ids:Vec<PartyId>}
+impl PartialEq for WaitingParties {fn eq(&self,_other:&Self)->bool {true}}
+impl Eq for WaitingParties {}
+impl std::fmt::Debug for WaitingParties {fn fmt(&self,f:&mut std::fmt::Formatter<'_>)->std::fmt::Result {f.write_str("WaitingParties")}}
+impl WaitingParties {
+    /// Notes that someone was put waiting for `id`, dropping each listed party nobody waits for.
+    fn note(&mut self,parties:&[Party],id:PartyId) {
+        assert!(self.read<=parties.len(),"parties are only added to");
+        self.ids.extend(parties[self.read..].iter().map(|party|party.id));self.read=parties.len();
+        self.ids.retain(|listed|!parties[listed.index()].pending_members.is_empty());
+        if let Err(at)=self.ids.binary_search(&id) {self.ids.insert(at,id);}
+    }
+    /// Every party of `parties` someone may be waiting to join.
+    fn listed<'a>(&'a self,parties:&'a [Party])->impl Iterator<Item=&'a Party>+'a {
+        assert!(self.read<=parties.len(),"parties are only added to");
+        self.ids.iter().map(|id|&parties[id.index()]).chain(&parties[self.read..])
+    }
+    pub(crate) fn backing(&self)->u64 {crate::memory::vec_backing(&self.ids)}
+}
+
 impl World {
+    /// Whether `player` is waiting to join a party.
+    pub(crate) fn waiting_to_join(&self,player:PlayerId)->bool {self.waiting_parties.listed(&self.parties).any(|party|party.pending_members.contains(&player))}
     /// Memory capacity can fall when strain rises or a learned way of life fades.
     /// Keep protected facts; evict the rest by news, confidence, age and key.
     pub(crate) fn trim_beliefs(&mut self,id:PlayerId) {
@@ -1139,7 +1168,7 @@ impl World {
         if a.party.is_some()&&a.party==b.party{return Ok(());}
         if b.party.is_some(){return Err(Failure::PartyFull);}
         if let Some(id)=a.party && self.parties[id.index()].pending_members.contains(&member){return Ok(());}
-        if self.parties.iter().any(|party|party.pending_members.contains(&member)){return Err(Failure::PartyFull);}
+        if self.waiting_to_join(member){return Err(Failure::PartyFull);}
         if a.party.is_some_and(|id|self.parties[id.index()].members.len()+self.parties[id.index()].pending_members.len()>=6){return Err(Failure::PartyFull);}
         Ok(())
     }
@@ -1169,7 +1198,7 @@ impl World {
             let duration=u16::try_from(ends.0-self.time.0).expect("party episode duration fits");
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             let p=&mut self.players[member.index()];p.activity=Some(Activity {id:episode,action:Action::Wait {minutes:duration},started:self.time,ends,attribution:Default::default(),expedition:p.expedition});p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");let generation=p.wake_gen;
-            self.tuning_episode_started(member);self.parties[id.index()].pending_members.push(member);self.parties[id.index()].pending_members.sort();self.schedule(ends,EventKind::Wake {player:member,generation});return Ok(());
+            self.tuning_episode_started(member);self.parties[id.index()].pending_members.push(member);self.parties[id.index()].pending_members.sort();self.waiting_parties.note(&self.parties,id);self.schedule(ends,EventKind::Wake {player:member,generation});return Ok(());
         }
         self.finish_wait(member);self.attach_party_member(id,member);
         self.players[member.index()].wake_gen=self.players[member.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
@@ -2616,6 +2645,18 @@ mod tests {
     #[test]
     fn deferred_party_join_attaches_only_after_current_episode_and_accounts_wait() {
         let mut w=fixture();w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();assert!(w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());w.time=SimTime(10);w.join_party(PlayerId(0),PlayerId(2)).unwrap();assert_eq!(w.players[2].party,None);w.time=SimTime(60);w.complete_episode(PlayerId(0));assert_eq!(w.players[2].party,Some(PartyId(0)));assert_eq!(w.players[2].cognition.waking_minutes,50);assert_eq!(w.players[2].last_outcome.as_ref().unwrap().action,Action::Wait {minutes:50});assert!(w.parties[0].pending_members.is_empty());
+    }
+    #[test]
+    fn who_waits_to_join_a_party_is_read_from_the_listed_parties_as_from_them_all() {
+        let scan=|w:&World,player:PlayerId|w.parties.iter().any(|party|party.pending_members.contains(&player));
+        let agree=|w:&World|for raw in 0..3 {assert_eq!(w.waiting_to_join(PlayerId(raw)),scan(w,PlayerId(raw)),"player {raw}");};
+        let mut w=fixture();agree(&w);
+        w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();agree(&w);
+        w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}});w.time=SimTime(10);
+        w.join_party(PlayerId(0),PlayerId(2)).unwrap();agree(&w);assert!(w.waiting_to_join(PlayerId(2)));
+        // A restored world has listed nothing and reads every party.
+        let restored=World::restore(&w.content,&a2_battle::BattlePack::default(),&w.snapshot()).unwrap();agree(&restored);assert!(restored.waiting_to_join(PlayerId(2)));
+        w.time=SimTime(60);w.complete_episode(PlayerId(0));agree(&w);assert!(!w.waiting_to_join(PlayerId(2)));
     }
     #[test]
     fn repeated_join_at_episode_boundary_stays_pending_until_completion_without_roster_overlap() {

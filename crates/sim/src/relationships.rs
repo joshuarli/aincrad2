@@ -51,7 +51,7 @@ impl World {
         if first.body.location!=at||second.body.location!=at {return Err(Failure::NotAtLocation);}
         if !self.content.locations.get(at.index()).is_some_and(|place|place.safe){return Err(Failure::NotAllowedHere);}
         for player in [first,second] {
-            if self.parties.iter().any(|party|party.pending_members.contains(&player.id))||player.nerve.course.collapse_until>self.time.day()||player.nerve.course.wandering_until>self.time.day()||player.party.is_some()||player.raid.is_some()||player.romance.episode.is_some_and(|id|Some(id)!=reserved)||player.activity.as_ref().is_some_and(|activity|!matches!(activity.action,Action::Wait {..}|Action::Relationship {..})) {return Err(Failure::TargetUnavailable);}
+            if self.waiting_to_join(player.id)||player.nerve.course.collapse_until>self.time.day()||player.nerve.course.wandering_until>self.time.day()||player.party.is_some()||player.raid.is_some()||player.romance.episode.is_some_and(|id|Some(id)!=reserved)||player.activity.as_ref().is_some_and(|activity|!matches!(activity.action,Action::Wait {..}|Action::Relationship {..})) {return Err(Failure::TargetUnavailable);}
         }
         if let Proposal::Marriage {..}=proposal {
             if first.romance.marriage.is_some()||second.romance.marriage.is_some(){return Err(Failure::InvalidParams);}
@@ -299,7 +299,7 @@ impl World {
             if player.romance.history.windows(2).any(|pair|pair[0]>=pair[1])||player.romance.history.iter().any(|id|self.marriages.get(id.index()).is_none_or(|bond|bond.other(player.id).is_none())) {return Err("personal marriage history invalid".into());}
             if player.romance.marriage.is_some_and(|id|self.marriages.get(id.index()).is_none_or(|bond|bond.ended.is_some()||bond.other(player.id).is_none())){return Err("spouse reference invalid".into());}
             if player.romance.evidence.len()>usize::from(self.content.relationships.evidence_cap)||player.romance.courtships.len()>usize::from(self.content.relationships.courtship_cap){return Err("romance memory bounds violated".into());}
-            if player.romance.episode.is_some()&&(player.party.is_some()||player.raid.is_some()||self.parties.iter().any(|party|party.pending_members.contains(&player.id))) {return Err("shared availability has another group owner".into());}
+            if player.romance.episode.is_some()&&(player.party.is_some()||player.raid.is_some()||self.waiting_to_join(player.id)) {return Err("shared availability has another group owner".into());}
             if player.romance.episode.is_some_and(|id|self.standing.commitments.get(id.index()).is_none_or(|invitation|invitation.phase!=CPhase::Open||!romantic(&invitation.proposal)||![invitation.created_by,invitation.recipient].contains(&player.id)||[invitation.created_by,invitation.recipient].into_iter().any(|partner|self.players[partner.index()].romance.episode!=Some(id)))){return Err("shared consent references disagree".into());}
             for belief in &player.romance.evidence {if belief.accused.index()>=self.players.len()||belief.lover.index()>=self.players.len()||belief.learned>self.time {return Err("relationship evidence invalid".into());}}
         }Ok(())
