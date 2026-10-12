@@ -280,10 +280,16 @@ fn unlinked(html:&str)->String {
 /// The parts of a fight sheet: the blow by blow, which is the whole sheet, and the
 /// calculations opened inside it.
 fn panels(sheet:&str)->(String,String) {
-    let calculations=sheet.split("<div class=\"calc\">").skip(1).map(|calc|calc.split("</div>").next().unwrap()).collect::<String>();
+    let calculations=sheet.split("<dl class=\"calc\">").skip(1).map(|calc|calc.split("</dl>").next().unwrap()).collect::<String>();
     // The telling is what follows the summary and the fighters' cards, which add up the same blows in their own way.
     let told=sheet.split("data-battle-sheet").nth(1).unwrap_or(sheet);
     (told.to_owned(),calculations)
+}
+/// The words of some markup, its tags dropped.
+fn without_tags(html:&str)->String {
+    let mut out=String::new();let mut inside=false;
+    for c in html.chars() {match c {'<'=>inside=true,'>'=>inside=false,_ if !inside=>out.push(c),_=>{}}}
+    out
 }
 fn sheet_in<'a>(html:&'a str,key:&str)->&'a str {
     let own=html.split(&format!("data-sheet=\"{key}\"")).nth(1).expect("the sheet is in the library").split("</template>").next().unwrap();
@@ -375,8 +381,8 @@ fn a_reserve_the_fight_never_called_in_is_not_among_its_fighters() {
     let rows=super::fight::tally(&saved.battle,fight,&outcome);
     assert_eq!(rows.len(),outcome.carryover.len());
     let sheet=fight_sheet(&saved);
-    let roster=sheet.split("<div class=\"roster-sides\">").nth(1).unwrap().split("data-battle-sheet").next().unwrap();
-    assert_eq!(roster.matches("<li class=\"fighter\" data-actor=").count(),rows.len());
+    let roster=sheet.split("data-roster").nth(1).unwrap().split("data-battle-sheet").next().unwrap();
+    assert_eq!(roster.matches("data-actor=\"").count(),rows.len());
     assert!(!roster.contains(&format!("data-actor=\"{}\"",reserve_id.0)));
 }
 
@@ -395,7 +401,7 @@ fn a_fatal_fight_sheet_is_told_from_the_record_and_escapes_every_name() {
     let sheet=fight_sheet(&saved);
     assert!(!sheet.contains("Defeated</span>"),"the sheet names no result as a pill");
     let monster=Ref::Monster(saved.world.fights[0].monster);
-    assert!(sheet.contains("vs &lt;enemy &amp; Teeth&gt; ×2"),"the title names the enemy, escaped");
+    assert!(sheet.contains("Against &lt;enemy &amp; Teeth&gt; ×2"),"the title names the enemy, escaped");
     assert!(sheet.contains(&format!("against two <a class=\"ref\" data-ref=\"{0}\" data-kind=\"monster\">hill wolves</a>",monster.key())),"the creature faced is a link");
     assert!(sheet.contains("&lt;fighter &amp; friend&gt;"));assert!(!html.contains("<fighter & friend>"));
     assert!(!sheet.contains("Carried"),"what a fighter carried is not a fact of the fight: {sheet}");
@@ -415,8 +421,9 @@ fn a_fight_sheet_switches_tiers_and_keeps_each_calculation_inside_its_blow() {
     assert!(!sheet.contains("<button"),"the sheet has no tiers to switch between");
     let full=sheet.as_str();
     assert!(full.matches("<details class=\"hit\"").count()>=2,"blows carry their calculation under them");
-    assert_eq!(full.matches("<details class=\"hit\"").count(),full.matches("<div class=\"calc\">").count(),"every blow carries its own calculation and nothing else does");
-    assert!(unlinked(full).contains("<ol class=\"steps\">"));
+    assert_eq!(full.matches("<details class=\"hit\"").count(),full.matches("<dl class=\"calc\">").count(),"every blow carries its own calculation and nothing else does");
+    assert_eq!(full.matches("<details class=\"hit\" open>").count(),1,"the calculation of the blow that brought the last one down is the one left open");
+    assert!(full.contains("<section class=\"round\"><h3>")&&full.contains("<ol class=\"log\">"),"the log is in rounds");
     assert!(!unlinked(full).contains("<h4>Exchange "),"the tick-spaced log is one continuous timeline");
     assert!(!sheet.contains("recorded event #"));
 }
@@ -666,7 +673,7 @@ fn a_fight_roster_omits_a_planned_summon_that_never_entered() {
     fight.digest=outcome.state_digest;saved.world.fights.push(fight);
     let fight=&saved.world.fights[0];let ctx=context(&saved);
     let roster=ctx.fight_sheet(fight).body;
-    assert_eq!(roster.matches("<li class=\"fighter\" data-actor=").count(),outcome.carryover.len());
+    assert_eq!(roster.matches("data-actor=\"").count(),outcome.carryover.len());
     assert!(!roster.contains(&format!("data-actor=\"{}\"",late_id.0)));
     let rows=super::fight::tally(&saved.battle,fight,&outcome);
     for (row,carry) in rows.iter().zip(&outcome.carryover) {assert_eq!((row.actor,row.start,row.end,row.max,row.state,row.kills),(carry.actor,carry.vitality_start,carry.vitality,carry.vitality_max,carry.status,carry.kills));}
@@ -1007,7 +1014,7 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
         let running:Vec<_>=[1,2,3,4].map(|seed| scope.spawn(move || {
             let (mut fights,mut told_deaths)=(0usize,0usize);
             let (mut recalled,mut recallable,mut lines)=(0u64,0u64,0usize);
-            let (mut ledgered,mut quoted)=(0usize,0usize);
+            let mut quoted=0usize;
             let mut kinds=BTreeSet::new();
             // Few people die in the first eight days now, so each world is let run on for deaths to tell.
             let mut world=corpus(seed).clone();
@@ -1056,42 +1063,41 @@ fn kept_fights_from_real_runs_are_narrated_within_the_quality_bounds() {
                 let sheet=ctx.fight_sheet(fight).body;
                 assert_eq!(sheet.matches("data-battle-sheet").count(),1,"{label}");
                 assert!(!sheet.contains("<button"),"{label}: the sheet has no tiers");
-                // The blow by blow says what each blow delivered to vitality, and what it says adds up to what the summary table counts.
+                // The blow by blow says what each strike delivered to vitality; what fell between blows (a venom's ticks, a bleed) is not a move, so the table counts at least what the log shows.
                 let (told,_)=panels(&sheet);
                 let shown:i64=told.split("data-damage=\"").skip(1).map(|rest|rest.split('"').next().unwrap().parse::<i64>().unwrap()).sum();
                 let counted:i64=super::fight::tally(pack,fight,&outcome).iter().map(|row|row.taken).sum();
-                assert_eq!(shown,counted,"{label}: the blow by blow shows {shown} damage and the summary counts {counted}");
-                // What the blows took is in the ledger beside the sentence that tells them, and the sentence quotes it too.
-                ledgered+=told.matches("<span class=\"gauge-change\"><span class=\"damage-value\" data-damage=").count();
+                assert!(shown<=counted,"{label}: the blow by blow shows {shown} damage and the summary counts only {counted}");
                 // Nothing is hung after a sentence.
                 assert!(!told.contains("class=\"tag")&&!told.contains("class=\"outcome"),"{label}: something trails a sentence");
-                for line in told.split("<span class=\"line\">").skip(1) {
+                for line in told.split("<span class=\"said\">").skip(1) {
                     let line=&line[..["</span></summary>","</span></div>"].iter().filter_map(|end|line.find(end)).min().unwrap()];
-                    let said=unlinked(line);
+                    // The tide is a note under the sentence, not part of it.
+                    let said=without_tags(line.split("<span class=\"tide\">").next().unwrap());
                     assert!(said.ends_with(['.','!','?','"']),"{label}: `{said}` does not end as a sentence");
-                    let here=line.matches("class=\"damage-value\" data-damage=").count();
+                    let here=line.matches("class=\"dmg\" data-damage=").count();
                     if here>0 {assert!(said.contains(" damage"),"{label}: a figure without its damage: {said}");}
                     quoted+=here;
                 }
                 fights+=1;
             }
-            (fights,told_deaths,recalled,recallable,lines,ledgered,quoted,kinds)
+            (fights,told_deaths,recalled,recallable,lines,quoted,kinds)
         })).into_iter().collect();
         running.into_iter().map(|run| run.join().unwrap_or_else(|panic| std::panic::resume_unwind(panic))).collect()
     });
     let (mut fights,mut told_deaths)=(0usize,0usize);
     let (mut recalled,mut recallable,mut lines)=(0u64,0u64,0usize);
-    let (mut ledgered,mut quoted)=(0usize,0usize);
+    let mut quoted=0usize;
     let mut kinds=BTreeSet::new();
-    for (seed_fights,seed_deaths,seed_recalled,seed_recallable,seed_lines,seed_ledgered,seed_quoted,seed_kinds) in totals {
-        fights+=seed_fights;told_deaths+=seed_deaths;recalled+=seed_recalled;recallable+=seed_recallable;lines+=seed_lines;ledgered+=seed_ledgered;quoted+=seed_quoted;kinds.extend(seed_kinds);
+    for (seed_fights,seed_deaths,seed_recalled,seed_recallable,seed_lines,seed_quoted,seed_kinds) in totals {
+        fights+=seed_fights;told_deaths+=seed_deaths;recalled+=seed_recalled;recallable+=seed_recallable;lines+=seed_lines;quoted+=seed_quoted;kinds.extend(seed_kinds);
     }
     // Few people die in eight days now; the four corpora together hold some to tell.
     assert!(told_deaths>=1,"the corpus holds deaths to tell: {told_deaths}");
     assert!(kinds.len()>=bounds::BEAT_KINDS,"only {} beat kinds across {fights} kept fights",kinds.len());
     assert!(recalled*1000>=recallable*bounds::CALLBACK_SHARE,"only {recalled} of {recallable} tellings recall anything from before the fight");
     assert!(lines>0,"no story shape in {fights} kept fights weighed enough to enter a life");
-    // The prose quotes the damage of the blows it tells; the ledger beside a sentence no longer repeats each figure.
+    // Each strike's line quotes the damage it did.
     assert!(quoted>=fights,"the prose quotes the damage of the blows it tells ({quoted} figures in {fights} kept fights)");
 }
 #[test]
@@ -1217,10 +1223,10 @@ fn a_fight_opens_as_a_wide_dialog_headed_by_a_summary_that_agrees_with_the_fight
     assert!(head.contains("data-size=\"wide\"")&&head.contains("data-kind=\"battle\""),"a fight is the large dialog: {head}");
     let sheet=sheet_in(&library,"e0");
     let body=sheet.split_once('>').unwrap().1;
-    assert!(body.starts_with("<section class=\"tally\" data-battle-summary>"),"the summary is the first thing in the sheet");
-    let summary=body.split("</section>").next().unwrap();
+    assert!(body.starts_with("<p class=\"lede\">"),"the sentence of what happened is the first thing in the sheet");
+    let summary=body.split("</dl>").next().unwrap();
     // What the party earned is on the fighter who earned it, with the loot named as a link.
-    assert!(sheet.contains("<div class=\"fighter-earned\" data-xp=\"125\" data-col=\"41\"><span class=\"earned-figures\"><span class=\"xp-gain\">125 XP</span><span class=\"col-gain\">+41 col</span></span>")&&sheet.contains("data-ref=\"k0\""),"the party's cards name exact XP, currency and loot");
+    assert!(sheet.contains("<div class=\"v\" data-col=\"41\">+41 col</div>")&&sheet.contains("data-ref=\"k0\""),"the party's cards name exact currency and loot");
     assert!(body.find("data-battle-sheet").unwrap()>summary.len(),"the telling comes after it");
     assert!(sheet.contains("&lt;fighter &amp; friend&gt;")&&!sheet.contains("<fighter")&&!sheet.contains("&amp;lt;")&&!sheet.contains("&amp;amp;"),"a hostile name is escaped once in the sheet");
     // One row for everyone who was ever in it, the guard who arrived included.
@@ -1230,19 +1236,18 @@ fn a_fight_opens_as_a_wide_dialog_headed_by_a_summary_that_agrees_with_the_fight
     let healed:i64=outcome.log.events.iter().filter_map(|event|match event.kind {EventKind::GaugeChanged {gauge,from,to,..} if gauge==saved.battle.core.vitality=>Some((i64::from(to)-i64::from(from)).max(0)),_=>None}).sum();
     assert_eq!(rows.iter().map(|row|row.healed).sum::<i64>(),healed,"the green recovery totals follow announced vitality increases");
     // Each fighter's card sits in the party's or the enemies' column, before the telling.
-    let roster=body.split("<div class=\"roster-sides\">").nth(1).unwrap().split("data-battle-sheet").next().unwrap();
-    assert_eq!(roster.matches("<li class=\"fighter\" data-actor=").count(),rows.len());
+    let roster=body.split("data-roster").nth(1).unwrap().split("data-battle-sheet").next().unwrap();
+    assert_eq!(roster.matches("data-actor=\"").count(),rows.len());
     for (row,(carry,share)) in rows.iter().zip(outcome.carryover.iter().zip(&outcome.contribution)) {
         assert_eq!((row.actor,row.start,row.end,row.max,row.state,row.kills),(carry.actor,carry.vitality_start,carry.vitality,carry.vitality_max,carry.status,carry.kills));
         assert!(row.settled,"actor {}: the log accounts for the vitality they ended on",row.actor.0);
         // The engine reports each combatant's share of their side's damage; the totals here give the same shares.
         let side:i64=rows.iter().filter(|other|other.side==row.side).map(|other|other.dealt).sum();
         assert_eq!(if side>0 {row.dealt*1000/side} else {0},i64::from(share.damage_share),"actor {}",row.actor.0);
-        let line=roster.split(&format!("<li class=\"fighter\" data-actor=\"{}\"",row.actor.0)).nth(1).unwrap().split("</li>").next().unwrap();
+        let line=roster.split(&format!("data-actor=\"{}\"",row.actor.0)).nth(1).unwrap().split("data-actor=\"").next().unwrap();
         assert!(line.contains(&format!("{} of {} vitality left",carry.vitality,carry.vitality_max)),"most vitality and what is left: {line}");
-        // A figure that is nothing is left out of the card.
-        assert!((row.dealt==0||line.contains(&format!("data-damage=\"{}\"",row.dealt)))&&(row.taken==0||line.contains(&format!("data-damage=\"{}\"",row.taken)))&&(row.healed==0||line.contains(&format!("data-healing=\"{}\"",row.healed))),"damage and recovered vitality are reported with their relative emphasis: {line}");
-        assert_eq!(row.dealt==0&&row.taken==0&&row.healed==0&&row.kills==0,!line.contains("fighter-tally"),"a card with nothing to tally has no tally: {line}");
+        // What a fighter dealt is on their card; what they took is the gauge's to show, and a figure that is nothing is left out.
+        assert!(row.dealt==0||line.contains(&format!("<div class=\"v\">{}</div>",row.dealt)),"damage dealt is a figure on the card: {line}");
         let state=match carry.status {LifeState::Active=>"alive",LifeState::Downed=>"down",LifeState::Dead=>"dead",LifeState::Fled=>"fled",LifeState::Surrendered=>"yielded"};
         assert!(line.contains(&format!("data-outcome=\"{state}\"")));
         assert!(line.contains("data-ref=\""),"every combatant is a link: {line}");
@@ -1272,14 +1277,12 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     let library=ctx.library();
     let legacy=ctx.legacy_fight_sheet(fight).body;
     let sheet=hydrate_deferred_from_legacy(sheet_in(&library,"e0"),&legacy);
-    assert!(sheet.contains("class=\"damage-value\"")&&sheet.contains("data-emphasis=\""),"damage amounts carry color and relative emphasis");
-    // A card with nothing recovered shows no recovery row; one that recovered shows it as a green number.
-    assert_eq!(super::fight::tally(pack,fight,&outcome).iter().any(|row|row.healed>0),sheet.contains("data-healing=\""),"vitality recovered is shown as a green summary number, and only when there was some");
+    assert!(sheet.contains("class=\"dmg\"")&&sheet.contains("data-emphasis=\""),"damage amounts carry color and relative emphasis");
     let style=Assets::built_in().style.as_str();
-    assert!(style.contains(".damage-value { color: var(--bad); }")&&style.contains(".healing-value { color: var(--good); }")&&style.contains(".damage-value[data-emphasis=\"extreme\"], .healing-value[data-emphasis=\"extreme\"] { font-weight: 800; text-shadow:"),"high damage and healing are bold; extreme values glow");
+    assert!(style.contains(".dmg[data-emphasis=\"high\"] { color: var(--bad); }")&&style.contains(".dmg[data-emphasis=\"extreme\"] { color: var(--bad); background: var(--sunken);"),"high damage is red; extreme damage is red on a chip");
     let (full,calculations)=panels(&sheet);
     let mentioned=|term:Term|{let key=Ref::Term(term).key();full.contains(&format!("<a data-term=\"{key}\"")).then_some(key)};
-    assert!(calculations.contains("class=\"damage-value\""),"opened calculation traces color and tier the actual vitality loss");
+    assert!(calculations.contains(">Margin</a></dt>")&&calculations.contains(">Damage</a></dt>"),"opened calculations are labelled rows of the working");
     // A status the fight put on someone and the telling names.
     let (status,key)=outcome.log.events.iter().find_map(|event|match event.kind {EventKind::StatusApplied {status,..}=>mentioned(Term::Rule(Rule::Status(status))).map(|key|(status,key)),_=>None}).expect("the log names a status");
     let (def,text)=(&pack.statuses[status.index()],entry_text(&library,&key));
@@ -1795,17 +1798,14 @@ fn a_condition_is_explained_from_its_definition_and_shown_on_whoever_enters_a_fi
     let ctx=context(&saved);ctx.mention(Ref::Fight(FightId(0)));ctx.mention(Term::Condition(condition.id));
     let library=ctx.library();
     let (status_key,condition_key)=(Ref::Term(Term::Rule(Rule::Status(status))).key(),Ref::Term(Term::Condition(condition.id)).key());
-    let roster=sheet_in(&library,"e0").split("<ul class=\"roster\">").nth(1).unwrap().split("</ul>").next().unwrap();
-    let entries:Vec<&str>=roster.split("<li class=\"fighter\"").skip(1).collect();
+    let roster=sheet_in(&library,"e0").split("data-roster").nth(1).unwrap().split("data-battle-sheet").next().unwrap();
+    let entries:Vec<&str>=roster.split("<div class=\"card").skip(1).collect();
     assert!(!entries[0].contains("Entered with"),"the one who carried nothing enters as they are: {}",entries[0]);
     let grade=if condition.graded {format!(" {}",scales::numeral(2))} else {String::new()};
-    assert!(entries[1].contains(&format!("<dt>Entered with</dt><dd><a data-term=\"{status_key}\""))&&unlinked(entries[1]).contains(&format!("{grade} from {}</dd>",condition.title))&&entries[1].contains(&format!("data-term=\"{condition_key}\"")),"{}",entries[1]);
+    assert!(entries[1].contains(&format!("<span class=\"k\">Entered with</span><a data-term=\"{status_key}\""))&&unlinked(entries[1]).contains(&format!("{grade}, from {}.</p>",condition.title))&&entries[1].contains(&format!("data-term=\"{condition_key}\"")),"{}",entries[1]);
     assert!(!entries[1].contains("meta carried"),"what was carried is a fact row, not a status line under the name: {}",entries[1]);
-    // Each fighter's entry says the way of fighting they went in with.
-    for (entry,combatant) in entries.iter().zip(&saved.world.fights[0].setup.combatants) {
-        let style=saved.battle.doctrines[combatant.doctrine.index()].name.replace('-'," ");
-        assert!(unlinked(entry).contains(&format!("<dt>Fights as</dt><dd>{style}</dd>"))&&entry.contains(&format!("<dt>Fights as</dt><dd><a data-term=\"doctrine-{}\"",combatant.doctrine.index())),"{entry}");
-    }
+    // The way of fighting each went in with is a term of the engine, not of the story: the cards leave it out.
+    assert!(!roster.contains("Fights as"),"{roster}");
     // The entry says what the definition says: its line, how long, what it changes and what it becomes.
     let text=entry_text(&library,&condition_key);
     assert!(text.contains(&condition.describe)&&text.contains(&format!("<dt>Duration</dt><dd>{}",scales::duration(u32::from(condition.lasts_minutes)))),"{text}");

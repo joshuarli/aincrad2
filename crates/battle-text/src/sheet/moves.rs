@@ -302,7 +302,9 @@ impl Composer<'_, '_> {
                 "nerve" => "Nerve",
                 _ => continue,
             };
-            rows.push(context! {label, said => html(tidied(line).html(calc_links))});
+            // The label names a notion of the rules where it stands for one, so it opens its explanation.
+            let label = explain::stage_concept(line.stage).map_or_else(|| super::escape(label), |concept| calc_links.link(Mention::Concept(concept), label));
+            rows.push(context! {label => html(label), said => html(tidied(line).html(calc_links))});
         }
         // What it did to anyone's gauges, said once for each of them.
         let events = &source.log.events;

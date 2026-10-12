@@ -35,11 +35,11 @@
 .round > h3 { font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); padding-bottom: var(--s2); border-bottom: 1px solid var(--rule); }
 .log { list-style: none; padding: 0; }
 .log > li { border-bottom: 1px solid var(--rule); }
-.log summary, .log .beat { display: flex; gap: var(--s3); padding: var(--s1) 0; }
-.log summary { cursor: pointer; list-style: none; }
-.log summary::-webkit-details-marker { display: none; }
-.log summary::after { content: "calculation"; flex: none; margin-left: auto; padding-left: var(--s3); font: 400 var(--t-small) / 1.9 var(--serif); color: var(--muted); }
-.log details[open] > summary::after { content: "hide"; }
+.log .beat, .log .hit > summary { display: flex; gap: var(--s3); padding: var(--s1) 0; }
+.log .hit > summary { cursor: pointer; list-style: none; }
+.log .hit > summary::-webkit-details-marker { display: none; }
+.log .hit > summary::after { content: "calculation"; flex: none; margin-left: auto; padding-left: var(--s3); font: 400 var(--t-small) / 1.9 var(--serif); color: var(--muted); }
+.log .hit[open] > summary::after { content: "hide"; }
 .log .n { flex: 0 0 var(--s3); font: 400 var(--t-small) / 1.9 var(--serif); color: var(--muted); }
 .log .said { flex: 1; }
 .log .tide { display: block; font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); }
