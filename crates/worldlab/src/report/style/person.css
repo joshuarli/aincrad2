@@ -89,6 +89,7 @@
 .ties-key { font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); margin: var(--s2) 0 var(--s3); }
 .ties-key .warm { color: var(--c-player); } .ties-key .home { color: var(--c-place); } .ties-key .harm { color: var(--bad); }
 
+.onward .more { display: inline; margin: 0; }
 .onward { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); font: 400 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
 
 /* A dated list of a band's or a household's story, a day then what happened on it. */
