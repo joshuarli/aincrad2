@@ -9,7 +9,7 @@ use a2_base::ids::{LocationId,MonsterId,PlayerId};
 use a2_content::{EdgeDef,FloorDef,LocationDef,LocationKind,Opens,runtime::ChronicleName};
 use a2_sim::bridge::FightResult;
 use super::codex::{place_name,Term,Word};
-use super::sheets::{level_band,Ctx,Directory,Entry,Ref};
+use super::sheets::{level_band,Ctx,Entry,Ref};
 use super::skeleton::{Column,Skeleton,MAX_HIGHLIGHTS};
 use super::strata::Strata;
 use super::timeline::ground;
@@ -244,7 +244,7 @@ impl<'a> Ctx<'a> {
         if !held.hunters.is_empty() {
             let rows:Vec<_>=held.hunters.iter().take(ROWS).map(|(player,hunts,wins)|context! {name=>html(self.mention(Ref::Player(*player))),said=>format!("{} · {wins} won",plural(i64::from(*hunts),"hunt","hunts"))}).collect();
             let left=held.hunters.len().saturating_sub(ROWS);
-            sheet=sheet.section_in(Column::Left,"hunters","Hunted here most",None,self.assets.render("place-sheet.html",context! {view=>"hunters",rows,more=>(left>0).then(||format!("and {left} more")),guide=>self.key(Ref::Directory(Directory::Floor))}));
+            sheet=sheet.section_in(Column::Left,"hunters","Hunted here most",None,self.assets.render("place-sheet.html",context! {view=>"hunters",rows,more=>(left>0).then(||format!("and {left} more"))}));
         }
         // Who fell here, a row each, opening their death.
         if !held.fell.is_empty() {

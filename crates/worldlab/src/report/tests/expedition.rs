@@ -156,7 +156,7 @@ fn an_outing_whose_log_was_not_kept_is_told_from_the_chronicle_and_says_so() {
     let name=history::player_name(&saved.world,&saved.content,PlayerId(2));
     assert_eq!(rows,vec![format!("{name} reached {}.21:20",proper_name(&saved.content.locations[field.index()].name)),format!("{name} came in to {}.Day\u{a0}1 · 00:40",proper_name(&saved.content.locations[town.index()].name))]);
     // An outing the run no longer holds is not linked from anywhere.
-    assert_eq!(ctx.expedition_chips(&[other],&mut std::collections::BTreeSet::new()),"");
+    assert_eq!(ctx.outing_chips(&ctx.offered_outings(&[other],&mut std::collections::BTreeSet::new())),"");
 }
 
 #[test]

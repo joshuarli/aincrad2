@@ -97,8 +97,7 @@ fn a_place_has_a_sheet_of_what_lives_there_and_who_hunted_and_died_there() {
                 match super::section_of(sheet,"hunters") {
                     Some(rest)=>{
                         assert!(sheet.contains(&format!("<dd>{}, by {}</dd>",grouped(u64::from(held.hunts)),super::super::works::plural(i64::try_from(held.hunters.len()).unwrap(),"person","people"))));
-                        // What is left out is one link to the floor's guide, not a row.
-                        assert_eq!(opened(rest).into_iter().filter(|key|*key!="directory-floor").collect::<Vec<_>>(),held.hunters.iter().take(5).map(|(player,_,_)|Ref::Player(*player).key()).collect::<Vec<_>>());
+                        assert_eq!(opened(rest),held.hunters.iter().take(5).map(|(player,_,_)|Ref::Player(*player).key()).collect::<Vec<_>>());
                         assert!(rest.contains(&format!("{} · {} won",super::super::works::plural(held.hunters[0].1,"hunt","hunts"),held.hunters[0].2)),"{rest}");
                         hunted+=1;
                     },
