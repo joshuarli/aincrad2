@@ -1,0 +1,21 @@
+{
+ "comment": "Measured by `vis baseline` with the pristine binary (compiled-in assets, cold caches); budgets are 1.1x these.",
+ "host": "Darwin arm64, 10 cores",
+ "runs": {
+  "90d": {
+   "render_cpu_seconds": 35.14,
+   "render_wall_seconds": 54.39,
+   "render_rss_bytes": 4758044672,
+   "page_bytes": 16551243,
+   "samples": 3
+  },
+  "30d": {
+   "render_cpu_seconds": 11.68,
+   "render_wall_seconds": 7.17,
+   "render_rss_bytes": 1358905344,
+   "page_bytes": 12217569,
+   "samples": 3
+  }
+ },
+ "measured_on_quiet_host": false
+}
