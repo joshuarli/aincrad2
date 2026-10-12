@@ -17,6 +17,8 @@ a2-release.workspace = true
 a2-protocol.workspace = true
 a2-story.workspace = true
 a2-content.workspace = true
+# The reading of a person from their incidents, which the fixtures of the impressions are held to.
+a2-model.workspace = true
 a2-battle.workspace = true
 a2-battle-text.workspace = true
 blake3 = { workspace = true, features = ["std"] }

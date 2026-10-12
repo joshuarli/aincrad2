@@ -63,6 +63,10 @@ tuning {
     // How many incidents a person passes on in one tavern conversation, each way. Zero keeps
     // incidents out of tavern talk and changes nothing else.
     gossip-incidents 1
+    // How many impressions (readings of a person that the holder's own incidents of them add up
+    // to) a person holds. Zero holds none for anyone and is the switch that turns impressions off:
+    // nothing weighs on a reply or an approach and no offer asks for one.
+    impression-limit 16
     // Zero disables automatic knowledge exchange and unsolicited fact-sharing offers.
     gossip-facts 2
     // Initial combat policy: remaining HP thresholds in permille.

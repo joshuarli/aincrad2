@@ -78,6 +78,10 @@ definition!(#[derive(Default)] TuningDef {
     // incidents out of tavern talk and is that capability's switch; like the bound above it is not
     // calibrated, so that an overlay can set it.
     gossip_incidents: u16,
+    // How many impressions (readings of a person from the holder's own incidents) a person holds.
+    // Zero holds none for anyone: nothing weighs on a reply or an approach and no offer asks for
+    // one, which is how impressions are switched off. A bound, not calibrated, as the two above.
+    impression_limit: u16,
     // The col each traveler pays for instant travel between unlocked floor hubs.
     // Zero is a kernel pack without gates.
     gate_fee: u16,
@@ -1118,6 +1122,42 @@ definition!(
 // drop something, in permille; `cap` bounds how many of this kind one person keeps. `lie_allowed`
 // lets a teller name someone else as its doer, which is how one person is smeared with another's act.
 definition!(IncidentDef { id:IncidentKindId, name:String, deed:Option<DeedKindId>, weight:u16, cap:Option<u16>, lie_allowed:bool });
+spelled!(
+    /// Whom an impression is of: the one an incident says did the act, or the one it was done to.
+    ImpressionAbout { Doer => "doer", Target => "target" }
+);
+spelled!(
+    /// Whom a counted incident must have been done to: the holder, a friend of the holder, or anyone.
+    ImpressionTarget { Any => "any", Holder => "self", Friend => "friend" }
+);
+spelled!(
+    /// Where an impression weighs: on the answer to a proposal from its subject, or on the holder's
+    /// willingness to depend on its subject.
+    ImpressionHook { Reply => "reply", Approach => "approach" }
+);
+/// How an incident reached its holder, as a clause names it, nearest the act first. A clause keeps
+/// the ones it admits as bits at these places.
+pub const IMPRESSION_SOURCES: [&str; 5] = ["took-part", "saw", "told", "read", "board"];
+// One count over the holder's incidents of one person. `sources` has a bit for each way of coming
+// by an incident that is admitted. `within_days` is how old the act may be; `min_confidence` how
+// sure the holder must be of it, in permille; `roots` how many different people the counted
+// incidents must go back to, which is how hearsay is asked for independent sources.
+definition!(ImpressionCount { kinds:Vec<IncidentKindId>, target:ImpressionTarget, sources:u8, at_least:u16, within_days:u16, min_confidence:u16, roots:u8 });
+impl ImpressionCount {
+    pub fn admits_source(&self,distance:u8)->bool {self.sources&(1<<distance)!=0}
+}
+// A reading of one person from the holder's own incidents of them. `count` must be met; `then` is
+// a second count over incidents the holder came by after the earliest the first counted; `requires`
+// is another impression the holder must hold of the same person; `unless` is a count that stops it
+// when met, over incidents come by after the latest the first counted when `unless_after` is set.
+// `weighs` are the terms it adds where it is read.
+definition!(ImpressionDef { id:ImpressionId, name:String, says:String, about:ImpressionAbout, count:ImpressionCount, then:Option<ImpressionCount>, requires:Option<ImpressionId>, unless:Option<ImpressionCount>, unless_after:bool, weighs:Vec<(ImpressionHook,i16)> });
+impl ImpressionDef {
+    /// What the impression adds at a hook, for or against.
+    pub fn weight(&self,hook:ImpressionHook)->i32 {self.weighs.iter().filter(|(at,_)|*at==hook).map(|(_,weight)|i32::from(*weight)).sum()}
+    /// Its counting clauses in the order they are read.
+    pub fn clauses(&self)->impl Iterator<Item=&ImpressionCount> {std::iter::once(&self.count).chain(&self.then).chain(&self.unless)}
+}
 definition!(#[derive(Default)] RenownDef { karma_limit:i16, karma_settle:u16, board_days:u16, board_size:u16, board_confidence:u16, brag_confidence:u16, proposal_weight:u16, cost_threshold:u32, envy:u16, failure_strain:u16, refusal_deed:Option<DeedKindId>, fortune_odds:u16 });
 
 definition!(FortuneDef { id:FortuneKindId, name:String, describe:String, good:bool, weight:u16, col:u16, strain:i16, luck:i16 });

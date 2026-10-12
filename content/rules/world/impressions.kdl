@@ -1,0 +1,106 @@
+pack "world"
+
+// An impression is what a person's own incidents of someone add up to: a reading of that person
+// which the holder alone holds. It reads nothing but the holder's incidents, so a person who was
+// not there and was never told holds nothing on account of an act, and two people who came by
+// different parts of the same events hold different impressions of the same person.
+//
+// `about` is whom it is of: the "doer" or the "target" of the incidents it counts. `count` names
+// incident kinds and bounds the count in its block:
+//     target          "self" (done to the holder), "friend" (to a friend of theirs) or "any" (the default)
+//     source          the ways of coming by an incident that count: "took-part", "saw", "told",
+//                     "read", "board"; all of them where it is left out
+//     at-least        how many different incidents; however often one was told, it is one
+//     within-days     how old the act may be; an impression lapses when its incidents age out
+//     min-confidence  how sure the holder must be of each, in permille
+//     roots           how many different people the counted incidents must go back to: hearsay
+//                     that all began with one person's word is one piece of evidence
+// An incident its holder no longer takes to be so (a withdrawn one) counts for nothing.
+//
+// `then` is one more count, over incidents the holder came by after the earliest the first count
+// counted. `requires` names an impression the holder must also hold of the same person; what is
+// required may require nothing itself. `unless` is a count that stops the impression when it is
+// met, with `after #true` over incidents come by after the latest the first count counted. It is
+// a count over incidents held: never having heard of a thing does not meet it.
+//
+// `weighs "<hook>" <weight>` adds a term where the impression is read: at "reply", to the answer
+// the holder gives a proposal from its subject; at "approach", to the holder's willingness to
+// depend on its subject (whom they propose to, and which smith or seller they go to). An
+// impression changes no trust, affinity, goal or membership: it is weighed, and that is all.
+//
+// A `fixture` holds one `expect` case that makes the impression and at least two `miss` cases that
+// do not, each naming the one clause that stops it; with that clause out of the way the case must
+// make it. Each `incident` line is an act of the subject's on `day`, done to the holder unless
+// `target=` says "friend", "other" or "none", and taken part in or seen unless `source="told"`,
+// when `root=` numbers whoever saw it, `backed=` a second person who saw it and said so, and
+// `heard=` the day the word came. A case is read on its last day unless `today=` says later.
+
+impression "let-me-down" {
+    says "someone who has failed them more than once"
+    about "doer"
+    count "broke-word" "abandoned" {
+        target "self"
+        source "took-part" "saw"
+        at-least 2
+        within-days 30
+        min-confidence 500
+    }
+    // Two promises kept since the last failure make it good.
+    unless "kept-word" {
+        target "self"
+        source "took-part" "saw"
+        at-least 2
+        within-days 30
+        after #true
+    }
+    weighs "reply" -300
+    weighs "approach" -200
+    fixture {
+        expect { incident "broke-word" day=3; incident "abandoned" day=11; }
+        miss "at-least" { incident "broke-word" day=3; }
+        miss "source" { incident "broke-word" day=3 source="told"; incident "broke-word" day=11 source="told"; }
+        miss "target" { incident "broke-word" day=3; incident "broke-word" day=11 target="friend"; }
+        miss "within-days" today=40 { incident "broke-word" day=3; incident "broke-word" day=11; }
+        miss "unless" { incident "broke-word" day=3; incident "broke-word" day=11; incident "kept-word" day=12; incident "kept-word" day=14; }
+    }
+}
+
+impression "stood-by-me" {
+    says "someone who has stood by them"
+    about "doer"
+    count "saved" "kept-word" "treated" {
+        target "self"
+        source "took-part" "saw"
+        at-least 2
+        within-days 30
+        min-confidence 500
+    }
+    weighs "reply" 300
+    weighs "approach" 200
+    fixture {
+        expect { incident "kept-word" day=2; incident "treated" day=9; }
+        miss "at-least" { incident "saved" day=9; }
+        miss "source" { incident "kept-word" day=2 source="told"; incident "treated" day=9 source="told"; }
+        miss "target" { incident "kept-word" day=2 target="other"; incident "treated" day=9 target="other"; }
+    }
+}
+
+// Hearsay asks for two people's word: the same tale by many mouths is one tale.
+impression "ill-spoken-of" {
+    says "someone they have heard ill of from more than one person"
+    about "doer"
+    count "stole" "attacked" "killed" "abandoned" "broke-word" "falsely-accused" {
+        source "told" "read" "board"
+        at-least 2
+        within-days 30
+        min-confidence 300
+        roots 2
+    }
+    weighs "reply" -150
+    fixture {
+        expect { incident "stole" day=3 source="told" root=1 target="other"; incident "broke-word" day=5 source="told" root=2 target="other"; }
+        miss "at-least" { incident "stole" day=3 source="told" root=1 backed=2 target="other"; }
+        miss "roots" { incident "stole" day=3 source="told" root=1 target="other"; incident "broke-word" day=5 source="told" root=1 target="other"; }
+        miss "min-confidence" { incident "stole" day=3 source="told" root=1 target="other"; incident "broke-word" day=5 source="told" root=2 target="other" confidence=200; }
+    }
+}

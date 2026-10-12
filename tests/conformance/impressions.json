@@ -1,0 +1,22 @@
+[
+  {
+    "impression": 0,
+    "about": 4,
+    "support": [
+      {"kind": 1, "doer": 4, "target": 1, "day": 11},
+      {"kind": 1, "doer": 4, "target": 1, "day": 3},
+      null,
+      null
+    ]
+  },
+  {
+    "impression": 3,
+    "about": 9,
+    "support": [
+      {"kind": 0, "doer": 9, "target": 1, "day": 20},
+      {"kind": 6, "doer": 9, "target": 7, "day": 14},
+      {"kind": 0, "doer": 9, "target": null, "day": 12},
+      {"kind": 7, "doer": 9, "target": 5, "day": 9}
+    ]
+  }
+]

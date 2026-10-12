@@ -26,6 +26,7 @@ mod labyrinth;
 mod bands;
 mod guilds;
 mod expeditions;
+mod impressions;
 mod life;
 mod origins;
 mod source;
@@ -36,7 +37,7 @@ use kdl::Node;
 pub use error::{Error, Result};
 pub use source::{declarations,export_facet,ways,Declared,numeric_declarations,NumericDeclared,NumericField,NumericSlot};
 
-const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","cast","water","game","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","stress-cause","nerve-entry","deed","fortune-kind","moment","soil","crop","plot","incident"];
+const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","cast","water","game","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","stress-cause","nerve-entry","deed","fortune-kind","moment","soil","crop","plot","incident","impression"];
 
 /// Compile a base pack, writing dense source-order IDs only after validation succeeds.
 pub fn compile(dir:&Path)->Result<Content> { compile_with_overlays(dir,&[]) }

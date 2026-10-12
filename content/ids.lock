@@ -4759,6 +4759,9 @@ rel-rule "housemates" 1
 rel-rule "housemate-noise" 2
 rel-rule "housemate-clutter" 3
 rel-rule "housemate-drink" 4
+impression "let-me-down" 0
+impression "stood-by-me" 1
+impression "ill-spoken-of" 2
 incident "stole" 0
 incident "broke-word" 1
 incident "kept-word" 2

@@ -288,6 +288,7 @@ contract! {
 
     /// Identifies an incident as its teller holds it: the kind, doer, target and day that make
     /// two records one incident.
+    #[derive(Copy)]
     pub struct IncidentRef {
         pub kind: IncidentKindId,
         pub doer: PlayerId,

@@ -369,6 +369,64 @@ condition "well-fed" {
   the same reason, is how many a person passes on in one tavern conversation, each way; zero keeps
   incidents out of tavern talk. A chronicle value may be typed `incident` (the kind an
   `incident-learned` records); the telling pack's word for a kind is the template `incident-<kind>`.
+- An `impression` is what a person's own incidents of someone add up to
+  (`rules/world/impressions.kdl`; [knowledge-and-social.md](knowledge-and-social.md#impressions)).
+  IDs are dense and in `ids.lock`:
+  ```kdl
+  impression "let-me-down" {
+      says "someone who has failed them more than once"
+      about "doer"
+      count "broke-word" "abandoned" {
+          target "self"
+          source "took-part" "saw"
+          at-least 2
+          within-days 30
+          min-confidence 500
+      }
+      unless "kept-word" { target "self"; source "took-part" "saw"; at-least 2; within-days 30; after #true; }
+      weighs "reply" -300
+      weighs "approach" -200
+      fixture {
+          expect { incident "broke-word" day=3; incident "abandoned" day=11; }
+          miss "at-least" { incident "broke-word" day=3; }
+          miss "source" { incident "broke-word" day=3 source="told"; incident "broke-word" day=11 source="told"; }
+      }
+  }
+  ```
+  `about` is `"doer"` or `"target"`: the field of an incident the impression's subject is read
+  from. Every clause is keyed by that subject, so a clause reads only the holder's incidents of
+  one person and no clause can name anyone else. `count` names incident kinds; its block holds
+  `target` (`"self"`, `"friend"`, `"any"`; default any), `source` (any of `"took-part"`, `"saw"`,
+  `"told"`, `"read"`, `"board"`; default all), `at-least` (required, one or more), `within-days`
+  (required, one or more: the age an act may have), `min-confidence` (permille, default 0) and
+  `roots` (1 to 4, default 1: how many different people the counted incidents must go back to).
+  Incidents are counted once each however often they were told; a withdrawn one counts for
+  nothing. `then` is one more count, over incidents the holder came by after the earliest the
+  first counted; `requires "<impression>"` asks that the holder hold that impression of the same
+  person; `unless` is a count that stops the impression when met, with `after #true` over
+  incidents come by after the latest the first counted. `weighs "<hook>" <weight>` adds a term
+  at `"reply"` or `"approach"` ([agents.md](agents.md) §10).
+  A `fixture` gives one `expect` case and at least two `miss` cases, each naming the clause that
+  stops it (`at-least`, `source`, `target`, `roots`, `within-days`, `min-confidence`, `then`,
+  `requires`, `unless`). A case is `incident "<kind>" day=<n>` lines: an act of the subject's,
+  done to the holder unless `target=` says `"friend"`, `"other"` or `"none"`, taken part in or
+  seen unless `source="told"`, when `root=<n>` numbers whoever saw it, `backed=<n>` a second
+  person who saw it and said so, and `heard=<day>` the day the word came; `confidence=` and
+  `withdrawn=#true` set those; `today=<day>` on the case reads it later than its last day.
+  Cardinal reads every case with the function the simulation reads people's incidents with
+  (`a2_model::impression::Reading`) and requires that `expect` makes the impression, that each
+  `miss` does not, and that each `miss` does make it once the clause it names is taken out of
+  the way (in the impression and in the one it requires), so a near miss falls short by what it
+  says and nothing else. An impression whose counts ask for more than one incident needs a
+  `miss "at-least"`; one that asks for `roots` needs a `miss "roots"` (the same word all from
+  one root), and otherwise one that restricts `source` needs a `miss "source"`.
+  Compile errors: no `about`; more than one `count` or one `then`; a missing or zero
+  `within-days` or `at-least`; an unknown incident kind, source, target or hook; an impression
+  that requires itself, one that requires it back, or one that itself requires another (depth
+  two at most), or one of a different `about`; an impression with no `weighs` that no storylet
+  requires; a missing fixture, or one that does not read as it says. `tuning`'s
+  `impression-limit` bounds how many impressions a person holds; like `incident-limit` it is not
+  calibrated, and `impression-limit 0` switches impressions off.
 ### The battle pack beside the world pack
 
 How a fight goes is not world content. Bodies, wounds, weapons, abilities, statuses,

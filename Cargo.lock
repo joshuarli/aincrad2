@@ -88,6 +88,7 @@ dependencies = [
  "a2-battle",
  "a2-battle-text",
  "a2-content",
+ "a2-model",
  "a2-protocol",
  "a2-release",
  "a2-sim",

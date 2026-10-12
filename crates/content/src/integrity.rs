@@ -253,6 +253,15 @@ impl Content {
         opt!(self.patronage.praise_deed,deeds);opt!(self.patronage.pan_deed,deeds);opt!(self.renown.refusal_deed,deeds);
         for &id in &self.crime.accusation_deeds {fk!(id,deeds);}
         for incident in &self.incidents {opt!(incident.deed,deeds);if incident.cap==Some(0) {return Err("an incident kind's own cap must be positive".into());}}
+        for impression in &self.impressions {
+            opt!(impression.requires,impressions);
+            // One step of requirement is all a reading takes: what is required stands on incidents alone.
+            if impression.requires.is_some_and(|required|required==impression.id||self.impressions[required.index()].requires.is_some()) {return Err("an impression requires one that requires nothing".into());}
+            for clause in impression.clauses() {
+                for &kind in &clause.kinds {fk!(kind,incidents);}
+                if clause.kinds.is_empty()||clause.at_least==0||clause.within_days==0||clause.roots==0||clause.sources==0||clause.sources>=1<<crate::IMPRESSION_SOURCES.len()||clause.min_confidence>1000 {return Err("an impression's count is malformed".into());}
+            }
+        }
         Ok(())
     }
 

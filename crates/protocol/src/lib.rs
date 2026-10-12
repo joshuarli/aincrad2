@@ -29,6 +29,8 @@ pub mod counter;
 pub use counter::*;
 pub mod incident;
 pub use incident::*;
+pub mod impression;
+pub use impression::*;
 
 pub use observation::*;
 pub use a2_base::{ArmorSlot, GroupLoot};

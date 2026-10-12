@@ -868,3 +868,29 @@ Reproduced by `blindness_tests::that_a_hearer_later_saw_a_told_incident_to_be_fa
 (a teller on the road, the hearer correcting by own sight in one world and not in the other). `event_known` and
 `event_witness_allowed` now hold `misinformed` to its first actor, the learner, as they hold `incident-learned`
 to its holder. A rest or a wait never showed it: their outcomes list only what completion itself records.
+
+### D109 — Impressions are a world-pack family read by one pure function, and the pack does not compile unless each reads as its fixture says
+Deep-simulation campaign, 2026-10-12. `earn` recognition, for people, is built as the `impression` family
+(`content/rules/world/impressions.kdl`, dense IDs in `ids.lock`, `PACK_FORMAT` 80): `says`, `about` (`doer` or
+`target`), one `count` (incident kinds; `target`, `source`, `at-least`, `within-days`, `min-confidence`, `roots`
+in its block), at most one `then`, `requires` (one step), `unless` (a count over held incidents, optionally
+`after`), `weighs "<hook>" <weight>`, and a `fixture`. The settled spelling puts a count's bounds inside its own
+block, because `then` and `unless` are counts with bounds of their own. `a2_model::impression::Reading::read` is
+the evaluator: (the pack's impressions, one person's incidents, who they are and whom they count a friend, today,
+the bound) to impressions in (subject, impression) order, each with up to four supporting incidents.
+*Settled where the campaign's design left it open:* `then` and `after` order incidents by when the holder came
+by them (`learned`), not by the day the act is said to have happened, since an impression is the order the
+holder's reading formed in (heard ill, then saw it); `within-days` is the age of the act. `roots` counts the
+different people the counted incidents go back to, an incident's first root and every root that supports it.
+Nobody holds an impression of themself. Past `impression-limit` the impressions whose newest support is oldest go
+first. A fixture `miss` is checked two ways: the case must not make the impression, and must make it once the
+named clause is taken out of the way, in the impression and in the one it requires. *Why:* a near miss that fails
+for some other reason proves nothing about the clause it names.
+
+### D110 — `a2-cardinal` depends on `a2-model`
+Deep-simulation campaign, 2026-10-12. Cardinal runs impression fixtures with the model's evaluator at compile
+time, a normal dependency edge `a2-cardinal` -> `a2-model` (`docs/STRUCTURE.md` §3). `a2-model` reaches only
+`base`, `content` and `protocol`, so the compiler still builds without the simulation, and the dependency-graph
+check forbids nothing on this edge. The alternative kept in reserve (Cardinal only requiring that fixtures exist,
+and a test running them over the shipped tree) was not needed. *Why:* a compiler that could not run the fixtures
+would let a pack ship whose impressions the world reads otherwise than their author showed.
