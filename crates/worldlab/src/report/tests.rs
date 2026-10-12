@@ -520,7 +520,7 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     // Who and where are in the opening line, which says them with their links: a row would say them again.
     assert!(!sheet.contains("<dt>Who</dt>")&&!sheet.contains("<dt>Where</dt>"),"{sheet}");
     assert!(sheet.contains("<p class=\"lede\"><a class=\"ref\" data-ref=\"p2\"")&&sheet.contains("data-ref=\"l4\""),"{sheet}");
-    for said in ["<dt>When</dt><dd>Day 2, 20:00</dd>","<dt>How rare</dt><dd>The only one in this world</dd>","<dt>What it held</dt>",&format!("<dd>1 of {} in this world at the end of the run</dd>",saved.content.chests.len())] {
+    for said in ["<dt>When</dt><dd>Day 2, 20:00</dd>","<dt>How rare</dt><dd>The only one in this world</dd>","<span class=\"detail\">What it held</span>",&format!("<span>1 of {} in this world at the end of the run</span>",saved.content.chests.len())] {
         assert!(sheet.contains(said),"{said}: {sheet}");
     }
     assert!(sheet.contains("data-kind=\"work\"")&&sheet.contains("data-field=\"finds\""));
@@ -570,15 +570,15 @@ fn a_work_sheet_gives_the_rule_and_the_figures_the_work_came_by() {
     let mended=work_event(&mut saved,"nerve-mended",vec![PlayerId(3)],3000+4*1440,12,start);
     let ctx=context(&saved);
     let fish=sheet(&ctx,Ref::Work(trophy));
-    for said in [format!("fishing {} or better",line.min_proficiency),format!("one better for each {} of fishing past {}",content.angling.grade_step,line.min_proficiency),format!("fished in {} at the end of the run",water.name),"<dt>The fish</dt>".to_owned()] {
+    for said in [format!("fishing {} or better",line.min_proficiency),format!("one better for each {} of fishing past {}",content.angling.grade_step,line.min_proficiency),format!("fished in {} at the end of the run",water.name),"<span class=\"detail\">The fish</span>".to_owned()] {
         assert!(unlinked(&fish).contains(&said),"{said}: {fish}");
     }
     let nerve=sheet(&ctx,Ref::Work(broke));let read=unlinked(&nerve);
     assert!(read.contains(&format!("stress at {}; a nerve breaks at {}",broken.at+7,broken.at)),"{read}");
-    assert!(read.contains("<dt>What was done about it</dt><dd>an outing kept</dd>"),"{read}");
-    assert!(read.contains("<dt>How it ended</dt><dd>mended on day 6, 4 days later, at stress 12</dd>"),"{read}");
+    assert!(read.contains("<span>an outing kept</span><span class=\"detail\">What was done about it</span>"),"{read}");
+    assert!(read.contains("<span>mended on day 6, 4 days later, at stress 12</span><span class=\"detail\">How it ended</span>"),"{read}");
     // The mending is the same story and is told there, not as a work of its own.
-    assert!(read.contains("<h3>The rest of it</h3>")&&read.contains("found their nerve again"));
+    assert!(read.contains("<h2>The rest of it</h2>")&&read.contains("found their nerve again"));
     assert!(ctx.work_chips(&[mended,kept]).is_empty());
 }
 #[test]

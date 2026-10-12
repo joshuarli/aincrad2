@@ -8,13 +8,15 @@ use a2_base::ids::{ItemId,ItemKindId,PlayerId,SkillId};
 use a2_content::Made;
 use super::codex::Term;
 use super::escape;
-use super::sheets::{Ctx,Entry,Facts,Ref};
+use super::sheets::{Ctx,Entry,Ref};
 
 
 /// The grade under which a made thing is not worth a line of its own: the lowest there is.
 pub(super) const LOWEST_GRADE:u8=1;
 /// How many named pieces of one kind and grade a row links before it counts the rest.
 const PIECES:usize=6;
+/// How many kinds and grades of what someone made a record lists before it says how many more there are.
+const KINDS_LISTED:usize=5;
 
 /// Everything of one kind and grade someone made: how many, and the pieces that carry their name.
 #[derive(Default)]
@@ -62,16 +64,23 @@ impl Ctx<'_> {
             None=>self.say_plain("craft-no-place",&[("{who}",self.mention(Ref::Player(who))),("{craft}",craft.clone())]),
         };
         let made=self.made_in(who,skill);
-        let row=|((grade,kind),held):(&(std::cmp::Reverse<u8>,ItemKindId),&Batch)|context! {
-            kind=>html(self.mention(Ref::Kind(*kind))),grade=>html(self.grade(*kind,grade.0)),count=>held.count,rest=>held.pieces.len().saturating_sub(PIECES),
-            pieces=>held.pieces.iter().take(PIECES).enumerate().map(|(index,item)|html(self.mention_as(Ref::Gear(*item),&(index+1).to_string()))).collect::<Vec<_>>(),
+        // A row is a kind of thing made, its grade and its pieces beside it, and how many at the right. Pieces of one kind share a name,
+        // so each is a number that opens it.
+        let row=|((grade,kind),held):(&(std::cmp::Reverse<u8>,ItemKindId),&Batch)|{
+            let pieces=held.pieces.iter().take(PIECES).enumerate().map(|(index,item)|self.mention_as(Ref::Gear(*item),&(index+1).to_string())).collect::<Vec<_>>().join(" · ");
+            let rest=held.pieces.len().saturating_sub(PIECES);
+            let each=if pieces.is_empty() {String::new()} else {format!(" · {pieces}{}",if rest>0 {format!(" · and {rest} more")} else {String::new()})};
+            context! {kind=>html(self.mention(Ref::Kind(*kind))),detail=>html(format!("{}{each}",self.grade(*kind,grade.0))),count=>held.count}
         };
         let (good,poor):(Vec<_>,Vec<_>)=made.iter().partition(|((grade,_),_)|grade.0>LOWEST_GRADE);
+        let listed=|batches:&[(&(std::cmp::Reverse<u8>,ItemKindId),&Batch)]|(batches.iter().take(KINDS_LISTED).map(|batch|row(*batch)).collect::<Vec<_>>(),batches.len().saturating_sub(KINDS_LISTED));
+        let (good,good_rest)=listed(&good);let (poor_count,poor_rest)=(poor.iter().map(|(_,held)|held.count).sum::<u32>(),poor.len().saturating_sub(KINDS_LISTED));
+        let poor=poor.iter().take(KINDS_LISTED).map(|batch|row(*batch)).collect::<Vec<_>>();
         let body=self.assets.render("craft-sheet.html",context! {
-            lede=>html(lede),unexplained=>placed.is_some_and(|(_,_,placing)|placing.best.is_none_or(|best|best>LOWEST_GRADE)),poor_count=>self.say_counted("expedition-unlogged",poor.iter().map(|(_,held)|held.count).sum::<u32>(),&[]),
-            good=>good.into_iter().map(row).collect::<Vec<_>>(),poor=>poor.into_iter().map(row).collect::<Vec<_>>(),
-            own=>Facts::default().add("Their own sheet",self.mention(Ref::Player(who))).rows(),
+            lede=>html(lede),unexplained=>placed.is_some_and(|(_,_,placing)|placing.best.is_none_or(|best|best>LOWEST_GRADE)),poor_count=>self.say_counted("expedition-unlogged",poor_count,&[]),
+            good,good_rest=>(good_rest>0).then(||self.say_counted("sheet-more-unlisted",good_rest,&[])),poor,poor_rest=>(poor_rest>0).then(||self.say_counted("sheet-more-unlisted",poor_rest,&[])),
         });
-        Entry {kind:"record",eyebrow:"Work record".into(),title:escape(&self.craft_label(who,skill)),tip:placed.map_or(String::new(),|(field,place,_)|self.say_plain("craft-tip",&[("{ordinal}",super::livelihood::ordinal(&self.saved.world.telling,place)),("{of}",field.placings.len().to_string()),("{field}",field.title.to_lowercase())])),body,attrs:String::new()}
+        let gone=!self.saved.world.players[who.index()].is_alive();
+        Entry {kind:"record",eyebrow:"Work record".into(),title:escape(&self.craft_label(who,skill)),tip:placed.map_or(String::new(),|(field,place,_)|self.say_plain("craft-tip",&[("{ordinal}",super::livelihood::ordinal(&self.saved.world.telling,place)),("{of}",field.placings.len().to_string()),("{field}",field.title.to_lowercase())])),body,attrs:if gone {self.data("gone","true")} else {String::new()}}
     }
 }

@@ -14,7 +14,9 @@ use a2_content::runtime::{ChronicleName,FactName,ScaleName,SkillName};
 use a2_content::{IngredientNeed,ItemRarity,Made,Origin,RecipeDef};
 use a2_sim::state::ChronicleEvent;
 use super::codex::Term;
+use minijinja::Value;
 use super::sheets::{Ctx,Entry,Facts,Ref};
+use super::skeleton::Skeleton;
 use super::{escape,grouped,rarity_name,readable};
 use crate::storage::SavedRun;
 
@@ -22,7 +24,11 @@ use crate::storage::SavedRun;
 pub(super) const PER_FIELD:usize=3;
 pub(super) const PER_KIND:usize=2;
 /// The most events of a work's story its sheet lists.
-const STORY_LINES:usize=12;
+const STORY_LINES:usize=5;
+/// The most figures of the rule and the numbers a work came by that its sheet lists before it says how many more there are.
+const FIGURE_ROWS:usize=5;
+/// The most names a figure of a work lists on its line.
+const NAMES_LISTED:usize=5;
 
 /// Which of a history's notable things a list holds: what happened, or what was made.
 #[derive(Clone,Copy,PartialEq,Eq)]
@@ -49,6 +55,12 @@ impl WorkIndex {
 fn day_and_hour(time:SimTime)->String {format!("Day {}, {:02}:{:02}",time.day(),time.minute_of_day()/60,time.minute_of_day()%60)}
 pub(super) fn capital(text:&str)->String {let mut letters=text.chars();letters.next().map_or_else(String::new,|first|first.to_uppercase().chain(letters).collect())}
 pub(super) fn col(amount:impl Into<i64>)->String {format!("{} col",grouped(u64::try_from(amount.into().max(0)).expect("nonnegative")))}
+/// An amount of col as a figure that carries the color money has wherever a sheet says it.
+pub(super) fn money(amount:impl Into<i64>)->String {format!("<span class=\"money\">{}</span>",col(amount))}
+/// One row of a section whose short muted detail (a day, a span of days) stands at its right edge. `told` and `detail` are markup.
+pub(super) fn detail_row(told:&str,detail:&str)->String {format!("<div class=\"row\"><span>{told}</span><span class=\"detail\">{detail}</span></div>")}
+/// What closes a short list that has more behind it: a line that says how many, where there is nothing to open.
+pub(super) fn more_line(said:&str)->String {format!("<span class=\"left-out\">{}</span>",escape(said))}
 /// The words a fragment of markup is read as, with its tags taken away.
 fn spoken(markup:&str)->String {
     let mut out=String::new();let mut in_tag=false;
@@ -262,6 +274,12 @@ impl<'a> Ctx<'a> {
     }
 
     /// Chips for the notable works among some evidence, after the fights' own.
+    /// A run of names as one line: the first few, then how many more there were, so a household of thirty is a line and not a wall.
+    fn names_listed(&self,names:Vec<String>)->String {
+        let rest=names.len().saturating_sub(NAMES_LISTED);
+        let shown=names.into_iter().take(NAMES_LISTED).collect::<Vec<_>>().join(" · ");
+        if rest>0 {format!("{shown} · {}",escape(&self.say_counted("sheet-more-unlisted",rest,&[])))} else {shown}
+    }
     pub(super) fn work_chips(&self,evidence:&[EventId])->String {self.work_chips_new(evidence,&mut BTreeSet::new())}
     /// Chips for the notable works among some evidence that `shown` does not hold yet; they are held after.
     pub(super) fn work_chips_new(&self,evidence:&[EventId],shown:&mut BTreeSet<EventId>)->String {
@@ -301,19 +319,29 @@ impl<'a> Ctx<'a> {
         let saved=self.saved;let work=self.work(id).clone();let event=self.chronicled(id);
         let title=self.work_label(id);let rarity=self.rarity(&work);
         let told=a2_analysis::history::sentence(&saved.world,event,&[]).replace(" ()","");
-        let mut facts=Facts::default();
-        if !event.actors.is_empty() {facts=facts.add("Who",event.actors.iter().map(|actor|self.mention(Ref::Player(*actor))).collect::<Vec<_>>().join(" · "));}
-        facts=facts.add("Where",self.mention(Ref::Location(event.location))).add("When",day_and_hour(event.time)).add("How rare",capital(&rarity));
+        let lede=self.told_event(event);
+        // The opening line says who and where with their links; the strip says them only where it did not.
+        let in_lede=|target:Ref|lede.contains(&format!("data-ref=\"{}\"",target.key()));
+        let mut sheet=Skeleton::new(&lede);
+        let unsaid:Vec<String>=event.actors.iter().filter(|actor|!in_lede(Ref::Player(**actor))).map(|actor|self.mention(Ref::Player(*actor))).collect();
+        if !unsaid.is_empty() {sheet=sheet.highlight("Who",unsaid.join(" · "));}
+        if !in_lede(Ref::Location(event.location)) {sheet=sheet.highlight("Where",self.mention(Ref::Location(event.location)));}
+        sheet=sheet.highlight("When",day_and_hour(event.time)).highlight("How rare",capital(&rarity));
+        // What it was by, as rows: the figure at the left and what it is of at the right, the first few and then how many more.
         let mut figures=self.figures(&work,event);
         if let Some(commitment)=event.commitment.and_then(|id|saved.world.standing.commitments.get(id.index())) {figures=self.terms(figures,commitment);}
-        let mut body=super::sheets::Blocks::default().lede(self.told_event(event)).facts(facts,"").facts(figures,"wide");
+        let figures=figures.rows();
+        let said=|value:&Value,name:&str|value.get_attr(name).map_or_else(|_|String::new(),|held|held.to_string());
+        let mut rows:String=figures.iter().take(FIGURE_ROWS).map(|row|detail_row(&said(row,"value"),&said(row,"label"))).collect();
+        if figures.len()>FIGURE_ROWS {rows.push_str(&more_line(&self.say_counted("sheet-more-unlisted",figures.len()-FIGURE_ROWS,&[])));}
+        sheet=sheet.section("figures","Figures",None,rows);
         if !work.story.is_empty() {
             // What happened to a thing is told as the thing's own story tells it.
-            let mut rest:Vec<(String,String)>=work.story.iter().take(STORY_LINES).map(|part|{let part=self.chronicled(*part);(format!("Day {}",part.time.day()),part.item.and_then(|item|self.thing_step(item,part.id)).unwrap_or_else(||self.told_event(part)))}).collect();
-            if work.story.len()>STORY_LINES {rest.push((String::new(),self.say_plain("work-row-and-more-of-the-same",&[("{STORY_LINES}",(work.story.len()-STORY_LINES).to_string())])));}
-            body=body.heading("The rest of it").story(rest);
+            let mut rest:String=work.story.iter().take(STORY_LINES).map(|part|{let part=self.chronicled(*part);detail_row(&part.item.and_then(|item|self.thing_step(item,part.id)).unwrap_or_else(||self.told_event(part)),&format!("Day\u{a0}{}",part.time.day()))}).collect();
+            if work.story.len()>STORY_LINES {rest.push_str(&more_line(&self.say_plain("work-row-and-more-of-the-same",&[("{STORY_LINES}",(work.story.len()-STORY_LINES).to_string())])));}
+            sheet=sheet.section("story","The rest of it",None,rest);
         }
-        let body=body.html(self.assets);
+        let body=sheet.html(self.assets);
         Entry {kind:"work",eyebrow:format!("{} · {}",if work.is_tangible() {"Notable work"} else {"Notable event"},work.field.title().to_lowercase()),title,tip:format!("Day {} · {told} · {}",event.time.day(),capital(&rarity)),body,attrs:format!("{}{}",self.data("field",work.field.name()),self.work_valence_attr(id))}
     }
 
@@ -455,12 +483,12 @@ impl<'a> Ctx<'a> {
                 let terms=match (dwelling.rent_weekly,dwelling.price) {(Some(rent),_)=>self.say_plain("works-terms-rent",&[("{col}",col(rent))]),(None,Some(price))=>self.say_plain("works-terms-price",&[("{col}",col(price))]),(None,None)=>self.say_plain("works-goods-nothing",&[])};
                 facts=facts.add("The place",self.say_counted("works-place",dwelling.beds,&[("{name}",escape(&dwelling.name)),("{rung}",readable(dwelling.rung.name())),("{terms}",terms),("{comfort}",dwelling.comfort.to_string())]));
                 let state=&world.dwellings[dwelling.id.index()];
-                facts=facts.add(self.say_plain("work-row-living-there",&[("{when}",(self.moment.when(&self.saved.world.telling)).to_string())]),if state.tenants.is_empty() {self.say_plain("expedition-nobody",&[])} else {state.tenants.iter().map(|tenant|self.mention(Ref::Player(*tenant))).collect::<Vec<_>>().join(" · ")});
+                facts=facts.add(self.say_plain("work-row-living-there",&[("{when}",(self.moment.when(&self.saved.world.telling)).to_string())]),if state.tenants.is_empty() {self.say_plain("expedition-nobody",&[])} else {self.names_listed(state.tenants.iter().map(|tenant|self.mention(Ref::Player(*tenant))).collect())});
                 if matches!(work.kind,N::RentMissed|N::Evicted) {
                     facts=facts.add("Rent",self.say_plain("works-rent",&[("{ordinal}",ordinal(&self.saved.world.telling,rules.evict_after))]));
                 }
                 if work.kind==N::EstateSale {facts=facts.add("The sale",self.say_counted("works-estate-sale",rules.estate_days,&[("{share}",percent(i64::from(rules.estate_markdown)))]));}
-                if work.kind==N::StoreEmptied&&event.actors.len()>1 {facts=facts.add("Whose it was",event.actors[1..].iter().map(|robbed|self.mention(Ref::Player(*robbed))).collect::<Vec<_>>().join(" · "));}
+                if work.kind==N::StoreEmptied&&event.actors.len()>1 {facts=facts.add("Whose it was",self.names_listed(event.actors[1..].iter().map(|robbed|self.mention(Ref::Player(*robbed))).collect()));}
             },
             N::NerveBroken=>{
                 let Some(broken)=&content.leisure.broken else {return facts;};
