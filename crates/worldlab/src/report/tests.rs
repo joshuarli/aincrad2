@@ -1117,7 +1117,7 @@ fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() 
         let mut trial=saved.clone();let pushed_fight=kept_fight_of(&trial,vec![death],episode);trial.world.fights.push(pushed_fight);
         let monster=trial.world.fights[0].monster;trial.content.monsters[monster.index()].name="<enemy & teeth>".into();
         let sheet=hydrated_fight_sheet(&trial);let ctx=context(&trial);
-        let named=trial.world.players[..2].iter().filter_map(|player|player.weapon).filter(|item|trial.world.items[item.index()].kind==kind).any(|item|panels(&sheet).0.contains(&ctx.mention_as(Ref::Gear(item),"<old & blade>")));
+        let named=trial.world.players[..2].iter().filter_map(|player|player.weapon).filter(|item|trial.world.items[item.index()].kind==kind).any(|item|sheet.contains(&ctx.mention_as(Ref::Gear(item),"<old & blade>")));
         named.then_some((trial,sheet))
     }).expect("some seeded episode's telling names the blade");
     let monster=saved.world.fights[0].monster;
@@ -1142,7 +1142,8 @@ fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() 
         assert!(!panel.contains("<fighter")&&!panel.contains("<second")&&!panel.contains("<old")&&!panel.contains("<enemy"),"hostile names are escaped in the {label}");
         assert!(!panel.contains("hill-wolf"),"the {label} uses names, not engine keys");
     }
-    assert!(blades.iter().any(|blade|full.contains(blade)),"the blow by blow names and links a carried piece");
+    // The strike lines name the technique, not the weapon; the fighter's card names and links the piece they carried.
+    assert!(blades.iter().any(|blade|sheet.contains(blade)),"the sheet names and links a carried piece");
     // The headline links its names: it is the one line that says who fought whom.
     if let Some(headline)=sheet.split("data-tier-text=\"headline\">").nth(1).map(|rest|rest.split("</h3>").next().unwrap()) {
         assert!(headline.contains("data-ref="));

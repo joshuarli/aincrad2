@@ -402,12 +402,13 @@ pub(super) fn rounds(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Li
     let in_round = round_of;
     // The first moments of a fight are the lede's: who saw whom first and who moved first.
     let frame = |lead: Option<usize>| lead.is_some_and(|lead| matches!(events[lead].kind, EventKind::BattleStarted | EventKind::BattleEnded { .. } | EventKind::Opening { .. } | EventKind::FirstMove { .. }));
-    // What the plain narration tells, and what the frame covers: an interpretation of only those is told twice.
+    // What the frame covers (who saw whom first): an interpretation of it is the lede's too.
     let mut said_plain: HashSet<usize> = HashSet::new();
     for sentence in full.sentences.iter().filter(|sentence| sentence.storylet.is_none() && !only_gauges(source, sentence)) {
         let lead = sentence.evidence.first().and_then(|id| source.index_of(*id));
         let has_attack = sentence.evidence.iter().filter_map(|id| source.index_of(*id)).any(|index| matches!(events[index].kind, EventKind::AttackResolved { .. }));
-        if has_attack || (!frame(lead) && lead.is_some_and(|lead| told[lead])) { continue; }
+        // Only the frame's own events are covered: a plain beat is not a reason to drop what the lord's coming means.
+        if has_attack || !frame(lead) { continue; }
         said_plain.extend(sentence.evidence.iter().filter_map(|id| source.index_of(*id)));
     }
     for sentence in &full.sentences {
