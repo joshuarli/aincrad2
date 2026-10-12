@@ -265,8 +265,8 @@ impl<'a> Ctx<'a> {
     pub(super) fn work_chips(&self,evidence:&[EventId])->String {self.work_chips_new(evidence,&mut BTreeSet::new())}
     /// Chips for the notable works among some evidence that `shown` does not hold yet; they are held after.
     pub(super) fn work_chips_new(&self,evidence:&[EventId],shown:&mut BTreeSet<EventId>)->String {
-        let chips:String=evidence.iter().filter(|event|self.works.of(**event).is_some()&&shown.insert(**event)).map(|event|self.mention(Ref::Work(*event))).collect();
-        if chips.is_empty() {String::new()} else {self.fight_chips(chips)}
+        let chips:Vec<_>=evidence.iter().filter(|event|self.works.of(**event).is_some()&&shown.insert(**event)).map(|event|self.mention(Ref::Work(*event))).collect();
+        if chips.is_empty() {String::new()} else {self.fight_chips(chips.join(" "))}
     }
     /// The notable things of a shelf someone is first in, in the order they happened.
     pub(super) fn works_of(&self,player:PlayerId,shelf:Shelf)->Vec<EventId> {

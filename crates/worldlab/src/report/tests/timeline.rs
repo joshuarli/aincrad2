@@ -237,6 +237,32 @@ fn a_lifeline_shows_what_a_life_held_and_the_courses_of_stress_karma_and_fame_wi
     assert!(script.contains("const REVEAL = '[data-reveal]'")&&!script.contains("data-told"));
 }
 
+/// Fame goes on changing in other people's minds after a death, and karma goes on settling in the record, but a life
+/// ends on the day it ended: its fame lane stops there and its sheet states the karma its chart ends on.
+#[test]
+fn a_dead_persons_fame_lane_and_karma_figure_are_those_of_the_day_they_died() {
+    use a2_sim::state::FameDay;
+    let series:Vec<FameDay>=(0..=90).map(|day|FameDay {day,fame:day*10}).collect();
+    let until=super::super::renown::fame_until(&series,SimTime(71*1440+300));
+    assert_eq!((until.first().map(|sample|sample.day),until.last().map(|sample|sample.day)),(Some(0),Some(71)),"the lane runs to the day of the death, not the end of the run");
+    assert_eq!(super::super::renown::fame_until(&series,SimTime(90*1440)).len(),series.len(),"a life that has not ended runs to the present");
+
+    let mut saved=fixture();
+    saved.world.time=SimTime(40*1440);
+    let id=PlayerId(0);
+    let minute=10*1440;
+    let death=event(&mut saved,"death",vec![id],minute);
+    let player=&mut saved.world.players[id.index()];
+    player.life=Life::Dead {at:SimTime(minute),event:death};
+    // Settled on from the death to the end of the run, in the record, though the chart stops at the death.
+    player.renown.karma=7;
+    let ctx=context(&saved);
+    let course=ctx.karma_course(id,SimTime(minute));
+    let figure=ctx.karma_figure(id).expect("karma short of the limit has a figure");
+    assert!(figure.contains(&format!("{:+}",course.last().unwrap().1)),"the figure is the karma at the death: {figure}");
+    assert!(!figure.contains("+7"),"not the karma the record settled to afterwards: {figure}");
+}
+
 #[test]
 fn a_month_in_one_town_and_a_level_that_stopped_are_said_in_figures() {
     let mut saved=fixture();

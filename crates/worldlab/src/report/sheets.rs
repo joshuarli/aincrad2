@@ -741,12 +741,12 @@ impl<'a> Ctx<'a> {
     /// The same, leaving out the fights `skip` says another chip already stands for; those are not counted as shown.
     pub(super) fn fights_except(&self,evidence:&[EventId],shown:&mut BTreeSet<usize>,skip:impl Fn(FightId)->bool)->String {
         // A kept fight this tab gives no sheet has nothing to open, so it is not offered.
-        let chips:String=self.battles.fights(evidence).into_iter()
+        let chips=self.battles.fights(evidence).into_iter()
             .filter(|index|!matches!(self.battles.targets[*index],Ref::Fight(id) if skip(id)))
             .filter(|index|shown.insert(*index))
             .filter(|index|matches!(self.battles.targets[*index],Ref::Fight(id) if self.fight_budget().granted.contains(&id)))
-            .map(|index|self.mention(self.battles.targets[index])).collect();
-        if chips.is_empty() {String::new()} else {self.fight_chips(chips)}
+            .map(|index|self.mention(self.battles.targets[index])).collect::<Vec<_>>();
+        if chips.is_empty() {String::new()} else {self.fight_chips(chips.join(" "))}
     }
     /// Every entry reachable from what was mentioned so far, by key. Writing an entry
     /// mentions what its sheet links to, so the queue runs until nothing new is named.

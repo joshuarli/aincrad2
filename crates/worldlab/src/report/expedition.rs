@@ -98,7 +98,7 @@ impl<'a> Ctx<'a> {
     }
     pub(super) fn outing_chips(&self,offered:&[ExpeditionId])->String {
         if offered.is_empty() {return String::new();}
-        self.fight_chips(offered.iter().map(|id|self.mention(Ref::Expedition(*id))).collect::<String>())
+        self.fight_chips(offered.iter().map(|id|self.mention(Ref::Expedition(*id))).collect::<Vec<_>>().join(" "))
     }
     /// The told expeditions someone went on, in the order they set out: the ones whose logs
     /// were kept, and every raid, for a life story to tell among its other lines.
