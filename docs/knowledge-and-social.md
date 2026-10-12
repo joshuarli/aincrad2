@@ -114,6 +114,17 @@ delivery receipts, up to four supporting roots and a repetition count. The audit
 is for analysis and never projected. How a `monster-technique` belief enters and leaves a fight
 is in [BATTLE.md §9](BATTLE.md#9-the-world-boundary).
 
+A belief also remembers the chronicle event that taught it (`learned_event`), which like `origin`
+is the simulation's bookkeeping and never reaches a controller. For a `track` kind it is the
+`fact-learned` event that recorded a delivery of the value held. For any other kind it is the
+first event the delivery was given: the talk a Tell was part of, the tavern session, the reading,
+the deed witnessed. Plain perception records no event and leaves it empty. Hearing or seeing
+again the value already held leaves the first learning standing; a delivery that loses to what
+is held changes nothing here, even when the doubt is recorded. A sale, a guild order, a quest's
+teaching and a muster's briefing give their deliveries no event, so an untracked belief that
+came by one of them names none. What a guide's page holds is its author's belief without it.
+[STORY.md §3.2](STORY.md#32-cause-is-a-recorded-relation) says what cites it.
+
 - **Delivery is idempotent:** a same-value delivery matching one of the last five receipts changes nothing.
 - **Copies are not corroboration:** a delivery whose root the holder knows, or that arrives once
   five roots are held, is a repetition and confidence becomes the stronger of the two. A copied
@@ -303,6 +314,12 @@ second- and third-hand facts arrive at low confidence (where someone was last se
 belief and cannot be told false, but is as old as its time says). **Lies**: an explicit Tell
 with a value other than the one held, for a kind that allows it, discovered only as
 contradiction. worldlab can trace a wrong belief to the player it started with.
+
+A Tell records its `conversation` before anything it carries is taken in, and each thing heard
+in it is learned at that conversation. A `lie` is recorded once per false assertion, before the
+conversation, which names each as a cause; the lie is known to its teller alone, so what its
+hearer learned names the conversation and never the lie. One Tell therefore holds at most eight
+false assertions (the direct-cause limit); a ninth is refused as `invalid-params`.
 
 ## 7. Relationships
 

@@ -685,3 +685,15 @@ Owner decision, 2026-10-10. A battle log sentence for a blow says its damage in 
 the pills beside it may repeat the figure but do not replace it. The rest of the gauge arithmetic stays in the
 pills and calculation sheets. Reason: a log read as prose should not need a table to say how hard a blow landed.
 Rule 15 of `docs/STORY-STYLE.md` carries the wording rule.
+
+### D92 — A belief remembers the event that taught it
+Deep-simulation campaign, 2026-10-12. `Belief` gains `learned_event: Option<EventId>`: the `fact-learned` event of
+a tracked kind, otherwise the first event its delivery was given, nothing for plain perception. It is saved state
+(`SAVE_FORMAT` 71, 188 B per belief from 180) and, like `origin`, never projected to a controller. So that a thing
+heard in a Tell has an event its hearer knows of, the `conversation` is now recorded before the tellings and is
+`caused`: it names each `lie` told in it, and what the hearer learns names the conversation, never the lie (a
+lie is known only to its teller, and a hearer's journal shows the events their own records cite). One Tell holds
+at most eight false assertions, the direct-cause limit; more is `invalid-params`. Reason: a decision that rests on
+a belief could not say where the belief came from, so a lie and the harm it did were two unconnected records.
+*Revisit:* if sales, guild orders, quest teachings or muster briefings should give their deliveries an event too;
+today an untracked belief from one of them names none.

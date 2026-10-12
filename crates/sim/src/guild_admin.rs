@@ -155,7 +155,7 @@ impl World {
             // Reading one's own contribution supplies no new interpersonal evidence.
             if source==who {continue;}
             let mut evidence=belief.evidence.clone();evidence.received=Some(a2_protocol::EvidenceId {actor:source,at:belief.learned});
-            self.learn(who,Belief {origin:None,evidence,key:FactKey::from(&belief.fact),value:belief.value,confidence:a2_base::Permille::new(i32::from(belief.confidence.get())+extra),source:Source::Told(source),learned:self.time,hops:belief.hops.saturating_add(1),contested:false});
+            self.learn(who,Belief {learned_event:None,origin:None,evidence,key:FactKey::from(&belief.fact),value:belief.value,confidence:a2_base::Permille::new(i32::from(belief.confidence.get())+extra),source:Source::Told(source),learned:self.time,hops:belief.hops.saturating_add(1),contested:false});
         }
         self.players[who.index()].group.as_mut().expect("pool member").knowledge_day=self.time.day();
         self.guild_event(who,group,7,None,i32::try_from(self.groups[group.index()].guild.pool.len()).expect("bounded pool"));Ok(())
@@ -327,7 +327,7 @@ impl crate::World {
             let old=self.knowledge_of(holder,&key);let units=old.as_ref().map_or(0,|belief|belief.evidence.observed_remainder).checked_add(increment).expect("observed guild units fit");
             let value=old.map_or(0,|belief|belief.value.max(0)).checked_add(i32::try_from(a2_base::fixed::mul_div(i64::from(units),1,i64::from(every))).expect("observed guild increment fits")).expect("known guild deeds fit");
             let mut evidence=a2_protocol::EvidenceStatus::default();evidence.observed_remainder=units%u32::from(every);
-            self.learn_with_causes(holder,Belief {origin:None,evidence,key,value,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}}
+            self.learn_with_causes(holder,Belief {learned_event:None,origin:None,evidence,key,value,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}}
     }
     pub(crate) fn guild_travel_fatigue(&mut self,who:PlayerId,minutes:u32,companions:&[PlayerId]) {
         let mut pace=i64::from(self.content.tuning.travel_fatigue);
@@ -475,7 +475,7 @@ impl crate::World {
         let key=FactKey {kind,a:group.0,b:other.0};
         for witness in audience {
             if self.players[witness.index()].is_alive() {
-                self.learn_with_causes(witness,Belief {origin:None,evidence:Default::default(),key,value:1,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
+                self.learn_with_causes(witness,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:1,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
             }
         }
     }

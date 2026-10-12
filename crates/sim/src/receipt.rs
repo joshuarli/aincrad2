@@ -132,6 +132,9 @@ a2_content::native_chronicles!(define_receipts);
 /// The agreement an act carried out, as the reason it was done.
 pub(crate) fn promise_reason(commitment:CommitmentId)->Reason {Reason {reference:ReasonRef::Commitment(commitment),weight:1000}}
 
+/// How many earlier events and promises one record may name as its direct causes.
+pub(crate) const MAX_DIRECT_CAUSES:usize=8;
+
 // The retained prefix preserves the first causal weight and leaves repeated
 // noncausal terms intact, without a separate set for these short reason lists.
 fn deduplicate_causal_reasons(reasons:&mut Vec<Reason>) {
@@ -287,7 +290,7 @@ impl World {
         let causal=reasons.iter().filter(|reason|matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_)));
         let count=causal.clone().count();
         assert!(schema.caused||count==0,"chronicle `{}` records causes without declaring `caused`",definition.name);
-        assert!(count<=8,"chronicle `{}` records more than eight direct causes",definition.name);
+        assert!(count<=MAX_DIRECT_CAUSES,"chronicle `{}` records more than eight direct causes",definition.name);
         let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));
         for reason in causal {
             match reason.reference {
@@ -388,8 +391,8 @@ mod tests {
     #[test]
     fn supplied_causes_require_permission_before_noncausal_entries_are_filtered() {
         let mut world=world();
-        let message=rejection(&mut world,Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},Vec::new(),vec![reason(ReasonRef::Trait(TraitId(0)),1)]);
-        assert_eq!(message,"chronicle `conversation` receives causes without declaring `caused`");
+        let message=rejection(&mut world,Receipt::Misinformed {learner:PlayerId(0),teller:PlayerId(1),what:FactKey {kind:FactKindId(0),a:0,b:0},confidence:1,actual:0},Vec::new(),vec![reason(ReasonRef::Trait(TraitId(0)),1)]);
+        assert_eq!(message,"chronicle `misinformed` receives causes without declaring `caused`");
     }
 
     #[test]

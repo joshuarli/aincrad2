@@ -372,7 +372,7 @@ impl World {
         let Some(kind)=self.content.runtime.fact(FactName::ZoneVenom) else {return;};
         for &id in party {
             if !self.players[id.index()].is_alive() {continue;}
-            self.learn(id,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(location.0),b:0},value:1,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+            self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(location.0),b:0},value:1,confidence:a2_base::Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
         }
     }
     /// Whether anything met in a place poisons: the truth the word about it is held to.

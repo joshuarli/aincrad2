@@ -88,7 +88,7 @@ impl World {
             if self.knows_water(&self.players[id.index()],water.id) {continue;}
             let chance=i32::from(content.angling.find_base)+i32::from(self.reach(id,SkillName::Searching).max(self.reach(id,SkillName::Fishing)));
             if !self.chance(DrawKind::HiddenWater,id,u64::from(id.0)<<32|u64::from(episode.0),SEARCH_DRAW|u64::from(water.id.0),Odds::roll(Permille::new(chance))).happened() {continue;}
-            self.learn(id,Belief {origin:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+            self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
             self.record(Receipt::HiddenWaterFound {finder:id,water:water.id},location);
         }
     }
@@ -192,7 +192,7 @@ impl World {
             let caught=&mut self.players[id.index()].larder.angling.caught;*caught=caught.checked_add(1).expect("a catch count fits");
         }
         if has_a_secret(line) && let Some(kind)=content.runtime.fact(FactName::FishRises) {
-            self.learn(id,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(water.0),b:u32::from(line.fish.0)},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+            self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(water.0),b:u32::from(line.fish.0)},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
         }
         if named {
             let tally=&mut self.waters[water.index()].tally;tally.landed=tally.landed.checked_add(1).expect("landings fit");

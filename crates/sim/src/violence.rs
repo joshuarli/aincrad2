@@ -243,7 +243,7 @@ impl World {
 
     fn teach_player_harm(&mut self,event:EventId,kind:FactName,victim:PlayerId,attacker:PlayerId,witnesses:&[PlayerId]) {
         let Some(kind)=self.content.runtime.fact(kind) else {return;};
-        for &witness in witnesses {if self.players[witness.index()].is_alive() {self.learn_with_causes(witness,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:victim.0,b:attacker.0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}}
+        for &witness in witnesses {if self.players[witness.index()].is_alive() {self.learn_with_causes(witness,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:victim.0,b:attacker.0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}}
     }
 
     pub(crate) fn harm_strain(&mut self,person:PlayerId,amount:u16,event:EventId) {
@@ -280,7 +280,7 @@ impl World {
         if floor!=0&&witnesses.iter().any(|witness|*witness!=winner&&self.players[witness.index()].is_alive()) {let floors=&mut self.players[winner.index()].renown.named_floors;if let Err(at)=floors.binary_search(&floor) {floors.insert(at,floor);}}
         let key=FactKey {kind,a:winner.0,b:u32::from(deed.0)};
         self.witness_guild_deed_to(event,winner,deed,u32::try_from(size).expect("duel worth is nonnegative"),witnesses);
-        for &witness in witnesses {if self.players[witness.index()].is_alive() {self.learn_with_causes(witness,Belief {origin:None,evidence:Default::default(),key,value:count,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}}
+        for &witness in witnesses {if self.players[witness.index()].is_alive() {self.learn_with_causes(witness,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:count,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}}
     }
 
     pub(crate) fn violence_holds_stress(&self,person:PlayerId)->bool {self.violence.guilt.binary_search(&person).is_ok()}

@@ -359,6 +359,7 @@ chronicle "conversation" {
     significance 400
     actor "speaker"
     actor "partner"
+    caused
 }
 
 chronicle "fact-sold" {

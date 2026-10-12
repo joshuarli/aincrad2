@@ -75,6 +75,17 @@ fn another_persons_purse_is_unknown_to_a_bystander() {
     assert_blind(town_world(),PlayerId(2),3,|world|world.players[5].wallet+=500);
 }
 
+/// The event a belief was learned at is the simulation's bookkeeping: a person holds the belief, not the record.
+#[test]
+fn the_event_a_belief_was_learned_at_is_unknown_to_its_holder() {
+    let mut world=town_world();let holder=PlayerId(2);
+    let kind=world.content.runtime.fact(a2_content::runtime::FactName::Reputation).unwrap();
+    let talk=world.record(crate::receipt::Receipt::Conversation {speaker:PlayerId(0),partner:holder},world.players[holder.index()].body.location);
+    world.learn_with_causes(holder,crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::FactKey {kind,a:5,b:0},value:300,confidence:a2_base::Permille::new(800),source:crate::Source::Told(PlayerId(0)),hops:1,learned:world.time,contested:false},&[talk]);
+    assert!(world.players[holder.index()].beliefs.iter().any(|belief|belief.learned_event.is_some()),"the belief is held with its learning");
+    assert_blind(world,holder,3,|world|for belief in &mut world.players[2].beliefs {belief.learned_event=None;});
+}
+
 /// The helper itself must be able to fail: the observer's own purse is known to them.
 #[test]
 #[should_panic(expected = "the owned observation moved")]

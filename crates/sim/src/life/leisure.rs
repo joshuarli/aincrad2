@@ -597,7 +597,7 @@ impl World {
     pub(crate) fn explore_leisure(&mut self,player:PlayerId,location:LocationId,_episode:EpisodeId) {
         let Some(kind)=self.content.runtime.fact(FactName::Vista) else {return;};
         if !self.content.vistas.iter().any(|vista|vista.location==location)||self.knows_vista(&self.players[player.index()],location) {return;}
-        self.learn(player,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(location.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+        self.learn(player,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(location.0),b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
         self.record(Receipt::VistaFound {finder:player},location);
     }
 

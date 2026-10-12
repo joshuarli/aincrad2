@@ -1182,7 +1182,7 @@ mod tests {
         world.players[0].beliefs.reserve_exact(capacity + 10);
         let reserved = state_allocation_bound(&world);
         assert_eq!(reserved - before, u64::try_from(world.players[0].beliefs.capacity() - capacity).unwrap() * u64::try_from(std::mem::size_of::<Belief>()).unwrap());
-        world.players[0].beliefs.push(Belief {origin:None,evidence:Default::default(), key: FactKey {kind:FactKindId(0),a:0,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false });
+        world.players[0].beliefs.push(Belief {learned_event:None,origin:None,evidence:Default::default(), key: FactKey {kind:FactKindId(0),a:0,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false });
         assert_eq!(state_allocation_bound(&world), reserved);
         let before = state_allocation_bound(&world);
         let capacity = world.players[0].rewarded_discoveries.capacity();
@@ -1364,6 +1364,8 @@ mod tests {
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(16*size_of::<LedgerLine>()+6*size_of::<MarkGrade>()).unwrap());
         eprintln!("campaign sizes: belief={} evidence={} loss={} relationship={} player={} course={} nerve={} mark={}",size_of::<crate::Belief>(),size_of::<a2_protocol::EvidenceStatus>(),size_of::<a2_protocol::LossStatus>(),size_of::<crate::state::Relationship>(),size_of::<Player>(),size_of::<Course>(),size_of::<crate::life::leisure::Nerve>(),size_of::<MarkGrade>());
         assert_eq!((size_of::<Course>(),size_of::<crate::life::leisure::Nerve>(),size_of::<LedgerLine>(),size_of::<MarkGrade>(),size_of::<crate::expedition::MemberNerve>(),size_of::<crate::expedition::NerveStage>()),(192,344,12,28,16,12));
+        // A belief is the largest thing a person holds many of: its evidence, and the event that taught it.
+        assert_eq!((size_of::<crate::Belief>(),size_of::<a2_protocol::EvidenceStatus>(),size_of::<Option<EventId>>()),(188,136,8));
     }
 
     #[test]

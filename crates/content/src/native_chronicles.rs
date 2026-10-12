@@ -755,7 +755,7 @@ macro_rules! native_chronicles {
                 patient: PlayerId => actor("patient", Person, false, 0),
                 stress_eased: i32 => value("stress-eased", Number, false, 0),
             }
-            Conversation("conversation", false, None) {
+            Conversation("conversation", true, None) {
                 speaker: PlayerId => actor("speaker", Person, false, 0),
                 partner: PlayerId => actor("partner", Person, false, 0),
             }

@@ -84,7 +84,7 @@ impl World {
         let at = self.players[diner.index()].body.location;
         self.record(Receipt::SignatureMeal { cook, diner, dish_kind: dish }, at);
         let Some(kind) = self.content.runtime.fact(FactName::SignatureDish) else { return; };
-        self.learn(diner, Belief { origin: None, evidence: Default::default(), key: FactKey { kind, a: cook.0, b: 0 }, value: i32::from(dish.0), confidence: Permille::ONE, source: Source::Observed, hops: 0, learned: self.time, contested: false });
+        self.learn(diner, Belief { learned_event: None, origin: None, evidence: Default::default(), key: FactKey { kind, a: cook.0, b: 0 }, value: i32::from(dish.0), confidence: Permille::ONE, source: Source::Observed, hops: 0, learned: self.time, contested: false });
     }
 
     /// Praise is kept for at most [`MAX_PRAISED`] cooked dishes, ascending, each praised at

@@ -341,7 +341,7 @@ impl World {
                 // independent evidence would.
                 match self.players[id.index()].beliefs.iter_mut().find(|belief|belief.key==key&&belief.value==1) {
                     Some(held)=>if confidence>held.confidence {held.confidence=confidence;held.source=Source::Observed;held.hops=0;held.learned=self.time;},
-                    None=>self.learn(id,Belief {origin:None,evidence:Default::default(),key,value:1,confidence,source:Source::Observed,hops:0,learned:self.time,contested:false}),
+                    None=>self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:1,confidence,source:Source::Observed,hops:0,learned:self.time,contested:false}),
                 }
             }
         }
@@ -1076,7 +1076,7 @@ pub(crate) mod tests {
         for name in ["nerve-strained","nerve-eased","level-reached","held","broke"] {content.chronicle_kinds.push(ChronicleKindDef {id:ChronicleKindId(u16::try_from(content.chronicle_kinds.len()).unwrap()),name:name.into(),significance:1,magnitude_curve:None,schema:crate::tests::shipped_schema(name),consequences:crate::tests::shipped_consequences(name)});}
         content.facts.push(FactKindDef {id:FactKindId(0),name:"remembered-place".into(),args:vec![FactType::Location],value:FactType::Bool,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:false,floor:0,cap:32});content.resolve_runtime().unwrap();
         world.players[0].body.hp=10;
-        world.players[0].beliefs=(0..8).map(|a|Belief {origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(0),a,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}).collect();
+        world.players[0].beliefs=(0..8).map(|a|Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(0),a,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false}).collect();
         world.combat(&[PlayerId(0)],LocationId(0),SENTINEL,3,EpisodeId(0),0,None);
         assert!(!world.players[0].is_alive());assert!(world.players[0].nerve.stress>0);
         assert_eq!(world.belief_limit(PlayerId(0)),8);

@@ -334,7 +334,7 @@ mod tests {
         let player=PlayerId(0);world.players[0].map=a2_sim::map::Map::default();world.players[0].beliefs.clear();world.locations[place.index()].discovered=true;
         assert!(!knows_place(&world,player,place),"global discovery does not give an actor knowledge");
         let kind=world.content.runtime.fact(FactName::LocationExists).unwrap();let threshold=world.content.tuning.assumption_confidence;
-        world.players[0].beliefs.push(a2_sim::Belief {origin:None,evidence:Default::default(),key:a2_sim::FactKey {kind,a:u32::from(place.0),b:0},value:1,
+        world.players[0].beliefs.push(a2_sim::Belief {learned_event:None,origin:None,evidence:Default::default(),key:a2_sim::FactKey {kind,a:u32::from(place.0),b:0},value:1,
             confidence:a2_base::Permille::new(i32::from(threshold)-1),source:a2_sim::Source::Told(PlayerId(1)),hops:1,learned:world.time,contested:false});
         assert!(!knows_place(&world,player,place));
         world.players[0].beliefs[0].confidence=a2_base::Permille::new(i32::from(threshold));assert!(knows_place(&world,player,place));
