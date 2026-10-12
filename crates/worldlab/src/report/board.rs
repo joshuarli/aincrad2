@@ -14,7 +14,8 @@ use super::{grouped,kind,Tab};
 pub(super) fn fighting(saved:&crate::storage::SavedRun,standings:&super::Standings)->Option<Field> {
     {
         let mut wins=vec![0u64;saved.world.players.len()];
-        for event in saved.world.chronicle.iter().filter(|event|kind(saved,event)=="hunt") {for actor in &event.actors {wins[actor.index()]+=1;}}
+        let hunts=super::kinds_named(saved,"hunt");
+        for event in saved.world.chronicle.iter().filter(|event|hunts.contains(&event.kind)) {for actor in &event.actors {wins[actor.index()]+=1;}}
         let entries=saved.world.players.iter().filter_map(|player|{
             let (xp,won)=(standings.players[player.id.index()].xp,wins[player.id.index()]);
             if xp==0&&won==0 {return None;}

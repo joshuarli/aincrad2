@@ -153,7 +153,10 @@ pub(super) fn label(ctx:&Ctx,fight:&FightRecord)->&'static str {
 impl Ctx<'_> {
     /// Every death the chronicle holds, in order.
     pub(super) fn death_events(&self)->&[a2_base::ids::EventId] {
-        self.death_events.get_or_init(||self.saved.world.chronicle.iter().filter(|event|kind(self.saved,event)=="death").map(|event|event.id).collect())
+        self.death_events.get_or_init(||{
+            let deaths=super::kinds_named(self.saved,"death");
+            self.saved.world.chronicle.iter().filter(|event|deaths.contains(&event.kind)).map(|event|event.id).collect()
+        })
     }
 }
 pub(super) fn result_name(result:FightResult)->(&'static str,&'static str) {

@@ -68,7 +68,8 @@ impl<'a> Ctx<'a> {
         self.assets.render("fight-summary.html",context! {
             headline=>html(headline),
             // Hunting that ran on after the win is said once, with the headline.
-            retreated=>fight.result==FightResult::Won&&saved.world.chronicle.iter().any(|event|fight.events.contains(&event.id)&&kind(saved,event)=="retreated"),
+            // The events a fight left name it, and are read by their place in the chronicle and not by reading the chronicle through.
+            retreated=>fight.result==FightResult::Won&&fight.events.iter().any(|id|saved.world.chronicle.get(id.index()).is_some_and(|event|event.id==*id&&kind(saved,event)=="retreated")),
             words=>context! {vitality_lower=>word(vitality.into(),"vitality")},
             unsettled=>rows.iter().any(|row|!row.settled),
         })

@@ -230,7 +230,12 @@ fn rarity_name(rarity:a2_content::ItemRarity)->&'static str {
 }
 fn kind<'a>(saved:&'a SavedRun,event:&ChronicleEvent)->&'a str {&saved.content.chronicle_kinds[event.kind.index()].name}
 fn events<'a>(saved:&'a SavedRun,name:&str)->Vec<&'a ChronicleEvent> {
-    saved.world.chronicle.iter().filter(|event|kind(saved,event)==name).collect()
+    let named=kinds_named(saved,name);
+    saved.world.chronicle.iter().filter(|event|named.contains(&event.kind)).collect()
+}
+/// The kinds of chronicle event the pack calls `name`, which a pass over the chronicle compares by number and not by their words.
+fn kinds_named(saved:&SavedRun,name:&str)->Vec<a2_base::ids::ChronicleKindId> {
+    saved.content.chronicle_kinds.iter().filter(|known|known.name==name).map(|known|known.id).collect()
 }
 /// Told words as a chapter writes them: what they name as the tokens `rich` makes links of.
 fn tokens(told:&Told)->String {
