@@ -447,15 +447,15 @@ impl World {
         let mut thefts=Vec::new();
         for &other in attended {if other==id||!self.players[other.index()].is_alive() {continue;}
             // A purse is never listed: nobody can see what another person carries, and how much to reach for is the thief's own reckoning.
-            if let Some(item)=self.players[other.index()].weapon {thefts.push(TheftChoice {target:TheftTarget::Person(other),goods:Bundle {goods:vec![Good::Item {item}]}});}
+            if let Some(item)=self.players[other.index()].weapon {thefts.push(TheftChoice {target:TheftTarget::Person(other),good:Good::Item {item}});}
         }
         for (raw,home) in self.dwellings.iter().enumerate() {
             let definition=&self.content.dwellings[raw];if definition.location!=at {continue;}
             let open=self.content.household.tenure(definition.rung).is_some_and(|tenure|tenure.entry==a2_content::Entry::Open);
             if !home.tenants.contains(&id)&&!open {continue;}
-            for lot in &home.store {if lot.by!=id {thefts.push(TheftChoice {target:TheftTarget::Home(DwellingId(u16::try_from(raw).expect("dwellings fit"))),goods:Bundle {goods:vec![lot.good.clone()]}});}}
+            for lot in &home.store {if lot.by!=id {thefts.push(TheftChoice {target:TheftTarget::Home(DwellingId(u16::try_from(raw).expect("dwellings fit"))),good:lot.good.clone()});}}
         }
-        if let Some(membership)=person.group {let group=&self.groups[membership.group.index()];if group.address==at {for lot in &group.store {if lot.by!=id {thefts.push(TheftChoice {target:TheftTarget::Group(group.id),goods:Bundle {goods:vec![lot.good.clone()]}});}}}}
+        if let Some(membership)=person.group {let group=&self.groups[membership.group.index()];if group.address==at {for lot in &group.store {if lot.by!=id {thefts.push(TheftChoice {target:TheftTarget::Group(group.id),good:lot.good.clone()});}}}}
         let accused=self.crimes.accusations.iter().filter(|entry|entry.accuser==id&&entry.location==at).map(|entry|entry.fact).collect::<std::collections::BTreeSet<_>>().into_iter().map(Into::into).collect();
         CrimeBoard {accused,attempted_today:self.crimes.attempted.get(&id)==Some(&self.time.day()),postings,wanted,thefts}
     }

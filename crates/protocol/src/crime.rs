@@ -1,7 +1,7 @@
 //! Public crimes are postings and visible possessions; private crimes are never projected.
 use a2_base::ids::{DwellingId,GroupId,LocationId,PlayerId,PostingId};
 use serde::{Deserialize,Serialize};
-use crate::{Bundle,FactRef};
+use crate::{FactRef,Good};
 
 #[derive(Clone,Copy,Default,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(rename_all="kebab-case",deny_unknown_fields)]
@@ -22,7 +22,8 @@ pub enum BribePurpose {
 }
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct TheftChoice {pub target:TheftTarget,pub goods:Bundle}
+/// One thing within reach that could be taken, and from whom or where.
+pub struct TheftChoice {pub target:TheftTarget,pub good:Good}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct CrimePosting {pub id:PostingId,pub person:PlayerId,pub location:LocationId,pub accusers:Vec<PlayerId>,pub weight:u32}
