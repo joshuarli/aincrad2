@@ -206,7 +206,8 @@ impl<'a> Ctx<'a> {
         let rest:Vec<String>=best.iter().filter(|who|!near.contains(who)).map(|who|self.mention(Ref::Player(*who))).collect();
         if rows.is_empty()&&rest.is_empty()&&mattered.is_empty() {return None;}
         let ego=if mattered.is_empty() {None} else {Some(self.ego(id,&mattered,&near))};
-        let drawn:Vec<PlayerId>=mattered.iter().take(DRAWN).map(|tie|tie.other).collect();
+        // Those by sight are the people they know whom nothing that passed set apart: every tie that mattered is a name, drawn or not.
+        let drawn:Vec<PlayerId>=mattered.iter().map(|tie|tie.other).collect();
         let placed=known_among(&standings,&near,&best,&drawn);
         let by_sight=known.saturating_sub(placed);
         let others=(by_sight>0).then(||context! {said=>self.say_plain("tie-others",&[("{count}",by_sight.to_string())]),key=>self.key(Ref::Directory(super::sheets::Directory::Floor))});

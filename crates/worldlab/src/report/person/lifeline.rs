@@ -100,7 +100,7 @@ impl Ctx<'_> {
         let mut shown:Vec<u32>=(0..=last).step_by(step as usize).filter(|day|last.abs_diff(*day)>=step/2||*day==last).collect();
         if shown.last()!=Some(&last) {shown.push(last);}
         // A label this near the day the sheet turns on gives way to it, and the last day is always numbered.
-        let labels:Vec<Value>=shown.into_iter().filter(|day|*day==last||mark.is_none_or(|turn|turn.abs_diff(*day)>=step/2))
+        let labels:Vec<Value>=shown.into_iter().filter(|day|*day==last||mark.is_none_or(|turn|turn.abs_diff(*day)>=step/3))
             .map(|day|context! {day,left=>left(day),accent=>false})
             .chain(mark.map(|day|context! {day,left=>left(day),accent=>true})).collect();
         self.assets.render("lifeline.html",context! {width=>LIFE_WIDTH,lanes,labels,mark=>mark.map(|day|scale.x(day_start(day)))})

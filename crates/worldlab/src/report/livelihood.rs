@@ -36,24 +36,26 @@ impl Ctx<'_> {
         let row=|rows:&mut Vec<Value>,label:String,value:String|rows.push(context! {label,value=>html(value)});
         // Fighting is the standings' own field and the one rank a sheet does not repeat: a field is told by what they did in
         // it. A craft and the trade in goods and in keys are told; what is only a count of days or of tests is not.
-        let fought=content.runtime.skill(SkillName::Combat);
-        for field in self.fields().iter().filter(|field|field.skill!=fought) {
-            let Some((_,placing))=field.place(id) else {continue;};
-            let label=match (placing.best.is_some(),field.title.as_str()) {(true,_)=>field.title.clone(),(false,"Trading")=>"Trade".into(),(false,"Hunting for keys")=>"Keys".into(),_=>continue};
-            let figures=self.placing_figures(placing);
-            if figures.is_empty() {continue;}
-            row(&mut work,label,format!("{}{}",figures.join(" · "),self.craft_link(id,field.skill)));
-        }
         // What they made that carries their name, the rarest and best first, a kind once with how many. A piece of the lowest grade is
         // not among anyone's best works.
         let mut made:Vec<_>=world.items.iter().filter(|item|item.maker==Some(id)&&item.grade>super::craft::LOWEST_GRADE).collect();
         made.sort_by_key(|item|(std::cmp::Reverse(content.items[item.kind.index()].rarity),std::cmp::Reverse(item.grade),item.id));
         let mut kinds:Vec<(ItemKindId,u32)>=Vec::new();
         for item in made {match kinds.iter_mut().find(|(kind,_)|*kind==item.kind) {Some(found)=>found.1+=1,None=>kinds.push((item.kind,1))}}
-        if !kinds.is_empty() {
-            let shown:Vec<String>=kinds.iter().take(3).map(|(kind,count)|if *count>1 {format!("{} ×{count}",self.mention(Ref::Kind(*kind)))} else {self.mention(Ref::Kind(*kind))}).collect();
-            row(&mut work,"Best works".into(),shown.join(" · "));
+        let best_works:Vec<String>=kinds.iter().take(2).map(|(kind,count)|if *count>1 {format!("{} ×{count}",self.mention(Ref::Kind(*kind)))} else {self.mention(Ref::Kind(*kind))}).collect();
+        let mut best_said=(!best_works.is_empty()).then(||self.say_plain("life-best-works",&[("{works}",best_works.join(" · "))]));
+        let fought=content.runtime.skill(SkillName::Combat);
+        for field in self.fields().iter().filter(|field|field.skill!=fought) {
+            let Some((_,placing))=field.place(id) else {continue;};
+            let label=match (placing.best.is_some(),field.title.as_str()) {(true,_)=>field.title.clone(),(false,"Trading")=>"Trade".into(),(false,"Hunting for keys")=>"Keys".into(),_=>continue};
+            let figures=self.placing_figures(placing);
+            if figures.is_empty() {continue;}
+            // The best of what they made is said once, with the first craft.
+            let best=if placing.best.is_some() {best_said.take().map_or_else(String::new,|said|format!(". {said}"))} else {String::new()};
+            row(&mut work,label,format!("{}{}{best}",figures.join(" · "),self.craft_link(id,field.skill)));
         }
+        // Where no craft of theirs was told, what they made is a row of its own.
+        if best_said.take().is_some() {row(&mut work,"Best works".into(),best_works.join(" · "));}
         // The care they gave: the practice they kept and what it came to.
         let tally=&player.medicine.tally;
         let mut tended=Vec::new();
@@ -64,7 +66,8 @@ impl Ctx<'_> {
         if tally.staunched>0 {tended.push(self.say_counted("facts-staunched",tally.staunched,&[]));}
         if tally.cured>0 {tended.push(self.say_counted("facts-cured",tally.cured,&[]));}
         if tally.limbs_taken>0 {tended.push(self.say_counted("facts-limbs",tally.limbs_taken,&[]));}
-        if !tended.is_empty() {row(&mut work,"Practice".into(),tended.join(" · "));}
+        // Only someone who keeps a practice is told of their care; the dressing of their own wounds is no practice.
+        if player.medicine.practice.is_some()&&!tended.is_empty() {row(&mut work,"Practice".into(),tended.join(" · "));}
         // Where they lived and how they slept: the homes, then the nights by where they were slept, the best bed first.
         let homes:Vec<String>=self.groups().households.iter().filter(|home|home.tenancies.iter().any(|tenancy|tenancy.who==id)).map(|home|self.mention(Ref::Household(home.dwelling))).collect();
         let nights=&player.home.nights;
