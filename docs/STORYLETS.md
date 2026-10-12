@@ -86,7 +86,7 @@ template "smith-asks-material" {
 
 ### The offer storylets
 
-All have weight 500 and a cooldown of 1440 minutes (one day). A heuristic agent scores an offer as `weight` plus
+All have weight 500 and a cooldown of 1440 minutes (one day), except `warn-a-friend`. A heuristic agent scores an offer as `weight` plus
 its considerations and adds the best ones that reach `offer-threshold` (200), at most `storylet_offer_limit` (2) a
 turn ([agents.md §10](agents.md#10-social-policy-opportunistic-acts)).
 
