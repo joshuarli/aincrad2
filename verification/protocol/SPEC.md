@@ -206,3 +206,27 @@ projected is recorded as omitted, with a reason, in the domain's extraction regi
   between calls, a trace is a chain of transitions from the model's previous `post`.
 - Fixtures: literal valid sets under `fixtures/valid/` and one invalid record per refusal path under
   `fixtures/invalid/` (`<code>--<slug>.jsonl`), written by hand; case files under `corpus/`.
+
+## Registers, reproducers and recipes (adapter)
+
+- `a2-verification contracts|coverage|matrix|mutations check` load `contracts/<domain>.json`,
+  `transitions/<domain>.json`, `extraction/<domain>.json`, `surfaces.json` and `contracts/profiles/*.json`
+  strictly (unknown fields, duplicate identifiers and values outside an enumeration are errors) and print one
+  requirement per line with its status. The exit code is zero only when the aggregate is `pass`; a domain whose
+  file does not exist yet is `not-run`. Required rows (obligation counts per prefix, matrix rows A01..A50, the
+  mutation list) are in `corpus/required.json`. `matrix.json` rows are `{id, contracts, cases, control, status}`.
+  A `modeled` extraction field must appear, under its `Type.field` name, as a `Projected` field of a driver whose
+  name is the domain or starts with `<domain>-`. A transition is `mapped` (with a driver), or `blocked` with a
+  reason in `notes`; a blocked or unmapped transition makes a contract whose `symbols` name it unable to claim a
+  conformance pass. A contract that names a `reviewer` needs `reviews/<id>.md`.
+- A trace failure is reduced by `shrink::shrink`: only whole steps are removed; profile, domain and initial
+  parameters are fixed; kept steps keep input, random values and order; the reduced case must fail with the
+  same call and field at its last step. The original is kept beside the reduced case with a `reproducer.json`
+  that records release label, profile, kept step indices and both results of the first divergence.
+- A recipe (`corpus/generated/*.json`) names `generator` and `version`, a decimal `seed`, `constraints`, the
+  finite `domain` (parameter objects and alphabet, stated completely), `depth` and named `shards` with their exact
+  case counts. `a2-verification recipe` expands it with no clock and no ambient randomness (SplitMix64 for the
+  seeded generator), reports declared, generated and run counts per shard, and marks a shard `inconclusive`
+  when a limit or timeout stopped it. A shard set is complete only when every shard finished. Exploration that
+  deduplicates states must key them with `recipe::dedup_key`, which includes sequence counters, generation
+  history, RNG identity, consumed rewards and pending plans.

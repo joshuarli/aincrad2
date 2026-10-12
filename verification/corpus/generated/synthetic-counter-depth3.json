@@ -1,0 +1,26 @@
+{
+ "name": "counter-d3",
+ "generator": "exhaustive-sequences",
+ "version": 1,
+ "seed": "0",
+ "constraints": {"max_run": 0},
+ "depth": 3,
+ "domain": {
+  "domain": "synthetic-counter",
+  "profile": "reference-v1",
+  "params": [
+   {"limit": "3", "schema": "synthetic-counter.params/1", "start": "0"},
+   {"limit": "5", "schema": "synthetic-counter.params/1", "start": "4"}
+  ],
+  "alphabet": [
+   {"input": {"add": {"n": "1"}}, "random": []},
+   {"input": {"add": {"n": "2"}}, "random": []},
+   {"input": {"wait": {}}, "random": []},
+   {"input": {"reset": {}}, "random": []}
+  ]
+ },
+ "shards": [
+  {"name": "limit-3", "params": [0], "cases": 85},
+  {"name": "limit-5", "params": [1], "cases": 85}
+ ]
+}

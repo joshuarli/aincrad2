@@ -203,4 +203,5 @@ verification-smoke: ## Vertical slice: wire fixtures, Lean oracle against the re
 		(cd $(VERIF_LEAN) && lake build --quiet oracle); \
 		$(VERIF_BIN) smoke --oracle $(VERIF_ORACLE); \
 		$(VERIF_BIN) conform --oracle $(VERIF_ORACLE) --cases verification/corpus/hand-authored/synthetic-counter.trace.jsonl --mode trace --workers 4; \
-		$(VERIF_BIN) conform --oracle $(VERIF_ORACLE) --cases verification/corpus/hand-authored/synthetic-counter.transition.jsonl --mode transition
+		$(VERIF_BIN) conform --oracle $(VERIF_ORACLE) --cases verification/corpus/hand-authored/synthetic-counter.transition.jsonl --mode transition; \
+		$(VERIF_BIN) recipe --oracle $(VERIF_ORACLE) --recipe verification/corpus/generated/synthetic-counter-depth3.json --workers 4

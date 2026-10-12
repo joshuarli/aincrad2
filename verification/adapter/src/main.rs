@@ -4,6 +4,7 @@
 mod ops;
 mod profiles;
 mod serve;
+mod recipe;
 mod shrink;
 mod paths;
 mod registers;
@@ -34,6 +35,8 @@ const USAGE: &str = "usage: a2-verification <command> [options]
   mutation-check --oracle PATH [--root DIR] [--mutation ID]
                                            apply a mutation to a temporary engine copy and require detection
   smoke --oracle PATH [--root DIR]         fixtures, comparison, mutation, and the evidence record
+  recipe --recipe PATH --oracle PATH [--workers N] [--max-cases N] [--timeout-ms N] [--report PATH]
+                                           expand a corpus recipe and run every shard; exit 0 only when all finish and pass
   contracts|coverage|matrix|mutations check [--root DIR]
                                            check the registers; exit 0 only when every requirement passes
   conform --oracle PATH --cases PATH [--mode transition|trace|diagnostic-resync] [--workers N]
@@ -46,6 +49,7 @@ const DEFAULT_MUTATION: &str = "floor-to-truncation";
 struct Args {
     command: String,
     sub: String,
+    recipe: Option<PathBuf>,
     file: Option<PathBuf>,
     oracle: Option<PathBuf>,
     cases: Option<PathBuf>,
@@ -65,6 +69,7 @@ fn parse_args() -> Result<Args, lexopt::Error> {
     let mut a = Args {
         command: String::new(),
         sub: String::new(),
+        recipe: None,
         file: None,
         oracle: None,
         cases: None,
@@ -85,6 +90,7 @@ fn parse_args() -> Result<Args, lexopt::Error> {
             Long("report") => a.report = Some(p.value()?.into()),
             Long("root") => a.root = Some(p.value()?.into()),
             Long("mutation") => a.mutation = Some(p.value()?.string()?),
+            Long("recipe") => a.recipe = Some(p.value()?.into()),
             Long("mode") => a.mode = Some(p.value()?.string()?),
             Long("workers") => a.workers = Some(p.value()?.parse()?),
             Long("max-cases") => a.max_cases = Some(p.value()?.parse()?),
@@ -169,6 +175,44 @@ fn main() -> ExitCode {
             };
             match reqs {
                 Ok(r) => ExitCode::from(checks::report(&format!("{} check", args.command), &r)),
+                Err(e) => fail(e),
+            }
+        }
+        "recipe" => {
+            let Some(path) = args.recipe.clone() else { return fail("recipe needs --recipe") };
+            let run = || -> Result<u8, String> {
+                let r = recipe::load(&path)?;
+                let o = oracle.clone();
+                let timeout = std::time::Duration::from_millis(args.timeout_ms.unwrap_or(30_000));
+                let make = move || -> Result<Box<dyn trace::Model + Send>, trace::ModelError> {
+                    Ok(Box::new(oracle::Session::open(&o, timeout)?))
+                };
+                let budget = trace::Budget {
+                    max_cases: args.max_cases.unwrap_or(usize::MAX),
+                    max_steps_per_case: usize::MAX,
+                };
+                let rep = recipe::run_recipe(&r, trace::Mode::Trace, budget, args.workers.unwrap_or(1), ops::DOMAINS, &make)?;
+                for s in &rep.shards {
+                    println!(
+                        "{:<14} shard {} (declared {}, generated {}, run {}, {}){}",
+                        s.status.id(), s.name, s.declared, s.generated, s.run,
+                        if s.complete { "complete" } else { "incomplete" },
+                        s.note.as_deref().map(|n| format!(" {n}")).unwrap_or_default()
+                    );
+                    for f in &s.failing {
+                        println!("    failing {f}");
+                    }
+                }
+                println!("recipe {}: {} ({})", rep.recipe, rep.status.id(), if rep.complete { "complete" } else { "incomplete" });
+                if let Some(p) = &args.report {
+                    let mut t = serde_json::to_string_pretty(&rep).map_err(|e| e.to_string())?;
+                    t.push('\n');
+                    std::fs::write(p, t).map_err(|e| format!("{}: {e}", p.display()))?;
+                }
+                Ok(status::exit_code(rep.status))
+            };
+            match run() {
+                Ok(c) => ExitCode::from(c),
                 Err(e) => fail(e),
             }
         }
