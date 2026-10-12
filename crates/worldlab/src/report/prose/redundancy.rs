@@ -47,6 +47,7 @@ const DEATH_WORDS:&[&str]=&["died","death","killed","fell ","mourn","stood over"
 /// how many lines, for the person it is told most about.
 fn deaths(saved:&SavedRun,rendered:&Rendered,names:&Names,report:&mut Report) {
     let dead:Vec<_>=saved.world.players.iter().filter(|player|matches!(player.life,Life::Dead {..})).map(|player|player.id).collect();
+    // The front page's five losses are the Monument's own rows, which this count leaves out, and its lead is told again in its chapter by design.
     const TOLD_IN:&[&str]=&["front page","thread","meanwhile","records","gazette","overview","ending","notable events","notable works","notable expeditions","notable things","companies","bands list"];
     let mut sections_row=Row::new("death-sections","sections of the page that tell the same death (the most told, outside the Monument and the sheets)","at most 2");
     let mut lines_row=Row::new("death-lines","lines that tell the same death (the most told, outside the Monument and the sheets)","watch");
@@ -84,7 +85,7 @@ fn repetition(rendered:&Rendered,report:&mut Report) {
         let (mut mirrored,mut neighbours)=(0usize,0usize);
         let (mut by_lines,mut repeated)=(0usize,0usize);
         let (mut gazette_sentences,mut gazette_repeats)=(0usize,0usize);
-        for surface in page_surfaces(rendered,tab).filter(|surface|surface.group!="masthead") {
+        for surface in page_surfaces(rendered,tab).filter(|surface|surface.group!="front") {
             // The gazette is a table of a day, a place and what was told: each row reads as the line it was before it was a row.
             let rows:Vec<Block>=surface.blocks.iter().map(|block|{
                 let mut block=block.clone();

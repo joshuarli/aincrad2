@@ -50,6 +50,8 @@ fn panel_group(anchor:&str)->(&'static str,Voice) {
         "monument"=>("monument",Voice::Told),"renown"=>("fame and karma",Voice::Told),"knowledge"=>("what was known",Voice::Told),
         "moments"=>("small wonders",Voice::Told),"work-bouts"=>("kitchen and line",Voice::Told),"economy"=>("economy",Voice::Reference),
         "places"=>("floors",Voice::Reference),"timeline"=>("timeline",Voice::Reference),
+        // A destination that holds several sections is headed by its own title and holds the others under it; the stories list is links.
+        "records"|"companies"|"stories"=>("destination heading",Voice::Reference),
         _=>("other panel",Voice::Reference),
     }
 }
@@ -124,7 +126,8 @@ fn story_surfaces(tab:&Tab,told:&[Chapter],story:&str)->Vec<Surface> {
                 Surface {tab:tab.key.clone(),served:vec![tab.key.clone()],group:chapter_group(tab,&title,at,told.len()),name:title,voice:Voice::Told,blocks,chapter:Some(at),head:None}
             },
             None=>{
-                let (group,voice)=if section.is_empty() {("masthead",Voice::Reference)} else {panel_group(&section)};
+                // What stands outside every section is the tab's front page: its claim, its figures, its lead and its strip.
+                let (group,voice)=if section.is_empty() {("front",Voice::Told)} else {panel_group(&section)};
                 Surface {tab:tab.key.clone(),served:vec![tab.key.clone()],group,name:section,voice,blocks,chapter:None,head:None}
             }
         }

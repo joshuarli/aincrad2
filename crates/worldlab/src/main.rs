@@ -1730,9 +1730,11 @@ mod tests {
         let offline=root.join("offline.html");
         execute(Cmd::History {run:root.clone(),output:Some(offline.clone()),assets:None,retell:Retell::default(),no_decisions:true}).unwrap();
         assert_eq!(fs::read(offline).unwrap(),original,"offline history uses stored causes and reasons");
-        // The notice belongs to the sheets of decisions and deaths that are partial for it, not to every tab's masthead.
+        // The notice belongs to the sheets of decisions and deaths that are partial for it, not to every tab's front page.
         let page=String::from_utf8(original).unwrap();
-        assert!(page.split("<header class=\"masthead column\">").skip(1).all(|header|!header.split("</header>").next().unwrap().contains("saved without the scoring of its decisions")),"a masthead does not carry the notice");
+        let fronts:Vec<&str>=page.split("<main class=\"front\">").skip(1).map(|front|front.split("</main>").next().unwrap()).collect();
+        assert!(!fronts.is_empty(),"every tab has a front page");
+        assert!(fronts.iter().all(|front|!front.contains("saved without the scoring of its decisions")),"a front page does not carry the notice");
         assert!(!a2_worldlab::decisions::path(root).exists());
         fs::remove_dir_all(root).unwrap();
     }

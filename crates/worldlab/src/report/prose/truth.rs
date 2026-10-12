@@ -270,7 +270,7 @@ fn level_then_death(rendered:&Rendered,examples:&mut Examples)->(usize,usize) {
 fn boss_clear_lines(record:&Record,rendered:&Rendered,beside:&mut Examples,company:&mut Examples)->((usize,usize),(usize,usize)) {
     let world=&record.world;
     let (mut beside_checked,mut beside_wrong,mut company_checked,mut company_wrong)=(0,0,0,0);
-    for surface in rendered.surfaces.iter().filter(|surface|surface.tab==record.key&&matches!(surface.group,"front page"|"thread"|"meanwhile"|"records"|"gazette")) {
+    for surface in rendered.surfaces.iter().filter(|surface|surface.tab==record.key&&matches!(surface.group,"front"|"front page"|"thread"|"meanwhile"|"records"|"gazette")) {
         for block in surface.blocks.iter().filter(|block|block.text.contains("led the company")) {
             let Some((day,_,body))=text::dated(&block.text) else {continue;};
             let alone=body.contains("nobody stood beside");
@@ -308,7 +308,7 @@ fn boss_credit(record:&Record,rendered:&Rendered,examples:&mut Examples)->(usize
         Some((format!("{} brought down {}",record.names.name_of(fall.leader)?,content.bosses[fall.boss.index()].name),content.bosses[fall.boss.index()].name.clone()))
     }).collect();
     let (mut checked,mut wrong)=(0,0);
-    for surface in rendered.surfaces.iter().filter(|surface|surface.tab==record.key&&matches!(surface.group,"masthead"|"front page"|"thread"|"meanwhile"|"records"|"gazette")) {
+    for surface in rendered.surfaces.iter().filter(|surface|surface.tab==record.key&&matches!(surface.group,"front"|"front page"|"thread"|"meanwhile"|"records"|"gazette")) {
         for block in &surface.blocks {
             for line in std::iter::once(block.text.as_str()).chain(block.marked.split(['\u{1}','\u{2}'])) {
                 if !wrong_credits.iter().any(|(_,boss)|line.contains(&format!("brought down {boss}"))) {continue;}

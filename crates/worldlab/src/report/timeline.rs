@@ -286,18 +286,17 @@ impl Ctx<'_> {
         const HEIGHT:i64=64;const PAD:i64=6;
         let held:Vec<(u32,u64)>=self.economy_moments().iter().map(|moment|(moment.minute,moment.economy.held)).collect();
         let most=held.iter().map(|(_,col)|*col).max().unwrap_or(0).max(1);
-        // The smallest round step (1, 2 or 5 of a power of ten) that puts the most within three steps.
+        // The smallest round step (1, 2 or 5 of a power of ten) that puts no more than four rules above nothing within the most held.
         let mut step=1u64;
-        'step: loop {for round in [1,2,5] {if most.div_ceil(step*round)<=3 {step*=round;break 'step;}}step*=10;}
-        let top=most.div_ceil(step)*step;
-        let y=|col:u64|HEIGHT-PAD-mul_div(i64::try_from(col).expect("col fits"),HEIGHT-2*PAD,i64::try_from(top).expect("col fits"));
+        'step: loop {for round in [1,2,5] {if most/(step*round)<=4 {step*=round;break 'step;}}step*=10;}
+        let y=|col:u64|HEIGHT-PAD-mul_div(i64::try_from(col).expect("col fits"),HEIGHT-2*PAD,i64::try_from(most).expect("col fits"));
         let mut line=String::new();
         for (at,(minute,col)) in held.iter().enumerate() {write!(line,"{}{} {}",if at==0 {"M"} else {"L"},scale.x(SimTime(*minute)),y(*col)).expect("string write");}
         let last=held.last().copied().unwrap_or((0,0));
         context! {
             height=>HEIGHT,falls=>self.guides(scale,HEIGHT),line,end_x=>scale.x(SimTime(last.0)),end_y=>y(last.1),
             said=>format!("Col in the purses: {} on day {}",grouped(last.1),SimTime(last.0).day()),
-            rules=>(0..=top/step).map(|at|context! {y=>y(at*step),col=>grouped(at*step)}).collect::<Vec<_>>(),
+            rules=>(0..=most/step).map(|at|context! {y=>y(at*step),col=>grouped(at*step)}).collect::<Vec<_>>(),
         }
     }
 

@@ -80,6 +80,8 @@ impl<'a> Ctx<'a> {
         works::shown(&self.works.works,|work|shelf.holds(work),PER_FIELD,PER_KIND).into_iter().map(|work|(work.event,self.chronicled(work.event).time)).collect()
     }
     fn work(&self,id:EventId)->&Work {self.works.of(id).expect("a mentioned work is one of the history's")}
+    /// How a work ranks among the history's, by its rarity, weight and what came of it: higher is the more notable.
+    pub(super) fn work_score(&self,id:EventId)->i64 {self.work(id).score}
     /// The field a work's chip is tinted by.
     pub(super) fn work_field(&self,id:EventId)->&'static str {self.work(id).field.name()}
 

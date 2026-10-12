@@ -197,9 +197,11 @@ fn a_run_saved_without_its_decisions_tells_the_reasons_and_says_what_was_not_kep
     // An event with nothing to say beyond where and when is offered no why at all.
     let silent=saved.world.chronicle.iter().find(|event|!event.actors.is_empty()&&!ctx.speaks(event.id)).expect("some event has nothing to say");
     assert!(ctx.mention(Ref::Why(silent.id)).is_empty(),"a why that says nothing is not linked");
-    // No tab's masthead carries the notice, and no why link is worded as "Reasons".
+    // No tab's front page carries the notice, and no why link is worded as "Reasons".
     let page=render(&saved);
-    assert!(page.split("<header class=\"masthead column\">").skip(1).all(|header|!header.split("</header>").next().unwrap().contains("saved without the scoring")),"the notice belongs to the sheets that are partial");
+    let fronts:Vec<&str>=page.split("<main class=\"front\">").skip(1).map(|front|front.split("</main>").next().unwrap()).collect();
+    assert!(!fronts.is_empty(),"every tab has a front page");
+    assert!(fronts.iter().all(|front|!front.contains("saved without the scoring")),"the notice belongs to the sheets that are partial");
     assert!(!page.contains("data-tip=\"Reasons\""));
 }
 
