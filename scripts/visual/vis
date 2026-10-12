@@ -451,7 +451,8 @@ const items = [...CFG.items];
 for (const tab of CFG.sections || []) {
   for (const link of document.querySelectorAll(`.world-sidebar [data-floor-panel="${CSS.escape(tab)}"] .chapter-nav a[data-chapter]`)) {
     const id = link.dataset.chapter;
-    const anchor = id.startsWith(tab + '-') ? id.slice(tab.length + 1) : id;
+    // A floor tab's sections are `<tab>/<anchor>` (the last tab's are bare): the sheet key is section-<anchor>.
+    const anchor = /^[-\/]/.test(id.slice(tab.length)) && id.startsWith(tab) ? id.slice(tab.length + 1) : id;
     items.push({ name: `section:${tab}:${anchor}`, address: `#${tab}/section-${anchor}` });
   }
 }
@@ -483,14 +484,25 @@ for (const it of items) {
       rec.ok = await settle(() => document.querySelector('#search-results a'), 400);
       root = document.querySelector('#search-layer:not([hidden]) .modal') || document.getElementById('search-layer');
     } else {
-      const mention = document.querySelector(`#page [data-ref][data-kind="${it.mention}"]`);
-      rec.ok = !!mention;
-      if (mention) {
-        mention.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse', clientX: 10, clientY: 10 }));
-        rec.ok = await settle(() => document.querySelector('#tips .tip, .tip'), 60);
-        await wait(50);
-        root = [...document.querySelectorAll('.tip')].at(-1) || null;
+      // The first mention of the kind that has a card: a mention whose entry is not stored opens none.
+      // Only a mention that is on screen: every floor's page is in the document, the others hidden.
+      const mentions = [...document.querySelectorAll(`#page [data-ref][data-kind="${it.mention}"]`)]
+        .filter(m => m.getClientRects().length > 0).slice(0, 12);
+      rec.ok = false;
+      rec.mentions = mentions.length;
+      for (const mention of mentions) {
+        // Keyboard focus opens a card at once, as hover does after its delay.
+        mention.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+        rec.ok = await settle(() => document.querySelector('.tip'), 10);
+        if (!rec.ok) {
+          mention.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse', clientX: 10, clientY: 10 }));
+          rec.ok = await settle(() => document.querySelector('.tip'), 10);
+        }
+        if (rec.ok) break;
+        document.documentElement.dispatchEvent(new Event('pointerleave'));
       }
+      await wait(50);
+      root = [...document.querySelectorAll('.tip')].at(-1) || null;
     }
     if (root) {
       if (CFG.text) rec.text = visibleText(root);
@@ -1280,6 +1292,14 @@ def gate_spec(args):
     return 1 if bad or missing else 0
 
 
+def open_verdict(name, rec, not_openable):
+    """'ok' if the probe read the surface, 'excused' if spec.json lists it as not openable with a
+    reason, else 'fail': a surface the gate enumerated and could not read is a failure, never a pass."""
+    if rec and rec.get("ok") and "style" in rec:
+        return "ok"
+    return "excused" if name in not_openable else "fail"
+
+
 def gate_conformance(args):
     spec, tokens = load_spec(), load_tokens()
     page, label = page_for(args)
@@ -1298,11 +1318,12 @@ def gate_conformance(args):
         for key in picks:
             items.append({"name": f"{kind}:{key}", "address": f"#world/{key}", "kind": kind})
     # Beyond the tabs and the sampled sheets: every guide destination of the world tab and one floor tab,
-    # the search dialog with a query, and a tooltip card on a person and on a piece of gear.
+    # the search dialog with a query, and a tooltip card on a person and on an item.
     sections = ("world", "floor-1")
+    not_openable = {n["surface"]: n["reason"] for n in spec.get("not_openable", [])}
     extras = [{"name": "ui:search", "ui": "search", "query": "sword"},
               {"name": "ui:tip-player", "ui": "tip", "mention": "player"},
-              {"name": "ui:tip-gear", "ui": "tip", "mention": "gear"}]
+              {"name": "ui:tip-item", "ui": "tip", "mention": "item"}]
     start = time.monotonic()
     with concurrent.futures.ThreadPoolExecutor(2) as pool:
         main_job = pool.submit(run_probe_parallel, page, items, jobs, text=False, style=True, tag=f"conf-{label}")
@@ -1310,6 +1331,7 @@ def gate_conformance(args):
         found = dict(main_job.result())
         found.update(extra_job.result())
     items += extras + [{"name": n} for n in found if n.startswith("section:")]
+    empty = [t for t in sections if not any(n.startswith(f"section:{t}:") for n in found)]
     counts_by = {"tabs": sum(1 for i in items if i.get("tab")), "sheets": sum(1 for i in items if "kind" in i),
                  "guide destinations": sum(1 for i in items if i["name"].startswith("section:")), "ui surfaces": len(extras)}
     print(f"probed {len(items)} surfaces in {time.monotonic() - start:.1f}s: " + ", ".join(f"{n} {k}" for k, n in counts_by.items()))
@@ -1319,10 +1341,14 @@ def gate_conformance(args):
     totals = {}
     for it in items:
         rec = found.get(it["name"])
-        if not rec or "style" not in rec:
-            failing.append(it["name"])
-            print(f"{it['name']:26} did not open (no sheet body, or its address is not served)")
-            report[it["name"]] = {"error": "did not open"}
+        verdict = open_verdict(it["name"], rec, not_openable)
+        if verdict != "ok":
+            if verdict == "excused":
+                print(f"{it['name']:26} NOT OPENABLE (excused): {not_openable[it['name']]}")
+            else:
+                failing.append(it["name"])
+                print(f"{it['name']:26} DID NOT OPEN: the surface was enumerated but could not be read")
+            report[it["name"]] = {"error": "did not open", "excused": verdict == "excused"}
             continue
         counts, violations = judge_conformance(rec["style"], tokens)
         report[it["name"]] = {"counts": counts, "violations": violations}
@@ -1334,13 +1360,18 @@ def gate_conformance(args):
             totals[v["rule"]][v["value"]] += v["count"]
         if violations:
             failing.append(it["name"])
+    for tab in empty:
+        failing.append(f"section:{tab}")
+        print(f"section:{tab}: DID NOT OPEN: no guide destination was found for this tab, so none was probed")
+    unopened = sum(1 for n in failing)
     out = work() / f"conformance-{label}.json"
     out.write_text(json.dumps(report, indent=1))
     print("\nviolations by rule (distinct values, elements):")
     for rule, values in sorted(totals.items()):
         print(f"  {rule:14} {len(values):4} values, {sum(values.values()):6} elements; e.g. " + ", ".join(
             f"{v} x{n}" for v, n in sorted(values.items(), key=lambda kv: -kv[1])[:4]))
-    print(f"{len(failing)} of {len(items)} surfaces fail; detail in {out}")
+    excused = sum(1 for v in report.values() if v.get("excused"))
+    print(f"{len(failing)} of {len(items)} surfaces fail ({excused} excused as not openable); detail in {out}")
     return 1 if failing else 0
 
 
@@ -2016,6 +2047,13 @@ def cmd_selftest(args):
     check(not fin["ok"] and not fin["target_ok"], "--final judges odiff against the 8% sheet target, not the budget")
     fin = spec_gate(taller, mock, 100.0, "sheet", base / "waiver-diff.png", waivers=[{"gate": "height", "reason": "c"}, {"gate": "odiff-target", "reason": "c"}], final=True)
     check(fin["ok"] and "odiff-target" in fin["waived"], "a waived final target is reported WAIVED")
+    # 5d. A surface the gate enumerates and cannot read is a failure, not a pass; only an explicit,
+    # reasoned not_openable entry excuses it. The probe runs for real, on an address nothing serves.
+    ghost = run_probe(ROOT / victim["mock_html"], [{"name": "ghost", "address": "#world/no-such-sheet"}], text=False, style=True,
+                      tag="ghost", base=True)
+    check(open_verdict("ghost", ghost.get("ghost"), {}) == "fail", "a bogus address is enumerated, cannot be read, and fails the gate")
+    check(open_verdict("ghost", ghost.get("ghost"), {"ghost": "control"}) == "excused", "a not_openable entry with a reason excuses it")
+    check(open_verdict("ghost", None, {}) == "fail", "a surface the probe never returned fails")
     # 5c. The spec-level parity waiver lasts only while the mocks are another world's; with the mocks
     # current parity and the targets are enforced. A doctored spec drives both paths.
     parity_html = original
