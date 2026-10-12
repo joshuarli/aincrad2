@@ -216,7 +216,11 @@ fn chronicle_consequences(source:&SourceNode,ids:&Ids)->Result<Vec<ChronicleCons
             let doer=role("doer")?.ok_or_else(||source.error("incident requires a doer role"))?;
             let target=role("target")?;
             let one=&schema.roles[usize::from(doer)];
-            if one.optional||one.value_type!=ChronicleValueType::Id(ChronicleDomain::Person) {return Err(source.error("an incident's doer is one required person"));}
+            // Several people may have done one thing to one person (the accusers of a posting): a group
+            // may stand as the doer where the target is one required person, each of them a doer.
+            let single=|role:&a2_content::ChronicleRoleDef|!role.optional&&role.value_type==ChronicleValueType::Id(ChronicleDomain::Person);
+            let together=matches!(one.value_type,ChronicleValueType::Group {..})&&target.is_some_and(|target|single(&schema.roles[usize::from(target)]));
+            if !single(one)&&!together {return Err(source.error("an incident's doer is one required person, or a group that did it to one required person"));}
             if target==Some(doer) {return Err(source.error("an incident's doer and target are different roles"));}
             return Ok(ChronicleConsequence::Incident {kind,doer,target});
         }

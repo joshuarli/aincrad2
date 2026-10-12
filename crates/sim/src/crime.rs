@@ -41,7 +41,7 @@ impl World {
             let value=if witness==person {value}else{self.knowledge_of(witness,&key).map_or(0,|held|held.value.max(0)).checked_add(1).expect("known deeds fit")};
             self.learn_with_causes(witness,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
         self.witness_guild_deed_to(event,person,deed,1,witnesses);
-        self.witness_incidents(event,witnesses);
+        self.witness_incidents_by(event,witnesses,Some(person));
     }
     fn crime_evidence(&self,id:PlayerId,key:FactKey)->Vec<Reason> {
         self.chronicle.iter().rev().find(|event|event.fact==Some(key)&&event.actors.first()==Some(&id)&&self.content.chronicle_kinds[event.kind.index()].name=="fact-learned").map(|event|vec![cause(event.id)]).unwrap_or_default()
@@ -232,10 +232,13 @@ impl World {
         }
         if total<posted.weight {return Err(Failure::InvalidParams);}
         causes.push(cause(posted.event));causes.sort_by_key(|reason|match reason.reference {ReasonRef::Event(event)=>event.0,_=>u32::MAX});causes.dedup_by(|a,b|a.reference==b.reference);if causes.len()>8 {return Err(Failure::InvalidParams);}
-        let event=self.record_with_causes(Receipt::PostingFell {accused:posted.person,answerer:id},at,Some(facts.into_iter().map(|fact|Reason {reference:ReasonRef::Belief(fact),weight:1000}).collect()),causes,None);
+        let event=self.record_with_causes(Receipt::PostingFell {accused:posted.person,answerer:id,accusers:posted.accusers.clone()},at,Some(facts.into_iter().map(|fact|Reason {reference:ReasonRef::Belief(fact),weight:1000}).collect()),causes,None);
         self.crimes.postings[posting.index()].fell=Some(event);
-        for entry in &mut self.crimes.accusations {if entry.person==posted.person&&entry.location==at&&entry.withdrawn.is_none() {entry.withdrawn=Some(event);}}
+        let mut fallen=Vec::new();
+        for entry in &mut self.crimes.accusations {if entry.person==posted.person&&entry.location==at&&entry.withdrawn.is_none() {entry.withdrawn=Some(event);fallen.push((entry.accuser,entry.fact));}}
         let witnesses=self.players.iter().filter(|person|person.is_alive()&&person.body.location==at).map(|person|person.id).collect::<Vec<_>>();
+        // Whoever stands there no longer takes an accuser's word for the acts they charged the accused with.
+        for (accuser,charge) in fallen {if let Ok(deed)=u16::try_from(charge.b).map(DeedKindId) {for &witness in &witnesses {self.withdraw_word_of(witness,accuser,posted.person,deed);}}}
         for accuser in posted.accusers {self.teach_crime(event,accuser,"false-accuser",&witnesses);}
         if !self.crimes.postings.iter().any(|other|other.person==posted.person&&other.fell.is_none()&&other.penance.is_none())&&self.players[posted.person.index()].renown.mark==Mark::Orange {
             // An overturned posting clears only its own mark; an actual blow remains.

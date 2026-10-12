@@ -25,5 +25,8 @@ incident "attacked" { deed "attacked-player"; weight 800; lie-allowed #true; }
 incident "killed" { deed "killed-player"; weight 1000; lie-allowed #true; }
 // Held by whoever saw for themselves that what they were told was not so.
 incident "misled" { weight 600; lie-allowed #false; }
+// A posting overturned: each accuser, of the person they had posted. The deed can be charged at a
+// Registry, but who accused whom is on the board for all to read and is not open to another name.
+incident "falsely-accused" { deed "false-accuser"; weight 800; lie-allowed #false; }
 // A commission or an escort turned down: the two proposals that ask for help.
 incident "refused-help" { deed "refused-help"; weight 400; lie-allowed #false; }

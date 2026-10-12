@@ -72,7 +72,8 @@ chronicle "bribe-refused" {significance 500; actor "briber"; actor "witness"; co
 chronicle "silence-broken" {significance 700; actor "witness"; actor "briber"; commitment "promise"; fact "what"; caused; karma "witness" -10;}
 chronicle "accused" {significance 600; actor "accuser"; actor "accused"; fact "what"; value "weight" type="number"; caused;}
 chronicle "posted" {significance 750; actor "accused"; value "weight" type="number"; caused;}
-chronicle "posting-fell" {significance 700; actor "accused"; actor "answerer"; caused;}
+// The accusers are named so that whoever was there holds each of them as having accused falsely.
+chronicle "posting-fell" {significance 700; actor "accused"; actor "answerer"; actors "accusers" max=65534; incident "falsely-accused" doer="accusers" target="accused"; caused;}
 chronicle "marked" {significance 800; actor "person"; value "mark" type="number"; caused;}
 chronicle "penance-done" {significance 650; actor "person"; caused;}
 chronicle "bounty-posted" {significance 600; actor "payer"; actor "wanted"; value "amount" type="number"; caused;}

@@ -359,10 +359,11 @@ condition "well-fed" {
   chronicle "saved" { actor "saved"; actor "rescuer"; deed "rescuer" "saved-life"; incident "saved" doer="rescuer" target="saved"; }
   ```
 
-  `doer` is required and names one required person role; `target` is optional and names another
+  `doer` is required and names one required person role, or a group role where `target` is one
+  required person (each of the group is then a doer); `target` is optional and names another
   role, which may be optional or a group (each of a group holds what was done to themselves). A
   chronicle kind names an incident kind at most once. Unknown kinds, unknown roles, a doer that
-  is a group or optional, a doer that is also the target, and a second line of the same kind are
+  is optional or a group with no single target, a doer that is also the target, and a second line of the same kind are
   compile errors. `tuning`'s `incident-limit` bounds a person's store; it is not calibrated, so an
   overlay can set it, and `incident-limit 0` switches incidents off. `gossip-incidents`, uncalibrated for
   the same reason, is how many a person passes on in one tavern conversation, each way; zero keeps

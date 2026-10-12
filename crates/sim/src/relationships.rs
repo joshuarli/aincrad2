@@ -22,7 +22,8 @@ impl World {
             Some(ChronicleName::Stole)=>self.crimes.ledger.iter().find(|theft|theft.event==event.id).is_some_and(|theft|theft.thief==who||theft.witnesses.contains(&who)),
             Some(ChronicleName::DateKept)=>event.actors.contains(&who)||self.players[who.index()].romance.evidence.iter().any(|belief|matches!(belief.source,AffairSource::Observation {event:observed} if observed==event.id)),
             Some(ChronicleName::AffairDiscovered)=>event.actors.first()==Some(&who),
-            Some(ChronicleName::AffairAccused|ChronicleName::AffairDenied|ChronicleName::AffairConfessed)=>event.actors.iter().take(2).any(|person|*person==who),
+            // Being named as an accuser is not being there: the accused and the answerer know of it as before.
+            Some(ChronicleName::AffairAccused|ChronicleName::AffairDenied|ChronicleName::AffairConfessed|ChronicleName::PostingFell)=>event.actors.iter().take(2).any(|person|*person==who),
             _=>event.actors.contains(&who),
         }
     }

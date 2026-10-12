@@ -828,3 +828,26 @@ holds it and who said so; a kind that records a claim (`ChronicleName::claim_spe
 left `unsaid` or `pending`, which Cardinal checks. An incident's day is not in the event: the two number slots
 hold the kind and the hops, and the store holds the day. *Not done, against the plan's wording:* a withdrawal
 writes no `incident-learned`; the overturning or the admission is its record, as an act seen is its own.
+
+### D105 — What a holder saw overturns what they were told, and the first-hand teller is blamed
+Deep-simulation campaign, 2026-10-12. An incident held on someone's word is marked `withdrawn` when its holder
+took part in or saw the same act with another doer, whichever came first; the teller at one hop is blamed
+through the misinformed path a false fact takes (`World::blame_misinformer`: the `misinformed` event, here
+naming the deed of the person falsely named with an actual value of zero, the memory, the `misled` incident and
+the lost reliance). *Assumed:* "the same act" is the same kind, day and target for a `lie-allowed` kind with a
+target. An incident does not identify its act beyond those four fields, and for the common kinds two doers on one
+day to one person are usually two acts (two promises kept to the same person), so only the kinds whose doer can
+be falsified are ever in question. *Cost:* two people who really did attack or rob the same person on the same
+day read as one act to someone who saw one and is told of the other, and the honest teller is blamed.
+*Revisit:* if a gang attack makes that common in a batch; a place or an hour on the key would narrow it.
+
+### D106 — `posting-fell` names its accusers; `falsely-accused`; withdrawal on an overturned posting or an admission
+Deep-simulation campaign, 2026-10-12. Route one of D99: `posting-fell` gains an `accusers` group role, an
+incident line may take a group as its doer where its target is one required person (each member is a doer),
+and the eleventh kind `falsely-accused` (deed `false-accuser`, weight 800, not lie-allowed) is held by whoever
+is taught that deed when a posting falls. `event_known` still gives `posting-fell` to the accused and the
+answerer only: an accuser named in it was not necessarily there. When a posting falls, those in the town mark
+as `withdrawn` the incidents they have on an accuser's word of the accused doing the deed that accuser charged;
+`admit-fabrication` does the same for its listener and is now also accepted when the listener holds such an
+incident from the speaker and no fact (no protocol change: the act still names the deed's fact).
+`PACK_FORMAT` 79; `ids.lock` regenerated (`refused-help` moves from 9 to 10).

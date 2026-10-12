@@ -4768,7 +4768,8 @@ incident "treated" 5
 incident "attacked" 6
 incident "killed" 7
 incident "misled" 8
-incident "refused-help" 9
+incident "falsely-accused" 9
+incident "refused-help" 10
 fact "vista" 33
 rel-rule "outing" 5
 memory "outing" 1

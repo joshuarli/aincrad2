@@ -1532,6 +1532,7 @@ macro_rules! native_chronicles {
             PostingFell("posting-fell", true, None) {
                 accused: PlayerId => actor("accused", Person, false, 0),
                 answerer: PlayerId => actor("answerer", Person, false, 0),
+                accusers: Vec<PlayerId> => actors("accusers", Person, false, 65534),
             }
             Marked("marked", true, None) {
                 person: PlayerId => actor("person", Person, false, 0),

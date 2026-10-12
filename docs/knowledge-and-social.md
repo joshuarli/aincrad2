@@ -248,10 +248,11 @@ The shipped kinds and the events that record them:
 | `treated` | `treated` (medic, patient) | `mended-wounds` |
 | `attacked`, `killed` | `attacked-player`, `killed-player` | `attacked-player`, `killed-player` |
 | `misled` | `misinformed` (the teller, the one who saw otherwise) | none |
+| `falsely-accused` | `posting-fell` (each accuser, the accused) | `false-accuser` |
 | `refused-help` | `commitment-refused`, for a commission or an escort only | `refused-help` |
 
-A posting overturned has no incident kind yet: `posting-fell` names the accused and the answerer and
-not the accusers.
+A group role may stand as the doer where the target is one required person: each of the group is
+then a doer of an incident of their own.
 
 **One incident.** Two records with the same kind, doer, target and day are one. A second arrival
 merges as a belief's does: an arrival that goes back to a root not heard from before supports it
@@ -311,8 +312,30 @@ about are named in it without having been there. Its sentence says who came to h
 word and never that the doer did the thing; Cardinal refuses a sentence for it that leaves the
 holder or the teller unsaid or pending (`ChronicleName::claim_speakers`).
 
-Correcting and withdrawing incidents, and writing them in
-guides and on boards, are not built yet (`a2_model::incident::IncidentStore`, `World::hold_incident`).
+**Correction.** A holder who took part in or saw an act and holds, on someone's word, the same act
+laid to another doer knows the word is false. "The same act" is the same kind, day and person it was
+done to, for a kind that is `lie-allowed` and an act done to someone: the acts a doer can be falsely
+named for, and no others (two kindnesses to one person on one day are two acts). It does not matter
+which came first, the sight or the word. The told incident becomes `withdrawn`, and whoever told it
+at first hand (`told`, one hop) is blamed exactly as for a told fact seen to be wrong: a
+`misinformed` event naming the deed of the person falsely named, the `misinformed-me` memory, a
+`misled` incident, and less reliance on the teller by the confidence the false word had. Someone
+who only passed it on is disbelieved and not blamed, and hearing the same lie again blames nobody
+again.
+
+A **posting overturned** (`answer-posting`) marks as `withdrawn`, for everyone standing in the town,
+the incidents they have on an accuser's word (the accuser is their root) of the accused doing the
+deed that accuser charged; what they saw for themselves stands, and people elsewhere go on holding
+it. A teller who **admits a fabrication** (`admit-fabrication`, naming the deed of the person they
+charged) does the same for the listener; the act is accepted when the listener has from that
+speaker either the fact or such an incident. A withdrawn incident is kept, is never passed on, and
+counts for nothing. The overturning or the admission is its record: no `incident-learned` is written.
+
+`posting-fell` names its accusers (a group role), and everyone taught the `false-accuser` deed
+there holds a `falsely-accused` incident of each accuser, done to the accused. The accusers are
+named in the event without being told of it: it is known to the accused and the answerer.
+
+Writing incidents in guides and on boards is not built yet (`a2_model::incident::IncidentStore`, `World::hold_incident`).
 
 ## 4. Gossip
 

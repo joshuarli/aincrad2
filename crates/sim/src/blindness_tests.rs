@@ -119,6 +119,72 @@ fn the_event_a_belief_was_learned_at_is_unknown_to_its_holder() {
     assert_blind(world,holder,3,|world|for belief in &mut world.players[2].beliefs {belief.learned_event=None;});
 }
 
+/// Whether a hearer went on to find a told thing false is theirs to know. The teller said it and
+/// walked on; nothing shows them what the hearer later saw.
+#[test]
+fn that_a_hearer_found_a_told_fact_wrong_is_unknown_to_its_teller() {
+    let mut world=town_world();let (teller,hearer)=(PlayerId(2),PlayerId(5));
+    let kind=world.content.runtime.fact(a2_content::runtime::FactName::Reputation).unwrap();
+    let key=crate::FactKey {kind,a:6,b:0};
+    world.learn(teller,crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:300,confidence:a2_base::Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false});
+    let report=world.apply(teller,a2_protocol::Turn {acts:vec![a2_protocol::Act::Tell {to:hearer,facts:vec![a2_protocol::Assertion {cite_source:true,fact:key.into(),value:None}],incidents:Vec::new(),via:None}],action:a2_protocol::Action::Rest {hours:1}});
+    assert!(report.act_failures.is_empty()&&report.action_failure.is_none(),"{report:?}");
+    assert_eq!(world.knowledge_of(hearer,&key).map(|held|(held.value,held.hops)),Some((300,1)));
+    let found_wrong=|world:&World|world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="misinformed").count();
+    assert_blind(world,teller,3,|world|{
+        // The hearer sees for themself that it is otherwise, while the teller is still about what they were doing.
+        let seen=crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:-300,confidence:a2_base::Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false};
+        world.learn(hearer,seen);
+        assert_eq!(found_wrong(world),1,"the hearer found the teller wrong");
+    });
+}
+
+/// The same of a particular act: the teller laid a theft at someone's door, and whether the hearer had
+/// seen who really did it, and so disbelieved them and thinks the less of them, is the hearer's to know.
+#[test]
+fn that_a_hearer_disbelieved_a_told_incident_is_unknown_to_its_teller() {
+    let (teller,hearer,thief,victim,framed)=(PlayerId(2),PlayerId(5),PlayerId(3),PlayerId(4),PlayerId(6));
+    let stole=|world:&World|world.content.incidents.iter().find(|kind|kind.name=="stole").unwrap().id;
+    let saw=|world:&mut World,holder:PlayerId|{
+        let incident=a2_protocol::Incident {kind:stole(world),doer:thief,target:Some(victim),day:world.time.day(),place:None,source:a2_protocol::IncidentSource::Saw,evidence:a2_protocol::EvidenceStatus {known_origin:Some(a2_protocol::EvidenceId {actor:holder,at:world.time}),observed_at:Some(world.time),..Default::default()},confidence:a2_base::Permille::ONE,hops:0,learned:world.time,status:a2_protocol::IncidentStatus::Held};
+        world.hold_incident(holder,incident.clone(),None);incident
+    };
+    let told_falsely=|hearer_saw:bool|{
+        let mut world=town_world();
+        let truth=saw(&mut world,teller);if hearer_saw {saw(&mut world,hearer);}
+        let lie=a2_protocol::IncidentAssertion {incident:truth.reference(),doer:Some(framed)};
+        let report=world.apply(teller,a2_protocol::Turn {acts:vec![a2_protocol::Act::Tell {to:hearer,facts:Vec::new(),incidents:vec![lie],via:None}],action:a2_protocol::Action::Rest {hours:1}});
+        assert!(report.act_failures.is_empty()&&report.action_failure.is_none(),"{report:?}");
+        world
+    };
+    let (believed,disbelieved)=(told_falsely(false),told_falsely(true));
+    let status=|world:&World|world.players[hearer.index()].incidents.held().iter().find(|held|held.doer==framed).map(|held|held.status);
+    assert_eq!((status(&believed),status(&disbelieved)),(Some(a2_protocol::IncidentStatus::Held),Some(a2_protocol::IncidentStatus::Withdrawn)));
+    let blamed=|world:&World|world.players[hearer.index()].relations.iter().find(|tie|tie.to==teller).map(|tie|tie.reliability[0]);
+    assert!(blamed(&disbelieved)<blamed(&believed),"the hearer who saw otherwise relies less on the teller");
+    assert_blind_between(believed,disbelieved,teller,3);
+}
+
+/// After tellings, what another holds on whose word is still theirs: the same talk happened, and what
+/// the hearer already held, kept or let go does not show.
+#[test]
+fn another_persons_incidents_after_tellings_are_unknown_to_a_bystander_and_to_the_teller() {
+    let (teller,hearer,bystander)=(PlayerId(2),PlayerId(5),PlayerId(1));
+    let after_telling=|hearer_holds:usize|{
+        let mut world=town_world();
+        let kind=world.content.incidents.iter().find(|kind|kind.name=="attacked").unwrap().id;
+        let own=|holder:PlayerId,doer:PlayerId,world:&World|a2_protocol::Incident {kind,doer,target:Some(PlayerId(7)),day:world.time.day(),place:None,source:a2_protocol::IncidentSource::Saw,evidence:a2_protocol::EvidenceStatus {known_origin:Some(a2_protocol::EvidenceId {actor:holder,at:world.time}),observed_at:Some(world.time),..Default::default()},confidence:a2_base::Permille::ONE,hops:0,learned:world.time,status:a2_protocol::IncidentStatus::Held};
+        let said=own(teller,PlayerId(3),&world);world.hold_incident(teller,said.clone(),None);
+        // What the hearer held beforehand differs: nothing, the same act, or acts of other people.
+        for doer in [PlayerId(3),PlayerId(4),PlayerId(6)].into_iter().take(hearer_holds) {let held=own(hearer,doer,&world);world.hold_incident(hearer,held,None);}
+        let report=world.apply(teller,a2_protocol::Turn {acts:vec![a2_protocol::Act::Tell {to:hearer,facts:Vec::new(),incidents:vec![a2_protocol::IncidentAssertion {incident:said.reference(),doer:None}],via:None}],action:a2_protocol::Action::Rest {hours:1}});
+        assert!(report.act_failures.is_empty()&&report.action_failure.is_none(),"{report:?}");
+        world
+    };
+    assert_ne!(after_telling(0).players[hearer.index()].incidents,after_telling(1).players[hearer.index()].incidents);
+    for observer in [teller,bystander] {for held in [1,3] {assert_blind_between(after_telling(0),after_telling(held),observer,3);}}
+}
+
 /// The helper itself must be able to fail: the observer's own purse is known to them.
 #[test]
 #[should_panic(expected = "the owned observation moved")]

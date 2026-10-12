@@ -189,11 +189,14 @@ impl World {
         }
         // Relationship feedback learns an observed reputation and can correct another claim.
         // Commit this correction first so mutually sourced reputations cannot blame stale claims forever.
-        if let Some((teller,event,confidence))=misinformation {
-            self.relation_effect(player,teller,RelRuleName::MisinformedMe,event,None);
-            self.witness_incidents(event,&[player]);
-            if let Some(edge)=self.players[player.index()].relations.iter_mut().find(|r|r.to==teller) {edge.reliability[0]=Signed::new(i32::from(edge.reliability[0])-mul_div(i64::from(confidence.get()),1,i64::from(self.content.tuning.misinformation_trust_divisor)) as i32).get();}
-        }
+        if let Some((teller,event,confidence))=misinformation {self.blame_misinformer(player,teller,event,confidence);}
+    }
+    /// What finding a first-hand teller wrong does to how `player` holds them: the memory of it, the act
+    /// held as theirs, and less reliance on their word, by how sure the false word had made them.
+    pub(crate) fn blame_misinformer(&mut self,player:PlayerId,teller:PlayerId,event:EventId,confidence:Permille) {
+        self.relation_effect(player,teller,RelRuleName::MisinformedMe,event,None);
+        self.witness_incidents(event,&[player]);
+        if let Some(edge)=self.players[player.index()].relations.iter_mut().find(|r|r.to==teller) {edge.reliability[0]=Signed::new(i32::from(edge.reliability[0])-mul_div(i64::from(confidence.get()),1,i64::from(self.content.tuning.misinformation_trust_divisor)) as i32).get();}
     }
 
     /// What is so of a fact in this minute, where the pack says how it is known. A reader
@@ -302,12 +305,18 @@ impl World {
     }
     pub(crate) fn admit_fabrication(&mut self,from:PlayerId,to:PlayerId,key:FactKey)->Result<(),Failure> {
         if !self.social_can_talk(from,to) {return Err(Failure::TargetUnavailable);}
-        let held=self.knowledge_of(to,&key).ok_or(Failure::InvalidParams)?;
-        if held.source!=Source::Told(from) {return Err(Failure::InvalidParams);}
+        // What is owned to is something the listener has from this speaker: a fact they were told, or, named by
+        // its deed, a particular act the speaker laid to someone.
+        let told_fact=self.knowledge_of(to,&key).is_some_and(|held|held.source==Source::Told(from));
+        let charged=(Some(key.kind)==self.content.runtime.fact(FactName::Deed)).then(||u16::try_from(key.b).ok().map(DeedKindId)).flatten().filter(|deed|deed.index()<self.content.deeds.len());
+        let told_act=charged.is_some_and(|deed|self.players[to.index()].incidents.held().iter().any(|held|held.doer.0==key.a&&held.source==a2_protocol::IncidentSource::Told {by:from}&&self.content.incidents[held.kind.index()].deed==Some(deed)&&held.evidence.known_origin.is_some_and(|origin|origin.actor==from)));
+        if !told_fact&&!told_act {return Err(Failure::InvalidParams);}
         let event=self.record(Receipt::FabricationAdmitted {speaker:from,listener:to,what:key},self.players[from.index()].body.location);
         // A delivered self-admission warrants a different judgment from mere inaccuracy.
         // The engine does not inspect hidden intent or assert this confession is true.
         self.relation_effect(to,from,RelRuleName::AdmittedFabrication,event,None);
+        // The listener no longer takes the speaker's word for those acts; they keep them as what they were once told.
+        if let Some(deed)=charged {self.withdraw_word_of(to,from,PlayerId(key.a),deed);}
         Ok(())
     }
     /// How sure `to` is of something `from` tells them at the teller's own `confidence`: what the teller can

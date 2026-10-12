@@ -54,6 +54,7 @@ template "incident-attacked" { text "an attack" }
 template "incident-killed" { text "a killing" }
 template "incident-misled" { text "a false telling" }
 template "incident-refused-help" { text "a refusal of help" }
+template "incident-falsely-accused" { text "a false accusation" }
 sentence "lie" "{liar} lied to {listener} at {loc} ({reasons})." frame="chose"
 sentence "travel" "{travelers} set out across the floor from {loc} ({reasons})." unsaid="minutes" frame="chose"
 sentence "hunt" "{hunters} brought down {opponent} in a hunt at {loc} ({reasons})." frame="acted"

@@ -1414,7 +1414,7 @@ mod tests {
         let fixture=Fixture::new();
         let pack=compile(&fixture.dir).unwrap();
         let names:Vec<_>=pack.incidents.iter().map(|incident|incident.name.as_str()).collect();
-        assert_eq!(names,["stole","broke-word","kept-word","abandoned","saved","treated","attacked","killed","misled","refused-help"]);
+        assert_eq!(names,["stole","broke-word","kept-word","abandoned","saved","treated","attacked","killed","misled","falsely-accused","refused-help"]);
         assert!(pack.incidents.iter().enumerate().all(|(at,incident)|incident.id.index()==at));
         let kind=|name:&str|pack.incidents.iter().find(|incident|incident.name==name).unwrap();
         let deed=|name:&str|Some(pack.deeds.iter().find(|deed|deed.name==name).unwrap().id);
@@ -1425,15 +1425,15 @@ mod tests {
         // Another doer may be named only for the acts a person can be charged with at a Registry.
         let charged:Vec<_>=pack.incidents.iter().filter(|incident|incident.lie_allowed).map(|incident|incident.name.as_str()).collect();
         assert_eq!(charged,["stole","attacked","killed"]);
-        assert!(pack.incidents.iter().all(|incident|incident.lie_allowed==incident.deed.is_some_and(|deed|pack.crime.accusation_deeds.contains(&deed))));
+        assert!(pack.incidents.iter().filter(|incident|incident.lie_allowed).all(|incident|incident.deed.is_some_and(|deed|pack.crime.accusation_deeds.contains(&deed))));
         assert!(pack.tuning.incident_limit>0&&kind("kept-word").cap.unwrap()<pack.tuning.incident_limit);
         let lines=|chronicle:&str|pack.chronicle_kinds.iter().find(|kind|kind.name==chronicle).unwrap().consequences.iter().filter_map(|line|match *line {ChronicleConsequence::Incident {kind,doer,target}=>Some((pack.incidents[kind.index()].name.as_str(),doer,target)),_=>None}).collect::<Vec<_>>();
         for (chronicle,expected) in [("stole",("stole",0,Some(1))),("robbed",("stole",0,Some(1))),("caught-stealing",("stole",0,None)),("commitment-kept",("kept-word",0,Some(1))),("commitment-broken",("broke-word",0,Some(1))),
-            ("abandoned",("abandoned",1,Some(0))),("saved",("saved",1,Some(0))),("treated",("treated",0,Some(1))),("attacked-player",("attacked",0,Some(1))),("killed-player",("killed",0,Some(1))),("misinformed",("misled",1,Some(0))),("commitment-refused",("refused-help",0,Some(1)))] {
+            ("abandoned",("abandoned",1,Some(0))),("saved",("saved",1,Some(0))),("treated",("treated",0,Some(1))),("attacked-player",("attacked",0,Some(1))),("killed-player",("killed",0,Some(1))),("misinformed",("misled",1,Some(0))),("commitment-refused",("refused-help",0,Some(1))),("posting-fell",("falsely-accused",2,Some(0)))] {
             assert_eq!(lines(chronicle),[expected],"{chronicle}");
         }
         // Every kind is recorded by some act, and only these acts record any.
-        assert_eq!(pack.chronicle_kinds.iter().filter(|kind|kind.consequences.iter().any(|line|matches!(line,ChronicleConsequence::Incident {..}))).count(),12);
+        assert_eq!(pack.chronicle_kinds.iter().filter(|kind|kind.consequences.iter().any(|line|matches!(line,ChronicleConsequence::Incident {..}))).count(),13);
         let restored=Content::from_bytes(&pack.to_bytes()).unwrap();assert_eq!(restored.incidents,pack.incidents);assert_eq!(restored.tuning.incident_limit,pack.tuning.incident_limit);
         // An overlay can switch the whole of it off.
         let overlay=fixture.root.join("no-incidents.kdl");std::fs::write(&overlay,"patch \"tuning\" {\n    incident-limit 0\n}\n").unwrap();
@@ -1458,7 +1458,7 @@ mod tests {
             ("chronicle.kdl","incident \"saved\" doer=\"rescuer\" target=\"saved\"","incident \"saved\" doer=\"rescuer\" target=\"saved\"\n    incident \"saved\" doer=\"saved\"","duplicate incident `saved`"),
             ("chronicle.kdl","incident \"saved\" doer=\"rescuer\" target=\"saved\"","incident \"saved\" doer=\"rescuer\" victim=1","unknown property victim on incident"),
             ("chronicle.kdl","incident \"saved\" doer=\"rescuer\" target=\"saved\"","incident \"saved\" doer=1","incident doer must be an actor role"),
-            ("chronicle.kdl","incident \"kept-word\" doer=\"keeper\" target=\"beneficiaries\"","incident \"kept-word\" doer=\"beneficiaries\" target=\"keeper\"","an incident's doer is one required person"),
+            ("chronicle.kdl","incident \"kept-word\" doer=\"keeper\" target=\"beneficiaries\"","incident \"kept-word\" doer=\"beneficiaries\"","an incident's doer is one required person"),
             ("chronicle.kdl","incident \"treated\" doer=\"medic\" target=\"patient\"","incident \"treated\" doer=\"patient\" target=\"medic\"","an incident's doer is one required person"),
             ("incidents.kdl","incident \"misled\" { weight 600; lie-allowed #false; }","incident \"misled\" { weight 600; lie-allowed #false; }\nincident \"misled\" { weight 500; lie-allowed #false; }","duplicate"),
             ("incidents.kdl","incident \"misled\" { weight 600; lie-allowed #false; }","incident \"misled\" { deed \"missing\"; weight 600; lie-allowed #false; }","missing"),

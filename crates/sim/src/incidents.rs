@@ -5,9 +5,12 @@ use a2_content::runtime::FactName;
 use crate::state::FactKey;
 use a2_base::Permille;
 use a2_content::{ChronicleConsequence,ChronicleValueType};
-use a2_model::incident::{Keeping,Kept};
+use a2_model::incident::{IncidentKey,Keeping,Kept};
 use a2_protocol::{EvidenceId,EvidenceStatus,Incident,IncidentSource,IncidentStatus};
 use crate::World;
+
+/// How near the act the nearest word of it stands: anything nearer is the holder's own part or sight.
+const WORD:u8=2;
 
 impl World {
     /// Hands `holder` one arrival of an incident with the event it arrived at, under the pack's
@@ -50,7 +53,9 @@ impl World {
         let key=incident.key();
         let own=self.players[holder.index()].incidents.get(key).is_some_and(|held|held.source.distance()<IncidentSource::Told {by:said_by}.distance());
         let kept=self.hold_incident(holder,incident,cause);
-        if own||!matches!(kept,Kept::New|Kept::Supported) {return kept;}
+        // Word that names another doer for an act the holder saw is known false as it is heard.
+        let seen_otherwise=kept!=Kept::Dropped&&self.players[holder.index()].incidents.held().iter().any(|own|own.source.distance()<WORD&&self.same_act_other_doer(own.key(),key));
+        if own||!matches!(kept,Kept::New|Kept::Supported) {if seen_otherwise {self.find_incident_false(holder,key);}return kept;}
         let person=&self.players[holder.index()];
         let held=person.incidents.get(key).expect("an incident kept is held");
         // Where this arrival is how the holder now has it, the record is where they learned it.
@@ -58,13 +63,17 @@ impl World {
         let receipt=crate::receipt::Receipt::IncidentLearned {holder,teller:said_by,doer:held.doer,target:held.target,incident:held.kind,hops:i32::from(held.hops)};
         let event=self.record_with_causes(receipt,person.body.location,Some(Vec::new()),cause.map(crate::receipt::event_reason).into_iter().collect(),None);
         if adopted {self.players[holder.index()].incidents.set_learned_event(key,event);}
+        if seen_otherwise {self.find_incident_false(holder,key);}
         kept
     }
     /// Gives each of `holders` the acts the event's kind declares, as someone who came to know of the
     /// event. It is called wherever the event's deed or its relationship memory is given, with the same
     /// people, so an act nobody noticed is held by nobody but whoever did it. The doer and the
     /// person it was done to took part; anyone else saw. Holding an incident teaches no deed.
-    pub(crate) fn witness_incidents(&mut self,event:EventId,holders:&[PlayerId]) {
+    pub(crate) fn witness_incidents(&mut self,event:EventId,holders:&[PlayerId]) {self.witness_incidents_by(event,holders,None);}
+    /// The same, of an event that names several doers, for the one of them whose deed is being taught:
+    /// each of a posting's accusers is taught as a false accuser in turn, and holds their own part once.
+    pub(crate) fn witness_incidents_by(&mut self,event:EventId,holders:&[PlayerId],one:Option<PlayerId>) {
         if self.content.tuning.incident_limit==0 {return;}
         let content=self.content.clone();
         let recorded=&self.chronicle[event.index()];
@@ -73,9 +82,11 @@ impl World {
         for line in &definition.consequences {
             let ChronicleConsequence::Incident {kind,doer,target}=*line else {continue;};
             let recorded=&self.chronicle[event.index()];
-            let Some(&doer)=recorded.actors.get(usize::from(doer)) else {continue;};
             // A role holds one person at its own place among the actors, but for a group, which
             // is last and holds everyone from its place on.
+            let doers:Vec<PlayerId>=if matches!(definition.schema.roles[usize::from(doer)].value_type,ChronicleValueType::Group {..}) {recorded.actors.get(usize::from(doer)..).unwrap_or(&[]).iter().copied().filter(|doer|one.is_none_or(|one|one==*doer)).collect()} else {recorded.actors.get(usize::from(doer)).copied().into_iter().collect()};
+            for doer in doers {
+            let recorded=&self.chronicle[event.index()];
             let (first,group)=match target {
                 None=>(None,&[][..]),
                 Some(role)=>{let at=usize::from(role).min(recorded.actors.len());(recorded.actors.get(at).copied(),if matches!(definition.schema.roles[usize::from(role)].value_type,ChronicleValueType::Group {..}) {&recorded.actors[at..]} else {&[][..]})},
@@ -87,8 +98,48 @@ impl World {
                 let evidence=EvidenceStatus {known_origin:Some(EvidenceId {actor:holder,at:time}),observed_at:Some(time),..Default::default()};
                 (holder,Incident {kind,doer,target,day,place:Some(place),source,evidence,confidence:Permille::ONE,hops:0,learned:self.time,status:IncidentStatus::Held})
             }).collect();
-            for (holder,incident) in arrivals {self.hold_incident(holder,incident,Some(event));}
+            for (holder,incident) in arrivals {
+                let key=incident.key();self.hold_incident(holder,incident,Some(event));
+                // What the holder has now seen for themself overturns what they were told of the same act.
+                for told in self.contradicted_by(holder,key) {self.find_incident_false(holder,told);}
+            }
+            }
         }
+    }
+    /// Whether two incidents are the same act laid to different doers: the same kind, day and person it was
+    /// done to. Only an act that can be laid at another's door is ever in question, and only one done to
+    /// someone, since the people of two acts done to nobody in particular are not otherwise told apart.
+    fn same_act_other_doer(&self,one:IncidentKey,other:IncidentKey)->bool {
+        self.content.incidents[one.0.index()].lie_allowed&&one.0==other.0&&one.2.is_some()&&one.2==other.2&&one.3==other.3&&one.1!=other.1
+    }
+    /// The incidents `holder` has on another's word that their own sight of `seen` shows to name the wrong doer.
+    fn contradicted_by(&self,holder:PlayerId,seen:IncidentKey)->Vec<IncidentKey> {
+        let store=&self.players[holder.index()].incidents;
+        if !store.get(seen).is_some_and(|own|own.source.distance()<WORD) {return Vec::new();}
+        store.held().iter().filter(|held|held.source.distance()>=WORD&&held.status!=IncidentStatus::Withdrawn&&self.same_act_other_doer(seen,held.key())).map(Incident::key).collect()
+    }
+    /// `holder` saw for themself that the act of `told` was another's doing. The told incident is kept,
+    /// withdrawn, as evidence of having been misled, and whoever told it at first hand is held to have
+    /// misinformed them, exactly as when a told fact is seen to be wrong.
+    fn find_incident_false(&mut self,holder:PlayerId,told:IncidentKey) {
+        // Found false once, it stays so: hearing it again is not being misled again.
+        let Some(held)=self.players[holder.index()].incidents.get(told).filter(|held|held.status!=IncidentStatus::Withdrawn).cloned() else {return;};
+        self.players[holder.index()].incidents.set_status(told,IncidentStatus::Withdrawn);
+        let IncidentSource::Told {by}=held.source else {return;};
+        if by==holder||held.hops!=1 {return;}
+        let Some(what)=self.incident_deed_key(&held) else {return;};
+        let event=self.record(crate::receipt::Receipt::Misinformed {learner:holder,teller:by,what,confidence:i32::from(held.confidence.get()),actual:0},self.players[holder.index()].body.location);
+        self.blame_misinformer(holder,by,event,held.confidence);
+    }
+    /// Marks as withdrawn what `holder` has on `root`'s word of `doer` doing `deed`: the word of someone
+    /// shown, or owning, to have spoken falsely. What the holder took part in or saw stands. The incidents
+    /// are kept and count for nothing. Returns how many were withdrawn.
+    pub(crate) fn withdraw_word_of(&mut self,holder:PlayerId,root:PlayerId,doer:PlayerId,deed:a2_base::ids::DeedKindId)->usize {
+        let content=self.content.clone();
+        let store=&mut self.players[holder.index()].incidents;
+        let keys:Vec<IncidentKey>=store.held().iter().filter(|held|held.doer==doer&&held.status!=IncidentStatus::Withdrawn&&held.source.distance()>=WORD&&content.incidents[held.kind.index()].deed==Some(deed)&&held.evidence.known_origin.is_some_and(|origin|origin.actor==root)).map(Incident::key).collect();
+        for key in &keys {store.set_status(*key,IncidentStatus::Withdrawn);}
+        keys.len()
     }
 }
 
@@ -97,6 +148,7 @@ mod tests {
     use super::*;
     use a2_base::ids::*;
     use a2_base::SimTime;
+    use a2_model::incident::IncidentKey;
     use a2_protocol::{Act,Action,Bundle,Failure,Good,IncidentAssertion,Turn,TurnReport};
     use crate::receipt::Receipt;
     use crate::state::{Belief,ItemOwner,Source};
@@ -440,6 +492,110 @@ mod tests {
         assert!(tell(&mut world,patient,other,vec![as_held(&held)]).act_failures.is_empty());
         assert_eq!(events_of(&world,"incident-learned").len(),2);
         std::sync::Arc::make_mut(&mut world.content).tuning.incident_limit=64;world.validate_invariants().unwrap();
+    }
+
+    fn status_of(world:&World,holder:PlayerId,key:IncidentKey)->Option<IncidentStatus> {world.players[holder.index()].incidents.get(key).map(|held|held.status)}
+
+    #[test]
+    fn what_the_holder_saw_overturns_what_they_were_told_and_blames_whoever_told_them_at_first_hand() {
+        let mut world=town_world();let (liar,witness,relay,thief,victim,framed)=(PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3),PlayerId(4),PlayerId(6));
+        let truth=seen(&mut world,liar,"stole",thief,Some(victim));let own=seen(&mut world,witness,"stole",thief,Some(victim));
+        let false_key=(truth.kind,framed,Some(victim),truth.day);
+        let lie=IncidentAssertion {incident:truth.reference(),doer:Some(framed)};
+        // The relay did not see it and takes the liar's word; the witness saw who it was.
+        assert!(tell(&mut world,liar,relay,vec![lie.clone()]).act_failures.is_empty());
+        assert_eq!(status_of(&world,relay,false_key),Some(IncidentStatus::Held));assert!(events_of(&world,"misinformed").is_empty());
+        assert!(tell(&mut world,liar,witness,vec![lie.clone()]).act_failures.is_empty());
+        assert_eq!(status_of(&world,witness,false_key),Some(IncidentStatus::Withdrawn),"kept, as evidence of having been misled");
+        assert_eq!(status_of(&world,witness,own.key()),Some(IncidentStatus::Held));
+        // The teller is blamed as for a fact seen to be wrong: the event, the memory, the act held as theirs, less reliance.
+        let found=events_of(&world,"misinformed");assert_eq!(found.len(),1);
+        assert_eq!((found[0].actors.clone(),found[0].fact,found[0].second),(vec![witness,liar],world.incident_deed_key(&Incident {doer:framed,..truth.clone()}),Some(0)));
+        assert_eq!(found[0].value,i32::from(world.players[witness.index()].incidents.get(false_key).unwrap().confidence.get()),"how sure the false word had made them");
+        let tie=world.players[witness.index()].relations.iter().find(|tie|tie.to==liar).expect("the witness has a view of the liar");
+        assert!(tie.reliability[0]<0&&tie.memories.iter().any(|memory|memory.event==found[0].id));
+        let misled=kind(&world,"misled");
+        assert!(world.players[witness.index()].incidents.held().iter().any(|held|(held.kind,held.doer,held.target)==(misled,liar,Some(witness))));
+        // Hearing the same lie again is not being misled again.
+        assert!(tell(&mut world,liar,witness,vec![lie.clone()]).act_failures.is_empty());assert_eq!(events_of(&world,"misinformed").len(),1);
+        // Someone who only passed it on is disbelieved and not blamed.
+        let second=PlayerId(5);seen(&mut world,second,"stole",thief,Some(victim));
+        let passed=world.players[relay.index()].incidents.get(false_key).unwrap().clone();
+        assert!(tell(&mut world,relay,second,vec![as_held(&passed)]).act_failures.is_empty());
+        assert_eq!(status_of(&world,second,false_key),Some(IncidentStatus::Withdrawn));assert_eq!(events_of(&world,"misinformed").len(),1);
+        // The other order: told first, then seen. A theft everyone notices happens after the lie about that day's thief.
+        let mut world=town_world();std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=30000;
+        for person in &mut world.players {person.sheet.traits.clear();person.conditions.clear();}
+        let truth=seen(&mut world,liar,"stole",thief,Some(victim));
+        for hearer in [witness,relay] {assert!(tell(&mut world,liar,hearer,vec![lie.clone()]).act_failures.is_empty());assert_eq!(status_of(&world,hearer,false_key),Some(IncidentStatus::Held));}
+        world.players[thief.index()].activity=None;world.lift(thief,victim,coins(10)).unwrap();
+        let noticed=world.crimes.ledger[0].witnesses.clone();
+        assert!([witness,relay].iter().any(|hearer|noticed.contains(hearer)),"one of the two who were lied to noticed the theft: {noticed:?}");
+        for hearer in [witness,relay] {
+            let saw=noticed.contains(&hearer);
+            assert_eq!(status_of(&world,hearer,false_key),Some(if saw {IncidentStatus::Withdrawn} else {IncidentStatus::Held}));
+            assert_eq!(events_of(&world,"misinformed").iter().filter(|event|event.actors==[hearer,liar]).count(),usize::from(saw));
+        }
+        assert_eq!(status_of(&world,liar,truth.key()),Some(IncidentStatus::Held));
+        // An act nobody can be falsely charged with is never in question: two kindnesses to one person on one day are two acts.
+        let mut world=town_world();
+        let mine=seen(&mut world,witness,"treated",thief,Some(victim));let theirs=seen(&mut world,relay,"treated",framed,Some(victim));
+        assert!(tell(&mut world,relay,witness,vec![as_held(&theirs)]).act_failures.is_empty());
+        assert_eq!((status_of(&world,witness,mine.key()),status_of(&world,witness,theirs.key())),(Some(IncidentStatus::Held),Some(IncidentStatus::Held)));
+        assert!(events_of(&world,"misinformed").is_empty());
+    }
+
+    #[test]
+    fn an_overturned_posting_withdraws_the_accusers_word_from_those_present_and_leaves_them_holding_a_false_accusation() {
+        let mut world=town_world();let (accused,accuser,answerer,told,absent,onlooker,victim)=(PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3),PlayerId(4),PlayerId(6),PlayerId(5));
+        let rules=&mut std::sync::Arc::make_mut(&mut world.content).crime;rules.accusation_base=1000;rules.accusation_threshold=1;
+        let town=world.players[0].body.location;let away=world.content.locations.iter().find(|location|location.id!=town).unwrap().id;
+        // The accuser holds a theft by the accused and says so to two people; a third saw such a thing for themself.
+        let charge=seen(&mut world,accuser,"stole",accused,Some(victim));let own=seen(&mut world,onlooker,"stole",accused,Some(victim));
+        for hearer in [told,absent] {assert!(tell(&mut world,accuser,hearer,vec![as_held(&charge)]).act_failures.is_empty());}
+        world.players[absent.index()].body.location=away;
+        let deed=world.incident_deed_key(&charge).unwrap();
+        for (holder,value) in [(accuser,1),(answerer,0)] {world.learn(holder,Belief {learned_event:None,origin:None,evidence:Default::default(),key:deed,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});}
+        world.accuse(accuser,accused,deed.into()).unwrap();
+        assert_eq!(status_of(&world,told,charge.key()),Some(IncidentStatus::Held),"a posting withdraws nothing until it falls");
+        let learned=events_of(&world,"incident-learned").len();
+        world.answer_posting(answerer,PostingId(0),vec![deed.into()]).unwrap();
+        // Whoever stood there no longer takes the accuser's word; whoever was away still does; what was seen stands.
+        assert_eq!(status_of(&world,told,charge.key()),Some(IncidentStatus::Withdrawn));
+        assert_eq!(status_of(&world,absent,charge.key()),Some(IncidentStatus::Held));
+        assert_eq!((status_of(&world,onlooker,own.key()),status_of(&world,accuser,charge.key())),(Some(IncidentStatus::Held),Some(IncidentStatus::Held)));
+        assert_eq!(world.players[told.index()].incidents.len(),2,"the withdrawn incident is kept beside the new one");
+        assert_eq!(events_of(&world,"incident-learned").len(),learned,"the overturning is its own record");
+        // The posting's fall names the accuser, and those present hold the false accusation as theirs, once.
+        let fell=*events_of(&world,"posting-fell").last().unwrap();assert_eq!(fell.actors,[accused,answerer,accuser]);
+        let false_charge=(kind(&world,"falsely-accused"),accuser,Some(accused),world.time.day());
+        for present in [accused,accuser,answerer,told,onlooker] {
+            let held=world.players[present.index()].incidents.get(false_charge).unwrap_or_else(||panic!("{present:?} was there"));
+            assert_eq!((held.source,held.evidence.repetitions),(if present==accuser||present==accused {IncidentSource::TookPart} else {IncidentSource::Saw},0));
+            assert_eq!(world.players[present.index()].incidents.learned_event(false_charge),Some(fell.id));
+        }
+        assert!(world.players[absent.index()].incidents.get(false_charge).is_none());
+        assert!(world.event_known(fell,accused)&&world.event_known(fell,answerer)&&!world.event_known(fell,accuser),"being named is not being there");
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn a_teller_owning_to_a_fabrication_withdraws_what_they_told_of_it() {
+        let mut world=town_world();let (liar,hearer,thief,victim,framed)=(PlayerId(0),PlayerId(1),PlayerId(3),PlayerId(4),PlayerId(6));
+        let truth=seen(&mut world,liar,"stole",thief,Some(victim));let false_key=(truth.kind,framed,Some(victim),truth.day);
+        assert!(tell(&mut world,liar,hearer,vec![IncidentAssertion {incident:truth.reference(),doer:Some(framed)}]).act_failures.is_empty());
+        let charged=world.incident_deed_key(&Incident {doer:framed,..truth.clone()}).unwrap();
+        let admit=|world:&mut World,to:PlayerId,about:crate::state::FactKey|{world.players[liar.index()].activity=None;world.apply(liar,Turn {acts:vec![Act::AdmitFabrication {to,fact:about.into()}],action:Action::Wait {minutes:1}}).act_failures};
+        // Nothing can be owned to that the listener does not have from this speaker.
+        let true_deed=world.incident_deed_key(&truth).unwrap();
+        assert_eq!(admit(&mut world,hearer,true_deed).first().map(|failure|failure.1.clone()),Some(Failure::InvalidParams));
+        assert_eq!(admit(&mut world,PlayerId(2),charged).first().map(|failure|failure.1.clone()),Some(Failure::InvalidParams));
+        assert!(admit(&mut world,hearer,charged).is_empty());
+        assert_eq!(status_of(&world,hearer,false_key),Some(IncidentStatus::Withdrawn));assert_eq!(events_of(&world,"fabrication-admitted").len(),1);
+        // What is withdrawn is not passed on, at a table or in a Tell.
+        assert!(world.gossip_incidents(hearer).is_empty());
+        let withdrawn=world.players[hearer.index()].incidents.get(false_key).unwrap().clone();
+        assert_eq!(tell(&mut world,hearer,PlayerId(2),vec![as_held(&withdrawn)]).act_failures.first().map(|failure|failure.1.clone()),Some(Failure::InvalidParams));
     }
 
     /// What a run did, with incidents and the record of learning them left out: every other event as it was

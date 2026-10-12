@@ -59,7 +59,10 @@ is an instance of where there is one. The two are stored and travel apart: holdi
 no deed and moves no fame, and a person may come to hold either without the other. Both are told:
 an incident goes in the same `Tell`, at the same confidence a deed would be heard at, and a boasted
 act of the teller's own is capped as a boasted deed is. The incident kinds a teller may lay at another
-person's door are those whose deed is in `accusation-deeds` (`stole`, `attacked`, `killed`).
+person's door are `stole`, `attacked` and `killed`, whose deeds are all in `accusation-deeds`. When a
+posting falls, everyone taught the `false-accuser` deed also holds a `falsely-accused` incident of each
+accuser, and those present stop taking the accusers' word for the acts they charged
+([knowledge-and-social.md](knowledge-and-social.md#incidents)).
 
 ### 2.2 What a name is worth, to each person who holds it
 
