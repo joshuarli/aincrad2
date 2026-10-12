@@ -644,7 +644,7 @@ pub(super) fn joinable_raid_meeting(view: &Deliberation, content: &Content, boss
     if view.me.raid.is_some()||raid_attendance(view,boss).is_some() {return {no(R::AlreadyGrouped);None};}
     let Some(kind)=fact_kind(content,FactName::RaidMeeting) else {return {no(R::UnknownMeeting);None};};
     let mut heard=false;
-    let found=view.beliefs.of_kind(kind).filter(|held|held.fact.a==u32::from(boss.0)).filter_map(|meeting| {
+    let found=view.beliefs.of_subject(kind,u32::from(boss.0)).filter_map(|meeting| {
             heard=true;
             if meeting.confidence.get()<content.tuning.assumption_confidence {return {no(R::UnknownMeeting);None};}
             let to=PlayerId(meeting.fact.b);

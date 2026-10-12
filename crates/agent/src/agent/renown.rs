@@ -54,8 +54,8 @@ pub(super) fn acts(view:&Deliberation<'_,'_>,content:&Content,acts:&mut Vec<Act>
         let killed=content.runtime.fact(FactName::PlayerKilled);
         for other in &view.here.players {
             if other.level>view.me.level {continue;}
-            let defense=view.beliefs.iter().any(|held|Some(held.fact.kind)==attacked&&held.value>0&&held.fact.a==view.me.id.0&&held.fact.b==other.player.0&&held.learned==now(view));
-            let vengeance=view.beliefs.iter().any(|held|Some(held.fact.kind)==killed&&held.value>0&&held.fact.b==other.player.0&&view.relationships.with(PlayerId(held.fact.a)).is_some_and(|tie|tie.friend));
+            let defense=attacked.is_some_and(|kind|view.beliefs.of_subject(kind,view.me.id.0).any(|held|held.value>0&&held.fact.b==other.player.0&&held.learned==now(view)));
+            let vengeance=killed.is_some_and(|kind|view.beliefs.of_kind(kind).any(|held|held.value>0&&held.fact.b==other.player.0&&view.relationships.with(PlayerId(held.fact.a)).is_some_and(|tie|tie.friend)));
             let bounty=other.mark!=Mark::Clear&&view.here.crime.wanted.iter().any(|wanted|wanted.person==other.player&&wanted.bounty>0);
             let situation=if defense {Some(AttackSituation::Defense)} else if bounty {Some(AttackSituation::Bounty)} else if vengeance&&view.me.nerve.level>=content.agent_scoring.vengeance_nerve_level {Some(AttackSituation::Vengeance)} else if evil&&view.me.col<u32::from(content.crime.theft_col)&&other.level<view.me.level {Some(AttackSituation::Evil)} else {None};
             if let Some(situation)=situation {acts.push(Act::AttackPlayer {target:other.player,situation});return;}
@@ -67,7 +67,7 @@ pub(super) fn acts(view:&Deliberation<'_,'_>,content:&Content,acts:&mut Vec<Act>
     if !view.commitments.iter().any(|promise|matches!(promise.proposal,Proposal::Bribe {..})&&matches!(promise.state,CommitmentState::Proposed|CommitmentState::Accepted|CommitmentState::Active)) {
         if let Some(posting)=view.here.crime.postings.iter().find(|posting|posting.person==view.me.id) {
             if let Some(to)=posting.accusers.iter().find(|accuser|view.here.players.iter().any(|seen|seen.player==**accuser)) {
-                if let Some(held)=view.beliefs.iter().find(|held|Some(held.fact.kind)==content.runtime.fact(FactName::Deed)&&held.fact.a==view.me.id.0&&content.crime.accusation_deeds.contains(&DeedKindId(u16::try_from(held.fact.b).expect("deed IDs fit")))) {
+                if let Some(held)=content.runtime.fact(FactName::Deed).and_then(|kind|view.beliefs.of_subject(kind,view.me.id.0).find(|held|content.crime.accusation_deeds.contains(&DeedKindId(u16::try_from(held.fact.b).expect("deed IDs fit"))))) {
                     let amount=u32::from(content.crime.bribe_price);
                     if amount>0&&view.me.col>=amount {acts.push(Act::Propose {to:*to,proposal:Proposal::Bribe {amount,purpose:BribePurpose::Silence {fact:held.fact},at:view.me.location,window:Window {start:now(view),end:now(view).plus_minutes(u32::from(content.tuning.max_episode_minutes))}},via:None});return;}
                 }
@@ -76,7 +76,7 @@ pub(super) fn acts(view:&Deliberation<'_,'_>,content:&Content,acts:&mut Vec<Act>
     }
     if view.me.mark==Mark::Clear&&content.locations[view.me.location.index()].kind==a2_content::LocationKind::Town {
         if let Some(kind)=content.runtime.fact(FactName::Deed) {
-            if let Some(held)=view.beliefs.iter().find(|held|held.fact.kind==kind&&held.fact.a!=view.me.id.0&&held.value>0&&!view.here.crime.accused.contains(&held.fact)&&u16::try_from(held.fact.b).ok().is_some_and(|id|content.crime.accusation_deeds.contains(&DeedKindId(id)))&&!view.here.crime.postings.iter().any(|posting|posting.person.0==held.fact.a)) {
+            if let Some(held)=view.beliefs.of_kind(kind).find(|held|held.fact.a!=view.me.id.0&&held.value>0&&!view.here.crime.accused.contains(&held.fact)&&u16::try_from(held.fact.b).ok().is_some_and(|id|content.crime.accusation_deeds.contains(&DeedKindId(id)))&&!view.here.crime.postings.iter().any(|posting|posting.person.0==held.fact.a)) {
                 acts.push(Act::Accuse {person:PlayerId(held.fact.a),fact:held.fact});return;
             }
         }
