@@ -197,8 +197,10 @@ verification-negative: ## Fixtures that every gate must refuse, each for its int
 		if [ "$$bad" -ne 0 ]; then echo "verification-negative: FAILED" >&2; exit 1; fi; \
 		echo "verification-negative: $$n proof fixtures and the wire fixtures refused for their intended reasons"
 
-verification-smoke: ## Vertical slice: wire fixtures, Lean oracle against the real helpers, the floor-to-truncation mutation, evidence record
+verification-smoke: ## Vertical slice: wire fixtures, Lean oracle against the real helpers, the floor-to-truncation mutation, evidence record, synthetic-counter trace and transition cases
 	@set -eu; \
 		cargo build --quiet --manifest-path $(VERIF_ADAPTER) --profile verif; \
 		(cd $(VERIF_LEAN) && lake build --quiet oracle); \
-		$(VERIF_BIN) smoke --oracle $(VERIF_ORACLE)
+		$(VERIF_BIN) smoke --oracle $(VERIF_ORACLE); \
+		$(VERIF_BIN) conform --oracle $(VERIF_ORACLE) --cases verification/corpus/hand-authored/synthetic-counter.trace.jsonl --mode trace --workers 4; \
+		$(VERIF_BIN) conform --oracle $(VERIF_ORACLE) --cases verification/corpus/hand-authored/synthetic-counter.transition.jsonl --mode transition

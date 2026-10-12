@@ -10,8 +10,22 @@ use crate::ops::{self, BoundOp};
 use crate::profiles::Profile;
 
 pub const VERSION: u32 = 1;
-pub const MAX_LINE_BYTES: usize = 4096;
-pub const MAX_DEPTH: usize = 8;
+
+/// The size, nesting and number rules a record is read under. Version 1 carries small
+/// stateless requests; version 2 carries state projections, so its limits are larger and
+/// every bare JSON number must fit 32 bits (wider integers are decimal strings).
+#[derive(Clone, Copy, Debug)]
+pub struct Limits {
+    pub max_bytes: usize,
+    pub max_depth: usize,
+    pub narrow_numbers: bool,
+}
+
+pub const V1_LIMITS: Limits = Limits { max_bytes: 4096, max_depth: 8, narrow_numbers: false };
+/// 1 MiB covers a projection of the largest planned state with room, and 24 levels
+/// cover the record, a projection and its nested collections; both keep the recursive
+/// reader's stack bounded.
+pub const V2_LIMITS: Limits = Limits { max_bytes: 1 << 20, max_depth: 24, narrow_numbers: true };
 
 /// Every reason a record is refused at the protocol level.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -23,6 +37,9 @@ pub enum ErrorCode {
     TooDeep,
     ExtraRecord,
     DuplicateKey,
+    UnknownKind,
+    UnknownDomain,
+    BadSchema,
     WrongType,
     MissingKey,
     UnknownKey,
@@ -44,6 +61,9 @@ impl ErrorCode {
             Self::TooDeep => "too-deep",
             Self::ExtraRecord => "extra-record",
             Self::DuplicateKey => "duplicate-key",
+            Self::UnknownKind => "unknown-kind",
+            Self::UnknownDomain => "unknown-domain",
+            Self::BadSchema => "bad-schema",
             Self::WrongType => "wrong-type",
             Self::MissingKey => "missing-key",
             Self::UnknownKey => "unknown-key",
@@ -80,6 +100,7 @@ pub enum Json {
 struct Scanner<'a> {
     s: &'a [u8],
     i: usize,
+    limits: Limits,
 }
 
 impl Scanner<'_> {
@@ -138,7 +159,11 @@ impl Scanner<'_> {
         if matches!(self.peek(), Some(b'.' | b'e' | b'E')) {
             return Err(ErrorCode::MalformedNumber);
         }
-        Ok(Json::Num(String::from_utf8_lossy(&self.s[start..self.i]).into_owned()))
+        let digits = String::from_utf8_lossy(&self.s[start..self.i]).into_owned();
+        if self.limits.narrow_numbers && digits.parse::<i32>().is_err() {
+            return Err(ErrorCode::OutOfRange);
+        }
+        Ok(Json::Num(digits))
     }
 
     fn string(&mut self) -> Parsed<String> {
@@ -158,7 +183,7 @@ impl Scanner<'_> {
     }
 
     fn array(&mut self, depth: usize) -> Parsed<Json> {
-        if depth > MAX_DEPTH {
+        if depth > self.limits.max_depth {
             return Err(ErrorCode::TooDeep);
         }
         self.i += 1;
@@ -183,7 +208,7 @@ impl Scanner<'_> {
     }
 
     fn object(&mut self, depth: usize) -> Parsed<Json> {
-        if depth > MAX_DEPTH {
+        if depth > self.limits.max_depth {
             return Err(ErrorCode::TooDeep);
         }
         self.i += 1;
@@ -236,13 +261,40 @@ fn first_duplicate(v: &Json) -> bool {
 
 /// Stages 1 to 4 of the record rules: size, emptiness, syntax, trailing records, duplicates.
 pub fn parse_record(line: &str) -> Parsed<Json> {
-    if line.len() > MAX_LINE_BYTES {
+    parse_record_with(line, V1_LIMITS)
+}
+
+/// The version a record announces, when it announces one this reader must route to the
+/// version 2 reader: `{`, then the key `v` first, with the number `2`. Anything else is
+/// read as version 1, which refuses it by its own rules.
+pub fn announces_v2(line: &str) -> bool {
+    let b = line.as_bytes();
+    let mut i = 0;
+    let ws = |i: &mut usize| {
+        while matches!(b.get(*i), Some(b' ' | b'\t')) {
+            *i += 1;
+        }
+    };
+    ws(&mut i);
+    for lit in [&b"{"[..], b"\"v\"", b":"] {
+        ws(&mut i);
+        if !b[i.min(b.len())..].starts_with(lit) {
+            return false;
+        }
+        i += lit.len();
+    }
+    ws(&mut i);
+    b.get(i) == Some(&b'2') && !matches!(b.get(i + 1), Some(b'0'..=b'9'))
+}
+
+pub fn parse_record_with(line: &str, limits: Limits) -> Parsed<Json> {
+    if line.len() > limits.max_bytes {
         return Err(ErrorCode::Oversized);
     }
     if line.trim_matches([' ', '\t']).is_empty() {
         return Err(ErrorCode::EmptyRecord);
     }
-    let mut sc = Scanner { s: line.as_bytes(), i: 0 };
+    let mut sc = Scanner { s: line.as_bytes(), i: 0, limits };
     let value = sc.value(0)?;
     sc.ws();
     match sc.peek() {
@@ -262,6 +314,8 @@ pub fn parse_record(line: &str) -> Parsed<Json> {
 pub enum ResultClass {
     Applied(Json),
     Refused(String),
+    /// The model does not state the feature. It never agrees with a refusal.
+    Unsupported(String),
     Yielded,
     Ended,
     IntegrityFailure(String),
@@ -275,7 +329,7 @@ pub struct Request {
     pub bound: Box<dyn BoundOp>,
 }
 
-pub(crate) fn keys_exact(members: &[(String, Json)], expected: &[&str]) -> Parsed<()> {
+pub fn keys_exact(members: &[(String, Json)], expected: &[&str]) -> Parsed<()> {
     if members.iter().any(|(k, _)| !expected.contains(&k.as_str())) {
         return Err(ErrorCode::UnknownKey);
     }
@@ -288,14 +342,14 @@ pub(crate) fn keys_exact(members: &[(String, Json)], expected: &[&str]) -> Parse
     Ok(())
 }
 
-pub(crate) fn valid_id(s: &str) -> bool {
+pub fn valid_id(s: &str) -> bool {
     !s.is_empty()
         && s.len() <= 64
         && s.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-'))
 }
 
 /// Exact decimal i64: `0` or `-?[1-9][0-9]*`, no `+`, no `-0`, within i64.
-pub(crate) fn parse_i64(s: &str) -> Parsed<i64> {
+pub fn parse_i64(s: &str) -> Parsed<i64> {
     let digits = s.strip_prefix('-').unwrap_or(s);
     let well_formed = match digits.as_bytes() {
         [b'0'] => s == "0",
@@ -338,6 +392,9 @@ pub fn encode_result(o: &ResultClass) -> String {
     match o {
         ResultClass::Applied(body) => format!("{{\"applied\":{}}}", encode_json(body)),
         ResultClass::Refused(c) => format!("{{\"refused\":{{\"class\":\"{c}\"}}}}"),
+        ResultClass::Unsupported(f) => {
+            format!("{{\"unsupported\":{{\"feature\":\"{f}\"}}}}")
+        }
         ResultClass::Yielded => "{\"yielded\":{}}".to_string(),
         ResultClass::Ended => "{\"ended\":{}}".to_string(),
         ResultClass::IntegrityFailure(c) => {

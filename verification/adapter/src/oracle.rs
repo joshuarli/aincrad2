@@ -32,3 +32,60 @@ pub fn exchange(oracle: &Path, lines: &[String]) -> Result<(Vec<String>, i32), S
     let code = status.code().unwrap_or(-1);
     Ok((output.lines().map(str::to_string).collect(), code))
 }
+
+/// The oracle kept open for a request-reply conversation, so each request can be built
+/// from the previous reply. A reply that does not come in `timeout` is a timeout; an
+/// oracle that stops writing is a closed peer. Neither is ever an agreement.
+pub struct Session {
+    child: std::process::Child,
+    stdin: std::process::ChildStdin,
+    replies: std::sync::mpsc::Receiver<String>,
+    timeout: std::time::Duration,
+}
+
+impl Session {
+    pub fn open(oracle: &Path, timeout: std::time::Duration) -> Result<Self, crate::trace::ModelError> {
+        use std::io::BufRead;
+        let mut child = Command::new(oracle)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::inherit())
+            .spawn()
+            .map_err(|e| {
+                crate::trace::ModelError::Io(format!("cannot start oracle {}: {e}", oracle.display()))
+            })?;
+        let stdin = child.stdin.take().expect("piped stdin");
+        let stdout = child.stdout.take().expect("piped stdout");
+        let (tx, replies) = std::sync::mpsc::channel();
+        std::thread::spawn(move || {
+            for line in std::io::BufReader::new(stdout).lines() {
+                let Ok(line) = line else { break };
+                if tx.send(line).is_err() {
+                    break;
+                }
+            }
+        });
+        Ok(Self { child, stdin, replies, timeout })
+    }
+}
+
+impl crate::trace::Model for Session {
+    fn ask(&mut self, line: &str) -> Result<String, crate::trace::ModelError> {
+        use crate::trace::ModelError;
+        writeln!(self.stdin, "{line}")
+            .and_then(|()| self.stdin.flush())
+            .map_err(|e| ModelError::Io(format!("write to oracle: {e}")))?;
+        match self.replies.recv_timeout(self.timeout) {
+            Ok(l) => Ok(l),
+            Err(std::sync::mpsc::RecvTimeoutError::Timeout) => Err(ModelError::Timeout),
+            Err(std::sync::mpsc::RecvTimeoutError::Disconnected) => Err(ModelError::Closed),
+        }
+    }
+}
+
+impl Drop for Session {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}

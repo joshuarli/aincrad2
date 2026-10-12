@@ -1,0 +1,1 @@
+{"v":2,"kind":"validate","id":"c1","profile":"reference-v1","domain":"synthetic-counter","state":{"count":"3","count":"4","limit":"10","log":0,"schema":"synthetic-counter/1"}}

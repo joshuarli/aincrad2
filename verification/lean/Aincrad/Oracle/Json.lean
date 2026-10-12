@@ -14,7 +14,7 @@ open Aincrad.Semantics
 inductive ErrorCode where
   | oversized | emptyRecord | malformedJson | malformedNumber | tooDeep | extraRecord
   | duplicateKey | wrongType | missingKey | unknownKey | keyOrder | unknownVersion
-  | badId | unknownProfile | unknownOp | outOfRange
+  | badId | unknownProfile | unknownOp | outOfRange | unknownKind | unknownDomain | badSchema
   deriving DecidableEq, Repr
 
 def ErrorCode.id : ErrorCode → String
@@ -34,6 +34,9 @@ def ErrorCode.id : ErrorCode → String
   | .unknownProfile => "unknown-profile"
   | .unknownOp => "unknown-op"
   | .outOfRange => "out-of-range"
+  | .unknownKind => "unknown-kind"
+  | .unknownDomain => "unknown-domain"
+  | .badSchema => "bad-schema"
 
 inductive J where
   | null
@@ -47,13 +50,21 @@ instance : Inhabited J := ⟨.null⟩
 
 abbrev P := Except ErrorCode
 
-def maxLineBytes : Nat := 4096
-def maxDepth : Nat := 8
+/-- The size, nesting and number rules a record is read under. Version 2 carries
+state projections, so its limits are larger and every bare JSON number must fit 32
+bits (wider integers are decimal strings). -/
+structure Limits where
+  maxBytes : Nat
+  maxDepth : Nat
+  narrowNumbers : Bool
 
-private partial def skipWs (s : ByteArray) (i : Nat) : Nat :=
+def v1Limits : Limits := { maxBytes := 4096, maxDepth := 8, narrowNumbers := false }
+def v2Limits : Limits := { maxBytes := 1048576, maxDepth := 24, narrowNumbers := true }
+
+partial def skipWs (s : ByteArray) (i : Nat) : Nat :=
   if i < s.size && (s.get! i == 32 || s.get! i == 9) then skipWs s (i + 1) else i
 
-private def slice (s : ByteArray) (a b : Nat) : String := String.fromUTF8! (s.extract a b)
+def slice (s : ByteArray) (a b : Nat) : String := String.fromUTF8! (s.extract a b)
 
 private def isDigit (c : UInt8) : Bool := 48 ≤ c && c ≤ 57
 
@@ -73,7 +84,7 @@ private def scanString (s : ByteArray) (i : Nat) : P (String × Nat) :=
       else .error .malformedJson
   go i s.size
 
-private def scanNumber (s : ByteArray) (i : Nat) : P (J × Nat) := do
+private def scanNumber (lim : Limits) (s : ByteArray) (i : Nat) : P (J × Nat) := do
   let start := i
   let mut j := i
   if j < s.size && s.get! j == 45 then j := j + 1
@@ -85,7 +96,12 @@ private def scanNumber (s : ByteArray) (i : Nat) : P (J × Nat) := do
   else throw .malformedNumber
   if j < s.size && (s.get! j == 46 || s.get! j == 101 || s.get! j == 69) then
     throw .malformedNumber
-  return (.num (slice s start j), j)
+  let digits := slice s start j
+  if lim.narrowNumbers then
+    match digits.toInt? with
+    | some n => if -(2 ^ 31) ≤ n && n ≤ 2 ^ 31 - 1 then pure () else throw .outOfRange
+    | none => throw .outOfRange
+  return (.num digits, j)
 
 private def literal (s : ByteArray) (i : Nat) (word : String) (v : J) : P (J × Nat) :=
   let w := word.toUTF8
@@ -94,36 +110,36 @@ private def literal (s : ByteArray) (i : Nat) (word : String) (v : J) : P (J × 
 
 mutual
 /-- One value starting at `i`; `depth` counts the containers already entered. -/
-partial def parseValue (s : ByteArray) (i depth : Nat) : P (J × Nat) := do
+partial def parseValue (lim : Limits) (s : ByteArray) (i depth : Nat) : P (J × Nat) := do
   let i := skipWs s i
   if i ≥ s.size then throw .malformedJson
   let c := s.get! i
-  if c == 123 then parseObject s i (depth + 1)
-  else if c == 91 then parseArray s i (depth + 1)
+  if c == 123 then parseObject lim s i (depth + 1)
+  else if c == 91 then parseArray lim s i (depth + 1)
   else if c == 34 then
     let (str, j) ← scanString s (i + 1)
     return (.str str, j)
-  else if c == 45 || isDigit c then scanNumber s i
+  else if c == 45 || isDigit c then scanNumber lim s i
   else if c == 116 then literal s i "true" (.bool true)
   else if c == 102 then literal s i "false" (.bool false)
   else if c == 110 then literal s i "null" .null
   else throw .malformedJson
 
-partial def parseArray (s : ByteArray) (i depth : Nat) : P (J × Nat) := do
-    if depth > maxDepth then throw .tooDeep
+partial def parseArray (lim : Limits) (s : ByteArray) (i depth : Nat) : P (J × Nat) := do
+    if depth > lim.maxDepth then throw .tooDeep
     let mut j := skipWs s (i + 1)
     if j < s.size && s.get! j == 93 then return (.arr [], j + 1)
     let mut items : Array J := #[]
     repeat
-      let (v, k) ← parseValue s j depth
+      let (v, k) ← parseValue lim s j depth
       items := items.push v
       j := skipWs s k
       if j < s.size && s.get! j == 44 then j := j + 1
       else if j < s.size && s.get! j == 93 then return (.arr items.toList, j + 1)
       else throw .malformedJson
     throw .malformedJson
-partial def parseObject (s : ByteArray) (i depth : Nat) : P (J × Nat) := do
-    if depth > maxDepth then throw .tooDeep
+partial def parseObject (lim : Limits) (s : ByteArray) (i depth : Nat) : P (J × Nat) := do
+    if depth > lim.maxDepth then throw .tooDeep
     let mut j := skipWs s (i + 1)
     if j < s.size && s.get! j == 125 then return (.obj [], j + 1)
     let mut members : Array (String × J) := #[]
@@ -133,7 +149,7 @@ partial def parseObject (s : ByteArray) (i depth : Nat) : P (J × Nat) := do
       let (key, k) ← scanString s (j + 1)
       j := skipWs s k
       unless j < s.size && s.get! j == 58 do throw .malformedJson
-      let (v, k2) ← parseValue s (j + 1) depth
+      let (v, k2) ← parseValue lim s (j + 1) depth
       members := members.push (key, v)
       j := skipWs s k2
       if j < s.size && s.get! j == 44 then j := j + 1
@@ -152,16 +168,18 @@ private partial def hasDuplicate : J → Bool
   | _ => false
 
 /-- Size, emptiness, syntax, trailing records and duplicate keys. -/
-def parseRecord (line : String) : P J := do
+def parseRecordWith (lim : Limits) (line : String) : P J := do
   let s := line.toUTF8
-  if s.size > maxLineBytes then throw .oversized
+  if s.size > lim.maxBytes then throw .oversized
   if skipWs s 0 ≥ s.size then throw .emptyRecord
-  let (v, j) ← parseValue s 0 0
+  let (v, j) ← parseValue lim s 0 0
   let j := skipWs s j
   if j < s.size then
     if s.get! j == 123 then throw .extraRecord else throw .malformedJson
   if hasDuplicate v then throw .duplicateKey
   return v
+
+def parseRecord (line : String) : P J := parseRecordWith v1Limits line
 
 def keysExact (ms : List (String × J)) (expected : List String) : P Unit := do
   if ms.any (fun (k, _) => !expected.contains k) then throw .unknownKey

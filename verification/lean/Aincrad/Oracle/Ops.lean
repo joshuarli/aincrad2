@@ -1,4 +1,5 @@
 import Aincrad.Oracle.Ops.Arith
+import Aincrad.Oracle.Ops.SyntheticCounter
 
 /-!
 The one table of pure operations the oracle answers. A domain adds one import and one
@@ -12,5 +13,12 @@ def pureOps : List OpEntry :=
 
 def findPure (name : String) : Option OpEntry :=
   pureOps.find? (·.name == name)
+
+/-- Every stateful domain the oracle answers, in one table. -/
+def domains : List Domain :=
+  [Ops.SyntheticCounter.domain]
+
+def findDomain (name : String) : Option Domain :=
+  domains.find? (·.name == name)
 
 end Aincrad.Oracle

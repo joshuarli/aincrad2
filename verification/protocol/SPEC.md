@@ -1,4 +1,8 @@
-# Verification wire, version 1
+# Verification wire, versions 1 and 2
+
+Version 1 carries stateless operations (below). Version 2 carries state-bearing domains (the
+"Version 2" section). Both are read by both implementations; a record announces its version in its
+first key.
 
 The verification wire carries one request per line from the harness to an implementation of the
 semantics (the Rust adapter over production code, or the Lean oracle) and one response per line
@@ -118,3 +122,87 @@ An operation is registered on both sides and answered through a table; no shared
   decimal string; a malformed argument is a protocol error, never a result.
 - Every new op ships literal fixtures: a valid request with its two response lines and one invalid
   record per new refusal path, written by hand.
+
+## Version 2: state-bearing domains
+
+A record begins `{"v":2,"kind":...`. A reader routes on the first key: `v` first with the number `2`
+selects this section, anything else is read by the version 1 rules (which refuse an unknown version).
+The error record is shared and keeps `"v":1`.
+
+**Limits.** A record is at most 1 MiB (1048576 bytes); containers nest at most 24 deep (the record
+object is depth 1). A bare JSON number must fit 32 bits (`-2147483648..=2147483647`, else
+`out-of-range` at the point it is scanned); every wider integer is an exact decimal string. The
+grammar, strings and duplicate-key rules are those of version 1. Reason for the numbers: a state
+projection of the largest planned state fits with room; depth 24 covers the record, a projection and its
+nested collections; both bound the recursive reader's stack.
+
+**Requests**, keys in this order, `id`, `profile` as in version 1, `domain` a kebab-case registered
+domain name (`unknown-domain` otherwise):
+
+| kind | keys after `domain` | meaning |
+|---|---|---|
+| `init` | `params` | build the initial state from parameters |
+| `validate` | `state` | state whether a projection satisfies the domain's validity rules |
+| `transition` | `pre`, `input`, `random` | apply one normalized input to a projection |
+
+`params`, `state` and `pre` are *projections*: objects the domain owns, canonical (every object at every
+depth lists its keys in strictly ascending byte order, else `key-order`), with a string member `schema`
+of the form `<name>/<version>` (`[a-z][a-z0-9.-]*/[1-9][0-9]*`, at most 64 bytes; `missing-key`,
+`wrong-type` or `bad-schema`). A schema version a side does not state is answered `unsupported`, never
+a refusal. `input` is a one-key object `{name:{args}}`, canonical throughout; `random` is the ordered
+supply of values the step may draw, each an exact decimal u64 string. An unknown kind is
+`unknown-kind`; an input name the domain does not define is `unknown-op`; argument faults use the
+version 1 codes.
+
+**Responses.** One record per request, keys in this order:
+`v, kind, id, profile, impl, domain, pre, input, result, events, random, post`.
+
+- `pre`: the state the call started from (`null` for `init`). `input`: the input as the answering side
+  understood it, normalized (the parameters for `init`, `null` for `validate`).
+- `result`: the version 1 result variants plus `{"unsupported":{"feature":"<token>"}}`. `unsupported`
+  means the side does not state the feature; it never agrees with a refusal or any other result.
+  `validate` answers `applied {}` or `refused {class: <violated rule>}`.
+- `events`: ordered array of event objects (canonical, domain-owned). Never reordered or deduplicated.
+- `random`: the draws the step made, in order: `{"request":{...},"value":"<u64>"}`. The request object
+  is the domain's description of what it asked for; production's own random output is never fed to the
+  oracle: values are only injected through `random` of a request.
+- `post`: the projection after the call, or `null` when no state remains (integrity failure,
+  unsupported, `validate`). A refusal leaves the state: `post` equals `pre`.
+
+**Comparison.** Two answers agree when every member but `impl` is equal byte for byte. Projections
+carry every field the domain's contracts and later behavior depend on; a production field that is not
+projected is recorded as omitted, with a reason, in the domain's extraction register.
+
+## Modes and statuses (adapter)
+
+- *Transition*: each side builds its precondition from the same parameters (`init`), both state
+  `validate` and must agree and be valid, one input is applied, the complete result is compared.
+- *Trace*: each side is initialized once and advanced through the same inputs. The model is handed only
+  its own previous `post`; production's state never replaces it. The run stops at the first divergence
+  and keeps it with the agreed records before it.
+- *Diagnostic resync*: after a divergence the model is forced onto production's projection so later
+  divergences can be listed. Its report says `diagnostic` and it never passes.
+- Statuses: `pass | fail | not-run | inconclusive | unsupported | not-applicable`. An aggregate is
+  `pass` only when at least one requirement was requested and every one is `pass`; the exit code is
+  zero only then. A protocol error, an unparseable reply, a closed peer or a divergence is `fail`; a
+  timeout, an exhausted case or step budget, or an unexecuted tail is `inconclusive`; the worst status
+  wins (`fail`, `inconclusive`, `unsupported`, `not-run`, `not-applicable`). Reports list cases ordered
+  by identity and are byte-identical for equal inputs, whatever the worker count.
+- Case file (one JSON object per line, not a wire record):
+  `{"id","profile","domain","params","steps":[{"input","random"}]}`; `id` is at most 48 characters.
+  `a2-verification conform` runs a file in a mode.
+
+## Adding a stateful domain (domain-author contract)
+
+- Rust: `adapter/src/ops/<domain>.rs` implements `driver::Driver` over production (`init`, `load`,
+  `project`, `validity`, `step`, `fields`, `panic_class`) and is listed once in `ops::DOMAINS`. It
+  never states an expected answer. A panic is caught and becomes an `integrity-failure`; it is never
+  a refusal. `fields` lists every production field as `Projected(key)` or `Omitted(reason)`, written
+  next to an exhaustive destructuring of the state so a new field breaks the build;
+  `driver::coverage_gaps` reports claims the projection does not meet.
+- Lean: model the domain under `Aincrad/Semantics/`; `Aincrad/Oracle/Ops/<Domain>.lean` defines a
+  `Domain` (`init`, `validate`, `step` over projections as `J`) and is listed once in
+  `Aincrad/Oracle/Ops.lean`. The projection must be lossless for the model: the oracle keeps no state
+  between calls, a trace is a chain of transitions from the model's previous `post`.
+- Fixtures: literal valid sets under `fixtures/valid/` and one invalid record per refusal path under
+  `fixtures/invalid/` (`<code>--<slug>.jsonl`), written by hand; case files under `corpus/`.

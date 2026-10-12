@@ -1,4 +1,5 @@
 import Aincrad.Oracle.Wire
+import Aincrad.Oracle.Wire2
 
 /-!
 The Lean oracle: JSON Lines requests on stdin, one response or error record per
@@ -12,9 +13,12 @@ partial def loop (stdin stdout : IO.FS.Stream) (lineNo : Nat) (bad : Bool) : IO 
   if raw.isEmpty then return bad
   let line := if raw.endsWith "\n" then (raw.dropEnd 1).toString else raw
   let n := lineNo + 1
-  match parseRequest line with
-  | .ok r =>
-    stdout.putStrLn (encodeResponse r)
+  let answer : Except ErrorCode String :=
+    if announcesV2 line then (answerV2 line).map Record.encode
+    else (parseRequest line).map encodeResponse
+  match answer with
+  | .ok out =>
+    stdout.putStrLn out
     stdout.flush
     loop stdin stdout n bad
   | .error code =>

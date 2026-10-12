@@ -4,7 +4,7 @@
 //! implements [`Op`]: decode the argument object, call production, name the outcome.
 //! Add the module under `ops/`, one `mod` line and one table line below, and the same
 //! on the Lean side (`Aincrad/Oracle/Ops.lean`). Stateful domains implement
-//! [`crate::driver::Driver`] instead.
+//! [`crate::driver::Driver`] instead and are listed in `DOMAINS`.
 //!
 //! This module decides nothing about what an operation means.
 
@@ -12,9 +12,11 @@ use std::any::Any;
 use std::marker::PhantomData;
 use std::panic::{self, AssertUnwindSafe};
 
+use crate::driver::ErasedDriver;
 use crate::wire::{ErrorCode, Json, ResultClass};
 
 pub mod arith;
+pub mod synthetic_counter;
 
 /// The class an adapter reports for a panic whose message names none of the
 /// operation's own contracts. The oracle never answers it, so it never agrees.
@@ -97,6 +99,13 @@ pub static PURE: &[&dyn PureOp] = &[
     &Reg::<arith::MulDivWide>::new(),
     &Reg::<arith::TryMulDivWide>::new(),
 ];
+
+/// Every stateful domain the wire knows, in one table.
+pub static DOMAINS: &[&dyn ErasedDriver] = &[&synthetic_counter::CLEAN];
+
+pub fn find_domain(name: &str) -> Option<&'static dyn ErasedDriver> {
+    DOMAINS.iter().copied().find(|d| d.name() == name)
+}
 
 pub fn find_pure(name: &str) -> Option<&'static dyn PureOp> {
     PURE.iter().copied().find(|o| o.name() == name)

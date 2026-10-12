@@ -4,7 +4,14 @@
 mod ops;
 mod profiles;
 mod serve;
+mod status;
+mod trace;
+#[cfg(test)]
+mod trace_tests;
+mod wire2;
 mod compare;
+mod conform;
+mod driver;
 mod evidence;
 mod fixtures;
 mod mutation;
@@ -22,7 +29,10 @@ const USAGE: &str = "usage: a2-verification <command> [options]
   fixtures --oracle PATH [--root DIR]      check the literal wire fixtures against both sides
   mutation-check --oracle PATH [--root DIR] [--mutation ID]
                                            apply a mutation to a temporary engine copy and require detection
-  smoke --oracle PATH [--root DIR]         fixtures, comparison, mutation, and the evidence record";
+  smoke --oracle PATH [--root DIR]         fixtures, comparison, mutation, and the evidence record
+  conform --oracle PATH --cases PATH [--mode transition|trace|diagnostic-resync] [--workers N]
+          [--max-cases N] [--max-steps N] [--timeout-ms N] [--report PATH]
+                                           run state-bearing cases; exit 0 only when every case passes";
 
 const PROFILE: &str = "reference-v1";
 const DEFAULT_MUTATION: &str = "floor-to-truncation";
@@ -35,6 +45,11 @@ struct Args {
     report: Option<PathBuf>,
     root: Option<PathBuf>,
     mutation: Option<String>,
+    mode: Option<String>,
+    workers: Option<usize>,
+    max_cases: Option<usize>,
+    max_steps: Option<usize>,
+    timeout_ms: Option<u64>,
 }
 
 fn parse_args() -> Result<Args, lexopt::Error> {
@@ -48,6 +63,11 @@ fn parse_args() -> Result<Args, lexopt::Error> {
         report: None,
         root: None,
         mutation: None,
+        mode: None,
+        workers: None,
+        max_cases: None,
+        max_steps: None,
+        timeout_ms: None,
     };
     while let Some(arg) = p.next()? {
         match arg {
@@ -57,6 +77,11 @@ fn parse_args() -> Result<Args, lexopt::Error> {
             Long("report") => a.report = Some(p.value()?.into()),
             Long("root") => a.root = Some(p.value()?.into()),
             Long("mutation") => a.mutation = Some(p.value()?.string()?),
+            Long("mode") => a.mode = Some(p.value()?.string()?),
+            Long("workers") => a.workers = Some(p.value()?.parse()?),
+            Long("max-cases") => a.max_cases = Some(p.value()?.parse()?),
+            Long("max-steps") => a.max_steps = Some(p.value()?.parse()?),
+            Long("timeout-ms") => a.timeout_ms = Some(p.value()?.parse()?),
             Value(v) if a.command.is_empty() => a.command = v.string()?,
             _ => return Err(arg.unexpected()),
         }
@@ -123,6 +148,30 @@ fn main() -> ExitCode {
             }
         }
         "smoke" => smoke(&root, &oracle),
+        "conform" => {
+            let Some(cases) = args.cases.clone() else { return fail("conform needs --cases") };
+            let mode = match args.mode.as_deref().map(conform::mode_of) {
+                None => trace::Mode::Trace,
+                Some(Some(m)) => m,
+                Some(None) => return fail("unknown mode"),
+            };
+            let options = conform::Options {
+                oracle,
+                cases,
+                mode,
+                workers: args.workers.unwrap_or(1),
+                budget: trace::Budget {
+                    max_cases: args.max_cases.unwrap_or(usize::MAX),
+                    max_steps_per_case: args.max_steps.unwrap_or(usize::MAX),
+                },
+                timeout: std::time::Duration::from_millis(args.timeout_ms.unwrap_or(30_000)),
+                report: args.report.clone(),
+            };
+            match conform::run(&options) {
+                Ok(code) => ExitCode::from(code),
+                Err(e) => fail(e),
+            }
+        }
         "" | "help" => {
             println!("{USAGE}");
             ExitCode::SUCCESS
