@@ -132,12 +132,14 @@ pub struct Deliberation<'a, 'v> {
     safe_town: [OnceCell<Option<LocationId>>; 2],
     /// What the purse allows, asked by most of daily life.
     means: OnceCell<life::Means>,
+    /// The person's own stats already reckoned, by stat and base.
+    stats: std::cell::RefCell<Vec<(a2_content::stats::Stat, i32, i32)>>,
 }
 
 impl<'a, 'v> Deliberation<'a, 'v> {
     pub(crate) fn new(observation: &'a AgentView<'v>, content: &'a Content) -> Self {
         Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), diagnostic_boss:OnceCell::new(), content, routes: OnceCell::new(), known: OnceCell::new(), dangers: OnceCell::new(), risks: OnceCell::new(),
-            frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()], safe_town: [OnceCell::new(), OnceCell::new()], means: OnceCell::new() }
+            frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()], safe_town: [OnceCell::new(), OnceCell::new()], means: OnceCell::new(), stats: std::cell::RefCell::new(Vec::new()) }
     }
     pub fn counted(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>)->Self {let mut view=Self::new(observation,content);view.diagnostics=diagnostics;view}
     #[inline]
@@ -154,6 +156,15 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     fn shortest_routes(&self, content: &Content) -> &[Option<(u32, LocationId)>] { self.same_pack(content); self.routes.get_or_init(|| shortest_routes(self.observation, content)) }
     fn known_locations(&self, content: &Content) -> &[bool] { self.same_pack(content); self.known.get_or_init(|| known_locations_table(self.observation, content)) }
     fn zone_dangers(&self, content: &Content) -> &[Option<i32>] { self.same_pack(content); self.dangers.get_or_init(|| zone_dangers_table(self.observation, content)) }
+    /// `AgentView::stat`, reckoned once for each stat and base: the sheet, conditions and
+    /// strain it reads are the deliberation's own and do not change while it lasts.
+    pub(crate) fn stat(&self, content: &Content, stat: a2_content::stats::Stat, base: i32) -> i32 {
+        self.same_pack(content);
+        if let Some(&(_, _, value)) = self.stats.borrow().iter().find(|(held, at, _)| *held == stat && *at == base) { return value; }
+        let value = self.observation.stat(content, stat, base);
+        self.stats.borrow_mut().push((stat, base, value));
+        value
+    }
     fn risks(&self, content: &Content) -> &[OnceCell<i32>] { self.same_pack(content); self.risks.get_or_init(|| vec![OnceCell::new(); content.locations.len()]) }
 }
 
