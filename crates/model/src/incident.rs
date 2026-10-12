@@ -26,12 +26,13 @@ pub enum Kept {
 }
 
 /// The bounds a store is held to and what decides which incident goes: the pack's cap and
-/// kinds, the day it is, and whose store it is with the people they know.
+/// kinds, the day it is, and whose store it is with the people they know, ascending by whom
+/// each tie is with as a person holds them.
 #[derive(Clone,Copy)]
 pub struct Keeping<'a> {pub limit:usize,pub kinds:&'a [IncidentDef],pub today:u32,pub holder:PlayerId,pub relations:&'a [Relationship]}
 impl Keeping<'_> {
     /// An act done to the holder or to a friend of theirs is the last they let go.
-    fn close(&self,incident:&Incident)->bool {incident.target.is_some_and(|target|target==self.holder||self.relations.iter().any(|tie|tie.friend&&tie.to==target))}
+    fn close(&self,incident:&Incident)->bool {incident.target.is_some_and(|target|target==self.holder||crate::state::befriended(self.relations,target))}
     /// Ascending in the order incidents go: those not close before those close, then the lowest of
     /// confidence times the kind's weight times freshness, then the oldest learned, then the key.
     fn order(&self,incident:&Incident)->(bool,i64,a2_base::SimTime,IncidentKey) {

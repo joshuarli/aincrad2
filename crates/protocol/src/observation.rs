@@ -792,7 +792,8 @@ contract! {
     pub enum JournalSubject {
         Moment(a2_base::ids::MomentId), Dish(ItemKindId), Fish(ItemKindId), Plant(ItemKindId), Place(LocationId), Song(a2_base::ids::MomentId), Keepsake(a2_base::ids::MomentId),
     }
-    pub struct FirstStatus { pub subject: JournalSubject, pub day: u32, pub title: String }
+    /// A first in the journal: what it was of and the day. Its words are the subject's own name in the pack.
+    pub struct FirstStatus { pub subject: JournalSubject, pub day: u32 }
     pub struct KnownMoment { pub moment: a2_base::ids::MomentId, pub title: String, pub describe: String, pub first_finder: Option<PlayerId>, pub name: Option<String>, pub can_name: bool }
     pub struct KeepsakeStatus { pub item: ItemId, pub moment: a2_base::ids::MomentId, pub title: String, pub given: bool }
     #[derive(Default)]

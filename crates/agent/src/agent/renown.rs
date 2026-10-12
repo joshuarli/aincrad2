@@ -38,8 +38,8 @@ fn theft_act(view:&Deliberation<'_,'_>,content:&Content)->Option<Act> {
         .max_by(|(first,first_id),(second,second_id)|first.score.cmp(&second.score).then(second_id.cmp(first_id)));
     if let Some((weighing,from))=target {return Some(Act::Lift {from,goods:Bundle {goods:vec![Good::Col {amount:weighing.ask}]}});}
     seen.here.crime.thefts.iter().find_map(|choice|match choice.target {
-        TheftTarget::Home(home)=>Some(Act::Steal {target:StoreTarget::Home(home),goods:choice.goods.clone()}),
-        TheftTarget::Group(group)=>Some(Act::Steal {target:StoreTarget::Group(group),goods:choice.goods.clone()}),
+        TheftTarget::Home(home)=>Some(Act::Steal {target:StoreTarget::Home(home),goods:Bundle {goods:vec![choice.good.clone()]}}),
+        TheftTarget::Group(group)=>Some(Act::Steal {target:StoreTarget::Group(group),goods:Bundle {goods:vec![choice.good.clone()]}}),
         TheftTarget::Person(_)=>None,
     })
 }
@@ -162,7 +162,7 @@ mod tests {
         let (mut content,kind)=thief_pack();
         let mut observation=fixtures::view();observation.me.sheet.traits.push(SheetTrait {kind,level:1});
         let goods=Bundle {goods:vec![Good::Col {amount:7}]};
-        observation.here.crime.thefts.push(a2_protocol::TheftChoice {target:TheftTarget::Home(DwellingId(0)),goods:goods.clone()});
+        observation.here.crime.thefts.push(a2_protocol::TheftChoice {target:TheftTarget::Home(DwellingId(0)),good:Good::Col {amount:7}});
         fixtures::subjective(&observation,&mut content);
         assert!(matches!(&chosen(&content,&observation)[..],[Act::Steal {target:StoreTarget::Home(DwellingId(0)),goods:taken}] if taken==&goods));
     }

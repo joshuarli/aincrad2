@@ -98,7 +98,7 @@ impl World {
             if let Err(failure)=self.apply_act(id,act) {self.players[id.index()].failures.push(failure.clone());report.act_failures.push((u8::try_from(index).expect("bounded acts"),failure));}
             if self.violence.pending.is_some()||self.encounter_for(id).is_some()||!self.players[id.index()].is_alive() {return report;}
         }
-        if self.parties.iter().any(|party|party.pending_members.contains(&id))||self.group_leader(id).is_some_and(|leader|leader!=id) {
+        if self.waiting_to_join(id)||self.group_leader(id).is_some_and(|leader|leader!=id) {
             let failure=match turn.action {Action::Wait {minutes} if minutes>0=>{
                 // A follower's wait acknowledges the company rather than starting
                 // its own episode. An idle company must still let them review it.

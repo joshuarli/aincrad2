@@ -691,6 +691,33 @@ fn commitment_causes_require_an_earlier_receipt_in_the_chronicle_prefix() {
 }
 
 #[test]
+fn validation_resumed_after_an_appended_chronicle_agrees_with_a_whole_validation() {
+    let content=fixture();let mut world=World::new(&content,&a2_battle::BattlePack::default(),3);
+    let promise=CommitmentId(0);let mut checked=crate::world::ChronicleChecked::default();
+    world.validate_invariants_after(&mut checked).unwrap();
+    // A receipt checked in one validation stands for a cause appended before the next.
+    world.standing.commitments.push(crate::Commitment {receipt:None,id:promise,created:world.time,created_by:PlayerId(0),recipient:PlayerId(1),proposal:Proposal::Membership,window:Window {start:world.time,end:SimTime(60)},location:Some(LocationId(0)),obligations:Vec::new(),phase:crate::CPhase::Closed,via:None});
+    let proposed=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0));
+    world.validate_invariants_after(&mut checked).unwrap();
+    world.record_with_causes(Receipt::IntentionChange {planner:PlayerId(0),active:0,method:None},LocationId(0),Some(Vec::new()),vec![Reason {reference:ReasonRef::Commitment(promise),weight:1000}],None);
+    world.validate_invariants().unwrap();world.validate_invariants_after(&mut checked).unwrap();
+    // What is appended is read and refused as a whole validation refuses it, and a refusal
+    // leaves nothing checked, so the next validation reads the whole chronicle again.
+    let claim=world.record(Receipt::IntentionChange {planner:PlayerId(0),active:0,method:None},LocationId(0));
+    world.chronicle[claim.index()].reasons.push(Reason {reference:ReasonRef::Commitment(CommitmentId(1)),weight:1000});
+    let whole=world.validate_invariants().unwrap_err();
+    assert_eq!(world.validate_invariants_after(&mut checked).unwrap_err(),whole);
+    world.chronicle[claim.index()].reasons.clear();
+    world.chronicle[proposed.index()].time=SimTime(5);
+    assert_eq!(world.validate_invariants_after(&mut checked).unwrap_err(),world.validate_invariants().unwrap_err(),"after a refusal the whole chronicle is read");
+    world.chronicle[proposed.index()].time=SimTime::ZERO;
+    world.validate_invariants_after(&mut checked).unwrap();
+    // A chronicle shorter than was checked is no continuation of it.
+    world.chronicle.pop();
+    assert!(world.validate_invariants_after(&mut checked).is_err());
+}
+
+#[test]
 fn commitment_receipt_is_recorded_before_consequences_and_checked_on_restore() {
     let content=fixture();let mut world=World::new(&content,&a2_battle::BattlePack::default(),3);
     let promise=CommitmentId(0);

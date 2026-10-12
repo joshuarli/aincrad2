@@ -37,16 +37,52 @@ impl Eq for LiveCommitments {}
 impl std::fmt::Debug for LiveCommitments {fn fmt(&self,f:&mut std::fmt::Formatter<'_>)->std::fmt::Result {f.write_str("LiveCommitments")}}
 impl LiveCommitments {
     /// Brings the list up to `commitments` and returns it.
-    fn refresh(&mut self,commitments:&[Commitment])->&[CommitmentId] {
+    pub(crate) fn refresh(&mut self,commitments:&[Commitment])->&[CommitmentId] {
         assert!(self.read<=commitments.len(),"the commitment history only grows");
         self.ids.extend(commitments[self.read..].iter().map(|commitment|commitment.id));self.read=commitments.len();
         self.ids.retain(|id|matches!(commitments[id.index()].phase,CPhase::Proposed|CPhase::Open));
         &self.ids
     }
     pub(crate) fn backing(&self)->u64 {crate::memory::vec_backing(&self.ids)}
+    /// Every commitment of `commitments` that may still be open, ascending, read without
+    /// bringing the list up to date: those listed when it was last brought up, then each
+    /// made since. Any commitment not among them is closed, refused or expired.
+    pub(crate) fn may_be_open<'a>(&'a self,commitments:&'a [Commitment])->impl Iterator<Item=&'a Commitment>+'a {
+        assert!(self.read<=commitments.len(),"the commitment history only grows");
+        self.ids.iter().map(|id|&commitments[id.index()]).chain(&commitments[self.read..])
+    }
+}
+
+/// The parties someone may be waiting to join, ascending: each that had someone waiting when
+/// the list was last brought up, each someone has been put waiting for since, and each made
+/// since. Nobody is put waiting for a party except by `join_party`, which notes it here, and
+/// waiting only ever ends otherwise; so a party not among these has nobody waiting. It is
+/// derived from the parties alone, so snapshots omit it, comparisons ignore it, and a restored
+/// world reads every party afresh.
+#[derive(Default, Clone)]
+pub(crate) struct WaitingParties {read:usize,ids:Vec<PartyId>}
+impl PartialEq for WaitingParties {fn eq(&self,_other:&Self)->bool {true}}
+impl Eq for WaitingParties {}
+impl std::fmt::Debug for WaitingParties {fn fmt(&self,f:&mut std::fmt::Formatter<'_>)->std::fmt::Result {f.write_str("WaitingParties")}}
+impl WaitingParties {
+    /// Notes that someone was put waiting for `id`, dropping each listed party nobody waits for.
+    fn note(&mut self,parties:&[Party],id:PartyId) {
+        assert!(self.read<=parties.len(),"parties are only added to");
+        self.ids.extend(parties[self.read..].iter().map(|party|party.id));self.read=parties.len();
+        self.ids.retain(|listed|!parties[listed.index()].pending_members.is_empty());
+        if let Err(at)=self.ids.binary_search(&id) {self.ids.insert(at,id);}
+    }
+    /// Every party of `parties` someone may be waiting to join.
+    fn listed<'a>(&'a self,parties:&'a [Party])->impl Iterator<Item=&'a Party>+'a {
+        assert!(self.read<=parties.len(),"parties are only added to");
+        self.ids.iter().map(|id|&parties[id.index()]).chain(&parties[self.read..])
+    }
+    pub(crate) fn backing(&self)->u64 {crate::memory::vec_backing(&self.ids)}
 }
 
 impl World {
+    /// Whether `player` is waiting to join a party.
+    pub(crate) fn waiting_to_join(&self,player:PlayerId)->bool {self.waiting_parties.listed(&self.parties).any(|party|party.pending_members.contains(&player))}
     /// Memory capacity can fall when strain rises or a learned way of life fades.
     /// Keep protected facts; evict the rest by news, confidence, age and key.
     pub(crate) fn trim_beliefs(&mut self,id:PlayerId) {
@@ -55,7 +91,7 @@ impl World {
         let fame_before=self.held_fame(id);
         while self.players[id.index()].beliefs.len()>limit {
             let player=&self.players[id.index()];
-            let victim=player.beliefs.iter().enumerate().filter(|(_,belief)|!player.mind.intention.as_ref().is_some_and(|intention|intention.assumptions.iter().any(|assumption|crate::state::FactKey::from(&assumption.fact)==belief.key))&&!(self.content.facts[belief.key.kind.index()].args.first()==Some(&a2_content::FactType::Player)&&player.relations.iter().any(|tie|tie.friend&&tie.to.0==belief.key.a))).min_by_key(|(_,belief)|{let news=self.content.facts[belief.key.kind.index()].news.get();let freshness=mul_div(1000,1,i64::from(self.time.day().saturating_sub(belief.evidence.observed_at.unwrap_or(belief.learned).day()))+1);(i64::from(belief.confidence.get())*i64::from(news)*freshness,belief.learned,belief.key)}).map(|(at,_)|at).expect("memory capacity holds its protected facts");
+            let victim=player.beliefs.iter().enumerate().filter(|(_,belief)|!player.mind.intention.as_ref().is_some_and(|intention|intention.assumptions.iter().any(|assumption|crate::state::FactKey::from(&assumption.fact)==belief.key))&&!(self.content.facts[belief.key.kind.index()].args.first()==Some(&a2_content::FactType::Player)&&a2_model::state::befriended(&player.relations,PlayerId(belief.key.a)))).min_by_key(|(_,belief)|{let news=self.content.facts[belief.key.kind.index()].news.get();let freshness=mul_div(1000,1,i64::from(self.time.day().saturating_sub(belief.evidence.observed_at.unwrap_or(belief.learned).day()))+1);(i64::from(belief.confidence.get())*i64::from(news)*freshness,belief.learned,belief.key)}).map(|(at,_)|at).expect("memory capacity holds its protected facts");
             self.players[id.index()].beliefs.remove(victim);
         }
         self.update_held_fame(id,fame_before);
@@ -90,7 +126,11 @@ impl World {
             incoming.origin=incoming.evidence.known_origin;
         }
         if incoming.confidence.get()<floor{return;}
-        let existing=self.players[player.index()].beliefs.binary_search_by_key(&incoming.key,|b|b.key).ok();
+        // Each kind occupies one sorted range of the memory: the held key is looked for there,
+        // and the range is what the kind's cap counts.
+        let kind_range=|beliefs:&[Belief]|{let start=beliefs.partition_point(|b|b.key.kind<kind_id);(start,start+beliefs[start..].partition_point(|b|b.key.kind<=kind_id))};
+        let (mut start,mut end)=kind_range(&self.players[player.index()].beliefs);
+        let existing=self.players[player.index()].beliefs[start..end].binary_search_by_key(&incoming.key,|b|b.key).ok().map(|at|start+at);
         let old=existing.map(|i|self.players[player.index()].beliefs[i].clone());
         let mut misinformation=None;
         let receipt=incoming.evidence.received;
@@ -141,13 +181,15 @@ impl World {
                 incoming.contested=true;
             }
         }
+        // Recording a correction can move other memories; the kind's range is found again after it.
+        if misinformation.is_some() {(start,end)=kind_range(&self.players[player.index()].beliefs);}
         let beliefs=&self.players[player.index()].beliefs;
         let changed=existing.is_none_or(|i|{let old=&beliefs[i];old.value!=incoming.value||old.confidence!=incoming.confidence||old.source!=incoming.source||old.hops!=incoming.hops||old.contested!=incoming.contested});
         // No memory holds fewer than the pack's limit, so a memory with room for one more under
         // it decides nothing by its own, larger limit, which need not be reckoned.
         let floor_limit=usize::from(self.content.tuning.belief_limit);
         let limit=if beliefs.len()<floor_limit {floor_limit} else {self.belief_limit(player)};
-        let kind_count=beliefs.partition_point(|b|b.key.kind<=kind_id)-beliefs.partition_point(|b|b.key.kind<kind_id);
+        let kind_count=end-start;
         let mut fame=self.fame_touch(player);
         fame.touch(&self.content,beliefs,incoming.key);
         // Replacing a retained key cannot increase either bound. Overfull pinned sets
@@ -162,7 +204,7 @@ impl World {
             let learner=&mut self.players[player.index()];
             let (beliefs,mind,relations)=(&mut learner.beliefs,&learner.mind,&learner.relations);
             let pinned=|key:&FactKey|mind.intention.as_ref().is_some_and(|intention|intention.assumptions.iter().any(|assumption|FactKey::from(&assumption.fact)==*key));
-            let friend=|id:u32|relations.iter().any(|relation|relation.friend&&relation.to==PlayerId(id));
+            let friend=|id:u32|a2_model::state::befriended(relations,PlayerId(id));
             if incoming.confidence.get()<floor&&!pinned(&incoming.key)&&!(player_argument&&friend(incoming.key.a)) {if let Some(index)=existing{beliefs.remove(index);}self.settle_fame(player,fame);return;}
             // Evaluate retention with the incoming key present, but allocate its slot only
             // after eviction. Inserting a temporary extra entry can double a full Vec's backing.
@@ -178,15 +220,28 @@ impl World {
                 }
                 least.map(|(_,candidate)|candidate)
             }
+            // The eviction that makes room for the newcomer: it takes the evicted slot and the
+            // beliefs between the two places move by one, which leaves the order removing one and
+            // inserting the other would, without moving the rest of the memory twice.
+            fn take_place(beliefs:&mut [Belief],index:usize,retained:&Belief) {
+                let at=beliefs.binary_search_by_key(&retained.key,|b|b.key).expect_err("incoming key is new");
+                beliefs[index]=retained.clone();
+                if at<=index {beliefs[at..=index].rotate_right(1);} else {beliefs[index..at].rotate_left(1);}
+            }
             let mut pending=match existing {Some(i)=>{beliefs[i]=incoming.clone();None},None=>Some(&incoming)};
-            // Each kind occupies one sorted range; evictions stay inside it, so only its end moves.
-            let start=beliefs.partition_point(|b|b.key.kind<kind_id);
-            let mut end=beliefs.partition_point(|b|b.key.kind<=kind_id);
+            // Evictions for the kind's cap stay inside its range, so only its end moves.
             loop {
                 if end-start+usize::from(pending.is_some())<=usize::from(cap){break;}
                 let victim=least(beliefs[start..end].iter().enumerate().map(|(i,b)|(Candidate::Held(start+i),b)).chain(pending.iter().map(|b|(Candidate::Incoming,*b))),
                     |b|(b.confidence,b.learned,b.key),|b|pinned(&b.key)||(player_argument&&friend(b.key.a)));
-                let Some(victim)=victim else {break;};match victim {Candidate::Held(index)=>{fame.touch(content,beliefs,beliefs[index].key);beliefs.remove(index);end-=1;},Candidate::Incoming=>pending=None}
+                let Some(victim)=victim else {break;};
+                match (victim,pending) {
+                    // The last eviction the cap asks for, in a memory that then has room: the
+                    // newcomer takes the place made for it.
+                    (Candidate::Held(index),Some(retained)) if end-start<=usize::from(cap)&&beliefs.len()<=limit=>{fame.touch(content,beliefs,beliefs[index].key);take_place(beliefs,index,retained);pending=None;},
+                    (Candidate::Held(index),_)=>{fame.touch(content,beliefs,beliefs[index].key);beliefs.remove(index);end-=1;},
+                    (Candidate::Incoming,_)=>pending=None,
+                }
             }
             let deed=content.runtime.fact(FactName::Deed);
             while beliefs.len()+usize::from(pending.is_some())>limit {
@@ -201,15 +256,7 @@ impl World {
                     Candidate::Held(index)=>{
                         fame.touch(content,beliefs,beliefs[index].key);
                         match pending {
-                            // The eviction that makes room for the newcomer: it takes the evicted slot and
-                            // the beliefs between the two places move by one, which leaves the order removing
-                            // one and inserting the other would, without moving the rest of the memory twice.
-                            Some(retained) if beliefs.len()==limit=>{
-                                let at=beliefs.binary_search_by_key(&retained.key,|b|b.key).expect_err("incoming key is new");
-                                beliefs[index]=retained.clone();
-                                if at<=index {beliefs[at..=index].rotate_right(1);} else {beliefs[index..at].rotate_left(1);}
-                                pending=None;
-                            },
+                            Some(retained) if beliefs.len()==limit=>{take_place(beliefs,index,retained);pending=None;},
                             _=>{beliefs.remove(index);},
                         }
                     },
@@ -289,8 +336,8 @@ impl World {
             },
             Truth::BossPattern=>self.content.bosses.get(usize::try_from(key.a).ok()?)?.phases.get(usize::try_from(key.b.checked_sub(1)?).ok()?).map(|p|i32::from(p.pattern.0)),
             Truth::BossStrength=>self.content.bosses.get(usize::try_from(key.a).ok()?).map(|b|i32::try_from(b.recommended_power).expect("power fits fact")),
-            Truth::RaidMeeting=>self.standing.commitments.iter().find(|c|c.phase==CPhase::Open&&c.created_by.0==key.b&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).map(|c|i32::try_from(c.window.start.0).expect("meeting time fits fact")),
-            Truth::RaidMeetingLocation=>self.standing.commitments.iter().find(|c|c.phase==CPhase::Open&&c.created_by.0==key.b&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).and_then(|c|c.location).map(|at|i32::from(at.0)),
+            Truth::RaidMeeting=>self.live_commitments.may_be_open(&self.standing.commitments).find(|c|c.phase==CPhase::Open&&c.created_by.0==key.b&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).map(|c|i32::try_from(c.window.start.0).expect("meeting time fits fact")),
+            Truth::RaidMeetingLocation=>self.live_commitments.may_be_open(&self.standing.commitments).find(|c|c.phase==CPhase::Open&&c.created_by.0==key.b&&matches!(c.proposal,Proposal::RaidSignup {boss} if u32::from(boss.0)==key.a)).and_then(|c|c.location).map(|at|i32::from(at.0)),
             Truth::DwellingHolder=>self.dwelling_holder(key.a),
             Truth::TavernStanding=>self.tavern_standing(LocationId(u16::try_from(key.a).ok()?)),
             Truth::TavernGuild=>self.tavern_at(LocationId(u16::try_from(key.a).ok()?)).and_then(|index|self.taverns[index].guild).map(|group|i32::try_from(group.0).expect("a group fits a fact")),
@@ -400,20 +447,19 @@ impl World {
         let limit=usize::from(self.content.tuning.relationship_limit);
         #[cfg(feature = "memory-audit")]
         if self.players[from.index()].relations.len()>=limit&&!self.players[from.index()].relations.iter().any(|edge|edge.to==to) {crate::memory::capture(self);}
-        if !self.players[from.index()].relations.iter().any(|r|r.to==to) {
-            if self.players[from.index()].relations.len()>=limit {
-                // Nobody `from` holds an open agreement with is forgotten. Only the agreements that
-                // may still be open are read, once here and not once per acquaintance.
-                let commitments=&self.standing.commitments;
-                let held:Vec<PlayerId>=self.live_commitments.refresh(commitments).iter().map(|id|&commitments[id.index()]).filter(|c|c.phase==CPhase::Open&&(c.created_by==from||c.recipient==from)).map(|c|if c.created_by==from {c.recipient} else {c.created_by}).collect();
-                let edges=&mut self.players[from.index()].relations;
-                let eviction=edges.iter().enumerate().filter(|(_,r)|!r.friend&&!held.contains(&r.to)).min_by_key(|(_,r)|(i32::from(r.familiarity.get())+i32::from(r.trust.get()).abs()+i32::from(r.affinity.get()).abs(),r.to)).map(|(i,_)|i);
-                if let Some(index)=eviction {edges.remove(index);}else{return None;}
-            }
+        if let Some(at)=a2_model::state::tie(&self.players[from.index()].relations,to) {return Some(at);}
+        if self.players[from.index()].relations.len()>=limit {
+            // Nobody `from` holds an open agreement with is forgotten. Only the agreements that
+            // may still be open are read, once here and not once per acquaintance.
+            let commitments=&self.standing.commitments;
+            let held:Vec<PlayerId>=self.live_commitments.refresh(commitments).iter().map(|id|&commitments[id.index()]).filter(|c|c.phase==CPhase::Open&&(c.created_by==from||c.recipient==from)).map(|c|if c.created_by==from {c.recipient} else {c.created_by}).collect();
             let edges=&mut self.players[from.index()].relations;
-            edges.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to,familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:self.time.day(),memories:Vec::new(),seen:None,dead:false,occupation:None});edges.sort_by_key(|r|r.to);
+            let eviction=edges.iter().enumerate().filter(|(_,r)|!r.friend&&!held.contains(&r.to)).min_by_key(|(_,r)|(i32::from(r.familiarity.get())+i32::from(r.trust.get()).abs()+i32::from(r.affinity.get()).abs(),r.to)).map(|(i,_)|i);
+            if let Some(index)=eviction {edges.remove(index);}else{return None;}
         }
-        self.players[from.index()].relations.iter().position(|edge|edge.to==to)
+        let edges=&mut self.players[from.index()].relations;
+        edges.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to,familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:self.time.day(),memories:Vec::new(),seen:None,dead:false,occupation:None});edges.sort_by_key(|r|r.to);
+        a2_model::state::tie(&self.players[from.index()].relations,to)
     }
     pub(crate) fn relation_effect_id(&mut self,from:PlayerId,to:PlayerId,rule_id:RelRuleId,event:EventId,commitment:Option<CommitmentId>) {
         if from==to {return;}
@@ -1122,7 +1168,7 @@ impl World {
         if a.party.is_some()&&a.party==b.party{return Ok(());}
         if b.party.is_some(){return Err(Failure::PartyFull);}
         if let Some(id)=a.party && self.parties[id.index()].pending_members.contains(&member){return Ok(());}
-        if self.parties.iter().any(|party|party.pending_members.contains(&member)){return Err(Failure::PartyFull);}
+        if self.waiting_to_join(member){return Err(Failure::PartyFull);}
         if a.party.is_some_and(|id|self.parties[id.index()].members.len()+self.parties[id.index()].pending_members.len()>=6){return Err(Failure::PartyFull);}
         Ok(())
     }
@@ -1152,7 +1198,7 @@ impl World {
             let duration=u16::try_from(ends.0-self.time.0).expect("party episode duration fits");
             #[cfg(feature = "memory-audit")] crate::memory::capture(self);
             let p=&mut self.players[member.index()];p.activity=Some(Activity {id:episode,action:Action::Wait {minutes:duration},started:self.time,ends,attribution:Default::default(),expedition:p.expedition});p.wake_gen=p.wake_gen.checked_add(1).expect("wake generations exhausted");let generation=p.wake_gen;
-            self.tuning_episode_started(member);self.parties[id.index()].pending_members.push(member);self.parties[id.index()].pending_members.sort();self.schedule(ends,EventKind::Wake {player:member,generation});return Ok(());
+            self.tuning_episode_started(member);self.parties[id.index()].pending_members.push(member);self.parties[id.index()].pending_members.sort();self.waiting_parties.note(&self.parties,id);self.schedule(ends,EventKind::Wake {player:member,generation});return Ok(());
         }
         self.finish_wait(member);self.attach_party_member(id,member);
         self.players[member.index()].wake_gen=self.players[member.index()].wake_gen.checked_add(1).expect("wake generations exhausted");
@@ -1899,6 +1945,18 @@ mod tests {
         }
     }
     #[test]
+    fn a_newcomer_to_a_full_kind_lands_in_key_order_on_either_side_of_the_evicted_belief() {
+        // The weakest of the kind's four is the third; other kinds' beliefs sit on both sides.
+        for (newcomer,expected) in [(0,[0,1,3,7]),(4,[1,3,4,7]),(6,[1,3,6,7]),(9,[1,3,7,9])] {
+            let mut w=fixture();std::sync::Arc::make_mut(&mut w.content).facts[1].cap=4;
+            let held=|kind:u16,a:u32,confidence:i32|{let mut held=belief(1,confidence,Source::Observed);held.key=FactKey {kind:FactKindId(kind),a,b:0};held};
+            w.players[0].beliefs=std::iter::once(held(0,0,1000)).chain([(1,1000),(3,1000),(5,100),(7,1000)].map(|(a,confidence)|held(1,a,confidence))).chain([held(2,0,1000)]).collect();
+            w.learn(PlayerId(0),held(1,newcomer,1000));
+            let kept:Vec<_>=w.players[0].beliefs.iter().map(|held|(held.key.kind.0,held.key.a)).collect();
+            assert_eq!(kept,std::iter::once((0,0)).chain(expected.map(|a|(1,a))).chain([(2,0)]).collect::<Vec<_>>(),"newcomer {newcomer}");
+        }
+    }
+    #[test]
     fn kind_eviction_preserves_surrounding_kinds_pins_and_friends_after_multiple_removals() {
         for confidence in [50,300] {
             let mut w=fixture();std::sync::Arc::make_mut(&mut w.content).facts[1].cap=3;
@@ -2587,6 +2645,18 @@ mod tests {
     #[test]
     fn deferred_party_join_attaches_only_after_current_episode_and_accounts_wait() {
         let mut w=fixture();w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();assert!(w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}}).action_failure.is_none());w.time=SimTime(10);w.join_party(PlayerId(0),PlayerId(2)).unwrap();assert_eq!(w.players[2].party,None);w.time=SimTime(60);w.complete_episode(PlayerId(0));assert_eq!(w.players[2].party,Some(PartyId(0)));assert_eq!(w.players[2].cognition.waking_minutes,50);assert_eq!(w.players[2].last_outcome.as_ref().unwrap().action,Action::Wait {minutes:50});assert!(w.parties[0].pending_members.is_empty());
+    }
+    #[test]
+    fn who_waits_to_join_a_party_is_read_from_the_listed_parties_as_from_them_all() {
+        let scan=|w:&World,player:PlayerId|w.parties.iter().any(|party|party.pending_members.contains(&player));
+        let agree=|w:&World|for raw in 0..3 {assert_eq!(w.waiting_to_join(PlayerId(raw)),scan(w,PlayerId(raw)),"player {raw}");};
+        let mut w=fixture();agree(&w);
+        w.join_party(PlayerId(0),PlayerId(1)).unwrap();w.queue.clear();agree(&w);
+        w.apply(PlayerId(0),a2_protocol::Turn {acts:Vec::new(),action:Action::Wait {minutes:60}});w.time=SimTime(10);
+        w.join_party(PlayerId(0),PlayerId(2)).unwrap();agree(&w);assert!(w.waiting_to_join(PlayerId(2)));
+        // A restored world has listed nothing and reads every party.
+        let restored=World::restore(&w.content,&a2_battle::BattlePack::default(),&w.snapshot()).unwrap();agree(&restored);assert!(restored.waiting_to_join(PlayerId(2)));
+        w.time=SimTime(60);w.complete_episode(PlayerId(0));agree(&w);assert!(!w.waiting_to_join(PlayerId(2)));
     }
     #[test]
     fn repeated_join_at_episode_boundary_stays_pending_until_completion_without_roster_overlap() {

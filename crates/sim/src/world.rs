@@ -93,6 +93,8 @@ pub struct World {
     #[serde(skip)] pub(crate) tuning_trace:crate::tuning_trace::TuningTrace,
     #[serde(skip)] pub(crate) decision_scratch:crate::instrumentation::DecisionScratch,
     #[serde(skip)] pub(crate) live_commitments:crate::social::LiveCommitments,
+    #[serde(skip)] pub(crate) replay_checks:crate::bridge::ReplayChecks,
+    #[serde(skip)] pub(crate) waiting_parties:crate::social::WaitingParties,
     pub combat_metrics:CombatMetrics,
     pub misinformation_metrics:MisinformationMetrics,
     /// What daily life keeps beyond its people: one entry for each water, chest and
@@ -128,6 +130,11 @@ pub struct World {
     #[serde(skip)] pub telling:Arc<a2_content::telling::TellingPack>,
     #[serde(skip)] pub links:crate::bridge::Links,
 }
+/// How much of a world's chronicle has passed validation, and what its events said of the
+/// commitments: the earliest receipt of each commitment the history held, and receipts naming
+/// one it did not hold yet. See `World::validate_invariants_after`.
+#[derive(Clone, Debug, Default)]
+pub struct ChronicleChecked {events:usize,receipts:Vec<Option<(SimTime,EventId)>>,ahead:Vec<(usize,(SimTime,EventId))>}
 /// How many entries a list that keeps a run's history makes room for at a time.
 const HISTORY_STEP:usize=1024;
 /// Makes room for one more entry in a list that only grows and is kept for the whole
@@ -183,7 +190,7 @@ impl World {
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
             work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),registries:Vec::new(),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],goal_events:Vec::new(),career_events:Vec::new(),wedding_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
-            trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),live_commitments:Default::default(),tuning_trace:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
+            trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),live_commitments:Default::default(),replay_checks:Default::default(),waiting_parties:Default::default(),tuning_trace:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
             moments:vec![Default::default();content.moments.len()],waters:crate::life::larder::waters(&content),game:crate::life::game::game_stocks(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),apprenticeships:Vec::new(),songs:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),lots:Vec::new(),cook_offs:Vec::new(),dwellings:crate::life::home::dwellings(&content),garden:crate::life::garden::gardens(&content),taverns:crate::life::tavern::taverns(&content),patronage:Default::default(),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
         world.spawn(given);
         world.ledger.money_source(crate::ledger::MoneySource::Birth,world.money_initial);
@@ -280,6 +287,8 @@ impl World {
         if world.wallet_debits.len()!=world.players.len()||world.external_consent.len()!=world.players.len() {return Err("resolver debit cardinality differs".into());}
         if world.scheduler_minute>world.time||world.scheduler_decided as usize>DECISIONS_A_MINUTE_EACH*world.players.len().max(1)||world.scheduler_watched.iter().any(|(actor,_)|actor.index()>=world.players.len()) {return Err("bounded scheduler guard violated".into());}
         world.validate_invariants()?;world.validate_live_encounters()?;
+        // Readers of a restored world ask after open commitments; list them once, not per question.
+        world.live_commitments.refresh(&world.standing.commitments);
         #[cfg(feature = "memory-audit")] crate::memory::capture(&world);
         Ok(world)}
     /// Group authority never grants a leader permission to begin new danger for an absent controller.
@@ -721,7 +730,18 @@ impl World {
             _=>None,
         }).collect()
     }
-    pub fn validate_invariants(&self)->Result<(),String> {
+    pub fn validate_invariants(&self)->Result<(),String> {self.validate_invariants_after(&mut ChronicleChecked::default())}
+    /// `validate_invariants` for a caller that validated this world before, with `checked`,
+    /// and has only appended to its chronicle since, as a checkpoint writer following one world
+    /// does: the events checked then are not read again. A failure, or a chronicle shorter than
+    /// was checked, leaves `checked` empty, so the next validation reads the whole chronicle.
+    pub fn validate_invariants_after(&self,checked:&mut ChronicleChecked)->Result<(),String> {
+        let from=std::mem::take(checked);
+        let reached=self.validate_invariants_from(from)?;
+        *checked=reached;
+        Ok(())
+    }
+    fn validate_invariants_from(&self,checked:ChronicleChecked)->Result<ChronicleChecked,String> {
         if self.players.len()>usize::from(u16::MAX) {return Err("population exceeds the birth domain".into());}
         self.validate_romances()?;
         self.validate_crime()?;
@@ -747,14 +767,24 @@ impl World {
         // Only receipts in the preceding prefix can justify a commitment cause.
         // Keep its earliest time/ID pair so repeated causes do not rescan history,
         // including when a malformed chronicle has receipts out of time order.
-        let mut commitment_receipts:Vec<Option<(SimTime,EventId)>>=vec![None;self.standing.commitments.len()];
-        for (index,event) in self.chronicle.iter().enumerate() {
+        let ChronicleChecked {events:from,receipts:mut commitment_receipts,mut ahead}=checked;
+        if from>self.chronicle.len() {return Err("the chronicle is shorter than when it was last validated".into());}
+        // The commitment history only grows: receipts found for commitments it did not yet hold
+        // count from when it does.
+        commitment_receipts.resize(self.standing.commitments.len().max(commitment_receipts.len()),None);
+        ahead.retain(|(commitment,current)|{
+            let Some(receipt)=commitment_receipts.get_mut(*commitment) else {return true;};
+            *receipt=Some(receipt.map_or(*current,|prior|prior.min(*current)));false
+        });
+        // Each kind's actor bounds, reckoned once rather than for each of its events.
+        let actor_bounds:Vec<(usize,usize)>=self.content.chronicle_kinds.iter().map(|kind|crate::receipt::actor_count_bounds(&kind.schema)).collect();
+        for (index,event) in self.chronicle.iter().enumerate().skip(from) {
             if event.id.index()!=index||event.kind.index()>=self.content.chronicle_kinds.len()||event.actors.iter().any(|actor|actor.index()>=self.players.len()) {return Err("chronicle identity or actor reference violated".into());}
             if matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::NerveStrained|ChronicleName::NerveEased))&&!(0..=i32::from(u16::MAX)).contains(&event.value) {
                 return Err("stress reading exceeds the meter storage domain".into());
             }
             let schema=&self.content.chronicle_kinds[event.kind.index()].schema;
-            let (min_actors,max_actors)=crate::receipt::actor_count_bounds(schema);
+            let (min_actors,max_actors)=actor_bounds[event.kind.index()];
             if !(min_actors..=max_actors).contains(&event.actors.len()) {return Err("chronicle actor cardinality violates schema".into());}
             let mut causes=0usize;
             for reason in &event.reasons {match &reason.reference {
@@ -764,17 +794,21 @@ impl World {
                 },
                 ReasonRef::Commitment(prior)=>{
                     causes+=1;
-                    if !schema.caused||!commitment_receipts.get(prior.index()).is_some_and(|receipt|receipt.is_some_and(|receipt|receipt<(event.time,event.id))) {return Err("chronicle commitment cause has no earlier receipt".into());}
+                    if !schema.caused||prior.index()>=self.standing.commitments.len()||!commitment_receipts.get(prior.index()).is_some_and(|receipt|receipt.is_some_and(|receipt|receipt<(event.time,event.id))) {return Err("chronicle commitment cause has no earlier receipt".into());}
                 },
                 _=>{},
             }}
             if causes>8 {return Err("chronicle has more than eight direct causes".into());}
-            if let Some(commitment)=event.commitment && let Some(receipt)=commitment_receipts.get_mut(commitment.index()) {
+            if let Some(commitment)=event.commitment {
                 let current=(event.time,event.id);
-                *receipt=Some(receipt.map_or(current,|prior|prior.min(current)));
+                match commitment_receipts.get_mut(commitment.index()) {
+                    Some(receipt)=>*receipt=Some(receipt.map_or(current,|prior|prior.min(current))),
+                    None=>ahead.push((commitment.index(),current)),
+                }
             }
         }
         if self.standing.commitments.iter().zip(&commitment_receipts).any(|(commitment,receipt)|commitment.receipt!=receipt.map(|(_,id)|id)) {return Err("commitment receipt index disagrees with chronicle".into());}
+        let checked=ChronicleChecked {events:self.chronicle.len(),receipts:commitment_receipts,ahead};
         let holdings=self.ledger_holdings();
         let total=holdings.col;
         let available=self.money_initial.checked_add(self.money_sources).ok_or("money ledger overflow")?;
@@ -783,11 +817,19 @@ impl World {
         self.ledger.validate(&holdings)?;
         if self.ledger.items.len()!=self.content.items.len()||self.ledger.money_sources[crate::ledger::MoneySource::Birth as usize]!=self.money_initial||self.ledger.money_sources.iter().skip(1).sum::<u64>()!=self.money_sources||self.ledger.money_sinks.iter().sum::<u64>()!=self.money_sinks {return Err("classified money ledger disagrees with world totals".into());}
         if self.queue.keys().any(|(time,_)|*time<self.time) {return Err("event queue contains past events".into());}
+        // For each item slot, how many people list it and how many group store lots hold it,
+        // counted once over the people and the stores: a person listing an item twice counts once.
+        let mut listed=vec![0usize;self.items.len()];let mut lister=vec![usize::MAX;self.items.len()];
+        for (person,p) in self.players.iter().enumerate() {
+            for id in &p.unique_items {if id.index()<self.items.len()&&lister[id.index()]!=person {lister[id.index()]=person;listed[id.index()]+=1;}}
+        }
+        let mut stored=vec![0usize;self.items.len()];
+        for lot in self.groups.iter().flat_map(|group|&group.store) {if let a2_protocol::Good::Item {item:id}=lot.good && id.index()<self.items.len() {stored[id.index()]+=1;}}
         for (index,item) in self.items.iter().enumerate() {
             if item.id.index()!=index||item.kind.index()>=self.content.items.len() {return Err("item identity violated".into());}
-            let count=self.players.iter().filter(|p|p.unique_items.contains(&item.id)).count();
+            let count=listed[index];
             match item.owner {
-                ItemOwner::Group(group)=>if count!=0||self.groups.iter().flat_map(|group|&group.store).filter(|lot|matches!(lot.good,a2_protocol::Good::Item {item:id} if id==item.id)).count()!=1||!self.groups.get(group.index()).is_some_and(|group|group.store.iter().any(|lot|matches!(lot.good,a2_protocol::Good::Item {item:id} if id==item.id))){return Err("group item ownership violated".into());},
+                ItemOwner::Group(group)=>if count!=0||stored[index]!=1||!self.groups.get(group.index()).is_some_and(|group|group.store.iter().any(|lot|matches!(lot.good,a2_protocol::Good::Item {item:id} if id==item.id))){return Err("group item ownership violated".into());},
                 ItemOwner::Player(owner)=>{
                     if count!=1||!self.players.get(owner.index()).is_some_and(|p|p.unique_items.contains(&item.id)) {return Err("item ownership violated".into());}
                 },
@@ -884,15 +926,17 @@ impl World {
         if deaths>self.players.iter().filter(|player|!player.is_alive()).count() as u64 {return Err("combat death count exceeds tombstones".into());}
         let attempts:u64=self.combat_metrics.bands.values().map(|counts|u64::from(counts.attempts)).sum();let wins:u64=self.combat_metrics.wins_by_level.values().map(|&wins|u64::from(wins)).sum();
         if wins.checked_add(deaths).ok_or("combat counter sum overflow")?>attempts {return Err("combat terminal counts exceed attempts".into());}
-        self.validate_fights()?;
+        // The pack's digest is taken once for every replay this validation looks up.
+        let mut replays=crate::bridge::ReplayKeys::new(&self.battle);
+        self.validate_fights_with(&mut replays)?;
         self.validate_boss_carry()?;
-        self.validate_work()?;
+        self.validate_work_with(&mut replays)?;
         self.validate_life()?;
         self.validate_floors()?;
         self.validate_expeditions()?;
         self.validate_dungeon()?;
         self.validate_fame_history()?;
-        Ok(())
+        Ok(checked)
     }
 
 }

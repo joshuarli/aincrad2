@@ -37,24 +37,35 @@ fn sorted_subjects(subjects:impl Iterator<Item=(PlayerId,Permille)>)->Vec<(Playe
 // A kind's worth and an unrelated topic's stake are the same for every fact a scorer
 // ranks, so each is read off its curve once, when the scorer is made; `free` is the worth of
 // news no fact kind prices.
-pub struct TopicScorer<'a> { content:&'a Content, context:&'a TopicContext, worth:Vec<i32>, free:i32, stake:&'a Curve, unrelated:i32 }
+pub struct TopicScorer<'a> { content:&'a Content, context:&'a TopicContext, kinds:Vec<KindTopic>, free:i32, stake:&'a Curve, unrelated:i32 }
+/// What ranking a fact reads of its kind, gathered once per scorer so that ranking many facts
+/// does not visit their kinds' definitions: the worth of its price, which of its first and second
+/// arguments and its value name a person (bits 0, 1 and 2), how eagerly it is told, and whether
+/// it is a deed, which is told as eagerly as its own deed instead.
+struct KindTopic {worth:i32,people:u8,news:Permille,deed:bool}
 impl<'a> TopicScorer<'a> {
     pub fn new(content:&'a Content,context:&'a TopicContext)->Self {
         assert!(context.subjects.is_sorted_by_key(|(player,_)|*player),"topic subjects are ascending by player");
         let curve=|name:CurveName|&content.curves[content.runtime.curve(name).unwrap_or_else(||panic!("missing active topic curve {}",name.name())).index()].curve;
         let (worth,stake)=(curve(CurveName::GossipWorthByPrice),curve(CurveName::GossipStakeByRelevance));
-        Self {content,context,worth:content.facts.iter().map(|kind|worth.eval(i32::from(kind.price))).collect(),free:worth.eval(0),stake,unrelated:stake.eval(0)}
+        let deed=content.runtime.fact(a2_content::runtime::FactName::Deed);
+        let kinds=content.facts.iter().map(|kind|{
+            let people=kind.args.iter().take(2).enumerate().filter(|(_,arg)|**arg==FactType::Player).fold(0u8,|bits,(at,_)|bits|1<<at)|if kind.value==FactType::Player {4} else {0};
+            KindTopic {worth:worth.eval(i32::from(kind.price)),people,news:kind.news,deed:Some(kind.id)==deed}
+        }).collect();
+        Self {content,context,kinds,free:worth.eval(0),stake,unrelated:stake.eval(0)}
     }
     pub fn score(&self,fact:&FactRef,value:i32,learned:SimTime)->i64 {
-        let kind=&self.content.facts[fact.kind.index()];
+        let kind=&self.kinds[fact.kind.index()];
         let mut relevance=Permille::ZERO;
         if self.context.assumptions.contains(fact){relevance=Permille::ONE;}
         let subjects=&self.context.subjects;
         let mut subject=|id:u32| {let start=subjects.partition_point(|(player,_)|player.0<id);for &(_,stake) in subjects[start..].iter().take_while(|(player,_)|player.0==id) {relevance=relevance.max(stake);}};
-        for (&id,arg) in [fact.a,fact.b].iter().zip(&kind.args) {if *arg==FactType::Player{subject(id);}}
-        if kind.value==FactType::Player && let Ok(id)=u32::try_from(value){subject(id);}
-        let eagerness=if Some(kind.id)==self.content.runtime.fact(a2_content::runtime::FactName::Deed) {self.content.deeds[fact.b as usize].news} else {kind.news};
-        self.rank(relevance,self.worth[fact.kind.index()],eagerness,learned.day())
+        if kind.people&1!=0 {subject(fact.a);}
+        if kind.people&2!=0 {subject(fact.b);}
+        if kind.people&4!=0 && let Ok(id)=u32::try_from(value){subject(id);}
+        let eagerness=if kind.deed {self.content.deeds[fact.b as usize].news} else {kind.news};
+        self.rank(relevance,kind.worth,eagerness,learned.day())
     }
     /// An incident is ranked as news of the deed it is an instance of, and matters to the speaker as its
     /// doer or the person it was done to does. Where the kind names no deed it is as eagerly told as any
@@ -64,7 +75,7 @@ impl<'a> TopicScorer<'a> {
         let relevance=stake(incident.doer).max(incident.target.map_or(Permille::ZERO,stake));
         let told_as=self.content.runtime.fact(a2_content::runtime::FactName::Deed).map(|kind|&self.content.facts[kind.index()]);
         let eagerness=self.content.incidents[incident.kind.index()].deed.map(|deed|self.content.deeds[deed.index()].news).or(told_as.map(|kind|kind.news)).unwrap_or(Permille::ONE);
-        self.rank(relevance,told_as.map_or(self.free,|kind|self.worth[kind.id.index()]),eagerness,incident.day)
+        self.rank(relevance,told_as.map_or(self.free,|kind|self.kinds[kind.id.index()].worth),eagerness,incident.day)
     }
     fn rank(&self,relevance:Permille,worth:i32,eagerness:Permille,day:u32)->i64 {
         let stake=if relevance==Permille::ZERO {self.unrelated} else {self.stake.eval(i32::from(relevance.get()))};

@@ -146,15 +146,11 @@ impl World {
     }
     pub(crate) fn observe_whimsy(&self,player:&Player)->WhimsyStatus {
         let journal=player.whimsy.journal.iter().map(|row|{
-            let (subject,title)=match row.first {
-                First::Moment(id)=>(JournalSubject::Moment(id),self.content.moments[id.index()].title.clone()),
-                First::Keepsake(id)=>(JournalSubject::Keepsake(id),self.content.moments[id.index()].title.clone()),
-                First::Dish(id)=>(JournalSubject::Dish(id),self.content.items[id.index()].name.clone()),
-                First::Fish(id)=>(JournalSubject::Fish(id),self.content.items[id.index()].name.clone()),
-                First::Plant(id)=>(JournalSubject::Plant(id),self.content.items[id.index()].name.clone()),
-                First::Place(id)=>(JournalSubject::Place(id),self.content.locations[id.index()].name.clone()),
-                First::Song(id)=>(JournalSubject::Song(id),self.content.moments[id.index()].title.clone()),
-            };FirstStatus {subject,day:row.day,title}
+            let subject=match row.first {
+                First::Moment(id)=>JournalSubject::Moment(id),First::Keepsake(id)=>JournalSubject::Keepsake(id),
+                First::Dish(id)=>JournalSubject::Dish(id),First::Fish(id)=>JournalSubject::Fish(id),First::Plant(id)=>JournalSubject::Plant(id),
+                First::Place(id)=>JournalSubject::Place(id),First::Song(id)=>JournalSubject::Song(id),
+            };FirstStatus {subject,day:row.day}
         }).collect();
         let moments=player.whimsy.journal.iter().filter_map(|row|if let First::Moment(id)=row.first {
             let def=&self.content.moments[id.index()];let state=&self.moments[id.index()];

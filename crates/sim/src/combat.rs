@@ -1102,6 +1102,13 @@ pub(crate) mod tests {
         assert_eq!(again.state_digest,fight.digest);
         assert!(again.log.events.iter().any(|event|matches!(event.kind,a2_battle::EventKind::Died {actor,..} if actor==ActorId(0))));
         world.validate_invariants().unwrap();
+        // A fight that passed once is resolved again when its record changes, and its death
+        // receipts are counted against the chronicle on every validation.
+        let mut changed=world.clone();changed.fights[0].digest[0]^=1;
+        assert_eq!(changed.validate_invariants().unwrap_err(),"kept fight does not resolve to its recorded end");
+        let mut unreceipted=world.clone();unreceipted.fights[0].events.retain(|id|*id!=event);
+        assert_eq!(unreceipted.validate_invariants().unwrap_err(),"kept fight death receipts violated");
+        world.validate_invariants().unwrap();
     }
 
     #[test]

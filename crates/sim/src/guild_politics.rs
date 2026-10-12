@@ -18,12 +18,15 @@ impl World {
         let rights=self.guild_voters(member.group).contains(&who);
         // Charter rights and an actually retained grievance are separate from liking.
         let legitimacy=if rights&&member.grievance==0 {self.content.guilds.standing_benefit}else{0};
-        let mut reachable=std::collections::BTreeSet::from([person.body.location]);
-        loop {let before=reachable.len();for way in person.map.ways().filter(|way|person.map.open(*way)) {let edge=&self.content.edges[way.index()];if reachable.contains(&edge.from)||reachable.contains(&edge.to) {reachable.insert(edge.from);reachable.insert(edge.to);}}if reachable.len()==before {break;}}
+        // Every place joined to where they stand by open ways on their map, by place.
+        let mut reachable=vec![false;self.content.locations.len()];reachable[person.body.location.index()]=true;
+        loop {let mut grew=false;for way in person.map.ways().filter(|way|person.map.open(*way)) {let edge=&self.content.edges[way.index()];if reachable[edge.from.index()]!=reachable[edge.to.index()] {reachable[edge.from.index()]=true;reachable[edge.to.index()]=true;grew=true;}}if !grew {break;}}
         // A visited town's public inn offer is a known bed, if reachable and affordable.
-        let outside_option=person.map.places().filter(|at|*at!=group.address&&reachable.contains(at)).filter(|at|self.content.locations[at.index()].safe&&self.content.locations[at.index()].inn_price>0&&u32::from(self.content.locations[at.index()].inn_price)<=person.wallet).min();
+        let outside_option=person.map.places().filter(|at|*at!=group.address&&reachable[at.index()]).filter(|at|self.content.locations[at.index()].safe&&self.content.locations[at.index()].inn_price>0&&u32::from(self.content.locations[at.index()].inn_price)<=person.wallet).min();
         let dependency=if outside_option.is_none()&&person.home.dwelling.is_some_and(|home|group.guild.halls.contains(&home)) {self.content.guilds.standing_benefit}else{0};
-        let coercion=if group.leader.is_some_and(|leader|person.beliefs.iter().any(|belief|self.content.runtime.fact_name(belief.key.kind)==Some(FactName::PlayerAttacked)&&belief.key.a==who.0&&belief.key.b==leader.0&&belief.value!=0&&belief.confidence.get()>=self.content.tuning.assumption_confidence)) {self.content.guilds.standing_cost}else{0};
+        // Beliefs are held in key order, one to a key: the one about being attacked by the leader is looked up.
+        let attacked=|leader:PlayerId|self.content.runtime.fact(FactName::PlayerAttacked).and_then(|kind|person.beliefs.binary_search_by_key(&FactKey {kind,a:who.0,b:leader.0},|belief|belief.key).ok()).map(|at|&person.beliefs[at]);
+        let coercion=if group.leader.is_some_and(|leader|attacked(leader).is_some_and(|belief|belief.value!=0&&belief.confidence.get()>=self.content.tuning.assumption_confidence)) {self.content.guilds.standing_cost}else{0};
         GuildStanding {total:term(i64::from(member.standing)+i64::from(legitimacy)+i64::from(dependency)+i64::from(coercion)),benefits,costs,leader,grievances,name,legitimacy,dependency,coercion,outside_option}
     }
 
