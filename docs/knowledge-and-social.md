@@ -839,7 +839,7 @@ led by the organizer (or, if absent, the present member with the highest summed 
 rest, ties to lowest ID). Final-grace attendance is evaluated before no-show penalties. Members' parties are suspended, not dissolved. Forming tells nothing by itself. The briefing is
 two kinds of ordinary `Tell`, made at the meeting place in the decisions that follow at once: a
 native leader who holds `boss-pattern` beliefs for the boss tells each raider present what they
-hold, and a native raider tells the leader the patterns they hold that the leader did not tell them.
+hold, and a native raider tells the leader the patterns they hold that the leader did not tell them. Neither tells what they presume the other already holds at that value (§presumed knowledge).
 Whoever is not there then has not heard it, and the raider who spoke after the leader's briefing
 reaches the leader alone. Each fighter, in a raid and in a party alike, goes in with the briefed
 knowledge of their own `boss-pattern` beliefs ([floors/01-town-of-beginnings.md](floors/01-town-of-beginnings.md#the-boss-attempt)),

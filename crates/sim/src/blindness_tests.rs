@@ -362,3 +362,17 @@ fn that_a_hearer_lost_or_was_told_otherwise_of_a_told_fact_is_unknown_to_its_tel
     let mut forgot=world.clone();forgot.players[hearer.index()].beliefs.retain(|held|held.key!=key);
     assert_eq!(ring(&forgot),ring(&world),"nothing the hearer did reaches the teller's entry");
 }
+
+/// A pattern of the boss's phases held by someone the holder has no relationship with is no part of what the
+/// holder can tell or ask, so it leaves their observation and turn as they were.
+#[test]
+fn a_boss_pattern_known_to_someone_the_holder_has_no_relationship_with_is_unknown_to_the_holder() {
+    let (holder,stranger)=(PlayerId(2),PlayerId(6));
+    let mut world=town_world();
+    let kind=world.content.runtime.fact(a2_content::runtime::FactName::BossPattern).unwrap();
+    let key=crate::FactKey {kind,a:0,b:1};
+    let hold=|value:i32,world:&World|crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:a2_base::Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false};
+    let own=hold(0,&world);world.learn(holder,own);
+    assert!(world.players[holder.index()].relations.iter().all(|tie|tie.to!=stranger),"the holder has no relationship with them");
+    assert_blind(world,holder,3,|world|{let known=hold(1,world);world.learn(stranger,known);});
+}

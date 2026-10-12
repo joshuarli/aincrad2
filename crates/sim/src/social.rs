@@ -3040,6 +3040,7 @@ mod tests {
         for raw in 0..2 {std::sync::Arc::make_mut(&mut w.content).patterns.push(PatternDef {id:PatternId(raw),name:format!("Pattern {raw}")});}
         std::sync::Arc::make_mut(&mut w.content).bosses[0].phases.push(BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(0),hp:10});
         std::sync::Arc::make_mut(&mut w.content).tuning.presumed_limit=4;
+        std::sync::Arc::make_mut(&mut w.content).tuning.pooled_muster_briefing=1;
         let key=FactKey {kind,a:0,b:1};
         let held=|value:i32|Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false};
         w.learn(PlayerId(0),held(0));w.learn(PlayerId(1),held(1));
@@ -3063,7 +3064,8 @@ mod tests {
         {let c=std::sync::Arc::make_mut(&mut w.content);
             c.facts.push(FactKindDef {id:kind,name:"boss-pattern".into(),args:vec![FactType::Boss,FactType::Phase],value:FactType::Pattern,secrecy:Permille::ZERO,news:Permille::ONE,decay_per_day:0,price:0,lie_allowed:false,truth:None,track:true,floor:1,cap:256});
             for raw in 0..3 {c.patterns.push(PatternDef {id:PatternId(raw),name:format!("Pattern {raw}")});c.bosses[0].phases.push(BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(raw),hp:10});}
-            c.tuning.pooled_muster_briefing=u16::from(pooled);c.resolve_runtime().unwrap();}
+            c.tuning.presumed_limit=4;c.tuning.pooled_muster_briefing=u16::from(pooled);c.resolve_runtime().unwrap();}
+        for a in 0..3 {for b in 0..3 {if a!=b {w.ensure_relationship(PlayerId(a),PlayerId(b));}}}
         w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();
         for player in [PlayerId(1),PlayerId(2)] {w.propose(player,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}
         w
@@ -3151,6 +3153,59 @@ mod tests {
             let borrowed=|w:&World|crate::agent::decide_view(&w.observe_view_minding(leader,w.players[leader.index()].mind.status()),&w.content);
             assert_eq!(crate::agent::decide(&base.observe(leader),&base.content),crate::agent::decide(&mutated.observe(leader),&mutated.content),"person {holder}: the leader's turn moved");
             assert_eq!(borrowed(&base),borrowed(&mutated),"person {holder}: the leader's borrowed turn moved");
+        }
+    }
+
+    fn presumed_facts_of(w:&World,holder:u32,other:u32)->Vec<(u32,i32)> {
+        w.observe(PlayerId(holder)).relationships.iter().find(|tie|tie.player==PlayerId(other)).map_or(Vec::new(),|tie|tie.presumed.iter().filter_map(|held|match &held.what {a2_protocol::PresumedWhat::Fact {fact,value}=>Some((fact.b,*value)),_=>None}).collect())
+    }
+
+    #[test]
+    fn a_leader_who_presumes_a_raider_knows_a_pattern_does_not_tell_them_and_the_raider_goes_in_without_it() {
+        let mut w=called_raid(false);hold_pattern(&mut w,0,1,0);
+        let kind=w.content.runtime.fact(FactName::BossPattern).unwrap();
+        w.presume_told_fact(PlayerId(0),PlayerId(1),FactKey {kind,a:0,b:1},0);
+        form(&mut w);wake(&mut w,&[0,1,2]);
+        assert_eq!(held_phases(&w,1),Vec::<u32>::new(),"the leader took the second raider to know it already");
+        assert_eq!(goes_in_knowing(&w,1),Vec::<u16>::new());
+        assert_eq!(held_phases(&w,2),vec![1],"the third raider was told");
+    }
+
+    #[test]
+    fn a_later_telling_changes_what_the_leader_presumes_and_so_what_they_tell() {
+        let mut w=called_raid(false);hold_pattern(&mut w,0,1,0);
+        let kind=w.content.runtime.fact(FactName::BossPattern).unwrap();
+        // The leader took the raider to hold a different value than the leader now holds: it is told, and then presumed.
+        w.presume_told_fact(PlayerId(0),PlayerId(1),FactKey {kind,a:0,b:1},2);
+        form(&mut w);
+        assert_eq!(presumed_facts_of(&w,0,1),vec![(1,2)]);
+        wake(&mut w,&[0]);
+        assert_eq!(held_phases(&w,1),vec![1]);
+        assert_eq!(presumed_facts_of(&w,0,1),vec![(1,0)],"the telling replaced what the leader presumed");
+        // A raider already presumed to hold it is not told again.
+        let before=w.snapshot();wake(&mut w,&[0]);
+        assert_eq!(presumed_facts_of(&w,0,1),vec![(1,0)]);assert_eq!(held_phases(&w,1),vec![1]);let _=before;
+    }
+
+    #[test]
+    fn a_raider_does_not_tell_the_leader_what_they_presume_the_leader_holds() {
+        let mut w=called_raid(false);hold_pattern(&mut w,1,2,1);
+        let kind=w.content.runtime.fact(FactName::BossPattern).unwrap();
+        w.presume_told_fact(PlayerId(1),PlayerId(0),FactKey {kind,a:0,b:2},1);
+        form(&mut w);wake(&mut w,&[0,1]);
+        assert_eq!(held_phases(&w,0),Vec::<u32>::new(),"the raider took the leader to hold it");
+    }
+
+    #[test]
+    fn the_leaders_choice_to_tell_does_not_move_with_what_a_raider_really_holds() {
+        let leader=PlayerId(0);
+        let kind_of=|w:&World|w.content.runtime.fact(FactName::BossPattern).unwrap();
+        let base={let mut w=called_raid(false);hold_pattern(&mut w,0,1,0);let kind=kind_of(&w);w.presume_told_fact(leader,PlayerId(1),FactKey {kind,a:0,b:1},0);form(&mut w);w};
+        // The leader presumed the second raider held it; whether they really do, or hold another value, is not the leader's to know.
+        for value in [0,2] {
+            let mut mutated=base.clone();hold_pattern(&mut mutated,1,1,value);
+            assert_eq!(base.observe(leader),mutated.observe(leader),"value {value}: the leader's observation moved");
+            assert_eq!(crate::agent::decide(&base.observe(leader),&base.content),crate::agent::decide(&mutated.observe(leader),&mutated.content),"value {value}: the leader's turn moved");
         }
     }
 }

@@ -7,6 +7,7 @@ use a2_content::runtime::{CommitmentName,FactName};
 use a2_base::ids::*;
 use a2_protocol::{Act,Assertion,BeliefSource,FactRef,Proposal,RaidStatus,MAX_ACTS_PER_TURN};
 use super::{Deliberation,belief,fact_kind,now};
+use super::presumption::presumes_viewer_fact;
 
 pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
     // The earlier muster pooled everyone's patterns itself; withheld, no one is briefed at all.
@@ -17,24 +18,32 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
     if raid.leader==view.me.id {
         use crate::instrumentation::{Stage,Reason};
         if held.is_empty() {view.note(Stage::MusterBriefing,Some(raid.boss),Err(Reason::NoUsefulFact));return;}
-        for to in briefed_raiders(view,raid) {
+        for (to,facts) in briefed_raiders(view,content,raid,&held) {
             if acts.len()>=MAX_ACTS_PER_TURN {return;}
             view.note(Stage::MusterBriefing,Some(raid.boss),Ok(()));
-            acts.push(tell(to,&held));
+            acts.push(tell(to,&facts));
         }
     } else if view.here.players.iter().any(|seen|seen.player==raid.leader) {
         // What the leader told this person is the leader's own; the rest may be news to them.
-        let own=patterns(view,content,raid,Some(raid.leader));
+        let own=not_presumed(view,content,raid.leader,patterns(view,content,raid,Some(raid.leader)));
         if !own.is_empty()&&acts.len()<MAX_ACTS_PER_TURN {acts.push(tell(raid.leader,&own));}
     }
 }
 
-/// Whom the leader tells: every signed raider who is here, which is everyone of the raid
-/// the leader can see. The leader's choice of hearers is made here and only here.
-fn briefed_raiders(view:&Deliberation,raid:&RaidStatus)->Vec<PlayerId> {
+/// Whom the leader tells, and what: every signed raider who is here, which is everyone of the raid
+/// the leader can see, told the patterns the leader does not presume they hold already at the value
+/// the leader holds. A raider with nothing left to be told is left out. The leader's choice of
+/// hearers is made here and only here.
+fn briefed_raiders(view:&Deliberation,content:&Content,raid:&RaidStatus,held:&[Assertion])->Vec<(PlayerId,Vec<Assertion>)> {
     let mut hearers:Vec<PlayerId>=view.here.players.iter().map(|seen|seen.player)
         .filter(|player|*player!=view.me.id&&raid.members.contains(player)).collect();
-    hearers.sort();hearers.dedup();hearers
+    hearers.sort();hearers.dedup();
+    hearers.into_iter().map(|to|(to,not_presumed(view,content,to,held.to_vec()))).filter(|(_,facts)|!facts.is_empty()).collect()
+}
+
+/// What of `facts` the viewer does not take `to` to hold already, at the value the viewer holds it at.
+fn not_presumed(view:&Deliberation,content:&Content,to:PlayerId,facts:Vec<Assertion>)->Vec<Assertion> {
+    facts.into_iter().filter(|assertion|!presumes_viewer_fact(view,content,to,&assertion.fact)).collect()
 }
 
 /// The raid has formed and its leader and raiders are where it was called and within the
