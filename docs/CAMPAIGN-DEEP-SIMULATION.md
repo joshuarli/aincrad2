@@ -797,6 +797,14 @@ Other figures the counters gave, for the owner: of 1,919 musters in three runs, 
 |---|---|---|---|---|
 | P4 impressions, **stopped part-way at the owner's request** | `45b114a8` (`fix:` `misinformed` is known to the learner only: a teller mid-episode could see it in their episode outcome; D108), `3df2a296` (the `impression` family, Cardinal's checks, the evaluator in `a2-model`, fixtures run at compile time; `a2-cardinal` depends on `a2-model`; D109, D110), `4e4b8a2a` (held impressions, saved-equals-fresh invariant, both views, `ReasonRef::Impression`; D111, D112), `916c68c4` (the `reply`, `approach` and storylet `require` hooks; `let-me-down`, `stood-by-me`, `ill-spoken-of`, `borne-out`; `warn-a-friend`; D113). `SAVE_FORMAT` 74, `PACK_FORMAT` 81, `PROTOCOL_VERSION` 41, chronicle `CODEC_VERSION` 2 | the worker's: a2-sim (1,218 pass), a2-agent (477), the a2-cardinal impression and telling tests by name, `cargo check --workspace --all-features --tests`, both lints | **None from a batch.** Each shipped impression changes a chosen act in a fixture and does not with `impression-limit 0` (register row 7, by fixture) | No batch, no smoke: who holds each impression and how often a reason names one is unknown (register row 8 `not run`). The whole a2-cardinal suite, a2-analysis, a2-runtime and worldlab's tests were not run after `916c68c4`; `battlelab check` has not judged the new crate edge; `make ci` not run since P3 |
 
+**Reading rule (written 2026-10-12, before any final run was opened).** One seed (1), the shipped pack and the same
+pack with `experiments/deep-sim/off.kdl`, 200 people, three floors, 180 days, saved with `worldlab world`. Items are
+the ten `commitment-refused` events of highest notability whose reasons name an impression (`worldlab packet
+--rule refusals-naming-impression --top 10`), ties by ascending event ID, each with its counterpart in the off run by
+first person and day; and up to five `warn-a-friend` offers (`--rule warnings-told --top 5`). Lives by ID, fixed now
+and not chosen after: 3, 50 and 120. The rule `refusals-naming-answer` is run too and reported as is, and the packets go
+to three readers who know nothing of the campaign.
+
 ## 14. Handoff (written when the owner paused the campaign in P4)
 
 **Where things stand.** Everything is on `main`, unpushed; the tree is clean. `deep-sim` still exists at the merge's
