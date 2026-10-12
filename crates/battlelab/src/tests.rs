@@ -243,7 +243,7 @@ fn the_battle_sheet_has_one_article_no_tier_switches_and_strikes_that_carry_thei
     assert_eq!(sheet.matches("<ol class=\"steps\">").count(), 1, "the blow by blow is one list, each step placed by when it happened");
     let page = crate::tell::html(&lab, &told, Viewpoint::Omniscient, "duel <mirror>");
     assert!(page.starts_with("<!doctype html>") && page.contains("duel &lt;mirror&gt;") && !page.contains("duel <mirror>"));
-    assert!(page.contains("--font-serif"), "the page embeds the shared stylesheet");
+    assert!(page.contains("--serif:"), "the page embeds the shared stylesheet");
 }
 
 /// The vitality each blow of a fight took from whoever it was at, as it landed: a blow that
