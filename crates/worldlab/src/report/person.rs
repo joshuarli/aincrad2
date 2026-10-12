@@ -18,6 +18,8 @@ impl Ctx<'_> {
 
     /// A link under the columns that opens an entry and is named by what it holds, not by a person or a thing.
     fn onward_link(&self,target:Ref,label:&str)->String {
+        // The kind a link names is the entry's own, which `entity_kind` in sheets.rs says (private there): of the links here,
+        // a raid's company is a group and a person's ledger a record.
         let kind=match target {Ref::Raid(_)=>"group",_=>"record"};
         format!("<a class=\"more\" data-ref=\"{}\" data-kind=\"{kind}\">{}</a>",self.key(target),escape(label))
     }
