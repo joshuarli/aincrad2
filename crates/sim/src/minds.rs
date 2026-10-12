@@ -187,13 +187,6 @@ mod tests {
         for outsider in (0..8).map(PlayerId).filter(|person|!witnesses.contains(person)) {assert!(world.players[outsider.index()].relations.iter().all(|tie|tie.presumed.is_empty()));}
     }
 
-    fn course(world:&World)->impl PartialEq+std::fmt::Debug {
-        let events:Vec<_>=world.chronicle.iter().map(|event|(event.time,event.kind,event.actors.clone(),event.location,event.item,event.commitment,event.fact,event.value,event.second,event.reasons.clone())).collect();
-        let people:Vec<_>=world.players.iter().map(|person|(person.body.location,person.body.level,person.wallet,person.is_alive(),person.activity.as_ref().map(|activity|(activity.action.clone(),activity.ends)),
-            person.beliefs.clone(),person.incidents.clone(),person.impressions.clone(),
-            person.relations.iter().map(|tie|(tie.to,tie.trust,tie.affinity,tie.familiarity,tie.respect,tie.friend,tie.reliability)).collect::<Vec<_>>())).collect();
-        (world.time,events,people)
-    }
     /// A small world a few days in, in which people have talked and made promises.
     fn lived_in(content:&a2_content::Content,days:u32)->World {
         let mut world=world_of(content);let town=world.players[0].body.location;
@@ -202,13 +195,12 @@ mod tests {
     }
 
     #[test]
-    fn the_stores_change_nothing_a_run_does_and_a_save_restored_mid_run_continues_to_the_same_hash() {
+    fn a_save_restored_mid_run_continues_to_the_same_hash_with_presumed_and_answers_held() {
         let (shipped,none)=(content(24,None),content(24,Some(0)));
         let (mut on,off)=(lived_in(&shipped,6),lived_in(&none,6));
         assert!(on.players.iter().flat_map(|person|&person.relations).any(|tie|!tie.presumed.is_empty()),"with room for them, presumed entries are held");
         assert!(on.players.iter().flat_map(|person|&person.relations).any(|tie|crate::minds::answered(tie)),"and answers are counted");
         assert!(off.players.iter().flat_map(|person|&person.relations).all(|tie|tie.presumed.is_empty()));
-        assert_eq!(course(&on),course(&off),"nothing decides on what is presumed or answered");
         on.validate_invariants().unwrap();
         let mut restored=World::restore(&shipped,&on.battle,&on.snapshot()).unwrap();
         assert_eq!(restored.hash(),on.hash());

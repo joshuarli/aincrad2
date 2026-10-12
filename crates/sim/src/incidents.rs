@@ -619,7 +619,9 @@ mod tests {
 
     #[test]
     fn gossip_incidents_zero_keeps_incidents_out_of_talk_and_leaves_every_other_behaviour_identical() {
-        let mut shipped=content(24,None);shipped.tuning.gossip_incidents=1;let mut silent=shipped.clone();silent.tuning.gossip_incidents=0;
+        let mut shipped=content(24,None);shipped.tuning.gossip_incidents=1;
+        // What a listener is presumed to hold is its own capability and would change who is told what: it is off in both worlds so that only this switch is read.
+        shipped.tuning.presumed_limit=0;let mut silent=shipped.clone();silent.tuning.gossip_incidents=0;
         let mut on=world_of(&shipped);let mut off=world_of(&silent);
         for world in [&mut on,&mut off] {
             let town=world.players[0].body.location;
@@ -660,7 +662,9 @@ mod tests {
 
     #[test]
     fn incident_limit_zero_stores_nothing_and_leaves_every_other_behaviour_identical() {
-        let mut on=world_of(&content(24,None));let mut off=world_of(&content(24,Some(0)));
+        // Presuming what another holds is its own capability, and a held incident would leave its repeating out of talk: off in both worlds so that only this switch is read.
+        let unpresuming=|limit|{let mut pack=content(24,limit);pack.tuning.presumed_limit=0;pack};
+        let mut on=world_of(&unpresuming(None));let mut off=world_of(&unpresuming(Some(0)));
         for world in [&mut on,&mut off] {
             let town=world.players[0].body.location;
             world.record(Receipt::Treated {medic:PlayerId(0),patient:Some(PlayerId(1)),wounds_treated:1},town);
