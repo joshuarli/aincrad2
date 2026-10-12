@@ -7,7 +7,7 @@
 .world-sidebar :is(a, .shortcut) { display: block; padding: var(--s1) 0; border: 0; background: none; color: var(--muted); font: inherit; text-align: left; text-decoration: none; cursor: pointer; }
 .world-sidebar :is(a, .shortcut):hover { color: var(--ink); }
 .world-sidebar .floor-pager a[aria-current="true"] { color: var(--ink); font-weight: 600; }
-.world-sidebar .floor-pager small { display: none; }
+.world-sidebar .floor-pager small { display: block; margin-top: 0; font: 400 var(--t-small) / 1.3 var(--serif); color: var(--muted); }
 .world-sidebar :is(ol, ul) { list-style: none; margin: 0; padding: 0; }
 /* A list of the guide is headed by a small label under a rule. */
 .world-sidebar .group { margin: var(--s4) 0 var(--s2); padding-top: var(--s3); border-top: 1px solid var(--rule); font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); }

@@ -120,23 +120,22 @@ fn told(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->Option<String
 /// The finds worth noting: the best of each field, events and works together, by the day they happened.
 fn noting(ctx:&Ctx,tab:&Tab)->Value {
     let within=|time:SimTime|tab.since.is_none_or(|since|time>since.time);
-    // Each field lists its works best first; the page takes the best of every field, the most notable first, before the second best of
-    // any, then tells them by day.
-    let mut ranked:Vec<(usize,std::cmp::Reverse<i64>,SimTime,EventId)>=Vec::new();
+    // What is told of a thing in the world comes first (a find or a making that names a piece of gear), the most notable first; the
+    // five chosen are told by day.
+    let mut ranked:Vec<(bool,std::cmp::Reverse<i64>,SimTime,EventId,String)>=Vec::new();
     for shelf in [Shelf::Events,Shelf::Works] {
-        let mut seen:BTreeMap<&'static str,usize>=BTreeMap::new();
         for (event,time) in ctx.listed_works(shelf).into_iter().filter(|(_,time)|within(*time)) {
-            let rank=seen.entry(ctx.work_field(event)).or_default();
-            ranked.push((*rank,std::cmp::Reverse(ctx.work_score(event)),time,event));*rank+=1;
+            let told=ctx.told_event(ctx.chronicled(event));
+            ranked.push((!told.contains("data-kind=\"item\""),std::cmp::Reverse(ctx.work_score(event)),time,event,told));
         }
     }
     ranked.sort();
     let left=ranked.len().saturating_sub(WORTH_NOTING);
-    let mut chosen:Vec<(SimTime,EventId)>=ranked.into_iter().take(WORTH_NOTING).map(|(_,_,time,event)|(time,event)).collect();
+    let mut chosen:Vec<(SimTime,EventId,String)>=ranked.into_iter().take(WORTH_NOTING).map(|(_,_,time,event,told)|(time,event,told)).collect();
     chosen.sort();
     if chosen.is_empty() {return Value::from(());}
-    let rows:Vec<Value>=chosen.iter().map(|(time,event)|context! {
-        when=>format!("Day {}",time.day()),told=>html(ctx.told_event(ctx.chronicled(*event))),tag=>ctx.work_label(*event),
+    let rows:Vec<Value>=chosen.iter().map(|(time,event,told)|context! {
+        when=>format!("Day {}",time.day()),told=>html(told.clone()),tag=>ctx.work_label(*event),
     }).collect();
     let more=(left>0).then(||context! {said=>format!("and {left} more"),key=>opens("records")});
     context! {rows,more}

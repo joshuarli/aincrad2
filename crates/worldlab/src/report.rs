@@ -742,7 +742,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
     }).and_then(|chapter|chapter.paragraphs.first()).map(|paragraph|rich_in(&ctx,&paragraph.text,&link));
     let front=match tab.floor {
         None=>front::world(&ctx,tab,chapters,&link,ending,ctx.timeline_figure("",true),ctx.economy_flow()),
-        Some(_)=>front::floor(&ctx,tab,chapters,&link,ending,ctx.places_section(&tab.anchor_of("map"))),
+        Some(_)=>front::floor(&ctx,tab,chapters,&link,ending,tab.definition().map_or_else(String::new,|floor|ctx.floor_map(floor))),
     };
     let story=assets.render("story.html",context! {view=>"page",front,destinations=>reach.bodies.into_iter().map(html).collect::<Vec<_>>()});
     let story=cards::apply(&story,&cards::Policy {subject:None,chips:cards::ChipReach::Section});
