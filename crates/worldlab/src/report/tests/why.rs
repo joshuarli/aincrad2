@@ -109,7 +109,7 @@ fn every_death_has_a_sheet_that_walks_back_from_the_last_blow() {
         let key=Ref::Death(player.id).key();
         let Life::Dead {at,..}=player.life else {unreachable!()};
         // The person's own sheet opens on it, and so does the square of the day on the run's timeline.
-        assert!(entry_in(html,"world",&Ref::Player(player.id).key()).contains(&format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"death\">died on day {}",at.day())));
+        assert!(entry_in(html,"world",&Ref::Player(player.id).key()).contains(&format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"death\" data-gone=\"true\">died on day {}",at.day())));
         assert!(html.contains(&format!("<a class=\"tl-mark\" data-ref=\"{key}\" data-kind=\"death\"><rect class=\"tl-death\"")));
         let sheet=sheet_in(html,&key);
         let story=why::death_story(world,&saved.content,&decisions,player.id).unwrap();
