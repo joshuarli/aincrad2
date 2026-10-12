@@ -60,4 +60,16 @@ def weakReceipts : Status → List Status → Nat
 
 theorem weakReceipts_exceeds_one : weakReceipts .pending [.met, .void] = 2 := by decide
 
+/-- A move that forgets a destroyed item is final: the item can come back. -/
+def weakMoveDestroyed (w : World) (i : Nat) (dst : ItemOwner) (by_ : Nat) : Option World :=
+  if i < w.nItems ∧ (w.detach i).hasRoom dst then some ((w.detach i).attach i dst by_) else none
+
+/-- With the guard gone a destroyed item returns to a carried list, which the registered
+`destroyed_is_final` forbids. -/
+theorem weakMoveDestroyed_resurrects :
+    ((witnessSpec.build.moveItem 0 .destroyed 0).bind fun w => w.moveItem 0 (.player 1) 1) = none ∧
+    (((witnessSpec.build.moveItem 0 .destroyed 0).bind fun w => weakMoveDestroyed w 0 (.player 1) 1).map
+        fun w => decide (w.owner 0 = .player 1)) = some true := by
+  decide
+
 end Aincrad.World

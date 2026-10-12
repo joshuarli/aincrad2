@@ -1,6 +1,6 @@
 # A leaving member's duty is settled twice and the second outcome stands.
-# Detector: the trace conformance run reports a divergence in the named field.
-detector divergence:post
+# Detector: the trace conformance run reports a divergence in the named field: the second settlement emits a second terminal receipt.
+detector divergence:events
 cases mut-leave-last mut-leave-member
 corpus verification/corpus/world/mutation.jsonl
 mode trace
