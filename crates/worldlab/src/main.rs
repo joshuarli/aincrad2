@@ -548,7 +548,8 @@ fn execute(cmd:Cmd)->Result<()> {
         Cmd::Stuck { run,at } => stuck::show(&run,at)?,
         Cmd::Weekly { run } => {
             use a2_sim::ledger::{MoneySource,MoneySink,Service,Source,Loss};
-            let saved=storage::load(&run)?;let series=weekly::read(&run,&saved.world)?;
+            // Loading checked the recorded final hash against the final world.
+            let saved=storage::load(&run)?;let series=weekly::read(&run,&saved.world,a2_release::Digest::parse(&saved.meta.final_hash)?.bytes())?;
             print_json(&serde_json::json!({"columns":{"money_sources":MoneySource::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"money_sinks":MoneySink::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"services":Service::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"sources":Source::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"losses":Loss::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>(),"stock_prices":a2_base::Stock::ALL.iter().map(|kind|kind.name()).collect::<Vec<_>>()},"series":series}))?;
         },
         Cmd::Motive { run,frame,top,retell,no_decisions,reading } => {
@@ -997,7 +998,7 @@ fn store_floors(root:&Path,world:&World)->Result<Vec<storage::FloorMeta>> {
         if world.time==clear.time&&world.ended.is_none() {break;}
         let path=storage::floor_path(root,clear.floor);
         let restore=|path:&Path|->Result<World> {storage::restore_snapshot(content,&world.battle,path,&world.chronicle,&world.propagation).map(|restored|restored.told_in(world.telling.clone()))};
-        if path.exists() {listed.push(storage::floor_meta(&clear,&restore(&path)?));continue;}
+        if path.exists() {listed.push(storage::stored_floor_meta(root,&clear,world)?);continue;}
         let mut at=restore(&storage::preceding_day_path(root,clear.time)?)?;
         if at.time>clear.time {return Err(format!("no stored state precedes the fall of floor {}'s boss at minute {}",clear.floor,clear.time.0).into());}
         feed_inputs(&mut at,&world.input_log,clear.time)?;at.run_until(clear.time);
@@ -1009,9 +1010,11 @@ fn store_floors(root:&Path,world:&World)->Result<Vec<storage::FloorMeta>> {
     Ok(listed)
 }
 fn save_final(root:&Path,content:&Content,story:&a2_story::StoryPack,recognised:&stories::Recognised,profile:Option<&str>,day_cap:u32,elapsed:u64,peak:u64,weekly:&mut weekly::Writer,world:&mut World)->Result<()> {
-    weekly.checkpoint(world)?;
+    // Hashing a long run's final world is costly: it is hashed once, for the weekly series and the metadata.
+    let final_hash=world.hash();
+    weekly.checkpoint(world,&final_hash)?;
     let meta=RunMeta {format:storage::RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity()?,players:world.players.len() as u32,day_cap,profile:profile.map(str::to_owned),
-        end_reason:world.ended.as_ref().map_or_else(||if world.pending_decision().is_some(){"external-pending".into()}else{"running".into()},|reason|format!("{reason:?}")),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:elapsed,floors:store_floors(root,world)?};
+        end_reason:world.ended.as_ref().map_or_else(||if world.pending_decision().is_some(){"external-pending".into()}else{"running".into()},|reason|format!("{reason:?}")),final_hash:a2_sim::world::hex(&final_hash),elapsed_micros:elapsed,floors:store_floors(root,world)?};
     storage::write_binary(&root.join("fights.bin"),&world.fights)?;
     storage::write_binary(&root.join("story-log.bin"),&recognised.matches)?;
 
@@ -1661,11 +1664,11 @@ mod tests {
         world.run_until(SimTime(60));
         assert!(world.pending_decision().is_some());
         save_final(&root,&content,&story,&recognise(&story,&world).unwrap().0,None,1,0,state_bytes(&world),&mut weekly,&mut world).unwrap();
-        let first_series=weekly::read(&root,&world).unwrap();
+        let first_series=weekly::read(&root,&world,&world.hash()).unwrap();
         let rejected=world.submit_external(PlayerId(0),Turn {acts:vec![],action:Action::Travel {to:LocationId(u16::MAX)}});assert!(rejected.action_failure.is_some());
         save_final(&root,&content,&story,&recognise(&story,&world).unwrap().0,None,1,0,state_bytes(&world),&mut weekly,&mut world).unwrap();
         assert_eq!(storage::load(&root).unwrap().world.hash(),world.hash());
-        let changed_series=weekly::read(&root,&world).unwrap();assert_eq!(changed_series.samples.len(),first_series.samples.len(),"same-minute rejected inputs must not add weekly history");
+        let changed_series=weekly::read(&root,&world,&world.hash()).unwrap();assert_eq!(changed_series.samples.len(),first_series.samples.len(),"same-minute rejected inputs must not add weekly history");
         let mut saved=storage::load(&root).unwrap();
         let replayed=replay(&saved,None,world.time).unwrap();
         assert_eq!(replayed.hash(),world.hash());
@@ -1899,12 +1902,12 @@ mod tests {
         let tree=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
         let options=RunOptions {content:tree.clone(),battle_content:tree.clone(),battle_text:tree,day_cap:15,output:Some(native.clone()),..RunOptions::default()};
         let measured=run_with_content(&options,&content,rules).unwrap();let saved=storage::load(&native).unwrap();assert_eq!(saved.world.hash(),measured.world.hash());
-        assert_eq!(weekly::read(&native,&saved.world).unwrap().samples.iter().map(|sample|sample.time.0).collect::<Vec<_>>(),[0,7*1440,14*1440,15*1440]);
+        assert_eq!(weekly::read(&native,&saved.world,&saved.world.hash()).unwrap().samples.iter().map(|sample|sample.time.0).collect::<Vec<_>>(),[0,7*1440,14*1440,15*1440]);
         fs::remove_dir_all(native).unwrap();
         let interactive=std::env::temp_dir().join(format!("a2-weekly-play-{}",std::process::id()));let mut world=test_support::told_world(&content,&rules.pack,1);
         test_support::create(&interactive,&content,&rules.pack,&rules.text,&story_pack(&content),&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();let mut weekly=weekly::Writer::resume(&interactive,&world).unwrap();let mut peak=state_bytes(&world);
         advance_play(&mut world,SimTime(15*1440),Some(&interactive),Some(&mut weekly),&mut peak).unwrap();save_final(&interactive,&content,&story_pack(&content),&recognise(&story_pack(&content),&world).unwrap().0,None,15,0,peak,&mut weekly,&mut world).unwrap();
-        assert_eq!(weekly::read(&interactive,&storage::load(&interactive).unwrap().world).unwrap().samples.iter().map(|sample|sample.time.0).collect::<Vec<_>>(),[0,7*1440,14*1440,15*1440]);
+        assert_eq!({let loaded=storage::load(&interactive).unwrap();weekly::read(&interactive,&loaded.world,&loaded.world.hash())}.unwrap().samples.iter().map(|sample|sample.time.0).collect::<Vec<_>>(),[0,7*1440,14*1440,15*1440]);
         let day=storage::restore_snapshot(&content,&rules.pack,&interactive.join("snapshots/d007.bin"),&world.chronicle,&world.propagation).unwrap();assert_eq!(day.time,SimTime(7*1440));
         fs::remove_dir_all(interactive).unwrap();
     }
@@ -1931,7 +1934,7 @@ mod tests {
         let mut world=start;run_days(&root,&mut world,3);
         let saved=storage::load(&root).unwrap();
         let cleared=saved.world.chronicle.iter().find(|event|saved.content.chronicle_kinds[event.kind.index()].name=="boss-cleared").expect("the clear is recorded");
-        assert_eq!(saved.meta.floors,vec![storage::FloorMeta {floor:1,boss:content.bosses[boss.index()].name.clone(),minute:cleared.time.0,day:cleared.time.day(),hash:saved.meta.final_hash.clone()}],"the run ended at the clear, so the floor's world is the final one");
+        assert_eq!(saved.meta.floors,vec![storage::FloorMeta {floor:1,boss:content.bosses[boss.index()].name.clone(),minute:cleared.time.0,day:cleared.time.day(),hash:saved.meta.final_hash.clone(),checkpoint:saved.meta.floors[0].checkpoint.clone()}],"the run ended at the clear, so the floor's world is the final one; loading checked the checkpoint digest");
         assert_eq!(cleared.time,ends);
         let [floor]=saved.floors.as_slice() else {panic!("one floor fell")};
         assert_eq!((floor.floor,floor.boss,floor.time),(1,boss,ends));assert_eq!(floor.world.hash(),saved.world.hash());
@@ -1967,7 +1970,7 @@ mod tests {
         let kind=content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").unwrap().id;
         world.chronicle.push(a2_sim::state::ChronicleEvent {id:EventId(u32::try_from(world.chronicle.len()).unwrap()),time:SimTime(500),kind,actors:vec![PlayerId(0)],location:content.bosses[boss.index()].location,reasons:vec![],item:None,commitment:None,value:i32::from(boss.0),expedition:None,fact:None,second:None});
         storage::write_checkpoint(&storage::floor_path(&root,1),&mut world).unwrap();
-        weekly.checkpoint(&world).unwrap();drop(weekly);
+        weekly.checkpoint(&world,&world.hash()).unwrap();drop(weekly);
         run_days(&root,&mut world,2);
         let saved=storage::load(&root).unwrap();
         assert_eq!(saved.world.ended,Some(a2_sim::state::EndReason::Stalled));assert_eq!(saved.world.time,SimTime(2880));

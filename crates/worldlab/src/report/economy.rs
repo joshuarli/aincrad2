@@ -36,10 +36,6 @@ pub(super) struct Moment {pub(super) minute:u32,pub(super) economy:Economy}
 
 /// Where a run keeps the reductions of its daily states, beside the states themselves.
 const CACHE:&str="economy-days.bin";
-/// How many days are decoded side by side. Each holds a day's whole world with the chronicle up to
-/// it, and the first render of a build decodes every day, so at four the peak of a 200-person,
-/// 60-day history was several gigabytes higher than at two.
-const DAYS_READ_AT_ONCE:usize=2;
 
 /// Daily states belong to the run, so every tab can reuse their validated economy.
 /// Keep only the reduction, not the decoded world; absent checkpoints have no point.
@@ -58,11 +54,15 @@ pub(super) struct DailyEconomies {
 /// What a day's reduction is kept as: the minute of its state and the economy at it.
 type Kept=(u32,Economy);
 impl DailyEconomies {
-    /// The reduction of one kept day, or none when the run kept no state for it.
-    fn read(saved:&crate::storage::SavedRun,day:u32)->Result<Option<Arc<Moment>>,String> {
-        if !saved.root.join(format!("snapshots/d{day:03}.bin")).exists() {return Ok(None);}
-        let world=crate::storage::saved_day(saved,day).map_err(|error|format!("the run's state at day {day} could not be read for its economy: {error}"))?;
-        Ok(Some(Arc::new(Moment {minute:world.time.0,economy:economy::economy(&world,&saved.content)})))
+    /// The reductions of the days the run kept a state for, in order, and none for the rest.
+    /// An economy is a reckoning of the live state alone, so the days are read without their
+    /// histories.
+    fn read(saved:&crate::storage::SavedRun,days:&[u32])->Vec<(u32,Option<Arc<Moment>>)> {
+        let kept:Vec<u32>=days.iter().copied().filter(|day|saved.root.join(format!("snapshots/d{day:03}.bin")).exists()).collect();
+        let mut moments=crate::storage::read_saved_days(saved,&kept,|world|Arc::new(Moment {minute:world.time.0,economy:economy::economy(world,&saved.content)}))
+            .unwrap_or_else(|error|panic!("the run's state could not be read for its economy: {error}")).into_iter();
+        let mut kept=kept.into_iter().peekable();
+        days.iter().map(|&day|(day,kept.next_if_eq(&day).map(|_|moments.next().expect("a moment for each kept day")))).collect()
     }
     fn identity()->String {crate::storage::code_identity().unwrap_or_else(|error|panic!("the economy cache is keyed by the running executable: {error}"))}
     /// The reductions this executable kept for the run. A file another build wrote holds none
@@ -87,16 +87,13 @@ impl DailyEconomies {
         std::fs::write(&partial,bytes).and_then(|()|std::fs::rename(&partial,&path)).unwrap_or_else(|error|panic!("{} could not be written: {error}",path.display()));
     }
     /// Reads the days not yet held together: each is an independent decode of its own file, and
-    /// they dominate a report's cost. Days are entered in order, so the first failure is the
-    /// same one a day-by-day read would have stopped on.
+    /// they dominate a report's cost. The first day that cannot be read, in order, stops the render.
     pub(super) fn load(&self,saved:&crate::storage::SavedRun,days:&[u32]) {
         let started=super::RenderClock::start();
         if !self.cache_read.replace(true) {self.days.borrow_mut().extend(Self::kept(saved));}
         let missing:Vec<u32>=days.iter().copied().filter(|day|!self.days.borrow().contains_key(day)).collect();
-        let moments=crate::storage::map_worlds(&missing,DAYS_READ_AT_ONCE,|&day|Self::read(saved,day));
         let mut decoded=false;
-        for (day,moment) in missing.into_iter().zip(moments) {
-            let moment=moment.unwrap_or_else(|error|panic!("{error}"));
+        for (day,moment) in Self::read(saved,&missing) {
             decoded|=moment.is_some();
             self.days.borrow_mut().insert(day,moment);
         }

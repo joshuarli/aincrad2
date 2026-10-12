@@ -96,7 +96,7 @@ impl Writer {
     /// The supplied world must be the saved checkpoint, before applying further inputs.
     /// Verification happens before opening the existing file for writes.
     pub fn resume(root:&Path,saved:&World)->Result<Self> {
-        let series=read(root,saved)?;let mut ledger=Ledger::new(saved.content.items.len());let mut prefix_end=u64::try_from(postcard::to_allocvec(&Frame::Header(series.header.clone()))?.len())?+36;
+        let series=read(root,saved,&saved.hash())?;let mut ledger=Ledger::new(saved.content.items.len());let mut prefix_end=u64::try_from(postcard::to_allocvec(&Frame::Header(series.header.clone()))?.len())?+36;
         let mut previous=None;let mut samples=0u32;let mut next_due=WEEK;
         for sample in series.samples.into_iter().filter(|sample|sample.role!=Role::Final) {
             accumulate(&mut ledger,&sample.flows.ledger(saved.content.items.len())?)?;
@@ -131,15 +131,16 @@ impl Writer {
     }
     /// Writes a complete, readable series while leaving this writer available. Any prior
     /// final sample and completion frame are replaced, including at the same minute.
-    pub fn checkpoint(&mut self,world:&World)->Result<()> {
+    /// `hash` is `world.hash()`, which the caller computes once and shares with its other uses.
+    pub fn checkpoint(&mut self,world:&World,hash:&[u8;32])->Result<()> {
         self.sample_if_due(world)?;
         let tail=sample(world,Some(&self.previous),Some(&self.previous_ledger),Role::Final)?;
         let unchanged=tail.time==self.previous.time&&tail.floors==self.previous.floors&&tail.markets==self.previous.markets&&tail.held==self.previous.held&&world.ledger==self.previous_ledger&&tail.trades.iter().zip(&self.previous.trades).all(|(a,b)|a.skill==b.skill&&a.practitioners==b.practitioners&&a.output_total==b.output_total);
         self.truncate_tail()?;let mut count=self.samples;
         if !unchanged {self.append(&Frame::Sample(tail))?;count=count.checked_add(1).ok_or("weekly sample count overflow")?;}
-        self.append(&Frame::Finished {time:world.time,hash:world.hash(),samples:count})?;self.file.flush()?;self.last_seen=world.time;Ok(())
+        self.append(&Frame::Finished {time:world.time,hash:*hash,samples:count})?;self.file.flush()?;self.last_seen=world.time;Ok(())
     }
-    pub fn finish(mut self,world:&World)->Result<()> {self.checkpoint(world)}
+    pub fn finish(mut self,world:&World,hash:&[u8;32])->Result<()> {self.checkpoint(world,hash)}
 }
 
 fn frame(reader:&mut File)->Result<Option<Frame>> {
@@ -160,7 +161,9 @@ fn frame(reader:&mut File)->Result<Option<Frame>> {
 
 /// Reads completed evidence beside its final snapshot and refuses missing completion,
 /// damaged frames, changed identities, skipped weeks or disagreement with the final state.
-pub fn read(root:&Path,world:&World)->Result<Series> {
+/// `final_hash` is `world.hash()`: hashing a long run's final world is costly, so the caller
+/// computes it once and shares it with its other checks of that world.
+pub fn read(root:&Path,world:&World,final_hash:&[u8;32])->Result<Series> {
     let mut file=File::open(root.join("weekly.bin"))?;
     let Some(Frame::Header(found))=frame(&mut file)? else {return Err("weekly series has no header".into());};
     if found!=header(world) {return Err("weekly series header disagrees with the run".into());}
@@ -181,7 +184,7 @@ pub fn read(root:&Path,world:&World)->Result<Series> {
             samples.push(next);
         },
         Some(Frame::Finished {time,hash,samples:count})=>{
-            if time!=world.time||hash!=world.hash()||usize::try_from(count)?!=samples.len() {return Err("weekly completion disagrees with the final snapshot".into());}
+            if time!=world.time||&hash!=final_hash||usize::try_from(count)?!=samples.len() {return Err("weekly completion disagrees with the final snapshot".into());}
             let last=samples.last().ok_or("weekly series has no samples")?;
             if cumulative!=world.ledger {return Err("weekly cumulative flows disagree with the final snapshot".into());}
             let expected=sample(world,samples.get(samples.len().saturating_sub(2)).filter(|_|samples.len()>1),Some(&before_last).filter(|_|samples.len()>1),last.role.clone())?;
@@ -214,7 +217,7 @@ mod tests {
             let root=root(&format!("boundary-{finish}"));let mut world=world();let mut writer=Writer::begin(&root,&world).unwrap();
             assert!(!writer.sample_if_due(&world).unwrap());
             for day in 1..=finish/1440 {world.time=SimTime(day*1440);writer.sample_if_due(&world).unwrap();}
-            writer.finish(&world).unwrap();let series=read(&root,&world).unwrap();
+            writer.finish(&world,&world.hash()).unwrap();let series=read(&root,&world,&world.hash()).unwrap();
             let expected=match finish {0=>vec![0],1440=>vec![0,1440],WEEK=>vec![0,WEEK],value if value==WEEK+1440=>vec![0,WEEK,WEEK+1440],_=>vec![0,WEEK,2*WEEK]};
             assert_eq!(series.samples.iter().map(|sample|sample.time.0).collect::<Vec<_>>(),expected);
             assert!(series.header.authored_towns.iter().all(|town|town.stock_prices.is_none()));
@@ -229,8 +232,8 @@ mod tests {
         let root=root("production");let mut world=world();let mut writer=Writer::begin(&root,&world).unwrap();
         world.players[0].making.works.made[0][0]=3;world.players[1].making.works.made[0][4]=7;
         world.players[1].life=Life::Dead {at:SimTime(100),event:EventId(0)};world.time=SimTime(WEEK);writer.sample_if_due(&world).unwrap();
-        world.players[0].body.location=world.content.floors[1].locations[0];world.players[0].making.works.made[0][0]+=2;world.time=SimTime(WEEK+200);writer.finish(&world).unwrap();
-        let series=read(&root,&world).unwrap();let smith=world.content.runtime.skill(a2_content::runtime::SkillName::Smithing).unwrap();
+        world.players[0].body.location=world.content.floors[1].locations[0];world.players[0].making.works.made[0][0]+=2;world.time=SimTime(WEEK+200);writer.finish(&world,&world.hash()).unwrap();
+        let series=read(&root,&world,&world.hash()).unwrap();let smith=world.content.runtime.skill(a2_content::runtime::SkillName::Smithing).unwrap();
         let trades:Vec<_>=series.samples.iter().map(|sample|sample.trades.iter().find(|trade|trade.skill==smith).unwrap()).collect();
         assert_eq!(trades.iter().map(|trade|trade.output_since_previous).collect::<Vec<_>>(),[0,10,2]);assert_eq!(trades[2].output_total,12);
         fs::remove_dir_all(root).unwrap();
@@ -238,15 +241,15 @@ mod tests {
     #[test]
     fn interrupted_corrupt_wrong_identity_and_skipped_week_series_fail_loudly() {
         let root=root("invalid");let mut world=world();let writer=Writer::begin(&root,&world).unwrap();drop(writer);
-        assert!(read(&root,&world).unwrap_err().to_string().contains("completion"));
+        assert!(read(&root,&world,&world.hash()).unwrap_err().to_string().contains("completion"));
         fs::remove_file(root.join("weekly.bin")).unwrap();let mut writer=Writer::begin(&root,&world).unwrap();world.time=SimTime(2*WEEK);
-        assert!(writer.sample_if_due(&world).unwrap_err().to_string().contains("skipped"));world.time=SimTime(100);writer.finish(&world).unwrap();
-        world.seed+=1;assert!(read(&root,&world).unwrap_err().to_string().contains("header"));world.seed-=1;
-        world.content_fp[0]^=1;assert!(read(&root,&world).unwrap_err().to_string().contains("header"));world.content_fp[0]^=1;
-        let player=world.players.pop().unwrap();assert!(read(&root,&world).unwrap_err().to_string().contains("header"));world.players.push(player);
+        assert!(writer.sample_if_due(&world).unwrap_err().to_string().contains("skipped"));world.time=SimTime(100);writer.finish(&world,&world.hash()).unwrap();
+        world.seed+=1;assert!(read(&root,&world,&world.hash()).unwrap_err().to_string().contains("header"));world.seed-=1;
+        world.content_fp[0]^=1;assert!(read(&root,&world,&world.hash()).unwrap_err().to_string().contains("header"));world.content_fp[0]^=1;
+        let player=world.players.pop().unwrap();assert!(read(&root,&world,&world.hash()).unwrap_err().to_string().contains("header"));world.players.push(player);
         let path=root.join("weekly.bin");let original=fs::read(&path).unwrap();let mut corrupt=original.clone();corrupt[5]^=1;fs::write(&path,corrupt).unwrap();
-        assert!(read(&root,&world).unwrap_err().to_string().contains("checksum"));
-        fs::write(&path,&original[..original.len()-1]).unwrap();assert!(read(&root,&world).is_err());
+        assert!(read(&root,&world,&world.hash()).unwrap_err().to_string().contains("checksum"));
+        fs::write(&path,&original[..original.len()-1]).unwrap();assert!(read(&root,&world,&world.hash()).is_err());
         fs::remove_dir_all(root).unwrap();
     }
     #[test]
@@ -258,41 +261,41 @@ mod tests {
             for frame in frames {let bytes=postcard::to_allocvec(&frame).unwrap();file.write_all(&u32::try_from(bytes.len()).unwrap().to_le_bytes()).unwrap();file.write_all(&bytes).unwrap();file.write_all(blake3::hash(&bytes).as_bytes()).unwrap();}
         };
         write(vec![Frame::Header(header(&world)),Frame::Sample(initial.clone()),Frame::Sample(initial.clone())]);
-        assert!(read(&root,&world).unwrap_err().to_string().contains("ordered"));
+        assert!(read(&root,&world,&world.hash()).unwrap_err().to_string().contains("ordered"));
         write(vec![Frame::Header(header(&world)),Frame::Sample(initial),Frame::Sample(later)]);
-        assert!(read(&root,&world).unwrap_err().to_string().contains("balance"));fs::remove_dir_all(root).unwrap();
+        assert!(read(&root,&world,&world.hash()).unwrap_err().to_string().contains("balance"));fs::remove_dir_all(root).unwrap();
     }
     #[test]
     fn repeated_same_minute_checkpoints_replace_one_tail_and_resume_from_the_permanent_baseline() {
-        let root=root("checkpoints");let mut world=world();let mut writer=Writer::begin(&root,&world).unwrap();writer.checkpoint(&world).unwrap();
-        assert_eq!(read(&root,&world).unwrap().samples.len(),1);
+        let root=root("checkpoints");let mut world=world();let mut writer=Writer::begin(&root,&world).unwrap();writer.checkpoint(&world,&world.hash()).unwrap();
+        assert_eq!(read(&root,&world,&world.hash()).unwrap().samples.len(),1);
         for _ in 0..20 {
             world.players[0].wallet+=1;world.money_sources+=1;world.ledger.money_sources[MoneySource::Monster as usize]+=1;
-            writer.checkpoint(&world).unwrap();let series=read(&root,&world).unwrap();assert_eq!(series.samples.len(),2);assert_eq!(series.samples[0].role,Role::Initial);assert_eq!(series.samples[1].role,Role::Final);assert_eq!(series.samples[0].time,series.samples[1].time);
+            writer.checkpoint(&world,&world.hash()).unwrap();let series=read(&root,&world,&world.hash()).unwrap();assert_eq!(series.samples.len(),2);assert_eq!(series.samples[0].role,Role::Initial);assert_eq!(series.samples[1].role,Role::Final);assert_eq!(series.samples[0].time,series.samples[1].time);
         }
         let first_size=fs::metadata(root.join("weekly.bin")).unwrap().len();drop(writer);
         let mut writer=Writer::resume(&root,&world).unwrap();world.players[0].wallet+=1;world.money_sources+=1;world.ledger.money_sources[MoneySource::Monster as usize]+=1;
-        writer.checkpoint(&world).unwrap();let series=read(&root,&world).unwrap();assert_eq!(series.samples.len(),2);assert_eq!(series.samples[1].flows.money_sources[MoneySource::Monster as usize],21);
+        writer.checkpoint(&world,&world.hash()).unwrap();let series=read(&root,&world,&world.hash()).unwrap();assert_eq!(series.samples.len(),2);assert_eq!(series.samples[1].flows.money_sources[MoneySource::Monster as usize],21);
         assert!(fs::metadata(root.join("weekly.bin")).unwrap().len()<=first_size+8,"checkpoint count must not grow disk history");
-        world.time=SimTime(WEEK);writer.checkpoint(&world).unwrap();let series=read(&root,&world).unwrap();assert_eq!(series.samples.len(),2);assert_eq!(series.samples[1].role,Role::Boundary);
-        world.players[0].wallet+=2;world.money_sources+=2;world.ledger.money_sources[MoneySource::Monster as usize]+=2;writer.checkpoint(&world).unwrap();
-        let series=read(&root,&world).unwrap();assert_eq!(series.samples.len(),3);assert_eq!(series.samples[2].time,series.samples[1].time);assert_eq!(series.samples[2].flows.money_sources[MoneySource::Monster as usize],2);
-        world.time=SimTime(WEEK+100);writer.checkpoint(&world).unwrap();let series=read(&root,&world).unwrap();assert_eq!(series.samples.len(),3);assert_eq!(series.samples[2].time,world.time);
-        drop(writer);let mut writer=Writer::resume(&root,&world).unwrap();world.players[0].wallet+=3;world.money_sources+=3;world.ledger.money_sources[MoneySource::Monster as usize]+=3;world.time=SimTime(WEEK+200);writer.checkpoint(&world).unwrap();
-        let series=read(&root,&world).unwrap();assert_eq!(series.samples.len(),3);assert_eq!(series.samples[2].flows.money_sources[MoneySource::Monster as usize],5);
+        world.time=SimTime(WEEK);writer.checkpoint(&world,&world.hash()).unwrap();let series=read(&root,&world,&world.hash()).unwrap();assert_eq!(series.samples.len(),2);assert_eq!(series.samples[1].role,Role::Boundary);
+        world.players[0].wallet+=2;world.money_sources+=2;world.ledger.money_sources[MoneySource::Monster as usize]+=2;writer.checkpoint(&world,&world.hash()).unwrap();
+        let series=read(&root,&world,&world.hash()).unwrap();assert_eq!(series.samples.len(),3);assert_eq!(series.samples[2].time,series.samples[1].time);assert_eq!(series.samples[2].flows.money_sources[MoneySource::Monster as usize],2);
+        world.time=SimTime(WEEK+100);writer.checkpoint(&world,&world.hash()).unwrap();let series=read(&root,&world,&world.hash()).unwrap();assert_eq!(series.samples.len(),3);assert_eq!(series.samples[2].time,world.time);
+        drop(writer);let mut writer=Writer::resume(&root,&world).unwrap();world.players[0].wallet+=3;world.money_sources+=3;world.ledger.money_sources[MoneySource::Monster as usize]+=3;world.time=SimTime(WEEK+200);writer.checkpoint(&world,&world.hash()).unwrap();
+        let series=read(&root,&world,&world.hash()).unwrap();assert_eq!(series.samples.len(),3);assert_eq!(series.samples[2].flows.money_sources[MoneySource::Monster as usize],5);
         fs::remove_dir_all(root).unwrap();
     }
     #[test]
     fn sparse_flows_balance_each_samples_holdings_and_corrupt_balances_are_refused() {
         let root=root("ledger-balances");let mut world=world();let writer=Writer::begin(&root,&world).unwrap();
-        world.players[0].wallet+=15;world.money_sources+=15;world.ledger.money_sources[MoneySource::Quest as usize]+=15;world.time=SimTime(100);writer.finish(&world).unwrap();
-        let series=read(&root,&world).unwrap();assert_eq!(series.samples[1].flows.money_sources[MoneySource::Quest as usize],15);
+        world.players[0].wallet+=15;world.money_sources+=15;world.ledger.money_sources[MoneySource::Quest as usize]+=15;world.time=SimTime(100);writer.finish(&world,&world.hash()).unwrap();
+        let series=read(&root,&world,&world.hash()).unwrap();assert_eq!(series.samples[1].flows.money_sources[MoneySource::Quest as usize],15);
         let mut final_sample=series.samples[1].clone();final_sample.held.col+=1;
         let mut file=File::create(root.join("weekly.bin")).unwrap();
         for frame in [Frame::Header(series.header),Frame::Sample(series.samples[0].clone()),Frame::Sample(final_sample),Frame::Finished {time:world.time,hash:world.hash(),samples:2}] {
             let bytes=postcard::to_allocvec(&frame).unwrap();file.write_all(&u32::try_from(bytes.len()).unwrap().to_le_bytes()).unwrap();file.write_all(&bytes).unwrap();file.write_all(blake3::hash(&bytes).as_bytes()).unwrap();
         }
-        assert!(read(&root,&world).unwrap_err().to_string().contains("purses"));fs::remove_dir_all(root).unwrap();
+        assert!(read(&root,&world,&world.hash()).unwrap_err().to_string().contains("purses"));fs::remove_dir_all(root).unwrap();
     }
     #[test]
     fn sparse_physical_flows_keep_typed_resource_ids_and_balance_across_weeks() {
@@ -304,7 +307,7 @@ mod tests {
         world.time=SimTime(WEEK);writer.sample_if_due(&world).unwrap();
         *world.players[0].inventory.get_mut(&kind).unwrap()-=1;world.ledger.items[kind.index()].losses[Loss::Used as usize]+=1;
         world.players[0].making.stocks[Stock::Wood.index()]-=1;world.ledger.stocks[Stock::Wood.index()].losses[Loss::Recipe as usize]+=1;
-        world.time=SimTime(WEEK+100);writer.finish(&world).unwrap();let series=read(&root,&world).unwrap();
+        world.time=SimTime(WEEK+100);writer.finish(&world,&world.hash()).unwrap();let series=read(&root,&world,&world.hash()).unwrap();
         assert_eq!(series.samples[1].flows.items.iter().find(|(id,_)|*id==kind).unwrap().1.sources[Source::Found as usize],2);
         assert_eq!(series.samples[1].flows.stocks.iter().find(|(stock,_)|*stock==Stock::Wood).unwrap().1.sources[Source::Converted as usize],3);
         assert_eq!(series.samples[1].flows.parts.iter().find(|(part,_)|*part==Part::Cask).unwrap().1.sources[Source::Made as usize],1);
