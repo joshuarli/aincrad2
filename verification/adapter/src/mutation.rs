@@ -61,7 +61,7 @@ fn parse_expect(text: &str) -> Result<Expect, String> {
             Some("cases") => cases = Some(it.map(str::to_string).collect::<Vec<_>>()),
             Some("selftest") => selftest = it.next().map(str::to_string),
             Some("command") => match it.next() {
-                Some(c @ ("compare" | "info")) => command = c.to_string(),
+                Some(c @ ("compare" | "info" | "release-corpus")) => command = c.to_string(),
                 other => return Err(format!("unknown command {other:?}")),
             },
             other => return Err(format!("unknown expect key {other:?}")),
@@ -196,6 +196,9 @@ pub fn check(
         let report = evidence.join("scratch").join(format!("{id}.clean.json"));
         std::fs::create_dir_all(report.parent().expect("has a parent")).map_err(|e| e.to_string())?;
         run_report(&own, "info", root, oracle, cases_path, &report)?.0.len()
+    } else if expect.class == Class::Semantic && expect.command == "release-corpus" {
+        let own = std::env::current_exe().map_err(|e| e.to_string())?;
+        wrong_recipes(&own, root, oracle)?.len()
     } else if expect.class == Class::Semantic {
         compare::run(oracle, &crate::serve::records(cases_text))?.mismatches().count()
     } else {
@@ -312,6 +315,29 @@ fn semantic_run(
     Ok((failing, shaped, evidence::digest_file(&binary)?))
 }
 
+/// The recipes a `release-corpus` run reports as answered otherwise than written.
+fn wrong_recipes(binary: &Path, root: &Path, oracle: &Path) -> Result<Vec<String>, String> {
+    let out = Command::new(binary)
+        .arg("release-corpus")
+        .arg("--oracle")
+        .arg(oracle)
+        .arg("--root")
+        .arg(root)
+        .current_dir(root)
+        .output()
+        .map_err(|e| format!("cannot run {}: {e}", binary.display()))?;
+    let text = String::from_utf8_lossy(&out.stdout);
+    if !text.contains("release-corpus:") {
+        return Err(format!("release-corpus produced no verdict: {}", String::from_utf8_lossy(&out.stderr)));
+    }
+    Ok(text
+        .lines()
+        .filter_map(|l| l.strip_prefix("WRONG"))
+        .filter_map(|l| l.split_whitespace().next())
+        .map(str::to_string)
+        .collect())
+}
+
 /// Runs `binary <command>` writing a report and returns the cases it names as failing, their
 /// detectors and the exit code. `info` reads the content tree of the real checkout: the
 /// mutation is in the engine, not in the content.
@@ -323,6 +349,14 @@ fn run_report(
     cases_path: &Path,
     report_path: &Path,
 ) -> Result<(Vec<String>, Vec<String>, Option<i32>), String> {
+    if command == "release-corpus" {
+        // The recipes are derived from the release under test, which the mutated binary
+        // cannot rebuild: it is run from the real root.
+        let failing = wrong_recipes(binary, root, oracle)?;
+        let detectors = failing.iter().map(|_| "recipe-class-mismatch".to_string()).collect();
+        let exit = if failing.is_empty() { Some(0) } else { Some(1) };
+        return Ok((failing, detectors, exit));
+    }
     let mut run = Command::new(binary);
     run.arg(command).arg("--oracle").arg(oracle).arg("--report").arg(report_path);
     if command == "info" {

@@ -9,7 +9,8 @@
 //! ```
 //!
 //! `rust` is the class production's loader must answer for the derived directory and
-//! `reader` the class the independent reader must answer; both are written by hand, never
+//! `reader` the class the independent reader must answer; `$SEMANTICS`, `$RELEASE_ID` and
+//! `$MANIFEST_DIGEST` in a recipe stand for the base release's own values; both are written by hand, never
 //! computed. They differ where a refusal needs a pack body the reader does not decode, or
 //! where the reader's digest-bound link check meets a non-canonical pack. `steps` are
 //! inputs applied after `init` by the conformance run (only for recipes whose two answers
@@ -267,6 +268,8 @@ fn apply(dir: &Path, op: &Value) -> Result<(), String> {
             let v = read_value(&p)?;
             std::fs::write(&p, serde_json::to_vec_pretty(&v).map_err(|e| e.to_string())?).map_err(|e| e.to_string())
         }
+        "retune-profile" => retune_profile(dir),
+        "calibration-stamp" => calibration_stamp(dir, str_of(op, "scope")?),
         "rebind" => {
             let what: Vec<String> = op
                 .get("what")
@@ -279,6 +282,80 @@ fn apply(dir: &Path, op: &Value) -> Result<(), String> {
         }
         other => Err(format!("unknown operation {other}")),
     }
+}
+
+fn hex_of(bytes: &[u8]) -> String {
+    blake3::hash(bytes).to_hex().to_string()
+}
+
+/// Rewrites the effective profile so it no longer describes the packs: the remedy grade
+/// floor, which the world pack freezes, is raised by one, and every identity the profile
+/// feeds (calibration digest, identity bytes, profile digest, the recipe's calibration
+/// digest) is recomputed so the release stays self-consistent.
+fn retune_profile(dir: &Path) -> Result<(), String> {
+    let path = dir.join("effective-calibration.json");
+    let bytes = std::fs::read(&path).map_err(|e| e.to_string())?;
+    let mut cal: a2_release::EffectiveCalibration =
+        a2_release::decode_json(&bytes, "effective-calibration.json").map_err(|e| e.to_string())?;
+    let floor = &mut cal.profile.controls.remedy_grade_floor;
+    *floor = floor.checked_add(1).ok_or("remedy grade floor at its maximum")?;
+    let borrowed = cal.profile.borrowed();
+    let identity = borrowed.identity_bytes();
+    cal.calibration_digest = a2_release::Digest::of(&identity);
+    cal.calibration_identity_hex = identity.iter().map(|b| format!("{b:02x}")).collect();
+    cal.calibration_description = format!("{borrowed:#?}");
+    cal.profile_digest = a2_release::calibration_profile_digest(&cal.profile).map_err(|e| e.to_string())?;
+    std::fs::write(&path, a2_release::canonical_json(&cal).map_err(|e| e.to_string())?)
+        .map_err(|e| e.to_string())?;
+    let inputs_path = dir.join("build-inputs.json");
+    let mut inputs = read_value(&inputs_path)?;
+    inputs["calibration_digest"] = Value::String(cal.calibration_digest.hex());
+    std::fs::write(&inputs_path, canonical(&inputs)?).map_err(|e| e.to_string())
+}
+
+/// Removes or changes the calibration stamp the world and battle packs carry, and
+/// re-binds everything that names the changed packs by fingerprint. `scope`: `both`
+/// removes it from both packs; `differ` changes the battle pack's stamp only.
+fn calibration_stamp(dir: &Path, scope: &str) -> Result<(), String> {
+    let read = |name: &str| std::fs::read(dir.join(name)).map_err(|e| format!("{name}: {e}"));
+    let write = |name: &str, bytes: Vec<u8>| std::fs::write(dir.join(name), bytes).map_err(|e| format!("{name}: {e}"));
+    let path = a2_base::calibration::SOURCE_PATH;
+    let mut world = a2_content::Content::from_bytes(&read("content.pack")?).map_err(|e| e.to_string())?;
+    let mut battle = a2_battle::BattlePack::from_bytes(&read("battle.pack")?).map_err(|e| e.to_string())?;
+    match scope {
+        "both" => {
+            world.meta.sources.retain(|s| s.path != path);
+            battle.sources.retain(|(s, _)| s != path);
+        }
+        "differ" => {
+            let entry = battle.sources.iter_mut().find(|(s, _)| s == path).ok_or("the battle pack has no stamp")?;
+            entry.1 = [0; 32];
+        }
+        other => return Err(format!("unknown stamp scope {other}")),
+    }
+    let (world_bytes, battle_bytes) = (world.to_bytes(), battle.to_bytes());
+    let (world_fp, battle_fp) = (blake3::hash(&world_bytes), blake3::hash(&battle_bytes));
+    write("content.pack", world_bytes)?;
+    write("battle.pack", battle_bytes)?;
+    let mut narration = a2_battle_text::NarrationPack::from_bytes(&read("battle-text.pack")?).map_err(|e| e.to_string())?;
+    narration.battle = *battle_fp.as_bytes();
+    write("battle-text.pack", narration.to_bytes())?;
+    let mut story = a2_story::StoryPack::from_bytes(&read("story.pack")?).map_err(|e| e.to_string())?;
+    story.world_fingerprint = *world_fp.as_bytes();
+    write("story.pack", story.to_bytes())?;
+    let mut codex = a2_content::codex::CodexPack::from_bytes(&read("codex.pack")?).map_err(|e| e.to_string())?;
+    codex.world_fingerprint = *world_fp.as_bytes();
+    write("codex.pack", codex.to_bytes())?;
+    let mut telling = a2_content::telling::TellingPack::from_bytes(&read("telling.pack")?).map_err(|e| e.to_string())?;
+    telling.world_fingerprint = *world_fp.as_bytes();
+    write("telling.pack", telling.to_bytes())?;
+    let cal_path = dir.join("effective-calibration.json");
+    let mut cal = read_value(&cal_path)?;
+    cal["world_fingerprint"] = Value::String(world_fp.to_hex().to_string());
+    cal["battle_fingerprint"] = Value::String(battle_fp.to_hex().to_string());
+    std::fs::write(&cal_path, canonical(&cal)?).map_err(|e| e.to_string())?;
+    let _ = hex_of;
+    Ok(())
 }
 
 /// Derives `id` under `out` from `base` by `ops`. The result is a fresh private copy.
@@ -319,16 +396,26 @@ pub fn run(base_rel: &str, out_rel: &str, recipes: &str, oracle: &Path) -> Resul
     let base = root.join(base_rel);
     let out = root.join(out_rel);
     std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
-    let semantics = {
+    let (semantics, release_id, manifest_digest) = {
         let m = read_value(&base.join("release.json"))?;
-        m["core"]["engine_requirement"]["semantics_source_id"]
-            .as_str()
-            .ok_or("the base manifest has no semantics source id")?
-            .to_string()
+        let text = |v: &Value, what: &str| -> Result<String, String> {
+            v.as_str().map(str::to_string).ok_or_else(|| format!("the base manifest has no {what}"))
+        };
+        let bytes = std::fs::read(base.join("release.json")).map_err(|e| e.to_string())?;
+        (
+            text(&m["core"]["engine_requirement"]["semantics_source_id"], "semantics source id")?,
+            text(&m["release_id"], "release id")?,
+            blake3::hash(&bytes).to_hex().to_string(),
+        )
     };
     let mut recipes_v = Vec::new();
     for (n, line) in recipes.lines().filter(|l| !l.trim().is_empty()).enumerate() {
-        let v: Value = serde_json::from_str(&line.replace("$SEMANTICS", &semantics))
+        let v: Value = serde_json::from_str(
+            &line
+                .replace("$SEMANTICS", &semantics)
+                .replace("$RELEASE_ID", &release_id)
+                .replace("$MANIFEST_DIGEST", &manifest_digest),
+        )
             .map_err(|e| format!("recipe {}: {e}", n + 1))?;
         recipes_v.push(v);
     }

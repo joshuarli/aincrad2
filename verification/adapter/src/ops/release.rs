@@ -729,6 +729,28 @@ impl Driver for ReleaseDomain {
                 };
                 Ok(done(ResultClass::Applied(body)))
             }
+            "attest" => {
+                let Json::Obj(a) = args else { return Err(ErrorCode::WrongType) };
+                keys_exact(a, &["manifest_digest", "release_id"])?;
+                let (Json::Str(digest), Json::Str(id)) = (&a[0].1, &a[1].1) else {
+                    return Err(ErrorCode::WrongType);
+                };
+                let (state_id, state_digest) = match state {
+                    State::Held(h) => (Some(h.release.id().hex()), Some(h.release.manifest_digest().hex())),
+                    State::Projected(j) => (
+                        as_str(path(j, &["manifest", "release_id"])).map(str::to_string),
+                        as_str(path(j, &["manifest", "digest"])).map(str::to_string),
+                    ),
+                };
+                let result = if state_id.as_deref() != Some(id.as_str()) {
+                    ResultClass::Refused("stale-release-id".to_string())
+                } else if state_digest.as_deref() != Some(digest.as_str()) {
+                    ResultClass::Refused("stale-manifest-digest".to_string())
+                } else {
+                    ok()
+                };
+                Ok(done(result))
+            }
             "drift" => {
                 let Json::Obj(a) = args else { return Err(ErrorCode::WrongType) };
                 keys_exact(a, &["role"])?;

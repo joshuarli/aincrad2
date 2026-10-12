@@ -308,6 +308,19 @@ private def stepOp (pre input : J) (_supply : List Nat) : P Answer := do
     let payloads := entries.map fun e => sortedObj [("blake3", (field? e "blake3").getD .null),
       ("role", (field? e "role").getD .null)]
     return ok (sortedObj [("manifest_digest", .str digest), ("payloads", .arr payloads)])
+  | "attest" =>
+    -- An attestation names the release it was made for by its identifier and the digest
+    -- of its manifest bytes; it holds only for a release with both.
+    let J.obj ms := args | throw .wrongType
+    keysExact ms ["manifest_digest", "release_id"]
+    let [(_, J.str d), (_, J.str id)] := ms | throw .wrongType
+    let stateId := (at? pre ["manifest", "release_id"]).bind str?
+    let stateDigest := (at? pre ["manifest", "digest"]).bind str?
+    if stateId != some id then
+      return { input, result := .refused "stale-release-id", events := [], random := [], post := pre }
+    if stateDigest != some d then
+      return { input, result := .refused "stale-manifest-digest", events := [], random := [], post := pre }
+    return ok (.obj [])
   | "drift" =>
     let J.obj ms := args | throw .wrongType
     keysExact ms ["role"]
