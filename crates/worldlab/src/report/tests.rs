@@ -2451,6 +2451,26 @@ fn karma_replayed_from_the_chronicle_ends_where_the_world_left_it() {
     assert!(judged>0,"some of two hundred people were judged in eight days");
 }
 
+/// The replayed karma of every person of a saved run against the world's: `A2_RUN=runs/ref/90d cargo test ... -- --ignored`.
+#[test]
+#[ignore]
+fn replayed_karma_of_a_saved_run_matches_the_world_wherever_it_claims_to_be_exact() {
+    let root=std::env::var("A2_RUN").expect("A2_RUN names a saved run");
+    let saved=crate::storage::load(std::path::Path::new(&root)).unwrap();
+    let ctx=context(&saved);
+    let (mut exact,mut inexact,mut inexact_wrong,mut wrong)=(0,0,0,Vec::new());
+    for player in &saved.world.players {
+        let end=saved.world.time;
+        let replayed=ctx.karma_course(player.id,end).last().unwrap().1;
+        if ctx.karma_course_exact(player.id,end) {
+            exact+=1;
+            if replayed!=player.renown.karma {wrong.push((player.id.0,replayed,player.renown.karma));}
+        } else {inexact+=1;if replayed!=player.renown.karma {inexact_wrong+=1;}}
+    }
+    eprintln!("RESULT killers={} players={} exact={exact} inexact={inexact} inexact_but_differs={inexact_wrong} exact_mismatches={wrong:?}",saved.world.players.iter().filter(|player|player.renown.ceiling<saved.content.renown.karma_limit).count(),saved.world.players.len());
+    assert!(wrong.is_empty(),"{wrong:?}");
+}
+
 #[test]
 fn a_judgment_marks_the_karma_course_and_is_said_when_pointed_at() {
     use a2_content::ChronicleConsequence;

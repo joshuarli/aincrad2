@@ -192,7 +192,10 @@ impl Ctx<'_> {
         // Karma goes on settling toward zero in a dead person's record. Their sheet states what it was when they died,
         // which is the figure their lifeline ends on.
         let karma=match player.life {
-            a2_sim::state::Life::Dead {at,..}=>self.karma_course(id,at).last().expect("a start").1,
+            a2_sim::state::Life::Dead {at,..}=>{
+                if !self.karma_course_exact(id,at) {return None;}
+                self.karma_course(id,at).last().expect("a start").1
+            },
             a2_sim::state::Life::Alive=>player.renown.karma,
         };
         if karma.unsigned_abs()>=content.renown.karma_limit.unsigned_abs() {return None;}
@@ -221,6 +224,11 @@ impl Ctx<'_> {
         let points=&self.renown_index().karma[id.index()].points;
         points[..points.partition_point(|(time,_)|*time<=until)].to_vec()
     }
+    /// Whether their karma course through `until` is the world's own: false where it rests on a killing's witnesses or
+    /// a mark's clearing that the saved run does not keep, and a sheet should then draw no figure for it.
+    pub(super) fn karma_course_exact(&self,id:PlayerId,until:SimTime)->bool {
+        self.renown_index().karma[id.index()].inexact_from.is_none_or(|from|from>until)
+    }
     /// The judgments of someone's karma that moved it most within `until`: what it was, when, and by how much.
     pub(super) fn karma_judgments(&self,id:PlayerId,until:SimTime)->Vec<&KarmaMove> {
         self.renown_index().people[id.index()].karma_moves.iter().take_while(|judged|judged.time<=until).collect()
@@ -233,7 +241,10 @@ pub(super) fn fame_until(series:&[a2_sim::state::FameDay],end:SimTime)->&[a2_sim
 }
 
 /// One person's karma through the run: a point wherever it changed, as the world reckoned it.
-struct KarmaLedger {points:Vec<(SimTime,i16)>}
+struct KarmaLedger {points:Vec<(SimTime,i16)>,
+    /// The first moment the course rests on something the saved run does not hold, so that it may differ from the
+    /// world's from there on.
+    inexact_from:Option<SimTime>}
 
 /// What the chronicle and the saved fights say happened to karma, in the order the world did it.
 enum KarmaOp {
@@ -256,7 +267,7 @@ enum Unseen {Yes,No,Unsaid}
 #[derive(Clone,Copy,PartialEq)]
 enum MarkHeld {Clear,Orange,OrangeMaybeCleared,Red}
 
-struct Walk {karma:i32,ceiling:i32,day:u32,mark:MarkHeld,points:Vec<(SimTime,i16)>,exact:bool}
+struct Walk {karma:i32,ceiling:i32,day:u32,mark:MarkHeld,points:Vec<(SimTime,i16)>,inexact_from:Option<SimTime>}
 
 /// Replays the world's karma for everyone at once: a duel's righteousness depends on the loser's karma and mark at
 /// that moment, so no one's course can be read alone.
@@ -333,7 +344,7 @@ fn karma_ledgers(ctx:&Ctx,people:&[PersonRenown])->Vec<KarmaLedger> {
     ops.sort_by_key(|(event,_)|*event);
     let rules=&content.renown;let violence=&content.violence;
     let (limit,settle)=(i32::from(rules.karma_limit),i32::from(rules.karma_settle));
-    let mut walks:Vec<Walk>=(0..world.players.len()).map(|_|Walk {karma:0,ceiling:limit,day:0,mark:MarkHeld::Clear,points:vec![(SimTime(0),0)],exact:true}).collect();
+    let mut walks:Vec<Walk>=(0..world.players.len()).map(|_|Walk {karma:0,ceiling:limit,day:0,mark:MarkHeld::Clear,points:vec![(SimTime(0),0)],inexact_from:None}).collect();
     let settle_to=|walk:&mut Walk,to:u32| {
         while walk.day<to {
             if walk.karma==0||settle==0 {walk.day=to;break;}
@@ -348,8 +359,8 @@ fn karma_ledgers(ctx:&Ctx,people:&[PersonRenown])->Vec<KarmaLedger> {
         let beneath=held.karma<i32::from(violence.kill_ceiling);
         match held.mark {
             MarkHeld::Red|MarkHeld::Orange=>Some(true),
-            MarkHeld::Clear if held.exact=>Some(beneath),
-            MarkHeld::OrangeMaybeCleared|MarkHeld::Clear=>(beneath&&held.exact).then_some(true),
+            MarkHeld::Clear if held.inexact_from.is_none()=>Some(beneath),
+            MarkHeld::OrangeMaybeCleared|MarkHeld::Clear=>(beneath&&held.inexact_from.is_none()).then_some(true),
         }
     };
     let say=|walk:&mut Walk,time:SimTime| walk.points.push((time,i16::try_from(walk.karma).expect("karma fits")));
@@ -371,7 +382,7 @@ fn karma_ledgers(ctx:&Ctx,people:&[PersonRenown])->Vec<KarmaLedger> {
                 match righteous {
                     Some(true)=>{walk.karma=(walk.karma+i32::from(violence.righteousness_karma)).min(walk.ceiling);say(walk,time);},
                     Some(false)=>{},
-                    None=>walk.exact=false,
+                    None=>{walk.inexact_from.get_or_insert(time);},
                 }
                 if let Some(unseen)=killed {costed_kill(walk,violence,limit,true,righteous,unseen,time,&say);}
             },
@@ -387,14 +398,14 @@ fn karma_ledgers(ctx:&Ctx,people:&[PersonRenown])->Vec<KarmaLedger> {
         }
     }
     let end=world.time.day();
-    walks.into_iter().map(|mut walk|{settle_to(&mut walk,end);KarmaLedger {points:walk.points}}).collect()
+    walks.into_iter().map(|mut walk|{settle_to(&mut walk,end);KarmaLedger {points:walk.points,inexact_from:walk.inexact_from}}).collect()
 }
 
 /// A killer's karma after the killing: the ceiling lowered for good, the karma held beneath it, and the costs of a
 /// killing nobody saw and of a duel to the death that was not righteous.
 fn costed_kill(walk:&mut Walk,rules:&a2_content::ViolenceRules,limit:i32,duel:bool,righteous:Option<bool>,unseen:Unseen,time:SimTime,say:&dyn Fn(&mut Walk,SimTime)) {
     walk.ceiling=walk.ceiling.min(i32::from(rules.kill_ceiling));walk.karma=walk.karma.min(walk.ceiling);
-    match unseen {Unseen::Yes=>walk.karma=(walk.karma+i32::from(rules.unseen_kill_karma)).max(-limit),Unseen::No=>{},Unseen::Unsaid=>walk.exact=false}
-    match righteous {Some(false) if duel=>walk.karma=(walk.karma+i32::from(rules.duel_kill_karma)).max(-limit),Some(_)=>{},None=>walk.exact=false}
+    match unseen {Unseen::Yes=>walk.karma=(walk.karma+i32::from(rules.unseen_kill_karma)).max(-limit),Unseen::No=>{},Unseen::Unsaid=>{walk.inexact_from.get_or_insert(time);}}
+    match righteous {Some(false) if duel=>walk.karma=(walk.karma+i32::from(rules.duel_kill_karma)).max(-limit),Some(_)=>{},None=>{walk.inexact_from.get_or_insert(time);}}
     say(walk,time);
 }
