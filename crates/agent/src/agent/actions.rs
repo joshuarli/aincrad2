@@ -976,6 +976,7 @@ pub(super) fn finish_turn(view: &Deliberation, content: &Content, acts: Vec<Act>
         }
     }
     super::bands::acts(view,content,&mut essential);
+    super::briefing::acts(view,content,&mut essential);
     super::renown::acts(view,content,&mut essential);
     equip_owned_armor(view,content,&mut essential);
     // Accepted invitations replace the selected work below. Budget that waiting
@@ -1255,7 +1256,7 @@ mod raid_preparation_tests {
         fallen.beliefs.push(held);
         assert!(decide(&fallen, &content).acts.contains(&Act::LeaveParty), "a boss believed defeated supplies no preparation purpose");
         let mut distrust = actor.clone();
-        distrust.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,player:PlayerId(1),affinity:-100,trust:0,respect:0,familiarity:Permille::ONE,friend:false,seen:None,dead:false,occupation:None,fights:0,memories:Vec::new()});
+        distrust.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),player:PlayerId(1),affinity:-100,trust:0,respect:0,familiarity:Permille::ONE,friend:false,seen:None,dead:false,occupation:None,fights:0,memories:Vec::new()});
         assert!(decide(&distrust, &content).acts.contains(&Act::LeaveParty), "the objective does not override an unwilling relationship");
         let mut paying = actor;
         let window = Window {start:SimTime(1000),end:SimTime(2000)};
@@ -1395,6 +1396,12 @@ pub(super) fn decide_internal(view: &Deliberation, content: &Content, capture: b
     due.sort_by_key(|(c, score)| (!in_hand.contains(&c.id), std::cmp::Reverse(score.keep), c.id));
     for (commitment, score) in due {
         view.note(crate::instrumentation::Stage::CommitmentDue,match commitment.proposal {Proposal::RaidSignup {boss}=>Some(boss),_=>None},if score.keep>=score.alternative||in_hand.contains(&commitment.id) {Ok(())}else{Err(crate::instrumentation::Reason::Utility)});
+        // Whether the signers the person can see are what keeps their name on a call.
+        let visible = super::roster::kept_by(view, content, commitment);
+        if let (Proposal::RaidSignup { boss }, true) = (&commitment.proposal, visible != 0) {
+            let tipped = score.keep >= score.alternative && score.keep - visible < score.alternative;
+            view.note(crate::instrumentation::Stage::RosterWeighed, Some(*boss), if tipped { Ok(()) } else { Err(crate::instrumentation::Reason::Utility) });
+        }
         if score.keep >= score.alternative || in_hand.contains(&commitment.id) {
             if let Some(action) = attend(view, content, commitment.id) { return finish_decision(view, content, acts, action, capture, false); }
         } else if romance::shared(&commitment.proposal) || commitment.window.as_ref().is_some_and(|w| now(view) < w.start) {
@@ -1544,7 +1551,7 @@ mod tests {
         let (content, mut actor) = crate::agent::fixtures::raid_planning_fixture();
         let friend = PlayerId(32);
         actor.me.group = Some(GroupStatus {group:GroupId(0),name:"Company".into(),leader:Some(actor.me.id),members:vec![actor.me.id,friend],purse:0,dues:0,owed:0,loot:a2_base::GroupLoot::ByTurn,address:actor.me.location,loot_due:Vec::new(),store:Vec::new(),guild:GuildStatus {level:0,capacity:6,prestige:0,registration_shortfall:0,registration_members:5,registration_fee:600,rule:GuildRule::Founder,officers:Vec::new(),halls:Vec::new(),works:Vec::new(),standards:Vec::new(),standards_changed:None,squads:Vec::new(),combat_commands:Vec::new(),aim:None,probation_days:0,open_admission:true,shelter:false,red:false,rank:GuildRank::Leader,attack_order:None,knowledge_day:u32::MAX,standing:GuildStanding::default(),backing:None,grievances:Vec::new(),meeting:None,stances:Vec::new(),pool_count:0,missed_fees:0,next_level_fee:None,next_level_mark:None}});
-        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:friend,affinity:249,trust:83,respect:0,familiarity:Permille::ONE,friend:true,memories:Vec::new(),seen:Some(Sighting {at:LocationId(1),time:SimTime::ZERO}),dead:false,occupation:None});
+        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player:friend,affinity:249,trust:83,respect:0,familiarity:Permille::ONE,friend:true,memories:Vec::new(),seen:Some(Sighting {at:LocationId(1),time:SimTime::ZERO}),dead:false,occupation:None});
         actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:actor.me.id,recipient:actor.me.id,proposal:Proposal::RaidSignup {boss:BossId(0)},state:CommitmentState::Accepted,obligations:vec![ObligationStatus {player:actor.me.id,duty:ObligationDuty::Attend,state:ObligationState::Pending}],offered_items:Vec::new(),window:Some(Window {start:SimTime(60),end:SimTime(360)}),location:Some(actor.me.location)});
         for (kind, value) in [(3, 60), (4, 0)] {
             actor.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(kind),a:0,b:actor.me.id.0},value,..zone_belief(0,0)});

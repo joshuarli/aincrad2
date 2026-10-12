@@ -124,6 +124,9 @@ member of the same company fights on the same side. Four are read by world resol
   is a `guild-open-hand` deed); *blood oath* (makes an accepted attack order an admitted
   situation for an attack, [RENOWN.md](RENOWN.md) §5.2; only while the guild shelters, §7.3).
 
+For experiments only, `withhold-combat-support 1` sends a company into a fight without its standards or its
+combat orders (hearts still lift); zero as shipped.
+
 ### 4.3 What is shared
 
 A purse, a pooled store, and a **pool** of what members know (`pool`, `consult-pool`). The
@@ -133,6 +136,8 @@ contributor's testimony (surer with a lit war room). Charted places and open rou
 pooled; consulting them neither charts the reader's map nor reveals a route the contributor
 lacked. The pool is bounded (`pool-capacity`): admission removes the least recently confirmed claim not in it, then the weakest, then by
 fact key, recording each removal. A capacity of zero is a guild without a pool: nothing is offered and nothing consulted (an experiment overlay sets it).
+No `withhold-*` switch touches the pool. Those `tuning` switches (zero as shipped) exist for experiments only and take
+other links out of the society, among them `withhold-combat-support` (§4.2).
 
 ### 4.4 Who they are to each other
 

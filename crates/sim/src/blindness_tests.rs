@@ -115,6 +115,73 @@ fn another_persons_impressions_are_unknown_to_a_bystander_and_to_whoever_they_ar
     assert_blind(world,them,3,|world|world.players[holder.index()].impressions.clear());
 }
 
+/// What somebody else presumes of a third person, and how others have answered them, is theirs: it
+/// shows in nothing the observer perceives, whether it is of the observer or of someone else.
+#[test]
+fn another_persons_presumed_entries_and_answer_counts_are_unknown_to_a_bystander_and_to_whoever_they_are_of() {
+    use a2_protocol::{AnswerCount,Presumed,PresumedWhat};
+    let (holder,other,them,bystander)=(PlayerId(5),PlayerId(6),PlayerId(2),PlayerId(1));
+    for observer in [them,bystander] {
+        let mut world=town_world();
+        // Who knows whom is the same in both worlds; only what is presumed and answered differs.
+        // What the observer presumes and has been answered is the observer's own, and is shown to them.
+        let ties:Vec<_>=[(holder,them),(holder,other),(other,holder),(other,them),(them,holder),(bystander,holder)].into_iter().filter(|(from,_)|*from!=observer).collect();
+        for &(from,to) in &ties {world.ensure_relationship(from,to);}
+        let key=world.content.facts.iter().find(|kind|kind.name=="zone-danger").unwrap().id;
+        assert_blind(world,observer,3,|world|{
+            let now=world.time;
+            for (from,to) in ties {
+                let at=a2_model::state::tie(&world.players[from.index()].relations,to).unwrap();
+                let edge=&mut world.players[from.index()].relations[at];
+                edge.presumed=vec![Presumed {what:PresumedWhat::Fact {fact:a2_protocol::FactRef {kind:key,a:1,b:0},value:2},when:now}];
+                edge.answers.commercial=AnswerCount {accepted:0,refused:3,unanswered:1};edge.answers.social.accepted=4;
+            }
+        });
+    }
+}
+
+/// What the observer has been answered by two people is theirs and moves their turn; what the others
+/// were answered by third parties moves nothing of it, with the expected answer weighing in both worlds.
+#[test]
+fn another_persons_answer_counts_toward_a_third_party_do_not_move_what_the_observer_expects_or_does() {
+    use a2_protocol::{AnswerCount,Presumed,PresumedWhat};
+    let (observer,first,second,other)=(PlayerId(1),PlayerId(2),PlayerId(3),PlayerId(6));
+    let mut world=town_world();
+    for (from,to) in [(observer,first),(observer,second),(other,first),(other,observer),(first,second),(second,other)] {world.ensure_relationship(from,to);}
+    // The observer has been refused four times by the first and accepted twice by the second, in each class.
+    for (to,counts) in [(first,AnswerCount {accepted:0,refused:4,unanswered:0}),(second,AnswerCount {accepted:2,refused:0,unanswered:0})] {
+        let at=a2_model::state::tie(&world.players[observer.index()].relations,to).unwrap();
+        let answers=&mut world.players[observer.index()].relations[at].answers;
+        (answers.commercial,answers.practical,answers.social,answers.information,answers.command)=(counts,counts,counts,counts,counts);
+    }
+    let key=world.content.facts.iter().find(|kind|kind.name=="zone-danger").unwrap().id;
+    assert_blind(world,observer,6,|world|{
+        let now=world.time;
+        for (from,to) in [(other,first),(other,observer),(first,second),(second,other)] {
+            let at=a2_model::state::tie(&world.players[from.index()].relations,to).unwrap();
+            let edge=&mut world.players[from.index()].relations[at];
+            edge.answers.commercial=AnswerCount {accepted:5,refused:0,unanswered:0};edge.answers.social=AnswerCount {accepted:0,refused:9,unanswered:3};
+            edge.presumed=vec![Presumed {what:PresumedWhat::Fact {fact:a2_protocol::FactRef {kind:key,a:1,b:0},value:2},when:now}];
+        }
+    });
+}
+
+/// A boss's pattern known to somebody the observer has no relationship with is that person's: it shows
+/// in nothing the observer perceives or decides on.
+#[test]
+fn a_boss_pattern_known_to_someone_the_observer_has_no_relationship_with_is_unknown_to_them() {
+    let (knower,observer)=(PlayerId(5),PlayerId(2));
+    let world=town_world();
+    let pattern=world.content.facts.iter().find(|kind|world.content.runtime.fact_name(kind.id)==Some(a2_content::runtime::FactName::BossPattern)).expect("the pack has boss patterns").id;
+    let boss=world.content.bosses[0].id;
+    assert!(world.players[observer.index()].relations.iter().all(|tie|tie.to!=knower)&&world.players[knower.index()].relations.iter().all(|tie|tie.to!=observer));
+    assert_blind(world,observer,3,|world|{
+        let key=crate::state::FactKey {kind:pattern,a:u32::from(boss.0),b:1};
+        let at=world.time;
+        world.learn(knower,crate::state::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:1,confidence:a2_base::Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:at,contested:false});
+    });
+}
+
 /// The event an incident was learned at is the simulation's bookkeeping, as it is for a belief: the
 /// holder's own view shows the incident and not the record.
 #[test]
@@ -242,4 +309,70 @@ fn that_a_hearer_later_saw_a_told_incident_to_be_false_is_unknown_to_its_teller_
         assert_eq!(status(world),Some(a2_protocol::IncidentStatus::Withdrawn));
         assert_eq!(found_wrong(world),1,"the hearer found the teller wrong, in an event that names the teller");
     });
+}
+
+/// A raid call the observer knows of and stands in sight of its caller's company for: whoever else
+/// has put their name to it is the caller's and the signers' to know, not the observer's.
+#[test]
+fn who_else_signed_to_a_call_is_unknown_to_someone_who_only_knows_of_it() {
+    use crate::state::{Duty,OStatus,Obligation};
+    let observer=PlayerId(2);
+    let mut world=town_world();
+    let town=world.players[0].body.location;let boss=world.content.bosses[0].id;
+    for person in &mut world.players {person.body.level=30;}
+    world.join_party(PlayerId(0),PlayerId(3)).unwrap();
+    let window=a2_protocol::Window {start:a2_base::SimTime(600),end:a2_base::SimTime(900)};
+    world.announce_raid(PlayerId(0),boss,town,window).unwrap();
+    for (name,value) in [(a2_content::runtime::FactName::RaidMeeting,600),(a2_content::runtime::FactName::RaidMeetingLocation,i32::from(town.0))] {
+        let kind=world.content.runtime.fact(name).unwrap();
+        world.learn(observer,crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::FactKey {kind,a:u32::from(boss.0),b:0},value,confidence:a2_base::Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false});
+    }
+    let call=world.standing.commitments.iter().position(|held|matches!(held.proposal,a2_protocol::Proposal::RaidSignup {..})).expect("the call is a commitment");
+    let seen=world.observe(observer);
+    assert!(seen.here.players.iter().any(|person|person.player==PlayerId(0)&&person.party.is_some()),"the caller is seen with company");
+    assert!(seen.commitments.is_empty(),"the observer holds no part of the call");
+    assert_blind(world,observer,3,|world|{
+        for signer in [PlayerId(5),PlayerId(6)] {
+            world.standing.commitments[call].obligations.push(Obligation {who:signer,duty:Duty::BePresent,status:OStatus::Pending});
+            let id=world.standing.commitments[call].id;world.players[signer.index()].standing.commitments.push(id);
+        }
+    });
+}
+
+/// What the teller said stays what they take the hearer to hold, whatever the hearer did with it: the
+/// hearer lost it, or was told otherwise by someone else, and the teller saw neither. The teller's
+/// own decision is the same, and so is what they still presume of the hearer.
+#[test]
+fn that_a_hearer_lost_or_was_told_otherwise_of_a_told_fact_is_unknown_to_its_teller() {
+    let (teller,hearer,third)=(PlayerId(2),PlayerId(5),PlayerId(6));
+    let mut world=town_world();
+    let kind=world.content.runtime.fact(a2_content::runtime::FactName::Reputation).unwrap();
+    let key=crate::FactKey {kind,a:6,b:0};
+    let hold=|value:i32,source:crate::Source,hops:u8,world:&World|crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:a2_base::Permille::ONE,source,hops,learned:world.time,contested:false};
+    let said=hold(300,crate::Source::Observed,0,&world);world.learn(teller,said);
+    let report=world.apply(teller,a2_protocol::Turn {acts:vec![a2_protocol::Act::Tell {to:hearer,facts:vec![a2_protocol::Assertion {cite_source:true,fact:key.into(),value:None}],incidents:Vec::new(),via:None}],action:a2_protocol::Action::Rest {hours:1}});
+    assert!(report.act_failures.is_empty()&&report.action_failure.is_none(),"{report:?}");
+    let ring=|world:&World|{let edges=&world.players[teller.index()].relations;edges[a2_model::state::tie(edges,hearer).unwrap()].presumed.clone()};
+    assert_eq!(ring(&world).len(),1,"the teller takes the hearer to hold what they said");
+    assert_blind(world.clone(),teller,3,|world|world.players[hearer.index()].beliefs.retain(|held|held.key!=key));
+    assert_blind(world.clone(),teller,3,|world|{
+        let other=hold(-300,crate::Source::Told(third),1,world);world.learn(hearer,other);
+        assert_eq!(world.knowledge_of(hearer,&key).map(|held|held.value),Some(-300));
+    });
+    let mut forgot=world.clone();forgot.players[hearer.index()].beliefs.retain(|held|held.key!=key);
+    assert_eq!(ring(&forgot),ring(&world),"nothing the hearer did reaches the teller's entry");
+}
+
+/// A pattern of the boss's phases held by someone the holder has no relationship with is no part of what the
+/// holder can tell or ask, so it leaves their observation and turn as they were.
+#[test]
+fn a_boss_pattern_known_to_someone_the_holder_has_no_relationship_with_is_unknown_to_the_holder() {
+    let (holder,stranger)=(PlayerId(2),PlayerId(6));
+    let mut world=town_world();
+    let kind=world.content.runtime.fact(a2_content::runtime::FactName::BossPattern).unwrap();
+    let key=crate::FactKey {kind,a:0,b:1};
+    let hold=|value:i32,world:&World|crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:a2_base::Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false};
+    let own=hold(0,&world);world.learn(holder,own);
+    assert!(world.players[holder.index()].relations.iter().all(|tie|tie.to!=stranger),"the holder has no relationship with them");
+    assert_blind(world,holder,3,|world|{let known=hold(1,world);world.learn(stranger,known);});
 }

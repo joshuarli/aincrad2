@@ -38,11 +38,12 @@ pack "world"
 impression "let-me-down" {
     says "someone who has failed them more than once"
     about "doer"
+    // Failures within a fortnight: a month made it hold for about half of the living.
     count "broke-word" "abandoned" {
         target "self"
         source "took-part" "saw"
         at-least 2
-        within-days 30
+        within-days 14
         min-confidence 500
     }
     // Two promises kept since the last failure make it good.

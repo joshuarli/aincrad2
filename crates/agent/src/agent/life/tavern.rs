@@ -187,7 +187,7 @@ mod tests {
 
     fn tie(player: PlayerId, trust: i16, broken: bool) -> RelationshipStatus {
         let memories = if broken { vec![MemoryStatus { kind: "commitment-broken".into(), event: EventId(7), time: SimTime::ZERO, weight: 800, text: "left a tab unpaid".into() }] } else { Vec::new() };
-        RelationshipStatus { reliability: Default::default(), routine_kept: 0, routine_broken: 0, fights: 0, player, familiarity: Permille::new(300), affinity: 100, trust, respect: 0, friend: false, memories, seen: None, dead: false, occupation: None }
+        RelationshipStatus { reliability: Default::default(), routine_kept: 0, routine_broken: 0,presumed:Vec::new(),answers:Default::default(), fights: 0, player, familiarity: Permille::new(300), affinity: 100, trust, respect: 0, friend: false, memories, seen: None, dead: false, occupation: None }
     }
     /// A keeper whose regulars are B and C, each of four evenings, and D, of one.
     fn keeper_of_regulars(c_broke_a_promise: bool) -> Vec<Act> {

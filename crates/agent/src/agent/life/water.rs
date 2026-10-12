@@ -353,7 +353,7 @@ mod tests {
     const FISH_RISES: FactKindId = FactKindId(4);
     const PLAYER_SKILL: FactKindId = FactKindId(5);
     /// Someone the person knows, and nothing more of them.
-    fn known(player: PlayerId) -> RelationshipStatus { RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player, affinity: 0, trust: 0, respect: 0, familiarity: Permille::ONE, friend: false, memories: Vec::new(), seen: None, dead: false, occupation: None } }
+    fn known(player: PlayerId) -> RelationshipStatus { RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, player, affinity: 0, trust: 0, respect: 0, familiarity: Permille::ONE, friend: false, memories: Vec::new(), seen: None, dead: false, occupation: None } }
 
     /// A bank at the nearer field with a minnow, a trout of the evening and a king who
     /// wants a worm, and a hidden pool beside it that holds only trout. The fixture's
@@ -518,7 +518,7 @@ mod tests {
             [Act::Sell { vendor: VendorId(0), item: TROUT, qty: 2 }, Act::Sell { vendor: VendorId(0), item: MINNOW, qty: 4 }], "bait is not catch");
         // Knowing of a cook, they keep the better fish back for them.
         actor.beliefs.push(belief(PLAYER_SKILL, 7, u32::from(COOKING.0), 300));
-        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, seen: Some(Sighting { at: LocationId(0), time: a2_base::SimTime::ZERO }), ..known(PlayerId(7)) });
+        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, seen: Some(Sighting { at: LocationId(0), time: a2_base::SimTime::ZERO }), ..known(PlayerId(7)) });
         assert_eq!(decide(&actor, &content).acts.iter().filter(|act| matches!(act, Act::Sell { .. })).cloned().collect::<Vec<_>>(), [Act::Sell { vendor: VendorId(0), item: MINNOW, qty: 4 }]);
         // Once the better fish alone would fill the creel there is no keeping them back.
         actor.me.larder.pantry.push(fish(TROUT, 3, 10));
@@ -625,7 +625,7 @@ mod tests {
         hunter.me.larder.pantry.push(fish(WORM, 2, 9));
         hunter.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(7), level: 2, weapon: None, missing_parts: Vec::new(), party: None, raid: None });
         assert_eq!(offered(&hunter), [], "nobody here is known to fish for a living");
-        hunter.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, occupation: Some(ANGLER), ..known(PlayerId(7)) });
+        hunter.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, occupation: Some(ANGLER), ..known(PlayerId(7)) });
         let found = offered(&hunter);
         let [Candidate { acts, action: None, .. }] = &found[..] else { panic!("an offer in passing: {found:?}") };
         let [Act::Propose { to: PlayerId(7), proposal: proposal @ Proposal::Exchange { give, want, .. }, via: None }] = &acts[..] else { panic!("to the angler: {acts:?}") };
@@ -746,7 +746,7 @@ mod tests {
         assert_eq!(buyer(&seller), (Some(PlayerId(7)), Some(LocationId(0))));
         seller.here.players.clear();
         assert_eq!(buyer(&seller), (None, None), "a cook gone nobody knows where cannot be walked to");
-        seller.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, seen: Some(Sighting { at: LocationId(2), time: a2_base::SimTime::ZERO }), ..known(PlayerId(7)) });
+        seller.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, seen: Some(Sighting { at: LocationId(2), time: a2_base::SimTime::ZERO }), ..known(PlayerId(7)) });
         seller.beliefs.push(BeliefStatus { fact: FactRef { kind: FactKindId(2), a: 0, b: 2 }, value: 30, ..zone_belief(0, 0) });
         assert_eq!(buyer(&seller), (None, Some(LocationId(2))));
     }

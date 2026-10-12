@@ -626,7 +626,7 @@ impl World {
         self.players[from.index()].nerve.leisure.asked_day=Some(self.time.day());
         self.send_proposal_message(from,to,id);
         self.schedule(window.end,EventKind::CommitmentDeadline {id});
-        self.record(Receipt::CommitmentProposed {proposer:from,recipient:to,promise:id},self.players[from.index()].body.location);
+        self.record(Receipt::CommitmentProposed {proposer:from,recipient:to,promise:id,expected_answer:self.expected_answer(from,to,&self.standing.commitments[id.index()].proposal)},self.players[from.index()].body.location);
         Ok(())
     }
     /// Both have come to where they said they would, in time. An outing is kept, and
@@ -824,7 +824,7 @@ mod tests {
     }
     fn tie(world:&mut World,from:PlayerId,to:PlayerId,affinity:i32) {
         let relations=&mut world.players[from.index()].relations;
-        relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(affinity),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(affinity),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         relations.sort_by_key(|tie|tie.to);
     }
     fn warm(world:&mut World,a:PlayerId,b:PlayerId) {tie(world,a,b,400);tie(world,b,a,400);}

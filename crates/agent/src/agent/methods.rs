@@ -207,8 +207,9 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                                 StepArgument::Meet => can_propose(view, content, id, &Proposal::Meet { at: view.me.location, window: window(view, content) }),
                                 _ => true,
                             };
+                            let class = match runtime.argument.unwrap_or(StepArgument::PartyInvite) { StepArgument::Meet => ProposalClass::Practical, _ => ProposalClass::Social };
                             friend(view).filter(|id| eligible(*id)).or_else(|| (selector == Some(Selector::PartyCandidates))
-                                .then(|| view.here.players.iter().map(|p| p.player).filter(|id| eligible(*id)).min_by_key(|id|(std::cmp::Reverse(name_standing(view,content,*id)),*id))).flatten())?
+                                .then(|| view.here.players.iter().map(|p| p.player).filter(|id| eligible(*id)).min_by_key(|id|(std::cmp::Reverse(name_standing(view,content,*id)+expectation(view,content,*id,class)),*id))).flatten())?
                         },
                         Selector::RaidMeeting => {
                             let organizer=joinable_raid(view, content).map(|(_, organizer, _)| organizer)?;
@@ -367,7 +368,11 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                         let to = view.here.players.iter().filter(|player| raid_recruit(view, content, player)).map(|player| player.player).min()?;
                         (to, facts)
                     } else {
-                        (friend(view).filter(|id| view.here.players.iter().any(|player| player.player == *id))?, guide_facts(view, content).into_iter().take(usize::from(content.tuning.gossip_facts)).collect())
+                        {
+                        let to = friend(view).filter(|id| view.here.players.iter().any(|player| player.player == *id))?;
+                        // What the friend is taken to hold already, at the value held, is left out before the few are kept.
+                        (to, guide_facts(view, content).into_iter().filter(|fact| !super::presumes_viewer_fact(view, content, to, fact)).take(usize::from(content.tuning.gossip_facts)).collect())
+                    }
                     };
                     if facts.is_empty() && !introduction { return None; }
                     BoundStep::Act(Act::Tell { to, facts: facts.into_iter().map(|fact| Assertion {cite_source:true, fact, value: None }).collect(), incidents:Vec::new(),via: None })
@@ -563,6 +568,13 @@ pub(super) fn best_method_candidate(view: &Deliberation, content: &Content, mini
         let method=&content.methods[usize::from(candidate.id)];
         if let Some(steps)=bind_method(view,content,goal,method.id,0) {
             rank(&candidate,Ok(()));
+            // The visible roster tips a plan when, without what it adds, a rival or the plan in hand would stand.
+            let roster=super::roster::weighed(view,content,&method.considerations);
+            if roster!=0 {
+                let rival=candidates.find(|other|other.allowed).map_or(i32::MIN,|other|other.utility).max(minimum_utility.unwrap_or(i32::MIN));
+                let boss=if content.runtime.goal_name(goal.kind)==Some(GoalName::ClearBoss) {view.diagnostic_boss(content)}else{None};
+                view.note(crate::instrumentation::Stage::RosterWeighed,boss,if candidate.utility-roster<=rival {Ok(())}else{Err(crate::instrumentation::Reason::Utility)});
+            }
             candidate.terms=scores(view,content,&method.considerations,goal.priority).2;
             return Some((candidate,steps));
         }

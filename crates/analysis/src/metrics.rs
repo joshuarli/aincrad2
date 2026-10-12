@@ -341,6 +341,16 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
             values.insert("incidents.without_deed.holder_at_deed_cap".into(),bare().filter(|(player,_)|player.beliefs.iter().filter(|belief|belief.key.kind==deed_fact).count()>=cap).count() as i64);
         }
     }
+    // What the living make of one another: for each impression, the share of them holding it of anyone
+    // (permille of the living), and the events whose reasons name it, each counted once.
+    if !living.is_empty()&&!content.impressions.is_empty() {
+        for definition in &content.impressions {
+            let holders=living.iter().filter(|player|player.impressions.iter().any(|held|held.impression==definition.id)).count() as i64;
+            values.insert(format!("impressions.holders_permille.{}",definition.name),mul_div(holders,1000,living.len() as i64));
+            let named=world.chronicle.iter().filter(|event|event.reasons.iter().any(|reason|matches!(reason.reference,a2_protocol::ReasonRef::Impression {impression,..} if impression==definition.id))).count();
+            values.insert(format!("impressions.named_by_events.{}",definition.name),named as i64);
+        }
+    }
     if !living.is_empty() {
         values.insert("beliefs.living_max".into(),living.iter().map(|player|player.beliefs.len() as i64).max().unwrap_or(0));
         values.insert("beliefs.at_limit_permille".into(),mul_div(living.iter().filter(|player|player.beliefs.len()>=world.belief_limit(player.id)).count() as i64,1000,living.len() as i64));
@@ -579,6 +589,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     crate::expeditions::measure(world,content,&mut metrics.values);
     crate::apothecary::measure(world,content,&mut metrics.values);
     crate::medicine::measure(world,content,&mut metrics.values);
+    crate::forecast::measure(world,content,&mut metrics.values);
     metrics
 }
 
@@ -1184,6 +1195,33 @@ mod tests {
         assert_eq!((values["relationships.accusations"],values["relationships.false_accusations"]),(2,2));
         assert_eq!((values["relationships.intimacy"],values["relationships.separations"],values["relationships.widowhood"]),(1,1,1));
         assert_eq!(values["relationships.fidelity_breaches"],0);
+    }
+
+    #[test]
+    fn impression_metrics_count_the_share_of_the_living_holding_each_and_the_events_naming_it() {
+        use a2_base::ids::EventId;
+        use a2_protocol::{Impression,Reason,ReasonRef};
+        let mut content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count=4;content.population.cast=false;
+        let (first,second)=(content.impressions[0].clone(),content.impressions[1].clone());
+        let mut world=crate::test_run::told_world(&content,battle_pack(),0);world.chronicle.clear();
+        // One of four holds the first impression of two different people; another holds the second.
+        for (holder,held,about) in [(0,first.id,1),(0,first.id,2),(3,second.id,1)] {
+            world.players[holder].impressions.push(Impression {impression:held,about:PlayerId(about),support:[None;a2_protocol::IMPRESSION_SUPPORT]});
+        }
+        let kind=content.chronicle_kinds[0].id;
+        // Two events name the first impression (one twice over), none names the second.
+        for (index,named) in [vec![first.id],vec![first.id,first.id],vec![]].into_iter().enumerate() {
+            let id=EventId(u32::try_from(index).unwrap());
+            world.chronicle.push(a2_sim::ChronicleEvent {id,time:a2_base::SimTime(id.0*1440),kind,actors:vec![PlayerId(0)],location:content.population.start,
+                reasons:named.into_iter().map(|impression|Reason {reference:ReasonRef::Impression {impression,about:PlayerId(1)},weight:-100}).collect(),
+                item:None,commitment:None,fact:None,value:0,second:None,expedition:None});
+        }
+        let values=measure(&world,&content).values;
+        let living=i64::try_from(world.players.iter().filter(|player|player.is_alive()).count()).unwrap();
+        assert_eq!(values[&format!("impressions.holders_permille.{}",first.name)],1000/living);
+        assert_eq!(values[&format!("impressions.holders_permille.{}",second.name)],1000/living);
+        assert_eq!((values[&format!("impressions.named_by_events.{}",first.name)],values[&format!("impressions.named_by_events.{}",second.name)]),(2,0));
     }
 
     #[test]

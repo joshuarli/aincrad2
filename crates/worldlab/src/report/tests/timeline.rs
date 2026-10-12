@@ -82,7 +82,7 @@ fn a_raid_is_ticks_for_its_calls_a_ring_for_its_muster_and_a_mark_that_opens_the
     let mut saved=fixture();
     for minute in [100,200,300] {event(&mut saved,"raid-announced",vec![PlayerId(0)],minute);}
     event(&mut saved,"raid-formed",vec![PlayerId(0),PlayerId(1)],340);
-    saved.world.raids.push(a2_sim::state::Raid {id:a2_base::ids::RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:false,muster:None,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
+    saved.world.raids.push(a2_sim::state::Raid {id:a2_base::ids::RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:false,muster:None,loot_cursor:0,boss:BossId(0)});
     let attempt=event(&mut saved,"boss-attempt",vec![PlayerId(0),PlayerId(1)],350);
     let fight=boss_fight(&saved,vec![attempt]);saved.world.fights.push(fight);
     let told=timeline::world_timeline(&saved.world,&saved.content);

@@ -462,6 +462,10 @@ contract! {
         /// What the person held `about` to be, from their own incidents of them, that weighed on
         /// the choice. It is a term, not a cause: the incidents it rests on are the person's own.
         Impression { impression: ImpressionId, about: PlayerId },
+        /// What the person who made a proposal expected `of` to answer in this class of proposal, from
+        /// the answers on record, added to the weight of putting it to them: the weight is how far the
+        /// expectation moved the choice of whom to turn to.
+        ExpectedAnswer { of: PlayerId, class: crate::ProposalClass },
     }
 
     pub struct Reason {
@@ -583,6 +587,10 @@ contract! {
         pub familiarity: Permille,
         pub friend: bool,
         pub memories: Vec<MemoryStatus>,
+        /// What they take this person to know, ascending by what, at most `presumed-limit`.
+        pub presumed: Vec<crate::Presumed>,
+        /// How this person has answered their proposals, per class.
+        pub answers: crate::Answers,
         pub seen: Option<Sighting>,
         pub dead: bool,
         pub occupation: Option<CareerId>,

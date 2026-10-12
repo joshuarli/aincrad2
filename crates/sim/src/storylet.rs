@@ -247,6 +247,11 @@ fn price(base: u32, multiplier: u16) -> u32 {
     u32::try_from(mul_div(i64::from(base), i64::from(multiplier), 1000)).expect("offer price fits wallet")
 }
 
+/// What the person takes `to` to know, as the person's own relationship has it; nothing if they have none.
+fn presumed_of<'a>(view: &AgentView<'a>, to: PlayerId) -> &'a [a2_protocol::Presumed] {
+    view.relationships.with(to).map_or(&[], |edge| edge.presumed)
+}
+
 fn already_offered(view: &AgentView<'_>, to: PlayerId, proposal: &Proposal) -> bool {
     view.commitments.iter().any(|commitment| commitment.proposer == view.me.id && commitment.recipient == to
         && matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active)
@@ -277,11 +282,13 @@ impl OfferFacts {
 /// kind, subject and argument, and between equal keys in the order the person knows them
 /// (what a stable sort of everything they know would leave first). Only the few kept are
 /// held while the rest stream past, since a long memory would otherwise be copied and
-/// sorted whole for the handful a tale carries.
+/// sorted whole for the handful a tale carries. A few more than `gossip-facts` are kept, as many as
+/// one listener can be presumed to hold, so that leaving those out for one listener still leaves the
+/// full handful for them.
 fn news_to_share(view: &AgentView<'_>, content: &Content) -> Vec<BeliefStatus> {
     // Where a kept item comes from: a fact the map shows, or a belief projected only if it is kept.
     enum Known { Map(BeliefStatus), Belief(usize) }
-    let limit = usize::from(content.tuning.gossip_facts);
+    let limit = usize::from(content.tuning.gossip_facts) + usize::from(content.tuning.presumed_limit);
     let context = crate::topics::TopicContext::from_agent_view(view); let scorer = crate::topics::TopicScorer::new(content, &context);
     let worth_telling = |kind: FactKindId, confidence: a2_base::Permille| confidence.get() >= content.tuning.assumption_confidence && content.facts[kind.index()].news.get() > 0;
     let mut best: Vec<((std::cmp::Reverse<i64>, FactKindId, u32, u32, usize), Known)> = Vec::with_capacity(limit + 1);
@@ -322,8 +329,7 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
     }
     let to = to?;
     if *kind == OfferKind::WarnFriend {
-        // Any friend standing here is told. A person keeps nothing yet of what another already
-        // knows; once they do, this is where a friend taken to hold these incidents is passed over.
+        // Any friend standing here is told, unless taken to hold every one of these incidents already.
         if !view.here.players.iter().any(|present| present.player == to) { return None; }
         // What is told is what the impressions asked of each role rest on: the teller's own incidents, as held.
         let mut incidents: Vec<IncidentRef> = content.runtime.storylet(storylet.id).roles.iter().zip(cast.iter().skip(1))
@@ -331,12 +337,16 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
             .flat_map(|held| held.supporting()).collect();
         incidents.sort_by_key(|incident| (incident.kind, incident.doer, incident.target, incident.day));
         incidents.dedup();
+        incidents.retain(|incident| !crate::agent::presumes_incident(presumed_of(view, to), incident));
         if incidents.is_empty() { return None; }
         return Some(Act::Tell { to, facts: Vec::new(), incidents: incidents.into_iter().map(|incident| IncidentAssertion { incident, doer: None }).collect(), via: Some(storylet.id) });
     }
     if *kind == OfferKind::ShareFacts {
-        if facts.shared.is_empty() { return None; }
-        return Some(Act::Tell { to, facts: facts.shared.iter().map(|belief| Assertion {cite_source:true, fact: belief.fact.clone(), value: None }).collect(), incidents:Vec::new(),via: Some(storylet.id) });
+        // What this listener is taken to hold already, at the value held, is left out before the few are kept.
+        let told: Vec<Assertion> = facts.shared.iter().filter(|belief| !crate::agent::presumes_fact(presumed_of(view, to), &belief.fact, belief.value))
+            .take(usize::from(content.tuning.gossip_facts)).map(|belief| Assertion {cite_source:true, fact: belief.fact.clone(), value: None }).collect();
+        if told.is_empty() { return None; }
+        return Some(Act::Tell { to, facts: told, incidents:Vec::new(),via: Some(storylet.id) });
     }
     let proposal = match kind {
         OfferKind::InviteParty => {
@@ -347,12 +357,16 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
         OfferKind::SellFact => {
             if occupation(view,content,to,CareerName::Frontliner) {
                 let facts=facts.navigation.get_or_init(||crate::agent::boss_navigation_facts_view(view,content)).clone()?;
+                // The route is sold whole, so a buyer taken to hold all of it is skipped and one who may lack a part is not.
+                if facts.iter().all(|fact| crate::agent::presumes_viewer_fact(view, content, to, fact)) { return None; }
                 let base=facts.iter().try_fold(0u32,|sum,fact|sum.checked_add(u32::from(content.facts[fact.kind.index()].price))).expect("bounded navigation quote fits");
                 let amount=price(base,storylet.price_multiplier);if amount==0 {return None;}
                 Proposal::Exchange {give:Bundle {goods:facts.into_iter().map(|fact|Good::Fact {fact}).collect()},want:Bundle {goods:vec![Good::Col {amount}]},at:view.me.location,window}
             } else {
                 // Other counterparts retain the generic, single-claim marketplace.
-                let fact = facts.valuable.get_or_init(|| valuable_facts(view, content)).iter().find(|belief| !view.commitments.iter().any(|commitment| {
+                let fact = facts.valuable.get_or_init(|| valuable_facts(view, content)).iter()
+                    .filter(|belief| !crate::agent::presumes_fact(presumed_of(view, to), &belief.fact, belief.value))
+                    .find(|belief| !view.commitments.iter().any(|commitment| {
                     commitment.proposer == view.me.id && commitment.recipient == to && commitment.state == CommitmentState::Kept
                         && matches!(&commitment.proposal, Proposal::Exchange { give, .. } if give.goods.iter().any(|good| matches!(good, Good::Fact { fact } if *fact == belief.fact)))
                 }))?;
@@ -595,7 +609,7 @@ mod tests {
         for (id,name) in [(0,"smith"),(1,"frontliner")] {content.careers.push(a2_content::CareerDef {id:CareerId(id),name:name.into(),slot:None,goals:vec![],considerations:vec![]});}
         view.mind.career=Some(CareerId(0));view.beliefs.clear();view.map.places=vec![LocationId(0),LocationId(2)];
         view.map.ways=vec![MapWay {from:LocationId(0),to:LocationId(1),minutes:20,open:true},MapWay {from:LocationId(1),to:LocationId(2),minutes:30,open:true}];
-        view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:PlayerId(1),trust:600,affinity:100,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![],seen:None,dead:false,occupation:Some(CareerId(1))});
+        view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player:PlayerId(1),trust:600,affinity:100,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![],seen:None,dead:false,occupation:Some(CareerId(1))});
         let storylet=&mut content.storylets[0];storylet.name="navigation-sale".into();storylet.offer=Some(OfferKind::SellFact);storylet.requires=vec!["knows-boss".into()];storylet.roles[0].requires=vec!["occupation-frontliner".into(),"trustworthy".into()];storylet.window_minutes=1440;storylet.cooldown_minutes=1440;
         (content,view)
     }
@@ -661,7 +675,7 @@ mod tests {
         let mut world=crate::World::new(&content,&a2_battle::BattlePack::default(),1);world.queue.clear();world.decision_queue.clear();
         world.players[0].mind.career=Some(CareerId(0));world.players[1].mind.career=Some(CareerId(1));
         world.players[0].map.show(LocationId(2));world.players[0].map.draw(EdgeId(1),true);
-        world.players[0].relations.push(crate::state::Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(1),trust:a2_base::fixed::Signed::new(600),affinity:a2_base::fixed::Signed::new(100),respect:Permille::ZERO,familiarity:Permille::ZERO,friend:false,memories:vec![],seen:None,last_contact:0,dead:false,occupation:Some(CareerId(1))});
+        world.players[0].relations.push(crate::state::Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(1),trust:a2_base::fixed::Signed::new(600),affinity:a2_base::fixed::Signed::new(100),respect:Permille::ZERO,familiarity:Permille::ZERO,friend:false,memories:vec![],seen:None,last_contact:0,dead:false,occupation:Some(CareerId(1))});
         let offer=offers(&world.observe(PlayerId(0)),&world.content,1).pop().expect("held navigation advertisement");
         let Act::Propose {to,proposal,via}=offer.act else {panic!("exchange advertisement");};
         let key=crate::state::FactKey {kind:FactKindId(1),a:1,b:2};
@@ -806,7 +820,7 @@ mod tests {
     #[test]
     fn party_offer_uses_own_relationship_willingness_and_can_recover_without_forgetting() {
         let (mut content,mut view)=fixture();content.storylets[0].offer=Some(OfferKind::InviteParty);content.storylets[0].roles[0].requires.push("trustworthy".into());
-        view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:view.here.players[0].player,trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:SimTime::ZERO,weight:10,text:"declined".into()}],seen:None,dead:false,occupation:None});
+        view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player:view.here.players[0].player,trust:0,affinity:-20,respect:0,familiarity:Permille::new(100),friend:false,memories:vec![MemoryStatus {kind:"refused-my-proposal".into(),event:EventId(0),time:SimTime::ZERO,weight:10,text:"declined".into()}],seen:None,dead:false,occupation:None});
         view.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player:PlayerId(2),level:1,weapon:None,party:None,raid:None, missing_parts: Vec::new()});
         let eligible=offers(&view,&content,42);assert_eq!(eligible.len(),1);assert_eq!(eligible[0].cast[1],PlayerId(2));assert_eq!(offers_for_storylet(&view,&content,42,StoryletId(0)),eligible);
         view.relationships[0].affinity=0;assert_eq!(offers(&view,&content,42).len(),2);assert_eq!(view.relationships[0].memories.len(),1);
@@ -829,7 +843,7 @@ mod tests {
         let matches=offers(&view,&content,42);
         let Act::Tell {facts,..}=&matches[0].act else{panic!("shared information offer");};
         assert_eq!(facts[0].fact.kind,FactKindId(0));
-        view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:PlayerId(9),affinity:0,trust:0,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![MemoryStatus {kind:"saved".into(),event:EventId(0),time:SimTime::ZERO,weight:1000,text:"remembered help".into()}],seen:None,dead:false,occupation:None});
+        view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player:PlayerId(9),affinity:0,trust:0,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![MemoryStatus {kind:"saved".into(),event:EventId(0),time:SimTime::ZERO,weight:1000,text:"remembered help".into()}],seen:None,dead:false,occupation:None});
         let matches=offers(&view,&content,42);let Act::Tell {facts,..}=&matches[0].act else{panic!("shared information offer");};
         assert_eq!(facts[0].fact.kind,FactKindId(1));
     }
@@ -847,11 +861,11 @@ mod tests {
     fn candidate_membership_preserves_sampling_and_source_order_in_large_neighborhoods() {
         let (mut content, mut view) = fixture();
         // Someone here is known to be dead: no offer is made to them.
-        view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: PlayerId(8), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
+        view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, player: PlayerId(8), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
         view.here.players = (1..=1000).rev().map(|id| PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         view.here.players.push(view.here.players[0].clone());
         for id in (500..=1500).rev() {
-            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: PlayerId(id), trust: -1, affinity: 0, respect: 0,
+            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, player: PlayerId(id), trust: -1, affinity: 0, respect: 0,
                 familiarity: Permille::ZERO, friend: id % 2 == 0, memories: vec![], seen: None, dead: false, occupation: None });
         }
         content.resolve_runtime().unwrap();
@@ -918,18 +932,18 @@ mod tests {
         content.bosses.push(a2_content::BossDef { id: BossId(0), name: "boss".into(), location: LocationId(7), phases: vec![], sentinel: MonsterId(0), reward: ItemKindId(0), recommended_power: 100, xp: 0, col: 0,field:false,raid_min_level:0,raid_min_size:0 });
         view.here.players = (1..=1000).rev().map(|id| PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,group:None, asked_turnback:false,nerve_band:0, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         for id in (4..=1200).step_by(17) {
-            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: PlayerId(id), trust: -1, affinity: 0, respect: 0,
+            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, player: PlayerId(id), trust: -1, affinity: 0, respect: 0,
                 familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: false, occupation: None });
-            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: PlayerId(id), trust: 0, affinity: 0, respect: 0,
+            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, player: PlayerId(id), trust: 0, affinity: 0, respect: 0,
                 familiarity: Permille::ZERO, friend: true, memories: vec![], seen: None, dead: false, occupation: None });
         }
         // Some of the crowd are known by their trade, some known and of no known trade, and some known to be dead.
         for (index, id) in (1..=1100).step_by(17).enumerate() {
-            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: PlayerId(id), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![],
+            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, player: PlayerId(id), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![],
                 seen: None, dead: false, occupation: (index % 5 != 0).then_some(CareerId((index % 3) as u16)) });
         }
         for id in (1..=1100).step_by(101) {
-            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: PlayerId(id), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
+            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, player: PlayerId(id), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
         }
         for (kind,value) in [(1,0),(2,120)] {view.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(kind),a:0,b:37},value,..view.beliefs[0].clone()});}
         view.beliefs.sort_by_key(|belief| (belief.fact.kind, belief.fact.a, belief.fact.b));
@@ -956,7 +970,7 @@ mod tests {
         view.here.players = (1..=3).map(|id| PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(id), level: 1, weapon: None, party: None, raid: None, missing_parts: Vec::new() }).collect();
         // Three people here are known by their trade, and two friends elsewhere by theirs.
         for (player, career) in [(1, 0), (2, 1), (3, 2), (4, 0), (5, 1)] {
-            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: PlayerId(player), trust: 0, affinity: 0, respect: 0,
+            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, player: PlayerId(player), trust: 0, affinity: 0, respect: 0,
                 familiarity: Permille::ZERO, friend: player >= 4, memories: vec![], seen: None, dead: false, occupation: Some(CareerId(career)) });
         }
         for (kind,value) in [(1,0),(2,120)] {view.beliefs.push(BeliefStatus {fact:FactRef {kind:FactKindId(kind),a:0,b:4},value,..view.beliefs[0].clone()});}
@@ -982,7 +996,7 @@ mod tests {
             index.candidates(Selector::NearbyPlayer, 42).into_iter().copied().collect()
         };
         for player in selected {
-            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player, trust: -1, affinity: 0, respect: 0,
+            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, player, trust: -1, affinity: 0, respect: 0,
                 familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: false, occupation: None });
         }
         assert!(offers(&view, &content, 42).is_empty());
@@ -1081,6 +1095,97 @@ mod tests {
         assert!(offers_for_storylet(&view, &content, 42, StoryletId(u16::MAX)).is_empty());
         content.retired.push(a2_content::RetiredId::Storylet(StoryletId(1)));
         assert!(offers_for_storylet(&view, &content, 42, StoryletId(1)).is_empty());
+    }
+
+    /// A second listener standing by, each known to the speaker, the first of whom the speaker is taken to have told the fact.
+    fn two_listeners(told_first: bool) -> (Content, Observation) {
+        let (mut content, mut view) = fixture();
+        content.tuning.presumed_limit = 4;
+        let second = PerceivedPlayer { player: PlayerId(2), ..view.here.players[0].clone() };
+        view.here.players.push(second);
+        for player in [1, 2] {
+            let presumed = if told_first && player == 1 { vec![a2_protocol::Presumed { what: a2_protocol::PresumedWhat::Fact { fact: view.beliefs[0].fact.clone(), value: view.beliefs[0].value }, when: SimTime::ZERO }] } else { Vec::new() };
+            view.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed,answers:Default::default(),fights:0,player:PlayerId(player),trust:600,affinity:100,respect:0,familiarity:Permille::ZERO,friend:false,memories:vec![],seen:None,dead:false,occupation:None});
+        }
+        content.resolve_runtime().unwrap();
+        (content, view)
+    }
+    fn told_to(offered: &[Opportunity]) -> Vec<PlayerId> {
+        offered.iter().filter_map(|offer| match &offer.act { Act::Tell { to, .. } | Act::Propose { to, .. } => Some(*to), _ => None }).collect()
+    }
+
+    #[test]
+    fn a_fact_is_left_out_for_the_listener_taken_to_hold_it_and_said_to_another() {
+        let (content, view) = two_listeners(true);
+        assert_eq!(told_to(&offers(&view, &content, 42)), vec![PlayerId(2)]);
+        // At another value it is news again, and with nothing presumed it is said to both.
+        let mut changed = view.clone();
+        changed.beliefs[0].value = 0;
+        assert_eq!(told_to(&offers(&changed, &content, 42)), vec![PlayerId(1), PlayerId(2)]);
+        let (content, view) = two_listeners(false);
+        assert_eq!(told_to(&offers(&view, &content, 42)), vec![PlayerId(1), PlayerId(2)]);
+    }
+
+    #[test]
+    fn leaving_out_what_a_listener_holds_still_fills_the_handful_from_what_is_next() {
+        let (mut content, mut view) = two_listeners(true);
+        content.tuning.gossip_facts = 1;
+        let mut second = view.beliefs[0].clone();second.fact.a = 6;view.beliefs.push(second);
+        // Of the two, a=6 is the one said first; the first listener is taken to hold it, so is told a=7.
+        view.relationships[0].presumed = vec![a2_protocol::Presumed { what: a2_protocol::PresumedWhat::Fact { fact: view.beliefs[1].fact.clone(), value: 1 }, when: SimTime::ZERO }];
+        let said: Vec<_> = offers(&view, &content, 42).into_iter().filter_map(|offer| match offer.act { Act::Tell { to, facts, .. } => Some((to, facts[0].fact.a)), _ => None }).collect();
+        assert_eq!(said, vec![(PlayerId(1), 7), (PlayerId(2), 6)]);
+    }
+
+    fn selling() -> (Content, Observation) {
+        let (mut content, view) = two_listeners(true);
+        let storylet = &mut content.storylets[0];
+        storylet.offer = Some(OfferKind::SellFact);storylet.window_minutes = 1440;storylet.cooldown_minutes = 1440;
+        content.resolve_runtime().unwrap();
+        (content, view)
+    }
+
+    #[test]
+    fn a_seller_skips_a_buyer_they_told_and_still_offers_to_one_who_learned_it_elsewhere() {
+        let (content, view) = selling();
+        let offered = offers(&view, &content, 42);
+        // The second buyer may well have learned it from someone else; the seller has no way to know, and asks.
+        assert_eq!(told_to(&offered), vec![PlayerId(2)]);
+        assert!(matches!(&offered[0].act, Act::Propose { proposal: Proposal::Exchange { give, .. }, .. } if give.goods == vec![Good::Fact { fact: view.beliefs[0].fact.clone() }]));
+        // Told at one value and held at another, it is a different thing to sell.
+        let mut changed = view.clone();
+        changed.beliefs[0].value = 0;
+        assert_eq!(told_to(&offers(&changed, &content, 42)), vec![PlayerId(1), PlayerId(2)]);
+    }
+
+    #[test]
+    fn with_an_empty_ring_every_offer_is_the_one_made_with_no_room_for_presuming() {
+        for build in [two_listeners as fn(bool) -> (Content, Observation), |_| selling()] {
+            let (mut content, view) = build(false);
+            let with_room = offers(&view, &content, 42);
+            assert!(!with_room.is_empty());
+            content.tuning.presumed_limit = 0;
+            assert_eq!(offers(&view, &content, 42), with_room);
+        }
+    }
+
+    #[test]
+    fn a_route_sold_whole_is_skipped_only_for_a_buyer_taken_to_hold_all_of_it() {
+        let (mut content, mut view) = paid_navigation_fixture();
+        content.tuning.presumed_limit = 4;
+        content.edges.push(a2_content::EdgeDef {id:EdgeId(0),from:LocationId(0),to:LocationId(2),minutes:1,hidden:true,encounter_rate:0,difficulty:0,opens:a2_content::Opens::Always});
+        content.resolve_runtime().unwrap();
+        let route = [FactRef {kind:FactKindId(0),a:2,b:0},FactRef {kind:FactKindId(1),a:0,b:1},FactRef {kind:FactKindId(1),a:1,b:2}];
+        let resolved_content = resolved(&content);
+        let held: Vec<a2_protocol::Presumed> = route.iter().map(|fact| {
+            let value = AgentView::from_observation(&view).knowledge_of(&resolved_content, fact).expect("the seller holds the route").value;
+            a2_protocol::Presumed { what: a2_protocol::PresumedWhat::Fact { fact: fact.clone(), value }, when: SimTime::ZERO }
+        }).collect();
+        assert_eq!(offers(&view, &content, 1).len(), 1);
+        view.relationships[0].presumed = held[..2].to_vec();
+        assert_eq!(offers(&view, &content, 1).len(), 1, "a buyer who may lack a part is still offered the whole");
+        view.relationships[0].presumed = held;
+        assert!(offers(&view, &content, 1).is_empty(), "a buyer taken to hold it all is skipped");
     }
 
     #[test]

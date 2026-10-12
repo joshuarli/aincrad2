@@ -354,6 +354,20 @@ Subjective-risk rules the inputs share:
 - `friend-to-accompany` selects an actual friend and has no stranger fallback; party recruitment can select
   local players.
 
+The roster input, `raid-roster-seen`, is how many signers a person can see for a raid call they know of, and
+only what their own view shows. For a call they have signed to, it is the pending attendances on that
+commitment other than their own and the caller's. For one they would answer, it is the people seen where they
+stand in the caller's party or guild who meet the boss's level ask and are in no raid, and nothing when the
+caller is not in sight. A signer who is neither is not counted, so the count does not move with who signed out
+of sight. The curve `raid-roster-gathered` is authored in `tuning.kdl` and is zero at none; it shapes the
+`raid-roster-gathered` consideration on `join-raid` and is added to the keep score of a held sign-up
+(below). `withhold-roster 1` turns the input off for both. The funnel row `roster-weighed` counts, per boss,
+the weighings where the term was not zero, passed when the term decided the choice.
+
+The expected answer is not a consideration: it is a per-person term over what one person has been answered,
+read where a proposal is put to someone and where the people to put it to are ranked (§10). It reaches a record
+as `ReasonRef::ExpectedAnswer` (§12), never as a consideration.
+
 ## 8. Intentions
 
 An intention as the mind holds it (`IntentionStatus`) names the goal slot it serves and the method; holds the
@@ -487,6 +501,22 @@ proposer holds such an impression of records it as a reason beside the plan's. T
 by whoever holds `borne-out` of someone ([STORYLETS.md](STORYLETS.md)). An impression sets no trust, affinity,
 goal or membership: these terms and that offer are all it does.
 
+**What others have answered** weighs on whom they ask. A person keeps, per relationship and per class of
+proposal (commercial, practical, social, information, command), how often that other has accepted, refused and
+left their proposals unanswered, as they saw it. With no answer on record in a class there is no expectation, no
+gate and no term: the person behaves as they did before. With `n` answers on record, `a` of them acceptances
+(an answer left unanswered counts in `n`), the expected answer is `floor((1000 a + 500 k) / (n + k))` per mille,
+`k` being `answer-prior` (2). It enters two places: `can_propose` refuses a target whose expected answer in the
+proposal's class is under `approach-floor` (200), and the keys that rank whom to turn to add `expect-weight`
+(200, per mille) of its distance from 500: `best_smith`, `material_seller`, the band's first recruit and the
+`party-candidates` selector. The pause after a remembered refusal is unchanged and the counts outlast it, so a
+person refused often enough in a class stops asking that person in it. These are three uncalibrated `tuning`
+fields; `expect-weight 0` with `approach-floor 0` turns the expectation off, which is
+`experiments/deep-sim/no-expected-answer.kdl` and part of `off.kdl`. A proposal made to someone the proposer had
+an expectation of records it as the `commitment-proposed` event's `expected-answer` (per mille, absent with none)
+and, where it weighed (a switch on and an expectation held), as a `ReasonRef::ExpectedAnswer` term whose weight is
+what it added to the key.
+
 Most social contact happens through the `hang-out` verb at taverns. In each conversation a speaker passes at most
 `gossip-facts` held facts, ranked by topic and filtered by share mode; the share-a-discovery offer shares at most
 as many, and zero turns both off. Explicit Tell, occupation introductions and paid knowledge transfers are
@@ -546,8 +576,18 @@ has not opened, and after that the obligation lapses and is broken at the deadli
 with a lucrative alternative and weak ties will flake; a loyal one with friends in the party shows up even when
 it is costly. Withdrawing early is a cheaper failure (smaller trust penalty), which agents prefer when they see
 the conflict early. Counterparties' rules are in [knowledge-and-social.md §7](knowledge-and-social.md#7-relationships).
+A held raid sign-up adds the roster term (`raid-roster-gathered` at the signers its commitment shows) to
+`keep_score`, so a person who sees others signed keeps their name on the call more firmly.
 A group member weighs leaving against the same terms plus `method-margin` and, for a raid heading to its boss,
 the Clear Boss priority. Weights: `obligation-*` in `tuning.kdl`.
+
+### What the proposer expects
+
+The proposer's side of a proposal is §10's expected answer: it leaves a reply's scoring alone. A recipient never
+sees the proposer's expectation or counts (`answers` on a relationship are the holder's own), so nothing in
+replying to a proposal reads it. After the reply, the proposer counts it against the class
+(`Answer::{Accepted,Refused,Unanswered}`, noted only if the proposer is alive and has a relationship with the
+answerer), and the forecast on `commitment-proposed` is read against the outcome by `worldlab health`.
 
 ### Reliability in proposals
 
@@ -562,7 +602,8 @@ term. Routine counts summarize history without inventing a particular receipt.
 
 A `Reason` is a weight and a `ReasonRef` (`crates/protocol/src/observation.rs`): a consideration, a belief, a
 memory of a player (`Memory { about, slot }`), a commitment, an event (a shock, a death), a trait, a condition
-the person carries, or how well the proposer put a proposal (`Appeal`). The top three by absolute weight are
+the person carries, how well the proposer put a proposal (`Appeal`), or what the proposer expected of the one they asked
+(`ExpectedAnswer { of, class }`, a term, not a cause). The top three by absolute weight are
 stored on every intention. A chronicle entry carries reasons in two ways only. A kind that declares `decided-by`
 is a scored decision, and its entry takes the deciding person's current intention reasons (plus an event reason
 for that intention) unless its writer supplies others (career changes, goal adoption, achievement and

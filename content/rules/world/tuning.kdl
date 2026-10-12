@@ -67,6 +67,21 @@ tuning {
     // to) a person holds. Zero holds none for anyone and is the switch that turns impressions off:
     // nothing weighs on a reply or an approach and no offer asks for one.
     impression-limit 16
+    // How many facts and acts a person presumes one other to know, kept on each relationship. Zero
+    // presumes nothing of anyone and is the switch that turns presumed knowledge off. A bound, not
+    // calibrated: each entry is memory held on up to relationship-limit relationships.
+    presumed-limit 4
+    // What a person expects of another's answer to a class of proposal is `(1000 a + 500 k) / (n + k)`
+    // per mille for `a` acceptances among `n` answers on record, `k` being this: how many answers an
+    // even chance counts for. Not calibrated.
+    answer-prior 2
+    // A person does not put a proposal to one from whom they expect an answer under this (per
+    // mille). Zero never refuses, and is the minimum.
+    approach-floor 200
+    // How many per mille of its distance from 500 the expected answer adds to the key ranking
+    // whom a person turns to. Zero adds nothing: with `approach-floor` zero, the switch that turns
+    // the expected answer off.
+    expect-weight 200
     // Zero disables automatic knowledge exchange and unsolicited fact-sharing offers.
     gossip-facts 2
     // Initial combat policy: remaining HP thresholds in permille.
@@ -139,6 +154,13 @@ tuning {
     withhold-reply-deeds 0
     withhold-reply-reliability 0
     withhold-gossip 0
+    // Roster: the signers a person can see of a call they know of, in their choice to answer it or keep their name on it.
+    withhold-roster 0
+    // Zero, as shipped: a raid's leader briefs those present by telling them what the leader holds of
+    // the boss's patterns, and each fighter goes in knowing what they themselves hold. One restores
+    // the earlier muster, which told every raider's pattern beliefs to all of them when the raid
+    // formed and sent every fighter in with the surest belief any of the group held.
+    pooled-muster-briefing 0
     // Encounter XP by signed effective enemy-level difference; permille share of the encounter reward.
     xp-danger -3 0
     xp-danger -2 0
@@ -273,6 +295,15 @@ curve "risk-levels-by-boldness" {
 curve "proposal-commercial-by-greed" {
     point 0 0
     point 1000 1000
+}
+
+// Signers a person can see of a raid call, from none to a gathering, map to score points: what a
+// visible roster adds to answering the call and to keeping one's name on it. Nobody seen adds nothing.
+curve "raid-roster-gathered" {
+    point 0 0
+    point 1 250
+    point 2 450
+    point 4 600
 }
 
 curve "proposal-exchange-surplus" {

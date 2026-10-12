@@ -123,6 +123,7 @@ pub const REQUIRED_TEMPLATES: &[&str] = &[
     "reason-appeal",
     "reason-condition",
     IMPRESSION_REASON,
+    "reason-expected-answer",
     "reasons-for",
     "reasons-against",
     "reasons-both",

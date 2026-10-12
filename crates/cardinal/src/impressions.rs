@@ -269,7 +269,7 @@ mod tests {
         let let_down=&pack.impressions[0];
         let kind=|name:&str|pack.incidents.iter().find(|kind|kind.name==name).unwrap().id;
         assert_eq!((let_down.about,let_down.count.kinds.clone(),let_down.count.target,let_down.count.sources,let_down.count.at_least,let_down.count.within_days,let_down.count.min_confidence,let_down.count.roots),
-            (ImpressionAbout::Doer,vec![kind("broke-word"),kind("abandoned")],ImpressionTarget::Holder,0b00011,2,30,500,1));
+            (ImpressionAbout::Doer,vec![kind("broke-word"),kind("abandoned")],ImpressionTarget::Holder,0b00011,2,14,500,1));
         assert_eq!((let_down.weight(ImpressionHook::Reply),let_down.weight(ImpressionHook::Approach),let_down.unless_after,let_down.unless.as_ref().map(|unless|unless.kinds.clone())),(-300,-200,true,Some(vec![kind("kept-word")])));
         let spoken=&pack.impressions[2];
         assert_eq!((spoken.count.sources,spoken.count.roots,spoken.count.target,spoken.weight(ImpressionHook::Approach)),(0b11100,2,ImpressionTarget::Any,0));

@@ -1,0 +1,5 @@
+// Does the roster as a person sees it matter? `withhold-roster 1` takes the signers a person can see of a
+// raid call out of both choices it feeds: answering the call and keeping one's name on it. Nothing else
+// changes. Read the muster counters (`funnel.roster-*`) and raid outcomes against the shipped pack.
+// Not loadable on a pack before the roster bridge lands: the switch does not exist there.
+patch tuning { withhold-roster 1; }

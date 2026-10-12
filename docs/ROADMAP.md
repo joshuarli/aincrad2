@@ -80,7 +80,9 @@ still eases some numbers.
   nodes from skills and gear, kinds of tempering.
 - **The raid as a campaign**: what a labyrinth holds, scouting that can be wrong, briefing,
   assigned tasks, blame; quest graphs across floors, one of them the elf war.
-- **Relationship roles** recognised from history; **local markets** whose prices move.
+- **Relationship roles** recognised from history (what one person makes of another is built, as impressions,
+  [STORY.md](STORY.md#2-three-kinds-of-recognition); roles and traits earned by counted acts are not);
+  **incidents in writing** (a guide or a board carries none, so none is held as read or as posted); **local markets** whose prices move.
 - **Floor-specific turns** (floor 4's water fares, floor 7's second road, the katana
   opening) and one col ladder for prices, rents and kill rewards.
 

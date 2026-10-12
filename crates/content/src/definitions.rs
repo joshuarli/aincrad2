@@ -71,7 +71,7 @@ definition!(#[derive(Default)] TuningDef {
     // standards from fights; deed terms or reliability from the score of a proposal's answer; the
     // facts people pass on when they talk in a tavern. Gossip has a switch of its own because
     // `gossip-facts` is a calibrated number, which calibration sets after any overlay.
-    withhold_muster_briefing: u16, withhold_combat_support: u16, withhold_reply_deeds: u16, withhold_reply_reliability: u16, withhold_gossip: u16,
+    withhold_muster_briefing: u16, withhold_combat_support: u16, withhold_reply_deeds: u16, withhold_reply_reliability: u16, withhold_gossip: u16, withhold_roster: u16,
     // How many incidents a person keeps. Zero keeps none for anyone, which is how the whole of it
     // is switched off; a kernel pack therefore has none. It is a bound and not a calibrated
     // number, so that an overlay can set it.
@@ -84,6 +84,25 @@ definition!(#[derive(Default)] TuningDef {
     // Zero holds none for anyone: nothing weighs on a reply or an approach and no offer asks for
     // one, which is how impressions are switched off. A bound, not calibrated, as the two above.
     impression_limit: u16,
+    // How many things a person presumes one other to know, per relationship. Zero presumes
+    // nothing of anyone. A bound, not calibrated, as the three above: memory is its constraint.
+    presumed_limit: u16,
+    // What a person expects of how another will answer, from the answers on record in one class of
+    // proposal: the weight, in answers, of an even chance (500 per mille) laid beside them. Not
+    // calibrated, so that an overlay can set it.
+    answer_prior: u16,
+    // The expected answer, per mille, under which a person does not put a proposal to another.
+    // Zero is the minimum and never refuses, with `expect_weight` zero the expected answer is off.
+    approach_floor: u16,
+    // How many per mille of its distance from an even chance the expected answer adds to the key
+    // that ranks the people a person might turn to. Zero adds nothing.
+    expect_weight: u16,
+    // Zero, as shipped: a raid's leader tells those present what they hold of the boss's patterns, an
+    // ordinary telling, and each fighter goes in knowing only what they themselves hold. One restores
+    // the earlier muster: every raider's pattern beliefs are told to all of them when the raid forms,
+    // and every fighter of a raid or a party goes in with the surest belief any of them holds. Not
+    // calibrated, so that an overlay can set it.
+    pooled_muster_briefing: u16,
     // The col each traveler pays for instant travel between unlocked floor hubs.
     // Zero is a kernel pack without gates.
     gate_fee: u16,

@@ -286,7 +286,7 @@ mod tests {
         let location=world.content.locations.iter().find(|location|!location.safe).unwrap().id;
         for player in &mut world.players {player.body.location=location;}
         let pair=[PlayerId(0),PlayerId(1)];let episode=EpisodeId(world.next_episode);world.next_episode+=1;
-        world.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:pair[1],familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        world.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:pair[1],familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         let monster=world.content.monsters.iter().find(|monster|monster.name=="Frenzy Boar").unwrap().id;
         let mut prepared=world.prepare_engagement(&pair,location,crate::combat::Met::Monsters {monster,count:1},episode,0,None).unwrap();
         let idle=a2_battle::DoctrineId(u16::try_from(world.battle.doctrines.iter().position(|doctrine|doctrine.name=="idle").unwrap()).unwrap());
@@ -389,7 +389,7 @@ mod tests {
     #[test]
     fn bonds_are_personal_and_history_counts_same_side_fights_only() {
         let mut world=world();let pair=[PlayerId(0),PlayerId(1)];
-        world.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:6,to:pair[1],familiarity:Permille::new(300),trust:Signed::new(0),affinity:Signed::new(400),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        world.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:6,to:pair[1],familiarity:Permille::new(300),trust:Signed::new(0),affinity:Signed::new(400),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         let mut setup=world.encounter_setup(&pair,world.content.monsters[0].id,1,EpisodeId(0),0);world.prepare_bonds(&mut setup,&pair);
         assert_eq!(setup.combatants[0].bonds,vec![a2_battle::setup::Bond {other:ActorId(1),strength:120,fights:6}]);assert!(setup.combatants[1].bonds.is_empty());
         world.fought_together(&pair,&setup);assert_eq!(world.players[0].relations[0].fights,7);

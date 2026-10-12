@@ -268,7 +268,8 @@ pub fn raid_story<'a>(world:&'a World,content:&Content,chronicled:&Chronicled,ra
     let signed=call.map(|call|world.standing.commitments[call.index()].obligations.iter().map(|duty|(duty.who,duty.status.clone())).collect()).unwrap_or_default();
     let came=mustered.map(|event|event.actors.clone()).unwrap_or_default();
     let phases=&content.bosses[record.boss.index()].phases;
-    let plan=record.prepared.iter().map(|&(phase,pattern,confidence)|(phase,pattern,i32::from(confidence.get()),phases.get(usize::from(phase.saturating_sub(1))).map(|phase|phase.pattern))).collect();
+    // A raid keeps no frozen plan: what its members now hold is the nearest reading of it.
+    let plan=world.boss_preparation(record.boss,&record.members).iter().map(|&(phase,pattern,confidence)|(phase,pattern,i32::from(confidence.get()),phases.get(usize::from(phase.saturating_sub(1))).map(|phase|phase.pattern))).collect();
     let marches:Vec<ExpeditionId>=world.expeditions.iter().filter(|expedition|matches!(expedition.company,Band::Raid {raid:of,..} if of==raid)).map(|expedition|expedition.id).collect();
     // Leaving a raid is told of whoever left; it is this raid's when they were of it and it had mustered and not yet ended.
     let (from,until)=(mustered.map_or(SimTime::ZERO,|event|event.time),marches.last().and_then(|id|world.expedition(*id)).and_then(|expedition|expedition.ended).unwrap_or(world.time));

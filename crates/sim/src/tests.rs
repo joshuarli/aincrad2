@@ -104,7 +104,7 @@ fn raid_boss_action_uses_authored_duration_within_the_global_episode_cap() {
             c.verbs.push(VerbDef {id:VerbId(0),name:"fight-boss".into(),kind:VerbKind::Action,resolver:"fight-boss".into(),describe:"Fight".into(),min_minutes:1,max_minutes:180,fatigue_per_hour:0,learns:Vec::new(),chronicles:Vec::new()});
             c.bosses.push(BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(0),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:1,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:2});
             let mut w=World::new(&c,&a2_battle::BattlePack::default(),1);w.players[0].controller=controller;
-            w.raids.push(crate::state::Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,muster:None,boss:BossId(0),prepared:Vec::new(),loot_cursor:0});
+            w.raids.push(crate::state::Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,muster:None,boss:BossId(0),loot_cursor:0});
             for player in &mut w.players {player.raid=Some(RaidId(0));}
             let report=w.apply(PlayerId(0),Turn {acts:Vec::new(),action:Action::FightBoss});
             assert_eq!(report.action_failure,None);assert!(report.act_failures.is_empty());
@@ -666,8 +666,8 @@ fn commitment_causes_require_an_earlier_receipt_in_the_chronicle_prefix() {
     let content=fixture();let mut world=World::new(&content,&a2_battle::BattlePack::default(),3);
     let promise=CommitmentId(0);
     world.standing.commitments.push(crate::Commitment {receipt:None,id:promise,created:world.time,created_by:PlayerId(0),recipient:PlayerId(1),proposal:Proposal::Membership,window:Window {start:world.time,end:SimTime(60)},location:Some(LocationId(0)),obligations:Vec::new(),phase:crate::CPhase::Closed,via:None});
-    let first=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0));
-    let second=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0));
+    let first=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0));
+    let second=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0));
     let claim=world.record(Receipt::IntentionChange {planner:PlayerId(0),active:0,method:None},LocationId(0));
     world.chronicle[claim.index()].reasons.push(Reason {reference:ReasonRef::Commitment(promise),weight:1000});
     world.validate_invariants().unwrap();
@@ -679,7 +679,7 @@ fn commitment_causes_require_an_earlier_receipt_in_the_chronicle_prefix() {
     world.chronicle[first.index()].commitment=None;world.chronicle[second.index()].commitment=None;
     world.chronicle[claim.index()].commitment=Some(promise);
     assert_eq!(world.validate_invariants().unwrap_err(),"chronicle commitment cause has no earlier receipt");
-    let later=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0));
+    let later=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0));
     assert!(later>claim);
     assert_eq!(world.validate_invariants().unwrap_err(),"chronicle commitment cause has no earlier receipt");
     world.chronicle[first.index()].time=SimTime::ZERO;world.chronicle[first.index()].commitment=Some(promise);
@@ -697,7 +697,7 @@ fn validation_resumed_after_an_appended_chronicle_agrees_with_a_whole_validation
     world.validate_invariants_after(&mut checked).unwrap();
     // A receipt checked in one validation stands for a cause appended before the next.
     world.standing.commitments.push(crate::Commitment {receipt:None,id:promise,created:world.time,created_by:PlayerId(0),recipient:PlayerId(1),proposal:Proposal::Membership,window:Window {start:world.time,end:SimTime(60)},location:Some(LocationId(0)),obligations:Vec::new(),phase:crate::CPhase::Closed,via:None});
-    let proposed=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0));
+    let proposed=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0));
     world.validate_invariants_after(&mut checked).unwrap();
     world.record_with_causes(Receipt::IntentionChange {planner:PlayerId(0),active:0,method:None},LocationId(0),Some(Vec::new()),vec![Reason {reference:ReasonRef::Commitment(promise),weight:1000}],None);
     world.validate_invariants().unwrap();world.validate_invariants_after(&mut checked).unwrap();
@@ -723,10 +723,10 @@ fn commitment_receipt_is_recorded_before_consequences_and_checked_on_restore() {
     let promise=CommitmentId(0);
     world.standing.commitments.push(crate::Commitment {receipt:None,id:promise,created:world.time,created_by:PlayerId(0),recipient:PlayerId(1),proposal:Proposal::Membership,window:Window {start:world.time,end:SimTime(60)},location:Some(LocationId(0)),obligations:Vec::new(),phase:crate::CPhase::Closed,via:None});
     assert_eq!(world.standing.commitments[0].receipt,None);
-    let receipt=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0));
+    let receipt=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0));
     assert_eq!(world.standing.commitments[0].receipt,Some(receipt));
     world.record_with_causes(Receipt::IntentionChange {planner:PlayerId(0),active:0,method:None},LocationId(0),Some(Vec::new()),vec![Reason {reference:ReasonRef::Commitment(promise),weight:1000}],None);
-    let later=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0));
+    let later=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0));
     assert_eq!(world.standing.commitments[0].receipt,Some(receipt));
     world.validate_invariants().unwrap();
     let restored=World::restore(&content,&a2_battle::BattlePack::default(),&world.snapshot()).unwrap();

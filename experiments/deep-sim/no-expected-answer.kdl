@@ -1,0 +1,7 @@
+// Does the expected answer matter? `expect-weight 0` and `approach-floor 0` take what a person has been
+// answered out of whom they turn to and whom they approach; the answers are still counted and every
+// proposal still records the forecast. Read the `answers.*` metrics against the shipped pack.
+patch tuning {
+    expect-weight 0
+    approach-floor 0
+}

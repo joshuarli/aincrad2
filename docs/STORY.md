@@ -48,7 +48,7 @@ read a run and the report's pages are in [worldlab.md](worldlab.md); the reading
 |---|---|---|---|
 | **offer** | one person's view | an act that person could have made anyway | yes, world-pack storylets ([STORYLETS.md](STORYLETS.md)) |
 | **observe** | the chronicle | a match in a log nothing in the world reads | yes, this document |
-| **earn** | what one person has themselves lived | that person's own state, which decisions and rules read | no (§8) |
+| **earn** | what one person has themselves lived | that person's own state, which decisions and rules read | for people, as impressions (below); traits and roles no (§8) |
 
 Whether an offer's logic (predicates, selectors, act builders) should be authored in the pattern language is one
 decision, to be taken for methods and considerations together; until then it stays named Rust functions. Earned
@@ -63,6 +63,10 @@ evaluator of its own in `a2-model`, not an observe pattern and not this crate's 
 chronicle. Its results are that person's state, and decisions read them at three places
 ([agents.md §10 and §11](agents.md#10-social-policy-opportunistic-acts)). Lifestyle traits and relationship roles
 earned by counted acts are still not built.
+
+It is not a story recognition: it reads no chronicle and matches nothing in a log, it writes no chronicle event
+of its own, and holding one sets no trust, affinity, goal or membership. What it changes is a choice, at those three
+places, and the choice records it as a reason term (`ReasonRef::Impression`), never as a cause.
 
 ## 3. The model
 

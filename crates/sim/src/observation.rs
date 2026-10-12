@@ -401,6 +401,7 @@ impl World {
             ReasonRef::Appeal(by)=>format!("how {} put it",self.player_name(*by)),
             ReasonRef::Condition(kind)=>format!("being {}",self.content.conditions[kind.index()].title.to_lowercase()),
             ReasonRef::Impression {impression,about}=>format!("holding {} to be {}",self.player_name(*about),self.content.impressions[impression.index()].says),
+            ReasonRef::ExpectedAnswer {of,..}=>format!("how {} had answered them before",self.player_name(*of)),
         };
         format!("{description} {:+}",reason.weight)
     }
@@ -615,11 +616,11 @@ mod tests {
         content.bosses.push(a2_content::BossDef {id:BossId(0),name:"Boss".into(),location:LocationId(1),phases:Vec::new(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:10,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:2});
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
         world.join_party(PlayerId(0),PlayerId(1)).unwrap();
-        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(2)],active:true,muster:None,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(2)],active:true,muster:None,loot_cursor:0,boss:BossId(0)});
         for player in [PlayerId(0),PlayerId(2)] {world.players[player.index()].raid=Some(RaidId(0));}
         world.propose_membership(PlayerId(0),PlayerId(3),None).unwrap();
         let message=world.players[3].standing.inbox[0];world.reply(PlayerId(3),message,true).unwrap();
-        world.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(4),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        world.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(4),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         let meet=Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(60),end:SimTime(120)}};
         world.propose(PlayerId(0),PlayerId(5),meet.clone(),None).unwrap();
         let message=world.players[5].standing.inbox[0];world.reply(PlayerId(5),message,true).unwrap();
@@ -637,7 +638,7 @@ mod tests {
     #[test]
     fn friends_are_retained_beyond_the_stranger_quota() {
         let content=crowd_content(32);let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
-        world.players[0].relations=(1..=40).map(|raw|Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(raw),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None}).collect();
+        world.players[0].relations=(1..=40).map(|raw|Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(raw),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None}).collect();
         let attended=visible(&world,PlayerId(0));
         assert_eq!(attended.len(),72);
         assert!((1..=40).all(|raw|attended.binary_search(&PlayerId(raw)).is_ok()));
@@ -650,7 +651,7 @@ mod tests {
         assert_eq!(visible(&world,PlayerId(0)),vec![PlayerId(1)]);
         world.parties[0].suspended=true;
         assert_eq!(visible(&world,PlayerId(0)),Vec::<PlayerId>::new(),"a suspended party does not compel attention to its local members");
-        world.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(1),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        world.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(1),familiarity:a2_base::Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         assert_eq!(visible(&world,PlayerId(0)),vec![PlayerId(1)],"friendship still compels attention while a party is suspended");
         world.players[0].relations[0].friend=false;
         let meet=Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(60),end:SimTime(120)}};
@@ -696,7 +697,7 @@ mod tests {
     #[test]
     fn traveling_raid_members_see_the_active_raid_with_their_party_suspended() {
         let mut world=traveling_party();world.parties[0].suspended=true;
-        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1),PlayerId(2)],active:true,muster:None,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1),PlayerId(2)],active:true,muster:None,loot_cursor:0,boss:BossId(0)});
         for player in &mut world.players[..3] {player.raid=Some(RaidId(0));}
         assert_eq!(visible(&world,PlayerId(0)),vec![PlayerId(1),PlayerId(2),PlayerId(4)]);
         assert_eq!(visible(&world,PlayerId(1)),vec![PlayerId(0),PlayerId(2),PlayerId(4)]);

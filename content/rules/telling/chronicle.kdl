@@ -4,7 +4,8 @@ pack "telling"
 // for a fact learned, the value is in the fact's own unit and hops counts retellings; for an offer, its own sentence names the people;
 // for an upgrade, the customer is named and the commission is the work itself; for a misinformed learner, how sure they were and the true value are figures in the fact's unit;
 // for a refusal, the promise already names the place; for a fact sold, the price and the fact are told and the sale is the exchange of them;
-// for a turn of fortune, the lean is an engine bias; for a new friend, the promise is the friendship.
+// for a turn of fortune, the lean is an engine bias; for a new friend, the promise is the friendship;
+// for a promise proposed, the answer its proposer expected is a forecast in per mille that health reads against the outcome, not part of the promise.
 
 sentence "death" "{who} died in {loc} from {cause}. In this death game there is no respawn, only another name for the Monument of Life: {reasons}." stakes=1500 family="death" unsaid="danger,believed-danger" frame="befell"
 // The sentence above is the world's first death, and says what no later death needs to say again. Every other death is told for how it came.
@@ -17,7 +18,7 @@ sentence "saved" "{rescuer} saved {saved} in a fight against {opponent} at {loc}
 sentence "career-change" "{who} took up a new way to survive, {career}: {reasons}." frame="chose"
 sentence "goal-adopted" "{seeker} set their sights on {goal} at {loc}: {reasons}." frame="chose"
 sentence "goal-abandoned" "{seeker} let go of {goal} at {loc}: {reasons}." frame="chose"
-sentence "commitment-proposed" "{proposer} promised {recipient} {promise}." family="promises" frame="chose"
+sentence "commitment-proposed" "{proposer} promised {recipient} {promise}." family="promises" unsaid="expected-answer" frame="chose"
 sentence "commitment-kept" "{keeper} kept their word{?beneficiaries to {beneficiaries}} on {promise}." family="promises" frame="settled"
 sentence "commitment-broken" "{breaker} broke their word{?wronged to {wronged}} on {promise}: {reasons}." stakes=700 family="promises" frame="answered"
 sentence "friend-added" "{befriender} and {friend} became friends; on this floor, that means someone who watches your back." unsaid="promise" frame="acted"

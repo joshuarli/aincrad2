@@ -70,7 +70,7 @@ pub(super) mod tests {
             actor.mind.traits.push(TraitStatus {kind,value:Permille::ONE});
         }
         actor.me.group=Some(company());
-        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:PlayerId(1),affinity:600,trust:600,respect:600,familiarity:Permille::ONE,friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
+        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player:PlayerId(1),affinity:600,trust:600,respect:600,familiarity:Permille::ONE,friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()});
     }
 
     #[test]

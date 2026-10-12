@@ -64,6 +64,10 @@ posting falls, everyone taught the `false-accuser` deed also holds a `falsely-ac
 accuser, and those present stop taking the accusers' word for the acts they charged
 ([knowledge-and-social.md](knowledge-and-social.md#incidents)).
 
+How often a person holds an incident with no deed of its kind about its doer is measured, not required
+(`incidents.without_deed` in `worldlab batch`, [worldlab.md](worldlab.md)): the deed store has its own cap and
+decay, and nothing keeps the two in step.
+
 ### 2.2 What a name is worth, to each person who holds it
 
 `a2_model::renown::name` weighs the deeds **the holder** holds about someone, by weight, count

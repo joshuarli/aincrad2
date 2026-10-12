@@ -293,7 +293,7 @@ impl World {
         self.players[id.index()].standing.commitments.push(tab);self.players[keeper.index()].standing.commitments.push(tab);
         self.schedule(window.start,EventKind::CommitmentWindowOpen {id:tab});
         self.schedule(window.end,EventKind::CommitmentDeadline {id:tab});
-        self.record(Receipt::CommitmentProposed {proposer:id,recipient:keeper,promise:tab},location);
+        self.record(Receipt::CommitmentProposed {proposer:id,recipient:keeper,promise:tab,expected_answer:None},location);
         self.record(Receipt::TabRunUp {keeper,patron:id,tab,amount:i32::try_from(amount).expect("a tab fits a receipt")},location);
         Ok(())
     }

@@ -266,8 +266,8 @@ impl World {
         let fight=FightId(self.fight_count);self.fight_count=self.fight_count.checked_add(1).expect("fight count fits");
         let zone_reasons:Vec<_>=self.content.runtime.fact(FactName::ZoneDanger).map(|id|&self.content.facts[id.index()]).into_iter().map(|fact|Reason {reference:ReasonRef::Belief(a2_protocol::FactRef {kind:fact.id,a:u32::from(location.0),b:0}),weight:0}).collect();
         let combatant=match met {Met::Monsters {monster,..}=>Combatant::Monster(monster),Met::Boss(boss)=>Combatant::Boss(boss)};
-        // Harm taken on a briefing that was wrong about a phase the fight reached is laid to that briefing.
-        let misled=match met {Met::Boss(boss)=>self.misleading_briefing(boss,&party,&outcome),Met::Monsters {..}=>None};
+        // Harm taken on a briefing that was wrong about a phase the fight reached is laid to that fighter's own briefing.
+        let misled:Vec<_>=party.iter().map(|&fighter|match met {Met::Boss(boss)=>self.misleading_briefing(boss,&party,fighter,&outcome),Met::Monsters {..}=>None}).collect();
         let bridge=self.bridge();
         let (weights,stress_gauge)=(bridge.retain,self.battle.core.stress);
         // Whoever is still on the field when it ends shares what was won and inherits what the dead carried.
@@ -286,7 +286,7 @@ impl World {
             assert_eq!(carry.actor,entered.id,"carryover follows the order combatants entered in");
             let aftermath=self.aftermath_at_hp(id,carry,entered,&origins,starting_hp[slot]);
             if self.tuning_trace.is_some() {crate::tuning_trace::observer(|| {traced_wounds[slot]=aftermath.fresh.iter().map(|wound|WoundTrace {part:wound.part,wound:wound.wound,severity:wound.severity,permanent:wound.permanent}).collect();});}
-            self.record_combat_belief_harm(id,aftermath.harm,!carry.alive,misled);
+            self.record_combat_belief_harm(id,aftermath.harm,!carry.alive,misled[slot]);
             let ending=crate::life::apothecary::Ending {fled:carry.status==LifeState::Fled,won:carry.alive&&matches!(carry.status,LifeState::Active|LifeState::Downed)&&outcome.results.iter().any(|(side,result)|*side==PARTY&&*result==SideResult::Won),foes:u16::try_from(setup.combatants.len().saturating_sub(party.len())).expect("an encounter fits")};
             self.settle_belt(id,location,carry,ending);
             if let Some(share)=outcome.contribution.iter().find(|share|share.actor==entered.id) {self.count_aid(id,share);}
@@ -1547,7 +1547,7 @@ pub(crate) mod tests {
         let mut world=fixture(1);
         let wallet_before=world.players[0].wallet;
         std::sync::Arc::make_mut(&mut world.battle).bridge.as_mut().unwrap().retain.raid=1;
-        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0)],active:true,muster:None,boss:BossId(0),prepared:Vec::new(),loot_cursor:0});
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0)],active:true,muster:None,boss:BossId(0),loot_cursor:0});
         world.players[0].raid=Some(RaidId(0));
         let (world,_)=episode_where(&world,&[PlayerId(0)],BOAR,1,|_,fought|fought.won);
         let fight=&world.fights[0];
@@ -1579,8 +1579,9 @@ pub(crate) mod tests {
         std::sync::Arc::make_mut(&mut world.content).bosses.push(BossDef {id:BossId(0),name:"boss".into(),location:LocationId(0),phases:(0..3).map(|phase|BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(phase),hp:100}).collect(),sentinel:MonsterId(0),reward:ItemKindId(0),recommended_power:80,xp:0,col:0,field:false,raid_min_level:0,raid_min_size:0});
         world.bosses.push(BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:300,phase:0,engaged_by:Some(PlayerId(0)),attempts:1,fallen:None});
         world.tallies=crate::instrumentation::Tallies::new(world.bosses.len());
-        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,muster:None,boss:BossId(0),prepared:vec![(1,0,Permille::ONE),(2,1,Permille::ONE),(3,2,Permille::ONE)],loot_cursor:0});
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:vec![PlayerId(0),PlayerId(1)],active:true,muster:None,boss:BossId(0),loot_cursor:0});
         for player in &mut world.players {player.raid=Some(RaidId(0));}
+        for member in 0..2 {for phase in 1..=3u32 {world.players[member].beliefs.push(Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(0),a:0,b:phase},value:phase as i32-1,confidence:Permille::ONE,source:Source::Told(PlayerId(0)),hops:1,learned:SimTime::ZERO,contested:false});}}
         world
     }
 

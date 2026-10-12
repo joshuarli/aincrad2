@@ -36,6 +36,7 @@ enum Reference {
     Appeal(PlayerId),
     Condition(ConditionId),
     Impression {impression:ImpressionId,about:PlayerId},
+    ExpectedAnswer {of:PlayerId,class:a2_protocol::ProposalClass},
 }
 #[derive(Serialize,Deserialize)]
 struct TemplateReason {reference:Reference,weight:i32}
@@ -140,6 +141,7 @@ pub fn encode(events:&[ChronicleEvent],fingerprint:&[u8;32])->Result<Vec<u8>> {
                 ReasonRef::Appeal(id)=>Reference::Appeal(*id),
                 ReasonRef::Condition(id)=>Reference::Condition(*id),
                 ReasonRef::Impression {impression,about}=>Reference::Impression {impression:*impression,about:*about},
+                ReasonRef::ExpectedAnswer {of,class}=>Reference::ExpectedAnswer {of:*of,class:*class},
             };
             template.push(TemplateReason {reference,weight:reason.weight});
         }
@@ -183,6 +185,7 @@ pub fn decode(bytes:&[u8],fingerprint:&[u8;32])->Result<Vec<ChronicleEvent>> {
                 Reference::Appeal(id)=>ReasonRef::Appeal(*id),
                 Reference::Condition(id)=>ReasonRef::Condition(*id),
                 Reference::Impression {impression,about}=>ReasonRef::Impression {impression:*impression,about:*about},
+                Reference::ExpectedAnswer {of,class}=>ReasonRef::ExpectedAnswer {of:*of,class:*class},
             };
             reasons.push(Reason {reference,weight:reason.weight});
         }
@@ -211,7 +214,8 @@ mod tests {
                 Reason {reference:ReasonRef::Trait(TraitId(u16::MAX)),weight:31},
                 Reason {reference:ReasonRef::Appeal(PlayerId(u32::MAX)),weight:2},
                 Reason {reference:ReasonRef::Condition(ConditionId(u16::MAX)),weight:-3},
-                Reason {reference:ReasonRef::Impression {impression:ImpressionId(u16::MAX),about:PlayerId(u32::MAX)},weight:-300}],
+                Reason {reference:ReasonRef::Impression {impression:ImpressionId(u16::MAX),about:PlayerId(u32::MAX)},weight:-300},
+                Reason {reference:ReasonRef::ExpectedAnswer {of:PlayerId(u32::MAX),class:a2_protocol::ProposalClass::Command},weight:-100}],
             item:Some(ItemId(u32::MAX)),commitment:Some(CommitmentId(u32::MAX)),fact:Some(FactKey {kind:FactKindId(u16::MAX),a:u32::MAX,b:0}),value:i32::MIN,second:Some(i32::MAX),expedition:Some(ExpeditionId(u32::MAX))}
     }
 

@@ -1,0 +1,65 @@
+{
+  "output": "batches/deep-sim/p7-matrix",
+  "players": 200,
+  "floors": 3,
+  "day_cap": 180,
+  "seeds": [
+    1,
+    2,
+    42
+  ],
+  "jobs": 6,
+  "overlays": [
+    "experiments/exercise.kdl"
+  ],
+  "variants": [
+    {
+      "name": "off",
+      "overlays": [
+        "experiments/deep-sim/off.kdl"
+      ]
+    },
+    {
+      "name": "no-incidents",
+      "overlays": [
+        "experiments/deep-sim/no-incidents.kdl"
+      ]
+    },
+    {
+      "name": "no-incident-talk",
+      "overlays": [
+        "experiments/deep-sim/no-incident-talk.kdl"
+      ]
+    },
+    {
+      "name": "no-impressions",
+      "overlays": [
+        "experiments/deep-sim/no-impressions.kdl"
+      ]
+    },
+    {
+      "name": "no-roster",
+      "overlays": [
+        "experiments/deep-sim/no-roster.kdl"
+      ]
+    },
+    {
+      "name": "no-presumed",
+      "overlays": [
+        "experiments/deep-sim/no-presumed.kdl"
+      ]
+    },
+    {
+      "name": "no-expected-answer",
+      "overlays": [
+        "experiments/deep-sim/no-expected-answer.kdl"
+      ]
+    },
+    {
+      "name": "no-briefing",
+      "overlays": [
+        "experiments/deep-sim/no-briefing.kdl"
+      ]
+    }
+  ]
+}

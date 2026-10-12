@@ -121,7 +121,7 @@ first event the delivery was given: the talk a Tell was part of, the tavern sess
 the deed witnessed. Plain perception records no event and leaves it empty. Hearing or seeing
 again the value already held leaves the first learning standing; a delivery that loses to what
 is held changes nothing here, even when the doubt is recorded. A sale, a guild order, a quest's
-teaching and a muster's briefing give their deliveries no event, so an untracked belief that
+teaching give their deliveries no event (nor does the earlier pooled muster, `pooled-muster-briefing 1`), so an untracked belief that
 came by one of them names none. What a guide's page holds is its author's belief without it.
 [STORY.md §3.2](STORY.md#32-cause-is-a-recorded-relation) says what cites it.
 
@@ -381,6 +381,54 @@ Shipped: `let-me-down` (two first-hand failures toward the holder within thirty 
 promises kept since), `stood-by-me` (two first-hand acts of saving, keeping word with or tending
 the holder), `ill-spoken-of` (two told incidents of harm from two different roots), and
 `borne-out` (holding `ill-spoken-of`, then a first-hand incident of harm).
+
+### Other minds: what is presumed and how each has answered
+
+Two small stores sit on each relationship and are seen through `RelationshipStatus` by every
+controller ([protocol.md](protocol.md)). They are written always. What is presumed is read
+for what to say and sell ([below](#what-is-presumed-is-used-for)); the answers are not read to decide yet.
+
+- **Presumed.** A ring of at most `presumed-limit` (4; 0 presumes nothing) entries per
+  relationship: a fact with the value the holder last knew the other to have it, or an act by its
+  identity (kind, doer, target, day), and when. It is written only when the holder told them
+  (a `Tell`, a tavern conversation, a kept sale of a fact, a bar rumour or word at the counter);
+  they told the holder; both were direct witnesses of the same event and the other was among the
+  holder's attended people there; or both were present at a raid's briefing at muster. The same
+  thing again replaces its entry; over the limit the oldest goes, ties by key. Of what was said
+  and what was heard in the same minute, what the other said stands. Nothing is kept of a person
+  the holder has no relationship with, and no rule corrects a presumption except what the holder
+  later sees or hears. Witnessing writes acts only, so it needs an incident kind for the event
+  and is off with `incident-limit 0`.
+- **Answers.** Per relationship and per class of proposal, saturating counts of accepted,
+  refused and left unanswered, as the proposer saw them: counted when the recipient replies, or
+  when the window closes on a proposal nobody answered, and for a proposer who is alive and has
+  a relationship with the recipient. A reply to a proposer who is gone counts for nothing. The
+  class is `Proposal::class()`: commercial (exchange, commission, pay, bribe, guild backing),
+  practical (meet, escort, loan, raid sign-up, tenancy, meal), social (friend, membership, party
+  invitation, the romantic proposals, reconcile, outing, spar, duel, guild pact and merger),
+  information (lesson, apprenticeship) and command (guild attack order, guild order).
+
+#### What is presumed is used for
+
+A person leaves out what they take the listener to hold already, and passes over a buyer or friend
+they take to hold it, reading only their own `presumed` entry for that person:
+
+- **Conversation and tavern talk.** In a tavern conversation, in a `share-useful-discovery` and in a
+  guide's `Tell` to a friend, the facts a speaker takes the listener to hold at the value they hold
+  them at are dropped before the `gossip-facts` are counted, so the next fact takes the place. The
+  same is done for the acts told at a table (`gossip-incidents`) and for what a bartender passes to
+  a drinker.
+- **Selling a fact.** A seller does not propose a sale to a buyer they take to hold that fact at that
+  value, whether or not the buyer was truly told. A fact held at another value than the one last
+  said is sold again. A route sold whole is skipped only for a buyer taken to hold all of it.
+- **`warn-a-friend`.** The incidents each friend is taken to hold are left out of what that friend is
+  told, and a friend taken to hold all of them is not offered the warning.
+
+The presumption is the holder's and may be wrong in every ordinary way: a listener who forgot,
+disbelieved or was corrected is still passed over until the holder sees or hears otherwise, and
+nothing consults the listener's real beliefs. With `presumed-limit` 0 each of these is the decision
+made without the store. Left out is not told: what a listener is taken to hold is not repeated, so
+it is not corroborated by the repeat either.
 
 ## 4. Gossip
 
@@ -764,8 +812,8 @@ the `hunts` together and a `loot_cursor`.
 ### Raids
 
 A raid holds its `id`, `boss`, `leader`, `members` (sorted, at most 48), `active`, a
-`loot_cursor`, its `muster` event and the `prepared` plan: per boss phase, the `boss-pattern`
-value and confidence agreed at formation.
+`loot_cursor` and its `muster` event. A raid holds no plan: what each fighter goes in believing is
+the `boss-pattern` beliefs they hold themselves.
 
 **Announcing.** An organizer calls `announce-raid(boss, at, window)`, which opens a sign-up
 commitment with their own attendance obligation (a second open meeting for the same organizer is
@@ -788,9 +836,17 @@ recruitment does not depend on tavern gossip.
 **Forming.** When the window opens at the meeting place and the commitment kind's grace passes,
 the members present and not busy become a raid if at least the boss's `raid-min-size` are there,
 led by the organizer (or, if absent, the present member with the highest summed respect from the
-rest, ties to lowest ID). Final-grace attendance is evaluated before no-show penalties. Members' parties are suspended, not dissolved. The plan is fixed as it forms:
-members tell each other their `boss-pattern` beliefs, then for each phase the belief held most
-surely among those present is chosen ([floors/01-town-of-beginnings.md](floors/01-town-of-beginnings.md#the-boss-attempt)).
+rest, ties to lowest ID). Final-grace attendance is evaluated before no-show penalties. Members' parties are suspended, not dissolved. Forming tells nothing by itself. The briefing is
+two kinds of ordinary `Tell`, made at the meeting place in the decisions that follow at once: a
+native leader who holds `boss-pattern` beliefs for the boss tells each raider present what they
+hold, and a native raider tells the leader the patterns they hold that the leader did not tell them. Neither tells what they presume the other already holds at that value (§presumed knowledge).
+Whoever is not there then has not heard it, and the raider who spoke after the leader's briefing
+reaches the leader alone. Each fighter, in a raid and in a party alike, goes in with the briefed
+knowledge of their own `boss-pattern` beliefs ([floors/01-town-of-beginnings.md](floors/01-town-of-beginnings.md#the-boss-attempt)),
+and a fight that proves one wrong lays the harm to that belief and to whoever told it.
+`pooled-muster-briefing 1` restores the earlier muster, which told every raider's beliefs to all
+of them and sent each fighter in with the surest belief held among the group;
+`withhold-muster-briefing 1` leaves no one briefed at all.
 
 **Acting.** The raid acts as one group like a party of up to 48: the leader decides travel to the
 boss room and `fight-boss`; members can only leave. Having mustered is an obligation: while the

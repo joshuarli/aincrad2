@@ -255,6 +255,9 @@ impl World {
                 if false_words>crate::receipt::MAX_DIRECT_CAUSES {return Err(Failure::InvalidParams);}
                 let lies:Vec<EventId>=(0..false_words).map(|_|self.record(Receipt::Lie {liar:id,listener:to},location)).collect();
                 let lied=lies.last().copied();
+                // What is said is taken to be held by both once the two know each other, which the conversation below ensures.
+                let said_facts:Vec<(FactKey,i32)>=selected.iter().map(|(belief,_)|(belief.key,belief.value)).collect();
+                let said_acts:Vec<a2_protocol::IncidentRef>=said.iter().map(|(held,named)|a2_protocol::IncidentRef {kind:held.kind,doer:named.unwrap_or(held.doer),target:held.target,day:held.day}).collect();
                 // Whatever was asserted, the two have spoken: one that asserts nothing is an introduction. They know each other the better for it, and pass on what they know of people.
                 // The talk is recorded before what it carries, so that each thing heard in it is learned at an event its
                 // hearer knows of. A lie is known to its teller alone: the hearer's learning names the talk, never the lie.
@@ -263,6 +266,8 @@ impl World {
                 // Saying the act aloud breaks a silence bought about its deed, as saying the deed would.
                 for (held,named) in said {if let Some(deed)=self.incident_deed_key(&held) {self.break_silence(id,deed);}self.tell_incident(id,to,held,named,Some(event));}
                 self.relation_effect(id,to,RelRuleName::Conversation,event,None);self.relation_effect(to,id,RelRuleName::Conversation,event,None);
+                for (key,value) in said_facts {self.presume_told_fact(id,to,key,value);}
+                for incident in said_acts {self.presume_told_incident(id,to,incident);}
                 self.exchange_news(id,to);
                 self.consume_storylet(offer);if let Some(event)=lied {self.harm_strain(id,self.content.crime.lie_strain,event);}}
             Act::Propose {to,proposal,via}=>{let offer=self.validate_via(id,via,&act)?;self.propose(id,to,proposal,via)?;self.consume_storylet(offer);}

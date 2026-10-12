@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=74;
+pub const SAVE_FORMAT:u32=77;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -250,7 +250,7 @@ impl World {
                 let to=PlayerId(u32::try_from(at).expect("players fit"));
                 let relations=&mut self.players[raw].relations;
                 if let Some(tie)=relations.iter_mut().find(|tie|tie.to==to) {tie.affinity=affinity;} else {
-                    relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to,familiarity:Permille::ZERO,trust:a2_base::Signed::new(0),affinity,respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+                    relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to,familiarity:Permille::ZERO,trust:a2_base::Signed::new(0),affinity,respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
                 }
             }
             self.players[raw].relations.sort_by_key(|tie|tie.to);
@@ -758,6 +758,8 @@ impl World {
             person.incidents.validate(self.content.incidents.len())?;
             if person.incidents.len()>usize::from(self.content.tuning.incident_limit)||person.incidents.with_events().any(|(_,event)|event.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("a person's incidents exceed their bound or name a learning the chronicle does not hold".into());}
             a2_model::impression::validate(&person.impressions,self.content.impressions.len(),usize::from(self.content.tuning.impression_limit))?;
+            let presumed_limit=usize::from(self.content.tuning.presumed_limit);
+            if person.relations.iter().any(|edge|edge.presumed.len()>presumed_limit||edge.presumed.windows(2).any(|pair|pair[0].key()>=pair[1].key())) {return Err("a relationship's presumed entries exceed their bound or are not in key order".into());}
             // Impressions are kept, not worked out at each decision, so they must be what a fresh reading gives.
             if person.impressions!=self.impressions_read_afresh(person.id) {return Err("a person's impressions are not what their incidents make".into());}
             let state=&person.renown;let limit=self.content.renown.karma_limit;
@@ -955,7 +957,7 @@ fn validate_content_functions(content:&Content)->Result<(),String> {
 }
 
 /// The tie to someone who was a friend before the game began.
-fn friend_from_before(to:PlayerId,physics:&a2_base::calibration::WorldPhysics)->Relationship {Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to,familiarity:Permille::new(i32::from(physics.prior_friend_familiarity)),trust:a2_base::Signed::new(i32::from(physics.prior_friend_trust)),affinity:a2_base::Signed::new(i32::from(physics.prior_friend_affinity)),respect:Permille::new(i32::from(physics.prior_friend_respect)),friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None}}
+fn friend_from_before(to:PlayerId,physics:&a2_base::calibration::WorldPhysics)->Relationship {Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to,familiarity:Permille::new(i32::from(physics.prior_friend_familiarity)),trust:a2_base::Signed::new(i32::from(physics.prior_friend_trust)),affinity:a2_base::Signed::new(i32::from(physics.prior_friend_affinity)),respect:Permille::new(i32::from(physics.prior_friend_respect)),friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None}}
 
 
 fn sample_triangle(rng:&mut a2_base::rng::Pcg32,lo:u16,mode:u16,hi:u16)->u32 {assert!(lo<=mode&&mode<=hi,"invalid trait distribution");let weights:Vec<(u32,u32)>=(u32::from(lo)..=u32::from(hi)).map(|v|{let w=if v<=u32::from(mode){u32::try_from(a2_base::fixed::mul_div(i64::from(v-u32::from(lo)+1),1000,i64::from(mode-lo)+1)).expect("weight fits")}else{u32::try_from(a2_base::fixed::mul_div(i64::from(u32::from(hi)-v+1),1000,i64::from(hi-mode)+1)).expect("weight fits")};(v,w)}).collect();let total:u32=weights.iter().map(|(_,w)|*w).sum();let roll=rng.range(0,total);let mut sum=0;weights.into_iter().find_map(|(v,w)|{sum+=w;(roll<sum).then_some(v)}).expect("weighted trait sample")}
@@ -1357,7 +1359,7 @@ mod handoff_boundary_tests {
     #[test]
     fn restored_raid_rosters_cannot_exceed_the_active_raid_domain() {
         let mut world=fixture(49);world.validate_invariants().unwrap();
-        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:(0..49).map(PlayerId).collect(),active:false,muster:None,loot_cursor:0,boss:BossId(0),prepared:Vec::new()});
+        world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:(0..49).map(PlayerId).collect(),active:false,muster:None,loot_cursor:0,boss:BossId(0)});
         let result=World::restore(&world.content,&world.battle,&world.snapshot());
         assert_eq!(result.err().as_deref(),Some("raid roster invariant violated"));
     }

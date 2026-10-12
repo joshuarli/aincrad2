@@ -7,7 +7,7 @@ use crate::World;
 
 fn befriend(world: &mut World) {
     for (from, to) in [(P, Q), (Q, P)] {
-        world.players[from.index()].relations.push(Relationship { reliability: Default::default(), routine_kept: 0, routine_broken: 0, fights: 0, to, familiarity: Permille::ONE, trust: Signed::new(700), affinity: Signed::new(700), respect: Permille::ONE, friend: true, last_contact: 0, memories: Vec::new(), seen: None, dead: false, occupation: None });
+        world.players[from.index()].relations.push(Relationship { reliability: Default::default(), routine_kept: 0, routine_broken: 0,presumed:Vec::new(),answers:Default::default(), fights: 0, to, familiarity: Permille::ONE, trust: Signed::new(700), affinity: Signed::new(700), respect: Permille::ONE, friend: true, last_contact: 0, memories: Vec::new(), seen: None, dead: false, occupation: None });
     }
 }
 fn told(world: &World, name: &str) -> Vec<(Vec<PlayerId>, i32, Option<i32>, Vec<a2_protocol::Reason>)> {

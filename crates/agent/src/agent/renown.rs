@@ -110,7 +110,7 @@ mod tests {
         PerceivedPlayer {rank:None,spouse:None,gender:a2_base::Gender::Man,age:20,mark:Mark::Clear,group:None,nerve_band:0,asked_turnback:false,player:PlayerId(id),level,weapon:None,missing_parts:Vec::new(),party:None,raid:None,hurt:Default::default()}
     }
     fn tie(id:u32,affinity:i16,friend:bool)->RelationshipStatus {
-        RelationshipStatus {reliability:[0;4],routine_kept:0,routine_broken:0,fights:0,player:PlayerId(id),affinity,trust:0,respect:0,familiarity:Permille::ONE,friend,memories:Vec::new(),seen:None,dead:false,occupation:None}
+        RelationshipStatus {reliability:[0;4],routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player:PlayerId(id),affinity,trust:0,respect:0,familiarity:Permille::ONE,friend,memories:Vec::new(),seen:None,dead:false,occupation:None}
     }
     fn thief_pack()->(Content,TraitId) {
         let mut content=fixtures::pack();let kind=with_nature(&mut content,"light-fingered");

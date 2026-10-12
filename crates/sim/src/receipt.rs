@@ -368,7 +368,7 @@ mod tests {
     fn promise(world:&mut World)->CommitmentId {
         let id=CommitmentId(u32::try_from(world.standing.commitments.len()).unwrap());
         world.standing.commitments.push(crate::Commitment {receipt:None,id,created:world.time,created_by:PlayerId(0),recipient:PlayerId(1),proposal:Proposal::Membership,window:Window {start:world.time,end:SimTime(60)},location:Some(LocationId(0)),obligations:Vec::new(),phase:crate::CPhase::Closed,via:None});
-        world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise:id},LocationId(0));
+        world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise:id,expected_answer:None},LocationId(0));
         id
     }
     fn rejection(world:&mut World,receipt:Receipt,terms:Vec<Reason>,causes:Vec<Reason>)->String {
@@ -388,7 +388,7 @@ mod tests {
         let memory=ReasonRef::Memory {about:PlayerId(1),slot:0};
         let terms=vec![reason(ReasonRef::Event(first),99),reason(memory.clone(),7),reason(ReasonRef::Commitment(promise),98),reason(memory.clone(),11),reason(ReasonRef::Event(second),37),reason(ReasonRef::Event(second),97)];
         let causes=vec![reason(ReasonRef::Event(first),13),reason(ReasonRef::Commitment(promise),29)];
-        let event=world.record_with_causes(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0),Some(terms),causes,None);
+        let event=world.record_with_causes(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0),Some(terms),causes,None);
         assert_eq!(world.chronicle[event.index()].reasons,vec![reason(memory.clone(),7),reason(memory,11),reason(ReasonRef::Event(first),13),reason(ReasonRef::Commitment(promise),29),reason(ReasonRef::Event(second),37),reason(ReasonRef::Event(adoption),1000)]);
         assert!(world.standing.commitments[promise.index()].receipt.unwrap()<event);
     }

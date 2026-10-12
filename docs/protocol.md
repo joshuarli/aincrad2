@@ -69,7 +69,10 @@ Rules that bind every consumer:
   `day` of one of the person's own incidents that it rests on, newest first. They are the
   person's own reading and nobody else's is shown. A reason may name one:
   `{"ref":{"impression":{"impression":0,"about":4}},"weight":-300}` is a term that weighed, not
-  a cause. `tests/conformance/impressions.json` is the wire fixture. `here` is local
+  a cause. `tests/conformance/impressions.json` is the wire fixture. A proposer's expectation of
+  the one they asked is a reason term too, `{"ref":{"expected-answer":{"of":4,"class":"practical"}},"weight":-34}`:
+  `weight` is how far it moved the choice of whom to ask, and the expectation itself, per mille, is
+  `commitment-proposed`'s `expected-answer` field in the chronicle, absent when the proposer had none. `here` is local
   perception. Beliefs and relationships are bounded. There is no way to ask for truth:
   an external player learns what any player does, by being there, by being told, by
   reading. The chronicle is not pushed; the text client's `journal` reads it on request.
@@ -93,7 +96,13 @@ Rules that bind every consumer:
   membership during a raid while ordinary party actions are suspended.
 - **`opportunities`** lists the offer storylets that match this player's view now, each
   with its cast and the act it would submit. Heuristic agents choose among exactly the
-  same matches; an external player may submit, edit or ignore them.
+  same matches; an external player may submit, edit or ignore them. An offer is not always a
+  proposal: `warn-a-friend` arrives here as an `Act::Tell` to a friend standing in the same
+  place, carrying the incidents (`incidents`, each an `IncidentAssertion` with no `doer`) behind the
+  `borne-out` impression the player holds of the person warned of (named in `cast` beside the
+  friend), with `via` set to the offer's storylet. It is offered only to the owned `Observation`; a decision over the borrowed view never
+  takes it. The player may submit it as given, drop incidents from it, or ignore it; a `Tell` that
+  names the storylet in `via` with other incidents is not the offer.
 - **`mind`** holds traits, career, goals with origin and abandonment timers, and the
   intention with its bound steps. A repeat step's `until` is a registered
   `a2_base::Condition`, serialized as its kebab-case name; unknown names are rejected on

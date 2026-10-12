@@ -54,7 +54,7 @@ impl World {
     #[cfg(test)]
     pub(crate) fn acquaint(&mut self,player:PlayerId,other:PlayerId)->&mut Relationship {
         let relations=&mut self.players[player.index()].relations;
-        let at=relations.binary_search_by_key(&other,|edge|edge.to).unwrap_or_else(|at|{relations.insert(at,Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:other,familiarity:a2_base::Permille::ZERO,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});at});
+        let at=relations.binary_search_by_key(&other,|edge|edge.to).unwrap_or_else(|at|{relations.insert(at,Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:other,familiarity:a2_base::Permille::ZERO,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(0),respect:a2_base::Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});at});
         &mut relations[at]
     }
     /// What `speaker` has to say to `hearer` of themself and of the people both know.

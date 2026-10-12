@@ -279,7 +279,7 @@ impl World {
     /// their own share policy keeps to themself: likelier drunk than sober, one draw a drink. And
     /// the bartender passes on what they hear: they tell the drinker the first of what they hold,
     /// in the tavern's order of what is worth saying, that their own share policy lets them say,
-    /// that they did not hear from this drinker and do not sell over the counter. With the talk
+    /// that they did not hear from this drinker, do not sell over the counter and do not take the drinker to hold already. With the talk
     /// of taverns turned off, nothing is passed either way.
     fn bar_talk(&mut self, drinker: PlayerId, keeper: PlayerId, at: LocationId) {
         let rules = self.content.bar.clone();
@@ -304,7 +304,9 @@ impl World {
                 if !kept.is_empty() {
                     let slipped = kept[rng.range(self, a2_content::DrawKind::SlippedSecret, drinker, 0, u32::try_from(kept.len()).expect("beliefs fit")) as usize].clone();
                     let event = self.record(Receipt::HeardAtTheBar { patron: drinker, keeper, what: slipped.key }, at);
+                    let (key, value) = (slipped.key, slipped.value);
                     self.tell_fact_with_cause(drinker, keeper, slipped, Some(event));
+                    self.presume_told_fact(drinker, keeper, key, value);
                 }
             }
         }
@@ -312,11 +314,16 @@ impl World {
         let sold: Vec<FactKey> = self.players[keeper.index()].counter.as_ref().map_or_else(Vec::new, |counter| counter.rumours.iter().map(|line| FactKey::from(&line.fact)).collect());
         let share = self.players[keeper.index()].policy.share.clone();
         let mut sayable: Vec<crate::state::Belief> = self.gossip_knowledge(keeper).into_iter()
-            .filter(|fact| !crate::life::larder::withheld(&self.content, &share, fact) && fact.source != crate::state::Source::Told(drinker) && !sold.contains(&fact.key)).collect();
+            .filter(|fact| !crate::life::larder::withheld(&self.content, &share, fact) && fact.source != crate::state::Source::Told(drinker) && !sold.contains(&fact.key)
+                && !self.presumes(keeper, drinker, &a2_protocol::PresumedWhat::Fact { fact: a2_protocol::FactRef::from(fact.key), value: fact.value })).collect();
         let context = crate::topics::TopicContext::of_player(&self.players[keeper.index()], self.time);
         let scorer = crate::topics::TopicScorer::new(&self.content, &context);
         sayable.sort_by_cached_key(|fact| (std::cmp::Reverse(scorer.score(&fact.key.into(), fact.value, fact.evidence.observed_at.unwrap_or(fact.learned))), fact.key));
-        for fact in sayable.into_iter().take(usize::from(rules.bar_talk)) { self.tell_fact(keeper, drinker, fact); }
+        for fact in sayable.into_iter().take(usize::from(rules.bar_talk)) {
+            let (key, value) = (fact.key, fact.value);
+            self.tell_fact(keeper, drinker, fact);
+            self.presume_told_fact(keeper, drinker, key, value);
+        }
     }
 
     /// Whether `keeper` holds `key` surely enough to sell it and may tell it: their map shows
@@ -365,7 +372,9 @@ impl World {
         let at = counter.at;
         self.note_knowledge_sale(keeper);
         let event = self.record(Receipt::RumourSold { keeper, buyer, what: key, price: i32::try_from(price).expect("a posted price fits") }, at);
+        let value = told.value;
         self.tell_fact_with_cause(keeper, buyer, told, Some(event));
+        self.presume_told_fact(keeper, buyer, key, value);
         Ok(())
     }
 

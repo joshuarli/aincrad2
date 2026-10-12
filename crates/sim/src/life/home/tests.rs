@@ -82,7 +82,7 @@ fn befriend(world:&mut World,a:PlayerId,b:PlayerId) {
     for (from,to) in [(a,b),(b,a)] {
         let relations=&mut world.players[from.index()].relations;
         relations.retain(|relation|relation.to!=to);
-        relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to,familiarity:Permille::new(500),trust:Signed::new(300),affinity:Signed::new(500),respect:Permille::new(300),friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to,familiarity:Permille::new(500),trust:Signed::new(300),affinity:Signed::new(500),respect:Permille::new(300),friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         relations.sort_by_key(|relation|relation.to);
     }
 }

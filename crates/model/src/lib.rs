@@ -16,6 +16,7 @@ pub fn vec_backing<T>(values: &Vec<T>) -> u64 {
 }
 pub mod craft;
 pub mod incident;
+pub mod minds;
 pub mod impression;
 pub mod renown;
 pub mod theft;

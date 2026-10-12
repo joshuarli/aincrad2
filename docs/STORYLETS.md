@@ -86,7 +86,7 @@ template "smith-asks-material" {
 
 ### The offer storylets
 
-All have weight 500 and a cooldown of 1440 minutes (one day). A heuristic agent scores an offer as `weight` plus
+All have weight 500 and a cooldown of 1440 minutes (one day), except `warn-a-friend`. A heuristic agent scores an offer as `weight` plus
 its considerations and adds the best ones that reach `offer-threshold` (200), at most `storylet_offer_limit` (2) a
 turn ([agents.md §10](agents.md#10-social-policy-opportunistic-acts)).
 
@@ -105,6 +105,14 @@ turn ([agents.md §10](agents.md#10-social-policy-opportunistic-acts)).
 | `make-new-friend` | `loyal` | `nearby-player`, trustworthy | propose friendship |
 | `warn-a-friend` | none | `friend`; `impression-subject` of whom the actor holds `borne-out` | tell a friend standing by the incidents that impression rests on (the teller's own, as held), by the ordinary `Tell`; weight 600, cooldown a week for the same friend and subject |
 | `frontliner-organizes-raid` | `occupation-frontliner`, `can-recruit-raid`, `safe-town` | none | announce a raid at the current place, a safe place on the boss's floor, `window-minutes` (720) ahead, lasting `raid-grace-minutes` (60) |
+
+**What the other is presumed to hold.** `share-useful-discovery` leaves out, for each listener, the facts the actor
+takes that listener to hold at the value the actor holds them at, and fills the `gossip-facts` from what is next;
+nothing is offered when nothing is left. The sale offers (`broker-offers-fact`, and the navigation sale as a whole)
+skip a buyer taken to hold the fact at that value; a route sold whole is skipped only when every part of it is
+presumed held. Only the actor's own `presumed` entry for that person is read ([knowledge-and-social.md](knowledge-and-social.md#other-minds-what-is-presumed-and-how-each-has-answered)),
+so a listener who forgot or was corrected is still passed over until the actor sees or hears otherwise, and with
+`presumed-limit` 0 every offer is as it was.
 
 `quantity` caps the units of an offer (0 means all held or all needed). `price-multiplier` is the permille of the
 base price asked or offered. `window-minutes` is the length of the offered meeting window (the lead time, for a
@@ -128,8 +136,9 @@ else, is written only on a role (an impression is of someone), and is how an imp
 read at all. The selector `impression-subject` gives the people the actor holds any impression of, wherever they
 are. The offer kind `warn-friend` builds a `Tell` of the incidents behind the impressions its roles asked for, to
 a friend who is standing there; a `Tell` that claims the offer with other incidents is not that offer. It tells
-every friend present who is not the subject: a person keeps nothing yet of what another already knows, and that
-is the place where a friend taken to hold those incidents will be passed over. When the offer is taken, its
+every friend present who is not the subject, leaving out for each the incidents the actor takes that friend to
+hold already (their `presumed` entry); a friend taken to hold all of them is passed over, and the actor's belief is
+not checked against truth. When the offer is taken, its
 `storylet-offer` names the impression as a reason and cites where up to three of those incidents were learned.
 
 ## 3. Matching: anchored and bounded

@@ -3,4 +3,21 @@
 // Incidents: `incident-limit 0` keeps none for anyone, so none is told and none is recorded as learned.
 // Incidents in tavern talk: `gossip-incidents 0` (already silent with nobody keeping any; set so that
 // this file names every switch).
-patch tuning { incident-limit 0; gossip-incidents 0; }
+// Impressions: `impression-limit 0` holds none, so none weighs on a decision and `warn-a-friend` is never offered.
+// The roster bridge: `withhold-roster 1` takes the signers a person can see out of their choice to
+// answer a raid call and to keep their name on it.
+// Presumed knowledge: `presumed-limit 0` keeps no entry of what a person takes another to know.
+// The expected answer: `expect-weight 0` adds nothing to the keys that rank people and `approach-floor 0`
+// is the minimum, under which no one is refused, so a person approaches as they would with no history.
+// The briefing bridge: `pooled-muster-briefing 1` restores the muster that tells every raider what the
+// whole raid holds, instead of a leader telling those present.
+patch tuning {
+    incident-limit 0
+    gossip-incidents 0
+    impression-limit 0
+    withhold-roster 1
+    presumed-limit 0
+    expect-weight 0
+    approach-floor 0
+    pooled-muster-briefing 1
+}

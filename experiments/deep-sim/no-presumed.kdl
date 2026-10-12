@@ -1,0 +1,4 @@
+// Does presuming what another knows matter? `presumed-limit 0` keeps no entry of what a person takes
+// another to know, so tellings, sales and warnings leave nobody out and nobody is skipped. Everything
+// else (incidents, impressions, the roster input, answers kept) stays as shipped.
+patch tuning { presumed-limit 0; }

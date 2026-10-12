@@ -340,7 +340,7 @@ mod tests {
     fn cause(world:&World)->StressCauseId {world.cause_named("dungeon").unwrap()}
     fn cross(world:&mut World,amount:i64) {world.strain_by(P,cause(world),amount);}
     fn friendly(world:&mut World) {
-        for (from,to) in [(P,Q),(Q,P)] {world.players[from.index()].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to,familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}
+        for (from,to) in [(P,Q),(Q,P)] {world.players[from.index()].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to,familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}
     }
     #[test]
     fn general_gain_share_halves_causes_and_keeps_relief_and_thresholds() {
@@ -590,7 +590,7 @@ mod tests {
     fn a_wake_is_a_paid_shared_hour_and_eases_every_friend_who_stays() {
         let mut world=world(true);let dead=PlayerId(2);let death=world.record(Receipt::Death {who:dead,cause:DeathCause::Combatant(Combatant::Monster(MonsterId(0))),danger:None,believed_danger:None},world.players[dead.index()].body.location);
         world.players[dead.index()].life=crate::state::Life::Dead {at:world.time,event:death};
-        for id in [P,Q] {world.players[id.index()].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:dead,familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:true,occupation:None});world.players[id.index()].nerve.stress=50;world.players[id.index()].nerve.leisure.mourning_until=7;}
+        for id in [P,Q] {world.players[id.index()].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:dead,familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:true,occupation:None});world.players[id.index()].nerve.stress=50;world.players[id.index()].nerve.leisure.mourning_until=7;}
         let before=world.players[P.index()].wallet;let report=world.apply(P,Turn {acts:Vec::new(),action:Action::KeepWake {dead}});assert_eq!(report.action_failure,None);
         world.time=world.time.plus_minutes(60);world.complete_episode(P);
         assert_eq!(world.players[P.index()].wallet,before-u32::from(world.content.nerve.wake_cost));
@@ -606,7 +606,7 @@ mod tests {
         let death=world.record(Receipt::Death {who:dead,cause:DeathCause::Combatant(Combatant::Monster(MonsterId(0))),danger:None,believed_danger:None},world.players[dead.index()].body.location);
         world.players[dead.index()].life=crate::state::Life::Dead {at:world.time,event:death};
         for person in [P,Q] {
-            world.players[person.index()].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:dead,familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:true,occupation:None});
+            world.players[person.index()].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:dead,familiarity:Permille::ONE,trust:Signed::new(700),affinity:Signed::new(700),respect:Permille::ONE,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:true,occupation:None});
             world.players[person.index()].nerve.stress=50;world.players[person.index()].nerve.leisure.mourning_until=7;
         }
         let before=world.players[P.index()].wallet;
