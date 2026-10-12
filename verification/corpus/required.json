@@ -1,0 +1,13 @@
+{
+ "matrix": ["A01","A02","A03","A04","A05","A06","A07","A08","A09","A10","A11","A12","A13","A14","A15","A16","A17","A18","A19","A20","A21","A22","A23","A24","A25","A26","A27","A28","A29","A30","A31","A32","A33","A34","A35","A36","A37","A38","A39","A40","A41","A42","A43","A44","A45","A46","A47","A48","A49","A50"],
+ "mutations": ["floor-to-truncation","skipped-overflow","swapped-tie-break","ignored-stale-generation","double-wallet-credit","item-duplicated-across-locations","partial-transfer","dead-actor-new-action","double-commitment-settlement","lost-pending-input-on-restore","guard-reset-by-yield","head-target-fallback-to-torso","post-sever-unreleased-attack","released-projectile-overcancellation","repeated-eye-destruction","detached-tissue-bleed","repeated-extraction","duplicate-boss-surge-or-reward","guard-kill-boss-credit","wrong-recipient","hidden-health-legal-choice-leakage","false-belief-replaced-by-truth","refusal-message-leak","extra-release-file-accepted","oversized-zero-size-container-accepted","stale-attestation-reuse","harness-mutation"],
+ "obligations": [
+  {"prefix": "FND", "domain": "found", "count": 10},
+  {"prefix": "WLD", "domain": "world", "count": 12},
+  {"prefix": "TIM", "domain": "time", "count": 15},
+  {"prefix": "BTL", "domain": "battle", "count": 20},
+  {"prefix": "REL", "domain": "release", "count": 12},
+  {"prefix": "INF", "domain": "info", "count": 13},
+  {"prefix": "CMP", "domain": "composition", "count": 6}
+ ]
+}

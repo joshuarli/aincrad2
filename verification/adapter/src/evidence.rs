@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::compare::CaseReport;
 
@@ -64,4 +64,20 @@ pub fn write(path: &Path, evidence: &Evidence) -> Result<(), String> {
     let mut text = serde_json::to_string_pretty(evidence).map_err(|e| e.to_string())?;
     text.push('\n');
     std::fs::write(path, text).map_err(|e| format!("cannot write {}: {e}", path.display()))
+}
+
+/// The retained outcome of running one mutation, written by the mutation harness and
+/// read by `mutations check`. `patch_blake3` ties it to the patch it ran: a record for
+/// another patch does not count.
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct DetectionRecord {
+    pub id: String,
+    /// `semantic` mutates production; `harness` mutates the adapter or comparison.
+    pub class: String,
+    pub detector: String,
+    pub detected: bool,
+    pub patch_blake3: String,
+    pub expected_failing_cases: Vec<String>,
+    pub failing_cases: Vec<String>,
 }

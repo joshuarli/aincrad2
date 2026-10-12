@@ -1,9 +1,9 @@
 //! Result statuses. A status is never inferred from the absence of a failure: `Pass` is
 //! only produced by a check that ran and agreed.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum Status {
     /// The check ran and the sides agreed.

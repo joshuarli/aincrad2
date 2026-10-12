@@ -261,6 +261,7 @@ pub fn coverage_gaps<D: Driver>(d: &D, sample: &D::State) -> Vec<CoverageGap> {
 /// whole cases against a model.
 pub trait ErasedDriver: Sync {
     fn name(&self) -> &'static str;
+    fn fields(&self) -> Vec<FieldCoverage>;
     /// Answers one version 2 request from production, statelessly (the state is built
     /// from the request's projection by `load`).
     fn answer(&self, req: &Request) -> Result<Record, ErrorCode>;
@@ -276,6 +277,10 @@ pub trait ErasedDriver: Sync {
 impl<D: Driver> ErasedDriver for D {
     fn name(&self) -> &'static str {
         Driver::name(self)
+    }
+
+    fn fields(&self) -> Vec<FieldCoverage> {
+        Driver::fields(self)
     }
 
     fn answer(&self, req: &Request) -> Result<Record, ErrorCode> {

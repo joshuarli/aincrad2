@@ -4,6 +4,9 @@
 mod ops;
 mod profiles;
 mod serve;
+mod paths;
+mod registers;
+mod checks;
 mod status;
 mod trace;
 #[cfg(test)]
@@ -30,6 +33,8 @@ const USAGE: &str = "usage: a2-verification <command> [options]
   mutation-check --oracle PATH [--root DIR] [--mutation ID]
                                            apply a mutation to a temporary engine copy and require detection
   smoke --oracle PATH [--root DIR]         fixtures, comparison, mutation, and the evidence record
+  contracts|coverage|matrix|mutations check [--root DIR]
+                                           check the registers; exit 0 only when every requirement passes
   conform --oracle PATH --cases PATH [--mode transition|trace|diagnostic-resync] [--workers N]
           [--max-cases N] [--max-steps N] [--timeout-ms N] [--report PATH]
                                            run state-bearing cases; exit 0 only when every case passes";
@@ -39,6 +44,7 @@ const DEFAULT_MUTATION: &str = "floor-to-truncation";
 
 struct Args {
     command: String,
+    sub: String,
     file: Option<PathBuf>,
     oracle: Option<PathBuf>,
     cases: Option<PathBuf>,
@@ -57,6 +63,7 @@ fn parse_args() -> Result<Args, lexopt::Error> {
     let mut p = lexopt::Parser::from_env();
     let mut a = Args {
         command: String::new(),
+        sub: String::new(),
         file: None,
         oracle: None,
         cases: None,
@@ -83,6 +90,7 @@ fn parse_args() -> Result<Args, lexopt::Error> {
             Long("max-steps") => a.max_steps = Some(p.value()?.parse()?),
             Long("timeout-ms") => a.timeout_ms = Some(p.value()?.parse()?),
             Value(v) if a.command.is_empty() => a.command = v.string()?,
+            Value(v) if a.sub.is_empty() => a.sub = v.string()?,
             _ => return Err(arg.unexpected()),
         }
     }
@@ -148,6 +156,21 @@ fn main() -> ExitCode {
             }
         }
         "smoke" => smoke(&root, &oracle),
+        "contracts" | "coverage" | "matrix" | "mutations" => {
+            if args.sub != "check" {
+                return fail(format!("usage: {} check", args.command));
+            }
+            let reqs = match args.command.as_str() {
+                "contracts" => checks::contracts(&root),
+                "coverage" => checks::coverage(&root),
+                "matrix" => checks::matrix(&root),
+                _ => paths::evidence_root(&root).and_then(|e| checks::mutations(&root, &e)),
+            };
+            match reqs {
+                Ok(r) => ExitCode::from(checks::report(&format!("{} check", args.command), &r)),
+                Err(e) => fail(e),
+            }
+        }
         "conform" => {
             let Some(cases) = args.cases.clone() else { return fail("conform needs --cases") };
             let mode = match args.mode.as_deref().map(conform::mode_of) {
