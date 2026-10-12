@@ -14,6 +14,9 @@ template "household-stay-moved-out" { text "{who} moved out." }
 template "household-stay-put-out" { text "{who} was put out with the rent unpaid." }
 template "household-stay-died" { text "{who} died." }
 template "household-stay-gone-by" { text "{who} was gone by day {day}; the day they left is not recorded." }
+template "household-stay-moved-out-back" { text "{who} moved out, and came back on day {back}." }
+template "household-stay-put-out-back" { text "{who} was put out with the rent unpaid, and came back on day {back}." }
+template "household-stay-gone-by-back" { text "{who} was gone by day {day}, and came back on day {back}; the day they left is not recorded." }
 sentence "home-inherited" "{deceased} left {heir} their belongings and their bed in {dwelling} in {loc}, to keep until the paid week ran out." stakes=400 family="homes" frame="settled"
 sentence "estate-sale" "{dwelling} in {loc} was cleared, and what {deceased} had kept there went on sale." stakes=400 family="homes" frame="settled"
 sentence "estate-bought" "{buyer} bought {deceased}'s{?purchase {purchase}}{!purchase belongings} from the estate sale in {loc}{?price for {price} col}." family="homes" frame="acted"

@@ -182,3 +182,20 @@ fn outing_and_raid_mentions_carry_how_they_came_out() {
         assert!(context(&saved).mention(Ref::Expedition(ExpeditionId(0))).contains(&format!("data-result=\"{result}\"")));
     }
 }
+
+/// Someone who moved out of a home and later moved back in has a stay that ended and one that
+/// has not: the ended one is told with the return, so the row of those living there and the
+/// list of stays that ended do not seem to disagree, and the list is of stays, not of people.
+#[test]
+fn a_household_tells_a_stay_that_ended_in_a_return_as_one() {
+    let mut saved=fixture();
+    let home=a2_base::ids::DwellingId(0);
+    let (stays,returns)=(PlayerId(0),PlayerId(1));
+    for (name,who,minute) in [("home-taken",stays,100),("household-formed",returns,200),("household-split",returns,1600),("household-formed",returns,3100)] {event(&mut saved,name,vec![who],minute);}
+    saved.world.dwellings[home.index()].tenants=vec![stays,returns];
+    recognise_again(&mut saved);
+    let sheet=unlinked(&sheet(&context(&saved),Ref::Household(home)));
+    let returner=a2_analysis::history::player_name(&saved.world,&saved.content,returns);
+    assert!(sheet.contains(&format!("{returner} moved out, and came back on day 2.")),"{sheet}");
+    assert!(sheet.contains("Every stay here that ended"),"the list is of stays, and someone who came back is among the living too: {sheet}");
+}

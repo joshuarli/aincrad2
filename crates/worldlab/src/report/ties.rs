@@ -254,8 +254,15 @@ impl<'a> Ctx<'a> {
         let stays:Vec<_>=told.into_iter().map(|tenancy| {
             let Some((at,how))=tenancy.to else {unreachable!("only stays that ended are told")};
             let span=capital_days(tenancy.from.day(),at.day());
-            let words=match how {Leaving::MovedOut=>"household-stay-moved-out",Leaving::PutOut=>"household-stay-put-out",Leaving::Died=>"household-stay-died",Leaving::GoneBy=>"household-stay-gone-by"};
-            context! {day=>span,told=>html(self.say_html(words,&[("{who}",self.mention(Ref::Player(tenancy.who))),("{day}",at.day().to_string())]))}
+            // Someone who moved back in is among the living too: the stay that ended says so.
+            let back=home.tenancies.iter().find(|later|later.who==tenancy.who&&later.from>=at).map(|later|later.from.day());
+            let words=match (how,back) {
+                (Leaving::MovedOut,None)=>"household-stay-moved-out",(Leaving::MovedOut,Some(_))=>"household-stay-moved-out-back",
+                (Leaving::PutOut,None)=>"household-stay-put-out",(Leaving::PutOut,Some(_))=>"household-stay-put-out-back",
+                (Leaving::GoneBy,None)=>"household-stay-gone-by",(Leaving::GoneBy,Some(_))=>"household-stay-gone-by-back",
+                (Leaving::Died,_)=>"household-stay-died",
+            };
+            context! {day=>span,told=>html(self.say_html(words,&[("{who}",self.mention(Ref::Player(tenancy.who))),("{day}",at.day().to_string()),("{back}",back.map_or_else(String::new,|day|day.to_string()))]))}
         }).collect();
         // What the chronicle tells of the home beyond who came and went.
         let events:Vec<&a2_sim::state::ChronicleEvent>=home.events.iter().map(|id|&saved.world.chronicle[id.index()]).filter(|event|!matches!(saved.content.runtime.chronicle_name(event.kind),Some(ChronicleName::HomeTaken|ChronicleName::HouseholdFormed|ChronicleName::HouseholdSplit))).collect();
