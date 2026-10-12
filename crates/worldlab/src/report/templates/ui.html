@@ -28,6 +28,9 @@
 {# The link that opens what a short list leaves out: "and 37 more", to the entry `key` of kind `kind`. #}
 {% macro more(said, key, kind) %}<a class="more" data-ref="{{ key }}" data-kind="{{ kind }}">{{ said }}</a>{% endmacro %}
 
+{# What a short list leaves out where there is nothing to open: "3 more not listed". It is no control, only the count. #}
+{% macro more_unlisted(said) %}<span class="more">{{ said }}</span>{% endmacro %}
+
 {# A pill for one status. `tone` is "good" or "bad" where the status is to someone's good or ill. #}
 {% macro tag(said, tone="") %}<span class="tag{% if tone %} {{ tone }}{% endif %}">{{ said }}</span>{% endmacro %}
 
