@@ -241,7 +241,9 @@ PROBE_JS = r"""<style>
 html.vis-capture[data-modal] { overflow: visible !important; }
 html.vis-capture body > :not(#modals):not(script):not(style) { display: none !important; }
 html.vis-capture .modal-layer[hidden] { display: none !important; }
-html.vis-capture .modal-layer:not([hidden]) { position: static !important; display: block !important; background: none !important; padding: 16px 0 !important; }
+/* Frame an open dialog as a mock frames its sheet: the mock's body is the ground color with 40px 16px of padding. */
+html.vis-capture, html.vis-capture body { background: #f5f1ea !important; margin: 0 !important; padding: 0 !important; }
+html.vis-capture .modal-layer:not([hidden]) { position: static !important; display: block !important; background: none !important; padding: 40px 16px !important; }
 html.vis-capture .modal { height: auto !important; max-height: none !important; margin: 0 auto !important; translate: none !important; animation: none !important; }
 html.vis-capture .modal-body { overflow: visible !important; }
 </style><script>
@@ -1128,6 +1130,68 @@ def cmd_mocks(args):
     print(f"{changed} of {len(paths)} mocks differ from their committed PNG")
 
 
+PIN_PROXY_CANDIDATES = 8
+PIN_ALL_BELOW = 60
+
+
+def cmd_pins(args):
+    """Pins each mocked sheet to the subject of its mock on a page: rank the sheets of the mock's kind
+    by name-token overlap of their stored markup, open the best few and score them by the overlap
+    of their visible text with the mock's. Writes key, address, subject and the match to spec.json."""
+    spec = load_spec()
+    page, label = page_for(args, baseline=args.baseline)
+    html = Path(page).read_text(encoding="utf8")
+    mocks = capture_mocks(spec, work("mock-shots"), args.jobs or default_jobs())
+    sheets = {}
+    for m in re.finditer(r'<template data-sheet="([^"]+)"([^>]*)>(.*?)</template>', html, re.S):
+        key, attrs, body = m.groups()
+        kind = re.search(r'data-kind="([^"]*)"', attrs)
+        title = re.search(r'data-title="([^"]*)"', attrs)
+        sheets.setdefault(key, (kind.group(1) if kind else "-", htmllib.unescape(title.group(1)) if title else "",
+                                htmllib.unescape(re.sub(r"<[^>]+>", " ", body))))
+    print(f"{'surface':26} {'key':10} {'names%':>6} {'nums%':>6}  subject")
+    for s_ in spec["surfaces"]:
+        if s_["kind"] == "tab":
+            continue
+        mock_title = re.search(r"<title>(.*?)</title>", (ROOT / s_["mock_html"]).read_text(encoding="utf8"), re.S).group(1)
+        mn, mw = tokens_of(mocks[s_["name"]]["text"])
+        _, tw = tokens_of(htmllib.unescape(mock_title))
+        ranked = []
+        for key, (kind, title, body) in sheets.items():
+            if kind != s_["kind"]:
+                continue
+            _, rw = tokens_of(title + " " + body)
+            _, twt = tokens_of(title)
+            ranked.append((len(mw & rw) / max(1, len(mw)) + 2 * len(tw & twt) / max(1, len(tw)), key))
+        ranked.sort(key=lambda t: (-t[0], t[1]))
+        # A kind with few sheets is opened whole; a large one by the best-ranked few.
+        keys = [k for _, k in (ranked if len(ranked) <= PIN_ALL_BELOW else ranked[:PIN_PROXY_CANDIDATES])]
+        found = run_probe(page, [{"name": k, "address": f"#world/{k}"} for k in keys], text=True, tag="pin")
+        scored = []
+        for k in keys:
+            rec = found.get(k)
+            if not rec or not rec.get("text"):
+                continue
+            rn, rw = tokens_of(rec["text"])
+            # A tie on names is broken by the title's words (singular), then by numbers.
+            _, twt = tokens_of(sheets[k][1])
+            stem = lambda words: {w[:-1] if w.endswith("s") else w for w in words}
+            scored.append((len(mw & rw) / max(1, len(mw)), len(mn & rn) / max(1, len(mn)), k,
+                           len(stem(tw) & stem(twt)) / max(1, len(tw))))
+        scored.sort(key=lambda t: (-round(t[0], 2), -t[3], -t[1], t[2]))
+        scored = [t[:3] for t in scored]
+        if not scored:
+            die(f"no candidate of kind {s_['kind']} opened for {s_['name']}")
+        names, nums, key = scored[0]
+        s_["key"], s_["address"] = key, f"#world/{key}"
+        s_["subject"] = sheets[key][1] or key
+        s_["subject_match"] = {"names": round(names, 2), "numbers": round(nums, 2)}
+        print(f"{s_['name']:26} {key:10} {names * 100:>6.0f} {nums * 100:>6.0f}  {s_['subject']}"
+              + ("   POOR: under 60% of the mock's names" if names < 0.6 else "")
+              + "   runners-up " + ", ".join(f"{k} {n * 100:.0f}" for n, _, k in scored[1:3]))
+    SPEC_PATH.write_text(json.dumps(spec, indent=1) + "\n", encoding="utf8")
+
+
 def cmd_refs(args):
     spec = load_spec()
     pin = spec["runs"]["90d"]["final_hash"]
@@ -1231,6 +1295,10 @@ def cmd_baseline(args):
         if label == "90d":
             spec["unmocked"] = kind_pins(page)
             print("unmocked pins: " + ", ".join(f"{u['kind']}={u['key']}" for u in spec["unmocked"]))
+        if label == "30d":
+            for pin in spec["surfaces"] + spec.get("unmocked", []):
+                if pin.get("key"):
+                    pin["in_30d_run"] = f'data-sheet="{pin["key"]}"' in html
         surfaces = [s for s in surfaces_of(spec, label)] + [u for u in spec.get("unmocked", []) if f'data-sheet="{u["key"]}"' in html]
         shots, measured, elapsed = capture_real(page, label, surfaces, BASELINE_SHOTS / label, jobs)
         (BASELINE_SHOTS / label / "manifest.json").write_text(json.dumps(
@@ -1247,10 +1315,6 @@ def cmd_baseline(args):
                 s["baseline_odiff_percent"] = ceil2(pct)
                 s["budget_odiff_percent"] = ceil2(pct)
                 print(f"  {s['name']:28} real {rec['height']:>6}  mock {s['mock_height']:>5}  odiff {pct:6.2f}%")
-        else:
-            present = {u["name"] for u in spec.get("unmocked", []) if f'data-sheet="{u["key"]}"' in html}
-            for u in spec.get("unmocked", []):
-                u["in_30d_run"] = u["name"] in present
     base["measured_on_quiet_host"] = quiet
     BASELINE_PATH.write_text(json.dumps(base, indent=1) + "\n", encoding="utf8")
     SPEC_PATH.write_text(json.dumps(spec, indent=1) + "\n", encoding="utf8")
@@ -1519,6 +1583,8 @@ def main():
             p.add_argument("--no-render", action="store_true", help="reuse the last page rendered for this run")
         return p
 
+    p = runflags(add("pins", cmd_pins, help="pin each mocked sheet to its mock's subject on the page"))
+    p.add_argument("--baseline", action="store_true", help="the pristine binary's page")
     p = add("mocks", cmd_mocks, help="re-shoot every mock and compare with its committed PNG")
     p.add_argument("--jobs", type=int, default=0)
     p.add_argument("--force", action="store_true", help="ignore cached shots")
