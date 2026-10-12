@@ -185,4 +185,14 @@ def insertAsc (x : Nat) : List Nat → List Nat
   | [] => [x]
   | y :: ys => if x < y then x :: y :: ys else if x = y then y :: ys else y :: insertAsc x ys
 
+/-- Insertion sort, structurally recursive so that small worlds reduce in the kernel;
+equal elements keep their order. -/
+def insSort : List Nat → List Nat
+  | [] => []
+  | x :: xs =>
+    let rec ins (x : Nat) : List Nat → List Nat
+      | [] => [x]
+      | y :: ys => if x ≤ y then x :: y :: ys else y :: ins x ys
+    ins x (insSort xs)
+
 end Aincrad.World

@@ -62,7 +62,7 @@ def Spec.build (s : Spec) : World :=
     episode := fun _ => none
     wakeGen := fun _ => 0
     purse := fun g => (ba.getD g dB).purse
-    roster := fun g => ((ba.getD g dB).members.mergeSort (· ≤ ·))
+    roster := fun g => (insSort (ba.getD g dB).members)
     leader := fun g => if g < ba.size then some (ba.getD g dB).leader else none
     store := fun _ => []
     address := fun _ => s.start
@@ -72,7 +72,7 @@ def Spec.build (s : Spec) : World :=
     hearth := fun _ => 0
     furnished := fun _ => []
     phase := fun _ => .open_
-    obligations := fun g => ((ba.getD g dB).members.mergeSort (· ≤ ·)).map fun p =>
+    obligations := fun g => (insSort (ba.getD g dB).members).map fun p =>
       ⟨p, .membership g, .pending⟩
     moneyInitial := s.initialMoney, moneySources := 0, moneySinks := 0, bounties := 0 }
 

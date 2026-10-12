@@ -388,7 +388,7 @@ private def initOp (params : J) : P Answer := do
       keysExact bm ["leader", "members", "purse"]
       let leader ← nat (← field bm "leader")
       let who ← (arr (← field bm "members")).bind (·.mapM nat)
-      return (leader, who.mergeSort (· ≤ ·), ← amount (← field bm "purse")))
+      return (leader, Aincrad.World.insSort who, ← amount (← field bm "purse")))
     let spec : Aincrad.World.Spec :=
       { rules, nLocations := nLoc, nDwellings := nDw, start
         players := rows.map fun (w, wp) => ⟨w, wp⟩
