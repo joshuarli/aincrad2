@@ -174,10 +174,11 @@ impl World {
                     |b|(b.confidence,b.learned,b.key),|b|pinned(&b.key)||(player_argument&&friend(b.key.a)));
                 let Some(victim)=victim else {break;};match victim {Candidate::Held(index)=>{fame.touch(content,beliefs,beliefs[index].key);beliefs.remove(index);end-=1;},Candidate::Incoming=>pending=None}
             }
+            let deed=content.runtime.fact(FactName::Deed);
             while beliefs.len()+usize::from(pending.is_some())>limit {
                 let victim=least(beliefs.iter().enumerate().map(|(i,b)|(Candidate::Held(i),b)).chain(pending.iter().map(|b|(Candidate::Incoming,*b))),
                     |b| {
-                        let news=if Some(b.key.kind)==content.runtime.fact(FactName::Deed) {content.deeds[b.key.b as usize].news.get()} else {content.facts[b.key.kind.index()].news.get()};
+                        let news=if Some(b.key.kind)==deed {content.deeds[b.key.b as usize].news.get()} else {content.facts[b.key.kind.index()].news.get()};
                         let freshness=mul_div(1000,1,i64::from(today.saturating_sub(b.evidence.observed_at.unwrap_or(b.learned).day()))+1) as u64;
                         (u64::from(b.confidence.get())*u64::from(news)*freshness,b.learned,b.key)
                     },
@@ -905,7 +906,7 @@ impl World {
         // places for, or no more than it held before.
         let places=&self.content.household.places;
         let count=|held:i64|u32::try_from(held.max(0)).expect("a holding fits");
-        let carried=count(unique).saturating_sub(u32::try_from(p.unique_items.len()).expect("things fit")-crate::life::apothecary::pack_used(&self.content,&Player {inventory:BTreeMap::new(),larder:Default::default(),making:Default::default(),..p.clone()}))
+        let carried=count(unique).saturating_sub(u32::try_from(p.unique_items.len()).expect("things fit")-crate::life::apothecary::things_used(&self.content,p))
             +stacks.iter().map(|(kind,held)|self.content.item_places(*kind,count(*held))).sum::<u32>()+pantry.iter().map(|((kind,_),held)|self.content.item_places(*kind,count(*held))).sum::<u32>()
             +stocks.iter().map(|held|places.bulk(u16::try_from(count(*held)).unwrap_or(u16::MAX))).sum::<u32>()+parts.iter().map(|held|places.made(u8::try_from(count(*held)).unwrap_or(u8::MAX))).sum::<u32>();
         if self.content.apothecary.pack_places>0&&carried>crate::life::apothecary::pack_places(&self.content,p).max(crate::life::apothecary::pack_used(&self.content,p)) {return false;}
