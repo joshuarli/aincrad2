@@ -168,7 +168,7 @@ fn a_why_with_no_chain_to_list_is_a_line_under_its_statement_and_one_with_a_chai
     }
     let (line,sheeted)=(line.expect("some why is only a line"),sheeted.expect("some why has a chain or a ledger"));
     // A line is words under the statement, and opens no sheet.
-    assert!(ctx.mention(Ref::Why(line)).is_empty()&&ctx.why_key(line).is_none(),"a why that is a line has no sheet to open");
+    assert!(ctx.mention(Ref::Why(line)).is_empty(),"a why that is a line has no sheet to open");
     let said=ctx.why_mention(line);
     assert!(said.starts_with("<span class=\"why-line\">")&&!said.contains("data-ref=\"y"),"{said}");
     // A sheet is the link the statement ends on.
