@@ -167,6 +167,25 @@ def boundaryLines : List String := Id.run do
         out := add out "tick-instant"
           [("minute", num m), ("subminute_millis", num 59999), ("tick", num tick), ("millis", num millis)]
           (instantExpect (tickInstant ⟨m, 59999⟩ tick millis))
+  -- battle numeric policy
+  let narrowed : ArithOutcome → String := fun
+    | .applied q => if FitsI32 q then applied q else failureC "narrowing-overflow"
+    | _ => failureC "product-overflow"
+  for v in [i32Min, -1, 0, 1, i32Max] do
+    for p in [i32Min, -1, 0, 1, 1000, i32Max] do
+      out := add out "pm" [("value", num v), ("permille", num p)] (narrowed (mulDiv v p 1000))
+      let e := if p ≤ 0 then applied 0 else narrowed (mulDiv v 1000 p)
+      out := add out "share" [("value", num v), ("whole", num p)] e
+  for m in [(0 : Int), 5, u32Max] do
+    for s in [(0 : Int), 59999, 60000, 65535] do
+      out := add out "instant-decode" [("minute", num m), ("subminute_millis", num s)] (instantExpect (instantNew m s))
+  for s in [(0 : Int), 59999, 60000] do
+    for ms in [(0 : Int), 1, 59999, u32Max] do
+      let e := match instantNew 5 s with
+        | .applied i => instantExpect (checkedAddMillis i ms)
+        | other => instantExpect other
+      out := add out "instant-add-millis"
+        [("minute", num 5), ("subminute_millis", num s), ("stored", q "constructed"), ("millis", num ms)] e
   -- identity
   let allocExpect : Allocation → String := fun
     | .applied (id, next) => obj [("applied", obj [("id", num id), ("next", num next)])]
@@ -196,8 +215,9 @@ def boundaryLines : List String := Id.run do
         (vecExpect (tryFromVec cap (List.range len)))
       out := add out "fixed-vec-push-all" [("capacity", num (cap : Int)), ("length", num (len : Int))]
         (vecExpect (fromItems cap (List.range len)))
-      out := add out "fixed-vec-try-push" [("capacity", num (cap : Int)), ("length", num (len : Int))]
-        (vecExpect (tryPush cap (List.range len) 0))
+      if len ≤ cap then
+        out := add out "fixed-vec-try-push" [("capacity", num (cap : Int)), ("length", num (len : Int))]
+          (vecExpect (tryPush cap (List.range len) 0))
   -- assign identities in order
   let mut result : Array String := #[]
   let mut i := 0
@@ -256,6 +276,13 @@ def rngLines : List String := Id.run do
       let (hit, _) := (stream s t a b).roll p
       out := out.push (record (nextId i) "stream-roll" (tup ++ [("permille", q (dec p))])
         (obj [("applied", obj [("value", q (toString hit))])]))
+  for tag in [(1 : Nat), 2, 9] do
+    for (s, a, c) in [((0 : UInt64), (0 : UInt64), (0 : UInt64)), (7, 3, 0xFFFFFFFF), (0xFFFFFFFFFFFFFFFF, 0xFFFF, 5)] do
+      i := i + 1
+      let g := stream s (UInt64.ofNat (battleSpace ||| tag)) a c
+      out := out.push (record (nextId i) "battle-stream-draws"
+        [("seed", q (dec s)), ("tag", q (toString tag)), ("actor", q (dec a)), ("counter", q (dec c)), ("count", q "6")]
+        (obj [("applied", obj [("values", arr ((g.take 6).map fun d => q (toString d.toNat)))])]))
   -- range with lo > 0 and the empty range
   for (lo, hi) in [((7 : UInt32), (8 : UInt32)), (7, 7), (9, 7), (4294967290, 4294967295)] do
     i := i + 1

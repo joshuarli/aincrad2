@@ -1,0 +1,6 @@
+{"v":1,"id":"fx-rng-001","profile":"reference-v1","op":{"splitmix64":{"x":"0"}}}
+{"v":1,"id":"fx-rng-002","profile":"reference-v1","op":{"pcg-seed-draws":{"init_state":"42","init_seq":"54","count":"6"}}}
+{"v":1,"id":"fx-rng-003","profile":"reference-v1","op":{"stream-range":{"seed":"0","tag":"0","a":"0","b":"0","lo":"0","hi":"1","fuel":"64"}}}
+{"v":1,"id":"fx-rng-004","profile":"reference-v1","op":{"stream-range":{"seed":"0","tag":"0","a":"0","b":"0","lo":"7","hi":"7","fuel":"64"}}}
+{"v":1,"id":"fx-rng-005","profile":"reference-v1","op":{"stream-roll":{"seed":"0","tag":"0","a":"0","b":"0","permille":"0"}}}
+{"v":1,"id":"fx-rng-006","profile":"reference-v1","op":{"stream-roll":{"seed":"0","tag":"0","a":"0","b":"0","permille":"1000"}}}

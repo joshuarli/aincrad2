@@ -16,6 +16,7 @@ use crate::driver::ErasedDriver;
 use crate::wire::{ErrorCode, Json, ResultClass};
 
 pub mod arith;
+pub mod foundation;
 pub mod synthetic_counter;
 
 /// The class an adapter reports for a panic whose message names none of the
@@ -98,6 +99,34 @@ pub static PURE: &[&dyn PureOp] = &[
     &Reg::<arith::MulDiv>::new(),
     &Reg::<arith::MulDivWide>::new(),
     &Reg::<arith::TryMulDivWide>::new(),
+    &Reg::<foundation::MulDivWideU64>::new(),
+    &Reg::<foundation::CeilDiv>::new(),
+    &Reg::<foundation::CeilDivU64>::new(),
+    &Reg::<foundation::Scaled>::new(),
+    &Reg::<foundation::Pm>::new(),
+    &Reg::<foundation::Share>::new(),
+    &Reg::<foundation::PermilleNew>::new(),
+    &Reg::<foundation::SignedNew>::new(),
+    &Reg::<foundation::PermilleDecode>::new(),
+    &Reg::<foundation::SignedDecode>::new(),
+    &Reg::<foundation::ScoreAdd>::new(),
+    &Reg::<foundation::CurveEval>::new(),
+    &Reg::<foundation::PlusMinutes>::new(),
+    &Reg::<foundation::SimDay>::new(),
+    &Reg::<foundation::SimMinuteOfDay>::new(),
+    &Reg::<foundation::InstantNew>::new(),
+    &Reg::<foundation::InstantDecode>::new(),
+    &Reg::<foundation::InstantAddMillis>::new(),
+    &Reg::<foundation::FixedVecTryFrom>::new(),
+    &Reg::<foundation::FixedVecPushAll>::new(),
+    &Reg::<foundation::FixedVecTryPush>::new(),
+    &Reg::<foundation::Splitmix64>::new(),
+    &Reg::<foundation::StreamKey>::new(),
+    &Reg::<foundation::PcgSeedDraws>::new(),
+    &Reg::<foundation::StreamDraws>::new(),
+    &Reg::<foundation::StreamRange>::new(),
+    &Reg::<foundation::StreamRoll>::new(),
+    &Reg::<foundation::BattleStreamDraws>::new(),
 ];
 
 /// Every stateful domain the wire knows, in one table.
