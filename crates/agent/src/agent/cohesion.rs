@@ -13,7 +13,7 @@ pub(super) fn value(view:&AgentView<'_>,content:&Content)->i32 {
     let institutional=i64::from(standing.total)-i64::from(standing.leader)-i64::from(standing.name);
     let leadership=group.leader.filter(|leader|*leader!=view.me.id).map_or(0,|leader| {
         let ties=view.relationships.with(leader).map_or(0,|edge|mul_div(i64::from(edge.affinity)+i64::from(edge.trust)+i64::from(edge.respect),1,2));
-        let fame=a2_model::renown::name(content,leader,view.beliefs.iter());
+        let fame=a2_model::renown::held(content,leader,&view.beliefs);
         weighted(ties,scoring.leadership_weight)+weighted(normalized(i64::from(fame.standing),scoring.leader_fame_scale),scoring.leader_fame_weight)
     });
     let prestige=if group.guild.level>0 {normalized(i64::from(group.guild.prestige),scoring.prestige_scale)}else{0};

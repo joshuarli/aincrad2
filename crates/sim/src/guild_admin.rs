@@ -302,6 +302,8 @@ impl crate::World {
 
 impl crate::World {
     pub(crate) fn witness_guild_deed(&mut self,event:EventId,person:PlayerId,deed:DeedKindId) {
+        // Only a guild's member's deed is the guild's: nobody else's audience is gathered.
+        if self.players[person.index()].group.is_none()||self.content.runtime.fact(a2_content::runtime::FactName::GuildDeed).is_none() {return;}
         let definition=&self.content.deeds[deed.index()];
         let increment=match definition.unit {a2_content::DeedUnit::Event=>1,a2_content::DeedUnit::Value=>u32::try_from(self.chronicle[event.index()].value).expect("deed units nonnegative")};
         let location=self.chronicle[event.index()].location;

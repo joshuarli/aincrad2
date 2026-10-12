@@ -112,6 +112,32 @@ fn known_routes(view:&AgentView<'_>,content:&Content,publishable:bool)->Vec<Know
     known
 }
 
+/// The search's labels: for each place, what reaching it costs for each amount of fares
+/// spent, the first step and whether the search has left it. A place's labels are chained
+/// from its head in one arena; their order means nothing, since every question asked of
+/// them is about one amount spent or about all of them.
+struct RouteLabels {heads:Vec<u32>,labels:Vec<(u32,(u32,LocationId,bool),u32)>}
+impl RouteLabels {
+    const NONE:u32=u32::MAX;
+    fn new(places:usize)->Self {Self {heads:vec![Self::NONE;places],labels:Vec::with_capacity(places)}}
+    fn at(&self,place:LocationId)->impl Iterator<Item=(u32,(u32,LocationId,bool))>+'_ {
+        std::iter::successors(Some(self.heads[place.index()]).filter(|at|*at!=Self::NONE),|at|Some(self.labels[*at as usize].2).filter(|next|*next!=Self::NONE))
+            .map(|at|{let (spent,label,_)=self.labels[at as usize];(spent,label)})
+    }
+    fn find(&self,place:LocationId,spent:u32)->Option<usize> {
+        let mut at=self.heads[place.index()];
+        while at!=Self::NONE {if self.labels[at as usize].0==spent {return Some(at as usize);} at=self.labels[at as usize].2;}
+        None
+    }
+    fn get(&self,place:LocationId,spent:u32)->Option<(u32,LocationId,bool)> {self.find(place,spent).map(|at|self.labels[at].1)}
+    fn insert(&mut self,place:LocationId,spent:u32,label:(u32,LocationId,bool)) {
+        match self.find(place,spent) {
+            Some(at)=>self.labels[at].1=label,
+            None=>{let at=u32::try_from(self.labels.len()).expect("route labels fit");self.labels.push((spent,label,self.heads[place.index()]));self.heads[place.index()]=at;},
+        }
+    }
+}
+
 // Travel and publication use the same fare-aware search and tie order. Publication
 // records ancestry only for its held-edge network; ordinary route queries retain
 // their existing perception-first answers without allocating predecessor records.
@@ -121,13 +147,33 @@ fn search_routes(view:&AgentView<'_>,content:&Content,known:&[KnownWay],proof_ta
     if start.index() >= reached.len() { return (reached,None); }
     // A faster route can consume more fares than a slower one. Keep the best
     // answer for each amount spent so an affordable onward route is not lost.
-    let mut costs=std::collections::BTreeMap::from([((start,0u32),(0u32,start,false))]);
+    let mut costs=RouteLabels::new(reached.len());costs.insert(start,0,(0,start,false));
     let mut ancestry=proof_target.map(|_|std::collections::BTreeMap::<(LocationId,u32),((LocationId,u32),usize)>::new());
     // Minutes, fares and location id precede the first-hop snapshot. Improved
     // or visited labels leave obsolete snapshots that cannot affect the search.
     let mut pending=std::collections::BinaryHeap::from([std::cmp::Reverse((0u32,0u32,start,start))]);
+    // The ways at each place, in the order they are known: the search below reads only a
+    // place's own ways, in that order, as a pass over every known way skipping the rest would.
+    // One buffer holds both: each place's first entry, then the ways themselves. A way has
+    // at most two ends, so the buffer is sized once.
+    let places=reached.len();
+    let mut adjacency=Vec::with_capacity(places+1+2*known.len());adjacency.resize(places+1,0usize);
+    let ends=|a:LocationId,b:LocationId|[Some(a),(a!=b).then_some(b)].into_iter().flatten();
+    for &(a,b,_,_) in known { for end in ends(a,b) { if end.index()<places {adjacency[end.index()+1]+=1;} } }
+    for index in 1..=places {adjacency[index]+=adjacency[index-1];}
+    adjacency.resize(places+1+adjacency[places],0);
+    let (first_way,incident)=adjacency.split_at_mut(places+1);
+    // Each place's start serves as its cursor while filling and so ends at the next place's
+    // start; moving every start back up one place restores them.
+    for (way,&(a,b,_,_)) in known.iter().enumerate() {
+        for end in ends(a,b) { if end.index()<places {incident[first_way[end.index()]]=way;first_way[end.index()]+=1;} }
+    }
+    first_way.copy_within(..places,1);first_way[0]=0;
+    let (first_way,incident)=(&*first_way,&*incident);
+    // A mark that forbids the labyrinth forbids every way into one, whatever the way.
+    let never_dungeon=view.me.leisure.lifestyle.iter().any(|held|content.nerve_entries.iter().any(|row|row.mark==held.kind&&row.effect==a2_content::NerveEffect::NeverDungeon));
     while let Some(std::cmp::Reverse((cost,spent,current,first)))=pending.pop() {
-        if costs.get(&(current,spent))!=Some(&(cost,first,false)) {continue;}
+        if costs.get(current,spent)!=Some((cost,first,false)) {continue;}
         // The answer for a place is fixed when the search arrives there; a later equal
         // way through a place already left never replaces it.
         if reached[current.index()].is_none() {reached[current.index()] = Some((cost, first));}
@@ -136,19 +182,20 @@ fn search_routes(view:&AgentView<'_>,content:&Content,known:&[KnownWay],proof_ta
             while cursor!=(start,0) {let &(previous,way)=ancestry.get(&cursor).expect("a reached proof state has a predecessor");proof.push(known[way]);cursor=previous;assert!(proof.len()<=ancestry.len(),"route ancestry contains a cycle");}
             proof.reverse();return (reached,Some(proof));
         }
-        costs.get_mut(&(current,spent)).expect("reachable node").2=true;
-        for (way,&(a, b, minutes, fee)) in known.iter().enumerate() {
+        costs.insert(current,spent,(cost,first,true));
+        for &way in &incident[first_way[current.index()]..first_way[current.index()+1]] {
+            let (a, b, minutes, fee)=known[way];
             let next = if a == current { b } else if b == current { a } else { continue };
             if next.index() >= reached.len() { continue; }
             let Some(next_spent)=spent.checked_add(fee) else {continue;};
             if next_spent>view.me.col {continue;}
-            if content.locations[next.index()].kind==a2_content::LocationKind::Labyrinth&&view.me.leisure.lifestyle.iter().any(|held|content.nerve_entries.iter().any(|row|row.mark==held.kind&&row.effect==a2_content::NerveEffect::NeverDungeon)) {continue;}
+            if content.locations[next.index()].kind==a2_content::LocationKind::Labyrinth&&never_dungeon {continue;}
             let next_cost = cost.checked_add(minutes).expect("route cost overflow");
             let next_first = if current == start { next } else { first };
             let candidate = (next_cost, next_first);
-            if costs.range((next,0)..=(next,next_spent)).any(|(_, (cost,first,_))|(*cost,*first)<=candidate) {continue;}
+            if costs.at(next).any(|(held_spent,(cost,first,_))|held_spent<=next_spent&&(cost,first)<=candidate) {continue;}
             let key=(next,next_spent);
-            if costs.get(&key).is_none_or(|(cost,first,visited)|!*visited&&candidate<(*cost,*first)) {costs.insert(key,(candidate.0,candidate.1,false));pending.push(std::cmp::Reverse((candidate.0,next_spent,next,candidate.1)));if let Some(ancestry)=&mut ancestry {ancestry.insert(key,((current,spent),way));}}
+            if costs.get(next,next_spent).is_none_or(|(cost,first,visited)|!visited&&candidate<(cost,first)) {costs.insert(next,next_spent,(candidate.0,candidate.1,false));pending.push(std::cmp::Reverse((candidate.0,next_spent,next,candidate.1)));if let Some(ancestry)=&mut ancestry {ancestry.insert(key,((current,spent),way));}}
         }
     }
     (reached,None)
@@ -226,7 +273,7 @@ pub(super) fn information_supply(view: &Deliberation, content: &Content) -> Opti
             let fact = FactRef { kind, a: u32::from(location.id.0), b: 0 };
             view.here.players.iter().filter(|player| player.player != view.me.id).filter_map(move |player| {
                 let supplier = player.player;
-                let remembered = view.beliefs.iter().any(|belief| belief.fact == fact && match &belief.source {
+                let remembered = view.beliefs.of_subject(fact.kind, fact.a).any(|belief| belief.fact == fact && match &belief.source {
                     BeliefSource::Told { source } => *source == supplier,
                     BeliefSource::Guide { author, .. } => *author == supplier,
                     _ => false,
@@ -280,9 +327,10 @@ pub(super) fn risk(view: &Deliberation, content: &Content, location: LocationId)
 // Only members seen alongside the observer in the active group can help. A roster,
 // suspended party, or a person the observer knows to be dead supplies no protection.
 pub(super) fn dungeon_companions(view: &AgentView<'_>) -> usize {
-    view.here.players.iter().filter(|seen| seen.player != view.me.id && !known_dead(view, seen.player) && willing_to_party_view(view, seen.player))
-        .filter(|seen| view.me.raid.as_ref().is_some_and(|raid| seen.raid == Some(raid.id) && raid.members.contains(&seen.player))
-            || view.me.party.as_ref().is_some_and(|party| !party.suspended && seen.party == Some(party.id) && party.members.contains(&seen.player))).count()
+    // Membership is asked first: it is cheap, and few of those here share the group.
+    view.here.players.iter().filter(|seen| view.me.raid.as_ref().is_some_and(|raid| seen.raid == Some(raid.id) && raid.members.contains(&seen.player))
+            || view.me.party.as_ref().is_some_and(|party| !party.suspended && seen.party == Some(party.id) && party.members.contains(&seen.player)))
+        .filter(|seen| seen.player != view.me.id && !known_dead(view, seen.player) && willing_to_party_view(view, seen.player)).count()
 }
 
 // Hypothetical company is used only to decide whether to recruit. Every actual
@@ -629,7 +677,7 @@ pub(super) fn joinable_raid_meeting(view: &Deliberation, content: &Content, boss
     if view.me.raid.is_some()||raid_attendance(view,boss).is_some() {return {no(R::AlreadyGrouped);None};}
     let Some(kind)=fact_kind(content,FactName::RaidMeeting) else {return {no(R::UnknownMeeting);None};};
     let mut heard=false;
-    let found=view.beliefs.of_kind(kind).filter(|held|held.fact.a==u32::from(boss.0)).filter_map(|meeting| {
+    let found=view.beliefs.of_subject(kind,u32::from(boss.0)).filter_map(|meeting| {
             heard=true;
             if meeting.confidence.get()<content.tuning.assumption_confidence {return {no(R::UnknownMeeting);None};}
             let to=PlayerId(meeting.fact.b);

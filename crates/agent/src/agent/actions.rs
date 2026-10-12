@@ -406,7 +406,7 @@ pub(super) fn leaves_group(view: &Deliberation, content: &Content) -> bool {
         })
 }
 
-pub(super) fn policy(view: &AgentView<'_>, content: &Content) -> Policy {
+pub(super) fn policy(view: &Deliberation, content: &Content) -> Policy {
     let eval = |name: CurveName, argument: TraitName| content.runtime.curve(name).map(|id| &content.curves[id.index()])
         .unwrap_or_else(|| panic!("missing policy curve {}",name.name())).curve.eval(trait_value(view, content, argument));
     let potion = eval(CurveName::PolicyPotionByBoldness, TraitName::Boldness);
@@ -629,7 +629,7 @@ pub(super) fn quoted_purchase_cost(view: &AgentView<'_>, act: &Act) -> Option<u6
     }
 }
 
-pub(super) fn routine_purchase_available(view: &AgentView<'_>, content: &Content, act: &Act, planned: &[Act]) -> bool {
+pub(super) fn routine_purchase_available(view: &Deliberation, content: &Content, act: &Act, planned: &[Act]) -> bool {
     let Some(required) = quoted_purchase_cost(view, act) else { return false; };
     let Some(spent) = planned.iter().map(|act| quoted_purchase_cost(view, act)).try_fold(0u64, |total, cost| cost.map(|cost| total + cost)) else { return false; };
     let optional=match act {
@@ -1956,12 +1956,12 @@ mod tests {
         let upgrade=Act::Buy {vendor:VendorId(0),item:ItemKindId(1),qty:1};
         let meal=Act::Buy {vendor:VendorId(0),item:ItemKindId(2),qty:1};
         let seen=subjective(&actor,&mut content);
-        assert!(routine_purchase_available(&seen,&content,&upgrade,&[]));
-        assert!(!routine_purchase_available(&seen,&content,&upgrade,std::slice::from_ref(&meal)));
-        assert!(routine_purchase_available(&seen,&content,&Act::NpcService {vendor:VendorId(0),item:ItemId(0),service:NpcService::Repair},std::slice::from_ref(&meal)));
-        assert!(!routine_purchase_available(&seen,&content,&Act::NpcService {vendor:VendorId(0),item:ItemId(0),service:NpcService::Upgrade {plus:1}},std::slice::from_ref(&meal)));
+        assert!(routine_purchase_available(&Deliberation::new(&seen,&content),&content,&upgrade,&[]));
+        assert!(!routine_purchase_available(&Deliberation::new(&seen,&content),&content,&upgrade,std::slice::from_ref(&meal)));
+        assert!(routine_purchase_available(&Deliberation::new(&seen,&content),&content,&Act::NpcService {vendor:VendorId(0),item:ItemId(0),service:NpcService::Repair},std::slice::from_ref(&meal)));
+        assert!(!routine_purchase_available(&Deliberation::new(&seen,&content),&content,&Act::NpcService {vendor:VendorId(0),item:ItemId(0),service:NpcService::Upgrade {plus:1}},std::slice::from_ref(&meal)));
         actor.me.armor=ArmorStatus::default();
-        assert!(routine_purchase_available(&subjective(&actor,&mut content),&content,&upgrade,std::slice::from_ref(&meal)),"essential missing armor can use uncommitted funds");
+        assert!({let seen=subjective(&actor,&mut content);routine_purchase_available(&Deliberation::new(&seen,&content),&content,&upgrade,std::slice::from_ref(&meal))},"essential missing armor can use uncommitted funds");
     }
 
     #[test]

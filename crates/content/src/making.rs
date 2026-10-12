@@ -20,10 +20,17 @@ pub enum Output {
 
 impl Content {
     /// The recipe that tempers a weapon to `plus`.
-    pub fn tempering(&self, plus: u8) -> Option<&RecipeDef> { self.recipes.iter().find(|recipe| matches!(recipe.makes, Made::Tempering { plus: to, .. } if to == plus)) }
+    pub fn tempering(&self, plus: u8) -> Option<&RecipeDef> {
+        // The runtime table answers in one step; a pack edited since it was resolved is read the long way.
+        if let Some(found) = self.runtime.tempering_at(plus, self.recipes.len()) && found.is_none_or(|at| matches!(self.recipes[at].makes, Made::Tempering { plus: to, .. } if to == plus)) {
+            return found.map(|at| &self.recipes[at]);
+        }
+        self.recipes.iter().find(|recipe| matches!(recipe.makes, Made::Tempering { plus: to, .. } if to == plus))
+    }
     /// The food group a thing counts as when a recipe asks for any of one: an
     /// ingredient's own, and fish for whatever comes out of a water.
     pub fn food_group(&self, item: ItemKindId) -> Option<FoodGroup> {
+        if let Some(group) = self.runtime.food_group_of(item, self.ingredients.len(), self.fish.len()) { return group; }
         self.ingredients.iter().find(|def| def.item == item).map(|def| def.group).or_else(|| self.fish.iter().any(|def| def.item == item).then_some(FoodGroup::Fish))
     }
     /// What eating the item raw may bring on, if it may bring anything.

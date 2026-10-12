@@ -69,7 +69,7 @@ pub fn input(view: &Deliberation, content: &Content, name: Input, argument: Opti
             let Some(smith) = content.runtime.career(CareerName::Smith) else { return 0; };
             i32::try_from(view.relationships.iter().filter(|known| known.occupation == Some(smith)).count() + usize::from(view.mind.career == Some(smith))).expect("bounded relationships")
         }
-        Input::UnsoldValuableFacts => i32::try_from(view.knowledge(content).filter(|b| content.facts[b.fact.kind.index()].price > 0 && b.confidence.get() >= content.tuning.assumption_confidence).count()).expect("bounded beliefs"),
+        Input::UnsoldValuableFacts => i32::try_from(view.knowledge_where(content, |kind, confidence| content.facts[kind.index()].price > 0 && confidence.get() >= content.tuning.assumption_confidence).count()).expect("bounded beliefs"),
         // What is held of the boss the person stands before; what they know of one long fallen prepares them for nothing.
         Input::BossPatternConfidence => fact_kind(content, FactName::BossPattern).zip(standing_boss(view, content)).map_or(0, |(kind, boss)| view.beliefs.of_kind(kind).filter(|b| b.fact.a == u32::from(boss.id.0)).map(|b| i32::from(b.confidence.get())).min().unwrap_or(0)),
         Input::PartySize => view.me.party.as_ref().filter(|p| !p.suspended).map_or(1, |p| i32::try_from(p.members.len()).expect("bounded party")),
@@ -334,8 +334,8 @@ mod tests {
         timid.mind.traits[0].value = Permille::ZERO;
         let mut bold = timid.clone();
         bold.mind.traits[0].value = Permille::ONE;
-        let timid_policy = policy(&subjective(&timid,&mut content), &content);
-        let bold_policy = policy(&subjective(&bold,&mut content), &content);
+        let timid_policy = { let seen = subjective(&timid,&mut content); policy(&Deliberation::new(&seen, &content), &content) };
+        let bold_policy = { let seen = subjective(&bold,&mut content); policy(&Deliberation::new(&seen, &content), &content) };
         assert!(timid_policy.retreat_below > bold_policy.retreat_below);
         assert!(timid_policy.potion_below > bold_policy.potion_below);
         assert!(decide(&timid, &content).acts.iter().any(|a| matches!(a, Act::SetPolicy { policy } if *policy == timid_policy)));

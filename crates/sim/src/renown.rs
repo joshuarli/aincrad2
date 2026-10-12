@@ -17,6 +17,30 @@ pub struct RegistryName {pub person:PlayerId,pub weight:u32,pub standing:i32,pub
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct RegistryBoard {pub location:LocationId,pub day:u32,pub names:Vec<RegistryName>}
 pub(crate) fn status(belief:&Belief)->BeliefStatus {BeliefStatus {retained_confidence:belief.confidence,evidence:Default::default(),fact:belief.key.into(),value:belief.value,confidence:belief.confidence,source:BeliefSource::Observed,learned:belief.learned,last_confirmed:belief.learned,hops:belief.hops}}
+/// The names one learning can move, each with what it weighed before the first change to
+/// it: the subject of an incoming deed and the subject of any deed evicted to make room.
+/// A name no belief change touches keeps its weight, so only these are reckoned again.
+/// A dead holder holds no names, so their learning moves none.
+pub(crate) struct FameTouch {deed:Option<FactKindId>,before:Vec<(PlayerId,u32)>}
+impl FameTouch {
+    /// Notes the name `key` bears on, if it is a deed, before that belief is first changed or removed.
+    pub(crate) fn touch(&mut self,content:&a2_content::Content,beliefs:&[Belief],key:FactKey) {
+        if Some(key.kind)!=self.deed||self.before.iter().any(|(person,_)|person.0==key.a) {return;}
+        self.before.push((PlayerId(key.a),name_in(content,beliefs,PlayerId(key.a)).weight));
+    }
+}
+/// One holder's reckoning of a person's name from the holder's sorted beliefs.
+fn name_in(content:&a2_content::Content,beliefs:&[Belief],person:PlayerId)->a2_model::renown::Name {
+    let Some(kind)=content.runtime.fact(FactName::Deed) else{return a2_model::renown::Name::default();};
+    // Native belief keys are sorted by kind, subject and argument. Project only
+    // the contiguous deeds of this person; the shared reducer keeps their order.
+    let subject=(kind,person.0);
+    let start=beliefs.partition_point(|belief|(belief.key.kind,belief.key.a)<subject);
+    if !beliefs.get(start).is_some_and(|belief|(belief.key.kind,belief.key.a)==subject) {return a2_model::renown::Name::default();}
+    let end=start+beliefs[start..].partition_point(|belief|(belief.key.kind,belief.key.a)==subject);
+    a2_model::renown::name(content,person,beliefs[start..end].iter().map(status))
+}
+
 impl World {
     /// Complete calendar-day fame, retained for dead subjects too. The last sample
     /// follows the current minute; earlier samples are sealed when the clock advances.
@@ -53,12 +77,19 @@ impl World {
         names
     }
 
-    /// Non-deed replacements cannot affect fame. New facts at the memory bound
-    /// can evict a deed even when the incoming kind is unrelated.
-    pub(crate) fn fame_before_learning(&self,holder:PlayerId,incoming:FactKey,existing:bool,limit:usize)->Option<Vec<(PlayerId,u32)>> {
-        let Some(kind)=self.content.runtime.fact(FactName::Deed) else{return None;};
-        let length=self.players[holder.index()].beliefs.len();
-        (incoming.kind==kind||length>limit||!existing&&length==limit).then(||self.held_fame(holder))
+    /// Starts noting the names a learning by `holder` moves; see `FameTouch`.
+    pub(crate) fn fame_touch(&self,holder:PlayerId)->FameTouch {
+        FameTouch {deed:self.content.runtime.fact(FactName::Deed).filter(|_|self.players[holder.index()].is_alive()),before:Vec::new()}
+    }
+    /// Commits the net change of each name a learning touched.
+    pub(crate) fn settle_fame(&mut self,holder:PlayerId,touch:FameTouch) {
+        for (person,removed) in touch.before {let added=self.held_name(holder,person).weight;self.change_fame(person,removed,added);}
+    }
+    fn change_fame(&mut self,person:PlayerId,removed:u32,added:u32) {
+        if removed==added {return;}
+        let total=&mut self.fame_totals[person.index()];
+        *total=if added>removed {total.checked_add(added-removed).expect("fame fits")} else {total.checked_sub(removed-added).expect("held fame was counted")};
+        self.fame_days[person.index()].last_mut().expect("every subject has a fame day").fame=*total;
     }
 
     /// Commit each subject's net change once, so unchanged weights neither churn
@@ -72,10 +103,7 @@ impl World {
             };
             let removed=if before.get(old).is_some_and(|entry|entry.0==person) {let weight=before[old].1;old+=1;weight} else {0};
             let added=if after.get(new).is_some_and(|entry|entry.0==person) {let weight=after[new].1;new+=1;weight} else {0};
-            if removed==added {continue;}
-            let total=&mut self.fame_totals[person.index()];
-            *total=if added>removed {total.checked_add(added-removed).expect("fame fits")} else {total.checked_sub(removed-added).expect("held fame was counted")};
-            self.fame_days[person.index()].last_mut().expect("every subject has a fame day").fame=*total;
+            self.change_fame(person,removed,added);
         }
     }
 
@@ -119,15 +147,7 @@ impl World {
 
     /// A resolver reckoning of one holder's hearsay, using the same pure controller function.
     pub fn held_name(&self,holder:PlayerId,person:PlayerId)->a2_model::renown::Name {
-        let beliefs=&self.players[holder.index()].beliefs;
-        let Some(kind)=self.content.runtime.fact(FactName::Deed) else{return a2_model::renown::Name::default();};
-        // Native belief keys are sorted by kind, subject and argument. Project only
-        // the contiguous deeds of this person; the shared reducer keeps their order.
-        let subject=(kind,person.0);
-        let start=beliefs.partition_point(|belief|(belief.key.kind,belief.key.a)<subject);
-        if !beliefs.get(start).is_some_and(|belief|(belief.key.kind,belief.key.a)==subject) {return a2_model::renown::Name::default();}
-        let end=start+beliefs[start..].partition_point(|belief|(belief.key.kind,belief.key.a)==subject);
-        a2_model::renown::name(&self.content,person,beliefs[start..end].iter().map(status))
+        name_in(&self.content,&self.players[holder.index()].beliefs,person)
     }
     /// The game's tally of what living people hold, in person order. No controller reads it.
     pub fn fame(&self,person:PlayerId)->u32 {
@@ -184,8 +204,9 @@ impl World {
         };
         witnesses.retain(|who|self.event_witness_allowed(&self.chronicle[event.index()],*who));
         for witness in witnesses {
-            let known=self.knowledge_of(witness,&key).map_or(0,|belief|belief.value.max(0));
-            let units=self.knowledge_of(witness,&key).map_or(0,|belief|belief.evidence.observed_remainder).checked_add(increment).expect("observed units fit");
+            let held=self.knowledge_of(witness,&key);
+            let known=held.as_ref().map_or(0,|belief|belief.value.max(0));
+            let units=held.as_ref().map_or(0,|belief|belief.evidence.observed_remainder).checked_add(increment).expect("observed units fit");
             let advance=i32::try_from(a2_base::fixed::mul_div(i64::from(units),1,i64::from(definition.every))).expect("observed increment fits");
             if witness==person&&i64::from(count)==previous {continue;}
             let value=if witness==person {count}else{known.checked_add(advance).expect("known deeds fit")};

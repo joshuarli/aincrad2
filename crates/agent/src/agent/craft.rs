@@ -73,7 +73,7 @@ pub(crate) fn station_here(view: &AgentView<'_>, station: Station) -> Option<u32
 /// keep back, and `advance`: what an order for the work pays, which its customer advances
 /// toward the station when the maker is short. Work is not paid for with tomorrow's bed.
 /// Where no such station stands there is nothing yet to weigh.
-pub(crate) fn affords_station(view: &AgentView<'_>, content: &Content, recipe: &RecipeDef, advance: u32) -> bool {
+pub(crate) fn affords_station(view: &Deliberation, content: &Content, recipe: &RecipeDef, advance: u32) -> bool {
     station_here(view, recipe.station).is_none_or(|fee| u64::from(fee) * u64::from(recipe.minutes.div_ceil(60)) + cask_hire(view, content, recipe) <= u64::from(super::life::means(view, content).spare()) + u64::from(advance))
 }
 /// What a brewhouse would ask to let a cask for what a recipe lays down to stand, for
@@ -154,10 +154,10 @@ fn stock_room_refusal(view:&AgentView<'_>,content:&Content,recipe:&RecipeDef)->O
 /// them, then rare work, then the dearest, then the hardest, then the lowest id. Only with nothing they know to make does a maker try what nobody taught
 /// them, and then only what they happen to hold everything for.
 #[cfg(test)]
-fn choose_recipe<'a>(view:&AgentView<'_>,content:&'a Content,here:bool)->Option<&'a RecipeDef> {choose_recipe_counted(view,content,here,None)}
+fn choose_recipe<'a>(view:&AgentView<'_>,content:&'a Content,here:bool)->Option<&'a RecipeDef> {choose_recipe_counted(&Deliberation::new(view,content),content,here,None)}
 pub(crate) fn choose_recipe_in<'a>(view:&Deliberation,content:&'a Content,here:bool)->Option<&'a RecipeDef> {view.binding_option(choose_recipe_counted(view,content,here,view.diagnostics),crate::instrumentation::Reason::NoFeasibleRecipe)}
 
-fn choose_recipe_counted<'a>(view: &AgentView<'_>, content: &'a Content, here: bool,diagnostics:Option<&crate::instrumentation::DecisionTallies>) -> Option<&'a RecipeDef> {
+fn choose_recipe_counted<'a>(view: &Deliberation, content: &'a Content, here: bool,diagnostics:Option<&crate::instrumentation::DecisionTallies>) -> Option<&'a RecipeDef> {
     use crate::instrumentation::{Stage,Reason as R};
     let note=|stage,result|if let Some(counts)=diagnostics {counts.note(stage,None,result);};
     let Some(craft)=own_craft(view,content) else {note(Stage::MakingPractitioner,Err(R::MissingSkill));return None;};
@@ -377,7 +377,7 @@ pub(crate) fn supply_run(view: &Deliberation, content: &Content) -> Option<(Loca
             Some((mul_div(i64::from(price), 1000, i64::from(each)), minutes, location, kind, u16::try_from(wanted).unwrap_or(u16::MAX)))
         };
         let here = view.here.vendors.iter().flat_map(|vendor| &vendor.stock).filter_map(|quote| candidate(view.me.location, quote.kind, quote.buy_price));
-        let known = view.beliefs.iter().filter(|held| Some(held.fact.kind) == prices && held.confidence.get() >= content.tuning.assumption_confidence).filter_map(|held| {
+        let known = prices.into_iter().flat_map(|kind| view.beliefs.of_kind(kind)).filter(|held| held.confidence.get() >= content.tuning.assumption_confidence).filter_map(|held| {
             let location = LocationId(u16::try_from(held.fact.a).ok()?);
             if location == view.me.location { return None; }
             candidate(location, ItemKindId(u16::try_from(held.fact.b).ok()?), u32::try_from(held.value).ok()?)
@@ -575,7 +575,7 @@ mod tests {
             let held=subjective(&actor,&mut content);
             for here in [false,true] {
                 let mut actual=DecisionTallies::default();let mut reference=DecisionTallies::default();
-                let chosen=choose_recipe_counted(&held,&content,here,Some(&actual)).map(|recipe|recipe.id);
+                let chosen=choose_recipe_counted(&Deliberation::new(&held,&content),&content,here,Some(&actual)).map(|recipe|recipe.id);
                 let scanned=scan_choose_recipe_counted(&held,&content,here,Some(&reference)).map(|recipe|recipe.id);
                 assert_eq!(chosen,scanned,"choice case {case}, here {here}");
                 let mut a=Tallies::new(0);a.merge(&mut actual);let mut b=Tallies::new(0);b.merge(&mut reference);
@@ -600,7 +600,7 @@ fn scan_choose_recipe_counted<'a>(view: &AgentView<'_>, content: &'a Content, he
         })
         .filter(|recipe| {let refusal=stock_room_refusal(view,content,recipe);note(Stage::MakingStockRoom,refusal.map_or(Ok(()),Err));refusal.is_none()})
         .filter(|recipe| {
-            let refusal=if here&&station_here(view,recipe.station).is_none() {Some(R::StationUnavailable)}else if !affords_station(view,content,recipe,0) {Some(R::InsufficientCol)}else{None};
+            let refusal=if here&&station_here(view,recipe.station).is_none() {Some(R::StationUnavailable)}else if !affords_station(&Deliberation::new(view,content),content,recipe,0) {Some(R::InsufficientCol)}else{None};
             note(Stage::MakingStationCandidate,refusal.map_or(Ok(()),Err));refusal.is_none()
         })
         .filter(|recipe| {let short=shortfall(view,content,recipe);let allowed=short.total()==0;note(Stage::MakingMaterials,if allowed {Ok(())}else{Err(if short.fuel.iter().any(|amount|*amount>0) {R::MissingFuel}else{R::MissingKeys})});allowed})

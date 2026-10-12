@@ -111,7 +111,7 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
 }
 
 pub(super) fn name_standing(view:&AgentView<'_>,content:&Content,person:PlayerId)->i32 {
-    let name=a2_model::renown::name(content,person,view.beliefs.iter());
+    let name=a2_model::renown::held(content,person,&view.beliefs);
     score_input(mul_div(i64::from(name.standing),i64::from(content.renown.proposal_weight),1000))
 }
 
@@ -313,7 +313,9 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
                 .is_some_and(|player|u16::from(player.level)>=content.bosses[boss.index()].raid_min_level&&player.raid.is_none()&&player.nerve_band<4))
     } else {None};
     let mut terms = Vec::new();
-    for belief in view.beliefs.iter().filter(|belief|belief.fact.a==message.from.0) {
+    // Only deeds and luck held of the proposer weigh here.
+    let (deed,luck)=(content.runtime.fact(FactName::Deed),content.runtime.fact(FactName::Luck));
+    for belief in view.beliefs.matching(|kind,_|Some(kind)==deed||Some(kind)==luck).filter(|belief|belief.fact.a==message.from.0) {
         if Some(belief.fact.kind)==content.runtime.fact(FactName::Deed) {
             let name=a2_model::renown::name(content,message.from,[belief.clone()]);
             let weight=mul_div(i64::from(name.standing),i64::from(content.renown.proposal_weight),1000);
@@ -443,7 +445,7 @@ pub(super) fn window(view: &AgentView<'_>, content: &Content) -> Window {
 }
 
 pub(super) fn guide_facts(view: &AgentView<'_>, content: &Content) -> Vec<FactRef> {
-    let mut facts: Vec<_> = view.knowledge(content).filter(|b| b.confidence.get() >= content.tuning.assumption_confidence && content.facts[b.fact.kind.index()].price > 0)
+    let mut facts: Vec<_> = view.knowledge_where(content, |kind, confidence| confidence.get() >= content.tuning.assumption_confidence && content.facts[kind.index()].price > 0)
         .collect();
     facts.sort_by_key(|b| (std::cmp::Reverse(content.facts[b.fact.kind.index()].news), b.fact.kind, b.fact.a, b.fact.b));
     facts.into_iter().take(16).map(|b| b.fact.clone()).collect()
@@ -1100,7 +1102,7 @@ mod tests {
         let mut actor = view();
         actor.time.day = 2;
         actor.time.minute_of_day = 460;
-        actor.me.policy = policy(&subjective(&actor,&mut content), &content);
+        actor.me.policy = { let seen = subjective(&actor,&mut content); policy(&Deliberation::new(&seen, &content), &content) };
         let original_policy = actor.me.policy.clone();
         actor.mind = review(&actor, &content);
         let started = actor.mind.intention.as_ref().unwrap().started;

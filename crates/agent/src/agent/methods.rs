@@ -589,7 +589,15 @@ pub(super) fn assumptions<'s>(view: &AgentView<'_>, content: &Content, steps: im
         },
         _ => false,
     });
-    let mut relevant: Vec<_> = view.beliefs.iter().filter(|b| {
+    // Only the kinds an assumption can be of are read; the order within each kind is kept,
+    // and the stable sort below orders kinds apart.
+    let assumed = |kind: &FactKindId| match content.runtime.fact_name(*kind) {
+        Some(FactName::BossPattern) => fighting_boss,
+        Some(FactName::LocationExists | FactName::ZoneDanger) => !targets.is_empty(),
+        _ => false,
+    };
+    let kinds = (0..content.facts.len()).map(|index| FactKindId(u16::try_from(index).expect("fact kinds fit their id"))).filter(assumed);
+    let mut relevant: Vec<_> = kinds.flat_map(|kind| view.beliefs.of_kind(kind)).filter(|b| {
         if b.confidence.get() < content.tuning.assumption_confidence { return false; }
         let name = content.runtime.fact_name(b.fact.kind);
         (fighting_boss && name == Some(FactName::BossPattern))

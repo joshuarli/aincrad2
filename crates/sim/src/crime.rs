@@ -103,15 +103,24 @@ impl World {
 
 
     pub(crate) fn npc_sale_item_price(&self,person:PlayerId,item:ItemId)->u32 {
-        let base=self.vendor_payment(person,u32::from(self.content.items[self.items[item.index()].kind.index()].sell_price));
+        self.npc_sale_item_price_haggled(person,item,self.stat(person,a2_content::stats::Stat::Haggle,0))
+    }
+    /// `npc_sale_item_price` for a seller whose haggling stat is `haggle`.
+    fn npc_sale_item_price_haggled(&self,person:PlayerId,item:ItemId,haggle:i32)->u32 {
+        let base=crate::conditions::haggled(u32::from(self.content.items[self.items[item.index()].kind.index()].sell_price),haggle,self.content.tuning.haggle_step,1);
         // System vendors use the public mark and visible item, not the seller's thoughts.
         if self.players[person.index()].renown.mark!=Mark::Clear {u32::try_from(mul_div(i64::from(base),i64::from(self.content.crime.stolen_sale_share),1000)).expect("a sale share fits")}else{base}
     }
     // A kind quote names the next unequipped unit in stable item order. A
     // batch of unique goods sums these per-item prices in the same order.
     pub(crate) fn npc_sale_unit_price(&self,person:PlayerId,kind:ItemKindId)->u32 {
+        self.npc_sale_unit_price_haggled(person,kind,self.stat(person,a2_content::stats::Stat::Haggle,0))
+    }
+    /// `npc_sale_unit_price` for a seller whose haggling stat is `haggle`, so that one
+    /// reading serves every quote made to the same seller in the same instant.
+    pub(crate) fn npc_sale_unit_price_haggled(&self,person:PlayerId,kind:ItemKindId,haggle:i32)->u32 {
         let actor=&self.players[person.index()];
-        if let Some(item)=actor.unique_items.iter().copied().find(|item|self.items[item.index()].kind==kind&&actor.weapon!=Some(*item)&&!actor.armor.contains(*item)) {self.npc_sale_item_price(person,item)}else{self.vendor_payment(person,u32::from(self.content.items[kind.index()].sell_price))}
+        if let Some(item)=actor.unique_items.iter().copied().find(|item|self.items[item.index()].kind==kind&&actor.weapon!=Some(*item)&&!actor.armor.contains(*item)) {self.npc_sale_item_price_haggled(person,item,haggle)}else{crate::conditions::haggled(u32::from(self.content.items[kind.index()].sell_price),haggle,self.content.tuning.haggle_step,1)}
     }
 
     /// What the thief had before them when they chose this person: the same sight a deciding thief
@@ -417,19 +426,21 @@ impl World {
             self.learn_with_causes(id,Belief {origin:None,evidence:Default::default(),key,value:i32::try_from(amount).expect("board col fits"),confidence:Permille::ONE,source:Source::Registry(at),hops:0,learned:self.time,contested:false},&[event]);
         }
     }
-    pub fn subjective_crime(&self,id:PlayerId)->CrimeBoard {
+    pub fn subjective_crime(&self,id:PlayerId)->CrimeBoard {self.subjective_crime_among(id,&self.attended_players(&self.players[id.index()]))}
+    /// `subjective_crime` for a person whose attended company, `attended_players`, is already known.
+    pub(crate) fn subjective_crime_among(&self,id:PlayerId,attended:&[PlayerId])->CrimeBoard {
         let person=&self.players[id.index()];let at=person.body.location;let registry=self.content.locations[at.index()].kind==LocationKind::Town;
         let postings=if registry {self.crimes.postings.iter().filter(|posting|posting.location==at&&posting.fell.is_none()&&posting.penance.is_none()).map(|posting|CrimePosting {id:posting.id,person:posting.person,location:posting.location,accusers:posting.accusers.clone(),weight:posting.weight}).collect()}else{Vec::new()};
         let wanted=if registry {self.players.iter().filter(|person|person.is_alive()&&person.renown.mark!=Mark::Clear).map(|person|WantedEntry {person:person.id,mark:person.renown.mark,bounty:self.crimes.bounties.iter().filter(|bounty|bounty.target==person.id&&bounty.collected.is_none()).map(|bounty|bounty.amount).try_fold(0u32,|sum,amount|sum.checked_add(amount)).expect("bounties fit")}).collect()}else{
             let kind=self.content.runtime.fact(FactName::Bounty);
-            self.attended_players(person).into_iter().filter_map(|other| {
+            attended.iter().copied().filter_map(|other| {
                 let marked=self.players[other.index()].renown.mark;if marked==Mark::Clear {return None;}
                 let bounty=person.beliefs.iter().filter(|held|Some(held.key.kind)==kind&&held.key.a==other.0).map(|held|held.value.max(0) as u32).max().unwrap_or(0);
                 Some(WantedEntry {person:other,mark:marked,bounty})
             }).collect()
         };
         let mut thefts=Vec::new();
-        for other in self.attended_players(person) {if other==id||!self.players[other.index()].is_alive() {continue;}
+        for &other in attended {if other==id||!self.players[other.index()].is_alive() {continue;}
             // A purse is never listed: nobody can see what another person carries, and how much to reach for is the thief's own reckoning.
             if let Some(item)=self.players[other.index()].weapon {thefts.push(TheftChoice {target:TheftTarget::Person(other),goods:Bundle {goods:vec![Good::Item {item}]}});}
         }

@@ -97,6 +97,11 @@ impl<'a> AgentView<'a> {
     }
     /// Everything the person could say, sell or write down: what their map shows, and then what they believe.
     pub fn knowledge<'s>(&'s self,content:&'s Content)->impl Iterator<Item=BeliefStatus>+'s {self.map_facts(content).chain(self.beliefs.iter())}
+    /// `knowledge` of the kinds and confidences `keep` accepts, in the same order. Beliefs
+    /// it refuses are never projected.
+    pub fn knowledge_where<'s>(&'s self,content:&'s Content,keep:impl Fn(FactKindId,Permille)->bool+Copy+'s)->impl Iterator<Item=BeliefStatus>+'s {
+        self.map_facts(content).filter(move |held|keep(held.fact.kind,held.confidence)).chain(self.beliefs.matching(keep))
+    }
     /// What the person holds of one fact: what their map shows of it, or else what they believe.
     pub fn knowledge_of(&self,content:&Content,fact:&FactRef)->Option<BeliefStatus> {
         use a2_content::runtime::FactName;
@@ -160,6 +165,15 @@ impl std::fmt::Debug for MapView<'_> {
     fn fmt(&self,formatter:&mut std::fmt::Formatter<'_>)->std::fmt::Result {self.status().fmt(formatter)}
 }
 
+/// How surely a stored belief is recalled by a mind that retrieves `retrieval_share` of what it holds.
+fn recalled(confidence: Permille, retrieval_share: Permille) -> Permille {
+    Permille::new(a2_base::fixed::mul_div(i64::from(confidence.get()),i64::from(retrieval_share.get()),1000) as i32)
+}
+
+/// The part of a belief a ranking reads, as `Beliefs::get` would give it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BeliefOutline { pub fact: FactRef, pub value: i32, pub learned: SimTime, pub confidence: Permille }
+
 #[derive(Clone, Copy)]
 pub struct Beliefs<'a> { source: BeliefProjection<'a> }
 #[derive(Clone, Copy)]
@@ -193,6 +207,23 @@ impl Beliefs<'_> {
         }).map(|index| self.get(index).expect("belief index is in bounds"))
     }
 
+    /// The facts of one kind about one subject (first argument `a`). Native facts of one
+    /// subject are contiguous in key order, so only they are projected; owned
+    /// observations are filtered in their supplied order, duplicates included.
+    pub fn of_subject(&self, kind: FactKindId, a: u32) -> impl DoubleEndedIterator<Item = BeliefStatus> + '_ {
+        let (start, end) = match self.source {
+            BeliefProjection::Owned(beliefs) => (0, beliefs.len()),
+            BeliefProjection::Borrowed { beliefs, .. } => (
+                beliefs.partition_point(|held| (held.key.kind, held.key.a) < (kind, a)),
+                beliefs.partition_point(|held| (held.key.kind, held.key.a) <= (kind, a)),
+            ),
+        };
+        (start..end).filter(move |&index| match self.source {
+            BeliefProjection::Owned(beliefs) => beliefs[index].fact.kind == kind && beliefs[index].fact.a == a,
+            BeliefProjection::Borrowed { .. } => true,
+        }).map(|index| self.get(index).expect("belief index is in bounds"))
+    }
+
     #[inline]
     pub fn get(&self, index: usize) -> Option<BeliefStatus> {
         match self.source {
@@ -206,7 +237,7 @@ impl Beliefs<'_> {
                     // A printed book has no author among the people of the world: what was read in one was read with their own eyes.
                     Source::Book(item) => items[item.index()].author.map_or(BeliefSource::Observed, |author| BeliefSource::Guide { author, item }),
                 };
-                Some(BeliefStatus {retained_confidence:belief.confidence,evidence:belief.evidence.clone(), fact: belief.key.into(), value: belief.value, confidence:Permille::new(a2_base::fixed::mul_div(i64::from(belief.confidence.get()),i64::from(retrieval_share.get()),1000) as i32), source, learned: belief.learned, last_confirmed: belief.evidence.observed_at.unwrap_or(belief.learned), hops: belief.hops })
+                Some(BeliefStatus {retained_confidence:belief.confidence,evidence:belief.evidence.clone(), fact: belief.key.into(), value: belief.value, confidence:recalled(belief.confidence, retrieval_share), source, learned: belief.learned, last_confirmed: belief.evidence.observed_at.unwrap_or(belief.learned), hops: belief.hops })
             }
         }
     }
@@ -223,6 +254,28 @@ impl Beliefs<'_> {
             }
         }
         Err(low)
+    }
+
+    /// The beliefs whose kind and confidence (as `iter` would give it) `keep` accepts, in
+    /// `iter` order. The test reads the stored fact before it is projected, so a scan
+    /// that wants few of many beliefs projects only those.
+    pub fn matching<'s>(&'s self, keep: impl Fn(FactKindId, Permille) -> bool + 's) -> impl Iterator<Item = BeliefStatus> + 's {
+        let length = match self.source { BeliefProjection::Owned(beliefs) => beliefs.len(), BeliefProjection::Borrowed { beliefs, .. } => beliefs.len() };
+        (0..length).filter(move |&index| match self.source {
+            BeliefProjection::Owned(beliefs) => keep(beliefs[index].fact.kind, beliefs[index].confidence),
+            BeliefProjection::Borrowed { beliefs, retrieval_share, .. } => keep(beliefs[index].key.kind, recalled(beliefs[index].confidence, retrieval_share)),
+        }).map(|index| self.get(index).expect("belief index is in bounds"))
+    }
+
+    /// For each belief in `iter` order, its index for `get` and the outline of it a ranking
+    /// reads: the fact, its value, when it was learned and how surely it is recalled. Nothing
+    /// else is projected, so a reader that keeps a few of many projects only those.
+    pub fn outlines(&self) -> impl Iterator<Item = (usize, BeliefOutline)> + '_ {
+        let length = match self.source { BeliefProjection::Owned(beliefs) => beliefs.len(), BeliefProjection::Borrowed { beliefs, .. } => beliefs.len() };
+        (0..length).map(move |index| (index, match self.source {
+            BeliefProjection::Owned(beliefs) => { let held = &beliefs[index]; BeliefOutline { fact: held.fact.clone(), value: held.value, learned: held.learned, confidence: held.confidence } },
+            BeliefProjection::Borrowed { beliefs, retrieval_share, .. } => { let held = &beliefs[index]; BeliefOutline { fact: held.key.into(), value: held.value, learned: held.learned, confidence: recalled(held.confidence, retrieval_share) } },
+        }))
     }
 
     pub fn iter(&self) -> impl DoubleEndedIterator<Item = BeliefStatus> + ExactSizeIterator + '_ {
@@ -310,6 +363,12 @@ enum MemoryProjection<'a> {
     Borrowed { memories: &'a [crate::state::Memory], content: &'a Content, chronicle: &'a [ChronicleEvent] },
 }
 impl<'a> Memories<'a> {
+    /// The weight of each memory, in the order `iter` gives them. It reads no event, so a
+    /// reader that wants only how much the memories weigh does not visit the chronicle.
+    pub fn weights(self) -> impl Iterator<Item = i16> + 'a {
+        let (owned, borrowed) = match self.source { MemoryProjection::Owned(memories) => (memories, &[][..]), MemoryProjection::Borrowed { memories, .. } => (&[][..], memories) };
+        owned.iter().map(|memory| memory.weight).chain(borrowed.iter().map(|memory| memory.magnitude))
+    }
     pub fn iter(self) -> impl DoubleEndedIterator<Item = MemoryView<'a>> + ExactSizeIterator + 'a {
         let length = match self.source { MemoryProjection::Owned(memories) => memories.len(), MemoryProjection::Borrowed { memories, .. } => memories.len() };
         (0..length).map(move |index| match self.source {
@@ -497,3 +556,37 @@ impl std::fmt::Debug for Skills<'_> {
     fn fmt(&self,formatter:&mut std::fmt::Formatter<'_>)->std::fmt::Result {formatter.debug_list().entries(self.iter()).finish()}
 }
 
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::state::{Belief, FactKey, Source};
+
+    fn belief(kind: u16, a: u32, b: u32, confidence: i32) -> Belief {
+        Belief { origin: None, evidence: Default::default(), key: FactKey { kind: FactKindId(kind), a, b }, value: 1, confidence: Permille::new(confidence), source: Source::Observed, hops: 0, learned: SimTime::ZERO, contested: false }
+    }
+
+    #[test]
+    fn narrowed_belief_scans_answer_as_a_full_scan_would() {
+        let held = vec![belief(0, 1, 0, 900), belief(1, 1, 0, 900), belief(1, 1, 3, 400), belief(1, 2, 0, 900), belief(2, 1, 0, 900)];
+        // Half of what is held is recalled: 400 is remembered as 200 and falls below the bar.
+        let borrowed = Beliefs { source: BeliefProjection::Borrowed { beliefs: &held, items: &[], retrieval_share: Permille::new(500) } };
+        let statuses: Vec<_> = borrowed.iter().collect();
+        let owned = Beliefs { source: BeliefProjection::Owned(&statuses) };
+        let keep = |kind: FactKindId, confidence: Permille| kind == FactKindId(1) && confidence.get() >= 300;
+        for view in [borrowed, owned] {
+            let all: Vec<_> = view.iter().collect();
+            for (kind, a) in [(0, 1), (1, 1), (1, 2), (1, 3), (3, 0)] {
+                let expected: Vec<_> = all.iter().filter(|held| held.fact.kind == FactKindId(kind) && held.fact.a == a).cloned().collect();
+                assert_eq!(view.of_subject(FactKindId(kind), a).collect::<Vec<_>>(), expected);
+            }
+            let expected: Vec<_> = all.iter().filter(|held| keep(held.fact.kind, held.confidence)).cloned().collect();
+            assert_eq!(expected.len(), 2);
+            assert_eq!(view.matching(keep).collect::<Vec<_>>(), expected);
+            for (index, outline) in view.outlines() {
+                let held = view.get(index).unwrap();
+                assert_eq!(outline, BeliefOutline { fact: held.fact, value: held.value, learned: held.learned, confidence: held.confidence });
+            }
+        }
+    }
+}

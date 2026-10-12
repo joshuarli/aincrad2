@@ -5,6 +5,11 @@ use a2_protocol::BeliefStatus;
 
 #[derive(Clone,Copy,Default,Debug,PartialEq,Eq)]
 pub struct Name {pub weight:u32,pub standing:i32}
+/// `name` as a viewer holds it: only their deed facts about `person` are read.
+pub fn held(content:&Content,person:PlayerId,beliefs:&crate::view::Beliefs<'_>)->Name {
+    let Some(kind)=content.runtime.fact(FactName::Deed) else{return Name::default();};
+    name(content,person,beliefs.of_subject(kind,person.0))
+}
 /// Counts repeated deeds at held confidence. A feared name is still a loud name.
 pub fn name(content:&Content,person:PlayerId,beliefs:impl IntoIterator<Item=BeliefStatus>)->Name {
     let Some(kind)=content.runtime.fact(FactName::Deed) else{return Name::default();};

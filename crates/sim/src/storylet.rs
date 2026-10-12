@@ -62,11 +62,9 @@ fn shortfall(view: &AgentView<'_>, content: &Content) -> Option<(ItemKindId, u16
 }
 
 fn valuable_facts(view: &AgentView<'_>, content: &Content) -> Vec<BeliefStatus> {
-    let mut facts: Vec<_> = view.knowledge(content).filter(|belief| {
-        let kind = &content.facts[belief.fact.kind.index()];
-        kind.price > 0 && belief.confidence.get() >= content.tuning.assumption_confidence
-    }).collect();
-    facts.sort_by_key(|belief| (std::cmp::Reverse(content.facts[belief.fact.kind.index()].news),
+    let mut facts: Vec<_> = view.knowledge_where(content, |kind, confidence| content.facts[kind.index()].price > 0 && confidence.get() >= content.tuning.assumption_confidence).collect();
+    // Keys are worked out once and the facts moved once: the order is a stable sort's.
+    facts.sort_by_cached_key(|belief| (std::cmp::Reverse(content.facts[belief.fact.kind.index()].news),
         belief.fact.kind, belief.fact.a, belief.fact.b));
     facts
 }
@@ -100,8 +98,8 @@ fn predicate(view: &AgentView<'_>, content: &Content, name: Predicate, subject: 
         Predicate::NeedsParty => planned_group_work(view, content) && view.me.raid.is_none() && view.me.party.as_ref().is_none_or(|party|
             party.leader == view.me.id && !party.suspended && party.members.len() < 6),
         Predicate::HasMaterials => view.me.inventory.iter().any(|entry| entry.qty > 0 && content.items[entry.kind.index()].kind == ItemKind::Material) || stock_spare(view, content).iter().any(|spare| *spare > 0),
-        Predicate::KnowsValuableFact => view.knowledge(content).any(|belief| content.facts[belief.fact.kind.index()].price > 0
-            && belief.confidence.get() >= content.tuning.assumption_confidence),
+        Predicate::KnowsValuableFact => view.knowledge_where(content, |kind, confidence| content.facts[kind.index()].price > 0
+            && confidence.get() >= content.tuning.assumption_confidence).next().is_some(),
         Predicate::KnowsBoss => known_boss(view, content).is_some(),
         Predicate::CanRecruitRaid => known_boss(view, content).is_some_and(|boss| crate::agent::can_announce_raid(&crate::agent::Deliberation::counted(view, content,diagnostics), content, boss))
             && occupation(view, content, view.me.id, CareerName::Frontliner),
@@ -252,24 +250,52 @@ fn already_offered(view: &AgentView<'_>, to: PlayerId, proposal: &Proposal) -> b
 #[derive(Default)]
 struct OfferFacts {
     shared: Vec<BeliefStatus>,
-    valuable: Vec<BeliefStatus>,
+    /// What is for sale to a buyer who is not a frontliner, worked out at the first such buyer.
+    valuable: OnceCell<Vec<BeliefStatus>>,
+    /// The boss room and held route sold whole to a frontliner, worked out at the first
+    /// such buyer: it is the same for every buyer.
+    navigation: OnceCell<Option<Vec<FactRef>>>,
 }
 
 impl OfferFacts {
     fn for_storylet(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef) -> Self {
         match storylet.offer {
-            Some(OfferKind::ShareFacts) if content.tuning.gossip_facts>0 => {
-                let mut shared: Vec<_> = view.knowledge(content).filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence
-                    && content.facts[belief.fact.kind.index()].news.get() > 0).collect();
-                let context=crate::topics::TopicContext::from_agent_view(view);let scorer=crate::topics::TopicScorer::new(content,&context);
-                shared.sort_by_cached_key(|belief| (std::cmp::Reverse(scorer.score(&belief.fact,belief.value,belief.learned)), belief.fact.kind, belief.fact.a, belief.fact.b));
-                shared.truncate(usize::from(content.tuning.gossip_facts));
-                Self { shared, valuable: Vec::new() }
-            }
-            Some(OfferKind::SellFact) => Self { shared: Vec::new(), valuable: valuable_facts(view, content) },
+            Some(OfferKind::ShareFacts) if content.tuning.gossip_facts>0 => Self { shared: news_to_share(view, content), ..Self::default() },
+            // What is for sale is worked out when a buyer is first cast.
             _ => Self::default(),
         }
     }
+}
+
+/// The `gossip-facts` best items of news the person knows, best first: by topic score, then
+/// kind, subject and argument, and between equal keys in the order the person knows them
+/// (what a stable sort of everything they know would leave first). Only the few kept are
+/// held while the rest stream past, since a long memory would otherwise be copied and
+/// sorted whole for the handful a tale carries.
+fn news_to_share(view: &AgentView<'_>, content: &Content) -> Vec<BeliefStatus> {
+    // Where a kept item comes from: a fact the map shows, or a belief projected only if it is kept.
+    enum Known { Map(BeliefStatus), Belief(usize) }
+    let limit = usize::from(content.tuning.gossip_facts);
+    let context = crate::topics::TopicContext::from_agent_view(view); let scorer = crate::topics::TopicScorer::new(content, &context);
+    let worth_telling = |kind: FactKindId, confidence: a2_base::Permille| confidence.get() >= content.tuning.assumption_confidence && content.facts[kind.index()].news.get() > 0;
+    let mut best: Vec<((std::cmp::Reverse<i64>, FactKindId, u32, u32, usize), Known)> = Vec::with_capacity(limit + 1);
+    let mut offer = |key: (std::cmp::Reverse<i64>, FactKindId, u32, u32, usize), known: &dyn Fn() -> Known| {
+        if best.len() == limit && best.last().is_some_and(|(last, _)| key > *last) { return; }
+        let at = best.partition_point(|(held, _)| *held < key);
+        best.insert(at, (key, known()));
+        best.truncate(limit);
+    };
+    // The order is what `knowledge` gives: the map first, then beliefs.
+    let mut order = 0;
+    for seen in view.map_facts(content).filter(|seen| worth_telling(seen.fact.kind, seen.confidence)) {
+        offer((std::cmp::Reverse(scorer.score(&seen.fact, seen.value, seen.learned)), seen.fact.kind, seen.fact.a, seen.fact.b, order), &|| Known::Map(seen.clone()));
+        order += 1;
+    }
+    for (index, held) in view.beliefs.outlines().filter(|(_, held)| worth_telling(held.fact.kind, held.confidence)) {
+        offer((std::cmp::Reverse(scorer.score(&held.fact, held.value, held.learned)), held.fact.kind, held.fact.a, held.fact.b, order), &|| Known::Belief(index));
+        order += 1;
+    }
+    best.into_iter().map(|(_, known)| match known { Known::Map(seen) => seen, Known::Belief(index) => view.beliefs.get(index).expect("belief index is in bounds") }).collect()
 }
 
 fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: &[PlayerId], facts: &OfferFacts) -> Option<Act> {
@@ -301,13 +327,13 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
         OfferKind::Friend => Proposal::Friend,
         OfferKind::SellFact => {
             if occupation(view,content,to,CareerName::Frontliner) {
-                let facts=crate::agent::boss_navigation_facts_view(view,content)?;
+                let facts=facts.navigation.get_or_init(||crate::agent::boss_navigation_facts_view(view,content)).clone()?;
                 let base=facts.iter().try_fold(0u32,|sum,fact|sum.checked_add(u32::from(content.facts[fact.kind.index()].price))).expect("bounded navigation quote fits");
                 let amount=price(base,storylet.price_multiplier);if amount==0 {return None;}
                 Proposal::Exchange {give:Bundle {goods:facts.into_iter().map(|fact|Good::Fact {fact}).collect()},want:Bundle {goods:vec![Good::Col {amount}]},at:view.me.location,window}
             } else {
                 // Other counterparts retain the generic, single-claim marketplace.
-                let fact = facts.valuable.iter().find(|belief| !view.commitments.iter().any(|commitment| {
+                let fact = facts.valuable.get_or_init(|| valuable_facts(view, content)).iter().find(|belief| !view.commitments.iter().any(|commitment| {
                     commitment.proposer == view.me.id && commitment.recipient == to && commitment.state == CommitmentState::Kept
                         && matches!(&commitment.proposal, Proposal::Exchange { give, .. } if give.goods.iter().any(|good| matches!(good, Good::Fact { fact } if *fact == belief.fact)))
                 }))?;
@@ -431,6 +457,7 @@ fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, story
     let index = CandidateIndex::new(view, content);
     // Every storylet's considerations are read from the same observation.
     let considered = crate::agent::Deliberation::counted(view, content,diagnostics);
+    let offer_facts: [OnceCell<OfferFacts>; 3] = std::array::from_fn(|_| OnceCell::new());
     for storylet in storylets.filter(|storylet| !content.is_retired(storylet.id)) {
         let runtime = content.runtime.storylet(storylet.id);
         if !runtime.requires.iter().all(|&name| predicate(view, content, name, view.me.id, &index,diagnostics)) { continue; }
@@ -461,8 +488,10 @@ fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, story
         // An offer matched here names its presentation; the world puts it into words when it is shown.
         let description = storylet.present.as_str();
         let mut expansion = OfferExpansion { matches: Vec::new(), count: 0, claimed, description, available };
-        let facts = OfferFacts::for_storylet(view, content, storylet);
-        expand(view, content, storylet, &mut vec![view.me.id], &mut expansion, &facts, &roles);
+        // Every storylet of one offer kind reads the same facts from the same view.
+        let slot = match storylet.offer { Some(OfferKind::ShareFacts) => 0, Some(OfferKind::SellFact) => 1, _ => 2 };
+        let facts = offer_facts[slot].get_or_init(|| OfferFacts::for_storylet(view, content, storylet));
+        expand(view, content, storylet, &mut vec![view.me.id], &mut expansion, facts, &roles);
         result.extend(expansion.matches);
     }
     result.sort_by(|left, right| left.storylet.cmp(&right.storylet)

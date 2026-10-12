@@ -327,7 +327,7 @@ fn keys(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
 /// The chests this person believes are still to be opened.
 fn known_chests<'a>(view:&'a AgentView<'_>,content:&'a Content)->impl Iterator<Item=&'a a2_content::ChestDef>+'a {
     let kind=fact_kind(content,FactName::ChestUnopened).filter(|_|!content.chests.is_empty());
-    view.beliefs.iter().filter(move |held|kind.is_some()&&Some(held.fact.kind)==kind&&held.value==1&&held.confidence.get()>=content.tuning.assumption_confidence).filter_map(|held|content.chests.get(held.fact.a as usize))
+    kind.into_iter().flat_map(move |kind|view.beliefs.of_kind(kind)).filter(move |held|held.value==1&&held.confidence.get()>=content.tuning.assumption_confidence).filter_map(|held|content.chests.get(held.fact.a as usize))
 }
 /// A chest known of and within the person's skill is walked to and opened.
 fn chests(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
@@ -346,8 +346,10 @@ fn chests(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
 /// of its craft who is here: for nothing to a friend, for the going fee to anyone else.
 fn teach(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     if view.me.making.recipes.is_empty()||!content.locations[view.me.location.index()].safe {return;}
-    let rare=|recipe:&RecipeId|content.book_of(*recipe).is_none_or(|book|book.price.is_none());
-    if !view.me.making.recipes.iter().any(rare) {return;}
+    // The recipes no shop's book teaches, each with the proficiency its book asks, looked up
+    // once for every pupil here.
+    let lessons:Vec<(RecipeId,u16)>=view.me.making.recipes.iter().filter_map(|&recipe|{let book=content.book_of(recipe);book.is_none_or(|book|book.price.is_none()).then(||(recipe,book.map_or(0,|book|book.min_proficiency)))}).collect();
+    if lessons.is_empty() {return;}
     let taught=|pupil:PlayerId,recipe:RecipeId|view.commitments.iter().any(|commitment|commitment.recipient==pupil&&matches!(commitment.proposal,Proposal::Lesson {recipe:known,..} if known==recipe));
     // Someone whose own offer of a lesson is waiting on an answer is answered, not offered one in the same breath:
     // two who could each teach the other would otherwise wake each other with offers for as long as both refused.
@@ -359,7 +361,7 @@ fn teach(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     // their wait, each offer woke them both and each refusal was answered with the next recipe.
     let refused_a_lesson=|player:PlayerId|view.commitments.iter().any(|commitment|commitment.recipient==player&&commitment.state==CommitmentState::Refused&&matches!(commitment.proposal,Proposal::Lesson {..}));
     for pupil in view.here.players.iter().map(|player|player.player).filter(|player|*player!=view.me.id&&!refused_me(view,*player)&&!refused_a_lesson(*player)&&!offering(*player)) {
-        let Some(&recipe)=view.me.making.recipes.iter().filter(|recipe|rare(recipe)).find(|recipe|{let floor=content.book_of(**recipe).map_or(0,|book|book.min_proficiency);practises(view,content,pupil,content.recipes[recipe.index()].craft,floor)&&!taught(pupil,**recipe)}) else {continue;};
+        let Some(&(recipe,_))=lessons.iter().find(|&&(recipe,floor)|practises(view,content,pupil,content.recipes[recipe.index()].craft,floor)&&!taught(pupil,recipe)) else {continue;};
         let fee=if friend(view,pupil) {0} else {u32::from(content.materials_rules.lesson_fee)};
         let proposal=Proposal::Lesson {recipe,fee,at:view.me.location,window:Window {start:now(view),end:now(view).plus_minutes(u32::from(content.materials_rules.lesson_minutes))}};
         if can_propose(view,content,pupil,&proposal) {offered.push(Candidate {score:content.agent_scoring.teach_recipe_priority,acts:vec![Act::Propose {to:pupil,proposal,via:None}],action:None});return;}
@@ -594,7 +596,7 @@ mod tests {
         smith(&mut scene,me,0);calling(&mut scene,me,1);
         scene.mark_task(me,scene.content.errand_quest(ErrandId(0)),true);
         let seen=scene.observation(me);let view=AgentView::from_observation(&seen);
-        let keep=crate::agent::life::means(&view,&scene.content).keep;assert_eq!(keep,48);
+        let keep=crate::agent::life::means(&Deliberation::new(&view,&scene.content),&scene.content).keep;assert_eq!(keep,48);
         scene.observers[me.index()].me.col=240+keep-1;
         assert!(offered(&scene,me).iter().all(|offer|!offer.acts.iter().any(|act|matches!(act,Act::Buy {item:PRIMER,..}))),"learning the trade does not spend the configured living reserve");
         scene.observers[me.index()].me.col=240+keep;
@@ -608,7 +610,7 @@ mod tests {
         let mut scene=with_living_reserve(trading_scene());let me=PlayerId(0);
         smith(&mut scene,me,0);calling(&mut scene,me,1);scene.learn_recipe(me,BLADE);
         let seen=scene.observation(me);let view=AgentView::from_observation(&seen);
-        let keep=crate::agent::life::means(&view,&scene.content).keep;
+        let keep=crate::agent::life::means(&Deliberation::new(&view,&scene.content),&scene.content).keep;
         let price=seen.here.life.market.as_ref().unwrap().buy[Stock::Metal.index()];
         scene.observers[me.index()].me.col=keep+price*2-1;
         assert!(offered(&scene,me).iter().all(|offer|!offer.acts.iter().any(|act|matches!(act,Act::BuyStock {..}))),"the half-share cannot buy one bar until spare covers two");

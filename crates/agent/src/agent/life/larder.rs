@@ -36,7 +36,7 @@ impl Serving {
 }
 
 /// Everything `wanted` in the pantry, on the shelves here and at the counters being kept here.
-fn servings(view: &AgentView<'_>, content: &Content, fare: &FareDef, wanted: &dyn Fn(ItemKindId) -> bool) -> Vec<Serving> {
+fn servings(view: &Deliberation, content: &Content, fare: &FareDef, wanted: &dyn Fn(ItemKindId) -> bool) -> Vec<Serving> {
     let held = view.me.larder.pantry.iter().filter(|held| wanted(held.kind)).map(|held| Serving { kind: held.kind, grade: held.grade, price: 0, vendor: None, keeper: None, qty: held.qty });
     let sold = view.here.vendors.iter().flat_map(|vendor| vendor.stock.iter().filter(|stock| wanted(stock.kind))
         .map(|stock| Serving { kind: stock.kind, grade: sold_grade(content, fare, view.here.location, stock.kind), price: stock.buy_price, vendor: Some(vendor.vendor), keeper: None, qty: u16::MAX }));
@@ -66,8 +66,7 @@ pub(in crate::agent) fn left_house(view: &AgentView<'_>, keeper: PlayerId) -> bo
 /// Whether the person will not eat at `keeper`'s counter: they left it after a bad meal, or what
 /// they have heard of the keeper adds up to an ill name.
 fn shunned(view: &AgentView<'_>, content: &Content, keeper: PlayerId) -> bool {
-    left_house(view, keeper) || content.runtime.fact(a2_content::runtime::FactName::Deed)
-        .is_some_and(|deed| a2_model::renown::name(content, keeper, view.beliefs.of_kind(deed)).standing < 0)
+    left_house(view, keeper) || a2_model::renown::held(content, keeper, &view.beliefs).standing < 0
 }
 /// Whether the person is `keeper`'s regular: served there the pack's count of times and not
 /// gone from it after a meal there made them ill.
@@ -169,7 +168,7 @@ fn want_a_meal(view: &AgentView<'_>, content: &Content, fare: &FareDef) -> (u32,
 /// `spare` covers; someone with nothing in them eats the cheapest all they have `free` will
 /// buy. With no dish to be had, someone hungry eats something raw that carries no risk. Nothing
 /// the person holds to harm is eaten, raw or cooked.
-fn meal(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, spare: u32, cooking: bool) -> Option<Serving> {
+fn meal(view: &Deliberation, content: &Content, fare: &FareDef, free: u32, spare: u32, cooking: bool) -> Option<Serving> {
     let held = view.me.conditions.iter().find(|held| content.conditions[held.kind.index()].slot == Some(ConditionSlot::Meal));
     let (left, worn, top_up) = want_a_meal(view, content, fare);
     if !worn && !top_up { return None; }
@@ -195,7 +194,7 @@ fn meal(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, spar
 /// `alms-wait`, they are not yet hungry, and they would be fed there: they are hard up, or the
 /// day is cold (its weather is one of the garden rules' frosts), when a kitchen feeds whoever
 /// comes in. They hold off buying or cooking a meal and are fed there for nothing.
-fn waits_for_alms(view: &AgentView<'_>, content: &Content, fare: &FareDef) -> bool {
+fn waits_for_alms(view: &Deliberation, content: &Content, fare: &FareDef) -> bool {
     let meal = u32::from(content.guilds.mess_minute);
     !view.here.life.soup_kitchens.is_empty() && !holds(view, fare.floor) && view.time.minute_of_day < meal
         && meal - view.time.minute_of_day <= u32::from(content.patronage.alms_wait)
@@ -279,7 +278,7 @@ fn pack_rations(view: &AgentView<'_>, content: &Content, fare: &FareDef, spare: 
 /// the morning the regular and the ambitious. Only those with the habit pay more than
 /// they think a cup is worth: the regular whatever is `spare`, and whoever is in want of
 /// one whatever they have `free`.
-fn cup(view: &AgentView<'_>, content: &Content, fare: &FareDef, free: u32, spare: u32) -> Option<Serving> {
+fn cup(view: &Deliberation, content: &Content, fare: &FareDef, free: u32, spare: u32) -> Option<Serving> {
     let held = in_slot(view, content, ConditionSlot::Stimulant);
     if held == Some(fare.alert) || held == Some(fare.jittery) { return None; }
     let wanting = held == Some(content.habits[fare.caffeine.index()].without);

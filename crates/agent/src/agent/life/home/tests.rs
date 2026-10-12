@@ -68,7 +68,7 @@ fn a_bed_away_from_home_is_the_best_the_purse_can_keep_up() {
     let mut content=content();
     let mut actor=townsperson(&content,5);
     actor.here.life.housing.beds[1].fee=10;
-    let chosen=|actor:&Observation,content:&mut Content|lodging(&subjective(actor,content),content);
+    let chosen=|actor:&Observation,content:&mut Content|{let seen=subjective(actor,content);lodging(&Deliberation::new(&seen,content),content)};
     assert_eq!(chosen(&actor,&mut content),Lodging::Rough,"no bunk for someone who cannot pay for one");
     actor.me.col=10;
     assert_eq!(chosen(&actor,&mut content),Lodging::Bunk);
@@ -191,7 +191,7 @@ fn shopper(content:&Content,col:u32)->Observation {
 #[test]
 fn food_comes_before_a_bed_and_nobody_takes_a_door_they_would_sleep_worse_behind_unless_they_are_hard_up() {
     let mut content=shaped();
-    let chosen=|actor:&Observation,content:&mut Content|lodging(&subjective(actor,content),content);
+    let chosen=|actor:&Observation,content:&mut Content|{let seen=subjective(actor,content);lodging(&Deliberation::new(&seen,content),content)};
     // A bunk is ten and a day's bread eight.
     let unpaid=|col:u32|{let mut actor=shopper(&content,col);actor.here.life.housing.beds[1].fee=10;actor};
     assert_eq!((chosen(&unpaid(17),&mut content.clone()),chosen(&unpaid(18),&mut content.clone())),(Lodging::Rough,Lodging::Bunk),"a bunk that would leave nothing to eat on is not taken");
@@ -456,9 +456,9 @@ fn economy_private_room_keeps_the_days_meals_affordable() {
     let mut actor=townsperson(&content,30);
     actor.here.life.housing.beds[1].fee=10;
     actor.here.vendors=vec![a2_protocol::VendorStatus {vendor:VendorId(0),stock:vec![a2_protocol::VendorStock {kind:bread,buy_price:3,sell_price:1}],buyback:Vec::new(),services:Vec::new()}];
-    assert_eq!(lodging(&subjective(&actor,&mut content),&content),Lodging::Bunk,"a private room must not spend the six col left for today's meals");
+    assert_eq!({let seen=subjective(&actor,&mut content);lodging(&Deliberation::new(&seen,&content),&content)},Lodging::Bunk,"a private room must not spend the six col left for today's meals");
     actor.me.col=36;
-    assert_eq!(lodging(&subjective(&actor,&mut content),&content),Lodging::Room);
+    assert_eq!({let seen=subjective(&actor,&mut content);lodging(&Deliberation::new(&seen,&content),&content)},Lodging::Room);
 }
 
 #[test]

@@ -130,12 +130,17 @@ pub struct Deliberation<'a, 'v> {
     hunting_zone: [OnceCell<Option<LocationId>>; 2],
     /// By whether the town must hold tavern sessions.
     safe_town: [OnceCell<Option<LocationId>>; 2],
+    /// What the purse allows, asked by most of daily life.
+    means: OnceCell<life::Means>,
+    /// The person's own stats already reckoned, by stat and base. A deliberation asks few,
+    /// so they are kept in place; past that bound a stat is simply reckoned again.
+    stats: std::cell::RefCell<a2_base::FixedVec<(a2_content::stats::Stat, i32, i32), 16>>,
 }
 
 impl<'a, 'v> Deliberation<'a, 'v> {
     pub(crate) fn new(observation: &'a AgentView<'v>, content: &'a Content) -> Self {
         Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), diagnostic_boss:OnceCell::new(), content, routes: OnceCell::new(), known: OnceCell::new(), dangers: OnceCell::new(), risks: OnceCell::new(),
-            frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()], safe_town: [OnceCell::new(), OnceCell::new()] }
+            frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()], safe_town: [OnceCell::new(), OnceCell::new()], means: OnceCell::new(), stats: std::cell::RefCell::new(a2_base::FixedVec::new()) }
     }
     pub fn counted(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>)->Self {let mut view=Self::new(observation,content);view.diagnostics=diagnostics;view}
     #[inline]
@@ -152,6 +157,15 @@ impl<'a, 'v> Deliberation<'a, 'v> {
     fn shortest_routes(&self, content: &Content) -> &[Option<(u32, LocationId)>] { self.same_pack(content); self.routes.get_or_init(|| shortest_routes(self.observation, content)) }
     fn known_locations(&self, content: &Content) -> &[bool] { self.same_pack(content); self.known.get_or_init(|| known_locations_table(self.observation, content)) }
     fn zone_dangers(&self, content: &Content) -> &[Option<i32>] { self.same_pack(content); self.dangers.get_or_init(|| zone_dangers_table(self.observation, content)) }
+    /// `AgentView::stat`, reckoned once for each stat and base: the sheet, conditions and
+    /// strain it reads are the deliberation's own and do not change while it lasts.
+    pub(crate) fn stat(&self, content: &Content, stat: a2_content::stats::Stat, base: i32) -> i32 {
+        self.same_pack(content);
+        if let Some(&(_, _, value)) = self.stats.borrow().iter().find(|(held, at, _)| *held == stat && *at == base) { return value; }
+        let value = self.observation.stat(content, stat, base);
+        let _ = self.stats.borrow_mut().try_push((stat, base, value));
+        value
+    }
     fn risks(&self, content: &Content) -> &[OnceCell<i32>] { self.same_pack(content); self.risks.get_or_init(|| vec![OnceCell::new(); content.locations.len()]) }
 }
 
@@ -161,7 +175,7 @@ impl<'v> std::ops::Deref for Deliberation<'_, 'v> {
 }
 
 fn assumptions_valid(view: &AgentView<'_>, intention: &IntentionStatus) -> bool {
-    intention.assumptions.iter().all(|a| view.beliefs.iter().any(|b| b.fact == a.fact && b.value == a.value && b.confidence >= a.confidence_min))
+    intention.assumptions.iter().all(|a| view.beliefs.of_subject(a.fact.kind, a.fact.a).any(|b| b.fact == a.fact && b.value == a.value && b.confidence >= a.confidence_min))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]

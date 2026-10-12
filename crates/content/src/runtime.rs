@@ -724,6 +724,20 @@ pub struct RuntimeRefs {
     book_recipe_ids: Option<Vec<RecipeId>>,
     /// The first dish definition of each item, by item, so that asking whether something is a dish costs one step.
     dish_positions: Option<Vec<Option<u16>>>,
+    /// The first book teaching each recipe, by recipe, and the first book of each item
+    /// kind, by item, as resolved against `book_table_books` books. Retired books count:
+    /// the tables answer what a scan of every book would.
+    book_teaching: Option<Vec<Option<u16>>>,
+    book_items: Option<Vec<Option<u16>>>,
+    book_table_books: usize,
+    /// The food group each item kind counts as when a recipe asks for any of one, by item,
+    /// as resolved against `food_table` ingredient and fish rows.
+    food_groups: Option<Vec<Option<crate::FoodGroup>>>,
+    food_table: (usize, usize),
+    /// The first recipe that tempers a weapon to each plus, by plus, as resolved against
+    /// `tempering_recipes` recipes.
+    temperings: Option<Vec<Option<u16>>>,
+    tempering_recipes: usize,
     /// The cooking recipes that make a plain meal eaten at the sitting it was cooked for, in source
     /// order: what the price of cooking one's own meal is the cheapest of. Static pack facts, so
     /// worked out once instead of at every deliberation.
@@ -764,6 +778,7 @@ impl Default for RuntimeRefs {
         trait_steadiness: Vec::new(), condition_steadiness: Vec::new(),
         remedy_positions: None, remedy_recipe_ids: None,
         recipes_by_skill: None, book_recipe_ids: None, dish_positions: None, plain_cooking_recipes: None,
+        book_teaching: None, book_items: None, book_table_books: 0, food_groups: None, food_table: (0, 0), temperings: None, tempering_recipes: 0,
         memory_ids: [None; MemoryName::ALL.len()], memory_names: Vec::new(),
         drift_ids: [None; DriftName::ALL.len()],
         rel_rule_ids: [None; RelRuleName::ALL.len()],
@@ -804,6 +819,8 @@ impl RuntimeRefs {
         }
         if let Some(ids)=&self.book_recipe_ids {bytes += backing(ids.capacity(), core::mem::size_of::<RecipeId>());}
         if let Some(positions)=&self.dish_positions {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
+        for positions in [&self.book_teaching, &self.book_items, &self.temperings].into_iter().flatten() {bytes += backing(positions.capacity(), core::mem::size_of::<Option<u16>>());}
+        if let Some(groups)=&self.food_groups {bytes += backing(groups.capacity(), core::mem::size_of::<Option<crate::FoodGroup>>());}
         if let Some(ids)=&self.plain_cooking_recipes {bytes += backing(ids.capacity(), core::mem::size_of::<RecipeId>());}
         for values in &self.abandons { bytes += backing(values.capacity(), core::mem::size_of::<Condition>()); }
         for values in &self.steps { bytes += backing(values.capacity(), core::mem::size_of::<RuntimeStep>()); }
@@ -857,6 +874,33 @@ impl RuntimeRefs {
     /// How many items the dish table was resolved against.
     #[inline]
     pub fn dish_table_len(&self) -> Option<usize> { self.dish_positions.as_ref().map(Vec::len) }
+    /// Where the first book teaching `recipe` stands, if the book tables were resolved
+    /// against `books` books and reach the recipe: `None` when they cannot say.
+    #[inline]
+    pub fn book_teaching(&self, recipe: RecipeId, books: usize) -> Option<Option<usize>> {
+        if self.book_table_books != books { return None; }
+        self.book_teaching.as_ref()?.get(recipe.index()).map(|at| at.map(usize::from))
+    }
+    /// Where the first book of an item kind stands, as `book_teaching` answers.
+    #[inline]
+    pub fn book_of_item(&self, item: ItemKindId, books: usize) -> Option<Option<usize>> {
+        if self.book_table_books != books { return None; }
+        self.book_items.as_ref()?.get(item.index()).map(|at| at.map(usize::from))
+    }
+    /// The food group of an item kind, if the table was resolved against `ingredients`
+    /// ingredient rows and `fish` fish rows and reaches the item: `None` when it cannot say.
+    #[inline]
+    pub fn food_group_of(&self, item: ItemKindId, ingredients: usize, fish: usize) -> Option<Option<crate::FoodGroup>> {
+        if self.food_table != (ingredients, fish) { return None; }
+        self.food_groups.as_ref()?.get(item.index()).copied()
+    }
+    /// Where the first recipe tempering to `plus` stands, if the table was resolved against
+    /// `recipes` recipes: `None` when it cannot say.
+    #[inline]
+    pub fn tempering_at(&self, plus: u8, recipes: usize) -> Option<Option<usize>> {
+        if self.tempering_recipes != recipes { return None; }
+        self.temperings.as_ref().map(|at| at[usize::from(plus)].map(usize::from))
+    }
     pub fn memory(&self, name: MemoryName) -> Option<MemoryKindId> { self.memory_ids[name as usize] }
     pub fn memory_name(&self, id: MemoryKindId) -> Option<MemoryName> { self.memory_names.get(id.index()).copied().flatten() }
     pub fn drift(&self, name: DriftName) -> Option<DriftRuleId> { self.drift_ids[name as usize] }
@@ -943,6 +987,22 @@ impl Content {
             if slot.is_none() {*slot=Some(u16::try_from(index).map_err(|_|"dish position exceeds its item ID width".to_owned())?);}
         }
         runtime.dish_positions=Some(dish_positions);
+        let (mut book_teaching,mut book_items)=(vec![None;self.recipes.len()],vec![None;self.items.len()]);
+        for (index,book) in self.books.iter().enumerate() {
+            let at=u16::try_from(index).map_err(|_|"book position exceeds its table width".to_owned())?;
+            for recipe in &book.teaches {if let Some(slot)=book_teaching.get_mut(recipe.index())&&slot.is_none() {*slot=Some(at);}}
+            if let Some(slot)=book_items.get_mut(book.item.index())&&slot.is_none() {*slot=Some(at);}
+        }
+        (runtime.book_teaching,runtime.book_items,runtime.book_table_books)=(Some(book_teaching),Some(book_items),self.books.len());
+        let mut food_groups=vec![None;self.items.len()];
+        for ingredient in &self.ingredients {if let Some(slot)=food_groups.get_mut(ingredient.item.index())&&slot.is_none() {*slot=Some(ingredient.group);}}
+        for fish in &self.fish {if let Some(slot)=food_groups.get_mut(fish.item.index())&&slot.is_none() {*slot=Some(crate::FoodGroup::Fish);}}
+        (runtime.food_groups,runtime.food_table)=(Some(food_groups),(self.ingredients.len(),self.fish.len()));
+        let mut temperings=vec![None;usize::from(u8::MAX)+1];
+        for (index,recipe) in self.recipes.iter().enumerate() {
+            if let crate::Made::Tempering {plus,..}=recipe.makes&&temperings[usize::from(plus)].is_none() {temperings[usize::from(plus)]=Some(u16::try_from(index).map_err(|_|"recipe position exceeds its id width".to_owned())?);}
+        }
+        (runtime.temperings,runtime.tempering_recipes)=(Some(temperings),self.recipes.len());
         macro_rules! resolve {
             ($field:ident, $kind:ident, $ids:ident $(, $names:ident)?) => {{
                 $(runtime.$names.resize(self.$field.len(), None);)?
@@ -1252,6 +1312,45 @@ mod tests {
         content.books.push(crate::BookDef {item:ItemKindId(2),craft:Some(SkillId(0)),teaches:vec![RecipeId(1),RecipeId(3)],facts:vec!["A remembered fact.".into()],min_proficiency:0,from:crate::Origin::Shop(None),copies:None,price:None});
         content.retired.push(crate::RetiredId::Item(ItemKindId(4)));
         content
+    }
+
+    #[test]
+    fn resolved_lookups_answer_as_a_scan_does_and_an_edited_pack_is_read_the_long_way() {
+        let mut content=book_lookup_content();
+        content.recipes[2].makes=crate::Made::Tempering {plus:1,success:a2_base::Permille::ONE};content.recipes[4].makes=crate::Made::Tempering {plus:1,success:a2_base::Permille::ONE};
+        content.ingredients.push(crate::IngredientDef {item:ItemKindId(1),group:crate::FoodGroup::Greens,from:crate::Origin::Shop(None)});
+        content.ingredients.push(crate::IngredientDef {item:ItemKindId(1),group:crate::FoodGroup::Fowl,from:crate::Origin::Shop(None)});
+        content.fish.push(crate::FishDef {item:ItemKindId(1),named:false,strength:None,lore:None});
+        content.fish.push(crate::FishDef {item:ItemKindId(3),named:false,strength:None,lore:None});
+        let scans=|content:&Content| {
+            let books:Vec<_>=(0..8).chain([65_000]).map(|raw|content.books.iter().position(|book|book.teaches.contains(&RecipeId(raw)))).collect();
+            let items:Vec<_>=(0..7).map(|raw|(content.books.iter().position(|book|book.item==ItemKindId(raw)),
+                content.ingredients.iter().find(|row|row.item==ItemKindId(raw)).map(|row|row.group).or_else(||content.fish.iter().any(|row|row.item==ItemKindId(raw)).then_some(crate::FoodGroup::Fish)))).collect();
+            let temperings:Vec<_>=(0..=u8::MAX).map(|plus|content.recipes.iter().position(|recipe|matches!(recipe.makes,crate::Made::Tempering {plus:to,..} if to==plus))).collect();
+            (books,items,temperings)
+        };
+        let lookups=|content:&Content| {
+            let position=|book:Option<&crate::BookDef>|book.map(|book|content.books.iter().position(|held|std::ptr::eq(held,book)).unwrap());
+            let books:Vec<_>=(0..8).chain([65_000]).map(|raw|position(content.book_of(RecipeId(raw)))).collect();
+            let items:Vec<_>=(0..7).map(|raw|(position(content.book(ItemKindId(raw))),content.food_group(ItemKindId(raw)))).collect();
+            let temperings:Vec<_>=(0..=u8::MAX).map(|plus|content.tempering(plus).map(|recipe|recipe.id.index())).collect();
+            (books,items,temperings)
+        };
+        assert_eq!(lookups(&content),scans(&content),"an unresolved pack is scanned");
+        content.resolve_runtime().unwrap();
+        assert!(content.runtime.tempering_at(1,content.recipes.len()).is_some()&&content.runtime.book_teaching(RecipeId(3),content.books.len()).is_some());
+        assert_eq!(lookups(&content),scans(&content),"the tables keep the first match, retired or not");
+        // Rows added since the tables were made are found by reading the pack.
+        content.books.push(crate::BookDef {item:ItemKindId(6),craft:None,teaches:vec![RecipeId(5)],facts:Vec::new(),min_proficiency:0,from:crate::Origin::Shop(None),copies:None,price:None});
+        content.ingredients.push(crate::IngredientDef {item:ItemKindId(6),group:crate::FoodGroup::Grain,from:crate::Origin::Shop(None)});
+        // So is a row whose edit undid what the table found in it.
+        content.recipes[2].makes=crate::Made::Item(ItemKindId(0));
+        assert_eq!(lookups(&content),scans(&content),"an edited pack is read the long way");
+        // A row edited in place into a new answer needs the rebuild every runtime table needs.
+        content.recipes[5].makes=crate::Made::Tempering {plus:7,success:a2_base::Permille::ONE};
+        assert!(content.validate_runtime_cache().unwrap_err().contains("stale"));
+        content.resolve_runtime().unwrap();
+        assert_eq!(lookups(&content),scans(&content));
     }
 
     #[test]

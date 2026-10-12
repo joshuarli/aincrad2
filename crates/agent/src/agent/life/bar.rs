@@ -56,7 +56,7 @@ fn worth(view: &AgentView<'_>, content: &Content, fact: &FactRef) -> u32 {
 /// A rumour posted at a bar being kept here that bears on the person and is worth to them what
 /// it is asked, the dearest first: bought in passing, one a turn, out of what is spare. Its
 /// score is what it is worth to them, so a meal comes first.
-fn buy(view: &AgentView<'_>, content: &Content) -> Option<Candidate> {
+fn buy(view: &Deliberation, content: &Content) -> Option<Candidate> {
     let spare = super::means(view, content).spare();
     view.here.life.counters.iter().filter(|quote| quote.kind == CounterKind::Bar && quote.places > 0 && quote.keeper != view.me.id)
         .flat_map(|quote| quote.rumours.iter().map(move |line| (quote.keeper, line)))

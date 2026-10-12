@@ -77,6 +77,13 @@ pub fn pack_used(content:&Content,player:&Player)->u32 {
         +player.making.stocks.iter().map(|held|places.bulk(*held)).sum::<u32>()
         +player.making.parts.iter().map(|held|places.made(*held)).sum::<u32>()
 }
+/// `pack_used` of the person with nothing in their pack but the things they do not wear:
+/// stacks, pantry and making stores empty, as if they had been set down.
+pub fn things_used(content:&Content,player:&Player)->u32 {
+    let (places,empty)=(&content.household.places,crate::life::Making::default());
+    spare_things(player)+empty.stocks.iter().map(|held|places.bulk(*held)).sum::<u32>()+empty.parts.iter().map(|held|places.made(*held)).sum::<u32>()
+        +crate::life::Larder::default().pantry.iter().map(|held|content.item_places(held.kind,u32::from(held.qty))).sum::<u32>()
+}
 pub fn pack_free(content:&Content,player:&Player)->u32 {pack_places(content,player).saturating_sub(pack_used(content,player))}
 /// The places a good would add to what a person carries: nothing where it goes in
 /// beside what they already have of it in a place not yet full.

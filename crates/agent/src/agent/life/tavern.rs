@@ -248,7 +248,7 @@ mod tests {
         actor.commitments.push(CommitmentStatus { id: CommitmentId(0), proposer: actor.me.id, recipient: creditor, proposal: Proposal::Pay { amount: 7, at: LocationId(0), window: window.clone() }, state: CommitmentState::Active,
             obligations: vec![ObligationStatus { player: actor.me.id, duty: ObligationDuty::Give { goods: Bundle { goods: vec![Good::Col { amount: 7 }] } }, state: ObligationState::Pending }], offered_items: vec![], window: Some(window), location: Some(LocationId(0)) });
         let subject = subjective(&actor, &mut content);
-        crate::agent::life::lodging(&subject, &content)
+        crate::agent::life::lodging(&Deliberation::new(&subject, &content), &content)
     }
 
     #[test]
