@@ -242,9 +242,15 @@ fn those_who_left_a_raid_where_it_began_are_not_counted_among_those_who_went_or_
     let left=event(&mut saved,"raid-left",vec![PlayerId(2)],4400);
     stamp(&mut saved,left,ExpeditionId(0),town);
     saved.world.chronicle.sort_by_key(|event|(event.time,event.id));
+    // The outing keeps a nerve row for everyone it set out with, the one who stayed behind too.
+    let members=saved.world.expeditions[0].members.clone();
+    saved.world.expeditions[0].nerve=members.iter().map(|player|a2_sim::expedition::MemberNerve {player:*player,entered:4,after:4,strain:0,eased:0}).collect();
     let ctx=context(&saved);
     let sheet=sheet(&ctx,Ref::Expedition(ExpeditionId(0)));let said=plain(&sheet);
     for fact in ["Went2 people","Came back2 of 2","Lostnobody"] {assert!(said.contains(fact),"{fact}: {said}");}
+    let nerve=sheet.split("<h3>Nerve</h3>").nth(1).expect("a nerve table").split("</table>").next().unwrap();
+    assert_eq!(nerve.matches("<tr>").count()-1,2,"the nerve table is of those who went: {nerve}");
+    assert!(!nerve.contains(&format!("data-ref=\"{}\"",Ref::Player(PlayerId(2)).key())),"the one who stayed has no row: {nerve}");
 }
 
 /// The page's list puts a space between a sentence and the chip that opens its sheet.

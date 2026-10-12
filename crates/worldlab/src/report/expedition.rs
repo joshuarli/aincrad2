@@ -310,7 +310,8 @@ impl<'a> Ctx<'a> {
             route=>html(self.expedition_route(expedition,&lines)),raid=>self.raid_part(expedition),
             members=>went.iter().map(|member|context! {name=>html(self.mention(Ref::Player(*member))),fate=>if expedition.lost.contains(member) {"died"} else if expedition.open() {if world.players[member.index()].expedition==Some(id) {"still out"} else {"home"}} else {"came back"}}).collect::<Vec<_>>(),
             rewards=>html(rewards),
-            nerve=>expedition.nerve.iter().map(|member|context! {name=>html(self.mention(Ref::Player(member.player))),entering=>html(self.nerve_bar(member.entered,"Entering")),course=>course(member.player),after=>html(self.nerve_bar(member.after,"After")),strain=>member.strain,eased=>member.eased}).collect::<Vec<_>>(),
+            // The outing keeps a row for everyone it set out with; one who walked away where it began did not go.
+            nerve=>expedition.nerve.iter().filter(|member|went.contains(&member.player)).map(|member|context! {name=>html(self.mention(Ref::Player(member.player))),entering=>html(self.nerve_bar(member.entered,"Entering")),course=>course(member.player),after=>html(self.nerve_bar(member.after,"After")),strain=>member.strain,eased=>member.eased}).collect::<Vec<_>>(),
             log=>self.expedition_log(expedition,&lines),
             after=>self.after_the_outing(expedition).into_iter().map(|event|context! {when=>clock(event.time),told=>html(self.told_event(event))}).collect::<Vec<_>>(),
         });
