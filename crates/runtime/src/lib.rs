@@ -26,6 +26,15 @@ pub struct GameSession {
     turns:BTreeMap<u32,QueuedTurn>, pending_inputs:Vec<NormalizedInput>,
     input_log:Vec<NormalizedInput>, encounter_resources:BTreeMap<(EncounterId,PlayerId),Vec<(ItemKindId,u16)>>, decisions:Vec<DecisionOutcome>, next_opportunity:u32,last_order:u32,position:u32,paused:bool,
 }
+/// One actor's authority as the session holds it: generation, activity, standing plan and spending.
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct ControlView {pub generation:AuthorityGeneration,pub active:bool,pub plan:Option<StandingPlan>,pub spent:u32,pub resource_spent:Vec<(ItemKindId,u32)>}
+/// The latest admitted intention for one opportunity.
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct QueuedTurnView {pub opportunity:u32,pub order:u32,pub actor:PlayerId,pub generation:AuthorityGeneration,pub turn:Turn}
+/// An open decision opportunity and the wake generation it was cut from.
+#[derive(Clone,Debug,PartialEq,Eq)]
+pub struct SlotView {pub opportunity:Opportunity,pub wake_generation:u32}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct DecisionOutcome {pub at:SimInstant,pub actor:PlayerId,pub opportunity:Option<u32>,pub standing:bool,pub result:Result<TurnReport,String>}
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
@@ -41,6 +50,27 @@ impl GameSession {
     pub fn now(&self)->SimInstant {self.now}
     pub fn is_paused(&self)->bool {self.paused}
     pub fn position(&self)->u32 {self.position}
+    /// Read-only views of the session's authority and ingress state, in the order it holds them.
+    pub fn controls(&self)->Vec<ControlView> {
+        self.controls.iter().map(|control|ControlView {generation:control.generation,active:control.active,plan:control.plan.clone(),spent:control.spent,resource_spent:control.resource_spent.iter().map(|(kind,used)|(*kind,*used)).collect()}).collect()
+    }
+    pub fn observed_debits(&self)->&[u64] {&self.observed_debits}
+    /// Open decision opportunities with the wake generation each was cut from, ordered by opportunity id.
+    pub fn slots(&self)->Vec<SlotView> {
+        self.slots.iter().map(|slot|SlotView {opportunity:slot.opportunity.clone(),wake_generation:slot.wake_generation}).collect()
+    }
+    /// Queued intentions ordered by opportunity id.
+    pub fn turns(&self)->Vec<QueuedTurnView> {
+        self.turns.iter().map(|(opportunity,queued)|QueuedTurnView {opportunity:*opportunity,order:queued.order,actor:queued.actor,generation:queued.generation,turn:queued.turn.clone()}).collect()
+    }
+    /// Admitted inputs not yet applied, ordered by `(at, order)`.
+    pub fn pending_inputs(&self)->&[NormalizedInput] {&self.pending_inputs}
+    /// Every admitted input in admission order.
+    pub fn input_log(&self)->&[NormalizedInput] {&self.input_log}
+    pub fn encounter_resources(&self)->&BTreeMap<(EncounterId,PlayerId),Vec<(ItemKindId,u16)>> {&self.encounter_resources}
+    pub fn decisions(&self)->&[DecisionOutcome] {&self.decisions}
+    pub fn last_order(&self)->u32 {self.last_order}
+    pub fn next_opportunity(&self)->u32 {self.next_opportunity}
     pub fn observe(&self,actor:PlayerId)->Result<Observation,String> {
         if actor.index()>=self.world.players.len() {return Err("unknown actor".into());}
         let mut observation=self.world.observe(actor);

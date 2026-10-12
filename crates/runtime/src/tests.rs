@@ -201,3 +201,29 @@ fn an_external_attack_caps_supplies_before_the_first_retained_occurrence() {
     assert_eq!(encounter.event_watermark,0,"admission has not published an engine occurrence");assert!(encounter.choices.is_empty());assert!(engine.state().actors[0].items.is_empty(),"no resource allowance admits no supplies");assert!(!engine.state().actors[1].items.is_empty(),"the opponent retains its supplies");
     let restored=GameSession::restore(&game.world.content,&game.world.battle,&game.checkpoint()).unwrap();assert_eq!(restored.digest(),game.digest());
 }
+#[test]
+fn read_hooks_are_parity_neutral_on_a_populated_session() {
+    let mut game=session();let actor=PlayerId(0);take_control(&mut game,actor,1);
+    let standing=plan(&game);
+    game.submit_normalized(NormalizedInput {after:game.position(),at:game.now(),order:2,input:SessionInput::SetPlan {actor,generation:AuthorityGeneration(1),plan:standing}}).unwrap();
+    let _=game.advance_through(game.now(),1).unwrap();
+    let slot=game.opportunities().into_iter().find(|slot|slot.actor==actor).unwrap();
+    game.submit_normalized(NormalizedInput {after:game.position(),at:slot.cutoff,order:3,input:SessionInput::Act {actor,generation:AuthorityGeneration(1),opportunity:slot.id,turn:Turn {acts:Vec::new(),action:Action::Wait {minutes:2}}}}).unwrap();
+    game.submit_normalized(NormalizedInput {after:game.position(),at:SimTime(2).into(),order:4,input:SessionInput::Pause {paused:false}}).unwrap();
+    let untouched=game.clone();
+    let (hash,snapshot,digest,checkpoint)=(game.world.hash(),game.world.snapshot(),game.digest(),game.checkpoint());
+    let controls=game.controls();let slots=game.slots();
+    assert_eq!(controls.len(),game.world.players.len());assert!(controls[0].active&&controls[0].plan.is_some());
+    assert_eq!(slots.iter().map(|slot|slot.opportunity.clone()).collect::<Vec<_>>(),game.opportunities());
+    assert_eq!(game.observed_debits(),&game.world.wallet_debits[..]);
+    assert_eq!(game.input_log().len(),4);assert_eq!(game.last_order(),4);assert!(game.next_opportunity()>=2);
+    assert!(!game.pending_inputs().is_empty());
+    let _=(game.turns(),game.encounter_resources(),game.decisions());
+    let _=(game.world.fame_totals(),game.world.fame_days(),game.world.goal_events(),game.world.career_events(),game.world.wedding_events());
+    assert_eq!(game.world.hash(),hash);assert_eq!(game.world.snapshot(),snapshot);
+    assert_eq!(game.digest(),digest);assert_eq!(game.checkpoint(),checkpoint);
+    let mut touched=game;let mut reference=untouched;
+    finish(&mut touched,SimTime(5).into(),10000);finish(&mut reference,SimTime(5).into(),10000);
+    let _=(touched.controls(),touched.turns(),touched.decisions());
+    assert_eq!(touched.digest(),reference.digest());assert_eq!(touched.world.hash(),reference.world.hash());
+}
