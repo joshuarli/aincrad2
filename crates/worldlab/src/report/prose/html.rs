@@ -210,7 +210,7 @@ pub fn blocks(html:&str)->Vec<Block> {
             if is_block {let section=section_of(&stack);flush(&mut current,&mut out,&mut heading,&section,&name,&class,None);}
             if matches!(name.as_str(),"td"|"th")&&!current.text.is_empty() {current.text.push_str(" | ");current.marked.push_str(" | ");}
             let chip=(name=="span"&&class.split_whitespace().any(|word|word=="fights"))||(name=="a"&&class.split_whitespace().any(|word|word=="chip"));
-            let gutter=name=="span"&&class.split_whitespace().any(|word|word=="day");
+            let gutter=name=="span"&&class.split_whitespace().any(|word|matches!(word,"day"|"when"));
             let mut link=None;
             if name=="a" {
                 let target=attribute(&attrs,"data-ref").or_else(||attribute(&attrs,"data-term")).map(str::to_owned);
@@ -231,7 +231,7 @@ pub fn blocks(html:&str)->Vec<Block> {
             let card=if row||!stack.iter().any(|open|open.card>0)&&CARD_TAGS.contains(&name.as_str()) {cards+=1;cards} else {0};
             let effects=class.split_whitespace().any(|word|word=="effects");
             let kind=attribute(&attrs,"data-section").map(str::to_owned);
-            let head=name=="h3"&&class.split_whitespace().any(|word|word=="section-head");
+            let head=name=="h2"&&stack.last().is_some_and(|parent|parent.kind.is_some());
             stack.push(Open {tag:name,block:is_block,chip,gutter,link,section,card,effects,row,kind,head});
         } else {
             let end=html[at..].find('<').map_or(bytes.len(),|end|at+end);

@@ -325,10 +325,10 @@ function buildModal(key) {
     const titleId = `modal-title-${++serial}`;
     dialog.setAttribute('aria-labelledby', titleId);
     dialog.innerHTML = `<header class="modal-head">
-        <div class="modal-title"><p class="label"></p><h2 id="${titleId}"></h2></div>
+        <div class="modal-title"><p class="label kind"></p><h2 id="${titleId}" class="title"></h2></div>
         <button class="icon-button modal-close" type="button" aria-label="Close" title="Close (Esc)">${closeIcon}</button>
     </header><div class="modal-body"></div>`;
-    dialog.querySelector('.label').textContent = entry.dataset.eyebrow;
+    dialog.querySelector('.kind').textContent = entry.dataset.eyebrow;
     dialog.querySelector('h2').textContent = entry.dataset.title;
     dialog.querySelector('.modal-body').append(entry.content.cloneNode(true));
     // A sheet told as of the tab it is opened in needs no note of when it is told.

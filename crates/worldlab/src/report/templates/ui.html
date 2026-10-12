@@ -7,13 +7,38 @@
 {% macro facts(rows, class) %}
 {# A grid with nothing in it is not written: what is empty is not mentioned. #}
 {% if rows %}
-    <dl class="facts {{ class }}">
+    <dl class="facts{% if class %} {{ class }}{% endif %}">
         {% for row in rows %}
             <div{% if row.described %} class="description"{% endif %}><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
         {% endfor %}
     </dl>
 {% endif %}
 {% endmacro %}
+
+{# One row of a section's list: a name with its muted detail at the left and a figure at the right. #}
+{% macro row(name, detail="", value="") %}
+<div class="row"><span>{{ name }}{% if detail %}<span class="detail">{{ detail }}</span>{% endif %}</span>{% if value %}<span class="value">{{ value }}</span>{% endif %}</div>
+{% endmacro %}
+
+{# One row of a dated list: when it was, then what happened. `accent` marks the one moment the sheet turns on. #}
+{% macro dated_row(when, told, accent=false) %}
+<div class="row dated"><span class="when{% if accent %} accent{% endif %}">{{ when }}</span><span>{{ told }}</span></div>
+{% endmacro %}
+
+{# The link that opens what a short list leaves out: "and 37 more", to the entry `key` of kind `kind`. #}
+{% macro more(said, key, kind) %}<a class="more" data-ref="{{ key }}" data-kind="{{ kind }}">{{ said }}</a>{% endmacro %}
+
+{# A pill for one status. `tone` is "good" or "bad" where the status is to someone's good or ill. #}
+{% macro tag(said, tone="") %}<span class="tag{% if tone %} {{ tone }}{% endif %}">{{ said }}</span>{% endmacro %}
+
+{# One drawing with the one line that says what it shows. #}
+{% macro figure(caption="") %}
+<figure class="figure">{{ caller() }}{% if caption %}<figcaption class="caption">{{ caption }}</figcaption>{% endif %}</figure>
+{% endmacro %}
+
+{# Two columns, each of a list of equal weight: `cols` holds two `col`s. #}
+{% macro cols() %}<div class="cols">{{ caller() }}</div>{% endmacro %}
+{% macro col() %}<div class="col">{{ caller() }}</div>{% endmacro %}
 
 {# One line of a dated timeline. #}
 {% macro story_line(line) %}<li>{% if line.day %}<span class="day">{{ line.day }}</span>{% endif %}{{ line.told }}</li>{% endmacro %}
@@ -55,14 +80,27 @@
 {% if move %}<span class="move" data-valence="{{ move.lean }}" title="{{ move.said }}">{{ move.mark }}</span>{% endif %}
 {% endmacro %}
 
-{# Hidden karma as a short bar either side of zero, with its figure. #}
+{# A gauge: a bar filled to `share` thousandths of the whole, in the color of what `kind` measures: hp, stamina,
+   nerve, fatigue, stress or xp. Health shifts from green through yellow to red as it falls (`data-state`): high from
+   six tenths, mid from three. `reveal` is what pointing at the gauge says, the figures behind it. `before` is, in
+   hundredths, what the gauge stood at before the last blow, for the row that draws what that took. #}
+{% macro meter(kind, share, said, reveal="", before=none) %}
+{% set share = [[share, 0]|max, 1000]|min %}
+<span class="meter {{ kind }}"{% if kind == "hp" %} data-state="{{ 'high' if share >= 600 else ('mid' if share >= 300 else 'low') }}"{% endif %} style="--share:{{ share // 10 }}.{{ share % 10 }}{% if before is not none %};--before:{{ before }};--after:{{ share // 10 }}{% endif %}" role="img" aria-label="{{ said }}"{% if reveal %} data-reveal="{{ reveal }}" tabindex="0"{% endif %}></span>
+{% endmacro %}
+
+{# A signed or unbounded quantity is no fraction of anything, so it is no filling bar: a centered scale with a needle
+   at `at` thousandths of its width, 500 being the neutral middle. `fill` names the color token the needle takes
+   (karma). #}
+{% macro scale(fill, at, said, reveal="") %}
+{% set at = [[at, 0]|max, 1000]|min %}
+<span class="scale" style="--at:{{ at // 10 }}.{{ at % 10 }}; --fill: var(--{{ fill }})" role="img" aria-label="{{ said }}"{% if reveal %} data-reveal="{{ reveal }}" tabindex="0"{% endif %}><i></i></span>
+{% endmacro %}
+
+{# Hidden karma as a scale either side of zero, with its figure. The scale's width is the 120 units of its figure. #}
 {% macro karma_bar(karma) %}
 <span class="karma-reading" data-reveal="{{ karma.reveal }}" tabindex="0">
-    <svg viewBox="0 0 120 16" role="img" aria-label="Hidden karma: {{ karma.signed }}, zero at the centre">
-        <path class="karma-rail" d="M2 8H118"/>
-        <rect class="karma-fill" data-positive="{{ karma.positive }}" x="{{ karma.start }}" y="4" width="{{ karma.width }}" height="8" rx="2"/>
-        <path class="karma-zero" d="M60 2V14"/>
-    </svg>
+    {{ scale("karma", (karma.start + (karma.width if karma.positive else 0)) * 1000 // 120, "Hidden karma: " ~ karma.signed ~ ", zero at the centre") }}
     <span>{{ karma.signed }}</span>
 </span>
 {% endmacro %}
@@ -79,23 +117,14 @@
 {% if links %}<p class="fights"{% if mark %} {{ mark }}{% endif %}>{{ links }}</p>{% endif %}
 {% endmacro %}
 
-{# Remaining strength over a lighter trace of what was just lost: `before` and `after` are hundredths of the whole. #}
-{% macro hp_bar(before, after, said) %}
-<span class="hp" style="--before:{{ before }};--after:{{ after }}" role="img" aria-label="{{ said }}"></span>
-{% endmacro %}
+{# Remaining strength as a health gauge: `before` and `after` are hundredths of the whole, and what was just lost is the
+   gap between them. #}
+{% macro hp_bar(before, after, said) %}{{ meter("hp", after * 10, said, before=before) }}{% endmacro %}
 
-{# Nerve as ink growing denser across five levels, with its figure of a hundred beside it unless `plain`, where the bar's wrapper reveals it. #}
+{# Nerve as a gauge filled to its figure of a hundred, with the figure beside it unless `plain`, where the bar's wrapper reveals it. #}
 {% macro nerve_bar(stress, said, plain=false) %}
 <span class="nerve-reading">
-    <svg class="nerve-bar" viewBox="0 0 122 16" role="img" aria-label="{{ said }}: {{ stress }}/100, five nerve levels">
-        {% if not plain %}<title>{{ said }}: {{ stress }}/100</title>{% endif %}
-        <rect class="nerve-rail" x="1" y="2" width="120" height="12" rx="3"/>
-        {% set width = stress * 120 // 100 %}
-        {% for level in range(5) %}
-            <rect class="nerve-segment" data-level="{{ level + 1 }}" x="{{ level * 24 + 1 }}" y="3" width="{{ [[width - level * 24, 0]|max, 24]|min }}" height="10"/>
-        {% endfor %}
-        <path class="nerve-divisions" d="M25 3v10M49 3v10M73 3v10M97 3v10"/>
-    </svg>
+    {{ meter("nerve", stress * 10, said ~ ": " ~ stress ~ "/100") }}
     {% if not plain %}<span class="nerve-number">{{ stress }}/100</span>{% endif %}
 </span>
 {% endmacro %}

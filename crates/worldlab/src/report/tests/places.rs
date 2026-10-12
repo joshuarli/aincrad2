@@ -76,7 +76,7 @@ fn a_place_has_a_sheet_of_what_lives_there_who_hunted_and_died_there_and_how_dan
                     continue;
                 }
                 let sheet=entry_in(html,tab,&Ref::Location(*place).key());
-                assert!(sheet.contains(&format!("<b class=\"hl-value\">{} of {}</b>",held.visitors,world.players.len()))&&sheet.contains(&format!("<b class=\"hl-value\">{}</b>",held.here.len())),"{tab}: {}",def.name);
+                assert!(sheet.contains(&format!("<dd>{} of {}</dd>",held.visitors,world.players.len()))&&sheet.contains(&format!("<dd>{}</dd>",held.here.len())),"{tab}: {}",def.name);
                 assert_eq!(sheet.contains("data-section=\"creatures\""),def.encounter_table.is_some());
                 // Who hunted there most: the first five, in order, with their hunts.
                 match super::section_of(sheet,"hunters") {
@@ -144,7 +144,7 @@ fn a_places_sheet_draws_every_recorded_outing_through_it_as_worn_routes_and_mark
     assert_eq!(route.matches("class=\"route-stop\"").count()+route.matches("class=\"tl-mark route-stop\"").count(),2);
     assert!(route.contains("<g class=\"route-stop\" data-here data-ground=\"boss\">"),"the place itself is marked, not linked: {route}");
     // What the drawing says, the facts below it do not say again.
-    assert!(drawn.contains("<span class=\"hl-label\">Visited by</span>")&&!drawn.contains("data-section=\"died\""),"the death is in the drawing");
+    assert!(drawn.contains("<dt>Visited by</dt>")&&!drawn.contains("data-section=\"died\""),"the death is in the drawing");
     // A place nobody went through, and safe ground, are told as before.
     let quiet=saved.content.locations.iter().find(|place|!place.safe&&place.id!=room&&figures[place.id.index()].outings.is_empty()).expect("a place no outing reached").id;
     for place in [quiet,town] {assert!(!sheet(&ctx,Ref::Location(place)).contains("place-routes"));}

@@ -47,7 +47,9 @@ struct Open {tag:String,block:bool,closes_as:Option<&'static str>,wrapper:Option
     /// Whether it is a row of a list: a card of its own wherever it stands.
     list_row:bool,
     /// Whether it is the heading line of a sheet's section, which stays even when every line under it is left out.
-    section_head:bool}
+    section_head:bool,
+    /// Whether it is a sheet's section, the element that heading is the first child of.
+    sheet_section:bool}
 
 /// What a row of facts says so far: its words, and what it links.
 #[derive(Default)]
@@ -267,7 +269,8 @@ pub(super) fn apply(html:&str,policy:&Policy<'_>)->String {
         let mut open=Open {tag:name.clone(),block:is_block,closes_as:None,wrapper:None,chip:None,
             lede:name=="p"&&class.split_whitespace().any(|word|word=="lede"),facts:name=="dl"&&class.split_whitespace().any(|word|word=="facts"),row:None,
             list_row:name=="div"&&class.split_whitespace().any(|word|word=="row"),
-            section_head:name=="h3"&&class.split_whitespace().any(|word|word=="section-head")};
+            section_head:name=="h2"&&stack.last().is_some_and(|parent|parent.sheet_section),
+            sheet_section:name=="section"&&attrs.iter().any(|attr|attr.name=="data-section")};
         // A row of a list is a card of its own, inside whatever card holds the list.
         if open.list_row {new_card!();}
         // A row of a grid of facts: the grid's own children.
