@@ -39,7 +39,6 @@ function expandFragments() {
     const bank = document.getElementById('report-fragments');
     if (!bank) return;
     const fragments = Array.from(bank.content.children);
-    const SVG = 'http://www.w3.org/2000/svg';
     function expand(root) {
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_COMMENT);
         const markers = [];
@@ -47,13 +46,8 @@ function expandFragments() {
         for (const marker of markers) {
             const fragment = fragments[parseInt(marker.data.slice(1), 36)];
             if (!fragment) throw new Error(`unknown report fragment ${marker.data}`);
-            // A fragment is parsed as HTML. One that stands inside a drawing is parsed again as
-            // part of the drawing, or its elements would be in the wrong namespace and not draw.
-            if (marker.parentNode?.namespaceURI === SVG) {
-                const holder = document.createElementNS(SVG, 'svg');
-                holder.innerHTML = fragment.innerHTML;
-                marker.replaceWith(...holder.childNodes);
-            } else marker.replaceWith(fragment.content.cloneNode(true));
+            // A fragment is parsed as HTML, so the page never stands one inside a drawing.
+            marker.replaceWith(fragment.content.cloneNode(true));
         }
         restoreAnchors(root);
         for (const template of root.querySelectorAll('template')) expand(template.content);

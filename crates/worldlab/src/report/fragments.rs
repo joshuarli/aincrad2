@@ -165,7 +165,10 @@ fn collect_elements(html: &str, mut visit: impl FnMut(Range<usize>)) {
             if let Some(index) = stack.iter().rposition(|(open, _)| *open == name) {
                 let (_, element_start) = stack[index];
                 stack.truncate(index);
-                if !matches!(name, "html" | "head" | "body" | "script" | "style" | "title" | "textarea") {
+                // A fragment's template is parsed as HTML, which does not honour `/>` and would nest
+                // what follows a `<circle/>` inside it; so a drawing is shared whole or not at all.
+                let in_drawing = stack.iter().any(|(open, _)| *open == "svg");
+                if !in_drawing && !matches!(name, "html" | "head" | "body" | "script" | "style" | "title" | "textarea") {
                     visit(element_start..end + 1);
                 }
             }
@@ -211,6 +214,22 @@ mod tests {
         let compacted = compact(super::super::Assets::built_in(),source);
         assert!(compacted.len() < source.len());
         assert_eq!(expand_for_test(&compacted), source);
+    }
+
+    /// A fragment's template is parsed as HTML, where `<circle/>` does not close itself, so a
+    /// drawing's `<a><circle/><text>` would come back as a circle holding its label, which
+    /// does not draw. Nothing inside a drawing is shared; a whole drawing may be.
+    #[test]
+    fn nothing_inside_a_drawing_becomes_a_fragment() {
+        let node=format!("<a class=\"node\" data-ref=\"p1\"><circle cx=\"1\" cy=\"2\" r=\"5\"/><text x=\"3\" y=\"4\">{}</text></a>","a long enough name to pay for a template ".repeat(3));
+        let drawings:String=(1..=3).map(|size|format!("<figure><svg viewBox=\"0 0 {size} {size}\">{node}</svg></figure>")).collect();
+        let whole=format!("<svg viewBox=\"0 0 9 9\">{node}<path d=\"M0 0\"/></svg>");
+        let source=format!("<body>{drawings}<p class=\"a\">{whole}</p><p class=\"b\">{whole}</p></body>");
+        let compacted=compact(super::super::Assets::built_in(),&source);
+        assert_eq!(expand_for_test(&compacted),source);
+        let page=&compacted[..compacted.find(BANK_START).expect("the whole drawing is shared")];
+        assert!(page.split("<svg").skip(1).all(|drawing|!drawing.split("</svg>").next().unwrap().contains("<!--f")),"a node inside a drawing stays where it is drawn: {page}");
+        assert!(page.contains("<p class=\"a\"><!--f")&&page.contains("<p class=\"b\"><!--f"),"a whole drawing repeated is shared: {page}");
     }
 
     #[test]
