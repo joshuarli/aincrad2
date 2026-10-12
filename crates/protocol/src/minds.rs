@@ -117,6 +117,32 @@ mod tests {
     }
 
     #[test]
+    fn the_expected_answer_is_none_without_answers_and_floors_the_prior_weighted_share() {
+        let mut answers=Answers::default();
+        assert_eq!(answers.expected(ProposalClass::Social,2),None);
+        answers.note(ProposalClass::Social,Answer::Refused);
+        assert_eq!((answers.expected(ProposalClass::Social,2),answers.expected(ProposalClass::Practical,2)),(Some(333),None));
+        // Accepted twice, refused once and left unanswered once: (2000 + 500 * 2) / (4 + 2) = 500, and a lone acceptance is above one half.
+        answers.social.accepted=2;answers.note(ProposalClass::Social,Answer::Unanswered);
+        assert_eq!(answers.expected(ProposalClass::Social,2),Some(500));
+        assert_eq!(answers.expected(ProposalClass::Social,0),Some(500),"no prior: the plain share, 2 / 4");
+        // Saturated counts do not overflow the sum.
+        let all=AnswerCount {accepted:u16::MAX,refused:u16::MAX,unanswered:u16::MAX};
+        let full=Answers {commercial:all,..Answers::default()};
+        assert_eq!(full.expected(ProposalClass::Commercial,u16::MAX),Some(375),"(1000 m + 500 m) / (3 m + m) with m the saturated count");
+        // Where it weighs: its distance from an even chance, a share of it, rounded down.
+        assert_eq!([expected_answer_weight(333,200),expected_answer_weight(500,200),expected_answer_weight(1000,200),expected_answer_weight(0,0)],[-34,0,100,0]);
+    }
+
+    #[test]
+    fn an_expected_answer_reason_is_externally_tagged_in_kebab_case() {
+        let reason=crate::Reason {reference:crate::ReasonRef::ExpectedAnswer {of:a2_base::ids::PlayerId(4),class:ProposalClass::Practical},weight:-34};
+        let wire=serde_json::to_value(&reason).unwrap();
+        assert_eq!(wire,serde_json::json!({"ref":{"expected-answer":{"of":4,"class":"practical"}},"weight":-34}));
+        assert_eq!(serde_json::from_value::<crate::Reason>(wire).unwrap(),reason);
+    }
+
+    #[test]
     fn a_relationship_says_what_is_presumed_and_answered_and_is_refused_without_either() {
         let value:serde_json::Value=serde_json::from_str(include_str!("../../../tests/conformance/minds.json")).unwrap();
         let status=crate::RelationshipStatus {reliability:[0;4],routine_kept:0,routine_broken:0,fights:0,player:PlayerId(3),affinity:0,trust:0,respect:0,familiarity:a2_base::Permille::ZERO,friend:false,memories:Vec::new(),
