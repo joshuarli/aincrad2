@@ -1487,6 +1487,17 @@ def cmd_ratchet(args):
         if bad:
             die("budget above baseline: " + ", ".join(bad))
         print("ratchet ok: no budget above its baseline")
+        # Informational: label-word waivers the last --spec run did not need, so a stale set shows.
+        last = work() / f"spec-{args.run}.json"
+        if last.exists():
+            results = json.loads(last.read_text())["results"]
+            unused = {n: r["labels"]["unused"] for n, r in results.items() if r.get("labels", {}).get("unused")}
+            for name, words in unused.items():
+                print(f"unused label-word waivers on {name}: {words}")
+            if not unused:
+                print("no unused label-word waivers in the last --spec run")
+        else:
+            print(f"unused label-word waivers: no {last.name}; run `vis gates --spec` first")
         return
     if args.run != "90d":
         die("budgets are 90-day figures: ratchet with --run 90d")

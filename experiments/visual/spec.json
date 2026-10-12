@@ -75,9 +75,6 @@
     "comparable": false
    },
    "label_words_waived": {
-    "n": "the mock's link has no destination in the frozen key scheme",
-    "curry": "a term of the previous world that the mock links by name",
-    "rice": "a term of the previous world that the mock links by name",
     "gyudon": "a term of the previous world that the mock links by name"
    }
   },
@@ -105,10 +102,8 @@
     "comparable": false
    },
    "label_words_waived": {
-    "n": "the mock's link has no destination in the frozen key scheme",
     "curry": "a term of the previous world that the mock links by name",
-    "rice": "a term of the previous world that the mock links by name",
-    "gyudon": "a term of the previous world that the mock links by name"
+    "rice": "a term of the previous world that the mock links by name"
    }
   },
   {
@@ -158,23 +153,10 @@
     "none": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
     "came": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
     "back": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "party": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
     "afraid": "a term of the previous world that the mock links by name",
     "staggered": "a term of the previous world that the mock links by name",
     "fled": "a term of the previous world that the mock links by name",
     "punch": "a term of the previous world that the mock links by name",
-    "broken": "a term of the previous world that the mock links by name",
-    "cleave": "a term of the previous world that the mock links by name",
-    "crushing": "a term of the previous world that the mock links by name",
-    "gash": "a term of the previous world that the mock links by name",
-    "lord": "a term of the previous world that the mock links by name",
-    "nodachi": "a term of the previous world that the mock links by name",
-    "plate": "a term of the previous world that the mock links by name",
-    "poleaxe": "a term of the previous world that the mock links by name",
-    "sentinel": "a term of the previous world that the mock links by name",
-    "shaken": "a term of the previous world that the mock links by name",
-    "skull": "a term of the previous world that the mock links by name",
-    "slash": "a term of the previous world that the mock links by name",
     "nerve": "a term of the previous world that the mock links by name"
    }
   },
@@ -202,20 +184,9 @@
     "comparable": true
    },
    "label_words_waived": {
-    "more": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
-    "moves": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
-    "rounds": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
     "whole": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
     "fight": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
-    "alone": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "none": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "came": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "back": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
     "party": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "afraid": "a term of the previous world that the mock links by name",
-    "staggered": "a term of the previous world that the mock links by name",
-    "fled": "a term of the previous world that the mock links by name",
-    "punch": "a term of the previous world that the mock links by name",
     "broken": "a term of the previous world that the mock links by name",
     "cleave": "a term of the previous world that the mock links by name",
     "crushing": "a term of the previous world that the mock links by name",
@@ -227,8 +198,7 @@
     "sentinel": "a term of the previous world that the mock links by name",
     "shaken": "a term of the previous world that the mock links by name",
     "skull": "a term of the previous world that the mock links by name",
-    "slash": "a term of the previous world that the mock links by name",
-    "nerve": "a term of the previous world that the mock links by name"
+    "slash": "a term of the previous world that the mock links by name"
    }
   },
   {
@@ -255,10 +225,7 @@
     "comparable": true
    },
    "label_words_waived": {
-    "n": "the mock's link has no destination in the frozen key scheme",
-    "curry": "a term of the previous world that the mock links by name",
-    "rice": "a term of the previous world that the mock links by name",
-    "gyudon": "a term of the previous world that the mock links by name"
+    "n": "the mock's link has no destination in the frozen key scheme"
    }
   },
   {
