@@ -119,7 +119,7 @@ fn known_routes(view:&AgentView<'_>,content:&Content,publishable:bool)->Vec<Know
 struct RouteLabels {heads:Vec<u32>,labels:Vec<(u32,(u32,LocationId,bool),u32)>}
 impl RouteLabels {
     const NONE:u32=u32::MAX;
-    fn new(places:usize)->Self {Self {heads:vec![Self::NONE;places],labels:Vec::new()}}
+    fn new(places:usize)->Self {Self {heads:vec![Self::NONE;places],labels:Vec::with_capacity(places)}}
     fn at(&self,place:LocationId)->impl Iterator<Item=(u32,(u32,LocationId,bool))>+'_ {
         std::iter::successors(Some(self.heads[place.index()]).filter(|at|*at!=Self::NONE),|at|Some(self.labels[*at as usize].2).filter(|next|*next!=Self::NONE))
             .map(|at|{let (spent,label,_)=self.labels[at as usize];(spent,label)})
@@ -154,15 +154,22 @@ fn search_routes(view:&AgentView<'_>,content:&Content,known:&[KnownWay],proof_ta
     let mut pending=std::collections::BinaryHeap::from([std::cmp::Reverse((0u32,0u32,start,start))]);
     // The ways at each place, in the order they are known: the search below reads only a
     // place's own ways, in that order, as a pass over every known way skipping the rest would.
-    let mut first_way=vec![0usize;reached.len()+1];
+    // One buffer holds both: each place's first entry, then the ways themselves. A way has
+    // at most two ends, so the buffer is sized once.
+    let places=reached.len();
+    let mut adjacency=Vec::with_capacity(places+1+2*known.len());adjacency.resize(places+1,0usize);
     let ends=|a:LocationId,b:LocationId|[Some(a),(a!=b).then_some(b)].into_iter().flatten();
-    for &(a,b,_,_) in known { for end in ends(a,b) { if end.index()<reached.len() {first_way[end.index()+1]+=1;} } }
-    for index in 1..first_way.len() {first_way[index]+=first_way[index-1];}
-    let mut incident=vec![0usize;first_way[reached.len()]];
-    let mut filled=first_way.clone();
+    for &(a,b,_,_) in known { for end in ends(a,b) { if end.index()<places {adjacency[end.index()+1]+=1;} } }
+    for index in 1..=places {adjacency[index]+=adjacency[index-1];}
+    adjacency.resize(places+1+adjacency[places],0);
+    let (first_way,incident)=adjacency.split_at_mut(places+1);
+    // Each place's start serves as its cursor while filling and so ends at the next place's
+    // start; moving every start back up one place restores them.
     for (way,&(a,b,_,_)) in known.iter().enumerate() {
-        for end in ends(a,b) { if end.index()<reached.len() {incident[filled[end.index()]]=way;filled[end.index()]+=1;} }
+        for end in ends(a,b) { if end.index()<places {incident[first_way[end.index()]]=way;first_way[end.index()]+=1;} }
     }
+    first_way.copy_within(..places,1);first_way[0]=0;
+    let (first_way,incident)=(&*first_way,&*incident);
     // A mark that forbids the labyrinth forbids every way into one, whatever the way.
     let never_dungeon=view.me.leisure.lifestyle.iter().any(|held|content.nerve_entries.iter().any(|row|row.mark==held.kind&&row.effect==a2_content::NerveEffect::NeverDungeon));
     while let Some(std::cmp::Reverse((cost,spent,current,first)))=pending.pop() {

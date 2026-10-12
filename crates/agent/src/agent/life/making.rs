@@ -195,9 +195,10 @@ pub(in crate::agent) fn cookings(view: &AgentView<'_>, content: &Content, within
     let groups = std::cell::OnceCell::new();
     let food_group = |kind: ItemKindId| {
         let groups: &Vec<(ItemKindId, Option<a2_content::FoodGroup>)> = groups.get_or_init(|| {
-            let mut kinds: Vec<_> = view.me.larder.pantry.iter().map(|stack| stack.kind).chain(view.here.vendors.iter().flat_map(|vendor| vendor.stock.iter().map(|stock| stock.kind))).collect();
-            kinds.sort_unstable(); kinds.dedup();
-            kinds.into_iter().map(|kind| (kind, content.food_group(kind))).collect()
+            let mut groups: Vec<_> = view.me.larder.pantry.iter().map(|stack| stack.kind).chain(view.here.vendors.iter().flat_map(|vendor| vendor.stock.iter().map(|stock| stock.kind))).map(|kind| (kind, None)).collect();
+            groups.sort_unstable_by_key(|(kind, _)| *kind); groups.dedup_by_key(|(kind, _)| *kind);
+            for (kind, group) in &mut groups { *group = content.food_group(*kind); }
+            groups
         });
         groups.binary_search_by_key(&kind, |(held, _)| *held).map_or_else(|_| content.food_group(kind), |at| groups[at].1)
     };
