@@ -464,15 +464,15 @@ first person, and what followed: the next events of the persons involved within 
 
 | Rule | Chooses |
 |---|---|
-| `refusals-naming-impression` | `commitment-refused` events with a reason that names an impression |
-| `refusals-naming-answer` | always fails saying it is unavailable: the expected answer is recorded on a proposal, not on a refusal, and no rule yet chooses by it |
+| `refusals-naming-impression` | `commitment-refused` events with a reason that names an impression held against the proposer (weight below zero); an impression in their favour does not count |
+| `refusals-naming-answer` | `commitment-proposed` events with a reason that names an expected answer and whose commitment was then refused, each shown with the refusal that followed |
 | `warnings-told` | `storylet-offer` events of `warn-a-friend` |
 
 Each rule orders by notability, highest first, and ends ties in ascending event ID. `--other` writes beside each
 item `<item>.other.txt`: in the other run, the lowest-ID event of the same kind by the same first person on the
 same day (and the same packet for it), or, when there is none, that person's events that day there. `--lives`
 writes `life-<ID>.txt` for each player, the dull case: biography, the last 365 days of the person's chronicle
-(to death or the end of the run, at most 400 events), and everything they held at the end. Files are named
+(to death or the end of the run; the most recent 200 events, with a line saying how many earlier ones are not shown), and everything they held at the end. Files are named
 `<rule>-<rank>-event-<ID>.txt`. The same run and arguments give the same bytes.
 
 The experiment plan `experiments/deep-sim/matrix.json` runs the shipped pack, `off` and each single-capability-off
