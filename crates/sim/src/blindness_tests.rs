@@ -312,3 +312,27 @@ fn who_else_signed_to_a_call_is_unknown_to_someone_who_only_knows_of_it() {
         }
     });
 }
+
+/// What the teller said stays what they take the hearer to hold, whatever the hearer did with it: the
+/// hearer lost it, or was told otherwise by someone else, and the teller saw neither. The teller's
+/// own decision is the same, and so is what they still presume of the hearer.
+#[test]
+fn that_a_hearer_lost_or_was_told_otherwise_of_a_told_fact_is_unknown_to_its_teller() {
+    let (teller,hearer,third)=(PlayerId(2),PlayerId(5),PlayerId(6));
+    let mut world=town_world();
+    let kind=world.content.runtime.fact(a2_content::runtime::FactName::Reputation).unwrap();
+    let key=crate::FactKey {kind,a:6,b:0};
+    let hold=|value:i32,source:crate::Source,hops:u8,world:&World|crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:a2_base::Permille::ONE,source,hops,learned:world.time,contested:false};
+    let said=hold(300,crate::Source::Observed,0,&world);world.learn(teller,said);
+    let report=world.apply(teller,a2_protocol::Turn {acts:vec![a2_protocol::Act::Tell {to:hearer,facts:vec![a2_protocol::Assertion {cite_source:true,fact:key.into(),value:None}],incidents:Vec::new(),via:None}],action:a2_protocol::Action::Rest {hours:1}});
+    assert!(report.act_failures.is_empty()&&report.action_failure.is_none(),"{report:?}");
+    let ring=|world:&World|{let edges=&world.players[teller.index()].relations;edges[a2_model::state::tie(edges,hearer).unwrap()].presumed.clone()};
+    assert_eq!(ring(&world).len(),1,"the teller takes the hearer to hold what they said");
+    assert_blind(world.clone(),teller,3,|world|world.players[hearer.index()].beliefs.retain(|held|held.key!=key));
+    assert_blind(world.clone(),teller,3,|world|{
+        let other=hold(-300,crate::Source::Told(third),1,world);world.learn(hearer,other);
+        assert_eq!(world.knowledge_of(hearer,&key).map(|held|held.value),Some(-300));
+    });
+    let mut forgot=world.clone();forgot.players[hearer.index()].beliefs.retain(|held|held.key!=key);
+    assert_eq!(ring(&forgot),ring(&world),"nothing the hearer did reaches the teller's entry");
+}

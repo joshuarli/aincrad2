@@ -385,8 +385,8 @@ the holder), `ill-spoken-of` (two told incidents of harm from two different root
 ### Other minds: what is presumed and how each has answered
 
 Two small stores sit on each relationship and are seen through `RelationshipStatus` by every
-controller ([protocol.md](protocol.md)). Nothing reads them to decide yet; they are written
-always.
+controller ([protocol.md](protocol.md)). They are written always. What is presumed is read
+for what to say and sell ([below](#what-is-presumed-is-used-for)); the answers are not read to decide yet.
 
 - **Presumed.** A ring of at most `presumed-limit` (4; 0 presumes nothing) entries per
   relationship: a fact with the value the holder last knew the other to have it, or an act by its
@@ -407,6 +407,28 @@ always.
   practical (meet, escort, loan, raid sign-up, tenancy, meal), social (friend, membership, party
   invitation, the romantic proposals, reconcile, outing, spar, duel, guild pact and merger),
   information (lesson, apprenticeship) and command (guild attack order, guild order).
+
+#### What is presumed is used for
+
+A person leaves out what they take the listener to hold already, and passes over a buyer or friend
+they take to hold it, reading only their own `presumed` entry for that person:
+
+- **Conversation and tavern talk.** In a tavern conversation, in a `share-useful-discovery` and in a
+  guide's `Tell` to a friend, the facts a speaker takes the listener to hold at the value they hold
+  them at are dropped before the `gossip-facts` are counted, so the next fact takes the place. The
+  same is done for the acts told at a table (`gossip-incidents`) and for what a bartender passes to
+  a drinker.
+- **Selling a fact.** A seller does not propose a sale to a buyer they take to hold that fact at that
+  value, whether or not the buyer was truly told. A fact held at another value than the one last
+  said is sold again. A route sold whole is skipped only for a buyer taken to hold all of it.
+- **`warn-a-friend`.** The incidents each friend is taken to hold are left out of what that friend is
+  told, and a friend taken to hold all of them is not offered the warning.
+
+The presumption is the holder's and may be wrong in every ordinary way: a listener who forgot,
+disbelieved or was corrected is still passed over until the holder sees or hears otherwise, and
+nothing consults the listener's real beliefs. With `presumed-limit` 0 each of these is the decision
+made without the store. Left out is not told: what a listener is taken to hold is not repeated, so
+it is not corroborated by the repeat either.
 
 ## 4. Gossip
 

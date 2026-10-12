@@ -1541,6 +1541,7 @@ pub(crate) fn valid_fact(content:&a2_content::Content,fact:&a2_protocol::FactRef
 #[cfg(test)]
 mod tests {
     include!("social_campaign_tests.rs");
+    include!("presumption_gossip_tests.rs");
     use super::*;
     use a2_base::{Curve, SimTime};
     use a2_protocol::ShareMode;
