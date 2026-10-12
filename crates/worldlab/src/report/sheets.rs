@@ -585,12 +585,17 @@ impl<'a> Ctx<'a> {
         }
         self.assets.render_inline("mention.html",&[("class",metadata.class),("key",&key),("kind",metadata.kind),("attrs",&metadata.attrs),("label",label)])
     }
+    /// The person a link is to, where it is to one: their sheet, the story of their death, their record in a craft or
+    /// the bands they have been of. Whatever the link says, they are named by the same mark.
+    fn person_of(target:Ref)->Option<PlayerId> {
+        match target {Ref::Player(id)|Ref::Death(id)|Ref::Craft(id,_)|Ref::Bands(id)=>Some(id),_=>None}
+    }
     fn link_metadata_of(&self,target:Ref)->LinkMetadata {
         let (class,kind,attrs)=match target {
             Ref::Player(id)=>{
                 let standing=self.standings.players[id.index()];
-                // Death and standing follow the moment this history represents.
-                ("ref","player",format!("{}{}{}",self.data("tier",standing.strength),rank_attrs(self.assets,standing.rank),if self.saved.world.players[id.index()].is_alive() {String::new()} else {self.data("gone","true")}))
+                // Standing follows the moment this history represents.
+                ("ref","player",format!("{}{}",self.data("tier",standing.strength),rank_attrs(self.assets,standing.rank)))
             },
             Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>("ref","item",self.data("rarity",rarity_name(self.item_of(target).rarity))),
             Ref::Rare(_,rarity)=>("ref","record",self.data("rarity",rarity_name(rarity))),
@@ -603,7 +608,9 @@ impl<'a> Ctx<'a> {
             Ref::Expedition(id)=>("chip outing","expedition",self.data("result",self.expedition_result(id))),
             Ref::Term(term)=>("","",format!("{}{}{}",self.standing_attr(term),self.status_attr(term),self.valence_attr(term))),
         };
-        LinkMetadata {class,kind,attrs,label:self.label(target)}
+        // A link to someone who has died says so by one mark, of whatever kind the link is, and nothing else says it.
+        let gone=Self::person_of(target).filter(|who|!self.saved.world.players[who.index()].is_alive()).map_or_else(String::new,|_|self.data("gone","true"));
+        LinkMetadata {class,kind,attrs:format!("{attrs}{gone}"),label:self.label(target)}
     }
 
     /// A status keeps its authored name as a presentation hook; its numeric key changes with pack order.
@@ -1035,11 +1042,12 @@ impl<'a> Ctx<'a> {
         self.saved.world.fights.iter().find(|fight|fight.id==id).expect("a mentioned fight is kept")
     }
 
-    /// Who a player is in one line: whether they live, how far they came and as what.
+    /// Who a player is in one line: how far they came and as what. The living are not said to be alive, and the dead
+    /// not to be dead: a dead person's name is told as theirs by the page, and here it is the day they fell.
     pub(super) fn life_line(&self,player:&a2_sim::state::Player)->Prose {
         let career=match &player.mind.career {Some(held)=>self.the(Term::Career(*held)),None=>Prose::new("no settled profession")};
         match player.life {
-            Life::Alive=>Prose::new("Alive · ").name(Word::Level,"level").say(format!(" {} · ",player.body.level)).then(career),
+            Life::Alive=>Prose::default().name(Word::Level,"level").say(format!(" {} · ",player.body.level)).then(career),
             Life::Dead {at,..}=>Prose::default().name(Ref::Death(player.id),self.say_plain("sheet-row-died-day",&[("{day}",(at.day()).to_string())])).say(" · ").then(career),
         }
     }
