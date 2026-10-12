@@ -39,7 +39,17 @@
    "mock_height": 1785,
    "baseline_real_height": 27601,
    "baseline_odiff_percent": 94.14,
-   "budget_odiff_percent": 94.14
+   "budget_odiff_percent": 94.14,
+   "label_words_waived": {
+    "accusations": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "accused": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "against": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "charge": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "followed": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "march": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "nine": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "days": "the mock's hand-picked content for its subject: the new world's data cannot produce it"
+   }
   },
   {
    "name": "sheet-player-busiest",
@@ -63,6 +73,12 @@
     "mock": 43,
     "subject": 9,
     "comparable": false
+   },
+   "label_words_waived": {
+    "n": "the mock's link has no destination in the frozen key scheme",
+    "curry": "a term of the previous world that the mock links by name",
+    "rice": "a term of the previous world that the mock links by name",
+    "gyudon": "a term of the previous world that the mock links by name"
    }
   },
   {
@@ -87,6 +103,12 @@
     "mock": 70,
     "subject": 14,
     "comparable": false
+   },
+   "label_words_waived": {
+    "n": "the mock's link has no destination in the frozen key scheme",
+    "curry": "a term of the previous world that the mock links by name",
+    "rice": "a term of the previous world that the mock links by name",
+    "gyudon": "a term of the previous world that the mock links by name"
    }
   },
   {
@@ -125,6 +147,35 @@
     "mock": 16,
     "subject": 20,
     "comparable": true
+   },
+   "label_words_waived": {
+    "more": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
+    "moves": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
+    "rounds": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
+    "whole": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
+    "fight": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
+    "alone": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "none": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "came": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "back": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "party": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "afraid": "a term of the previous world that the mock links by name",
+    "staggered": "a term of the previous world that the mock links by name",
+    "fled": "a term of the previous world that the mock links by name",
+    "punch": "a term of the previous world that the mock links by name",
+    "broken": "a term of the previous world that the mock links by name",
+    "cleave": "a term of the previous world that the mock links by name",
+    "crushing": "a term of the previous world that the mock links by name",
+    "gash": "a term of the previous world that the mock links by name",
+    "lord": "a term of the previous world that the mock links by name",
+    "nodachi": "a term of the previous world that the mock links by name",
+    "plate": "a term of the previous world that the mock links by name",
+    "poleaxe": "a term of the previous world that the mock links by name",
+    "sentinel": "a term of the previous world that the mock links by name",
+    "shaken": "a term of the previous world that the mock links by name",
+    "skull": "a term of the previous world that the mock links by name",
+    "slash": "a term of the previous world that the mock links by name",
+    "nerve": "a term of the previous world that the mock links by name"
    }
   },
   {
@@ -149,6 +200,35 @@
     "mock": 20,
     "subject": 16,
     "comparable": true
+   },
+   "label_words_waived": {
+    "more": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
+    "moves": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
+    "rounds": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
+    "whole": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
+    "fight": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
+    "alone": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "none": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "came": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "back": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "party": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "afraid": "a term of the previous world that the mock links by name",
+    "staggered": "a term of the previous world that the mock links by name",
+    "fled": "a term of the previous world that the mock links by name",
+    "punch": "a term of the previous world that the mock links by name",
+    "broken": "a term of the previous world that the mock links by name",
+    "cleave": "a term of the previous world that the mock links by name",
+    "crushing": "a term of the previous world that the mock links by name",
+    "gash": "a term of the previous world that the mock links by name",
+    "lord": "a term of the previous world that the mock links by name",
+    "nodachi": "a term of the previous world that the mock links by name",
+    "plate": "a term of the previous world that the mock links by name",
+    "poleaxe": "a term of the previous world that the mock links by name",
+    "sentinel": "a term of the previous world that the mock links by name",
+    "shaken": "a term of the previous world that the mock links by name",
+    "skull": "a term of the previous world that the mock links by name",
+    "slash": "a term of the previous world that the mock links by name",
+    "nerve": "a term of the previous world that the mock links by name"
    }
   },
   {
@@ -173,6 +253,12 @@
     "mock": 63,
     "subject": 35,
     "comparable": true
+   },
+   "label_words_waived": {
+    "n": "the mock's link has no destination in the frozen key scheme",
+    "curry": "a term of the previous world that the mock links by name",
+    "rice": "a term of the previous world that the mock links by name",
+    "gyudon": "a term of the previous world that the mock links by name"
    }
   },
   {
@@ -197,6 +283,11 @@
     "mock": 11,
     "subject": 9,
     "comparable": true
+   },
+   "label_words_waived": {
+    "fell": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "fifth": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "took": "the mock's hand-picked content for its subject: the new world's data cannot produce it"
    }
   },
   {
@@ -221,6 +312,11 @@
     "mock": 9,
     "subject": 7,
     "comparable": true
+   },
+   "label_words_waived": {
+    "lines": "the mock's link has no destination in the frozen key scheme",
+    "log": "the mock's link has no destination in the frozen key scheme",
+    "n": "the mock's link has no destination in the frozen key scheme"
    }
   },
   {
@@ -245,6 +341,13 @@
     "mock": 276,
     "subject": 7,
     "comparable": false
+   },
+   "label_words_waived": {
+    "against": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "alone": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "four": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "things": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "weight": "the mock's hand-picked content for its subject: the new world's data cannot produce it"
    }
   },
   {
@@ -293,6 +396,13 @@
     "mock": 7,
     "subject": 9,
     "comparable": true
+   },
+   "label_words_waived": {
+    "first": "the mock's hand-picked content for its subject: the new world's data cannot produce it (the mock has five marches, this world three)",
+    "second": "the mock's hand-picked content for its subject: the new world's data cannot produce it (the mock has five marches, this world three)",
+    "third": "the mock's hand-picked content for its subject: the new world's data cannot produce it (the mock has five marches, this world three)",
+    "fourth": "the mock's hand-picked content for its subject: the new world's data cannot produce it (the mock has five marches, this world three)",
+    "fifth": "the mock's hand-picked content for its subject: the new world's data cannot produce it (the mock has five marches, this world three)"
    }
   },
   {

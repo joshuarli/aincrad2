@@ -45,6 +45,10 @@ mid-label, first of two capitalised words, a capitalised possessive, or any capi
 tag or plain link). At least 85% of the
 mock's label words must be in the real surface's labels; the missing ones are listed.
 
+Label-word waivers. A surface's `label_words_waived` ({word: reason}) removes a word from the
+label denominator and prints it WAIVED with its reason; a waiver for a word the real surface
+has (or the mock lacks) is printed as unused and does not fail.
+
 Waivers. A surface's `waivers` ({gate: height|parity|labels|odiff-target, reason}) and the
 spec-level `parity_waiver` print WAIVED with the reason and do not fail; the numbers still print.
 A parity waiver beginning "spec stale" also makes `--final` report the odiff target without
@@ -665,11 +669,18 @@ def label_tokens(labels):
     return out
 
 
-def judge_labels(real_labels, mock_labels):
+def judge_labels(real_labels, mock_labels, waived_words=None):
+    """`waived_words` ({word: reason}) leave the denominator; one the real surface has anyway is
+    reported as unused."""
+    waived_words = waived_words or {}
     mock, real = label_tokens(mock_labels), label_tokens(real_labels)
-    missing = sorted(mock - real)
-    coverage = 1 - len(missing) / len(mock) if mock else 1.0
-    return {"ok": coverage >= LABEL_COVERAGE, "coverage": coverage, "missing": missing, "mock_tokens": len(mock)}
+    waived = {w: r for w, r in waived_words.items() if w in mock and w not in real}
+    unused = sorted(w for w in waived_words if w in real or w not in mock)
+    counted = mock - set(waived)
+    missing = sorted(counted - real)
+    coverage = 1 - len(missing) / len(counted) if counted else 1.0
+    return {"ok": coverage >= LABEL_COVERAGE, "coverage": coverage, "missing": missing, "mock_tokens": len(counted),
+            "waived": waived, "unused": unused}
 
 
 # ---------------------------------------------------------------------------------------------
@@ -892,7 +903,7 @@ def default_jobs():
 WAIVABLE = ("height", "parity", "labels", "odiff-target")
 
 
-def spec_gate(real, mock, budget, kind, diff_png, enforce_odiff=True, waivers=(), final=False):
+def spec_gate(real, mock, budget, kind, diff_png, enforce_odiff=True, waivers=(), final=False, label_words_waived=None):
     """real, mock: {height, text, labels, png}. Returns a result dict; `ok` is the gate verdict.
 
     A waiver ({"gate": height|parity|labels|odiff-target, "reason": ...} in spec.json, or the
@@ -907,7 +918,7 @@ def spec_gate(real, mock, budget, kind, diff_png, enforce_odiff=True, waivers=()
     ratio = real["height"] / mock["height"] if mock["height"] else math.inf
     height_ok = HEIGHT_RATIO[0] <= ratio <= HEIGHT_RATIO[1]
     parity = judge_parity(real["text"], mock["text"])
-    labels = judge_labels(real.get("labels", []), mock.get("labels", []))
+    labels = judge_labels(real.get("labels", []), mock.get("labels", []), label_words_waived)
     pct = odiff(real["png"], mock["png"], diff_png)
     target = TARGET_TAB if kind == "tab" else TARGET_SHEET
     odiff_ok = pct <= budget + ODIFF_TOLERANCE
@@ -953,8 +964,17 @@ def print_spec_table(rows):
     for name, _, _, r in rows:
         for gate, reason in r["waived"].items():
             print(f"  WAIVED {name} {gate}: {reason}")
-        if not r["labels"]["ok"]:
-            print(f"  {name}: labels missing {r['labels']['missing'][:14]}")
+        lab = r["labels"]
+        if lab["waived"]:
+            by_reason = {}
+            for word, reason in lab["waived"].items():
+                by_reason.setdefault(reason, []).append(word)
+            for reason, words in by_reason.items():
+                print(f"  WAIVED {name} label words {sorted(words)}: {reason}")
+        if lab["unused"]:
+            print(f"  {name}: unused label-word waivers {lab['unused']} (the surface has them, or the mock does not)")
+        if lab["missing"]:
+            print(f"  {name}: labels missing {lab['missing'][:20]}")
 
 
 def surface_waivers(spec, surface):
@@ -980,7 +1000,7 @@ def measure_spec(args, page, label, spec, tokens=None):
             results[s["name"]] = {"ok": False, "error": "the surface did not open"}
             continue
         results[s["name"]] = spec_gate(r_rec, m_rec, s["budget_odiff_percent"], s["kind"], diff_dir / f"{s['name']}.png",
-                                       enforce_odiff=(label != "30d"), waivers=surface_waivers(spec, s),
+                                       enforce_odiff=(label != "30d"), waivers=surface_waivers(spec, s), label_words_waived=s.get("label_words_waived"),
                                        final=getattr(args, "final", False))
         results[s["name"]]["final"] = getattr(args, "final", False)
         results[s["name"]]["real_height"], results[s["name"]]["mock_height"] = r_rec["height"], m_rec["height"]
