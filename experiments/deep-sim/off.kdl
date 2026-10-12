@@ -1,0 +1,4 @@
+// Every capability of the deep-simulation work switched off at once, for the paired comparison of the
+// shipped pack against the same executable without them. Each capability adds its switch here.
+// Incidents: `incident-limit 0` keeps none for anyone; nothing else in a run differs.
+patch tuning { incident-limit 0; }

@@ -281,3 +281,7 @@ header comment. `experiments/deep-sim/links.json` is a `matrix` plan over the st
 three floors, 180 days, seeds 1, 2 and 42) with the baseline and one candidate per overlay:
 `worldlab matrix experiments/deep-sim/links.json`. The switches are `withhold-*` keys of `tuning` (zero as shipped), the
 guild `pool-capacity` (zero is no pool) and the quartermaster standard's `effect` (zero units).
+
+`experiments/deep-sim/off.kdl` switches every capability of that work off at once (so far incidents, by
+`incident-limit 0`), and `experiments/deep-sim/no-incidents.kdl` switches off incidents alone. Each is compared with
+the shipped pack on the same executable.

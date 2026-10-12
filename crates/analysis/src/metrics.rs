@@ -321,6 +321,20 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     // What the living hold at the end: how full their memory is, and of what.
     let living:Vec<_>=world.players.iter().filter(|player|player.is_alive()).collect();
     for share in [50,90,99] {if let Some(value)=percentile(&living.iter().map(|player|player.beliefs.len() as u32).collect::<Vec<_>>(),share) {values.insert(format!("beliefs.living_p{share}"),i64::from(value));}}
+    // The particular acts the living hold: how many each, of what kind, by what road, and how many of
+    // them stand with no deed of their kind held of the doer (the two are taught together and travel apart).
+    if !living.is_empty()&&!content.incidents.is_empty() {
+        for share in [50,99] {if let Some(value)=percentile(&living.iter().map(|player|player.incidents.len() as u32).collect::<Vec<_>>(),share) {values.insert(format!("incidents.living_p{share}"),i64::from(value));}}
+        values.insert("incidents.holders_permille".into(),mul_div(living.iter().filter(|player|!player.incidents.is_empty()).count() as i64,1000,living.len() as i64));
+        let held=||living.iter().flat_map(|player|player.incidents.held().iter().map(move |incident|(*player,incident)));
+        for kind in &content.incidents {values.insert(format!("incidents.kind.{}",kind.name),held().filter(|(_,incident)|incident.kind==kind.id).count() as i64);}
+        for (name,distance) in [("took-part",0),("saw",1),("told",2),("read",3),("board",4)] {values.insert(format!("incidents.source.{name}"),held().filter(|(_,incident)|incident.source.distance()==distance).count() as i64);}
+        if let Some(deed_fact)=content.runtime.fact(a2_content::runtime::FactName::Deed) {
+            let named=||held().filter_map(|(player,incident)|content.incidents[incident.kind.index()].deed.map(|deed|(player,a2_sim::FactKey {kind:deed_fact,a:incident.doer.0,b:u32::from(deed.0)})));
+            values.insert("incidents.of_a_deed_kind".into(),named().count() as i64);
+            values.insert("incidents.without_deed".into(),named().filter(|(player,key)|player.beliefs.binary_search_by_key(key,|belief|belief.key).is_err()).count() as i64);
+        }
+    }
     if !living.is_empty() {
         values.insert("beliefs.living_max".into(),living.iter().map(|player|player.beliefs.len() as i64).max().unwrap_or(0));
         values.insert("beliefs.at_limit_permille".into(),mul_div(living.iter().filter(|player|player.beliefs.len()>=world.belief_limit(player.id)).count() as i64,1000,living.len() as i64));

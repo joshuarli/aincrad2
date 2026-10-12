@@ -558,6 +558,7 @@ run cannot measure (no clear, no raids) is listed under `unavailable`, never giv
 | Evaluated gates | `funnel.<stage>.attempts/.passed/.rate_permille/.refused.<reason>`, per boss `funnel.boss<ID>.<stage>.*`, `funnel.boss_count`, `instrumentation.state_bytes` |
 | Cost (batch only where noted) | `elapsed_micros`, `decisions_per_second`, `ns_per_decision`, `day100_ns_per_decision`, `story.recognition_micros`, `peak_allocation_bound_bytes` (batch), `beliefs_p50/p99`, `edges_p50/p99`, `chronicle_bytes_per_player_day` (raw), `chronicle_storage_bytes_per_player_day` (encoded), `snapshot_bytes` |
 | Memory of the living | `beliefs.living_p50/_p90/_p99/_max`, `beliefs.at_limit_permille`, `beliefs.kind.<kind>`, `beliefs.kind_most.<kind>` (the most one living person holds, against its cap) |
+| Incidents of the living | `incidents.living_p50/_p99` (held per person), `incidents.holders_permille`, `incidents.kind.<kind>`, `incidents.source.<took-part\|saw\|told\|read\|board>`, and `incidents.without_deed` of `incidents.of_a_deed_kind`: incidents whose kind names a deed, and how many of them their holder keeps with no deed belief of that kind about the doer. Absent from a pack with no incident kinds |
 | Narration, tempo | `narration.kept_fights`, `narration.summaries_citing` (batch only); `tempo.*` |
 
 **Funnel.** `funnel.*` reads passive gate tallies rather than reconstructing refusals from the chronicle. Each invocation
