@@ -40,6 +40,71 @@ exactly that daily checkpoint. `make run` keeps the executable once under
 so a run directory carries no debug symbols; batch commands keep one executable outside
 the seed directories likewise.
 
+## Profiling a run
+
+Every `make run` is an `allocation-audit` build and profiles itself into the run directory;
+there is no separate profiling target.
+
+- `profile-phases.txt`: the simulation's time by phase (view, review, offers, decision,
+  fight, and `other`: scheduler, applying turns, bookkeeping), each as exclusive time, share
+  and allocation requests per call. Shares sum to the simulation's time; the clocks include the
+  counting cost, so rank phases by share and do not read the milliseconds as release speed.
+- `profile-samples.txt`: the 25 hottest leaf functions by self time over the whole process
+  (`scripts/sample-run.sh`: `sample` on macOS, `perf record` on Linux, unsampled with a
+  message if `perf` is missing). It covers content compilation, saving, snapshots, hashing and
+  the history page as well as the simulation, which the phase table does not. Names are raw
+  mangled Rust symbols.
+
+Both are single-seed, instrumented measurements for deciding where to look. Speed claims still
+come from an uninstrumented release build (`batch`'s gate); allocation stacks on Linux come from
+Heaptrack ([worldlab.md](worldlab.md) §7).
+
+### Reading at scale: 200 people, 10 floors, 60 days (seed 1, macOS, iteration build)
+
+`make run PLAYERS=200 FLOORS=10 DAYS=60`: 198 s wall, of which the simulation was 108 s
+(instrumented). The world stalled rather than ending, 191 million allocation requests.
+
+| Phase | Share | Allocs/call | Calls |
+|---|---:|---:|---:|
+| decision (own glue) | 19.1% | 73 | 208 k |
+| offers | 17.7% | 85 | 373 k |
+| view | 14.7% | 175 | 379 k |
+| review | 10.4% | 40 | 208 k |
+| fight | 2.5% | 1,232 | 13 k |
+| other | 35.3% | | |
+
+From 100 people over 7 days to 200 over 60, view allocations per call went from 118 to 175 and
+offers from 66 to 85, so the per-decision cost still grows with the crowd. Fights are cheap
+overall but allocate heavily per call.
+
+What to scale, in order of evidence:
+
+1. **Daily snapshots are quadratic on disk.** Each `snapshots/dNNN.bin` holds the whole world
+   with its chronicle prefix: 1.3 MB on day 1, 8 MB on day 10, 27 MB on day 30, 55 MB on day 59.
+   The 64 files total 1.7 GB for 60 days, and the run directory is 1.8 GB. Growth is about
+   0.9 MB per day per snapshot, so 180 days is roughly nine times that, and 1,000 people more.
+   Serializing them (postcard of chronicle events, propagation records and fact keys) and
+   hashing them (blake3) are all among the top self-time functions, so the same cost shows up
+   as wall time. Store the chronicle once and have checkpoints reference a length, as the
+   report notes below already propose, or checkpoint less often.
+2. **`other` is 35% of the simulation.** The scheduler, applying turns and per-day
+   `validate_invariants` (saved runs validate each day) live here and are not split further.
+   Add phase scopes for turn application and the daily validation before optimizing it.
+3. **Belief lookup and name resolution.** `Beliefs::get`, `World::held_name`,
+   `Content::hub_travel_fee`, `Content::book_of` and `agent::life::means` rank high in the
+   sample; these are called per view and per decision, so they are the first candidates for
+   the "build once per place and minute" bound below.
+4. **History page.** `analysis::highlights::felt_near` and `analysis::retelling` appear among
+   the hottest functions, and the 90 s of wall time outside the simulation includes rendering
+   a 16 MB page. It is not simulation cost, but it dominates a short `make run`.
+5. **Allocation traffic.** 324 GB requested over the run; `mi_free`/memmove and the audit
+   counter itself are visible. Views at 175 requests per call are the largest allocator
+   consumer by call count.
+
+The sample is whole-process and the stage split of the 90 s outside the simulation (saving,
+snapshots, hashing, validation, history render) is inferred from function names, not measured.
+Timing those stages is the next instrumentation to add.
+
 ## Build, allocator and workers
 
 - **Profiles** (`Cargo.toml`). `release` keeps overflow checks, limited debug info,
@@ -88,11 +153,11 @@ a single run rather than a batch is slow.
 - Cost per decision grows with population (about 1.75 times from 200 to 1,000 people
   when last compared), so the crowd costs something but not its square.
 
-**First, find the 1.75.** Run the phase table at 200 and at 1,000 people and see which
-phase carries the difference (the list of who is here in every view, tavern talk, looking
-for someone to propose to). Bound it (an index of people by place, a cap on how many
-others a person attends to, anything rebuilt per decider that could be built once per
-place and minute) before reaching for a second core.
+**First, find the 1.75.** Compare the phase tables of `make run` at 200 and at 1,000
+people (above) and see which phase carries the difference (the list of who is here in every
+view, tavern talk, looking for someone to propose to). Bound it (an index of people by place,
+a cap on how many others a person attends to, anything rebuilt per decider that could be built
+once per place and minute) before reaching for a second core.
 
 **Ways to use more than one core**, in order of how much they change:
 

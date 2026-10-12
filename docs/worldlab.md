@@ -667,6 +667,8 @@ scripts; it needs no server, network or model call, but it needs JavaScript (wit
 so and shows nothing). The iteration profile keeps the loop quick and does not certify the release
 performance gate.
 
+**Profile.** `make run` is an `allocation-audit` build and writes `profile-phases.txt` and `profile-samples.txt` into the run directory; see [PERF.md](PERF.md#profiling-a-run).
+
 **Layout contract.** The report is a desktop page. It has no dropdowns except one: a fight's move
 sentence opens its calculation on a click (`report/tests/no_dropdowns.rs` fails on any other disclosure in a
 fight, death, outing, decision ledger, craft record or crime ledger); a page that runs long is summarised,

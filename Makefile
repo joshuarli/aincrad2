@@ -103,14 +103,19 @@ determinism: ## Determinism seeds and battle scenarios: two separate runs must p
 	cargo xtask determinism
 
 # ── running ───────────────────────────────────────────────────────────────────
-run: ## Write campaign history (RELEASE=dir or source exercise; SEED=n, DAYS=n; default 90 days)
-	cargo build --profile iteration -p a2-worldlab
+# Always an allocation-audit build: the simulation's phase clocks are written when the run ends and
+# the whole process is sampled (scripts/sample-run.sh), so every run says what to optimize.
+# Both land in the run directory as profile-phases.txt and profile-samples.txt. The clocks
+# carry instrumentation cost, so read shares, not release speed.
+run: ## Write campaign history and a profile (RELEASE=dir or source exercise; SEED=n, DAYS=n; default 90 days)
+	cargo build --profile iteration -p a2-worldlab --features allocation-audit
 	@mkdir -p runs
 	@set -eu; run_dir=$$(mktemp -d runs/run.XXXXXX); \
 		rmdir "$$run_dir"; \
 		run_source=$$(mktemp -d runs/run-source.XXXXXX); \
 		cp target/iteration/worldlab "$$run_source/worldlab"; \
-		"$$run_source/worldlab" world $(if $(RELEASE),--release "$(RELEASE)",--profile exercise --content content) --progress --seed $(SEED) --day-cap $(DAYS) $(if $(PLAYERS),--players $(PLAYERS),) $(if $(FLOORS),--floors $(FLOORS),) -o "$$run_dir"; \
+		scripts/sample-run.sh "$$run_source/samples.txt" "$$run_source/worldlab" world $(if $(RELEASE),--release "$(RELEASE)",--profile exercise --content content) --progress --seed $(SEED) --day-cap $(DAYS) $(if $(PLAYERS),--players $(PLAYERS),) $(if $(FLOORS),--floors $(FLOORS),) -o "$$run_dir"; \
+		if test -f "$$run_source/samples.txt"; then mv "$$run_source/samples.txt" "$$run_dir/profile-samples.txt"; fi; \
 		code=$$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["code"])' "$$run_dir/meta.json"); \
 		mkdir -p runs/programs; \
 		if test -f "runs/programs/$$code"; then cmp "$$run_source/worldlab" "runs/programs/$$code"; rm "$$run_source/worldlab"; else mv "$$run_source/worldlab" "runs/programs/$$code"; fi; \

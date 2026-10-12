@@ -878,12 +878,45 @@ fn write_history(saved:&SavedRun,path:&Path)->Result<()> {
 }
 fn run_world_with_progress(options:&RunOptions,progress:bool)->Result<PathBuf> {
     let root=options.output.as_ref().ok_or("world requires -o RUN_DIR to preserve the run behind its history")?;
-    let _=run_with_progress(options,progress)?;
+    let measured=run_with_progress(options,progress)?;
+    #[cfg(feature="allocation-audit")]
+    phase_profile(root,&measured.allocations,measured.elapsed_micros)?;
+    drop(measured);
     // Recorded causes and reasons are enough to read a history. Replaying the world
     // for alternative choice scores is expensive and belongs to `history` and keep-decisions.
     let saved=storage::load(root)?;
     let path=root.join("history.html");write_history(&saved,&path)?;Ok(path)
 }
+/// Writes where the simulation's time went, from the audit's phase clocks, to the run's
+/// `profile-phases.txt`. The
+/// clocks carry the instrumentation's own cost, so the shares rank phases; the milliseconds
+/// are not the release speed.
+#[cfg(feature="allocation-audit")]
+fn phase_profile(root:&Path,counts:&a2_allocation_audit::RunCounts,simulation_micros:u64)->Result<()> {
+    use std::fmt::Write as _;
+    let phases=[("view",counts.views),("review",counts.reviews),("offers",counts.offers),("decision",counts.decisions),("fight",counts.fights)];
+    let simulation=u128::from(simulation_micros)*1_000;
+    let in_phases:u128=phases.iter().map(|(_,phase)|u128::from(phase.exclusive_nanos)).sum();
+    // Phase clocks only run inside the simulation's timed span, so more phase time than that means a clock leaked.
+    let other=simulation.checked_sub(in_phases).ok_or("phase clocks exceed the simulation's elapsed time")?;
+    let mut report=String::new();
+    writeln!(report,"Simulation {} ms; exclusive phase time, shares of the simulation",millis(simulation))?;
+    writeln!(report,"{:<10}{:>12}{:>12}{:>9}{:>12}","phase","calls","ms","share","allocs/call")?;
+    for (name,phase) in phases {
+        let nanos=u128::from(phase.exclusive_nanos);
+        writeln!(report,"{:<10}{:>12}{:>12}{:>9}{:>12}",name,phase.invocations,millis(nanos),share(nanos,simulation),per_call(phase.exclusive.allocation_requests(),phase.invocations))?;
+    }
+    writeln!(report,"{:<10}{:>12}{:>12}{:>9}{:>12}","other","-",millis(other),share(other,simulation),"-")?;
+    writeln!(report,"Measured run: {} allocation requests, {} requested bytes (world setup and state accounting included)",counts.total.allocation_requests(),counts.total.requested_bytes)?;
+    fs::write(root.join("profile-phases.txt"),report)?;
+    Ok(())
+}
+#[cfg(feature="allocation-audit")]
+fn millis(nanos:u128)->String {format!("{}.{}",nanos/1_000_000,nanos/100_000%10)}
+#[cfg(feature="allocation-audit")]
+fn share(part:u128,whole:u128)->String {if whole==0 {"-".into()} else {let tenths=part*1_000/whole;format!("{}.{}%",tenths/10,tenths%10)}}
+#[cfg(feature="allocation-audit")]
+fn per_call(requests:u64,calls:u64)->String {if calls==0 {"-".into()} else {(requests/calls).to_string()}}
 #[cfg(feature="memory-audit")]
 fn audit_memory(path:&Path)->Result<()> {
     let saved=storage::load(path)?;
