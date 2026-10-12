@@ -113,7 +113,8 @@ impl World {
         let changed=existing.is_none_or(|i|{let old=&beliefs[i];old.value!=incoming.value||old.confidence!=incoming.confidence||old.source!=incoming.source||old.hops!=incoming.hops||old.contested!=incoming.contested});
         let limit=self.belief_limit(player);
         let kind_count=beliefs.partition_point(|b|b.key.kind<=kind_id)-beliefs.partition_point(|b|b.key.kind<kind_id);
-        let fame_before=self.fame_before_learning(player,incoming.key,existing.is_some(),limit,kind_count,usize::from(cap));
+        let mut fame=self.fame_touch(player);
+        fame.touch(&self.content,beliefs,incoming.key);
         // Replacing a retained key cannot increase either bound. Overfull pinned sets
         // still need eviction when a friendship or intention stops protecting them.
         if let Some(index)=existing && incoming.confidence.get()>=floor&&beliefs.len()<=limit&&kind_count<=usize::from(cap) {
@@ -127,7 +128,7 @@ impl World {
             let (beliefs,mind,relations)=(&mut learner.beliefs,&learner.mind,&learner.relations);
             let pinned=|key:&FactKey|mind.intention.as_ref().is_some_and(|intention|intention.assumptions.iter().any(|assumption|FactKey::from(&assumption.fact)==*key));
             let friend=|id:u32|relations.iter().any(|relation|relation.friend&&relation.to==PlayerId(id));
-            if incoming.confidence.get()<floor&&!pinned(&incoming.key)&&!(player_argument&&friend(incoming.key.a)) {if let Some(index)=existing{beliefs.remove(index);}if let Some(before)=fame_before {self.update_learned_fame(player,before);}return;}
+            if incoming.confidence.get()<floor&&!pinned(&incoming.key)&&!(player_argument&&friend(incoming.key.a)) {if let Some(index)=existing{beliefs.remove(index);}self.settle_fame(player,fame);return;}
             // Evaluate retention with the incoming key present, but allocate its slot only
             // after eviction. Inserting a temporary extra entry can double a full Vec's backing.
             #[derive(Clone, Copy)]
@@ -150,7 +151,7 @@ impl World {
                 if end-start+usize::from(pending.is_some())<=usize::from(cap){break;}
                 let victim=least(beliefs[start..end].iter().enumerate().map(|(i,b)|(Candidate::Held(start+i),b)).chain(pending.iter().map(|b|(Candidate::Incoming,*b))),
                     |b|(b.confidence,b.learned,b.key),|b|pinned(&b.key)||(player_argument&&friend(b.key.a)));
-                let Some(victim)=victim else {break;};match victim {Candidate::Held(index)=>{beliefs.remove(index);end-=1;},Candidate::Incoming=>pending=None}
+                let Some(victim)=victim else {break;};match victim {Candidate::Held(index)=>{fame.touch(content,beliefs,beliefs[index].key);beliefs.remove(index);end-=1;},Candidate::Incoming=>pending=None}
             }
             while beliefs.len()+usize::from(pending.is_some())>limit {
                 let victim=least(beliefs.iter().enumerate().map(|(i,b)|(Candidate::Held(i),b)).chain(pending.iter().map(|b|(Candidate::Incoming,*b))),
@@ -160,11 +161,11 @@ impl World {
                         (u64::from(b.confidence.get())*u64::from(news)*freshness,b.learned,b.key)
                     },
                     |b|pinned(&b.key)||(content.facts[b.key.kind.index()].args.first()==Some(&FactType::Player)&&friend(b.key.a))).expect("overfull belief set");
-                match victim {Candidate::Held(index)=>{beliefs.remove(index);},Candidate::Incoming=>pending=None}
+                match victim {Candidate::Held(index)=>{fame.touch(content,beliefs,beliefs[index].key);beliefs.remove(index);},Candidate::Incoming=>pending=None}
             }
             if let Some(retained)=pending {let index=beliefs.binary_search_by_key(&retained.key,|b|b.key).expect_err("incoming key is new");beliefs.insert(index,retained.clone());}
         }
-        if let Some(before)=fame_before {self.update_learned_fame(player,before);}
+        self.settle_fame(player,fame);
         if changed && tracked && self.players[player.index()].beliefs.binary_search_by_key(&incoming.key,|b|b.key).is_ok() {
             crate::world::room_for_one(&mut self.propagation);
             self.propagation.push(PropagationRecord::new(self.time,player,incoming.key,incoming.value,incoming.confidence,incoming.source.clone(),incoming.hops));

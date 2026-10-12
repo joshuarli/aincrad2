@@ -17,12 +17,28 @@ pub struct RegistryName {pub person:PlayerId,pub weight:u32,pub standing:i32,pub
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct RegistryBoard {pub location:LocationId,pub day:u32,pub names:Vec<RegistryName>}
 pub(crate) fn status(belief:&Belief)->BeliefStatus {BeliefStatus {retained_confidence:belief.confidence,evidence:Default::default(),fact:belief.key.into(),value:belief.value,confidence:belief.confidence,source:BeliefSource::Observed,learned:belief.learned,last_confirmed:belief.learned,hops:belief.hops}}
-/// Whose held names one learned fact can change, with what each weighed before it.
-pub(crate) enum FameBefore {
-    /// Every subject the holder held a deed of, in subject order.
-    All(Vec<(PlayerId,u32)>),
-    /// One subject alone.
-    One(PlayerId,u32),
+/// The names one learning can move, each with what it weighed before the first change to
+/// it: the subject of an incoming deed and the subject of any deed evicted to make room.
+/// A name no belief change touches keeps its weight, so only these are reckoned again.
+/// A dead holder holds no names, so their learning moves none.
+pub(crate) struct FameTouch {deed:Option<FactKindId>,before:Vec<(PlayerId,u32)>}
+impl FameTouch {
+    /// Notes the name `key` bears on, if it is a deed, before that belief is first changed or removed.
+    pub(crate) fn touch(&mut self,content:&a2_content::Content,beliefs:&[Belief],key:FactKey) {
+        if Some(key.kind)!=self.deed||self.before.iter().any(|(person,_)|person.0==key.a) {return;}
+        self.before.push((PlayerId(key.a),name_in(content,beliefs,PlayerId(key.a)).weight));
+    }
+}
+/// One holder's reckoning of a person's name from the holder's sorted beliefs.
+fn name_in(content:&a2_content::Content,beliefs:&[Belief],person:PlayerId)->a2_model::renown::Name {
+    let Some(kind)=content.runtime.fact(FactName::Deed) else{return a2_model::renown::Name::default();};
+    // Native belief keys are sorted by kind, subject and argument. Project only
+    // the contiguous deeds of this person; the shared reducer keeps their order.
+    let subject=(kind,person.0);
+    let start=beliefs.partition_point(|belief|(belief.key.kind,belief.key.a)<subject);
+    if !beliefs.get(start).is_some_and(|belief|(belief.key.kind,belief.key.a)==subject) {return a2_model::renown::Name::default();}
+    let end=start+beliefs[start..].partition_point(|belief|(belief.key.kind,belief.key.a)==subject);
+    a2_model::renown::name(content,person,beliefs[start..end].iter().map(status))
 }
 
 impl World {
@@ -61,30 +77,13 @@ impl World {
         names
     }
 
-    /// Non-deed replacements cannot affect fame. New facts at the memory bound
-    /// can evict a deed even when the incoming kind is unrelated, and a deed past its
-    /// kind's cap can evict another person's deed. A deed that evicts nothing changes
-    /// the name of its own subject alone, so only that name is reckoned twice.
-    /// `kind_count` is how many facts of the incoming kind are held, `cap` its bound.
-    pub(crate) fn fame_before_learning(&self,holder:PlayerId,incoming:FactKey,existing:bool,limit:usize,kind_count:usize,cap:usize)->Option<FameBefore> {
-        let Some(kind)=self.content.runtime.fact(FactName::Deed) else{return None;};
-        let length=self.players[holder.index()].beliefs.len();
-        if length>limit||!existing&&length==limit {return Some(FameBefore::All(self.held_fame(holder)));}
-        if incoming.kind!=kind {return None;}
-        let crowded=if existing {kind_count>cap} else {kind_count>=cap};
-        let person=PlayerId(incoming.a);
-        Some(if crowded {FameBefore::All(self.held_fame(holder))} else {FameBefore::One(person,self.held_weight(holder,person))})
+    /// Starts noting the names a learning by `holder` moves; see `FameTouch`.
+    pub(crate) fn fame_touch(&self,holder:PlayerId)->FameTouch {
+        FameTouch {deed:self.content.runtime.fact(FactName::Deed).filter(|_|self.players[holder.index()].is_alive()),before:Vec::new()}
     }
-    /// What one living holder's hearsay gives a person's name; the dead hold no names.
-    fn held_weight(&self,holder:PlayerId,person:PlayerId)->u32 {
-        if self.players[holder.index()].is_alive() {self.held_name(holder,person).weight} else {0}
-    }
-    /// `update_held_fame` for what `fame_before_learning` kept.
-    pub(crate) fn update_learned_fame(&mut self,holder:PlayerId,before:FameBefore) {
-        match before {
-            FameBefore::All(before)=>self.update_held_fame(holder,before),
-            FameBefore::One(person,removed)=>{let added=self.held_weight(holder,person);self.change_fame(person,removed,added);},
-        }
+    /// Commits the net change of each name a learning touched.
+    pub(crate) fn settle_fame(&mut self,holder:PlayerId,touch:FameTouch) {
+        for (person,removed) in touch.before {let added=self.held_name(holder,person).weight;self.change_fame(person,removed,added);}
     }
     fn change_fame(&mut self,person:PlayerId,removed:u32,added:u32) {
         if removed==added {return;}
@@ -148,15 +147,7 @@ impl World {
 
     /// A resolver reckoning of one holder's hearsay, using the same pure controller function.
     pub fn held_name(&self,holder:PlayerId,person:PlayerId)->a2_model::renown::Name {
-        let beliefs=&self.players[holder.index()].beliefs;
-        let Some(kind)=self.content.runtime.fact(FactName::Deed) else{return a2_model::renown::Name::default();};
-        // Native belief keys are sorted by kind, subject and argument. Project only
-        // the contiguous deeds of this person; the shared reducer keeps their order.
-        let subject=(kind,person.0);
-        let start=beliefs.partition_point(|belief|(belief.key.kind,belief.key.a)<subject);
-        if !beliefs.get(start).is_some_and(|belief|(belief.key.kind,belief.key.a)==subject) {return a2_model::renown::Name::default();}
-        let end=start+beliefs[start..].partition_point(|belief|(belief.key.kind,belief.key.a)==subject);
-        a2_model::renown::name(&self.content,person,beliefs[start..end].iter().map(status))
+        name_in(&self.content,&self.players[holder.index()].beliefs,person)
     }
     /// The game's tally of what living people hold, in person order. No controller reads it.
     pub fn fame(&self,person:PlayerId)->u32 {
