@@ -377,6 +377,8 @@ pub(super) struct Ctx<'a> {
     pub(super) dossiers:OnceCell<a2_analysis::fights::DossierIndex<'a>>,
     /// Death event identities, retained independently of chronicle slots.
     pub(super) death_events:OnceCell<Vec<EventId>>,
+    /// What each person's death was of, read for everyone once: every creature's sheet asks who fell to it.
+    pub(super) death_causes:OnceCell<Vec<Option<a2_analysis::why::DeathCause>>>,
     /// The chronicle's events in order, under the person each names first, so a sheet about one
     /// person reads their events and not the whole chronicle.
     pub(super) led_by:OnceCell<Vec<Vec<&'a a2_sim::state::ChronicleEvent>>>,
@@ -409,7 +411,7 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:Rc<BiographyIndex>)->Self {
-        Self {truths:a2_analysis::knowledge::Truths::new(&saved.world),featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,outings:a2_analysis::outings::Outings::new(&saved.world,&saved.content),decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),band_of:OnceCell::new(),digests:a2_analysis::frozen::memo(&saved.world,Default::default),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),cause_index:OnceCell::new(),cause_parts:None,speaks:RefCell::default(),why_sheets:RefCell::default(),notable:OnceCell::new(),tie_teller:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),fact_budget:OnceCell::new(),fight_budget:OnceCell::new(),band_budget:OnceCell::new(),expedition_budget:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default(),run:OnceCell::new()}
+        Self {truths:a2_analysis::knowledge::Truths::new(&saved.world),featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,outings:a2_analysis::outings::Outings::new(&saved.world,&saved.content),decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),band_of:OnceCell::new(),digests:a2_analysis::frozen::memo(&saved.world,Default::default),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),cause_index:OnceCell::new(),cause_parts:None,speaks:RefCell::default(),why_sheets:RefCell::default(),notable:OnceCell::new(),tie_teller:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),fact_budget:OnceCell::new(),fight_budget:OnceCell::new(),band_budget:OnceCell::new(),expedition_budget:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),death_causes:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default(),run:OnceCell::new()}
     }
     /// The same history told from the run's stories as already grouped.
     pub(super) fn run_told(self,told:Arc<super::told::Told>)->Self {let _=self.run.set(told);self}
@@ -1100,7 +1102,7 @@ impl<'a> Ctx<'a> {
         let mut fell:Vec<(a2_base::SimTime,PlayerId,LocationId)>=Vec::new();
         for (place,figures) in self.place_figures().iter().enumerate() {
             for (player,at,_) in &figures.fell {
-                if a2_analysis::why::death_cause(&saved.world,&saved.content,*player)==Some(a2_analysis::why::DeathCause::Monster(id)) {
+                if self.death_cause_of(*player)==Some(a2_analysis::why::DeathCause::Monster(id)) {
                     fell.push((*at,*player,LocationId(u16::try_from(place).expect("a place fits"))));
                 }
             }
@@ -1169,6 +1171,10 @@ impl<'a> Ctx<'a> {
         if let Some(remedy)=remedy {figures.push(("Kind",remedy.kind.name().replace('-'," ")));}
         figures.extend(durability.map(|durability|("Durability",durability)));
         if item.buy_price>0 {figures.push(("Vendor",self.say_html("sheet-item-prices",&[("{buy}",super::grouped(u64::from(item.buy_price))),("{sell}",super::grouped(u64::from(item.sell_price))),("{col}",self.mention(Word::Col))])));}
+        // A strip holds a few figures. What a player buys by is the attack, the wear and the price, so where a piece has more
+        // than the strip holds, what goes is how much a plus adds, which is the same for nearly every weapon and is in its tooltip.
+        if figures.len()>super::skeleton::MAX_HIGHLIGHTS {figures.retain(|(label,_)|*label!="Each plus");}
+        assert!(figures.len()<=super::skeleton::MAX_HIGHLIGHTS,"an item's figures fit a strip of facts");
         // Where the fight's rules for it are kept.
         let rules=links.equipment.get(id.index()).copied().flatten().map(|piece|self.rules_link(Rule::Equipment(piece),if matches!(saved.battle.equipment[piece.index()].kind,a2_battle::pack::EquipKind::Weapon(_)) {"How it strikes, by the rules of the fight"} else {"How it is used, by the rules of the fight"}));
         let rules=rules.or_else(||links.consumables.get(id.index()).copied().flatten().map(|draught|self.rules_link(Term::Consumable(draught),"How it works, by the rules of the fight")))
@@ -1215,7 +1221,7 @@ impl<'a> Ctx<'a> {
         };
         let lede=match rules {Some(link)=>format!("{lede}{link}"),None=>lede};
         let mut sheet=Skeleton::new(lede);
-        for (label,value) in figures.into_iter().take(4) {sheet=sheet.highlight(label,value);}
+        for (label,value) in figures {sheet=sheet.highlight(label,value);}
         if let Some((_,told,summary))=story {
             preview.push(summary);
             // A long story keeps how it began and how it stands, and says how much lay between.

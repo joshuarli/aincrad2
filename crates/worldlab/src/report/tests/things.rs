@@ -247,3 +247,17 @@ fn the_strip_leaves_out_a_thing_whose_story_is_only_the_ordinary_traffic_of_a_ru
     assert_eq!(crate::report::things::section(&ctx,|_|true,"things"),"");
     assert!(!crate::report::things::any(&ctx,|_|true));
 }
+
+#[test]
+fn a_weapon_that_is_sold_says_its_price_in_the_strip_of_facts_whatever_else_it_has() {
+    let saved=fixture();let ctx=context(&saved);
+    let weapon=saved.world.players[0].weapon.unwrap();
+    let kind=saved.world.items[weapon.index()].kind;
+    assert!(saved.content.items[kind.index()].buy_price>0,"the fixture's weapon is one a shop sells");
+    for target in [Ref::Gear(weapon),Ref::Kind(kind)] {
+        let sheet=sheet(&ctx,target);
+        let strip=sheet.split("<dl class=\"facts").nth(1).and_then(|rest|rest.split("</dl>").next()).expect("a strip of facts");
+        assert!(strip.matches("<dt>").count()<=super::super::skeleton::MAX_HIGHLIGHTS,"the strip is no longer than a strip: {strip}");
+        for label in ["<dt>Attack</dt>","<dt>Durability</dt>","<dt>Vendor</dt>"] {assert!(strip.contains(label),"{target:?} keeps {label}: {strip}");}
+    }
+}
