@@ -136,8 +136,9 @@ The executor runs by these rules.
   (`crates/sim/src/world.rs:821-847`); `GameSession` accessors for `input_log`, `pending_inputs`, queued turns,
   `last_order` and `next_due` (`crates/runtime/src/lib.rs:25-27,326`); readers for the future-causal `World`
   fields the extraction map needs (`fame_totals`, `fame_days`, `goal_events`, `career_events`,
-  `wedding_events`); and battle counters (`next_event`, `next_uid`, clock generation, `next_injury`) behind
-  `Battle.st`. Each has a parity test showing the hook does not alter causal results. This changes the
+  `wedding_events`). Battle counters need none: `Battle::state()` is `pub` and every `State`, `Fighter` and
+  `Clock` field is `pub` (`next_event`, `next_uid`, `seq`, clock generation, `next_injury`); the inventory lists
+  the `pub(crate)` fields that are not readable (`Battle.st`, `.pack`, `.visual_audience`). Each has a parity test showing the hook does not alter causal results. This changes the
   semantics ID once; the reference build identity is recorded after it and evidence recorded earlier is
   regenerated. No other production change is pre-authorized except O1.
 - **X7 Resolution rule for ambiguity.** Where code and documents disagree and no `DECISIONS.md` entry settles it,
@@ -152,13 +153,16 @@ The executor runs by these rules.
     There is no escrow type; bounty and penance holdings are inside `crime_col()` of `ledger_holdings`
     (`crates/sim/src/ledger.rs:83-100`).
   - Sources: `Known.generation` is always `SourceGeneration(0)` (`crates/battle/src/engine.rs:216`) and the
-    `StaleSource` check (`engine.rs:569`) is unreachable; the rebinding token is the clock generation bumped at
-    `anatomy.rs:250` and checked at `engine.rs:450,654`. There is no regrowth or replacement path.
+    `StaleSource` check (`engine.rs:569`) fires only for a caller-supplied non-zero generation, which no `Act`
+    produces; the rebinding token is the clock generation bumped at `anatomy.rs:250` and in `reset_clock`
+    (`engine.rs:913`) and checked at `engine.rs:450,654,742,748,845`. There is no regrowth or replacement path.
   - Decisive death: the surviving side's tide becomes `max(relative + step, surging).min(bound)`
     (`crates/battle/src/anatomy.rs:287-295`), pinned by `tide_tests.rs:41-42`; shipped `surging` 75, `step`
     25, `bound` 100 (`content/rules/battle/rules.kdl:99-134`). The theorem is parameterized by them. Boss
-    death does not end the fight while guards live. 15 species are `decisive` across
-    `content/floors/*/boss.kdl`; the Illfang bridge is `content/floors/1/boss.kdl:315`.
+    death does not end the fight while guards live. 19 species are `decisive` (10 floor bosses and 9 field
+    bosses across `content/floors/*/boss.kdl` and `field-boss.kdl`); the Illfang species is
+    `content/floors/1/boss.kdl:315` and its bridge entry `:344`. The battle queue's last tie-break key is the
+    engine's insertion counter `seq`, not an event ID, although the documents say event ID.
   - Survival: a grouped vital part skips the vital-tag check (`crates/battle/src/contracts.rs:116`) and a
     subtree is forced Gone in one pass without a per-child `PartLost` (`anatomy.rs:145-150`): both `observed`.
   - Restricted targeting: the part is chosen at startup and re-checked at resolve; an ineligible part yields
@@ -172,8 +176,11 @@ The executor runs by these rules.
   `battlelab check` does not forbid it. Hidden facts held there are `BossDef.phases` (`below_hp`, `hp`,
   `crates/content/src/definitions.rs:208-214`) and the battle pack's `bridge` and `bosses`
   (`crates/battle/src/pack.rs:51,104,129-130`). INF-03's audit enumerates every read of those structures in
-  decision code (today: `phases.len()` at `crates/agent/src/agent/briefing.rs:65`, `raid_min_level` at
-  `roster.rs:33`, `guild_politics.rs:141`, `cohesion.rs:34`) and adds content-mutation paired-world tests, which
+  decision code (today: `phases.len()` at `crates/agent/src/agent/briefing.rs:65`; `raid_min_level` at 8 sites
+  including `roster.rs:33`, `guild_politics.rs:141`, `cohesion.rs:34`; `BossDef.location` at about 10 sites,
+  one ungated by `knows_location` at `guild_works.rs:43`; the own-location encounter table at `actions.rs:1025`;
+  untaught recipes at `craft.rs:168`; unread shop-book teachings at `materials.rs:131`; plus `actions.rs:287,363`,
+  `routes.rs:653,708`, `social.rs:340`; the full list is `verification/transitions/info.json`) and adds content-mutation paired-world tests, which
   `blindness_tests.rs` does not have.
 - **X10 Registers are sharded.** `contracts/<domain>.json`, `transitions/<domain>.json`, `surfaces.json`
   sections and `extraction/<domain>.json`, one file per domain, merged by the tool; the integrator owns only
@@ -309,10 +316,10 @@ named files.
 - **Release** (`docs/RELEASE-FORMAT.md`, `crates/release`): exactly nine regular files, `release.json` plus
   `build-inputs.json`, `effective-calibration.json` and the six packs `content.pack`, `battle.pack`,
   `battle-text.pack`, `story.pack`, `codex.pack`, `telling.pack` (`schema.rs:46-50`); BLAKE3, release ID domain
-  `aincrad2-release-core-v1` (`:14,110`); roster enforced at `loader.rs:154-167`; limits at `lib.rs:26-35`
+  `aincrad2-release-core-v1` (`:14,110`); roster enforced by `check_roster` (`loader.rs:251-265`, `schema.rs:113-128`); limits at `lib.rs:26-35`
   (manifest 64 KiB, JSON 8 MiB, pack 32 MiB, total 128 MiB, container 65,536, items 2,000,000, string 64 MiB,
-  depth 128); inspection does not check the engine and execution requires full descriptor equality
-  (`schema.rs:69-71`, `loader.rs:68-70`). Public API: `inspect`, `load`, `LoadedRelease`, `InspectedRelease`,
+  depth 128); inspection validates the descriptor but does not require it to equal the running engine, and
+  execution requires full descriptor equality (`schema.rs:69-71`, `into_execution` at `loader.rs:165-168`). Public API: `inspect`, `load`, `LoadedRelease`, `InspectedRelease`,
   `canonical_json`, `decode_json`, `validate_world_battle`; `a2-cardinal release build|inspect|verify|diff`.
   There is no release-level fingerprint function and no "list packs" function.
 - **Server** (`crates/server`, `docs/OPERATIONS.md`): `command_requests` primary key `(realm, principal,
