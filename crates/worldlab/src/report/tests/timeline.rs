@@ -107,6 +107,30 @@ fn a_raid_that_went_in_on_an_outing_the_run_holds_is_a_mark_that_opens_the_outin
     assert!(raids.contains("data-kind=\"expedition\" data-result=\"won\"><path class=\"tl-fought\""));
 }
 
+/// A day's mark is taken as the day begins, so what a person earns or spends and the level
+/// they reach after the last morning are the figures the run ends on. The lifeline closes on
+/// them, and agrees with the sheet's head.
+#[test]
+fn a_lifeline_ends_on_the_purse_and_level_the_run_ends_with_not_the_last_morning() {
+    let mut saved=climb().0.clone();
+    let id=Standings::new(&saved).order.iter().copied().find(|id|saved.world.players[id.index()].is_alive()&&!saved.world.players[id.index()].days.is_empty()).unwrap();
+    let last=*saved.world.players[id.index()].days.last().unwrap();
+    assert_eq!(last.day as u32,saved.world.time.day(),"the run ends on a day its last mark began");
+    // After the last morning they spent some of their purse and rose a level.
+    let player=&mut saved.world.players[id.index()];
+    player.wallet=last.wallet/2;player.body.level=last.level+1;
+    let (wallet,level)=(player.wallet,player.body.level);
+    let ctx=context(&saved);
+    let life=ctx.lifeline(id,&[]);
+    let purse=format!("{} on day {}",grouped(u64::from(wallet)),saved.world.time.day());
+    assert!(life.contains(&purse),"the purse line ends on the purse held at the end: {purse} in {life}");
+    assert!(life.contains(&format!("{level} on day {}",saved.world.time.day())),"the level line ends on the level held at the end");
+    let highlights=ctx.person_highlights(id);
+    let figure=|name:&str|highlights.iter().find(|(label,_)|*label==name).unwrap().1.clone();
+    assert!(figure("Purse").starts_with(&grouped(u64::from(wallet))),"the head's purse is the one the line ends on");
+    assert!(figure("Level").ends_with(&format!("→ {level}")),"the head's level ends where the line does: {}",figure("Level"));
+}
+
 #[test]
 fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_tab() {
     let mut saved=climb().0.clone();
@@ -144,7 +168,7 @@ fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_t
             // The line of a life is its own days and no later ones: the level and purse it shows are that moment's.
             let last=player.days.last().unwrap();
             assert_eq!(lane(life,"Level").unwrap().0,"");
-            assert_eq!(lane(life,"Purse").unwrap().0,format!("most {} col",grouped(u64::from(player.days.iter().map(|mark|mark.wallet).max().unwrap()))),"the purse the sheet heads with is today's, so the line says its highest");
+            assert_eq!(lane(life,"Purse").unwrap().0,format!("most {} col",grouped(u64::from(player.days.iter().map(|mark|mark.wallet).chain([player.wallet]).max().unwrap()))),"the purse the sheet heads with is today's, so the line says its highest");
             assert!(u32::from(last.day)<=world.time.day());
             match player.life {
                 Life::Dead {at,..}=>assert!(life.contains(&format!("<title>Died day {}</title>",at.day()))),

@@ -59,8 +59,9 @@ impl Ctx<'_> {
     pub(in crate::report) fn person_highlights(&self,id:PlayerId)->Vec<(&'static str,String)> {
         let player=&self.saved.world.players[id.index()];
         let mut figures=Vec::new();
-        let level=match (player.days.first(),player.days.last()) {
-            (Some(first),Some(last)) if first.level!=last.level=>format!("{} → {}",first.level,last.level),
+        // From the first day's mark to the level held now: the last mark is only the morning of the last day.
+        let level=match player.days.first() {
+            Some(first) if first.level!=player.body.level=>format!("{} → {}",first.level,player.body.level),
             _=>player.body.level.to_string(),
         };
         figures.push(("Level",level));

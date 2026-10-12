@@ -1014,7 +1014,8 @@ tally of living holders' beliefs (a subject's fame continues after death; propag
 missing history is never fabricated). Under it the dead ends are said in figures: the longest unbroken stay in one place,
 a level not raised for a week or more, and the longest week-plus stretch no line of the story covers. Level, purse and
 states come from the simulation's **day marks** (`DayMark`, 8 bytes, written the first time a person is asked what to do
-on a day).
+on a day). A mark is that day's morning, so the level and purse lines close at the end of the life on the level and purse
+held then, the same figures the sheet's head shows.
 
 **Places** (`#places`; `a2_analysis::places`, `report/places.rs`): each floor reached is a **schematic** laid out from the
 pack alone, so it is the same at every moment (first town at the left, each place in a column by how many ways it lies

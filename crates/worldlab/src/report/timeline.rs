@@ -290,18 +290,23 @@ impl Ctx<'_> {
         let marks=&player.days;
 
         // Level and purse: one small line each, on its own scale, with where it began and stands.
-        let line=|value:&dyn Fn(&DayMark)->i64|{
-            let (low,high)=marks.iter().map(value).fold((i64::MAX,i64::MIN),|(low,high),value|(low.min(value),high.max(value)));
-            steps(&scale,marks.iter().map(|mark|(day_start(u32::from(mark.day)),value(mark))),|value|lane_y(value,low,high,LINE_HEIGHT,2),end)
+        // A day mark is taken as the day begins, so the last one is the morning of the last day;
+        // the line closes at the end of the life with what the person holds then, the figures
+        // the sheet heads with, or a day's earnings and spending after its mark would go untold.
+        let closing=(end,i64::from(player.body.level),i64::from(player.wallet));
+        let line=|value:&dyn Fn(&DayMark)->i64,last:i64|{
+            let (low,high)=marks.iter().map(value).fold((last,last),|(low,high),value|(low.min(value),high.max(value)));
+            steps(&scale,marks.iter().map(|mark|(day_start(u32::from(mark.day)),value(mark))).chain([(closing.0,last)]),|value|lane_y(value,low,high,LINE_HEIGHT,2),end)
         };
         let mut courses=Vec::new();
-        if let (Some(first),Some(last))=(marks.first(),marks.last()) {
+        if let Some(first)=marks.first() {
             let level=|mark:&DayMark|i64::from(mark.level);let purse=|mark:&DayMark|i64::from(mark.wallet);
             // The end of a life is ruled through its first line.
             let died=match player.life {Life::Dead {at,..}=>Some(context! {x=>scale.x(at).min(scale.width-1),day=>at.day()}),Life::Alive=>None};
-            courses.push(context! {name=>"Level",figure=>"",path=>line(&level),died,said=>self.say_plain("timeline-level-said",&[("{first}",first.level.to_string()),("{first_day}",first.day.to_string()),("{last}",last.level.to_string()),("{last_day}",last.day.to_string())])});
-            let most=marks.iter().map(|mark|mark.wallet).max().expect("a mark");
-            courses.push(context! {name=>"Purse",died=>None::<Value>,figure=>format!("most {} col",grouped(u64::from(most))),path=>line(&purse),said=>self.say_plain("timeline-purse-said",&[("{first}",grouped(u64::from(first.wallet))),("{first_day}",first.day.to_string()),("{last}",grouped(u64::from(last.wallet))),("{last_day}",last.day.to_string()),("{most}",grouped(u64::from(most)))])});
+            let last_day=end.day().to_string();
+            courses.push(context! {name=>"Level",figure=>"",path=>line(&level,closing.1),died,said=>self.say_plain("timeline-level-said",&[("{first}",first.level.to_string()),("{first_day}",first.day.to_string()),("{last}",player.body.level.to_string()),("{last_day}",last_day.clone())])});
+            let most=marks.iter().map(|mark|mark.wallet).chain([player.wallet]).max().expect("a closing purse");
+            courses.push(context! {name=>"Purse",died=>None::<Value>,figure=>format!("most {} col",grouped(u64::from(most))),path=>line(&purse,closing.2),said=>self.say_plain("timeline-purse-said",&[("{first}",grouped(u64::from(first.wallet))),("{first_day}",first.day.to_string()),("{last}",grouped(u64::from(player.wallet))),("{last_day}",last_day),("{most}",grouped(u64::from(most)))])});
         }
 
         // What they held: a bar through each stretch of days a state lasted. A nerve broken is last, with the course of stress under it.
