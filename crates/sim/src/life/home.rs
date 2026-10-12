@@ -853,7 +853,7 @@ impl World {
         self.players[from.index()].standing.commitments.push(id);self.players[to.index()].standing.commitments.push(id);
         self.send_proposal_message(from,to,id);
         self.schedule(window.end,EventKind::CommitmentDeadline {id});
-        self.record(Receipt::CommitmentProposed {proposer:from,recipient:to,promise:id},self.players[from.index()].body.location);
+        self.record(Receipt::CommitmentProposed {proposer:from,recipient:to,promise:id,expected_answer:self.expected_answer(from,to,&self.standing.commitments[id.index()].proposal)},self.players[from.index()].body.location);
         Ok(())
     }
     /// Carries out an accepted invitation once the two are together: the one asked pays

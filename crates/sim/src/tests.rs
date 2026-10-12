@@ -666,8 +666,8 @@ fn commitment_causes_require_an_earlier_receipt_in_the_chronicle_prefix() {
     let content=fixture();let mut world=World::new(&content,&a2_battle::BattlePack::default(),3);
     let promise=CommitmentId(0);
     world.standing.commitments.push(crate::Commitment {receipt:None,id:promise,created:world.time,created_by:PlayerId(0),recipient:PlayerId(1),proposal:Proposal::Membership,window:Window {start:world.time,end:SimTime(60)},location:Some(LocationId(0)),obligations:Vec::new(),phase:crate::CPhase::Closed,via:None});
-    let first=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0));
-    let second=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0));
+    let first=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0));
+    let second=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0));
     let claim=world.record(Receipt::IntentionChange {planner:PlayerId(0),active:0,method:None},LocationId(0));
     world.chronicle[claim.index()].reasons.push(Reason {reference:ReasonRef::Commitment(promise),weight:1000});
     world.validate_invariants().unwrap();
@@ -679,7 +679,7 @@ fn commitment_causes_require_an_earlier_receipt_in_the_chronicle_prefix() {
     world.chronicle[first.index()].commitment=None;world.chronicle[second.index()].commitment=None;
     world.chronicle[claim.index()].commitment=Some(promise);
     assert_eq!(world.validate_invariants().unwrap_err(),"chronicle commitment cause has no earlier receipt");
-    let later=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0));
+    let later=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0));
     assert!(later>claim);
     assert_eq!(world.validate_invariants().unwrap_err(),"chronicle commitment cause has no earlier receipt");
     world.chronicle[first.index()].time=SimTime::ZERO;world.chronicle[first.index()].commitment=Some(promise);
@@ -697,7 +697,7 @@ fn validation_resumed_after_an_appended_chronicle_agrees_with_a_whole_validation
     world.validate_invariants_after(&mut checked).unwrap();
     // A receipt checked in one validation stands for a cause appended before the next.
     world.standing.commitments.push(crate::Commitment {receipt:None,id:promise,created:world.time,created_by:PlayerId(0),recipient:PlayerId(1),proposal:Proposal::Membership,window:Window {start:world.time,end:SimTime(60)},location:Some(LocationId(0)),obligations:Vec::new(),phase:crate::CPhase::Closed,via:None});
-    let proposed=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0));
+    let proposed=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0));
     world.validate_invariants_after(&mut checked).unwrap();
     world.record_with_causes(Receipt::IntentionChange {planner:PlayerId(0),active:0,method:None},LocationId(0),Some(Vec::new()),vec![Reason {reference:ReasonRef::Commitment(promise),weight:1000}],None);
     world.validate_invariants().unwrap();world.validate_invariants_after(&mut checked).unwrap();
@@ -723,10 +723,10 @@ fn commitment_receipt_is_recorded_before_consequences_and_checked_on_restore() {
     let promise=CommitmentId(0);
     world.standing.commitments.push(crate::Commitment {receipt:None,id:promise,created:world.time,created_by:PlayerId(0),recipient:PlayerId(1),proposal:Proposal::Membership,window:Window {start:world.time,end:SimTime(60)},location:Some(LocationId(0)),obligations:Vec::new(),phase:crate::CPhase::Closed,via:None});
     assert_eq!(world.standing.commitments[0].receipt,None);
-    let receipt=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0));
+    let receipt=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0));
     assert_eq!(world.standing.commitments[0].receipt,Some(receipt));
     world.record_with_causes(Receipt::IntentionChange {planner:PlayerId(0),active:0,method:None},LocationId(0),Some(Vec::new()),vec![Reason {reference:ReasonRef::Commitment(promise),weight:1000}],None);
-    let later=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise},LocationId(0));
+    let later=world.record(Receipt::CommitmentProposed {proposer:PlayerId(0),recipient:PlayerId(1),promise,expected_answer:None},LocationId(0));
     assert_eq!(world.standing.commitments[0].receipt,Some(receipt));
     world.validate_invariants().unwrap();
     let restored=World::restore(&content,&a2_battle::BattlePack::default(),&world.snapshot()).unwrap();

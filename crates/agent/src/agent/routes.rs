@@ -435,7 +435,7 @@ pub(super) fn skill_slot(view: &AgentView<'_>, skill: SkillId) -> Option<u8> {
 pub(super) fn best_smith(view: &AgentView<'_>, content: &Content) -> Option<PlayerId> {
     let smith = content.runtime.career(CareerName::Smith)?;
     view.relationships.iter().filter(|known| known.occupation == Some(smith) && !known.dead && known.player != view.me.id)
-        .map(|known| (known.player, i32::from(known.trust) + i32::from(known.respect) + name_standing(view,content,known.player) + approach(view,content,known.player)))
+        .map(|known| (known.player, i32::from(known.trust) + i32::from(known.respect) + name_standing(view,content,known.player) + approach(view,content,known.player) + expectation(view,content,known.player,ProposalClass::Commercial)))
         .min_by_key(|(id, score)| (-*score, *id)).map(|(id, _)| id)
 }
 
@@ -451,7 +451,7 @@ pub(super) fn material_seller(view: &AgentView<'_>, content: &Content) -> Option
         .min_by_key(|player| {
             let hunter = hunter.is_some() && occupation_of(view, player.player) == hunter;
             let trust = view.relationships.with(player.player).map_or(0, |edge| edge.trust);
-            (!hunter, std::cmp::Reverse(i32::from(trust)+name_standing(view,content,player.player)+approach(view,content,player.player)), std::cmp::Reverse(player.level), player.player)
+            (!hunter, std::cmp::Reverse(i32::from(trust)+name_standing(view,content,player.player)+approach(view,content,player.player)+expectation(view,content,player.player,ProposalClass::Commercial)), std::cmp::Reverse(player.level), player.player)
         }).map(|player| player.player)
 }
 

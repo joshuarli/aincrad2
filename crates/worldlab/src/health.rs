@@ -132,7 +132,7 @@ fn observe(saved:&SavedRun)->Result<Value> {
             "classification":if canonical_configuration {"canonical configuration; overlay and starting-condition provenance unavailable"} else {"noncanonical"}},
         "terminal_reason":saved.meta.end_reason,"observed_horizon_minute":world.time.0,"invariant_error":world.validate_invariants().err(),
         "floors":floors,"horizon_burden":burden(world),"horizon_ranks":ranks(world),"progression":progression(world),"fishing":fishing(&measured,world.time.0),"anomalies":anomalies,
-        "passive_trace_available":evidence.is_some(),"learning_history":learning_history,"progression_history":progression_history,"subsystem_delivery":subsystem_delivery,"meals":meals,"gardens":gardens::report(world),"anomaly_report":anomaly_report,"balance":balance,"narrative":narrative(world,&saved.content)}))
+        "passive_trace_available":evidence.is_some(),"learning_history":learning_history,"progression_history":progression_history,"subsystem_delivery":subsystem_delivery,"meals":meals,"gardens":gardens::report(world),"anomaly_report":anomaly_report,"balance":balance,"narrative":narrative(world,&saved.content),"forecast":forecast(world,&saved.content)}))
 }
 
 /// How readable the world's record is: how often an event says why it happened, and whether
@@ -146,6 +146,15 @@ fn narrative(world:&World,content:&Content)->Value {
             "by_kind":causes.iter().map(|share|json!({"kind":share.kind,"events":share.events,"caused":share.caused,"chained":share.chained})).collect::<Vec<_>>()},
         "descriptor_crowding":crowding.iter().map(|crowd|json!({"scale":crowd.scale,"word":crowd.word,"ties":crowd.held,"of":crowd.of,"value_milli":mul_div(i64::from(crowd.held),1000,i64::from(crowd.of.max(1)))})).collect::<Vec<_>>(),
     })
+}
+
+/// What proposers expected of the people they asked against how those people answered: per class
+/// of proposal and per band of two hundred per mille of the expected answer, how many proposals
+/// there were and how many were taken up, refused and left unanswered. Rows with no proposals are left out.
+fn forecast(world:&World,content:&Content)->Value {
+    use a2_analysis::forecast::{band_name,class_name,forecast_rows};
+    Value::Array(forecast_rows(world,content).into_iter().filter(|row|row.proposals>0).map(|row|
+        json!({"class":class_name(row.class),"band":band_name(row.band),"proposals":row.proposals,"accepted":row.accepted,"refused":row.refused,"unanswered":row.unanswered})).collect())
 }
 
 fn distribution(values:&[i64])->Value {
@@ -250,6 +259,9 @@ fn render(report:&Report)->String {
         let crowded=narrative["descriptor_crowding"].as_array().map(|rungs|rungs.iter().map(|rung|format!("{} '{}' {}",rung["scale"].as_str().unwrap_or("?"),rung["word"].as_str().unwrap_or("?"),a2_analysis::scales::percent(rung["value_milli"].as_i64().unwrap_or(0)))).collect::<Vec<_>>().join(", ")).unwrap_or_default();
         let cause=&narrative["cause_share"];
         out.push_str(&format!("  narrative: events with a recorded cause {} of {}, reaching a second link {}; most common tie words: {crowded}\n",cause["caused"],cause["events"],cause["chained"]));
+        for row in seed["forecast"].as_array().into_iter().flatten() {
+            out.push_str(&format!("  forecast {} expected {}: {} proposed, {} accepted, {} refused, {} unanswered\n",row["class"].as_str().unwrap_or("?"),row["band"].as_str().unwrap_or("?"),row["proposals"],row["accepted"],row["refused"],row["unanswered"]));
+        }
     }
     out.push_str("Batch balance markers: observed medians with requested evidence coverage; B0 baseline judges no stage.\n");
     render_balance(&mut out,&report.balance,true);

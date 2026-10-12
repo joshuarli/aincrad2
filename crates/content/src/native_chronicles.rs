@@ -734,6 +734,7 @@ macro_rules! native_chronicles {
                 proposer: PlayerId => actor("proposer", Person, false, 0),
                 recipient: PlayerId => actor("recipient", Person, false, 0),
                 promise: CommitmentId => commitment("promise", Commitment, false, 0),
+                expected_answer: Option<i32> => second_optional("expected-answer", Number, true, 0),
             }
             CommitmentRefused("commitment-refused", true, Some("refuser")) {
                 refuser: PlayerId => actor("refuser", Person, false, 0),

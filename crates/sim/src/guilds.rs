@@ -167,7 +167,7 @@ impl World {
                 let leader=self.groups[raw].leader.expect("living band has a leader");
                 let window=Window {start:self.time,end:self.time.plus_minutes(1)};
                 self.standing.commitments.push(Commitment {receipt:None,id,created:self.time,created_by:who,recipient:leader,proposal:Proposal::Pay {amount:due,at:self.groups[raw].address,window:window.clone()},window,location:None,obligations:vec![Obligation {who,duty:Duty::Dues {group,amount:due},status:OStatus::Pending}],phase:CPhase::Open,via:None});
-                self.record(Receipt::CommitmentProposed {proposer:who,recipient:leader,promise:id},self.players[who.index()].body.location);
+                self.record(Receipt::CommitmentProposed {proposer:who,recipient:leader,promise:id,expected_answer:None},self.players[who.index()].body.location);
                 let paid=self.players[who.index()].wallet>=due;
                 if paid {self.players[who.index()].wallet-=due;self.groups[raw].purse=self.groups[raw].purse.checked_add(due).expect("purse overflow");}
                 self.terminal_obligation(id,0,if paid {OStatus::Met}else{OStatus::Broken(BreakReason::InsufficientCol)});

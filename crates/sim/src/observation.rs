@@ -401,6 +401,7 @@ impl World {
             ReasonRef::Appeal(by)=>format!("how {} put it",self.player_name(*by)),
             ReasonRef::Condition(kind)=>format!("being {}",self.content.conditions[kind.index()].title.to_lowercase()),
             ReasonRef::Impression {impression,about}=>format!("holding {} to be {}",self.player_name(*about),self.content.impressions[impression.index()].says),
+            ReasonRef::ExpectedAnswer {of,..}=>format!("how {} had answered them before",self.player_name(*of)),
         };
         format!("{description} {:+}",reason.weight)
     }

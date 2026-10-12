@@ -64,6 +64,13 @@ impl World {
             PresumedWhat::Incident {incident}=>crate::agent::presumes_incident(&edges[at].presumed,incident),
         }
     }
+    /// What `proposer` expects `to` to answer to `proposal`, per mille, from the answers on record
+    /// in its class: none where they have none, or no relationship with them.
+    pub(crate) fn expected_answer(&self,proposer:PlayerId,to:PlayerId,proposal:&Proposal)->Option<i32> {
+        let edges=&self.players[proposer.index()].relations;
+        let at=tie(edges,to)?;
+        edges[at].answers.expected(proposal.class(),self.content.tuning.answer_prior)
+    }
     /// How `answerer` came out to `proposer`, as the proposer saw it, counted against the class of the
     /// proposal. A proposer who is gone saw nothing, and neither does one who has no relationship with the answerer.
     pub(crate) fn note_answer(&mut self,proposer:PlayerId,answerer:PlayerId,proposal:&Proposal,answer:Answer) {

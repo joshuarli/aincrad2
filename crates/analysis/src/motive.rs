@@ -515,7 +515,8 @@ impl<'a,'b> Motive<'a,'b> {
             ReasonRef::Condition(kind)=>Some((self.say("reason-condition",&[("{condition}",self.plain(self.content.conditions[kind.index()].title.to_lowercase()))])?,Provenance::Recorded)),
             // What they held the other to be, in the words the impression is given: theirs, and no fact about the other.
             ReasonRef::Impression {impression,about}=>{built.rest(Rest::Person(*about));Some((self.say("reason-impression",&[("{other}",self.person(*about)),("{impression}",self.plain(self.content.impressions[impression.index()].says.clone()))])?,Provenance::Recorded))},
-            ReasonRef::Event(_)|ReasonRef::Commitment(_)=>None,
+            // What a proposer expected of the one they asked is a forecast of the other's answer, which a clause about why the proposer acted says nothing of.
+            ReasonRef::Event(_)|ReasonRef::Commitment(_)|ReasonRef::ExpectedAnswer {..}=>None,
         }
     }
 
@@ -653,7 +654,7 @@ impl<'a,'b> Motive<'a,'b> {
                     let clause=they(&predicate);
                     (predicate,clause,Provenance::Recorded)
                 },
-                ReasonRef::Consideration {..}|ReasonRef::Event(_)|ReasonRef::Commitment(_)=>continue,
+                ReasonRef::Consideration {..}|ReasonRef::Event(_)|ReasonRef::Commitment(_)|ReasonRef::ExpectedAnswer {..}=>continue,
             };
             // Two memories of one person that read the same are one reason.
             if !pieces.iter().any(|known|known.predicate.text==predicate.text) {pieces.push(Piece {weight:reason.weight,predicate,clause,provenance,memory:matches!(reason.reference,ReasonRef::Memory {..}),nature:matches!(reason.reference,ReasonRef::Trait(_))});}

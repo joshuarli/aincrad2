@@ -106,6 +106,9 @@ template "reason-condition" { text "they were {condition}" }
 // told. Its words say what the holder held, and never that the other did or is the thing.
 template "reason-impression" { text "they held {other} to be {impression}" }
 
+// What the proposer expected of the one they asked comes of how that person had answered them before.
+template "reason-expected-answer" { text "of how {other} had answered them before" }
+
 // Three reasons, one sentence.
 template "reasons-for" { text "Because {for}." }
 template "reasons-against" { text "Though {against}." }

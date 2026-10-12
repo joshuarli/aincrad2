@@ -121,6 +121,15 @@ pub(super) fn name_standing(view:&AgentView<'_>,content:&Content,person:PlayerId
 pub(super) fn approach(view:&AgentView<'_>,content:&Content,of:PlayerId)->i32 {
     a2_model::impression::weight(view.me.impressions,&content.impressions,of,a2_content::ImpressionHook::Approach)
 }
+/// What the person expects of `of`'s answer to a proposal of `class`, per mille, from the answers
+/// of theirs on record: none where there is none, and then it weighs nowhere.
+pub(super) fn expected_answer(view:&AgentView<'_>,content:&Content,of:PlayerId,class:ProposalClass)->Option<i32> {
+    view.relationships.with(of)?.answers.expected(class,content.tuning.answer_prior)
+}
+/// What the expected answer adds to a key that ranks whom to turn to with a proposal of `class`.
+pub(super) fn expectation(view:&AgentView<'_>,content:&Content,of:PlayerId,class:ProposalClass)->i32 {
+    expected_answer(view,content,of,class).map_or(0,|expected|expected_answer_weight(expected,content.tuning.expect_weight))
+}
 /// Whether what the person holds of `of` turns them from depending on them: an impression weighs
 /// against it and their own trust of that person does not make it up. Trust alone never does
 /// this, so someone held in no such impression is approached exactly as before.
@@ -167,6 +176,8 @@ pub(super) fn can_propose(view: &AgentView<'_>, content: &Content, to: PlayerId,
     let active = |commitment: &&CommitmentStatus| matches!(commitment.state, CommitmentState::Proposed | CommitmentState::Accepted | CommitmentState::Active);
     commitment_slots_used(view) < 8
         && !turned_from(view, content, to)
+        // Someone whose answers to this kind of proposal have mostly been no is not asked again.
+        && !expected_answer(view, content, to, proposal.class()).is_some_and(|expected| expected < i32::from(content.tuning.approach_floor))
         && (!romance::shared(proposal) || romance::proposal_allowed(&Deliberation::new(view,content),content,to,proposal))
         && (!matches!(proposal,Proposal::PartyInvite)||willing_to_party_view(view,to))
         && !matches!(proposal, Proposal::RaidSignup { boss } if raid_attendance(view, *boss).is_some())
@@ -1249,6 +1260,79 @@ mod tests {
         assert!(decide(&actor,&content).acts.iter().any(|act|matches!(act,Act::Propose {to:PlayerId(1),proposal:Proposal::PartyInvite,..})));
         actor.relationships[0].affinity = -20;actor.relationships[0].trust=20;actor.mind.intention=None;actor.mind=review(&actor,&content);
         assert!(decide(&actor,&content).acts.iter().any(|act|matches!(act,Act::Propose {to:PlayerId(1),proposal:Proposal::PartyInvite,..})));
+    }
+
+    /// Two people here, equally known and equally liked, a method that invites one of them to a party,
+    /// and the answers the first has given the person deciding.
+    fn invitation_between_two(first_answers: Answers) -> (Observation, Content) {
+        let mut content = pack();
+        // The values the pack ships with.
+        (content.tuning.answer_prior, content.tuning.approach_floor, content.tuning.expect_weight) = (2, 200, 200);
+        content.goals[0].complete = "ongoing".into();
+        content.verbs[1].name = "propose".into();
+        content.verbs[1].resolver = "propose".into();
+        content.verbs[1].kind = VerbKind::Act;
+        content.methods[0].steps = vec![StepDef { operator: StepOperator::Verb(VerbId(1)), selector: Some("party-candidates".into()), argument: Some("party-invite".into()), until: None }, StepDef { operator: StepOperator::Attend, selector: None, argument: None, until: None }];
+        let mut actor = view();
+        for id in 1..3 {
+            actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,spouse:None,gender:a2_base::Gender::Man,age:20, asked_turnback:false,nerve_band:0,group:None, hurt: Default::default(), player: PlayerId(id), level: 3, weapon: None, party: None, raid: None, missing_parts: Vec::new() });
+            actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:if id==1 {first_answers} else {Answers::default()},fights:0,player:PlayerId(id),trust:0,affinity:0,respect:0,familiarity:Permille::new(100),friend:false,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        }
+        actor.mind = review(&actor, &content);
+        (actor, content)
+    }
+    /// Whom the person invites under this pack, their plan taken up afresh under it.
+    fn invited(actor: &Observation, content: &Content) -> Vec<PlayerId> {
+        let mut actor = actor.clone();
+        actor.mind.intention = None;
+        actor.mind = review(&actor, content);
+        decide(&actor, content).acts.iter().filter_map(|act| match act { Act::Propose { to, proposal: Proposal::PartyInvite, .. } => Some(*to), _ => None }).collect()
+    }
+    fn refused_by_the_first(times: u16) -> Answers {
+        let mut answers = Answers::default();
+        answers.social.refused = times;
+        answers
+    }
+
+    #[test]
+    fn after_refusals_of_one_class_the_proposer_approaches_someone_else_and_with_no_weight_does_not() {
+        let (actor, mut content) = invitation_between_two(refused_by_the_first(4));
+        // Equal otherwise, the one who has said no four times is under the floor and the other is asked.
+        assert_eq!(expected_answer(&subjective(&actor, &mut content), &content, PlayerId(1), ProposalClass::Social), Some(166));
+        assert_eq!(invited(&actor, &content), vec![PlayerId(2)]);
+        let meet = Proposal::Meet { at: actor.me.location, window: window(&subjective(&actor, &mut content), &content) };
+        assert!(can_propose(&subjective(&actor, &mut content), &content, PlayerId(1), &meet), "another class is not held against them");
+        // With the expected answer off, nothing tells them apart and the lower ID is asked, as before any answer.
+        content.tuning.expect_weight = 0;
+        content.tuning.approach_floor = 0;
+        assert_eq!(invited(&actor, &content), vec![PlayerId(1)]);
+    }
+
+    #[test]
+    fn a_weaker_expectation_that_is_above_the_floor_only_moves_the_ranking_and_the_weight_zero_takes_it_back() {
+        // One refusal in three: 500 * 2 / 3 = 333 per mille, over the floor, under an even chance.
+        let (actor, mut content) = invitation_between_two(refused_by_the_first(1));
+        assert_eq!(invited(&actor, &content), vec![PlayerId(2)], "the ranking prefers the one expected to say yes");
+        content.tuning.expect_weight = 0;
+        assert_eq!(invited(&actor, &content), vec![PlayerId(1)]);
+        content.tuning.expect_weight = 200;
+        content.tuning.approach_floor = 400;
+        assert!(!can_propose(&subjective(&actor, &mut content), &content, PlayerId(1), &Proposal::PartyInvite), "under the floor, they are not asked at all");
+    }
+
+    #[test]
+    fn with_no_answers_on_record_every_decision_equals_the_one_made_with_the_switches_off() {
+        let (actor, mut content) = invitation_between_two(Answers::default());
+        let on = invited(&actor, &content);
+        assert_eq!(on, vec![PlayerId(1)], "the fixture does propose");
+        content.tuning.expect_weight = 0;
+        content.tuning.approach_floor = 0;
+        assert_eq!(on, invited(&actor, &content));
+        // A person who has only ever been accepted is not expected to refuse, and is ranked at least as high.
+        let mut accepted = Answers::default();
+        accepted.social.accepted = 3;
+        let (actor, content) = invitation_between_two(accepted);
+        assert_eq!(invited(&actor, &content), vec![PlayerId(1)]);
     }
 
     #[test]

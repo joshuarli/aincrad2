@@ -141,6 +141,7 @@ pub fn reason_text(world: &World, reason: &a2_protocol::Reason) -> String {
         ReasonRef::Trait(kind) => said("reason-trait", &[("trait", world.content.traits[kind.index()].name.to_lowercase())]).unwrap_or_else(|| world.content.traits[kind.index()].name.clone()),
         ReasonRef::Appeal(by) => said("reason-appeal", &[("other", world.player_name(*by).to_owned())]).unwrap_or_else(|| format!("how {} put it", world.player_name(*by))),
         ReasonRef::Impression { impression, about } => { let says = world.content.impressions[impression.index()].says.clone(); said("reason-impression", &[("other", world.player_name(*about).to_owned()), ("impression", says.clone())]).unwrap_or_else(|| format!("holding {} to be {says}", world.player_name(*about))) }
+        ReasonRef::ExpectedAnswer { of, .. } => said("reason-expected-answer", &[("other", world.player_name(*of).to_owned())]).unwrap_or_else(|| format!("how {} had answered them before", world.player_name(*of))),
         ReasonRef::Condition(kind) => said("reason-condition", &[("condition", world.content.conditions[kind.index()].title.to_lowercase())]).unwrap_or_else(|| format!("being {}", world.content.conditions[kind.index()].title.to_lowercase())),
     }
 }

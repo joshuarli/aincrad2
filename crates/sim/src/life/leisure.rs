@@ -626,7 +626,7 @@ impl World {
         self.players[from.index()].nerve.leisure.asked_day=Some(self.time.day());
         self.send_proposal_message(from,to,id);
         self.schedule(window.end,EventKind::CommitmentDeadline {id});
-        self.record(Receipt::CommitmentProposed {proposer:from,recipient:to,promise:id},self.players[from.index()].body.location);
+        self.record(Receipt::CommitmentProposed {proposer:from,recipient:to,promise:id,expected_answer:self.expected_answer(from,to,&self.standing.commitments[id.index()].proposal)},self.players[from.index()].body.location);
         Ok(())
     }
     /// Both have come to where they said they would, in time. An outing is kept, and

@@ -207,8 +207,9 @@ pub(super) fn bind_step(view: &Deliberation, content: &Content, goal: &GoalStatu
                                 StepArgument::Meet => can_propose(view, content, id, &Proposal::Meet { at: view.me.location, window: window(view, content) }),
                                 _ => true,
                             };
+                            let class = match runtime.argument.unwrap_or(StepArgument::PartyInvite) { StepArgument::Meet => ProposalClass::Practical, _ => ProposalClass::Social };
                             friend(view).filter(|id| eligible(*id)).or_else(|| (selector == Some(Selector::PartyCandidates))
-                                .then(|| view.here.players.iter().map(|p| p.player).filter(|id| eligible(*id)).min_by_key(|id|(std::cmp::Reverse(name_standing(view,content,*id)),*id))).flatten())?
+                                .then(|| view.here.players.iter().map(|p| p.player).filter(|id| eligible(*id)).min_by_key(|id|(std::cmp::Reverse(name_standing(view,content,*id)+expectation(view,content,*id,class)),*id))).flatten())?
                         },
                         Selector::RaidMeeting => {
                             let organizer=joinable_raid(view, content).map(|(_, organizer, _)| organizer)?;

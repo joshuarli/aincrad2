@@ -71,6 +71,17 @@ tuning {
     // presumes nothing of anyone and is the switch that turns presumed knowledge off. A bound, not
     // calibrated: each entry is memory held on up to relationship-limit relationships.
     presumed-limit 4
+    // What a person expects of another's answer to a class of proposal is `(1000 a + 500 k) / (n + k)`
+    // per mille for `a` acceptances among `n` answers on record, `k` being this: how many answers an
+    // even chance counts for. Not calibrated.
+    answer-prior 2
+    // A person does not put a proposal to one from whom they expect an answer under this (per
+    // mille). Zero never refuses, and is the minimum.
+    approach-floor 200
+    // How many per mille of its distance from 500 the expected answer adds to the key ranking
+    // whom a person turns to. Zero adds nothing: with `approach-floor` zero, the switch that turns
+    // the expected answer off.
+    expect-weight 200
     // Zero disables automatic knowledge exchange and unsolicited fact-sharing offers.
     gossip-facts 2
     // Initial combat policy: remaining HP thresholds in permille.

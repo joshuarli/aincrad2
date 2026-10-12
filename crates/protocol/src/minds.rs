@@ -63,6 +63,11 @@ impl AnswerCount {
         *count=count.saturating_add(1);
     }
 }
+/// How far an expected answer (per mille) moves the key that ranks whom to turn to: `weight` per
+/// mille of its distance from an even chance, rounded down. Below an even chance it counts against.
+pub fn expected_answer_weight(expected:i32,weight:u16)->i32 {
+    i32::try_from(a2_base::fixed::mul_div(i64::from(expected)-500,i64::from(weight),1000)).expect("a weighed expectation fits")
+}
 /// How another has answered the holder, per class of proposal.
 #[derive(Clone,Copy,PartialEq,Eq,Debug,Default,Serialize,Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -70,6 +75,18 @@ pub struct Answers {pub commercial:AnswerCount,pub practical:AnswerCount,pub soc
 impl Answers {
     pub fn of(&self,class:ProposalClass)->&AnswerCount {
         match class {ProposalClass::Commercial=>&self.commercial,ProposalClass::Practical=>&self.practical,ProposalClass::Social=>&self.social,ProposalClass::Information=>&self.information,ProposalClass::Command=>&self.command}
+    }
+    /// What the holder expects of this person's answer in `class`, per mille: none with no answer on
+    /// record, else `floor((1000 a + 500 prior) / (n + prior))` for `a` acceptances among `n` answers,
+    /// an answer left unanswered counting among them and not as an acceptance. The prior is how many
+    /// answers an even chance is worth.
+    pub fn expected(&self,class:ProposalClass,prior:u16)->Option<i32> {
+        let count=self.of(class);
+        let n=i64::from(count.accepted)+i64::from(count.refused)+i64::from(count.unanswered);
+        if n==0 {return None;}
+        let prior=i64::from(prior);
+        let expected=a2_base::fixed::mul_div(1000*i64::from(count.accepted)+500*prior,1,n+prior);
+        Some(i32::try_from(expected).expect("a per mille fits"))
     }
     pub fn note(&mut self,class:ProposalClass,answer:Answer) {
         let count=match class {ProposalClass::Commercial=>&mut self.commercial,ProposalClass::Practical=>&mut self.practical,ProposalClass::Social=>&mut self.social,ProposalClass::Information=>&mut self.information,ProposalClass::Command=>&mut self.command};

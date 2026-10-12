@@ -27,7 +27,10 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         .filter(|seen|view.me.group.as_ref().is_none_or(|group|!group.members.contains(&seen.player)))
         .filter_map(|seen|view.relationships.with(seen.player).map(|edge|(seen.player,edge)))
         .filter(|(id,edge)|edge.affinity>=content.bands.invitation_affinity&&edge.trust>=0&&can_propose(view,content,*id,&Proposal::Membership))
-        .max_by(|a,b|(i32::from(a.1.affinity)+super::social::name_standing(view,content,a.0),a.1.trust).cmp(&(i32::from(b.1.affinity)+super::social::name_standing(view,content,b.0),b.1.trust)).then_with(||b.0.cmp(&a.0))).map(|(id,_)|id);
+        .max_by(|a,b|{
+            let key=|id:a2_base::ids::PlayerId,affinity:i16,trust:i16|(i32::from(affinity)+super::social::name_standing(view,content,id)+super::social::expectation(view,content,id,a2_protocol::ProposalClass::Social),trust);
+            key(a.0,a.1.affinity,a.1.trust).cmp(&key(b.0,b.1.affinity,b.1.trust)).then_with(||b.0.cmp(&a.0))
+        }).map(|(id,_)|id);
     if let Some(to)=candidate {acts.push(Act::FoundBand {to});}
     else if let Some(group)=&view.me.group
         &&view.me.raid.is_none()&&view.me.party.as_ref().is_none_or(|party|party.leader==view.me.id&&party.members.len()<6) {

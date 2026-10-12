@@ -606,14 +606,20 @@ impl World {
         self.players[player.index()].standing.commitments.push(id);self.players[to.index()].standing.commitments.push(id);
         self.send_proposal_message(player,to,id);
         self.schedule(window.end,EventKind::CommitmentDeadline {id});
-        let receipt=Receipt::CommitmentProposed {proposer:player,recipient:to,promise:id};
+        let (expected,class)=(self.expected_answer(player,to,&self.standing.commitments[id.index()].proposal),self.standing.commitments[id.index()].proposal.class());
+        let receipt=Receipt::CommitmentProposed {proposer:player,recipient:to,promise:id,expected_answer:expected};
         let location=self.players[player.index()].body.location;
         // A challenge is not a scored choice, so the plan the challenger holds says nothing of it.
         if matches!(self.standing.commitments[id.index()].proposal,Proposal::Duel {..}) {let evidence=self.challenge_evidence(player,to);self.record_weighed(receipt,location,player,evidence,Vec::new());}
         else {
             // Whom to depend on was weighed with what the proposer holds them to be: where an impression of
             // the other weighs on that, the proposal names it beside the plan it came from.
-            let held=self.impression_terms(player,to,a2_content::ImpressionHook::Approach);
+            let mut held=self.impression_terms(player,to,a2_content::ImpressionHook::Approach);
+            // So was what they expected the other to answer, where they had an expectation and it is on.
+            let tuning=&self.content.tuning;
+            if let Some(expected)=expected.filter(|_|tuning.expect_weight!=0||tuning.approach_floor!=0) {
+                held.push(Reason {reference:a2_protocol::ReasonRef::ExpectedAnswer {of:to,class},weight:a2_protocol::expected_answer_weight(expected,tuning.expect_weight)});
+            }
             if held.is_empty() {self.record(receipt,location);} else {self.record_holding(receipt,location,player,held);}
         }
         Ok(())

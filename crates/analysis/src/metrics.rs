@@ -589,6 +589,7 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     crate::expeditions::measure(world,content,&mut metrics.values);
     crate::apothecary::measure(world,content,&mut metrics.values);
     crate::medicine::measure(world,content,&mut metrics.values);
+    crate::forecast::measure(world,content,&mut metrics.values);
     metrics
 }
 

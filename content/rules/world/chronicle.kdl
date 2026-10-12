@@ -57,6 +57,7 @@ chronicle "commitment-proposed" {
     commitment "promise"
     decided-by "proposer"
     caused
+    second "expected-answer" type="number" optional=#true
 }
 
 chronicle "commitment-kept" {

@@ -87,6 +87,16 @@ definition!(#[derive(Default)] TuningDef {
     // How many things a person presumes one other to know, per relationship. Zero presumes
     // nothing of anyone. A bound, not calibrated, as the three above: memory is its constraint.
     presumed_limit: u16,
+    // What a person expects of how another will answer, from the answers on record in one class of
+    // proposal: the weight, in answers, of an even chance (500 per mille) laid beside them. Not
+    // calibrated, so that an overlay can set it.
+    answer_prior: u16,
+    // The expected answer, per mille, under which a person does not put a proposal to another.
+    // Zero is the minimum and never refuses, with `expect_weight` zero the expected answer is off.
+    approach_floor: u16,
+    // How many per mille of its distance from an even chance the expected answer adds to the key
+    // that ranks the people a person might turn to. Zero adds nothing.
+    expect_weight: u16,
     // The col each traveler pays for instant travel between unlocked floor hubs.
     // Zero is a kernel pack without gates.
     gate_fee: u16,

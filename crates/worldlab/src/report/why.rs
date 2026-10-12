@@ -193,6 +193,7 @@ impl<'a> Ctx<'a> {
             },
             ReasonRef::Trait(kind)=>{let held=content.traits[kind.index()].name.to_lowercase();say("reason-trait",&[("{trait}",if plain {held} else {escape(&held)})])},
             ReasonRef::Appeal(by)=>say("reason-appeal",&[("{other}",person(*by))]),
+            ReasonRef::ExpectedAnswer {of,..}=>say("reason-expected-answer",&[("{other}",person(*of))]),
             ReasonRef::Condition(kind)=>{let held=content.conditions[kind.index()].title.to_lowercase();say("reason-condition",&[("{condition}",if plain {held} else {escape(&held)})])},
             ReasonRef::Impression {impression,about}=>{let says=content.impressions[impression.index()].says.clone();say("reason-impression",&[("{other}",person(*about)),("{impression}",if plain {says} else {escape(&says)})])},
         }
