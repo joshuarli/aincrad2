@@ -146,8 +146,15 @@ The executor runs by these rules.
 - **Known red: two tests fail on `main`** (`cargo test --profile iteration-test -p a2-worldlab --lib`, 281 passed,
   2 failed, 42.5 s): `report::tests::karma_replayed_from_the_chronicle_ends_where_the_world_left_it` (`tests.rs`,
   `75 ends where the world has them`, left -300, right -678) and
-  `report::tests::why::every_death_has_a_sheet_that_walks_back_from_the_last_blow` (`tests/why.rs`). Cause is under
-  triage (§5, P0.1); until it is known they are the baseline's red, not an item's.
+  `report::tests::why::every_death_has_a_sheet_that_walks_back_from_the_last_blow` (`tests/why.rs`, "the retained
+  fight is still named even without its own sheet"). Both start at `05d8c5e0` ("Impressions weigh…", the commit that
+  made `PACK_FORMAT` 81 and changed the world `told_world(content,pack,3)` builds); both pass at every earlier commit
+  tried (`7f8a4107` through `2bc3ece4`) and fail at `05d8c5e0`, `a95f74a6` and `main`. **In both the test is the stale
+  party** (triage 2026-10-12): (1) the karma test replays only the chronicle's Karma consequences, but a killer's karma
+  also moves by `killing_cost` (`crates/sim/src/violence.rs:255-259`: ceiling lowered to -300 plus the unseen and duel
+  kill adjustments), which the chronicle does not record; (2) the death-sheet test asserts a fight is named in the
+  chain even when the tab's budget gave it no sheet, which the rule "a step with nothing to offer is not written"
+  (`why.rs`, `new_to_the_sheet`) deliberately does not do. Minimal fixes are in P0.1.
 - **Loop timings.** Regenerate the 30-day run: 70 s (simulation 10 s). Render the page from a saved run with assets
   from disk (`worldlab history RUN --assets crates/worldlab/src/report`): **6.8 s** for 30 days (page 12.2 MB, RSS
   1.4 GB), **22.9 s** for 90 days (page 16.6 MB, RSS 4.8 GB). `cargo build --profile iteration -p a2-worldlab`
@@ -192,11 +199,13 @@ passed on the merged tree). Items name what they own; "prereq" is what must have
 
 ### P0 Ground (one phase, three lanes)
 
-- **P0.1 Triage the two red tests** (worker; `root-cause`). Find the commit and cause, decide which side is wrong
-  (code or test), fix it test first. Likely: `karma_replayed…` pins the old end-of-run karma that the
-  "a dead person's karma and fame lane end at the day they died" fix deliberately changed, or a deep-sim world change
-  moved the fixture; the answer is in a bisect between `7f8a4107` and `main`. Owns the two tests and the code they
-  name. Done: both green or parked with the finding; 283 tests pass.
+- **P0.1 Repair the two stale tests** (worker; `root-cause`). The cause is known (§4). Karma test
+  (`tests.rs`, the loop that compares replayed karma with the world's): skip players whose `renown.ceiling` is below
+  `content.renown.karma_limit` (killers, whose `killing_cost` adjustments the chronicle does not record), with a
+  comment saying the replay does not model it. Death-sheet test (`tests/why.rs:126-132`): require the chain to name
+  the fight's label only if the fight was admitted a sheet; when not, assert the chain has no `data-ref` to it. Owns
+  those two tests only. Done: both green, 283 tests pass, each change one line in the decision log. The wider gap
+  (a killer's lifeline and a dead killer's karma figure omit `killing_cost`) is item H2's, not P0.1's.
 - **P0.2 The harness `scripts/visual/vis`** (worker). Python, standard library only (`odiff` and Chrome as external
   tools), building on `capture.py`, `audit.py`, `shoot.py`, `review-pdf.py`. Subcommands: `refs` (run or verify the two
   reference runs, check the 90-day hash against `spec.json`, check the 30-day day-30 checkpoint equals the 90-day
@@ -280,7 +289,7 @@ tests, and the report tests. Widest lanes: 6.
   lane's files; log each. Prereq: P2. Owns no new files; works through the lanes' files one family at a time.
 - **H2 Data bugs** (worker; `root-cause`): the open list: facts strip fame (decision 3), `fight` Kills credit beside
   the last-blow tag, a dead person's death stated once, "died here" place tooltips rewritten to "fell here" (telling
-  pack), plus anything the gates exposed. Prereq: P2. Test first.
+  pack), plus the killers' karma gap found in triage (`karma_course` in `renown.rs` replays only chronicle Karma consequences; the fix is to make `killing_cost` visible to the report, for example as a chronicle consequence, which changes the simulation and so is parked with a finding unless it can be derived at read time), plus anything the gates exposed. Prereq: P2. Test first.
 
 Phase end: D2 green on the 90-day page; D3 gates logged; the contract tests green.
 
@@ -398,5 +407,5 @@ and the reduced-motion/print test.
 death and the 30/90-day split (§2). The foundation was proven by running real code, not argued: the 30-day run's
 day-30 checkpoint is byte-identical to the 90-day run's (`cmp`), screenshots are deterministic (0 differing pixels
 across repeats and against the committed PNGs), `odiff` runs on mismatched heights and reports a percentage, and the
-re-render and capture loops were timed (§4). Not verified: the cause of the two red tests (triage item P0.1) and whether
+re-render and capture loops were timed (§4). Not verified: whether
 the 45 s capture target is reachable (P0.2 measures it); the report-test run time after a CSS split.
