@@ -61,7 +61,22 @@ impl Ctx<'_> {
     }
     /// The bands someone has been of: every one whose history names them.
     pub(super) fn band_memberships(&self,who:PlayerId)->Vec<&a2_analysis::guilds::GroupHistory> {
-        self.band_histories().iter().filter(|history|history.events.iter().any(|event|self.saved.world.chronicle[event.index()].actors.contains(&who))).collect()
+        let histories=self.band_histories();
+        // Every history is read once for everyone it names, and not once for each person who asks.
+        let of=self.band_of.get_or_init(||{
+            let world=&self.saved.world;
+            let mut of=vec![Vec::new();world.players.len()];
+            for (at,history) in histories.iter().enumerate() {
+                for event in &history.events {
+                    for actor in &world.chronicle[event.index()].actors {
+                        let bands=&mut of[actor.index()];
+                        if bands.last()!=Some(&at) {bands.push(at);}
+                    }
+                }
+            }
+            of
+        });
+        of[who.index()].iter().map(|at|&histories[*at]).collect()
     }
     /// One person's bands as a sheet: each with whether they are still of it, then what the chronicle tells of them there.
     pub(super) fn bands_sheet(&self,who:PlayerId)->Entry {
