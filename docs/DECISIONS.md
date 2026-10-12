@@ -934,3 +934,122 @@ causes already among its plan's reasons and the plan's own adoption leave room. 
 none is held, so no term is added, no gate closes, no key moves and the offer has no candidate.
 *Why `can_propose` gates only on a negative term:* with no impression held every proposer must behave exactly
 as before, and distrust alone never closed that gate.
+
+### D114 — Impressions are measured in a batch and shown by `worldlab player`; `let-me-down` is a fortnight, not a month
+Deep-simulation campaign, 2026-10-12. A batch reads `impressions.holders_permille.<impression>` (of the living,
+the share, in permille, who hold it of anyone) and `impressions.named_by_events.<impression>` (events whose
+reasons name it, once per event), and `worldlab player` prints each impression held with the incidents it rests
+on. Both only read a run: no saved state, no format. *Rule adopted:* an impression held by most of the living,
+or by none of them in three seeds, is rewritten or removed, not tuned around. `let-me-down` counted two failures
+within thirty days and held for 448 to 519 permille of the living across seeds 1, 2 and 42, past half in one;
+it counts them within fourteen days now and holds for 301 to 365. Only its `count` window moved: its `unless`
+(two promises kept within thirty days since) and its weights are as they were. *Off with:* `impression-limit 0`
+makes both metrics zero. *Reversed by* `within-days 30` on that count (and the lapse test and fixture days that
+follow it); no saved state is affected beyond the pack's content fingerprint.
+
+### D115 — A raid's visible roster weighs on answering the call and on keeping a name on it
+Deep-simulation campaign, 2026-10-12. Musters failed for want of signers while eligible people sat unsigned.
+The input `raid-roster-seen` counts the signers a person's own view shows for a call they know of: the pending
+attendances other than their own and the caller's on a call they have signed to, or else the people seen
+standing with the caller in a party or guild who meet the boss's level ask and are in no raid (nothing when the
+caller is not in sight). A signer out of sight is not counted, so the count never moves with truth. The
+consideration `raid-roster-gathered` (curve `raid-roster-gathered`, in `tuning.kdl`, zero at none) shapes it on
+`join-raid`, and the same curve is added to the keep score of a held sign-up. The funnel row `roster-weighed`
+counts, per boss, the weighings where it added anything, passed where it decided the choice. The telling pack
+requires every consideration to be said for and against a choice, so `reason-raid-roster-gathered` is worded
+both ways. `SAVE_FORMAT` 75, `PACK_FORMAT` 82 at the time (D121); no per-person state is added. *Off with:*
+`withhold-roster 1` makes the input zero for both choices (`experiments/deep-sim/no-roster.kdl`); nothing else
+moves. *Reversed by* removing the consideration, curve and input.
+
+### D116 — A relationship keeps what the holder presumes of the other and how that other has answered
+Deep-simulation campaign, 2026-10-12. Two stores sit on each `Relationship` and are shown on
+`RelationshipStatus` to every controller (`PROTOCOL_VERSION` 42 at the time). *Presumed:* a ring of at most
+`presumed-limit` (4 shipped) entries, each a fact with the value the holder last knew the other to have it, or
+an act by kind, doer, target and day, and when. It has four writers and no other: the holder told them; they
+told the holder; both were direct witnesses of one event and the other was among the people the holder
+attended to there; both were present at the earlier pooled muster. The same key replaces its entry; over the
+limit the oldest goes, ties by key; of what was said and heard in the same minute, what the other said stands.
+Nothing is presumed of someone the holder has no relationship with, and nothing corrects a presumption but what
+the holder later sees or hears. *Answers:* per class of proposal, saturating `u16` counts of accepted, refused
+and left unanswered as the proposer saw them, counted at the reply or when the window closes on none, and only
+for a living proposer with a tie. `Proposal::class` is a closed match over every proposal into five classes
+(commercial, practical, social, information, command), so a new proposal cannot be left unclassed. *Memory:* a
+relationship goes from 72 B to 128 B (30 B of counts inline, the ring header), an entry is 24 B, so up to 6,144 B
+of entries and 3,584 B of growth on 64 relationships: about 9.7 KB a person at the bounds. *Off with:*
+`presumed-limit 0` keeps no ring (the counts are always kept and have no switch; what reads them is D118).
+*Reversed by* deleting the two fields and the writers in `crates/sim/src/minds.rs`.
+
+### D117 — A person leaves out of what they say and sell what the other is presumed to hold
+Deep-simulation campaign, 2026-10-12. Tellings, tavern conversation topics, the sale of a fact and the
+`warn-a-friend` warning drop, for each listener, the facts the speaker presumes that listener already holds at
+the value the speaker holds them at, and the acts presumed held; a seller does not propose to a buyer taken to
+hold the fact; a friend taken to hold every incident of a warning is not offered it. Only the speaker's own
+`presumed` entry is read, never the listener's beliefs: a listener who forgot, disbelieved or was corrected is
+still passed over until the speaker sees or hears otherwise. *Side effect, accepted:* what is left out is not
+told, so a listener presumed to hold a fact is not reinforced by hearing it again; corroboration by repeat now
+reaches only those not presumed to hold the thing. *Off with:* `presumed-limit 0`, which leaves every one of
+these the decision made before the store existed (held by tests of each). No new state or format. *Reversed by*
+removing the filter in each of the four places.
+
+### D118 — A person expects an answer from another by class, and does not ask who is expected to refuse
+Deep-simulation campaign, 2026-10-12. With `n` answers on record in a class, `a` of them accepted (unanswered
+counts in `n` and not in `a`), the expected answer is `floor((1000 a + 500 k) / (n + k))` per mille, `k` being
+`answer-prior` (2); with none there is no expectation, no gate and no term. `approach-floor` (200) is the
+expectation under which `can_propose` refuses; above it the keys that rank whom to turn to (`best_smith`,
+`material_seller`, the band's first recruit, `party-candidates`) add `expect-weight` (200) per mille of the
+distance from 500, rounded down, negative below an even chance. A proposal records the expectation as the
+optional `expected-answer` number on `commitment-proposed` (its sentence in the telling pack leaves it unsaid)
+and, where a switch is on and an expectation held, as the term
+`ReasonRef::ExpectedAnswer {of, class}` weighing what it added: a term, not a cause. The forecast is recorded
+whatever the switches say, so `worldlab health` reads it against the outcome in `forecast.<class>.<band>.*`
+(proposals, accepted, and in a seed's rows refused and unanswered; bands of 200 per mille, `none` where there
+was none). `PROTOCOL_VERSION` 43, `PACK_FORMAT` 84 at the time (D121). *Off with:* `expect-weight 0` and
+`approach-floor 0` together (`no-expected-answer.kdl`). *Known limit:* counts do not decay and the pause after a
+remembered refusal is unchanged. A person refused four times in a class with no acceptance expects 166 and is
+not asked there again, and since they are not asked nothing can raise it: only a proposal put to them anyway
+does. This is left, not tuned around, because the experiment reads what it does to the society first.
+*Reversed by* dropping the term, the gate and the field.
+
+### D119 — A raid's briefing is a telling someone can miss; `Raid.prepared` is gone
+Deep-simulation campaign, 2026-10-12. Muster told every raider's `boss-pattern` beliefs to all of them and froze
+the surest per phase as `Raid.prepared`, which every fighter of the raid, and of a party by its members' pooled
+beliefs, went in knowing. That made a briefing no one could miss and no one could be misled by. Now `Raid` holds
+no plan (`SAVE_FORMAT` 77): each fighter goes in with the briefed knowledge of the `boss-pattern` beliefs they
+hold themselves, in a raid and in a party alike. At the muster place, within the window, a native leader tells
+each raider present the patterns they hold that they do not presume the raider holds, and a raider tells the
+leader what the leader did not tell them, each an ordinary `Tell` (so D116 and D117 apply and the funnel row
+`muster-briefing` counts tellings). Whoever is not there has not heard it. A fight that proves a belief wrong
+lays the harm to that belief and to whoever told it. The `boss-surprise` record reads the surest belief among the
+members at the attempt, and the raid story's plan is recomputed from the members' current beliefs, since none
+is frozen. *Off with:* `pooled-muster-briefing 1` restores the earlier muster and the pooled preparation
+(`no-briefing.kdl`, a comparison of telling against pooling); `withhold-muster-briefing 1` still leaves the
+muster without any telling, in either. This revises the muster of D47 and the pooling at formation recorded in D27. Cost:
+a raid that forms late or apart goes in knowing less, which is what the briefing is for. *Reversed by* the
+pooled switch for behaviour; restoring the field for the saved shape.
+
+### D120 — `worldlab packet` writes reading packets from a saved run
+Deep-simulation campaign, 2026-10-12. For events a rule chooses (`refusals-naming-impression`,
+`refusals-naming-answer`, `warnings-told`; each ordered by notability, ties by ascending event ID), `worldlab
+packet RUN --rule R -o DIR` writes one plain-text file per item that a reader who has not seen the simulation can
+answer from: the rule, seed and content fingerprint; the event; its recorded reasons with the learning event
+behind each cited belief and each impression's supporting acts; its causes with their roles; what each person
+involved held at that minute (the run is replayed as `player --at` does); that day's other events; and the next
+seven days of those persons' events, twelve at most. `--other` writes the counterpart beside each, `--lives` the
+dull case. Files are `<rule>-<rank>-event-<ID>.txt`, `<item>.other.txt` and `life-<ID>.txt`, `DIR` must be
+absent or empty, and the same run and arguments give the same bytes. It reads and writes no simulation state and
+carries no format number: a reader of a packet should expect its layout to change with the command.
+`refusals-naming-answer` fails saying it is unavailable, because the expected answer is recorded on a proposal
+and not on a refusal. *Reversed by* deleting `crates/worldlab/src/packet.rs` and its arm.
+
+### D121 — Formats after the campaign's state changes, and its switches stay uncalibrated
+Deep-simulation campaign, 2026-10-12. Since D113: `SAVE_FORMAT` 74 to 77 (the roster switch, the
+relationship's ring and counts, `Raid` without `prepared`), `PACK_FORMAT` 81 to 85 (each new tuning field, the
+roster consideration and curve, the expected answer's term, the pooled-briefing switch) and `PROTOCOL_VERSION`
+41 to 43 (`presumed` and `answers` on `RelationshipStatus`, then `ReasonRef::ExpectedAnswer`). As ever, a save,
+pack or controller of an earlier number is refused, not migrated. The switches the campaign added (`incident-limit`,
+`gossip-incidents`, `impression-limit`, `presumed-limit`, `answer-prior`, `approach-floor`, `expect-weight`,
+`withhold-roster`, `pooled-muster-briefing`, beside the older `withhold-*`) are plain `tuning` fields that are not
+in the calibration profile, against the rule that application-wide controls live there: they are experiment
+switches and structural bounds, not balance, and the experiments read what each does before any is given a
+value to defend. *Reversed by* moving the ones that stay into `crates/base/src/calibration.rs` and the
+checked-in baseline when the experiments end, and deleting those that do not.
