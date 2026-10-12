@@ -273,6 +273,26 @@ mod diagnostic_tests {
         }
     }
     #[test]
+    fn reading_what_a_turn_rested_on_tallies_nothing() {
+        let mut content=fixtures::pack();
+        let floor=|number,locations|a2_content::FloorDef {number,locations,monsters:Vec::new(),boss:None,items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};
+        content.floors=vec![floor(1,vec![LocationId(0)]),floor(2,vec![LocationId(1),LocationId(2)])];
+        // The plan weighs the frontier's danger, so reading what the turn rested on asks where the frontier is.
+        content.considerations.push(a2_content::ConsiderationDef {says:String::new(),id:ConsiderationId(2),name:"frontier-risk".into(),input:"believed-frontier-danger-minus-risk-tolerance".into(),argument:None,curve:CurveId(1),weight:1000});
+        content.methods[0].considerations.push(a2_content::WeightedConsideration {consideration:ConsiderationId(2),gate:true});
+        let mut actor=fixtures::view();actor.mind=fixtures::review(&actor,&content);
+        let seen=fixtures::subjective(&actor,&mut content);
+        let tallied=|capture|{
+            let mut local=DecisionTallies::default();let (turn,used)=actions::decide_internal(&Deliberation::counted(&seen,&content,Some(&local)),&content,capture);
+            let mut tallies=Tallies::new(0);tallies.merge(&mut local);(turn,used,tallies)
+        };
+        let (plain,none,without)=tallied(false);let (captured,_,with)=tallied(true);
+        assert!(matches!(captured.action,Action::Travel {..}|Action::Hunt {..}|Action::Explore),"the turn is one whose beliefs are read: {:?}",captured.action);
+        assert_eq!(plain,captured);assert!(none.is_empty());
+        assert_eq!(with.count(Stage::AscentCandidate),without.count(Stage::AscentCandidate),"the reading counted ascent candidates the decision never considered");
+        assert!(with==without,"the reading moved a tally");
+    }
+    #[test]
     fn ascent_candidates_count_unknown_routes_and_risk_where_they_are_filtered() {
         let mut content=fixtures::pack();
         let floor=|number,locations|a2_content::FloorDef {number,locations,monsters:Vec::new(),boss:None,items:Vec::new(),vendors:Vec::new(),quests:Vec::new()};

@@ -1039,7 +1039,9 @@ pub(super) fn finish_decision(view: &Deliberation, content: &Content, mut acts: 
     super::life::pack(view, content, &action, &mut acts);
     let mut turn = finish_turn(view, content, acts, action);
     recruit_raid(view, content, &mut turn.acts);
-    let used = if capture { belief_uses(view, content, &turn.action) } else { Vec::new() };
+    // The reading asks again where the plan leads and where the frontier lies. It considers nothing
+    // on the person's behalf, so none of its asking is counted as a candidate weighed.
+    let used = if capture { view.uncounted(|| belief_uses(view, content, &turn.action)) } else { Vec::new() };
     (turn, used)
 }
 
