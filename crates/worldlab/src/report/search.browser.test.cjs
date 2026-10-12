@@ -10,7 +10,8 @@ if (!report) throw new Error('A2_SEARCH_REPORT must name an exported HTML histor
 
 // The page lays out for 1000 px and wider and shows only a notice below that.
 async function inReport(run, viewport = { width: 1440, height: 900 }) {
-    const browser = await chromium.launch({ headless: true });
+    // A2_CHROME names a Chrome or Chromium executable when Playwright has no browser of its own.
+    const browser = await chromium.launch({ headless: true, executablePath: process.env.A2_CHROME || undefined });
     try {
         const page = await browser.newPage({ viewport });
         const errors = [];
