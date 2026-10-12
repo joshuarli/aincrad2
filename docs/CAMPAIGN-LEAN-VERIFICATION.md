@@ -150,7 +150,8 @@ The executor runs by these rules.
   - Items: `ItemOwner` has five variants, Group, Player, Location, Destroyed, Dwelling
     (`crates/model/src/state.rs:52-54`). Equipped is `Player.weapon`/`armor` (`world.rs:904`); stored is a group
     store lot or a dwelling (`world.rs:839,847`); a consumed unique item becomes Destroyed (`world.rs:704`).
-    There is no escrow type; bounty and penance holdings are inside `crime_col()` of `ledger_holdings`
+    There is no escrow type; uncollected bounties are the only crime holdings, summed by `crime_col()` into
+    `ledger_holdings` (`Posting.penance` is an `EventId`, not col)
     (`crates/sim/src/ledger.rs:83-100`).
   - Sources: `Known.generation` is always `SourceGeneration(0)` (`crates/battle/src/engine.rs:216`) and the
     `StaleSource` check (`engine.rs:569`) fires only for a caller-supplied non-zero generation, which no `Act`
@@ -269,8 +270,9 @@ named files.
   panic at the maximum: scheduler `seq: u64` (`world.rs:57,337`), `wake_gen` (`relationships.rs:93,173`),
   episodes (`relationships.rs:90`, `verbs.rs:504`, `social.rs:1227`, `bridge/players.rs:16`, `bridge.rs:783`),
   injuries (`bridge.rs:456`, `battle/anatomy.rs:23`, `engine.rs:167,196`). Unchecked `+= 1` (panics under
-  `overflow-checks`, generic message): `encounters.rs:69`, `bridge/nerve.rs:187,288`, `combat.rs:747`,
-  `engine.rs:380,913`, `anatomy.rs:250`, `statuses.rs:104-105`. `PartId(u8)` is cast with `as u8` unchecked
+  `overflow-checks`, generic message): `wake_gen += 1` at `social.rs:1292,1391`,
+  `engine.rs:380,913`, `anatomy.rs:250`, `statuses.rs:104-105` (`encounters.rs:69`, `bridge/nerve.rs:187,288`
+  and `combat.rs:747` are test code). `PartId(u8)` is cast with `as u8` unchecked
   (`battle/src/contracts.rs:19,28,31,56,84`). Only scheduler sequence and wake generation maxima are pinned by
   tests (`crates/sim/src/numeric_envelope_tests.rs:52-67`).
 - **RNG** (`crates/base/src/rng.rs`): `stream(seed, tag, a, b)` keys `seed ^ sm(tag) ^ rotl(sm(a),17) ^
@@ -291,7 +293,7 @@ named files.
   generating `Receipt` (`receipt.rs:97-114`).
 - **Session** (`crates/runtime/src/lib.rs`): `GameSession` has one `pub` field, `world`; future-causal private
   state is `turns`, `pending_inputs`, `input_log`, `slots`, `controls`, `last_order`, `next_opportunity`,
-  `position`, `now` (`:23-28`); admission requires `at >= now` and strictly increasing `order` (`:54-55`),
+  `position`, `now`, `paused`, `observed_debits`, `encounter_resources`, `decisions` (`:23-28`); admission requires `at >= now` and strictly increasing `order` (`:55-56`),
   accepted window `opened..=cutoff` (`:165`); checkpoint format magic `A2GS`, `SESSION_FORMAT` 2.
 - **Battle** (`crates/battle`): ordering `Occ { tick, phase, source, seq, what }` with derived `Ord`
   (`state.rs:358-364`); phases in declaration order Script, Expire, Upkeep, Cue, Resolve, Finish, Ready
