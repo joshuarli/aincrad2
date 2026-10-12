@@ -26,7 +26,7 @@
    "mock_height": 954,
    "baseline_real_height": 17150,
    "baseline_odiff_percent": 94.83,
-   "budget_odiff_percent": 94.83
+   "budget_odiff_percent": 10.08
   },
   {
    "name": "tab-world",
@@ -39,7 +39,7 @@
    "mock_height": 1785,
    "baseline_real_height": 27601,
    "baseline_odiff_percent": 94.14,
-   "budget_odiff_percent": 94.14,
+   "budget_odiff_percent": 14.97,
    "label_words_waived": {
     "accusations": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
     "accused": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
@@ -62,7 +62,7 @@
    "mock_height": 1705,
    "baseline_real_height": 2793,
    "baseline_odiff_percent": 42.89,
-   "budget_odiff_percent": 42.89,
+   "budget_odiff_percent": 13.21,
    "subject": "Mio Nakamura",
    "subject_match": {
     "names": 0.71,
@@ -89,7 +89,7 @@
    "mock_height": 1743,
    "baseline_real_height": 3053,
    "baseline_odiff_percent": 46.49,
-   "budget_odiff_percent": 46.49,
+   "budget_odiff_percent": 11.04,
    "subject": "Emiko Mori",
    "subject_match": {
     "names": 0.71,
@@ -117,7 +117,7 @@
    "mock_height": 2469,
    "baseline_real_height": 2940,
    "baseline_odiff_percent": 21.64,
-   "budget_odiff_percent": 21.64,
+   "budget_odiff_percent": 19.17,
    "subject": "Ayaka Yamada vs Storm Hornet \u00d74",
    "waivers": [
     {
@@ -171,7 +171,7 @@
    "mock_height": 2921,
    "baseline_real_height": 5478,
    "baseline_odiff_percent": 50.12,
-   "budget_odiff_percent": 50.12,
+   "budget_odiff_percent": 17.76,
    "subject": "Diavel, Kibaou and 2 more vs Asterius The Taurus King",
    "subject_match": {
     "names": 0.3,
@@ -212,7 +212,7 @@
    "mock_height": 1034,
    "baseline_real_height": 3100,
    "baseline_odiff_percent": 68.36,
-   "budget_odiff_percent": 68.36,
+   "budget_odiff_percent": 6.69,
    "subject": "The Church Dormitory",
    "subject_match": {
     "names": 0.84,
@@ -239,7 +239,7 @@
    "mock_height": 797,
    "baseline_real_height": 1955,
    "baseline_odiff_percent": 61.26,
-   "budget_odiff_percent": 61.26,
+   "budget_odiff_percent": 14.64,
    "subject": "Raid on Asterius The Taurus King",
    "subject_match": {
     "names": 0.38,
@@ -268,7 +268,7 @@
    "mock_height": 592,
    "baseline_real_height": 1374,
    "baseline_odiff_percent": 58.89,
-   "budget_odiff_percent": 58.89,
+   "budget_odiff_percent": 14.04,
    "subject": "Hina Kimura alone to Hornet Cave",
    "subject_match": {
     "names": 0.46,
@@ -297,7 +297,7 @@
    "mock_height": 864,
    "baseline_real_height": 2143,
    "baseline_odiff_percent": 61.65,
-   "budget_odiff_percent": 61.65,
+   "budget_odiff_percent": 16.51,
    "subject": "Hornet Cave",
    "subject_match": {
     "names": 0.61,
@@ -328,7 +328,7 @@
    "mock_height": 824,
    "baseline_real_height": 3489,
    "baseline_odiff_percent": 77.63,
-   "budget_odiff_percent": 77.63,
+   "budget_odiff_percent": 16.08,
    "subject": "Storm Hornet",
    "subject_match": {
     "names": 0.67,
@@ -352,7 +352,7 @@
    "mock_height": 850,
    "baseline_real_height": 6247,
    "baseline_odiff_percent": 87.13,
-   "budget_odiff_percent": 87.13,
+   "budget_odiff_percent": 17.52,
    "subject": "Illfang the Kobold Lord",
    "subject_match": {
     "names": 0.56,
@@ -383,7 +383,7 @@
    "mock_height": 873,
    "baseline_real_height": 5176,
    "baseline_odiff_percent": 84.03,
-   "budget_odiff_percent": 84.03,
+   "budget_odiff_percent": 6.54,
    "subject": "Greataxe",
    "subject_match": {
     "names": 0.78,
@@ -407,7 +407,7 @@
    "mock_height": 607,
    "baseline_real_height": 833,
    "baseline_odiff_percent": 31.09,
-   "budget_odiff_percent": 31.09,
+   "budget_odiff_percent": 14.79,
    "subject": "Shellback Altar Maul",
    "subject_match": {
     "names": 0.46,
