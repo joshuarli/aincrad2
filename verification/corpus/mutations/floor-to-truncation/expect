@@ -1,3 +1,5 @@
+class semantic
+paths crates/base
 # The mutation replaces floor division by truncating division in the fixed-point helpers.
 # Detector: the comparison reports a differing result. Cases: exactly those with a
 # negative product that the divisor does not divide.

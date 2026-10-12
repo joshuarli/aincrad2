@@ -32,7 +32,7 @@ const USAGE: &str = "usage: a2-verification <command> [options]
   compare --oracle PATH --cases PATH [--report PATH]
                                            compare production and oracle; exit 1 on any mismatch
   fixtures --oracle PATH [--root DIR]      check the literal wire fixtures against both sides
-  mutation-check --oracle PATH [--root DIR] [--mutation ID]
+  mutation-check --oracle PATH [--root DIR] [--mutation ID|all]
                                            apply a mutation to a temporary engine copy and require detection
   smoke --oracle PATH [--root DIR]         fixtures, comparison, mutation, and the evidence record
   recipe --recipe PATH --oracle PATH [--workers N] [--max-cases N] [--timeout-ms N] [--report PATH]
@@ -45,6 +45,7 @@ const USAGE: &str = "usage: a2-verification <command> [options]
 
 const PROFILE: &str = "reference-v1";
 const DEFAULT_MUTATION: &str = "floor-to-truncation";
+const HARNESS_MUTATION: &str = "harness-mutation";
 
 struct Args {
     command: String,
@@ -154,13 +155,30 @@ fn main() -> ExitCode {
         "mutation-check" => {
             let id = args.mutation.as_deref().unwrap_or(DEFAULT_MUTATION);
             let cases = args.cases.clone().unwrap_or_else(|| default_cases(&root));
-            match run_mutation(&root, id, &oracle, &cases) {
-                Ok(m) => {
-                    report_mutation(&m);
-                    if m.detected { ExitCode::SUCCESS } else { ExitCode::from(1) }
+            let ids: Vec<String> = if id == "all" {
+                let mut v: Vec<String> = std::fs::read_dir(root.join("verification/corpus/mutations"))
+                    .into_iter()
+                    .flatten()
+                    .filter_map(Result::ok)
+                    .filter(|e| e.path().join("mutation.patch").is_file())
+                    .filter_map(|e| e.file_name().into_string().ok())
+                    .collect();
+                v.sort();
+                v
+            } else {
+                vec![id.to_string()]
+            };
+            let mut all_detected = true;
+            for id in &ids {
+                match run_mutation(&root, id, &oracle, &cases) {
+                    Ok(m) => {
+                        report_mutation(&m);
+                        all_detected &= m.detected;
+                    }
+                    Err(e) => return fail(e),
                 }
-                Err(e) => fail(e),
             }
+            if all_detected { ExitCode::SUCCESS } else { ExitCode::from(1) }
         }
         "smoke" => smoke(&root, &oracle),
         "contracts" | "coverage" | "matrix" | "mutations" => {
@@ -317,7 +335,8 @@ fn run_mutation(
 ) -> Result<evidence::MutationEvidence, String> {
     let text = std::fs::read_to_string(cases).map_err(|e| format!("{}: {e}", cases.display()))?;
     let dir = root.join("verification/corpus/mutations").join(id);
-    mutation::check(root, &dir, oracle, cases, &text)
+    let evidence = paths::evidence_root(root)?;
+    mutation::check(root, &dir, oracle, cases, &text, &evidence)
 }
 
 fn report_mutation(m: &evidence::MutationEvidence) {
@@ -372,6 +391,15 @@ fn smoke(root: &Path, oracle: &Path) -> ExitCode {
     if !mutation_ev.detected {
         return ExitCode::from(1);
     }
+    match run_mutation(root, HARNESS_MUTATION, oracle, &cases_path) {
+        Ok(h) => {
+            report_mutation(&h);
+            if !h.detected {
+                return ExitCode::from(1);
+            }
+        }
+        Err(e) => return fail(e),
+    }
     let own = match std::env::current_exe() {
         Ok(p) => p,
         Err(e) => return fail(e),
@@ -397,7 +425,10 @@ fn smoke(root: &Path, oracle: &Path) -> ExitCode {
         fixtures: fixture_ev,
         mutation: mutation_ev,
     };
-    let path = root.join(".work/evidence/slice/evidence.json");
+    let path = match paths::evidence_root(root) {
+        Ok(e) => e.join("slice/evidence.json"),
+        Err(e) => return fail(e),
+    };
     if let Err(e) = evidence::write(&path, &record) {
         return fail(e);
     }

@@ -19,6 +19,8 @@ pub struct Binary {
 #[derive(Serialize)]
 pub struct MutationEvidence {
     pub id: String,
+    /// `semantic` or `harness`.
+    pub class: String,
     pub patch_blake3: String,
     pub mutated_adapter_blake3: String,
     pub detector: String,

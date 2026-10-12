@@ -1,0 +1,11 @@
+--- a/verification/adapter/src/trace.rs	2026-10-12 22:03:39.765858888 +0000
++++ b/verification/adapter/src/trace.rs	2026-10-12 22:03:39.767838252 +0000
+@@ -226,7 +226,7 @@
+ 
+ fn unsupported_in(m: &Record, p: &Record) -> Option<String> {
+     [m, p].into_iter().find_map(|r| match &r.result {
+-        ResultClass::Unsupported(f) => Some(f.clone()),
++        ResultClass::Unsupported(_) => None,
+         _ => None,
+     })
+ }

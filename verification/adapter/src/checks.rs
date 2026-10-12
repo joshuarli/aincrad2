@@ -256,11 +256,12 @@ pub fn matrix(root: &Path) -> Result<Vec<Requirement>, String> {
 }
 
 fn expected_detector(expect: &str) -> Option<String> {
-    expect
-        .lines()
-        .filter_map(|l| l.strip_prefix("detector "))
-        .map(|d| d.trim().to_string())
-        .next()
+    // A harness mutation is detected by its named self-test.
+    expect.lines().find_map(|l| {
+        l.strip_prefix("detector ")
+            .map(|d| d.trim().to_string())
+            .or_else(|| l.strip_prefix("selftest ").map(|t| format!("selftest:{}", t.trim())))
+    })
 }
 
 pub fn mutations(root: &Path, evidence: &Path) -> Result<Vec<Requirement>, String> {

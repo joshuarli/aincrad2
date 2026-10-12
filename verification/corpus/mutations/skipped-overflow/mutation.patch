@@ -1,0 +1,11 @@
+--- a/crates/base/src/fixed.rs	2026-10-12 22:05:30.596036345 +0000
++++ b/crates/base/src/fixed.rs	2026-10-12 22:05:30.596910498 +0000
+@@ -100,7 +100,7 @@
+ pub fn mul_div(a: i64, b: i64, c: i64) -> i64 {
+     assert!(c > 0, "mul_div divisor must be positive");
+     // div_euclid with a positive divisor is floor division
+-    a.checked_mul(b).expect("mul_div product overflows i64").div_euclid(c)
++    a.wrapping_mul(b).div_euclid(c)
+ }
+ 
+ /// `floor(a * b / c)` with a full signed 64-bit input product.

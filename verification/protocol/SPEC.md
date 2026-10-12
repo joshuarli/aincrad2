@@ -230,3 +230,19 @@ projected is recorded as omitted, with a reason, in the domain's extraction regi
   when a limit or timeout stopped it. A shard set is complete only when every shard finished. Exploration that
   deduplicates states must key them with `recipe::dedup_key`, which includes sequence counters, generation
   history, RNG identity, consumed rewards and pending plans.
+
+## Evidence root and mutations
+
+- Evidence is written under one root: `A2_EVIDENCE` if set, else `<primary repo root>/.work/evidence`, where
+  the primary root is the parent of `git rev-parse --git-common-dir`, so every lane worktree writes to the same
+  place. The smoke evidence record is `<root>/slice/evidence.json`; mutation scratch copies are
+  `<root>/scratch/mutation/<id>.<pid>` (removed after a run); each mutation run leaves
+  `<root>/mutations/<id>.json` (id, class, detector, detected, patch digest, expected and failing cases),
+  which `mutations check` reads. A record whose patch digest differs from the current patch does not count.
+- `corpus/mutations/<id>/{mutation.patch,expect}`. `expect` keys: `class semantic|harness`, `paths` (the
+  directories the patch may touch: `crates/...` for semantic, `verification/adapter/...` for harness; a patch
+  that touches anything else is refused), and for semantic `detector` and `cases` (the exact failing cases),
+  for harness `selftest` (a cargo test name that passes on the unpatched copy). A semantic mutation is
+  detected when the comparison against the oracle fails with that detector on exactly those cases; a harness
+  mutation when the named self-test fails on the patched copy. A copy that does not build is an error, never a
+  detection. `a2-verification mutation-check --mutation <id>|all`.
