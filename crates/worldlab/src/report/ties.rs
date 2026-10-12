@@ -4,7 +4,7 @@
 //! weighs and gathers; this words it and draws it.
 use minijinja::{context,Value};
 use super::assets::html;
-use a2_analysis::expeditions::{self,Line};
+use a2_analysis::expeditions::Line;
 use a2_analysis::tie_tales::{Arc,TieTale,TieTeller};
 use a2_analysis::tie_tales::CompanyTeller;
 use a2_analysis::ties::{self,Company,Household,Leaving,RaidCompany,RaidOutcome,Sort,Tie,Ties};

@@ -6,7 +6,7 @@ use a2_analysis::told::Told;
 use a2_content::runtime::SkillName;
 use super::sheets::Ctx;
 use super::told::{say,say_counted};
-use super::{grouped,kind,Tab};
+use super::{grouped,Tab};
 
 
 /// Fighting as a field: everyone who won a fight or any experience, in the order of

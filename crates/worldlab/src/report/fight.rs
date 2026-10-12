@@ -7,7 +7,7 @@ use a2_battle_text::{DeferredLinks,Links,Mention,Reading,Source};
 use a2_sim::bridge::{FightRecord,FightResult};
 use super::codex::Term;
 use super::sheets::{Ctx,Entry,Ref};
-use super::{escape,kind,proper_name};
+use super::{escape,proper_name};
 
 mod summary;
 mod roster;
