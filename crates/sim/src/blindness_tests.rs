@@ -1,0 +1,83 @@
+//! A person cannot know what nothing they perceived, were told or remember says. Each test here
+//! changes something one named person has no way to know and requires that person's observation
+//! and decision to stay exactly as they were, at every wake, through both views of the world.
+use a2_base::ids::*;
+use a2_protocol::{Bundle,Good};
+use crate::{Controller,World};
+
+/// Runs `original` and `mutated` side by side while `observer` wakes `wakes` times, and requires
+/// the observer's `Observation` and `Turn` to be equal in the two at every wake. Both views are
+/// held to it: the owned `Observation` an external controller gets, and the borrowed `AgentView`
+/// native decisions read. The two views are not compared with each other: only the owned one
+/// carries the storylet offers. The turn the
+/// original world's observer chose is applied to both, so the two worlds stay in step.
+///
+/// The worlds differ in what the observer cannot know and in nothing else; whatever follows from
+/// that difference in the rest of the world (the others act on it) is part of the test, and a
+/// difference that reaches the observer is the leak it exists to find.
+#[track_caller]
+pub(crate) fn assert_blind_between(mut original:World,mut mutated:World,observer:PlayerId,wakes:usize) {
+    for world in [&mut original,&mut mutated] {world.players[observer.index()].controller=Controller::External(0);}
+    for wake in 0..wakes {
+        let (here,there)=(original.advance_until_external(),mutated.advance_until_external());
+        assert_eq!(here,Some(observer),"wake {wake}: the original world does not wake the observer");
+        assert_eq!(there,Some(observer),"wake {wake}: the mutated world does not wake the observer");
+        let seen=|world:&World|(world.observe(observer),world.observe_view_minding(observer,world.players[observer.index()].mind.status()).into_observation());
+        let ((owned,projected),(owned_mutated,projected_mutated))=(seen(&original),seen(&mutated));
+        assert_eq!(owned,owned_mutated,"wake {wake}: the owned observation moved");
+        assert_eq!(projected,projected_mutated,"wake {wake}: the borrowed view moved");
+        let (turn,turn_mutated)=(crate::agent::decide(&original.observe(observer),&original.content),crate::agent::decide(&mutated.observe(observer),&mutated.content));
+        assert_eq!(turn,turn_mutated,"wake {wake}: the turn from the owned observation moved");
+        let borrowed=|world:&World|crate::agent::decide_view(&world.observe_view_minding(observer,world.players[observer.index()].mind.status()),&world.content);
+        assert_eq!(borrowed(&original),borrowed(&mutated),"wake {wake}: the turn from the borrowed view moved");
+        let chosen=turn;
+        original.apply(observer,chosen.clone());mutated.apply(observer,chosen);
+    }
+}
+
+/// `mutate` changes something `observer` has no way to know in a copy of `world`.
+#[track_caller]
+pub(crate) fn assert_blind(world:World,observer:PlayerId,wakes:usize,mutate:impl FnOnce(&mut World)) {
+    let mut mutated=world.clone();mutate(&mut mutated);
+    assert_blind_between(world,mutated,observer,wakes);
+}
+
+fn town_world()->World {
+    let directory=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+    let mut content=a2_cardinal::compile(&directory).unwrap();content.population.count=8;content.population.cast=false;content.resolve_runtime().unwrap();
+    let mut world=World::new(&content,&a2_cardinal::battle::compile_battle(&directory).unwrap(),71);
+    let town=world.content.locations.iter().find(|location|location.kind==a2_content::LocationKind::Town).unwrap().id;
+    std::sync::Arc::make_mut(&mut world.content).crime.lift_notice=0;
+    for person in &mut world.players {person.body.location=town;person.beliefs.clear();person.activity=None;}
+    world
+}
+
+/// Everyone is in the same town, so nobody's sight of anyone changes with who lifted.
+fn theft_by(thief:PlayerId,victim:PlayerId)->World {
+    let mut world=town_world();
+    world.lift(thief,victim,Bundle {goods:vec![Good::Col {amount:10}]}).unwrap();
+    world
+}
+
+#[test]
+fn who_did_an_unnoticed_theft_is_unknown_to_a_bystander() {
+    assert!(theft_by(PlayerId(0),PlayerId(1)).crimes.ledger[0].witnesses.is_empty(),"nobody noticed");
+    assert_blind_between(theft_by(PlayerId(0),PlayerId(1)),theft_by(PlayerId(3),PlayerId(1)),PlayerId(2),3);
+}
+
+#[test]
+fn who_did_an_unnoticed_theft_is_unknown_to_the_victim() {
+    assert_blind_between(theft_by(PlayerId(0),PlayerId(1)),theft_by(PlayerId(3),PlayerId(1)),PlayerId(1),3);
+}
+
+#[test]
+fn another_persons_purse_is_unknown_to_a_bystander() {
+    assert_blind(town_world(),PlayerId(2),3,|world|world.players[5].wallet+=500);
+}
+
+/// The helper itself must be able to fail: the observer's own purse is known to them.
+#[test]
+#[should_panic(expected = "the owned observation moved")]
+fn the_helper_catches_a_change_the_observer_can_know() {
+    assert_blind(town_world(),PlayerId(2),1,|world|world.players[2].wallet+=500);
+}
