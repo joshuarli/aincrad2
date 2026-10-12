@@ -212,7 +212,7 @@ fn karma_ledgers(ctx:&Ctx,people:&[PersonRenown])->Vec<KarmaLedger> {
     let (world,content)=(&ctx.saved.world,&ctx.saved.content);
     let kind=|name:&str|content.chronicle_kinds.iter().position(|def|def.name==name).map(|at|ChronicleKindId(u16::try_from(at).expect("kinds fit")));
     let (killed_player,duel,death,marked,penance,fell)=(kind("killed-player"),kind("duel"),kind("death"),kind("marked"),kind("penance-done"),kind("posting-fell"));
-    let player_cause_base=content.monsters.len()+content.bosses.len()+4;
+    let player_cause_base=content.monsters.len()+content.bosses.len()+a2_content::runtime::DEATHS_OUTSIDE_A_FIGHT.len();
     let (bled_out,infected,fought)=(kind("bled-out"),kind("died-of-infection"),kind("fight-fought"));
     // A killing nobody but the two of them saw: of those who watched the first blow, only the killer and the victim were
     // among those about when the victim died. A death some time after the blow has its own company, which the chronicle
@@ -335,7 +335,17 @@ fn karma_ledgers(ctx:&Ctx,people:&[PersonRenown])->Vec<KarmaLedger> {
         }
     }
     let end=world.time.day();
-    walks.into_iter().map(|mut walk|{settle_to(&mut walk,end);KarmaLedger {points:walk.points,inexact_from:walk.inexact_from}}).collect()
+    // The world settles everyone, the dead included, so a replay that does not end on the karma and ceiling it left them
+    // with charged a killing on the wrong event or twice (a duel's death may be a wound of an earlier fight, which the
+    // saved fights do not say), and says nothing from its last move on.
+    walks.into_iter().zip(&world.players).map(|(mut walk,player)| {
+        settle_to(&mut walk,end);
+        if walk.karma!=i32::from(player.renown.karma)||walk.ceiling!=i32::from(player.renown.ceiling) {
+            let last=walk.points.last().map_or(SimTime(0),|(time,_)|*time);
+            walk.inexact_from.get_or_insert(last);
+        }
+        KarmaLedger {points:walk.points,inexact_from:walk.inexact_from}
+    }).collect()
 }
 
 /// A killer's karma after the killing: the ceiling lowered for good, the karma held beneath it, and the costs of a
