@@ -940,102 +940,162 @@ impl<'a> Ctx<'a> {
         }
         found
     }
-    /// A boss: where it waits, what each stretch of the fight brings, and what beating it wins.
+    /// A boss: where it waits, what each stretch of the fight brings, who came for it and what beating it wins.
     fn boss_sheet(&self,id:BossId)->Entry {
+        use a2_analysis::ties::RaidOutcome;
+        use super::skeleton::Row;
         let saved=self.saved;let boss=&saved.content.bosses[id.index()];
         let mirrored=saved.world.links.bosses.get(id.index()).copied().flatten().and_then(|index|saved.battle.bridge.as_ref()?.bosses.get(usize::from(index)));
-        // The figures under the lede: where it waits, what is advised against it, who guards it, what it gives, and what beating it opens.
-        let mut figures:Vec<(String,String)>=vec![("Lair".into(),self.mention(Ref::Location(boss.location))),(self.mention_as(Word::AdvisedPower,"Advised power"),boss.recommended_power.to_string()),
-            ("Guard".into(),self.mention(Ref::Monster(boss.sentinel))),(self.mention_as(Word::LastBlow,"Reward"),self.mention(Ref::Kind(boss.reward)))];
-        if boss.field {
-            if let Some(level)=saved.content.labyrinths.iter().flat_map(|labyrinth|&labyrinth.levels).find(|level|level.barred_by==Some(id)) {figures.push(("Opens".into(),self.mention(Ref::Location(level.location))));}
-        } else if let Some(floor)=saved.content.floors.iter().find(|floor|floor.boss==Some(id)) {figures.push(("Clears".into(),format!("Floor {}",floor.number)));}
-        // It stands or it fell, and the headline says which and by whose blow.
-        let fate=match saved.world.bosses[id.index()].fallen {
-            Some((at,by))=>self.say_html("sheet-boss-fell",&[("{day}",at.day().to_string()),("{who}",self.mention(Ref::Player(by)))]),
-            None=>self.say_html("sheet-boss-stands",&[]),
+        let fallen=saved.world.bosses[id.index()].fallen;
+        // What it holds, when it fell and by whose blow: the one claim of the sheet.
+        let place=self.mention(Ref::Location(boss.location));
+        let opens=saved.content.labyrinths.iter().flat_map(|labyrinth|&labyrinth.levels).find(|level|level.barred_by==Some(id)).filter(|_|boss.field);
+        let floor=saved.content.floors.iter().find(|floor|floor.boss==Some(id)).filter(|_|!boss.field);
+        let lede=match fallen {
+            Some((at,by))=>{
+                let outcome=match (opens,floor) {
+                    (Some(level),_)=>format!("; its fall on day {} opened {}",at.day(),self.mention(Ref::Location(level.location))),
+                    (None,Some(_))=>format!("; its fall on day {} cleared the floor",at.day()),
+                    (None,None)=>format!("; it fell on day {}",at.day()),
+                };
+                format!("Holds {place}{outcome}. {} <span class=\"accent\">struck the last blow</span>.",self.mention(Ref::Player(by)))
+            },
+            None=>{
+                let outcome=match (opens,floor) {
+                    (Some(level),_)=>format!(", and felling it opens {}",self.mention(Ref::Location(level.location))),
+                    (None,Some(_))=>", and felling it clears the floor".to_owned(),
+                    (None,None)=>String::new(),
+                };
+                format!("Holds {place}; it still stands{outcome}.")
+            },
         };
-        let attempts_made=saved.world.fights.iter().filter(|fight|fight.boss==Some(id)).count();
-        let tried=if attempts_made==0 {self.say_html("sheet-boss-unfought",&[])} else {self.say_counted_html("sheet-boss-attempts",attempts_made,&[])};
-        let lede=self.say_html("sheet-boss-lede",&[("{kind}",self.say_html(if boss.field {"sheet-boss-field"} else {"sheet-boss-floor"},&[])),("{place}",self.mention(Ref::Location(boss.location))),("{tried}",tried),("{fate}",fate)]);
-        let mut sheet=figures.into_iter().take(super::skeleton::MAX_HIGHLIGHTS).fold(Skeleton::new(lede),|sheet,(label,value)|sheet.highlight(label,value));
-        let phases:Vec<String>=boss.phases.iter().enumerate().map(|(index,phase)| {
-            let mut said=Prose::new(if index==0 {"From the start".to_owned()} else {self.say_plain("sheet-row-below-of-its-strength",&[("{get}",(scales::percent(i64::from(phase.below_hp.get()))).to_string())])}).say(if self.term_label(Term::Pattern(phase.pattern)).to_lowercase().starts_with("the ") {": "} else {": the "}).then(self.the(Term::Pattern(phase.pattern))).say(" pattern");
+        let lede=match mirrored {Some(mirrored)=>format!("{lede}{}",self.rules_link(Rule::Species(mirrored.species),"How it fights, by the rules of the fight")),None=>lede};
+        let mut sheet=Skeleton::new(lede).highlight("Advised power",boss.recommended_power);
+        if let Some(mirrored)=mirrored {
+            let engage=self.pack().bodies[self.pack().species[mirrored.species.index()].body.index()].engage;
+            sheet=sheet.highlight("Engages",format!("{engage} at once"));
+        }
+        sheet=sheet.highlight("Guarded by",self.mention(Ref::Monster(boss.sentinel))).highlight("Last blow wins",self.mention(Ref::Kind(boss.reward)));
+        // The forms of the fight as one gauge: each as wide as the share of its strength it lasts, with what it brings.
+        let phases:Vec<Value>=boss.phases.iter().enumerate().map(|(index,phase)| {
+            let start=if index==0 {1000} else {i64::from(phase.below_hp.get())};
+            let end=boss.phases.get(index+1).map_or(0,|next|i64::from(next.below_hp.get()));
+            let label=self.term_label(Term::Pattern(phase.pattern));
+            let label=label.strip_prefix("the ").unwrap_or(&label).to_lowercase();
+            let mut said=super::works::capital(&label);
             if let Some(fought)=mirrored.and_then(|mirrored|mirrored.phases.get(index)) {
-                said=said.say(", fought by the ").then(self.the(Term::Doctrine(fought.doctrine))).say(" doctrine");
                 if fought.adds>0 {
                     let arrive=if fought.adds==1 {"arrives"} else {"arrive"};
-                    said=said.say(if fought.adds_per==0 {self.say_plain("sheet-row-of-its-guard",&[("{adds}",(fought.adds).to_string()),("{arrive}",(arrive).to_string())])} else {self.say_plain("sheet-row-of-its-guard-for-every",&[("{adds}",(fought.adds).to_string()),("{arrive}",(arrive).to_string()),("{adds_per}",(fought.adds_per).to_string())])});
+                    let clause=if fought.adds_per==0 {self.say_plain("sheet-row-of-its-guard",&[("{adds}",fought.adds.to_string()),("{arrive}",arrive.to_owned())])} else {self.say_plain("sheet-row-of-its-guard-for-every",&[("{adds}",fought.adds.to_string()),("{arrive}",arrive.to_owned()),("{adds_per}",fought.adds_per.to_string())])};
+                    said.push_str(&format!("; {}",clause.trim_start_matches(|letter:char|letter==';'||letter.is_whitespace())));
                 }
-                if let Some(status)=fought.status {said=said.say("; it becomes ").then(self.the(Rule::Status(status)));}
             }
-            format!("{}.",self.prose(&said))
+            let status=mirrored.and_then(|mirrored|mirrored.phases.get(index)).and_then(|fought|fought.status).map(|status| {
+                // A form of the fight is named for what it makes of the boss ("lord wary"): the boss's own word is left off.
+                let name=self.label(Ref::Term(Term::Rule(Rule::Status(status))));
+                let own=boss.name.split_whitespace().last().unwrap_or_default().to_lowercase();
+                let short=name.to_lowercase().strip_prefix(&format!("{own} ")).map(str::to_owned).filter(|_|!own.is_empty()).unwrap_or(name);
+                self.mention_as(Rule::Status(status),&short)
+            });
+            let at=if index==0 {"from the start".to_owned()} else {format!("below {}",scales::percent(i64::from(phase.below_hp.get())))};
+            let fill=match (index,start) {(0,_)=>"hp-high",(_,start) if start>=400=>"hp-mid",_=>"hp-low"};
+            context! {at,said=>html(match status {Some(status)=>format!("{}; it becomes {status}",escape(&said)),None=>escape(&said)}),width=>start-end,fill}
         }).collect();
-        // Every attempt on the boss is kept, so every one is here, in the order they were made.
-        let attempts:Vec<String>=saved.world.fights.iter().filter(|fight|fight.boss==Some(id)).map(|fight|format!("Day {} · {} · {} {}",fight.time.day(),super::works::plural(i64::try_from(fight.players.len()).expect("a party fits"),"fighter","fighters"),super::fight::result_name(fight.result).0.to_lowercase(),self.mention(Ref::Fight(fight.id)))).collect();
-        let fought_by=mirrored.map_or(String::new(),|mirrored|self.say_html("sheet-boss-rules-know",&[("{species}",self.mention(Rule::Species(mirrored.species)))]));
-        let steps=self.say_plain("sheet-row-ol-class-phases-ol",&[("{String}",(phases.iter().map(|step|format!("<li>{step}</li>")).collect::<String>()).to_string()),("{p}",(if fought_by.is_empty() {String::new()} else {format!("<p class=\"note\">{fought_by}</p>")}).to_string())]);
-        sheet=sheet.section("phases",escape(&self.say_counted("sheet-boss-phases",phases.len(),&[])),Some(phases.len()),steps);
-        if !attempts.is_empty() {
-            let won=saved.world.fights.iter().filter(|fight|fight.boss==Some(id)&&matches!(fight.result,a2_sim::bridge::FightResult::Won)).count();
-            let lead=if won>0 {self.say_counted("sheet-boss-battles-won",attempts.len(),&[("{won}",won.to_string())])} else {self.say_counted("sheet-boss-battles-none",attempts.len(),&[])};
-            sheet=sheet.section("attempts",escape(&lead),Some(attempts.len()),self.say_plain("sheet-row-ol-class-attempts-ol",&[("{String}",(attempts.iter().map(|attempt|format!("<li>{attempt}</li>")).collect::<String>()).to_string())]));
+        sheet=sheet.section("phases","",None,self.assets.render("blocks.html",context! {blocks=>vec![context! {is=>"phases",phases}]}));
+        // Everyone who came for it: each march that mustered, then the attempts no march was behind.
+        let mut companies:Vec<&a2_analysis::ties::RaidCompany>=self.groups().raids.iter().filter(|company|company.boss==id).collect();
+        companies.sort_by_key(|company|(company.formed,company.raid));
+        let mut rows:Vec<Row>=companies.iter().enumerate().map(|(at,company)|{
+            let nth=at+1;
+            let ordinal=if (1..=10).contains(&nth) {self.say_plain(&format!("ordinal-{nth}"),&[])} else {super::livelihood::ordinal(&saved.world.telling,nth)};
+            let name=self.mention_as(Ref::Raid(company.raid),&format!("The {ordinal} march"));
+            let took=matches!(company.outcome,RaidOutcome::Cleared(_));
+            let name=if took {format!("<strong>{name}</strong>")} else {name};
+            let (day,ending)=match company.outcome {
+                RaidOutcome::Cleared(at)=>(at.day(),"<span class=\"good\">took it</span>"),
+                RaidOutcome::Repelled(at)=>(at.day(),"turned back"),
+                RaidOutcome::BrokeUp=>(company.formed.day(),"broke up"),
+                RaidOutcome::Mustered=>(company.formed.day(),"mustered"),
+            };
+            let said=format!("called by {}, {} mustered",self.mention(Ref::Player(company.leader)),company.mustered.len());
+            Row::Plain {name,detail:format!(" {said}"),value:format!("<span class=\"detail\">Day\u{a0}{day} · {ending}</span>")}
+        }).collect();
+        for fight in saved.world.fights.iter().filter(|fight|fight.boss==Some(id)&&!companies.iter().any(|company|Some(company.raid)==fight.raid)) {
+            let who=fight.players.iter().take(3).map(|player|self.mention(Ref::Player(*player))).collect::<Vec<_>>().join(", ");
+            rows.push(Row::Plain {name:self.mention(Ref::Fight(fight.id)),detail:format!(" {who}"),value:format!("<span class=\"detail\">Day\u{a0}{} · {}</span>",fight.time.day(),super::fight::result_name(fight.result).0.to_lowercase())});
+        }
+        // The last of the five stands for the end of it, so a long list keeps what settled it.
+        let more=rows.len().saturating_sub(super::skeleton::MAX_ROWS);
+        if more>0 {rows.drain(super::skeleton::MAX_ROWS-1..rows.len()-1);}
+        let came=self.listed(rows,|_|String::new());
+        let came=if more>0 {format!("{came}<span class=\"left-out\">and {more} more before it</span>")} else {came};
+        sheet=sheet.section("came","Who came for it",None,came);
+        // After the fall: where whoever struck it ended up.
+        if let Some((_,by))=fallen {
+            if let Life::Dead {at,..}=saved.world.players[by.index()].life {
+                let place=a2_analysis::why::death_story(&saved.world,&saved.content,&self.decisions,by).map(|story|story.place);
+                let said=match place {Some(place)=>format!("{} died in {}",self.mention(Ref::Player(by)),self.mention(Ref::Location(place))),None=>format!("{} died",self.mention(Ref::Player(by)))};
+                sheet=sheet.section("after","After the fall",None,self.listed(vec![Row::Plain {name:said,detail:String::new(),value:format!("<span class=\"detail\">Day\u{a0}{}</span>",at.day())}],|_|String::new()));
+            }
         }
         let body=sheet.html(self.assets);
         // Field bosses open a labyrinth route; only the floor's completion boss clears it.
         let eyebrow=if boss.field {self.say_plain("sheet-eyebrow-boss-field",&[])} else {match a2_analysis::floors::of_boss(&saved.content,id) {Some(floor) if saved.content.floors.len()>1=>self.say_plain("sheet-eyebrow-boss-numbered",&[("{number}",floor.number.to_string())]),_=>self.say_plain("sheet-eyebrow-boss-floor",&[])}};
         Entry {kind:"boss",eyebrow,title:self.label(Ref::Boss(id)),tip:self.say_counted("sheet-boss-tip",boss.phases.len(),&[("{power}",boss.recommended_power.to_string())]),body,attrs:String::new()}
     }
-    /// A kind of creature: what it is, where it is met and what it may leave behind.
+    /// A kind of creature: what it is, where it is met, what it may leave behind and who fell to it. How it
+    /// fights is the rules' own sheet, one link away.
     fn monster_sheet(&self,id:MonsterId)->Entry {
+        use super::skeleton::Row;
         let saved=self.saved;let monster=&saved.content.monsters[id.index()];
         let haunt_ids:Vec<LocationId>=saved.content.locations.iter().filter(|place|self.reached_location(place.id)&&self.creatures_at(place).contains(&id)).map(|place|place.id).collect();
-        let guarded:Vec<String>=saved.content.bosses.iter().filter(|boss|self.reached_boss(boss.id)&&boss.sentinel==id).map(|boss|self.mention(Ref::Boss(boss.id))).collect();
+        let guarded:Vec<BossId>=saved.content.bosses.iter().filter(|boss|self.reached_boss(boss.id)&&boss.sentinel==id).map(|boss|boss.id).collect();
         let lore=saved.codex.creature(id);
         let col=if monster.col_min==monster.col_max {super::grouped(u64::from(monster.col_max))} else {format!("{}–{}",super::grouped(u64::from(monster.col_min)),super::grouped(u64::from(monster.col_max)))};
-        // The lede is what it is, in the codex's words where it has them.
-        let mut sheet=Skeleton::new(lore.map_or_else(||escape(&self.say_plain("sheet-monster-lede",&[("{level}",monster.level.to_string())])),|lore|escape(&lore.says)));
-        sheet=sheet.highlight(self.mention_as(Word::Level,"Level"),monster.level).highlight(self.mention_as(Word::Col,"Col"),col);
-        if !haunt_ids.is_empty() {sheet=sheet.highlight("Met in",self.say_counted("sheet-monster-places",haunt_ids.len(),&[]));}
-        if !monster.drops.is_empty() {sheet=sheet.highlight(self.mention_as(Word::Drops,"Drops"),self.say_counted("sheet-monster-kinds",monster.drops.len(),&[]));}
-        // Where it is met, and what it guards.
-        let mut whereabouts=Facts::default();
-        if !haunt_ids.is_empty() {whereabouts=whereabouts.add("Met in",haunt_ids.iter().map(|place|self.mention(Ref::Location(*place))).collect::<Vec<_>>().join(" · "));}
-        if !guarded.is_empty() {whereabouts=whereabouts.add("Summoned by",guarded.join(" · "));}
-        let named:Vec<String>=haunt_ids.iter().take(3).map(|place|self.label(Ref::Location(*place))).collect();
-        let where_lead=match (named.as_slice(),haunt_ids.len()) {
-            ([],_)=>self.say_plain("sheet-monster-met-nowhere",&[]),
-            ([first],1)=>self.say_plain("sheet-monster-met-one",&[("{a}",first.clone())]),
-            (_,count) if count<=3=>self.say_plain("sheet-monster-met-few",&[("{list}",super::list_and(&self.saved.world.telling,&named))]),
-            (_,count)=>self.say_counted("sheet-monster-met-many",count-2,&[("{a}",named[0].clone()),("{b}",named[1].clone())]),
-        };
-        sheet=sheet.section("where",escape(&where_lead),Some(haunt_ids.len()),whereabouts.html(self.assets,"wide"));
-        // What it may leave behind.
-        let drops:Vec<String>=monster.drops.iter().map(|drop|format!("{}{} · {}",self.mention(Ref::Kind(drop.item)),if drop.quantity>1 {format!(" ×{}",drop.quantity)} else {String::new()},scales::percent(i64::from(drop.chance.get())))).collect();
-        if !drops.is_empty() {
-            let chief=monster.drops.iter().max_by_key(|drop|(drop.chance.get(),std::cmp::Reverse(drop.item))).expect("a drop");
-            sheet=sheet.section("drops",escape(&self.say_plain("sheet-monster-drops",&[("{item}",self.label(Ref::Kind(chief.item)).to_lowercase())])),Some(drops.len()),Facts::default().add(self.mention_as(Word::Drops,"Drops"),self.lines(drops)).html(self.assets,"wide"));
-        }
-        // What it eats and what eats it, and the sign it leaves.
-        let mut diet=Facts::default();
+        // What the sheet's own lists name is not said again in its lede.
+        let mut named:Vec<String>=haunt_ids.iter().map(|place|self.label(Ref::Location(*place))).collect();
+        named.extend(monster.drops.iter().map(|drop|self.label(Ref::Kind(drop.item))));
+        let lede=lore.map_or_else(||escape(&self.say_plain("sheet-monster-lede",&[("{level}",monster.level.to_string())])),|lore|escape(&Self::lede_of(&lore.says,&named)));
+        let species=saved.world.links.monsters.get(id.index()).copied().flatten();
+        let lede=match species {Some(species)=>format!("{lede}{}",self.rules_link(Rule::Species(species),"How it fights, by the rules of the fight")),None=>lede};
+        let mut sheet=Skeleton::new(lede).highlight("Level",format!("<span class=\"accent\">{}</span>",monster.level)).highlight("Col",format!("<span class=\"money\">{col}</span>"));
         if let Some(lore)=lore {
             use a2_content::codex::Eaten;
-            if let Some(sign)=&lore.sign {diet=diet.add("Sign",escape(sign));}
             let eats:Vec<String>=lore.eats.iter().map(|eaten|match *eaten {
                 Eaten::Creature(prey)=>self.mention(Ref::Monster(prey)),
                 Eaten::Item(item)=>self.mention(Ref::Kind(item)),
-                Eaten::Fodder(at)=>escape(&saved.codex.lore.fodder[usize::from(at)].name),
+                Eaten::Fodder(at)=>escape(&saved.codex.lore.fodder[usize::from(at)].name.to_lowercase()),
             }).collect();
-            if !eats.is_empty() {diet=diet.add("Eats",eats.join(" · "));}
-            if lore.eats_nothing {diet=diet.add("Eats","nothing");}
+            if !eats.is_empty() {sheet=sheet.highlight("Eats",eats.join(", "));} else if lore.eats_nothing {sheet=sheet.highlight("Eats","nothing");}
         }
-        let eaters:Vec<String>=saved.codex.eaters(a2_content::codex::Eaten::Creature(id)).map(|eater|self.mention(Ref::Monster(eater))).collect();
-        if !eaters.is_empty() {diet=diet.add("Eaten by",eaters.join(" · "));}
-        let eaten=lore.is_some_and(|lore|lore.eats_nothing);
-        // How the fight rules know it stands with how it lives.
-        if let Some(species)=saved.world.links.monsters.get(id.index()).copied().flatten() {diet=diet.add("In a fight",self.mention(Rule::Species(species)));}
-        let diet_lead=if eaten {self.say_plain("sheet-monster-eats-nothing",&[])} else if eaters.is_empty() {self.say_plain("sheet-monster-lives",&[])} else {self.say_counted("sheet-monster-eaten-by",eaters.len(),&[])};
-        sheet=sheet.section("diet",escape(&diet_lead),None,diet.html(self.assets,"wide"));
+        // Where it lives: each place, with the sign it leaves where there is one place to put it beside.
+        let sign=lore.and_then(|lore|lore.sign.as_deref());
+        let mut lives:Vec<Row>=haunt_ids.iter().map(|place|Self::named_row(self.mention(Ref::Location(*place)),match (sign,haunt_ids.len()) {(Some(sign),1)=>Self::muted(sign),_=>String::new()})).collect();
+        if let (Some(sign),true)=(sign,haunt_ids.len()>1) {lives.push(Self::named_row(format!("<span class=\"detail\">{}</span>",escape(sign)),String::new()));}
+        lives.extend(guarded.iter().map(|boss|Self::named_row(format!("Guards {}",self.mention(Ref::Boss(*boss))),String::new())));
+        sheet=sheet.section("where","Where it lives",None,self.listed(lives,|left|format!("and {left} more")));
+        // What it may leave behind, most likely first.
+        let mut drops:Vec<&a2_content::DropDef>=monster.drops.iter().collect();
+        drops.sort_by_key(|drop|(std::cmp::Reverse(drop.chance.get()),drop.item));
+        let leaves:Vec<Row>=drops.into_iter().map(|drop|Self::named_row(self.mention(Ref::Kind(drop.item)),format!("{}{}",if drop.quantity>1 {format!("×{} · ",drop.quantity)} else {String::new()},scales::percent(i64::from(drop.chance.get()))))).collect();
+        sheet=sheet.section("drops","What it leaves",None,self.listed(leaves,|left|format!("and {left} more")));
+        // Who fell to it, and where.
+        let mut fell:Vec<(a2_base::SimTime,PlayerId,LocationId)>=Vec::new();
+        for (place,figures) in self.place_figures().iter().enumerate() {
+            for (player,at,_) in &figures.fell {
+                if a2_analysis::why::death_cause(&saved.world,&saved.content,*player)==Some(a2_analysis::why::DeathCause::Monster(id)) {
+                    fell.push((*at,*player,LocationId(u16::try_from(place).expect("a place fits"))));
+                }
+            }
+        }
+        fell.sort();
+        let places:BTreeSet<LocationId>=fell.iter().map(|(_,_,place)|*place).collect();
+        let heading=match places.iter().next() {
+            Some(place) if places.len()==1=>format!("Killed at {}",self.label(Ref::Location(*place))),
+            _=>"Killed by it".to_owned(),
+        };
+        let rows:Vec<Row>=fell.iter().map(|(at,player,_)|Self::named_row(self.mention(Ref::Player(*player)),Self::muted(&format!("Day {}",at.day())))).collect();
+        sheet=sheet.section("fell",escape(&heading),None,self.listed(rows,|left|format!("and {left} more")));
         Entry {kind:"monster",eyebrow:"Creature".into(),title:self.label(Ref::Monster(id)),tip:format!("Level {}",monster.level),body:sheet.html(self.assets),attrs:self.icon_attr(saved.codex.creature_icon(id))}
     }
     pub(super) fn fight(&self,id:FightId)->&'a FightRecord {
@@ -1053,57 +1113,54 @@ impl<'a> Ctx<'a> {
     }
 
     /// An item, a piece of it, or a kind of it at the grade it is carried at. A graded thing
-    /// says what it does at that grade; a plain kind says it at the plain grade.
+    /// says what it does at that grade; a plain kind says it at the plain grade. What it is
+    /// stands under the lede; where it has been is its one list; how it fights is the rules' sheet.
     fn item_sheet(&self,id:ItemKindId,instance:Option<ItemId>,grade:Option<u8>)->Entry {
+        use super::skeleton::Row;
         let saved=self.saved;let item=&saved.content.items[id.index()];let links=&saved.world.links;
         let quality=i32::try_from(a2_sim::life::apothecary::remedy_quality(&saved.content,id,grade.unwrap_or(a2_content::making::PLAIN))).expect("quality fits");
-        // The kind line already says the rarity and the class.
-        let mut facts=Facts::default();
-        // The figures a reader looks for first stand in the row under the lede; the rest of what the rules say is a section.
-        let mut figures:Vec<(String,String)>=Vec::new();
+        let held=instance.map(|instance|&saved.world.items[instance.index()]);
+        // The kind line says the rarity and the class; the figures under the lede are what the piece is made to do.
+        let durability=match held {
+            Some(held) if item.durability>0=>Some(self.assets.render("blocks.html",context! {blocks=>vec![context! {is=>"meter",kind=>"durability",share=>i64::from(held.durability)*1000/i64::from(item.durability),said=>format!("Durability {} of {}",held.durability,item.durability),reveal=>format!("{} of {}",held.durability,item.durability)}]}).trim().to_owned()),
+            None if item.durability>0&&matches!(item.kind,a2_content::ItemKind::Weapon|a2_content::ItemKind::Armor)=>Some(item.durability.to_string()),
+            _=>None,
+        };
+        let mut figures:Vec<(&str,String)>=Vec::new();
         match item.kind {
-            a2_content::ItemKind::Weapon=>figures.extend([(self.mention_as(Word::Attack,"Attack"),item.attack.to_string()),(self.mention_as(Word::Upgrade,"Per plus"),format!("+{}",item.per_plus)),(self.mention_as(Word::Upgrade,"Max plus"),format!("+{}",item.max_plus))]),
-            a2_content::ItemKind::Armor=>figures.extend([("Slot".to_owned(),proper_name(item.armor_slot.expect("armor has a slot").name())),(self.mention_as(Word::Defense,"Defense"),item.defense.to_string())]),
+            a2_content::ItemKind::Weapon=>figures.extend([("Attack",item.attack.to_string()),("Each plus",format!("+{}",item.per_plus)),("Takes up to",format!("+{}",item.max_plus))]),
+            a2_content::ItemKind::Armor=>figures.extend([("Slot",proper_name(item.armor_slot.expect("armor has a slot").name())),("Defense",item.defense.to_string())]),
             _=>{},
         }
-        // What a thing of the shelf is for, in the numbers its rules run on.
-        if let Some(remedy)=saved.content.remedy(id) {
-            let (rules,places)=(&saved.content.apothecary,&saved.content.household.places);
-            figures.push(("Kind".to_owned(),remedy.kind.name().replace('-'," ")));
-            if remedy.potency!=1000 {facts=facts.add("Potency",self.say_plain("sheet-row-of-the-usual-for-its",&[("{potency}",(remedy.potency/10).to_string())]));}
-            if let Some(grade)=grade {facts=facts.add("Grade",format!("{} · {}",scales::numeral(grade),self.grade(id,grade)));}
+        let remedy=saved.content.remedy(id);
+        if let Some(remedy)=remedy {figures.push(("Kind",remedy.kind.name().replace('-'," ")));}
+        figures.extend(durability.map(|durability|("Durability",durability)));
+        if item.buy_price>0 {figures.push(("Vendor",self.say_html("sheet-item-prices",&[("{buy}",super::grouped(u64::from(item.buy_price))),("{sell}",super::grouped(u64::from(item.sell_price))),("{col}",self.mention(Word::Col))])));}
+        // Where the fight's rules for it are kept.
+        let rules=links.equipment.get(id.index()).copied().flatten().map(|piece|self.rules_link(Rule::Equipment(piece),if matches!(saved.battle.equipment[piece.index()].kind,a2_battle::pack::EquipKind::Weapon(_)) {"How it strikes, by the rules of the fight"} else {"How it is used, by the rules of the fight"}));
+        let rules=rules.or_else(||links.consumables.get(id.index()).copied().flatten().map(|draught|self.rules_link(Term::Consumable(draught),"How it works, by the rules of the fight")))
+            .or_else(||links.prosthetics.get(id.index()).copied().flatten().map(|made|self.rules_link(Rule::Prosthetic(made),"How it works, by the rules of the fight")));
+        // What a draught does when used, said here so the reader need not open the fight's own sheet.
+        let mut does=Facts::default();
+        if let Some(remedy)=remedy {
             let outside=self.remedy_lines(remedy,quality);
-            facts=facts.add("Outside a fight",if outside.is_empty() {"no effect".to_owned()} else {self.effect_list("Outside a fight",&outside)});
-            facts=facts.add("Per grade",self.say_plain("sheet-row-effect-for-each-grade-above",&[("{per_grade}",(rules.per_grade/10).to_string())]));
-            facts=facts.add("Carried",self.say_plain("sheet-row-per-pack-place",&[("{remedy}",(places.remedy).to_string()),("{to_owned}",(if remedy.kind.fought_with() {format!("; {} per belt place in a fight, of {} places",places.remedy,rules.belt_places)} else {"; not on a belt".to_owned()}).to_string())]));
+            if !outside.is_empty() {does=does.add("Outside a fight",self.effect_list("Outside a fight",&outside));}
         }
-        if let Some(instance) = instance {
-            let held=&saved.world.items[instance.index()];
-            // What does not wear has no durability to tell.
-            if item.durability>0 {figures.push((self.mention_as(Word::Durability,"Durability"),format!("{} / {}",held.durability,item.durability)));}
-        }
-        // What the piece is once a fight begins: the rules know it by another definition.
-        if let Some(equipment)=links.equipment.get(id.index()).copied().flatten() {facts=facts.add("In a fight",self.mention(Rule::Equipment(equipment)));}
         if let Some(draught)=links.consumables.get(id.index()).copied().flatten() {
-            // What it does when used, said here so the reader need not open the fight's own entry.
             let used=&saved.battle.abilities[saved.battle.items[draught.index()].ability.index()];
-            if !used.effects.is_empty() {facts=facts.add("In a fight",self.effect_list("In a fight",&self.effect_lines(&used.effects,quality)));}
-            facts=facts.add("Fight rules",self.mention(Term::Consumable(draught)));
+            if !used.effects.is_empty() {does=does.add("In a fight",self.effect_list("In a fight",&self.effect_lines(&used.effects,quality)));}
         }
-        if let Some(made)=links.prosthetics.get(id.index()).copied().flatten() {facts=facts.add("In a fight",self.mention(Rule::Prosthetic(made)));}
-        let col=self.mention(Word::Col);
-        if item.buy_price>0 {figures.push((self.mention_as(Word::Vendor,"Vendor"),self.say_html("sheet-item-prices",&[("{buy}",super::grouped(u64::from(item.buy_price))),("{sell}",super::grouped(u64::from(item.sell_price))),("{col}",col)])));}
-        let class=format!("{} {}",proper_name(rarity_name(item.rarity)),class_name(item.kind));
+        let story=instance.and_then(|instance|self.thing_story(instance));
         let mut preview=Vec::new();
-        if let Some(instance)=instance {
-            if item.durability>0 {preview.push(format!("Durability {} / {}",saved.world.items[instance.index()].durability,item.durability));}
+        if let Some(held)=held {
+            if item.durability>0 {preview.push(format!("Durability {} / {}",held.durability,item.durability));}
         } else if matches!(item.kind,a2_content::ItemKind::Weapon|a2_content::ItemKind::Armor) {
             preview.push(format!("Durability {}",item.durability));
         }
         match item.kind {
             a2_content::ItemKind::Weapon=>{
-                let plus=instance.map_or(0,|instance|saved.world.items[instance.index()].plus);
-                let durability=instance.map_or(item.durability,|instance|saved.world.items[instance.index()].durability);
+                let plus=held.map_or(0,|held|held.plus);
+                let durability=held.map_or(item.durability,|held|held.durability);
                 let attack=u32::from(item.attack)+u32::from(item.per_plus)*u32::from(plus);
                 let attack=if durability==0 {attack/2}else{attack};
                 preview.push(format!("Attack {attack}"));
@@ -1112,40 +1169,33 @@ impl<'a> Ctx<'a> {
                 if let Some(kind)=item.weapon_type {preview.push(format!("Type {}",saved.content.weapon_types[kind.index()].title));}
             },
             a2_content::ItemKind::Armor=>preview.push(format!("Defense {}",item.defense)),
-            a2_content::ItemKind::Consumable=>if let Some(remedy)=saved.content.remedy(id) {preview.push(remedy.kind.name().replace('-'," "));},
+            a2_content::ItemKind::Consumable=>if let Some(remedy)=remedy {preview.push(remedy.kind.name().replace('-'," "));},
             _=>{},
         }
         if item.buy_price>0 {preview.push(self.say_plain("sheet-item-preview-prices",&[("{buy}",super::grouped(u64::from(item.buy_price))),("{sell}",super::grouped(u64::from(item.sell_price)))]));}
-        if instance.is_none() {let followed=self.lots_of_kind(id);if !followed.is_empty() {facts=facts.add("Followed",followed);}}
-        // A thing of note opens on its story in a line and closes on the whole of it.
-        let story=instance.and_then(|instance|self.thing_story(instance));
-        if let Some(instance)=instance {
-            let held=&saved.world.items[instance.index()];
-            if held.grade>0 {facts=facts.add("Grade",format!("{} · {}",scales::numeral(held.grade),self.grade(id,held.grade)));}
-            if let Some(mended)=held.mended {facts=facts.add("Mended",self.say_plain("sheet-row-last-on-day-by",&[("{mended}",(if mended.count==1 {"once".to_owned()} else {format!("{} times",mended.count)}).to_string()),("{day}",(mended.time.day()).to_string()),("{by}",(mended.by.map_or_else(||"a shop".to_owned(),|by|self.mention(Ref::Player(by)))).to_string())]));}
-        }
-        // The lede says what it is: a thing of note, how it stands now, and any other thing in the codex's words. The codex's words for a thing
-        // of note head what the rules say of it, and its story is a section under a sentence of its own.
-        let description=saved.codex.item(id).map(|text|format!("<p>{}</p>",escape(text))).unwrap_or_default();
-        let mut sheet=match &story {
-            Some((lede,..))=>Skeleton::new(lede),
-            None=>Skeleton::new(saved.codex.item(id).map_or_else(||escape(&self.say_plain("sheet-item-lede",&[("{rarity}",rarity_name(item.rarity).to_owned()),("{class}",class_name(item.kind).to_owned())])),|text|escape(text))),
+        // The lede is what it is, in the codex's words; a thing with no words of its own opens on its story.
+        let described=saved.codex.item(id);
+        let lede=match (described,&story) {
+            (Some(text),_)=>escape(text),
+            (None,Some((lede,..)))=>lede.clone(),
+            (None,None)=>escape(&self.say_plain("sheet-item-lede",&[("{rarity}",rarity_name(item.rarity).to_owned()),("{class}",class_name(item.kind).to_owned())])),
         };
-        let description=if story.is_some() {description} else {String::new()};
-        for (label,value) in figures.into_iter().take(super::skeleton::MAX_HIGHLIGHTS) {sheet=sheet.highlight(label,value);}
-        let rules=description+&facts.html(self.assets,"wide");
+        let lede=match rules {Some(link)=>format!("{lede}{link}"),None=>lede};
+        let mut sheet=Skeleton::new(lede);
+        for (label,value) in figures.into_iter().take(4) {sheet=sheet.highlight(label,value);}
         if let Some((_,told,summary))=story {
-            preview.push(summary.clone());
-            let told_lines=told.len();
-            sheet=sheet.section("story",escape(&summary),Some(told_lines),self.assets.render("item-story.html",context! {lines=>told.into_iter().map(|(day,told)|context! {day,told=>html(told)}).collect::<Vec<_>>()}));
+            preview.push(summary);
+            // A long story keeps how it began and how it stands, and says how much lay between.
+            let total=told.len();
+            let mut rows:Vec<Row>=told.into_iter().map(|(day,told)|Self::named_row(told,Self::muted(&day))).collect();
+            if total>super::skeleton::MAX_ROWS {rows.drain(2..total-2);rows.insert(2,Self::named_row(format!("<span class=\"detail\">{} more lines between these</span>",total-4),String::new()));}
+            sheet=sheet.section("story","Where it has been",None,self.listed(rows,|_|String::new()));
         }
-        let class_line=match item.kind {
-            a2_content::ItemKind::Weapon=>self.say_plain("sheet-item-weapon",&[("{kind}",item.weapon_type.map_or_else(||self.say_plain("sheet-item-weapon-generic",&[]),|kind|saved.content.weapon_types[kind.index()].title.to_lowercase())),("{attack}",item.attack.to_string()),("{max}",item.max_plus.to_string())]),
-            a2_content::ItemKind::Armor=>self.say_plain("sheet-item-armor",&[("{slot}",item.armor_slot.expect("armor has a slot").name().to_owned()),("{defense}",item.defense.to_string())]),
-            _=>self.say_plain("sheet-item-other",&[("{rarity}",proper_name(rarity_name(item.rarity))),("{class}",class_name(item.kind).to_owned())]),
-        };
-        sheet=sheet.section("rules",escape(&class_line),None,rules);
+        sheet=sheet.section("does","What it does",None,does.html(self.assets,"wide"));
+        if instance.is_none() {sheet=sheet.section("followed","Followed",None,self.lots_of_kind(id));}
         let body=sheet.html(self.assets);
+        let weapon_type=item.weapon_type.filter(|_|matches!(item.kind,a2_content::ItemKind::Weapon)).map(|kind|saved.content.weapon_types[kind.index()].title.to_lowercase());
+        let class=format!("{} {}{}",proper_name(rarity_name(item.rarity)),class_name(item.kind),weapon_type.map_or_else(String::new,|kind|format!(" · {kind}")));
         let tip=preview.join("\n");
         Entry {kind:"item",eyebrow:class,title:match (instance,grade) {(Some(instance),_)=>gear_name(saved,instance),(None,Some(grade))=>self.label(Ref::Graded(id,grade)),(None,None)=>proper_name(&item.name)},tip,body,attrs:format!("{}{}",self.data("rarity",rarity_name(item.rarity)),self.icon_attr(saved.codex.item_icon(id)))}
     }
