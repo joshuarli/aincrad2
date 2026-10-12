@@ -3,19 +3,19 @@
  "host": "Darwin arm64, 10 cores",
  "runs": {
   "90d": {
-   "render_cpu_seconds": 31.43,
-   "render_wall_seconds": 17.77,
-   "render_rss_bytes": 5236850688,
+   "render_cpu_seconds": 29.76,
+   "render_wall_seconds": 15.7,
+   "render_rss_bytes": 5495750656,
    "page_bytes": 16351656,
    "samples": 3
   },
   "30d": {
-   "render_cpu_seconds": 8.73,
-   "render_wall_seconds": 5.91,
-   "render_rss_bytes": 1334968320,
+   "render_cpu_seconds": 8.68,
+   "render_wall_seconds": 5.83,
+   "render_rss_bytes": 1353908224,
    "page_bytes": 12081637,
    "samples": 3
   }
  },
- "measured_on_quiet_host": false
+ "measured_on_quiet_host": true
 }
