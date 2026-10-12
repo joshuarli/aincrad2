@@ -443,6 +443,37 @@ in `report/prose/mod.rs`) with the sentence that showed it and a near miss that 
 - `cast <batch>`: what became of each authored cast member in every world (death and cause, level, career, weapon, closest
   tie, what they were known for), then one line per person.
 
+### `packet`
+
+`packet <run> --rule <RULE> -o <DIR> [--other <RUN2>] [--top N] [--lives ID,ID,ID]` writes reading packets: for
+each event the rule chooses (`--top`, default 10), one plain-text file in `DIR` that a reader who has not seen the
+simulation can answer from. `DIR` must be absent or empty. A file holds a header (the rule and its ordering, the
+run's seed and content fingerprint, the event's ID, minute and notability, so the item can be found again), the
+event, the reasons recorded on it with the learning event behind each cited belief and each impression's
+supporting act, the direct causes with their roles (`why --roles`), what each person involved held at the event's
+minute (their impressions of the others involved and the acts those rest on, the acts they hold of or to those
+people, the beliefs the reasons cite, their tie to each other; the run is replayed to that minute as `player --at`
+does, and fails as it does when this executable does not reproduce the run), the same day's other events of the
+first person, and what followed: the next events of the persons involved within 7 days, at most 12.
+
+| Rule | Chooses |
+|---|---|
+| `refusals-naming-impression` | `commitment-refused` events with a reason that names an impression |
+| `refusals-naming-answer` | the same where a reason names an expected answer; fails saying it is unavailable until reasons record one |
+| `warnings-told` | `storylet-offer` events of `warn-a-friend` |
+
+Each rule orders by notability, highest first, and ends ties in ascending event ID. `--other` writes beside each
+item `<item>.other.txt`: in the other run, the lowest-ID event of the same kind by the same first person on the
+same day (and the same packet for it), or, when there is none, that person's events that day there. `--lives`
+writes `life-<ID>.txt` for each player, the dull case: biography, the last 365 days of the person's chronicle
+(to death or the end of the run, at most 400 events), and everything they held at the end. Files are named
+`<rule>-<rank>-event-<ID>.txt`. The same run and arguments give the same bytes.
+
+The experiment plan `experiments/deep-sim/matrix.json` runs the shipped pack, `off` and each single-capability-off
+overlay that exists. Still to be appended by the lanes that add the switches: presumed knowledge, the expected
+answer and the briefing. `no-roster.kdl` needs the roster bridge's `withhold-roster` switch and does not load on a
+pack without it.
+
 Fights have their own bench, `battlelab` (`cargo run -q -p a2-battlelab -- --help`); see
 [BATTLE.md §10](BATTLE.md#10-how-it-is-checked) and [battle/STATUS.md](battle/STATUS.md).
 

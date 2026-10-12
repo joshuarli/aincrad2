@@ -3,6 +3,7 @@
 
 mod client;
 mod incident;
+mod packet;
 mod reader;
 mod stuck;
 mod experiments;
@@ -106,6 +107,7 @@ Commands:
   item <RUN> <ITEM>
   fact <RUN> <KIND> <A> [--b <B>]
   incident <RUN> <KIND> <DOER> [--target <PLAYER>] [--day <N>] [--holder <PLAYER>]
+  packet <RUN> --rule <RULE> -o <DIR> [--other <RUN>] [--top <N>] [--lives <PLAYER,PLAYER,...>]   Reading packets: one text file per chosen event (rules: refusals-naming-impression, refusals-naming-answer, warnings-told), its counterpart in another run, and ordinary lives
   rel <RUN> <A> <B>
   stories <RUN> [--storylet <STORYLET>] [--actor <ACTOR>] [--story <DIR> [--overlay <OVERLAY>]...]
   stories <RUN> why-not <STORYLET> [--bind <VAR>=<PLAYER>]...
@@ -148,7 +150,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","session","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","incident","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
+const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","session","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","incident","packet","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
 
 #[derive(Clone)]
 struct RunOptions {
@@ -202,6 +204,7 @@ enum Cmd {
     Fact { run:PathBuf, kind:String, a:String, b:u32 },
     /// Who holds an act of `kind` laid to `doer`, each traced to where the word began.
     Incident { run:PathBuf, kind:String, doer:String, target:Option<String>, day:Option<u32>, holder:Option<String> },
+    Packet { run:PathBuf, other:Option<PathBuf>, rule:String, top:usize, lives:Option<String>, output:PathBuf },
     Rel { run:PathBuf, a:String, b:String },
     /// `story` reads the run again with the story pack of another content tree, and the overlays tried on it.
     Stories { run:PathBuf, storylet:Option<String>, actor:Option<String>, why_not:Option<String>, bindings:Vec<String>, story:Option<PathBuf>, overlay:Vec<PathBuf>, cards:bool, cut:bool },
@@ -286,6 +289,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let mut bindings=Vec::new();let (mut cards_view,mut cut)=(false,false);let mut story=None::<PathBuf>;let mut telling=None::<PathBuf>;
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
     let (mut about,mut on_day,mut held_by)=(None::<String>,None::<u32>,None::<String>);
+    let (mut rule,mut other,mut lives)=(None::<String>,None::<PathBuf>,None::<String>);
     let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let (mut roles,mut effects,mut limits)=(false,false,history::WalkLimits::WHOLE);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let (mut read_all,mut per_kind)=(false,false);let mut dump=None::<PathBuf>;
     while let Some(arg)=parser.next()? {
         let runs=matches!(name.as_str(),"run"|"world"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play");
@@ -309,7 +313,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("metrics-only") if name=="batch"=>metrics_only=true,
             Long("profile") if runs=>{source_flags.push("--profile");options.profile=Some(text(&mut parser)?);},
             Long("progress") if name=="world"=>progress=true,
-            Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench"|"experiment"|"session")=>options.output=Some(path(&mut parser)?),
+            Short('o')|Long("output") if runs||matches!(name.as_str(),"history"|"bench"|"experiment"|"session"|"packet")=>options.output=Some(path(&mut parser)?),
             Long("assets") if name=="history"=>assets=Some(path(&mut parser)?),
             Long("seeds") if matches!(name.as_str(),"batch"|"ablate"|"sweep")=>seeds=Some(text(&mut parser)?),
             Long("only") if name=="ablate"=>only=Some(text(&mut parser)?),
@@ -325,6 +329,9 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("target") if name=="incident"=>about=Some(text(&mut parser)?),
             Long("day") if name=="incident"=>on_day=Some(numeric(&mut parser,"--day")?),
             Long("holder") if name=="incident"=>held_by=Some(text(&mut parser)?),
+            Long("rule") if name=="packet"=>rule=Some(text(&mut parser)?),
+            Long("other") if name=="packet"=>other=Some(path(&mut parser)?),
+            Long("lives") if name=="packet"=>lives=Some(text(&mut parser)?),
             Long("storylet") if name=="stories"=>storylet=Some(text(&mut parser)?),
             Long("bind") if name=="stories"=>bindings.push(text(&mut parser)?),
             Long("cards") if name=="stories"=>cards_view=true,
@@ -334,7 +341,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("effects") if name=="why"=>effects=true,
             Long("max-hops") if name=="why"=>limits.max_hops=numeric(&mut parser,"--max-hops")?,
             Long("max-nodes") if name=="why"=>{limits.max_nodes=numeric(&mut parser,"--max-nodes")?;if limits.max_nodes==0 {return Err("--max-nodes counts the event itself and must be at least 1".into());}},
-            Long("top") if matches!(name.as_str(),"notable"|"episodes"|"motive")=>top=Some(numeric(&mut parser,"--top")?),
+            Long("top") if matches!(name.as_str(),"notable"|"episodes"|"motive"|"packet")=>top=Some(numeric(&mut parser,"--top")?),
             Long("explain") if name=="notable"=>explain=Some(numeric(&mut parser,"--explain")?),
             Long("packet") if name=="prose"=>packet=true,
             Long("no-render") if name=="prose"=>no_render=true,
@@ -407,6 +414,8 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "item"=>{let [run,item]=positionals(values,["RUN","ITEM"])?;Cmd::Item {run:run.into(),item:number(&item,"<ITEM>")?}}
         "fact"=>{let [run,kind,a]=positionals(values,["RUN","KIND","A"])?;Cmd::Fact {run:run.into(),kind,a,b:b.unwrap_or(0)}}
         "incident"=>{let [run,kind,doer]=positionals(values,["RUN","KIND","DOER"])?;Cmd::Incident {run:run.into(),kind,doer,target:about,day:on_day,holder:held_by}}
+        "packet"=>{let [run]=positionals(values,["RUN"])?;
+            Cmd::Packet {run:run.into(),other,rule:rule.ok_or("missing --rule")?,top:top.unwrap_or(10),lives,output:options.output.take().ok_or("missing -o <DIR>")?}},
         "rel"=>{let [run,a,b]=positionals(values,["RUN","A","B"])?;Cmd::Rel {run:run.into(),a,b}}
         "stories"=>{
             let (run,why_not)=match values.as_slice() {
@@ -626,6 +635,7 @@ fn execute(cmd:Cmd)->Result<()> {
             let lines=incident::report(&saved.world,&saved.content,kind,doer,target,day,holder);
             if lines.is_empty() {println!("nobody holds it");}
             for line in lines {println!("{line}");} }
+        Cmd::Packet { run,other,rule,top,lives,output } => packet::write(&run,other.as_deref(),&rule,top,lives.as_deref(),&output)?,
         Cmd::Rel { run,a,b } => { let saved=storage::load(&run)?; let a=resolve_player(&saved,&a)?;let b=resolve_player(&saved,&b)?;
             for (from,to) in [(a,b),(b,a)] {println!("{} -> {}",history::player_name(&saved.world,&saved.content,from),history::player_name(&saved.world,&saved.content,to));
                 if let Some(edge)=saved.world.players[from.index()].relations.iter().find(|r|r.to==to) { print_json(edge)?; }
@@ -2137,6 +2147,15 @@ mod tests {
         assert!(!metrics_only);
         let Cmd::Batch {metrics_only,..}=command(&["batch","--metrics-only"]) else {panic!("not batch")};
         assert!(metrics_only);
+    }
+    #[test]
+    fn packet_takes_a_rule_and_a_directory_and_nothing_else_unasked() {
+        let Cmd::Packet {run,other,rule,top,lives,output}=command(&["packet","runs/on","--rule","warnings-told","-o","out","--other","runs/off","--top","3","--lives","4,5,6"]) else {panic!("not packet")};
+        assert_eq!((run,other,rule.as_str(),top,lives.as_deref(),output),(PathBuf::from("runs/on"),Some(PathBuf::from("runs/off")),"warnings-told",3,Some("4,5,6"),PathBuf::from("out")));
+        let Cmd::Packet {top,other,lives,..}=command(&["packet","runs/on","--rule","warnings-told","-o","out"]) else {panic!("not packet")};
+        assert_eq!((top,other,lives),(10,None,None));
+        assert_eq!(error(&["packet","runs/on","-o","out"]),"missing --rule");
+        assert_eq!(error(&["packet","runs/on","--rule","warnings-told"]),"missing -o <DIR>");
     }
     #[test]
     fn subcommand_options_default_and_positionals_keep_their_order() {
