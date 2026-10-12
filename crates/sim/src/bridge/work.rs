@@ -71,14 +71,23 @@ impl World {
     pub(crate) fn validate_work(&self)->Result<(),String> {
         if self.work.cooking.checked_add(self.work.fishing).and_then(|sum|sum.checked_add(self.work.stalking))!=Some(self.work.count)||self.work.records.len()>usize::from(self.battle.bridge.as_ref().map_or(0,|bridge|bridge.retained_fights))||self.work.attempted.windows(2).any(|p|p[0]>=p[1])||self.work.attempted.iter().any(|(player,recipe)|player.index()>=self.players.len()||recipe.index()>=self.content.recipes.len()) {return Err("work bout accounting violated".into());}
         if self.work.records.windows(2).any(|p|p[0].id>=p[1].id) {return Err("work bout order violated".into());}
+        let mut replays=crate::bridge::ReplayKeys::new(&self.battle);
+        let mut checked=self.replay_checks.lock();
+        let mut passed=Vec::with_capacity(self.work.records.len());
         for record in &self.work.records {
             let valid_subject=match record.subject {Subject::Recipe(id)=>id.index()<self.content.recipes.len(),Subject::Fish(id)=>id.index()<self.content.items.len(),Subject::Game(id)=>id.index()<self.content.game.len()};
             if record.id.0>=self.work.count||record.time>self.time||record.player.index()>=self.players.len()||record.location.index()>=self.locations.len()||record.profile.index()>=self.battle.work.len()||record.skill>1000||!valid_subject||record.product.as_ref().is_some_and(|product|product.kind.index()>=self.content.items.len()||product.qty==0||!(1..=5).contains(&product.grade))||!(1..=5).contains(&record.grade) {return Err("work bout identity violated".into());}
+            // The setup and the replay read only the record and the pack.
+            let key=replays.work_key(record);
+            passed.push(key);
+            if checked.work.binary_search(&key).is_ok() {continue;}
             let profile=&self.battle.work[record.profile.index()];
             if record.setup!=a2_battle::work::setup(&self.battle,profile,record.setup.seed,record.skill,record.stress)||!matches!((record.subject,profile.kind),(Subject::Recipe(_),Kind::Cooking)|(Subject::Fish(_),Kind::Line)|(Subject::Game(_),Kind::Stalk)) {return Err("work bout setup violated".into());}
             let outcome=record.replay(&self.battle,Recorder::Off);
             if outcome.state_digest!=record.digest||a2_battle::work::grade(&self.battle.work[record.profile.index()],&outcome)!=record.grade {return Err("work bout replay differs".into());}
         }
+        passed.sort_unstable();
+        checked.work=passed;
         Ok(())
     }
 }
@@ -120,6 +129,10 @@ mod tests {
         world.validate_work().unwrap();
         let restored=World::restore(content,battle,&world.snapshot()).unwrap();assert_eq!(world.hash(),restored.hash());
         let mut corrupt=world.clone();corrupt.work.records[0].digest[0]^=1;assert!(World::restore(content,battle,&corrupt.snapshot()).unwrap_err().contains("work bout replay differs"));
+        // A bout that passed once and then changed is replayed again, not taken as passed.
+        assert!(corrupt.validate_work().unwrap_err().contains("work bout replay differs"));
+        let mut retimed=world.clone();retimed.work.records[0].skill+=1;assert!(retimed.validate_work().is_err());
+        world.validate_work().unwrap();
     }
 
     #[test]

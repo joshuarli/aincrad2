@@ -818,6 +818,9 @@ impl World {
     pub(crate) fn validate_fights(&self)->Result<(),String> {
         if self.ordinary_fights()>usize::from(self.battle.bridge.as_ref().map_or(0,|bridge|bridge.retained_fights)) {return Err("more ordinary fights are kept than the bound allows".into());}
         if self.fights.windows(2).any(|pair|pair[0].id>=pair[1].id) {return Err("kept fights are out of order".into());}
+        let mut replays=ReplayKeys::new(&self.battle);
+        let mut checked=self.replay_checks.lock();
+        let mut passed=Vec::with_capacity(self.fights.len());
         for fight in &self.fights {
             // A fight between people has no creatures: `count` is 0 and `monster` says nothing.
             let bout=fight.count==0;
@@ -847,16 +850,66 @@ impl World {
             for &id in &fight.events {
                 if !self.chronicle.get(id.index()).is_some_and(|event|event.id==id&&event.time>=fight.started&&event.time<=fight.time&&event.location==fight.location&&event.actors.iter().any(|actor|fight.players.contains(actor))) {return Err("kept fight event link violated".into());}
             }
-            fight.setup.validate(&self.battle).map_err(|error|format!("kept fight setup: {error}"))?;
-            // The record is the fight: resolving it again must end in the state it ended in.
-            let outcome=fight.resolve(&self.battle,a2_battle::Recorder::Off);
-            if outcome.state_digest!=fight.digest {return Err("kept fight does not resolve to its recorded end".into());}
-            let dead=outcome.carryover.iter().take(fight.players.len()).filter(|carry|carry.status==LifeState::Dead).count();
+            let key=replays.fight_key(fight);
+            let dead=match checked.fights.binary_search_by_key(&key,|(held,_)|*held) {
+                Ok(at)=>checked.fights[at].1,
+                Err(_)=>{
+                    fight.setup.validate(&self.battle).map_err(|error|format!("kept fight setup: {error}"))?;
+                    // The record is the fight: resolving it again must end in the state it ended in.
+                    let outcome=fight.resolve(&self.battle,a2_battle::Recorder::Off);
+                    if outcome.state_digest!=fight.digest {return Err("kept fight does not resolve to its recorded end".into());}
+                    outcome.carryover.iter().take(fight.players.len()).filter(|carry|carry.status==LifeState::Dead).count()
+                },
+            };
+            passed.push((key,dead));
             let recorded=fight.events.iter().filter(|id|self.content.runtime.chronicle_name(self.chronicle[id.index()].kind)==Some(ChronicleName::Death)).count();
             if dead!=recorded {return Err("kept fight death receipts violated".into());}
         }
+        passed.sort_unstable();
+        checked.fights=passed;
         Ok(())
     }
+}
+
+/// The kept fights and work bouts already replayed and found to end as recorded, each by a
+/// digest of the battle pack and of everything its replay reads together with the end it must
+/// reach. Replaying is a pure function of exactly those, so a record whose digest is held here
+/// would pass again; the checks that read anything else (the chronicle, the clock, the roster)
+/// still run on every validation. A changed record or pack has another digest and is replayed
+/// afresh. Each validation keeps only the digests of what is still kept, so this holds no more
+/// than the kept records do. It is derived, so snapshots omit it, comparisons ignore it and a
+/// restored world starts with none.
+#[derive(Default)]
+pub(crate) struct ReplayChecks(std::sync::Mutex<CheckedReplays>);
+#[derive(Clone, Default)]
+pub(crate) struct CheckedReplays {
+    /// Each passed fight's digest, ascending, with how many of its people the replay left dead.
+    pub(crate) fights:Vec<([u8;32],usize)>,
+    /// Each passed work bout's digest, ascending.
+    pub(crate) work:Vec<[u8;32]>,
+}
+impl Clone for ReplayChecks {fn clone(&self)->Self {Self(std::sync::Mutex::new(self.lock().clone()))}}
+impl PartialEq for ReplayChecks {fn eq(&self,_other:&Self)->bool {true}}
+impl Eq for ReplayChecks {}
+impl std::fmt::Debug for ReplayChecks {fn fmt(&self,f:&mut std::fmt::Formatter<'_>)->std::fmt::Result {f.write_str("ReplayChecks")}}
+impl ReplayChecks {
+    pub(crate) fn lock(&self)->std::sync::MutexGuard<'_,CheckedReplays> {self.0.lock().expect("a replay check panicked while holding the record of passed replays")}
+    pub(crate) fn backing(&self)->u64 {let checked=self.lock();crate::memory::vec_backing(&checked.fights)+crate::memory::vec_backing(&checked.work)}
+}
+/// Digests what one validation's replays read: the pack once, then each record's inputs.
+pub(crate) struct ReplayKeys {pack:[u8;32],buffer:Vec<u8>}
+impl ReplayKeys {
+    pub(crate) fn new(pack:&BattlePack)->Self {Self {pack:pack.fingerprint(),buffer:Vec::new()}}
+    fn key(&mut self,inputs:&impl Serialize)->[u8;32] {
+        self.buffer.clear();
+        self.buffer=postcard::to_extend(inputs,std::mem::take(&mut self.buffer)).expect("a kept record encodes");
+        let mut hasher=blake3::Hasher::new();hasher.update(&self.pack);hasher.update(&self.buffer);
+        *hasher.finalize().as_bytes()
+    }
+    /// What `FightRecord::resolve` and `Setup::validate` read, and the end the fight must reach.
+    fn fight_key(&mut self,fight:&FightRecord)->[u8;32] {self.key(&(&fight.setup,&fight.choices,&fight.boundaries,&fight.digest))}
+    /// A work bout's replay reads nothing outside its record and the pack.
+    pub(crate) fn work_key(&mut self,record:&work::Record)->[u8;32] {self.key(record)}
 }
 
 /// A piece's integrity for the durability left on the world item it stands for.

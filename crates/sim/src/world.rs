@@ -93,6 +93,7 @@ pub struct World {
     #[serde(skip)] pub(crate) tuning_trace:crate::tuning_trace::TuningTrace,
     #[serde(skip)] pub(crate) decision_scratch:crate::instrumentation::DecisionScratch,
     #[serde(skip)] pub(crate) live_commitments:crate::social::LiveCommitments,
+    #[serde(skip)] pub(crate) replay_checks:crate::bridge::ReplayChecks,
     pub combat_metrics:CombatMetrics,
     pub misinformation_metrics:MisinformationMetrics,
     /// What daily life keeps beyond its people: one entry for each water, chest and
@@ -183,7 +184,7 @@ impl World {
             bosses:content.bosses.iter().map(|b|BossState {life:a2_battle::LifeState::Active,blood:None,stabilized_ticks:0,contribution:Vec::new(),origins:Vec::new(),next_injury:0,injured_at:SimTime::ZERO,guards:Vec::new(),killer:None,equipment_kept:false,injuries:Vec::new(),gear:Vec::new(),extracted:Vec::new(),hp:b.phases.iter().map(|p|p.hp).sum(),phase:0,engaged_by:None,attempts:0,fallen:None}).collect(),floors:Self::first_floors(&content),
             work:Default::default(),weather_history:[None;2],weather_day:None,market:vec![Vec::new();content.items.len()],queue:BTreeMap::new(),chronicle:Vec::new(),registries:Vec::new(),fame_totals:vec![0;usize::from(content.population.count)],fame_days:vec![vec![FameDay {day:0,fame:0}];usize::from(content.population.count)],goal_events:Vec::new(),career_events:Vec::new(),wedding_events:Vec::new(),fights:Vec::new(),fight_count:0,expeditions:Vec::new(),expedition_count:0,told:Vec::new(),outings:Default::default(),propagation:Vec::new(),
             storylet_cooldowns:BTreeMap::new(),ended:None,input_log:Vec::new(),pending:None,pending_battle:None,battle_inputs:Vec::new(),decision_queue:Vec::new(),next_episode:0,
-            trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),live_commitments:Default::default(),tuning_trace:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
+            trace_player:None,traced:Vec::new(),traces:Vec::new(),money_initial:u64::from(content.population.count)*u64::from(content.population.wallet),money_sources:0,money_sinks:0,tallies:crate::instrumentation::Tallies::new(content.bosses.len()),ledger:crate::ledger::Ledger::new(content.items.len()),decision_scratch:Default::default(),live_commitments:Default::default(),replay_checks:Default::default(),tuning_trace:Default::default(),combat_metrics:CombatMetrics::default(),misinformation_metrics:MisinformationMetrics::default(),
             moments:vec![Default::default();content.moments.len()],waters:crate::life::larder::waters(&content),game:crate::life::game::game_stocks(&content),chests:crate::life::making::chests(&content),batches:Vec::new(),apprenticeships:Vec::new(),songs:Vec::new(),traps:crate::dungeon::traps(&content),rooms:crate::dungeon::rooms(&content),first_made:Vec::new(),lots:Vec::new(),cook_offs:Vec::new(),dwellings:crate::life::home::dwellings(&content),garden:crate::life::garden::gardens(&content),taverns:crate::life::tavern::taverns(&content),patronage:Default::default(),weather:crate::life::leisure::FIRST_WEATHER,content:content.clone() };
         world.spawn(given);
         world.ledger.money_source(crate::ledger::MoneySource::Birth,world.money_initial);
@@ -748,13 +749,15 @@ impl World {
         // Keep its earliest time/ID pair so repeated causes do not rescan history,
         // including when a malformed chronicle has receipts out of time order.
         let mut commitment_receipts:Vec<Option<(SimTime,EventId)>>=vec![None;self.standing.commitments.len()];
+        // Each kind's actor bounds, reckoned once rather than for each of its events.
+        let actor_bounds:Vec<(usize,usize)>=self.content.chronicle_kinds.iter().map(|kind|crate::receipt::actor_count_bounds(&kind.schema)).collect();
         for (index,event) in self.chronicle.iter().enumerate() {
             if event.id.index()!=index||event.kind.index()>=self.content.chronicle_kinds.len()||event.actors.iter().any(|actor|actor.index()>=self.players.len()) {return Err("chronicle identity or actor reference violated".into());}
             if matches!(self.content.runtime.chronicle_name(event.kind),Some(ChronicleName::NerveStrained|ChronicleName::NerveEased))&&!(0..=i32::from(u16::MAX)).contains(&event.value) {
                 return Err("stress reading exceeds the meter storage domain".into());
             }
             let schema=&self.content.chronicle_kinds[event.kind.index()].schema;
-            let (min_actors,max_actors)=crate::receipt::actor_count_bounds(schema);
+            let (min_actors,max_actors)=actor_bounds[event.kind.index()];
             if !(min_actors..=max_actors).contains(&event.actors.len()) {return Err("chronicle actor cardinality violates schema".into());}
             let mut causes=0usize;
             for reason in &event.reasons {match &reason.reference {
@@ -783,11 +786,19 @@ impl World {
         self.ledger.validate(&holdings)?;
         if self.ledger.items.len()!=self.content.items.len()||self.ledger.money_sources[crate::ledger::MoneySource::Birth as usize]!=self.money_initial||self.ledger.money_sources.iter().skip(1).sum::<u64>()!=self.money_sources||self.ledger.money_sinks.iter().sum::<u64>()!=self.money_sinks {return Err("classified money ledger disagrees with world totals".into());}
         if self.queue.keys().any(|(time,_)|*time<self.time) {return Err("event queue contains past events".into());}
+        // For each item slot, how many people list it and how many group store lots hold it,
+        // counted once over the people and the stores: a person listing an item twice counts once.
+        let mut listed=vec![0usize;self.items.len()];let mut lister=vec![usize::MAX;self.items.len()];
+        for (person,p) in self.players.iter().enumerate() {
+            for id in &p.unique_items {if id.index()<self.items.len()&&lister[id.index()]!=person {lister[id.index()]=person;listed[id.index()]+=1;}}
+        }
+        let mut stored=vec![0usize;self.items.len()];
+        for lot in self.groups.iter().flat_map(|group|&group.store) {if let a2_protocol::Good::Item {item:id}=lot.good && id.index()<self.items.len() {stored[id.index()]+=1;}}
         for (index,item) in self.items.iter().enumerate() {
             if item.id.index()!=index||item.kind.index()>=self.content.items.len() {return Err("item identity violated".into());}
-            let count=self.players.iter().filter(|p|p.unique_items.contains(&item.id)).count();
+            let count=listed[index];
             match item.owner {
-                ItemOwner::Group(group)=>if count!=0||self.groups.iter().flat_map(|group|&group.store).filter(|lot|matches!(lot.good,a2_protocol::Good::Item {item:id} if id==item.id)).count()!=1||!self.groups.get(group.index()).is_some_and(|group|group.store.iter().any(|lot|matches!(lot.good,a2_protocol::Good::Item {item:id} if id==item.id))){return Err("group item ownership violated".into());},
+                ItemOwner::Group(group)=>if count!=0||stored[index]!=1||!self.groups.get(group.index()).is_some_and(|group|group.store.iter().any(|lot|matches!(lot.good,a2_protocol::Good::Item {item:id} if id==item.id))){return Err("group item ownership violated".into());},
                 ItemOwner::Player(owner)=>{
                     if count!=1||!self.players.get(owner.index()).is_some_and(|p|p.unique_items.contains(&item.id)) {return Err("item ownership violated".into());}
                 },
