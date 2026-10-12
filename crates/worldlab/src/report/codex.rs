@@ -1774,13 +1774,13 @@ impl Ctx<'_> {
             let name=self.mention(Term::Rule(Rule::Ability(*ability_id)));
             let name=if ultimate {format!("<span class=\"accent\">{name}</span>")} else {name};
             let says=match (ultimate,ability.charges,status_of(&ability.effects)) {
-                (true,1,_)=>"once a fight".to_owned(),
-                (true,uses,_) if uses>1=>format!("{uses} a fight"),
-                (_,_,Some(status))=>self.term_label(Term::Rule(Rule::Status(status))).to_lowercase(),
+                (true,1,_)=>escape("once a fight"),
+                (true,uses,_) if uses>1=>escape(&format!("{uses} a fight")),
+                (_,_,Some(status))=>self.mention_as(Rule::Status(status),&self.term_label(Term::Rule(Rule::Status(status))).to_lowercase()),
                 _=>String::new(),
             };
             let rank=if ability.proficiency>0 {scales::read(content,ScaleName::SkillProficiency,ability.proficiency).word().to_owned()} else {String::new()};
-            Row::Plain {name,detail:if says.is_empty() {String::new()} else {format!(" {}",escape(&says))},value:if rank.is_empty() {String::new()} else {Self::muted(&rank)}}
+            Row::Plain {name,detail:if says.is_empty() {String::new()} else {format!(" {says}")},value:if rank.is_empty() {String::new()} else {Self::muted(&rank)}}
         }).collect();
         // The rest of them are kept with the weapon type, whose sheet also lists every weapon of it.
         let fight_techniques=kind.map_or_else(||Ref::Index(super::sheets::IndexPart::Fight),|kind|Ref::Term(Term::WeaponType(kind))).key();

@@ -925,7 +925,7 @@ fn equipment_links_keep_authored_rarity_instance_details_and_escaping() {
     assert!(sheet_in(&html,"p0").contains("data-kind=\"item\" data-rarity=\"epic\""));
     assert!(html.contains("&lt;forged &amp; Blade&gt; +3"));
     let gear=unlinked(sheet_in(&html,&format!("g{}",weapon.0)));
-    assert!(gear.contains("<dt>Durability</dt><dd>17 /"));
+    assert!(gear.contains("<dt>Durability</dt>")&&gear.contains("data-reveal=\"17 of "),"a piece's durability is a gauge that says its figure, 17 of the kind's: {gear}");
     assert!(tip_of(&html,&format!("g{}",weapon.0)).starts_with("Durability 17 / "),"a piece's tooltip gives its wear and not the kind line again");
     assert!(!gear.contains("<dt>Upgrade</dt>")&&!gear.contains("<dt>Class</dt>")&&!gear.contains("<dt>Rarity</dt>"),"the title and the kind line already say the plus, the class and the rarity: {gear}");
     assert!(!html.contains("<forged & blade>"));
