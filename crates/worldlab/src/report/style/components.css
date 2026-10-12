@@ -28,8 +28,6 @@
 /* ── Pictures ─────────────────────────────────────────────────────────────── */
 /* A thing or a creature has a small static picture before its name. */
 .ic { width: 20px; height: 20px; flex: none; object-fit: contain; margin-right: var(--s2); vertical-align: -5px; text-decoration: none; }
-/* 185 icons are 512 px squares with a wide empty margin and read two to three times smaller than the
-   rest; until they are trimmed when the page is built, enlarge the picture and keep the layout box. */
 .modal-head .ic { width: 40px; height: 40px; margin: 0 var(--s3) 0 0; align-self: center; }
 /* A person's tier is a dot before their name: grey until their tier is known. */
 .ref { --tier: var(--tier-0); --dot: var(--tier); }
@@ -40,7 +38,7 @@
     display: inline-block;
     width: 7px;
     height: 7px;
-    margin-right: 5px;
+    margin-right: var(--s1);
     border-radius: 50%;
     background: var(--dot);
     vertical-align: .08em;
@@ -52,20 +50,20 @@
     content: attr(data-rank);
     display: inline-grid;
     place-items: center;
-    width: 1.8em;
-    height: 1.8em;
-    margin-right: .45em;
+    width: var(--s3);
+    height: var(--s3);
+    margin-right: var(--s1);
     background: var(--medal-disc);
-    color: color-mix(in srgb, var(--medal) 22%, #000);
-    font: 700 .6em / 1 var(--font-serif);
+    color: var(--ink);
+    font: 600 var(--t-small) / 1 var(--serif);
     vertical-align: .12em;
-    box-shadow: 0 0 0 .2em color-mix(in srgb, var(--medal) 24%, transparent), 0 1px 2px rgba(0, 0, 0, .3);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--medal) 24%, transparent);
 }
 /* The dead, wherever they are named: a hollow dot, quieter ink and a dagger after the
    name. A drawing's hollow dot says the same of them. */
 .ref[data-gone] { color: var(--muted); font-weight: inherit; }
 .ref[data-gone]:not([data-medal])::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--dot); }
-.ref[data-gone]::after { content: "\2020"; margin-left: 2px; color: var(--bad); font-size: .8em; vertical-align: .25em; }
+.ref[data-gone]::after { content: "\2020"; margin-left: var(--s1); color: var(--bad); font-size: .8em; vertical-align: .25em; }
 .modal[data-gone] .modal-title h2, .sheet[data-gone] .title { color: var(--muted); }
 .modal[data-gone] .modal-title h2::after, .sheet[data-gone] .title::after { content: " \2020"; color: var(--bad); }
 .modal[data-gone]:not([data-medal]) { --modal-rule: var(--rule); }
@@ -93,7 +91,7 @@
     text-decoration: none;
     transition: background var(--duration-1), border-color var(--duration-1);
 }
-.chip::before { content: "⚔"; color: var(--result); font: 600 .9em / 1 var(--font-sans); }
+.chip::before { content: "⚔"; color: var(--result); font: 600 var(--t-small) / 1 var(--serif); }
 .chip:hover { background: color-mix(in srgb, var(--c-battle) 15%, var(--surface)); border-color: var(--c-battle); }
 /* How a fight, an outing or a raid came out, in one vocabulary wherever it is shown. Mark the
    thing `data-result` with won (green), defeated (red) or retreated (amber); any other word
@@ -167,17 +165,17 @@
    attribute for its title alone. */
 :is(a, span)[data-standing="skill"], :is(a, span)[data-standing="signature"], :is(a, span)[data-standing="ultimate"] { --term: var(--k-technique); color: var(--k-technique); }
 :is(a, span)[data-standing="skill"] { font-weight: 600; }
-:is(a, span)[data-standing="signature"] { font-weight: 700; text-decoration: underline solid; text-decoration-color: var(--k-technique); text-decoration-thickness: .12em; text-underline-offset: .22em; }
+:is(a, span)[data-standing="signature"] { font-weight: 600; text-decoration: underline solid; text-decoration-color: var(--k-technique); text-decoration-thickness: .12em; text-underline-offset: .22em; }
 :is(a, span)[data-standing="ultimate"] {
-    padding: .05em .45em;
+    padding: 0 var(--s1);
     border-radius: var(--radius-1);
     background: color-mix(in srgb, var(--k-technique) 18%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--k-technique) 70%, transparent);
-    font-weight: 800;
+    font-weight: 600;
     text-decoration: none;
     white-space: nowrap;
 }
-:is(a, span)[data-standing="ultimate"]::before { content: "✦"; margin-right: .3em; }
+:is(a, span)[data-standing="ultimate"]::before { content: "✦"; margin-right: var(--s1); }
 :is(a, span)[data-standing="ultimate"]:hover, :is(a, span)[data-standing="ultimate"]:focus-visible { background: color-mix(in srgb, var(--k-technique) 30%, transparent); }
 /* The same ranks on a technique's own sheet and tooltip: the title wears what its mentions wear. */
 :is(.modal, .tip)[data-standing="skill"] :is(.modal-title h2, .tip-title) { color: var(--k-technique); }
@@ -220,7 +218,7 @@
     /* The card's left edge is the color of what it is about: the kind of a person, place, boss or
        battle, the rarity of an item, the family of a term; anything else has the common grey. */
     --edge: var(--term, var(--rarity-common));
-    border-left: 3px solid var(--edge);
+    border-left: var(--edge-width) solid var(--edge);
     border-radius: var(--radius);
     background: var(--tip-bg);
     color: var(--tip-text);
@@ -279,12 +277,12 @@
 .search-results a:hover, .search-results a:focus-visible { background: var(--sunken); }
 .search-results strong { font-size: var(--text-md); font-weight: 600; }
 .search-results small { display: block; color: var(--text-muted); font-size: var(--text-xs); }
-.search-results .search-result-tip { margin-top: 2px; color: var(--text); font-size: var(--text-sm); }
+.search-results .search-result-tip { margin-top: var(--s1); color: var(--text); font-size: var(--text-sm); }
 .search-results .search-result-tip:empty { display: none; }
 
 /* ── Controls ────────────────────────────────────────────────────────────── */
 /* Whatever is typed into or chosen from wears one look, wherever it stands. */
-.directory-sort, .directory-search, #search-query {
+.directory-search, #search-query {
     width: 100%;
     min-width: 0;
     padding: var(--space-2) var(--space-3);
@@ -295,20 +293,9 @@
     font: var(--text-sm) / 1.4 var(--font-sans);
     transition: border-color var(--duration-1);
 }
-:is(.directory-sort, .directory-search, #search-query):hover { border-color: var(--text-muted); }
-:is(.directory-sort, .directory-search, #search-query):focus-visible { outline-offset: 0; border-radius: var(--radius-2); }
+:is(.directory-search, #search-query):hover { border-color: var(--text-muted); }
+:is(.directory-search, #search-query):focus-visible { outline-offset: 0; border-radius: var(--radius-2); }
 :is(.directory-search, #search-query)::placeholder { color: var(--text-muted); opacity: 1; }
-/* A menu's arrow is drawn, so it is the same arrow in every browser. */
-.directory-sort {
-    appearance: none;
-    padding-right: calc(var(--space-3) + 1.2rem);
-    background-image: linear-gradient(45deg, transparent 50%, var(--text-muted) 50%), linear-gradient(135deg, var(--text-muted) 50%, transparent 50%);
-    background-position: calc(100% - var(--space-3) - .35rem) 55%, calc(100% - var(--space-3)) 55%;
-    background-size: .35rem .35rem;
-    background-repeat: no-repeat;
-    text-overflow: ellipsis;
-    cursor: pointer;
-}
 #search-query { padding: var(--space-3); font-size: var(--text-md); }
 
 .modal-layer {
@@ -361,7 +348,7 @@
     padding: var(--s4) var(--s5) 0;
 }
 .modal-title { flex: 1; min-width: 0; }
-.modal-title h2 { margin: var(--space-1) 0 0; font: 500 var(--text-lg) / 1.25 var(--font-serif); letter-spacing: -.01em; overflow-wrap: anywhere; }
+.modal-title h2 { margin: var(--space-1) 0 0; font: 600 var(--text-lg) / 1.25 var(--font-serif); overflow-wrap: anywhere; }
 /* A term's sheet wears its family's colour; a fight's, how it came out. */
 .modal[data-kind] .modal-title .label { color: color-mix(in srgb, var(--term, var(--text-muted)) 70%, var(--text-muted)); }
 .modal[data-kind="item"] .modal-title h2 { color: var(--rarity, inherit); }
@@ -380,11 +367,11 @@
     border-radius: 50%;
     background: var(--medal-disc);
     color: var(--ink);
-    font: 700 var(--text-lg) / 1 var(--font-serif);
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--medal) 25%, transparent), 0 1px 3px rgba(0, 0, 0, .25);
+    font: 600 var(--text-lg) / 1 var(--font-serif);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--medal) 25%, transparent);
 }
 .modal[data-medal] .modal-title .label { color: var(--muted); }
-.modal[data-medal] .modal-title h2 { font-family: var(--font-serif); font-weight: 500; font-size: var(--text-xl); }
+.modal[data-medal] .modal-title h2 { font-size: var(--text-xl); }
 .modal[data-medal] .facts.summary > div:first-child { border-color: var(--medal); }
 .icon-button {
     flex: none;
@@ -492,8 +479,6 @@
 .xp { color: var(--xp); }
 .coin, .money { color: var(--col); }
 .rest-lead { color: var(--text-muted); font-weight: 600; }
-.scores { margin-top: var(--space-3); }
-.scores > h4 { font: 600 var(--text-sm) / 1.4 var(--font-serif); color: var(--text-muted); }
 .modal-body .empty { color: var(--text-muted); }
 .modal-body .note { margin-bottom: 0; }
 
@@ -518,10 +503,3 @@
 .facts.wide > .description dd { margin: var(--space-2) 0 0; }
 .facts.wide dt { line-height: 1.7; }
 .facts.wide dd { line-height: 1.6; }
-/* A short ledger: what it was at the left, what it came to at the right. */
-.ledger { list-style: none; padding: 0; border-top: 1px solid var(--line); font-size: var(--text-sm); }
-.ledger li { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); padding: var(--space-1) 0; border-bottom: 1px solid var(--line); }
-.ledger li > span { display: block; min-width: 0; }
-.ledger li > span::first-letter { text-transform: uppercase; }
-.ledger small { color: var(--text-muted); font-size: var(--text-xs); }
-.ledger b { flex: none; font-weight: 600; font-variant-numeric: tabular-nums; }
