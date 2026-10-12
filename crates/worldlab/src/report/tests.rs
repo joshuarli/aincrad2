@@ -211,20 +211,17 @@ fn context(saved:&SavedRun)->Ctx<'_> {
     ctx
 }
 /// The inert template for one sheet, after requesting its mention.
-/// One section of a sheet, as the skeleton lays it out: its body, up to where the next section opens.
+/// One section of a sheet, as the skeleton lays it out: its body, up to where it closes. A section with no heading has none to skip.
 fn section_of<'a>(sheet:&'a str,key:&str)->Option<&'a str> {
-    let rest=sheet.split(&format!("data-section=\"{key}\"")).nth(1)?;
-    let (_,body)=rest.split_once("<div class=\"section-body\">")?;
-    // The section closes its body and itself; the last one closes the run of sections too.
-    Some(match body.split_once("<div class=\"section\" ") {
-        Some((body,_))=>body.strip_suffix("</div></div>").expect("a section closes its body and itself"),
-        None=>body.rsplit_once("</div></div></div>").expect("the last section closes the run of sections").0,
-    })
+    let rest=sheet.split(&format!("data-section=\"{key}\">")).nth(1)?;
+    let body=rest.strip_prefix("<h2>").map_or(rest,|after|after.split_once("</h2>").expect("a section's heading closes").1);
+    Some(body.split_once("</section>").expect("a section closes").0)
 }
-/// The sentence a section is headed by.
+/// The words a section is headed by, without its count.
 fn lead_of<'a>(sheet:&'a str,key:&str)->Option<&'a str> {
-    let rest=sheet.split(&format!("data-section=\"{key}\"")).nth(1)?;
-    Some(rest.split_once("<span class=\"lead\">")?.1.split("</span>").next().unwrap())
+    let rest=sheet.split(&format!("data-section=\"{key}\"><h2>")).nth(1)?;
+    let heading=rest.split_once("</h2>")?.0;
+    Some(heading.split_once(" <small class=\"count\">").map_or(heading,|(lead,_)|lead))
 }
 fn sheet(ctx:&Ctx,target:Ref)->String {
     ctx.mention(target);let library=ctx.library();
@@ -921,7 +918,7 @@ fn equipment_links_keep_authored_rarity_instance_details_and_escaping() {
     assert!(sheet_in(&html,"p0").contains("data-kind=\"item\" data-rarity=\"epic\""));
     assert!(html.contains("&lt;forged &amp; Blade&gt; +3"));
     let gear=unlinked(sheet_in(&html,&format!("g{}",weapon.0)));
-    assert!(gear.contains("<span class=\"hl-label\">Durability</span> <b class=\"hl-value\">17 /"));
+    assert!(gear.contains("<dt>Durability</dt><dd>17 /"));
     assert!(tip_of(&html,&format!("g{}",weapon.0)).starts_with("Durability 17 / "),"a piece's tooltip gives its wear and not the kind line again");
     assert!(!gear.contains("<dt>Upgrade</dt>")&&!gear.contains("<dt>Class</dt>")&&!gear.contains("<dt>Rarity</dt>"),"the title and the kind line already say the plus, the class and the rarity: {gear}");
     assert!(!html.contains("<forged & blade>"));
@@ -1149,7 +1146,7 @@ fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() 
     }
     let creature_sheet=sheet_in(&library,&Ref::Monster(monster).key());
     assert!(creature_sheet.contains("data-title=\"&lt;enemy &amp; Teeth&gt;\""),"the creature's sheet carries the world's name for it");
-    assert!(unlinked(creature_sheet).contains("<span class=\"hl-label\">Level</span>")&&unlinked(creature_sheet).contains("Drops"));
+    assert!(unlinked(creature_sheet).contains("<dt>Level</dt>")&&unlinked(creature_sheet).contains("Drops"));
 }
 #[test]
 fn links_inside_a_sheet_open_through_the_same_handler_as_links_in_the_story() {
@@ -1654,8 +1651,8 @@ fn the_guide_and_inspectors_distinguish_field_bosses_from_floor_bosses() {
     assert!(field.contains("data-eyebrow=\"Field boss\"")&&!field.contains("data-eyebrow=\"Floor 2 boss\""),"Bullbous is the field boss: {field}");
     assert!(floor.contains("data-eyebrow=\"Floor 2 boss\""),"Asterius clears the floor: {floor}");
     let lapis=saved.content.locations.iter().find(|place|place.name=="Lapis Labyrinth").unwrap();
-    assert!(field.contains("<span class=\"hl-label\">Opens</span>")&&field.contains(&format!("data-ref=\"l{}\"",lapis.id.0))&&!field.contains("<span class=\"hl-label\">Clears</span>"),"the field boss opens its barred labyrinth level: {field}");
-    assert!(floor.contains("<span class=\"hl-label\">Clears</span> <b class=\"hl-value\">Floor 2</b>")&&!floor.contains("<span class=\"hl-label\">Opens</span>"),"the floor boss clears Floor 2: {floor}");
+    assert!(field.contains("<dt>Opens</dt>")&&field.contains(&format!("data-ref=\"l{}\"",lapis.id.0))&&!field.contains("<dt>Clears</dt>"),"the field boss opens its barred labyrinth level: {field}");
+    assert!(floor.contains("<dt>Clears</dt><dd>Floor 2</dd>")&&!floor.contains("<dt>Opens</dt>"),"the floor boss clears Floor 2: {floor}");
     let directory=sheet(&ctx,Ref::Directory(sheets::Directory::Floor));
     assert!(directory.contains("<h3>Bosses"),"the column includes both roles: {directory}");
     let bosses=directory.split("<h3>Bosses").nth(1).unwrap();
@@ -2365,7 +2362,7 @@ fn renown_report_separates_hidden_judgment_from_delayed_public_names() {
     saved.world.players[0].renown.karma=600;
     saved.world.registries.push(a2_sim::renown::RegistryBoard {location,day:7,names:vec![a2_sim::renown::RegistryName {person,weight:900,standing:600,deed,count:1}]});
     let html=render(&saved);
-    assert!(html.contains("<span class=\"hl-label\">Fame</span>"));assert!(html.contains("<h3>On the Registry</h3>")&&html.contains("As posted on day 7 in"));
+    assert!(html.contains("<dt>Fame</dt>"));assert!(html.contains("<h3>On the Registry</h3>")&&html.contains("As posted on day 7 in"));
     assert!(html.contains("Karma is the game&#39;s own judgment, which nobody in the world can read.")||html.contains("Karma is the game's own judgment, which nobody in the world can read."));
     assert!(!html.contains("Karma and chance"));
     assert!(html.contains("data-term=\"word-karma\"")&&html.contains("data-tip=\"Good karma leans a draw")&&html.contains("drop item: at most"));
@@ -2557,7 +2554,7 @@ fn a_world_too_large_for_full_sheets_gives_them_to_the_people_the_page_names() {
     let library=ctx.library();let folded=library.split(&format!("data-sheet=\"p{}\"",other.0)).nth(1).unwrap().split("</template>").next().unwrap();
     assert!(section_of(&named,"character").is_some()&&!named.contains("A brief sheet."),"{named}");
     // A brief sheet keeps who they are in a line, and their figures; the lifeline and the story are for full sheets.
-    assert!(folded.contains("A brief sheet.")&&section_of(folded,"character").is_none()&&folded.contains("<ul class=\"highlights\">")&&section_of(folded,"lifeline").is_none()&&section_of(folded,"story").is_none()&&folded.contains("<p class=\"lede\">"),"{folded}");
+    assert!(folded.contains("A brief sheet.")&&section_of(folded,"character").is_none()&&folded.contains("<dl class=\"facts\">")&&section_of(folded,"lifeline").is_none()&&section_of(folded,"story").is_none()&&folded.contains("<p class=\"lede\">"),"{folded}");
     // In a world of ordinary size everyone has the full sheet, named or not.
     let ctx=context(&saved);
     assert!(section_of(&sheet(&ctx,Ref::Player(PlayerId(3))),"character").is_some());

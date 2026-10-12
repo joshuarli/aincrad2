@@ -7,13 +7,38 @@
 {% macro facts(rows, class) %}
 {# A grid with nothing in it is not written: what is empty is not mentioned. #}
 {% if rows %}
-    <dl class="facts {{ class }}">
+    <dl class="facts{% if class %} {{ class }}{% endif %}">
         {% for row in rows %}
             <div{% if row.described %} class="description"{% endif %}><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>
         {% endfor %}
     </dl>
 {% endif %}
 {% endmacro %}
+
+{# One row of a section's list: a name with its muted detail at the left and a figure at the right. #}
+{% macro row(name, detail="", value="") %}
+<div class="row"><span>{{ name }}{% if detail %}<span class="detail">{{ detail }}</span>{% endif %}</span>{% if value %}<span class="value">{{ value }}</span>{% endif %}</div>
+{% endmacro %}
+
+{# One row of a dated list: when it was, then what happened. `accent` marks the one moment the sheet turns on. #}
+{% macro dated_row(when, told, accent=false) %}
+<div class="row dated"><span class="when{% if accent %} accent{% endif %}">{{ when }}</span><span>{{ told }}</span></div>
+{% endmacro %}
+
+{# The link that opens what a short list leaves out: "and 37 more", to the entry `key` of kind `kind`. #}
+{% macro more(said, key, kind) %}<a class="more" data-ref="{{ key }}" data-kind="{{ kind }}">{{ said }}</a>{% endmacro %}
+
+{# A pill for one status. `tone` is "good" or "bad" where the status is to someone's good or ill. #}
+{% macro tag(said, tone="") %}<span class="tag{% if tone %} {{ tone }}{% endif %}">{{ said }}</span>{% endmacro %}
+
+{# One drawing with the one line that says what it shows. #}
+{% macro figure(caption="") %}
+<figure class="figure">{{ caller() }}{% if caption %}<figcaption class="caption">{{ caption }}</figcaption>{% endif %}</figure>
+{% endmacro %}
+
+{# Two columns, each of a list of equal weight: `cols` holds two `col`s. #}
+{% macro cols() %}<div class="cols">{{ caller() }}</div>{% endmacro %}
+{% macro col() %}<div class="col">{{ caller() }}</div>{% endmacro %}
 
 {# One line of a dated timeline. #}
 {% macro story_line(line) %}<li>{% if line.day %}<span class="day">{{ line.day }}</span>{% endif %}{{ line.told }}</li>{% endmacro %}

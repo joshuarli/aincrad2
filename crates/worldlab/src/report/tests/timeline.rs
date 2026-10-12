@@ -279,7 +279,7 @@ fn a_month_in_one_town_and_a_level_that_stopped_are_said_in_figures() {
     assert_eq!(lane(life,"Level").unwrap().0,"");
     // Days 0 to 40 span forty days, not forty-one, and the sheet's figures are one purse and one place among everyone, however many share a word.
     assert!(unlinked(&sheet).contains("Rose from level 1 to 3 over 40 days"),"{}",unlinked(life));
-    assert!(sheet.contains("<span class=\"hl-label\">Purse</span> <b class=\"hl-value\">"),"a label and its figure are apart in the words of the page");
+    assert!(sheet.contains("<dt>Purse</dt><dd>"),"a label and its figure are apart in the words of the page");
 }
 
 #[test]
