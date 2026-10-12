@@ -48,8 +48,8 @@ struct Frozen {
 #[derive(Default)]
 struct Scope {
     worlds:Vec<(WorldKey,Rc<Frozen>)>,
-    /// Each kept fight resolved so far, with the digest of the record it was resolved from and how much it recorded.
-    fights:BTreeMap<FightId,([u8;32],Recorder,Rc<Outcome>)>,
+    /// Each kept fight resolved so far, with the digest of the record it was resolved from.
+    fights:BTreeMap<FightId,([u8;32],Rc<Outcome>)>,
 }
 
 thread_local! {
@@ -140,18 +140,16 @@ pub fn memo<T:'static>(world:&World,make:impl FnOnce()->T)->Rc<T> {
     made
 }
 
-/// How much a recorder keeps, least first.
-fn kept(recorder:Recorder)->u8 {match recorder {Recorder::Off=>0,Recorder::Log=>1,Recorder::Full=>2}}
-
-/// A kept fight resolved again with at least what `recorder` keeps. Every world of a run that holds the fight holds it as it was
-/// recorded, so inside a scope it is resolved as often as more is wanted of it and no more: the record's digest says it is the
-/// same fight.
+/// A kept fight resolved again, keeping what `recorder` keeps. Every world of a run that holds the fight holds it as it was recorded,
+/// and a page tells a fight in full, so inside a scope it is resolved once, keeping everything, for whoever asks: the record's digest
+/// says it is the same fight.
 pub fn resolved(pack:&BattlePack,fight:&FightRecord,recorder:Recorder)->Rc<Outcome> {
-    let known=SCOPE.with(|scope|scope.borrow().as_ref().and_then(|scope|scope.fights.get(&fight.id).cloned()));
-    if let Some((digest,had,outcome))=known&&digest==fight.digest&&kept(had)>=kept(recorder) {return outcome;}
-    let outcome=Rc::new(fight.resolve(pack,recorder));
+    let known=SCOPE.with(|scope|scope.borrow().as_ref().map(|scope|scope.fights.get(&fight.id).cloned()));
+    let Some(known)=known else {return Rc::new(fight.resolve(pack,recorder));};
+    if let Some((digest,outcome))=known&&digest==fight.digest {return outcome;}
+    let outcome=Rc::new(fight.resolve(pack,Recorder::Full));
     SCOPE.with(|scope|{
-        if let Some(scope)=scope.borrow_mut().as_mut() {scope.fights.insert(fight.id,(fight.digest,recorder,outcome.clone()));}
+        if let Some(scope)=scope.borrow_mut().as_mut() {scope.fights.insert(fight.id,(fight.digest,outcome.clone()));}
     });
     outcome
 }
