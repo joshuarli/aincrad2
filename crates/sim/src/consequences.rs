@@ -21,6 +21,9 @@ impl World {
                     let actors=self.consequence_people(event,role);
                     for person in actors {self.witness_deed(event,person,kind);}
                 },
+                // Who knows of a private act is settled only after it is recorded, so its incidents are
+                // given where its deed and its memories are, to the same people.
+                ChronicleConsequence::Incident {..}=>{},
                 ChronicleConsequence::Karma {role,amount}=>{
                     if matches!(broken_word,Some(BreakReason::InsufficientCol|BreakReason::GoodsUnavailable)) {continue;}
                     let actors=self.consequence_people(event,role);

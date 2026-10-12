@@ -13,6 +13,9 @@ struct Plan {
     #[serde(default="default_players")] players:u16,
     #[serde(default="default_floors")] floors:u8,
     #[serde(default="default_days")] day_cap:u32,
+    // Applied, in order, to the baseline and to every candidate before the candidate's own, so that a
+    // matrix compares variations of one authored world rather than of the bare pack.
+    #[serde(default)] overlays:Vec<PathBuf>,
     seeds:Vec<u64>,
     #[serde(default="default_jobs")] jobs:usize,
     variants:Vec<Variant>,
@@ -73,7 +76,7 @@ fn validate(plan:&Plan)->Result<()> {
     Ok(())
 }
 fn options(plan:&Plan)->RunOptions {
-    RunOptions {content:plan.content.clone(),battle_content:plan.battle_content.clone(),battle_text:plan.battle_text.clone(),players:Some(plan.players),floors:Some(plan.floors),day_cap:plan.day_cap,..Default::default()}
+    RunOptions {content:plan.content.clone(),battle_content:plan.battle_content.clone(),battle_text:plan.battle_text.clone(),players:Some(plan.players),floors:Some(plan.floors),day_cap:plan.day_cap,overlay:plan.overlays.clone(),..Default::default()}
 }
 fn checkpoint(root:&Path,report:&Report)->Result<()> {
     let pending=root.join("matrix.json.tmp");fs::write(&pending,serde_json::to_vec_pretty(report)?)?;fs::rename(pending,root.join("matrix.json"))?;Ok(())
@@ -89,12 +92,12 @@ fn compile_candidates(plan:&Plan,root:&Path,report:&mut Report)->Result<(Vec<Pre
     report.battle_fingerprint=Some(a2_sim::world::hex(&battle.pack.fingerprint()));
     let mut packs=vec![prepared("baseline",options.clone(),baseline,&battle)?];
     for (index,variant) in plan.variants.iter().enumerate() {
-        let mut changed_options=options.clone();changed_options.overlay=variant.overlays.clone();
+        let mut changed_options=options.clone();changed_options.overlay.extend(variant.overlays.iter().cloned());
         let content=if let Some(change)=variant.changes.first() {
             let parameter=tuning_catalogue::resolve_parameter(&plan.content,&change.parameter)?;
             changed_options.development_variant=Some(a2_release::DevelopmentVariant {baseline_world_overlays:Vec::new(),format:a2_release::DEVELOPMENT_VARIANT_FORMAT,numeric_override:Some(a2_release::NumericOverride {canonical_selector:parameter.selector.clone(),value_decimal:change.value.to_string()}),disabled_subsystems:Vec::new()});
             if parameter.category=="population"&&parameter.selector.ends_with(".count.arg[0]") {return Err("matrix scalar population count conflicts with players".into());}
-            match tuning_catalogue::compile_variant_with_overlays(&plan.content,&root.join("variants").join(&variant.name),&parameter.selector,change.value,&variant.overlays) {
+            match tuning_catalogue::compile_variant_with_overlays(&plan.content,&root.join("variants").join(&variant.name),&parameter.selector,change.value,&changed_options.overlay) {
                 Ok(mut content)=>{apply_run_overrides(&mut content,&changed_options)?;Arc::new(content)},
                 Err(ParameterError::Invalid {reason,..})=>{report.candidates[index+1].status="invalid".into();report.candidates[index+1].reason=Some(reason);continue;},
                 Err(ParameterError::Unsupported {reason,..})=>{report.candidates[index+1].status="unsupported".into();report.candidates[index+1].reason=Some(reason);continue;},
@@ -211,7 +214,7 @@ mod tests {
     use super::*;
     fn plan(root:&Path)->Plan {
         let content=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
-        Plan {output:root.into(),content:content.clone(),battle_content:content.clone(),battle_text:content,players:3,floors:3,day_cap:1,seeds:vec![42,1],jobs:1,variants:vec![Variant {name:"neutral".into(),overlays:Vec::new(),disable:Vec::new(),changes:Vec::new()},Variant {name:"without-eating".into(),overlays:Vec::new(),disable:vec!["eating".into()],changes:Vec::new()}]}
+        Plan {output:root.into(),content:content.clone(),battle_content:content.clone(),battle_text:content,players:3,floors:3,day_cap:1,overlays:Vec::new(),seeds:vec![42,1],jobs:1,variants:vec![Variant {name:"neutral".into(),overlays:Vec::new(),disable:Vec::new(),changes:Vec::new()},Variant {name:"without-eating".into(),overlays:Vec::new(),disable:vec!["eating".into()],changes:Vec::new()}]}
     }
     fn scratch(label:&str)->PathBuf {std::env::temp_dir().join(format!("a2-matrix-{label}-{}",std::process::id()))}
     fn jobs(root:&Path)->Vec<Job> {let report:serde_json::Value=serde_json::from_slice(&fs::read(root.join("matrix.json")).unwrap()).unwrap();serde_json::from_value(report["jobs"].clone()).unwrap()}

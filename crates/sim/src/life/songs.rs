@@ -82,7 +82,7 @@ impl World {
             for (listener, _) in listeners {
                 let account = song.account();
                 let evidence = EvidenceStatus { known_origin: Some(account), received: Some(account), ..EvidenceStatus::default() };
-                let heard = Belief { origin: Some(account), evidence, key, value: song.value, confidence, source: Source::Told(song.maker), hops: song.hops.saturating_add(1), learned: self.time, contested: false };
+                let heard = Belief { learned_event: None, origin: Some(account), evidence, key, value: song.value, confidence, source: Source::Told(song.maker), hops: song.hops.saturating_add(1), learned: self.time, contested: false };
                 self.learn_with_causes(listener, heard, event.as_slice());
             }
             self.songs[index].taught = song.taught.saturating_add(first);

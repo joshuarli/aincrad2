@@ -527,12 +527,12 @@ impl World {
         let receipt=if own {Receipt::TendedSelf {patient:hand,wounds_treated:i32::from(done)}} else {Receipt::Treated {medic:hand,patient:(hand!=patient).then_some(patient),wounds_treated:i32::from(done)}};
         let event=self.record(receipt,location);
         if let Some(hand)=helper {
-            self.relation_effect(patient,hand,RelRuleName::TreatedMe,event,None);
+            self.relation_effect(patient,hand,RelRuleName::TreatedMe,event,None);self.witness_incidents(event,&[patient]);
             let shelf=&mut self.players[hand.index()].apothecary.shelf;shelf.aided_out=shelf.aided_out.saturating_add(1);
             // Whoever was tended knows now how good the hand was.
             if let (Some(kind),Some(skill))=(content.runtime.fact(FactName::PlayerSkill),content.runtime.skill(SkillName::FirstAid)) {
                 let value=i32::from(self.skill(hand,SkillName::FirstAid));
-                self.learn(patient,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:hand.0,b:u32::from(skill.0)},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+                self.learn(patient,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:hand.0,b:u32::from(skill.0)},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
             }
         }
         // A timed course is one practice opportunity, however many wounds it sees to.

@@ -272,3 +272,17 @@ conservative lower bound even when context coverage is 1000. It does not assert
 counterfactual harm. Capture diagnostics stay out of biographies and controller
 observations; actual misinformation consequences remain available to biography
 readers and causal inspection.
+
+## Links of the society
+
+`experiments/deep-sim/links/` holds one overlay per link of the society's causal chain (muster briefing, guild pool, guild
+combat support, quartermaster issue, deed and reliability terms in proposal replies, gossip), each with its question in a
+header comment. `experiments/deep-sim/links.json` is a `matrix` plan over the standard batch world (the exercise overlay,
+three floors, 180 days, seeds 1, 2 and 42) with the baseline and one candidate per overlay:
+`worldlab matrix experiments/deep-sim/links.json`. The switches are `withhold-*` keys of `tuning` (zero as shipped), the
+guild `pool-capacity` (zero is no pool) and the quartermaster standard's `effect` (zero units).
+
+`experiments/deep-sim/off.kdl` switches every capability of that work off at once (so far incidents, by
+`incident-limit 0`, and incidents in tavern talk, by `gossip-incidents 0`). `experiments/deep-sim/no-incidents.kdl`
+switches off incidents alone and `experiments/deep-sim/no-incident-talk.kdl` only their passing in tavern talk. Each is
+compared with the shipped pack on the same executable.

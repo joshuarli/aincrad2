@@ -39,8 +39,9 @@ impl World {
         for &witness in witnesses {
             // This is a personal lower bound, never the offender's private total.
             let value=if witness==person {value}else{self.knowledge_of(witness,&key).map_or(0,|held|held.value.max(0)).checked_add(1).expect("known deeds fit")};
-            self.learn_with_causes(witness,Belief {origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
+            self.learn_with_causes(witness,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
         self.witness_guild_deed_to(event,person,deed,1,witnesses);
+        self.witness_incidents_by(event,witnesses,Some(person));
     }
     fn crime_evidence(&self,id:PlayerId,key:FactKey)->Vec<Reason> {
         self.chronicle.iter().rev().find(|event|event.fact==Some(key)&&event.actors.first()==Some(&id)&&self.content.chronicle_kinds[event.kind.index()].name=="fact-learned").map(|event|vec![cause(event.id)]).unwrap_or_default()
@@ -85,7 +86,7 @@ impl World {
         let receipt=if robbery {Receipt::Robbed {thief:id,victim:victim.expect("robbery victim"),thing:piece(&goods),amount:i32::try_from(col(&goods)).expect("validated col")}} else {Receipt::Stole {thief:id,victim,thing:piece(&goods),amount:i32::try_from(col(&goods)).expect("validated col"),grounds:weighed.and_then(|weighing|weighing.leading_ground(&self.content)).map(theft::Ground::code)}};
         // A kept-back entrusted piece is told through the broken word that led to it; any other theft through the nature that drove it.
         let evidence=if original.is_some() {Vec::new()} else {self.theft_evidence(id,weighed.and(victim))};
-        let event=self.record_with_causes(receipt,at,Some(evidence),original.map(cause).into_iter().collect(),None);
+        let event=self.record_weighed(receipt,at,id,evidence,original.map(cause).into_iter().collect());
         self.note_crime_attempt(id);
         let group=if let TheftTarget::Group(group)=target {Some(group)}else{None};
         self.crimes.ledger.push(CrimeRecord {event,thief:id,victim,target,goods:goods.clone(),witnesses:witnesses.clone(),recognised:Vec::new(),weighed:weighed.map(|weighing|weighing.terms)});
@@ -240,10 +241,13 @@ impl World {
         }
         if total<posted.weight {return Err(Failure::InvalidParams);}
         causes.push(cause(posted.event));causes.sort_by_key(|reason|match reason.reference {ReasonRef::Event(event)=>event.0,_=>u32::MAX});causes.dedup_by(|a,b|a.reference==b.reference);if causes.len()>8 {return Err(Failure::InvalidParams);}
-        let event=self.record_with_causes(Receipt::PostingFell {accused:posted.person,answerer:id},at,Some(facts.into_iter().map(|fact|Reason {reference:ReasonRef::Belief(fact),weight:1000}).collect()),causes,None);
+        let event=self.record_with_causes(Receipt::PostingFell {accused:posted.person,answerer:id,accusers:posted.accusers.clone()},at,Some(facts.into_iter().map(|fact|Reason {reference:ReasonRef::Belief(fact),weight:1000}).collect()),causes,None);
         self.crimes.postings[posting.index()].fell=Some(event);
-        for entry in &mut self.crimes.accusations {if entry.person==posted.person&&entry.location==at&&entry.withdrawn.is_none() {entry.withdrawn=Some(event);}}
+        let mut fallen=Vec::new();
+        for entry in &mut self.crimes.accusations {if entry.person==posted.person&&entry.location==at&&entry.withdrawn.is_none() {entry.withdrawn=Some(event);fallen.push((entry.accuser,entry.fact));}}
         let witnesses=self.players.iter().filter(|person|person.is_alive()&&person.body.location==at).map(|person|person.id).collect::<Vec<_>>();
+        // Whoever stands there no longer takes an accuser's word for the acts they charged the accused with.
+        for (accuser,charge) in fallen {if let Ok(deed)=u16::try_from(charge.b).map(DeedKindId) {for &witness in &witnesses {self.withdraw_word_of(witness,accuser,posted.person,deed);}}}
         for accuser in posted.accusers {self.teach_crime(event,accuser,"false-accuser",&witnesses);}
         if !self.crimes.postings.iter().any(|other|other.person==posted.person&&other.fell.is_none()&&other.penance.is_none())&&self.players[posted.person.index()].renown.mark==Mark::Orange {
             // An overturned posting clears only its own mark; an actual blow remains.
@@ -279,7 +283,7 @@ impl World {
     pub fn bribe_refused(&mut self,promise:CommitmentId) {
         let commitment=&self.standing.commitments[promise.index()];let Proposal::Bribe {amount,purpose,..}=&commitment.proposal else {return;};let (briber,witness)=(commitment.created_by,commitment.recipient);
         let evidence=self.bribe_answer_evidence(witness,briber,*amount,purpose);
-        let event=self.record_with_causes(Receipt::BribeRefused {briber,witness,promise,amount:i32::try_from(*amount).expect("bribe fits")},self.players[witness.index()].body.location,Some(evidence),commitment.receipt.map(cause).into_iter().collect(),None);
+        let event=self.record_weighed(Receipt::BribeRefused {briber,witness,promise,amount:i32::try_from(*amount).expect("bribe fits")},self.players[witness.index()].body.location,witness,evidence,commitment.receipt.map(cause).into_iter().collect());
         self.teach_crime(event,briber,"briber",&[witness]);
     }
     pub fn settle_bribe(&mut self,promise:CommitmentId) {
@@ -294,7 +298,7 @@ impl World {
         self.players[briber.index()].wallet-=amount;self.players[taker.index()].wallet+=amount;
         for index in 0..commitment.obligations.len() {if matches!(commitment.obligations[index].duty,Duty::BePresent|Duty::Pay(_))&&commitment.obligations[index].status==OStatus::Pending {self.terminal_obligation(promise,index,OStatus::Met);}}
         let evidence=self.bribe_answer_evidence(taker,briber,amount,&purpose);
-        let event=self.record_with_causes(Receipt::BribeTaken {briber,witness:taker,promise,amount:i32::try_from(amount).expect("bribe fits")},at,Some(evidence),commitment.receipt.map(cause).into_iter().collect(),None);
+        let event=self.record_weighed(Receipt::BribeTaken {briber,witness:taker,promise,amount:i32::try_from(amount).expect("bribe fits")},at,taker,evidence,commitment.receipt.map(cause).into_iter().collect());
         self.teach_crime(event,briber,"briber",&[taker]);
         self.crimes.bribes.push(BribeAgreement {commitment:promise,briber,taker,purpose:purpose.clone(),taken:event,broken:None});
         match purpose {
@@ -315,7 +319,7 @@ impl World {
     fn paid_testimony(&mut self,id:PlayerId,key:FactKey,value:i32,event:EventId) {
         let at=self.players[id.index()].body.location;
         let listeners=self.players.iter().filter(|person|person.id!=id&&person.is_alive()&&person.body.location==at).map(|person|person.id).collect::<Vec<_>>();
-        for listener in listeners {self.tell_fact_with_cause(id,listener,Belief {origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},Some(event));}
+        for listener in listeners {self.tell_fact_with_cause(id,listener,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},Some(event));}
     }
     pub fn can_tell_crime_fact(&self,person:PlayerId,key:FactKey)->bool {self.crimes.bribes.iter().all(|bribe|bribe.taker!=person||bribe.broken.is_some()||!matches!(&bribe.purpose,BribePurpose::Silence {fact} if FactKey::from(fact)==key))}
     pub fn break_silence(&mut self,person:PlayerId,key:FactKey) {
@@ -411,7 +415,8 @@ impl World {
             // Recognition reveals the current possession. An innocent buyer can be
             // suspected; the witness cannot see the previous carrier's secret act.
             let key=self.deed_key(carrier,"thief");let value=self.knowledge_of(witness,&key).map_or(1,|belief|belief.value.max(1));
-            self.learn_with_causes(witness,Belief {origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
+            self.learn_with_causes(witness,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
+            self.witness_incidents(event,&[witness]);
         }
     }
     pub fn read_crime_board(&mut self,id:PlayerId) {
@@ -423,7 +428,7 @@ impl World {
         for (person,(amount,event)) in posted {
             let key=FactKey {kind,a:person.0,b:u32::from(at.0)};
             if self.knowledge_of(id,&key).is_some_and(|belief|belief.value==i32::try_from(amount).expect("board col fits")) {continue;}
-            self.learn_with_causes(id,Belief {origin:None,evidence:Default::default(),key,value:i32::try_from(amount).expect("board col fits"),confidence:Permille::ONE,source:Source::Registry(at),hops:0,learned:self.time,contested:false},&[event]);
+            self.learn_with_causes(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:i32::try_from(amount).expect("board col fits"),confidence:Permille::ONE,source:Source::Registry(at),hops:0,learned:self.time,contested:false},&[event]);
         }
     }
     pub fn subjective_crime(&self,id:PlayerId)->CrimeBoard {self.subjective_crime_among(id,&self.attended_players(&self.players[id.index()]))}

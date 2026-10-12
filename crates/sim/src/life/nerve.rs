@@ -207,7 +207,7 @@ impl World {
         Ok(())
     }
     pub(crate) fn complete_confide(&mut self,id:PlayerId,to:PlayerId)->Result<(),a2_protocol::Failure> {
-        self.can_confide(id,to)?;let cost=u16::try_from(self.stat(to,a2_content::stats::Stat::FatigueRate,i32::from(self.content.nerve.support_fatigue)).clamp(0,1000)).expect("bounded effort").min(1000-self.players[to.index()].body.fatigue);let evidence=self.companionship_evidence(id,to);let event=self.record_with_evidence(Receipt::Confided {who:id,other:to,value:i32::from(cost)},self.players[id.index()].body.location,evidence,None);
+        self.can_confide(id,to)?;let cost=u16::try_from(self.stat(to,a2_content::stats::Stat::FatigueRate,i32::from(self.content.nerve.support_fatigue)).clamp(0,1000)).expect("bounded effort").min(1000-self.players[to.index()].body.fatigue);let evidence=self.companionship_evidence(id,to);let event=self.record_weighed(Receipt::Confided {who:id,other:to,value:i32::from(cost)},self.players[id.index()].body.location,id,evidence,Vec::new());
         self.ease_nerve_from(id,self.content.nerve.confide_eases,self.cause_named("confiding"));
         self.players[to.index()].body.fatigue=self.players[to.index()].body.fatigue.saturating_add(cost).min(1000);
         for (from,target) in [(id,to),(to,id)] {self.players[from.index()].nerve.course.confided_day=Some(self.time.day());self.relation_effect(from,target,a2_content::runtime::RelRuleName::Confided,event,None);}
@@ -583,7 +583,7 @@ mod tests {
         for id in [P,Q] {world.players[id.index()].conditions.clear();}let before=world.players[P.index()].nerve.stress;
         world.camp_nerve(&[P],trap.location,60);assert_eq!(world.players[P.index()].nerve.stress,before);
         world.players[P.index()].nerve.course.fire_until=world.time.plus_minutes(180);world.camp_nerve(&[P],trap.location,60);assert_eq!(world.players[P.index()].nerve.stress,before-world.content.nerve.camp_eases);
-        let quiet=world.content.hidden_rooms.iter().find(|room|room.holds==a2_content::RoomHolds::Quiet).unwrap().clone();world.learn(P,crate::state::Belief {origin:None,evidence:Default::default(),key:crate::state::FactKey {kind:world.content.runtime.fact(a2_content::runtime::FactName::HiddenRoom).unwrap(),a:u32::from(quiet.id.0),b:0},value:1,confidence:Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:world.time,contested:false});
+        let quiet=world.content.hidden_rooms.iter().find(|room|room.holds==a2_content::RoomHolds::Quiet).unwrap().clone();world.learn(P,crate::state::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::state::FactKey {kind:world.content.runtime.fact(a2_content::runtime::FactName::HiddenRoom).unwrap(),a:u32::from(quiet.id.0),b:0},value:1,confidence:Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:world.time,contested:false});
         let before=world.players[P.index()].nerve.stress;world.camp_nerve(&[P],quiet.location,60);assert_eq!(world.players[P.index()].nerve.stress,before-world.content.nerve.quiet_eases);
     }
     #[test]
@@ -621,7 +621,7 @@ mod tests {
     }
     #[test]
     fn standing_strain_reduces_access_without_lowering_retention() {
-        let mut world=world(false);let limit=world.belief_limit(P);world.players[P.index()].beliefs=(0..limit).map(|raw|crate::state::Belief {origin:None,evidence:Default::default(),key:crate::state::FactKey {kind:FactKindId(0),a:u32::try_from(raw).unwrap(),b:0},value:1,confidence:Permille::new(500),source:crate::state::Source::Told(Q),hops:1,learned:world.time,contested:false}).collect();
+        let mut world=world(false);let limit=world.belief_limit(P);world.players[P.index()].beliefs=(0..limit).map(|raw|crate::state::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::state::FactKey {kind:FactKindId(0),a:u32::try_from(raw).unwrap(),b:0},value:1,confidence:Permille::new(500),source:crate::state::Source::Told(Q),hops:1,learned:world.time,contested:false}).collect();
         cross(&mut world,100);assert_eq!(world.belief_limit(P),limit);assert!(world.retrieval_share(P)<Permille::ONE);assert_eq!(world.players[P.index()].beliefs.len(),world.belief_limit(P));
     }
     #[test]

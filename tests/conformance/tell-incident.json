@@ -1,0 +1,36 @@
+{
+  "acts": [
+    {
+      "tell": {
+        "to": 2,
+        "facts": [],
+        "incidents": [
+          {
+            "incident": {
+              "kind": 0,
+              "doer": 3,
+              "target": 4,
+              "day": 0
+            },
+            "doer": null
+          },
+          {
+            "incident": {
+              "kind": 0,
+              "doer": 3,
+              "target": null,
+              "day": 0
+            },
+            "doer": 5
+          }
+        ],
+        "via": null
+      }
+    }
+  ],
+  "action": {
+    "wait": {
+      "minutes": 10
+    }
+  }
+}

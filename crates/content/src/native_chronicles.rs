@@ -755,7 +755,7 @@ macro_rules! native_chronicles {
                 patient: PlayerId => actor("patient", Person, false, 0),
                 stress_eased: i32 => value("stress-eased", Number, false, 0),
             }
-            Conversation("conversation", false, None) {
+            Conversation("conversation", true, None) {
                 speaker: PlayerId => actor("speaker", Person, false, 0),
                 partner: PlayerId => actor("partner", Person, false, 0),
             }
@@ -1069,7 +1069,7 @@ macro_rules! native_chronicles {
                 who: PlayerId => actor("who", Person, false, 0),
                 loss: i32 => value("loss", Number, false, 0),
             }
-            WrongBeliefUse("wrong-belief-use", false, None) {
+            WrongBeliefUse("wrong-belief-use", true, None) {
                 user: PlayerId => actor("user", Person, false, 0),
                 what: FactKey => fact("what", Fact, false, 0),
                 actual: i32 => value("actual", Number, false, 0),
@@ -1532,6 +1532,7 @@ macro_rules! native_chronicles {
             PostingFell("posting-fell", true, None) {
                 accused: PlayerId => actor("accused", Person, false, 0),
                 answerer: PlayerId => actor("answerer", Person, false, 0),
+                accusers: Vec<PlayerId> => actors("accusers", Person, false, 65534),
             }
             Marked("marked", true, None) {
                 person: PlayerId => actor("person", Person, false, 0),
@@ -1692,6 +1693,14 @@ macro_rules! native_chronicles {
                 critic: PlayerId => actor("critic", Person, false, 0),
                 keeper: PlayerId => actor("keeper", Person, false, 0),
                 stars: i32 => value("stars", Number, false, 0),
+            }
+            IncidentLearned("incident-learned", true, None) {
+                holder: PlayerId => actor("holder", Person, false, 0),
+                teller: PlayerId => actor("teller", Person, false, 0),
+                doer: PlayerId => actor("doer", Person, false, 0),
+                target: Option<PlayerId> => actor_optional("target", Person, true, 0),
+                incident: IncidentKindId => value("incident", Incident, false, 0),
+                hops: i32 => second("hops", Number, false, 0),
             }
         }
     };

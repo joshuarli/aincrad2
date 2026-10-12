@@ -79,8 +79,8 @@ fn delivered_fabrication_admission_supplies_warrant_for_integrity_judgment() {
 #[test]
 fn official_known_revision_is_identical_on_each_side_of_midnight() {
     for minute in [1439,1441] {let mut world=fixture();let key=FactKey {kind:FactKindId(2),a:0,b:0};world.time=SimTime(minute);
-        world.learn(PlayerId(2),Belief {origin:None,evidence:Default::default(),key,value:10,confidence:Permille::new(900),source:Source::Told(PlayerId(0)),hops:1,learned:SimTime(minute-1),contested:false});
-        world.learn(PlayerId(2),Belief {origin:None,evidence:Default::default(),key,value:20,confidence:Permille::new(300),source:Source::Told(PlayerId(0)),hops:1,learned:world.time,contested:false});
+        world.learn(PlayerId(2),Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:10,confidence:Permille::new(900),source:Source::Told(PlayerId(0)),hops:1,learned:SimTime(minute-1),contested:false});
+        world.learn(PlayerId(2),Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:20,confidence:Permille::new(300),source:Source::Told(PlayerId(0)),hops:1,learned:world.time,contested:false});
         let held=world.knowledge_of(PlayerId(2),&key).unwrap();assert_eq!(held.value,20);assert!(!held.contested);assert_eq!(held.confidence,Permille::new(300));
     }
 }

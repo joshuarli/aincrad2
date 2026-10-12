@@ -179,7 +179,7 @@ impl World {
         for (keeper, deed) in said {
             let key = FactKey { kind, a: keeper.0, b: u32::from(deed.0) };
             if self.knowledge_of(person, &key).is_some_and(|held| held.value >= 1 && held.confidence >= confidence) { continue; }
-            self.learn(person, Belief { origin: None, evidence: Default::default(), key, value: 1, confidence, source: Source::Registry(town), hops: 1, learned: self.time, contested: false });
+            self.learn(person, Belief { learned_event: None, origin: None, evidence: Default::default(), key, value: 1, confidence, source: Source::Registry(town), hops: 1, learned: self.time, contested: false });
         }
     }
 

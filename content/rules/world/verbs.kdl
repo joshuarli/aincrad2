@@ -52,7 +52,7 @@ verb "hang-out" {
     max-minutes 240
     fatigue-per-hour 0
     learns 
-    chronicle "conversation" "fact-learned" "misinformed"
+    chronicle "conversation" "fact-learned" "incident-learned" "misinformed"
 }
 
 verb "repair" {
@@ -228,7 +228,7 @@ verb "tell" {
     max-minutes 0
     fatigue-per-hour 0
     learns 
-    chronicle "fact-learned" "misinformed" "conversation"
+    chronicle "fact-learned" "incident-learned" "misinformed" "conversation"
 }
 
 verb "propose" {

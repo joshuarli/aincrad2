@@ -1,0 +1,6 @@
+// Every capability of the deep-simulation work switched off at once, for the paired comparison of the
+// shipped pack against the same executable without them. Each capability adds its switch here.
+// Incidents: `incident-limit 0` keeps none for anyone, so none is told and none is recorded as learned.
+// Incidents in tavern talk: `gossip-incidents 0` (already silent with nobody keeping any; set so that
+// this file names every switch).
+patch tuning { incident-limit 0; gossip-incidents 0; }

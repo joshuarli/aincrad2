@@ -232,7 +232,7 @@ fn player_backing(player: &Player) -> u64 {
         episode_damage: _, episode_remedies: _, fighting:crate::state::FightingCarry {life:_,blood:_,stabilized_ticks:_,stabilization_checked:_,next_injury:_,injuries,build,equipment}, nerve:crate::life::leisure::Nerve {stress:_,leisure,course},
         wake_gen: _, group: _, party: _, raid: _, expedition: _, wallet: _, policy: _, inventory, unique_items,
         weapon: _, armor: _, slots: _, proficiency, traits, base_traits, trait_drift,
-        pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, romance, renown, beliefs, relations, standing:crate::state::Standing {commitments,inbox}, quests, completed_quests,
+        pending_drift, drift_week, drift_week_day: _, wealth_loss_active: _, knowledge_sales, romance, renown, beliefs, incidents, relations, standing:crate::state::Standing {commitments,inbox}, quests, completed_quests,
         map, rewarded_discoveries, explored_locations, failures, last_inn: _, mind, last_outcome, cognition, wealth_history: _, last_review_day: _, conditions, habits, sheet,
         whimsy, making, larder, home, apothecary, medicine: _, counter, days,
     } = player;
@@ -242,7 +242,7 @@ fn player_backing(player: &Player) -> u64 {
         + tree_backing(pending_drift) + tree_backing(drift_week) + knowledge_sales_backing(knowledge_sales)
         + vec_backing(&romance.history)+vec_backing(&romance.courtships)+vec_backing(&romance.evidence)
         + vec_backing(&renown.deeds)+vec_backing(&renown.named_floors)+vec_backing(&renown.read_boards)
-        + drift_week.values().map(drift_week_backing).sum::<u64>() + vec_backing(beliefs)
+        + drift_week.values().map(drift_week_backing).sum::<u64>() + vec_backing(beliefs) + incidents.backing()
         + table(relations, |relation| vec_backing(&relation.memories))
         + vec_backing(commitments) + vec_backing(inbox) + vec_backing(quests)
         + vec_backing(completed_quests) + map.backing() + vec_backing(rewarded_discoveries)
@@ -354,7 +354,7 @@ pub fn act_backing(act: &Act) -> u64 {
         Act::AdmitFabrication {..}|Act::SetSupportAvailability {..}|Act::ForgiveIncident {..}|Act::SetRomanticPreference {..}|Act::Separate|Act::TellAffair {..}|Act::AccuseAffair {..}|Act::AnswerAccusation {..}|Act::GiveKeepsake {..}|Act::GiveGift {..}|Act::ThrowTreat {..}|Act::EnterCookOff {..}=>0,
         Act::AnswerPosting {facts,..} => vec_backing(facts),
         Act::Lift {goods,..}|Act::Steal {goods,..}|Act::Rob {goods,..} => bundle_backing(goods),
-        Act::Tell {facts,..} => vec_backing(facts),
+        Act::Tell {facts,incidents,..} => vec_backing(facts)+vec_backing(incidents),
         Act::Propose {proposal,..} => proposal_backing(proposal),
         Act::GroupStow {goods} | Act::GroupTake {goods} | Act::Stow {goods} | Act::Take {goods} => bundle_backing(goods),
         Act::Belt {places} => vec_backing(places),
@@ -397,7 +397,7 @@ fn content_backing(content: &Content) -> u64 {
         retired, meta, tuning, agent_scoring: _, world_physics: _, encounter_frequency: _, remedy_grade_floor: _, population, locations, edges, monsters, encounter_tables,
         patterns, bosses, items, vendors, quests, public_briefings, skills, facts,
         traits, drift, curves, considerations, careers, goals, methods, verbs,
-        rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, chance_rules, deeds, fortunes, renown:_, crime, violence:_, storylets, names,
+        rel_rules, memory_kinds, commitment_kinds, chronicle_kinds, chance_rules, deeds, incidents, fortunes, renown:_, crime, violence:_, storylets, names,
         registry_refs, runtime, conditions, habits, scales, weapon_types, backgrounds, comfort_foods, cast,
         materials, keys, ingredients, hazards, recipe_steps, soothing, fish, waters, game, recipes, dishes, drinks, tools, furnishings, books,
         chests, dwellings, vistas, towns, floor_lives, feast_days, errands, pastimes, remedies, apothecary, labyrinths, grounds, medicine,
@@ -457,6 +457,7 @@ fn content_backing(content: &Content) -> u64 {
         + vec_backing(chance_rules)
         + table(fortunes, |fortune| string_backing(&fortune.name)+string_backing(&fortune.describe))
         + table(deeds, |deed| string_backing(&deed.name)+string_backing(&deed.describe))
+        + table(incidents, |incident| string_backing(&incident.name))
         + table(storylets, storylet_def_backing)
         + table(conditions, condition_def_backing)
         + table(habits, habit_def_backing)
@@ -520,7 +521,7 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
         write_guide_minutes: _, copy_guide_minutes: _, max_episode_minutes: _, npc_success_multiplier: _, npc_upgrade_fee: _,
         npc_repair_fee: _, prosthetic_fee: _, player_repair_fee: _, combat_skill_gain: _, searching_skill_gain: _, smithing_skill_gain: _,
         boss_reset_minutes: _, career_margin: _, method_margin: _, trait_drift_limit: _, confidence_tell: _, belief_limit: _,
-        relationship_limit: _, gossip_facts: _, default_retreat_below: _, default_potion_below: _, stall_days_first: _, stall_days: _, final_boss_ends_run: _, gate_fee: _,
+        relationship_limit: _, gossip_facts: _, default_retreat_below: _, default_potion_below: _, stall_days_first: _, stall_days: _, final_boss_ends_run: _, withhold_muster_briefing: _, withhold_combat_support: _, withhold_reply_deeds: _, withhold_reply_reliability: _, withhold_gossip: _, incident_limit: _, gossip_incidents: _, gate_fee: _,
         career_reviews: _, assumption_confidence: _, emergency_hp: _, emergency_fatigue: _, offer_threshold: _, proposal_threshold: _,
         obligation_base: _, obligation_loyalty_weight: _, obligation_relationship_weight: _, offer_trait_threshold: _, raid_grace_minutes: _, raid_notice_minutes: _,
         hop_decay: _, relationship_familiarity_decay: _, relationship_trust_decay: _, relationship_affinity_decay: _, last_attack_envy_divisor: _,
@@ -1183,7 +1184,7 @@ mod tests {
         world.players[0].beliefs.reserve_exact(capacity + 10);
         let reserved = state_allocation_bound(&world);
         assert_eq!(reserved - before, u64::try_from(world.players[0].beliefs.capacity() - capacity).unwrap() * u64::try_from(std::mem::size_of::<Belief>()).unwrap());
-        world.players[0].beliefs.push(Belief {origin:None,evidence:Default::default(), key: FactKey {kind:FactKindId(0),a:0,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false });
+        world.players[0].beliefs.push(Belief {learned_event:None,origin:None,evidence:Default::default(), key: FactKey {kind:FactKindId(0),a:0,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false });
         assert_eq!(state_allocation_bound(&world), reserved);
         let before = state_allocation_bound(&world);
         let capacity = world.players[0].rewarded_discoveries.capacity();
@@ -1232,6 +1233,20 @@ mod tests {
         std::sync::Arc::make_mut(&mut world.content).quests.last_mut().unwrap().teaches.reserve_exact(8);
         assert_eq!(state_allocation_bound(&world) - before,
             u64::try_from(world.content.quests.last().unwrap().teaches.capacity() * std::mem::size_of::<a2_content::QuestFactDef>()).unwrap());
+    }
+
+    #[test]
+    fn held_incidents_count_their_backing_and_an_incident_has_its_stated_size() {
+        use a2_protocol::{Incident,IncidentSource,IncidentStatus};
+        let mut world=world();
+        {let content=std::sync::Arc::make_mut(&mut world.content);content.tuning.incident_limit=4;content.incidents.push(a2_content::IncidentDef {id:IncidentKindId(0),name:String::new(),deed:None,weight:500,cap:None,lie_allowed:false});}
+        let before=state_allocation_bound(&world);
+        for doer in 1..=6 {world.hold_incident(PlayerId(0),Incident {kind:IncidentKindId(0),doer:PlayerId(doer),target:None,day:0,place:None,source:IncidentSource::Saw,evidence:Default::default(),confidence:Permille::ONE,hops:0,learned:SimTime::ZERO,status:IncidentStatus::Held},None);}
+        let store=&world.players[0].incidents;
+        assert_eq!(store.len(),4,"the store is held to its bound");
+        assert_eq!(state_allocation_bound(&world)-before,store.backing());
+        assert_eq!(store.backing(),u64::try_from(4*(size_of::<Incident>()+size_of::<Option<EventId>>())).unwrap(),"a full store's backing is exactly its bound");
+        assert_eq!((size_of::<Incident>(),size_of::<Option<EventId>>(),size_of::<a2_model::incident::IncidentStore>()),(176,8,48),"an incident held is 176 B, 136 B of it evidence, and the event it was learned at 8 B");
     }
 
     #[test]
@@ -1354,7 +1369,7 @@ mod tests {
             +world.lots.capacity()*size_of::<Lot>()+world.waters.capacity()*size_of::<WaterState>()+world.chests.capacity()*size_of::<ChestState>()+world.batches.capacity()*size_of::<Batch>()
             +world.dwellings.capacity()*size_of::<DwellingState>()+dwelling.tenants.capacity()*size_of::<PlayerId>()+dwelling.furnishings.capacity()*size_of::<ItemId>();
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(expected).unwrap());
-        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(4160,272,376,36,144,112,2,6,4,8,20),"a native player is 4,160 B inline, including 68 B of optional membership, 112 B of romance, 40 B of armor slots, the 144 B fighting carry, the 104 B activity, the 136 B last outcome and the 320 B larder with 64 B of countryside state, 20 B of stalking tally, 8 B of sitting, the named dish and the praise, houses and bad-serving handles; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
+        assert_eq!((size_of::<Player>(),size_of::<Making>(),size_of::<Larder>(),size_of::<Home>(),size_of::<Leisure>(),size_of::<crate::life::Apothecary>(),size_of::<RecipeId>(),size_of::<Graded>(),size_of::<Record>(),size_of::<LotHeld>(),size_of::<Lot>()),(4208,272,376,36,144,112,2,6,4,8,20),"a native player is 4,208 B inline, including the 48 B incident store, including 68 B of optional membership, 112 B of romance, 40 B of armor slots, the 144 B fighting carry, the 104 B activity, the 136 B last outcome and the 320 B larder with 64 B of countryside state, 20 B of stalking tally, 8 B of sitting, the named dish and the praise, houses and bad-serving handles; gender and field repacking use existing padding. Recipe, pantry, catch and followed-lot backing retain their separately counted 2, 6, 4 and 8 B entries; the world keeps 20 B per followed lot");
     }
 
     #[test]
@@ -1365,6 +1380,8 @@ mod tests {
         assert_eq!(state_allocation_bound(&world)-before,u64::try_from(16*size_of::<LedgerLine>()+6*size_of::<MarkGrade>()).unwrap());
         eprintln!("campaign sizes: belief={} evidence={} loss={} relationship={} player={} course={} nerve={} mark={}",size_of::<crate::Belief>(),size_of::<a2_protocol::EvidenceStatus>(),size_of::<a2_protocol::LossStatus>(),size_of::<crate::state::Relationship>(),size_of::<Player>(),size_of::<Course>(),size_of::<crate::life::leisure::Nerve>(),size_of::<MarkGrade>());
         assert_eq!((size_of::<Course>(),size_of::<crate::life::leisure::Nerve>(),size_of::<LedgerLine>(),size_of::<MarkGrade>(),size_of::<crate::expedition::MemberNerve>(),size_of::<crate::expedition::NerveStage>()),(192,344,12,28,16,12));
+        // A belief is the largest thing a person holds many of: its evidence, and the event that taught it.
+        assert_eq!((size_of::<crate::Belief>(),size_of::<a2_protocol::EvidenceStatus>(),size_of::<Option<EventId>>()),(188,136,8));
     }
 
     #[test]

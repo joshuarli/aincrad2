@@ -105,7 +105,10 @@ pub struct Player {
     pub knowledge_sales:KnowledgeSales,
     pub renown:crate::renown::Renown,
     pub romance:crate::relationships::Romance,
-    pub beliefs:Vec<Belief>, pub relations:Vec<Relationship>, pub standing:Standing, pub quests:Vec<QuestId>, pub completed_quests:Vec<QuestId>,
+    pub beliefs:Vec<Belief>,
+    /// The particular acts they hold of people, in key order.
+    pub incidents:a2_model::incident::IncidentStore,
+    pub relations:Vec<Relationship>, pub standing:Standing, pub quests:Vec<QuestId>, pub completed_quests:Vec<QuestId>,
     /// Where they have stood and the ways they have seen: kept for good, and no belief.
     pub map:crate::map::Map,
     pub explored_locations:Vec<LocationId>, pub rewarded_discoveries:Vec<LocationId>, pub failures:Vec<Failure>, pub last_inn:Option<SimTime>,

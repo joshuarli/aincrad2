@@ -200,7 +200,7 @@ impl World {
             Act::TurnIn {quest} if self.content.errand(quest).is_some()=>self.turn_in_errand(id,quest)?,
             Act::TakeQuest {quest}=>{let q=self.content.quests.get(quest.index()).ok_or(Failure::TargetUnavailable)?;if q.location!=location{return Err(Failure::NotAtLocation);}
                 if self.players[id.index()].completed_quests.contains(&quest)||self.players[id.index()].quests.contains(&quest){return Err(Failure::InvalidParams);}
-                let teachings:Vec<_>=q.teaches.iter().map(|fact|{let key=FactKey {kind:fact.kind,a:fact.a,b:fact.b};let value=self.truth(&key).expect("quest teaching requires authored truth");Belief {origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false}}).collect();
+                let teachings:Vec<_>=q.teaches.iter().map(|fact|{let key=FactKey {kind:fact.kind,a:fact.a,b:fact.b};let value=self.truth(&key).expect("quest teaching requires authored truth");Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false}}).collect();
                 let asked=q.needs;
                 self.players[id.index()].quests.push(quest);self.players[id.index()].quests.sort();
                 self.record(Receipt::QuestTaken {quester:id,quest},location);for belief in teachings{self.learn(id,belief);}
@@ -233,15 +233,36 @@ impl World {
         if let Some(old)=before && old!=skill{p.proficiency.insert(old,Permille::ZERO);}p.slots[usize::from(slot)]=Some(skill);p.proficiency.entry(skill).or_insert(Permille::ZERO);
         if self.tuning_trace.is_some() {self.tuning_event(TuningEvent::SkillSlotChanged {time:self.time,player:id,slot,before,after:skill,reset_proficiency});}self.observe_own_skills(id);}
             Act::SetPolicy {policy}=>{if policy.tavern_talk>4{return Err(Failure::InvalidParams);}self.players[id.index()].policy=policy;}
-            Act::Tell {to,facts,via}=>{let offer=self.validate_via(id,via,&act)?;if !self.social_can_talk(id,to){return Err(Failure::TargetUnavailable);}let mut selected=Vec::new();for assertion in facts {if !self.valid_world_fact(&assertion.fact){return Err(Failure::InvalidParams);}let key=FactKey::from(&assertion.fact);let kind=self.content.facts.get(key.kind.index()).ok_or(Failure::InvalidParams)?;let held=self.knowledge_of(id,&key).ok_or(Failure::InvalidParams)?;let value=assertion.value.unwrap_or(held.value);if !self.valid_assertion_value(kind.value,value){return Err(Failure::InvalidParams);}
+            Act::Tell {to,facts,incidents,via}=>{let offer=self.validate_via(id,via,&act)?;if !self.social_can_talk(id,to){return Err(Failure::TargetUnavailable);}let mut selected=Vec::new();for assertion in facts {if !self.valid_world_fact(&assertion.fact){return Err(Failure::InvalidParams);}let key=FactKey::from(&assertion.fact);let kind=self.content.facts.get(key.kind.index()).ok_or(Failure::InvalidParams)?;let held=self.knowledge_of(id,&key).ok_or(Failure::InvalidParams)?;let value=assertion.value.unwrap_or(held.value);if !self.valid_assertion_value(kind.value,value){return Err(Failure::InvalidParams);}
                 if value!=held.value&&!kind.lie_allowed{return Err(Failure::LieNotAllowed);}let lie=value!=held.value;let mut belief=held;belief.value=value;
                 if lie {belief.evidence=Default::default();belief.source=Source::Told(id);belief.learned=self.time;belief.origin=Some(a2_protocol::EvidenceId {actor:id,at:self.time});}
                 if !assertion.cite_source {if belief.origin.is_none()&&belief.source==Source::Observed {belief.origin=Some(a2_protocol::EvidenceId {actor:id,at:belief.learned});}belief.evidence.known_origin=None;belief.evidence.observed_at=None;belief.evidence.support=[None;4];}
                 selected.push((belief,lie));}
-                let mut lied=None;
-                for (belief,lie) in selected {self.break_silence(id,belief.key);self.tell_fact(id,to,belief);if lie {lied=Some(self.record(Receipt::Lie {liar:id,listener:to},location));}}
+                // An incident is told by whoever holds it and still takes it to be so. Naming another doer is a lie,
+                // open only for the kinds of act a person can be falsely charged with, and of a person who exists
+                // and is not the one it was done to.
+                let mut said=Vec::new();
+                for assertion in incidents {
+                    let key=(assertion.incident.kind,assertion.incident.doer,assertion.incident.target,assertion.incident.day);
+                    let kind=self.content.incidents.get(key.0.index()).ok_or(Failure::InvalidParams)?;
+                    let held=self.players[id.index()].incidents.get(key).filter(|held|held.status!=IncidentStatus::Withdrawn).cloned().ok_or(Failure::InvalidParams)?;
+                    let named=assertion.doer.filter(|doer|*doer!=held.doer);
+                    if named.is_some()&&!kind.lie_allowed {return Err(Failure::LieNotAllowed);}
+                    if named.is_some_and(|doer|doer.index()>=self.players.len()||held.target==Some(doer)) {return Err(Failure::InvalidParams);}
+                    said.push((held,named));}
+                // The talk names each lie told in it as a cause, and a record holds only so many.
+                let false_words=selected.iter().filter(|(_,lie)|*lie).count()+said.iter().filter(|(_,named)|named.is_some()).count();
+                if false_words>crate::receipt::MAX_DIRECT_CAUSES {return Err(Failure::InvalidParams);}
+                let lies:Vec<EventId>=(0..false_words).map(|_|self.record(Receipt::Lie {liar:id,listener:to},location)).collect();
+                let lied=lies.last().copied();
                 // Whatever was asserted, the two have spoken: one that asserts nothing is an introduction. They know each other the better for it, and pass on what they know of people.
-                let event=self.record(Receipt::Conversation {speaker:id,partner:to},location);self.relation_effect(id,to,RelRuleName::Conversation,event,None);self.relation_effect(to,id,RelRuleName::Conversation,event,None);
+                // The talk is recorded before what it carries, so that each thing heard in it is learned at an event its
+                // hearer knows of. A lie is known to its teller alone: the hearer's learning names the talk, never the lie.
+                let event=self.record_with_causes(Receipt::Conversation {speaker:id,partner:to},location,None,lies.into_iter().map(crate::receipt::event_reason).collect(),None);
+                for (belief,_) in selected {self.break_silence(id,belief.key);self.tell_fact_with_cause(id,to,belief,Some(event));}
+                // Saying the act aloud breaks a silence bought about its deed, as saying the deed would.
+                for (held,named) in said {if let Some(deed)=self.incident_deed_key(&held) {self.break_silence(id,deed);}self.tell_incident(id,to,held,named,Some(event));}
+                self.relation_effect(id,to,RelRuleName::Conversation,event,None);self.relation_effect(to,id,RelRuleName::Conversation,event,None);
                 self.exchange_news(id,to);
                 self.consume_storylet(offer);if let Some(event)=lied {self.harm_strain(id,self.content.crime.lie_strain,event);}}
             Act::Propose {to,proposal,via}=>{let offer=self.validate_via(id,via,&act)?;self.propose(id,to,proposal,via)?;self.consume_storylet(offer);}
@@ -678,7 +699,9 @@ impl World {
     fn complete_write_guide(&mut self,id:PlayerId,facts:&[FactRef])->Result<(),Failure> {
         if self.players[id.index()].unique_items.len()>=16{return Err(Failure::InvalidParams);}
         let selected:Result<Vec<_>,_>=facts.iter().map(|fact|self.knowledge_of(id,&FactKey::from(fact)).ok_or(Failure::InvalidParams)).collect();
-        let selected=selected?;let page=self.content.items.iter().find(|i|i.kind==ItemKind::Page).expect("page definition").id;let guide=self.content.items.iter().find(|i|i.kind==ItemKind::Guide).expect("guide definition").id;
+        // A page holds what its author believes, not the occasion on which they came to believe it.
+        let mut selected=selected?;for belief in &mut selected {belief.learned_event=None;}
+        let page=self.content.items.iter().find(|i|i.kind==ItemKind::Page).expect("page definition").id;let guide=self.content.items.iter().find(|i|i.kind==ItemKind::Guide).expect("guide definition").id;
         self.consume(id,page,1, Some(crate::ledger::Loss::Recipe))?;let item=self.create_item(guide,id, crate::ledger::Source::Made);self.items[item.index()].facts=selected;self.items[item.index()].author=Some(id);
         self.record(Receipt::GuideWritten {author:id,guide:item},self.players[id.index()].body.location);Ok(())
     }
@@ -837,7 +860,7 @@ mod tests {
         content.facts=vec![FactKindDef {id:FactKindId(0),name:"route".into(),args:vec![FactType::Location,FactType::Location],value:FactType::Minutes,secrecy:Permille::ZERO,news:Permille::ZERO,decay_per_day:0,price:0,lie_allowed:false,truth:Some("route".into()),track:false,floor:0,cap:256}];
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),3);
         world.players[0].map=crate::map::Map::default();world.players[0].map.stand_in(LocationId(0));
-        world.players[0].beliefs=vec![crate::Belief {origin:None,evidence:Default::default(),key:crate::FactKey {kind:FactKindId(0),a:0,b:1},value:20,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:SimTime::ZERO,contested:false}];
+        world.players[0].beliefs=vec![crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key:crate::FactKey {kind:FactKindId(0),a:0,b:1},value:20,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:SimTime::ZERO,contested:false}];
         for from in 0..3 {for to in 0..3 {
             let expected=if from==to {Some(0)}else if from<2&&to<2 {Some(20)}else{None};
             assert_eq!(world.believed_travel(PlayerId(0),LocationId(from),LocationId(to)),expected);
@@ -930,7 +953,7 @@ mod tests {
         }
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
         let player=PlayerId(0);
-        let belief=|raw,value,source|Belief {origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(raw),a:0,b:0},value,confidence:Permille::new(600),source,hops:0,learned:SimTime(0),contested:false};
+        let belief=|raw,value,source|Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(raw),a:0,b:0},value,confidence:Permille::new(600),source,hops:0,learned:SimTime(0),contested:false};
         for (raw,value) in [(0,7),(1,9),(3,11)] {world.learn(player,belief(raw,value,Source::Observed));}
         let p=&world.players[player.index()];
         let before=EpisodeBefore {id:player,event_start:u32::try_from(world.chronicle.len()).expect("chronicle fits"),col:p.wallet,xp:p.body.xp,level:p.body.level,inventory:p.inventory.iter().map(|(&kind,&qty)|(kind,qty)).collect(),beliefs:p.beliefs.iter().map(|b|(b.key,b.value)).collect()};

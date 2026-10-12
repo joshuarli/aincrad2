@@ -195,7 +195,7 @@ fn a_word_of_warning_from_one_who_knows_is_enough_for_another_to_leave_it_alone(
     assert_eq!(belief(&world, Q, double), Some((0, false)));
     // What a person saw for themself the same day is not undone by hearsay that day, so the word comes a day later.
     world.time.0 += 1440;
-    let told = Belief { origin: None, evidence: Default::default(), key: FactKey { kind: world.content.runtime.fact(FactName::IngredientHarm).unwrap(), a: u32::from(double.0), b: 0 }, value: 1, confidence: a2_base::Permille::ONE, source: Source::Observed, hops: 0, learned: world.time, contested: false };
+    let told = Belief { learned_event: None, origin: None, evidence: Default::default(), key: FactKey { kind: world.content.runtime.fact(FactName::IngredientHarm).unwrap(), a: u32::from(double.0), b: 0 }, value: 1, confidence: a2_base::Permille::ONE, source: Source::Observed, hops: 0, learned: world.time, contested: false };
     world.tell_fact(P, Q, told);
     assert!(world.knows_harm(Q, double), "told by one they have no reason to doubt, they hold it");
     hungry(&mut world, Q);

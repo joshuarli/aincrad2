@@ -51,7 +51,7 @@ macro_rules! id_values {
         impl ReceiptValue for $id {fn raw(self,_:&Content)->i32 {i32::try_from(self.0).expect("chronicle id fits")}}
     )*};
 }
-id_values!(FactKindId=>Fact,LocationId=>Location,PlayerId=>Person,ItemId=>Item,ItemKindId=>ItemKind,CommitmentId=>Commitment,MonsterId=>Monster,BossId=>Boss,CareerId=>Career,GoalKindId=>Goal,ConditionId=>Condition,PastimeId=>Pastime,TraitId=>Trait,QuestId=>Quest,SkillId=>Skill,WaterId=>Water,ChestId=>Chest,DwellingId=>Dwelling,TrapId=>Trap,RoomId=>HiddenRoom,PatternId=>Pattern,MethodId=>Method,RecipeId=>Recipe,HabitId=>Habit,FeastDayId=>Feast,ExpeditionId=>Expedition,StoryletId=>Storylet,StressCauseId=>StressCause,NerveEntryId=>NerveEntry,DeedKindId=>Deed,FortuneKindId=>Fortune,MomentId=>Moment,GroupId=>Group,MarriageId=>Marriage);
+id_values!(IncidentKindId=>Incident,FactKindId=>Fact,LocationId=>Location,PlayerId=>Person,ItemId=>Item,ItemKindId=>ItemKind,CommitmentId=>Commitment,MonsterId=>Monster,BossId=>Boss,CareerId=>Career,GoalKindId=>Goal,ConditionId=>Condition,PastimeId=>Pastime,TraitId=>Trait,QuestId=>Quest,SkillId=>Skill,WaterId=>Water,ChestId=>Chest,DwellingId=>Dwelling,TrapId=>Trap,RoomId=>HiddenRoom,PatternId=>Pattern,MethodId=>Method,RecipeId=>Recipe,HabitId=>Habit,FeastDayId=>Feast,ExpeditionId=>Expedition,StoryletId=>Storylet,StressCauseId=>StressCause,NerveEntryId=>NerveEntry,DeedKindId=>Deed,FortuneKindId=>Fortune,MomentId=>Moment,GroupId=>Group,MarriageId=>Marriage);
 impl ReceiptField for Combatant {const TYPE:ChronicleValueType=ChronicleValueType::Id(ChronicleDomain::Combatant);}
 impl ReceiptValue for Combatant {
     fn raw(self,content:&Content)->i32 {
@@ -132,6 +132,9 @@ a2_content::native_chronicles!(define_receipts);
 /// The agreement an act carried out, as the reason it was done.
 pub(crate) fn promise_reason(commitment:CommitmentId)->Reason {Reason {reference:ReasonRef::Commitment(commitment),weight:1000}}
 
+/// How many earlier events and promises one record may name as its direct causes.
+pub(crate) const MAX_DIRECT_CAUSES:usize=8;
+
 // The retained prefix preserves the first causal weight and leaves repeated
 // noncausal terms intact, without a separate set for these short reason lists.
 fn deduplicate_causal_reasons(reasons:&mut Vec<Reason>) {
@@ -163,7 +166,13 @@ impl World {
         self.record_with_causes(receipt,location,None,Vec::new(),Some(decision_actor))
     }
     pub(crate) fn record_with_causes(&mut self,receipt:Receipt,location:LocationId,reasons:Option<Vec<Reason>>,causes:Vec<Reason>,decision_actor:Option<PlayerId>)->EventId {
-        self.record_with_consequence_context(receipt,location,reasons,causes,decision_actor,None)
+        self.record_with_consequence_context(receipt,location,reasons,causes,decision_actor,None,None)
+    }
+    /// Records an act with the evidence that weighed on `weigher`, who did it. A memory among that
+    /// evidence is named by its slot, and a slot later holds another memory; so a kind that keeps
+    /// causes also cites the event each weighed memory is of, as the slot stands at this moment.
+    pub(crate) fn record_weighed(&mut self,receipt:Receipt,location:LocationId,weigher:PlayerId,reasons:Vec<Reason>,causes:Vec<Reason>)->EventId {
+        self.record_with_consequence_context(receipt,location,Some(reasons),causes,None,None,Some(weigher))
     }
     /// Records how one duty of a promise ended. A kept or broken duty cites the promise's first
     /// event (its proposal) when it has one; the other endings carry no cause.
@@ -173,9 +182,9 @@ impl World {
             Receipt::CommitmentKept {promise,..}|Receipt::CommitmentBroken {promise,..}=>self.standing.commitments[promise.index()].receipt.map(|_|promise_reason(*promise)).into_iter().collect(),
             _=>Vec::new(),
         };
-        self.record_with_consequence_context(receipt,location,None,causes,None,broken_word)
+        self.record_with_consequence_context(receipt,location,None,causes,None,broken_word,None)
     }
-    fn record_with_consequence_context(&mut self,receipt:Receipt,location:LocationId,reasons:Option<Vec<Reason>>,causes:Vec<Reason>,decision_actor:Option<PlayerId>,broken_word:Option<&BreakReason>)->EventId {
+    fn record_with_consequence_context(&mut self,receipt:Receipt,location:LocationId,reasons:Option<Vec<Reason>>,mut causes:Vec<Reason>,decision_actor:Option<PlayerId>,broken_word:Option<&BreakReason>,weigher:Option<PlayerId>)->EventId {
         let Payload {name,actors,item,commitment,fact,value,second}=receipt.into_payload(&self.content);
         if matches!(name,ChronicleName::NerveStrained|ChronicleName::NerveEased) {
             assert!((0..=i32::from(u16::MAX)).contains(&value),"stress reading exceeds the meter storage domain");
@@ -188,6 +197,13 @@ impl World {
         // did not choose records the evidence its resolver names, and nothing else.
         let terms=reasons.unwrap_or_else(||decision_actor.and_then(|id|self.players[id.index()].mind.intention.as_ref()).map(|intention|intention.reasons.iter().cloned().collect()).unwrap_or_default());
         assert!(definition.schema.caused||causes.is_empty(),"chronicle `{}` receives causes without declaring `caused`",definition.name);
+        if let Some(weigher)=weigher && definition.schema.caused {
+            let ties=&self.players[weigher.index()].relations;
+            causes.extend(terms.iter().filter_map(|reason|match reason.reference {
+                ReasonRef::Memory {about,slot}=>Some(Reason {reference:ReasonRef::Event(ties.iter().find(|tie|tie.to==about).and_then(|tie|tie.memories.get(usize::from(slot))).expect("a weighed memory is held by whoever weighed it").event),weight:reason.weight}),
+                _=>None,
+            }));
+        }
         let mut reasons=if terms.is_empty() {
             // Learned facts supply causes without decision terms. Their owned
             // buffer can become the stored reasons after filtering in place.
@@ -287,7 +303,7 @@ impl World {
         let causal=reasons.iter().filter(|reason|matches!(reason.reference,ReasonRef::Event(_)|ReasonRef::Commitment(_)));
         let count=causal.clone().count();
         assert!(schema.caused||count==0,"chronicle `{}` records causes without declaring `caused`",definition.name);
-        assert!(count<=8,"chronicle `{}` records more than eight direct causes",definition.name);
+        assert!(count<=MAX_DIRECT_CAUSES,"chronicle `{}` records more than eight direct causes",definition.name);
         let id=EventId(u32::try_from(self.chronicle.len()).expect("chronicle fits"));
         for reason in causal {
             match reason.reference {
@@ -388,8 +404,8 @@ mod tests {
     #[test]
     fn supplied_causes_require_permission_before_noncausal_entries_are_filtered() {
         let mut world=world();
-        let message=rejection(&mut world,Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(1)},Vec::new(),vec![reason(ReasonRef::Trait(TraitId(0)),1)]);
-        assert_eq!(message,"chronicle `conversation` receives causes without declaring `caused`");
+        let message=rejection(&mut world,Receipt::Misinformed {learner:PlayerId(0),teller:PlayerId(1),what:FactKey {kind:FactKindId(0),a:0,b:0},confidence:1,actual:0},Vec::new(),vec![reason(ReasonRef::Trait(TraitId(0)),1)]);
+        assert_eq!(message,"chronicle `misinformed` receives causes without declaring `caused`");
     }
 
     #[test]

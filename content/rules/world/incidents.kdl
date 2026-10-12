@@ -1,0 +1,35 @@
+pack "world"
+
+// An incident is one particular act as a person holds it: who did it, to whom, on what day and
+// where, and how the holder came by it. A kind is named on the chronicle kinds that record such an
+// act (`incident "<kind>" doer="<role>" target="<role>"`), and whoever comes to know of the event,
+// by a deed seen or a memory kept, holds the incident too. `deed` is the name the same act adds
+// to, where it adds to one: the two travel apart, and holding an incident teaches no deed.
+//
+// `weight` (1 to 1000) is how much one incident of the kind counts when a full store must let
+// something go: the lowest of confidence times weight times freshness goes first. `cap` bounds how
+// many of the kind one person keeps, so that the commonest act cannot fill the store; within the
+// kind the same order decides. A lift, a store theft and a robbery are one kind.
+//
+// `lie-allowed` lets a teller who holds an incident of the kind say that someone else did it. It is
+// true of the acts a person can be accused of at a Registry and of no other: a theft, an attack and
+// a killing can be laid at another's door, and nobody is slandered with a promise or a kindness.
+incident "stole" { deed "thief"; weight 700; lie-allowed #true; }
+// A promise broken is seen by everyone standing by, so most of what a person holds of it is other
+// people's letdowns. The cap keeps those from crowding out the rest; within it, the ones done to the
+// holder or a friend are the last to go.
+incident "broke-word" { deed "broken-word"; weight 600; cap 16; lie-allowed #false; }
+// A kept promise is by far the commonest act between people, and the least worth keeping.
+incident "kept-word" { deed "kept-word"; weight 150; cap 12; lie-allowed #false; }
+incident "abandoned" { deed "abandoned-companions"; weight 900; lie-allowed #false; }
+incident "saved" { deed "saved-life"; weight 900; lie-allowed #false; }
+incident "treated" { deed "mended-wounds"; weight 400; lie-allowed #false; }
+incident "attacked" { deed "attacked-player"; weight 800; lie-allowed #true; }
+incident "killed" { deed "killed-player"; weight 1000; lie-allowed #true; }
+// Held by whoever saw for themselves that what they were told was not so.
+incident "misled" { weight 600; lie-allowed #false; }
+// A posting overturned: each accuser, of the person they had posted. The deed can be charged at a
+// Registry, but who accused whom is on the board for all to read and is not open to another name.
+incident "falsely-accused" { deed "false-accuser"; weight 800; lie-allowed #false; }
+// A commission or an escort turned down: the two proposals that ask for help.
+incident "refused-help" { deed "refused-help"; weight 400; lie-allowed #false; }

@@ -77,13 +77,61 @@ causes on a kind that does not declare `caused`, or more than eight direct cause
 An event has **direct causes**: the earlier events its reasons name and, for a reason that names a commitment, the
 earlier events that carry that commitment. An edge to an event that is not strictly earlier in chronicle order
 (time, then id) is not a cause. Nothing else is: not a belief, not a consideration, not a memory slot, because
-what a memory slot holds now is not what it held then. `a2_analysis::history::Causes` indexes the relation once per
+what a memory slot holds now is not what it held then. What a belief or a memory was *of* is a cause, and is
+recorded as an event when the act is (below). `a2_analysis::history::Causes` indexes the relation once per
 chronicle and serves `worldlab why`, biographies, notability and recognition.
+
+`Causes` reads the relation both ways and within bounds. `direct` and `effects` give an event's direct causes and
+what it is a direct cause of. `walk` follows either from an event under a limit of links and a limit of events,
+and returns what it reached with whether that was all there was: a walk that stopped at a limit says so
+(`truncated at N`), and one that says `complete` left nothing out. `chain` remains the whole closure for whoever
+needs it; recognition keeps its own limit of eight links.
+
+An edge has a **role**, which is not stored: it is read from the kinds of the two events and from how the later
+names the earlier (`Content::cause_role`).
+
+| Role | When |
+|---|---|
+| `plan` | the cause is an `intention-change` and the effect's kind is `decided-by`: the plan its decider was carrying out |
+| `promise` | the effect names a promise and the cause is an earlier event that carries it |
+| `learned` | the cause is a `fact-learned` or an `incident-learned` |
+| `recorded` | anything else the resolver named |
+
+A cause the effect names outright is read by its kind even when a promise it names also carries that event. A
+new kind of learning joins `learned` by being added to the one list the rule reads.
 
 Where the resolver knows what an event follows, it records the edge and nothing reconstructs it (a `death` cites
 the fight or trap it fell in and the decision that sent the fighter in; `grief` and `wake-kept` cite the death;
 `commitment-kept` and `commitment-broken` cite their promise). A schema marked `decided-by` records its actor's
 current decision event as a cause.
+
+What a person learned is tied to what taught it the same way. A belief keeps the event it was learned at
+([knowledge-and-social.md §3](knowledge-and-social.md#3-beliefs)): a `fact-learned` cites the telling, session,
+reading or deed that delivered it, and a `conversation` cites each `lie` told in it. Whatever a hearer's own
+records cite of something heard in a Tell is the conversation, which they know of, and never the lie, which only
+its teller does. An `intention-change` that adopts a plan cites, beside the goal's adoption, where each belief
+the plan assumes was learned (at most four, [agents.md §8](agents.md#8-intentions)); the plan's steps cite the
+adoption, so they reach those learnings through it and do not repeat them.
+
+An act records what weighed on it, and where one of those reasons is a memory of someone (`Memory {about, slot}`)
+on a kind that keeps causes, the record also cites the event that memory is of, read from the slot at the moment
+of recording. A theft cites the grudge it fell on, a bribe's answer what is remembered of the briber, a breach of
+a marriage what is remembered of the lover and the spouse, a goal's change what is remembered of whom it concerns,
+and a refusal every memory of the asker it weighed, whether or not the memory decided the answer. The slot may
+hold another memory an hour later; the cause does not move.
+
+A refusal (`commitment-refused`) also cites where it learned what it believed of the asker. Its edge set is
+defined, not sampled: of the beliefs about the asker among its terms, **the three heaviest** by the magnitude of
+their weight, ties to the lower fact (kind, then arguments), each contributing the event it was learned at if it
+has one. A lighter belief is still a reason on the record and is not a cause; a heavier one with no recorded
+learning contributes nothing and is not replaced by the fourth. Three is what fits: a refusal can weigh four
+memories of the asker and follows from the refuser's own plan, and a record keeps at most eight direct causes.
+
+A `wrong-belief-use` (a decision that rested on a belief that was not so) cites where that belief was learned,
+while its user still holds it as they used it. With the `misinformation-harm` that cites the use, a lie, its
+hearing, the plan made on it, its use and the harm are one chain: `lie` ← `conversation` ← (`fact-learned` ←)
+`intention-change` and `wrong-belief-use` ← `misinformation-harm`. The two diagnostic kinds stay out of every
+journal and outcome; only the observer reads them.
 
 - `directly-because "x"`: stage x's event is a direct cause of this one.
 - `because "x"`: a chain of direct causes of at most eight links leads from this event to x's. The limit is part of

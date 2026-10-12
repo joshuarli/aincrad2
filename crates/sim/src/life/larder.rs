@@ -71,9 +71,11 @@ impl Larder {
 }
 
 /// Whether someone who shares as `share` does keeps this to themself at a tavern table.
-pub(crate) fn withheld(content:&Content,share:&ShareMode,fact:&Belief)->bool {
+pub(crate) fn withheld(content:&Content,share:&ShareMode,fact:&Belief)->bool {withheld_kind(content,share,fact.key.kind)}
+/// The same, of anything told as a fact of `kind` would be.
+pub(crate) fn withheld_kind(content:&Content,share:&ShareMode,kind:a2_base::ids::FactKindId)->bool {
     use a2_content::runtime::FactName;
-    let kind=&content.facts[fact.key.kind.index()];
+    let kind=&content.facts[kind.index()];
     match share {
         ShareMode::Open=>false,
         ShareMode::Guarded=>kind.secrecy.get()>=content.world_physics.guarded_sharing_secrecy,
@@ -861,7 +863,7 @@ mod table_tests {
         let mut world=blank(&content);
         for (slot,id) in [P,Q].into_iter().enumerate() {world.setup_external(id,u16::try_from(slot).unwrap()).unwrap();}
         let secret=FactKey {kind:FactKindId(0),a:1,b:0};
-        for key in [secret,FactKey {kind:FactKindId(1),a:1,b:0}] {world.players[0].beliefs.push(Belief {origin:None,evidence:Default::default(),key,value:3,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});}
+        for key in [secret,FactKey {kind:FactKindId(1),a:1,b:0}] {world.players[0].beliefs.push(Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:3,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});}
         world.players[0].policy.share=share;
         (world,table,secret)
     }

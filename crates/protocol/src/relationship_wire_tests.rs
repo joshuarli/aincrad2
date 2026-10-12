@@ -27,11 +27,11 @@ fn relationship_identity_and_evidence_roundtrip_without_implicit_identity() {
     assert!(!romance.evidence[0].claim);
     assert!(matches!(romance.evidence[0].source,AffairSource::Rumor {speaker:PlayerId(6),event:EventId(9)}));
     assert_eq!(serde_json::to_value(&romance).unwrap(),json["own_identity"]["romance"]);
-    let me=SelfStatus {keeps:None,gender:genders[0],romance,nerve:Default::default(),fame_rung:FameRung::Unknown,registry:None,mark:Mark::Clear,whimsy:Default::default(),counter:None,group:None,medicine:Default::default(),id:PlayerId(1),name:"one".into(),alive:true,level:3,xp:0,xp_next:100,hp:100,hp_max:100,fatigue:0,col:100,location:LocationId(2),knowledge_sales_this_week:0,quests:Vec::new(),explored_locations:Vec::new(),weapon:None,armor:Default::default(),injuries:Vec::new(),stress:0,stress_shaken:u16::MAX,conditions:Vec::new(),habits:Vec::new(),sheet:SheetStatus {background:BackgroundId(0),age:24,comfort_food:ComfortFoodId(0),budget:0,traits:Vec::new()},raid:None,making:Default::default(),larder:Default::default(),pack:Default::default(),home:None,heir:None,leisure:Default::default(),skills:Vec::new(),inventory:Vec::new(),party:None,
+    let me=SelfStatus {incidents:Vec::new(),keeps:None,gender:genders[0],romance,nerve:Default::default(),fame_rung:FameRung::Unknown,registry:None,mark:Mark::Clear,whimsy:Default::default(),counter:None,group:None,medicine:Default::default(),id:PlayerId(1),name:"one".into(),alive:true,level:3,xp:0,xp_next:100,hp:100,hp_max:100,fatigue:0,col:100,location:LocationId(2),knowledge_sales_this_week:0,quests:Vec::new(),explored_locations:Vec::new(),weapon:None,armor:Default::default(),injuries:Vec::new(),stress:0,stress_shaken:u16::MAX,conditions:Vec::new(),habits:Vec::new(),sheet:SheetStatus {background:BackgroundId(0),age:24,comfort_food:ComfortFoodId(0),budget:0,traits:Vec::new()},raid:None,making:Default::default(),larder:Default::default(),pack:Default::default(),home:None,heir:None,leisure:Default::default(),skills:Vec::new(),inventory:Vec::new(),party:None,
         policy:Policy {potion_below:Permille::new(300),retreat_below:Permille::new(200),tavern_talk:1,share:ShareMode::Open,fights:FightMode::Habit,encounters:EncounterPolicy::AvoidStronger,lodging:Lodging::Bunk}};
     let own=serde_json::to_value(&me).unwrap();
     assert_eq!(serde_json::from_value::<SelfStatus>(own.clone()).unwrap(),me);
-    for field in ["gender","romance"] {
+    for field in ["gender","romance","incidents"] {
         let mut missing=own.clone();missing.as_object_mut().unwrap().remove(field);
         assert!(serde_json::from_value::<SelfStatus>(missing).is_err(),"{field}");
     }

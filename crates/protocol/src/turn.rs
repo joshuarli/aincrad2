@@ -1,7 +1,7 @@
 //! What a controller submits at a decision point, and what it gets back.
 
 use a2_base::ids::{
-    BossId, DeedKindId, EventId, GroupId, CommitmentId, DwellingId, FactKindId, ItemId, ItemKindId, LocationId, MessageId, PastimeId, PlayerId, QuestId,
+    BossId, DeedKindId, EventId, GroupId, CommitmentId, DwellingId, FactKindId, IncidentKindId, ItemId, ItemKindId, LocationId, MessageId, PastimeId, PlayerId, QuestId,
     MomentId, MonsterId, PlotId, PostingId, RecipeId, SkillId, StoryletId, VendorId, WaterId,
 };
 use a2_base::{GroupLoot, Lodging, Part, Permille, SimTime, Stock};
@@ -119,8 +119,9 @@ contract! {
         SetSkillSlot { slot: u8, skill: SkillId },
         SetPolicy { policy: Policy },
         /// Without `value`, shares the teller's own belief; with it, asserts that value.
+        /// `incidents` are particular acts the teller holds, said beside the facts.
         /// `via` names the offer storylet that produced it, if any (for realization).
-        Tell { to: PlayerId, facts: Vec<Assertion>, via: Option<StoryletId> },
+        Tell { to: PlayerId, facts: Vec<Assertion>, incidents: Vec<IncidentAssertion>, via: Option<StoryletId> },
         /// `via` names the offer storylet that produced it, if any (for realization).
         Propose { to: PlayerId, proposal: Proposal, via: Option<StoryletId> },
         Reply { message: MessageId, accept: bool },
@@ -283,6 +284,22 @@ contract! {
         pub cite_source:bool,
         pub fact: FactRef,
         pub value: Option<i32>,
+    }
+
+    /// Identifies an incident as its teller holds it: the kind, doer, target and day that make
+    /// two records one incident.
+    pub struct IncidentRef {
+        pub kind: IncidentKindId,
+        pub doer: PlayerId,
+        pub target: Option<PlayerId>,
+        pub day: u32,
+    }
+
+    /// One incident said to another. Without `doer` it is told as it is held. With a `doer`
+    /// other than the one held, the teller says that person did it: a lie.
+    pub struct IncidentAssertion {
+        pub incident: IncidentRef,
+        pub doer: Option<PlayerId>,
     }
 
     /// Reflexes applied inside episodes without consulting a controller.
@@ -534,6 +551,25 @@ mod tests {
     }
 
     #[test]
+    fn telling_an_incident_as_held_or_of_another_doer_roundtrips_on_the_wire() {
+        let value: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/tell-incident.json")).unwrap();
+        let turn: Turn = serde_json::from_value(value.clone()).unwrap();
+        let held = |target| IncidentRef { kind: IncidentKindId(0), doer: PlayerId(3), target, day: 0 };
+        let said = vec![IncidentAssertion { incident: held(Some(PlayerId(4))), doer: None }, IncidentAssertion { incident: held(None), doer: Some(PlayerId(5)) }];
+        assert_eq!(turn, Turn { acts: vec![Act::Tell { to: PlayerId(2), facts: Vec::new(), incidents: said, via: None }], action: Action::Wait { minutes: 10 } });
+        assert_eq!(serde_json::to_value(&turn).unwrap(), value);
+        // A tell says what incidents it carries, even when it carries none, and an incident is named whole.
+        let mut bare = value.clone();
+        bare["acts"][0]["tell"].as_object_mut().unwrap().remove("incidents");
+        assert!(serde_json::from_value::<Turn>(bare).is_err());
+        for field in ["kind", "doer", "target", "day"] {
+            let mut partial = value.clone();
+            partial["acts"][0]["tell"]["incidents"][0]["incident"].as_object_mut().unwrap().remove(field);
+            assert_eq!(serde_json::from_value::<Turn>(partial).is_err(), field != "target", "{field}");
+        }
+    }
+
+    #[test]
     fn a_meal_offered_at_the_table_is_a_proposal_like_any_other_on_the_wire() {
         let value: serde_json::Value = serde_json::from_str(include_str!("../../../tests/conformance/meal.json")).unwrap();
         let turn: Turn = serde_json::from_value(value.clone()).unwrap();
@@ -589,8 +625,8 @@ mod tests {
         let doc = r#"{
           "acts": [
             { "reply": { "message": 912, "accept": true } },
-            { "tell": { "to": 23, "facts": [ { "fact": { "kind": 0, "a": 4, "b": 0 }, "value": null } ], "via": null } },
-            { "tell": { "to": 40, "facts": [ { "fact": { "kind": 2, "a": 4, "b": 0 }, "value": 9 } ], "via": null } }
+            { "tell": { "to": 23, "facts": [ { "fact": { "kind": 0, "a": 4, "b": 0 }, "value": null } ], "incidents": [], "via": null } },
+            { "tell": { "to": 40, "facts": [ { "fact": { "kind": 2, "a": 4, "b": 0 }, "value": 9 } ], "incidents": [ { "incident": { "kind": 0, "doer": 7, "target": 9, "day": 12 }, "doer": null }, { "incident": { "kind": 0, "doer": 7, "target": null, "day": 3 }, "doer": 11 } ], "via": null } }
           ],
           "action": { "hunt": { "hours": 3 } }
         }"#;
@@ -611,11 +647,16 @@ mod tests {
                 Act::Tell {
                     to: PlayerId(23),
                     facts: vec![fact(0, None)],
+                    incidents: Vec::new(),
                     via: None,
                 },
                 Act::Tell {
                     to: PlayerId(40),
                     facts: vec![fact(2, Some(9))],
+                    incidents: vec![
+                        IncidentAssertion { incident: IncidentRef { kind: IncidentKindId(0), doer: PlayerId(7), target: Some(PlayerId(9)), day: 12 }, doer: None },
+                        IncidentAssertion { incident: IncidentRef { kind: IncidentKindId(0), doer: PlayerId(7), target: None, day: 3 }, doer: Some(PlayerId(11)) },
+                    ],
                     via: None,
                 },
             ],

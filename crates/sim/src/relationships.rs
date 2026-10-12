@@ -17,10 +17,13 @@ impl World {
         use a2_content::runtime::ChronicleName;
         match self.content.runtime.chronicle_name(event.kind) {
             Some(ChronicleName::SupportAvailabilityChanged|ChronicleName::RomanticPreferenceChanged|ChronicleName::Lie|ChronicleName::ForgaveIncident)=>event.actors.first()==Some(&who),
+            // What someone came to hold is theirs alone to know: not the teller's, who cannot see whether they were believed, nor that of the people it is about.
+            Some(ChronicleName::IncidentLearned)=>event.actors.first()==Some(&who),
             Some(ChronicleName::Stole)=>self.crimes.ledger.iter().find(|theft|theft.event==event.id).is_some_and(|theft|theft.thief==who||theft.witnesses.contains(&who)),
             Some(ChronicleName::DateKept)=>event.actors.contains(&who)||self.players[who.index()].romance.evidence.iter().any(|belief|matches!(belief.source,AffairSource::Observation {event:observed} if observed==event.id)),
             Some(ChronicleName::AffairDiscovered)=>event.actors.first()==Some(&who),
-            Some(ChronicleName::AffairAccused|ChronicleName::AffairDenied|ChronicleName::AffairConfessed)=>event.actors.iter().take(2).any(|person|*person==who),
+            // Being named as an accuser is not being there: the accused and the answerer know of it as before.
+            Some(ChronicleName::AffairAccused|ChronicleName::AffairDenied|ChronicleName::AffairConfessed|ChronicleName::PostingFell)=>event.actors.iter().take(2).any(|person|*person==who),
             _=>event.actors.contains(&who),
         }
     }
@@ -29,7 +32,7 @@ impl World {
     pub(crate) fn event_witness_allowed(&self,event:&ChronicleEvent,who:PlayerId)->bool {
         use a2_content::runtime::ChronicleName;
         match self.content.runtime.chronicle_name(event.kind) {
-            Some(ChronicleName::Stole|ChronicleName::SupportAvailabilityChanged|ChronicleName::RomanticPreferenceChanged|ChronicleName::Lie|ChronicleName::ForgaveIncident|ChronicleName::IntimacyShared|ChronicleName::FidelityBreached|ChronicleName::AffairDiscovered|ChronicleName::AffairAccused|ChronicleName::AffairDenied|ChronicleName::AffairConfessed|ChronicleName::RelationshipInterrupted)=>self.event_known(event,who),
+            Some(ChronicleName::Stole|ChronicleName::IncidentLearned|ChronicleName::SupportAvailabilityChanged|ChronicleName::RomanticPreferenceChanged|ChronicleName::Lie|ChronicleName::ForgaveIncident|ChronicleName::IntimacyShared|ChronicleName::FidelityBreached|ChronicleName::AffairDiscovered|ChronicleName::AffairAccused|ChronicleName::AffairDenied|ChronicleName::AffairConfessed|ChronicleName::RelationshipInterrupted)=>self.event_known(event,who),
             _=>true,
         }
     }
@@ -132,9 +135,10 @@ impl World {
                     self.courtship(who,with).last_intimacy=Some(now);
                     if let Some(bond)=self.players[who.index()].romance.marriage&&self.marriages[bond.index()].exclusive&&self.spouse(who)!=Some(with) {
                         let evidence=self.infidelity_evidence(who,with);
-                        // Every breach of a marriage follows its wedding, and nothing else is claimed as its cause: a repeat does not cite the first.
+                        // Every breach of a marriage follows its wedding and what the unfaithful one remembers of the two people
+                        // it lies between. Nothing else is claimed as its cause: a repeat does not cite the first.
                         let wedding=crate::receipt::event_reason(self.wedding_events[bond.index()]);
-                        let breach=self.record_with_causes(Receipt::FidelityBreached {unfaithful:who,lover:with,bond},location,Some(evidence),vec![wedding],None);
+                        let breach=self.record_weighed(Receipt::FidelityBreached {unfaithful:who,lover:with,bond},location,who,evidence,vec![wedding]);
                         for knower in pair {self.keep_affair(knower,AffairBelief {incident:None,accused:who,lover:with,claim:true,confidence:Permille::ONE,source:AffairSource::Participant,learned:self.time,confronted:false,answered:false,forgiven:false,disclosed:false});}
                         self.strain_romantic(who,rules.guilt_strain,"betrayed",breach);
                     }

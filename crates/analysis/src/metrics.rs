@@ -321,6 +321,26 @@ pub fn measure_recognised(world:&World,content:&Content,recognised:&Recognised)-
     // What the living hold at the end: how full their memory is, and of what.
     let living:Vec<_>=world.players.iter().filter(|player|player.is_alive()).collect();
     for share in [50,90,99] {if let Some(value)=percentile(&living.iter().map(|player|player.beliefs.len() as u32).collect::<Vec<_>>(),share) {values.insert(format!("beliefs.living_p{share}"),i64::from(value));}}
+    // The particular acts the living hold: how many each, of what kind, by what road, and how many of
+    // them stand with no deed of their kind held of the doer (the two are taught together and travel apart).
+    if !living.is_empty()&&!content.incidents.is_empty() {
+        for share in [50,99] {if let Some(value)=percentile(&living.iter().map(|player|player.incidents.len() as u32).collect::<Vec<_>>(),share) {values.insert(format!("incidents.living_p{share}"),i64::from(value));}}
+        values.insert("incidents.holders_permille".into(),mul_div(living.iter().filter(|player|!player.incidents.is_empty()).count() as i64,1000,living.len() as i64));
+        let held=||living.iter().flat_map(|player|player.incidents.held().iter().map(move |incident|(*player,incident)));
+        for kind in &content.incidents {values.insert(format!("incidents.kind.{}",kind.name),held().filter(|(_,incident)|incident.kind==kind.id).count() as i64);}
+        for (name,distance) in [("took-part",0),("saw",1),("told",2),("read",3),("board",4)] {values.insert(format!("incidents.source.{name}"),held().filter(|(_,incident)|incident.source.distance()==distance).count() as i64);}
+        if let Some(deed_fact)=content.runtime.fact(a2_content::runtime::FactName::Deed) {
+            let named=||held().filter_map(|(player,incident)|content.incidents[incident.kind.index()].deed.map(|deed|(player,a2_sim::FactKey {kind:deed_fact,a:incident.doer.0,b:u32::from(deed.0)})));
+            values.insert("incidents.of_a_deed_kind".into(),named().count() as i64);
+            let bare=||held().filter(|(player,incident)|content.incidents[incident.kind.index()].deed.is_some_and(|deed|player.beliefs.binary_search_by_key(&a2_sim::FactKey {kind:deed_fact,a:incident.doer.0,b:u32::from(deed.0)},|belief|belief.key).is_err()));
+            values.insert("incidents.without_deed".into(),bare().count() as i64);
+            // Why: by which road the incident came, and whether its holder's deed beliefs were already at the
+            // kind's cap, so that a deed taught beside the incident had to push another out or go itself.
+            for (name,distance) in [("took-part",0),("saw",1),("told",2)] {values.insert(format!("incidents.without_deed.{name}"),bare().filter(|(_,incident)|incident.source.distance()==distance).count() as i64);}
+            let cap=usize::from(content.facts[deed_fact.index()].cap);
+            values.insert("incidents.without_deed.holder_at_deed_cap".into(),bare().filter(|(player,_)|player.beliefs.iter().filter(|belief|belief.key.kind==deed_fact).count()>=cap).count() as i64);
+        }
+    }
     if !living.is_empty() {
         values.insert("beliefs.living_max".into(),living.iter().map(|player|player.beliefs.len() as i64).max().unwrap_or(0));
         values.insert("beliefs.at_limit_permille".into(),mul_div(living.iter().filter(|player|player.beliefs.len()>=world.belief_limit(player.id)).count() as i64,1000,living.len() as i64));
@@ -1019,9 +1039,10 @@ mod tests {
         assert_eq!(measured.values["normal_encounter_participant_victories"],2);
         assert_eq!(measured.values["normal_encounter_death_rate_permille"],0);
         assert_eq!(measured.values["misinformation_caused_harms"],0);
+        // The hunt was a turn given from outside the world, and what it rested on was read all the same.
         assert_eq!(measured.values["misinformation_injured_episodes"],1);
-        assert_eq!(measured.values["misinformation_harm_attribution_unknown_episodes"],1);
-        assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],0);
+        assert_eq!(measured.values["misinformation_harm_attribution_unknown_episodes"],0);
+        assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],1000);
         let empty_content=Content::empty("no encounters");let empty=measure(&crate::test_run::told_world(&empty_content,&a2_battle::BattlePack::default(),0),&empty_content);
         assert_eq!(empty.values["normal_encounter_participant_attempts"],0);
         assert!(!empty.values.contains_key("normal_encounter_death_rate_permille"));
@@ -1032,18 +1053,20 @@ mod tests {
     }
 
     #[test]
-    fn injured_external_party_members_are_unclassified_without_recorded_belief_use() {
+    fn injured_external_party_members_have_a_recorded_belief_context_and_no_wrong_belief_to_blame() {
         let world=encounter_world(2,true);
         assert!(!world.players[0].is_alive());assert!(world.players[1].is_alive());
         assert_eq!(world.players[1].body.hp,world.players[1].body.hp_max);assert!(world.players[1].fighting.injuries.is_empty());
+        // The leader's hunt came from an external controller. Its beliefs were read as a native decision's are, so the
+        // casualty's injury has a context and nobody's is of unknown attribution; the companion routed without taking damage.
         let unknown=world.chronicle.iter().filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(a2_content::runtime::ChronicleName::MisinformationAttributionUnknown)).collect::<Vec<_>>();
-        assert_eq!(unknown.iter().map(|event|event.actors.as_slice()).collect::<Vec<_>>(),vec![&[PlayerId(0)][..]],"the casualty needs attribution; the companion routed without taking damage");
+        assert!(unknown.is_empty());
         let harmed=i64::try_from(world.players.iter().filter(|player|!player.is_alive()||player.body.hp<player.body.hp_max||!player.fighting.injuries.is_empty()).count()).unwrap();
         let measured=measure(&world,&world.content);
         assert_eq!(measured.values["misinformation_injured_episodes"],harmed);
         assert_eq!(measured.values["misinformation_caused_harms"],0);
-        assert_eq!(measured.values["misinformation_harm_attribution_unknown_episodes"],i64::try_from(unknown.len()).unwrap());
-        assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],0);
+        assert_eq!(measured.values["misinformation_harm_attribution_unknown_episodes"],0);
+        assert_eq!(measured.values["misinformation_recorded_context_coverage_permille"],1000);
         assert!(!measured.unavailable.iter().any(|name|name=="misinformation_caused_harms"));
         let restored=World::restore(&world.content,battle_pack(),&world.snapshot()).unwrap().told_in(world.telling.clone());
         assert_eq!(measure(&restored,&restored.content).values,measured.values);

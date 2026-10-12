@@ -27,7 +27,7 @@ impl World {
             for &person in &members {
                 let Some(member)=self.players[person.index()].group else {continue;};
                 let guild=&self.groups[member.group.index()].guild;
-                let issuer=guild.level>=3&&guild.combat_commands.iter().any(|command|command.issuer==person&&command.expires>self.time&&match command.squad {
+                let issuer=self.content.tuning.withhold_combat_support==0&&guild.level>=3&&guild.combat_commands.iter().any(|command|command.issuer==person&&command.expires>self.time&&match command.squad {
                     None=>self.guild_power(person,GuildPower::Marshal)==Ok(member.group),
                     Some(captain)=>captain==person&&guild.squads.iter().any(|squad|squad.captain==captain),
                 });
@@ -71,6 +71,8 @@ impl World {
         assert!(party.len()<=setup.combatants.len(),"people have entering combatants");
         for (slot,&person) in party.iter().enumerate() {
             let entered=&setup.combatants[slot];let Some(company)=entered.company else {continue;};
+            // An order reaches a fighter who gives its issuer no authority as well; only the first can bind them.
+            for command in &entered.orders {self.tallies.note(crate::instrumentation::Stage::GuildOrderCarried,None,if command.authority>0 {Ok(())}else{Err(crate::instrumentation::Reason::Distrusted)});}
             let group=GroupId(company.0);
             let Some(other)=party.iter().enumerate().filter(|(other_slot,_)|*other_slot!=slot&&setup.combatants[*other_slot].side==entered.side&&setup.combatants[*other_slot].company==Some(company)).map(|(_,person)|*person).min() else {continue;};
             let alive=outcome.carryover.iter().find(|carry|carry.actor==entered.id).expect("completed combatant has carryover").alive;
@@ -130,6 +132,11 @@ mod tests {
         assert_eq!(absent.combatants[0].order_scope,OrderScope::Recipients);assert!(absent.combatants[0].orders.is_empty());
         world.set_guild_combat_order(PlayerId(1),GuildCombatOrder::FocusTarget).unwrap();let mut no_target=setup(&world,&party);no_target.combatants.truncate(party.len());world.prepare_guild_support(&mut no_target,&party);
         assert_eq!(no_target.combatants[1].order_scope,OrderScope::Recipients);assert!(no_target.combatants.iter().all(|actor|actor.orders.is_empty()),"absence of a foe cannot create a side-wide fallback");
+        // Withheld, the company enters with neither its standards nor its orders, and nobody is made a recipient.
+        std::sync::Arc::make_mut(&mut world.content).tuning.withhold_combat_support=1;
+        let mut bare=setup(&world,&party);world.prepare_guild_support(&mut bare,&party);
+        let shield=standard(&world,GuildStandard::ShieldWall);
+        assert!(bare.combatants.iter().all(|actor|actor.orders.is_empty()&&actor.order_scope==OrderScope::Side&&!actor.start_statuses.contains(&(shield,1))));
     }
 
     #[test]
@@ -137,7 +144,10 @@ mod tests {
         let mut world=company();let party=[PlayerId(0),PlayerId(1)];let mut fight=setup(&world,&party);world.prepare_guild_support(&mut fight,&party);fight.limits.max_ticks=2;
         fight.script=[world.battle.core.vitality,world.battle.core.blood.expect("people have blood")].into_iter().map(|gauge|a2_battle::ScriptStep {when:a2_battle::ScriptWhen::At(1),action:a2_battle::ScriptAction::Effect(ActorId(1),a2_battle::pack::Effect::Gauge {gauge,amount:a2_battle::expr::Quantity::Const(-10000),share:false,who:a2_battle::pack::Who::Target})}).collect();
         let outcome=a2_battle::resolve(&world.battle,&fight,&mut a2_battle::Doctrine::new(&world.battle),a2_battle::Recorder::Off);assert!(!outcome.carryover.iter().find(|carry|carry.actor==ActorId(1)).unwrap().alive);
+        // One fighter holds an order from an issuer they give no authority, the other from one they do.
+        fight.combatants[0].orders.push(ScopedOrder {by:ActorId(1),order:Order::HoldRear,authority:0});fight.combatants[1].orders.push(ScopedOrder {by:ActorId(0),order:Order::HoldRear,authority:300});
         world.leave_group(PlayerId(0),a2_protocol::GroupLeaveReason::Company).unwrap();world.complete_guild_support(&fight,&party,&outcome);
+        let carried=world.tallies.count(crate::instrumentation::Stage::GuildOrderCarried);assert_eq!((carried.attempts,carried.passed,carried.refused(crate::instrumentation::Reason::Distrusted)),(2,1,1));
         let fellowship=world.content.guilds.standards[GuildStandard::Fellowship as usize].condition.unwrap();
         assert_eq!(world.players[0].conditions.iter().map(|held|held.kind).collect::<Vec<_>>(),vec![fellowship]);assert!(world.players[1].conditions.is_empty());
         let used:Vec<_>=world.chronicle.iter().filter(|event|world.content.runtime.chronicle_name(event.kind)==Some(ChronicleName::GuildStandardUsed)).collect();assert_eq!(used.len(),4);assert!(used.iter().all(|event|event.value==0));

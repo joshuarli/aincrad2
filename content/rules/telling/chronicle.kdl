@@ -41,6 +41,20 @@ sentence "storylet-offer" "{storylet} at {loc} ({reasons})." unsaid="offerer,cas
 sentence "buy" "{buyer} paid {price} col for{?purchase a {purchase}}{!purchase goods} at {loc} ({reasons})." frame="chose"
 sentence "sell" "{seller} sold{?sale a {sale}}{!sale goods} for {price} col at {loc} ({reasons})." frame="chose"
 sentence "guide-read" "{reader} studied a hand-drawn guide at {loc} ({reasons})." unsaid="guide,guide-kind" frame="chose"
+// A told incident is a claim. The sentence says who came to hold it and on whose word, and never that its doer did the thing:
+// the kind refuses a sentence that leaves either of them out. Hops count retellings.
+sentence "incident-learned" "{holder} had it from {teller} that {incident} was {doer}'s doing{?target, done to {target}}." unsaid="hops" frame="befell"
+template "incident-stole" { text "a theft" }
+template "incident-broke-word" { text "a broken promise" }
+template "incident-kept-word" { text "a kept promise" }
+template "incident-abandoned" { text "a desertion in a fight" }
+template "incident-saved" { text "a rescue" }
+template "incident-treated" { text "the mending of a wound" }
+template "incident-attacked" { text "an attack" }
+template "incident-killed" { text "a killing" }
+template "incident-misled" { text "a false telling" }
+template "incident-refused-help" { text "a refusal of help" }
+template "incident-falsely-accused" { text "a false accusation" }
 sentence "lie" "{liar} lied to {listener} at {loc} ({reasons})." frame="chose"
 sentence "travel" "{travelers} set out across the floor from {loc} ({reasons})." unsaid="minutes" frame="chose"
 sentence "hunt" "{hunters} brought down {opponent} in a hunt at {loc} ({reasons})." frame="acted"

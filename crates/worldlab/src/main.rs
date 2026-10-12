@@ -2,6 +2,7 @@
 #![allow(clippy::print_stdout)]
 
 mod client;
+mod incident;
 mod reader;
 mod stuck;
 mod experiments;
@@ -104,10 +105,11 @@ Commands:
   chronicle <RUN> [--kind <KIND>] [--actor <ACTOR>] [--from <TIME>] [--to <TIME>] [--telling <DIR>]
   item <RUN> <ITEM>
   fact <RUN> <KIND> <A> [--b <B>]
+  incident <RUN> <KIND> <DOER> [--target <PLAYER>] [--day <N>] [--holder <PLAYER>]
   rel <RUN> <A> <B>
   stories <RUN> [--storylet <STORYLET>] [--actor <ACTOR>] [--story <DIR> [--overlay <OVERLAY>]...]
   stories <RUN> why-not <STORYLET> [--bind <VAR>=<PLAYER>]...
-  why <RUN> <EVENT> [--deep]
+  why <RUN> <EVENT> [--deep] [--roles] [--effects] [--max-hops <N>] [--max-nodes <N>]
   trace <RUN> --player <PLAYER> --from <TIME> --to <TIME>
   exercise [RUN OPTIONS]
   probe [RUN OPTIONS]
@@ -146,7 +148,7 @@ Options:
 ";
 
 /// Every command name `parse` accepts, so an unknown one is reported before its options are read.
-const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","session","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
+const COMMANDS:&[&str]=&["run","world","history","keep-decisions",#[cfg(feature="memory-audit")] "audit-memory","verify","summary","health","matrix","experiment","session","stuck","guilds","weekly","prose","motive","notable","episodes","bio","sample","player","chronicle","item","fact","incident","rel","stories","why","trace","batch","exercise","probe","ablate","sweep","compare","trait-value","cast","bench","play"];
 
 #[derive(Clone)]
 struct RunOptions {
@@ -198,10 +200,12 @@ enum Cmd {
     Chronicle { run:PathBuf, kind:Option<String>, actor:Option<String>, from:Option<String>, to:Option<String>, retell:Retell },
     Item { run:PathBuf, item:u32 },
     Fact { run:PathBuf, kind:String, a:String, b:u32 },
+    /// Who holds an act of `kind` laid to `doer`, each traced to where the word began.
+    Incident { run:PathBuf, kind:String, doer:String, target:Option<String>, day:Option<u32>, holder:Option<String> },
     Rel { run:PathBuf, a:String, b:String },
     /// `story` reads the run again with the story pack of another content tree, and the overlays tried on it.
     Stories { run:PathBuf, storylet:Option<String>, actor:Option<String>, why_not:Option<String>, bindings:Vec<String>, story:Option<PathBuf>, overlay:Vec<PathBuf>, cards:bool, cut:bool },
-    Why { run:PathBuf, event:u32, deep:bool, retell:Retell },
+    Why { run:PathBuf, event:u32, deep:bool, roles:bool, effects:bool, limits:history::WalkLimits, retell:Retell },
     Trace { run:PathBuf, player:String, from:String, to:String },
     Batch { seeds:String, options:RunOptions, metrics_only:bool },
     Exercise { options:RunOptions },
@@ -281,7 +285,8 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
     let (mut kind,mut actor,mut from,mut to,mut at,mut storylet,mut player)=(None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>,None::<String>);
     let mut bindings=Vec::new();let (mut cards_view,mut cut)=(false,false);let mut story=None::<PathBuf>;let mut telling=None::<PathBuf>;
     let (mut alive,mut dead,mut b)=(None::<usize>,None::<usize>,None::<u32>);
-    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let (mut read_all,mut per_kind)=(false,false);let mut dump=None::<PathBuf>;
+    let (mut about,mut on_day,mut held_by)=(None::<String>,None::<u32>,None::<String>);
+    let (mut why,mut deep,mut json,mut progress)=(false,false,false,false);let (mut roles,mut effects,mut limits)=(false,false,history::WalkLimits::WHOLE);let (mut packet,mut no_render,mut no_decisions)=(false,false,false);let (mut top,mut explain)=(None::<usize>,None::<u32>);let mut only=None;let mut assets=None::<PathBuf>;let mut frame=None::<String>;let (mut read_all,mut per_kind)=(false,false);let mut dump=None::<PathBuf>;
     while let Some(arg)=parser.next()? {
         let runs=matches!(name.as_str(),"run"|"world"|"batch"|"exercise"|"probe"|"ablate"|"sweep"|"play");
         match arg {
@@ -317,11 +322,18 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             Long("from") if matches!(name.as_str(),"chronicle"|"trace")=>from=Some(text(&mut parser)?),
             Long("to") if matches!(name.as_str(),"chronicle"|"trace")=>to=Some(text(&mut parser)?),
             Long("b") if name=="fact"=>b=Some(numeric(&mut parser,"--b")?),
+            Long("target") if name=="incident"=>about=Some(text(&mut parser)?),
+            Long("day") if name=="incident"=>on_day=Some(numeric(&mut parser,"--day")?),
+            Long("holder") if name=="incident"=>held_by=Some(text(&mut parser)?),
             Long("storylet") if name=="stories"=>storylet=Some(text(&mut parser)?),
             Long("bind") if name=="stories"=>bindings.push(text(&mut parser)?),
             Long("cards") if name=="stories"=>cards_view=true,
             Long("cut") if name=="stories"=>cut=true,
             Long("deep") if name=="why"=>deep=true,
+            Long("roles") if name=="why"=>roles=true,
+            Long("effects") if name=="why"=>effects=true,
+            Long("max-hops") if name=="why"=>limits.max_hops=numeric(&mut parser,"--max-hops")?,
+            Long("max-nodes") if name=="why"=>{limits.max_nodes=numeric(&mut parser,"--max-nodes")?;if limits.max_nodes==0 {return Err("--max-nodes counts the event itself and must be at least 1".into());}},
             Long("top") if matches!(name.as_str(),"notable"|"episodes"|"motive")=>top=Some(numeric(&mut parser,"--top")?),
             Long("explain") if name=="notable"=>explain=Some(numeric(&mut parser,"--explain")?),
             Long("packet") if name=="prose"=>packet=true,
@@ -394,6 +406,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
         "chronicle"=>{let [run]=positionals(values,["RUN"])?;Cmd::Chronicle {run:run.into(),kind,actor,from,to,retell}}
         "item"=>{let [run,item]=positionals(values,["RUN","ITEM"])?;Cmd::Item {run:run.into(),item:number(&item,"<ITEM>")?}}
         "fact"=>{let [run,kind,a]=positionals(values,["RUN","KIND","A"])?;Cmd::Fact {run:run.into(),kind,a,b:b.unwrap_or(0)}}
+        "incident"=>{let [run,kind,doer]=positionals(values,["RUN","KIND","DOER"])?;Cmd::Incident {run:run.into(),kind,doer,target:about,day:on_day,holder:held_by}}
         "rel"=>{let [run,a,b]=positionals(values,["RUN","A","B"])?;Cmd::Rel {run:run.into(),a,b}}
         "stories"=>{
             let (run,why_not)=match values.as_slice() {
@@ -408,7 +421,7 @@ fn parse(args:impl IntoIterator<Item=OsString>)->ParseResult<Parsed> {
             if story.is_none()&&!options.overlay.is_empty(){return Err("--overlay is tried on the story pack named by --story".into());}
             Cmd::Stories {run,storylet,actor,why_not,bindings,story,overlay:options.overlay,cards:cards_view,cut}
         }
-        "why"=>{let [run,event]=positionals(values,["RUN","EVENT"])?;Cmd::Why {run:run.into(),event:number(&event,"<EVENT>")?,deep,retell}}
+        "why"=>{let [run,event]=positionals(values,["RUN","EVENT"])?;Cmd::Why {run:run.into(),event:number(&event,"<EVENT>")?,deep,roles,effects,limits,retell}}
         "trace"=>{let [run]=positionals(values,["RUN"])?;Cmd::Trace {run:run.into(),player:required(player,"--player")?,from:required(from,"--from")?,to:required(to,"--to")?}}
         "exercise"=>{positionals(values,[])?;Cmd::Exercise {options}}
         "probe"=>{positionals(values,[])?;Cmd::Probe {options}}
@@ -598,9 +611,18 @@ fn execute(cmd:Cmd)->Result<()> {
             let kind=saved.content.facts.iter().find(|f|f.name==kind).ok_or_else(||format!("unknown fact kind {kind}"))?;
             let a=match a.parse::<u32>() {Ok(id)=>id,Err(_)=>u32::from(saved.content.locations.iter().find(|l|l.name==a).ok_or_else(||format!("unknown fact argument {a}"))?.id.0)};
             for record in saved.world.propagation.iter().filter(|r|r.key().kind==kind.id&&r.key().a==a&&r.key().b==b) {print_json(record)?;} }
+        Cmd::Incident { run,kind,doer,target,day,holder } => { let saved=storage::load(&run)?;
+            let kind=saved.content.incidents.iter().find(|known|known.name==kind).ok_or_else(||format!("unknown incident kind {kind}; one of {}",saved.content.incidents.iter().map(|known|known.name.as_str()).collect::<Vec<_>>().join(", ")))?.id;
+            let doer=resolve_player(&saved,&doer)?;
+            let target=target.as_deref().map(|target|resolve_player(&saved,target)).transpose()?;let holder=holder.as_deref().map(|holder|resolve_player(&saved,holder)).transpose()?;
+            let lines=incident::report(&saved.world,&saved.content,kind,doer,target,day,holder);
+            if lines.is_empty() {println!("nobody holds it");}
+            for line in lines {println!("{line}");} }
         Cmd::Rel { run,a,b } => { let saved=storage::load(&run)?; let a=resolve_player(&saved,&a)?;let b=resolve_player(&saved,&b)?;
             for (from,to) in [(a,b),(b,a)] {println!("{} -> {}",history::player_name(&saved.world,&saved.content,from),history::player_name(&saved.world,&saved.content,to));
-                if let Some(edge)=saved.world.players[from.index()].relations.iter().find(|r|r.to==to) { print_json(edge)?; } }
+                if let Some(edge)=saved.world.players[from.index()].relations.iter().find(|r|r.to==to) { print_json(edge)?; }
+                // The particular acts the one holds that the other did or had done to them.
+                for held in saved.world.players[from.index()].incidents.held().iter().filter(|held|held.doer==to||held.target==Some(to)) {println!("  holds {}",incident::line(&saved.world,&saved.content,held));} }
             for event in &saved.world.chronicle {if event.actors.contains(&a)&&event.actors.contains(&b) {println!("{}",history::render(&saved.world,&saved.content,event));}} }
         Cmd::Stories { run,storylet,actor,why_not,bindings,story,overlay,cards,cut } => { let mut saved=storage::load(&run)?; let actor=actor.as_deref().map(|a|resolve_player(&saved,a)).transpose()?;
             // Matches are derived, so a pattern is tried on a finished run by reading it again and simulating nothing.
@@ -627,10 +649,14 @@ fn execute(cmd:Cmd)->Result<()> {
                 }
             }
         }
-        Cmd::Why { run,event,deep,retell } => { let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
+        Cmd::Why { run,event,deep,roles,effects,limits,retell } => { let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;
             let event=saved.world.chronicle.iter().find(|e|e.id==EventId(event)).ok_or_else(||format!("unknown event {event}"))?;
-            for linked in history::causal_chain(&saved.world,event.id) {
-                println!("{}",history::render(&saved.world,&saved.content,linked));print_json(&linked.reasons)?;
+            let causes=history::Causes::new(&saved.world);
+            let back=causes.walk(event.id,history::Toward::Causes,limits);
+            for linked in &back.events {
+                println!("{}",history::render(&saved.world,&saved.content,linked));
+                if roles {for line in why_role_lines(&saved.world,&saved.content,&causes,linked) {println!("{line}");}}
+                print_json(&linked.reasons)?;
                 for reason in &linked.reasons {
                     if let a2_protocol::ReasonRef::Belief(fact)=&reason.reference {
                         for actor in &linked.actors {
@@ -639,6 +665,16 @@ fn execute(cmd:Cmd)->Result<()> {
                         }
                     }
                 }
+            }
+            println!("causes: {}",back.status());
+            if effects {
+                let on=causes.walk(event.id,history::Toward::Effects,limits);
+                // The event itself is told above; what came of it follows.
+                for linked in on.events.iter().filter(|linked|linked.id!=event.id) {
+                    println!("{}",history::render(&saved.world,&saved.content,linked));
+                    if roles {for line in why_role_lines(&saved.world,&saved.content,&causes,linked) {println!("{line}");}}
+                }
+                println!("effects: {}",on.status());
             }
             {
                 let (decisions,ties,notable)=(a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),a2_analysis::ties::Ties::new(&saved.world,&saved.content),a2_analysis::notability::Reckoning::new(&saved.world,&saved.content));
@@ -1073,6 +1109,13 @@ fn resolve_player(saved:&SavedRun,value:&str)->Result<PlayerId> {
     if let Ok(id)=value.parse::<u32>() {return saved.world.players.get(id as usize).map(|p|p.id).ok_or_else(||format!("unknown player {id}").into());}
     let ids:Vec<_>=saved.world.players.iter().filter(|p|saved.content.names[p.name.index()]==value).map(|p|p.id).collect();
     match ids.as_slice() {[id]=>Ok(*id),[]=>Err(format!("unknown player {value}").into()),_=>Err(format!("player name {value} is ambiguous; use an ID").into())}
+}
+/// One line for each direct cause of an event: its ID, why it is a cause, and the kind it was recorded as.
+fn why_role_lines(world:&a2_sim::World,content:&a2_content::Content,causes:&history::Causes<'_>,event:&a2_sim::state::ChronicleEvent)->Vec<String> {
+    causes.direct_edges(event).into_iter().map(|edge|{
+        let cause=&world.chronicle[causes.position_of(edge.cause).expect("a direct cause is recorded")];
+        format!("    because #{} ({}) [{}]",edge.cause.0,edge.role.name(),content.chronicle_kinds[cause.kind.index()].name)
+    }).collect()
 }
 fn print_bio(saved:&SavedRun,player:PlayerId,why:bool,biographies:&BiographyIndex) {
     let p=&saved.world.players[player.index()];
@@ -1992,6 +2035,34 @@ mod tests {
         assert_eq!(store_floors(&root,&saved.world).unwrap(),saved.meta.floors);assert_eq!(fs::read(storage::floor_path(&root,1)).unwrap(),before);
         fs::remove_dir_all(root).unwrap();
     }
+    #[test]
+    fn why_takes_how_far_to_walk_and_what_to_show_of_each_link() {
+        let Cmd::Why {event,deep,roles,effects,limits,..}=command(&["why","runs/s1","7"]) else {panic!("not why")};
+        assert_eq!((event,deep,roles,effects,limits),(7,false,false,false,history::WalkLimits::WHOLE),"with no limit the whole chain is walked");
+        let Cmd::Why {roles,effects,limits,..}=command(&["why","runs/s1","7","--roles","--effects","--max-hops","2","--max-nodes","5"]) else {panic!("not why")};
+        assert_eq!((roles,effects,limits),(true,true,history::WalkLimits {max_hops:2,max_nodes:5}));
+        assert!(error(&["why","runs/s1","7","--max-nodes","0"]).contains("at least 1"));
+        for flag in ["--roles","--effects"] {assert!(parsed(&["bio","runs/s1","0",flag]).is_err(),"{flag} is why's alone");}
+    }
+    #[test]
+    fn why_names_each_cause_of_an_event_with_the_role_of_the_link() {
+        let root=Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content");
+        let mut content=a2_cardinal::compile(&root).unwrap();content.population.count=1;
+        let mut world=World::new(&content,&a2_battle::BattlePack::default(),1);
+        let kind=|name:&str|content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap().id;
+        let recorded=|id:u32,name:&str,causes:&[u32]|a2_sim::state::ChronicleEvent {id:EventId(id),time:SimTime(id),kind:kind(name),actors:vec![PlayerId(0)],location:world.players[0].body.location,
+            reasons:causes.iter().map(|cause|a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(EventId(*cause)),weight:1000}).collect(),item:None,commitment:None,value:0,expedition:None,fact:None,second:None};
+        world.chronicle=vec![recorded(0,"conversation",&[]),recorded(1,"fact-learned",&[0]),recorded(2,"intention-change",&[1]),recorded(3,"lie",&[2,0])];
+        let causes=history::Causes::new(&world);
+        let lines=|id:usize|why_role_lines(&world,&content,&causes,&world.chronicle[id]);
+        assert_eq!(lines(0),Vec::<String>::new());
+        assert_eq!(lines(1),vec!["    because #0 (recorded) [conversation]"]);
+        assert_eq!(lines(2),vec!["    because #1 (learned) [fact-learned]"]);
+        assert_eq!(lines(3),vec!["    because #0 (recorded) [conversation]","    because #2 (plan) [intention-change]"]);
+        let short=causes.walk(EventId(3),history::Toward::Causes,history::WalkLimits {max_hops:1,max_nodes:usize::MAX});
+        assert_eq!((short.events.len(),format!("causes: {}",short.status())),(3,"causes: truncated at 3".to_owned()));
+        assert_eq!(format!("effects: {}",causes.walk(EventId(0),history::Toward::Effects,history::WalkLimits::WHOLE).status()),"effects: complete");
+    }
     #[test]fn seed_ranges_are_inclusive_and_invalid_ranges_fail(){assert_eq!(seeds("1..3").unwrap(),vec![1,2,3]);assert!(seeds("3..1").is_err());}
     #[test]fn paired_bootstrap_preserves_constant_effect(){assert_eq!(bootstrap(&[5,5,5,5],1),(5,5));assert_eq!(bootstrap(&[-3,-3],2),(-3,-3));}
     #[test]fn day_queries_use_calendar_midnight(){assert_eq!(parse_time("d1").unwrap(),SimTime(360));assert_eq!(parse_time("d0").unwrap(),SimTime::ZERO);}
@@ -2007,6 +2078,8 @@ mod tests {
         assert_eq!((seeds.as_str(),options.overlay,options.output,options.players,options.day_cap),("1..3",vec![PathBuf::from("a.kdl"),PathBuf::from("b.kdl")],Some(PathBuf::from("out")),Some(6),1));
         let Cmd::Batch {seeds,..}=command(&["batch"]) else {panic!("not batch")};
         assert_eq!(seeds,"1..3");
+        let Cmd::Incident {kind,doer,target,day,holder,..}=command(&["incident","runs/s1","stole","Kirito","--target","4","--day","12"]) else {panic!("not incident")};
+        assert_eq!((kind.as_str(),doer.as_str(),target.as_deref(),day,holder),("stole","Kirito",Some("4"),Some(12),None));
         assert!(!metrics_only);
         let Cmd::Batch {metrics_only,..}=command(&["batch","--metrics-only"]) else {panic!("not batch")};
         assert!(metrics_only);

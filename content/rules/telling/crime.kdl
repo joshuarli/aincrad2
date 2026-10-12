@@ -13,7 +13,7 @@ sentence "silence-broken" "{witness} broke the silence {briber} had bought about
 sentence "accused" "{accuser} accused {accused} at the Registry in {loc}, saying {what}." unsaid="weight" stakes=400 family="crime" frame="acted"
 // An accusation's weight is a score, told in the posting's consequence and not as a figure.
 sentence "posted" "The Registry posted {accused} at {loc}." unsaid="weight" family="crime" frame="settled"
-sentence "posting-fell" "{answerer}'s evidence overturned the posting against {accused} at {loc}." family="crime" frame="settled"
+sentence "posting-fell" "{answerer}'s evidence overturned the posting against {accused} at {loc}{?accusers, and showed {accusers} to have accused falsely}." family="crime" frame="settled"
 sentence "marked" "{person} was marked at {loc} with {mark}." family="crime" frame="settled"
 sentence "penance-done" "{person} completed their penance at {loc}." family="crime" frame="acted"
 sentence "bounty-posted" "{payer} deposited {amount} col for a bounty on {wanted} at {loc}." stakes=700 family="crime" frame="acted"

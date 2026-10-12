@@ -132,7 +132,7 @@ anyone's beliefs; consultation at the guild's address or any hall does, as the
 contributor's testimony (surer with a lit war room). Charted places and open routes can be
 pooled; consulting them neither charts the reader's map nor reveals a route the contributor
 lacked. The pool is bounded (`pool-capacity`): admission removes the least recently confirmed claim not in it, then the weakest, then by
-fact key, recording each removal.
+fact key, recording each removal. A capacity of zero is a guild without a pool: nothing is offered and nothing consulted (an experiment overlay sets it).
 
 ### 4.4 Who they are to each other
 

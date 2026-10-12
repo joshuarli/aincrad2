@@ -99,7 +99,7 @@ mod tests {
         let fact=FactRef {kind,a:0,b:2};actor.beliefs.push(BeliefStatus {retained_confidence:Permille::ONE,evidence:Default::default(),fact:fact.clone(),value:1,confidence:Permille::ONE,source:BeliefSource::Observed,learned:SimTime::ZERO,last_confirmed:SimTime::ZERO,hops:0});actor.beliefs.sort_by_key(|belief|(belief.fact.kind,belief.fact.a,belief.fact.b));
         let message=MessageId(0);actor.inbox.push(InboxMessage {id:message,from:PlayerId(2),time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::GuildBacking {challenger:PlayerId(2),bribe:0}),via:None,appeal:0});
         let held=subjective(&actor,&mut content);let mut chosen=vec![Act::Reply {message,accept:false}];acts(&Deliberation::new(&held,&content),&content,&mut chosen);
-        assert_eq!(chosen,vec![Act::Reply {message,accept:false},Act::Tell {to:PlayerId(1),facts:vec![Assertion {cite_source:true,fact,value:None}],via:None}]);
+        assert_eq!(chosen,vec![Act::Reply {message,accept:false},Act::Tell {to:PlayerId(1),facts:vec![Assertion {cite_source:true,fact,value:None}],incidents:Vec::new(),via:None}]);
     }
 }
 
@@ -127,7 +127,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
             .filter_map(|message|if let a2_protocol::MessageContent::Proposal(Proposal::GuildBacking {challenger,..})=message.content {Some(challenger)}else{None})
             .filter(|challenger|regard(view,leader)>regard(view,*challenger))
             .filter_map(|challenger|view.beliefs.of(&a2_protocol::FactRef {kind,a:group.group.0,b:challenger.0}).filter(|belief|belief.value>0&&belief.confidence.get()>=content.tuning.assumption_confidence)).min_by_key(|belief|belief.fact.b);
-        if let Some(plot)=plot {acts.push(Act::Tell {to:leader,facts:vec![a2_protocol::Assertion {cite_source:true,fact:plot.fact,value:None}],via:None});return;}
+        if let Some(plot)=plot {acts.push(Act::Tell {to:leader,facts:vec![a2_protocol::Assertion {cite_source:true,fact:plot.fact,value:None}],incidents:Vec::new(),via:None});return;}
     }
     if let Some(meeting)=guild.meeting.as_ref().filter(|meeting|now(view)<meeting.until) {
         let eligible=match guild.rule {GuildRule::Council=>guild.officers.iter().any(|officer|officer.person==view.me.id),GuildRule::Assembly=>guild.rank!=GuildRank::Recruit,_=>false};

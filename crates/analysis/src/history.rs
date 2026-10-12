@@ -1,6 +1,7 @@
 use a2_base::ids::{EventId, PlayerId};
 use a2_base::SimTime;
 use a2_content::Content;
+pub use a2_content::runtime::CauseRole;
 use a2_sim::state::ChronicleEvent;
 use a2_sim::World;
 
@@ -174,18 +175,45 @@ pub struct Causes<'a> {
     shape: std::sync::Arc<CauseShape>,
 }
 
+/// One direct cause of an event and why it is one.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct CauseEdge { pub cause: EventId, pub role: CauseRole }
+
+/// Which way a walk follows the cause relation from where it starts.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub enum Toward { Causes, Effects }
+
+/// How far a walk goes: links from where it starts, and events held with the start among them.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub struct WalkLimits { pub max_hops: usize, pub max_nodes: usize }
+impl WalkLimits {
+    /// Everything the relation reaches.
+    pub const WHOLE: Self = Self { max_hops: usize::MAX, max_nodes: usize::MAX };
+}
+
+/// What a bounded walk reached, in chronicle order, and whether that is all there was to reach.
+#[derive(Clone, Debug)]
+pub struct Walk<'a> { pub events: Vec<&'a ChronicleEvent>, pub complete: bool }
+impl Walk<'_> {
+    /// `complete`, or `truncated at N` for a walk that stopped at a limit holding N events.
+    pub fn status(&self) -> String { if self.complete { "complete".to_owned() } else { format!("truncated at {}", self.events.len()) } }
+}
+
 /// Where each event of a chronicle sits and which events carry each commitment. It borrows nothing, so
 /// whoever reads the same chronicle again can be handed it instead of reading the chronicle once more.
 pub struct CauseShape {
     positions: Vec<(EventId, usize)>,
     carrying: hashbrown::HashMap<a2_base::ids::CommitmentId, Vec<usize>>,
+    /// (cause position, effect position), ascending: the relation read forwards. Read from the whole chronicle the
+    /// first time an effect is asked for, and never by whoever asks only for causes.
+    effects: std::sync::OnceLock<Vec<(u32, u32)>>,
     /// Whether every event sits at the slot its ID names and the slots run in strictly rising (time, ID) order, as
     /// a recorded chronicle does. Then "earlier" is "at a lower slot" and an ID is its own position.
     in_order: bool,
 }
 impl CauseShape {
     pub fn of(world: &World) -> Self {
-        let mut shape = Self { positions: Vec::with_capacity(world.chronicle.len()), carrying: Default::default(), in_order: false };
+        let mut shape = Self { positions: Vec::with_capacity(world.chronicle.len()), carrying: Default::default(), effects: std::sync::OnceLock::new(), in_order: false };
         for (position, event) in world.chronicle.iter().enumerate() {
             shape.positions.push((event.id, position));
             if let Some(commitment) = event.commitment { shape.carrying.entry(commitment).or_default().push(position); }
@@ -257,6 +285,68 @@ impl<'a> Causes<'a> {
         }
         causes.sort_by_key(|position| { let prior = &self.world.chronicle[*position]; (prior.time, prior.id) });
         causes.dedup();
+    }
+
+    /// An event's direct causes with the role of each, in chronicle order. A cause the event names outright is read
+    /// by its kind even where a promise the event names also carries it.
+    pub fn direct_edges(&self, event: &ChronicleEvent) -> Vec<CauseEdge> {
+        use a2_protocol::ReasonRef;
+        let content = &self.world.content;
+        let named: Vec<EventId> = event.reasons.iter().filter_map(|reason| match reason.reference { ReasonRef::Event(id) => Some(id), _ => None }).collect();
+        self.direct(event).into_iter().map(|cause| {
+            let kind = self.world.chronicle[self.position_of(cause).expect("a direct cause is recorded")].kind;
+            CauseEdge { cause, role: content.cause_role(event.kind, kind, !named.contains(&cause)) }
+        }).collect()
+    }
+
+    /// The events an event is a direct cause of, in chronicle order.
+    pub fn effects(&self, event: EventId) -> Vec<EventId> {
+        let Some(position) = self.position_of(event).and_then(|position| u32::try_from(position).ok()) else { return Vec::new(); };
+        let table = self.shape.effects.get_or_init(|| {
+            let mut table = Vec::new();
+            let mut direct = Vec::new();
+            for (effect, recorded) in self.world.chronicle.iter().enumerate() {
+                self.direct_slots(recorded, &mut direct);
+                table.extend(direct.iter().map(|cause| (u32::try_from(*cause).expect("chronicle fits"), u32::try_from(effect).expect("chronicle fits"))));
+            }
+            table.sort_unstable();
+            table.dedup();
+            table
+        });
+        let from = table.partition_point(|(cause, _)| *cause < position);
+        let mut effects: Vec<&ChronicleEvent> = table[from..].iter().take_while(|(cause, _)| *cause == position).map(|(_, effect)| &self.world.chronicle[*effect as usize]).collect();
+        effects.sort_by_key(|effect| (effect.time, effect.id));
+        effects.into_iter().map(|effect| effect.id).collect()
+    }
+
+    /// An event and what the relation reaches from it within `limits`, in chronicle order, and whether that is all
+    /// of it. The walk goes a link at a time, so what the link limit leaves out is what is furthest from the start;
+    /// where one link reaches more events than there is room for, the earliest in the chronicle are kept, ties by
+    /// ID. It is not complete when a limit left out an event one more link or one more place would have held.
+    pub fn walk(&self, event: EventId, toward: Toward, limits: WalkLimits) -> Walk<'a> {
+        let Some(start) = self.position_of(event).map(|position| &self.world.chronicle[position]) else { return Walk { events: Vec::new(), complete: true }; };
+        let mut visited = hashbrown::HashSet::new();
+        visited.insert(start.id);
+        let (mut events, mut frontier, mut complete) = (vec![start], vec![start], true);
+        let mut hops = 0;
+        loop {
+            let mut reached: Vec<&'a ChronicleEvent> = Vec::new();
+            for from in &frontier {
+                let linked = match toward { Toward::Causes => self.direct(from), Toward::Effects => self.effects(from.id) };
+                reached.extend(linked.into_iter().filter(|id| visited.insert(*id)).map(|id| &self.world.chronicle[self.position_of(id).expect("a linked event is recorded")]));
+            }
+            if reached.is_empty() { break; }
+            // Something lies one link further than the walk may go.
+            if hops >= limits.max_hops { complete = false; break; }
+            reached.sort_by_key(|event| (event.time, event.id));
+            let room = limits.max_nodes.saturating_sub(events.len());
+            if reached.len() > room { complete = false; reached.truncate(room); }
+            events.extend(reached.iter().copied());
+            frontier = reached;
+            hops += 1;
+        }
+        events.sort_by_key(|event| (event.time, event.id));
+        Walk { events, complete }
     }
 
     /// An event and everything its causes lead back to, in chronicle order.
@@ -652,6 +742,78 @@ mod tests {
         assert_eq!(causes.direct(&world.chronicle[2]),[EventId(u32::MAX),EventId(7)]);
         assert_eq!(causes.chain(EventId(u32::MAX-1)).iter().map(|event|event.id).collect::<Vec<_>>(),[EventId(u32::MAX),EventId(7),EventId(u32::MAX-1)]);
         assert!(causes.chain(EventId(8)).is_empty());
+    }
+    #[test]
+    fn a_bounded_walk_says_whether_it_reached_everything() {
+        let content=Content::empty("walk");let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
+        // Ten events, each the cause of the next.
+        world.chronicle=(0..10).map(|id|event(id,id*10,0,id.checked_sub(1).map(EventId))).collect();
+        let causes=Causes::new(&world);
+        let ids=|walk:&Walk|walk.events.iter().map(|event|event.id.0).collect::<Vec<_>>();
+        let back=|max_hops,max_nodes|causes.walk(EventId(9),Toward::Causes,WalkLimits {max_hops,max_nodes});
+        let whole=causes.walk(EventId(9),Toward::Causes,WalkLimits::WHOLE);
+        assert_eq!((ids(&whole),whole.complete,whole.status()),((0..10).collect(),true,"complete".to_owned()));
+        assert_eq!(ids(&whole),causes.chain(EventId(9)).iter().map(|event|event.id.0).collect::<Vec<_>>(),"with no limit it is the whole closure");
+        // A chain longer than the links allowed is cut where it is furthest from the start, and says so.
+        let short=back(3,usize::MAX);assert_eq!((ids(&short),short.complete,short.status()),(vec![6,7,8,9],false,"truncated at 4".to_owned()));
+        // Nine links reach all ten; a limit that is exactly enough leaves nothing out.
+        assert!(back(9,usize::MAX).complete);assert!(!back(8,usize::MAX).complete);
+        let few=back(usize::MAX,5);assert_eq!((ids(&few),few.status()),(vec![5,6,7,8,9],"truncated at 5".to_owned()));
+        assert!(back(usize::MAX,10).complete);assert_eq!(back(usize::MAX,9).status(),"truncated at 9");
+        assert_eq!(back(0,usize::MAX).status(),"truncated at 1");
+        // The same relation read forwards.
+        assert_eq!(causes.effects(EventId(4)),vec![EventId(5)]);assert!(causes.effects(EventId(9)).is_empty());
+        let on=causes.walk(EventId(0),Toward::Effects,WalkLimits {max_hops:2,max_nodes:usize::MAX});assert_eq!((ids(&on),on.status()),(vec![0,1,2],"truncated at 3".to_owned()));
+        let all=causes.walk(EventId(7),Toward::Effects,WalkLimits::WHOLE);assert_eq!((ids(&all),all.complete),(vec![7,8,9],true));
+        assert!(causes.walk(EventId(9),Toward::Effects,WalkLimits {max_hops:0,max_nodes:1}).complete,"nothing lies beyond the last event");
+        let unknown=causes.walk(EventId(99),Toward::Causes,WalkLimits::WHOLE);assert!(unknown.events.is_empty()&&unknown.complete);
+    }
+    #[test]
+    fn a_link_that_reaches_more_than_there_is_room_for_keeps_the_earliest() {
+        let content=Content::empty("fan");let mut world=crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
+        // Three events at the same minute are each a cause of the fourth, and each of those has one effect more.
+        let mut last=event(3,20,0,None);last.reasons=(0..3).map(|id|Reason {reference:ReasonRef::Event(EventId(id)),weight:1}).collect();
+        world.chronicle=vec![event(0,10,0,None),event(1,10,0,None),event(2,10,0,None),last,event(4,30,0,Some(EventId(0)))];
+        let causes=Causes::new(&world);
+        let ids=|walk:&Walk|walk.events.iter().map(|event|event.id.0).collect::<Vec<_>>();
+        let room=causes.walk(EventId(3),Toward::Causes,WalkLimits {max_hops:usize::MAX,max_nodes:3});
+        assert_eq!((ids(&room),room.status()),(vec![0,1,3],"truncated at 3".to_owned()),"equal minutes go by ID");
+        assert_eq!(causes.effects(EventId(0)),vec![EventId(3),EventId(4)]);
+        let all=causes.walk(EventId(3),Toward::Causes,WalkLimits {max_hops:1,max_nodes:4});assert_eq!((ids(&all),all.complete),(vec![0,1,2,3],true));
+    }
+    #[test]
+    fn an_edge_is_a_plan_a_promise_a_learning_or_what_the_resolver_named() {
+        use a2_base::ids::CommitmentId;
+        let content=a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        let world=&mut crate::test_run::told_world(&content,&a2_battle::BattlePack::default(),1);
+        let kind=|name:&str|content.chronicle_kinds.iter().find(|kind|kind.name==name).unwrap_or_else(||panic!("no kind {name}")).id;
+        let promise=CommitmentId(0);
+        let recorded=|id:u32,name:&str,reasons:Vec<ReasonRef>,carries:bool|{let mut made=event(id,id,0,None);made.kind=kind(name);made.reasons=reasons.into_iter().map(|reference|Reason {reference,weight:1}).collect();made.commitment=carries.then_some(promise);made};
+        let cites=|ids:&[u32]|ids.iter().map(|id|ReasonRef::Event(EventId(*id))).collect::<Vec<_>>();
+        world.chronicle=vec![
+            recorded(0,"conversation",Vec::new(),false),
+            recorded(1,"fact-learned",cites(&[0]),false),
+            recorded(2,"goal-adopted",Vec::new(),false),
+            recorded(3,"intention-change",cites(&[2,1]),false),
+            // A proposal is its proposer's decision: it follows from their plan.
+            recorded(4,"commitment-proposed",cites(&[3]),true),
+            // Keeping the promise names the promise, and so every earlier event that carries it.
+            recorded(5,"commitment-kept",vec![ReasonRef::Commitment(promise)],true),
+            // A goal given up is nobody's planned act: the plan it cites is only what the resolver named.
+            recorded(6,"goal-abandoned",cites(&[3,2]),false),
+            // Named outright and also carried by the promise it names: read by its kind.
+            recorded(7,"commitment-broken",vec![ReasonRef::Commitment(promise),ReasonRef::Event(EventId(4))],true),
+        ];
+        let causes=Causes::new(world);
+        let edges=|id:usize|causes.direct_edges(&world.chronicle[id]).into_iter().map(|edge|(edge.cause.0,edge.role.name())).collect::<Vec<_>>();
+        assert_eq!(edges(0),Vec::new());
+        assert_eq!(edges(1),vec![(0,"recorded")]);
+        assert_eq!(edges(3),vec![(1,"learned"),(2,"recorded")]);
+        assert_eq!(edges(4),vec![(3,"plan")]);
+        assert_eq!(edges(5),vec![(4,"promise")]);
+        assert_eq!(edges(6),vec![(2,"recorded"),(3,"recorded")]);
+        assert_eq!(edges(7),vec![(4,"recorded"),(5,"promise")]);
+        assert_eq!(causes.direct_edges(&world.chronicle[7]).iter().map(|edge|edge.cause).collect::<Vec<_>>(),causes.direct(&world.chronicle[7]),"the roles are of the direct causes and of nothing else");
     }
     #[test]
     fn propagation_causes_keep_the_received_value_before_later_corrections() {

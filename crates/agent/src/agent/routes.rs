@@ -772,7 +772,7 @@ pub(super) fn location_selector(view: &Deliberation, content: &Content, name: Se
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::agent::fixtures::{runtime_step,review,decide,decide_with_evidence,trace,travel_minutes,subjective,pack,view,zone_belief,route_asked_alone,raid_planning_fixture};
+    use crate::agent::fixtures::{runtime_step,review,decide,decide_with_evidence,belief_uses,trace,travel_minutes,subjective,pack,view,zone_belief,route_asked_alone,raid_planning_fixture};
     use a2_content::*;
 
     // The fare-aware scan independently pins arrival order, dominance and exact
@@ -1357,6 +1357,13 @@ mod tests {
         let (turn, evidence) = decide_with_evidence(&actor, &content);
         assert_eq!(turn, decide(&actor, &content));
         assert_eq!(evidence, vec![DecisionBeliefUse { decision_maker: actor.me.id, fact: FactRef { kind: FactKindId(1), a: 1, b: 0 }, value: 4 }]);
+        // The same turn rests on the same belief whoever chose it: it is read from the view and the action alone.
+        assert_eq!(belief_uses(&actor, &content, &Turn { acts: Vec::new(), action: turn.action.clone() }), evidence);
+        // Without the plan the danger was weighed by nothing, and an action the plan does not take rests on none of it.
+        let mut planless = actor.clone();
+        planless.mind.intention = None;
+        assert!(belief_uses(&planless, &content, &turn).is_empty());
+        assert!(belief_uses(&actor, &content, &Turn { acts: Vec::new(), action: Action::Wait { minutes: 60 } }).is_empty());
         content.methods[0].considerations.clear();
         assert!(decide_with_evidence(&actor, &content).1.is_empty());
         content.methods[0].considerations.push(WeightedConsideration { consideration: ConsiderationId(2), gate: true });
@@ -1377,6 +1384,11 @@ mod tests {
         let (turn, evidence) = decide_with_evidence(&actor, &content);
         assert_eq!(turn.action, Action::Travel { to: LocationId(1) });
         assert_eq!(evidence, vec![DecisionBeliefUse { decision_maker: actor.me.id, fact: FactRef { kind: FactKindId(2), a: 0, b: 1 }, value: 5 }]);
+        // A way believed shorter than the one in sight is what a journey along it rests on, with or without a plan.
+        let journey = Turn { acts: Vec::new(), action: Action::Travel { to: LocationId(1) } };
+        let mut planless = actor.clone();
+        planless.mind.intention = None;
+        assert_eq!((belief_uses(&actor, &content, &journey), belief_uses(&planless, &content, &journey)), (evidence.clone(), evidence.clone()));
         actor.beliefs.iter_mut().find(|belief| belief.fact == evidence[0].fact).unwrap().value = 20;
         assert!(decide_with_evidence(&actor, &content).1.is_empty());
     }

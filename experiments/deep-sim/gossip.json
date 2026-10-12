@@ -1,0 +1,23 @@
+{
+  "output": "batches/deep-sim/p2-gossip",
+  "players": 200,
+  "floors": 3,
+  "day_cap": 180,
+  "seeds": [
+    1,
+    2,
+    42
+  ],
+  "jobs": 4,
+  "overlays": [
+    "experiments/exercise.kdl"
+  ],
+  "variants": [
+    {
+      "name": "no-gossip",
+      "overlays": [
+        "experiments/deep-sim/links/no-gossip.kdl"
+      ]
+    }
+  ]
+}

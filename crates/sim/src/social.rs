@@ -14,6 +14,9 @@ use crate::chance::Odds;
 use crate::state::*;
 use crate::World;
 
+/// How many of the beliefs an answer weighed about its asker it names the learning of.
+const REPLY_BELIEF_CAUSES:usize=3;
+
 /// The bounded references a person keeps to their promises and received messages.
 #[derive(Clone, PartialEq, Eq, Debug, Default, serde::Serialize, serde::Deserialize)]
 pub struct Standing {pub commitments:Vec<CommitmentId>,pub inbox:Vec<MessageId>}
@@ -76,6 +79,11 @@ impl World {
         let kind=self.content.facts.get(incoming.key.kind.index()).expect("belief kind exists");
         let (kind_id,floor,cap,player_argument)=(kind.id,kind.floor,kind.cap,kind.args.first()==Some(&FactType::Player));
         let tracked=kind.track&&(self.content.runtime.fact_name(kind.id)!=Some(FactName::LocationExists)||self.content.locations.get(incoming.key.a as usize).is_some_and(|l|l.hidden));
+        // What arrives is often a copy of its teller's belief, whose learning is not this one's. The
+        // delivery's own event is the first it was given; plain sight has none.
+        incoming.learned_event=causes.first().copied();
+        let delivered=incoming.value;
+        let mut first_learning_stands=false;
         if incoming.source==Source::Observed && incoming.evidence.known_origin.is_none() {
             incoming.evidence.known_origin=Some(a2_protocol::EvidenceId {actor:player,at:incoming.learned});
             incoming.evidence.observed_at=Some(incoming.learned);
@@ -114,6 +122,9 @@ impl World {
                 if incoming.source==old.source&&incoming.learned==old.learned {incoming.evidence.known_origin=old.evidence.known_origin;incoming.origin=old.origin;}
                 else {incoming.evidence.known_origin=evidence.known_origin;}
                 incoming.contested|=old.contested;
+                // Hearing or seeing again what is already held teaches nothing: the first learning stands.
+                first_learning_stands=old.learned_event.is_some();
+                incoming.learned_event=old.learned_event.or(incoming.learned_event);
             } else if incoming.source==Source::Observed {
                 if let Source::Told(teller)=old.source && teller!=player && old.hops==1 {
                     let location=self.players[player.index()].body.location;
@@ -212,14 +223,23 @@ impl World {
             crate::world::room_for_one(&mut self.propagation);
             self.propagation.push(PropagationRecord::new(self.time,player,incoming.key,incoming.value,incoming.confidence,incoming.source.clone(),incoming.hops));
             let causes=causes.iter().copied().map(|event|Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}).collect();
-            self.record_with_causes(Receipt::FactLearned {learner:player,what:incoming.key,value:incoming.value,hops:i32::from(incoming.hops)},self.players[player.index()].body.location,Some(Vec::new()),causes,None);
+            let event=self.record_with_causes(Receipt::FactLearned {learner:player,what:incoming.key,value:incoming.value,hops:i32::from(incoming.hops)},self.players[player.index()].body.location,Some(Vec::new()),causes,None);
+            // The recorded learning is where the value was taken in. Not when the value was held already and this
+            // only made it surer, nor when this delivery lost to what was held and the record is of a doubt: then
+            // the earlier learning stands.
+            let beliefs=&mut self.players[player.index()].beliefs;
+            if incoming.value==delivered && !first_learning_stands && let Ok(at)=beliefs.binary_search_by_key(&incoming.key,|b|b.key) {beliefs[at].learned_event=Some(event);}
         }
         // Relationship feedback learns an observed reputation and can correct another claim.
         // Commit this correction first so mutually sourced reputations cannot blame stale claims forever.
-        if let Some((teller,event,confidence))=misinformation {
-            self.relation_effect(player,teller,RelRuleName::MisinformedMe,event,None);
-            if let Some(edge)=self.players[player.index()].relations.iter_mut().find(|r|r.to==teller) {edge.reliability[0]=Signed::new(i32::from(edge.reliability[0])-mul_div(i64::from(confidence.get()),1,i64::from(self.content.tuning.misinformation_trust_divisor)) as i32).get();}
-        }
+        if let Some((teller,event,confidence))=misinformation {self.blame_misinformer(player,teller,event,confidence);}
+    }
+    /// What finding a first-hand teller wrong does to how `player` holds them: the memory of it, the act
+    /// held as theirs, and less reliance on their word, by how sure the false word had made them.
+    pub(crate) fn blame_misinformer(&mut self,player:PlayerId,teller:PlayerId,event:EventId,confidence:Permille) {
+        self.relation_effect(player,teller,RelRuleName::MisinformedMe,event,None);
+        self.witness_incidents(event,&[player]);
+        if let Some(edge)=self.players[player.index()].relations.iter_mut().find(|r|r.to==teller) {edge.reliability[0]=Signed::new(i32::from(edge.reliability[0])-mul_div(i64::from(confidence.get()),1,i64::from(self.content.tuning.misinformation_trust_divisor)) as i32).get();}
     }
 
     /// What is so of a fact in this minute, where the pack says how it is known. A reader
@@ -311,7 +331,7 @@ impl World {
             }
         }
         keys.sort();keys.dedup();
-        for key in keys {if let Some(value)=self.truth(&key){self.learn(player,Belief {origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}}
+        for key in keys {if let Some(value)=self.truth(&key){self.learn(player,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}}
         self.forget_neutral_tavern(player,location);
         self.forget_empty_dwellings(player,location);
         self.read_registry(player);
@@ -328,13 +348,32 @@ impl World {
     }
     pub(crate) fn admit_fabrication(&mut self,from:PlayerId,to:PlayerId,key:FactKey)->Result<(),Failure> {
         if !self.social_can_talk(from,to) {return Err(Failure::TargetUnavailable);}
-        let held=self.knowledge_of(to,&key).ok_or(Failure::InvalidParams)?;
-        if held.source!=Source::Told(from) {return Err(Failure::InvalidParams);}
+        // What is owned to is something the listener has from this speaker: a fact they were told, or, named by
+        // its deed, a particular act the speaker laid to someone.
+        let told_fact=self.knowledge_of(to,&key).is_some_and(|held|held.source==Source::Told(from));
+        let charged=(Some(key.kind)==self.content.runtime.fact(FactName::Deed)).then(||u16::try_from(key.b).ok().map(DeedKindId)).flatten().filter(|deed|deed.index()<self.content.deeds.len());
+        let told_act=charged.is_some_and(|deed|self.players[to.index()].incidents.held().iter().any(|held|held.doer.0==key.a&&held.source==a2_protocol::IncidentSource::Told {by:from}&&self.content.incidents[held.kind.index()].deed==Some(deed)&&held.evidence.known_origin.is_some_and(|origin|origin.actor==from)));
+        if !told_fact&&!told_act {return Err(Failure::InvalidParams);}
         let event=self.record(Receipt::FabricationAdmitted {speaker:from,listener:to,what:key},self.players[from.index()].body.location);
         // A delivered self-admission warrants a different judgment from mere inaccuracy.
         // The engine does not inspect hidden intent or assert this confession is true.
         self.relation_effect(to,from,RelRuleName::AdmittedFabrication,event,None);
+        // The listener no longer takes the speaker's word for those acts; they keep them as what they were once told.
+        if let Some(deed)=charged {self.withdraw_word_of(to,from,PlayerId(key.a),deed);}
         Ok(())
+    }
+    /// How sure `to` is of something `from` tells them at the teller's own `confidence`: what the teller can
+    /// call to mind of it, taken at the hearer's trust in the teller (or, of a stranger, at the name the hearer
+    /// holds for them, or at the pack's plain share), and lessened by one retelling. A fact and an incident
+    /// are reckoned alike.
+    pub(crate) fn told_confidence(&self,from:PlayerId,to:PlayerId,confidence:Permille)->Permille {
+        let trust=self.players[to.index()].relations.iter().find(|r|r.to==from).map(|r|i32::from(Signed::new(i32::from(r.trust.get())+i32::from(r.reliability[0])).get()));
+        let name=self.held_name(to,from);
+        let reputation=(name.weight>0).then_some(name.standing);
+        let factor=trust.or(reputation).map(|t|self.content.runtime.curve(CurveName::TrustFactor).map(|id|&self.content.curves[id.index()]).expect("trust curve exists").curve.eval(t)).unwrap_or(i32::from(self.content.tuning.confidence_tell));
+        let accessible=mul_div(i64::from(confidence.get()),i64::from(self.retrieval_share(from).get()),1000);
+        let trusted=mul_div(accessible,i64::from(factor),1000);
+        Permille::new(mul_div(trusted,i64::from(self.content.tuning.hop_decay),1000) as i32)
     }
     pub(crate) fn tell_fact_with_cause(&mut self,from:PlayerId,to:PlayerId,mut belief:Belief,cause:Option<EventId>) {
         if from==to {return;} // Repeating one’s own held claim creates no new delivery.
@@ -344,13 +383,7 @@ impl World {
         }
         belief.evidence.observed_remainder=0;
         belief.evidence.received=Some(a2_protocol::EvidenceId {actor:from,at:belief.learned});
-        let trust=self.players[to.index()].relations.iter().find(|r|r.to==from).map(|r|i32::from(Signed::new(i32::from(r.trust.get())+i32::from(r.reliability[0])).get()));
-        let name=self.held_name(to,from);
-        let reputation=(name.weight>0).then_some(name.standing);
-        let factor=trust.or(reputation).map(|t|self.content.runtime.curve(CurveName::TrustFactor).map(|id|&self.content.curves[id.index()]).expect("trust curve exists").curve.eval(t)).unwrap_or(i32::from(self.content.tuning.confidence_tell));
-        let accessible=mul_div(i64::from(belief.confidence.get()),i64::from(self.retrieval_share(from).get()),1000);
-        let trusted=mul_div(accessible,i64::from(factor),1000);
-        belief.confidence=Permille::new(mul_div(trusted,i64::from(self.content.tuning.hop_decay),1000) as i32);
+        belief.confidence=self.told_confidence(from,to,belief.confidence);
         if Some(belief.key.kind)==self.content.runtime.fact(FactName::Deed)&&belief.key.a==from.0 {belief.confidence=belief.confidence.min(Permille::new(i32::from(self.content.renown.brag_confidence)));}
         belief.source=Source::Told(from);belief.hops=belief.hops.saturating_add(1);belief.learned=self.time;
         self.learn_with_causes(to,belief,cause.as_slice());
@@ -406,12 +439,13 @@ impl World {
         edge.respect=Permille::new(i32::from(edge.respect.get())+i32::from(respect_delta));edge.last_contact=self.time.day();
         if retain_memory {
             let kind=memory_kind.unwrap_or_else(||panic!("missing memory kind for relationship rule {}",rule_id.0));
-            let magnitude=trust_delta.unsigned_abs().max(affinity_delta.unsigned_abs()).max(respect_delta.unsigned_abs()) as i16;
+            // Signed: the side of the delta with the largest absolute value, trust before affinity before respect on a tie. A negative value is a sour memory.
+            let magnitude=[trust_delta,affinity_delta,respect_delta].into_iter().reduce(|strongest,delta|if delta.unsigned_abs()>strongest.unsigned_abs() {delta}else{strongest}).expect("three deltas");
             if edge.memories.len()==4 {let weakest=edge.memories.iter().enumerate().filter(|(_,memory)|memory.commitment.is_none_or(|id|!matches!(self.standing.commitments[id.index()].phase,CPhase::Open))).min_by_key(|(_,m)|(m.magnitude.unsigned_abs(),m.day,m.event)).map(|(i,_)|i);let Some(weakest)=weakest else {return;};if edge.memories[weakest].magnitude.unsigned_abs()>magnitude.unsigned_abs(){return;}edge.memories.remove(weakest);}
             edge.memories.push(Memory {kind,event,day:self.time.day(),magnitude,commitment});
             let reputation=edge.trust.get();
             if let Some(kind)=self.content.runtime.fact(FactName::Reputation) {
-                self.learn(from,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:to.0,b:0},value:i32::from(reputation),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+                self.learn(from,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:to.0,b:0},value:i32::from(reputation),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
             }
         }
     }
@@ -524,7 +558,7 @@ impl World {
         let receipt=Receipt::CommitmentProposed {proposer:player,recipient:to,promise:id};
         let location=self.players[player.index()].body.location;
         // A challenge is not a scored choice, so the plan the challenger holds says nothing of it.
-        if matches!(self.standing.commitments[id.index()].proposal,Proposal::Duel {..}) {let evidence=self.challenge_evidence(player,to);self.record_with_evidence(receipt,location,evidence,None);}
+        if matches!(self.standing.commitments[id.index()].proposal,Proposal::Duel {..}) {let evidence=self.challenge_evidence(player,to);self.record_weighed(receipt,location,player,evidence,Vec::new());}
         else {self.record(receipt,location);}
         Ok(())
     }
@@ -590,13 +624,24 @@ impl World {
             if matches!(c.proposal,Proposal::Bribe {..}) {self.bribe_refused(c.id);}
             // A raid applicant owns the request even though the shared call belongs
             // to its organizer. Refusing that request leaves the call open.
-            let (mut reasons,refusal_causes)=refusal_evidence.expect("a refusal reads its evidence");reasons.extend(refusal_causes);
+            let (mut reasons,refusal_causes)=refusal_evidence.expect("a refusal reads its evidence");
+            // An answer names where it learned what it weighed of whoever asked: of the beliefs about them among its
+            // terms, the three that weighed most, ties to the lower fact. Three, because four memories of them and
+            // the answerer's own plan can stand beside them and a record keeps eight causes.
+            let refuser=&self.players[player.index()];
+            let mut weighed:Vec<(u32,FactKey)>=reasons.iter().filter_map(|reason|match &reason.reference {
+                a2_protocol::ReasonRef::Belief(fact) if fact.a==msg.from.0&&self.content.facts[fact.kind.index()].args.first()==Some(&FactType::Player)=>Some((reason.weight.unsigned_abs(),FactKey::from(fact))),
+                _=>None,
+            }).collect();
+            weighed.sort_by_key(|(weight,key)|(std::cmp::Reverse(*weight),*key));
+            let learned:Vec<Reason>=weighed.iter().take(REPLY_BELIEF_CAUSES).filter_map(|(_,key)|refuser.beliefs.binary_search_by_key(key,|belief|belief.key).ok().and_then(|at|refuser.beliefs[at].learned_event)).map(crate::receipt::event_reason).collect();
+            reasons.extend(refusal_causes);
             let ground=match c.proposal {Proposal::RaidSignup {boss}=>Some(self.content.bosses[boss.index()].location),Proposal::Escort {to,..}=>Some(to),Proposal::Meet {at,..}=>Some(at),_=>None};
-            let event=self.record_with_evidence(Receipt::CommitmentRefused {refuser:player,proposer:msg.from,promise:c.id,ground},self.players[player.index()].body.location,reasons,None);
+            let event=self.record_weighed(Receipt::CommitmentRefused {refuser:player,proposer:msg.from,promise:c.id,ground},self.players[player.index()].body.location,player,reasons,learned);
             self.relation_effect(msg.from,player,RelRuleName::RefusedMyProposal,event,Some(c.id));
             // Only these proposals ask the recipient to provide assistance.
             // Declining an invitation or negotiation breaks no accepted word.
-            if matches!(c.proposal,Proposal::Commission {..}|Proposal::Escort {..}) {self.witness_refusal(event,player);}
+            if matches!(c.proposal,Proposal::Commission {..}|Proposal::Escort {..}) {self.witness_incidents(event,&[msg.from]);self.witness_refusal(event,player);}
         }
         self.standing.messages[message.index()].read=true;self.players[player.index()].standing.inbox.retain(|id|*id!=message);
         Ok(())
@@ -623,7 +668,7 @@ impl World {
         self.schedule(window.start,EventKind::CommitmentWindowOpen {id});self.schedule(window.end,EventKind::CommitmentDeadline {id});
         for (name,value) in [(FactName::RaidMeeting,meeting_time),(FactName::RaidMeetingLocation,i32::from(at.0))] {
             let kind=self.content.runtime.fact(name).expect("raid fact kind exists");
-            self.learn(player,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(boss.0),b:player.0},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
+            self.learn(player,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:u32::from(boss.0),b:player.0},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});
         }
         self.record(Receipt::RaidAnnounced {organizer:player,promise:id},at);Ok(())
     }
@@ -637,6 +682,34 @@ impl World {
         if !matches!(self.standing.commitments[id.index()].proposal,Proposal::RaidSignup {..}) {for index in 0..self.standing.commitments[id.index()].obligations.len() {self.terminal_obligation(id,index,OStatus::Void);}}Ok(())
     }
 
+    /// What kept a person from a duty, read from truth the minute it was written off: in nerve
+    /// withdrawal, or hurt or spent past the thresholds at which the native agent puts rest before
+    /// any appointment. `Ok` is an absence with neither.
+    fn absence_state(&self,who:PlayerId)->Result<(),crate::instrumentation::Reason> {
+        let person=&self.players[who.index()];let day=self.time.day();
+        if person.nerve.course.collapse_until>day||person.nerve.course.wandering_until>day||self.withdrawn(person) {return Err(crate::instrumentation::Reason::NerveWithdrawn);}
+        let tuning=&self.content.tuning;
+        if mul_div(i64::from(person.body.hp),1000,i64::from(person.body.hp_max.max(1)))<=i64::from(tuning.emergency_hp)||person.body.fatigue>=tuning.emergency_fatigue {return Err(crate::instrumentation::Reason::Hurt);}
+        Ok(())
+    }
+
+    /// For a muster that failed for want of signatures, read from truth who else met the boss's level ask:
+    /// living, not signed to this call and in no raid. `roster-unsigned` sums them, `roster-unsigned-present`
+    /// those standing where the caller stands, and `roster-could-form` passes when the unsigned alone would
+    /// have filled the missing places. Nothing reads these counts back.
+    fn note_roster(&mut self,call:&Commitment,boss:BossId) {
+        use crate::instrumentation::{Stage,Reason as Diagnostic};
+        let def=&self.content.bosses[boss.index()];let (ask,size)=(def.raid_min_level,usize::from(def.raid_min_size));
+        let signed=|who:PlayerId|who==call.created_by||call.obligations.iter().any(|o|o.who==who);
+        let meets=|p:&Player|p.is_alive()&&u16::from(p.body.level)>=ask;
+        let signed_eligible=self.players.iter().filter(|p|signed(p.id)&&meets(p)).count();
+        let caller_at=self.players[call.created_by.index()].body.location;
+        let open:Vec<&Player>=self.players.iter().filter(|p|meets(p)&&!signed(p.id)&&p.raid.is_none()).collect();
+        self.tallies.note_amount(Stage::RosterUnsigned,Some(boss),Ok(()),open.len() as u64);
+        self.tallies.note_amount(Stage::RosterUnsignedPresent,Some(boss),Ok(()),open.iter().filter(|p|p.body.location==caller_at).count() as u64);
+        self.tallies.note(Stage::RosterCouldForm,Some(boss),if signed_eligible+open.len()>=size {Ok(())}else{Err(Diagnostic::TooFewSigned)});
+    }
+
     pub(crate) fn terminal_obligation(&mut self,id:CommitmentId,index:usize,status:OStatus) {
         if self.standing.commitments[id.index()].obligations[index].status!=OStatus::Pending {return;}
         assert!(status!=OStatus::Pending);
@@ -646,6 +719,11 @@ impl World {
         use crate::instrumentation::{Stage,Reason as Diagnostic};
         let outcome=match &status {OStatus::Met=>Ok(()),OStatus::Withdrawn=>Err(Diagnostic::Withdrawn),OStatus::Void=>Err(Diagnostic::Void),OStatus::Broken(BreakReason::InsufficientCol)=>Err(Diagnostic::InsufficientCol),OStatus::Broken(BreakReason::GoodsUnavailable)=>Err(Diagnostic::MissingItems),OStatus::Broken(_)=>Err(Diagnostic::Late),OStatus::Pending=>unreachable!()};
         self.tallies.note(Stage::CommitmentOutcome,boss,outcome);
+        // A broken duty is counted under its own reason, and an absence under the state its keeper was in.
+        if let OStatus::Broken(reason)=&status {
+            self.tallies.note(Stage::PromiseBroken,boss,Err(match reason {BreakReason::NoShow=>Diagnostic::NoShow,BreakReason::GoodsUnavailable=>Diagnostic::MissingItems,BreakReason::InsufficientCol=>Diagnostic::InsufficientCol,BreakReason::LeftEarly=>Diagnostic::LeftEarly}));
+            if *reason==BreakReason::NoShow {self.tallies.note(Stage::NoShowFitness,boss,self.absence_state(who));}
+        }
         let (name,rule)=match status {OStatus::Met=>(ChronicleName::CommitmentKept,Some(RelRuleName::CommitmentKept)),OStatus::Broken(BreakReason::InsufficientCol|BreakReason::GoodsUnavailable)=>(ChronicleName::CommitmentBroken,None),OStatus::Broken(_)=>(ChronicleName::CommitmentBroken,Some(RelRuleName::CommitmentBroken)),OStatus::Withdrawn=>(ChronicleName::CommitmentWithdrawn,Some(RelRuleName::WithdrewInAdvance)),OStatus::Void=>(ChronicleName::CommitmentVoid,None),OStatus::Pending=>unreachable!()};
         let mut others:Vec<PlayerId>=self.standing.commitments[id.index()].obligations.iter().map(|o|o.who).chain([self.standing.commitments[id.index()].created_by,self.standing.commitments[id.index()].recipient]).filter(|p|*p!=who).collect();others.sort();others.dedup();
         let participants=others.iter().copied().collect();
@@ -665,7 +743,7 @@ impl World {
             }
         }
         if rule.is_none()&&matches!(status,OStatus::Broken(_)) {let delta=self.content.runtime.rel_rule(RelRuleName::CommitmentBroken).map_or(0,|id|self.content.rel_rules[id.index()].trust);for &other in &others {if let Some(at)=self.ensure_relationship(other,who) {let tie=&mut self.players[other.index()].relations[at];tie.routine_broken=tie.routine_broken.saturating_add(1);tie.reliability[3]=Signed::new(i32::from(tie.reliability[3])+i32::from(delta)).get();}}}
-        if let Some(rule)=rule {for other in others {self.relation_effect(other,who,rule,event,Some(id));if matches!(status,OStatus::Broken(_)){self.apply_drift(other,DriftName::Betrayed);}}}
+        if let Some(rule)=rule {for other in others {self.relation_effect(other,who,rule,event,Some(id));self.witness_incidents(event,&[other]);if matches!(status,OStatus::Broken(_)){self.apply_drift(other,DriftName::Betrayed);}}}
         if self.standing.commitments[id.index()].obligations.iter().all(|o|o.status!=OStatus::Pending){self.standing.commitments[id.index()].phase=CPhase::Closed;}
     }
 
@@ -682,7 +760,7 @@ impl World {
         if let Proposal::Membership=c.proposal {self.accept_membership(id);return;}
         if let Proposal::Friend=c.proposal {
             for (a,b) in [(c.created_by,c.recipient),(c.recipient,c.created_by)] {
-                let evidence=self.companionship_evidence(a,b);let event=self.record_with_evidence(Receipt::FriendAdded {befriender:a,friend:b,promise:id},self.players[a.index()].body.location,evidence,None);
+                let evidence=self.companionship_evidence(a,b);let event=self.record_weighed(Receipt::FriendAdded {befriender:a,friend:b,promise:id},self.players[a.index()].body.location,a,evidence,Vec::new());
                 self.relation_effect(a,b,RelRuleName::Conversation,event,Some(id));
                 self.players[a.index()].relations.iter_mut().find(|r|r.to==b).expect("friendship edge").friend=true;
             }
@@ -1211,7 +1289,10 @@ impl World {
         }
         present.sort();present.dedup();
         if present.len()<usize::from(self.content.bosses[boss.index()].raid_min_size) {
-            self.tallies.note(Stage::BossMuster,Some(boss),Err(if c.obligations.len()<usize::from(self.content.bosses[boss.index()].raid_min_size) {Diagnostic::TooFewSigned}else{Diagnostic::TooFewPresent}));return;
+            let too_few_signed=c.obligations.len()<usize::from(self.content.bosses[boss.index()].raid_min_size);
+            self.tallies.note(Stage::BossMuster,Some(boss),Err(if too_few_signed {Diagnostic::TooFewSigned}else{Diagnostic::TooFewPresent}));
+            if too_few_signed {self.note_roster(&c,boss);}
+            return;
         }
         self.tallies.note(Stage::BossMuster,Some(boss),Ok(()));
         let leader=if present.contains(&c.created_by){c.created_by}else{self.respected_leader(&present)};
@@ -1219,9 +1300,15 @@ impl World {
         let mut prepared=Vec::new();
         // Sharing can reinforce or contest a donor's held belief. Preserve each
         // original sender with its frozen claim before modifying any listener.
-        let patterns:Vec<(PlayerId,Belief)>=present.iter().flat_map(|p|self.players[p.index()].beliefs.iter().filter(|b|self.content.runtime.fact_name(b.key.kind)==Some(FactName::BossPattern)&&b.key.a==u32::from(boss.0)).map(move |belief|(*p,belief.clone()))).collect();
+        let briefed=self.content.tuning.withhold_muster_briefing==0;
+        let patterns:Vec<(PlayerId,Belief)>=if briefed {present.iter().flat_map(|p|self.players[p.index()].beliefs.iter().filter(|b|self.content.runtime.fact_name(b.key.kind)==Some(FactName::BossPattern)&&b.key.a==u32::from(boss.0)).map(move |belief|(*p,belief.clone()))).collect()}else{Vec::new()};
+        // Every belief of a pattern goes to every other raider: one count for each telling, or one refusal when nobody held any.
+        if briefed {
+            if patterns.is_empty() {self.tallies.note(Stage::MusterBriefing,Some(boss),Err(Diagnostic::NoUsefulFact));}
+            else {self.tallies.note_amount(Stage::MusterBriefing,Some(boss),Ok(()),(patterns.len()*(present.len()-1)) as u64);}
+        }
         for listener in &present {for (sender,belief) in &patterns {if sender!=listener{self.tell_fact(*sender,*listener,belief.clone());}}}
-        for phase in 0..self.content.bosses[boss.index()].phases.len() {
+        for phase in 0..if briefed {self.content.bosses[boss.index()].phases.len()}else{0} {
             let best=present.iter().flat_map(|p|self.players[p.index()].beliefs.iter().filter(move |b|b.key.a==u32::from(boss.0)&&b.key.b==phase as u32+1).map(move |b|(*p,b))).filter(|(_,b)|self.content.runtime.fact_name(b.key.kind)==Some(FactName::BossPattern)).max_by_key(|(p,b)|(b.confidence,std::cmp::Reverse(*p)));
             if let Some((_,belief))=best {prepared.push((phase as u16+1,belief.value,belief.confidence));}
         }
@@ -1268,6 +1355,12 @@ impl World {
         facts
     }
 
+    /// The incidents a speaker may pass on at a tavern table: those they still take to be so, less any whose
+    /// deed they have been paid to keep quiet about.
+    pub(crate) fn gossip_incidents(&self,id:PlayerId)->Vec<a2_protocol::Incident> {
+        self.players[id.index()].incidents.held().iter().filter(|incident|incident.status!=a2_protocol::IncidentStatus::Withdrawn&&self.incident_deed_key(incident).is_none_or(|deed|self.can_tell_crime_fact(id,deed))).cloned().collect()
+    }
+
     // Jittered initiator order shares the same keyed draw contract as partner choice.
     // A zero authored span deliberately retains ascending-ID ties.
     fn gossip_order(&self,attendees:&[PlayerId])->Vec<usize> {
@@ -1279,18 +1372,22 @@ impl World {
     pub(crate) fn gossip(&mut self,location:LocationId,slot:u8) {
         let mut attendees:Vec<PlayerId>=self.players.iter().filter(|p|p.is_alive()&&p.body.location==location&&p.activity.as_ref().is_some_and(|a|a.ends==self.time&&matches!(a.action,Action::HangOut {slot:s} if s==slot))).map(|p|p.id).collect();
         attendees.sort_unstable();
-        let exchange_facts=self.content.tuning.gossip_facts>0;
+        let exchange_facts=self.content.tuning.gossip_facts>0&&self.content.tuning.withhold_gossip==0;
         self.slips(location,&attendees);
         self.sing(location,&attendees);
         self.sat_together(&attendees);
         self.tavern_evening(location,slot,&attendees);
+        // Incidents pass in talk only where talk passes anything and people keep any.
+        let exchange_incidents=self.content.tuning.gossip_incidents>0&&self.content.tuning.withhold_gossip==0&&self.content.tuning.incident_limit>0;
         let mut capacity:Vec<u8>=attendees.iter().map(|p|self.players[p.index()].policy.tavern_talk.min(4)).collect();
         let mut originals:Vec<Vec<Belief>>=attendees.iter().filter(|_|exchange_facts).map(|&p|self.gossip_knowledge(p)).collect();
+        // What each can say of particular acts is frozen with the rest, so nothing heard tonight is passed on tonight.
+        let mut acts:Vec<Vec<a2_protocol::Incident>>=attendees.iter().filter(|_|exchange_incidents).map(|&p|self.gossip_incidents(p)).collect();
         // Earlier conversations cannot rewrite the stakes or beliefs used by later pairs.
-        let contexts:Vec<_>=attendees.iter().filter(|_|exchange_facts).map(|&id|crate::topics::TopicContext::of_player(&self.players[id.index()],self.time)).collect();
+        let contexts:Vec<_>=attendees.iter().filter(|_|exchange_facts||exchange_incidents).map(|&id|crate::topics::TopicContext::of_player(&self.players[id.index()],self.time)).collect();
         // The frozen topics and stakes give each speaker one ordering. Delay its
         // scoring until they actually speak, after that pair's conversation receipt.
-        let mut ordered=vec![false;originals.len()];
+        let mut ordered=vec![false;originals.len()];let mut acts_ordered=vec![false;acts.len()];
         let jitter_span=u32::from(self.content.world_physics.gossip_partner_jitter_span);
         let mut pairs=BTreeSet::new();
         for a_index in self.gossip_order(&attendees) {let a=&attendees[a_index];
@@ -1317,6 +1414,21 @@ impl World {
                 for fact in originals[index].iter().filter(|f| {
                     !crate::life::larder::withheld(&self.content,&share,f)
                 }).take(usize::from(self.content.tuning.gossip_facts)).cloned().collect::<Vec<_>>() {self.tell_fact_with_cause(speaker,listener,fact,Some(event));}
+            }
+            // Acts are said after the facts have gone both ways, so that nothing about them can move what a fact is heard at.
+            for (speaker,listener) in [(a,b),(b,a)].into_iter().filter(|_|exchange_incidents) {
+                let index=attendees.binary_search(&speaker).expect("conversation speaker attended");
+                if !acts_ordered[index] {
+                    let scorer=crate::topics::TopicScorer::new(&self.content,&contexts[index]);
+                    acts[index].sort_by_cached_key(|incident|(std::cmp::Reverse(scorer.score_incident(incident)),incident.key()));
+                    acts_ordered[index]=true;
+                }
+                let share=self.players[speaker.index()].policy.share.clone();
+                // Someone who would keep a deed to themself keeps the act to themself.
+                let deeds=self.content.runtime.fact(FactName::Deed);
+                let kept_back=deeds.map_or(share==a2_protocol::ShareMode::Secretive,|kind|crate::life::larder::withheld_kind(&self.content,&share,kind));
+                if kept_back {continue;}
+                for incident in acts[index].iter().take(usize::from(self.content.tuning.gossip_incidents)).cloned().collect::<Vec<_>>() {self.tell_incident(speaker,listener,incident,None,Some(event));}
             }
             self.relation_effect(a,b,RelRuleName::Conversation,event,None);self.relation_effect(b,a,RelRuleName::Conversation,event,None);
             self.met_on_neutral_ground(location,a,b);
@@ -1426,7 +1538,7 @@ mod tests {
         for (caller,start) in [(PlayerId(0),60),(PlayerId(1),120)] {
             world.announce_raid(caller,boss,LocationId(0),Window {start:SimTime(start),end:SimTime(start+30)}).unwrap();
             let facts=world.players[caller.index()].beliefs.iter().filter(|belief|matches!(belief.key.kind,FactKindId(2)|FactKindId(3))).map(|belief|a2_protocol::Assertion {cite_source:true,fact:belief.key.into(),value:None}).collect();
-            let report=world.apply(caller,a2_protocol::Turn {acts:vec![a2_protocol::Act::Tell {to:listener,facts,via:None}],action:Action::Wait {minutes:1}});assert!(report.act_failures.is_empty());
+            let report=world.apply(caller,a2_protocol::Turn {acts:vec![a2_protocol::Act::Tell {to:listener,facts,incidents:Vec::new(),via:None}],action:Action::Wait {minutes:1}});assert!(report.act_failures.is_empty());
         }
         let calls:Vec<_>=world.players[listener.index()].beliefs.iter().filter(|belief|matches!(belief.key.kind,FactKindId(2)|FactKindId(3))).collect();
         assert_eq!(calls.len(),4,"the listener retains both complete calls");
@@ -1473,12 +1585,12 @@ mod tests {
         world.time=SimTime(1);
         for (kind,value) in [(FactKindId(2),60),(FactKindId(3),0)] {
             std::sync::Arc::make_mut(&mut world.content).facts[kind.index()].floor=100;
-            world.learn(listener,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:0,b:caller.0},value,confidence:Permille::new(900),source:Source::Told(caller),hops:1,learned:SimTime(1),contested:false});
+            world.learn(listener,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:0,b:caller.0},value,confidence:Permille::new(900),source:Source::Told(caller),hops:1,learned:SimTime(1),contested:false});
         }
         let previous=world.players[listener.index()].beliefs.clone();let propagated=world.propagation.len();let events=world.chronicle.len();
         world.time=SimTime(100);
         for (kind,value) in [(FactKindId(2),160),(FactKindId(3),1)] {
-            world.tell_fact(caller,listener,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:0,b:caller.0},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
+            world.tell_fact(caller,listener,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:0,b:caller.0},value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
         }
         assert_eq!(world.players[listener.index()].beliefs,previous);assert_eq!(world.propagation.len(),propagated);assert_eq!(world.chronicle.len(),events);
     }
@@ -1496,13 +1608,13 @@ mod tests {
                 (Source::Told(PlayerId(0)),1,Source::Told(PlayerId(0)),1,0,1),
             ] {
                 let mut world=fixture();let listener=PlayerId(2);let key=FactKey {kind,a:0,b:owner};world.time=SimTime(20);
-                world.learn(listener,Belief {origin:None,evidence:Default::default(),key,value:0,confidence:Permille::new(900),source:old_source,hops:old_hops,learned:SimTime(10),contested:false});
-                world.learn(listener,Belief {origin:None,evidence:Default::default(),key,value:1,confidence:Permille::new(300),source,hops,learned:SimTime(learned),contested:false});
+                world.learn(listener,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:0,confidence:Permille::new(900),source:old_source,hops:old_hops,learned:SimTime(10),contested:false});
+                world.learn(listener,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:1,confidence:Permille::new(300),source,hops,learned:SimTime(learned),contested:false});
                 let held=world.knowledge_of(listener,&key).unwrap();assert_eq!(held.value,0);assert_eq!(held.confidence,Permille::new(750));assert!(held.contested);
             }
             let mut world=fixture();let listener=PlayerId(2);let key=FactKey {kind,a:0,b:0};world.time=SimTime(20);
-            world.learn(listener,Belief {origin:None,evidence:Default::default(),key,value:0,confidence:Permille::new(900),source:Source::Observed,hops:0,learned:SimTime(10),contested:false});
-            world.learn(listener,Belief {origin:None,evidence:Default::default(),key,value:1,confidence:Permille::new(300),source:Source::Told(PlayerId(0)),hops:1,learned:world.time,contested:false});
+            world.learn(listener,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:0,confidence:Permille::new(900),source:Source::Observed,hops:0,learned:SimTime(10),contested:false});
+            world.learn(listener,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:1,confidence:Permille::new(300),source:Source::Told(PlayerId(0)),hops:1,learned:world.time,contested:false});
             let held=world.knowledge_of(listener,&key).unwrap();assert_eq!(held.value,1);assert_eq!(held.confidence,Permille::new(300));assert_eq!(held.source,Source::Told(PlayerId(0)));assert!(!held.contested);
         }
     }
@@ -1515,7 +1627,7 @@ mod tests {
         let report=world.apply(caller,a2_protocol::Turn {acts:vec![
             a2_protocol::Act::Withdraw {commitment:CommitmentId(0)},
             a2_protocol::Act::AnnounceRaid {boss:BossId(0),at:LocationId(0),window:Window {start:SimTime(120),end:SimTime(150)}},
-            a2_protocol::Act::Tell {to:listener,facts:vec![a2_protocol::Assertion {cite_source:true,fact:key.into(),value:None}],via:None}],action:Action::Wait {minutes:1}});
+            a2_protocol::Act::Tell {to:listener,facts:vec![a2_protocol::Assertion {cite_source:true,fact:key.into(),value:None}],incidents:Vec::new(),via:None}],action:Action::Wait {minutes:1}});
         assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
         let held=world.knowledge_of(listener,&key).unwrap();assert_eq!(held.value,120);assert_eq!(held.confidence,Permille::new(540));assert_eq!(held.learned,SimTime::ZERO);
     }
@@ -1524,8 +1636,8 @@ mod tests {
     fn observed_raid_notice_contradictions_still_blame_the_previous_direct_teller() {
         for kind in [FactKindId(2),FactKindId(3)] {
             let mut world=fixture();let listener=PlayerId(2);let caller=PlayerId(0);let key=FactKey {kind,a:0,b:caller.0};
-            world.learn(listener,Belief {origin:None,evidence:Default::default(),key,value:0,confidence:Permille::new(800),source:Source::Told(caller),hops:1,learned:SimTime::ZERO,contested:false});
-            world.time=SimTime(1);world.learn(listener,Belief {origin:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
+            world.learn(listener,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:0,confidence:Permille::new(800),source:Source::Told(caller),hops:1,learned:SimTime::ZERO,contested:false});
+            world.time=SimTime(1);world.learn(listener,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});
             let held=world.knowledge_of(listener,&key).unwrap();assert_eq!(held.value,1);assert_eq!(held.confidence,Permille::ONE);assert_eq!(held.source,Source::Observed);assert!(held.contested);
             assert_eq!(world.players[listener.index()].relations.iter().find(|edge|edge.to==caller).unwrap().reliability[0],-160);
             assert_eq!(world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="misinformed").count(),1);
@@ -1539,7 +1651,7 @@ mod tests {
         assert!(world.knowledge_of(caller,&meeting).is_none());
         let report=world.apply(caller,a2_protocol::Turn {acts:vec![
             a2_protocol::Act::AnnounceRaid {boss,at:LocationId(0),window:Window {start:SimTime(60),end:SimTime(90)}},
-            a2_protocol::Act::Tell {to:recruit,facts:vec![a2_protocol::Assertion {cite_source:true,fact:meeting.into(),value:None},a2_protocol::Assertion {cite_source:true,fact:organizer.into(),value:None}],via:None}],
+            a2_protocol::Act::Tell {to:recruit,facts:vec![a2_protocol::Assertion {cite_source:true,fact:meeting.into(),value:None},a2_protocol::Assertion {cite_source:true,fact:organizer.into(),value:None}],incidents:Vec::new(),via:None}],
             action:Action::Wait {minutes:30}});
         assert!(report.act_failures.is_empty());assert!(report.action_failure.is_none());
         for (key,value) in [(meeting,60),(organizer,0)] {let held=world.knowledge_of(recruit,&key).expect("the recruit hears the newly established call");assert_eq!(held.value,value);assert_eq!(held.source,Source::Told(caller));}
@@ -1581,7 +1693,7 @@ mod tests {
         world.announce_raid(caller,boss,LocationId(0),Window {start:SimTime(160),end:SimTime(190)}).unwrap();
         assert_eq!(world.propose(applicant,caller,Proposal::RaidSignup {boss},None),Ok(()));
     }
-    fn belief(value:i32,confidence:i32,source:Source)->Belief {Belief {origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(0),a:0,b:0},value,confidence:Permille::new(confidence),source,hops:1,learned:SimTime::ZERO,contested:false}}
+    fn belief(value:i32,confidence:i32,source:Source)->Belief {Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(0),a:0,b:0},value,confidence:Permille::new(confidence),source,hops:1,learned:SimTime::ZERO,contested:false}}
     fn window()->Window {Window {start:SimTime(10),end:SimTime(100)}}
     fn reply_latest(w:&mut World,to:PlayerId) {let msg=*w.players[to.index()].standing.inbox.last().unwrap();w.reply(to,msg,true).unwrap();}
 
@@ -1607,7 +1719,7 @@ mod tests {
         for person in &mut world.players {person.body.location=at;person.activity=None;person.beliefs.clear();person.sheet.traits.clear();person.nerve.stress=0;}
         let deed=world.content.deeds.iter().find(|deed|deed.name=="boss-last-attack").unwrap().id;
         let key=FactKey {kind:world.content.runtime.fact(FactName::Deed).unwrap(),a:1,b:u32::from(deed.0)};
-        world.learn(PlayerId(0),Belief {origin:None,evidence:Default::default(),key,value:2,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});world.sync_fame_fixture();
+        world.learn(PlayerId(0),Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:2,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});world.sync_fame_fixture();
         assert!(world.fame(PlayerId(1))>=world.content.renown.cost_threshold);
         let window=Window {start:world.time.plus_minutes(1),end:world.time.plus_minutes(60)};(world,at,window,key)
     }
@@ -1652,7 +1764,7 @@ mod tests {
         let events=w.chronicle.len();let propagated=w.propagation.len();
         let incoming=belief(9,500,Source::Told(PlayerId(1)));
         w.learn_with_causes(PlayerId(0),incoming.clone(),&[second,first,second]);
-        assert_eq!(w.players[0].beliefs,vec![incoming]);assert_eq!(w.propagation.len(),propagated+1);assert_eq!(w.chronicle.len(),events+1);
+        assert_eq!(w.players[0].beliefs,vec![Belief {learned_event:Some(w.chronicle.last().unwrap().id),..incoming}]);assert_eq!(w.propagation.len(),propagated+1);assert_eq!(w.chronicle.len(),events+1);
         let learned=w.chronicle.last().unwrap();
         assert_eq!(w.content.chronicle_kinds[learned.kind.index()].name,"fact-learned");
         assert_eq!(learned.fact,Some(FactKey {kind:FactKindId(0),a:0,b:0}));assert_eq!(learned.value,9);
@@ -1672,6 +1784,37 @@ mod tests {
         w.time=SimTime(61);let mut observed=belief(1,1000,Source::Observed);observed.learned=w.time;
         w.learn_with_causes(PlayerId(0),observed,&[cause]);
         assert_eq!(w.players[0].beliefs[0].learned,w.time);assert_eq!(w.chronicle.len(),events);assert_eq!(w.propagation.len(),propagated);
+    }
+    #[test]
+    fn a_belief_remembers_the_event_that_taught_it() {
+        let mut w=fixture();w.players[0].beliefs.clear();
+        let talk=|w:&mut World,partner|w.record(Receipt::Conversation {speaker:PlayerId(0),partner:PlayerId(partner)},LocationId(0));
+        let (first,second)=(talk(&mut w,1),talk(&mut w,2));
+        let held=|w:&World,a:u32|w.players[0].beliefs.iter().find(|held|held.key.a==a).unwrap().learned_event;
+        let at=|a:u32,value,confidence,source|{let mut told=belief(value,confidence,source);told.key.a=a;told};
+        // A kind the chronicle follows names its recorded learning, which in turn names the telling.
+        w.learn_with_causes(PlayerId(0),at(0,9,500,Source::Told(PlayerId(1))),&[second,first]);
+        let learned=w.chronicle.last().unwrap().id;
+        assert_eq!(w.content.chronicle_kinds[w.chronicle[learned.index()].kind.index()].name,"fact-learned");assert_eq!(held(&w,0),Some(learned));
+        assert_eq!(World::restore(&w.content,&w.battle,&w.snapshot()).unwrap().players[0].beliefs,w.players[0].beliefs,"a saved world keeps it");
+        // The same value from someone else makes it surer and is recorded, and the first learning stands.
+        w.learn_with_causes(PlayerId(0),at(0,9,500,Source::Told(PlayerId(2))),&[first]);
+        let surer=w.chronicle.last().unwrap().id;
+        assert!(surer>learned);assert_eq!((w.players[0].beliefs[0].confidence.get(),held(&w,0)),(750,Some(learned)));
+        // A delivery that loses to what is held is recorded as a doubt and leaves the learning where it was.
+        w.learn_with_causes(PlayerId(0),at(0,4,100,Source::Told(PlayerId(2))),&[second]);
+        assert!(w.chronicle.last().unwrap().id>surer);assert!(w.players[0].beliefs[0].contested);assert_eq!(held(&w,0),Some(learned));
+        // A kind it does not follow names the first event the delivery was given, whatever came with the copy.
+        std::sync::Arc::make_mut(&mut w.content).facts[0].track=false;let events=w.chronicle.len();
+        let mut copied=at(1,9,500,Source::Told(PlayerId(1)));copied.learned_event=Some(learned);
+        w.learn_with_causes(PlayerId(0),copied.clone(),&[second,first]);assert_eq!(held(&w,1),Some(second));
+        w.learn_with_causes(PlayerId(0),Belief {key:FactKey {a:2,..copied.key},..copied},&[]);assert_eq!(held(&w,2),None,"plain delivery names no event");
+        // The same value heard again teaches nothing; another value that wins is a new learning, and one that loses is none.
+        w.learn_with_causes(PlayerId(0),at(1,9,500,Source::Told(PlayerId(2))),&[first]);assert_eq!(held(&w,1),Some(second));
+        w.learn_with_causes(PlayerId(0),at(1,3,100,Source::Told(PlayerId(2))),&[first]);assert_eq!((w.players[0].beliefs[1].value,held(&w,1)),(9,Some(second)));
+        w.learn_with_causes(PlayerId(0),at(1,3,1000,Source::Told(PlayerId(2))),&[first]);assert_eq!((w.players[0].beliefs[1].value,held(&w,1)),(3,Some(first)));
+        assert_eq!(w.chronicle.len(),events,"an unfollowed kind records nothing");
+        w.learn(PlayerId(0),at(1,5,1000,Source::Observed));assert_eq!((w.players[0].beliefs[1].value,held(&w,1)),(5,None),"what is seen for oneself names no event");
     }
     #[test]
     fn discarded_or_map_answered_learning_emits_no_receipt_or_propagation() {
@@ -1759,14 +1902,14 @@ mod tests {
     fn kind_eviction_preserves_surrounding_kinds_pins_and_friends_after_multiple_removals() {
         for confidence in [50,300] {
             let mut w=fixture();std::sync::Arc::make_mut(&mut w.content).facts[1].cap=3;
-            let known=|kind,a,b,confidence|Belief {origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(kind),a,b},value:1,confidence:Permille::new(confidence),source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false};
+            let known=|kind,a,b,confidence|Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(kind),a,b},value:1,confidence:Permille::new(confidence),source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false};
             let before=known(0,0,0,1);let after=known(2,0,0,1);
             w.players[0].beliefs=vec![before.clone(),known(1,0,0,1),known(1,0,1,100),known(1,1,0,1),known(1,2,0,100),known(1,2,1,200),after.clone()];
             w.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
             w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:[a2_protocol::AssumptionStatus {fact:FactKey {kind:FactKindId(1),a:0,b:0}.into(),value:1,confidence_min:Permille::ZERO}].into(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()}).into();
             let mut incoming=known(1,2,2,confidence);incoming.origin=Some(a2_protocol::EvidenceId {actor:PlayerId(0),at:incoming.learned});incoming.evidence.known_origin=incoming.origin;incoming.evidence.observed_at=Some(incoming.learned);
             w.learn(PlayerId(0),incoming.clone());
-            assert_eq!(w.players[0].beliefs,vec![before,known(1,0,0,1),known(1,1,0,1),if confidence==50{known(1,2,1,200)}else{incoming},after]);
+            assert_eq!(w.players[0].beliefs,vec![before,known(1,0,0,1),known(1,1,0,1),if confidence==50{known(1,2,1,200)}else{Belief {learned_event:w.chronicle.last().map(|event|event.id),..incoming}},after]);
         }
     }
     #[test]
@@ -1798,7 +1941,9 @@ mod tests {
             if let Some(friend)=friend {w.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:friend,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});}
             let mut assumptions=Vec::new();for (pinned,key) in [(pin_incoming,incoming.key),(pin_held,FactKey {kind:FactKindId(1),a:0,b:0})] {if pinned {assumptions.push(a2_protocol::AssumptionStatus {fact:key.into(),value:1,confidence_min:Permille::ZERO});}}
             if !assumptions.is_empty(){w.players[0].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:assumptions.into_iter().collect(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()}).into();}
-            incoming.origin=Some(a2_protocol::EvidenceId {actor:PlayerId(0),at:incoming.learned});incoming.evidence.known_origin=incoming.origin;incoming.evidence.observed_at=Some(incoming.learned);let expected=reference(&w,&incoming);let learned=usize::from(expected.iter().any(|b|b.key==incoming.key));let propagation=w.propagation.len();let events=w.chronicle.len();
+            incoming.origin=Some(a2_protocol::EvidenceId {actor:PlayerId(0),at:incoming.learned});incoming.evidence.known_origin=incoming.origin;incoming.evidence.observed_at=Some(incoming.learned);let mut expected=reference(&w,&incoming);let learned=usize::from(expected.iter().any(|b|b.key==incoming.key));let propagation=w.propagation.len();let events=w.chronicle.len();
+            // A kept fact of a followed kind names the learning this delivery records.
+            for kept in expected.iter_mut().filter(|b|b.key==incoming.key) {kept.learned_event=Some(EventId(u32::try_from(events).unwrap()));}
             w.learn(PlayerId(0),incoming);assert_eq!(w.players[0].beliefs,expected);assert_eq!(w.players[0].beliefs.capacity(),4);assert_eq!(w.propagation.len(),propagation+learned);assert_eq!(w.chronicle.len(),events+learned);
         }
     }
@@ -1863,6 +2008,24 @@ mod tests {
         assert_eq!(w.raids[0].members,vec![PlayerId(0),PlayerId(1)]);assert_eq!(w.players[2].raid,None);assert_eq!(w.standing.commitments[0].obligations[2].status,OStatus::Broken(BreakReason::NoShow));assert_eq!(w.standing.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
     }
     #[test]
+    fn an_absent_signer_is_counted_by_reason_and_by_the_state_they_were_in() {
+        use crate::instrumentation::{Stage,Reason as R};
+        // Hurt past the emergency line, spent in nerve, and absent for no reason the world can read.
+        for (case,hp,withdrawn) in [(0,20,false),(1,100,false),(2,20,true)] {
+            let mut w=fixture();{let c=std::sync::Arc::make_mut(&mut w.content);c.tuning.emergency_hp=300;c.tuning.emergency_fatigue=850;}
+            w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();
+            for p in [PlayerId(1),PlayerId(2)] {w.propose(p,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}
+            w.players[2].body.location=LocationId(1);w.players[2].body.hp_max=100;w.players[2].body.hp=hp;
+            if withdrawn {w.players[2].nerve.course.collapse_until=w.time.day()+1;}
+            w.time=SimTime(40);w.open_commitment(CommitmentId(0));
+            let broken=w.tallies.boss(BossId(0),Stage::PromiseBroken);assert_eq!((broken.attempts,broken.refused(R::NoShow)),(1,1));
+            let fitness=w.tallies.boss(BossId(0),Stage::NoShowFitness);
+            assert_eq!((fitness.attempts,fitness.passed,fitness.refused(R::Hurt),fitness.refused(R::NerveWithdrawn)),match case {0=>(1,0,1,0),1=>(1,1,0,0),_=>(1,0,0,1)});
+            // Nobody held a boss pattern, so the muster had nothing to tell.
+            assert_eq!(w.tallies.boss(BossId(0),Stage::MusterBriefing).refused(R::NoUsefulFact),1);
+        }
+    }
+    #[test]
     fn a_new_muster_lets_a_goal_less_leader_review_authored_purposes_before_travel() {
         let mut w=native_fixture();
         let c=std::sync::Arc::make_mut(&mut w.content);
@@ -1894,14 +2057,19 @@ mod tests {
         for raw in 0..2 {std::sync::Arc::make_mut(&mut w.content).patterns.push(PatternDef {id:PatternId(raw),name:format!("Pattern {raw}")});}
         std::sync::Arc::make_mut(&mut w.content).bosses[0].phases.push(BossPhaseDef {below_hp:Permille::ONE,pattern:PatternId(0),hp:10});
         let key=FactKey {kind,a:0,b:1};
-        let original=Belief {origin:None,evidence:Default::default(),key,value:0,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false};
-        let conflicting=Belief {origin:None,evidence:Default::default(),key,value:1,confidence:Permille::new(800),source:Source::Observed,..original.clone()};
+        let original=Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:0,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false};
+        let conflicting=Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:1,confidence:Permille::new(800),source:Source::Observed,..original.clone()};
         w.learn(PlayerId(0),original.clone());w.learn(PlayerId(1),conflicting.clone());
         w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();
         for player in [PlayerId(1),PlayerId(2)] {w.propose(player,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}
         w.time=SimTime(40);let mut repeated=w.clone();
+        // Withheld, nothing is told and no plan is frozen.
+        let mut withheld=w.clone();std::sync::Arc::make_mut(&mut withheld.content).tuning.withhold_muster_briefing=1;withheld.open_commitment(CommitmentId(0));
+        assert!(withheld.raids[0].prepared.is_empty()&&withheld.players[2].beliefs.iter().all(|belief|belief.key!=key)&&withheld.tallies.boss(BossId(0),crate::instrumentation::Stage::MusterBriefing).attempts==0);
         w.open_commitment(CommitmentId(0));repeated.open_commitment(CommitmentId(0));
         assert_eq!(w.hash(),repeated.hash());assert_eq!(w.raids[0].members,vec![PlayerId(0),PlayerId(1),PlayerId(2)]);
+        // Two raiders each held a claim and told it to the two others.
+        assert_eq!(w.tallies.boss(BossId(0),crate::instrumentation::Stage::MusterBriefing).passed,4);
         let held=|player:usize|w.players[player].beliefs.iter().find(|belief|belief.key==key).unwrap();
         assert!(held(0).contested);assert_ne!(held(0),&original);assert_ne!(held(1),&conflicting);
         assert_eq!(held(2).value,0);assert_eq!(held(2).source,Source::Told(PlayerId(0)));assert!(held(2).contested);
@@ -1994,8 +2162,8 @@ mod tests {
                     player.policy.share=match player.id.0%3 {0=>ShareMode::Open,1=>ShareMode::Guarded,_=>ShareMode::Secretive};
                     player.relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId((player.id.0+2)%12),familiarity:Permille::new(300+player.id.0 as i32*10),trust:Signed::new(player.id.0 as i32*20),affinity:Signed::new(player.id.0 as i32*5),respect:Permille::ZERO,friend:player.id.0%2==0,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
                     if player.id.0%3!=1 {player.activity=Some(Activity {id:EpisodeId(player.id.0),action:Action::HangOut {slot:0},started:SimTime::ZERO,ends:SimTime(60),attribution:Default::default(),expedition:None});}
-                    player.beliefs.push(Belief {origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(0),a:0,b:0},value:player.id.0 as i32+2,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
-                    player.beliefs.push(Belief {origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(1),a:player.id.0,b:0},value:player.id.0 as i32,confidence:Permille::new(700),source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
+                    player.beliefs.push(Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(0),a:0,b:0},value:player.id.0 as i32+2,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
+                    player.beliefs.push(Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(1),a:player.id.0,b:0},value:player.id.0 as i32,confidence:Permille::new(700),source:Source::Observed,hops:0,learned:SimTime::ZERO,contested:false});
                 }
                 world.time=SimTime(60);let mut legacy=world.clone();
                 reference_gossip(&mut legacy,LocationId(0),0);world.gossip(LocationId(0),0);
@@ -2090,6 +2258,15 @@ mod tests {
         assert_eq!(pairs,vec![vec![PlayerId(0),PlayerId(1)],vec![PlayerId(1),PlayerId(2)]]);
     }
 
+    #[test]
+    fn withheld_gossip_passes_no_facts_at_the_tavern_though_gossip_facts_stay_authored() {
+        for withhold in [0,1] {
+            let mut w=gossip_pair(ShareMode::Open,false);{let c=std::sync::Arc::make_mut(&mut w.content);assert!(c.tuning.gossip_facts>0);c.tuning.withhold_gossip=withhold;}
+            w.learn(PlayerId(0),belief(9,1000,Source::Observed));w.time=SimTime(60);w.gossip(LocationId(0),0);
+            assert_eq!(w.players[1].beliefs.is_empty(),withhold==1);
+            assert!(w.players[0].relations.iter().any(|edge|edge.to==PlayerId(1)&&edge.familiarity.get()>0));
+        }
+    }
     #[test]
     fn disabled_gossip_keeps_tavern_contacts_without_transmitting_beliefs() {
         let mut w=gossip_pair(ShareMode::Open,false);std::sync::Arc::make_mut(&mut w.content).tuning.gossip_facts=0;
@@ -2235,12 +2412,77 @@ mod tests {
     fn refusal_preserves_the_memory_and_original_break_event_as_reasons() {
         let mut w=fixture();w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(200),end:SimTime(300)}},None).unwrap();reply_latest(&mut w,PlayerId(1));let promise=w.standing.commitments.last().unwrap().id;let cause=w.record(Receipt::CommitmentBroken {breaker:PlayerId(0),wronged:vec![PlayerId(1)].into_iter().collect(),promise},LocationId(0));w.relation_effect(PlayerId(1),PlayerId(0),RelRuleName::CommitmentBroken,cause,None);
         w.propose(PlayerId(0),PlayerId(1),Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();let message=*w.players[1].standing.inbox.last().unwrap();
-        // The break is cited as a cause only where it decides the answer: the two are otherwise warm enough to meet, and the bar sits just above the score the memory leaves.
+        // The two are otherwise warm enough to meet, and the bar sits just above the score the memory leaves: the break decides the answer.
         w.players[1].relations.iter_mut().find(|edge|edge.to==PlayerId(0)).unwrap().affinity=a2_base::Signed::new(600);
         let scored=crate::agent::trace(&w.observe(PlayerId(1)),&w.content).proposals.last().unwrap().utility;
         std::sync::Arc::make_mut(&mut w.content).tuning.proposal_threshold=(scored+1).try_into().unwrap();
         w.reply(PlayerId(1),message,false).unwrap();
         let refusal=w.chronicle.iter().find(|e|w.content.chronicle_kinds[e.kind.index()].name=="commitment-refused").unwrap();assert!(refusal.reasons.iter().any(|r|matches!(r.reference,a2_protocol::ReasonRef::Memory {..})));assert!(refusal.reasons.iter().any(|r|r.reference==a2_protocol::ReasonRef::Event(cause)));
+    }
+
+    #[test]
+    fn a_refusal_still_cites_what_a_memory_was_of_after_its_slot_is_reused() {
+        let mut w=fixture();let (asker,refuser)=(PlayerId(0),PlayerId(1));
+        w.propose(asker,refuser,Proposal::Meet {at:LocationId(0),window:Window {start:SimTime(200),end:SimTime(300)}},None).unwrap();reply_latest(&mut w,refuser);let promise=w.standing.commitments.last().unwrap().id;
+        let broke=|w:&mut World|{let event=w.record(Receipt::CommitmentBroken {breaker:asker,wronged:vec![refuser].into_iter().collect(),promise},LocationId(0));w.relation_effect(refuser,asker,RelRuleName::CommitmentBroken,event,None);event};
+        let first=broke(&mut w);
+        w.propose(asker,refuser,Proposal::Meet {at:LocationId(0),window:window()},None).unwrap();let message=*w.players[refuser.index()].standing.inbox.last().unwrap();
+        w.reply(refuser,message,false).unwrap();
+        let refusal=w.chronicle.iter().rev().find(|e|w.content.chronicle_kinds[e.kind.index()].name=="commitment-refused").unwrap().id;
+        let cited=|w:&World|w.chronicle[refusal.index()].reasons.iter().filter_map(|reason|match reason.reference {a2_protocol::ReasonRef::Event(event)=>Some(event),_=>None}).collect::<Vec<_>>();
+        // Nothing but the memory weighed against meeting, so the event it was of is the refusal's one cause, whether or not it decided the answer.
+        assert_eq!(w.chronicle[refusal.index()].reasons.iter().filter(|reason|matches!(reason.reference,a2_protocol::ReasonRef::Memory {about,slot:0} if about==asker)).count(),1);
+        assert_eq!(cited(&w),vec![first]);
+        // Four more breaks fill the four slots and push the first one out: slot 0 now holds another event.
+        let later:Vec<_>=(0..4).map(|_|broke(&mut w)).collect();
+        let held:Vec<_>=w.players[refuser.index()].relations.iter().find(|tie|tie.to==asker).unwrap().memories.iter().map(|memory|memory.event).collect();
+        assert_eq!(held,later);assert_ne!(held[0],first);
+        assert_eq!(cited(&w),vec![first],"the record names the event, not the slot");
+    }
+
+    /// `hearer` hears of six deeds of `about` from the third person, each in its own talk.
+    fn hears_of_deeds(world:&mut World,hearer:PlayerId,about:PlayerId,at:LocationId) {
+        let kind=world.content.runtime.fact(FactName::Deed).unwrap();
+        let deeds:Vec<_>=world.content.deeds.iter().map(|deed|deed.id).take(6).collect();
+        for (count,deed) in deeds.iter().enumerate() {
+            let talk=world.record(Receipt::Conversation {speaker:PlayerId(2),partner:hearer},at);
+            world.learn_with_causes(hearer,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:about.0,b:u32::from(deed.0)},value:i32::try_from(count).unwrap()+1,confidence:Permille::new(900),source:Source::Told(PlayerId(2)),hops:1,learned:world.time,contested:false},&[talk]);
+        }
+    }
+
+    #[test]
+    fn a_refusal_that_weighed_all_it_can_keeps_exactly_eight_causes() {
+        let (mut world,at,window,_)=known_help_recipient();let (asker,refuser)=(PlayerId(0),PlayerId(1));
+        hears_of_deeds(&mut world,refuser,asker,at);
+        // Four broken promises fill what the refuser remembers of the asker, and the refuser is on a plan of their own.
+        world.propose(asker,refuser,Proposal::Meet {at,window:window.clone()},None).unwrap();reply_latest(&mut world,refuser);let promise=world.standing.commitments.last().unwrap().id;
+        for _ in 0..4 {let event=world.record(Receipt::CommitmentBroken {breaker:asker,wronged:vec![refuser].into_iter().collect(),promise},at);world.relation_effect(refuser,asker,RelRuleName::CommitmentBroken,event,None);}
+        let adoption=world.record(Receipt::IntentionChange {planner:refuser,active:1,method:None},at);
+        world.players[refuser.index()].mind.intention=Some(a2_protocol::IntentionStatus {goal:0,method:MethodId(0),step:0,steps:a2_base::FixedVec::new(),last_step_at:SimTime::ZERO,assumptions:a2_base::FixedVec::new(),utility:0,started:SimTime::ZERO,protected_until:SimTime::ZERO,failures:0,reasons:a2_base::FixedVec::new()}).into();
+        world.players[refuser.index()].mind.intention.record_adoption(adoption);
+        world.propose(asker,refuser,Proposal::Meet {at,window:Window {start:window.end.plus_minutes(60),end:window.end.plus_minutes(120)}},None).unwrap();let message=*world.players[refuser.index()].standing.inbox.last().unwrap();
+        world.reply(refuser,message,false).unwrap();
+        let refusal=world.chronicle.iter().rev().find(|e|world.content.chronicle_kinds[e.kind.index()].name=="commitment-refused").unwrap();
+        let cited:Vec<_>=refusal.reasons.iter().filter_map(|reason|match reason.reference {a2_protocol::ReasonRef::Event(event)=>Some(event),_=>None}).collect();
+        let kinds=|name:&str|cited.iter().filter(|event|world.content.chronicle_kinds[world.chronicle[event.index()].kind.index()].name==name).count();
+        assert_eq!((cited.len(),kinds("commitment-broken"),kinds("fact-learned"),kinds("intention-change")),(8,4,3,1),"four memories, three learnings and the plan: the whole of what a refusal can cite");
+    }
+
+    #[test]
+    fn a_refusal_cites_where_the_three_heaviest_beliefs_about_the_asker_were_learned() {
+        let (mut world,at,window,_)=known_help_recipient();let (asker,refuser)=(PlayerId(0),PlayerId(1));
+        hears_of_deeds(&mut world,refuser,asker,at);
+        world.propose(asker,refuser,Proposal::Meet {at,window},None).unwrap();let message=*world.players[refuser.index()].standing.inbox.last().unwrap();
+        world.reply(refuser,message,false).unwrap();
+        let refusal=world.chronicle.iter().rev().find(|e|world.content.chronicle_kinds[e.kind.index()].name=="commitment-refused").unwrap();
+        let mut weighed:Vec<(u32,FactKey)>=refusal.reasons.iter().filter_map(|reason|match &reason.reference {a2_protocol::ReasonRef::Belief(fact)=>Some((reason.weight.unsigned_abs(),FactKey::from(fact))),_=>None}).collect();
+        assert!(weighed.len()>3,"more beliefs weighed than the answer names: {weighed:?}");
+        weighed.sort_by_key(|(weight,key)|(std::cmp::Reverse(*weight),*key));
+        let learned=|key:&FactKey|world.players[refuser.index()].beliefs.iter().find(|belief|belief.key==*key).unwrap().learned_event.expect("a followed kind records its learning");
+        let cited:Vec<_>=refusal.reasons.iter().filter_map(|reason|match reason.reference {a2_protocol::ReasonRef::Event(event)=>Some(event),_=>None}).collect();
+        assert_eq!(cited,weighed[..3].iter().map(|(_,key)|learned(key)).collect::<Vec<_>>(),"the three heaviest, heaviest first, ties to the lower fact");
+        for (_,key) in &weighed[3..] {assert!(!cited.contains(&learned(key)),"a lighter belief is weighed and not cited");}
+        assert!(cited.iter().all(|event|world.content.chronicle_kinds[world.chronicle[event.index()].kind.index()].name=="fact-learned"));
     }
 
     #[test]
@@ -2589,6 +2831,22 @@ mod tests {
             else if case==1 {assert_eq!(counts.refused(R::TooFewPresent),1);assert_eq!(w.tallies.boss(BossId(0),Stage::BossArrival).refused(R::Late),2);}
             else {assert_eq!(counts.passed,1);assert_ne!(w.raids[0].leader,PlayerId(0));assert_eq!(w.tallies.boss(BossId(0),Stage::BossCallerPresent).refused(R::CallerAbsent),1);}
             w.open_commitment(CommitmentId(0));w.deadline(CommitmentId(0));assert_eq!(w.tallies.boss(BossId(0),Stage::BossMuster),counts);
+        }
+    }
+    #[test]
+    fn a_muster_short_of_signatures_counts_who_met_the_ask_and_stayed_unsigned() {
+        use crate::instrumentation::{Stage,Reason as R};
+        // The caller and two others meet the ask, one of them in the caller's town; everyone else falls short of it.
+        for (size,forms) in [(3,true),(4,false)] {
+            let mut w=fixture();{let c=std::sync::Arc::make_mut(&mut w.content);c.bosses[0].raid_min_level=5;c.bosses[0].raid_min_size=size;}
+            for p in w.players.iter_mut() {p.body.level=1;p.body.location=LocationId(0);}
+            for who in [0,1,2] {w.players[who].body.level=5;}
+            w.players[2].body.location=LocationId(1);
+            w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();
+            w.time=SimTime(100);w.open_commitment(CommitmentId(0));
+            assert_eq!(w.tallies.boss(BossId(0),Stage::BossMuster).refused(R::TooFewSigned),1);
+            assert_eq!(w.tallies.boss(BossId(0),Stage::RosterUnsigned).passed,2);assert_eq!(w.tallies.boss(BossId(0),Stage::RosterUnsignedPresent).passed,1);
+            let could=w.tallies.boss(BossId(0),Stage::RosterCouldForm);assert_eq!((could.attempts,could.passed),(1,u64::from(forms)));
         }
     }
     #[test]

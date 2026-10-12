@@ -342,6 +342,33 @@ condition "well-fed" {
   most once and never themself; it overrides a prior friend's affinity only, or else creates a
   non-friend tie with zero trust, familiarity and respect. Reciprocity is authored separately.
 - A `rel-rule` with `memory #true` needs a `memory` declaration of the same name.
+- An `incident` is one kind of particular act a person can hold of another
+  (`rules/world/incidents.kdl`; [knowledge-and-social.md](knowledge-and-social.md#incidents)):
+
+  ```kdl
+  incident "kept-word" { deed "kept-word"; weight 150; cap 12; lie-allowed #false; }
+  ```
+
+  `weight` (1 to 1000) is what one of the kind counts for when a full store lets something go;
+  `deed` is optional and names the deed kind the act is an instance of; `cap` is optional and
+  bounds how many of the kind one person keeps (positive when written); `lie-allowed`
+  (false when absent) says whether a teller may name someone else as the doer, which needs a `deed`. Kinds take dense IDs in
+  `ids.lock`. A kind is recorded by naming it on a chronicle kind, beside that kind's `deed` line:
+
+  ```kdl
+  chronicle "saved" { actor "saved"; actor "rescuer"; deed "rescuer" "saved-life"; incident "saved" doer="rescuer" target="saved"; }
+  ```
+
+  `doer` is required and names one required person role, or a group role where `target` is one
+  required person (each of the group is then a doer); `target` is optional and names another
+  role, which may be optional or a group (each of a group holds what was done to themselves). A
+  chronicle kind names an incident kind at most once. Unknown kinds, unknown roles, a doer that
+  is optional or a group with no single target, a doer that is also the target, and a second line of the same kind are
+  compile errors. `tuning`'s `incident-limit` bounds a person's store; it is not calibrated, so an
+  overlay can set it, and `incident-limit 0` switches incidents off. `gossip-incidents`, uncalibrated for
+  the same reason, is how many a person passes on in one tavern conversation, each way; zero keeps
+  incidents out of tavern talk. A chronicle value may be typed `incident` (the kind an
+  `incident-learned` records); the telling pack's word for a kind is the template `incident-<kind>`.
 ### The battle pack beside the world pack
 
 How a fight goes is not world content. Bodies, wounds, weapons, abilities, statuses,
@@ -611,11 +638,11 @@ patch curve "uncertainty-danger-by-travel-minutes" { point 90 5 }
 
 - A patch replaces the fields it names and adds those the declaration lacks. A field that
   repeats (`point`, `needs`, `group`, `stock`, `goal`, `consider`, `phase`, `drop`, `step`,
-  `xp-danger`, `rung`, ...; the list is in `crates/cardinal/src/lib.rs`) is matched by its first
+  `xp-danger`, `rung`, `standard`, ...; the list is in `crates/cardinal/src/lib.rs`) is matched by its first
   argument, and a condition's `modifier` by its `stat` and `kind`; a curve point or scale rung
   added between two others is inserted in order. A patch on a missing declaration, or one that
   matches a field ambiguously, is an error. `patch` is allowed only in an overlay. The
-  single-block categories (`tuning`, `population`, `fighting`, `fare`, `expeditions`, `bands`)
+  single-block categories (`tuning`, `population`, `fighting`, `fare`, `expeditions`, `bands`, `guilds`)
   are patched without a name.
 - An overlay may also declare new entities; it may not delete a declaration. Inside a patch, a
   line of a repeated field is taken out with `remove=#true` (`stock "Black Bread" remove=#true`);

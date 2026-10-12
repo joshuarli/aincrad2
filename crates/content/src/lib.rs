@@ -4,7 +4,7 @@
 use serde::{Deserialize, Serialize};
 
 /// Version of the pack format and built-in fact meanings. Bump on a breaking change.
-pub const PACK_FORMAT: u32 = 72;
+pub const PACK_FORMAT: u32 = 79;
 
 #[macro_use]
 pub mod stats;
@@ -107,6 +107,8 @@ pub struct Content {
     pub chronicle_kinds: Vec<ChronicleKindDef>,
     pub chance_rules: Vec<ChanceRuleDef>,
     pub deeds: Vec<DeedDef>,
+    /// The kinds of particular act people hold of one another, in ID order.
+    pub incidents: Vec<IncidentDef>,
     pub fortunes: Vec<FortuneDef>,
     pub renown: RenownDef,
     pub crime: RenownCrimeRules,
@@ -306,7 +308,7 @@ impl Content {
             commitment_kinds: Vec::new(),
             chronicle_kinds: Vec::new(),
             chance_rules: Vec::new(),
-            deeds: Vec::new(), fortunes:Vec::new(), renown: RenownDef::default(), crime:RenownCrimeRules::default(), violence:ViolenceRules::default(),
+            deeds: Vec::new(), incidents: Vec::new(), fortunes:Vec::new(), renown: RenownDef::default(), crime:RenownCrimeRules::default(), violence:ViolenceRules::default(),
             storylets: Vec::new(),
             conditions: Vec::new(),
             habits: Vec::new(),

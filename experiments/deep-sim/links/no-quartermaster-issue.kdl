@@ -1,0 +1,5 @@
+// Does a guild quartermaster's field supply matter? As shipped, a company leaving together from a
+// guild hall with the quartermaster standard draws draughts from the common store. Here the standard
+// issues none (its effect is zero units), so `funnel.quartermaster-issue.passed` is zero. The standard
+// is still bought at its cost. Read deaths and rest or healing among guilded groups.
+patch guilds { standard "quartermaster" { cost 120; cooldown-days 7; effect 0; } }

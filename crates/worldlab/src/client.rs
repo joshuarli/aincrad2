@@ -159,13 +159,13 @@ pub fn parse(line:&str,view:&Observation,world:&a2_sim::World)->Result<Command> 
         "tell"=>{
             let to=player(view,world,arg(1,"recipient")?)?;
             // With nothing to assert it is an introduction: who the speaker is and what they do.
-            if words.len()==2 {return Ok(Command::Act(Act::Tell{to,facts:Vec::new(),via:None}));}
+            if words.len()==2 {return Ok(Command::Act(Act::Tell{to,facts:Vec::new(),incidents:Vec::new(),via:None}));}
             let kind_name=arg(2,"fact kind")?;
             let kind=content.facts.iter().find(|kind|kind.name==kind_name).ok_or_else(||format!("unknown fact kind {kind_name}"))?;
             let a=arg(3,"fact argument")?;let a=if kind.args.first()==Some(&a2_content::FactType::Location){u32::from(location(content,a)?.0)}else{number(a,"fact argument")?};
             let b=words.get(4).map(|value|number(value,"second fact argument")).transpose()?.unwrap_or(0);
             let value=words.get(5).map(|value|number(value,"asserted value")).transpose()?;
-            Command::Act(Act::Tell{to,facts:vec![Assertion {cite_source:true,fact:FactRef{kind:kind.id,a,b},value}],via:None})
+            Command::Act(Act::Tell{to,facts:vec![Assertion {cite_source:true,fact:FactRef{kind:kind.id,a,b},value}],incidents:Vec::new(),via:None})
         }
         "npc-service"=>{
             let vendor=VendorId(number(arg(1,"vendor ID")?,"vendor ID")?);let item=ItemId(number(arg(3,"item ID")?,"item ID")?);
@@ -250,7 +250,7 @@ mod tests {
         assert!(parse("answer-accusation 1 3 perhaps",&view,&world).is_err());
         assert!(matches!(parse("look",&view,&world).unwrap(),Command::Inspect(Inspect::Look)));
         assert!(matches!(parse("map",&view,&world).unwrap(),Command::Inspect(Inspect::Map)));
-        assert!(matches!(parse("tell 1",&view,&world).unwrap(),Command::Act(Act::Tell{to:PlayerId(1),facts,via:None}) if facts.is_empty()),"a tell that asserts nothing is an introduction");
+        assert!(matches!(parse("tell 1",&view,&world).unwrap(),Command::Act(Act::Tell{to:PlayerId(1),facts,incidents,via:None}) if facts.is_empty()&&incidents.is_empty()),"a tell that asserts nothing is an introduction");
         let kind=&content.facts[0];
         assert!(matches!(parse(&format!("beliefs {}",kind.name),&view,&world).unwrap(),Command::Inspect(Inspect::Beliefs(Some(id))) if id==kind.id));
         assert!(parse("beliefs no-such-kind",&view,&world).is_err());

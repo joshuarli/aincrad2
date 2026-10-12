@@ -29,7 +29,7 @@ aincrad2/
 ├── .gitattributes          LF everywhere (content fingerprints must not depend on checkout)
 ├── .cargo/config.toml      `cargo xtask` alias; mold linker on Linux
 ├── Makefile                developer porcelain (`make help`)
-├── calibration/            the baseline calibration profile, its schema and parameter catalogue
+├── calibration/            the baseline calibration profile, an example grid and the parameter catalogue
 ├── tools/                  engine_identity.rs (build-time identity shared by build scripts), release_acceptance.py
 │
 ├── crates/

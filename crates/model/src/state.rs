@@ -18,7 +18,12 @@ impl From<FactKey> for a2_protocol::FactRef { fn from(f:FactKey)->Self { Self {k
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub enum Source { Observed, Told(PlayerId), Book(ItemId), Registry(LocationId) }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub struct Belief { pub origin:Option<a2_protocol::EvidenceId>, pub evidence:a2_protocol::EvidenceStatus, pub key:FactKey, pub value:i32, pub confidence:Permille, pub source:Source, pub hops:u8, pub learned:SimTime, pub contested:bool }
+pub struct Belief { pub origin:Option<a2_protocol::EvidenceId>, pub evidence:a2_protocol::EvidenceStatus, pub key:FactKey, pub value:i32, pub confidence:Permille, pub source:Source, pub hops:u8, pub learned:SimTime, pub contested:bool,
+    /// The chronicle event at which the held value was taken in: the recorded learning of a fact
+    /// kind the chronicle follows, otherwise the telling, talk or reading that delivered it, and
+    /// nothing for what was simply seen. The simulation's bookkeeping for why a later act
+    /// happened; like `origin` it never reaches a controller.
+    pub learned_event:Option<EventId> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]
 pub struct Memory { pub kind:MemoryKindId, pub event:EventId, pub day:u32, pub magnitude:i16, pub commitment:Option<CommitmentId> }
 #[derive(Clone, PartialEq, Eq, Debug, Serialize, Deserialize)]

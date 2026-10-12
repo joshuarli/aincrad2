@@ -30,8 +30,11 @@ impl World {
             }
         }
     }
+    /// A wrong belief acted on names where it was learned, while its user still holds it as they used it.
     fn record_wrong_use(&mut self,actor:PlayerId,key:FactKey,believed:i32,actual:i32)->EventId {
-        self.record(Receipt::WrongBeliefUse {user:actor,what:key,actual,believed},self.players[actor.index()].body.location)
+        let user=&self.players[actor.index()];
+        let learned=user.beliefs.binary_search_by_key(&key,|belief|belief.key).ok().map(|at|&user.beliefs[at]).filter(|belief|belief.value==believed).and_then(|belief|belief.learned_event);
+        self.record_with_causes(Receipt::WrongBeliefUse {user:actor,what:key,actual,believed},user.body.location,None,learned.map(crate::receipt::event_reason).into_iter().collect(),None)
     }
     pub(crate) fn record_combat_injury(&mut self,victim:PlayerId,hp_damage:u32) {
         if hp_damage==0{return;}
@@ -108,7 +111,7 @@ mod tests {
     #[test]
     fn held_unused_beliefs_and_zero_damage_never_supply_harm_attribution() {
         let mut world=world();begin(&mut world,false);
-        world.players[0].beliefs.push(crate::Belief {origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(0),a:1,b:0},value:1,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false});
+        world.players[0].beliefs.push(crate::Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind:FactKindId(0),a:1,b:0},value:1,confidence:Permille::ONE,source:crate::Source::Observed,hops:0,learned:world.time,contested:false});
         world.record_combat_belief_harm(PlayerId(0),0,false,None);
         assert_eq!(world.misinformation_metrics,crate::MisinformationMetrics::default());
         world.record_combat_belief_harm(PlayerId(0),10,true,None);

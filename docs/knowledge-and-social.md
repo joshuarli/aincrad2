@@ -114,6 +114,17 @@ delivery receipts, up to four supporting roots and a repetition count. The audit
 is for analysis and never projected. How a `monster-technique` belief enters and leaves a fight
 is in [BATTLE.md §9](BATTLE.md#9-the-world-boundary).
 
+A belief also remembers the chronicle event that taught it (`learned_event`), which like `origin`
+is the simulation's bookkeeping and never reaches a controller. For a `track` kind it is the
+`fact-learned` event that recorded the first delivery of the value held. For any other kind it is the
+first event the delivery was given: the talk a Tell was part of, the tavern session, the reading,
+the deed witnessed. Plain perception records no event and leaves it empty. Hearing or seeing
+again the value already held leaves the first learning standing; a delivery that loses to what
+is held changes nothing here, even when the doubt is recorded. A sale, a guild order, a quest's
+teaching and a muster's briefing give their deliveries no event, so an untracked belief that
+came by one of them names none. What a guide's page holds is its author's belief without it.
+[STORY.md §3.2](STORY.md#32-cause-is-a-recorded-relation) says what cites it.
+
 - **Delivery is idempotent:** a same-value delivery matching one of the last five receipts changes nothing.
 - **Copies are not corroboration:** a delivery whose root the holder knows, or that arrives once
   five roots are held, is a repetition and confidence becomes the stronger of the two. A copied
@@ -182,7 +193,150 @@ blame needs warrant: a speaker who admits deliberately fabricating a told claim
 the engine does not inspect intent or assert the confession is true. The chronicle records the
 difference (`lie`, `misinformed`, `fabrication-admitted`) and measures harm from wrong beliefs
 (`wrong-belief-use`, `misinformation-harm`, `misinformation-attribution-unknown`) for worldlab
-metrics only.
+metrics only. A `wrong-belief-use` cites the event its belief was learned at (§3), so the harm can
+be followed back to the telling.
+
+Which beliefs a turn rested on is read from the view the turn was chosen over and the action it
+takes (`a2_agent::belief_uses_view`), for a native decision and an external controller's turn
+alike: at most four, the `route` belief a journey used where it is shorter than the way in sight,
+and the `zone-danger` the held plan weighed for the place a journey, hunt or exploration goes to,
+when that action is what the plan does next. A turn that does anything else rests on none.
+
+### Incidents
+
+A deed belief is a count: how often its holder takes someone to have done a kind of thing. An
+**incident** is one act: who is said to have done it, to whom, on what day and where, and how its
+holder came by it. A person keeps incidents in a store of their own beside their beliefs.
+
+| Field | Meaning |
+|---|---|
+| `kind` | an `incident` kind of the world pack ([content-cardinal.md](content-cardinal.md)) |
+| `doer`, `target` | who is said to have done it, and to whom if to anyone |
+| `day`, `place` | when and where it is said to have happened; the place may be unknown |
+| `source` | `took-part`, `saw`, `told` by a person, `read` in an item, or read on a town's `board` |
+| `evidence` | the `EvidenceStatus` a belief carries: root, deliveries, supporting roots, repetitions |
+| `confidence`, `hops`, `learned` | as on a belief |
+| `status` | `held`, `contested` or `withdrawn` |
+
+Beside each, and never shown to a controller, the simulation keeps the chronicle event at which
+the holder came by it; for someone who took part or saw, that is the act's own event.
+
+**An incident is a claim, not the act.** Its holder cannot tell a true one from a false one, and
+nothing a person holds says the doer did it: the observer's chronicle is the only place an act is a
+fact.
+
+**Who gets one.** An incident kind is named on the chronicle kinds that record such an act
+(`incident "<kind>" doer="<role>" target="<role>"`). When such an event is recorded, the people who
+are taught its deed (§[who learns of an event](#who-learns-of-an-event), by the deed's witness
+policy and the same visibility gates) and the people who are given a relationship memory of it are
+given the incident, and nobody else is: an unnoticed theft is held by the thief alone, a noticed
+one also by each who noticed. Whoever knows a stolen piece on its carrier holds the carrier the
+doer, with no target; that is how a false incident arises without anyone lying. The doer and the
+person it was done to took part and everyone else saw. Of an act done to several (a promise kept
+to a party), each of them holds what was done to themselves, and an onlooker holds it as done to
+the first of them. A promise that could not be paid for is no broken word and leaves no incident,
+as it leaves no deed. Each witness is the root of their own incident. Storing an incident writes
+no event and teaches no deed; the two come from one event to the same people and travel apart.
+
+The shipped kinds and the events that record them:
+
+| Kind | Recorded by | Deed it is an instance of |
+|---|---|---|
+| `stole` | `stole`, `robbed` (thief, victim); `caught-stealing` when a piece is known on its carrier (no target) | `thief` |
+| `broke-word`, `kept-word` | `commitment-broken`, `commitment-kept` (the one bound, the other parties) | `broken-word`, `kept-word` |
+| `abandoned`, `saved` | `abandoned`, `saved` | `abandoned-companions`, `saved-life` |
+| `treated` | `treated` (medic, patient) | `mended-wounds` |
+| `attacked`, `killed` | `attacked-player`, `killed-player` | `attacked-player`, `killed-player` |
+| `misled` | `misinformed` (the teller, the one who saw otherwise) | none |
+| `falsely-accused` | `posting-fell` (each accuser, the accused) | `false-accuser` |
+| `refused-help` | `commitment-refused`, for a commission or an escort only | `refused-help` |
+
+A group role may stand as the doer where the target is one required person: each of the group is
+then a doer of an incident of their own.
+
+**One incident.** Two records with the same kind, doer, target and day are one. A second arrival
+merges as a belief's does: an arrival that goes back to a root not heard from before supports it
+(confidence rises as two independent sources' does, and the root takes one of four support slots);
+the same delivery again changes nothing; the same root by another mouth counts as a repetition and
+makes nobody surer. Whoever stood nearer the act is the one the holder has it from (`took-part`
+before `saw` before `told`, `read`, `board`), and the first learning stands otherwise. A status is
+kept through later arrivals.
+
+**Bounds.** A person keeps at most `incident-limit` (`tuning`), and a kind may carry a `cap` of its
+own so that the commonest acts cannot fill the store (`kept-word` 12; `broke-word` 16, most of which
+are onlookers' copies of other people's letdowns). Room is made before an arrival is
+put in. The first to go is the lowest of confidence times the kind's `weight` times freshness
+(`floor(1000 / (days since it happened + 1))`), then the oldest learned, then the lowest (kind, doer,
+target, day); incidents whose target is the holder or a friend of the holder go only when nothing
+else is left. The arrival itself may be the one that goes. `incident-limit 0` keeps none for anyone
+and is the switch that turns incidents off: nothing else in a run differs.
+
+**Telling.** `Tell` carries incidents beside facts (`incidents`, each an `IncidentRef` of kind, doer,
+target and day, with an optional `doer`). The teller must hold the incident and still take it to be
+so: one they do not hold, or hold `withdrawn`, is `invalid-params`. The hearer stores it as `told` by
+that person and one hop further, with the teller's root as its root and the teller's delivery as its
+receipt, and is as sure of it as of a fact from the same mouth: the one reckoning
+(`World::told_confidence`: what the teller can call to mind, at the hearer's trust in them or the
+name they hold for a stranger, times `hop-decay`) serves both, and an act of the teller's own that
+adds to a name is capped at `brag-confidence` as a boasted deed is. Telling takes nothing from the
+teller, teaches no deed, and breaks a silence bought about the incident's deed.
+
+Naming a `doer` other than the one held is a **lie**. It is open only for a kind marked
+`lie-allowed` (`stole`, `attacked`, `killed`: the acts a person can be accused of at a Registry;
+anything else is `lie-not-allowed`), and only of a person who exists and is not the one it was done
+to. The hearer holds the false act with the liar as its only root and nothing of the true one; the
+liar still holds the truth and not their invention. Each false doer writes a `lie` event the liar
+alone knows of, the `conversation` cites it, and a Tell's false facts and false doers together may
+not exceed eight. The native agent never names another doer.
+
+**Tavern talk.** In a tavern conversation each side also passes up to `gossip-incidents` (`tuning`, 1
+as shipped) of the incidents they hold and still take to be so, after the facts have gone both ways.
+What each can say is frozen before anyone talks, as facts are, so nothing heard in a session is
+passed on in it. The order is the topic rule's (§4): an incident is news of the deed it is an
+instance of (a kind with no deed is as eagerly told as any deed), its age is counted from the day it
+is said to have happened, and it matters to the speaker as its doer or the person it was done to
+does; ties go to the lower key. Whatever would withhold the deed withholds the incident: a
+**Secretive** speaker says none, a **Guarded** one says them as long as deeds are below the secrecy
+cutoff, and a speaker paid for silence about the doer's deed keeps the incident quiet too.
+`gossip-incidents 0` keeps incidents out of tavern talk and changes nothing else (the switch;
+`experiments/deep-sim/no-incident-talk.kdl`), and `withhold-gossip 1` stops them with the facts.
+
+**Learning by word is recorded.** When word of an incident leaves its hearer holding one they did
+not hold, or supports one they held with a root they had not heard from, the chronicle gains
+`incident-learned`: the holder, the teller, the doer and target *as said*, the kind and the hops,
+citing the conversation that carried it. It is to incidents what `fact-learned` is to tracked
+facts, its edges read as `learned`, and it becomes the event the holder learned the incident at.
+Nothing is written for the same word again, for an arrival that found no room, or for word of
+something the holder took part in or saw: the act's own event is that record. Only the holder knows
+the event (`event_known`): the teller cannot see whether they were believed, and the people it is
+about are named in it without having been there. Its sentence says who came to hold it and on whose
+word and never that the doer did the thing; Cardinal refuses a sentence for it that leaves the
+holder or the teller unsaid or pending (`ChronicleName::claim_speakers`).
+
+**Correction.** A holder who took part in or saw an act and holds, on someone's word, the same act
+laid to another doer knows the word is false. "The same act" is the same kind, day and person it was
+done to, for a kind that is `lie-allowed` and an act done to someone: the acts a doer can be falsely
+named for, and no others (two kindnesses to one person on one day are two acts). It does not matter
+which came first, the sight or the word. The told incident becomes `withdrawn`, and whoever told it
+at first hand (`told`, one hop) is blamed exactly as for a told fact seen to be wrong: a
+`misinformed` event naming the deed of the person falsely named, the `misinformed-me` memory, a
+`misled` incident, and less reliance on the teller by the confidence the false word had. Someone
+who only passed it on is disbelieved and not blamed, and hearing the same lie again blames nobody
+again.
+
+A **posting overturned** (`answer-posting`) marks as `withdrawn`, for everyone standing in the town,
+the incidents they have on an accuser's word (the accuser is their root) of the accused doing the
+deed that accuser charged; what they saw for themselves stands, and people elsewhere go on holding
+it. A teller who **admits a fabrication** (`admit-fabrication`, naming the deed of the person they
+charged) does the same for the listener; the act is accepted when the listener has from that
+speaker either the fact or such an incident. A withdrawn incident is kept, is never passed on, and
+counts for nothing. The overturning or the admission is its record: no `incident-learned` is written.
+
+`posting-fell` names its accusers (a group role), and everyone taught the `false-accuser` deed
+there holds a `falsely-accused` incident of each accuser, done to the accused. The accusers are
+named in the event without being told of it: it is known to the accused and the answerer.
+
+Writing incidents in guides and on boards is not built yet (`a2_model::incident::IncidentStore`, `World::hold_incident`).
 
 ## 4. Gossip
 
@@ -303,6 +457,12 @@ second- and third-hand facts arrive at low confidence (where someone was last se
 belief and cannot be told false, but is as old as its time says). **Lies**: an explicit Tell
 with a value other than the one held, for a kind that allows it, discovered only as
 contradiction. worldlab can trace a wrong belief to the player it started with.
+
+A Tell records its `conversation` before anything it carries is taken in, and each thing heard
+in it is learned at that conversation. A `lie` is recorded once per false assertion, before the
+conversation, which names each as a cause; the lie is known to its teller alone, so what its
+hearer learned names the conversation and never the lie. One Tell therefore holds at most eight
+false assertions (the direct-cause limit); a ninth is refused as `invalid-params`.
 
 ## 7. Relationships
 

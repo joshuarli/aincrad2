@@ -125,7 +125,8 @@ second link (by kind) and the crowding of the warmth, trust and respect words.
 
 **`worldlab matrix PLAN.json`** runs one baseline per seed plus named candidates ([example](../experiments/tuning-campaign.json);
 the judging procedure is [TUNING.md §5](TUNING.md#5-run-experiments)). The strict manifest accepts `output`, `content`,
-`battle_content`, `battle_text`, `players`, `floors`, `day_cap`, `seeds`, `jobs` and `variants` (defaults: `content` for all
+`battle_content`, `battle_text`, `players`, `floors`, `day_cap`, `overlays` (applied in order to the baseline and to every
+candidate before its own), `seeds`, `jobs` and `variants` (defaults: `content` for all
 three paths, 200 players, three floors, 180 days, one worker; `output`, unique nonempty `seeds` and a candidate are required).
 A candidate has `name`, optional `overlays` and `disable` names and at most one scalar `changes`. Candidates compile before any
 world starts; results keep manifest and seed order. Each variant saves ordinary run directories, batch metrics and `health.json`;
@@ -187,7 +188,7 @@ or option is an error).
 - Releases and sessions: `experiment freeze|run|report`, `session run|verify` (above).
 - Read a run: `history`, `keep-decisions` (§9), `verify`, `summary`, `stuck`, `weekly` (§10),
   `guilds`, `bio`, `sample`, `prose`, `motive`, `notable`, `episodes`, `player`, `chronicle`,
-  `item`, `fact`, `rel`, `stories`, `why`, `trace`.
+  `item`, `fact`, `incident`, `rel`, `stories`, `why`, `trace`.
 - Read a batch: `health`, `trait-value`, `cast`. Compare: `compare`, `ablate`, `sweep`, `matrix`,
   `bench`; `audit-memory` with the `memory-audit` feature (§8).
 
@@ -260,7 +261,7 @@ boundary before that minute with the logged turns (a run saved inside that minut
 its next save).
 
 **What loads.** Formats are listed in [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts) (currently
-`SAVE_FORMAT` 69, `PACK_FORMAT` 72, `STORY_FORMAT` 9, `TELLING_FORMAT` 5, `NARRATION_FORMAT` 16). A
+`SAVE_FORMAT` 73, `PACK_FORMAT` 79, `STORY_FORMAT` 9, `TELLING_FORMAT` 5, `NARRATION_FORMAT` 16). A
 directory with another `RUN_FORMAT` is refused: `run format N, expected 29; use the preserved
 executable that recorded this run`. The release manifest records each pack's format, and a pack whose
 recorded format differs from the executable's is refused before any pack is decoded, naming the file
@@ -416,8 +417,19 @@ in `report/prose/mod.rs`) with the sentence that showed it and a near miss that 
   VAR=PLAYER]...` says where each trigger event's binding stopped; `--cards` and `--cut` show the
   cards and what reached a surface ([STORY.md §5](STORY.md#5-the-runtime-and-its-tools)).
 - `rel <run> <a> <b>`: each direction's relationship (affinity, trust, respect, familiarity, the four reliabilities, routine
-  promises kept and broken, fights on the same side, last contact, known occupation, memory ring) and every event both took
-  part in.
+  promises kept and broken, fights on the same side, last contact, known occupation, memory ring), the incidents the one
+  holds that the other did or had done to them (one line each: kind, doer, target, day, source, hops, confidence,
+  status), and every event both took part in.
+- `incident <run> <kind> <doer> [--target PLAYER] [--day N] [--holder PLAYER]`: everyone who holds an act of that kind laid
+  to that doer, each followed back teller by teller through the tellers' own stores to where the word began. The last line
+  of each is `root:`: someone who `was there` (took part or saw); `written in item #N` or `posted at <town>`; a teller who
+  `named another doer (lie, event #N)`, with whom that teller really holds the act of; or `lost at <person>, who no longer
+  holds it`. A lie is recognised from the record and not from the truth: the holder at the end of the chain has the
+  incident from a teller who stands as its root and does not hold it, and their `incident-learned` cites a conversation
+  that cites a `lie` by that teller. A conversation that carried both a false fact and a true incident its teller later let
+  go would read the same way.
+- `player <run> <player>` prints the person's whole saved state, their incident store included (`incidents.held`, with
+  the event each was learned at beside it in `incidents.learned_events`).
 - `guilds <run>`: each persistent company's founding, joins, departures with reasons, dues, policy changes and purse and
   store movements (`a2_analysis::guilds::histories`, typed receipts only; the acts are in [GUILDS.md](GUILDS.md)).
 - `trait-value <batch> [--json]`: for each trait and level, holders against everyone else across a batch's runs (alive,
@@ -432,11 +444,26 @@ Fights have their own bench, `battlelab` (`cargo run -q -p a2-battlelab -- --hel
 
 ## 3. `why`
 
-`why <run> <event-id> [--deep] [--telling DIR]` walks the event's causal chain (the event, then the
-earlier events its reasons reference). For each it prints the rendered line (day, id, text with its
-reasons by name, kind), the reasons as JSON with the weight of each, and for a belief reason its
-propagation per actor. `--deep` also runs the trace of §4 for the event's first actor over the day
-before the event.
+`why <run> <event-id> [--deep] [--roles] [--effects] [--max-hops N] [--max-nodes N] [--telling DIR]`
+walks the event's causal chain (the event, then the earlier events its reasons reference). For each
+it prints the rendered line (day, id, text with its reasons by name, kind), the reasons as JSON with
+the weight of each, and for a belief reason its propagation per actor. `--deep` also runs the trace
+of §4 for the event's first actor over the day before the event.
+
+The walk is bounded when asked. `--max-hops N` follows at most N links from the event and
+`--max-nodes N` holds at most N events, the event itself among them (at least 1). The walk goes a
+link at a time, so a limit leaves out what is furthest from the event; where one link reaches more
+than there is room for, the earliest are kept. After the chain a line says whether that was all of
+it: `causes: complete`, or `causes: truncated at N` for a walk that stopped at a limit holding N
+events. With neither option the whole chain is walked and the line reads `complete`.
+
+`--roles` adds under each event one line per direct cause, `because #ID (role) [kind]`. The role is
+read from the kinds of the two events ([STORY.md §3.2](STORY.md#32-cause-is-a-recorded-relation)):
+`plan` (the adoption of the plan the event's decider was carrying out), `promise` (an event that
+carries a promise the event names), `learned` (a `fact-learned` or an `incident-learned`), `recorded` (anything else the
+resolver named). `--effects` then walks the other way under the same limits, printing what came of
+the event (its line, and its roles when asked), and ends with `effects: complete` or
+`effects: truncated at N`.
 
 ```
 d0 #100    Sora Sasaki made an offer at Town of Beginnings (belief location-exists(0,0), belief zone-danger(0,0), timid). [storylet-offer]
@@ -542,6 +569,7 @@ run cannot measure (no clear, no raids) is listed under `unavailable`, never giv
 | Evaluated gates | `funnel.<stage>.attempts/.passed/.rate_permille/.refused.<reason>`, per boss `funnel.boss<ID>.<stage>.*`, `funnel.boss_count`, `instrumentation.state_bytes` |
 | Cost (batch only where noted) | `elapsed_micros`, `decisions_per_second`, `ns_per_decision`, `day100_ns_per_decision`, `story.recognition_micros`, `peak_allocation_bound_bytes` (batch), `beliefs_p50/p99`, `edges_p50/p99`, `chronicle_bytes_per_player_day` (raw), `chronicle_storage_bytes_per_player_day` (encoded), `snapshot_bytes` |
 | Memory of the living | `beliefs.living_p50/_p90/_p99/_max`, `beliefs.at_limit_permille`, `beliefs.kind.<kind>`, `beliefs.kind_most.<kind>` (the most one living person holds, against its cap) |
+| Incidents of the living | `incidents.living_p50/_p99` (held per person), `incidents.holders_permille`, `incidents.kind.<kind>`, `incidents.source.<took-part\|saw\|told\|read\|board>`, and `incidents.without_deed` of `incidents.of_a_deed_kind`: incidents whose kind names a deed, and how many of them their holder keeps with no deed belief of that kind about the doer; `incidents.without_deed.<took-part\|saw\|told>` splits those by how the incident came, and `incidents.without_deed.holder_at_deed_cap` counts those whose holder already keeps as many deed beliefs as the `deed` fact kind's cap allows. Absent from a pack with no incident kinds |
 | Narration, tempo | `narration.kept_fights`, `narration.summaries_citing` (batch only); `tempo.*` |
 
 **Funnel.** `funnel.*` reads passive gate tallies rather than reconstructing refusals from the chronicle. Each invocation
@@ -553,6 +581,35 @@ keys are paired. Gate and refusal names are the enums in `crates/sim/src/instrum
 identifies the catalogue (a rename or change in meaning needs a bump); within it an absent count row is zero, and a batch
 without the metadata establishes no zero. `instrumentation.state_bytes` counts the tally tables' state, shared by the run.
 Reading the funnel is worked through in [INSTRUMENTATION.md](INSTRUMENTATION.md).
+
+**Society counters.** Some of what a society does is already counted, and the new rows add only what was missing.
+Already present: raid calls, sign-ups, musters, attempts and their failures by reason (`funnel.boss-called`,
+`boss-signup`, `boss-muster`, `boss-attempt`, `boss-win`, with `climb.floor<N>.boss.raids_announced/raids_mustered/attempts`);
+boss surprises, guild meetings, votes, orders given, standards used and pool contributions and consults
+(`events.boss-surprise`, `events.guild-meeting-called`, `events.guild-vote-cast`, `events.guild-order-given`,
+`events.guild-standard-used`, `events.guild-fact-pooled`, `events.guild-pool-consulted`); and every duty's end by kind
+(`funnel.commitment-outcome`, which files a no-show and a leaving-early under one reason). The added gates, each read as
+`funnel.<stage>.attempts/.passed/.refused.<reason>`:
+
+| Stage | Counts | Passed / refused |
+|---|---|---|
+| `muster-briefing` | boss-pattern beliefs told between raiders when a raid forms, per boss | passed: one per telling; `no-useful-fact`: a muster at which nobody held a pattern |
+| `guild-order-carried` | guild combat orders that entered a fight with a fighter, when the fight settled | passed: the fighter gives the issuer some authority and can be bound; `distrusted`: none. Obedience inside the fight is not measured |
+| `quartermaster-issue` | supply rounds of a guild with the quartermaster standard at its hall | passed: a draught issued; `missing-items`: no draught in the store; `no-room`: nowhere to hang or carry it |
+| `promise-broken` | duties ending broken, by reason | refused only: `no-show`, `left-early`, `insufficient-col`, `missing-items` (goods unavailable) |
+| `no-show-fitness` | duties ending as a no-show, read from truth when written off | passed: neither of the others; `hurt`: hit points at or under `emergency-hp`, or fatigue at or over `emergency-fatigue` (where the native agent puts rest before an appointment); `nerve-withdrawn`: collapsed, wandering or withdrawn. Withdrawal is tested first |
+
+`promise-broken` and `no-show-fitness` carry a per-boss row for raid sign-ups.
+
+The roster question, "do musters fail for want of numbers while people who met the level ask stayed unsigned?", is
+answered from truth at each muster that failed as `too-few-signed`. Eligible is living, at or over the boss's
+`raid_min_level`, not signed to that call (the caller counts as signed) and in no raid. All three carry a per-boss row:
+
+| Stage | Counts | Passed / refused |
+|---|---|---|
+| `roster-unsigned` | eligible unsigned people, summed over failed musters | `passed` is the sum (`attempts` equals it) |
+| `roster-unsigned-present` | the part of those standing where the caller stood at the muster | `passed` is the sum |
+| `roster-could-form` | failed musters | passed: signed eligible people plus eligible unsigned reached `raid-min-size`, so the muster could have formed; `too-few-signed`: they did not |
 
 **Combat.** `encounters.band.<difference>.group.<size>` holds `attempts`, `deaths` and `death_rate_permille`; difference is
 each participant's pre-fight level minus the monster's base level, size the initial living group; each initial participant

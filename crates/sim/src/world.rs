@@ -13,7 +13,7 @@ use serde::{Deserialize, Serialize};
 use crate::rng::{stream,RngTag};
 pub use crate::state::*;
 
-pub const SAVE_FORMAT:u32=69;
+pub const SAVE_FORMAT:u32=73;
 /// The chronicle value of a thing changing hands, which says where it went: to someone
 /// (the event then names them and, after them, whoever it left), to the ground of a
 /// place, out of the world, or into a home as one of its furnishings. In the last three
@@ -225,7 +225,7 @@ impl World {
             let name=authored.map_or(names[raw as usize],|member|member.handle);
             let mind=a2_protocol::MindStatus {traits:traits.iter().map(|(id,value)|a2_protocol::TraitStatus {kind:*id,value:*value}).collect(),career:None,career_since:self.time,candidate_career:None,candidate_reviews:0,last_review_day:None,goals:a2_base::FixedVec::new(),intention:None,recent_shock:None,unproductive_training:Vec::new()};
             self.players.push(Player {id,name,gender,controller:Controller::Heuristic,life:Life::Alive,body:Body {level:1,xp:0,hp,hp_max:hp,fatigue:0,location:population.start},activity:None,wake_gen:0,group:None,party:None,raid:None,expedition:None,wallet:population.wallet,
-                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:content.world_physics.starting_tavern_talk,share:ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:Default::default(),slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},romance:Default::default(),renown:crate::renown::Renown::new(self.content.renown.karma_limit),traits,beliefs:Vec::new(),relations:Vec::new(),standing:Standing::default(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,whimsy:Default::default(),fighting:FightingCarry::default(),nerve:crate::life::leisure::Nerve::default(),cognition:Default::default(),mind:mind.into(),last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),apothecary:Default::default(),medicine:Default::default(),counter:None,days:Vec::new()});
+                policy:Policy {potion_below:Permille::new(i32::from(self.content.tuning.default_potion_below)),retreat_below:Permille::new(i32::from(self.content.tuning.default_retreat_below)),tavern_talk:content.world_physics.starting_tavern_talk,share:ShareMode::Open, fights: FightMode::Habit, encounters: a2_protocol::EncounterPolicy::AvoidStronger, lodging: a2_base::Lodging::Bunk},inventory:BTreeMap::new(),unique_items:Vec::new(),weapon:None,armor:Default::default(),slots:[Some(population.combat_skill),None,None],proficiency:BTreeMap::from([(population.combat_skill,Permille::ZERO)]),base_traits:traits.clone(),trait_drift:BTreeMap::new(),pending_drift:BTreeMap::new(),drift_week:BTreeMap::new(),drift_week_day:self.time.day(),wealth_loss_active:false,knowledge_sales:KnowledgeSales {week:calendar_week(self.time),count:0},romance:Default::default(),renown:crate::renown::Renown::new(self.content.renown.karma_limit),traits,beliefs:Vec::new(),incidents:Default::default(),relations:Vec::new(),standing:Standing::default(),quests:Vec::new(),completed_quests:Vec::new(),map:crate::map::Map::new(&self.content),explored_locations:Vec::new(),rewarded_discoveries:vec![population.start],failures:Vec::new(),last_inn:None,episode_damage:0,episode_remedies:0,whimsy:Default::default(),fighting:FightingCarry::default(),nerve:crate::life::leisure::Nerve::default(),cognition:Default::default(),mind:mind.into(),last_outcome:None,wealth_history:[population.wallet;7],last_review_day:u32::MAX,conditions:Vec::new(),habits:Vec::new(),sheet,making:Default::default(),larder:Default::default(),home:Default::default(),apothecary:Default::default(),medicine:Default::default(),counter:None,days:Vec::new()});
             self.goal_events.push([None;3]);self.career_events.push(None);
             // An authored person arrives with the weapon type written for them; anyone else with that of their best aptitude.
             let kind=authored.map(|member|member.weapon_type).or_else(||crate::sheet::starting_weapon_type(&self.content,self.players[id.index()].sheet.traits.iter().copied()));
@@ -514,8 +514,15 @@ impl World {
             let intention=self.players[player.index()].mind.intention.as_ref().map(|intention|(intention.goal,intention.method,intention.started));
             if old_intention!=intention {
                 let method=intention.map(|(_,method,_)|method);
-                let causes=intention.and_then(|(slot,_,_)|self.players[player.index()].mind.goals.get(usize::from(slot)))
+                let mut causes=intention.and_then(|(slot,_,_)|self.players[player.index()].mind.goals.get(usize::from(slot)))
                     .and_then(|goal|self.goal_event(player,goal.kind)).map(|event|vec![Reason {reference:ReasonRef::Event(event),weight:1000}]).unwrap_or_default();
+                // A plan rests on what its holder takes to be so: its adoption names where each assumed belief was
+                // learned. With the goal's adoption that is five causes at most. They are the adoption's alone;
+                // in the plan's own reasons every step would repeat them.
+                let planner=&self.players[player.index()];
+                if let Some(plan)=planner.mind.intention.as_ref() {
+                    causes.extend(plan.assumptions.iter().filter_map(|assumption|planner.beliefs.binary_search_by_key(&FactKey::from(&assumption.fact),|belief|belief.key).ok().and_then(|at|planner.beliefs[at].learned_event)).map(crate::receipt::event_reason));
+                }
                 let event=self.record_with_causes(Receipt::IntentionChange {planner:player,active:i32::from(intention.is_some()),method},self.players[player.index()].body.location,Some(causes),Vec::new(),None);
                 if intention.is_some() {self.players[player.index()].mind.intention.record_adoption(event);}
             }
@@ -591,7 +598,12 @@ impl World {
         self.daily_review(player);
         if self.tuning_trace.is_some() {let bindable=crate::tuning_trace::observer(||crate::agent::trace_view(&self.observe_view_minding(player,self.players[player.index()].mind.status()),&self.content).methods.iter().any(|row|row.allowed));self.tuning_decision_made(player,bindable);}
         self.input_log.push(InputRecord {time:self.time,seq:pending.seq,player,attempt:pending.attempt,turn:turn.clone()});
+        // What the turn rests on is read from the view its chooser was shown, before the turn changes anything:
+        // the reading a person's own decision is given. Only going somewhere or working a place rests on a belief.
+        let uses=if matches!(turn.action,Action::Travel {..}|Action::Hunt {..}|Action::Explore) {crate::agent::belief_uses_view(&self.observe_view_minding(player,self.players[player.index()].mind.status()),&self.content,&turn)} else {Vec::new()};
+        let (first_episode,action)=(self.next_episode,turn.action.clone());
         let report=self.apply(player,turn);
+        if report.action_failure.is_none() {self.capture_decision_evidence(player,first_episode,&action,uses);}
         self.count_turn_report(player,&report);
         if report.action_failure.is_none(){self.pending=None;}
         else if pending.attempt>=2 {
@@ -640,7 +652,7 @@ impl World {
     pub(crate) fn observe_own_skills(&mut self,id:PlayerId) {
         let Some(kind)=self.content.runtime.fact(FactName::PlayerSkill) else{return;};
         let skills:Vec<_>=self.players[id.index()].proficiency.iter().map(|(&skill,&value)|(skill,value)).collect();
-        for (skill,value) in skills {self.learn(id,Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:id.0,b:u32::from(skill.0)},value:i32::from(value.get()),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
+        for (skill,value) in skills {self.learn(id,Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:id.0,b:u32::from(skill.0)},value:i32::from(value.get()),confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false});}
     }
     fn daily_review(&mut self,id:PlayerId) {
         let day=self.time.day();if self.players[id.index()].last_review_day==day{return;}
@@ -720,6 +732,9 @@ impl World {
                 || grounds.iter().any(|ground|ground.location.index()>=self.content.locations.len() || ground.day>self.time.day()) {
                 return Err("invalid subjective training-ground memory".into());
             }
+            if person.beliefs.iter().any(|belief|belief.learned_event.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("a belief names a learning the chronicle does not hold".into());}
+            person.incidents.validate(self.content.incidents.len())?;
+            if person.incidents.len()>usize::from(self.content.tuning.incident_limit)||person.incidents.with_events().any(|(_,event)|event.is_some_and(|event|event.index()>=self.chronicle.len())) {return Err("a person's incidents exceed their bound or name a learning the chronicle does not hold".into());}
             let state=&person.renown;let limit=self.content.renown.karma_limit;
             if state.karma < -limit||state.karma>state.ceiling||state.ceiling>limit||state.ceiling < -limit||state.next>=8||(!state.deeds.is_empty()&&state.deeds.len()!=self.content.deeds.len())||state.named_floors.windows(2).any(|pair|pair[0]>=pair[1])||state.read_boards.windows(2).any(|pair|pair[0].0>=pair[1].0) {return Err("invalid renown state".into());}
             if state.fortunes.iter().flatten().any(|fortune|fortune.kind.index()>=self.content.fortunes.len()) {return Err("fortune kind is outside the pack".into());}
@@ -991,7 +1006,7 @@ mod daily_fame_tests {
         world.sync_fame_fixture();world
     }
     fn heard(world:&World,person:u32,value:i32,confidence:i32)->Belief {
-        Belief {origin:None,evidence:Default::default(),key:FactKey {kind:world.content.runtime.fact(FactName::Deed).unwrap(),a:person,b:0},value,confidence:Permille::new(confidence),source:Source::Told(PlayerId(1)),hops:2,learned:world.time,contested:false}
+        Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind:world.content.runtime.fact(FactName::Deed).unwrap(),a:person,b:0},value,confidence:Permille::new(confidence),source:Source::Told(PlayerId(1)),hops:2,learned:world.time,contested:false}
     }
     fn learn(world:&mut World,holder:u32,person:u32,value:i32,confidence:i32) {world.learn(PlayerId(holder),heard(world,person,value,confidence));}
     fn parity(world:&World) {
@@ -1037,7 +1052,7 @@ mod daily_fame_tests {
         let kind=world.content.runtime.fact(FactName::Reputation).unwrap();
         {let content=Arc::make_mut(&mut world.content);content.tuning.belief_limit=2;content.tuning.belief_capacity_step=0;content.facts[kind.index()].cap=32;}
         learn(&mut world,0,2,10,100);assert_eq!(world.fame(PlayerId(2)),7);
-        for person in [3,4] {world.learn(PlayerId(0),Belief {origin:None,evidence:Default::default(),key:FactKey {kind,a:person,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});}
+        for person in [3,4] {world.learn(PlayerId(0),Belief {learned_event:None,origin:None,evidence:Default::default(),key:FactKey {kind,a:person,b:0},value:1,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:world.time,contested:false});}
         parity(&world);assert_eq!(world.fame(PlayerId(2)),0);
         learn(&mut world,1,2,1,1000);learn(&mut world,1,3,1,500);
         Arc::make_mut(&mut world.content).tuning.belief_limit=1;world.trim_beliefs(PlayerId(1));parity(&world);

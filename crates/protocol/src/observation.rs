@@ -364,6 +364,8 @@ contract! {
 
     pub struct SelfStatus {
         pub romance:crate::RomanceStatus,
+        /// The particular acts this person holds of people, ascending by kind, doer, target and day.
+        pub incidents:Vec<crate::Incident>,
         pub mark:crate::Mark,
         pub fame_rung:FameRung,
         pub registry:Option<RegistryStatus>,

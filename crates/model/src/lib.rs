@@ -15,6 +15,7 @@ pub fn vec_backing<T>(values: &Vec<T>) -> u64 {
         .checked_mul(u64::try_from(size_of::<T>()).expect("allocation width fits u64")).expect("allocation bytes fit u64")
 }
 pub mod craft;
+pub mod incident;
 pub mod renown;
 pub mod theft;
 pub mod whimsy;

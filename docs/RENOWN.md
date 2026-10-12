@@ -51,6 +51,19 @@ Private kinds follow the shared visibility contract
 guild resolvers teach their deeds to the witnesses they compute. From there a deed travels as any belief
 does. A promise broken for lack of col or goods carries no `broken-word` deed and no karma.
 
+**An incident beside a deed.** A deed is how much a person is known for a kind of act, and is what a
+name and standing are reckoned from. The same recorded event also leaves an *incident* with the same
+witnesses: the one act, with its doer, the person it was done to, its day and place
+([knowledge-and-social.md](knowledge-and-social.md#incidents)). An incident kind names the deed kind it
+is an instance of where there is one. The two are stored and travel apart: holding an incident teaches
+no deed and moves no fame, and a person may come to hold either without the other. Both are told:
+an incident goes in the same `Tell`, at the same confidence a deed would be heard at, and a boasted
+act of the teller's own is capped as a boasted deed is. The incident kinds a teller may lay at another
+person's door are `stole`, `attacked` and `killed`, whose deeds are all in `accusation-deeds`. When a
+posting falls, everyone taught the `false-accuser` deed also holds a `falsely-accused` incident of each
+accuser, and those present stop taking the accusers' word for the acts they charged
+([knowledge-and-social.md](knowledge-and-social.md#incidents)).
+
 ### 2.2 What a name is worth, to each person who holds it
 
 `a2_model::renown::name` weighs the deeds **the holder** holds about someone, by weight, count
@@ -194,6 +207,10 @@ towns. Theft strains the thief (`theft-strain`).
 Anyone who saw a crime holds it as a deed seen, at full confidence (their own observed lower
 bound, never the hidden total). A witness may **tell** it, **accuse** at a Registry (§4.5), or
 **keep** it and be paid for silence (§4.4).
+
+Each of them, and the thief, also holds the theft as a `stole` incident naming the thief and the
+victim; nobody else does. Whoever recognises a stolen piece on its carrier holds a `stole` incident
+naming the carrier and no victim, as they hold the carrier's deed: the first thief stays hidden.
 
 ### 4.4 Bribery
 

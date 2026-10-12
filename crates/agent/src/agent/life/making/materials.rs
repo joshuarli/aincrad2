@@ -319,7 +319,7 @@ fn keys(view:&Deliberation,content:&Content,offered:&mut Vec<Candidate>) {
     if !can_propose(view,content,to,&proposal) {return;}
     // Whoever is asked is told where it is to be had, if the asker knows.
     let mut acts=Vec::new();
-    if let Some(known)=known {acts.push(Act::Tell {to,facts:vec![a2_protocol::Assertion {cite_source:true,fact:known.fact.clone(),value:None}],via:None});}
+    if let Some(known)=known {acts.push(Act::Tell {to,facts:vec![a2_protocol::Assertion {cite_source:true,fact:known.fact.clone(),value:None}],incidents:Vec::new(),via:None});}
     acts.push(Act::Propose {to,proposal,via:None});
     offered.push(Candidate {score:content.agent_scoring.place_key_order_priority,acts,action:None});
 }

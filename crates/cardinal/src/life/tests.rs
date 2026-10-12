@@ -354,7 +354,8 @@ fn relationship_rules_compile_and_roundtrip_with_native_receipts() {
     assert!(breach.schema.caused,"a breach cites its wedding");
     let bond=breach.schema.fields.iter().find(|field|field.name=="bond").unwrap();
     assert_eq!(bond.value_type,ChronicleValueType::Id(ChronicleDomain::Marriage));
-    assert_eq!(ChronicleDomain::ALL.last(),Some(&(ChronicleDomain::Marriage,"marriage")));
+    // Domains are appended: the kind of an incident came after marriages and moved nothing before it.
+    assert_eq!(ChronicleDomain::ALL[ChronicleDomain::ALL.len()-2..],[(ChronicleDomain::Marriage,"marriage"),(ChronicleDomain::Incident,"incident")]);
     assert!(pack.domain_len(ChronicleDomain::Marriage).is_none());
 }
 

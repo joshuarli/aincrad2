@@ -685,3 +685,176 @@ Owner decision, 2026-10-10. A battle log sentence for a blow says its damage in 
 the pills beside it may repeat the figure but do not replace it. The rest of the gauge arithmetic stays in the
 pills and calculation sheets. Reason: a log read as prose should not need a table to say how hard a blow landed.
 Rule 15 of `docs/STORY-STYLE.md` carries the wording rule.
+
+### D92 — A belief remembers the event that taught it
+Deep-simulation campaign, 2026-10-12. `Belief` gains `learned_event: Option<EventId>`: the `fact-learned` event of
+a tracked kind, otherwise the first event its delivery was given, nothing for plain perception. It is saved state
+(`SAVE_FORMAT` 71, 188 B per belief from 180) and, like `origin`, never projected to a controller. So that a thing
+heard in a Tell has an event its hearer knows of, the `conversation` is now recorded before the tellings and is
+`caused`: it names each `lie` told in it, and what the hearer learns names the conversation, never the lie (a
+lie is known only to its teller, and a hearer's journal shows the events their own records cite). One Tell holds
+at most eight false assertions, the direct-cause limit; more is `invalid-params`. Reason: a decision that rests on
+a belief could not say where the belief came from, so a lie and the harm it did were two unconnected records.
+*Revisit:* if sales, guild orders, quest teachings or muster briefings should give their deliveries an event too;
+today an untracked belief from one of them names none.
+
+### D93 — A plan's adoption cites where its assumptions were learned
+Deep-simulation campaign, 2026-10-12. `intention-change` cites, beside the goal's adoption, the `learned_event`
+(D92) of each belief the adopted plan assumes: at most four, five causes in all. The edges are on the adoption
+event and are not in the plan's reasons, which every step would repeat; a step reaches them through the adoption
+it already cites. `Turn` still carries no reasons and decision code supplies nothing: the simulation reads the
+planner's own beliefs when it records the adoption. Reason: a plan said which goal it served and not what it took
+to be true, so a lie and the journey made on it were unconnected. Cost: more `because` chains for observer
+patterns, which is intended.
+
+### D94 — An act cites what its weighed memories were of, and a refusal the three heaviest beliefs
+Deep-simulation campaign, 2026-10-12. A `Memory {about, slot}` reason recorded on a `caused` kind also records
+`Event(memory.event)`, read at record time (`World::record_weighed`): thefts, bribe answers, breaches of a
+marriage, duel challenges and refusals, as goal changes already did. A refusal now cites every memory of the
+asker it weighed, not only one that decided the answer. `commitment-refused` also cites the `learned_event` (D92)
+of the three heaviest beliefs about the asker among its terms, by magnitude, ties by fact order; "the three
+heaviest" is the definition of the edge set (`docs/STORY.md` §3.2), chosen so that four memories, three learnings
+and the refuser's plan are exactly the eight direct causes a record keeps. The cap is not raised and nothing is
+dropped: a lighter belief stays a reason and was never a cause. Reason: a slot is overwritten, so a reason that
+names one could not be read later. *Revisit:* if another answer (a duel's, a bribe's) should cite its beliefs.
+
+### D95 — A wrong belief used cites its learning
+Deep-simulation campaign, 2026-10-12. `wrong-belief-use` becomes `caused` (the native schema and
+`content/rules/world/chronicle.kdl`) and cites the `learned_event` (D92) of the belief that was used, when its
+user still holds it at the value they used. `misinformation-harm` already cited the use, so a lie, its hearing,
+its use and the harm are one chain of recorded causes. Both kinds remain truth diagnostics that no journal or
+outcome shows. The world pack's fingerprint moves with the schema; no format constant does.
+
+### D96 — Belief use is read from the view and the turn, for every controller
+Deep-simulation campaign, 2026-10-12. The beliefs a turn rested on (`DecisionBeliefUse`, at most four) were
+collected inside the native decision and never for an external controller, so an external person's wrong belief
+was never recorded as used and their injuries counted as of unknown attribution. The reading is now
+`a2_agent::belief_uses_view(view, content, turn)`: a function of the view and the action taken, called by the
+native decision and by `World::submit_external`. "The plan weighed this danger" is no longer a flag the decision
+passes down but a question of the view: the action is what the held plan does next. Native results change only
+where an action taken for another reason is also the plan's next step. No protocol type changes; `Turn` still
+carries no reasons (decision 5 of the campaign).
+
+### D97 — Causes are read both ways, within bounds, and an edge's role is derived
+Deep-simulation campaign, 2026-10-12. `a2_analysis::history::Causes` gains `effects` (a forward index built the
+first time it is asked for), `walk` (a breadth-first walk under a limit of links and of events that returns the
+events and whether it was complete) and `direct_edges` (each direct cause with its role). The role (`plan`,
+`promise`, `learned`, `recorded`) is `a2_content::runtime::CauseRole`, read by `Content::cause_role` from the two
+kinds and from whether the edge runs through a promise; nothing is stored and `ReasonRef` is unchanged.
+`worldlab why` takes `--roles`, `--effects`, `--max-hops` and `--max-nodes` and prints `causes: complete` or
+`causes: truncated at N` (and the same for `effects`). The unbounded `chain` stays, and story recognition keeps
+its own limit of eight. Reason: the closure of a late event is large, and a reader could not tell a chain that
+ended from one that was cut.
+
+### D98 — Incidents: a particular act as one person holds it
+Deep-simulation campaign, 2026-10-12. A deed belief is a count with no victim, day or place, so nobody could
+hold "this one failed to turn up for me on day 12". `a2_protocol::Incident` is that record: kind, doer, target,
+day, place, source (`took-part`, `saw`, `told`, `read`, `board`), an `EvidenceStatus` reused from beliefs,
+confidence, hops, learned and a status (`held`, `contested`, `withdrawn`). A person's incidents are a store of
+their own (`Player.incidents`, `a2_model::incident::IncidentStore`) beside beliefs and beside `AffairBelief`,
+which is its model and is not migrated. The event at which the holder learned one is kept beside it and is not
+projected. Same kind, doer, target and day is one incident; a new root supports, a repeated root does not.
+State grows by 48 B inline and at most `incident-limit` × 184 B a person; `SAVE_FORMAT` is 73. *Why a new store
+and not a fact kind:* a fact key is (kind, a, b) with one value, and an act needs four keys and a source of its
+own. *Revisit:* whether `AffairBelief` should become an incident kind.
+
+### D99 — The `incident` content family, hung on chronicle kinds as deeds are
+Deep-simulation campaign, 2026-10-12. The world pack declares incident kinds (`incident "<name>" { deed; weight;
+cap }`, dense IDs in `ids.lock`) and a chronicle kind names the kind it records with the roles that did it and
+had it done to them (`incident "<kind>" doer="<role>" target="<role>"`, compiled to
+`ChronicleConsequence::Incident`). `tuning` gains `incident-limit`, uncalibrated so that an overlay can set it;
+zero stores nothing anywhere and is the capability's switch. `PACK_FORMAT` is 75. Ten kinds ship (`stole`,
+`broke-word`, `kept-word`, `abandoned`, `saved`, `treated`, `attacked`, `killed`, `misled`, `refused-help`).
+`falsely-accused` does not: `posting-fell` names the accused and the answerer and not the accusers, and no
+chronicle kind is added or reshaped to carry an act one already records. *Revisit:* give `posting-fell` an
+`accusers` group role, or let a line take its doer from the deed being taught, when that incident is wanted.
+
+### D100 — An incident goes to whoever is taught the event's deed or given its memory
+Deep-simulation campaign, 2026-10-12. Incidents are not handed out when the event is recorded but where its
+deed is taught (`witness_deed`, the crime resolver's `teach_crime`, the recogniser of stolen goods) and where
+its relationship memory is given (a promise kept or broken, a rescue, an abandonment, a treatment, a friend
+killed, a telling found false, a commission or escort refused), to exactly those people, through one function
+(`World::witness_incidents`). Reason: who knows a private act is settled only after the event exists (a theft's
+witnesses are entered in the ledger after it is recorded), and the deed's witness computation and the
+`event_known` gates are then reused, not copied. Consequences: `refused-help` is held only for the two
+proposals that ask for help, though every refusal leaves a memory; a refuser who is not known enough to be
+taught the `refused-help` deed does not hold their own refusal; a liar does not hold `misled` of themselves.
+Storing an incident writes no event and no deed belief.
+
+### D101 — Incidents on the person's own state in both views
+Deep-simulation campaign, 2026-10-12. `SelfStatus` gains `incidents` (`Observation.me.incidents`), and
+`SelfView.incidents` borrows the store's slice in place for a native decision. `PROTOCOL_VERSION` is 39;
+`tests/conformance/incidents.json` is the wire fixture. No decision reads them yet. The word "incident" was
+already used on the wire for the event of an affair accusation (`forgive-incident`, `Reconcile.incident`,
+`AffairBelief.incident`); those keep their names and are event IDs, not incidents in this sense.
+
+
+### D102 — `Tell` carries incidents, and a false doer is a lie
+Deep-simulation campaign, 2026-10-12. `Act::Tell` gains `incidents: Vec<IncidentAssertion>` beside `facts`
+(`IncidentAssertion {incident: IncidentRef {kind, doer, target, day}, doer: Option<PlayerId>}`); the field is
+always written. One verb, one definition: there is no second verb, and every controller says an incident the
+same way. The teller must hold it and not hold it withdrawn. The hearer has it as told by that person, one hop
+further, at `World::told_confidence`, the reckoning `tell_fact_with_cause` now also calls, so a fact and an
+incident from one mouth are equally sure. An inner `doer` other than the held one is a lie: allowed only for an
+incident kind with `lie-allowed` (a new field of the `incident` family, false when absent, which needs a `deed`), recorded
+as a `lie` the liar alone knows of and the conversation cites, with the liar as the false incident's only root.
+The lie-allowed kinds are `stole`, `attacked` and `killed`: exactly those whose deed is in `accusation-deeds`,
+the acts a person can already be falsely charged with. False values and false doers in one Tell share the
+eight-cause limit; a ninth is `invalid-params`. `PROTOCOL_VERSION` is 40, `PACK_FORMAT` 76;
+`tests/conformance/tell-incident.json` is the wire fixture. The native agent tells no incident by `Tell` and never
+names another doer. *Revisit:* a `cite_source` for incidents, which facts have and incidents do not.
+
+### D103 — Incidents pass in tavern talk, under a switch of their own
+Deep-simulation campaign, 2026-10-12. `tuning` gains `gossip-incidents` (1 as shipped; uncalibrated so that an
+overlay can set it; `PACK_FORMAT` 77): how many incidents each side of a tavern conversation passes to the other,
+chosen by the topic rule facts use (`TopicScorer::score_incident`: the news of the kind's deed, the age of the
+act, the speaker's stake in its doer or target) from what the speaker held before the session began. They are
+said after the facts have gone both ways, so that no incident can move the confidence a fact is heard at. A
+share policy, the secrecy cutoff and a bribe for silence withhold an incident whenever they would withhold its
+deed; a withdrawn incident is never passed on. Zero is the switch for incidents in talk and leaves every other
+behaviour of a run identical; `withhold-gossip 1` and `incident-limit 0` stop them too.
+`experiments/deep-sim/off.kdl` sets it and `no-incident-talk.kdl` sets it alone. *Revisit:* the bound of one,
+which was chosen for the chronicle's size and not measured against any outcome.
+
+### D104 — `incident-learned`: hearing of an act is recorded as a claim
+Deep-simulation campaign, 2026-10-12. A new `caused` chronicle kind, `incident-learned` (roles `holder`, `teller`,
+`doer`, optional `target`; fields `incident`, typed by the new chronicle domain `incident`, and `hops`;
+significance 100; `PACK_FORMAT` 78). It is written by `World::hear_incident`, the one place word of an incident
+arrives, when the hearer comes to hold an incident they did not hold or a new root supports one they held, and
+it cites the conversation. It is not written for a repeated word, a dropped arrival or word of what the holder
+took part in or saw, so a run writes one per incident per hearer and a few more. `Content::cause_role` reads an
+edge from it as `learned`. `event_known` gives it to the holder alone. The telling pack's sentence says who
+holds it and who said so; a kind that records a claim (`ChronicleName::claim_speakers`) may not have those roles
+left `unsaid` or `pending`, which Cardinal checks. An incident's day is not in the event: the two number slots
+hold the kind and the hops, and the store holds the day. *Not done, against the plan's wording:* a withdrawal
+writes no `incident-learned`; the overturning or the admission is its record, as an act seen is its own.
+
+### D105 — What a holder saw overturns what they were told, and the first-hand teller is blamed
+Deep-simulation campaign, 2026-10-12. An incident held on someone's word is marked `withdrawn` when its holder
+took part in or saw the same act with another doer, whichever came first; the teller at one hop is blamed
+through the misinformed path a false fact takes (`World::blame_misinformer`: the `misinformed` event, here
+naming the deed of the person falsely named with an actual value of zero, the memory, the `misled` incident and
+the lost reliance). *Assumed:* "the same act" is the same kind, day and target for a `lie-allowed` kind with a
+target. An incident does not identify its act beyond those four fields, and for the common kinds two doers on one
+day to one person are usually two acts (two promises kept to the same person), so only the kinds whose doer can
+be falsified are ever in question. *Cost:* two people who really did attack or rob the same person on the same
+day read as one act to someone who saw one and is told of the other, and the honest teller is blamed.
+*Revisit:* if a gang attack makes that common in a batch; a place or an hour on the key would narrow it.
+
+### D106 — `posting-fell` names its accusers; `falsely-accused`; withdrawal on an overturned posting or an admission
+Deep-simulation campaign, 2026-10-12. Route one of D99: `posting-fell` gains an `accusers` group role, an
+incident line may take a group as its doer where its target is one required person (each member is a doer),
+and the eleventh kind `falsely-accused` (deed `false-accuser`, weight 800, not lie-allowed) is held by whoever
+is taught that deed when a posting falls. `event_known` still gives `posting-fell` to the accused and the
+answerer only: an accuser named in it was not necessarily there. When a posting falls, those in the town mark
+as `withdrawn` the incidents they have on an accuser's word of the accused doing the deed that accuser charged;
+`admit-fabrication` does the same for its listener and is now also accepted when the listener holds such an
+incident from the speaker and no fact (no protocol change: the act still names the deed's fact).
+`PACK_FORMAT` 79; `ids.lock` regenerated (`refused-help` moves from 9 to 10).
+
+### D107 — `broke-word` has a cap of its own
+Deep-simulation campaign, 2026-10-12. Without one, `broke-word` filled about two thirds of every store (6,316 of
+9,428 incidents in a 20-day exercise world), mostly as onlookers' copies, since everyone standing by is taught
+the `broken-word` deed. It is capped at 16 a person, an authoring call and not a measured optimum; within the
+cap the store's own order applies, so a letdown of the holder or of a friend is the last to go. *Revisit:* with
+impressions built, whether an onlooker should hold another's broken promise at all.

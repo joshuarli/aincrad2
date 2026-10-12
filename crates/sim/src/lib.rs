@@ -3,6 +3,7 @@
 pub mod rng;
 pub mod chance;
 pub mod renown;
+mod incidents;
 pub mod crime;
 mod evidence;
 pub mod violence;
@@ -16,6 +17,7 @@ pub mod tuning_trace;
 pub mod guilds;
 mod guild_admin;
 #[cfg(test)] mod guild_admin_tests;
+#[cfg(test)] mod blindness_tests;
 mod guild_works;
 mod guild_politics;
 pub mod ledger;

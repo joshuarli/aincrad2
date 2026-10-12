@@ -25,6 +25,7 @@ chronicle "saved" {
     value "opponent" type="combatant"
     caused
     deed "rescuer" "saved-life"
+    incident "saved" doer="rescuer" target="saved"
     karma "rescuer" 80
 }
 
@@ -64,6 +65,7 @@ chronicle "commitment-kept" {
     actors "beneficiaries" max=65534
     commitment "promise"
     deed "keeper" "kept-word"
+    incident "kept-word" doer="keeper" target="beneficiaries"
     karma "keeper" 10
     caused
 }
@@ -77,6 +79,7 @@ chronicle "commitment-broken" {
     strain "wronged" "betrayed" when="let-down"
     commitment "promise"
     deed "breaker" "broken-word"
+    incident "broke-word" doer="breaker" target="wronged"
     karma "breaker" -40
     caused
 }
@@ -140,6 +143,18 @@ chronicle "fact-learned" {
     actor "learner"
     fact "what"
     value "value" type="number"
+    second "hops" type="number"
+    caused
+}
+// Someone came to hold a particular act on another's word. It records the claim and who made it,
+// never that the act was done.
+chronicle "incident-learned" {
+    significance 100
+    actor "holder"
+    actor "teller"
+    actor "doer"
+    actor "target" optional=#true
+    value "incident" type="incident"
     second "hops" type="number"
     caused
 }
@@ -317,6 +332,7 @@ chronicle "misinformed" {
     fact "what"
     value "confidence" type="number"
     second "actual" type="number"
+    incident "misled" doer="teller" target="learner"
 }
 
 chronicle "commitment-refused" {
@@ -327,6 +343,7 @@ chronicle "commitment-refused" {
     caused
     decided-by "refuser"
     second "refused-ground" type="location" optional=#true
+    incident "refused-help" doer="refuser" target="proposer"
 }
 
 chronicle "commitment-withdrawn" {
@@ -359,6 +376,7 @@ chronicle "conversation" {
     significance 400
     actor "speaker"
     actor "partner"
+    caused
 }
 
 chronicle "fact-sold" {
@@ -485,6 +503,7 @@ chronicle "wrong-belief-use" {
     fact "what"
     value "actual" type="number"
     second "believed" type="number"
+    caused
 }
 
 chronicle "misinformation-harm" {
@@ -522,6 +541,7 @@ chronicle "abandoned" {
     value "opponent" type="combatant"
     caused
     deed "deserter" "abandoned-companions"
+    incident "abandoned" doer="deserter" target="abandoned"
     karma "deserter" -80
 }
 
@@ -557,6 +577,7 @@ chronicle "treated" {
     caused
     karma "medic" 20
     deed "medic" "mended-wounds"
+    incident "treated" doer="medic" target="patient"
 }
 
 chronicle "convalesced" {

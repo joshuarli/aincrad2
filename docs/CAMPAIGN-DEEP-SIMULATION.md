@@ -1,6 +1,6 @@
 # Deep simulation: incidents, impressions and other minds
 
-Status: **plan, not started.** Written 2026-10-11 against `main` at `919638d8`, from an outside brief
+Status: **in progress on `main`** (see §12 and §13). Written 2026-10-11 against `main` at `919638d8`, from an outside brief
 (`deep-simulation.md` at the repository root) checked against the code. Where the two disagreed the code won;
 Appendix A lists the disagreements. Every `path:line` below was read at that commit and is a place to start
 looking, not a promise that the line has not moved.
@@ -680,10 +680,76 @@ Each is written into `docs/DECISIONS.md` (from D92) in the commit that makes it,
 
 The executor appends: date, the question, what was assumed, why, and what would reverse it.
 
+- **2026-10-12. The phase-end loop is too slow as written.** Measured on the untouched tree: a cold `make ci`
+  is 57 minutes (15 of build, 26 of workspace tests, 7 of determinism); a 180-day exercise seed is 85 to 265
+  seconds of simulation, not the six the profile's reference implies. The owner asked for the loop to be cut.
+  Assumed: a phase ends with the tests of the crates it touched (by crate, not the workspace), `make exercise`
+  only where its counters matter, and the paired standard batch; the full `make ci` runs after P3 and at the
+  P7 close. Reverse it by running `make ci` at any phase end; nothing else depends on the choice.
+- **2026-10-12. The standard batch does not use `--profile exercise`.** That profile runs its seeds one after
+  another so their timings compare (16 minutes). The same world is
+  `batch --overlay experiments/exercise.kdl --floors 3 --day-cap 180 --seeds 1,2,42 --metrics-only`, which runs
+  the seeds side by side (5.5 minutes) and reaches the same clear days. Timing metrics from these batches are
+  therefore not comparable with the exercise's and are not reported as such. A run directory is 0.7 GB; they
+  are deleted once compared and the metrics files kept.
+- **2026-10-12. `main` moved during P0.** `deep-sim` was fast-forwarded from `9c487211` to `af2f83d5`
+  (worldlab storage only) after the baseline `make ci` and before the exercise and the batch.
+- **2026-10-12. Calibrated numbers cannot be switched by an overlay.** Calibration is applied after overlays
+  (`TUNING.md` §1), so `patch tuning { gossip-facts 0; }` compiled to a pack that still said 2 and the
+  `no-gossip` run was bit-identical to the baseline. Assumed, against rule 9 of §4: every switch and cap of
+  §5.6 (`incident-limit`, `gossip-incidents`, `impression-limit`, `presumed-limit`, `expect-weight`,
+  `approach-floor`, `answer-prior`, the bridge flags) is an uncalibrated `tuning` field, as `belief-limit` is,
+  so that `experiments/deep-sim/off.kdl` can set it. Reverse it by moving the weights into the calibration
+  profile once the experiments are over; the off overlay then becomes a calibration grid.
+- **Owner, during P3: the campaign moves to `main`.** `deep-sim` was merged into `main` (which had taken a
+  set of performance changes) and work continues there. This replaces decision 1 of §3 and the branch rules
+  of §0.3 and §10; still never push. Four files conflicted where the performance work and the campaign
+  touched the same lines (`agent.rs`, `observation.rs`, `social.rs`, `topics.rs`); the topic scorer keeps the
+  performance work's per-kind worth table and the campaign's incident ranking reads it. Batches made before
+  the merge are not comparable with those after it: the P3 phase-end batch is the new reference.
+- **An agent's cleanup removed the integrator's scratch directory**, and with it the raw P0 logs. Their
+  figures are in §13. Scratch for phase-end runs is now kept apart from the directory agents are told to use.
+
 ## 13. Campaign log
 
 The executor appends one row per phase end: what landed, the commands run, the figures before and after, what is
 unverified.
+
+| Phase | Landed | Commands | Figures | Unverified |
+|---|---|---|---|---|
+| P0.1 baseline | branch `deep-sim` | `make ci` at `9c487211`; `make exercise` and `target/iteration/worldlab batch --overlay experiments/exercise.kdl --floors 3 --day-cap 180 --seeds 1,2,42 --metrics-only -o batches/deep-sim/base` at `af2f83d5` | **Known failures:** battlelab suites `morale-cascade` (54.7% rout) and `narration-reads-well` (3 unresolved pronouns, `floor1-frenzy-boar`), and so the test `a2-battlelab tests::every_fast_check_suite_passes_on_the_shipped_packs`; `make exercise` fails with "day 100 decision cost was not measured" (seeds 2 and 42 clear floor 3 on days 56 and 88 and the run ends there) and its simulation time is 498 s against a stop of 45 s. Everything else in `make ci` passed, determinism included. Floor 3 cleared on day 119, 56 and 88 (seeds 1, 2, 42) | The exercise's six measures were not printed because the command failed first; the batch's metrics stand in |
+| P0.2 to P0.5 defects and the blindness helper | `d54b9497` (sour memories signed), `313ed257` (nerve band check binds), `a91c2fec` (calibration docs), `9a519166` (`crates/sim/src/blindness_tests.rs`: `assert_blind`, `assert_blind_between`; mutations: the unnoticed thief seen by a bystander and by the victim, another's purse) | `cargo test --profile iteration-test -p a2-sim -p a2-agent -p a2-model` passes; the standard batch into `batches/deep-sim/p0` | Floor 3 cleared on day 68, 100 and 82 (was 119, 56, 88): the two fixes change who is screened from a raid and what reasons are recorded, and three seeds do not say which way the world moved. `batches/deep-sim/p0` is the reference for P1's zero-difference proof | Finding: only the owned `Observation` carries `opportunities`, so a decision over the borrowed view never takes a storylet offer; the helper compares each view across the two worlds, not the two views with each other |
+| P1 society, measured | `7cb39d82` (counters: `funnel.<stage>` rows `muster-briefing`, `guild-order-carried`, `quartermaster-issue`, `promise-broken`, `no-show-fitness`; `SAVE_FORMAT` 70), `00ab171e` (seven overlays under `experiments/deep-sim/links/`; four `withhold-*` tuning switches, zero as shipped; `pool-capacity 0` allowed; overlays may patch `guilds`; `PACK_FORMAT` 73), `f48d33af` (`experiments/deep-sim/links.json`; a plan-level `overlays` list in the matrix manifest) | `target/iteration/worldlab matrix experiments/deep-sim/links.json` (36 minutes, 24 runs) into `batches/deep-sim/p1-links`; its baseline compared key by key with `batches/deep-sim/p0/metrics.csv` | **Nothing else moved:** of 6,768 metric keys present before, the only ones that differ on any seed are timings and sizes (`elapsed_micros`, `ns_per_decision`, `day100_ns_per_decision`, `decisions_per_second`, `story.recognition_micros`, `instrumentation.state_bytes`, `peak_allocation_bound*`, `snapshot_bytes`). The links register and the triggers are below | Three seeds: every interval below is a pilot. The run directories were deleted (14 GB); metrics, health and `matrix.json` are kept |
+
+**Links register (P1).** Paired median over seeds 1, 2, 42 and the matrix's bootstrap interval; baseline medians are floor 3 cleared on day 82, 25 deaths, 12 boss surprises.
+
+| Link removed | Class | Figures |
+|---|---|---|
+| Boss patterns shared at muster | no measurable effect in the batch | clear day 0 [-13, 14]; deaths 0 [-4, 5]; surprises +1 [0, 1]. Only 63 of 211 musters passed any pattern on (5 of 22, 58 of 122, 0 of 67), and seed 42 is bit-identical to the baseline |
+| Guild knowledge pool | changes the world, direction not established | clear day -26 [-33, 6]; deaths -10 [-11, 3]; surprises -1 [-2, -1]. About 2,000 to 3,200 pool consults a run |
+| Guild combat orders and standards | changes outcomes, and for the better when removed | clear day -4 [-29, -4]; deaths -4 [-9, -2]; both exceed the matrix's noise test on three pairs. A finding for the owner: support in a fight costs days and lives here, or three seeds mislead |
+| Quartermaster issue | not exercised | 77 attempts in three runs, none issued (the store had no draught or the fighter no room); the variant is bit-identical |
+| Deed terms in replies | changes the world, direction not established | clear day +3 [-43, 9]; deaths -11 [-15, 10] |
+| Reliability in replies | changes the world, direction not established | clear day -23 [-41, 7]; deaths +1 [-18, 14] |
+| Tavern gossip | not measured | the overlay did not take effect (decision log); a working switch is owed |
+
+Other figures the counters gave, for the owner: of 1,919 musters in three runs, 158 formed; 1,613 failed for too few signed and 148 for too few present. Promises broken by absence number 2,079, 3,560 and 2,477 a run.
+
+**Bridge triggers (P1).**
+
+| Bridge | Trigger | Answer |
+|---|---|---|
+| A briefing someone can miss | removing muster sharing changes a boss outcome in the batch, or the battle scenarios with a true, a stale and no briefing differ | **Yes, on the second clause only.** The batch shows nothing (above). Battlelab's `misinformation` suite on the baseline: first kill in 66 ticks told true against 116 told false |
+| Absence with a cause | at least one in ten no-shows is by an unfit obligor | **No.** Hurt or nerve-withdrawn obligors were 86 of 2,079, 38 of 3,560 and 45 of 2,477 no-shows: 4.1%, 1.1% and 1.8%. Not built |
+| The roster as a person sees it | musters fail for want of numbers while people who met the level ask stayed unsigned | **First half yes** (84% of musters fail for too few signed). The second half is not yet counted; a counter of eligible unsigned people at a failed muster is owed before P6 |
+
+| Phase | Landed | Commands | Figures | Unverified |
+|---|---|---|---|---|
+| P2 causal links | `d935f0f1`, `4ef8e334` (a belief keeps its learning event; `SAVE_FORMAT` 71), `4977ffbc` (a plan's adoption cites its assumptions' learning), `8521284f` (weighed memories' events; a refusal's three heaviest beliefs), `264789b7` (`wrong-belief-use` and `conversation` are `caused`), `ede651e0`, `56030cb0` (belief use for every controller), `5b25c70c` (bounded walk, effects, roles, `worldlab why --roles --effects --max-hops --max-nodes`); D92 to D97. Then `149a26bc` (roster counters; `SAVE_FORMAT` 72) and `997ba34d` (`withhold-gossip`; `PACK_FORMAT` 74) | the crate suites of sim, agent, model, analysis, story, protocol, content pass (the worker's run); `target/iteration/worldlab matrix experiments/deep-sim/gossip.json` into `batches/deep-sim/p2-gossip`, its baseline compared key by key with P1's | **The world did not move:** clear days 68, 100, 82 and every event count are as in P1. What moved: `story.broken-commitment-refusal` matches 235, 447, 299 to 452, 756, 556 (refusals now cite the memory they weighed; no other storylet's count changed); encoded chronicle 3,744, 4,182, 3,629 to 3,761, 4,203, 3,648 B per player-day; state 349,224 to 351,784 B per player. **Unused in the batch:** no `lie` and no `wrong-belief-use` event occurred in any seed, so the lie-to-harm chain is proven by fixture only | **Defect, owed a fix:** the belief-use pass re-walks the plan's next step and notes the `ascent-candidate` funnel a second time (attempts up 0.3%). **Known failure, missed at P0:** the encoded chronicle was already 3,744 B per player-day on the baseline against the 2,048 gate; the campaign reports its own increments against that. A Tell is now refused above eight false assertions (D-entry) and Tell records the conversation before its tellings; `make ci` not run (decision log) |
+
+**Tavern gossip, measured with a working switch:** changes outcomes. Clear day -3 [-28, -2] (exceeds the noise test on three pairs), deaths -11 [-16, 7], surprises 0 [-2, 3]: the worlds without gossip cleared sooner. Another link whose removal does not hurt.
+
+**The roster trigger, answered: yes.** At every one of the 1,613 musters that failed for too few signed, enough eligible unsigned people existed for the raid to form: on average 172 living people at the level ask, unsigned and in no raid, of whom 35 stood in the caller's town. The roster bridge is built in P6; the briefing bridge too; absence with a cause is not.
 
 ## Appendix A. Where the brief and the code disagreed
 

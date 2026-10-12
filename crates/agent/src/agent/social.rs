@@ -297,8 +297,9 @@ pub(super) fn proposal_value(view: &AgentView<'_>, content: &Content, proposal: 
 fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, message: &InboxMessage, proposal: &Proposal) -> (ProposalScore,i32) {
     let edge = view.relationships.with(message.from);
     let trust = edge.as_ref().map_or(0, |r| {
-        let competence=if matches!(proposal,Proposal::Exchange {..}|Proposal::Commission {..}|Proposal::Lesson {..}) {i32::from(r.reliability[1])}else{0};
-        let promise=if matches!(proposal,Proposal::Meet {..}|Proposal::Exchange {..}|Proposal::Pay {..}|Proposal::Commission {..}|Proposal::Escort {..}|Proposal::Loan {..}|Proposal::Lesson {..}|Proposal::Outing {..}|Proposal::Spar {..}|Proposal::RaidSignup {..}) {i32::from(r.reliability[3])}else{0};
+        let reliable=content.tuning.withhold_reply_reliability==0;
+        let competence=if reliable&&matches!(proposal,Proposal::Exchange {..}|Proposal::Commission {..}|Proposal::Lesson {..}) {i32::from(r.reliability[1])}else{0};
+        let promise=if reliable&&matches!(proposal,Proposal::Meet {..}|Proposal::Exchange {..}|Proposal::Pay {..}|Proposal::Commission {..}|Proposal::Escort {..}|Proposal::Loan {..}|Proposal::Lesson {..}|Proposal::Outing {..}|Proposal::Spar {..}|Proposal::RaidSignup {..}) {i32::from(r.reliability[3])}else{0};
         i32::from(r.trust)+competence+promise
     });
     let affinity = edge.as_ref().map_or(0, |r| i32::from(r.affinity));
@@ -310,13 +311,14 @@ fn proposal_score_and_without_memory(view: &Deliberation, content: &Content, mes
             && call.window.as_ref().is_some_and(|window|now(view)<window.start)
             && call.obligations.iter().any(|duty|duty.player==view.me.id&&duty.duty==ObligationDuty::Attend&&duty.state==ObligationState::Pending))
             .then(||!known_dead(view,message.from)&&view.here.players.iter().find(|player|player.player==message.from)
-                .is_some_and(|player|u16::from(player.level)>=content.bosses[boss.index()].raid_min_level&&player.raid.is_none()&&player.nerve_band<4))
+                .is_some_and(|player|u16::from(player.level)>=content.bosses[boss.index()].raid_min_level&&player.raid.is_none()&&player.nerve_band<2))
     } else {None};
     let mut terms = Vec::new();
     // Only deeds and luck held of the proposer weigh here.
     let (deed,luck)=(content.runtime.fact(FactName::Deed),content.runtime.fact(FactName::Luck));
     for belief in view.beliefs.matching(|kind,_|Some(kind)==deed||Some(kind)==luck).filter(|belief|belief.fact.a==message.from.0) {
         if Some(belief.fact.kind)==content.runtime.fact(FactName::Deed) {
+            if content.tuning.withhold_reply_deeds!=0 {continue;}
             let name=a2_model::renown::name(content,message.from,[belief.clone()]);
             let weight=mul_div(i64::from(name.standing),i64::from(content.renown.proposal_weight),1000);
             terms.push(Reason {reference:ReasonRef::Belief(belief.fact),weight:score_input(weight)});
@@ -559,6 +561,15 @@ mod tests {
         let known=score(&actor,&mut content);
         assert!(known.utility>=i32::from(content.tuning.proposal_threshold),"friendship and held kept-word claims outweigh the negative loan value");
         assert!(known.terms.iter().any(|reason|reason.reference==ReasonRef::Belief(fame.clone())&&reason.weight>0));
+        // Each link into the answer can be withheld on its own: the held name, and how reliably the lender has kept promises.
+        content.tuning.withhold_reply_deeds=1;
+        assert!(!score(&actor,&mut content).terms.iter().any(|reason|reason.reference==ReasonRef::Belief(fame.clone())),"a withheld name is not weighed");
+        content.tuning.withhold_reply_deeds=0;
+        actor.relationships.iter_mut().find(|edge|edge.player==lender).unwrap().reliability=[0,0,0,50];
+        let reliable=score(&actor,&mut content).utility;
+        content.tuning.withhold_reply_reliability=1;let unreliable=score(&actor,&mut content).utility;content.tuning.withhold_reply_reliability=0;
+        assert!(reliable>unreliable,"a kept-promise record raises the score only while it is weighed");
+        actor.relationships.iter_mut().find(|edge|edge.player==lender).unwrap().reliability=[0;4];
         assert!(!known.accept,"knowing every recipe leaves nothing to borrow a craft book for");
         actor.me.making.recipes.clear();
         assert!(score(&actor,&mut content).accept,"a readable book teaching an unknown recipe remains worth borrowing");
@@ -733,6 +744,22 @@ mod tests {
         assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}),"the live-call role does not bypass distrust");
         actor.relationships.clear();actor.commitments.clear();
         assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}),"without an own live call the ordinary invitation score remains");
+    }
+
+    #[test]
+    fn an_applicant_whose_nerve_has_gone_is_not_taken_on_as_a_recruit() {
+        let (mut content,mut actor)=raid_planning_fixture();
+        content.tuning.proposal_threshold=400;
+        content.traits.push(TraitDef::axis(TraitId(4),"ambition"));
+        actor.mind.traits.iter_mut().find(|held|held.kind==TraitId(0)).unwrap().value=Permille::new(243);
+        actor.mind.traits.push(TraitStatus {kind:TraitId(4),value:Permille::new(822)});
+        actor.commitments.push(CommitmentStatus {id:CommitmentId(0),proposer:actor.me.id,recipient:actor.me.id,proposal:Proposal::RaidSignup {boss:BossId(0)},state:CommitmentState::Accepted,
+            obligations:vec![ObligationStatus {player:actor.me.id,duty:ObligationDuty::Attend,state:ObligationState::Pending}],offered_items:vec![],window:Some(Window {start:SimTime(120),end:SimTime(360)}),location:Some(actor.me.location)});
+        actor.inbox=vec![InboxMessage {id:MessageId(0),from:PlayerId(1),time:SimTime::ZERO,content:MessageContent::Proposal(Proposal::RaidSignup {boss:BossId(0)}),via:None,appeal:0}];
+        actor.here.players[0].nerve_band=1;
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:true}),"a shaken applicant still has the nerve for the raid");
+        actor.here.players[0].nerve_band=2;
+        assert!(decide(&actor,&content).acts.contains(&Act::Reply {message:MessageId(0),accept:false}),"an applicant whose nerve has gone is refused");
     }
 
     #[test]
@@ -1614,7 +1641,7 @@ mod tests {
         }
         actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: actor.here.players[0].player, affinity: 100, trust: 100, respect: 0, familiarity: Permille::ONE, friend: true, memories: vec![], seen: None, dead: false, occupation: None });
         let turn = decide(&actor, &content);
-        let recipients: Vec<_> = turn.acts.iter().filter_map(|act| if let Act::Tell { to, facts: assertions, via: None } = act {
+        let recipients: Vec<_> = turn.acts.iter().filter_map(|act| if let Act::Tell { to, facts: assertions, incidents:_,via: None } = act {
             assert_eq!(assertions.iter().map(|assertion| assertion.fact.clone()).collect::<Vec<_>>(), facts);
             assert!(assertions.iter().all(|assertion| assertion.value.is_none()));
             Some(*to)

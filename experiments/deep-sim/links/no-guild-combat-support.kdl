@@ -1,0 +1,7 @@
+// Do a guild's combat standards and orders matter in a fight? As shipped, members of one guild who
+// fight side by side carry the guild's chosen standards into the fight, and a marshal's order binds
+// those who give them authority. Here neither enters a fight (the trophy hall still hearts a company).
+// Standards are still bought and orders still given, so their cost stays and their effect goes:
+// `funnel.guild-order-carried` and `events.guild-standard-used` are zero. Read deaths, fights won and
+// boss outcomes for guilded fighters.
+patch tuning { withhold-combat-support 1; }

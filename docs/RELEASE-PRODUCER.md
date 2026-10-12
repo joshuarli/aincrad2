@@ -13,7 +13,7 @@ a2-cardinal release diff LEFT RIGHT [--json]  identified profile, effective-pack
 ```
 
 `DIR` supplies the world, battle and narration sources together. Calibration profiles and the
-`calibration` subcommands (`export-default`, `validate`, `schema`, `catalogue`, `grid`) are described in
+`calibration` subcommands (`export-default`, `validate`, `catalogue`, `grid`) are described in
 [TUNING.md](TUNING.md).
 
 ## What a build does
