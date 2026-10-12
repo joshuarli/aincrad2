@@ -792,6 +792,11 @@ impl<'a> Ctx<'a> {
                 entry.attrs=entry.attrs.replace(&self.data("size","narrow"),"");
                 entry.attrs.push_str(&self.data("parent",parent.key()));
             }
+            // A title that names a person (their death, their record, their bands) says whose, so that the page can link
+            // the name in it and mark it as it marks theirs everywhere.
+            if let Some(who)=Self::person_of(target).filter(|_|!matches!(target,Ref::Player(_))).filter(|who|self.has_sheet(Ref::Player(*who))) {
+                entry.attrs.push_str(&self.data("title-of",self.key(Ref::Player(who))));
+            }
             let head=self.assets.render_inline("entry-head.html",&[("key",&key),("eyebrow",&entry.eyebrow),("title",&entry.title),("kind",entry.kind),("tip",&entry.tip),("attrs",&entry.attrs)]);
             let body=entry.body;
             let mut library=self.library.borrow_mut();

@@ -156,9 +156,6 @@ function dressMention(mention, tab) {
     if (standing) for (const name of ['tier', 'rank', 'medal', 'gone']) if (standing[name]) mention.dataset[name] = standing[name];
 }
 
-function dress(root, tab) {
-    for (const mention of root.querySelectorAll(MENTION)) dressMention(mention, tab);
-}
 // A mention said again within one card is a span that is no link but is still the person it names: it takes where
 // they stand in the tab, so that a second mention of someone who fell is marked as the first is.
 function dressQuiet(quiet, tab) {
@@ -166,9 +163,12 @@ function dressQuiet(quiet, tab) {
     if (standing) for (const name of ['tier', 'rank', 'medal', 'gone']) if (standing[name]) quiet.dataset[name] = standing[name];
 }
 
+function dress(root, tab) {
+    for (const mention of root.querySelectorAll(MENTION)) dressMention(mention, tab);
+    for (const quiet of root.querySelectorAll('.quiet[data-of]')) dressQuiet(quiet, tab);
+}
 
 function hydrateDeferredReferences(root) {
-    for (const quiet of root.querySelectorAll('.quiet[data-of]')) dressQuiet(quiet, tab);
     const markers = root.querySelectorAll('m[data-deferred-ref]');
     if (markers.length === 0) return;
     const holder = document.createElement('template');
@@ -347,6 +347,17 @@ function buildModal(key) {
     </header><div class="modal-body"></div>`;
     dialog.querySelector('.kind').textContent = entry.dataset.eyebrow;
     dialog.querySelector('h2').textContent = entry.dataset.title;
+    // A title that names a person links the name, which is then marked as every mention of them is.
+    const whose = entry.dataset.titleOf ? library.get(entry.dataset.titleOf) : null;
+    const at = whose ? entry.dataset.title.indexOf(whose.dataset.title) : -1;
+    if (at >= 0) {
+        const name = document.createElement('a');
+        name.className = 'ref';
+        name.dataset.ref = entry.dataset.titleOf;
+        name.dataset.kind = 'player';
+        name.textContent = whose.dataset.title;
+        dialog.querySelector('h2').replaceChildren(entry.dataset.title.slice(0, at), name, entry.dataset.title.slice(at + whose.dataset.title.length));
+    }
     dialog.querySelector('.modal-body').append(entry.content.cloneNode(true));
     // A sheet told as of the tab it is opened in needs no note of when it is told.
     for (const note of dialog.querySelectorAll('.asof[data-tab]')) if (note.dataset.tab === currentTab) note.remove();
