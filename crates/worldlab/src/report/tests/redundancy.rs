@@ -97,22 +97,25 @@ fn a_sheet_the_tabs_would_have_told_differently_is_stored_once_and_says_when_it_
     let sheet=entry_in(&html,"floor-1","p3");
     assert!(sheet.ends_with("</p>")&&sheet.contains("<p class=\"asof\" data-tab=\"world\">Told so far: day 9, at the end of the run.</p>"),"{sheet}");
     // A sheet both tabs would have told alike has no note.
-    assert!(!entry_in(&html,"floor-2",&Ref::Term(Term::Word(Word::Level)).key()).contains("class=\"asof\""));
+    assert!(!entry_in(&html,"floor-2",&Ref::Term(Term::Word(Word::Col)).key()).contains("class=\"asof\""));
 }
 
 #[test]
-fn a_technique_is_folded_into_its_weapon_family_and_a_status_into_the_glossary() {
+fn a_technique_is_kept_with_its_weapon_type_and_a_status_in_the_glossary() {
     let saved=fixture();let ctx=context(&saved);
     let pack=&saved.battle;
-    // A technique that a weapon family grants is kept in the family's sheet.
+    // A technique that a weapon family grants is kept with the weapon type, not under the family's short ladder.
     let (family,technique)=pack.families.iter().enumerate().find_map(|(at,family)|family.abilities.first().map(|ability|(at,*ability))).expect("a weapon family grants a technique");
     let (family_key,move_key)=(Ref::Term(Term::Rule(a2_analysis::told::Rule::Family(a2_battle::FamilyId(family as u8)))).key(),Ref::Term(Term::Rule(a2_analysis::told::Rule::Ability(technique))).key());
     ctx.mention(a2_analysis::told::Rule::Ability(technique));
+    ctx.mention(a2_analysis::told::Rule::Family(a2_battle::FamilyId(family as u8)));
     let status=saved.battle.core.staggered.expect("the rules have a staggered status");
     ctx.mention(a2_analysis::told::Rule::Status(status));
     let library=ctx.library();
     let status_key=Ref::Term(Term::Rule(a2_analysis::told::Rule::Status(status))).key();
-    for (key,parent) in [(&move_key,&family_key),(&status_key,&"glossary-conditions".to_owned())] {
+    let weapon_type=saved.world.links.family_types[family].expect("the family is a weapon type");
+    let type_key=Ref::Term(Term::WeaponType(weapon_type)).key();
+    for (key,parent) in [(&move_key,&type_key),(&status_key,&"glossary-conditions".to_owned())] {
         let head=library.split(&format!("data-sheet=\"{key}\"")).nth(1).unwrap().split("</template>").next().unwrap();
         assert!(head.contains(&format!(" data-parent=\"{parent}\"")),"{key} says where it is kept: {head}");
         assert!(head.split_once('>').unwrap().1.is_empty(),"{key} has no body of its own");
@@ -122,8 +125,8 @@ fn a_technique_is_folded_into_its_weapon_family_and_a_status_into_the_glossary()
     }
     // A mention of it is still a term mention, and the key is not stored twice.
     assert_eq!(library.matches(&format!("data-sheet=\"{move_key}\"")).count(),1);
-    // A weapon family is a sheet of its own.
-    assert!(!sheet_in(&library,&family_key).contains(" data-parent="));
+    // A weapon family and its weapon type are sheets of their own.
+    assert!(!sheet_in(&library,&family_key).contains(" data-parent=")&&!sheet_in(&library,&type_key).contains(" data-parent="));
 }
 
 #[test]
@@ -156,4 +159,37 @@ fn the_page_opens_a_folded_term_at_its_place_in_the_sheet_it_is_kept_in() {
     assert!(script.contains("const said = fold.querySelector(':scope > .lede') ? '' : library.get(fold.dataset.fold)?.dataset.tip;"));
     let search=include_str!("../search.js");
     assert!(search.contains("node.hasAttribute('data-fold')"),"the sheet is not found by the words of what is folded into it");
+}
+
+#[test]
+fn a_creature_links_the_rules_it_fights_by_and_the_terms_of_that_fight_are_kept_under_them() {
+    let saved=fixture();let ctx=context(&saved);
+    let (monster,species)=saved.world.links.monsters.iter().enumerate().find_map(|(at,species)|species.map(|species|(a2_base::ids::MonsterId(at as u16),species))).expect("a creature is a species in a fight");
+    let rules=Ref::Term(Term::Rule(Rule::Species(species))).key();
+    let creature=sheet(&ctx,Ref::Monster(monster));
+    // The creature's own sheet is short and says where its fight is told; none of that fight is folded under it.
+    assert!(creature.contains(&format!("<a class=\"more\" data-term=\"{rules}\">How it fights, by the rules of the fight</a>")),"{creature}");
+    assert!(!creature.contains("class=\"fold\""),"no term of the fight is kept under a creature's sheet: {creature}");
+    // The rules are a sheet of their own, and what the species fights with is kept under it.
+    let species_def=&saved.battle.species[species.index()];
+    let weapon=species_def.equipment.iter().find(|piece|saved.battle.equipment[piece.index()].natural).copied().expect("a species has a natural weapon");
+    let weapon_key=Ref::Term(Term::Rule(Rule::Equipment(weapon))).key();
+    ctx.mention(Rule::Equipment(weapon));
+    let library=ctx.library();
+    assert!(!sheet_in(&library,&rules).contains(" data-parent="),"the rules of a creature are a sheet of their own");
+    let head=library.split(&format!("data-sheet=\"{weapon_key}\"")).nth(1).unwrap().split("</template>").next().unwrap();
+    assert!(head.contains(&format!(" data-parent=\"{rules}\"")),"a natural weapon is kept under its species' rules: {head}");
+}
+
+#[test]
+fn a_weapon_family_is_a_ladder_of_techniques_and_of_weapons_of_five_rows_each() {
+    let saved=fixture();let ctx=context(&saved);
+    let family=a2_battle::FamilyId(saved.battle.families.iter().position(|family|family.abilities.len()>5).expect("a family with many techniques") as u8);
+    let sheet=sheet(&ctx,Ref::Term(Term::Rule(Rule::Family(family))));
+    for section in ["techniques","weapons"] {
+        let body=section_of(&sheet,section).unwrap_or_else(||panic!("the family has {section}: {sheet}"));
+        assert!(body.matches("class=\"row\"").count()<=5,"{section} is five rows at most: {body}");
+    }
+    assert!(section_of(&sheet,"techniques").unwrap().contains("more techniques</a>"),"the rest of the techniques is one link: {sheet}");
+    assert!(!sheet.contains("class=\"fold\""),"no technique card is kept under a family's short sheet");
 }

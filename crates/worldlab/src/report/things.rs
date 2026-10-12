@@ -207,13 +207,18 @@ impl<'a> Ctx<'a> {
             What::Fought {fight,holder,kills}=>{
                 let record=self.fight(*fight);
                 let carried=self.say_plain(if weapon {"things-carried"} else if content.items[piece.kind.index()].kind==ItemKind::Armor {"things-wore"} else {"things-had"},&[]);
-                let mut told=match (record.boss,record.result) {
-                    (Some(boss),FightResult::Won)=>self.say_plain("things-fought-boss",&[("{who}",self.who(*holder)),("{carried}",carried),("{boss}",self.mention(Ref::Boss(boss))),("{at}",at.clone())]),
-                    (_,result)=>self.say_plain("things-fought",&[("{who}",self.who(*holder)),("{carried}",carried),("{enemy}",self.fight_enemy_html(record)),("{at}",at.clone()),("{result}",self.say_plain(match result {
-                        FightResult::Won=>"things-result-won",FightResult::Fled=>"things-result-fled",FightResult::Defeated=>"things-result-lost",FightResult::Stalemate=>"things-result-stalemate"},&[]))]),
+                // The fight it was carried into opens from how it came out, in the line's own words, so a line stays a line.
+                let (mut told,boss_won)=match (record.boss,record.result) {
+                    (Some(boss),FightResult::Won)=>(self.say_plain("things-fought-boss",&[("{who}",self.who(*holder)),("{carried}",carried),("{boss}",self.mention(Ref::Boss(boss))),("{at}",at.clone())]),true),
+                    (_,result)=>{
+                        let how=self.say_plain(match result {
+                            FightResult::Won=>"things-result-won",FightResult::Fled=>"things-result-fled",FightResult::Defeated=>"things-result-lost",FightResult::Stalemate=>"things-result-stalemate"},&[]);
+                        (self.say_plain("things-fought",&[("{who}",self.who(*holder)),("{carried}",carried),("{enemy}",self.fight_enemy_html(record)),("{at}",at.clone()),("{result}",self.mention_as(Ref::Fight(*fight),&how))]),false)
+                    },
                 };
                 if weapon&&*kills>0 {told.push_str(&self.say_plain("things-kills-in-it",&[("{kills}",kills.to_string()),("{who}",self.who(*holder))]));}
-                told.push_str(&self.fight_chips(self.mention(Ref::Fight(*fight))));told
+                if boss_won {told.push_str(&self.fight_chips(self.mention(Ref::Fight(*fight))));}
+                told
             },
             What::Told=>step.event.map_or(String::new(),|event|self.told_event(&world.chronicle[event.index()])),
         }
@@ -294,7 +299,10 @@ impl<'a> Ctx<'a> {
         let story=self.things.item(world,content,item);
         if !story.of_note {return None;}
         let piece=&world.items[item.index()];
-        let mut told:Vec<(String,String)>=story.steps.iter().map(|step|(days(step.time,step.until),self.item_told(piece,step))).collect();
+        // Where it was left is told again by where it rests; a story longer than a list says it once, as the last line does.
+        let lying=matches!(story.rests,Rests::Lying {fell:Some(_),..});
+        let repeats=|at:usize|lying&&at+1==story.steps.len()&&matches!(story.steps[at].what,What::Left {fell:true,..})&&story.steps.len()+1>super::skeleton::MAX_ROWS;
+        let mut told:Vec<(String,String)>=story.steps.iter().enumerate().filter(|(at,_)|!repeats(*at)).map(|(_,step)|(days(step.time,step.until),self.item_told(piece,step))).collect();
         told.push((format!("Day {}",world.time.day()),self.rests_told(piece,&story)));
         Some((format!("{}.",capital(&self.item_summary(piece,&story,true))),told,capital(&self.item_summary(piece,&story,false))))
     }

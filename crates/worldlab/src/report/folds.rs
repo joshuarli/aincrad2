@@ -38,7 +38,7 @@ impl IndexPart {
             Self::Stats=>"The figures a person and a fighter are made of, and what moves each.",
             Self::Words=>"The words the rules use, and what each one means in a fight and out of it.",
             Self::Lore=>"What a person can be: their gifts and flaws, their careers and backgrounds, and the kinds of fact they can hold.",
-            Self::Fight=>"The techniques of the weapon families, and the gear and creatures of the fight rules that belong to no one sheet.",
+            Self::Fight=>"The techniques, gear and creatures of the fight rules that belong to no one sheet.",
             Self::Places=>"The places of the floors reached that nobody has stood in yet: what is known of each from the world as it was made.",
         }
     }
@@ -62,15 +62,20 @@ impl Ctx<'_> {
         let equipment=|piece:EquipmentId|->Option<Ref> {
             if pack.equipment[piece.index()].natural {carrier(&|species|species.equipment.contains(&piece))} else {worn(piece).then_some(Ref::Term(Term::Rule(Rule::Equipment(piece))))}
         };
-        // A technique a weapon family grants has no owner but the family, which lists it by what it needs: its card is kept in
-        // the guide of the fight's techniques, not under the family's own short sheet.
+        // A technique a weapon family grants has no owner but the family. Its family's own sheet is a short ladder of them, so
+        // each card is kept with the weapon type, whose rules sheet the ladder links to.
+        let granted=|id:AbilityId|->Option<Ref> {
+            let family=pack.families.iter().position(|family|family.abilities.contains(&id))?;
+            links.family_types.get(family).copied().flatten().map(|kind|Ref::Term(Term::WeaponType(kind)))
+        };
         let ability=|id:AbilityId|->Option<Ref> {
             pack.equipment.iter().position(|piece|piece.abilities.contains(&id)).and_then(|at|equipment(EquipmentId(u16::try_from(at).expect("equipment fits"))))
                 .or_else(||carrier(&|species|species.abilities.contains(&id)))
+                .or_else(||granted(id))
                 .or_else(||pack.items.iter().position(|piece|piece.ability==id).map(|at|ItemRef(u16::try_from(at).expect("an item fits"))).filter(|drink|drunk(*drink)).map(|drink|Ref::Term(Term::Consumable(drink))))
         };
         let parent=match term {
-            Term::Rule(Rule::Family(_))=>return None,
+            Term::Rule(Rule::Family(_))|Term::WeaponType(_)=>return None,
             Term::Rule(Rule::Species(species))=>{if creature(species).is_some() {return None;} None},
             Term::Rule(Rule::Equipment(piece)) if !pack.equipment[piece.index()].natural&&worn(piece)=>return None,
             Term::Consumable(drink) if drunk(drink)=>return None,

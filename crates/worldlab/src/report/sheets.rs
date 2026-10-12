@@ -960,7 +960,14 @@ impl<'a> Ctx<'a> {
                 };
                 format!("Holds {place}{outcome}. {} <span class=\"accent\">struck the last blow</span>.",self.mention(Ref::Player(by)))
             },
-            None=>format!("Holds {place}, and still stands."),
+            None=>{
+                let outcome=match (opens,floor) {
+                    (Some(level),_)=>format!(", and felling it opens {}",self.mention(Ref::Location(level.location))),
+                    (None,Some(_))=>", and felling it clears the floor".to_owned(),
+                    (None,None)=>String::new(),
+                };
+                format!("Holds {place}; it still stands{outcome}.")
+            },
         };
         let lede=match mirrored {Some(mirrored)=>format!("{lede}{}",self.rules_link(Rule::Species(mirrored.species),"How it fights, by the rules of the fight")),None=>lede};
         let mut sheet=Skeleton::new(lede).highlight("Advised power",boss.recommended_power);
@@ -1013,7 +1020,7 @@ impl<'a> Ctx<'a> {
             let said=format!("called by {}, {} mustered",self.mention(Ref::Player(company.leader)),company.mustered.len());
             Row::Plain {name,detail:format!(" {said}"),value:format!("<span class=\"detail\">Day\u{a0}{day} · {ending}</span>")}
         }).collect();
-        for fight in saved.world.fights.iter().filter(|fight|fight.boss==Some(id)&&fight.raid.is_none()) {
+        for fight in saved.world.fights.iter().filter(|fight|fight.boss==Some(id)&&!companies.iter().any(|company|Some(company.raid)==fight.raid)) {
             let who=fight.players.iter().take(3).map(|player|self.mention(Ref::Player(*player))).collect::<Vec<_>>().join(", ");
             rows.push(Row::Plain {name:self.mention(Ref::Fight(fight.id)),detail:format!(" {who}"),value:format!("<span class=\"detail\">Day\u{a0}{} · {}</span>",fight.time.day(),super::fight::result_name(fight.result).0.to_lowercase())});
         }
@@ -1176,7 +1183,8 @@ impl<'a> Ctx<'a> {
         let lede=match rules {Some(link)=>format!("{lede}{link}"),None=>lede};
         let mut sheet=Skeleton::new(lede);
         for (label,value) in figures.into_iter().take(4) {sheet=sheet.highlight(label,value);}
-        if let Some((_,told,_))=story {
+        if let Some((_,told,summary))=story {
+            preview.push(summary);
             // A long story keeps how it began and how it stands, and says how much lay between.
             let total=told.len();
             let mut rows:Vec<Row>=told.into_iter().map(|(day,told)|Self::named_row(told,Self::muted(&day))).collect();
