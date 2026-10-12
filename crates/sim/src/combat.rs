@@ -444,11 +444,11 @@ impl World {
                     if !self.players[saved.index()].is_alive() {continue;}
                     let event=self.record_with_evidence(Receipt::Saved {saved,rescuer:subject,weapon:(self.players[subject.index()].weapon),opponent:combatant},location,fight_cause.clone(),None);
                     self.medic_saved(subject,saved,location);
-                    self.relation_effect(saved,subject,RelRuleName::Saved,event,None);self.apply_drift(saved,DriftName::Saved);event
+                    self.relation_effect(saved,subject,RelRuleName::Saved,event,None);self.witness_incidents(event,&[saved]);self.apply_drift(saved,DriftName::Saved);event
                 },
                 (SocialKind::AllyAbandoned,Some(left))=>{
                     let event=self.record_with_evidence(Receipt::Abandoned {abandoned:left,deserter:subject,opponent:combatant},location,fight_cause.clone(),None);
-                    for &witness in &survivors {if witness!=subject {self.relation_effect(witness,subject,RelRuleName::Abandoned,event,None);}}
+                    for &witness in &survivors {if witness!=subject {self.relation_effect(witness,subject,RelRuleName::Abandoned,event,None);self.witness_incidents(event,&[witness]);}}
                     event
                 },
                 (SocialKind::FriendlyFire,Some(struck))=>{

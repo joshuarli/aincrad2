@@ -746,3 +746,45 @@ kinds and from whether the edge runs through a promise; nothing is stored and `R
 its own limit of eight. Reason: the closure of a late event is large, and a reader could not tell a chain that
 ended from one that was cut.
 
+### D98 — Incidents: a particular act as one person holds it
+Deep-simulation campaign, 2026-10-12. A deed belief is a count with no victim, day or place, so nobody could
+hold "this one failed to turn up for me on day 12". `a2_protocol::Incident` is that record: kind, doer, target,
+day, place, source (`took-part`, `saw`, `told`, `read`, `board`), an `EvidenceStatus` reused from beliefs,
+confidence, hops, learned and a status (`held`, `contested`, `withdrawn`). A person's incidents are a store of
+their own (`Player.incidents`, `a2_model::incident::IncidentStore`) beside beliefs and beside `AffairBelief`,
+which is its model and is not migrated. The event at which the holder learned one is kept beside it and is not
+projected. Same kind, doer, target and day is one incident; a new root supports, a repeated root does not.
+State grows by 48 B inline and at most `incident-limit` × 184 B a person; `SAVE_FORMAT` is 73. *Why a new store
+and not a fact kind:* a fact key is (kind, a, b) with one value, and an act needs four keys and a source of its
+own. *Revisit:* whether `AffairBelief` should become an incident kind.
+
+### D99 — The `incident` content family, hung on chronicle kinds as deeds are
+Deep-simulation campaign, 2026-10-12. The world pack declares incident kinds (`incident "<name>" { deed; weight;
+cap }`, dense IDs in `ids.lock`) and a chronicle kind names the kind it records with the roles that did it and
+had it done to them (`incident "<kind>" doer="<role>" target="<role>"`, compiled to
+`ChronicleConsequence::Incident`). `tuning` gains `incident-limit`, uncalibrated so that an overlay can set it;
+zero stores nothing anywhere and is the capability's switch. `PACK_FORMAT` is 75. Ten kinds ship (`stole`,
+`broke-word`, `kept-word`, `abandoned`, `saved`, `treated`, `attacked`, `killed`, `misled`, `refused-help`).
+`falsely-accused` does not: `posting-fell` names the accused and the answerer and not the accusers, and no
+chronicle kind is added or reshaped to carry an act one already records. *Revisit:* give `posting-fell` an
+`accusers` group role, or let a line take its doer from the deed being taught, when that incident is wanted.
+
+### D100 — An incident goes to whoever is taught the event's deed or given its memory
+Deep-simulation campaign, 2026-10-12. Incidents are not handed out when the event is recorded but where its
+deed is taught (`witness_deed`, the crime resolver's `teach_crime`, the recogniser of stolen goods) and where
+its relationship memory is given (a promise kept or broken, a rescue, an abandonment, a treatment, a friend
+killed, a telling found false, a commission or escort refused), to exactly those people, through one function
+(`World::witness_incidents`). Reason: who knows a private act is settled only after the event exists (a theft's
+witnesses are entered in the ledger after it is recorded), and the deed's witness computation and the
+`event_known` gates are then reused, not copied. Consequences: `refused-help` is held only for the two
+proposals that ask for help, though every refusal leaves a memory; a refuser who is not known enough to be
+taught the `refused-help` deed does not hold their own refusal; a liar does not hold `misled` of themselves.
+Storing an incident writes no event and no deed belief.
+
+### D101 — Incidents on the person's own state in both views
+Deep-simulation campaign, 2026-10-12. `SelfStatus` gains `incidents` (`Observation.me.incidents`), and
+`SelfView.incidents` borrows the store's slice in place for a native decision. `PROTOCOL_VERSION` is 39;
+`tests/conformance/incidents.json` is the wire fixture. No decision reads them yet. The word "incident" was
+already used on the wire for the event of an affair accusation (`forgive-incident`, `Reconcile.incident`,
+`AffairBelief.incident`); those keep their names and are event IDs, not incidents in this sense.
+

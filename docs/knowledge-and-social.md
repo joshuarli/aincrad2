@@ -202,6 +202,78 @@ alike: at most four, the `route` belief a journey used where it is shorter than 
 and the `zone-danger` the held plan weighed for the place a journey, hunt or exploration goes to,
 when that action is what the plan does next. A turn that does anything else rests on none.
 
+### Incidents
+
+A deed belief is a count: how often its holder takes someone to have done a kind of thing. An
+**incident** is one act: who is said to have done it, to whom, on what day and where, and how its
+holder came by it. A person keeps incidents in a store of their own beside their beliefs.
+
+| Field | Meaning |
+|---|---|
+| `kind` | an `incident` kind of the world pack ([content-cardinal.md](content-cardinal.md)) |
+| `doer`, `target` | who is said to have done it, and to whom if to anyone |
+| `day`, `place` | when and where it is said to have happened; the place may be unknown |
+| `source` | `took-part`, `saw`, `told` by a person, `read` in an item, or read on a town's `board` |
+| `evidence` | the `EvidenceStatus` a belief carries: root, deliveries, supporting roots, repetitions |
+| `confidence`, `hops`, `learned` | as on a belief |
+| `status` | `held`, `contested` or `withdrawn` |
+
+Beside each, and never shown to a controller, the simulation keeps the chronicle event at which
+the holder came by it; for someone who took part or saw, that is the act's own event.
+
+**An incident is a claim, not the act.** Its holder cannot tell a true one from a false one, and
+nothing a person holds says the doer did it: the observer's chronicle is the only place an act is a
+fact.
+
+**Who gets one.** An incident kind is named on the chronicle kinds that record such an act
+(`incident "<kind>" doer="<role>" target="<role>"`). When such an event is recorded, the people who
+are taught its deed (§[who learns of an event](#who-learns-of-an-event), by the deed's witness
+policy and the same visibility gates) and the people who are given a relationship memory of it are
+given the incident, and nobody else is: an unnoticed theft is held by the thief alone, a noticed
+one also by each who noticed. Whoever knows a stolen piece on its carrier holds the carrier the
+doer, with no target; that is how a false incident arises without anyone lying. The doer and the
+person it was done to took part and everyone else saw. Of an act done to several (a promise kept
+to a party), each of them holds what was done to themselves, and an onlooker holds it as done to
+the first of them. A promise that could not be paid for is no broken word and leaves no incident,
+as it leaves no deed. Each witness is the root of their own incident. Storing an incident writes
+no event and teaches no deed; the two come from one event to the same people and travel apart.
+
+The shipped kinds and the events that record them:
+
+| Kind | Recorded by | Deed it is an instance of |
+|---|---|---|
+| `stole` | `stole`, `robbed` (thief, victim); `caught-stealing` when a piece is known on its carrier (no target) | `thief` |
+| `broke-word`, `kept-word` | `commitment-broken`, `commitment-kept` (the one bound, the other parties) | `broken-word`, `kept-word` |
+| `abandoned`, `saved` | `abandoned`, `saved` | `abandoned-companions`, `saved-life` |
+| `treated` | `treated` (medic, patient) | `mended-wounds` |
+| `attacked`, `killed` | `attacked-player`, `killed-player` | `attacked-player`, `killed-player` |
+| `misled` | `misinformed` (the teller, the one who saw otherwise) | none |
+| `refused-help` | `commitment-refused`, for a commission or an escort only | `refused-help` |
+
+A posting overturned has no incident kind yet: `posting-fell` names the accused and the answerer and
+not the accusers.
+
+**One incident.** Two records with the same kind, doer, target and day are one. A second arrival
+merges as a belief's does: an arrival that goes back to a root not heard from before supports it
+(confidence rises as two independent sources' does, and the root takes one of four support slots);
+the same delivery again changes nothing; the same root by another mouth counts as a repetition and
+makes nobody surer. Whoever stood nearer the act is the one the holder has it from (`took-part`
+before `saw` before `told`, `read`, `board`), and the first learning stands otherwise. A status is
+kept through later arrivals.
+
+**Bounds.** A person keeps at most `incident-limit` (`tuning`), and a kind may carry a `cap` of its
+own so that the commonest act (`kept-word`) cannot fill the store. Room is made before an arrival is
+put in. The first to go is the lowest of confidence times the kind's `weight` times freshness
+(`floor(1000 / (days since it happened + 1))`), then the oldest learned, then the lowest (kind, doer,
+target, day); incidents whose target is the holder or a friend of the holder go only when nothing
+else is left. The arrival itself may be the one that goes. `incident-limit 0` keeps none for anyone
+and is the switch that turns incidents off: nothing else in a run differs.
+
+Telling an incident, passing them on in tavern talk, recording that one was learned by word,
+correcting and withdrawing them, and writing them in guides and on boards are not built yet. The
+store, its merge rule and its statuses are what they will use (`a2_model::incident::IncidentStore`,
+`World::hold_incident`).
+
 ## 4. Gossip
 
 Tavern gossip passes `gossip-facts` facts each way per conversation, and friends make

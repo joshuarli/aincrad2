@@ -191,6 +191,7 @@ impl World {
         // Commit this correction first so mutually sourced reputations cannot blame stale claims forever.
         if let Some((teller,event,confidence))=misinformation {
             self.relation_effect(player,teller,RelRuleName::MisinformedMe,event,None);
+            self.witness_incidents(event,&[player]);
             if let Some(edge)=self.players[player.index()].relations.iter_mut().find(|r|r.to==teller) {edge.reliability[0]=Signed::new(i32::from(edge.reliability[0])-mul_div(i64::from(confidence.get()),1,i64::from(self.content.tuning.misinformation_trust_divisor)) as i32).get();}
         }
     }
@@ -577,7 +578,7 @@ impl World {
             self.relation_effect(msg.from,player,RelRuleName::RefusedMyProposal,event,Some(c.id));
             // Only these proposals ask the recipient to provide assistance.
             // Declining an invitation or negotiation breaks no accepted word.
-            if matches!(c.proposal,Proposal::Commission {..}|Proposal::Escort {..}) {self.witness_refusal(event,player);}
+            if matches!(c.proposal,Proposal::Commission {..}|Proposal::Escort {..}) {self.witness_incidents(event,&[msg.from]);self.witness_refusal(event,player);}
         }
         self.standing.messages[message.index()].read=true;self.players[player.index()].standing.inbox.retain(|id|*id!=message);
         Ok(())
@@ -679,7 +680,7 @@ impl World {
             }
         }
         if rule.is_none()&&matches!(status,OStatus::Broken(_)) {let delta=self.content.runtime.rel_rule(RelRuleName::CommitmentBroken).map_or(0,|id|self.content.rel_rules[id.index()].trust);for &other in &others {if let Some(at)=self.ensure_relationship(other,who) {let tie=&mut self.players[other.index()].relations[at];tie.routine_broken=tie.routine_broken.saturating_add(1);tie.reliability[3]=Signed::new(i32::from(tie.reliability[3])+i32::from(delta)).get();}}}
-        if let Some(rule)=rule {for other in others {self.relation_effect(other,who,rule,event,Some(id));if matches!(status,OStatus::Broken(_)){self.apply_drift(other,DriftName::Betrayed);}}}
+        if let Some(rule)=rule {for other in others {self.relation_effect(other,who,rule,event,Some(id));self.witness_incidents(event,&[other]);if matches!(status,OStatus::Broken(_)){self.apply_drift(other,DriftName::Betrayed);}}}
         if self.standing.commitments[id.index()].obligations.iter().all(|o|o.status!=OStatus::Pending){self.standing.commitments[id.index()].phase=CPhase::Closed;}
     }
 

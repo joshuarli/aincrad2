@@ -27,6 +27,8 @@ pub use crime::*;
 pub use violence::*;
 pub mod counter;
 pub use counter::*;
+pub mod incident;
+pub use incident::*;
 
 pub use observation::*;
 pub use a2_base::{ArmorSlot, GroupLoot};
@@ -36,7 +38,7 @@ pub use turn::{Gift, GroupLeaveReason, GroupStatus, BeltPlace, Care,
 };
 
 /// Version of the wire contract. Checked by every client at connect time.
-pub const PROTOCOL_VERSION: u32 = 38;
+pub const PROTOCOL_VERSION: u32 = 39;
 
 /// Maximum instant acts per turn (so `TurnReport` can index them with a `u8`).
 pub const MAX_ACTS_PER_TURN: usize = 32;

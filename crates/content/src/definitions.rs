@@ -70,6 +70,10 @@ definition!(#[derive(Default)] TuningDef {
     // facts people pass on when they talk in a tavern. Gossip has a switch of its own because
     // `gossip-facts` is a calibrated number, which calibration sets after any overlay.
     withhold_muster_briefing: u16, withhold_combat_support: u16, withhold_reply_deeds: u16, withhold_reply_reliability: u16, withhold_gossip: u16,
+    // How many incidents a person keeps. Zero keeps none for anyone, which is how the whole of it
+    // is switched off; a kernel pack therefore has none. It is a bound and not a calibrated
+    // number, so that an overlay can set it.
+    incident_limit: u16,
     // The col each traveler pays for instant travel between unlocked floor hubs.
     // Zero is a kernel pack without gates.
     gate_fee: u16,
@@ -358,7 +362,11 @@ pub enum StrainWhen { Always, BrokenWord, Debt, LetDown }
 pub enum StrainAmount { Rule, Value }
 /// Roles are compiled to their schema indices; no role name is resolved at runtime.
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]
-pub enum ChronicleConsequence { Luck { role:u8, amount:i16 }, Deed { role:u8, kind:DeedKindId }, Karma { role:u8, amount:i16 }, Ease {role:u8,amount:u16,cause:Option<StressCauseId>}, Strain { role:u8, cause:StressCauseId, amount:StrainAmount, when:StrainWhen } }
+pub enum ChronicleConsequence { Luck { role:u8, amount:i16 }, Deed { role:u8, kind:DeedKindId }, Karma { role:u8, amount:i16 }, Ease {role:u8,amount:u16,cause:Option<StressCauseId>}, Strain { role:u8, cause:StressCauseId, amount:StrainAmount, when:StrainWhen },
+    /// The act this kind records, as the people who come to know of the event hold it: who did
+    /// it and to whom. A group role as the target stands for whichever of its people the holder is,
+    /// or the first of them.
+    Incident { kind:IncidentKindId, doer:u8, target:Option<u8> } }
 definition!(ChronicleKindDef { id:ChronicleKindId, name:String, significance:u16, magnitude_curve:Option<CurveId>, schema:ChronicleSchemaDef, consequences:Vec<ChronicleConsequence> });
 definition!(StoryletRoleDef { name:String, selector:String, requires:Vec<String> });
 definition!(StoryletDef { id:StoryletId, name:String,
@@ -1099,6 +1107,10 @@ mod tests {
 definition!(
     /// A witnessed act: loudness and moral regard are independent.
     DeedDef { id:DeedKindId, name:String, describe:String, witness:DeedWitness, unit:DeedUnit, every:u16, weight:u16, regard:i16, news:Permille, decay_per_day:u16 });
+// One kind of particular act a person can hold against or for another. `deed` is the name it
+// would add to where there is one; `weight` is how much one of them counts when the store must
+// drop something, in permille; `cap` bounds how many of this kind one person keeps.
+definition!(IncidentDef { id:IncidentKindId, name:String, deed:Option<DeedKindId>, weight:u16, cap:Option<u16> });
 definition!(#[derive(Default)] RenownDef { karma_limit:i16, karma_settle:u16, board_days:u16, board_size:u16, board_confidence:u16, brag_confidence:u16, proposal_weight:u16, cost_threshold:u32, envy:u16, failure_strain:u16, refusal_deed:Option<DeedKindId>, fortune_odds:u16 });
 
 definition!(FortuneDef { id:FortuneKindId, name:String, describe:String, good:bool, weight:u16, col:u16, strain:i16, luck:i16 });

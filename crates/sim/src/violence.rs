@@ -262,7 +262,7 @@ impl World {
             self.learn_death(witness,victim);
             let cause=self.content.stress_cause(a2_content::stats::StressCauseName::SawDeath).expect("seeing a death has a stress cause");
             self.strain_by_caused(witness,cause,i64::from(self.content.leisure.strain_of(cause)),Some(event));
-            if self.players[witness.index()].relations.iter().any(|tie|tie.to==victim&&tie.friend) {self.relation_effect(witness,killer,RelRuleName::KilledFriend,event,None);}
+            if self.players[witness.index()].relations.iter().any(|tie|tie.to==victim&&tie.friend) {self.relation_effect(witness,killer,RelRuleName::KilledFriend,event,None);self.witness_incidents(event,&[witness]);}
         }}
         if self.violence_innate(killer,TraitName::Evil) {self.ease_nerve_from(killer,self.content.violence.evil_kill_ease,self.cause_named("having-done-harm"));}
         else {let strain=if righteous {self.content.violence.righteous_kill_strain} else if duel {self.content.violence.duel_kill_strain} else {self.content.violence.kill_strain};self.harm_strain(killer,strain,event);if strain>0 {if let Err(at)=self.violence.guilt.binary_search(&killer) {self.violence.guilt.insert(at,killer);}}}

@@ -527,7 +527,7 @@ impl World {
         let receipt=if own {Receipt::TendedSelf {patient:hand,wounds_treated:i32::from(done)}} else {Receipt::Treated {medic:hand,patient:(hand!=patient).then_some(patient),wounds_treated:i32::from(done)}};
         let event=self.record(receipt,location);
         if let Some(hand)=helper {
-            self.relation_effect(patient,hand,RelRuleName::TreatedMe,event,None);
+            self.relation_effect(patient,hand,RelRuleName::TreatedMe,event,None);self.witness_incidents(event,&[patient]);
             let shelf=&mut self.players[hand.index()].apothecary.shelf;shelf.aided_out=shelf.aided_out.saturating_add(1);
             // Whoever was tended knows now how good the hand was.
             if let (Some(kind),Some(skill))=(content.runtime.fact(FactName::PlayerSkill),content.runtime.skill(SkillName::FirstAid)) {

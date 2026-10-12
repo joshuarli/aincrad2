@@ -53,7 +53,14 @@ Rules that bind every consumer:
 - **Subjective only.** `self` is the player's own state (body, purse, equipment,
   skills, inventory, quests, party and raid, `policy`, and the person's domains: injuries,
   stress, conditions, habits, nerve, making, larder, home, leisure, medicine, whimsy,
-  romance, band or guild, crime mark, fame rung, counter, kept tavern). `here` is local
+  romance, band or guild, crime mark, fame rung, counter, kept tavern, and `incidents`).
+  `self.incidents` are the particular acts the person holds of people
+  ([knowledge-and-social.md](knowledge-and-social.md#incidents)), ascending by kind, doer,
+  target and day: each has `kind`, `doer`, `target`, `day`, `place`, `source` (`"took-part"`,
+  `"saw"`, `{"told":{"by":…}}`, `{"read":{"item":…}}`, `{"board":{"location":…}}`),
+  `evidence`, `confidence`, `hops`, `learned` and `status` (`"held"`, `"contested"`,
+  `"withdrawn"`). They are claims the person keeps, never the act; the event at which one
+  was learned is not sent. `tests/conformance/incidents.json` has one of each source. `here` is local
   perception. Beliefs and relationships are bounded. There is no way to ask for truth:
   an external player learns what any player does, by being there, by being told, by
   reading. The chronicle is not pushed; the text client's `journal` reads it on request.

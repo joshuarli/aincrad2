@@ -1,0 +1,284 @@
+//! The incidents one person holds: particular acts, each with who is said to have done it, to
+//! whom, when, where and on whose word. The store only keeps, merges and lets go; who is given
+//! an incident, and why, is the world's to decide.
+use a2_base::fixed::mul_div;
+use a2_base::ids::{EventId,IncidentKindId,PlayerId};
+use a2_base::Permille;
+use a2_content::IncidentDef;
+use a2_protocol::{Incident,IncidentStatus};
+use serde::{Deserialize,Serialize};
+use crate::state::Relationship;
+
+/// What identifies an incident: its kind, doer, target and day.
+pub type IncidentKey=(IncidentKindId,PlayerId,Option<PlayerId>,u32);
+
+/// What became of an incident handed to a store.
+#[derive(Clone,Copy,PartialEq,Eq,Debug)]
+pub enum Kept {
+    /// Held for the first time.
+    New,
+    /// Already held, and this arrival goes back to a root the holder had not heard it from.
+    Supported,
+    /// Already held, and this arrival adds no root: the same delivery again, or the same root by another mouth.
+    Repeated,
+    /// Not held afterwards: the store keeps none, or this was the first to go from a full one.
+    Dropped,
+}
+
+/// The bounds a store is held to and what decides which incident goes: the pack's cap and
+/// kinds, the day it is, and whose store it is with the people they know.
+#[derive(Clone,Copy)]
+pub struct Keeping<'a> {pub limit:usize,pub kinds:&'a [IncidentDef],pub today:u32,pub holder:PlayerId,pub relations:&'a [Relationship]}
+impl Keeping<'_> {
+    /// An act done to the holder or to a friend of theirs is the last they let go.
+    fn close(&self,incident:&Incident)->bool {incident.target.is_some_and(|target|target==self.holder||self.relations.iter().any(|tie|tie.friend&&tie.to==target))}
+    /// Ascending in the order incidents go: those not close before those close, then the lowest of
+    /// confidence times the kind's weight times freshness, then the oldest learned, then the key.
+    fn order(&self,incident:&Incident)->(bool,i64,a2_base::SimTime,IncidentKey) {
+        let freshness=mul_div(1000,1,i64::from(self.today.saturating_sub(incident.day))+1);
+        let worth=i64::from(incident.confidence.get())*i64::from(self.kinds[incident.kind.index()].weight)*freshness;
+        (self.close(incident),worth,incident.learned,incident.key())
+    }
+}
+
+/// Ascending by key. Beside each incident, and never shown to a controller, is the chronicle
+/// event at which its holder came by it: the act itself for someone who took part or saw.
+#[derive(Clone,PartialEq,Eq,Debug,Default,Serialize,Deserialize)]
+pub struct IncidentStore {held:Vec<Incident>,learned_events:Vec<Option<EventId>>}
+impl IncidentStore {
+    pub fn held(&self)->&[Incident] {&self.held}
+    pub fn len(&self)->usize {self.held.len()}
+    pub fn is_empty(&self)->bool {self.held.is_empty()}
+    fn slot(&self,key:IncidentKey)->Result<usize,usize> {self.held.binary_search_by_key(&key,Incident::key)}
+    pub fn get(&self,key:IncidentKey)->Option<&Incident> {self.slot(key).ok().map(|at|&self.held[at])}
+    /// The event at which the holder came by the incident, if any was recorded.
+    pub fn learned_event(&self,key:IncidentKey)->Option<EventId> {self.slot(key).ok().and_then(|at|self.learned_events[at])}
+    /// Each incident with the event its holder learned it at, in key order.
+    pub fn with_events(&self)->impl Iterator<Item=(&Incident,Option<EventId>)> {self.held.iter().zip(self.learned_events.iter().copied())}
+    /// Changes whether the holder still takes an incident to be so. False when it is not held.
+    pub fn set_status(&mut self,key:IncidentKey,status:IncidentStatus)->bool {
+        let Ok(at)=self.slot(key) else {return false;};
+        self.held[at].status=status;true
+    }
+    /// The bytes the store's backing takes at its capacity.
+    pub fn backing(&self)->u64 {crate::vec_backing(&self.held)+crate::vec_backing(&self.learned_events)}
+    /// What a restored store must satisfy before anything reads it.
+    pub fn validate(&self,kinds:usize)->Result<(),String> {
+        if self.held.len()!=self.learned_events.len() {return Err("an incident store's incidents and learning events disagree".into());}
+        if self.held.windows(2).any(|pair|pair[0].key()>=pair[1].key()) {return Err("an incident store is not in key order".into());}
+        if self.held.iter().any(|incident|incident.kind.index()>=kinds) {return Err("an incident store names an unknown kind".into());}
+        Ok(())
+    }
+
+    /// Takes in one arrival of an incident with the event it arrived at. The same kind, doer,
+    /// target and day is the incident already held: a root not heard from before supports it,
+    /// and anything else is the same word again. A new incident may push another out, or be
+    /// the one that goes.
+    pub fn take_in(&mut self,mut incoming:Incident,learned_event:Option<EventId>,keeping:&Keeping<'_>)->Kept {
+        if keeping.limit==0 {return Kept::Dropped;}
+        let key=incoming.key();
+        match self.slot(key) {
+            Ok(at)=>{
+                let old=&self.held[at];
+                let receipt=incoming.evidence.received;
+                if receipt.is_some()&&(old.evidence.received==receipt||old.evidence.prior_receipts.contains(&receipt)) {return Kept::Repeated;}
+                let root=incoming.evidence.known_origin;
+                let repeated=root.is_none_or(|root|old.evidence.known_origin==Some(root)||old.evidence.support.contains(&Some(root))||old.evidence.support.iter().all(Option::is_some));
+                let mut evidence=old.evidence.clone();
+                if evidence.received.is_some()&&evidence.received!=receipt {evidence.prior_receipts.rotate_left(1);evidence.prior_receipts[3]=evidence.received;}
+                if receipt.is_some() {evidence.received=receipt;}
+                evidence.repetitions=evidence.repetitions.saturating_add(1);
+                if let Some(root)=root && !repeated {let slot=evidence.support.iter().position(Option::is_none).expect("an unrepeated root has a free slot");evidence.support[slot]=Some(root);}
+                let confidence=if repeated {old.confidence.max(incoming.confidence)} else {Permille::new(i32::from(old.confidence.get())+i32::try_from(mul_div(i64::from(1000-old.confidence.get()),i64::from(incoming.confidence.get()),1000)).expect("a confidence fits"))};
+                // Whoever stood nearer the act is the one the holder has it from. Coming nearer
+                // makes that arrival the learning; otherwise the first learning stands.
+                let nearer=incoming.source.distance()<old.source.distance();
+                let (status,place)=(old.status,old.place.or(incoming.place));
+                if nearer {
+                    if incoming.evidence.observed_at.is_some() {evidence.observed_at=incoming.evidence.observed_at;}
+                    // The old root is one of two now: it supports what the nearer one says.
+                    if !repeated {let old_root=evidence.known_origin;evidence.known_origin=root;if let Some(slot)=evidence.support.iter().position(|held|*held==root) {evidence.support[slot]=old_root;}}
+                    incoming.place=incoming.place.or(place);
+                    self.learned_events[at]=learned_event.or(self.learned_events[at]);
+                } else {
+                    let old=&self.held[at];
+                    incoming.source=old.source;incoming.hops=old.hops;incoming.learned=old.learned;incoming.place=place;
+                }
+                incoming.evidence=evidence;incoming.confidence=confidence;incoming.status=status;
+                self.held[at]=incoming;
+                if repeated {Kept::Repeated} else {Kept::Supported}
+            },
+            Err(_)=>{
+                // Room is made before the arrival is put in, so a full store never grows past its bound.
+                let kind=key.0;
+                if let Some(cap)=keeping.kinds[kind.index()].cap {
+                    let start=self.held.partition_point(|held|held.kind<kind);
+                    let end=self.held.partition_point(|held|held.kind<=kind);
+                    if end-start>=usize::from(cap) && !self.make_room(start..end,&incoming,keeping) {return Kept::Dropped;}
+                }
+                while self.held.len()>=keeping.limit {if !self.make_room(0..self.held.len(),&incoming,keeping) {return Kept::Dropped;}}
+                if self.held.len()==self.held.capacity() {
+                    let more=(keeping.limit-self.held.len()).min(self.held.len().max(4));
+                    self.held.reserve_exact(more);self.learned_events.reserve_exact(more);
+                }
+                let at=self.slot(key).expect_err("a new incident is not held");
+                self.held.insert(at,incoming);self.learned_events.insert(at,learned_event);
+                Kept::New
+            },
+        }
+    }
+    /// Lets go of the first to go among the incidents in `range` and the arrival. False when
+    /// that is the arrival itself, which is then not taken in.
+    fn make_room(&mut self,range:std::ops::Range<usize>,incoming:&Incident,keeping:&Keeping<'_>)->bool {
+        let gone=range.min_by_key(|at|keeping.order(&self.held[*at])).expect("a full store holds something");
+        if keeping.order(incoming)<keeping.order(&self.held[gone]) {return false;}
+        self.learned_events.remove(gone);self.held.remove(gone);true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use a2_base::{Signed,SimTime};
+    use a2_protocol::{EvidenceId,EvidenceStatus,IncidentSource};
+
+    const HOLDER:PlayerId=PlayerId(0);
+    fn kinds()->Vec<IncidentDef> {
+        [("stole",700,None),("kept-word",150,Some(2)),("killed",1000,None)].into_iter().enumerate().map(|(id,(name,weight,cap))|IncidentDef {id:IncidentKindId(u16::try_from(id).unwrap()),name:name.into(),deed:None,weight,cap}).collect()
+    }
+    fn friend(to:PlayerId)->Relationship {
+        Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to,familiarity:Permille::ONE,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:true,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None}
+    }
+    /// An incident as `root` saw it and passed it on, arriving from `by` at `minute`.
+    fn told(kind:u16,doer:u32,target:Option<u32>,day:u32,root:u32,by:u32,minute:u32,confidence:i32)->Incident {
+        let evidence=EvidenceStatus {known_origin:Some(EvidenceId {actor:PlayerId(root),at:SimTime(day*1440)}),received:Some(EvidenceId {actor:PlayerId(by),at:SimTime(minute)}),..Default::default()};
+        Incident {kind:IncidentKindId(kind),doer:PlayerId(doer),target:target.map(PlayerId),day,place:None,source:IncidentSource::Told {by:PlayerId(by)},evidence,confidence:Permille::new(confidence),hops:1,learned:SimTime(minute),status:IncidentStatus::Held}
+    }
+    fn keeping<'a>(limit:usize,kinds:&'a [IncidentDef],today:u32,relations:&'a [Relationship])->Keeping<'a> {Keeping {limit,kinds,today,holder:HOLDER,relations}}
+    fn keys(store:&IncidentStore)->Vec<IncidentKey> {store.held().iter().map(Incident::key).collect()}
+
+    #[test]
+    fn two_records_from_one_root_are_one_and_from_two_roots_support_each_other() {
+        let kinds=kinds();let keeping=keeping(8,&kinds,3,&[]);let mut store=IncidentStore::default();
+        assert_eq!(store.take_in(told(0,5,Some(6),2,7,7,3000,600),Some(EventId(11)),&keeping),Kept::New);
+        // The same delivery handed in again changes nothing at all.
+        let before=store.clone();
+        assert_eq!(store.take_in(told(0,5,Some(6),2,7,7,3000,600),Some(EventId(12)),&keeping),Kept::Repeated);assert_eq!(store,before);
+        // The same root by another mouth is the same word: counted as heard again, no surer.
+        assert_eq!(store.take_in(told(0,5,Some(6),2,7,8,3100,500),Some(EventId(13)),&keeping),Kept::Repeated);
+        let held=&store.held()[0];
+        assert_eq!((store.len(),held.confidence,held.evidence.repetitions),(1,Permille::new(600),1));
+        assert_eq!(held.evidence.support,[None;4]);assert_eq!(held.source,IncidentSource::Told {by:PlayerId(7)});
+        assert_eq!(held.evidence.prior_receipts[3],Some(EvidenceId {actor:PlayerId(7),at:SimTime(3000)}));
+        // A second root supports it: one incident still, surer, and the first learning stands.
+        assert_eq!(store.take_in(told(0,5,Some(6),2,9,9,3200,500),Some(EventId(14)),&keeping),Kept::Supported);
+        let held=&store.held()[0];
+        assert_eq!((store.len(),held.confidence,held.learned),(1,Permille::new(800),SimTime(3000)));
+        assert_eq!(held.evidence.support[0],Some(EvidenceId {actor:PlayerId(9),at:SimTime(2*1440)}));
+        assert_eq!(store.learned_event(held.key()),Some(EventId(11)));
+        // That root again, by anyone, supports nothing further.
+        assert_eq!(store.take_in(told(0,5,Some(6),2,9,8,3300,900),None,&keeping),Kept::Repeated);
+        assert_eq!(store.held()[0].evidence.support.iter().flatten().count(),1);
+        // Another day, another target or another doer is another incident.
+        for other in [told(0,5,Some(6),3,7,7,3400,600),told(0,5,None,2,7,7,3400,600),told(0,4,Some(6),2,7,7,3400,600)] {assert_eq!(store.take_in(other,None,&keeping),Kept::New);}
+        assert_eq!(store.len(),4);store.validate(kinds.len()).unwrap();
+    }
+
+    #[test]
+    fn seeing_what_was_told_makes_the_holder_its_witness_and_keeps_the_teller_root_as_support() {
+        let kinds=kinds();let keeping=keeping(8,&kinds,2,&[]);let mut store=IncidentStore::default();
+        store.take_in(told(0,5,None,2,7,7,3000,600),Some(EventId(11)),&keeping);
+        let own=EvidenceId {actor:HOLDER,at:SimTime(3050)};
+        let seen=Incident {source:IncidentSource::Saw,hops:0,confidence:Permille::ONE,learned:SimTime(3050),place:Some(a2_base::ids::LocationId(4)),evidence:EvidenceStatus {known_origin:Some(own),observed_at:Some(SimTime(3050)),..Default::default()},..told(0,5,None,2,0,0,0,0)};
+        assert_eq!(store.take_in(seen,Some(EventId(20)),&keeping),Kept::Supported);
+        let held=&store.held()[0];
+        assert_eq!((held.source,held.hops,held.confidence,held.learned,held.place),(IncidentSource::Saw,0,Permille::ONE,SimTime(3050),Some(a2_base::ids::LocationId(4))));
+        assert_eq!(held.evidence.known_origin,Some(own));assert_eq!(held.evidence.support[0],Some(EvidenceId {actor:PlayerId(7),at:SimTime(2*1440)}));
+        assert_eq!(store.learned_event(held.key()),Some(EventId(20)));
+        // Being told afterwards does not make a witness a hearer.
+        assert_eq!(store.take_in(told(0,5,None,2,9,9,3300,500),Some(EventId(30)),&keeping),Kept::Supported);
+        assert_eq!((store.held()[0].source,store.learned_event(store.held()[0].key())),(IncidentSource::Saw,Some(EventId(20))));
+    }
+
+    #[test]
+    fn a_full_store_evicts_by_worth_then_oldest_learned_then_key() {
+        let kinds=kinds();let mut store=IncidentStore::default();
+        // Worth is confidence times weight times freshness: a sure killing outlasts a sure theft, a
+        // fresh theft an old one, and a doubtful one goes before a sure one of the same age.
+        let rows=[told(2,1,None,10,7,7,100,1000),told(0,2,None,10,7,7,100,1000),told(0,3,None,1,7,7,100,1000),told(0,4,None,10,7,7,100,300)];
+        for row in &rows {assert_eq!(store.take_in(row.clone(),None,&keeping(4,&kinds,10,&[])),Kept::New);}
+        // 1000*1000*1000, 1000*700*1000, 1000*700*100, 300*700*1000: the old theft is worth least.
+        assert_eq!(store.take_in(told(2,5,None,10,7,7,200,1000),None,&keeping(4,&kinds,10,&[])),Kept::New);
+        assert_eq!(keys(&store).iter().map(|key|key.1 .0).collect::<Vec<_>>(),[2,4,1,5]);
+        assert_eq!(store.take_in(told(2,6,None,10,7,7,200,1000),None,&keeping(4,&kinds,10,&[])),Kept::New);
+        assert_eq!(keys(&store).iter().map(|key|key.1 .0).collect::<Vec<_>>(),[2,1,5,6]);
+        // Equal worth: the one learned first goes; learned together, the lowest key.
+        let mut store=IncidentStore::default();
+        for (doer,minute) in [(3,500),(1,400),(2,400)] {store.take_in(told(0,doer,None,10,7,7,minute,1000),None,&keeping(3,&kinds,10,&[]));}
+        assert_eq!(store.take_in(told(2,9,None,10,7,7,900,1000),None,&keeping(3,&kinds,10,&[])),Kept::New);
+        assert_eq!(keys(&store).iter().map(|key|key.1 .0).collect::<Vec<_>>(),[2,3,9]);
+        store.take_in(told(2,8,None,10,7,7,900,1000),None,&keeping(3,&kinds,10,&[]));
+        assert_eq!(keys(&store).iter().map(|key|key.1 .0).collect::<Vec<_>>(),[3,8,9]);
+        // An arrival worth less than everything held is itself the one that goes.
+        assert_eq!(store.take_in(told(0,7,None,1,7,7,950,100),None,&keeping(3,&kinds,10,&[])),Kept::Dropped);
+        assert_eq!(keys(&store).iter().map(|key|key.1 .0).collect::<Vec<_>>(),[3,8,9]);store.validate(kinds.len()).unwrap();
+    }
+
+    #[test]
+    fn incidents_done_to_the_holder_or_a_friend_go_last() {
+        let kinds=kinds();let friends=[friend(PlayerId(4))];let mut store=IncidentStore::default();
+        let keeping=keeping(3,&kinds,30,&friends);
+        // Old, doubtful thefts from the holder and from a friend; a sure, fresh killing of a stranger.
+        store.take_in(told(0,1,Some(0),1,7,7,100,200),None,&keeping);
+        store.take_in(told(0,2,Some(4),1,7,7,100,200),None,&keeping);
+        store.take_in(told(2,3,Some(5),30,7,7,100,1000),None,&keeping);
+        assert_eq!(store.take_in(told(2,6,Some(5),30,7,7,200,1000),None,&keeping),Kept::New);
+        assert_eq!(keys(&store).iter().map(|key|key.1 .0).collect::<Vec<_>>(),[1,2,6],"the stranger's goes before either that is close");
+        // With nothing else left to go, the close ones go too, least worth first, so the cap holds.
+        assert_eq!(store.take_in(told(2,8,Some(0),30,7,7,300,1000),None,&keeping),Kept::New);
+        assert_eq!(keys(&store).iter().map(|key|key.1 .0).collect::<Vec<_>>(),[1,2,8]);
+        assert_eq!(store.take_in(told(2,9,Some(4),30,7,7,300,1000),None,&keeping),Kept::New);
+        assert_eq!(keys(&store).iter().map(|key|key.1 .0).collect::<Vec<_>>(),[2,8,9]);
+        // Someone merely known is not a friend.
+        let mut known=friend(PlayerId(5));known.friend=false;let known=[known];
+        let mut store=IncidentStore::default();let keeping=super::Keeping {relations:&known,..keeping};
+        for doer in [1,2,3] {store.take_in(told(2,doer,Some(5),30,7,7,100+doer,1000),None,&keeping);}
+        store.take_in(told(2,4,None,30,7,7,200,1000),None,&keeping);
+        assert_eq!(keys(&store).iter().map(|key|key.1 .0).collect::<Vec<_>>(),[2,3,4]);
+    }
+
+    #[test]
+    fn a_kind_at_its_own_cap_evicts_within_the_kind() {
+        let kinds=kinds();let keeping=keeping(8,&kinds,10,&[]);let mut store=IncidentStore::default();
+        store.take_in(told(0,1,None,1,7,7,100,100),None,&keeping);
+        for (doer,confidence) in [(2,500),(3,900)] {store.take_in(told(1,doer,None,10,7,7,100,confidence),None,&keeping);}
+        // The store has room and holds a theft worth less than any kept word; the kind's cap of two still binds.
+        assert_eq!(store.take_in(told(1,4,None,10,7,7,200,700),None,&keeping),Kept::New);
+        assert_eq!(keys(&store).iter().map(|key|(key.0 .0,key.1 .0)).collect::<Vec<_>>(),[(0,1),(1,3),(1,4)]);
+        assert_eq!(store.take_in(told(1,5,None,10,7,7,300,100),None,&keeping),Kept::Dropped);
+        assert_eq!(keys(&store).iter().map(|key|(key.0 .0,key.1 .0)).collect::<Vec<_>>(),[(0,1),(1,3),(1,4)]);
+        // A kind with no cap of its own is bounded by the store alone.
+        for doer in 10..15 {assert_eq!(store.take_in(told(2,doer,None,10,7,7,400,1000),None,&keeping),Kept::New);}
+        assert_eq!(store.len(),8);
+    }
+
+    #[test]
+    fn a_zero_limit_stores_nothing() {
+        let kinds=kinds();let mut store=IncidentStore::default();
+        assert_eq!(store.take_in(told(2,1,Some(0),1,7,7,100,1000),Some(EventId(1)),&keeping(0,&kinds,1,&[])),Kept::Dropped);
+        assert_eq!(store,IncidentStore::default());assert!(!store.set_status((IncidentKindId(2),PlayerId(1),Some(HOLDER),1),IncidentStatus::Withdrawn));
+    }
+
+    #[test]
+    fn a_status_is_kept_through_later_arrivals_and_a_malformed_store_is_refused() {
+        let kinds=kinds();let keeping=keeping(8,&kinds,3,&[]);let mut store=IncidentStore::default();
+        let first=told(0,5,Some(6),2,7,7,3000,600);let key=first.key();
+        store.take_in(first,None,&keeping);assert!(store.set_status(key,IncidentStatus::Withdrawn));
+        store.take_in(told(0,5,Some(6),2,9,9,3200,500),None,&keeping);
+        assert_eq!(store.get(key).unwrap().status,IncidentStatus::Withdrawn);
+        assert!(store.validate(0).unwrap_err().contains("unknown kind"));
+        let mut reversed=store.clone();reversed.take_in(told(0,4,None,2,7,7,1,1),None,&keeping);reversed.held.reverse();
+        assert!(reversed.validate(kinds.len()).unwrap_err().contains("key order"));
+        store.learned_events.clear();assert!(store.validate(kinds.len()).unwrap_err().contains("disagree"));
+    }
+}

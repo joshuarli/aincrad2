@@ -57,6 +57,9 @@ tuning {
     confidence-tell 700
     belief-limit 480
     relationship-limit 64
+    // How many incidents (particular acts, held with who did them, to whom and on whose word) a
+    // person keeps. Zero keeps none for anyone and is the switch that turns incidents off.
+    incident-limit 64
     // Zero disables automatic knowledge exchange and unsolicited fact-sharing offers.
     gossip-facts 2
     // Initial combat policy: remaining HP thresholds in permille.

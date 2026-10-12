@@ -1,0 +1,107 @@
+[
+  {
+    "kind": 0,
+    "doer": 4,
+    "target": 1,
+    "day": 12,
+    "place": 3,
+    "source": "took-part",
+    "evidence": {
+      "known_origin": {"actor": 1, "at": 17300},
+      "observed_at": 17300,
+      "received": null,
+      "prior_receipts": [null, null, null, null],
+      "support": [null, null, null, null],
+      "repetitions": 0,
+      "observed_remainder": 0
+    },
+    "confidence": 1000,
+    "hops": 0,
+    "learned": 17300,
+    "status": "held"
+  },
+  {
+    "kind": 1,
+    "doer": 4,
+    "target": 6,
+    "day": 12,
+    "place": 3,
+    "source": "saw",
+    "evidence": {
+      "known_origin": {"actor": 1, "at": 17400},
+      "observed_at": 17400,
+      "received": null,
+      "prior_receipts": [null, null, null, null],
+      "support": [{"actor": 7, "at": 17400}, null, null, null],
+      "repetitions": 1,
+      "observed_remainder": 0
+    },
+    "confidence": 1000,
+    "hops": 0,
+    "learned": 17400,
+    "status": "contested"
+  },
+  {
+    "kind": 7,
+    "doer": 9,
+    "target": null,
+    "day": 10,
+    "place": null,
+    "source": {"told": {"by": 5}},
+    "evidence": {
+      "known_origin": {"actor": 8, "at": 14500},
+      "observed_at": null,
+      "received": {"actor": 5, "at": 18000},
+      "prior_receipts": [null, null, null, {"actor": 6, "at": 17900}],
+      "support": [null, null, null, null],
+      "repetitions": 1,
+      "observed_remainder": 0
+    },
+    "confidence": 640,
+    "hops": 2,
+    "learned": 17900,
+    "status": "withdrawn"
+  },
+  {
+    "kind": 0,
+    "doer": 2,
+    "target": 3,
+    "day": 11,
+    "place": 3,
+    "source": {"read": {"item": 40}},
+    "evidence": {
+      "known_origin": null,
+      "observed_at": null,
+      "received": null,
+      "prior_receipts": [null, null, null, null],
+      "support": [null, null, null, null],
+      "repetitions": 0,
+      "observed_remainder": 0
+    },
+    "confidence": 500,
+    "hops": 1,
+    "learned": 18100,
+    "status": "held"
+  },
+  {
+    "kind": 0,
+    "doer": 2,
+    "target": null,
+    "day": 14,
+    "place": 3,
+    "source": {"board": {"location": 3}},
+    "evidence": {
+      "known_origin": null,
+      "observed_at": null,
+      "received": null,
+      "prior_receipts": [null, null, null, null],
+      "support": [null, null, null, null],
+      "repetitions": 0,
+      "observed_remainder": 0
+    },
+    "confidence": 600,
+    "hops": 1,
+    "learned": 20200,
+    "status": "held"
+  }
+]

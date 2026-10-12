@@ -342,6 +342,28 @@ condition "well-fed" {
   most once and never themself; it overrides a prior friend's affinity only, or else creates a
   non-friend tie with zero trust, familiarity and respect. Reciprocity is authored separately.
 - A `rel-rule` with `memory #true` needs a `memory` declaration of the same name.
+- An `incident` is one kind of particular act a person can hold of another
+  (`rules/world/incidents.kdl`; [knowledge-and-social.md](knowledge-and-social.md#incidents)):
+
+  ```kdl
+  incident "kept-word" { deed "kept-word"; weight 150; cap 12; }
+  ```
+
+  `weight` (1 to 1000) is what one of the kind counts for when a full store lets something go;
+  `deed` is optional and names the deed kind the act is an instance of; `cap` is optional and
+  bounds how many of the kind one person keeps (positive when written). Kinds take dense IDs in
+  `ids.lock`. A kind is recorded by naming it on a chronicle kind, beside that kind's `deed` line:
+
+  ```kdl
+  chronicle "saved" { actor "saved"; actor "rescuer"; deed "rescuer" "saved-life"; incident "saved" doer="rescuer" target="saved"; }
+  ```
+
+  `doer` is required and names one required person role; `target` is optional and names another
+  role, which may be optional or a group (each of a group holds what was done to themselves). A
+  chronicle kind names an incident kind at most once. Unknown kinds, unknown roles, a doer that
+  is a group or optional, a doer that is also the target, and a second line of the same kind are
+  compile errors. `tuning`'s `incident-limit` bounds a person's store; it is not calibrated, so an
+  overlay can set it, and `incident-limit 0` switches incidents off.
 ### The battle pack beside the world pack
 
 How a fight goes is not world content. Bodies, wounds, weapons, abilities, statuses,

@@ -183,6 +183,7 @@ impl World {
             },
         };
         witnesses.retain(|who|self.event_witness_allowed(&self.chronicle[event.index()],*who));
+        self.witness_incidents(event,&witnesses);
         for witness in witnesses {
             let known=self.knowledge_of(witness,&key).map_or(0,|belief|belief.value.max(0));
             let units=self.knowledge_of(witness,&key).map_or(0,|belief|belief.evidence.observed_remainder).checked_add(increment).expect("observed units fit");

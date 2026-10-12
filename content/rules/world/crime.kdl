@@ -60,9 +60,10 @@ verb "post-bounty" {kind "act"; resolver "post-bounty"; describe "Deposit col at
 
 // `grounds` is what weighed most when the thief chose this person, as a code: 1 a grudge held, 2 a purse that
 // looked full, 3 a person unlikely to notice, 4 being alone with them. A theft that was not weighed has none.
-chronicle "stole" {significance 600; actor "thief"; actor "victim" optional=#true; item "thing" optional=#true; value "amount" type="number"; second "grounds" type="number" optional=#true; caused; karma "thief" -20;}
-chronicle "robbed" {significance 750; actor "thief"; actor "victim"; item "thing" optional=#true; value "amount" type="number"; caused; karma "thief" -40;}
-chronicle "caught-stealing" {significance 650; actor "thief"; actor "witness"; item "thing" optional=#true; caused;}
+chronicle "stole" {significance 600; actor "thief"; actor "victim" optional=#true; item "thing" optional=#true; value "amount" type="number"; second "grounds" type="number" optional=#true; caused; karma "thief" -20; incident "stole" doer="thief" target="victim";}
+chronicle "robbed" {significance 750; actor "thief"; actor "victim"; item "thing" optional=#true; value "amount" type="number"; caused; karma "thief" -40; incident "stole" doer="thief" target="victim";}
+// Whoever knows a stolen piece on its carrier holds the carrier the thief, and cannot say from whom.
+chronicle "caught-stealing" {significance 650; actor "thief"; actor "witness"; item "thing" optional=#true; caused; incident "stole" doer="thief";}
 // Settlement also keeps ordinary attendance and payment promises. These judgments
 // include those credits so buying wrongdoing still lowers each participant's karma.
 chronicle "bribe-offered" {significance 550; actor "briber"; actor "witness"; commitment "promise"; value "amount" type="number"; caused; karma "briber" -25;}

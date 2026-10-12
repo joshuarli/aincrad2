@@ -62,6 +62,11 @@ fn theft_by(thief:PlayerId,victim:PlayerId)->World {
 #[test]
 fn who_did_an_unnoticed_theft_is_unknown_to_a_bystander() {
     assert!(theft_by(PlayerId(0),PlayerId(1)).crimes.ledger[0].witnesses.is_empty(),"nobody noticed");
+    // The thief alone holds the theft as an incident, in each world, and it reaches nobody else's view.
+    for thief in [PlayerId(0),PlayerId(3)] {
+        let world=theft_by(thief,PlayerId(1));assert!(world.content.tuning.incident_limit>0);
+        assert_eq!(world.players.iter().filter(|person|!person.incidents.is_empty()).map(|person|person.id).collect::<Vec<_>>(),[thief]);
+    }
     assert_blind_between(theft_by(PlayerId(0),PlayerId(1)),theft_by(PlayerId(3),PlayerId(1)),PlayerId(2),3);
 }
 
@@ -73,6 +78,34 @@ fn who_did_an_unnoticed_theft_is_unknown_to_the_victim() {
 #[test]
 fn another_persons_purse_is_unknown_to_a_bystander() {
     assert_blind(town_world(),PlayerId(2),3,|world|world.players[5].wallet+=500);
+}
+
+/// What somebody else holds of a particular act, even one said to be the observer's own, is theirs.
+#[test]
+fn another_persons_incidents_are_unknown_to_a_bystander() {
+    let observer=PlayerId(2);
+    assert_blind(town_world(),observer,3,|world|{
+        let stole=world.content.incidents.iter().find(|kind|kind.name=="stole").unwrap().id;
+        let told=|doer:PlayerId,target:PlayerId,by:PlayerId,world:&World|a2_protocol::Incident {kind:stole,doer,target:Some(target),day:world.time.day(),place:None,source:a2_protocol::IncidentSource::Told {by},evidence:a2_protocol::EvidenceStatus {known_origin:Some(a2_protocol::EvidenceId {actor:by,at:world.time}),..Default::default()},confidence:a2_base::Permille::new(700),hops:1,learned:world.time,status:a2_protocol::IncidentStatus::Held};
+        for (holder,doer,target,by) in [(PlayerId(5),observer,PlayerId(1),PlayerId(4)),(PlayerId(4),PlayerId(6),observer,PlayerId(5)),(PlayerId(1),observer,PlayerId(1),PlayerId(1))] {
+            let incident=told(doer,target,by,world);
+            assert_eq!(world.hold_incident(holder,incident,None),a2_model::incident::Kept::New);
+        }
+    });
+}
+
+/// The event an incident was learned at is the simulation's bookkeeping, as it is for a belief: the
+/// holder's own view shows the incident and not the record.
+#[test]
+fn the_event_an_incident_was_learned_at_is_unknown_to_its_holder() {
+    let mut world=town_world();let holder=PlayerId(2);
+    let stole=world.content.incidents.iter().find(|kind|kind.name=="stole").unwrap().id;
+    let talk=world.record(crate::receipt::Receipt::Conversation {speaker:PlayerId(0),partner:holder},world.players[holder.index()].body.location);
+    let told=a2_protocol::Incident {kind:stole,doer:PlayerId(5),target:Some(PlayerId(1)),day:world.time.day(),place:None,source:a2_protocol::IncidentSource::Told {by:PlayerId(0)},evidence:Default::default(),confidence:a2_base::Permille::new(700),hops:1,learned:world.time,status:a2_protocol::IncidentStatus::Held};
+    let mut mutated=world.clone();
+    world.hold_incident(holder,told.clone(),Some(talk));mutated.hold_incident(holder,told,None);
+    assert_ne!(world.players[2].incidents,mutated.players[2].incidents);assert_eq!(world.observe(holder).me.incidents.len(),1);
+    assert_blind_between(world,mutated,holder,3);
 }
 
 /// The event a belief was learned at is the simulation's bookkeeping: a person holds the belief, not the record.

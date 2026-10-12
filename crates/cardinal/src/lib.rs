@@ -36,7 +36,7 @@ use kdl::Node;
 pub use error::{Error, Result};
 pub use source::{declarations,export_facet,ways,Declared,numeric_declarations,NumericDeclared,NumericField,NumericSlot};
 
-const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","cast","water","game","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","stress-cause","nerve-entry","deed","fortune-kind","moment","soil","crop","plot"];
+const CATEGORIES:&[&str]=&["location","edge","monster","encounter-table","pattern","boss","item","vendor","quest","skill","fact","trait","drift","curve","consideration","career","goal","method","verb","rel-rule","memory","chronicle","storylet","name","condition","habit","scale","weapon-type","background","cast","water","game","recipe","chest","dwelling","vista","feast-day","errand","pastime","trap","hidden-room","stress-cause","nerve-entry","deed","fortune-kind","moment","soil","crop","plot","incident"];
 
 /// Compile a base pack, writing dense source-order IDs only after validation succeeds.
 pub fn compile(dir:&Path)->Result<Content> { compile_with_overlays(dir,&[]) }
@@ -1378,6 +1378,7 @@ mod tests {
             ChronicleConsequence::Strain {role:0,cause:a2_base::ids::StressCauseId(StressCauseName::Debt as u16),amount:StrainAmount::Rule,when:StrainWhen::Debt},
             ChronicleConsequence::Strain {role:1,cause:a2_base::ids::StressCauseId(StressCauseName::Betrayed as u16),amount:StrainAmount::Rule,when:StrainWhen::LetDown},
             ChronicleConsequence::Deed {role:0,kind:pack.deeds.iter().find(|deed|deed.name=="broken-word").unwrap().id},
+            ChronicleConsequence::Incident {kind:pack.incidents.iter().find(|incident|incident.name=="broke-word").unwrap().id,doer:0,target:Some(1)},
             ChronicleConsequence::Karma {role:0,amount:-40},
         ]);
         assert_eq!(Content::from_bytes(&pack.to_bytes()).unwrap().chance_rules,pack.chance_rules);
@@ -1406,6 +1407,60 @@ mod tests {
             let fixture=Fixture::new();fixture.replace(file,from,to);
             let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains(message),"{error}");
         }
+    }
+
+    #[test]
+    fn incident_kinds_compile_with_dense_ids_their_deeds_and_the_roles_of_the_acts_that_record_them() {
+        let fixture=Fixture::new();
+        let pack=compile(&fixture.dir).unwrap();
+        let names:Vec<_>=pack.incidents.iter().map(|incident|incident.name.as_str()).collect();
+        assert_eq!(names,["stole","broke-word","kept-word","abandoned","saved","treated","attacked","killed","misled","refused-help"]);
+        assert!(pack.incidents.iter().enumerate().all(|(at,incident)|incident.id.index()==at));
+        let kind=|name:&str|pack.incidents.iter().find(|incident|incident.name==name).unwrap();
+        let deed=|name:&str|Some(pack.deeds.iter().find(|deed|deed.name==name).unwrap().id);
+        assert_eq!((kind("stole").deed,kind("misled").deed,kind("kept-word").deed),(deed("thief"),None,deed("kept-word")));
+        // The commonest act counts least and alone has a cap of its own.
+        assert!(pack.incidents.iter().all(|incident|incident.cap.is_some()==(incident.name=="kept-word")));
+        assert_eq!(pack.incidents.iter().min_by_key(|incident|incident.weight).unwrap().name,"kept-word");
+        assert!(pack.tuning.incident_limit>0&&kind("kept-word").cap.unwrap()<pack.tuning.incident_limit);
+        let lines=|chronicle:&str|pack.chronicle_kinds.iter().find(|kind|kind.name==chronicle).unwrap().consequences.iter().filter_map(|line|match *line {ChronicleConsequence::Incident {kind,doer,target}=>Some((pack.incidents[kind.index()].name.as_str(),doer,target)),_=>None}).collect::<Vec<_>>();
+        for (chronicle,expected) in [("stole",("stole",0,Some(1))),("robbed",("stole",0,Some(1))),("caught-stealing",("stole",0,None)),("commitment-kept",("kept-word",0,Some(1))),("commitment-broken",("broke-word",0,Some(1))),
+            ("abandoned",("abandoned",1,Some(0))),("saved",("saved",1,Some(0))),("treated",("treated",0,Some(1))),("attacked-player",("attacked",0,Some(1))),("killed-player",("killed",0,Some(1))),("misinformed",("misled",1,Some(0))),("commitment-refused",("refused-help",0,Some(1)))] {
+            assert_eq!(lines(chronicle),[expected],"{chronicle}");
+        }
+        // Every kind is recorded by some act, and only these acts record any.
+        assert_eq!(pack.chronicle_kinds.iter().filter(|kind|kind.consequences.iter().any(|line|matches!(line,ChronicleConsequence::Incident {..}))).count(),12);
+        let restored=Content::from_bytes(&pack.to_bytes()).unwrap();assert_eq!(restored.incidents,pack.incidents);assert_eq!(restored.tuning.incident_limit,pack.tuning.incident_limit);
+        // An overlay can switch the whole of it off.
+        let overlay=fixture.root.join("no-incidents.kdl");std::fs::write(&overlay,"patch \"tuning\" {\n    incident-limit 0\n}\n").unwrap();
+        assert_eq!(compile_with_overlays(&fixture.dir,&[overlay]).unwrap().tuning.incident_limit,0);
+    }
+
+    #[test]
+    fn incident_lines_reject_unknown_kinds_unknown_roles_duplicates_and_doers_that_are_not_one_person() {
+        for (file,from,to,message) in [
+            ("chronicle.kdl","incident \"saved\" doer=\"rescuer\" target=\"saved\"","incident \"rescued\" doer=\"rescuer\" target=\"saved\"","unknown incident kind `rescued`"),
+            ("chronicle.kdl","incident \"saved\" doer=\"rescuer\" target=\"saved\"","incident \"saved\" doer=\"saviour\" target=\"saved\"","incident names unknown actor role `saviour`"),
+            ("chronicle.kdl","incident \"saved\" doer=\"rescuer\" target=\"saved\"","incident \"saved\" doer=\"rescuer\" target=\"opponent\"","incident names unknown actor role `opponent`"),
+            ("chronicle.kdl","incident \"saved\" doer=\"rescuer\" target=\"saved\"","incident \"saved\" target=\"saved\"","incident requires a doer role"),
+            ("chronicle.kdl","incident \"saved\" doer=\"rescuer\" target=\"saved\"","incident \"saved\" doer=\"rescuer\" target=\"rescuer\"","an incident's doer and target are different roles"),
+            ("chronicle.kdl","incident \"saved\" doer=\"rescuer\" target=\"saved\"","incident \"saved\" doer=\"rescuer\" target=\"saved\"\n    incident \"saved\" doer=\"saved\"","duplicate incident `saved`"),
+            ("chronicle.kdl","incident \"saved\" doer=\"rescuer\" target=\"saved\"","incident \"saved\" doer=\"rescuer\" victim=1","unknown property victim on incident"),
+            ("chronicle.kdl","incident \"saved\" doer=\"rescuer\" target=\"saved\"","incident \"saved\" doer=1","incident doer must be an actor role"),
+            ("chronicle.kdl","incident \"kept-word\" doer=\"keeper\" target=\"beneficiaries\"","incident \"kept-word\" doer=\"beneficiaries\" target=\"keeper\"","an incident's doer is one required person"),
+            ("chronicle.kdl","incident \"treated\" doer=\"medic\" target=\"patient\"","incident \"treated\" doer=\"patient\" target=\"medic\"","an incident's doer is one required person"),
+            ("incidents.kdl","incident \"misled\" { weight 600; }","incident \"misled\" { weight 600; }\nincident \"misled\" { weight 500; }","duplicate"),
+            ("incidents.kdl","incident \"misled\" { weight 600; }","incident \"misled\" { deed \"missing\"; weight 600; }","missing"),
+            ("incidents.kdl","incident \"misled\" { weight 600; }","incident \"misled\" { weight 0; }","incident kinds require a weight in 1..=1000"),
+            ("incidents.kdl","incident \"misled\" { weight 600; }","incident \"misled\" { weight 1001; }","incident kinds require a weight in 1..=1000"),
+            ("incidents.kdl","weight 150; cap 12;","weight 150; cap 0;","a positive cap where they have one"),
+            ("incidents.kdl","incident \"misled\" { weight 600; }","incident \"misled\" { weight 600; regard 5; }","unknown field regard"),
+            ("incidents.kdl","incident \"misled\" { weight 600; }","incident \"misled\" { }","missing integer weight"),
+        ] {
+            let fixture=Fixture::new();fixture.replace(file,from,to);
+            let error=compile(&fixture.dir).unwrap_err().to_string();assert!(error.contains(message),"{message}: {error}");
+        }
+        let fixture=Fixture::new();fixture.remove_field("tuning.kdl","incident-limit");assert!(compile(&fixture.dir).unwrap_err().to_string().contains("missing integer incident-limit"));
     }
 
     #[test]

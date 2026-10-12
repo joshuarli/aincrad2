@@ -41,6 +41,7 @@ impl World {
             let value=if witness==person {value}else{self.knowledge_of(witness,&key).map_or(0,|held|held.value.max(0)).checked_add(1).expect("known deeds fit")};
             self.learn_with_causes(witness,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);}
         self.witness_guild_deed_to(event,person,deed,1,witnesses);
+        self.witness_incidents(event,witnesses);
     }
     fn crime_evidence(&self,id:PlayerId,key:FactKey)->Vec<Reason> {
         self.chronicle.iter().rev().find(|event|event.fact==Some(key)&&event.actors.first()==Some(&id)&&self.content.chronicle_kinds[event.kind.index()].name=="fact-learned").map(|event|vec![cause(event.id)]).unwrap_or_default()
@@ -403,6 +404,7 @@ impl World {
             // suspected; the witness cannot see the previous carrier's secret act.
             let key=self.deed_key(carrier,"thief");let value=self.knowledge_of(witness,&key).map_or(1,|belief|belief.value.max(1));
             self.learn_with_causes(witness,Belief {learned_event:None,origin:None,evidence:Default::default(),key,value,confidence:Permille::ONE,source:Source::Observed,hops:0,learned:self.time,contested:false},&[event]);
+            self.witness_incidents(event,&[witness]);
         }
     }
     pub fn read_crime_board(&mut self,id:PlayerId) {

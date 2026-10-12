@@ -96,6 +96,7 @@ chronicle "attacked-player" {
     actor "victim"
     value "situation" type="number"
     deed "attacker" "attacked-player"
+    incident "attacked" doer="attacker" target="victim"
     karma "attacker" -100
     decided-by "attacker"
     caused
@@ -106,6 +107,7 @@ chronicle "killed-player" {
     actor "victim"
     value "situation" type="number"
     deed "killer" "killed-player"
+    incident "killed" doer="killer" target="victim"
     karma "killer" -600
     caused
 }
