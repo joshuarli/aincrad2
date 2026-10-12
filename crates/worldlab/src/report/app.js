@@ -137,7 +137,13 @@ const addressOf = (tab, name) => (tab === lastTab ? name || (homeTab === lastTab
 // The small drawing a thing or creature carries before its name, named by the entry the mention opens.
 // The entry names an image by index; the table of data URIs holds each image the page uses once.
 const iconTable = JSON.parse(document.getElementById('icon-table')?.textContent ?? '{}');
-const iconHtml = icon => `<img class="ic" src="${iconTable[icon]}" alt="">`;
+// A picture with a margin the table says how to cut comes as the pair of its address and the part of it that is
+// drawn; the rest are the address alone.
+const iconHtml = icon => {
+    const held = iconTable[icon];
+    const [src, view] = Array.isArray(held) ? held : [held];
+    return `<img class="ic" src="${src}"${view ? ` style="object-view-box: ${view}"` : ''} alt="">`;
+};
 function dressMention(mention, tab) {
     const key = keyOf(mention);
     mention.setAttribute('href', `#${addressOf(tab, key)}`);
