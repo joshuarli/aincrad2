@@ -73,7 +73,7 @@ impl<'a> Ctx<'a> {
         }).filter(|(_,tale)|tale.arc!=Arc::Brief).take(TOLD).collect()
     }
     pub(super) fn tie_teller(&self)->&TieTeller<'a> {self.tie_teller.get_or_init(||TieTeller::new(&self.saved.world,&self.saved.content))}
-    pub(super) fn ties(&self)->&Ties {self.ties.get_or_init(||Ties::new(&self.saved.world,&self.saved.content))}
+    pub(super) fn ties(&self)->&Ties {self.ties.get_or_init(||a2_analysis::frozen::ties(&self.saved.world,&self.saved.content))}
     pub(super) fn groups(&self)->&Groups {
         self.groups.get_or_init(||{let (world,content)=(&self.saved.world,&self.saved.content);Groups {companies:ties::companies(world,content),households:ties::households(world,content),raids:ties::raids(world,content)}})
     }

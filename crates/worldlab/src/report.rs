@@ -859,12 +859,14 @@ fn stored_sheets(pages:&[Page])->Vec<Stored> {
     }
     // What a sheet opens is there in every tab that has the sheet.
     let at:BTreeMap<String,usize>=things.iter().enumerate().map(|(at,(key,..))|(key.clone(),at)).collect();
+    // Which sheets each opens is read from its markup once, and not again on every round of the spreading.
+    let opened:Vec<Vec<usize>>=things.iter().map(|(_,template,_)|template.opens().into_iter().filter_map(|key|at.get(key).copied()).collect()).collect();
     loop {
         let mut grew=false;
         for from in 0..things.len() {
-            let (opened,tabs)=(things[from].1.opens().into_iter().filter_map(|key|at.get(key).copied()).collect::<Vec<_>>(),things[from].2.clone());
-            for to in opened {
-                for tab in &tabs {grew|=things[to].2.insert(*tab);}
+            let tabs=things[from].2.clone();
+            for to in &opened[from] {
+                for tab in &tabs {grew|=things[*to].2.insert(*tab);}
             }
         }
         if !grew {break;}

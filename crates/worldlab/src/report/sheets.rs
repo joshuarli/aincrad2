@@ -371,8 +371,8 @@ pub(super) struct Ctx<'a> {
     /// What each place held, and where everyone was week by week, counted the first time a place or a map is drawn.
     pub(super) places:OnceCell<Vec<a2_analysis::places::PlaceFigures>>,
     /// How every fact of note travelled, read the first time one is asked for.
-    pub(super) travels:OnceCell<Vec<a2_analysis::knowledge::Travel>>,
-    pub(super) dealings:OnceCell<Vec<a2_analysis::knowledge::Dealings>>,
+    pub(super) travels:OnceCell<Rc<Vec<a2_analysis::knowledge::Travel>>>,
+    pub(super) dealings:OnceCell<Rc<Vec<a2_analysis::knowledge::Dealings>>>,
     pub(super) hearings:OnceCell<Vec<Vec<(usize,usize)>>>,
     /// The facts and fights of this tab's stretch that have a sheet, and how many were left without one.
     pub(super) fact_budget:OnceCell<Budget<a2_sim::state::FactKey>>,
@@ -404,7 +404,7 @@ pub(super) struct Ctx<'a> {
     /// What passed between every two people, and the groups they formed, gathered the first time either is asked for.
     /// What is so of the facts people hold, worked out once for the history.
     pub(super) truths:a2_analysis::knowledge::Truths<'a>,
-    pub(super) ties:OnceCell<a2_analysis::ties::Ties>,pub(super) notable:OnceCell<Arc<a2_analysis::notability::Reckoning>>,pub(super) tie_teller:OnceCell<a2_analysis::tie_tales::TieTeller<'a>>,pub(super) groups:OnceCell<super::ties::Groups>,
+    pub(super) ties:OnceCell<Rc<a2_analysis::ties::Ties>>,pub(super) notable:OnceCell<Arc<a2_analysis::notability::Reckoning>>,pub(super) tie_teller:OnceCell<a2_analysis::tie_tales::TieTeller<'a>>,pub(super) groups:OnceCell<super::ties::Groups>,
     /// The run's days and where each life was spent, read the first time either is drawn.
     pub(super) timeline:OnceCell<a2_analysis::timeline::WorldTimeline>,pub(super) stays:OnceCell<Vec<Vec<a2_analysis::timeline::Stay>>>,
     /// The markup the entries are written in.

@@ -14,11 +14,11 @@ use crate::{Result, storage::SavedRun};
 const LINES_OF_UNCARDED_STORIES: usize = 12;
 
 /// Gives the reasons recorded for an event, from the same digest the pages use. Decisions are regenerated only where a run kept them.
-struct Digests<'a> { saved: &'a SavedRun, decisions: Decisions, ties: Ties, index: CauseIndex<'a>, reckoning: &'a Reckoning }
+struct Digests<'a> { saved: &'a SavedRun, decisions: Decisions, ties: std::rc::Rc<Ties>, index: CauseIndex<'a>, reckoning: &'a Reckoning }
 
 impl<'a> Digests<'a> {
     fn new(saved: &'a SavedRun, reckoning: &'a Reckoning, causes: &CauseIndexParts) -> Self {
-        Self { saved, decisions: Decisions::new(saved.world.players.len(), &saved.decisions), ties: Ties::new(&saved.world, &saved.content), index: CauseIndex::over(&saved.world, causes), reckoning }
+        Self { saved, decisions: Decisions::new(saved.world.players.len(), &saved.decisions), ties: a2_analysis::frozen::ties(&saved.world, &saved.content), index: CauseIndex::over(&saved.world, causes), reckoning }
     }
     fn reasons(&self, event: EventId) -> Option<Told> {
         let digest = Motive::new(&self.saved.world, &self.decisions, &self.ties, self.reckoning, &self.index).digest(&self.saved.world.chronicle[event.index()]);

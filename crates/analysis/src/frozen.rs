@@ -12,6 +12,10 @@ use a2_sim::World;
 use a2_sim::state::ChronicleEvent;
 use crate::floors::Clear;
 use crate::history::CauseShape;
+use crate::knowledge::{Dealings,Travel};
+use crate::retelling::Landmarks;
+use crate::ties::Ties;
+use a2_content::Content;
 
 /// Which world a reader holds: where it stands, where its chronicle stands and how long that is. A world is borrowed for as
 /// long as the scope it is read in, so none of these changes under a reader; the three together keep a world that was dropped
@@ -26,6 +30,10 @@ impl WorldKey {
 struct Frozen {
     shape:OnceCell<Arc<CauseShape>>,
     clears:OnceCell<Vec<Clear>>,
+    landmarks:OnceCell<Rc<Landmarks>>,
+    ties:OnceCell<Rc<Ties>>,
+    travels:OnceCell<Rc<Vec<Travel>>>,
+    dealings:OnceCell<Rc<Vec<Dealings>>>,
 }
 
 thread_local! {
@@ -48,7 +56,7 @@ fn of(world:&World)->Option<Rc<Frozen>> {
         let mut scope=scope.borrow_mut();
         let worlds=scope.as_mut()?;
         if let Some((_,known))=worlds.iter().find(|(known,_)|*known==key) {return Some(known.clone());}
-        let frozen=Rc::new(Frozen {shape:OnceCell::new(),clears:OnceCell::new()});
+        let frozen=Rc::new(Frozen {shape:OnceCell::new(),clears:OnceCell::new(),landmarks:OnceCell::new(),ties:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new()});
         worlds.push((key,frozen.clone()));
         Some(frozen)
     })
@@ -67,6 +75,38 @@ pub(crate) fn clears(world:&World,read:impl FnOnce()->Vec<Clear>)->Vec<Clear> {
     match of(world) {
         Some(frozen)=>frozen.clears.get_or_init(read).clone(),
         None=>read(),
+    }
+}
+
+/// What the chronicle says of its own past, for the retellings of its events.
+pub(crate) fn landmarks(world:&World)->Rc<Landmarks> {
+    match of(world) {
+        Some(frozen)=>frozen.landmarks.get_or_init(||Rc::new(Landmarks::of(world))).clone(),
+        None=>Rc::new(Landmarks::of(world)),
+    }
+}
+
+/// What the people of the world were to one another.
+pub fn ties(world:&World,content:&Content)->Rc<Ties> {
+    match of(world) {
+        Some(frozen)=>frozen.ties.get_or_init(||Rc::new(Ties::new(world,content))).clone(),
+        None=>Rc::new(Ties::new(world,content)),
+    }
+}
+
+/// How every fact of note travelled.
+pub fn travels(world:&World,content:&Content)->Rc<Vec<Travel>> {
+    match of(world) {
+        Some(frozen)=>frozen.travels.get_or_init(||Rc::new(crate::knowledge::travels(world,content))).clone(),
+        None=>Rc::new(crate::knowledge::travels(world,content)),
+    }
+}
+
+/// What each person did with what they knew, from `travels`, which are the world's.
+pub fn dealings(world:&World,content:&Content,travels:&[Travel])->Rc<Vec<Dealings>> {
+    match of(world) {
+        Some(frozen)=>frozen.dealings.get_or_init(||Rc::new(crate::knowledge::dealings_all(world,content,travels))).clone(),
+        None=>Rc::new(crate::knowledge::dealings_all(world,content,travels)),
     }
 }
 
