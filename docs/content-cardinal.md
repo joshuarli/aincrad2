@@ -380,7 +380,7 @@ condition "well-fed" {
           target "self"
           source "took-part" "saw"
           at-least 2
-          within-days 30
+          within-days 14
           min-confidence 500
       }
       unless "kept-word" { target "self"; source "took-part" "saw"; at-least 2; within-days 30; after #true; }
