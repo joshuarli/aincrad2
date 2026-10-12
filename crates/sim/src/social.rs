@@ -1299,6 +1299,12 @@ impl World {
         facts
     }
 
+    /// The incidents a speaker may pass on at a tavern table: those they still take to be so, less any whose
+    /// deed they have been paid to keep quiet about.
+    pub(crate) fn gossip_incidents(&self,id:PlayerId)->Vec<a2_protocol::Incident> {
+        self.players[id.index()].incidents.held().iter().filter(|incident|incident.status!=a2_protocol::IncidentStatus::Withdrawn&&self.incident_deed_key(incident).is_none_or(|deed|self.can_tell_crime_fact(id,deed))).cloned().collect()
+    }
+
     // Jittered initiator order shares the same keyed draw contract as partner choice.
     // A zero authored span deliberately retains ascending-ID ties.
     fn gossip_order(&self,attendees:&[PlayerId])->Vec<usize> {
@@ -1315,13 +1321,17 @@ impl World {
         self.sing(location,&attendees);
         self.sat_together(&attendees);
         self.tavern_evening(location,slot,&attendees);
+        // Incidents pass in talk only where talk passes anything and people keep any.
+        let exchange_incidents=self.content.tuning.gossip_incidents>0&&self.content.tuning.withhold_gossip==0&&self.content.tuning.incident_limit>0;
         let mut capacity:Vec<u8>=attendees.iter().map(|p|self.players[p.index()].policy.tavern_talk.min(4)).collect();
         let mut originals:Vec<Vec<Belief>>=attendees.iter().filter(|_|exchange_facts).map(|&p|self.gossip_knowledge(p)).collect();
+        // What each can say of particular acts is frozen with the rest, so nothing heard tonight is passed on tonight.
+        let mut acts:Vec<Vec<a2_protocol::Incident>>=attendees.iter().filter(|_|exchange_incidents).map(|&p|self.gossip_incidents(p)).collect();
         // Earlier conversations cannot rewrite the stakes or beliefs used by later pairs.
-        let contexts:Vec<_>=attendees.iter().filter(|_|exchange_facts).map(|&id|crate::topics::TopicContext::of_player(&self.players[id.index()],self.time)).collect();
+        let contexts:Vec<_>=attendees.iter().filter(|_|exchange_facts||exchange_incidents).map(|&id|crate::topics::TopicContext::of_player(&self.players[id.index()],self.time)).collect();
         // The frozen topics and stakes give each speaker one ordering. Delay its
         // scoring until they actually speak, after that pair's conversation receipt.
-        let mut ordered=vec![false;originals.len()];
+        let mut ordered=vec![false;originals.len()];let mut acts_ordered=vec![false;acts.len()];
         let jitter_span=u32::from(self.content.world_physics.gossip_partner_jitter_span);
         let mut pairs=BTreeSet::new();
         for a_index in self.gossip_order(&attendees) {let a=&attendees[a_index];
@@ -1348,6 +1358,21 @@ impl World {
                 for fact in originals[index].iter().filter(|f| {
                     !crate::life::larder::withheld(&self.content,&share,f)
                 }).take(usize::from(self.content.tuning.gossip_facts)).cloned().collect::<Vec<_>>() {self.tell_fact_with_cause(speaker,listener,fact,Some(event));}
+            }
+            // Acts are said after the facts have gone both ways, so that nothing about them can move what a fact is heard at.
+            for (speaker,listener) in [(a,b),(b,a)].into_iter().filter(|_|exchange_incidents) {
+                let index=attendees.binary_search(&speaker).expect("conversation speaker attended");
+                if !acts_ordered[index] {
+                    let scorer=crate::topics::TopicScorer::new(&self.content,&contexts[index]);
+                    acts[index].sort_by_cached_key(|incident|(std::cmp::Reverse(scorer.score_incident(incident)),incident.key()));
+                    acts_ordered[index]=true;
+                }
+                let share=self.players[speaker.index()].policy.share.clone();
+                // Someone who would keep a deed to themself keeps the act to themself.
+                let deeds=self.content.runtime.fact(FactName::Deed);
+                let kept_back=deeds.map_or(share==a2_protocol::ShareMode::Secretive,|kind|crate::life::larder::withheld_kind(&self.content,&share,kind));
+                if kept_back {continue;}
+                for incident in acts[index].iter().take(usize::from(self.content.tuning.gossip_incidents)).cloned().collect::<Vec<_>>() {self.tell_incident(speaker,listener,incident,None,Some(event));}
             }
             self.relation_effect(a,b,RelRuleName::Conversation,event,None);self.relation_effect(b,a,RelRuleName::Conversation,event,None);
             self.met_on_neutral_ground(location,a,b);

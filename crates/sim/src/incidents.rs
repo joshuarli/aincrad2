@@ -320,6 +320,96 @@ mod tests {
         assert_eq!(events_of(&world,"lie").len(),1,"the second names another doer");
     }
 
+    /// Seats the first two people at the town's tavern table for a session that ends now, each good for one conversation.
+    fn tavern_pair()->World {
+        let mut world=town_world();world.time=SimTime(3*1440+60);
+        for person in [PlayerId(0),PlayerId(1)] {
+            let seated=&mut world.players[person.index()];seated.policy.tavern_talk=1;seated.policy.share=a2_protocol::ShareMode::Open;
+            seated.activity=Some(crate::state::Activity {id:EpisodeId(person.0),action:Action::HangOut {slot:0},started:SimTime(3*1440),ends:world.time,attribution:Default::default(),expedition:None});
+        }
+        world
+    }
+    fn told_to(world:&World,hearer:PlayerId)->Vec<(IncidentKindId,PlayerId)> {world.players[hearer.index()].incidents.held().iter().filter(|held|matches!(held.source,IncidentSource::Told {..})).map(|held|(held.kind,held.doer)).collect()}
+
+    #[test]
+    fn tavern_talk_passes_incidents_each_way_up_to_the_bound_in_the_order_of_the_topic_rule() {
+        for bound in [1u16,2] {
+            let mut world=tavern_pair();std::sync::Arc::make_mut(&mut world.content).tuning.gossip_incidents=bound;
+            let town=world.players[0].body.location;
+            // The first speaker cares about one person and holds three acts; the second holds one.
+            let at=world.ensure_relationship(PlayerId(0),PlayerId(4)).unwrap();world.players[0].relations[at].familiarity=Permille::new(900);
+            let held=[seen(&mut world,PlayerId(0),"treated",PlayerId(5),Some(PlayerId(6))),seen(&mut world,PlayerId(0),"stole",PlayerId(3),Some(PlayerId(4))),seen(&mut world,PlayerId(0),"attacked",PlayerId(7),Some(PlayerId(6)))];
+            let back=seen(&mut world,PlayerId(1),"saved",PlayerId(2),Some(PlayerId(3)));
+            let context=crate::topics::TopicContext::of_player(&world.players[0],world.time);let scorer=crate::topics::TopicScorer::new(&world.content,&context);
+            let mut ranked=held.to_vec();ranked.sort_by_key(|incident|(std::cmp::Reverse(scorer.score_incident(incident)),incident.key()));
+            assert_eq!(ranked[0].key(),held[1].key(),"what touches someone the speaker cares about comes first");
+            let talks=events_of(&world,"conversation").len();
+            world.gossip(town,0);
+            assert_eq!(events_of(&world,"conversation").len(),talks+1);
+            let mut expected:Vec<_>=ranked.iter().take(usize::from(bound)).map(|incident|(incident.kind,incident.doer)).collect();expected.sort();
+            assert_eq!(told_to(&world,PlayerId(1)),expected);
+            assert_eq!(told_to(&world,PlayerId(0)),[(back.kind,back.doer)]);
+            let heard=world.players[1].incidents.get(ranked[0].key()).unwrap();
+            assert_eq!((heard.source,heard.hops,heard.confidence),(IncidentSource::Told {by:PlayerId(0)},1,world.told_confidence(PlayerId(0),PlayerId(1),Permille::ONE)));
+        }
+    }
+
+    #[test]
+    fn what_would_keep_a_deed_unsaid_at_the_tavern_keeps_its_incident_unsaid() {
+        use a2_protocol::ShareMode;
+        let setup=||{let mut world=tavern_pair();let stolen=seen(&mut world,PlayerId(0),"stole",PlayerId(3),Some(PlayerId(4)));let back=seen(&mut world,PlayerId(1),"saved",PlayerId(2),Some(PlayerId(3)));(world,stolen,back)};
+        let talk=|world:&mut World|{let town=world.players[0].body.location;world.gossip(town,0);};
+        // Open and guarded speakers say it: a deed is no secret. A secretive one says nothing but reputations.
+        for (share,said) in [(ShareMode::Open,true),(ShareMode::Guarded,true),(ShareMode::Secretive,false)] {
+            let (mut world,stolen,back)=setup();world.players[0].policy.share=share.clone();talk(&mut world);
+            assert_eq!(world.players[1].incidents.get(stolen.key()).is_some(),said,"{share:?}");
+            assert!(world.players[0].incidents.get(back.key()).is_some(),"the other speaks for themself");
+        }
+        // Paid to keep quiet about the thief's thieving, the speaker keeps the theft quiet too, and says the next thing.
+        let (mut world,stolen,_)=setup();let other=seen(&mut world,PlayerId(0),"treated",PlayerId(5),Some(PlayerId(6)));
+        let deed=world.incident_deed_key(&stolen).unwrap();
+        world.crimes.bribes.push(crate::crime::BribeAgreement {commitment:CommitmentId(0),briber:PlayerId(3),taker:PlayerId(0),purpose:a2_protocol::BribePurpose::Silence {fact:deed.into()},taken:EventId(0),broken:None});
+        talk(&mut world);
+        assert!(world.players[1].incidents.get(stolen.key()).is_none());assert!(world.players[1].incidents.get(other.key()).is_some());
+        // What the speaker no longer takes to be so is not passed on.
+        let (mut world,stolen,_)=setup();world.players[0].incidents.set_status(stolen.key(),IncidentStatus::Withdrawn);talk(&mut world);
+        assert!(told_to(&world,PlayerId(1)).is_empty());
+        // Where talk passes nothing, or incidents are kept out of talk, or nobody keeps any, none passes; the two still talk.
+        for switch in 0..3 {
+            let (mut world,_,_)=setup();
+            {let tuning=&mut std::sync::Arc::make_mut(&mut world.content).tuning;match switch {0=>tuning.withhold_gossip=1,1=>tuning.gossip_incidents=0,_=>tuning.incident_limit=0}}
+            let talks=events_of(&world,"conversation").len();talk(&mut world);
+            assert_eq!(events_of(&world,"conversation").len(),talks+1);
+            assert!(told_to(&world,PlayerId(0)).is_empty()&&told_to(&world,PlayerId(1)).is_empty(),"switch {switch}");
+        }
+    }
+
+    /// What a run did, with incidents and the record of learning them left out: every other event as it was
+    /// recorded, and what each person is, has, believes and thinks of others.
+    fn course(world:&World)->impl PartialEq+std::fmt::Debug {
+        let learned=world.content.chronicle_kinds.iter().find(|kind|kind.name=="incident-learned").map(|kind|kind.id);
+        let events:Vec<_>=world.chronicle.iter().filter(|event|Some(event.kind)!=learned).map(|event|(event.time,event.kind,event.actors.clone(),event.location,event.item,event.commitment,event.fact,event.value,event.second)).collect();
+        let people:Vec<_>=world.players.iter().map(|person|(person.body.location,person.body.level,person.wallet,person.is_alive(),person.activity.as_ref().map(|activity|(activity.action.clone(),activity.ends)),
+            person.beliefs.iter().map(|belief|(belief.key,belief.value,belief.confidence,belief.source.clone(),belief.hops,belief.learned)).collect::<Vec<_>>(),
+            person.relations.iter().map(|tie|(tie.to,tie.trust,tie.affinity,tie.familiarity,tie.respect,tie.friend,tie.reliability)).collect::<Vec<_>>())).collect();
+        (world.time,events,people)
+    }
+
+    #[test]
+    fn gossip_incidents_zero_keeps_incidents_out_of_talk_and_leaves_every_other_behaviour_identical() {
+        let mut shipped=content(24,None);shipped.tuning.gossip_incidents=1;let mut silent=shipped.clone();silent.tuning.gossip_incidents=0;
+        let mut on=world_of(&shipped);let mut off=world_of(&silent);
+        for world in [&mut on,&mut off] {
+            let town=world.players[0].body.location;
+            world.record(Receipt::Treated {medic:PlayerId(0),patient:Some(PlayerId(1)),wounds_treated:1},town);
+            world.run_until(SimTime(6*1440));
+        }
+        let told=|world:&World|world.players.iter().flat_map(|person|person.incidents.held()).filter(|held|matches!(held.source,IncidentSource::Told {..})).count();
+        assert!(told(&on)>0,"with the switch on, people hear of acts at the tavern");
+        assert_eq!(told(&off),0);assert!(off.players.iter().any(|person|!person.incidents.is_empty()),"what people saw they still hold");
+        assert_eq!(course(&on),course(&off));
+    }
+
     #[test]
     fn a_promise_kept_or_broken_is_held_by_the_other_party_as_done_to_themselves() {
         let mut world=town_world();let town=world.players[0].body.location;

@@ -1438,6 +1438,13 @@ mod tests {
         // An overlay can switch the whole of it off.
         let overlay=fixture.root.join("no-incidents.kdl");std::fs::write(&overlay,"patch \"tuning\" {\n    incident-limit 0\n}\n").unwrap();
         assert_eq!(compile_with_overlays(&fixture.dir,&[overlay]).unwrap().tuning.incident_limit,0);
+        // Tavern talk has a switch of its own, and the overlay that switches everything off sets both.
+        assert_eq!(pack.tuning.gossip_incidents,1);
+        let experiments=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../experiments/deep-sim");
+        let talk=compile_with_overlays(&fixture.dir,&[experiments.join("no-incident-talk.kdl")]).unwrap().tuning;
+        assert_eq!((talk.gossip_incidents,talk.incident_limit),(0,pack.tuning.incident_limit));
+        let off=compile_with_overlays(&fixture.dir,&[experiments.join("off.kdl")]).unwrap().tuning;
+        assert_eq!((off.gossip_incidents,off.incident_limit),(0,0));
     }
 
     #[test]

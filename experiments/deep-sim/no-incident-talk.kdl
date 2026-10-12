@@ -1,0 +1,4 @@
+// Does hearing of particular acts at the tavern matter? `gossip-incidents 0` keeps incidents out of
+// tavern talk: people still hold what they took part in or saw, and a controller can still say one in
+// a `Tell`. Read `incidents.source.told` (near zero here) against every outcome.
+patch tuning { gossip-incidents 0; }

@@ -287,6 +287,18 @@ liar still holds the truth and not their invention. Each false doer writes a `li
 alone knows of, the `conversation` cites it, and a Tell's false facts and false doers together may
 not exceed eight. The native agent never names another doer.
 
+**Tavern talk.** In a tavern conversation each side also passes up to `gossip-incidents` (`tuning`, 1
+as shipped) of the incidents they hold and still take to be so, after the facts have gone both ways.
+What each can say is frozen before anyone talks, as facts are, so nothing heard in a session is
+passed on in it. The order is the topic rule's (§4): an incident is news of the deed it is an
+instance of (a kind with no deed is as eagerly told as any deed), its age is counted from the day it
+is said to have happened, and it matters to the speaker as its doer or the person it was done to
+does; ties go to the lower key. Whatever would withhold the deed withholds the incident: a
+**Secretive** speaker says none, a **Guarded** one says them as long as deeds are below the secrecy
+cutoff, and a speaker paid for silence about the doer's deed keeps the incident quiet too.
+`gossip-incidents 0` keeps incidents out of tavern talk and changes nothing else (the switch;
+`experiments/deep-sim/no-incident-talk.kdl`), and `withhold-gossip 1` stops them with the facts.
+
 Recording that an incident was learned by word, correcting and withdrawing them, and writing them in
 guides and on boards are not built yet (`a2_model::incident::IncidentStore`, `World::hold_incident`).
 

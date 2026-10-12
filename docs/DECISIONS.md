@@ -803,3 +803,15 @@ the acts a person can already be falsely charged with. False values and false do
 eight-cause limit; a ninth is `invalid-params`. `PROTOCOL_VERSION` is 40, `PACK_FORMAT` 76;
 `tests/conformance/tell-incident.json` is the wire fixture. The native agent tells no incident by `Tell` and never
 names another doer. *Revisit:* a `cite_source` for incidents, which facts have and incidents do not.
+
+### D103 — Incidents pass in tavern talk, under a switch of their own
+Deep-simulation campaign, 2026-10-12. `tuning` gains `gossip-incidents` (1 as shipped; uncalibrated so that an
+overlay can set it; `PACK_FORMAT` 77): how many incidents each side of a tavern conversation passes to the other,
+chosen by the topic rule facts use (`TopicScorer::score_incident`: the news of the kind's deed, the age of the
+act, the speaker's stake in its doer or target) from what the speaker held before the session began. They are
+said after the facts have gone both ways, so that no incident can move the confidence a fact is heard at. A
+share policy, the secrecy cutoff and a bribe for silence withhold an incident whenever they would withhold its
+deed; a withdrawn incident is never passed on. Zero is the switch for incidents in talk and leaves every other
+behaviour of a run identical; `withhold-gossip 1` and `incident-limit 0` stop them too.
+`experiments/deep-sim/off.kdl` sets it and `no-incident-talk.kdl` sets it alone. *Revisit:* the bound of one,
+which was chosen for the chronicle's size and not measured against any outcome.

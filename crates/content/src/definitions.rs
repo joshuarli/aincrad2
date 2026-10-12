@@ -74,6 +74,10 @@ definition!(#[derive(Default)] TuningDef {
     // is switched off; a kernel pack therefore has none. It is a bound and not a calibrated
     // number, so that an overlay can set it.
     incident_limit: u16,
+    // How many incidents one person passes to another in a tavern conversation, each way. Zero keeps
+    // incidents out of tavern talk and is that capability's switch; like the bound above it is not
+    // calibrated, so that an overlay can set it.
+    gossip_incidents: u16,
     // The col each traveler pays for instant travel between unlocked floor hubs.
     // Zero is a kernel pack without gates.
     gate_fee: u16,

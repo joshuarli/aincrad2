@@ -60,6 +60,9 @@ tuning {
     // How many incidents (particular acts, held with who did them, to whom and on whose word) a
     // person keeps. Zero keeps none for anyone and is the switch that turns incidents off.
     incident-limit 64
+    // How many incidents a person passes on in one tavern conversation, each way. Zero keeps
+    // incidents out of tavern talk and changes nothing else.
+    gossip-incidents 1
     // Zero disables automatic knowledge exchange and unsolicited fact-sharing offers.
     gossip-facts 2
     // Initial combat policy: remaining HP thresholds in permille.

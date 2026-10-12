@@ -41,12 +41,25 @@ impl<'a> TopicScorer<'a> {
         let mut subject=|id:u32| {for &(player,stake) in &self.context.subjects {if player.0==id{relevance=relevance.max(stake);}}};
         for (&id,arg) in [fact.a,fact.b].iter().zip(&kind.args) {if *arg==FactType::Player{subject(id);}}
         if kind.value==FactType::Player && let Ok(id)=u32::try_from(value){subject(id);}
-        let worth=self.worth.eval(i32::from(kind.price));let stake=self.stake.eval(i32::from(relevance.get()));
+        let eagerness=if Some(kind.id)==self.content.runtime.fact(a2_content::runtime::FactName::Deed) {self.content.deeds[fact.b as usize].news} else {kind.news};
+        self.rank(relevance,kind.price,eagerness,learned.day())
+    }
+    /// An incident is ranked as news of the deed it is an instance of, and matters to the speaker as its
+    /// doer or the person it was done to does. Where the kind names no deed it is as eagerly told as any
+    /// deed; its age is counted from the day it is said to have happened.
+    pub fn score_incident(&self,incident:&a2_protocol::Incident)->i64 {
+        let stake=|person:PlayerId|self.context.subjects.iter().filter(|(known,_)|*known==person).map(|(_,stake)|*stake).max().unwrap_or(Permille::ZERO);
+        let relevance=stake(incident.doer).max(incident.target.map_or(Permille::ZERO,stake));
+        let told_as=self.content.runtime.fact(a2_content::runtime::FactName::Deed).map(|kind|&self.content.facts[kind.index()]);
+        let eagerness=self.content.incidents[incident.kind.index()].deed.map(|deed|self.content.deeds[deed.index()].news).or(told_as.map(|kind|kind.news)).unwrap_or(Permille::ONE);
+        self.rank(relevance,told_as.map_or(0,|kind|kind.price),eagerness,incident.day)
+    }
+    fn rank(&self,relevance:Permille,price:u16,eagerness:Permille,day:u32)->i64 {
+        let worth=self.worth.eval(i32::from(price));let stake=self.stake.eval(i32::from(relevance.get()));
         assert!(worth>=0&&stake>=0,"topic bonuses cannot be negative");
         let significance=1000+i64::from(worth)+i64::from(stake);
-        let age=self.context.time.day().saturating_sub(learned.day());
+        let age=self.context.time.day().saturating_sub(day);
         let recency=mul_div(1000,1,i64::from(age)+1);
-        let eagerness=if Some(kind.id)==self.content.runtime.fact(a2_content::runtime::FactName::Deed) {self.content.deeds[fact.b as usize].news} else {kind.news};
         let news=mul_div(i64::from(eagerness.get()),recency,1000);
         mul_div(news,significance,1000)
     }

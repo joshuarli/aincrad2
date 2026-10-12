@@ -364,7 +364,9 @@ condition "well-fed" {
   chronicle kind names an incident kind at most once. Unknown kinds, unknown roles, a doer that
   is a group or optional, a doer that is also the target, and a second line of the same kind are
   compile errors. `tuning`'s `incident-limit` bounds a person's store; it is not calibrated, so an
-  overlay can set it, and `incident-limit 0` switches incidents off.
+  overlay can set it, and `incident-limit 0` switches incidents off. `gossip-incidents`, uncalibrated for
+  the same reason, is how many a person passes on in one tavern conversation, each way; zero keeps
+  incidents out of tavern talk.
 ### The battle pack beside the world pack
 
 How a fight goes is not world content. Bodies, wounds, weapons, abilities, statuses,

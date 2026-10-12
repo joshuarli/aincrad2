@@ -71,9 +71,11 @@ impl Larder {
 }
 
 /// Whether someone who shares as `share` does keeps this to themself at a tavern table.
-pub(crate) fn withheld(content:&Content,share:&ShareMode,fact:&Belief)->bool {
+pub(crate) fn withheld(content:&Content,share:&ShareMode,fact:&Belief)->bool {withheld_kind(content,share,fact.key.kind)}
+/// The same, of anything told as a fact of `kind` would be.
+pub(crate) fn withheld_kind(content:&Content,share:&ShareMode,kind:a2_base::ids::FactKindId)->bool {
     use a2_content::runtime::FactName;
-    let kind=&content.facts[fact.key.kind.index()];
+    let kind=&content.facts[kind.index()];
     match share {
         ShareMode::Open=>false,
         ShareMode::Guarded=>kind.secrecy.get()>=content.world_physics.guarded_sharing_secrecy,

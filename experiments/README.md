@@ -283,5 +283,6 @@ three floors, 180 days, seeds 1, 2 and 42) with the baseline and one candidate p
 guild `pool-capacity` (zero is no pool) and the quartermaster standard's `effect` (zero units).
 
 `experiments/deep-sim/off.kdl` switches every capability of that work off at once (so far incidents, by
-`incident-limit 0`), and `experiments/deep-sim/no-incidents.kdl` switches off incidents alone. Each is compared with
-the shipped pack on the same executable.
+`incident-limit 0`, and incidents in tavern talk, by `gossip-incidents 0`). `experiments/deep-sim/no-incidents.kdl`
+switches off incidents alone and `experiments/deep-sim/no-incident-talk.kdl` only their passing in tavern talk. Each is
+compared with the shipped pack on the same executable.
