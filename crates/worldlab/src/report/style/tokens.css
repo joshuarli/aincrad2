@@ -83,10 +83,11 @@
     --measure: 72ch;
     --sidebar-width: 18rem;
     --pager-height: 3.5rem;
-    --modal-narrow: 27rem;
-    --modal-width: 38rem;
-    --modal-medium: 48rem;
-    --modal-sheet: 88rem;
+    /* Every dialog is one width, the width of a sheet. */
+    --modal-width: 880px;
+    --modal-narrow: var(--modal-width);
+    --modal-medium: var(--modal-width);
+    --modal-sheet: var(--modal-width);
     /* How far each stacked dialog sits down and right of the one beneath it. */
     --modal-step: 14px;
 
@@ -148,15 +149,15 @@
     --medal-silver: #8796a6;
     --medal-bronze: #b4713d;
 
-    /* Families of terms: a mention of a rule is tinted by what kind of rule it is. */
-    --k-status: #7a4a9e;
-    --k-wound: #a5382c;
-    --k-part: #86592a;
-    --k-gauge: #1c7672;
-    --k-stat: #2b5fa3;
-    --k-channel: #ad5516;
-    --k-technique: #846600;
-    --k-gear: #50617a;
+    /* Families of terms: a mention of a rule is tinted by what kind of rule it is, in the design's own hues. */
+    --k-status: var(--stress);
+    --k-wound: var(--bad);
+    --k-part: var(--fatigue);
+    --k-gauge: var(--karma);
+    --k-stat: var(--nerve);
+    --k-channel: var(--c-battle);
+    --k-technique: var(--accent);
+    --k-gear: var(--rarity-common);
     --k-creature: var(--c-creature);
     --k-lore: var(--lore);
     --k-rule: var(--muted);

@@ -853,7 +853,7 @@ fn no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dism
     // An address that names an entry opens it, and the address follows the topmost dialog.
     assert!(script.contains("decodeURIComponent(location.hash.slice(1))")&&script.contains("window.addEventListener('hashchange', openFromAddress);")&&script.contains("history.replaceState("));
     let style=Assets::built_in().style.as_str();
-    assert!(style.contains(".modal[data-size=\"wide\"] { width: 80vw; height: 88vh;"),"a fight takes most of the window");
+    assert!(style.contains(".modal[data-size=\"wide\"] { height: 88vh;"),"a fight takes most of the window height");
     assert!(style.contains("html[data-modal] { overflow: hidden; }"),"the page behind a dialog holds still");
     let tip=style.split("\n.tip {").nth(1).unwrap().split('}').next().unwrap();
     assert!(!tip.contains("pointer-events: none;"),"a tooltip takes the pointer, so the reader can move into it");
