@@ -16,9 +16,9 @@ fn small_world() -> World {
 
 #[test]
 fn probe_small_world() {
-    let w = small_world();
+    let w = fresh(3);
     println!("validity: {:?}", DRIVER.validity(&w));
-    println!("state: {}", encode_json(&project(&w)));
+    println!("rules: {}", encode_json(&rules_json(&w)));
     let mut w = w;
     for text in [
         r#"{"turn":{"acts":[{"give-purse":{"amount":"3"}}],"actor":0,"wait":10}}"#,

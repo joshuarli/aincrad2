@@ -233,8 +233,10 @@ fn rules_json(w: &World) -> Json {
         ("max_acts", n(a2_protocol::MAX_ACTS_PER_TURN)),
         ("max_carried", n(MAX_CARRIED)),
         ("max_store", n(a2_model::reckon::MAX_STORE)),
+        ("n_dwellings", n(w.dwellings.len())),
         ("n_locations", n(w.locations.len())),
         ("slots", n(ARMOR_SLOTS)),
+        ("start", n(w.content.population.start.0)),
         ("wait_max", n(wait_max)),
         ("wait_min", n(wait_min)),
     ])
@@ -444,7 +446,11 @@ fn load_world(projection: &Json) -> Result<World, StartError> {
         if r[0].1 != s(class_of(&w, w.items[index].kind)) {
             return Err(unsupported("item-kinds"));
         }
-        w.items[index].owner = owner_of(&r[3].1).map_err(wire)?;
+        let owner = owner_of(&r[3].1).map_err(wire)?;
+        if matches!(owner, a2_sim::ItemOwner::Dwelling(_)) {
+            return Err(unsupported("dwelling-furnishings"));
+        }
+        w.items[index].owner = owner;
     }
 
     // Commitments: only membership duties exist in this domain.
@@ -618,18 +624,39 @@ fn load_world(projection: &Json) -> Result<World, StartError> {
 }
 
 /// The initial state a small-world recipe describes: the fresh population with these
-/// wallets, and these bands founded under one shared membership commitment each.
+/// wallets, and these bands founded under one shared membership commitment each. The
+/// recipe also states the pack constants and the arrival kit it relies on; a recipe
+/// that does not match the shipped pack is not buildable.
 fn init_world(params: &Json) -> Result<World, StartError> {
     let ms = members(params).map_err(wire)?;
     if schema_of(ms).map_err(wire)? != PARAMS_SCHEMA {
         return Err(unsupported("schema-version"));
     }
-    keys_exact(ms, &["bands", "players", "schema"]).map_err(wire)?;
-    let players = array(&ms[1].1).map_err(wire)?;
+    keys_exact(ms, &["bands", "items", "players", "rules", "schema"]).map_err(wire)?;
+    let players = array(&ms[2].1).map_err(wire)?;
     if players.len() < 2 || players.len() > 8 {
         return Err(unsupported("population-size"));
     }
     let base = fresh(players.len());
+    if ms[3].1 != rules_json(&base) {
+        return Err(unsupported("content-binding"));
+    }
+    // The arrival kit: one item each, of the stated kind and class, wielded by its owner.
+    let kit = array(&ms[1].1).map_err(wire)?;
+    if kit.len() != base.items.len() {
+        return Err(unsupported("content-binding"));
+    }
+    for (index, row) in kit.iter().enumerate() {
+        let r = members(row).map_err(wire)?;
+        keys_exact(r, &["class", "kind", "owner"]).map_err(wire)?;
+        let item = &base.items[index];
+        let same = r[0].1 == s(class_of(&base, item.kind))
+            && small(&r[1].1).map_err(wire)? == u32::from(item.kind.0)
+            && owner_of(&obj(vec![("player", r[2].1.clone())])).map_err(wire)? == item.owner;
+        if !same {
+            return Err(unsupported("content-binding"));
+        }
+    }
     let mut projection = match project(&base) {
         Json::Obj(ms) => ms,
         _ => unreachable!("a projection is an object"),
@@ -639,12 +666,15 @@ fn init_world(params: &Json) -> Result<World, StartError> {
             slot.1 = value;
         }
     };
-    // Wallets.
+    // Wallets, and a check that each person wields what the recipe says.
     let mut wallets = Vec::new();
-    for row in players {
+    for (index, row) in players.iter().enumerate() {
         let r = members(row).map_err(wire)?;
-        keys_exact(r, &["wallet"]).map_err(wire)?;
+        keys_exact(r, &["wallet", "weapon"]).map_err(wire)?;
         wallets.push(amount(&r[0].1).map_err(wire)?);
+        if opt_small(&r[1].1).map_err(wire)? != base.players[index].weapon.map(|i| i.0) {
+            return Err(unsupported("content-binding"));
+        }
     }
     let mut rows = match find(&projection, "players").map_err(wire)? {
         Json::Arr(rows) => rows.clone(),
@@ -672,9 +702,8 @@ fn init_world(params: &Json) -> Result<World, StartError> {
         who.sort_unstable();
         let purse = amount(&r[2].1).map_err(wire)?;
         purses = purses.checked_add(purse).ok_or(wire(ErrorCode::OutOfRange))?;
-        let address = base.players.first().map_or(0, |p| p.body.location.0);
         bands.push(obj(vec![
-            ("address", n(address)),
+            ("address", n(base.content.population.start.0)),
             ("dissolved", Json::Bool(false)),
             ("id", n(index)),
             ("leader", n(leader)),
@@ -808,21 +837,21 @@ impl Driver for WorldDomain {
             return Err(ErrorCode::UnknownOp);
         }
         let t = members(body)?;
-        keys_exact(t, &["acts", "actor", "wait"])?;
-        let acts = array(&t[0].1)?.iter().map(act_of).collect::<Result<Vec<_>, _>>()?;
-        let actor = PlayerId(small(&t[1].1)?);
+        keys_exact(t, &["actor", "acts", "wait"])?;
+        let acts = array(&t[1].1)?.iter().map(act_of).collect::<Result<Vec<_>, _>>()?;
+        let actor = PlayerId(small(&t[0].1)?);
         let wait = u16::try_from(small(&t[2].1)?).map_err(|_| ErrorCode::OutOfRange)?;
         let chronicle_before = state.chronicle.len();
         let report = state.apply(actor, Turn { acts, action: Action::Wait { minutes: wait } });
         let mut events = Vec::new();
-        let count = array(&t[0].1)?.len();
-        for index in 0..count {
-            let outcome = report
-                .act_failures
-                .iter()
-                .find(|(at, _)| usize::from(*at) == index)
-                .map_or_else(|| "applied".to_string(), |(_, f)| failure_class(f));
-            events.push(obj(vec![("index", n(index)), ("outcome", s(outcome)), ("type", s("act"))]));
+        let count = array(&t[1].1)?.len();
+        let _ = count;
+        for (at, failure) in &report.act_failures {
+            events.push(obj(vec![
+                ("index", n(at)),
+                ("outcome", s(failure_class(failure))),
+                ("type", s("act-failure")),
+            ]));
         }
         for event in &state.chronicle[chronicle_before..] {
             let kind = &state.content.chronicle_kinds[event.kind.index()].name;
