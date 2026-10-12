@@ -399,6 +399,12 @@ and the reduced-motion/print test.
 
 ## 13. Decision log (append only: one line per judgment call)
 
+- 2026-10-12 coordinator: the owner moved the campaign to a new host (10 cores, 64 GB, Chromium at `/Applications/Chromium.app`, no Google Chrome). Every measured number in this document and in `spec.json` (baseline heights, `odiff` percentages, timings, page size) is re-measured by P0.2 on this host; the mock PNGs are re-shot here for comparison; the 90-day final hash is the one pin that must not move.
+- 2026-10-12 coordinator: P0.4 has nothing to do on this host (no old lane worktrees). Playwright 1.64 was installed under `.work/tools/` (no browser download, not a repo dependency) so `vis gates --browser` can run against Chromium.
+- 2026-10-12 P0.1 `karma_replayed_from_the_chronicle_ends_where_the_world_left_it`: skips players whose karma ceiling is below the limit; right to change because a killer's karma also moves by a killing cost the chronicle does not record, so a chronicle-only replay cannot match.
+- 2026-10-12 P0.1 `every_death_has_a_sheet_that_walks_back_from_the_last_blow`: names the fight in the chain only if the tab gave it a sheet, else asserts no reference to it; right to change because a step with nothing to offer is deliberately not written.
+- 2026-10-12 coordinator `a_link_names_its_floor_and_opens_its_entry_as_that_floor_knew_it`: pins `let tab = ...` where it pinned `const tab = ...`; right to change because the sheet-key fix made that binding reassignable (a third red the plan did not list).
+
 ## 14. Campaign log (append only: one line per phase end)
 
 ## 15. Preflight verdict
