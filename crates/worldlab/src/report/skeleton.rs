@@ -7,8 +7,7 @@ use minijinja::{context,Value};
 use super::assets::html;
 
 /// The most figures a strip of facts holds. More is a list, which the sections are for.
-/// Five while the person sheet still lists its purse in the strip; four once it does not.
-pub(super) const MAX_HIGHLIGHTS:usize=5;
+pub(super) const MAX_HIGHLIGHTS:usize=4;
 /// The most rows a section shows before the one link that opens the rest.
 pub(super) const MAX_ROWS:usize=5;
 

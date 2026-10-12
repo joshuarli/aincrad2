@@ -20,6 +20,14 @@ fn marked(drawing:&str)->Vec<&str> {
 }
 /// A person's lifeline on their sheet.
 fn lifeline(sheet:&str)->&str {super::section_of(sheet,"lifeline").expect("a sheet has a lifeline")}
+/// A lane of a person's lifeline by its name: the note under the name, and the path of its line.
+fn course<'a>(life:&'a str,name:&str)->Option<(&'a str,&'a str)> {
+    let rest=life.split(&format!("<div class=\"lk\"><b>{name}</b>")).nth(1)?;
+    let (head,rest)=rest.split_once("</div>")?;
+    let note=head.strip_prefix("<span>").and_then(|note|note.strip_suffix("</span>")).unwrap_or("");
+    let path=rest.split("class=\"line ").nth(1)?.split("d=\"").nth(1)?.split('"').next()?;
+    Some((note,path))
+}
 
 #[test]
 fn the_run_in_time_is_drawn_under_the_masthead_in_lanes_whose_figures_are_the_worlds() {
@@ -116,19 +124,21 @@ fn a_lifeline_ends_on_the_purse_and_level_the_run_ends_with_not_the_last_morning
     let id=Standings::new(&saved).order.iter().copied().find(|id|saved.world.players[id.index()].is_alive()&&!saved.world.players[id.index()].days.is_empty()).unwrap();
     let last=*saved.world.players[id.index()].days.last().unwrap();
     assert_eq!(last.day as u32,saved.world.time.day(),"the run ends on a day its last mark began");
-    // After the last morning they spent some of their purse and rose a level.
+    // After the last morning they earned more than they ever held and rose a level.
     let player=&mut saved.world.players[id.index()];
-    player.wallet=last.wallet/2;player.body.level=last.level+1;
+    player.wallet=last.wallet.saturating_mul(2)+1000;player.body.level=last.level+1;
     let (wallet,level)=(player.wallet,player.body.level);
     let ctx=context(&saved);
-    let life=ctx.lifeline(id,&[]);
-    let purse=format!("{} on day {}",grouped(u64::from(wallet)),saved.world.time.day());
-    assert!(life.contains(&purse),"the purse line ends on the purse held at the end: {purse} in {life}");
-    assert!(life.contains(&format!("{level} on day {}",saved.world.time.day())),"the level line ends on the level held at the end");
+    // They end the life at the highest purse and level they ever held, so the closing step is the top of each lane.
+    let life=ctx.person_lifeline(id,None);
+    for lane in ["Purse","Level"] {
+        let (_,path)=course(&life,lane).unwrap_or_else(||panic!("a {lane} lane in {life}"));
+        assert!(path.ends_with("V2H470"),"the {lane} line closes on what is held at the end, not the last morning: {path}");
+    }
     let highlights=ctx.person_highlights(id);
     let figure=|name:&str|highlights.iter().find(|(label,_)|*label==name).unwrap().1.clone();
-    assert!(figure("Purse").starts_with(&grouped(u64::from(wallet))),"the head's purse is the one the line ends on");
-    assert!(figure("Level").ends_with(&format!("→ {level}")),"the head's level ends where the line does: {}",figure("Level"));
+    assert!(figure("Level").starts_with(&level.to_string()),"the head's level is the one the line ends on: {}",figure("Level"));
+    assert!(ctx.person_kit(id).contains(&grouped(u64::from(wallet))),"the purse the sheet gives is the one the line ends on");
 }
 
 #[test]
@@ -167,12 +177,14 @@ fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_t
             keys.extend(marked(life));
             // The line of a life is its own days and no later ones: the level and purse it shows are that moment's.
             let last=player.days.last().unwrap();
-            assert_eq!(lane(life,"Level").unwrap().0,"");
-            assert_eq!(lane(life,"Purse").unwrap().0,format!("most {} col",grouped(u64::from(player.days.iter().map(|mark|mark.wallet).chain([player.wallet]).max().unwrap()))),"the purse the sheet heads with is today's, so the line says its highest");
+            assert_eq!(course(life,"Level").unwrap().0,"");
+            let highest=player.days.iter().map(|mark|mark.wallet).chain([player.wallet]).max().unwrap();
+            // The purse the sheet gives is today's, so the lane says its highest only where that was more.
+            assert_eq!(course(life,"Purse").unwrap().0,if highest>player.wallet {format!("peak {} col",grouped(u64::from(highest)))} else {String::new()});
             assert!(u32::from(last.day)<=world.time.day());
-            match player.life {
-                Life::Dead {at,..}=>assert!(life.contains(&format!("<title>Died day {}</title>",at.day()))),
-                Life::Alive=>assert!(!life.contains("class=\"tl-died\""),"{tab}: someone alive at this moment has no end drawn"),
+            // A life that ended is ruled through its lanes on the day it did, and that day is numbered on the axis.
+            if let Life::Dead {at,..}=player.life {
+                assert!(life.contains("class=\"mark\"")&&life.contains(&format!("<span class=\"accent\" style=\"left:{}\">{}</span>",life.split("<span class=\"accent\" style=\"left:").nth(1).unwrap().split('"').next().unwrap(),at.day())),"{tab}: the day they fell is marked");
             }
         }
         assert!(!keys.is_empty());
@@ -181,7 +193,7 @@ fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_t
     // Someone who died between the two moments ends in the later tab only.
     let later=&saved.world.players[gone.index()];assert!(matches!(later.life,Life::Dead {at,..} if at>saved.floors[0].time));
     let key=Ref::Player(later.id).key();
-    assert!(lifeline(entry_in(html,"floor-2",&key)).contains("tl-died")&&entry_in(html,"floor-1",&key)==entry_in(html,"floor-2",&key),"one sheet serves both tabs, and it tells the death");
+    assert!(lifeline(entry_in(html,"floor-2",&key)).contains("class=\"mark\"")&&entry_in(html,"floor-1",&key)==entry_in(html,"floor-2",&key),"one sheet serves both tabs, and it tells the death");
     // An entry that reads the same in several tabs is stored once and serves them. (Which fights have a sheet
     // is each tab's own choice, so no particular fight is bound to be shared.)
     // Equality includes the entry heading: an unchanged body can have a changed
@@ -200,39 +212,27 @@ fn a_tab_draws_time_up_to_its_own_moment_and_every_mark_opens_an_entry_of_that_t
 }
 
 #[test]
-fn a_lifeline_shows_what_a_life_held_and_the_courses_of_stress_karma_and_fame_with_a_dot_for_each_big_change() {
+fn a_lifeline_draws_level_purse_karma_fame_and_stress_as_lanes_on_one_scale_of_days() {
     let (saved,html)=climb();let world=&saved.world;
-    let (mut held,mut dots)=(0,0);
+    let mut lanes=0;
     for player in &world.players {
         let sheet=entry_in(html,"floor-2",&Ref::Player(player.id).key());
         if sheet.contains("A brief sheet.") {continue;}
         let life=lifeline(sheet);
         // Neither where a life was spent nor a marker for each line of its story is drawn: the story is told beside it.
-        assert!(lane(life,"Where").is_none()&&lane(life,"Story").is_none()&&!life.contains("tl-told"));
-        // What they held: a row for each state some day of theirs carries, saying how many days.
-        for (state,name) in [(a2_sim::state::DayMark::HOUSED,"Housed"),(a2_sim::state::DayMark::WOUNDED,"Wounded"),(a2_sim::state::DayMark::DRUNK,"Drunk")] {
-            let days:u32=timeline::spells(&player.days,state).iter().map(|(from,to)|to-from+1).sum();
-            assert_eq!(lane(life,name).map(|(figure,_)|figure.to_owned()),(days>0).then(||format!("{days} d")),"{name}");
-            held+=days;
-        }
-        // Nerve broken is the last of the states, and the courses follow it in a fixed order.
-        let order:Vec<_>=["Nerve broken","Stress","Karma","Fame"].into_iter().filter_map(|name|life.find(&format!("<span class=\"tl-name\">{name} <small>"))).collect();
+        assert!(!life.contains("tl-told")&&!life.contains("Where")&&!life.contains("Story"));
+        // The courses are in a fixed order, each a line in its own lane and none with a dot to open.
+        let order:Vec<_>=["Level","Purse","Karma","Fame","Stress"].into_iter().filter_map(|name|life.find(&format!("<div class=\"lk\"><b>{name}</b>"))).collect();
         assert!(order.windows(2).all(|pair|pair[0]<pair[1]),"{order:?}");
-        // A course has at most five dots, each saying what it was when pointed at.
-        for name in ["Stress","Karma","Fame"] {
-            if let Some((_,drawing))=lane(life,name) {
-                let count=drawing.matches("class=\"tl-dot\"").count();
-                assert!(count<=5,"{name}: {count}");dots+=count;
-                // A dot opens the why of the event it marks where that has anything to say, and is a plain dot where it has not.
-                if name!="Fame" {assert!(drawing.matches("<a class=\"tl-dot\" data-ref=\"y").count()<=count,"{name}: no dot opens more than its event");}
-            }
-        }
+        assert!(!life.contains("tl-dot")&&!life.contains("data-reveal"),"a lane is a line and no more");
+        lanes+=order.len();
+        // The days along its foot run to the day of the run's end.
+        if !order.is_empty() {assert!(life.contains(&format!(">{}</span>",world.time.day())),"{life}");}
         // The life story is one chronology: no marker on the lifeline points at its lines.
         assert!(!sheet.contains("data-told"));
     }
-    assert!(held>0,"some of two hundred people took a home, a wound or a drink in eight days");
-    assert!(dots>0,"some of two hundred people were strained, judged or heard of in eight days");
-    // The page's script says what a dot or a bar reveals, in the same tooltip a mention uses.
+    assert!(lanes>0,"some of two hundred people had a life to draw");
+    // The page's script says what a bar reveals, in the same tooltip a mention uses.
     let script=include_str!("../app.js");
     assert!(script.contains("const REVEAL = '[data-reveal]'")&&!script.contains("data-told"));
 }
@@ -264,7 +264,7 @@ fn a_dead_persons_fame_lane_and_karma_figure_are_those_of_the_day_they_died() {
 }
 
 #[test]
-fn a_month_in_one_town_and_a_level_that_stopped_are_said_in_figures() {
+fn a_level_that_rose_once_is_one_step_in_its_lane() {
     let mut saved=fixture();
     saved.world.time=SimTime(40*1440);
     let player=&mut saved.world.players[0];
@@ -273,13 +273,13 @@ fn a_month_in_one_town_and_a_level_that_stopped_are_said_in_figures() {
     let ctx=context(&saved);
     let sheet=sheet(&ctx,Ref::Player(PlayerId(0)));
     let life=lifeline(&sheet);
-    let town=escape(&proper_name(&saved.content.locations[saved.content.population.start.index()].name));
-    assert!(unlinked(life).contains(&format!("Longest in one place: 40 days in {town}, days 0–40. Level 3 since day 5: 35 days without another. Nothing is told of days 0–40: 40 days.")),"{}",unlinked(life));
-    // The level is the head of the sheet's figures and is not said again beside its line.
-    assert_eq!(lane(life,"Level").unwrap().0,"");
-    // Days 0 to 40 span forty days, not forty-one, and the sheet's figures are one purse and one place among everyone, however many share a word.
-    assert!(unlinked(&sheet).contains("Rose from level 1 to 3 over 40 days"),"{}",unlinked(life));
-    assert!(sheet.contains("<dt>Purse</dt><dd>"),"a label and its figure are apart in the words of the page");
+    // From the lowest to the highest in one step: the line starts at the foot of its lane and ends at the top.
+    let (note,path)=course(life,"Level").expect("a level lane");
+    assert_eq!(note,"");
+    assert!(path.starts_with("M0 16H")&&path.ends_with("V2H470")&&path.matches('V').count()==1,"{path}");
+    // The purse is a figure of the sheet, and its lane says only the peak where that was more.
+    assert!(course(life,"Purse").is_some_and(|(note,_)|note.is_empty()));
+    assert!(unlinked(&sheet).contains(&grouped(u64::from(saved.world.players[0].wallet))),"the purse is the head of what they have");
 }
 
 #[test]

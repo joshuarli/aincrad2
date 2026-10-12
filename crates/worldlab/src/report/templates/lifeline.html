@@ -1,36 +1,16 @@
-{% from "ui.html" import lane, plain_lane, axis, guides %}
 {#
-  One life on the scale of the run: level and purse as two lines, a bar for each state held,
-  and the courses of stress, karma and fame, each with a dot at the changes that moved it
-  most. A dot says what it was when it is pointed at or focused.
+  One life on the scale of the run: a lane to level, purse, karma, fame and stress, each a line in
+  the color of what it measures, and the days along the foot. The rust rule is the day the sheet
+  turns on.
 #}
-<div class="timeline life">
-    {# Level and purse: one small line each, on its own scale, with where it began and stands. #}
-    {% for course in courses %}
-        {% call plain_lane(course.name, course.figure, width, 18, course.said) %}
-            {{ guides(falls) }}
-            <path class="tl-line" d="{{ course.path }}"/>
-            {% if course.died %}<path class="tl-died" d="M{{ course.died.x }} 0v18"><title>Died day {{ course.died.day }}</title></path>{% endif %}
-        {% endcall %}
+<div class="lanes">
+    {% for lane in lanes %}
+        <div class="lane"><div class="lk"><b>{{ lane.name }}</b>{% if lane.note %}<span>{{ lane.note }}</span>{% endif %}</div><svg viewBox="0 0 {{ width }} {{ lane.height }}" preserveAspectRatio="none" role="img" aria-label="{{ lane.said }}">
+            {% if lane.zero is not none %}<path class="zero" d="M0 {{ lane.zero }}H{{ width }}"/>{% endif %}
+            {% if lane.guides %}<path class="guide" d="{{ lane.guides }}"/>{% endif %}
+            <path class="line {{ lane.class }}" d="{{ lane.path }}"/>
+            {% if mark is not none %}<path class="mark" d="M{{ mark }} 0V{{ lane.height }}"/>{% endif %}
+        </svg></div>
     {% endfor %}
-    {# What they held: a bar through each stretch of days a state lasted. #}
-    {% for state in held %}
-        {% call plain_lane(state.name, state.figure, width, 6, state.said, "tl-held") %}<path class="tl-spell" d="{{ state.path }}"/>{% endcall %}
-    {% endfor %}
-    {# Stress, karma and fame: a line each, and a dot where it moved most. #}
-    {% for trace in traces %}
-        {% call lane(trace.name, trace.figure, width, 26, trace.said) %}
-            {{ guides(falls_trace) }}
-            {% if trace.zero is not none %}<path class="tl-zero" d="M0 {{ trace.zero }}H{{ width }}"/>{% endif %}
-            <path class="tl-line" d="{{ trace.path }}"/>
-            {% for dot in trace.dots %}
-                {# A dot opens the event it marks; one whose event the chronicle does not hold only says what it was. #}
-                {% if dot.opens %}<a class="tl-dot" data-ref="{{ dot.opens }}" data-kind="why" data-reveal="{{ dot.said }}"><circle class="tl-hit" cx="{{ dot.x }}" cy="{{ dot.y }}" r="7"/><circle class="tl-pip" cx="{{ dot.x }}" cy="{{ dot.y }}" r="3"/></a>
-                {% else %}<g class="tl-dot" tabindex="0" data-reveal="{{ dot.said }}"><circle class="tl-hit" cx="{{ dot.x }}" cy="{{ dot.y }}" r="7"/><circle class="tl-pip" cx="{{ dot.x }}" cy="{{ dot.y }}" r="3"/></g>{% endif %}
-            {% endfor %}
-        {% endcall %}
-    {% endfor %}
-    {{ axis(days) }}
-    {# What the drawing shows, in figures. #}
-    {% if notes %}<p class="note">{{ notes|join(" ") }}</p>{% endif %}
 </div>
+<div class="axis">{% for label in labels %}<span{% if label.accent %} class="accent"{% endif %} style="left:{{ label.left }}">{{ label.day }}</span>{% endfor %}</div>

@@ -1,11 +1,14 @@
-{% from "ui.html" import facts, story, gearlist %}
-{# A company's sheet: how it stands, what its store holds, and what happened to it. #}
-{{ facts(facts_rows, "wide") }}
-{% if store %}
-    <h3>In the store</h3>
-    {{ gearlist(store) }}
-{% endif %}
-<h3>History</h3>
-{{ story(history) }}
+{% from "ui.html" import facts, row, dated_row %}
+{# A company's sheet: how it stands (the lede and the figures), who is in it, what its store holds, and what happened to it. #}
+<p class="lede">{{ lede }}</p>
+{{ facts(facts_rows, "") }}
+<section class="section" data-section="members"><h2>Members</h2>
+    {% for member in members %}{{ row(member.name, member.role) }}{% endfor %}
+    {% if members_more %}<span class="detail count-more">and {{ members_more }} more</span>{% endif %}
+</section>
+{% if store %}<section class="section" data-section="store"><h2>In the store</h2>{% for lot in store %}{{ row(lot.name, lot.slot) }}{% endfor %}</section>{% endif %}
+<section class="section" data-section="history"><h2>History</h2>
+    {% for line in history %}{{ dated_row(line.day, line.told) }}{% endfor %}
+</section>
 {# What is left out of the lines above is counted by kind: the dues, the store and the promises are many and alike. #}
 {% if ledger %}<p class="note">{{ ledger }}</p>{% endif %}

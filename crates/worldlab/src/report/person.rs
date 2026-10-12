@@ -3,55 +3,54 @@
 //! how they stand, each section headed by a sentence of its own.
 use a2_base::ids::PlayerId;
 use super::sheets::{Ctx,Entry,Ref,rank_attrs};
-use super::skeleton::Skeleton;
-use super::escape;
-use super::works::Shelf;
+use super::skeleton::{Column,Skeleton};
 mod facts;
 mod identity;
 mod lifeline;
 pub(in crate::report) mod story;
 mod summary;
 mod kit;
-mod way;
 
 impl Ctx<'_> {
     /// Whether this person has the brief sheet in this tab.
     pub(super) fn is_brief(&self,id:PlayerId)->bool {!self.all_full&&!(self.featured.borrow()[id.index()]&&self.standings.players[id.index()].rank<=super::sheets::FULL_SHEETS)}
 
-    /// The chips of what the world noted of them, events and works: under a small heading each where there are both.
-    fn marks_of(&self,id:PlayerId)->(usize,String) {
-        let (events,works)=(self.works_of(id,Shelf::Events),self.works_of(id,Shelf::Works));
-        let headed=|label:&str,chips:String|if !events.is_empty()&&!works.is_empty() {format!("<h4>{label}</h4>{chips}")} else {chips};
-        (events.len()+works.len(),headed("Events",self.work_chips(&events))+&headed("Works",self.work_chips(&works)))
-    }
-
     pub(super) fn player_sheet(&self,id:PlayerId)->Entry {
         let standing=self.standings.players[id.index()];
         let life_line=self.life_line(&self.saved.world.players[id.index()]);
+        let player=&self.saved.world.players[id.index()];
         let mut sheet=Skeleton::new(self.person_lede(id));
         for (label,value) in self.person_highlights(id) {sheet=sheet.highlight(label,value);}
         // In a very large world someone the page does not itself name has the brief sheet: who they are in a line and their figures.
         let body=if self.is_brief(id) {
             sheet.html(self.assets)+&format!("<p class=\"note\">{}</p>",self.say_html("sheet-brief-note",&[]))
         } else {
-            // A section with nothing to say is left out, and the first written is open: the life, then how it was drawn and who was in it.
-            if let Some((lead,chapters,body))=self.person_story(id) {sheet=sheet.section("story",lead,Some(chapters).filter(|chapters|*chapters>0),body);}
-            sheet=sheet.section("lifeline",self.lifeline_lead(id),None,self.person_lifeline(id));
-            if let Some((lead,count,body))=self.ties_section(id) {sheet=sheet.section("relationships",lead,Some(count),body);}
-            if let Some((lead,count,body))=self.knowledge_section_of(id) {sheet=sheet.section("knowledge",lead,Some(count),body);}
-            let (marks,body)=self.marks_of(id);
-            sheet=sheet.section("noted",escape(&self.say_counted("sheet-noted",marks,&[])),Some(marks),body);
-            // How they stand, each a sentence over what it holds.
-            sheet=sheet.section("kit",self.kit_lead(id),None,self.person_kit(id));
-            sheet=sheet.section("character",self.identity_lead(id),None,self.person_identity(id));
-            sheet=sheet.section("standing",self.standing_lead(id),None,self.person_facts(id));
+            // Two columns of what is told and what is held. The left is the life, its drawing and the people in it; the right is
+            // what they have, what they are and how they stand, and what they did with their days. A part with nothing to say is left out.
+            let (life,turn)=self.person_life(id);
+            sheet=sheet.section_in(Column::Left,"story","Life",None,life);
+            sheet=sheet.section_in(Column::Left,"lifeline","",None,self.person_lifeline(id,turn));
+            if let Some(body)=self.ties_section(id) {sheet=sheet.section_in(Column::Left,"relationships","Closest",None,body);}
+            sheet=sheet.section_in(Column::Right,"kit","",None,self.person_kit(id));
+            sheet=sheet.section_in(Column::Right,"character","",None,self.person_identity(id));
+            sheet=sheet.section_in(Column::Right,"standing","",None,self.person_facts(id));
             let (work,living)=self.livelihood(id);
-            sheet=sheet.section("work",self.work_lead(id),None,work).section("living",self.living_lead(id),None,living);
-            if let Some((count,body))=self.things_section(id) {
-                sheet=sheet.section("things",escape(&self.say_counted("sheet-things",count,&[])),Some(count),body);
-            }
-            sheet.html(self.assets)
+            sheet=sheet.section_in(Column::Right,"work","",None,work).section_in(Column::Right,"living","",None,living);
+            // What they made and what they carried, of the things the run followed, in the rows of the same kind.
+            if let Some((_,things))=self.things_section(id) {sheet=sheet.section_in(Column::Right,"things","",None,things);}
+            // The few links that are not a name in a row, each opening the ledger of their sheet: what they knew, where they ranked
+            // and the bands they were of; and the march they last mustered for.
+            let mut onward:Vec<String>=Vec::new();
+            if let Some((_,facts,_))=self.knowledge_section_of(id) {onward.push(self.mention_as(Ref::Bands(id),&self.say_counted("sheet-onward-knew",facts,&[])));}
+            if !self.person_rankings(id).is_empty() {onward.push(self.mention_as(Ref::Bands(id),&self.say_plain("sheet-onward-work",&[])));}
+            // Where their band's history is not already the name of the band they are without, it is a link of its own.
+            if onward.is_empty()&&player.group.is_some()&&!self.band_memberships(id).is_empty() {onward.push(self.mention_as(Ref::Bands(id),"The bands they have been of"));}
+            if let Some(raid)=self.groups().raids.iter().rev().find(|company|company.mustered.contains(&id)) {onward.push(self.mention_as(Ref::Raid(raid.raid),"Marches they mustered for"));}
+            let onward=if onward.is_empty() {String::new()} else {format!("<p class=\"onward\">{}</p>",onward.join(" · "))};
+            sheet.html(self.assets)+&onward
         };
-        Entry {kind:"player",eyebrow:"Player".into(),title:self.label(Ref::Player(id)),tip:format!("#{} · {}",standing.rank,life_line.text),body,attrs:format!("{}{}{}",self.data("size","sheet"),rank_attrs(self.assets,standing.rank),if self.saved.world.players[id.index()].is_alive() {String::new()} else {self.data("gone","true")})}
+        // A person who fell is no longer ranked: where they stood is where they stood at the end, which is not where they fell.
+        let eyebrow=if player.is_alive() {format!("Player · #{} of {}",standing.rank,self.saved.world.players.len())} else {"Player".to_owned()};
+        Entry {kind:"player",eyebrow,title:self.label(Ref::Player(id)),tip:format!("#{} · {}",standing.rank,life_line.text),body,attrs:format!("{}{}{}",self.data("size","sheet"),rank_attrs(self.assets,standing.rank),if player.is_alive() {String::new()} else {self.data("gone","true")})}
     }
 }

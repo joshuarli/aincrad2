@@ -1,38 +1,21 @@
-{% from "ui.html" import facts %}
+{% from "ui.html" import more %}
 {#
-  The people who mattered to someone: the drawing of them, a row for each marriage and each of
-  the weightiest ties (the person once, the sort of tie as a badge, its arc in a sentence, and what
-  made it as chips), and the groups they were of.
+  The people who mattered to someone: the drawing of them with every name, a row for each of the closest
+  (the person once, what they do, how they stand to them and a sentence of what passed), those they
+  knew best who are not among them, and the count of the rest as the one link to the directory.
 #}
 {% if ego %}
-    {# The person in the middle, those who mattered round them, each joined by a line whose weight is the tie's and whose colour is its sort. #}
-    <figure class="ego">
-        <svg class="tl-plot" viewBox="0 0 {{ ego.width }} {{ ego.height }}" role="img" aria-label="{{ ego.said }}">
-            {% for node in ego.nodes %}<path class="ego-tie" data-sort="{{ node.sort }}" data-weight="{{ node.weight }}" d="M{{ ego.cx }} {{ ego.cy }}L{{ node.x }} {{ node.y }}"/>{% endfor %}
-            <circle class="ego-self" cx="{{ ego.cx }}" cy="{{ ego.cy }}" r="7"/>
-            {% for node in ego.nodes %}
-                <a class="ego-node" data-ref="{{ node.key }}" data-kind="player"{% if node.gone %} data-gone{% endif %}><circle cx="{{ node.x }}" cy="{{ node.y }}" r="5"/><text x="{{ node.tx }}" y="{{ node.ty }}" text-anchor="{{ node.anchor }}">{{ node.name }}</text></a>
-            {% endfor %}
-        </svg>
-        <figcaption>
-            <ul class="ego-legend">{% for sort in ego.sorts %}<li data-sort="{{ sort.name }}"><i aria-hidden="true"></i>{{ sort.said }}</li>{% endfor %}</ul>
-            <p class="note">A line's weight is the tie's and its colour the sort of its weightiest part. A hollow dot has died.</p>
-        </figcaption>
-    </figure>
-{% endif %}
-{% if ties %}
-    <ol class="ties">
-        {% for tie in ties %}
-            <li>
-                <div class="tie-who">{{ tie.who }}{% if tie.role %}<span class="badge" data-role="{{ tie.role }}">{{ tie.role }}</span>{% endif %}<small>{{ tie.tags|join(" · ") }}</small></div>
-                <p class="tie-told" data-arc="{{ tie.arc }}">{{ tie.told }}</p>
-                {# What made the tie opens where the page has a sheet for it. #}
-                {% if tie.chips %}<span class="fights">{{ tie.chips }}</span>{% endif %}
-            </li>
+    <svg class="ego" viewBox="0 0 {{ ego.width }} {{ ego.height }}" role="img" aria-label="{{ ego.said }}">
+        {% for node in ego.nodes %}<path class="{{ node.weight }} {{ node.sort }}" d="M{{ ego.cx }} {{ ego.cy }}L{{ node.x }} {{ node.y }}"/>{% endfor %}
+        <circle class="self" cx="{{ ego.cx }}" cy="{{ ego.cy }}" r="6"/>
+        {% for node in ego.nodes %}
+            <a class="ego-node" data-ref="{{ node.key }}" data-kind="player"><circle class="t{{ node.tier }}{% if node.gone %} gone{% endif %}" cx="{{ node.x }}" cy="{{ node.y }}" r="3.5"/><text x="{{ node.tx }}" y="{{ node.ty }}" text-anchor="{{ node.anchor }}"{% if node.near or node.gone %} class="{% if node.near %}near{% endif %}{% if node.gone %}{{ " " if node.near }}gone{% endif %}"{% endif %}>{{ node.name }}</text></a>
         {% endfor %}
-    </ol>
-    {% if others %}<p class="note">{{ others }}</p>{% endif %}
+    </svg>
+    <p class="legend">{% for sort in ego.sorts %}<span class="{{ sort.name }}">{{ sort.said }}</span> · {% endfor %}darker is closer</p>
 {% endif %}
-{% if groups %}
-    {{ facts(groups, "wide") }}
-{% endif %}
+{% for tie in rows %}
+    <div class="row person"><span>{{ tie.who }}{% if tie.career %}<span class="detail">{{ tie.career }}</span>{% endif %}</span><span class="detail">{{ tie.how }}</span>{% if tie.said %}<span class="said">{{ tie.said }}</span>{% endif %}</div>
+{% endfor %}
+{% if has_best %}<div class="row"><span><span class="detail">Knows best</span> {{ best }}</span></div>{% endif %}
+{% if others %}{{ more(others.said, others.key, "directory") }}{% endif %}

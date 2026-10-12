@@ -5,12 +5,12 @@
 //! on the person or the field's own; a row with nothing to say is left out, and so is a
 //! block with no rows.
 use a2_base::ids::{ItemKindId,PlayerId};
-use a2_base::{Part,Stock};
+use minijinja::{context,Value};
+use super::assets::html;
 use a2_content::runtime::{ScaleName,SkillName};
 use a2_sim::life::whimsy::First;
 use super::codex::{Term,Word};
-use super::sheets::{Ctx,Facts,Ref};
-use super::readable;
+use super::sheets::{Ctx,Ref};
 
 /// "1st", "2nd", "3rd", "4th", "11th", "22nd": the figure, then the suffix the pack gives its last digits.
 pub(super) fn ordinal(telling:&a2_content::telling::TellingPack,place:usize)->String {
@@ -26,65 +26,74 @@ impl Ctx<'_> {
         let scale=self.scale(if fare {ScaleName::FareGrade} else {ScaleName::GearGrade});
         self.mention_as(Term::Scale(scale.def.id),scale.read(i32::from(grade)).word())
     }
-    /// The work and living blocks of one person's sheet, each a grid of facts with no heading
-    /// of its own; an empty one for what there is nothing to say of.
+    /// The work and living blocks of one person's sheet, each a few rows of a label and what it says, and nothing for a
+    /// block with nothing to say. Work: what they made and what it came to, what they earned, the care they gave and
+    /// the homes they kept. Living: the dishes, fish and plants they were the first to take, as the things themselves.
     pub(super) fn livelihood(&self,id:PlayerId)->(String,String) {
         let saved=self.saved;let (world,content)=(&saved.world,&saved.content);
         let player=&world.players[id.index()];
-        let mut rows=[0usize;2];
-        // A row of the work they did, or of what living cost them.
-        let mut add=|block:usize,facts:Facts,label:String,value:String|{rows[block]+=1;facts.add(label,value)};
-        let (mut facts,mut living)=(Facts::default(),Facts::default());
-        if let Some(career)=player.mind.career {
-            facts=add(0,facts,"Trade".into(),self.say_plain("life-trade",&[("{career}",self.mention(Term::Career(career))),("{day}",player.mind.career_since.day().to_string())]));
-        }
-        // Fighting is the standings' own field, and the sheet opens on where they stand in it.
+        let mut work:Vec<Value>=Vec::new();
+        let row=|rows:&mut Vec<Value>,label:String,value:String|rows.push(context! {label,value=>html(value)});
+        // Fighting is the standings' own field and the one rank a sheet does not repeat: a field is told by what they did in
+        // it. A craft and the trade in goods and in keys are told; what is only a count of days or of tests is not.
         let fought=content.runtime.skill(SkillName::Combat);
         for field in self.fields().iter().filter(|field|field.skill!=fought) {
-            let Some((place,placing))=field.place(id) else {continue;};
-            let label=match field.skill {Some(skill)=>self.mention_as(Term::Skill(skill),&field.title),None=>super::escape(&field.title)};
+            let Some((_,placing))=field.place(id) else {continue;};
+            let label=match (placing.best.is_some(),field.title.as_str()) {(true,_)=>field.title.clone(),(false,"Trading")=>"Trade".into(),(false,"Hunting for keys")=>"Keys".into(),_=>continue};
             let figures=self.placing_figures(placing);
-            facts=add(0,facts,label,self.say_plain("life-placing",&[("{ordinal}",ordinal(&saved.world.telling,place)),("{of}",field.placings.len().to_string()),("{figures}",if figures.is_empty() {String::new()} else {self.say_plain("life-placing-figures",&[("{figures}",figures.join(" · "))])}),("{link}",self.craft_link(id,field.skill))]));
+            if figures.is_empty() {continue;}
+            row(&mut work,label,format!("{}{}",figures.join(" · "),self.craft_link(id,field.skill)));
         }
-        // What they made that carries their name, the rarest and best first.
-        // A piece of the lowest grade is not among anyone's best works.
+        // What they made that carries their name, the rarest and best first, a kind once with how many. A piece of the lowest grade is
+        // not among anyone's best works.
         let mut made:Vec<_>=world.items.iter().filter(|item|item.maker==Some(id)&&item.grade>super::craft::LOWEST_GRADE).collect();
         made.sort_by_key(|item|(std::cmp::Reverse(content.items[item.kind.index()].rarity),std::cmp::Reverse(item.grade),item.id));
-        if !made.is_empty() {
-            let more=made.len().saturating_sub(3);
-            let shown:Vec<String>=made.iter().take(3).map(|item|self.meta(self.mention(Ref::Gear(item.id)),format!("({})",self.grade(item.kind,item.grade)))).collect();
-            facts=add(0,facts,"Best works".into(),format!("{}{}",shown.join(" · "),if more>0 {self.say_counted("life-more",more,&[])} else {String::new()}));
+        let mut kinds:Vec<(ItemKindId,u32)>=Vec::new();
+        for item in made {match kinds.iter_mut().find(|(kind,_)|*kind==item.kind) {Some(found)=>found.1+=1,None=>kinds.push((item.kind,1))}}
+        if !kinds.is_empty() {
+            let shown:Vec<String>=kinds.iter().take(3).map(|(kind,count)|if *count>1 {format!("{} ×{count}",self.mention(Ref::Kind(*kind)))} else {self.mention(Ref::Kind(*kind))}).collect();
+            row(&mut work,"Best works".into(),shown.join(" · "));
         }
-        let mut catches=player.larder.angling.records.clone();
-        catches.sort_by_key(|record|(std::cmp::Reverse(content.items[record.fish.index()].rarity),std::cmp::Reverse(record.grade),record.fish));
-        if !catches.is_empty() {
-            facts=add(0,facts,"Best catches".into(),catches.iter().take(3).map(|record|self.meta(self.mention(Ref::Kind(record.fish)),format!("({})",self.grade(record.fish,record.grade)))).collect::<Vec<_>>().join(" · "));
-        }
-        // What they have to work with: bulk by stock, made parts, and the recipes they know.
-        let making=&player.making;
-        let mut held:Vec<String>=Stock::ALL.iter().filter(|stock|making.stocks[stock.index()]>0).map(|stock|format!("{} {}",making.stocks[stock.index()],stock.name())).collect();
-        held.extend(Part::ALL.iter().filter(|part|making.parts[part.index()]>0).map(|part|format!("{} {}",making.parts[part.index()],readable(part.name()))));
-        if !making.recipes.is_empty() {held.push(self.say_counted("life-recipes",making.recipes.len(),&[]));}
-        if !held.is_empty() {facts=add(0,facts,"Materials".into(),held.join(" · "));}
-        let tally=&player.larder.tally;
-        if tally.days>0 {
-            let mut table=vec![self.say_counted("life-meals",tally.meals,&[]),self.say_counted("life-fed",tally.days,&[("{fed}",tally.fed_days.to_string())])];
-            if tally.cups+tally.drinks>0 {table.push(self.say_plain("life-cups-drinks",&[("{cups}",self.say_counted("life-cups",tally.cups,&[])),("{drinks}",self.say_counted("life-drinks",tally.drinks,&[]))]));}
-            if tally.drunk_days>0 {table.push(self.say_counted("life-drunk-days",tally.drunk_days,&[]));}
-            living=add(1,living,"Table".into(),table.join(" · "));
-        }
-        // Nights by where they were slept, the best bed first.
+        // The care they gave: the practice they kept and what it came to.
+        let tally=&player.medicine.tally;
+        let mut tended=Vec::new();
+        if let Some(at)=player.medicine.practice {tended.push(self.say_plain("facts-practice",&[("{practice}",self.mention_as(Word::PaidCare,"practice")),("{place}",self.mention(Ref::Location(at)))]));}
+        if tally.patients>0 {tended.push(self.say_counted("facts-patients",tally.patients,&[("{fees}",super::grouped(u64::from(tally.fees)))]));}
+        let (own,others)=(tally.dressed_own.iter().map(|count|u32::from(*count)).sum::<u32>(),tally.dressed_others.iter().map(|count|u32::from(*count)).sum::<u32>());
+        if own+others>0 {tended.push(self.say_counted("facts-dressed",own,&[("{others}",others.to_string())]));}
+        if tally.staunched>0 {tended.push(self.say_counted("facts-staunched",tally.staunched,&[]));}
+        if tally.cured>0 {tended.push(self.say_counted("facts-cured",tally.cured,&[]));}
+        if tally.limbs_taken>0 {tended.push(self.say_counted("facts-limbs",tally.limbs_taken,&[]));}
+        if !tended.is_empty() {row(&mut work,"Practice".into(),tended.join(" · "));}
+        // Where they lived and how they slept: the homes, then the nights by where they were slept, the best bed first.
+        let homes:Vec<String>=self.groups().households.iter().filter(|home|home.tenancies.iter().any(|tenancy|tenancy.who==id)).map(|home|self.mention(Ref::Household(home.dwelling))).collect();
         let nights=&player.home.nights;
         let beds:Vec<String>=[(3,"life-nights-home"),(2,"life-nights-inn"),(1,"life-nights-bunk"),(0,"life-nights-rough")].into_iter().filter(|(at,_)|nights[*at]>0).map(|(at,name)|self.say_plain(name,&[("{count}",nights[at].to_string())])).collect();
-        if !beds.is_empty() {living=add(1,living,"Nights".into(),beds.join(" · "));}
-        let spent:Vec<String>=[("life-spent-food",tally.spent_food),("life-spent-drink",tally.spent_drink),("life-spent-beds",player.home.inn_paid),("life-spent-rent",player.home.rent_paid)].into_iter().filter(|(_,col)|*col>0).map(|(on,col)|self.say_plain(on,&[("{col}",col.to_string())])).collect();
-        if !spent.is_empty() {living=add(1,living,format!("{} spent",self.mention_as(Word::Col,"Col")),spent.join(" · "));}
-        // What they were first to taste, land and gather, each kind a row of the things themselves.
-        let firsts=|of:fn(&First)->Option<ItemKindId>|{let mut rows:Vec<_>=player.whimsy.journal.iter().filter_map(|row|of(&row.first).map(|kind|(row.day,row.first,kind))).collect();rows.sort_by_key(|(day,first,_)|(*day,*first));rows.into_iter().map(|(_,_,kind)|self.mention(Ref::Kind(kind))).collect::<Vec<_>>()};
-        for (label,names) in [("Tasted",firsts(|first|match first {First::Dish(kind)=>Some(*kind),_=>None})),("Landed",firsts(|first|match first {First::Fish(kind)=>Some(*kind),_=>None})),("Gathered",firsts(|first|match first {First::Plant(kind)=>Some(*kind),_=>None}))] {
-            if !names.is_empty() {living=add(1,living,label.to_owned(),names.join(" · "));}
+        if !homes.is_empty()||!beds.is_empty() {
+            let lived=if homes.is_empty() {String::new()} else {format!("Lived at {}",super::list_and(&world.telling,&homes))};
+            row(&mut work,"Home".into(),match (homes.is_empty(),beds.is_empty()) {(false,false)=>format!("{lived}: {}",beds.join(", ")),(false,true)=>lived,_=>beds.join(", ")});
         }
-        let block=|facts:Facts,rows:usize|if rows>0 {facts.html(self.assets,"wide")} else {String::new()};
-        (block(facts,rows[0]),block(living,rows[1]))
+        // What they were first to taste, land and gather, each kind a row of the things themselves, their names behind the pictures.
+        let mut living:Vec<Value>=Vec::new();
+        let firsts=|of:fn(&First)->Option<ItemKindId>|{let mut rows:Vec<_>=player.whimsy.journal.iter().filter_map(|row|of(&row.first).map(|kind|(row.day,row.first,kind))).collect();rows.sort_by_key(|(day,first,_)|(*day,*first));rows.into_iter().map(|(_,_,kind)|self.mention_as(Ref::Kind(kind),"")).collect::<String>()};
+        for (label,names) in [("Tasted",firsts(|first|match first {First::Dish(kind)=>Some(*kind),_=>None})),("Landed",firsts(|first|match first {First::Fish(kind)=>Some(*kind),_=>None})),("Gathered",firsts(|first|match first {First::Plant(kind)=>Some(*kind),_=>None}))] {
+            if !names.is_empty() {row(&mut living,label.to_owned(),format!("<div class=\"chips\">{names}</div>"));}
+        }
+        let block=|rows:Vec<Value>|if rows.is_empty() {String::new()} else {self.assets.render("life-story.html",context! {view=>"kv",rows})};
+        (block(work),block(living))
+    }
+
+    /// Where they stand in every kind of work they did, with the figures the directory shows: a row each, for the sheet of their ledger.
+    pub(super) fn person_rankings(&self,id:PlayerId)->String {
+        let (saved,content)=(self.saved,&self.saved.content);
+        let fought=content.runtime.skill(SkillName::Combat);
+        let rows:Vec<Value>=self.fields().iter().filter(|field|field.skill!=fought).filter_map(|field|{
+            let (place,placing)=field.place(id)?;
+            let label=match field.skill {Some(skill)=>self.mention_as(Term::Skill(skill),&field.title),None=>super::escape(&field.title)};
+            let figures=self.placing_figures(placing);
+            let said=self.say_plain("life-placing",&[("{ordinal}",ordinal(&saved.world.telling,place)),("{of}",field.placings.len().to_string()),("{figures}",if figures.is_empty() {String::new()} else {self.say_plain("life-placing-figures",&[("{figures}",figures.join(" · "))])}),("{link}",self.craft_link(id,field.skill))]);
+            Some(context! {label=>html(label),value=>html(said)})
+        }).collect();
+        if rows.is_empty() {String::new()} else {self.assets.render("life-story.html",context! {view=>"kv",rows})}
     }
 }

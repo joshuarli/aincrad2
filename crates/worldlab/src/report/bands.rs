@@ -3,13 +3,15 @@ use std::collections::BTreeMap;
 use minijinja::{context,Value};
 use a2_base::ids::{ChronicleKindId,GroupId,PlayerId};
 use a2_content::runtime::ChronicleName;
-use a2_protocol::{Good,GroupLoot};
+use a2_protocol::Good;
 use a2_sim::state::ChronicleEvent;
-use super::{Scope,assets::html,escape,grouped,works::col,sheets::{Ctx,Entry,Facts,Ref}};
+use super::{Scope,assets::html,escape,grouped,sheets::{Ctx,Entry,Facts,Ref}};
 pub(super) const TITLE:&str="Bands and guilds";
 /// How many companies the panel gives a card, and how many members a card names.
 const SHOWN:usize=12;
 const ROSTER:usize=6;
+/// How many of a band's members its own sheet names before it says how many more there are.
+const ROSTER_ROWS:usize=9;
 /// How many lines of a company's history are told one by one, and how many of any one kind of
 /// them: a company's dues, store and promises are the same line said again, and they are counted.
 const LOG_SHOWN:usize=16;
@@ -78,19 +80,22 @@ impl Ctx<'_> {
         });
         of[who.index()].iter().map(|at|&histories[*at]).collect()
     }
-    /// One person's bands as a sheet: each with whether they are still of it, then what the chronicle tells of them there.
+    /// One person's ledger as a sheet: the bands they have been of, each with whether they are still of it, what they knew and what
+    /// became of it, where they stand in each kind of work they did, and what the chronicle tells of them in their bands.
     pub(super) fn bands_sheet(&self,who:PlayerId)->Entry {
         let world=&self.saved.world;let groups=self.band_memberships(who);
         let member=|group:GroupId|world.players[who.index()].group.is_some_and(|member|member.group==group);
         let mut told:Vec<&ChronicleEvent>=groups.iter().flat_map(|history|history.events.iter()).map(|event|&world.chronicle[event.index()]).filter(|event|event.actors.contains(&who)&&!self.is_promise_to_self(event)).collect();
         told.sort_by_key(|event|event.id);told.dedup_by_key(|event|event.id);
         let (history,ledger)=self.band_log(told);
+        let knowledge=self.knowledge_section_of(who).map(|(lead,_,body)|context! {lead=>html(lead),body=>html(body)});
         let body=self.assets.render("bands-sheet.html",context! {
             bands=>groups.iter().map(|history|context! {name=>html(self.mention(Ref::Group(history.group))),slot=>if member(history.group) {"member"} else {"formerly"}}).collect::<Vec<_>>(),
+            knowledge,rankings=>html(self.person_rankings(who)),
             history,ledger=>html(ledger),
         });
         let tip=self.say_counted(if groups.iter().any(|history|member(history.group)) {"bands-tip-in-one"} else {"bands-tip"},groups.len(),&[]);
-        Entry {kind:"record",eyebrow:"Bands".into(),title:format!("{}: bands",self.label(Ref::Player(who))),tip,body,attrs:String::new()}
+        Entry {kind:"record",eyebrow:"Ledger".into(),title:format!("{}: the ledger",self.label(Ref::Player(who))),tip,body,attrs:String::new()}
     }
     /// Whether a promise was sworn to the one who swore it. A company's leader owes their own
     /// dues to its purse and records the promise like anyone's; it is no promise to tell.
@@ -144,19 +149,20 @@ impl Ctx<'_> {
     }
     pub(super) fn band_sheet(&self,id:GroupId)->Entry {
         let group=&self.saved.world.groups[id.index()];
-        let roster=group.members.iter().map(|member|if group.leader==Some(*member) {self.say_plain("bands-leader",&[("{who}",self.mention(Ref::Player(*member)))])} else {self.mention(Ref::Player(*member))}).collect::<Vec<_>>().join(", ");
-        let facts=Facts::default().add("Founded",self.say_plain("timeline-day",&[("{day}",group.founded.day().to_string())])).add("Members",roster)
-            .add("Purse",col(i64::from(group.purse))).add("Dues",self.say_counted("bands-dues",group.dues,&[]))
-            .add("Loot",self.say_plain(match group.loot {GroupLoot::ByTurn=>"bands-loot-turn",GroupLoot::ByClaim=>"bands-loot-claim",GroupLoot::ToTheStore=>"bands-loot-store"},&[]))
-            .add("Store",self.mention(Ref::Location(group.address))).add("Ended",group.dissolved.map_or_else(||self.say_plain("bands-together",&[]),|at|self.say_plain("timeline-day",&[("{day}",at.day().to_string())])));
+        // Who is in it is a list of its own, the leader named; the purse and the head count are the lede's.
+        let tip=self.say_counted("bands-card-tip",group.members.len(),&[("{purse}",grouped(u64::from(group.purse)))]);
+        let members:Vec<Value>=group.members.iter().take(ROSTER_ROWS).map(|member|context! {name=>html(self.mention(Ref::Player(*member))),role=>if group.leader==Some(*member) {"leader"} else {""}}).collect();
+        let facts=Facts::default().add("Founded",self.say_plain("timeline-day",&[("{day}",group.founded.day().to_string())]))
+            .add("Store",self.mention(Ref::Location(group.address))).add("Dues",self.say_counted("bands-dues",group.dues,&[]))
+            .add("Ended",group.dissolved.map_or_else(||self.say_plain("bands-together",&[]),|at|self.say_plain("timeline-day",&[("{day}",at.day().to_string())])));
         // What happened to the company, its members' promises to it and their keeping among it;
         // the many that are alike are counted and the notable are told.
         let (history,ledger)=self.band_log(self.band_histories()[id.index()].events.iter().map(|event|&self.saved.world.chronicle[event.index()]).filter(|event|!self.is_promise_to_self(event)).collect());
         let body=self.assets.render("band-sheet.html",context! {
-            facts_rows=>facts.rows(),
+            lede=>html(escape(&tip)),facts_rows=>facts.rows(),members,members_more=>group.members.len().saturating_sub(ROSTER_ROWS),
             store=>group.store.iter().map(|lot|context! {name=>html(self.band_goods(&lot.good)),slot=>html(self.say_plain("bands-put-by",&[("{who}",self.mention(Ref::Player(lot.by)))]))}).collect::<Vec<_>>(),
             history,ledger=>html(ledger),
         });
-        Entry {kind:"group",eyebrow:"Band".into(),title:self.label(Ref::Group(id)),tip:escape(&self.say_counted("bands-card-tip",group.members.len(),&[("{purse}",grouped(u64::from(group.purse)))])),body,attrs:String::new()}
+        Entry {kind:"group",eyebrow:"Band".into(),title:self.label(Ref::Group(id)),tip:escape(&tip),body,attrs:String::new()}
     }
 }

@@ -1,19 +1,11 @@
+{% from "ui.html" import dated_row %}
 {#
-  A life as a few chapters: who they were on the first day, then a chapter for each stretch of it
-  between turns, set against a gutter of the days it covers, each sentence ending on what opens the
-  things it tells of. The nerve they kept, a line to each stretch, comes after.
+  The lists of a person's sheet. The life (`view` "life") is a row to each line of it, dated: the
+  one that turns it is the accent. Everything else (`view` "kv") is a label and what it says, a row
+  to each.
 #}
-<div class="life">
-    <p class="opening">{{ opening }}</p>
-    {% for paragraph in paragraphs %}
-        <p class="chapter"><span class="day">{{ paragraph.days }}</span>{% for line in paragraph.lines %}{% if not loop.first %} {% endif %}{{ line.told }}{% if line.why %} {{ line.why }}{% endif %}{{ line.opens }}{% endfor %}</p>
-    {% endfor %}
-</div>
-{% if nerve %}
-    <h4>Nerve</h4>
-    <ol class="nerve">
-        {% for line in nerve %}
-            <li><span class="day">{{ line.days }}</span>{{ line.told }}{% if line.why %} {{ line.why }}{% endif %}{{ line.opens }}</li>
-        {% endfor %}
-    </ol>
+{% if view == "life" %}
+    {% for row in rows %}{{ dated_row(row.when, row.told, row.accent) }}{% endfor %}
+{% else %}
+    {% for row in rows %}<div class="kv"><span class="k">{{ row.label }}</span><span>{{ row.value }}</span></div>{% endfor %}
 {% endif %}

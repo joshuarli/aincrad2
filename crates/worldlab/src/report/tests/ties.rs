@@ -7,8 +7,8 @@ use a2_base::ids::{ExpeditionId,RaidId};
 fn mattered(sheet:&str)->Option<&str> {super::section_of(sheet,"relationships")}
 /// The keys a fragment's links open, in order.
 fn opened(fragment:&str)->Vec<&str> {fragment.split("data-ref=\"").skip(1).map(|rest|rest.split('"').next().unwrap()).collect()}
-/// The rows of the block: one for each of the weightiest ties.
-fn rows(block:&str)->Vec<&str> {block.split("<ol class=\"ties\">").nth(1).unwrap().split("</ol>").next().unwrap().split("<li><div class=\"tie-who\">").skip(1).collect()}
+/// The rows of the block: one for each of the closest.
+fn rows(block:&str)->Vec<&str> {block.split("<div class=\"row person\">").skip(1).map(|row|row.split("</div>").next().unwrap()).collect()}
 
 #[test]
 fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stand_now() {
@@ -33,43 +33,55 @@ fn a_sheet_ranks_the_people_who_mattered_by_what_passed_and_says_how_things_stan
             let standings=ties::standings(world,player.id);
             // The drawing: a dot for each of the first twelve, in rank order, each a link.
             // A person known only by the groups they were of has a block with no ties to draw or rank.
-            let Some(drawn_part)=block.split("<figure class=\"ego\">").nth(1) else {
-                assert!(!block.contains("<ol class=\"ties\">"),"{tab}: a block with ties is drawn");continue;
+            let Some(drawn_part)=block.split("<svg class=\"ego\"").nth(1) else {
+                assert!(ranked.is_empty(),"{tab}: a block with ties is drawn");continue;
             };
-            let drawing=drawn_part.split("</figure>").next().unwrap();
+            let drawing=drawn_part.split("</svg>").next().unwrap();
             let drawn:Vec<String>=ranked.iter().take(12).map(|tie|Ref::Player(tie.other).key()).collect();
             assert_eq!(opened(drawing),drawn,"{tab}: the drawing is of the weightiest ties in order");
-            assert_eq!(drawing.matches("class=\"ego-tie\"").count(),drawn.len());
-            assert_eq!(drawing.matches(" data-gone").count(),ranked.iter().take(12).filter(|tie|!world.players[tie.other.index()].is_alive()).count(),"a hollow dot has died");
-            // The rows: the first six, each opening on who it is.
+            assert_eq!(drawing.matches("<path class=").count(),drawn.len());
+            // Every one of them is named, the fallen by a dagger and a hollow dot.
+            assert_eq!(drawing.matches("<text ").count(),drawn.len(),"{tab}: every name is drawn");
+            let fallen=ranked.iter().take(12).filter(|tie|!world.players[tie.other.index()].is_alive()).count();
+            assert_eq!(drawing.split("<circle class=\"t").skip(1).filter(|dot|dot.split('"').next().unwrap().ends_with(" gone")).count(),fallen,"a hollow dot has fallen");
+            assert_eq!(drawing.matches('\u{2020}').count(),fallen);
+            // The rows: the closest three, each opening on who it is.
             let listed=rows(block);
             let ctx_ties=weighed.of(world,player.id);
             // "Against the record" is said of one friend of a person at most, the first it holds of.
             let mut said_against_record=false;
             let tales:Vec<_>=ctx_ties.iter().map(|tie|{let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);let tale=teller.tell(tie,standing,!said_against_record);said_against_record|=tale.contradicts_friend;(tie,tale)}).collect();
             let order:Vec<_>=tales.into_iter().filter(|(_,tale)|tale.arc!=a2_analysis::tie_tales::Arc::Brief).take(super::super::ties::TOLD).collect();
-            // A marriage is a row of its own, first, and its spouse is not told again among the ties.
-            let spouses:Vec<_>=world.marriages.iter().filter_map(|bond|bond.other(player.id)).collect();
+            // A marriage is a row of its own, first (the latest first), and its spouse is not told again among the ties.
+            let mut spouses:Vec<_>=Vec::new();
+            for bond in world.marriages.iter().rev() {if let Some(spouse)=bond.other(player.id)&&!spouses.contains(&spouse) {spouses.push(spouse);}}
             let order:Vec<_>=order.into_iter().filter(|(tie,_)|!spouses.contains(&tie.other)).collect();
-            assert_eq!(listed.len(),spouses.len()+order.len(),"the rows are each marriage, then the first few of those with an act to tell");
+            let expected:usize=(spouses.len()+order.len()).min(3);
+            assert_eq!(listed.len(),expected,"the rows are each marriage, then the first few of those with an act to tell, three at most");
             for (row,spouse) in listed.iter().zip(&spouses) {
                 assert_eq!(opened(row)[0],Ref::Player(*spouse).key());
-                assert!(row.contains("data-arc=\"married\""),"a marriage is a row of its own: {row}");
+                assert!(row.contains("<span class=\"detail\">spouse")||row.contains("<span class=\"detail\">former spouse"),"a spouse is said to be one: {row}");
             }
-            for (row,(tie,tale)) in listed[spouses.len()..].iter().zip(&order) {
+            for (row,(tie,tale)) in listed.iter().skip(spouses.len()).zip(&order) {
                 assert_eq!(opened(row)[0],Ref::Player(tie.other).key());
                 let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);
-                let told=row.split("<p class=\"tie-told\"").nth(1).unwrap().split("</p>").next().unwrap();
-                assert!(told.contains(&format!("data-arc=\"{}\"",tale.arc.name())),"{told}");
-                assert_eq!(unlinked(told.split_once('>').unwrap().1).replace("&#39;","'").replace("&quot;","\""),tale.told.text,"the sheet says the tie as the one teller does");
-                let tags=row.split("<small>").nth(1).unwrap().split("</small>").next().unwrap();
-                assert_eq!(tags.starts_with("friend"),standing.is_some_and(|standing|standing.friend)&&!tale.marriage,"a friend is tagged, and a spouse is not: {tags}");
-                assert_eq!(tags.contains("died day"),!world.players[tie.other.index()].is_alive());
-                assert!(!unlinked(told).contains(" more."),"no row is cut off with a count: {told}");
+                // What passed is one sentence under the name, as the one teller says the tie.
+                if let Some(said)=row.split("<span class=\"said\">").nth(1) {
+                    // How often they hunted together leads; what passed follows as the one teller says it.
+                    let said=unlinked(said.trim_end_matches("</span>")).replace("&#39;","'").replace("&quot;","\"");
+                    assert!(said.ends_with(&tale.told.text),"the sheet says the tie as the one teller does: {said}");
+                }
+                let how=row.split("<span class=\"said\">").next().unwrap().rsplit("<span class=\"detail\">").next().unwrap();
+                let friend=how.starts_with("friend");
+                let mourned=tale.arc==a2_analysis::tie_tales::Arc::Bereaved;
+                assert_eq!(friend,standing.is_some_and(|standing|standing.friend)&&!tale.marriage&&!mourned,"a friend is told so, and a spouse is not: {row}");
+                assert!(!unlinked(row).contains(" more."),"no row is cut off with a count: {row}");
                 told_rows+=1;
             }
             for key in opened(block) {assert!(opens_one_entry(serves(key),key),"{tab}: {key} opens one entry of this tab");}
-            assert_eq!(sheet.contains(&format!("<dd>{}</dd>",super::super::works::plural(i64::try_from(ties::acquaintances(world,player.id)).unwrap(),"player","players"))),true,"how many they know is read from the same record");
+            // Those they knew by sight are one link to the directory, and are counted once in it.
+            let named=ranked.iter().take(12).count();
+            assert!(block.contains(" others they knew by sight")||ties::acquaintances(world,player.id)<=named+3,"{tab}: the rest of those they know are counted");
         }
         assert!(full>0&&told_rows>=full,"{tab}: most people had someone who mattered");
     }
@@ -101,22 +113,26 @@ fn every_company_and_household_has_a_sheet_that_agrees_with_the_world_and_people
         for company in &companies {
             let key=Ref::company(company).key();
             // Everyone in a company links to it from their own sheet, and its sheet says what the world holds of it.
-            for member in &company.members {if let Some(sheet)=full_sheet(html,tab,*member) {assert!(sheet.contains(&format!("data-ref=\"{key}\"")),"{tab}: a member's sheet links their company");}}
+            // A company is told in its tab's list and in the sheets of its rosters, and its members' sheets tell how often they hunted with each.
             // Past the page's list a company has a sheet only where a full sheet links it.
             if !has_entry(html,tab,&key) {continue;}
             let sheet=entry_in(html,tab,&key);
             let (from,to)=(company.first.day(),company.last.day());
             assert!(unlinked(sheet).contains(&if from==to {format!(" hunted in one party on day {from}.")} else {format!(" began hunting in one party on day {from} and last hunted together on day {to}.")}),"{}",unlinked(sheet));
-            let who=sheet.split("<dt>Who</dt>").nth(1).unwrap().split("</dd>").next().unwrap();
-            assert_eq!(opened(who),company.members.iter().map(|member|Ref::Player(*member).key()).collect::<Vec<_>>());
+            // The lede names who hunted together first, as the one account of them.
+            let lede=sheet.split("<p class=\"lede\">").nth(1).unwrap().split("</p>").next().unwrap();
+            assert_eq!(opened(lede)[..company.members.len()],company.members.iter().map(|member|Ref::Player(*member).key()).collect::<Vec<_>>()[..]);
             assert_eq!(sheet.contains("<dt>How it ended</dt>"),company.ended!=ties::Ended::Apart,"a company stopped by nothing recorded has no end to tell");
         }
         for home in &homes {
             if !has_entry(html,tab,&Ref::Household(home.dwelling).key()) {continue;}
             let sheet=entry_in(html,tab,&Ref::Household(home.dwelling).key());
             let tenants=&world.dwellings[home.dwelling.index()].tenants;
-            match sheet.split("<dt>Living here</dt>").nth(1) {
-                Some(living)=>assert_eq!(opened(living.split("</dd>").next().unwrap()),tenants.iter().map(|tenant|Ref::Player(*tenant).key()).collect::<Vec<_>>(),"{tab}: who lives there is who the world has there"),
+            // Who lives there, the best ranked first and nine at most, is who the world has there.
+            let standings=Standings::new(saved);
+            let mut best:Vec<_>=tenants.iter().copied().collect();best.sort_by_key(|tenant|(standings.players[tenant.index()].rank,*tenant));best.truncate(9);
+            match super::section_of(sheet,"living") {
+                Some(living)=>assert_eq!(opened(living),best.iter().map(|tenant|Ref::Player(*tenant).key()).collect::<Vec<_>>(),"{tab}: who lives there is who the world has there"),
                 None=>assert!(tenants.is_empty()),
             }
             for tenant in tenants {if let Some(sheet)=full_sheet(html,tab,*tenant) {assert!(sheet.contains(&format!("data-ref=\"{}\"",Ref::Household(home.dwelling).key())),"{tab}: a tenant's sheet links their household");}}
@@ -148,8 +164,8 @@ fn a_raids_company_has_a_sheet_that_opens_its_fight_and_says_how_it_came_out() {
     let html=render(&saved);
     let sheet=sheet_in(&html,"r0");
     assert!(unlinked(sheet).contains(" called the first march on Illfang the Kobold Lord on day 0, after 1 call that mustered nobody.")&&unlinked(sheet).contains("They went in on day 0 and came away with Illfang the Kobold Lord still standing."),"{}",unlinked(sheet));
-    assert!(sheet.contains("<h3>The fight</h3><p class=\"fights\"><a class=\"chip\" data-ref=\"e0\""),"what the company did together opens the boss fight");
-    for member in [0,1] {assert!(sheet_in(&html,&format!("p{member}")).contains("<dt>Mustered for</dt><dd><a class=\"ref\" data-ref=\"r0\" data-kind=\"group\" data-result=\"defeated\">The first march on Illfang the Kobold Lord, turned back in Town of Beginnings</a>"));}
+    assert!(sheet.contains("<h2>The fight</h2><p class=\"fights\"><a class=\"chip\" data-ref=\"e0\""),"what the company did together opens the boss fight");
+    for member in [0,1] {assert!(sheet_in(&html,&format!("p{member}")).contains("<a class=\"ref\" data-ref=\"r0\" data-kind=\"group\" data-result=\"defeated\">Marches they mustered for</a>"));}
     let section=html.split("<section id=\"groups\" class=\"groups\">").nth(1).unwrap().split("</section>").next().unwrap();
     assert!(section.contains("<h3>Raid companies</h3>")&&opened(section).contains(&"r0"));
 }
@@ -165,7 +181,7 @@ fn outing_and_raid_mentions_carry_how_they_came_out() {
         assert!(ctx.mention(Ref::Raid(RaidId(0))).contains("data-ref=\"r0\" data-kind=\"group\" data-result=\"won\""));
         let raid=sheet(&ctx,Ref::Raid(RaidId(0)));
         assert!(raid.contains("data-result=\"won\""),"the company's own sheet is ruled in the colour of the outcome: {raid}");
-        assert!(raid.contains("<span class=\"badge\" data-result=\"won\">Boss fell</span>"));
+        assert!(raid.contains("<span class=\"tag good\">Boss fell</span>"));
         assert!(raid.contains("and <span class=\"outcome\" data-result=\"won\">won</span>"),"{raid}");
     }
     // The same march, wiped out by a boss left standing.
@@ -175,7 +191,7 @@ fn outing_and_raid_mentions_carry_how_they_came_out() {
     assert!(ctx.mention(Ref::Expedition(ExpeditionId(0))).contains("data-result=\"defeated\""));
     assert!(ctx.mention(Ref::Raid(RaidId(0))).contains("data-result=\"defeated\""));
     let raid=sheet(&ctx,Ref::Raid(RaidId(0)));
-    assert!(raid.contains("<span class=\"badge\" data-result=\"defeated\">Boss stood</span>"),"{raid}");
+    assert!(raid.contains("<span class=\"tag bad\">Boss stood</span>"),"{raid}");
     // Turned back is partial, and coming home with nothing to show settled nothing.
     for (ending,result) in [(a2_sim::expedition::Ending::Fled,"retreated"),(a2_sim::expedition::Ending::Home,"home")] {
         let mut saved=saved.clone();saved.world.expeditions[0].ending=ending;
@@ -196,6 +212,8 @@ fn a_household_tells_a_stay_that_ended_in_a_return_as_one() {
     recognise_again(&mut saved);
     let sheet=unlinked(&sheet(&context(&saved),Ref::Household(home)));
     let returner=a2_analysis::history::player_name(&saved.world,&saved.content,returns);
-    assert!(sheet.contains(&format!("{returner} moved out, and came back on day 2.")),"{sheet}");
-    assert!(sheet.contains("Every stay here that ended"),"the list is of stays, and someone who came back is among the living too: {sheet}");
+    // The list is of stays, and someone who came back is among the living too: they are in both, once each.
+    let (living,ended)=(unlinked(super::section_of(&sheet,"living").unwrap()),unlinked(super::section_of(&sheet,"stays").unwrap()));
+    assert_eq!((living.matches(returner).count(),ended.matches(returner).count()),(1,1),"{sheet}");
+    assert!(ended.contains("days 0–1")||ended.contains("days 1–2")||ended.contains("days 0–2"),"{ended}");
 }

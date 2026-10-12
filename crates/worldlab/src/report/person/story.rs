@@ -2,8 +2,7 @@ use std::collections::BTreeSet;
 use a2_base::ids::PlayerId;
 use minijinja::context;
 use super::super::assets::html;
-use super::super::{escape,sheets::Ctx};
-use super::super::Shown;
+use super::super::{escape,grouped,sheets::{Ctx,Ref}};
 
 /// One item of a life story: a line of the biography, or an outing the biography does not tell.
 pub(in crate::report) enum StoryItem<'l,'e> {Line(&'l a2_analysis::biography::BiographyLine),Outing(&'e a2_sim::expedition::Expedition)}
@@ -43,59 +42,60 @@ impl Ctx<'_> {
         merged
     }
 
-    /// The life as paragraphs: each chapter of the biography with the outings that fell within its days.
-    fn story_chapters(&self,id:PlayerId)->Vec<Vec<StoryItem<'_,'_>>> {
-        let chapters=self.biographies.chapters(id);
-        let covered:BTreeSet<_>=self.biographies.lines(id).iter().flat_map(|line|&line.evidence).filter_map(|event|self.saved.world.chronicle.get(event.index()).and_then(|event|event.expedition)).collect();
-        let mut outings=self.outings_told(id,&covered).into_iter().peekable();
-        let mut out:Vec<Vec<StoryItem>>=Vec::new();
-        for (at,chapter) in chapters.iter().enumerate() {
-            let until=chapters.get(at+1).map(|next|next[0].from);
-            let mut items=Vec::new();
-            for line in *chapter {
-                while let Some(expedition)=outings.next_if(|expedition|expedition.started<line.from) {items.push(StoryItem::Outing(expedition));}
-                items.push(StoryItem::Line(line));
-            }
-            // An outing that began before the next chapter does, and after this one's last line, ends this chapter.
-            while let Some(expedition)=outings.next_if(|expedition|until.is_none_or(|until|expedition.started<until)) {items.push(StoryItem::Outing(expedition));}
-            out.push(items);
+    /// The life as the rows of its section: each line of the biography, each stretch of nerve kept and the sale of what
+    /// they knew, a row, in the order they began. A life that has more than [`LIFE_ROWS`] of them tells those that put the
+    /// most at stake. Returns the rows and the day the sheet turns on: the day someone fell, or for the living the line
+    /// that put the most at stake.
+    pub(super) fn person_life(&self,id:PlayerId)->(String,Option<u32>) {
+        let world=&self.saved.world;
+        // What a line puts at stake is the most its events do; the later of equals is the turn the life took.
+        let stakes=|line:&a2_analysis::biography::BiographyLine|line.evidence.iter().map(|event|world.telling.stakes(world.chronicle[event.index()].kind)).max().unwrap_or(0);
+        // A stretch of nerve kept is a turn of a life whatever it put at stake, so it outweighs a line that is only a tally.
+        let item=|line:&a2_analysis::biography::BiographyLine,least:u16|Item {from:line.from,to:line.to,told:self.told(&line.text,&line.mentions),stakes:stakes(line).max(least)};
+        let mut items:Vec<Item>=self.biographies.lines(id).iter().map(|line|item(line,0)).chain(self.biographies.nerve(id).iter().map(|line|item(line,1))).collect();
+        // What they sold of what they knew is one line of the life, on the day of the first sale.
+        let dealings=&self.dealings.get_or_init(||a2_analysis::frozen::dealings(world,&self.saved.content,self.travels()))[id.index()];
+        if let Some(&(first,..))=dealings.sold.first() {
+            let col:u64=dealings.sold.iter().map(|sale|u64::from(sale.3)).sum();
+            let sold=self.say_counted("sheet-knowledge-sold",dealings.sold.len(),&[("{col}",grouped(col))]);
+            let mut buyers:Vec<PlayerId>=dealings.sold.iter().map(|sale|sale.1).collect();buyers.sort();buyers.dedup();
+            let told=match buyers[..] {[buyer]=>self.say_html("sheet-life-sold-to",&[("{sold}",escape(&sold)),("{buyer}",self.mention(Ref::Player(buyer)))]),_=>escape(&sold)+"."};
+            let at=world.chronicle[first.index()].time;
+            items.push(Item {from:at,to:world.chronicle[dealings.sold[dealings.sold.len()-1].0.index()].time,told,stakes:1});
         }
-        let rest:Vec<_>=outings.map(StoryItem::Outing).collect();
-        if !rest.is_empty() {out.push(rest);}
-        out
-    }
-
-    /// The life as a section of the sheet: the sentence that heads it (where the life ends, as the biography closes it), how many
-    /// chapters it has, and the chapters with the nerve lines under them. Nothing for a life with nothing told.
-    pub(super) fn person_story(&self,id:PlayerId)->Option<(String,usize,String)> {
-        let chapters=self.story_chapters(id);
-        let nerve=self.biographies.nerve(id);
-        if chapters.is_empty()&&nerve.is_empty() {return None;}
-        let opening=self.biographies.opening(id);
-        // Through the whole life each fight, work and outing is offered once, and an outing told in its own line is not offered again by a line that rests on it.
-        let told=|item:&StoryItem,shown:&mut Shown|match item {
-            StoryItem::Outing(expedition)=>{shown.told_outing(expedition.id);let (_,told)=self.expedition_told(expedition,id);context! {told=>html(told),why=>"",opens=>""}},
-            StoryItem::Line(line)=>context! {
-                told=>html(self.told(&line.text,&line.mentions)),why=>html(self.why_link(id,line)),
-                opens=>html(self.chips(&line.evidence,shown)),
-            },
+        items.sort_by_key(|item|(item.from,item.to));
+        let fell=match world.players[id.index()].life {a2_sim::state::Life::Dead {at,..}=>Some(at.day()),a2_sim::state::Life::Alive=>None};
+        let turn=match fell {
+            Some(day)=>items.iter().rposition(|item|item.to.day()==day),
+            None=>items.iter().enumerate().filter(|(_,item)|item.stakes>1).max_by_key(|(at,item)|(item.stakes,*at)).map(|(at,_)|at),
         };
-        let days=|items:&[StoryItem]|{
-            let day=|item:&StoryItem|match item {StoryItem::Line(line)=>(line.from.day(),line.to.day()),StoryItem::Outing(e)=>(e.started.day(),e.ended.map_or(e.started.day(),|at|at.day()))};
-            let (from,to)=(items.iter().map(|item|day(item).0).min().unwrap_or(0),items.iter().map(|item|day(item).1).max().unwrap_or(0));
-            if from==to {format!("Day {from}")} else {format!("Days {from}–{to}")}
-        };
-        let mut shown=Shown::default();
-        let paragraphs:Vec<_>=chapters.iter().map(|items|context! {days=>days(items),lines=>items.iter().map(|item|told(item,&mut shown)).collect::<Vec<_>>()}).collect();
-        let mut nerve_fights=BTreeSet::new();
-        let nerve:Vec<_>=nerve.iter().map(|line|context! {
-            days=>if line.from.day()==line.to.day() {format!("Day {}",line.from.day())} else {format!("Days {}–{}",line.from.day(),line.to.day())},
-            told=>html(self.told(&line.text,&line.mentions)),why=>html(self.why_link(id,line)),
-            opens=>html(self.fights(&line.evidence,&mut nerve_fights)),
+        // Past the rows a life has room for, those that put the most at stake stay, and the turn always does.
+        let mut chosen:Vec<usize>=(0..items.len()).collect();
+        if chosen.len()>LIFE_ROWS {
+            // Of equals the later stays: what a life came to says more of it than where it began.
+            chosen.sort_by_key(|at|(Some(*at)!=turn,std::cmp::Reverse(items[*at].stakes),std::cmp::Reverse(*at)));
+            chosen.truncate(LIFE_ROWS);
+            chosen.sort_unstable();
+        }
+        let mut rows:Vec<_>=chosen.iter().map(|at|{
+            let item=&items[*at];
+            let when=if item.from.day()==item.to.day() {format!("Day {}",item.from.day())} else {format!("Days {}–{}",item.from.day(),item.to.day())};
+            // The day they fell opens the death's own sheet: the one place a life says how it ended.
+            let when=if fell.is_some()&&turn==Some(*at) {self.mention_as(Ref::Death(id),&when)} else {escape(&when)};
+            context! {when=>html(when),told=>html(item.told.clone()),accent=>turn==Some(*at)}
         }).collect();
-        // The close says where the life stands, which is the claim the section makes; it is not told again below.
-        let lead=self.biographies.closing(id).map_or_else(||escape(&self.say_counted("sheet-chapters",chapters.len(),&[])),|closing|escape(&closing.text));
-        let body=self.assets.render("life-story.html",context! {opening=>html(self.told(&opening.text,&opening.mentions)),paragraphs,nerve});
-        Some((lead,chapters.len(),body))
+        // A life that ended on a day none of its lines is of still says how it ended, once.
+        if let (Some(day),None)=(fell,turn) {
+            let when=self.mention_as(Ref::Death(id),&format!("Day {day}"));
+            rows.push(context! {when=>html(when),told=>html(escape(&super::super::works::capital(&self.death_clause(id)))),accent=>true});
+        }
+        let day=fell.or_else(||turn.map(|at|items[at].from.day()));
+        (self.assets.render("life-story.html",context! {view=>"life",rows}),day)
     }
 }
+
+/// One row of a life before it is chosen: the days it spans, what it says (markup) and how much it puts at stake.
+struct Item {from:a2_base::SimTime,to:a2_base::SimTime,told:String,stakes:u16}
+
+/// How many rows a life tells: the lines a sheet's column holds beside the drawing of the same life.
+const LIFE_ROWS:usize=7;

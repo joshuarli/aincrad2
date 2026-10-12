@@ -1,14 +1,17 @@
-{% from "ui.html" import hp_bar, nerve_bar %}
+{% from "ui.html" import meter, scale %}
 {#
-  One of the figures of how a person stands, as a bar beside the word for it: health as
-  strength left, fatigue as how much of them is used up, stress on the track nerve is read on.
-  The figures behind the word are revealed by pointing at the bar.
+  How a person stands: the gauges of what fills (health, fatigue, stress) and of what leans either side
+  of nothing (karma), each under its label and figure, then a label and what it says for each of what they
+  bear. What a gauge says in words is behind it, shown when it is pointed at.
 #}
-<span class="reading-bar">
-    <span class="reading-gauge" data-reveal="{{ reveal }}" tabindex="0">
-        {% if kind == "health" %}{{ hp_bar(share, share, said) }}
-        {% elif kind == "stress" %}{{ nerve_bar(share, said, true) }}
-        {% else %}<span class="meter" style="--share:{{ share }}" role="img" aria-label="{{ said }}"></span>{% endif %}
-    </span>
-    <span>{{ reading }}</span>
-</span>
+{% if gauges %}
+    <div class="gauges">
+        {% for gauge in gauges %}
+            <div class="gauge">
+                <div class="g-k"><span>{{ gauge.label }}</span><b>{{ gauge.figure }}</b></div>
+                {% if gauge.kind == "karma" %}{{ scale("karma", gauge.share, gauge.label, gauge.reveal) }}{% else %}{{ meter(gauge.kind, gauge.share, gauge.label, gauge.reveal) }}{% endif %}
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% for row in rows %}<div class="kv"><span class="k">{{ row.label }}</span><span>{{ row.value }}</span></div>{% endfor %}

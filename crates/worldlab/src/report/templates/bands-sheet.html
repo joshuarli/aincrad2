@@ -1,8 +1,13 @@
-{% from "ui.html" import gearlist, story %}
-{# The bands one person has been of, and what the chronicle tells of them in each. #}
-{{ gearlist(bands) }}
+{% from "ui.html" import row, dated_row %}
+{# One person's ledger: the bands they have been of, what they knew and what became of it, where they stand in each kind of work they did, and what the chronicle tells of them in their bands. #}
+{% if bands %}<section class="section" data-section="bands"><h2>Bands</h2>
+    {% for band in bands %}{{ row(band.name, "", band.slot) }}{% endfor %}
+</section>{% endif %}
+{% if knowledge %}<section class="section" data-section="knowledge"><h2>{{ knowledge.lead }}</h2>{{ knowledge.body }}</section>{% endif %}
+{% if rankings %}<section class="section" data-section="rankings"><h2>Work and rankings</h2>{{ rankings }}</section>{% endif %}
 {% if history %}
-    <h3>Their part in them</h3>
-    {{ story(history) }}
+    <section class="section" data-section="history"><h2>Their part in the bands</h2>
+        {% for line in history %}{{ dated_row(line.day, line.told) }}{% endfor %}
+    </section>
     {% if ledger %}<p class="note">{{ ledger }}</p>{% endif %}
 {% endif %}
