@@ -126,6 +126,19 @@ fn search_routes(view:&AgentView<'_>,content:&Content,known:&[KnownWay],proof_ta
     // Minutes, fares and location id precede the first-hop snapshot. Improved
     // or visited labels leave obsolete snapshots that cannot affect the search.
     let mut pending=std::collections::BinaryHeap::from([std::cmp::Reverse((0u32,0u32,start,start))]);
+    // The ways at each place, in the order they are known: the search below reads only a
+    // place's own ways, in that order, as a pass over every known way skipping the rest would.
+    let mut first_way=vec![0usize;reached.len()+1];
+    let ends=|a:LocationId,b:LocationId|[Some(a),(a!=b).then_some(b)].into_iter().flatten();
+    for &(a,b,_,_) in known { for end in ends(a,b) { if end.index()<reached.len() {first_way[end.index()+1]+=1;} } }
+    for index in 1..first_way.len() {first_way[index]+=first_way[index-1];}
+    let mut incident=vec![0usize;first_way[reached.len()]];
+    let mut filled=first_way.clone();
+    for (way,&(a,b,_,_)) in known.iter().enumerate() {
+        for end in ends(a,b) { if end.index()<reached.len() {incident[filled[end.index()]]=way;filled[end.index()]+=1;} }
+    }
+    // A mark that forbids the labyrinth forbids every way into one, whatever the way.
+    let never_dungeon=view.me.leisure.lifestyle.iter().any(|held|content.nerve_entries.iter().any(|row|row.mark==held.kind&&row.effect==a2_content::NerveEffect::NeverDungeon));
     while let Some(std::cmp::Reverse((cost,spent,current,first)))=pending.pop() {
         if costs.get(&(current,spent))!=Some(&(cost,first,false)) {continue;}
         // The answer for a place is fixed when the search arrives there; a later equal
@@ -137,12 +150,13 @@ fn search_routes(view:&AgentView<'_>,content:&Content,known:&[KnownWay],proof_ta
             proof.reverse();return (reached,Some(proof));
         }
         costs.get_mut(&(current,spent)).expect("reachable node").2=true;
-        for (way,&(a, b, minutes, fee)) in known.iter().enumerate() {
+        for &way in &incident[first_way[current.index()]..first_way[current.index()+1]] {
+            let (a, b, minutes, fee)=known[way];
             let next = if a == current { b } else if b == current { a } else { continue };
             if next.index() >= reached.len() { continue; }
             let Some(next_spent)=spent.checked_add(fee) else {continue;};
             if next_spent>view.me.col {continue;}
-            if content.locations[next.index()].kind==a2_content::LocationKind::Labyrinth&&view.me.leisure.lifestyle.iter().any(|held|content.nerve_entries.iter().any(|row|row.mark==held.kind&&row.effect==a2_content::NerveEffect::NeverDungeon)) {continue;}
+            if content.locations[next.index()].kind==a2_content::LocationKind::Labyrinth&&never_dungeon {continue;}
             let next_cost = cost.checked_add(minutes).expect("route cost overflow");
             let next_first = if current == start { next } else { first };
             let candidate = (next_cost, next_first);
