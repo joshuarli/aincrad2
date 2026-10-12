@@ -935,6 +935,10 @@ measured by proof lines, case counts or one coverage percentage.
 
 ## 12. Campaign log (append only: one line per phase end)
 
+- 2026-10-12 P0 ground: inventories merged: transitions 378 world + 68 time + 180 battle + 98 info + 68 release; extraction 354 + 155 + 524 + 173 + 6,490 fields; surfaces 274 types and 1,774 fields (43 leak candidates); reference-v1 profile fragments for world (33 clauses), battle (32) and release (80); debt register opened with 12 safety candidates. Known failures reproduced from the deep-simulation close `make ci`: battle suites `morale-cascade`, `narration-reads-well`; tests `every_fast_check_suite_passes_on_the_shipped_packs`, `karma_replayed...`, `a_link_names_its_floor...`, and one new `tests::allocation_measurement_preserves_hash_and_excludes_persistence` (untriaged, not this campaign's); `make exercise` fails before measuring.
+- 2026-10-12 P1 spine: `make verification-check` (20 theorems, 0 axioms outside the allow-list, `leanchecker --fresh` replay) 48 s; `make verification-negative` 3 s (10 proof fixtures, 44 invalid wire records each refused for its intended reason); `make verification-smoke` 4 s warm (31 cases, floor-to-truncation detected on exactly the 9 expected cases). `leanchecker` rejects a stale olean and a missing module and accepts `sorry` and a custom axiom, so the audit stays the axiom gate.
+- 2026-10-12 P2 tranche 1: conformance C0 to C2 merged (op registry, wire v2 with state-bearing records, transition/trace/diagnostic modes, status aggregate, 15 adapter tests); `found`, `hooks` and conformance tranche 2 in progress; P3 domain lanes started on C1 without waiting for H1 (the world lane is told to depend on hooks only after they merge).
+
 ## 13. For the owner afterwards
 
 `verification/REPORT.md` and its debt register; the review files under `verification/reviews/`; every `observed`
