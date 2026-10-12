@@ -53,6 +53,21 @@ pub(super) fn reward_loot(ctx:&Ctx<'_>,loot:&a2_sim::bridge::FightLoot)->String 
     }
 }
 impl<'a> Ctx<'a> {
+    /// Every outing the run still holds that a fight was fought on. People from several outings
+    /// can meet one creature together: each outing's log holds the fight, while the fight's
+    /// record names only the first. An outing is one of them when one of the fighters was on it
+    /// as the fight began, and, where its log was kept, when its log holds the fight.
+    pub(super) fn outings_fought_on(&self,fight:&FightRecord)->Vec<a2_base::ids::ExpeditionId> {
+        let world=&self.saved.world;
+        let mut outings:Vec<_>=world.expeditions.iter().filter(|outing| {
+            let on=outing.members.iter().any(|member|fight.players.contains(member))&&outing.started<=fight.started&&outing.ended.is_none_or(|ended|ended>=fight.started);
+            on&&outing.detail.as_ref().is_none_or(|_|outing.fights().any(|logged|logged==fight.id))
+        }).map(|outing|outing.id).collect();
+        if let Some(first)=fight.expedition.filter(|id|world.expedition(*id).is_some()&&!outings.contains(id)) {outings.push(first);}
+        // The one the record names leads, then the rest in the order they set out.
+        outings.sort_by_key(|id|(Some(*id)!=fight.expedition,*id));
+        outings
+    }
     /// The fight's headline, with the outing it was fought on and where, as the one line at the
     /// head of its sheet. Each fighter's figures and earnings sit in the fighters' columns below.
     pub(super) fn fight_summary(&self,fight:&'a FightRecord,outcome:&Outcome)->String {
@@ -62,8 +77,9 @@ impl<'a> Ctx<'a> {
         let links=super::FightLinks {ctx:self,fight};
         let told=sheet::headline_with_templates(&reading,Viewpoint::Omniscient,&links,self.assets).trim_end_matches('.').to_owned();
         let lead=if told.is_empty() {"A fight".to_owned()} else {told};
-        // The outing it was fought on, where the run still holds it, is named as a link of its own.
-        let outing=fight.expedition.filter(|id|saved.world.expedition(*id).is_some()).map_or_else(String::new,|id|format!(" in an expedition {}",self.mention(Ref::Expedition(id))));
+        // The outings it was fought on, where the run still holds them, each named as a link of its own.
+        let outings:Vec<String>=self.outings_fought_on(fight).into_iter().map(|id|self.mention(Ref::Expedition(id))).collect();
+        let outing=match outings.len() {0=>String::new(),1=>format!(" in an expedition {}",outings[0]),_=>format!(" in the expeditions {}",join_names(outings))};
         let headline=format!("{lead}{outing} in {}.",self.mention(Ref::Location(fight.location)));
         let vitality=Rule::Gauge(pack.core.vitality);
         let word=|target:Ref,label:&str|html(self.mention_as(target,label));

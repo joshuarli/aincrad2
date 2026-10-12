@@ -256,3 +256,26 @@ fn a_listed_outing_is_a_sentence_then_a_space_then_its_chip() {
     let before=row.split("<a class=\"chip").next().unwrap();
     assert!(before.trim_end_matches("</span>").ends_with(' '),"{before}");
 }
+
+/// Two outings that meet the same creature fight it together, and each outing's log holds the
+/// fight; the record keeps only the first. The fight's sheet names every outing it was fought
+/// on, or one fighter's lone outing would be told as if it held the whole side.
+#[test]
+fn a_fight_two_outings_fought_together_names_both() {
+    let mut saved=fixture();
+    let (town,field)=(saved.content.population.start,saved.content.locations.iter().find(|place|!place.safe).unwrap().id);
+    let mut fight=kept_fight(&saved,vec![]);fight.expedition=Some(ExpeditionId(0));fight.result=FightResult::Won;
+    for (id,leader) in [(0,PlayerId(0)),(1,PlayerId(1))] {
+        saved.world.expeditions.push(Expedition {nerve:Vec::new(),id:ExpeditionId(id),started:SimTime(50),ended:Some(SimTime(400)),origin:town,deepest:field,depth:0,leader,purpose:None,company:Band::Alone,members:vec![leader],lost:Vec::new(),
+            ending:Ending::Home,tally:Tally {won:1,..Tally::default()},significance:1,detail:None});
+    }
+    // An outing that had ended before the fight was not one it was fought on.
+    saved.world.expeditions.push(Expedition {nerve:Vec::new(),id:ExpeditionId(2),started:SimTime(10),ended:Some(SimTime(40)),origin:town,deepest:field,depth:0,leader:PlayerId(1),purpose:None,company:Band::Alone,members:vec![PlayerId(1)],lost:Vec::new(),
+        ending:Ending::Home,tally:Tally::default(),significance:1,detail:None});
+    saved.world.expedition_count=3;saved.world.outings.ended=3;
+    saved.world.fights.push(fight);
+    let summary=fight_sheet(&saved);
+    let summary=plain(summary.split("</h3>").next().unwrap());
+    let name=|id:u32|history::player_name(&saved.world,&saved.content,PlayerId(id)).to_owned();
+    assert!(summary.contains(&format!(" in the expeditions {} alone · came home and {} alone · came home in ",name(0),name(1))),"{summary}");
+}
