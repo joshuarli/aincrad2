@@ -250,13 +250,16 @@ fn already_offered(view: &AgentView<'_>, to: PlayerId, proposal: &Proposal) -> b
 struct OfferFacts {
     shared: Vec<BeliefStatus>,
     valuable: Vec<BeliefStatus>,
+    /// The boss room and held route sold whole to a frontliner, worked out at the first
+    /// such buyer: it is the same for every buyer.
+    navigation: OnceCell<Option<Vec<FactRef>>>,
 }
 
 impl OfferFacts {
     fn for_storylet(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef) -> Self {
         match storylet.offer {
-            Some(OfferKind::ShareFacts) if content.tuning.gossip_facts>0 => Self { shared: news_to_share(view, content), valuable: Vec::new() },
-            Some(OfferKind::SellFact) => Self { shared: Vec::new(), valuable: valuable_facts(view, content) },
+            Some(OfferKind::ShareFacts) if content.tuning.gossip_facts>0 => Self { shared: news_to_share(view, content), ..Self::default() },
+            Some(OfferKind::SellFact) => Self { valuable: valuable_facts(view, content), ..Self::default() },
             _ => Self::default(),
         }
     }
@@ -311,7 +314,7 @@ fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: 
         OfferKind::Friend => Proposal::Friend,
         OfferKind::SellFact => {
             if occupation(view,content,to,CareerName::Frontliner) {
-                let facts=crate::agent::boss_navigation_facts_view(view,content)?;
+                let facts=facts.navigation.get_or_init(||crate::agent::boss_navigation_facts_view(view,content)).clone()?;
                 let base=facts.iter().try_fold(0u32,|sum,fact|sum.checked_add(u32::from(content.facts[fact.kind.index()].price))).expect("bounded navigation quote fits");
                 let amount=price(base,storylet.price_multiplier);if amount==0 {return None;}
                 Proposal::Exchange {give:Bundle {goods:facts.into_iter().map(|fact|Good::Fact {fact}).collect()},want:Bundle {goods:vec![Good::Col {amount}]},at:view.me.location,window}

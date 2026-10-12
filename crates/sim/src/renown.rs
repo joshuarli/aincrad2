@@ -204,8 +204,9 @@ impl World {
         };
         witnesses.retain(|who|self.event_witness_allowed(&self.chronicle[event.index()],*who));
         for witness in witnesses {
-            let known=self.knowledge_of(witness,&key).map_or(0,|belief|belief.value.max(0));
-            let units=self.knowledge_of(witness,&key).map_or(0,|belief|belief.evidence.observed_remainder).checked_add(increment).expect("observed units fit");
+            let held=self.knowledge_of(witness,&key);
+            let known=held.as_ref().map_or(0,|belief|belief.value.max(0));
+            let units=held.as_ref().map_or(0,|belief|belief.evidence.observed_remainder).checked_add(increment).expect("observed units fit");
             let advance=i32::try_from(a2_base::fixed::mul_div(i64::from(units),1,i64::from(definition.every))).expect("observed increment fits");
             if witness==person&&i64::from(count)==previous {continue;}
             let value=if witness==person {count}else{known.checked_add(advance).expect("known deeds fit")};

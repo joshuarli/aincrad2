@@ -426,19 +426,21 @@ impl World {
             self.learn_with_causes(id,Belief {origin:None,evidence:Default::default(),key,value:i32::try_from(amount).expect("board col fits"),confidence:Permille::ONE,source:Source::Registry(at),hops:0,learned:self.time,contested:false},&[event]);
         }
     }
-    pub fn subjective_crime(&self,id:PlayerId)->CrimeBoard {
+    pub fn subjective_crime(&self,id:PlayerId)->CrimeBoard {self.subjective_crime_among(id,&self.attended_players(&self.players[id.index()]))}
+    /// `subjective_crime` for a person whose attended company, `attended_players`, is already known.
+    pub(crate) fn subjective_crime_among(&self,id:PlayerId,attended:&[PlayerId])->CrimeBoard {
         let person=&self.players[id.index()];let at=person.body.location;let registry=self.content.locations[at.index()].kind==LocationKind::Town;
         let postings=if registry {self.crimes.postings.iter().filter(|posting|posting.location==at&&posting.fell.is_none()&&posting.penance.is_none()).map(|posting|CrimePosting {id:posting.id,person:posting.person,location:posting.location,accusers:posting.accusers.clone(),weight:posting.weight}).collect()}else{Vec::new()};
         let wanted=if registry {self.players.iter().filter(|person|person.is_alive()&&person.renown.mark!=Mark::Clear).map(|person|WantedEntry {person:person.id,mark:person.renown.mark,bounty:self.crimes.bounties.iter().filter(|bounty|bounty.target==person.id&&bounty.collected.is_none()).map(|bounty|bounty.amount).try_fold(0u32,|sum,amount|sum.checked_add(amount)).expect("bounties fit")}).collect()}else{
             let kind=self.content.runtime.fact(FactName::Bounty);
-            self.attended_players(person).into_iter().filter_map(|other| {
+            attended.iter().copied().filter_map(|other| {
                 let marked=self.players[other.index()].renown.mark;if marked==Mark::Clear {return None;}
                 let bounty=person.beliefs.iter().filter(|held|Some(held.key.kind)==kind&&held.key.a==other.0).map(|held|held.value.max(0) as u32).max().unwrap_or(0);
                 Some(WantedEntry {person:other,mark:marked,bounty})
             }).collect()
         };
         let mut thefts=Vec::new();
-        for other in self.attended_players(person) {if other==id||!self.players[other.index()].is_alive() {continue;}
+        for &other in attended {if other==id||!self.players[other.index()].is_alive() {continue;}
             // A purse is never listed: nobody can see what another person carries, and how much to reach for is the thief's own reckoning.
             if let Some(item)=self.players[other.index()].weapon {thefts.push(TheftChoice {target:TheftTarget::Person(other),goods:Bundle {goods:vec![Good::Item {item}]}});}
         }

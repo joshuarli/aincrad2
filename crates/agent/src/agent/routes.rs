@@ -280,9 +280,10 @@ pub(super) fn risk(view: &Deliberation, content: &Content, location: LocationId)
 // Only members seen alongside the observer in the active group can help. A roster,
 // suspended party, or a person the observer knows to be dead supplies no protection.
 pub(super) fn dungeon_companions(view: &AgentView<'_>) -> usize {
-    view.here.players.iter().filter(|seen| seen.player != view.me.id && !known_dead(view, seen.player) && willing_to_party_view(view, seen.player))
-        .filter(|seen| view.me.raid.as_ref().is_some_and(|raid| seen.raid == Some(raid.id) && raid.members.contains(&seen.player))
-            || view.me.party.as_ref().is_some_and(|party| !party.suspended && seen.party == Some(party.id) && party.members.contains(&seen.player))).count()
+    // Membership is asked first: it is cheap, and few of those here share the group.
+    view.here.players.iter().filter(|seen| view.me.raid.as_ref().is_some_and(|raid| seen.raid == Some(raid.id) && raid.members.contains(&seen.player))
+            || view.me.party.as_ref().is_some_and(|party| !party.suspended && seen.party == Some(party.id) && party.members.contains(&seen.player)))
+        .filter(|seen| seen.player != view.me.id && !known_dead(view, seen.player) && willing_to_party_view(view, seen.player)).count()
 }
 
 // Hypothetical company is used only to decide whether to recruit. Every actual
