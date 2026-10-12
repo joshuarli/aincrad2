@@ -20,11 +20,11 @@ impl Ctx<'_> {
             gauges.push(context! {label=>"Fatigue",figure=>format!("{} / 1000",player.body.fatigue),kind=>"fatigue",share=>i32::from(player.body.fatigue.min(1000)),reveal=>read(ScaleName::Fatigue,i32::from(player.body.fatigue))});
             gauges.push(context! {label=>"Stress",figure=>format!("{} / 100",player.nerve.stress),kind=>"stress",share=>i32::from(player.nerve.stress.min(100))*10,reveal=>read(ScaleName::Stress,i32::from(player.nerve.stress))});
         }
-        // The course is the world's own reckoning, a killing's cost included, so what it ends on at the fall is their karma then.
+        // The course is the world's own reckoning, a killing's cost included, so what it ends on at the fall is their karma then, where the record lets the course be exact: else nothing is said.
         let limit=i32::from(content.renown.karma_limit);
         let karma=match player.life {
             a2_sim::state::Life::Alive=>Some(i32::from(player.renown.karma)),
-            a2_sim::state::Life::Dead {at,..}=>Some(i32::from(self.karma_course(id,at).last().expect("a start").1)),
+            a2_sim::state::Life::Dead {at,..}=>self.karma_course_exact(id,at).then(||i32::from(self.karma_course(id,at).last().expect("a start").1)),
         };
         if let Some(karma)=karma.filter(|_|!content.deeds.is_empty()&&limit>0) {
             let at=mul_div(i64::from(karma+limit),1000,i64::from(2*limit)).clamp(0,1000);
