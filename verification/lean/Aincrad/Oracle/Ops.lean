@@ -1,5 +1,6 @@
 import Aincrad.Oracle.Ops.Arith
 import Aincrad.Oracle.Ops.Foundation
+import Aincrad.Oracle.Ops.Info
 import Aincrad.Oracle.Ops.SyntheticCounter
 
 /-!
@@ -10,7 +11,7 @@ The one table of pure operations the oracle answers. A domain adds one import an
 namespace Aincrad.Oracle
 
 def pureOps : List OpEntry :=
-  Ops.Arith.entries ++ Ops.Foundation.entries
+  Ops.Arith.entries ++ Ops.Foundation.entries ++ Ops.Info.entries
 
 def findPure (name : String) : Option OpEntry :=
   pureOps.find? (·.name == name)

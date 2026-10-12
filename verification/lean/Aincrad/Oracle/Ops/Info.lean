@@ -1,0 +1,54 @@
+import Aincrad.Oracle.Registry
+import Aincrad.Information.Policy
+
+/-!
+The oracle side of the information domain. It states, from the policy and nothing else,
+whether two worlds that differ in one nominated secret must give an observer the same
+view. The adapter's driver builds the worlds, compares the real views and judges them
+against this answer; it never states the expectation itself.
+
+Arguments, canonical key order: `change` (`within-band` | `beyond-band`), `class` (the
+class tokens of the surface register), `disclosed` (boolean), `relation` (`holder` |
+`perceiver` | `recipient` | `stranger`).
+-/
+
+namespace Aincrad.Oracle.Ops.Info
+
+open Aincrad.Information
+
+private def classOf : String → Option InfoClass
+  | "public-rules" => some .publicRules
+  | "own-state" => some .ownState
+  | "authorized-perception" => some .authorizedPerception
+  | "remembered-observation" => some .rememberedObservation
+  | "sourced-belief" => some .sourcedBelief
+  | "explicitly-shared" => some .explicitlyShared
+  | "consequence-disclosure" => some .consequenceDisclosure
+  | "privileged-diagnostic" => some .privilegedDiagnostic
+  | _ => none
+
+private def relationOf : String → Option Relation
+  | "holder" => some .holder
+  | "perceiver" => some .perceiver
+  | "recipient" => some .recipient
+  | "stranger" => some .stranger
+  | _ => none
+
+private def changeOf : String → Option Change
+  | "within-band" => some .withinBand
+  | "beyond-band" => some .beyondBand
+  | _ => none
+
+private def expect (args : J) : P ResultClass := do
+  let J.obj ms := args | throw .wrongType
+  keysExact ms ["change", "class", "disclosed", "relation"]
+  let [(_, J.str ch), (_, J.str cl), (_, J.bool d), (_, J.str rel)] := ms | throw .wrongType
+  let some change := changeOf ch | throw .outOfRange
+  let some cls := classOf cl | throw .outOfRange
+  let some r := relationOf rel | throw .outOfRange
+  return .applied (.obj [("must-agree", .bool (mustAgree cls r d change))])
+
+def entries : List OpEntry :=
+  [ { name := "info-expect", run := expect } ]
+
+end Aincrad.Oracle.Ops.Info
