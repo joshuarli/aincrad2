@@ -100,7 +100,7 @@ fn a_raids_sheet_says_how_it_went_in_who_answered_what_it_took_and_what_weighed_
     assert!(super::section_of(&sheet,"happened").unwrap().contains("data-ref=\"e0\" data-kind=\"battle\" data-result=\"won\""));
     // The fight's sheet names the outing it was fought on.
     let library=ctx.library();
-    assert!(sheet_in(&library,"e0").contains("<dt>Expedition</dt><dd><a class=\"chip outing\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"),"the fight's facts name the outing it was fought on");
+    assert!(sheet_in(&library,"e0").contains("<dt>Expedition</dt><dd><a class=\"ref\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"),"the fight's facts name the outing it was fought on");
     // The page lists it among the raids, in the stretch it set out in.
     let listed=crate::report::expedition::section(&ctx,|_|true,"expeditions");
     assert!(listed.starts_with("<section id=\"expeditions\" class=\"works expeditions\">")&&crate::report::expedition::any(&ctx,|_|true));

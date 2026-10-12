@@ -124,12 +124,14 @@ fn attributes(tag:&str)->Vec<Attribute<'_>> {
 
 /// The start tag of a span that stands where a link stood: the link's attributes but for the
 /// ones that made it open something. A mention keeps its look under the extra class `quiet`;
-/// a term, whose look is its tooltip's, keeps nothing.
+/// a term, whose look is its tooltip's, keeps nothing. A mention keeps who it was of as `data-of`, which is all the
+/// page's script needs to dress it with where that person stands in the tab it is read in.
 fn inert(rest:&str,attrs:&[Attribute<'_>],mention:bool)->String {
     let mut out=String::from("<span");
     let mut classed=false;
     for attr in attrs {
         match attr.name {
+            "data-ref" if mention=>{out.push_str(&format!(" data-of=\"{}\"",attr.value));},
             "data-ref"|"data-term"|"data-note"|"data-reveal"|"tabindex"|"href"=>{},
             "class"=>{out.push_str(&format!(" class=\"{} quiet\"",attr.value));classed=true;},
             _ if !mention&&attr.name.starts_with("data-")=>{},
@@ -337,7 +339,10 @@ mod tests {
 
     const SHEET:Policy<'static>=Policy {subject:None,chips:ChipReach::Section};
     fn link(key:&str,label:&str)->String {format!("<a class=\"ref\" data-ref=\"{key}\" data-kind=\"player\" data-tier=\"2\">{label}</a>")}
-    fn inert(label:&str)->String {format!("<span class=\"ref quiet\" data-kind=\"player\" data-tier=\"2\">{label}</span>")}
+    fn inert(label:&str)->String {
+        let key=match label {"Argo"=>"p1","Lind"=>"p2",_=>"p3"};
+        format!("<span class=\"ref quiet\" data-of=\"{key}\" data-kind=\"player\" data-tier=\"2\">{label}</span>")
+    }
 
     #[test]
     fn a_target_is_linked_once_in_a_card_and_again_in_the_next() {

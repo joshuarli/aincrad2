@@ -761,7 +761,7 @@ fn repeated_mentions_share_one_link_and_one_sheet_that_reaches_nested_entities()
     assert_eq!(rich(&ctx,"Before \0P0\0 & after \0P0\0"),format!("Before {link} &amp; after {link}"));
     assert!(link.contains("&lt;reader&gt; &amp; friend</a>"));
     let card=cards::apply(&format!("<p>{}</p><p>{}</p>",rich(&ctx,"Before \0P0\0 & after \0P0\0"),rich(&ctx,"Again \0P0\0")),&cards::Policy {subject:None,chips:cards::ChipReach::Section});
-    let quiet=link.replacen("<a ","<span ",1).replacen("class=\"ref\"","class=\"ref quiet\"",1).replace(" data-ref=\"p0\"","").replacen("</a>","</span>",1);
+    let quiet=link.replacen("<a ","<span ",1).replacen("class=\"ref\"","class=\"ref quiet\"",1).replace(" data-ref=\"p0\""," data-of=\"p0\"").replacen("</a>","</span>",1);
     assert_eq!(card,format!("<p>Before {link} &amp; after {quiet}</p><p>Again {link}</p>"),"in one card the second mention opens nothing, and the next card links again");
     let library=ctx.library();
     assert_eq!(library.matches("data-sheet=\"p0\"").count(),1);

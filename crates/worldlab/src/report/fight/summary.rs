@@ -84,7 +84,7 @@ impl<'a> Ctx<'a> {
     fn fight_facts(&self,fight:&'a FightRecord,outcome:&Outcome)->Vec<(&'static str,String)> {
         let rows=tally(&self.saved.battle,fight,outcome);
         let mut facts=vec![("Where",self.mention(Ref::Location(fight.location)))];
-        let outings:Vec<String>=self.outings_fought_on(fight).into_iter().map(|id|self.mention(Ref::Expedition(id))).collect();
+        let outings:Vec<String>=self.outings_fought_on(fight).into_iter().map(|id|self.mention_plain(id)).collect();
         if !outings.is_empty() {facts.push(("Expedition",outings.join(" · ")));}
         // The prize of the blow that ended it is a piece the one who struck it carried away.
         let prize=rows.iter().find(|row|row.last_blow).and_then(|row|fight.player(row.actor)).and_then(|player|fight.rewards.iter().find(|reward|reward.player==player))

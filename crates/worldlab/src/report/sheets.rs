@@ -470,6 +470,8 @@ impl<'a> Ctx<'a> {
     pub(super) fn mention(&self,target:impl Into<Ref>)->String {self.link(target.into(),None,None)}
     /// The link under the words a passage uses ("the hill wolf", "Ren", "strength"), which
     /// need not be the thing's own name. It opens the same entry as every other mention.
+    /// An outing as a link among the words of a fact or a lede. Beside a told line it is a pill (`mention`).
+    pub(super) fn mention_plain(&self,id:ExpeditionId)->String {self.link_as(Ref::Expedition(id),None,None,"",true)}
     pub(super) fn mention_as(&self,target:impl Into<Ref>,label:&str)->String {self.link(target.into(),Some(label),None)}
     /// Someone's figure said in the scale's words, as a mention of the scale. The figure
     /// itself rides behind the words as a note for whoever hovers: `subject` is whose it is.
@@ -561,7 +563,9 @@ impl<'a> Ctx<'a> {
     /// `note` is said under the entry's own words in this one mention's tooltip.
     fn link(&self,target:Ref,label:Option<&str>,note:Option<&str>)->String {self.link_marked(target,label,note,"")}
     /// The same with attributes of this one mention's own on a term's link.
-    fn link_marked(&self,target:Ref,label:Option<&str>,note:Option<&str>,mark:&str)->String {
+    fn link_marked(&self,target:Ref,label:Option<&str>,note:Option<&str>,mark:&str)->String {self.link_as(target,label,note,mark,false)}
+    /// `plain` writes an outing as a link in the words of a fact or a lede and not as the pill it is offered as.
+    fn link_as(&self,target:Ref,label:Option<&str>,note:Option<&str>,mark:&str,plain:bool)->String {
         // A why that is not a sheet of its own is a line under its statement, not a link.
         if let Ref::Why(event)=target&&!self.why_has_sheet(event) {return String::new();}
         if !self.has_sheet(target) {return escape(&label.map_or_else(||self.label(target),str::to_owned));}
@@ -583,7 +587,8 @@ impl<'a> Ctx<'a> {
             let attrs=if mark.is_empty()&&note.is_none() {None} else {Some(format!("{}{mark}{}",metadata.attrs,note.map_or(String::new(),|note|self.data("note",note))))};
             return self.assets.render_inline("term-mention.html",&[("key",&key),("attrs",attrs.as_deref().unwrap_or(&metadata.attrs)),("label",label)]);
         }
-        self.assets.render_inline("mention.html",&[("class",metadata.class),("key",&key),("kind",metadata.kind),("attrs",&metadata.attrs),("label",label)])
+        let class=if plain&&metadata.class=="chip outing" {"ref"} else {metadata.class};
+        self.assets.render_inline("mention.html",&[("class",class),("key",&key),("kind",metadata.kind),("attrs",&metadata.attrs),("label",label)])
     }
     /// The person a link is to, where it is to one: their sheet, the story of their death, their record in a craft or
     /// the bands they have been of. Whatever the link says, they are named by the same mark.
@@ -786,6 +791,11 @@ impl<'a> Ctx<'a> {
                 // It opens as the sheet it is kept in, whose size that is.
                 entry.attrs=entry.attrs.replace(&self.data("size","narrow"),"");
                 entry.attrs.push_str(&self.data("parent",parent.key()));
+            }
+            // A title that names a person (their death, their record, their bands) says whose, so that the page can link
+            // the name in it and mark it as it marks theirs everywhere.
+            if let Some(who)=Self::person_of(target).filter(|_|!matches!(target,Ref::Player(_))).filter(|who|self.has_sheet(Ref::Player(*who))) {
+                entry.attrs.push_str(&self.data("title-of",self.key(Ref::Player(who))));
             }
             let head=self.assets.render_inline("entry-head.html",&[("key",&key),("eyebrow",&entry.eyebrow),("title",&entry.title),("kind",entry.kind),("tip",&entry.tip),("attrs",&entry.attrs)]);
             let body=entry.body;
