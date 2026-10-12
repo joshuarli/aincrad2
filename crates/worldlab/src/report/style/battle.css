@@ -2,6 +2,11 @@
    Names and wounds take the meaning colors of the system; a move's working opens under its line. */
 .stacks { align-items: start; margin-top: var(--s4); }
 .stack { display: flex; flex-direction: column; gap: var(--s3); }
+/* A side of four or more is set two cards to a row, one side under the other. */
+.stacks.spread { grid-template-columns: 1fr; gap: var(--s3); }
+.stacks.spread .stack { display: block; column-count: 2; column-gap: var(--s3); }
+.stacks.spread .card { break-inside: avoid; margin-bottom: var(--s3); }
+.stacks.spread .card:last-child { margin-bottom: 0; }
 .card { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s3); }
 .card .who { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
 .card .who .name { font-weight: 600; }
@@ -19,7 +24,7 @@
 .mrow .mv { text-align: right; color: var(--ink); }
 .mrow .meter { display: block; width: 100%; }
 
-.card .tally { display: flex; gap: var(--s4); margin-top: var(--s3); }
+.card .tally { display: flex; gap: var(--s4); margin-top: var(--s2); }
 .card .tally .k { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
 .card .tally .v { font: 600 var(--t-body) / 1.4 var(--serif); margin-top: var(--s1); }
 
@@ -71,6 +76,7 @@
 .calc dt { color: var(--muted); }
 .calc dd { margin: 0; }
 
+.onward .more { display: inline; margin: 0; }
 .onward { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); font: 400 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
 
 /* ── Shared with other sheets ────────────────────────────────────────────── */

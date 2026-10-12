@@ -99,8 +99,7 @@ impl<'a> Ctx<'a> {
         let unsettled=tally(&self.saved.battle,fight,outcome).iter().any(|row|!row.settled);
         let mut onward:Vec<String>=Vec::new();
         if let Some(raid)=fight.raid {onward.push(self.mention(Ref::Raid(raid)));}
-        onward.push(self.mention_as(Ref::Directory(Directory::Floor),"Every fighter"));
-        let note=self.assets.render("fight-summary.html",context! {onward=>onward.into_iter().map(html).collect::<Vec<_>>(),unsettled,words=>context! {vitality_lower=>html(self.mention_as(Rule::Gauge(self.saved.battle.core.vitality),"vitality"))}});
+        let note=self.assets.render("fight-summary.html",context! {onward=>onward.into_iter().map(html).collect::<Vec<_>>(),everyone=>self.key(Ref::Directory(Directory::Floor)),unsettled,words=>context! {vitality_lower=>html(self.mention_as(Rule::Gauge(self.saved.battle.core.vitality),"vitality"))}});
         page.section("fighters","",None,self.fight_roster(fight,outcome,reading))
             .section("log","",None,self.fight_told(fight,reading,deferred))
             .section("note","",None,note)

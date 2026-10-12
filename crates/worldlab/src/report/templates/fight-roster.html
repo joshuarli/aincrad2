@@ -4,7 +4,7 @@
   vitality and nerve, what they dealt and earned, what they struck with and what was done to
   them, how they went in, and what they carried.
 #}
-<div class="cols stacks" data-roster>
+<div class="cols stacks{% if spread %} spread{% endif %}" data-roster>
     {% for side in sides %}
         <div class="stack">
             {% for fighter in side.fighters %}
