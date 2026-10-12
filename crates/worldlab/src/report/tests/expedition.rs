@@ -12,16 +12,12 @@ fn plain(html:&str)->String {
     for letter in html.chars() {match letter {'<'=>inside=true,'>'=>inside=false,_ if !inside=>out.push(letter),_=>{}}}
     out.replace("&#39;","'").replace("&amp;","&").replace("&quot;","\"")
 }
-/// The lines of a sheet's log: what kind each is, and what it says with its links taken away.
-fn log_lines(sheet:&str)->Vec<(String,String)> {
-    let log=sheet.split("data-expedition-log>").nth(1).expect("the sheet has a log").split("</ol>").next().unwrap();
-    log.split("<li data-line=\"").skip(1).map(|line|{let (kind,rest)=line.split_once('"').unwrap();(kind.to_owned(),plain(rest.split_once('>').unwrap().1.split("</li>").next().unwrap()))}).collect()
-}
-/// The fights a sheet's summary counts: won, run from, lost, unresolved.
-fn summary_fights(sheet:&str)->[u32;4] {
-    let Some(counts)=sheet.split("data-fights=\"").nth(1) else {return [0;4];};
-    let counts:Vec<u32>=counts.split('"').next().unwrap().split(' ').map(|count|count.parse().unwrap()).collect();
-    [counts[0],counts[1],counts[2],counts[3]]
+/// What a sheet tells happened on the outing, a row each: what it says with its links taken away.
+fn happened(sheet:&str)->Vec<String> {rows_of(sheet,"happened")}
+/// The rows of one section of a sheet, as plain text.
+fn rows_of(sheet:&str,key:&str)->Vec<String> {
+    let Some(section)=super::section_of(sheet,key) else {return Vec::new();};
+    section.split("<div class=\"row\">").skip(1).map(|row|plain(row.split("</div>").next().unwrap())).collect()
 }
 fn stamp(saved:&mut SavedRun,event:EventId,expedition:ExpeditionId,place:LocationId) {let recorded=&mut saved.world.chronicle[event.index()];recorded.expedition=Some(expedition);recorded.location=place;}
 
@@ -40,14 +36,7 @@ pub(super) fn raided()->SavedRun {
     let formed=event(&mut saved,"raid-formed",people.clone(),4380);saved.world.chronicle[formed.index()].commitment=Some(CommitmentId(0));
     // The plan: right about the first phase, wrong about the second.
     let phases:Vec<i32>=saved.content.bosses[0].phases.iter().map(|phase|i32::from(phase.pattern.0)).collect();
-    saved.world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:people.clone(),active:false,muster:None,loot_cursor:0,boss});
-    // Each of them holds that plan, as the surest of what the company holds.
-    let kind=saved.content.runtime.fact(a2_content::runtime::FactName::BossPattern).expect("the pack has boss patterns");
-    for &person in &people {for (phase,confidence) in [(1u32,900),(2,600)] {
-        let key=a2_sim::state::FactKey {kind,a:u32::from(boss.0),b:phase};
-        let belief=a2_sim::state::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:phases[0],confidence:Permille::new(confidence),source:a2_sim::state::Source::Observed,hops:0,learned:SimTime::ZERO,contested:false};
-        let held=&mut saved.world.players[person.index()].beliefs;let at=held.partition_point(|held|held.key<key);held.insert(at,belief);
-    }}
+    saved.world.raids.push(Raid {id:RaidId(0),leader:PlayerId(0),members:people.clone(),active:false,muster:None,loot_cursor:0,boss,prepared:vec![(1,phases[0],Permille::new(900)),(2,phases[0],Permille::new(600))]});
     let arrived=event(&mut saved,"travel-arrived",people.clone(),4500);
     let outcome=won_boss_fight(&mut saved);
     let attempt=saved.world.fights[0].events[0];
@@ -86,73 +75,32 @@ fn an_outing_that_lost_one_of_its_own_is_not_labelled_as_having_come_home() {
 }
 
 #[test]
-fn two_who_died_in_the_same_minute_each_have_a_line_naming_them() {
-    let mut saved=raided();
-    let (id,room)=(ExpeditionId(0),saved.content.bosses[0].location);
-    let fell:Vec<EventId>=[PlayerId(1),PlayerId(2)].into_iter().map(|player|{
-        let death=event(&mut saved,"death",vec![player],4650);
-        stamp(&mut saved,death,id,room);death
-    }).collect();
-    let expedition=&mut saved.world.expeditions[0];
-    expedition.lost=vec![PlayerId(1),PlayerId(2)];
-    let log=&mut expedition.detail.as_mut().unwrap().log;
-    let at=log.len()-1;
-    for death in fell.into_iter().rev() {log.insert(at,LogEntry {time:SimTime(4650),what:Logged::Event {mark:Mark::Death,event:death}});}
-    let ctx=context(&saved);
-    let lines=log_lines(&sheet(&ctx,Ref::Expedition(id)));
-    let dead:Vec<_>=lines.iter().filter(|(_,said)|said.contains(" died in ")).map(|(_,said)|said.as_str()).collect();
-    assert_eq!(dead.len(),2,"{lines:?}");
-    for player in [1,2] {
-        let name=history::player_name(&saved.world,&saved.content,PlayerId(player));
-        assert!(dead.iter().any(|said|said.contains(&format!("{name} died in "))),"{name}: {dead:?}");
-    }
-}
-
-#[test]
-fn a_raids_sheet_tells_it_from_the_call_to_what_came_after_and_its_fight_opens_and_links_back() {
+fn a_raids_sheet_says_how_it_went_in_who_answered_what_it_took_and_what_weighed_most_of_what_happened() {
     let saved=raided();let ctx=context(&saved);
     let sheet=sheet(&ctx,Ref::Expedition(ExpeditionId(0)));let said=plain(&sheet);
     let name=|player:u32|history::player_name(&saved.world,&saved.content,PlayerId(player)).to_owned();
     let boss=proper_name(&saved.content.bosses[0].name);
-    // The head: what it was, who, how it ended, what it came to.
+    // The head: what it was, who, how it ended.
     assert!(sheet.starts_with(&format!(" data-eyebrow=\"Raid · day 3\" data-title=\"Raid on {}\" data-kind=\"expedition\"",escape(&boss))),"{}",&sheet[..200]);
     assert!(sheet.contains("data-size=\"wide\" data-result=\"won\""));
-    // The route is drawn before the log: the stops in the order they were walked, the boss's room as its own ground with the fall marked in it.
-    let route=sheet.split("<h3>The route</h3><figure class=\"route\">").nth(1).expect("the sheet draws the route").split("</figure>").next().unwrap();
-    assert_eq!(route.matches("class=\"tl-mark route-stop\"").count(),3,"out from the town, the boss's room, and home: {route}");
-    assert!(route.contains("data-ground=\"boss\"")&&route.contains("<circle class=\"tl-boss\"")&&route.contains("data-ref=\"e0\" data-kind=\"battle\" data-result=\"won\""),"{route}");
-    assert!(sheet.find("<h3>The route</h3>").unwrap()<sheet.find("<h3>The log, line by line (").expect("the log follows the route"));
-    assert!(said.contains(&format!("Raid on {boss} set out from")));assert!(said.contains(&format!("and brought down {}, having got as far as",saved.content.bosses[0].name)));
-    for fact in ["Set outDay 3 · 19:20","Out for5 hours","Went3 people","Came back3 of 3","Lostnobody","Fights1 won (1 kept)","1,800 XP · 699 col (600 XP and 233 col a head)"] {assert!(said.contains(fact),"{fact}: {said}");}
-    assert_eq!(summary_fights(&sheet),[1,0,0,0]);
-    // The call, who signed and what each made of it, the muster.
-    assert!(said.contains(&format!("{} sounded the call against {boss} at",name(0)))&&said.contains("on day 1, to gather on day 3 at 18:00."));
-    let signed=sheet.split("data-signed>").nth(1).unwrap().split("</ul>").next().unwrap();
-    assert_eq!(signed.split("<li>").skip(1).map(|row|plain(row.split("</li>").next().unwrap())).collect::<Vec<_>>(),
-        vec![format!("{}came",name(0)),format!("{}came",name(1)),format!("{}came",name(2)),format!("{}did not come",name(3)),format!("{}withdrew beforehand",name(4))]);
-    assert!(said.contains(&format!("It mustered on day 3 at {} with 3 people: {}, {} and {}.",proper_name(&saved.content.locations[saved.content.population.start.index()].name),name(0),name(1),name(2))));
-    // The plan, and whether it held.
-    let plan=sheet.split("data-plan>").nth(1).unwrap().split("</ol>").next().unwrap();
-    let phases:Vec<String>=plan.split("<li>").skip(1).map(|row|plain(row.split("</li>").next().unwrap())).collect();
-    assert_eq!(phases.len(),2);
-    assert!(phases[0].starts_with("Phase 1: expected ")&&phases[0].ends_with("90% sure. right"),"{}",phases[0]);
-    assert!(phases[1].starts_with("Phase 2: expected ")&&phases[1].contains("60% sure. wrong it was "),"{}",phases[1]);
-    // Who got what, from the fight's own receipt.
-    assert_eq!(sheet.matches("data-reward-player=").count(),3);
-    // The log, dated and in order: the march, the attempt, the fight, the fall, home.
-    let lines=log_lines(&sheet);
-    assert_eq!(lines.iter().map(|(kind,_)|kind.as_str()).collect::<Vec<_>>(),["came","event","fight","event","came"]);
-    assert!(lines[0].1.starts_with("Day 3 · 21:00Reached ")&&lines[0].1.ends_with(", where one of them had never stood."),"{}",lines[0].1);
-    assert!(lines[2].1.starts_with(&format!("Day 3 · 22:40Met {boss} at "))&&lines[2].1.contains("and won:")&&lines[2].1.contains("2 remedies used, 1,800 XP, 699 col."),"{}",lines[2].1);
-    assert!(lines[4].1.starts_with("Day 4 · 00:20Came in to "),"{}",lines[4].1);
-    // The fight's line opens the fight, and the fight's sheet names the outing it was fought on.
-    let fight_line=sheet.split("<li data-line=\"fight\">").nth(1).unwrap().split("</li>").next().unwrap();
-    assert!(fight_line.contains("data-ref=\"e0\" data-kind=\"battle\" data-result=\"won\""));
+    // The lede: the one tag, and when it was called and how much of the boss it knew (a plan half right).
+    assert!(sheet.contains("<span class=\"tag good\">Boss fell</span>"),"{sheet}");
+    assert!(said.contains("Called on day 1 to gather at 18:00, it went in having worked out 2 phases of the boss and been right about 1."),"{said}");
+    // The company it belonged to is a link under the lede, and the company opens the march back.
+    assert!(sheet.contains("The company: <a class=\"ref\" data-ref=\"r0\" data-kind=\"group\" data-result=\"won\">"),"{sheet}");
+    // What it came to, in two figures.
+    for fact in ["Out for5 hours","Takings1,800 XP · 699 col"] {assert!(said.contains(fact),"{fact}: {said}");}
+    for cut in ["Set out","Came back","Fights","Found","The route","The log, line by line"] {assert!(!said.contains(cut),"{cut} is cut: {said}");}
+    // Who answered: the caller first, each with how they came out of it.
+    let people=rows_of(&sheet,"people");
+    assert_eq!(people,vec![format!("{} called it · struck the last blowcame back",name(0)),format!("{}came back",name(1)),format!("{}came back",name(2))]);
+    // What happened: the kept fight opens from its row, and the list is no more than five.
+    let rows=happened(&sheet);
+    assert!(!rows.is_empty()&&rows.len()<=5,"{rows:?}");
+    assert!(super::section_of(&sheet,"happened").unwrap().contains("data-ref=\"e0\" data-kind=\"battle\" data-result=\"won\""));
+    // The fight's sheet names the outing it was fought on.
     let library=ctx.library();
     assert!(sheet_in(&library,"e0").contains("<dt>Expedition</dt><dd><a class=\"chip outing\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"),"the fight's facts name the outing it was fought on");
-    // What came after: within a day of coming home, one of them left.
-    let after=sheet.split("data-aftermath>").nth(1).expect("an aftermath").split("</ol>").next().unwrap();
-    assert!(plain(after).contains(&format!("Day 4 · 05:20{}",name(1))),"{}",plain(after));
     // The page lists it among the raids, in the stretch it set out in.
     let listed=crate::report::expedition::section(&ctx,|_|true,"expeditions");
     assert!(listed.starts_with("<section id=\"expeditions\" class=\"works expeditions\">")&&crate::report::expedition::any(&ctx,|_|true));
@@ -163,8 +111,7 @@ fn a_raids_sheet_tells_it_from_the_call_to_what_came_after_and_its_fight_opens_a
     // A life that was on it carries its chip on the line that came of it.
     let life=sheet_in(&library,"p0");
     assert!(life.contains("data-ref=\"x0\""),"the raid is opened from the life of someone who was on it");
-    // The raid's two sheets open each other: the march names its company, and the company each time it set out.
-    assert!(sheet.contains("<dt>Company</dt><dd><a class=\"ref\" data-ref=\"r0\" data-kind=\"group\" data-result=\"won\">"),"the march opens its company");
+    // The company opens each time it set out.
     assert!(sheet_in(&library,"r0").contains("<h3>The march</h3><p class=\"fights\" data-marches><a class=\"chip outing\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"),"the company opens its march");
 }
 
@@ -182,8 +129,9 @@ fn an_outing_whose_log_was_not_kept_is_told_from_the_chronicle_and_says_so() {
     let ctx=context(&saved);
     let sheet=sheet(&ctx,Ref::Expedition(id));let said=plain(&sheet);
     assert!(sheet.contains("data-eyebrow=\"Party expedition · day 0\"")&&sheet.contains("data-result=\"retreated\""));
-    assert_eq!(summary_fights(&sheet),[3,1,0,0]);
-    for fact in ["Fights3 won · 1 run from","Found1 chest opened · 3 hidden things found","was driven off"] {assert!(said.contains(fact),"{fact}: {said}");}
+    // A party is told by where it set out and how it ended; with nothing taken there is no figure of takings.
+    assert!(said.contains("Set out from")&&said.contains("and was driven off, having got as far as"),"{said}");
+    assert!(said.contains("Out for")&&!said.contains("Takings"),"{said}");
     let listed=crate::report::expedition::section(&ctx,|_|true,"expeditions");
     assert!(listed.contains("data-ref=\"x4\"")&&listed.contains("<h3>What was found</h3>"),"an outing that found several hidden things is listed even outside the labyrinth");
     assert!(listed.contains("<strong>The most found: 3 hidden things.</strong>"),"{listed}");
@@ -196,18 +144,16 @@ fn an_outing_whose_log_was_not_kept_is_told_from_the_chronicle_and_says_so() {
     let quiet=context(&ordinary);
     assert_eq!(crate::report::expedition::section(&quiet,|_|true,"expeditions"),"");
     assert!(!crate::report::expedition::any(&quiet,|_|true));
-    assert!(said.contains("This outing's log was not kept: its fights are counted above, and what follows is what the chronicle holds of it."));
-    // Only what names this outing is in its log: one of the two who went arrived, and is named.
-    let lines=log_lines(&sheet);
+    // Only what names this outing is told: one of the two who went arrived, and is named.
+    let rows=happened(&sheet);
     let name=history::player_name(&saved.world,&saved.content,PlayerId(2));
-    assert_eq!(lines.iter().map(|(kind,said)|(kind.as_str(),said.as_str())).collect::<Vec<_>>(),
-        vec![("came",format!("Day 0 · 21:20{name} reached {}.",proper_name(&saved.content.locations[field.index()].name)).as_str()),("came",format!("Day 1 · 00:40{name} came in to {}.",proper_name(&saved.content.locations[town.index()].name)).as_str())]);
+    assert_eq!(rows,vec![format!("{name} reached {}.21:20",proper_name(&saved.content.locations[field.index()].name)),format!("{name} came in to {}.Day\u{a0}1 · 00:40",proper_name(&saved.content.locations[town.index()].name))]);
     // An outing the run no longer holds is not linked from anywhere.
     assert_eq!(ctx.expedition_chips(&[other],&mut std::collections::BTreeSet::new()),"");
 }
 
 #[test]
-fn every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log() {
+fn every_told_outing_of_a_real_run_has_a_sheet_whose_rows_agree_with_its_record() {
     let (pack,text)=battle();let content=crate::test_support::content();
     let world=corpus(1).clone();
     let meta=RunMeta {format:RUN_FORMAT,seed:1,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:crate::storage::code_identity().unwrap(),players:u32::try_from(world.players.len()).unwrap(),day_cap:8,end_reason:"running".into(),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:0,profile:None,floors:Vec::new()};
@@ -219,18 +165,20 @@ fn every_told_outing_of_a_real_run_has_a_sheet_whose_summary_agrees_with_its_log
     let mut fights=0usize;
     for expedition in &told {
         let sheet=sheet(&ctx,Ref::Expedition(expedition.id));
-        let lines=log_lines(&sheet);let tally=&expedition.tally;
-        let ended=|word:&str|u32::try_from(lines.iter().filter(|(kind,said)|kind=="fight"&&said.contains(word)).count()).unwrap();
-        // The head's counts are the tally's, and the log has a line for each of them.
-        assert_eq!(summary_fights(&sheet),[u32::from(tally.won),u32::from(tally.fled),u32::from(tally.lost),u32::from(tally.stalled)]);
-        assert_eq!([ended(" and won:"),ended(" and ran:"),ended(" and lost:"),ended(" and broke off")],summary_fights(&sheet),"expedition {}",expedition.id.0);
-        assert_eq!(lines.iter().filter(|(_,said)|said.contains(" died in ")).count(),expedition.lost.len(),"each of its dead has a line");
-        assert!(lines.windows(2).all(|pair|pair[0].1[..14]<=pair[1].1[..14]||pair[0].1.split(' ').nth(1)!=pair[1].1.split(' ').nth(1)),"lines are in the order of their minutes");
-        // Every fight the run kept and the tab gives a sheet opens from its line, and says where it belongs.
-        for logged in expedition.fights() {
+        let rows=happened(&sheet);
+        assert!(rows.len()<=5,"expedition {}: what happened is the five that weighed most",expedition.id.0);
+        // Each of its dead is marked as having fallen, and only they are.
+        let people=rows_of(&sheet,"people");
+        assert_eq!(people.iter().filter(|row|row.ends_with("fell")).count(),expedition.lost.len().min(people.len()),"expedition {}",expedition.id.0);
+        // Every fight the sheet opens was fought on this outing; one the run kept, the tab gave a sheet and
+        // the five rows have room for is opened from them, since fights weigh most.
+        let opened:Vec<u32>=sheet.split("data-ref=\"e").skip(1).map(|rest|rest.split('"').next().unwrap().parse().unwrap()).collect();
+        for fight in &opened {assert!(expedition.fights().any(|logged|logged.0==*fight),"fight {fight} was fought on expedition {}",expedition.id.0);}
+        let logged:Vec<_>=expedition.fights().collect();
+        for fight in &logged {
             fights+=1;
-            if saved.world.fights.iter().any(|kept|kept.id==logged)&&ctx.fight_budget().granted.contains(&logged) {
-                assert!(sheet.contains(&format!("data-ref=\"e{}\" data-kind=\"battle\"",logged.0)),"fight {} opens from expedition {}",logged.0,expedition.id.0);
+            if logged.len()<=5&&saved.world.fights.iter().any(|kept|kept.id==*fight)&&ctx.fight_budget().granted.contains(fight) {
+                assert!(opened.contains(&fight.0),"fight {} opens from expedition {}",fight.0,expedition.id.0);
             }
         }
     }
@@ -276,11 +224,13 @@ fn those_who_left_a_raid_where_it_began_are_not_counted_among_those_who_went_or_
     let members=saved.world.expeditions[0].members.clone();
     saved.world.expeditions[0].nerve=members.iter().map(|player|a2_sim::expedition::MemberNerve {player:*player,entered:4,after:4,strain:0,eased:0}).collect();
     let ctx=context(&saved);
-    let sheet=sheet(&ctx,Ref::Expedition(ExpeditionId(0)));let said=plain(&sheet);
-    for fact in ["Went2 people","Came back2 of 2","Lostnobody"] {assert!(said.contains(fact),"{fact}: {said}");}
-    let nerve=sheet.split("<h3>Nerve</h3>").nth(1).expect("a nerve table").split("</table>").next().unwrap();
-    assert_eq!(nerve.matches("<tr>").count()-1,2,"the nerve table is of those who went: {nerve}");
-    assert!(!nerve.contains(&format!("data-ref=\"{}\"",Ref::Player(PlayerId(2)).key())),"the one who stayed has no row: {nerve}");
+    let sheet=sheet(&ctx,Ref::Expedition(ExpeditionId(0)));
+    // Those who answered are those who set out, and the one who stayed behind is neither answered nor in the nerve rows.
+    assert_eq!(rows_of(&sheet,"people").len(),2,"{sheet}");
+    let nerve=super::section_of(&sheet,"nerve").expect("a gauge of nerve at the end");
+    assert_eq!(nerve.matches("class=\"meter nerve\"").count(),2,"the gauges are of those who went: {nerve}");
+    let stayed=format!("data-ref=\"{}\"",Ref::Player(PlayerId(2)).key());
+    assert!(!nerve.contains(&stayed)&&!super::section_of(&sheet,"people").unwrap().contains(&stayed),"the one who stayed has no row: {sheet}");
 }
 
 /// The page's list puts a space between a sentence and the chip that opens its sheet.
@@ -316,15 +266,38 @@ fn a_fight_two_outings_fought_together_names_both() {
     assert!(summary.contains(&format!("Expedition{} alone · came home · {} alone · came home",name(0),name(1))),"{summary}");
 }
 
-/// The lede says how deep an outing got by the level of its deepest place, and the route
-/// drawing names the band that place stands on by the same number, a boss room too.
+/// A party's lede says where it set out and how far it got, the level of its deepest place told as the
+/// outing's depth is told everywhere else.
 #[test]
-fn the_route_names_a_boss_room_by_the_level_the_lede_gives_it() {
-    let saved=raided();
+fn a_parties_lede_names_the_level_of_the_deepest_place_it_got_to() {
+    let mut saved=raided();
+    saved.world.expeditions[0].company=Band::Party(PartyId(0));
     let expedition=&saved.world.expeditions[0];
     assert_eq!(saved.content.locations[expedition.deepest.index()].kind,a2_content::LocationKind::Boss);
     let depth=expedition.depth;
     let sheet=sheet(&context(&saved),Ref::Expedition(expedition.id));
     assert!(plain(&sheet).contains(&format!(", on level {depth}.")),"{}",plain(&sheet));
-    assert!(sheet.contains(&format!(">Boss room, level {depth}</text>")),"the boss room's band names its level: {sheet}");
+}
+
+#[test]
+fn two_who_died_in_the_same_minute_each_have_a_line_naming_them() {
+    let mut saved=raided();
+    let (id,room)=(ExpeditionId(0),saved.content.bosses[0].location);
+    let fell:Vec<EventId>=[PlayerId(1),PlayerId(2)].into_iter().map(|player|{
+        let death=event(&mut saved,"death",vec![player],4650);
+        stamp(&mut saved,death,id,room);death
+    }).collect();
+    let expedition=&mut saved.world.expeditions[0];
+    expedition.lost=vec![PlayerId(1),PlayerId(2)];
+    let log=&mut expedition.detail.as_mut().unwrap().log;
+    let at=log.len()-1;
+    for death in fell.into_iter().rev() {log.insert(at,LogEntry {time:SimTime(4650),what:Logged::Event {mark:Mark::Death,event:death}});}
+    let ctx=context(&saved);
+    let rows=happened(&sheet(&ctx,Ref::Expedition(id)));
+    let dead:Vec<_>=rows.iter().filter(|said|said.contains(" died in ")).map(String::as_str).collect();
+    assert_eq!(dead.len(),2,"{rows:?}");
+    for player in [1,2] {
+        let name=history::player_name(&saved.world,&saved.content,PlayerId(player));
+        assert!(dead.iter().any(|said|said.contains(&format!("{name} died in "))),"{name}: {dead:?}");
+    }
 }

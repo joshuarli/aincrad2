@@ -1,5 +1,18 @@
-{# The chronicle of a place: the weightiest things recorded there, a day to each. #}
-<ol class="story">
-    {% for event in chronicle %}<li><span class="day">Day {{ event.day }}</span>{{ event.told }}{{ event.fights }}</li>{% endfor %}
-</ol>
-{% if of > chronicle|length %}<p class="note">The {{ chronicle|length }} weightiest of {{ of_said }} things of weight recorded here, two of a kind at the most.</p>{% endif %}
+{#
+  The lists of a place's sheet, one view each: a creature with the sizes it is met in, a hunter
+  and what they hunted, a person who fell and when, and a thing of weight that happened there.
+  A list that leaves some out says how many; there is no sheet of the rest.
+#}
+{% macro rest(said) %}{% if said %}<span class="rest">{{ said }}</span>{% endif %}{% endmacro %}
+{% if view == "creatures" %}
+    {% for row in rows %}<div class="row"><span class="nowrap">{{ row.name }}</span><span class="detail wrap">{{ row.said }}</span></div>{% endfor %}
+{% elif view == "hunters" %}
+    {% for row in rows %}<div class="row"><span>{{ row.name }}</span><span class="detail">{{ row.said }}</span></div>{% endfor %}
+    {{ rest(more) }}
+{% elif view == "died" %}
+    {% for row in rows %}<div class="row"><span>{{ row.name }}{% if row.said %}{{ " " }}<span class="detail">{{ row.said }}</span>{% endif %}</span><span class="detail">{{ row.when }}</span></div>{% endfor %}
+    {{ rest(more) }}
+{% else %}
+    {% for row in rows %}<div class="row"><span>{{ row.told }}{% if row.fights %}{{ " " }}{{ row.fights }}{% endif %}</span><span class="detail">{{ row.when }}</span></div>{% endfor %}
+    {{ rest(more) }}
+{% endif %}
