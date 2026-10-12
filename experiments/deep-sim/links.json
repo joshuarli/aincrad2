@@ -1,0 +1,59 @@
+{
+  "output": "batches/deep-sim/p1-links",
+  "players": 200,
+  "floors": 3,
+  "day_cap": 180,
+  "seeds": [
+    1,
+    2,
+    42
+  ],
+  "jobs": 4,
+  "overlays": [
+    "experiments/exercise.kdl"
+  ],
+  "variants": [
+    {
+      "name": "no-muster-briefing",
+      "overlays": [
+        "experiments/deep-sim/links/no-muster-briefing.kdl"
+      ]
+    },
+    {
+      "name": "no-guild-pool",
+      "overlays": [
+        "experiments/deep-sim/links/no-guild-pool.kdl"
+      ]
+    },
+    {
+      "name": "no-guild-combat-support",
+      "overlays": [
+        "experiments/deep-sim/links/no-guild-combat-support.kdl"
+      ]
+    },
+    {
+      "name": "no-quartermaster-issue",
+      "overlays": [
+        "experiments/deep-sim/links/no-quartermaster-issue.kdl"
+      ]
+    },
+    {
+      "name": "no-reply-deeds",
+      "overlays": [
+        "experiments/deep-sim/links/no-reply-deeds.kdl"
+      ]
+    },
+    {
+      "name": "no-reply-reliability",
+      "overlays": [
+        "experiments/deep-sim/links/no-reply-reliability.kdl"
+      ]
+    },
+    {
+      "name": "no-gossip",
+      "overlays": [
+        "experiments/deep-sim/links/no-gossip.kdl"
+      ]
+    }
+  ]
+}

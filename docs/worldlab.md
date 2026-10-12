@@ -125,7 +125,8 @@ second link (by kind) and the crowding of the warmth, trust and respect words.
 
 **`worldlab matrix PLAN.json`** runs one baseline per seed plus named candidates ([example](../experiments/tuning-campaign.json);
 the judging procedure is [TUNING.md §5](TUNING.md#5-run-experiments)). The strict manifest accepts `output`, `content`,
-`battle_content`, `battle_text`, `players`, `floors`, `day_cap`, `seeds`, `jobs` and `variants` (defaults: `content` for all
+`battle_content`, `battle_text`, `players`, `floors`, `day_cap`, `overlays` (applied in order to the baseline and to every
+candidate before its own), `seeds`, `jobs` and `variants` (defaults: `content` for all
 three paths, 200 players, three floors, 180 days, one worker; `output`, unique nonempty `seeds` and a candidate are required).
 A candidate has `name`, optional `overlays` and `disable` names and at most one scalar `changes`. Candidates compile before any
 world starts; results keep manifest and seed order. Each variant saves ordinary run directories, batch metrics and `health.json`;
