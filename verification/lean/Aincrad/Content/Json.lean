@@ -36,7 +36,7 @@ abbrev Parse := Except Fault
 
 /-! ### Reading -/
 
-private def skipWs (d : ByteArray) (i : Nat) : Nat :=
+def skipWs (d : ByteArray) (i : Nat) : Nat :=
   let rec go (fuel i : Nat) : Nat :=
     match fuel with
     | 0 => i
@@ -152,8 +152,14 @@ private def literal (d : ByteArray) (i : Nat) (word : String) : Bool :=
   let w := word.toUTF8
   d.size ≥ i + w.size && d.extract i (i + w.size) == w
 
+/-- The first reason an object key is refused: a key already present. The check runs
+when the key has been read and before its value is, so a repeated key is reported
+before any later fault. -/
+def checkFresh (seen : Array (String × JV)) (key : String) : Parse Unit :=
+  if seen.any (·.1 == key) then .error (.duplicate key) else .ok ()
+
 mutual
-private partial def readValue (d : ByteArray) (i depth : Nat) : Parse (JV × Nat) := do
+partial def readValue (d : ByteArray) (i depth : Nat) : Parse (JV × Nat) := do
   let i := skipWs d i
   if i ≥ d.size then throw .syntax
   let c := d.get! i
@@ -174,7 +180,7 @@ private partial def readValue (d : ByteArray) (i depth : Nat) : Parse (JV × Nat
   else if c == 110 && literal d i "null" then pure (.null, i + 4)
   else throw .syntax
 
-private partial def readArray (d : ByteArray) (i depth : Nat) : Parse (JV × Nat) := do
+partial def readArray (d : ByteArray) (i depth : Nat) : Parse (JV × Nat) := do
   let j := skipWs d i
   if j < d.size && d.get! j == 93 then return (.arr [], j + 1)
   let mut items : Array JV := #[]
@@ -188,7 +194,7 @@ private partial def readArray (d : ByteArray) (i depth : Nat) : Parse (JV × Nat
     else throw .syntax
   throw .syntax
 
-private partial def readObject (d : ByteArray) (i depth : Nat) : Parse (JV × Nat) := do
+partial def readObject (d : ByteArray) (i depth : Nat) : Parse (JV × Nat) := do
   let j := skipWs d i
   if j < d.size && d.get! j == 125 then return (.obj [], j + 1)
   let mut members : Array (String × JV) := #[]
@@ -197,7 +203,7 @@ private partial def readObject (d : ByteArray) (i depth : Nat) : Parse (JV × Na
     let q := skipWs d p
     unless q < d.size && d.get! q == 34 do throw .syntax
     let (key, k) ← readString d (q + 1)
-    if members.any (·.1 == key) then throw (.duplicate key)
+    checkFresh members key
     let k := skipWs d k
     unless k < d.size && d.get! k == 58 do throw .syntax
     let (v, k2) ← readValue d (k + 1) depth
@@ -210,10 +216,76 @@ private partial def readObject (d : ByteArray) (i depth : Nat) : Parse (JV × Na
 end
 
 /-- A whole document: one value, then only whitespace. -/
-def parse (d : ByteArray) : Parse JV := do
-  let (v, i) ← readValue d 0 0
-  if skipWs d i < d.size then throw .syntax
-  pure v
+def parse (d : ByteArray) : Parse JV :=
+  match readValue d 0 0 with
+  | .error e => .error e
+  | .ok (v, i) => if skipWs d i < d.size then .error .syntax else .ok v
+
+/-- Acceptance consumes the input: after the one value only whitespace remains. -/
+theorem parse_whole_document (d : ByteArray) (v : JV) (h : parse d = .ok v) :
+    ∃ i, readValue d 0 0 = .ok (v, i) ∧ ¬ skipWs d i < d.size := by
+  unfold parse at h
+  split at h
+  · simp at h
+  · rename_i v' i hr
+    split at h
+    · simp at h
+    · rename_i hn
+      cases h
+      exact ⟨i, hr, hn⟩
+
+theorem checkFresh_ok_iff (seen : Array (String × JV)) (key : String) :
+    checkFresh seen key = .ok () ↔ key ∉ seen.toList.map (·.1) := by
+  unfold checkFresh
+  by_cases h : seen.any (·.1 == key) = true
+  · rw [if_pos h]
+    constructor
+    · intro hh; cases hh
+    · intro hn
+      exfalso; apply hn
+      simp only [Array.any_eq_true] at h
+      obtain ⟨i, hi, hk⟩ := h
+      exact List.mem_map.2 ⟨seen[i], by simp, by simpa using hk⟩
+  · rw [if_neg h]
+    constructor
+    · intro _ hmem
+      obtain ⟨e, he, rfl⟩ := List.mem_map.1 hmem
+      apply h
+      simp only [Array.any_eq_true]
+      obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.1 (Array.mem_toList_iff.1 he)
+      exact ⟨i, hi, by simp⟩
+    · intro _; rfl
+
+/-- Object members as the reader accumulates them: each key is checked against the keys
+already present before its value is read. -/
+def buildMembers : List (String × JV) → List (String × JV) → Parse (List (String × JV))
+  | seen, [] => .ok seen
+  | seen, (k, v) :: rest =>
+    if seen.any (·.1 == k) then .error (.duplicate k) else buildMembers (seen ++ [(k, v)]) rest
+
+theorem buildMembers_nodup (kvs : List (String × JV)) :
+    ∀ (seen out : List (String × JV)), (seen.map (·.1)).Nodup →
+      buildMembers seen kvs = .ok out → (out.map (·.1)).Nodup := by
+  induction kvs with
+  | nil => intro seen out hn h; simp [buildMembers] at h; subst h; exact hn
+  | cons kv rest ih =>
+    intro seen out hn h
+    obtain ⟨k, v⟩ := kv
+    unfold buildMembers at h
+    by_cases hd : seen.any (·.1 == k) = true
+    · rw [if_pos hd] at h; cases h
+    · rw [if_neg hd] at h
+      apply ih _ _ _ h
+      have hk : k ∉ seen.map (·.1) := by
+        intro hmem
+        obtain ⟨e, he, rfl⟩ := List.mem_map.1 hmem
+        exact hd (List.any_eq_true.2 ⟨e, he, by simp⟩)
+      simp only [List.map_append, List.map_cons, List.map_nil]
+      rw [List.nodup_append]
+      refine ⟨hn, List.nodup_cons.2 ⟨by simp, List.nodup_nil⟩, ?_⟩
+      intro a ha b hb
+      simp at hb; subst hb
+      intro hab; subst hab; exact hk ha
 
 /-! ### Canonical encoding -/
 

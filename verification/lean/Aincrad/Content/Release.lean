@@ -105,29 +105,48 @@ private def invalid (reason : String) : Err := .invalidManifest reason
 private def isCanonicalDecimal (s : String) : Bool :=
   !s.isEmpty && s.all Char.isDigit && !(s.length > 1 && s.startsWith "0")
 
+/-- One entry's own checks, in the loader's order (after the duplicate-role test). -/
+def entryError (en : Entry) : Option Err :=
+  if en.path != en.role.filename then some .unsafePath
+  else if en.format != en.role.format then some (.unsupportedPackFormat en.role)
+  else if !isCanonicalDecimal en.length then some (invalid "length-not-canonical")
+  else if en.length.toNat! ≥ 2 ^ 64 then some (invalid "length-exceeds-u64")
+  else if en.length.toNat! > en.role.limit then some (.inputLimitExceeded (some en.role))
+  else none
+
+/-- The loop over entries: duplicate role, the entry's own checks, then the running
+total with a checked sum. Returns the total of the declared lengths. -/
+def checkEntries : List Role → Nat → List Entry → Except Err Nat
+  | _, total, [] => .ok total
+  | seen, total, en :: rest =>
+    if seen.contains en.role then .error .duplicateRole
+    else
+      match entryError en with
+      | some e => .error e
+      | none =>
+        if total + en.length.toNat! ≥ 2 ^ 64 then .error (.inputLimitExceeded none)
+        else checkEntries (en.role :: seen) (total + en.length.toNat!) rest
+
+def engineError (e : Engine) : Option Err :=
+  if e.contract != engineContractVersion || e.time != timeContract then some (invalid "engine-contract")
+  else if !((e.features.zip (e.features.drop 1)).all fun (a, b) => decide (a < b)) ||
+      e.features.any String.isEmpty then some (invalid "causal-features")
+  else none
+
 /-- `ReleaseCore::validate`: the checks in the loader's order. -/
-def validateCore (m : Manifest) : Except Err Unit := do
-  let e := m.engine
-  if e.contract != engineContractVersion || e.time != timeContract then throw (invalid "engine-contract")
-  let sortedUnique := (e.features.zip (e.features.drop 1)).all fun (a, b) => decide (a < b)
-  if !sortedUnique || e.features.any String.isEmpty then throw (invalid "causal-features")
-  let mut seen : List Role := []
-  let mut total := 0
-  for en in m.entries do
-    if seen.contains en.role then throw .duplicateRole
-    seen := en.role :: seen
-    if en.path != en.role.filename then throw .unsafePath
-    if en.format != en.role.format then throw (.unsupportedPackFormat en.role)
-    unless isCanonicalDecimal en.length do throw (invalid "length-not-canonical")
-    let n := en.length.toNat!
-    if n ≥ 2 ^ 64 then throw (invalid "length-exceeds-u64")
-    if n > en.role.limit then throw (.inputLimitExceeded (some en.role))
-    total := total + n
-    if total ≥ 2 ^ 64 then throw (.inputLimitExceeded none)
-  if total > maxTotalBytes then throw (.inputLimitExceeded none)
-  for r in Role.all do
-    unless seen.contains r do throw (.missingPayload r)
-  if m.entries.map (·.role) != Role.all then throw (invalid "entry-order")
+def validateCore (m : Manifest) : Except Err Unit :=
+  match engineError m.engine with
+  | some e => .error e
+  | none =>
+    match checkEntries [] 0 m.entries with
+    | .error e => .error e
+    | .ok total =>
+      if total > maxTotalBytes then .error (.inputLimitExceeded none)
+      else
+        match Role.all.find? (fun r => !(m.entries.any (·.role == r))) with
+        | some r => .error (.missingPayload r)
+        | none =>
+          if m.entries.map (·.role) != Role.all then .error (invalid "entry-order") else .ok ()
 
 /-- The release identifier: the digest of the core's canonical text under its domain. -/
 def releaseId (m : Manifest) : Except Err String :=
@@ -135,20 +154,38 @@ def releaseId (m : Manifest) : Except Err String :=
   | some b => .ok (hex (releaseDomain ++ b))
   | none => .error (invalid "canonical-integers")
 
-def validateManifest (m : Manifest) : Except Err Unit := do
-  if m.format != releaseFormat then throw .unsupportedReleaseFormat
-  validateCore m
-  let id ← releaseId m
-  if id != m.id then throw .releaseIdentityMismatch
+def validateManifest (m : Manifest) : Except Err Unit :=
+  if m.format != releaseFormat then .error .unsupportedReleaseFormat
+  else
+    match validateCore m with
+    | .error e => .error e
+    | .ok _ =>
+      match releaseId m with
+      | .error e => .error e
+      | .ok id => if id != m.id then .error .releaseIdentityMismatch else .ok ()
 
-/-- `check_roster`: the first offending entry in listing order, then a missing file. -/
-def checkRoster (listing : List (String × Kind)) : Except Err Unit := do
-  for (name, kind) in listing do
-    unless rosterNames.contains name do throw .unexpectedPayload
-    unless kind == .file do throw .unsafePath
-  for r in Role.all do
-    unless listing.any (·.1 == r.filename) do throw (.missingPayload r)
-  unless listing.any (·.1 == manifestName) do throw (invalid "release-json-missing")
+/-- The first entry, in listing order, that is not a regular roster file. -/
+def rosterOffence : List (String × Kind) → Option Err
+  | [] => none
+  | (name, kind) :: rest =>
+    if !rosterNames.contains name then some .unexpectedPayload
+    else if kind != .file then some .unsafePath
+    else rosterOffence rest
+
+/-- The first roster name the listing lacks: payloads in role order, then the manifest. -/
+def rosterGap (listing : List (String × Kind)) : Option Err :=
+  match Role.all.find? (fun r => !listing.any (·.1 == r.filename)) with
+  | some r => some (.missingPayload r)
+  | none => if listing.any (·.1 == manifestName) then none else some (invalid "release-json-missing")
+
+/-- `check_roster`. -/
+def checkRoster (listing : List (String × Kind)) : Except Err Unit :=
+  match rosterOffence listing with
+  | some e => .error e
+  | none =>
+    match rosterGap listing with
+    | some e => .error e
+    | none => .ok ()
 
 /-- A path is safe when it is a nonempty, slash-separated relative path whose components
 are neither `.` at the start nor `..`, and contains no backslash. -/
@@ -273,6 +310,9 @@ structure Accepted where
   recipe : String
   calibration : Calibration
   frames : List Pack.Frame
+  /-- The bytes every later use reads: verification, decoding, execution and the
+  archival copy all take these, and nothing re-reads the directory. -/
+  retained : List (Role × ByteArray)
   /-- Facts the verdict does not cover, by name. -/
   beyond : List String
 
@@ -280,63 +320,69 @@ structure Accepted where
 def beyondFraming : List String :=
   ["calibration.identity-bytes", "calibration.players-floors", "packs.body", "profile.controls"]
 
-private def parseDoc (payload : String) (b : ByteArray) : Except Err JV :=
+def parseDoc (payload : String) (b : ByteArray) : Except Err JV :=
   match Json.parse b with
   | .ok v => .ok v
   | .error .syntax => .error (.invalidJson payload)
   | .error (.duplicate _) => .error (.duplicateField payload)
 
-private def manifestPayload : String := "manifest"
+def manifestPayload : String := "manifest"
 
-/-- The retained bytes of a payload the manifest declares: `read_payload`. -/
-private def readPayload (s : Snapshot) (en : Entry) : Except Err ByteArray := do
-  let declared := en.length.toNat!
-  match s.obs en.role.filename with
-  | .missing => throw (.missingPayload en.role)
-  | .irregular _ => throw .unsafePath
-  | .regular size bytes =>
-    if size > declared then throw (.lengthMismatch en.role)
-    if bytes.size != declared then throw (.lengthMismatch en.role)
-    if hex bytes != en.digest then throw (.digestMismatch en.role)
-    pure bytes
-
-/-- The loader on a snapshot. Equal verdicts for a release the production loader
-accepts; for a release whose refusal needs a pack body, an acceptance with `beyond`. -/
-def inspect (s : Snapshot) : Except Err Accepted := do
+/-- The artifact root and the manifest file: bounded, regular, read once. -/
+def readManifestBytes (s : Snapshot) : Except Err ByteArray :=
   match s.root with
-  | none => throw .io
-  | some k => unless k == .dir do throw .unsafePath
-  let manifestBytes ← match s.obs manifestName with
-    | .missing => throw .io
-    | .irregular _ => throw .unsafePath
-    | .regular size bytes =>
-      if size > maxManifestBytes then throw (.inputLimitExceeded none)
-      pure bytes
-  let m ← match decodeManifest (← parseDoc manifestPayload manifestBytes) with
-    | some m => pure m
-    | none => throw (.invalidJson manifestPayload)
-  validateManifest m
-  match s.listing with
-  | none => throw .io
-  | some l => checkRoster l
-  let mut payloads : List (Role × ByteArray) := []
-  for en in m.entries do
-    payloads := payloads ++ [(en.role, ← readPayload s en)]
-  let bytesOf (r : Role) : ByteArray := (payloads.lookup r).getD ByteArray.empty
-  let inputs ← match decodeInputs (← parseDoc "build-inputs" (bytesOf .buildInputs)) with
-    | some i => pure i
-    | none => throw (.invalidJson "build-inputs")
-  let cal ← match decodeCalibration (← parseDoc "effective-calibration" (bytesOf .effectiveCalibration)) with
-    | some c => pure c
-    | none => throw (.invalidJson "effective-calibration")
-  let recipe ← recipeDigest inputs
-  if recipe != m.recipe then throw (invalid "recipe-digest")
-  -- Pack headers, in decode order.
-  for r in Role.packs do
-    if let some e := Pack.headerError r (bytesOf r) then throw e
-  let frames := Role.packs.map fun r => Pack.frame r (bytesOf r)
-  -- Links the headers state, under the assumption that retained bytes are the pack's
-  -- canonical encoding (so a fingerprint is the digest of the retained bytes).
+  | none => .error .io
+  | some k =>
+    if k != .dir then .error .unsafePath
+    else
+      match s.obs manifestName with
+      | .missing => .error .io
+      | .irregular _ => .error .unsafePath
+      | .regular size bytes =>
+        if size > maxManifestBytes then .error (.inputLimitExceeded none) else .ok bytes
+
+def parseManifest (b : ByteArray) : Except Err Manifest := do
+  match decodeManifest (← parseDoc manifestPayload b) with
+  | some m => pure m
+  | none => throw (.invalidJson manifestPayload)
+
+def parseInputs (b : ByteArray) : Except Err Inputs := do
+  match decodeInputs (← parseDoc "build-inputs" b) with
+  | some i => pure i
+  | none => throw (.invalidJson "build-inputs")
+
+def parseCalibration (b : ByteArray) : Except Err Calibration := do
+  match decodeCalibration (← parseDoc "effective-calibration" b) with
+  | some c => pure c
+  | none => throw (.invalidJson "effective-calibration")
+
+/-- The retained bytes of one declared payload: `read_payload`. The file must be
+regular, exactly as long as declared, and have the declared digest. -/
+def readPayload (s : Snapshot) (en : Entry) : Except Err ByteArray :=
+  match s.obs en.role.filename with
+  | .missing => .error (.missingPayload en.role)
+  | .irregular _ => .error .unsafePath
+  | .regular size bytes =>
+    if size > en.length.toNat! then .error (.lengthMismatch en.role)
+    else if bytes.size != en.length.toNat! then .error (.lengthMismatch en.role)
+    else if hex bytes != en.digest then .error (.digestMismatch en.role)
+    else .ok bytes
+
+/-- Every declared payload, in manifest order. -/
+def readPayloads (s : Snapshot) : List Entry → Except Err (List (Role × ByteArray))
+  | [] => .ok []
+  | en :: rest => do
+    let b ← readPayload s en
+    let more ← readPayloads s rest
+    pure ((en.role, b) :: more)
+
+/-- The first header-level refusal among the six packs, in decode order. -/
+def headerFault (bytesOf : Role → ByteArray) : Option Err :=
+  Role.packs.findSome? fun r => Pack.headerError r (bytesOf r)
+
+/-- The first link the headers state that does not hold, under the assumption that a
+retained pack is its canonical encoding (so a fingerprint is the digest of the bytes). -/
+def linkFault (bytesOf : Role → ByteArray) (frames : List Pack.Frame) : Option Err :=
   let worldDigest := hex (bytesOf .world)
   let battleDigest := hex (bytesOf .battle)
   let fp (r : Role) : String := ((frames.find? (·.role == r)).bind (·.fingerprint)).getD ""
@@ -344,10 +390,14 @@ def inspect (s : Snapshot) : Except Err Accepted := do
     match (frames.find? (·.role == .narration)).bind (fun f => f.extra.lookup "battle_fingerprint") with
     | some (.str x) => x
     | _ => ""
-  if narrationBattle != battleDigest then throw (.packLinkMismatch .narration)
-  for r in [Role.story, .codex, .telling] do
-    if fp r != worldDigest then throw (.packLinkMismatch r)
-  -- Metadata the documents state about one another.
+  if narrationBattle != battleDigest then some (.packLinkMismatch .narration)
+  else
+    [Role.story, .codex, .telling].findSome? fun r =>
+      if fp r != worldDigest then some (.packLinkMismatch r) else none
+
+/-- The metadata the documents state about one another and about the packs. -/
+def metadataCheck (m : Manifest) (inputs : Inputs) (cal : Calibration)
+    (worldDigest battleDigest : String) : Except Err Unit := do
   validateInputs inputs
   validateCalibration cal
   if inputs.producer.semantics != m.engine.semantics || inputs.calibration != cal.digest then
@@ -355,13 +405,455 @@ def inspect (s : Snapshot) : Except Err Accepted := do
   if cal.world != worldDigest || cal.battle != battleDigest then throw (invalid "report-packs")
   if inputs.players.any (· != cal.players) || inputs.floors.any (fun f => cal.floors.getLast? != some f) then
     throw (invalid "selection")
-  pure { manifest := m, manifestDigest := hex manifestBytes, inputs, recipe, calibration := cal,
-         frames, beyond := beyondFraming }
+
+/-- The stages after the payloads were read, from the retained bytes only. -/
+def afterPayloads (m : Manifest) (manifestBytes : ByteArray) (payloads : List (Role × ByteArray)) :
+    Except Err Accepted :=
+  let bytesOf (r : Role) : ByteArray := (payloads.lookup r).getD ByteArray.empty
+  match parseInputs (bytesOf .buildInputs) with
+  | .error e => .error e
+  | .ok inputs =>
+  match parseCalibration (bytesOf .effectiveCalibration) with
+  | .error e => .error e
+  | .ok cal =>
+  match recipeDigest inputs with
+  | .error e => .error e
+  | .ok recipe =>
+  if recipe != m.recipe then .error (invalid "recipe-digest")
+  else
+    match headerFault bytesOf with
+    | some e => .error e
+    | none =>
+      let frames := Role.packs.map fun r => Pack.frame r (bytesOf r)
+      match linkFault bytesOf frames with
+      | some e => .error e
+      | none =>
+        match metadataCheck m inputs cal (hex (bytesOf .world)) (hex (bytesOf .battle)) with
+        | .error e => .error e
+        | .ok _ =>
+          .ok { manifest := m, manifestDigest := hex manifestBytes, inputs, recipe, calibration := cal,
+                frames, retained := payloads, beyond := beyondFraming }
+
+/-- The loader on a snapshot. Equal verdicts for a release the production loader
+accepts; for a release whose refusal needs a pack body, an acceptance with `beyond`. -/
+def inspect (s : Snapshot) : Except Err Accepted :=
+  match readManifestBytes s with
+  | .error e => .error e
+  | .ok mb =>
+  match parseManifest mb with
+  | .error e => .error e
+  | .ok m =>
+  match validateManifest m with
+  | .error e => .error e
+  | .ok _ =>
+  match s.listing with
+  | none => .error .io
+  | some l =>
+  match checkRoster l with
+  | .error e => .error e
+  | .ok _ =>
+  match readPayloads s m.entries with
+  | .error e => .error e
+  | .ok ps => afterPayloads m mb ps
 
 /-! ### Execution compatibility -/
 
 /-- Execution requires the complete descriptor to equal the host's. Inspection never
 asks: a release whose descriptor differs from the host's is inspected and not run. -/
 def executes (required host : Engine) : Bool := required == host
+
+
+/-! ## What acceptance implies
+
+These statements are about the model above. They say what an accepted snapshot looks
+like; the production loader is held to the same by the corpus and the conformance runs. -/
+
+section Roster
+
+theorem rosterOffence_none_iff (l : List (String × Kind)) :
+    rosterOffence l = none ↔ ∀ e ∈ l, e.1 ∈ rosterNames ∧ e.2 = Kind.file := by
+  induction l with
+  | nil => simp [rosterOffence]
+  | cons e rest ih =>
+    obtain ⟨name, kind⟩ := e
+    unfold rosterOffence
+    by_cases h1 : name ∈ rosterNames <;> by_cases h2 : kind = Kind.file <;>
+      simp [h1, h2, ih]
+
+theorem any_fst_iff (l : List (String × Kind)) (n : String) :
+    l.any (·.1 == n) = true ↔ ∃ e ∈ l, e.1 = n := by
+  rw [List.any_eq_true]
+  constructor <;> rintro ⟨e, he, h⟩ <;> exact ⟨e, he, by simpa using h⟩
+
+theorem rosterGap_none_iff (l : List (String × Kind)) :
+    rosterGap l = none ↔ ∀ n ∈ rosterNames, ∃ e ∈ l, e.1 = n := by
+  unfold rosterGap
+  have hnames : rosterNames = manifestName :: Role.all.map Role.filename := rfl
+  constructor
+  · intro h n hn
+    rw [hnames, List.mem_cons, List.mem_map] at hn
+    cases hfind : Role.all.find? (fun r => !l.any (·.1 == r.filename)) with
+    | some r => rw [hfind] at h; simp at h
+    | none =>
+      rw [hfind] at h
+      simp only at h
+      rcases hn with rfl | ⟨r, hr, rfl⟩
+      · by_cases hm : l.any (·.1 == manifestName) = true
+        · exact (any_fst_iff l _).1 hm
+        · rw [if_neg hm] at h; simp at h
+      · have := List.find?_eq_none.1 hfind r hr
+        simp only [Bool.not_eq_true', Bool.not_eq_false] at this
+        exact (any_fst_iff l _).1 (by simpa using this)
+  · intro h
+    have hfind : Role.all.find? (fun r => !l.any (·.1 == r.filename)) = none := by
+      rw [List.find?_eq_none]
+      intro r hr
+      have := (any_fst_iff l r.filename).2
+        (h r.filename (by rw [hnames]; exact List.mem_cons_of_mem _ (List.mem_map.2 ⟨r, hr, rfl⟩)))
+      simp [this]
+    rw [hfind]
+    have : l.any (·.1 == manifestName) = true :=
+      (any_fst_iff l _).2 (h manifestName (by rw [hnames]; exact List.mem_cons_self))
+    simp [this]
+
+/-- The roster check accepts exactly the listings of the nine named regular files:
+nothing else in the directory, no entry that is a link, a directory or anything but a
+file, and none of the nine missing. -/
+theorem checkRoster_ok_iff (l : List (String × Kind)) :
+    checkRoster l = .ok () ↔
+      (∀ e ∈ l, e.1 ∈ rosterNames ∧ e.2 = Kind.file) ∧ (∀ n ∈ rosterNames, ∃ e ∈ l, e.1 = n) := by
+  unfold checkRoster
+  cases ho : rosterOffence l with
+  | some e =>
+    constructor
+    · intro h; cases h
+    · rintro ⟨hall, _⟩
+      have := (rosterOffence_none_iff l).2 hall
+      rw [ho] at this; cases this
+  | none =>
+    have hall := (rosterOffence_none_iff l).1 ho
+    cases hg : rosterGap l with
+    | some e =>
+      constructor
+      · intro h; cases h
+      · rintro ⟨_, hn⟩
+        have := (rosterGap_none_iff l).2 hn
+        rw [hg] at this; cases this
+    | none =>
+      exact ⟨fun _ => ⟨hall, (rosterGap_none_iff l).1 hg⟩, fun _ => rfl⟩
+
+end Roster
+
+
+section Entries
+
+theorem entryError_none (e : Entry) (h : entryError e = none) :
+    e.path = e.role.filename ∧ e.format = e.role.format ∧ isCanonicalDecimal e.length = true ∧
+      e.length.toNat! ≤ e.role.limit := by
+  unfold entryError at h
+  split at h
+  · simp at h
+  split at h
+  · simp at h
+  split at h
+  · simp at h
+  split at h
+  · simp at h
+  split at h
+  · simp at h
+  rename_i c1 c2 c3 c4 c5
+  refine ⟨by simpa using c1, by simpa using c2, by simpa using c3, by omega⟩
+
+theorem checkEntries_ok (es : List Entry) :
+    ∀ (seen : List Role) (total t : Nat), checkEntries seen total es = .ok t →
+      (∀ e ∈ es, entryError e = none) ∧ (∀ e ∈ es, e.role ∉ seen) ∧ (es.map (·.role)).Nodup ∧
+        t = total + (es.map (·.length.toNat!)).sum := by
+  induction es with
+  | nil =>
+    intro seen total t h
+    simp [checkEntries] at h
+    simp [h]
+  | cons en rest ih =>
+    intro seen total t h
+    unfold checkEntries at h
+    by_cases hs : seen.contains en.role = true
+    · have hs' : en.role ∈ seen := by simpa using hs
+      simp [hs'] at h
+    have hs' : en.role ∉ seen := by simpa using hs
+    rw [if_neg hs] at h
+    cases he : entryError en with
+    | some e => simp [he] at h
+    | none =>
+      simp only [he] at h
+      by_cases ho : total + en.length.toNat! ≥ 2 ^ 64
+      · simp [ho] at h
+      simp only [ho, if_false] at h
+      obtain ⟨a, b, c, d⟩ := ih (en.role :: seen) _ t h
+      have hnot : en.role ∉ seen := hs'
+      refine ⟨?_, ?_, ?_, ?_⟩
+      · intro e hmem
+        rcases List.mem_cons.1 hmem with rfl | hmem
+        · exact he
+        · exact a e hmem
+      · intro e hmem
+        rcases List.mem_cons.1 hmem with rfl | hmem
+        · exact hnot
+        · have := b e hmem
+          simp at this
+          exact this.2
+      · simp only [List.map_cons, List.nodup_cons]
+        refine ⟨?_, c⟩
+        intro hmem
+        obtain ⟨e, hme, heq⟩ := List.mem_map.1 hmem
+        have := b e hme
+        simp at this
+        exact this.1 heq
+      · simp only [List.map_cons, List.sum_cons]
+        omega
+
+/-- Acceptance of a core means: entries are exactly the eight roles in order, each with
+its role's path and format, a canonical decimal length within the role's limit, and the
+declared lengths together within the total limit. -/
+theorem validateCore_ok (m : Manifest) (h : validateCore m = .ok ()) :
+    m.entries.map (·.role) = Role.all ∧
+    (∀ e ∈ m.entries, e.path = e.role.filename ∧ e.format = e.role.format ∧
+        isCanonicalDecimal e.length = true ∧ e.length.toNat! ≤ e.role.limit) ∧
+    (m.entries.map (·.length.toNat!)).sum ≤ maxTotalBytes ∧
+    engineError m.engine = none := by
+  unfold validateCore at h
+  split at h
+  · simp at h
+  rename_i heng
+  split at h
+  · simp at h
+  rename_i total hce
+  split at h
+  · simp at h
+  rename_i hmax
+  split at h
+  · simp at h
+  split at h
+  · simp at h
+  rename_i hord
+  obtain ⟨a, _, _, d⟩ := checkEntries_ok m.entries [] 0 total hce
+  refine ⟨by simpa using hord, fun e he => entryError_none e (a e he), by omega, heng⟩
+
+end Entries
+
+section Payloads
+
+theorem readPayload_ok (s : Snapshot) (en : Entry) (b : ByteArray)
+    (h : readPayload s en = .ok b) :
+    ∃ size, s.obs en.role.filename = .regular size b ∧ b.size = en.length.toNat! ∧ hex b = en.digest := by
+  unfold readPayload at h
+  split at h
+  · simp at h
+  · simp at h
+  · rename_i size bytes hobs
+    split at h
+    · simp at h
+    split at h
+    · simp at h
+    split at h
+    · simp at h
+    rename_i c1 c2 c3
+    cases h
+    exact ⟨size, hobs, by simpa using c2, by simpa using c3⟩
+
+theorem readPayloads_ok (s : Snapshot) (es : List Entry) (ps : List (Role × ByteArray))
+    (hnd : (es.map (·.role)).Nodup) (h : readPayloads s es = .ok ps) :
+    ∀ e ∈ es, ∃ b size, ps.lookup e.role = some b ∧ s.obs e.role.filename = .regular size b ∧
+      b.size = e.length.toNat! ∧ hex b = e.digest := by
+  induction es generalizing ps with
+  | nil => intro e he; simp at he
+  | cons en rest ih =>
+    unfold readPayloads at h
+    cases hp : readPayload s en with
+    | error _ => simp [hp, bind, Except.bind] at h
+    | ok b =>
+      cases hr : readPayloads s rest with
+      | error _ => simp [hp, hr, bind, Except.bind] at h
+      | ok more =>
+        simp [hp, hr, bind, Except.bind, pure, Except.pure] at h
+        subst h
+        have hnd' : (rest.map (·.role)).Nodup := (List.nodup_cons.1 hnd).2
+        have hne : en.role ∉ rest.map (·.role) := (List.nodup_cons.1 hnd).1
+        have hall := ih more hnd' hr
+        intro e he
+        rcases List.mem_cons.1 he with rfl | he
+        · obtain ⟨size, h1, h2, h3⟩ := readPayload_ok s e b hp
+          exact ⟨b, size, by simp [List.lookup], h1, h2, h3⟩
+        · obtain ⟨b', size, hl, h1, h2, h3⟩ := hall e he
+          have hne' : e.role ≠ en.role := fun heq =>
+            hne (List.mem_map.2 ⟨e, he, heq⟩)
+          exact ⟨b', size, by simp only [List.lookup]; rw [beq_false_of_ne hne']; exact hl, h1, h2, h3⟩
+
+end Payloads
+
+
+section Verdict
+
+theorem afterPayloads_ok (m : Manifest) (mb : ByteArray) (ps : List (Role × ByteArray)) (a : Accepted)
+    (h : afterPayloads m mb ps = .ok a) :
+    a.manifest = m ∧ a.retained = ps ∧ a.manifestDigest = hex mb := by
+  unfold afterPayloads at h
+  dsimp only at h
+  split at h
+  · simp at h
+  split at h
+  · simp at h
+  split at h
+  · simp at h
+  split at h
+  · simp at h
+  split at h
+  · simp at h
+  split at h
+  · simp at h
+  split at h
+  · simp at h
+  cases h
+  simp
+
+/-- What an accepted snapshot looks like. The manifest is the format the reader knows
+and its identifier is the digest of its core; the directory is exactly the roster; and
+every payload the later stages use is the retained bytes of a regular file of the
+declared length whose digest is the declared one. -/
+theorem inspect_accepted (s : Snapshot) (a : Accepted) (h : inspect s = .ok a) :
+    a.manifest.format = releaseFormat ∧
+    validateCore a.manifest = .ok () ∧
+    releaseId a.manifest = .ok a.manifest.id ∧
+    (∃ l, s.listing = some l ∧ checkRoster l = .ok ()) ∧
+    (∀ e ∈ a.manifest.entries, ∃ b size, a.retained.lookup e.role = some b ∧
+      s.obs e.role.filename = .regular size b ∧ b.size = e.length.toNat! ∧ hex b = e.digest) := by
+  unfold inspect at h
+  split at h
+  · simp at h
+  rename_i mb _
+  split at h
+  · simp at h
+  rename_i m _
+  split at h
+  · simp at h
+  rename_i hv
+  split at h
+  · simp at h
+  rename_i l hl
+  split at h
+  · simp at h
+  rename_i hr
+  split at h
+  · simp at h
+  rename_i ps hps
+  obtain ⟨hm, hret, _⟩ := afterPayloads_ok m mb ps a h
+  rw [hm, hret]
+  -- the manifest passed `validateManifest`: its format, core and identifier
+  have hv' : validateManifest m = .ok () := by assumption
+  unfold validateManifest at hv'
+  split at hv'
+  · simp at hv'
+  rename_i hf
+  cases hc : validateCore m with
+  | error _ => rw [hc] at hv'; simp at hv'
+  | ok u =>
+    rw [hc] at hv'
+    simp only at hv'
+    cases hid : releaseId m with
+    | error _ => rw [hid] at hv'; simp at hv'
+    | ok id =>
+      rw [hid] at hv'
+      simp only at hv'
+      split at hv'
+      · simp at hv'
+      rename_i hne
+      have hideq : id = m.id := by simpa using hne
+      have hu : u = () := rfl
+      subst hu
+      refine ⟨by simpa using hf, rfl, by rw [hideq], ⟨l, hl, hr⟩, ?_⟩
+      obtain ⟨hroles, _, _, _⟩ := validateCore_ok m hc
+      have hnd : (m.entries.map (·.role)).Nodup := by
+        rw [hroles]; decide
+      exact readPayloads_ok s m.entries ps hnd hps
+
+end Verdict
+
+
+section Compatibility
+
+/-- Execution requires the complete descriptor to equal the host's, field by field. -/
+theorem executes_requires_full_descriptor (r h : Engine) (e : executes r h = true) :
+    r.contract = h.contract ∧ r.semantics = h.semantics ∧ r.features = h.features ∧ r.time = h.time := by
+  have : r = h := by simpa [executes] using e
+  subst this
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+theorem executes_iff (r h : Engine) : executes r h = true ↔ r = h := by
+  simp [executes]
+
+/-- Format equality is not approval: two descriptors with the same contract and time
+contract that name different engine sources do not execute each other's releases. -/
+theorem format_equality_insufficient :
+    ∃ r h : Engine, r.contract = h.contract ∧ r.time = h.time ∧ executes r h = false :=
+  ⟨⟨1, "a", [], timeContract⟩, ⟨1, "b", [], timeContract⟩, rfl, rfl, by decide⟩
+
+end Compatibility
+
+section Hashing
+
+/-- A digest function, abstract. The model never uses a digest to conclude that two
+byte strings are equal; where a content equality would be needed it has to be assumed,
+by name, as `CollisionResistantOn`. -/
+structure Hash where
+  digest : ByteArray → String
+
+def Hash.CollisionResistantOn (H : Hash) (candidates : List ByteArray) : Prop :=
+  ∀ a ∈ candidates, ∀ b ∈ candidates, H.digest a = H.digest b → a = b
+
+/-- Equal digests do not give equal contents without the assumption. -/
+theorem digest_equality_is_not_content_equality :
+    ∃ (H : Hash) (a b : ByteArray), a ≠ b ∧ H.digest a = H.digest b := by
+  refine ⟨⟨fun _ => ""⟩, ByteArray.empty, ByteArray.mk #[0], ?_, rfl⟩
+  intro h
+  have h2 : (ByteArray.empty).size = (ByteArray.mk #[0]).size := congrArg ByteArray.size h
+  exact absurd h2 (by decide)
+
+end Hashing
+
+section Decoding
+
+/-- Every key of an accepted object is among the allowed ones: an unknown field is a
+refusal, wherever it sits. -/
+theorem closed_rejects_unknown (ms : List (String × JV)) (allowed : List String) (k : String)
+    (hk : k ∈ ms.map (·.1)) (hn : k ∉ allowed) : closed (.obj ms) allowed = none := by
+  obtain ⟨e, he, rfl⟩ := List.mem_map.1 hk
+  have h : ¬ ms.all (fun x => allowed.contains x.1) = true := by
+    intro hall
+    have := List.all_eq_true.1 hall e he
+    simp at this
+    exact hn this
+  show (if ms.all (fun x => allowed.contains x.1) = true then some ms else none) = none
+  rw [if_neg h]
+
+theorem closed_accepts_known (ms : List (String × JV)) (allowed : List String)
+    (h : ∀ k ∈ ms.map (·.1), k ∈ allowed) : closed (.obj ms) allowed = some ms := by
+  have hall : ms.all (fun x => allowed.contains x.1) = true := by
+    apply List.all_eq_true.2
+    intro e he
+    have := h e.1 (List.mem_map.2 ⟨e, he, rfl⟩)
+    simpa using this
+  show (if ms.all (fun x => allowed.contains x.1) = true then some ms else none) = some ms
+  rw [if_pos hall]
+
+/-- An integer field accepts the integers of its width and nothing else: not a string,
+not a negative number, not a value at or above the bound. -/
+theorem uint_domain (bound n : Nat) (v : JV) :
+    uint bound v = some n ↔ v = JV.int n ∧ n < bound := by
+  cases v <;> simp [uint]
+  rename_i m
+  constructor
+  · rintro ⟨⟨h0, h1⟩, rfl⟩; simp [Int.toNat_of_nonneg h0]; omega
+  · rintro ⟨rfl, h⟩; simp; omega
+
+end Decoding
 
 end Aincrad.Content

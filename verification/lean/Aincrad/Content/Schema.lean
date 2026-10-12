@@ -219,12 +219,12 @@ structure Calibration where
 A failure is a single outcome: the production reader reports every typed fault as
 invalid JSON of that payload. -/
 
-private def members : JV → Option (List (String × JV))
+def members : JV → Option (List (String × JV))
   | .obj ms => some ms
   | _ => none
 
 /-- An object whose keys are all among `allowed`. -/
-private def closed (v : JV) (allowed : List String) : Option (List (String × JV)) := do
+def closed (v : JV) (allowed : List String) : Option (List (String × JV)) := do
   let ms ← members v
   if ms.all (fun (k, _) => allowed.contains k) then some ms else none
 
@@ -232,7 +232,7 @@ private def req (ms : List (String × JV)) (k : String) : Option JV := ms.lookup
 
 private def optional (ms : List (String × JV)) (k : String) : JV := (ms.lookup k).getD .null
 
-private def uint (bound : Nat) : JV → Option Nat
+def uint (bound : Nat) : JV → Option Nat
   | .int n => if 0 ≤ n && n < bound then some n.toNat else none
   | _ => none
 
