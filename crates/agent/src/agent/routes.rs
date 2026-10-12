@@ -226,7 +226,7 @@ pub(super) fn information_supply(view: &Deliberation, content: &Content) -> Opti
             let fact = FactRef { kind, a: u32::from(location.id.0), b: 0 };
             view.here.players.iter().filter(|player| player.player != view.me.id).filter_map(move |player| {
                 let supplier = player.player;
-                let remembered = view.beliefs.iter().any(|belief| belief.fact == fact && match &belief.source {
+                let remembered = view.beliefs.of_subject(fact.kind, fact.a).any(|belief| belief.fact == fact && match &belief.source {
                     BeliefSource::Told { source } => *source == supplier,
                     BeliefSource::Guide { author, .. } => *author == supplier,
                     _ => false,

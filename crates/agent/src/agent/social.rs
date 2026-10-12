@@ -111,7 +111,7 @@ pub(super) fn bundle_value_for(view: &AgentView<'_>, content: &Content, bundle: 
 }
 
 pub(super) fn name_standing(view:&AgentView<'_>,content:&Content,person:PlayerId)->i32 {
-    let name=a2_model::renown::name(content,person,view.beliefs.iter());
+    let name=a2_model::renown::held(content,person,&view.beliefs);
     score_input(mul_div(i64::from(name.standing),i64::from(content.renown.proposal_weight),1000))
 }
 
@@ -1100,7 +1100,7 @@ mod tests {
         let mut actor = view();
         actor.time.day = 2;
         actor.time.minute_of_day = 460;
-        actor.me.policy = policy(&subjective(&actor,&mut content), &content);
+        actor.me.policy = { let seen = subjective(&actor,&mut content); policy(&Deliberation::new(&seen, &content), &content) };
         let original_policy = actor.me.policy.clone();
         actor.mind = review(&actor, &content);
         let started = actor.mind.intention.as_ref().unwrap().started;

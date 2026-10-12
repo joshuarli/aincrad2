@@ -13,7 +13,7 @@ pub(super) fn bribe_value(view:&AgentView<'_>,content:&Content,amount:u32,purpos
         if *value<0||view.beliefs.of(fact).is_some_and(|held|held.value==*value) {return -i32::from(content.tuning.proposal_threshold);}
     }
     let victim=match purpose {BribePurpose::Silence {fact}|BribePurpose::FalseWitness {fact,..}=>Some(PlayerId(fact.a)),_=>None};
-    let regard=victim.map_or(0,|person|a2_model::renown::name(content,person,view.beliefs.iter()).standing.max(0));
+    let regard=victim.map_or(0,|person|a2_model::renown::held(content,person,&view.beliefs).standing.max(0));
     let price=i32::from(content.crime.bribe_price)+regard;
     if i64::from(amount)<i64::from(price) {return -i32::from(content.tuning.proposal_threshold);}
     trait_value(view,content,TraitName::Greed)+score_input(i64::from(amount)-i64::from(price))

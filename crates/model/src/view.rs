@@ -193,6 +193,23 @@ impl Beliefs<'_> {
         }).map(|index| self.get(index).expect("belief index is in bounds"))
     }
 
+    /// The facts of one kind about one subject (first argument `a`). Native facts of one
+    /// subject are contiguous in key order, so only they are projected; owned
+    /// observations are filtered in their supplied order, duplicates included.
+    pub fn of_subject(&self, kind: FactKindId, a: u32) -> impl DoubleEndedIterator<Item = BeliefStatus> + '_ {
+        let (start, end) = match self.source {
+            BeliefProjection::Owned(beliefs) => (0, beliefs.len()),
+            BeliefProjection::Borrowed { beliefs, .. } => (
+                beliefs.partition_point(|held| (held.key.kind, held.key.a) < (kind, a)),
+                beliefs.partition_point(|held| (held.key.kind, held.key.a) <= (kind, a)),
+            ),
+        };
+        (start..end).filter(move |&index| match self.source {
+            BeliefProjection::Owned(beliefs) => beliefs[index].fact.kind == kind && beliefs[index].fact.a == a,
+            BeliefProjection::Borrowed { .. } => true,
+        }).map(|index| self.get(index).expect("belief index is in bounds"))
+    }
+
     #[inline]
     pub fn get(&self, index: usize) -> Option<BeliefStatus> {
         match self.source {

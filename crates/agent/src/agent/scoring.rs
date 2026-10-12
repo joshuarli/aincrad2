@@ -334,8 +334,8 @@ mod tests {
         timid.mind.traits[0].value = Permille::ZERO;
         let mut bold = timid.clone();
         bold.mind.traits[0].value = Permille::ONE;
-        let timid_policy = policy(&subjective(&timid,&mut content), &content);
-        let bold_policy = policy(&subjective(&bold,&mut content), &content);
+        let timid_policy = { let seen = subjective(&timid,&mut content); policy(&Deliberation::new(&seen, &content), &content) };
+        let bold_policy = { let seen = subjective(&bold,&mut content); policy(&Deliberation::new(&seen, &content), &content) };
         assert!(timid_policy.retreat_below > bold_policy.retreat_below);
         assert!(timid_policy.potion_below > bold_policy.potion_below);
         assert!(decide(&timid, &content).acts.iter().any(|a| matches!(a, Act::SetPolicy { policy } if *policy == timid_policy)));

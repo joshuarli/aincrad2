@@ -135,7 +135,12 @@ fn plain_bed(view: &AgentView<'_>, content: &Content) -> u32 {
 }
 /// What this person's purse allows them. Someone with a home keeps the whole of the
 /// week's rent to come back, and whatever they are behind with: it falls due at once.
-pub(in crate::agent) fn means(view: &AgentView<'_>, content: &Content) -> Means {
+pub(in crate::agent) fn means(view: &Deliberation, content: &Content) -> Means {
+    // The purse, the place and the pack are fixed for one deliberation, so one answer serves it.
+    view.same_pack(content);
+    *view.means.get_or_init(|| reckon_means(view, content))
+}
+fn reckon_means(view: &AgentView<'_>, content: &Content) -> Means {
     let day = &content.leisure.day;
     let (board, bed) = (plain_meal(view, content) * u32::from(day.meals_a_day), plain_bed(view, content));
     let roof = view.me.home.as_ref().map_or(bed * u32::from(day.keep_days), |home| home.share.saturating_add(home.owed));
@@ -233,13 +238,13 @@ pub(super) fn cost(view: &AgentView<'_>, act: &Act) -> u64 {
 
 /// Optional purchases share what remains after bed, meals and already queued charges.
 /// A proposed sale is not cash until the resolver has accepted it.
-pub(in crate::agent) fn discretionary_col(view:&AgentView<'_>,content:&Content,acts:&[Act])->u32 {
+pub(in crate::agent) fn discretionary_col(view:&Deliberation,content:&Content,acts:&[Act])->u32 {
     u32::try_from(u64::from(means(view,content).spare()).saturating_sub(acts.iter().map(|act|cost(view,act)).sum())).expect("remaining discretionary col fits")
 }
 
 /// Book and material investments keep the configured bed and board reserve, including
 /// cash pledged by this turn. Later ordinary fees cannot consume that reserve.
-fn investment_keep<'a>(view:&AgentView<'_>,content:&Content,acts:impl Iterator<Item=&'a Act>)->u64 {
+fn investment_keep<'a>(view:&Deliberation,content:&Content,acts:impl Iterator<Item=&'a Act>)->u64 {
     let (mut invests,mut collateral)=(false,0u64);
     for act in acts {
         let pledged=super::actions::outgoing_goods(act).into_iter().filter_map(|good|match good {a2_protocol::Good::Col {amount}=>Some(u64::from(*amount)),_=>None}).sum::<u64>();
@@ -493,14 +498,14 @@ mod tests {
         let mut actor = view();
         actor.me.col = 100;
         actor.here.vendors = vec![VendorStatus { vendor: VendorId(0), stock: vec![VendorStock { kind: bread, buy_price: 4, sell_price: 1 }], buyback: Vec::new(), services: Vec::new() }];
-        let purse = means(&subjective(&actor, &mut content), &content);
+        let purse = { let seen = subjective(&actor, &mut content); means(&Deliberation::new(&seen, &content), &content) };
         assert_eq!((purse.board, purse.bed, purse.keep, purse.spare(), purse.hard_up()), (8, 10, 54, 46, false));
         actor.me.col = 53;
-        let purse = means(&subjective(&actor, &mut content), &content);
+        let purse = { let seen = subjective(&actor, &mut content); means(&Deliberation::new(&seen, &content), &content) };
         assert_eq!((purse.spare(), purse.hard_up()), (0, true));
         // A home's rent is the bed, by the night; the week to come is kept back whole, with anything owed.
         actor.me.home = Some(HomeStatus { dwelling: DwellingId(0), housemates: Vec::new(), paid_through_day: 6, share: 30, missed: 1, owed: 30, nights_away: 0, comfort: 1, furnishings: Vec::new(), store: Vec::new(), places: 4, places_used: 0 });
-        let purse = means(&subjective(&actor, &mut content), &content);
+        let purse = { let seen = subjective(&actor, &mut content); means(&Deliberation::new(&seen, &content), &content) };
         assert_eq!((purse.bed, purse.keep), (5, 8 * 3 + 30 + 30));
     }
 
@@ -553,10 +558,10 @@ mod tests {
         scene.observers[0].me.col=10_000;
         let observed=scene.observation(PlayerId(0));
         let view=crate::view::AgentView::from_observation(&observed);
-        let before=discretionary_col(&view,&scene.content,&[]);
+        let before=discretionary_col(&Deliberation::new(&view,&scene.content),&scene.content,&[]);
         assert!(before>=100,"the member has genuine surplus after personal reserves");
         let donation=Act::GivePurse {amount:100};
-        assert_eq!(discretionary_col(&view,&scene.content,&[donation]),before-100,
+        assert_eq!(discretionary_col(&Deliberation::new(&view,&scene.content),&scene.content,&[donation]),before-100,
             "later purchases cannot spend money this turn already gives to the guild");
     }
 
@@ -570,7 +575,7 @@ mod tests {
         actor.pack.used = 6;
         let observed = scene.observation(PlayerId(0));
         let view = crate::view::AgentView::from_observation(&observed);
-        assert!(!crate::agent::actions::routine_purchase_available(&view, &scene.content, &Act::Buy { vendor: VendorId(0), item: ItemKindId(2), qty: 1 }, &[]), "a missing remedy cannot begin a stack in a full pack");
+        assert!(!crate::agent::actions::routine_purchase_available(&Deliberation::new(&view, &scene.content), &scene.content, &Act::Buy { vendor: VendorId(0), item: ItemKindId(2), qty: 1 }, &[]), "a missing remedy cannot begin a stack in a full pack");
     }
 
     #[test]

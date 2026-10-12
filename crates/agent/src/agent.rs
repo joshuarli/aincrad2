@@ -130,12 +130,14 @@ pub struct Deliberation<'a, 'v> {
     hunting_zone: [OnceCell<Option<LocationId>>; 2],
     /// By whether the town must hold tavern sessions.
     safe_town: [OnceCell<Option<LocationId>>; 2],
+    /// What the purse allows, asked by most of daily life.
+    means: OnceCell<life::Means>,
 }
 
 impl<'a, 'v> Deliberation<'a, 'v> {
     pub(crate) fn new(observation: &'a AgentView<'v>, content: &'a Content) -> Self {
         Deliberation { observation, diagnostics: None, binding_refusal:std::cell::Cell::new(None), diagnostic_boss:OnceCell::new(), content, routes: OnceCell::new(), known: OnceCell::new(), dangers: OnceCell::new(), risks: OnceCell::new(),
-            frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()], safe_town: [OnceCell::new(), OnceCell::new()] }
+            frontier: OnceCell::new(), training_zone: OnceCell::new(), hunting_zone: [OnceCell::new(), OnceCell::new()], safe_town: [OnceCell::new(), OnceCell::new()], means: OnceCell::new() }
     }
     pub fn counted(observation: &'a AgentView<'v>,content:&'a Content,diagnostics:Option<&'a crate::instrumentation::DecisionTallies>)->Self {let mut view=Self::new(observation,content);view.diagnostics=diagnostics;view}
     #[inline]
@@ -161,7 +163,7 @@ impl<'v> std::ops::Deref for Deliberation<'_, 'v> {
 }
 
 fn assumptions_valid(view: &AgentView<'_>, intention: &IntentionStatus) -> bool {
-    intention.assumptions.iter().all(|a| view.beliefs.iter().any(|b| b.fact == a.fact && b.value == a.value && b.confidence >= a.confidence_min))
+    intention.assumptions.iter().all(|a| view.beliefs.of_subject(a.fact.kind, a.fact.a).any(|b| b.fact == a.fact && b.value == a.value && b.confidence >= a.confidence_min))
 }
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Serialize, Deserialize)]

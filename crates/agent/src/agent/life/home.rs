@@ -32,7 +32,7 @@ const fn craft_of(feature:DwellingFeature)->Option<SkillName> {
 /// bunk would leave them nothing to eat on, a room of the inn when their purse covers
 /// the pack's count of nights in one, a bunk otherwise. Away from any inn they keep the
 /// choice they had.
-pub(in crate::agent) fn lodging(view:&AgentView<'_>,content:&Content)->Lodging {
+pub(in crate::agent) fn lodging(view:&Deliberation,content:&Content)->Lodging {
     let beds=&view.here.life.housing.beds;
     let fee=|bed:Lodging|beds.iter().find(|quote|quote.bed==bed).map(|quote|quote.fee);
     let (Some(bunk),Some(room))=(fee(Lodging::Bunk),fee(Lodging::Room)) else {return view.me.policy.lodging;};
@@ -107,7 +107,7 @@ fn night_in(view:&AgentView<'_>,content:&Content,comfort:u8)->u8 {
 }
 /// How a night in the bed the person would lie down in tonight, away from any home,
 /// would leave them, on the same scale; a night out of doors is worse than any bed.
-fn night_now(view:&AgentView<'_>,content:&Content)->Option<u8> {
+fn night_now(view: &Deliberation,content:&Content)->Option<u8> {
     let bed=content.household.bed(lodging(view,content))?;
     if bed.leaves.is_some() {None} else {Some(night_in(view,content,bed.comfort))}
 }
