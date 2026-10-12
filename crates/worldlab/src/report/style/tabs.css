@@ -140,7 +140,8 @@ section :is(h3, h4) { margin: var(--s4) 0 var(--s2); font: 600 var(--t-body) / 1
 .tl-col { fill: none; stroke: var(--col); stroke-width: 1.5; stroke-linejoin: round; }
 .tl-col-end { fill: var(--col); stroke: var(--tl-surface); stroke-width: 1.5; }
 /* The front page's strip is ruled between its lanes. */
-.timeline.compact .tl-lane { padding-top: var(--s1); border-top: 1px solid var(--rule); }
+.timeline.compact { gap: 0; }
+.timeline.compact .tl-lane { padding-block: var(--s1); border-top: 1px solid var(--rule); }
 .timeline.compact .tl-axis { border-top: 0; }
 .tl-rule { fill: none; stroke: var(--rule); }
 .tl-guide { fill: none; stroke: var(--rule); stroke-dasharray: 2 3; }

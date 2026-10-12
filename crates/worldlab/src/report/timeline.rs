@@ -201,7 +201,8 @@ impl Ctx<'_> {
         };
 
         // Kept fights and the notable works, each a mark where it happened.
-        let rows=3;let pitch=9;let height=i64::try_from(rows).expect("rows fit")*pitch+1;
+        // The front page's strip keeps the finds on two short rows.
+        let rows=if compact {2} else {3};let pitch=if compact {8} else {9};let height=i64::try_from(rows).expect("rows fit")*pitch+1;
         let row_y=|seen:&mut HashMap<u32,usize>,day:u32|{let count=seen.entry(day).or_default();let y=height/2+stacked(*count,rows)*pitch;*count+=1;y};
         let kept:Vec<_>=world.fights.iter().filter(|fight|within(fight.time)&&self.fight_budget().granted.contains(&fight.id)).collect();
         // Of all the fights fought in the stretch: the ones before it are the previous floor's.
@@ -230,7 +231,7 @@ impl Ctx<'_> {
     /// The col the purses held at each day the run kept, as one line on the strip's own days, with a rule at each round figure
     /// from nothing up to the most the purses held.
     fn col_lane(&self,scale:&Scale)->Value {
-        const HEIGHT:i64=64;const PAD:i64=6;
+        const HEIGHT:i64=52;const PAD:i64=6;
         let held:Vec<(u32,u64)>=self.economy_moments().iter().map(|moment|(moment.minute,moment.economy.held)).collect();
         let most=held.iter().map(|(_,col)|*col).max().unwrap_or(0).max(1);
         // The smallest round step (1, 2 or 5 of a power of ten) that puts no more than four rules above nothing within the most held.
