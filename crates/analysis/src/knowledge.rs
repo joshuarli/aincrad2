@@ -91,47 +91,64 @@ fn followed_untracked(content:&Content)->Vec<a2_base::ids::FactKindId> {
 /// How every fact of note travelled, in the order of their keys: every fact the pack
 /// tracks that anyone ever learned, and the followed kinds it does not track that anyone holds.
 pub fn travels(world:&World,content:&Content)->Vec<Travel> {
-    let mut found=BTreeMap::<FactKey,Travel>::new();
-    let fresh=|key:FactKey,tracked:bool|Travel {key,tracked,hearings:Vec::new(),tellings:0,sales:Vec::new(),misheard:Vec::new(),costs:Vec::new(),holders:0};
+    // The facts are looked up by key for every record of a long run, so they sit in a hash index over a list and are put in key order at the end.
+    let mut slots=hashbrown::HashMap::<(u32,u32,u32),usize>::new();
+    let mut found=Vec::<Travel>::new();
+    let slot_of=|key:FactKey|(u32::from(key.kind.0),key.a,key.b);
+    let travel_of=|found:&'_ mut Vec<Travel>,slots:&mut hashbrown::HashMap<(u32,u32,u32),usize>,key:FactKey,tracked:bool|->usize {
+        *slots.entry(slot_of(key)).or_insert_with(||{
+            found.push(Travel {key,tracked,hearings:Vec::new(),tellings:0,sales:Vec::new(),misheard:Vec::new(),costs:Vec::new(),holders:0});
+            found.len()-1
+        })
+    };
     // What each person last took a fact for from someone's telling, to see who found otherwise.
-    let mut told=BTreeMap::<(FactKey,PlayerId),(PlayerId,SimTime,i32)>::new();
-    let mut heard=BTreeSet::<(FactKey,PlayerId)>::new();
+    let mut told=hashbrown::HashMap::<(u32,u32,u32,u32),(PlayerId,SimTime,i32)>::new();
+    let mut heard=hashbrown::HashSet::<(u32,u32,u32,u32)>::new();
     for record in &world.propagation {
-        let travel=found.entry(record.key()).or_insert_with(||fresh(record.key(),true));
+        let key=record.key();
+        let (kind,a,b)=slot_of(key);
+        let by_person=(kind,a,b,record.learner.0);
+        let at=travel_of(&mut found,&mut slots,key,true);
+        let travel=&mut found[at];
         let from=match record.source() {Source::Told(by)=>Some(by),_=>None};
         if from.is_some() {travel.tellings+=1;}
-        if heard.insert((record.key(),record.learner)) {
+        if heard.insert(by_person) {
             travel.hearings.push(Hearing {registry:match record.source() {Source::Registry(location)=>Some(location),_=>None},time:record.time,learner:record.learner,value:record.value,from,read:matches!(record.source(),Source::Book(_)),hops:record.hops,sold:None});
         }
-        match (from,told.get(&(record.key(),record.learner))) {
-            (Some(by),_)=>{told.insert((record.key(),record.learner),(by,record.time,record.value));},
+        match (from,told.get(&by_person)) {
+            (Some(by),_)=>{told.insert(by_person,(by,record.time,record.value));},
             (None,Some(&(by,at,value))) if record.source()==Source::Observed&&value!=record.value=>{
                 travel.misheard.push(Misheard {learner:record.learner,from:by,heard:at,value,found:record.time,actual:record.value});
-                told.remove(&(record.key(),record.learner));
+                told.remove(&by_person);
             },
             _=>{},
         }
     }
     let untracked=followed_untracked(content);
     for player in &world.players {
-        for belief in held(world,player.id) {
+        // What is so now is not needed here, and finding it for every belief of every person is the dearer half of reading them.
+        for belief in &player.beliefs {
             if untracked.contains(&belief.key.kind) {
-                found.entry(belief.key).or_insert_with(||fresh(belief.key,false)).hearings.push(Hearing {registry:None,time:belief.learned,learner:player.id,value:belief.value,from:belief.told_by,read:belief.read,hops:belief.hops,sold:None});
+                let (from,read)=(match belief.source {Source::Told(by)=>Some(by),_=>None},matches!(belief.source,Source::Book(_)));
+                let at=travel_of(&mut found,&mut slots,belief.key,false);
+                found[at].hearings.push(Hearing {registry:None,time:belief.learned,learner:player.id,value:belief.value,from,read,hops:belief.hops,sold:None});
             }
-            if let Some(travel)=found.get_mut(&belief.key) {travel.holders+=1;}
+            if let Some(at)=slots.get(&slot_of(belief.key)) {found[*at].holders+=1;}
         }
     }
     if let Some(sold)=content.runtime.chronicle(ChronicleName::FactSold) {
         for event in world.chronicle.iter().filter(|event|event.kind==sold&&event.actors.len()>=2) {
-            let Some(travel)=sold_fact(event).and_then(|key|found.get_mut(&key)) else {continue;};
+            let Some(at)=sold_fact(event).and_then(|key|slots.get(&slot_of(key)).copied()) else {continue;};
+            let travel=&mut found[at];
             let (seller,buyer,col)=(event.actors[0],event.actors[1],u32::try_from(event.value.max(0)).expect("a price fits"));
             travel.sales.push((event.id,seller,buyer,col));
             // The sale is how the buyer first heard it, where that is so.
             if let Some(hearing)=travel.hearings.iter_mut().find(|hearing|hearing.learner==buyer&&hearing.from==Some(seller)&&hearing.sold.is_none()) {hearing.sold=Some((col,event.id));}
         }
     }
-    for cost in costs(world,content) {if let Some(travel)=found.get_mut(&cost.key) {travel.costs.push(cost);}}
-    let mut travels:Vec<Travel>=found.into_values().collect();
+    for cost in costs(world,content) {if let Some(at)=slots.get(&slot_of(cost.key)) {found[*at].costs.push(cost);}}
+    let mut travels=found;
+    travels.sort_by_key(|travel|travel.key);
     for travel in &mut travels {travel.hearings.sort_by_key(|hearing|(hearing.time,hearing.learner));}
     travels
 }

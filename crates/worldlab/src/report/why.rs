@@ -253,7 +253,7 @@ impl<'a> Ctx<'a> {
     /// The digests of this run's events.
     pub(super) fn motive(&self)->a2_analysis::motive::Motive<'a,'_> {
         let saved=self.saved;
-        a2_analysis::motive::Motive::new(&saved.world,&self.decisions,self.ties(),self.notability(),self.cause_index.get_or_init(||a2_analysis::motive::CauseIndex::new(&saved.world)))
+        a2_analysis::motive::Motive::new(&saved.world,&self.decisions,self.ties(),self.notability(),self.cause_index.get_or_init(||self.cause_parts.map_or_else(||a2_analysis::motive::CauseIndex::new(&saved.world),|parts|a2_analysis::motive::CauseIndex::over(&saved.world,parts))))
     }
     /// The sentences of a digest, each with where it came from.
     fn digest_said(&self,digest:&a2_analysis::motive::Digest)->Vec<Value> {

@@ -269,7 +269,7 @@ pub fn death_story<'a>(world:&World,content:&Content,decisions:&'a Decisions,pla
     let ran_out=before.iter().rev().take_while(|event|event.time>=since).filter(own).filter(|event|name(event)==Some(ChronicleName::RemedyRanOut))
         .filter_map(|event|u16::try_from(event.value).ok().map(|kind|(ItemKindId(kind),event.id))).collect::<Vec<_>>().into_iter().rev().collect();
     // Who was with them: whoever the fight names, or whoever shares the events of that minute in that place.
-    let minute:Vec<&ChronicleEvent>=world.chronicle.iter().skip_while(|event|event.time<at).take_while(|event|event.time==at).filter(|event|event.location==place).collect();
+    let minute:Vec<&ChronicleEvent>=world.chronicle[world.chronicle.partition_point(|event|event.time<at)..].iter().take_while(|event|event.time==at).filter(|event|event.location==place).collect();
     let mut company:Vec<PlayerId>=match fight.and_then(|id|world.fights.iter().find(|fight|fight.id==id)) {
         Some(fight)=>fight.players.clone(),
         None=>minute.iter().filter(|event|event.actors.contains(&player)&&matches!(name(event),Some(ChronicleName::Hunt|ChronicleName::PartyHunt|ChronicleName::Travel|ChronicleName::TravelArrived|ChronicleName::Explore|ChronicleName::BossAttempt|ChronicleName::Retreated))).flat_map(|event|event.actors.iter().copied()).collect(),

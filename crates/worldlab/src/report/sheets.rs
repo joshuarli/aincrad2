@@ -388,6 +388,8 @@ pub(super) struct Ctx<'a> {
     pub(super) decisions:a2_analysis::why::Decisions,
     /// The cause relation of the chronicle both ways, for the digests of why sheets.
     pub(super) cause_index:OnceCell<a2_analysis::motive::CauseIndex<'a>>,
+    /// The cause relation of this moment's chronicle where the caller has already read it for another use.
+    pub(super) cause_parts:Option<&'a a2_analysis::motive::CauseIndexParts>,
     /// Whether the digest of an event says anything, for the rows that link to it.
     pub(super) speaks:RefCell<HashMap<EventId,bool>>,
     /// Whether the why of an event is a sheet of its own, by event.
@@ -405,7 +407,7 @@ pub(super) struct Ctx<'a> {
 }
 impl<'a> Ctx<'a> {
     pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,outings:a2_analysis::outings::Outings::new(&saved.world,&saved.content),decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),cause_index:OnceCell::new(),speaks:RefCell::default(),why_sheets:RefCell::default(),notable:OnceCell::new(),tie_teller:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),fact_budget:OnceCell::new(),fight_budget:OnceCell::new(),band_budget:OnceCell::new(),expedition_budget:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default(),run:OnceCell::new()}
+        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,outings:a2_analysis::outings::Outings::new(&saved.world,&saved.content),decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),cause_index:OnceCell::new(),cause_parts:None,speaks:RefCell::default(),why_sheets:RefCell::default(),notable:OnceCell::new(),tie_teller:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),fact_budget:OnceCell::new(),fight_budget:OnceCell::new(),band_budget:OnceCell::new(),expedition_budget:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default(),run:OnceCell::new()}
     }
     /// The same history told from the run's stories as already grouped.
     pub(super) fn run_told(self,told:Arc<super::told::Told>)->Self {let _=self.run.set(told);self}
@@ -435,6 +437,7 @@ impl<'a> Ctx<'a> {
     /// The same history as a page made of `assets`.
     pub(super) fn made_of(mut self,assets:&'a super::Assets)->Self {self.assets=assets;self.link_metadata.get_mut().clear();self}
     pub(super) fn with_field_progression(mut self,progression:Arc<Vec<super::board::FieldMoment>>,index:usize)->Self {self.field_progression=progression;self.progression_index=index;self}
+    pub(super) fn with_cause_parts(mut self,parts:&'a a2_analysis::motive::CauseIndexParts)->Self {self.cause_parts=Some(parts);self}
     pub(super) fn with_economy_snapshots(mut self,snapshots:Arc<super::economy::DailyEconomies>)->Self {self.economy_snapshots=snapshots;self}
     /// The same history telling the stretch that began at `since`.
     pub(super) fn telling_since(mut self,since:Option<a2_base::SimTime>)->Self {self.since=since;self}

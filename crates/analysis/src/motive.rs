@@ -16,13 +16,13 @@
 //! `Recorded` when the event or the chronicle holds it, `WorkedOut` when it was read
 //! from a replayed decision or from the state a run ended in, which is not
 //! necessarily the state the event saw.
-use std::collections::BTreeSet;
+use std::{collections::BTreeSet,sync::Arc};
 use a2_base::ids::{CommitmentId,ConsiderationId,EventId,MethodId,PlayerId,TraitId};
 use a2_content::{ChronicleDomain,Content,FactType,TraitFamily,runtime::ChronicleName,telling::Frame};
 use a2_protocol::{Reason,ReasonRef};
 use a2_sim::World;
 use a2_sim::state::{BreakReason,ChronicleEvent,FactKey,OStatus};
-use crate::history::{self,Causes};
+use crate::history::{self,CauseShape,Causes};
 use crate::notability::Reckoning;
 use crate::told::{Entity,Told};
 use crate::ties::{Bond,Ties};
@@ -119,6 +119,10 @@ pub const WEIGHED:[ChronicleName;5]=[ChronicleName::GoalAdopted,ChronicleName::G
 /// The cause relation of a chronicle read both ways, built once for a run.
 pub struct CauseIndex<'a> {
     causes:Causes<'a>,
+    tables:Arc<CauseTables>,
+}
+/// What reading a whole chronicle for the cause index leaves that borrows nothing.
+struct CauseTables {
     /// For each person, the positions of the events they are the first actor of, ascending.
     led:Vec<Vec<u32>>,
     /// (cause position, effect position), ascending: the cause relation read forwards.
@@ -127,27 +131,40 @@ pub struct CauseIndex<'a> {
     /// usually counts for, which a reason must rise above to be worth telling as what set one person apart.
     spread:Vec<Vec<i32>>,
 }
-/// A temperament reason is told as a person's own only from this share of the run's weights of it upward, in tenths: the top tenth.
-const STANDS_OUT_FROM_TENTH:usize=9;
-impl<'a> CauseIndex<'a> {
-    pub fn new(world:&'a World)->Self {
+/// A world's cause index with nothing borrowed, so that every reader of one frozen world can make its own `CauseIndex` over it
+/// without reading the whole chronicle again.
+#[derive(Clone)]
+pub struct CauseIndexParts {shape:Arc<CauseShape>,tables:Arc<CauseTables>}
+impl CauseIndexParts {
+    pub fn of(world:&World)->Self {
         let causes=Causes::new(world);
         let mut effects=Vec::new();
         let mut led:Vec<Vec<u32>>=vec![Vec::new();world.players.len()];
         let mut spread:Vec<Vec<i32>>=vec![Vec::new();world.content.considerations.len()];
+        let mut direct=Vec::new();
         for (position,event) in world.chronicle.iter().enumerate() {
             for reason in &event.reasons {
                 if let ReasonRef::Consideration {id,..}=&reason.reference&&reads_a_trait(&world.content,*id)&&reason.weight>0 {spread[id.index()].push(reason.weight);}
             }
             if let Some(slot)=event.actors.first().and_then(|first|led.get_mut(first.index())) {slot.push(u32::try_from(position).expect("chronicle fits"));}
-            for cause in causes.direct(event) {
-                if let Some(at)=causes.position_of(cause) {effects.push((u32::try_from(at).expect("chronicle fits"),u32::try_from(position).expect("chronicle fits")));}
+            causes.direct_slots(event,&mut direct);
+            for &cause in &direct {
+                // A cause is where its own ID is recorded, which is its slot in an ordered chronicle.
+                let at=if causes.in_order() {Some(cause)} else {causes.position_of(world.chronicle[cause].id)};
+                if let Some(at)=at {effects.push((u32::try_from(at).expect("chronicle fits"),u32::try_from(position).expect("chronicle fits")));}
             }
         }
         effects.sort_unstable();effects.dedup();
         for weights in &mut spread {weights.sort_unstable();}
-        Self {causes,led,effects,spread}
+        Self {shape:causes.shape(),tables:Arc::new(CauseTables {led,effects,spread})}
     }
+}
+/// A temperament reason is told as a person's own only from this share of the run's weights of it upward, in tenths: the top tenth.
+const STANDS_OUT_FROM_TENTH:usize=9;
+impl<'a> CauseIndex<'a> {
+    pub fn new(world:&'a World)->Self {Self::over(world,&CauseIndexParts::of(world))}
+    /// The index of `world` from the parts read from that same world.
+    pub fn over(world:&'a World,parts:&CauseIndexParts)->Self {Self {causes:Causes::over(world,parts.shape.clone()),tables:parts.tables.clone()}}
 }
 /// Whether a consideration scores a person's temperament: what every raider or hunter of a kind shares, and no event of their own.
 fn reads_a_trait(content:&Content,consideration:ConsiderationId)->bool {content.considerations[consideration.index()].input=="trait"}
@@ -162,7 +179,7 @@ pub struct Motive<'a,'b> {
 }
 impl<'a,'b> Motive<'a,'b> {
     pub fn new(world:&'a World,decisions:&'b Decisions,ties:&'b Ties,notable:&'b Reckoning,index:&'b CauseIndex<'a>)->Self {
-        Self {world,content:&world.content,decisions,ties,notable,causes:&index.causes,led:&index.led,effects:&index.effects,spread:&index.spread}
+        Self {world,content:&world.content,decisions,ties,notable,causes:&index.causes,led:&index.tables.led,effects:&index.tables.effects,spread:&index.tables.spread}
     }
 
     /// The digest of one event.

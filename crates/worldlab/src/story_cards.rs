@@ -5,7 +5,7 @@
 //! card keeps its one line, said of the best of its matches. Reach is counted for the world tab, which tells the whole run.
 
 use std::collections::{BTreeMap, BTreeSet};
-use a2_analysis::{biography::BiographyIndex, cards::{self, Cut, Ranked, Tier}, motive::{CauseIndex, Motive, Slot}, notability::Reckoning, ties::Ties, told::Told, why::Decisions};
+use a2_analysis::{biography::BiographyIndex, cards::{self, Cut, Ranked, Tier}, motive::{CauseIndex, CauseIndexParts, Motive, Slot}, notability::Reckoning, ties::Ties, told::Told, why::Decisions};
 use a2_base::ids::EventId;
 use a2_story::{Form, Standing, StoryMatch};
 use crate::{Result, storage::SavedRun};
@@ -17,8 +17,8 @@ const LINES_OF_UNCARDED_STORIES: usize = 12;
 struct Digests<'a> { saved: &'a SavedRun, decisions: Decisions, ties: Ties, index: CauseIndex<'a>, reckoning: &'a Reckoning }
 
 impl<'a> Digests<'a> {
-    fn new(saved: &'a SavedRun, reckoning: &'a Reckoning) -> Self {
-        Self { saved, decisions: Decisions::new(saved.world.players.len(), &saved.decisions), ties: Ties::new(&saved.world, &saved.content), index: CauseIndex::new(&saved.world), reckoning }
+    fn new(saved: &'a SavedRun, reckoning: &'a Reckoning, causes: &CauseIndexParts) -> Self {
+        Self { saved, decisions: Decisions::new(saved.world.players.len(), &saved.decisions), ties: Ties::new(&saved.world, &saved.content), index: CauseIndex::over(&saved.world, causes), reckoning }
     }
     fn reasons(&self, event: EventId) -> Option<Told> {
         let digest = Motive::new(&self.saved.world, &self.decisions, &self.ties, self.reckoning, &self.index).digest(&self.saved.world.chronicle[event.index()]);
@@ -29,11 +29,11 @@ impl<'a> Digests<'a> {
 }
 
 /// The ranked cards of a run as it stands in `saved.world`, with the reasons the pages give.
-pub fn ranked(saved: &SavedRun, reckoning: &Reckoning) -> Result<Ranked> { ranked_among(saved, reckoning, &saved.recognised.matches) }
+pub fn ranked(saved: &SavedRun, reckoning: &Reckoning) -> Result<Ranked> { ranked_among(saved, reckoning, &saved.recognised.matches, &CauseIndexParts::of(&saved.world)) }
 
 /// As `ranked`, of some of the run's matches: a tab ranks the ones that completed in the stretch it tells.
-pub fn ranked_among(saved: &SavedRun, reckoning: &Reckoning, matches: &[StoryMatch]) -> Result<Ranked> {
-    let digests = Digests::new(saved, reckoning);
+pub fn ranked_among(saved: &SavedRun, reckoning: &Reckoning, matches: &[StoryMatch], causes: &CauseIndexParts) -> Result<Ranked> {
+    let digests = Digests::new(saved, reckoning, causes);
     Ok(cards::rank(&saved.story_program, &saved.world, &saved.content, reckoning, matches, &|event| digests.reasons(event))?)
 }
 

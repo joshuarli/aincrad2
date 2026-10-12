@@ -171,46 +171,92 @@ pub fn biography_with_scores(world: &World, content: &Content, player: PlayerId,
 /// not what it held then.
 pub struct Causes<'a> {
     world: &'a World,
-    positions: Vec<(EventId, usize)>,
-    carrying: hashbrown::HashMap<a2_base::ids::CommitmentId, Vec<usize>>,
+    shape: std::sync::Arc<CauseShape>,
 }
 
-impl<'a> Causes<'a> {
-    pub fn new(world: &'a World) -> Self {
-        let mut causes = Self { world, positions: Vec::with_capacity(world.chronicle.len()), carrying: Default::default() };
+/// Where each event of a chronicle sits and which events carry each commitment. It borrows nothing, so
+/// whoever reads the same chronicle again can be handed it instead of reading the chronicle once more.
+pub struct CauseShape {
+    positions: Vec<(EventId, usize)>,
+    carrying: hashbrown::HashMap<a2_base::ids::CommitmentId, Vec<usize>>,
+    /// Whether every event sits at the slot its ID names and the slots run in strictly rising (time, ID) order, as
+    /// a recorded chronicle does. Then "earlier" is "at a lower slot" and an ID is its own position.
+    in_order: bool,
+}
+impl CauseShape {
+    pub fn of(world: &World) -> Self {
+        let mut shape = Self { positions: Vec::with_capacity(world.chronicle.len()), carrying: Default::default(), in_order: false };
         for (position, event) in world.chronicle.iter().enumerate() {
-            causes.positions.push((event.id, position));
-            if let Some(commitment) = event.commitment { causes.carrying.entry(commitment).or_default().push(position); }
+            shape.positions.push((event.id, position));
+            if let Some(commitment) = event.commitment { shape.carrying.entry(commitment).or_default().push(position); }
         }
-        causes.positions.sort_unstable_by_key(|(id, position)| (*id, *position));
+        shape.positions.sort_unstable_by_key(|(id, position)| (*id, *position));
         // A repeated ID names its last record, just as replacing an index entry does.
-        causes.positions.dedup_by(|later, earlier| {
+        shape.positions.dedup_by(|later, earlier| {
             if later.0 != earlier.0 { return false; }
             earlier.1 = later.1;
             true
         });
-        causes
+        shape.in_order = world.chronicle.iter().enumerate().all(|(slot, event)| event.id.index() == slot)
+            && world.chronicle.windows(2).all(|pair| (pair[0].time, pair[0].id) < (pair[1].time, pair[1].id));
+        // In an ordered chronicle an ID is its own position, so the table that finds it would never be read.
+        if shape.in_order { shape.positions = Vec::new(); }
+        shape
     }
+}
+
+impl<'a> Causes<'a> {
+    pub fn new(world: &'a World) -> Self { Self::over(world, std::sync::Arc::new(CauseShape::of(world))) }
+
+    /// The causes of the chronicle of `world` from a shape already read from that same chronicle.
+    pub fn over(world: &'a World, shape: std::sync::Arc<CauseShape>) -> Self { Self { world, shape } }
+
+    pub fn shape(&self) -> std::sync::Arc<CauseShape> { self.shape.clone() }
+
+    /// Whether the chronicle is recorded in order, so that an event's ID is its position.
+    pub fn in_order(&self) -> bool { self.shape.in_order }
 
     pub fn position_of(&self, id: EventId) -> Option<usize> {
-        self.positions.binary_search_by_key(&id, |(known, _)| *known).ok().map(|at| self.positions[at].1)
+        if self.shape.in_order { return (id.index() < self.world.chronicle.len()).then_some(id.index()); }
+        self.shape.positions.binary_search_by_key(&id, |(known, _)| *known).ok().map(|at| self.shape.positions[at].1)
     }
 
     /// An event's direct causes, in chronicle order.
     pub fn direct(&self, event: &ChronicleEvent) -> Vec<EventId> {
+        let mut slots = Vec::new();
+        self.direct_slots(event, &mut slots);
+        slots.into_iter().map(|position| self.world.chronicle[position].id).collect()
+    }
+
+    /// The chronicle positions of an event's direct causes, in chronicle order, put into `causes` after clearing it so that
+    /// whoever asks for every event's causes can reuse the one buffer.
+    pub fn direct_slots(&self, event: &ChronicleEvent, causes: &mut Vec<usize>) {
         use a2_protocol::ReasonRef;
+        causes.clear();
+        // An event at its own slot of an ordered chronicle is preceded by exactly the lower slots, which needs no look at the events.
+        let own_slot = self.shape.in_order.then_some(event.id.index()).filter(|slot| self.world.chronicle.get(*slot).is_some_and(|known| known.id == event.id && known.time == event.time));
+        if let Some(slot) = own_slot {
+            for reason in &event.reasons {
+                match &reason.reference {
+                    ReasonRef::Event(id) => causes.extend(Some(id.index()).filter(|before| *before < slot)),
+                    ReasonRef::Commitment(id) => causes.extend(self.shape.carrying.get(id).into_iter().flatten().copied().take_while(|before| *before < slot)),
+                    _ => {}
+                }
+            }
+            causes.sort_unstable();
+            causes.dedup();
+            return;
+        }
         let earlier = |position: &usize| { let prior = &self.world.chronicle[*position]; (prior.time, prior.id) < (event.time, event.id) };
-        let mut causes = Vec::new();
         for reason in &event.reasons {
             match &reason.reference {
                 ReasonRef::Event(id) => causes.extend(self.position_of(*id).filter(earlier)),
-                ReasonRef::Commitment(id) => causes.extend(self.carrying.get(id).into_iter().flatten().copied().filter(earlier)),
+                ReasonRef::Commitment(id) => causes.extend(self.shape.carrying.get(id).into_iter().flatten().copied().filter(earlier)),
                 _ => {}
             }
         }
         causes.sort_by_key(|position| { let prior = &self.world.chronicle[*position]; (prior.time, prior.id) });
         causes.dedup();
-        causes.into_iter().map(|position| self.world.chronicle[position].id).collect()
     }
 
     /// An event and everything its causes lead back to, in chronicle order.
