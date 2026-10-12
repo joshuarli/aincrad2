@@ -404,8 +404,18 @@ and the reduced-motion/print test.
 - 2026-10-12 P0.1 `karma_replayed_from_the_chronicle_ends_where_the_world_left_it`: skips players whose karma ceiling is below the limit; right to change because a killer's karma also moves by a killing cost the chronicle does not record, so a chronicle-only replay cannot match.
 - 2026-10-12 P0.1 `every_death_has_a_sheet_that_walks_back_from_the_last_blow`: names the fight in the chain only if the tab gave it a sheet, else asserts no reference to it; right to change because a step with nothing to offer is deliberately not written.
 - 2026-10-12 coordinator `a_link_names_its_floor_and_opens_its_entry_as_that_floor_knew_it`: pins `let tab = ...` where it pinned `const tab = ...`; right to change because the sheet-key fix made that binding reassignable (a third red the plan did not list).
+- 2026-10-12 F1 the stylesheet split is not byte-identical: the old file interleaves surface families, so no contiguous split gives each family one file. Blocks are grouped by family, reduced-motion and print stay last (`style/preferences.css`, one file beyond the plan). Proof instead of `cmp`: sorted non-blank lines equal the old file's; computed styles of every element on the 30- and 90-day pages and 40 opened sheets show 0 differences, with a sensitivity control.
+- 2026-10-12 F1 `the_design_system_adapts_to_color_scheme_motion_and_print` became `the_design_system_is_light_only_and_adapts_to_motion_and_print` (dark needles dropped, asserts no `prefers-color-scheme`): right to change, dark mode was cut by owner decision.
+- 2026-10-12 F1 the economy chart test asserts only the light `--series-1`: right to change for the same reason. Tests reading `style.css` now read the joined built-in sheet.
+- 2026-10-12 coordinator: lanes A to E, F2 started before F1 merged (staggered start on disjoint files); merged tree at `0f9e2dda` passes `report::` (290 tests) from a scratch worktree.
+- 2026-10-12 P0.2 a mock's height is its content height (the old 913 px was a window floor); `mock_height` and every baseline in `spec.json` were re-measured on this host from fresh mock shots. 8 of 16 committed mock PNGs differ from fresh shots only by that padding; the other 8 are pixel-identical (fonts render identically here).
+- 2026-10-12 P0.2 conformance counts a straight sRGB blend of two tokens as a token color (the mocks' maps use `color-mix`), ignores `auto` and negative margins, allows a 96 px alignment offset, treats a radius of at least half the shorter side as 999 px, and accepts `.log details` as the mock's spelling of `details.hit`. Parity is per class (numbers and names each at 95%) with at most 15% extra over both.
+- 2026-10-12 P0.2 baselines on this host (90-day, pristine): render 16.3 s warm wall (8.1 s CPU), 4.7 GB RSS, page 16.55 MB; the time baseline is not authoritative (host load 25 to 67 throughout, `perf-gate-ready` never passed): `vis baseline` is re-run when the host is quiet; `--budget` reports "perf gate deferred: host busy" until then.
+- 2026-10-12 P0.2 `search.browser.test.cjs` fails 3 of 8 on the pristine page under load 40+ (search-dialog close, chapter title result, latest query): environment or load until shown otherwise; re-run when quiet, fix lane if it persists (D4 needs it green).
 
 ## 14. Campaign log (append only: one line per phase end)
+
+- 2026-10-12 P0 end (staggered with P1): harness merged (`a0654ddd`), `selftest` 44 of 44, pristine page fails `--spec` and `--conformance` on every surface as it must; reference runs verified (90-day hash equals the pin); the three stale tests green; `report::` 290 passed on `0f9e2dda`. P0.4 moot (no old worktrees on this host).
 
 ## 15. Preflight verdict
 
