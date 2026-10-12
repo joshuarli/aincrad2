@@ -261,7 +261,7 @@ boundary before that minute with the logged turns (a run saved inside that minut
 its next save).
 
 **What loads.** Formats are listed in [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts) (currently
-`SAVE_FORMAT` 71, `PACK_FORMAT` 73, `STORY_FORMAT` 9, `TELLING_FORMAT` 5, `NARRATION_FORMAT` 16). A
+`SAVE_FORMAT` 72, `PACK_FORMAT` 73, `STORY_FORMAT` 9, `TELLING_FORMAT` 5, `NARRATION_FORMAT` 16). A
 directory with another `RUN_FORMAT` is refused: `run format N, expected 29; use the preserved
 executable that recorded this run`. The release manifest records each pack's format, and a pack whose
 recorded format differs from the executable's is refused before any pack is decoded, naming the file
@@ -588,6 +588,16 @@ boss surprises, guild meetings, votes, orders given, standards used and pool con
 | `no-show-fitness` | duties ending as a no-show, read from truth when written off | passed: neither of the others; `hurt`: hit points at or under `emergency-hp`, or fatigue at or over `emergency-fatigue` (where the native agent puts rest before an appointment); `nerve-withdrawn`: collapsed, wandering or withdrawn. Withdrawal is tested first |
 
 `promise-broken` and `no-show-fitness` carry a per-boss row for raid sign-ups.
+
+The roster question, "do musters fail for want of numbers while people who met the level ask stayed unsigned?", is
+answered from truth at each muster that failed as `too-few-signed`. Eligible is living, at or over the boss's
+`raid_min_level`, not signed to that call (the caller counts as signed) and in no raid. All three carry a per-boss row:
+
+| Stage | Counts | Passed / refused |
+|---|---|---|
+| `roster-unsigned` | eligible unsigned people, summed over failed musters | `passed` is the sum (`attempts` equals it) |
+| `roster-unsigned-present` | the part of those standing where the caller stood at the muster | `passed` is the sum |
+| `roster-could-form` | failed musters | passed: signed eligible people plus eligible unsigned reached `raid-min-size`, so the muster could have formed; `too-few-signed`: they did not |
 
 **Combat.** `encounters.band.<difference>.group.<size>` holds `attempts`, `deaths` and `death_rate_permille`; difference is
 each participant's pre-fight level minus the monster's base level, size the initial living group; each initial participant

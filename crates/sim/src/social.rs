@@ -629,6 +629,23 @@ impl World {
         Ok(())
     }
 
+    /// For a muster that failed for want of signatures, read from truth who else met the boss's level ask:
+    /// living, not signed to this call and in no raid. `roster-unsigned` sums them, `roster-unsigned-present`
+    /// those standing where the caller stands, and `roster-could-form` passes when the unsigned alone would
+    /// have filled the missing places. Nothing reads these counts back.
+    fn note_roster(&mut self,call:&Commitment,boss:BossId) {
+        use crate::instrumentation::{Stage,Reason as Diagnostic};
+        let def=&self.content.bosses[boss.index()];let (ask,size)=(def.raid_min_level,usize::from(def.raid_min_size));
+        let signed=|who:PlayerId|who==call.created_by||call.obligations.iter().any(|o|o.who==who);
+        let meets=|p:&Player|p.is_alive()&&u16::from(p.body.level)>=ask;
+        let signed_eligible=self.players.iter().filter(|p|signed(p.id)&&meets(p)).count();
+        let caller_at=self.players[call.created_by.index()].body.location;
+        let open:Vec<&Player>=self.players.iter().filter(|p|meets(p)&&!signed(p.id)&&p.raid.is_none()).collect();
+        self.tallies.note_amount(Stage::RosterUnsigned,Some(boss),Ok(()),open.len() as u64);
+        self.tallies.note_amount(Stage::RosterUnsignedPresent,Some(boss),Ok(()),open.iter().filter(|p|p.body.location==caller_at).count() as u64);
+        self.tallies.note(Stage::RosterCouldForm,Some(boss),if signed_eligible+open.len()>=size {Ok(())}else{Err(Diagnostic::TooFewSigned)});
+    }
+
     pub(crate) fn terminal_obligation(&mut self,id:CommitmentId,index:usize,status:OStatus) {
         if self.standing.commitments[id.index()].obligations[index].status!=OStatus::Pending {return;}
         assert!(status!=OStatus::Pending);
@@ -1208,7 +1225,10 @@ impl World {
         }
         present.sort();present.dedup();
         if present.len()<usize::from(self.content.bosses[boss.index()].raid_min_size) {
-            self.tallies.note(Stage::BossMuster,Some(boss),Err(if c.obligations.len()<usize::from(self.content.bosses[boss.index()].raid_min_size) {Diagnostic::TooFewSigned}else{Diagnostic::TooFewPresent}));return;
+            let too_few_signed=c.obligations.len()<usize::from(self.content.bosses[boss.index()].raid_min_size);
+            self.tallies.note(Stage::BossMuster,Some(boss),Err(if too_few_signed {Diagnostic::TooFewSigned}else{Diagnostic::TooFewPresent}));
+            if too_few_signed {self.note_roster(&c,boss);}
+            return;
         }
         self.tallies.note(Stage::BossMuster,Some(boss),Ok(()));
         let leader=if present.contains(&c.created_by){c.created_by}else{self.respected_leader(&present)};
@@ -2703,6 +2723,22 @@ mod tests {
             else if case==1 {assert_eq!(counts.refused(R::TooFewPresent),1);assert_eq!(w.tallies.boss(BossId(0),Stage::BossArrival).refused(R::Late),2);}
             else {assert_eq!(counts.passed,1);assert_ne!(w.raids[0].leader,PlayerId(0));assert_eq!(w.tallies.boss(BossId(0),Stage::BossCallerPresent).refused(R::CallerAbsent),1);}
             w.open_commitment(CommitmentId(0));w.deadline(CommitmentId(0));assert_eq!(w.tallies.boss(BossId(0),Stage::BossMuster),counts);
+        }
+    }
+    #[test]
+    fn a_muster_short_of_signatures_counts_who_met_the_ask_and_stayed_unsigned() {
+        use crate::instrumentation::{Stage,Reason as R};
+        // The caller and two others meet the ask, one of them in the caller's town; everyone else falls short of it.
+        for (size,forms) in [(3,true),(4,false)] {
+            let mut w=fixture();{let c=std::sync::Arc::make_mut(&mut w.content);c.bosses[0].raid_min_level=5;c.bosses[0].raid_min_size=size;}
+            for p in w.players.iter_mut() {p.body.level=1;p.body.location=LocationId(0);}
+            for who in [0,1,2] {w.players[who].body.level=5;}
+            w.players[2].body.location=LocationId(1);
+            w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();
+            w.time=SimTime(100);w.open_commitment(CommitmentId(0));
+            assert_eq!(w.tallies.boss(BossId(0),Stage::BossMuster).refused(R::TooFewSigned),1);
+            assert_eq!(w.tallies.boss(BossId(0),Stage::RosterUnsigned).passed,2);assert_eq!(w.tallies.boss(BossId(0),Stage::RosterUnsignedPresent).passed,1);
+            let could=w.tallies.boss(BossId(0),Stage::RosterCouldForm);assert_eq!((could.attempts,could.passed),(1,u64::from(forms)));
         }
     }
     #[test]
