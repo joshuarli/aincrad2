@@ -20,8 +20,6 @@ pub(super) const TOLD:usize=a2_base::calibration::highlights::MAX_TIES_TOLD;
 const DRAWN:usize=12;
 /// How many of the people who mattered a sheet's closest section tells in a row each.
 const TOLD_ROWS:usize=3;
-/// How many things that passed a row tells of one tie.
-pub(super) const PASSED:usize=3;
 /// How many of each sort of group a tab lists.
 const LISTED:usize=6;
 /// How many people each list of a household's sheet names before it says how many more there are.

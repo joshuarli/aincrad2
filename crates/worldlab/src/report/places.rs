@@ -335,5 +335,3 @@ fn first_sentences(text:&str,count:usize)->String {
     text.to_owned()
 }
 
-/// What the guide's chapter list calls the section.
-pub(super) const TITLE:&str="Floors";

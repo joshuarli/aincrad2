@@ -512,7 +512,7 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     let opened=work_event(&mut saved,"chest-opened",vec![PlayerId(2)],3000,i32::from(chest.id.0),chest.location);
     saved.world.chests[chest.id.index()].opened_by=Some(PlayerId(2));
     // Thirty practice bouts among six people are nobody's news.
-    let bouts:Vec<EventId>=(0..30).map(|bout|work_event(&mut saved,"spar",vec![PlayerId(bout%6),PlayerId((bout+1)%6)],3100+bout,1,start)).collect();
+    for bout in 0..30 {work_event(&mut saved,"spar",vec![PlayerId(bout%6),PlayerId((bout+1)%6)],3100+bout,1,start);}
     let ctx=context(&saved);
     let listed=works::section(&ctx,works::Shelf::Events,|_|true,|_|true,"events");
     let finder=ctx.mention(Ref::Player(PlayerId(2)));
@@ -520,9 +520,6 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     assert_eq!(listed.matches("class=\"chip work\"").count(),1,"one work is notable: {listed}");
     assert!(listed.contains(&format!("data-ref=\"w{}\" data-kind=\"work\" data-field=\"finds\"",opened.0))&&!listed.contains("practice bout"));
     assert!(works::section(&ctx,works::Shelf::Events,|time|time.0<3000,|_|true,"events").is_empty(),"a stretch with nothing notable has no section");
-    // The chip follows the evidence it is told in, as a fight's does, and a common event has none.
-    assert_eq!(ctx.work_chips(&[opened,opened,bouts[0]]).matches("class=\"chip work\"").count(),1);
-    assert!(ctx.work_chips(&bouts).is_empty());
     let library=ctx.library();let sheet=sheet_in(&library,&format!("w{}",opened.0));
     // Who and where are in the opening line, which says them with their links: a row would say them again.
     assert!(!sheet.contains("<dt>Who</dt>")&&!sheet.contains("<dt>Where</dt>"),"{sheet}");
@@ -573,8 +570,8 @@ fn a_work_sheet_gives_the_rule_and_the_figures_the_work_came_by() {
     let trophy=work_event(&mut saved,"trophy-catch",vec![PlayerId(1)],2000,i32::from(line.fish.0),water.location);
     let broken=content.leisure.broken.as_ref().unwrap();
     let broke=work_event(&mut saved,"nerve-broken",vec![PlayerId(3)],3000,i32::from(broken.at)+7,start);
-    let kept=work_event(&mut saved,"outing-kept",vec![PlayerId(3),PlayerId(4)],4000,0,start);
-    let mended=work_event(&mut saved,"nerve-mended",vec![PlayerId(3)],3000+4*1440,12,start);
+    work_event(&mut saved,"outing-kept",vec![PlayerId(3),PlayerId(4)],4000,0,start);
+    work_event(&mut saved,"nerve-mended",vec![PlayerId(3)],3000+4*1440,12,start);
     let ctx=context(&saved);
     let fish=sheet(&ctx,Ref::Work(trophy));
     for said in [format!("fishing {} or better",line.min_proficiency),format!("one better for each {} of fishing past {}",content.angling.grade_step,line.min_proficiency),format!("fished in {} at the end of the run",water.name),"<span class=\"detail\">The fish</span>".to_owned()] {
@@ -586,7 +583,6 @@ fn a_work_sheet_gives_the_rule_and_the_figures_the_work_came_by() {
     assert!(read.contains("<span>mended on day 6, 4 days later, at stress 12</span><span class=\"detail\">How it ended</span>"),"{read}");
     // The mending is the same story and is told there, not as a work of its own.
     assert!(read.contains("<h2>The rest of it</h2>")&&read.contains("found their nerve again"));
-    assert!(ctx.work_chips(&[mended,kept]).is_empty());
 }
 #[test]
 fn a_fact_in_a_chronicle_keeps_the_telling_words_and_links_each_named_argument() {
@@ -974,7 +970,7 @@ fn podium_players_carry_rank_styling_in_mentions_and_sheets() {
 #[test]
 fn the_design_system_is_light_only_and_adapts_to_motion_and_print() {
     let html=render(&fixture());
-    for needle in ["prefers-reduced-motion: reduce","@media print","--rarity-legendary:","--tier-4:","--medal-gold:","--hp-saturation:"] {assert!(html.contains(needle),"{needle}");}
+    for needle in ["prefers-reduced-motion: reduce","@media print","--rarity-legendary:","--tier-4:","--medal-gold:"] {assert!(html.contains(needle),"{needle}");}
     assert!(!html.contains("prefers-color-scheme"),"the page has one scheme, light");
 }
 #[test]
@@ -2564,17 +2560,8 @@ fn a_link_to_a_person_who_fell_carries_the_mark_of_every_kind_of_link() {
 }
 
 #[test]
-fn karma_is_a_needle_on_a_centered_scale_and_health_shifts_state_as_it_falls() {
-    let mut saved=fixture();let id=PlayerId(0);
-    let needle=|figure:&str|figure.split("--at:").nth(1).expect("a scale has a needle").split(';').next().unwrap().parse::<f64>().unwrap();
-    for (karma,beyond) in [(300,true),(-300,false)] {
-        saved.world.players[id.index()].renown.karma=karma;
-        let figure=context(&saved).karma_figure(id).expect("karma short of the limit has a figure");
-        assert!(figure.contains("<span class=\"scale\"")&&figure.contains("--fill: var(--karma)")&&figure.contains("<i></i>")&&!figure.contains("karma-fill"),"karma is a needle, not a filling bar: {figure}");
-        assert_eq!(needle(&figure)>50.0,beyond,"{karma} stands {} the middle: {figure}",if beyond {"right of"} else {"left of"});
-    }
-    saved.world.players[id.index()].renown.karma=0;
-    assert_eq!(needle(&context(&saved).karma_figure(id).unwrap()),50.0,"nothing held is the neutral middle");
+fn health_shifts_state_as_it_falls() {
+    let saved=fixture();
     // Health falls from green through yellow to red, a share at a time; the rest of the gauges keep their own hue.
     let ctx=context(&saved);
     let state=|after:u32|{

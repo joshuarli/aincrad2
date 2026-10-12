@@ -4,34 +4,22 @@
 //! where they happened. A mark that stands for something with a sheet is a link to it and
 //! is named by the page's own tooltip; every other mark carries its figures as a title.
 use minijinja::{context,Value};
-use super::assets::html;
 use std::collections::BTreeMap;
 use hashbrown::HashMap;
 use std::fmt::Write;
-use a2_analysis::biography::BiographyLine;
 use a2_analysis::timeline::{self,RaidStep,Stay,WorldTimeline};
 use a2_base::fixed::mul_div;
 use a2_base::time::{MINUTES_PER_DAY,T0_MINUTE_OF_DAY};
 use a2_base::{SimTime,ids::{LocationId,PlayerId}};
 use a2_content::LocationKind;
-use a2_sim::state::{DayMark,Life};
 use super::sheets::{Ctx,Ref};
 use super::works::Shelf;
-use super::{grouped,readable};
-use super::renown::{deed_words,fame_level};
+use super::grouped;
 
 /// A plot's width in its own units: the page scales the world's to the reading column and
 /// a life's to its sheet.
 const WORLD_WIDTH:i64=580;
 pub(super) const LIFE_WIDTH:i64=470;
-/// How many days of nothing a lifeline says in words as well as shows: a week.
-const QUIET_DAYS:u32=7;
-/// How tall a lifeline's line of level or purse is, and how tall a course that carries dots:
-/// the dots need room above and below the line.
-const LINE_HEIGHT:i64=18;
-const TRACE_HEIGHT:i64=26;
-/// How many of the changes in a course a lifeline marks with a dot: the largest.
-pub(super) const NOTABLE:usize=3;
 
 
 /// The first minute of a day.
@@ -41,12 +29,6 @@ pub(super) fn day_start(day:u32)->SimTime {SimTime((day*MINUTES_PER_DAY).saturat
 /// each deeper kind of danger.
 pub(super) fn ground(kind:LocationKind)->&'static str {
     match kind {LocationKind::Town|LocationKind::Village=>"haven",LocationKind::Field=>"field",LocationKind::Labyrinth=>"labyrinth",LocationKind::Boss=>"boss"}
-}
-
-/// A length of time as a lifeline counts it: days to the nearest once there is one, else hours.
-pub(super) fn span_said(telling:&a2_content::telling::TellingPack,minutes:u32)->String {
-    let days=if minutes<MINUTES_PER_DAY {0} else {(minutes+MINUTES_PER_DAY/2)/MINUTES_PER_DAY};
-    match days {0=>super::told::say_counted(telling,"timeline-span-hours",u64::from((minutes/60).max(1)),&[]),days=>super::told::say_counted(telling,"timeline-span-days",u64::from(days),&[])}
 }
 
 /// The run's minutes laid across a plot, from the first to the history's moment.
@@ -95,41 +77,6 @@ pub(super) fn spark(assets:&super::Assets,values:&[i64],said:&str)->String {
     let points=read.iter().enumerate().map(|(index,value)|{let (x,y)=at(index,*value);format!("{x},{y}")}).collect::<Vec<_>>().join(" ");
     let (x,y)=at(read.len()-1,read[read.len()-1]);
     assets.render_inline("spark-line.html",&[("said",said),("points",&points),("x",&x.to_string()),("y",&y.to_string())])
-}
-
-/// Where a value falls in a lane `height` tall, `pad` in from each edge: the highest at the top, and mid-lane where all are one value.
-fn lane_y(value:i64,low:i64,high:i64,height:i64,pad:i64)->i64 {if high==low {height/2} else {pad+mul_div(high-value,height-2*pad,high-low)}}
-
-/// A value that changes at moments, as steps: each held until the next, the last to `end`.
-fn steps(scale:&Scale,points:impl IntoIterator<Item=(SimTime,i64)>,y:impl Fn(i64)->i64,end:SimTime)->String {
-    // A step that lands on the height already held draws nothing, and two steps at one place draw only the second.
-    let mut drawn:Vec<(i64,i64)>=Vec::new();
-    for (time,value) in points {
-        let (x,height)=(scale.x(time),y(value));
-        let several=drawn.len()>1;
-        match drawn.last_mut() {
-            Some(last) if last.0==x&&several => last.1=height,
-            _ => drawn.push((x,height)),
-        }
-    }
-    drawn.dedup_by(|later,earlier|later.1==earlier.1);
-    let mut path=String::new();
-    for (index,(x,height)) in drawn.iter().enumerate() {
-        if index==0 {write!(path,"M{x} {height}").expect("string write");} else {write!(path,"H{x}V{height}").expect("string write");}
-    }
-    write!(path,"H{}",scale.x(end)).expect("string write");path
-}
-
-/// One course of a lifeline: a value over the run on a scale between `low` and `high`, with a
-/// dot at each moment worth a word, given as when, the value it left, what it says when pointed at, and the
-/// key of the event it opens when clicked.
-struct Trace {name:&'static str,figure:String,said:String,points:Vec<(SimTime,i64)>,low:i64,high:i64,zero:Option<i64>,dots:Vec<(SimTime,i64,String,Option<String>)>}
-fn trace(scale:&Scale,end:SimTime,trace:Trace)->Value {
-    let y=|value:i64|lane_y(value,trace.low,trace.high,TRACE_HEIGHT,4);
-    context! {
-        name=>trace.name,figure=>trace.figure,said=>trace.said,path=>steps(scale,trace.points.iter().copied(),y,end),zero=>trace.zero.map(y),
-        dots=>trace.dots.iter().map(|(time,value,said,opens)|context! {x=>scale.x(*time),y=>y(*value),said,opens}).collect::<Vec<_>>(),
-    }
 }
 
 /// Marks that share a day sit in rows: the first on the lane's middle line, the rest above and below it by turns.
@@ -298,124 +245,5 @@ impl Ctx<'_> {
             said=>format!("Col in the purses: {} on day {}",grouped(last.1),SimTime(last.0).day()),
             rules=>(0..=most/step).map(|at|context! {y=>y(at*step),col=>grouped(at*step)}).collect::<Vec<_>>(),
         }
-    }
-
-    /// A day or a run of days, as a caption names them.
-    fn days_said(&self,from:u32,to:u32)->String {
-        if from==to {self.say_plain("timeline-day",&[("{day}",from.to_string())])} else {self.say_plain("timeline-days",&[("{from}",from.to_string()),("{to}",to.to_string())])}
-    }
-
-    /// One life on the scale of the run: level and purse as two lines, a bar for each state
-    /// held, and then the courses of stress, karma and fame, each marked where it moved most.
-    pub(super) fn lifeline(&self,id:PlayerId,lines:&[BiographyLine])->String {
-        let saved=self.saved;let world=&saved.world;let content=&saved.content;let player=&world.players[id.index()];
-        let scale=Scale::new(world.time,LIFE_WIDTH);let stays=self.stays(id);
-        let end=match player.life {Life::Dead {at,..}=>at,Life::Alive=>world.time};
-        let marks=&player.days;
-
-        // Level and purse: one small line each, on its own scale, with where it began and stands.
-        // A day mark is taken as the day begins, so the last one is the morning of the last day;
-        // the line closes at the end of the life with what the person holds then, the figures
-        // the sheet heads with, or a day's earnings and spending after its mark would go untold.
-        let closing=(end,i64::from(player.body.level),i64::from(player.wallet));
-        let line=|value:&dyn Fn(&DayMark)->i64,last:i64|{
-            let (low,high)=marks.iter().map(value).fold((last,last),|(low,high),value|(low.min(value),high.max(value)));
-            steps(&scale,marks.iter().map(|mark|(day_start(u32::from(mark.day)),value(mark))).chain([(closing.0,last)]),|value|lane_y(value,low,high,LINE_HEIGHT,2),end)
-        };
-        let mut courses=Vec::new();
-        if let Some(first)=marks.first() {
-            let level=|mark:&DayMark|i64::from(mark.level);let purse=|mark:&DayMark|i64::from(mark.wallet);
-            // The end of a life is ruled through its first line.
-            let died=match player.life {Life::Dead {at,..}=>Some(context! {x=>scale.x(at).min(scale.width-1),day=>at.day()}),Life::Alive=>None};
-            let last_day=end.day().to_string();
-            courses.push(context! {name=>"Level",figure=>"",path=>line(&level,closing.1),died,said=>self.say_plain("timeline-level-said",&[("{first}",first.level.to_string()),("{first_day}",first.day.to_string()),("{last}",player.body.level.to_string()),("{last_day}",last_day.clone())])});
-            let most=marks.iter().map(|mark|mark.wallet).chain([player.wallet]).max().expect("a closing purse");
-            courses.push(context! {name=>"Purse",died=>None::<Value>,figure=>format!("most {} col",grouped(u64::from(most))),path=>line(&purse,closing.2),said=>self.say_plain("timeline-purse-said",&[("{first}",grouped(u64::from(first.wallet))),("{first_day}",first.day.to_string()),("{last}",grouped(u64::from(player.wallet))),("{last_day}",last_day),("{most}",grouped(u64::from(most)))])});
-        }
-
-        // What they held: a bar through each stretch of days a state lasted. A nerve broken is last, with the course of stress under it.
-        let held:Vec<_>=[(DayMark::HOUSED,"Housed"),(DayMark::WOUNDED,"Wounded"),(DayMark::INFECTED,"Infected"),(DayMark::DRUNK,"Drunk"),(DayMark::STRAINED,"Nerve broken")].into_iter().filter_map(|(state,name)| {
-            let spells=timeline::spells(marks,state);
-            if spells.is_empty() {return None;}
-            let days:u32=spells.iter().map(|(from,to)|to-from+1).sum();
-            let path:String=spells.iter().map(|(from,to)|{let (x0,x1)=(scale.x(day_start(*from)),scale.x(day_start(to+1).min(end)));format!("M{x0} 3h{}",(x1-x0).max(2))}).collect();
-            Some(context! {name,figure=>format!("{days} d"),path,said=>self.say_counted("timeline-held-said",days,&[("{name}",name.to_owned()),("{spells}",spells.iter().map(|(from,to)|self.days_said(*from,*to)).collect::<Vec<_>>().join(", "))])})
-        }).collect();
-
-        // The courses of stress, karma and fame: each a line with a dot at the few changes that moved it most.
-        let mut traces=Vec::new();
-        let up_to_end=|time:SimTime|time<=end;
-        let history=&self.nerve_histories()[id.index()];
-        let changes:Vec<_>=history.changes.iter().zip(&history.events).filter(|(change,_)|up_to_end(SimTime(change.minute))).collect();
-        if let Some((last,_))=changes.last() {
-            let mut largest=changes.clone();largest.sort_by_key(|(change,_)|(std::cmp::Reverse(change.change.unsigned_abs()),change.minute));
-            let peak=changes.iter().map(|(change,_)|change).max_by_key(|change|(change.after,std::cmp::Reverse(change.minute))).expect("a change");
-            traces.push(trace(&scale,end,Trace {
-                name:"Stress",figure:format!("{} of 100",last.after.min(100)),zero:None,low:0,high:100,
-                said:self.say_plain("timeline-stress-said",&[("{last}",last.after.min(100).to_string()),("{day}",end.day().to_string()),("{peak}",peak.after.min(100).to_string()),("{peak_day}",(peak.minute/MINUTES_PER_DAY).to_string())]),
-                points:std::iter::once((SimTime(0),0)).chain(changes.iter().map(|(change,_)|(SimTime(change.minute),i64::from(change.after.min(100))))).collect(),
-                dots:largest.into_iter().take(NOTABLE).map(|(change,event)|(SimTime(change.minute),i64::from(change.after.min(100)),self.say_plain("timeline-stress-dot",&[("{day}",SimTime(change.minute).day().to_string()),("{cause}",change.cause.map_or_else(||self.say_plain("timeline-relief",&[]),|cause|content.stress_causes[cause.index()].title.clone())),("{change}",format!("{:+}",change.change)),("{after}",change.after.to_string())]),self.why_key(*event))).collect(),
-            }));
-        }
-        if !content.deeds.is_empty() {
-            let limit=i64::from(content.renown.karma_limit);
-            let judged=self.karma_judgments(id,end);
-            if limit>0&&!judged.is_empty() {
-                let course=self.karma_course(id,end);
-                let after=|time:SimTime|i64::from(course[course.partition_point(|(at,_)|*at<=time)-1].1);
-                let (lowest,highest)=course.iter().fold((0,0),|(low,high),(_,karma)|(low.min(*karma),high.max(*karma)));
-                let mut largest=judged.clone();largest.sort_by_key(|judged|(std::cmp::Reverse(judged.amount.unsigned_abs()),judged.time));
-                traces.push(trace(&scale,end,Trace {
-                    name:"Karma",figure:format!("{:+}",course.last().expect("a start").1),zero:Some(0),low:-limit,high:limit,
-                    said:self.say_plain("timeline-karma-said",&[("{karma}",format!("{:+}",course.last().expect("a start").1)),("{day}",end.day().to_string()),("{low}",format!("{lowest:+}")),("{high}",format!("{highest:+}")),("{limit}",limit.to_string())]),
-                    points:course.iter().map(|(time,karma)|(*time,i64::from(*karma))).collect(),
-                    dots:largest.into_iter().take(NOTABLE).map(|judged|(judged.time,after(judged.time),self.say_plain("timeline-karma-dot",&[("{day}",judged.time.day().to_string()),("{kind}",readable(&content.chronicle_kinds[judged.kind.index()].name)),("{amount}",format!("{:+}",judged.amount)),("{karma}",format!("{:+}",after(judged.time))),("{limit}",limit.to_string())]),self.why_key(judged.event))).collect(),
-                }));
-            }
-            // A life's lanes all end where it ended. Fame goes on changing in other people's minds after a death, but the
-            // lifeline stops with the person, as the other lanes do.
-            let fame=super::renown::fame_until(self.fame_course(id),end);
-            if fame.iter().any(|day|day.fame>0) {
-                // Completed days are sampled at their closing midnight; the last day ends at the end of the life or the snapshot.
-                let at=|day:u32|day_start(day+1).min(end);
-                let points:Vec<_>=fame.iter().map(|day|(at(day.day),i64::from(day.fame))).collect();
-                let last=fame.last().expect("a recorded day").fame;let highest=fame.iter().map(|day|day.fame).max().expect("a recorded day");
-                let mut rises:Vec<_>=fame.windows(2).filter(|days|days[1].fame>days[0].fame)
-                    .map(|days|(days[1].day,days[1].fame-days[0].fame,days[1].fame)).collect();
-                // Equal daily rises are marked in ascending calendar day order.
-                rises.sort_by_key(|(day,rise,_)|(std::cmp::Reverse(*rise),*day));
-                traces.push(trace(&scale,end,Trace {
-                    name:"Fame",figure:grouped(u64::from(last)),zero:None,low:0,high:i64::from(highest.max(1)),
-                    said:self.say_plain("timeline-fame-said",&[("{fame}",last.to_string()),("{level}",fame_level(last).to_owned()),("{day}",end.day().to_string()),("{highest}",highest.to_string())]),
-                    points,
-                    dots:rises.into_iter().take(NOTABLE).map(|(day,rise,value)| {
-                        let heard=self.fame_deed_on_day(id,day).map_or(String::new(),|deed|self.say_plain("timeline-fame-heard",&[("{deed}",deed_words(&content.deeds[deed.index()]).to_string())]));
-                        (at(day),i64::from(value),self.say_plain("timeline-fame-dot",&[("{day}",day.to_string()),("{rise}",format!("{rise:+}")),("{before}",(day-1).to_string()),("{value}",value.to_string()),("{heard}",heard)]),self.fame_deed_event(id,day).and_then(|event|self.why_key(event)))
-                    }).collect(),
-                }));
-            }
-        }
-
-        // What the drawing shows, in figures: the longest stay, a level that stopped rising,
-        // and the longest stretch of days no line of the story covers.
-        let mut notes=Vec::new();
-        if let Some(stay)=timeline::longest(stays) {
-            notes.push(self.say_plain("timeline-longest-stay",&[("{span}",span_said(&self.saved.world.telling,stay.minutes())),("{place}",self.mention(Ref::Location(stay.place))),("{days}",self.days_said(stay.from.day(),stay.to.day()))]));
-        }
-        if let Some(reached)=marks.iter().find(|mark|mark.level==player.body.level)&&player.body.level>1&&end.day()-u32::from(reached.day)>=QUIET_DAYS {
-            notes.push(self.say_counted("timeline-level-since",end.day()-u32::from(reached.day),&[("{level}",player.body.level.to_string()),("{day}",reached.day.to_string())]));
-        }
-        let mut spans:Vec<(u32,u32)>=lines.iter().map(|line|(line.from.day(),line.to.day())).collect();
-        spans.sort_unstable();
-        let (mut covered,mut silent)=(0,(0,0));
-        for (from,to) in spans.into_iter().chain(std::iter::once((end.day(),end.day()))) {
-            if from>covered&&from-covered>silent.1-silent.0 {silent=(covered,from);}
-            covered=covered.max(to);
-        }
-        if silent.1-silent.0>=QUIET_DAYS {notes.push(self.say_counted("timeline-silent",silent.1-silent.0,&[("{from}",silent.0.to_string()),("{to}",silent.1.to_string())]));}
-        self.assets.render("lifeline.html",context! {
-            width=>LIFE_WIDTH,falls=>self.guides(&scale,LINE_HEIGHT),falls_trace=>self.guides(&scale,TRACE_HEIGHT),courses,held,traces,days=>axis(&scale,world.time.day()),
-            notes=>notes.into_iter().map(html).collect::<Vec<_>>(),
-        })
     }
 }

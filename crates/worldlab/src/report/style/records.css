@@ -25,14 +25,6 @@
 .modal[data-kind="fact"] { --modal-rule: var(--lore); }
 .modal[data-kind="why"], .modal[data-kind="death"] { width: min(var(--modal-medium), 100%); }
 
-/* A section's rows follow its heading directly. */
-.modal-body .section > h2 { margin: 0; }
-/* What a short list leaves out, said where there is no sheet to open it: the same small muted line the link to the rest is. */
-.left-out { display: block; margin-top: var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-/* Money is amber wherever a sheet says it. */
-.money { color: var(--col); }
-/* A figure in a sheet sits flush with its text; the browser's own margin on a figure is not wanted. */
-.modal-body figure.figure { margin: var(--s4) 0 0; }
 /* What a death came of, said plainly: ink, and the outcome's color where it was something false. */
 .verdict { margin-top: var(--s3); }
 .verdict[data-verdict="false"] { color: var(--bad); }

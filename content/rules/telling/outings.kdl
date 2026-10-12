@@ -162,10 +162,6 @@ template "raid-story-broke-up" { text "It broke up without going in." }
 template "raid-story-mustered" { text "They are still mustered." }
 template "raid-story-march" { text "The march: {outing}" }
 
-// Fights the record keeps that this tab gives no sheet to, after the chips of those it does.
-template "fights-more-one" { text " and one more fight on record" }
-template "fights-more" { text " and {count} more fights on record" }
-
 // Several of the same thing in the same minute are one beat of the outing's log.
 template "outing-log-repeat" { text "{what} ({count} in the same minute)" }
 

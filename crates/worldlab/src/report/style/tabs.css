@@ -67,7 +67,6 @@ section :is(h3, h4) { margin: var(--s4) 0 var(--s2); font: 600 var(--t-body) / 1
 .field-rank { color: var(--muted); font: 600 var(--t-small) / 1.5 var(--serif); font-variant-numeric: tabular-nums; text-align: right; }
 .field-person { min-width: 0; font: var(--t-body) / 1.5 var(--serif); }
 .field-person small { display: block; color: var(--muted); font: var(--t-small) / 1.45 var(--serif); font-variant-numeric: tabular-nums; }
-.field-skill { font-size: var(--t-small); }
 /* ── The economy at a glance ─────────────────────────────────────────────── */
 .econ-grid { columns: 272px 2; column-gap: var(--s5); }
 .econ { padding: var(--s2) 0 var(--s4); border-top: 1px solid var(--rule); break-inside: avoid; font: var(--t-body) / 1.5 var(--serif); }
@@ -116,15 +115,11 @@ section :is(h3, h4) { margin: var(--s4) 0 var(--s2); font: 600 var(--t-body) / 1
 .bar-value[data-vs="above"] { color: var(--col); }
 .bar-value[data-vs="below"] { color: var(--good); }
 .price-move { margin-left: var(--s1); color: var(--muted); }
-.spark { vertical-align: middle; margin-right: var(--s1); overflow: visible; }
-.spark polyline { fill: none; stroke: var(--muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.spark circle { fill: var(--muted); stroke: var(--surface); stroke-width: 2; }
 
 /* A course in the space of a word, in the ink of the text beside it. */
 .spark-line { display: inline-block; width: 60px; height: 14px; margin-right: var(--s2); overflow: visible; vertical-align: -1px; }
 .spark-line polyline { fill: none; stroke: currentColor; stroke-width: 1; stroke-linejoin: round; stroke-linecap: round; }
 .spark-line circle { fill: var(--accent); }
-.nerve-reading + .spark-line { margin-left: var(--s2); }
 
 /* ── Time made visible ───────────────────────────────────────────────────── */
 /* A timeline is rows of small drawings on one scale of days: a name and a figure at
@@ -139,9 +134,6 @@ section :is(h3, h4) { margin: var(--s4) 0 var(--s2); font: 600 var(--t-body) / 1
 .tl-name { font: 400 var(--t-small) / 1.3 var(--serif); color: var(--ink); }
 .tl-name small { display: block; font: 400 var(--t-small) / 1.3 var(--serif); color: var(--muted); white-space: nowrap; }
 .tl-name small:empty { display: none; }
-.tl-held .tl-name { font-weight: 400; color: var(--muted); white-space: nowrap; }
-.tl-held .tl-name small { display: inline; }
-.tl-held .tl-name small::before { content: " · "; }
 .tl-plot { display: block; width: 100%; height: auto; overflow: visible; }
 .tl-plot text { font: 400 var(--t-small) / 1 var(--serif); fill: var(--ink); }
 .tl-plot .tl-tick { fill: var(--muted); }
@@ -165,15 +157,7 @@ section :is(h3, h4) { margin: var(--s4) 0 var(--s2); font: 600 var(--t-body) / 1
 .tl-fought, .tl-fight { fill: var(--result, var(--muted)); stroke: var(--tl-surface); stroke-width: 1.5; }
 .tl-work { fill: var(--lore); stroke: var(--tl-surface); stroke-width: 1.5; }
 /* A dot on a course says what moved it when it is pointed at or focused; its hit area is wider than the dot. */
-.tl-zero { fill: none; stroke: var(--rule); stroke-dasharray: 1 3; }
-.tl-dot { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; user-select: none; }
-.tl-dot:focus { outline: none; }
-.tl-hit { fill: transparent; }
-.tl-pip { fill: var(--tl-surface); stroke: var(--ink); stroke-width: 1.5; }
-.tl-dot:hover .tl-pip, .tl-dot:focus-visible .tl-pip, .tl-dot[aria-describedby] .tl-pip { fill: var(--ink); }
-.tl-dot:focus-visible .tl-pip { stroke: var(--focus); stroke-width: 2.5; }
-.reading-gauge:focus-visible, .karma-reading:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius); }
-.tl-spell { fill: none; stroke: var(--muted); stroke-width: 4; stroke-linecap: round; }
+.karma-reading:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius); }
 .tl-died { fill: none; stroke: var(--bad); stroke-width: 2; }
 /* A mark that opens something answers the pointer a little beyond its own edge. */
 .tl-mark { cursor: pointer; }
@@ -186,8 +170,6 @@ section :is(h3, h4) { margin: var(--s4) 0 var(--s2); font: 600 var(--t-body) / 1
 [data-ground="field"] { --ground: color-mix(in srgb, var(--c-place) 58%, var(--tl-surface, var(--surface))); }
 [data-ground="labyrinth"] { --ground: color-mix(in srgb, var(--c-place) 80%, var(--ink)); }
 [data-ground="boss"] { --ground: var(--c-boss); }
-.tl-band { fill: none; stroke: var(--ground); stroke-width: 12; }
-.tl-mark:hover > .tl-band, .tl-mark:focus-visible > .tl-band { stroke-width: 14; }
 /* A story line's marker is the bullet its line wears in the list below; pointing at
    either fills both. */
 .timeline .note { margin: var(--s2) 0 0; }
@@ -268,9 +250,6 @@ a.wb-mark:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; 
 #guide { display: contents; }
 .start { max-width: var(--measure); margin-top: var(--s3); padding: var(--s2) var(--s3); border-left: 3px solid var(--accent); background: var(--sunken); border-radius: 0 var(--radius) var(--radius) 0; }
 .start > * + * { margin-top: var(--s2); }
-.start-lead { font: var(--t-body) / 1.5 var(--serif); }
-.start-read { font: 600 var(--t-body) / 1.5 var(--serif); }
-.start-note { color: var(--muted); font: var(--t-small) / 1.5 var(--serif); }
 .search-kinds { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); }
 .search-kinds:empty { display: none; }
 .search-kind { padding: 0 var(--s2); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--surface); color: var(--muted); font: 600 var(--t-small) / 1.9 var(--serif); cursor: pointer; }

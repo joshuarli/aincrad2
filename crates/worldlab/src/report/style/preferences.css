@@ -13,7 +13,6 @@
     html[data-modal] { overflow: visible; }
     body { font-size: 11pt; }
     .ref, [data-term] { text-decoration: none; color: inherit; }
-    .masthead { padding-block: 0 var(--space-5); }
     #page { display: block; padding-bottom: 0; }
     /* A sheet that is open is what is printed; the page under it is left out. */
     html[data-modal] #page { display: none; }

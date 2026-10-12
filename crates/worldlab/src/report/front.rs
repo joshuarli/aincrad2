@@ -29,9 +29,6 @@ pub(super) fn opens(destination:&str)->String {format!("section-{destination}")}
 /// A number as the title says it: in words up to twelve, in figures past that.
 fn count(number:usize)->String {a2_base::prose::number_word(number)}
 
-/// "one floor", "three floors": a count with its noun.
-fn counted(number:usize,one:&str,many:&str)->String {format!("{} {}",count(number),if number==1 {one} else {many})}
-
 /// A story of the tab: its chapter, and where and when it happened as the events it rests on say.
 pub(super) struct Story<'c> {pub(super) index:usize,pub(super) chapter:&'c Chapter,pub(super) place:Option<LocationId>,pub(super) first:u32,pub(super) last:u32}
 
@@ -204,7 +201,7 @@ pub(super) fn world(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->O
 }
 
 /// How a floor's boss stands: fallen on a day by a blow and a company, or not yet.
-pub(super) fn floor(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->Option<String>,ending:Option<String>,map:String)->Value {
+pub(super) fn floor(ctx:&Ctx,tab:&Tab,link:&dyn Fn(usize)->Option<String>,ending:Option<String>,map:String)->Value {
     let (world,content)=(&ctx.saved.world,&ctx.saved.content);
     let number=tab.floor.expect("a floor's front page is of a floor");
     let definition=tab.definition();

@@ -149,10 +149,6 @@ impl<'a> Ctx<'a> {
             (row.actor,tally)
         }).collect()
     }
-    /// What a fight paid, each recipient by name, for the sheets that list rewards outside a fight.
-    pub(in crate::report) fn fight_rewards(&self,fight:&FightRecord)->String {
-        self.assets.render("fight-rewards.html",context! {rewards=>fight.rewards.iter().map(|reward|context! {player=>reward.player.0,name=>html(self.mention(Ref::Player(reward.player))),xp=>reward.xp,col=>reward.col,loot=>reward.loot.iter().map(|loot|html(reward_loot(self,loot))).collect::<Vec<_>>()}).collect::<Vec<_>>()})
-    }
     /// A combatant by name: a player by theirs, a creature or boss by the world's name for
     /// it, anything the world does not know by its kind in the rules; and by its place
     /// among those of its kind when there are several.

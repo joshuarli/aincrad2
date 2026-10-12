@@ -90,8 +90,6 @@ fn the_economy_is_a_chart_of_col_by_day_and_a_line_for_every_count_with_every_fi
     // The page stays one file with one script and says no figure in thousandths.
     assert_eq!(html.matches("<script").count(),1);
     assert!(!section.contains('‰')&&!section.contains("permille"));
-    let style=Assets::built_in().style.as_str();
-    assert!(style.contains("--series-1: #2a78d6;"),"the bar colours have a series colour");
 }
 
 #[test]

@@ -100,9 +100,6 @@
 .story .chip { margin-right: var(--s2); }
 
 /* Gear and its place, ruled. */
-.gearlist { list-style: none; padding: 0; border-top: 1px solid var(--rule); }
-.gearlist li { display: flex; justify-content: space-between; gap: var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
-.gearlist .slot { color: var(--muted); }
 .gear { font-weight: 600; }
 
 .ref[data-kind="group"] { color: var(--c-player); }
@@ -110,24 +107,14 @@
 .groups .worklist li { grid-template-columns: 6rem minmax(0, 1fr); }
 
 /* Karma drawn as columns either side of zero, in the tables of the whole world's people. */
-.history-table { width: 100%; border-collapse: collapse; }
-.history-table th { padding: var(--s2); border-bottom: 1px solid var(--rule); color: var(--muted); font: 600 var(--t-small) / 1.5 var(--serif); text-align: left; }
-.history-table td { padding: var(--s2); border-bottom: 1px solid var(--rule); vertical-align: top; }
-.history-table .number { text-align: right; font-variant-numeric: tabular-nums; }
 .karma-reading { display: inline-flex; align-items: center; gap: var(--s2); color: var(--muted); font: var(--t-small) / 1.5 var(--serif); font-variant-numeric: tabular-nums; }
 .karma-reading svg { width: 96px; height: var(--s3); }
-.karma-rail { stroke: var(--rule); stroke-width: 1; }
 .karma-zero { stroke: var(--muted); stroke-width: 1; }
 .karma-fill { fill: color-mix(in srgb, var(--bad) 65%, var(--muted)); }
 .karma-fill[data-positive="true"] { fill: color-mix(in srgb, var(--lore) 65%, var(--muted)); }
-.history-table small { display: block; color: var(--muted); font-size: var(--t-small); }
-.history-table td:first-child::first-letter { text-transform: uppercase; }
 .karma-spread { max-width: 352px; margin-top: var(--s3); }
 .karma-spread .karma-fill { opacity: .85; }
-.luck-views, .ways { font-size: var(--t-body); }
-.chance-list { list-style: none; columns: 208px 4; column-gap: var(--s4); padding: 0; }
-.chance-list li { display: flex; justify-content: space-between; gap: var(--s2); padding: var(--s1) 0; border-bottom: 1px solid var(--rule); break-inside: avoid; }
-.chance-list b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.ways { font-size: var(--t-body); }
 
 /* A way of life someone came by keeps the tint of its good or ill; it opens their own history with it. */
 .ref[data-kind="record"][data-valence] { color: color-mix(in srgb, var(--tone) 58%, var(--ink)); }

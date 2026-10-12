@@ -11,7 +11,7 @@
 //! Terms that belong to nothing in particular are kept in the glossary, in parts.
 use minijinja::context;
 use a2_base::ids::{BossId,MonsterId};
-use a2_battle::{AbilityId,EquipmentId,FamilyId,ItemRef,SpeciesId};
+use a2_battle::{AbilityId,EquipmentId,ItemRef,SpeciesId};
 use a2_analysis::told::Rule;
 use super::assets::html;
 use super::codex::Term;
