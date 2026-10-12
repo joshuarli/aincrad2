@@ -20,7 +20,14 @@ impl<'a> Ctx<'a> {
             let player=fight.players.get(usize::from(combatant.id.0)).copied();
             // Wounds a fighter went in with are told once, in the log's opening; the card keeps what they came to.
             let is_weapon=|equipment:a2_battle::EquipmentId|matches!(pack.equipment[equipment.index()].kind,a2_battle::pack::EquipKind::Weapon(_));
-            let carried_gear=combatant.equipment.iter().filter(|piece|is_weapon(piece.equipment)).chain(combatant.equipment.iter().filter(|piece|!is_weapon(piece.equipment))).map(|piece|self.mention(Rule::Equipment(piece.equipment)));
+            let carried_gear=combatant.equipment.iter().filter(|piece|is_weapon(piece.equipment)).chain(combatant.equipment.iter().filter(|piece|!is_weapon(piece.equipment))).map(|piece|{
+                // A piece the world holds is that item, by its own name and rarity; any other is the battle's name for it.
+                match a2_analysis::fights::entity(&saved.world,fight,a2_battle_text::Mention::Equipment {equipment:piece.equipment,provenance:piece.provenance}).map(Ref::from) {
+                    // Named as the telling names it: the kind's own name, as the item's card in the dossier gives it.
+                    Some(item @ Ref::Gear(id))=>self.mention_as(item,&saved.content.items[saved.world.items[id.index()].kind.index()].name),
+                    _=>self.mention(Rule::Equipment(piece.equipment)),
+                }
+            });
             // The draughts carried, each by name and how many.
             let draughts=combatant.consumables.iter().filter(|(_,count)|*count>0).map(|(item,count)|format!("{}{}",self.mention(Term::Consumable(*item)),if *count>1 {format!(" ×{count}")} else {String::new()}));
             let gear:Vec<Value>=carried_gear.chain(draughts).map(html).collect();
