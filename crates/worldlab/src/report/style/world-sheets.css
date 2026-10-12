@@ -21,7 +21,7 @@
 }
 .guide-head h3 { margin: 0; font: 600 var(--t-body) / 1.3 var(--serif); color: var(--ink); }
 .guide-head h3 + .guide-count { margin: 0; color: var(--muted); font: var(--t-small) / 1.3 var(--serif); font-variant-numeric: tabular-nums; }
-.directory-controls { flex: 1 1 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s2); }
+.directory-controls { flex: 1 1 100%; display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s2); }
 .directory-field-by { flex: 1 1 100%; color: var(--muted); font: var(--t-small) / 1.4 var(--serif); }
 /* What a column lists of one floor, under the floor's name. */
 .directory-floor h4 { margin: var(--s3) 0 var(--s1); font: 600 var(--t-body) / 1.2 var(--serif); color: var(--muted); }
@@ -35,9 +35,7 @@
 .directory-player { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) 4.5rem; gap: var(--s2); align-items: center; padding: var(--s2) 0; }
 .leaderboard-row[hidden] { display: none; }
 .directory-rank { color: var(--muted); font: 600 var(--t-small) / 1 var(--serif); font-variant-numeric: tabular-nums; }
-.directory-player[data-position="1"] .directory-rank { color: var(--medal-gold); }
-.directory-player[data-position="2"] .directory-rank { color: var(--medal-silver); }
-.directory-player[data-position="3"] .directory-rank { color: var(--medal-bronze); }
+.directory-player[data-position="1"] .directory-rank, .directory-player[data-position="2"] .directory-rank, .directory-player[data-position="3"] .directory-rank { color: var(--ink); }
 .directory-person { min-width: 0; font: var(--t-body) / 1.4 var(--serif); }
 .directory-person > .ref { display: block; width: fit-content; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .directory-score { display: block; overflow: hidden; color: var(--muted); font: var(--t-small) / 1.4 var(--serif); font-variant-numeric: tabular-nums; text-overflow: ellipsis; white-space: nowrap; }
@@ -69,3 +67,19 @@
 .lede > a.more { margin-top: var(--s2); }
 /* The link to a thing's rules is words under its lede; the picture the page puts before a mention is the thing's own, already at the head. */
 a.more > .ic { display: none; }
+
+/* The fields a guide ranks players by are a row of choices, one pressed: not a menu. */
+.directory-controls .directory-sort { display: flex; flex-wrap: wrap; gap: var(--s1); width: auto; padding: 0; border: 0; border-radius: 0; background: none; cursor: default; }
+.directory-controls .directory-sort:hover { border-color: transparent; }
+.directory-field { padding: var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--surface); color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); cursor: pointer; }
+.directory-field[aria-pressed="true"] { background: var(--sunken); color: var(--ink); font-weight: 600; }
+
+/* ── Rules sheets: terms of the fight and of the game ──────────────────────── */
+/* A term is named in the color of its family; the families take the design's own hues. */
+.modal:is([data-kind="glossary"], [data-kind="status"], [data-kind="wound"], [data-kind="part"], [data-kind="gauge"], [data-kind="stat"], [data-kind="channel"], [data-kind="technique"], [data-kind="gear"], [data-kind="creature"], [data-kind="lore"], [data-kind="rule"], [data-kind="word"], [data-kind="monster"], [data-kind="boss"], [data-kind="item"]) {
+    --k-status: var(--stress); --k-wound: var(--bad); --k-part: var(--fatigue); --k-gauge: var(--karma); --k-stat: var(--nerve);
+    --k-channel: var(--c-battle); --k-technique: var(--accent); --k-gear: var(--rarity-common); --k-rule: var(--muted);
+}
+/* What a folded term says of itself, under its name, in the small size. */
+.folded .fold-tip { font-size: var(--t-small); }
+.effects { gap: var(--s1); }

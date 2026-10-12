@@ -10,7 +10,7 @@ fn the_directory_has_a_sort_for_every_field_and_keeps_the_recorded_figures() {
     let directory=entry_in(&html,&tab,"directory-floor");
     assert!(guide.contains("data-shortcut=\"world\"")&&guide.contains("Floor guide"));
     assert!(!html.contains("class=\"fields\"")&&!html.contains("Best in each field"));
-    assert!(directory.contains("<select class=\"directory-sort\"")&&directory.contains("data-rank-xp="));
+    assert!(directory.contains("<div class=\"directory-sort\"")&&directory.contains("class=\"directory-field\" data-metric=\"xp\"")&&directory.contains("data-rank-xp="));
 
     let fishing=saved.content.runtime.skill(a2_content::runtime::SkillName::Fishing).unwrap();
     saved.world.players[2].larder.angling=a2_sim::life::Angling {hours:6,caught:4,traded:0,to_cooks:0,sold:0,earned:0,records:Vec::new()};

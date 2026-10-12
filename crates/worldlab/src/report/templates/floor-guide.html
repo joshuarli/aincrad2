@@ -6,9 +6,9 @@
             <h3>Players</h3>
             <span class="guide-count directory-results">{{ players|length }}</span>
             <div class="directory-controls">
-                <select class="directory-sort" aria-label="Rank players by">
-                    {% for field in fields %}<option value="{{ field.key }}" data-ranked-by="{{ field.ranked_by }}">{{ field.title }}</option>{% endfor %}
-                </select>
+                <div class="directory-sort" role="group" aria-label="Rank players by">
+                    {% for field in fields %}<button type="button" class="directory-field" data-metric="{{ field.key }}" data-ranked-by="{{ field.ranked_by }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ field.title }}</button>{% endfor %}
+                </div>
                 <input class="directory-search" type="search" placeholder="Find a player" aria-label="Find a player by name">
             </div>
             <p class="directory-field-by">Ranked by {{ fields[0].ranked_by }}</p>

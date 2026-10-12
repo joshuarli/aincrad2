@@ -363,13 +363,12 @@ function buildModal(key) {
 function updatePlayerDirectory(root) {
     const directory = root.matches?.('.player-directory') ? root : root.querySelector('.player-directory');
     if (!directory) return;
-    const select = directory.querySelector('.directory-sort');
-    const metric = select.value;
+    const picked = directory.querySelector('.directory-field[aria-pressed="true"]');
+    const metric = picked.dataset.metric;
     const population = Number(directory.dataset.playerCount);
-    const option = select.selectedOptions[0];
-    const title = option.textContent;
+    const title = picked.textContent;
     const moments = JSON.parse(directory.dataset.moments);
-    directory.querySelector('.directory-field-by').textContent = `Ranked by ${option.dataset.rankedBy}`;
+    directory.querySelector('.directory-field-by').textContent = `Ranked by ${picked.dataset.rankedBy}`;
     const rows = Array.from(directory.querySelectorAll('.directory-player'));
     // A row leaves out the fields it has no place in: those are unranked, with no recorded work.
     const rankOf = row => Number(row.getAttribute(`data-rank-${metric}`) ?? population + 1);
@@ -451,9 +450,11 @@ document.addEventListener('input', event => {
     }
     updatePlayerDirectory(directory);
 });
-document.addEventListener('change', event => {
-    const select = event.target.closest?.('.directory-sort');
-    if (select) updatePlayerDirectory(select.closest('.player-directory'));
+document.addEventListener('click', event => {
+    const field = event.target.closest?.('.directory-field');
+    if (!field) return;
+    for (const other of field.parentElement.children) other.setAttribute('aria-pressed', String(other === field));
+    updatePlayerDirectory(field.closest('.player-directory'));
 });
 
 function focusTop() {
