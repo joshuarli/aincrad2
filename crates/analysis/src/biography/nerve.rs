@@ -7,7 +7,7 @@ impl Context<'_> {
     pub(super) fn nerve_chapter(&self,id:PlayerId)->Vec<BiographyLine> {
         // One reading of the life finds the tests of nerve and the last of each kind of line told beside them.
         let (mut tests,mut confided,mut turned_back,mut pushed_on)=(Vec::new(),None,None,None);
-        for (event,_) in &self.events[id.index()] {
+        for (event,_) in self.events[id.index()].iter().filter(|(event,_)|self.reads[event.kind.index()]) {
             let name=self.content.runtime.chronicle_name(event.kind);
             if event.actors.first()==Some(&id) {
                 match name {
