@@ -132,7 +132,10 @@ impl World {
         }
         let beliefs=&self.players[player.index()].beliefs;
         let changed=existing.is_none_or(|i|{let old=&beliefs[i];old.value!=incoming.value||old.confidence!=incoming.confidence||old.source!=incoming.source||old.hops!=incoming.hops||old.contested!=incoming.contested});
-        let limit=self.belief_limit(player);
+        // No memory holds fewer than the pack's limit, so a memory with room for one more under
+        // it decides nothing by its own, larger limit, which need not be reckoned.
+        let floor_limit=usize::from(self.content.tuning.belief_limit);
+        let limit=if beliefs.len()<floor_limit {floor_limit} else {self.belief_limit(player)};
         let kind_count=beliefs.partition_point(|b|b.key.kind<=kind_id)-beliefs.partition_point(|b|b.key.kind<kind_id);
         let mut fame=self.fame_touch(player);
         fame.touch(&self.content,beliefs,incoming.key);
