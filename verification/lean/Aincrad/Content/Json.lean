@@ -289,11 +289,13 @@ theorem buildMembers_nodup (kvs : List (String × JV)) :
 
 /-! ### Canonical encoding -/
 
+/-- The UTF-16 code units of one character. -/
+def unitsOf (c : Char) : List Nat :=
+  let n := c.toNat
+  if n < 0x10000 then [n] else [0xD800 + (n - 0x10000) / 1024, 0xDC00 + (n - 0x10000) % 1024]
+
 /-- The UTF-16 code units of a string. -/
-def utf16 (s : String) : List Nat :=
-  s.toList.flatMap fun c =>
-    let n := c.toNat
-    if n < 0x10000 then [n] else [0xD800 + ((n - 0x10000) >>> 10), 0xDC00 + ((n - 0x10000) &&& 0x3FF)]
+def utf16 (s : String) : List Nat := s.toList.flatMap unitsOf
 
 /-- Lexicographic order on code-unit sequences. -/
 def unitsLt : List Nat → List Nat → Bool
@@ -305,7 +307,7 @@ def unitsLt : List Nat → List Nat → Bool
 /-- Key order of canonical objects: strictly increasing UTF-16 code units. -/
 def keyLt (a b : String) : Bool := unitsLt (utf16 a) (utf16 b)
 
-private def hexLower : Array Char := "0123456789abcdef".toList.toArray
+def hexLower : Array Char := "0123456789abcdef".toList.toArray
 
 /-- One character of a string literal as `serde_json` writes it: the two quote and
 backslash escapes, the five short control escapes, `\u00xx` for the other controls,
@@ -330,27 +332,47 @@ def safeMax : Int := 2 ^ 53 - 1
 
 def encodeInt (n : Int) : List Char := (toString n).toList
 
-/-- Members in canonical order (insertion sort on distinct keys; stable by position). -/
-def sortMembers (ms : List (String × JV)) : List (String × JV) :=
-  ms.mergeSort fun a b => !keyLt b.1 a.1
+/-- Members ordered by key. The sort is stable and the keys of a duplicate-free object
+are distinct, so the result is then unique. -/
+def sortByKey (kvs : List (String × α)) : List (String × α) :=
+  kvs.mergeSort fun a b => !keyLt b.1 a.1
 
+/-- Parts separated by commas. -/
+def joinComma : List (List Char) → List Char
+  | [] => []
+  | [p] => p
+  | p :: ps => p ++ ',' :: joinComma ps
+
+/-- A member as written: the escaped key, a colon, the value's text. -/
+def renderPair (kv : String × List Char) : List Char := encodeString kv.1 ++ ':' :: kv.2
+
+mutual
 /-- The canonical text of a value, or `none` when it holds an integer outside the safe
-domain. Duplicate keys are not diagnosed here: the reader refuses them first, and the
-model proves uniqueness only for duplicate-free objects. -/
-partial def encode : JV → Option (List Char)
-  | .null => some "null".toList
-  | .bool true => some "true".toList
-  | .bool false => some "false".toList
-  | .int n => if -safeMax ≤ n && n ≤ safeMax then some (encodeInt n) else none
+domain. Duplicate keys are not diagnosed here: the reader refuses them first. -/
+def encode : JV → Option (List Char)
+  | .null => some ['n', 'u', 'l', 'l']
+  | .bool true => some ['t', 'r', 'u', 'e']
+  | .bool false => some ['f', 'a', 'l', 's', 'e']
+  | .int n => if -safeMax ≤ n ∧ n ≤ safeMax then some (encodeInt n) else none
   | .str s => some (encodeString s)
-  | .arr xs => do
-    let parts ← xs.mapM encode
-    pure (['['] ++ (",".toList |>.intercalate parts) ++ [']'])
-  | .obj ms => do
-    let parts ← (sortMembers ms).mapM fun (k, v) => do
-      let e ← encode v
-      pure (encodeString k ++ [':'] ++ e)
-    pure (['{'] ++ (",".toList |>.intercalate parts) ++ ['}'])
+  | .arr xs => (encodeElems xs).map fun ps => '[' :: (joinComma ps ++ [']'])
+  | .obj ms =>
+    (encodeMembers ms).map fun kvs => '{' :: (joinComma ((sortByKey kvs).map renderPair) ++ ['}'])
+
+def encodeElems : List JV → Option (List (List Char))
+  | [] => some []
+  | v :: vs =>
+    match encode v, encodeElems vs with
+    | some a, some r => some (a :: r)
+    | _, _ => none
+
+def encodeMembers : List (String × JV) → Option (List (String × List Char))
+  | [] => some []
+  | (k, v) :: rest =>
+    match encode v, encodeMembers rest with
+    | some a, some r => some ((k, a) :: r)
+    | _, _ => none
+end
 
 /-- Canonical bytes. -/
 def canonical (v : JV) : Option ByteArray :=

@@ -10,3 +10,4 @@ import Aincrad.Content.Schema
 import Aincrad.Content.Pack
 import Aincrad.Content.Release
 import Aincrad.Content.Weakened
+import Aincrad.Content.Canon

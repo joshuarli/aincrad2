@@ -1,5 +1,6 @@
 import Aincrad.Content.Decode
 import Aincrad.Content.Release
+import Aincrad.Content.Canon
 
 /-!
 Deliberately weakened variants of the release model, each with a counterexample.
@@ -133,5 +134,48 @@ theorem open_object_accepts_unknown_field :
   apply closed_rejects_unknown _ _ "extra"
   · simp
   · simp
+
+
+/-! ### Canonical text without a canonical order or integer domain -/
+
+/-- Members written in the order given. -/
+def encodeUnsortedObject (ms : List (String × Json.JV)) : Option (List Char) :=
+  (Json.encodeMembers ms).map fun kvs =>
+    '{' :: (Json.joinComma (kvs.map Json.renderPair) ++ ['}'])
+
+/-- Writing members in insertion order gives two texts to one value: the registered
+`encode_member_order_invariant` and `encode_eq_iff_norm_eq` fail for it. -/
+theorem insertion_order_gives_two_texts :
+    let a := [("a", Json.JV.int 1), ("b", Json.JV.int 2)]
+    let b := [("b", Json.JV.int 2), ("a", Json.JV.int 1)]
+    encodeUnsortedObject a ≠ encodeUnsortedObject b ∧
+      Json.encode (.obj a) = Json.encode (.obj b) := by
+  intro a b
+  refine ⟨by decide, ?_⟩
+  exact Canon.encode_member_order_invariant a b (List.Perm.swap _ _ _) (by decide)
+
+/-- Code-point order of keys instead of UTF-16 order. -/
+def keyLtCodePoint (a b : String) : Bool := decide (a.toList.map Char.toNat < b.toList.map Char.toNat)
+
+/-- The two orders disagree on a supplementary-plane key against U+E000: a canonical form
+sorted by code point has a different text from the one the release identities hash. -/
+theorem code_point_order_disagrees :
+    let hi := String.singleton (Char.ofNat 0x10000)
+    let lo := String.singleton (Char.ofNat 0xE000)
+    Json.keyLt hi lo = true ∧ keyLtCodePoint hi lo = false := by
+  intro hi lo
+  exact ⟨by decide, by decide⟩
+
+/-- An encoder without the integer domain would write 2^53, which the registered
+`encode_int_domain` refuses. -/
+def encodeAnyInt : Json.JV → Option (List Char)
+  | .int n => some (Json.encodeInt n)
+  | _ => none
+
+theorem unbounded_integers_are_written :
+    (encodeAnyInt (.int (2 ^ 53))).isSome = true ∧ (Json.encode (.int (2 ^ 53))).isSome = false := by
+  refine ⟨by decide, ?_⟩
+  unfold Json.encode
+  simp [Json.safeMax]
 
 end Aincrad.Content.Weakened
