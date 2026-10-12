@@ -2511,10 +2511,31 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
 }
 
 #[test]
+fn karma_is_a_needle_on_a_centered_scale_and_health_shifts_state_as_it_falls() {
+    let mut saved=fixture();let id=PlayerId(0);
+    let needle=|figure:&str|figure.split("--at:").nth(1).expect("a scale has a needle").split(';').next().unwrap().parse::<f64>().unwrap();
+    for (karma,beyond) in [(300,true),(-300,false)] {
+        saved.world.players[id.index()].renown.karma=karma;
+        let figure=context(&saved).karma_figure(id).expect("karma short of the limit has a figure");
+        assert!(figure.contains("<span class=\"scale\"")&&figure.contains("--fill: var(--karma)")&&figure.contains("<i></i>")&&!figure.contains("karma-fill"),"karma is a needle, not a filling bar: {figure}");
+        assert_eq!(needle(&figure)>50.0,beyond,"{karma} stands {} the middle: {figure}",if beyond {"right of"} else {"left of"});
+    }
+    saved.world.players[id.index()].renown.karma=0;
+    assert_eq!(needle(&context(&saved).karma_figure(id).unwrap()),50.0,"nothing held is the neutral middle");
+    // Health falls from green through yellow to red, a share at a time; the rest of the gauges keep their own hue.
+    let ctx=context(&saved);
+    let state=|after:u32|{
+        let gauge=ctx.assets.render("reading-bar.html",minijinja::context! {kind=>"health",share=>after,said=>"Health",reveal=>"",reading=>"hale"});
+        gauge.split("data-state=\"").nth(1).expect("a health gauge has a state").split('"').next().unwrap().to_owned()
+    };
+    assert_eq!((state(100),state(45),state(10)),("high".to_owned(),"mid".to_owned(),"low".to_owned()));
+}
+
+#[test]
 fn nerve_is_told_with_how_someone_stands_and_a_way_a_test_left_is_a_line_with_the_day_they_came_by_it() {
     let mut saved=fixture();let id=PlayerId(0);let entry=saved.content.nerve_entries.iter().find(|row|row.level==1&&!row.held).unwrap();let cause=saved.content.stress_causes.iter().find(|row|row.name=="dungeon").unwrap().id;
     saved.world.players[id.index()].nerve.stress=20;saved.world.players[id.index()].nerve.course.marks.push(a2_sim::life::nerve::MarkGrade {event:None,until:None,entry:entry.id,grade:1,day:2,cause});
-    let way=entry.mark;let level=entry.level;
+    let way=entry.mark;
     saved.world.players[id.index()].nerve.leisure.lifestyle.push((way,1));saved.world.players[id.index()].nerve.leisure.lifestyle.sort_by_key(|(kind,_)|*kind);
     // Its course is on the lifeline, not the sheet's standing: stress rises 12 on day 1 and another 8 on day 2.
     for (day,value) in [(1,12),(2,20)] {
@@ -2527,10 +2548,10 @@ fn nerve_is_told_with_how_someone_stands_and_a_way_a_test_left_is_a_line_with_th
     let standing=section_of(&sheet,"standing").expect("the sheet says how they stand");
     // Health, fatigue and stress are each a bar beside its word, and the figures behind each are said when the bar is pointed at.
     let stress=standing.split("<dt>Stress</dt>").nth(1).expect("how they stand says their stress").split("</dd>").next().unwrap();
-    assert!(stress.contains("class=\"nerve-bar\"")&&stress.contains("data-reveal=\"Stress 20 of 100 · nerve level ")&&stress.contains("five nerve levels")&&stress.contains(&format!("data-level=\"{level}\"")),"{stress}");
+    assert!(stress.contains("<span class=\"meter nerve\"")&&stress.contains("--share:20.0")&&stress.contains("data-reveal=\"Stress 20 of 100 · nerve level "),"{stress}");
     assert!(!stress.contains("20/100</span>")&&!stress.contains("nerve-number")&&!stress.contains("<title>"),"the figure is behind the bar, not beside it: {stress}");
     let health=standing.split("<dt>").find(|row|row.contains("Health")).expect("health is a row");
-    assert!(health.contains("data-reveal=\"Health ")&&health.contains(" HP\""),"{health}");
+    assert!(health.contains("data-reveal=\"Health ")&&health.contains(" HP\"")&&health.contains("class=\"meter hp\" data-state=\""),"{health}");
     assert!(standing.contains("<dt>Fatigue</dt><dd><span class=\"reading-bar\"><span class=\"reading-gauge\" data-reveal=\"Fatigue ")&&!standing.contains("Stress over time")&&!standing.contains("Biggest changes")&&!standing.contains("<h4>Nerve</h4>"),"{standing}");
     // Stress is a course of its own under the states held, with a dot at each of the changes that moved it most.
     let life=ctx.lifeline(id,ctx.biographies.lines(id));
