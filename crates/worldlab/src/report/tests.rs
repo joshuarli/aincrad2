@@ -653,7 +653,7 @@ fn boss_and_raid_attempts_are_labelled_and_linked_from_lives_and_chapters() {
         let label=if raid.is_some() {"Raid battle"} else {"Boss battle"};
         assert!(html.contains(&format!("{label} · "))&&html.contains(" · Retreated</a>"),"the chip says what kind of fight it was, against what, and how it ended");
         let sheet=fight_sheet(&saved);
-        assert!(sheet.contains(" vs Illfang the Kobold Lord\"")&&!sheet.contains("Kobold Lord ×"),"a boss is named, not counted: {sheet}");
+        assert!(sheet.contains("data-title=\"Against Illfang the Kobold Lord\"")&&!sheet.contains("Kobold Lord ×"),"a boss is named, not counted: {sheet}");
         let story=html.split("<template").next().unwrap();
         assert!(story.contains(&format!("data-ref=\"{}\"",Ref::Fight(FightId(0)).key())),"the chapters keep a link to the boss fight");
         assert!(sheet_in(&html,"p0").contains("class=\"chip\""),"the life story links the same fight");
@@ -1745,9 +1745,14 @@ fn common_gauges_do_not_expand_the_codex_to_unused_weapon_techniques() {
 /// The page with every calculation view taken out: what is left is what a reader is told
 /// without asking for the arithmetic.
 fn without_calculations(html:&str)->String {
-    let mut parts=html.split("<div class=\"calc\">");
-    let mut out=parts.next().unwrap().to_owned();
-    for part in parts {out.push_str(part.split_once("</div>").expect("a calculation view closes").1);}
+    // A move's working is a labelled list; a blow's old calculation block is a div. Both are cut.
+    let mut out=html.to_owned();
+    for (open,close) in [("<dl class=\"calc\">","</dl>"),("<div class=\"calc\">","</div>")] {
+        let mut parts=out.split(open);
+        let mut kept=parts.next().unwrap().to_owned();
+        for part in parts {kept.push_str(part.split_once(close).expect("a calculation view closes").1);}
+        out=kept;
+    }
     out
 }
 #[test]
@@ -1765,7 +1770,7 @@ fn a_real_runs_report_says_quantities_in_words_outside_its_calculation_views() {
     world.use_habit(player,habit.id);
     let saved=SavedRun {world:world.into(),..run};
     let html=render(&saved);
-    assert!(html.contains("<div class=\"calc\">"),"the run kept a fight with arithmetic to fold away");
+    assert!(html.contains("<dl class=\"calc\">"),"the run kept a fight with arithmetic to fold away");
     let told=without_calculations(&html);
     for counted in ["‰","permille","Permille"] {
         let at=told.find(counted);
