@@ -6,6 +6,7 @@
 //! handed it, and a scope reads each world against the one content its run was made with. The same goes for a kept
 //! fight, which every tab of the run holds alike and which is resolved again to be told. Outside a scope every reader
 //! reads the chronicle itself, resolves the fight itself, and gets the same answer.
+use std::any::{Any,TypeId};
 use std::cell::{OnceCell,RefCell};
 use std::rc::Rc;
 use std::sync::Arc;
@@ -39,6 +40,8 @@ struct Frozen {
     ties:OnceCell<Rc<Ties>>,
     travels:OnceCell<Rc<Vec<Travel>>>,
     dealings:OnceCell<Rc<Vec<Dealings>>>,
+    /// What callers outside this crate have found of the world, one answer for each type.
+    found:RefCell<Vec<(TypeId,Rc<dyn Any>)>>,
 }
 
 /// What one scope has read.
@@ -54,8 +57,10 @@ thread_local! {
     static SCOPE:RefCell<Option<Scope>>=const {RefCell::new(None)};
 }
 
-/// Runs `read` with what it asks of each world found once. The scope is this thread's and ends with `read`, however it ends.
+/// Runs `read` with what it asks of each world found once. The scope is this thread's and ends with `read`, however it ends. Read
+/// inside a scope that is already open, it is part of that scope: what the outer found is there for it.
 pub fn scoped<R>(read:impl FnOnce()->R)->R {
+    if SCOPE.with(|scope|scope.borrow().is_some()) {return read();}
     struct Restore(Option<Scope>);
     impl Drop for Restore {fn drop(&mut self) {SCOPE.with(|scope|*scope.borrow_mut()=self.0.take());}}
     let _restore=Restore(SCOPE.with(|scope|scope.borrow_mut().replace(Scope::default())));
@@ -69,7 +74,7 @@ fn of(world:&World)->Option<Rc<Frozen>> {
         let mut scope=scope.borrow_mut();
         let worlds=&mut scope.as_mut()?.worlds;
         if let Some((_,known))=worlds.iter().find(|(known,_)|*known==key) {return Some(known.clone());}
-        let frozen=Rc::new(Frozen {shape:OnceCell::new(),clears:OnceCell::new(),landmarks:OnceCell::new(),ties:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new()});
+        let frozen=Rc::new(Frozen {shape:OnceCell::new(),clears:OnceCell::new(),landmarks:OnceCell::new(),ties:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),found:RefCell::default()});
         worlds.push((key,frozen.clone()));
         Some(frozen)
     })
@@ -121,6 +126,18 @@ pub fn dealings(world:&World,content:&Content,travels:&[Travel])->Rc<Vec<Dealing
         Some(frozen)=>frozen.dealings.get_or_init(||Rc::new(crate::knowledge::dealings_all(world,content,travels))).clone(),
         None=>Rc::new(crate::knowledge::dealings_all(world,content,travels)),
     }
+}
+
+/// What `make` finds of the world, found once for every reader of the world in a scope. One answer is kept for each type `T`, so a
+/// caller names what it keeps with a type of its own.
+pub fn memo<T:'static>(world:&World,make:impl FnOnce()->T)->Rc<T> {
+    let Some(frozen)=of(world) else {return Rc::new(make());};
+    let kind=TypeId::of::<T>();
+    let known=frozen.found.borrow().iter().find(|(held,_)|*held==kind).map(|(_,value)|value.clone());
+    if let Some(known)=known {return known.downcast::<T>().unwrap_or_else(|_|unreachable!("an answer is kept under the type it is of"));}
+    let made=Rc::new(make());
+    frozen.found.borrow_mut().push((kind,made.clone()));
+    made
 }
 
 /// How much a recorder keeps, least first.

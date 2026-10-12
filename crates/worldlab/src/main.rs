@@ -519,16 +519,20 @@ fn execute(cmd:Cmd)->Result<()> {
             eprintln!("Loading {}",run.display());
             let mut saved=storage::load(&run)?;retell.apply(&mut saved)?;let path=output.unwrap_or_else(||run.join("history.html"));
             eprintln!("Rendering ({:.1}s to load)",start.elapsed().as_secs_f64());
-            // The scoring of the decisions the page links to is replayed for it, unless asked not to.
-            if !no_decisions {
-                let traced=Instant::now();
-                saved.decisions=a2_worldlab::decisions::for_page(&saved)?;
-                eprintln!("Replayed {} decisions in {:.1}s",saved.decisions.len(),traced.elapsed().as_secs_f64());
-            }
-            match assets {
-                Some(dir)=>fs::write(&path,a2_worldlab::report::render_with(&saved,&a2_worldlab::report::Assets::from_dir(&dir)?))?,
-                None=>write_history(&saved,&path)?,
-            }
+            // What listing the decisions the page links to reads of the run's worlds is what rendering the page reads of them.
+            a2_worldlab::report::reading(||->Result<()> {
+                // The scoring of the decisions the page links to is replayed for it, unless asked not to.
+                if !no_decisions {
+                    let traced=Instant::now();
+                    saved.decisions=a2_worldlab::decisions::for_page(&saved)?;
+                    eprintln!("Replayed {} decisions in {:.1}s",saved.decisions.len(),traced.elapsed().as_secs_f64());
+                }
+                match assets {
+                    Some(dir)=>fs::write(&path,a2_worldlab::report::render_with(&saved,&a2_worldlab::report::Assets::from_dir(&dir)?))?,
+                    None=>write_history(&saved,&path)?,
+                }
+                Ok(())
+            })?;
             eprintln!("Done in {:.1}s",start.elapsed().as_secs_f64());
             println!("{}",path.display());
         }

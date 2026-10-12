@@ -321,7 +321,7 @@ struct Share {
     /// How notable each event of the world is.
     reckoning:std::cell::OnceCell<Arc<a2_analysis::notability::Reckoning>>,
     /// The cause relation of the chronicle, read once for the cards, the why sheets and the life stories alike.
-    causes:std::cell::OnceCell<a2_analysis::motive::CauseIndexParts>,
+    causes:std::cell::OnceCell<Rc<a2_analysis::motive::CauseIndexParts>>,
     /// The life stories of the world as a page tells them.
     biographies:std::cell::OnceCell<Rc<BiographyIndex>>,
 }
@@ -349,11 +349,13 @@ impl Scope<'_> {
     pub(super) fn is_partial(&self)->bool {self.since.is_some()}
 }
 impl Tab {
-    fn cause_parts(&self)->&a2_analysis::motive::CauseIndexParts {self.share.causes.get_or_init(||a2_analysis::motive::CauseIndexParts::of(&self.saved.world))}
-    fn reckoning(&self)->&Arc<a2_analysis::notability::Reckoning> {self.share.reckoning.get_or_init(||Arc::new(a2_analysis::notability::Reckoning::new(&self.saved.world,&self.saved.content)))}
+    fn cause_parts(&self)->&a2_analysis::motive::CauseIndexParts {self.share.causes.get_or_init(||a2_analysis::frozen::memo(&self.saved.world,||a2_analysis::motive::CauseIndexParts::of(&self.saved.world)))}
+    fn reckoning(&self)->&Arc<a2_analysis::notability::Reckoning> {
+        self.share.reckoning.get_or_init(||Arc::clone(&a2_analysis::frozen::memo(&self.saved.world,||Arc::new(a2_analysis::notability::Reckoning::new(&self.saved.world,&self.saved.content)))))
+    }
     /// The life stories of the tab's world. `scores` are the world's own reckoning, which is what the first tab to ask builds them from.
     fn biographies(&self,scores:&[i64])->Rc<BiographyIndex> {
-        self.share.biographies.get_or_init(||Rc::new(life_stories(&self.saved,scores,self.cause_parts().shape())))
+        self.share.biographies.get_or_init(||a2_analysis::frozen::memo(&self.saved.world,||life_stories(&self.saved,scores,self.cause_parts().shape())))
         .clone()
     }
     fn scope(&self)->Scope<'_> {Scope {since:self.since.map(|fall|fall.time),places:self.definition().map(|floor|&floor.locations[..])}}
@@ -393,7 +395,7 @@ fn standing(saved:&SavedRun,world:&crate::storage::SharedWorld)->SavedRun {
 pub(crate) fn tabs(saved:&SavedRun)->Vec<Tab> {
     let content=&saved.content;let completed=floors::clears(&saved.world,content);
     let mut tabs=Vec::new();let mut since=None;
-    let told=Arc::new(told::Told::new(saved));
+    let told=Arc::clone(&a2_analysis::frozen::memo(&saved.world,||Arc::new(told::Told::new(saved))));
     // Tabs standing on the same world share what is read from it alone.
     let mut shares:Vec<(*const a2_sim::World,Rc<Share>)>=Vec::new();
     let final_reckoning=told.reckoning.clone();
@@ -470,6 +472,10 @@ pub fn explained(saved:&SavedRun)->Vec<EventId> {
 pub fn render(saved:&SavedRun)->String {render_with(saved,Assets::built_in())}
 
 /// The same page made of another set of assets.
+/// Runs `read` with what the surfaces of a history find of the run's worlds found once for all of them, so that listing what a page links to
+/// before the page is rendered reads each world once between the two.
+pub fn reading<R>(read:impl FnOnce()->R)->R {a2_analysis::frozen::scoped(read)}
+
 pub fn render_with(saved:&SavedRun,assets:&Assets)->String {
     render_report(saved,assets).0
 }
