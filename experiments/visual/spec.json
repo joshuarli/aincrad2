@@ -57,6 +57,12 @@
    "subject_match": {
     "names": 0.71,
     "numbers": 0.61
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 43,
+    "subject": 9,
+    "comparable": false
    }
   },
   {
@@ -75,6 +81,12 @@
    "subject_match": {
     "names": 0.71,
     "numbers": 0.59
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 70,
+    "subject": 14,
+    "comparable": false
    }
   },
   {
@@ -107,24 +119,36 @@
    "subject_match": {
     "names": 0.28,
     "numbers": 0.58
+   },
+   "size_proxy": {
+    "unit": "moves (details blocks)",
+    "mock": 16,
+    "subject": 20,
+    "comparable": true
    }
   },
   {
    "name": "sheet-battle-typical",
    "kind": "battle",
-   "address": "#world/e2707",
-   "key": "e2707",
-   "in_30d_run": true,
+   "address": "#world/e7022",
+   "key": "e7022",
+   "in_30d_run": false,
    "mock_html": "experiments/visual/after/sheet-battle-typical.html",
    "mock_png": "experiments/visual/after/sheet-battle-typical.png",
    "mock_height": 2921,
-   "baseline_real_height": 7970,
-   "baseline_odiff_percent": 65.77,
-   "budget_odiff_percent": 65.77,
-   "subject": "Asuna, Honoka Yamaguchi and 1 more vs Illfang the Kobold Lord",
+   "baseline_real_height": 5478,
+   "baseline_odiff_percent": 50.12,
+   "budget_odiff_percent": 50.12,
+   "subject": "Diavel, Kibaou and 2 more vs Asterius The Taurus King",
    "subject_match": {
-    "names": 0.47,
-    "numbers": 0.82
+    "names": 0.3,
+    "numbers": 0.66
+   },
+   "size_proxy": {
+    "unit": "moves (details blocks)",
+    "mock": 20,
+    "subject": 16,
+    "comparable": true
    }
   },
   {
@@ -143,24 +167,36 @@
    "subject_match": {
     "names": 0.84,
     "numbers": 0.44
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 63,
+    "subject": 35,
+    "comparable": true
    }
   },
   {
    "name": "sheet-expedition-busiest",
    "kind": "expedition",
-   "address": "#world/x2557",
-   "key": "x2557",
-   "in_30d_run": true,
+   "address": "#world/x8298",
+   "key": "x8298",
+   "in_30d_run": false,
    "mock_html": "experiments/visual/after/sheet-expedition-busiest.html",
    "mock_png": "experiments/visual/after/sheet-expedition-busiest.png",
    "mock_height": 797,
-   "baseline_real_height": 3315,
-   "baseline_odiff_percent": 79.11,
-   "budget_odiff_percent": 79.11,
-   "subject": "Raid on Illfang the Kobold Lord",
+   "baseline_real_height": 2119,
+   "baseline_odiff_percent": 68.64,
+   "budget_odiff_percent": 68.64,
+   "subject": "Daiki Ikeda alone to Illfang's Chamber",
    "subject_match": {
-    "names": 0.81,
-    "numbers": 0.44
+    "names": 0.52,
+    "numbers": 0.31
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 11,
+    "subject": 16,
+    "comparable": true
    }
   },
   {
@@ -179,6 +215,12 @@
    "subject_match": {
     "names": 0.46,
     "numbers": 0.36
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 9,
+    "subject": 7,
+    "comparable": true
    }
   },
   {
@@ -197,6 +239,12 @@
    "subject_match": {
     "names": 0.61,
     "numbers": 0.55
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 276,
+    "subject": 7,
+    "comparable": false
    }
   },
   {
@@ -215,6 +263,12 @@
    "subject_match": {
     "names": 0.67,
     "numbers": 0.88
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 7,
+    "subject": 0,
+    "comparable": false
    }
   },
   {
@@ -233,6 +287,12 @@
    "subject_match": {
     "names": 0.56,
     "numbers": 0.62
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 7,
+    "subject": 9,
+    "comparable": true
    }
   },
   {
@@ -251,6 +311,12 @@
    "subject_match": {
     "names": 0.78,
     "numbers": 0.73
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 34,
+    "subject": 0,
+    "comparable": false
    }
   },
   {
@@ -269,6 +335,12 @@
    "subject_match": {
     "names": 0.46,
     "numbers": 0.5
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 5,
+    "subject": 4,
+    "comparable": true
    }
   }
  ],
@@ -350,5 +422,6 @@
    "key": "w1050406",
    "in_30d_run": false
   }
- ]
+ ],
+ "parity_waiver": "spec stale: the mock was drawn from the previous world"
 }

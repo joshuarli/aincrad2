@@ -37,6 +37,25 @@ a mock's labels ("Durability") are part of the spec. Gate: at least 95% of the m
 tokens and 95% of its name tokens occur in the real surface, and at most 15% of the real
 surface's number+name tokens do not occur in the mock. Both are over distinct tokens.
 
+Label parity (`--spec`). The structural vocabulary, which means the same in any world: the text
+of `.kind`, h2-h4 headings, `dt`, `.tag`, `.more` (digits become `N`), `.caption`/figcaption,
+`th`, links that are not entities (no `.ref`, `data-ref`, `data-kind`) and buttons, as lower-cased
+word sets with digit tokens, function words and names dropped (names: a capitalised word that is
+mid-label, first of two capitalised words, a capitalised possessive, or any capitalised word of a
+tag or plain link). At least 85% of the
+mock's label words must be in the real surface's labels; the missing ones are listed.
+
+Waivers. A surface's `waivers` ({gate: height|parity|labels|odiff-target, reason}) and the
+spec-level `parity_waiver` print WAIVED with the reason and do not fail; the numbers still print.
+A parity waiver beginning "spec stale" also makes `--final` report the odiff target without
+failing it, since the target compares against another world's picture; budgets stay enforced.
+
+Pins (`vis pins`). Each mocked sheet is pinned to the subject whose stored sheet in the pristine
+page is comparable in size to the mock (`size_proxy`: a battle's moves, otherwise entries,
+the mock's being its rows plus its "and N more"; comparable is within half the mock's count or
+within 3) and whose visible text best
+matches the mock's name tokens. `size_proxy` and `subject_match` are recorded per surface.
+
 Conformance (`--conformance`). Computed styles of every element with a box inside the surface
 (the topmost open dialog for a sheet, the whole body for a tab and for a mock) must stay inside
 experiments/visual/tokens.json: font family equal to the serif stack (so no sans-serif), at most
@@ -277,6 +296,23 @@ function visibleText(root) {
   return parts.join(' ');
 }
 
+// The structural labels of a surface: what it calls its parts, not the entities in them.
+const LABELS = [['kind', '.kind'], ['h2', 'h2, h3, h4'], ['dt', 'dt'], ['tag', '.tag'], ['more', '.more'],
+  ['caption', '.caption, figcaption'], ['th', 'th'], ['link', 'a:not(.ref):not([data-ref]):not([data-kind]):not(.modal-close)'],
+  ['button', 'button:not(.modal-close)']];
+function labelsOf(root) {
+  const out = [], seen = new Set();
+  for (const [kind, query] of LABELS) {
+    for (const el of root.querySelectorAll(query)) {
+      if (seen.has(el) || el.getClientRects().length === 0) continue;
+      seen.add(el);
+      const text = el.textContent.replace(/\s+/g, ' ').trim();
+      if (text && !/^[\d\s.,:%+\-\u00d7\u2013\u2014]*$/.test(text)) out.push([kind, text]);
+    }
+  }
+  return out;
+}
+
 function styleTally(root) {
   const tally = {};
   const add = (cat, value, el) => {
@@ -355,6 +391,7 @@ for (const it of CFG.items) {
   const root = it.static ? document.body : (it.tab ? document.body : topModal());
   if (!root) { out.push({ ...rec, ok: false }); continue; }
   if (CFG.text) rec.text = visibleText(root);
+  if (CFG.text) rec.labels = labelsOf(root);
   if (CFG.style) rec.style = styleTally(root);
   if (!it.static && !it.tab) document.documentElement.classList.add('vis-capture');
   // The document is never shorter than the window, so a page that fits is measured by its body.
@@ -600,6 +637,41 @@ def judge_parity(real_text, mock_text):
             "mock_tokens": [len(mn), len(mw)], "real_tokens": [len(rn), len(rw)]}
 
 
+LABEL_COVERAGE = 0.85
+LABEL_NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
+LABEL_WORD = re.compile(r"[^\W_][\w'-]*")
+
+
+def label_tokens(labels):
+    """Vocabulary of a surface's structural labels: lower-cased words, with digits dropped (a
+    `.more` link keeps `N` for its number) and mid-label capitalised words dropped as names."""
+    out = set()
+    for kind, text in labels:
+        text = unicodedata.normalize("NFKC", text).replace("’", "'")
+        if kind == "more":
+            text = LABEL_NUMBER.sub("N", text)
+        words = LABEL_WORD.findall(text)
+        for i, word in enumerate(words):
+            capital = word[0].isupper() and word != "N"
+            # A name: capitalised mid-label, first of two capitalised words, or a capitalised possessive.
+            if any(c.isdigit() for c in word) or (i > 0 and capital) or (capital and kind in ("tag", "link")) or (capital and (
+                    word.endswith("'s") or (i + 1 < len(words) and words[i + 1][0].isupper()))):
+                continue
+            word = word.lower()
+            if word in STOPWORDS:
+                continue
+            if len(word) >= 2 or word == "n":
+                out.add(word)
+    return out
+
+
+def judge_labels(real_labels, mock_labels):
+    mock, real = label_tokens(mock_labels), label_tokens(real_labels)
+    missing = sorted(mock - real)
+    coverage = 1 - len(missing) / len(mock) if mock else 1.0
+    return {"ok": coverage >= LABEL_COVERAGE, "coverage": coverage, "missing": missing, "mock_tokens": len(mock)}
+
+
 # ---------------------------------------------------------------------------------------------
 # odiff
 
@@ -762,7 +834,7 @@ def capture_real(page, label, surfaces, outdir, jobs, text=True):
         url = Path(page).as_uri() + s["address"] if s["kind"] == "tab" else copy.as_uri() + s["address"]
         png = outdir / f"{s['name']}.png"
         screenshot(url, png, rec["height"])
-        return s["name"], {"name": s["name"], "ok": True, "height": rec["height"], "text": rec.get("text", ""), "png": png}
+        return s["name"], {"name": s["name"], "ok": True, "height": rec["height"], "text": rec.get("text", ""), "labels": rec.get("labels", []), "png": png}
 
     try:
         with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
@@ -797,7 +869,7 @@ def capture_mock(html_path, name, outdir, style=False, force=False):
             return rec
     rec = run_probe(html_path, [{"name": name, "static": True}], text=True, style=True, tag=f"mock-{name}", base=True)[name]
     screenshot(html_path.as_uri(), png, rec["height"], budget_ms=5000)
-    meta.write_text(json.dumps({"key": key, "height": rec["height"], "text": rec["text"], "style": rec["style"]}))
+    meta.write_text(json.dumps({"key": key, "height": rec["height"], "text": rec["text"], "labels": rec["labels"], "style": rec["style"]}))
     rec["key"], rec["png"] = key, png
     return rec
 
@@ -817,15 +889,17 @@ def default_jobs():
 # Spec gate
 
 
-WAIVABLE = ("height", "parity", "odiff-target")
+WAIVABLE = ("height", "parity", "labels", "odiff-target")
 
 
 def spec_gate(real, mock, budget, kind, diff_png, enforce_odiff=True, waivers=(), final=False):
-    """real, mock: {height, text, png}. Returns a result dict; `ok` is the gate verdict.
+    """real, mock: {height, text, labels, png}. Returns a result dict; `ok` is the gate verdict.
 
-    A waiver ({"gate": height|parity|odiff-target, "reason": ...} in spec.json) turns that gate's
-    failure into a reported WAIVED. With `final`, the odiff budget is replaced by the final target
-    (12% for tabs, 8% for sheets) unless that target is waived."""
+    A waiver ({"gate": height|parity|labels|odiff-target, "reason": ...} in spec.json, or the
+    spec-level `parity_waiver`) turns that gate's failure into a reported WAIVED. With `final`, the
+    odiff budget is replaced by the final target (12% for tabs, 8% for sheets): enforced, unless
+    that target is waived, and only reported (never failing) when the parity waiver says the mock
+    is stale, since the target then compares against another world's picture."""
     waived = {w["gate"]: w["reason"] for w in waivers}
     unknown = set(waived) - set(WAIVABLE)
     if unknown:
@@ -833,43 +907,63 @@ def spec_gate(real, mock, budget, kind, diff_png, enforce_odiff=True, waivers=()
     ratio = real["height"] / mock["height"] if mock["height"] else math.inf
     height_ok = HEIGHT_RATIO[0] <= ratio <= HEIGHT_RATIO[1]
     parity = judge_parity(real["text"], mock["text"])
+    labels = judge_labels(real.get("labels", []), mock.get("labels", []))
     pct = odiff(real["png"], mock["png"], diff_png)
     target = TARGET_TAB if kind == "tab" else TARGET_SHEET
     odiff_ok = pct <= budget + ODIFF_TOLERANCE
     target_ok = pct <= target
+    stale = "parity" in waived and waived["parity"].startswith("spec stale")
     held = {}
     if not height_ok and "height" in waived:
         held["height"] = waived["height"]
     if not parity["ok"] and "parity" in waived:
         held["parity"] = waived["parity"]
+    if not labels["ok"] and "labels" in waived:
+        held["labels"] = waived["labels"]
+    report_only = final and stale and not target_ok
     if final and not target_ok and "odiff-target" in waived:
         held["odiff-target"] = waived["odiff-target"]
-    structural = (height_ok or "height" in held) and (parity["ok"] or "parity" in held)
+    structural = (height_ok or "height" in held) and (parity["ok"] or "parity" in held) and (labels["ok"] or "labels" in held)
     if final:
-        odiff_pass = target_ok or "odiff-target" in held
+        odiff_pass = target_ok or "odiff-target" in held or report_only
     else:
         odiff_pass = odiff_ok or not enforce_odiff
-    return {"ratio": ratio, "height_ok": height_ok, "parity": parity, "odiff": pct, "odiff_ok": odiff_ok,
-            "budget": budget, "target": target, "target_ok": target_ok, "waived": held,
+    return {"ratio": ratio, "height_ok": height_ok, "parity": parity, "labels": labels, "odiff": pct, "odiff_ok": odiff_ok,
+            "budget": budget, "target": target, "target_ok": target_ok, "waived": held, "target_report": report_only,
             "structural_ok": structural, "ok": structural and odiff_pass}
 
 
 def print_spec_table(rows):
-    print(f"{'surface':28} {'real':>6} {'mock':>6} {'ratio':>5}  {'num%':>5} {'name%':>5} {'extra%':>6}  {'odiff%':>6} {'budget':>6} {'target':>6}  verdict")
+    print(f"{'surface':28} {'real':>6} {'mock':>6} {'ratio':>5}  {'lab%':>5}  {'num%':>5} {'name%':>5} {'extra%':>6}  {'odiff%':>6} {'budget':>6} {'target':>6}  verdict")
     for name, real_h, mock_h, r in rows:
         p = r["parity"]
         flags = [f for f, bad in (("HEIGHT", not r["height_ok"] and "height" not in r["waived"]),
+                                  ("LABELS", not r["labels"]["ok"] and "labels" not in r["waived"]),
                                   ("PARITY", not p["ok"] and "parity" not in r["waived"]),
                                   ("ODIFF", not r["odiff_ok"] and not r.get("final")),
-                                  ("TARGET", r.get("final") and not r["target_ok"] and "odiff-target" not in r["waived"])) if bad]
+                                  ("TARGET", r.get("final") and not r["target_ok"] and "odiff-target" not in r["waived"]
+                                   and not r["target_report"])) if bad]
         verdict = "ok" if r["ok"] else "FAIL " + " ".join(flags)
         if r["waived"]:
             verdict += " [WAIVED " + ",".join(r["waived"]) + "]"
-        print(f"{name:28} {real_h:>6} {mock_h:>6} {r['ratio']:>5.2f}  {p['number_coverage'] * 100:>5.1f} {p['name_coverage'] * 100:>5.1f} "
-              f"{p['extra'] * 100:>6.1f}  {r['odiff']:>6.2f} {r['budget']:>6.2f} {r['target']:>5.0f}{'*' if r['target_ok'] else ' '}  {verdict}")
+        if r["target_report"]:
+            verdict += " [target REPORT]"
+        print(f"{name:28} {real_h:>6} {mock_h:>6} {r['ratio']:>5.2f}  {r['labels']['coverage'] * 100:>5.1f}  {p['number_coverage'] * 100:>5.1f} "
+              f"{p['name_coverage'] * 100:>5.1f} {p['extra'] * 100:>6.1f}  {r['odiff']:>6.2f} {r['budget']:>6.2f} {r['target']:>5.0f}{'*' if r['target_ok'] else ' '}  {verdict}")
     for name, _, _, r in rows:
         for gate, reason in r["waived"].items():
             print(f"  WAIVED {name} {gate}: {reason}")
+        if not r["labels"]["ok"]:
+            print(f"  {name}: labels missing {r['labels']['missing'][:14]}")
+
+
+def surface_waivers(spec, surface):
+    """The surface's own waivers, plus the spec-level parity waiver for a mock from another world."""
+    waivers = list(surface.get("waivers", []))
+    reason = spec.get("parity_waiver")
+    if reason and not any(w["gate"] == "parity" for w in waivers):
+        waivers.append({"gate": "parity", "reason": reason})
+    return waivers
 
 
 def measure_spec(args, page, label, spec, tokens=None):
@@ -886,7 +980,7 @@ def measure_spec(args, page, label, spec, tokens=None):
             results[s["name"]] = {"ok": False, "error": "the surface did not open"}
             continue
         results[s["name"]] = spec_gate(r_rec, m_rec, s["budget_odiff_percent"], s["kind"], diff_dir / f"{s['name']}.png",
-                                       enforce_odiff=(label != "30d"), waivers=s.get("waivers", []),
+                                       enforce_odiff=(label != "30d"), waivers=surface_waivers(spec, s),
                                        final=getattr(args, "final", False))
         results[s["name"]]["final"] = getattr(args, "final", False)
         results[s["name"]]["real_height"], results[s["name"]]["mock_height"] = r_rec["height"], m_rec["height"]
@@ -929,7 +1023,7 @@ def gate_spec(args):
     for n, _, _, r in rows:
         p = r["parity"]
         if not p["ok"]:
-            print(f"  {n}: parity missing numbers {p['missing_numbers']} names {p['missing_names']}")
+            print(f"  {n}: parity{' (waived)' if 'parity' in r['waived'] else ''} missing numbers {p['missing_numbers']} names {p['missing_names']}")
     for n in missing:
         print(f"  {n}: did not open")
     (work() / f"spec-{label}.json").write_text(json.dumps(
@@ -1132,6 +1226,27 @@ def cmd_mocks(args):
 
 PIN_PROXY_CANDIDATES = 8
 PIN_ALL_BELOW = 60
+DAY_ENTRY = re.compile(r"\bDay \d+\b")
+
+
+def size_proxy(kind, markup, mock=False):
+    """How much a subject has to tell, counted in markup that is not the redesigned page: a battle's
+    moves (one `<details>` calculation each) and, for every other kind, its entries. A stored
+    sheet in the pristine page has an entry per `<li>` or `<tr>`; a mock shows rows (`.row`) and
+    says how many more it left out ("and 12 more"), so its entries are the rows plus those
+    numbers. A candidate is comparable to the mock when its count is within half the mock's, or
+    within 3."""
+    if kind == "battle":
+        return markup.count("<details"), "moves (details blocks)"
+    if mock:
+        more = sum(int(n) for text in re.findall(r'<a class="more"[^>]*>(.*?)</a>', markup, re.S)
+                   for n in re.findall(r"\d+", re.sub(r"<[^>]+>", "", text))[:1])
+        return markup.count('class="row') + more, "entries (rows plus 'and N more')"
+    return markup.count("<li") + markup.count("<tr"), "entries (li and tr)"
+
+
+def comparable(count, mock_count):
+    return abs(count - mock_count) <= max(3, mock_count // 2)
 
 
 def cmd_pins(args):
@@ -1142,9 +1257,10 @@ def cmd_pins(args):
     page, label = page_for(args, baseline=args.baseline)
     html = Path(page).read_text(encoding="utf8")
     mocks = capture_mocks(spec, work("mock-shots"), args.jobs or default_jobs())
-    sheets = {}
+    sheets, raw = {}, {}
     for m in re.finditer(r'<template data-sheet="([^"]+)"([^>]*)>(.*?)</template>', html, re.S):
         key, attrs, body = m.groups()
+        raw.setdefault(key, body)
         kind = re.search(r'data-kind="([^"]*)"', attrs)
         title = re.search(r'data-title="([^"]*)"', attrs)
         sheets.setdefault(key, (kind.group(1) if kind else "-", htmllib.unescape(title.group(1)) if title else "",
@@ -1156,13 +1272,20 @@ def cmd_pins(args):
         mock_title = re.search(r"<title>(.*?)</title>", (ROOT / s_["mock_html"]).read_text(encoding="utf8"), re.S).group(1)
         mn, mw = tokens_of(mocks[s_["name"]]["text"])
         _, tw = tokens_of(htmllib.unescape(mock_title))
-        ranked = []
+        mock_size, unit = size_proxy(s_["kind"], (ROOT / s_["mock_html"]).read_text(encoding="utf8"), mock=True)
+        ranked, sizes = [], {}
         for key, (kind, title, body) in sheets.items():
             if kind != s_["kind"]:
                 continue
+            sizes[key] = size_proxy(kind, raw[key])[0]
             _, rw = tokens_of(title + " " + body)
             _, twt = tokens_of(title)
             ranked.append((len(mw & rw) / max(1, len(mw)) + 2 * len(tw & twt) / max(1, len(tw)), key))
+        # Restrict to comparable sizes when any exist. Where none does the stored sheet summarises what
+        # the mock lists, the proxy says nothing, and the best name match stands unrestricted.
+        fit = [t for t in ranked if comparable(sizes[t[1]], mock_size)]
+        used_size = bool(fit)
+        ranked = fit or ranked
         ranked.sort(key=lambda t: (-t[0], t[1]))
         # A kind with few sheets is opened whole; a large one by the best-ranked few.
         keys = [k for _, k in (ranked if len(ranked) <= PIN_ALL_BELOW else ranked[:PIN_PROXY_CANDIDATES])]
@@ -1186,7 +1309,9 @@ def cmd_pins(args):
         s_["key"], s_["address"] = key, f"#world/{key}"
         s_["subject"] = sheets[key][1] or key
         s_["subject_match"] = {"names": round(names, 2), "numbers": round(nums, 2)}
-        print(f"{s_['name']:26} {key:10} {names * 100:>6.0f} {nums * 100:>6.0f}  {s_['subject']}"
+        s_["size_proxy"] = {"unit": unit, "mock": mock_size, "subject": sizes[key],
+                            "comparable": comparable(sizes[key], mock_size)}
+        print(f"{s_['name']:26} {key:10} {names * 100:>6.0f} {nums * 100:>6.0f}  size {mock_size}->{sizes[key]}  {s_['subject']}"
               + ("   POOR: under 60% of the mock's names" if names < 0.6 else "")
               + "   runners-up " + ", ".join(f"{k} {n * 100:.0f}" for n, _, k in scored[1:3]))
     SPEC_PATH.write_text(json.dumps(spec, indent=1) + "\n", encoding="utf8")
@@ -1481,6 +1606,9 @@ def cmd_selftest(args):
         r = spec_gate(t, m, 0.0, s["kind"], base / f"{s['name']}-diff.png")
         check(r["ok"] and r["odiff"] == 0.0 and r["height_ok"] and r["parity"]["ok"],
               f"{s['name']}: mock vs a second capture of itself: odiff {r['odiff']:.2f}% height {r['ratio']:.2f} parity ok={r['parity']['ok']}")
+        lab = judge_labels(t["labels"], m["labels"])
+        check(lab["ok"] and lab["coverage"] == 1.0 and lab["mock_tokens"] > 0,
+              f"{s['name']}: label parity of the mock with itself: {lab['mock_tokens']} label words, coverage {lab['coverage'] * 100:.0f}%")
         counts, violations = judge_conformance(m["style"], tokens)
         check(not violations, f"{s['name']}: the mock itself conforms ({counts['font_sizes']} sizes, {counts['spacing_values']} spacing values)"
               + ("" if not violations else "; " + "; ".join(f"{v['rule']} {v['value']}" for v in violations[:4])))
@@ -1531,6 +1659,32 @@ def cmd_selftest(args):
         check(r["ok"] == expect_ok and (expect_ok or r["missing_numbers"]),
               f"{count} of {len(numbers)} numbers deleted from the markup: parity {'passes' if expect_ok else 'fails'} "
               f"(number coverage {r['number_coverage'] * 100:.1f}%, missing {r['missing_numbers'][:4]})")
+    # 3b. Headings deleted: the fewest, in page order, that take label coverage below 85%, on the
+    # mock whose headings carry the largest share of its vocabulary.
+    def heading_share(surface):
+        labels = mocks[surface["name"]]["labels"]
+        return 1 - len(label_tokens([l for l in labels if l[0] != "h2"])) / max(1, len(label_tokens(labels)))
+    hs = max((x for x in spec["surfaces"] if x["kind"] != "tab"), key=heading_share)
+    hmock, horig = mocks[hs["name"]], (ROOT / hs["mock_html"]).read_text(encoding="utf8")
+    heads = [i for i, (kind, _) in enumerate(hmock["labels"]) if kind == "h2"]
+    cut_k = next((k for k in range(1, len(heads) + 1)
+                  if not judge_labels([l for i, l in enumerate(hmock["labels"]) if i not in heads[:k]], hmock["labels"])["ok"]), None)
+    check(cut_k is not None, f"deleting headings can take {hs['name']}'s label coverage below 85% ({len(heads)} headings)")
+    if cut_k:
+        for count, expect_ok in ((cut_k - 1, True), (cut_k, False)):
+            seen = [0]
+
+            def drop(m_, count=count):
+                seen[0] += 1
+                return "" if seen[0] <= count else m_.group()
+            html = re.sub(r"<h[2-4][^>]*>.*?</h[2-4]>", drop, horig, flags=re.S)
+            path = site / "after" / f"{hs['name']}-headings.html"
+            path.write_text(html, encoding="utf8")
+            rec = capture_mock(path, f"headings-{count}", base / "doctored", style=True, force=True)
+            r = judge_labels(rec["labels"], hmock["labels"])
+            check(r["ok"] == expect_ok and (expect_ok or r["missing"]),
+                  f"{count} of {len(heads)} headings deleted from {hs['name']}: label parity {'passes' if expect_ok else 'fails'} "
+                  f"(coverage {r['coverage'] * 100:.0f}%, missing {r['missing'][:4]})")
     # 4. A block moved.
     blocks = list(re.finditer(r'<section class="section">.*?</section>', original, re.S))
     check(len(blocks) >= 2, "the mock has two sections to swap")
