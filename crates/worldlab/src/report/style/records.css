@@ -16,7 +16,7 @@
 /* A why that is no sheet of its own is a quiet line under the statement it explains. */
 .why-line { display: block; color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); }
 .why:hover { background: color-mix(in srgb, var(--accent) 10%, transparent); border-color: var(--accent); }
-.ref[data-kind="death"] { --ref: var(--bad); }
+.ref[data-kind="death"] { color: var(--bad); }
 .modal[data-kind="why"] { --modal-rule: var(--accent); }
 .modal[data-kind="death"] { --modal-rule: var(--bad); }
 .modal[data-kind="why"], .modal[data-kind="death"] { width: min(var(--modal-medium), 100%); }
@@ -52,7 +52,7 @@
 /* ── What people knew ────────────────────────────────────────────────────── */
 /* A fact's travel is a tree across the days: a dot where each first held it, a line
    from whoever told them. Its own eyes are a filled dot; a telling is a ring. */
-.ref[data-kind="fact"] { --ref: var(--k-lore); }
+.ref[data-kind="fact"] { color: var(--lore); }
 .modal[data-kind="fact"] { --modal-rule: var(--k-lore); }
 .kn-edge { fill: none; stroke: var(--line-strong); stroke-width: 1.25; stroke-linejoin: round; }
 .kn-edge[data-sold] { stroke: var(--k-lore); stroke-dasharray: 4 2; }

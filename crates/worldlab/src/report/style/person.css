@@ -12,8 +12,6 @@
 .reading-gauge { flex: none; display: block; width: 7.5rem; }
 .reading-gauge > .hp, .reading-gauge > .meter, .reading-gauge .nerve-bar { width: 100%; }
 .reading-gauge > .nerve-reading { display: block; }
-.meter { position: relative; display: block; height: 8px; border-radius: var(--radius-pill); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
-.meter::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--share) * 1%); border-radius: inherit; background: var(--text-muted); }
 /* A line of a timeline that opens something leads with what opens it. */
 .story .chip { margin-right: var(--space-2); }
 /* What a person has on them, as a few short lines: a label, then each thing as its picture
@@ -57,10 +55,10 @@
 [data-sort="trade"] { --sort: var(--text-muted); --dash: 5 3; }
 [data-sort="harm"] { --sort: var(--bad); }
 [data-sort="loss"] { --sort: var(--text-muted); --dash: 1 3; }
-.ref[data-kind="group"] { --ref: var(--c-player); }
-.ref[data-kind="record"] { --ref: var(--k-lore); }
+.ref[data-kind="group"] { color: var(--c-player); }
+.ref[data-kind="record"] { color: var(--lore); }
 /* A way of life someone came by keeps the tint of its good or ill; it opens their own history with it. */
-.ref[data-kind="record"][data-valence] { --ref: var(--tone); color: color-mix(in srgb, var(--tone) 58%, var(--text)); }
+.ref[data-kind="record"][data-valence] { color: color-mix(in srgb, var(--tone) 58%, var(--text)); }
 .modal[data-kind="record"] { --modal-rule: var(--k-lore); }
 .modal[data-kind="record"] { width: min(var(--modal-medium), 100%); }
 .ego { --tl-surface: var(--surface); margin: var(--space-3) 0 0; }

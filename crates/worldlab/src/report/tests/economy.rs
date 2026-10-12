@@ -91,7 +91,7 @@ fn the_economy_is_a_chart_of_col_by_day_and_a_line_for_every_count_with_every_fi
     assert_eq!(html.matches("<script").count(),1);
     assert!(!section.contains('‰')&&!section.contains("permille"));
     let style=Assets::built_in().style.as_str();
-    for mode in ["--series-1: #2a78d6;","--series-1: #3987e5;"] {assert!(style.contains(mode),"the bar colours have a step for each of light and dark: {mode}");}
+    assert!(style.contains("--series-1: #2a78d6;"),"the bar colours have a series colour");
 }
 
 #[test]

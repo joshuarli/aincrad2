@@ -961,9 +961,10 @@ fn podium_players_carry_rank_styling_in_mentions_and_sheets() {
     assert!(fourth.contains("data-rank=\"4\"")&&!fourth.contains("data-medal"),"ranks four to ten are marked but have no medal: {fourth}");
 }
 #[test]
-fn the_design_system_adapts_to_color_scheme_motion_and_print() {
+fn the_design_system_is_light_only_and_adapts_to_motion_and_print() {
     let html=render(&fixture());
-    for needle in ["prefers-color-scheme: dark","prefers-reduced-motion: reduce","@media print","--rarity-legendary:","--tier-4:","--medal-gold:","--hp-saturation:"] {assert!(html.contains(needle),"{needle}");}
+    for needle in ["prefers-reduced-motion: reduce","@media print","--rarity-legendary:","--tier-4:","--medal-gold:","--hp-saturation:"] {assert!(html.contains(needle),"{needle}");}
+    assert!(!html.contains("prefers-color-scheme"),"the page has one scheme, light");
 }
 #[test]
 fn recurring_group_narrative_has_real_joint_hunts_and_deduplicated_cast() {
