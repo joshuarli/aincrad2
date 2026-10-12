@@ -84,14 +84,14 @@ template "knowledge-from" { text "from {who}" }
 template "knowledge-from-book" { text "from a book" }
 template "knowledge-from-eyes" { text "by their own eyes" }
 template "knowledge-note" { text "Day {day}: {said}" }
-template "knowledge-tree-said" { text "The first to hold it, where they first did"; many "The first {count} to hold it, each where they first did" }
-template "knowledge-lede-first" { text "{fact}: first held by {who} on day {day}, {how}." }
-template "knowledge-came" { text "{heard} of {count} person came to hold it and {never} never heard;"; many "{heard} of {count} people came to hold it and {never} never heard;" }
-template "knowledge-holders" { text "{count} holds it {when}."; many "{count} hold it {when}." }
-template "knowledge-lede-held" { text "{fact}: {heard} of {count} person holds it {when}, the first of them {who} since day {day}. The pack does not record each hearing of this kind of fact, so this is who holds it now, when each came to and from whom; whoever has since lost it is not told."; many "{fact}: {heard} of {count} people hold it {when}, the first of them {who} since day {day}. The pack does not record each hearing of this kind of fact, so this is who holds it now, when each came to and from whom; whoever has since lost it is not told." }
-template "knowledge-tellings" { text "{count} telling taken in, first hearings and later ones"; many "{count} tellings taken in, first hearings and later ones" }
-template "knowledge-sale-row" { text "Day {day}: {seller} to {buyer} for {col}" }
-template "knowledge-sold-all" { text "{count} time for {col} col in all"; many "{count} times for {col} col in all" }
+template "knowledge-tree-said" { text "The first to hold it, by day."; many "The first {count} of the {heard} to hold it, by day." }
+template "knowledge-lede-first" { text "First held by {who} on day {day}, {how}." }
+template "knowledge-came" { text "{heard} of the {count} came to hold it, {never} never heard,"; many "{heard} of the {count} came to hold it, {never} never heard," }
+template "knowledge-holders" { text "and {count} holds it {when}."; many "and {count} hold it {when}." }
+template "knowledge-lede-held" { text "{heard} of the {count} hold it {when}, the first of them {who} since day {day}. Only who holds it now is recorded, not each hearing, so the days are when they came by it."; many "{heard} of the {count} hold it {when}, the first of them {who} since day {day}. Only who holds it now is recorded, not each hearing, so the days are when they came by it." }
+template "knowledge-tellings" { text "{count} time"; many "{count} times" }
+template "knowledge-sale-row" { text "{seller} to {buyer}{times}" }
+template "knowledge-sold-all" { text "{count} time, for {col}"; many "{count} times, for {col}" }
 template "knowledge-tip-tracked" { text "First held day {day} · {heard} of {people} heard · {sold} sold" }
 template "knowledge-tip-held" { text "Held by {heard} of {people}" }
 template "knowledge-cost" { text "{victim} acted on {fact} as {believed} when it was {actual}, and lost {hp} strength on day {day}{died}. {word}" }
@@ -126,12 +126,12 @@ template "places-way-said" { text "{from} to {to}: {count} minute{hidden}{closed
 template "places-way-hidden" { text ", hidden until found" }
 template "places-way-closed" { text ", {why}" }
 template "places-here" { text "{count} here" }
-template "places-died-here" { text "{count} died here" }
+template "places-died-here" { text "{count} fell here" }
 template "places-hunts" { text "{count} hunt"; many "{count} hunts" }
 template "places-fights" { text "{count} fight"; many "{count} fights" }
 template "places-cause-none" { text "not in a fight" }
 template "places-death-mark" { text "{who} died on day {day}, of {cause}" }
-template "places-more-died" { text "{count} more died here" }
+template "places-more-died" { text "{count} more fell here" }
 template "places-fought" { text "Met {met} and {how}, {harm} HP lost, on {outing}" }
 template "fight-how-won" { text "won" }
 template "fight-how-ran" { text "ran" }

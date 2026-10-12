@@ -1,21 +1,11 @@
 {% from "ui.html" import facts %}
-{# A fact's sheet: what it is and who first held it, how it was told and sold, and its travel drawn. #}
+{#
+  A fact: the one sentence of who first held it and how far it went, the figures of its telling
+  and sale, the days it spread over drawn as bars, then its first sales and who was misled.
+#}
 <p class="lede">{{ lede }}</p>
-{{ facts(facts_rows, "wide") }}
-<h3>How it travelled</h3>
+{{ facts(facts_rows, "") }}
 {{ tree }}
-<p class="note">A row is one person's first hearing, placed on the day it happened; a line runs down and across from whoever told them, dashed where it was sold. A filled dot came by it with their own eyes. {% if drawn < heard %}The first {{ drawn }} of {{ heard }} are drawn.{% endif %}</p>
-{# Who was told it wrong and saw otherwise, and what acting on it cost. #}
-{% if misheard %}
-    <h3>Who heard it wrong</h3>
-    <ul class="believed">
-        {% for one in misheard %}
-            <li>{{ one.who }} had it from {{ one.from }} on day {{ one.heard }} as {{ one.value }}, and on day {{ one.found }} saw for themselves that it was {{ one.actual }}.</li>
-        {% endfor %}
-    </ul>
-    {% if more_misheard %}<p class="note">And {{ more_misheard }} more found the same way that what they had been told was not so.</p>{% endif %}
-{% endif %}
-{% if costs %}
-    <h3>What acting on it cost</h3>
-    <ul class="believed">{% for cost in costs %}<li>{{ cost }}</li>{% endfor %}</ul>
-{% endif %}
+{% for held in sections %}
+    <section class="section" data-section="{{ held.key }}"><h2>{{ held.lead }}</h2>{{ held.body }}</section>
+{% endfor %}

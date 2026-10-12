@@ -9,17 +9,28 @@ use a2_analysis::knowledge::{self,Hearing,Travel};
 use a2_base::ids::PlayerId;
 use a2_sim::state::FactKey;
 use super::sheets::{Ctx,Entry,Facts,Ref};
-use super::presentation::LIST_ROWS;
-use super::timeline::{axis,Scale,LIFE_WIDTH};
-use super::works::{capital,col as col_said};
+use super::works::{capital,col as col_said,detail_row,money,more_line};
 use super::{escape,grouped,Scope};
 
 /// How many first hearings a fact's drawing shows, a row each.
 const DRAWN:usize=36;
-/// How far apart the rows of the drawing sit.
-const PITCH:i64=14;
+/// The drawing of a fact's days, in its own units: how many days it draws bars with words beside them for, how far apart those bars
+/// sit and how wide they are, the room slim bars share, and where the baseline and the tallest bar stand.
+const BARS_WITH_WORDS:usize=4;
+const BAR_SLOT:i64=128;
+const BAR_WIDE:i64=56;
+const BAR_ROOM:i64=528;
+const BAR_VIEW:i64=560;
+const BAR_ORIGIN:i64=40;
+const BAR_MARGIN:i64=16;
+const BAR_LABEL:i64=56;
+const BAR_BASE:i64=98;
+const BAR_TALL:i64=63;
+const BAR_AXIS:i64=24;
 /// How many of anything a list tells before it says how many more there are.
-const LISTED:usize=6;
+const LISTED:usize=5;
+/// How many rows of first sales a fact's sheet lists.
+const SALE_ROWS:usize=5;
 /// How many rows of one kind of what a person knew a sheet lists before it says how many more there are: nobody reads a hundred.
 const KNOWN_ROWS:usize=6;
 
@@ -51,35 +62,49 @@ impl<'a> Ctx<'a> {
             (None,false,_)=>self.say_plain("knowledge-from-eyes",&[]),
         }
     }
-    /// A fact's first hearings as a tree across the run's days: a row for each person, a
-    /// dot where they first held it, and a line down and across from whoever told them.
-    fn travel_tree(&self,travel:&Travel)->String {
-        let world=&self.saved.world;let scale=Scale::new(world.time,LIFE_WIDTH);
+    /// A fact's first hearings by the day they happened: a bar for each day, the part of it who saw the thing themselves in solid
+    /// green and the part who were told it in light, and the busiest day in the accent. Who they were is for the rows and sheets of
+    /// the people; the drawing says how fast it went.
+    fn hearing_days(&self,travel:&Travel)->String {
         let drawn=&travel.hearings[..travel.hearings.len().min(DRAWN)];
-        // Whoever told someone is their parent where they are drawn and held it first; everyone else is a root.
-        let parent:Vec<Option<usize>>=drawn.iter().enumerate().map(|(index,hearing)|hearing.from.and_then(|from|drawn[..index].iter().position(|earlier|earlier.learner==from))).collect();
-        let mut order=Vec::with_capacity(drawn.len());
-        let mut stack:Vec<usize>=(0..drawn.len()).rev().filter(|index|parent[*index].is_none()).collect();
-        while let Some(index)=stack.pop() {
-            order.push(index);
-            stack.extend((0..drawn.len()).rev().filter(|child|parent[*child]==Some(index)));
+        let (first,last)=drawn.iter().fold((u32::MAX,0),|(first,last),hearing|(first.min(hearing.time.day()),last.max(hearing.time.day())));
+        let span=usize::try_from(last-first+1).expect("days fit");
+        // Their own eyes: no one told them, no book and no registry.
+        let mut days=vec![(0u32,0u32);span];
+        for hearing in drawn {
+            let day=&mut days[usize::try_from(hearing.time.day()-first).expect("days fit")];
+            if hearing.from.is_none()&&!hearing.read&&hearing.registry.is_none() {day.0+=1;} else {day.1+=1;}
         }
-        let mut row=vec![0i64;drawn.len()];
-        for (at,index) in order.iter().enumerate() {row[*index]=i64::try_from(at).expect("rows fit");}
-        let y=|index:usize|row[index]*PITCH+PITCH/2;
-        let height=i64::try_from(drawn.len()).expect("rows fit")*PITCH;
-        let (mut edges,mut nodes)=(Vec::new(),Vec::new());
-        for (index,hearing) in drawn.iter().enumerate() {
-            let x=scale.x(hearing.time);
-            if let Some(from)=parent[index] {edges.push(context! {sold=>hearing.sold.is_some(),from_x=>scale.x(drawn[from].time),from_y=>y(from),y=>y(index),x});}
-            let (anchor,tx)=if x>scale.width-120 {("end",x-7)} else {("start",x+7)};
-            nodes.push(context! {
-                key=>self.key(Ref::Player(hearing.learner)),note=>html(self.say_plain("knowledge-note",&[("{day}",hearing.time.day().to_string()),("{said}",self.hearing_said(hearing,false))])),name=>self.label(Ref::Player(hearing.learner)),
-                root=>parent[index].is_none(),wrong=>travel.misheard.iter().any(|misheard|misheard.learner==hearing.learner&&misheard.heard==hearing.time),x,y=>y(index),tx,anchor,
-            });
-        }
+        let (seen,told)=days.iter().fold((0,0),|(seen,told),day|(seen+day.0,told+day.1));
+        let busiest=days.iter().enumerate().fold(0,|best,(index,day)|if day.0+day.1>days[best].0+days[best].1 {index} else {best});
+        let tallest=i64::from((days[busiest].0+days[busiest].1).max(1));
+        // A few days are wide bars with their words beside them; many are slim, and their figures are in the tooltips.
+        let inline=span<=BARS_WITH_WORDS;
+        let slot=if inline {BAR_SLOT} else {(BAR_ROOM/i64::try_from(span).expect("days fit")).max(2)};
+        let bar=(slot*3/4).clamp(2,BAR_WIDE);
+        let origin=if inline {BAR_ORIGIN} else {BAR_MARGIN};
+        let width=if inline {origin+i64::try_from(span).expect("days fit")*slot+BAR_MARGIN+BAR_LABEL} else {BAR_VIEW};
+        let step=span.div_ceil(8);
+        let height=|count:u32|a2_base::fixed::mul_div(i64::from(count),BAR_TALL,tallest);
+        let bars:Vec<_>=days.iter().enumerate().map(|(index,(seen,told))|{
+            let x=origin+i64::try_from(index).expect("days fit")*slot+(slot-bar)/2;
+            let (seen_high,total_high)=(height(*seen),height(seen+told));
+            let day=first+u32::try_from(index).expect("days fit");
+            context! {
+                x,wide=>bar,day,total=>seen+told,peak=>index==busiest,seen_y=>BAR_BASE-seen_high,seen_high,told_y=>BAR_BASE-total_high,told_high=>total_high-seen_high,
+                count_y=>BAR_BASE-total_high-6,counted=>bar>=12&&seen+told>0,
+                said=>if index==0||index+1==span||index%step==0 {Some(if inline {format!("Day {day}")} else {day.to_string()})} else {None},
+                tip=>format!("Day {day}: {seen} saw it, {told} were told"),
+            }
+        }).collect();
+        // The words beside the bars: how many saw it, at the first day any did, and how many were told, where the day was busiest.
+        let beside=|index:usize|origin+i64::try_from(index).expect("days fit")*slot+(slot-bar)/2+bar+8;
+        let saw=days.iter().position(|day|day.0>0).filter(|_|inline&&seen>0).map(|index|context! {x=>beside(index),said=>format!("{seen} saw it")});
+        let was_told=Some(days[busiest].1).filter(|told|inline&&*told>0).map(|told|context! {x=>beside(busiest),y=>BAR_BASE-height(days[busiest].0+days[busiest].1)/2,said=>format!("{told} told")});
         self.assets.render("travel-tree.html",context! {
-            width=>scale.width,height,edges,nodes,figure=>format!("{} of {}",drawn.len(),travel.hearings.len()),said=>self.say_counted("knowledge-tree-said",drawn.len(),&[]),days=>axis(&scale,world.time.day()),
+            width,base=>BAR_BASE,view_height=>BAR_BASE+BAR_AXIS,line_to=>width-BAR_MARGIN,bars,saw,was_told,
+            said=>self.say_counted("knowledge-tree-said",drawn.len(),&[("{heard}",travel.hearings.len().to_string()),("{seen}",seen.to_string()),("{told}",told.to_string())]),
+            split=>if span>BARS_WITH_WORDS {Some(format!("{seen} saw it, {told} were told"))} else {None},
         })
     }
 
@@ -88,26 +113,56 @@ impl<'a> Ctx<'a> {
         let people=world.players.len();let heard=travel.hearings.len();
         let found=travel.found().expect("a fact that travelled was held by someone");
         let lede=if travel.tracked {
-            let first=self.say_plain("knowledge-lede-first",&[("{fact}",capital(&self.fact_said(key))),("{who}",self.mention(Ref::Player(found.learner))),("{day}",found.time.day().to_string()),("{how}",self.hearing_said(found,true))]);
+            let first=self.say_plain("knowledge-lede-first",&[("{who}",self.mention(Ref::Player(found.learner))),("{day}",found.time.day().to_string()),("{how}",self.hearing_said(found,true))]);
             let came=self.say_counted("knowledge-came",people,&[("{heard}",heard.to_string()),("{never}",(people-heard.min(people)).to_string())]);
             let holders=self.say_counted("knowledge-holders",travel.holders,&[("{when}",self.moment.when(&self.saved.world.telling).to_string())]);
             format!("{first} {came} {holders}")
         } else {
-            self.say_counted("knowledge-lede-held",people,&[("{fact}",capital(&self.fact_said(key))),("{heard}",heard.to_string()),("{when}",self.moment.when(&self.saved.world.telling).to_string()),("{who}",self.mention(Ref::Player(found.learner))),("{day}",found.time.day().to_string())])
+            self.say_counted("knowledge-lede-held",people,&[("{heard}",heard.to_string()),("{when}",self.moment.when(&self.saved.world.telling).to_string()),("{who}",self.mention(Ref::Player(found.learner))),("{day}",found.time.day().to_string())])
         };
+        // The strip says how often it was told and what it fetched; the first sales are rows, a repeated pair of seller and buyer one row.
         let mut facts=Facts::default();
         if travel.tracked {facts=facts.add("Told",self.say_counted("knowledge-tellings",travel.tellings,&[]));}
+        let mut sections=Vec::new();
         if !travel.sales.is_empty() {
-            let sales=travel.sales.iter().take(LIST_ROWS).map(|(event,seller,buyer,col)|self.say_plain("knowledge-sale-row",&[("{day}",world.chronicle[event.index()].time.day().to_string()),("{seller}",self.mention(Ref::Player(*seller))),("{buyer}",self.mention(Ref::Player(*buyer))),("{col}",col_said(*col))])).collect::<Vec<_>>();
-            facts=facts.add("Sold",self.lines([self.say_counted("knowledge-sold-all",travel.sales.len(),&[("{col}",grouped(travel.col()))]),self.capped(sales,travel.sales.len())]));
+            facts=facts.add("Sold",self.say_counted("knowledge-sold-all",travel.sales.len(),&[("{col}",money(i64::try_from(travel.col()).expect("col fits")))]));
+            // A seller who sold to the same buyer again is one row, at the place of their first sale.
+            let mut pairs:Vec<(PlayerId,PlayerId,Vec<(u32,u32)>)>=Vec::new();
+            for (event,seller,buyer,price) in &travel.sales {
+                let day=world.chronicle[event.index()].time.day();
+                match pairs.iter().position(|(from,to,_)|from==seller&&to==buyer) {
+                    Some(at)=>pairs[at].2.push((day,*price)),
+                    None if pairs.len()==SALE_ROWS=>break,
+                    None=>pairs.push((*seller,*buyer,vec![(day,*price)])),
+                }
+            }
+            let shown:usize=pairs.iter().map(|(_,_,days)|days.len()).sum();
+            // One price for every row is said once, in the heading.
+            let prices:BTreeSet<u32>=pairs.iter().flat_map(|(_,_,days)|days.iter().map(|(_,price)|*price)).collect();
+            let each=(prices.len()==1).then(||*prices.iter().next().expect("one price"));
+            let rows:String=pairs.iter().map(|(seller,buyer,days)|{
+                let times=match days.len() {1=>String::new(),2=>", twice".to_owned(),count=>format!(", {count} times")};
+                let when=days.iter().map(|(day,_)|day.to_string()).collect::<Vec<_>>().join(", ");
+                let price=if each.is_none() {format!(" · {}",col_said(days.iter().map(|(_,price)|i64::from(*price)).sum::<i64>()))} else {String::new()};
+                detail_row(&self.say_plain("knowledge-sale-row",&[("{seller}",self.mention(Ref::Player(*seller))),("{buyer}",self.mention(Ref::Player(*buyer))),("{times}",times)]),&format!("{}\u{a0}{when}{price}",if days.len()>1 {"Days"} else {"Day"}))
+            }).collect();
+            let rest=travel.sales.len()-shown;
+            let lead=match each {Some(price)=>format!("First sales, {} each",money(price)),None=>"First sales".to_owned()};
+            sections.push(context! {key=>"sales",lead=>html(lead),body=>html(format!("{rows}{}",if rest>0 {more_line(&self.say_counted("sheet-more-unlisted",rest,&[]))} else {String::new()}))});
         }
-        let who=|id:PlayerId|html(self.mention(Ref::Player(id)));
-        let body=self.assets.render("fact-sheet.html",context! {
-            lede=>html(lede),facts_rows=>facts.rows(),tree=>html(self.travel_tree(travel)),drawn=>DRAWN,heard,
-            misheard=>travel.misheard.iter().take(LISTED).map(|misheard|context! {who=>who(misheard.learner),from=>who(misheard.from),heard=>misheard.heard.day(),found=>misheard.found.day(),value=>html(self.fact_value(key,misheard.value)),actual=>html(self.fact_value(key,misheard.actual))}).collect::<Vec<_>>(),
-            more_misheard=>travel.misheard.len().saturating_sub(LISTED),
-            costs=>travel.costs.iter().map(|cost|html(self.cost_said(cost))).collect::<Vec<_>>(),
-        });
+        let who=|id:PlayerId|self.mention(Ref::Player(id));
+        // Who had it wrong: the person, whose word it was, and the two days.
+        if !travel.misheard.is_empty() {
+            let rows:String=travel.misheard.iter().take(LISTED).map(|misheard|detail_row(&format!("{} had it from {} as {}, and saw for themselves that it was {}",who(misheard.learner),who(misheard.from),self.fact_value(key,misheard.value),self.fact_value(key,misheard.actual)),&format!("Days\u{a0}{}–{}",misheard.heard.day(),misheard.found.day()))).collect();
+            let rest=travel.misheard.len().saturating_sub(LISTED);
+            sections.push(context! {key=>"misheard",lead=>"Who heard it wrong",body=>html(format!("{rows}{}",if rest>0 {more_line(&self.say_counted("sheet-more-unlisted",rest,&[]))} else {String::new()}))});
+        }
+        if !travel.costs.is_empty() {
+            let rows:String=travel.costs.iter().take(LISTED).map(|cost|format!("<div class=\"row\"><span>{}</span></div>",self.cost_said(cost))).collect();
+            let rest=travel.costs.len().saturating_sub(LISTED);
+            sections.push(context! {key=>"cost",lead=>"What acting on it cost",body=>html(format!("{rows}{}",if rest>0 {more_line(&self.say_counted("sheet-more-unlisted",rest,&[]))} else {String::new()}))});
+        }
+        let body=self.assets.render("fact-sheet.html",context! {lede=>html(lede),facts_rows=>facts.rows(),tree=>html(self.hearing_days(travel)),sections});
         let tip=if travel.tracked {self.say_plain("knowledge-tip-tracked",&[("{day}",found.time.day().to_string()),("{heard}",heard.to_string()),("{people}",people.to_string()),("{sold}",travel.sales.len().to_string())])} else {self.say_plain("knowledge-tip-held",&[("{heard}",heard.to_string()),("{people}",people.to_string())])};
         Entry {kind:"fact",eyebrow:if travel.tracked {"A fact that travelled".into()} else {"A fact people hold".into()},title:capital(&self.fact_name(key)),tip,body,attrs:String::new()}
     }

@@ -48,19 +48,21 @@ fn every_fact_of_note_that_is_opened_has_a_sheet_that_draws_how_it_travelled_as_
             // A sheet is told once, as of the end of the run, so it is read against that world and not against an earlier tab's.
             if tab!="floor-2" {continue;}
             let heard=travel.hearings.len();
-            if travel.tracked {assert!(unlinked(sheet).contains(&format!("{heard} of {people} people came to hold it and {} never heard; {} hold it ",people-heard,travel.holders)),"{}",unlinked(sheet));}
-            else {assert!(unlinked(sheet).contains(&format!(": {heard} of {people} people hold it "))&&sheet.contains("The pack does not record each hearing of this kind of fact"));}
-            // The drawing: a dot for each of the first hearings, each opening who it was, a line from whoever told them.
-            let drawing=sheet.split("<h3>How it travelled</h3>").nth(1).unwrap().split("</svg>").next().unwrap();
+            if travel.tracked {assert!(unlinked(sheet).contains(&format!("{heard} of the {people} came to hold it, {} never heard, and {} hold it ",people-heard,travel.holders)),"{}",unlinked(sheet));}
+            else {assert!(unlinked(sheet).contains(&format!("{heard} of the {people} hold it "))&&sheet.contains("Only who holds it now is recorded"));}
+            // The drawing: a bar for each day of the first hearings, each saying how many of them saw it themselves and how many were told.
+            let drawing=sheet.split("<figure class=\"figure\">").nth(1).unwrap().split("</svg>").next().unwrap();
             let drawn:Vec<&knowledge::Hearing>=travel.hearings.iter().take(36).collect();
-            let mut dots:Vec<&str>=opened(drawing);dots.sort();
-            let mut who:Vec<String>=drawn.iter().map(|hearing|Ref::Player(hearing.learner).key()).collect();who.sort();
-            assert_eq!(dots,who,"{tab}: {key} draws its first hearings");
-            let told=drawn.iter().enumerate().filter(|(index,hearing)|hearing.from.is_some_and(|from|drawn[..*index].iter().any(|earlier|earlier.learner==from))).count();
-            assert_eq!(drawing.matches("class=\"kn-edge\"").count(),told,"a line for each telling whose teller is drawn");
-            assert_eq!(drawing.matches(" data-root").count(),drawn.len()-told);
+            let (mut saw,mut was_told)=(0,0);
+            for bar in drawing.split("<title>Day ").skip(1) {
+                let counts=bar.split("</title>").next().unwrap().split_once(": ").unwrap().1;
+                let (seen,told)=counts.split_once(" saw it, ").unwrap();
+                saw+=seen.parse::<usize>().unwrap();was_told+=told.strip_suffix(" were told").unwrap().parse::<usize>().unwrap();
+            }
+            assert_eq!(saw+was_told,drawn.len(),"{tab}: {key} draws its first hearings by the day");
+            assert_eq!(saw,drawn.iter().filter(|hearing|hearing.from.is_none()&&!hearing.read&&hearing.registry.is_none()).count(),"those who saw it themselves");
             assert_eq!(sheet.contains("<dt>Sold</dt>"),!travel.sales.is_empty());
-            assert_eq!(sheet.contains("<h3>Who heard it wrong</h3>"),!travel.misheard.is_empty());
+            assert_eq!(sheet.contains("data-section=\"misheard\""),!travel.misheard.is_empty());
         }
         // A sheet is stored once for every tab that opens it, so a tab holds the facts that its own budget gave a sheet and those that the sheets
         // it opens link to: the budget bounds what a tab lists, not what it can reach.
@@ -126,5 +128,5 @@ fn the_board_names_the_costliest_falsehood_with_what_it_cost_and_whose_word_it_w
     assert!(card.contains(&format!("{victim} acted on how dangerous {place} is as level 2 when it was level 5, and lost 37 strength on day 0. It was {teller}'s word.")),"{card}");
     // The fact's own sheet tells the cost too, and who had it from whom.
     let sheet=sheet_in(&html,&Ref::Fact(key).key());
-    assert!(sheet.contains("<h3>What acting on it cost</h3>")&&unlinked(sheet).contains(&format!("first held by {victim} on day 0, from {teller}.")),"{}",unlinked(sheet));
+    assert!(sheet.contains("data-section=\"cost\"")&&unlinked(sheet).contains(&format!("First held by {victim} on day 0, from {teller}.")),"{}",unlinked(sheet));
 }
