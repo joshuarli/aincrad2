@@ -2234,7 +2234,8 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     // What reads the same in both tabs is stored once and serves both: a rule, a creature, the fight kept before either fall.
     let all=templates(&html);
     let stored=|key:&str|all.iter().filter(|(known,_,_)|*known==key).map(|(_,serves,_)|serves.clone()).collect::<Vec<_>>();
-    let level=Ref::Term(Term::Word(Word::Level)).key();
+    // The level band is named wherever a place is; the word for a level is only in the overview this page no longer tells.
+    let level=Ref::Term(Term::Word(Word::LevelBand)).key();
     for shared in [level.as_str(),"m0",&Ref::Term(Term::Rule(a2_analysis::told::Rule::Gauge(saved.battle.core.vitality))).key()] {assert_eq!(stored(shared),[None],"{shared} is stored once for every tab");}
     // The fight kept before either fall is stored once. The sheets of the later tabs open it, so every tab has it.
     assert_eq!(stored("e0"),[None],"e0 is stored once for every tab that opens it");
