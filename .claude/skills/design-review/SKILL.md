@@ -9,40 +9,49 @@ The history page (`worldlab history`, written by `make run`) is judged by lookin
 in `crates/worldlab/src/report/` (CSS, templates, Rust) until the owner has approved images of the
 result. The loop is: capture, diagnose, mock, review, revise, then build for real.
 
-The contract is `docs/DESIGN-SYSTEM.md`; its stylesheet is `experiments/visual/design.css`. Mocks may
-use only what that stylesheet defines. A need it does not meet changes the doc and the stylesheet first.
+The contract is `docs/DESIGN-SYSTEM.md`; the shipped stylesheet is the report's partials in
+`crates/worldlab/src/report/style/` (tokens in `tokens.css`). Mocks link `experiments/visual/design.css`
+and may use only the tokens it defines; a need they do not meet changes the doc and the tokens first.
 `experiments/visual/after/` holds the last approved mocks, with a `.notes.md` beside each (what was
-cut, merged, restored, and which colors carry which meaning).
+cut, merged, restored, and which colors carry which meaning). Everything below runs through
+`scripts/visual/vis` (its docstring is the usage; Chrome and `odiff` are the only tools it needs).
 
 ## The loop
 
-1. **Reference run.** `make run PLAYERS=100 FLOORS=5 DAYS=90` (seed 1). It must have deaths, cleared
-   floors and boss kills, or the dead and the late game go unreviewed. Note the run directory.
-2. **Capture the before.** `scripts/visual/capture.py RUN/history.html runs/visual/before` writes
-   `<surface>.png` and `manifest.json`: both tabs full height, and for each sheet kind the busiest and a
-   median sheet, cut to content height at 1440 px. Needs Google Chrome (`CHROME=` overrides the path); no
-   Playwright. `ONLY=name,name` limits the sheets. Sheets are opened by hash address (`#world/KEY`) on a
-   copy of the page that lays the open dialog out as an ordinary block; the original is not modified.
-3. **Measure the clutter.** `scripts/visual/audit.py RUN/history.html '#world' '#world/KEY'` counts the
-   distinct font sizes, colors, radii, borders and spacings a surface actually uses. A design system
-   has short lists; the counts show how far the page is from one.
-4. **Mock the after.** One static HTML file per surface in `experiments/visual/after/` (`../design.css`,
-   no scripts, real names and numbers from the run, never invented), a PNG from
-   `scripts/visual/shoot.py FILE.html OUT.png`, and `<name>.notes.md`. Give each designer lane distinct
-   file ownership (tabs; people sheets; world sheets) so they can run in parallel in the working tree,
-   and brief them with the doc, the stylesheet, the before PNGs (cropped slices of tall ones) and the
-   run page, which holds every sheet as `<template data-sheet="KEY">`. Make a lane write what it
-   proposes for `design.css` rather than edit it; the integrator merges proposals.
-5. **Review as a PDF.** `scripts/visual/review-pdf.py runs/visual/before experiments/visual/after
-   runs/visual/review-N.pdf`: a page per surface with before, after and the notes. The owner reacts to
-   the PDF; their reactions become the next round's brief, and durable ones go into the doc.
+1. **Reference run.** `scripts/visual/vis refs --verify` checks the 30-day and 90-day reference runs under
+   `runs/ref/` (seed 1, 100 people, 5 floors; `--regenerate` makes them again). The 90-day run has deaths,
+   cleared floors and boss kills, so the dead and the late game are reviewed; iterate on the 30-day one.
+2. **Capture the before.** `vis shots --run 30d` renders the run's page with the report files on disk and
+   writes `<surface>.png` and `manifest.json` under `.work/vis/shots/<run>/`: every pinned surface (the
+   tabs, and the busiest and a typical sheet of each kind, listed in `experiments/visual/spec.json`) cut
+   to content height at 1440 px. `vis shots --baseline` does the same with the pristine binary into the
+   shared before shots; `--only name,name` limits the surfaces. A sheet is opened by its address
+   (`#world/KEY`) on a copy of the page that lays the open dialog out as an ordinary block; the page is
+   not modified.
+3. **Measure the clutter.** `vis gates --run 30d --conformance` lists, per surface, every computed style
+   outside the tokens: font sizes beyond the four, spacing off the scale, stray radii and border colors,
+   sans-serif, disclosure widgets. The counts show how far a surface is from the system.
+4. **Mock the after.** One static HTML file per surface in `experiments/visual/after/` (link
+   `../design.css`, no scripts, real names and numbers from the run, never invented) and a
+   `<name>.notes.md`; `vis mocks` shoots every mock with the capture code the real surfaces use and
+   compares it with the committed PNG. Give each designer lane distinct file ownership (tabs; people
+   sheets; world sheets) so they can run in parallel, and brief them with the doc, the tokens, the
+   before PNGs (cropped slices of tall ones) and the run page, which holds every sheet as
+   `<template data-sheet="KEY">`. A lane writes what it proposes for the tokens rather than edits them;
+   the integrator merges proposals.
+5. **Review as a PDF.** `vis pdf --run 30d` writes `runs/visual/review-final.pdf` (a page per mocked
+   surface: real, mock and before, with the notes) and `review-unmocked.pdf` (before and after of the
+   surfaces with no mock). The owner reacts to the PDF; their reactions become the next round's brief,
+   and durable ones go into the doc.
 6. **Harvest bugs.** Mocks built from real data expose report bugs (a figure that disagrees with
    another, a name that does not draw). Collect each lane's inconsistencies list and send the real
    ones to a bug-fixing lane with a failing test first; these are separate from the redesign.
 7. **Build for real** only after approval, surface by surface, from the approved mock and notes. Keep
    the report's own rules (no disclosure widgets except a fight move's calculation; desktop only;
-   no external assets), render with `worldlab history RUN --assets crates/worldlab/src/report`
-   (no rebuild), and re-capture to compare against the approved after.
+   no external assets), render with `worldlab history RUN --assets crates/worldlab/src/report
+   --telling content` (no rebuild; `vis page` does this), and judge with `vis gates --spec` (height,
+   numbers and names, pixel budget per surface; `vis ratchet` lowers a budget that improved),
+   `vis gates --conformance` and `vis gates --contract`. Then look at the capture beside the mock.
 
 ## What the owner has settled (keep unless they change it)
 
