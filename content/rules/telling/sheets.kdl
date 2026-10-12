@@ -54,7 +54,7 @@ template "things-from-the-dead" { text "{taker} took it up{at} when {dead} died.
 template "things-lot-none-left" { text "{when} none of it is left." }
 template "things-lot-left" { text "{when} {count} is left: {held}."; many "{when} {count} are left: {held}." }
 template "things-lot-held" { text "{qty} with {who}" }
-template "things-lot-held-dead" { text "{qty} with {who}, who is dead" }
+template "things-lot-held-dead" { text "{qty} with {who}, who has fallen" }
 template "things-lot-had" { text "{count} person had some of it{again}."; many "{count} people had some of it{again}." }
 template "things-lot-again" { text ", and {count} came back for more: {names}" }
 template "things-lot-unaccounted" { text "{amount} went a way the record does not follow: {into}into a home's store, onto a hook as bait or to an errand." }
@@ -425,7 +425,7 @@ template "things-in-hand" { text ", in hand" }
 template "things-worn" { text ", worn" }
 template "things-worn-lost" { text ", worn where a part was lost" }
 template "things-rests-with" { text "{when} it is {who}'s{how}." }
-template "things-rests-dead" { text "{when} it is with {who}, who is dead." }
+template "things-rests-dead" { text "{when} it is with {who}, who has fallen." }
 template "things-rests-lying-fell" { text "{when} it lies at {place}, where {who} fell." }
 template "things-rests-lying" { text "{when} it lies at {place}." }
 template "things-rests-group" { text "In {group} store." }

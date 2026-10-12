@@ -17,7 +17,7 @@ sentence "book-found" "{finder} came on a copy of {held} at {loc}{?recovered, ly
 sentence "book-lost" "{held} lay where {owner} fell at {loc}, with nobody to carry it out." family="books" frame="befell"
 // The lesson is the promise the teaching was paid under; the teacher, pupil, recipe and place are all it adds.
 sentence "lesson-given" "{teacher} taught {pupil} to make {recipe} at {loc}." unsaid="lesson" stakes=400 frame="acted"
-sentence "last-reader-died" "With {reader} dead, nobody living has read {thing}." stakes=400 family="death" frame="befell"
+sentence "last-reader-died" "With {reader} fallen, no one left has read {thing}." stakes=400 family="death" frame="befell"
 // The term is the promise the apprenticeship was struck under (its length, its fee a lesson), told when it began.
 sentence "apprenticed" "{master} took {apprentice} on as an apprentice in {skill} at {loc}." unsaid="term" stakes=400 frame="acted"
 sentence "apprentice-graduated" "{apprentice} finished an apprenticeship in {skill} under {master} at {loc}{?lessons, after {#lessons lesson|lessons}}." unsaid="term" stakes=500 frame="settled"

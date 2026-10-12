@@ -295,9 +295,11 @@ impl<'a> Ctx<'a> {
             // One of each kind: two of a kind say what one does.
             let mut kinds=Vec::new();
             prior.retain(|event|{let new=!kinds.contains(&event.kind);kinds.push(event.kind);new});
-            prior.truncate(PRIOR_ROWS);
+            // A fight the run kept opens from its row before anything else is given room.
+            let fights=beats.iter().filter(|beat|beat.fight.is_some()).count();
+            prior.truncate(PRIOR_ROWS.min(HAPPENED.saturating_sub(fights)));
             let mut came:Vec<Beat>=prior.into_iter().map(|event|Beat {time:event.time,told:self.told_event(event),fight:None,weight:u16::MAX}).collect();
-            beats.sort_by_key(|beat|(std::cmp::Reverse(beat.weight),beat.time));
+            beats.sort_by_key(|beat|(beat.fight.is_none(),std::cmp::Reverse(beat.weight),beat.time));
             beats.truncate(HAPPENED-came.len());
             came.extend(beats);
             came.sort_by_key(|beat|beat.time);
@@ -306,7 +308,7 @@ impl<'a> Ctx<'a> {
                 sheet=sheet.section_in(Column::Right,"came","How it came to this",None,self.assets.render("expedition-sheet.html",context! {view=>"came",rows}));
             }
         } else {
-            beats.sort_by_key(|beat|(std::cmp::Reverse(beat.weight),beat.time));
+            beats.sort_by_key(|beat|(beat.fight.is_none(),std::cmp::Reverse(beat.weight),beat.time));
             beats.truncate(HAPPENED);
             beats.sort_by_key(|beat|beat.time);
             if !beats.is_empty() {

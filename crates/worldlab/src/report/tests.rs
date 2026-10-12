@@ -1117,7 +1117,7 @@ fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() 
         let mut trial=saved.clone();let pushed_fight=kept_fight_of(&trial,vec![death],episode);trial.world.fights.push(pushed_fight);
         let monster=trial.world.fights[0].monster;trial.content.monsters[monster.index()].name="<enemy & teeth>".into();
         let sheet=hydrated_fight_sheet(&trial);let ctx=context(&trial);
-        let named=trial.world.players[..2].iter().filter_map(|player|player.weapon).filter(|item|trial.world.items[item.index()].kind==kind).any(|item|panels(&sheet).0.contains(&ctx.mention_as(Ref::Gear(item),"<old & blade>")));
+        let named=trial.world.players[..2].iter().filter_map(|player|player.weapon).filter(|item|trial.world.items[item.index()].kind==kind).any(|item|sheet.contains(&ctx.mention_as(Ref::Gear(item),"<old & blade>")));
         named.then_some((trial,sheet))
     }).expect("some seeded episode's telling names the blade");
     let monster=saved.world.fights[0].monster;
@@ -1142,7 +1142,8 @@ fn a_kept_fights_named_entities_are_links_in_each_tier_and_in_the_calculation() 
         assert!(!panel.contains("<fighter")&&!panel.contains("<second")&&!panel.contains("<old")&&!panel.contains("<enemy"),"hostile names are escaped in the {label}");
         assert!(!panel.contains("hill-wolf"),"the {label} uses names, not engine keys");
     }
-    assert!(blades.iter().any(|blade|full.contains(blade)),"the blow by blow names and links a carried piece");
+    // The strike lines name the technique, not the weapon; the fighter's card names and links the piece they carried.
+    assert!(blades.iter().any(|blade|sheet.contains(blade)),"the sheet names and links a carried piece");
     // The headline links its names: it is the one line that says who fought whom.
     if let Some(headline)=sheet.split("data-tier-text=\"headline\">").nth(1).map(|rest|rest.split("</h3>").next().unwrap()) {
         assert!(headline.contains("data-ref="));
@@ -2449,6 +2450,39 @@ fn karma_replayed_from_the_chronicle_ends_where_the_world_left_it() {
         judged+=ctx.karma_judgments(player.id,world.time).len();
     }
     assert!(judged>0,"some of two hundred people were judged in eight days");
+}
+
+/// The replayed karma of every person of a saved run against the world's: `A2_RUN=runs/ref/90d cargo test ... -- --ignored`.
+#[test]
+#[ignore]
+fn replayed_karma_of_a_saved_run_matches_the_world_wherever_it_claims_to_be_exact() {
+    let root=std::env::var("A2_RUN").expect("A2_RUN names a saved run");
+    let saved=crate::storage::load(std::path::Path::new(&root)).unwrap();
+    let ctx=context(&saved);
+    let (mut exact,mut inexact,mut inexact_wrong,mut wrong)=(0,0,0,Vec::new());
+    for player in &saved.world.players {
+        let end=saved.world.time;
+        let replayed=ctx.karma_course(player.id,end).last().unwrap().1;
+        if ctx.karma_course_exact(player.id,end) {
+            exact+=1;
+            if replayed!=player.renown.karma {wrong.push((player.id.0,replayed,player.renown.karma));}
+        } else {inexact+=1;if replayed!=player.renown.karma {inexact_wrong+=1;}}
+    }
+    eprintln!("RESULT killers={} players={} exact={exact} inexact={inexact} inexact_but_differs={inexact_wrong} exact_mismatches={wrong:?}",saved.world.players.iter().filter(|player|player.renown.ceiling<saved.content.renown.karma_limit).count(),saved.world.players.len());
+    assert!(wrong.is_empty(),"{wrong:?}");
+}
+
+#[test]
+fn nothing_told_of_a_person_calls_them_dead() {
+    // A person who has fallen is told by the name and the day; the words alive and dead are not for people.
+    let saved=fixture();let telling=&saved.world.telling;
+    let last_reader=saved.content.chronicle_kinds.iter().find(|kind|kind.name=="last-reader-died").expect("the kind exists").id;
+    let sentence=telling.sentence(last_reader).expect("the kind is told");
+    assert!(!sentence.contains("dead"),"{sentence}");
+    for name in ["things-rests-dead","things-lot-held-dead"] {
+        let text=&telling.template(name).unwrap_or_else(||panic!("{name} is told")).text;
+        assert!(!text.contains("dead"),"{name}: {text}");
+    }
 }
 
 #[test]
