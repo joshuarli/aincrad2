@@ -83,6 +83,10 @@ def CommitmentsOk (w : World) : Prop :=
         ∧ ∃ o ∈ w.obligations c, o.who = p ∧ o.duty = .membership g ∧ o.status = .pending)
   ∧ (∀ c, c < w.nCommitments → ∀ o ∈ w.obligations c, o.status = .pending →
       ∀ g, o.duty = .membership g → w.member o.who = some g)
+  ∧ (∀ (c c' j j' : Nat) (o o' : Obligation), c < w.nCommitments → c' < w.nCommitments →
+      (w.obligations c)[j]? = some o → (w.obligations c')[j']? = some o' →
+      o.status = .pending → o'.status = .pending →
+      (∀ g, o.duty = .membership g → ∀ g', o'.duty = .membership g' → o.who = o'.who → c = c' ∧ j = j'))
 
 /-- The obligation is a live membership duty: settling it on its own would leave a
 member with no standing commitment, so only leaving a band may settle it. -/
@@ -121,6 +125,24 @@ theorem length_settleAt (t : Status) (k : Nat) (os : List Obligation) :
     (settleAt t k os).length = os.length := by
   simp [settleAt]
 
+theorem getElem?_settleAt_pending (t : Status) (ht : t ≠ .pending) (k j : Nat) (os : List Obligation)
+    (o : Obligation) (h : (settleAt t k os)[j]? = some o) (hp : o.status = .pending) :
+    os[j]? = some o := by
+  unfold settleAt at h
+  rw [List.getElem?_mapIdx] at h
+  cases hos : os[j]? with
+  | none => rw [hos] at h; simp at h
+  | some o0 =>
+    rw [hos] at h
+    simp only [Option.map_some, Option.some.injEq] at h
+    by_cases hjk : j = k
+    · simp only [hjk, ite_true] at h
+      subst h
+      dsimp only at hp
+      cases hs : o0.status <;> simp_all [Status.settle]
+    · simp only [hjk, ite_false] at h
+      rw [h]
+
 /-- An obligation other than the settled slot survives settlement unchanged. -/
 theorem mem_settleAt_of_ne (t : Status) (k : Nat) (os : List Obligation) (j : Nat) (hj : j < os.length)
     (hjk : j ≠ k) : os[j] ∈ settleAt t k os := by
@@ -148,11 +170,11 @@ theorem settleObligation_ok (w w' : World) (c k : Nat) (t : Status) (hv : Commit
           subst h
           have hs' : o.status = .pending := by simpa using hs
           have hlive : w.liveMembership o = false := by simpa using hl
-          obtain ⟨v1, v2, v3⟩ := hv
+          obtain ⟨v1, v2, v3, v4⟩ := hv
           have hko : (w.obligations c)[k] = o := by
             have := List.getElem?_eq_getElem hk
             rw [this] at ho; injection ho
-          refine ⟨?_, ?_, ?_⟩
+          refine ⟨?_, ?_, ?_, ?_⟩
           · intro c' hc' hph o' ho'
             by_cases hcc : c' = c
             · subst hcc
@@ -228,6 +250,18 @@ theorem settleObligation_ok (w w' : World) (c k : Nat) (t : Status) (hv : Commit
                 exact v3 c' hc' _ (List.getElem_mem hj) hp' g hdg
             · simp only [upd_other _ _ _ _ hcc] at ho'
               exact v3 c' hc' o' ho' hp' g hdg
+          · intro c1 c2 j1 j2 o1 o2 hc1 hc2 h1 h2 p1 p2 g1 d1 g2 d2 hw
+            have pick : ∀ (cx jx : Nat) (ox : Obligation),
+                (upd w.obligations c (settleAt t k (w.obligations c)) cx)[jx]? = some ox →
+                ox.status = .pending → (w.obligations cx)[jx]? = some ox := by
+              intro cx jx ox hx px
+              by_cases hcx : cx = c
+              · subst hcx
+                simp only [upd_same] at hx
+                exact getElem?_settleAt_pending t ht k jx _ ox hx px
+              · simp only [upd_other _ _ _ _ hcx] at hx
+                exact hx
+            exact v4 c1 c2 j1 j2 o1 o2 hc1 hc2 (pick c1 j1 o1 h1 p1) (pick c2 j2 o2 h2 p2) p1 p2 g1 d1 g2 d2 hw
   · simp at h
 
 end Aincrad.World
