@@ -170,6 +170,10 @@ fn recalled(confidence: Permille, retrieval_share: Permille) -> Permille {
     Permille::new(a2_base::fixed::mul_div(i64::from(confidence.get()),i64::from(retrieval_share.get()),1000) as i32)
 }
 
+/// The part of a belief a ranking reads, as `Beliefs::get` would give it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct BeliefOutline { pub fact: FactRef, pub value: i32, pub learned: SimTime, pub confidence: Permille }
+
 #[derive(Clone, Copy)]
 pub struct Beliefs<'a> { source: BeliefProjection<'a> }
 #[derive(Clone, Copy)]
@@ -261,6 +265,17 @@ impl Beliefs<'_> {
             BeliefProjection::Owned(beliefs) => keep(beliefs[index].fact.kind, beliefs[index].confidence),
             BeliefProjection::Borrowed { beliefs, retrieval_share, .. } => keep(beliefs[index].key.kind, recalled(beliefs[index].confidence, retrieval_share)),
         }).map(|index| self.get(index).expect("belief index is in bounds"))
+    }
+
+    /// For each belief in `iter` order, its index for `get` and the outline of it a ranking
+    /// reads: the fact, its value, when it was learned and how surely it is recalled. Nothing
+    /// else is projected, so a reader that keeps a few of many projects only those.
+    pub fn outlines(&self) -> impl Iterator<Item = (usize, BeliefOutline)> + '_ {
+        let length = match self.source { BeliefProjection::Owned(beliefs) => beliefs.len(), BeliefProjection::Borrowed { beliefs, .. } => beliefs.len() };
+        (0..length).map(move |index| (index, match self.source {
+            BeliefProjection::Owned(beliefs) => { let held = &beliefs[index]; BeliefOutline { fact: held.fact.clone(), value: held.value, learned: held.learned, confidence: held.confidence } },
+            BeliefProjection::Borrowed { beliefs, retrieval_share, .. } => { let held = &beliefs[index]; BeliefOutline { fact: held.key.into(), value: held.value, learned: held.learned, confidence: recalled(held.confidence, retrieval_share) } },
+        }))
     }
 
     pub fn iter(&self) -> impl DoubleEndedIterator<Item = BeliefStatus> + ExactSizeIterator + '_ {
@@ -568,6 +583,10 @@ mod tests {
             let expected: Vec<_> = all.iter().filter(|held| keep(held.fact.kind, held.confidence)).cloned().collect();
             assert_eq!(expected.len(), 2);
             assert_eq!(view.matching(keep).collect::<Vec<_>>(), expected);
+            for (index, outline) in view.outlines() {
+                let held = view.get(index).unwrap();
+                assert_eq!(outline, BeliefOutline { fact: held.fact, value: held.value, learned: held.learned, confidence: held.confidence });
+            }
         }
     }
 }
