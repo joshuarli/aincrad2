@@ -189,7 +189,7 @@ content/          one tree for every pack (KDL); see "Content tree" below
   arsenal/        one file per weapon type: techniques, tells, the plain weapon, its words
   floors/<n>/     everything of a floor: world.kdl, items.kdl, boss.kdl, bestiary/<creature>.kdl
   apothecary/ cast/ garden/ larder/ whimsy/   floor-independent definitions
-  icons/          <slug>.webp static pictures of items and creatures (docs/ICONS.md)
+  icons/          <slug>.webp static pictures of items and creatures
   cards/          content-card packs as received (JSON); not compiled
 tests/battle      battle scenarios and a test-only rules layer (KDL)
 tests/cards       a small card pack the card checker's tests and the pack prompt use

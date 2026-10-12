@@ -44,7 +44,7 @@ content/
                            their codex
   cast/                    the authored people, one file each
   whimsy/                  conditions and chronicle kinds of the whimsy layer
-  icons/                   <slug>.webp, one picture per item or creature (ICONS.md)
+  icons/                   <slug>.webp, one picture per item or creature
   floors/<n>/              everything of a floor: world.kdl (locations, edges, vendors,
                            encounter tables), boss.kdl, bestiary/<creature>.kdl, items,
                            quests, town (with each town's `cellar`), dwellings, lodgings,
@@ -128,7 +128,7 @@ creature "Frenzy Boar" {
 `item`, `place` and `creature` name things of the world pack from the same tree; `fodder` is
 something eaten that the world pack has no entry for. `eats` names creatures, items or fodder (what
 eats a creature is derived); a thing that feeds on nothing says `eats-nothing`. No two things share
-a description. A thing's icon is the file `icons/<slug>.webp` for its name; there is no line for it ([ICONS.md](ICONS.md)).
+a description. A thing's icon is the file `icons/<slug>.webp` for its name; there is no line for it.
 
 The codex is the only place an item is described: the world pack refuses a `describe` on
 anything a person can hold. What belongs to no floor is described beside its source
