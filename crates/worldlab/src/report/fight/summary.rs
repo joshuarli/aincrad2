@@ -6,7 +6,7 @@ use a2_battle_text::{sheet,Mention,Reading,Viewpoint};
 use a2_battle::{ActorId,LifeState,Outcome,PartId,StatusId,WoundId};
 use a2_sim::bridge::{FightRecord,FightResult};
 use super::{doings,tally,Origin,Tally};
-use super::super::{assets::html,escape,kind,proper_name,codex::Term,sheets::{Ctx,Ref},skeleton::Skeleton};
+use super::super::{assets::html,escape,kind,proper_name,codex::Term,sheets::{Ctx,Directory,Ref},skeleton::Skeleton};
 
 /// A sheet's facts strip from labelled values.
 fn facts_of(facts:Vec<(&'static str,String)>,sheet:Skeleton)->Skeleton {
@@ -95,9 +95,12 @@ impl<'a> Ctx<'a> {
     /// The whole sheet of a fight: its lede and facts, the fighters' cards, then the log.
     pub(super) fn fight_page(&self,fight:&'a FightRecord,outcome:&Outcome,reading:&Reading<'_>,deferred:bool)->String {
         let page=facts_of(self.fight_facts(fight,outcome),Skeleton::new(self.fight_lede(fight,reading)));
-        // A note the log cannot settle: some vitality moved between blows with nothing said.
+        // Where the rest of it is kept, and a note the log cannot settle: some vitality moved between blows with nothing said.
         let unsettled=tally(&self.saved.battle,fight,outcome).iter().any(|row|!row.settled);
-        let note=if unsettled {self.assets.render("fight-summary.html",context! {words=>context! {vitality_lower=>html(self.mention_as(Rule::Gauge(self.saved.battle.core.vitality),"vitality"))}})} else {String::new()};
+        let mut onward:Vec<String>=Vec::new();
+        if let Some(raid)=fight.raid {onward.push(self.mention(Ref::Raid(raid)));}
+        onward.push(self.mention_as(Ref::Directory(Directory::Floor),"Every fighter"));
+        let note=self.assets.render("fight-summary.html",context! {onward=>onward.into_iter().map(html).collect::<Vec<_>>(),unsettled,words=>context! {vitality_lower=>html(self.mention_as(Rule::Gauge(self.saved.battle.core.vitality),"vitality"))}});
         page.section("fighters","",None,self.fight_roster(fight,outcome,reading))
             .section("log","",None,self.fight_told(fight,reading,deferred))
             .section("note","",None,note)
@@ -136,7 +139,12 @@ impl<'a> Ctx<'a> {
                 statuses=>folded_statuses(&said.statuses).iter().map(|(status,sources)|html(match sources.as_slice() {
                     [(origin,count)]=>format!("{}{}{}",self.mention(Rule::Status(*status)),by(*origin),times(*count)),
                     // Several sources: the total once, then who put it on and how often.
-                    _=>format!("{}{} ({})",self.mention(Rule::Status(*status)),times(sources.iter().map(|(_,count)|count).sum()),sources.iter().filter(|(origin,_)|origin.is_some()).map(|(origin,count)|format!("{}{}",by(*origin).trim_start(),times(*count))).collect::<Vec<_>>().join(", ")),
+                    _=>{
+                        let from:Vec<String>=sources.iter().filter(|(origin,_)|origin.is_some()).map(|(origin,count)|format!("{}{}",by(*origin).trim_start(),times(*count))).collect();
+                        let named=!from.is_empty()&&from.iter().all(|source|source.starts_with("by "));
+                        let said=if named {format!("by {}",join_names(from.iter().map(|source|source["by ".len()..].to_owned()).collect()))} else {from.join(", ")};
+                        format!("{}{}{}",self.mention(Rule::Status(*status)),times(sources.iter().map(|(_,count)|count).sum()),if said.is_empty() {String::new()} else {format!(" {said}")})
+                    },
                 })).collect::<Vec<_>>(),
             };
             (row.actor,tally)

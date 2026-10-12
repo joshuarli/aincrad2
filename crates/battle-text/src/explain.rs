@@ -131,7 +131,7 @@ pub fn describe(source: Source<'_>, event: &Event) -> Marked {
     }
 }
 
-fn deed_word(deed: a2_battle::tempo::Deed, witnessed: bool) -> &'static str {
+pub(crate) fn deed_word(deed: a2_battle::tempo::Deed, witnessed: bool) -> &'static str {
     use a2_battle::tempo::Deed;
     let (done, seen) = match deed {
         Deed::FirstBlood => ("done_first_blood", "seen_first_blood"), Deed::TellingBlow => ("done_telling_blow", "seen_telling_blow"),

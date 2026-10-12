@@ -32,7 +32,9 @@ impl<'a> Ctx<'a> {
             }).collect::<Vec<_>>().join("; ");
             // What a party member took from the fight: col, and the loot they carried home.
             let reward=player.and_then(|player|fight.rewards.iter().find(|reward|reward.player==player));
-            let earned=reward.map(|reward|context! {col=>grouped(u64::from(reward.col)),loot=>reward.loot.iter().map(|loot|html(reward_loot(self,loot))).collect::<Vec<_>>()});
+            // The piece the last blow won is the facts' to name, not the card's.
+            let prized=tallies.iter().find(|(actor,_)|*actor==combatant.id).is_some_and(|(_,tally)|tally.get_attr("last_blow").is_ok_and(|held|held.is_true()));
+            let earned=reward.map(|reward|context! {col=>grouped(u64::from(reward.col)),loot=>reward.loot.iter().filter(|loot|!(prized&&matches!(loot,a2_sim::bridge::FightLoot::Unique {..}))).map(|loot|html(reward_loot(self,loot))).collect::<Vec<_>>()});
             // A person is told by what they do for a living; a creature by nothing but its name.
             let role=player.and_then(|player|saved.world.players[player.index()].mind.career).map(|held|escape(&self.term_label(Term::Career(held)).to_lowercase()));
             let tally=tallies.iter().find(|(actor,_)|*actor==combatant.id).map(|(_,tally)|tally.clone()).expect("every combatant is tallied");
