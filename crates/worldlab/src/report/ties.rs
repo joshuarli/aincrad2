@@ -4,7 +4,7 @@
 //! weighs and gathers; this words it and draws it.
 use minijinja::{context,Value};
 use super::assets::html;
-use a2_analysis::expeditions::{self,Line};
+use a2_analysis::expeditions::Line;
 use a2_analysis::tie_tales::{Arc,TieTale,TieTeller};
 use a2_analysis::tie_tales::CompanyTeller;
 use a2_analysis::ties::{self,Company,Household,Leaving,RaidCompany,RaidOutcome,Sort,Tie,Ties};
@@ -73,7 +73,7 @@ impl<'a> Ctx<'a> {
         }).filter(|(_,tale)|tale.arc!=Arc::Brief).take(TOLD).collect()
     }
     pub(super) fn tie_teller(&self)->&TieTeller<'a> {self.tie_teller.get_or_init(||TieTeller::new(&self.saved.world,&self.saved.content))}
-    pub(super) fn ties(&self)->&Ties {self.ties.get_or_init(||Ties::new(&self.saved.world,&self.saved.content))}
+    pub(super) fn ties(&self)->&Ties {self.ties.get_or_init(||a2_analysis::frozen::ties(&self.saved.world,&self.saved.content))}
     pub(super) fn groups(&self)->&Groups {
         self.groups.get_or_init(||{let (world,content)=(&self.saved.world,&self.saved.content);Groups {companies:ties::companies(world,content),households:ties::households(world,content),raids:ties::raids(world,content)}})
     }
@@ -285,7 +285,7 @@ impl<'a> Ctx<'a> {
         let mut battles=Vec::<RaidBattle>::new();
         let mut seen=Vec::<FightId>::new();
         for expedition in &outings {
-            for line in expeditions::lines(world,&self.saved.content,expedition) {
+            for line in self.outings.chronicled().lines(world,&self.saved.content,expedition) {
                 let Line::Fight {time,fight,place,monster,count,boss,result,harm,remedies,xp,col}=line else {continue;};
                 if seen.contains(&fight) {continue;}
                 seen.push(fight);

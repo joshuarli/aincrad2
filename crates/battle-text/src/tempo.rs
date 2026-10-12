@@ -14,9 +14,24 @@ impl Shape {
 pub fn tide_before(source: Source<'_>, position: usize) -> i32 {
     source.log.events[..position.min(source.log.events.len())].iter().rev().find_map(|event| match event.kind { EventKind::TideChanged { to, .. } => Some(to), _ => None }).unwrap_or(0)
 }
+/// `tide_before` for every position of the log from the first through one past the last: where a reading asks for the
+/// tide at each of its beats it reads the log once, not back from each.
+pub fn tides_before(source: Source<'_>) -> Vec<i32> {
+    let mut table = Vec::with_capacity(source.log.events.len() + 1);
+    let mut tide = 0;
+    table.push(tide);
+    for event in &source.log.events {
+        if let EventKind::TideChanged { to, .. } = event.kind { tide = to; }
+        table.push(tide);
+    }
+    table
+}
 pub fn band(source: Source<'_>, actor: Option<ActorId>, position: usize) -> TideBand {
-    let tide = tide_before(source, position);
-    TideBand::read(if actor.and_then(|actor| source.side(actor)) == Some(SideId(1)) { -tide } else { tide }, &source.pack.rules)
+    band_of(source, tide_before(source, position), actor.and_then(|actor| source.side(actor)))
+}
+/// The band a tide is in for the side given, the tide being read as the first side sees it.
+pub fn band_of(source: Source<'_>, tide: i32, side: Option<SideId>) -> TideBand {
+    TideBand::read(if side == Some(SideId(1)) { -tide } else { tide }, &source.pack.rules)
 }
 pub fn turned(source: Source<'_>, event: &Event) -> bool {
     matches!(event.kind, EventKind::TideChanged { from, to, by: Some(_), .. } if TideBand::read(from, &source.pack.rules) != TideBand::read(to, &source.pack.rules))
@@ -95,6 +110,23 @@ mod tests {
         let log=Log {audiences:Vec::new(),events};let text=NarrationPack::default();let dossier=Dossier::default();
         let source=Source {pack:&pack,text:&text,setup:&setup,dossier:&dossier,log:&log,trace:None};
         (shape(source),turns(source))
+    }
+
+    #[test]
+    fn the_tide_before_each_position_is_read_once_for_all_of_them() {
+        let mut pack=BattlePack::default();
+        pack.rules.tempo_tide_bound=100;pack.rules.tempo_tide_pressing=20;pack.rules.tempo_tide_surging=80;
+        let setup=Setup {opening:None,seed:1,limits:a2_battle::Limits {max_events:100,max_ticks:100},arena:Default::default(),sides:vec![],combatants:vec![],script:vec![]};
+        let mut events=Vec::new();let mut previous=0;
+        for (at,value) in [30,30,-10,80,0].into_iter().enumerate() {
+            events.push(Event {id:EventId(events.len() as u32),tick:at as u32,cause:None,kind:EventKind::TideChanged {from:previous,to:value,by:Some(ActorId(0))}});previous=value;
+            events.push(Event {id:EventId(events.len() as u32),tick:at as u32,cause:None,kind:EventKind::Routed {actor:ActorId(1)}});
+        }
+        let log=Log {audiences:Vec::new(),events};let text=NarrationPack::default();let dossier=Dossier::default();
+        let source=Source {pack:&pack,text:&text,setup:&setup,dossier:&dossier,log:&log,trace:None};
+        let table=tides_before(source);
+        assert_eq!(table.len(),log.events.len()+1);
+        for position in 0..=log.events.len()+2 {assert_eq!(table[position.min(log.events.len())],tide_before(source,position),"position {position}");}
     }
 
     #[test]

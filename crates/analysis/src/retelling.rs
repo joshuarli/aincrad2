@@ -97,7 +97,7 @@ thread_local! {
 pub fn with_landmarks<R>(world: &World, read: impl FnOnce() -> R) -> R {
     struct Restore(Option<(*const World, Rc<Landmarks>)>);
     impl Drop for Restore { fn drop(&mut self) { LANDMARKS.with(|slot| *slot.borrow_mut() = self.0.take()); } }
-    let landmarks = Rc::new(Landmarks::of(world));
+    let landmarks = crate::frozen::landmarks(world);
     let _restore = Restore(LANDMARKS.with(|slot| slot.borrow_mut().replace((std::ptr::from_ref(world), landmarks))));
     read()
 }

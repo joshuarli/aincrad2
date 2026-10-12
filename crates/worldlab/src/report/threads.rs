@@ -429,9 +429,11 @@ pub(super) fn chapters(tab:&Tab,stories:Vec<Story>)->(Vec<Chapter>,Claimed) {
     struct Candidate {worth:i64,text:String,evidence:Vec<EventId>,story:bool,events:Vec<EventId>,beat:Option<Beat>}
     let mut candidates:Vec<Candidate>=stories.into_iter().filter(|story|!absorbed.contains(&story.evidence)&&story.evidence.iter().all(|id|!claimed.contains_key(id)))
         .map(|story|Candidate {worth:story.weight,text:story.text,evidence:story.evidence.iter().copied().take(CHIPPED).collect(),story:true,events:story.evidence,beat:None}).collect();
+    // Everything a recognised story rests on, so that a beat is asked once whether any of its events is among them.
+    let rests_on_a_story:HashSet<EventId>=told.hits.iter().flat_map(|hit|hit.evidence.iter().copied()).collect();
     for (index,thread) in told.episodes.threads.iter().enumerate() {
         if cards.iter().any(|one|one.index==index)||!told_here(tab,thread.turning)||matches!(thread.shape,Shape::Death {..})||covered.contains(&thread.turning) {continue;}
-        let in_a_story=|beat:&Beat|beat.kind!=BeatKind::Story&&tab.told.hits.iter().any(|hit|beat.events.iter().any(|id|hit.evidence.contains(id)));
+        let in_a_story=|beat:&Beat|beat.kind!=BeatKind::Story&&beat.events.iter().any(|id|rests_on_a_story.contains(id));
         let untold=thread.beats.iter().filter(|beat|!in_a_story(beat)).filter_map(|beat|clip(tab,beat))
             .filter(|beat|beat.events.iter().all(|id|!claimed.contains_key(id)&&!covered.contains(id))&&!matches!(told.rules.kinds[beat.lead_kind.index()].role,Role::Aftermath))
             .max_by_key(|beat|(beat.score,std::cmp::Reverse(beat.lead)));
@@ -623,14 +625,24 @@ pub(super) fn gazette(tab:&Tab,claimed:&Claimed)->Option<Chapter> {
     let mut times=vec![0usize;content.chronicle_kinds.len()];
     for recorded in &world.chronicle {times[recorded.kind.index()]+=1;}
     let everyday=|kind:a2_base::ids::ChronicleKindId|times[kind.index()]>EVERYDAY_TIMES_A_PERSON*world.players.len()&&world.telling.stakes(kind)==0;
+    // What can be news, newest first: what the rest of the pass leaves out for what it is, and not for having happened before.
+    let may_be_news:Vec<usize>=world.chronicle.iter().enumerate().rev().take_while(|(_,recorded)|recorded.time.day()>=from)
+        .filter(|(_,recorded)|tab.tells(recorded.time)&&content.locations[recorded.location.index()].kind==LocationKind::Town&&!everyday(recorded.kind)&&!NOT_NEWS.contains(&content.chronicle_kinds[recorded.kind.index()].name.as_str()))
+        .map(|(at,_)|at).collect();
+    // Whether the same thing happened to the same people before is asked of the kinds that can be news only, which are few of the chronicle.
+    let mut asked=vec![false;content.chronicle_kinds.len()];
+    let mut candidate=vec![false;world.chronicle.len()];
+    for at in &may_be_news {asked[world.chronicle[*at].kind.index()]=true;candidate[*at]=true;}
     let mut told_before=HashSet::<(a2_base::ids::ChronicleKindId,Vec<PlayerId>)>::new();
     let mut repeats=vec![false;world.chronicle.len()];
-    for (at,recorded) in world.chronicle.iter().enumerate() {
+    for (at,recorded) in world.chronicle.iter().enumerate().filter(|(_,recorded)|asked[recorded.kind.index()]) {
         let mut who=recorded.actors.clone();who.sort_unstable();
-        repeats[at]=!told_before.insert((recorded.kind,who));
+        let first=told_before.insert((recorded.kind,who));
+        repeats[at]=candidate[at]&&!first;
     }
-    for (at,recorded) in world.chronicle.iter().enumerate().rev().take_while(|(_,recorded)|recorded.time.day()>=from) {
-        if !tab.tells(recorded.time)||content.locations[recorded.location.index()].kind!=LocationKind::Town||repeats[at]||everyday(recorded.kind)||NOT_NEWS.contains(&content.chronicle_kinds[recorded.kind.index()].name.as_str()) {continue;}
+    for at in may_be_news {
+        let recorded=&world.chronicle[at];
+        if repeats[at] {continue;}
         let rule=&tab.told.rules.kinds[recorded.kind.index()];
         if rule.bookkeeping||matches!(rule.role,Role::Aftermath)||claimed.events.contains(&recorded.id) {continue;}
         let worth=reckoning.parts(at).total();

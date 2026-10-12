@@ -125,21 +125,29 @@ pub struct CauseIndex<'a> {
 struct CauseTables {
     /// For each person, the positions of the events they are the first actor of, ascending.
     led:Vec<Vec<u32>>,
+    /// For each person, the positions in the propagation record of what they came to hold, ascending.
+    learned:Vec<Vec<u32>>,
     /// (cause position, effect position), ascending: the cause relation read forwards.
     effects:Vec<(u32,u32)>,
     /// For each consideration that reads a temperament trait, the weights it carried as a reason in this run, ascending: what that trait
     /// usually counts for, which a reason must rise above to be worth telling as what set one person apart.
     spread:Vec<Vec<i32>>,
+    /// For each consideration, the words the pack gives it as a reason for a choice and as a reason against, found the first time one is told.
+    worded:Vec<[std::sync::OnceLock<Option<String>>;2]>,
 }
 /// A world's cause index with nothing borrowed, so that every reader of one frozen world can make its own `CauseIndex` over it
 /// without reading the whole chronicle again.
 #[derive(Clone)]
 pub struct CauseIndexParts {shape:Arc<CauseShape>,tables:Arc<CauseTables>}
 impl CauseIndexParts {
+    /// The shape of the world's cause relation these parts were read with.
+    pub fn shape(&self)->Arc<CauseShape> {self.shape.clone()}
     pub fn of(world:&World)->Self {
         let causes=Causes::new(world);
         let mut effects=Vec::new();
         let mut led:Vec<Vec<u32>>=vec![Vec::new();world.players.len()];
+        let mut learned:Vec<Vec<u32>>=vec![Vec::new();world.players.len()];
+        for (position,record) in world.propagation.iter().enumerate() {learned[record.learner.index()].push(u32::try_from(position).expect("propagation fits"));}
         let mut spread:Vec<Vec<i32>>=vec![Vec::new();world.content.considerations.len()];
         let mut direct=Vec::new();
         for (position,event) in world.chronicle.iter().enumerate() {
@@ -154,9 +162,17 @@ impl CauseIndexParts {
                 if let Some(at)=at {effects.push((u32::try_from(at).expect("chronicle fits"),u32::try_from(position).expect("chronicle fits")));}
             }
         }
-        effects.sort_unstable();effects.dedup();
+        // The pairs were found effect by effect, so putting them in order of cause, as a counting sort does, leaves each cause's effects in
+        // order too: what sorting the pairs would give, without comparing millions of them.
+        let mut cursor=vec![0u32;world.chronicle.len()+1];
+        for (cause,_) in &effects {cursor[*cause as usize+1]+=1;}
+        for at in 1..cursor.len() {cursor[at]+=cursor[at-1];}
+        let mut ordered=vec![(0u32,0u32);effects.len()];
+        for pair in &effects {let next=&mut cursor[pair.0 as usize];ordered[*next as usize]=*pair;*next+=1;}
+        let mut effects=ordered;
+        effects.dedup();
         for weights in &mut spread {weights.sort_unstable();}
-        Self {shape:causes.shape(),tables:Arc::new(CauseTables {led,effects,spread})}
+        Self {shape:causes.shape(),tables:Arc::new(CauseTables {led,learned,effects,spread,worded:(0..world.content.considerations.len()).map(|_|Default::default()).collect()})}
     }
 }
 /// A temperament reason is told as a person's own only from this share of the run's weights of it upward, in tenths: the top tenth.
@@ -174,12 +190,14 @@ pub struct Motive<'a,'b> {
     world:&'a World,content:&'a Content,decisions:&'b Decisions,ties:&'b Ties,notable:&'b Reckoning,
     causes:&'b Causes<'a>,
     led:&'b [Vec<u32>],
+    learned:&'b [Vec<u32>],
     effects:&'b [(u32,u32)],
     spread:&'b [Vec<i32>],
+    worded:&'b [[std::sync::OnceLock<Option<String>>;2]],
 }
 impl<'a,'b> Motive<'a,'b> {
     pub fn new(world:&'a World,decisions:&'b Decisions,ties:&'b Ties,notable:&'b Reckoning,index:&'b CauseIndex<'a>)->Self {
-        Self {world,content:&world.content,decisions,ties,notable,causes:&index.causes,led:&index.tables.led,effects:&index.tables.effects,spread:&index.tables.spread}
+        Self {world,content:&world.content,decisions,ties,notable,causes:&index.causes,led:&index.tables.led,learned:&index.tables.learned,effects:&index.tables.effects,spread:&index.tables.spread,worded:&index.tables.worded}
     }
 
     /// The digest of one event.
@@ -255,16 +273,18 @@ impl<'a,'b> Motive<'a,'b> {
     /// named. What does not fit is given up in the order Alternatives, Opportunity, Consequence, Trigger, Want.
     fn within_budget(&self,mut parts:Vec<Part>,actor:Option<PlayerId>)->Vec<Line> {
         parts.retain(|part|words(&part.told.text)<=MAX_SENTENCE_WORDS&&!part.told.text.is_empty());
+        // The words of each part are counted once, and kept beside the part as parts are given up.
+        let mut lengths:Vec<usize>=parts.iter().map(|part|words(&part.told.text)).collect();
         let others=|parts:&[Part]|{
             let mut named=BTreeSet::new();
             for part in parts {for mention in &part.told.mentions {if let Entity::Player(id)=mention.entity {if Some(id)!=actor {named.insert(id);}}}}
             named.len()
         };
-        let over=|parts:&[Part]|parts.len()>MAX_SENTENCES||parts.iter().map(|part|words(&part.told.text)).sum::<usize>()>MAX_WORDS||others(parts)>MAX_NAMED;
+        let over=|parts:&[Part],lengths:&[usize]|parts.len()>MAX_SENTENCES||lengths.iter().sum::<usize>()>MAX_WORDS||others(parts)>MAX_NAMED;
         for slot in Slot::DROPPED {
-            while over(&parts) {
+            while over(&parts,&lengths) {
                 // The last told of a slot goes first.
-                match parts.iter().rposition(|part|part.slot==slot) {Some(at)=>{parts.remove(at);},None=>break}
+                match parts.iter().rposition(|part|part.slot==slot) {Some(at)=>{parts.remove(at);lengths.remove(at);},None=>break}
             }
         }
         parts.sort_by_key(|part|part.slot);
@@ -387,8 +407,11 @@ impl<'a,'b> Motive<'a,'b> {
             return event.second.and_then(|method|u16::try_from(method).ok()).map(MethodId).filter(|method|method.index()<self.content.methods.len());
         }
         let at=self.causes.position_of(event.id)?;
-        self.world.chronicle[..at].iter().rev().take_while(|earlier|earlier.time.0+reach(self.content)>=event.time.0)
-            .find(|earlier|earlier.actors.first()==Some(&actor)&&self.content.runtime.chronicle_name(earlier.kind)==Some(ChronicleName::IntentionChange))
+        // Only what the person led can be their change of plan, so their own events are read back and not everyone's.
+        let led=&self.led[actor.index()];
+        let before=led.partition_point(|slot|(*slot as usize)<at);
+        led[..before].iter().rev().map(|slot|&self.world.chronicle[*slot as usize]).take_while(|earlier|earlier.time.0+reach(self.content)>=event.time.0)
+            .find(|earlier|self.content.runtime.chronicle_name(earlier.kind)==Some(ChronicleName::IntentionChange))
             .and_then(|plan|plan.second.and_then(|method|u16::try_from(method).ok()).map(MethodId)).filter(|method|method.index()<self.content.methods.len())
     }
     /// What they wanted by it, from the reasons the event records for a decision. Whether the sentence told the goal the plan served.
@@ -465,11 +488,11 @@ impl<'a,'b> Motive<'a,'b> {
     fn reason_clause(&self,actor:PlayerId,event:&ChronicleEvent,reason:&Reason,decision:Option<&Decision>,built:&mut Built)->Option<(Told,Provenance)> {
         let against=reason.weight<0;
         match &reason.reference {
-            ReasonRef::Consideration {name,..}=>{
+            ReasonRef::Consideration {id,name}=>{
                 // The considerations of an event that is neither a scored decision nor one of the few that weigh their reasons are a plan's, not its own.
                 if !self.weighs(event) {built.ambient=true;}
-                let template=format!("reason-{name}{}",if against {"-against"} else {""});
-                Some((self.plain(self.template(&template)?),Provenance::Recorded))
+                let words=self.worded[id.index()][usize::from(against)].get_or_init(||self.template(&format!("reason-{name}{}",if against {"-against"} else {""})).map(str::to_owned));
+                Some((self.plain(words.as_deref()?),Provenance::Recorded))
             },
             ReasonRef::Belief(fact)=>{
                 let key=FactKey::from(fact);
@@ -498,7 +521,8 @@ impl<'a,'b> Motive<'a,'b> {
 
     /// What a person believed of a fact at the time of an event: the value of their latest record of it.
     fn believed_value(&self,actor:PlayerId,key:FactKey,event:&ChronicleEvent)->Option<i32> {
-        self.world.propagation.iter().rev().find(|record|record.learner==actor&&record.key()==key&&record.time<=event.time).map(|record|record.value)
+        // Only what the person themselves came to hold can be what they believed, so their own records are read back from the newest.
+        self.learned[actor.index()].iter().rev().map(|at|&self.world.propagation[*at as usize]).find(|record|record.key()==key&&record.time<=event.time).map(|record|record.value)
     }
     /// What a fact is about, its first and second argument: a person linked, anything else in plain words.
     fn fact_args(&self,key:FactKey)->(Told,Told) {
@@ -799,8 +823,9 @@ impl<'a,'b> Motive<'a,'b> {
         // An eviction is the rent missed so many times running, and a missed rent is the one.
         let missed=self.content.runtime.chronicle(ChronicleName::RentMissed);
         let at=self.causes.position_of(event.id).unwrap_or(0);
-        let before=self.led.get(actor.index()).map_or(0,|led|led.iter().take_while(|position|(**position as usize)<at).map(|position|&self.world.chronicle[*position as usize])
-            .filter(|earlier|Some(earlier.kind)==missed&&earlier.time.0+SETTLED_WINDOW>=event.time.0).count());
+        // Rents missed within the window before the event, counted back from it: a person's earlier events run in time order, so the window is where they end.
+        let before=self.led.get(actor.index()).map_or(0,|led|led[..led.partition_point(|position|(*position as usize)<at)].iter().rev().map(|position|&self.world.chronicle[*position as usize])
+            .take_while(|earlier|earlier.time.0+SETTLED_WINDOW>=event.time.0).filter(|earlier|Some(earlier.kind)==missed).count());
         let name=if before==1 {format!("settled-{kind}-once")} else {format!("settled-{kind}")};
         built.push(self.say(&name,&[("{who}",self.person(actor)),("{amount}",amount),("{times}",Told::from(a2_base::prose::number_word(before)))]).map(|told|Part::recorded(Slot::Trigger,told)));
     }
@@ -917,6 +942,25 @@ mod tests {
         let named=|id:u32|Told::naming("Somebody",Entity::Player(PlayerId(id)));
         let crowd=vec![Part::recorded(Slot::Want,named(1)),Part::recorded(Slot::Trigger,named(2)),Part::recorded(Slot::Consequence,named(3)),Part::recorded(Slot::Consequence,named(4))];
         assert_eq!(slots(&motive.within_budget(crowd,Some(PlayerId(0)))),[Slot::Trigger,Slot::Want,Slot::Consequence]);
+    }
+
+    /// What a person believed at the time of an event is the value of the newest record of it that they came to hold by then,
+    /// wherever in the whole propagation record that stands.
+    #[test]
+    fn what_a_person_believed_is_the_newest_record_they_held_by_the_time_of_the_event() {
+        let (content,world)=twelve_days();
+        let (decisions,ties,notable)=(Decisions::new(world.players.len(),&[]),Ties::new(world,content),Reckoning::new(world,content));
+        let index=CauseIndex::new(world);
+        let motive=Motive::new(world,&decisions,&ties,&notable,&index);
+        let mut asked=0;
+        for event in world.chronicle.iter().step_by(1009).take(200) {
+            for record in world.propagation.iter().step_by(1997).take(12) {
+                let scanned=world.propagation.iter().rev().find(|known|known.learner==record.learner&&known.key()==record.key()&&known.time<=event.time).map(|known|known.value);
+                assert_eq!(motive.believed_value(record.learner,record.key(),event),scanned);
+                asked+=1;
+            }
+        }
+        assert!(asked>0,"a real run holds beliefs to ask about");
     }
 
     #[test]

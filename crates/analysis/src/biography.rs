@@ -63,22 +63,28 @@ impl BiographyIndex {
     /// The lives as the chronicle alone tells them, with no recognised shape and no kept fight.
     pub fn new(world:&World,content:&Content,scores:&[i64])->Self {Self::with(world,content,scores,&[],&[])}
     /// As `new`, with what the story program recognised and what kept fights were read as offered as lines too.
-    pub fn with(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted])->Self {Self::build(world,content,scores,stories,promoted,weigh::LIFE_FLOOR)}
+    pub fn with(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted])->Self {Self::with_shape(world,content,scores,stories,promoted,history::Causes::new(world).shape())}
+    /// As `with`, from the shape of the world's cause relation where it has already been read from that same world.
+    pub fn with_shape(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],shape:std::sync::Arc<history::CauseShape>)->Self {Self::build(world,content,scores,stories,promoted,weigh::LIFE_FLOOR,shape)}
     /// As `with`, choosing the highlights that score at least `floor`.
-    fn build(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],floor:i32)->Self {
+    fn build(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],floor:i32,shape:std::sync::Arc<history::CauseShape>)->Self {
         assert_eq!(scores.len(),world.chronicle.len(),"one significance score per chronicle event");
-        let mut events=vec![Vec::new();world.players.len()];
-        let mut by_id=Vec::with_capacity(world.chronicle.len());
+        // Each person's events, in chronicle order, with the event's significance. An event is the life of everyone it names, once each.
+        let mut heard_of=vec![0usize;world.players.len()];
+        for event in &world.chronicle {for actor in named_once(event) {heard_of[actor.index()]+=1;}}
+        let mut events:Vec<Vec<(&ChronicleEvent,i64)>>=heard_of.iter().map(|count|Vec::with_capacity(*count)).collect();
         for (index,event) in world.chronicle.iter().enumerate() {
-            by_id.push((event.id,event));
-            let mut actors=event.actors.clone();actors.sort_unstable();actors.dedup();
-            for actor in actors {events[actor.index()].push((event,scores[index]));}
+            for actor in named_once(event) {events[actor.index()].push((event,scores[index]));}
         }
-        by_id.sort_unstable_by_key(|(id,_)|*id);
-        assert!(by_id.windows(2).all(|pair|pair[0].0!=pair[1].0),"chronicle event IDs are unique");
+        // An event sits at the slot its ID names in a chronicle recorded in order, which says every ID is its own without sorting them.
+        if !world.chronicle.iter().enumerate().all(|(slot,event)|event.id.index()==slot) {
+            let mut ids:Vec<EventId>=world.chronicle.iter().map(|event|event.id).collect();
+            ids.sort_unstable();
+            assert!(ids.windows(2).all(|pair|pair[0]!=pair[1]),"chronicle event IDs are unique");
+        }
         let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let ledgers=work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(content,PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect());
-        let context=Context {world,content,templates,events:&events,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories,promoted,causes:history::Causes::new(world),clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor};
+        let context=Context {world,content,templates,events:&events,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories,promoted,causes:history::Causes::over(world,shape),clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor,reads:reading_kinds(content)};
         let lives:Vec<Vec<Candidate>>=events.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect();
         let repeats=Repeats::of(&lives);
         let mut used=BTreeMap::<String,i64>::new();
@@ -199,6 +205,30 @@ const KEPT_FIGHT:&str="kept-fight";
 const RECOGNISED:&str="recognised";
 /// What is said of the turns a life had to tell and had no room to tell one by one.
 const REST:&str="biography-rest";
+/// The kinds of event a life story can read a line from, every kind the arms of `turn`, `fare_turn` and `leisure_turn` name, and so
+/// every kind `candidates` looks at: of an event of any other kind there is nothing to ask of any person it names. A test holds the
+/// list to those functions, so a kind that gains an arm must be added here.
+const READ_KINDS:&[&str]=&[
+    "abandoned", "affair-accused", "affair-discovered", "batch-opened", "became-dependent", "bleeding-stopped", "bleeding-stopped-by", "book-copied",
+    "book-found", "book-lent", "book-lost", "book-read", "book-sold", "boss-attempt", "boss-cleared", "boss-retreat", "boss-surprise", "broke",
+    "career-change", "chest-empty", "chest-opened", "clear-missed", "commitment-broken", "confided", "creature-driven-off", "creature-enraged",
+    "death", "discovery", "drunk-promise", "estate-sale", "evicted", "expedition-ended", "feast-alone", "feast-kept", "fidelity-breached",
+    "fight-collapse", "fine-meal", "first-drunk", "forage-found", "gift-slighted", "gift-welcomed", "got-out", "grief", "heartened", "heir-named",
+    "held", "hidden-water-found", "home-inherited", "home-taken", "household-formed", "infection-cured-by", "keepsake-given",
+    "key-taken", "last-reader-died", "lasting-injury", "lesson-given", "lifestyle-earned", "lifestyle-lost", "limb-lost-to-rot", "limb-taken",
+    "limb-taken-by", "look-alike-spotted", "look-alike-taken", "loot-after-death", "loot-claim", "made-rare", "made-to-order", "masterwork",
+    "meal-recalled", "meal-shared", "misinformation-harm", "moment-found", "moment-named", "moment-shared", "named-find", "named-fish-landed", "named-fish-lost",
+    "near-death", "nerve-broken", "nerve-mended", "outing-broken", "outing-kept", "overcome-by-fear", "patient-seen", "picnic", "picnic-spoiled",
+    "practice-opened", "prosthetic-lost", "prosthetic-made", "pushed-on", "rare-catch", "recipe-first", "recipe-handed-down", "recipe-worked-out",
+    "retreated", "room-found", "saved", "secret-slipped", "separated", "spar", "store-emptied", "taken-apart", "taste-of-home", "trait-drift",
+    "trap-disarmed", "trap-sprung", "treat-taken", "treat-wasted", "treated", "trophy-catch", "turned-back", "turned-fight", "upgrade",
+    "victory-meal", "vista-found", "water-secret-sold", "way-earned", "way-lost", "wealth-loss", "wedding", "widowed", "wound-infected",
+];
+fn reading_kinds(content:&Content)->Vec<bool> {content.chronicle_kinds.iter().map(|kind|READ_KINDS.contains(&kind.name.as_str())).collect()}
+/// Everyone an event names, once each.
+fn named_once(event:&ChronicleEvent)->impl Iterator<Item=PlayerId>+'_ {
+    event.actors.iter().enumerate().filter(|(at,actor)|!event.actors[..*at].contains(actor)).map(|(_,actor)|*actor)
+}
 struct Context<'a> {
     world:&'a World,content:&'a Content,templates:HashMap<&'a str,&'a a2_content::TemplateDef>,
     /// Each person's events retain chronicle order, including those where they are
@@ -218,6 +248,8 @@ struct Context<'a> {
     couples:couple::Couples,
     /// The least a highlight that need not be told scores.
     floor:i32,
+    /// For each kind of event by its place in the pack, whether a life story reads lines from it (`READ_KINDS`).
+    reads:Vec<bool>,
 }
 impl Context<'_> {
     fn kind(&self,event:&ChronicleEvent)->&str {&self.content.chronicle_kinds[event.kind.index()].name}
@@ -995,10 +1027,12 @@ impl Context<'_> {
         if events.is_empty(){return Vec::new();}
         let mut candidates=Vec::new();
         candidates.extend(self.work_lines(player,events));
+        // Only events of the kinds a life story reads are asked anything of; the rest of a life's events are most of them.
+        let relevant:Vec<&(&ChronicleEvent,i64)>=events.iter().filter(|(event,_)|self.reads[event.kind.index()]).collect();
         // A way of life come by and then lost is one turn of a life, told from the one day to the
         // other, and not two. Each loss is paired with the earning before it of the same trait.
         let mut held=BTreeMap::<i32,&ChronicleEvent>::new();let mut passed=BTreeMap::<EventId,&ChronicleEvent>::new();let mut ended=BTreeSet::new();
-        for (event,_) in events.iter().filter(|(event,_)|event.actors.first()==Some(&player)) {
+        for (event,_) in relevant.iter().copied().filter(|(event,_)|event.actors.first()==Some(&player)) {
             match self.kind(event) {
                 "lifestyle-earned"=>{held.insert(event.value,event);}
                 "lifestyle-lost"=>if let Some(earned)=held.remove(&event.value) {passed.insert(event.id,earned);ended.insert(earned.id);},
@@ -1006,8 +1040,8 @@ impl Context<'_> {
             }
         }
         // A spouse's death is told as the widowing, with the day; the mourning of the same person is the same fact again.
-        let widowed_of:BTreeSet<PlayerId>=events.iter().filter(|(event,_)|self.kind(event)=="widowed"&&event.actors.first()==Some(&player)).filter_map(|(event,_)|event.actors.get(1).copied()).collect();
-        for (event,score) in events {
+        let widowed_of:BTreeSet<PlayerId>=relevant.iter().copied().filter(|(event,_)|self.kind(event)=="widowed"&&event.actors.first()==Some(&player)).filter_map(|(event,_)|event.actors.get(1).copied()).collect();
+        for (event,score) in relevant.iter().copied() {
             if ended.contains(&event.id) {continue;}
             if self.kind(event)=="grief"&&event.actors.first()==Some(&player)&&event.actors.get(1).is_some_and(|dead|widowed_of.contains(dead)) {continue;}
             // A death is always told, and so is each floor's fall for whoever was in the room:
@@ -1050,7 +1084,7 @@ impl Context<'_> {
 impl BiographyIndex {
     /// As `new`, choosing every highlight that scores at least `floor`, so that a test about who a line is told to
     /// need not make the line score as a notable one.
-    fn at_floor(world:&World,content:&Content,scores:&[i64],floor:i32)->Self {Self::build(world,content,scores,&[],&[],floor)}
+    fn at_floor(world:&World,content:&Content,scores:&[i64],floor:i32)->Self {Self::build(world,content,scores,&[],&[],floor,history::Causes::new(world).shape())}
     /// Everything that could be told of one life, before any of it is chosen: each line of the life, several of a kind said as one.
     fn candidates_of(world:&World,content:&Content,scores:&[i64],player:PlayerId)->Vec<BiographyLine> {
         let mut events=vec![Vec::new();world.players.len()];
@@ -1060,7 +1094,7 @@ impl BiographyIndex {
         }
         let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let ledgers=work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(content,PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect());
-        let context=Context {world,content,templates,events:&events,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes:history::Causes::new(world),clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor:i32::MIN};
+        let context=Context {world,content,templates,events:&events,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes:history::Causes::new(world),clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor:i32::MIN,reads:reading_kinds(content)};
         context.merged(context.candidates(player,&events[player.index()])).into_iter().map(|candidate|candidate.line.line).collect()
     }
 }
@@ -1090,11 +1124,32 @@ mod tests {
     fn recognising(world:&World,content:&Content)->BiographyIndex {
         let story=a2_cardinal::story::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content"),&[],content).unwrap();
         let recognised=crate::stories::Recognised::of(&story.program().unwrap(),world,content).unwrap();
-        BiographyIndex::build(world,content,&vec![1000;world.chronicle.len()],&recognised.lines,&[],i32::MIN)
+        BiographyIndex::build(world,content,&vec![1000;world.chronicle.len()],&recognised.lines,&[],i32::MIN,history::Causes::new(world).shape())
     }
     /// An event that carries a promise.
     fn promised(content:&Content,id:u32,time:u32,kind:&str,actors:&[u32],promise:u32)->ChronicleEvent {
         ChronicleEvent {commitment:Some(a2_base::ids::CommitmentId(promise)),..recorded(content,id,time,kind,actors,0)}
+    }
+
+    /// The kinds a life story reads are the kinds the functions that read lines from events name, and a kind that is no more is not listed.
+    #[test]
+    fn the_kinds_a_life_story_reads_are_those_the_functions_that_read_them_name() {
+        let (content,_)=fixture();
+        let own=include_str!("biography.rs");
+        let between=|source:&'static str,from:&str,to:&str|{let start=source.find(from).expect("a function to read");&source[start..start+source[start..].find(to).expect("its end")]};
+        let readers=[
+            between(own,"    fn turn(&self","    fn first_wonder("),
+            between(own,"    fn leisure_turn(&self","    fn trade_way("),
+            between(own,"    fn candidates(&self","#[cfg(test)]\nimpl BiographyIndex"),
+            between(include_str!("biography/fare.rs"),"    pub(super) fn fare_turn(&self","    /// The lines no one event carries"),
+            between(include_str!("biography/nerve.rs"),"    pub(super) fn nerve_chapter(&self","#[cfg(test)]"),
+        ];
+        for kind in &content.chronicle_kinds {
+            let named=readers.iter().any(|source|source.contains(&format!("\"{}\"",kind.name)));
+            assert!(!named||READ_KINDS.contains(&kind.name.as_str()),"`{}` is named where lines are read from events but is not in READ_KINDS",kind.name);
+        }
+        for listed in READ_KINDS {assert!(content.chronicle_kinds.iter().any(|kind|kind.name==*listed),"READ_KINDS lists `{listed}`, which is no kind of the pack");}
+        assert!(READ_KINDS.windows(2).all(|pair|pair[0]<pair[1]),"READ_KINDS is in order, without repeats");
     }
 
     #[test]

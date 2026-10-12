@@ -66,7 +66,7 @@ impl<'a> Ctx<'a> {
         let leader=a2_analysis::history::player_name(&self.saved.world,&self.saved.content,expedition.leader);
         match expedition.company {
             Band::Raid {boss,..}=>self.say_plain("expedition-band-raid",&[("{boss}",proper_name(&self.saved.content.bosses[boss.index()].name))]),
-            Band::Party(_)=>self.say_counted("expedition-band-party",expeditions::went(&self.saved.world,expedition).len(),&[("{leader}",leader.to_owned())]),
+            Band::Party(_)=>self.say_counted("expedition-band-party",self.outings.chronicled().went(&self.saved.world,expedition).len(),&[("{leader}",leader.to_owned())]),
             Band::Alone=>self.say_plain("expedition-band-alone",&[("{leader}",leader.to_owned())]),
         }
     }
@@ -135,7 +135,7 @@ impl<'a> Ctx<'a> {
     fn raid_part(&self,expedition:&Expedition)->Option<Value> {
         let (raid,boss)=expedition.raid()?;
         let saved=self.saved;let (world,content)=(&saved.world,&saved.content);
-        let story=expeditions::raid_story(world,content,raid);
+        let story=expeditions::raid_story(world,content,self.outings.chronicled(),raid);
         let who=|id:PlayerId|html(self.mention(Ref::Player(id)));
         let call=story.announced.zip(story.call).map(|(announced,call)| {
             let window=&world.standing.commitments[call.index()].window;
@@ -217,7 +217,7 @@ impl<'a> Ctx<'a> {
     /// five traps unseen at once, are one beat that says how many.
     fn expedition_log(&self,expedition:&Expedition,lines:&[Line<'_>])->Vec<Value> {
         let saved=self.saved;let content=&saved.content;
-        let went=expeditions::went(&saved.world,expedition).len();
+        let went=self.outings.chronicled().went(&saved.world,expedition).len();
         let mut beats:Vec<(String,SimTime,String,Option<String>,usize)>=Vec::new();
         let mut last:Option<(SimTime,Mark)>=None;
         for line in lines {
@@ -259,12 +259,12 @@ impl<'a> Ctx<'a> {
     pub(super) fn expedition_sheet(&self,id:ExpeditionId)->Entry {
         let saved=self.saved;let (world,content)=(&saved.world,&saved.content);
         let expedition=self.expedition(id);
-        let lines=expeditions::lines(world,content,expedition);
+        let lines=self.outings.chronicled().lines(world,content,expedition);
         let tally=&expedition.tally;
         let (ending,ended)=expeditions::ending_words(world,content,expedition,self.expedition_verdict(expedition));
         let until=expedition.ended.unwrap_or(world.time);
         // Those who left where it began went nowhere: the counts are of those who set out.
-        let went=expeditions::went(world,expedition);
+        let went=self.outings.chronicled().went(world,expedition);
         let back=went.iter().filter(|member|expedition.ended.is_some()&&!expedition.lost.contains(member)).count();
         let mut totals=Facts::default()
             .add("Set out",clock(expedition.started))
@@ -325,14 +325,14 @@ impl<'a> Ctx<'a> {
     }
 }
 
-pub(super) fn any(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->bool {!expeditions::notable(&ctx.saved.world,&ctx.saved.content,tells,PER_NOTE).is_empty()}
+pub(super) fn any(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->bool {!expeditions::notable(&ctx.saved.world,&ctx.saved.content,ctx.outings.chronicled(),tells,PER_NOTE).is_empty()}
 
 /// The page's list of them, beside the notable works: the raids that brought down a boss,
 /// lost someone or went in force, and the few that got furthest down, lost most people,
 /// took most col and found most, each opening its sheet.
 pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String {
     let world=&ctx.saved.world;
-    let listed=expeditions::notable(world,&ctx.saved.content,&tells,PER_NOTE);
+    let listed=expeditions::notable(world,&ctx.saved.content,ctx.outings.chronicled(),&tells,PER_NOTE);
     if listed.is_empty() {return String::new();}
     let told=world.expeditions.iter().filter(|expedition|tells(expedition.started)).count();
     // A heading for each note, in the order the notes come.

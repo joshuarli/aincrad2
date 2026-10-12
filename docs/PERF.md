@@ -111,7 +111,8 @@ What changed, in order of weight:
 3. **History page.** Per-life scans of the chronicle became indexed (`OwnEvents`, `Landmarks`),
    the cause index is built once per tab and shared, and `knowledge::travels` and
    `places::figures` stopped computing `world.truth` per belief. A warm render went from about
-   35 s to 21 s of user CPU, a cold one from 62 s to 44 s, page byte-identical.
+   35 s to 21 s of user CPU, a cold one from 62 s to 44 s, page byte-identical. A second pass
+   (see "History page, second pass" below) took it to 7.5 s warm and 9.5 s cold.
 4. **Content compile.** The world, battle and narration trees, one directory, were each staged
    with all 1,870 icons (about 7,400 file creations); a release now stages once and holds KDL and
    icon bytes in memory: about 5.0 s to 1.3 s.
@@ -125,11 +126,7 @@ checkpoint writing is 4.7 s of a 150 s run).
 
 Still hot, in order:
 
-- **History load and render, 22.6 s** (26% of the command). Remaining costs there: whole-chronicle
-  passes per tab (`ties::households`, `Reckoning::new`, `floors::clears`, `works::notable`,
-  `aftermath::of`, `CauseShape::of`; a shared per-kind position index would serve all),
-  `fights::promoted` re-resolving every kept fight in every tab (2 to 3 times), and kind-name
-  string matches per event in `biography`.
+- **History load and render.** What is left of it is listed under "History page, second pass".
 - **Snapshot submit (5.0 s).** About 85% of each submit is `World::validate_invariants`, which
   scans the whole chronicle every day (11 ms on day 1, 65 to 90 ms from day 30); the body encode
   is 10 ms and the history digests (5 ms) run beside the validation. Commitments, messages and
@@ -159,6 +156,87 @@ Still hot, in order:
 - `health` and `stage_health` read days 0 to 30 through a full restore and may use
   `read_saved_days`.
 - Not yet run on the merged tree: `make ci`, `make determinism`, and other seeds.
+
+### History page, second pass
+
+Same run (`worldlab world --profile exercise --seed 1 --day-cap 60 --players 200 --floors 10`,
+final hash `6020ecde…`, four tabs: floors 1 and 2 cleared, the third floor's tab, and the world,
+the last two standing on one final world of 4.58 million events). `worldlab history RUN` on the
+run, user CPU / instructions retired from `/usr/bin/time -l`, median of three, baseline and new
+build interleaved on a machine at load 4 to 14 (instruction counts repeat to 0.1%; user CPU
+does not). The page is byte-identical (`cmp`) in every mode, and the run's final hash is the same.
+
+| `history` | Before | After |
+|---|---:|---:|
+| `--no-decisions`, cold (economy cache removed) | 22.4 s / 181.8 G | 9.5 s / 91.5 G |
+| `--no-decisions`, warm | 20.6 s / 165.8 G | 7.5 s / 75.2 G |
+| with kept decisions, warm | 24.5 s / 206.2 G | 7.7 s / 76.1 G |
+
+Resident size falls from 3.96 to 3.65 GB. The first render of a build that also replays decisions
+rises from 5.9 to 6.9 GB, because what listing the page's decisions read stays for the render
+(inside the 8 GB budget below). The cold render is the warm one plus about 16 G instructions
+that `storage::read_saved_days` spends decoding and checking the 60 saved days for the economy
+cache; the same stage's verification of the chronicle prefix digests, and `World::hash` at load,
+are what is left in `storage::load` (about 17% of a warm render).
+
+Where a warm `--no-decisions` render's main thread went (share of samples; the baseline run was
+sampled under load, so read the shares, not the counts):
+
+| Stage | Before | After |
+|---|---:|---:|
+| sheets (`Ctx::entries`) | 39% | 36% |
+| life stories (`BiographyIndex::build`, kept fights read for them) | 24% | 16% |
+| chapters | 8% | 9% |
+| load | 6% | 18% |
+| tabs (`Told::new`) | 6% | 4% |
+
+Inside them, before: motive digests 7%, `Reading::new` of kept fights 7%, `fights::promoted` 5%,
+`knowledge::held` (a linear `World::truth` per belief) 4%, `way_began` 4%, `cards::apply` 3%,
+`expeditions::went` and `lines` 5%, `Reckoning::new`/`CauseShape::of` repeated per surface 5%.
+What changed, by weight:
+
+- **Digests (Motive).** `believed_value` read the whole propagation record backwards for every
+  belief reason: it reads the person's own records (`CauseTables.learned`); a decision's digest
+  went from 1.3 ms to 64 µs. A plan is looked for among the person's own events, rents missed are
+  counted back from the event inside their window, a consideration's words are found once
+  (`CauseTables.worded`), `tidy` and `without_reasons` copy a sentence with nothing to mend, and a
+  digest is read once per event for all the surfaces and all the tabs of a world.
+- **Kept fights.** `Reading::new` looked back through the log for the tide and anatomy of every
+  beat (`tempo::tides_before`, per-actor anatomy tables): 190 ms to 20 ms for the run's 69
+  fights. A fight sheet makes one reading, not three. A scope resolves each kept fight once, keeping
+  everything (`frozen::resolved`), and tells what is worth a life in it once (`frozen::narrated`).
+- **Tabs on one world.** The last floor's tab and the world's tab stand on one world; the
+  reckoning, the cause shape and relation, the life stories, the landmarks, ties, travels,
+  dealings, floors completed and digests of a world are found once for every tab that stands on it,
+  and the render and the listing of the page's decisions read each world once between them
+  (`a2_analysis::frozen`, below).
+- **Per-event string matches.** A life story asks for lines only of the kinds the functions that
+  read lines name (`READ_KINDS`, held to those functions by a test): of every other kind there is
+  nothing to ask, and they are most of a life. Kinds are compared by number in the page's own
+  passes.
+- **Indexes.** Events of an outing by expedition (`Chronicled`: `went`, `lines`, the musters and
+  departures of raids), the bands a person was of, the day each way of life began, where each dead
+  person took a home, the nerve chapter in one reading, the cause relation forwards by a counting
+  sort, the sheets a sheet opens read once, story titles counted once, the births of a life's
+  events sized by a count.
+
+`a2_analysis::frozen` is the one mechanism behind sharing: `scoped` opens a scope on the thread
+(`render` opens one; `worldlab history` opens one around listing and rendering), and inside it
+`memo`, `resolved`, `narrated` and the typed finders return what the first reader of a world found.
+A world is known by where it stands, where its chronicle stands and how long that is; a scope reads
+each world against the content its run was made with. Outside a scope every reader reads for itself
+and gets the same answer.
+
+Measured and not adopted: dense tables for the work ledger's per-place and per-person counts (0.4%),
+a kind index for the four kinds `Tab::events` looks for (no cheaper than four scans),
+parallel life-story candidates (the same CPU; the report is otherwise one thread).
+
+What is left, as a share of a warm render: the page's sheets (36%, flat: the template engine
+5%, `cards::apply` 5%, person sheets, mostly time lines and why links, 15%, fight sheets 3%); `storage::load`
+(18%: verification hashing of the chronicle prefix and the world, outside the report); life stories
+(16%, half of it the per-event passes of `candidates`, `Ledger::of` and `nerve_chapter`); chapters
+(9%); the per-world passes that remain (`Reckoning::new`, `CauseIndexParts::of`, `knowledge::travels`,
+`Ties::new`, about 2% each).
 
 ## Build, allocator and workers
 
@@ -321,8 +399,8 @@ The resident size of the cold history is within the 8 GB the budget sets and the
 far under it. Wall time was not measured on a quiet machine, and a cold replay is not within
 15 s of `--no-decisions` and cannot be: it re-simulates the days that its 200 or so wanted
 windows touch (about 110 s of CPU for this run), which is why the replayed decisions are kept. A warm history with kept decisions costs about 14 s of CPU more than
-`--no-decisions`, most of it finding the wanted windows (`explained`, which builds every
-tab's life stories once before the render builds them again).
+`--no-decisions`, most of it finding the wanted windows (`explained`); it was built twice, once for
+them and once for the render, and is built once now.
 
 ### What is left
 
@@ -333,8 +411,9 @@ tab's life stories once before the render builds them again).
   that shared one chronicle by reference between its checkpoints would remove that and the
   replay's per-world prefix (most of a gigabyte each); it is a change to the world's type and
   not to the report.
-- `explained` and the render each compute the scores and life stories of every tab; sharing
-  them is worth about 10 s of CPU at this size.
+- `explained` and the render used to compute the scores and life stories of every tab each; they
+  share them now (see "History page, second pass"), which took about 14 G instructions off a warm
+  history with kept decisions.
 
 ### The worldlab test suite
 

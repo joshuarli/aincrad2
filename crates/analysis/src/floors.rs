@@ -17,7 +17,8 @@ pub fn of_location(content:&Content,location:LocationId)->Option<&FloorDef> {con
 
 /// The floors completed so far, in the order they fell. A boss of no floor completes
 /// nothing, and a floor counts once however its boss is met again.
-pub fn clears(world:&World,content:&Content)->Vec<Clear> {
+pub fn clears(world:&World,content:&Content)->Vec<Clear> {crate::frozen::clears(world,||read_clears(world,content))}
+fn read_clears(world:&World,content:&Content)->Vec<Clear> {
     let Some(cleared)=content.chronicle_kinds.iter().find(|kind|kind.name=="boss-cleared").map(|kind|kind.id) else {return Vec::new();};
     let mut found:Vec<Clear>=Vec::new();
     for event in world.chronicle.iter().filter(|event|event.kind==cleared) {

@@ -13,6 +13,7 @@ use std::fmt::Display;
 use minijinja::{context,Value};
 use super::assets::html;
 use std::ops::Range;
+use std::rc::Rc;
 use std::sync::Arc;
 use a2_analysis::{biography::BiographyIndex,history,scales};
 use a2_analysis::told::{Entity,Mentioned,Rule};
@@ -322,7 +323,7 @@ impl Prose {
 /// Everything needed to render mentions and entries from one completed run.
 pub(super) struct Ctx<'a> {
     pub(super) saved:&'a SavedRun,pub(super) standings:Standings,
-    pub(super) biographies:BiographyIndex,pub(super) outings:a2_analysis::outings::Outings<'a>,battles:BattleIndex,library:RefCell<Library>,
+    pub(super) biographies:Rc<BiographyIndex>,pub(super) outings:a2_analysis::outings::Outings<'a>,battles:BattleIndex,library:RefCell<Library>,
     link_metadata:RefCell<HashMap<String,LinkMetadata>>,
     /// The notable works of this history.
     pub(super) works:super::works::WorkIndex,
@@ -351,6 +352,10 @@ pub(super) struct Ctx<'a> {
     pub(super) since:Option<a2_base::SimTime>,
     /// Who did most at each kind of work, ranked the first time it is asked for.
     pub(super) bands:OnceCell<Vec<a2_analysis::guilds::GroupHistory>>,
+    /// For each person, the places among `bands` of the histories that name them, ascending.
+    pub(super) band_of:OnceCell<Vec<Vec<usize>>>,
+    /// For each person asked about, the day they first came by each way of life, by the way's trait.
+    pub(super) ways_began:RefCell<BTreeMap<PlayerId,BTreeMap<u16,u32>>>,
     pub(super) fields:OnceCell<Vec<a2_analysis::fields::Field>>,
     pub(super) field_progression:Arc<Vec<super::board::FieldMoment>>,pub(super) progression_index:usize,
     pub(super) nerve:OnceCell<Vec<super::nerve::History>>,
@@ -366,8 +371,8 @@ pub(super) struct Ctx<'a> {
     /// What each place held, and where everyone was week by week, counted the first time a place or a map is drawn.
     pub(super) places:OnceCell<Vec<a2_analysis::places::PlaceFigures>>,
     /// How every fact of note travelled, read the first time one is asked for.
-    pub(super) travels:OnceCell<Vec<a2_analysis::knowledge::Travel>>,
-    pub(super) dealings:OnceCell<Vec<a2_analysis::knowledge::Dealings>>,
+    pub(super) travels:OnceCell<Rc<Vec<a2_analysis::knowledge::Travel>>>,
+    pub(super) dealings:OnceCell<Rc<Vec<a2_analysis::knowledge::Dealings>>>,
     pub(super) hearings:OnceCell<Vec<Vec<(usize,usize)>>>,
     /// The facts and fights of this tab's stretch that have a sheet, and how many were left without one.
     pub(super) fact_budget:OnceCell<Budget<a2_sim::state::FactKey>>,
@@ -392,10 +397,14 @@ pub(super) struct Ctx<'a> {
     pub(super) cause_parts:Option<&'a a2_analysis::motive::CauseIndexParts>,
     /// Whether the digest of an event says anything, for the rows that link to it.
     pub(super) speaks:RefCell<HashMap<EventId,bool>>,
+    /// The digest of each event asked about, read once however many surfaces and tabs of the same world tell it.
+    pub(super) digests:Rc<RefCell<HashMap<EventId,Rc<a2_analysis::motive::Digest>>>>,
     /// Whether the why of an event is a sheet of its own, by event.
     pub(super) why_sheets:RefCell<HashMap<EventId,bool>>,
     /// What passed between every two people, and the groups they formed, gathered the first time either is asked for.
-    pub(super) ties:OnceCell<a2_analysis::ties::Ties>,pub(super) notable:OnceCell<a2_analysis::notability::Reckoning>,pub(super) tie_teller:OnceCell<a2_analysis::tie_tales::TieTeller<'a>>,pub(super) groups:OnceCell<super::ties::Groups>,
+    /// What is so of the facts people hold, worked out once for the history.
+    pub(super) truths:a2_analysis::knowledge::Truths<'a>,
+    pub(super) ties:OnceCell<Rc<a2_analysis::ties::Ties>>,pub(super) notable:OnceCell<Arc<a2_analysis::notability::Reckoning>>,pub(super) tie_teller:OnceCell<a2_analysis::tie_tales::TieTeller<'a>>,pub(super) groups:OnceCell<super::ties::Groups>,
     /// The run's days and where each life was spent, read the first time either is drawn.
     pub(super) timeline:OnceCell<a2_analysis::timeline::WorldTimeline>,pub(super) stays:OnceCell<Vec<Vec<a2_analysis::timeline::Stay>>>,
     /// The markup the entries are written in.
@@ -406,8 +415,8 @@ pub(super) struct Ctx<'a> {
     run:OnceCell<Arc<super::told::Told>>,
 }
 impl<'a> Ctx<'a> {
-    pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:BiographyIndex)->Self {
-        Self {featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,outings:a2_analysis::outings::Outings::new(&saved.world,&saved.content),decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),cause_index:OnceCell::new(),cause_parts:None,speaks:RefCell::default(),why_sheets:RefCell::default(),notable:OnceCell::new(),tie_teller:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),fact_budget:OnceCell::new(),fight_budget:OnceCell::new(),band_budget:OnceCell::new(),expedition_budget:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default(),run:OnceCell::new()}
+    pub(super) fn new(saved:&'a SavedRun,standings:Standings,biographies:Rc<BiographyIndex>)->Self {
+        Self {truths:a2_analysis::knowledge::Truths::new(&saved.world),featured:RefCell::new(vec![false;saved.world.players.len()]),all_full:saved.world.players.len()<=FULL_SHEETS,since:None,before:None,saved,standings,biographies,outings:a2_analysis::outings::Outings::new(&saved.world,&saved.content),decisions:a2_analysis::why::Decisions::new(saved.world.players.len(),&saved.decisions),battles:BattleIndex::new(saved),works:super::works::WorkIndex::new(saved),things:a2_analysis::things::Things::new(&saved.world,&saved.content),noted:OnceCell::new(),library:RefCell::default(),link_metadata:RefCell::default(),names:OnceCell::new(),writing:Cell::new(None),moment:Moment::End,reached:None,floor:None,shared:false,bands:OnceCell::new(),band_of:OnceCell::new(),ways_began:RefCell::default(),digests:a2_analysis::frozen::memo(&saved.world,Default::default),fields:OnceCell::new(),field_progression:Arc::new(Vec::new()),progression_index:0,nerve:OnceCell::new(),economy:OnceCell::new(),economy_to_date:OnceCell::new(),economy_days:OnceCell::new(),economy_snapshots:Arc::default(),timeline:OnceCell::new(),stays:OnceCell::new(),ties:OnceCell::new(),cause_index:OnceCell::new(),cause_parts:None,speaks:RefCell::default(),why_sheets:RefCell::default(),notable:OnceCell::new(),tie_teller:OnceCell::new(),groups:OnceCell::new(),travels:OnceCell::new(),dealings:OnceCell::new(),hearings:OnceCell::new(),fact_budget:OnceCell::new(),fight_budget:OnceCell::new(),band_budget:OnceCell::new(),expedition_budget:OnceCell::new(),renown:OnceCell::new(),dossiers:OnceCell::new(),death_events:OnceCell::new(),led_by:OnceCell::new(),happened_at:OnceCell::new(),places:OnceCell::new(),assets:super::Assets::built_in(),icons:RefCell::default(),run:OnceCell::new()}
     }
     /// The same history told from the run's stories as already grouped.
     pub(super) fn run_told(self,told:Arc<super::told::Told>)->Self {let _=self.run.set(told);self}
@@ -437,6 +446,8 @@ impl<'a> Ctx<'a> {
     /// The same history as a page made of `assets`.
     pub(super) fn made_of(mut self,assets:&'a super::Assets)->Self {self.assets=assets;self.link_metadata.get_mut().clear();self}
     pub(super) fn with_field_progression(mut self,progression:Arc<Vec<super::board::FieldMoment>>,index:usize)->Self {self.field_progression=progression;self.progression_index=index;self}
+    /// The same history with how notable its events are already reckoned.
+    pub(super) fn with_reckoning(self,reckoning:Arc<a2_analysis::notability::Reckoning>)->Self {let _=self.notable.set(reckoning);self}
     pub(super) fn with_cause_parts(mut self,parts:&'a a2_analysis::motive::CauseIndexParts)->Self {self.cause_parts=Some(parts);self}
     pub(super) fn with_economy_snapshots(mut self,snapshots:Arc<super::economy::DailyEconomies>)->Self {self.economy_snapshots=snapshots;self}
     /// The same history telling the stretch that began at `since`.
@@ -692,7 +703,7 @@ impl<'a> Ctx<'a> {
     /// rest is escaped text.
     /// A template of the telling pack with each `{token}` replaced by plain text, for a label.
     /// How notable every event of this history is, reckoned once.
-    pub(super) fn notability(&self)->&a2_analysis::notability::Reckoning {self.notable.get_or_init(||a2_analysis::notability::Reckoning::new(&self.saved.world,&self.saved.content))}
+    pub(super) fn notability(&self)->&a2_analysis::notability::Reckoning {self.notable.get_or_init(||Arc::new(a2_analysis::notability::Reckoning::new(&self.saved.world,&self.saved.content)))}
     pub(super) fn say_plain(&self,name:&str,values:&[(&str,String)])->String {
         let mut text=self.saved.world.telling.template(name).unwrap_or_else(||panic!("missing template {name}")).text.clone();
         for (token,value) in values {text=text.replace(token,value);}

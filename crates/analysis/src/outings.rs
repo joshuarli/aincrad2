@@ -7,7 +7,7 @@ use a2_content::Content;
 use a2_content::runtime::ChronicleName;
 use a2_sim::World;
 use a2_sim::expedition::{Band, Expedition, Why};
-use crate::expeditions::Note;
+use crate::expeditions::{Chronicled, Note};
 use crate::told::{Entity, Told};
 use crate::verdicts::{is_found, judge, purpose, Beat, Judged, Met, Ordinary, Purpose, Verdict};
 
@@ -50,12 +50,15 @@ fn distinct(told: Vec<Told>) -> Vec<Told> {
 }
 
 /// An outing as it is told.
-pub struct Outings<'a> { world: &'a World, content: &'a Content, ordinary: Ordinary }
+pub struct Outings<'a> { world: &'a World, content: &'a Content, ordinary: Ordinary, chronicled: Chronicled }
 
 impl<'a> Outings<'a> {
-    pub fn new(world: &'a World, content: &'a Content) -> Self { Self { world, content, ordinary: Ordinary::of(world) } }
+    pub fn new(world: &'a World, content: &'a Content) -> Self { Self { world, content, ordinary: Ordinary::of(world), chronicled: Chronicled::of(world) } }
 
-    pub fn judged(&self, outing: &Expedition) -> Option<Judged> { judge(self.world, self.content, &self.ordinary, outing) }
+    /// The chronicle events that name each outing, found once for the world these outings are told from.
+    pub fn chronicled(&self) -> &Chronicled { &self.chronicled }
+
+    pub fn judged(&self, outing: &Expedition) -> Option<Judged> { judge(self.world, self.content, &self.ordinary, &self.chronicled, outing) }
 
     fn player(&self, id: PlayerId) -> Told { Told::naming(crate::history::player_name(self.world, self.content, id), Entity::Player(id)) }
 
@@ -64,7 +67,7 @@ impl<'a> Outings<'a> {
     /// Who went and how: "alone", "leading a party of 3", "with Klein's party of 3", "on the raid against Illfang".
     /// Told from `viewpoint`'s side where there is one, and by the leader's name where there is not.
     fn how(&self, outing: &Expedition, viewpoint: Option<PlayerId>) -> Told {
-        let size = Told::from(crate::expeditions::went(self.world, outing).len().to_string().as_str());
+        let size = Told::from(self.chronicled.went(self.world, outing).len().to_string().as_str());
         let leader = self.player(outing.leader);
         let (name, values): (&str, Vec<(&str, Told)>) = match (outing.company, viewpoint) {
             (Band::Raid { boss, .. }, Some(_)) => ("outing-how-raid", vec![("{boss}", Told::naming(&self.content.bosses[boss.index()].name, Entity::Boss(boss)))]),
@@ -137,7 +140,7 @@ impl<'a> Outings<'a> {
     /// Empty where the log kept none.
     fn named_finds(&self, outing: &Expedition) -> Option<Told> {
         let mut seen = Vec::<EventId>::new();
-        for line in crate::expeditions::lines(self.world, self.content, outing) {
+        for line in self.chronicled.lines(self.world, self.content, outing) {
             if let crate::expeditions::Line::Event { mark, event, .. } = line && is_found(self.content, mark, event) && !seen.contains(&event.id) { seen.push(event.id); }
         }
         let mut named = distinct(seen.into_iter().map(|event| self.found_as(event, "find")).collect());
@@ -215,7 +218,7 @@ impl<'a> Outings<'a> {
 
     /// What lists an outing under `note`, with its figure: "The richest: 4,808 col."
     pub fn facet(&self, note: Note, outing: &Expedition) -> Told {
-        let went = crate::expeditions::went(self.world, outing).len();
+        let went = self.chronicled.went(self.world, outing).len();
         let heads = Told::from(went.to_string().as_str());
         let lost = Told::from(outing.lost.len().to_string().as_str());
         let alone = went == 1;

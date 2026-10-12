@@ -13,7 +13,7 @@ use a2_content::runtime::ChronicleName;
 use a2_sim::World;
 use a2_sim::bridge::FightResult;
 use a2_sim::expedition::{Ending, Expedition, Mark, Why};
-use crate::expeditions::{lines, Line};
+use crate::expeditions::{Chronicled, Line};
 
 /// How an outing went, best first.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -127,11 +127,11 @@ pub(crate) fn is_found(content: &Content, mark: Mark, event: &a2_sim::state::Chr
 }
 
 /// Judges one ended outing. `None` for one still out.
-pub fn judge(world: &World, content: &Content, ordinary: &Ordinary, outing: &Expedition) -> Option<Judged> {
+pub fn judge(world: &World, content: &Content, ordinary: &Ordinary, chronicled: &Chronicled, outing: &Expedition) -> Option<Judged> {
     if outing.open() { return None; }
     let (tally, heads) = (&outing.tally, u32::try_from(outing.members.len()).expect("members fit").max(1));
     // The beat is read from the log where one was kept, and from the chronicle events that name the outing otherwise.
-    let log = lines(world, content, outing);
+    let log = chronicled.lines(world, content, outing);
     let found_event = log.iter().find_map(|line| match line { Line::Event { mark, event, .. } if is_found(content, *mark, event) => Some(event.id), _ => None });
     let counted_finds = u32::from(tally.chests) + u32::from(tally.finds) > 0;
     let middle = ordinary.at(outing.deepest);
@@ -217,7 +217,7 @@ mod tests {
         let ordinary = Ordinary::same_everywhere(100, 50);
         let rich = Tally { won: 3, col: 900, xp: 100, ..Tally::default() };
         let poor = Tally { won: 1, col: 20, ..Tally::default() };
-        let judged = |ending: Ending, tally: Tally, members: u32, lost: &[u32]| judge(world, content, &ordinary, &outing(ending, tally, members, lost)).unwrap().verdict;
+        let judged = |ending: Ending, tally: Tally, members: u32, lost: &[u32]| judge(world, content, &ordinary, &Chronicled::of(world), &outing(ending, tally, members, lost)).unwrap().verdict;
         let boss = a2_base::ids::BossId(0);
         assert_eq!(judged(Ending::BossFell(boss), poor, 3, &[]), Verdict::Triumph);
         assert_eq!(judged(Ending::Home, rich, 3, &[]), Verdict::GoodDay);
@@ -236,7 +236,7 @@ mod tests {
         assert_eq!(judged(Ending::Home, rich, 2, &[1]), Verdict::Disaster, "half the party lost");
         let mut open = outing(Ending::Home, rich, 3, &[]);
         open.ended = None;
-        assert!(judge(world, content, &ordinary, &open).is_none(), "an outing still out has no verdict yet");
+        assert!(judge(world, content, &ordinary, &Chronicled::of(world), &open).is_none(), "an outing still out has no verdict yet");
     }
 
     /// A ground that usually costs nothing used to switch the verdict off, so a day that cost
@@ -245,7 +245,7 @@ mod tests {
     fn a_costly_day_is_hurt_even_where_the_ground_usually_costs_nothing() {
         let (content, world) = crate::test_run::twelve_days();
         let free = Ordinary::same_everywhere(100, 0);
-        let alone = |harm: u32| judge(world, content, &free, &outing(Ending::Home, Tally { won: 1, col: 20, harm, ..Tally::default() }, 1, &[])).unwrap();
+        let alone = |harm: u32| judge(world, content, &free, &Chronicled::of(world), &outing(Ending::Home, Tally { won: 1, col: 20, harm, ..Tally::default() }, 1, &[])).unwrap();
         let hit_points = world.players[0].body.hp_max;
         assert_eq!(alone(0).verdict, Verdict::Uneventful);
         assert_eq!(alone(hit_points / HURT_SHARE).verdict, Verdict::Uneventful, "near miss: exactly the share is not over it");
@@ -264,21 +264,22 @@ mod tests {
     fn a_good_day_rests_on_what_was_found_or_on_the_takings() {
         let (content, world) = crate::test_run::twelve_days();
         let ordinary = Ordinary::same_everywhere(100, 50);
-        let beat = |tally: Tally| judge(world, content, &ordinary, &outing(Ending::Home, tally, 3, &[])).unwrap().beat;
+        let beat = |tally: Tally| judge(world, content, &ordinary, &Chronicled::of(world), &outing(Ending::Home, tally, 3, &[])).unwrap().beat;
         assert_eq!(beat(Tally { won: 3, col: 900, xp: 100, ..Tally::default() }), Beat::Takings { col: 900, xp: 100 });
         assert_eq!(beat(Tally { chests: 2, finds: 1, ..Tally::default() }), Beat::FoundCounted { chests: 2, finds: 1 });
         // Reaching a place nobody had stood in is not finding anything.
-        assert_eq!(judge(world, content, &ordinary, &outing(Ending::Home, Tally { won: 1, col: 20, reached: 3, ..Tally::default() }, 3, &[])).unwrap().verdict, Verdict::Uneventful);
+        assert_eq!(judge(world, content, &ordinary, &Chronicled::of(world), &outing(Ending::Home, Tally { won: 1, col: 20, reached: 3, ..Tally::default() }, 3, &[])).unwrap().verdict, Verdict::Uneventful);
     }
 
     #[test]
     fn a_real_run_judges_every_ended_outing_and_no_one_verdict_is_most_of_them() {
         let (content, world) = crate::test_run::twelve_days();
         let ordinary = Ordinary::of(world);
+        let chronicled = Chronicled::of(world);
         let mut seen = std::collections::BTreeMap::<Verdict, usize>::new();
         let mut told = 0;
         for outing in world.expeditions.iter().filter(|outing| !outing.open()) {
-            let judged = judge(world, content, &ordinary, outing).expect("an ended outing is judged");
+            let judged = judge(world, content, &ordinary, &chronicled, outing).expect("an ended outing is judged");
             *seen.entry(judged.verdict).or_default() += 1;
             told += 1;
             if judged.verdict == Verdict::Triumph { assert_eq!(judged.beat, Beat::BossFell); }

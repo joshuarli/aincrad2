@@ -16,7 +16,7 @@
 //! - a row of facts is left out when it only says again what the sheet's opening line says or what an earlier row said.
 //!
 //! Drawings are left as they are: a mark in a figure is not a mention.
-use std::collections::HashSet;
+use hashbrown::HashSet;
 
 /// Elements that start a new line of reading. A link's card is the outermost of the card
 /// elements around it, or else the line it stands in.
@@ -63,7 +63,11 @@ fn normal(text:&str)->String {
     out
 }
 
-fn unescape(text:&str)->String {text.replace("&amp;","&").replace("&lt;","<").replace("&gt;",">").replace("&quot;","\"").replace("&#x27;","'").replace("&#39;","'").replace("&nbsp;"," ")}
+/// The words of marked-up text. Most runs hold no entity, and those are read as they stand.
+fn unescape(text:&str)->std::borrow::Cow<'_,str> {
+    if !text.contains('&') {return std::borrow::Cow::Borrowed(text);}
+    std::borrow::Cow::Owned(text.replace("&amp;","&").replace("&lt;","<").replace("&gt;",">").replace("&quot;","\"").replace("&#x27;","'").replace("&#39;","'").replace("&nbsp;"," "))
+}
 
 /// Whether `label`, a run of whole words, stands in `text` (both already normal).
 fn says(text:&str,label:&str)->bool {

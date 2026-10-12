@@ -24,7 +24,7 @@ const LISTED:usize=6;
 const KNOWN_ROWS:usize=6;
 
 impl<'a> Ctx<'a> {
-    pub(super) fn travels(&self)->&[Travel] {self.travels.get_or_init(||knowledge::travels(&self.saved.world,&self.saved.content))}
+    pub(super) fn travels(&self)->&[Travel] {self.travels.get_or_init(||a2_analysis::frozen::travels(&self.saved.world,&self.saved.content))}
     fn travel(&self,key:FactKey)->&Travel {&self.travels()[self.travels().binary_search_by_key(&key,|travel|travel.key).expect("a mentioned fact is one that travelled")]}
     /// Each person's first hearing of each travel, retained as positions in the frozen
     /// travel list so sheets read only their own accounts.
@@ -122,8 +122,8 @@ impl<'a> Ctx<'a> {
     /// was reports of kept promises and how much was wrong, and under it a block for each kind of it.
     pub(super) fn knowledge_section_of(&self,id:PlayerId)->Option<(String,usize,String)> {
         let saved=self.saved;let world=&saved.world;let content=&saved.content;
-        let held=knowledge::held(world,id);
-        let dealings=&self.dealings.get_or_init(||knowledge::dealings_all(world,content,self.travels()))[id.index()];
+        let held=knowledge::held_by(world,id,&self.truths);
+        let dealings=&self.dealings.get_or_init(||a2_analysis::frozen::dealings(world,content,self.travels()))[id.index()];
         // The facts of note they hold, in the order they came to them.
         let held_keys:BTreeSet<_>=held.iter().map(|belief|belief.key).collect();
         let mut known:Vec<(&Travel,&Hearing)>=self.hearings(id).iter().filter_map(|&(travel,hearing)|{

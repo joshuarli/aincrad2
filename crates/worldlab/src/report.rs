@@ -1,6 +1,7 @@
 //! A read-only world history with inspectable entities and no external assets.
 use std::cell::Cell;
 use std::collections::{BTreeMap,BTreeSet};
+use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration,Instant};
 use a2_analysis::{biography::BiographyIndex,floors::{self,Clear},stories::{Recognised,Teller},told::{Entity,Told}};
@@ -174,7 +175,7 @@ fn rich_in(ctx:&Ctx,text:&str,chapter_link:&dyn Fn(usize)->Option<String>)->Stri
     for part in text.split('\0') {
         if token {
             if let Some(event)=part.strip_prefix('V') {
-                let digest=ctx.motive().digest(ctx.event(a2_base::ids::EventId(event.parse().expect("a motive token carries an event ID"))));
+                let digest=ctx.digest(ctx.event(a2_base::ids::EventId(event.parse().expect("a motive token carries an event ID"))));
                 // Its first word on why: what drove them, or else what began it.
                 if let Some(line) = digest.speaks().then(||digest.lines.iter().find(|line|line.slot==a2_analysis::motive::Slot::Want).or(digest.lines.first())).flatten() {out.push_str(&ctx.told(&line.told.text,&line.told.mentions));}
             } else if let Some(event)=part.strip_prefix('Y') {
@@ -229,7 +230,12 @@ fn rarity_name(rarity:a2_content::ItemRarity)->&'static str {
 }
 fn kind<'a>(saved:&'a SavedRun,event:&ChronicleEvent)->&'a str {&saved.content.chronicle_kinds[event.kind.index()].name}
 fn events<'a>(saved:&'a SavedRun,name:&str)->Vec<&'a ChronicleEvent> {
-    saved.world.chronicle.iter().filter(|event|kind(saved,event)==name).collect()
+    let named=kinds_named(saved,name);
+    saved.world.chronicle.iter().filter(|event|named.contains(&event.kind)).collect()
+}
+/// The kinds of chronicle event the pack calls `name`, which a pass over the chronicle compares by number and not by their words.
+fn kinds_named(saved:&SavedRun,name:&str)->Vec<a2_base::ids::ChronicleKindId> {
+    saved.content.chronicle_kinds.iter().filter(|known|known.name==name).map(|known|known.id).collect()
 }
 /// Told words as a chapter writes them: what they name as the tokens `rich` makes links of.
 fn tokens(told:&Told)->String {
@@ -306,8 +312,23 @@ pub(crate) struct Tab {
     claimed:std::cell::OnceCell<hashbrown::HashSet<EventId>>,
     /// The cards of the tab's moment, ranked once.
     ranked:std::cell::OnceCell<Arc<a2_analysis::cards::Ranked>>,
-    /// The cause relation of the tab's chronicle, read once for the cards and the why sheets alike.
-    causes:std::cell::OnceCell<a2_analysis::motive::CauseIndexParts>,
+    /// What is derived from the tab's world alone, shared with every other tab that stands on the same world.
+    share:Rc<Share>,
+}
+/// What is derived from one world alone and so is read once for every tab that stands on it: the last floor's tab and the world's tab
+/// stand on the same final world.
+struct Share {
+    /// How notable each event of the world is.
+    reckoning:std::cell::OnceCell<Arc<a2_analysis::notability::Reckoning>>,
+    /// The cause relation of the chronicle, read once for the cards, the why sheets and the life stories alike.
+    causes:std::cell::OnceCell<Rc<a2_analysis::motive::CauseIndexParts>>,
+    /// The life stories of the world as a page tells them.
+    biographies:std::cell::OnceCell<Rc<BiographyIndex>>,
+}
+impl Share {
+    fn new(reckoning:Option<Arc<a2_analysis::notability::Reckoning>>)->Self {
+        Self {reckoning:reckoning.map(std::cell::OnceCell::from).unwrap_or_default(),causes:Default::default(),biographies:Default::default()}
+    }
 }
 /// What one tab tells: the stretch of time it covers and, for a floor, the places that are its
 /// own. A tab holds the whole world as it stood at its moment, so a section that lists
@@ -328,7 +349,15 @@ impl Scope<'_> {
     pub(super) fn is_partial(&self)->bool {self.since.is_some()}
 }
 impl Tab {
-    fn cause_parts(&self)->&a2_analysis::motive::CauseIndexParts {self.causes.get_or_init(||a2_analysis::motive::CauseIndexParts::of(&self.saved.world))}
+    fn cause_parts(&self)->&a2_analysis::motive::CauseIndexParts {self.share.causes.get_or_init(||a2_analysis::frozen::memo(&self.saved.world,||a2_analysis::motive::CauseIndexParts::of(&self.saved.world)))}
+    fn reckoning(&self)->&Arc<a2_analysis::notability::Reckoning> {
+        self.share.reckoning.get_or_init(||Arc::clone(&a2_analysis::frozen::memo(&self.saved.world,||Arc::new(a2_analysis::notability::Reckoning::new(&self.saved.world,&self.saved.content)))))
+    }
+    /// The life stories of the tab's world. `scores` are the world's own reckoning, which is what the first tab to ask builds them from.
+    fn biographies(&self,scores:&[i64])->Rc<BiographyIndex> {
+        self.share.biographies.get_or_init(||a2_analysis::frozen::memo(&self.saved.world,||life_stories(&self.saved,scores,self.cause_parts().shape())))
+        .clone()
+    }
     fn scope(&self)->Scope<'_> {Scope {since:self.since.map(|fall|fall.time),places:self.definition().map(|floor|&floor.locations[..])}}
     /// Whether something recorded at `time` is in the stretch this tab tells.
     fn tells(&self,time:SimTime)->bool {self.since.is_none_or(|since|time>since.time)}
@@ -366,36 +395,57 @@ fn standing(saved:&SavedRun,world:&crate::storage::SharedWorld)->SavedRun {
 pub(crate) fn tabs(saved:&SavedRun)->Vec<Tab> {
     let content=&saved.content;let completed=floors::clears(&saved.world,content);
     let mut tabs=Vec::new();let mut since=None;
-    let told=Arc::new(told::Told::new(saved));
+    let told=Arc::clone(&a2_analysis::frozen::memo(&saved.world,||Arc::new(told::Told::new(saved))));
+    // Tabs standing on the same world share what is read from it alone.
+    let mut shares:Vec<(*const a2_sim::World,Rc<Share>)>=Vec::new();
+    let final_reckoning=told.reckoning.clone();
+    let mut share_of=|stands_on:&SavedRun|->Rc<Share> {
+        let world:*const a2_sim::World=&*stands_on.world;
+        if let Some((_,share))=shares.iter().find(|(known,_)|*known==world) {return share.clone();}
+        // The final world's reckoning is the one the run's stories were already scored by.
+        let share=Rc::new(Share::new(std::ptr::eq(world,&*saved.world).then(||final_reckoning.clone())));
+        shares.push((world,share.clone()));
+        share
+    };
     for (index,clear) in completed.iter().enumerate() {
         // A run saved inside the minute of a clear has no settled world for it but its last.
         let world=match saved.floors.get(index) {
             Some(stored)=>{assert_eq!((stored.floor,stored.time),(clear.floor,clear.time),"the stored floors are the completed floors in order");&stored.world},
             None=>{assert_eq!(saved.world.time,clear.time,"floor {}'s world at its completion is stored with the run",clear.floor);&saved.world},
         };
-        tabs.push(Tab {key:format!("floor-{}",clear.floor),floor:Some(clear.floor),reached:Some(clear.floor),state:FloorState::Cleared {boss:clear.boss},since,last:false,saved:standing(saved,world),told:told.clone(),claimed:Default::default(),ranked:Default::default(),causes:Default::default()});
+        let stands_on=standing(saved,world);let share=share_of(&stands_on);
+        tabs.push(Tab {key:format!("floor-{}",clear.floor),floor:Some(clear.floor),reached:Some(clear.floor),state:FloorState::Cleared {boss:clear.boss},since,last:false,saved:stands_on,told:told.clone(),claimed:Default::default(),ranked:Default::default(),share});
         since=Some(*clear);
     }
     let frontier=floors::frontier(content,&completed).map(|floor|floor.number);
     if let Some(floor)=frontier&&since.is_none_or(|last|saved.world.time>last.time) {
-        tabs.push(Tab {key:format!("floor-{floor}"),floor:Some(floor),reached:Some(floor),state:FloorState::Unfinished,since,last:false,saved:standing(saved,&saved.world),told:told.clone(),claimed:Default::default(),ranked:Default::default(),causes:Default::default()});
+        let stands_on=standing(saved,&saved.world);let share=share_of(&stands_on);
+        tabs.push(Tab {key:format!("floor-{floor}"),floor:Some(floor),reached:Some(floor),state:FloorState::Unfinished,since,last:false,saved:stands_on,told:told.clone(),claimed:Default::default(),ranked:Default::default(),share});
     }
-    tabs.push(current_tab(saved,told));
+    tabs.push(current_tab_sharing(saved,told,&mut share_of));
     tabs
 }
 
 /// Current-world prose can read a projected tab without historical floor snapshots.
 /// Building all floor tabs is only needed when rendering the complete saved history.
-fn current_tab(saved:&SavedRun,told:Arc<told::Told>)->Tab {
+fn current_tab(saved:&SavedRun,told:Arc<told::Told>)->Tab {current_tab_sharing(saved,told,|_|Rc::new(Share::new(None)))}
+
+/// The world's tab, taking what it shares with the tabs before it from `share_of`.
+fn current_tab_sharing(saved:&SavedRun,told:Arc<told::Told>,mut share_of:impl FnMut(&SavedRun)->Rc<Share>)->Tab {
     let completed=floors::clears(&saved.world,&saved.content);
     let reached=floors::frontier(&saved.content,&completed).map(|floor|floor.number)
         .or(completed.last().map(|clear|clear.floor));
-    Tab {key:"world".into(),floor:None,reached,state:FloorState::Unfinished,since:None,last:true,saved:standing(saved,&saved.world),told,claimed:Default::default(),ranked:Default::default(),causes:Default::default()}
+    let stands_on=standing(saved,&saved.world);let share=share_of(&stands_on);
+    Tab {key:"world".into(),floor:None,reached,state:FloorState::Unfinished,since:None,last:true,saved:stands_on,told,claimed:Default::default(),ranked:Default::default(),share}
 }
 
 /// The life stories of one moment of a run, as its page tells them.
-fn biographies(saved:&SavedRun,scores:&[i64])->BiographyIndex {
-    BiographyIndex::with(&saved.world,&saved.content,scores,&saved.recognised.lines,&a2_analysis::fights::promoted(&saved.world,&saved.content,&saved.text))
+fn biographies(saved:&SavedRun,scores:&[i64])->Rc<BiographyIndex> {
+    Rc::new(life_stories(saved,scores,a2_analysis::history::Causes::new(&saved.world).shape()))
+}
+/// As `biographies`, where the shape of the world's cause relation has already been read.
+fn life_stories(saved:&SavedRun,scores:&[i64],shape:Arc<a2_analysis::history::CauseShape>)->BiographyIndex {
+    BiographyIndex::with_shape(&saved.world,&saved.content,scores,&saved.recognised.lines,&a2_analysis::fights::promoted(&saved.world,&saved.content,&saved.text),shape)
 }
 
 /// The events a page of this run opens a why on: in every tab, the event behind each line
@@ -405,8 +455,8 @@ pub fn explained(saved:&SavedRun)->Vec<EventId> {
     let mut events=BTreeSet::new();
     for tab in tabs(saved) {
         let (world,content)=(&tab.saved.world,&tab.saved.content);
-        let scores=a2_analysis::notability::scores(world,content);
-        let told=biographies(&tab.saved,&scores);
+        let scores=tab.reckoning().scores();
+        let told=tab.biographies(&scores);
         let none=a2_analysis::why::Decisions::new(world.players.len(),&[]);
         let notable=a2_analysis::works::notable(world,content);
         events.extend(a2_analysis::works::shown(&notable,|work|tab.tells(world.chronicle[work.event.index()].time),works::PER_FIELD,works::PER_KIND).into_iter().map(|work|work.event).filter(|event|why::explains(world,&world.chronicle[event.index()])));
@@ -422,6 +472,10 @@ pub fn explained(saved:&SavedRun)->Vec<EventId> {
 pub fn render(saved:&SavedRun)->String {render_with(saved,Assets::built_in())}
 
 /// The same page made of another set of assets.
+/// Runs `read` with what the surfaces of a history find of the run's worlds found once for all of them, so that listing what a page links to
+/// before the page is rendered reads each world once between the two.
+pub fn reading<R>(read:impl FnOnce()->R)->R {a2_analysis::frozen::scoped(read)}
+
 pub fn render_with(saved:&SavedRun,assets:&Assets)->String {
     render_report(saved,assets).0
 }
@@ -493,6 +547,11 @@ pub fn render_with_timings(saved:&SavedRun,assets:&Assets)->(String,RenderTiming
 }
 
 fn render_report(saved:&SavedRun,assets:&Assets)->(String,RenderTimings) {
+    // The tabs read a few worlds through many surfaces; what is found by reading a whole chronicle is found once for each.
+    a2_analysis::frozen::scoped(||render_tabs(saved,assets))
+}
+
+fn render_tabs(saved:&SavedRun,assets:&Assets)->(String,RenderTimings) {
     let mut timings=RenderTimings::default();
     let phase=RenderClock::start();
     let tabs=tabs(saved);
@@ -506,7 +565,7 @@ fn render_report(saved:&SavedRun,assets:&Assets)->(String,RenderTimings) {
         // Every retelling of this moment's events reads the same chronicle: find what they look back for once.
         a2_analysis::retelling::with_landmarks(&tab.saved.world,||{
             let phase=RenderClock::start();
-            let scores=a2_analysis::notability::scores(&tab.saved.world,&tab.saved.content);
+            let scores=tab.reckoning().scores();
             let chapters=chapters(tab,&scores);
             timings.chapters+=phase.elapsed();
             let phase=RenderClock::start();
@@ -651,7 +710,7 @@ fn page(tab:&Tab,before:Option<&Tab>,shared:bool,chapters:&[Chapter],scores:&[i6
     let saved=&tab.saved;let world=&saved.world;
     // One moment's snapshot gives every repeated mention the same link and the
     // same sheet; each is rendered once and the sheets live in the library.
-    let ctx=Ctx::new(saved,Standings::new(saved),biographies(saved,scores)).made_of(assets).with_field_progression(progression,progression_index).with_economy_snapshots(snapshots).with_cause_parts(tab.cause_parts())
+    let ctx=Ctx::new(saved,Standings::new(saved),tab.biographies(scores)).made_of(assets).with_reckoning(tab.reckoning().clone()).with_field_progression(progression,progression_index).with_economy_snapshots(snapshots).with_cause_parts(tab.cause_parts())
         .standing(tab.moment(),tab.reached,tab.floor,shared).telling_since(tab.since.map(|fall|fall.time)).run_told(tab.told.clone())
         .after(before.zip(tab.since).map(|(before,_)|{
             let then=&before.saved;
@@ -806,12 +865,14 @@ fn stored_sheets(pages:&[Page])->Vec<Stored> {
     }
     // What a sheet opens is there in every tab that has the sheet.
     let at:BTreeMap<String,usize>=things.iter().enumerate().map(|(at,(key,..))|(key.clone(),at)).collect();
+    // Which sheets each opens is read from its markup once, and not again on every round of the spreading.
+    let opened:Vec<Vec<usize>>=things.iter().map(|(_,template,_)|template.opens().into_iter().filter_map(|key|at.get(key).copied()).collect()).collect();
     loop {
         let mut grew=false;
         for from in 0..things.len() {
-            let (opened,tabs)=(things[from].1.opens().into_iter().filter_map(|key|at.get(key).copied()).collect::<Vec<_>>(),things[from].2.clone());
-            for to in opened {
-                for tab in &tabs {grew|=things[to].2.insert(*tab);}
+            let tabs=things[from].2.clone();
+            for to in &opened[from] {
+                for tab in &tabs {grew|=things[*to].2.insert(*tab);}
             }
         }
         if !grew {break;}

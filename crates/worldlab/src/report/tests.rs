@@ -206,7 +206,7 @@ fn boss_attempt(saved:&SavedRun,boss:BossId,events:Vec<EventId>)->FightRecord {
 /// brief sheet says otherwise.
 fn context(saved:&SavedRun)->Ctx<'_> {
     let scores=history::significance_scores(&saved.world,&saved.content);
-    let mut ctx=Ctx::new(saved,Standings::new(saved),BiographyIndex::new(&saved.world,&saved.content,&scores));
+    let mut ctx=Ctx::new(saved,Standings::new(saved),std::rc::Rc::new(BiographyIndex::new(&saved.world,&saved.content,&scores)));
     ctx.all_full=true;
     ctx
 }

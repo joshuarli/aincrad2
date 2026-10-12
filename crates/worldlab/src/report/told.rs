@@ -12,7 +12,7 @@ use super::deaths::{self,DeathCard};
 use super::{btok,ltok,ptok};
 
 pub(in crate::report) struct Told {
-    pub(in crate::report) reckoning:Reckoning,
+    pub(in crate::report) reckoning:std::sync::Arc<Reckoning>,
     pub(in crate::report) rules:Rules,
     pub(in crate::report) episodes:Episodes,
     /// Every death of the run, in the order they came.
@@ -34,7 +34,7 @@ pub(in crate::report) struct Hit {pub(in crate::report) evidence:Vec<a2_base::id
 impl Told {
     pub(in crate::report) fn new(saved:&SavedRun)->Self {
         let (world,content)=(&saved.world,&saved.content);
-        let reckoning=Reckoning::new(world,content);
+        let reckoning=std::sync::Arc::clone(&a2_analysis::frozen::memo(world,||std::sync::Arc::new(Reckoning::new(world,content))));
         let matches:Vec<a2_story::StoryMatch>=saved.recognised.matches.iter().filter(|matched|!matched.repeat).cloned().collect();
         let hits:Vec<StoryHit>=matches.iter().map(|matched|StoryHit {evidence:&matched.evidence}).collect();
         let teller=a2_analysis::stories::Teller {program:&saved.story_program,world,content};
@@ -227,9 +227,12 @@ fn titles(saved:&SavedRun,found:&Episodes)->Vec<String> {
     for pass in 0..3 {
         let before=titles.clone();
         let mut counted:BTreeMap<String,usize>=BTreeMap::new();
+        // How many threads each title stands over, counted once for the pass.
+        let mut standing_over=std::collections::HashMap::<&str,usize>::new();
+        for title in &before {*standing_over.entry(title.as_str()).or_default()+=1;}
         for (at,thread) in found.threads.iter().enumerate() {
             if before[at].is_empty() {continue;}
-            if before.iter().filter(|title|**title==before[at]).count()<2 {continue;}
+            if standing_over[before[at].as_str()]<2 {continue;}
             let turning=&world.chronicle[thread.turning.index()];
             titles[at]=match pass {
                 0=>say(&world.telling,"chapter-title-at",&[("{title}",before[at].clone()),("{place}",content.locations[turning.location.index()].name.clone())]),
