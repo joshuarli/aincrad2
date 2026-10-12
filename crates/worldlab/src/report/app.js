@@ -99,7 +99,10 @@ for (const tab of tabs) {
         const template = document.createElement('template');
         template.dataset.sheet = key;
         template.dataset.title = link.textContent;
-        template.dataset.eyebrow = anchor.startsWith('chapter-') ? 'Chapter' : 'Overview';
+        // What the destination is comes from the part of the guide that lists it; a story with an address of its own and
+        // no listing is a chapter.
+        const group = link.closest('ul')?.previousElementSibling;
+        template.dataset.eyebrow = group?.classList.contains('group') ? group.textContent : 'Chapter';
         template.dataset.kind = 'record';
         const introduction = section.querySelector(':scope > p');
         template.dataset.tip = introduction ? reportSearchText(introduction) : section.getAttribute('aria-label') ?? '';
