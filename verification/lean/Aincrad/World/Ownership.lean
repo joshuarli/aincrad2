@@ -55,9 +55,10 @@ def ItemsOk (w : World) : Prop :=
 /-- Equipment names only what the wearer owns, and slots hold what fits them. -/
 def EquipOk (w : World) : Prop :=
   ∀ p, p < w.nPlayers →
-    (∀ i, w.weapon p = some i → w.owner i = .player p ∧ w.rules.isWeapon (w.kind i) = true)
+    (∀ i, w.weapon p = some i →
+        w.owner i = .player p ∧ w.rules.isWeapon (w.kind i) = true ∧ i < w.nItems)
     ∧ (∀ s, s < w.rules.slots → ∀ i, w.armor p s = some i →
-        w.owner i = .player p ∧ w.rules.armorSlot (w.kind i) = some s)
+        w.owner i = .player p ∧ w.rules.armorSlot (w.kind i) = some s ∧ i < w.nItems)
 
 /-- The same item is never a second location: if the owner field says player, the
 only list holding it is that player's. -/
@@ -611,6 +612,7 @@ theorem moveItem_equipOk (w w' : World) (i : Nat) (dst : ItemOwner) (b : Nat)
     have hep := he p hp
     rw [attach_owner, c6, f3, g1, a6, c7]
     rw [f1, f2]
+    simp only [a5, c5]
     cases ho : w.owner i with
     | player q =>
       rw [detach_player w i q ho]

@@ -289,7 +289,7 @@ theorem equipWeapon_valid (w w' : World) (p i : Nat) (hv : Valid w)
     · subst hqp
       simp only [upd_same, Option.some.injEq] at hk
       subst hk
-      exact ⟨g.2.2.1, g.2.2.2⟩
+      exact ⟨g.2.2.1, g.2.2.2, g.2.1⟩
     · simp only [upd_other _ _ _ _ hqp] at hk
       exact e1 k hk
   · simp at hm
@@ -313,7 +313,7 @@ theorem equipArmor_valid (w w' : World) (p s i : Nat) (hv : Valid w)
       · subst hts
         simp only [upd_same, Option.some.injEq] at hk
         subst hk
-        exact ⟨g.2.2.2.1, g.2.2.2.2⟩
+        exact ⟨g.2.2.2.1, g.2.2.2.2, g.2.2.1⟩
       · simp only [upd_other _ _ _ _ hts] at hk
         exact e2 t ht k hk
     · simp only [upd_other _ _ _ _ hqp] at hk

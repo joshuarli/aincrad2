@@ -427,4 +427,218 @@ theorem leaveBand_valid (w w' : World) (p : Nat) (death : Bool) (hv : Valid w)
     · simp at hm
   · simp at hm
 
+
+/-- The last member leaves: the band dissolves, the purse goes to the leaver and every
+stored piece is left lying at the band's address. `w` has already had the purse paid
+out. -/
+def World.finishDissolve (w : World) (p g c k : Nat) (st : Status) : World :=
+  { w.releaseDuty p c k st with
+    roster := upd w.roster g []
+    leader := upd w.leader g none
+    dissolved := upd w.dissolved g true
+    store := upd w.store g []
+    owner := fun j => if j ∈ (w.store g).map Lot.item then .location (w.address g) else w.owner j }
+
+/-- The last member of a band leaves: the purse is paid to them, then the band is
+finished. -/
+def World.dissolveBand (w : World) (p : Nat) (death : Bool) : Option World :=
+  match w.member p, w.memberPromise p with
+  | some g, some c =>
+    match w.dutyIndex c p g with
+    | some k =>
+      if p < w.nPlayers ∧ g < w.nGroups ∧ c < w.nCommitments ∧ w.roster g = [p]
+          ∧ w.address g < w.nLocations then
+        match w.transfer (.purse g) (.wallet p) (w.purse g) with
+        | some w1 => some (w1.finishDissolve p g c k (if death then .void else .withdrawn))
+        | none => none
+      else none
+    | none => none
+  | _, _ => none
+
+theorem owner_of_stored (w : World) (hv : ItemsOk w) (g j : Nat) (hj : j ∈ (w.store g).map Lot.item)
+    (hg : g < w.nGroups) : w.owner j = .group g ∧ j < w.nItems := by
+  obtain ⟨l, hl, e⟩ := List.mem_map.mp hj
+  subst e
+  have hlt := (hv.1.2.1 g hg).2.2 l hl
+  have hat := hv.2 l.item hlt
+  refine ⟨?_, hlt⟩
+  cases ho : w.owner l.item with
+  | player q => rw [ho] at hat; exact absurd rfl (hat.2.2.2.1 g hg l hl)
+  | group h =>
+    rw [ho] at hat
+    have := hat.2.2.1 g hg l hl rfl
+    rw [this]
+  | dwelling d => rw [ho] at hat; exact absurd rfl (hat.2.2.2.2 g hg l hl)
+  | location x => rw [ho] at hat; exact absurd rfl (hat.2.2.1 g hg l hl)
+  | destroyed => rw [ho] at hat; exact absurd rfl (hat.2.1 g hg l hl)
+
+
+theorem finishDissolve_valid (w : World) (p g c k : Nat) (st : Status) (o : Obligation)
+    (hv : Valid w) (hg : g < w.nGroups) (hc : c < w.nCommitments)
+    (hmem : w.member p = some g) (hros : w.roster g = [p])
+    (hk : (w.obligations c)[k]? = some o)
+    (ho : o.who = p ∧ o.duty = .membership g ∧ o.status = .pending)
+    (hpurse : w.purse g = 0) (hadd : w.address g < w.nLocations) (hst : st ≠ .pending) :
+    Valid (w.finishDissolve p g c k st) := by
+  have hcom := releaseDuty_commitments w p g c k st o hv.2.2.2.2.2.1 hc hk ho hmem hst
+  obtain ⟨m, v1, v2, v3, v4, v5, v6⟩ := hv
+  have hitems := v1
+  have hequip := v2
+  obtain ⟨g1, g2⟩ := v4
+  have mem_owner : ∀ j, j ∈ (w.store g).map Lot.item → w.owner j = .group g ∧ j < w.nItems :=
+    fun j hj => owner_of_stored w v1 g j hj hg
+  refine ⟨m, ?_, ?_, ?_, ?_, hcom, v6⟩
+  · -- items
+    obtain ⟨hc1, hit⟩ := v1
+    refine ⟨?_, ?_⟩
+    · obtain ⟨c1, c2, c3⟩ := hc1
+      refine ⟨c1, ?_, c3⟩
+      intro h hh
+      by_cases hgh : h = g
+      · subst hgh
+        simp only [World.finishDissolve, upd_same]
+        exact ⟨List.nodup_nil, Nat.zero_le _, fun l hl => by simp at hl⟩
+      · simp only [World.finishDissolve, World.releaseDuty, upd_other _ _ _ _ hgh]
+        exact c2 h hh
+    · intro j hj
+      by_cases hs : j ∈ (w.store g).map Lot.item
+      · obtain ⟨hown, _⟩ := mem_owner j hs
+        have hat := hit j hj
+        rw [hown] at hat
+        obtain ⟨_, _, huniq, hnc, hnf⟩ := hat
+        simp only [World.finishDissolve, hs, ite_true]
+        refine ⟨hadd, hnc, ?_, hnf⟩
+        intro h hh l hl hli
+        by_cases hgh : h = g
+        · subst hgh
+          simp only [World.finishDissolve, World.releaseDuty, upd_same] at hl
+          simp at hl
+        · simp only [World.finishDissolve, World.releaseDuty, upd_other _ _ _ _ hgh] at hl
+          exact hgh (huniq h hh l hl hli)
+      · have hat := hit j hj
+        simp only [World.finishDissolve, hs, ite_false]
+        have hsame : SameFor w (w.finishDissolve p g c k st) j := by
+          refine ⟨rfl, rfl, rfl, rfl, ?_, ?_, ?_⟩
+          · intro q hq; exact Iff.rfl
+          · intro h hh
+            by_cases hgh : h = g
+            · subst hgh
+              simp only [World.finishDissolve, World.releaseDuty, upd_same]
+              constructor
+              · rintro ⟨l, hl, _⟩; simp at hl
+              · rintro ⟨l, hl, e⟩
+                exact absurd (List.mem_map.mpr ⟨l, hl, e⟩) hs
+            · simp only [World.finishDissolve, World.releaseDuty, upd_other _ _ _ _ hgh]
+          · intro d hd; exact Iff.rfl
+        exact (itemAt_congr w _ j hsame (w.owner j)).mp hat
+  · -- equipment names players' items only, and moved items belonged to the band
+    intro q hq
+    obtain ⟨e1, e2⟩ := v2 q hq
+    have keep : ∀ k', w.owner k' = .player q → ¬ k' ∈ (w.store g).map Lot.item := by
+      intro k' hk' hs
+      have := (mem_owner k' hs).1
+      rw [hk'] at this; cases this
+    refine ⟨?_, ?_⟩
+    · intro k' hk'
+      have h1 := e1 k' hk'
+      have : ¬ k' ∈ (w.store g).map Lot.item := keep k' h1.1
+      simp only [World.finishDissolve, this, ite_false]
+      exact h1
+    · intro s hs k' hk'
+      have h1 := e2 s hs k' hk'
+      have : ¬ k' ∈ (w.store g).map Lot.item := keep k' h1.1
+      simp only [World.finishDissolve, this, ite_false]
+      exact h1
+  · -- limits: only a band that just dissolved leaves the range
+    intro h hr
+    have hr' : h.inRange w := by
+      cases h with
+      | wallet q => exact hr
+      | purse g' =>
+        simp only [Holder.inRange, World.finishDissolve, World.releaseDuty] at hr ⊢
+        refine ⟨hr.1, ?_⟩
+        by_cases hgg : g' = g
+        · subst hgg; simp [upd_same] at hr
+        · simpa [upd_other _ _ _ _ hgg] using hr.2
+      | hearth d => exact hr
+      | bounty => trivial
+    exact v3 h hr'
+  · -- bands
+    refine ⟨?_, ?_⟩
+    · intro g' hg'
+      obtain ⟨a1, a2, a3, a4, a5, a6, a7⟩ := g1 g' hg'
+      by_cases hgg : g' = g
+      · subst hgg
+        refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+        · simp [World.finishDissolve, upd_same]
+        · simp [World.finishDissolve, upd_same]
+        · intro q hq; simp [World.finishDissolve, upd_same] at hq
+        · simp [World.finishDissolve, upd_same]
+        · simp [World.finishDissolve, upd_same]
+        · intro l hl; simp [World.finishDissolve, upd_same] at hl
+        · intro _
+          refine ⟨?_, ?_⟩
+          · simpa [World.finishDissolve, World.releaseDuty] using hpurse
+          · simp [World.finishDissolve, upd_same]
+      · simp only [World.finishDissolve, World.releaseDuty, upd_other _ _ _ _ hgg]
+        refine ⟨a1, a2, ?_, a4, a5, a6, a7⟩
+        intro q hq
+        have := a3 q hq
+        have hqp : q ≠ p := by
+          intro e; subst e
+          have h3 := (g1 g hg).2.2.1 q (by rw [hros]; simp)
+          have h4 := this.2.2
+          rw [h3.2.2] at h4; injection h4 with h4; exact hgg h4.symm
+        refine ⟨this.1, this.2.1, ?_⟩
+        simp only [upd_other _ _ _ _ hqp]; exact this.2.2
+    · intro q hq g' hmg
+      by_cases hqp : q = p
+      · subst hqp
+        simp [World.finishDissolve, World.releaseDuty, upd_same] at hmg
+      · simp only [World.finishDissolve, World.releaseDuty, upd_other _ _ _ _ hqp] at hmg
+        obtain ⟨a, b⟩ := g2 q hq g' hmg
+        refine ⟨a, ?_⟩
+        by_cases hgg : g' = g
+        · subst hgg
+          rw [hros] at b
+          simp at b
+          exact absurd b hqp
+        · simp only [World.finishDissolve, World.releaseDuty, upd_other _ _ _ _ hgg]; exact b
+
+theorem dissolveBand_valid (w w' : World) (p : Nat) (death : Bool) (hv : Valid w)
+    (hm : w.dissolveBand p death = some w') : Valid w' := by
+  unfold World.dissolveBand at hm
+  split at hm
+  · rename_i g c hmem hprom
+    split at hm
+    · rename_i k hk
+      split at hm
+      · rename_i hg
+        obtain ⟨hp, hgn, hc, hros, hadd⟩ := hg
+        split at hm
+        · rename_i w1 htr
+          injection hm with hm; subst hm
+          have hv1 := transfer_valid w w1 (.purse g) (.wallet p) (w.purse g) hv htr
+          obtain ⟨hkl, hw, hd, hs⟩ := dutyIndex_spec w c p g k hk
+          have fr : w1.member = w.member ∧ w1.roster = w.roster ∧ w1.obligations = w.obligations
+              ∧ w1.address = w.address ∧ w1.nLocations = w.nLocations ∧ w1.nGroups = w.nGroups
+              ∧ w1.nCommitments = w.nCommitments ∧ w1.purse g = 0 := by
+            unfold World.transfer at htr
+            split at htr
+            · injection htr with htr; subst htr
+              refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, ?_⟩
+              simp [World.set, World.get, upd]
+            · simp at htr
+          obtain ⟨f1, f2, f3, f4, f5, f6, f7, f8⟩ := fr
+          have hst : (if death then Status.void else Status.withdrawn) ≠ .pending := by
+            cases death <;> simp
+          refine finishDissolve_valid w1 p g c k _ (w.obligations c)[k] hv1 (by rw [f6]; exact hgn)
+            (by rw [f7]; exact hc) (by rw [f1]; exact hmem) (by rw [f2]; exact hros)
+            (by rw [f3]; exact List.getElem?_eq_getElem hkl) ⟨hw, hd, hs⟩ f8
+            (by rw [f4, f5]; exact hadd) hst
+        · simp at hm
+      · simp at hm
+    · simp at hm
+  · simp at hm
+
 end Aincrad.World
