@@ -86,7 +86,7 @@ mod tests {
     use a2_base::ids::*;
     use a2_base::{Permille,SimTime};
     use a2_content::runtime::FactName;
-    use a2_protocol::{Act,Action,FactRef,PresumedWhat,Turn};
+    use a2_protocol::{Act,Action,FactRef,PresumedWhat,Proposal,Turn};
     use crate::receipt::Receipt;
     use crate::state::{Belief,FactKey,Source};
     use crate::World;
@@ -194,6 +194,74 @@ mod tests {
         for outsider in (0..8).map(PlayerId).filter(|person|!witnesses.contains(person)) {assert!(world.players[outsider.index()].relations.iter().all(|tie|tie.presumed.is_empty()));}
     }
 
+    fn proposed_events(world:&World)->Vec<&crate::state::ChronicleEvent> {
+        world.chronicle.iter().filter(|event|world.content.chronicle_kinds[event.kind.index()].name=="commitment-proposed").collect()
+    }
+    fn expected_term(event:&crate::state::ChronicleEvent)->Option<(a2_base::ids::PlayerId,a2_protocol::ProposalClass,i32)> {
+        event.reasons.iter().find_map(|reason|match reason.reference {a2_protocol::ReasonRef::ExpectedAnswer {of,class}=>Some((of,class,reason.weight)),_=>None})
+    }
+    /// Two people who know one another, in a town, and a practical ask the first can make.
+    fn asker_and_asked()->(World,PlayerId,PlayerId,Proposal) {
+        let mut world=town_world();let (asker,asked,_)=strangers(&world);
+        for (from,to) in [(asker,asked),(asked,asker)] {world.ensure_relationship(from,to);}
+        let town=world.players[asker.index()].body.location;
+        let window=a2_protocol::Window {start:world.time.plus_minutes(30),end:world.time.plus_minutes(90)};
+        (world,asker,asked,Proposal::Meet {at:town,window})
+    }
+
+    #[test]
+    fn a_proposal_records_what_was_expected_and_names_it_only_where_it_weighed() {
+        // With no answer on record there is no forecast and no term.
+        let (mut world,asker,asked,meet)=asker_and_asked();
+        world.propose(asker,asked,meet.clone(),None).unwrap();
+        let event=proposed_events(&world).pop().unwrap();
+        assert_eq!((event.second,expected_term(event)),(None,None));
+        // One refusal in this class: 500 * 2 / (1 + 2) = 333 per mille, and its distance from an even chance weighs.
+        let (mut world,asker,asked,meet)=asker_and_asked();
+        let at=a2_model::state::tie(&world.players[asker.index()].relations,asked).unwrap();
+        world.players[asker.index()].relations[at].answers.note(a2_protocol::ProposalClass::Practical,a2_protocol::Answer::Refused);
+        let weight=a2_protocol::expected_answer_weight(333,world.content.tuning.expect_weight);
+        assert!(world.content.tuning.expect_weight>0&&weight<0);
+        let off=std::sync::Arc::new({let mut content=world.content.as_ref().clone();content.tuning.expect_weight=0;content.tuning.approach_floor=0;content});
+        let mut switched=world.clone();switched.content=off;
+        world.propose(asker,asked,meet.clone(),None).unwrap();
+        let event=proposed_events(&world).pop().unwrap();
+        assert_eq!((event.second,expected_term(event)),(Some(333),Some((asked,a2_protocol::ProposalClass::Practical,weight))));
+        // It stays on the record through a save.
+        let restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();
+        assert_eq!(proposed_events(&restored).pop().unwrap(),proposed_events(&world).pop().unwrap());
+        // Switched off it still forecasts, and weighed on nothing.
+        switched.propose(asker,asked,meet,None).unwrap();
+        let event=proposed_events(&switched).pop().unwrap();
+        assert_eq!((event.second,expected_term(event)),(Some(333),None));
+    }
+
+    #[test]
+    fn a_refusal_the_proposer_never_received_changes_no_expectation() {
+        let (mut world,asker,asked,meet)=asker_and_asked();
+        let tuning_prior=world.content.tuning.answer_prior;
+        // A proposer who is gone hears nothing, and neither does one with no relationship with the answerer.
+        world.players[asker.index()].life=crate::state::Life::Dead {at:SimTime(0),event:a2_base::ids::EventId(0)};
+        world.note_answer(asker,asked,&meet,a2_protocol::Answer::Refused);
+        assert_eq!(world.expected_answer(asker,asked,&meet),None);
+        let (mut world,asker,_,meet)=asker_and_asked();
+        let stranger=(0..8).map(PlayerId).find(|other|*other!=asker&&a2_model::state::tie(&world.players[asker.index()].relations,*other).is_none()).unwrap();
+        let before=world.players[asker.index()].relations.clone();
+        world.note_answer(asker,stranger,&meet,a2_protocol::Answer::Refused);
+        assert_eq!((world.players[asker.index()].relations==before,world.expected_answer(asker,stranger,&meet)),(true,None));
+        // Heard, the same refusal is an expectation of (0 + 500 k) / (1 + k) per mille.
+        let (mut world,asker,asked,meet)=asker_and_asked();
+        world.note_answer(asker,asked,&meet,a2_protocol::Answer::Refused);
+        assert_eq!(world.expected_answer(asker,asked,&meet),Some(i32::try_from(500*u32::from(tuning_prior)/(1+u32::from(tuning_prior))).unwrap()));
+    }
+
+    fn course(world:&World)->impl PartialEq+std::fmt::Debug {
+        let events:Vec<_>=world.chronicle.iter().map(|event|(event.time,event.kind,event.actors.clone(),event.location,event.item,event.commitment,event.fact,event.value,event.second,event.reasons.clone())).collect();
+        let people:Vec<_>=world.players.iter().map(|person|(person.body.location,person.body.level,person.wallet,person.is_alive(),person.activity.as_ref().map(|activity|(activity.action.clone(),activity.ends)),
+            person.beliefs.clone(),person.incidents.clone(),person.impressions.clone(),
+            person.relations.iter().map(|tie|(tie.to,tie.trust,tie.affinity,tie.familiarity,tie.respect,tie.friend,tie.reliability)).collect::<Vec<_>>())).collect();
+        (world.time,events,people)
+    }
     /// A small world a few days in, in which people have talked and made promises.
     fn lived_in(content:&a2_content::Content,days:u32)->World {
         let mut world=world_of(content);let town=world.players[0].body.location;

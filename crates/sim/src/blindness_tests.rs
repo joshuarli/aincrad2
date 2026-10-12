@@ -140,6 +140,32 @@ fn another_persons_presumed_entries_and_answer_counts_are_unknown_to_a_bystander
     }
 }
 
+/// What the observer has been answered by two people is theirs and moves their turn; what the others
+/// were answered by third parties moves nothing of it, with the expected answer weighing in both worlds.
+#[test]
+fn another_persons_answer_counts_toward_a_third_party_do_not_move_what_the_observer_expects_or_does() {
+    use a2_protocol::{AnswerCount,Presumed,PresumedWhat};
+    let (observer,first,second,other)=(PlayerId(1),PlayerId(2),PlayerId(3),PlayerId(6));
+    let mut world=town_world();
+    for (from,to) in [(observer,first),(observer,second),(other,first),(other,observer),(first,second),(second,other)] {world.ensure_relationship(from,to);}
+    // The observer has been refused four times by the first and accepted twice by the second, in each class.
+    for (to,counts) in [(first,AnswerCount {accepted:0,refused:4,unanswered:0}),(second,AnswerCount {accepted:2,refused:0,unanswered:0})] {
+        let at=a2_model::state::tie(&world.players[observer.index()].relations,to).unwrap();
+        let answers=&mut world.players[observer.index()].relations[at].answers;
+        (answers.commercial,answers.practical,answers.social,answers.information,answers.command)=(counts,counts,counts,counts,counts);
+    }
+    let key=world.content.facts.iter().find(|kind|kind.name=="zone-danger").unwrap().id;
+    assert_blind(world,observer,6,|world|{
+        let now=world.time;
+        for (from,to) in [(other,first),(other,observer),(first,second),(second,other)] {
+            let at=a2_model::state::tie(&world.players[from.index()].relations,to).unwrap();
+            let edge=&mut world.players[from.index()].relations[at];
+            edge.answers.commercial=AnswerCount {accepted:5,refused:0,unanswered:0};edge.answers.social=AnswerCount {accepted:0,refused:9,unanswered:3};
+            edge.presumed=vec![Presumed {what:PresumedWhat::Fact {fact:a2_protocol::FactRef {kind:key,a:1,b:0},value:2},when:now}];
+        }
+    });
+}
+
 /// A boss's pattern known to somebody the observer has no relationship with is that person's: it shows
 /// in nothing the observer perceives or decides on.
 #[test]

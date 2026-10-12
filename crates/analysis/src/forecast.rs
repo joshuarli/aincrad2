@@ -96,10 +96,57 @@ pub fn measure(world: &World, content: &Content, values: &mut BTreeMap<String, i
 #[cfg(test)]
 mod tests {
     use super::*;
+    use a2_base::ids::PlayerId;
+    use a2_protocol::{Act, Action, Proposal, Turn, Window};
+
+    fn row(rows: &[ForecastRow], class: ProposalClass, band: Option<u8>) -> (u32, u32, u32, u32) {
+        let row = rows.iter().find(|row| row.class == class && row.band == band).expect("every class and band has a row");
+        (row.proposals, row.accepted, row.refused, row.unanswered)
+    }
 
     #[test]
     fn expected_answers_fall_in_bands_of_two_hundred_and_a_thousand_is_in_the_last() {
         assert_eq!([0, 199, 200, 399, 400, 799, 800, 999, 1000].map(band_of), [0, 0, 1, 1, 2, 3, 4, 4, 4]);
         assert_eq!([None, Some(0), Some(4)].map(band_name), ["none", "0-199", "800-1000"]);
+    }
+
+    /// A small world in which one person asks a friend three times: a practical ask that is taken up,
+    /// the same ask again once that is on record (expected 666 per mille) and refused, and a friendship
+    /// still unanswered. Every figure is read off the chronicle and the promises.
+    #[test]
+    fn health_rows_count_proposals_by_class_and_band_of_forecast_exactly() {
+        let mut content = a2_cardinal::compile(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap();
+        content.population.count = 12;
+        content.population.cast = false;
+        let battle = a2_cardinal::battle::compile_battle_unlocked(&std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content")).unwrap().0;
+        let mut world = crate::test_run::told_world(&content, &battle, 5);
+        let asker = PlayerId(0);
+        let asked = world.players[0].relations[0].to;
+        let town = world.players[0].body.location;
+        world.players[asked.index()].body.location = town;
+        let meet = |world: &World, from: u32| Proposal::Meet { at: town, window: Window { start: world.time.plus_minutes(30 + from), end: world.time.plus_minutes(300 + from) } };
+        let wait = Action::Wait { minutes: 1 };
+        let reply = |world: &mut World, accept: bool| {
+            let message = *world.players[asked.index()].standing.inbox.last().expect("the ask arrived");
+            let report = world.apply(asked, Turn { acts: vec![Act::Reply { message, accept }], action: Action::Wait { minutes: 1 } });
+            assert!(report.act_failures.is_empty(), "{:?}", report.act_failures);
+        };
+        for (from, accept) in [(0, true), (1, false)] {
+            let proposal = meet(&world, from);
+            let report = world.apply(asker, Turn { acts: vec![Act::Propose { to: asked, proposal, via: None }], action: wait.clone() });
+            assert!(report.act_failures.is_empty(), "{:?}", report.act_failures);
+            reply(&mut world, accept);
+        }
+        let report = world.apply(asker, Turn { acts: vec![Act::Propose { to: asked, proposal: Proposal::Friend, via: None }], action: wait });
+        assert!(report.act_failures.is_empty(), "{:?}", report.act_failures);
+        let rows = forecast_rows(&world, &content);
+        assert_eq!(row(&rows, ProposalClass::Practical, None), (1, 1, 0, 0));
+        assert_eq!(row(&rows, ProposalClass::Practical, Some(3)), (1, 0, 1, 0));
+        assert_eq!(row(&rows, ProposalClass::Social, None), (1, 0, 0, 0));
+        assert_eq!(rows.iter().map(|row| row.proposals).sum::<u32>(), 3);
+        let mut values = BTreeMap::new();
+        measure(&world, &content, &mut values);
+        assert_eq!((values["forecast.practical.600-799.proposals"], values["forecast.practical.600-799.accepted"], values["forecast.practical.none.accepted"]), (1, 0, 1));
+        assert_eq!(values["forecast.command.none.proposals"], 0);
     }
 }
