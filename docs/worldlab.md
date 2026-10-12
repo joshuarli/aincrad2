@@ -779,17 +779,50 @@ sentence opens its calculation on a click (`report/tests/no_dropdowns.rs` fails 
 fight, death, outing, decision ledger, craft record or crime ledger); a page that runs long is summarised,
 never folded away. It is styled for viewports of 1200 px and wider only; there is no mobile or narrow-screen
 styling and no notice below that width. Printing sets out the chapters of the tab in view, or the
-open sheet, without sidebar, pager, tooltips and search. The page follows the reader's color scheme
-and reduced-motion preference and uses no external assets.
+open sheet, without sidebar, pager, tooltips and search. The page is light only (there is no dark scheme and no
+`prefers-color-scheme` rule), set in serif only, honors the reader's reduced-motion preference and uses no external
+assets. Its look is one system, described in [DESIGN-SYSTEM.md](DESIGN-SYSTEM.md).
 
-**Source and re-rendering.** The stylesheet (`style.css`), scripts (`minisearch.js`, `search.js`,
-`deferred-ref.js`, `app.js`, joined into one module in that order) and templates (`templates/*.html`)
-live in `crates/worldlab/src/report/` and are compiled into the executable. `worldlab history RUN
---assets crates/worldlab/src/report` reads them from that directory instead, so an edit is seen by
-rendering again with no rebuild; the directory must hold the whole set, and a missing file is an error,
-never made up from the compiled-in copy. `make` (the default target, `make history`) does this for the
-newest `runs/run.*` or `RUN=dir` with the already built `target/iteration/worldlab` and never invokes
-cargo; `make refs` makes reference runs to re-render this way ([OPERATIONS.md](OPERATIONS.md#reference-runs)).
+**Source and re-rendering.** The stylesheet, scripts (`minisearch.js`, `search.js`, `deferred-ref.js`, `app.js`,
+joined into one module in that order) and templates (`templates/*.html`) live in `crates/worldlab/src/report/` and are
+compiled into the executable. The stylesheet is one file in the page and ten partials in `style/`, joined in the one
+ordered list `STYLE_PARTS` in `report/assets.rs`: `tokens` (every size, space, radius and color), `base`, `components`
+(the sheet shell, rows, tags, figures, gauges, mentions, tooltips, dialogs, controls), then the surface families `tabs`
+(the page, guide, front page and destinations), `person`, `battle`, `expedition-places`, `world-sheets` and `records`, and
+last `preferences` (reduced motion and print), so that media rules override every family. A new partial is one file and
+one entry in that list; the cascade order is written nowhere else.
+
+`worldlab history RUN --assets crates/worldlab/src/report` reads the whole set from that directory instead, so an edit to
+a partial, script or template is seen by rendering again with no rebuild; the directory must hold the whole set (each
+partial named in `STYLE_PARTS`, the scripts and the templates), and a missing file is an error, never made up from the
+compiled-in copy. `make` (the default target, `make history`) does this for the newest `runs/run.*` or `RUN=dir` with the
+already built `target/iteration/worldlab` and never invokes cargo; `make refs` makes reference runs to re-render this way
+([OPERATIONS.md](OPERATIONS.md#reference-runs)).
+
+**What the words come from.** A saved run keeps the telling pack it was made with, and `history` tells it in those words.
+Words written since (the sheets' ledes and section claims, a sentence reworded) are read from the tree by naming it:
+`worldlab history RUN --assets crates/worldlab/src/report --telling content` tells the run in the telling pack compiled from
+`content/rules/telling/`, which a run saved before a template existed needs (the report calls the sheet-skeleton
+templates by name, and a pack without one is refused). Neither flag changes the run: the pack and the assets are
+derived from the tree and are not part of the world's identity or hash. The front page's own few words are the page's and
+not the pack's, so a run of any age still has one.
+
+**Icons.** A picture is written once into a table the script reads. Most are cut to what they draw; a few hundred are
+512 px squares with the thing small in the middle, and for these the render reads the image's alpha extent
+(`report/icons.rs`) and the table carries a CSS `object-view-box` that shows only the drawn part. The files are not
+re-encoded or changed.
+
+**Testing the page.** The report's own tests are `cargo test --profile iteration-test -p a2-worldlab --lib -- report::`
+(layout contract, no dropdowns, one scheme, offline, every sheet's shape) and `node --test
+crates/worldlab/src/report/search.test.cjs`. How the page looks is tested in a browser by `scripts/visual/vis`
+(Python standard library, headless Chrome and `odiff`; usage in its docstring): `vis page 90d` renders a reference run and
+prints render time and page size; `vis shots` captures the pinned surfaces (the tabs, and a busiest, a typical and where one exists a dead sheet of each kind,
+`experiments/visual/spec.json`) at 1440 px; `vis gates --spec` checks each captured surface against its mock for height,
+the numbers and names it must carry, and a pixel-difference budget that only ever goes down (`vis ratchet`);
+`vis gates --conformance` checks every surface's computed styles against the tokens (`experiments/visual/tokens.json`:
+serif only, four font sizes, the spacing scale, the radii, one border color, no disclosure widget); `vis gates --budget`
+checks render time and page size against the pristine build; `vis gates --browser` drives the search test in a browser; `vis
+pdf` writes the review sheets. The mocks in `experiments/visual/after/` are the approved drawings the gates compare to.
 
 **Derived files and replayed decisions.** The first render of a run decodes each kept day's state to
 reduce it to an economy and writes the reductions to `economy-days.bin`. A day is read for its live
@@ -833,36 +866,68 @@ tab's library holds one entry per key (`report/sheets.rs`).
 ### The page
 
 Repeated mentions share one entry in the page's library, so each player biography is generated once per tab and stored
-once. Each tab tells its stretch in this order:
+once. What a tab tells is its stretch, in these parts, each a destination of the guide or the front page:
 
-1. **The masthead**: the title, a line on the run, the timeline (`#timeline`).
-2. **Before the chapters**: the floors as maps (`#places`), then the economy (`#economy`).
-3. **The chapters** (`#chapter-N`, from 0): an overview; the front page (the falls of a floor's lord pinned first with what
-   each cost, headlines whose turning event carries stakes, and a few living people each by their
-   own deed); episode cards (the weightiest deaths in full, then the best of the rest); a meanwhile of
-   notable single events and recognised stories no card took in; the records (the most notable fact, the deaths not on a
-   card, a first discovery); the gazette (the last seven days, up to three towns a day, two things each, skipping what a
-   surface above told); and the ending, which says how the floor or run ended (a stall or still-running boundary
-   included). Every surface reads one grouping (`worldlab episodes`).
-4. **After the chapters**: the kitchen and the line (`#work-bouts`), notable events (`#events`), notable works (`#works`),
-   notable expeditions (`#expeditions`), companies and households (`#groups`), bands and guilds (`#bands`), the Monument
-   (`#monument`), fame and karma with the crime ledger (`#renown`), what was known (`#knowledge`), notable things
-   (`#things`), small wonders (`#moments`).
+1. **The front page**: the claim, its facts, the lead story, the others, the finds and the losses (below).
+2. **The stories** (`#chapter-N`, from 0), read from the one grouping every surface shares (`worldlab episodes`): the
+   falls of a floor's lord pinned first with what each cost, headlines whose turning event carries stakes, episode cards
+   (the weightiest deaths in full, then the best of the rest), a meanwhile of notable single events and recognised
+   stories no card took in, the records, the gazette (the last seven days, up to three towns a day, two things each,
+   skipping what a surface above told) and the ending, which says how the floor or run ended (a stall or still-running
+   boundary included).
+3. **The ledgers**: the timeline (`#timeline`), the floors as maps (`#places`), the economy (`#economy`), the kitchen
+   and the line (`#work-bouts`), notable events (`#events`), notable works (`#works`), notable expeditions
+   (`#expeditions`), companies and households (`#groups`), bands and guilds (`#bands`), the Monument (`#monument`), fame
+   and karma with the crime ledger (`#renown`), what was known (`#knowledge`), notable things (`#things`) and small
+   wonders (`#moments`).
 
-A reader lands on the tab of the floor still being climbed, or the World tab when every floor is cleared, on a start block
-(the front page's lead line, the first chapters that tell a story and a note on what the page is made from). The sidebar guide lists the run at a glance, its story (the chapters) and its ledgers (the panels), with shortcuts
-for search (`/`) and the Floor guide (`w`). The Floor guide is a four-column directory (Players, Bestiary, Places, Floor
-bosses); the player column lists the tab's first `LISTED_PLAYERS` (200) by standing, searchable by name and sortable by
-fighting, every recorded field and the three nerve measures (a row is the place, the name over the figure the place is by,
-and a rank course across the floor snapshots; equal ranks go to the lower player id).
+A reader lands on the tab of the floor still being climbed, or the World tab when every floor is cleared. A tab is two
+things side by side: the **guide** at the left and the **front page** beside it. Destinations are not scrolled to; each
+opens as a sheet over the front page.
 
-A story section is headed by its title alone. The seed appears in the page title and the start note only. A sheet shows only
-what says something new. Wallet-loss events stay in the chronicle (and can still affect drift) but are omitted from
-life-story beats and causal prose. Every sheet of a person, item, creature, boss, place or lot has one skeleton
-(`report/skeleton.rs`): a lede saying in a sentence who or what it is, a row of three to five figures, then sections each
-headed by a claim sentence with a count, all shown, in two columns where wide enough. The words of a lede, a claim and the
-start note are telling-pack templates (`content/rules/telling/sheets-skeleton.kdl`, required by name so a pack
-without one is refused when compiled); the page only fills their tokens, and a counting template has a `many` wording.
+**The front page** says one claim and then little else, the length of a screen or two (`report/front.rs`, `story.html`): a
+kind line ("The world · seed 1"), the claim as the page's title ("Two floors fell in 90 days, and nine died"), at most four
+facts under it (the next floor's boss still to fall, bands founded, thefts, duels), the lead story (the one whose dead were
+mourned most, else the first told) with its first paragraphs, "Also told" (three other stories as headings, then "and N
+more stories"), "Worth noting" (five finds by day, then "and N more"), the losses (five of the most mourned, then "and N
+more on the Monument"), and, drawn once, the floor map on a floor's tab and the strip of days and its flow on the
+world's. A floor's tab tells how its floor fell and lists its places instead of the claim's wider facts. Every "and N
+more" is a link to the destination that holds the rest.
+
+**The guide** is the sidebar: the floors (World first, then one per floor completed, the unfinished one last), then the
+destinations in lists: "This floor" (Places, on a floor's tab only), "Read" (Stories, Gazette, Timeline, Small wonders)
+and "Look up" (People, the Floor guide's directory, then the Monument, Bands and guilds, Economy, Records, Fame and karma,
+What was known); `report/panels.rs` is the one table of destinations, each with its panels, anchors and visibility rule
+(a destination a tab has nothing for is left out), then Search. Records holds the kitchen and the line (`#work-bouts`),
+notable events, works, expeditions and things; Bands and guilds holds companies and households (`#groups`) and bands
+(`#bands`). A story has an address of its own (`#chapter-N`) and opens from the front page or the stories list.
+
+The Floor guide (`w`, or People in the guide) is a four-column directory (Players, Bestiary, Places, Floor bosses); the
+player column lists the tab's first `LISTED_PLAYERS` (200) by standing, searchable by name and sortable by fighting,
+every recorded field and the three nerve measures (a row is the place, the name over the figure the place is by, and a
+rank course across the floor snapshots; equal ranks go to the lower player id). A destination, a story and every sheet
+below are opened the same way and look the same.
+
+**The sheet shell** (`report/skeleton.rs`, `templates/skeleton.html`, one shape for every kind of sheet): the dialog's head
+draws a kind label (small, muted) and the title; under it a **lede** (one sentence, the one claim), a strip of **facts**
+(at most four label and value pairs; more is a list), then **sections**, each headed by a small muted heading and of at
+most five rows, one line each (a name with its muted detail and a figure at the right, or a day and what was told of
+it), and where more exist one link, "and 37 more", that opens the entry which holds them (`more_unlisted` is the same
+line as plain text where there is nothing to open). A sheet has at most one figure (a drawing and the one line that
+says what it shows). A section with nothing in it is not written, a long sheet is summarised and never folded away, and
+two lists of equal weight go in two columns (a person's and a group's sheet are the width of every other sheet, 880 px).
+The macros are in `templates/ui.html` (`facts`, `row`, `dated_row`, `more`, `tag`, `figure`, `cols`, `meter`, `scale`),
+so a new sheet is its renderer with these and a registry entry, and the shell refuses a strip of more than four
+facts (`MAX_HIGHLIGHTS`) and cuts a list to five rows (`MAX_ROWS`).
+
+**Sheet keys** are unchanged: a destination's body or a story's is `section-{destination or chapter}`, and every other
+key is the scheme in "Mentions, tooltips and sheets" below. The address `#world/KEY` names a tab and what is open.
+
+The seed appears in the page title and the front page's kind line only. A sheet shows only what says something new.
+Wallet-loss events stay in the chronicle (and can still affect drift) but are omitted from life-story beats and causal
+prose. The words of a lede, a section's claim and a count are telling-pack templates
+(`content/rules/telling/sheets-skeleton.kdl`, required by name so a pack without one is refused when compiled); the page
+only fills their tokens, and a counting template has a `many` wording.
 
 **The Monument** (`#monument`, `report/monument.rs`) is every death of the tab's stretch in order, each a sentence that
 opens the death's sheet, with who mourned them. A death names the spouse it left widowed and counts as mourners only those
@@ -883,7 +948,7 @@ and is shown first. A floor's chapters tell what was recorded after the floor be
 of how things stand is the tab's moment's, and a pattern is told in the tab whose stretch holds some of its evidence); its
 panels cover only its stretch and its floor's own places, and fame and karma are standings at its moment.
 
-The floors are a pager fixed to the foot of the window, World first. `history.html#floor-1` shows that
+The floors are a pager at the head of the guide, World first, then each floor in order (the unfinished one says so). `history.html#floor-1` shows that
 tab, `#floor-1/p0` opens player 0's sheet as that tab has it, `#floor-1/chapter-2` goes to its third
 chapter; a name with no tab before it (`#p0`, `#chapter-2`) means the World tab. Choosing a tab is a step
 in the browser's history; opening and closing sheets rewrites the address in place; switching floors
@@ -1209,7 +1274,7 @@ red where it stands). A kind with nothing in it is not shown, and a history with
 wonders** are cards in the order first seen. A person's sheet has no journal of firsts: a discovery is rare (the pack's
 `whimsy` rules) and told as a line of the life story.
 
-**Presentation.** Nerve and tide charts use the report's paper, ink, typography and panel roles in both colour schemes. Good
+**Presentation.** Nerve and tide charts use the report's paper, ink, typography and panel roles. Good
 and ill are tinted lightly: a trait by the sign of its `weight`, a way of life a nerve test left by whether the test was
 held or broke, strains, reliefs, judgments, fortunes and deeds by their `regard`, a figure on a scale that says which end is
 `better` where it reads in the good or bad third. Facts that take a line to say are ruled rows; only the few figures a
