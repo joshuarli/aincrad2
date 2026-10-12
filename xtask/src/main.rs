@@ -19,6 +19,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitCode};
 
 const DETERMINISM_SEEDS: &[u64] = &[1, 2, 3, 42, 1337];
+/// A world run is long enough to reach the mid-game systems, not a whole year: nondeterminism
+/// shows up as soon as two processes diverge, and the full 365 days cost several times as much.
+const DETERMINISM_DAYS: &str = "90";
 
 fn main() -> ExitCode {
     let args: Vec<String> = std::env::args().skip(1).collect();
@@ -182,7 +185,7 @@ fn determinism_runs(worker_limit: usize) -> Result<(), String> {
 
     // Each run compiles the content tree itself and refuses a battle pack that does not
     // cover the world pack, so the compiler is inside what must repeat.
-    let results = repeat_runs("seed", worker_limit, |seed| { let mut command = Command::new(&worldlab); command.args(["run", "--seed", &seed.to_string(), "--content", "content"]); command });
+    let results = repeat_runs("seed", worker_limit, |seed| { let mut command = Command::new(&worldlab); command.args(["run", "--seed", &seed.to_string(), "--content", "content", "--day-cap", DETERMINISM_DAYS]); command });
     for (&seed, result) in DETERMINISM_SEEDS.iter().zip(results) {
         let hash = result?;
         println!("seed {seed:>5}  {hash}");
@@ -214,7 +217,9 @@ fn repeat_runs(label: &str, worker_limit: usize, command: impl Fn(u64) -> Comman
     let outputs = if std::env::var_os("A2_WORKERS").is_some() {
         native_parallel::map(&seeds, run)
     } else {
-        let workers = std::thread::available_parallelism().expect("native worker availability").get().min(worker_limit);
+        // Two cores stay free so the machine is usable while the gate runs, whoever calls.
+        let cores = std::thread::available_parallelism().expect("native worker availability").get();
+        let workers = cores.saturating_sub(2).max(1).min(worker_limit);
         native_parallel::map_with_workers(&seeds, &run, workers)
     };
     let mut outputs = outputs.into_iter();

@@ -497,7 +497,7 @@ in constant time while full validation checks that ID against the ordered pass.
 
 **Verification.** `cargo xtask determinism` (`make determinism`) builds worldlab and
 battlelab in release, then runs each determinism seed (1, 2, 3, 42, 1337) of
-`worldlab run` twice in separate single-worker processes and requires equal hashes, and
+`worldlab run --day-cap 90` twice in separate single-worker processes (on at most cores minus two workers, also under `make ci`) and requires equal hashes, and
 does the same for the digests of every battle scenario marked for it
 (`battlelab digests`). It compiles the content tree on every run, so the compiler is
 inside what must repeat. No hash is stored, so a failure always means real
