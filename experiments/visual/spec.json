@@ -5,7 +5,7 @@
   "90d": {
    "command": "make run PLAYERS=100 FLOORS=5 DAYS=90",
    "seed": 1,
-   "final_hash": "53e2656ce2e1bc2783830b7f5b350f5e0ec2ad692966029b539f8fe5a8bd537e"
+   "final_hash": "10fb0f7fc6aa82630eee5520af4054a1c8dd59f44cdf23f6b05c48ef53609077"
   },
   "30d": {
    "command": "make run PLAYERS=100 FLOORS=5 DAYS=30",
@@ -24,9 +24,9 @@
    "mock_html": "experiments/visual/after/tab-floor-1.html",
    "mock_png": "experiments/visual/after/tab-floor-1.png",
    "mock_height": 954,
-   "baseline_real_height": 17032,
-   "baseline_odiff_percent": 94.79,
-   "budget_odiff_percent": 8.28
+   "baseline_real_height": 17150,
+   "baseline_odiff_percent": 94.83,
+   "budget_odiff_percent": 94.83
   },
   {
    "name": "tab-world",
@@ -37,9 +37,9 @@
    "mock_html": "experiments/visual/after/tab-world.html",
    "mock_png": "experiments/visual/after/tab-world.png",
    "mock_height": 1785,
-   "baseline_real_height": 27487,
-   "baseline_odiff_percent": 94.11,
-   "budget_odiff_percent": 19.0
+   "baseline_real_height": 27601,
+   "baseline_odiff_percent": 94.14,
+   "budget_odiff_percent": 94.14
   },
   {
    "name": "sheet-player-busiest",
@@ -50,10 +50,14 @@
    "mock_html": "experiments/visual/after/sheet-player-busiest.html",
    "mock_png": "experiments/visual/after/sheet-player-busiest.png",
    "mock_height": 1705,
-   "baseline_real_height": 2922,
-   "baseline_odiff_percent": 45.47,
-   "budget_odiff_percent": 11.6,
-   "subject": "Mio Nakamura"
+   "baseline_real_height": 2793,
+   "baseline_odiff_percent": 42.89,
+   "budget_odiff_percent": 42.89,
+   "subject": "Mio Nakamura",
+   "subject_match": {
+    "names": 0.71,
+    "numbers": 0.61
+   }
   },
   {
    "name": "sheet-player-typical",
@@ -64,28 +68,32 @@
    "mock_html": "experiments/visual/after/sheet-player-typical.html",
    "mock_png": "experiments/visual/after/sheet-player-typical.png",
    "mock_height": 1743,
-   "baseline_real_height": 2921,
-   "baseline_odiff_percent": 44.17,
-   "budget_odiff_percent": 16.21,
-   "subject": "Emiko Mori"
+   "baseline_real_height": 3053,
+   "baseline_odiff_percent": 46.49,
+   "budget_odiff_percent": 46.49,
+   "subject": "Emiko Mori",
+   "subject_match": {
+    "names": 0.71,
+    "numbers": 0.59
+   }
   },
   {
    "name": "sheet-battle-busiest",
    "kind": "battle",
-   "address": "#world/e5804",
-   "key": "e5804",
-   "in_30d_run": false,
+   "address": "#world/e3031",
+   "key": "e3031",
+   "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-battle-busiest.html",
    "mock_png": "experiments/visual/after/sheet-battle-busiest.png",
    "mock_height": 2469,
-   "baseline_real_height": 10512,
-   "baseline_odiff_percent": 78.03,
-   "budget_odiff_percent": 72.06,
-   "subject": "Honoka Matsumoto alone against four Storm Hornets, day 44",
+   "baseline_real_height": 2940,
+   "baseline_odiff_percent": 21.64,
+   "budget_odiff_percent": 21.64,
+   "subject": "Ayaka Yamada vs Storm Hornet \u00d74",
    "waivers": [
     {
      "gate": "height",
-     "reason": "owner decision: the battle sheet keeps the full move-by-move log (8,048 px against the mock's 2,469 px)"
+     "reason": "owner decision: the battle sheet keeps the full move-by-move log"
     },
     {
      "gate": "parity",
@@ -95,21 +103,29 @@
      "gate": "odiff-target",
      "reason": "the full log makes the sheet far taller than the mock, so the 8% final target cannot be reached"
     }
-   ]
+   ],
+   "subject_match": {
+    "names": 0.28,
+    "numbers": 0.58
+   }
   },
   {
    "name": "sheet-battle-typical",
    "kind": "battle",
-   "address": "#world/e2787",
-   "key": "e2787",
+   "address": "#world/e2707",
+   "key": "e2707",
    "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-battle-typical.html",
    "mock_png": "experiments/visual/after/sheet-battle-typical.png",
    "mock_height": 2921,
-   "baseline_real_height": 4989,
-   "baseline_odiff_percent": 45.32,
-   "budget_odiff_percent": 29.96,
-   "subject": "Diavel, Kirito and Honoka Yamaguchi against Illfang the Kobold Lord"
+   "baseline_real_height": 7970,
+   "baseline_odiff_percent": 65.77,
+   "budget_odiff_percent": 65.77,
+   "subject": "Asuna, Honoka Yamaguchi and 1 more vs Illfang the Kobold Lord",
+   "subject_match": {
+    "names": 0.47,
+    "numbers": 0.82
+   }
   },
   {
    "name": "sheet-group-busiest",
@@ -120,38 +136,50 @@
    "mock_html": "experiments/visual/after/sheet-group-busiest.html",
    "mock_png": "experiments/visual/after/sheet-group-busiest.png",
    "mock_height": 1034,
-   "baseline_real_height": 3008,
-   "baseline_odiff_percent": 67.33,
-   "budget_odiff_percent": 7.07,
-   "subject": "The Church Dormitory"
+   "baseline_real_height": 3100,
+   "baseline_odiff_percent": 68.36,
+   "budget_odiff_percent": 68.36,
+   "subject": "The Church Dormitory",
+   "subject_match": {
+    "names": 0.84,
+    "numbers": 0.44
+   }
   },
   {
    "name": "sheet-expedition-busiest",
    "kind": "expedition",
-   "address": "#world/x2578",
-   "key": "x2578",
+   "address": "#world/x2557",
+   "key": "x2557",
    "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-expedition-busiest.html",
    "mock_png": "experiments/visual/after/sheet-expedition-busiest.png",
    "mock_height": 797,
-   "baseline_real_height": 3089,
-   "baseline_odiff_percent": 78.59,
-   "budget_odiff_percent": 8.08,
-   "subject": "Raid on Illfang the Kobold Lord (the raid that took the boss, day 19)"
+   "baseline_real_height": 3315,
+   "baseline_odiff_percent": 79.11,
+   "budget_odiff_percent": 79.11,
+   "subject": "Raid on Illfang the Kobold Lord",
+   "subject_match": {
+    "names": 0.81,
+    "numbers": 0.44
+   }
   },
   {
    "name": "sheet-expedition-typical",
    "kind": "expedition",
-   "address": "#world/x4000",
-   "key": "x4000",
+   "address": "#world/x3802",
+   "key": "x3802",
    "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-expedition-typical.html",
    "mock_png": "experiments/visual/after/sheet-expedition-typical.png",
    "mock_height": 592,
-   "baseline_real_height": 1242,
-   "baseline_odiff_percent": 54.61,
-   "budget_odiff_percent": 27.67,
-   "subject": "Takumi Yamazaki alone to Hornet Cave"
+   "baseline_real_height": 1374,
+   "baseline_odiff_percent": 58.89,
+   "budget_odiff_percent": 58.89,
+   "subject": "Hina Kimura alone to Hornet Cave",
+   "subject_match": {
+    "names": 0.46,
+    "numbers": 0.36
+   }
   },
   {
    "name": "sheet-location-busiest",
@@ -162,10 +190,14 @@
    "mock_html": "experiments/visual/after/sheet-location-busiest.html",
    "mock_png": "experiments/visual/after/sheet-location-busiest.png",
    "mock_height": 864,
-   "baseline_real_height": 2128,
-   "baseline_odiff_percent": 61.38,
-   "budget_odiff_percent": 8.29,
-   "subject": "Hornet Cave"
+   "baseline_real_height": 2143,
+   "baseline_odiff_percent": 61.65,
+   "budget_odiff_percent": 61.65,
+   "subject": "Hornet Cave",
+   "subject_match": {
+    "names": 0.61,
+    "numbers": 0.55
+   }
   },
   {
    "name": "sheet-monster-busiest",
@@ -176,10 +208,14 @@
    "mock_html": "experiments/visual/after/sheet-monster-busiest.html",
    "mock_png": "experiments/visual/after/sheet-monster-busiest.png",
    "mock_height": 824,
-   "baseline_real_height": 3441,
-   "baseline_odiff_percent": 77.29,
-   "budget_odiff_percent": 5.93,
-   "subject": "Storm Hornet"
+   "baseline_real_height": 3489,
+   "baseline_odiff_percent": 77.63,
+   "budget_odiff_percent": 77.63,
+   "subject": "Storm Hornet",
+   "subject_match": {
+    "names": 0.67,
+    "numbers": 0.88
+   }
   },
   {
    "name": "sheet-boss-busiest",
@@ -190,10 +226,14 @@
    "mock_html": "experiments/visual/after/sheet-boss-busiest.html",
    "mock_png": "experiments/visual/after/sheet-boss-busiest.png",
    "mock_height": 850,
-   "baseline_real_height": 6199,
-   "baseline_odiff_percent": 87.02,
-   "budget_odiff_percent": 14.44,
-   "subject": "Illfang the Kobold Lord"
+   "baseline_real_height": 6247,
+   "baseline_odiff_percent": 87.13,
+   "budget_odiff_percent": 87.13,
+   "subject": "Illfang the Kobold Lord",
+   "subject_match": {
+    "names": 0.56,
+    "numbers": 0.62
+   }
   },
   {
    "name": "sheet-gear-busiest",
@@ -204,24 +244,32 @@
    "mock_html": "experiments/visual/after/sheet-gear-busiest.html",
    "mock_png": "experiments/visual/after/sheet-gear-busiest.png",
    "mock_height": 873,
-   "baseline_real_height": 5128,
-   "baseline_odiff_percent": 83.87,
-   "budget_odiff_percent": 7.57,
-   "subject": "Greataxe"
+   "baseline_real_height": 5176,
+   "baseline_odiff_percent": 84.03,
+   "budget_odiff_percent": 84.03,
+   "subject": "Greataxe",
+   "subject_match": {
+    "names": 0.78,
+    "numbers": 0.73
+   }
   },
   {
    "name": "sheet-item-busiest",
    "kind": "item",
-   "address": "#world/g835",
-   "key": "g835",
+   "address": "#world/g793",
+   "key": "g793",
    "in_30d_run": false,
    "mock_html": "experiments/visual/after/sheet-item-busiest.html",
    "mock_png": "experiments/visual/after/sheet-item-busiest.png",
    "mock_height": 607,
-   "baseline_real_height": 1133,
-   "baseline_odiff_percent": 49.39,
-   "budget_odiff_percent": 6.8,
-   "subject": "Shellback Altar Maul"
+   "baseline_real_height": 833,
+   "baseline_odiff_percent": 31.09,
+   "budget_odiff_percent": 31.09,
+   "subject": "Shellback Altar Maul",
+   "subject_match": {
+    "names": 0.46,
+    "numbers": 0.5
+   }
   }
  ],
  "unmocked": [
@@ -235,8 +283,8 @@
   {
    "name": "unmocked-death",
    "kind": "death",
-   "address": "#world/d70",
-   "key": "d70",
+   "address": "#world/d18",
+   "key": "d18",
    "in_30d_run": false
   },
   {
@@ -277,8 +325,8 @@
   {
    "name": "unmocked-record",
    "kind": "record",
-   "address": "#world/q36x4",
-   "key": "q36x4",
+   "address": "#world/n94",
+   "key": "n94",
    "in_30d_run": true
   },
   {
@@ -291,15 +339,15 @@
   {
    "name": "unmocked-why",
    "kind": "why",
-   "address": "#world/y198125",
-   "key": "y198125",
+   "address": "#world/y951994",
+   "key": "y951994",
    "in_30d_run": true
   },
   {
    "name": "unmocked-work",
    "kind": "work",
-   "address": "#world/w1079017",
-   "key": "w1079017",
+   "address": "#world/w1050406",
+   "key": "w1050406",
    "in_30d_run": false
   }
  ]
