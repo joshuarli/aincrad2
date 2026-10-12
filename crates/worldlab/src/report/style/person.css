@@ -1,0 +1,116 @@
+/* A life's chapters stand against a gutter of the days they cover. */
+.life .opening { color: var(--text-muted); font-style: italic; }
+.life p.chapter, .nerve > li { position: relative; max-width: 46rem; padding: var(--space-2) 0 var(--space-2) 6.5rem; border-top: 1px solid var(--line); }
+.life p.opening + p.chapter { border-top: 0; }
+.nerve { list-style: none; margin: var(--space-2) 0 0; padding: 0; }
+.life .day, .nerve .day { position: absolute; left: 0; width: 5.8rem; color: var(--accent); font: 600 var(--text-sm) / 1.7 var(--font-serif); font-variant-numeric: tabular-nums; }
+/* A tie is a row: who they are, the sort of tie as a badge, then its arc in a sentence. */
+.tie-who .badge { margin-left: var(--space-2); }
+/* A figure of how someone stands as a bar beside its word. Health shades as strength
+   does anywhere; fatigue is how much of them is used up, in the text's quiet ink. */
+.reading-bar { display: flex; align-items: center; gap: var(--space-3); }
+.reading-gauge { flex: none; display: block; width: 7.5rem; }
+.reading-gauge > .hp, .reading-gauge > .meter, .reading-gauge .nerve-bar { width: 100%; }
+.reading-gauge > .nerve-reading { display: block; }
+/* A line of a timeline that opens something leads with what opens it. */
+.story .chip { margin-right: var(--space-2); }
+/* What a person has on them, as a few short lines: a label, then each thing as its picture
+   beside its name and a note of what there is of it. */
+.kit { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2) var(--space-4); align-items: center; padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-2); background: color-mix(in srgb, var(--sunken) 45%, var(--surface)); }
+.kit-line { display: contents; }
+.kit-label { color: var(--text-muted); font: 600 var(--text-sm) / 1.2 var(--font-serif); }
+.kit-label small { display: block; font-weight: 400; font-variant-numeric: tabular-nums; }
+.kit-none { color: var(--text-muted); font: var(--text-xs) / 1.4 var(--font-serif); }
+.kit-items { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); list-style: none; margin: 0; padding: 0; }
+.kit-item { display: inline-flex; align-items: center; gap: var(--space-2); }
+.kit-item .ref { display: inline-flex; align-items: center; gap: var(--space-2); font: 500 var(--text-sm) / 1.25 var(--font-serif); text-decoration: none; }
+.kit-item .ref:hover { background: none; text-decoration: underline; }
+.kit-item .ic { width: 1.5rem; height: 1.5rem; margin: 0; }
+.kit-item small { color: var(--text-muted); font: var(--text-xs) / 1.2 var(--font-serif); font-variant-numeric: tabular-nums; }
+
+/* Life story: a dated timeline. */
+.story { list-style: none; padding: 0; margin-left: var(--space-2); border-left: 2px solid var(--line); }
+.story li { position: relative; padding: 0 0 var(--space-4) var(--space-5); }
+.story li:last-child { padding-bottom: 0; }
+.story li::before { content: ""; position: absolute; left: calc(-1 * var(--space-1) - 3px); top: .45em; width: 8px; height: 8px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent); }
+.story .day { display: block; font: 600 var(--text-sm) / 1.4 var(--font-serif); color: var(--accent); }
+.story .fights { margin-top: var(--space-2); }
+
+/* Equipment and pack. */
+.gearlist { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+.gearlist li { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-2) 0; border-bottom: 1px solid var(--line); font-size: var(--text-sm); }
+.gearlist .slot { color: var(--text-muted); }
+.gear { font-weight: 600; }
+
+/* ── A life in small ─────────────────────────────────────────────────────── */
+/* Small multiples down the guide: a drawing a person, every one on the same scales. */
+.life-now { fill: var(--text); }
+
+/* ── Who knew whom ───────────────────────────────────────────────────────── */
+/* A tie has a sort, and a sort a colour and a stroke: the same in the drawing, its
+   legend and nowhere else. Harm is the page's red; the rest are quiet. */
+[data-sort="warm"] { --sort: var(--c-player); }
+[data-sort="party"] { --sort: var(--text); }
+[data-sort="home"] { --sort: var(--c-place); }
+[data-sort="trade"] { --sort: var(--text-muted); --dash: 5 3; }
+[data-sort="harm"] { --sort: var(--bad); }
+[data-sort="loss"] { --sort: var(--text-muted); --dash: 1 3; }
+.ref[data-kind="group"] { color: var(--c-player); }
+.ref[data-kind="record"] { color: var(--lore); }
+/* A way of life someone came by keeps the tint of its good or ill; it opens their own history with it. */
+.ref[data-kind="record"][data-valence] { color: color-mix(in srgb, var(--tone) 58%, var(--text)); }
+.modal[data-kind="record"] { --modal-rule: var(--k-lore); }
+.modal[data-kind="record"] { width: min(var(--modal-medium), 100%); }
+.ego { --tl-surface: var(--surface); margin: var(--space-3) 0 0; }
+.ego-tie { fill: none; stroke: var(--sort); stroke-dasharray: var(--dash, none); stroke-linecap: round; }
+.ego-tie[data-weight="light"] { stroke-width: 1.25; opacity: .7; }
+.ego-tie[data-weight="middling"] { stroke-width: 2.5; }
+.ego-tie[data-weight="heavy"] { stroke-width: 4.5; }
+.ego-self { fill: var(--text); stroke: var(--tl-surface); stroke-width: 2; }
+.ego-node circle { fill: var(--c-player); stroke: var(--tl-surface); stroke-width: 2; }
+.ego-node[data-gone] circle { fill: var(--tl-surface); stroke: var(--text-muted); stroke-width: 1.5; }
+.ego-node text { fill: var(--text); font-size: 11px; }
+.ego-node:hover text, .ego-node:focus-visible text { text-decoration: underline; stroke: none; }
+.ego-legend { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin: var(--space-2) 0 0; padding: 0; font: var(--text-xs) / 1.4 var(--font-sans); color: var(--text-muted); }
+.ego-legend li { display: flex; align-items: center; gap: var(--space-2); }
+.ego-legend i { width: 1.4rem; border-top: 2.5px solid var(--sort); }
+.ego-legend [data-sort="trade"] i { border-top-style: dashed; }
+.ego-legend [data-sort="loss"] i { border-top-style: dotted; }
+.ego .note { margin-top: var(--space-2); }
+/* On a wide sheet the drawing keeps the size it was drawn for. */
+.ego .tl-plot { max-width: 36rem; }
+/* Each of the weightiest ties in words: who, how they stand now, what passed. */
+.ties { list-style: none; padding: 0; border-top: 1px solid var(--line); }
+.ties > li { padding: var(--space-3) 0; border-bottom: 1px solid var(--line); font-size: var(--text-sm); }
+.tie-who { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-1) var(--space-3); font-weight: 600; }
+.tie-who small { font: 400 var(--text-xs) / 1.4 var(--font-serif); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.tie-now { margin-top: 2px; font-size: var(--text-xs); color: var(--text-muted); }
+.tie-passed { margin-top: var(--space-1); }
+.ties .fights { margin-top: var(--space-2); }
+.groups .worklist li { grid-template-columns: 6rem minmax(0, 1fr); }
+
+/* The scale sits in page type beneath the chart, so its size does not follow the SVG's viewBox scaling. */
+
+.history-table { width: 100%; border-collapse: collapse; font: var(--text-sm) / 1.5 var(--font-serif); }
+.history-table th { padding: var(--space-2); border-bottom: 1px solid var(--line-strong); color: var(--text-muted); font: 600 var(--text-xs) / 1.5 var(--font-serif); text-align: left; }
+.history-table td { padding: var(--space-2); border-bottom: 1px solid var(--line); vertical-align: top; }
+.history-table .number { text-align: right; font-variant-numeric: tabular-nums; }
+.karma-reading { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); font-variant-numeric: tabular-nums; }
+.karma-reading svg { width: calc(var(--space-5) * 4); height: var(--space-4); }
+.karma-rail { stroke: var(--line-strong); stroke-width: 1; }
+.karma-zero { stroke: var(--text-muted); stroke-width: 1; }
+.karma-fill { fill: color-mix(in srgb, var(--bad) 65%, var(--text-muted)); }
+.karma-fill[data-positive="true"] { fill: color-mix(in srgb, var(--k-lore) 65%, var(--text-muted)); }
+.history-table small { display: block; color: var(--text-muted); font-size: var(--text-xs); }
+.history-table td:first-child::first-letter { text-transform: uppercase; }
+/* Everyone's karma as columns either side of zero. */
+.karma-spread { max-width: 22rem; margin-top: var(--space-3); }
+.karma-spread .karma-fill { opacity: .85; }
+.luck-views, .ways { font-size: var(--text-sm); }
+.chance-list { list-style: none; columns: 13rem 4; column-gap: var(--space-5); padding: 0; }
+.chance-list li { display: flex; justify-content: space-between; gap: var(--space-3); padding: 2px 0; border-bottom: 1px solid var(--line); break-inside: avoid; }
+.chance-list b { font-weight: 600; font-variant-numeric: tabular-nums; }
+/* A company's card names who is in it; those that ended are a line of names under the cards. */
+.band-roster { margin-top: var(--space-2); font: var(--text-sm) / 1.6 var(--font-serif); }
+.band-rest { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); }
+.band-rest small { color: var(--text-muted); font-size: var(--text-xs); }

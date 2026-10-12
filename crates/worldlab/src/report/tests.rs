@@ -845,7 +845,7 @@ fn no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dism
     for accessible in ["dialog.setAttribute('role', 'dialog');","dialog.setAttribute('aria-modal', 'true');","dialog.setAttribute('aria-labelledby', titleId);","target.setAttribute('aria-describedby', el.id);","el.setAttribute('role', 'tooltip');"] {assert!(script.contains(accessible),"missing {accessible}");}
     // An address that names an entry opens it, and the address follows the topmost dialog.
     assert!(script.contains("decodeURIComponent(location.hash.slice(1))")&&script.contains("window.addEventListener('hashchange', openFromAddress);")&&script.contains("history.replaceState("));
-    let style=include_str!("style.css");
+    let style=Assets::built_in().style.as_str();
     assert!(style.contains(".modal[data-size=\"wide\"] { width: 80vw; height: 88vh;"),"a fight takes most of the window");
     assert!(style.contains("html[data-modal] { overflow: hidden; }"),"the page behind a dialog holds still");
     let tip=style.split("\n.tip {").nth(1).unwrap().split('}').next().unwrap();
@@ -856,7 +856,7 @@ fn no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dism
 fn the_page_has_no_narrow_layout_and_no_viewport_notice() {
     let html=render(&fixture());
     assert!(!html.contains("viewport-notice")&&!html.contains("Minimum viewport"),"no notice stands in for the page");
-    let style=include_str!("style.css");
+    let style=Assets::built_in().style.as_str();
     let script=include_str!("app.js");
     assert!(!script.contains("viewport-width")&&!style.contains("viewport-notice"),"nothing reports the viewport width");
     assert!(!style.contains("max-width:")||style.lines().filter(|line|line.trim_start().starts_with("@media")).all(|line|!line.contains("max-width")),"no narrow-screen media query remains");
@@ -961,9 +961,10 @@ fn podium_players_carry_rank_styling_in_mentions_and_sheets() {
     assert!(fourth.contains("data-rank=\"4\"")&&!fourth.contains("data-medal"),"ranks four to ten are marked but have no medal: {fourth}");
 }
 #[test]
-fn the_design_system_adapts_to_color_scheme_motion_and_print() {
+fn the_design_system_is_light_only_and_adapts_to_motion_and_print() {
     let html=render(&fixture());
-    for needle in ["prefers-color-scheme: dark","prefers-reduced-motion: reduce","@media print","--rarity-legendary:","--tier-4:","--medal-gold:","--hp-saturation:"] {assert!(html.contains(needle),"{needle}");}
+    for needle in ["prefers-reduced-motion: reduce","@media print","--rarity-legendary:","--tier-4:","--medal-gold:","--hp-saturation:"] {assert!(html.contains(needle),"{needle}");}
+    assert!(!html.contains("prefers-color-scheme"),"the page has one scheme, light");
 }
 #[test]
 fn recurring_group_narrative_has_real_joint_hunts_and_deduplicated_cast() {
@@ -1274,7 +1275,7 @@ fn every_term_a_battle_log_names_carries_an_explainer_written_once_from_the_pack
     assert!(sheet.contains("class=\"damage-value\"")&&sheet.contains("data-emphasis=\""),"damage amounts carry color and relative emphasis");
     // A card with nothing recovered shows no recovery row; one that recovered shows it as a green number.
     assert_eq!(super::fight::tally(pack,fight,&outcome).iter().any(|row|row.healed>0),sheet.contains("data-healing=\""),"vitality recovered is shown as a green summary number, and only when there was some");
-    let style=include_str!("style.css");
+    let style=Assets::built_in().style.as_str();
     assert!(style.contains(".damage-value { color: var(--bad); }")&&style.contains(".healing-value { color: var(--good); }")&&style.contains(".damage-value[data-emphasis=\"extreme\"], .healing-value[data-emphasis=\"extreme\"] { font-weight: 800; text-shadow:"),"high damage and healing are bold; extreme values glow");
     let (full,calculations)=panels(&sheet);
     let mentioned=|term:Term|{let key=Ref::Term(term).key();full.contains(&format!("<a data-term=\"{key}\"")).then_some(key)};
@@ -1427,7 +1428,7 @@ fn the_codex_explains_everything_the_packs_define_and_every_word_of_its_own() {
         assert!(library.contains(&format!("data-sheet=\"{target}\"")),"{target} is linked and not in the library");
     }
     // The stylesheet tints a mention by the first word of its key: every family of key has its rule.
-    let style=include_str!("style.css");
+    let style=Assets::built_in().style.as_str();
     for key in &keys {
         let family=key.split('-').next().unwrap();
         assert!(style.contains(&format!("[data-term^=\"{family}-\"]")),"no style for terms keyed {family}-");
@@ -1631,7 +1632,7 @@ fn the_world_sidebar_links_to_one_four_column_floor_guide() {
     for monster in &saved.content.monsters {assert!(html.contains(&format!("data-sheet=\"m{}\"",monster.id.0)),"{} has an entry",monster.name);}
     assert!(html.contains("<title>A world history · seed 1</title>"),"the seed rides in the title");
     for gone in ["A single world","A recorded history","words ·","it needs no network","colophon","In this history","Everything in this history","<p class=\"label\">Chapter","The world at work","All four columns","class=\"tl-plot traffic\""] {assert!(!html.contains(gone),"{gone} tells the reader nothing");}
-    let style=include_str!("style.css");
+    let style=Assets::built_in().style.as_str();
     assert!(style.contains("#page { display: grid; grid-template-columns: var(--sidebar-width) minmax(0, 1fr);")&&style.contains(".world-sidebar {\n    position: sticky;"),"the world guide stays beside the story as it scrolls");
     assert!(include_str!("app.js").contains(".chapter-nav a[data-chapter]"),"the script marks the section being read");
 }
@@ -1712,7 +1713,7 @@ fn tooltips_wait_for_hover_intent_are_one_level_deep_and_say_something() {
     assert!(script.contains("for (const link of text.querySelectorAll(MENTION)) link.replaceWith(link.textContent);"));
     // An entry that is only its tooltip is pinned by a click; a why is a link like any other and opens its sheet.
     assert!(script.contains("dataset.only === 'tip'")&&script.contains("openTip(mention, null, true);")&&!script.contains("toggleWhy"));
-    let style=include_str!("style.css");
+    let style=Assets::built_in().style.as_str();
     assert!(!style.contains("tip-timer")&&!style.contains("tip-grace"),"immediate exit needs no grace timer");
     assert!(style.contains(".tip[data-side=\"above\"]::before { top: 100%; }")&&style.contains(".tip[data-side=\"below\"]::before { bottom: 100%; }"),"the transparent bridge lets the pointer enter the tooltip with immediate exit");
     // Focus still shows a tooltip, which describes its term; Escape closes the topmost thing, a tooltip before a dialog.
@@ -2309,7 +2310,7 @@ fn a_link_names_its_floor_and_opens_its_entry_as_that_floor_knew_it() {
     assert!(script.contains("const address = addressOf(currentTab, stack.findLast(open => open.key !== null)?.key ?? '');")&&script.contains("window.addEventListener('hashchange', openFromAddress);"));
     // Every mention's own address opens it in its tab, and a mention in a shared entry is given its tab's standing.
     assert!(script.contains("mention.setAttribute('href', `#${addressOf(tab, key)}`);")&&script.contains("dress(dialog, currentTab);")&&script.contains("for (const name of ['tier', 'rank', 'medal', 'gone']) if (standing[name]) mention.dataset[name] = standing[name];"));
-    let style=include_str!("style.css");
+    let style=Assets::built_in().style.as_str();
     assert!(style.contains(".floor-panel { display: contents; }")&&style.contains(".floor-panel[hidden] { display: none; }"),"a tab's panels lay out as the page always did, and the others are gone");
     // What the script resolves against is in the page: a person's sheet is one entry whichever tab opens it, told so far,
     // while the guide to the floor is each tab's own.

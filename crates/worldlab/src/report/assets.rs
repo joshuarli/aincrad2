@@ -10,10 +10,18 @@ use minijinja::{Environment,Value};
 pub(super) use a2_battle_text::sheet::escape_into;
 
 /// The files of a set, by the names they have in a directory.
-const STYLE:&str="style.css";
 const SCRIPTS:[&str;4]=["minisearch.js","search.js","deferred-ref.js","app.js"];
+/// Where a set keeps the partials of its stylesheet, each `<name>.css`.
+const STYLE:&str="style";
 /// Where a set keeps its templates, each a file a renderer or another template names.
 const TEMPLATES:&str="templates";
+
+/// The partials of the page's one stylesheet, in cascade order. Tokens and base come first and
+/// components after them; the surface families follow, so a rule written for a surface wins over
+/// a component's of the same weight; what applies to media (reduced motion, print) comes last so
+/// it overrides every family. This list is the only place the order is written.
+macro_rules! style_partials {($($name:literal),* $(,)?)=>{[$(($name,include_str!(concat!("style/",$name,".css")))),*]};}
+const STYLE_PARTS:&[(&str,&str)]=&style_partials!["tokens","base","components","tabs","person","battle","expedition-places","world-sheets","records","preferences"];
 
 /// The templates compiled in, by name. A file added to the directory is added here.
 macro_rules! built_in_templates {($($name:literal),* $(,)?)=>{[$(($name,include_str!(concat!("templates/",$name)))),*]};}
@@ -38,13 +46,13 @@ impl Assets {
     /// The set this build was compiled with.
     pub fn built_in()->&'static Self {
         static SET:OnceLock<Assets>=OnceLock::new();
-        SET.get_or_init(||Self::new(include_str!("style.css"),&[include_str!("minisearch.js"),include_str!("search.js"),include_str!("deferred-ref.js"),include_str!("app.js")],BUILT_IN.iter().chain(a2_battle_text::sheet::BUILT_IN_TEMPLATES).map(|(name,source)|((*name).to_owned(),(*source).to_owned())).collect()).expect("the compiled-in templates parse"))
+        SET.get_or_init(||Self::new(&STYLE_PARTS.iter().map(|(_,css)|*css).collect::<String>(),&[include_str!("minisearch.js"),include_str!("search.js"),include_str!("deferred-ref.js"),include_str!("app.js")],BUILT_IN.iter().chain(a2_battle_text::sheet::BUILT_IN_TEMPLATES).map(|(name,source)|((*name).to_owned(),(*source).to_owned())).collect()).expect("the compiled-in templates parse"))
     }
     /// The set a directory holds. Every file of a set must be there: one that is missing is
     /// not made up from the built-in set, so a page is never a mix of two designs.
     pub fn from_dir(dir:&Path)->std::io::Result<Self> {
         let read=|path:&Path|std::fs::read_to_string(path).map_err(|error|std::io::Error::new(error.kind(),format!("{}: {error}",path.display())));
-        let style=read(&dir.join(STYLE))?;
+        let style=STYLE_PARTS.iter().map(|(name,_)|read(&dir.join(STYLE).join(format!("{name}.css")))).collect::<Result<String,_>>()?;
         let scripts=SCRIPTS.iter().map(|name|read(&dir.join(name))).collect::<Result<Vec<_>,_>>()?;
         let folder=dir.join(TEMPLATES);
         let mut templates=Vec::new();
@@ -184,6 +192,6 @@ mod tests {
         let names=|assets:&Assets|{let mut names:Vec<String>=assets.templates.templates().map(|(name,_)|name.to_owned()).collect();names.sort();names};
         assert_eq!(names(built),names(&read),"every template in the directory is compiled in, and no other");
         for (name,template) in read.templates.templates() {assert_eq!(built.templates.get_template(name).unwrap().source(),template.source(),"{name}");}
-        assert!(Assets::from_dir(&dir.join("vendor")).err().expect("the directory holds no set").to_string().contains("style.css"),"a directory without the files says which is missing");
+        assert!(Assets::from_dir(&dir.join("vendor")).err().expect("the directory holds no set").to_string().contains("style/tokens.css"),"a directory without the files says which is missing");
     }
 }

@@ -63,7 +63,7 @@ fn a_crime_ledger_is_shown_whole() {
 /// The page's script and style serve no collapsing widget: nothing is left to toggle.
 #[test]
 fn the_script_and_style_serve_no_dropdown() {
-    let script=include_str!("../app.js");let style=include_str!("../style.css");
+    let script=include_str!("../app.js");let style=Assets::built_in().style.as_str();
     // Only a fight's move sentence opens in place; its script and style are the only mentions allowed.
     let without=|text:&str,exempt:&str|text.lines().filter(|line|!line.contains(exempt)).collect::<Vec<_>>().join("\n");
     let (script,style)=(&without(script,"details.hit"),&without(style,".hit"));

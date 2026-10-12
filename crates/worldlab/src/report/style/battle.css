@@ -1,0 +1,167 @@
+/* Battle summary: how everyone came out, one row each, above the telling. */
+.tally { display: grid; gap: var(--space-4); }
+.tally .facts.totals { grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); }
+.tally-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius-2); }
+.tally-table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.tally-table th, .tally-table td { padding: var(--space-2) var(--space-3); text-align: left; vertical-align: middle; white-space: nowrap; }
+.tally-table thead th { border-bottom: 1px solid var(--line-strong); background: var(--sunken); font: 600 var(--text-xs) / 1.4 var(--font-serif); color: var(--text-muted); }
+.tally-table tbody tr + tr > * { border-top: 1px solid var(--line); }
+.tally-table tbody th { font-weight: 600; }
+.tally-table .num { text-align: right; }
+.reward-summary { padding: var(--space-3) var(--space-4); border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--sunken); }
+.reward-summary h3 { margin: 0 0 var(--space-2); font: 600 var(--text-sm) / 1.4 var(--font-serif); }
+.reward-list { list-style: none; display: grid; gap: var(--space-2); margin: 0; padding: 0; }
+.reward-list li { display: grid; grid-template-columns: minmax(8rem, .6fr) auto auto minmax(10rem, 1.4fr); align-items: baseline; gap: var(--space-3); font-size: var(--text-sm); }
+.reward-recipient { font-weight: 600; }
+.xp-gain, .col-gain { font-variant-numeric: tabular-nums; }
+/* A fighter's earnings: experience and col at the left, and the loot in a box at the right. */
+.fighter-earned { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); margin: 0; font: var(--text-xs) / 1.5 var(--font-serif); }
+.earned-figures { display: flex; gap: var(--space-3); color: var(--text-muted); }
+.fighter-earned .xp-gain, .fighter-earned .col-gain { color: var(--text); font-weight: 600; }
+.loot-box { margin-left: auto; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 2px var(--space-2); padding: 2px var(--space-2); border: 1px solid color-mix(in srgb, var(--k-technique) 35%, var(--line)); border-radius: var(--radius-1); background: color-mix(in srgb, var(--k-technique) 12%, var(--surface)); color: color-mix(in srgb, var(--k-technique) 75%, var(--text)); font-size: .85em; }
+.loot-box [data-ref] { color: inherit; }
+.damage-value, .healing-value { font-variant-numeric: tabular-nums; }
+.damage-value { color: var(--bad); }
+.damage-value[data-damage="0"] { color: inherit; }
+.healing-value { color: var(--good); }
+.damage-value[data-emphasis="high"], .healing-value[data-emphasis="high"] { font-weight: 700; }
+.damage-value[data-emphasis="extreme"], .healing-value[data-emphasis="extreme"] { font-weight: 800; text-shadow: 0 0 .7em color-mix(in srgb, currentColor 65%, transparent); }
+/* Who did what to whom: lists of several lines per cell, so these may wrap. */
+.tally-table.doings th, .tally-table.doings td { vertical-align: top; white-space: normal; }
+.tally-table.doings td { min-width: 11rem; }
+.tally-table.doings .meta { display: inline; margin-left: .3em; }
+.tally-table .hp-column { width: 22%; min-width: 6rem; padding-right: 0; }
+.tally-table .meta { display: block; font: 400 var(--text-xs) / 1.4 var(--font-serif); color: var(--text-muted); }
+.tally-table th .meta:not(:first-child) { display: inline; margin-left: var(--space-1); }
+.tally-table tr[data-outcome="dead"] th, .tally-table tr[data-outcome="dead"] td { color: var(--text-muted); }
+.state { --tone: var(--text-muted); display: inline-block; padding: .05em .6em; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--tone) 14%, transparent); color: var(--tone); font: 600 var(--text-xs) / 1.6 var(--font-serif); }
+.state[data-state="alive"] { --tone: var(--good); }
+.state[data-state="down"], .state[data-state="fled"], .state[data-state="yielded"] { --tone: var(--warn); }
+.state[data-state="dead"] { --tone: var(--bad); }
+
+/* Battle sheet. */
+.roster { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
+/* The party and the enemies stand side by side, each a column of its own. */
+.roster-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr)); gap: var(--space-3); align-items: start; }
+.roster-side h4 { margin: 0 0 var(--space-2); font: 600 var(--text-sm) / 1.2 var(--font-serif); color: var(--text-muted); }
+.fighter, .enemy { border: 1px solid var(--line); border-radius: var(--radius-2); background: var(--surface); }
+/* A fighter is a card: who they are and how they stood, their vitality and nerve, what they
+   tallied, what they struck with and what was done to them, then how they went in. */
+.fighter { display: grid; gap: var(--space-3); padding: var(--space-3); }
+.fighter-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-2); }
+.fighter .who { font-weight: 600; }
+.fighter-vitality { display: grid; gap: var(--space-1); }
+.fighter-vitality .nerve-hp { margin-top: 0; }
+.fighter-tally { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-2); margin: 0; }
+.fighter-tally > div { display: grid; gap: 2px; }
+.fighter-tally dt { color: var(--text-muted); font: 600 var(--text-sm) / 1.2 var(--font-serif); }
+.fighter-tally dd { margin: 0; font-variant-numeric: tabular-nums; }
+/* The fighter's doings and the facts under them share one list style: a muted label column beside its value. */
+.fighter-doings, .facts.compact { display: grid; grid-template-columns: none; gap: var(--space-2); margin: 0; font: var(--text-xs) / 1.6 var(--font-serif); }
+.fighter-doings > div, .facts.compact > div { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); column-gap: var(--space-3); padding: 0; border: 0; }
+.fighter-doings dt, .facts.compact dt { color: var(--text-muted); font-weight: 600; }
+.fighter-doings dd, .facts.compact dd { margin: 0; font-size: inherit; }
+.fighter .meta { font-size: var(--text-xs); color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.fighter .facts { margin: 0; }
+.enemy .who-row { display: block; font-weight: 600; }
+/* Remaining health shades from red to green with its share; the lighter trace shows what the last blow took. */
+.hp {
+    --before: 100;
+    --after: 100;
+    position: relative;
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 8px;
+    border-radius: var(--radius-pill);
+    background: var(--sunken);
+    box-shadow: inset 0 0 0 1px var(--line);
+    overflow: hidden;
+}
+.hp::before, .hp::after { content: ""; position: absolute; inset: 0 auto 0 0; border-radius: inherit; }
+.hp::before { width: calc(var(--before) * 1%); background: var(--hp-lost); }
+.hp::after {
+    width: calc(var(--after) * 1%);
+    background: hsl(calc(var(--after) * 1.15) var(--hp-saturation) var(--hp-lightness));
+    transition: width var(--duration-2) var(--ease);
+}
+
+.log { display: grid; gap: var(--space-5); }
+.phase { padding: var(--space-3) var(--space-4); border-left: 3px solid var(--c-boss); border-radius: 0 var(--radius-2) var(--radius-2) 0; background: color-mix(in srgb, var(--c-boss) 7%, var(--surface)); }
+.phase h4 { font: 600 var(--text-sm) / 1.4 var(--font-serif); color: var(--c-boss); }
+.phase p { font-size: var(--text-sm); }
+.phase .meta { margin-top: var(--space-1); font-size: var(--text-xs); color: var(--text-muted); }
+.steps { position: relative; list-style: none; padding: 0 0 0 var(--space-5); }
+.steps::before { content: ""; position: absolute; inset: 1.25rem auto 1rem .45rem; width: 1px; background: color-mix(in srgb, var(--c-battle) 30%, var(--line)); }
+.steps > li { position: relative; border-bottom: 1px solid var(--line); }
+.steps > li::before { content: ""; position: absolute; inset: 1.05rem auto auto -1.24rem; width: .38rem; height: .38rem; border: 1px solid color-mix(in srgb, var(--c-battle) 55%, var(--line)); border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 2px var(--surface); }
+.steps > li + li { margin-block-start: var(--tick-space, 0px); }
+.hit > summary, .beat { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); row-gap: var(--space-1); align-items: baseline; padding: var(--space-2) var(--space-2); border-radius: var(--radius-1); }
+.hit > summary:hover, .hit[open] > summary { background: var(--sunken); }
+.hit > summary { list-style: none; cursor: pointer; }
+.hit > summary::-webkit-details-marker { display: none; }
+.hit .line, .beat .line { font-size: var(--text-sm); }
+.dmg { --tone: var(--bad); font: 700 var(--text-md) / 1 var(--font-serif); color: var(--tone); font-variant-numeric: tabular-nums; text-align: right; }
+.hit[data-direction="dealt"] .dmg { --tone: var(--good); }
+.fighter-head .tag { margin-left: var(--space-2); padding: .05em .5em; border-radius: var(--radius-pill); background: color-mix(in srgb, var(--warn) 15%, transparent); color: var(--warn); font: 600 var(--text-xs) / 1.5 var(--font-serif); }
+.beat[data-kind="between"] .line { color: var(--text-muted); }
+.beat[data-kind="heal"] .dmg { --tone: var(--good); }
+.beat[data-kind="fall"] .line { color: var(--bad); font-weight: 600; }
+.calc { margin: 0 var(--space-2) var(--space-3); padding: var(--space-3); border-radius: var(--radius-2); background: var(--sunken); font-size: var(--text-xs); }
+.calc ol { padding-left: 1.2em; margin-bottom: var(--space-3); }
+.calc .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.calc .surprise { margin-top: var(--space-2); color: var(--warn); }
+.calc li { margin-bottom: var(--space-2); }
+/* A move that struck several at once: one calculation for each blow, under whoever it was at. */
+.calc .blow + .blow { margin-top: var(--space-3); padding-top: var(--space-3); border-top: 1px solid var(--line); }
+.calc .blow h5 { margin: 0 0 var(--space-2); font: 600 var(--text-sm) / 1.4 var(--font-serif); color: var(--text-muted); }
+.calc .stage { display: inline-block; min-width: 5.5em; font: 600 var(--text-xs) / 1.5 var(--font-serif); color: var(--text-muted); }
+
+/* Narrated battle sheet: a headline, then the blow-by-blow rounds of steps. */
+.battle-sheet { display: grid; gap: var(--space-4); }
+.headline { margin-top: 0; font: 600 var(--text-lg) / 1.3 var(--font-serif); color: var(--text); }
+.beat[data-kind="maim"] .line { color: var(--bad); }
+.beat[data-kind="frame"] .line { font-family: var(--font-serif); font-style: italic; }
+
+/* ── Fight ledgers, nerve and karma ──────────────────────────────────────── */
+/* What changed beside a step sits to its right; a note on a mechanic runs under both. */
+.steps > li:has(> .step-ledger) { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-3); align-items: start; }
+.step-ledger { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .35rem; max-width: 26rem; padding-block: 8px; font-size: .8em; }
+/* The small changes beside a blow use the same quiet, expandable treatment as its calculation. The tide chip shares that look, in ink only. */
+.gauge-chip, .tide-chip { display: inline-block; margin: var(--space-1) var(--space-1) 0 0; padding: var(--space-1) var(--space-2); border: 1px solid var(--line); border-radius: var(--radius-1); background: var(--sunken); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); font-variant-numeric: tabular-nums; vertical-align: top; }
+.tide-chip { align-self: center; display: inline-flex; align-items: baseline; gap: var(--space-2); white-space: nowrap; }
+.tide-label { color: var(--text); font-weight: 700; }
+.tide-from, .tide-arrow { color: var(--text-muted); }
+.tide-to { color: var(--text); font-weight: 600; }
+/* A fighter's nerve sits under their vitality in the fight summary, drawn as vitality is. */
+.nerve-hp { margin-top: var(--space-1); min-width: 6rem; }
+/* Stress is ink, not health: its bar is grey, never the vitality gradient. */
+.nerve-hp .hp::before { background: color-mix(in srgb, var(--text) 14%, var(--sunken)); }
+.nerve-hp .hp::after { background: color-mix(in srgb, var(--text) 50%, var(--sunken)); }
+
+/* Nerve is ink growing denser on the report’s paper. */
+.nerve-status { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-3); }
+.nerve-reading { display: inline-flex; align-items: center; gap: var(--space-2); vertical-align: middle; }
+.nerve-bar { flex: none; width: calc(var(--space-5) * 5); height: var(--space-4); overflow: visible; }
+.nerve-rail { fill: var(--sunken); stroke: var(--line-strong); stroke-width: .6; }
+.nerve-segment[data-level="1"] { fill: color-mix(in srgb, var(--text) 18%, var(--sunken)); }
+.nerve-segment[data-level="2"] { fill: color-mix(in srgb, var(--text) 35%, var(--sunken)); }
+.nerve-segment[data-level="3"] { fill: color-mix(in srgb, var(--text) 50%, var(--sunken)); }
+.nerve-segment[data-level="4"] { fill: color-mix(in srgb, var(--text) 70%, var(--sunken)); }
+.nerve-segment[data-level="5"] { fill: var(--text); }
+.nerve-divisions { fill: none; stroke: var(--surface); stroke-width: 1; }
+.nerve-number { color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); font-variant-numeric: tabular-nums; }
+.nerve-marks small { white-space: nowrap; }
+.nerve-spark { display: block; width: 9rem; height: auto; }
+
+.stress-bar { width: 100px; height: 12px; vertical-align: middle; }
+.gauge-chip[data-tone="bad"] { border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); background: color-mix(in srgb, var(--bad) 14%, var(--surface)); color: color-mix(in srgb, var(--bad) 70%, var(--text)); }
+.gauge-chip[data-tone="good"] { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); background: color-mix(in srgb, var(--good) 14%, var(--surface)); color: color-mix(in srgb, var(--good) 70%, var(--text)); }
+.gauge-chip[data-tone="neutral"] { border-color: var(--line-strong); }
+.gauge-group { display: inline-block; margin: var(--space-1) var(--space-2) 0 0; vertical-align: top; }
+.gauge-actors { margin-right: var(--space-1); color: var(--text-muted); font: var(--text-xs) / 1.5 var(--font-serif); }
+.gauge-group .gauge-chip { margin-top: 0; }
+.gauge-change { font-variant-numeric: tabular-nums; }
+.gauge-change[data-emphasis="high"] { font-weight: 700; }
+.gauge-change[data-emphasis="extreme"] { font-weight: 800; text-shadow: 0 0 .7em color-mix(in srgb, currentColor 65%, transparent); }
+.fight-telling li[data-tide-turn="true"] { margin-block: 1.2em; }
