@@ -20,6 +20,7 @@ pub mod foundation;
 pub mod info;
 pub mod info_coverage;
 pub mod info_fields;
+pub mod release;
 pub mod synthetic_counter;
 
 /// The class an adapter reports for a panic whose message names none of the
@@ -134,7 +135,7 @@ pub static PURE: &[&dyn PureOp] = &[
 ];
 
 /// Every stateful domain the wire knows, in one table.
-pub static DOMAINS: &[&dyn ErasedDriver] = &[&synthetic_counter::CLEAN];
+pub static DOMAINS: &[&dyn ErasedDriver] = &[&synthetic_counter::CLEAN, &release::DOMAIN];
 
 pub fn find_domain(name: &str) -> Option<&'static dyn ErasedDriver> {
     DOMAINS.iter().copied().find(|d| d.name() == name)

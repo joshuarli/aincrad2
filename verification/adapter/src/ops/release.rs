@@ -1,0 +1,763 @@
+//! The `release` domain over production: `a2_release::inspect` on a release directory.
+//!
+//! `init` names a directory by a path under the evidence root (never inline bytes), calls
+//! the production loader and projects what production decoded. Refusals carry the loader's
+//! failure class as a token. `execute`, `archive`, `drift` and `relocate` exercise
+//! `into_execution`, `write_to` and the retained bytes. The Lean oracle reads the same
+//! directory with its own reader; neither side sees the other's answer.
+//!
+//! A state received over the wire (`load`) is only a projection: it is validated and
+//! stepped by the adapter's own rules over the projection, because production cannot
+//! rebuild a release from a projection.
+
+use std::path::{Path, PathBuf};
+
+use a2_release::{Digest, EngineDescriptor, InspectedRelease, PayloadRole, ReleaseError, inspect};
+
+use crate::driver::{Driver, FieldCoverage, FieldStatus, Random, StartError, Stepped};
+use crate::wire::{ErrorCode, Json, ResultClass, keys_exact};
+
+pub struct ReleaseDomain;
+
+pub static DOMAIN: ReleaseDomain = ReleaseDomain;
+
+const PARAMS_SCHEMA: &str = "release.params/1";
+const STATE_SCHEMA: &str = "release/1";
+
+/// Facts the verdict of the reader does not cover; the same list on both sides.
+const UNMODELED: [&str; 4] =
+    ["calibration.identity-bytes", "calibration.players-floors", "packs.body", "profile.controls"];
+
+pub struct Held {
+    /// The directory the release was read from, as it was named at `init`.
+    root: PathBuf,
+    release: InspectedRelease,
+}
+
+pub enum State {
+    Held(Box<Held>),
+    Projected(Json),
+}
+
+/// The directory of evidence under which releases live.
+pub fn evidence_root() -> PathBuf {
+    PathBuf::from(std::env::var("A2_EVIDENCE_ROOT").unwrap_or_else(|_| ".work/evidence".to_string()))
+}
+
+fn role_token(r: PayloadRole) -> &'static str {
+    match r {
+        PayloadRole::BuildInputs => "build-inputs",
+        PayloadRole::EffectiveCalibration => "effective-calibration",
+        PayloadRole::World => "world",
+        PayloadRole::Battle => "battle",
+        PayloadRole::Narration => "narration",
+        PayloadRole::Story => "story",
+        PayloadRole::Codex => "codex",
+        PayloadRole::Telling => "telling",
+    }
+}
+
+fn payload_token(name: &str) -> String {
+    match name {
+        "release.json" => "manifest".to_string(),
+        "build-inputs.json" => "build-inputs".to_string(),
+        "effective-calibration.json" => "effective-calibration".to_string(),
+        other => other.replace('.', "-"),
+    }
+}
+
+/// The reason token of an `InvalidManifest` message: which of the loader's checks refused.
+fn manifest_reason(message: &str) -> &'static str {
+    const TABLE: [(&str, &str); 24] = [
+        ("unsupported engine or time contract", "engine-contract"),
+        ("causal features must be sorted, unique and nonempty", "causal-features"),
+        ("payload entries are not in canonical role order", "entry-order"),
+        ("missing release.json", "release-json-missing"),
+        ("recipe digest differs from manifest origin", "recipe-digest"),
+        ("recipe engine/calibration identity disagrees with the release", "recipe-identity"),
+        ("effective report disagrees with its authoritative packs", "report-packs"),
+        ("declared population/floor selection disagrees with its authoritative packs", "selection"),
+        ("calibration description is empty", "description-empty"),
+        ("invalid complete calibration profile envelope", "profile-envelope"),
+        ("complete calibration profile disagrees with its identities", "profile-identities"),
+        ("calibration identity is not canonical hex", "identity-not-hex"),
+        ("calibration identity digest mismatch", "identity-digest"),
+        ("effective floors must be sorted and unique", "floors-order"),
+        ("logical source paths must be sorted and unique", "source-order"),
+        ("overlay logical name is empty", "overlay-name"),
+        ("explicit population/floors must be positive", "selection-zero"),
+        ("baseline overlay logical name is empty", "baseline-overlay-name"),
+        ("development numeric value must fit signed i64", "variant-number-range"),
+        ("development numeric value must be canonical signed decimal", "variant-number-canonical"),
+        ("development numeric selector must be bounded and nonempty", "variant-selector-bounds"),
+        ("development numeric selector must end in an argument or property slot", "variant-selector-slot"),
+        ("development numeric selector has no canonical argument or property slot", "variant-selector-form"),
+        ("canonical release JSON requires exact safe integers", "canonical-integers"),
+    ];
+    if let Some((_, reason)) = TABLE.iter().find(|(m, _)| *m == message) {
+        return reason;
+    }
+    if message.ends_with("length is not canonical decimal") {
+        "length-not-canonical"
+    } else if message.ends_with("length exceeds u64") {
+        "length-exceeds-u64"
+    } else if message.starts_with("duplicate disabled subsystem") {
+        "variant-duplicate-subsystem"
+    } else {
+        "other"
+    }
+}
+
+/// The wire class of a production refusal. The variant name in kebab case, the role when
+/// the variant carries one, the reason for an invalid manifest.
+pub fn class_of(e: &ReleaseError) -> String {
+    use ReleaseError as E;
+    match e {
+        E::UnsupportedReleaseFormat { .. } => "unsupported-release-format".to_string(),
+        E::UnsupportedDevelopmentVariantFormat { .. } => {
+            "unsupported-development-variant-format".to_string()
+        }
+        E::InvalidManifest { message } => format!("invalid-manifest-{}", manifest_reason(message)),
+        E::InvalidJson { payload, .. } => format!("invalid-json-{}", payload_token(payload)),
+        E::DuplicateField { payload, .. } => format!("duplicate-field-{}", payload_token(payload)),
+        E::DuplicateRole { .. } => "duplicate-role".to_string(),
+        E::MissingPayload { role } => format!("missing-payload-{}", role_token(*role)),
+        E::UnsafePath { .. } => "unsafe-path".to_string(),
+        E::UnexpectedPayload { .. } => "unexpected-payload".to_string(),
+        E::InputLimitExceeded { role: None, .. } => "input-limit-exceeded".to_string(),
+        E::InputLimitExceeded { role: Some(r), .. } => {
+            format!("input-limit-exceeded-{}", role_token(*r))
+        }
+        E::LengthMismatch { role, .. } => format!("length-mismatch-{}", role_token(*role)),
+        E::DigestMismatch { role, .. } => format!("digest-mismatch-{}", role_token(*role)),
+        E::ReleaseIdentityMismatch { .. } => "release-identity-mismatch".to_string(),
+        E::UnsupportedPackFormat { role, .. } => {
+            format!("unsupported-pack-format-{}", role_token(*role))
+        }
+        E::PackDecode { role, .. } => format!("pack-decode-{}", role_token(*role)),
+        E::TrailingPackData { role, .. } => format!("trailing-pack-data-{}", role_token(*role)),
+        E::DecodeLimitExceeded { role, .. } => format!("decode-limit-exceeded-{}", role_token(*role)),
+        E::PackLinkMismatch { message } => {
+            let role = ["battle-text.pack", "story.pack", "codex.pack", "telling.pack"]
+                .iter()
+                .zip(["narration", "story", "codex", "telling"])
+                .find(|(file, _)| message.starts_with(*file))
+                .map_or("other", |(_, role)| role);
+            format!("pack-link-mismatch-{role}")
+        }
+        E::InvalidRuntimeContent { role: Some(r), .. } => {
+            format!("invalid-runtime-content-{}", role_token(*r))
+        }
+        E::InvalidRuntimeContent { role: None, .. } => "invalid-runtime-content".to_string(),
+        E::EngineMismatch { .. } => "engine-mismatch".to_string(),
+        E::Io { .. } => "io".to_string(),
+    }
+}
+
+/// Production's answer to a directory: the verdict class, or the inspected release.
+pub fn inspect_directory(root: &Path) -> Result<InspectedRelease, String> {
+    inspect(root).map_err(|e| class_of(&e))
+}
+
+// ---- projection ------------------------------------------------------------------------
+
+fn num(n: impl ToString) -> Json {
+    Json::Num(n.to_string())
+}
+
+fn text(s: impl Into<String>) -> Json {
+    Json::Str(s.into())
+}
+
+fn sorted(mut members: Vec<(&str, Json)>) -> Json {
+    members.sort_by(|a, b| a.0.as_bytes().cmp(b.0.as_bytes()));
+    Json::Obj(members.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
+}
+
+fn opt(v: Option<Json>) -> Json {
+    v.unwrap_or(Json::Null)
+}
+
+fn hex32(bytes: [u8; 32]) -> String {
+    Digest::from(bytes).hex()
+}
+
+fn blake3_of(bytes: &[u8]) -> String {
+    Digest::of(bytes).hex()
+}
+
+fn header_len(role: PayloadRole) -> usize {
+    match role {
+        PayloadRole::Story | PayloadRole::Codex | PayloadRole::Telling => 40,
+        _ => 8,
+    }
+}
+
+fn pack_projection(rel: &InspectedRelease, role: PayloadRole) -> Json {
+    let bytes = rel.payload_bytes(role);
+    let packs = rel.packs();
+    let magic = String::from_utf8_lossy(&bytes[..4]).into_owned();
+    let format = u32::from_le_bytes(bytes[4..8].try_into().expect("accepted packs have a header"));
+    let (header_fingerprint, lead, extra): (Option<String>, (&str, usize), Vec<(&str, Json)>) =
+        match role {
+            PayloadRole::World => {
+                let c = packs.content();
+                let extra = if c.retired.is_empty() {
+                    vec![
+                        ("meta_format", num(c.meta.format)),
+                        ("meta_name_blake3", text(blake3_of(c.meta.name.as_bytes()))),
+                        ("meta_name_bytes", num(c.meta.name.len())),
+                        ("meta_source_count", num(c.meta.sources.len())),
+                    ]
+                } else {
+                    Vec::new()
+                };
+                (None, ("retired", c.retired.len()), extra)
+            }
+            PayloadRole::Battle => (None, ("work", packs.battle().work.len()), Vec::new()),
+            PayloadRole::Narration => {
+                let n = packs.narration();
+                (
+                    None,
+                    ("sources", n.sources.len()),
+                    vec![
+                        ("battle_fingerprint", text(hex32(n.battle))),
+                        ("name_bytes", num(n.name.len())),
+                    ],
+                )
+            }
+            PayloadRole::Story => {
+                let s = packs.story();
+                (Some(hex32(s.world_fingerprint)), ("domains", s.definition.domains.len()), Vec::new())
+            }
+            PayloadRole::Codex => {
+                let c = packs.codex();
+                (Some(hex32(c.world_fingerprint)), ("items", c.lore.items.len()), Vec::new())
+            }
+            PayloadRole::Telling => {
+                let t = packs.telling();
+                (Some(hex32(t.world_fingerprint)), ("templates", t.words.templates.len()), Vec::new())
+            }
+            PayloadRole::BuildInputs | PayloadRole::EffectiveCalibration => {
+                unreachable!("not a pack role")
+            }
+        };
+    sorted(vec![
+        ("body_bytes", num(bytes.len() - header_len(role))),
+        ("extra", sorted(extra)),
+        ("format", num(format)),
+        ("header_fingerprint", opt(header_fingerprint.map(text))),
+        ("lead", sorted(vec![("count", num(lead.1)), ("field", text(lead.0))])),
+        ("magic", text(magic)),
+        ("role", text(role_token(role))),
+    ])
+}
+
+fn project_held(h: &Held) -> Json {
+    let rel = &h.release;
+    let m = rel.manifest();
+    let bi = rel.build_inputs();
+    let ec = rel.effective_calibration();
+    let recipe = bi.identity().expect("an inspected release has a valid recipe");
+    let pack_roles = [
+        PayloadRole::World,
+        PayloadRole::Battle,
+        PayloadRole::Narration,
+        PayloadRole::Story,
+        PayloadRole::Codex,
+        PayloadRole::Telling,
+    ];
+    sorted(vec![
+        (
+            "build_inputs",
+            sorted(vec![
+                ("calibration_digest", text(bi.calibration_digest.hex())),
+                ("development_variant", Json::Bool(bi.development_variant.is_some())),
+                ("floors", opt(bi.floors.map(num))),
+                ("format", num(bi.format)),
+                ("overlay_count", num(bi.overlays.len())),
+                (
+                    "overlay_source_count",
+                    num(bi.overlays.iter().map(|g| g.sources.len()).sum::<usize>()),
+                ),
+                ("players", opt(bi.players.map(num))),
+                (
+                    "producer",
+                    sorted(vec![
+                        ("dirty", Json::Bool(bi.producer.dirty)),
+                        ("producer_source_id", text(bi.producer.producer_source_id.hex())),
+                        ("semantics_source_id", text(bi.producer.semantics_source_id.hex())),
+                        (
+                            "source_commit_blake3",
+                            opt(bi.producer.source_commit.as_ref().map(|s| text(blake3_of(s.as_bytes())))),
+                        ),
+                        ("toolchain_blake3", text(blake3_of(bi.producer.toolchain.as_bytes()))),
+                    ]),
+                ),
+                ("recipe_digest", text(recipe.hex())),
+                ("source_count", num(bi.sources.len())),
+            ]),
+        ),
+        (
+            "calibration",
+            sorted(vec![
+                ("battle_fingerprint", text(ec.battle_fingerprint.hex())),
+                ("calibration_digest", text(ec.calibration_digest.hex())),
+                ("description_bytes", num(ec.calibration_description.len())),
+                ("floors", Json::Arr(ec.floors.iter().map(|f| num(*f)).collect())),
+                ("format", num(ec.format)),
+                ("identity_bytes", num(ec.calibration_identity_hex.len() / 2)),
+                ("players", num(ec.players)),
+                ("profile_digest", text(ec.profile_digest.hex())),
+                ("profile_format", num(ec.profile.format)),
+                ("profile_parent_digest", opt(ec.profile.parent_digest.clone().map(text))),
+                ("world_fingerprint", text(ec.world_fingerprint.hex())),
+            ]),
+        ),
+        (
+            "manifest",
+            sorted(vec![
+                ("digest", text(rel.manifest_digest().hex())),
+                (
+                    "engine",
+                    sorted(vec![
+                        ("contract", num(m.core.engine_requirement.engine_contract_version)),
+                        (
+                            "required_causal_features",
+                            Json::Arr(
+                                m.core
+                                    .engine_requirement
+                                    .required_causal_features
+                                    .iter()
+                                    .map(|f| text(blake3_of(f.as_bytes())))
+                                    .collect(),
+                            ),
+                        ),
+                        ("semantics_source_id", text(m.core.engine_requirement.semantics_source_id.hex())),
+                    ]),
+                ),
+                (
+                    "entries",
+                    Json::Arr(
+                        m.core
+                            .entries
+                            .iter()
+                            .map(|e| {
+                                sorted(vec![
+                                    ("blake3", text(e.blake3.hex())),
+                                    ("format_version", num(e.format_version)),
+                                    ("length", text(e.length_decimal.clone())),
+                                    ("path", text(e.path.clone())),
+                                    ("role", text(role_token(e.role))),
+                                ])
+                            })
+                            .collect(),
+                    ),
+                ),
+                ("origin_class", text("authored")),
+                ("recipe_digest", text(m.core.origin.recipe_digest.hex())),
+                ("release_format", num(m.release_format)),
+                ("release_id", text(m.release_id.hex())),
+            ]),
+        ),
+        ("packs", Json::Arr(pack_roles.iter().map(|r| pack_projection(rel, *r)).collect())),
+        ("schema", text(STATE_SCHEMA)),
+        ("unmodeled", Json::Arr(UNMODELED.iter().map(|s| text(*s)).collect())),
+    ])
+}
+
+// ---- validity --------------------------------------------------------------------------
+
+fn field<'a>(j: &'a Json, key: &str) -> Option<&'a Json> {
+    match j {
+        Json::Obj(ms) => ms.iter().find(|(k, _)| k == key).map(|(_, v)| v),
+        _ => None,
+    }
+}
+
+fn path<'a>(j: &'a Json, keys: &[&str]) -> Option<&'a Json> {
+    keys.iter().try_fold(j, |acc, k| field(acc, k))
+}
+
+fn as_str(j: Option<&Json>) -> Option<&str> {
+    match j {
+        Some(Json::Str(s)) => Some(s),
+        _ => None,
+    }
+}
+
+fn as_num(j: Option<&Json>) -> Option<u64> {
+    match j {
+        Some(Json::Num(d)) => d.parse().ok(),
+        _ => None,
+    }
+}
+
+fn magic_of(role: PayloadRole) -> &'static str {
+    match role {
+        PayloadRole::World => "A2PK",
+        PayloadRole::Battle => "A2BP",
+        PayloadRole::Narration => "A2BN",
+        PayloadRole::Story => "A2ST",
+        PayloadRole::Codex => "A2CX",
+        PayloadRole::Telling => "A2TL",
+        _ => "",
+    }
+}
+
+const MAX_TOTAL: u64 = 128 * 1024 * 1024;
+
+fn role_limit(role: PayloadRole) -> u64 {
+    match role {
+        PayloadRole::BuildInputs | PayloadRole::EffectiveCalibration => 8 * 1024 * 1024,
+        _ => 32 * 1024 * 1024,
+    }
+}
+
+/// The projection rules, applied to a projection the adapter was handed. These are the
+/// adapter's own implementation of the rules production establishes while loading.
+fn projected_violation(s: &Json) -> Option<&'static str> {
+    let entries = match path(s, &["manifest", "entries"]) {
+        Some(Json::Arr(e)) => e,
+        _ => return Some("entries-roster"),
+    };
+    let roles: Vec<Option<&str>> = entries.iter().map(|e| as_str(field(e, "role"))).collect();
+    if roles != PayloadRole::ALL.iter().map(|r| Some(role_token(*r))).collect::<Vec<_>>() {
+        return Some("entries-roster");
+    }
+    let mut total = 0u64;
+    for (e, role) in entries.iter().zip(PayloadRole::ALL) {
+        if as_str(field(e, "path")) != Some(role.filename()) {
+            return Some("entries-roster");
+        }
+        if as_num(field(e, "format_version")) != Some(u64::from(role.format_version())) {
+            return Some("entries-roster");
+        }
+        let Some(l) = as_str(field(e, "length")) else { return Some("entries-lengths") };
+        if l.is_empty() || !l.bytes().all(|b| b.is_ascii_digit()) || (l.len() > 1 && l.starts_with('0')) {
+            return Some("entries-lengths");
+        }
+        let Ok(n) = l.parse::<u64>() else { return Some("entries-lengths") };
+        if n > role_limit(role) {
+            return Some("entries-lengths");
+        }
+        total += n;
+    }
+    if total > MAX_TOTAL {
+        return Some("entries-lengths");
+    }
+    let entry = |r: PayloadRole| entries.iter().find(|e| as_str(field(e, "role")) == Some(role_token(r)));
+    let digest_of = |r: PayloadRole| entry(r).and_then(|e| as_str(field(e, "blake3")));
+    let len_of = |r: PayloadRole| {
+        entry(r).and_then(|e| as_str(field(e, "length"))).and_then(|l| l.parse::<u64>().ok())
+    };
+    let Some(Json::Arr(packs)) = field(s, "packs") else { return Some("frame-formats") };
+    for p in packs {
+        let Some(role) = as_str(field(p, "role")).and_then(|t| PayloadRole::ALL.into_iter().find(|r| role_token(*r) == t))
+        else {
+            return Some("frame-formats");
+        };
+        if as_num(field(p, "format")) != Some(u64::from(role.format_version())) {
+            return Some("frame-formats");
+        }
+        if as_str(field(p, "magic")) != Some(magic_of(role)) {
+            return Some("frame-formats");
+        }
+        match as_num(field(p, "body_bytes")) {
+            Some(b) if len_of(role) == Some(b + header_len(role) as u64) => {}
+            _ => return Some("frame-formats"),
+        }
+        if header_len(role) == 40 && as_str(field(p, "header_fingerprint")) != digest_of(PayloadRole::World) {
+            return Some("links");
+        }
+        if role == PayloadRole::Narration
+            && as_str(path(p, &["extra", "battle_fingerprint"])) != digest_of(PayloadRole::Battle)
+        {
+            return Some("links");
+        }
+    }
+    if as_str(path(s, &["calibration", "world_fingerprint"])) != digest_of(PayloadRole::World)
+        || as_str(path(s, &["calibration", "battle_fingerprint"])) != digest_of(PayloadRole::Battle)
+    {
+        return Some("links");
+    }
+    if as_str(path(s, &["calibration", "calibration_digest"]))
+        != as_str(path(s, &["build_inputs", "calibration_digest"]))
+        || as_str(path(s, &["manifest", "engine", "semantics_source_id"]))
+            != as_str(path(s, &["build_inputs", "producer", "semantics_source_id"]))
+        || as_str(path(s, &["manifest", "recipe_digest"])) != as_str(path(s, &["build_inputs", "recipe_digest"]))
+    {
+        return Some("identity");
+    }
+    None
+}
+
+/// The rules, checked against what production holds.
+fn held_violation(h: &Held) -> Option<&'static str> {
+    let rel = &h.release;
+    let m = rel.manifest();
+    if m.core.validate().is_err() {
+        return Some("entries-roster");
+    }
+    let packs = rel.packs();
+    let world = Digest::from(packs.content().fingerprint());
+    let battle = Digest::from(packs.battle().fingerprint());
+    for e in &m.core.entries {
+        let bytes = rel.payload_bytes(e.role);
+        if e.role == PayloadRole::BuildInputs || e.role == PayloadRole::EffectiveCalibration {
+            continue;
+        }
+        let format = u32::from_le_bytes(bytes[4..8].try_into().expect("accepted packs have a header"));
+        if &bytes[..4] != magic_of(e.role).as_bytes()
+            || format != e.role.format_version()
+            || e.length().ok() != Some(bytes.len() as u64)
+        {
+            return Some("frame-formats");
+        }
+    }
+    let ec = rel.effective_calibration();
+    let linked = Digest::from(packs.narration().battle) == battle
+        && [packs.story().world_fingerprint, packs.codex().world_fingerprint, packs.telling().world_fingerprint]
+            .into_iter()
+            .all(|f| Digest::from(f) == world)
+        && ec.world_fingerprint == world
+        && ec.battle_fingerprint == battle;
+    if !linked {
+        return Some("links");
+    }
+    let bi = rel.build_inputs();
+    if ec.calibration_digest != bi.calibration_digest
+        || m.core.engine_requirement.semantics_source_id != bi.producer.semantics_source_id
+        || bi.identity().ok() != Some(m.core.origin.recipe_digest)
+        || m.validate().is_err()
+    {
+        return Some("identity");
+    }
+    None
+}
+
+// ---- stepping --------------------------------------------------------------------------
+
+fn host_descriptor(args: &Json) -> Result<(u64, Vec<String>, String, String), ErrorCode> {
+    let Json::Obj(top) = args else { return Err(ErrorCode::WrongType) };
+    keys_exact(top, &["host"])?;
+    let Json::Obj(h) = &top[0].1 else { return Err(ErrorCode::WrongType) };
+    keys_exact(
+        h,
+        &["engine_contract_version", "required_causal_features", "semantics_source_id", "supported_time_contract"],
+    )?;
+    let (Json::Str(c), Json::Arr(fs), Json::Str(sem), Json::Str(t)) = (&h[0].1, &h[1].1, &h[2].1, &h[3].1)
+    else {
+        return Err(ErrorCode::WrongType);
+    };
+    if !(c == "0" || (!c.is_empty() && c.bytes().all(|b| b.is_ascii_digit()) && !c.starts_with('0'))) {
+        return Err(ErrorCode::MalformedNumber);
+    }
+    let contract: u64 = c.parse().map_err(|_| ErrorCode::OutOfRange)?;
+    let features = fs
+        .iter()
+        .map(|f| match f {
+            Json::Str(s) => Ok(s.clone()),
+            _ => Err(ErrorCode::WrongType),
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    Ok((contract, features, sem.clone(), t.clone()))
+}
+
+fn archive_body(h: &Held) -> Result<Json, String> {
+    static COUNTER: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
+    let n = COUNTER.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    let base = evidence_root().join("archive");
+    std::fs::create_dir_all(&base).map_err(|e| e.to_string())?;
+    let dir = base.join(format!("{}-{n}", std::process::id()));
+    h.release.write_to(&dir).map_err(|e| class_of(&e))?;
+    let digest_of = |name: &str| -> Result<String, String> {
+        std::fs::read(dir.join(name)).map(|b| blake3_of(&b)).map_err(|e| e.to_string())
+    };
+    let payloads: Result<Vec<Json>, String> = PayloadRole::ALL
+        .iter()
+        .map(|r| {
+            Ok(sorted(vec![("blake3", text(digest_of(r.filename())?)), ("role", text(role_token(*r)))]))
+        })
+        .collect();
+    let manifest = digest_of("release.json");
+    // The copy is scratch evidence: removed whatever happened.
+    let _ = std::fs::remove_dir_all(&dir);
+    Ok(sorted(vec![("manifest_digest", text(manifest?)), ("payloads", Json::Arr(payloads?))]))
+}
+
+fn valid_reference(s: &str) -> bool {
+    !s.is_empty()
+        && s.len() <= 200
+        && s.bytes().all(|b| b.is_ascii_alphanumeric() || matches!(b, b'.' | b'_' | b'-' | b'/'))
+        && !s.starts_with('/')
+        && s.split('/').all(|c| !c.is_empty() && c != "." && c != "..")
+}
+
+impl ReleaseDomain {
+    fn project(&self, st: &State) -> Json {
+        match st {
+            State::Held(h) => project_held(h),
+            State::Projected(j) => j.clone(),
+        }
+    }
+}
+
+impl Driver for ReleaseDomain {
+    type State = State;
+
+    fn name(&self) -> &'static str {
+        "release"
+    }
+
+    fn fields(&self) -> Vec<FieldCoverage> {
+        // Exhaustive destructuring keeps this list in step with the struct.
+        fn _exhaustive(h: &Held) {
+            let Held { root: _, release: _ } = h;
+        }
+        vec![
+            FieldCoverage {
+                field: "release",
+                status: FieldStatus::Projected("manifest"),
+            },
+            FieldCoverage {
+                field: "root",
+                status: FieldStatus::Omitted("where the directory lives is the request's, not the release's"),
+            },
+        ]
+    }
+
+    fn init(&self, params: &Json) -> Result<State, StartError> {
+        let Json::Obj(ms) = params else { return Err(StartError::Malformed(ErrorCode::WrongType)) };
+        match ms.iter().find(|(k, _)| k == "schema") {
+            Some((_, Json::Str(s))) => {
+                if s != PARAMS_SCHEMA {
+                    return Err(StartError::Unsupported("schema-version".to_string()));
+                }
+            }
+            _ => return Err(StartError::Malformed(ErrorCode::WrongType)),
+        }
+        keys_exact(ms, &["release", "schema"]).map_err(StartError::Malformed)?;
+        let Json::Str(reference) = &ms[0].1 else {
+            return Err(StartError::Malformed(ErrorCode::WrongType));
+        };
+        if !valid_reference(reference) {
+            return Err(StartError::Malformed(ErrorCode::OutOfRange));
+        }
+        let root = evidence_root().join(reference);
+        match inspect_directory(&root) {
+            Ok(release) => Ok(State::Held(Box::new(Held { root, release }))),
+            Err(class) => Err(StartError::Refused(class)),
+        }
+    }
+
+    fn load(&self, projection: &Json) -> Result<State, StartError> {
+        match as_str(field(projection, "schema")) {
+            Some(STATE_SCHEMA) => Ok(State::Projected(projection.clone())),
+            Some(_) => Err(StartError::Unsupported("schema-version".to_string())),
+            None => Err(StartError::Malformed(ErrorCode::WrongType)),
+        }
+    }
+
+    fn project(&self, state: &State) -> Json {
+        ReleaseDomain::project(self, state)
+    }
+
+    fn validity(&self, state: &State) -> Result<(), String> {
+        let v = match state {
+            State::Held(h) => held_violation(h),
+            State::Projected(j) => projected_violation(j),
+        };
+        v.map_or(Ok(()), |rule| Err(rule.to_string()))
+    }
+
+    fn step(&self, state: &mut State, input: &Json, _random: &mut Random) -> Result<Stepped, ErrorCode> {
+        let Json::Obj(top) = input else { return Err(ErrorCode::WrongType) };
+        let [(name, args)] = top.as_slice() else { return Err(ErrorCode::WrongType) };
+        let done = |result: ResultClass| Stepped { input: input.clone(), result, events: Vec::new() };
+        let ok = || ResultClass::Applied(Json::Obj(Vec::new()));
+        match name.as_str() {
+            "execute" => {
+                let (contract, features, sem, time) = host_descriptor(args)?;
+                let same = match state {
+                    State::Held(h) => {
+                        // Production decides: the descriptor the host presents against the
+                        // manifest's requirement, through `into_execution`.
+                        let host = match (u32::try_from(contract), Digest::parse(&sem)) {
+                            (Ok(c), Ok(d)) => Some(EngineDescriptor {
+                                engine_contract_version: c,
+                                semantics_source_id: d,
+                                required_causal_features: features.clone(),
+                                supported_time_contract: time.clone(),
+                            }),
+                            _ => None,
+                        };
+                        host.is_some_and(|host| h.release.clone().into_execution(&host).is_ok())
+                    }
+                    State::Projected(j) => {
+                        let engine = field(j, "manifest").and_then(|m| field(m, "engine"));
+                        let hashed: Vec<Json> = features.iter().map(|f| text(blake3_of(f.as_bytes()))).collect();
+                        as_num(engine.and_then(|e| field(e, "contract"))) == Some(contract)
+                            && as_str(engine.and_then(|e| field(e, "semantics_source_id"))) == Some(sem.as_str())
+                            && engine.and_then(|e| field(e, "required_causal_features")) == Some(&Json::Arr(hashed))
+                            && time == "checked-u32-minutes-subminute-millis-v2"
+                    }
+                };
+                Ok(done(if same { ok() } else { ResultClass::Refused("engine-mismatch".to_string()) }))
+            }
+            "archive" => {
+                let Json::Obj(a) = args else { return Err(ErrorCode::WrongType) };
+                keys_exact(a, &[])?;
+                let body = match state {
+                    State::Held(h) => archive_body(h).map_err(|_| ErrorCode::OutOfRange)?,
+                    State::Projected(j) => {
+                        let payloads = match path(j, &["manifest", "entries"]) {
+                            Some(Json::Arr(es)) => es
+                                .iter()
+                                .map(|e| {
+                                    sorted(vec![
+                                        ("blake3", field(e, "blake3").cloned().unwrap_or(Json::Null)),
+                                        ("role", field(e, "role").cloned().unwrap_or(Json::Null)),
+                                    ])
+                                })
+                                .collect(),
+                            _ => return Err(ErrorCode::WrongType),
+                        };
+                        let digest = path(j, &["manifest", "digest"]).cloned().ok_or(ErrorCode::WrongType)?;
+                        sorted(vec![("manifest_digest", digest), ("payloads", Json::Arr(payloads))])
+                    }
+                };
+                Ok(done(ResultClass::Applied(body)))
+            }
+            "drift" => {
+                let Json::Obj(a) = args else { return Err(ErrorCode::WrongType) };
+                keys_exact(a, &["role"])?;
+                let Json::Str(r) = &a[0].1 else { return Err(ErrorCode::WrongType) };
+                let role = PayloadRole::ALL
+                    .into_iter()
+                    .find(|x| role_token(*x) == r)
+                    .ok_or(ErrorCode::WrongType)?;
+                if let State::Held(h) = state {
+                    use std::io::Write;
+                    let mut f = std::fs::OpenOptions::new()
+                        .append(true)
+                        .open(h.root.join(role.filename()))
+                        .map_err(|_| ErrorCode::OutOfRange)?;
+                    f.write_all(&[0]).map_err(|_| ErrorCode::OutOfRange)?;
+                }
+                Ok(done(ok()))
+            }
+            "relocate" => {
+                let Json::Obj(a) = args else { return Err(ErrorCode::WrongType) };
+                keys_exact(a, &[])?;
+                if let State::Held(h) = state {
+                    let moved = h.root.with_extension("moved");
+                    let _ = std::fs::remove_dir_all(&moved);
+                    std::fs::rename(&h.root, &moved).map_err(|_| ErrorCode::OutOfRange)?;
+                }
+                Ok(done(ok()))
+            }
+            _ => Err(ErrorCode::UnknownOp),
+        }
+    }
+}
