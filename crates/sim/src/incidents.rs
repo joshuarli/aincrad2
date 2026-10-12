@@ -672,12 +672,16 @@ mod tests {
         let content=content(24,None);let mut world=world_of(&content);
         let town=world.players[0].body.location;
         world.record(Receipt::Treated {medic:PlayerId(0),patient:Some(PlayerId(1)),wounds_treated:1},town);
-        world.run_until(SimTime(2*1440));
+        world.run_until(SimTime(5*1440));
         assert!(world.players.iter().any(|person|!person.incidents.is_empty()),"incidents are held when the run is saved");
+        // Some of them came by word, each with the record of its learning beside it.
+        let heard:Vec<_>=world.players.iter().flat_map(|person|person.incidents.with_events()).filter(|(held,_)|matches!(held.source,IncidentSource::Told {..})).collect();
+        assert!(!heard.is_empty()&&!events_of(&world,"incident-learned").is_empty(),"incidents told at the tavern are held when the run is saved");
+        assert!(heard.iter().all(|(_,learned)|learned.is_some_and(|event|world.content.chronicle_kinds[world.chronicle[event.index()].kind.index()].name=="incident-learned")));
         let mut restored=World::restore(&content,&world.battle,&world.snapshot()).unwrap();
         assert_eq!(restored.players.iter().map(|person|person.incidents.clone()).collect::<Vec<_>>(),world.players.iter().map(|person|person.incidents.clone()).collect::<Vec<_>>());
         assert_eq!(restored.hash(),world.hash());
-        for candidate in [&mut world,&mut restored] {candidate.run_until(SimTime(4*1440));}
+        for candidate in [&mut world,&mut restored] {candidate.run_until(SimTime(7*1440));}
         assert_eq!(restored.hash(),world.hash());assert_eq!(restored.snapshot(),world.snapshot());
         // A store out of order, or longer than the pack allows, is refused when read back.
         let mut broken=world.clone();let holder=broken.players.iter().position(|person|!person.incidents.is_empty()).unwrap();
