@@ -4,7 +4,7 @@ use super::*;
 
 /// What would make a part of a page open and close: the elements, the script hooks and the classes
 /// of the old collapsing widgets.
-const COLLAPSING:&[&str]=&["<details","<summary","data-toggle","data-expand","class=\"more\""];
+const COLLAPSING:&[&str]=&["<details","<summary","data-toggle","data-expand"];
 
 fn assert_shown_whole(html:&str,what:&str) {
     // A fight's move sentence is the one disclosure the report keeps: it opens the blow's calculation.
@@ -12,6 +12,9 @@ fn assert_shown_whole(html:&str,what:&str) {
     for marker in COLLAPSING {
         assert!(!html.contains(marker),"{what} carries `{marker}`: {}",html.find(marker).map(|at|&html[at.saturating_sub(120)..(at+200).min(html.len())]).unwrap_or_default());
     }
+    // "and 37 more" is the one link to what a short list leaves out: an anchor that opens an entry, never a control
+    // that opens the list in place.
+    assert_eq!(html.matches("class=\"more\"").count(),html.matches("<a class=\"more\" data-ref=\"").count(),"{what} has a `more` that is no link to an entry");
 }
 
 /// A raid's sheet, and the sheet of the fight it won with its blows and their calculations.
