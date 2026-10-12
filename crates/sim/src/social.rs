@@ -362,7 +362,8 @@ impl World {
         edge.respect=Permille::new(i32::from(edge.respect.get())+i32::from(respect_delta));edge.last_contact=self.time.day();
         if retain_memory {
             let kind=memory_kind.unwrap_or_else(||panic!("missing memory kind for relationship rule {}",rule_id.0));
-            let magnitude=trust_delta.unsigned_abs().max(affinity_delta.unsigned_abs()).max(respect_delta.unsigned_abs()) as i16;
+            // Signed: the side of the delta with the largest absolute value, trust before affinity before respect on a tie. A negative value is a sour memory.
+            let magnitude=[trust_delta,affinity_delta,respect_delta].into_iter().reduce(|strongest,delta|if delta.unsigned_abs()>strongest.unsigned_abs() {delta}else{strongest}).expect("three deltas");
             if edge.memories.len()==4 {let weakest=edge.memories.iter().enumerate().filter(|(_,memory)|memory.commitment.is_none_or(|id|!matches!(self.standing.commitments[id.index()].phase,CPhase::Open))).min_by_key(|(_,m)|(m.magnitude.unsigned_abs(),m.day,m.event)).map(|(i,_)|i);let Some(weakest)=weakest else {return;};if edge.memories[weakest].magnitude.unsigned_abs()>magnitude.unsigned_abs(){return;}edge.memories.remove(weakest);}
             edge.memories.push(Memory {kind,event,day:self.time.day(),magnitude,commitment});
             let reputation=edge.trust.get();
