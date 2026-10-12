@@ -1,0 +1,83 @@
+/* Proposed additions for the player sheet; each is a candidate for design.css.
+   Only tokens from design.css are used; every color here is one of its meaning colors, and
+   every face is the serif. */
+
+.row .detail { margin-left: var(--s2); }
+.row > .detail:last-child { margin-left: 0; }
+
+/* Sheet head: kind label and title (design.css's .head would centre an icon beside them). */
+.head { align-items: flex-end; justify-content: space-between; }
+
+/* Columns of a rich sheet. A group without a heading is set off by a rule above it, because
+   its own row labels already say what it is. */
+.cols { align-items: start; margin-top: var(--s4); }
+.col > .section:first-child { margin-top: 0; }
+.group { margin-top: var(--s4); border-top: 1px solid var(--rule); }
+.col > .group:first-child { margin-top: 0; }
+
+/* Dated row: a muted day column, then one sentence. The accent marks the single day the
+   sheet is about, and the same day is marked in the chart. */
+.row.dated { justify-content: flex-start; }
+.row.dated > :last-child { white-space: normal; }
+.row.dated .when { flex: 0 0 72px; font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
+.row.dated .when.accent { color: var(--accent); font-weight: 600; }
+
+/* Label/value row for traits and states: a muted label column, then prose. */
+.kv { display: grid; grid-template-columns: 72px 1fr; gap: var(--s2); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.kv .k { font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
+.kv .detail { font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
+
+/* Items: a label over a two-column grid of icon items (belt, pack). */
+.subhead { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); margin-top: var(--s3); display: flex; justify-content: space-between; }
+.items { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1) var(--s3); margin-top: var(--s2); }
+.items > span { white-space: nowrap; }
+.items .n { color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); margin-left: var(--s1); }
+
+/* Icon-only chips: the name is in the tooltip. */
+.chips { display: flex; flex-wrap: wrap; gap: var(--s2) 0; }
+.chips a { text-decoration: none; }
+
+/* Gauges: design.css's .meter for what fills, .scale for what is signed, stretched to the
+   column, with the label and the number above. */
+.gauges { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3) var(--s4); margin-top: var(--s3); padding-bottom: var(--s3); border-bottom: 1px solid var(--rule); }
+.g-k { display: flex; justify-content: space-between; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); margin-bottom: var(--s2); }
+.g-k b { font-weight: 600; color: var(--ink); }
+.gauge .meter, .gauge .scale { display: block; width: 100%; }
+
+/* Life chart: five lanes on one day axis. One stroke weight; each series takes the color of
+   what it measures; the accent rule is the day the sheet is about. */
+.lanes { margin-top: var(--s3); }
+.lane { display: grid; grid-template-columns: 96px 1fr; align-items: center; height: 32px; border-bottom: 1px solid var(--rule); }
+.lane .lk { display: flex; flex-direction: column; font: 400 var(--t-small) / 14px var(--serif); color: var(--muted); }
+.lane .lk b { font-weight: 600; color: var(--ink); }
+.lane svg { display: block; width: 100%; height: 24px; overflow: visible; }
+.lane path { fill: none; stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.lane .s-xp { stroke: var(--xp); } .lane .s-col { stroke: var(--col); } .lane .s-karma { stroke: var(--karma); } .lane .s-stress { stroke: var(--stress); }
+.lane .t0 { stroke: var(--tier-0); } .lane .t1 { stroke: var(--tier-1); } .lane .t2 { stroke: var(--tier-2); } .lane .t3 { stroke: var(--tier-3); } .lane .t4 { stroke: var(--tier-4); }
+.lane .zero { stroke: var(--rule); stroke-width: 1px; }
+.lane .mark { stroke: var(--accent); }
+.axis { position: relative; height: 16px; margin-left: 96px; margin-top: var(--s1); font: 400 var(--t-small) / 16px var(--serif); color: var(--muted); }
+.axis span { position: absolute; transform: translateX(-50%); }
+.axis span:first-child { transform: none; }
+.axis .accent { font-weight: 600; }
+
+/* A person row may carry one sentence under the name when it adds something. */
+.row.person { flex-wrap: wrap; }
+.row.person > .said { flex-basis: 100%; white-space: normal; font: 400 var(--t-small) / 1.45 var(--serif); color: var(--muted); }
+
+/* Ties diagram: the person at the centre, the people who mattered most around them. Names
+   are players (blue) with their tier dot; lines are blue for friendship and care, green for a
+   room chosen together, gray dashed for trade, red for faith broken; darker is closer. */
+.ego { display: block; width: 100%; height: auto; margin-top: var(--s3); }
+.ego path { fill: none; stroke-width: 1.5px; }
+.ego .warm { stroke: var(--c-player); } .ego .home { stroke: var(--c-place); } .ego .trade { stroke: var(--muted); stroke-dasharray: 4 3; } .ego .harm { stroke: var(--bad); }
+.ego .heavy { stroke-opacity: 1; } .ego .middling { stroke-opacity: .6; } .ego .light { stroke-opacity: .35; }
+.ego circle.self { fill: var(--ink); }
+.ego circle.t0 { fill: var(--tier-0); } .ego circle.t1 { fill: var(--tier-1); } .ego circle.t2 { fill: var(--tier-2); } .ego circle.t3 { fill: var(--tier-3); } .ego circle.t4 { fill: var(--tier-4); }
+.ego text { font: 400 var(--t-small) var(--serif); fill: var(--c-player); }
+.ego text.near { font-weight: 600; }
+.ego a { text-decoration: none; }
+.legend { font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); margin: var(--s2) 0 var(--s3); }
+.legend .warm { color: var(--c-player); } .legend .home { color: var(--c-place); } .legend .harm { color: var(--bad); }
+
+.onward { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); font: 400 var(--t-small) / 1.6 var(--serif); color: var(--muted); }

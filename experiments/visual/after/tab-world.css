@@ -1,0 +1,46 @@
+/* Layout and figure styles for the world front page mock. Everything here beyond layout is a
+   proposed addition to design.css, listed in tab-world.notes.md. */
+
+/* Proposed: nav.side brand line and group labels (serif, small). */
+nav.side .brand { font: 600 var(--t-body) / 1.2 var(--serif); color: var(--ink); margin-bottom: var(--s4); }
+nav.side .group { font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); margin: var(--s4) 0 var(--s2); padding-top: var(--s3); border-top: 1px solid var(--rule); }
+
+main { min-width: 0; padding-top: var(--s2); }
+
+/* Proposed for design.css: a dated row leads with a small day. */
+.row .when { flex: 0 0 48px; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.row .what { flex: 1; }
+.row .tag { align-self: center; }
+.facts > div { min-width: 120px; }
+
+/* Proposed: the lead story of a front page, and the gauge line under it. */
+.lead { margin-top: var(--s5); }
+.lead .title { margin-top: var(--s2); }
+.lead p { margin-top: var(--s2); max-width: 72ch; }
+.lead .gauge { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s4); }
+.lead .gauge .value { font: 600 var(--t-small) / 1 var(--serif); }
+
+/* Proposed: figure marks. One 1.5 px stroke for every mark; hairlines are the 1 px rule. Each mark
+   takes the colour of what it says: raids in the boss red, kept fights in the outcome green,
+   things found and made in lore green, col in amber. */
+.figure svg { display: block; width: 100%; height: auto; overflow: visible; }
+.figure + .figure { margin-top: var(--s4); }
+.figure .hair { stroke: var(--rule); stroke-width: 1; fill: none; }
+.figure .lab { font: 400 var(--t-small) / 1 var(--serif); fill: var(--ink); }
+.figure .lab.muted { fill: var(--muted); }
+.figure .call { fill: none; stroke: var(--muted); stroke-width: 1; opacity: .55; }
+.figure .muster { fill: var(--ground); stroke: var(--c-boss); stroke-width: 1.5; }
+.figure .fight { fill: var(--good); stroke: var(--ground); stroke-width: 1.5; }
+.figure .diamond { fill: var(--lore); stroke: var(--ground); stroke-width: 1.5; }
+.figure .col { fill: none; stroke: var(--col); stroke-width: 1.5; stroke-linejoin: round; }
+.figure .col-end { fill: var(--col); stroke: var(--ground); stroke-width: 1.5; }
+
+/* The col flow: what came in is green, what went out is amber, what began and what remains is ink. */
+.figure .flow text { font: 400 var(--t-small) / 1 var(--serif); fill: var(--muted); }
+.figure .flow .flow-figure { font-weight: 600; fill: var(--ink); }
+.figure .flow .flow-part { --flow: var(--col); }
+.figure .flow .flow-part[data-flow="start"], .figure .flow .flow-part[data-flow="held"] { --flow: var(--ink); }
+.figure .flow .flow-part[data-flow="source"] { --flow: var(--good); }
+.figure .flow .flow-band { fill: var(--flow); opacity: .28; stroke: none; }
+.figure .flow .flow-node { fill: var(--flow); }
+.figure .flow .flow-trunk { fill: var(--ink); opacity: .55; }

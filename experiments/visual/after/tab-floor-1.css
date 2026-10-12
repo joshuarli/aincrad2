@@ -1,0 +1,49 @@
+/* Layout and figure styles for the floor 1 mock. Everything here beyond layout is a proposed
+   addition to design.css, listed in tab-floor-1.notes.md. */
+
+/* Proposed: nav.side brand line, indented child list and group labels (serif, small). */
+nav.side .brand { font: 600 var(--t-body) / 1.2 var(--serif); color: var(--ink); margin-bottom: var(--s4); }
+nav.side .group { font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); margin: var(--s4) 0 var(--s2); padding-top: var(--s3); border-top: 1px solid var(--rule); }
+nav.side .sub { padding-left: var(--s3); }
+
+main { min-width: 0; padding-top: var(--s2); }
+
+/* Proposed for design.css: a dated row leads with a small day; a place row names the place in a
+   fixed column so its details line up. */
+.row .when { flex: 0 0 48px; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.row .what { flex: 1; }
+.row .tag { align-self: center; }
+.row .name { flex: 0 0 160px; }
+.row .name + .detail { flex: 1; text-align: left; }
+.facts > div { min-width: 120px; }
+
+/* Proposed: the floor map. A place is a disc tinted by the ground it stands on (safe ground pale,
+   field mid, labyrinth deep, the boss room red), sized by who is there; ways are muted lines; closed
+   gates are dashed in the boss red. */
+.figure a { text-decoration: none; }
+.figure a:hover { text-decoration: underline; }
+/* A list with no heading of its own: its first row takes the top rule a heading would have given. */
+.section.bare .row:first-of-type { border-top: 1px solid var(--rule); }
+.figure svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mapfig { position: relative; }
+.mapfig svg { max-width: 880px; }
+.map [data-ground="haven"], .legend [data-ground="haven"] { --tint: color-mix(in srgb, var(--c-place) 24%, var(--surface)); }
+.map [data-ground="field"], .legend [data-ground="field"] { --tint: color-mix(in srgb, var(--c-place) 58%, var(--surface)); }
+.map [data-ground="labyrinth"], .legend [data-ground="labyrinth"] { --tint: color-mix(in srgb, var(--c-place) 80%, var(--ink)); }
+.map [data-ground="boss"], .legend [data-ground="boss"] { --tint: var(--c-boss); }
+.map .map-way { stroke: color-mix(in srgb, var(--muted) 50%, var(--ground)); stroke-width: 1.5; fill: none; stroke-linecap: round; }
+.map .map-way[data-hidden] { stroke-dasharray: 1 5; }
+.map .map-gate path { stroke: color-mix(in srgb, var(--c-boss) 55%, var(--ground)); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; stroke-linecap: round; }
+.map .map-gate text { font: 400 var(--t-small) / 1 var(--serif); fill: var(--muted); }
+.map .map-place circle { fill: var(--tint); stroke: color-mix(in srgb, var(--c-place) 45%, var(--ground)); stroke-width: 1; }
+.map [data-ground="labyrinth"] circle, .map [data-ground="boss"] circle { stroke: var(--ground); stroke-width: 2; }
+.map .map-name { font: 400 var(--t-small) / 1 var(--serif); fill: var(--ink); paint-order: stroke; stroke: var(--ground); stroke-width: 3px; stroke-linejoin: round; }
+.map .map-count { font: 600 var(--t-small) / 1 var(--serif); fill: var(--ink); paint-order: stroke; stroke: var(--tint); stroke-width: 2px; }
+.map .map-place[data-ground="labyrinth"] .map-count, .map .map-place[data-ground="boss"] .map-count { fill: var(--surface); }
+.legend { display: flex; gap: var(--s3); margin-top: var(--s2); font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: var(--s2); }
+.legend i { width: 12px; height: 12px; border-radius: 50%; background: var(--tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent); }
+/* A hover target laid over a mark so its tooltip can be shown in a static mock. A mark near the
+   right edge anchors its tooltip to its right side so the card stays on the page. */
+.pin { position: absolute; display: block; border-radius: 999px; }
+.pin.right::after { left: auto; right: 0; }

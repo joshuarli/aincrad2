@@ -1,0 +1,4 @@
+/* Layout of this review board only: three narrow sheets side by side. Not a proposal for the
+   page, where each opens alone at the sheet width. Everything else is design.css. */
+.trio { max-width: 1360px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s4); align-items: start; }
+.trio .sheet { max-width: none; margin: 0; padding: var(--s4); }

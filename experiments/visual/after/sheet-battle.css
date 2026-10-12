@@ -1,0 +1,70 @@
+/* Proposed additions for the battle sheet; each is a candidate for design.css.
+   Only tokens from design.css are used; every color here is one of its meaning colors, and
+   every face is the serif. */
+
+.row .detail { margin-left: var(--s2); }
+
+/* Fighter cards: two columns of bordered boxes, name on top, gauges, a tally, then what
+   happened to them and what they carried. */
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3) var(--s5); align-items: start; margin-top: var(--s4); }
+.card { border: 1px solid var(--rule); border-radius: 4px; padding: var(--s3); }
+.card .who { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
+.card .who .name { font-weight: 600; }
+.card .detail { font: 400 var(--t-small) / 1.45 var(--serif); color: var(--muted); }
+.card .who .detail { margin-left: var(--s2); }
+.card .foe-head { display: flex; align-items: center; gap: var(--s2); }
+.card .foe-head .ic { margin-right: 0; }
+
+/* Gauges: design.css's .meter stretched between its label and its numbers. */
+.mrow { display: grid; grid-template-columns: 56px 1fr 80px; gap: var(--s2); align-items: center; margin-top: var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.mrow .mv { text-align: right; color: var(--ink); }
+.mrow .meter { display: block; width: 100%; }
+
+.tally { display: flex; gap: var(--s4); margin-top: var(--s3); }
+.tally .k { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.tally .v { font: 600 var(--t-body) / 1.4 var(--serif); margin-top: var(--s1); }
+
+/* Short lines inside a card: what they did, what was done to them. */
+.card p.line { margin-top: var(--s2); }
+.card p.line + p.line { margin-top: var(--s1); }
+.card .k { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); margin-right: var(--s2); }
+.card .gear { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin-top: var(--s2); }
+.card .gear > span { white-space: nowrap; }
+.card .gear .n { color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); margin-left: var(--s1); }
+
+/* The move-by-move log: rounds of one move per line. Each line is a sentence; a move's
+   working opens inline under its line (the one disclosure the page allows). */
+.round { margin-top: var(--s4); }
+.round > h3 { font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); padding-bottom: var(--s2); border-bottom: 1px solid var(--rule); }
+.log { list-style: none; padding: 0; }
+.log > li { border-bottom: 1px solid var(--rule); }
+.log summary, .log .beat { display: flex; gap: var(--s3); padding: var(--s2) 0; }
+.log summary { cursor: pointer; list-style: none; }
+.log summary::-webkit-details-marker { display: none; }
+.log summary::after { content: "calculation"; flex: none; margin-left: auto; padding-left: var(--s3); font: 400 var(--t-small) / 1.9 var(--serif); color: var(--muted); }
+.log details[open] > summary::after { content: "hide"; }
+.log .n { flex: 0 0 var(--s3); font: 400 var(--t-small) / 1.9 var(--serif); color: var(--muted); }
+.log .said { flex: 1; }
+.log .tide { display: block; font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); }
+.log .turn .n, .log .turn .tide { color: var(--accent); font-weight: 600; }
+
+/* What a line says, colored by what it means: damage by its size, wounds and harmful
+   statuses red, helpful statuses green, misses and grazes muted, the kill red and bold. */
+.dmg { font-weight: 600; }
+.dmg[data-emphasis="high"] { color: var(--bad); }
+.dmg[data-emphasis="extreme"] { color: var(--bad); background: var(--sunken); padding: 0 var(--s1); border-radius: 4px; }
+.wound { color: var(--bad); } .wound[data-severity="3"] { font-weight: 600; }
+.status.down { color: var(--bad); } .status.up { color: var(--good); }
+.miss, .graze, .mark { color: var(--muted); }
+.kill { color: var(--bad); font-weight: 600; }
+
+/* The working of a move, opened under its line. */
+.calc { display: grid; grid-template-columns: 120px 1fr; gap: var(--s1) var(--s3); margin: 0; padding: 0 0 var(--s3) var(--s4); font: 400 var(--t-small) / 1.5 var(--serif); }
+.calc dt { color: var(--muted); }
+.calc dd { margin: 0; }
+
+.onward { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); font: 400 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
+
+/* In running text a padded icon (design.css's .pad, made for a line's start) must not reach back
+   over the word before it: it is a little smaller and keeps its left edge. */
+.lede .ic.pad, .log .ic.pad { width: 32px; height: 32px; margin: -6px var(--s1) -6px 0; }

@@ -1,0 +1,9 @@
+/* Proposed additions for group sheets (household, band); each is a candidate for design.css.
+   Only tokens from design.css are used; every face is the serif. */
+
+.row .detail { margin-left: var(--s2); }
+.row > .detail:last-child { margin-left: 0; }
+
+/* Two lists of equal weight use design.css's .cols; their sections sit flush at the top. */
+.cols { align-items: start; margin-top: var(--s4); }
+.cols > .section { margin-top: 0; }
