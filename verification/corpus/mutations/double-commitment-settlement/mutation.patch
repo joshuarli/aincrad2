@@ -1,0 +1,25 @@
+diff --git a/crates/sim/src/guilds.rs b/crates/sim/src/guilds.rs
+index 66d25b3a..c7854e73 100644
+--- a/crates/sim/src/guilds.rs
++++ b/crates/sim/src/guilds.rs
+@@ -107,7 +107,7 @@ impl World {
+         if state.leader==Some(who) {state.leader=state.members.first().copied();}
+         if state.members.is_empty() {state.dissolved=Some(self.time);}
+         if was_leader {self.guild_succession(group,who);}
+-        self.terminal_obligation(member.commitment,index,if reason==GroupLeaveReason::Death {OStatus::Void}else{OStatus::Withdrawn});
++        self.terminal_obligation(member.commitment,index,if reason==GroupLeaveReason::Death {OStatus::Void}else{OStatus::Withdrawn});self.terminal_obligation(member.commitment,index,OStatus::Void);
+         let causes=cause.into_iter().map(|event|a2_protocol::Reason {reference:a2_protocol::ReasonRef::Event(event),weight:1000}).collect();
+         let departure=self.record_with_causes(Receipt::GroupLeft {member:who,promise:Some(member.commitment),company:group,reason:reason as i32},self.players[who.index()].body.location,Some(Vec::new()),causes,None);
+         if reason==GroupLeaveReason::Dismissed&&self.groups[group.index()].guild.level>0 {
+diff --git a/crates/sim/src/social.rs b/crates/sim/src/social.rs
+index 00ed1e86..be378224 100644
+--- a/crates/sim/src/social.rs
++++ b/crates/sim/src/social.rs
+@@ -782,7 +782,6 @@ impl World {
+     }
+ 
+     pub(crate) fn terminal_obligation(&mut self,id:CommitmentId,index:usize,status:OStatus) {
+-        if self.standing.commitments[id.index()].obligations[index].status!=OStatus::Pending {return;}
+         assert!(status!=OStatus::Pending);
+         let who=self.standing.commitments[id.index()].obligations[index].who;
+         self.standing.commitments[id.index()].obligations[index].status=status.clone();

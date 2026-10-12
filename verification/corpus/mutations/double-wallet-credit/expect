@@ -1,0 +1,6 @@
+# The leader's payment credits the receiver twice: money appears from nowhere.
+# Detector: the trace conformance run reports a divergence in the named field.
+detector divergence:post
+cases mut-pay-from-purse
+corpus verification/corpus/world/mutation.jsonl
+mode trace

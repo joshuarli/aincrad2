@@ -18,7 +18,7 @@ def witnessRules : Rules :=
 /-- Three people, each with a weapon; the first two form a band with a purse. -/
 def witnessSpec : Spec :=
   { rules := witnessRules, nLocations := 2, nDwellings := 0, start := 0
-    players := [⟨10, some 0⟩, ⟨0, some 1⟩, ⟨20, some 2⟩]
+    players := [⟨true, 10, some 0⟩, ⟨true, 0, some 1⟩, ⟨true, 20, some 2⟩]
     items := [⟨0, 0⟩, ⟨0, 1⟩, ⟨0, 2⟩]
     bands := [⟨0, [0, 1], 5⟩] }
 

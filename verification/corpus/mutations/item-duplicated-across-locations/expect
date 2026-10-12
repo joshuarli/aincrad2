@@ -1,0 +1,6 @@
+# A moved item stays in its old owner's list: two lists hold one item.
+# Detector: the trace conformance run reports a divergence in the named field.
+detector divergence:post
+cases mut-leave-last mut-stow mut-stow-take
+corpus verification/corpus/world/mutation.jsonl
+mode trace

@@ -10,6 +10,7 @@ repaired: whatever `init` returns is exactly `Spec.build`.
 namespace Aincrad.World
 
 structure PlayerSpec where
+  alive : Bool
   wallet : Nat
   weapon : Option Nat
 
@@ -42,7 +43,7 @@ def Spec.build (s : Spec) : World :=
   let pa := s.players.toArray
   let ia := s.items.toArray
   let ba := s.bands.toArray
-  let dP : PlayerSpec := ⟨0, none⟩
+  let dP : PlayerSpec := ⟨true, 0, none⟩
   let dI : ItemSpec := ⟨0, 0⟩
   let dB : BandSpec := ⟨0, [], 0⟩
   let ownedBy := fun p => (List.range ia.size).filter fun i => (ia.getD i dI).owner == p
@@ -51,7 +52,7 @@ def Spec.build (s : Spec) : World :=
     nPlayers := s.players.length, nGroups := s.bands.length, nItems := s.items.length
     nLocations := s.nLocations, nDwellings := s.nDwellings, nCommitments := s.bands.length
     time := 0, nextEpisode := 0
-    alive := fun _ => true
+    alive := fun p => (pa.getD p dP).alive
     wallet := fun p => (pa.getD p dP).wallet
     place := fun _ => s.start
     weapon := fun p => (pa.getD p dP).weapon

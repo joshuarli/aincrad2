@@ -1,0 +1,6 @@
+# A dead actor's turn is no longer refused whole.
+# Detector: the trace conformance run reports a divergence in the named field.
+detector divergence:post
+cases mut-dead-actor
+corpus verification/corpus/world/mutation.jsonl
+mode trace

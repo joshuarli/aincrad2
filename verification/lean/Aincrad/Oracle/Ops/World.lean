@@ -381,8 +381,9 @@ private def initOp (params : J) : P Answer := do
     let (rules, _, _, _) ← rulesOf rulesJ itemsAsRows
     let rows ← playerRows.mapM fun r => do
       let pm ← obj r
-      keysExact pm ["wallet", "weapon"]
-      return (← amount (← field pm "wallet"), ← optNat (← field pm "weapon"))
+      keysExact pm ["alive", "wallet", "weapon"]
+      return (← bool (← field pm "alive"), ← amount (← field pm "wallet"),
+        ← optNat (← field pm "weapon"))
     let bandRows ← (arr (← field ms "bands")).bind (·.mapM fun r => do
       let bm ← obj r
       keysExact bm ["leader", "members", "purse"]
@@ -391,7 +392,7 @@ private def initOp (params : J) : P Answer := do
       return (leader, Aincrad.World.insSort who, ← amount (← field bm "purse")))
     let spec : Aincrad.World.Spec :=
       { rules, nLocations := nLoc, nDwellings := nDw, start
-        players := rows.map fun (w, wp) => ⟨w, wp⟩
+        players := rows.map fun (a, w, wp) => ⟨a, w, wp⟩
         items := kit.map fun (_, k, o) => ⟨k, o⟩
         bands := bandRows.map fun (l, m, p) => ⟨l, m, p⟩ }
     let w := spec.build

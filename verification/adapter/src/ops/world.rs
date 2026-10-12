@@ -674,11 +674,14 @@ fn init_world(params: &Json) -> Result<World, StartError> {
     };
     // Wallets, and a check that each person wields what the recipe says.
     let mut wallets = Vec::new();
+    let mut living = Vec::new();
     for (index, row) in players.iter().enumerate() {
         let r = members(row).map_err(wire)?;
-        keys_exact(r, &["wallet", "weapon"]).map_err(wire)?;
-        wallets.push(amount(&r[0].1).map_err(wire)?);
-        if opt_small(&r[1].1).map_err(wire)? != base.players[index].weapon.map(|i| i.0) {
+        keys_exact(r, &["alive", "wallet", "weapon"]).map_err(wire)?;
+        let Json::Bool(alive) = r[0].1 else { return Err(wire(ErrorCode::WrongType)) };
+        living.push(alive);
+        wallets.push(amount(&r[1].1).map_err(wire)?);
+        if opt_small(&r[2].1).map_err(wire)? != base.players[index].weapon.map(|i| i.0) {
             return Err(unsupported("content-binding"));
         }
     }
@@ -686,9 +689,10 @@ fn init_world(params: &Json) -> Result<World, StartError> {
         Json::Arr(rows) => rows.clone(),
         _ => unreachable!(),
     };
-    for (row, wallet) in rows.iter_mut().zip(&wallets) {
+    for ((row, wallet), alive) in rows.iter_mut().zip(&wallets).zip(&living) {
         if let Json::Obj(fields) = row {
             set(fields, "wallet", s(wallet));
+            set(fields, "alive", Json::Bool(*alive));
         }
     }
     // Bands: members, leader, purse; one commitment per band holds each member's duty.
