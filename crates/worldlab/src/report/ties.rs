@@ -7,25 +7,27 @@ use super::assets::html;
 use a2_analysis::expeditions::Line;
 use a2_analysis::tie_tales::{Arc,TieTale,TieTeller};
 use a2_analysis::tie_tales::CompanyTeller;
-use a2_analysis::ties::{self,Company,Household,Leaving,RaidCompany,RaidOutcome,Sort,Tie,Ties};
+use a2_analysis::ties::{self,Company,Household,RaidCompany,RaidOutcome,Sort,Tie,Ties};
 use a2_base::ids::{DwellingId,EventId,FightId,LocationId,PlayerId,RaidId};
 use a2_base::SimTime;
-use a2_content::runtime::ChronicleName;
 use a2_sim::bridge::FightResult;
-use a2_sim::state::Life;
 use super::sheets::{Ctx,Entry,Facts,Ref};
 use super::works::plural;
-use super::{proper_name,Scope};
+use super::{escape,proper_name,Scope};
 
 /// How many of the people who mattered a sheet tells in words, and how many it draws.
 pub(super) const TOLD:usize=a2_base::calibration::highlights::MAX_TIES_TOLD;
 const DRAWN:usize=12;
+/// How many of the people who mattered a sheet's closest section tells in a row each.
+const TOLD_ROWS:usize=3;
 /// How many things that passed a row tells of one tie.
 pub(super) const PASSED:usize=3;
-/// How many stays a household's sheet tells one by one.
-const STAYS_TOLD:usize=24;
 /// How many of each sort of group a tab lists.
 const LISTED:usize=6;
+/// How many people each list of a household's sheet names before it says how many more there are.
+const HOUSEHOLD_ROWS:usize=9;
+/// How many of a raid's battles its sheet tells one by one before it says how many more there were.
+const RAID_BATTLES:usize=5;
 /// Twelve places round a drawing's middle, clockwise from the top, as thousandths of the radius.
 const ROUND:[(i64,i64);DRAWN]=[(0,-1000),(500,-866),(866,-500),(1000,0),(866,500),(500,866),(0,1000),(-500,866),(-866,500),(-1000,0),(-866,-500),(-500,-866)];
 
@@ -118,11 +120,11 @@ impl<'a> Ctx<'a> {
         }
     }
 
-    /// The ties as a drawing: the person in the middle, those who mattered round them in
-    /// order from the top, each joined by a line whose weight is the tie's and whose
-    /// colour and stroke are its sort.
-    fn ego(&self,id:PlayerId,mattered:&[Tie])->Value {
-        let (width,height,cx,cy,rx,ry)=(470i64,236i64,235i64,118i64,138i64,88i64);
+    /// The ties as a drawing: the person in the middle, those who mattered round them in order from the top, each joined
+    /// by a line whose weight is the tie's and whose stroke is its sort, and each named. `near` are the people the rows
+    /// under it tell, set in heavier type.
+    fn ego(&self,id:PlayerId,mattered:&[Tie],near:&[PlayerId])->Value {
+        let (width,height,cx,cy,rx,ry)=(380i64,190i64,190i64,95i64,82i64,62i64);
         let drawn=&mattered[..mattered.len().min(DRAWN)];
         let heaviest=drawn.first().map_or(1,|tie|tie.weight).max(1);
         let world=&self.saved.world;
@@ -133,75 +135,82 @@ impl<'a> Ctx<'a> {
             let sort=tie.sort();if !sorts.contains(&sort) {sorts.push(sort);}
             let weight=if tie.weight*3>=heaviest*2 {"heavy"} else if tie.weight*3>=heaviest {"middling"} else {"light"};
             // A name is set outside its dot: beside it at the sides, above or below it elsewhere.
-            let (anchor,tx,ty)=if ux>300 {("start",x+9,y+3)} else if ux< -300 {("end",x-9,y+3)} else if uy<0 {("middle",x,y-9)} else {("middle",x,y+16)};
-            context! {sort=>sort_name(sort),weight,x,y,anchor,tx,ty,key=>self.key(Ref::Player(tie.other)),name=>self.label(Ref::Player(tie.other)),gone=>!world.players[tie.other.index()].is_alive()}
+            let (anchor,tx,ty)=if ux>300 {("start",x+9,y+4)} else if ux< -300 {("end",x-9,y+4)} else if uy<0 {("middle",x,y-9)} else {("middle",x,y+17)};
+            let gone=!world.players[tie.other.index()].is_alive();
+            let name=self.label(Ref::Player(tie.other));
+            context! {
+                sort=>match sort_name(sort) {"party"=>"warm",other=>other},weight,x,y,anchor,tx,ty,key=>self.key(Ref::Player(tie.other)),
+                name=>if gone {format!("{name}\u{2020}")} else {name},gone,near=>near.contains(&tie.other),tier=>self.standings.players[tie.other.index()].strength,
+            }
         }).collect();
         sorts.sort();
+        let mut named:Vec<&str>=Vec::new();
+        for sort in &sorts {let kind=match sort_name(*sort) {"party"=>"warm",other=>other};if !named.contains(&kind) {named.push(kind);}}
         context! {
             width,height,cx,cy,nodes,
-            sorts=>sorts.iter().map(|sort|context! {name=>sort_name(*sort),said=>self.say_plain(&sort_template(*sort),&[])}).collect::<Vec<_>>(),
+            sorts=>named.iter().map(|kind|{
+                let sort=sorts.iter().find(|sort|match sort_name(**sort) {"party"=>"warm",other=>other}==*kind).expect("a named kind has a sort");
+                context! {name=>*kind,said=>self.say_plain(&sort_template(*sort),&[])}
+            }).collect::<Vec<_>>(),
             said=>format!("{} and the {} who mattered most to them",self.label(Ref::Player(id)),plural(i64::try_from(drawn.len()).expect("ties fit"),"person","people")),
         }
     }
 
-    /// The people who mattered to someone, as a section of their sheet: the sentence that heads it, how many mattered, and under it
-    /// the drawing, a row for each marriage and for each of the weightiest ties, and the groups they were of. A row names the
-    /// person once, with the sort of tie they were as a badge, the arc in a sentence, and what made it as chips.
-    pub(super) fn ties_section(&self,id:PlayerId)->Option<(String,usize,String)> {
+    /// The people who mattered to someone, as the body of their sheet's closest section: the drawing with every name, and a
+    /// row for each of the three closest (a spouse first, then the weightiest ties that have an act to tell) naming them
+    /// once with what they do, how they stand and one sentence of what passed; then those they knew best who are not
+    /// among them, and the count of the rest.
+    pub(super) fn ties_section(&self,id:PlayerId)->Option<String> {
         let saved=self.saved;let world=&saved.world;
         let mattered=self.ties().of(world,id);
-        // A marriage is a row of its own, first, and its spouse is not told again among the ties.
-        let mut spouses=Vec::new();
-        let rows:Vec<Value>=world.marriages.iter().filter_map(|bond|{
-            let spouse=bond.other(id)?;
-            spouses.push(spouse);
-            let began=("{began}",bond.began.day().to_string());
-            let (role,said)=match bond.ended {
-                None=>(self.say_plain("sheet-role-spouse",&[]),self.say_plain("sheet-marriage",&[began])),
-                Some((at,a2_protocol::MarriageEnd::Death))=>(self.say_plain("sheet-role-former-spouse",&[]),self.say_plain("sheet-marriage-widowed",&[began,("{ended}",at.day().to_string())])),
-                Some((at,a2_protocol::MarriageEnd::Separation))=>(self.say_plain("sheet-role-former-spouse",&[]),self.say_plain("sheet-marriage-parted",&[began,("{ended}",at.day().to_string())])),
-            };
-            Some(context! {who=>html(self.mention(Ref::Player(spouse))),role,arc=>"married",tags=>Vec::<String>::new(),told=>said,chips=>html(String::new())})
-        }).collect();
-        let standings=ties::standings(world,id);
         let told_ties=self.told_ties(id,&mattered);
-        let told:Vec<_>=told_ties.iter().filter(|(tie,_)|!spouses.contains(&tie.other)).map(|(tie,tale)| {
-            let standing=standings.iter().find(|(to,_)|*to==tie.other).map(|(_,standing)|standing);
-            let mut tags=Vec::new();
-            if !tale.marriage&&standing.is_some_and(|standing|standing.friend) {tags.push(self.say_plain("tie-friend",&[]));}
-            match (tie.outlived,&world.players[tie.other.index()].life) {
-                (Some(at),_)=>tags.push(self.say_plain("tie-outlived",&[("{day}",at.day().to_string())])),
-                (None,Life::Dead {at,..})=>tags.push(self.say_plain("tie-died",&[("{day}",at.day().to_string())])),
-                _=>{},
-            }
-            // What made the tie opens where the page has a sheet for it: the kept fights and notable works among its events.
-            let evidence:Vec<EventId>=tie.passed.iter().take(PASSED).flat_map(|passed|[passed.first,passed.last]).collect();
-            let mut chips=self.work_chips(&evidence);
-            for fight in tie.fights.iter().take(2) {chips.push_str(&self.mention(Ref::Fight(*fight)));}
-            context! {who=>html(self.mention(Ref::Player(tie.other))),role=>role_template(tale.arc).map_or_else(String::new,|name|self.say_plain(name,&[])),arc=>tale.arc.name(),tags,told=>html(self.told(&tale.told.text,&tale.told.mentions)),chips=>html(chips)}
-        }).collect();
+        let standings=ties::standings(world,id);
         let known=standings.iter().filter(|(_,standing)|standing.familiarity>0).count();
-        let by_sight=known.saturating_sub(told.len()+rows.len());
-        // The groups they were of, each a link to its own sheet.
-        let groups=self.groups();let mut of=Facts::default();
-        let companies:Vec<String>=groups.companies.iter().filter(|company|company.members.contains(&id)).map(|company|self.meta(self.mention(Ref::company(company)),self.say_counted("company-hunts-count",company.hunts.len(),&[]))).collect();
-        if !companies.is_empty() {of=of.add("Hunted with",companies.join(&crate::report::presentation::line_break(self.assets)));}
-        let homes:Vec<String>=groups.households.iter().filter(|home|home.tenancies.iter().any(|tenancy|tenancy.who==id)).map(|home|self.mention(Ref::Household(home.dwelling))).collect();
-        if !homes.is_empty() {of=of.add("Lived at",homes.join(" · "));}
-        let raids:Vec<String>=groups.raids.iter().filter(|company|company.mustered.contains(&id)).map(|company|self.mention(Ref::Raid(company.raid))).collect();
-        if !raids.is_empty() {of=of.add("Mustered for",raids.join(" · "));}
-        let in_groups=!companies.is_empty()||!homes.is_empty()||!raids.is_empty();
-        if rows.is_empty()&&told.is_empty()&&!in_groups {return None;}
-        // The sentence names the closest, spouse first, as the section's claim.
-        let mut closest:Vec<PlayerId>=Vec::new();
-        for other in spouses.iter().copied().chain(told_ties.iter().map(|(tie,_)|tie.other)) {if !closest.contains(&other) {closest.push(other);}}
-        let closest:Vec<String>=closest.into_iter().take(3).map(|other|self.label(Ref::Player(other))).collect();
-        let lead=if closest.is_empty() {self.say_plain("sheet-ties-groups",&[])} else {self.say_plain("sheet-ties-closest",&[("{names}",super::list_and(&self.saved.world.telling,&closest))])};
-        let rows:Vec<Value>=rows.into_iter().chain(told).collect();
-        let count=if rows.is_empty() {companies.len()+homes.len()+raids.len()} else {rows.len()};
-        let ego=if rows.is_empty() {None} else {Some(self.ego(id,&mattered))};
-        let body=self.assets.render("ties-of.html",context! {ties=>rows,ego,others=>if by_sight>0 {self.say_plain("tie-others",&[("{count}",by_sight.to_string())])} else {String::new()},groups=>of.rows()});
-        Some((super::escape(&lead),count,body))
+        // Those they know best: friends first, then by familiarity, of the people they can place.
+        let player=&world.players[id.index()];
+        let mut best:Vec<&a2_sim::state::Relationship>=player.relations.iter().filter(|edge|edge.familiarity.get()>0&&(edge.seen.is_some()||edge.occupation.is_some()||edge.dead)).collect();
+        best.sort_by_key(|edge|(std::cmp::Reverse(edge.friend),std::cmp::Reverse(edge.familiarity.get()),edge.to));
+        let best:Vec<PlayerId>=best.into_iter().take(3).map(|edge|edge.to).collect();
+        // A marriage is the first row, and its spouse is not told again among the ties.
+        let mut people:Vec<(PlayerId,Option<String>)>=Vec::new();
+        for bond in world.marriages.iter().rev() {
+            let Some(spouse)=bond.other(id) else {continue;};
+            if people.iter().any(|(who,_)|*who==spouse) {continue;}
+            people.push((spouse,Some(self.say_plain(if bond.ended.is_none() {"sheet-role-spouse"} else {"sheet-role-former-spouse"},&[]))));
+        }
+        for (tie,_) in &told_ties {if !people.iter().any(|(who,_)|*who==tie.other) {people.push((tie.other,None));}}
+        people.truncate(TOLD_ROWS);
+        let rows:Vec<Value>=people.iter().map(|(other,role)|{
+            let tale=told_ties.iter().find(|(tie,_)|tie.other==*other).map(|(_,tale)|tale);
+            let standing=standings.iter().find(|(to,_)|to==other).map(|(_,standing)|standing);
+            let mut how:Vec<String>=Vec::new();
+            match (role,tale.and_then(|tale|role_template(tale.arc))) {
+                (Some(role),_)=>how.push(role.clone()),
+                (None,Some(mourned))=>how.push(self.say_plain(mourned,&[])),
+                (None,None)=>if standing.is_some_and(|standing|standing.friend)&&tale.is_none_or(|tale|!tale.marriage) {how.push(self.say_plain("tie-friend",&[]));},
+            }
+            if best.contains(other) {how.push("knows best".into());}
+            let career=world.players[other.index()].mind.career.map(|held|self.term_label(super::codex::Term::Career(held)).to_lowercase()).unwrap_or_default();
+            // How often they hunted together leads, and what passed follows. A marriage and what came of it are lines of their life, and
+            // are not said again beside their spouse's name.
+            let hunted:usize=self.groups().companies.iter().filter(|company|company.members.contains(&id)&&company.members.contains(other)).map(|company|company.hunts.len()).sum();
+            let mut said=if hunted>0 {escape(&self.say_counted("tie-hunted-together",hunted,&[]))} else {String::new()};
+            if let Some(tale)=tale.filter(|_|role.is_none()) {
+                if !said.is_empty() {said.push(' ');}
+                said.push_str(&self.told(&tale.told.text,&tale.told.mentions));
+            }
+            context! {who=>html(self.mention(Ref::Player(*other))),career,how=>how.join(", "),said=>html(said)}
+        }).collect();
+        let near:Vec<PlayerId>=people.iter().map(|(who,_)|*who).collect();
+        // Those known best who the rows do not name are one row of their own.
+        let rest:Vec<String>=best.iter().filter(|who|!near.contains(who)).map(|who|self.mention(Ref::Player(*who))).collect();
+        if rows.is_empty()&&rest.is_empty()&&mattered.is_empty() {return None;}
+        let ego=if mattered.is_empty() {None} else {Some(self.ego(id,&mattered,&near))};
+        let drawn:Vec<PlayerId>=mattered.iter().take(DRAWN).map(|tie|tie.other).collect();
+        let placed=known_among(&standings,&near,&best,&drawn);
+        let by_sight=known.saturating_sub(placed);
+        let others=(by_sight>0).then(||context! {said=>self.say_plain("tie-others",&[("{count}",by_sight.to_string())]),key=>self.key(Ref::Directory(super::sheets::Directory::Floor))});
+        Some(self.assets.render("ties-of.html",context! {ego,rows,best=>html(super::list_and(&saved.world.telling,&rest)),has_best=>!rest.is_empty(),others}))
     }
 
     /// How their hunting stopped, where a death, a recorded wrong or still being together says so.
@@ -219,20 +228,17 @@ impl<'a> Ctx<'a> {
         if first==last {self.say_html("company-lede-one-day",&[("{people}",people),("{first}",first)])} else {self.say_html("company-lede",&[("{people}",people),("{first}",first),("{last}",last)])}
     }
     pub(super) fn company_sheet(&self,first_hunt:EventId)->Entry {
-        let company=self.company(first_hunt);let saved=self.saved;
+        let company=self.company(first_hunt);
         let span=days(company.first.day(),company.last.day());
         let tip=format!("{} hunts together, {span} · {} fights won",company.hunts.len(),company.wins);
         let lede=format!("{} {}",self.company_said(company,self.people(&company.members)),self.company_record(company));
-        let state=|id:&PlayerId|{let player=&saved.world.players[id.index()];self.meta(self.mention(Ref::Player(*id)),match player.life {Life::Alive=>format!("level {}",player.body.level),Life::Dead {at,..}=>format!("died day {}",at.day())})};
-        let mut facts=Facts::default().add("Who",company.members.iter().map(state).collect::<Vec<_>>().join(&crate::report::presentation::line_break(self.assets)))
-            .add("Where",company.grounds.iter().map(|(place,count)|format!("{} ×{count}",self.mention(Ref::Location(*place)))).collect::<Vec<_>>().join(" · "))
-        ;
+        // Who hunted is the lede's own sentence; where and how it ended are the figures, and the rosters that share two of them a list.
+        let mut facts=Facts::default().add("Where",company.grounds.iter().map(|(place,count)|format!("{} ×{count}",self.mention(Ref::Location(*place)))).collect::<Vec<_>>().join(" · "));
         if let Some(ended)=self.ended_said(company) {facts=facts.add("How it ended",ended);}
-        // The same people in other rosters: a company that took one more on, or went on without one.
-        let near:Vec<String>=self.groups().companies.iter().filter(|other|other.hunts[0]!=first_hunt&&other.members.iter().filter(|member|company.members.contains(member)).count()>=2).map(|other|self.meta(self.mention(Ref::company(other)),format!("({} hunts, {})",other.hunts.len(),days(other.first.day(),other.last.day())))).collect();
-        if !near.is_empty() {facts=facts.add("Rosters that share two of them",near.join(&crate::report::presentation::line_break(self.assets)));}
+        let near:Vec<Value>=self.groups().companies.iter().filter(|other|other.hunts[0]!=first_hunt&&other.members.iter().filter(|member|company.members.contains(member)).count()>=2)
+            .map(|other|context! {name=>html(self.mention(Ref::company(other))),said=>days(other.first.day(),other.last.day())}).collect();
         let fights:String=company.fights.iter().map(|fight|self.mention(Ref::Fight(*fight))).collect();
-        let body=self.assets.render("company-sheet.html",context! {lede=>html(lede),facts_rows=>facts.rows(),fights=>html(fights)});
+        let body=self.assets.render("company-sheet.html",context! {lede=>html(lede),facts_rows=>facts.rows(),near,fights=>html(fights)});
         Entry {kind:"group",eyebrow:"Hunting party".into(),title:self.roster_label(&company.members),tip,body,attrs:String::new()}
     }
 
@@ -242,35 +248,64 @@ impl<'a> Ctx<'a> {
         let tip=format!("{} have lived here, {} at once at the most · {} {}",people,home.most,living.len(),if living.len()==1 {"lives here"} else {"live here"});
         let now=match living.len() {0=>self.say_html("household-now-none",&[("{when}",self.moment.when(&self.saved.world.telling).to_string())]),1=>self.say_html("household-now-one",&[("{when}",self.moment.when(&self.saved.world.telling).to_string())]),count=>self.say_html("household-now-many",&[("{count}",count.to_string()),("{when}",self.moment.when(&self.saved.world.telling).to_string())])};
         let lede=self.say_html("household-lede",&[("{place}",self.mention(Ref::Location(def.location))),("{people}",plural(i64::try_from(people).expect("tenants fit"),"person","people")),("{most}",home.most.to_string()),("{now}",now)]);
-        let mut facts=Facts::default().add("Beds",def.beds);
-        if let Some(rent)=def.rent_weekly {facts=facts.add("Rent",format!("{rent} {} a week",self.mention(super::codex::Word::Col)));}
-        // Those who live there now are the row above; the stays told are the ones that ended. A dormitory
-        // has had more of them than a sheet can tell: the longest are told, in the order they began.
-        let ended:Vec<&ties::Tenancy>=home.tenancies.iter().filter(|tenancy|tenancy.to.is_some()).collect();
-        let mut told:Vec<&ties::Tenancy>=ended.clone();
-        let length=|tenancy:&ties::Tenancy|tenancy.to.map_or(saved.world.time,|(at,_)|at).0-tenancy.from.0;
-        if told.len()>STAYS_TOLD {told.sort_by_key(|tenancy|(std::cmp::Reverse(length(tenancy)),tenancy.from,tenancy.who));told.truncate(STAYS_TOLD);told.sort_by_key(|tenancy|(tenancy.from,tenancy.who));}
-        let stays_title=if told.len()<ended.len() {self.say_counted("household-stays-longest",told.len(),&[("{total}",ended.len().to_string())])} else {self.say_plain("household-stays-all",&[])};
-        let stays:Vec<_>=told.into_iter().map(|tenancy| {
-            let Some((at,how))=tenancy.to else {unreachable!("only stays that ended are told")};
-            let span=capital_days(tenancy.from.day(),at.day());
-            // Someone who moved back in is among the living too: the stay that ended says so.
-            let back=home.tenancies.iter().find(|later|later.who==tenancy.who&&later.from>=at).map(|later|later.from.day());
-            let words=match (how,back) {
-                (Leaving::MovedOut,None)=>"household-stay-moved-out",(Leaving::MovedOut,Some(_))=>"household-stay-moved-out-back",
-                (Leaving::PutOut,None)=>"household-stay-put-out",(Leaving::PutOut,Some(_))=>"household-stay-put-out-back",
-                (Leaving::GoneBy,None)=>"household-stay-gone-by",(Leaving::GoneBy,Some(_))=>"household-stay-gone-by-back",
-                (Leaving::Died,_)=>"household-stay-died",
-            };
-            context! {day=>span,told=>html(self.say_html(words,&[("{who}",self.mention(Ref::Player(tenancy.who))),("{day}",at.day().to_string()),("{back}",back.map_or_else(String::new,|day|day.to_string()))]))}
+        let rank=|who:PlayerId|self.standings.players[who.index()].rank;
+        let total=saved.world.players.len();
+        let person=|who:PlayerId,level:bool|{
+            let player=&saved.world.players[who.index()];
+            let career=player.mind.career.map(|held|self.term_label(super::codex::Term::Career(held)).to_lowercase());
+            // Someone who fell is told by their name; the level they held is not a thing they hold now.
+            let detail=[career,(level&&player.is_alive()).then(||format!("level {}",player.body.level))].into_iter().flatten().collect::<Vec<_>>().join(" · ");
+            (html(self.mention(Ref::Player(who))),detail)
+        };
+        // Everyone who lives there, the best ranked first.
+        let mut living=living;living.sort_by_key(|who|(rank(*who),*who));
+        let living_rows:Vec<Value>=living.iter().take(HOUSEHOLD_ROWS).map(|who|{let (name,detail)=person(*who,true);context! {name,detail,value=>format!("#{} of {total}",rank(*who))}}).collect();
+        // The stays that ended, the latest first.
+        let mut ended:Vec<&ties::Tenancy>=home.tenancies.iter().filter(|tenancy|tenancy.to.is_some()).collect();
+        let stays_ended=ended.len();
+        ended.sort_by_key(|tenancy|(std::cmp::Reverse(tenancy.to.map(|(at,_)|at)),std::cmp::Reverse(tenancy.from),tenancy.who));
+        let stay_rows:Vec<Value>=ended.iter().take(HOUSEHOLD_ROWS).map(|tenancy|{
+            let (name,detail)=person(tenancy.who,true);
+            let (at,_)=tenancy.to.expect("only stays that ended are told");
+            context! {name,detail,value=>days(tenancy.from.day(),at.day())}
         }).collect();
-        // What the chronicle tells of the home beyond who came and went.
-        let events:Vec<&a2_sim::state::ChronicleEvent>=home.events.iter().map(|id|&saved.world.chronicle[id.index()]).filter(|event|!matches!(saved.content.runtime.chronicle_name(event.kind),Some(ChronicleName::HomeTaken|ChronicleName::HouseholdFormed|ChronicleName::HouseholdSplit))).collect();
+        // Who named whom to have their place: two who named each other, several who named one, or one who named another.
+        let mut named:Vec<(PlayerId,PlayerId,u32)>=Vec::new();
+        for event in home.events.iter().map(|id|&saved.world.chronicle[id.index()]) {
+            if saved.content.chronicle_kinds[event.kind.index()].name!="heir-named" {continue;}
+            if let [owner,heir,..]=event.actors[..] {named.push((owner,heir,event.time.day()));}
+        }
+        // Two who named each other come first, then those several named, then one's naming of one; each in the order of the heir's name.
+        let mut heirs:Vec<(u8,String,String,String)>=Vec::new();
+        let mut taken=vec![false;named.len()];
+        for at in 0..named.len() {
+            if taken[at] {continue;}
+            let (owner,heir,day)=named[at];
+            // Each pair that named each other is one line.
+            if let Some(back)=(0..named.len()).find(|other|!taken[*other]&&*other!=at&&named[*other].0==heir&&named[*other].1==owner) {
+                taken[at]=true;taken[back]=true;
+                let (a,b)=(self.mention(Ref::Player(owner)),self.mention(Ref::Player(heir)));
+                heirs.push((0,self.label(Ref::Player(owner)),self.say_html("household-heirs-each",&[("{a}",a),("{b}",b)]),days_said(&[day,named[back].2])));
+                continue;
+            }
+            let owners:Vec<usize>=(0..named.len()).filter(|other|!taken[*other]&&named[*other].1==heir).collect();
+            for other in &owners {taken[*other]=true;}
+            let who:Vec<PlayerId>=owners.iter().map(|other|named[*other].0).collect();
+            let heir_said=self.mention(Ref::Player(heir));
+            let names=who.iter().map(|owner|self.mention(Ref::Player(*owner))).collect::<Vec<_>>();
+            let said=if who.len()>1 {self.say_html("household-heirs-both",&[("{names}",super::list_and(&saved.world.telling,&names)),("{heir}",heir_said)])} else {self.say_html("household-heirs-one",&[("{who}",names[0].clone()),("{heir}",heir_said)])};
+            let at_days:Vec<u32>=owners.iter().map(|other|named[*other].2).collect();
+            heirs.push((if who.len()>1 {1} else {2},self.label(Ref::Player(heir)),said,days_said(&at_days)));
+        }
+        let heirs_total=heirs.len();
+        heirs.sort_by(|a,b|(a.0,&a.1).cmp(&(b.0,&b.1)));
+        let heir_rows:Vec<Value>=heirs.into_iter().take(LISTED-1).map(|(_,_,said,when)|context! {said=>html(said),when}).collect();
+        let mut facts=Facts::default();
+        if let Some(rent)=def.rent_weekly {facts=facts.add("Rent",format!("{rent} {} a week",self.mention(super::codex::Word::Col)));}
+        if stays_ended>0 {facts=facts.add("Stays that ended",stays_ended);}
         let body=self.assets.render("household-sheet.html",context! {
-            lede=>html(lede),figures=>facts.rows(),stays_title,stays,
-            living=>if living.is_empty() {Vec::new()} else {Facts::default().add("Living here",living.iter().map(|id|self.mention(Ref::Player(*id))).collect::<Vec<_>>().join(" · ")).rows()},
-            events=>events.iter().take(LISTED*2).map(|event|context! {day=>format!("Day {}",event.time.day()),told=>html(self.told_event(event))}).collect::<Vec<_>>(),
-            more_events=>events.len().saturating_sub(LISTED*2),
+            lede=>html(lede),figures=>facts.rows(),living=>living_rows,living_more=>living.len().saturating_sub(HOUSEHOLD_ROWS),
+            stays=>stay_rows,stays_more=>stays_ended.saturating_sub(HOUSEHOLD_ROWS),heirs=>heir_rows,heirs_more=>heirs_total.saturating_sub(LISTED-1),
         });
         Entry {kind:"group",eyebrow:"Household".into(),title:proper_name(&def.name),tip,body,attrs:String::new()}
     }
@@ -374,7 +409,7 @@ impl<'a> Ctx<'a> {
         let lede=self.raid_story(company);
         let (battles,missing)=self.raid_battle_log(company);
         let body=self.assets.render("raid-sheet.html",context! {
-            lede=>html(lede),badge=>match company.outcome {RaidOutcome::Cleared(_)=>"Boss fell",RaidOutcome::Repelled(_)=>"Boss stood",RaidOutcome::BrokeUp=>"Broke up",RaidOutcome::Mustered=>"Mustered"},result=>self.raid_result(raid),battles,missing,
+            lede=>html(lede),battles_more=>battles.len().saturating_sub(RAID_BATTLES),badge=>match company.outcome {RaidOutcome::Cleared(_)=>"Boss fell",RaidOutcome::Repelled(_)=>"Boss stood",RaidOutcome::BrokeUp=>"Broke up",RaidOutcome::Mustered=>"Mustered"},result=>self.raid_result(raid),battles=>battles.into_iter().take(RAID_BATTLES).collect::<Vec<_>>(),missing,
             left=>if company.left.is_empty() {Vec::new()} else {Facts::default().add("Walked away",company.left.iter().map(|(who,at)|self.meta(self.mention(Ref::Player(*who)),format!("day {}",at.day()))).collect::<Vec<_>>().join(" · ")).rows()},
             fights=>html(company.fights.iter().map(|fight|self.mention(Ref::Fight(*fight))).collect::<String>()),
             // Each time they set out is told whole on its own sheet, from the call to what came after, where the run still holds it.
@@ -455,3 +490,18 @@ fn capital_days(from:u32,to:u32)->String {if from==to {format!("Day {from}")} el
 /// What the guide's chapter list calls the section.
 pub(super) const TITLE:&str="Companies and households";
 pub(super) fn any(ctx:&Ctx,scope:Scope)->bool {!ctx.scoped_groups(scope).is_empty()}
+
+/// How many of the people someone knows are named somewhere on their sheet: in a row, among those they know best or in the drawing.
+fn known_among(standings:&[(PlayerId,ties::Standing)],rows:&[PlayerId],best:&[PlayerId],drawn:&[PlayerId])->usize {
+    standings.iter().filter(|(who,standing)|standing.familiarity>0&&(rows.contains(who)||best.contains(who)||drawn.contains(who))).count()
+}
+
+/// The day or days a row says it was on: "day 4", "days 2 and 4", "days 2, 4 and 9".
+fn days_said(days:&[u32])->String {
+    let mut days=days.to_vec();days.sort_unstable();days.dedup();
+    match days.as_slice() {
+        []=>String::new(),[day]=>format!("day {day}"),
+        [first,second]=>format!("days {first} and {second}"),
+        [rest @ ..,last]=>format!("days {} and {last}",rest.iter().map(u32::to_string).collect::<Vec<_>>().join(", ")),
+    }
+}

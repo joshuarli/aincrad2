@@ -1,5 +1,6 @@
-{% from "ui.html" import facts %}
-{# A hunting party's sheet: who hunted together, where, how it ended, and the fights of exactly these people the page kept. #}
+{% from "ui.html" import facts, row %}
+{# A hunting party's sheet: who hunted together and when (the lede), where, how it ended, the rosters that share two of them and the fights of exactly these people the page kept. #}
 <p class="lede">{{ lede }}</p>
-{{ facts(facts_rows, "wide") }}
-{% if fights %}<h3>Kept fights of exactly these people</h3><p class="fights">{{ fights }}</p>{% endif %}
+{{ facts(facts_rows, "") }}
+{% if near %}<section class="section"><h2>Rosters that share two of them</h2>{% for roster in near %}{{ row(roster.name, "", roster.said) }}{% endfor %}</section>{% endif %}
+{% if fights %}<section class="section"><h2>Kept fights of exactly these people</h2><p class="fights">{{ fights }}</p></section>{% endif %}

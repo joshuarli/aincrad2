@@ -93,7 +93,7 @@ template "tie-sort-home" { text "a room chosen together" }
 template "tie-sort-trade" { text "trade, promises kept and word passed on" }
 template "tie-sort-harm" { text "harm: left behind, turned away, faith broken" }
 template "tie-sort-loss" { text "loss: mourning and what the dead left" }
-template "tie-others" { text "And {count} others they knew by sight, whom no act of theirs set apart." }
+template "tie-others" { text "and {count} others they knew by sight" }
 template "tie-died" { text "died day {day}" }
 template "tie-outlived" { text "outlived: they died day {day}" }
 template "tie-friend" { text "friend" }
@@ -142,3 +142,8 @@ template "company-open" { text "its sheet" }
 template "company-hunts-count" { text "({count} hunt)"; many "({count} hunts)" }
 template "household-stays-longest" { text "The longest of {total} stays that ended"; many "The {count} longest of {total} stays that ended" }
 template "household-stays-all" { text "Every stay here that ended" }
+// A household's sheet tells who named whom to have their place there, two lines of the same naming made one.
+template "household-heirs-each" { text "{a} and {b} named each other" }
+template "household-heirs-both" { text "{names} both named {heir}" }
+template "household-heirs-one" { text "{who} named {heir}" }
+template "tie-hunted-together" { text "Hunted together {count} time."; many "Hunted together {count} times." }
