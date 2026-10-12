@@ -27,7 +27,13 @@ use crate::{Error, Result, source::{self, Facet, SourceNode, check_fields, child
 /// Compiles the codex half of a content tree against the world pack compiled from the
 /// same tree. Every name must be one the world pack declares, or fodder the codex declares, a
 /// thing is described once, and no two things share a description.
-pub fn compile(tree: &Path, world: &Content) -> Result<CodexPack> {
+pub fn compile(tree: &Path, world: &Content) -> Result<CodexPack> { compile_pictures(tree, world, None) }
+
+/// As `compile`, with the pictures under `tree/icons` already read, by file stem, instead of
+/// found on disk. A release stages its sources once and holds the bytes it hashed.
+pub(crate) fn compile_with_pictures(tree: &Path, world: &Content, pictures: &BTreeMap<String, Vec<u8>>) -> Result<CodexPack> { compile_pictures(tree, world, Some(pictures)) }
+
+fn compile_pictures(tree: &Path, world: &Content, pictures: Option<&BTreeMap<String, Vec<u8>>>) -> Result<CodexPack> {
     let nodes: Vec<SourceNode> = source::read_facet(tree, Facet::Codex)?.into_iter().flat_map(|file| file.nodes).collect();
     let mut lore = Lore::default();
     // The first declaration to use each text, so a second can be told where the first is.
@@ -99,7 +105,7 @@ pub fn compile(tree: &Path, world: &Content) -> Result<CodexPack> {
             other => return Err(source.error(format!("unknown codex declaration `{other}`"))),
         }
     }
-    lore.icons = read_icons(tree, world)?;
+    lore.icons = read_icons(tree, world, pictures)?;
     lore.items.sort_by_key(|(id, _)| *id);
     lore.places.sort_by_key(|(id, _)| *id);
     lore.creatures.sort_by_key(|known| known.monster);
@@ -122,10 +128,12 @@ fn icon_slug(name: &str) -> String {
 /// name has that slug. A thing with no file has no picture, so pictures can be added later
 /// without touching anything else; a file that names no thing is refused, since it is a
 /// misspelling or a picture of something that no longer exists.
-fn read_icons(tree: &Path, world: &Content) -> Result<Icons> {
+fn read_icons(tree: &Path, world: &Content, pictures: Option<&BTreeMap<String, Vec<u8>>>) -> Result<Icons> {
     let dir = tree.join("icons");
     let mut files: BTreeMap<String, std::path::PathBuf> = BTreeMap::new();
-    if dir.is_dir() {
+    if let Some(pictures) = pictures {
+        for slug in pictures.keys() { files.insert(slug.clone(), dir.join(format!("{slug}.webp"))); }
+    } else if dir.is_dir() {
         for entry in std::fs::read_dir(&dir)? {
             let path = entry?.path();
             if path.extension().is_some_and(|extension| extension == "webp") {
@@ -141,7 +149,7 @@ fn read_icons(tree: &Path, world: &Content) -> Result<Icons> {
         let slug = icon_slug(name);
         if let Some(&at) = loaded.get(&slug) { return Ok(Some(at)); }
         let Some(path) = files.get(&slug) else { return Ok(None); };
-        let webp = std::fs::read(path)?;
+        let webp = match pictures { Some(pictures) => pictures[&slug].clone(), None => std::fs::read(path)? };
         if !(webp.len() > 12 && webp.starts_with(b"RIFF") && &webp[8..12] == b"WEBP") { return Err(Error::new(format!("{}: not a WebP file", path.display()))); }
         let at = u16::try_from(icons.images.len()).map_err(|_| Error::new("more pictures than a codex pack can index"))?;
         icons.images.push(IconImage { webp });

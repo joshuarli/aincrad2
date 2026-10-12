@@ -26,10 +26,13 @@ pub struct BuildOptions {
 pub fn compile_release(options: BuildOptions, engine: &EngineDescriptor) -> Result<LoadedRelease> {
     validate_overlays(&options.overlays)?;
     let stage=Stage::new(&std::env::temp_dir(),"a2-release-source-stage")?;
+    let reads=crate::source::StagedReadScope::begin();
     let mut sources=Vec::new();
-    let world=staged_source(&options.world,&stage.path,"world",&mut sources)?;
-    let battle=staged_source(&options.battle,&stage.path,"battle",&mut sources)?;
-    let narration=staged_source(&options.narration,&stage.path,"narration",&mut sources)?;
+    let mut staged=Vec::new();
+    let world=staged_source(&reads,&options.world,&stage.path,"world",&mut sources,&mut staged)?;
+    let battle=staged_source(&reads,&options.battle,&stage.path,"battle",&mut sources,&mut staged)?;
+    let narration=staged_source(&reads,&options.narration,&stage.path,"narration",&mut sources,&mut staged)?;
+    let icons=staged.iter().find(|tree|tree.staged==world).map(|tree|&tree.icons).expect("the world tree was staged");
     sources.sort_by(|left,right|left.path.cmp(&right.path));
     let mut overlays=Vec::new();
     let mut overlay_paths=Vec::new();
@@ -52,7 +55,7 @@ pub fn compile_release(options: BuildOptions, engine: &EngineDescriptor) -> Resu
     let battle=crate::battle::compile_battle_for_world_with_calibration(&battle,&content,&calibration)?;
     let narration=crate::battle::text::compile_text(&narration,&battle)?;
     let story=crate::story::compile(&world,&overlay_paths,&content)?;
-    let codex=crate::codex::compile(&world,&content)?;
+    let codex=crate::codex::compile_with_pictures(&world,&content,icons)?;
     let telling=crate::telling::compile(&world,&content)?;
     let packs=LoadedPacks::new(content,battle,narration,story,codex,telling).map_err(Error::new)?;
     let mut effective=EffectiveCalibration::new(&calibration,&packs);
@@ -108,42 +111,95 @@ fn apply_build_overrides(content: &mut a2_content::Content, players: Option<u16>
     content.resolve_runtime().map_err(Error::new)
 }
 
-fn staged_source(source: &Path, stage: &Path, role: &str, inputs: &mut Vec<SourceInput>) -> Result<PathBuf> {
+/// One source tree as the compiler sees it: its disposable copy and what was read from the original.
+struct StagedTree {
+    canonical: PathBuf,
+    staged: PathBuf,
+    /// Source inputs with paths relative to the tree, in directory-walk order.
+    inputs: Vec<SourceInput>,
+    /// Picture bytes by file stem. The compiler is handed these instead of copies on disk, so
+    /// the bytes it packs are the bytes that were hashed.
+    icons: std::collections::BTreeMap<String,Vec<u8>>,
+}
+
+/// The world, battle and narration roles usually name one directory. It is copied and read
+/// once: each compiler writes only its own differently named lock file into the copy.
+fn staged_source(reads: &crate::source::StagedReadScope, source: &Path, stage: &Path, role: &'static str, inputs: &mut Vec<SourceInput>, trees: &mut Vec<StagedTree>) -> Result<PathBuf> {
     let canonical=source.canonicalize()?;
-    let basename=source.file_name().or_else(||canonical.file_name()).ok_or_else(||Error::new(format!("{}: source tree must have a directory name",source.display())))?;
-    let destination=stage.join(role).join(basename);
-    copy_sources(source,&destination,role,inputs)?;
-    Ok(destination)
+    let at=match trees.iter().position(|tree|tree.canonical==canonical) {
+        Some(at)=>at,
+        None=>{
+            let basename=source.file_name().or_else(||canonical.file_name()).ok_or_else(||Error::new(format!("{}: source tree must have a directory name",source.display())))?;
+            let destination=stage.join(role).join(basename);
+            let mut tree_inputs=Vec::new();
+            let mut icons=std::collections::BTreeMap::new();
+            // Only the directory itself exists on disk: the compilers write their lock files into it.
+            fs::create_dir_all(&destination)?;
+            walk_sources(source,source,Some(&destination),Some(&mut ReleaseStaging {reads,icons:&mut icons}),&mut tree_inputs)?;
+            trees.push(StagedTree {canonical,staged:destination,inputs:tree_inputs,icons});
+            trees.len()-1
+        }
+    };
+    inputs.extend(trees[at].inputs.iter().map(|input|SourceInput {path:format!("{role}/{}",input.path),blake3:input.blake3}));
+    Ok(trees[at].staged.clone())
 }
 
 /// Only compiler inputs enter the recipe: source KDL and codex WebP pictures.
 /// ID locks are generated authoring outputs and are never inputs to dense compilation.
+#[cfg(test)]
 fn copy_sources(source: &Path, destination: &Path, role: &str, inputs: &mut Vec<SourceInput>) -> Result<()> {
     read_source_inputs(source,Some(destination),role,inputs)
 }
 
 fn read_source_inputs(source: &Path, destination: Option<&Path>, role: &str, inputs: &mut Vec<SourceInput>) -> Result<()> {
-    fn walk(root: &Path, source: &Path, destination: Option<&Path>, role: &str, inputs: &mut Vec<SourceInput>) -> Result<()> {
-        if let Some(destination)=destination { fs::create_dir_all(destination)?; }
-        let mut entries=fs::read_dir(source)?.collect::<std::io::Result<Vec<_>>>()?;
-        entries.sort_by_key(|entry|entry.file_name());
-        for entry in entries {
-            let path=entry.path();
-            let kind=entry.file_type()?;
-            if kind.is_symlink() { return Err(Error::new(format!("{}: symlinked source inputs are unsupported",path.display()))); }
-            let copied=destination.map(|directory|directory.join(entry.file_name()));
-            if kind.is_dir() {
-                if entry.file_name()!=".git" { walk(root,&path,copied.as_deref(),role,inputs)?; }
-            } else if kind.is_file() && (path.extension().is_some_and(|extension|extension=="kdl") || path.strip_prefix(root).ok().is_some_and(|relative|relative.starts_with("icons/")&&path.extension().is_some_and(|extension|extension=="webp"))) {
-                let relative=path.strip_prefix(root).expect("walk stays within source root").to_str().ok_or_else(||Error::new("source paths must be valid UTF-8"))?.replace('\\',"/");
-                let bytes=fs::read(&path)?;
-                if let Some(copied)=copied { fs::write(copied,&bytes)?; }
-                inputs.push(SourceInput {path:format!("{role}/{relative}"),blake3:Digest::of(&bytes)});
+    let mut relative=Vec::new();
+    walk_sources(source,source,destination,None,&mut relative)?;
+    inputs.extend(relative.into_iter().map(|input|SourceInput {path:format!("{role}/{}",input.path),blake3:input.blake3}));
+    Ok(())
+}
+
+/// Where a release walk puts what it reads instead of on disk: the KDL files become the
+/// compilers' view of the staged directory, and the pictures are held by file stem, so the
+/// bytes compiled are the bytes hashed.
+struct ReleaseStaging<'a> {
+    reads: &'a crate::source::StagedReadScope,
+    icons: &'a mut std::collections::BTreeMap<String,Vec<u8>>,
+}
+
+/// Reads every compiler input under `root`, recording its path relative to `root`. Files are
+/// copied below `destination` when one is given, except that a release walk stages them in
+/// memory under the same paths instead.
+fn walk_sources(root: &Path, source: &Path, destination: Option<&Path>, mut release: Option<&mut ReleaseStaging<'_>>, inputs: &mut Vec<SourceInput>) -> Result<()> {
+    if release.is_none() && let Some(destination)=destination { fs::create_dir_all(destination)?; }
+    let mut entries=fs::read_dir(source)?.collect::<std::io::Result<Vec<_>>>()?;
+    entries.sort_by_key(|entry|entry.file_name());
+    for entry in entries {
+        let path=entry.path();
+        let kind=entry.file_type()?;
+        if kind.is_symlink() { return Err(Error::new(format!("{}: symlinked source inputs are unsupported",path.display()))); }
+        let copied=destination.map(|directory|directory.join(entry.file_name()));
+        if kind.is_dir() {
+            if entry.file_name()!=".git" { walk_sources(root,&path,copied.as_deref(),release.as_deref_mut(),inputs)?; }
+        } else if kind.is_file() {
+            let is_kdl=path.extension().is_some_and(|extension|extension=="kdl");
+            let is_picture=!is_kdl && path.strip_prefix(root).ok().is_some_and(|relative|relative.starts_with("icons/")&&path.extension().is_some_and(|extension|extension=="webp"));
+            if !is_kdl && !is_picture { continue; }
+            let relative=path.strip_prefix(root).expect("walk stays within source root").to_str().ok_or_else(||Error::new("source paths must be valid UTF-8"))?.replace('\\',"/");
+            let bytes=fs::read(&path)?;
+            inputs.push(SourceInput {path:relative,blake3:Digest::of(&bytes)});
+            match (release.as_deref_mut(),copied) {
+                (Some(release),Some(copied))=>if is_kdl { crate::source::stage_file(release.reads,&copied,&bytes)?; }
+                    // Only files directly under icons/ are pictures of a thing; the codex reader looks nowhere deeper.
+                    else if path.parent()==Some(&root.join("icons")) {
+                        let stem=path.file_stem().and_then(|stem|stem.to_str()).ok_or_else(||Error::new(format!("{}: a picture is named by its file",path.display())))?;
+                        release.icons.insert(stem.to_owned(),bytes);
+                    },
+                (None,Some(copied))=>fs::write(copied,&bytes)?,
+                (_,None)=>{},
             }
         }
-        Ok(())
     }
-    walk(source,source,destination,role,inputs)
+    Ok(())
 }
 
 /// Describe retained source inputs for an authoring operation that transformed an

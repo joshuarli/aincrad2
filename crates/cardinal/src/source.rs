@@ -21,19 +21,81 @@ impl SourceNode {
 /// One parsed source file: its normalized text hash and its top-level nodes.
 pub(crate) struct SourceText { pub blake3:[u8;32], pub text:String, pub nodes:Vec<SourceNode> }
 
+/// What a release build has already read from its private staged copy. Every pack of one
+/// release reads the same staged files, so reading each file and listing each directory once
+/// replaces a dozen repeated passes over the tree.
+#[derive(Default)]
+struct StagedReads {
+    files: std::collections::BTreeMap<std::path::PathBuf,std::rc::Rc<(String,[u8;32])>>,
+    listings: std::collections::BTreeMap<std::path::PathBuf,Vec<std::path::PathBuf>>,
+}
+
+thread_local! { static STAGED_READS: std::cell::RefCell<Option<StagedReads>> = const { std::cell::RefCell::new(None) }; }
+
+/// While alive, reads of source files and directory listings are remembered. It is only for
+/// trees nothing else writes KDL into for its duration: a release's staged copy, where the
+/// compilers add only ID lock files, which these reads never see.
+pub(crate) struct StagedReadScope;
+
+impl StagedReadScope {
+    pub(crate) fn begin() -> StagedReadScope {
+        STAGED_READS.with(|reads| { let mut reads=reads.borrow_mut(); assert!(reads.is_none(),"staged reads do not nest"); *reads=Some(StagedReads::default()); });
+        StagedReadScope
+    }
+}
+
+impl Drop for StagedReadScope {
+    fn drop(&mut self) { STAGED_READS.with(|reads| *reads.borrow_mut()=None); }
+}
+
+/// A file's text with line endings normalized, and its hash.
+fn normalized(text:String)->std::rc::Rc<(String,[u8;32])> {
+    let text=text.replace("\r\n","\n");
+    let blake3=*blake3::hash(text.as_bytes()).as_bytes();
+    std::rc::Rc::new((text,blake3))
+}
+
+fn read_normalized(path:&Path)->Result<std::rc::Rc<(String,[u8;32])>> {
+    if let Some(known)=STAGED_READS.with(|reads| reads.borrow().as_ref().and_then(|reads|reads.files.get(path).cloned())) { return Ok(known); }
+    let text=std::fs::read_to_string(path).map_err(|error|Error::from(error).context(format!("reading {}",path.display())))?;
+    let read=normalized(text);
+    STAGED_READS.with(|reads| if let Some(reads)=reads.borrow_mut().as_mut() { reads.files.insert(path.to_owned(),read.clone()); });
+    Ok(read)
+}
+
+/// Makes `bytes` the content of the source file at `path` for as long as the scope lives,
+/// without writing it anywhere: the staged tree exists only in memory, apart from the lock
+/// files the compilers write beside it.
+pub(crate) fn stage_file(_scope:&StagedReadScope,path:&Path,bytes:&[u8])->Result<()> {
+    let text=std::str::from_utf8(bytes).map_err(|error|Error::new(format!("reading {}: {error}",path.display())))?.to_owned();
+    let read=normalized(text);
+    STAGED_READS.with(|reads| reads.borrow_mut().as_mut().expect("a staged read scope is live while it is borrowed").files.insert(path.to_owned(),read));
+    Ok(())
+}
+
+/// Whether `path` is a source file, staged or on disk.
+fn is_source_file(path:&Path)->bool {
+    STAGED_READS.with(|reads| reads.borrow().as_ref().is_some_and(|reads|reads.files.contains_key(path))) || path.is_file()
+}
+
 /// Parses a KDL file. Line endings are normalized first so a checkout's newline
 /// convention never changes a fingerprint.
 pub(crate) fn parse_source(path:&Path)->Result<SourceText> {
-    let text=std::fs::read_to_string(path).map_err(|error|Error::from(error).context(format!("reading {}",path.display())))?.replace("\r\n","\n");
-    let parsed=kdl::parse(&text).map_err(|error|Error::new(format!("{}:{error}",path.display())))?;
+    let read=read_normalized(path)?;
+    let (text,blake3)=(&read.0,read.1);
+    let parsed=kdl::parse(text).map_err(|error|Error::new(format!("{}:{error}",path.display())))?;
     let nodes=parsed.into_iter().map(|node|SourceNode {path:path.display().to_string(),line:node.line(),node}).collect();
-    Ok(SourceText {blake3:*blake3::hash(text.as_bytes()).as_bytes(),text,nodes})
+    Ok(SourceText {blake3,text:text.clone(),nodes})
 }
 
 /// The `.kdl` files of a pack directory and of every directory under it, ordered by
 /// their path from the pack's root. Source order is ID order, so a pack's layout is
 /// part of what it compiles to.
 pub(crate) fn source_files(dir:&Path)->Result<Vec<std::path::PathBuf>> {
+    if let Some(known)=STAGED_READS.with(|reads| reads.borrow().as_ref().and_then(|reads|reads.listings.get(dir).cloned())) { return Ok(known); }
+    // A staged tree has no files on disk: its listing is the staged files under it.
+    let staged:Vec<std::path::PathBuf>=STAGED_READS.with(|reads| reads.borrow().as_ref().map(|reads|reads.files.keys().filter(|path|path.starts_with(dir)).cloned().collect()).unwrap_or_default());
+    let mut files=staged;
     fn walk(dir:&Path,files:&mut Vec<std::path::PathBuf>)->Result<()> {
         for entry in std::fs::read_dir(dir).map_err(|error|Error::from(error).context(format!("reading {}",dir.display())))? {
             let path=entry?.path();
@@ -42,13 +104,13 @@ pub(crate) fn source_files(dir:&Path)->Result<Vec<std::path::PathBuf>> {
         }
         Ok(())
     }
-    let mut files=Vec::new();
-    walk(dir,&mut files)?;
+    if files.is_empty() { walk(dir,&mut files)?; }
     // A directory named by a number sorts as that number, so floor 2 comes before floor 10.
     files.sort_by_key(|path|path.strip_prefix(dir).unwrap_or(path).components().map(|part|{
         let name=part.as_os_str().to_string_lossy().into_owned();
         (name.parse::<u32>().ok(),name)
     }).collect::<Vec<_>>());
+    STAGED_READS.with(|reads| if let Some(reads)=reads.borrow_mut().as_mut() { reads.listings.insert(dir.to_owned(),files.clone()); });
     Ok(files)
 }
 
@@ -73,7 +135,7 @@ pub(crate) struct Manifest { pub name:String, pub floors:Vec<u32> }
 /// The manifest of a content tree, or nothing for a plain directory of one pack's files.
 pub(crate) fn manifest(dir:&Path)->Result<Option<Manifest>> {
     let path=dir.join(MANIFEST);
-    if !path.is_file() { return Ok(None); }
+    if !is_source_file(&path) { return Ok(None); }
     let parsed=parse_source(&path)?;
     let mut found=Manifest {name:String::new(),floors:Vec::new()};
     for source in &parsed.nodes {

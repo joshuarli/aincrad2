@@ -76,23 +76,39 @@ pub fn parse(text: &str) -> Result<Vec<Node>, ParseError> {
 }
 
 /// Characters that end a bare word.
-fn ends_word(c: char) -> bool { c.is_whitespace() || "\\/(){};[]\"#=".contains(c) }
+fn ends_word(c: char) -> bool { c.is_whitespace() || matches!(c, '\\' | '/' | '(' | ')' | '{' | '}' | ';' | '[' | ']' | '"' | '#' | '=') }
+
+#[derive(Clone, Copy)]
+struct Mark { line: usize, at: usize, line_start: usize }
 
 struct Reader<'t> { text: &'t str, at: usize, line: usize, line_start: usize }
 
 impl Reader<'_> {
-    fn peek(&self) -> Option<char> { self.text[self.at..].chars().next() }
-    fn peek_second(&self) -> Option<char> { self.text[self.at..].chars().nth(1) }
-    fn at_newline(&self) -> bool { self.text[self.at..].starts_with('\n') || self.text[self.at..].starts_with("\r\n") }
-    fn bump(&mut self) {
-        if self.at_newline() {
-            self.at += if self.text[self.at..].starts_with('\n') { 1 } else { 2 };
-            self.line += 1;
-            self.line_start = self.at;
-        } else if let Some(c) = self.peek() { self.at += c.len_utf8(); }
+    fn peek(&self) -> Option<char> {
+        match self.text.as_bytes().get(self.at) { Some(byte) if *byte < 0x80 => Some(*byte as char), Some(_) => self.text[self.at..].chars().next(), None => None }
     }
-    fn column(&self) -> usize { self.text[self.line_start..self.at].chars().count() + 1 }
-    fn error<T>(&self, message: impl Into<String>) -> Result<T, ParseError> { Err(ParseError { line: self.line, column: self.column(), message: message.into() }) }
+    fn peek_second(&self) -> Option<char> { self.text[self.at..].chars().nth(1) }
+    fn at_newline(&self) -> bool {
+        let bytes = self.text.as_bytes();
+        match bytes.get(self.at) { Some(b'\n') => true, Some(b'\r') => bytes.get(self.at + 1) == Some(&b'\n'), _ => false }
+    }
+    fn bump(&mut self) {
+        let bytes = self.text.as_bytes();
+        match bytes.get(self.at) {
+            Some(b'\n') => { self.at += 1; self.line += 1; self.line_start = self.at; }
+            Some(b'\r') if bytes.get(self.at + 1) == Some(&b'\n') => { self.at += 2; self.line += 1; self.line_start = self.at; }
+            Some(byte) if *byte < 0x80 => self.at += 1,
+            Some(_) => if let Some(c) = self.peek() { self.at += c.len_utf8(); },
+            None => {}
+        }
+    }
+    /// A place to report from later. The column is counted only when an error is built, since
+    /// almost every mark is never reported.
+    fn mark(&self) -> Mark { Mark { line: self.line, at: self.at, line_start: self.line_start } }
+    fn refuse(&self, mark: Mark, message: impl Into<String>) -> ParseError {
+        ParseError { line: mark.line, column: self.text[mark.line_start..mark.at].chars().count() + 1, message: message.into() }
+    }
+    fn error<T>(&self, message: impl Into<String>) -> Result<T, ParseError> { Err(self.refuse(self.mark(), message)) }
 
     /// Spaces, tabs and a `//` comment, up to but not including the newline. Says whether there was any.
     fn skip_inline(&mut self) -> Result<bool, ParseError> {
@@ -114,12 +130,12 @@ impl Reader<'_> {
     }
 
     /// The nodes up to the end of the text, or, inside braces opened at `open`, up to their closing brace.
-    fn nodes(&mut self, open: Option<(usize, usize)>) -> Result<Vec<Node>, ParseError> {
+    fn nodes(&mut self, open: Option<Mark>) -> Result<Vec<Node>, ParseError> {
         let mut nodes = Vec::new();
         loop {
             self.skip_inline()?;
             match self.peek() {
-                None => return match open { None => Ok(nodes), Some((line, column)) => Err(ParseError { line, column, message: "`{` is never closed".to_owned() }) },
+                None => return match open { None => Ok(nodes), Some(open) => Err(self.refuse(open, "`{` is never closed")) },
                 Some('}') if open.is_some() => { self.bump(); return Ok(nodes); }
                 Some('}') => return self.error("`}` closes no `{`"),
                 Some(';') => self.bump(),
@@ -142,7 +158,7 @@ impl Reader<'_> {
                 None | Some(';' | '}') => break,
                 Some(_) if self.at_newline() => break,
                 Some('{') => {
-                    let open = (self.line, self.column());
+                    let open = self.mark();
                     self.bump();
                     node.children = Some(self.nodes(Some(open))?);
                     node.span.end = self.at;
@@ -155,9 +171,9 @@ impl Reader<'_> {
                 }
                 Some(c) if !separated => return self.error(format!("expected a space before `{c}`")),
                 Some(_) => {
-                    let (line, column) = (self.line, self.column());
+                    let at = self.mark();
                     let entry = self.entry()?;
-                    if let Some(name) = entry.name().filter(|name| node.prop(name).is_some()) { return Err(ParseError { line, column, message: format!("property `{name}` is given twice") }); }
+                    if let Some(name) = entry.name().filter(|name| node.prop(name).is_some()) { return Err(self.refuse(at, format!("property `{name}` is given twice"))); }
                     node.entries.push(entry);
                     node.span.end = self.at;
                 }
@@ -168,13 +184,13 @@ impl Reader<'_> {
 
     /// One argument or one property.
     fn entry(&mut self) -> Result<Entry, ParseError> {
-        let (line, column) = (self.line, self.column());
+        let at = self.mark();
         let start = self.at;
         let first = self.value()?;
         let first_span = start..self.at;
         let followed_by_equals = { let before = (self.at, self.line, self.line_start); self.skip_inline()?; let found = self.peek() == Some('='); (self.at, self.line, self.line_start) = before; found };
         if !followed_by_equals { return Ok(Entry { name: None, value: first, value_span: first_span }); }
-        let Value::String(name) = first else { return Err(ParseError { line, column, message: "a property name is a word or a quoted string".to_owned() }) };
+        let Value::String(name) = first else { return Err(self.refuse(at, "a property name is a word or a quoted string".to_owned())) };
         self.skip_inline()?;
         self.bump();
         self.skip_inline()?;
@@ -188,21 +204,21 @@ impl Reader<'_> {
         match self.peek() {
             Some('"') => Ok(Value::String(self.quoted()?)),
             Some('#') => {
-                let (line, column) = (self.line, self.column());
+                let at = self.mark();
                 self.bump();
                 let word = self.word();
                 match word.as_str() {
                     "true" => Ok(Value::Bool(true)),
                     "false" => Ok(Value::Bool(false)),
-                    "null" => Err(ParseError { line, column, message: "`#null` is not supported by this reader".to_owned() }),
-                    _ if word.is_empty() && matches!(self.peek(), Some('"' | '#')) => Err(ParseError { line, column, message: "raw strings are not supported by this reader".to_owned() }),
-                    _ => Err(ParseError { line, column, message: format!("`#{word}` is not supported by this reader; only `#true` and `#false`") }),
+                    "null" => Err(self.refuse(at, "`#null` is not supported by this reader".to_owned())),
+                    _ if word.is_empty() && matches!(self.peek(), Some('"' | '#')) => Err(self.refuse(at, "raw strings are not supported by this reader".to_owned())),
+                    _ => Err(self.refuse(at, format!("`#{word}` is not supported by this reader; only `#true` and `#false`"))),
                 }
             }
             Some('(') => self.error("type annotations are not supported by this reader"),
             Some(c @ ('{' | '}' | ')' | '[' | ']' | '=' | ';')) => self.error(format!("expected a value, found `{c}`")),
             _ => {
-                let (line, column) = (self.line, self.column());
+                let at = self.mark();
                 let word = self.word();
                 if word.is_empty() { return self.error("expected a value"); }
                 let digits = word.strip_prefix(['+', '-']).unwrap_or(&word);
@@ -211,12 +227,12 @@ impl Reader<'_> {
                         else if digits.starts_with("0x") || digits.starts_with("0o") || digits.starts_with("0b") || digits.contains('_') { Some("hex, octal, binary and underscored numbers are not supported by this reader") }
                         else if digits.contains(['.', 'e', 'E']) { Some("floats are not supported by this reader") }
                         else { Some("a number is a plain decimal integer") };
-                    if let Some(message) = refusal { return Err(ParseError { line, column, message: message.to_owned() }); }
+                    if let Some(message) = refusal { return Err(self.refuse(at, message.to_owned())); }
                     return word.parse::<i64>().map(Value::Integer)
                         .or_else(|_| word.parse::<u64>().map(Value::UnsignedInteger))
-                        .map_err(|_| ParseError { line, column, message: format!("`{word}` is outside the supported integer range -9223372036854775808..=18446744073709551615") });
+                        .map_err(|_| self.refuse(at, format!("`{word}` is outside the supported integer range -9223372036854775808..=18446744073709551615")));
                 }
-                if matches!(word.as_str(), "true" | "false" | "null" | "inf" | "-inf" | "nan") { return Err(ParseError { line, column, message: format!("`{word}` must be written `#{word}` or quoted; a bare word cannot be a keyword") }); }
+                if matches!(word.as_str(), "true" | "false" | "null" | "inf" | "-inf" | "nan") { return Err(self.refuse(at, format!("`{word}` must be written `#{word}` or quoted; a bare word cannot be a keyword"))); }
                 Ok(Value::String(word))
             }
         }
@@ -231,23 +247,23 @@ impl Reader<'_> {
 
     fn bare_name(&mut self) -> Result<String, ParseError> {
         if let Some(c) = self.peek().filter(|c| ends_word(*c)) { return self.error(format!("expected a node name, found `{c}`")); }
-        let (line, column) = (self.line, self.column());
+        let at = self.mark();
         match self.value()? {
             Value::String(name) => Ok(name),
-            _ => Err(ParseError { line, column, message: "a node name is a word or a quoted string".to_owned() }),
+            _ => Err(self.refuse(at, "a node name is a word or a quoted string".to_owned())),
         }
     }
 
     /// A double-quoted string on one line; `\"`, `\\`, `\n` and `\t` are the escapes.
     fn quoted(&mut self) -> Result<String, ParseError> {
-        let (line, column) = (self.line, self.column());
+        let at = self.mark();
         if self.text[self.at..].starts_with("\"\"\"") { return self.error("multi-line strings are not supported by this reader"); }
         self.bump();
         let mut out = String::new();
         loop {
             match self.peek() {
-                None => return Err(ParseError { line, column, message: "string is never closed".to_owned() }),
-                Some(_) if self.at_newline() => return Err(ParseError { line, column, message: "string is never closed on its line".to_owned() }),
+                None => return Err(self.refuse(at, "string is never closed".to_owned())),
+                Some(_) if self.at_newline() => return Err(self.refuse(at, "string is never closed on its line".to_owned())),
                 Some('"') => { self.bump(); return Ok(out); }
                 Some('\\') => {
                     self.bump();
