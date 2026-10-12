@@ -544,7 +544,8 @@ where whole worlds took 1.7 GB. What still grows in them is live state that chan
 place: the commitments and messages (`standing`, 3.8 MB on day 60) and the people
 (3.7 MB). The run's writer feeds each history's digest only what
 was appended since its previous checkpoint and hashes only the body, so writing one costs
-the day's growth plus the live state; nothing hashes the complete world while the run
+the day's growth plus the live state (the final checkpoint is written by that same writer, and a
+floor's by a writer that starts from the digest of the day it was replayed from); nothing hashes the complete world while the run
 goes on. Restoring checks the body digest, takes each prefix from the stored history
 (the run's, or a live world's that went on from the checkpoint), refuses it unless its
 digest matches, so an altered or wrong history cannot become a replay boundary, and

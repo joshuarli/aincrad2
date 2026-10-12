@@ -162,6 +162,12 @@ impl std::ops::DerefMut for SharedWorld {
 #[derive(Default)]
 struct PrefixDigests { chronicle:KnownDigests, propagation:KnownDigests }
 type KnownDigests=std::sync::Mutex<std::collections::BTreeMap<usize,HistoryDigest>>;
+/// The digests of the prefixes of one run's histories that its checkpoint writers have already
+/// computed. A writer given them (`CheckpointWriter::sharing`) starts from the longest prefix
+/// known, so a floor's checkpoint, written from a replay that is a prefix of the run's
+/// histories, digests only what the replay added to the day it began from. Cloning shares them.
+#[derive(Clone,Default)]
+pub struct HistoryDigests(std::sync::Arc<PrefixDigests>);
 
 /// The world as it stood at the end of the minute a floor's boss fell.
 #[derive(Clone)]
@@ -282,6 +288,14 @@ fn digest_prefix<T:Serialize>(prefix:&[T],known:Option<&KnownDigests>)->Result<[
     if let Some(known)=known {lock(known).insert(len,computed);}
     Ok(found)
 }
+/// `own`, or a known digest of a longer prefix that is no longer than `len`.
+fn longest_known(own:HistoryDigest,known:&KnownDigests,len:usize)->HistoryDigest {
+    let known=known.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
+    match known.range(..=len).next_back() {Some((_,digest)) if digest.len>own.len=>digest.clone(),_=>own}
+}
+fn record_known(known:&KnownDigests,digest:&HistoryDigest) {
+    known.lock().unwrap_or_else(std::sync::PoisonError::into_inner).insert(digest.len,digest.clone());
+}
 /// Writes one checkpoint and returns its digest (see `CheckpointDigest`).
 pub fn write_checkpoint(path:&Path,world:&mut World)->Result<CheckpointDigest> {
     let mut writer=CheckpointWriter::default();writer.submit(path,world)?;
@@ -303,11 +317,18 @@ pub type CheckpointDigest=[u8;32];
 /// `finish` must be called before anything reads the checkpoint or the run is declared
 /// complete. One writer follows one world: its digests continue from its last checkpoint.
 #[derive(Default)]
-pub struct CheckpointWriter { pending:Option<std::thread::JoinHandle<std::result::Result<CheckpointDigest,String>>>, chronicle:HistoryDigest, propagation:HistoryDigest }
+pub struct CheckpointWriter { pending:Option<std::thread::JoinHandle<std::result::Result<CheckpointDigest,String>>>, chronicle:HistoryDigest, propagation:HistoryDigest, shared:Option<HistoryDigests> }
 impl CheckpointWriter {
+    /// A writer that records the digest of every prefix it writes in `shared` and starts from the
+    /// longest prefix already there. The world it follows must have the histories `shared`
+    /// describes as prefixes.
+    pub fn sharing(shared:&HistoryDigests)->Self {Self {shared:Some(shared.clone()),..Self::default()}}
     pub fn submit(&mut self,path:&Path,world:&mut World)->Result<()> {
         self.finish()?;
         let (mut chronicle,mut propagation)=(self.chronicle.clone(),self.propagation.clone());
+        if let Some(shared)=&self.shared {
+            chronicle=longest_known(chronicle,&shared.0.chronicle,world.chronicle.len());propagation=longest_known(propagation,&shared.0.propagation,world.propagation.len());
+        }
         let (valid,digests)=std::thread::scope(|scope| {
             let validation=scope.spawn(|| world.validate_invariants());
             let digests=chronicle.extend(&world.chronicle).and_then(|chronicle_digest|Ok((chronicle_digest,propagation.extend(&world.propagation)?)));
@@ -320,6 +341,7 @@ impl CheckpointWriter {
         (world.chronicle,world.propagation)=histories;
         let body=body?;
         let head=CheckpointHead {save_format:a2_sim::world::SAVE_FORMAT,chronicle_len:u32::try_from(world.chronicle.len())?,chronicle:chronicle_digest,propagation_len:u32::try_from(world.propagation.len())?,propagation:propagation_digest,body:[0;32]};
+        if let Some(shared)=&self.shared {record_known(&shared.0.chronicle,&chronicle);record_known(&shared.0.propagation,&propagation);}
         (self.chronicle,self.propagation)=(chronicle,propagation);
         let path=path.to_path_buf();
         self.pending=Some(std::thread::spawn(move || {
@@ -347,6 +369,11 @@ impl CheckpointWriter {
 /// and `propagation` (the run's stored histories, or a live world's that has gone on from it).
 pub fn restore_snapshot(content:&Content,battle:&a2_battle::BattlePack,path:&Path,chronicle:&[a2_sim::ChronicleEvent],propagation:&[a2_sim::PropagationRecord])->Result<World> {
     restore_snapshot_from(content,battle,path,Prefix::Borrowed(chronicle,None),Prefix::Borrowed(propagation,None))
+}
+/// `restore_snapshot` for a world that has gone on from the checkpoint, reusing and adding to the
+/// digests of the run's history prefixes that `digests` holds.
+pub fn restore_snapshot_sharing(content:&Content,battle:&a2_battle::BattlePack,path:&Path,chronicle:&[a2_sim::ChronicleEvent],propagation:&[a2_sim::PropagationRecord],digests:&HistoryDigests)->Result<World> {
+    restore_snapshot_from(content,battle,path,Prefix::Borrowed(chronicle,Some(&digests.0.chronicle)),Prefix::Borrowed(propagation,Some(&digests.0.propagation)))
 }
 /// `restore_snapshot` against a loaded run's histories, reusing the prefix digests its world keeps.
 fn restore_run_snapshot(run:&SavedRun,path:&Path)->Result<World> {
@@ -394,8 +421,10 @@ pub fn floor_path(root: &Path, floor: u8) -> PathBuf {
 }
 
 /// Stores the world at a floor's completion and returns its entry for the run's metadata.
-pub fn write_floor(root: &Path, clear: &Clear, world: &mut World) -> Result<FloorMeta> {
-    let checkpoint=write_checkpoint(&floor_path(root, clear.floor), world)?;
+/// `digests` are those of the run's histories, of which the world's must be prefixes.
+pub fn write_floor(root: &Path, clear: &Clear, world: &mut World, digests: &HistoryDigests) -> Result<FloorMeta> {
+    let mut writer=CheckpointWriter::sharing(digests);writer.submit(&floor_path(root, clear.floor), world)?;
+    let checkpoint=writer.join()?.ok_or("the checkpoint writer lost a submitted write")?;
     Ok(floor_meta(clear, world, checkpoint))
 }
 /// The entry for the run's metadata of a floor already stored, restored against the
@@ -460,18 +489,37 @@ pub fn create_release(root:&Path,release:&a2_release::LoadedRelease,world:&World
     crate::weekly::Writer::begin(root,world)?.finish(world,&world.hash())
 }
 
-/// Completes a saved run. `meta.final_hash` must be `world.hash()`: the caller computes it
-/// once for the metadata and the weekly series, and it is not computed again here. A run whose
-/// metadata names another hash is refused when it is loaded.
+/// Writes the run's two append-only histories, which every checkpoint holds a prefix of. It
+/// reads the world only, so it may run while other readers of the final world work.
+pub fn write_histories(root:&Path,world:&World)->Result<()> {
+    std::thread::scope(|scope| {
+        let propagation=scope.spawn(|| write_binary(&root.join("propagation.bin"),&world.propagation).map_err(|error|error.to_string()));
+        let chronicle=(||->Result<()> {fs::write(root.join("chronicle.bin"),a2_analysis::chronicle_storage::encode(&world.chronicle,&world.content_fp)?)?;Ok(())})();
+        let propagation=propagation.join().expect("propagation writer panicked");
+        chronicle?;propagation?;Ok(())
+    })
+}
+
+/// Completes a saved run whose histories are not yet written. `meta.final_hash` must be
+/// `world.hash()`: the caller computes it once for the metadata and the weekly series, and it
+/// is not computed again here. A run whose metadata names another hash is refused when it is loaded.
 pub fn finish(root: &Path, meta: &RunMeta, world: &mut World) -> Result<()> {
+    write_histories(root,world)?;
+    finish_after_histories(root,meta,world,&mut CheckpointWriter::default())
+}
+
+/// Completes a saved run whose histories `write_histories` has written. The final checkpoint
+/// is written by `checkpoints`, the writer that followed the run's daily checkpoints, so only
+/// what the histories gained since its last one is encoded and digested, and the final world's
+/// invariants are validated once, by that write. `meta.json` is written last: until it exists
+/// the run does not load.
+pub fn finish_after_histories(root: &Path, meta: &RunMeta, world: &mut World, checkpoints: &mut CheckpointWriter) -> Result<()> {
     let execution=ExecutionIdentity::current()?;execution.validate(&meta.code)?;
     let release=a2_release::load(&root.join("release"),&a2_release::EngineDescriptor::current())?;
     if world.content_fp!=release.packs().content().fingerprint()||world.battle_fp!=release.packs().battle().fingerprint()||world.telling.as_ref()!=release.packs().telling().as_ref() {return Err("final world does not use the retained release".into());}
     crate::weekly::read(root,world,a2_release::Digest::parse(&meta.final_hash)?.bytes())?;
-    world.validate_invariants().map_err(|error|format!("final world violates an invariant: {error}"))?;
-    fs::write(root.join("chronicle.bin"),a2_analysis::chronicle_storage::encode(&world.chronicle,&world.content_fp)?)?;
-    write_binary(&root.join("propagation.bin"),&world.propagation)?;
-    write_checkpoint(&root.join("snapshots/final.bin"), world)?;
+    checkpoints.submit(&root.join("snapshots/final.bin"), world).map_err(|error|format!("final world: {error}"))?;
+    checkpoints.finish()?;
     write_inputs(&root.join("inputs.log"), &world.input_log)?;
     let binding=ReleaseBinding {format:1,release_id:release.id(),manifest_digest:release.manifest_digest(),manifest_format:release.manifest().release_format,execution,scenario:scenario(world,meta.day_cap,meta.profile.as_deref())};
     fs::write(root.join("meta.json"), serde_json::to_vec_pretty(&ArchivedRunMeta {run:meta.clone(),release:binding})?)
@@ -816,6 +864,25 @@ mod snapshot_tests {
         shared.chronicle[0].value+=1;
         assert!(shared.digests.chronicle.lock().unwrap().is_empty(),"digests of the world before a change are dropped");
         assert!(Prefix::Borrowed(&shared.chronicle,Some(&shared.digests.chronicle)).prefix(heads[0].chronicle_len,&heads[0].chronicle,"chronicle").is_err());
+        fs::remove_dir_all(root).unwrap();
+    }
+    #[test]
+    fn a_writer_sharing_digests_writes_the_bytes_a_fresh_writer_would() {
+        let packs=crate::test_support::first_floor();let mut content=packs.content.clone();content.population.count=6;content.resolve_runtime().unwrap();
+        let mut world=World::new(&content,&packs.battle,3);
+        let root=std::env::temp_dir().join(format!("a2-shared-writer-{}",std::process::id()));let _=fs::remove_dir_all(&root);fs::create_dir_all(&root).unwrap();
+        let shared=HistoryDigests::default();let mut daily=CheckpointWriter::sharing(&shared);
+        world.run_until(SimTime(1440));daily.submit(&root.join("d001.bin"),&mut world).unwrap();
+        // A mid-day moment, as a floor's fall is, written by a writer of its own that starts from the day's digests.
+        world.run_until(SimTime(1440+500));
+        let mut floor=CheckpointWriter::sharing(&shared);floor.submit(&root.join("shared.bin"),&mut world).unwrap();
+        let shared_digest=floor.join().unwrap().unwrap();
+        let fresh_digest=write_checkpoint(&root.join("fresh.bin"),&mut world).unwrap();
+        assert_eq!(shared_digest,fresh_digest);
+        assert_eq!(fs::read(root.join("shared.bin")).unwrap(),fs::read(root.join("fresh.bin")).unwrap());
+        // The day's own writer goes on from its last checkpoint to the same bytes too.
+        daily.submit(&root.join("daily.bin"),&mut world).unwrap();daily.finish().unwrap();
+        assert_eq!(fs::read(root.join("daily.bin")).unwrap(),fs::read(root.join("fresh.bin")).unwrap());
         fs::remove_dir_all(root).unwrap();
     }
     #[test]

@@ -846,7 +846,7 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
     let mut world=World::new_shared(Arc::clone(content),Arc::clone(battle),options.seed).told_in(Arc::clone(packs.telling()));
     let mut weekly=options.output.as_ref().map(|root|unmeasured(|| {storage::create_release(root,release,&world)?;weekly::Writer::resume(root,&world)})).transpose()?;
     let mut tuning=options.output.as_ref().map(|root|unmeasured(|| tuning::Writer::begin(root,&mut world))).transpose()?;
-    let mut checkpoints=storage::CheckpointWriter::default();
+    let digests=storage::HistoryDigests::default();let mut checkpoints=storage::CheckpointWriter::sharing(&digests);
     stages.setup=setup_started.elapsed();
     let mut elapsed=std::time::Duration::ZERO; let _=cap_time(options.day_cap)?;let mut peak=PeakState::default();peak.sample(&world);let mut day100=None;
     for day in 1..=options.day_cap {
@@ -866,12 +866,31 @@ fn run_with_release_progress(options:&RunOptions,release:&a2_release::LoadedRele
     }
     timed(&mut stages.snapshot_submit,||unmeasured(|| checkpoints.finish()))?;
     world.finish_stalled();peak.sample(&world);
-    if let Some(tuning)=tuning {timed(&mut stages.tuning,||unmeasured(|| tuning.finish(&mut world)))?;}
+    let final_hash=tuning.map(|tuning|timed(&mut stages.tuning,||unmeasured(|| tuning.finish(&mut world)))).transpose()?;
     stages.simulation=elapsed;
     let elapsed=u64::try_from(elapsed.as_micros())?;
-    // Reading the finished chronicle for stories is no part of the simulation's time, and is timed apart from it.
-    let (recognised,recognition)=timed(&mut stages.recognise,||unmeasured(|| recognise(story,&world)))?;
-    if let Some(root)=&options.output {timed(&mut stages.save_final,||unmeasured(|| save_final(root,content,story,&recognised,options.profile.as_deref(),options.day_cap,elapsed,peak.bytes,weekly.as_mut().expect("saved runs collect weekly state"),&mut world)))?;}
+    // Reading the finished chronicle for stories is no part of the simulation's time. It, the floors' stored worlds
+    // and the run's histories each read the finished world and nothing else, so a saved run does them together;
+    // `recognise` then counts only the time spent waiting for the stories after the rest was done.
+    let (recognised,recognition)=match &options.output {
+        None=>timed(&mut stages.recognise,||unmeasured(|| recognise(story,&world)))?,
+        Some(root)=>{
+            let mut waited=std::time::Duration::ZERO;
+            let result=timed(&mut stages.save_final,||unmeasured(|| -> Result<_> {
+                let (recognition,prepared)=std::thread::scope(|scope| {
+                    let recognition=scope.spawn(|| recognise(story,&world).map_err(|error|error.to_string()));
+                    let prepared=prepare_final(root,&world,&digests);
+                    let started=Instant::now();let recognition=recognition.join().expect("story recognition panicked");
+                    waited=started.elapsed();(recognition,prepared)
+                });
+                let recognised=recognition?;
+                save_final_prepared(root,content,story,&recognised.0,options.profile.as_deref(),options.day_cap,elapsed,peak.bytes,weekly.as_mut().expect("saved runs collect weekly state"),&mut world,prepared?,final_hash.expect("saved runs close their tuning evidence"),&mut checkpoints)?;
+                Ok(recognised)
+            }));
+            stages.recognise=waited;stages.save_final=stages.save_final.saturating_sub(waited);
+            result?
+        }
+    };
     // Persistence allocations stay outside the runtime audit when their owner is released too.
     unmeasured(||drop(weekly));
     Ok((world,recognised,elapsed,recognition,peak,day100,stages))
@@ -1027,36 +1046,63 @@ fn audit_memory(path:&Path)->Result<()> {
 /// day: it is reached by replaying from the last day boundary stored before it (or the
 /// run's first state, when days were not stored) with the turns logged up to that minute,
 /// so it is exactly what the run passed through. A floor already stored is read back.
-fn store_floors(root:&Path,world:&World)->Result<Vec<storage::FloorMeta>> {
-    let content=&world.content;let mut listed=Vec::new();
+fn store_floors(root:&Path,world:&World,digests:&storage::HistoryDigests)->Result<Vec<storage::FloorMeta>> {
+    let content=&world.content;let mut clears=Vec::new();
     for clear in floors::clears(world,content) {
         // Until the run moves past that minute or ends in it, an external player may still act in it.
         if world.time==clear.time&&world.ended.is_none() {break;}
+        clears.push(clear);
+    }
+    // Floors are independent worlds, each carrying a chronicle prefix, so only a few are replayed at once.
+    const REPLAYED_AT_ONCE:usize=4;
+    storage::map_worlds(&clears,REPLAYED_AT_ONCE,|clear|{
         let path=storage::floor_path(root,clear.floor);
-        let restore=|path:&Path|->Result<World> {storage::restore_snapshot(content,&world.battle,path,&world.chronicle,&world.propagation).map(|restored|restored.told_in(world.telling.clone()))};
-        if path.exists() {listed.push(storage::stored_floor_meta(root,&clear,world)?);continue;}
+        let restore=|path:&Path|->Result<World> {storage::restore_snapshot_sharing(content,&world.battle,path,&world.chronicle,&world.propagation,digests).map(|restored|restored.told_in(world.telling.clone()))};
+        if path.exists() {return storage::stored_floor_meta(root,clear,world);}
         let mut at=restore(&storage::preceding_day_path(root,clear.time)?)?;
         if at.time>clear.time {return Err(format!("no stored state precedes the fall of floor {}'s boss at minute {}",clear.floor,clear.time.0).into());}
         feed_inputs(&mut at,&world.input_log,clear.time)?;at.run_until(clear.time);
-        if at.time!=clear.time||floors::clears(&at,content).last()!=Some(&clear) {
+        if at.time!=clear.time||floors::clears(&at,content).last()!=Some(clear) {
             return Err(format!("replaying to minute {} does not arrive at the fall of floor {}'s boss",clear.time.0,clear.floor).into());
         }
-        listed.push(storage::write_floor(root,&clear,&mut at)?);
-    }
-    Ok(listed)
+        // The floor's checkpoint digests its histories from the run's, so the replay's must be the run's own.
+        if world.chronicle.get(..at.chronicle.len())!=Some(&at.chronicle[..])||world.propagation.get(..at.propagation.len())!=Some(&at.propagation[..]) {
+            return Err(format!("replaying to the fall of floor {}'s boss does not reproduce the run's histories",clear.floor).into());
+        }
+        storage::write_floor(root,clear,&mut at,digests)
+    }).into_iter().collect()
+}
+/// What a saved run's finished world gives up to read alone: the floors it stores. The
+/// histories are written by the same step.
+struct PreparedFinal {floors:Vec<storage::FloorMeta>}
+/// Writes the histories and the floors' stored worlds, which read the finished world and
+/// change nothing in it, so they may run beside other readers of it.
+fn prepare_final(root:&Path,world:&World,digests:&storage::HistoryDigests)->Result<PreparedFinal> {
+    std::thread::scope(|scope| {
+        let histories=scope.spawn(move || storage::write_histories(root,world).map_err(|error|error.to_string()));
+        let floors=store_floors(root,world,digests);
+        histories.join().expect("history writer panicked")?;
+        Ok(PreparedFinal {floors:floors?})
+    })
 }
 fn save_final(root:&Path,content:&Content,story:&a2_story::StoryPack,recognised:&stories::Recognised,profile:Option<&str>,day_cap:u32,elapsed:u64,peak:u64,weekly:&mut weekly::Writer,world:&mut World)->Result<()> {
     // Hashing a long run's final world is costly: it is hashed once, for the weekly series and the metadata.
     let final_hash=world.hash();
+    let digests=storage::HistoryDigests::default();
+    let prepared=prepare_final(root,world,&digests)?;
+    save_final_prepared(root,content,story,recognised,profile,day_cap,elapsed,peak,weekly,world,prepared,final_hash,&mut storage::CheckpointWriter::default())
+}
+/// Completes a saved run after `prepare_final`. `checkpoints` is the writer that followed the run's daily checkpoints.
+fn save_final_prepared(root:&Path,content:&Content,story:&a2_story::StoryPack,recognised:&stories::Recognised,profile:Option<&str>,day_cap:u32,elapsed:u64,peak:u64,weekly:&mut weekly::Writer,world:&mut World,prepared:PreparedFinal,final_hash:[u8;32],checkpoints:&mut storage::CheckpointWriter)->Result<()> {
     weekly.checkpoint(world,&final_hash)?;
     let meta=RunMeta {format:storage::RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity()?,players:world.players.len() as u32,day_cap,profile:profile.map(str::to_owned),
-        end_reason:world.ended.as_ref().map_or_else(||if world.pending_decision().is_some(){"external-pending".into()}else{"running".into()},|reason|format!("{reason:?}")),final_hash:a2_sim::world::hex(&final_hash),elapsed_micros:elapsed,floors:store_floors(root,world)?};
+        end_reason:world.ended.as_ref().map_or_else(||if world.pending_decision().is_some(){"external-pending".into()}else{"running".into()},|reason|format!("{reason:?}")),final_hash:a2_sim::world::hex(&final_hash),elapsed_micros:elapsed,floors:prepared.floors};
     storage::write_binary(&root.join("fights.bin"),&world.fights)?;
     storage::write_binary(&root.join("story-log.bin"),&recognised.matches)?;
 
     fs::write(root.join("observations.json"),serde_json::to_vec_pretty(&recognised.matches.iter().map(|matched|told_match(story,matched)).collect::<Vec<_>>())?)?;
     fs::write(root.join("peak-state-bytes.txt"),peak.to_string())?;
-    storage::finish(root,&meta,world)
+    storage::finish_after_histories(root,&meta,world,checkpoints)
 }
 /// Replay regenerates what a run did not store, so it is evidence only when this
 /// executable behaves as the one that recorded the run. No build identity can show that
@@ -2032,7 +2078,7 @@ mod tests {
         require_reproduction(&saved,SimTime(900),SimTime(1000)).unwrap();
         // Saving again reads the stored floor back and does not replay it into something else.
         let before=fs::read(storage::floor_path(&root,1)).unwrap();
-        assert_eq!(store_floors(&root,&saved.world).unwrap(),saved.meta.floors);assert_eq!(fs::read(storage::floor_path(&root,1)).unwrap(),before);
+        assert_eq!(store_floors(&root,&saved.world,&storage::HistoryDigests::default()).unwrap(),saved.meta.floors);assert_eq!(fs::read(storage::floor_path(&root,1)).unwrap(),before);
         fs::remove_dir_all(root).unwrap();
     }
     #[test]

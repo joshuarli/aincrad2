@@ -130,8 +130,24 @@ Still hot, in order:
   `aftermath::of`, `CauseShape::of`; a shared per-kind position index would serve all),
   `fights::promoted` re-resolving every kept fight in every tab (2 to 3 times), and kind-name
   string matches per event in `biography`.
-- **Snapshot submit (5.0 s) and `save_final` (4.8 s).** Commitments, messages and people are
-  edited in place and still grow in every checkpoint, about 0.12 MB a day.
+- **Snapshot submit (5.0 s).** About 85% of each submit is `World::validate_invariants`, which
+  scans the whole chronicle every day (11 ms on day 1, 65 to 90 ms from day 30); the body encode
+  is 10 ms and the history digests (5 ms) run beside the validation. Commitments, messages and
+  people are edited in place and still grow in every checkpoint, about 0.12 MB a day.
+- **Saved-run tail, second wave** (median of 3, `recognise` plus `save_final`: 8.8 s to 2.5 s;
+  tuning sampling 1.5 s to 1.0 s; instructions retired 810 G to 784 G; every run directory file
+  but `meta.json`'s timings and the profile is byte-identical). The final world is hashed once
+  (the tuning record's hash serves the metadata and the weekly series). Story recognition, the
+  floors' replays and the history files read the finished world and nothing else, so they run
+  together, and the floors replay on the tools' workers. The final checkpoint is written by the
+  run's own checkpoint writer (histories digested only past the last day) and is validated once;
+  floor checkpoints and their restores start from the digests of the day they replay from
+  (`HistoryDigests`), and a floor's replay must reproduce the run's histories exactly. The
+  progression recorder classifies each new chronicle event once rather than once per boss, builds
+  a person's view only when a milestone could use it, and reads people on the tools' workers.
+  What is left in the tail: the floor replays (about 0.9 s of simulation each plus restore and a
+  complete-world hash for the floor's metadata entry) and `chronicle_storage::encode` (about 1 s
+  for 44 MB); story recognition itself (1.3 s, in `a2-analysis`) is now hidden behind them.
 - **Daily fight validation**, about 7% of samples: `validate_invariants` re-resolves every kept
   fight. Validating each kept fight once per process would recover it but weakens a check, so it
   is left for a decision.

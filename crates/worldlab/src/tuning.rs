@@ -57,10 +57,14 @@ impl Writer {
     pub(super) fn sample(&mut self,world:&mut World)->Result<()> {
         let events=world.take_tuning_trace();self.sample_events(world,events)
     }
-    pub(super) fn finish(mut self,world:&mut World)->Result<()> {
+    /// Closes the evidence and returns the final world's hash, which it records and the caller
+    /// needs again: hashing a long run's world takes hundreds of milliseconds, so it is done once.
+    pub(super) fn finish(mut self,world:&mut World)->Result<[u8;32]> {
         let events=world.finish_tuning_trace();self.sample_events(world,events)?;
-        self.append(&Frame::Final {minute:world.time.0,final_hash:world.hash(),event_count:self.event_count,
-            progression:serde_json::to_string(&self.progression.report())?})
+        let final_hash=world.hash();
+        self.append(&Frame::Final {minute:world.time.0,final_hash,event_count:self.event_count,
+            progression:serde_json::to_string(&self.progression.report())?})?;
+        Ok(final_hash)
     }
 }
 

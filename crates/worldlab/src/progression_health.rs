@@ -44,6 +44,13 @@ struct Candidates {
     eligible:Vec<PlayerId>,on_floor:Vec<PlayerId>,known:Vec<PlayerId>,eligible_known:Vec<PlayerId>,route:Vec<PlayerId>,
     usable:Vec<PlayerId>,front:usize,front_route:Vec<PlayerId>,
 }
+impl Candidates {
+    fn append(&mut self,mut later:Self) {
+        self.eligible.append(&mut later.eligible);self.on_floor.append(&mut later.on_floor);self.known.append(&mut later.known);
+        self.eligible_known.append(&mut later.eligible_known);self.route.append(&mut later.route);self.usable.append(&mut later.usable);
+        self.front+=later.front;self.front_route.append(&mut later.front_route);
+    }
+}
 
 #[derive(Clone,Debug,Serialize,Deserialize)]
 struct RouteSample {from_minute:u32,to_minute:u32,front:usize,front_route:usize}
@@ -96,32 +103,54 @@ impl Recorder {
             if let Some(clear)=boss.cleared_minute {
                 for mark in [&mut boss.first_any_eligible,&mut boss.first_on_floor_eligible] {if mark.as_ref().is_some_and(|mark|mark.to_minute>clear) {*mark=None;}}
             }
-            for event in &world.chronicle[self.chronicle_cursor..] {
-                let kind=world.content.chronicle_kinds[event.kind.index()].name.as_str();
+        }
+        // Each new event is classified once rather than once per boss: a run's day holds tens of
+        // thousands of events and the pack many bosses.
+        for event in &world.chronicle[self.chronicle_cursor..] {
+            let kind=world.content.chronicle_kinds[event.kind.index()].name.as_str();
+            if kind!="discovery"&&kind!="raid-announced" {continue;}
+            for boss in &mut self.bosses {
                 if boss.first_discovery.is_none()&&kind=="discovery"&&event.location==boss.room {boss.first_discovery=Some(Milestone::receipt(event));}
                 if boss.first_raid_call.is_none()&&kind=="raid-announced"&&event.commitment.and_then(|id|world.standing.commitments.get(id.index()))
                     .is_some_and(|commitment|matches!(commitment.proposal,Proposal::RaidSignup {boss:target} if target==boss.boss)) {boss.first_raid_call=Some(Milestone::receipt(event));}
             }
         }
-        let mut candidates:Vec<_>=(0..self.bosses.len()).map(|_|Candidates::default()).collect();
-        for player in world.players.iter().filter(|player|player.is_alive()) {
+        // Observing a person is independent of observing another, so living people are read in
+        // consecutive runs on the tools' workers and each run's finds are appended in run order,
+        // which is the order one pass over the people would have found them in.
+        let living:Vec<&a2_sim::state::Player>=world.players.iter().filter(|player|player.is_alive()).collect();
+        let runs:Vec<&[&a2_sim::state::Player]>=living.chunks(living.len().div_ceil(16).max(1)).collect();
+        let bosses=&self.bosses;
+        let mut candidates:Vec<Candidates>=(0..bosses.len()).map(|_|Candidates::default()).collect();
+        for found_by_run in a2_base::native_parallel::map(&runs,|people|{
+            let mut candidates:Vec<Candidates>=(0..bosses.len()).map(|_|Candidates::default()).collect();
+            for player in people.iter().copied() {
             // One temporary subjective view serves every boss; it is dropped before
             // observing the next actor, keeping sampling work and memory bounded.
             let mut observed=None;
-            for (boss,found) in self.bosses.iter().zip(&mut candidates) {
+            for (boss,found) in bosses.iter().zip(&mut candidates) {
                 if boss.cleared_minute.is_some_and(|clear|clear<to) {continue;}
                 let qualifies=u16::from(player.body.level)>=boss.required_level;
                 let here=world.content.runtime.floor_of(player.body.location)==boss.floor;
                 if qualifies {if boss.first_any_eligible.is_none() {found.eligible.push(player.id);}if here&&boss.first_on_floor_eligible.is_none() {found.on_floor.push(player.id);}}
                 if boss.opened_minute.is_none() {continue;}
                 if qualifies {found.front+=1;}
+                // Building a view is the sample's main cost, so a person is observed only when this
+                // boss still has a milestone this person could set, or the front count needs the route.
+                let wants_known=boss.first_room_known.is_none()||(qualifies&&here&&boss.first_eligible_room_known.is_none());
+                let wants_route=qualifies||boss.first_usable_route.is_none();
+                if !wants_known&&!wants_route {continue;}
                 let view=observed.get_or_insert_with(||world.observe(player.id));
-                if knows_room(view,&world.content,boss.room) {if boss.first_room_known.is_none() {found.known.push(player.id);}if qualifies&&here&&boss.first_eligible_room_known.is_none() {found.eligible_known.push(player.id);}}
-                if a2_sim::agent::travel_minutes(view,&world.content,boss.room).is_some() {
+                if wants_known&&knows_room(view,&world.content,boss.room) {if boss.first_room_known.is_none() {found.known.push(player.id);}if qualifies&&here&&boss.first_eligible_room_known.is_none() {found.eligible_known.push(player.id);}}
+                if wants_route&&a2_sim::agent::travel_minutes(view,&world.content,boss.room).is_some() {
                     if boss.first_usable_route.is_none() {found.usable.push(player.id);}
                     if qualifies {found.front_route.push(player.id);if here&&boss.first_eligible_route.is_none() {found.route.push(player.id);}}
                 }
             }
+            }
+            candidates
+        }) {
+            for (total,found) in candidates.iter_mut().zip(found_by_run) {total.append(found);}
         }
         for (boss,found) in self.bosses.iter_mut().zip(candidates) {
             for (slot,actors) in [(&mut boss.first_any_eligible,found.eligible),(&mut boss.first_on_floor_eligible,found.on_floor),(&mut boss.first_room_known,found.known),
