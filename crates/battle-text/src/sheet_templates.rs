@@ -15,7 +15,7 @@ macro_rules! templates {($($name:literal),* $(,)?)=>{[$((concat!("battle/",$name
 pub const BUILT_IN_TEMPLATES: &[(&str, &str)] = &templates![
     "sheet.html", "deferred.html", "damage.html", "healing.html", "calc.html",
     "chips.html", "step.html",
-    "orders.html",
+    "orders.html", "rounds.html", "figure.html", "word.html",
 ];
 
 pub(crate) fn html(markup: impl Into<String>) -> Value { Value::from_safe_string(markup.into()) }

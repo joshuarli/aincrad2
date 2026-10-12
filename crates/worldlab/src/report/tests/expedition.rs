@@ -149,7 +149,7 @@ fn a_raids_sheet_tells_it_from_the_call_to_what_came_after_and_its_fight_opens_a
     let fight_line=sheet.split("<li data-line=\"fight\">").nth(1).unwrap().split("</li>").next().unwrap();
     assert!(fight_line.contains("data-ref=\"e0\" data-kind=\"battle\" data-result=\"won\""));
     let library=ctx.library();
-    assert!(sheet_in(&library,"e0").contains(" in an expedition <a class=\"chip outing\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"),"the fight's summary names the outing it was fought on");
+    assert!(sheet_in(&library,"e0").contains("<dt>Expedition</dt><dd><a class=\"chip outing\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"),"the fight's facts name the outing it was fought on");
     // What came after: within a day of coming home, one of them left.
     let after=sheet.split("data-aftermath>").nth(1).expect("an aftermath").split("</ol>").next().unwrap();
     assert!(plain(after).contains(&format!("Day 4 · 05:20{}",name(1))),"{}",plain(after));
@@ -311,9 +311,9 @@ fn a_fight_two_outings_fought_together_names_both() {
     saved.world.expedition_count=3;saved.world.outings.ended=3;
     saved.world.fights.push(fight);
     let summary=fight_sheet(&saved);
-    let summary=plain(summary.split("</h3>").next().unwrap());
+    let summary=plain(&summary);
     let name=|id:u32|history::player_name(&saved.world,&saved.content,PlayerId(id)).to_owned();
-    assert!(summary.contains(&format!(" in the expeditions {} alone · came home and {} alone · came home in ",name(0),name(1))),"{summary}");
+    assert!(summary.contains(&format!("Expedition{} alone · came home · {} alone · came home",name(0),name(1))),"{summary}");
 }
 
 /// The lede says how deep an outing got by the level of its deepest place, and the route

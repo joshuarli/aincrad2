@@ -1,5 +1,5 @@
-//! A kept fight as a sheet: how everyone came out of it, who went in and as what, then
-//! the fight as the narrator tells it from the record resolved again.
+//! A kept fight as a sheet: what happened in a sentence, where and on what outing, how each
+//! fighter came out, then the fight round by round from the record resolved again.
 use a2_analysis::{fights,history};
 use a2_analysis::told::Rule;
 use a2_battle::{AbilityId,ActorId,Degree,Event,EventKind,GaugeId,LifeState,Log,Outcome,PartId,SideId,SpeciesId,StatusId,WoundId};
@@ -12,18 +12,6 @@ use super::{escape,proper_name};
 mod summary;
 mod roster;
 mod told;
-
-struct Section {
-    title:&'static str,
-    render:for<'a> fn(&Ctx<'a>,&'a FightRecord,&Outcome,&Reading<'_>,bool,&str)->String,
-}
-
-const SECTIONS:&[Section]=&[
-    Section {title:"Summary",render:|ctx,fight,outcome,reading,_,_|ctx.fight_summary(fight,outcome,reading)},
-    Section {title:"Fighters",render:|ctx,fight,outcome,reading,_,_|ctx.fight_roster(fight,outcome,reading)},
-    Section {title:"The fight",render:|ctx,fight,_,reading,deferred,title|ctx.fight_told(fight,reading,deferred,title)},
-];
-
 
 /// How one combatant came out of a fight, in the engine's own units.
 #[derive(Clone,Debug,PartialEq,Eq)]
@@ -203,17 +191,14 @@ impl DeferredLinks for FightLinks<'_,'_> {
 }
 
 impl<'a> Ctx<'a> {
-    /// The party against what it fought, by name: a bout between two people is the two of them.
+    /// What the fight was against: its sheet is told from the party's side, so the title names only the foe.
+    /// A bout between two people has no foe and is named for the two.
     fn fight_title(&self,fight:&FightRecord)->String {
-        let names:Vec<String>=fight.players.iter().map(|player|history::player_name(&self.saved.world,&self.saved.content,*player).to_owned()).collect();
-        if fight.boss.is_none()&&fight.count==0 {return names.join(" vs ");}
-        let party=match names.as_slice() {
-            [] => String::new(),
-            [one] => one.clone(),
-            [first,second] => self.say_plain("fight-title-two",&[("{first}",first.clone()),("{second}",second.clone())]),
-            [first,second,rest @ ..] => self.say_counted("fight-title-more",rest.len(),&[("{first}",first.clone()),("{second}",second.clone())]),
-        };
-        format!("{party} vs {}",self.fight_enemy(fight))
+        if fight.boss.is_none()&&fight.count==0 {
+            let names:Vec<String>=fight.players.iter().map(|player|history::player_name(&self.saved.world,&self.saved.content,*player).to_owned()).collect();
+            return names.join(" vs ");
+        }
+        format!("Against {}",self.fight_enemy(fight))
     }
     fn fight_enemy(&self,fight:&FightRecord)->String {
         match fight.boss {
@@ -246,7 +231,7 @@ impl<'a> Ctx<'a> {
         // The sections tell the one reading of the fight: preparing it is most of what telling a fight costs.
         let dossier=self.dossiers.get_or_init(||fights::DossierIndex::new(&saved.world,&saved.content)).dossier(fight);
         let reading=Reading::new(Source {pack,text:&saved.text,setup:&fight.setup,dossier:&dossier,log:&outcome.log,trace:outcome.trace.as_ref()});
-        let body=SECTIONS.iter().map(|section|(section.render)(self,fight,&outcome,&reading,deferred,section.title)).collect();
+        let body=self.fight_page(fight,&outcome,&reading,deferred);
         let tip=format!("{} · {}",proper_name(&saved.content.locations[fight.location.index()].name),fighters(fight.players.len()));
         Entry {kind:"battle",eyebrow:format!("{} · day {}",label(self,fight),fight.time.day()),title:self.fight_title(fight),tip,body,
             attrs:format!("{}{}",self.data("size","wide"),self.data("result",result_name(fight.result).1))}

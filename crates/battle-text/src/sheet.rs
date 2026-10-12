@@ -25,6 +25,8 @@ use crate::narrate::{Narration, Sentence, Tier, narrate};
 use crate::pack::TermKind;
 use crate::reading::{Reading, Source, Viewpoint};
 
+mod moves;
+
 /// Links that can be represented by a key until a reader opens a calculation.
 pub trait DeferredLinks: Links {
     fn deferred_reference(&self, mention: Mention) -> Option<String>;
@@ -479,6 +481,20 @@ pub fn sheet_deferred(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn D
 pub fn sheet_deferred_with_templates(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn DeferredLinks, templates: &dyn Templates) -> String {
     let deferred = Deferred { links, templates };
     render_sheet(reading, viewpoint, links, &deferred, templates)
+}
+
+/// The round a tick falls in, counted from one: the unit the rounds of a fight's log are cut by.
+pub fn round_of(tick: u32) -> u32 { moves::round_of(tick) }
+
+/// The fight as rounds of moves, one to a line, for a page that draws its own headline and fighters.
+pub fn rounds_with_templates(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Links, templates: &dyn Templates) -> String {
+    moves::rounds(reading, viewpoint, links, links, templates)
+}
+
+/// The same rounds, leaving world references in calculations keyed until the page builds the sheet.
+pub fn rounds_deferred_with_templates(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn DeferredLinks, templates: &dyn Templates) -> String {
+    let deferred = Deferred { links, templates };
+    moves::rounds(reading, viewpoint, links, &deferred, templates)
 }
 
 /// A fighter's morale over the fight: where it entered, where it ended, and the most it

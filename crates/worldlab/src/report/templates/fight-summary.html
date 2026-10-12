@@ -1,9 +1,5 @@
 {#
-  A fight's headline, at the top of its sheet, with the notes that qualify how it ended. Each
-  fighter's figures and earnings sit in the fighters' columns below.
+  What the log of a fight cannot settle, said under it: the figures of damage taken do not
+  add up to the change in vitality of everyone, for some changed between blows without a word.
 #}
-<section class="tally" data-battle-summary>
-    <h3 class="headline" data-tier-text="headline">{{ headline }}</h3>
-    {% if retreated %}<p class="empty">Hunting ended with a retreat after this victory.</p>{% endif %}
-    {% if unsettled %}<p class="note">Some {{ words.vitality_lower }} here changed between blows without the log saying so, so damage taken does not add up to the change for everyone.</p>{% endif %}
-</section>
+<p class="onward">Some {{ words.vitality_lower }} here changed between blows without the log saying so, so damage taken does not add up to the change for everyone.</p>

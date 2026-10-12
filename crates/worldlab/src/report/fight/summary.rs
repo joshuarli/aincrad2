@@ -6,7 +6,12 @@ use a2_battle_text::{sheet,Mention,Reading,Viewpoint};
 use a2_battle::{ActorId,LifeState,Outcome,PartId,StatusId,WoundId};
 use a2_sim::bridge::{FightRecord,FightResult};
 use super::{doings,tally,Origin,Tally};
-use super::super::{assets::html,escape,kind,proper_name,codex::Term,sheets::{Ctx,Ref}};
+use super::super::{assets::html,escape,kind,proper_name,codex::Term,sheets::{Ctx,Ref},skeleton::Skeleton};
+
+/// A sheet's facts strip from labelled values.
+fn facts_of(facts:Vec<(&'static str,String)>,sheet:Skeleton)->Skeleton {
+    facts.into_iter().fold(sheet,|sheet,(label,value)|sheet.highlight(label,value))
+}
 
 /// Names listed as prose lists them: "a", "a and b", "a, b and c".
 fn join_names(mut names:Vec<String>)->String {
@@ -37,12 +42,8 @@ fn folded_statuses(statuses:&[(StatusId,Option<Origin>,u32)])->Vec<(StatusId,Vec
     folded
 }
 
-fn state_name(state:LifeState)->(&'static str,&'static str) {
-    match state {LifeState::Active=>("Alive","alive"),LifeState::Downed=>("Down","down"),LifeState::Dead=>("Dead","dead"),LifeState::Fled=>("Fled","fled"),LifeState::Surrendered=>("Yielded","yielded")}
-}
-fn relative_emphasis(values:&[i64],value:i64)->&'static str {
-    if values.is_empty()||value<=values[(values.len()-1)/2] {return "usual";}
-    if values.len()>=5&&value>=values[values.len()-values.len()/10-1] {"extreme"} else {"high"}
+fn state_name(state:LifeState)->&'static str {
+    match state {LifeState::Active=>"alive",LifeState::Downed=>"down",LifeState::Dead=>"dead",LifeState::Fled=>"fled",LifeState::Surrendered=>"yielded"}
 }
 /// A loot line as a fighter's card names it: a stack by its kind and how many, a unique piece by its name.
 pub(super) fn reward_loot(ctx:&Ctx<'_>,loot:&a2_sim::bridge::FightLoot)->String {
@@ -68,27 +69,39 @@ impl<'a> Ctx<'a> {
         outings.sort_by_key(|id|(Some(*id)!=fight.expedition,*id));
         outings
     }
-    /// The fight's headline, with the outing it was fought on and where, as the one line at the
-    /// head of its sheet. Each fighter's figures and earnings sit in the fighters' columns below.
-    pub(super) fn fight_summary(&self,fight:&'a FightRecord,outcome:&Outcome,reading:&Reading<'_>)->String {
-        let saved=self.saved;let pack=&saved.battle;let rows=tally(pack,fight,outcome);
+    /// The sentence the sheet opens on: what happened, as the telling headlines it, and the
+    /// hunt that ran on after a win, which is said once here.
+    fn fight_lede(&self,fight:&'a FightRecord,reading:&Reading<'_>)->String {
+        let saved=self.saved;
         let links=super::FightLinks {ctx:self,fight};
         let told=sheet::headline_with_templates(reading,Viewpoint::Omniscient,&links,self.assets).trim_end_matches('.').to_owned();
         let lead=if told.is_empty() {"A fight".to_owned()} else {told};
-        // The outings it was fought on, where the run still holds them, each named as a link of its own.
+        // The events a fight left name it, and are read by their place in the chronicle and not by reading the chronicle through.
+        let retreated=fight.result==FightResult::Won&&fight.events.iter().any(|id|saved.world.chronicle.get(id.index()).is_some_and(|event|event.id==*id&&kind(saved,event)=="retreated"));
+        if retreated {format!("{lead}. Hunting ended with a retreat after this victory.")} else {format!("{lead}.")}
+    }
+    /// Where it was fought, on which outings, and what the last blow won: the facts under the lede.
+    fn fight_facts(&self,fight:&'a FightRecord,outcome:&Outcome)->Vec<(&'static str,String)> {
+        let rows=tally(&self.saved.battle,fight,outcome);
+        let mut facts=vec![("Where",self.mention(Ref::Location(fight.location)))];
         let outings:Vec<String>=self.outings_fought_on(fight).into_iter().map(|id|self.mention(Ref::Expedition(id))).collect();
-        let outing=match outings.len() {0=>String::new(),1=>format!(" in an expedition {}",outings[0]),_=>format!(" in the expeditions {}",join_names(outings))};
-        let headline=format!("{lead}{outing} in {}.",self.mention(Ref::Location(fight.location)));
-        let vitality=Rule::Gauge(pack.core.vitality);
-        let word=|target:Ref,label:&str|html(self.mention_as(target,label));
-        self.assets.render("fight-summary.html",context! {
-            headline=>html(headline),
-            // Hunting that ran on after the win is said once, with the headline.
-            // The events a fight left name it, and are read by their place in the chronicle and not by reading the chronicle through.
-            retreated=>fight.result==FightResult::Won&&fight.events.iter().any(|id|saved.world.chronicle.get(id.index()).is_some_and(|event|event.id==*id&&kind(saved,event)=="retreated")),
-            words=>context! {vitality_lower=>word(vitality.into(),"vitality")},
-            unsettled=>rows.iter().any(|row|!row.settled),
-        })
+        if !outings.is_empty() {facts.push(("Expedition",outings.join(" · ")));}
+        // The prize of the blow that ended it is a piece the one who struck it carried away.
+        let prize=rows.iter().find(|row|row.last_blow).and_then(|row|fight.player(row.actor)).and_then(|player|fight.rewards.iter().find(|reward|reward.player==player))
+            .and_then(|reward|reward.loot.iter().find_map(|loot|match loot {a2_sim::bridge::FightLoot::Unique {item}=>Some(self.mention(Ref::Gear(*item))),_=>None}));
+        if let Some(prize)=prize {facts.push(("Prize for the last blow",prize));}
+        facts
+    }
+    /// The whole sheet of a fight: its lede and facts, the fighters' cards, then the log.
+    pub(super) fn fight_page(&self,fight:&'a FightRecord,outcome:&Outcome,reading:&Reading<'_>,deferred:bool)->String {
+        let page=facts_of(self.fight_facts(fight,outcome),Skeleton::new(self.fight_lede(fight,reading)));
+        // A note the log cannot settle: some vitality moved between blows with nothing said.
+        let unsettled=tally(&self.saved.battle,fight,outcome).iter().any(|row|!row.settled);
+        let note=if unsettled {self.assets.render("fight-summary.html",context! {words=>context! {vitality_lower=>html(self.mention_as(Rule::Gauge(self.saved.battle.core.vitality),"vitality"))}})} else {String::new()};
+        page.section("fighters","",None,self.fight_roster(fight,outcome,reading))
+            .section("log","",None,self.fight_told(fight,reading,deferred))
+            .section("note","",None,note)
+            .html(self.assets)
     }
     /// Each combatant's tally of the fight, in the order the fight tallies them: how it came
     /// out, the vitality it went in and left with, the nerve it ended on, what it dealt, took
@@ -97,10 +110,8 @@ impl<'a> Ctx<'a> {
         let saved=self.saved;let pack=&saved.battle;let rows=tally(pack,fight,outcome);
         let links=super::FightLinks {ctx:self,fight};
         let nerve=sheet::nerve_bars(reading,Viewpoint::Omniscient);
-        // A figure stands out by where it falls among the fight's own.
-        let mut damage_values:Vec<i64>=rows.iter().flat_map(|row|[row.dealt,row.taken]).filter(|value|*value>0).collect();damage_values.sort_unstable();
-        let mut healing_values:Vec<i64>=rows.iter().map(|row|row.healed).filter(|value|*value>0).collect();healing_values.sort_unstable();
-        let share=|value:i32,max:i32|mul_div(i64::from(value.max(0)),100,i64::from(max.max(1))).min(100);
+        // A gauge as thousandths of its whole, for the meter.
+        let share=|value:i32,max:i32|mul_div(i64::from(value.max(0)),1000,i64::from(max.max(1))).min(1000);
         let said=doings(&rows,outcome);
         // A source of harm is named as the telling names it: a monster by its place among its kind.
         let by=|origin:Option<Origin>|match origin {
@@ -112,15 +123,14 @@ impl<'a> Ctx<'a> {
         };
         let times=|count:u32|if count>1 {format!(" ×{count}")} else {String::new()};
         rows.iter().zip(&said).map(|(row,said)| {
-            let (state_name,state)=state_name(row.state);
+            let state=state_name(row.state);
             let body=fights::entrants(fight).find(|combatant|combatant.id==row.actor).expect("a tallied combatant entered").body;
             let tally=context! {
-                actor=>row.actor.0,state,state_name,name=>html(self.combatant(fight,&rows,row)),arrived=>row.arrived,last_blow=>row.last_blow,
-                before=>share(row.start,row.max),after=>share(row.end,row.max),start=>row.start,end=>row.end,max=>row.max,
-                dealt=>row.dealt,dealt_emphasis=>relative_emphasis(&damage_values,row.dealt),taken=>row.taken,taken_emphasis=>relative_emphasis(&damage_values,row.taken),
-                healed=>row.healed,healed_emphasis=>relative_emphasis(&healing_values,row.healed),kills=>row.kills,
-                nerve=>nerve.iter().find(|bar|bar.actor==row.actor).map(|bar|context! {before=>share(bar.start,bar.max),after=>share(bar.end,bar.max),said=>format!("{} of {} nerve",bar.end,bar.max)}),
-                used=>said.used.iter().map(|(ability,count,landed)|html(format!("{} ({landed}/{count})",self.mention(Rule::Ability(*ability))))).collect::<Vec<_>>(),
+                actor=>row.actor.0,state,name=>html(self.combatant(fight,&rows,row)),arrived=>row.arrived.map(sheet::round_of),last_blow=>row.last_blow,
+                vitality=>context! {share=>share(row.end,row.max),said=>format!("{} / {}",row.end,row.max),label=>format!("{} of {} vitality left",row.end,row.max)},
+                nerve=>nerve.iter().find(|bar|bar.actor==row.actor).map(|bar|context! {share=>share(bar.end,bar.max),said=>format!("{} / {}",bar.end,bar.max),label=>format!("{} of {} nerve",bar.end,bar.max)}),
+                dealt=>row.dealt,kills=>row.kills,
+                used=>html(said.used.iter().map(|(ability,count,landed)|format!("{} {landed} of {count}",self.mention(Rule::Ability(*ability)))).collect::<Vec<_>>().join("; ")),
                 // One line for each wound by each source, naming every part it was taken in; one for each status, with its sources counted.
                 wounds=>folded_wounds(&said.wounds).iter().map(|(wound,origin,parts,count)|html(format!("{} on the {}{}{}",self.mention(Rule::Wound(*wound)),join_names(parts.iter().map(|part|self.mention(Rule::Part {body,part:*part})).collect()),by(*origin),times(*count)))).collect::<Vec<_>>(),
                 statuses=>folded_statuses(&said.statuses).iter().map(|(status,sources)|html(match sources.as_slice() {
