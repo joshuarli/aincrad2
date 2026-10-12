@@ -17,7 +17,7 @@
 .card.foe .name .ref { display: inline-flex; align-items: center; }
 .card.foe .name .ic { width: 40px; height: 40px; margin-right: var(--s2); }
 .card[data-gone] .name .ref { color: var(--muted); }
-.card[data-gone] .name::after { content: "\2020"; margin-left: 2px; color: var(--bad); font-size: .8em; vertical-align: .25em; }
+.card[data-gone] .name::after { content: "\2020"; margin-left: var(--s1); color: var(--bad); font-size: var(--t-small); vertical-align: super; }
 
 /* A gauge stretched between its label and its figures. */
 .mrow { display: grid; grid-template-columns: 56px 1fr 80px; gap: var(--s2); align-items: center; margin-top: var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
@@ -67,7 +67,7 @@
 
 /* A term the log names is a link like any other in it: ink, underlined in the rule color. What the
    term is (a technique's rank, a wound's family) is the card's or the line's to say, by color words. */
-.card :is([data-term], [data-standing]), .log :is([data-term], [data-standing]), .calc :is([data-term], [data-standing]) { color: inherit; font-weight: inherit; padding: 0; background: none; box-shadow: none; white-space: normal; text-decoration: underline; text-decoration-style: solid; text-decoration-color: var(--rule); text-decoration-thickness: auto; text-underline-offset: 3px; cursor: pointer; }
+.card :is([data-term], [data-standing]), .log :is([data-term], [data-standing]), .calc :is([data-term], [data-standing]) { color: inherit; font-weight: inherit; padding: 0; background: none; box-shadow: none; white-space: normal; text-decoration: underline; text-decoration-style: solid; text-decoration-color: var(--rule); text-decoration-thickness: auto; text-underline-offset: var(--s1); cursor: pointer; }
 .card :is([data-term], [data-standing])::before, .log :is([data-term], [data-standing])::before { content: none; }
 .card :is([data-term], [data-standing]):hover, .log :is([data-term], [data-standing]):hover, .calc :is([data-term], [data-standing]):hover { background: none; text-decoration-color: var(--ink); }
 
@@ -80,18 +80,8 @@
 .onward { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); font: 400 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
 
 /* ── Shared with other sheets ────────────────────────────────────────────── */
-/* A table of how things came out, one row each: the working of a decision, an outing's phases. */
-/* Lists of several lines in a cell may wrap. */
-/* What a fight paid is a row to each recipient, in the shared row vocabulary; a recipient's loot is the row's muted detail. */
-/* A short pill that says how someone or something came out. */
-.state { --tone: var(--muted); display: inline-block; padding: 0 var(--s2); border-radius: var(--radius-pill); background: color-mix(in srgb, var(--tone) 14%, transparent); color: var(--tone); font: 600 var(--t-small) / 1.6 var(--serif); }
-.state[data-state="alive"] { --tone: var(--good); }
-.state[data-state="down"], .state[data-state="fled"], .state[data-state="yielded"] { --tone: var(--col); }
-.state[data-state="dead"] { --tone: var(--bad); }
 /* A list of facts kept small and close, a muted label beside its value. */
 .facts.compact { display: grid; grid-template-columns: none; gap: var(--s2); margin: 0; font: 400 var(--t-small) / 1.6 var(--serif); }
 .facts.compact > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); column-gap: var(--s3); padding: 0; border: 0; }
 .facts.compact dt { color: var(--muted); font-weight: 600; }
 .facts.compact dd { margin: 0; font-size: inherit; }
-
-/* Nerve is ink growing denser on the report's paper. */
