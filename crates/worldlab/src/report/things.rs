@@ -207,13 +207,18 @@ impl<'a> Ctx<'a> {
             What::Fought {fight,holder,kills}=>{
                 let record=self.fight(*fight);
                 let carried=self.say_plain(if weapon {"things-carried"} else if content.items[piece.kind.index()].kind==ItemKind::Armor {"things-wore"} else {"things-had"},&[]);
-                let mut told=match (record.boss,record.result) {
-                    (Some(boss),FightResult::Won)=>self.say_plain("things-fought-boss",&[("{who}",self.who(*holder)),("{carried}",carried),("{boss}",self.mention(Ref::Boss(boss))),("{at}",at.clone())]),
-                    (_,result)=>self.say_plain("things-fought",&[("{who}",self.who(*holder)),("{carried}",carried),("{enemy}",self.fight_enemy_html(record)),("{at}",at.clone()),("{result}",self.say_plain(match result {
-                        FightResult::Won=>"things-result-won",FightResult::Fled=>"things-result-fled",FightResult::Defeated=>"things-result-lost",FightResult::Stalemate=>"things-result-stalemate"},&[]))]),
+                // The fight it was carried into opens from how it came out, in the line's own words, so a line stays a line.
+                let (mut told,boss_won)=match (record.boss,record.result) {
+                    (Some(boss),FightResult::Won)=>(self.say_plain("things-fought-boss",&[("{who}",self.who(*holder)),("{carried}",carried),("{boss}",self.mention(Ref::Boss(boss))),("{at}",at.clone())]),true),
+                    (_,result)=>{
+                        let how=self.say_plain(match result {
+                            FightResult::Won=>"things-result-won",FightResult::Fled=>"things-result-fled",FightResult::Defeated=>"things-result-lost",FightResult::Stalemate=>"things-result-stalemate"},&[]);
+                        (self.say_plain("things-fought",&[("{who}",self.who(*holder)),("{carried}",carried),("{enemy}",self.fight_enemy_html(record)),("{at}",at.clone()),("{result}",self.mention_as(Ref::Fight(*fight),&how))]),false)
+                    },
                 };
                 if weapon&&*kills>0 {told.push_str(&self.say_plain("things-kills-in-it",&[("{kills}",kills.to_string()),("{who}",self.who(*holder))]));}
-                told.push_str(&self.fight_chips(self.mention(Ref::Fight(*fight))));told
+                if boss_won {told.push_str(&self.fight_chips(self.mention(Ref::Fight(*fight))));}
+                told
             },
             What::Told=>step.event.map_or(String::new(),|event|self.told_event(&world.chronicle[event.index()])),
         }
@@ -294,7 +299,10 @@ impl<'a> Ctx<'a> {
         let story=self.things.item(world,content,item);
         if !story.of_note {return None;}
         let piece=&world.items[item.index()];
-        let mut told:Vec<(String,String)>=story.steps.iter().map(|step|(days(step.time,step.until),self.item_told(piece,step))).collect();
+        // Where it was left is told again by where it rests; a story longer than a list says it once, as the last line does.
+        let lying=matches!(story.rests,Rests::Lying {fell:Some(_),..});
+        let repeats=|at:usize|lying&&at+1==story.steps.len()&&matches!(story.steps[at].what,What::Left {fell:true,..})&&story.steps.len()+1>super::skeleton::MAX_ROWS;
+        let mut told:Vec<(String,String)>=story.steps.iter().enumerate().filter(|(at,_)|!repeats(*at)).map(|(_,step)|(days(step.time,step.until),self.item_told(piece,step))).collect();
         told.push((format!("Day {}",world.time.day()),self.rests_told(piece,&story)));
         Some((format!("{}.",capital(&self.item_summary(piece,&story,true))),told,capital(&self.item_summary(piece,&story,false))))
     }
@@ -469,4 +477,49 @@ pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String
         note=>html(ctx.say_plain("things-strip-note",&[])),
         lists=>[minijinja::context! {title=>"",rows}],
     })
+}
+
+/// The pieces the sheets of creatures, bosses, gear and things are built from.
+impl Ctx<'_> {
+    /// The link at the head of a world sheet that opens the rules the fight runs on for it. A rule's sheet
+    /// is its own, not folded into the sheet of the thing, so the thing's sheet stays a few lines.
+    pub(super) fn rules_link(&self,rules:impl Into<Ref>,said:&str)->String {
+        let key=self.key(rules.into());
+        format!("<a class=\"more\" data-ref=\"{key}\" data-kind=\"rules\">{}</a>",escape(said))
+    }
+    /// A list's rows, at most [`super::skeleton::MAX_ROWS`], and a plain note of how many it leaves out where the
+    /// reader has no sheet to be sent to for the rest.
+    pub(super) fn listed(&self,mut rows:Vec<super::skeleton::Row>,rest:impl FnOnce(usize)->String)->String {
+        let left=rows.len().saturating_sub(super::skeleton::MAX_ROWS);
+        rows.truncate(super::skeleton::MAX_ROWS);
+        let list=super::skeleton::rows(self.assets,rows,|_|unreachable!("a list cut to its length has no link"));
+        if left==0 {list} else {format!("{list}<span class=\"left-out\">{}</span>",escape(&rest(left)))}
+    }
+    /// A row: a name at the left, a figure in the ink of the sheet at the right.
+    pub(super) fn named_row(name:String,value:String)->super::skeleton::Row {super::skeleton::Row::Plain {name,detail:String::new(),value}}
+    /// A muted aside at the right of a row, where the row's value is a day or a count and not a figure.
+    pub(super) fn muted(said:&str)->String {format!("<span class=\"detail\">{}</span>",escape(&said.replace(' ',"\u{a0}")))}
+    /// The sentences of a description a sheet keeps as its lede: how it opens, and the last two that remain once what the
+    /// sheet's own lists say (`named`: places, drops, prey) is taken out. A sentence that names one of them is said once, in the list.
+    pub(super) fn lede_of(text:&str,named:&[String])->String {
+        // A name is told by itself or by its last words ("venom sac" for "Hornet Venom Sac"), where those are more than one word.
+        let mut said:Vec<String>=Vec::new();
+        for name in named.iter().filter(|name|!name.is_empty()) {
+            let lower=name.to_lowercase();
+            if let Some((_,rest))=lower.split_once(' ').filter(|(_,rest)|rest.contains(' ')) {said.push(rest.to_owned());}
+            said.push(lower);
+        }
+        let mut sentences:Vec<&str>=Vec::new();
+        let mut from=0;
+        for (at,_) in text.match_indices(". ") {sentences.push(text[from..=at].trim());from=at+2;}
+        if from<text.len() {sentences.push(text[from..].trim());}
+        let own=|sentence:&&str|{let lower=sentence.to_lowercase();!said.iter().any(|name|lower.contains(name.as_str()))};
+        let first=sentences.first().copied();
+        let mut kept:Vec<&str>=sentences.iter().enumerate().filter(|(at,sentence)|*at==0||own(sentence)).map(|(_,sentence)|*sentence).collect();
+        if kept.len()>3 {
+            let tail=kept.split_off(kept.len()-2);
+            kept=first.into_iter().chain(tail).collect();
+        }
+        kept.join(" ")
+    }
 }

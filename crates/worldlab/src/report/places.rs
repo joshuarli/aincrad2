@@ -208,10 +208,13 @@ impl<'a> Ctx<'a> {
                 None=>self.say_plain("sheet-place-lede",&[("{kind}",capital(&place_name(place.kind)))]),
             }),
         };
-        // The two figures a reader looks for: who has been, and how much was hunted and by whom.
-        let mut figures:Vec<(&str,String)>=Vec::new();
-        if !unvisited {figures.push(("Visited by",format!("{} of {people}",held.visitors)));}
-        if held.hunts>0 {figures.push(("Hunts",format!("{}, by {}",grouped(u64::from(held.hunts)),plural(i64::try_from(held.hunters.len()).expect("hunters fit"),"person","people"))));}
+        // The figures a reader looks for: the level it is hunted at and the ground it stands on (each a term
+        // the glossary explains), who has been, and how much was hunted and by whom.
+        let mut figures:Vec<(String,String)>=Vec::new();
+        if place.level_max>0 {figures.push((self.mention_as(Word::LevelBand,"Level band"),level_band(place)));}
+        if place.safe {figures.push(("Ground".into(),self.mention(ground_word)));}
+        if !unvisited {figures.push(("Visited by".into(),format!("{} of {people}",held.visitors)));}
+        if held.hunts>0 {figures.push(("Hunts".into(),format!("{}, by {}",grouped(u64::from(held.hunts)),plural(i64::try_from(held.hunters.len()).expect("hunters fit"),"person","people"))));}
         let mut sheet=Skeleton::new(lede);
         for (label,value) in figures.into_iter().take(MAX_HIGHLIGHTS) {sheet=sheet.highlight(label,value);}
         let line=crate::report::presentation::line_break(self.assets);
@@ -310,12 +313,6 @@ impl<'a> Ctx<'a> {
         // What it is, where, and at what level it is hunted.
         let mut eyebrow=proper_name(&place_name(place.kind));
         if let Some(floor)=floor {eyebrow=format!("{eyebrow} · Floor {}",floor.number);}
-        if place.level_max>0 {
-            let said=level_band(place);
-            let mut letters=said.chars();
-            let band:String=letters.next().map(|first|first.to_lowercase().chain(letters).collect()).unwrap_or_default();
-            eyebrow=format!("{eyebrow} · hunted at {band}");
-        }
         Entry {kind:"location",eyebrow,title:self.label(Ref::Location(id)),tip:capital(&tip.join("\n")),body,attrs:self.data("size","wide")}
     }
 }

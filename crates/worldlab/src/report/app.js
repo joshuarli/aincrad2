@@ -99,7 +99,10 @@ for (const tab of tabs) {
         const template = document.createElement('template');
         template.dataset.sheet = key;
         template.dataset.title = link.textContent;
-        template.dataset.eyebrow = anchor.startsWith('chapter-') ? 'Chapter' : 'Overview';
+        // What the destination is comes from the part of the guide that lists it; a story with an address of its own and
+        // no listing is a chapter.
+        const group = link.closest('ul')?.previousElementSibling;
+        template.dataset.eyebrow = group?.classList.contains('group') ? group.textContent : 'Chapter';
         template.dataset.kind = 'record';
         const introduction = section.querySelector(':scope > p');
         template.dataset.tip = introduction ? reportSearchText(introduction) : section.getAttribute('aria-label') ?? '';
@@ -153,8 +156,16 @@ function dressMention(mention, tab) {
     if (standing) for (const name of ['tier', 'rank', 'medal', 'gone']) if (standing[name]) mention.dataset[name] = standing[name];
 }
 
+// A mention said again within one card is a span that is no link but is still the person it names: it takes where
+// they stand in the tab, so that a second mention of someone who fell is marked as the first is.
+function dressQuiet(quiet, tab) {
+    const standing = quiet.dataset.kind === 'player' ? standings.get(tab).get(quiet.dataset.of) : null;
+    if (standing) for (const name of ['tier', 'rank', 'medal', 'gone']) if (standing[name]) quiet.dataset[name] = standing[name];
+}
+
 function dress(root, tab) {
     for (const mention of root.querySelectorAll(MENTION)) dressMention(mention, tab);
+    for (const quiet of root.querySelectorAll('.quiet[data-of]')) dressQuiet(quiet, tab);
 }
 
 function hydrateDeferredReferences(root) {
@@ -336,6 +347,17 @@ function buildModal(key) {
     </header><div class="modal-body"></div>`;
     dialog.querySelector('.kind').textContent = entry.dataset.eyebrow;
     dialog.querySelector('h2').textContent = entry.dataset.title;
+    // A title that names a person links the name, which is then marked as every mention of them is.
+    const whose = entry.dataset.titleOf ? library.get(entry.dataset.titleOf) : null;
+    const at = whose ? entry.dataset.title.indexOf(whose.dataset.title) : -1;
+    if (at >= 0) {
+        const name = document.createElement('a');
+        name.className = 'ref';
+        name.dataset.ref = entry.dataset.titleOf;
+        name.dataset.kind = 'player';
+        name.textContent = whose.dataset.title;
+        dialog.querySelector('h2').replaceChildren(entry.dataset.title.slice(0, at), name, entry.dataset.title.slice(at + whose.dataset.title.length));
+    }
     dialog.querySelector('.modal-body').append(entry.content.cloneNode(true));
     // A sheet told as of the tab it is opened in needs no note of when it is told.
     for (const note of dialog.querySelectorAll('.asof[data-tab]')) if (note.dataset.tab === currentTab) note.remove();
@@ -363,13 +385,12 @@ function buildModal(key) {
 function updatePlayerDirectory(root) {
     const directory = root.matches?.('.player-directory') ? root : root.querySelector('.player-directory');
     if (!directory) return;
-    const select = directory.querySelector('.directory-sort');
-    const metric = select.value;
+    const picked = directory.querySelector('.directory-field[aria-pressed="true"]');
+    const metric = picked.dataset.metric;
     const population = Number(directory.dataset.playerCount);
-    const option = select.selectedOptions[0];
-    const title = option.textContent;
+    const title = picked.textContent;
     const moments = JSON.parse(directory.dataset.moments);
-    directory.querySelector('.directory-field-by').textContent = `Ranked by ${option.dataset.rankedBy}`;
+    directory.querySelector('.directory-field-by').textContent = `Ranked by ${picked.dataset.rankedBy}`;
     const rows = Array.from(directory.querySelectorAll('.directory-player'));
     // A row leaves out the fields it has no place in: those are unranked, with no recorded work.
     const rankOf = row => Number(row.getAttribute(`data-rank-${metric}`) ?? population + 1);
@@ -451,9 +472,11 @@ document.addEventListener('input', event => {
     }
     updatePlayerDirectory(directory);
 });
-document.addEventListener('change', event => {
-    const select = event.target.closest?.('.directory-sort');
-    if (select) updatePlayerDirectory(select.closest('.player-directory'));
+document.addEventListener('click', event => {
+    const field = event.target.closest?.('.directory-field');
+    if (!field) return;
+    for (const other of field.parentElement.children) other.setAttribute('aria-pressed', String(other === field));
+    updatePlayerDirectory(field.closest('.player-directory'));
 });
 
 function focusTop() {
