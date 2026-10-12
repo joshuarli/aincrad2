@@ -145,9 +145,10 @@ impl World {
             vendors:self.content.vendors.iter().filter(|v|v.location==location&&!self.content.is_retired(v.id)).map(|v|self.vendor_status(v,player)).collect(),
             quest_givers:self.content.quests.iter().filter(|q|q.location==location&&!self.content.is_retired(q.id)).map(|q|q.id).chain(self.errands_at(location)).map(|quest|self.task_status(quest,player)).collect(),
             landmarks:if self.content.locations[location.index()].monument {vec!["monument-of-life".into()]}else{Vec::new()},life:self.observe_life_here(player),
-            routes:self.content.edges.iter().filter_map(|edge|{if self.content.is_retired(edge.id)||!self.edge_open(edge){return None;}let to=if edge.from==location {edge.to}else if edge.to==location {edge.from}else{return None;};if edge.hidden&&!self.knows_route(id,location,to){return None;}Some(RouteStatus {fee:if edge.minutes==0 {self.content.hub_travel_fee(location,to).expect("instant routes connect floor hubs")}else{0},to,minutes:edge.minutes})}).collect(),
+            // Whether a way touches this place is asked first: it is the cheap question, and most ways do not.
+            routes:self.content.edges.iter().filter_map(|edge|{let to=if edge.from==location {edge.to}else if edge.to==location {edge.from}else{return None;};if self.content.is_retired(edge.id)||!self.edge_open(edge){return None;}if edge.hidden&&!self.knows_route(id,location,to){return None;}Some(RouteStatus {fee:if edge.minutes==0 {self.content.hub_travel_fee(location,to).expect("instant routes connect floor hubs")}else{0},to,minutes:edge.minutes})}).collect(),
             // A shut door in plain sight is seen for what it is; a hidden one is not seen at all.
-            barred:self.content.edges.iter().filter_map(|edge|{if self.content.is_retired(edge.id)||edge.hidden||self.edge_open(edge){return None;}let to=if edge.from==location {edge.to}else if edge.to==location {edge.from}else{return None;};Some(BarredRoute {to,by:match edge.opens {a2_content::Opens::Fallen(boss)=>Some(boss),_=>None}})}).collect()};
+            barred:self.content.edges.iter().filter_map(|edge|{let to=if edge.from==location {edge.to}else if edge.to==location {edge.from}else{return None;};if self.content.is_retired(edge.id)||edge.hidden||self.edge_open(edge){return None;}Some(BarredRoute {to,by:match edge.opens {a2_content::Opens::Fallen(boss)=>Some(boss),_=>None}})}).collect()};
         if !player.is_alive(){here.inn=None;here.players.clear();here.vendors.clear();here.quest_givers.clear();here.landmarks.clear();here.routes.clear();here.barred.clear();}
         if player.renown.mark!=Mark::Clear&&self.content.locations[location.index()].kind==a2_content::LocationKind::Town {
             here.inn=None;here.vendors.clear();here.life.care.healer=None;
@@ -201,7 +202,9 @@ impl World {
         // so an empty quote list does not read stats or introduce a failure.
         let haggle=std::cell::OnceCell::new();
         let quote=|price,sign|crate::conditions::haggled(price,*haggle.get_or_init(||self.stat(player.id,a2_content::stats::Stat::Haggle,0)),self.content.tuning.haggle_step,sign);
-        let buyback=kinds.into_iter().map(|kind|BuybackQuote {kind,unit_price:self.npc_sale_unit_price(player.id,kind)}).collect();
+        // What the vendor pays is haggled by the same points, read once for every quote.
+        let sale=|kind|self.npc_sale_unit_price_haggled(player.id,kind,*haggle.get_or_init(||self.stat(player.id,a2_content::stats::Stat::Haggle,0)));
+        let buyback=kinds.into_iter().map(|kind|BuybackQuote {kind,unit_price:sale(kind)}).collect();
         let mut services=Vec::new();
         for &item in &player.unique_items {
             let instance=&self.items[item.index()];let definition=&self.content.items[instance.kind.index()];
@@ -216,7 +219,7 @@ impl World {
         }
         // A shop's books are for sale beside what it stocks.
         let shelves=vendor.stock.iter().map(|stock|(stock.item,stock.price)).chain(self.content.books_sold(vendor.id).filter(|(book,_)|!vendor.stock.iter().any(|stock|stock.item==book.item)).map(|(book,price)|(book.item,price)));
-        VendorStatus {vendor:vendor.id,stock:shelves.map(|(item,price)|VendorStock {kind:item,buy_price:quote(self.shelf_price(item,u32::from(price)),-1),sell_price:self.npc_sale_unit_price(player.id,item)}).collect(),buyback,services}
+        VendorStatus {vendor:vendor.id,stock:shelves.map(|(item,price)|VendorStock {kind:item,buy_price:quote(self.shelf_price(item,u32::from(price)),-1),sell_price:sale(item)}).collect(),buyback,services}
     }
     /// Whether a person has any notion of a way between two places: it is on their map, or they believe in one.
     pub(crate) fn knows_route(&self,player:PlayerId,from:LocationId,to:LocationId)->bool {if self.edge_between(from,to).is_some_and(|edge|self.players[player.index()].map.has_way(edge.id)){return true;}let Some(kind)=self.content.runtime.fact(FactName::Route) else{return false;};self.players[player.index()].beliefs.iter().any(|b|b.key.kind==kind&&((b.key.a==u32::from(from.0)&&b.key.b==u32::from(to.0))||(b.key.b==u32::from(from.0)&&b.key.a==u32::from(to.0)))&&b.confidence>a2_base::Permille::ZERO)}

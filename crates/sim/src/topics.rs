@@ -11,6 +11,7 @@ use a2_protocol::FactRef;
 #[derive(Default)]
 pub struct TopicContext {
     pub time:SimTime,
+    /// Ascending by player, so a scorer finds a subject's stakes by search.
     pub subjects:Vec<(PlayerId,Permille)>,
     pub assumptions:Vec<FactRef>,
 }
@@ -18,12 +19,17 @@ impl TopicContext {
     /// A person's context as the world holds them: who they know and how much each matters
     /// to them, and what their plan rests on.
     pub(crate) fn of_player(player:&crate::state::Player,time:SimTime)->Self {
-        Self {time,subjects:player.relations.iter().map(|edge|(edge.to,edge.familiarity.max(Permille::new(i32::from(edge.memories.iter().map(|memory|memory.magnitude.unsigned_abs()).max().unwrap_or(0)))))).collect(),assumptions:player.mind.intention.as_ref().map_or_else(Vec::new,|intention|intention.assumptions.iter().map(|assumption|assumption.fact.clone()).collect())}
+        Self {time,subjects:sorted_subjects(player.relations.iter().map(|edge|(edge.to,edge.familiarity.max(Permille::new(i32::from(edge.memories.iter().map(|memory|memory.magnitude.unsigned_abs()).max().unwrap_or(0))))))),assumptions:player.mind.intention.as_ref().map_or_else(Vec::new,|intention|intention.assumptions.iter().map(|assumption|assumption.fact.clone()).collect())}
     }
     pub(crate) fn from_agent_view(view:&crate::view::AgentView<'_>)->Self {
         let time=SimTime(view.time.day.checked_mul(a2_base::time::MINUTES_PER_DAY).expect("clock fits").checked_add(view.time.minute_of_day).expect("clock fits").checked_sub(a2_base::time::T0_MINUTE_OF_DAY).expect("clock follows login"));
-        Self {time,subjects:view.relationships.iter().map(|edge|(edge.player,edge.familiarity.max(Permille::new(i32::from(edge.memories.iter().map(|memory|memory.weight.unsigned_abs()).max().unwrap_or(0)))))).collect(),assumptions:view.mind.intention.as_ref().map_or_else(Vec::new,|intention|intention.assumptions.iter().map(|assumption|assumption.fact.clone()).collect())}
+        Self {time,subjects:sorted_subjects(view.relationships.iter().map(|edge|(edge.player,edge.familiarity.max(Permille::new(i32::from(edge.memories.weights().map(i16::unsigned_abs).max().unwrap_or(0))))))),assumptions:view.mind.intention.as_ref().map_or_else(Vec::new,|intention|intention.assumptions.iter().map(|assumption|assumption.fact.clone()).collect())}
     }
+}
+
+// A subject's relevance is the greatest of its stakes, which no order of the list changes.
+fn sorted_subjects(subjects:impl Iterator<Item=(PlayerId,Permille)>)->Vec<(PlayerId,Permille)> {
+    let mut subjects:Vec<_>=subjects.collect();subjects.sort_by_key(|(player,_)|*player);subjects
 }
 
 // The neutral unit keeps unrelated news eligible; authored curves map monetary
@@ -31,6 +37,7 @@ impl TopicContext {
 pub struct TopicScorer<'a> { content:&'a Content, context:&'a TopicContext, worth:&'a Curve, stake:&'a Curve }
 impl<'a> TopicScorer<'a> {
     pub fn new(content:&'a Content,context:&'a TopicContext)->Self {
+        assert!(context.subjects.is_sorted_by_key(|(player,_)|*player),"topic subjects are ascending by player");
         let curve=|name:CurveName|&content.curves[content.runtime.curve(name).unwrap_or_else(||panic!("missing active topic curve {}",name.name())).index()].curve;
         Self {content,context,worth:curve(CurveName::GossipWorthByPrice),stake:curve(CurveName::GossipStakeByRelevance)}
     }
@@ -38,7 +45,8 @@ impl<'a> TopicScorer<'a> {
         let kind=&self.content.facts[fact.kind.index()];
         let mut relevance=Permille::ZERO;
         if self.context.assumptions.contains(fact){relevance=Permille::ONE;}
-        let mut subject=|id:u32| {for &(player,stake) in &self.context.subjects {if player.0==id{relevance=relevance.max(stake);}}};
+        let subjects=&self.context.subjects;
+        let mut subject=|id:u32| {let start=subjects.partition_point(|(player,_)|player.0<id);for &(_,stake) in subjects[start..].iter().take_while(|(player,_)|player.0==id) {relevance=relevance.max(stake);}};
         for (&id,arg) in [fact.a,fact.b].iter().zip(&kind.args) {if *arg==FactType::Player{subject(id);}}
         if kind.value==FactType::Player && let Ok(id)=u32::try_from(value){subject(id);}
         let worth=self.worth.eval(i32::from(kind.price));let stake=self.stake.eval(i32::from(relevance.get()));

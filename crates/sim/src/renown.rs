@@ -17,6 +17,14 @@ pub struct RegistryName {pub person:PlayerId,pub weight:u32,pub standing:i32,pub
 #[derive(Clone,Debug,PartialEq,Eq,Serialize,Deserialize)]
 pub struct RegistryBoard {pub location:LocationId,pub day:u32,pub names:Vec<RegistryName>}
 pub(crate) fn status(belief:&Belief)->BeliefStatus {BeliefStatus {retained_confidence:belief.confidence,evidence:Default::default(),fact:belief.key.into(),value:belief.value,confidence:belief.confidence,source:BeliefSource::Observed,learned:belief.learned,last_confirmed:belief.learned,hops:belief.hops}}
+/// Whose held names one learned fact can change, with what each weighed before it.
+pub(crate) enum FameBefore {
+    /// Every subject the holder held a deed of, in subject order.
+    All(Vec<(PlayerId,u32)>),
+    /// One subject alone.
+    One(PlayerId,u32),
+}
+
 impl World {
     /// Complete calendar-day fame, retained for dead subjects too. The last sample
     /// follows the current minute; earlier samples are sealed when the clock advances.
@@ -54,11 +62,35 @@ impl World {
     }
 
     /// Non-deed replacements cannot affect fame. New facts at the memory bound
-    /// can evict a deed even when the incoming kind is unrelated.
-    pub(crate) fn fame_before_learning(&self,holder:PlayerId,incoming:FactKey,existing:bool,limit:usize)->Option<Vec<(PlayerId,u32)>> {
+    /// can evict a deed even when the incoming kind is unrelated, and a deed past its
+    /// kind's cap can evict another person's deed. A deed that evicts nothing changes
+    /// the name of its own subject alone, so only that name is reckoned twice.
+    /// `kind_count` is how many facts of the incoming kind are held, `cap` its bound.
+    pub(crate) fn fame_before_learning(&self,holder:PlayerId,incoming:FactKey,existing:bool,limit:usize,kind_count:usize,cap:usize)->Option<FameBefore> {
         let Some(kind)=self.content.runtime.fact(FactName::Deed) else{return None;};
         let length=self.players[holder.index()].beliefs.len();
-        (incoming.kind==kind||length>limit||!existing&&length==limit).then(||self.held_fame(holder))
+        if length>limit||!existing&&length==limit {return Some(FameBefore::All(self.held_fame(holder)));}
+        if incoming.kind!=kind {return None;}
+        let crowded=if existing {kind_count>cap} else {kind_count>=cap};
+        let person=PlayerId(incoming.a);
+        Some(if crowded {FameBefore::All(self.held_fame(holder))} else {FameBefore::One(person,self.held_weight(holder,person))})
+    }
+    /// What one living holder's hearsay gives a person's name; the dead hold no names.
+    fn held_weight(&self,holder:PlayerId,person:PlayerId)->u32 {
+        if self.players[holder.index()].is_alive() {self.held_name(holder,person).weight} else {0}
+    }
+    /// `update_held_fame` for what `fame_before_learning` kept.
+    pub(crate) fn update_learned_fame(&mut self,holder:PlayerId,before:FameBefore) {
+        match before {
+            FameBefore::All(before)=>self.update_held_fame(holder,before),
+            FameBefore::One(person,removed)=>{let added=self.held_weight(holder,person);self.change_fame(person,removed,added);},
+        }
+    }
+    fn change_fame(&mut self,person:PlayerId,removed:u32,added:u32) {
+        if removed==added {return;}
+        let total=&mut self.fame_totals[person.index()];
+        *total=if added>removed {total.checked_add(added-removed).expect("fame fits")} else {total.checked_sub(removed-added).expect("held fame was counted")};
+        self.fame_days[person.index()].last_mut().expect("every subject has a fame day").fame=*total;
     }
 
     /// Commit each subject's net change once, so unchanged weights neither churn
@@ -72,10 +104,7 @@ impl World {
             };
             let removed=if before.get(old).is_some_and(|entry|entry.0==person) {let weight=before[old].1;old+=1;weight} else {0};
             let added=if after.get(new).is_some_and(|entry|entry.0==person) {let weight=after[new].1;new+=1;weight} else {0};
-            if removed==added {continue;}
-            let total=&mut self.fame_totals[person.index()];
-            *total=if added>removed {total.checked_add(added-removed).expect("fame fits")} else {total.checked_sub(removed-added).expect("held fame was counted")};
-            self.fame_days[person.index()].last_mut().expect("every subject has a fame day").fame=*total;
+            self.change_fame(person,removed,added);
         }
     }
 

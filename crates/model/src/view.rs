@@ -310,6 +310,12 @@ enum MemoryProjection<'a> {
     Borrowed { memories: &'a [crate::state::Memory], content: &'a Content, chronicle: &'a [ChronicleEvent] },
 }
 impl<'a> Memories<'a> {
+    /// The weight of each memory, in the order `iter` gives them. It reads no event, so a
+    /// reader that wants only how much the memories weigh does not visit the chronicle.
+    pub fn weights(self) -> impl Iterator<Item = i16> + 'a {
+        let (owned, borrowed) = match self.source { MemoryProjection::Owned(memories) => (memories, &[][..]), MemoryProjection::Borrowed { memories, .. } => (&[][..], memories) };
+        owned.iter().map(|memory| memory.weight).chain(borrowed.iter().map(|memory| memory.magnitude))
+    }
     pub fn iter(self) -> impl DoubleEndedIterator<Item = MemoryView<'a>> + ExactSizeIterator + 'a {
         let length = match self.source { MemoryProjection::Owned(memories) => memories.len(), MemoryProjection::Borrowed { memories, .. } => memories.len() };
         (0..length).map(move |index| match self.source {

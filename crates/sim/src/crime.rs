@@ -103,15 +103,24 @@ impl World {
 
 
     pub(crate) fn npc_sale_item_price(&self,person:PlayerId,item:ItemId)->u32 {
-        let base=self.vendor_payment(person,u32::from(self.content.items[self.items[item.index()].kind.index()].sell_price));
+        self.npc_sale_item_price_haggled(person,item,self.stat(person,a2_content::stats::Stat::Haggle,0))
+    }
+    /// `npc_sale_item_price` for a seller whose haggling stat is `haggle`.
+    fn npc_sale_item_price_haggled(&self,person:PlayerId,item:ItemId,haggle:i32)->u32 {
+        let base=crate::conditions::haggled(u32::from(self.content.items[self.items[item.index()].kind.index()].sell_price),haggle,self.content.tuning.haggle_step,1);
         // System vendors use the public mark and visible item, not the seller's thoughts.
         if self.players[person.index()].renown.mark!=Mark::Clear {u32::try_from(mul_div(i64::from(base),i64::from(self.content.crime.stolen_sale_share),1000)).expect("a sale share fits")}else{base}
     }
     // A kind quote names the next unequipped unit in stable item order. A
     // batch of unique goods sums these per-item prices in the same order.
     pub(crate) fn npc_sale_unit_price(&self,person:PlayerId,kind:ItemKindId)->u32 {
+        self.npc_sale_unit_price_haggled(person,kind,self.stat(person,a2_content::stats::Stat::Haggle,0))
+    }
+    /// `npc_sale_unit_price` for a seller whose haggling stat is `haggle`, so that one
+    /// reading serves every quote made to the same seller in the same instant.
+    pub(crate) fn npc_sale_unit_price_haggled(&self,person:PlayerId,kind:ItemKindId,haggle:i32)->u32 {
         let actor=&self.players[person.index()];
-        if let Some(item)=actor.unique_items.iter().copied().find(|item|self.items[item.index()].kind==kind&&actor.weapon!=Some(*item)&&!actor.armor.contains(*item)) {self.npc_sale_item_price(person,item)}else{self.vendor_payment(person,u32::from(self.content.items[kind.index()].sell_price))}
+        if let Some(item)=actor.unique_items.iter().copied().find(|item|self.items[item.index()].kind==kind&&actor.weapon!=Some(*item)&&!actor.armor.contains(*item)) {self.npc_sale_item_price_haggled(person,item,haggle)}else{crate::conditions::haggled(u32::from(self.content.items[kind.index()].sell_price),haggle,self.content.tuning.haggle_step,1)}
     }
 
     /// What the thief had before them when they chose this person: the same sight a deciding thief

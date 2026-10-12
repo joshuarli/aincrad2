@@ -258,18 +258,31 @@ struct OfferFacts {
 impl OfferFacts {
     fn for_storylet(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef) -> Self {
         match storylet.offer {
-            Some(OfferKind::ShareFacts) if content.tuning.gossip_facts>0 => {
-                let mut shared: Vec<_> = view.knowledge(content).filter(|belief| belief.confidence.get() >= content.tuning.assumption_confidence
-                    && content.facts[belief.fact.kind.index()].news.get() > 0).collect();
-                let context=crate::topics::TopicContext::from_agent_view(view);let scorer=crate::topics::TopicScorer::new(content,&context);
-                shared.sort_by_cached_key(|belief| (std::cmp::Reverse(scorer.score(&belief.fact,belief.value,belief.learned)), belief.fact.kind, belief.fact.a, belief.fact.b));
-                shared.truncate(usize::from(content.tuning.gossip_facts));
-                Self { shared, valuable: Vec::new() }
-            }
+            Some(OfferKind::ShareFacts) if content.tuning.gossip_facts>0 => Self { shared: news_to_share(view, content), valuable: Vec::new() },
             Some(OfferKind::SellFact) => Self { shared: Vec::new(), valuable: valuable_facts(view, content) },
             _ => Self::default(),
         }
     }
+}
+
+/// The `gossip-facts` best items of news the person knows, best first: by topic score, then
+/// kind, subject and argument, and between equal keys in the order the person knows them
+/// (what a stable sort of everything they know would leave first). Only the few kept are
+/// held while the rest stream past, since a long memory would otherwise be copied and
+/// sorted whole for the handful a tale carries.
+fn news_to_share(view: &AgentView<'_>, content: &Content) -> Vec<BeliefStatus> {
+    let limit = usize::from(content.tuning.gossip_facts);
+    let context = crate::topics::TopicContext::from_agent_view(view); let scorer = crate::topics::TopicScorer::new(content, &context);
+    let mut best: Vec<((std::cmp::Reverse<i64>, FactKindId, u32, u32, usize), BeliefStatus)> = Vec::with_capacity(limit + 1);
+    for (order, belief) in view.knowledge(content).enumerate().filter(|(_, belief)| belief.confidence.get() >= content.tuning.assumption_confidence
+        && content.facts[belief.fact.kind.index()].news.get() > 0) {
+        let key = (std::cmp::Reverse(scorer.score(&belief.fact, belief.value, belief.learned)), belief.fact.kind, belief.fact.a, belief.fact.b, order);
+        if best.len() == limit && best.last().is_some_and(|(last, _)| key > *last) { continue; }
+        let at = best.partition_point(|(held, _)| *held < key);
+        best.insert(at, (key, belief));
+        best.truncate(limit);
+    }
+    best.into_iter().map(|(_, belief)| belief).collect()
 }
 
 fn build(view: &AgentView<'_>, content: &Content, storylet: &StoryletDef, cast: &[PlayerId], facts: &OfferFacts) -> Option<Act> {
@@ -431,6 +444,7 @@ fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, story
     let index = CandidateIndex::new(view, content);
     // Every storylet's considerations are read from the same observation.
     let considered = crate::agent::Deliberation::counted(view, content,diagnostics);
+    let offer_facts: [OnceCell<OfferFacts>; 3] = std::array::from_fn(|_| OnceCell::new());
     for storylet in storylets.filter(|storylet| !content.is_retired(storylet.id)) {
         let runtime = content.runtime.storylet(storylet.id);
         if !runtime.requires.iter().all(|&name| predicate(view, content, name, view.me.id, &index,diagnostics)) { continue; }
@@ -461,8 +475,10 @@ fn match_storylets<'a>(view: &AgentView<'_>, content: &Content, seed: u64, story
         // An offer matched here names its presentation; the world puts it into words when it is shown.
         let description = storylet.present.as_str();
         let mut expansion = OfferExpansion { matches: Vec::new(), count: 0, claimed, description, available };
-        let facts = OfferFacts::for_storylet(view, content, storylet);
-        expand(view, content, storylet, &mut vec![view.me.id], &mut expansion, &facts, &roles);
+        // Every storylet of one offer kind reads the same facts from the same view.
+        let slot = match storylet.offer { Some(OfferKind::ShareFacts) => 0, Some(OfferKind::SellFact) => 1, _ => 2 };
+        let facts = offer_facts[slot].get_or_init(|| OfferFacts::for_storylet(view, content, storylet));
+        expand(view, content, storylet, &mut vec![view.me.id], &mut expansion, facts, &roles);
         result.extend(expansion.matches);
     }
     result.sort_by(|left, right| left.storylet.cmp(&right.storylet)
