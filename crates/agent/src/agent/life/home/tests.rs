@@ -57,7 +57,7 @@ fn offered(actor:&Observation,content:&Content)->Vec<Candidate> {
     candidates(&Deliberation::new(&subjective(actor,&mut content),&content),&content)
 }
 fn acts(actor:&Observation,content:&Content)->Vec<Vec<Act>> {offered(actor,content).into_iter().map(|candidate|candidate.acts).collect()}
-fn befriend(actor:&mut Observation,player:PlayerId,affinity:i16) {actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player,affinity,trust:0,respect:0,familiarity:Permille::ONE,friend:true,memories:Vec::new(),seen:None,dead:false,occupation:None});}
+fn befriend(actor:&mut Observation,player:PlayerId,affinity:i16) {actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player,affinity,trust:0,respect:0,familiarity:Permille::ONE,friend:true,memories:Vec::new(),seen:None,dead:false,occupation:None});}
 fn unique(item:u32,kind:ItemKindId)->InventoryEntry {InventoryEntry {item:Some(ItemId(item)),kind,qty:1,plus:0,durability:100,grade:0}}
 fn set_trait(actor:&mut Observation,kind:u16,value:i32) {
     actor.mind.traits.retain(|held|held.kind!=TraitId(kind));actor.mind.traits.push(TraitStatus {kind:TraitId(kind),value:Permille::new(value)});actor.mind.traits.sort_by_key(|held|held.kind);

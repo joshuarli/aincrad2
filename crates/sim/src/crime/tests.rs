@@ -276,7 +276,7 @@ fn a_lift_records_what_weighed_with_the_thief_and_the_leading_ground() {
         // A grudge held against the person is what resentment weighs.
         let tie=world.players[0].relations.iter().position(|tie|tie.to==PlayerId(1));
         match tie {Some(slot)=>world.players[0].relations[slot].affinity=a2_base::Signed::new(-600),None=>{
-            let mut sour=crate::state::Relationship {reliability:[0;4],routine_kept:0,routine_broken:0,fights:0,to:PlayerId(1),familiarity:Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(-600),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None};
+            let mut sour=crate::state::Relationship {reliability:[0;4],routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(1),familiarity:Permille::ONE,trust:a2_base::Signed::new(0),affinity:a2_base::Signed::new(-600),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None};
             sour.familiarity=Permille::ONE;let at=world.players[0].relations.partition_point(|tie|tie.to<PlayerId(1));world.players[0].relations.insert(at,sour);
         }}
         world.lift(PlayerId(0),PlayerId(1),coins(5)).unwrap();
@@ -299,7 +299,7 @@ fn a_store_theft_was_not_weighed_and_names_no_ground() {
 fn the_resolver_weighs_a_lift_on_the_sight_the_deciding_thief_had() {
     let mut world=world();
     // Company, a grudge and a drawn weapon, so every term of the sight is exercised.
-    let sour=crate::state::Relationship {reliability:[0;4],routine_kept:0,routine_broken:0,fights:0,to:PlayerId(1),familiarity:Permille::ONE,trust:a2_base::Signed::new(-300),affinity:a2_base::Signed::new(-600),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None};
+    let sour=crate::state::Relationship {reliability:[0;4],routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(1),familiarity:Permille::ONE,trust:a2_base::Signed::new(-300),affinity:a2_base::Signed::new(-600),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None};
     world.players[0].relations.retain(|tie|tie.to!=PlayerId(1));let at=world.players[0].relations.partition_point(|tie|tie.to<PlayerId(1));world.players[0].relations.insert(at,sour);
     let view=world.observe_view_minding(PlayerId(0),world.players[0].mind.status());
     let other=view.here.players.iter().find(|seen|seen.player==PlayerId(1)).expect("the other person is in sight").clone();

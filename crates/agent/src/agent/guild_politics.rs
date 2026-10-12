@@ -27,7 +27,7 @@ mod tests {
     fn group()->GroupStatus {
         GroupStatus {group:GroupId(0),name:"Company".into(),leader:Some(PlayerId(1)),members:vec![PlayerId(0),PlayerId(1),PlayerId(2)],purse:0,dues:1,owed:0,loot:a2_base::GroupLoot::ByTurn,address:LocationId(0),loot_due:Vec::new(),store:Vec::new(),guild:GuildStatus {level:4,capacity:40,prestige:10,registration_shortfall:0,registration_members:5,registration_fee:0,rule:GuildRule::Assembly,officers:Vec::new(),halls:Vec::new(),works:Vec::new(),standards:Vec::new(),standards_changed:None,squads:Vec::new(),combat_commands:Vec::new(),aim:None,probation_days:0,open_admission:true,shelter:false,red:false,rank:GuildRank::Member,attack_order:None,knowledge_day:u32::MAX,standing:GuildStanding::default(),backing:None,grievances:Vec::new(),meeting:None,stances:Vec::new(),pool_count:0,missed_fees:0,next_level_fee:None,next_level_mark:None}}
     }
-    fn relationship(player:PlayerId,affinity:i16)->RelationshipStatus {RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player,affinity,trust:100,respect:0,familiarity:Permille::ONE,friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()}}
+    fn relationship(player:PlayerId,affinity:i16)->RelationshipStatus {RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player,affinity,trust:100,respect:0,familiarity:Permille::ONE,friend:true,seen:None,dead:false,occupation:None,memories:Vec::new()}}
 
     #[test]
     fn known_outside_opportunity_releases_dependency_and_coercion_remains_a_separate_reason() {

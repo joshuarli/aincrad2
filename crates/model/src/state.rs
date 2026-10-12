@@ -36,7 +36,11 @@ pub struct Relationship {
     /// What is known of them as a person in the world, by seeing them and by hearing of
     /// them: where they were last seen and when, that they are dead, and what they do.
     /// It is kept only as long as the relationship is.
-    pub seen:Option<a2_protocol::Sighting>, pub dead:bool, pub occupation:Option<CareerId> }
+    pub seen:Option<a2_protocol::Sighting>, pub dead:bool, pub occupation:Option<CareerId>,
+    /// What the holder takes them to know, ascending by what, never more than the pack's `presumed-limit`.
+    pub presumed:Vec<a2_protocol::Presumed>,
+    /// How they have answered the holder's proposals, as the holder saw each.
+    pub answers:a2_protocol::Answers }
 /// Where the tie with `to` stands among a person's relationships, which are held ascending
 /// by whom each is with, one to a person.
 #[inline]

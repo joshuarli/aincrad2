@@ -298,11 +298,11 @@ impl<'a> Relationships<'a> {
         Some(match self.source {
             RelationshipProjection::Owned(relationships) => {
                 let relationship = relationships.get(index)?;
-                RelationshipView {reliability:relationship.reliability,routine_kept:relationship.routine_kept,routine_broken:relationship.routine_broken, fights:relationship.fights, player: relationship.player, affinity: relationship.affinity, trust: relationship.trust, respect: relationship.respect, familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, memories: Memories { source: MemoryProjection::Owned(&relationship.memories) } }
+                RelationshipView {reliability:relationship.reliability,routine_kept:relationship.routine_kept,routine_broken:relationship.routine_broken, fights:relationship.fights, player: relationship.player, affinity: relationship.affinity, trust: relationship.trust, respect: relationship.respect, familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, presumed: &relationship.presumed, answers: relationship.answers, memories: Memories { source: MemoryProjection::Owned(&relationship.memories) } }
             }
             RelationshipProjection::Borrowed { relationships, content, chronicle } => {
                 let relationship = relationships.get(index)?;
-                RelationshipView {reliability:relationship.reliability,routine_kept:relationship.routine_kept,routine_broken:relationship.routine_broken, fights:relationship.fights, player: (relationship.to), affinity: relationship.affinity.get(), trust: relationship.trust.get(), respect: i16::try_from(relationship.respect.get()).expect("respect fits"), familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, memories: Memories { source: MemoryProjection::Borrowed { memories: &relationship.memories, content, chronicle } } }
+                RelationshipView {reliability:relationship.reliability,routine_kept:relationship.routine_kept,routine_broken:relationship.routine_broken, fights:relationship.fights, player: (relationship.to), affinity: relationship.affinity.get(), trust: relationship.trust.get(), respect: i16::try_from(relationship.respect.get()).expect("respect fits"), familiarity: relationship.familiarity, friend: relationship.friend, seen: relationship.seen, dead: relationship.dead, occupation: relationship.occupation, presumed: &relationship.presumed, answers: relationship.answers, memories: Memories { source: MemoryProjection::Borrowed { memories: &relationship.memories, content, chronicle } } }
             }
         })
     }
@@ -349,11 +349,15 @@ pub struct RelationshipView<'a> {
     pub dead: bool,
     /// What they are held to do.
     pub occupation: Option<CareerId>,
+    /// What the holder takes them to know, ascending by what.
+    pub presumed: &'a [a2_protocol::Presumed],
+    /// How they have answered the holder's proposals.
+    pub answers: a2_protocol::Answers,
     pub memories: Memories<'a>,
 }
 impl RelationshipView<'_> {
     pub fn into_status(self) -> RelationshipStatus {
-        RelationshipStatus {reliability:self.reliability,routine_kept:self.routine_kept,routine_broken:self.routine_broken, fights:self.fights, player: self.player, affinity: self.affinity, trust: self.trust, respect: self.respect, familiarity: self.familiarity, friend: self.friend, seen: self.seen, dead: self.dead, occupation: self.occupation, memories: self.memories.iter().map(|memory| MemoryStatus { kind: memory.kind.to_owned(), event: memory.event, time: memory.time, weight: memory.weight, text: memory.text.to_owned() }).collect() }
+        RelationshipStatus {reliability:self.reliability,routine_kept:self.routine_kept,routine_broken:self.routine_broken, fights:self.fights, player: self.player, affinity: self.affinity, trust: self.trust, respect: self.respect, familiarity: self.familiarity, friend: self.friend, seen: self.seen, dead: self.dead, occupation: self.occupation, presumed: self.presumed.to_vec(), answers: self.answers, memories: self.memories.iter().map(|memory| MemoryStatus { kind: memory.kind.to_owned(), event: memory.event, time: memory.time, weight: memory.weight, text: memory.text.to_owned() }).collect() }
     }
 }
 

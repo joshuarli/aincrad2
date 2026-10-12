@@ -101,11 +101,14 @@ impl World {
                 let evidence=EvidenceStatus {known_origin:Some(EvidenceId {actor:holder,at:time}),observed_at:Some(time),..Default::default()};
                 (holder,Incident {kind,doer,target,day,place:Some(place),source,evidence,confidence:Permille::ONE,hops:0,learned:self.time,status:IncidentStatus::Held})
             }).collect();
+            // Those who saw or took part see one another: each takes the others to hold the act too.
+            let witnessed:Vec<(PlayerId,a2_protocol::IncidentRef)>=arrivals.iter().map(|(holder,incident)|(*holder,incident.reference())).collect();
             for (holder,incident) in arrivals {
                 let key=incident.key();self.hold_incident(holder,incident,Some(event));
                 // What the holder has now seen for themself overturns what they were told of the same act.
                 for told in self.contradicted_by(holder,key) {self.find_incident_false(holder,told);}
             }
+            self.presume_from_witnessing(&witnessed);
             }
         }
     }

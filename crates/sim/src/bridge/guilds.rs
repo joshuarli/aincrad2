@@ -122,7 +122,7 @@ mod tests {
     #[test]
     fn guild_bridge_scopes_captain_orders_and_retains_personal_zero_regard() {
         let mut world=company();world.join_party(PlayerId(1),PlayerId(0)).unwrap();world.form_squad(PlayerId(0),PlayerId(1),vec![PlayerId(0),PlayerId(1)]).unwrap();world.set_guild_combat_order(PlayerId(1),GuildCombatOrder::HoldRear).unwrap();
-        world.players[0].relations.retain(|edge|edge.to!=PlayerId(1));world.players[0].relations.push(Relationship {reliability:[0;4],routine_kept:0,routine_broken:0,to:PlayerId(1),fights:0,familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        world.players[0].relations.retain(|edge|edge.to!=PlayerId(1));world.players[0].relations.push(Relationship {reliability:[0;4],routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),to:PlayerId(1),fights:0,familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         let party=[PlayerId(0),PlayerId(1),PlayerId(2),PlayerId(3)];let mut fight=setup(&world,&party);world.prepare_guild_support(&mut fight,&party);
         assert_eq!(fight.combatants[0].orders,vec![ScopedOrder {by:ActorId(1),order:Order::HoldRear,authority:0}]);assert_eq!(fight.combatants[1].order_scope,OrderScope::Recipients);
         assert!(fight.combatants[2].orders.is_empty()&&fight.combatants[3].orders.is_empty());assert_eq!(fight.combatants[0].order_scope,OrderScope::Side);

@@ -1148,7 +1148,7 @@ mod tests {
         PerceivedPlayer { player: PlayerId(id), group: None, gender: a2_base::Gender::Man, age: 20, level: 1, weapon: None, party: None, raid: None, missing_parts: vec![], hurt: Default::default(), spouse: None, mark: Default::default(), rank: None, nerve_band: 0, asked_turnback: false }
     }
     fn known(id: u32, affinity: i16) -> RelationshipStatus {
-        RelationshipStatus { reliability: Default::default(), routine_kept: 0, routine_broken: 0, fights: 0, player: PlayerId(id), affinity, trust: 0, respect: 0, familiarity: Permille::new(100), friend: false, seen: None, dead: false, occupation: None, memories: Vec::new() }
+        RelationshipStatus { reliability: Default::default(), routine_kept: 0, routine_broken: 0,presumed:Vec::new(),answers:Default::default(), fights: 0, player: PlayerId(id), affinity, trust: 0, respect: 0, familiarity: Permille::new(100), friend: false, seen: None, dead: false, occupation: None, memories: Vec::new() }
     }
     fn meal_for(to: u32, dish: ItemKindId, actor: &Observation, content: &Content) -> Act {
         let now = actor.time.day * 1440 + actor.time.minute_of_day - a2_base::time::T0_MINUTE_OF_DAY;

@@ -5,6 +5,7 @@ pub mod chance;
 pub mod renown;
 mod incidents;
 mod impressions;
+mod minds;
 pub mod crime;
 mod evidence;
 pub mod violence;

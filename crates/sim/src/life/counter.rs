@@ -304,7 +304,9 @@ impl World {
                 if !kept.is_empty() {
                     let slipped = kept[rng.range(self, a2_content::DrawKind::SlippedSecret, drinker, 0, u32::try_from(kept.len()).expect("beliefs fit")) as usize].clone();
                     let event = self.record(Receipt::HeardAtTheBar { patron: drinker, keeper, what: slipped.key }, at);
+                    let (key, value) = (slipped.key, slipped.value);
                     self.tell_fact_with_cause(drinker, keeper, slipped, Some(event));
+                    self.presume_told_fact(drinker, keeper, key, value);
                 }
             }
         }
@@ -316,7 +318,11 @@ impl World {
         let context = crate::topics::TopicContext::of_player(&self.players[keeper.index()], self.time);
         let scorer = crate::topics::TopicScorer::new(&self.content, &context);
         sayable.sort_by_cached_key(|fact| (std::cmp::Reverse(scorer.score(&fact.key.into(), fact.value, fact.evidence.observed_at.unwrap_or(fact.learned))), fact.key));
-        for fact in sayable.into_iter().take(usize::from(rules.bar_talk)) { self.tell_fact(keeper, drinker, fact); }
+        for fact in sayable.into_iter().take(usize::from(rules.bar_talk)) {
+            let (key, value) = (fact.key, fact.value);
+            self.tell_fact(keeper, drinker, fact);
+            self.presume_told_fact(keeper, drinker, key, value);
+        }
     }
 
     /// Whether `keeper` holds `key` surely enough to sell it and may tell it: their map shows
@@ -365,7 +371,9 @@ impl World {
         let at = counter.at;
         self.note_knowledge_sale(keeper);
         let event = self.record(Receipt::RumourSold { keeper, buyer, what: key, price: i32::try_from(price).expect("a posted price fits") }, at);
+        let value = told.value;
         self.tell_fact_with_cause(keeper, buyer, told, Some(event));
+        self.presume_told_fact(keeper, buyer, key, value);
         Ok(())
     }
 

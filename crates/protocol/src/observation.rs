@@ -583,6 +583,10 @@ contract! {
         pub familiarity: Permille,
         pub friend: bool,
         pub memories: Vec<MemoryStatus>,
+        /// What they take this person to know, ascending by what, at most `presumed-limit`.
+        pub presumed: Vec<crate::Presumed>,
+        /// How this person has answered their proposals, per class.
+        pub answers: crate::Answers,
         pub seen: Option<Sighting>,
         pub dead: bool,
         pub occupation: Option<CareerId>,

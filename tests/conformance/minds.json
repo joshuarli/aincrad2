@@ -1,0 +1,13 @@
+{
+  "presumed": [
+    {"what": {"fact": {"fact": {"kind": 3, "a": 7, "b": 0}, "value": -20}}, "when": 4300},
+    {"what": {"incident": {"incident": {"kind": 1, "doer": 4, "target": null, "day": 12}}}, "when": 17280}
+  ],
+  "answers": {
+    "commercial": {"accepted": 3, "refused": 1, "unanswered": 0},
+    "practical": {"accepted": 0, "refused": 2, "unanswered": 5},
+    "social": {"accepted": 0, "refused": 0, "unanswered": 0},
+    "information": {"accepted": 1, "refused": 0, "unanswered": 0},
+    "command": {"accepted": 65535, "refused": 0, "unanswered": 0}
+  }
+}

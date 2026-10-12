@@ -945,7 +945,7 @@ mod tests {
         content
     }
     fn holding(impression:u16,about:u32)->a2_protocol::Impression {a2_protocol::Impression {impression:ImpressionId(impression),about:PlayerId(about),support:[None;4]}}
-    fn known(raw:u32,trust:i16,occupation:Option<CareerId>)->RelationshipStatus {RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:PlayerId(raw),affinity:0,trust,respect:0,familiarity:Permille::ONE,friend:false,memories:vec![],seen:None,dead:false,occupation}}
+    fn known(raw:u32,trust:i16,occupation:Option<CareerId>)->RelationshipStatus {RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player:PlayerId(raw),affinity:0,trust,respect:0,familiarity:Permille::ONE,friend:false,memories:vec![],seen:None,dead:false,occupation}}
 
     #[test]
     fn what_a_person_holds_a_smith_or_a_seller_to_be_changes_whom_they_go_to_and_holding_nothing_changes_nothing() {
@@ -982,7 +982,7 @@ mod tests {
     fn recruitment_contact_skips_dead_friends_and_breaks_living_ties_by_id() {
         let mut content=pack();let mut actor=view();
         for (raw,affinity,dead) in [(1,900,true),(3,500,false),(2,500,false)] {
-            actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:PlayerId(raw),affinity,trust:0,respect:0,familiarity:Permille::ONE,friend:true,seen:Some(Sighting {at:LocationId(1),time:SimTime::ZERO}),dead,occupation:None,memories:vec![]});
+            actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player:PlayerId(raw),affinity,trust:0,respect:0,familiarity:Permille::ONE,friend:true,seen:Some(Sighting {at:LocationId(1),time:SimTime::ZERO}),dead,occupation:None,memories:vec![]});
         }
         let held=subjective(&actor,&mut content);
         assert_eq!(friend(&held),Some(PlayerId(2)),"remembering a dead friend cannot direct a recruitment trip");
@@ -1067,7 +1067,7 @@ mod tests {
         actor.here.players[0].raid = Some(RaidId(0));
         actor.here.players[1].raid = Some(RaidId(0));
         assert_eq!(danger(&actor, &mut content, LocationId(2)), solo - 5000);
-        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0, player: PlayerId(1), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
+        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0, player: PlayerId(1), trust: 0, affinity: 0, respect: 0, familiarity: Permille::ZERO, friend: false, memories: vec![], seen: None, dead: true, occupation: None });
         assert_eq!(danger(&actor, &mut content, LocationId(2)), solo - 3000);
         actor.relationships[0].dead = false;
         actor.relationships[0].trust = -1;

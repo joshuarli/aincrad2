@@ -84,6 +84,9 @@ definition!(#[derive(Default)] TuningDef {
     // Zero holds none for anyone: nothing weighs on a reply or an approach and no offer asks for
     // one, which is how impressions are switched off. A bound, not calibrated, as the two above.
     impression_limit: u16,
+    // How many things a person presumes one other to know, per relationship. Zero presumes
+    // nothing of anyone. A bound, not calibrated, as the three above: memory is its constraint.
+    presumed_limit: u16,
     // The col each traveler pays for instant travel between unlocked floor hubs.
     // Zero is a kernel pack without gates.
     gate_fee: u16,

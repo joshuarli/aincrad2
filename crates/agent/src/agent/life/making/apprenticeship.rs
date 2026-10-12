@@ -199,7 +199,7 @@ mod tests {
         let mut scene=scene();
         let elsewhere=ApprenticeshipStatus {master:PlayerId(2),..term(&scene,None)};
         scene.observers[PUPIL.index()].me.making.apprenticeships=vec![elsewhere];
-        scene.observers[PUPIL.index()].relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:MASTER,affinity:1000,trust:1000,respect:0,familiarity:Permille::ONE,friend:true,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        scene.observers[PUPIL.index()].relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player:MASTER,affinity:1000,trust:1000,respect:0,familiarity:Permille::ONE,friend:true,memories:Vec::new(),seen:None,dead:false,occupation:None});
         let proposal=Proposal::Apprenticeship {skill:SMITHING,fee:20,days:14,at:TOWN,window:Window {start:scene.time,end:scene.time.plus_minutes(60)}};
         scene.offered_lesson(MASTER,PUPIL,proposal.clone());
         let seen=scene.observation(PUPIL);let view=AgentView::from_observation(&seen);

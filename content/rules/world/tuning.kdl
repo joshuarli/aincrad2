@@ -67,6 +67,10 @@ tuning {
     // to) a person holds. Zero holds none for anyone and is the switch that turns impressions off:
     // nothing weighs on a reply or an approach and no offer asks for one.
     impression-limit 16
+    // How many facts and acts a person presumes one other to know, kept on each relationship. Zero
+    // presumes nothing of anyone and is the switch that turns presumed knowledge off. A bound, not
+    // calibrated: each entry is memory held on up to relationship-limit relationships.
+    presumed-limit 4
     // Zero disables automatic knowledge exchange and unsolicited fact-sharing offers.
     gossip-facts 2
     // Initial combat policy: remaining HP thresholds in permille.

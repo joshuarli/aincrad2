@@ -179,7 +179,7 @@ fn armor_slots_passing_purchase_keeps_newly_accepted_date_and_wedding_fees() {
         actor.mind.intention=None;
         actor.here.players.push(PerceivedPlayer {mark:Default::default(),rank:None,player:PlayerId(1),gender:a2_base::Gender::Woman,age:20,spouse:None,
             level:3,group:None,nerve_band:0,asked_turnback:false,weapon:None,missing_parts:vec![],party:None,raid:None,hurt:Default::default()});
-        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,player:PlayerId(1),affinity:300,trust:300,respect:0,familiarity:Permille::ONE,
+        actor.relationships.push(RelationshipStatus {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,player:PlayerId(1),affinity:300,trust:300,respect:0,familiarity:Permille::ONE,
             friend:true,memories:vec![],seen:None,dead:false,occupation:None});
         actor.me.romance.courtships.push(CourtshipStatus {partner:PlayerId(1),dates:2,last_date:SimTime::ZERO,last_intimacy:None});
         let window=Window {start:SimTime::ZERO,end:SimTime(120)};

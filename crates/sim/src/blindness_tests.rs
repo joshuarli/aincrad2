@@ -115,6 +115,47 @@ fn another_persons_impressions_are_unknown_to_a_bystander_and_to_whoever_they_ar
     assert_blind(world,them,3,|world|world.players[holder.index()].impressions.clear());
 }
 
+/// What somebody else presumes of a third person, and how others have answered them, is theirs: it
+/// shows in nothing the observer perceives, whether it is of the observer or of someone else.
+#[test]
+fn another_persons_presumed_entries_and_answer_counts_are_unknown_to_a_bystander_and_to_whoever_they_are_of() {
+    use a2_protocol::{AnswerCount,Presumed,PresumedWhat};
+    let (holder,other,them,bystander)=(PlayerId(5),PlayerId(6),PlayerId(2),PlayerId(1));
+    for observer in [them,bystander] {
+        let mut world=town_world();
+        // Who knows whom is the same in both worlds; only what is presumed and answered differs.
+        // What the observer presumes and has been answered is the observer's own, and is shown to them.
+        let ties:Vec<_>=[(holder,them),(holder,other),(other,holder),(other,them),(them,holder),(bystander,holder)].into_iter().filter(|(from,_)|*from!=observer).collect();
+        for &(from,to) in &ties {world.ensure_relationship(from,to);}
+        let key=world.content.facts.iter().find(|kind|kind.name=="zone-danger").unwrap().id;
+        assert_blind(world,observer,3,|world|{
+            let now=world.time;
+            for (from,to) in ties {
+                let at=a2_model::state::tie(&world.players[from.index()].relations,to).unwrap();
+                let edge=&mut world.players[from.index()].relations[at];
+                edge.presumed=vec![Presumed {what:PresumedWhat::Fact {fact:a2_protocol::FactRef {kind:key,a:1,b:0},value:2},when:now}];
+                edge.answers.commercial=AnswerCount {accepted:0,refused:3,unanswered:1};edge.answers.social.accepted=4;
+            }
+        });
+    }
+}
+
+/// A boss's pattern known to somebody the observer has no relationship with is that person's: it shows
+/// in nothing the observer perceives or decides on.
+#[test]
+fn a_boss_pattern_known_to_someone_the_observer_has_no_relationship_with_is_unknown_to_them() {
+    let (knower,observer)=(PlayerId(5),PlayerId(2));
+    let world=town_world();
+    let pattern=world.content.facts.iter().find(|kind|world.content.runtime.fact_name(kind.id)==Some(a2_content::runtime::FactName::BossPattern)).expect("the pack has boss patterns").id;
+    let boss=world.content.bosses[0].id;
+    assert!(world.players[observer.index()].relations.iter().all(|tie|tie.to!=knower)&&world.players[knower.index()].relations.iter().all(|tie|tie.to!=observer));
+    assert_blind(world,observer,3,|world|{
+        let key=crate::state::FactKey {kind:pattern,a:u32::from(boss.0),b:1};
+        let at=world.time;
+        world.learn(knower,crate::state::Belief {learned_event:None,origin:None,evidence:Default::default(),key,value:1,confidence:a2_base::Permille::ONE,source:crate::state::Source::Observed,hops:0,learned:at,contested:false});
+    });
+}
+
 /// The event an incident was learned at is the simulation's bookkeeping, as it is for a belief: the
 /// holder's own view shows the incident and not the record.
 #[test]

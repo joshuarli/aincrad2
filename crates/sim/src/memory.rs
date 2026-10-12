@@ -245,7 +245,7 @@ fn player_backing(player: &Player) -> u64 {
         + vec_backing(&romance.history)+vec_backing(&romance.courtships)+vec_backing(&romance.evidence)
         + vec_backing(&renown.deeds)+vec_backing(&renown.named_floors)+vec_backing(&renown.read_boards)
         + drift_week.values().map(drift_week_backing).sum::<u64>() + vec_backing(beliefs) + incidents.backing() + vec_backing(impressions)
-        + table(relations, |relation| vec_backing(&relation.memories))
+        + table(relations, |relation| vec_backing(&relation.memories) + vec_backing(&relation.presumed))
         + vec_backing(commitments) + vec_backing(inbox) + vec_backing(quests)
         + vec_backing(completed_quests) + map.backing() + vec_backing(rewarded_discoveries)
         + vec_backing(explored_locations) + vec_backing(failures)
@@ -525,7 +525,7 @@ fn tuning_def_backing(value: &a2_content::TuningDef) -> u64 {
         write_guide_minutes: _, copy_guide_minutes: _, max_episode_minutes: _, npc_success_multiplier: _, npc_upgrade_fee: _,
         npc_repair_fee: _, prosthetic_fee: _, player_repair_fee: _, combat_skill_gain: _, searching_skill_gain: _, smithing_skill_gain: _,
         boss_reset_minutes: _, career_margin: _, method_margin: _, trait_drift_limit: _, confidence_tell: _, belief_limit: _,
-        relationship_limit: _, gossip_facts: _, default_retreat_below: _, default_potion_below: _, stall_days_first: _, stall_days: _, final_boss_ends_run: _, withhold_muster_briefing: _, withhold_combat_support: _, withhold_reply_deeds: _, withhold_reply_reliability: _, withhold_gossip: _, withhold_roster: _, incident_limit: _, gossip_incidents: _, impression_limit: _, gate_fee: _,
+        relationship_limit: _, gossip_facts: _, default_retreat_below: _, default_potion_below: _, stall_days_first: _, stall_days: _, final_boss_ends_run: _, withhold_muster_briefing: _, withhold_combat_support: _, withhold_reply_deeds: _, withhold_reply_reliability: _, withhold_gossip: _, withhold_roster: _, incident_limit: _, gossip_incidents: _, presumed_limit: _, impression_limit: _, gate_fee: _,
         career_reviews: _, assumption_confidence: _, emergency_hp: _, emergency_fatigue: _, offer_threshold: _, proposal_threshold: _,
         obligation_base: _, obligation_loyalty_weight: _, obligation_relationship_weight: _, offer_trait_threshold: _, raid_grace_minutes: _, raid_notice_minutes: _,
         hop_decay: _, relationship_familiarity_decay: _, relationship_trust_decay: _, relationship_affinity_decay: _, last_attack_envy_divisor: _,
@@ -1137,7 +1137,7 @@ mod tests {
         let mut content=crate::tests::fixture();content.population.count=3;content.names.push("Three".into());content.tuning.relationship_limit=1;
         content.rel_rules[0].affinity=0;content.rel_rules[0].familiarity=0;
         let mut world=World::new(&content,&a2_battle::BattlePack::default(),7);
-        world.players[0].relations=vec![Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(1),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::with_capacity(1024),seen:None,dead:false,occupation:None}];
+        world.players[0].relations=vec![Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(1),familiarity:Permille::ZERO,trust:Signed::new(0),affinity:Signed::new(0),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::with_capacity(1024),seen:None,dead:false,occupation:None}];
         let before=state_allocation_bound(&world);
         let (_,report)=audit(||{world.relation_effect(PlayerId(0),PlayerId(2),a2_content::runtime::RelRuleName::Conversation,EventId(0),None);capture(&world);});
         assert_eq!(report.peak_bytes,before);assert!(state_allocation_bound(&world)<before);
@@ -1206,7 +1206,7 @@ mod tests {
     fn relationships_include_memory_backing() {
         let mut world = world();
         let before = state_allocation_bound(&world);
-        world.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken:0,fights:0,to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(1),affinity:Signed::new(1),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
+        world.players[0].relations.push(Relationship {reliability:Default::default(),routine_kept:0,routine_broken: 0,presumed:Vec::new(),answers:Default::default(),fights:0,to:PlayerId(1),familiarity:Permille::ONE,trust:Signed::new(1),affinity:Signed::new(1),respect:Permille::ZERO,friend:false,last_contact:0,memories:Vec::new(),seen:None,dead:false,occupation:None});
         let relation = state_allocation_bound(&world);
         assert!(relation > before);
         world.players[0].relations[0].memories.reserve_exact(8);
@@ -1221,8 +1221,8 @@ mod tests {
         let before = state_allocation_bound(&world);
         for place in 0..places { world.players[0].map.stand_in(LocationId(u16::try_from(place).unwrap())); }
         assert_eq!(state_allocation_bound(&world), before, "a map walked in full is no larger than one just begun");
-        assert_eq!((size_of::<crate::map::Map>(), size_of::<Relationship>(), size_of::<Option<a2_protocol::Sighting>>(), size_of::<Option<CareerId>>()), (48, 72, 12, 4),
-            "a map is 48 B in the person and 8 B for every 32 places and every 32 ways of the pack, whatever has been walked; a relationship is 72 B, 16 of them what is known of the person: where and when they were last seen, that they are dead, and what they do");
+        assert_eq!((size_of::<crate::map::Map>(), size_of::<Relationship>(), size_of::<Option<a2_protocol::Sighting>>(), size_of::<Option<CareerId>>()), (48, 128, 12, 4),
+            "a map is 48 B in the person and 8 B for every 32 places and every 32 ways of the pack, whatever has been walked; a relationship is 128 B, 72 B before what is presumed and answered, 16 of the 72 being what is known of the person: where and when they were last seen, that they are dead, and what they do");
     }
 
     #[test]
@@ -1271,6 +1271,27 @@ mod tests {
         assert_eq!((size_of::<Impression>(),size_of::<Vec<Impression>>()),(88,24),"an impression held is 88 B: two ids and four incident keys of 20 B, no copy of an incident");
         // At the shipped bound a person's impressions take at most 1,408 B beside the list itself.
         assert_eq!(16*size_of::<Impression>(),1408);
+    }
+
+    #[test]
+    fn presumed_entries_count_their_backing_and_stay_within_the_bound() {
+        use a2_protocol::{Presumed,PresumedWhat};
+        let mut world=world();
+        std::sync::Arc::make_mut(&mut world.content).tuning.presumed_limit=4;
+        let (holder,other)=(PlayerId(0),PlayerId(1));
+        world.ensure_relationship(holder,other);world.ensure_relationship(other,holder);
+        let before=state_allocation_bound(&world);
+        // Six facts said between the two: each holds the newest four, the lower keys going first among equals.
+        for a in 0..6 {world.presume_told_fact(holder,other,FactKey {kind:FactKindId(0),a,b:0},a as i32);}
+        let held=|person:PlayerId|world.players[person.index()].relations[0].presumed.iter().map(|entry|match &entry.what {PresumedWhat::Fact {fact,..}=>fact.a,PresumedWhat::Incident {..}=>unreachable!()}).collect::<Vec<_>>();
+        assert_eq!((held(holder),held(other)),(vec![2,3,4,5],vec![2,3,4,5]));
+        let backing=|person:PlayerId|vec_backing(&world.players[person.index()].relations[0].presumed);
+        assert_eq!(state_allocation_bound(&world)-before,backing(holder)+backing(other));
+        assert_eq!(backing(holder),u64::try_from(4*size_of::<Presumed>()).unwrap(),"a ring never takes more than its bound");
+        assert_eq!((size_of::<Presumed>(),size_of::<a2_protocol::Answers>(),size_of::<Relationship>()),(24,30,128),
+            "an entry presumed is 24 B, a relationship's answers are fifteen counts of two bytes, and a relationship grows by the ring's header and the answers to 128 B");
+        // At the shipped bound a person's rings take at most 6,144 B beside the 3,584 B the edges grew by.
+        assert_eq!((64*4*size_of::<Presumed>(),64*(size_of::<Relationship>()-72)),(6144,3584));
     }
 
     #[test]
