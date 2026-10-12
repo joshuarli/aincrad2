@@ -184,7 +184,7 @@ def reenter (pk : Pack) (f : Fighter) : ActorInit :=
     equipment := c.equipment.map fun g =>
       { def_ := g.def_, integrity := g.integrity, part := g.part, slot := g.slot },
     injuries := c.injuries.map fun i =>
-      { condition := i.condition, damage := i.damage, detached := i.detached, id := i.id,
+      { bled := i.bled, care := i.care, condition := i.condition, damage := i.damage, detached := i.detached, id := i.id,
         part := i.part, permanent := i.permanent, prosthetic := i.prosthetic,
         severity := i.severity, treated := i.treated, wound := i.wound } }
 

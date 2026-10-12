@@ -80,4 +80,27 @@ theorem weak_extraction_repeats :
     ∃ l, extract { consumed := [] } severedInjury = some l ∧ extract l severedInjury = none := by
   refine ⟨rfl, { consumed := [4] }, ?_, ?_⟩ <;> decide
 
+/-- A draw that ignores how many hands the weapon takes. -/
+def weakDrawable (pk : Pack) (f : Fighter) (eq : Nat) : Bool :=
+  match pk.equip? eq, pk.grip with
+  | some e, some gr => e.isWeapon && decide (0 < (drawHands pk f 1 gr).length)
+  | _, _ => false
+
+/-- With one working hand the weakened draw takes the two-handed weapon the real rule refuses. -/
+theorem weak_draw_ignores_hands :
+    weakDrawable handsPack oneHand 1 = true ∧ (drawEquipment handsPack oneHand 1).isNone = true := by
+  decide +kernel
+
+/-- A next fight built from the carryover that forgets the bleeding clock and the care
+already given: the body heals by being carried. -/
+def weakReenter (pk : Pack) (f : Fighter) : ActorInit :=
+  let a := reenter pk f
+  { a with injuries := a.injuries.map fun i => { i with bled := 0, care := 0 } }
+
+theorem weak_carryover_heals :
+    (enterFighter maimedPack (weakReenter maimedPack maimed)).wounds ≠ maimed.wounds ∧
+    (enterFighter maimedPack (reenter maimedPack maimed)).wounds = maimed.wounds := by
+  decide +kernel
+
 end Aincrad.Battle
+

@@ -1,0 +1,11 @@
+--- a/crates/battle/src/anatomy.rs
++++ b/crates/battle/src/anatomy.rs
+@@ -20,7 +20,7 @@
+         }
+     }
+ 
+-    pub(crate) fn allocate_injury(&mut self,actor:usize)->InjuryInstanceId {let next=&mut self.st.actors[actor].next_injury;let id=InjuryInstanceId(*next);*next=next.checked_add(1).expect("injury identity fits");id}
++    pub(crate) fn allocate_injury(&mut self,actor:usize)->InjuryInstanceId {let next=&mut self.st.actors[actor].next_injury;let id=InjuryInstanceId(*next);id}
+ 
+     /// Applies damage that got past every defense. Returns the vitality lost.
+     #[allow(clippy::too_many_arguments)]

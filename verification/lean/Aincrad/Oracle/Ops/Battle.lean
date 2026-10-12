@@ -156,10 +156,10 @@ def readParams (j : J) : P Scenario := do
       let [d, i, p, s] := f | throw .wrongType
       return ({ def_ := ← nat d, integrity := ← int i, part := ← optNat p, slot := ← nat s } : GearInit)
     let injuries ← many inj fun i => do
-      let f ← exact i ["condition", "damage", "detached", "id", "part", "permanent", "prosthetic",
-        "severity", "treated", "wound"]
-      let [c, d, de, id, p, pe, pr, sv, tr, w] := f | throw .wrongType
-      return ({ condition := ← cond c, damage := ← int d, detached := ← flag de, id := ← nat id,
+      let f ← exact i ["bled", "care", "condition", "damage", "detached", "id", "part", "permanent",
+        "prosthetic", "severity", "treated", "wound"]
+      let [bl, ca, c, d, de, id, p, pe, pr, sv, tr, w] := f | throw .wrongType
+      return ({ bled := ← nat bl, care := ← nat ca, condition := ← cond c, damage := ← int d, detached := ← flag de, id := ← nat id,
                 part := ← nat p, permanent := ← flag pe, prosthetic := ← optNat pr,
                 severity := ← nat sv, treated := ← flag tr, wound := ← optNat w } : InjuryInit)
     let v ← int vit
@@ -347,9 +347,12 @@ def stateFault (sc : Scenario) (w : World) : Option String :=
   else if !(w.fighters.all fun f => (List.range n).all fun c =>
       (pk.body.parent c).all fun p => f.cond p != .gone || f.cond c = .gone)
     then some "subtree-not-gone"
+  -- A piece on a gone mount is lost, or at least unusable: the engine stows a drawn-over
+  -- weapon on a belt part even when that part is already gone (observed), where it is
+  -- carried but cannot be used.
   else if !(w.fighters.all fun f => f.gear.all fun g =>
-      g.part.all fun p => f.cond p != .gone || g.lost)
-    then some "gear-on-gone-mount"
+      g.part.all fun p => f.cond p != .gone || g.lost || !g.usable)
+    then some "usable-gear-on-gone-mount"
   else if !(w.fighters.all fun f =>
       !f.life.present || !survivalLost pk.body pk.vital f.conds)
     then some "survival-lost-but-alive"

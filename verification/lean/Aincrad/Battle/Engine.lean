@@ -325,6 +325,8 @@ structure GearInit where
   deriving DecidableEq, Repr
 
 structure InjuryInit where
+  bled : Nat
+  care : Nat
   condition : Cond
   damage : Int
   detached : Bool
@@ -382,8 +384,8 @@ def enterParts (pk : Pack) (a : ActorInit) : List PartState Ã— List WoundState Ã
             { p2 with cond := if d.destroys then .gone else c1 }
           | none => p2
         (setAt ps i.part p3,
-         ws ++ [{ id := i.id, part := i.part, wound := w, severity := i.severity, care := 0,
-                  treated := i.treated, bled := 0 }]))
+         ws ++ [{ id := i.id, part := i.part, wound := w, severity := i.severity, care := i.care,
+                  treated := i.treated, bled := i.bled }]))
     (parts0, ([] : List WoundState))
   -- A missing part takes everything below it; a made part stands for what hangs below.
   let parts2 := (List.range n).foldl (fun ps _ =>

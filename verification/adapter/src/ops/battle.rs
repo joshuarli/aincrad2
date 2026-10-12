@@ -151,6 +151,8 @@ struct WoundP {
 }
 
 struct InjuryP {
+    bled: i32,
+    care: i32,
     condition: i32,
     damage: i32,
     detached: bool,
@@ -287,21 +289,23 @@ fn parse_params(v: &Json) -> Result<Params, E> {
             let i = exact(
                 i,
                 &[
-                    "condition", "damage", "detached", "id", "part", "permanent", "prosthetic",
-                    "severity", "treated", "wound",
+                    "bled", "care", "condition", "damage", "detached", "id", "part", "permanent",
+                    "prosthetic", "severity", "treated", "wound",
                 ],
             )?;
             injuries.push(InjuryP {
-                condition: int(i[0])?,
-                damage: int(i[1])?,
-                detached: flag(i[2])?,
-                id: int(i[3])?,
-                part: int(i[4])?,
-                permanent: flag(i[5])?,
-                prosthetic: int(i[6])?,
-                severity: int(i[7])?,
-                treated: flag(i[8])?,
-                wound: int(i[9])?,
+                bled: int(i[0])?,
+                care: int(i[1])?,
+                condition: int(i[2])?,
+                damage: int(i[3])?,
+                detached: flag(i[4])?,
+                id: int(i[5])?,
+                part: int(i[6])?,
+                permanent: flag(i[7])?,
+                prosthetic: int(i[8])?,
+                severity: int(i[9])?,
+                treated: flag(i[10])?,
+                wound: int(i[11])?,
             });
         }
         actors.push(ActorP {
@@ -663,7 +667,7 @@ fn build(p: &Params) -> (BattlePack, Setup) {
                     id: InjuryInstanceId(i.id as u32),
                     origin: None,
                     origin_event: None,
-                    bled: 0,
+                    bled: i.bled as u16,
                     condition: match i.condition {
                         0 => Condition::Sound,
                         1 => Condition::Wounded,
@@ -672,7 +676,7 @@ fn build(p: &Params) -> (BattlePack, Setup) {
                     },
                     damage: i.damage,
                     detached: i.detached,
-                    care: 0,
+                    care: i.care as u64,
                     part: PartId(i.part as u8),
                     wound: opt(i.wound).map(|w| WoundId(w as u8)),
                     severity: i.severity as u8,
@@ -1202,6 +1206,54 @@ mod tests {
     use crate::driver::{init_record, step_record, validate_record};
     use crate::trace::parse_case;
     use crate::wire2::encode_record;
+
+    fn corpus(name: &str) -> String {
+        let path = format!("{}/../corpus/battle/{name}", env!("CARGO_MANIFEST_DIR"));
+        std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{path}: {e}"))
+    }
+
+    /// Every authored case builds or is refused by a named class, validates, and steps
+    /// without an integrity failure: the production half of the corpus is sound by itself.
+    #[test]
+    fn corpus_cases_run_on_production_without_integrity_failures() {
+        use crate::wire::ResultClass;
+        let text = corpus("anatomy.trace.jsonl");
+        let mut built = 0;
+        for line in text.lines().filter(|l| !l.trim().is_empty()) {
+            let case = parse_case(line).expect("case parses");
+            let (rec, state) = init_record(&CLEAN, &case.id, case.profile, &case.params).expect("init");
+            if let ResultClass::Refused(class) = &rec.result {
+                assert_ne!(class, "unclassified", "{}: refusal names no class", case.id);
+                continue;
+            }
+            let mut state = state.expect("an applied init builds a state");
+            built += 1;
+            let valid = validate_record(&CLEAN, &case.id, case.profile, &state);
+            assert!(matches!(valid.result, ResultClass::Applied(_)), "{}: invalid at entry", case.id);
+            for (i, step) in case.steps.iter().enumerate() {
+                let id = format!("{}.s{}", case.id, i + 1);
+                let rec = step_record(&CLEAN, &id, case.profile, &mut state, &step.input, &step.random)
+                    .expect("step");
+                assert!(
+                    !matches!(rec.result, ResultClass::IntegrityFailure(_)),
+                    "{id}: {:?}",
+                    rec.result
+                );
+            }
+        }
+        assert!(built >= 25, "the corpus builds most of its cases ({built})");
+    }
+
+    /// The projection carries a key for every field the driver claims and nothing else.
+    #[test]
+    fn projection_matches_the_claimed_fields() {
+        let text = corpus("anatomy.trace.jsonl");
+        let line = text.lines().next().expect("a case");
+        let case = parse_case(line).expect("case parses");
+        let (_, state) = init_record(&CLEAN, &case.id, case.profile, &case.params).expect("init");
+        let state = state.expect("state");
+        assert_eq!(crate::driver::coverage_gaps(&CLEAN, &state), Vec::new());
+    }
 
     /// Debug aid: prints the production side of every case in the file named by
     /// `BATTLE_TRACE`, one record per line. Does nothing when the variable is unset.

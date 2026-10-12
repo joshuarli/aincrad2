@@ -840,8 +840,8 @@ theorem carryover_ids_below_next (pk : Pack) (f : Fighter)
 /-- A fighter that lost an arm that carried an old wound. -/
 def maimed : Fighter :=
   let f := enterFighter handsPack handsActor
-  let f := { f with wounds := [{ id := 0, part := 1, wound := 0, severity := 1, care := 0,
-                                   treated := false, bled := 0 }], nextInjury := 1 }
+  let f := { f with wounds := [{ id := 0, part := 1, wound := 0, severity := 1, care := 5,
+                                   treated := false, bled := 3 }], nextInjury := 1 }
   { (setCondition handsPack f 1 .gone).1 with vitality := 700 }
 
 /-- A wound the old arm carried. -/
@@ -859,7 +859,8 @@ theorem carryover_roundtrip_witness :
     let g := enterFighter maimedPack (reenter maimedPack maimed)
     g.conds = maimed.conds ∧ g.nextInjury = maimed.nextInjury ∧
     g.parts.map (·.injury) = maimed.parts.map (·.injury) ∧
-    g.parts.map (·.detached) = maimed.parts.map (·.detached) ∧ g.vitality = maimed.vitality := by
+    g.parts.map (·.detached) = maimed.parts.map (·.detached) ∧ g.vitality = maimed.vitality ∧
+    g.wounds = maimed.wounds := by
   decide +kernel
 
 /-! ### BTL-15: an identity is consumed at most once -/

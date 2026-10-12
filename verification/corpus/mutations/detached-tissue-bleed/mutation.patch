@@ -1,0 +1,11 @@
+--- a/crates/battle/src/engine.rs
++++ b/crates/battle/src/engine.rs
+@@ -987,7 +987,7 @@
+             let mut bleed = 0;
+             let mut credited=None;let mut origin=None;let mut winning_injury=None;let mut bleeding_cause=cause;let mut most=0;
+             let fighter=&mut self.st.actors[actor];let parts=&fighter.parts;
+-            for wound in fighter.wounds.iter_mut().filter(|wound| !wound.treated && parts[wound.part.index()].condition!=Condition::Gone && parts[wound.part.index()].prosthetic.is_none()) {
++            for wound in fighter.wounds.iter_mut().filter(|wound| !wound.treated && parts[wound.part.index()].prosthetic.is_none()) {
+                 let def = &pack.wounds[wound.wound.index()];
+                 // Shallow wounds close by themselves; deep ones run until someone closes them.
+                 if !stable && !crate::stats::bleeding_controlled(pack,wound) && def.bleed > 0 && (def.clots == 0 || wound.bled < def.clots) { bleed += def.bleed;if def.bleed>most||def.bleed==most&&winning_injury.is_none_or(|id|wound.id<id) {most=def.bleed;winning_injury=Some(wound.id);credited=wound.by;origin=wound.origin;bleeding_cause=wound.cause.unwrap_or(cause);} }

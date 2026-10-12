@@ -1,0 +1,20 @@
+# Battle mutations (R6)
+
+Unapplied patches under `../mutations/<id>/` against `crates/battle`; the harness
+(`a2-verification mutation-check --mutation <id>`) applies each to a temporary copy of the
+engine under `.work/mutation/`, rebuilds the adapter against it and requires `conform`
+over `anatomy.trace.jsonl` to fail exactly the listed cases, each first at the named field.
+A mutated build that does not compile is not a detection.
+
+| id | the defect | detector (field of the first divergence) | R6 row |
+|---|---|---|---|
+| `repeated-eye-destruction` | re-applying a loss to a part already gone is not a no-op | `events` of the step | repeated eye destruction |
+| `detached-tissue-bleed` | a wound on a severed part keeps bleeding | `post` (blood, wound clock) | detached-tissue bleed |
+| `injury-identity-reuse` | the identity counter does not advance, identities repeat | `post` (counter, identities) | repeated extraction (the engine half: an identity consumed more than once) |
+| `subtree-loss-skipped` | a lost part does not take the parts hanging from it | `events` of the step | nonvital-parent / vital-child survival error |
+| `tissue-mismatch-wound-accepted` | a bone wound lands on a vine | `events` of the step | wound accepted on mismatched tissue |
+| `grouped-vital-shortcut` | a grouped vital part is judged by its tag as well as its group | `events` of the step | head/vital-tag survival shortcut |
+
+Not in this tranche: head-target fallback to torso and post-sever unreleased attack
+(restricted targeting and source invalidation are BTL-07 and BTL-11, the next tranche), and
+repeated extraction proper (a world action; `world.boss.settle_boss_attempt`).

@@ -1,0 +1,5 @@
+# A wound on a part that has been severed keeps bleeding the body. Detector: the post state (blood and wound clock).
+detector post
+cases a27-new-battle-from-carryover a27-severed-part-old-wound
+crates battle
+conform verification/corpus/battle/anatomy.trace.jsonl trace
