@@ -260,7 +260,7 @@ boundary before that minute with the logged turns (a run saved inside that minut
 its next save).
 
 **What loads.** Formats are listed in [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts) (currently
-`SAVE_FORMAT` 69, `PACK_FORMAT` 72, `STORY_FORMAT` 9, `TELLING_FORMAT` 5, `NARRATION_FORMAT` 16). A
+`SAVE_FORMAT` 70, `PACK_FORMAT` 72, `STORY_FORMAT` 9, `TELLING_FORMAT` 5, `NARRATION_FORMAT` 16). A
 directory with another `RUN_FORMAT` is refused: `run format N, expected 29; use the preserved
 executable that recorded this run`. The release manifest records each pack's format, and a pack whose
 recorded format differs from the executable's is refused before any pack is decoded, naming the file
@@ -553,6 +553,25 @@ keys are paired. Gate and refusal names are the enums in `crates/sim/src/instrum
 identifies the catalogue (a rename or change in meaning needs a bump); within it an absent count row is zero, and a batch
 without the metadata establishes no zero. `instrumentation.state_bytes` counts the tally tables' state, shared by the run.
 Reading the funnel is worked through in [INSTRUMENTATION.md](INSTRUMENTATION.md).
+
+**Society counters.** Some of what a society does is already counted, and the new rows add only what was missing.
+Already present: raid calls, sign-ups, musters, attempts and their failures by reason (`funnel.boss-called`,
+`boss-signup`, `boss-muster`, `boss-attempt`, `boss-win`, with `climb.floor<N>.boss.raids_announced/raids_mustered/attempts`);
+boss surprises, guild meetings, votes, orders given, standards used and pool contributions and consults
+(`events.boss-surprise`, `events.guild-meeting-called`, `events.guild-vote-cast`, `events.guild-order-given`,
+`events.guild-standard-used`, `events.guild-fact-pooled`, `events.guild-pool-consulted`); and every duty's end by kind
+(`funnel.commitment-outcome`, which files a no-show and a leaving-early under one reason). The added gates, each read as
+`funnel.<stage>.attempts/.passed/.refused.<reason>`:
+
+| Stage | Counts | Passed / refused |
+|---|---|---|
+| `muster-briefing` | boss-pattern beliefs told between raiders when a raid forms, per boss | passed: one per telling; `no-useful-fact`: a muster at which nobody held a pattern |
+| `guild-order-carried` | guild combat orders that entered a fight with a fighter, when the fight settled | passed: the fighter gives the issuer some authority and can be bound; `distrusted`: none. Obedience inside the fight is not measured |
+| `quartermaster-issue` | supply rounds of a guild with the quartermaster standard at its hall | passed: a draught issued; `missing-items`: no draught in the store; `no-room`: nowhere to hang or carry it |
+| `promise-broken` | duties ending broken, by reason | refused only: `no-show`, `left-early`, `insufficient-col`, `missing-items` (goods unavailable) |
+| `no-show-fitness` | duties ending as a no-show, read from truth when written off | passed: neither of the others; `hurt`: hit points at or under `emergency-hp`, or fatigue at or over `emergency-fatigue` (where the native agent puts rest before an appointment); `nerve-withdrawn`: collapsed, wandering or withdrawn. Withdrawal is tested first |
+
+`promise-broken` and `no-show-fitness` carry a per-boss row for raid sign-ups.
 
 **Combat.** `encounters.band.<difference>.group.<size>` holds `attempts`, `deaths` and `death_rate_permille`; difference is
 each participant's pre-fight level minus the monster's base level, size the initial living group; each initial participant

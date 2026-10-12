@@ -230,6 +230,7 @@ pub(crate) struct GuildBattleSupport {
         assert!(world.groups[0].store.is_empty());
         for who in [LEADER,MEMBER] {assert_eq!(world.players[who.index()].apothecary.belt,[(kind,2)]);assert!(world.players[who.index()].larder.pantry.iter().any(|held|held.kind==kind&&held.qty==1));}
         let takers:Vec<_>=world.groups[0].ledger.iter().filter(|entry|entry.kind==crate::guilds::LedgerKind::Taken).map(|entry|entry.who).collect();assert_eq!(takers,[LEADER,MEMBER]);
+        assert_eq!(world.tallies.count(crate::instrumentation::Stage::QuartermasterIssue).passed,2);
         world.validate_invariants().unwrap();
     }
     #[test] fn a_sheltering_guild_can_take_the_blood_oath_before_it_is_marked_red() {
@@ -436,12 +437,13 @@ impl World {
             if belt.len()>=usize::from(self.content.apothecary.belt_places).min(a2_content::MAX_BELT) {continue;}
             let units=u16::try_from(self.content.guilds.standards[GuildStandard::Quartermaster as usize].effect.max(0)).expect("authored supply fits");
             let lot=group.store.iter().filter_map(|lot|match lot.good {a2_protocol::Good::Graded {kind,grade,qty} if draught(kind)&&qty>0=>Some((kind,grade,qty)),_=>None}).min_by_key(|&(kind,grade,_)|(kind,std::cmp::Reverse(grade)));
-            let Some((kind,grade,qty))=lot else {continue;};let qty=qty.min(units);if qty==0 {continue;}
+            let Some((kind,grade,qty))=lot else {self.tallies.note(crate::instrumentation::Stage::QuartermasterIssue,None,Err(crate::instrumentation::Reason::MissingItems));continue;};let qty=qty.min(units);if qty==0 {continue;}
             let good=a2_protocol::Good::Graded {kind,grade,qty};
             let pantry_room=player.larder.pantry.iter().find(|held|(held.kind,held.grade)==(kind,grade)).map_or(player.larder.pantry.len()<crate::life::larder::MAX_PANTRY,|held|held.qty.checked_add(qty).is_some());
-            if !pantry_room||!crate::life::apothecary::fits_all(&self.content,player,[&good]) {continue;}
+            if !pantry_room||!crate::life::apothecary::fits_all(&self.content,player,[&good]) {self.tallies.note(crate::instrumentation::Stage::QuartermasterIssue,None,Err(crate::instrumentation::Reason::NoRoom));continue;}
             self.group_take(who,&a2_protocol::Bundle {goods:vec![good]}).expect("physical supply and pack validated");
             belt.push(a2_protocol::BeltPlace {kind,grade});self.hang_belt(who,&belt).expect("issued draught fits its belt place");
+            self.tallies.note(crate::instrumentation::Stage::QuartermasterIssue,None,Ok(()));
         }
     }
     /// Rank admits the command; its weight is only the recipient's own held respect.

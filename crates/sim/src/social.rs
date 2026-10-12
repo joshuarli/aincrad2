@@ -592,6 +592,17 @@ impl World {
         if !matches!(self.standing.commitments[id.index()].proposal,Proposal::RaidSignup {..}) {for index in 0..self.standing.commitments[id.index()].obligations.len() {self.terminal_obligation(id,index,OStatus::Void);}}Ok(())
     }
 
+    /// What kept a person from a duty, read from truth the minute it was written off: in nerve
+    /// withdrawal, or hurt or spent past the thresholds at which the native agent puts rest before
+    /// any appointment. `Ok` is an absence with neither.
+    fn absence_state(&self,who:PlayerId)->Result<(),crate::instrumentation::Reason> {
+        let person=&self.players[who.index()];let day=self.time.day();
+        if person.nerve.course.collapse_until>day||person.nerve.course.wandering_until>day||self.withdrawn(person) {return Err(crate::instrumentation::Reason::NerveWithdrawn);}
+        let tuning=&self.content.tuning;
+        if mul_div(i64::from(person.body.hp),1000,i64::from(person.body.hp_max.max(1)))<=i64::from(tuning.emergency_hp)||person.body.fatigue>=tuning.emergency_fatigue {return Err(crate::instrumentation::Reason::Hurt);}
+        Ok(())
+    }
+
     pub(crate) fn terminal_obligation(&mut self,id:CommitmentId,index:usize,status:OStatus) {
         if self.standing.commitments[id.index()].obligations[index].status!=OStatus::Pending {return;}
         assert!(status!=OStatus::Pending);
@@ -601,6 +612,11 @@ impl World {
         use crate::instrumentation::{Stage,Reason as Diagnostic};
         let outcome=match &status {OStatus::Met=>Ok(()),OStatus::Withdrawn=>Err(Diagnostic::Withdrawn),OStatus::Void=>Err(Diagnostic::Void),OStatus::Broken(BreakReason::InsufficientCol)=>Err(Diagnostic::InsufficientCol),OStatus::Broken(BreakReason::GoodsUnavailable)=>Err(Diagnostic::MissingItems),OStatus::Broken(_)=>Err(Diagnostic::Late),OStatus::Pending=>unreachable!()};
         self.tallies.note(Stage::CommitmentOutcome,boss,outcome);
+        // A broken duty is counted under its own reason, and an absence under the state its keeper was in.
+        if let OStatus::Broken(reason)=&status {
+            self.tallies.note(Stage::PromiseBroken,boss,Err(match reason {BreakReason::NoShow=>Diagnostic::NoShow,BreakReason::GoodsUnavailable=>Diagnostic::MissingItems,BreakReason::InsufficientCol=>Diagnostic::InsufficientCol,BreakReason::LeftEarly=>Diagnostic::LeftEarly}));
+            if *reason==BreakReason::NoShow {self.tallies.note(Stage::NoShowFitness,boss,self.absence_state(who));}
+        }
         let (name,rule)=match status {OStatus::Met=>(ChronicleName::CommitmentKept,Some(RelRuleName::CommitmentKept)),OStatus::Broken(BreakReason::InsufficientCol|BreakReason::GoodsUnavailable)=>(ChronicleName::CommitmentBroken,None),OStatus::Broken(_)=>(ChronicleName::CommitmentBroken,Some(RelRuleName::CommitmentBroken)),OStatus::Withdrawn=>(ChronicleName::CommitmentWithdrawn,Some(RelRuleName::WithdrewInAdvance)),OStatus::Void=>(ChronicleName::CommitmentVoid,None),OStatus::Pending=>unreachable!()};
         let mut others:Vec<PlayerId>=self.standing.commitments[id.index()].obligations.iter().map(|o|o.who).chain([self.standing.commitments[id.index()].created_by,self.standing.commitments[id.index()].recipient]).filter(|p|*p!=who).collect();others.sort();others.dedup();
         let participants=others.iter().copied().collect();
@@ -1175,6 +1191,9 @@ impl World {
         // Sharing can reinforce or contest a donor's held belief. Preserve each
         // original sender with its frozen claim before modifying any listener.
         let patterns:Vec<(PlayerId,Belief)>=present.iter().flat_map(|p|self.players[p.index()].beliefs.iter().filter(|b|self.content.runtime.fact_name(b.key.kind)==Some(FactName::BossPattern)&&b.key.a==u32::from(boss.0)).map(move |belief|(*p,belief.clone()))).collect();
+        // Every belief of a pattern goes to every other raider: one count for each telling, or one refusal when nobody held any.
+        if patterns.is_empty() {self.tallies.note(Stage::MusterBriefing,Some(boss),Err(Diagnostic::NoUsefulFact));}
+        else {self.tallies.note_amount(Stage::MusterBriefing,Some(boss),Ok(()),(patterns.len()*(present.len()-1)) as u64);}
         for listener in &present {for (sender,belief) in &patterns {if sender!=listener{self.tell_fact(*sender,*listener,belief.clone());}}}
         for phase in 0..self.content.bosses[boss.index()].phases.len() {
             let best=present.iter().flat_map(|p|self.players[p.index()].beliefs.iter().filter(move |b|b.key.a==u32::from(boss.0)&&b.key.b==phase as u32+1).map(move |b|(*p,b))).filter(|(_,b)|self.content.runtime.fact_name(b.key.kind)==Some(FactName::BossPattern)).max_by_key(|(p,b)|(b.confidence,std::cmp::Reverse(*p)));
@@ -1808,6 +1827,24 @@ mod tests {
         assert_eq!(w.raids[0].members,vec![PlayerId(0),PlayerId(1)]);assert_eq!(w.players[2].raid,None);assert_eq!(w.standing.commitments[0].obligations[2].status,OStatus::Broken(BreakReason::NoShow));assert_eq!(w.standing.commitments[0].phase,CPhase::Closed);w.queue.retain(|(time,_),_|*time>=w.time);w.validate_invariants().unwrap();
     }
     #[test]
+    fn an_absent_signer_is_counted_by_reason_and_by_the_state_they_were_in() {
+        use crate::instrumentation::{Stage,Reason as R};
+        // Hurt past the emergency line, spent in nerve, and absent for no reason the world can read.
+        for (case,hp,withdrawn) in [(0,20,false),(1,100,false),(2,20,true)] {
+            let mut w=fixture();{let c=std::sync::Arc::make_mut(&mut w.content);c.tuning.emergency_hp=300;c.tuning.emergency_fatigue=850;}
+            w.announce_raid(PlayerId(0),BossId(0),LocationId(0),window()).unwrap();
+            for p in [PlayerId(1),PlayerId(2)] {w.propose(p,PlayerId(0),Proposal::RaidSignup {boss:BossId(0)},None).unwrap();reply_latest(&mut w,PlayerId(0));}
+            w.players[2].body.location=LocationId(1);w.players[2].body.hp_max=100;w.players[2].body.hp=hp;
+            if withdrawn {w.players[2].nerve.course.collapse_until=w.time.day()+1;}
+            w.time=SimTime(40);w.open_commitment(CommitmentId(0));
+            let broken=w.tallies.boss(BossId(0),Stage::PromiseBroken);assert_eq!((broken.attempts,broken.refused(R::NoShow)),(1,1));
+            let fitness=w.tallies.boss(BossId(0),Stage::NoShowFitness);
+            assert_eq!((fitness.attempts,fitness.passed,fitness.refused(R::Hurt),fitness.refused(R::NerveWithdrawn)),match case {0=>(1,0,1,0),1=>(1,1,0,0),_=>(1,0,0,1)});
+            // Nobody held a boss pattern, so the muster had nothing to tell.
+            assert_eq!(w.tallies.boss(BossId(0),Stage::MusterBriefing).refused(R::NoUsefulFact),1);
+        }
+    }
+    #[test]
     fn a_new_muster_lets_a_goal_less_leader_review_authored_purposes_before_travel() {
         let mut w=native_fixture();
         let c=std::sync::Arc::make_mut(&mut w.content);
@@ -1847,6 +1884,8 @@ mod tests {
         w.time=SimTime(40);let mut repeated=w.clone();
         w.open_commitment(CommitmentId(0));repeated.open_commitment(CommitmentId(0));
         assert_eq!(w.hash(),repeated.hash());assert_eq!(w.raids[0].members,vec![PlayerId(0),PlayerId(1),PlayerId(2)]);
+        // Two raiders each held a claim and told it to the two others.
+        assert_eq!(w.tallies.boss(BossId(0),crate::instrumentation::Stage::MusterBriefing).passed,4);
         let held=|player:usize|w.players[player].beliefs.iter().find(|belief|belief.key==key).unwrap();
         assert!(held(0).contested);assert_ne!(held(0),&original);assert_ne!(held(1),&conflicting);
         assert_eq!(held(2).value,0);assert_eq!(held(2).source,Source::Told(PlayerId(0)));assert!(held(2).contested);
