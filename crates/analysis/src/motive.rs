@@ -160,7 +160,15 @@ impl CauseIndexParts {
                 if let Some(at)=at {effects.push((u32::try_from(at).expect("chronicle fits"),u32::try_from(position).expect("chronicle fits")));}
             }
         }
-        effects.sort_unstable();effects.dedup();
+        // The pairs were found effect by effect, so putting them in order of cause, as a counting sort does, leaves each cause's effects in
+        // order too: what sorting the pairs would give, without comparing millions of them.
+        let mut cursor=vec![0u32;world.chronicle.len()+1];
+        for (cause,_) in &effects {cursor[*cause as usize+1]+=1;}
+        for at in 1..cursor.len() {cursor[at]+=cursor[at-1];}
+        let mut ordered=vec![(0u32,0u32);effects.len()];
+        for pair in &effects {let next=&mut cursor[pair.0 as usize];ordered[*next as usize]=*pair;*next+=1;}
+        let mut effects=ordered;
+        effects.dedup();
         for weights in &mut spread {weights.sort_unstable();}
         Self {shape:causes.shape(),tables:Arc::new(CauseTables {led,learned,effects,spread})}
     }
