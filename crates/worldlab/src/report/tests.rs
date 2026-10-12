@@ -1449,9 +1449,9 @@ fn terms_are_explained_in_chapters_sidebar_lives_and_entity_sheets_alike() {
     for named in ["data-term=\"skill-","data-term=\"word-col\"","data-term=\"word-rank\"","data-term=\"word-skill-slot\""] {assert!(life.contains(named),"a life names {named}");}
     let weapon=saved.world.players[0].weapon.unwrap();
     let blade=sheet_in(&html,&Ref::Gear(weapon).key());
-    for named in ["data-term=\"arm-"] {assert!(blade.contains(named),"an item names {named}");}
+    for named in ["data-ref=\"arm-"] {assert!(blade.contains(named),"an item links {named}");}
     let creature=sheet_in(&html,&Ref::Monster(saved.world.fights[0].monster).key());
-    for named in ["data-term=\"kind-"] {assert!(creature.contains(named),"a creature names {named}");}
+    for named in ["data-ref=\"kind-"] {assert!(creature.contains(named),"a creature links {named}");}
     let place=sheet_in(&html,&Ref::Location(saved.content.population.start).key());
     assert!(place.contains("data-term=\"word-safe-haven\""),"a town names its ground");
     let field=sheet_in(&html,&Ref::Location(saved.content.locations.iter().find(|place|place.level_max>0).expect("a place with a level band").id).key());

@@ -168,7 +168,7 @@ fn a_creature_links_the_rules_it_fights_by_and_the_terms_of_that_fight_are_kept_
     let rules=Ref::Term(Term::Rule(Rule::Species(species))).key();
     let creature=sheet(&ctx,Ref::Monster(monster));
     // The creature's own sheet is short and says where its fight is told; none of that fight is folded under it.
-    assert!(creature.contains(&format!("<a class=\"more\" data-term=\"{rules}\">How it fights, by the rules of the fight</a>")),"{creature}");
+    assert!(creature.contains(&format!("<a class=\"more\" data-ref=\"{rules}\" data-kind=\"rules\">How it fights, by the rules of the fight</a>")),"{creature}");
     assert!(!creature.contains("class=\"fold\""),"no term of the fight is kept under a creature's sheet: {creature}");
     // The rules are a sheet of their own, and what the species fights with is kept under it.
     let species_def=&saved.battle.species[species.index()];

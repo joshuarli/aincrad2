@@ -87,3 +87,5 @@ a.more > .ic { display: none; }
 .modal:is([data-kind="monster"], [data-kind="boss"], [data-kind="item"], [data-kind="gear"]):not([data-size]) { width: min(880px, 100%); }
 /* A march is named in the sheet's ink: how it ended is the right-hand words, not its color. */
 [data-section="came"] .ref[data-kind="group"] { color: inherit; }
+/* What a list leaves out, said in words where there is no sheet to send the reader to. */
+.left-out { display: block; margin-top: var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }

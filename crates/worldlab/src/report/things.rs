@@ -485,7 +485,7 @@ impl Ctx<'_> {
     /// is its own, not folded into the sheet of the thing, so the thing's sheet stays a few lines.
     pub(super) fn rules_link(&self,rules:impl Into<Ref>,said:&str)->String {
         let key=self.key(rules.into());
-        format!("<a class=\"more\" data-term=\"{key}\">{}</a>",escape(said))
+        format!("<a class=\"more\" data-ref=\"{key}\" data-kind=\"rules\">{}</a>",escape(said))
     }
     /// A list's rows, at most [`super::skeleton::MAX_ROWS`], and a plain note of how many it leaves out where the
     /// reader has no sheet to be sent to for the rest.
@@ -493,7 +493,7 @@ impl Ctx<'_> {
         let left=rows.len().saturating_sub(super::skeleton::MAX_ROWS);
         rows.truncate(super::skeleton::MAX_ROWS);
         let list=super::skeleton::rows(self.assets,rows,|_|unreachable!("a list cut to its length has no link"));
-        if left==0 {list} else {format!("{list}<span class=\"more\">{}</span>",escape(&rest(left)))}
+        if left==0 {list} else {format!("{list}<span class=\"left-out\">{}</span>",escape(&rest(left)))}
     }
     /// A row: a name at the left, a figure in the ink of the sheet at the right.
     pub(super) fn named_row(name:String,value:String)->super::skeleton::Row {super::skeleton::Row::Plain {name,detail:String::new(),value}}

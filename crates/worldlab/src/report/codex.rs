@@ -1813,7 +1813,7 @@ impl Ctx<'_> {
         let weapon_list=super::skeleton::rows(self.assets,ladder,|_|unreachable!("a list cut to its length has no link"));
         let weapon_list=match (left,kind) {
             (0,_)|(_,None)=>weapon_list,
-            (left,Some(kind))=>format!("{weapon_list}<a class=\"more\" data-term=\"{}\">and {left} more</a>",self.key(Ref::Term(Term::WeaponType(kind)))),
+            (left,Some(kind))=>format!("{weapon_list}<a class=\"more\" data-ref=\"{}\" data-kind=\"gear\">and {left} more</a>",self.key(Ref::Term(Term::WeaponType(kind)))),
         };
         sheet=sheet.section("weapons","Weapons, by attack",None,weapon_list);
         let eyebrow=match kind {Some(kind)=>format!("Weapon family · {}",content.weapon_types[kind.index()].title.to_lowercase()),None=>"Weapon family".to_owned()};

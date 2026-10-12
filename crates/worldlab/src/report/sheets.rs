@@ -1028,7 +1028,7 @@ impl<'a> Ctx<'a> {
         let more=rows.len().saturating_sub(super::skeleton::MAX_ROWS);
         if more>0 {rows.drain(super::skeleton::MAX_ROWS-1..rows.len()-1);}
         let came=self.listed(rows,|_|String::new());
-        let came=if more>0 {format!("{came}<span class=\"more\">and {more} more before it</span>")} else {came};
+        let came=if more>0 {format!("{came}<span class=\"left-out\">and {more} more before it</span>")} else {came};
         sheet=sheet.section("came","Who came for it",None,came);
         // After the fall: where whoever struck it ended up.
         if let Some((_,by))=fallen {
