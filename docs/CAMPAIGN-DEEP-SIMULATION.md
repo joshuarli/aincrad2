@@ -694,6 +694,13 @@ The executor appends: date, the question, what was assumed, why, and what would 
   are deleted once compared and the metrics files kept.
 - **2026-10-12. `main` moved during P0.** `deep-sim` was fast-forwarded from `9c487211` to `af2f83d5`
   (worldlab storage only) after the baseline `make ci` and before the exercise and the batch.
+- **2026-10-12. Calibrated numbers cannot be switched by an overlay.** Calibration is applied after overlays
+  (`TUNING.md` §1), so `patch tuning { gossip-facts 0; }` compiled to a pack that still said 2 and the
+  `no-gossip` run was bit-identical to the baseline. Assumed, against rule 9 of §4: every switch and cap of
+  §5.6 (`incident-limit`, `gossip-incidents`, `impression-limit`, `presumed-limit`, `expect-weight`,
+  `approach-floor`, `answer-prior`, the bridge flags) is an uncalibrated `tuning` field, as `belief-limit` is,
+  so that `experiments/deep-sim/off.kdl` can set it. Reverse it by moving the weights into the calibration
+  profile once the experiments are over; the off overlay then becomes a calibration grid.
 
 ## 13. Campaign log
 
@@ -704,6 +711,29 @@ unverified.
 |---|---|---|---|---|
 | P0.1 baseline | branch `deep-sim` | `make ci` at `9c487211`; `make exercise` and `target/iteration/worldlab batch --overlay experiments/exercise.kdl --floors 3 --day-cap 180 --seeds 1,2,42 --metrics-only -o batches/deep-sim/base` at `af2f83d5` | **Known failures:** battlelab suites `morale-cascade` (54.7% rout) and `narration-reads-well` (3 unresolved pronouns, `floor1-frenzy-boar`), and so the test `a2-battlelab tests::every_fast_check_suite_passes_on_the_shipped_packs`; `make exercise` fails with "day 100 decision cost was not measured" (seeds 2 and 42 clear floor 3 on days 56 and 88 and the run ends there) and its simulation time is 498 s against a stop of 45 s. Everything else in `make ci` passed, determinism included. Floor 3 cleared on day 119, 56 and 88 (seeds 1, 2, 42) | The exercise's six measures were not printed because the command failed first; the batch's metrics stand in |
 | P0.2 to P0.5 defects and the blindness helper | `d54b9497` (sour memories signed), `313ed257` (nerve band check binds), `a91c2fec` (calibration docs), `9a519166` (`crates/sim/src/blindness_tests.rs`: `assert_blind`, `assert_blind_between`; mutations: the unnoticed thief seen by a bystander and by the victim, another's purse) | `cargo test --profile iteration-test -p a2-sim -p a2-agent -p a2-model` passes; the standard batch into `batches/deep-sim/p0` | Floor 3 cleared on day 68, 100 and 82 (was 119, 56, 88): the two fixes change who is screened from a raid and what reasons are recorded, and three seeds do not say which way the world moved. `batches/deep-sim/p0` is the reference for P1's zero-difference proof | Finding: only the owned `Observation` carries `opportunities`, so a decision over the borrowed view never takes a storylet offer; the helper compares each view across the two worlds, not the two views with each other |
+| P1 society, measured | `7cb39d82` (counters: `funnel.<stage>` rows `muster-briefing`, `guild-order-carried`, `quartermaster-issue`, `promise-broken`, `no-show-fitness`; `SAVE_FORMAT` 70), `00ab171e` (seven overlays under `experiments/deep-sim/links/`; four `withhold-*` tuning switches, zero as shipped; `pool-capacity 0` allowed; overlays may patch `guilds`; `PACK_FORMAT` 73), `f48d33af` (`experiments/deep-sim/links.json`; a plan-level `overlays` list in the matrix manifest) | `target/iteration/worldlab matrix experiments/deep-sim/links.json` (36 minutes, 24 runs) into `batches/deep-sim/p1-links`; its baseline compared key by key with `batches/deep-sim/p0/metrics.csv` | **Nothing else moved:** of 6,768 metric keys present before, the only ones that differ on any seed are timings and sizes (`elapsed_micros`, `ns_per_decision`, `day100_ns_per_decision`, `decisions_per_second`, `story.recognition_micros`, `instrumentation.state_bytes`, `peak_allocation_bound*`, `snapshot_bytes`). The links register and the triggers are below | Three seeds: every interval below is a pilot. The run directories were deleted (14 GB); metrics, health and `matrix.json` are kept |
+
+**Links register (P1).** Paired median over seeds 1, 2, 42 and the matrix's bootstrap interval; baseline medians are floor 3 cleared on day 82, 25 deaths, 12 boss surprises.
+
+| Link removed | Class | Figures |
+|---|---|---|
+| Boss patterns shared at muster | no measurable effect in the batch | clear day 0 [-13, 14]; deaths 0 [-4, 5]; surprises +1 [0, 1]. Only 63 of 211 musters passed any pattern on (5 of 22, 58 of 122, 0 of 67), and seed 42 is bit-identical to the baseline |
+| Guild knowledge pool | changes the world, direction not established | clear day -26 [-33, 6]; deaths -10 [-11, 3]; surprises -1 [-2, -1]. About 2,000 to 3,200 pool consults a run |
+| Guild combat orders and standards | changes outcomes, and for the better when removed | clear day -4 [-29, -4]; deaths -4 [-9, -2]; both exceed the matrix's noise test on three pairs. A finding for the owner: support in a fight costs days and lives here, or three seeds mislead |
+| Quartermaster issue | not exercised | 77 attempts in three runs, none issued (the store had no draught or the fighter no room); the variant is bit-identical |
+| Deed terms in replies | changes the world, direction not established | clear day +3 [-43, 9]; deaths -11 [-15, 10] |
+| Reliability in replies | changes the world, direction not established | clear day -23 [-41, 7]; deaths +1 [-18, 14] |
+| Tavern gossip | not measured | the overlay did not take effect (decision log); a working switch is owed |
+
+Other figures the counters gave, for the owner: of 1,919 musters in three runs, 158 formed; 1,613 failed for too few signed and 148 for too few present. Promises broken by absence number 2,079, 3,560 and 2,477 a run.
+
+**Bridge triggers (P1).**
+
+| Bridge | Trigger | Answer |
+|---|---|---|
+| A briefing someone can miss | removing muster sharing changes a boss outcome in the batch, or the battle scenarios with a true, a stale and no briefing differ | **Yes, on the second clause only.** The batch shows nothing (above). Battlelab's `misinformation` suite on the baseline: first kill in 66 ticks told true against 116 told false |
+| Absence with a cause | at least one in ten no-shows is by an unfit obligor | **No.** Hurt or nerve-withdrawn obligors were 86 of 2,079, 38 of 3,560 and 45 of 2,477 no-shows: 4.1%, 1.1% and 1.8%. Not built |
+| The roster as a person sees it | musters fail for want of numbers while people who met the level ask stayed unsigned | **First half yes** (84% of musters fail for too few signed). The second half is not yet counted; a counter of eligible unsigned people at a failed muster is owed before P6 |
 
 ## Appendix A. Where the brief and the code disagreed
 
