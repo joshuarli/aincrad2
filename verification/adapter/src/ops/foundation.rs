@@ -454,3 +454,66 @@ fop!(BattleStreamDraws, "battle-stream-draws",
         let r = a2_battle::num::stream(v[0] as u64, battle_tag(v[1]), v[2] as u64, v[3] as u64);
         ResultClass::Applied(Json::Obj(vec![("values".into(), list(draws(r, v[4] as usize)))]))
     }, |m| no_panic(m));
+
+// ---- tag tables ------------------------------------------------------------------
+
+/// The 1-based entry of a build's tag table: its name and its discriminant, or `absent`
+/// past the end. The recorded table is the model's; an entry the build has and the
+/// model does not, or one whose name or number differs, is a mismatch to review.
+fn battle_entries() -> [(&'static str, u64); 9] {
+    use a2_battle::num::RngTag;
+    // Exhaustive: a new variant breaks this build until it is listed here.
+    fn name(t: RngTag) -> &'static str {
+        match t {
+            RngTag::Aim => "aim",
+            RngTag::MarginPerturbation => "margin-perturbation",
+            RngTag::WoundVariant => "wound-variant",
+            RngTag::StatusProc => "status-proc",
+            RngTag::DoctrineTie => "doctrine-tie",
+            RngTag::ScriptSpawn => "script-spawn",
+            RngTag::Coverage => "coverage",
+            RngTag::OpeningNotice => "opening-notice",
+            RngTag::NerveTest => "nerve-test",
+        }
+    }
+    // Declaration order of the enum.
+    let order = [
+        RngTag::Aim, RngTag::MarginPerturbation, RngTag::WoundVariant, RngTag::StatusProc,
+        RngTag::DoctrineTie, RngTag::ScriptSpawn, RngTag::Coverage, RngTag::OpeningNotice,
+        RngTag::NerveTest,
+    ];
+    order.map(|t| (name(t), t as u64))
+}
+
+fop!(RngTagEntry, "rng-tag-entry",
+    &[("space", Kind::Word(&["world", "battle"])), ("index", Kind::Int(1, 64))],
+    |v| {
+        let i = (v[1] - 1) as usize;
+        let entry: Option<(String, u64)> = if v[0] == 0 {
+            a2_base::rng::RngTag::ALL.get(i).map(|t| (t.name().to_string(), *t as u64))
+        } else {
+            battle_entries().get(i).map(|(n, d)| ((*n).to_string(), *d))
+        };
+        match entry {
+            Some((name, d)) => fields(&[("name", name), ("discriminant", d.to_string())]),
+            None => refused("absent"),
+        }
+    }, |m| no_panic(m));
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// F-03: the public fields let a literal hold a fraction the deserializer refuses,
+    /// so a value that serializes cannot be restored. No legitimate input produces one.
+    #[test]
+    fn a_literal_fraction_of_sixty_thousand_serializes_but_does_not_restore() {
+        let literal = SimInstant { minute: SimTime(5), subminute_millis: 60_000 };
+        let text = serde_json::to_string(&literal).expect("a literal serializes");
+        assert!(serde_json::from_str::<SimInstant>(&text).is_err(), "restore refused: {text}");
+        // The same instant on the time axis, through the constructor, orders after it.
+        let next = SimInstant::new(SimTime(6), 0).unwrap();
+        assert!(literal < next);
+        assert_eq!(literal.checked_add_millis(0).unwrap(), next);
+    }
+}

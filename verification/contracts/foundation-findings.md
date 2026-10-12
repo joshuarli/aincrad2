@@ -151,3 +151,32 @@ future body limit raised past 256, silently aliases.
 - Everything else read in the Numbers, Time, Identities and RNG bullets matches the code,
   including `SimTime(u32::MAX)` day `2,982,616` and minute of day `1,335`
   (`day_at_end_of_time` against `docs/NUMERIC-ENVELOPE.md`).
+
+## Drivers tranche (F2 to F5)
+
+Production panic messages the adapter maps to a contract class (a message that names none is
+`unclassified` and never agrees; none occurred in 1,255 vector cases or in the exhaustive runs):
+
+| operation | production message | class |
+|---|---|---|
+| `mul-div-wide-u64` | `mul_div_wide_u64 divisor must be positive`, `mul_div_wide_u64 quotient overflows i64` | `divisor-not-positive`, `quotient-overflow` |
+| `ceil-div` | `ceil_div needs a non-negative dividend and a positive divisor` | `domain-violated` |
+| `ceil-div-u64` | `ceil_div_u64 divisor must be positive` | `divisor-not-positive` |
+| `scaled` | `a rate must be positive`, `scaled duration fits` | `rate-not-positive`, `duration-overflow` |
+| `pm`, `share` | `permille product fits`, `share fits` | `narrowing-overflow` |
+| `plus-minutes` | `simulation time overflow` | `simulation-time-overflow` |
+| `stream-range` | `empty range` | `empty-range` |
+| `fixed-vec-*` | `fixed vector capacity exceeded` | `capacity-exceeded` |
+
+Not driven, because production offers no public pure entry point: the counter allocation
+shapes (private `+= 1` on `World` and `Battle` state, F-05, F-10), `encounters::tick_instant`
+and `horizon_tick` (private functions, F-12), and the raw tag of F-02 (a literal inside
+`apply_effects`). Their model contracts stand as proofs only; the corpus keeps the model's
+expected vectors for them (`alloc-counter`, `alloc-by-length`, `tick-instant`) for the day a
+hook exists.
+
+Disagreements between production and the model in this tranche: none (R9 has nothing to
+classify). `rng-tag-entry` checks the build's world and battle tag tables entry by entry,
+one past the end, against the recorded tables in `Aincrad.Foundation.Rng`; a changed
+discriminant or name, or an added tag, is a mismatch to be reviewed and (for an addition)
+recorded by appending to the Lean table.

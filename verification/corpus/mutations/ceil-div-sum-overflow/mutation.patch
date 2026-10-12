@@ -1,0 +1,13 @@
+diff --git a/crates/base/src/fixed.rs b/crates/base/src/fixed.rs
+index 1d285dc8..4394bc9b 100644
+--- a/crates/base/src/fixed.rs
++++ b/crates/base/src/fixed.rs
+@@ -140,7 +140,7 @@ pub fn ceil_div(a: i64, b: i64) -> i64 {
+ #[inline]
+ pub fn ceil_div_u64(a:u64,b:u64)->u64 {
+     assert!(b>0,"ceil_div_u64 divisor must be positive");
+-    a/b+u64::from(a%b!=0)
++    (a+b-1)/b
+ }
+ 
+ /// `floor(x * p / 1000)`.

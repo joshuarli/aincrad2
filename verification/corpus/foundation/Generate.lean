@@ -283,6 +283,14 @@ def rngLines : List String := Id.run do
       out := out.push (record (nextId i) "battle-stream-draws"
         [("seed", q (dec s)), ("tag", q (toString tag)), ("actor", q (dec a)), ("counter", q (dec c)), ("count", q "6")]
         (obj [("applied", obj [("values", arr ((g.take 6).map fun d => q (toString d.toNat)))])]))
+  -- the tag tables of the build against the recorded tables, one entry past the end
+  for (space, table) in [("world", worldTags), ("battle", battleTags)] do
+    for idx in List.range (table.length + 1) do
+      i := i + 1
+      let e := match table[idx]? with
+        | some (name, d) => obj [("applied", obj [("name", q name), ("discriminant", q (toString d))])]
+        | none => refusedC "absent"
+      out := out.push (record (nextId i) "rng-tag-entry" [("space", q space), ("index", q (toString (idx + 1)))] e)
   -- range with lo > 0 and the empty range
   for (lo, hi) in [((7 : UInt32), (8 : UInt32)), (7, 7), (9, 7), (4294967290, 4294967295)] do
     i := i + 1
@@ -296,8 +304,143 @@ def rngLines : List String := Id.run do
        ("hi", q (toString hi.toNat)), ("fuel", q "64")] e)
   return out.toList
 
+/-- One request line, no expectation: the production helper and the oracle both answer it. -/
+def requestLine (id op : String) (args : List (String × String)) : String :=
+  "{\"v\":1,\"id\":" ++ q id ++ ",\"profile\":\"reference-v1\",\"op\":" ++ obj [(op, obj args)] ++ "}"
+
+/-- Emits requests, one per line, to standard output. -/
+def emit (out : IO.FS.Stream) (id op : String) (args : List (String × String)) : IO Unit :=
+  out.putStrLn (requestLine id op args)
+
+def tagOf (xs : List Int) : String := "-".intercalate (xs.map fun x => toString (x + 40000))
+
+/-- Shard `a` of E-i8-mul-div-family: every `(b, c)` in `-128..=127` squared, three operations. -/
+def i8Shard (a : Int) : IO Unit := do
+  let out ← IO.getStdout
+  for b in List.range 256 do
+    for c in List.range 256 do
+      let (b, c) : Int × Int := ((b : Int) - 128, (c : Int) - 128)
+      let args := [("a", num a), ("b", num b), ("c", num c)]
+      let tag := tagOf [a, b, c]
+      emit out ("i8m-" ++ tag) "mul-div" args
+      emit out ("i8w-" ++ tag) "mul-div-wide" args
+      emit out ("i8t-" ++ tag) "try-mul-div-wide" args
+
+/-- Shard `a` of E-i8-mul-div-wide-u64: `b` over i8, `c` over `0..=255`. -/
+def u64Shard (a : Int) : IO Unit := do
+  let out ← IO.getStdout
+  for b in List.range 256 do
+    for c in List.range 256 do
+      let (b, c) : Int × Int := ((b : Int) - 128, (c : Int))
+      emit out ("i8u-" ++ tagOf [a, b, c]) "mul-div-wide-u64" [("a", num a), ("b", num b), ("c", num c)]
+
+/-- Shard `hi` of E-i16-axes-mul-div: `a` in `hi*256-32768 ..= hi*256-32768+255`. -/
+def i16Shard (hi : Nat) : IO Unit := do
+  let out ← IO.getStdout
+  for lo in List.range 256 do
+    let a : Int := (hi * 256 + lo : Nat) - 32768
+    for b in [(-32768 : Int), -1000, -1, 0, 1, 1000, 32767] do
+      for c in [(1 : Int), 2, 3, 7, 1000, 32767] do
+        let args := [("a", num a), ("b", num b), ("c", num c)]
+        let tag := tagOf [a, b, c]
+        emit out ("i16m-" ++ tag) "mul-div" args
+        emit out ("i16w-" ++ tag) "mul-div-wide" args
+
+def singleShard (name : String) : IO Unit := do
+  let out ← IO.getStdout
+  match name with
+  | "u8-ceil-div" =>
+    for a in List.range 256 do
+      for b in List.range 256 do
+        let args := [("a", num a), ("b", num b)]
+        emit out s!"u8c-{a}-{b}" "ceil-div" args
+        emit out s!"u8u-{a}-{b}" "ceil-div-u64" args
+  | "scaled-grid" =>
+    for t in List.range 65 do
+      for r in List.range 2101 do
+        emit out s!"sc-{t}-{r}" "scaled" [("ticks", num t), ("rate_permille", num r)]
+  | "decoders" =>
+    for v in List.range 65536 do
+      emit out s!"pd-{v}" "permille-decode" [("v", num v)]
+      emit out s!"sd-{v}" "signed-decode" [("v", num ((v : Int) - 32768))]
+    for v in List.range 8193 do
+      emit out s!"pn-{v}" "permille-new" [("v", num ((v : Int) - 4096))]
+      emit out s!"sn-{v}" "signed-new" [("v", num ((v : Int) - 4096))]
+  | "score-edges" =>
+    let vs : List Int := [i32Min, i32Min + 1, i32Min + 2, i32Min + 3, -3, -2, -1, 0, 1, 2, 3,
+      i32Max - 3, i32Max - 2, i32Max - 1, i32Max]
+    for a in vs do
+      for b in vs do
+        emit out s!"se-{a + 40000}-{b + 40000}" "score-add" [("a", num a), ("b", num b)]
+  | "range-spans" =>
+    for s in List.range 64 do
+      for hi in List.range' 1 1024 do
+        emit out s!"rs-{s}-{hi}" "stream-range"
+          [("seed", q (toString s)), ("tag", q "1"), ("a", q "0"), ("b", q "0"), ("lo", q "0"),
+           ("hi", q (toString hi)), ("fuel", q "64")]
+    for k in List.range 32 do
+      emit out s!"rp-{k}" "stream-range"
+        [("seed", q "9"), ("tag", q "1"), ("a", q "0"), ("b", q "0"), ("lo", q "0"),
+         ("hi", q (toString (2 ^ k))), ("fuel", q "64")]
+  | "key-sweep" =>
+    let fixed : List UInt64 := [0, 1, 0xFFFFFFFFFFFFFFFF]
+    for which in List.range 4 do
+      for i1 in List.range 3 do
+        for i2 in List.range 3 do
+          for i3 in List.range 3 do
+            let (f1, f2, f3) := (fixed[i1]!, fixed[i2]!, fixed[i3]!)
+            for v in List.range 256 do
+              let others := [f1, f2, f3]
+              let vals : List UInt64 := (List.range 4).map fun i =>
+                if i == which then UInt64.ofNat v
+                else others[if i < which then i else i - 1]!
+              emit out s!"ks-{which}-{i1}{i2}{i3}-{v}" "stream-key"
+                [("seed", q (dec vals[0]!)), ("tag", q (dec vals[1]!)), ("a", q (dec vals[2]!)),
+                 ("b", q (dec vals[3]!))]
+  | "fixed-vec" =>
+    for cap in [0, 1, 2, 3, 4, 6, 7, 8, 16, 32, 47, 48, 49, 63, 64] do
+      for len in List.range (cap + 2) do
+        let args := [("capacity", num (cap : Int)), ("length", num (len : Int))]
+        emit out s!"fv-from-{cap}-{len}" "fixed-vec-try-from" args
+        emit out s!"fv-all-{cap}-{len}" "fixed-vec-push-all" args
+        if len ≤ cap then emit out s!"fv-push-{cap}-{len}" "fixed-vec-try-push" args
+  | _ => IO.eprintln s!"unknown shard {name}"
+
+/-- Shard `n` of E-curve-small (n = 2 or 3 points). -/
+def curveShard (n : Nat) (x0 : Int) : IO Unit := do
+  let out ← IO.getStdout
+  let xs : List Int := (List.range 9).map fun (i : Nat) => (i : Int) - 4
+  let ys := xs
+  let rest := xs.filter (· > x0)
+  let tails : List (List Int) :=
+    if n == 2 then rest.map fun x => [x]
+    else rest.flatMap fun x1 => (rest.filter (· > x1)).map fun x2 => [x1, x2]
+  for t in tails do
+    let abscissae := x0 :: t
+    let combos : List (List Int) :=
+      if n == 2 then ys.flatMap fun y0 => ys.map fun y1 => [y0, y1]
+      else ys.flatMap fun y0 => ys.flatMap fun y1 => ys.map fun y2 => [y0, y1, y2]
+    for yv in combos do
+      let pts := arr ((abscissae.zip yv).map fun (x, y) => arr [num x, num y])
+      for e in (List.range 13).map fun (i : Nat) => (i : Int) - 6 do
+        emit out s!"cv-{tagOf (abscissae ++ yv ++ [e])}" "curve-eval" [("points", pts), ("x", num e)]
+
+/-- Shard of E-time-fine-clock: one `minute`, every fraction. -/
+def timeShard (minute : Int) : IO Unit := do
+  let out ← IO.getStdout
+  for sub in List.range 65536 do
+    for ms in [(0 : Int), 1, 59999, 60000, 60001, u32Max - 1, u32Max] do
+      emit out s!"tf-{minute}-{sub}-{ms}" "instant-add-millis"
+        [("minute", num minute), ("subminute_millis", num sub), ("stored", q "literal"), ("millis", num ms)]
+
 def main (args : List String) : IO UInt32 := do
   match args with
+  | ["i8-shard", a] => i8Shard a.toInt!; return 0
+  | ["u64-shard", a] => u64Shard a.toInt!; return 0
+  | ["i16-shard", h] => i16Shard h.toNat!; return 0
+  | ["curve-shard", n, x0] => curveShard n.toNat! x0.toInt!; return 0
+  | ["time-shard", m] => timeShard m.toInt!; return 0
+  | ["single", name] => singleShard name; return 0
   | ["boundary"] => boundaryLines.forM IO.println; return 0
   | ["rng"] => rngLines.forM IO.println; return 0
   | _ =>

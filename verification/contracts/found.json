@@ -1,5 +1,5 @@
 {
- "domain": "foundation",
+ "domain": "found",
  "entries": [
   {
    "area": "foundation",
@@ -12,7 +12,9 @@
     "verification/corpus/foundation/boundary.jsonl ops mul-div, mul-div-wide, try-mul-div-wide, mul-div-wide-u64",
     "E-i8-mul-div-family",
     "E-i8-mul-div-wide-u64",
-    "E-i16-axes-mul-div"
+    "E-i16-axes-mul-div",
+    "verification/corpus/foundation/requests.jsonl",
+    "mutations: floor-to-truncation, skipped-overflow"
    ],
    "depends": [
     "Aincrad.Semantics.floorDiv",
@@ -71,7 +73,9 @@
     "try_mul_div_wide returns a TryFromIntError whose type is not modeled, only the class",
     "the production test suite never exercises the c <= 0 panic of try_mul_div_wide directly; the model records it as an integrity failure"
    ],
-   "history": [],
+   "history": [
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+   ],
    "id": "FND-01",
    "negatives": [
     "Aincrad.Foundation.Weakened.not_truncation",
@@ -88,31 +92,17 @@
    "reviewer": null,
    "statement": "Checked integer helpers over their declared i64 or u64 domain return the exact floor quotient or fail with the exact class, and the order of checks is part of the contract: divisor first, then the narrow product (mul_div only), then the quotient. mul_div never has a quotient failure, mul_div_wide never a product failure, try_mul_div_wide turns only a quotient outside i64 into an error and still panics on a divisor that is not positive, and mul_div_wide_u64 accepts every non-zero u64 divisor. An i64 product always fits i128.",
    "status": {
-    "bounded-exhaustive": "not-run",
-    "checker-run": "not-run",
-    "conformance": "not-run",
-    "instance-proof": "not-run",
+    "bounded-exhaustive": "pass",
+    "conformance": "pass",
+    "instance-proof": "pass",
     "model-proof": "pass",
-    "mutation-detection": "not-run",
-    "recovery-drill": "not-applicable"
+    "mutation-detection": "pass"
    },
    "symbols": [
-    {
-     "path": "crates/base/src/fixed.rs:100",
-     "symbol": "a2_base::fixed::mul_div"
-    },
-    {
-     "path": "crates/base/src/fixed.rs:109",
-     "symbol": "a2_base::fixed::mul_div_wide"
-    },
-    {
-     "path": "crates/base/src/fixed.rs:116",
-     "symbol": "a2_base::fixed::try_mul_div_wide"
-    },
-    {
-     "path": "crates/base/src/fixed.rs:126",
-     "symbol": "a2_base::fixed::mul_div_wide_u64"
-    }
+    "a2_base::fixed::mul_div (crates/base/src/fixed.rs:100)",
+    "a2_base::fixed::mul_div_wide (crates/base/src/fixed.rs:109)",
+    "a2_base::fixed::try_mul_div_wide (crates/base/src/fixed.rs:116)",
+    "a2_base::fixed::mul_div_wide_u64 (crates/base/src/fixed.rs:126)"
    ],
    "witnesses": [
     "Aincrad.Foundation.narrow_wide_differ",
@@ -133,7 +123,9 @@
     "verification/corpus/foundation/boundary.jsonl ops mul-div, mul-div-wide",
     "verification/corpus/hand-authored/arith-slice.jsonl",
     "E-i8-mul-div-family",
-    "E-i16-axes-mul-div"
+    "E-i16-axes-mul-div",
+    "verification/corpus/foundation/requests.jsonl",
+    "mutations: floor-to-truncation"
    ],
    "depends": [
     "Aincrad.Semantics.floorDiv",
@@ -162,7 +154,9 @@
     "mul_pm and lerp are modeled through mul_div; their own Rust bodies (the i32 conversions) are covered by the conformance driver, not by these theorems",
     "a floor-to-truncation mutation exists in the arithmetic slice; its detector run belongs to the drivers tranche"
    ],
-   "history": [],
+   "history": [
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+   ],
    "id": "FND-02",
    "negatives": [
     "Aincrad.Foundation.Weakened.not_truncation",
@@ -175,27 +169,16 @@
    "reviewer": null,
    "statement": "Positive-divisor helpers floor toward negative infinity, including for a negative dividend; the narrow and the wide product are different contracts; mul_pm and lerp over their Permille argument never fail and stay between 0 and x, respectively between a and b, so their i32 narrowing cannot fail.",
    "status": {
-    "bounded-exhaustive": "not-run",
-    "checker-run": "not-run",
-    "conformance": "not-run",
-    "instance-proof": "not-run",
+    "bounded-exhaustive": "pass",
+    "conformance": "pass",
+    "instance-proof": "pass",
     "model-proof": "pass",
-    "mutation-detection": "not-run",
-    "recovery-drill": "not-applicable"
+    "mutation-detection": "pass"
    },
    "symbols": [
-    {
-     "path": "crates/base/src/fixed.rs:100",
-     "symbol": "a2_base::fixed::mul_div"
-    },
-    {
-     "path": "crates/base/src/fixed.rs:148",
-     "symbol": "a2_base::fixed::mul_pm"
-    },
-    {
-     "path": "crates/base/src/fixed.rs:155",
-     "symbol": "a2_base::fixed::lerp"
-    }
+    "a2_base::fixed::mul_div (crates/base/src/fixed.rs:100)",
+    "a2_base::fixed::mul_pm (crates/base/src/fixed.rs:148)",
+    "a2_base::fixed::lerp (crates/base/src/fixed.rs:155)"
    ],
    "witnesses": [
     "Aincrad.Foundation.mulPm_floor_witness",
@@ -212,7 +195,9 @@
    "cases": [
     "verification/corpus/foundation/boundary.jsonl ops ceil-div, ceil-div-u64, scaled",
     "E-u8-ceil-div",
-    "E-scaled-grid"
+    "E-scaled-grid",
+    "verification/corpus/foundation/requests.jsonl",
+    "mutations: ceil-div-sum-overflow"
    ],
    "depends": [
     "Aincrad.Foundation.ceilQuot",
@@ -251,7 +236,9 @@
     "signed ceil_div has no production test above i64::MAX / 1 and no test of its assertion: the conformance driver must supply them",
     "other uses of ceil_div (encounters.rs:628) feed this helper with their own narrowing, which is outside this contract"
    ],
-   "history": [],
+   "history": [
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+   ],
    "id": "FND-03",
    "negatives": [
     "Aincrad.Foundation.Weakened.not_sum_form_safe",
@@ -263,27 +250,16 @@
    "reviewer": null,
    "statement": "Non-negative ceiling division is exact (the least q with a <= q*b), never forms a + b - 1 and so cannot overflow, a positive amount of work has a positive duration, and the battle duration rule ceil(ticks*1000/rate) narrows to u32 with a named failure at overflow.",
    "status": {
-    "bounded-exhaustive": "not-run",
-    "checker-run": "not-run",
-    "conformance": "not-run",
-    "instance-proof": "not-run",
+    "bounded-exhaustive": "pass",
+    "conformance": "pass",
+    "instance-proof": "pass",
     "model-proof": "pass",
-    "mutation-detection": "not-run",
-    "recovery-drill": "not-applicable"
+    "mutation-detection": "pass"
    },
    "symbols": [
-    {
-     "path": "crates/base/src/fixed.rs:134",
-     "symbol": "a2_base::fixed::ceil_div"
-    },
-    {
-     "path": "crates/base/src/fixed.rs:141",
-     "symbol": "a2_base::fixed::ceil_div_u64"
-    },
-    {
-     "path": "crates/battle/src/num.rs:11",
-     "symbol": "a2_battle::num::scaled"
-    }
+    "a2_base::fixed::ceil_div (crates/base/src/fixed.rs:134)",
+    "a2_base::fixed::ceil_div_u64 (crates/base/src/fixed.rs:141)",
+    "a2_battle::num::scaled (crates/battle/src/num.rs:11)"
    ],
    "witnesses": [
     "Aincrad.Foundation.ceilDiv_exact",
@@ -301,7 +277,9 @@
    "cases": [
     "verification/corpus/foundation/boundary.jsonl ops permille-new, permille-decode, signed-new, signed-decode, score-add",
     "E-permille-signed-decoders",
-    "E-score-add-edges"
+    "E-score-add-edges",
+    "verification/corpus/foundation/requests.jsonl",
+    "mutations: permille-wraps"
    ],
    "depends": [
     "Aincrad.Foundation.permilleNew",
@@ -347,7 +325,9 @@
     "Score has no range check on deserialize (observed, see foundation-findings.md): a decoded Score may be any i32, and Add is the only operation that saturates; Sub and Neg are not defined",
     "Default values (zero) are not modeled"
    ],
-   "history": [],
+   "history": [
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+   ],
    "id": "FND-04",
    "negatives": [
     "Aincrad.Foundation.Weakened.not_decoder_clamps",
@@ -360,35 +340,18 @@
    "reviewer": null,
    "statement": "Permille and Signed constructors clamp, their decoders reject out-of-range wire values and never clamp, a value the decoder accepts is a fixed point of the constructor, and Score addition saturates at the i32 bounds. Score carries no range other than i32.",
    "status": {
-    "bounded-exhaustive": "not-run",
-    "checker-run": "not-run",
-    "conformance": "not-run",
-    "instance-proof": "not-run",
+    "bounded-exhaustive": "pass",
+    "conformance": "pass",
+    "instance-proof": "pass",
     "model-proof": "pass",
-    "mutation-detection": "not-run",
-    "recovery-drill": "not-applicable"
+    "mutation-detection": "pass"
    },
    "symbols": [
-    {
-     "path": "crates/base/src/fixed.rs:31",
-     "symbol": "a2_base::fixed::Permille::new"
-    },
-    {
-     "path": "crates/base/src/fixed.rs:15",
-     "symbol": "Permille Deserialize"
-    },
-    {
-     "path": "crates/base/src/fixed.rs:66",
-     "symbol": "a2_base::fixed::Signed::new"
-    },
-    {
-     "path": "crates/base/src/fixed.rs:54",
-     "symbol": "Signed Deserialize"
-    },
-    {
-     "path": "crates/base/src/fixed.rs:89",
-     "symbol": "Score Add"
-    }
+    "a2_base::fixed::Permille::new (crates/base/src/fixed.rs:31)",
+    "Permille Deserialize (crates/base/src/fixed.rs:15)",
+    "a2_base::fixed::Signed::new (crates/base/src/fixed.rs:66)",
+    "Signed Deserialize (crates/base/src/fixed.rs:54)",
+    "Score Add (crates/base/src/fixed.rs:89)"
    ],
    "witnesses": [
     "Aincrad.Foundation.permille_clamp_versus_reject",
@@ -404,7 +367,8 @@
    ],
    "cases": [
     "verification/corpus/foundation/boundary.jsonl op curve-eval",
-    "E-curve-small"
+    "E-curve-small",
+    "verification/corpus/foundation/requests.jsonl"
    ],
    "depends": [
     "Aincrad.Foundation.segsOk",
@@ -448,7 +412,9 @@
     "eval's exactness against rational interpolation is by definition (the floor of the segment slope times offset), not against a separately specified real-valued curve",
     "a point sequence with duplicate x is rejected at construction; a later duplicate shadowed behind a smaller x is also rejected by the strict ascent"
    ],
-   "history": [],
+   "history": [
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+   ],
    "id": "FND-05",
    "negatives": [
     "Aincrad.Foundation.curve_refuses_one_point",
@@ -464,31 +430,17 @@
    "reviewer": null,
    "statement": "A Curve is accepted only with 2 to 8 points, strictly ascending x, and every interior product rise*(span-1) fitting i64; an accepted curve evaluates without any mul_div failure or i32 narrowing failure, clamps at both endpoints, and stays between the extreme ordinates.",
    "status": {
-    "bounded-exhaustive": "not-run",
-    "checker-run": "not-run",
-    "conformance": "not-run",
-    "instance-proof": "not-run",
+    "bounded-exhaustive": "pass",
+    "conformance": "pass",
+    "instance-proof": "pass",
     "model-proof": "pass",
-    "mutation-detection": "not-run",
-    "recovery-drill": "not-applicable"
+    "mutation-detection": "not-run"
    },
    "symbols": [
-    {
-     "path": "crates/base/src/fixed.rs:194",
-     "symbol": "a2_base::fixed::Curve::new"
-    },
-    {
-     "path": "crates/base/src/fixed.rs:185",
-     "symbol": "a2_base::fixed::Curve::valid_points"
-    },
-    {
-     "path": "crates/base/src/fixed.rs:211",
-     "symbol": "a2_base::fixed::Curve::eval"
-    },
-    {
-     "path": "crates/base/src/fixed.rs:168",
-     "symbol": "Curve Deserialize"
-    }
+    "a2_base::fixed::Curve::new (crates/base/src/fixed.rs:194)",
+    "a2_base::fixed::Curve::valid_points (crates/base/src/fixed.rs:185)",
+    "a2_base::fixed::Curve::eval (crates/base/src/fixed.rs:211)",
+    "Curve Deserialize (crates/base/src/fixed.rs:168)"
    ],
    "witnesses": [
     "Aincrad.Foundation.curve_accepts_two_points",
@@ -505,7 +457,9 @@
    ],
    "cases": [
     "verification/corpus/foundation/boundary.jsonl ops plus-minutes, sim-day, sim-minute-of-day, instant-new, instant-add-millis, tick-instant",
-    "E-time-fine-clock"
+    "E-time-fine-clock",
+    "verification/corpus/foundation/requests.jsonl",
+    "mutations: plus-minutes-saturates"
    ],
    "depends": [
     "Aincrad.Foundation.plusMinutes",
@@ -557,9 +511,12 @@
    "gaps": [
     "the struct-literal bypass (SimInstant { .. } with a public field) is a model-visible, not a prevented, state: production code constructs a literal only in tick_instant, from an anchor that is canonical by construction",
     "the sub-minute conversions at crates/sim/src/verbs.rs:570,600-601,760-761, life/nerve.rs:290 and crates/server/src/main.rs:78,95 are not individually modeled",
-    "SimTime::day is checked at its end value only; intermediate days follow from div/mod by literals"
+    "SimTime::day is checked at its end value only; intermediate days follow from div/mod by literals",
+    "conformance inconclusive: instant and clock operations agree on 1,255 vectors and 1,835,008 exhaustive cases, but tick_instant and horizon_tick are private and not driven"
    ],
-   "history": [],
+   "history": [
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+   ],
    "id": "FND-06",
    "negatives": [
     "Aincrad.Foundation.Weakened.not_plus_minutes_total",
@@ -574,43 +531,20 @@
    "reviewer": null,
    "statement": "SimTime arithmetic is exact u32 minutes and an advance past the end of the clock is an integrity failure, never a clamp. SimInstant::new and its deserializer accept exactly sub-minute fractions below 60000; checked_add_millis is exact on the millisecond axis, always yields a canonical instant and refuses exactly when the sum leaves the u32-minute clock. Because the fields are public, a struct literal can hold a fraction of 60000 or more: such a value is outside the canonical set, aliases the next minute on the time axis and sorts before it under the derived order.",
    "status": {
-    "bounded-exhaustive": "not-run",
-    "checker-run": "not-run",
-    "conformance": "not-run",
-    "instance-proof": "not-run",
+    "bounded-exhaustive": "pass",
+    "conformance": "inconclusive",
+    "instance-proof": "pass",
     "model-proof": "pass",
-    "mutation-detection": "not-run",
-    "recovery-drill": "not-applicable"
+    "mutation-detection": "pass"
    },
    "symbols": [
-    {
-     "path": "crates/base/src/time.rs:32",
-     "symbol": "a2_base::time::SimTime::plus_minutes"
-    },
-    {
-     "path": "crates/base/src/time.rs:20",
-     "symbol": "a2_base::time::SimTime::day"
-    },
-    {
-     "path": "crates/base/src/time.rs:46",
-     "symbol": "a2_base::time::SimInstant::new"
-    },
-    {
-     "path": "crates/base/src/time.rs:50",
-     "symbol": "a2_base::time::SimInstant::checked_add_millis"
-    },
-    {
-     "path": "crates/base/src/time.rs:60",
-     "symbol": "SimInstant Deserialize"
-    },
-    {
-     "path": "crates/sim/src/encounters.rs:202",
-     "symbol": "a2_sim::encounters::tick_instant"
-    },
-    {
-     "path": "crates/sim/src/encounters.rs:209",
-     "symbol": "a2_sim::encounters::horizon_tick"
-    }
+    "a2_base::time::SimTime::plus_minutes (crates/base/src/time.rs:32)",
+    "a2_base::time::SimTime::day (crates/base/src/time.rs:20)",
+    "a2_base::time::SimInstant::new (crates/base/src/time.rs:46)",
+    "a2_base::time::SimInstant::checked_add_millis (crates/base/src/time.rs:50)",
+    "SimInstant Deserialize (crates/base/src/time.rs:60)",
+    "a2_sim::encounters::tick_instant (crates/sim/src/encounters.rs:202)",
+    "a2_sim::encounters::horizon_tick (crates/sim/src/encounters.rs:209)"
    ],
    "witnesses": [
     "Aincrad.Foundation.plusMinutes_end_of_time",
@@ -629,7 +563,8 @@
    ],
    "cases": [
     "verification/corpus/foundation/boundary.jsonl ops alloc-counter, alloc-by-length",
-    "E-counter-last-values"
+    "E-counter-last-values",
+    "verification/corpus/foundation/requests.jsonl"
    ],
    "depends": [
     "Aincrad.Foundation.BumpKind",
@@ -667,9 +602,12 @@
    "gaps": [
     "each counter site is not modeled individually: the allocation shape is; the site inventory and which sites are checked or unchecked is in foundation-findings.md",
     "only scheduler sequence and wake generation maxima are pinned by production tests (crates/sim/src/numeric_envelope_tests.rs:52-67)",
-    "tombstoned or destroyed slots are not re-allocated: depends on Vec growth only, proved structurally in the world domain, not here"
+    "tombstoned or destroyed slots are not re-allocated: depends on Vec growth only, proved structurally in the world domain, not here",
+    "conformance unsupported: counter increments are private to World and Battle; no public pure entry point exists, so the allocation shapes are proved only"
    ],
-   "history": [],
+   "history": [
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+   ],
    "id": "FND-07",
    "negatives": [
     "Aincrad.Foundation.Weakened.not_counter_total",
@@ -683,66 +621,25 @@
    "statement": "Runtime identities and generations are issued from monotonic counters: consecutive allocations are consecutive and pairwise distinct, exhaustion is an integrity failure and never a wrap to a smaller or live value, and bumping a generation invalidates every event scheduled under an earlier one. Counter-shaped allocation never issues the maximum value (the last usable identity is max-1) while length-shaped allocation (items) issues it. A part index cast to u8 is the identity on every validated body (1..=64 parts).",
    "status": {
     "bounded-exhaustive": "not-run",
-    "checker-run": "not-run",
-    "conformance": "not-run",
-    "instance-proof": "not-run",
+    "conformance": "unsupported",
+    "instance-proof": "pass",
     "model-proof": "pass",
-    "mutation-detection": "not-run",
-    "recovery-drill": "not-applicable"
+    "mutation-detection": "not-run"
    },
    "symbols": [
-    {
-     "path": "crates/sim/src/world.rs:337",
-     "symbol": "World::schedule seq (checked)"
-    },
-    {
-     "path": "crates/sim/src/relationships.rs:93",
-     "symbol": "wake_gen checked"
-    },
-    {
-     "path": "crates/sim/src/relationships.rs:90",
-     "symbol": "next_episode checked"
-    },
-    {
-     "path": "crates/sim/src/bridge.rs:456",
-     "symbol": "next_injury checked"
-    },
-    {
-     "path": "crates/battle/src/anatomy.rs:23",
-     "symbol": "battle allocate_injury checked"
-    },
-    {
-     "path": "crates/battle/src/engine.rs:380",
-     "symbol": "battle next_event unchecked"
-    },
-    {
-     "path": "crates/battle/src/engine.rs:913",
-     "symbol": "battle clock generation unchecked"
-    },
-    {
-     "path": "crates/battle/src/anatomy.rs:250",
-     "symbol": "battle cancel generation unchecked"
-    },
-    {
-     "path": "crates/battle/src/statuses.rs:105",
-     "symbol": "battle next_uid unchecked"
-    },
-    {
-     "path": "crates/battle/src/engine.rs:399",
-     "symbol": "battle seq unchecked"
-    },
-    {
-     "path": "crates/sim/src/social.rs:1292",
-     "symbol": "sim wake_gen unchecked"
-    },
-    {
-     "path": "crates/sim/src/world.rs:699",
-     "symbol": "ItemId by length"
-    },
-    {
-     "path": "crates/battle/src/contracts.rs:19",
-     "symbol": "PartId as u8"
-    }
+    "World::schedule seq (checked) (crates/sim/src/world.rs:337)",
+    "wake_gen checked (crates/sim/src/relationships.rs:93)",
+    "next_episode checked (crates/sim/src/relationships.rs:90)",
+    "next_injury checked (crates/sim/src/bridge.rs:456)",
+    "battle allocate_injury checked (crates/battle/src/anatomy.rs:23)",
+    "battle next_event unchecked (crates/battle/src/engine.rs:380)",
+    "battle clock generation unchecked (crates/battle/src/engine.rs:913)",
+    "battle cancel generation unchecked (crates/battle/src/anatomy.rs:250)",
+    "battle next_uid unchecked (crates/battle/src/statuses.rs:105)",
+    "battle seq unchecked (crates/battle/src/engine.rs:399)",
+    "sim wake_gen unchecked (crates/sim/src/social.rs:1292)",
+    "ItemId by length (crates/sim/src/world.rs:699)",
+    "PartId as u8 (crates/battle/src/contracts.rs:19)"
    ],
    "witnesses": [
     "Aincrad.Foundation.last_counter_identity",
@@ -758,7 +655,8 @@
    ],
    "cases": [
     "verification/corpus/foundation/boundary.jsonl ops fixed-vec-try-from, fixed-vec-push-all, fixed-vec-try-push",
-    "E-fixed-vec-capacities"
+    "E-fixed-vec-capacities",
+    "verification/corpus/foundation/requests.jsonl"
    ],
    "depends": [
     "Aincrad.Foundation.tryPush",
@@ -809,9 +707,12 @@
     "the slot array with Option<T> and its packed invariant, drain, truncate, Index panics and the drop-exactly-once discipline are not modeled",
     "the queue model covers BTreeMap::insert only, not pop_first or removal",
     "top-N truncations by policy (names.truncate(board_size) in renown.rs:245,505) are ranked selections, not capacity limits, and are outside this contract",
-    "DecodeBudget string-byte and depth budgets are not modeled"
+    "DecodeBudget string-byte and depth budgets are not modeled",
+    "conformance inconclusive: FixedVec agrees on every instantiated capacity; the scheduler queue ordered insertion and the decode budget are not driven"
    ],
-   "history": [],
+   "history": [
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+   ],
    "id": "FND-08",
    "negatives": [
     "Aincrad.Foundation.Weakened.not_push_total",
@@ -823,55 +724,23 @@
    "reviewer": null,
    "statement": "Bounded and ordered sequences keep order and never silently truncate: a push at capacity is refused with the value returned, capacity plus one is refused or an integrity failure with every element accounted for, an accepted conversion is the whole input, insert/remove/retain preserve relative order, a decoded sequence of at most N elements is returned unchanged, an ordered queue insertion keeps strict key order and never overwrites an existing key when keys are fresh.",
    "status": {
-    "bounded-exhaustive": "not-run",
-    "checker-run": "not-run",
-    "conformance": "not-run",
-    "instance-proof": "not-run",
+    "bounded-exhaustive": "pass",
+    "conformance": "inconclusive",
+    "instance-proof": "pass",
     "model-proof": "pass",
-    "mutation-detection": "not-run",
-    "recovery-drill": "not-applicable"
+    "mutation-detection": "not-run"
    },
    "symbols": [
-    {
-     "path": "crates/base/src/fixed_vec.rs:26",
-     "symbol": "FixedVec::try_push"
-    },
-    {
-     "path": "crates/base/src/fixed_vec.rs:30",
-     "symbol": "FixedVec::push"
-    },
-    {
-     "path": "crates/base/src/fixed_vec.rs:36",
-     "symbol": "FixedVec::insert"
-    },
-    {
-     "path": "crates/base/src/fixed_vec.rs:42",
-     "symbol": "FixedVec::remove"
-    },
-    {
-     "path": "crates/base/src/fixed_vec.rs:48",
-     "symbol": "FixedVec::retain"
-    },
-    {
-     "path": "crates/base/src/fixed_vec.rs:66",
-     "symbol": "FixedVec TryFrom<Vec>"
-    },
-    {
-     "path": "crates/base/src/fixed_vec.rs:91",
-     "symbol": "FixedVec Deserialize"
-    },
-    {
-     "path": "crates/sim/src/world.rs:65",
-     "symbol": "scheduler queue BTreeMap"
-    },
-    {
-     "path": "crates/base/src/decode.rs:62",
-     "symbol": "DecodeBudget::item"
-    },
-    {
-     "path": "crates/base/src/fixed.rs:182",
-     "symbol": "Curve::MAX_POINTS"
-    }
+    "FixedVec::try_push (crates/base/src/fixed_vec.rs:26)",
+    "FixedVec::push (crates/base/src/fixed_vec.rs:30)",
+    "FixedVec::insert (crates/base/src/fixed_vec.rs:36)",
+    "FixedVec::remove (crates/base/src/fixed_vec.rs:42)",
+    "FixedVec::retain (crates/base/src/fixed_vec.rs:48)",
+    "FixedVec TryFrom<Vec> (crates/base/src/fixed_vec.rs:66)",
+    "FixedVec Deserialize (crates/base/src/fixed_vec.rs:91)",
+    "scheduler queue BTreeMap (crates/sim/src/world.rs:65)",
+    "DecodeBudget::item (crates/base/src/decode.rs:62)",
+    "Curve::MAX_POINTS (crates/base/src/fixed.rs:182)"
    ],
    "witnesses": [
     "Aincrad.Foundation.boundary_capacity_witnesses",
@@ -889,7 +758,9 @@
    "cases": [
     "verification/corpus/foundation/rng-seeds.jsonl",
     "E-range-spans",
-    "E-key-single-coordinate"
+    "E-key-single-coordinate",
+    "verification/corpus/foundation/requests.jsonl",
+    "mutations: stream-key-no-rotation, range-no-rejection"
    ],
    "depends": [
     "Aincrad.Foundation.splitmix64",
@@ -968,7 +839,9 @@
     "the battle RngTag has no pin test and the effects.rs raw tag 0x686974 is in neither enum (findings)",
     "statistical quality of PCG32 and of the key mixing is out of scope"
    ],
-   "history": [],
+   "history": [
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+   ],
    "id": "FND-09",
    "negatives": [
     "Aincrad.Foundation.Weakened.not_key_unique_across_coordinates",
@@ -983,63 +856,25 @@
    "reviewer": null,
    "statement": "The RNG matches the declared algorithm bit for bit (SplitMix64 finalizer, key construction with rotations 17 and 41, PCG32 seeding and XSH-RR output, one-draw roll, Lemire range with rejection), SplitMix64 and each rotation are bijections so a single stream coordinate determines the key one-to-one, distinct keys start distinct generator states, a bounded range is a value of lo..hi or inconclusive, and a tag table is append-only exactly when the earlier table is a prefix of the later one. Not claimed: uniqueness across several coordinates (it is false: a seed absorbs a tag difference), long-sequence overlap, or statistical independence.",
    "status": {
-    "bounded-exhaustive": "not-run",
-    "checker-run": "not-run",
-    "conformance": "not-run",
-    "instance-proof": "not-run",
+    "bounded-exhaustive": "pass",
+    "conformance": "pass",
+    "instance-proof": "pass",
     "model-proof": "pass",
-    "mutation-detection": "not-run",
-    "recovery-drill": "not-applicable"
+    "mutation-detection": "pass"
    },
    "symbols": [
-    {
-     "path": "crates/base/src/rng.rs:114",
-     "symbol": "a2_base::rng::splitmix64"
-    },
-    {
-     "path": "crates/base/src/rng.rs:124",
-     "symbol": "a2_base::rng::stream_key"
-    },
-    {
-     "path": "crates/base/src/rng.rs:130",
-     "symbol": "a2_base::rng::stream"
-    },
-    {
-     "path": "crates/base/src/rng.rs:146",
-     "symbol": "Pcg32::new"
-    },
-    {
-     "path": "crates/base/src/rng.rs:164",
-     "symbol": "Pcg32::next_u32"
-    },
-    {
-     "path": "crates/base/src/rng.rs:174",
-     "symbol": "Pcg32::roll"
-    },
-    {
-     "path": "crates/base/src/rng.rs:184",
-     "symbol": "Pcg32::range_with_fraction"
-    },
-    {
-     "path": "crates/base/src/rng.rs:13",
-     "symbol": "RngTag (world)"
-    },
-    {
-     "path": "crates/sim/src/rng.rs:7",
-     "symbol": "a2_sim::rng::stream"
-    },
-    {
-     "path": "crates/battle/src/num.rs:32",
-     "symbol": "a2_battle::num::RngTag (unpinned)"
-    },
-    {
-     "path": "crates/battle/src/num.rs:46",
-     "symbol": "BATTLE_SPACE"
-    },
-    {
-     "path": "crates/battle/src/effects.rs:16",
-     "symbol": "raw tag 0x686974"
-    }
+    "a2_base::rng::splitmix64 (crates/base/src/rng.rs:114)",
+    "a2_base::rng::stream_key (crates/base/src/rng.rs:124)",
+    "a2_base::rng::stream (crates/base/src/rng.rs:130)",
+    "Pcg32::new (crates/base/src/rng.rs:146)",
+    "Pcg32::next_u32 (crates/base/src/rng.rs:164)",
+    "Pcg32::roll (crates/base/src/rng.rs:174)",
+    "Pcg32::range_with_fraction (crates/base/src/rng.rs:184)",
+    "RngTag (world) (crates/base/src/rng.rs:13)",
+    "a2_sim::rng::stream (crates/sim/src/rng.rs:7)",
+    "a2_battle::num::RngTag (unpinned) (crates/battle/src/num.rs:32)",
+    "BATTLE_SPACE (crates/battle/src/num.rs:46)",
+    "raw tag 0x686974 (crates/battle/src/effects.rs:16)"
    ],
    "witnesses": [
     "Aincrad.Foundation.splitmix64_zero",
@@ -1059,7 +894,8 @@
    ],
    "cases": [
     "verification/corpus/foundation/rng-seeds.jsonl op stream-draws",
-    "E-key-single-coordinate"
+    "E-key-single-coordinate",
+    "verification/corpus/foundation/requests.jsonl"
    ],
    "depends": [
     "Aincrad.Foundation.Store",
@@ -1098,9 +934,12 @@
    "gaps": [
     "the abstraction is a keyed store; real code holds Pcg32 values, so a site that draws from a stream it opened elsewhere (or opens the same key twice and interleaves) is outside the model and is a conformance and trace-mode matter",
     "a transition's request sequence at world level (which keys a verb opens) is the composition domain's obligation; this entry fixes the algebra it rests on",
-    "a range draw consumes one or more raw draws (rangeLoop_drawn): the request count of a call is not constant"
+    "a range draw consumes one or more raw draws (rangeLoop_drawn): the request count of a call is not constant",
+    "conformance inconclusive: per-key stream outputs agree; interleaving, trace on/off and key aliasing through call sites are not driven"
    ],
-   "history": [],
+   "history": [
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+   ],
    "id": "FND-10",
    "negatives": [
     "Aincrad.Foundation.Weakened.not_key_unique_across_coordinates",
@@ -1113,26 +952,15 @@
    "statement": "Random requests are keyed streams: the value of a draw depends only on its key and on the number of earlier draws on that same key, so adding, removing or reordering draws on other keys changes nothing, recording the request keys consumes no draw, and two requests whose derived keys are equal share one generator and advance each other.",
    "status": {
     "bounded-exhaustive": "not-run",
-    "checker-run": "not-run",
-    "conformance": "not-run",
-    "instance-proof": "not-run",
+    "conformance": "inconclusive",
+    "instance-proof": "pass",
     "model-proof": "pass",
-    "mutation-detection": "not-run",
-    "recovery-drill": "not-applicable"
+    "mutation-detection": "not-run"
    },
    "symbols": [
-    {
-     "path": "crates/sim/src/rng.rs:7",
-     "symbol": "a2_sim::rng::stream"
-    },
-    {
-     "path": "crates/battle/src/num.rs:50",
-     "symbol": "a2_battle::num::stream"
-    },
-    {
-     "path": "crates/base/src/rng.rs:130",
-     "symbol": "a2_base::rng::stream"
-    }
+    "a2_sim::rng::stream (crates/sim/src/rng.rs:7)",
+    "a2_battle::num::stream (crates/battle/src/num.rs:50)",
+    "a2_base::rng::stream (crates/base/src/rng.rs:130)"
    ],
    "witnesses": [
     "Aincrad.Foundation.Store.aliased_requests_share_one_stream",

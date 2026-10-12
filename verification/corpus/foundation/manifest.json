@@ -24,6 +24,50 @@
   }
  ],
  "domain": "foundation",
+ "driver": {
+  "adapter": "verification/adapter/src/ops/foundation.rs",
+  "compare": "a2-verification compare --oracle verification/lean/.lake/build/bin/oracle --cases verification/corpus/foundation/requests.jsonl",
+  "driven_ops": [
+   "mul-div-wide-u64",
+   "ceil-div",
+   "ceil-div-u64",
+   "scaled",
+   "pm",
+   "share",
+   "permille-new",
+   "signed-new",
+   "permille-decode",
+   "signed-decode",
+   "score-add",
+   "curve-eval",
+   "plus-minutes",
+   "sim-day",
+   "sim-minute-of-day",
+   "instant-new",
+   "instant-decode",
+   "instant-add-millis",
+   "fixed-vec-try-from",
+   "fixed-vec-push-all",
+   "fixed-vec-try-push",
+   "splitmix64",
+   "stream-key",
+   "pcg-seed-draws",
+   "stream-draws",
+   "stream-range",
+   "stream-roll",
+   "battle-stream-draws",
+   "rng-tag-entry"
+  ],
+  "exhaustive_runner": "verification/corpus/foundation/run-exhaustive.sh [jobs]  (A2_EVIDENCE=<root> selects the evidence root; one result line per shard in <root>/foundation/exhaustive.log)",
+  "oracle": "verification/lean/Aincrad/Oracle/Ops/Foundation.lean",
+  "requests": "requests.jsonl: boundary.jsonl and rng-seeds.jsonl without expect and without the undriven ops; the case file of the mutation checks",
+  "requests_regenerate": "cat boundary.jsonl rng-seeds.jsonl | grep -v '\"tick-instant\"\\|\"alloc-counter\"\\|\"alloc-by-length\"' | sed 's/,\"expect\":.*$/}/' > requests.jsonl",
+  "undriven_ops": {
+   "alloc-by-length": "ItemId is allocated inside World::create_item",
+   "alloc-counter": "counters are private fields incremented inside World and Battle",
+   "tick-instant": "encounters::tick_instant is a private function"
+  }
+ },
  "exhaustive_recipes": [
   {
    "cases_per_operation": 16777216,
@@ -148,7 +192,8 @@
    ]
   },
   {
-   "cases_per_operation": "sum over capacities of capacity+2",
+   "cases": 1125,
+   "cases_per_operation": null,
    "covers": [
     "FND-08"
    ],
@@ -260,6 +305,11 @@
    },
    "path": "rng-seeds.jsonl",
    "records": 183
+  },
+  {
+   "note": "request-only form of boundary.jsonl and rng-seeds.jsonl",
+   "path": "requests.jsonl",
+   "records": 1255
   }
  ],
  "op_arguments": {
@@ -401,6 +451,85 @@
  },
  "owner": "found",
  "request_shape": "the verification wire request (v, id, profile, op) followed by expect; integers wider than 32 bits and every argument are decimal strings; expect is applied{value|fields}, refused{class}, integrity-failure{class} or inconclusive{}",
+ "results": {
+  "exhaustive": {
+   "E-counter-last-values": {
+    "declared": 19,
+    "run": 0,
+    "status": "not-run: counters are not drivable through a public entry point"
+   },
+   "E-curve-small": {
+    "declared": 833976,
+    "mismatches": 0,
+    "run": 833976,
+    "shards": "16 of 16 complete"
+   },
+   "E-fixed-vec-capacities": {
+    "declared": 1125,
+    "mismatches": 0,
+    "run": 1125
+   },
+   "E-i16-axes-mul-div": {
+    "declared": 5505024,
+    "mismatches": 0,
+    "run": 5505024,
+    "shards": "256 of 256 complete"
+   },
+   "E-i8-mul-div-family": {
+    "declared": 50331648,
+    "mismatches": 0,
+    "run": 50331648,
+    "shards": "256 of 256 complete"
+   },
+   "E-i8-mul-div-wide-u64": {
+    "declared": 16777216,
+    "mismatches": 0,
+    "run": 16777216,
+    "shards": "256 of 256 complete"
+   },
+   "E-key-single-coordinate": {
+    "declared": 27648,
+    "mismatches": 0,
+    "run": 27648
+   },
+   "E-permille-signed-decoders": {
+    "declared": 147458,
+    "mismatches": 0,
+    "run": 147458
+   },
+   "E-range-spans": {
+    "declared": 65568,
+    "mismatches": 0,
+    "run": 65568
+   },
+   "E-scaled-grid": {
+    "declared": 136565,
+    "mismatches": 0,
+    "run": 136565
+   },
+   "E-score-add-edges": {
+    "declared": 225,
+    "mismatches": 0,
+    "run": 225
+   },
+   "E-time-fine-clock": {
+    "declared": 1835008,
+    "mismatches": 0,
+    "run": 1835008,
+    "shards": "4 of 4 complete"
+   },
+   "E-u8-ceil-div": {
+    "declared": 131072,
+    "mismatches": 0,
+    "run": 131072
+   }
+  },
+  "total_exhaustive_cases": 75792533,
+  "vectors": {
+   "cases": 1255,
+   "mismatches": 0
+  }
+ },
  "version": 1,
  "wire_status": "ops other than mul-div, mul-div-wide and try-mul-div-wide are not yet in the wire registry; these files are the vectors the drivers tranche plugs in"
 }

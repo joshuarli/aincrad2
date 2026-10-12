@@ -127,6 +127,7 @@ pub static PURE: &[&dyn PureOp] = &[
     &Reg::<foundation::StreamRange>::new(),
     &Reg::<foundation::StreamRoll>::new(),
     &Reg::<foundation::BattleStreamDraws>::new(),
+    &Reg::<foundation::RngTagEntry>::new(),
 ];
 
 /// Every stateful domain the wire knows, in one table.

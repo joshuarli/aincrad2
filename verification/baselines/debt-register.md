@@ -22,4 +22,9 @@ reproduces its candidates with a minimal failing test before any fix; an unrepro
 | same | R-F2 | safety candidate | the calibration stamp check passes when both stamps are absent | release | open |
 | same | R-F3 | safety candidate | pack fingerprints are BLAKE3 of the re-encoded value, not the retained bytes | release | open |
 | same | R-F4 to R-F16 | behavior | decode-budget accounting, snapshot decode outside a budget, others | release | open |
-| `contracts/foundation-findings.md` | FND | pending | unpinned battle `RngTag`, raw tag `0x686974`, `SimInstant` literal bypass, `Score` deserialize | found | open |
+| `contracts/foundation-findings.md` | F-01 | behavior | battle `RngTag` discriminants have no pin test (`battle/src/num.rs:32`); the build's table is now checked by `rng-tag-entry` | found | checked, unpinned in production |
+| same | F-02 | behavior | raw tag `0x686974` at `battle/src/effects.rs:16` is in neither enum and not extractable from the build | found | open |
+| same | F-03 | safety (latent) | `SimInstant` struct literal with `subminute_millis >= 60000` serializes but cannot be restored; no legitimate input produces one (O1 not applied). Reproducer: `ops::foundation::tests::a_literal_fraction_of_sixty_thousand_serializes_but_does_not_restore` in `verification/adapter` | found | reproduced, not fixed |
+| same | F-04 | observed | `Score` decodes any `i32` | found | open |
+| same | F-05 | observed | production `+= 1` counters with generic overflow panics (battle `engine.rs:380,399,687,863,1069,913`, `anatomy.rs:250`, `statuses.rs:105`, `nerve.rs:16`; sim `social.rs:1292,1391,1529`); not drivable through a public pure entry point | found | open |
+| same | F-06, F-07, F-08 to F-13 | observed | signed `ceil_div` tests, `try_mul_div_wide` assertion, `Curve` tail slots, key aliasing, last counter value, dead branches, `PartId` cast | found | open |

@@ -190,6 +190,14 @@ private def rangeAnswer (fuel : Nat) (r : Pcg32) (lo hi : UInt32) : ResultClass 
 private def battleStream (seed : UInt64) (tag : Nat) (actor counter : UInt64) : Pcg32 :=
   stream seed (UInt64.ofNat (battleSpace ||| tag)) actor counter
 
+/-- The recorded table's entry, or `absent` past its end. -/
+private def tagEntry (space : Nat) (index : Nat) : ResultClass :=
+  let table := if space == 0 then worldTags else battleTags
+  match table[index - 1]? with
+  | some (name, d) =>
+    .applied (.obj [("name", .str name), ("discriminant", str d)])
+  | none => .refused "absent"
+
 def entries : List OpEntry :=
   [ op "mul-div-wide-u64" [("a", i64), ("b", i64), ("c", u64)] fun
       | [a, b, c] => liftArith (mulDivWideU64 a b c)
@@ -289,6 +297,9 @@ def entries : List OpEntry :=
       | [s, t, a, b, p] =>
         let hit := ((openStream [s, t, a, b]).roll (u64v p)).1
         .applied (.obj [("value", .str (toString hit))])
+      | _ => .integrityFailure "arity"
+  , op "rng-tag-entry" [("space", .word ["world", "battle"]), ("index", .int 1 64)] fun
+      | [sp, i] => tagEntry sp.toNat i.toNat
       | _ => .integrityFailure "arity"
   , op "battle-stream-draws"
       [("seed", u64), ("tag", .int 1 9), ("actor", u64), ("counter", u64), ("count", .int 0 64)] fun
