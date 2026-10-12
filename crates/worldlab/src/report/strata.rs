@@ -43,7 +43,8 @@ impl<'a> Strata<'a> {
         self.depths.iter().zip(&self.boss).enumerate().map(|(row,(level,boss))|context! {
             y=>TOP+BAND*i64::try_from(row).expect("levels fit"),
             ground=>match level {0=>"haven",1=>"field",_ if *boss=>"boss",_=>"labyrinth"},
-            name=>match level {0=>"Safe ground".to_owned(),1=>"Field".to_owned(),_ if *boss=>"Boss room".to_owned(),level=>format!("Labyrinth, level {}",level-1)},
+            // A level below the field is numbered as an outing's depth is told, the boss room's too.
+            name=>match level {0=>"Safe ground".to_owned(),1=>"Field".to_owned(),level if *boss=>format!("Boss room, level {}",level-1),level=>format!("Labyrinth, level {}",level-1)},
         }).collect()
     }
 }

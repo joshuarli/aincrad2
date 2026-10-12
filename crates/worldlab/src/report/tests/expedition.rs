@@ -285,3 +285,16 @@ fn a_fight_two_outings_fought_together_names_both() {
     let name=|id:u32|history::player_name(&saved.world,&saved.content,PlayerId(id)).to_owned();
     assert!(summary.contains(&format!(" in the expeditions {} alone · came home and {} alone · came home in ",name(0),name(1))),"{summary}");
 }
+
+/// The lede says how deep an outing got by the level of its deepest place, and the route
+/// drawing names the band that place stands on by the same number, a boss room too.
+#[test]
+fn the_route_names_a_boss_room_by_the_level_the_lede_gives_it() {
+    let saved=raided();
+    let expedition=&saved.world.expeditions[0];
+    assert_eq!(saved.content.locations[expedition.deepest.index()].kind,a2_content::LocationKind::Boss);
+    let depth=expedition.depth;
+    let sheet=sheet(&context(&saved),Ref::Expedition(expedition.id));
+    assert!(plain(&sheet).contains(&format!(", on level {depth}.")),"{}",plain(&sheet));
+    assert!(sheet.contains(&format!(">Boss room, level {depth}</text>")),"the boss room's band names its level: {sheet}");
+}
