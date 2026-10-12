@@ -6,10 +6,18 @@
 //! codes, backward references, a colour cache and the four inverse transforms), restricted to
 //! what an alpha stream is: an image stream without its header whose green channel is the
 //! alpha.
+//!
+//! Why hand-rolled: the page is built without an image library (no new dependency to vet, and none in the tree reads
+//! WebP), and reading the alpha extent of an icon takes about 2 ms and adds 2.7 KB to a 12 MB page. Anything this
+//! does not read with confidence (a malformed stream, an over-subscribed or incomplete prefix code, a canvas larger
+//! than the codex's full-size square) gives `None`, and the icon is shown whole, as it was before trimming.
 
 /// The box a picture draws in, in pixels of the picture, both ends inclusive.
 #[derive(Debug,Clone,Copy,PartialEq,Eq)]
 pub(super) struct Extent {pub(super) left:u32,pub(super) top:u32,pub(super) right:u32,pub(super) bottom:u32}
+
+/// The largest canvas read: the codex's full-size square. It bounds everything sized from a header.
+const LARGEST_SIDE:u32=512;
 
 /// An alpha value at or under this is the edge of a soft shape and not part of the picture.
 const FAINT:u8=8;
@@ -35,6 +43,7 @@ pub(super) fn extent(webp:&[u8])->Option<(u32,u32,Extent)> {
         at+=8+size+(size&1);
     }
     let ((width,height),body)=(canvas?,alpha?);
+    if width>LARGEST_SIDE||height>LARGEST_SIDE {return None;}
     let plane=plane(body,width,height)?;
     let (mut left,mut top,mut right,mut bottom)=(u32::MAX,u32::MAX,0,0);
     for (index,value) in plane.iter().enumerate() {
@@ -116,6 +125,9 @@ impl Code {
         // A code of one symbol takes no bits.
         if let [only]=used[..] {return Some(Self {counts,symbols:Vec::new(),only:Some(u16::try_from(only).ok()?)});}
         if used.is_empty() {return None;}
+        // Any other code must be complete: its lengths fill the code space exactly, neither over nor under.
+        let filled:u32=lengths.iter().filter(|length|**length!=0).map(|length|1u32<<(15-u32::from(*length))).sum();
+        if filled!=1<<15 {return None;}
         counts[0]=0;
         let mut symbols=Vec::with_capacity(used.len());
         for length in 1..16u8 {
@@ -198,6 +210,8 @@ impl<'a> Lossless<'a> {
             if transforms.len()>4 {return None;}
         }
         let mut pixels=self.entropy_coded(coded_width,height,true)?;
+        // The stream ends where the pixels do: bytes left over are a stream this did not read as it was written.
+        if self.bits.at!=self.bits.data.len() {return None;}
         let mut width_now=coded_width;
         for transform in transforms.iter().rev() {
             match transform {
@@ -269,7 +283,8 @@ impl<'a> Lossless<'a> {
                 let code=self.prefixed(symbol)?;
                 let distance=if code>120 {usize::try_from(code-120).ok()?} else {
                     let (dx,dy)=DISTANCE_MAP[usize::try_from(code-1).ok()?];
-                    usize::try_from(i64::from(dx)+i64::from(dy)*i64::from(width)).ok()?.max(1)
+                    // A reach that falls behind the start is the pixel before.
+                    usize::try_from((i64::from(dx)+i64::from(dy)*i64::from(width)).max(1)).ok()?
                 };
                 if distance>at||at+length>total {return None;}
                 for step in 0..length {
@@ -442,6 +457,60 @@ mod tests {
         assert_eq!(drawn,Extent {left:129,top:82,right:382,bottom:381});
         let (_,_,drawn)=extent(&shipped("castle-rivet.webp")).expect("a readable icon");
         assert_eq!(drawn,Extent {left:142,top:83,right:369,bottom:378});
+    }
+
+    /// Every full-size icon of the codex against the extents `dwebp -pam` gave for it (alpha above 8, both ends
+    /// inclusive), written once into `extents.txt` because the decoder is held to a reference that CI may not have.
+    #[test]
+    fn every_full_size_icon_has_the_extent_a_reference_decoder_gave_it() {
+        let dir=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/icons");
+        let mut checked=0;
+        for line in include_str!("extents.txt").lines() {
+            let mut fields=line.split(' ');
+            let name=fields.next().unwrap();
+            let wanted:Vec<u32>=fields.map(|field|field.parse().unwrap()).collect();
+            let (width,height,drawn)=extent(&std::fs::read(dir.join(name)).expect("a listed icon")).unwrap_or_else(||panic!("{name} is read"));
+            assert_eq!((width,height,[drawn.left,drawn.top,drawn.right,drawn.bottom].to_vec()),(512,512,wanted),"{name}");
+            checked+=1;
+        }
+        let full=std::fs::read_dir(&dir).unwrap().filter(|entry|{
+            let webp=std::fs::read(entry.as_ref().unwrap().path()).unwrap();
+            webp.get(24..30)==Some(&[0xff,0x01,0x00,0xff,0x01,0x00][..])
+        }).count();
+        assert_eq!(checked,full,"the table lists every full-size icon the codex keeps");
+    }
+
+    /// Damaged streams are refused or read within their canvas, and never panic.
+    #[test]
+    fn a_damaged_icon_is_refused_or_read_inside_its_canvas_and_never_panics() {
+        let dir=std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content/icons");
+        let mut state:u64=0x9e37_79b9_7f4a_7c15;
+        let mut next=move||{state^=state<<13;state^=state>>7;state^=state<<17;state};
+        let (mut refused,mut read)=(0,0);
+        // `elf-tempered-rivet` is the one icon whose alpha plane is also spatially filtered; `castle-hound` is not.
+        for name in ["castle-hound.webp","elf-tempered-rivet.webp"] {
+            let original=std::fs::read(dir.join(name)).unwrap();
+            for round in 0..100 {
+                let mut damaged=original.clone();
+                if round%4==0 {
+                    damaged.truncate((next()%original.len() as u64) as usize);
+                } else {
+                    // Flip bits inside the alpha chunk, which begins after the 30-byte header and its chunk head.
+                    for _ in 0..1+next()%3 {
+                        let at=30+(next()%(original.len() as u64-30)) as usize;
+                        damaged[at]^=1<<(next()%8);
+                    }
+                }
+                match extent(&damaged) {
+                    None=>refused+=1,
+                    Some((width,height,drawn))=>{
+                        read+=1;
+                        assert!(width<=512&&height<=512&&drawn.left<=drawn.right&&drawn.top<=drawn.bottom&&drawn.right<width&&drawn.bottom<height,"{drawn:?}");
+                    },
+                }
+            }
+        }
+        assert!(refused>0,"some damage is refused ({read} read)");
     }
 
     #[test]
