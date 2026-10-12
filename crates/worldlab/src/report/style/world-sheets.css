@@ -67,8 +67,7 @@
 a.more > .ic { display: none; }
 
 /* The fields a guide ranks players by are a row of choices, one pressed: not a menu. */
-.directory-controls .directory-sort { display: flex; flex-wrap: wrap; gap: var(--s1); width: auto; padding: 0; border: 0; border-radius: 0; background: none; cursor: default; }
-.directory-controls .directory-sort:hover { border-color: transparent; }
+.directory-controls .directory-sort { display: flex; flex-wrap: wrap; gap: var(--s1); }
 .directory-field { padding: var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--surface); color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); cursor: pointer; }
 .directory-field[aria-pressed="true"] { background: var(--sunken); color: var(--ink); font-weight: 600; }
 
