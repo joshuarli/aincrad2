@@ -826,7 +826,7 @@ template "sheet-row-of-its-guard" { text "; {adds} of its guard {arrive}" }
 template "sheet-row-of-its-guard-for-every" { text "; {adds} of its guard {arrive} for every {adds_per} who came against it" }
 template "sheet-row-ol-class-phases-ol" { text "<ol class=\"phases\">{String}</ol>{p}" }
 template "sheet-row-ol-class-attempts-ol" { text "<ol class=\"attempts\">{String}</ol>" }
-template "sheet-row-died-day" { text "Died day {day}" }
+template "sheet-row-died-day" { text "fell day {day}" }
 template "sheet-row-of-the-usual-for-its" { text "{potency}% of the usual for its kind" }
 template "sheet-row-effect-for-each-grade-above" { text "±{per_grade}% effect for each grade above or below plain" }
 template "sheet-row-per-pack-place" { text "{remedy} per pack place{to_owned}" }

@@ -2511,6 +2511,44 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
 }
 
 #[test]
+fn a_persons_tooltip_never_says_alive_or_dead_and_gives_the_day_the_fallen_fell() {
+    let mut saved=fixture();
+    let (living,fallen)=(PlayerId(0),PlayerId(1));
+    let minute=10*1440;
+    let death=event(&mut saved,"death",vec![fallen],minute);
+    saved.world.players[fallen.index()].life=a2_sim::state::Life::Dead {at:SimTime(minute),event:death};
+    saved.world.time=SimTime(40*1440);
+    let ctx=context(&saved);
+    ctx.mention(Ref::Player(living));ctx.mention(Ref::Player(fallen));
+    let library=ctx.library();
+    let (alive_tip,fell_tip)=(tip_of(&library,&Ref::Player(living).key()),tip_of(&library,&Ref::Player(fallen).key()));
+    let level=saved.world.players[living.index()].body.level;
+    assert!(alive_tip.contains(&format!(" · level {level} · ")),"the living are told by how far they came: {alive_tip}");
+    assert!(fell_tip.contains(" · fell day 10 · "),"the fallen by the day they fell: {fell_tip}");
+    for tip in [alive_tip,fell_tip] {
+        let lower=tip.to_lowercase();
+        assert!(tip.starts_with('#')&&!lower.contains("alive")&&!lower.contains("dead")&&!lower.contains("died"),"the name says who has fallen, not the tooltip: {tip}");
+    }
+}
+
+#[test]
+fn a_link_to_a_person_who_fell_carries_the_mark_of_every_kind_of_link() {
+    let mut saved=fixture();
+    let (living,fallen)=(PlayerId(0),PlayerId(1));
+    let death=event(&mut saved,"death",vec![fallen],10*1440);
+    saved.world.players[fallen.index()].life=a2_sim::state::Life::Dead {at:SimTime(10*1440),event:death};
+    saved.world.time=SimTime(40*1440);
+    let ctx=context(&saved);
+    let skill=a2_base::ids::SkillId(0);
+    let links=|who:PlayerId|[ctx.mention(Ref::Player(who)),ctx.mention(Ref::Death(who)),ctx.mention(Ref::Craft(who,skill)),ctx.mention(Ref::Bands(who))];
+    for link in links(fallen) {assert!(link.contains(" data-gone=\"true\""),"a link to someone who fell is marked whatever it opens: {link}");}
+    for link in links(living) {assert!(!link.contains("data-gone"),"{link}");}
+    // The mark is the only thing that says it: the tier and kind are what every name carries.
+    let player=ctx.mention(Ref::Player(fallen));
+    assert!(player.contains(" data-kind=\"player\"")&&player.contains(" data-tier=\""),"{player}");
+}
+
+#[test]
 fn karma_is_a_needle_on_a_centered_scale_and_health_shifts_state_as_it_falls() {
     let mut saved=fixture();let id=PlayerId(0);
     let needle=|figure:&str|figure.split("--at:").nth(1).expect("a scale has a needle").split(';').next().unwrap().parse::<f64>().unwrap();
