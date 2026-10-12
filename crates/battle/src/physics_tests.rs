@@ -846,3 +846,13 @@ fn a_ground_state_on_an_uncovered_band_takes_a_free_zone_identity_when_the_next_
     let ids:Vec<_>=battle.state().zones.iter().map(|zone|zone.def.id).collect();
     assert_eq!(ids,[ZoneId(255),ZoneId(0)]);
 }
+
+// `Battle::new` trusts its setup: where `try_new` returns the refusal, `new` stops at an
+// assertion. Every world fight is built with `new`, from setups the bridge writes.
+#[test]
+fn new_stops_at_an_assertion_on_a_setup_try_new_refuses() {
+    let pack=pack();let mut setup=setup();setup.combatants[1].id=ActorId(0);
+    assert!(Battle::try_new(&pack,&setup,crate::Recorder::Log).is_err());
+    let built=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||{Battle::new(&pack,&setup,crate::Recorder::Log);}));
+    assert!(built.is_err());
+}
