@@ -50,7 +50,11 @@ cut, merged, restored, and which colors carry which meaning). Everything below r
    the report's own rules (no disclosure widgets except a fight move's calculation; desktop only;
    no external assets), render with `worldlab history RUN --assets crates/worldlab/src/report
    --telling content` (no rebuild; `vis page` does this), and judge with `vis gates --spec` (height,
-   numbers and names, pixel budget per surface; `vis ratchet` lowers a budget that improved),
+   label parity: the mock's section headings, fact labels, tags and non-entity links must be present
+   in the same kinds of element of the real surface, 85% or more; numbers and names, which are
+   waived while the mocks are drawn from another world (`mocks_world` in spec.json); and the pixel
+   budget per surface; `vis ratchet` lowers a budget that improved; `label_words_waived` and
+   `waivers` excuse a word or a gate with a written reason),
    `vis gates --conformance` and `vis gates --contract`. Then look at the capture beside the mock.
 
 ## What the owner has settled (keep unless they change it)
