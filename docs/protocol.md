@@ -69,7 +69,10 @@ Rules that bind every consumer:
   `day` of one of the person's own incidents that it rests on, newest first. They are the
   person's own reading and nobody else's is shown. A reason may name one:
   `{"ref":{"impression":{"impression":0,"about":4}},"weight":-300}` is a term that weighed, not
-  a cause. `tests/conformance/impressions.json` is the wire fixture. `here` is local
+  a cause. `tests/conformance/impressions.json` is the wire fixture. A proposer's expectation of
+  the one they asked is a reason term too, `{"ref":{"expected-answer":{"of":4,"class":"practical"}},"weight":-34}`:
+  `weight` is how far it moved the choice of whom to ask, and the expectation itself, per mille, is
+  `commitment-proposed`'s `expected-answer` field in the chronicle, absent when the proposer had none. `here` is local
   perception. Beliefs and relationships are bounded. There is no way to ask for truth:
   an external player learns what any player does, by being there, by being told, by
   reading. The chronicle is not pushed; the text client's `journal` reads it on request.

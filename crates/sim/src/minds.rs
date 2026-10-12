@@ -255,13 +255,6 @@ mod tests {
         assert_eq!(world.expected_answer(asker,asked,&meet),Some(i32::try_from(500*u32::from(tuning_prior)/(1+u32::from(tuning_prior))).unwrap()));
     }
 
-    fn course(world:&World)->impl PartialEq+std::fmt::Debug {
-        let events:Vec<_>=world.chronicle.iter().map(|event|(event.time,event.kind,event.actors.clone(),event.location,event.item,event.commitment,event.fact,event.value,event.second,event.reasons.clone())).collect();
-        let people:Vec<_>=world.players.iter().map(|person|(person.body.location,person.body.level,person.wallet,person.is_alive(),person.activity.as_ref().map(|activity|(activity.action.clone(),activity.ends)),
-            person.beliefs.clone(),person.incidents.clone(),person.impressions.clone(),
-            person.relations.iter().map(|tie|(tie.to,tie.trust,tie.affinity,tie.familiarity,tie.respect,tie.friend,tie.reliability)).collect::<Vec<_>>())).collect();
-        (world.time,events,people)
-    }
     /// A small world a few days in, in which people have talked and made promises.
     fn lived_in(content:&a2_content::Content,days:u32)->World {
         let mut world=world_of(content);let town=world.players[0].body.location;

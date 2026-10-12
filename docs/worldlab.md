@@ -121,7 +121,14 @@ group-adjusted danger and activity diversity; thresholds are report policy and c
 rule. `requested_runs_complete` describes valid run coverage and `trace_evidence_complete` requires
 captured evidence without mechanical failures; neither is balance acceptance, and a candidate is
 not proof of an exploit. It also reports per seed the share of events with a recorded cause and a
-second link (by kind) and the crowding of the warmth, trust and respect words.
+second link (by kind) and the crowding of the warmth, trust and respect words. Per seed, `forecast` has
+one row per class of proposal and per band of two hundred per mille of what the proposer expected of the one they
+asked (`none` where they expected nothing; the last band takes 1000): `proposals`, `accepted`, `refused` and
+`unanswered`, in integers, read from the `commitment-proposed` events and the promises. Only proposals put to
+someone are counted (dues and tabs that run up unasked are not), those still waiting are in `proposals` only,
+and rows with none are left out. A batch reads the same figures from `forecast.<class>.<band>.proposals` and
+`.accepted` (`<band>` is `none`, `0-199`, `200-399`, `400-599`, `600-799` or `800-1000`), zero where nothing was
+proposed.
 
 **`worldlab matrix PLAN.json`** runs one baseline per seed plus named candidates ([example](../experiments/tuning-campaign.json);
 the judging procedure is [TUNING.md §5](TUNING.md#5-run-experiments)). The strict manifest accepts `output`, `content`,
@@ -599,7 +606,7 @@ run cannot measure (no clear, no raids) is listed under `unavailable`, never giv
 | Society | `career.<name>`, `career_changes_per_player_permille`, `town_stayers`, `friendships`, `story.<storylet>` (non-repeat matches), `groups.*`, `relationships.*`, `renown.*`, `cast.*` |
 | Economy | `wealth_gini_permille`, `upgrades_by_players/npcs`, `raider_weapon_plus_p50`, `commitments.pay.*`, `material_price_spread.<item>`, `ledger.*`, `water.*`, `game.*` |
 | Knowledge | `hidden_knowledge_ever_share.<place>.d<day>`, `propagation_hops_p50`, `misinformation_*`, `events.lie` |
-| Commitments | `commitments.<kind>.<state>`, `obligations.*`, `raid_attendance_rate_permille` |
+| Commitments | `commitments.<kind>.<state>`, `obligations.*`, `raid_attendance_rate_permille`, `forecast.<class>.<band>.proposals` and `.accepted` (proposals put to someone, by class and by band of the proposer's expected answer, `none` where they had none) |
 | Cognition | `voluntary_switches_per_player_day_milli`, `completed_intention_duration_*`, `career_aligned_waking_share_permille`, `method_5gram_diversity_permille` (targets: [agents.md §13](agents.md#13-anti-flatness-metrics)) |
 | Evaluated gates | `funnel.<stage>.attempts/.passed/.rate_permille/.refused.<reason>`, per boss `funnel.boss<ID>.<stage>.*`, `funnel.boss_count`, `instrumentation.state_bytes` |
 | Cost (batch only where noted) | `elapsed_micros`, `decisions_per_second`, `ns_per_decision`, `day100_ns_per_decision`, `story.recognition_micros`, `peak_allocation_bound_bytes` (batch), `beliefs_p50/p99`, `edges_p50/p99`, `chronicle_bytes_per_player_day` (raw), `chronicle_storage_bytes_per_player_day` (encoded), `snapshot_bytes` |
