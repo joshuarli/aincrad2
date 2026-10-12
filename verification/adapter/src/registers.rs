@@ -178,7 +178,14 @@ pub struct ExtractionFile {
 
 pub fn load_extraction(path: &Path) -> Result<ExtractionFile, String> {
     let f: ExtractionFile = read(path)?;
-    unique("production field", f.entries.iter().map(|e| e.production.as_str()))
+    // The same type name can exist in two crates: a field is identified by its name and
+    // the file that defines it.
+    let keys: Vec<String> = f
+        .entries
+        .iter()
+        .map(|e| format!("{}@{}", e.production, e.path.split(':').next().unwrap_or("")))
+        .collect();
+    unique("production field", keys.iter().map(String::as_str))
         .map_err(|e| format!("{}: {e}", path.display()))?;
     for e in &f.entries {
         if e.status == ExtractionStatus::Modeled && e.spec.is_none() {
