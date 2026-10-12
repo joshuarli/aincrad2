@@ -996,7 +996,7 @@ fn store_floors(root:&Path,world:&World)->Result<Vec<storage::FloorMeta>> {
         // Until the run moves past that minute or ends in it, an external player may still act in it.
         if world.time==clear.time&&world.ended.is_none() {break;}
         let path=storage::floor_path(root,clear.floor);
-        let restore=|path:&Path|->Result<World> {storage::restore_snapshot(content,&world.battle,path,&world.chronicle).map(|restored|restored.told_in(world.telling.clone()))};
+        let restore=|path:&Path|->Result<World> {storage::restore_snapshot(content,&world.battle,path,&world.chronicle,&world.propagation).map(|restored|restored.told_in(world.telling.clone()))};
         if path.exists() {listed.push(storage::floor_meta(&clear,&restore(&path)?));continue;}
         let mut at=restore(&storage::preceding_day_path(root,clear.time)?)?;
         if at.time>clear.time {return Err(format!("no stored state precedes the fall of floor {}'s boss at minute {}",clear.floor,clear.time.0).into());}
@@ -1013,7 +1013,6 @@ fn save_final(root:&Path,content:&Content,story:&a2_story::StoryPack,recognised:
     let meta=RunMeta {format:storage::RUN_FORMAT,seed:world.seed,content_fingerprint:a2_sim::world::hex(&content.fingerprint()),battle_fingerprint:a2_sim::world::hex(&world.battle_fp),code:storage::code_identity()?,players:world.players.len() as u32,day_cap,profile:profile.map(str::to_owned),
         end_reason:world.ended.as_ref().map_or_else(||if world.pending_decision().is_some(){"external-pending".into()}else{"running".into()},|reason|format!("{reason:?}")),final_hash:a2_sim::world::hex(&world.hash()),elapsed_micros:elapsed,floors:store_floors(root,world)?};
     storage::write_binary(&root.join("fights.bin"),&world.fights)?;
-    storage::write_binary(&root.join("propagation.bin"),&world.propagation)?;
     storage::write_binary(&root.join("story-log.bin"),&recognised.matches)?;
 
     fs::write(root.join("observations.json"),serde_json::to_vec_pretty(&recognised.matches.iter().map(|matched|told_match(story,matched)).collect::<Vec<_>>())?)?;
@@ -1888,7 +1887,7 @@ mod tests {
         assert_eq!(replay(&saved,Some(SimTime(9*1440)),saved.world.time).unwrap().hash(),measured.world.hash());
         require_reproduction(&saved,SimTime(9*1440),SimTime(10*1440)).unwrap();
         let mut wrong=saved.world.chronicle.clone();wrong[0].value+=1;
-        assert!(storage::restore_snapshot(&saved.content,&saved.battle,&root.join("snapshots/d007.bin"),&wrong).unwrap_err().to_string().contains("complete world hash"));
+        assert!(storage::restore_snapshot(&saved.content,&saved.battle,&root.join("snapshots/d007.bin"),&wrong,&saved.world.propagation).unwrap_err().to_string().contains("chronicle prefix differs from the stored history"));
         let hash=measured.world.hash();assert!(storage::write_checkpoint(&root.join("missing/day.bin"),&mut measured.world).is_err());assert_eq!(measured.world.hash(),hash,"an IO failure restores the borrowed chronicle");
         fs::remove_dir_all(root).unwrap();
     }
@@ -1906,7 +1905,7 @@ mod tests {
         test_support::create(&interactive,&content,&rules.pack,&rules.text,&story_pack(&content),&a2_content::codex::CodexPack {world_fingerprint:content.fingerprint(),lore:Default::default()},&world).unwrap();let mut weekly=weekly::Writer::resume(&interactive,&world).unwrap();let mut peak=state_bytes(&world);
         advance_play(&mut world,SimTime(15*1440),Some(&interactive),Some(&mut weekly),&mut peak).unwrap();save_final(&interactive,&content,&story_pack(&content),&recognise(&story_pack(&content),&world).unwrap().0,None,15,0,peak,&mut weekly,&mut world).unwrap();
         assert_eq!(weekly::read(&interactive,&storage::load(&interactive).unwrap().world).unwrap().samples.iter().map(|sample|sample.time.0).collect::<Vec<_>>(),[0,7*1440,14*1440,15*1440]);
-        let day=storage::restore_snapshot(&content,&rules.pack,&interactive.join("snapshots/d007.bin"),&world.chronicle).unwrap();assert_eq!(day.time,SimTime(7*1440));
+        let day=storage::restore_snapshot(&content,&rules.pack,&interactive.join("snapshots/d007.bin"),&world.chronicle,&world.propagation).unwrap();assert_eq!(day.time,SimTime(7*1440));
         fs::remove_dir_all(interactive).unwrap();
     }
     #[test]
@@ -1976,7 +1975,7 @@ mod tests {
         assert_eq!((floor.floor,floor.time,saved.meta.floors[0].minute,saved.meta.floors[0].day),(1,SimTime(500),500,SimTime(500).day()));
         assert_eq!(saved.meta.floors[0].hash,a2_sim::world::hex(&floor.world.hash()));
         // Neither the end of that day nor the end of the run: the world of that minute.
-        let day_end=storage::restore_snapshot(&saved.content,&saved.battle,&root.join("snapshots/d001.bin"),&saved.world.chronicle).unwrap();
+        let day_end=storage::restore_snapshot(&saved.content,&saved.battle,&root.join("snapshots/d001.bin"),&saved.world.chronicle,&saved.world.propagation).unwrap();
         assert_eq!(day_end.time,SimTime(1440));
         assert!(floor.world.chronicle.len()<day_end.chronicle.len()&&day_end.chronicle.len()<saved.world.chronicle.len());
         assert_ne!(floor.world.hash(),saved.world.hash());

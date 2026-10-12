@@ -512,7 +512,7 @@ whole gate, including `battlelab check --docs` (every crate named in the layout 
 | Tier | Content | When | Who reads it |
 |---|---|---|---|
 | 0 | `meta.json` (seed, content and battle fingerprints, executable digest, players, day cap, profile, floors completed, end reason, final hash), the immutable release, and the input log | always | replay and analysis |
-| 1 | initial snapshot: full `World`; daily, final and floor checkpoints: live state plus a shared chronicle prefix and complete world hash | initial state, elapsed-day boundaries, floor completions and the end | replay, worldlab |
+| 1 | initial snapshot: full `World`; daily, final and floor checkpoints: the world without its chronicle and propagation records, the length and digest of each history's prefix, and a body digest | initial state, elapsed-day boundaries, floor completions and the end | replay, worldlab |
 | 1 | weekly aggregate state, prices and classified flow differences | initial state, elapsed-week boundaries and one replaceable final checkpoint | worldlab inspection |
 | 2 | chronicle: significant events with reason codes; fight records; propagation records; derived typed story matches (never read by the simulation) | always, bounded | biographies, worldlab |
 | 3 | decision traces with full consideration breakdowns | on demand, by replaying between two snapshots with a trace player set; `history` replays the ones its page links to and `keep-decisions` stores them | worldlab only |
@@ -533,11 +533,27 @@ runs/<name>/
   decisions-replayed.bin  economy-days.bin   derived by a history render and bound to its executable; safe to delete
 ```
 
-Daily, final and floor checkpoints store a chronicle prefix length and the complete
-world's hash. Restoring adds that prefix from the shared `chronicle.bin`, checks the hash
-and validates the reconstructed world (`World::restore_decoded`: native functions, pack
+The chronicle and the propagation records are append-only and are the bulk of a long
+run's state, so they are stored once, in `chronicle.bin` and `propagation.bin`, and no
+checkpoint holds them. A daily, final or floor checkpoint (`A2C2`) is a head (the world's
+`SAVE_FORMAT`; for each history, its length at that moment and the BLAKE3 digest of its
+items' postcard encodings, one after another; the BLAKE3 digest of the body) followed by
+the body, the postcard `World` with both histories empty. Its size follows the live
+state, not the run's past: at 200 people over 60 days the 64 checkpoints take 295 MB
+where whole worlds took 1.7 GB. What still grows in them is live state that changes in
+place: the commitments and messages (`standing`, 3.8 MB on day 60) and the people
+(3.7 MB). The run's writer feeds each history's digest only what
+was appended since its previous checkpoint and hashes only the body, so writing one costs
+the day's growth plus the live state; nothing hashes the complete world while the run
+goes on. Restoring checks the body digest, takes each prefix from the stored history
+(the run's, or a live world's that went on from the checkpoint), refuses it unless its
+digest matches, so an altered or wrong history cannot become a replay boundary, and
+validates the reconstructed world (`World::restore_decoded`: native functions, pack
 fingerprints, runtime link rebinding and every invariant, without an extra serialization
-round trip). `chronicle.bin` stores the history through the lossless `A2CH` codec: a
+round trip). The final world restored from its checkpoint and both histories must have
+`meta.json`'s final hash, and each floor's world the hash its entry lists; those and the
+weekly completion are the complete-world hashes a saved run keeps. The initial snapshot
+`d000.bin` stays a complete `World`. `chronicle.bin` stores the history through the lossless `A2CH` codec: a
 version and content fingerprint, first-appearance dictionaries, and reversible integer
 distances for times and causal references. Dictionaries live outside `World`; canonical
 serialization and hashing are unchanged, and only the initial snapshot keeps the raw

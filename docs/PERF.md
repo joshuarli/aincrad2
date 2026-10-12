@@ -86,14 +86,16 @@ overall but allocate heavily per call.
 
 What to scale, in order of evidence:
 
-1. **Daily snapshots are quadratic on disk.** Each `snapshots/dNNN.bin` holds the whole world
-   with its chronicle prefix: 1.3 MB on day 1, 8 MB on day 10, 27 MB on day 30, 55 MB on day 59.
-   The 64 files total 1.7 GB for 60 days, and the run directory is 1.8 GB. Growth is about
-   0.9 MB per day per snapshot, so 180 days is roughly nine times that, and 1,000 people more.
-   Serializing them (postcard of chronicle events, propagation records and fact keys) and
-   hashing them (blake3) are all among the top self-time functions, so the same cost shows up
-   as wall time. Store the chronicle once and have checkpoints reference a length, as the
-   report notes below already propose, or checkpoint less often.
+1. **Daily snapshots were quadratic on disk.** Each `snapshots/dNNN.bin` held the whole world
+   with its propagation records, and was hashed whole: 1.3 MB on day 1, 27 MB on day 30, 55 MB
+   on day 59, 1.7 GB for the 64 files. Checkpoints now leave the chronicle and the propagation
+   records to `chronicle.bin` and `propagation.bin` and carry each prefix's length and digest
+   ([architecture.md](architecture.md) §10): 0.96 MB on day 1, 4.9 MB on day 30, 7.9 MB on day
+   59, 295 MB in all, and nothing hashes the complete world while the run goes on. In the
+   whole-process sample, `World::hash` fell from 15.8 k to 3.9 k samples and BLAKE3 from 7.6 k
+   to 2.3 k; the economy's 60 day reads (`saved_day`) from 20.2 k to 7.8 k, since a loaded run
+   digests each part of its histories once. The commitments and messages and the people still
+   grow in every checkpoint, about 0.12 MB a day here.
 2. **`other` is 35% of the simulation.** The scheduler, applying turns and per-day
    `validate_invariants` (saved runs validate each day) live here and are not split further.
    Add phase scopes for turn application and the daily validation before optimizing it.

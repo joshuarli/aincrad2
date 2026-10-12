@@ -227,7 +227,7 @@ replay and refuse a window the executable cannot reproduce to the stored hash.
 
 ### A run directory
 
-`meta.json` holds `format` (`RUN_FORMAT`, **27**; unknown fields are refused), seed, content and
+`meta.json` holds `format` (`RUN_FORMAT`, **28**; unknown fields are refused), seed, content and
 battle fingerprints, code identity, players, day cap, end reason, final hash, elapsed time, optional
 profile, the `release` binding and `floors`: each floor completed, in the order they fell, with
 number, boss, the minute and day the boss fell and the hash of the world stored for that minute.
@@ -246,9 +246,12 @@ number, boss, the minute and day the boss fell and the hash of the world stored 
   `runs/programs/<code digest>`.
 
 Packs and snapshots are postcard behind a format header; `inputs.log` is length-prefixed postcard
-frames. Daily, final and floor checkpoints use an `A2CP` envelope with the chronicle prefix length
-and complete-world hash; loading combines their state with that prefix of the shared
-`chronicle.bin` (the lossless `A2CH` dictionary encoding), then validates hash and invariants. A
+frames. Daily, final and floor checkpoints use an `A2C2` envelope: the world without its chronicle
+and propagation records, with each history's prefix length and digest and a digest of the body;
+loading combines their state with those prefixes of the shared `chronicle.bin` (the lossless `A2CH`
+dictionary encoding) and `propagation.bin`, refusing a prefix whose digest differs, then validates
+the invariants ([architecture.md](architecture.md) §10). A checkpoint in the retired `A2CP` layout is
+refused by name. A
 floor is completed when the pack's boss for it is recorded cleared; its snapshot is the world at the
 end of the minute the boss fell, written when the run is saved by replaying from the last retained
 boundary before that minute with the logged turns (a run saved inside that minute lists the floor at
@@ -256,7 +259,7 @@ its next save).
 
 **What loads.** Formats are listed in [STRUCTURE.md §4](STRUCTURE.md#4-the-contracts) (currently
 `SAVE_FORMAT` 69, `PACK_FORMAT` 72, `STORY_FORMAT` 9, `TELLING_FORMAT` 5, `NARRATION_FORMAT` 16). A
-directory with another `RUN_FORMAT` is refused: `run format N, expected 27; use the preserved
+directory with another `RUN_FORMAT` is refused: `run format N, expected 28; use the preserved
 executable that recorded this run`. The release manifest records each pack's format, and a pack whose
 recorded format differs from the executable's is refused before any pack is decoded, naming the file
 and both numbers (a run saved under telling format 4 fails with `telling.pack format 4, expected 5`).
