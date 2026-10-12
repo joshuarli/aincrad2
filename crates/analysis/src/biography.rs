@@ -63,9 +63,11 @@ impl BiographyIndex {
     /// The lives as the chronicle alone tells them, with no recognised shape and no kept fight.
     pub fn new(world:&World,content:&Content,scores:&[i64])->Self {Self::with(world,content,scores,&[],&[])}
     /// As `new`, with what the story program recognised and what kept fights were read as offered as lines too.
-    pub fn with(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted])->Self {Self::build(world,content,scores,stories,promoted,weigh::LIFE_FLOOR)}
+    pub fn with(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted])->Self {Self::with_shape(world,content,scores,stories,promoted,std::sync::Arc::new(history::CauseShape::of(world)))}
+    /// As `with`, from the shape of the world's cause relation where it has already been read from that same world.
+    pub fn with_shape(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],shape:std::sync::Arc<history::CauseShape>)->Self {Self::build(world,content,scores,stories,promoted,weigh::LIFE_FLOOR,shape)}
     /// As `with`, choosing the highlights that score at least `floor`.
-    fn build(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],floor:i32)->Self {
+    fn build(world:&World,content:&Content,scores:&[i64],stories:&[StoryLine],promoted:&[crate::fights::Promoted],floor:i32,shape:std::sync::Arc<history::CauseShape>)->Self {
         assert_eq!(scores.len(),world.chronicle.len(),"one significance score per chronicle event");
         let mut events=vec![Vec::new();world.players.len()];
         let mut by_id=Vec::with_capacity(world.chronicle.len());
@@ -78,7 +80,7 @@ impl BiographyIndex {
         assert!(by_id.windows(2).all(|pair|pair[0].0!=pair[1].0),"chronicle event IDs are unique");
         let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let ledgers=work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(content,PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect());
-        let context=Context {world,content,templates,events:&events,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories,promoted,causes:history::Causes::new(world),clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor};
+        let context=Context {world,content,templates,events:&events,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories,promoted,causes:history::Causes::over(world,shape),clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor};
         let lives:Vec<Vec<Candidate>>=events.iter().enumerate().map(|(index,events)|context.candidates(PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect();
         let repeats=Repeats::of(&lives);
         let mut used=BTreeMap::<String,i64>::new();
@@ -1050,7 +1052,7 @@ impl Context<'_> {
 impl BiographyIndex {
     /// As `new`, choosing every highlight that scores at least `floor`, so that a test about who a line is told to
     /// need not make the line score as a notable one.
-    fn at_floor(world:&World,content:&Content,scores:&[i64],floor:i32)->Self {Self::build(world,content,scores,&[],&[],floor)}
+    fn at_floor(world:&World,content:&Content,scores:&[i64],floor:i32)->Self {Self::build(world,content,scores,&[],&[],floor,std::sync::Arc::new(history::CauseShape::of(world)))}
     /// Everything that could be told of one life, before any of it is chosen: each line of the life, several of a kind said as one.
     fn candidates_of(world:&World,content:&Content,scores:&[i64],player:PlayerId)->Vec<BiographyLine> {
         let mut events=vec![Vec::new();world.players.len()];
@@ -1060,7 +1062,7 @@ impl BiographyIndex {
         }
         let templates:HashMap<_,_>=world.telling.words.templates.iter().map(|template|(template.name.as_str(),template)).collect();
         let ledgers=work::Ledgers::new(events.iter().enumerate().map(|(index,events)|work::Ledger::of(content,PlayerId(u32::try_from(index).expect("player ID fits")),events)).collect());
-        let context=Context {world,content,templates,events:&events,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes:history::Causes::new(world),clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor:i32::MIN};
+        let context=Context {world,content,templates,events:&events,own:events.iter().map(|events|highlights::OwnEvents::new(events.iter().map(|(event,_)|*event))).collect(),stories:&[],promoted:&[],causes:history::Causes::over(world,shape),clears:crate::floors::clears(world,content),ledgers,outings:crate::outings::Outings::new(world,content),couples:couple::Couples::new(world,content),floor:i32::MIN};
         context.merged(context.candidates(player,&events[player.index()])).into_iter().map(|candidate|candidate.line.line).collect()
     }
 }

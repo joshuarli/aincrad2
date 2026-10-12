@@ -12,7 +12,7 @@ use super::deaths::{self,DeathCard};
 use super::{btok,ltok,ptok};
 
 pub(in crate::report) struct Told {
-    pub(in crate::report) reckoning:Reckoning,
+    pub(in crate::report) reckoning:std::sync::Arc<Reckoning>,
     pub(in crate::report) rules:Rules,
     pub(in crate::report) episodes:Episodes,
     /// Every death of the run, in the order they came.
@@ -34,7 +34,7 @@ pub(in crate::report) struct Hit {pub(in crate::report) evidence:Vec<a2_base::id
 impl Told {
     pub(in crate::report) fn new(saved:&SavedRun)->Self {
         let (world,content)=(&saved.world,&saved.content);
-        let reckoning=Reckoning::new(world,content);
+        let reckoning=std::sync::Arc::new(Reckoning::new(world,content));
         let matches:Vec<a2_story::StoryMatch>=saved.recognised.matches.iter().filter(|matched|!matched.repeat).cloned().collect();
         let hits:Vec<StoryHit>=matches.iter().map(|matched|StoryHit {evidence:&matched.evidence}).collect();
         let teller=a2_analysis::stories::Teller {program:&saved.story_program,world,content};

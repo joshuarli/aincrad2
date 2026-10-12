@@ -136,6 +136,8 @@ struct CauseTables {
 #[derive(Clone)]
 pub struct CauseIndexParts {shape:Arc<CauseShape>,tables:Arc<CauseTables>}
 impl CauseIndexParts {
+    /// The shape of the world's cause relation these parts were read with.
+    pub fn shape(&self)->Arc<CauseShape> {self.shape.clone()}
     pub fn of(world:&World)->Self {
         let causes=Causes::new(world);
         let mut effects=Vec::new();
