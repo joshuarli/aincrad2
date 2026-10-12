@@ -103,7 +103,7 @@ CONTRACT_TESTS = [
     "history_is_offline_escaped_repeatable_and_honest_about_stalling",
     "the_page_has_no_narrow_layout_and_no_viewport_notice",
     "no_inspector_pane_remains_and_sheets_open_as_stacked_dialogs_that_escape_dismisses_one_at_a_time",
-    "the_design_system_adapts_to_color_scheme_motion_and_print",
+    "the_design_system_is_light_only_and_adapts_to_motion_and_print",
 ]
 # no_dropdowns names a module of four tests; every other name is one test.
 CONTRACT_EXPECTED = 4 + len(CONTRACT_TESTS) - 1
