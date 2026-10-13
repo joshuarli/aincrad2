@@ -3,3 +3,4 @@ paths crates/base
 # The unsigned ceiling is computed as (a + b - 1) / b, which overflows u64 for large a.
 detector result-mismatch
 cases fnd-00523 fnd-00529 fnd-00535 fnd-00541 fnd-00544 fnd-00545 fnd-00546 fnd-00547 fnd-00549 fnd-00550 fnd-00551 fnd-00552 fnd-00553
+cases-file verification/corpus/foundation/requests.jsonl
