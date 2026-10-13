@@ -1,7 +1,7 @@
 /* views/stubs.js: the screens a later lane owns, standing in so every nav item and link goes somewhere and says so.
 
-   To build one: in your own file under views/ assign  G.views.<id> = (s, route) => ({ main, right })  (see router.js for the
-   contract). Load it after this file in index.html; your view replaces the stub and the nav stops marking the item unbuilt.
+   To build one: in your own file under views/ assign  G.views.<id> = (s, route) => ({ title, kind, heading, plate, left, main })  (see router.js and
+   README.md, 'Folio', for the contract). Load it after this file in index.html; your view replaces the stub and the nav stops marking the item unbuilt.
    The static mock each stub names is the visual reference: its notes say what the screen decides and the protocol it maps to.
    Screens that need a rule the core loop does not have add an act with G.defineAct (state.js) and the captured data they need
    with scripts/visual/game_capture.py (data.js is generated; never edit it by hand). */
@@ -27,11 +27,11 @@
     };
     G.stubs = {};
     for (const [id, [title, mock, decides]] of Object.entries(SPEC)) {
-        const view = (s) => ({ title, main: ui.stub(id, title, decides, mock), right: html`<section class="section"><h2>Not built yet</h2><p class="detail">${title} is owned by a later lane. The nav keeps its place; the core loop (the place, travel, hunt, fight, result, rest, journal) is whole around it.</p></section>` });
+        const view = (s) => ({ title, main: ui.stub(id, title, decides, mock) });
         G.stubs[id] = { title, mock, decides, view };
         G.views[id] = view;
     }
-    // The end of a life. A lane draws 12-death.html and 13-run-end.html; until then it tells the facts and offers a new life.
+    // The end of a life. A lane draws the death and the run's end; until then it tells the facts and offers a new life, in a shut book.
     const death = (s) => {
         const d = s.dead || {};
         return {

@@ -8,7 +8,13 @@
    PRIMITIVES (an instrument: real art and numbers first, small labels, hairline tables; every class is styled in app.css; all return safe HTML)
      ui.dayArc(t, {size, key, windows, until, clock})   .dayarc  the half-circle day: sun by day, moon by night, sky tinted from the tokens, windows on the arc, a sweep to `until`.
      ui.weather(word)                            .wx     the realm's weather word as a glyph (clear overcast rain fog wind snow).   ui.counted(key, n, {suffix, tone})  a figure that counts.
-     ui.banner(placeId, inner)                   .banner  the place band: data-banner="<id>" data-tone, art through --banner-image.   ui.settle() runs after every draw.
+     ui.banner(placeId, inner)                   .banner  the place band of a place's sheet: data-banner="<id>" data-tone, art through --banner-image.   ui.settle() runs after every draw.
+     THE FOLIO'S PARTS (app-folio.css; the contract is at the top of router.js and in README.md, 'Folio'):
+     ui.plate({place | scene, title, caption, ph, phc, top, art, legend})   .plate  the picture of the moment (left leaf): painted scene, art slot, legend.   ui.scene(kind, {key})  a scene alone.
+     ui.story(sentence, {sm})                    .lede + .initial  the story line with its illuminated initial.   ui.sect(title, body, {aside})  a titled run (.sect > .lh).
+     ui.line(icon, text, chips, {sub, first, big, thumb, hash | act+args | set | ref, ...})   .go  the illustrated line: round icon plate or thumbnail, the line, its chips.
+     ui.fork({say, sub, answers})                .letter  the one decision, with its wax seal.   ui.pill(text, tone)  a chip.
+     ui.gauges([{label, value, max, kind, gain, prev, purse}], {title})   .foot > .gz  the gauges of a leaf's foot.   ui.diary(s)  the day's diary (views/folio.js).
      ui.glyph(name, cls)                         a line icon for state and verbs where there is no art (here map people pack you journal messages travel hunt
                                                  rest talk make relax wait explore shop home policy mind knowledge realm heart fatigue stress coin star gem gate
                                                  shield strike pace help leave search reset hold pause more minus plus info check bed body prev next lock)
@@ -37,7 +43,7 @@
                                                  edge {a, b, label, dashed, go}.  ui.placeGraph(s, {walk, height}) and ui.minimap(s) draw the person's own map.
      (ui.moreTile / ui.moreTray are legacy: no More tile exists, the tray is always open. Show every action as a visible button.)
      ui.mentions(text)                           the names in a sentence (places, things, creatures, people) made into mentions: card and sheet. Used by the day log.
-     G.dayLog(s)                                 the right column on every screen (rail.js). Never call it from a view: the shell does. A view returns no `right`.
+     G.dayLog(s) = ui.diary(s)                   the day's diary: the left leaf's default (views/folio.js). Put it in a view's `left` where the day belongs.
 
    NAMES (each wires the hover card and the click-through sheet; pass {id} to ui.ref for anything else):
      ui.ref(kind, text, {id, know, tip, rarity, tier, gone, icon, href})   kind: player|place|monster|item|boss (the colour); know names the record
