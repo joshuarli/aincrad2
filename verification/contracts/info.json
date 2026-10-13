@@ -573,21 +573,24 @@
   {
    "area": "information",
    "assumptions": [
-    "Not in the first information tranche."
+    "Historical receipts and projection references remain principal-scoped and readable after revocation; resolving current actor state requires an active matching principal, actor and generation.",
+    "AtomicStorage is the named storage boundary; PostgreSQL correctness and side channels are excluded."
    ],
-   "cases": [],
-   "depends": [],
-   "evidence": [],
-   "formal": [],
+   "cases": ["verification/drills: A44"],
+   "depends": ["publish", "Grant", "canObserve", "clientCursor"],
+   "evidence": ["model-proof", "recovery-drill"],
+   "formal": ["Aincrad.Durability.publication_recipient", "Aincrad.Durability.publication_committed", "Aincrad.Durability.revoked_cannot_observe", "Aincrad.Durability.observation_generation", "Aincrad.Durability.observation_principal_actor", "Aincrad.Durability.acknowledgement_preserves_client_history"],
    "gaps": [
-    "Owned by a later tranche. The wrong-recipient-inbox mutation covers the engine's own observation, not the server publication."
+    "Recipient, actor and generation authorization slices are proved; no complete receipt/projection noninterference theorem or current-observation projector relation is modeled.",
+    "Actual-server control changes and distinct nominated library observation checks are compiled, not yet executed."
    ],
    "history": [
-    "2026-10-12 opened by lane info (I1)"
+    "2026-10-12 opened by lane info (I1)",
+    "2026-10-13 durability lane adds principal/actor/generation slices and A44 drill machinery"
    ],
    "id": "INF-11",
    "negatives": [],
-   "owner": "info",
+   "owner": "durability",
    "priority": "high",
    "profile": "reference-v1",
    "reviewer": null,
@@ -597,12 +600,12 @@
     "checker-run": "not-applicable",
     "conformance": "not-run",
     "instance-proof": "not-applicable",
-    "model-proof": "not-run",
+    "model-proof": "inconclusive",
     "mutation-detection": "not-run",
-    "recovery-drill": "not-applicable"
+    "recovery-drill": "not-run"
    },
-   "symbols": [],
-   "witnesses": []
+   "symbols": ["a2_server::Store::receipt", "a2_server::Store::events_since", "a2_server::RealmWriter::observe", "a2_server::require_grant"],
+   "witnesses": ["Aincrad.Durability.positive_observation", "Aincrad.Durability.positive_scoped_identity"]
   },
   {
    "area": "information",
