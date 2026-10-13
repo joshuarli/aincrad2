@@ -17,8 +17,11 @@ use super::{htok,ltok,ptok,story_cards,vtok,ytok,Chapter,ChapterParagraph,Tab};
 pub(super) const THREADS:usize=tuning::STORIES_SHOWN;
 const HEADLINES:usize=10;
 const PEOPLE:usize=5;
-/// How many single events are told beyond the stories.
-const MEANWHILE:usize=12;
+/// How many lines of the front page no card of its own stands behind: the headlines that link to nothing and the people the day was about.
+/// What is left over is not claimed, and is told in the meantime.
+const OTHERS_IN_THE_NEWS:usize=5;
+/// How many single events are told beyond the stories: the best of what is left, so that the chapter is the length of a screen.
+const MEANWHILE:usize=8;
 /// How many of the latest falls of a floor's lord are the banner of the front page.
 const FALLS_ON_THE_FRONT:usize=4;
 /// How many days from the end of the stretch the gazette tells, and how many things a town's day is.
@@ -376,7 +379,7 @@ fn death_paragraphs(tab:&Tab,one:&Told1,dead:&[PlayerId],chapter:&mut Chapter) {
         beat.place==place&&!matches!(rule.role,Role::Death|Role::Aftermath)&&!beat.events.iter().all(|id|covered.contains(id))&&name!=Some(ChronicleName::BossSurprise)&&!the_death_again&&!how_they_died
     }).collect();
     if rest.is_empty() {return;}
-    let summary=say(&tab.saved.world.telling,if rest.len()==1 {"death-more-one"} else {"death-more"},&[("{count}",a2_base::prose::number_word(rest.len()))]);
+    let summary=say(&tab.saved.world.telling,if rest.len()==1 {"death-more-one"} else {"death-more"},&[("{count}",rest.len().to_string())]);
     chapter.paragraphs.push(ChapterParagraph {text:summary,evidence:Vec::new(),counts:false,label:None});
 }
 
@@ -529,6 +532,7 @@ fn front_page(tab:&Tab,cards:&[Told1],claimed:&mut HashMap<EventId,usize>,made:&
     // answered are no headline, and an affair is told once however many of its spouses broke the vow.
     let mut families=HashMap::<String,usize>::new();
     let mut told_affairs=BTreeSet::<(i32,PlayerId)>::new();
+    let mut unlinked=0usize;
     let mut ranked:Vec<(i64,usize)>=Vec::new();
     for (index,thread) in told.episodes.threads.iter().enumerate() {
         if !told_here(tab,thread.turning)||matches!(thread.shape,Shape::Death {..})||thefts_nobody_answered(tab,thread) {continue;}
@@ -557,6 +561,7 @@ fn front_page(tab:&Tab,cards:&[Told1],claimed:&mut HashMap<EventId,usize>,made:&
         let count=families.entry(family_of(turning.kind)).or_default();
         if *count>=tuning::STORIES_A_FAMILY {continue;}
         let card=cards.iter().position(|one|one.index==index);
+        if card.is_none()&&unlinked>=OTHERS_IN_THE_NEWS {continue;}
         let both=affair.and_then(|key|affair_words(thread,key));
         let words=both.as_ref().map_or_else(||turning_words(tab,thread),|(said,_)|said.clone());
         if lines.iter().any(|(text,_)|text.starts_with(&words)) {continue;}
@@ -565,6 +570,7 @@ fn front_page(tab:&Tab,cards:&[Told1],claimed:&mut HashMap<EventId,usize>,made:&
             None=>words,
         };
         *count+=1;
+        if card.is_none() {unlinked+=1;}
         taken.insert(thread.turning);
         told_affairs.extend(affair);
         let mut evidence=vec![thread.turning];
@@ -575,7 +581,7 @@ fn front_page(tab:&Tab,cards:&[Told1],claimed:&mut HashMap<EventId,usize>,made:&
     // Monument. The families of the stories above count here too.
     let mut people:Vec<(PlayerId,Vec<EventId>,String)>=Vec::new();
     for (_,index) in &ranked {
-        if people.len()>=PEOPLE {break;}
+        if people.len()>=PEOPLE||unlinked+people.len()>=OTHERS_IN_THE_NEWS {break;}
         let thread=&told.episodes.threads[*index];
         let turning=event(thread.turning);
         let Some(who)=turning.actors.first().copied() else {continue;};

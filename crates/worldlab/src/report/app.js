@@ -116,11 +116,11 @@ for (const tab of tabs) {
         libraries.get(tab).set(key, template);
     }
 }
-// Where each player stands in a tab, read from the Floor guide's player column.
+// Where each player stands in a tab, read from the complete directory of everyone the tab lists.
 // A mention inside a shared biography does not say it because the standing changes by tab.
 const standings = new Map(tabs.map(tab => {
-    const directory = libraries.get(tab).get('directory-floor');
-    if (!directory) throw new Error(`tab ${tab} has no floor guide`);
+    const directory = libraries.get(tab).get('directory-all');
+    if (!directory) throw new Error(`tab ${tab} has no directory of everyone`);
     return [tab, new Map(Array.from(directory.content.querySelectorAll('.directory-player [data-ref]'), link => [link.dataset.ref, link.dataset]))];
 }));
 let currentTab = homeTab;
@@ -368,6 +368,16 @@ function buildModal(key) {
         <button class="icon-button modal-close" type="button" aria-label="Close" title="Close (Esc)">${closeIcon}</button>
     </header><div class="modal-body"></div>`;
     dialog.querySelector('.kind').textContent = entry.dataset.eyebrow;
+    // A kind line that sorts the thing under a family (a weapon's type) names it by a link, as a title names a person.
+    if (entry.dataset.eyebrowOf) {
+        const [head, ...tail] = entry.dataset.eyebrow.split(' · ');
+        if (tail.length) {
+            const sorted = document.createElement('a');
+            sorted.dataset.term = entry.dataset.eyebrowOf;
+            sorted.textContent = tail.join(' · ');
+            dialog.querySelector('.kind').replaceChildren(`${head} · `, sorted);
+        }
+    }
     dialog.querySelector('h2').textContent = entry.dataset.title;
     // A title that names a person links the name, which is then marked as every mention of them is. A title that names
     // several things (the people of a roster, who went and where) links each, in the order they stand in it.
@@ -396,11 +406,11 @@ function buildModal(key) {
     if (entry.dataset.icon) dialog.querySelector('.modal-head').insertAdjacentHTML('afterbegin', iconHtml(entry.dataset.icon));
     dress(dialog, currentTab);
     // A term folded into this sheet is told beside its name in the words of its tooltip.
-    for (const fold of dialog.querySelectorAll('[data-fold]')) {
+    // A glossary entry says its gist beside its name already; a fold under a sheet says it under its heading.
+    for (const fold of dialog.querySelectorAll('.folded [data-fold]')) {
         const said = fold.querySelector(':scope > .lede') ? '' : library.get(fold.dataset.fold)?.dataset.tip;
         if (said) fold.querySelector(':scope > h4').append(Object.assign(document.createElement('small'), { className: 'fold-tip', textContent: said }));
     }
-    updatePlayerDirectory(dialog);
     if (dialog.dataset.medal) {
         const disc = document.createElement('span');
         disc.className = 'medal-disc';
@@ -410,53 +420,6 @@ function buildModal(key) {
     }
     layer.append(dialog);
     return layer;
-}
-
-function updatePlayerDirectory(root) {
-    const directory = root.matches?.('.player-directory') ? root : root.querySelector('.player-directory');
-    if (!directory) return;
-    const picked = directory.querySelector('.directory-field[aria-pressed="true"]');
-    const metric = picked.dataset.metric;
-    const population = Number(directory.dataset.playerCount);
-    const title = picked.textContent;
-    const moments = JSON.parse(directory.dataset.moments);
-    directory.querySelector('.directory-field-by').textContent = `Ranked by ${picked.dataset.rankedBy}`;
-    const rows = Array.from(directory.querySelectorAll('.directory-player'));
-    // A row leaves out the fields it has no place in: those are unranked, with no recorded work.
-    const rankOf = row => Number(row.getAttribute(`data-rank-${metric}`) ?? population + 1);
-    for (const row of rows) {
-        const rank = rankOf(row);
-        row.querySelector('.directory-rank').textContent = rank <= population ? String(rank) : '—';
-        row.dataset.position = rank <= 3 ? String(rank) : '';
-        row.querySelector('.directory-score').textContent = row.getAttribute(`data-score-${metric}`) ?? 'No recorded work';
-        const svg = row.querySelector('.rank-spark');
-        if (!svg) continue;
-        const values = JSON.parse(row.dataset.progress)[metric] ?? moments.map(() => population + 1);
-        const points = values.map((value, index) => {
-            const x = values.length === 1 ? 50 : 2 + Math.round(index * 96 / (values.length - 1));
-            const place = Math.max(1, Math.min(population, Number(value)));
-            const y = 2 + Math.round((place - 1) * 20 / Math.max(1, population - 1));
-            return `${x},${y}`;
-        });
-        const label = `${title} rank across ${moments.join(', ')}`;
-        svg.setAttribute('aria-label', label);
-        svg.querySelector('title').textContent = label;
-        svg.querySelector('polyline').setAttribute('points', points.join(' '));
-        let end = svg.querySelector('circle');
-        if (end) end.remove();
-        if (points.length) {
-            end = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-            const [x, y] = points.at(-1).split(',');
-            end.setAttribute('cx', x);
-            end.setAttribute('cy', y);
-            end.setAttribute('r', '3');
-            svg.append(end);
-        }
-    }
-    rows.sort((a, b) => rankOf(a) - rankOf(b) || Number(a.dataset.playerId) - Number(b.dataset.playerId));
-    directory.querySelector('.directory-player-list').append(...rows);
-    const visible = rows.filter(row => !row.hidden).length;
-    directory.querySelector('.directory-results').textContent = visible === rows.length ? String(rows.length) : `${visible} of ${rows.length}`;
 }
 
 // Set while the page is being made to match an address, which must not be rewritten meanwhile.
@@ -490,24 +453,6 @@ function selectFloor(tab) {
     const address = addressOf(tab, '');
     history.pushState(null, '', address ? `#${address}` : location.pathname + location.search);
 }
-
-// Finding a player by name leaves the selected ranking intact and counts the visible rows.
-document.addEventListener('input', event => {
-    const box = event.target.closest?.('.directory-search');
-    if (!box) return;
-    const wanted = box.value.trim().toLowerCase();
-    const directory = box.closest('.player-directory');
-    for (const row of directory.querySelectorAll('.directory-player')) {
-        row.hidden = wanted !== '' && !row.querySelector('[data-ref]').textContent.toLowerCase().includes(wanted);
-    }
-    updatePlayerDirectory(directory);
-});
-document.addEventListener('click', event => {
-    const field = event.target.closest?.('.directory-field');
-    if (!field) return;
-    for (const other of field.parentElement.children) other.setAttribute('aria-pressed', String(other === field));
-    updatePlayerDirectory(field.closest('.player-directory'));
-});
 
 function focusTop() {
     stack.at(-1)?.layer.querySelector('.modal').focus({ preventScroll: true });
@@ -630,6 +575,13 @@ document.addEventListener('click', event => {
     if (tabLink) {
         event.preventDefault();
         selectFloor(tabLink.dataset.floor);
+        return;
+    }
+    // A field drawn in a sheet that stands for the page's search opens it.
+    const finder = event.target.closest('[data-search-open]');
+    if (finder) {
+        event.preventDefault();
+        openSearch(finder);
         return;
     }
     // A pinned tooltip is dismissed by a click anywhere but on the mention that pinned it.

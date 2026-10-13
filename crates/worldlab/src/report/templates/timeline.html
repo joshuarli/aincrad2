@@ -1,43 +1,26 @@
 {% from "ui.html" import lane, plain_lane, axis, guides, mark %}
 {#
-  The run's days under the masthead: the floors, the living, the dead, the raids, and the
-  kept fights, notable events and notable works, each in a lane of its own on one scale of days. Colour
-  is kept for what a mark is: how a fight came out, a death, the kind of ground.
+  The run's days as the front page's strip: the floors, the raids, the kept fights with the dead as daggers over them, the notable
+  events and works, and the col in the purses, each in a lane of its own on one scale of days. Colour is kept for what a mark is:
+  how a fight came out, a death, the kind of ground.
 #}
-<figure{% if anchor %} id="{{ anchor }}"{% endif %} class="timeline{% if compact %} compact{% endif %}" aria-label="Timeline">
+<figure class="timeline compact" aria-label="Timeline">
     {# Floors: a bar for as long as each stood open, and a mark for each turn of its climb. #}
     {% call lane("Floors", "", width, floors.height, floors.said, "tl-floors") %}
         {{ guides(floors.falls) }}
         {% for floor in floors.rows %}
-            <text x="{{ floor.label_x }}" y="{{ floor.top + 10 }}" text-anchor="{{ floor.anchor }}">{{ floor.label }}</text>
-            <rect class="tl-floor"{% if floor.open %} data-open{% endif %} x="{{ floor.from }}" y="{{ floor.top + floor.bar }}" width="{{ floor.wide }}" height="8" rx="4"/>
-            {% if floor.reached %}<circle class="tl-reached" cx="{{ floor.reached.x }}" cy="{{ floor.top + floor.bar + 4 }}" r="3.5"><title>{{ floor.reached.said }}</title></circle>{% endif %}
+            <text x="{{ floor.label_x }}" y="10" text-anchor="{{ floor.anchor }}">{{ floor.label }}</text>
+            <rect class="tl-floor"{% if floor.open %} data-open{% endif %} x="{{ floor.from }}" y="{{ floor.bar }}" width="{{ floor.wide }}" height="8" rx="4"/>
+            {% if floor.reached %}<circle class="tl-reached" cx="{{ floor.reached.x }}" cy="{{ floor.bar + 4 }}" r="3.5"><title>{{ floor.reached.said }}</title></circle>{% endif %}
         {% endfor %}
         {# The bosses are drawn over every bar, so that the next floor's, which begins where a fall stands, does not cover the mark. The fall opens the fight that won it where the run kept it, and the boss's own sheet otherwise. #}
         {% for floor in floors.rows %}
-            {% for boss in floor.field_bosses %}{% call mark(boss) %}<path class="tl-boss" d="M{{ boss.x - 4 }} {{ floor.top + floor.bar + 8 }}l4-8l4 8z"/>{% endcall %}{% endfor %}
-            {% if floor.fall %}{% call mark(floor.fall) %}<circle class="tl-boss" cx="{{ floor.to }}" cy="{{ floor.top + floor.bar + 4 }}" r="5"/>{% endcall %}{% endif %}
+            {% for boss in floor.field_bosses %}{% call mark(boss) %}<path class="tl-boss" d="M{{ boss.x - 4 }} {{ floor.bar + 8 }}l4-8l4 8z"/>{% endcall %}{% endfor %}
+            {% if floor.fall %}{% call mark(floor.fall) %}<circle class="tl-boss" cx="{{ floor.to }}" cy="{{ floor.bar + 4 }}" r="5"/>{% endcall %}{% endif %}
         {% endfor %}
     {% endcall %}
-    {# The living: a line that steps down at each death. The front page's strip leaves it out: the deaths lane says it. #}
-    {% if not compact %}
-    {% call plain_lane("Alive", alive.figure, width, alive.height, alive.said) %}
-        {{ guides(falls) }}
-        <path class="tl-living" d="{{ alive.line }}"/>
-        <text x="0" y="{{ alive.first_y }}">{{ alive.first }}</text>
-        {% if alive.last is not none %}<text x="{{ width }}" y="{{ alive.last_y }}" text-anchor="end">{{ alive.last }}</text>{% endif %}
-    {% endcall %}
-    {% endif %}
-    {# Deaths: one square for each, stacked by the day it fell on. The front page's strip tells them as daggers over its kept fights. #}
-    {% if not compact %}
-    {% call lane("Deaths", deaths.figure, width, deaths.height, deaths.said) %}
-        {{ guides(deaths.falls) }}
-        {% for death in deaths.marks %}{% call mark(death) %}<rect class="tl-death" x="{{ death.x }}" y="{{ death.y }}" width="4" height="4"/>{% endcall %}{% endfor %}
-    {% endcall %}
-    {% endif %}
     {# Raids: every call as a tick, every muster as a ring, every time a company went in as a mark that opens the outing or the fight. #}
     {% call lane("Raids", raids.figure, width, 20, raids.said) %}
-        {% if raids.calls %}<path class="tl-call" d="{{ raids.calls }}"><title>{{ raids.called }} call{% if raids.called != 1 %}s{% endif %} to a raid</title></path>{% endif %}
         {{ guides(raids.falls) }}
         {% for raid in raids.marks %}
             {% if raid.step == "mustered" %}<circle class="tl-muster" cx="{{ raid.x }}" cy="10" r="4"><title>{{ raid.said }}</title></circle>
@@ -51,24 +34,12 @@
         {% for death in fights.daggers %}{% call mark(death) %}<text class="tl-dagger" x="{{ death.x }}" y="10" text-anchor="middle"><title>{{ death.said }}</title>†</text>{% endcall %}{% endfor %}
         {% for fight in fights.marks %}{% call mark(fight) %}<circle class="tl-fight" cx="{{ fight.x }}" cy="{{ fight.y }}" r="4"/>{% endcall %}{% endfor %}
     {% endcall %}
-    {# The strip holds the notable events and works in one lane; the full timeline gives each its own. #}
-    {% if compact %}
-    {% call lane("Notable", notable.figure, width, notable.height, notable.said) %}
+    {# The strip holds the notable events and works in one lane. #}
+    {% call lane("Notable", "", width, notable.height, notable.said) %}
         {{ guides(notable.falls) }}
         {% for work in notable.marks %}{% call mark(work) %}<path class="tl-work" d="M{{ work.x }} {{ work.y - 4 }}l4 4l-4 4l-4-4z"/>{% endcall %}{% endfor %}
     {% endcall %}
-    {% else %}
-    {% call lane("Notable events", events.figure, width, events.height, events.said) %}
-        {{ guides(events.falls) }}
-        {% for work in events.marks %}{% call mark(work) %}<path class="tl-work" d="M{{ work.x }} {{ work.y - 4 }}l4 4l-4 4l-4-4z"/>{% endcall %}{% endfor %}
-    {% endcall %}
-    {% call lane("Notable works", works.figure, width, works.height, works.said) %}
-        {{ guides(works.falls) }}
-        {% for work in works.marks %}{% call mark(work) %}<path class="tl-work" d="M{{ work.x }} {{ work.y - 4 }}l4 4l-4 4l-4-4z"/>{% endcall %}{% endfor %}
-    {% endcall %}
-    {% endif %}
     {# The col the purses held, on the same days. #}
-    {% if col %}
     {% call plain_lane("Col in the purses", "", width, col.height, col.said) %}
         {% for rule in col.rules %}
             <path class="tl-rule" d="M0 {{ rule.y }}.5H{{ width }}"/>
@@ -78,6 +49,5 @@
         <path class="tl-col" d="{{ col.line }}"/>
         <circle class="tl-col-end" cx="{{ col.end_x }}" cy="{{ col.end_y }}" r="4"/>
     {% endcall %}
-    {% endif %}
     {{ axis(days) }}
 </figure>

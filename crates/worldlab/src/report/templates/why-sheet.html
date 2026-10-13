@@ -2,7 +2,7 @@
   The why of one thing the chronicle tells, under its claim (the title): what the digest says drove it, in the
   one paragraph, with how close the choice was; the way of life, the goal and the plan it was done under as a chain; the
   courses the plan was chosen from on one scale; what came before and what followed as dated rows; what it rested on,
-  and what the event records, said once as "Because". The digest's sentences are the words of a person; where each
+  and what the event records, said once as "Because" with the beliefs it rested on under it. The digest's sentences are the words of a person; where each
   came from is the kind label's last word.
 #}
 {% if lede %}<p class="lede">{{ lede }}</p>{% endif %}
@@ -24,6 +24,5 @@
 {% for held in sections %}
     <section class="section" data-section="{{ held.key }}"><h2>{{ held.lead }}</h2>{{ held.body }}</section>
 {% endfor %}
-{{ beliefs }}
-{{ reasons }}
+{% if reasons or beliefs %}<section class="section" data-section="reasons"><h2>Because</h2>{{ reasons }}{{ beliefs }}</section>{% endif %}
 {% if unscored %}<p class="note">{{ unscored }}</p>{% endif %}

@@ -31,8 +31,8 @@ fn every_fact_of_note_that_is_opened_has_a_sheet_that_draws_how_it_travelled_as_
         assert!(travels.iter().any(|travel|travel.tracked)&&travels.iter().any(|travel|!travel.tracked),"{tab}: facts were learned and creatures fought");
         let anchor=format!("{tab}/knowledge");
         assert!(guide.contains(&format!("<li><a href=\"#{tab}/section-knowledge\" data-chapter=\"{anchor}\">What was known</a></li>")));
-        let section=story.split(&format!("<section id=\"{anchor}\" class=\"knowledge\">")).nth(1).expect("the knowledge section").split("</section>").next().unwrap();
-        // The section lists no facts of its own: it is a few cards.
+        let section=story.split(&format!("<section id=\"{anchor}\" class=\"knowledge read read-knowledge\">")).nth(1).expect("the knowledge section").split("</section>").next().unwrap();
+        // The section lists no facts of its own: it is a few awards.
         assert!(!section.contains("<h3>Facts that travelled</h3>")&&!section.contains("<ul class=\"worklist\">"));
         let people=world.players.len();
         let mut reached=[0usize;2];
@@ -103,7 +103,7 @@ fn the_board_names_the_costliest_falsehood_with_what_it_cost_and_whose_word_it_w
     use a2_sim::state::{FactKey,PropagationRecord,Source};
     let mut saved=fixture();
     // Nothing learned and nothing lost: a world with no record of knowledge has no section.
-    assert!(!render(&saved).contains("class=\"knowledge\""));
+    assert!(!render(&saved).contains("class=\"knowledge read read-knowledge\""));
     let danger=saved.content.runtime.fact(a2_content::runtime::FactName::ZoneDanger).unwrap();
     let field=saved.content.locations.iter().find(|place|!place.safe).unwrap().id;
     let key=FactKey {kind:danger,a:u32::from(field.0),b:0};
@@ -113,8 +113,8 @@ fn the_board_names_the_costliest_falsehood_with_what_it_cost_and_whose_word_it_w
     let harm=event(&mut saved,"misinformation-harm",vec![PlayerId(0)],300);
     saved.world.chronicle[harm.index()].reasons=vec![Reason {reference:ReasonRef::Event(used),weight:1}];saved.world.chronicle[harm.index()].value=37;
     let html=render(&saved);
-    let section=html.split("<section id=\"knowledge\" class=\"knowledge\">").nth(1).unwrap().split("</section>").next().unwrap();
-    let card=unlinked(section.split("<h3>The costliest falsehood</h3>").nth(1).unwrap().split("</article>").next().unwrap());
+    let section=html.split("<section id=\"knowledge\" class=\"knowledge read read-knowledge\">").nth(1).unwrap().split("</section>").next().unwrap();
+    let card=unlinked(section.split("<div class=\"k\">The costliest falsehood</div>").nth(1).unwrap().split("<span class=\"more\">").next().unwrap());
     let (victim,teller,place)=(escape(history::player_name(&saved.world,&saved.content,PlayerId(0))),escape(history::player_name(&saved.world,&saved.content,PlayerId(1))),escape(&proper_name(&saved.content.locations[field.index()].name)));
     assert!(card.contains(&format!("{victim} acted on how dangerous {place} is as level 2 when it was level 5, and lost 37 strength on day 0. It was {teller}'s word.")),"{card}");
     // The fact's own sheet tells the cost too, and who had it from whom.

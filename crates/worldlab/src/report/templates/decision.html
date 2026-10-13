@@ -1,10 +1,9 @@
 {#
-  The beliefs a kept decision rested on, each said true or false where that is known and whose word it was.
-  The courses it scored are the why sheet's own scale.
+  The beliefs a kept decision rested on, each said true or false where that is known and whose word it was, under
+  the "Because" heading they are part of. The courses it scored are the why sheet's own scale.
 #}
 {% if beliefs %}
-    <section class="section" data-section="beliefs">
-        <h2>Beliefs acted on</h2>
+    <div class="beliefs">
         {% for held in beliefs %}
             <div class="row"><span>{{ held.fact }}: believed {{ held.value }}
                 {%- if held.so == "false" %}, <span class="bad">false</span>, it was {{ held.truth }}
@@ -12,5 +11,5 @@
                 {%- else %}, not known{% endif %} · {{ held.source }}</span></div>
         {% endfor %}
         {% if more_beliefs %}<span class="left-out">{{ more_beliefs }}</span>{% endif %}
-    </section>
+    </div>
 {% endif %}

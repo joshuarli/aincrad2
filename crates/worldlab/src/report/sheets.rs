@@ -27,7 +27,11 @@ use crate::storage::SavedRun;
 
 /// A directory opened from the world guide.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-pub(super) enum Directory {Floor}
+pub(super) enum Directory {
+    /// The first screen of everyone and everything a tab has reached.
+    Floor,
+    /// All of them: every person, creature and place.
+    Complete}
 
 /// A part of the index, where what belongs to no sheet in particular is kept: the terms of the rules in the glossary,
 /// and the places no one has been to.
@@ -36,7 +40,9 @@ pub(super) enum IndexPart {Conditions,Stats,Words,Lore,Fight,Places}
 
 /// Everything the report can open.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
-pub(super) enum Ref {Directory(Directory),Index(IndexPart),Group(a2_base::ids::GroupId),Player(PlayerId),Location(LocationId),Boss(BossId),Monster(MonsterId),Kind(ItemKindId),Gear(ItemId),Fight(FightId),Term(Term),
+pub(super) enum Ref {Directory(Directory),Index(IndexPart),
+    /// Every entry of a long part of the glossary, whole, which the part's own sheet is the first screen of.
+    Listing(IndexPart),Group(a2_base::ids::GroupId),Player(PlayerId),Location(LocationId),Boss(BossId),Monster(MonsterId),Kind(ItemKindId),Gear(ItemId),Fight(FightId),Term(Term),
     /// A kind of item at one grade, as carried: its figures are reckoned at that grade.
     Graded(ItemKindId,u8),
     /// A notable work, by the chronicle event it is told at.
@@ -88,7 +94,9 @@ impl Ref {
     pub(super) fn key(self)->String {
         match self {
             Self::Directory(Directory::Floor)=>"directory-floor".into(),
+            Self::Directory(Directory::Complete)=>"directory-all".into(),
             Self::Index(part)=>part.key().into(),
+            Self::Listing(part)=>format!("{}-all",part.key()),
             Self::Group(id)=>format!("u{}",id.0),
             Self::Player(id)=>format!("p{}",id.0),Self::Location(id)=>format!("l{}",id.0),Self::Boss(id)=>format!("b{}",id.0),Self::Monster(id)=>format!("m{}",id.0),
             Self::Kind(id)=>format!("k{}",id.0),Self::Graded(id,grade)=>format!("k{}g{grade}",id.0),Self::Gear(id)=>format!("g{}",id.0),Self::Fight(id)=>format!("e{}",id.0),Self::Term(term)=>term.key(),
@@ -228,20 +236,6 @@ impl Template {
 #[cfg(test)]
 pub(super) fn as_templates(html:&str)->String {
     html.replace("<s-n ","<template ").replace("</s-n>","</template>").replace("<div id=\"report-names\" hidden>","")
-}
-
-/// Draw the selected default ranking immediately; the browser redraws it when another
-/// aspect is selected. A single history snapshot is a marked rank point, not an empty line.
-fn rank_graph(assets:&super::Assets,ranks:&[usize],population:usize)->String {
-    let population=population.max(1);
-    let x=|index:usize|if ranks.len()==1 {50} else {2+a2_base::fixed::mul_div(i64::try_from(index).expect("a rank point fits"),96,i64::try_from(ranks.len()-1).expect("rank points fit"))};
-    let y=|rank:usize| {
-        let place=rank.clamp(1,population);
-        2+a2_base::fixed::mul_div(i64::try_from(place-1).expect("a rank fits"),20,i64::try_from(population.saturating_sub(1).max(1)).expect("a population fits"))
-    };
-    let points=ranks.iter().enumerate().map(|(index,rank)|format!("{},{}",x(index),y(*rank))).collect::<Vec<_>>().join(" ");
-    let last=ranks.last().expect("a history has a rank snapshot");
-    assets.render("sparks.html",context! {kind=>"rank",points,x=>x(ranks.len()-1),y=>y(*last)})
 }
 
 /// When a history stands. The last tab stands at the end of the run; a tab before it
@@ -578,7 +572,7 @@ impl<'a> Ctx<'a> {
         let key=self.key(target);
         // A shared sheet reads a player's current standing from the active tab, keeping
         // sheets with identical content reusable across tabs.
-        if matches!(target,Ref::Player(_))&&self.shared&&self.writing.get().is_some_and(|writing|!matches!(writing,Ref::Directory(Directory::Floor))) {
+        if matches!(target,Ref::Player(_))&&self.shared&&self.writing.get().is_some_and(|writing|!matches!(writing,Ref::Directory(_))) {
             let label=label.map_or_else(||self.label(target),str::to_owned);
             return self.assets.render_inline("mention.html",&[("class","ref"),("key",&key),("kind","player"),("attrs",""),("label",&label)]);
         }
@@ -610,7 +604,7 @@ impl<'a> Ctx<'a> {
             },
             Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>("ref","item",self.data("rarity",rarity_name(self.item_of(target).rarity))),
             Ref::Rare(_,rarity)=>("ref","record",self.data("rarity",rarity_name(rarity))),
-            Ref::Directory(_)|Ref::Index(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Fact(_)|Ref::Craft(..)|Ref::Bands(_)|Ref::BandRoll|Ref::BandLines(_)|Ref::Wonder(_)=>("ref",entity_kind(target),String::new()),
+            Ref::Directory(_)|Ref::Index(_)|Ref::Listing(_)|Ref::Group(_)|Ref::Location(_)|Ref::Boss(_)|Ref::Monster(_)|Ref::Company(_)|Ref::Household(_)|Ref::Fact(_)|Ref::Craft(..)|Ref::Bands(_)|Ref::BandRoll|Ref::BandLines(_)|Ref::Wonder(_)=>("ref",entity_kind(target),String::new()),
             Ref::Raid(id)=>("ref",entity_kind(target),self.data("result",self.raid_result(id))),
             Ref::Fight(id)=>("chip","battle",self.data("result",super::fight::result_name(self.fight(id).result).1)),
             Ref::Why(_)=>("why","why"," aria-label=\"Why\"".to_owned()),
@@ -666,8 +660,8 @@ impl<'a> Ctx<'a> {
     pub(super) fn label(&self,target:Ref)->String {
         let saved=self.saved;
         match target {
-            Ref::Directory(Directory::Floor)=>"Floor guide".into(),
-            Ref::Index(part)=>part.title().into(),
+            Ref::Directory(_)=>"Floor guide".into(),
+            Ref::Index(part)|Ref::Listing(part)=>part.title().into(),
             Ref::Player(id)=>history::player_name(&saved.world,&saved.content,id).to_owned(),
             Ref::Location(id)=>proper_name(&saved.content.locations[id.index()].name),
             Ref::Boss(id)=>proper_name(&saved.content.bosses[id.index()].name),
@@ -774,19 +768,28 @@ impl<'a> Ctx<'a> {
             let mut folded=None;
             // A sheet that is only its lede, under a tooltip that would be that same lede, is no sheet: the tooltip
             // says it, and a click on a mention pins the tooltip.
-            if let Some(lede)=only_a_lede(&entry.body).filter(|_|!matches!(target,Ref::Index(_))).map(|lede|super::prose::plain(lede).trim().to_owned()).filter(|lede|entry.tip.is_empty()||*lede==entry.tip.trim()) {
+            if let Some(lede)=only_a_lede(&entry.body).filter(|_|!matches!(target,Ref::Index(_)|Ref::Listing(_))).map(|lede|super::prose::plain(lede).trim().to_owned()).filter(|lede|entry.tip.is_empty()||*lede==entry.tip.trim()) {
                 entry.tip=lede;
                 entry.body=String::new();
                 entry.attrs.push_str(&self.data("only","tip"));
             } else if let Some(parent)=self.fold_parent_of(target) {
                 // The tooltip is the term's opening line; the rest of its sheet goes where the term belongs. The sheet it is folded
                 // into shows the opening line beside the term, so it is not said twice, except where it links.
+                let lede_said=first_lede(&entry.body).map(str::to_owned);
                 let rest=if entry.tip.is_empty() {first_lede(&entry.body).map(|lede|{
                     entry.tip=super::prose::plain(lede).trim().to_owned();
                     if lede.contains(" data-term=")||lede.contains(" data-ref=") {entry.body.clone()} else {entry.body.split_once("</p>").map_or("",|(_,rest)|rest).to_owned()}
                 })} else {None};
+                // A glossary says each of its terms in a line on its first screen, from the term and its opening line.
+                let row=match (target,parent) {
+                    (Ref::Term(term),Ref::Index(_)|Ref::Listing(_))=>{
+                        let (note,figures)=self.glossary_row(term,&entry.tip,lede_said.as_deref());
+                        Some(super::folds::GlossaryRow {term,note,figures})
+                    },
+                    _=>None,
+                };
                 // Where the parent draws it, only its tooltip and the sheet it opens are kept.
-                let fold=(!Self::drawn_in(target,parent)).then(||super::folds::Fold {key:key.clone(),title:entry.title.clone(),eyebrow:entry.eyebrow.clone(),body:rest.unwrap_or_else(||entry.body.clone())});
+                let fold=(!Self::drawn_in(target,parent)).then(||super::folds::Fold {key:key.clone(),title:entry.title.clone(),eyebrow:entry.eyebrow.clone(),body:rest.unwrap_or_else(||entry.body.clone()),tip:entry.tip.clone(),row});
                 folded=Some((parent,fold));
                 entry.body=String::new();
                 // It opens as the sheet it is kept in, whose size that is.
@@ -805,19 +808,29 @@ impl<'a> Ctx<'a> {
                 let parent_key=parent.key();
                 // The sheet it is folded into is written too.
                 if library.known.insert(parent_key.clone()) {library.queued.push_back(parent);}
+                // The whole of a long part of the glossary is opened from the part's own sheet, which is its first screen.
+                if let Ref::Listing(part)=parent&&library.known.insert(Ref::Index(part).key()) {library.queued.push_back(Ref::Index(part));}
                 if let Some(fold)=fold {library.folds.entry(parent_key).or_insert_with(||(parent,Vec::new())).1.push(fold);}
             }
             library.sheets.insert(key,Template {head,body});
         }
         self.writing.set(None);
-        let library=self.library.borrow();
-        let mut sheets=library.sheets.clone();
-        for (parent_key,(parent,folds)) in &library.folds {
-            let section=self.folded_section(*parent,folds.clone());
-            let parent=sheets.get_mut(parent_key).expect("a sheet that terms are folded into is written");
-            parent.body.push_str(&section);
+        // The sections write mentions, which may join the library: it is not held while they are written.
+        let (mut sheets,folds)={
+            let library=self.library.borrow();
+            (library.sheets.clone(),library.folds.iter().map(|(key,(parent,folds))|(key.clone(),*parent,folds.clone())).collect::<Vec<_>>())
+        };
+        for (parent_key,parent,folds) in folds {
+            let section=self.folded_section(parent,folds.clone());
+            let sheet=sheets.get_mut(&parent_key).expect("a sheet that terms are folded into is written");
+            sheet.body.push_str(&section);
             // A sheet with terms folded into it is a sheet, whatever else it says.
-            parent.head=parent.head.replace(" data-only=\"tip\"","");
+            sheet.head=sheet.head.replace(" data-only=\"tip\"","");
+            // A long part's own sheet is the first screen of what is folded under it.
+            if let Ref::Listing(part)=parent {
+                let first=self.glossary_overview(part,folds);
+                sheets.get_mut(&Ref::Index(part).key()).expect("the first screen of a long part is written").body.push_str(&first);
+            }
         }
         sheets
     }
@@ -830,6 +843,7 @@ impl<'a> Ctx<'a> {
         match target {
             Ref::Directory(directory)=>self.directory_entry(directory),
             Ref::Index(part)=>self.index_entry(part),
+            Ref::Listing(part)=>self.listing_entry(part),
             Ref::Player(id)=>self.player_sheet(id),
             Ref::Location(id)=>self.place_sheet(id),
             Ref::Boss(id)=>self.boss_sheet(id),
@@ -859,90 +873,138 @@ impl<'a> Ctx<'a> {
     }
 
     fn directory_entry(&self,directory:Directory)->Entry {
-        let Directory::Floor=directory;
-        Entry {kind:"directory",eyebrow:"World guide".into(),title:"Floor guide".into(),tip:String::new(),body:self.floor_directory(),attrs:self.data("size","sheet")}
+        let body=match directory {Directory::Floor=>self.floor_guide(),Directory::Complete=>self.complete_directory()};
+        Entry {kind:"directory",eyebrow:"World guide".into(),title:"Floor guide".into(),tip:String::new(),body,attrs:self.data("size","sheet")}
     }
 
-    fn floor_directory(&self)->String {
+    /// The bosses the tab has reached with where each stands and how it ended: "Floor 1", "Floor 2 field boss", and "fell day 18" or
+    /// "standing". The note leaves the floor to the caller to say as it likes.
+    fn boss_rows(&self)->Vec<(String,Option<u8>,bool,String)> {
         let content=&self.saved.content;
-        let row=|name:String,note:String|context! {name=>html(name),note};
-        let mut bestiary:BTreeMap<Option<u8>,Vec<Value>>=BTreeMap::new();
-        for monster in content.monsters.iter().filter(|monster|self.reached_monster(monster.id)) {
-            let floor=content.floors.iter().find(|floor|floor.monsters.contains(&monster.id)).map(|floor|floor.number);
-            bestiary.entry(floor).or_default().push(row(self.mention(Ref::Monster(monster.id)),format!("Level {}",monster.level)));
-        }
-        let mut places:BTreeMap<Option<u8>,Vec<Value>>=BTreeMap::new();
-        for place in content.locations.iter().filter(|place|self.reached_location(place.id)) {
-            places.entry(super::floors::of_location(content,place.id).map(|floor|floor.number)).or_default().push(row(self.mention(Ref::Location(place.id)),String::new()));
-        }
-        let mut bosses:BTreeMap<Option<u8>,Vec<Value>>=BTreeMap::new();
-        for boss in content.bosses.iter().filter(|boss|self.reached_boss(boss.id)) {
+        content.bosses.iter().filter(|boss|self.reached_boss(boss.id)).map(|boss|{
             let status=self.saved.world.bosses[boss.id.index()].fallen.map_or_else(||"standing".to_owned(),|(time,_)|self.say_plain("sheet-row-fell-day",&[("{day}",(time.day()).to_string())]));
-            let role=if boss.field {"Field boss"} else {"Floor boss"};
-            bosses.entry(super::floors::of_location(content,boss.location).map(|floor|floor.number)).or_default().push(row(self.mention(Ref::Boss(boss.id)),format!("{role} · {status}")));
-        }
-        // A column's rows under the floor each belongs to: the floors in order, then whatever belongs to none.
-        let column=|title:&str,floors:BTreeMap<Option<u8>,Vec<Value>>,other:&str| {
-            let count:usize=floors.values().map(Vec::len).sum();
-            let (unplaced,placed):(Vec<_>,Vec<_>)=floors.into_iter().partition(|(floor,_)|floor.is_none());
-            let groups:Vec<Value>=placed.into_iter().chain(unplaced).map(|(floor,rows)|context! {title=>floor.map_or_else(||other.to_owned(),|floor|format!("Floor {floor}")),rows}).collect();
-            context! {title,count,groups}
-        };
-        let (players,fields,moments)=self.players_directory();
-        self.assets.render("floor-guide.html",context! {players,population=>self.saved.world.players.len(),fields,moments,columns=>[column("Bestiary",bestiary,"Other creatures"),column("Places",places,"Other places"),column("Bosses",bosses,"Other bosses")]})
+            (self.mention(Ref::Boss(boss.id)),super::floors::of_location(content,boss.location).map(|floor|floor.number),boss.field,status)
+        }).collect()
     }
 
-    /// The guide's players in the order of the standings, the fields they can be ranked by, and
-    /// the moments a rank course runs across. A player carries a rank and a figure for every field.
-    fn players_directory(&self)->(Vec<Value>,Vec<Value>,String) {
-        struct Metric {key:String,title:String,ranked_by:String,ranks:Vec<usize>,scores:Vec<String>,field_title:Option<String>}
-        let players=self.saved.world.players.len();
-        let fields=self.fields();
-        let moment=self.field_progression.get(self.progression_index);
-        let xp_field=fields.iter().position(|field|field.title=="Fighting");
-        let xp_ranks=xp_field.and_then(|index|moment.map(|moment|moment.field_ranks[index].clone()))
-            .unwrap_or_else(||moment.map_or_else(||self.standings.players.iter().map(|standing|standing.rank).collect(),|moment|moment.xp_ranks.clone()));
-        let xp_scores:Vec<_>=self.standings.players.iter().zip(&self.saved.world.players).map(|(standing,player)|format!("Level {} · {} XP",player.body.level,super::grouped(standing.xp))).collect();
-        let mut metrics=vec![Metric {key:"xp".into(),title:"Fighting".into(),ranked_by:fields.iter().find(|field|field.title=="Fighting").map_or_else(||"experience earned, as the standings are".into(),|field|field.ranked_by.clone()),ranks:xp_ranks,scores:xp_scores,field_title:Some("Fighting".into())}];
-        for (index,field) in fields.iter().enumerate().filter(|(_,field)|field.title!="Fighting") {
-            let ranks=moment.map_or_else(||{
-                let mut ranks=vec![players+1;players];
-                for (place,placing) in field.placings.iter().enumerate() {ranks[placing.player.index()]=place+1;}
-                ranks
-            },|moment|moment.field_ranks[index].clone());
-            let mut scores=vec!["No recorded work".to_owned();players];
-            for placing in &field.placings {scores[placing.player.index()]=placing.figures.iter().map(|figure|figure.text.as_str()).collect::<Vec<_>>().join(" · ");}
-            metrics.push(Metric {key:format!("f{index}"),title:field.title.clone(),ranked_by:field.ranked_by.clone(),ranks,scores,field_title:Some(field.title.clone())});
+    /// The people the tab lists, in the order of its standings.
+    fn listed_players(&self)->Vec<PlayerId> {
+        self.standings.order.iter().take(LISTED_PLAYERS).copied().collect()
+    }
+
+    /// What the tab reached by creature and by place, each grouped under the floor it belongs to: the floors in order, then whatever
+    /// belongs to none.
+    fn directory_floors<T>(&self,mut group:Vec<(Option<u8>,T)>)->Vec<(Option<u8>,Vec<T>)> {
+        group.sort_by_key(|(floor,_)|floor.map_or(u16::MAX,u16::from));
+        let mut floors:Vec<(Option<u8>,Vec<T>)>=Vec::new();
+        for (floor,item) in group {
+            match floors.last_mut().filter(|(last,_)|*last==floor) {Some((_,held))=>held.push(item),None=>floors.push((floor,vec![item]))}
         }
-        let moments:Vec<_>=self.field_progression.iter().take(self.progression_index+1).collect();
-        let labels=if moments.is_empty() {"[]".into()} else {format!("[{}]",moments.iter().map(|moment|format!("\"{}\"",moment.label)).collect::<Vec<_>>().join(","))};
-        let mut rows=Vec::new();
-        for id in self.standings.order.iter().take(LISTED_PLAYERS) {
+        floors
+    }
+
+    /// The tab's creatures and places by floor, each as a mention and, for a creature, its level.
+    fn bestiary_by_floor(&self)->Vec<(Option<u8>,Vec<(String,String)>)> {
+        let content=&self.saved.content;
+        self.directory_floors(content.monsters.iter().filter(|monster|self.reached_monster(monster.id)).map(|monster|{
+            (content.floors.iter().find(|floor|floor.monsters.contains(&monster.id)).map(|floor|floor.number),(self.mention(Ref::Monster(monster.id)),format!("Level {}",monster.level)))
+        }).collect())
+    }
+    fn places_by_floor(&self,visited:Option<bool>)->Vec<(Option<u8>,Vec<String>)> {
+        let content=&self.saved.content;
+        self.directory_floors(content.locations.iter().filter(|place|self.reached_location(place.id)&&visited.is_none_or(|visited|visited!=self.unvisited(place.id))).map(|place|{
+            (super::floors::of_location(content,place.id).map(|floor|floor.number),self.mention(Ref::Location(place.id)))
+        }).collect())
+    }
+
+    /// The first screen of the guide: the bosses, then the people, the creatures and the places each cut to the few that open it,
+    /// every one ending in the link that opens the rest.
+    fn floor_guide(&self)->String {
+        // How many of each column's names the first screen gives.
+        const PEOPLE:usize=10;const CREATURES:usize=12;const PLACES:usize=10;const RANKINGS:usize=5;
+        let everyone=self.key(Ref::Directory(Directory::Complete));
+        let floor_said=|floor:Option<u8>,other:&str|floor.map_or_else(||other.to_owned(),|floor|format!("Floor {floor}"));
+        let bosses:Vec<Value>=self.boss_rows().into_iter().map(|(name,floor,field,status)|{
+            let place=match (floor,field) {(Some(floor),true)=>format!("Floor {floor} field boss"),(Some(floor),false)=>format!("Floor {floor}"),(None,_)=>"Field boss".to_owned()};
+            context! {name=>html(name),note=>format!("{place} · {status}")}
+        }).collect();
+        let listed=self.listed_players();
+        let rankings:Vec<String>=self.fields().iter().map(|field|field.title.clone()).collect();
+        let people:Vec<Value>=listed.iter().take(PEOPLE).map(|id|{
             let standing=self.standings.players[id.index()];
             if standing.rank<=FEATURED_DIRECTORY {self.featured.borrow_mut()[id.index()]=true;}
-            let progress=metrics.iter().map(|metric|{
-                let ranks:Vec<usize>=moments.iter().map(|moment|{
-                    if metric.key=="xp" {moment.xp_ranks[id.index()]} else {
-                        metric.field_title.as_deref().and_then(|title|moment.fields.iter().position(|field|field.title==title).map(|index|moment.field_ranks[index][id.index()])).unwrap_or(players+1)
-                    }
-                }).collect();
-                // A field the person never placed in is left out; the page reads it as unranked at every moment.
-                (ranks.iter().any(|rank|*rank<=players)).then(||format!("\"{}\":[{}]",metric.key,ranks.iter().map(usize::to_string).collect::<Vec<_>>().join(",")))
-            }).flatten().collect::<Vec<_>>().join(",");
-            // The entry is tab-specific, so unlike a shared biography these player links carry their standing.
-            let rank=metrics[0].ranks[id.index()];
-            let graph=if moments.len()==1 {self.life_spark(*id)} else {
-                let graph_ranks:Vec<_>=if moments.is_empty() {vec![rank]} else {moments.iter().map(|moment|moment.xp_ranks[id.index()]).collect()};
-                rank_graph(self.assets,&graph_ranks,players)
-            };
-            rows.push(context! {
-                id=>id.0,progress=>format!("{{{progress}}}"),name=>html(self.mention(Ref::Player(*id))),course=>html(graph),
-                ranks=>metrics.iter().map(|metric|metric.ranks[id.index()]).collect::<Vec<_>>(),
-                scores=>metrics.iter().map(|metric|metric.scores[id.index()].clone()).collect::<Vec<_>>(),
-            });
+            context! {rank=>standing.rank,name=>html(self.mention(Ref::Player(*id))),figure=>format!("{} XP",super::grouped(standing.xp))}
+        }).collect();
+        // A column's rows under the floor each belongs to, from the first, until it has as many as the screen holds.
+        let cut=|floors:Vec<(Option<u8>,Vec<Value>)>,room:usize,other:&str|{
+            let (mut rows,mut left)=(Vec::new(),room);
+            for (floor,held) in floors {
+                if left==0 {break;}
+                rows.push(context! {floor=>floor_said(floor,other)});
+                for row in held.into_iter().take(left) {rows.push(row);left-=1;}
+            }
+            rows
+        };
+        let creatures=self.bestiary_by_floor();
+        let creature_count:usize=creatures.iter().map(|(_,held)|held.len()).sum();
+        let creature_rows=cut(creatures.into_iter().map(|(floor,held)|(floor,held.into_iter().map(|(name,level)|context! {name=>html(name),figure=>level}).collect())).collect(),CREATURES,"Other creatures");
+        let places=self.places_by_floor(None);
+        let place_count:usize=places.iter().map(|(_,held)|held.len()).sum();
+        let place_rows=cut(places.into_iter().map(|(floor,held)|(floor,held.into_iter().map(|name|context! {name=>html(name),figure=>""}).collect())).collect(),PLACES,"Other places");
+        self.assets.render("floor-guide.html",context! {
+            bosses,everyone,
+            people=>people,people_count=>listed.len(),people_more=>listed.len().saturating_sub(PEOPLE),
+            rankings_more=>rankings.len().saturating_sub(RANKINGS),rankings=>rankings.into_iter().take(RANKINGS).collect::<Vec<_>>(),
+            creatures=>creature_rows,creature_count,creature_more=>creature_count.saturating_sub(CREATURES),
+            places=>place_rows,place_count,place_more=>place_count.saturating_sub(PLACES),
+        })
+    }
+
+    /// Everyone and everything the tab has reached: the bosses, the first ten people by experience and the rest by level, the
+    /// places by floor and the creatures by level. Names are set as running lines, a mention each, for there are hundreds.
+    fn complete_directory(&self)->String {
+        const TOP:usize=10;
+        let listed=self.listed_players();
+        let world=&self.saved.world;
+        let rows:Vec<Value>=listed.iter().take(TOP).map(|id|{
+            let standing=self.standings.players[id.index()];
+            if standing.rank<=FEATURED_DIRECTORY {self.featured.borrow_mut()[id.index()]=true;}
+            context! {rank=>standing.rank,name=>html(self.mention(Ref::Player(*id))),xp=>format!("{} XP",super::grouped(standing.xp)),level=>world.players[id.index()].body.level}
+        }).collect();
+        // The rest, by level from the highest, in the order of the standings within each.
+        let mut by_level:BTreeMap<std::cmp::Reverse<u32>,Vec<String>>=BTreeMap::new();
+        for id in listed.iter().skip(TOP) {
+            if self.standings.players[id.index()].rank<=FEATURED_DIRECTORY {self.featured.borrow_mut()[id.index()]=true;}
+            by_level.entry(std::cmp::Reverse(u32::from(world.players[id.index()].body.level))).or_default().push(self.mention(Ref::Player(*id)));
         }
-        let fields=metrics.iter().map(|metric|context! {key=>metric.key.clone(),title=>metric.title.clone(),ranked_by=>metric.ranked_by.clone()}).collect();
-        (rows,fields,labels)
+        let levels:Vec<Value>=by_level.into_iter().map(|(std::cmp::Reverse(level),people)|context! {level,count=>people.len(),people=>people.into_iter().map(html).collect::<Vec<_>>()}).collect();
+        let rankings:Vec<String>=self.fields().iter().map(|field|field.title.to_lowercase()).collect();
+        let also=match rankings.len() {
+            0|1=>String::new(),
+            count=>{
+                let shown:Vec<&str>=rankings.iter().take(3).map(String::as_str).collect();
+                let more=count-shown.len();
+                if more==0 {format!(" · also ranked by {}",shown.join(", "))} else {format!(" · also ranked by {} and {more} more works",shown.join(", "))}
+            }
+        };
+        let floor_said=|floor:Option<u8>|floor.map_or_else(||"Other places".to_owned(),|floor|format!("Floor {floor}"));
+        let places:Vec<Value>=self.places_by_floor(Some(true)).into_iter().map(|(floor,names)|context! {floor=>floor_said(floor),count=>names.len(),names=>names.into_iter().map(html).collect::<Vec<_>>()}).collect();
+        let unvisited=self.unvisited_places().len();
+        let mut creatures:BTreeMap<u16,Vec<String>>=BTreeMap::new();
+        for monster in self.saved.content.monsters.iter().filter(|monster|self.reached_monster(monster.id)) {
+            creatures.entry(monster.level).or_default().push(self.mention(Ref::Monster(monster.id)));
+        }
+        let creature_count:usize=creatures.values().map(Vec::len).sum();
+        let creatures:Vec<Value>=creatures.into_iter().map(|(level,names)|context! {level,count=>names.len(),names=>names.into_iter().map(html).collect::<Vec<_>>()}).collect();
+        let bosses:Vec<Value>=self.boss_rows().into_iter().map(|(name,floor,field,status)|{
+            let place=match (floor,field) {(Some(floor),true)=>format!("floor {floor} · field boss"),(Some(floor),false)=>format!("floor {floor} · floor boss"),(None,_)=>"field boss".to_owned()};
+            context! {name=>html(name),place,status}
+        }).collect();
+        self.assets.render("directory-all.html",context! {
+            bosses,rows,levels,people_said=>format!("{}, by experience earned{also}",listed.len()),
+            places,unvisited=>(unvisited>0).then(||context! {said=>format!("and {} more that no one has been to",super::grouped(u64::try_from(unvisited).expect("a count fits"))),key=>self.key(Ref::Index(IndexPart::Places))}),
+            creatures,creature_count,
+        })
     }
 
     /// The creatures that can be met at a place, in the order its encounter table lists them.
@@ -1148,25 +1210,31 @@ impl<'a> Ctx<'a> {
         let saved=self.saved;let item=&saved.content.items[id.index()];let links=&saved.world.links;
         let quality=i32::try_from(a2_sim::life::apothecary::remedy_quality(&saved.content,id,grade.unwrap_or(a2_content::making::PLAIN))).expect("quality fits");
         let held=instance.map(|instance|&saved.world.items[instance.index()]);
-        // The kind line says the rarity and the class; the figures under the lede are what the piece is made to do.
+        // The kind line says the rarity, the class and its type or slot; the figures under the lede are what the piece is made to do.
+        // What a vendor sells is one of many alike, so its wear is no fact of it (the tooltip keeps it). Of what no vendor sells, a
+        // worn piece draws its wear as a gauge and one at its full says the figure: a full gauge says nothing.
         let durability=match held {
-            Some(held) if item.durability>0=>Some(self.assets.render("blocks.html",context! {blocks=>vec![context! {is=>"meter",kind=>"durability",share=>i64::from(held.durability)*1000/i64::from(item.durability),said=>format!("Durability {} of {}",held.durability,item.durability),reveal=>format!("{} of {}",held.durability,item.durability)}]}).trim().to_owned()),
-            None if item.durability>0&&matches!(item.kind,a2_content::ItemKind::Weapon|a2_content::ItemKind::Armor)=>Some(item.durability.to_string()),
+            _ if item.buy_price>0=>None,
+            Some(held) if item.durability>0&&held.durability<item.durability=>Some(self.assets.render("blocks.html",context! {blocks=>vec![context! {is=>"meter",kind=>"durability",share=>i64::from(held.durability)*1000/i64::from(item.durability),said=>format!("Durability {} of {}",held.durability,item.durability),reveal=>format!("{} of {}",held.durability,item.durability)}]}).trim().to_owned()),
+            _ if item.durability>0=>Some(item.durability.to_string()),
             _=>None,
         };
         let mut figures:Vec<(&str,String)>=Vec::new();
         match item.kind {
-            a2_content::ItemKind::Weapon=>figures.extend([("Attack",item.attack.to_string()),("Each plus",format!("+{}",item.per_plus)),("Takes up to",format!("+{}",item.max_plus))]),
-            a2_content::ItemKind::Armor=>figures.extend([("Slot",proper_name(item.armor_slot.expect("armor has a slot").name())),("Defense",item.defense.to_string())]),
+            a2_content::ItemKind::Weapon=>{
+                figures.push(("Attack",item.attack.to_string()));
+                if item.max_plus>0 {figures.push(("Upgrades",format!("+{} each, up to +{}",item.per_plus,item.max_plus)));}
+            },
+            a2_content::ItemKind::Armor=>figures.push(("Defense",item.defense.to_string())),
             _=>{},
         }
         let remedy=saved.content.remedy(id);
         if let Some(remedy)=remedy {figures.push(("Kind",remedy.kind.name().replace('-'," ")));}
         figures.extend(durability.map(|durability|("Durability",durability)));
-        if item.buy_price>0 {figures.push(("Vendor",self.say_html("sheet-item-prices",&[("{buy}",super::grouped(u64::from(item.buy_price))),("{sell}",super::grouped(u64::from(item.sell_price))),("{col}",self.mention(Word::Col))])));}
-        // A strip holds a few figures. What a player buys by is the attack, the wear and the price, so where a piece has more
-        // than the strip holds, what goes is how much a plus adds, which is the same for nearly every weapon and is in its tooltip.
-        if figures.len()>super::skeleton::MAX_HIGHLIGHTS {figures.retain(|(label,_)|*label!="Each plus");}
+        if item.buy_price>0 {
+            let money=|amount:u16|format!("<span class=\"col-n\">{}</span>",super::grouped(u64::from(amount)));
+            figures.push(("Vendor",self.say_html("sheet-item-prices",&[("{buy}",money(item.buy_price)),("{sell}",money(item.sell_price)),("{col}",self.mention(Word::Col))])));
+        }
         assert!(figures.len()<=super::skeleton::MAX_HIGHLIGHTS,"an item's figures fit a strip of facts");
         // Where the fight's rules for it are kept.
         let rules=links.equipment.get(id.index()).copied().flatten().map(|piece|self.rules_link(Rule::Equipment(piece),if matches!(saved.battle.equipment[piece.index()].kind,a2_battle::pack::EquipKind::Weapon(_)) {"How it strikes, by the rules of the fight"} else {"How it is used, by the rules of the fight"}));
@@ -1183,6 +1251,8 @@ impl<'a> Ctx<'a> {
             if !used.effects.is_empty() {does=does.add("In a fight",self.effect_list("In a fight",&self.effect_lines(&used.effects,quality)));}
         }
         let story=instance.and_then(|instance|self.thing_story(instance));
+        let strip=instance.and_then(|instance|self.thing_strip(instance));
+        let has_story=story.is_some();
         let mut preview=Vec::new();
         if let Some(held)=held {
             if item.durability>0 {preview.push(format!("Durability {} / {}",held.durability,item.durability));}
@@ -1221,15 +1291,29 @@ impl<'a> Ctx<'a> {
             let total=told.len();
             let mut rows:Vec<Row>=told.into_iter().map(|(day,told)|Self::named_row(told,Self::muted(&day))).collect();
             if total>super::skeleton::MAX_ROWS {rows.drain(2..total-2);rows.insert(2,Self::named_row(format!("<span class=\"detail\">{} more lines between these</span>",total-4),String::new()));}
-            sheet=sheet.section("story","Where it has been",None,self.listed(rows,|_|String::new()));
+            let story=strip.unwrap_or_else(||self.listed(rows,|_|String::new()));
+            sheet=sheet.section("story","Where it has been",None,story);
+        }
+        // A piece with no upgrade and no story of its own is one of its kind's copies, and says how many the world holds.
+        if !has_story&&held.is_some_and(|held|held.plus==0) {
+            let copies=saved.world.items.iter().filter(|piece|piece.kind==id).count();
+            if copies>1 {sheet=sheet.section("copies","",None,format!("<p class=\"remark\">One of {} copies in the world.</p>",super::grouped(copies as u64)));}
         }
         sheet=sheet.section("does","What it does",None,does.html(self.assets,"wide"));
         if instance.is_none() {sheet=sheet.section("followed","Followed",None,self.lots_of_kind(id));}
         let body=sheet.html(self.assets);
-        let weapon_type=item.weapon_type.filter(|_|matches!(item.kind,a2_content::ItemKind::Weapon)).map(|kind|saved.content.weapon_types[kind.index()].title.to_lowercase());
-        let class=format!("{} {}{}",proper_name(rarity_name(item.rarity)),class_name(item.kind),weapon_type.map_or_else(String::new,|kind|format!(" · {kind}")));
+        // What sorts it within its class: the type of a weapon, the slot an armor is worn in.
+        let sorted_by=match item.kind {
+            a2_content::ItemKind::Weapon=>item.weapon_type.map(|kind|saved.content.weapon_types[kind.index()].title.to_lowercase()),
+            a2_content::ItemKind::Armor=>item.armor_slot.map(|slot|slot.name().replace('-'," ")),
+            _=>None,
+        };
+        let class=format!("{} {}{}",proper_name(rarity_name(item.rarity)),class_name(item.kind),sorted_by.map_or_else(String::new,|kind|format!(" · {kind}")));
         let tip=preview.join("\n");
-        Entry {kind:"item",eyebrow:class,title:match (instance,grade) {(Some(instance),_)=>gear_name(saved,instance),(None,Some(grade))=>self.label(Ref::Graded(id,grade)),(None,None)=>proper_name(&item.name)},tip,body,attrs:format!("{}{}",self.data("rarity",rarity_name(item.rarity)),self.icon_attr(saved.codex.item_icon(id)))}
+        // A weapon's type is the link its kind line ends in: it opens the family of fighting techniques for it.
+        let family=item.weapon_type.filter(|_|matches!(item.kind,a2_content::ItemKind::Weapon)).and_then(|kind|links.family_types.iter().position(|held|*held==Some(kind)))
+            .map_or_else(String::new,|family|self.data("eyebrow-of",self.key(Ref::Term(super::codex::Term::Rule(a2_analysis::told::Rule::Family(a2_battle::FamilyId(family as u8)))))));
+        Entry {kind:"item",eyebrow:class,title:match (instance,grade) {(Some(instance),_)=>gear_name(saved,instance),(None,Some(grade))=>self.label(Ref::Graded(id,grade)),(None,None)=>proper_name(&item.name)},tip,body,attrs:format!("{}{}{family}",self.data("rarity",rarity_name(item.rarity)),self.icon_attr(saved.codex.item_icon(id)))}
     }
 }
 
@@ -1265,7 +1349,7 @@ fn only_a_lede(body:&str)->Option<&str> {
 }
 
 fn entity_kind(target:Ref)->&'static str {
-    match target {Ref::Directory(_)=>"directory",Ref::Index(_)=>"glossary",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)|Ref::Bands(_)|Ref::BandRoll|Ref::BandLines(_)|Ref::Rare(..)|Ref::Wonder(_)=>"record"}
+    match target {Ref::Directory(_)=>"directory",Ref::Index(_)|Ref::Listing(_)=>"glossary",Ref::Player(_)=>"player",Ref::Location(_)=>"location",Ref::Boss(_)=>"boss",Ref::Monster(_)=>"monster",Ref::Kind(_)|Ref::Graded(..)|Ref::Gear(_)|Ref::Lot(_)=>"item",Ref::Fight(_)=>"battle",Ref::Term(_)=>"term",Ref::Work(_)=>"work",Ref::Group(_)|Ref::Company(_)|Ref::Household(_)|Ref::Raid(_)=>"group",Ref::Why(_)=>"why",Ref::Death(_)=>"death",Ref::Fact(_)=>"fact",Ref::Expedition(_)=>"expedition",Ref::Craft(..)|Ref::Bands(_)|Ref::BandRoll|Ref::BandLines(_)|Ref::Rare(..)|Ref::Wonder(_)=>"record"}
 }
 
 /// Podium styling hooks: the top ten carry their rank and the top three a medal.

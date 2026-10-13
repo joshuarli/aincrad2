@@ -17,5 +17,5 @@
 {% for tie in rows %}
     <div class="row person"><span>{{ tie.who }}{% if tie.career %}<span class="detail">{{ tie.career }}</span>{% endif %}</span><span class="detail">{{ tie.how }}</span>{% if tie.said %}<span class="said">{{ tie.said }}</span>{% endif %}</div>
 {% endfor %}
-{% if has_best %}<div class="row"><span><span class="detail">{{ knows_well }}</span> {{ best }}</span></div>{% endif %}
+{% if has_best %}<div class="row knows-best"><span><span class="detail">{{ knows_well }}</span> {{ best }}</span></div>{% endif %}
 {% if others %}{{ more(others.said, others.key, "directory") }}{% endif %}

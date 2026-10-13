@@ -37,7 +37,7 @@
 {% endmacro %}
 
 {# One line of a dated timeline. #}
-{% macro story_line(line) %}<li>{% if line.day %}<span class="day">{{ line.day }}</span>{% endif %}{{ line.told }}</li>{% endmacro %}
+{% macro story_line(line) %}<li>{% if line.day %}<span class="day">{{ line.day }}</span>{% endif %}<span class="told">{{ line.told }}</span></li>{% endmacro %}
 
 {# A dated timeline: a day, then what happened on it. A long one tells its first eight lines and
    its last sixteen and says how many came between: a band's sworn promises or a busy

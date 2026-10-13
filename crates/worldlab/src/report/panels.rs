@@ -36,7 +36,7 @@ struct Panel {
 // The notable events and expeditions are listed once, on the world tab: a floor holds no list of them.
 // A floor's places are drawn on its own tab; the world tab holds none of them.
 const PANELS:&[Panel]=&[
-    Panel {goes_to:"timeline",anchor:"timeline",visible:|_,_|true,render:|ctx,_,anchor|ctx.timeline_figure(anchor,false)},
+    Panel {goes_to:"timeline",anchor:"timeline",visible:|_,_|true,render:|ctx,_,anchor|ctx.timeline_sheet(anchor)},
     Panel {goes_to:"places",anchor:"places",visible:|ctx,tab|tab.floor.is_some()&&!ctx.saved.content.floors.is_empty(),render:|ctx,_,anchor|ctx.places_section(anchor)},
     Panel {goes_to:"economy",anchor:"economy",visible:|ctx,_|!ctx.economy().is_quiet(),render:|ctx,_,anchor|ctx.economy_section(anchor)},
     Panel {goes_to:"companies",anchor:"companies",visible:|ctx,tab|ties::any(ctx,tab.scope())||!ctx.scoped_bands(tab.scope()).is_empty(),render:|ctx,tab,anchor|ctx.groups_section(anchor,tab.scope())},

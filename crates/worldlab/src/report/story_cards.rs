@@ -60,10 +60,12 @@ fn lead_of(tab:&Tab,card:&Card)->String {
     }
 }
 
-/// A card's lead and dek as one passage.
+/// A card's lead and dek as one passage. The dek of a march that took a lord counts the calls that mustered it, which the raid's own sheet tells.
 fn passage(tab:&Tab,card:&Card)->String {
     let mut text=lead_of(tab,card);
-    if let Some(dek)=&card.dek {let dek=tokens(dek);if !dek.is_empty() {text.push(' ');text.push_str(&dek);}}
+    if fall_of(tab,card).is_none() {
+        if let Some(dek)=&card.dek {let dek=tokens(dek);if !dek.is_empty() {text.push(' ');text.push_str(&dek);}}
+    }
     text
 }
 
@@ -113,7 +115,10 @@ pub(super) fn chapter(tab:&Tab,card:&Card,title:String,elsewhere:&HashMap<EventI
         None=>lead_of(tab,card),
     };
     chapter.add(lead,[card.core]);
-    if let Some(dek)=&card.dek {let dek=tokens(dek);if !dek.is_empty() {chapter.add(dek,[card.core]);}}
+    // The dek of a march that took a lord counts the calls that mustered it: the raid's own sheet tells them.
+    if fall_of(tab,card).is_none() {
+        if let Some(dek)=&card.dek {let dek=tokens(dek);if !dek.is_empty() {chapter.add(dek,[card.core]);}}
+    }
     let mut seen=BTreeSet::new();
     for beat in beats {
         let day=world.chronicle[beat.event.index()].time.day();
