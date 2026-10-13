@@ -8,10 +8,10 @@
     <p class="lede">{{ claim }}</p>
     <div class="lanes">
         {% for floor in floors %}
-        <div class="daylane"><span class="k">Floor {{ floor.number }}<small>{{ floor.said }}</small></span><div class="track stage">
+        <div class="daylane"><span class="k">Floor {{ floor.number }}<small>{{ floor.said }}</small></span><div class="track stage floor-track">
             <span class="floorbar{% if floor.open %} open{% endif %}" style="left: {{ floor.from }}%; width: {{ floor.wide }}%"{% if floor.first %} data-reveal="{{ floor.first }}" tabindex="0"{% endif %}></span>
-            {% if floor.fall %}<a class="pin" data-ref="{{ floor.fall.link.key }}" data-kind="{{ floor.fall.link.kind }}"{% if floor.fall.link.result %} data-result="{{ floor.fall.link.result }}"{% endif %} style="--p: {{ floor.fall.at }}"><span class="dia"></span></a>{% endif %}
-            {% for lord in floor.lords %}<a class="pin ref" data-ref="{{ lord.key }}" data-kind="boss" style="--p: {{ lord.at }}">{{ lord.name }}</a>{% endfor %}
+            {% if floor.fall %}<a class="pin" data-ref="{{ floor.fall.link.key }}" data-kind="{{ floor.fall.link.kind }}"{% if floor.fall.link.result %} data-result="{{ floor.fall.link.result }}"{% endif %} style="--p: {{ floor.fall.at }}; top: 20px"><span class="dia"></span></a>{% endif %}
+            {% for lord in floor.lords %}<a class="pin ref lord" data-ref="{{ lord.key }}" data-kind="boss" style="--p: {{ lord.at }}">{{ lord.name }}</a>{% endfor %}
         </div></div>
         {% endfor %}
         <div class="daylane"><span class="k">Alive<small>{{ alive.said }}</small></span><div class="track stage" role="img" aria-label="{{ alive.label }}">

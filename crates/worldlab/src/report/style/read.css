@@ -98,7 +98,10 @@
 .read-timeline svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
 .read-timeline svg path { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .read-timeline svg path.calls { stroke: var(--rule); stroke-width: 1; }
-.read-timeline .floorbar { position: absolute; top: 10px; height: var(--s2); border-radius: var(--radius-pill); background: var(--c-place); }
+.read-timeline .floor-track { height: 28px; }
+/* A lord met in the field is named above the floor's bar, so that the bar never strikes through its name. */
+.read-timeline .pin.lord { top: 0; transform: translate(-50%, 0); font-size: var(--t-small); }
+.read-timeline .floorbar { position: absolute; top: 16px; height: var(--s2); border-radius: var(--radius-pill); background: var(--c-place); }
 .read-timeline .floorbar.open { background: color-mix(in srgb, var(--c-place) 35%, var(--surface)); }
 .read-timeline .stage { position: relative; }
 
