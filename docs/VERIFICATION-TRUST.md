@@ -1,0 +1,53 @@
+# Verification trust boundary
+
+The dossier is unsigned evidence. It is not an authenticated attestation and makes
+no claim about publisher authority, release security, universal implementation
+refinement, port equivalence, balance or narrative quality.
+
+| Component | Assumption | Relevant evidence |
+|---|---|---|
+| Specification | The reviewed statement and semantic dependency closure express intended behavior | Independent reviews, positive witnesses and weakened-model counterexamples |
+| Lean | The pinned logic/kernel/checker behaves correctly | Registered theorem axiom audit and fresh kernel replay; both required |
+| Oracle | Compiled oracle execution implements its Lean model | Differential cases and kernel-checked small-instance anchors |
+| Rust | The compiler/runtime executes the nominated source correctly | Actual executable bytes, its own recorded descriptor and bounded build parity |
+| Extraction | Projection and translation cover the claimed implementation fields | Field inventory, independent reader comparison and adapter mutations |
+| Identity | BLAKE3 computation/collision resistance and subject associations are correct | Domain-separated request/tree identities and wrong-binding tests |
+| Filesystem | Parent directories are trusted and stable while files are retained and executed | Symlink/special-file refusal, loader-retained release buffers and before/after input identities |
+| Host/storage | OS, filesystem and PostgreSQL satisfy their published boundaries | Real fault drills; no filesystem/database/hardware correctness proof |
+| Harness | Cases, counts, filters, recipes and selected observations faithfully express obligations | Pinned recipes, complete counts, semantic mutations and independent rerun |
+
+The axiom policy permits only the reviewed allow-list. Kernel replay alone does not
+reject admitted results: the axiom audit is a separate obligation. No external Lean
+checker is qualified by the dossier mechanism. A fresh replay of prebuilt objects is
+not a clean rebuild from source. Qualification must separately rebuild the pinned
+proof inputs without untrusted cached objects and retain that build's result.
+
+Commands run with a cleared environment and exactly the nomination's explicit
+overrides. Every command has a timeout and retained stdout/stderr. The runner kills
+the recipe's owned Unix process group and reaps its direct child on timeout. Cleanup
+errors remain in the inconclusive record. Linux/macOS supply the trusted `/bin/kill`
+utility for group cleanup. No production credentials belong in an override. The current runner is
+not a sandbox for hostile nominated programs, an authenticated publisher or a
+general build-system reproducibility guarantee. Recipes are reviewed, trusted local
+commands; their complete executable dependencies must be retained as inputs and named
+in the assumptions when the OS/toolchain supplies them.
+
+Files and directory contents are read as bytes, with ordered names, exact lengths
+and digests. Symlinks and special files are refused at every retained input node.
+Archival checks the copy against the nomination; release copies use the loader's
+held buffers. Ancestor path substitution by an untrusted concurrent writer is outside
+the trusted-parent boundary. Each dossier/reproduction destination must be new;
+partial failed work remains diagnostic evidence and cannot pass a policy.
+
+The nominated contract/profile/closure inputs are external policy authority for a
+local decision. An internally consistent forged unsigned manifest can be fabricated;
+independent pinned nomination and actual rerun address stale reuse, not malicious
+publisher authentication. Changing relevant bytes, definitions, features, corpus,
+checker or assumptions requires fresh affected evidence. Filename, timestamp, commit
+ancestry and the absence of an error never establish freshness.
+
+Information claims exclude timing, CPU/cache usage, traffic analysis and denial of
+service. Durability claims concern committed effects for scoped request identities;
+publication may redeliver. A lost commit acknowledgement is an unknown outcome, not
+rollback. Extraction gaps, observed clauses and known baseline failures stay visible
+and must not be erased to get a passing dossier.

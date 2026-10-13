@@ -432,7 +432,7 @@ fn run() -> Result<()> {
         Err(e) => ensure(e.contains("runtime build mismatch"),&e)?,
         Ok(_) => return Err("wrong executable identity recovered".into()),
     }
-    println!("{}",serde_json::json!({"case":"A43-wrong-build","status":"pass","host":"actual-server", "scope":"durable identity mismatch; alternate executable invocation still owed"}));
+    println!("{}",serde_json::json!({"case":"A43-wrong-build","status":"pass","host":"actual-server", "scope":"durable identity mismatch; altered actual executable checked separately below"}));
     let realm = fresh(&binary,&url,release,"altered-executable")?;
     let altered = scratch.0.join("a2-server-altered-bytes");
     std::fs::copy(&binary,&altered).map_err(|e|e.to_string())?;

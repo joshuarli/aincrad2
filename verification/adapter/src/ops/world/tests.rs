@@ -74,6 +74,41 @@ fn a_turn_is_applied_through_the_public_surface() {
     assert_eq!(DRIVER.validity(&w), Ok(()));
 }
 
+#[test]
+fn refusing_a_proposal_voids_its_duties_without_closing_it() {
+    let mut world = small_world();
+    let proposal = a2_protocol::Proposal::Meet {
+        at: LocationId(0),
+        window: a2_protocol::Window { start: SimTime(10), end: SimTime(30) },
+    };
+    let proposed = world.apply(
+        PlayerId(0),
+        Turn {
+            acts: vec![Act::Propose { to: PlayerId(1), proposal, via: None }],
+            action: Action::Wait { minutes: 1 },
+        },
+    );
+    assert!(proposed.act_failures.is_empty());
+    let message = *world.players[1].standing.inbox.last().expect("recipient has a proposal message");
+    let commitment = world.standing.messages[message.index()].commitment;
+
+    let report = world.apply(
+        PlayerId(1),
+        Turn {
+            acts: vec![Act::Reply { message, accept: false }],
+            action: Action::Wait { minutes: 10 },
+        },
+    );
+
+    assert!(report.act_failures.is_empty());
+    assert_eq!(report.action_failure, None);
+    let refused = &world.standing.commitments[commitment.index()];
+    assert_eq!(refused.phase, a2_sim::state::CPhase::Refused);
+    assert_eq!(refused.obligations.len(), 2);
+    assert!(refused.obligations.iter().all(|duty| duty.status == a2_sim::state::OStatus::Void));
+    world.validate_invariants().expect("refused proposal remains valid");
+}
+
 fn base_projection() -> Json {
     project(&small_world())
 }

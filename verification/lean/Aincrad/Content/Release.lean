@@ -1,6 +1,7 @@
 import Aincrad.Content.Pack
 import Aincrad.Content.Body
 import Aincrad.Content.Battle
+import Aincrad.Content.WorldSave
 
 /-!
 Release acceptance as the loader orders it, over a snapshot of the directory.
@@ -416,6 +417,7 @@ def crossFault (bytesOf : Role → ByteArray) : Option Err :=
   | none => none
   | some v =>
     if (Battle.planFault v).isSome then some (.invalidRuntimeContent .battle)
+    else if (Battle.bridgeBossFault v).isSome then some (.invalidRuntimeContent .battle)
     else
       match Body.readGraphAt (bytesOf .world) (Pack.headerLen .world) with
       | none => none
@@ -425,6 +427,17 @@ def crossFault (bytesOf : Role → ByteArray) : Option Err :=
           match Battle.worldMonsters (bytesOf .world) (Pack.headerLen .world) with
           | none => none
           | some names => if (Battle.mirrorFault names v.species).isSome then some .packLinkOther else none
+
+theorem crossFault_none_requires_battle_bridge (bytesOf : Role → ByteArray) (v : Battle.View)
+    (readBattle : Battle.read (bytesOf .battle) (Pack.headerLen .battle) = some v)
+    (accepted : crossFault bytesOf = none) :
+    Battle.bridgeBossFault v = none := by
+  cases plan : Battle.planFault v with
+  | some fault => simp [crossFault, readBattle, plan] at accepted
+  | none =>
+    cases bridge : Battle.bridgeBossFault v with
+    | some fault => simp [crossFault, readBattle, plan, bridge] at accepted
+    | none => rfl
 
 /-- What the body reading adds to the world pack's frame: the graph's size and a digest of
 its edge endpoints (two little-endian 16-bit numbers per edge). -/

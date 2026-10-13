@@ -102,6 +102,11 @@ pub fn expected_detector(text: &str) -> Option<String> {
     })
 }
 
+/// Parse a complete mutation registration before another checker relies on its detector.
+pub(crate) fn registered_detector(text: &str) -> Result<String, String> {
+    parse_expect(text).map(|expect| expect.detector)
+}
+
 fn parse_expect(text: &str) -> Result<Expect, String> {
     let mut class = Class::Semantic;
     let (mut paths, mut cases, mut selftest, mut corpus, mut cases_file) = (None, None, None, None, None);
@@ -713,6 +718,8 @@ mod tests {
     fn expectations_name_their_class_paths_and_detector() {
         let ok = parse_expect("class semantic\npaths crates/base crates/sim\ndetector result-mismatch\ncases a b\n").unwrap();
         assert_eq!(ok.paths.unwrap(), ["crates/base", "crates/sim"]);
+        assert_eq!(registered_detector("class semantic\npaths crates/base\ndetector result-mismatch\ncases a\n").unwrap(), "result-mismatch");
+        assert!(registered_detector("class semantic\npaths crates/base\ndetector result-mismatch\n").is_err());
         // A semantic mutation patches crates; a harness mutation patches the adapter.
         assert!(parse_expect("class semantic\npaths verification/adapter/src\ndetector d\ncases a\n").is_err());
         assert!(parse_expect("class harness\npaths crates/base\nselftest t\n").is_err());

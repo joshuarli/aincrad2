@@ -5,6 +5,7 @@ import Aincrad.Information.Table
 import Aincrad.Information.Projection
 import Aincrad.Information.Decisions
 import Aincrad.Information.Disclosure
+import Aincrad.Information.BattlePolicy
 import Aincrad.Content.Decode
 import Aincrad.Content.Json
 import Aincrad.Content.Schema
@@ -25,3 +26,4 @@ import Aincrad.Battle.Theorems
 import Aincrad.Battle.FightTheorems
 import Aincrad.World.ReviewRegressions
 import Aincrad.Durability.Protocol
+import Aincrad.Durability.ConnectedControls

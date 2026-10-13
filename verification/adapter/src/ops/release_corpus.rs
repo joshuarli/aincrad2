@@ -369,7 +369,8 @@ fn edit_world(dir: &Path, edit: &str, index: usize, value: usize) -> Result<(), 
 /// Changes one decoded field of the battle pack and re-binds the packs and report that
 /// name it by fingerprint. `edit`: `drop-mirror` (species `index` stops naming its monster),
 /// `parent` (part 0 of body `index` takes parent `value`), `integrity` (part 0 of body
-/// `index` takes integrity `value`), `cycle` (parts 0 and 1 of body `index` name each other).
+/// `index` takes integrity `value`), `cycle` (parts 0 and 1 of body `index` name each other),
+/// `boss-species` (bridge boss `index` takes species `value`).
 fn edit_battle(dir: &Path, edit: &str, index: usize, value: usize) -> Result<(), String> {
     let mut battle = a2_battle::BattlePack::from_bytes(&std::fs::read(dir.join("battle.pack")).map_err(|e| e.to_string())?)
         .map_err(|e| e.to_string())?;
@@ -395,6 +396,11 @@ fn edit_battle(dir: &Path, edit: &str, index: usize, value: usize) -> Result<(),
             part(&mut battle, index, 1)?;
             battle.bodies[index].parts[0].parent = Some(a2_battle::PartId(1));
             battle.bodies[index].parts[1].parent = Some(a2_battle::PartId(0));
+        }
+        "boss-species" => {
+            let bridge = battle.bridge.as_mut().ok_or("battle pack has no bridge")?;
+            let boss = bridge.bosses.get_mut(index).ok_or("no such bridge boss")?;
+            boss.species = a2_battle::ids::SpeciesId(u16::try_from(value).map_err(|e| e.to_string())?);
         }
         other => return Err(format!("unknown battle edit {other}")),
     }
