@@ -64,10 +64,8 @@
 :is([data-section="techniques"], .ladder) .accent a[data-standing] { color: var(--accent); }
 /* A list of weapons stands close under its heading. */
 .modal-body .qrows { margin-top: var(--s1); }
-/* What is carried into a fight reads at a sheet's measure, as every sheet's lede does, and its title wears its rarity. */
-.modal:is([data-kind="item"], [data-kind="gear"]) .modal-body .lede { max-width: var(--measure); }
-/* The sheet's own opening line stands at the head's foot, where the sheet draws it: the body's padding is the space. */
-.modal:is([data-kind="item"], [data-kind="gear"]) .modal-body > .lede:first-child { margin-top: 0; }
+/* The link to the rules of the fight stands a line under what it follows, in the sheets of what is carried into one, and
+   the title of a piece of gear wears its rarity. */
 .modal:is([data-kind="item"], [data-kind="gear"]) .lede > a.more { margin-top: var(--s3); }
 .modal[data-kind="gear"] .modal-title h2 { color: var(--rarity, inherit); }
 /* The link under a lede that opens the rules of the fight stands close beneath it. */
