@@ -518,7 +518,16 @@ pub struct Report {
 /// Materializes every recipe, asks production and the oracle, and compares each answer
 /// with the class the recipe states.
 pub fn run(base_rel: &str, out_rel: &str, recipes: &str, oracle: &Path) -> Result<Report, String> {
-    let root = evidence_root();
+    run_with_evidence_root(&evidence_root(), base_rel, out_rel, recipes, oracle)
+}
+
+pub(crate) fn run_with_evidence_root(
+    root: &Path,
+    base_rel: &str,
+    out_rel: &str,
+    recipes: &str,
+    oracle: &Path,
+) -> Result<Report, String> {
     let base = root.join(base_rel);
     let out = root.join(out_rel);
     std::fs::create_dir_all(&out).map_err(|e| e.to_string())?;
