@@ -26,7 +26,7 @@
                 <div class="maneuver">
                     <div class="head">
                         <span><span class="name">{{ move.name }}</span>{% if move.tag %} <span class="tag">{{ move.tag }}</span>{% endif %}</span>
-                        <span>{% if move.cost %}<span class="cost{% if move.stamina %} stamina{% endif %}">{{ move.cost }}</span>{% endif %}{% if move.cost and move.cooldown %} · {% endif %}{% if move.cooldown %}cooldown {{ move.cooldown }}{% endif %}</span>
+                        <span>{% if move.cost %}<span class="cost{% if move.stamina %} amber{% endif %}">{{ move.cost }}</span>{% endif %}{% if move.cost and move.cooldown %} · {% endif %}{% if move.cooldown %}cooldown {{ move.cooldown }}{% endif %}</span>
                     </div>
                     {% if move.effect %}<div class="effect">{{ move.effect }}</div>{% endif %}
                     <svg viewBox="0 0 640 {{ move.height }}" width="640" height="{{ move.height }}" role="img" aria-label="{{ move.alt }}">
@@ -76,10 +76,12 @@
     <div class="shares" aria-hidden="true">{% for zone in zones %}<i style="--w: {{ zone.w }}" title="{{ zone.tip }}"></i>{% endfor %}</div>
     <section class="section parts" data-section="parts">
         <h2>Parts, by where blows land</h2>
-        <div class="prow hd"><span>Part</span><span>Blows</span><span>Integrity</span><span>{{ vitality }}</span></div>
+        <ul class="parts-list">
+        <li class="prow hd"><span>Part</span><span>Blows</span><span>Integrity</span><span>{{ vitality }}</span></li>
         {% for part in parts %}
-            <div class="prow"><span class="nm">{% for _ in part.depth %}<i class="indent"></i>{% endfor %}{{ part.name }}{% if part.detail %} <span class="detail">{{ part.detail }}</span>{% endif %}</span><span>{{ part.blows }}</span><span>{{ part.integrity }}</span><span>{{ part.vitality }}</span></div>
+            <li class="prow"><span class="nm">{% for _ in part.depth %}<i class="indent"></i>{% endfor %}{{ part.name }}{% if part.detail %} <span class="detail">{{ part.detail }}</span>{% endif %}</span><span>{{ part.blows }}</span><span>{{ part.integrity }}</span><span>{{ part.vitality }}</span></li>
         {% endfor %}
+        </ul>
     </section>
     {% for kind in kinds %}<a class="more" data-ref="{{ kind.key }}" data-kind="creature">{{ kind.said }}</a>{% endfor %}
     {% if more_kinds %}<p class="remark">and {{ more_kinds }} more kinds built on it</p>{% endif %}
@@ -88,7 +90,7 @@
     <p class="lede">{{ lede }}</p>
     <dl class="facts roomy">
         {% if used_by %}<div><dt>Used by</dt><dd>{{ names(used_by) }}</dd></div>{% endif %}
-        {% if cost %}<div><dt>Cost</dt><dd><span class="cost{% if stamina %} stamina{% endif %}">{{ cost }}</span></dd></div>{% endif %}
+        {% if cost %}<div><dt>Cost</dt><dd><span class="cost{% if stamina %} amber{% endif %}">{{ cost }}</span></dd></div>{% endif %}
         {% if cooldown %}<div><dt>Cooldown</dt><dd>{{ cooldown }}</dd></div>{% endif %}
         {% if uses %}<div><dt>Uses</dt><dd>{{ uses }}</dd></div>{% endif %}
     </dl>

@@ -286,7 +286,7 @@ impl Ctx<'_> {
             None=>context! {link=>"",plain=>proper_name(&self.term_label(Term::Rule(Rule::Species(*species))))},
         }).collect();
         let body=self.assets.render("bestiary.html",context! {sheet=>"doctrine",lede=>self.said(&lede),facts,rules,weights=>self.said(&weights),fought_by});
-        Entry {kind:"creature",eyebrow:"Doctrine".into(),title:proper_name(&self.term_label(Term::Doctrine(id))),tip:String::new(),body,attrs:String::new()}
+        Entry {kind:"doctrine",eyebrow:"Doctrine".into(),title:proper_name(&self.term_label(Term::Doctrine(id))),tip:String::new(),body,attrs:String::new()}
     }
 
     // ── A body plan ───────────────────────────────────────────────────────────────────────
