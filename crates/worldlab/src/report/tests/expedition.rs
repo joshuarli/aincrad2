@@ -136,6 +136,17 @@ fn a_raids_sheet_says_how_it_went_in_who_answered_what_it_took_and_what_weighed_
     assert!(sheet_in(&library,"r0").contains("<h2>The marches</h2><div class=\"row\"><span><a class=\"ref\" data-ref=\"x0\" data-kind=\"expedition\">"),"the company opens its march");
 }
 
+/// A march whose name already says it came home does not say so again beside the name, in its company's list of marches.
+#[test]
+fn a_march_that_came_home_is_not_told_so_twice_in_its_companys_list() {
+    let mut saved=raided();
+    saved.world.expeditions[0].ending=Ending::Home;
+    let ctx=context(&saved);
+    let company=sheet(&ctx,Ref::Raid(RaidId(0)));
+    let marches=plain(company.split("data-marches").nth(1).expect("the company lists its marches"));
+    assert_eq!(marches.matches("came home").count(),1,"{marches}");
+}
+
 #[test]
 fn an_outing_whose_log_was_not_kept_is_told_from_the_chronicle_and_says_so() {
     let mut saved=fixture();
