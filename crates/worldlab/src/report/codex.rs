@@ -1185,7 +1185,7 @@ impl<'a> Ctx<'a> {
             Word::Phase=>Prose::new("A stretch of a boss fight, begun when the boss's health falls below a set share. It can change how the boss fights, call its guard or enrage it."),
             Word::AdvisedPower=>Prose::new("The combined strength lore advises against a boss. A belief, not a rule."),
             Word::LastBlow=>Prose::new("The blow credited with killing its target. A ").then(self.the(Word::FloorBoss)).say(" reward uses the boss's own killing blow, even if guards fall later."),
-            Word::DamageDealt=>self.rule(Rule::Gauge(pack.core.vitality)).say(" a combatant's blows took from others. Overkill is not counted."),
+            Word::DamageDealt=>self.rule(Rule::Gauge(pack.core.vitality)).say(" a combatant took from others, by their blows and by the venom and bleeding those blows left on them, which the log tells as no blow of their own. Overkill is not counted."),
             Word::DamageTaken=>self.rule(Rule::Gauge(pack.core.vitality)).say(" blows took from a combatant."),
             Word::Outcome=>Prose::new("How a combatant left the fight: alive, down, dead, fled or yielded. Someone down lives only if tended."),
             Word::Kills=>Prose::new("Enemies felled by this combatant's blow."),

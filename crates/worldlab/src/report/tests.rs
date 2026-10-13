@@ -1395,6 +1395,13 @@ fn every_term(saved:&SavedRun)->Vec<Term> {
     terms
 }
 #[test]
+fn damage_dealt_is_explained_as_counting_what_blows_left_working() {
+    // A fighter's figure includes venom and bleeding ticks, which the log does not tell as blows; the word has to say so.
+    let saved=fixture();let ctx=context(&saved);ctx.mention(Term::Word(Word::DamageDealt));
+    let text=entry_text(&ctx.library(),&Ref::Term(Term::Word(Word::DamageDealt)).key());
+    assert!(text.contains("venom")&&text.contains("bleeding"),"{text}");
+}
+#[test]
 fn the_codex_explains_everything_the_packs_define_and_every_word_of_its_own() {
     let saved=fixture();
     let terms=every_term(&saved);
