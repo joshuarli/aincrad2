@@ -307,7 +307,8 @@ impl<'a> Ctx<'a> {
         told.retain(|event|{let count=&mut of_kind[event.kind.index()];*count+=1;*count<=2});
         told.truncate(HAPPENED);told.sort_by_key(|event|event.id);
         if !told.is_empty() {
-            let rows:Vec<_>=told.iter().map(|event|context! {told=>html(self.told_event(event)),when=>format!("Day\u{a0}{}",event.time.day()),fights=>html(self.fights(&[event.id],&mut std::collections::BTreeSet::new()))}).collect();
+            let rows:Vec<_>=super::works::fold_alike(told.iter().map(|event|(format!("Day\u{a0}{}",event.time.day()),self.told_event(event),html(self.fights(&[event.id],&mut std::collections::BTreeSet::new())))).collect())
+                .into_iter().map(|(when,told,fights)|context! {told=>html(told),when,fights}).collect();
             let left=all.saturating_sub(told.len());
             sheet=sheet.section_in(Column::Right,"chronicle","What else happened here",None,self.assets.render("place-sheet.html",context! {view=>"chronicle",rows,more=>(left>0).then(||format!("and {} more {} of weight",grouped(u64::try_from(left).expect("events fit")),if left==1 {"thing"} else {"things"}))}));
         }

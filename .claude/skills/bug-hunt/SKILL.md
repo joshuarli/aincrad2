@@ -23,7 +23,11 @@ data and carries a one-line why in the code; the sweep only grows by turning new
    beside the exemption; it is never silenced.
 4. **Fix real ones** by handing a bug-fix lane the hit and a failing test first. Report-only bugs
    (`crates/worldlab/src/report/`) go ahead. If the root cause is in sim, model, agent or battle, **stop and
-   ask the owner**: the fix changes world hashes.
+   ask the owner**: the fix changes world hashes. A real bug nobody fixes in the session goes to
+   `TODO.md` under "Known report issues": the rule, one sheet key, one line of evidence, and "needs
+   owner" when it is not a report fix; delete the line when it is fixed. A by-design hit is not
+   recorded there: it becomes an exemption in `lint.py` with its reason. The `*-inconsistencies.md` files
+   beside the mocks are drawing-time notes, not the backlog.
 5. **Compound.** Reading real sheets (and design-review mocks drawn from real data, which find the
    unknown unknowns) turns up bug classes no rule knows. For each, add a rule with its real example
    as the why, run it on both pages and check it fires on that example before relying on it.
@@ -47,6 +51,25 @@ data and carries a one-line why in the code; the sweep only grows by turning new
 
 Mechanics sheets (glossary, gear, techniques, parts) are lean by design and exempt from the figure and
 phrase rules; battle logs and ledgers repeat by nature and are exempt from `repeated_phrase`.
+
+## Exemptions (each has its reason beside it in `lint.py`)
+
+- `impossible_figure` skips "N of M places": a pack over its places is told "9 of 8 places" on purpose.
+- `repeated_phrase` ignores "and N more", which closes every capped list.
+- `same_event_twice` skips person sheets (the Life row and the Closest card restate the same breaks and
+  mournings until the accepted player mocks are built; lift the exemption then), and on a place needs a
+  shared non-name word, so a death and the same person's guild closing its store are not one event.
+- Identical sentences are a question, not a verdict: two real events can read the same (two kills of the
+  same monster on one day); the reader still cannot tell them apart, so look at the evidence first.
+
+## State on the first full run (fresh 30-day and 90-day worlds, engine fix and report fixes merged)
+
+Quiet on both runs: `tier_consistency`, `dead_end_label`, `foreign_place_event`, `fallen_but_alive` (the
+engine fix holds across the whole run), `impossible_figure`. Real and still open: ungrouped figures in
+the floor guide, repeated ledger rows, article/plural slips, the same line told twice on union and why
+sheets, injuries listed twice on person sheets, the dead named plain in ledger rows and death/why prose.
+Render pages from regenerated runs (`vis refs --regenerate`, then `vis page`): a page from a run that
+predates an engine fix reports bugs the code no longer has.
 
 ## What it cannot catch
 
