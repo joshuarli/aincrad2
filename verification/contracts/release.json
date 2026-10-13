@@ -132,6 +132,7 @@
    "statement": "Semantic acceptance implies compatible source, target, effect, material and survival contracts.",
    "status": {
     "checker-run": "not-run",
+    "conformance": "not-run",
     "instance-proof": "pass",
     "model-proof": "inconclusive"
    },
