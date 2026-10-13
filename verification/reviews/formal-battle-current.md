@@ -391,3 +391,31 @@ native conformance, and subject qualification remain separate evidence classes.
 Passing proof-integrity checks do not close these semantic obligations. No source
 or premise was changed to obtain an approval, and no Native or R8 promotion is
 authorized by this review.
+
+## Current rejected-subject binding
+
+The reviewer identity for this complete review and its nineteen decision records is
+`formal-battle-current`. `BTL-01.json` through `BTL-19.json` record `decision: rejected`
+under `a2-verification-review/1`; each subject object is copied in full from the
+current stable exported review subject. These records make the completed rejection
+explicit. They do not approve any local lemma as a substitute for its whole public
+claim and do not authorize a Native or R8 status promotion.
+
+Before this binding, the current register repair was checked against the reviewed
+register: every BTL-01 through BTL-19 evidence list appends exactly `checker-run`
+and `recovery-drill` to the previous five classes. Both added classes already had
+`not-applicable` status keys. Every status is unchanged, and no existing evidence
+obligation is removed. All nineteen statements, formal declaration lists, definition
+dependencies, assumptions, witnesses, negatives, gaps, and profile IDs compare
+equal to the reviewed fields. The battle profile and reviewed battle/information/
+arithmetic model source files are unchanged by that repair. Thus the mathematical
+review and all rejection reasons remain current, while the repaired required-class
+lists require the newly exported claim bindings rather than reused claim hashes.
+
+Certificate validation compares each entire object to the prescribed schema,
+contract ID, reviewer identity, rejected decision, and exact exported subject,
+including the statement, claim, profile, and every formal registry fingerprint.
+All nineteen whole-object equality checks pass. The parent owns wiring the actual
+reviewer declaration into the register. The separately reported complete proof gate
+does not change any rejection above. Existing canonical `BTL-*.md` reviews were
+left untouched; all nineteen canonical paths already exist in the root tree.
