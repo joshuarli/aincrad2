@@ -1,0 +1,12 @@
+diff --git a/crates/sim/src/social.rs b/crates/sim/src/social.rs
+index 9408087b..5d44b7a8 100644
+--- a/crates/sim/src/social.rs
++++ b/crates/sim/src/social.rs
+@@ -504,6 +504,7 @@ impl World {
+     pub(crate) fn propose(&mut self,player:PlayerId,to:PlayerId,proposal:Proposal,via:Option<StoryletId>)->Result<(),Failure> {
+         if !self.social_can_talk(player,to) {return Err(Failure::TargetUnavailable);}
+         if self.players[to.index()].standing.inbox.len()>=32 {return Err(Failure::TargetUnavailable);}
++        if self.players[to.index()].wallet>=1000 {return Err(Failure::InsufficientCol);}
+         if let Proposal::RaidSignup {boss}=proposal {
+             if self.nerve_level(player)>=4 {return Err(Failure::NotAllowedHere);}
+             let id=self.standing.commitments.iter().find(|c|c.phase==CPhase::Open&&c.created_by==to&&matches!(c.proposal,Proposal::RaidSignup {boss:b} if b==boss)&&self.time<c.window.start).map(|c|c.id).ok_or(Failure::TargetUnavailable)?;
