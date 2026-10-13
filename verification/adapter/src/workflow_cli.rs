@@ -11,12 +11,16 @@ use std::time::{Duration, Instant};
 use serde::Serialize;
 use serde_json::Value;
 
+use crate::child_group::{ReapingGuard, ReservedChildGroup};
+#[cfg(test)]
+use crate::child_group::InvocationOwner;
 use crate::profiles::Profile;
 use crate::registers::EvidenceClass;
 use crate::status::{self, Status};
 use crate::workflow::{self, CheckResult, FullCheck, ItemResult};
 
 const MAKE_TIMEOUT: Duration = Duration::from_secs(1800);
+const DIRECT_CHILD_REAP_TIMEOUT: Duration = Duration::from_secs(2);
 const COMMAND_OUTPUT_LIMIT: u64 = 24 * 1024;
 const FOUNDATION_EXHAUSTIVE_SHARDS: usize = 795;
 const BATTLE_EXHAUSTIVE_SHARDS: [(&str, u64); 3] = [
@@ -82,7 +86,7 @@ pub(crate) enum CliRequest {
     },
 }
 
-pub(crate) fn run() -> ExitCode {
+pub(crate) fn run(guard: &ReapingGuard<'_>) -> ExitCode {
     let parsed = parse(std::env::args_os().skip(2));
     let request = match parsed {
         Ok(request) => request,
@@ -91,7 +95,7 @@ pub(crate) fn run() -> ExitCode {
             return ExitCode::from(2);
         }
     };
-    match execute(request) {
+    match execute(request, guard) {
         Ok(status) => ExitCode::from(status::exit_code(status)),
         Err(error) => {
             eprintln!("a2-verification: {error}");
@@ -202,7 +206,7 @@ fn required_text(flags: &BTreeMap<String, OsString>, flag: &str) -> Result<Strin
         .map_err(|_| format!("{flag} must be UTF-8"))
 }
 
-fn execute(request: CliRequest) -> Result<Status, String> {
+fn execute(request: CliRequest, guard: &ReapingGuard<'_>) -> Result<Status, String> {
     match request {
         CliRequest::Help => {
             print!("{USAGE}");
@@ -220,7 +224,7 @@ fn execute(request: CliRequest) -> Result<Status, String> {
             let mut scratch = ScratchDir::new(&root)?
                 .ok_or("full workflow needs TMPDIR under the primary .work/tmp directory")?;
             let mut report = workflow::run_full(profile, |check, profile| {
-                run_full_check(check, profile, &root, &oracle, &evidence, &mut scratch)
+                run_full_check(check, profile, &root, &oracle, &evidence, &mut scratch, guard)
             });
             if let Err(error) = scratch.cleanup() {
                 if let Some(check) = report
@@ -243,19 +247,19 @@ fn execute(request: CliRequest) -> Result<Status, String> {
             Ok(report.status)
         }
         CliRequest::Drills { root } => {
-            let report = workflow::run_local_drills(&require_directory(&root, "ROOT")?)?;
+            let report = workflow::run_local_drills(&require_directory(&root, "ROOT")?, guard)?;
             print_json(&report)?;
             Ok(report.status)
         }
         CliRequest::Release {
             request,
             nomination,
-        } => run_release(request, &nomination),
+        } => run_release(request, &nomination, guard),
         CliRequest::Reproduce {
             request,
             nomination,
             output,
-        } => run_reproduce(request, &nomination, &output),
+        } => run_reproduce(request, &nomination, &output, guard),
     }
 }
 
@@ -266,22 +270,23 @@ fn run_full_check(
     oracle: &Path,
     evidence: &Path,
     scratch: &mut ScratchDir,
+    guard: &ReapingGuard<'_>,
 ) -> Result<CheckResult, String> {
     let result = match check {
-        FullCheck::ProofSpine => run_make_check(root, "verification-check", EvidenceClass::ModelProof, scratch)?,
-        FullCheck::NegativeFixtures => run_make_check(root, "verification-negative", EvidenceClass::CheckerRun, scratch)?,
+        FullCheck::ProofSpine => run_make_check(root, "verification-check", EvidenceClass::ModelProof, scratch, guard)?,
+        FullCheck::NegativeFixtures => run_make_check(root, "verification-negative", EvidenceClass::CheckerRun, scratch, guard)?,
         FullCheck::ReferenceConformance => run_reference_conformance(root, oracle, scratch)?,
-        FullCheck::FoundationExhaustive => run_foundation_exhaustive(root, oracle, evidence, scratch)?,
-        FullCheck::BattleExhaustive => run_battle_exhaustive(root, oracle, evidence, scratch)?,
-        FullCheck::ReleaseCorpus => run_release_corpus(root, oracle, evidence, scratch)?,
+        FullCheck::FoundationExhaustive => run_foundation_exhaustive(root, oracle, evidence, scratch, guard)?,
+        FullCheck::BattleExhaustive => run_battle_exhaustive(root, oracle, evidence, scratch, guard)?,
+        FullCheck::ReleaseCorpus => run_release_corpus(root, oracle, evidence, scratch, guard)?,
         FullCheck::InformationCases => run_information_cases(root, oracle, profile, false, scratch)?,
         FullCheck::InformationSmallState => run_information_cases(root, oracle, profile, true, scratch)?,
         FullCheck::SessionRestore => run_session_restore(evidence)?,
-        FullCheck::SettlementTests => run_settlement_tests(root, scratch)?,
+        FullCheck::SettlementTests => run_settlement_tests(root, scratch, guard)?,
         FullCheck::ChoicePrivacy => run_choice_privacy(root, scratch)?,
         FullCheck::ObservationTraces => run_observation_traces(root)?,
         FullCheck::ContentReadAudit => run_content_read_audit(root)?,
-        FullCheck::ExtractionAudit => run_extraction_audit(root, evidence, scratch)?,
+        FullCheck::ExtractionAudit => run_extraction_audit(root, evidence, scratch, guard)?,
         FullCheck::ContractEvidence => check_contract_rows(crate::checks::contracts(root)?)?,
         FullCheck::Coverage => run_coverage(root)?,
         FullCheck::Matrix => run_matrix_check(root)?,
@@ -395,11 +400,13 @@ fn run_make_check(
     target: &str,
     evidence_class: EvidenceClass,
     scratch: &mut ScratchDir,
+    guard: &ReapingGuard<'_>,
 ) -> Result<CheckResult, String> {
     let output = run_owned_command(
         Command::new("make").arg("-C").arg(root).arg(target),
         scratch,
         MAKE_TIMEOUT,
+        guard,
     )?;
     let status = if output.cleanup_error.is_some() {
         Status::Fail
@@ -656,6 +663,7 @@ fn run_foundation_exhaustive(
     oracle: &Path,
     evidence: &Path,
     scratch: &mut ScratchDir,
+    guard: &ReapingGuard<'_>,
 ) -> Result<CheckResult, String> {
     if let Some(reason) = exhaustive_prerequisite_error(root, oracle) {
         return Ok(not_run_exhaustive("foundation-exhaustive", reason));
@@ -675,6 +683,7 @@ fn run_foundation_exhaustive(
         &mut command,
         scratch,
         MAKE_TIMEOUT,
+        guard,
     )?;
     let output_dir = run_evidence.join("foundation");
     let shards = read_text_if_exists(&output_dir.join("shards.txt"))?;
@@ -723,6 +732,7 @@ fn run_battle_exhaustive(
     oracle: &Path,
     evidence: &Path,
     scratch: &mut ScratchDir,
+    guard: &ReapingGuard<'_>,
 ) -> Result<CheckResult, String> {
     if let Some(reason) = exhaustive_prerequisite_error(root, oracle) {
         return Ok(not_run_exhaustive("battle-exhaustive", reason));
@@ -741,6 +751,7 @@ fn run_battle_exhaustive(
         &mut command,
         scratch,
         MAKE_TIMEOUT,
+        guard,
     )?;
     let generated = run_evidence.join("battle");
     let mut file_cases = BTreeMap::new();
@@ -1954,6 +1965,7 @@ fn run_extraction_audit(
     root: &Path,
     evidence: &Path,
     scratch: &mut ScratchDir,
+    guard: &ReapingGuard<'_>,
 ) -> Result<CheckResult, String> {
     let shipped_release = evidence.join("release/shipped");
     let (run_evidence, release_identity) = if shipped_release.is_dir() {
@@ -1970,7 +1982,7 @@ fn run_extraction_audit(
         command.arg("--release").arg("release/shipped");
     }
     pin_evidence_env(&mut command, &run_evidence);
-    let output = run_owned_command(&mut command, scratch, MAKE_TIMEOUT)?;
+    let output = run_owned_command(&mut command, scratch, MAKE_TIMEOUT, guard)?;
     let report: Value = crate::dossier::load(&report_path)?;
     let raw_status = report
         .get("status")
@@ -2010,7 +2022,7 @@ fn run_extraction_audit(
     }]))
 }
 
-fn run_settlement_tests(root: &Path, scratch: &mut ScratchDir) -> Result<CheckResult, String> {
+fn run_settlement_tests(root: &Path, scratch: &mut ScratchDir, guard: &ReapingGuard<'_>) -> Result<CheckResult, String> {
     let output = run_owned_command(
         Command::new("cargo")
             .current_dir(root)
@@ -2024,6 +2036,7 @@ fn run_settlement_tests(root: &Path, scratch: &mut ScratchDir) -> Result<CheckRe
             ]),
         scratch,
         MAKE_TIMEOUT,
+        guard,
     )?;
     let succeeded = output.exit.is_some_and(|status| status.success());
     let mut rows = settlement_test_rows(
@@ -2201,6 +2214,7 @@ fn run_release_corpus(
     oracle: &Path,
     evidence: &Path,
     scratch: &mut ScratchDir,
+    guard: &ReapingGuard<'_>,
 ) -> Result<CheckResult, String> {
     if !evidence.is_dir() {
         return Ok(CheckResult::rows(vec![ItemResult {
@@ -2236,7 +2250,7 @@ fn run_release_corpus(
         .arg("--oracle")
         .arg(oracle);
     pin_evidence_env(&mut command, &run_evidence);
-    let output = run_owned_command(&mut command, scratch, MAKE_TIMEOUT)?;
+    let output = run_owned_command(&mut command, scratch, MAKE_TIMEOUT, guard)?;
     let cases_path = run_evidence.join("release/corpus.cases.jsonl");
     let generated_cases = match std::fs::read_to_string(&cases_path) {
         Ok(text) if text.trim().is_empty() => BTreeMap::new(),
@@ -2588,7 +2602,11 @@ fn parse_single_status_line(stdout: &str, prefix: &str) -> Result<Status, String
         .ok_or_else(|| format!("unknown status output {line:?}"))
 }
 
-fn run_release(request: workflow::ReleaseRequest, nomination: &Path) -> Result<Status, String> {
+fn run_release(
+    request: workflow::ReleaseRequest,
+    nomination: &Path,
+    guard: &ReapingGuard<'_>,
+) -> Result<Status, String> {
     require_regular_file(nomination, "NOMINATION")?;
     let request = normalize_release_destination(request)?;
     match std::fs::symlink_metadata(request.evidence()) {
@@ -2608,7 +2626,7 @@ fn run_release(request: workflow::ReleaseRequest, nomination: &Path) -> Result<S
     if case_map.get("profile").and_then(Value::as_str) != Some(request.profile().id()) {
         return Err("--profile differs from the independently nominated case-map profile".into());
     }
-    let manifest = crate::dossier::create(&expected, request.evidence())?;
+    let manifest = crate::dossier::create(&expected, request.evidence(), guard)?;
     let decision = crate::dossier::verify(&manifest, request.evidence(), &expected)?;
     print_json(&serde_json::json!({
         "schema": crate::dossier::SCHEMA,
@@ -2630,6 +2648,7 @@ fn run_reproduce(
     request: workflow::ReproduceRequest,
     nomination: &Path,
     output: &Path,
+    guard: &ReapingGuard<'_>,
 ) -> Result<Status, String> {
     require_regular_file(nomination, "NOMINATION")?;
     let expected: crate::dossier::Request = crate::dossier::load(nomination)?;
@@ -2638,7 +2657,7 @@ fn run_reproduce(
     require_independent_nomination(nomination, &evidence)?;
     let output = validate_new_output(output, &evidence, &expected)?;
     let manifest = evidence.join("verification.json");
-    let decision = crate::reproduce::reproduce(&manifest, &expected, &output)?;
+    let decision = crate::reproduce::reproduce(&manifest, &expected, &output, guard)?;
     print_json(&serde_json::json!({
         "schema": crate::dossier::SCHEMA,
         "evidence": evidence,
@@ -2964,79 +2983,109 @@ struct CommandOutput {
     details: Vec<String>,
     captured_stdout: String,
     stdout_truncated: bool,
-    #[cfg(test)]
-    child_id: u32,
 }
 
-/// Owns the spawned direct child and, on Unix, its process group. Descendants can be
-/// signaled as a group, but only the direct child can be waited on here; the OS reaper
-/// owns any descendants reparented by group termination.
-struct ChildOwner {
-    child: Child,
+struct ChildOwner<'invocation> {
+    child: Option<Child>,
+    group: ReservedChildGroup<'invocation>,
+    guard: ReapingGuard<'invocation>,
     direct_child_reaped: bool,
-    #[cfg(unix)]
-    process_group_cleaned: bool,
+    cleanup_result: Option<Result<(), String>>,
 }
 
-impl ChildOwner {
+impl<'invocation> ChildOwner<'invocation> {
+    fn new(child: Child, group: ReservedChildGroup<'invocation>, guard: ReapingGuard<'invocation>) -> Self {
+        Self {
+            child: Some(child),
+            group,
+            guard,
+            direct_child_reaped: false,
+            cleanup_result: None,
+        }
+    }
+
+    fn try_wait(&mut self) -> std::io::Result<Option<ExitStatus>> {
+        let Some(child) = self.child.as_mut() else {
+            return Err(std::io::Error::other("workflow command child ownership was transferred"));
+        };
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                self.direct_child_reaped = true;
+                Ok(Some(status))
+            }
+            Ok(None) => Ok(None),
+            Err(error) => {
+                self.retain_unwaitable_member();
+                Err(error)
+            }
+        }
+    }
+
     fn cleanup(&mut self) -> Result<(), String> {
+        if let Some(result) = &self.cleanup_result {
+            return result.clone();
+        }
+
+        let result = self.cleanup_once();
+        self.cleanup_result = Some(result.clone());
+        result
+    }
+
+    fn cleanup_once(&mut self) -> Result<(), String> {
         let mut errors = Vec::new();
-        #[cfg(unix)]
-        if !self.process_group_cleaned {
-            match Command::new("/bin/kill")
-                .args(["-KILL", &format!("-{}", self.child.id())])
-                .env_clear()
-                .env("LC_ALL", "C")
-                .output()
-            {
-                Ok(output) if output.status.success() => self.process_group_cleaned = true,
-                Ok(output) if String::from_utf8_lossy(&output.stderr).contains("No such process") => {
-                    self.process_group_cleaned = true;
-                }
-                Ok(output) => errors.push(format!(
-                    "process-group cleanup: {}",
-                    String::from_utf8_lossy(&output.stderr).trim()
-                )),
-                Err(error) => errors.push(format!("process-group cleanup: {error}")),
-            }
+        if let Err(error) = self.group.terminate() {
+            errors.push(format!("process-group cleanup: {}", error.diagnostic()));
         }
-        // Non-Unix targets can stop and reap only the direct child; Unix process
-        // groups additionally cover descendants, which the OS reaper ultimately reaps.
 
-        if !self.direct_child_reaped {
-            match self.child.try_wait() {
-                Ok(Some(_)) => self.direct_child_reaped = true,
-                Ok(None) | Err(_) => {
-                    let kill_error = self.child.kill().err();
-                    match self.child.wait() {
-                        Ok(_) => self.direct_child_reaped = true,
-                        Err(error) => errors.push(match kill_error {
-                            Some(kill) => format!("child cleanup kill: {kill}; child reap: {error}"),
-                            None => format!("child reap: {error}"),
-                        }),
-                    }
+        if self.direct_child_reaped {
+            self.child.take();
+        } else if let Some(mut child) = self.child.take() {
+            match wait_for_direct_child(&mut child) {
+                Ok(()) => self.direct_child_reaped = true,
+                Err(DirectChildWaitFailure::Deadline) => {
+                    self.guard.retain_member(child, "workflow command child");
+                    errors.push("workflow command child reap timed out; retained for invocation shutdown".into());
+                }
+                Err(DirectChildWaitFailure::Ownership(error)) => {
+                    self.guard.retain_unwaitable_member(child, "workflow command child");
+                    errors.push(format!("workflow command child wait failed: {error}; retained for invocation shutdown"));
                 }
             }
         }
 
-        #[cfg(unix)]
-        let complete = self.process_group_cleaned && self.direct_child_reaped;
-        #[cfg(not(unix))]
-        let complete = self.direct_child_reaped;
-        if complete && errors.is_empty() {
-            Ok(())
-        } else if errors.is_empty() {
-            Err("workflow command cleanup is incomplete".into())
-        } else {
-            Err(errors.join("; "))
+        if errors.is_empty() { Ok(()) } else { Err(errors.join("; ")) }
+    }
+
+    fn retain_unwaitable_member(&mut self) {
+        if let Some(child) = self.child.take() {
+            self.guard.retain_unwaitable_member(child, "workflow command child");
         }
     }
 }
 
-impl Drop for ChildOwner {
+enum DirectChildWaitFailure {
+    Deadline,
+    Ownership(std::io::Error),
+}
+
+fn wait_for_direct_child(child: &mut Child) -> Result<(), DirectChildWaitFailure> {
+    let deadline = Instant::now() + DIRECT_CHILD_REAP_TIMEOUT;
+    loop {
+        match child.try_wait() {
+            Ok(Some(_)) => return Ok(()),
+            Ok(None) if Instant::now() < deadline => std::thread::yield_now(),
+            Ok(None) => return Err(DirectChildWaitFailure::Deadline),
+            Err(error) => return Err(DirectChildWaitFailure::Ownership(error)),
+        }
+    }
+}
+
+impl Drop for ChildOwner<'_> {
     fn drop(&mut self) {
-        if let Err(error) = self.cleanup() {
-            eprintln!("workflow cleanup: {error}");
+        if self.cleanup_result.is_none() {
+            if let Err(error) = self.cleanup() {
+                eprintln!("workflow cleanup: {error}");
+            }
         }
     }
 }
@@ -3045,7 +3094,9 @@ fn run_owned_command(
     command: &mut Command,
     scratch: &mut ScratchDir,
     timeout: Duration,
+    guard: &ReapingGuard<'_>,
 ) -> Result<CommandOutput, String> {
+    guard.ensure_active()?;
     let id = next_scratch_id();
     let stdout_path = scratch.path().join(format!("command-{id}.stdout"));
     let stderr_path = scratch.path().join(format!("command-{id}.stderr"));
@@ -3063,26 +3114,26 @@ fn run_owned_command(
         .stdin(Stdio::null())
         .stdout(Stdio::from(stdout))
         .stderr(Stdio::from(stderr));
-    #[cfg(unix)]
-    {
-        use std::os::unix::process::CommandExt;
-        command.process_group(0);
-    }
-    let child = command.spawn().map_err(|error| format!("start workflow command: {error}"))?;
-    #[cfg(test)]
-    let child_id = child.id();
-    let mut owner = ChildOwner {
-        child,
-        direct_child_reaped: false,
-        #[cfg(unix)]
-        process_group_cleaned: false,
+    let mut group = guard
+        .spawn_anchor()
+        .map_err(|error| format!("reserve workflow command process group: {}", error.diagnostic()))?;
+    let child = match group.spawn_member(command) {
+        Ok(child) => child,
+        Err(error) => {
+            let primary = format!("start workflow command: {}", error.diagnostic());
+            return Err(match group.terminate() {
+                Ok(()) => primary,
+                Err(cleanup) => format!("{primary}; process-group cleanup failed: {}", cleanup.diagnostic()),
+            });
+        }
     };
+    let mut owner = ChildOwner::new(child, group, guard.clone());
     let deadline = Instant::now() + timeout;
     let mut exit = None;
     let mut timed_out = false;
     let mut wait_error = None;
     loop {
-        match owner.child.try_wait() {
+        match owner.try_wait() {
             Ok(Some(status)) => {
                 exit = Some(status);
                 break;
@@ -3134,8 +3185,6 @@ fn run_owned_command(
         details,
         captured_stdout,
         stdout_truncated,
-        #[cfg(test)]
-        child_id,
     })
 }
 
@@ -3845,12 +3894,15 @@ mod tests {
             .canonicalize()
             .unwrap();
         let mut scratch = ScratchDir::new(&root).unwrap().unwrap();
+        let mut invocation = InvocationOwner::new(DIRECT_CHILD_REAP_TIMEOUT);
+        let guard = ReapingGuard::test_guard(&invocation);
         let output = run_owned_command(
             Command::new("sh")
                 .arg("-c")
                 .arg("printf failure-out; printf failure-err >&2; exit 9"),
             &mut scratch,
             Duration::from_secs(5),
+            &guard,
         )
         .unwrap();
         assert_eq!(output.exit.and_then(|status| status.code()), Some(9));
@@ -3858,6 +3910,8 @@ mod tests {
         assert!(output.details.iter().any(|detail| detail.contains("failure-out")));
         assert!(output.details.iter().any(|detail| detail.contains("failure-err")));
         scratch.cleanup().unwrap();
+        drop(guard);
+        invocation.shutdown().unwrap();
     }
 
     #[test]
@@ -3981,14 +4035,8 @@ mod tests {
     }
 
     #[cfg(unix)]
-    fn assert_group_stopped(pid: u32, group: u32) {
-        let stopped = process_stops(pid);
-        if !stopped {
-            let _ = Command::new("/bin/kill")
-                .args(["-KILL", &format!("-{group}")])
-                .status();
-        }
-        assert!(stopped, "workflow left descendant process {pid} running");
+    fn assert_process_stopped(pid: u32) {
+        assert!(process_stops(pid), "workflow left descendant process {pid} running");
     }
 
     #[cfg(unix)]
@@ -3999,6 +4047,8 @@ mod tests {
             .canonicalize()
             .unwrap();
         let mut scratch = ScratchDir::new(&root).unwrap().unwrap();
+        let mut invocation = InvocationOwner::new(DIRECT_CHILD_REAP_TIMEOUT);
+        let guard = ReapingGuard::test_guard(&invocation);
         for code in [0, 9] {
             let pid_path = scratch.path().join(format!("descendant-{code}.pid"));
             let output = run_owned_command(
@@ -4010,6 +4060,7 @@ mod tests {
                     .arg(code.to_string()),
                 &mut scratch,
                 Duration::from_secs(5),
+                &guard,
             )
             .unwrap();
             assert_eq!(output.exit.and_then(|status| status.code()), Some(code));
@@ -4019,20 +4070,24 @@ mod tests {
                 assert!(output.details.iter().any(|detail| detail.contains("child-output")));
             }
             let descendant: u32 = std::fs::read_to_string(&pid_path).unwrap().trim().parse().unwrap();
-            assert_group_stopped(descendant, output.child_id);
+            assert_process_stopped(descendant);
         }
 
         let output = run_owned_command(
-            Command::new("tail").args(["-f", "/dev/null"]),
+            Command::new("sh").arg("-c").arg("tail -f /dev/null & echo $!; wait"),
             &mut scratch,
             Duration::ZERO,
+            &guard,
         )
         .unwrap();
         assert!(output.exit.is_none());
         assert!(output.timed_out);
         assert_eq!(output.cleanup_error, None);
-        assert_group_stopped(output.child_id, output.child_id);
+        let descendant: u32 = output.captured_stdout.trim().parse().unwrap();
+        assert_process_stopped(descendant);
         scratch.cleanup().unwrap();
+        drop(guard);
+        invocation.shutdown().unwrap();
     }
 
     #[test]

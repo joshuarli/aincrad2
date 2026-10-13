@@ -12,6 +12,9 @@ use std::time::{Duration, Instant};
 
 use serde::Serialize;
 
+use crate::child_group::{ReapingGuard, ReservedChildGroup};
+#[cfg(test)]
+use crate::child_group::InvocationOwner;
 use crate::profiles::Profile;
 use crate::registers::EvidenceClass;
 use crate::status::{self, Status};
@@ -20,6 +23,7 @@ const POSTGRES_IMAGE: &str = "postgres:18";
 const DATABASE_NAME: &str = "aincrad";
 const DATABASE_USER: &str = "aincrad";
 const DRIVER_TIMEOUT: Duration = Duration::from_secs(600);
+const DIRECT_CHILD_REAP_TIMEOUT: Duration = Duration::from_secs(2);
 const DATABASE_START_TIMEOUT: Duration = Duration::from_secs(60);
 const WORKFLOW_SCHEMA: &str = "a2-verification-workflow/1";
 
@@ -342,7 +346,8 @@ pub struct DrillReport {
 /// Build a temporary release, then run the actual server drills against a disposable
 /// PostgreSQL 18 container. All database bytes and the temporary release belong to an
 /// exclusive directory under the primary repository's `.work/tmp`.
-pub fn run_local_drills(repo_root: &Path) -> Result<DrillReport, String> {
+pub(crate) fn run_local_drills(repo_root: &Path, guard: &ReapingGuard<'_>) -> Result<DrillReport, String> {
+    guard.ensure_active()?;
     let primary_root = primary_root(repo_root)?;
     let temp_root = work_tmp(&primary_root)?;
     let mut scratch = ScratchDir::create(&temp_root)?;
@@ -354,6 +359,7 @@ pub fn run_local_drills(repo_root: &Path) -> Result<DrillReport, String> {
     require_regular_file(&cardinal, "a2-cardinal executable")?;
     require_regular_file(&driver, "a2-verification-drills executable")?;
 
+    guard.ensure_active()?;
     let built = Command::new(&cardinal)
         .args(["release", "build", "content", "--out"])
         .arg(&release)
@@ -380,8 +386,9 @@ pub fn run_local_drills(repo_root: &Path) -> Result<DrillReport, String> {
 
     let mut postgres = Postgres18::create(&scratch.path)?;
     let result = (|| {
+        guard.ensure_active()?;
         let database_url = postgres.start()?;
-        run_drill_driver(&driver, &server, &release, &database_url, &temp_root, &scratch.path)
+        run_drill_driver(&driver, &server, &release, &database_url, &temp_root, &scratch.path, guard)
     })();
     let container_cleanup = postgres.cleanup();
     let scratch_cleanup = scratch.cleanup();
@@ -420,7 +427,9 @@ fn run_drill_driver(
     database_url: &str,
     temp_root: &Path,
     scratch: &Path,
+    guard: &ReapingGuard<'_>,
 ) -> Result<DrillReport, String> {
+    guard.ensure_active()?;
     let stdout_path = scratch.join("drills.stdout");
     let stderr_path = scratch.join("drills.stderr");
     let stdout = std::fs::OpenOptions::new()
@@ -442,13 +451,20 @@ fn run_drill_driver(
         .env("A2_SERVER_TEST_RELEASE", release)
         .stdout(Stdio::from(stdout))
         .stderr(Stdio::from(stderr));
-    #[cfg(unix)]
-    {
-        use std::os::unix::process::CommandExt;
-        command.process_group(0);
-    }
-    let child = command.spawn().map_err(|e| format!("start durability drills: {e}"))?;
-    let mut child = ChildOwner::new(child);
+    let mut group = guard
+        .spawn_anchor()
+        .map_err(|error| format!("reserve durability drill process group: {}", error.diagnostic()))?;
+    let child = match group.spawn_member(&mut command) {
+        Ok(child) => child,
+        Err(error) => {
+            let primary = format!("start durability drills: {}", error.diagnostic());
+            return Err(match group.terminate() {
+                Ok(()) => primary,
+                Err(cleanup) => format!("{primary}; process-group cleanup failed: {}", cleanup.diagnostic()),
+            });
+        }
+    };
+    let mut child = ChildOwner::new(child, group, guard.clone());
     let (exit, timed_out, wait_error) = child.wait(DRIVER_TIMEOUT);
     let stdout = read_log(&stdout_path)?;
     let stderr = read_log(&stderr_path)?;
@@ -840,29 +856,47 @@ fn parse_loopback_binding(output: &str) -> Result<String, String> {
     Ok(format!("127.0.0.1:{port}"))
 }
 
-struct ChildOwner {
-    child: Child,
+struct ChildOwner<'invocation> {
+    child: Option<Child>,
+    group: ReservedChildGroup<'invocation>,
+    guard: ReapingGuard<'invocation>,
     direct_child_reaped: bool,
-    #[cfg(unix)]
-    process_group_cleaned: bool,
+    cleanup_result: Option<Result<(), String>>,
 }
 
-impl ChildOwner {
-    fn new(child: Child) -> Self {
+impl<'invocation> ChildOwner<'invocation> {
+    fn new(child: Child, group: ReservedChildGroup<'invocation>, guard: ReapingGuard<'invocation>) -> Self {
         Self {
-            child,
+            child: Some(child),
+            group,
+            guard,
             direct_child_reaped: false,
-            #[cfg(unix)]
-            process_group_cleaned: false,
+            cleanup_result: None,
+        }
+    }
+
+    fn try_wait(&mut self) -> std::io::Result<Option<ExitStatus>> {
+        let Some(child) = self.child.as_mut() else {
+            return Err(std::io::Error::other("durability drill child ownership was transferred"));
+        };
+        match child.try_wait() {
+            Ok(Some(status)) => {
+                self.direct_child_reaped = true;
+                Ok(Some(status))
+            }
+            Ok(None) => Ok(None),
+            Err(error) => {
+                self.retain_unwaitable_member();
+                Err(error)
+            }
         }
     }
 
     fn wait(&mut self, timeout: Duration) -> (Option<ExitStatus>, bool, Option<String>) {
         let deadline = Instant::now() + timeout;
         let (exit, timed_out, wait_error) = loop {
-            match self.child.try_wait() {
+            match self.try_wait() {
                 Ok(Some(status)) => {
-                    self.direct_child_reaped = true;
                     break (Some(status), false, None);
                 }
                 Ok(None) if Instant::now() < deadline => {
@@ -886,61 +920,66 @@ impl ChildOwner {
         (exit, timed_out, wait_error)
     }
 
-    /// On Unix, stop the owned process group, then reap this direct child. Descendants
-    /// reparented by the group kill are reaped by the OS process reaper; this owner can
-    /// wait only for the child it spawned. Other targets stop only the direct child.
     fn cleanup(&mut self) -> Result<(), String> {
+        if let Some(result) = &self.cleanup_result {
+            return result.clone();
+        }
+
+        let result = self.cleanup_once();
+        self.cleanup_result = Some(result.clone());
+        result
+    }
+
+    fn cleanup_once(&mut self) -> Result<(), String> {
         let mut failures = Vec::new();
-        #[cfg(unix)]
-        if !self.process_group_cleaned {
-            match Command::new("/bin/kill")
-                .args(["-KILL", &format!("-{}", self.child.id())])
-                .env("LC_ALL", "C")
-                .output()
-            {
-                Ok(output) if output.status.success() => self.process_group_cleaned = true,
-                Ok(output) if String::from_utf8_lossy(&output.stderr).contains("No such process") => {
-                    self.process_group_cleaned = true;
-                }
-                Ok(output) => failures.push(format!(
-                    "kill drill process group: {}",
-                    String::from_utf8_lossy(&output.stderr).trim()
-                )),
-                Err(error) => failures.push(format!("kill drill process group: {error}")),
-            }
+        if let Err(error) = self.group.terminate() {
+            failures.push(format!("kill drill process group: {}", error.diagnostic()));
         }
 
-        if !self.direct_child_reaped {
-            match self.child.try_wait() {
-                Ok(Some(_)) => self.direct_child_reaped = true,
-                Ok(None) | Err(_) => {
-                    let kill_error = self.child.kill().err();
-                    match self.child.wait() {
-                        Ok(_) => self.direct_child_reaped = true,
-                        Err(error) => failures.push(match kill_error {
-                            Some(kill) => format!("kill durability drill process: {kill}; reap durability drill process: {error}"),
-                            None => format!("reap durability drill process: {error}"),
-                        }),
-                    }
+        if self.direct_child_reaped {
+            self.child.take();
+        } else if let Some(mut child) = self.child.take() {
+            match wait_for_direct_child(&mut child) {
+                Ok(()) => self.direct_child_reaped = true,
+                Err(DirectChildWaitFailure::Deadline) => {
+                    self.guard.retain_member(child, "durability drill process");
+                    failures.push("durability drill process reap timed out; retained for invocation shutdown".into());
+                }
+                Err(DirectChildWaitFailure::Ownership(error)) => {
+                    self.guard.retain_unwaitable_member(child, "durability drill process");
+                    failures.push(format!("durability drill process wait failed: {error}; retained for invocation shutdown"));
                 }
             }
         }
 
-        #[cfg(unix)]
-        let complete = self.process_group_cleaned && self.direct_child_reaped;
-        #[cfg(not(unix))]
-        let complete = self.direct_child_reaped;
-        if complete && failures.is_empty() {
-            Ok(())
-        } else if failures.is_empty() {
-            Err("child cleanup is incomplete".into())
-        } else {
-            Err(failures.join("; "))
+        if failures.is_empty() { Ok(()) } else { Err(failures.join("; ")) }
+    }
+
+    fn retain_unwaitable_member(&mut self) {
+        if let Some(child) = self.child.take() {
+            self.guard.retain_unwaitable_member(child, "durability drill process");
         }
     }
 }
 
-impl Drop for ChildOwner {
+enum DirectChildWaitFailure {
+    Deadline,
+    Ownership(std::io::Error),
+}
+
+fn wait_for_direct_child(child: &mut Child) -> Result<(), DirectChildWaitFailure> {
+    let deadline = Instant::now() + DIRECT_CHILD_REAP_TIMEOUT;
+    loop {
+        match child.try_wait() {
+            Ok(Some(_)) => return Ok(()),
+            Ok(None) if Instant::now() < deadline => std::thread::yield_now(),
+            Ok(None) => return Err(DirectChildWaitFailure::Deadline),
+            Err(error) => return Err(DirectChildWaitFailure::Ownership(error)),
+        }
+    }
+}
+
+impl Drop for ChildOwner<'_> {
     fn drop(&mut self) {
         if let Err(error) = self.cleanup() {
             eprintln!("workflow child cleanup: {error}");
@@ -1086,9 +1125,7 @@ mod tests {
     }
 
     #[cfg(unix)]
-    fn drill_with_descendant(exit_code: Option<i32>) -> (Child, u32) {
-        use std::os::unix::process::CommandExt;
-
+    fn drill_with_descendant(group: &mut ReservedChildGroup<'_>, exit_code: Option<i32>) -> (Child, u32) {
         let script = match exit_code {
             Some(code) => format!("cat >/dev/null & echo $!; exit {code}"),
             None => "cat >/dev/null & echo $!; wait".into(),
@@ -1099,9 +1136,8 @@ mod tests {
             .arg(script)
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
-            .stderr(Stdio::null())
-            .process_group(0);
-        let mut child = command.spawn().unwrap();
+            .stderr(Stdio::null());
+        let mut child = group.spawn_member(&mut command).unwrap();
         let mut output = BufReader::new(child.stdout.take().unwrap());
         let mut line = String::new();
         output.read_line(&mut line).unwrap();
@@ -1136,37 +1172,41 @@ mod tests {
     }
 
     #[cfg(unix)]
-    fn assert_descendant_stopped(pid: u32, group: u32) {
+    fn assert_descendant_stopped(pid: u32) {
         let stopped = process_stops(pid);
-        if !stopped {
-            let _ = Command::new("/bin/kill")
-                .args(["-KILL", &format!("-{group}")])
-                .status();
-        }
         assert!(stopped, "workflow left descendant process {pid} running");
     }
 
     #[cfg(unix)]
     #[test]
     fn child_owner_cleans_group_after_success_failure_and_timeout() {
+        let mut invocation = InvocationOwner::new(DIRECT_CHILD_REAP_TIMEOUT);
+        let guard = ReapingGuard::test_guard(&invocation);
         for code in [0, 9] {
-            let (child, descendant) = drill_with_descendant(Some(code));
-            let group = child.id();
-            let mut owner = ChildOwner::new(child);
+            let mut anchor = Command::new("sh");
+            anchor.arg("-c").arg("IFS= read -r blocked");
+            let mut group = guard.spawn_test_anchor(anchor).unwrap();
+            let (child, descendant) = drill_with_descendant(&mut group, Some(code));
+            let mut owner = ChildOwner::new(child, group, guard.clone());
             let (exit, timed_out, error) = owner.wait(Duration::from_secs(2));
             assert_eq!(exit.and_then(|status| status.code()), Some(code));
             assert!(!timed_out);
             assert_eq!(error, None);
-            assert_descendant_stopped(descendant, group);
+            assert_descendant_stopped(descendant);
         }
 
-        let (child, descendant) = drill_with_descendant(None);
-        let group = child.id();
-        let mut owner = ChildOwner::new(child);
+        let mut anchor = Command::new("sh");
+        anchor.arg("-c").arg("IFS= read -r blocked");
+        let mut group = guard.spawn_test_anchor(anchor).unwrap();
+        let (child, descendant) = drill_with_descendant(&mut group, None);
+        let mut owner = ChildOwner::new(child, group, guard.clone());
         let (exit, timed_out, error) = owner.wait(Duration::ZERO);
         assert!(exit.is_none());
         assert!(timed_out);
         assert_eq!(error, None);
-        assert_descendant_stopped(descendant, group);
+        assert_descendant_stopped(descendant);
+        drop(owner);
+        drop(guard);
+        invocation.shutdown().unwrap();
     }
 }
