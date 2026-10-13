@@ -1,13 +1,58 @@
-{% from "ui.html" import row, dated_row %}
-{# One person's ledger: the bands they have been of, what they knew and what became of it, where they stand in each kind of work they did, and what the chronicle tells of them in their bands. #}
-{% if bands %}<section class="section" data-section="bands"><h2>Bands</h2>
-    {% for band in bands %}{{ row(band.name, "", band.slot) }}{% endfor %}
-</section>{% endif %}
-{% if knowledge %}<section class="section" data-section="knowledge"><h2>{{ knowledge.lead }}</h2>{{ knowledge.body }}</section>{% endif %}
-{% if rankings %}<section class="section" data-section="rankings"><h2>Work and rankings</h2>{{ rankings }}</section>{% endif %}
-{% if history %}
-    <section class="section" data-section="history"><h2>Their part in the bands</h2>
-        {% for line in history %}{{ dated_row(line.day, line.told) }}{% endfor %}
+{% from "ui.html" import facts, dated_row, more %}
+{#
+  One person's ledger (`view` "ledger"): what they knew and did as a strip of figures, the bands they were of as lanes on the run's
+  days, where they stand in each kind of work they did (a place on a line of everyone ranked), the first facts of note, the beliefs
+  that proved wrong and what they sold, and the one link that opens what the chronicle tells of them in their bands line by line.
+  The same file writes that list (`view` "lines"): a day and what happened on it.
+#}
+{% if view == "lines" %}
+    <section class="section" data-section="history">
+        {% for line in lines %}{{ dated_row(line.day, line.told) }}{% endfor %}
     </section>
+{% else %}
+    {{ facts(knowledge.facts, "") }}
+    {% if lanes %}
+    <section class="section" data-section="bands"><h2>Bands</h2>
+        <div class="band-lanes" style="--reach: {{ reach }}">
+            {% for lane in lanes %}
+                <div class="band-lane"><span class="k">{{ lane.name }}{% if lane.note %}<small>{{ lane.note }}</small>{% endif %}</span>
+                    <div class="track">
+                        {% for bar in lane.bars %}<span class="bar {{ 'now' if bar.now else 'was' }}" style="--a: {{ bar.from }}; --b: {{ bar.to }}"></span>{% endfor %}
+                        {% if lane.fell %}<span class="end" style="--b: {{ lane.end }}">†</span>{% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+        <div class="band-lanes band-axis" style="--reach: {{ reach }}"><div class="band-lane"><span class="k"></span><div class="track">{% for tick in ticks %}<span style="--d: {{ tick }}">{{ tick }}</span>{% endfor %}</div></div></div>
+        {% if lines %}{{ more("All " ~ lines ~ " lines of their part in the bands" if lines > 1 else "The one line of their part in the bands", lines_key, "record") }}{% endif %}
+    </section>
+    {% endif %}
+    {% if rankings %}
+    <section class="section" data-section="rankings"><h2>Work and rankings</h2>
+        <div class="rankrows">
+            {% for rank in rankings %}
+                <div class="row"><span class="name">{{ rank.name }}</span><span class="fig">{{ rank.said }}</span><span class="rank" style="--at: {{ rank.at }}"><i></i></span><span class="detail">{{ rank.figures }}</span></div>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+    {% if knowledge.noted %}
+    <section class="section" data-section="noted"><h2>Facts of note</h2>
+        <p class="detail caption">{{ knowledge.noted.caption }}</p>
+        <p class="index">{{ knowledge.noted.items }}{% if knowledge.noted.more %} <span class="more">{{ knowledge.noted.more }}</span>{% endif %}</p>
+    </section>
+    {% endif %}
+    {% if knowledge.wrong %}
+    <section class="section" data-section="wrong"><h2>Beliefs that were wrong</h2>
+        {% for row in knowledge.wrong.rows %}<div class="row"><span>{{ row.said }}</span><span class="nowrap">{{ row.figure }} <span class="detail">day {{ row.day }}</span></span></div>{% endfor %}
+        {% if knowledge.wrong.more %}<span class="more">{{ knowledge.wrong.more }}</span>{% endif %}
+    </section>
+    {% endif %}
+    {% for sale in knowledge.sold %}
+    <section class="section" data-section="sold"><h2>Sold <span class="detail">{{ sale.to }}</span></h2>
+        <p class="chain">{{ sale.road }}</p>
+    </section>
+    {% endfor %}
+    {% if knowledge.unsold %}<span class="more">{{ knowledge.unsold }}</span>{% endif %}
     {% if ledger %}<p class="note">{{ ledger }}</p>{% endif %}
 {% endif %}

@@ -86,6 +86,25 @@ impl Ctx<'_> {
         (block(work),block(living))
     }
 
+    /// Where they stand in every kind of work they did, as a row each for the ledger: the work (a link to their record where it is a craft),
+    /// the place as "51st of 100", where that falls on the line of everyone ranked in tenths of a percent from the best, and the figures.
+    pub(super) fn ranking_rows(&self,id:PlayerId)->Vec<Value> {
+        let (saved,content)=(self.saved,&self.saved.content);
+        let fought=content.runtime.skill(SkillName::Combat);
+        self.fields().iter().filter(|field|field.skill!=fought).filter_map(|field|{
+            let (place,placing)=field.place(id)?;
+            let of=field.placings.len();
+            let name=match field.skill {
+                Some(skill) if self.is_craft(skill)=>self.mention_as(Ref::Craft(id,skill),&field.title),
+                Some(skill)=>self.mention_as(Term::Skill(skill),&field.title),
+                None=>super::escape(&field.title),
+            };
+            let said=self.say_plain("life-placing",&[("{ordinal}",ordinal(&saved.world.telling,place)),("{of}",of.to_string()),("{figures}",String::new()),("{link}",String::new())]);
+            // The best is at the left end and the last at the right; a field of one stands at the left.
+            let tenths=if of>1 {a2_base::fixed::mul_div(i64::try_from(place-1).expect("a place fits"),1000,i64::try_from(of-1).expect("a field fits"))} else {0};
+            Some(context! {name=>html(name),said,at=>format!("{}.{}",tenths/10,tenths%10),figures=>html(self.placing_figures(placing).join(" · "))})
+        }).collect()
+    }
     /// Where they stand in every kind of work they did, with the figures the directory shows: a row each, for the sheet of their ledger.
     pub(super) fn person_rankings(&self,id:PlayerId)->String {
         let (saved,content)=(self.saved,&self.saved.content);
