@@ -437,12 +437,13 @@ fn seal_drill_records(
     driver: &Path,
     release: &Path,
 ) -> Result<(Status, Vec<DrillCase>), String> {
-    use crate::dossier::{DrillRecordsFormat, DrillSealRequest, Input};
+    use crate::dossier::{DrillRecordsFormat, DrillSealRequest, Input, RetentionKind};
 
     let ordinary_input = |path: &Path| -> Result<Input, String> {
         Ok(Input {
             path: path.to_path_buf(),
             blake3: crate::dossier::digest(path)?,
+            retention: RetentionKind::Ordinary,
         })
     };
     let request = DrillSealRequest {
