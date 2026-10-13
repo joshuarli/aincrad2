@@ -155,7 +155,7 @@
   {
    "area": "information",
    "assumptions": [
-      "The decision consumes all Content, but only three of 30 reads are mapped to paired cases or a focused agent test; this does not establish that all content reads are permitted.",
+      "The decision consumes Content as its static rulebook; the new bounded source inventory maps exact selected field paths, not every direct read. Its source report remains inconclusive and does not establish that all content reads are permitted.",
       "Recipe work-out is documented as an agent mechanic, so recipe difficulty is treated here as authorized static knowledge, not hidden state. In the current real-pack case, a one-point threshold pair removes the book-taught recipe from craft_recipes(untaught) while observation and full Turn remain equal. A controlled loaded-pack fixture starts with equal observations; a one-point content change alters review's Make plan, then the distinct plan is stored in each actor's mind before the later Turn comparison. This demonstrates that path, but the post-review observations are reported separately and are not claimed equal. An own-knowledge control independently enables the plan below threshold."
    ],
    "cases": [
@@ -165,6 +165,7 @@
     "reviewed-recipe-threshold-changes-turn",
     "learned-recipe-changes-practice-turn",
     "content-boss-phase-thresholds",
+    "boss-phase-count-planner-view",
     "a_marshal_does_not_muster_members_to_a_boss_room_they_do_not_know",
     "wallet-of-another"
    ],
@@ -174,14 +175,16 @@
     "evidence": ["conformance"],
    "formal": [],
    "gaps": [
-      "Only 3 of 30 content reads have paired or focused coverage; the other 27 have no mapped case. No content-access checker was run, and the source map is not an exhaustive enforcement of the contract.",
-      "The real-pack threshold case is non-distinguishing at the full-Turn boundary even though its helper candidate flips; equality is not universal noninterference evidence. The loaded-pack case changes the review plan and a subsequent Turn only after each plan is installed in mind, so it is a bounded authorized-static-knowledge control, not an equal-post-review-view proof. The other 27 inventoried content reads remain unmapped. The boss-room read has a separate agent test."
+      "The legacy 30-row content-read map still has 3 rows with paired or focused behavioral coverage and 27 rows without it. The content-access report is a bounded lexical inventory of typed direct field expressions and one-hop aliases: it maps selected sensitive paths, while all other direct Content expressions remain explicitly unmapped. Helper effects, closure projections, arbitrary aliases and world-side indirect reads are outside its coverage, so it is not exhaustive enforcement of INF-03.",
+      "A planner-view fixture shows that changing boss phase count drops a held pattern outside that count. It validates its source World before adding synthetic raid and belief fields to the projected Observations; it is not a whole-world raid fixture. The allowed-static-knowledge boundary for this path remains a policy question.",
+      "The real-pack recipe threshold pair changes the untaught practice candidate but is non-distinguishing at the full-Turn boundary; equality is not universal noninterference evidence. The loaded-pack case changes the review plan and a subsequent Turn only after each plan is installed in mind, so it is a bounded authorized-static-knowledge control, not an equal-post-review-view proof. The encounter-table composition and unread shop-book teaches paths remain policy questions without a discriminating pair."
    ],
    "history": [
     "2026-10-12 opened by lane info (I1)",
       "2026-10-13 corrected after rv-info review: removed unsupported checker-run evidence and reduced conformance to inconclusive; the prior review's untaught-recipe divergence remains a dated observation, and the then-current focused pair did not reproduce it",
       "2026-10-13 current real-pack threshold pair: a content-only +1 difficulty change flips the selected book-taught recipe's practice-candidate eligibility while observation and full Turn remain equal; docs/COOKING.md documents this work-out mechanic, so it is categorized as authorized static content rather than hidden information",
-      "2026-10-13 controlled loaded-pack planner fixture: initial observations are equal; a one-point recipe threshold mutation changes the review plan; after each plan is installed in mind, the subsequent Turn changes. This is a bounded content-driven control and does not establish equal post-review inputs or universal policy compliance."
+      "2026-10-13 controlled loaded-pack planner fixture: initial observations are equal; a one-point recipe threshold mutation changes the review plan; after each plan is installed in mind, the subsequent Turn changes. This is a bounded content-driven control and does not establish equal post-review inputs or universal policy compliance.",
+      "2026-10-13 bounded content-access source inventory: exact selected Content field paths are classified; every other direct expression remains unmapped, and the generated report stays inconclusive. Added a validated-world planner-view pair observing the boss phase-count filter and retained the boss-room location gate as a separate own-knowledge control. Encounter composition and unread shop-book teaching remain explicit policy questions."
    ],
    "id": "INF-03",
    "negatives": [],
