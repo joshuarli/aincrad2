@@ -1,9 +1,8 @@
 # Verification status report
 
-Status: **developmental; campaign open**. This report describes the integration
-tree at `e9e502547b269e0fde5b0ec636cf80c1c531d92e` on 2026-10-13. It is not a
-release qualification, certification, or proof that the Rust simulation
-implements every modeled rule.
+Status: **developmental; campaign open**. This report describes the current
+integration on 2026-10-13. It is not a release qualification, certification,
+or proof that the Rust simulation implements every modeled rule.
 
 ## What the current evidence establishes
 
@@ -45,6 +44,9 @@ A44 do not satisfy their case/control/detector requirements
 Typed source-snapshot retention is now integrated in dossier `/4`. It preserves
 the one exact in-tree presentation alias; ordinary inputs, including releases and
 executables, still reject links. The runtime report handler remains in flight.
+The independent recheck confirms the snapshot-retention guards and found no new
+snapshot defect, but the mutation-certificate reader is still unwired and does not
+admit a passing mutation report.
 The full session oracle, fine-input sorting proof and entrywise transfer-balance
 proof remain parked after three failed approaches; the session handoff records
 its supported slice and gaps ([time-session-w2-handoff.md](time-session-w2-handoff.md)).
