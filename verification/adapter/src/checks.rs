@@ -101,11 +101,7 @@ struct ReviewCertificate {
     contract: String,
     reviewer: String,
     decision: ReviewDecision,
-    statement_blake3: String,
-    profile_id: String,
-    profile_blake3: String,
-    formal: Vec<ReviewedTheorem>,
-    claim_blake3: String,
+    subject: ReviewSubject,
 }
 
 #[derive(serde::Serialize)]
@@ -347,19 +343,19 @@ fn review_certificate_requirement(
     if certificate.decision != ReviewDecision::Approved {
         problems.push("review certificate decision is not approved".into());
     }
-    if certificate.statement_blake3 != expected.statement_blake3 {
+    if certificate.subject.statement_blake3 != expected.statement_blake3 {
         problems.push("review certificate statement differs from the current contract".into());
     }
-    if certificate.profile_id != expected.profile_id {
+    if certificate.subject.profile_id != expected.profile_id {
         problems.push("review certificate profile ID differs from the current contract".into());
     }
-    if certificate.profile_blake3 != expected.profile_blake3 {
+    if certificate.subject.profile_blake3 != expected.profile_blake3 {
         problems.push("review certificate profile inputs differ from the current profile tree".into());
     }
-    if certificate.formal != expected.formal {
+    if certificate.subject.formal != expected.formal {
         problems.push("review certificate formal theorem fingerprints differ from the registry".into());
     }
-    if certificate.claim_blake3 != expected.claim_blake3 {
+    if certificate.subject.claim_blake3 != expected.claim_blake3 {
         problems.push("review certificate claim differs from the current contract".into());
     }
     if problems.is_empty() {
@@ -1020,11 +1016,7 @@ mod tests {
             contract: id.into(),
             reviewer: reviewer.into(),
             decision: ReviewDecision::Approved,
-            statement_blake3: subject.statement_blake3,
-            profile_id: subject.profile_id,
-            profile_blake3: subject.profile_blake3,
-            formal: subject.formal,
-            claim_blake3: subject.claim_blake3,
+            subject,
         };
         fs::write(
             root.join(format!("verification/reviews/{id}.json")),

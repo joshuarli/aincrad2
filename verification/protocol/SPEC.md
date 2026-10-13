@@ -240,8 +240,8 @@ projected is recorded as omitted, with a reason, in the domain's extraction regi
   `instance-proof` pass needs at least one formal theorem name, and every named theorem must be registered. A
   named review additionally requires `verification/reviews/<id>.json`, a strict
   `a2-verification-review/1` certificate whose contract ID, reviewer identity and `approved` decision match the
-  declaration. The certificate binds the plain-language statement digest, profile ID and complete profile-tree
-  digest, each formal theorem's registered statement fingerprint, and a claim digest. The claim digest is BLAKE3
+  declaration. Its `subject` object binds the plain-language statement digest, profile ID and complete
+  profile-tree digest, each formal theorem's registered statement fingerprint, and a claim digest. The claim digest is BLAKE3
   over the domain tag `a2-verification-review-claim-v1\0` followed by canonical JSON of the claim's identity,
   semantics, formal names, dependencies, symbols, assumptions, witnesses, negatives, required evidence classes,
   cases and gaps; status, owner, priority, reviewer and history are excluded. Missing certificates are `not-run`;

@@ -67,8 +67,9 @@ review directory.
 A named review passes only with `verification/reviews/<id>.json`, a strict
 `a2-verification-review/1` certificate whose `contract`, non-empty reviewer identity, and `approved` decision
 match the declaration. An explicit Markdown path is paired with a reviewer name before the path, for example
-`review-lane: verification/reviews/fresh-summary.md`. Its `statement_blake3`, `profile_id`, `profile_blake3`, `formal` theorem/fingerprint list and
-`claim_blake3` must match the current contract, profile tree and registry. The claim digest is BLAKE3 over
+`review-lane: verification/reviews/fresh-summary.md`. The certificate shape is
+`{"schema":"a2-verification-review/1","contract":"...","reviewer":"...","decision":"approved","subject":{"statement_blake3":"...","profile_id":"...","profile_blake3":"...","formal":[{"theorem":"...","registry_fingerprint":"..."}],"claim_blake3":"..."}}`.
+The subject fields must match the current contract, profile tree and registry. The claim digest is BLAKE3 over
 `a2-verification-review-claim-v1\0` followed by canonical JSON of the contract's reviewed fields: ID, area,
 statement, profile, formal theorem names, dependencies, symbols, assumptions, witnesses, negatives, required
 evidence classes, cases and gaps. Statuses, owner, priority, reviewer and history are deliberately outside the
