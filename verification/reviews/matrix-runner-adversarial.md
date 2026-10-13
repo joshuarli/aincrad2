@@ -681,3 +681,73 @@ seven-test scope. No temporary tracked module declaration was added. Successful
 requirement; the correction still does not attest a complete runtime descriptor
 or nominate a release. No real PostgreSQL drill, production build, full CI or
 performance gate was run, and this review changes no matrix-row status.
+
+## Independent A42 request-boundary review
+
+The request wrapper at `46e5293b584152914864e43243cfea3169e919a2` was read in
+full with its README contract, the corrected producer, and the actual
+`a2_server::pg::Config::parse` implementation. The main dispatch wiring at
+`96afca76b308cdc7764d4846d1cdef93209c0c34` was then inspected: it requires explicit
+`--file` and `--root`, delegates to this wrapper, prints only the actual report
+path/BLAKE3 binding on success, and maps errors to failure. The integrated wrapper
+and producer sources are unchanged from the exact reviewed commits.
+
+No new defect was reproduced. Four original wrapper tests and three independent
+boundary probes pass. The independent loader checks reject an escaped duplicate
+`database_url` key, a caller-specified `adapter_executable`, nested unknown data,
+each missing required field, and an extra trailing JSON record before server
+dispatch. A valid request padded to exactly 65,536 bytes is accepted by the
+loader; the same request at 65,537 bytes rejects with `request_file` error. Existing
+wrong-schema, relative release/server path, uninspectable-release and raw-password
+constructor tests also prove refusal before the selected fake server's marker
+is written.
+
+A complete wrapper invocation uses a self-contained synthetic server whose state
+paths are confined to the test scratch directory; it needs no ambient fake-server
+environment and opens no database connection. The returned report is compared
+against actual file bytes: its driver digest equals this running probe process's
+`current_exe` digest, its server digest equals the selected executable bytes, and
+its release ID and manifest digest equal the inspected retained artifact. The
+current-owner control reaches its own committed head position 1. This confirms
+the wrapper delegates the running driver, rather than accepting a substitute
+driver from the request. The probe process is a development test executable, not
+a nominated production adapter or server.
+
+The invocation was run with dummy ambient `PGHOST=remote.invalid`,
+`PGDATABASE=do-not-use` and `PGPASSWORD=synthetic`. The actual spawned CLI child's
+environment marker reports all three absent, consistent with the producer's
+`env_clear` policy. The actual cached PostgreSQL URL parser accepts the supported
+`postgresql://` scheme and bracketed IPv4 loopback spelling with parsed host
+`127.0.0.1`, and percent-decoded user/database/application names. Constructor
+checks reject localhost shorthand, `127.1`, an encoded host spelling, IPv6
+loopback, several hosts, unsupported host/database/options query parameters, and
+literal password syntax, including an empty password.
+
+An encoded colon in `tester%3Asecret` is decoded as part of the username by the
+actual parser; it does not create a hidden password field. An omitted database
+name yields `None`, meaning PostgreSQL's user-named default rather than ambient
+`PGDATABASE`. The dedicated database's disposability remains an explicit caller
+promise; the constructor proves loopback scope, not that the database is safe
+to discard. No network or real database was used to test these parser boundaries.
+
+Exact cached-module commands from the review worktree:
+
+```sh
+bash .work/tmp/compile-probe.sh .work/tmp/probe.rs .work/tmp/probe
+.work/tmp/probe matrix_server_cli::tests --nocapture
+PGHOST=remote.invalid PGDATABASE=do-not-use PGPASSWORD=synthetic .work/tmp/probe matrix_server_cli::tests::review_ --nocapture --test-threads=1
+.work/tmp/probe matrix_server::tests --skip matrix_server::tests::review_ --nocapture
+```
+
+The initial owner wrapper selection contained four passing tests; the independent
+selection contained three passing tests. After integration wiring landed, the
+twelve focused producer tests still passed against the unchanged corrected
+module. Main-command dispatch was inspected, not executed through a newly built
+full binary; no production build or full adapter test suite was run. The scratch
+module declaration is untracked and no tracked wiring was edited by this review.
+
+The result remains developmental evidence for a manually specified boundary.
+Successful native `init` would show only acceptance of the inspected release's
+engine requirement, not complete runtime-build attestation. This review does not
+qualify any of the 50 matrix rows, establish Lean conformance, nominate a closing
+release, or exercise PostgreSQL recovery, full CI or performance gates.
