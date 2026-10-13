@@ -1,6 +1,19 @@
 {% from "ui.html" import facts, row %}
-{# A hunting party's sheet: who hunted together and when (the lede), where, how it ended, the rosters that share two of them and the fights of exactly these people the page kept. #}
+{#
+  A hunting party's sheet: when they hunted together and where (the lede), the figures of it, who steadied
+  whom (each a row, the times as dots), what else the record holds of them, the rosters that share two of
+  them and the fights of exactly these people the page kept.
+#}
 <p class="lede">{{ lede }}</p>
 {{ facts(facts_rows, "") }}
+{% if steadied %}
+    <section class="section" data-section="steadied">
+        {% for steady in steadied %}
+            <div class="row"><span>{{ steady.said }}</span><span class="band-pips" role="img" aria-label="{{ steady.said_times }}" data-reveal="{{ steady.said_times }}" tabindex="0">{% for _ in range(steady.pips) %}<i></i>{% endfor %}{% if steady.times > steady.pips %}<small>×{{ steady.times }}</small>{% endif %}</span></div>
+        {% endfor %}
+        {% if steadied_more %}<span class="detail caption count-more">and {{ steadied_more }} more</span>{% endif %}
+    </section>
+{% endif %}
+{% if besides %}<section class="section" data-section="besides"><h2>Besides hunting</h2>{% for said in besides %}<div class="row"><span>{{ said }}</span></div>{% endfor %}</section>{% endif %}
 {% if near %}<section class="section"><h2>Rosters that share two of them</h2>{% for roster in near %}{{ row(roster.name, "", roster.said) }}{% endfor %}</section>{% endif %}
 {% if fights %}<section class="section"><h2>Kept fights of exactly these people</h2><p class="fights">{{ fights }}</p></section>{% endif %}

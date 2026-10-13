@@ -5,13 +5,16 @@ use a2_base::ids::{ChronicleKindId,GroupId,PlayerId};
 use a2_content::runtime::ChronicleName;
 use a2_protocol::Good;
 use a2_sim::state::ChronicleEvent;
-use super::{Scope,assets::html,escape,grouped,sheets::{Ctx,Entry,Facts,Ref}};
+use super::{Scope,assets::html,escape,grouped,sheets::{Ctx,Entry,Facts,Ref},works::plural};
 pub(super) const TITLE:&str="Bands and guilds";
 /// How many companies the panel gives a card, and how many members a card names.
 const SHOWN:usize=12;
 const ROSTER:usize=6;
 /// How many of a band's members its own sheet names before it says how many more there are.
 const ROSTER_ROWS:usize=9;
+/// How many people's lanes a band's sheet draws, and how many lots of its store it names before it counts the rest.
+const BAND_LANES:usize=8;
+const STORE_ROWS:usize=5;
 /// How many lines of a company's history are told one by one, and how many of any one kind of
 /// them: a company's dues, store and promises are the same line said again, and they are counted.
 const LOG_SHOWN:usize=16;
@@ -147,21 +150,110 @@ impl Ctx<'_> {
         let said=said.replace("{count}",&grouped(count as u64));
         match kind_words {Some(words)=>said.replace("{kind}",&words),None=>said}
     }
+    /// The few words a leaving is told in under its mark on a lane.
+    fn leaving_word(reason:a2_protocol::GroupLeaveReason)->&'static str {
+        use a2_protocol::GroupLeaveReason as Why;
+        match reason {Why::Cost=>"cost",Why::Leader=>"leader",Why::Company=>"company",Why::Fear=>"fear",Why::Death=>"died",Why::Dismissed=>"let go",Why::Dissolved=>"the band's end"}
+    }
+
+    /// A band as lanes of marks, a lane for each person the record names and the run's days along the foot: a filled mark where they founded
+    /// or joined, a hollow one where they left (and why), an amber one for dues paid with the amount over it, and a large dark one for
+    /// the last to leave. Pointing at a mark says what it was. Returns the lanes drawn, how many people the record names beyond them, and
+    /// the figures the sheet's strip is made of: dues paid, joined, left.
+    fn band_lanes(&self,events:&[&ChronicleEvent])->(Vec<Value>,usize,u64,usize,usize) {
+        use a2_protocol::GroupLeaveReason as Why;
+        let (world,content)=(&self.saved.world,&self.saved.content);
+        let span=world.time.day().max(1);
+        // One mark of a person on a day; those alike on one day are one mark that says how many.
+        struct Mark {day:u32,kind:&'static str,label:String,reveal:String,count:u32}
+        let mut lanes:BTreeMap<PlayerId,Vec<Mark>>=BTreeMap::new();
+        let (mut dues,mut joined,mut left)=(0u64,0usize,0usize);
+        let name=|who:PlayerId|a2_analysis::history::player_name(world,content,who).to_owned();
+        for event in events {
+            let Some(&who)=event.actors.first() else {continue;};
+            let day=event.time.day();
+            let (kind,label,reveal)=match content.runtime.chronicle_name(event.kind) {
+                Some(ChronicleName::BandFounded)=>("join",String::new(),format!("Day {day} · {} founded the band",name(who))),
+                Some(ChronicleName::GroupJoined)=>{joined+=1;("join",String::new(),format!("Day {day} · {} joined",name(who)))},
+                Some(ChronicleName::GroupLeft)=>{
+                    let reason=event.second.and_then(|code|usize::try_from(code).ok()).and_then(|code|Why::ALL.get(code).copied());
+                    left+=1;
+                    // The last to leave is a mark of its own, told when the band ended.
+                    if reason==Some(Why::Dissolved) {continue;}
+                    let word=reason.map_or("", Self::leaving_word);
+                    ("leave",word.to_owned(),format!("Day {day} · {} left{}",name(who),reason.map_or_else(String::new,|reason|format!(" over {}",reason.words()))))
+                },
+                Some(ChronicleName::GroupDues)=>{
+                    let amount=u64::try_from(event.second.unwrap_or(0)).unwrap_or(0);
+                    dues+=amount;
+                    ("dues",grouped(amount),format!("Day {day} · {} paid {} in dues",name(who),super::works::col(i64::try_from(amount).unwrap_or(0))))
+                },
+                Some(ChronicleName::GroupDissolved)=>("last",String::new(),format!("Day {day} · {}, the last to leave; the purse went with them and the store was cleared",name(who))),
+                _=>continue,
+            };
+            let marks=lanes.entry(who).or_default();
+            // Two of a kind on one day with one label are one mark; dues paid twice on a day are two amounts and stay two.
+            match marks.iter_mut().find(|mark|mark.day==day&&mark.kind==kind&&mark.label==label&&kind=="leave") {
+                Some(mark)=>mark.count+=1,
+                None=>marks.push(Mark {day,kind,label,reveal,count:1}),
+            }
+        }
+        let mut ordered:Vec<(PlayerId,Vec<Mark>)>=lanes.into_iter().collect();
+        ordered.sort_by_key(|(who,marks)|(marks.iter().map(|mark|mark.day).min(),*who));
+        let beyond=ordered.len().saturating_sub(BAND_LANES);
+        ordered.truncate(BAND_LANES);
+        let drawn=ordered.into_iter().map(|(who,marks)|{
+            let marks:Vec<Value>=marks.into_iter().map(|mark|{
+                let label=if mark.count>1 {format!("{} ×{}",mark.label,mark.count)} else {mark.label};
+                let at=u64::from(mark.day.min(span))*10_000/u64::from(span);
+                context! {kind=>mark.kind,label,reveal=>mark.reveal,at=>format!("{}.{:02}",at/100,at%100)}
+            }).collect();
+            context! {name=>html(self.mention(Ref::Player(who))),marks}
+        }).collect();
+        (drawn,beyond,dues,joined,left)
+    }
+
     pub(super) fn band_sheet(&self,id:GroupId)->Entry {
-        let group=&self.saved.world.groups[id.index()];
-        // Who is in it is a list of its own, the leader named; the purse and the head count are the lede's.
+        let (world,content)=(&self.saved.world,&self.saved.content);
+        let group=&world.groups[id.index()];
+        // Who is in it is a list of its own, the leader first; the purse and the head count are the lede's.
         let tip=self.say_counted("bands-card-tip",group.members.len(),&[("{purse}",grouped(u64::from(group.purse)))]);
-        let members:Vec<Value>=group.members.iter().take(ROSTER_ROWS).map(|member|context! {name=>html(self.mention(Ref::Player(*member))),role=>if group.leader==Some(*member) {"leader"} else {""}}).collect();
-        let facts=Facts::default().add("Founded",self.say_plain("timeline-day",&[("{day}",group.founded.day().to_string())]))
-            .add("Store",self.mention(Ref::Location(group.address))).add("Dues",self.say_counted("bands-dues",group.dues,&[]))
-            .add("Ended",group.dissolved.map_or_else(||self.say_plain("bands-together",&[]),|at|self.say_plain("timeline-day",&[("{day}",at.day().to_string())])));
-        // What happened to the company, its members' promises to it and their keeping among it;
-        // the many that are alike are counted and the notable are told.
-        let (history,ledger)=self.band_log(self.band_histories()[id.index()].events.iter().map(|event|&self.saved.world.chronicle[event.index()]).filter(|event|!self.is_promise_to_self(event)).collect());
+        let mut roster:Vec<PlayerId>=group.members.clone();
+        roster.sort_by_key(|member|group.leader!=Some(*member));
+        let members:Vec<Value>=roster.iter().take(ROSTER_ROWS).map(|member|html(format!("{}{}",self.mention(Ref::Player(*member)),if group.leader==Some(*member) {" <span class=\"detail\">leader</span>"} else {""}))).collect();
+        let events:Vec<&ChronicleEvent>=self.band_histories()[id.index()].events.iter().map(|event|&world.chronicle[event.index()]).filter(|event|!self.is_promise_to_self(event)).collect();
+        let founded=events.iter().find(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::BandFounded));
+        let last=events.iter().find(|event|content.runtime.chronicle_name(event.kind)==Some(ChronicleName::GroupDissolved)).and_then(|event|event.actors.first().copied());
+        // How it began, and how it stands or how it ended.
+        let mut lede=match founded.and_then(|event|event.actors.first()) {
+            Some(founder)=>format!("Founded by {} at {} on day {}",self.mention(Ref::Player(*founder)),self.mention(Ref::Location(group.address)),group.founded.day()),
+            None=>format!("Founded at {} on day {}",self.mention(Ref::Location(group.address)),group.founded.day()),
+        };
+        match (group.dissolved,last) {
+            (Some(at),Some(last))=>lede.push_str(&format!(" and ended on day {}, when {}, the last to leave, took the purse and the store was cleared.",at.day(),self.mention(Ref::Player(last)))),
+            (Some(at),None)=>lede.push_str(&format!(" and ended on day {}.",at.day())),
+            (None,_)=>lede.push_str(&format!(" and still together {}, with {} and {} in the purse.",self.moment.when(&world.telling),plural(i64::try_from(group.members.len()).expect("members fit"),"member","members"),super::works::col(i64::from(group.purse)))),
+        }
+        let (lanes,beyond,dues,joined,left)=self.band_lanes(&events);
+        let promises=|name:ChronicleName|events.iter().filter(|event|content.runtime.chronicle_name(event.kind)==Some(name)).count();
+        let (sworn,withdrawn,kept)=(promises(ChronicleName::CommitmentProposed),promises(ChronicleName::CommitmentWithdrawn),promises(ChronicleName::CommitmentKept));
+        let mut facts=Facts::default().add("Dues",self.say_counted("bands-dues",group.dues,&[]));
+        if dues>0 {facts=facts.add("Paid in dues",format!("<span class=\"money\">{}</span>",super::works::col(i64::try_from(dues).unwrap_or(i64::MAX))));}
+        if joined+left>0 {facts=facts.add("Joined · left",format!("{joined} · {left}"));}
+        if sworn+withdrawn+kept>0 {facts=facts.add("Promises sworn · withdrawn · kept",format!("{sworn} · {withdrawn} · {kept}"));}
+        // What the lanes do not draw is counted by kind: the store, the purse, the guild's work and the rest are many and alike.
+        let (_,counted)=self.log_split(events.iter().copied().filter(|event|!matches!(content.runtime.chronicle_name(event.kind),Some(ChronicleName::BandFounded|ChronicleName::GroupJoined|ChronicleName::GroupLeft|ChronicleName::GroupDues|ChronicleName::GroupDissolved|ChronicleName::CommitmentProposed|ChronicleName::CommitmentWithdrawn|ChronicleName::CommitmentKept))).collect());
+        let entries:Vec<String>=counted.iter().map(|(kind,count)|self.ledger_entry(*kind,*count)).collect();
+        let ledger=if entries.is_empty() {String::new()} else {self.say_html("band-ledger",&[("{entries}",escape(&entries.join("; ")))])};
+        // The days the lanes stand on, a tick every few.
+        let span=world.time.day().max(1);
+        let step=if span<=40 {5} else if span<=100 {10} else {30};
+        let ticks:Vec<Value>=(0..=span).step_by(step as usize).map(|day|{let at=u64::from(day)*10_000/u64::from(span);context! {day,at=>format!("{}.{:02}",at/100,at%100)}}).collect();
         let body=self.assets.render("band-sheet.html",context! {
-            lede=>html(escape(&tip)),facts_rows=>facts.rows(),members,members_more=>group.members.len().saturating_sub(ROSTER_ROWS),
-            store=>group.store.iter().map(|lot|context! {name=>html(self.band_goods(&lot.good)),slot=>html(self.say_plain("bands-put-by",&[("{who}",self.mention(Ref::Player(lot.by)))]))}).collect::<Vec<_>>(),
-            history,ledger=>html(ledger),
+            lede=>html(lede),facts_rows=>facts.rows(),members,members_more=>group.members.len().saturating_sub(ROSTER_ROWS),
+            store=>group.store.iter().take(STORE_ROWS).map(|lot|context! {name=>html(self.band_goods(&lot.good)),slot=>html(self.say_plain("bands-put-by",&[("{who}",self.mention(Ref::Player(lot.by)))]))}).collect::<Vec<_>>(),
+            store_more=>group.store.len().saturating_sub(STORE_ROWS),
+            lanes,lanes_more=>beyond,ticks,ledger=>html(ledger),
         });
         Entry {kind:"group",eyebrow:"Band".into(),title:self.label(Ref::Group(id)),tip:escape(&tip),body,attrs:String::new()}
     }

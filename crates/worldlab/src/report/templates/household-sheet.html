@@ -1,21 +1,18 @@
 {% from "ui.html" import facts %}
 {#
-  A household's sheet: the home, then who lives there (the best ranked first) beside the stays that ended
-  (the latest first), then who named whom to have their place. Each list is a few rows and the count of
-  the rest.
+  A household's sheet: the home, then who lives there (the best ranked first, as a run of names whose
+  trade, level and rank are their tooltips) beside the stays that ended (the latest first, with the days
+  of each). Each list is a few names and the count of the rest.
 #}
-{% macro person_rows(rows) %}
-    {% for person in rows %}<div class="row"><span>{{ person.name }}{% if person.detail %}<span class="detail">{{ person.detail }}</span>{% endif %}</span><span class="detail">{{ person.value }}</span></div>{% endfor %}
-{% endmacro %}
 <p class="lede">{{ lede }}</p>
 {{ facts(figures, "") }}
 <div class="cols">
-    <section class="section" data-section="living"><h2>Living here, best ranked first</h2>{{ person_rows(living) }}{% if living_more %}<span class="detail caption count-more">and {{ living_more }} more</span>{% endif %}</section>
-    <section class="section" data-section="stays"><h2>Stays that ended, latest first</h2>{{ person_rows(stays) }}{% if stays_more %}<span class="detail caption count-more">and {{ stays_more }} more</span>{% endif %}</section>
-</div>
-{% if heirs %}
-    <section class="section" data-section="heirs"><h2>Named heirs to their place here, to have it when they were gone</h2>
-        {% for heir in heirs %}<div class="row"><span>{{ heir.said }}</span><span class="detail">{{ heir.when }}</span></div>{% endfor %}
-        {% if heirs_more %}<span class="detail caption count-more">and {{ heirs_more }} more {{ "naming" if heirs_more == 1 else "namings" }}</span>{% endif %}
+    <section class="section" data-section="living"><h2>Living here, best ranked first</h2>
+        <div class="band-names">{% for name in living %}{{ name }}{% endfor %}</div>
+        {% if living_more %}<span class="detail caption count-more">and {{ living_more }} more</span>{% endif %}
     </section>
-{% endif %}
+    <section class="section" data-section="stays"><h2>Stays that ended, latest first</h2>
+        {% for stay in stays %}<div class="row"><span>{{ stay.name }}</span><span class="detail">{{ stay.value }}</span></div>{% endfor %}
+        {% if stays_more %}<span class="detail caption count-more">and {{ stays_more }} more</span>{% endif %}
+    </section>
+</div>

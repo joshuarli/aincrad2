@@ -1,21 +1,18 @@
 {#
-  The way outings went through a place: the places they stood in, from the highest ground down,
-  along one line; a dagger over a place for each person who fell there; the place itself in the
-  accent. A place and a death open their sheets.
+  The way outings went through a place, or one outing went through the ground it reached: the places they
+  stood in from the highest ground down, along one line, each a name that opens its sheet. The place itself
+  is in the accent; ground an outing never reached is dashed and hollow, a dot over a place is a fight
+  fought there and a dagger someone who fell there.
 #}
-<figure class="figure way">
-    <svg viewBox="0 0 800 70" role="img" aria-label="{{ said }}">
-        <path d="M{{ first }} 54H{{ last }}"/>
+<figure class="figure">
+    <div class="way-trail">
         {% for stop in stops %}
-            {% if stop.here %}
-                <g class="way-here"><title>{{ stop.note }}</title><circle cx="{{ stop.x }}" cy="54" r="6"/><text x="{{ stop.x }}" y="34" text-anchor="middle">{{ stop.name }}</text></g>
-            {% else %}
-                <a class="tl-mark way-stop" data-ref="{{ stop.key }}" data-kind="{{ 'boss' if stop.boss else 'location' }}" data-note="{{ stop.note }}"><circle cx="{{ stop.x }}" cy="54" r="5"/><text x="{{ stop.x }}" y="34" text-anchor="middle">{{ stop.name }}</text></a>
-            {% endif %}
-            {% for dagger in stop.daggers %}
-                <a class="tl-mark way-dagger" data-ref="{{ dagger.key }}" data-kind="death" data-note="{{ dagger.said }}"><text x="{{ dagger.x }}" y="12" text-anchor="middle">†</text></a>
-            {% endfor %}
+            <div class="way-stop{% if stop.here %} here{% endif %}{% if stop.end %} end{% endif %}{% if stop.ahead %} ahead{% endif %}"><i></i>
+                {%- if stop.fights or stop.fell %}<span class="marks">
+                    {%- if stop.fights %}<span class="fight">{% if stop.fights > 5 %}●×{{ stop.fights }}{% else %}{% for _ in range(stop.fights) %}●{% if not loop.last %} {% endif %}{% endfor %}{% endif %}</span>{% endif %}
+                    {%- if stop.fell %} {% for _ in range(stop.fell) %}†{% endfor %}{% endif %}</span>{% endif %}
+                {{ stop.link }}</div>
         {% endfor %}
-    </svg>
+    </div>
     <figcaption class="caption">{{ caption }}</figcaption>
 </figure>

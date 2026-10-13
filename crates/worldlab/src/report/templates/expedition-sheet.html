@@ -1,25 +1,31 @@
-{% from "ui.html" import meter, tag, more %}
+{% from "ui.html" import meter, tag %}
 {#
-  The parts of an outing's sheet that the shared shell does not lay out: its lede, the figure of
-  what it took, and the rows of its three lists. `view` says which.
+  The parts of an outing's sheet that the shared shell does not lay out: its lede, the figure of what it
+  took, the stops of a raid's story, who went with the nerve each had going in and coming out, and the rows
+  of its lists. `view` says which.
 #}
 {% if view == "lede" %}
-    {{ tag(ending, tone) }} {{ said }}{% if company %}{{ more(company.said, company.key, "group") }}{% endif %}
+    {{ tag(ending, tone) }} {{ said }}
 {% elif view == "takings" %}
     {% if nothing %}none{% else %}<span class="xp">{{ xp }} XP</span> · <span class="coin">{{ col }}</span>{% endif %}
+{% elif view == "stops" %}
+    <div class="outing-stops" style="--stops: {{ stops|length }}">
+        {% for stop in stops %}
+            <div class="outing-stop"><i></i><span class="at">{{ stop.at }}</span>{% for said in stop.said %}<p>{{ said }}</p>{% endfor %}</div>
+        {% endfor %}
+    </div>
 {% elif view == "people" %}
     {% for row in rows %}
-        <div class="row"><span>{{ row.name }}{% if row.detail %}{{ " " }}<span class="detail">{{ row.detail }}</span>{% endif %}</span><span{% if row.tone %} class="{{ row.tone }}"{% endif %}>{{ row.fate }}</span></div>
-    {% endfor %}
-{% elif view == "nerve" %}
-    {% for row in rows %}
-        <div class="row"><span>{{ row.name }}</span>{{ meter("nerve", row.share, row.said, row.said) }}</div>
+        <div class="row"><span>{{ row.name }}{% if row.detail %}{{ " " }}<span class="detail">{{ row.detail }}</span>{% endif %}</span>
+            {%- if row.nerve and row.nerve.fell %}<span class="detail">{{ row.nerve.said }}</span>
+            {%- elif row.nerve %}<span class="nerve-change"><span class="detail">{{ row.nerve.before }}</span>{{ meter("nerve", row.nerve.before_share, "Nerve going in: " ~ row.nerve.before ~ " of 100", "Nerve going in: " ~ row.nerve.before ~ " of 100") }}<span class="arrow">→</span>{{ meter("nerve", row.nerve.after_share, "Nerve at the end: " ~ row.nerve.said, "Nerve at the end: " ~ row.nerve.said) }}<span class="detail">{{ row.nerve.said }}</span></span>{% endif %}
+        </div>
     {% endfor %}
 {% elif view == "left" %}
     {% for row in rows %}<div class="row"><span>{{ row.told }}</span></div>{% endfor %}
 {% elif view == "came" %}
     {% for row in rows %}
-        <div class="row"><span><span class="detail">{{ row.when }}</span> {{ row.told }}{% if row.fight %}{{ " " }}<span class="fights">{{ row.fight }}</span>{% endif %}</span></div>
+        <div class="row"><span><span class="detail">{{ row.when }}</span> {{ row.told }}</span>{% if row.right %}<span class="detail">{{ row.right }}</span>{% endif %}</div>
     {% endfor %}
 {% else %}
     {% for row in rows %}
