@@ -29,3 +29,19 @@ fn what_a_person_knew_and_where_they_ranked_are_one_link_and_never_a_label_that_
     assert!(both>0,"some sheet has both a ledger of what was known and a ranking");
 }
 
+
+#[test]
+fn a_pack_over_its_places_is_counted_the_way_a_pack_within_them_is() {
+    let mut saved=fixture();
+    let content=saved.content.clone();
+    let kind=content.items.iter().find(|item|content.per_place(item.id)>0).expect("some good takes a place").id;
+    let (places,full)=(a2_sim::life::apothecary::pack_places(&content,&saved.world.players[0]),a2_sim::life::apothecary::pack_used(&content,&saved.world.players[0]));
+    assert!(places!=u32::MAX&&full<=places);
+    saved.world.players[0].inventory.insert(kind,u16::MAX);saved.world.ledger.items[kind.index()].sources[a2_sim::ledger::Source::Birth as usize]+=u64::from(u16::MAX);
+    let used=a2_sim::life::apothecary::pack_used(&content,&saved.world.players[0]);
+    assert!(used>places,"the pack is over its places");
+    let html=render(&saved);
+    let kit=unlinked(section_of(sheet_in(&html,"p0"),"kit").expect("what they have is a part of the sheet"));
+    assert!(kit.contains(&format!("{used} of {places} places")),"{kit}");
+    assert!(!kit.contains("over the"),"{kit}");
+}

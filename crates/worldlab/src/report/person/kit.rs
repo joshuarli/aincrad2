@@ -22,7 +22,8 @@ impl Ctx<'_> {
         // A pack that says nothing of places bounds nobody, and so has no count to give.
         let places=a2_sim::life::apothecary::pack_places(content,player);
         let used=a2_sim::life::apothecary::pack_used(content,player);
-        let held=match (places!=u32::MAX,used>places) {(false,_)=>String::new(),(true,true)=>format!("carrying {used}, over the {places} places it holds"),(true,false)=>format!("{used} of {places} places")};
+        // A pack over its places says so in the figures, in the same words as one within them.
+        let held=if places==u32::MAX {String::new()} else {format!("{used} of {places} places")};
         let purse=format!("{} {}",grouped(u64::from(player.wallet)),self.mention(Word::Col));
         self.assets.render("kit.html",context! {
             purse_label=>if player.is_alive() {"Purse"} else {"Purse at death"},purse=>html(purse),pack_held=>if pack.is_empty() {String::new()} else {held},equipped,belt,pack,
