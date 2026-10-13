@@ -40,9 +40,10 @@ fn days_list(days:&[u32])->String {
 
 impl Ctx<'_> {
     /// What the days say, in a sentence or two: which floors fell and when, who died and on what days, and how many are alive.
-    fn timeline_claim(&self,fells:&[(u8,u32)],deaths:&[u32],people:usize,alive:usize)->String {
+    fn timeline_claim(&self,fells:&[(u8,u32)],standing:Option<u8>,deaths:&[u32],people:usize,alive:usize)->String {
         let fell=match fells {
-            []=>"No floor has fallen.".to_owned(),
+            // A floor's own tab says that floor stands; the world's says that none has fallen.
+            []=>match standing {Some(floor)=>format!("Floor {floor} is standing."),None=>"No floor has fallen.".to_owned()},
             [(floor,day)]=>format!("Floor {floor} fell on day {day}."),
             [(floor,day),rest@..]=>format!("Floor {floor} fell on day {day}, {}.",rest.iter().enumerate().map(|(at,(floor,day))|{
                 let said=format!("floor {floor} on day {day}");
@@ -162,7 +163,8 @@ impl Ctx<'_> {
         }).collect();
         let fells:Vec<(u8,u32)>=told_floors.iter().filter_map(|floor|floor.cleared.map(|at|(floor.floor,at.day()))).collect();
         let dead_days:Vec<u32>=told.deaths.iter().skip(before).map(|death|death.time.day()).collect();
-        let claim=self.timeline_claim(&fells,&dead_days,people,told.living_after(dead));
+        let standing=self.floor.and_then(|_|told_floors.iter().find(|floor|floor.cleared.is_none()).map(|floor|floor.floor));
+        let claim=self.timeline_claim(&fells,standing,&dead_days,people,told.living_after(dead));
         let (first_day,last_day)=(days.get_attr("first").expect("an axis has its first day"),days.get_attr("last").expect("an axis has its last day"));
         self.assets.render("timeline-sheet.html",context! {anchor,claim,floors,alive,raids,fights,events,works,ticks,first_day,last_day})
     }
