@@ -68,10 +68,10 @@ the source checkout path. Four runner checkouts therefore start four independent
 synchronizes unchanged files without changing their timestamps, then patches and builds the adapter in that
 checkout. A first mutation in each checkout can pay a separate cold build.
 
-`a2-verification` directly links the engine crates. A change in `a2-base` also invalidates its downstream Cargo
-dependents across content, protocol, model, agent, simulation, runtime, release, server and cardinal. Separately,
-the release build script watches and hashes all eight causal crate trees to derive `A2_SEMANTICS_SOURCE_ID`;
-any edit under those trees reruns that script and rebuilds release consumers. This explains broad fan-out
-structurally, but it does not establish what portion of the reported loop took eight minutes. Use an unreported
-profile run to find the limiting compiler work, then measure the exact mutation command on one cold and one warm
-cache after the host gate passes.
+`a2-verification` directly links the engine crates. A change in `a2-base` invalidates itself and every linked
+dependent in the verified Cargo graph: content, protocol, battle, battle-text, story, model, agent, simulation,
+cardinal, runtime, release, server and the adapter. Separately, the release build script watches and hashes all eight
+causal crate trees to derive `A2_SEMANTICS_SOURCE_ID`; any edit under those trees reruns that script and rebuilds
+release consumers. This explains broad fan-out structurally, but it does not establish what portion of the
+reported loop took eight minutes. Use an unreported profile run to find the limiting compiler work, then measure
+the exact mutation command on one cold and one warm cache after the host gate passes.
