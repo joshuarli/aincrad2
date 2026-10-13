@@ -39,13 +39,13 @@
     {% if knowledge.noted %}
     <section class="section" data-section="noted"><h2>Facts of note</h2>
         <p class="detail caption">{{ knowledge.noted.caption }}</p>
-        <p class="index">{% for item in knowledge.noted.items %}{% if not loop.first %}<span class="sep">·</span> {% endif %}<span>{{ item }}</span> {% endfor %}{% if knowledge.noted.more %}<span class="more">{{ knowledge.noted.more }}</span>{% endif %}</p>
+        <p class="index">{% for item in knowledge.noted.items %}<span>{% if not loop.first %}· {% endif %}{{ item }}</span> {% endfor %}{% if knowledge.noted.more %}<span class="detail caption">{{ knowledge.noted.more }}</span>{% endif %}</p>
     </section>
     {% endif %}
     {% if knowledge.wrong %}
     <section class="section" data-section="wrong"><h2>Beliefs that were wrong</h2>
         {% for row in knowledge.wrong.rows %}<div class="row"><span>{{ row.said }}</span><span class="nowrap">{{ row.figure }} <span class="detail">day {{ row.day }}</span></span></div>{% endfor %}
-        {% if knowledge.wrong.more %}<span class="more">{{ knowledge.wrong.more }}</span>{% endif %}
+        {% if knowledge.wrong.more %}<span class="detail caption">{{ knowledge.wrong.more }}</span>{% endif %}
     </section>
     {% endif %}
     {% for sale in knowledge.sold %}
@@ -53,6 +53,6 @@
         <p class="chain">{{ sale.road }}</p>
     </section>
     {% endfor %}
-    {% if knowledge.unsold %}<span class="more">{{ knowledge.unsold }}</span>{% endif %}
+    {% if knowledge.unsold %}<p class="detail caption">{{ knowledge.unsold }}</p>{% endif %}
     {% if ledger %}<p class="note">{{ ledger }}</p>{% endif %}
 {% endif %}

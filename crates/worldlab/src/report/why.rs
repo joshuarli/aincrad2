@@ -18,7 +18,7 @@ use super::{escape,proper_name};
 /// A minute as a reader finds it on a day: "day 12, 14:30".
 fn clock(time:SimTime)->String {let minute=time.minute_of_day();format!("day {}, {:02}:{:02}",time.day(),minute/60,minute%60)}
 /// The stretch of a day a minute falls in, said of the day it is told on: "that evening".
-fn part_of_day(time:SimTime)->&'static str {match time.minute_of_day()/60 {0..=5=>"before dawn that day",6..=11=>"that morning",12..=17=>"that afternoon",_=>"that evening"}}
+fn part_of_day(time:SimTime)->&'static str {match time.minute_of_day()/60 {0..=5=>"that night",6..=11=>"that morning",12..=17=>"that afternoon",_=>"that evening"}}
 /// How much of the half day a stay or a plan fills, in tenths of a percent, for its name to be written inside its bar.
 const NAME_FROM_TENTHS:i64=140;
 /// How long before a death its strip begins: the half day its chain of decisions covers.
@@ -85,14 +85,14 @@ impl<'a> Ctx<'a> {
         let apart=decision.options[0].utility.abs_diff(decision.options[1].utility);
         let opened=capital(&a2_base::prose::number_word(open));
         let heading=if open<=decision.options.len() {
-            format!("{opened} courses were open, as they scored them, the top two {apart} apart")
+            format!("{opened} courses were open, as they scored them, the top two {}",if apart==0 {"tied".to_owned()} else {format!("{} apart",super::grouped(u64::from(apart)))})
         } else {
-            format!("{opened} courses were open; the {} best as they scored them, the top two {apart} apart",a2_base::prose::number_word(decision.options.len()))
+            format!("{opened} courses were open; the {} best as they scored them, the top two {}",a2_base::prose::number_word(decision.options.len()),if apart==0 {"tied".to_owned()} else {format!("{} apart",super::grouped(u64::from(apart)))})
         };
         let at=|utility:i32|if high==low {500} else {a2_base::fixed::mul_div(i64::from(utility)-i64::from(low),1000,i64::from(high)-i64::from(low))};
         Some(context! {
             heading,
-            rows=>decision.options.iter().map(|option|{let tenths=at(option.utility);context! {name=>html(self.method(option.id)),score=>option.utility,at=>format!("{}.{}",tenths/10,tenths%10),chosen=>chosen==Some(option.id),shut=>!option.allowed}}).collect::<Vec<_>>(),
+            rows=>decision.options.iter().map(|option|{let tenths=at(option.utility);context! {name=>html(self.method(option.id)),score=>super::works::figure(option.utility),at=>format!("{}.{}",tenths/10,tenths%10),chosen=>chosen==Some(option.id),shut=>!option.allowed}}).collect::<Vec<_>>(),
         })
     }
     /// The half day before a death as two lanes on one clock: where they were, a bar for each stay tinted by its ground and named where it
@@ -137,16 +137,6 @@ impl<'a> Ctx<'a> {
         let axis=[(0,hours(SimTime(start))),(50,hours(SimTime(start+(end-start)/2))),(100,format!("{} †",hours(SimTime(end))))];
         self.assets.render("death-strip.html",context! {
             stays,plans,axis=>axis.iter().map(|(left,said)|context! {left=>*left,said,last=>*left==100}).collect::<Vec<_>>(),
-        })
-    }
-    /// How close the chosen course was to the next best, in a sentence, where the decision weighed more than one.
-    fn how_close(&self,decision:&Decision)->Option<String> {
-        let (margin,close)=decision.margin()?;
-        let other=decision.runner_up()?;
-        Some(match (margin>=0,close) {
-            (true,false)=>self.say_plain("why-row-it-was-a-clear-choice",&[("{id}",self.method(other.id))]),
-            (true,true)=>self.say_plain("why-row-it-was-a-close-call",&[("{id}",self.method(other.id))]),
-            (false,_)=>self.say_plain("why-row-to-looked-a-little-better",&[("{id}",self.method(other.id)),("{up}",(if decision.held.is_some_and(|held|held.protected) {", and this one had only just been taken up"} else {""}).to_string())]),
         })
     }
     /// What a kept decision rested on, the beliefs each said true or false where that is known.
@@ -336,7 +326,7 @@ impl<'a> Ctx<'a> {
         if !after.is_empty() {sections.push(context! {key=>"followed",lead=>"What followed",body=>html(after)});}
         // The kind label's last word: whether the record holds what is said or it was worked out again from a replay.
         let worked_out=digest.lines.iter().any(|line|line.provenance==a2_analysis::motive::Provenance::WorkedOut);
-        let lines:Vec<String>=digest.lines.iter().map(|line|self.told(&line.told.text,&line.told.mentions)).chain(decision.and_then(|decision|self.how_close(decision)).map(|close|escape(&close))).collect();
+        let lines:Vec<String>=digest.lines.iter().map(|line|self.told(&line.told.text,&line.told.mentions)).collect();
         let body=self.assets.render("why-sheet.html",context! {
             lede=>html(lines.join(" ")),chain,scale=>decision.and_then(|decision|self.score_scale(decision)),sections,
             beliefs=>html(decision.map_or_else(String::new,|decision|self.beliefs_said(decision))),

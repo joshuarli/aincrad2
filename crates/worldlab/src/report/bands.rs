@@ -107,8 +107,8 @@ impl Ctx<'_> {
                     _=>{},
                 }
             }
-            // A stretch still open is theirs to the moment told, or to their death.
-            let fell=open.is_some()&&died.is_some();
+            // A stretch still open is theirs to the moment told, or to their death; one closed on the day of their death is how it ended.
+            let fell=died.is_some_and(|death|open.is_some()||stretches.last().is_some_and(|(_,to,_)|*to>=death));
             if let Some(from)=open {stretches.push((from,died.unwrap_or(now),true));}
             let Some(first)=stretches.first().map(|(from,..)|*from) else {continue;};
             let mut notes=Vec::new();

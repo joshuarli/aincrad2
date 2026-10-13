@@ -369,7 +369,7 @@ impl<'a> Ctx<'a> {
         }
         if let Some((noun,(came,middle)))=track {
             let at=|price:i64|{let tenths=mul_div(price.clamp(0,came),1000,came);format!("{}.{}",tenths/10,tenths%10)};
-            let heading=format!("The largest of {} {noun} in this world",work.times);
+            let heading=format!("The largest of {} {noun} in this world",grouped(u64::from(work.times)));
             sheet=sheet.section("rarity",heading,None,self.assets.render("work-parts.html",context! {view=>"track",middle_at=>at(middle),near_start=>mul_div(middle.clamp(0,came),1000,came)<NEAR_START_TENTHS,middle=>col(middle),price=>col(came)}));
         }
         if !sale {
