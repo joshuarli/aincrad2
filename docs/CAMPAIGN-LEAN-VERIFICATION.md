@@ -140,8 +140,20 @@ registered theorems in 59 modules, the allowed-axiom audit, all six current
 reader/routing guard files, and fresh kernel replay. Its log is
 `.work/evidence/proof-gate-full-battle-route-4bd0a2b8.log`. The Battle-order
 theorem now explicitly assumes a complete-reader decode refusal instead of a
-partial framing refusal. World Release routing and a separate cumulative
-body-budget module are in flight. These standalone
+partial framing refusal. World Release routing is under independent review.
+The separate cumulative body-budget module `4aa4a762`, final guards
+`70d3e108`, and independent review `ede3b8cb` are root-integrated at
+`61f8ecab`/`91a1da48`/`3e4e87db`. Native shared-budget controls agree on
+1,806 items/393 string bytes, first failures at Telling for total 1,805 and
+Narration for string bytes 392, and final 1,817/406 after prior counters 11/13.
+Both counter-reset and returned-World-erasure mutants are rejected. Parent
+module and guard checks passed at `a3f1ed92`, with logs
+`.work/evidence/pack-bodies-build-a3f1ed92.log` and
+`.work/evidence/pack-bodies-guards-a3f1ed92.log`. Its new public `Views`,
+`Views.budget` and `read` expose the six decoded projections and accumulated
+budget; Release admission does not use this module yet, so REL-04/R-F16 remain
+open. The copied Codex test mapping was removed; actual five-role Release
+refusal checks remain. These standalone
 reader reviews establish neither universal parity, runtime validity nor the
 shared six-pack budget contract.
 
