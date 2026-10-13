@@ -170,6 +170,28 @@ release nomination is recorded at `69db8ffb`.
 
 ## Closing work still required
 
+An additional source-scoped diagnostic at frozen `69db8ffb` rebuilt the adapter
+against user main `c3940348`. Its actual executable digest is
+`56f946b2c0f9edb66cd55d19ebf832f4b047dd52a8b5d6dd6d0410a9bb225d86`,
+with engine semantics source
+`2f0f5ea9353dce98c8a4c637e516f5896511e75e71958a02f5e8ef623a772f43`;
+the selected oracle digest is
+`6286ad64d98dda829634b70581c5de8246773bdae094728722715f115dc5bfa7`.
+The authored information run exited 0 with 46 passing cases and two explicitly
+observed divergences, not 48 passing conformance claims. Its report and output
+are retained under `.work/evidence/info-current-69db8ffb/`. This separate v1
+policy runner does not supply wire2 trace evidence or full R8 row qualification.
+The same adapter's register checks retained 537 contract requirements with
+aggregate `fail`, 11 coverage requirements with aggregate `fail`, and all 50
+matrix requirements `not-run` under `.work/evidence/registers-current-69db8ffb/`.
+The mutation-register check rejected a legacy record lacking its required schema;
+that refusal is not fresh semantic mutation detection.
+
+The frozen adapter is 35,571,784 bytes. Its corpus has 162 regular files totaling
+1,544,495 bytes, with no symlinks. No baseline size comparison or process-tree
+peak-memory gate is established by these static measurements. The time gate is
+deferred: `perf gate deferred: host busy`.
+
 The campaign has not nominated a closing release and release-profile executable,
 produced a passing full profile with all matrix controls, or run the closing
 workflow. Still required are full CI and determinism checks, PostgreSQL closing
