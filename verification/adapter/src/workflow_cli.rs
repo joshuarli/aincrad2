@@ -272,31 +272,41 @@ fn run_full_check(
     scratch: &mut ScratchDir,
     guard: &ReapingGuard<'_>,
 ) -> Result<CheckResult, String> {
-    let result = match check {
-        FullCheck::ProofSpine => run_make_check(root, "verification-check", EvidenceClass::ModelProof, scratch, guard)?,
-        FullCheck::NegativeFixtures => run_make_check(root, "verification-negative", EvidenceClass::CheckerRun, scratch, guard)?,
-        FullCheck::ReferenceConformance => run_reference_conformance(root, oracle, scratch)?,
-        FullCheck::FoundationExhaustive => run_foundation_exhaustive(root, oracle, evidence, scratch, guard)?,
-        FullCheck::BattleExhaustive => run_battle_exhaustive(root, oracle, evidence, scratch, guard)?,
-        FullCheck::ReleaseCorpus => run_release_corpus(root, oracle, evidence, scratch, guard)?,
-        FullCheck::InformationCases => run_information_cases(root, oracle, profile, false, scratch)?,
-        FullCheck::InformationSmallState => run_information_cases(root, oracle, profile, true, scratch)?,
-        FullCheck::SessionRestore => run_session_restore(evidence)?,
-        FullCheck::SettlementTests => run_settlement_tests(root, scratch, guard)?,
-        FullCheck::ChoicePrivacy => run_choice_privacy(root, scratch)?,
-        FullCheck::ObservationTraces => run_observation_traces(root)?,
-        FullCheck::ContentReadAudit => run_content_read_audit(root)?,
-        FullCheck::ExtractionAudit => run_extraction_audit(root, evidence, scratch, guard)?,
-        FullCheck::ContractEvidence => check_contract_rows(crate::checks::contracts(root)?)?,
-        FullCheck::Coverage => run_coverage(root)?,
-        FullCheck::Matrix => run_matrix_check(root)?,
-        FullCheck::MutationEvidence => check_rows(
-            crate::checks::mutations(root, evidence)?,
-            "mutation-evidence",
-            EvidenceClass::MutationDetection,
-        ),
-    };
-    Ok(result)
+    run_full_check_with_guard(guard, || {
+        let result = match check {
+            FullCheck::ProofSpine => run_make_check(root, "verification-check", EvidenceClass::ModelProof, scratch, guard)?,
+            FullCheck::NegativeFixtures => run_make_check(root, "verification-negative", EvidenceClass::CheckerRun, scratch, guard)?,
+            FullCheck::ReferenceConformance => run_reference_conformance(root, oracle, scratch, guard)?,
+            FullCheck::FoundationExhaustive => run_foundation_exhaustive(root, oracle, evidence, scratch, guard)?,
+            FullCheck::BattleExhaustive => run_battle_exhaustive(root, oracle, evidence, scratch, guard)?,
+            FullCheck::ReleaseCorpus => run_release_corpus(root, oracle, evidence, scratch, guard)?,
+            FullCheck::InformationCases => run_information_cases(root, oracle, profile, false, scratch)?,
+            FullCheck::InformationSmallState => run_information_cases(root, oracle, profile, true, scratch)?,
+            FullCheck::SessionRestore => run_session_restore(evidence)?,
+            FullCheck::SettlementTests => run_settlement_tests(root, scratch, guard)?,
+            FullCheck::ChoicePrivacy => run_choice_privacy(root, scratch)?,
+            FullCheck::ObservationTraces => run_observation_traces(root)?,
+            FullCheck::ContentReadAudit => run_content_read_audit(root)?,
+            FullCheck::ExtractionAudit => run_extraction_audit(root, evidence, scratch, guard)?,
+            FullCheck::ContractEvidence => check_contract_rows(crate::checks::contracts(root)?)?,
+            FullCheck::Coverage => run_coverage(root)?,
+            FullCheck::Matrix => run_matrix_check(root)?,
+            FullCheck::MutationEvidence => check_rows(
+                crate::checks::mutations(root, evidence)?,
+                "mutation-evidence",
+                EvidenceClass::MutationDetection,
+            ),
+        };
+        Ok(result)
+    })
+}
+
+fn run_full_check_with_guard(
+    guard: &ReapingGuard<'_>,
+    dispatch: impl FnOnce() -> Result<CheckResult, String>,
+) -> Result<CheckResult, String> {
+    guard.ensure_active()?;
+    dispatch()
 }
 
 fn check_rows(
@@ -431,9 +441,19 @@ fn run_reference_conformance(
     root: &Path,
     oracle: &Path,
     scratch: &mut ScratchDir,
+    guard: &ReapingGuard<'_>,
 ) -> Result<CheckResult, String> {
     let mut rows = Vec::new();
     for (relative, mode) in CONFORM_CASES {
+        if let Err(error) = guard.ensure_active() {
+            rows.push(ItemResult {
+                id: format!("conformance/{relative}/runner"),
+                evidence_class: EvidenceClass::Conformance,
+                status: Status::Fail,
+                details: vec![error],
+            });
+            continue;
+        }
         let cases = root.join(relative);
         let report_path = scratch.path().join(format!("conform-{}.json", rows.len()));
         let code = match crate::conform::run(&crate::conform::Options {
@@ -480,10 +500,19 @@ fn run_reference_conformance(
     }
 
     for relative in COMPARE_CASES {
-        rows.extend(run_compare_corpus(root, oracle, relative));
+        rows.extend(run_compare_corpus(root, oracle, relative, guard));
     }
 
     let recipe_path = root.join("verification/corpus/generated/synthetic-counter-depth3.json");
+    if let Err(error) = guard.ensure_active() {
+        rows.push(ItemResult {
+            id: "conformance/recipe/synthetic-counter-depth3/runner".into(),
+            evidence_class: EvidenceClass::Conformance,
+            status: Status::Fail,
+            details: vec![error],
+        });
+        return Ok(CheckResult::rows(rows));
+    }
     let recipe = match crate::recipe::load(&recipe_path) {
         Ok(recipe) => recipe,
         Err(error) => {
@@ -497,8 +526,12 @@ fn run_reference_conformance(
         }
     };
     let oracle = oracle.to_path_buf();
+    let session_guard = guard.clone();
     let timeout = Duration::from_millis(30_000);
     let make_model = move || -> Result<Box<dyn crate::trace::Model + Send>, crate::trace::ModelError> {
+        session_guard
+            .ensure_active()
+            .map_err(crate::trace::ModelError::Io)?;
         Ok(Box::new(crate::oracle::Session::open(&oracle, timeout)?))
     };
     let report = match crate::recipe::run_recipe(
@@ -533,7 +566,20 @@ fn run_reference_conformance(
     Ok(CheckResult::rows(rows))
 }
 
-fn run_compare_corpus(root: &Path, oracle: &Path, relative: &str) -> Vec<ItemResult> {
+fn run_compare_corpus(
+    root: &Path,
+    oracle: &Path,
+    relative: &str,
+    guard: &ReapingGuard<'_>,
+) -> Vec<ItemResult> {
+    if let Err(error) = guard.ensure_active() {
+        return vec![ItemResult {
+            id: format!("conformance/{relative}/runner"),
+            evidence_class: EvidenceClass::Conformance,
+            status: Status::Fail,
+            details: vec![error],
+        }];
+    }
     let cases_path = root.join(relative);
     let text = match std::fs::read_to_string(&cases_path) {
         Ok(text) => text,
@@ -3237,6 +3283,32 @@ fn next_scratch_id() -> u64 {
 mod tests {
     use super::*;
 
+    #[test]
+    fn full_checks_keep_failed_rows_without_dispatch_after_cleanup_failure() {
+        let mut invocation = InvocationOwner::new(DIRECT_CHILD_REAP_TIMEOUT);
+        let guard = ReapingGuard::test_guard(&invocation);
+        guard.record_cleanup_failure("prior child cleanup failed");
+        let mut dispatched = 0;
+
+        let report = workflow::run_full(Profile::ReferenceV1, |_, _| {
+            run_full_check_with_guard(&guard, || {
+                dispatched += 1;
+                Ok(CheckResult::status(Status::Pass))
+            })
+        });
+
+        assert_eq!(dispatched, 0);
+        assert_eq!(report.checks.len(), FullCheck::ALL.len());
+        assert_eq!(report.status, Status::Fail);
+        assert!(report.checks.iter().all(|check| check.status == Status::Fail));
+        assert!(report.checks.iter().all(|check| {
+            check.rows.len() == 1 && check.rows[0].status == Status::Fail
+        }));
+
+        drop(guard);
+        assert!(invocation.shutdown().unwrap_err().contains("prior child cleanup failed"));
+    }
+
     fn args(values: &[&str]) -> Vec<OsString> {
         values.iter().map(OsString::from).collect()
     }
@@ -3978,14 +4050,18 @@ mod tests {
             .join("../..")
             .canonicalize()
             .unwrap();
+        let mut invocation = InvocationOwner::new(DIRECT_CHILD_REAP_TIMEOUT);
+        let guard = ReapingGuard::test_guard(&invocation);
         let mut scratch = ScratchDir::new(&root).unwrap().unwrap();
         let relative = "empty-required-corpus.jsonl";
         std::fs::write(scratch.path().join(relative), "\n").unwrap();
-        let rows = run_compare_corpus(scratch.path(), Path::new("/unused-oracle"), relative);
+        let rows = run_compare_corpus(scratch.path(), Path::new("/unused-oracle"), relative, &guard);
         assert_eq!(rows.len(), 1);
         assert_eq!(rows[0].id, format!("conformance/{relative}/empty"));
         assert_eq!(rows[0].status, Status::NotRun);
         scratch.cleanup().unwrap();
+        drop(guard);
+        invocation.shutdown().unwrap();
     }
 
     #[test]
