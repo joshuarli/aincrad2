@@ -67,24 +67,27 @@ section :is(h3, h4) { margin: var(--s4) 0 var(--s2); font: 600 var(--t-body) / 1
 .field-rank { color: var(--muted); font: 600 var(--t-small) / 1.5 var(--serif); font-variant-numeric: tabular-nums; text-align: right; }
 .field-person { min-width: 0; font: var(--t-body) / 1.5 var(--serif); }
 .field-person small { display: block; color: var(--muted); font: var(--t-small) / 1.45 var(--serif); font-variant-numeric: tabular-nums; }
-/* ── The economy at a glance ─────────────────────────────────────────────── */
-.econ-grid { columns: 272px 2; column-gap: var(--s5); }
-.econ { padding: var(--s2) 0 var(--s4); border-top: 1px solid var(--rule); break-inside: avoid; font: var(--t-body) / 1.5 var(--serif); }
-.econ ul { list-style: none; display: grid; gap: var(--s1); margin-top: var(--s2); padding: 0; }
-/* Col in circulation by day: one line in the text's ink, on hairlines that say the scale. */
-.econ-chart { --tl-surface: var(--ground); margin: 0 0 var(--s4); }
-/* The chart keeps the size it was drawn for however wide the column is. */
-.econ-chart .tl-plot { max-width: 736px; }
+/* ── The economy ─────────────────────────────────────────────────────────── */
+/* An identity said once (began, came in, went out, held), the col in circulation as one line with its round rules, the
+   flow the identity adds up to, and every count as its own days on a line. */
+:is(.economy, .groups, .renown) .facts > div { min-width: 120px; }
+.economy .facts dd .detail { margin-left: var(--s1); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.economy .facts dd.in { color: var(--good); }
+.economy .facts dd.out { color: var(--col); }
+/* Col in circulation by day: one line on hairlines that say the scale, and the one accent where a floor fell. */
+.econ-chart { --tl-surface: var(--surface); margin: var(--s3) 0 0; }
+.econ-chart .tl-plot { max-width: none; overflow: visible; }
 .econ-chart .tl-rule { stroke: var(--rule); }
-.econ-line polyline { fill: none; stroke: var(--line-ink); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
-.econ-line circle { fill: var(--line-ink); stroke: var(--tl-surface); stroke-width: 2; }
+.econ-chart .tl-tick { fill: var(--muted); }
+.econ-line polyline { fill: none; stroke: var(--line-ink); stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.econ-line circle { fill: var(--line-ink); stroke: var(--tl-surface); stroke-width: 1.5; }
 [data-line="held"] { --line-ink: var(--col); }
-.econ-chart .note { margin: var(--s1) 0 0; }
-/* All the col there has been, as it flowed. What came in is the page's good, what the
-   purses began with and still hold the text's ink, and each way out its own colour. */
-.econ-flow { --tl-surface: var(--ground); margin: var(--s4) 0 0; }
-.econ-flow .note { margin: var(--s1) 0 0; }
-/* The col flow: what came in is green, what went out is amber, what began and what remains is ink. */
+.econ-fell { fill: none; stroke: var(--accent); stroke-width: 1; stroke-dasharray: 2 3; }
+.econ-chart .econ-fell-day { fill: var(--accent); font-weight: 600; }
+/* All the col there has been, as it flowed. What came in is the page's good, what the purses began with and still hold
+   the text's ink, and each way out its own colour. */
+.econ-flow { --tl-surface: var(--surface); margin: var(--s5) 0 0; }
+.econ-flow .tl-plot { overflow: visible; }
 .flow-part { --flow: var(--col); }
 .flow-part[data-flow="start"], .flow-part[data-flow="held"] { --flow: var(--ink); }
 .flow-part[data-flow="source"] { --flow: var(--good); }
@@ -94,27 +97,35 @@ section :is(h3, h4) { margin: var(--s4) 0 var(--s2); font: 600 var(--t-body) / 1
 .flow-trunk { fill: var(--ink); opacity: .55; }
 .flow-part text { fill: var(--muted); }
 .flow-part .flow-figure { fill: var(--ink); font-weight: 600; }
-/* A catch wears its rarity: the swatch and the bar. */
-.courses [data-rarity] i { flex: none; width: 8px; height: 8px; border-radius: var(--radius); background: var(--rarity); }
-.courses [data-rarity] .bar-fill { background: var(--rarity); }
-/* A count: its name, a bar as long as its share of the largest row, and what it came to. The
-   day-by-day figures are the row's tooltip. */
-.courses li { display: grid; grid-template-columns: minmax(0, 144px) minmax(0, 1fr) 48px; gap: var(--s2); align-items: center; }
-.courses b { font: 600 var(--t-small) / 1.4 var(--serif); font-variant-numeric: tabular-nums; text-align: right; }
-.bar-track { display: block; height: 6px; border-radius: var(--radius-pill); background: var(--sunken); overflow: hidden; }
-.bar-fill { display: block; height: 100%; width: calc(var(--share) * 1%); border-radius: inherit; background: var(--muted); }
-.bar-label { display: flex; align-items: center; gap: var(--s2); min-width: 0; color: var(--muted); font-size: var(--t-small); }
-.bar-value { font: 600 var(--t-small) / 1.4 var(--serif); font-variant-numeric: tabular-nums; }
-.legend i { flex: none; width: 8px; height: 8px; border-radius: var(--radius); background: var(--muted); }
-.legend small { color: var(--muted); font-size: inherit; font-variant-numeric: tabular-nums; text-align: right; }
-.prices { width: 100%; margin-top: var(--s2); border-collapse: collapse; font-size: var(--t-small); }
-.prices th { padding: var(--s1) 0; font-weight: 400; color: var(--muted); text-align: left; }
-.prices thead th { padding-bottom: var(--s1); font-weight: 600; }
-.prices td { padding: var(--s1) 0; white-space: nowrap; }
-/* A price against the stock's average across towns: dearer warm, cheaper cool; the arrow says the move since week one. */
-.bar-value[data-vs="above"] { color: var(--col); }
-.bar-value[data-vs="below"] { color: var(--good); }
-.price-move { margin-left: var(--s1); color: var(--muted); }
+.econ-scale, .econ-caption { margin-top: var(--s2); font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
+.econ-scale { margin-top: var(--s4); }
+/* The counts in two columns: by rarity at the left, by kind and the prices at the right. */
+.econ-ledgers { align-items: start; gap: var(--s4); margin-top: var(--s2); }
+.econ-ledgers .section { margin-top: 0; }
+.econ-ledgers .section + .section { margin-top: var(--s4); }
+.row.ledger { align-items: center; }
+.row.ledger .name { flex: 1; min-width: 0; }
+.row.ledger .name[data-rarity] { color: var(--rarity); }
+.row.ledger .value { min-width: 56px; text-align: right; }
+/* A row's days are a line in the colour of what the row is: a rarity, or ink for a kind. Its own floor is the hairline. */
+.spark { flex: none; width: 120px; height: 24px; overflow: visible; }
+.spark .hair { stroke: var(--rule); stroke-width: 1; }
+.spark polyline { fill: none; stroke: var(--rarity-common); stroke-width: 1.5; stroke-linejoin: round; }
+.spark.poor polyline { stroke: var(--rarity-poor); }
+.spark.uncommon polyline { stroke: var(--rarity-uncommon); }
+.spark.rare polyline { stroke: var(--rarity-rare); }
+.spark.epic polyline { stroke: var(--rarity-epic); }
+.spark.legendary polyline { stroke: var(--rarity-legendary); }
+.spark.kind polyline { stroke: var(--ink); }
+/* A price against the stock's average across towns: dearer amber, cheaper green; the arrow says the move since week one. */
+.prices { width: 100%; margin-top: var(--s2); border-collapse: collapse; }
+.prices th, .prices td { padding: var(--s1) var(--s2); border-bottom: 1px solid var(--rule); text-align: left; white-space: nowrap; }
+.prices thead th { font: 400 var(--t-small) / 1.2 var(--serif); }
+.prices tbody th { font: 400 var(--t-small) / 1.2 var(--serif); color: var(--muted); }
+.prices .bar-value { font: 600 var(--t-body) / 1.4 var(--serif); }
+.prices .bar-value[data-vs="above"] { color: var(--col); }
+.prices .bar-value[data-vs="below"] { color: var(--good); }
+.price-move { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
 
 /* A course in the space of a word, in the ink of the text beside it; its 1px drop sits the line on the text's baseline. */
 .spark-line { display: inline-block; width: 60px; height: 14px; margin-right: var(--s2); overflow: visible; vertical-align: -1px; }
@@ -216,31 +227,65 @@ a.wb-mark:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; 
 .wb-note[data-tone="bad"] { --tone: var(--bad); }
 .wb-tag { width: 16px; color: var(--tone); font-weight: 600; text-align: center; }
 
+/* ── Bands and guilds ────────────────────────────────────────────────────── */
+/* Four figures, then ledgers of rows. What has dates leads with a 96 px strip on the stretch's own days: a span for a party or a
+   march, a ring for each muster and a diamond for a march that went in. */
+.groups .row .what { flex: 1; min-width: 0; }
+.groups .row .what small { display: block; font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
+.groups .row .what .tag { margin-left: var(--s1); }
+.groups .row .value .detail { margin-left: var(--s1); }
+.groups .row .when { flex: 0 0 96px; }
+.groups .section > h2 { display: flex; justify-content: space-between; }
+.groups .section > h2 .unit { font-weight: 400; }
+.party-strip { display: block; text-decoration: none; }
+.mini { display: block; width: 96px; height: 28px; overflow: visible; }
+.mini .hair { stroke: var(--rule); stroke-width: 1; }
+.mini .lab { font: 400 var(--t-small) / 1 var(--serif); fill: var(--muted); }
+.mini .party { fill: var(--c-player); }
+.mini .span { fill: var(--c-boss); opacity: .35; }
+.mini .muster { fill: var(--surface); stroke: var(--c-boss); stroke-width: 1.5; }
+.mini .fought { fill: var(--good); stroke: var(--surface); stroke-width: 1; }
+
+/* ── Fame and karma ──────────────────────────────────────────────────────── */
+/* The people most famous and the people a Registry posted are one table: a name is told once, and each Registry's column says
+   its rank, the weeks the name was posted as columns and what it was posted for. */
+.modal-body .renown-lede { max-width: var(--measure); }
+table.fame { width: 100%; margin-top: var(--s2); border-collapse: collapse; }
+table.fame th, table.fame td { padding: var(--s1) var(--s2); border-bottom: 1px solid var(--rule); text-align: left; vertical-align: middle; }
+table.fame thead :is(th, td) { font: 400 var(--t-small) / 1.3 var(--serif); color: var(--muted); }
+table.fame tbody th { width: 190px; font: 400 var(--t-body) / 1.4 var(--serif); }
+table.fame .num { width: 80px; text-align: right; font-weight: 600; }
+table.fame thead .num { font-weight: 400; }
+table.fame td.reg { white-space: nowrap; font: 400 var(--t-small) / 1 var(--serif); }
+table.fame .good { color: var(--good); }
+table.fame .bad { color: var(--bad); }
+.rk { display: inline-block; width: 16px; color: var(--muted); }
+.weeks { width: 40px; height: 14px; margin-right: var(--s2); vertical-align: middle; overflow: visible; }
+.weeks rect { fill: var(--muted); }
+.weeks .hair { stroke: var(--rule); stroke-width: 1; }
+/* Everyone's hidden karma from the lowest it can be to the highest, with the half the page's scale leaves empty left empty. */
+.karma-fig { margin-top: var(--s2); }
+.karma-fig svg { display: block; width: 100%; height: auto; overflow: visible; }
+.karma-fig .hair { fill: none; stroke: var(--rule); stroke-width: 1; }
+.karma-fig .mid { fill: none; stroke: var(--muted); stroke-width: 1; }
+.karma-fig .karma-bin { fill: var(--karma); }
+.karma-fig text { font: 400 var(--t-small) var(--serif); fill: var(--muted); }
+.karma-fig .num { font-weight: 600; fill: var(--ink); }
+
 /* ── Crime ledger ────────────────────────────────────────────────────────── */
-/* Each kind of wrongdoing is a disclosure, open, with figures over a short list of the acts worth reading. */
-.crime-ledger { margin-top: var(--s5); }
-.crime-key { display: inline-flex; flex-wrap: wrap; gap: var(--s1); margin-left: var(--s2); vertical-align: middle; }
-.crime-part { margin-top: var(--s3); padding-top: var(--s2); border-top: 1px solid var(--rule); }
-.crime-part-head { display: flex; align-items: baseline; gap: var(--s2); margin-bottom: var(--s2); font: 600 var(--t-body) / 1.3 var(--serif); }
-.crime-part-head small { padding: 0 var(--s2); border-radius: var(--radius-pill); background: var(--sunken); color: var(--muted); font: 600 var(--t-small) / 1.7 var(--serif); font-variant-numeric: tabular-nums; }
-.crime-part h4 { margin-top: var(--s3); font: 600 var(--t-body) / 1.3 var(--serif); }
+/* A kind of wrongdoing is a section: a strip of figures over all of it, then the acts most worth reading, each a day, who did
+   what, and at the right what it was worth or how it ended. */
+.facts dd.bad { color: var(--bad); }
+.facts dd.col { color: var(--col); }
+.row.dated .when { flex: 0 0 56px; font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
+.row.dated .what { flex: 1; min-width: 0; }
+.row.dated .what small { display: block; font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
+.row.dated .what .tag { margin-left: var(--s1); }
+.row.dated .value[data-tone="good"] { color: var(--good); }
+.row.dated .value[data-tone="bad"] { color: var(--bad); }
 .crime-tally { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s1) var(--s2); margin-top: var(--s2); font: var(--t-small) / 1.5 var(--serif); color: var(--muted); }
 .crime-chip { padding: var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font-variant-numeric: tabular-nums; }
 .crime-chip b { color: var(--bad); }
-/* A line is a day, who did what with the small facts under it, and how it ended. */
-.crime-list { list-style: none; display: grid; margin: var(--s2) 0 0; padding: 0; border-top: 1px solid var(--rule); }
-.crime-list > li { display: grid; grid-template-columns: 64px minmax(0, 1fr) auto; gap: var(--s2); align-items: baseline; padding: var(--s2) 0 var(--s2) var(--s2); border-bottom: 1px solid var(--rule); border-left: 1px solid var(--rule); }
-.crime-list[data-undated] > li { grid-template-columns: minmax(0, 1fr) auto; }
-.crime-day { font: 600 var(--t-body) / 1.4 var(--serif); color: var(--accent); white-space: nowrap; }
-.crime-body { min-width: 0; }
-.crime-head { font: var(--t-body) / 1.5 var(--serif); overflow-wrap: anywhere; }
-.crime-meta { display: flex; flex-wrap: wrap; gap: 0 var(--s2); font: var(--t-small) / 1.6 var(--serif); color: var(--muted); }
-.crime-meta > span + span::before { content: "·"; margin-right: var(--s2); }
-.crime-badge { display: inline-block; padding: var(--s1) var(--s2); border-radius: var(--radius-pill); font: 600 var(--t-body) / 1.6 var(--serif); white-space: nowrap; }
-.crime-badge[data-tone="good"] { background: color-mix(in srgb, var(--good) 15%, transparent); color: var(--good); }
-.crime-badge[data-tone="warn"] { background: color-mix(in srgb, var(--col) 15%, transparent); color: var(--col); }
-.crime-badge[data-tone="bad"] { background: color-mix(in srgb, var(--bad) 15%, transparent); color: var(--bad); }
-.crime-more { margin-top: var(--s2); font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); }
 
 /* ── The kinds a search can be narrowed to ───────────────────────────────── */
 .search-kinds { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); }

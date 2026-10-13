@@ -18,6 +18,8 @@ const LOG_SHOWN:usize=16;
 const LOG_PER_KIND:usize=5;
 /// How many of those lines are who came and went; a company that turned over more than this is told by lines spread across its life.
 const LOG_LIFE:usize=10;
+/// What the destination says of the bands themselves: how many, which are still together and how many more there are.
+pub(super) struct BandListing {pub(super) founded:usize,pub(super) together:usize,pub(super) rows:Vec<Value>,pub(super) more:usize,pub(super) all_gone:bool}
 impl Ctx<'_> {
     fn band_histories(&self)->&[a2_analysis::guilds::GroupHistory] {self.bands.get_or_init(||a2_analysis::guilds::histories(&self.saved.world))}
     fn band_goods(&self,good:&Good)->String {
@@ -38,28 +40,32 @@ impl Ctx<'_> {
     pub(super) fn scoped_bands(&self,scope:Scope)->Vec<&a2_sim::guilds::Group> {
         self.saved.world.groups.iter().filter(|group|group.dissolved.is_none_or(|at|scope.tells(at))).collect()
     }
-    /// The companies still together, the largest first, each with who is in it and what
-    /// its purse holds. Those that ended or dwindled to one are named in a line under them.
-    pub(super) fn bands_section(&self,anchor:&str,scope:Scope)->String {
+    /// The companies still together for the destination: the founded count and the together count, the largest first (as many as
+    /// the panel gives a line) each with its leading members and its purse, and how many more bands there are than the lines
+    /// say, whether all of them are gone or alone.
+    pub(super) fn band_listing(&self,scope:Scope)->BandListing {
         let groups=self.scoped_bands(scope);
-        if groups.is_empty(){return String::new();}
-        let (mut together,mut gone):(Vec<&a2_sim::guilds::Group>,Vec<&a2_sim::guilds::Group>)=groups.iter().copied().partition(|group|group.dissolved.is_none()&&group.members.len()>1);
+        let (mut together,mut rest):(Vec<&a2_sim::guilds::Group>,Vec<&a2_sim::guilds::Group>)=groups.iter().copied().partition(|group|group.dissolved.is_none()&&group.members.len()>1);
+        let still=together.len();
         together.sort_by_key(|group|(std::cmp::Reverse(group.members.len()),std::cmp::Reverse(group.purse),group.id));
-        gone.extend(together.split_off(together.len().min(SHOWN)));
-        gone.sort_by_key(|group|(group.founded,group.id));
-        let name=|id:GroupId|html(self.mention(Ref::Group(id)));
-        let members=|count:usize|self.say_counted("bands-members",count,&[]);
-        self.assets.render("bands.html",context! {
-            anchor,title=>TITLE,when=>self.moment.when(&self.saved.world.telling),
-            founded=>self.say_counted("bands-founded",groups.len(),&[]),
-            together=>groups.iter().filter(|group|group.dissolved.is_none()&&group.members.len()>1).count(),
-            bands=>together.iter().map(|group|context! {
-                name=>name(group.id),founded=>group.founded.day(),members=>group.members.len(),purse=>grouped(u64::from(group.purse)),
-                roster=>group.members.iter().take(ROSTER).map(|member|html(self.mention(Ref::Player(*member)))).collect::<Vec<_>>(),
-                unnamed=>group.members.len().saturating_sub(ROSTER),
-            }).collect::<Vec<_>>(),
-            rest=>gone.iter().map(|group|context! {name=>name(group.id),note=>group.dissolved.map_or_else(||members(group.members.len()),|at|self.say_plain("expedition-days",&[("{from}",group.founded.day().to_string()),("{to}",at.day().to_string())]).to_lowercase())}).collect::<Vec<_>>(),
-        })
+        rest.extend(together.split_off(together.len().min(SHOWN)));
+        let rows=together.iter().map(|group|context! {
+            name=>html(self.mention(Ref::Group(group.id))),founded=>group.founded.day(),members=>group.members.len(),purse=>grouped(u64::from(group.purse)),
+            roster=>group.members.iter().take(ROSTER).map(|member|html(self.mention(Ref::Player(*member)))).collect::<Vec<_>>(),
+            unnamed=>group.members.len().saturating_sub(ROSTER),
+        }).collect();
+        BandListing {founded:groups.len(),together:still,rows,more:rest.len(),all_gone:rest.iter().all(|group|group.dissolved.is_some()||group.members.len()<=1)}
+    }
+    /// Every band of the stretch, the earliest founded first, with what became of it: the sheet the destination's "and more" opens.
+    pub(super) fn band_roll(&self)->Entry {
+        let groups=self.scoped_bands(Scope {since:self.since,places:None});
+        let rows:Vec<Value>=groups.iter().map(|group|context! {
+            name=>html(self.mention(Ref::Group(group.id))),
+            note=>group.dissolved.map_or_else(||self.say_counted("bands-members",group.members.len(),&[]),|at|self.say_plain("expedition-days",&[("{from}",group.founded.day().to_string()),("{to}",at.day().to_string())]).to_lowercase()),
+        }).collect();
+        let tip=self.say_counted("bands-founded",groups.len(),&[]);
+        let body=self.assets.render("bands.html",context! {rows});
+        Entry {kind:"record",eyebrow:TITLE.into(),title:TITLE.into(),tip,body,attrs:String::new()}
     }
     /// The bands someone has been of: every one whose history names them.
     pub(super) fn band_memberships(&self,who:PlayerId)->Vec<&a2_analysis::guilds::GroupHistory> {

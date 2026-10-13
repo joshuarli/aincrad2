@@ -449,47 +449,109 @@ impl<'a> Ctx<'a> {
         self.say_html(name,&[("{raid}",self.mention(Ref::Raid(only.raid))),("{leader}",self.mention(Ref::Player(only.leader))),("{count}",only.mustered.len().to_string())])
     }
 
-    /// The notable groups of a history as a section of the story: the companies with the
-    /// most hunts, the households that held the most, and every raid that mustered.
+    /// The bands and guilds destination: how many bands, parties and raids there were, the companies still together, the parties that
+    /// hunted most, the households that held the most, and every raid that mustered. What has dates is drawn on the stretch's own
+    /// days, a span for a party or a march and a ring for each muster.
     pub(super) fn groups_section(&self,anchor:&str,scope:Scope)->String {
         let groups=self.scoped_groups(scope);
-        if groups.is_empty() {return String::new();}
-        let row=|when:String,told:String|context! {when=>html(when),told=>html(told)};
-        let mut lists=Vec::new();
-        if !groups.companies.is_empty() {
-            let teller=CompanyTeller::new(&self.saved.world,&self.saved.content);
-            let rows:Vec<_>=groups.companies.iter().take(LISTED).map(|company|{
-                let told=teller.row(company);
-                // The days it hunted over open its sheet; the sentence is the company's own record and is not followed by a link that only says so.
-                row(self.mention_as(Ref::company(company),&capital_days(company.first.day(),company.last.day())),self.told(&told.text,&[]))
+        let listing=self.band_listing(scope);
+        if groups.is_empty()&&listing.founded==0 {return String::new();}
+        let world=&self.saved.world;
+        // The strips share one scale: the days of the stretch told.
+        let (from,end)=(scope.since().unwrap_or(SimTime(0)),world.time);
+        let axis=super::timeline::Scale::between(from,end,STRIP);
+        let strip=|first:SimTime,last:SimTime,said:String,marks:Vec<Value>,key:Option<String>|{
+            let (x0,x1)=(axis.x(first),axis.x(last));
+            context! {x=>x0,wide=>(x1-x0).max(2),said,marks,key}
+        };
+        let parties:Vec<Value>=groups.companies.iter().take(LISTED).map(|company| {
+            let teller_days=days(company.first.day(),company.last.day());
+            let hunts=company.hunts.len();
+            let mut facts=vec![if company.wins as usize>=hunts {format!("{} hunts, all won",hunts)} else {format!("{hunts} hunts, {} won",company.wins)}];
+            if hunts==1 {facts[0]=format!("1 hunt, {}",if company.wins>=1 {"won"} else {"not won"});}
+            if let Some((place,_))=company.grounds.first() {facts.push(self.mention(Ref::Location(*place)));}
+            if let Some((prey,count)) = company.prey.first() {
+                facts.push(if *count as usize==hunts {format!("{}, every hunt",self.mention(Ref::Monster(*prey)))} else {format!("{}, {count} of {hunts}",self.mention(Ref::Monster(*prey)))});
+            }
+            context! {
+                strip=>strip(company.first,company.last,teller_days,Vec::new(),Some(self.key(Ref::company(company)))),
+                who=>html(self.people(&company.members)),
+                wed=>company.shared.weddings.iter().map(|(at,..)|format!("married day {}",at.day())).collect::<Vec<_>>(),
+                told=>html(facts.join(" · ")),
+            }
+        }).collect();
+        let mut homes=groups.households.clone();
+        homes.sort_by_key(|home|(std::cmp::Reverse(home.people()),home.dwelling));
+        let households:Vec<Value>=homes.iter().take(LISTED).map(|home| {
+            let first=home.tenancies.iter().map(|tenancy|tenancy.from.day()).min().expect("a household has had tenants");
+            context! {
+                name=>html(self.mention(Ref::Household(home.dwelling))),
+                place=>html(self.mention(Ref::Location(self.saved.content.dwellings[home.dwelling.index()].location))),
+                since=>first,people=>home.people(),peak=>home.most,
+            }
+        }).collect();
+        // Several marches mustered on one boss are one line: how many, over which days, how many broke up before going in, and the one that decided it.
+        let mut bosses=Vec::new();
+        for company in &groups.raids {if !bosses.contains(&company.boss) {bosses.push(company.boss);}}
+        let raids:Vec<Value>=bosses.into_iter().map(|boss| {
+            let marches:Vec<&RaidCompany>=groups.raids.iter().copied().filter(|company|company.boss==boss).collect();
+            // A march's end is when it went in and came out; one that broke up or is still mustered ends where it was called.
+            let ended=|company:&RaidCompany|match company.outcome {RaidOutcome::Cleared(at)|RaidOutcome::Repelled(at)=>at,_=>company.formed};
+            let (first,last)=(marches[0].formed,marches.iter().map(|company|ended(company)).max().expect("a boss has a march"));
+            let marks:Vec<Value>=marches.iter().flat_map(|company|{
+                let mut marks=vec![context! {kind=>"muster",x=>axis.x(company.formed)}];
+                if matches!(company.outcome,RaidOutcome::Cleared(_)|RaidOutcome::Repelled(_)) {marks.push(context! {kind=>"fought",x=>axis.x(ended(company))});}
+                marks
             }).collect();
-            lists.push(context! {title=>"Hunting parties",rows,more=>groups.companies.len().saturating_sub(LISTED)});
-        }
-        if !groups.households.is_empty() {
-            let mut homes=groups.households.clone();
-            homes.sort_by_key(|home|(std::cmp::Reverse(home.people()),home.dwelling));
-            let rows:Vec<_>=homes.iter().take(LISTED).map(|home| {
-                let first=home.tenancies.iter().map(|tenancy|tenancy.from.day()).min().expect("a household has had tenants");
-                row(format!("Day {first} on"),self.say_html("household-row",&[("{home}",self.mention(Ref::Household(home.dwelling))),("{place}",self.mention(Ref::Location(self.saved.content.dwellings[home.dwelling.index()].location))),("{people}",plural(i64::try_from(home.people()).expect("tenants fit"),"person","people")),("{most}",home.most.to_string())]))
-            }).collect();
-            lists.push(context! {title=>"Households",rows,more=>0});
-        }
-        if !groups.raids.is_empty() {
-            // Several marches mustered on one boss are one line: how many, over which days, how many broke up before going in and the one that decided it.
-            let mut bosses=Vec::new();
-            for company in &groups.raids {if !bosses.contains(&company.boss) {bosses.push(company.boss);}}
-            let rows:Vec<_>=bosses.into_iter().map(|boss| {
-                let marches:Vec<&RaidCompany>=groups.raids.iter().copied().filter(|company|company.boss==boss).collect();
-                let (first,last)=(marches[0].formed.day(),marches[marches.len()-1].formed.day());
-                row(capital_days(first,last),self.raid_boss_row(&marches))
-            }).collect();
-            lists.push(context! {title=>"Raid companies",rows,more=>0});
-        }
-        self.assets.render("groups.html",context! {anchor,title=>TITLE,hunts=>ties::COMPANY_HUNTS,lists})
+            context! {
+                strip=>strip(first,last,days(first.day(),last.day()),marks,None),
+                boss=>html(self.mention(Ref::Boss(boss))),told=>html(self.raid_summary(&marches)),
+            }
+        }).collect();
+        let more_parties=groups.companies.len().saturating_sub(LISTED);
+        let more_bands=match listing.more {
+            0=>None,
+            more=>Some(format!("and {more} more band{}{}",if more==1 {""} else {"s"},if listing.all_gone {", gone or alone"} else {""})),
+        };
+        self.assets.render("groups.html",context! {
+            anchor,title=>TITLE,founded=>listing.founded,together=>listing.together,
+            parties_total=>groups.companies.len(),raids_total=>groups.raids.len(),
+            bands=>listing.rows,more_bands,more_bands_key=>listing.more.gt(&0).then(||self.key(Ref::BandRoll)),
+            parties,more_parties=>(more_parties>0).then(||format!("and {more_parties} more part{}",if more_parties==1 {"y"} else {"ies"})),
+            households,raids,
+        })
+    }
+
+    /// A boss's marches as the one line under its name: how many, how many broke up before going in, and the one that decided
+    /// it; a boss mustered on once is told as that march and who was in it.
+    fn raid_summary(&self,marches:&[&RaidCompany])->String {
+        let leader=|company:&RaidCompany|self.mention(Ref::Player(company.leader));
+        let [only]=marches else {
+            let never=marches.iter().filter(|company|matches!(company.outcome,RaidOutcome::BrokeUp)).count();
+            // The march that settled it: the one that took the boss, else the last that went in, else the last mustered.
+            let deciding=marches.iter().rev().find(|company|matches!(company.outcome,RaidOutcome::Cleared(_)))
+                .or_else(||marches.iter().rev().find(|company|matches!(company.outcome,RaidOutcome::Repelled(_)))).unwrap_or(&marches[marches.len()-1]);
+            let mut said=format!("{} marches",marches.len());
+            if never==marches.len() {said.push_str(", all broke up before going in");}
+            else {
+                if never>0 {said.push_str(&format!(", {} broke up before going in",a2_base::prose::number_word(never)));}
+                said.push_str(&match deciding.outcome {
+                    RaidOutcome::Cleared(_)=>format!("; {}'s took it",leader(deciding)),
+                    RaidOutcome::Repelled(_)=>format!("; {}'s went in and the boss stood",leader(deciding)),
+                    RaidOutcome::Mustered=>format!("; {}'s is still mustered",leader(deciding)),
+                    RaidOutcome::BrokeUp=>String::new(),
+                });
+            }
+            return said;
+        };
+        let how=match only.outcome {RaidOutcome::Cleared(_)=>"which took it",RaidOutcome::Repelled(_)=>"which went in and left the boss standing",RaidOutcome::BrokeUp=>"which broke up before going in",RaidOutcome::Mustered=>"still mustered"};
+        let who=if only.mustered.len()==1 {format!("{} went alone",leader(only))} else {format!("{} led {}",leader(only),only.mustered.len())};
+        format!("the {} march, {how}: {who}",self.raid_ordinal(only))
     }
 }
 
-fn capital_days(from:u32,to:u32)->String {if from==to {format!("Day {from}")} else {format!("Days {from}–{to}")}}
+/// How wide the day strips of the destination are, in the drawing's own units.
+const STRIP:i64=96;
 
 /// What the guide's chapter list calls the section.
 pub(super) const TITLE:&str="Companies and households";
