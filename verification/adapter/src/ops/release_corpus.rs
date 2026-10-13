@@ -626,6 +626,54 @@ mod tests {
     }
 
     #[test]
+    fn release_register_rejects_original_rel10_duplicates_and_loads_consolidated_file() {
+        let canonical = include_str!("../../../contracts/release.json");
+        let original_duplicate = canonical.replacen(
+            "\"id\": \"REL-10\",",
+            concat!(
+                "\"assumptions\": [],\n",
+                "   \"cases\": [\n",
+                "    \"recipe retain-after-change (source directory moved after verification: no recompilation, no fallback)\"\n",
+                "   ],\n",
+                "   \"depends\": [],\n",
+                "   \"evidence\": [\n",
+                "    \"model-proof\",\n",
+                "    \"conformance\"\n",
+                "   ],\n",
+                "   \"formal\": [],\n",
+                "   \"gaps\": [\n",
+                "    \"the compiler-free consumer graph (crates/worldlab/tests/consumer_graph.rs) is production's own test; no model statement yet (next tranche)\"\n",
+                "   ],\n",
+                "   \"history\": [\n",
+                "    \"tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases\"\n",
+                "   ],\n",
+                "   \"id\": \"REL-10\","
+            ),
+            1,
+        );
+        assert!(a2_release::decode_json::<crate::registers::ContractFile>(
+            original_duplicate.as_bytes(),
+            "verification/contracts/release.json"
+        )
+        .is_err());
+
+        let register = a2_release::decode_json::<crate::registers::ContractFile>(
+            canonical.as_bytes(),
+            "verification/contracts/release.json",
+        )
+        .expect("consolidated release register has unique object keys");
+        let rel10 = register.entries.iter().find(|entry| entry.id == "REL-10").expect("REL-10 exists");
+        assert_eq!(
+            rel10.statement,
+            "Loading introduces no calibration change, RNG use, scheduling or hidden source fallback."
+        );
+        assert_eq!(rel10.status.len(), 2);
+        assert!(rel10.status.values().all(|status| *status == crate::status::Status::Inconclusive));
+        assert_eq!(rel10.formal.len(), 2);
+        assert_eq!(rel10.witnesses.len(), 2);
+    }
+
+    #[test]
     fn replace_operation_remains_literal_for_release_manifest() {
         let dir = scratch_dir();
         let path = dir.join("release.json");

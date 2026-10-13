@@ -707,6 +707,14 @@ mod tests {
     }
 
     #[test]
+    fn extra_release_file_mutant_names_every_roster_refusal_case() {
+        let expect = parse_expect(include_str!("../../corpus/mutations/extra-release-file-accepted/expect")).unwrap();
+        assert_eq!(expect.detector, "recipe-class-mismatch");
+        assert!(expect.command == CheckCommand::ReleaseCorpus);
+        assert_eq!(expect.cases, ["roster-extra-directory", "roster-extra-file", "roster-extra-hidden-file"]);
+    }
+
+    #[test]
     fn conform_spellings_agree_on_one_canonical_form() {
         let canonical = parse_expect(
             "class semantic\npaths crates/sim\ncommand conform\ncorpus verification/corpus/world/m.jsonl\nmode trace\ndetector divergence:post\ncases a\n",
