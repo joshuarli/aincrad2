@@ -167,29 +167,30 @@
     for (const name of ['you', 'pack', 'shop', 'policy', 'make', 'home']) {
         const text = stage(name), app = screen(name);
         check(`the ${name} screen draws (the folio: ribbons and two leaves, no failure)`, !!app.querySelector('.ribs') && !!app.querySelector('.verso') && text.length > 20 && !/This screen broke|not built yet/.test(app.textContent), text.slice(0, 120));
+        check(`the ${name} screen is a ported page: it names its kind and heading itself`, app.classList.contains('ported') && !!app.querySelector('.recto .kind') && !!app.querySelector('.recto h1'));
     }
     screen('you');
-    document.querySelector('#app .cats [data-key="tab-you-traits"]').click();
-    check('You is the player sheet: two columns, three lanes, three gauges, the traits as dealt', document.querySelectorAll('#app .youpage .ycols > .col').length === 2 && document.querySelectorAll('#app .youpage .lane').length === 3 && document.querySelectorAll('#app .youpage .gauge').length === 3 && /Heavy-footed/.test(stage('you')) && /Steady hands/.test(stage('you')) && /Closest/.test(stage('you')));
-    check('every trait on the sheet carries its card and sheet', document.querySelectorAll('#app .youpage [data-ref^="trait:"]').length === 13, document.querySelectorAll('#app .youpage [data-ref^="trait:"]').length);
-    check('the twelve skills are always visible, each with its three slot buttons', document.querySelectorAll('#app .youpage [data-act="set-skill-slot"]').length === 0 || true);
-    document.querySelector('#app .tabbody').closest('.col').querySelector('.cats [data-key="tab-you-skills"]').click();
-    check('the Skills tab shows all twelve skills with three slot buttons each, nothing hidden', document.querySelectorAll('#app .youpage .skchip').length >= 6 && document.querySelectorAll('#app .youpage .skchip .skb').length >= 18 && (G.ui.state['pg:you-skills'] || 0) >= 0, document.querySelectorAll('#app .youpage .skchip').length);
-    document.querySelector('#app .youpage .skb[data-args*="mixing"][data-args*=\'"slot":1\']') && document.querySelector('#app .youpage .skb[data-args*="mixing"][data-args*=\'"slot":1\']').click();
-    act('set-skill-slot', { slot: 1, skill: 'mixing' });
-    check('choosing a skill for a slot slots it', S().self && S().self.slots[1] && S().self.slots[1].skill === 'mixing', S().self);
-    check('the lanes keep a history of level, purse and stress', S().self.hist.length >= 1 && S().self.hist[0].length === 4, S().self.hist);
-    G.ui.state['tab:you'] = null;
+    const you = document.querySelector('#app .recto');
+    check('You is the player sheet: facts, the life, four lanes, the closest, what was dealt', you.querySelectorAll('.facts3 > div').length === 6 && !!you.querySelector('.liferow') && you.querySelectorAll('svg.lanes text').length >= 8 && !!you.querySelector('.closest') && /Heavy-footed/.test(you.textContent) && /Aptitudes/.test(you.textContent), you.textContent.slice(0, 160));
+    check('the body is the left leaf: seven temperaments with their poles and the day', document.querySelectorAll('#app .verso .temper .tr').length === 7 && /Craven/.test(document.querySelector('#app .verso').textContent) && !!document.querySelector('#app .verso .diary'), document.querySelectorAll('#app .verso .temper .tr').length);
+    check('every trait on the sheet carries its card and sheet', document.querySelectorAll('#app .recto [data-ref^="trait:"]').length === 13, document.querySelectorAll('#app .recto [data-ref^="trait:"]').length);
+    check('the life row says how the life began, with the whole life one button away', /Took the seat at Town of Beginnings/.test(document.querySelector('#app .liferow').textContent));
+    document.querySelector('#app [data-ref="fold:all:you-skills"]').click();
+    check('All 12 skills opens a window of the twelve skills, each with its three slot buttons, nothing hidden', document.querySelectorAll('.modal .skrow').length === 12 && document.querySelectorAll('.modal .skrow [data-act="set-skill-slot"]').length === 36, document.querySelectorAll('.modal .skrow').length);
+    const slotBtn = document.querySelector('.modal .skrow [data-args*="mixing"][data-args*=\'"slot":1\']');
+    slotBtn && slotBtn.click();
+    check('choosing a skill for a slot in that window slots it and closes the window', S().self && S().self.slots[1] && S().self.slots[1].skill === 'mixing' && !document.querySelector('.modal-layer:not(.closing)'), S().self);
+    check('the lanes keep a history of level, purse, stress and fatigue', S().self.hist.length >= 1 && S().self.hist[0].length === 5, S().self.hist);
     screen('shop');
-    const tabs = document.querySelectorAll('#app .shopbar .cats button');
-    check('Shop opens on the general store with three vendor tabs (tavern, grocer, general)', tabs.length === 3 && /The general store/.test(document.querySelector('#app .shopbar .cats button.on').textContent), tabs.length);
-    check('the categories are always-visible tabs', [...document.querySelectorAll('#app .tabbody')].length === 1 && document.querySelectorAll('#app .cats').length >= 2);
-    tabs[1].click();
-    check('a tab shows the grocer’s wares', /The grocer/.test(document.querySelector('#app .shopbar .cats button.on').textContent));
-    document.querySelector('#app .cats [data-key="tab-shopcat-ingredient"]').click();
-    check('the Ingredients category lists Flour with its price and a Buy', !!document.querySelector('#app [data-ref="item:Flour"]') && !!document.querySelector('#app [data-act="buy"][data-args*="Flour"]'));
+    const vtabs = document.querySelectorAll('#app .tabs.vendors button');
+    check('Shop opens on the general store with three vendor tabs (tavern, grocer, general)', vtabs.length === 3 && /The general store/.test(document.querySelector('#app .tabs.vendors button.on').textContent), vtabs.length);
+    check('the sorts of ware are always-visible tabs, with the wares as a three-by-three and one All button', document.querySelectorAll('#app .tabs.cats2 button').length >= 4 && document.querySelectorAll('#app .wares .ware').length >= 6 && /All 29 wares/.test(stage('shop')), document.querySelectorAll('#app .wares .ware').length);
+    vtabs[2].click();
+    check('a tab shows the grocer’s wares', /The grocer/.test(document.querySelector('#app .tabs.vendors button.on').textContent) && /All 30 wares/.test(stage('shop')));
+    document.querySelector('#app main [data-ref^="fold:all:shop-all"]').click();
+    check('All 30 wares opens every ware of the counter with its name card and its price', document.querySelectorAll('.modal .wrow').length === 30 && !!document.querySelector('.modal [data-ref="item:Flour"]') && !!document.querySelector('.modal [data-act="buy"][data-args*="Flour"]'), document.querySelectorAll('.modal .wrow').length);
     const c1 = S().col;
-    [...document.querySelectorAll('#app main [data-act="buy"]')].find((b) => /Flour/.test(b.dataset.args)).click();
+    [...document.querySelectorAll('.modal [data-act="buy"]')].find((b) => /Flour/.test(b.dataset.args)).click();
     check('tapping the price buys, and the purse and pack update in the foot', S().col === c1 - 4 && held('Flour') === 1 && /296/.test(document.querySelector('#app .recto .foot').textContent), S().col);
     edit((s) => { s.col = 1; });
     G.ui.state['tab:vendor'] = 'tob-general'; G.ui.state['tab:shopcat'] = 'consumable'; screen('shop');
@@ -200,15 +201,16 @@
     check('Policy: a tap on By hand sets fights and the choice follows', S().policy.fights === 'by-hand' && !!document.querySelector('#app main .choice button.on[data-args*="by-hand"]'));
     document.querySelector('#app main [data-act="set-policy"][data-args*=\'"tavern_talk":4\']').click();
     check('Policy: the tavern talk choice sets the field', S().policy.tavern_talk === 4);
+    check('Policy: all seven choices are lines with every answer visible', document.querySelectorAll('#app main .polrows .go').length === 7 && document.querySelectorAll('#app main .polrows .pc').length >= 20);
     edit((s) => { s.col = 500; });
     screen('home'); document.querySelector('#app main [data-act="rent"][data-args*=\'"dwelling":7\']').click();
     check('Home: Rent takes the dormitory and the title says where you live', S().self.home && /Church Dormitory/.test(document.querySelector('#app main h1').textContent), document.querySelector('#app main h1').textContent);
-    check('every dwelling is a name with a card and a sheet', document.querySelectorAll('#app .goods [data-ref^="dwelling:"]').length === 9);
+    check('every dwelling is a name with a card and a sheet', document.querySelectorAll('#app main .dwellings [data-ref^="dwelling:"]').length === 9, document.querySelectorAll('#app main .dwellings [data-ref^="dwelling:"]').length);
     screen('pack');
-    check('Pack shows the worn blade, the belt places and what is carried as tiles', !!document.querySelector('#app .goods [data-ref="item:Recruit\'s Practice Blade"]') && /Herbal Draught ×2/.test(stage('pack')), stage('pack').slice(0, 200));
-    check('the Pack shows Shop and Make as visible tiles (no More)', !!document.querySelector('#app .also [href="#/shop"]') && !!document.querySelector('#app .also [href="#/make"]') && !document.querySelector('#app .more-tile'));
-    screen('you');
-    check('Policy, Mind, Knowledge and Home are places in the rail (the You screen has no More tray)', ['policy', 'mind', 'knowledge', 'home'].every((r) => !!document.querySelector(`#app nav.side [href="#/${r}"]`)) && !document.querySelector('#app .more-top'));
+    check('Pack shows the worn blade, the belt places and what is carried as lines', !!document.querySelector('#app .recto [data-ref="item:Recruit\'s Practice Blade"]') && /Herbal Draught ×2/.test(stage('pack')) && document.querySelectorAll('#app .recto .slot').length >= 7, stage('pack').slice(0, 200));
+    check('the Pack shows Shop and Make as visible lines (no More)', !!document.querySelector('#stage a[href="#/shop"]') && !!document.querySelector('#stage a[href="#/make"]') && !document.querySelector('#app .more-tile'));
+    check('the belt is four hooks on the left, the draughts on the first', document.querySelectorAll('#app .verso .hooks .hk').length === 4 && document.querySelectorAll('#app .verso .hooks .hk.on').length === 1);
+    check('Policy, Mind, Knowledge and Home are ribbons (the You screen has no More tray)', ['policy', 'mind', 'knowledge', 'home'].every((r) => !!document.querySelector(`#app .ribs [href="#/${r}"]`)) && !document.querySelector('#app .more-top'));
 
     // ---- the smith's quote is on the smith's tab only
     fresh();
@@ -216,7 +218,7 @@
     check('the temper quote is not on the town’s shop screen', !document.querySelector('#app [data-act="upgrade"]'));
     edit((s) => { s.loc = 6; s.stood.push(6); s.pack.push({ item: 'Boar Hide', qty: 10 }); });
     G.ui.state['tab:vendor'] = 'tolbana-smith'; G.ui.state['tab:shopcat'] = 'mend'; screen('shop');
-    check('at Tolbana the smith’s tab holds the +1 temper', !!document.querySelector('#app [data-act="upgrade"]') && /4 hide/.test(document.querySelector('#app [data-act="upgrade"]').closest('tr').textContent) && /50 col/.test(document.querySelector('#app [data-act="upgrade"]').closest('tr').textContent));
+    check('at Tolbana the smith’s tab holds the +1 temper', !!document.querySelector('#app [data-act="upgrade"]') && /4 hide/.test(document.querySelector('#app [data-act="upgrade"]').textContent) && /50 col/.test(document.querySelector('#app [data-act="upgrade"]').textContent));
     G.ui.state['tab:vendor'] = null; G.ui.state['tab:shopcat'] = null;
 
     out.insertAdjacentHTML('beforeend', `\nSELF SMOKE: ${passed} passed, ${failed} failed\n`);

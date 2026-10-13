@@ -1,5 +1,5 @@
-/* views/self.js: the screens about the person and their goods: You, Pack, Shop, Policy, Make, Home (20-you .. 25-home), and the acts behind
-   them. Everything shown is a row of G.data (data.js) or G.self (data-self.js, whose header says where each row came from); nothing is invented.
+/* views/self.js: the screens about the person and their goods, in the open folio: You, Pack, Shop, Policy, Make, Home (review3/f 07-you, 08-pack, 09-shop;
+   Policy, Make and Home extend the same system), and the acts behind them. Everything shown is a row of G.data (data.js) or G.self (data-self.js, whose header says where each row came from); nothing is invented.
 
    State: this lane keeps one slice, s.self = { slots, armorWear, plus, home, made }, created when an act first needs it (a view reads it with defaults).
      slots      [{skill, since} | null] x 3   the skill in each slot; `since` is the count of won fights when it was slotted (a skill grows only while slotted)
@@ -76,15 +76,6 @@
     };
     const GROUPS = [['weapon', 'Weapons'], ['armor', 'Armor'], ['consumable', 'Remedies and field tools'], ['tool', 'Tools'], ['book', 'Books'], ['page', 'Pages'], ['drink', 'Drinks'], ['ingredient', 'Ingredients'],
         ['seed', 'Seeds and cuttings'], ['material', 'Materials'], ['unclassified', 'Other wares']];
-
-    // ---- shared drawing: pictures first; the words are the hover cards (ui.itemTile and ui.ref carry the id, so every name opens its sheet) ----------
-    const choice = (act, field, value, opts) => html`<span class="choice">${opts.map(([v, label, tip]) => html`<button type="button" class="${v === value ? 'on' : ''}" data-act="${act}" data-args='${JSON.stringify({ [field]: v })}'${tip ? raw(` data-tip="${ui.esc(tip)}"`) : ''}>${label}</button>`)}</span>`;
-    const cells = (used, max) => html`<span class="cells" data-tip="Places in the pack\n${used} of ${max}${used > max ? '\nOver full: a shop lets food in without asking for room' : ''}" tabindex="0">${Array.from({ length: Math.max(max, used) }, (_, i) => html`<i class="${i < used ? (i >= max ? 'over' : 'taken') : ''}"></i>`)}</span>`;
-    // A tile with one small button under it: what can be done to the thing (a price to buy, a verb to use).
-    const tcol = (tile, button) => html`<span class="tcol">${tile}${button}</span>`;
-    const tbtn = (act, args, label, o = {}) => raw(`<button type="button" class="tbtn${o.tone ? ' ' + o.tone : ''}${o.off ? ' off' : ''}" data-act="${ui.esc(act)}" data-args='${ui.esc(JSON.stringify(args || {}))}'${o.tip ? ` data-tip="${ui.esc(o.tip)}"` : ''}>${ui.esc(label)}</button>`);
-    const blank = (label) => html`<span class="itile blank" data-tip="${label}\nNothing" tabindex="0">·</span>`;
-    const wearBadge = (v, max) => ui.badge(`${v}`, { tone: v / max < 0.5 ? 'bad' : '', tip: `Durability ${v} of ${max}` });
 
     // ---- conditions --------------------------------------------------------------------------------------------------------------
     function addCondition(s, key, grade) {
@@ -384,23 +375,68 @@
         return { feed: `Moved out of ${name}.`, kind: 'event', journal: `${D().me.name} gave up ${name}.` };
     });
     // =====================================================================================================================================
-    // VIEWS: instruments. A kind line, the heading, a strip of up to four figures, then compact tables of real numbers and names. The right column is the
-    // day's log (the shell draws it), so a view returns none. Names and art go through the shared helpers by id: each shows its card and opens its sheet.
+    // VIEWS: the open folio's self pages (review3/f 07-you, 08-pack, 09-shop; Policy, Make and Home extend the same system). Each page is the same spread: a plate
+    // and what the body holds on the left, the telling and its lines on the right, a gauge or two in the foot. Names carry their card and sheet; every action is a
+    // visible button; a list that may be long is a pager or a tail with its one 'All <things>' button.
     // =====================================================================================================================================
     const SKILL_GLYPH = { combat: 'strike', smithing: 'make', searching: 'search', tailoring: 'make', carpentry: 'make', cooking: 'make', mixing: 'gem', fishing: 'explore', 'first-aid': 'heart', foraging: 'explore', stalking: 'hunt', gardening: 'star' };
-    const art = (n) => ui.itemTile(n, { size: 'sm' });
-    // The one number or two that say what a thing is.
+    const lcFirst = (t) => (t ? t.charAt(0).toLowerCase() + t.slice(1) : t);
+    const NUMBER_WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+    const countWord = (n) => NUMBER_WORD[n] || String(n);
+    const NOUN = { consumable: 'remedy', tool: 'tool', book: 'book', page: 'page', drink: 'drink', ingredient: 'ingredient', seed: 'seed', material: 'material', food: 'dish', weapon: 'weapon', armor: 'armor' };
+    const rarityVar = (n) => `var(--rarity-${rarityOf(n)})`;
+    const itemArt = (n) => (D().items[n] ? ui.icon(D().items[n].icon) : '');
+    // The one number or two that say what a thing is, in the mocks' lower case.
     const statLine = (n) => {
         const g = X().gear[n], r = X().remedies[n];
-        if (g && g.power !== undefined) return `Attack ${g.power} · ${g.family} · ${g.hands === 2 ? 'two hands' : 'one hand'}`;
-        if (g && g.covers) { const p = g.protection || {}; return `Slash ${p.slash || 0} · pierce ${p.pierce || 0} · blunt ${p.blunt || 0}`; }
-        if (r && r.heals) return `Heals ${r.heals}`;
-        if (r) return fmt.cap(fmt.words(r.kind));
-        const k = kindOf(n);
-        return k === 'unclassified' ? '' : fmt.cap(k);
+        if (g && g.power !== undefined) return `attack ${g.power} · ${g.family} · ${g.hands === 2 ? 'two hands' : 'one hand'}`;
+        if (g && g.covers) { const p = g.protection || {}; return `${g.slot} · slash ${p.slash || 0} · pierce ${p.pierce || 0} · blunt ${p.blunt || 0}`; }
+        if (r && r.heals) return `heals ${r.heals}`;
+        if (r) return fmt.words(r.kind);
+        return '';
     };
-    const durCell = (v, max) => html`<span class="dur">${ui.meter('dur' + (v / max < 0.5 ? ' low' : ''), (100 * v) / max, `Durability ${v} of ${max}`)} ${v} / ${max}</span>`;
-    const where = (s, t) => (t.where === 'pack' ? 'Pack' : s.belt.some((b) => b.item === t.n) ? 'Pantry · belt' : 'Pantry');
+    // What a ware is, under its name: its numbers, or its rarity and what sort of thing it is.
+    const wareNote = (n) => statLine(n) || `${rarityOf(n)} ${NOUN[kindOf(n)] || kindOf(n)}`;
+
+    // 'All <things>' for a list the page draws a part of itself: it registers the list with the shared modal of everything and returns the button that opens it.
+    // The entry is { items, render, title, bodyCls?, colW? }; the modal chooses the columns, so every item is shown and nothing scrolls.
+    const GRID = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg>';
+    function registerAll(key, items, o) { ui.alls[`all:${key}`] = { kind: 'list', items, o: { ...o, key }, title: o.title, colW: o.colW || 280 }; return `fold:all:${key}`; }
+    function everything(key, items, o) {
+        registerAll(key, items, o);
+        return raw(`<button type="button" class="btn allbtn" data-key="all-${ui.esc(key)}" data-ref="fold:all:${ui.esc(key)}">${GRID}${ui.esc(o.label)}</button>`);
+    }
+    // Always-visible tabs in the folio's own type: ui.state['tab:<key>'] holds the choice.
+    const folioTabs = (list, key, o = {}) => {
+        const on = ui.tab(key, list[0] && list[0].id);
+        return html`<div class="tabs${o.cls ? ' ' + o.cls : ''}" data-key="tabs-${key}">${list.map((t) => html`<button type="button" class="${t.id === on ? 'on' : ''}" data-key="tab-${key}-${t.id}" data-ui='${JSON.stringify({ [`tab:${key}`]: t.id })}'>${t.label}${t.count != null ? html`<span class="n">${t.count}</span>` : ''}</button>`)}</div>`;
+    };
+    const fixTab = (key, ids) => { if (!ids.includes(ui.state[`tab:${key}`])) ui.state[`tab:${key}`] = ids[0]; };
+    const factsStrip = (list) => html`<dl class="facts3 sfacts">${list.map(([k, v, o = {}]) => html`<div${o.wide ? raw(' class="wide"') : ''}><dt>${k}</dt><dd${o.col ? raw(' class="col"') : ''}>${v}${o.unit ? html` <span class="u">${o.unit}</span>` : ''}</dd></div>`)}</dl>`;
+    const placeCells = (used, max) => html`<span class="cells" data-tip="Places in the pack\n${used} of ${max}${used > max ? '\nOver full: a shop lets food in without asking for room' : ''}" tabindex="0">${Array.from({ length: Math.max(max, used) }, (_, i) => html`<i class="${i < used ? 'on' : ''}${i >= max ? ' over' : ''}"></i>`)}</span>`;
+    const SMALL = { size: 'sm', cls: 'sm' };
+    const btn = (act, args, label, o = {}) => ui.btn(act, args, label, { cls: 'sm' + (o.cls ? ' ' + o.cls : ''), tip: o.tip, off: o.off });
+
+    // The scenes this lane adds (a 588 x 224 box under the shared sky): the shelves of a shop, and the person's own body with what they wield and hang at the belt.
+    ui.scenes.shelf = (k) => {
+        const wood = 'color-mix(in srgb, var(--ink) 62%, var(--brass))', plank = 'color-mix(in srgb, var(--ink) 40%, var(--brass))';
+        const bottle = (x, y, h, c) => `<g><rect x="${x}" y="${y - h}" width="16" height="${h}" rx="5" style="fill:${c}" opacity=".9"/><rect x="${x + 5}" y="${y - h - 9}" width="6" height="11" rx="2" style="fill:${c}"/><rect x="${x + 4}" y="${y - h - 12}" width="8" height="4" rx="1" style="fill:var(--brass)"/></g>`;
+        const scroll = (x, y, w) => `<g><rect x="${x}" y="${y - 22}" width="${w}" height="22" rx="10" style="fill:color-mix(in srgb, var(--col) 30%, #fff)"/><ellipse cx="${x + w}" cy="${y - 11}" rx="5" ry="11" style="fill:color-mix(in srgb, var(--col) 40%, var(--ink))" opacity=".6"/></g>`;
+        const book = (x, y, w, h, c) => `<rect x="${x}" y="${y - h}" width="${w}" height="${h}" rx="2" style="fill:${c}"/><rect x="${x + 3}" y="${y - h + 6}" width="${w - 6}" height="3" style="fill:var(--brass)" opacity=".7"/>`;
+        const green = 'color-mix(in srgb, var(--hp-high) 70%, var(--ink))', amber = 'color-mix(in srgb, var(--col) 80%, var(--ink))', red = 'color-mix(in srgb, var(--c-battle) 60%, var(--ink))', blue = 'color-mix(in srgb, var(--c-player) 60%, var(--ink))';
+        return `<rect width="588" height="224" style="fill:${wood}"/><circle cx="470" cy="20" r="150" fill="url(#${k}-glow)" opacity=".55"/>`
+            + `<rect x="0" y="108" width="588" height="9" style="fill:${plank}"/><rect x="0" y="200" width="588" height="9" style="fill:${plank}"/>`
+            + `${bottle(30, 108, 40, green)}${bottle(60, 108, 52, amber)}${bottle(92, 108, 36, green)}${scroll(130, 108, 90)}${scroll(228, 108, 70)}${book(316, 108, 22, 64, red)}${book(342, 108, 20, 56, blue)}${book(366, 108, 24, 70, green)}${bottle(420, 108, 46, amber)}${bottle(452, 108, 40, green)}${bottle(486, 108, 54, red)}${bottle(520, 108, 38, amber)}`
+            + `${book(28, 200, 26, 70, blue)}${book(58, 200, 22, 60, red)}${book(84, 200, 24, 76, amber)}${scroll(130, 200, 110)}${bottle(262, 200, 44, green)}${bottle(294, 200, 36, amber)}${scroll(340, 200, 80)}${book(440, 200, 24, 68, green)}${book(468, 200, 22, 58, blue)}${book(494, 200, 26, 72, red)}${bottle(540, 200, 40, green)}`;
+    };
+    ui.scenes.body = (k) => {
+        const s = G.state;
+        const hang = s && s.belt ? s.belt.slice(0, 4) : [];
+        const sword = s && s.equipment && s.equipment.weapon
+            ? '<g><path d="M248 150L330 96" style="stroke:color-mix(in srgb, var(--far) 40%, #fff);stroke-width:5;stroke-linecap:round"/><path d="M238 142l14 16" style="stroke:var(--brass);stroke-width:5;stroke-linecap:round"/><circle cx="236" cy="140" r="4" style="fill:var(--brass)"/></g>' : '';
+        const bottles = hang.map((b, i) => `<g transform="translate(${236 + i * 22} 190)"><rect x="0" y="0" width="16" height="26" rx="6" style="fill:color-mix(in srgb, var(--hp-high) 70%, var(--ink))" opacity=".95"/><rect x="5" y="-8" width="6" height="10" rx="2" style="fill:color-mix(in srgb, var(--hp-high) 70%, var(--ink))"/><rect x="4" y="-11" width="8" height="4" rx="1" style="fill:var(--brass)"/></g>`).join('');
+        return `${ui.scenes.person(k)}${sword}${bottles}`;
+    };
 
     // A dwelling is a thing the person may know of: its card, and its sheet with the one button that rents it.
     ui.know.dwelling = (id) => {
@@ -417,21 +453,21 @@
         };
     };
 
-    // ---- 20 · You: the simulation's player sheet, adapted to a self view ---------------------------------------------------------------------
-    // The sheet's grammar: a kind line, the lede, a facts strip, then two columns. Left: Life (dated lines from the journal), the lanes of the life
-    // (level, purse, stress over the days: the game keeps no karma or fame the person could read, so those lanes are not drawn), Closest (the person's ties).
-    // Right: purse, what is worn and carried, what they are, the gauges, the body state, what they have done. Exact figures are allowed: it is the person's own sheet.
+    // ---- 07 · You: the simulation's player sheet in a self view -------------------------------------------------------------------------
+    // The sheet's grammar: a kind line, the lede, a facts strip, then Life (the lines of the whole life, newest first), the lanes of the life (level, purse, fatigue and
+    // stress over the days; the game keeps no karma or fame the person could read, so those lanes are not drawn), Closest (the person's ties) and what they were dealt.
+    // The body is the left leaf: its portrait, what is worn and carried, and the seven temperaments with their poles. Exact figures are allowed: it is the person's own sheet.
     //
-    // The history the lanes draw is kept here: every act is followed by a snapshot of level, purse and stress (s.self.hist, [t, level, col, stress]).
+    // The history the lanes draw is kept here: every act is followed by a snapshot of level, purse, stress and fatigue (s.self.hist, [t, level, col, stress, fatigue]).
     const baseAct = G.act;
     G.act = (name, args) => {
         const pre = G.state;
-        if (pre && !pre.dead && pre.seat) { const h = (pre.self = pre.self || fresh()).hist = pre.self.hist || []; if (!h.length) h.push([pre.t, pre.level, pre.col, pre.stress]); }
+        if (pre && !pre.dead && pre.seat) { const h = (pre.self = pre.self || fresh()).hist = pre.self.hist || []; if (!h.length) h.push([pre.t, pre.level, pre.col, pre.stress, pre.fatigue]); }
         const r = baseAct(name, args);
         const s = G.state;
         if (s && s.seat && s.self && s.self.hist) {
             const h = s.self.hist, last = h[h.length - 1];
-            if (!last || last[1] !== s.level || last[2] !== s.col || last[3] !== s.stress || last[0] !== s.t) { h.push([s.t, s.level, s.col, s.stress]); G.save(); G.render(); }
+            if (!last || last[1] !== s.level || last[2] !== s.col || last[3] !== s.stress || last[4] !== s.fatigue || last[0] !== s.t) { h.push([s.t, s.level, s.col, s.stress, s.fatigue]); G.save(); G.render(); }
         }
         return r;
     };
@@ -450,184 +486,275 @@
             }
             lines.push({ t: j.t, text: j.text });
         });
-        return lines.map((e) => (e.hunt ? { t: e.t, text: e.n === 1 ? `Brought down ${e.foes[0]} in a hunt at ${e.place}.` : `Brought down ${e.n} foes in hunts at ${e.place}: ${[...new Set(e.foes)].join(', ')}.` } : e));
+        return lines.map((e) => (e.hunt ? { t: e.t, text: e.n === 1 ? `Brought down ${e.foes[0]} in a hunt at ${e.place}.` : `Brought down ${e.n} foes in hunts at ${e.place}: ${[...new Set(e.foes)].join(', ')}.`, brief: e.n === 1 ? undefined : `Brought down ${e.n} foes in hunts at ${e.place}.` } : e));
     }
 
-    // A lane: a step line over the days. `pts` [[t, v]], the axis [0, span] in minutes. Empty (no path) when there are fewer than two points.
-    function lane(label, note, pts, span, lo, hi, cls) {
-        const W = 470, H = 18, x = (t) => ((t / span) * W).toFixed(0), y = (v) => (hi === lo ? H - 2 : (H - 2 - ((v - lo) / (hi - lo)) * (H - 4))).toFixed(0);
-        let d = '';
-        pts.forEach(([t, v], i) => { d += i === 0 ? `M${x(t)} ${y(v)}` : `H${x(t)}V${y(v)}`; });
-        if (pts.length) d += `H${W}`;
-        return html`<div class="lane"><div class="lk"><b>${label}</b>${note ? html`<span>${note}</span>` : ''}</div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${label} over the days">${pts.length >= 1 ? raw(`<path class="line ${cls}" d="${d}"/>`) : ''}</svg></div>`;
+    // The four lanes of the life on one axis of days: a dotted line while a figure has not moved, a step line when it has, a dot at the figure now, the day line.
+    function lanesFigure(s, hist) {
+        const W = 598, X0 = 160, X1 = 586, ROW = 22, today = fmt.day(s.t), days = Math.max(7, today + 1), span = days * 1440;
+        const x = (t) => (X0 + (Math.min(t, span) / span) * (X1 - X0)).toFixed(1);
+        const rows = [
+            ['Level', `${s.level}`, hist.map((h) => [h[0], h[1]]), 1, Math.max(2, s.level), 'var(--xp)'],
+            ['Purse', `${fmt.n(s.col)} col`, hist.map((h) => [h[0], h[2]]), Math.min(...hist.map((h) => h[2])), Math.max(...hist.map((h) => h[2])), 'var(--col)'],
+            ['Fatigue', `${fmt.n(s.fatigue)} / 1,000`, hist.map((h) => [h[0], h[4] === undefined ? s.fatigue : h[4]]), 0, 1000, 'var(--fatigue)'],
+            ['Stress', `${s.stress} / 100`, hist.map((h) => [h[0], h[3]]), 0, 100, 'var(--stress)'],
+        ];
+        const text = (xx, yy, str, o = '') => `<text x="${xx}" y="${yy}"${o} style="font:${o.includes('end') ? '400' : '600'} 15px var(--serif);fill:${o.includes('end') ? 'var(--muted)' : 'var(--ink)'}">${ui.esc(str)}</text>`;
+        let svg = '';
+        rows.forEach(([label, now, pts, lo, hi, color], i) => {
+            const top = i * ROW, y = (v) => (hi === lo ? top + ROW / 2 : top + ROW - 5 - ((v - lo) / (hi - lo)) * (ROW - 10)).toFixed(1);
+            if (i % 2 === 1) svg += `<rect x="0" y="${top}" width="${W}" height="${ROW}" style="fill:var(--sunken)" opacity=".5"/>`;
+            svg += `<line x1="0" y1="${top + ROW}" x2="${W}" y2="${top + ROW}" style="stroke:var(--rule)"/>`;
+            svg += text(4, top + 16, label) + text(150, top + 16, now, ' text-anchor="end"');
+            let d = '';
+            pts.forEach(([t, v], k) => { d += k === 0 ? `M${x(t)} ${y(v)}` : `H${x(t)}V${y(v)}`; });
+            d += `H${X1}`;
+            const moved = new Set(pts.map((p) => p[1])).size > 1;
+            svg += `<path d="${d}" style="stroke:${color};stroke-width:1.6;fill:none;${moved ? '' : 'stroke-dasharray:2 5;stroke-linecap:round'}" opacity="${moved ? 1 : 0.7}"/>`;
+            svg += `<circle cx="${x(s.t)}" cy="${y(pts[pts.length - 1][1])}" r="4" style="fill:${color};stroke:var(--surface);stroke-width:1.5"/>`;
+        });
+        const bottom = rows.length * ROW, step = days <= 8 ? 1 : Math.ceil(days / 7);
+        svg += `<line x1="${x(s.t)}" y1="0" x2="${x(s.t)}" y2="${bottom}" style="stroke:var(--accent);stroke-width:1"/>`;
+        for (let d = 0; d <= days; d += step) svg += `<line x1="${x(d * 1440)}" y1="${bottom}" x2="${x(d * 1440)}" y2="${bottom + 4}" style="stroke:var(--muted)"/><text x="${x(d * 1440)}" y="${bottom + 17}" text-anchor="middle" style="font:${d === today ? '600' : '400'} 14px var(--serif);fill:${d === today ? 'var(--accent)' : 'var(--muted)'}">${d}</text>`;
+        return raw(`<svg class="lanes" viewBox="0 0 ${W} ${bottom + 22}" role="img" aria-label="Your life on one axis of days: level, purse, fatigue and stress, day 0 to ${days}">${svg}</svg>`);
+    }
+
+    // The closest, drawn round the person: one spoke each for up to four names.
+    function closestFigure(list) {
+        const SPOTS = { 1: [[148, 10, 'start']], 2: [[118, 10, 'end'], [178, 10, 'start']], 3: [[118, 10, 'end'], [178, 10, 'start'], [148, 74, 'start']], 4: [[118, 10, 'end'], [178, 10, 'start'], [118, 70, 'end'], [178, 70, 'start']] };
+        const spots = SPOTS[Math.min(4, list.length)] || [];
+        const mark = spots.map(([px, py, anchor], i) => `<line x1="148" y1="38" x2="${px}" y2="${py}" style="stroke:var(--c-player);stroke-width:1.4" opacity=".5"/><circle cx="${px}" cy="${py}" r="5" style="fill:var(--tier-0)"/><text x="${px + (anchor === 'end' ? -10 : 10)}" y="${py + 4}" text-anchor="${anchor}" style="font:400 15px var(--serif);fill:var(--c-player)">${ui.esc(list[i].name)}</text>`).join('');
+        return raw(`<svg viewBox="8 0 248 82" role="img" aria-label="The ${list.length} you are closest to, around you">${mark}<circle cx="148" cy="38" r="8" style="fill:var(--ink)"/><text x="162" y="54" style="font:italic 400 15px var(--serif);fill:var(--muted)">you</text></svg>`);
     }
 
     G.views.you = (s, route) => {
-        const me = D().me, L = X().scales, sl = mine(s), here = D().places[s.loc], capped = !D().levels[s.level + 1];
-        const healthPm = Math.round((1000 * s.hp) / s.hpMax), failure = G.failureBox(route);
-        const today = fmt.day(s.t), days = Math.max(1, today + 1), span = days * 1440;
-        const hist = (sl.hist && sl.hist.length ? sl.hist : [[D().start.t, D().start.level, D().start.col, D().start.stress]]);
-        const series = (i) => hist.map((h) => [h[0], h[i]]).filter((p, k, a) => k === 0 || p[1] !== a[k - 1][1]);
-        const peak = Math.max(...hist.map((h) => h[3]));
-        const ticks = Array.from({ length: days + 1 }, (_, d) => d).filter((d) => days <= 10 || d % 5 === 0);
-        const life = lifeLines(s);
+        const me = D().me, L = X().scales, sl = mine(s), capped = !D().levels[s.level + 1];
+        const hist = sl.hist && sl.hist.length ? sl.hist : [[D().start.t, D().start.level, D().start.col, D().start.stress, D().start.fatigue]];
+        const life = [...lifeLines(s), { t: D().start.t, text: `Took the seat at ${D().places[D().start.loc].name}, level ${D().start.level}, ${fmt.n(D().start.col)} col.` }].sort((a, b) => a.t - b.t).reverse();
         const rel = Object.values((s.people && s.people.rel) || {});
-        const closest = rel.slice().sort((a, b) => (b.friend - a.friend) || (b.fam - a.fam)).slice(0, 8);
+        // The ties the person began with, then whoever else they have come to hold close.
+        const known = new Set(rel.map((r) => Number(r.id)));
+        const closest = rel.concat((D().friends || []).filter((f) => !known.has(f.id)).map((f) => ({ id: f.id, name: f.name, friend: 1, fam: 0, warmth: f.warmth })))
+            .sort((a, b) => (b.friend - a.friend) || (b.fam - a.fam));
         const tie = (id) => (D().friends || []).find((f) => f.id === Number(id));
-        const eat = [...new Set(s.feed.filter((f) => /^(Ate|Drank) /.test(f.text)).map((f) => f.text.replace(/^(Ate|Drank) /, '').replace(/\.$/, '')))].filter((n) => D().items[n]);
-        const sum = (re) => s.feed.reduce((n, f) => { const m = re.exec(f.text); return m ? n + Number(m[1]) : n; }, 0);
-        const count = (re) => s.feed.filter((f) => re.test(f.text)).length;
-        const bought = count(/^Bought /), boughtCol = sum(/^Bought .* for (\d+) col/), sold = count(/^Sold /), soldCol = sum(/^Sold .* for (\d+) col/);
-        const madeN = count(/^Made /), madeServ = sum(/^Made .*, (\d+) servings/), temp = count(/^Tempered /);
         const conds = s.conditions.filter((c) => c.until > s.t && D().conditions[c.key]);
-        const parts = new Map();
-        s.injuries.forEach((i) => { const l = parts.get(i.part) || []; l.push(i); parts.set(i.part, l); });
+        const hunger = conds.find((c) => ['well-fed', 'peckish', 'hungry'].includes(c.key));
         const comfort = /comfort food: ([^·]+)$/.exec(me.background);
-        const kv = (k, v) => html`<div class="kv"><span class="k">${k}</span><span>${v}</span></div>`;
-        const dot = (list) => list.map((x, i) => html`${i ? ' · ' : ''}${x}`);
-        const trait = (kind) => dot(X().traits.filter((t) => kind.includes(t.kind)).map((t) => html`${ui.trait(t.name)} <small class="muted">${t.level}</small>`));
-        const gauge = (label, shown_, kind, share, tip) => html`<div class="gauge"><div class="g-k"><span>${label}</span><b>${shown_}</b></div>${ui.meter(kind, share, tip)}</div>`;
-        const itemRow = (n, extra) => html`<span>${ui.item(n)}${extra ? html`<span class="n">${extra}</span>` : ''}</span>`;
-        const pantryNames = s.pantry.filter((e) => !s.belt.some((b) => b.item === e.item));
-        const packed = [...s.pack, ...pantryNames];
-        // The twelve skills, all visible: each with a button for each of the three slots (the slot it holds is the heavy one).
-        const aptitude = (sk) => X().traits.some((t) => t.kind === 'Aptitudes' && t.name.toLowerCase() === sk);
-        const skillChip = (sk) => {
+        const used = packUsed(s), max = PACK_PLACES();
+        const comfortName = comfort ? comfort[1].trim().replace(/^./, (c) => c.toUpperCase()) : '';
+        const occupation = lcFirst(me.background.split(' · ')[0]);
+        const hurtParts = [...new Set(s.injuries.map((i) => i.part.replace(/-/g, ' ')))];
+        const armor = ['head', 'torso', 'arms', 'legs'].filter((k) => s.equipment[k]).map((k) => s.equipment[k]);
+        const legend = html`<span class="l1"><b class="nm">Your body</b>${hurtParts.length ? `Hurt: the ${hurtParts.join(', ')}.` : 'Unhurt.'} ${armor.length ? `Worn: ${armor.join(', ')}` : 'Nothing is worn'}${s.equipment.shield ? `, and ${s.equipment.shield} is held.` : ', and no shield is held.'}</span>`;
+
+        // What the person has on them, in one run of small caps and names.
+        const belongs = html`<p class="belongs"><span class="sc">Equipped</span> ${s.equipment.weapon ? ui.item(s.equipment.weapon) : html`<span class="muted">nothing</span>`}${plusOf(s) ? ` +${plusOf(s)}` : ''}
+            <span class="sc">Belt</span> ${s.belt.length ? s.belt.map((b, i) => html`${i ? ', ' : ''}${ui.item(b.item)} ×${b.qty}`) : html`<span class="muted">empty</span>`}
+            <span class="sc">Pack</span> ${used} of ${max} places
+            ${comfort ? html`<span class="sc">Comfort</span> ${ui.icon(comfortName.toLowerCase().replace(/[^a-z0-9]+/g, '-'))}<span class="ref" data-kind="item" data-rarity="${rarityOf(comfortName)}" data-tip="${comfortName}\nYour comfort food: not in the pack's shops" tabindex="0">${comfortName}</span>` : ''}
+            <span class="sc">Fed</span> ${hunger ? html`${ui.condition(hunger.key)}${hunger.grade ? ' ' + roman(hunger.grade) : ''}${hunger.until < 1e8 ? `, for ${Math.max(1, Math.round((hunger.until - s.t) / 60))} hours` : ''}` : html`<span class="muted">not recorded</span>`}</p>`;
+
+        // The temperaments: each an axis between two named poles, the person's place on it in pips, the word that says it.
+        const axes = ((G.peopleData || {}).axes) || [];
+        const pips = (a) => {
+            const lowAt = a.low.indexOf(a.word), highAt = a.high.indexOf(a.word);
+            const leftN = lowAt >= 0 ? lowAt + 1 : 0, rightN = highAt >= 0 ? highAt + 1 : 0;
+            return html`<span class="pips ten"><span class="side">${Array.from({ length: 5 }, (_, j) => html`<i class="${j >= 5 - leftN ? 'on' : ''}"></i>`)}</span><span class="side">${Array.from({ length: 5 }, (_, j) => html`<i class="${j < rightN ? 'on' : ''}"></i>`)}</span></span>`;
+        };
+        const temper = axes.length
+            ? html`<section class="sect tmp" data-key="temper"><div class="lh"><span class="sc">Temperament</span></div><div class="temper">${axes.map((a) => html`<div class="tr" data-tip="${a.title}\n${a.describe}\nYou are ${a.word.toLowerCase()}." tabindex="0"><span class="k">${a.title}</span><span class="po l">${a.low[4]}</span>${pips(a)}<span class="po r">${a.high[4]}</span><span class="w">${a.word}</span></div>`)}</div></section>`
+            : html`<section class="sect tmp" data-key="temper"><div class="lh"><span class="sc">Temperament</span></div><p class="belongs">${me.temperament.join(', ')}.</p></section>`;
+
+        // On the sheet's row the newest line stands alone (a hunt's foes are left to the whole life); the whole life lists every line in full.
+        const lifeRow = (l, brief) => html`<div class="lifeline"><span class="when">Day ${fmt.day(l.t)}</span><span>${ui.mentions(brief && l.brief ? l.brief : l.text)}</span></div>`;
+        const closeRow = (r) => { const t = tie(r.id); return html`<div class="t1"><span>${ui.person(r.id)} <span class="muted">${t ? t.tie : r.friend ? 'friend' : r.warmth}</span></span></div>`; };
+        const shared = (() => {
+            const ties = closest.map((r) => tie(r.id)).filter(Boolean);
+            if (!ties.length || ties.length !== closest.length) return '';
+            const same = ties.every((t) => t.warmth === ties[0].warmth && t.trust === ties[0].trust && t.respect === ties[0].respect);
+            return same ? `${closest.length === 1 ? 'Warmth' : closest.length === 2 ? 'Both: warmth' : closest.length === 3 ? 'All three: warmth' : `All ${closest.length}: warmth`} ${ties[0].warmth} · trust ${ties[0].trust} · respect ${ties[0].respect}.` : '';
+        })();
+
+        const traitList = (list, label) => list.map((t, i) => html`${i ? ', ' : ''}${ui.trait(t.name, { label: label ? label(t) : undefined })}<sup>${t.level}</sup>`);
+        const aptitudes = traitList(me.aptitudes, (t) => t.name.replace(/ Aptitude$/, ''));
+        const slotWord = (i) => {
+            const sk = sl.slots[i];
+            if (sk) { const p = profOf(s, sk); return html`${fmt.cap(sk.skill)} <small class="muted">${p ? word(L.proficiency, p) : L.proficiency.below}</small>`; }
+            return i === 2 && s.level < 2 ? html`<span class="muted">opens at level 2</span>` : html`<span class="muted">empty</span>`;
+        };
+        const aptitude = (sk) => me.aptitudes.some((t) => t.name.toLowerCase().startsWith(sk));
+        const skillRow = (sk) => {
             const at = sl.slots.findIndex((x) => x && x.skill === sk), p = at >= 0 ? profOf(s, sl.slots[at]) : 0;
-            return html`<div class="skchip${at >= 0 ? ' held' : ''}"><span class="skn" data-tip="${fmt.cap(sk)}${aptitude(sk) ? '\nYou have an aptitude for it' : ''}\nA skill grows only while slotted; slotting another in its place erases what it had learned">${fmt.cap(sk)}${aptitude(sk) ? ' ·' : ''}${at >= 0 ? html` <small class="muted">${p ? word(L.proficiency, p) : L.proficiency.below}</small>` : ''}</span><span class="sks">${[0, 1, 2].map((i) => html`<button type="button" class="skb${at === i ? ' on' : ''}${i === 2 && s.level < 2 ? ' off' : ''}" data-key="sk-${sk}-${i}" data-act="set-skill-slot" data-args='${JSON.stringify({ slot: i, skill: sk })}' data-tip="Slot ${i + 1}${i === 2 && s.level < 2 ? '\nOpens at level 2' : ''}">${i + 1}</button>`)}</span></div>`;
+            return html`<div class="skrow${at >= 0 ? ' held' : ''}" data-key="sk-${sk}"><span class="skn" data-tip="${fmt.cap(sk)}${aptitude(sk) ? '\nYou have an aptitude for it' : ''}\nA skill grows only while slotted; slotting another in its place erases what it had learned">${ui.glyph(SKILL_GLYPH[sk] || 'star')}${fmt.cap(sk)}${aptitude(sk) ? ' ·' : ''}${at >= 0 ? html` <small class="muted">${p ? word(L.proficiency, p) : L.proficiency.below}</small>` : ''}</span><span class="sks">${[0, 1, 2].map((i) => html`<button type="button" class="pc${at === i ? ' on' : ''}${i === 2 && s.level < 2 ? ' off' : ''}" data-key="sk-${sk}-${i}" data-act="set-skill-slot" data-args='${JSON.stringify({ slot: i, skill: sk })}' data-tip="Slot ${i + 1}${i === 2 && s.level < 2 ? '\nOpens at level 2' : ''}">${i + 1}</button>`)}</span></div>`;
         };
-        const tab = ui.tab('you', 'kit');
-        const tabs = ui.tabs([{ id: 'kit', label: 'Kit' }, { id: 'skills', label: 'Skills' }, { id: 'traits', label: 'As dealt' }, { id: 'done', label: 'Done' }], 'you');
-        const tabRows = {
-            kit: [html`<div class="row"><span>Purse</span><span class="value">${fmt.n(s.col)} col</span></div>`,
-                html`<div class="subhead"><span>Equipped</span></div><div class="items">${SLOTS.filter(([k]) => s.equipment[k]).map(([k]) => itemRow(s.equipment[k], k === 'weapon' ? `${s.weaponWear} / ${maxOf(s.equipment[k])}${plusOf(s) ? ' +' + plusOf(s) : ''}` : `${wearOf(s, k)} / ${maxOf(s.equipment[k])}`))}</div>`,
-                html`<div class="subhead"><span>Belt</span><span>${s.belt.length} of ${D().start.beltPlaces} places</span></div><div class="items">${s.belt.length ? s.belt.map((b) => itemRow(b.item, `×${b.qty}`)) : html`<span class="muted">empty</span>`}</div>`,
-                html`<div class="subhead"><span>Pack</span><span>${packUsed(s) > PACK_PLACES() ? `carrying ${packUsed(s)}, over the ${PACK_PLACES()} places it holds` : `${packUsed(s)} of ${PACK_PLACES()} places`}</span></div><div class="items">${packed.length ? packed.map((e) => itemRow(e.item, e.qty > 1 ? `×${e.qty}` : '')) : html`<span class="muted">nothing</span>`}</div>`],
-            traits: [kv('Temperament', dot(me.temperament)), kv('Gifts', trait(['Gifts', 'Aptitudes'])), kv('Knacks', trait(['Knack', 'Keeping'])), kv('Flaws', trait(['Flaw'])),
-                comfort ? kv('Comfort food', html`<span>${ui.icon('gyudon')}<span class="ref" data-tip="${comfort[1].trim()}\nYour comfort food: not in the pack's shops">${comfort[1].trim()}</span></span>`) : '', home0(s) ? kv('Home', home0(s)) : ''].filter(Boolean),
-            done: [bought || sold ? kv('Trade', `${bought ? `Bought ${bought} for ${fmt.n(boughtCol)} col` : ''}${bought && sold ? '; ' : ''}${sold ? `sold ${sold} for ${fmt.n(soldCol)} col` : ''}.`) : '', madeN ? kv('Cooking', `${madeN} dish${madeN === 1 ? '' : 'es'} made, ${madeServ} servings.`) : '', temp ? kv('Smithing', `${temp} weapon${temp === 1 ? '' : 's'} tempered.`) : '',
-                eat.length ? kv('Tasted', html`<span class="chips">${eat.map((n) => ui.ref('item', '', { id: n, rarity: rarityOf(n), icon: D().items[n].icon }))}</span>`) : ''].filter(Boolean),
-        };
-        const body = tab === 'skills' ? ui.pager(X().skills, { key: 'you-skills', noun: 'skills', grid: true, cls: 'skillgrid', render: skillChip })
-            : ui.pager(tabRows[tab] && tabRows[tab].length ? tabRows[tab] : [html`<p class="unheard">Nothing yet.</p>`], { key: `you-${tab}`, noun: 'rows', render: (r) => r });
-        const lifeRow = (l) => html`<div class="row dated"><span class="when">Day ${fmt.day(l.t)}</span><span>${ui.mentions(l.text)}</span></div>`;
-        const closeRow = (r) => { const t = tie(r.id); return html`<div class="row person"><span>${ui.person(r.id)}${r.occ ? html`<span class="detail">${r.occ}</span>` : ''}</span><span class="detail">${t ? `${t.tie}, ${t.warmth}` : r.friend ? 'friend' : r.warmth}</span>${r.seenAt != null ? html`<span class="said">Last seen at ${ui.place(r.seenAt)} on day ${r.seenDay}.</span>` : ''}</div>`; };
+
+        const skills = html`<section class="sect skl" data-key="skills"><div class="lh"><span class="sc">Skills</span><span class="fine">a skill grows only while slotted</span></div><p class="belongs">${[0, 1, 2].map((i) => html`${i ? ' · ' : ''}<span class="sc">${i + 1}</span> ${slotWord(i)}`)} ${everything('you-skills', X().skills, { render: skillRow, label: `All ${X().skills.length} skills`, title: 'The skills and their three slots', colW: 340 })}</p></section>`;
         return {
             title: 'You',
-            main: html`<article class="sheet youpage fill">
-                <div class="yhead"><p class="kind">You · Floor 1 · day ${today}</p>
-                    <h1 class="title">${ui.person(me.id)}</h1>
-                    <p class="lede">${fmt.cap(me.outside)}.</p>
-                    <dl class="facts"><div><dt>Level</dt><dd>${s.level}</dd></div><div><dt>Experience</dt><dd>${capped ? fmt.n(s.xp) : `${fmt.n(s.xp)} / ${fmt.n(s.xpNext)}`}</dd></div><div><dt>Now at</dt><dd>${ui.place(s.loc)}</dd></div>${s.band ? html`<div><dt>Band</dt><dd>${s.band}</dd></div>` : ''}</dl>${failure}</div>
-                <div class="ycols fill">
-                  <div class="col">
-                    <section class="section fill"><h2>Life</h2>${life.length ? ui.tail(life, { key: 'you-life', all: 'The whole life', title: 'The whole life', render: lifeRow }) : html`<p class="unheard">Nothing yet.</p>`}</section>
-                    <div class="group lanesgroup"><div class="lanes">${lane('Level', '', series(1), span, 1, Math.max(2, s.level), 's-xp')}${lane('Purse', '', series(2), span, Math.min(...hist.map((h) => h[2])), Math.max(...hist.map((h) => h[2])) || 1, 's-col')}${lane('Stress', `peak ${peak}`, series(3), span, 0, Math.max(10, peak), 's-stress')}</div>
-                        <div class="axis">${ticks.map((d) => html`<span style="left:${(100 * d) / days}%">${d}</span>`)}</div></div>
-                    <section class="section fill"><h2>Closest <a class="more-link" href="#/people">the people you know</a></h2>${closest.length ? ui.pager(closest, { key: 'you-closest', all: 'All ties', title: 'All ties', render: closeRow }) : html`<p class="unheard">No one yet.</p>`}</section>
-                  </div>
-                  <div class="col">
-                    <div class="gauges">${gauge('Health', `${s.hp} / ${s.hpMax}`, 'hp', healthPm / 10, `${word(L.health, healthPm)}: ${s.hp} of ${s.hpMax}`)}${gauge('Fatigue', `${s.fatigue} / 1000`, 'fatigue', s.fatigue / 10, `${word(L.fatigue, s.fatigue)}: ${s.fatigue} of 1000`)}${gauge('Stress', `${s.stress} / 100`, 'stress', s.stress, `${word(L.stress, s.stress)}: ${s.stress} of 100; shaken from ${X().nerve.shakenAt}`)}</div>
-                    <div class="bodyline">${kv('Body', html`${conds.length ? dot(conds.map((c) => html`${ui.condition(c.key)}${c.grade ? ' ' + roman(c.grade) : ''}`)) : html`<span class="muted">no condition</span>`}${parts.size ? html` · ${dot([...parts].map(([p, l]) => html`the ${p.replace(/-/g, ' ')} ${[...new Set(l.map((i) => i.wound || 'hurt'))].join(', ')} <small class="muted">mends by day ${fmt.day(Math.max(...l.map((i) => i.mendsAt)))}</small>`))}` : ''}${s.fatigue >= 550 ? html` ${here.inn ? ui.link('#/rest', 'Rest at the inn', { btn: true, quiet: false }) : ui.link('#/travel', 'Choose a way back', { btn: true, quiet: false })}` : ''}`)}</div>
-                    ${tabs}
-                    <div class="tabbody fill">${body}</div>
-                  </div>
-                </div>
-            </article>`,
+            kind: `You · level ${s.level} · ${occupation}, age ${me.age}`,
+            heading: ui.person(me.id),
+            tone: 'player',
+            plate: ui.plate({ scene: 'body', tone: 'field', top: true, ph: 170, phc: 100, key: 'body', legend }),
+            left: html`${belongs}${temper}${skills}${ui.diary(s)}`,
+            main: html`${G.failureBox(route)}${ui.story(`${fmt.cap(me.outside)}.`, { sm: true, key: 'story' })}
+                ${factsStrip([['Level', s.level], ['Experience', fmt.n(s.xp), { unit: capped ? '' : `/ ${fmt.n(s.xpNext)}` }], ['Now at', ui.place(s.loc), { wide: true }], ['Band', s.band || 'none'], ['Won', wins(s), { unit: wins(s) === 1 ? 'fight' : 'fights' }], ['Home', mine(s).home ? ui.ref('place', mine(s).home.name, { id: mine(s).home.id, know: 'dwelling' }) : 'none']])}
+                <div class="figure" data-key="lanes"><div class="liferow"><b>Life</b>${life.length > 1 ? everything('you-life', life, { render: (l) => lifeRow(l), label: 'The whole life', title: 'The whole life', colW: 340 }) : ''}<div class="lifetail">${lifeRow(life[0], true)}</div></div>${lanesFigure(s, hist)}</div>
+                <div class="sect fill closebox" data-key="closest"><div class="lh"><span class="sc">Closest</span><span class="fine">${shared || 'as you hold it'}</span></div>
+                    ${closest.length ? html`<div class="closest fill">${closestFigure(closest.slice(0, 4))}<div class="tie3 fill">${ui.pager(closest, { key: 'you-closest', noun: 'ties', title: 'Everyone you hold close', render: closeRow })}</div></div>` : html`<p class="unheard">No one yet.</p>`}</div>
+                <div class="chars" data-key="chars"><div class="rows">
+                    <div class="rubric"><span class="sc">Gifts</span><span>${traitList(me.gifts)}.</span></div>
+                    <div class="rubric anchor"><span class="sc">Aptitudes</span><span>${aptitudes}${me.knacks.length ? html`; the knack ${traitList(me.knacks)}` : ''}.</span></div>
+                    <div class="rubric"><span class="sc">Flaw</span><span>${traitList(me.flaws)}.${me.keeping.length ? html` <span class="muted">Keeping:</span> ${traitList(me.keeping)}.` : ''}</span></div>
+                </div></div>`,
         };
     };
-    function home0(s) { const h = mine(s).home; return h ? html`${ui.ref('place', h.name, { id: h.id, know: 'dwelling' })} <small class="muted">paid through day ${h.paidThrough}</small>` : null; }
 
-    // ---- 21 · Pack ---------------------------------------------------------------------------------------------------------------------
-    // Fitted: Worn, Carried and Store are always-visible tabs; a long list pages (ui.pagedTable). Nothing scrolls, nothing is behind a toggle.
-    const head = (s, kind, title, facts, failure) => html`<div class="yhead">${ui.kind(kind)}<h1 class="display">${title}</h1>${ui.facts(facts)}${failure || ''}</div>`;
-    const fixTab = (key, ids) => { if (!ids.includes(ui.state[`tab:${key}`])) ui.state[`tab:${key}`] = ids[0]; };
+    // ---- 08 · Pack ------------------------------------------------------------------------------------------------------------------------
+    // The body as it is dressed: worn pieces in their six places, what is carried (with its verbs on the row), the belt's four hooks on the left, the store at home.
+    const SLOT_GLYPH = {
+        head: '<path d="M5 15v-3a7 7 0 0 1 14 0v3zM3 15h18"/>',
+        torso: '<path d="M8 4L3 8l2 4 3-1v9h8v-9l3 1 2-4-5-4q-2 2-4 0-2 2-4 0z"/>',
+        arms: '<path d="M8 4h8l1 6-2 4v6H9v-6l-2-4z"/>',
+        legs: '<path d="M8 3h8l1 8-2 10h-3l-1-8-1 8H7L6 11z"/>',
+        shield: '<path d="M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z"/>',
+    };
     G.views.pack = (s, route) => {
-        const used = packUsed(s), max = PACK_PLACES(), home = mine(s).home, failure = G.failureBox(route);
+        const used = packUsed(s), max = PACK_PLACES(), home = mine(s).home, here = D().places[s.loc];
         const spare = [];
         s.pack.forEach((e, i) => spare.push({ n: e.item, qty: e.qty, i, where: 'pack', e }));
         s.pantry.forEach((e, i) => spare.push({ n: e.item, qty: e.qty, i, where: 'pantry', e }));
-        const spareFor = (key) => spare.filter((t) => isGear(t.n) && slotKey(X().gear[t.n]) === key);
         const hung = (n) => s.belt.some((b) => b.item === n);
+        const wornCount = SLOTS.filter(([k]) => s.equipment[k]).length;
         const acts = (t) => {
             const k = kindOf(t.n), a = [];
-            if (isGear(t.n)) a.push(tbtn('equip', { item: t.n, at: t.i }, slotKey(X().gear[t.n]) === 'weapon' ? 'Wield' : 'Wear'));
-            if (X().remedies[t.n]) a.push(tbtn('use', { item: t.n }, 'Use'));
-            if (k === 'food' || k === 'drink') a.push(tbtn('consume', { item: t.n }, k === 'drink' ? 'Drink' : 'Eat'));
-            if (k === 'consumable') a.push(tbtn('belt', { item: t.n, on: !hung(t.n) }, hung(t.n) ? 'Unhang' : 'Belt'));
-            if (home) a.push(tbtn('stow', t.where === 'pack' ? { item: t.n, at: t.i } : { item: t.n }, 'Stow'));
-            return html`<span class="acts">${a}</span>`;
+            if (isGear(t.n)) a.push(btn('equip', { item: t.n, at: t.i }, slotKey(X().gear[t.n]) === 'weapon' ? 'Wield' : 'Wear'));
+            if (X().remedies[t.n]) a.push(btn('use', { item: t.n }, 'Use'));
+            if (k === 'food' || k === 'drink') a.push(btn('consume', { item: t.n }, k === 'drink' ? 'Drink' : 'Eat'));
+            if (k === 'consumable') a.push(btn('belt', { item: t.n, on: !hung(t.n) }, hung(t.n) ? 'Unhang' : 'Belt'));
+            if (home) a.push(btn('stow', t.where === 'pack' ? { item: t.n, at: t.i } : { item: t.n }, 'Stow'));
+            return a.length ? html`<span class="acts">${a}</span>` : '';
         };
-        const worn = SLOTS.map(([key, label]) => {
-            const n = s.equipment[key], sp = spareFor(key)[0];
-            const swap = sp ? tbtn('equip', { item: sp.n, at: sp.i }, key === 'weapon' ? 'Swap' : 'Wear', { tip: sp.n }) : '';
-            if (!n) return [label, '', html`<span class="muted">Nothing</span>`, '', '', swap];
-            return [label, art(n), html`${ui.item(n, { noIcon: true, label: key === 'weapon' ? weaponLabel(s) : n })}`, durCell(wearOf(s, key), maxOf(n)), html`<span class="detail">${statLine(n)}</span>`, swap];
-        });
-        const carried = spare.map((t) => [art(t.n), ui.item(t.n, { noIcon: true }), String(t.qty), where(s, t), `${placeCount([{ item: t.n, qty: t.qty }])}`, acts(t)]);
-        const store = home ? home.store.map((e, i) => [art(e.item), ui.item(e.item, { noIcon: true }), String(e.qty), '', tbtn('take', { item: e.item, at: i }, 'Take')]) : [];
-        const ids = ['worn', 'carried'].concat(home ? ['store'] : []);
-        fixTab('pack', ids);
-        const tab = ui.tab('pack', 'worn');
-        const tabs = ui.tabs([{ id: 'worn', label: 'Worn', count: SLOTS.filter(([k]) => s.equipment[k]).length }, { id: 'carried', label: 'Carried', count: carried.length }].concat(home ? [{ id: 'store', label: 'Store', count: home.store.length }] : []), 'pack');
-        const body = tab === 'worn' ? ui.pagedTable(['', '', 'Item', 'Durability', 'Stats', ''], worn, { key: 'pack-worn', noun: 'worn slots', align: 'lllllr', cls: 'goods' })
-            : tab === 'carried' ? (carried.length ? ui.pagedTable(['', 'Item', 'Qty', 'Kept', 'Places', ''], carried, { key: 'pack-carried', all: 'All carried things', title: 'All carried things', align: 'llrllr', cls: 'goods' }) : html`<p class="unheard">Nothing carried.</p>`)
-            : (store.length ? ui.pagedTable(['', 'Item', 'Qty', '', ''], store, { key: 'pack-store', noun: 'stored things', align: 'llrlr', cls: 'goods' }) : html`<p class="unheard">The store is empty.</p>`);
+        const wornRow = ([key, label]) => {
+            const n = s.equipment[key];
+            if (!n) return html`<div class="slot empty" data-key="worn-${key}"><span class="ico"><svg viewBox="0 0 24 24" aria-hidden="true">${raw(SLOT_GLYPH[key] || '')}</svg></span><span class="one"><span class="sl">${label}</span><span class="it">Nothing</span></span><span></span></div>`;
+            const v = wearOf(s, key), top = maxOf(n);
+            return html`<div class="slot" data-key="worn-${key}" style="--ic:${rarityVar(n)}"><span class="ico">${itemArt(n)}</span><span><span class="sl">${label}</span><br><span class="it">${ui.item(n, { noIcon: true, label: key === 'weapon' ? weaponLabel(s) : n })}</span><span class="wear">${ui.meter('blade' + (v / top < 0.5 ? ' low' : ''), (100 * v) / top, `Durability ${v} of ${top}`)}<span class="fine">${v} / ${top}</span></span></span><span class="st2">${statLine(n)}</span></div>`;
+        };
+        const keptAt = (t) => (t.where === 'pack' ? 'In the pack' : hung(t.n) ? 'Kept on the belt' : 'In the pantry');
+        const carriedRow = (t) => {
+            const places = placeCount([{ item: t.n, qty: t.qty }]);
+            return html`<div class="slot" style="--ic:${rarityVar(t.n)}" data-key="carried-${t.where}-${t.i}"><span class="ico">${itemArt(t.n)}</span><span><span class="sl">${keptAt(t)} · ${places} ${places === 1 ? 'place' : 'places'}</span><br><span class="it">${ui.item(t.n, { noIcon: true })}${t.qty > 1 ? html` ×${t.qty}` : ''}${isGear(t.n) && t.e.wear !== undefined ? html` <span class="fine">${t.e.wear} / ${maxOf(t.n)}</span>` : ''}</span></span><span class="st2">${[statLine(t.n), X().remedies[t.n] && t.qty > 1 ? `holds ${t.qty}` : ''].filter(Boolean).join(' · ')}${acts(t)}</span></div>`;
+        };
+        const hooks = Array.from({ length: D().start.beltPlaces }, (_, i) => s.belt[i]);
+        const stored = home ? home.store : [];
+        const storeRow = (e, i) => ui.line(itemArt(e.item), html`${e.item}${e.qty > 1 ? ` ×${e.qty}` : ''}`, [], { ic: rarityVar(e.item), ico: '36px', act: 'take', args: { item: e.item, at: i }, key: `store-${i}`, sub: 'Take it out of the store' });
+        const sentence = s.equipment.weapon ? `The ${X().gear[s.equipment.weapon] ? X().gear[s.equipment.weapon].family : 'weapon'} is wielded; ${s.belt.length ? `${s.belt.map((b) => `${b.item} ×${b.qty}`).join(', ')} hang${s.belt.length === 1 && s.belt[0].qty === 1 ? 's' : ''} at the belt.` : 'nothing hangs at the belt.'}` : `No weapon is in hand; ${s.belt.length ? `${s.belt.map((b) => `${b.item} ×${b.qty}`).join(', ')} at the belt.` : 'nothing hangs at the belt.'}`;
+        const beltBox = html`<section class="sect" data-key="belt"><div class="lh"><span class="sc">The belt</span><span class="fine">${s.belt.length} of ${D().start.beltPlaces} places</span></div>
+            <div class="hooks">${hooks.map((b, i) => (b ? html`<span class="hk on" data-key="hook-${i}" data-ref="item:${b.item}" tabindex="0">${itemArt(b.item)}<b class="q">×${b.qty}</b></span>` : html`<span class="hk" data-key="hook-${i}" aria-label="An empty hook"></span>`))}
+            ${s.belt.length ? html`<span class="hooknote">${s.belt.map((b, i) => html`${i ? '; ' : ''}${ui.item(b.item)}${X().remedies[b.item] && X().remedies[b.item].heals ? html`, <span class="muted">+${X().remedies[b.item].heals} each</span>` : ''}`)}</span>` : html`<span class="hooknote muted">Nothing hangs at the belt.</span>`}</div></section>`;
+        const storeBox = home ? html`<section class="sect fill storebox" data-key="store"><div class="lh"><span class="sc">Stored at home</span><span class="fine">${placeCount(home.store)} of ${storePlaces(home)} places</span></div>${stored.length ? ui.pager(stored, { key: 'pack-store', noun: 'stored things', title: `Stored at ${home.name}`, render: storeRow }) : html`<p class="unheard">The store is empty.</p>`}</section>` : '';
+        const shopsHere = here.vendors.length;
         return {
             title: 'Pack',
-            main: html`${head(s, `What you wear and carry${s.belt.length ? ` · belt: ${s.belt.map((b) => `${b.item} ×${b.qty}`).join(', ')}` : ''}`, html`Pack ${cells(used, max)}`, [['Places', `${used} / ${max}`, used > max ? 'bad' : ''], ['Belt', `${s.belt.length} / ${D().start.beltPlaces}`], ['Weapon', `${s.weaponWear} / ${maxOf(s.equipment.weapon)}`], ['Purse', `${fmt.n(s.col)} col`, 'col']], failure)}
-                <div class="packbar">${tabs}<span class="also">${ui.verb('Shop', { glyph: 'shop', hash: '#/shop', cls: 'sm' })}${ui.verb('Make', { glyph: 'make', hash: '#/make', cls: 'sm' })}</span></div><div class="tabbody fill">${body}</div>`,
+            kind: `What you wear and carry${s.belt.length ? ` · belt: ${s.belt.map((b) => `${b.item} ×${b.qty}`).join(', ')}` : ''}`,
+            heading: html`Pack ${placeCells(used, max)}`,
+            tone: 'item',
+            plate: ui.plate({ scene: 'body', tone: 'field', top: true, ph: 220, phc: 150, key: 'pack-body', legend: html`<span class="l1"><b class="nm">Your body</b>${sentence}</span>` }),
+            left: html`${beltBox}${storeBox}${ui.diary(s)}`,
+            main: html`${G.failureBox(route)}${factsStrip([['Places', used, { unit: `/ ${max}` }], ['Belt', s.belt.length, { unit: `/ ${D().start.beltPlaces}` }], ['Weapon', s.weaponWear, { unit: `/ ${maxOf(s.equipment.weapon)}` }], ['Purse', fmt.n(s.col), { wide: true, col: true, unit: 'col' }]])}
+                ${ui.sect(`Worn · ${wornCount}`, html`<div class="worn">${SLOTS.map(wornRow)}</div>`, { key: 'worn' })}
+                <div class="sect fill carriedbox" data-key="carried"><div class="lh"><span class="sc">Carried · ${spare.length}</span></div>${spare.length ? ui.pager(spare, { key: 'pack-carried', all: 'All carried things', title: 'Everything you carry', render: carriedRow }) : html`<p class="unheard">Nothing carried.</p>`}</div>
+                <div class="two2 packverbs" data-key="verbs">${ui.line('shop', 'Shop.', [], { hash: '#/shop', ic: 'var(--c-place)', ico: '40px', sub: shopsHere ? `wares at ${shopsHere === 1 ? 'the ' + G.vendorName(here.vendors[0]).toLowerCase().replace(/^the /, '') : shopsHere + ' counters'}` : 'no counter here', off: !shopsHere })}${ui.line('make', 'Make.', [], { hash: '#/make', ic: 'var(--fatigue)', ico: '40px', sub: here.stations.length ? `at one of ${here.stations.length} stations` : 'no station here', off: !here.stations.length })}</div>`,
         };
     };
 
-    // ---- 22 · Shop ---------------------------------------------------------------------------------------------------------------------
-    // Vendor tabs, category tabs (always visible), a find box, and a page of wares with Buy on every row.
-    document.addEventListener('input', (e) => { if (e.target && e.target.matches && e.target.matches('[data-selffind]')) { ui.state.shopFind = e.target.value; ui.state.shopFindFocus = true; G.render(); } });
-    const CAT_LABEL = { weapon: 'Weapons', armor: 'Armor', consumable: 'Remedies', tool: 'Tools', book: 'Books', page: 'Pages', drink: 'Drinks', ingredient: 'Ingredients', seed: 'Seeds', material: 'Materials', unclassified: 'Other' };
+    // ---- 09 · Shop ------------------------------------------------------------------------------------------------------------------------
+    // The shelf plate, the purse and the other counters on the left; the vendors and the sorts of ware as tabs and the wares as a three-by-three on the right. The whole
+    // shelf of a counter is one button, 'All 29 wares'; a ware's price is its button. What a shop does to a piece (mend, temper) and what it buys are tabs of lines.
+    const CAT_LABEL = { weapon: 'Weapons', armor: 'Armor', consumable: 'Remedies and tools', tool: 'Tools', book: 'Books', page: 'Pages', drink: 'Drinks', ingredient: 'Ingredients', seed: 'Seeds', material: 'Materials', unclassified: 'Other wares' };
     G.views.shop = (s, route) => {
         const place = D().places[s.loc], vendors = place.vendors;
-        if (!vendors.length) return { title: 'Shop', main: html`${head(s, 'Shop', ui.place(place.id), [['Purse', `${fmt.n(s.col)} col`, 'col']], G.failureBox(route))}<p class="unheard">No shop here.</p>${ui.link('#/travel', 'Choose a way', { btn: true })}` };
+        const used = packUsed(s), max = PACK_PLACES();
+        if (!vendors.length) return {
+            title: 'Shop', kind: `Shop · ${place.name}`, heading: ui.place(place.id), tone: 'item',
+            plate: ui.plate({ scene: 'shelf', tone: 'town', ph: 190, phc: 120, key: 'shelf', title: 'No shop here', caption: 'Nobody sells anything in this place.' }),
+            main: html`${G.failureBox(route)}${ui.story('No one keeps a counter here.', { sm: true })}${ui.line('map', 'Choose a way.', [], { hash: '#/travel', ic: 'var(--c-place)', ico: '40px', sub: 'the map and the ways out' })}`,
+        };
         const def = (vendors.find((v) => vendorKind(v) === 'general') || vendors[0]).slug;
-        fixTab('vendor', [def].concat(vendors.map((v) => v.slug)));
+        const vendorOrder = [vendors.find((v) => v.slug === def)].concat(vendors.filter((v) => v.slug !== def));
+        fixTab('vendor', vendorOrder.map((v) => v.slug));
         const cur = vendors.find((v) => v.slug === ui.state['tab:vendor']) || vendors.find((v) => v.slug === def);
-        const used = packUsed(s), max = PACK_PLACES(), isSmith = cur.slug === X().smith.vendor, failure = G.failureBox(route);
+        const isSmith = cur.slug === X().smith.vendor;
+        const held = new Map();
+        [...s.pantry, ...s.pack].forEach((e) => held.set(e.item, (held.get(e.item) || 0) + e.qty));
         const pieces = [];
         SLOTS.forEach(([k]) => { if (s.equipment[k]) pieces.push({ target: k, name: s.equipment[k], label: k === 'weapon' ? weaponLabel(s) : s.equipment[k], v: wearOf(s, k) }); });
         s.pack.forEach((e, i) => { if (isGear(e.item)) pieces.push({ target: 'pack:' + i, name: e.item, label: e.item, v: e.wear ?? maxOf(e.item) }); });
         const quote = isSmith ? nextQuote(s) : null;
-        const held = new Map();
-        [...s.pantry, ...s.pack].forEach((e) => held.set(e.item, (held.get(e.item) || 0) + e.qty));
-        const find = (ui.state.shopFind || '').trim().toLowerCase();
-        const cats = GROUPS.map(([k]) => [k, cur.sells.filter(([n]) => kindOf(n) === k)]).filter(([, l]) => l.length);
-        const ware = ([n, price]) => [art(n), ui.item(n, { noIcon: true }), html`<span class="detail">${statLine(n)}</span>`, held.get(n) ? html`<span class="detail">hold ${held.get(n)}</span>` : '', ui.col(price), tbtn('buy', { vendor: cur.slug, item: n, qty: 1 }, 'Buy', { off: s.col < price })];
-        const tabList = cats.map(([k, l]) => ({ id: k, label: CAT_LABEL[k], count: l.length })).concat([{ id: 'mend', label: quote ? 'Mend · temper' : 'Mend', count: pieces.length + (quote ? 1 : 0) }], cur.buys.length ? [{ id: 'sell', label: 'Sell' }] : []);
-        fixTab('shopcat', tabList.map((t) => t.id));
+        // The sorts of ware: weapons, armor and books stand alone; a sort of fewer than three wares joins the remedies and tools (or 'Other wares' where a counter has none).
+        const byKind = new Map();
+        cur.sells.forEach((w) => { const k = kindOf(w[0]); byKind.set(k, (byKind.get(k) || []).concat([w])); });
+        const small = (k) => byKind.get(k).length < 3 && k !== 'weapon' && k !== 'armor' && k !== 'book';
+        const home_ = byKind.has('consumable') ? 'consumable' : 'unclassified';
+        const sorted = new Map();
+        GROUPS.forEach(([k]) => { if (!byKind.has(k)) return; const to = small(k) && k !== home_ ? home_ : k; sorted.set(to, (sorted.get(to) || []).concat(byKind.get(k))); });
+        const cats = [...sorted.entries()];
+        // What a counter does to a piece and what it buys are pages of their own, reached from the lines on the left; the tabs are the sorts of ware.
+        const tabList = cats.map(([k, l]) => ({ id: k, label: CAT_LABEL[k], count: l.length }));
+        const SIDE = ['mend', 'sell'];
+        if (!tabList.some((t) => t.id === ui.state['tab:shopcat']) && !SIDE.includes(ui.state['tab:shopcat'])) ui.state['tab:shopcat'] = tabList[0].id;
+        if (ui.state['tab:shopcat'] === 'sell' && !cur.buys.length) ui.state['tab:shopcat'] = tabList[0].id;
         const tab = ui.tab('shopcat', tabList[0].id);
-        const tabs = ui.tabs(tabList, 'shopcat');
-        const WH = ['', 'Ware', 'Stat', '', 'Price', ''];
+        const title = vendorLabel(s, cur);
+
+        // The tile of a ware on the page; the row of it in the window of everything.
+        const buyBtn = (n, price, cls) => html`<button type="button" class="pill col buy${s.col < price ? ' off' : ''}${cls ? ' ' + cls : ''}" data-key="buy-${cur.slug}-${n}" data-act="buy" data-args='${JSON.stringify({ vendor: cur.slug, item: n, qty: 1 })}' data-tip="Buy ${n}\n${price} col; you have ${s.col}">${price} col</button>`;
+        const noteOf = (n) => [wareNote(n), X().remedies[n] && held.get(n) ? `holds ${held.get(n)}` : ''].filter(Boolean).join(' · ');
+        const tile = ([n, price]) => html`<div class="ware" data-rarity="${rarityOf(n)}" data-key="ware-${n}"><span class="pic" data-ref="item:${n}" tabindex="0">${itemArt(n)}</span><span class="wn">${ui.item(n, { noIcon: true })}</span><span class="ws">${noteOf(n)}</span>${buyBtn(n, price)}</div>`;
+        const everyWare = cats.flatMap(([k, list]) => list.map(([n, price]) => ({ n, price, k })));
+        everyWare.forEach((w, i) => { w.first = i === 0 || everyWare[i - 1].k !== w.k; w.count = everyWare.filter((x) => x.k === w.k).length; });
+        const wareRow = (w) => html`${w.first ? html`<div class="lh"><span class="sc">${CAT_LABEL[w.k]} · ${w.count}</span></div>` : ''}<div class="wrow" data-rarity="${rarityOf(w.n)}" style="--ic:${rarityVar(w.n)}"><span class="ico" data-ref="item:${w.n}">${itemArt(w.n)}</span><span class="tx"><span class="ln">${ui.item(w.n, { noIcon: true })}</span><span class="sub">${noteOf(w.n)}</span></span>${buyBtn(w.n, w.price)}</div>`;
+        const allRef = registerAll(`shop-all-${cur.slug}`, everyWare, { render: wareRow, title: `All wares at ${lcFirst(title)}`, colW: 280 });
+
         let body;
-        if (find) {
-            const hits = cur.sells.filter(([n]) => n.toLowerCase().includes(find));
-            body = hits.length ? ui.pagedTable(WH, hits.map(ware), { key: 'shop-find', noun: 'matches', align: 'lllrrr', cls: 'goods' }) : html`<p class="unheard">Nothing here matches.</p>`;
-        } else if (tab === 'mend') {
-            const work = pieces.map((p) => [art(p.name), ui.item(p.name, { noIcon: true, label: p.label }), durCell(p.v, maxOf(p.name)), p.v >= maxOf(p.name) ? '' : `to ${Math.max(p.v, mendTo(p.name))}`, ui.col(cur.repair), tbtn('repair', { vendor: cur.slug, target: p.target }, 'Mend', { off: p.v >= mendTo(p.name), tip: p.v >= mendTo(p.name) ? `A shop mends to ${mendTo(p.name)} of ${maxOf(p.name)}` : '' })]);
-            if (quote) work.push([art(s.equipment.weapon), ui.item(s.equipment.weapon, { noIcon: true, label: weaponLabel(s) }), html`<span class="detail">${quote.units} ${quote.stock} (you hold ${stockUnits(s, quote.stock)}) · "${quote.odds}"</span>`, `to +${plusOf(s) + 1}`, ui.col(quote.col), tbtn('upgrade', { vendor: cur.slug }, 'Temper', { off: stockUnits(s, quote.stock) < quote.units })]);
-            body = ui.pagedTable(['', 'Piece', 'Now', 'Quote', 'Cost', ''], work, { key: 'shop-mend', noun: 'pieces', align: 'lllrrr', cls: 'goods' });
+        if (tab === 'mend') {
+            const lines = pieces.map((p) => {
+                const to = Math.max(p.v, mendTo(p.name)), full = p.v >= mendTo(p.name);
+                return ui.line(itemArt(p.name), `Mend ${p.label}`, [{ text: `${cur.repair} col`, tone: 'col' }], { act: 'repair', args: { vendor: cur.slug, target: p.target }, ic: rarityVar(p.name), ico: '36px', key: `mend-${p.target}`, off: full, sub: full ? `${p.v} / ${maxOf(p.name)}, past what a shop mends (${mendTo(p.name)})` : `${p.v} / ${maxOf(p.name)}, to ${to}` });
+            });
+            if (quote) lines.push(ui.line(itemArt(s.equipment.weapon), `Temper ${weaponLabel(s)} to +${plusOf(s) + 1}`, [{ text: `${quote.col} col`, tone: 'col' }, `${quote.units} ${quote.stock}`], { act: 'upgrade', args: { vendor: cur.slug }, ic: rarityVar(s.equipment.weapon), ico: '36px', key: 'temper', off: stockUnits(s, quote.stock) < quote.units, sub: `you hold ${stockUnits(s, quote.stock)} ${quote.stock} · odds “${quote.odds}”` }));
+            body = ui.pager(lines, { key: `shop-mend-${cur.slug}`, noun: 'pieces', title: 'Everything a counter can mend', render: (l) => l });
         } else if (tab === 'sell') {
-            body = ui.pagedTable(['', 'It buys', 'You hold', 'Price', ''], cur.buys.map(([n, price]) => [art(n), ui.item(n, { noIcon: true }), html`<span class="detail">${heldQty(s, n) ? `${heldQty(s, n)} spare` : 'no spare'}</span>`, ui.col(price), tbtn('sell', { vendor: cur.slug, item: n, qty: 1 }, 'Sell', { off: !heldQty(s, n) })]), { key: 'shop-sell', noun: 'goods bought', align: 'lllrr', cls: 'goods' });
+            const lines = cur.buys.map(([n, price]) => ui.line(itemArt(n), `Sell ${n}`, [{ text: `${price} col`, tone: 'col' }], { act: 'sell', args: { vendor: cur.slug, item: n, qty: 1 }, ic: rarityVar(n), ico: '36px', key: `sell-${n}`, off: !heldQty(s, n), sub: heldQty(s, n) ? `${heldQty(s, n)} spare` : 'no spare' }));
+            body = ui.pager(lines, { key: `shop-sell-${cur.slug}`, noun: 'goods bought', title: 'Everything this counter buys', render: (l) => l });
         } else {
             const list = (cats.find(([k]) => k === tab) || cats[0])[1];
-            body = ui.pagedTable(WH, list.map(ware), { key: `shop-${cur.slug}-${tab}`, all: `All ${list.length} wares`, title: 'All wares', align: 'lllrrr', cls: 'goods' });
+            body = ui.pager(list, { key: `shop-${cur.slug}-${tab}`, bodyCls: 'wares', all: `All ${cur.sells.length} wares`, open: allRef, title: `All wares at ${lcFirst(title)}`, render: tile });
         }
+
+        const others = vendorOrder.filter((v) => v.slug !== cur.slug);
+        const blade = s.equipment.weapon;
+        const free = max - used;
         return {
             title: 'Shop',
-            main: html`${head(s, `Shop · ${place.name}`, vendorLabel(s, cur), [['Purse', `${fmt.n(s.col)} col`, 'col'], ['Wares', String(cur.sells.length)], ['Mends for', `${cur.repair} col`, 'col'], ['Pack', `${used} / ${max}`, used > max ? 'bad' : '']], failure)}
-                <div class="shopbar">${ui.tabs(vendors.map((v) => ({ id: v.slug, label: vendorLabel(s, v), count: v.sells.length })), 'vendor')}<input class="find" type="search" data-key="shop-find" data-selffind placeholder="Find a ware" value="${find}" aria-label="Find a ware"></div>
-                ${tabs}<div class="tabbody fill">${body}</div>`,
+            kind: `Shop · ${place.name}`,
+            heading: title,
+            tone: 'item',
+            plate: ui.plate({ scene: 'shelf', tone: 'town', ph: 190, phc: 120, key: 'shelf', title, caption: `${cur.sells.length} wares on the shelves.` }),
+            left: html`<section class="sect" data-key="purse"><div class="purse2"><span class="sc">Your purse</span><b class="col">${fmt.n(s.col)} <i>col</i></b></div><span class="fine">${free >= 0 ? `and ${countWord(free)} free ${free === 1 ? 'place' : 'places'} in your pack` : `and your pack is ${-free} over its ${max} places`}</span></section>
+                <section class="sect" data-key="elsewhere"><div class="lh"><span class="sc">Elsewhere here</span></div>
+                    ${blade ? ui.line(itemArt(blade), `Mend your ${X().gear[blade] && X().gear[blade].family !== 'sword' ? X().gear[blade].family : 'blade'}`, [{ text: `${cur.repair} col`, tone: 'col' }], { act: 'repair', args: { vendor: cur.slug, target: 'weapon' }, ic: rarityVar(blade), ico: '38px', key: 'mend-blade', sub: `${weaponLabel(s)}, ${s.weaponWear} / ${maxOf(blade)}` }) : ''}
+                    ${pieces.length > 1 || quote ? ui.line('make', quote ? 'Mend and temper' : 'Mend a piece', [`${pieces.length + (quote ? 1 : 0)} ${pieces.length + (quote ? 1 : 0) === 1 ? 'piece' : 'pieces'}`], { set: { 'tab:shopcat': 'mend' }, cur: tab === 'mend', ic: 'var(--fatigue)', ico: '38px', key: 'to-mend', sub: 'every piece you wear or carry' }) : ''}
+                    ${cur.buys.length ? ui.line('coin', 'Sell to this counter', [`${cur.buys.length} ${cur.buys.length === 1 ? 'good' : 'goods'}`], { set: { 'tab:shopcat': 'sell' }, cur: tab === 'sell', ic: 'var(--col)', ico: '38px', key: 'to-sell', sub: 'what it will buy from you' }) : ''}
+                    ${others.map((v) => ui.line(vendorKind(v) === 'tavern' ? 'relax' : 'shop', vendorLabel(s, v), [`${v.sells.length} wares`], { set: { 'tab:vendor': v.slug }, ic: vendorKind(v) === 'tavern' ? 'var(--c-player)' : 'var(--c-place)', ico: '38px', key: `vendor-${v.slug}`, sub: 'another counter' }))}</section>
+                ${ui.diary(s)}`,
+            main: html`${G.failureBox(route)}${folioTabs(vendorOrder.map((v) => ({ id: v.slug, label: vendorLabel(s, v), count: v.sells.length })), 'vendor', { cls: 'vendors' })}${folioTabs(tabList, 'shopcat', { cls: 'cats2' })}${body}`,
         };
     };
 
-    // ---- 23 · Policy -------------------------------------------------------------------------------------------------------------------
+    // ---- Policy (no mock: the same system) ----------------------------------------------------------------------------------------------
+    // Seven standing choices, each a line with its picture, what it says now and its answers beside it (all visible); the health the thresholds read is a bar in the
+    // left leaf with the two marks on it, and the foot says what they come to.
     function nearestInn(s) {
         if (D().places[s.loc].inn) return { id: s.loc, minutes: 0 };
         const seen = new Map([[s.loc, 0]]), queue = [s.loc];
@@ -642,69 +769,108 @@
         }
         return null;
     }
+    const choiceHtml = (act, field, value, opts) => html`<span class="choice">${opts.map(([v, label, tip]) => html`<button type="button" class="pc${v === value ? ' on' : ''}" data-key="pc-${field}-${v}" data-act="${act}" data-args='${JSON.stringify({ [field]: v })}'${tip ? raw(` data-tip="${ui.esc(tip)}"`) : ''}>${label}</button>`)}</span>`;
     G.views.policy = (s, route) => {
-        const p = s.policy, hpMax = s.hpMax, failure = G.failureBox(route);
+        const p = s.policy, hpMax = s.hpMax;
         const drinkAt = Math.round((p.potion_below * hpMax) / 1000), leaveAt = Math.round((p.retreat_below * hpMax) / 1000);
         const inn = nearestInn(s), innPlace = inn && D().places[inn.id], bed = innPlace && (innPlace.beds.find((b) => b.bed === p.lodging) || innPlace.beds[0]);
-        const pct = (field, list) => choice('set-policy', field, p[field], list.map((v) => [v, `${v / 10}%`, `${Math.round((v * hpMax) / 1000)} of ${hpMax} health`]));
-        const row = (label, tip, value, control) => [html`<span data-tip="${label}\n${tip}" tabindex="0"><b>${label}</b></span>`, html`<span class="detail">${value}</span>`, control];
-        const talks = html`<span class="choice">${[1, 2, 3, 4].map((v) => html`<button type="button" class="${v === p.tavern_talk ? 'on' : ''}" data-act="set-policy" data-args='${JSON.stringify({ tavern_talk: v })}'>${v}</button>`)}</span>`;
+        const pct = (field, list) => choiceHtml('set-policy', field, p[field], list.map((v) => [v, `${v / 10}%`, `${Math.round((v * hpMax) / 1000)} of ${hpMax} health`]));
+        const row = (glyph, ic, label, tip, value, control) => ui.line(glyph, label, [control], { ic, ico: '36px', key: `pol-${label}`, sub: value, tip: `${label}\n${tip}` });
+        const beds = ['rough', 'bunk', 'room'].map((b) => { const bb = (D().places[s.loc].beds || []).find((x) => x.bed === b); return [b, `${fmt.cap(b)}${bb ? ' ' + bb.col : ''}`]; });
         const rows = [
-            row('Fights', 'Habit: a fight never waits, your reflexes fight it.\nBy hand: it stops and asks you for each move; if the clock runs out your habit takes the move.', p.fights === 'habit' ? 'by habit' : 'by hand', choice('set-policy', 'fights', p.fights, [['habit', 'Habit'], ['by-hand', 'By hand']])),
-            row('Drink below', `Under ${p.potion_below / 10}% of health. In a fight your habit drinks when the clock runs out; after a hunt left to habit it drinks one if you end below.`, `${p.potion_below / 10}% · ${drinkAt} of ${hpMax}`, pct('potion_below', [0, 200, 300, 400, 500, 600])),
-            row('Leave below', 'Read whenever your habit takes a fight move.', `${p.retreat_below / 10}% · ${leaveAt} of ${hpMax}`, pct('retreat_below', [0, 200, 300, 400, 500])),
-            row('Encounters', 'When your side notices a foe first.\nNot read by the core slice: the captured hunts have no such moment.', fmt.words(p.encounters), choice('set-policy', 'encounters', p.encounters, [['avoid-stronger', 'Avoid stronger'], ['take-weaker', 'Take weaker'], ['always-fight', 'Always fight']])),
-            row('Lodging', 'Where you lie down away from home.\nResting, and the standing policy when the clock runs out, use this bed.', bed ? `${innPlace.name}${inn.minutes ? `, ${inn.minutes} min away` : ''}` : 'no inn known', choice('set-policy', 'lodging', p.lodging, ['rough', 'bunk', 'room'].map((b) => { const bb = (D().places[s.loc].beds || []).find((x) => x.bed === b); return [b, `${fmt.cap(b)}${bb ? ' ' + bb.col : ''}`]; }))),
-            row('Tavern talk', 'Conversations wanted a session, one to four.\nThe Tavern picks your session by this and by sharing.', `${p.tavern_talk} a session`, talks),
-            row('Sharing', 'Open: eligible facts are shared.\nGuarded: secrets of 300 or more are withheld even from friends.\nSecretive: only reputation. Lies take an explicit tell.', p.share, choice('set-policy', 'share', p.share, [['open', 'Open'], ['guarded', 'Guarded'], ['secretive', 'Secretive']])),
+            row('strike', 'var(--c-battle)', 'Fights', 'Habit: a fight never waits, your reflexes fight it.\nBy hand: it stops and asks you for each move; if the clock runs out your habit takes the move.', p.fights === 'habit' ? 'your habit fights, and never waits' : 'it stops and asks you for each move', choiceHtml('set-policy', 'fights', p.fights, [['habit', 'Habit'], ['by-hand', 'By hand']])),
+            row('heart', 'var(--hp-high)', 'Drink below', `Under ${p.potion_below / 10}% of health. In a fight your habit drinks when the clock runs out; after a hunt left to habit it drinks one if you end below.`, `${p.potion_below / 10}% · ${drinkAt} of ${hpMax} health`, pct('potion_below', [0, 200, 300, 400, 500, 600])),
+            row('leave', 'var(--accent)', 'Leave below', 'Read whenever your habit takes a fight move.', `${p.retreat_below / 10}% · ${leaveAt} of ${hpMax} health`, pct('retreat_below', [0, 200, 300, 400, 500])),
+            row('search', 'var(--c-creature)', 'Encounters', 'When your side notices a foe first.\nNot read by the core slice: the captured hunts have no such moment.', fmt.words(p.encounters), choiceHtml('set-policy', 'encounters', p.encounters, [['avoid-stronger', 'Avoid stronger'], ['take-weaker', 'Take weaker'], ['always-fight', 'Always fight']])),
+            row('bed', 'var(--c-place)', 'Lodging', 'Where you lie down away from home.\nResting, and the standing policy when the clock runs out, use this bed.', bed ? `${innPlace.name}${inn.minutes ? `, ${inn.minutes} min away` : ''}` : 'no inn known', choiceHtml('set-policy', 'lodging', p.lodging, beds)),
+            row('relax', 'var(--c-player)', 'Tavern talk', 'Conversations wanted a session, one to four.\nThe Tavern picks your session by this and by sharing.', `${p.tavern_talk} a session`, choiceHtml('set-policy', 'tavern_talk', p.tavern_talk, [1, 2, 3, 4].map((v) => [v, String(v)]))),
+            row('people', 'var(--nerve)', 'Sharing', 'Open: eligible facts are shared.\nGuarded: secrets of 300 or more are withheld even from friends.\nSecretive: only reputation. Lies take an explicit tell.', p.share, choiceHtml('set-policy', 'share', p.share, [['open', 'Open'], ['guarded', 'Guarded'], ['secretive', 'Secretive']])),
         ];
+        const drinkHigher = p.potion_below >= p.retreat_below;
+        const marks = html`<div class="polbar" data-key="polbar"><span class="meter hp" style="--share:100" data-tip="Your health, drawn whole\n${hpMax}"></span><i style="--at:${p.potion_below / 10}"></i><b class="${drinkHigher ? 'hi' : 'lo'}" style="--at:${p.potion_below / 10}">drink ${drinkAt}</b><i style="--at:${p.retreat_below / 10}"></i><b class="leave ${drinkHigher ? 'lo' : 'hi'}" style="--at:${p.retreat_below / 10}">leave ${leaveAt}</b></div>`;
         return {
             title: 'Policy',
-            main: html`${head(s, 'Standing policy · acts for you when no answer comes', html`Policy ${ui.hint('When no answer comes\nThese reflexes act for you inside a fight, a hunt or a night. The same for every person; each change is an instant act.')}`, [['Fights', p.fights === 'habit' ? 'Habit' : 'By hand'], ['Drinks below', `${drinkAt} / ${hpMax}`], ['Leaves below', `${leaveAt} / ${hpMax}`], ['Lodging', bed ? `${fmt.cap(bed.bed)}${bed.col ? ` · ${bed.col} col` : ''}` : fmt.cap(p.lodging)]], failure)}
-                <div class="hpbar"><span class="meter hp" style="--share:100" data-tip="Your health, drawn whole\n${hpMax}"></span><i style="--at:${p.potion_below / 10}"></i><b style="--at:${p.potion_below / 10}">drink ${drinkAt}</b><i style="--at:${p.retreat_below / 10}"></i><b class="low" style="--at:${p.retreat_below / 10}">leave ${leaveAt}</b></div>
-                ${ui.pagedTable(null, rows, { key: 'policy', noun: 'policy rows', cls: 'controls fill' })}`,
+            kind: 'Standing policy · acts for you when no answer comes',
+            heading: html`Policy ${ui.hint('When no answer comes\nThese reflexes act for you inside a fight, a hunt or a night. The same for every person; each change is an instant act.')}`,
+            tone: 'player',
+            plate: ui.plate({ scene: 'person', tone: 'field', ph: 190, phc: 120, key: 'habit', title: 'Your habit', caption: 'What acts for you when you do not answer.' }),
+            left: html`<section class="sect" data-key="reads"><div class="lh"><span class="sc">What the thresholds read</span><span class="fine">${hpMax} health</span></div>${marks}</section>${ui.diary(s)}`,
+            main: html`${G.failureBox(route)}${ui.story(p.fights === 'habit' ? 'Your habit fights for you, and drinks and leaves by the marks you set.' : 'You fight by hand; your habit only takes a move when the clock runs out.', { sm: true, key: 'story' })}
+                <div class="polrows" data-key="polrows">${rows}</div>`,
+            footR: ui.gauges([
+                { label: 'Drink', value: drinkAt, max: hpMax, kind: 'hp', text: `${drinkAt}`, unit: `/ ${hpMax}`, tip: `Your habit drinks under ${p.potion_below / 10}% of health` },
+                { label: 'Leave', value: leaveAt, max: hpMax, kind: 'stress', text: `${leaveAt}`, unit: `/ ${hpMax}`, tip: `Your habit leaves a fight under ${p.retreat_below / 10}% of health` },
+                { label: 'Tavern talk', purse: p.tavern_talk, unit: 'a session' },
+            ], { title: 'Your habit acts below' }),
         };
     };
 
-    // ---- 24 · Make ---------------------------------------------------------------------------------------------------------------------
+    // ---- Make (no mock) -----------------------------------------------------------------------------------------------------------------
+    // The stations of the place as tabs; at a kitchen or a campfire the dishes are illustrated lines (what it takes, what it costs, a visible Make), the pantry is
+    // the left leaf's list with a visible Eat or Drink on each. Skilled work needs a slotted craft and a recipe from a book, which the person does not hold.
     G.views.make = (s, route) => {
-        const place = D().places[s.loc], stations = place.stations, failure = G.failureBox(route);
-        if (!stations.length) return { title: 'Make', main: html`${head(s, 'Make', ui.place(place.id), [['Purse', `${fmt.n(s.col)} col`, 'col']], failure)}<p class="unheard">No station here.</p>` };
-        const plainStations = new Set(['kitchen', 'campfire']);
-        const ids = stations.map((x) => x.name).concat(['pantry']);
-        const def = stations.some((x) => x.name === 'kitchen') ? 'kitchen' : stations[0].name;
-        if (!ids.includes(ui.state['tab:make'])) ui.state['tab:make'] = def;
-        const tab = ui.tab('make', def);
-        const cur = stations.find((x) => x.name === tab) || stations.find((x) => x.name === def);
-        const plain = plainStations.has(cur.name), rows = plain ? X().fare.filter((r) => r.station === cur.name) : [];
-        const priceOf = (r) => { let t = 0; for (const [n, q] of r.ingredients) { const c = buyable(s, n); if (c === null) return null; t += c * q; } return t + cur.fee; };
+        const place = D().places[s.loc], stations = place.stations;
         const food = s.pantry.filter((e) => kindOf(e.item) === 'food' || kindOf(e.item) === 'drink');
         const hunger = s.conditions.find((x) => ['well-fed', 'peckish', 'hungry'].includes(x.key) && x.until > s.t);
-        const tabs = ui.tabs(stations.map((x) => ({ id: x.name, label: fmt.cap(x.name.replace(/-/g, ' ')), count: x.fee ? `${x.fee} col` : 'free' })).concat([{ id: 'pantry', label: 'Pantry', count: food.length }]), 'make');
-        let body;
-        if (tab === 'pantry') body = food.length ? ui.pagedTable(null, food.map((e) => [art(e.item), ui.item(e.item, { noIcon: true }), `×${e.qty}`, html`<span class="detail">grade ${roman(e.grade)}</span>`, tbtn('consume', { item: e.item }, kindOf(e.item) === 'drink' ? 'Drink' : 'Eat')]), { key: 'make-pantry', noun: 'pantry things', align: 'llrlr', cls: 'goods' }) : html`<p class="unheard">The pantry holds nothing to eat.</p>`;
-        else if (plain) body = ui.pagedTable(['', 'Dish', 'Time', 'Servings', 'Cost', 'Materials', ''], rows.map((r) => {
+        const foodRow = (e) => ui.line(itemArt(e.item), html`${e.item} ×${e.qty}`, [], { act: 'consume', args: { item: e.item }, ic: rarityVar(e.item), ico: '34px', key: `eat-${e.item}`, sub: `grade ${roman(e.grade)} · ${kindOf(e.item) === 'drink' ? 'drink one' : 'eat one'}` });
+        const pantry = html`<section class="sect fill pantrybox" data-key="pantry"><div class="lh"><span class="sc">The pantry</span><span class="fine">${food.reduce((n, e) => n + e.qty, 0)} servings</span></div>${food.length ? ui.pager(food, { key: 'make-pantry', noun: 'pantry things', title: 'Everything in the pantry to eat', render: foodRow }) : html`<p class="unheard">The pantry holds nothing to eat.</p>`}</section>`;
+        if (!stations.length) return {
+            title: 'Make', kind: `Make · ${place.name}`, heading: ui.place(place.id), tone: 'item',
+            plate: ui.plate({ scene: 'room', tone: 'town', ph: 190, phc: 120, key: 'kitchen', title: 'No station here', caption: 'Nothing is set up to make anything.' }),
+            left: html`${pantry}${ui.diary(s)}`,
+            main: html`${G.failureBox(route)}${ui.story('There is no station in this place.', { sm: true })}${ui.line('map', 'Choose a way.', [], { hash: '#/travel', ic: 'var(--c-place)', ico: '40px', sub: 'the map and the ways out' })}`,
+        };
+        const plainStations = new Set(['kitchen', 'campfire']);
+        const def = stations.some((x) => x.name === 'kitchen') ? 'kitchen' : stations[0].name;
+        if (!stations.some((x) => x.name === ui.state['tab:make'])) ui.state['tab:make'] = def;
+        const cur = stations.find((x) => x.name === ui.state['tab:make']);
+        const plain = plainStations.has(cur.name), rows = plain ? X().fare.filter((r) => r.station === cur.name) : [];
+        const stationName = fmt.cap(cur.name.replace(/-/g, ' '));
+        const priceOf = (r) => { let t = 0; for (const [n, q] of r.ingredients) { const c = buyable(s, n); if (c === null) return null; t += c * q; } return t + cur.fee; };
+        const tabs = folioTabs(stations.map((x) => ({ id: x.name, label: fmt.cap(x.name.replace(/-/g, ' ')) })), 'make', { cls: 'cats2' });
+        const mats = (r) => html`${r.ingredients.map(([n, q], i) => html`${i ? ', ' : ''}<span class="${pantryQty(s, n) < q ? 'lack' : ''}">${D().items[n] ? ui.item(n, { noIcon: true }) : n}${q > 1 ? ` ×${q}` : ''}</span>`)}`;
+        const dish = (r) => {
             const lack = r.ingredients.some(([n, q]) => pantryQty(s, n) < q), cost = priceOf(r);
-            return [art(r.makes), ui.item(r.makes, { noIcon: true }), r.minutes >= 60 ? `${r.minutes / 60} h` : `${r.minutes} min`, String(r.servings), cost === null ? html`<span class="detail">not sold here</span>` : ui.col(cost),
-                html`<span class="mats">${r.ingredients.map(([n, q]) => D().items[n] ? ui.itemTile(n, { size: 'sm', qty: q > 1 ? q : undefined, off: pantryQty(s, n) < q }) : html`<span class="itile sm blank" data-tip="${n}\nNot sold here" tabindex="0">?</span>`)}</span>`, tbtn('make', { recipe: r.slug }, 'Make', { off: lack })];
-        }), { key: `make-${cur.name}`, all: 'All recipes', title: 'All recipes', align: 'llrrrll', cls: 'goods' });
-        else body = html`<p class="unheard">${ui.hint('The ' + cur.name.replace(/-/g, ' ') + '\nSkilled work needs its craft slotted and a recipe from a book. Only combat is slotted and you hold no book.')} Not for you yet.</p>`;
+            return ui.line(itemArt(r.makes), r.makes, [{ text: r.minutes >= 60 ? `${r.minutes / 60} h` : `${r.minutes} min`, tone: 'fat' }, `${r.servings} servings`, cost === null ? 'not sold here' : { text: `${cost} col`, tone: 'col' }],
+                { act: 'make', args: { recipe: r.slug }, ic: rarityVar(r.makes), ico: '38px', key: `dish-${r.slug}`, off: lack, sub: html`needs ${mats(r)}` });
+        };
+        const body = plain
+            ? (rows.length ? ui.pager(rows, { key: `make-${cur.name}`, all: 'All recipes', title: `All recipes at the ${cur.name.replace(/-/g, ' ')}`, render: dish }) : html`<p class="unheard">Nothing plain is cooked at the ${cur.name.replace(/-/g, ' ')}.</p>`)
+            : html`<p class="unheard">${ui.hint(`The ${cur.name.replace(/-/g, ' ')}\nSkilled work needs its craft slotted and a recipe from a book. Only combat is slotted and you hold no book.`)} Not for you yet: skilled work needs a craft slotted and a recipe from a book.</p>`;
         return {
             title: 'Make',
-            main: html`${head(s, `Make · ${place.name}`, fmt.cap(cur.name.replace(/-/g, ' ')), [['Purse', `${fmt.n(s.col)} col`, 'col'], ['Fee', cur.fee ? `${cur.fee} col` : 'free', 'col'], ['Pantry', `${food.reduce((n, e) => n + e.qty, 0)} servings`], ['Hunger', hunger ? `${D().conditions[hunger.key].title}${hunger.grade ? ' ' + roman(hunger.grade) : ''}` : 'not recorded']], failure)}
-                ${tabs}<div class="tabbody fill">${body}</div>`,
+            kind: `Make · ${place.name}`,
+            heading: stationName,
+            tone: 'item',
+            plate: ui.plate({ scene: 'room', tone: 'town', ph: 190, phc: 120, key: 'kitchen', title: `The ${cur.name.replace(/-/g, ' ')}`, caption: cur.fee ? `${cur.fee} col an hour.` : 'It costs nothing to use.' }),
+            left: html`${pantry}${ui.diary(s)}`,
+            main: html`${G.failureBox(route)}${factsStrip([['Fee', cur.fee ? cur.fee : 'free', { unit: cur.fee ? 'col' : '', col: true }], ['Hunger', hunger ? `${D().conditions[hunger.key].title}${hunger.grade ? ' ' + roman(hunger.grade) : ''}` : 'not recorded', { wide: true }], ['Purse', fmt.n(s.col), { unit: 'col', col: true }]])}${tabs}${body}`,
         };
     };
 
-    // ---- 25 · Home ---------------------------------------------------------------------------------------------------------------------
+    // ---- Home (no mock) -----------------------------------------------------------------------------------------------------------------
     G.views.home = (s, route) => {
-        const home = mine(s).home, failure = G.failureBox(route);
-        const bunk = (D().places[0].beds || []).find((b) => b.bed === 'bunk');
-        const rows = X().dwellings.map((d) => [html`${ui.ref('place', d.name, { id: d.id, know: 'dwelling' })}`, d.tenure === 'lease' ? 'Lease' : 'Room', fmt.cap(d.comfort), `${d.free} of ${d.beds}`, html`<span class="detail">${d.features.join(' · ')}</span>`, ui.col(d.col), home && home.id === d.id ? html`<span class="tag good">yours</span>` : tbtn('rent', { dwelling: d.id }, 'Rent', { off: s.col < d.col || !!home })]);
+        const home = mine(s).home, town = D().places[0];
+        const bunk = (town.beds || []).find((b) => b.bed === 'bunk');
+        const dwelling = (d) => ui.line('home', ui.ref('place', d.name, { id: d.id, know: 'dwelling' }),
+            [{ text: `${d.col} col a week`, tone: 'col' }],
+            { act: home && home.id === d.id ? undefined : 'rent', args: { dwelling: d.id }, ic: home && home.id === d.id ? 'var(--good)' : 'var(--accent)', ico: '36px', key: `dw-${d.id}`, cur: !!home && home.id === d.id, off: !home || home.id !== d.id ? s.col < d.col || !!home : false,
+                sub: `${home && home.id === d.id ? 'yours · ' : ''}${d.tenure === 'lease' ? 'a lease' : 'a room'} · ${d.comfort} · ${d.free} of ${d.beds} beds free${d.features.length ? ' · ' + d.features.join(' · ') : ''}` });
+        const storeRow = (e, i) => ui.line(itemArt(e.item), html`${e.item}${e.qty > 1 ? ` ×${e.qty}` : ''}`, [], { act: 'take', args: { item: e.item, at: i }, ic: rarityVar(e.item), ico: '34px', key: `store-${i}`, sub: s.loc === 0 ? 'Take it out of the store' : `kept in ${town.name}` });
+        const store = home ? html`<section class="sect fill storebox" data-key="store"><div class="lh"><span class="sc">The store</span><span class="fine">${placeCount(home.store)} of ${storePlaces(home)} places</span></div>${home.store.length ? ui.pager(home.store, { key: 'home-store', noun: 'stored things', title: `Stored at ${home.name}`, render: storeRow }) : html`<p class="unheard">Nothing is stored here.</p>`}</section>` : '';
+        const story = home ? (d0) => fmt.first(d0.text) : null;
+        const d0 = home ? X().dwellings.find((d) => d.id === home.id) : null;
         return {
             title: 'Home',
-            main: html`${head(s, `Home · ${D().places[0].name}`, html`${home ? ui.ref('place', home.name, { id: home.id, know: 'dwelling' }) : 'No home'} ${bunk ? ui.hint(`Without a home\nA bunk at the inn is ${bunk.col} col a night, ${bunk.col * 7} a week.`) : ''}${home ? ui.btn('move-out', {}, 'Move out') : ''}`, [['Rent', home ? `${home.weekly} col a week` : 'none', 'col'], ['Paid through', home ? `day ${home.paidThrough}` : 'none'], ['Store', home ? `${placeCount(home.store)} / ${storePlaces(home)}` : 'none'], ['Purse', `${fmt.n(s.col)} col`, 'col']], failure)}
-                <div class="tabbody fill">${ui.pagedTable(['Dwelling', 'Kind', 'Comfort', 'Beds free', 'Features', 'Weekly', ''], rows, { key: 'home', all: 'All dwellings', title: 'All dwellings', align: 'lllllrr', cls: 'goods' })}</div>`,
+            kind: `Home · ${town.name}`,
+            heading: home ? ui.ref('place', home.name, { id: home.id, know: 'dwelling' }) : 'No home',
+            tone: 'place',
+            plate: ui.plate({ scene: 'room', tone: 'town', ph: 190, phc: 120, key: 'home', title: home ? home.name : 'A place of your own', caption: home ? `Paid through day ${home.paidThrough}.` : 'Nothing is rented yet.' }),
+            left: html`${store}${ui.diary(s)}`,
+            main: html`${G.failureBox(route)}${ui.story(home && d0 ? story(d0) : `Without a home a bunk at the inn is ${bunk ? bunk.col : '?'} col a night, ${bunk ? bunk.col * 7 : '?'} a week.`, { sm: true, key: 'story' })}
+                ${factsStrip([['Rent', home ? home.weekly : 'none', { unit: home ? 'col a week' : '', col: !!home }], ['Paid through', home ? `day ${home.paidThrough}` : 'none'], ['Store', home ? placeCount(home.store) : 'none', { unit: home ? `/ ${storePlaces(home)}` : '' }], ['Purse', fmt.n(s.col), { wide: true, col: true, unit: 'col' }]])}
+                ${home ? ui.line('leave', 'Move out.', [], { act: 'move-out', args: {}, ic: 'var(--muted)', ico: '36px', key: 'move-out', sub: home.store.length ? 'Take what is stored out first' : 'give the place up; nothing is refunded' }) : ''}
+                <div class="sect fill dwellings" data-key="dwellings"><div class="lh"><span class="sc">Places to take</span><span class="fine">${town.name}</span></div>${ui.pager(X().dwellings, { key: 'home', all: 'All dwellings', title: 'All dwellings', render: dwelling })}</div>`,
         };
     };
 })();
