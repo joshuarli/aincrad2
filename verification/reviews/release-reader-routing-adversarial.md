@@ -126,8 +126,10 @@ afterPayloads_ok, inspect_accepted and inspect_uses_one_read remain conditional
 modeled retained-document/frame/manifest/roster/archive associations.
 load_ok_iff, inspected_is_not_approved and load_requires_exact_compatibility
 remain modeled inspection plus exact descriptor equality and its consequences.
-headerFault_battle_decode_precedes_links still establishes the earlier Battle
-refusal under its stated accepted-World premises, unaffected by later routes.
+At this checkpoint, headerFault_battle_decode_precedes_links still established
+the earlier Battle refusal under its accepted-World premises. The later World
+full-body route below replaces that premise; this historical checkpoint does
+not approve the current theorem contract or closure.
 
 There is no new registered Story or Narration reader theorem. Finite parser
 successes do not prove an accepted complete Snapshot exists, universal Rust
@@ -162,6 +164,9 @@ checkpoint, not for a newly qualified release. No cached cases, native builds,
 corpus, certificate, or kernel replay were rerun for this source-only follow-up.
 
 ## Battle full-body route follow-up
+
+This section records the Battle-only checkpoint before the World full-body
+route below; its then-current accepted-World premise is superseded there.
 
 The current Release route checks `Pack.headerError .battle` before calling the
 approved format-17 `BattlePackReader.read` with `Decode.releaseLimits` and an
@@ -245,8 +250,10 @@ partial Battle.read = none is replaced by full BattlePackReader.read with
 releaseLimits and an empty state returning error decode. The other premises
 and conclusion remain unchanged. A truncated complete default fixture satisfies
 the new decode premise and gives pack-decode-battle at headerFault. The accepted
-World premises still permit opaque reading. This theorem does not state the
-limit/trailing cases universally or establish native World validity.
+At this checkpoint, the accepted World premises still permitted opaque
+reading. The theorem did not state limit/trailing cases universally or
+establish native World validity. The current theorem's World premise is
+replaced by the full-body route described below.
 
 Exactly eight Release fingerprints move, with all 14 Decode and the other
 16 Release fingerprints unchanged. Every changed elaborated statement and
@@ -267,7 +274,7 @@ axioms. These are the independently approved exact replacements:
 
 The six after-payload/inspection/load statements keep their previously stated
 conditional retained-byte and descriptor scopes. The battle-order statement
-gets the explicit new bounded premise above. The crossFault theorem still
+got the explicit bounded premise above at this checkpoint. The crossFault theorem still
 requires the selected Battle view and crossFault = none to conclude its bridge
 predicate is clear; it acquires no full-reader or universal runtime claim.
 
@@ -307,3 +314,49 @@ BattlePackReader source files are unchanged from `d04ba073`, so the exact
 eight approvals above remain unchanged. No native cases, standalone suite,
 kernel replay, 38-row audit or wider gate was repeated for this guard-only
 follow-up; no reader, routing or registry was edited by this reviewer.
+
+## World full-body route follow-up
+
+This is an owner change awaiting independent review. `Release.worldPackFault`
+now calls the frozen World85 reader before the selected layout graph checks.
+It preserves native magic-before-frame-format order, maps complete-body decode,
+limit and exact-end refusals, and checks embedded `meta.format` only after EOF;
+the graph projection runs only after wire decoding succeeds. `headerFault` uses
+the helper at the World slot with a fresh local `Decode.releaseLimits` budget.
+That is not native shared six-pack accounting or full runtime validation.
+`crossFault` and its selected `Body.read` extraction are unchanged.
+
+The public theorem `headerFault_battle_decode_precedes_links` has a breaking
+World premise replacement. The prior version required `Pack.headerError .world
+(bytesOf .world) = none` and acceptance of the selected `Body.read` graph
+projection (opaque was allowed). It now requires exactly
+`worldPackFault (bytesOf .world) Decode.releaseLimits {} = none`; the Battle
+header and full-reader `.error .decode` premises and conclusion are unchanged.
+The earlier Battle-route candidate `ad5edebe4df796c2b91c2acac498ad76105e85766579c8772d6a7b2fe369c983`
+does not approve this changed premise. The current candidate is
+`afeb1664aad2dd5e922f6bc600c559a8dc014c403d4ddcb24a211cb3f97fa1e6`
+(1,268 constants in its closure; only the three allowed axioms).
+
+A scratch print of the 38 registered Release/Decode statements found seven
+changed fingerprints. The six downstream statements depend on `headerFault`;
+the selected `crossFault` closure remains unchanged. These are candidates only:
+
+| Registered theorem | Previous fingerprint | Current candidate |
+|---|---|---|
+| `inspect_accepted` | `3445e29fdeb381cd30fa242a1ce02b7d15951d5ed4bab6e6be490f74bfe9a88b` | `a762ef7bbc6e8a69c7ec06275734ce3f7c4ea4ca2fbac393c2f5d385fd037f00` |
+| `inspect_uses_one_read` | `332f74b9ef237c8f951f92eaeb285b61a18ffcf01713290978fddecb75393be1` | `6817b5120e5df6d333a94df1b3f81d26293d4dbe28237d24037248ac9bb99135` |
+| `load_ok_iff` | `e6b9ac391608be2e9ada7453ce97438340a610ec1f0ac78efb6d27a7c842a5f5` | `e7aa89b74434345bebd4ce5e3b9fafd79037f8481fc295fc74a6f6fc986feefb` |
+| `inspected_is_not_approved` | `2728aaa82497826bca5d2d4108d953370f89681041373a64c7a97afe0fe13da8` | `3cb99433437138f37a5c56d317865693ed54df10a65cba6ac2e6d469a1fb0399` |
+| `load_requires_exact_compatibility` | `6ae27295264c7ebcf36963a1ea9db654485cdce8133ab354801485be679bc4df` | `d4ee14a4732a8fea1423b65788e5bf18f517d7e44d8b122b5e9f4d2e1c085874` |
+| `afterPayloads_ok` | `3253b772e12f83b7eb3def5fa3aeb1a052da688051dfabc9d04560b185d3eb24` | `e9a7807e4660c3b2fa1b74d0c0eacca2e25f809b1b8e544e88bbd623795af79f` |
+| `headerFault_battle_decode_precedes_links` | `ad5edebe4df796c2b91c2acac498ad76105e85766579c8772d6a7b2fe369c983` | `afeb1664aad2dd5e922f6bc600c559a8dc014c403d4ddcb24a211cb3f97fa1e6` |
+
+The focused guards use exact retained World85 writer frames of 872 and 1,033
+bytes. Both succeed under local limits with final budgets 828 items/4 string
+bytes and 915/94, respectively; exact and one-below local budget guards,
+bad-magic/format order, EOF/trailing/embedded-format precedence, truncation,
+and World-before-Battle routing are covered. `Release.lean` and
+`ReleaseReaderTests.lean` build; the candidate print has no forbidden axioms.
+No registry was refreshed, and no native mutation, release, corpus, full
+kernel, PostgreSQL, or performance check was run. The changed premise and all
+seven closures require independent review before any registry update.
