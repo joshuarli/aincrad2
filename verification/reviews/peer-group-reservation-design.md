@@ -80,6 +80,7 @@ guard.retain_member(Child, label: &str)
 guard.retain_unwaitable_member(Child, label: &str)
 guard.retain_result_worker(JoinHandle<Result<(), String>>, label: &str)
 guard.retain_unit_worker(JoinHandle<()>, label: &str)
+guard.record_cleanup_failure(diagnostic: &str)
 ```
 
 The invocation owner is an outer, concrete child/pipe-worker owner, not a task
@@ -89,6 +90,9 @@ A42Error presentations cannot discard pending child or worker handles by formatt
 an error. The CLI must retain this owner through final presentation and shutdown;
 an explicit shutdown error prevents success and is appended without masking the
 primary error. Both capabilities borrow the owner; a guard cannot outlive it.
+Fully joined cleanup failures also enter the owner before string/Drop presentation,
+even when no pending handle remains. They fence effectful continuation and remain
+visible at shutdown; semantic/protocol failures alone do not use that adapter.
 Mutable shutdown statically requires all live reservation consumers to be released
 first. The exact live-group/shutdown/later-terminate sequence is rejected by the
 borrow checker. Shutdown also closes the invocation mechanically, and group cleanup

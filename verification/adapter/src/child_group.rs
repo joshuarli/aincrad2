@@ -306,6 +306,16 @@ impl<'invocation> ReapingGuard<'invocation> {
         retain_worker(&self.shared,label,Worker::Unit(worker));
     }
 
+    /// A fully observed cleanup error still fences later effectful phases. Keep
+    /// it for outer presentation even when no live handle remains to transfer.
+    pub(crate) fn record_cleanup_failure(&self,diagnostic:&str) {
+        let mut state=self.shared.lock().expect("child owner poisoned");
+        state.policy=Policy::Failed;
+        if !state.failures.iter().any(|failure|failure==diagnostic) {
+            state.failures.push(diagnostic.into());
+        }
+    }
+
     #[cfg(test)]
     pub(crate) fn test_guard(owner:&'invocation InvocationOwner) -> Self {
         let mut command=Command::new("/bin/sh");
@@ -676,5 +686,16 @@ fn main() {{
         assert!(String::from_utf8(output.stderr).unwrap().contains("E0502"));
         std::fs::remove_file(&input).unwrap();
         std::fs::remove_dir(&directory).unwrap();
+    }
+
+    #[test]
+    fn completed_cleanup_failure_survives_without_pending_handles() {
+        let mut invocation=owner();
+        let verified=guard(&invocation);
+        verified.record_cleanup_failure("observed joined-reader failure");
+        assert!(verified.ensure_active().is_err());
+        assert_eq!(invocation.pending_count(),0);
+        drop(verified);
+        assert!(invocation.shutdown().unwrap_err().contains("observed joined-reader failure"));
     }
 }
