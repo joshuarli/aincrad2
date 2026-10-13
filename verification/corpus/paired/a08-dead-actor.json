@@ -5,5 +5,5 @@
   "case": "w-a08-dead-actor-wait-case",
   "control": "w-a08-living-actor-wait-control",
   "contrast_field": "/params/players/2/alive",
-  "scope": "bounded scenario scope"
+  "scope": "This pair covers direct wait application for a dead versus living actor; it does not cover queued actions or released projectiles."
 }

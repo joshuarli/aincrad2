@@ -5,5 +5,5 @@
   "case": "w-a09-leader-leaves-case",
   "control": "w-a09-member-leaves-control",
   "contrast_field": "/steps/0/input/turn/actor",
-  "scope": "bounded scenario scope"
+  "scope": "This pair contrasts voluntary group-leader departure and succession with a member's departure; it does not cover leader death or held raids."
 }

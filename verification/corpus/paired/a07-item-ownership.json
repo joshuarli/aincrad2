@@ -5,5 +5,5 @@
   "case": "w-a07-owned-item-stow-case",
   "control": "w-a07-other-owner-stow-control",
   "contrast_field": "/steps/0/input/turn/acts/0/group-stow/items/0",
-  "scope": "bounded scenario scope"
+  "scope": "This pair contrasts successful group stow of the actor's item with refusal to stow another member's item; it does not cover equipping, trading, dropping, or interrupted transfer."
 }

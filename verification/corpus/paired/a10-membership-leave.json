@@ -5,5 +5,5 @@
   "case": "w-a10-repeat-leave-case",
   "control": "w-a10-distinct-member-leave-control",
   "contrast_field": "/steps/1/input/turn/actor",
-  "scope": "bounded scenario scope"
+  "scope": "This pair contrasts a repeated membership departure with a distinct member's departure; it does not exercise commitment expiry or a cutoff."
 }
