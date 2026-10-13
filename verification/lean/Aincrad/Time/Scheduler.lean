@@ -88,6 +88,7 @@ def Sched.iterate (s : Sched) (until_ : Nat) : Sched × Outcome :=
             else (s1, .went 1)
           | .dayStart => (s, .unsupported "day-start")
           | .conditionEnd .. => (s, .unsupported "condition-end")
+          | .other .. => (s, .unsupported "other-event")
 
 inductive Status where
   /-- The work budget ran out; the clock did not move. -/

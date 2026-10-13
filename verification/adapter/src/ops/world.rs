@@ -47,7 +47,7 @@ fn bound() -> &'static (Content, BattlePack) {
 
 /// A world of `players` people from the shipped pack, untouched by any act. Building one
 /// compiles the population, so each size is built once and cloned.
-fn fresh(players: usize) -> World {
+pub(crate) fn fresh(players: usize) -> World {
     static SIZES: [OnceLock<World>; 9] = [const { OnceLock::new() }; 9];
     SIZES[players]
         .get_or_init(|| {
@@ -63,39 +63,39 @@ fn fresh(players: usize) -> World {
 
 // ── JSON helpers ──────────────────────────────────────────────────────────────
 
-fn s(v: impl ToString) -> Json {
+pub(crate) fn s(v: impl ToString) -> Json {
     Json::Str(v.to_string())
 }
 
-fn n(v: impl ToString) -> Json {
+pub(crate) fn n(v: impl ToString) -> Json {
     Json::Num(v.to_string())
 }
 
 /// An object with its keys in ascending byte order, as every projection must be.
-fn obj(mut members: Vec<(&str, Json)>) -> Json {
+pub(crate) fn obj(mut members: Vec<(&str, Json)>) -> Json {
     members.sort_by(|a, b| a.0.cmp(b.0));
     Json::Obj(members.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
 }
 
-fn opt(v: Option<Json>) -> Json {
+pub(crate) fn opt(v: Option<Json>) -> Json {
     v.unwrap_or(Json::Null)
 }
 
-fn members(v: &Json) -> Result<&[(String, Json)], ErrorCode> {
+pub(crate) fn members(v: &Json) -> Result<&[(String, Json)], ErrorCode> {
     match v {
         Json::Obj(ms) => Ok(ms),
         _ => Err(ErrorCode::WrongType),
     }
 }
 
-fn array(v: &Json) -> Result<&[Json], ErrorCode> {
+pub(crate) fn array(v: &Json) -> Result<&[Json], ErrorCode> {
     match v {
         Json::Arr(xs) => Ok(xs),
         _ => Err(ErrorCode::WrongType),
     }
 }
 
-fn schema_of(ms: &[(String, Json)]) -> Result<&str, ErrorCode> {
+pub(crate) fn schema_of(ms: &[(String, Json)]) -> Result<&str, ErrorCode> {
     match ms.iter().find(|(k, _)| k == "schema") {
         Some((_, Json::Str(t))) => Ok(t),
         _ => Err(ErrorCode::WrongType),
@@ -103,7 +103,7 @@ fn schema_of(ms: &[(String, Json)]) -> Result<&str, ErrorCode> {
 }
 
 /// A small non-negative integer carried as a JSON number.
-fn small(v: &Json) -> Result<u32, ErrorCode> {
+pub(crate) fn small(v: &Json) -> Result<u32, ErrorCode> {
     match v {
         Json::Num(t) => t.parse().map_err(|_| ErrorCode::OutOfRange),
         _ => Err(ErrorCode::WrongType),
@@ -111,7 +111,7 @@ fn small(v: &Json) -> Result<u32, ErrorCode> {
 }
 
 /// An unsigned amount carried as an exact decimal string.
-fn amount(v: &Json) -> Result<u64, ErrorCode> {
+pub(crate) fn amount(v: &Json) -> Result<u64, ErrorCode> {
     let Json::Str(t) = v else { return Err(ErrorCode::WrongType) };
     let well_formed = t == "0" || (!t.starts_with('0') && !t.is_empty() && t.bytes().all(|b| b.is_ascii_digit()));
     if !well_formed {
@@ -120,7 +120,7 @@ fn amount(v: &Json) -> Result<u64, ErrorCode> {
     t.parse().map_err(|_| ErrorCode::OutOfRange)
 }
 
-fn opt_small(v: &Json) -> Result<Option<u32>, ErrorCode> {
+pub(crate) fn opt_small(v: &Json) -> Result<Option<u32>, ErrorCode> {
     match v {
         Json::Null => Ok(None),
         other => small(other).map(Some),
@@ -380,15 +380,15 @@ fn project(w: &World) -> Json {
 
 // ── Building a world from a projection ───────────────────────────────────────
 
-fn find<'a>(ms: &'a [(String, Json)], key: &str) -> Result<&'a Json, ErrorCode> {
+pub(crate) fn find<'a>(ms: &'a [(String, Json)], key: &str) -> Result<&'a Json, ErrorCode> {
     ms.iter().find(|(k, _)| k == key).map(|(_, v)| v).ok_or(ErrorCode::MissingKey)
 }
 
-fn unsupported(feature: &str) -> StartError {
+pub(crate) fn unsupported(feature: &str) -> StartError {
     StartError::Unsupported(feature.to_string())
 }
 
-fn wire(e: ErrorCode) -> StartError {
+pub(crate) fn wire(e: ErrorCode) -> StartError {
     StartError::Malformed(e)
 }
 

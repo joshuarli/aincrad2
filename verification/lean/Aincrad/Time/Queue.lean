@@ -15,6 +15,7 @@ inductive EventKind where
   | wake (player generation : Nat)
   | dayStart
   | conditionEnd (player condition ends : Nat)
+  | other (name : String)
   deriving DecidableEq, Repr
 
 structure Entry where
