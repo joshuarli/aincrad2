@@ -1110,3 +1110,13 @@ and logs go under `.work/evidence/<subject>/` and are referenced by BLAKE3 ident
 generators, minimized regressions, literal wire fixtures, registers and the Lean source. The gates join `make ci`
 only at the close and only if their warm cost is under five minutes. The existing paired-world mechanism
 (`blindness_tests.rs`) is extended, not replaced. *Reversed by* merging the registers or committing evidence.
+
+### D128 — A combatant that has fallen lands nothing, and only the living retreat
+Owner, 2026-10-13. A blow released on a tick still landed after an earlier blow of that tick killed, downed or
+removed its source, so a dead creature hit after its `Died` event and a trade of lethal blows killed both. A
+combatant that leaves the fight now drops every action still in startup, released or not; the first lethal blow
+to resolve wins and a launched projectile, already away, still lands. A fight that ends a group's expedition by
+killing its leader no longer records `retreated` for the dead: the retreat names the living and is not recorded
+when none remain, so a death is told once, as a death. This changes event order and world hashes of every run with
+such a fight, and reverses the reading that a released blow survives its source. *Reversed by* an owner decision
+that simultaneous lethal blows trade.

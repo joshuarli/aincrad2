@@ -115,8 +115,12 @@ ticks.
   is struck): guard, parry, intercept, counter, opportunity attacks. They cost resources
   and ready time and have a bounded depth. A **readied action** subscribes an action to a
   future trigger (overwatch, brace).
-- **Simultaneity.** Occurrences at one tick run in a fixed phase order; mutual kills are
-  allowed.
+- **Simultaneity.** Occurrences at one tick run in a fixed phase order. Blows due on one tick are
+  all past the point of interruption, so a damaging blow cannot stop another from landing; but a
+  combatant that falls (dies, is downed, flees or yields) drops every action still in startup,
+  including one due that very tick, so the first lethal blow to resolve wins the trade and a
+  mutual kill needs a single blow's effects to kill both. A launched projectile is already away
+  and still lands.
 - **Tempo credits.** Exploiting an opening can grant a nominated ally an early `Decide`
   (the `tempo` effect, behind the rules flag `tempo-credits`). It refuses its own actor as
   a target: a credit that hands the caller their own next decision is a free action.

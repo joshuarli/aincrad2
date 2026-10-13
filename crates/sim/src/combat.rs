@@ -145,9 +145,13 @@ impl World {
             // An episode can stop after a victory: the group won and is too hurt to go on.
             if fought.broke_off||self.retreat_below(&members,threshold)||!self.players[id.index()].is_alive() {
                 outcome.retreated=true;
-                let causes=decision.into_iter().map(|event|Reason {reference:ReasonRef::Event(event),weight:1000}).collect();
-                let event=self.record_with_evidence(Receipt::Retreated {retreaters:members.iter().copied().collect(),monster:group.monster},location,causes,None);
-                if let Some(kept)=self.fights.iter_mut().find(|kept|kept.id==fight) {kept.events.push(event);}
+                // Only the living fall back: a death is told as a death, and a party's dead do not retreat with it.
+                let retreaters:Vec<_>=self.living_members(&members);
+                if !retreaters.is_empty() {
+                    let causes=decision.into_iter().map(|event|Reason {reference:ReasonRef::Event(event),weight:1000}).collect();
+                    let event=self.record_with_evidence(Receipt::Retreated {retreaters:retreaters.into_iter().collect(),monster:group.monster},location,causes,None);
+                    if let Some(kept)=self.fights.iter_mut().find(|kept|kept.id==fight) {kept.events.push(event);}
+                }
                 break;
             }
         }
@@ -1221,6 +1225,19 @@ pub(crate) mod tests {
         assert_eq!(world.combat_metrics.bands[&(0,1)],EncounterCounts {attempts:1,deaths:0});
         assert!(world.combat_metrics.wins_by_level.is_empty());
         assert_eq!(world.locations[0].pool,11);
+        world.validate_invariants().unwrap();
+    }
+
+    #[test]
+    fn a_fight_that_kills_the_leader_records_no_retreat_of_the_dead() {
+        let mut base=fixture(1);{let groups=&mut std::sync::Arc::make_mut(&mut base.content).encounter_tables[0].groups[0];groups.monster=SENTINEL;groups.count=3;}
+        base.players[0].body.hp=10;base.players[0].inventory.clear();
+        let (world,outcome)=(0..400).find_map(|episode|{let mut trial=base.clone();let outcome=trial.encounters(PlayerId(0),LocationId(0),60,4,EpisodeId(episode));(!trial.players[0].is_alive()).then_some((trial,outcome))}).expect("a hurt novice dies to three sentinels in some seeded encounter");
+        assert!(outcome.retreated,"the dead leader ends the episode");
+        assert_eq!(events(&world,"death").len(),1);
+        // A death is told once, as a death: the dead did not fall back from anything.
+        assert!(events(&world,"retreated").iter().all(|event|event.actors.iter().all(|&who|world.players[who.index()].is_alive())),"retreated: {:?}",events(&world,"retreated"));
+        assert!(events(&world,"retreated").is_empty());
         world.validate_invariants().unwrap();
     }
 

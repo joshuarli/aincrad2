@@ -410,6 +410,36 @@ mod completion {
         }
     }
 
+    /// Both fighters wind up a one-tick strike against each other, so both blows come due on the
+    /// same tick; each has only the vitality its strike costs plus one, so one landed blow kills. The blow that resolves first
+    /// kills its target, and the dead target's own due blow must be dropped: it neither resolves,
+    /// nor hits, nor leaves the first fighter dead beside it.
+    #[test]
+    fn a_blow_due_on_the_tick_its_source_dies_is_dropped_not_landed() {
+        for delivery in [Delivery::Contact,Delivery::Sustained {interval_ticks:2}] {
+            let (mut pack,mut setup)=weapons(delivery);if matches!(delivery,Delivery::Sustained {..}) {pack.abilities[1].active=10;}
+            setup.combatants[1].equipment=setup.combatants[0].equipment.clone();
+            let mut battle=Battle::new(&pack,&setup,Recorder::Log);for fighter in 0..2 {battle.st.actors[fighter].gauges[0].cur=11;}
+            let outcome=loop {
+                match battle.advance() {
+                    Step::Need(request)=>{
+                        let strike=request.view.legal.iter().find(|legal|legal.ability==AbilityId(1)&&legal.target.is_some());
+                        if let Some(strike) = strike {battle.submit(request.actor,choose(strike.clone())).unwrap();} else {wait(&mut battle,request);}
+                    },
+                    Step::Done(outcome)=>break *outcome,
+                }
+            };
+            let events=&outcome.log.events;
+            let death=events.iter().position(|event|matches!(event.kind,EventKind::Died {..})).expect("a frail fighter dies to the first blow");
+            let EventKind::Died {actor:dead,..}=events[death].kind else {unreachable!()};
+            let after=&events[death+1..];
+            assert!(!after.iter().any(|event|matches!(event.kind,EventKind::ActionResolved {actor,..}|EventKind::ActionLaunched {actor,..}|EventKind::AttackResolved {attacker:actor,..}|EventKind::DamageApplied {by:Some(actor),..} if actor==dead)),"{delivery:?}: the dead fighter acted after dying: {after:?}");
+            assert!(after.iter().any(|event|matches!(event.kind,EventKind::ActionInterrupted {actor,reason:InterruptionReason::SourceLost,..} if actor==dead)),"{delivery:?}: the dropped blow is recorded as lost with its source");
+            assert_eq!(outcome.impacts.len(),1,"{delivery:?}");assert_ne!(outcome.impacts[0].attacker,dead);
+            assert_eq!(events.iter().filter(|event|matches!(event.kind,EventKind::Died {..})).count(),1,"{delivery:?}: no mutual kill");
+        }
+    }
+
     #[test]
     fn sustained_source_loss_stops_pulses_and_removes_only_owned_statuses() {
         let (mut pack,mut setup)=weapons(Delivery::Sustained {interval_ticks:2});pack.abilities[1].active=20;
