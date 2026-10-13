@@ -55,15 +55,21 @@ pub fn contracts(root: &Path) -> Result<Vec<Requirement>, String> {
     // Contracts that need a transition: a transition that is not mapped cannot support a
     // conformance pass.
     let mut unmapped_ids = BTreeSet::new();
-    for p in json_files(&v.join("transitions"))? {
-        if let Ok(f) = load_transitions(&p) {
-            for t in f.entries.iter().filter(|t| t.coverage != Coverage::Mapped) {
-                unmapped_ids.insert(t.id.clone());
-                unmapped_ids.insert(t.symbol.clone());
-            }
+    let transition_files = json_files(&v.join("transitions"))?;
+    for p in &transition_files {
+        let f = load_transitions(p)?;
+        if f.domain != file_stem(p) {
+            return Err(format!("{}: domain {} does not match filename", p.display(), f.domain));
+        }
+        for t in f.entries.iter().filter(|t| t.coverage != Coverage::Mapped) {
+            unmapped_ids.insert(t.id.clone());
+            unmapped_ids.insert(t.symbol.clone());
         }
     }
     let mut reqs = Vec::new();
+    if transition_files.is_empty() {
+        reqs.push(Requirement::new("transitions", Status::NotRun, vec!["no transition inventories found".into()]));
+    }
     let mut ids: BTreeSet<String> = BTreeSet::new();
     let mut domains: BTreeSet<String> = BTreeSet::new();
     for p in json_files(&v.join("contracts"))? {
@@ -77,10 +83,16 @@ pub fn contracts(root: &Path) -> Result<Vec<Requirement>, String> {
         };
         domains.insert(name.clone());
         let mut problems = Vec::new();
+        if file.entries.is_empty() {
+            problems.push("contract file has no entries".into());
+        }
         if file.domain != name {
             problems.push(format!("domain {} in file {name}.json", file.domain));
         }
         for c in &file.entries {
+            if crate::profiles::Profile::of_id(&c.profile).is_none() {
+                problems.push(format!("{}: unknown semantic profile {:?}", c.id, c.profile));
+            }
             if !ids.insert(c.id.clone()) {
                 problems.push(format!("{}: id also defined in another file", c.id));
             }
@@ -88,17 +100,61 @@ pub fn contracts(root: &Path) -> Result<Vec<Requirement>, String> {
                 problems.push(format!("{}: formal theorem {t} is not in contracts/registry", c.id));
             }
             for class in &c.evidence {
-                if !c.status.contains_key(class) {
-                    problems.push(format!("{}: required class {class:?} has no status key", c.id));
-                }
+                let evidence_name = format!("evidence/{}/{}", c.id, class.id());
+                let mut evidence_details = Vec::new();
+                let evidence_status = match c.status.get(class) {
+                    Some(status) => *status,
+                    None => {
+                        problems.push(format!("{}: required class {class:?} has no status key", c.id));
+                        reqs.push(Requirement::new(
+                            evidence_name,
+                            Status::Fail,
+                            vec!["required evidence status is missing".into()],
+                        ));
+                        continue;
+                    }
+                };
+                let evidence_status = if *class == EvidenceClass::Conformance && evidence_status == Status::Pass {
+                    let unmapped: Vec<_> = c.symbols.iter().filter(|s| unmapped_ids.contains(*s)).collect();
+                    if !unmapped.is_empty() {
+                        evidence_details.extend(unmapped.iter().map(|s| format!("conformance pass needs {s}, which is not mapped")));
+                        Status::Fail
+                    } else {
+                        evidence_status
+                    }
+                } else {
+                    evidence_status
+                };
+                reqs.push(Requirement::new(evidence_name, evidence_status, evidence_details));
             }
             for class in c.status.keys().filter(|k| !c.evidence.contains(k)) {
                 problems.push(format!("{}: status for {class:?}, which is not a required class", c.id));
             }
-            if c.reviewer.as_deref().is_some_and(|r| !r.is_empty())
-                && !v.join("reviews").join(format!("{}.md", c.id)).is_file()
-            {
-                problems.push(format!("{}: reviewer named but reviews/{}.md is missing", c.id, c.id));
+            if let Some(reviewer) = c.reviewer.as_deref() {
+                let review_path = v.join("reviews").join(format!("{}.md", c.id));
+                let review_status = if reviewer.trim().is_empty() {
+                    problems.push(format!("{}: reviewer is empty", c.id));
+                    Requirement::new(format!("reviews/{}", c.id), Status::Fail, vec!["reviewer is empty".into()])
+                } else if !review_path.is_file() {
+                    problems.push(format!("{}: reviewer named but reviews/{}.md is missing", c.id, c.id));
+                    Requirement::new(format!("reviews/{}", c.id), Status::Fail, vec![format!("missing {}", review_path.display())])
+                } else {
+                    let review = std::fs::read_to_string(&review_path).map_err(|e| format!("{}: {e}", review_path.display()))?;
+                    // Later review prose may mention pending domain events; only its declaration and verdict can mark the review itself pending.
+                    let opening = review.lines().take(6).collect::<Vec<_>>().join("\n");
+                    let unreviewed = [reviewer, opening.as_str()].iter().any(|s| {
+                        let lower = s.to_ascii_lowercase();
+                        ["unreviewed", "pending", "not yet reviewed", "no reviewer"]
+                            .iter()
+                            .any(|marker| lower.contains(marker))
+                    });
+                    if unreviewed {
+                        Requirement::new(format!("reviews/{}", c.id), Status::NotRun, vec!["review is pending or explicitly unreviewed".into()])
+                    } else {
+                        Requirement::new(format!("reviews/{}", c.id), Status::Pass, vec![])
+                    }
+                };
+                reqs.push(review_status);
             }
             if c.status.get(&EvidenceClass::Conformance) == Some(&Status::Pass) {
                 for s in c.symbols.iter().filter(|s| unmapped_ids.contains(*s)) {
@@ -127,10 +183,27 @@ pub fn contracts(root: &Path) -> Result<Vec<Requirement>, String> {
     }
     for p in json_files(&v.join("contracts/profiles"))? {
         let name = format!("profiles/{}", file_stem(&p));
-        reqs.push(match load_profile(&p) {
-            Ok(_) => Requirement::new(name, Status::Pass, vec![]),
-            Err(e) => Requirement::new(name, Status::Fail, vec![e]),
-        });
+        match load_profile(&p) {
+            Ok(profile) => {
+                reqs.push(Requirement::new(
+                    name.clone(),
+                    Status::Pass,
+                    vec![format!("profile {}: {} clauses classified", profile.id, profile.clauses.len())],
+                ));
+                for clause in profile.clauses {
+                    let (status, detail) = match clause.status {
+                        ProfileClauseStatus::Approved => (Status::Pass, "approved"),
+                        ProfileClauseStatus::Observed => (Status::Unsupported, "observed behavior is not an approved profile rule"),
+                    };
+                    reqs.push(Requirement::new(
+                        format!("{name}/{}", clause.id),
+                        status,
+                        vec![detail.into()],
+                    ));
+                }
+            }
+            Err(e) => reqs.push(Requirement::new(name, Status::Fail, vec![e])),
+        }
     }
     Ok(reqs)
 }
@@ -138,7 +211,11 @@ pub fn contracts(root: &Path) -> Result<Vec<Requirement>, String> {
 pub fn coverage(root: &Path) -> Result<Vec<Requirement>, String> {
     let v = root.join("verification");
     let mut reqs = Vec::new();
-    for p in json_files(&v.join("transitions"))? {
+    let transition_files = json_files(&v.join("transitions"))?;
+    if transition_files.is_empty() {
+        reqs.push(Requirement::new("transitions", Status::NotRun, vec!["no transition inventories found".into()]));
+    }
+    for p in &transition_files {
         let name = format!("transitions/{}", file_stem(&p));
         let f = match load_transitions(&p) {
             Ok(f) => f,
@@ -149,6 +226,9 @@ pub fn coverage(root: &Path) -> Result<Vec<Requirement>, String> {
         };
         let mut problems = Vec::new();
         let mut blocked = Vec::new();
+        if f.domain != file_stem(&p) {
+            problems.push(format!("domain {} in file {}", f.domain, file_stem(&p)));
+        }
         for t in &f.entries {
             match t.coverage {
                 Coverage::Unmapped => problems.push(format!("{}: unmapped", t.id)),
@@ -171,7 +251,11 @@ pub fn coverage(root: &Path) -> Result<Vec<Requirement>, String> {
             Requirement::new(name, Status::Pass, vec![])
         });
     }
-    for p in json_files(&v.join("extraction"))? {
+    let extraction_files = json_files(&v.join("extraction"))?;
+    if extraction_files.is_empty() {
+        reqs.push(Requirement::new("extraction", Status::NotRun, vec!["no extraction inventories found".into()]));
+    }
+    for p in extraction_files {
         let name = format!("extraction/{}", file_stem(&p));
         let f = match load_extraction(&p) {
             Ok(f) => f,
@@ -180,6 +264,10 @@ pub fn coverage(root: &Path) -> Result<Vec<Requirement>, String> {
                 continue;
             }
         };
+        if f.domain != file_stem(&p) {
+            reqs.push(Requirement::new(name, Status::Fail, vec![format!("domain {} in file {}", f.domain, file_stem(&p))]));
+            continue;
+        }
         let prefix = format!("{}-", f.domain);
         let drivers: Vec<_> = ops::DOMAINS
             .iter()
@@ -199,13 +287,56 @@ pub fn coverage(root: &Path) -> Result<Vec<Requirement>, String> {
             .filter(|c| matches!(c.status, crate::driver::FieldStatus::Projected(_)))
             .map(|c| c.field)
             .collect();
-        let problems = f
-            .entries
-            .iter()
-            .filter(|e| e.status == ExtractionStatus::Modeled && !projected.contains(e.production.as_str()))
-            .map(|e| format!("{}: modeled but not in a driver's projected fields", e.production))
-            .collect();
-        reqs.push(from_problems(name, problems));
+        let mut problems = Vec::new();
+        let mut unsupported = Vec::new();
+        let mut details = Vec::new();
+        for entry in &f.entries {
+            if entry.status != ExtractionStatus::Modeled {
+                unsupported.push(format!("{}: extraction status is {:?}: {}", entry.production, entry.status, entry.reason));
+                continue;
+            }
+            if f.domain == "release" {
+                match ops::release::extraction_projection(&entry.production) {
+                    Some(ops::release::ExtractionProjection::Exact { path }) => {
+                        details.push(format!("{}: exact -> {path}", entry.production));
+                    }
+                    Some(ops::release::ExtractionProjection::Summary { path, reason }) => {
+                        unsupported.push(format!("{}: summary -> {path}: {reason}", entry.production));
+                        details.push(format!("{}: summary -> {path}", entry.production));
+                    }
+                    Some(ops::release::ExtractionProjection::NotExported { reason }) => {
+                        unsupported.push(format!("{}: not exported: {reason}", entry.production));
+                        details.push(format!("{}: not exported", entry.production));
+                    }
+                    None => problems.push(format!("{}: no transition projection classification", entry.production)),
+                }
+            } else if projected.contains(entry.production.as_str()) {
+                details.push(format!("{}: projected", entry.production));
+            } else {
+                problems.push(format!("{}: modeled but not in a driver's projected fields", entry.production));
+            }
+        }
+        let status = if !problems.is_empty() {
+            Status::Fail
+        } else if !unsupported.is_empty() {
+            Status::Unsupported
+        } else {
+            Status::Pass
+        };
+        details.extend(unsupported);
+        details.extend(problems);
+        reqs.push(Requirement::new(name, status, details));
+    }
+    for transition in transition_files {
+        let domain = file_stem(&transition);
+        let extraction = v.join("extraction").join(format!("{domain}.json"));
+        if !extraction.is_file() {
+            reqs.push(Requirement::new(
+                format!("extraction/{domain}"),
+                Status::NotRun,
+                vec![format!("{} is absent", extraction.display())],
+            ));
+        }
     }
     let surfaces = v.join("surfaces.json");
     if surfaces.is_file() {
@@ -271,6 +402,20 @@ pub fn mutations(root: &Path, evidence: &Path) -> Result<Vec<Requirement>, Strin
             reqs.push(Requirement::new(name, Status::Fail, vec!["expect names no detector".into()]));
             continue;
         };
+        let expected_class = match crate::mutation::expected_class(&text) {
+            Ok(class) => class,
+            Err(e) => {
+                reqs.push(Requirement::new(name, Status::Fail, vec![e]));
+                continue;
+            }
+        };
+        let expected_cases = match crate::mutation::expected_cases(&text) {
+            Ok(cases) => cases,
+            Err(e) => {
+                reqs.push(Requirement::new(name, Status::Fail, vec![e]));
+                continue;
+            }
+        };
         let record_path = evidence.join("mutations").join(format!("{id}.json"));
         if !record_path.is_file() {
             reqs.push(Requirement::new(name, Status::NotRun, vec![format!("no detection record at {}", record_path.display())]));
@@ -287,13 +432,22 @@ pub fn mutations(root: &Path, evidence: &Path) -> Result<Vec<Requirement>, Strin
         if record.patch_blake3 != digest_file(&patch)? {
             problems.push("record was made for a different patch".into());
         }
+        if record.expect_blake3 != digest_file(&expect)? {
+            problems.push("record was made for a different expectation".into());
+        }
+        if record.class != expected_class {
+            problems.push(format!("record is class {}, expected {expected_class}", record.class));
+        }
         if record.detector != detector {
             problems.push(format!("detected by {}, expected {detector}", record.detector));
         }
         if !record.detected {
             problems.push("not detected".into());
         }
-        if record.failing_cases != record.expected_failing_cases {
+        if record.expected_failing_cases != expected_cases {
+            problems.push("record has a different expected case set".into());
+        }
+        if record.failing_cases != expected_cases {
             problems.push("failing cases differ from the expectation".into());
         }
         reqs.push(from_problems(name, problems));
@@ -307,7 +461,8 @@ mod tests {
     use std::fs;
 
     fn tree(tag: &str) -> std::path::PathBuf {
-        let dir = std::env::temp_dir().join(format!("a2v-checks-{tag}-{}", std::process::id()));
+        let repo = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().parent().unwrap();
+        let dir = repo.join(format!(".work/tmp/harness/checks-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         fs::create_dir_all(dir.join("verification/corpus/mutations")).unwrap();
         fs::create_dir_all(dir.join("verification/contracts/profiles")).unwrap();
@@ -374,6 +529,45 @@ mod tests {
     }
 
     #[test]
+    fn evidence_statuses_and_unreviewed_claims_do_not_become_x12_passes() {
+        let d = tree("evidence-status");
+        fs::create_dir_all(d.join("verification/reviews")).unwrap();
+        fs::write(d.join("verification/reviews/FND-01.md"), "review is still pending\n").unwrap();
+        let mut f = contract("FND-01", "", "\"unreviewed\"", "pass");
+        f = f.replace("\"model-proof\":\"pass\"", "\"model-proof\":\"not-run\"");
+        fs::write(d.join("verification/contracts/found.json"), format!(r#"{{"domain":"found","entries":[{f}]}}"#))
+            .unwrap();
+
+        let r = contracts(&d).unwrap();
+
+        assert_eq!(status_of(&r, "evidence/FND-01/model-proof"), Status::NotRun);
+        assert_eq!(status_of(&r, "reviews/FND-01"), Status::NotRun);
+        assert_ne!(aggregate(r.iter().map(|x| x.status)), Status::Pass);
+
+        let observed = f.replace("\"not-run\"", "\"observed\"");
+        fs::write(d.join("verification/contracts/found.json"), format!(r#"{{"domain":"found","entries":[{observed}]}}"#))
+            .unwrap();
+        assert!(load_contracts(&d.join("verification/contracts/found.json")).is_err());
+    }
+
+    #[test]
+    fn profiles_reject_unknown_ids_and_keep_observed_clauses_unsupported() {
+        let d = tree("profile-status");
+        let path = d.join("verification/contracts/profiles/reference-v1.release.json");
+        fs::write(
+            &path,
+            r#"{"domain":"release","profile":"reference-v1","entries":[{"area":"a","basis":"b","id":"x","path":"p","statement":"s","status":"observed","value":null}]}"#,
+        )
+        .unwrap();
+        let reqs = contracts(&d).unwrap();
+        assert_eq!(status_of(&reqs, "profiles/reference-v1.release/x"), Status::Unsupported);
+
+        let unknown = fs::read_to_string(&path).unwrap().replace("reference-v1", "future-v9");
+        fs::write(&path, unknown).unwrap();
+        assert_eq!(status_of(&contracts(&d).unwrap(), "profiles/reference-v1.release"), Status::Fail);
+    }
+
+    #[test]
     fn strictness_rejects_unknown_fields_duplicates_and_collapsed_status() {
         let d = tree("strict");
         let ok = contract("FND-01", "", "null", "pass");
@@ -388,6 +582,19 @@ mod tests {
         let bad = ok.replace("\"pass\"", "\"green\"");
         fs::write(d.join("verification/contracts/found.json"), format!(r#"{{"domain":"found","entries":[{bad}]}}"#)).unwrap();
         assert!(load_contracts(&d.join("verification/contracts/found.json")).is_err());
+        let missing = ok.replace("\"area\":\"a\",", "");
+        fs::write(d.join("verification/contracts/found.json"), format!(r#"{{"domain":"found","entries":[{missing}]}}"#)).unwrap();
+        assert!(load_contracts(&d.join("verification/contracts/found.json")).is_err());
+        let duplicate_evidence = ok.replace(
+            "\"evidence\":[\"model-proof\",\"conformance\"]",
+            "\"evidence\":[\"model-proof\",\"model-proof\"]",
+        );
+        fs::write(
+            d.join("verification/contracts/found.json"),
+            format!(r#"{{"domain":"found","entries":[{duplicate_evidence}]}}"#),
+        )
+        .unwrap();
+        assert!(load_contracts(&d.join("verification/contracts/found.json")).unwrap_err().contains("duplicate evidence class"));
     }
 
     #[test]
@@ -417,6 +624,80 @@ mod tests {
     }
 
     #[test]
+    fn malformed_transition_registers_are_not_ignored_by_contract_checks() {
+        let d = tree("malformed-transition");
+        fs::write(d.join("verification/transitions/time.json"), "not-json\n").unwrap();
+        assert!(contracts(&d).err().unwrap().contains("time.json"));
+    }
+
+    #[test]
+    fn release_projection_summaries_are_not_exact_and_missing_maps_fail() {
+        let d = tree("release-projection");
+        fs::create_dir_all(d.join("verification/extraction")).unwrap();
+        let path = d.join("verification/extraction/release.json");
+        fs::write(
+            &path,
+            r#"{"domain":"release","entries":[{"production":"EdgeDef.from","path":"content:1","spec":"Release.Edge.from","status":"modeled","reason":""}]}"#,
+        )
+        .unwrap();
+
+        let reqs = coverage(&d).unwrap();
+        let summary = reqs.iter().find(|r| r.name == "extraction/release").unwrap();
+        assert_eq!(summary.status, Status::Unsupported);
+        assert!(summary.details.iter().any(|detail| detail.contains("summary")));
+
+        fs::write(
+            &path,
+            r#"{"domain":"release","entries":[{"production":"DevelopmentVariant.numeric_override","path":"content:1","spec":"Release.DevelopmentVariant.numeric_override","status":"modeled","reason":""}]}"#,
+        )
+        .unwrap();
+        let reqs = coverage(&d).unwrap();
+        let not_exported = reqs.iter().find(|r| r.name == "extraction/release").unwrap();
+        assert_eq!(not_exported.status, Status::Unsupported);
+        assert!(not_exported.details.iter().any(|detail| detail.contains("not exported")));
+
+        fs::write(
+            &path,
+            r#"{"domain":"release","entries":[{"production":"PayloadEntry.blake3","path":"content:1","spec":"Release.Payload.blake3","status":"modeled","reason":""}]}"#,
+        )
+        .unwrap();
+        let reqs = coverage(&d).unwrap();
+        let exact = reqs.iter().find(|r| r.name == "extraction/release").unwrap();
+        assert_eq!(exact.status, Status::Pass);
+        assert!(exact.details.iter().any(|detail| detail.contains("exact ->")));
+
+        fs::write(
+            &path,
+            r#"{"domain":"release","entries":[{"production":"Missing.field","path":"content:1","spec":"Release.Missing.field","status":"modeled","reason":""}]}"#,
+        )
+        .unwrap();
+        let reqs = coverage(&d).unwrap();
+        let missing = reqs.iter().find(|r| r.name == "extraction/release").unwrap();
+        assert_eq!(missing.status, Status::Fail);
+        assert!(missing.details.iter().any(|detail| detail.contains("no transition projection classification")));
+    }
+
+    #[test]
+    fn missing_extraction_register_is_not_reported_as_covered() {
+        let d = tree("missing-extraction");
+        fs::write(
+            d.join("verification/transitions/time.json"),
+            r#"{"domain":"time","entries":[{"id":"time.x","symbol":"time.x","path":"p:1","kind":"public-api","effect":"e","touches":[],"preconditions":[],"failures":[],"driver":"owner-test","coverage":"mapped","notes":""}]}"#,
+        )
+        .unwrap();
+
+        assert_eq!(status_of(&coverage(&d).unwrap(), "extraction/time"), Status::NotRun);
+    }
+
+    #[test]
+    fn empty_coverage_registers_are_not_reported_as_passes() {
+        let d = tree("empty-coverage");
+        let reqs = coverage(&d).unwrap();
+        assert_eq!(status_of(&reqs, "transitions"), Status::NotRun);
+        assert_eq!(status_of(&reqs, "extraction"), Status::NotRun);
+    }
+
+    #[test]
     fn matrix_and_mutation_rows_are_not_run_until_recorded() {
         let d = tree("rows");
         let r = matrix(&d).unwrap();
@@ -440,10 +721,11 @@ mod tests {
         assert_eq!(status_of(&mutations(&d, &ev).unwrap(), "mutations/m1"), Status::NotRun);
         let rec = |detected: bool, patch: &str| {
             fs::create_dir_all(d.join("ev/mutations")).unwrap();
+            let expect_blake3 = digest_file(&md.join("expect")).unwrap();
             fs::write(
                 d.join("ev/mutations/m1.json"),
                 format!(
-                    r#"{{"id":"m1","class":"semantic","detector":"result-mismatch","detected":{detected},"patch_blake3":"{patch}","expected_failing_cases":["c1"],"failing_cases":["c1"]}}"#
+                    r#"{{"id":"m1","class":"semantic","detector":"result-mismatch","detected":{detected},"patch_blake3":"{patch}","expect_blake3":"{expect_blake3}","expected_failing_cases":["c1"],"failing_cases":["c1"]}}"#
                 ),
             )
             .unwrap();
@@ -455,5 +737,54 @@ mod tests {
         assert_eq!(status_of(&mutations(&d, &ev).unwrap(), "mutations/m1"), Status::Fail);
         rec(true, "stale");
         assert_eq!(status_of(&mutations(&d, &ev).unwrap(), "mutations/m1"), Status::Fail);
+    }
+
+    #[test]
+    fn a_detection_record_for_an_old_expectation_is_not_reused() {
+        let d = tree("stale-expectation");
+        let md = d.join("verification/corpus/mutations/m1");
+        fs::create_dir_all(&md).unwrap();
+        fs::write(md.join("mutation.patch"), "patch bytes\n").unwrap();
+        fs::write(md.join("expect"), "detector result-mismatch\ncases c1\n").unwrap();
+        let ev = d.join("ev");
+        fs::create_dir_all(ev.join("mutations")).unwrap();
+        let patch = digest_file(&md.join("mutation.patch")).unwrap();
+        let expect = digest_file(&md.join("expect")).unwrap();
+        fs::write(
+            ev.join("mutations/m1.json"),
+            format!(
+                r#"{{"id":"m1","class":"semantic","detector":"result-mismatch","detected":true,"patch_blake3":"{patch}","expect_blake3":"{expect}","expected_failing_cases":["c1"],"failing_cases":["c1"]}}"#
+            ),
+        )
+        .unwrap();
+        fs::write(md.join("expect"), "detector result-mismatch\ncases c2\n").unwrap();
+
+        assert_eq!(status_of(&mutations(&d, &ev).unwrap(), "mutations/m1"), Status::Fail);
+    }
+
+    #[test]
+    fn detection_records_must_match_the_required_subject_and_class() {
+        let d = tree("wrong-subject");
+        let md = d.join("verification/corpus/mutations/m1");
+        fs::create_dir_all(&md).unwrap();
+        fs::write(md.join("mutation.patch"), "patch bytes\n").unwrap();
+        fs::write(md.join("expect"), "detector result-mismatch\ncases c1\n").unwrap();
+        let ev = d.join("ev");
+        fs::create_dir_all(ev.join("mutations")).unwrap();
+        fs::write(
+            ev.join("mutations/m1.json"),
+            format!(
+                r#"{{"id":"wrong-id","class":"harness","detector":"result-mismatch","detected":true,"patch_blake3":"{}","expect_blake3":"{}","expected_failing_cases":["c1"],"failing_cases":["c1"]}}"#,
+                digest_file(&md.join("mutation.patch")).unwrap(),
+                digest_file(&md.join("expect")).unwrap(),
+            ),
+        )
+        .unwrap();
+
+        let reqs = mutations(&d, &ev).unwrap();
+        assert_eq!(status_of(&reqs, "mutations/m1"), Status::Fail);
+        let details = &reqs.iter().find(|r| r.name == "mutations/m1").unwrap().details;
+        assert!(details.iter().any(|detail| detail.contains("record is for wrong-id")));
+        assert!(details.iter().any(|detail| detail.contains("record is class harness")));
     }
 }
