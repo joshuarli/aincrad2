@@ -436,3 +436,41 @@ transfer and successful final CLI publication suppression need focused integrati
 coverage. No PostgreSQL, old live reproduction pipeline, Native, wide gate,
 performance check or host-wide signal change ran. Helper and whole-producer
 approval remain withheld for P2 and the unreviewed integrations, respectively.
+
+### Helper P2 closure and scoped implementation approval
+
+Subject: exact helper correction and design update at
+`42ef66856381b5a9165f65d11c92d7a0d6a081b9`, following `8b4fd91a` and
+`9882121c`. Decision: the Closed-state P2 is closed; the helper module is approved
+within its Linux, verified-parent, no-foreign-reaper/no-policy-mutation scope.
+No other P1/P2 helper finding remains in this reviewed slice. This supersedes the
+preceding helper rejection, not the overall producer withholding.
+
+Shutdown now requires `&mut InvocationOwner`. The same owner lifetime is carried
+by live guards and reserved groups, so the previous configure/group/shutdown/later
+terminate sequence cannot compile. An independent exact old-sequence compile
+against the corrected helper failed specifically with E0502 at the shutdown
+borrow, with the later group termination retaining the conflicting borrow.
+The retained module compiler-negative regression passed too. An explicit defensive
+Closed-state check also consumes reservation cleanup without launching a new
+helper, and its controlled launch effect remains unconsumed.
+
+An exact corrected helper snapshot was compiled independently through kache under
+`forbid(unsafe_code)` in an isolated standard-library test crate. All 12 ordinary
+module controls and two independent additional controls passed (14 passed, one
+inner test ignored by the outer harness). The inherited-SIGCHLD-ignore outer
+control separately proved that its selected ignored inner rejection test ran.
+The two added controls verified cached nonzero-helper failure after capabilities
+are dropped, and a channel-blocked worker retained across zero-budget mutable
+shutdown, then joined with its actual failure after controlled release on a later
+shutdown. Pending-store ownership therefore remains accessible after live guard
+and group consumers are released.
+
+Production Main hidden-mode dispatch, actual same-driver policy configuration,
+Peer transfer/cleanup and all five caller integrations still require their own
+review. Raw actual-member handles intentionally remain caller-owned until they
+are reaped or transferred to the invocation owner; this helper approval does not
+prove those transfers occur on every early return. No Native, PostgreSQL, live
+old reproduction pipeline, full gate, host-wide signal change or actual PID reuse
+ran. The overall release-init producer remains unapproved until those actual
+integrations and final publication suppression are verified.
