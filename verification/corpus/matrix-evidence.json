@@ -1,5 +1,6 @@
 {
-  "schema": "a2-matrix-evidence/1",
+  "schema": "a2-matrix-evidence/2",
+  "closing_release": {"state":"not-nominated","reason":"No retained closing release manifest bytes have been nominated."},
   "rows": [
     {"id":"A01","evidence":{"state":"not-run","reason":"No digest-bound paired report with a registered detector.","observations":[]}},
     {"id":"A02","evidence":{"state":"not-run","reason":"No digest-bound paired report with a registered detector.","observations":[]}},
@@ -42,9 +43,9 @@
     {"id":"A39","evidence":{"state":"not-run","reason":"No digest-bound paired report with a registered detector.","observations":[]}},
     {"id":"A40","evidence":{"state":"not-run","reason":"No digest-bound paired report with a registered detector.","observations":[]}},
     {"id":"A41","evidence":{"state":"not-run","reason":"Available server fault records do not supply the R8 control and detector.","observations":[]}},
-    {"id":"A42","evidence":{"state":"not-run","reason":"The development-server observation is sealed, but no valid control, detector, or closing-release subject is bound.","observations":[{"case":"A42","status":"pass","release_scope":"development","report":{"store":"workspace-evidence","path":"durability-984f2d77/results.json","blake3":"d7b54cccc0b5dd0686efea14458385b39ef29a178e8e3ec4b6f354e18e718374"}}]}},
+    {"id":"A42","evidence":{"state":"not-run","reason":"The development-server observation is sealed, but no valid control, detector, or nominated closing release is bound.","observations":[{"case":"A42","status":"pass","report":{"store":"workspace-evidence","path":"durability-984f2d77/results.json","blake3":"d7b54cccc0b5dd0686efea14458385b39ef29a178e8e3ec4b6f354e18e718374"}}]}},
     {"id":"A43","evidence":{"state":"not-run","reason":"Available release-rejection records do not supply the R8 control and detector.","observations":[]}},
-    {"id":"A44","evidence":{"state":"not-run","reason":"The development-server observation is sealed, but no valid control, detector, or closing-release subject is bound.","observations":[{"case":"A44","status":"pass","release_scope":"development","report":{"store":"workspace-evidence","path":"durability-984f2d77/results.json","blake3":"d7b54cccc0b5dd0686efea14458385b39ef29a178e8e3ec4b6f354e18e718374"}}]}},
+    {"id":"A44","evidence":{"state":"not-run","reason":"The development-server observation is sealed, but no valid control, detector, or nominated closing release is bound.","observations":[{"case":"A44","status":"pass","report":{"store":"workspace-evidence","path":"durability-984f2d77/results.json","blake3":"d7b54cccc0b5dd0686efea14458385b39ef29a178e8e3ec4b6f354e18e718374"}}]}},
     {"id":"A45","evidence":{"state":"not-run","reason":"No digest-bound paired report with a registered detector.","observations":[]}},
     {"id":"A46","evidence":{"state":"not-run","reason":"No digest-bound paired report with a registered detector.","observations":[]}},
     {"id":"A47","evidence":{"state":"not-run","reason":"No digest-bound paired report with a registered detector.","observations":[]}},

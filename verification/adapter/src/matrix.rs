@@ -10,8 +10,8 @@ use serde::{Deserialize, Deserializer};
 
 use crate::status::Status;
 
-const MATRIX_SCHEMA: &str = "a2-matrix-evidence/1";
-const PAIR_REPORT_SCHEMA: &str = "a2-matrix-pair/1";
+const MATRIX_SCHEMA: &str = "a2-matrix-evidence/2";
+const PAIR_REPORT_SCHEMA: &str = "a2-matrix-pair/2";
 const MATRIX_COUNT: usize = 50;
 const REPORT_CASE_KEYS: &[&str] = &[
     "case",
@@ -65,7 +65,22 @@ struct MatrixSourceRow {
 #[serde(deny_unknown_fields)]
 struct MatrixEvidenceFile {
     schema: String,
+    closing_release: ClosingRelease,
     rows: Vec<MatrixEvidenceRow>,
+}
+
+/// A release can close a row only when its nominated manifest bytes are retained and valid.
+#[derive(Debug, Deserialize)]
+#[serde(tag = "state", rename_all = "kebab-case", deny_unknown_fields)]
+enum ClosingRelease {
+    NotNominated { reason: String },
+    Nominated { release_id: String, manifest: EvidenceBinding },
+}
+
+#[derive(Debug)]
+struct PinnedRelease {
+    release_id: a2_release::Digest,
+    manifest_digest: a2_release::Digest,
 }
 
 #[derive(Debug, Deserialize)]
@@ -90,9 +105,8 @@ enum MatrixEvidence {
         case: String,
         control: String,
         detector: DetectorRef,
-        report: ReportBinding,
+        report: EvidenceBinding,
         subject: ReportSubject,
-        release_scope: ReleaseScope,
         status: RecordedStatus,
     },
 }
@@ -102,14 +116,13 @@ enum MatrixEvidence {
 struct ObservedCase {
     case: String,
     status: ReportStatus,
-    report: ReportBinding,
-    release_scope: ReleaseScope,
+    report: EvidenceBinding,
 }
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-struct ReportBinding {
-    store: ReportStore,
+struct EvidenceBinding {
+    store: EvidenceStore,
     path: String,
     blake3: String,
 }
@@ -117,7 +130,8 @@ struct ReportBinding {
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct ReportSubject {
-    release: String,
+    release_id: String,
+    release_manifest_digest: String,
     baseline_server_digest: String,
     mutated_server_digest: String,
     driver_digest: String,
@@ -125,15 +139,8 @@ struct ReportSubject {
 
 #[derive(Clone, Copy, Debug, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-enum ReportStore {
+enum EvidenceStore {
     WorkspaceEvidence,
-}
-
-#[derive(Debug, Deserialize, PartialEq, Eq)]
-#[serde(rename_all = "kebab-case")]
-enum ReleaseScope {
-    Development,
-    Closing,
 }
 
 #[derive(Debug, Deserialize)]
@@ -187,7 +194,8 @@ enum PairRole {
 
 #[derive(Debug, PartialEq, Eq)]
 struct PairReportHeader {
-    release: String,
+    release_id: String,
+    release_manifest_digest: String,
     contrast_field: String,
     baseline_server_digest: String,
     mutated_server_digest: String,
@@ -390,13 +398,14 @@ pub(crate) fn check(root: &Path) -> Result<MatrixReport, String> {
     let source: MatrixFile = read_json(&verification.join("corpus/matrix.json"))?;
     let evidence: MatrixEvidenceFile = read_json(&verification.join("corpus/matrix-evidence.json"))?;
     validate_inventory(&required, &source, &evidence)?;
+    let closing_release = load_closing_release(root, &evidence.closing_release);
 
     let source_rows: BTreeMap<&str, &MatrixSourceRow> =
         source.rows.iter().map(|row| (row.id.as_str(), row)).collect();
     let mut output = Vec::with_capacity(MATRIX_COUNT);
     for evidence_row in &evidence.rows {
         let row = source_rows[evidence_row.id.as_str()];
-        let (status, details) = evaluate_row(root, &required, row, &evidence_row.evidence);
+        let (status, details) = evaluate_row(root, &required, row, &evidence_row.evidence, &closing_release);
         output.push(MatrixRowReport {
             id: row.id.clone(),
             contracts: row.contracts.clone(),
@@ -419,6 +428,17 @@ fn validate_inventory(
 ) -> Result<(), String> {
     if evidence.schema != MATRIX_SCHEMA {
         return Err(format!("matrix evidence schema must be {MATRIX_SCHEMA}"));
+    }
+    match &evidence.closing_release {
+        ClosingRelease::NotNominated { reason } if reason.trim().is_empty() => {
+            return Err("closing release has an empty not-nominated reason".into());
+        }
+        ClosingRelease::NotNominated { .. } => {}
+        ClosingRelease::Nominated { release_id, manifest } => {
+            if !valid_digest(release_id) || !valid_digest(&manifest.blake3) {
+                return Err("nominated closing release has an invalid release ID or manifest digest".into());
+            }
+        }
     }
     let expected: Vec<String> = (1..=MATRIX_COUNT).map(|n| format!("A{n:02}")).collect();
     if required.matrix != expected {
@@ -519,7 +539,8 @@ fn validate_inventory(
                 if !valid_digest(&report.blake3) {
                     return Err(format!("{} has an invalid report digest", row.id));
                 }
-                if !Path::new(&subject.release).is_absolute()
+                if !valid_digest(&subject.release_id)
+                    || !valid_digest(&subject.release_manifest_digest)
                     || !valid_digest(&subject.baseline_server_digest)
                     || !valid_digest(&subject.mutated_server_digest)
                     || !valid_digest(&subject.driver_digest)
@@ -561,6 +582,7 @@ fn evaluate_row(
     required: &RequiredFile,
     source: &MatrixSourceRow,
     evidence: &MatrixEvidence,
+    closing_release: &Result<PinnedRelease, String>,
 ) -> (Status, Vec<String>) {
     match evidence {
         MatrixEvidence::NotRun { reason, observations } => {
@@ -579,12 +601,6 @@ fn evaluate_row(
                     );
                 }
                 match load_bound_observation_report(root, &observation.report) {
-                    Ok(report) if !release_scope_matches(&observation.release_scope, &report.header.release) => {
-                        return (
-                            Status::Fail,
-                            vec![format!("{} release-scope label disagrees with the sealed release path", observation.case)],
-                        )
-                    }
                     Ok(report) => match report.cases.get(&observation.case) {
                         Some(case) if case.status == observation.status => details.push(format!(
                             "observed {}: {} in sealed {} report (release {})",
@@ -636,7 +652,7 @@ fn evaluate_row(
                 (Status::Unsupported, vec![reason.clone()])
             }
         }
-        MatrixEvidence::Recorded { case, control, detector, report, subject, release_scope, status } => {
+        MatrixEvidence::Recorded { case, control, detector, report, subject, status } => {
             if source.status != status.to_status() {
                 return (
                     Status::Fail,
@@ -653,7 +669,7 @@ fn evaluate_row(
                     detector,
                     report,
                     subject,
-                    release_scope,
+                    closing_release,
                     *status,
                 );
             if source.status == Status::Pass && status != Status::Pass {
@@ -672,9 +688,9 @@ fn evaluate_recorded(
     case_id: &str,
     control_id: &str,
     detector: &DetectorRef,
-    binding: &ReportBinding,
+    binding: &EvidenceBinding,
     subject: &ReportSubject,
-    release_scope: &ReleaseScope,
+    closing_release: &Result<PinnedRelease, String>,
     recorded_status: RecordedStatus,
 ) -> (Status, Vec<String>) {
     if !source.cases.iter().any(|case| case == case_id)
@@ -683,6 +699,10 @@ fn evaluate_recorded(
     {
         return (Status::Fail, vec!["recorded case/control do not match the R8 row".into()]);
     }
+    let pinned_release = match closing_release {
+        Ok(release) => release,
+        Err(problem) => return (Status::Unsupported, vec![format!("nominated closing release is unavailable: {problem}")]),
+    };
     let detector_id = match detector {
         DetectorRef::Mutation { id } if required.mutations.contains(id) => id,
         DetectorRef::Mutation { id } => {
@@ -698,18 +718,8 @@ fn evaluate_recorded(
         Ok(report) => report,
         Err(problem) => return (Status::Unsupported, vec![problem]),
     };
-    if !release_scope_matches(release_scope, &subject.release)
-    {
-        return (Status::Fail, vec!["release-scope label disagrees with the sealed release subject".into()]);
-    }
-    if !report_subject_matches(subject, &report.header) {
+    if !report_subject_matches(subject, &report.header, pinned_release) {
         return (Status::Fail, vec!["recorded subject does not match the sealed pair report".into()]);
-    }
-    if release_scope == &ReleaseScope::Development {
-        return (
-            Status::Unsupported,
-            vec!["the sealed report uses a development release, not the closing subject".into()],
-        );
     }
     if report.header.mutation_id != detector_id.as_str() {
         return (Status::Fail, vec!["sealed report names a different mutation subject".into()]);
@@ -802,40 +812,63 @@ fn mutation_detector(root: &Path, id: &str) -> Result<Option<RegisteredMutation>
     }))
 }
 
-fn load_bound_observation_report(root: &Path, binding: &ReportBinding) -> Result<ParsedReport, String> {
-    let bytes = read_bound_report(root, binding)?;
+fn load_closing_release(root: &Path, nomination: &ClosingRelease) -> Result<PinnedRelease, String> {
+    let (release_id, manifest) = match nomination {
+        ClosingRelease::NotNominated { reason } => return Err(format!("not nominated: {reason}")),
+        ClosingRelease::Nominated { release_id, manifest } => (release_id, manifest),
+    };
+    let bytes = read_bound_bytes(root, manifest)?;
+    let decoded: a2_release::ReleaseManifest =
+        a2_release::decode_json(&bytes, "nominated closing release manifest").map_err(|problem| problem.to_string())?;
+    decoded.validate().map_err(|problem| format!("invalid nominated release manifest: {problem}"))?;
+    let canonical = a2_release::canonical_json(&decoded).map_err(|problem| problem.to_string())?;
+    if bytes != canonical {
+        return Err("nominated release manifest bytes are not canonical".into());
+    }
+    let actual_id = decoded.release_id.hex();
+    if actual_id != *release_id {
+        return Err("nominated release ID does not match the retained manifest bytes".into());
+    }
+    Ok(PinnedRelease {
+        release_id: decoded.release_id,
+        manifest_digest: a2_release::Digest::parse(&manifest.blake3).map_err(|problem| problem.to_string())?,
+    })
+}
+
+fn load_bound_observation_report(root: &Path, binding: &EvidenceBinding) -> Result<ParsedReport, String> {
+    let bytes = read_bound_bytes(root, binding)?;
     parse_report(&bytes).map_err(|problem| format!("{}: {problem}", binding.path))
 }
 
-fn load_bound_pair_report(root: &Path, binding: &ReportBinding) -> Result<PairReport, String> {
-    let bytes = read_bound_report(root, binding)?;
+fn load_bound_pair_report(root: &Path, binding: &EvidenceBinding) -> Result<PairReport, String> {
+    let bytes = read_bound_bytes(root, binding)?;
     parse_pair_report(&bytes).map_err(|problem| format!("{}: {problem}", binding.path))
 }
 
-fn read_bound_report(root: &Path, binding: &ReportBinding) -> Result<Vec<u8>, String> {
+fn read_bound_bytes(root: &Path, binding: &EvidenceBinding) -> Result<Vec<u8>, String> {
     if !valid_digest(&binding.blake3) {
-        return Err("report binding has an invalid BLAKE3 digest".into());
+        return Err("evidence binding has an invalid BLAKE3 digest".into());
     }
     let relative = Path::new(&binding.path);
     if relative.as_os_str().is_empty()
         || relative.components().any(|component| !matches!(component, Component::Normal(_)))
     {
-        return Err("report path must be relative and contain only normal path components".into());
+        return Err("evidence path must be relative and contain only normal path components".into());
     }
     let evidence_root = match binding.store {
-        ReportStore::WorkspaceEvidence => workspace_evidence_root(root),
+        EvidenceStore::WorkspaceEvidence => workspace_evidence_root(root),
     }
     .ok_or_else(|| "workspace evidence directory is absent".to_string())?;
     let path = evidence_root.join(relative);
     reject_symlink_path(&evidence_root, relative)?;
-    let bytes = fs::read(&path).map_err(|e| format!("cannot read bound report {}: {e}", path.display()))?;
-    if !report_digest_matches(&bytes, &binding.blake3) {
-        return Err(format!("report digest mismatch for {}", binding.path));
+    let bytes = fs::read(&path).map_err(|e| format!("cannot read bound evidence {}: {e}", path.display()))?;
+    if !bound_digest_matches(&bytes, &binding.blake3) {
+        return Err(format!("evidence digest mismatch for {}", binding.path));
     }
     Ok(bytes)
 }
 
-fn report_digest_matches(bytes: &[u8], expected: &str) -> bool {
+fn bound_digest_matches(bytes: &[u8], expected: &str) -> bool {
     valid_digest(expected) && blake3::hash(bytes).to_hex().as_str() == expected
 }
 
@@ -983,7 +1016,8 @@ fn parse_case(mut fields: BTreeMap<String, StrictValue>) -> Result<(String, Repo
 fn parse_pair_header(mut fields: BTreeMap<String, StrictValue>) -> Result<PairReportHeader, String> {
     let expected: BTreeSet<&str> = [
         "schema",
-        "release",
+        "release_id",
+        "release_manifest_digest",
         "contrast_field",
         "baseline_server_digest",
         "mutated_server_digest",
@@ -1007,7 +1041,8 @@ fn parse_pair_header(mut fields: BTreeMap<String, StrictValue>) -> Result<PairRe
         return Err("mutated executable did not build successfully".into());
     }
     let header = PairReportHeader {
-        release: take_string(&mut fields, "release")?,
+        release_id: take_string(&mut fields, "release_id")?,
+        release_manifest_digest: take_string(&mut fields, "release_manifest_digest")?,
         contrast_field: take_string(&mut fields, "contrast_field")?,
         baseline_server_digest: take_string(&mut fields, "baseline_server_digest")?,
         mutated_server_digest: take_string(&mut fields, "mutated_server_digest")?,
@@ -1016,7 +1051,8 @@ fn parse_pair_header(mut fields: BTreeMap<String, StrictValue>) -> Result<PairRe
         detector: take_string(&mut fields, "detector")?,
         patch_digest: take_string(&mut fields, "patch_digest")?,
     };
-    if header.release.trim().is_empty()
+    if !valid_digest(&header.release_id)
+        || !valid_digest(&header.release_manifest_digest)
         || !valid_identifier(&header.contrast_field)
         || header.mutation_id.trim().is_empty()
         || header.detector.trim().is_empty()
@@ -1085,8 +1121,15 @@ fn take_value(fields: &mut BTreeMap<String, StrictValue>, key: &str) -> Result<S
     fields.remove(key).ok_or_else(|| format!("report field {key} is missing"))
 }
 
-fn report_subject_matches(subject: &ReportSubject, report: &PairReportHeader) -> bool {
-    subject.release == report.release
+fn report_subject_matches(
+    subject: &ReportSubject,
+    report: &PairReportHeader,
+    closing_release: &PinnedRelease,
+) -> bool {
+    subject.release_id == closing_release.release_id.hex()
+        && subject.release_manifest_digest == closing_release.manifest_digest.hex()
+        && subject.release_id == report.release_id
+        && subject.release_manifest_digest == report.release_manifest_digest
         && subject.baseline_server_digest == report.baseline_server_digest
         && subject.mutated_server_digest == report.mutated_server_digest
         && subject.driver_digest == report.driver_digest
@@ -1114,25 +1157,17 @@ impl RecordedStatus {
     }
 }
 
-fn release_is_development(value: &str) -> bool {
-    Path::new(value)
-        .components()
-        .any(|component| matches!(component, Component::Normal(part) if part == ".work" || part == "tmp"))
-}
-
-fn release_scope_matches(scope: &ReleaseScope, release: &str) -> bool {
-    if !Path::new(release).is_absolute() {
-        return false;
-    }
-    match scope {
-        ReleaseScope::Development => release_is_development(release),
-        ReleaseScope::Closing => !release_is_development(release),
-    }
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    struct ScratchDir(PathBuf);
+
+    impl Drop for ScratchDir {
+        fn drop(&mut self) {
+            let _ = fs::remove_dir_all(&self.0);
+        }
+    }
 
     const R8_CONTRACTS: &str = r#"
 A01 FND-01,FND-02
@@ -1254,7 +1289,8 @@ A50 INF-02,INF-13
     fn pair_report() -> PairReport {
         PairReport {
             header: PairReportHeader {
-                release: "/opt/releases/closing".into(),
+                release_id: "a".repeat(64),
+                release_manifest_digest: "b".repeat(64),
                 contrast_field: "target".into(),
                 baseline_server_digest: "0".repeat(64),
                 mutated_server_digest: "1".repeat(64),
@@ -1274,6 +1310,27 @@ A50 INF-02,INF-13
                 ),
             ]),
         }
+    }
+
+    fn test_release_manifest() -> a2_release::ReleaseManifest {
+        use a2_release::{Digest, EngineDescriptor, OriginClass, PayloadEntry, PayloadRole, ReleaseCore, ReleaseOrigin};
+
+        let entries = PayloadRole::ALL
+            .into_iter()
+            .map(|role| PayloadEntry {
+                role,
+                path: role.filename().into(),
+                length_decimal: "0".into(),
+                blake3: Digest::of(b""),
+                format_version: role.format_version(),
+            })
+            .collect();
+        a2_release::ReleaseManifest::new(ReleaseCore {
+            engine_requirement: EngineDescriptor::current(),
+            origin: ReleaseOrigin { class: OriginClass::Authored, recipe_digest: Digest::of(b"recipe") },
+            entries,
+        })
+        .expect("valid test release manifest")
     }
 
     #[test]
@@ -1306,15 +1363,15 @@ A50 INF-02,INF-13
     #[test]
     fn pair_report_requires_complete_unique_results_and_a_successful_mutant_build() {
         let good = br#"[
-          {"schema":"a2-matrix-pair/1","release":"/opt/releases/closing","contrast_field":"target","baseline_server_digest":"0000000000000000000000000000000000000000000000000000000000000000","mutated_server_digest":"1111111111111111111111111111111111111111111111111111111111111111","driver_digest":"2222222222222222222222222222222222222222222222222222222222222222","mutation_id":"floor-to-truncation","detector":"divergence:post","patch_digest":"3333333333333333333333333333333333333333333333333333333333333333","mutation_build":"success"},
+          {"schema":"a2-matrix-pair/2","release_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","release_manifest_digest":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","contrast_field":"target","baseline_server_digest":"0000000000000000000000000000000000000000000000000000000000000000","mutated_server_digest":"1111111111111111111111111111111111111111111111111111111111111111","driver_digest":"2222222222222222222222222222222222222222222222222222222222222222","mutation_id":"floor-to-truncation","detector":"divergence:post","patch_digest":"3333333333333333333333333333333333333333333333333333333333333333","mutation_build":"success"},
           {"case":"unsafe-case","role":"unsafe-case","input":{"action":"strike","target":"invalid"},"baseline_expected":{"post":"ok"},"baseline_observed":{"post":"ok"},"mutated_observed":{"post":"wrong"},"fired_detector":"divergence:post"},
           {"case":"valid-control","role":"valid-control","input":{"action":"strike","target":"valid"},"baseline_expected":{"post":"control"},"baseline_observed":{"post":"control"},"mutated_observed":{"post":"control"},"fired_detector":null}
         ]"#;
         assert!(parse_pair_report(good).is_ok());
         assert!(parse_pair_report(&good[..good.len() - 2]).is_err());
-        let nested_duplicate = br#"[{"schema":"a2-matrix-pair/1","release":"/opt/releases/closing","contrast_field":"target","baseline_server_digest":"0000000000000000000000000000000000000000000000000000000000000000","mutated_server_digest":"1111111111111111111111111111111111111111111111111111111111111111","driver_digest":"2222222222222222222222222222222222222222222222222222222222222222","mutation_id":"floor-to-truncation","detector":"divergence:post","patch_digest":"3333333333333333333333333333333333333333333333333333333333333333","mutation_build":"success"},{"case":"unsafe-case","role":"unsafe-case","input":{"target":"invalid"},"baseline_expected":{"post":"ok","post":"other"},"baseline_observed":{"post":"ok"},"mutated_observed":{"post":"wrong"},"fired_detector":"divergence:post"},{"case":"valid-control","role":"valid-control","input":{"target":"valid"},"baseline_expected":"ok","baseline_observed":"ok","mutated_observed":"ok","fired_detector":null}]"#;
+        let nested_duplicate = br#"[{"schema":"a2-matrix-pair/2","release_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","release_manifest_digest":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","contrast_field":"target","baseline_server_digest":"0000000000000000000000000000000000000000000000000000000000000000","mutated_server_digest":"1111111111111111111111111111111111111111111111111111111111111111","driver_digest":"2222222222222222222222222222222222222222222222222222222222222222","mutation_id":"floor-to-truncation","detector":"divergence:post","patch_digest":"3333333333333333333333333333333333333333333333333333333333333333","mutation_build":"success"},{"case":"unsafe-case","role":"unsafe-case","input":{"target":"invalid"},"baseline_expected":{"post":"ok","post":"other"},"baseline_observed":{"post":"ok"},"mutated_observed":{"post":"wrong"},"fired_detector":"divergence:post"},{"case":"valid-control","role":"valid-control","input":{"target":"valid"},"baseline_expected":"ok","baseline_observed":"ok","mutated_observed":"ok","fired_detector":null}]"#;
         assert!(parse_pair_report(nested_duplicate).is_err());
-        let missing_control_result = br#"[{"schema":"a2-matrix-pair/1","release":"/opt/releases/closing","contrast_field":"target","baseline_server_digest":"0000000000000000000000000000000000000000000000000000000000000000","mutated_server_digest":"1111111111111111111111111111111111111111111111111111111111111111","driver_digest":"2222222222222222222222222222222222222222222222222222222222222222","mutation_id":"floor-to-truncation","detector":"divergence:post","patch_digest":"3333333333333333333333333333333333333333333333333333333333333333","mutation_build":"success"},{"case":"unsafe-case","role":"unsafe-case","input":{"target":"invalid"},"baseline_expected":"ok","baseline_observed":"ok","mutated_observed":"wrong","fired_detector":"divergence:post"},{"case":"valid-control","role":"valid-control","input":{"target":"valid"},"baseline_expected":"ok","baseline_observed":"ok","mutated_observed":"ok"}]"#;
+        let missing_control_result = br#"[{"schema":"a2-matrix-pair/2","release_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","release_manifest_digest":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","contrast_field":"target","baseline_server_digest":"0000000000000000000000000000000000000000000000000000000000000000","mutated_server_digest":"1111111111111111111111111111111111111111111111111111111111111111","driver_digest":"2222222222222222222222222222222222222222222222222222222222222222","mutation_id":"floor-to-truncation","detector":"divergence:post","patch_digest":"3333333333333333333333333333333333333333333333333333333333333333","mutation_build":"success"},{"case":"unsafe-case","role":"unsafe-case","input":{"target":"invalid"},"baseline_expected":"ok","baseline_observed":"ok","mutated_observed":"wrong","fired_detector":"divergence:post"},{"case":"valid-control","role":"valid-control","input":{"target":"valid"},"baseline_expected":"ok","baseline_observed":"ok","mutated_observed":"ok"}]"#;
         assert!(parse_pair_report(missing_control_result).is_err());
         let compile_error = std::str::from_utf8(good).unwrap().replace("\"success\"", "\"compile-error\"");
         assert!(parse_pair_report(compile_error.as_bytes()).is_err());
@@ -1328,29 +1385,99 @@ A50 INF-02,INF-13
     fn recorded_subject_must_match_the_immutable_pair_report_subject() {
         let report = pair_report();
         let subject = ReportSubject {
-            release: report.header.release.clone(),
+            release_id: report.header.release_id.clone(),
+            release_manifest_digest: report.header.release_manifest_digest.clone(),
             baseline_server_digest: report.header.baseline_server_digest.clone(),
             mutated_server_digest: report.header.mutated_server_digest.clone(),
             driver_digest: report.header.driver_digest.clone(),
         };
-        assert!(report_subject_matches(&subject, &report.header));
-        assert!(release_scope_matches(&ReleaseScope::Closing, &subject.release));
-        assert!(!release_scope_matches(&ReleaseScope::Closing, "/workspace/.work/tmp/dev-release"));
+        let pinned_release = PinnedRelease {
+            release_id: a2_release::Digest::parse(&subject.release_id).unwrap(),
+            manifest_digest: a2_release::Digest::parse(&subject.release_manifest_digest).unwrap(),
+        };
+        assert!(report_subject_matches(&subject, &report.header, &pinned_release));
         let wrong_subject = ReportSubject {
             driver_digest: "4".repeat(64),
             ..subject
         };
-        assert!(!report_subject_matches(&wrong_subject, &report.header));
-        assert!(!release_scope_matches(&ReleaseScope::Closing, "relative-release"));
+        assert!(!report_subject_matches(&wrong_subject, &report.header, &pinned_release));
+    }
+
+    #[test]
+    fn pair_report_cannot_designate_itself_as_the_closing_release() {
+        let report = pair_report();
+        let subject = ReportSubject {
+            release_id: report.header.release_id.clone(),
+            release_manifest_digest: report.header.release_manifest_digest.clone(),
+            baseline_server_digest: report.header.baseline_server_digest.clone(),
+            mutated_server_digest: report.header.mutated_server_digest.clone(),
+            driver_digest: report.header.driver_digest.clone(),
+        };
+        let nominated = PinnedRelease {
+            release_id: a2_release::Digest::parse(&"c".repeat(64)).unwrap(),
+            manifest_digest: a2_release::Digest::parse(&"d".repeat(64)).unwrap(),
+        };
+        assert!(!report_subject_matches(&subject, &report.header, &nominated));
+    }
+
+    #[test]
+    fn a_recorded_matrix_pass_with_a_missing_nominated_manifest_is_rejected() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .expect("repository root");
+        let nomination = ClosingRelease::Nominated {
+            release_id: "a".repeat(64),
+            manifest: EvidenceBinding {
+                store: EvidenceStore::WorkspaceEvidence,
+                path: "nonexistent-closing-release/release.json".into(),
+                blake3: "b".repeat(64),
+            },
+        };
+        let closing_release = load_closing_release(&root, &nomination);
+        assert!(closing_release.is_err());
+
+        let required = RequiredFile {
+            matrix: (1..=MATRIX_COUNT).map(|n| format!("A{n:02}")).collect(),
+            mutations: vec!["unregistered-test-mutation".into()],
+            obligations: Vec::new(),
+        };
+        let source = MatrixSourceRow {
+            id: "A01".into(),
+            contracts: vec!["FND-01".into()],
+            cases: vec!["unsafe-case".into()],
+            control: "valid-control".into(),
+            status: Status::Pass,
+        };
+        let evidence = MatrixEvidence::Recorded {
+            case: "unsafe-case".into(),
+            control: "valid-control".into(),
+            detector: DetectorRef::Mutation { id: "unregistered-test-mutation".into() },
+            report: EvidenceBinding {
+                store: EvidenceStore::WorkspaceEvidence,
+                path: "pair-report.json".into(),
+                blake3: "c".repeat(64),
+            },
+            subject: ReportSubject {
+                release_id: "a".repeat(64),
+                release_manifest_digest: "b".repeat(64),
+                baseline_server_digest: "d".repeat(64),
+                mutated_server_digest: "e".repeat(64),
+                driver_digest: "f".repeat(64),
+            },
+            status: RecordedStatus::Pass,
+        };
+        let (status, _) = evaluate_row(&root, &required, &source, &evidence, &closing_release);
+        assert_eq!(status, Status::Fail);
     }
 
     #[test]
     fn a_report_is_accepted_only_at_its_committed_digest() {
         let bytes = br#"[{"sealed":"report"}]"#;
         let digest = blake3::hash(bytes).to_hex().to_string();
-        assert!(report_digest_matches(bytes, &digest));
-        assert!(!report_digest_matches(bytes, &"0".repeat(64)));
-        assert!(!report_digest_matches(bytes, "not-a-digest"));
+        assert!(bound_digest_matches(bytes, &digest));
+        assert!(!bound_digest_matches(bytes, &"0".repeat(64)));
+        assert!(!bound_digest_matches(bytes, "not-a-digest"));
     }
 
     #[test]
@@ -1374,16 +1501,18 @@ A50 INF-02,INF-13
             status: Status::Pass,
         };
         let subject = ReportSubject {
-            release: "/opt/releases/closing".into(),
+            release_id: "a".repeat(64),
+            release_manifest_digest: "b".repeat(64),
             baseline_server_digest: "0".repeat(64),
             mutated_server_digest: "1".repeat(64),
             driver_digest: "2".repeat(64),
         };
-        let binding = ReportBinding {
-            store: ReportStore::WorkspaceEvidence,
+        let binding = EvidenceBinding {
+            store: EvidenceStore::WorkspaceEvidence,
             path: "missing-pair.json".into(),
             blake3: "3".repeat(64),
         };
+        let closing_release = Err("not nominated".into());
         let (status, _) = evaluate_recorded(
             &root,
             &required,
@@ -1393,7 +1522,7 @@ A50 INF-02,INF-13
             &DetectorRef::Mutation { id: "unregistered-test-mutation".into() },
             &binding,
             &subject,
-            &ReleaseScope::Closing,
+            &closing_release,
             RecordedStatus::Pass,
         );
         assert_eq!(status, Status::Fail);
@@ -1407,7 +1536,7 @@ A50 INF-02,INF-13
             &DetectorRef::Mutation { id: "unregistered-test-mutation".into() },
             &binding,
             &subject,
-            &ReleaseScope::Closing,
+            &closing_release,
             RecordedStatus::Pass,
         );
         assert_eq!(status, Status::Fail);
@@ -1421,7 +1550,7 @@ A50 INF-02,INF-13
             &DetectorRef::Mutation { id: "unregistered-test-mutation".into() },
             &binding,
             &subject,
-            &ReleaseScope::Closing,
+            &closing_release,
             RecordedStatus::Pass,
         );
         assert_eq!(status, Status::Unsupported);
@@ -1429,17 +1558,69 @@ A50 INF-02,INF-13
 
     #[test]
     fn evidence_schema_rejects_unbound_recorded_statuses_and_unknown_fields() {
-        let missing_pair = r#"{"schema":"a2-matrix-evidence/1","rows":[{"id":"A01","evidence":{"state":"recorded","case":"case-1","status":"pass"}}]}"#;
+        let missing_pair = r#"{"schema":"a2-matrix-evidence/2","closing_release":{"state":"not-nominated","reason":"none"},"rows":[{"id":"A01","evidence":{"state":"recorded","case":"case-1","status":"pass"}}]}"#;
         assert!(serde_json::from_str::<MatrixEvidenceFile>(missing_pair).is_err());
 
-        let extra_field = r#"{"schema":"a2-matrix-evidence/1","rows":[{"id":"A01","evidence":{"state":"not-run","reason":"no run","observations":[],"comment":"ignored?"}}]}"#;
+        let extra_field = r#"{"schema":"a2-matrix-evidence/2","closing_release":{"state":"not-nominated","reason":"none"},"rows":[{"id":"A01","evidence":{"state":"not-run","reason":"no run","observations":[],"comment":"ignored?"}}]}"#;
         assert!(serde_json::from_str::<MatrixEvidenceFile>(extra_field).is_err());
     }
 
     #[test]
-    fn development_release_paths_cannot_close_a_matrix_row() {
-        assert!(release_is_development("/workspace/.work/tmp/resumed-release"));
-        assert!(!release_is_development("/opt/releases/closing"));
+    fn a_nominated_closing_release_is_qualified_by_retained_manifest_bytes_and_id() {
+        use std::sync::atomic::{AtomicUsize, Ordering};
+
+        static NEXT: AtomicUsize = AtomicUsize::new(0);
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .expect("repository root");
+        let scratch_path = repo.join(".work/tmp").join(format!(
+            "matrix-release-binding-{}-{}",
+            std::process::id(),
+            NEXT.fetch_add(1, Ordering::Relaxed)
+        ));
+        fs::create_dir_all(&scratch_path).expect("matrix scratch directory");
+        let scratch = ScratchDir(scratch_path);
+
+        let manifest = test_release_manifest();
+        let bytes = a2_release::canonical_json(&manifest).expect("canonical release manifest");
+        let manifest_path = scratch.0.join(".work/evidence/subject/release.json");
+        fs::create_dir_all(manifest_path.parent().expect("manifest parent")).expect("evidence directory");
+        fs::write(&manifest_path, &bytes).expect("retained release manifest");
+        let manifest_digest = blake3::hash(&bytes).to_hex().to_string();
+        let nomination = ClosingRelease::Nominated {
+            release_id: manifest.release_id.hex(),
+            manifest: EvidenceBinding {
+                store: EvidenceStore::WorkspaceEvidence,
+                path: "subject/release.json".into(),
+                blake3: manifest_digest.clone(),
+            },
+        };
+
+        let pinned = load_closing_release(&scratch.0, &nomination)
+            .expect("retained manifest qualifies");
+        assert_eq!(pinned.release_id.hex(), manifest.release_id.hex());
+        assert_eq!(pinned.manifest_digest.hex(), manifest_digest);
+
+        let absent = ClosingRelease::Nominated {
+            release_id: manifest.release_id.hex(),
+            manifest: EvidenceBinding {
+                store: EvidenceStore::WorkspaceEvidence,
+                path: "not-present/release.json".into(),
+                blake3: manifest_digest,
+            },
+        };
+        assert!(load_closing_release(&scratch.0, &absent).is_err());
+
+        let wrong_id = ClosingRelease::Nominated {
+            release_id: "f".repeat(64),
+            manifest: EvidenceBinding {
+                store: EvidenceStore::WorkspaceEvidence,
+                path: "subject/release.json".into(),
+                blake3: blake3::hash(&bytes).to_hex().to_string(),
+            },
+        };
+        assert!(load_closing_release(&scratch.0, &wrong_id).is_err());
     }
 
     #[test]
