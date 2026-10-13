@@ -5,5 +5,5 @@
   "case": "w-a10-repeat-leave-case",
   "control": "w-a10-distinct-member-leave-control",
   "contrast_field": "/steps/1/input/turn/actor",
-  "scope": "This pair contrasts a repeated membership departure with a distinct member's departure; it does not exercise commitment expiry or a cutoff."
+  "scope": "This pair contrasts a second turn while the just-departed actor still has an active wait with an eligible member's departure; the busy turn is refused before its act is checked, so this does not test duplicate withdrawal, commitment expiry, or cutoff settlement."
 }
