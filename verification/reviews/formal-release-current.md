@@ -262,3 +262,23 @@ is unchanged. Direct JSON equality checks confirm each certificate's
 subject equals its corresponding exported object and that its reviewer
 equals the exported reviewer. The four rejected whole claims receive no
 certificate; the registration-only approval remains separate.
+
+## Exact rejected-decision records
+
+REL-02, REL-08, REL-09 and REL-12 now have exact-subject records with reviewer
+`formal-release-current` and decision `rejected`. Their subjects were copied
+unchanged from the coordinator's successful current retention export using
+schema `a2-verification-review-subjects/1`. Direct JSON comparison confirms
+that all four subject objects equal the corresponding subjects in the
+reviewed current export; no digest was reconstructed and no earlier
+certificate was reused. Each new record also passes direct subject equality
+against the supplied retention export.
+
+These records preserve the whole-claim decisions above: REL-02 lacks the
+claimed compatibility semantics; REL-08 lacks runtime execution; REL-09
+lacks the required relation between retained and re-encoded fingerprints;
+REL-12 lacks checker-result and certificate record identity semantics.
+Proper registration of `bridgeBossFault_none` records only its separately
+reviewed theorem and does not approve REL-02. A rejected decision is meant
+to fail the review decision gate visibly, rather than appear as an absent
+review. None of these four records authorizes approval or qualification.
