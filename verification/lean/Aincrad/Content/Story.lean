@@ -278,7 +278,6 @@ private def u8 : Parser Nat := withCall rawByte
 private def u16 : Parser Nat := withCall (rawVarint 16)
 private def u32 : Parser Nat := withCall (rawVarint 32)
 private def transparentU16 : Parser Nat := withCall u16
-private def transparentU32 : Parser Nat := withCall u32
 
 private def boolean : Parser Bool := withCall do
   match ← rawByte with
@@ -445,7 +444,7 @@ private partial def readValue : Parser Value := withCall do
   | 0 => return .number (← signed32)
   | 1 => return .bool (← boolean)
   | 2 => return .entity (← readEntityId)
-  | 3 => return .event (← transparentU32)
+  | 3 => return .event (← u32)
   | 4 => return .fact (← vector readValue)
   | 5 => return .group (← vector readEntityId)
   | _ => throw .decode
