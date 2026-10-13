@@ -146,7 +146,7 @@ impl<'a> Ctx<'a> {
         if !decision.options.is_empty() {
             let chosen=decision.method.and_then(|method|decision.options.iter().find(|option|option.id==method.0));
             // In words first: what was chosen over what, how clearly, and what decided it. The figures follow.
-            let who=self.label(Ref::Player(decision.player));
+            let who=self.mention(Ref::Player(decision.player));
             let mut said=vec![self.say_plain("why-row-had-open-the-first-thing",&[("{time}",(capital(&when_said(decision.time))).to_string()),("{who}",(who).to_string()),("{courses}",(plural(i64::from(decision.open),"course","courses")).to_string()),("{id}",(chosen.map_or(String::new(),|chosen|format!(" and chose to {}",self.bold(self.method(chosen.id))))).to_string()),("{action}",(action_said(self,&decision.action)).to_string())])];
             let mut figures=Vec::new();
             if let (Some((margin,close)),Some(other),Some(chosen))=(decision.margin(),decision.runner_up(),chosen) {
@@ -275,7 +275,8 @@ impl<'a> Ctx<'a> {
     }
     /// A list of events told, one row each with its day at the right, for what a sheet's event came of and what came of it.
     fn chain_said(&self,events:&[&ChronicleEvent])->String {
-        events.iter().map(|event|detail_row(&self.told_event(event),&format!("Day\u{a0}{}",event.time.day()))).collect()
+        let rows=events.iter().map(|event|(format!("Day\u{a0}{}",event.time.day()),self.told_event(event),())).collect();
+        super::works::fold_alike(rows).into_iter().map(|(day,told,())|detail_row(&told,&day)).collect()
     }
     /// What an event that was no decision does record, where nothing records why it was done:
     /// where and when it happened, and each earlier event or promise it followed from.
@@ -433,7 +434,7 @@ impl<'a> Ctx<'a> {
             },
             (None,Some(decision))=>{
                 let chosen=decision.method.and_then(|method|decision.options.iter().find(|option|option.id==method.0)).expect("a weighed decision chose one of its courses");
-                Some((self.say_plain("why-row-had-open-the-first-thing",&[("{time}",(capital(&when_said(decision.time))).to_string()),("{who}",(name).to_string()),("{courses}",(plural(i64::from(decision.open),"course","courses")).to_string()),("{id}",format!(" and chose to {}",self.method(chosen.id))),("{action}",(action_said(self,&decision.action)).to_string())]),decision))
+                Some((self.say_plain("why-row-had-open-the-first-thing",&[("{time}",(capital(&when_said(decision.time))).to_string()),("{who}",(self.mention(Ref::Player(id))).to_string()),("{courses}",(plural(i64::from(decision.open),"course","courses")).to_string()),("{id}",format!(" and chose to {}",self.method(chosen.id))),("{action}",(action_said(self,&decision.action)).to_string())]),decision))
             },
             (None,None)=>None,
         };

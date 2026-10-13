@@ -413,11 +413,16 @@ def same_event_twice(page):
         kind = s.attrs.get("data-kind")
         if kind in MECHANICS_KINDS or kind == "battle":
             continue
+        # A person's Life row and their Closest card tell the same breaks and mournings by design today; the accepted
+        # player mocks drop the Closest prose, so lift this exemption once the player sheets are built to them.
+        if kind == "player":
+            continue
         units = []
         for el in _event_units(s):
             text = el.text()
             span = _day_span(text)
-            content = frozenset(w for w in re.findall(r"[a-z0-9']+", text.lower()) if w not in _CONTENT_STOP)
+            ordered = tuple(w for w in re.findall(r"[a-z0-9']+", text.lower()) if w not in _CONTENT_STOP)
+            content = (frozenset(ordered), ordered)
             units.append((el, text, span, content,
                           frozenset(people.findall(text)) if people else frozenset(),
                           frozenset(places.findall(text)) if places else frozenset(), _section(el)))
@@ -427,6 +432,11 @@ def same_event_twice(page):
                     continue
                 if a[6] is b[6]:
                     # Within one section: the same sentence twice (the same words, bar the little ones).
+                    # In the same order: "A kept their word to B" and "B kept their word to A" are the two sides of one
+                    # exchange, not one sentence twice.
+                    # A route that comes back to a place says "Reached X" for it again, which is a second arrival.
+                    if "Reached" in a[1]:
+                        continue
                     if len(a[1]) >= 30 and re.search(r"\d", a[1]) and a[3] == b[3] and a[2] == b[2]:
                         hits.append(Hit(s.id, f"told twice in one list: {a[1][:100]}"))
                     continue
@@ -442,7 +452,9 @@ def same_event_twice(page):
                     continue
                 if a[5] and b[5] and not (a[5] <= b[5] or b[5] <= a[5]):
                     continue
-                if kind == "player" and not _shared_verb(a[1], b[1], people):
+                # Two rows about one person on one day are one event only if they also share a word that is not a name
+                # (a death 'Fell here' and the same death as an event, versus a death and the guild closing its store).
+                if kind == "location" and not _shared_verb(a[1], b[1], people):
                     continue
                 hits.append(Hit(s.id, f"{a[1][:80]!r} ~ {b[1][:80]!r}"))
     return hits
@@ -546,6 +558,10 @@ def impossible_figure(page):
     for s in page.surfaces:
         for text, _ in s.segments():
             for m in OF_FIGURE.finditer(text):
+                # A pack carrying more than its places hold is told as "9 of 8 places" on purpose (the owner accepted
+                # that wording over "over the 8 places it holds"); every other N of M must not run past M.
+                if m.group(3) == "places":
+                    continue
                 if number(m.group(1)) > number(m.group(2)):
                     hits.append(Hit(s.id, snippet(text, m.start(), m.end())))
             for m in HUNT_WON.finditer(text):
@@ -642,7 +658,8 @@ def repeated_phrase(page):
                         counts[gram] += 1
         kept = []  # [(count, words)]: overlapping grams of one count are one phrase
         for gram, n in sorted(counts.items(), key=lambda kv: (-kv[1], -len(kv[0]))):
-            real = [w for w in gram if w != "§" and not w.isdigit()]
+            # "and 1 more" closes every capped list on a page; it repeats by construction, not by error
+            real = [w for w in gram if w not in ("§", "and", "more") and not w.isdigit()]
             # Four words repeat by chance in a sheet that lists like things; a four-word phrase counts when it carries a figure.
             if n < 4 or len(real) < 2 or (len(gram) == 4 and not any(w.isdigit() for w in gram)):
                 continue

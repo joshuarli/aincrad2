@@ -131,11 +131,12 @@ impl Ctx<'_> {
         (shown,counted)
     }
     /// A company's recorded changes as the lines of a timeline, and a sentence counting the rest.
-    fn band_log(&self,events:Vec<&ChronicleEvent>)->(Vec<Value>,String) {
+    pub(super) fn band_log(&self,events:Vec<&ChronicleEvent>)->(Vec<Value>,String) {
         let (shown,counted)=self.log_split(events);
         let entries:Vec<String>=counted.iter().map(|(kind,count)|self.ledger_entry(*kind,*count)).collect();
         let ledger=if entries.is_empty() {String::new()} else {self.say_html("band-ledger",&[("{entries}",escape(&entries.join("; ")))])};
-        let lines=shown.into_iter().map(|event|context! {day=>self.say_plain("expedition-day",&[("{day}",event.time.day().to_string())]),told=>html(self.told_event(event))}).collect();
+        let rows=shown.into_iter().map(|event|(self.say_plain("expedition-day",&[("{day}",event.time.day().to_string())]),self.told_event(event),())).collect();
+        let lines=super::works::fold_alike(rows).into_iter().map(|(day,told,())|context! {day,told=>html(told)}).collect();
         (lines,ledger)
     }
     /// Some number of one kind of record, in the telling pack's words for that kind where it has them.
