@@ -8,21 +8,23 @@ use a2_sim::World;
 use serde::Deserialize;
 use std::path::PathBuf;
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct BoundaryCase {
     id: String,
     position: String,
     expected: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
 struct CheckpointCase {
     id: String,
     checkpoint: String,
     expected_error: String,
 }
 
-#[derive(Deserialize)]
+#[derive(Clone, Deserialize)]
 #[serde(untagged)]
 enum SessionCase {
     Boundary(BoundaryCase),
@@ -30,6 +32,117 @@ enum SessionCase {
 }
 
 const CASES: &str = include_str!("../../corpus/heldout/session-boundaries.json");
+const EXPECTED_BOUNDARIES: [(&str, &str, &str); 3] = [
+    (
+        "opportunity-one-millisecond-before-cutoff",
+        "before-cutoff",
+        "scheduled-and-applied",
+    ),
+    (
+        "opportunity-at-cutoff",
+        "at-cutoff",
+        "scheduled-and-applied",
+    ),
+    (
+        "opportunity-one-millisecond-after-cutoff",
+        "after-cutoff",
+        "rejected",
+    ),
+];
+const EXPECTED_CHECKPOINTS: [(&str, &str, &str); 4] = [
+    (
+        "checkpoint-truncated-header",
+        "truncated-header",
+        "truncated session header",
+    ),
+    (
+        "checkpoint-wrong-magic",
+        "wrong-magic",
+        "not a game session",
+    ),
+    (
+        "checkpoint-old-format",
+        "old-format",
+        "session format 1, expected 2",
+    ),
+    (
+        "checkpoint-truncated-payload",
+        "truncated-payload",
+        "any error",
+    ),
+];
+
+fn fixture_cases() -> Vec<SessionCase> {
+    serde_json::from_str(CASES).expect("authored held-out session cases are valid JSON")
+}
+
+fn has_exact_case_roster(cases: &[SessionCase]) -> bool {
+    let mut boundaries = Vec::new();
+    let mut checkpoints = Vec::new();
+    for case in cases {
+        match case {
+            SessionCase::Boundary(case) => boundaries.push((
+                case.id.as_str(),
+                case.position.as_str(),
+                case.expected.as_str(),
+            )),
+            SessionCase::Checkpoint(case) => checkpoints.push((
+                case.id.as_str(),
+                case.checkpoint.as_str(),
+                case.expected_error.as_str(),
+            )),
+        }
+    }
+    boundaries.sort_unstable();
+    checkpoints.sort_unstable();
+
+    let mut expected_boundaries = EXPECTED_BOUNDARIES.to_vec();
+    expected_boundaries.sort_unstable();
+    let mut expected_checkpoints = EXPECTED_CHECKPOINTS.to_vec();
+    expected_checkpoints.sort_unstable();
+    boundaries == expected_boundaries && checkpoints == expected_checkpoints
+}
+
+#[test]
+fn heldout_session_fixture_has_exact_case_roster() {
+    assert!(
+        has_exact_case_roster(&fixture_cases()),
+        "held-out session case identities, kinds, and parameters must match the authored roster"
+    );
+}
+
+#[test]
+fn heldout_session_fixture_rejects_duplicate_replacing_required_case() {
+    let mut cases = fixture_cases();
+    let original_len = cases.len();
+    let required = cases
+        .iter()
+        .position(|case| {
+            matches!(
+                case,
+                SessionCase::Boundary(BoundaryCase { id, .. })
+                    if id == "opportunity-one-millisecond-after-cutoff"
+            )
+        })
+        .expect("fixture contains the after-cutoff case");
+    let duplicate = cases
+        .iter()
+        .position(|case| {
+            matches!(
+                case,
+                SessionCase::Boundary(BoundaryCase { id, .. })
+                    if id == "opportunity-at-cutoff"
+            )
+        })
+        .expect("fixture contains the exact-cutoff case");
+    cases[required] = cases[duplicate].clone();
+
+    assert_eq!(cases.len(), original_len, "replacement preserves the census");
+    assert!(
+        !has_exact_case_roster(&cases),
+        "a duplicate cannot replace the required after-cutoff case"
+    );
+}
 
 fn session() -> GameSession {
     let release_path = std::env::var_os("A2_HELDOUT_RELEASE")
@@ -99,8 +212,8 @@ fn take_control(session: &mut GameSession) {
 #[test]
 #[ignore = "requires an explicit engine-compatible release through A2_HELDOUT_RELEASE"]
 fn heldout_session_inputs_obey_the_exact_opportunity_cutoff() {
-    let cases: Vec<SessionCase> = serde_json::from_str(CASES)
-        .expect("authored cutoff cases are valid JSON");
+    let cases = fixture_cases();
+    assert!(has_exact_case_roster(&cases), "exact held-out case roster");
     let cases: Vec<_> = cases
         .into_iter()
         .filter_map(|case| match case {
@@ -196,8 +309,8 @@ fn heldout_session_inputs_obey_the_exact_opportunity_cutoff() {
 #[test]
 #[ignore = "requires an explicit engine-compatible release through A2_HELDOUT_RELEASE"]
 fn heldout_session_restore_rejects_malformed_checkpoint_bytes() {
-    let cases: Vec<SessionCase> = serde_json::from_str(CASES)
-        .expect("authored checkpoint cases are valid JSON");
+    let cases = fixture_cases();
+    assert!(has_exact_case_roster(&cases), "exact held-out case roster");
     let cases: Vec<_> = cases
         .into_iter()
         .filter_map(|case| match case {
