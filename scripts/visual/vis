@@ -58,6 +58,15 @@ While `mocks_world` differs from `runs.90d.final_hash` the mocks are stale: the 
 another world's picture; budgets stay enforced. Redrawing the mocks from the current world means
 recording its hash in `mocks_world`, which ends both and enforces parity and the targets.
 
+Overlays. A surface of kind `overlay` is not a stored sheet: the search dialog and a hover card are
+reached by `ui`, a recipe the probe plays on the page ({ui: search, query} types a query; {ui: tip,
+mention, gone?, like?} opens the card of the first on-screen mention of that kind, or of the one whose
+card reads most like `like`, the mock's words). The real overlay is shot in a 1440x1000 window, set at
+the window's corner and cut to its own box; the mock is shot whole and cut to `mock_element`
+({selector, index, pseudo}: the nth match, or the card a `data-tip` draws with `pseudo`). Height, text,
+labels and odiff are then judged on those two boxes with the gates every surface has. `fixed` keeps an
+overlay out of `vis pins`; an overlay has no address.
+
 Pins (`vis pins`). Each mocked sheet is pinned to the subject whose stored sheet in the pristine
 page is comparable in size to the mock (`size_proxy`: a battle's moves, otherwise entries,
 the mock's being its rows plus its "and N more"; comparable is within half the mock's count or
@@ -81,7 +90,7 @@ in the mocks is `.log details`. Pseudo-elements are not inspected, nor is box-sh
 written in design.css that are 4px or more.
 """
 import argparse, concurrent.futures, contextlib, fcntl, hashlib, html as htmllib, json, math, os, re
-import resource, shutil, struct, subprocess, sys, tempfile, threading, time, unicodedata
+import resource, shutil, struct, subprocess, sys, tempfile, threading, time, unicodedata, zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -267,7 +276,11 @@ def chrome_args(width, height, budget_ms, *extra):
             f"--window-size={width},{height}", f"--virtual-time-budget={budget_ms}", *extra]
 
 
-def dump_dom(url, budget_ms, height=1000):
+# The window an overlay is measured and screenshot in; both must agree, since a card stands by its mention.
+OVERLAY_WINDOW = 1000
+
+
+def dump_dom(url, budget_ms, height=OVERLAY_WINDOW):
     done = subprocess.run(chrome_args(WIDTH, height, budget_ms, "--dump-dom", url), capture_output=True, text=True)
     if done.returncode != 0:
         die(f"chrome failed on {url}: {done.stderr[-400:]}")
@@ -290,6 +303,65 @@ def png_size(path):
     return struct.unpack(">II", head[16:24])
 
 
+def crop_png(src, dst, rect):
+    """Writes the part of a PNG (8-bit RGB or RGBA, not interlaced: what Chrome writes) inside rect
+    {x, y, w, h}; the part outside the image is a failure, since a box that is not in the window was not
+    shot. Only the rows down to the box are decoded."""
+    data = Path(src).read_bytes()
+    if data[:8] != b"\x89PNG\r\n\x1a\n":
+        die(f"{src} is not a PNG")
+    pos, idat, head = 8, [], None
+    while pos < len(data):
+        size, kind = struct.unpack(">I4s", data[pos:pos + 8])
+        body = data[pos + 8:pos + 8 + size]
+        if kind == b"IHDR":
+            head = struct.unpack(">IIBBBBB", body)
+        elif kind == b"IDAT":
+            idat.append(body)
+        pos += 12 + size
+    width, height, depth, color, _, _, interlace = head
+    if depth != 8 or color not in (2, 6) or interlace:
+        die(f"{src}: only 8-bit RGB/RGBA PNGs are cut (depth {depth}, color type {color}, interlace {interlace})")
+    x, y, w, h = (int(rect[k]) for k in "xywh")
+    if x < 0 or y < 0 or w <= 0 or h <= 0 or x + w > width or y + h > height:
+        die(f"{dst}: box {x},{y} {w}x{h} is not inside the {width}x{height} shot of {src}")
+    bpp = 3 if color == 2 else 4
+    stride = width * bpp
+    raw = zlib.decompress(b"".join(idat))
+    prior = bytearray(stride)
+    kept = []
+    for row in range(y + h):
+        offset = row * (stride + 1)
+        kind, line = raw[offset], bytearray(raw[offset + 1:offset + 1 + stride])
+        if kind == 1:
+            for i in range(bpp, stride):
+                line[i] = (line[i] + line[i - bpp]) & 255
+        elif kind == 2:
+            line = bytearray((a + b) & 255 for a, b in zip(line, prior))
+        elif kind == 3:
+            for i in range(stride):
+                line[i] = (line[i] + (((line[i - bpp] if i >= bpp else 0) + prior[i]) >> 1)) & 255
+        elif kind == 4:
+            for i in range(stride):
+                a = line[i - bpp] if i >= bpp else 0
+                b = prior[i]
+                c = prior[i - bpp] if i >= bpp else 0
+                p = a + b - c
+                pa, pb, pc = abs(p - a), abs(p - b), abs(p - c)
+                line[i] = (line[i] + (a if pa <= pb and pa <= pc else b if pb <= pc else c)) & 255
+        elif kind != 0:
+            die(f"{src}: unknown PNG filter {kind}")
+        prior = line
+        if row >= y:
+            kept.append(b"\x00" + bytes(line[x * bpp:(x + w) * bpp]))
+
+    def chunk(kind, body):
+        return struct.pack(">I", len(body)) + kind + body + struct.pack(">I", zlib.crc32(kind + body))
+
+    Path(dst).write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, color, 0, 0, 0))
+                          + chunk(b"IDAT", zlib.compress(b"".join(kept), 6)) + chunk(b"IEND", b""))
+
+
 # ---------------------------------------------------------------------------------------------
 # The in-page probe
 
@@ -305,9 +377,7 @@ html.vis-capture .modal-body { overflow: visible !important; }
 </style><script>
 (async () => {
 const CFG = __CFG__;
-const wait = ms => new Promise(r => setTimeout(r, ms));
-const settle = async (pred, tries = 150) => { for (let i = 0; i < tries; i++) { if (pred()) return true; await wait(20); } return false; };
-const LAYER = '.modal-layer:not(.closing):not([hidden])';
+__OVERLAY_JS__
 const topModal = () => [...document.querySelectorAll(LAYER + ' .modal')].at(-1) || null;
 const describe = el => el.localName + (el.classList.length ? '.' + [...el.classList].slice(0, 2).join('.') : '');
 const clear = v => v === 'transparent' || /^rgba\(.*,\s*0\)$/.test(v) || /\/\s*0\)$/.test(v);
@@ -447,6 +517,26 @@ function styleTally(root) {
   return { boxes, tally };
 }
 
+// The part of a static mock that stands for an overlay of the real page: the nth element a selector finds, or the card
+// a pseudo-element draws from the element's `data-tip` (its box is worked out from its computed style, which is
+// all a pseudo-element offers). Its rectangle is in page coordinates, so the mock's screenshot can be cut to it.
+function elementView({ selector, index = 0, pseudo = null }) {
+  const el = [...document.querySelectorAll(selector)][index];
+  if (!el) return null;
+  const box = el.getBoundingClientRect();
+  if (!pseudo) {
+    return { x: Math.floor(box.left + scrollX), y: Math.floor(box.top + scrollY), w: Math.ceil(box.width), h: Math.ceil(box.height),
+             text: visibleText(el), labels: labelsOf(el) };
+  }
+  const ps = getComputedStyle(el, pseudo);
+  const n = key => parseFloat(ps[key]) || 0;
+  const fringe = (a, b) => ps.boxSizing === 'border-box' ? 0 : n(a) + n(b);
+  const w = n('width') + fringe('paddingLeft', 'paddingRight') + fringe('borderLeftWidth', 'borderRightWidth');
+  const h = n('height') + fringe('paddingTop', 'paddingBottom') + fringe('borderTopWidth', 'borderBottomWidth');
+  return { x: Math.floor(box.left + scrollX + n('left') + n('marginLeft')), y: Math.floor(box.top + scrollY + n('top') + n('marginTop')),
+           w: Math.ceil(w), h: Math.ceil(h), text: (el.getAttribute('data-tip') || '').replace(/\s+/g, ' ').trim(), labels: [] };
+}
+
 await new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r));
 await wait(500);
 const out = [];
@@ -460,58 +550,22 @@ for (const tab of CFG.sections || []) {
     items.push({ name: `section:${tab}:${anchor}`, address: `#${tab}/section-${anchor}` });
   }
 }
-const closeLayers = async () => {
-  for (let i = 0; i < 20; i++) {
-    const b = [...document.querySelectorAll(LAYER + ' .modal-close')].at(-1);
-    if (b) { b.click(); continue; }
-    if (!document.documentElement.dataset.modal) break;
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    await wait(30);
-  }
-  await wait(450);
-};
 for (const it of items) {
   if (it.ui) {
     const rec = { name: it.name, ok: true };
-    await closeLayers();
-    document.documentElement.classList.remove('vis-capture');
-    location.hash = it.home || '#world';
-    await settle(() => { const h = document.querySelector('.floor-pager [data-floor][aria-current]'); return h && '#' + h.dataset.floor === (it.home || '#world'); });
-    await wait(100);
-    let root = null;
-    if (it.ui === 'search') {
-      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }));
-      await wait(100);
-      const q = document.getElementById('search-query');
-      q.value = it.query || 'sword';
-      q.dispatchEvent(new Event('input', { bubbles: true }));
-      rec.ok = await settle(() => document.querySelector('#search-results a'), 400);
-      root = document.querySelector('#search-layer:not([hidden]) .modal') || document.getElementById('search-layer');
-    } else {
-      // The first mention of the kind that has a card: a mention whose entry is not stored opens none.
-      // Only a mention that is on screen: every floor's page is in the document, the others hidden.
-      const mentions = [...document.querySelectorAll(`#page [data-ref][data-kind="${it.mention}"]`)]
-        .filter(m => m.getClientRects().length > 0).slice(0, 12);
-      rec.ok = false;
-      rec.mentions = mentions.length;
-      for (const mention of mentions) {
-        // Keyboard focus opens a card at once, as hover does after its delay.
-        mention.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
-        rec.ok = await settle(() => document.querySelector('.tip'), 10);
-        if (!rec.ok) {
-          mention.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse', clientX: 10, clientY: 10 }));
-          rec.ok = await settle(() => document.querySelector('.tip'), 10);
-        }
-        if (rec.ok) break;
-        document.documentElement.dispatchEvent(new Event('pointerleave'));
-      }
-      await wait(50);
-      root = [...document.querySelectorAll('.tip')].at(-1) || null;
-    }
+    const opened = await openOverlay(it);
+    rec.ok = opened.ok;
+    rec.mentions = opened.mentions;
+    const root = opened.root;
     if (root) {
-      if (CFG.text) rec.text = visibleText(root);
+      // Virtual time does not advance a CSS animation between frames, so a dialog still entering is measured at rest.
+      root.style.setProperty('animation', 'none', 'important');
+      if (CFG.text) { rec.text = visibleText(root); rec.labels = labelsOf(root); }
       if (CFG.style) rec.style = styleTally(root);
-      rec.height = Math.ceil(root.getBoundingClientRect().height);
+      const box = root.getBoundingClientRect();
+      rec.height = Math.ceil(box.height);
+      // Where the overlay stands in the window: the screenshot is cut to it.
+      rec.rect = { x: Math.floor(box.left), y: Math.floor(box.top), w: Math.ceil(box.right) - Math.floor(box.left), h: Math.ceil(box.bottom) - Math.floor(box.top) };
     } else rec.ok = false;
     document.documentElement.dispatchEvent(new Event('pointerleave'));
     out.push(rec);
@@ -531,6 +585,7 @@ for (const it of items) {
   if (CFG.text) rec.text = visibleText(root);
   if (CFG.text) rec.labels = labelsOf(root);
   if (CFG.style) rec.style = styleTally(root);
+  if (it.element) rec.element = elementView(it.element);
   if (!it.static && !it.tab) document.documentElement.classList.add('vis-capture');
   // The document is never shorter than the window, so a page that fits is measured by its body.
   const doc = document.documentElement;
@@ -545,6 +600,121 @@ pre.textContent = JSON.stringify(out);
 document.body.appendChild(pre);
 })();
 </script>"""
+
+# How a reader gets to an overlay of the real page, shared by the measuring probe and the screenshot copy so
+# that both see the same state: the search dialog with a query typed, or the card a mention of a kind opens.
+OVERLAY_JS = r"""
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const settle = async (pred, tries = 150) => { for (let i = 0; i < tries; i++) { if (pred()) return true; await wait(20); } return false; };
+const LAYER = '.modal-layer:not(.closing):not([hidden])';
+const closeLayers = async () => {
+  for (let i = 0; i < 20; i++) {
+    const b = [...document.querySelectorAll(LAYER + ' .modal-close')].at(-1);
+    if (b) { b.click(); continue; }
+    if (!document.documentElement.dataset.modal) break;
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    await wait(30);
+  }
+  await wait(450);
+};
+// `it` is {ui: 'search', query} or {ui: 'tip', mention: kind, gone?: bool}; returns {ok, root, mentions}.
+const openOverlay = async it => {
+  await closeLayers();
+  document.documentElement.classList.remove('vis-capture');
+  location.hash = it.home || '#world';
+  await settle(() => { const h = document.querySelector('.floor-pager [data-floor][aria-current]'); return h && '#' + h.dataset.floor === (it.home || '#world'); });
+  await wait(100);
+  if (it.ui === 'search') {
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: '/', bubbles: true }));
+    await wait(100);
+    const q = document.getElementById('search-query');
+    q.value = it.query || 'sword';
+    q.dispatchEvent(new Event('input', { bubbles: true }));
+    const ok = await settle(() => document.querySelector('#search-results a'), 400);
+    // The dialog is measured at rest, not partway through its opening.
+    await wait(400);
+    return { ok, root: document.querySelector('#search-layer:not([hidden]) .modal') || document.getElementById('search-layer'), mentions: 0 };
+  }
+  // The first mention of the kind that has a card: a mention whose entry is not stored opens none.
+  // Only a mention that is on screen: every floor's page is in the document, the others hidden. A person
+  // is asked for as fallen or living where the item says so.
+  const candidates = [...document.querySelectorAll(`#page [data-ref][data-kind="${it.mention}"]`)]
+    .filter(m => m.getClientRects().length > 0 && (it.gone === undefined || m.hasAttribute('data-gone') === it.gone));
+  const mentions = candidates.slice(0, it.like ? 40 : 12);
+  const showCard = async mention => {
+    // The card stands by its mention, so the mention is brought into the window first.
+    mention.scrollIntoView({ block: 'center' });
+    await wait(60);
+    // Keyboard focus opens a card at once, as hover does after its delay.
+    mention.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    let shown = await settle(() => document.querySelector('.tip'), 10);
+    if (!shown) {
+      mention.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, pointerType: 'mouse', clientX: 10, clientY: 10 }));
+      shown = await settle(() => document.querySelector('.tip'), 10);
+    }
+    return shown;
+  };
+  const leave = () => document.documentElement.dispatchEvent(new Event('pointerleave'));
+  let ok = false;
+  if (it.like) {
+    // A card's words are its subject's own, so the subject is the one whose card reads most like the mock's: the
+    // nearest by edit distance, as a pin picks the sheet most like its mock.
+    const distance = (a, b) => {
+      let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+      for (let i = 1; i <= a.length; i++) {
+        const next = [i];
+        for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+        row = next;
+      }
+      return row[b.length];
+    };
+    let best = null;
+    for (const mention of mentions) {
+      if (await showCard(mention)) {
+        const words = [...document.querySelectorAll('.tip')].at(-1).children;
+        const d = distance(Array.from(words, w => w.textContent).join(' '), it.like);
+        if (!best || d < best.d) best = { mention, d };
+      }
+      leave();
+      await wait(20);
+    }
+    if (best) ok = await showCard(best.mention);
+  } else {
+    for (const mention of mentions) {
+      ok = await showCard(mention);
+      if (ok) break;
+      leave();
+    }
+  }
+  await wait(50);
+  return { ok, root: [...document.querySelectorAll('.tip')].at(-1) || null, mentions: mentions.length };
+};
+"""
+
+PROBE_JS = PROBE_JS.replace("__OVERLAY_JS__", OVERLAY_JS)
+
+# Opens the overlay the screenshot copy was addressed with and leaves it open for the screenshot.
+OVERLAY_OPENER = """<script>(async () => {
+const name = new URLSearchParams(location.search).get('vis-ui');
+if (!name) return;
+// Once the overlay is open nothing may close it: a screenshot stirs the pointer and the scroll, and a card
+// closes on either. These listeners come before the page's own, so they can stop its handlers.
+let frozen = false;
+for (const type of ['pointerover', 'pointerout', 'pointerleave', 'mouseover', 'mouseout', 'mouseleave', 'scroll', 'focusin'])
+  document.addEventListener(type, event => { if (frozen) event.stopImmediatePropagation(); }, true);
+document.documentElement.addEventListener('pointerleave', event => { if (frozen) event.stopImmediatePropagation(); }, true);
+__OVERLAY_JS__
+await new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r));
+await wait(500);
+const opened = await openOverlay(__ITEMS__[name]);
+frozen = true;
+// A screenshot is of the document from its top, but a fixed element stands where the window has scrolled to: so the
+// window is back at the top for it (a card was brought into view to be opened).
+scrollTo(0, 0);
+// The overlay is set at the window's corner, so that the screenshot is cut to it by its size alone.
+if (opened.root) for (const [property, value] of [['position', 'fixed'], ['inset', '0 auto auto 0'], ['margin', '0'], ['transform', 'none'],
+    ['translate', 'none'], ['animation', 'none'], ['z-index', '9999']]) opened.root.style.setProperty(property, value, 'important');
+})();</script>"""
 
 # The screenshot copy: the same capture rules, switched on by the address the page is opened at.
 CAPTURE_SWITCH = """<script>if (/^#[^\\/]+\\/./.test(location.hash)) document.documentElement.classList.add('vis-capture');</script>"""
@@ -1038,19 +1208,24 @@ def surfaces_of(spec, label, unmocked=False):
 def probe_items(surfaces):
     items = []
     for s in surfaces:
-        if s["kind"] == "tab":
+        if s["kind"] == "overlay":
+            items.append({"name": s["name"], **s["ui"]})
+        elif s["kind"] == "tab":
             items.append({"name": s["name"], "address": s["address"], "tab": s["address"].lstrip("#")})
         else:
             items.append({"name": s["name"], "address": s["address"]})
     return items
 
 
-def capture_copy(page, label):
+def capture_copy(page, label, overlays=()):
+    """The page with the capture rules added; `overlays` ({name: ui item}) are opened by name from the
+    address's `?vis-ui=NAME`, so that a screenshot can stand in the state an overlay is read in."""
     html = Path(page).read_text(encoding="utf8")
     end = html.rindex("</body>")
     style = PROBE_JS.split("<script>")[0]
+    opener = OVERLAY_OPENER.replace("__OVERLAY_JS__", OVERLAY_JS).replace("__ITEMS__", json.dumps({o["name"]: o for o in overlays}))
     target = work("tmp") / f"capture-{label}-{os.getpid()}.html"
-    target.write_text(html[:end] + style + CAPTURE_SWITCH + html[end:], encoding="utf8")
+    target.write_text(html[:end] + style + CAPTURE_SWITCH + opener + html[end:], encoding="utf8")
     return target
 
 
@@ -1060,16 +1235,23 @@ def capture_real(page, label, surfaces, outdir, jobs, text=True):
     start = time.monotonic()
     found = run_probe(page, probe_items(surfaces), text=text, tag=f"measure-{label}")
     measured = time.monotonic() - start
-    copy = capture_copy(page, label)
+    copy = capture_copy(page, label, [i for i in probe_items(surfaces) if "ui" in i])
     results = {}
 
     def shoot(s):
         rec = found[s["name"]]
         if not rec.get("ok") or "height" not in rec:
             return s["name"], {"name": s["name"], "ok": False, "height": 0, "text": "", "png": None}
+        png = outdir / f"{s['name']}.png"
+        if s["kind"] == "overlay":
+            # An overlay is shot in a window like the one it was measured in and cut to its own box.
+            window = outdir / f"{s['name']}-window.png"
+            screenshot(copy.as_uri() + f"?vis-ui={s['name']}", window, OVERLAY_WINDOW)
+            crop_png(window, png, {"x": 0, "y": 0, "w": rec["rect"]["w"], "h": rec["rect"]["h"]})
+            window.unlink()
+            return s["name"], {"name": s["name"], "ok": True, "height": rec["height"], "text": rec.get("text", ""), "labels": rec.get("labels", []), "png": png}
         # Tabs are shot from the plain page, sheets from the capture copy.
         url = Path(page).as_uri() + s["address"] if s["kind"] == "tab" else copy.as_uri() + s["address"]
-        png = outdir / f"{s['name']}.png"
         screenshot(url, png, rec["height"])
         return s["name"], {"name": s["name"], "ok": True, "height": rec["height"], "text": rec.get("text", ""), "labels": rec.get("labels", []), "png": png}
 
@@ -1098,28 +1280,50 @@ def mock_key(path):
     return h.hexdigest()
 
 
-def capture_mock(html_path, name, outdir, style=False, force=False):
-    """Height, text, (style tally) and PNG of a static mock; cached by content."""
+def capture_mock(html_path, name, outdir, style=False, force=False, element=None):
+    """Height, text, (style tally) and PNG of a static mock; cached by content. `element` ({selector, index,
+    pseudo}) names the part of the mock that stands for an overlay: its box, text and labels come back as
+    `rec["element"]`, with a PNG cut to it beside the whole-mock PNG."""
     outdir.mkdir(parents=True, exist_ok=True)
     html_path = Path(html_path).resolve()
-    meta, png = outdir / f"{name}.json", outdir / f"{name}.png"
-    key = mock_key(html_path)
-    if not force and meta.exists() and png.exists():
+    meta, png, cut = outdir / f"{name}.json", outdir / f"{name}.png", outdir / f"{name}-element.png"
+    key = mock_key(html_path) + (hashlib.sha1(json.dumps(element, sort_keys=True).encode()).hexdigest() if element else "")
+    if not force and meta.exists() and png.exists() and (cut.exists() or not element):
         rec = json.loads(meta.read_text())
         if rec.get("key") == key and (rec.get("style") or not style):
             rec["png"] = png
+            if element:
+                rec["element"]["png"] = cut
             return rec
-    rec = run_probe(html_path, [{"name": name, "static": True}], text=True, style=True, tag=f"mock-{name}", base=True)[name]
+    rec = run_probe(html_path, [{"name": name, "static": True, "element": element}], text=True, style=True, tag=f"mock-{name}", base=True)[name]
     screenshot(html_path.as_uri(), png, rec["height"], budget_ms=5000)
-    meta.write_text(json.dumps({"key": key, "height": rec["height"], "text": rec["text"], "labels": rec["labels"], "style": rec["style"]}))
+    saved = {"key": key, "height": rec["height"], "text": rec["text"], "labels": rec["labels"], "style": rec["style"]}
+    if element:
+        if not rec.get("element"):
+            die(f"{html_path.name}: no element matches {element}")
+        crop_png(png, cut, rec["element"])
+        saved["element"] = {k: v for k, v in rec["element"].items()}
+    meta.write_text(json.dumps(saved))
     rec["key"], rec["png"] = key, png
+    if element:
+        rec["element"]["png"] = cut
     return rec
+
+
+def capture_surface_mock(s, outdir, style=False, force=False, name=None):
+    """What a surface is judged against: its mock as captured, or for an overlay the part of the mock that
+    stands for it (its height, text, labels and a PNG cut to its box; `style` stays the whole mock's)."""
+    rec = capture_mock(ROOT / s["mock_html"], name or s["name"], outdir, style=style, force=force, element=s.get("mock_element"))
+    if s["kind"] != "overlay":
+        return rec
+    part = rec["element"]
+    return {**rec, "height": part["h"], "text": part["text"], "labels": part["labels"], "png": part["png"]}
 
 
 def capture_mocks(spec, outdir, jobs, style=False, names=None):
     surfaces = [s for s in spec["surfaces"] if not names or s["name"] in names]
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
-        recs = list(pool.map(lambda s: capture_mock(ROOT / s["mock_html"], s["name"], outdir, style=style), surfaces))
+        recs = list(pool.map(lambda s: capture_surface_mock(s, outdir, style=style), surfaces))
     return {s["name"]: rec for s, rec in zip(surfaces, recs)}
 
 
@@ -1229,9 +1433,12 @@ def mocks_stale(spec):
 def measure_spec(args, page, label, spec, tokens=None):
     jobs = args.jobs or default_jobs()
     surfaces = surfaces_of(spec, label)
+    only = set(args.only.split(",")) if getattr(args, "only", None) else None
+    if only:
+        surfaces = [s for s in surfaces if s["name"] in only]
     shots_dir = work("shots", label)
     real, measured, elapsed = capture_real(page, label, surfaces, shots_dir, jobs)
-    mocks = capture_mocks(spec, work("mock-shots"), jobs)
+    mocks = capture_mocks(spec, work("mock-shots"), jobs, names=only)
     rows, results = [], {}
     diff_dir = work("diff", label)
     for s in surfaces:
@@ -1330,9 +1537,7 @@ def gate_conformance(args):
     # the search dialog with a query, and a tooltip card on a person and on an item.
     sections = ("world", "floor-1")
     not_openable = {n["surface"]: n["reason"] for n in spec.get("not_openable", [])}
-    extras = [{"name": "ui:search", "ui": "search", "query": "sword"},
-              {"name": "ui:tip-player", "ui": "tip", "mention": "player"},
-              {"name": "ui:tip-item", "ui": "tip", "mention": "item"}]
+    extras = [{"name": s["name"], **s["ui"]} for s in spec["surfaces"] if s["kind"] == "overlay"]
     start = time.monotonic()
     with concurrent.futures.ThreadPoolExecutor(2) as pool:
         main_job = pool.submit(run_probe_parallel, page, items, jobs, text=False, style=True, tag=f"conf-{label}")
@@ -1514,7 +1719,7 @@ def cmd_shots(args):
         outdir = work("shots", label)
     start = time.monotonic()
     results, measured, elapsed = capture_real(page, label, surfaces, outdir, args.jobs or default_jobs())
-    manifest = [{"name": s["name"], "kind": s["kind"], "address": s["address"], "height": results[s["name"]]["height"]} for s in surfaces]
+    manifest = [{"name": s["name"], "kind": s["kind"], "address": s.get("address", ""), "height": results[s["name"]]["height"]} for s in surfaces]
     (outdir / "manifest.json").write_text(json.dumps(manifest, indent=1))
     bad = [n for n, r in results.items() if not r["ok"]]
     for m in manifest:
@@ -1774,7 +1979,7 @@ def cmd_baseline(args):
         surfaces = [s for s in surfaces_of(spec, label)] + [u for u in spec.get("unmocked", []) if f'data-sheet="{u["key"]}"' in html]
         shots, measured, elapsed = capture_real(page, label, surfaces, BASELINE_SHOTS / label, jobs)
         (BASELINE_SHOTS / label / "manifest.json").write_text(json.dumps(
-            [{"name": s["name"], "kind": s["kind"], "address": s["address"], "height": shots[s["name"]]["height"]} for s in surfaces], indent=1))
+            [{"name": s["name"], "kind": s["kind"], "address": s.get("address", ""), "height": shots[s["name"]]["height"]} for s in surfaces], indent=1))
         print(f"{label}: {len(surfaces)} baseline shots in {elapsed:.1f}s -> {BASELINE_SHOTS / label}")
         if label == "90d":
             for s in spec["surfaces"]:
@@ -1975,10 +2180,11 @@ def cmd_pdf(args):
         for s in spec["surfaces"]:
             if label == "30d" and not s.get("in_30d_run", True):
                 continue
-            mock = mock_dir / f"{s['name']}.png"
+            # An overlay is shown beside the part of its mock that stands for it, as it was shot.
+            mock = mock_dir / (f"{s['name']}-element.png" if s["kind"] == "overlay" else f"{s['name']}.png")
             if not mock.exists():
                 mock = ROOT / s["mock_png"]
-            pages += pdf_pages(surface_count + 1, s["name"], s["address"], shots / f"{s['name']}.png", mock,
+            pages += pdf_pages(surface_count + 1, s["name"], s.get("address", "overlay"), shots / f"{s['name']}.png", mock,
                                notes_html((ROOT / s["mock_html"]).with_suffix(".notes.md")))
             surface_count += 1
     build_pdf(pages, out, 2)
@@ -2011,7 +2217,7 @@ def cmd_selftest(args):
     twins = {}
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         def again(s):
-            return capture_mock(ROOT / s["mock_html"], s["name"] + "-twin", base / "twin", style=True, force=True)
+            return capture_surface_mock(s, base / "twin", style=True, force=True, name=s["name"] + "-twin")
         for s, rec in zip(spec["surfaces"], pool.map(again, spec["surfaces"])):
             twins[s["name"]] = rec
     for s in spec["surfaces"]:
@@ -2020,7 +2226,8 @@ def cmd_selftest(args):
         check(r["ok"] and r["odiff"] == 0.0 and r["height_ok"] and r["parity"]["ok"],
               f"{s['name']}: mock vs a second capture of itself: odiff {r['odiff']:.2f}% height {r['ratio']:.2f} parity ok={r['parity']['ok']}")
         lab = judge_labels(t["labels"], m["labels"])
-        check(lab["ok"] and lab["coverage"] == 1.0 and lab["mock_tokens"] > 0,
+        # A hover card has no structural labels of its own: its words are the subject's.
+        check(lab["ok"] and lab["coverage"] == 1.0 and (lab["mock_tokens"] > 0 or s["kind"] == "overlay"),
               f"{s['name']}: label parity of the mock with itself: {lab['mock_tokens']} label words, coverage {lab['coverage'] * 100:.0f}%")
         counts, violations = judge_conformance(m["style"], tokens)
         check(not violations, f"{s['name']}: the mock itself conforms ({counts['font_sizes']} sizes, {counts['spacing_values']} spacing values)"
@@ -2227,6 +2434,7 @@ def main():
         p.add_argument(f"--{gate}", action="store_true")
     p.add_argument("--runs", type=int, default=3, help="renders for --budget (the minimum is judged)")
     p.add_argument("--final", action="store_true", help="--spec: judge odiff against the final targets (tabs 12%%, sheets 8%%), not the budgets")
+    p.add_argument("--only", help="--spec: comma-separated surface names (a narrow run; the spec-<run>.json record then holds only these)")
     p = add("baseline", cmd_baseline, help="measure the pristine binary: baseline.json, before shots, spec baselines, unmocked pins")
     p.add_argument("--runs", nargs="+", default=["90d", "30d"], help="90d first: it pins the unmocked sheets")
     p.add_argument("-n", type=int, default=3, help="cold renders per run; the minimum cpu is kept; 0 keeps the recorded times")

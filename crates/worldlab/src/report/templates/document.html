@@ -50,19 +50,16 @@
     {# Sheets open as stacked dialogs and tooltips preview whatever is hovered or focused; the script fills both from the library. #}
     <div id="modals"></div>
     <div id="tips"></div>
+    {# Search is a field with the kinds it can be narrowed to and a list of one-line hits; Esc closes it. The floor it searches is its accessible name. #}
     <div id="search-layer" class="modal-layer" hidden>
-        <section id="report-search" class="modal search-dialog" role="dialog" aria-modal="true" aria-labelledby="search-title" tabindex="-1">
-            <header class="modal-head">
-                <div class="modal-title">
-                    <p class="label" id="search-floor"></p>
-                    <h2 id="search-title">Search this history</h2>
-                </div>
-                <button class="icon-button modal-close" type="button" aria-label="Close search" title="Close (Esc)"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 3.5 9 9m0-9-9 9"/></svg></button>
-            </header>
+        <section id="report-search" class="modal search-dialog" role="dialog" aria-modal="true" aria-label="Search this history" tabindex="-1">
             <div class="search-body">
-                <input id="search-query" type="search" placeholder="Players, places, items and their stories" aria-label="Search this history" autocomplete="off" autofocus>
+                <div class="search-query">
+                    <input id="search-query" type="search" placeholder="Players, places, items and their stories" aria-label="Search this history" autocomplete="off" autofocus>
+                    <button class="modal-close search-esc" type="button" aria-label="Close search" title="Close (Esc)">Esc</button>
+                </div>
                 <div id="search-kinds" class="search-kinds" role="group" aria-label="Kind of entry"></div>
-                <p id="search-status" class="note" role="status"></p>
+                <p id="search-status" class="search-count" role="status"></p>
                 <ol id="search-results" class="search-results"></ol>
             </div>
         </section>

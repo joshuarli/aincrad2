@@ -256,7 +256,8 @@ a.wb-mark:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; 
 .crime-more { margin-top: var(--s2); font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); }
 
 /* ── The kinds a search can be narrowed to ───────────────────────────────── */
-.search-kinds { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); }
+.search-kinds { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
 .search-kinds:empty { display: none; }
-.search-kind { padding: 0 var(--s2); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--surface); color: var(--muted); font: 600 var(--t-small) / 1.9 var(--serif); cursor: pointer; }
-.search-kind[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); color: var(--accent); }
+/* A kind is a tag that can be pressed: the one chosen is shaded. */
+.search-kind { background: none; cursor: pointer; }
+.search-kind[aria-pressed="true"] { background: var(--sunken); color: var(--ink); }
