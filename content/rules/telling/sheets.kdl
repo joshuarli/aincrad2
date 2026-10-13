@@ -147,10 +147,10 @@ template "ordinal-word-3" { text "third" }
 template "ordinal-word-4" { text "fourth" }
 template "life-placing" { text "{ordinal} of {of}{figures}{link}" }
 template "life-placing-figures" { text " · {figures}" }
-template "life-nights-home" { text "{count} at home" }
-template "life-nights-inn" { text "{count} in an inn room" }
-template "life-nights-bunk" { text "{count} in a bunk" }
-template "life-nights-rough" { text "{count} rough" }
+template "life-nights-home" { text "{count} night at home"; many "{count} nights at home" }
+template "life-nights-inn" { text "{count} night in an inn room"; many "{count} nights in an inn room" }
+template "life-nights-bunk" { text "{count} night in a bunk"; many "{count} nights in a bunk" }
+template "life-nights-rough" { text "{count} night rough"; many "{count} nights rough" }
 template "craft-stood" { text "{who} stood {ordinal} of {of} at {craft}: {figures}." }
 template "craft-no-place" { text "{who} has no place at {craft}." }
 template "craft-tip" { text "{ordinal} of {of} at {field}" }

@@ -48,7 +48,7 @@ fn a_sheet_says_what_someone_did_for_a_living_and_what_living_cost_them() {
     // told by what came of it: what they sold and where they slept.
     assert_eq!(row(&work,"Trade"),"80 col from selling");
     assert_eq!(row(&work,"Best works"),format!("{}",escape(&proper_name(&content.items[saved.world.items[weapon.index()].kind.index()].name))),"the best of what they made, a kind once");
-    assert_eq!(row(&work,"Home"),"5 at home, 4 in a bunk, 1 rough");
+    assert_eq!(row(&work,"Home"),"5 nights at home, 4 nights in a bunk, 1 night rough");
     for cut in ["Fishing","Best catches","Materials","Fighting","Table","Col spent"] {assert!(!work.contains(&format!("<span class=\"k\">{cut}</span>")),"{cut} is no row of the sheet: {work}");}
     // What they hold is drawn above who they are, who they are above how they stand, and how they stand above what they did.
     let at=|heading:&str|sheet.find(&format!("data-section=\"{}\"",heading.to_lowercase())).unwrap_or_else(||panic!("a {heading} block"));
