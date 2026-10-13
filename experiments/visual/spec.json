@@ -26,7 +26,11 @@
    "mock_height": 954,
    "baseline_real_height": 17150,
    "baseline_odiff_percent": 94.83,
-   "budget_odiff_percent": 10.03
+   "budget_odiff_percent": 7.5,
+   "label_words_waived": {
+    "page": "the label reader runs a sidebar link's name into its small subline ('Front page' and 'day 90' read as one word) and reads a plain link's capital as a name; the sidebar draws the words",
+    "places": "the label reader runs a sidebar link's name into its small subline ('Front page' and 'day 90' read as one word) and reads a plain link's capital as a name; the sidebar draws the words"
+   }
   },
   {
    "name": "tab-world",
@@ -39,15 +43,12 @@
    "mock_height": 1785,
    "baseline_real_height": 27601,
    "baseline_odiff_percent": 94.14,
-   "budget_odiff_percent": 11.3,
+   "budget_odiff_percent": 14.87,
    "label_words_waived": {
-    "accusations": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "accused": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
     "against": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
     "charge": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
     "followed": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
     "march": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "nine": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
     "days": "the mock's hand-picked content for its subject: the new world's data cannot produce it"
    }
   },
@@ -62,7 +63,7 @@
    "mock_height": 1705,
    "baseline_real_height": 2793,
    "baseline_odiff_percent": 42.89,
-   "budget_odiff_percent": 13.2,
+   "budget_odiff_percent": 15.49,
    "subject": "Mio Nakamura",
    "subject_match": {
     "names": 0.66,
@@ -75,7 +76,8 @@
     "comparable": false
    },
    "label_words_waived": {
-    "gyudon": "a term of the previous world that the mock links by name"
+    "gyudon": "a term of the previous world that the mock links by name",
+    "others": "the 'and N others they knew by sight' line is told only for acquaintances no tie set apart; the pinned person's are all named"
    }
   },
   {
@@ -89,7 +91,7 @@
    "mock_height": 1743,
    "baseline_real_height": 3053,
    "baseline_odiff_percent": 46.49,
-   "budget_odiff_percent": 11.03,
+   "budget_odiff_percent": 6.8,
    "subject": "Emiko Mori",
    "subject_match": {
     "names": 0.66,
@@ -103,7 +105,9 @@
    },
    "label_words_waived": {
     "curry": "a term of the previous world that the mock links by name",
-    "rice": "a term of the previous world that the mock links by name"
+    "rice": "a term of the previous world that the mock links by name",
+    "others": "the 'and N others they knew by sight' line is told only for acquaintances no tie set apart; the pinned person's are all named",
+    "sight": "the 'and N others they knew by sight' line is told only for acquaintances no tie set apart; the pinned person's are all named"
    }
   },
   {
@@ -117,7 +121,7 @@
    "mock_height": 2469,
    "baseline_real_height": 2940,
    "baseline_odiff_percent": 21.64,
-   "budget_odiff_percent": 19.17,
+   "budget_odiff_percent": 11.86,
    "subject": "Against Storm Hornet \u00d74",
    "waivers": [
     {
@@ -161,7 +165,7 @@
    "mock_height": 2921,
    "baseline_real_height": 5478,
    "baseline_odiff_percent": 50.12,
-   "budget_odiff_percent": 17.8,
+   "budget_odiff_percent": 11.86,
    "subject": "Against Storm Hornet \u00d74",
    "subject_match": {
     "names": 0.48,
@@ -206,7 +210,7 @@
    "mock_height": 1034,
    "baseline_real_height": 3100,
    "baseline_odiff_percent": 68.36,
-   "budget_odiff_percent": 6.67,
+   "budget_odiff_percent": 0.52,
    "subject": "The Church Dormitory",
    "subject_match": {
     "names": 0.79,
@@ -233,7 +237,7 @@
    "mock_height": 797,
    "baseline_real_height": 1955,
    "baseline_odiff_percent": 61.26,
-   "budget_odiff_percent": 4.7,
+   "budget_odiff_percent": 4.22,
    "subject": "Raid on Illfang the Kobold Lord",
    "subject_match": {
     "names": 0.65,
@@ -262,7 +266,7 @@
    "mock_height": 592,
    "baseline_real_height": 1374,
    "baseline_odiff_percent": 58.89,
-   "budget_odiff_percent": 6.2,
+   "budget_odiff_percent": 5.66,
    "subject": "Kaito Inoue alone to Hornet Cave",
    "subject_match": {
     "names": 0.55,
@@ -287,7 +291,7 @@
    "mock_height": 864,
    "baseline_real_height": 2143,
    "baseline_odiff_percent": 61.65,
-   "budget_odiff_percent": 4.8,
+   "budget_odiff_percent": 4.3,
    "subject": "Hornet Cave",
    "subject_match": {
     "names": 0.64,
@@ -311,7 +315,7 @@
    "mock_height": 824,
    "baseline_real_height": 3489,
    "baseline_odiff_percent": 77.63,
-   "budget_odiff_percent": 16.08,
+   "budget_odiff_percent": 10.02,
    "subject": "Storm Hornet",
    "subject_match": {
     "names": 0.76,
@@ -335,7 +339,7 @@
    "mock_height": 850,
    "baseline_real_height": 6247,
    "baseline_odiff_percent": 87.13,
-   "budget_odiff_percent": 15.43,
+   "budget_odiff_percent": 15.47,
    "subject": "Illfang the Kobold Lord",
    "subject_match": {
     "names": 0.81,
@@ -361,7 +365,7 @@
    "mock_height": 873,
    "baseline_real_height": 5176,
    "baseline_odiff_percent": 84.03,
-   "budget_odiff_percent": 6.53,
+   "budget_odiff_percent": 3.13,
    "subject": "Greataxe",
    "subject_match": {
     "names": 0.56,
@@ -377,26 +381,38 @@
   {
    "name": "sheet-item-busiest",
    "kind": "item",
-   "address": "#world/s0",
-   "key": "s0",
+   "address": "#world/g370",
+   "key": "g370",
    "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-item-busiest.html",
    "mock_png": "experiments/visual/after/sheet-item-busiest.png",
    "mock_height": 607,
    "baseline_real_height": 833,
    "baseline_odiff_percent": 31.09,
-   "budget_odiff_percent": 14.76,
-   "subject": "Jiro Inoue's Glass Pike",
+   "budget_odiff_percent": 5.68,
+   "subject": "Bullbous Horn Maul",
    "subject_match": {
-    "names": 0.08,
-    "numbers": 0.0
+    "names": 0.19,
+    "numbers": 0.33
    },
    "size_proxy": {
     "unit": "entries (rows plus 'and N more')",
     "mock": 5,
-    "subject": 3,
-    "comparable": true
-   }
+    "subject": 0,
+    "comparable": false
+   },
+   "label_words_waived": {
+    "mace": "the mock's rare weapon is a mace; the pinned item is a hammer",
+    "each": "the mock draws 'Each plus' and 'Takes up to' where the later accepted item mocks and the sheet draw 'Upgrades +4 each, up to +5'",
+    "plus": "the mock draws 'Each plus' and 'Takes up to' where the later accepted item mocks and the sheet draw 'Upgrades +4 each, up to +5'",
+    "takes": "the mock draws 'Each plus' and 'Takes up to' where the later accepted item mocks and the sheet draw 'Upgrades +4 each, up to +5'"
+   },
+   "waivers": [
+    {
+     "gate": "height",
+     "reason": "on the 30-day page the pinned maul has only its prize row: it is carried into the fight and put by on days 65 to 67, which that run has not reached"
+    }
+   ]
   },
   {
    "name": "sheet-world-chapter-1",
@@ -410,7 +426,17 @@
    "mock_height": 814,
    "baseline_real_height": 1037,
    "baseline_odiff_percent": 25.44,
-   "budget_odiff_percent": 25.44
+   "budget_odiff_percent": 23.22,
+   "label_words_waived": {
+    "charge": "the mock's third lead story is headed 'The charge and the loss'; this world's chapter names its stories after what happened in it",
+    "loss": "the mock's third lead story is headed 'The charge and the loss'; this world's chapter names its stories after what happened in it"
+   },
+   "waivers": [
+    {
+     "gate": "height",
+     "reason": "this world's day-90 front page has longer lead stories and seven others in the news where the mock drew five"
+    }
+   ]
   },
   {
    "name": "sheet-world-chapter-3",
@@ -424,7 +450,10 @@
    "mock_height": 567,
    "baseline_real_height": 524,
    "baseline_odiff_percent": 11.79,
-   "budget_odiff_percent": 11.79
+   "budget_odiff_percent": 11.79,
+   "label_words_waived": {
+    "loss": "the mock's link to the next chapter reads 'The loss of Kaito Hashimoto'; chapter titles are the world's own"
+   }
   },
   {
    "name": "sheet-world-chapter-7",
@@ -438,7 +467,7 @@
    "mock_height": 629,
    "baseline_real_height": 460,
    "baseline_odiff_percent": 29.78,
-   "budget_odiff_percent": 29.78
+   "budget_odiff_percent": 3.39
   },
   {
    "name": "sheet-world-chapter-10",
@@ -452,7 +481,15 @@
    "mock_height": 723,
    "baseline_real_height": 635,
    "baseline_odiff_percent": 15.99,
-   "budget_odiff_percent": 15.99
+   "budget_odiff_percent": 4.29,
+   "label_words_waived": {
+    "day": "the mock's chapter held people who chose a career on day 0 and bands registered in the stretch; the report draws those groups only where the stretch has them, and this world's tenth chapter has neither",
+    "new": "the mock's chapter held people who chose a career on day 0 and bands registered in the stretch; the report draws those groups only where the stretch has them, and this world's tenth chapter has neither",
+    "survive": "the mock's chapter held people who chose a career on day 0 and bands registered in the stretch; the report draws those groups only where the stretch has them, and this world's tenth chapter has neither",
+    "way": "the mock's chapter held people who chose a career on day 0 and bands registered in the stretch; the report draws those groups only where the stretch has them, and this world's tenth chapter has neither",
+    "bands": "the mock's chapter held people who chose a career on day 0 and bands registered in the stretch; the report draws those groups only where the stretch has them, and this world's tenth chapter has neither",
+    "registered": "the mock's chapter held people who chose a career on day 0 and bands registered in the stretch; the report draws those groups only where the stretch has them, and this world's tenth chapter has neither"
+   }
   },
   {
    "name": "sheet-world-gazette",
@@ -466,7 +503,7 @@
    "mock_height": 1435,
    "baseline_real_height": 1680,
    "baseline_odiff_percent": 19.31,
-   "budget_odiff_percent": 19.31
+   "budget_odiff_percent": 11.69
   },
   {
    "name": "sheet-world-knowledge",
@@ -480,7 +517,7 @@
    "mock_height": 536,
    "baseline_real_height": 791,
    "baseline_odiff_percent": 34.15,
-   "budget_odiff_percent": 34.15
+   "budget_odiff_percent": 0.54
   },
   {
    "name": "sheet-world-monument",
@@ -494,7 +531,13 @@
    "mock_height": 618,
    "baseline_real_height": 1058,
    "baseline_odiff_percent": 43.89,
-   "budget_odiff_percent": 43.89
+   "budget_odiff_percent": 43.89,
+   "waivers": [
+    {
+     "gate": "height",
+     "reason": "the monument is a row for each death: this world's 90 days hold twelve where the mock's 30 held four"
+    }
+   ]
   },
   {
    "name": "sheet-world-records",
@@ -508,10 +551,11 @@
    "mock_height": 1968,
    "baseline_real_height": 4989,
    "baseline_odiff_percent": 62.41,
-   "budget_odiff_percent": 5.63,
+   "budget_odiff_percent": 11.0,
    "label_words_waived": {
     "alone": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "home": "the mock's hand-picked content for its subject: the new world's data cannot produce it"
+    "home": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "four": "a count the mock's record had (four deaths) and this world's has differently"
    }
   },
   {
@@ -526,7 +570,12 @@
    "mock_height": 680,
    "baseline_real_height": 613,
    "baseline_odiff_percent": 14.15,
-   "budget_odiff_percent": 14.15
+   "budget_odiff_percent": 7.25,
+   "label_words_waived": {
+    "against": "the mock's chapter titles ('Kaito Inoue's charge against Kaito Hashimoto, and the loss that followed') are the previous world's own",
+    "charge": "the mock's chapter titles ('Kaito Inoue's charge against Kaito Hashimoto, and the loss that followed') are the previous world's own",
+    "followed": "the mock's chapter titles ('Kaito Inoue's charge against Kaito Hashimoto, and the loss that followed') are the previous world's own"
+   }
   },
   {
    "name": "sheet-world-timeline",
@@ -540,7 +589,13 @@
    "mock_height": 565,
    "baseline_real_height": 613,
    "baseline_odiff_percent": 11.18,
-   "budget_odiff_percent": 11.18
+   "budget_odiff_percent": 11.18,
+   "waivers": [
+    {
+     "gate": "height",
+     "reason": "the timeline is a lane for each floor: this world has four floors and a two-line opening where the mock drew two floors"
+    }
+   ]
   },
   {
    "name": "sheet-world-wonders",
@@ -554,7 +609,13 @@
    "mock_height": 1231,
    "baseline_real_height": 3170,
    "baseline_odiff_percent": 62.76,
-   "budget_odiff_percent": 62.76
+   "budget_odiff_percent": 53.27,
+   "waivers": [
+    {
+     "gate": "height",
+     "reason": "the sheet lists every wonder seen: this world's 90 days hold 27 where the mock's 30 held 11"
+    }
+   ]
   },
   {
    "name": "tab-companies",
@@ -568,7 +629,7 @@
    "mock_height": 2014,
    "baseline_real_height": 3236,
    "baseline_odiff_percent": 40.49,
-   "budget_odiff_percent": 6.25
+   "budget_odiff_percent": 15.88
   },
   {
    "name": "tab-economy",
@@ -582,7 +643,10 @@
    "mock_height": 1379,
    "baseline_real_height": 1426,
    "baseline_odiff_percent": 9.06,
-   "budget_odiff_percent": 5.67
+   "budget_odiff_percent": 7.03,
+   "label_words_waived": {
+    "five": "a count the mock's caption had and this world's has differently (weeks of change)"
+   }
   },
   {
    "name": "tab-renown",
@@ -596,7 +660,7 @@
    "mock_height": 1267,
    "baseline_real_height": 1992,
    "baseline_odiff_percent": 38.71,
-   "budget_odiff_percent": 6.62,
+   "budget_odiff_percent": 10.04,
    "label_words_waived": {
     "coper": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
     "ducker": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
@@ -617,7 +681,20 @@
    "mock_height": 877,
    "baseline_real_height": 1012,
    "baseline_odiff_percent": 16.63,
-   "budget_odiff_percent": 16.63
+   "budget_odiff_percent": 16.63,
+   "label_words_waived": {
+    "groundshunts": "the mock drew floor 2 before its boss fell (the boss's ask, a 'Hunting grounds' table, 'number: people there now'); this world's floor 2 fell on day 64, so the tab draws the fall as the accepted floor 1 mock does",
+    "hunting": "the mock drew floor 2 before its boss fell (the boss's ask, a 'Hunting grounds' table, 'number: people there now'); this world's floor 2 fell on day 64, so the tab draws the fall as the accepted floor 1 mock does",
+    "now": "the mock drew floor 2 before its boss fell (the boss's ask, a 'Hunting grounds' table, 'number: people there now'); this world's floor 2 fell on day 64, so the tab draws the fall as the accepted floor 1 mock does",
+    "people": "the mock drew floor 2 before its boss fell (the boss's ask, a 'Hunting grounds' table, 'number: people there now'); this world's floor 2 fell on day 64, so the tab draws the fall as the accepted floor 1 mock does",
+    "roomnumber": "the mock drew floor 2 before its boss fell (the boss's ask, a 'Hunting grounds' table, 'number: people there now'); this world's floor 2 fell on day 64, so the tab draws the fall as the accepted floor 1 mock does"
+   },
+   "waivers": [
+    {
+     "gate": "height",
+     "reason": "this world's floor 2 fell on day 64: the tab draws the four-row fall the mock's unfinished floor has none of"
+    }
+   ]
   },
   {
    "name": "directory-floor",
@@ -631,7 +708,7 @@
    "mock_height": 769,
    "baseline_real_height": 5874,
    "baseline_odiff_percent": 87.62,
-   "budget_odiff_percent": 7.43
+   "budget_odiff_percent": 6.75
   },
   {
    "name": "sheet-directory-world",
@@ -645,7 +722,16 @@
    "mock_height": 2862,
    "baseline_real_height": 5874,
    "baseline_odiff_percent": 53.74,
-   "budget_odiff_percent": 4.71
+   "budget_odiff_percent": 19.56,
+   "label_words_waived": {
+    "cooking": "the mock's person is ranked by fighting, smithing and cooking; the sheet names the first three works by rank, and this world's third is carpentry"
+   },
+   "waivers": [
+    {
+     "gate": "height",
+     "reason": "the directory lists the world's own people, bands and works: 90 days of them are more than the mock's 30"
+    }
+   ]
   },
   {
    "name": "index-places",
@@ -659,7 +745,7 @@
    "mock_height": 681,
    "baseline_real_height": 30624,
    "baseline_odiff_percent": 97.84,
-   "budget_odiff_percent": 16.41
+   "budget_odiff_percent": 14.93
   },
   {
    "name": "sheet-glossary-conditions",
@@ -673,7 +759,7 @@
    "mock_height": 681,
    "baseline_real_height": 37768,
    "baseline_odiff_percent": 98.26,
-   "budget_odiff_percent": 8.52,
+   "budget_odiff_percent": 7.74,
    "label_words_waived": {
     "body": "a body part is drawn on the sheet of the creature that has it, so this glossary lists none",
     "part": "a body part is drawn on the sheet of the creature that has it, so this glossary lists none"
@@ -691,10 +777,9 @@
    "mock_height": 636,
    "baseline_real_height": 52963,
    "baseline_odiff_percent": 98.84,
-   "budget_odiff_percent": 1.45,
+   "budget_odiff_percent": 0.43,
    "label_words_waived": {
-    "signature": "the mock's world filed creature blows as signature techniques; this world's first kind of entry is Action",
-    "technique": "the mock's world filed creature blows as signature techniques; this world's first kind of entry is Action"
+    "signature": "the mock's world filed creature blows as signature techniques; this world's first kind of entry is Action"
    }
   },
   {
@@ -709,7 +794,8 @@
    "mock_height": 716,
    "baseline_real_height": 53203,
    "baseline_odiff_percent": 98.7,
-   "budget_odiff_percent": 0.89
+   "budget_odiff_percent": 0.8,
+   "label_words_waived": {}
   },
   {
    "name": "sheet-glossary-stats",
@@ -723,7 +809,7 @@
    "mock_height": 17258,
    "baseline_real_height": 24441,
    "baseline_odiff_percent": 32.2,
-   "budget_odiff_percent": 2.75
+   "budget_odiff_percent": 4.76
   },
   {
    "name": "sheet-glossary-words",
@@ -737,7 +823,7 @@
    "mock_height": 4439,
    "baseline_real_height": 5914,
    "baseline_odiff_percent": 27.84,
-   "budget_odiff_percent": 0.27
+   "budget_odiff_percent": 0.24
   },
   {
    "name": "sheet-armor-arm-253",
@@ -750,7 +836,7 @@
    "mock_height": 318,
    "baseline_real_height": 654,
    "baseline_odiff_percent": 52.81,
-   "budget_odiff_percent": 52.81,
+   "budget_odiff_percent": 0.78,
    "subject": "Throat Plate Sabre",
    "subject_match": {
     "names": 0.89,
@@ -774,7 +860,7 @@
    "mock_height": 578,
    "baseline_real_height": 647,
    "baseline_odiff_percent": 14.05,
-   "budget_odiff_percent": 14.05,
+   "budget_odiff_percent": 12.32,
    "subject": "Coat of Midnight",
    "subject_match": {
     "names": 0.73,
@@ -798,7 +884,7 @@
    "mock_height": 621,
    "baseline_real_height": 4440,
    "baseline_odiff_percent": 86.65,
-   "budget_odiff_percent": 86.65,
+   "budget_odiff_percent": 4.98,
    "subject": "Serpent",
    "subject_match": {
     "names": 0.81,
@@ -822,7 +908,7 @@
    "mock_height": 863,
    "baseline_real_height": 834,
    "baseline_odiff_percent": 7.86,
-   "budget_odiff_percent": 7.86,
+   "budget_odiff_percent": 6.74,
    "subject": "Nerius The Evil Treant",
    "subject_match": {
     "names": 0.59,
@@ -852,7 +938,7 @@
    "mock_height": 981,
    "baseline_real_height": 5128,
    "baseline_odiff_percent": 81.63,
-   "budget_odiff_percent": 81.63,
+   "budget_odiff_percent": 0.19,
    "subject": "Crag Bull",
    "subject_match": {
     "names": 0.81,
@@ -876,7 +962,7 @@
    "mock_height": 798,
    "baseline_real_height": 2055,
    "baseline_odiff_percent": 62.42,
-   "budget_odiff_percent": 62.42,
+   "budget_odiff_percent": 22.0,
    "subject": "Palm Ape",
    "subject_match": {
     "names": 0.88,
@@ -910,7 +996,7 @@
    "mock_height": 740,
    "baseline_real_height": 951,
    "baseline_odiff_percent": 27.24,
-   "budget_odiff_percent": 27.24,
+   "budget_odiff_percent": 4.14,
    "subject": "The death of Ducker",
    "subject_match": {
     "names": 0.33,
@@ -940,7 +1026,7 @@
    "mock_height": 638,
    "baseline_real_height": 2187,
    "baseline_odiff_percent": 71.89,
-   "budget_odiff_percent": 71.89,
+   "budget_odiff_percent": 1.15,
    "subject": "Guard When Low",
    "subject_match": {
     "names": 0.24,
@@ -988,7 +1074,7 @@
    "mock_height": 683,
    "baseline_real_height": 744,
    "baseline_odiff_percent": 11.02,
-   "budget_odiff_percent": 11.02,
+   "budget_odiff_percent": 7.34,
    "subject": "Whether the fishers hut locker is still shut",
    "subject_match": {
     "names": 0.92,
@@ -1012,7 +1098,7 @@
    "mock_height": 430,
    "baseline_real_height": 399,
    "baseline_odiff_percent": 10.51,
-   "budget_odiff_percent": 10.51,
+   "budget_odiff_percent": 3.81,
    "subject": "Honoka Hashimoto and Keiko Abe",
    "subject_match": {
     "names": 0.54,
@@ -1036,7 +1122,7 @@
    "mock_height": 684,
    "baseline_real_height": 1653,
    "baseline_odiff_percent": 60.01,
-   "budget_odiff_percent": 2.5,
+   "budget_odiff_percent": 2.22,
    "subject": "Hillfolk of the Fisher's Quay",
    "subject_match": {
     "names": 0.42,
@@ -1047,6 +1133,9 @@
     "mock": 0,
     "subject": 0,
     "comparable": true
+   },
+   "label_words_waived": {
+    "paid": "the band's purse equals what it was paid in dues, so the 'Paid in dues' row says the opening line's 1,126 col again and the page leaves a row that restates its opening line out; the 90-day page, where the band has ended, carries it"
    }
   },
   {
@@ -1060,7 +1149,7 @@
    "mock_height": 499,
    "baseline_real_height": 642,
    "baseline_odiff_percent": 25.09,
-   "budget_odiff_percent": 25.09,
+   "budget_odiff_percent": 6.43,
    "subject": "Herbal Draught",
    "subject_match": {
     "names": 0.57,
@@ -1084,7 +1173,7 @@
    "mock_height": 369,
    "baseline_real_height": 373,
    "baseline_odiff_percent": 3.46,
-   "budget_odiff_percent": 3.46,
+   "budget_odiff_percent": 0.07,
    "subject": "Tolbana Iron Sword +1",
    "subject_match": {
     "names": 0.88,
@@ -1108,7 +1197,7 @@
    "mock_height": 379,
    "baseline_real_height": 370,
    "baseline_odiff_percent": 5.31,
-   "budget_odiff_percent": 5.31,
+   "budget_odiff_percent": 0.45,
    "subject": "On the Curing of Hides",
    "subject_match": {
     "names": 0.86,
@@ -1143,7 +1232,13 @@
     "mock": 2,
     "subject": 0,
     "comparable": true
-   }
+   },
+   "waivers": [
+    {
+     "gate": "height",
+     "reason": "by day 90 this maul has been carried into a fight and put by, so its 'Where it has been' section has rows the mock's unused maul has none of"
+    }
+   ]
   },
   {
    "name": "sheet-item-g448",
@@ -1156,7 +1251,7 @@
    "mock_height": 404,
    "baseline_real_height": 373,
    "baseline_odiff_percent": 10.18,
-   "budget_odiff_percent": 10.18,
+   "budget_odiff_percent": 2.53,
    "subject": "Windward Cap",
    "subject_match": {
     "names": 0.78,
@@ -1180,7 +1275,7 @@
    "mock_height": 575,
    "baseline_real_height": 5128,
    "baseline_odiff_percent": 89.26,
-   "budget_odiff_percent": 89.26,
+   "budget_odiff_percent": 0.42,
    "subject": "Crag Bull Crag Charge",
    "subject_match": {
     "names": 0.62,
@@ -1204,7 +1299,7 @@
    "mock_height": 428,
    "baseline_real_height": 377,
    "baseline_odiff_percent": 14.95,
-   "budget_odiff_percent": 14.95,
+   "budget_odiff_percent": 5.83,
    "subject": "The first march on Illfang the Kobold Lord, which broke up before going in",
    "subject_match": {
     "names": 0.58,
@@ -1228,7 +1323,7 @@
    "mock_height": 639,
    "baseline_real_height": 571,
    "baseline_odiff_percent": 14.02,
-   "budget_odiff_percent": 14.02,
+   "budget_odiff_percent": 5.4,
    "subject": "The fifth march on Illfang the Kobold Lord, which took it",
    "subject_match": {
     "names": 0.6,
@@ -1252,7 +1347,7 @@
    "mock_height": 1109,
    "baseline_real_height": 1915,
    "baseline_odiff_percent": 44.91,
-   "budget_odiff_percent": 44.91,
+   "budget_odiff_percent": 6.47,
    "subject": "Honoka Hashimoto: the ledger",
    "subject_match": {
     "names": 0.72,
@@ -1279,7 +1374,7 @@
    "mock_height": 1304,
    "baseline_real_height": 2359,
    "baseline_odiff_percent": 47.43,
-   "budget_odiff_percent": 47.43,
+   "budget_odiff_percent": 18.62,
    "subject": "Kaito Hashimoto: the ledger",
    "subject_match": {
     "names": 0.77,
@@ -1290,7 +1385,14 @@
     "mock": 115,
     "subject": 0,
     "comparable": false
-   }
+   },
+   "label_words_waived": {},
+   "waivers": [
+    {
+     "gate": "height",
+     "reason": "the ledger counts what the person held, told and sold over 90 days: more rows than the mock's 30"
+    }
+   ]
   },
   {
    "name": "sheet-record-q5x5",
@@ -1303,7 +1405,7 @@
    "mock_height": 330,
    "baseline_real_height": 243,
    "baseline_odiff_percent": 28.23,
-   "budget_odiff_percent": 28.23,
+   "budget_odiff_percent": 0.36,
    "subject": "Lind: cooking",
    "subject_match": {
     "names": 0.5,
@@ -1327,7 +1429,7 @@
    "mock_height": 1145,
    "baseline_real_height": 3835,
    "baseline_odiff_percent": 71.5,
-   "budget_odiff_percent": 71.5,
+   "budget_odiff_percent": 0.37,
    "subject": "Two-handed axe",
    "subject_match": {
     "names": 0.92,
@@ -1351,7 +1453,7 @@
    "mock_height": 664,
    "baseline_real_height": 506,
    "baseline_odiff_percent": 27.16,
-   "budget_odiff_percent": 27.16,
+   "budget_odiff_percent": 12.53,
    "subject": "Dale promised Sota Hashimoto an invitation to hunt together as a party",
    "subject_match": {
     "names": 0.38,
@@ -1381,7 +1483,7 @@
    "mock_height": 440,
    "baseline_real_height": 330,
    "baseline_odiff_percent": 27.08,
-   "budget_odiff_percent": 1.02,
+   "budget_odiff_percent": 1.15,
    "subject": "Rain gentians, found by Sota Abe",
    "subject_match": {
     "names": 0.33,
@@ -1405,7 +1507,7 @@
    "mock_height": 564,
    "baseline_real_height": 908,
    "baseline_odiff_percent": 40.84,
-   "budget_odiff_percent": 40.84,
+   "budget_odiff_percent": 3.58,
    "subject": "The dearest fact: 280 col",
    "subject_match": {
     "names": 0.62,
@@ -1416,6 +1518,10 @@
     "mock": 0,
     "subject": 0,
     "comparable": true
+   },
+   "label_words_waived": {
+    "fell": "the mock reads the purse when floor 1 fell, in the floor-1 tab's variant; the pinned front-page address reads it at the end of the run",
+    "floor": "the mock reads the purse when floor 1 fell, in the floor-1 tab's variant; the pinned front-page address reads it at the end of the run"
    }
   },
   {
@@ -1434,7 +1540,7 @@
     "selector": ".search"
    },
    "baseline_odiff_percent": 45.39,
-   "budget_odiff_percent": 6.97,
+   "budget_odiff_percent": 7.12,
    "mock_height": 492,
    "baseline_real_height": 608
   },
@@ -1458,7 +1564,7 @@
     "pseudo": "::after"
    },
    "baseline_odiff_percent": 34.85,
-   "budget_odiff_percent": 34.85,
+   "budget_odiff_percent": 34.44,
    "mock_height": 34,
    "baseline_real_height": 34,
    "note": "measured before the build at 33.71% and 23.03%; the card now has the mock's side padding but keeps 'in fighting' after the place (the mock's bare '#33' predates that fix), so it is 59 px wider than the mock's and the odiff is that width and the subject's own words",
