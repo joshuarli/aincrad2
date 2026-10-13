@@ -165,7 +165,13 @@ The strict request is:
 
 Request, pair and executable paths must be absolute regular files without symlink
 components; the release path names an absolute inspected artifact directory. Requests
-are limited to 64 KiB and the per-reply/exit deadline is 1 to 60,000 milliseconds.
+are limited to 64 KiB before their contents are read: metadata is checked first,
+and the descriptor read is independently bounded against concurrent growth. The
+same bound applies when the request snapshot is rechecked. The per-reply/exit
+deadline is 1 to 60,000 milliseconds. Pair definitions, canonical trace files,
+source/content trees and selected executable files are trusted repository or
+owner-selected artifact inputs, captured in full; they have no aggregate byte cap.
+Their parent directories must remain trusted and unreplaced throughout execution.
 The selected adapter must support `identity` and `call-stream`; its observed executable
 digest and linked engine must match the selected file and the producer's current
 engine, and the inspected release must require that engine. A server or nominated
@@ -206,7 +212,11 @@ The producer initializes both peers separately, retains each peer's own state
 chain and validates it after every input. Reports retain raw initialization,
 transition and validation records from both executables, requested/completed counts,
 actual executable and engine identities, inspected release pins, pair/trace source
-digests, authored content identity and the linked source closure digest. Unsupported operations, integrity
+digests, authored content identity and the captured current source tree digest.
+Source snapshots establish current bytes and stability under trusted parents; they
+do not attest that the executable was compiled from those Rust files. The actual
+executable digest and its embedded engine descriptor remain separate identities.
+Authored content is a runtime input whose bytes are captured directly. Unsupported operations, integrity
 failures, incomplete traces, timeout, peer failure, diagnostic replay, or source and
 executable replacement fail before publication. A defined transition refusal is
 accepted only when canonical state remains unchanged and no events are emitted.

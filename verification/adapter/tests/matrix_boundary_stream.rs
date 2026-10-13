@@ -93,3 +93,22 @@ fn matrix_boundary_actual_cli_refuses_a_caller_selected_source_root() {
     assert_eq!(output.status.code(),Some(2));
     assert!(String::from_utf8(output.stderr).unwrap().contains("actual compile-time authored source root"));
 }
+
+#[cfg(unix)]
+#[test]
+fn matrix_boundary_actual_cli_checks_request_size_before_opening_its_contents() {
+    use std::os::unix::fs::PermissionsExt;
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap();
+    let scratch = root.join(".work/tmp");
+    std::fs::create_dir_all(&scratch).unwrap();
+    let path = scratch.join(format!("oversized-boundary-request-{}",std::process::id()));
+    let file = std::fs::OpenOptions::new().write(true).create_new(true).open(&path).unwrap();
+    file.set_len(64 * 1024 + 1).unwrap();
+    std::fs::set_permissions(&path,std::fs::Permissions::from_mode(0)).unwrap();
+    let output = Command::new(env!("CARGO_BIN_EXE_a2-verification"))
+        .args(["matrix-boundary","--root"]).arg(&root).arg("--file").arg(&path).output().unwrap();
+    std::fs::remove_file(&path).unwrap();
+    assert_eq!(output.status.code(),Some(2));
+    assert!(String::from_utf8(output.stderr).unwrap().contains("request exceeds 64 KiB"),
+        "oversized metadata must be rejected before an unreadable request is opened");
+}

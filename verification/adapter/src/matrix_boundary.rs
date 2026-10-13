@@ -14,6 +14,8 @@ use crate::wire2::{self, Body, Record, Reply, Request};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
+const MAX_REQUEST_BYTES: usize = 64 * 1024;
+
 #[cfg(not(any(target_os = "linux", target_os = "macos")))]
 compile_error!("boundary process supervision requires Linux or macOS process groups");
 
@@ -52,16 +54,31 @@ struct FileSnapshot {
     path: PathBuf,
     digest: String,
     metadata: std::fs::Metadata,
+    capture_mode: CaptureMode,
 }
+
+#[derive(Clone, Copy)]
+enum CaptureMode { TrustedInput, BoundaryRequest }
 
 impl FileSnapshot {
     fn capture(path: &Path) -> Result<(Self, Vec<u8>), String> {
-        let (bytes, metadata) = super::runner::read_regular_file(path)?;
-        Ok((Self { path: path.to_owned(), digest: blake3::hash(&bytes).to_hex().to_string(), metadata }, bytes))
+        Self::capture_with_mode(path, CaptureMode::TrustedInput)
+    }
+
+    fn capture_request(path: &Path) -> Result<(Self, Vec<u8>), String> {
+        Self::capture_with_mode(path, CaptureMode::BoundaryRequest)
+    }
+
+    fn capture_with_mode(path: &Path, capture_mode: CaptureMode) -> Result<(Self, Vec<u8>), String> {
+        let (bytes, metadata) = match capture_mode {
+            CaptureMode::TrustedInput => super::runner::read_regular_file(path)?,
+            CaptureMode::BoundaryRequest => read_boundary_request(path)?,
+        };
+        Ok((Self { path: path.to_owned(), digest: blake3::hash(&bytes).to_hex().to_string(), metadata, capture_mode }, bytes))
     }
 
     fn verify(&self) -> Result<(), String> {
-        let (now, bytes) = Self::capture(&self.path)?;
+        let (now, bytes) = Self::capture_with_mode(&self.path, self.capture_mode)?;
         #[cfg(unix)]
         {
             use std::os::unix::fs::MetadataExt;
@@ -77,13 +94,38 @@ impl FileSnapshot {
     }
 }
 
+/// Check the named file before opening its contents, then bound the descriptor read
+/// independently so growth after the metadata check cannot allocate the whole file.
+fn read_boundary_request(path: &Path) -> Result<(Vec<u8>, std::fs::Metadata), String> {
+    super::runner::reject_symlink_file(path)?;
+    let named = std::fs::symlink_metadata(path).map_err(|error| format!("{}: {error}",path.display()))?;
+    if named.len() > MAX_REQUEST_BYTES as u64 { return Err("boundary request exceeds 64 KiB".into()); }
+    let mut file = std::fs::File::open(path).map_err(|error| format!("{}: {error}",path.display()))?;
+    let opened = file.metadata().map_err(|error| format!("{}: {error}",path.display()))?;
+    if !super::runner::same_file(&opened,&named) || !opened.is_file() {
+        return Err(format!("{} changed while it was opened",path.display()));
+    }
+    if opened.len() > MAX_REQUEST_BYTES as u64 { return Err("boundary request exceeds 64 KiB".into()); }
+    let mut bytes = Vec::with_capacity(opened.len() as usize);
+    Read::by_ref(&mut file).take((MAX_REQUEST_BYTES + 1) as u64).read_to_end(&mut bytes)
+        .map_err(|error| format!("{}: {error}",path.display()))?;
+    if bytes.len() > MAX_REQUEST_BYTES { return Err("boundary request exceeds 64 KiB".into()); }
+    let after = file.metadata().map_err(|error| format!("{}: {error}",path.display()))?;
+    let named_after = std::fs::symlink_metadata(path).map_err(|error| format!("{}: {error}",path.display()))?;
+    if named_after.file_type().is_symlink() || !super::runner::same_file(&after,&named_after)
+        || bytes.len() as u64 != opened.len() || after.len() != opened.len() {
+        return Err(format!("{} changed while its identity was read",path.display()));
+    }
+    Ok((bytes,opened))
+}
+
 fn parse_strict<T: serde::de::DeserializeOwned>(bytes: &[u8]) -> Result<T, String> {
     let value: super::StrictValue = serde_json::from_slice(bytes).map_err(|error| error.to_string())?;
     serde_json::from_value(super::runner::json_value(&value)).map_err(|error| error.to_string())
 }
 
-/// Bind the current source bytes that can enter the selected adapter's production
-/// calls. File additions and removals change the identity as well as edits.
+/// Capture the current source tree separately from the executable's embedded engine
+/// identity. This checks stability during execution, not compilation provenance.
 fn execution_source_digest(root: &Path) -> Result<String, String> {
     Ok(execution_sources(root)?.0)
 }
@@ -243,8 +285,7 @@ pub(crate) fn run(root: &Path, request_path: &Path) -> Result<super::runner::Pai
     if root != compiled_root {
         return Err("unsupported execution root: this producer must use its actual compile-time authored source root".into());
     }
-    let (request_file, request_bytes) = FileSnapshot::capture(request_path)?;
-    if request_bytes.len() > 64 * 1024 { return Err("boundary request exceeds 64 KiB".into()); }
+    let (request_file, request_bytes) = FileSnapshot::capture_request(request_path)?;
     let request: BoundaryRequest = parse_strict(&request_bytes)?;
     if request.schema != "a2-matrix-boundary-request/1" || request.timeout_ms == 0 || request.timeout_ms > 60_000
         || !request.release_directory.is_absolute() {
@@ -330,8 +371,8 @@ struct Peer {
     child: Child,
     requests: Option<SyncSender<String>>,
     replies: Receiver<Result<String, String>>,
-    writer: Option<JoinHandle<()>>,
-    reader: Option<JoinHandle<()>>,
+    writer: Option<JoinHandle<Result<(), String>>>,
+    reader: Option<JoinHandle<Result<(), String>>>,
     timeout: Duration,
     process_group: u32,
 }
@@ -349,10 +390,10 @@ impl Peer {
         let (outputs, replies) = mpsc::sync_channel(1);
         let writer = std::thread::spawn(move || {
             while let Ok(line) = inputs.recv() {
-                if writeln!(stdin, "{line}").and_then(|()| stdin.flush()).is_err() {
-                    break;
-                }
+                writeln!(stdin, "{line}").and_then(|()| stdin.flush())
+                    .map_err(|error| format!("cannot write peer input: {error}"))?;
             }
+            Ok(())
         });
         let reader = std::thread::spawn(move || {
             let mut stdout = BufReader::new(stdout);
@@ -361,7 +402,7 @@ impl Peer {
                 let result = stdout.by_ref().take((V2_LIMITS.max_bytes + 2) as u64)
                     .read_until(b'\n', &mut bytes);
                 let line = match result {
-                    Ok(0) => break,
+                    Ok(0) => return Ok(()),
                     Ok(_) if bytes.len() > V2_LIMITS.max_bytes + 1 || bytes.last() != Some(&b'\n') =>
                         Err("peer returned an oversized or unterminated record".into()),
                     Ok(_) => {
@@ -370,8 +411,16 @@ impl Peer {
                     }
                     Err(error) => Err(format!("cannot read peer: {error}")),
                 };
-                let failed = line.is_err();
-                if outputs.try_send(line).is_err() || failed { break; }
+                let failure = line.as_ref().err().cloned();
+                let delivered = outputs.try_send(line);
+                // The owning join retains read failures even when a full reply
+                // queue prevents delivery of that failure to the waiting caller.
+                if let Some(failure) = failure { return Err(failure); }
+                match delivered {
+                    Ok(()) => {},
+                    Err(mpsc::TrySendError::Full(_)) => return Err("peer produced an unsolicited extra reply; output queue is full".into()),
+                    Err(mpsc::TrySendError::Disconnected(_)) => return Err("peer output receiver disappeared".into()),
+                }
             }
         });
         let process_group = child.id();
@@ -413,16 +462,24 @@ impl Peer {
 
     fn join_workers(&mut self) -> Result<(), String> {
         let deadline = Instant::now() + self.timeout;
+        let mut failures = Vec::new();
         for worker in [self.writer.take(), self.reader.take()].into_iter().flatten() {
             while !worker.is_finished() {
                 if Instant::now() >= deadline {
-                    return Err("peer pipe worker did not stop; a detached descendant is outside process-group supervision".into());
+                    failures.push("peer pipe worker did not stop; a detached descendant is outside process-group supervision".into());
+                    break;
                 }
                 std::thread::sleep(Duration::from_millis(1));
             }
-            worker.join().map_err(|_| "peer pipe worker panicked")?;
+            if worker.is_finished() {
+                match worker.join() {
+                    Ok(Ok(())) => {},
+                    Ok(Err(failure)) => failures.push(failure),
+                    Err(_) => failures.push("peer pipe worker panicked".into()),
+                }
+            }
         }
-        Ok(())
+        if failures.is_empty() { Ok(()) } else { Err(failures.join("; ")) }
     }
 
     fn stop_group(&mut self) -> Result<(), String> {
@@ -688,11 +745,15 @@ mod tests {
     }
 
     fn record(request: &Request, result: ResultClass) -> Record {
-        let Body::Transition { pre, input, .. } = &request.body else { unreachable!() };
-        let post = if matches!(result, ResultClass::Unsupported(_) | ResultClass::IntegrityFailure(_)) { Json::Null } else { pre.clone() };
+        let (pre,input) = match &request.body {
+            Body::Transition { pre, input, .. } => (pre.clone(),input.clone()),
+            Body::Validate { state } => (state.clone(),Json::Null),
+            _ => unreachable!(),
+        };
+        let post = if matches!(request.body,Body::Validate { .. }) || matches!(result, ResultClass::Unsupported(_) | ResultClass::IntegrityFailure(_)) { Json::Null } else { pre.clone() };
         Record { kind: request.kind(), id: request.id.clone(), profile: request.profile,
-            implementation: "harness".into(), domain: request.domain.clone(), pre: pre.clone(),
-            input: input.clone(), result, events: vec![], random: vec![], post }
+            implementation: "harness".into(), domain: request.domain.clone(), pre,
+            input, result, events: vec![], random: vec![], post }
     }
 
     #[test]
@@ -777,6 +838,57 @@ mod tests {
         assert!(!peer.child.wait().unwrap().success());
         peer.requests.take();
         peer.join_workers().unwrap();
+    }
+
+    fn surplus_stdout_cannot_complete(request: Request, result: ResultClass, suffix: &str) {
+        let expected = wire2::encode_record(&record(&request, result));
+        let script = format!("printf '%s\\n' '{expected}'; printf '%s' '{suffix}'");
+        let mut peer = Peer::open(Path::new("/bin/sh"), &["-c", &script], Duration::from_secs(1)).unwrap();
+        // Waiting before consuming the expected reply deterministically fills the
+        // bounded queue before the reader sees the surplus output. The owner still
+        // joins the worker and observes its terminal result in finish.
+        let deadline = Instant::now() + Duration::from_secs(1);
+        while !peer.reader.as_ref().unwrap().is_finished() {
+            assert!(Instant::now() < deadline,"reader must observe surplus output");
+            std::thread::yield_now();
+        }
+        assert!(parse_answer(&request,&peer.read().unwrap()).is_ok());
+        assert!(peer.finish().is_err(),"surplus stdout must never become clean completion");
+    }
+
+    #[test]
+    fn matrix_boundary_harness_extra_stdout_record_cannot_finish_successfully() {
+        surplus_stdout_cannot_complete(request(),ResultClass::Refused("invalid".into()),"extra-record\n");
+    }
+
+    #[test]
+    fn matrix_boundary_harness_truncated_stdout_record_cannot_finish_successfully() {
+        surplus_stdout_cannot_complete(request(),ResultClass::Refused("invalid".into()),"partial-record");
+    }
+
+    #[test]
+    fn matrix_boundary_harness_final_validation_with_extra_record_cannot_finish_successfully() {
+        let mut request = request();
+        let Body::Transition { pre, .. } = request.body else { unreachable!() };
+        request.body = Body::Validate { state:pre };
+        surplus_stdout_cannot_complete(request,ResultClass::Applied(Json::Obj(vec![])),"extra-record\n");
+    }
+
+    #[test]
+    fn matrix_boundary_request_capture_and_recheck_enforce_the_same_bound() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap();
+        let scratch = root.join(".work/tmp");
+        std::fs::create_dir_all(&scratch).unwrap();
+        let path = scratch.join(format!("boundary-request-cap-{}",std::process::id()));
+        let mut file = std::fs::OpenOptions::new().write(true).create_new(true).open(&path).unwrap();
+        file.write_all(&vec![b' ';MAX_REQUEST_BYTES]).unwrap();
+        let (snapshot,bytes) = FileSnapshot::capture_request(&path).unwrap();
+        assert_eq!(bytes.len(),MAX_REQUEST_BYTES);
+        snapshot.verify().unwrap();
+        file.write_all(b" ").unwrap();
+        let failure = snapshot.verify().unwrap_err();
+        std::fs::remove_file(&path).unwrap();
+        assert_eq!(failure,"boundary request exceeds 64 KiB");
     }
 
     fn harness_trace() -> (Case, ObservedTrace) {

@@ -1782,18 +1782,23 @@ esac
             .status();
     }
 
+    #[cfg(target_os = "linux")]
     fn test_descendant_is_alive(pid_path: &Path) -> bool {
-        let Ok(pid) = fs::read_to_string(pid_path) else {
-            return false;
+        let pid = match fs::read_to_string(pid_path) {
+            Ok(pid) => pid.trim().parse::<u32>().expect("descendant writes a numeric pid"),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return false,
+            Err(error) => panic!("cannot read descendant pid: {error}"),
         };
-        Command::new("/bin/kill")
-            .arg("-0")
-            .arg(pid.trim())
-            .stdin(Stdio::null())
-            .stdout(Stdio::null())
-            .stderr(Stdio::null())
-            .status()
-            .is_ok_and(|status| status.success())
+        let status = match fs::read_to_string(format!("/proc/{pid}/status")) {
+            Ok(status) => status,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return false,
+            Err(error) => panic!("cannot read descendant process state: {error}"),
+        };
+        // An orphan zombie is already terminated and cannot retain a pipe; its
+        // external reaper controls removal of the remaining process-table entry.
+        let state = status.lines().find_map(|line| line.strip_prefix("State:"))
+            .and_then(|state| state.split_whitespace().next()).expect("proc status contains State");
+        !matches!(state,"Z" | "X")
     }
 
     #[test]

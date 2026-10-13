@@ -436,7 +436,7 @@ pub(super) fn read_regular_file(path: &Path) -> Result<(Vec<u8>, Metadata), Stri
     Ok((bytes, opened))
 }
 
-fn same_file(opened: &Metadata, named: &Metadata) -> bool {
+pub(super) fn same_file(opened: &Metadata, named: &Metadata) -> bool {
     #[cfg(unix)]
     {
         use std::os::unix::fs::MetadataExt;
@@ -448,7 +448,7 @@ fn same_file(opened: &Metadata, named: &Metadata) -> bool {
     }
 }
 
-fn reject_symlink_file(path: &Path) -> Result<(), String> {
+pub(super) fn reject_symlink_file(path: &Path) -> Result<(), String> {
     if !path.is_absolute() {
         return Err(format!("{} must be an absolute path", path.display()));
     }
