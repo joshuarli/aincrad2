@@ -651,6 +651,63 @@ still rejects `MutationDetection` capability, and the ordinary report reader
 does not admit that format. These decoder tests establish no full dossier
 mutation qualification.
 
+## Read-only historical harness IPC witness
+
+The separately completed witness at
+`/home/josh/d/aincrad2/.work/evidence/dossier-harness-ipc-1c3c0076` was inspected
+read-only. `reviewer_readonly_completed_harness_witness` invokes no retained
+executable, witness preparation, mutation runner or reproduction command. It
+reads existing files and uses the actual source/artifact/certificate readers.
+
+Its physical source pin is
+`1c3c00764485bdd781d44aed354ae00957ab6a09`, before the current conform `/2`
+change, not current main. Observed identities:
+
+| Role | BLAKE3 |
+|---|---|
+| Frozen source snapshot | `d2e3ea721a7916c65dbfb807f0d215e0435ad95b25983234c7fdf8126e8f17c5` |
+| Frozen engine inputs | `495efa023d1c8dd4d50bfd60a1428178e9d4aedb328ea1970dc8291e87b88f8e` |
+| Frozen adapter source | `ed8c579684e59eecd2dfe470aaceaac0e6e2573d3370bbabe7378744a3b6b8d2` |
+| Actual retained launcher bytes | `db885694f921dd5b596fa856474d4c6063c42f92fc2aacc837885f82facbf11d` |
+| Actual returned `/2` capsule | `a702352a7cfdb70a757e3a0d32ec7ef34e4d2f971c960b2f48e0c667f66c950e` |
+
+The capsule contains exactly `harness-mutation`, class `harness`, closed
+`self-test` artifacts, and no semantic clean/mutant executable roles. Independently
+derived expectation fields from the frozen source and launcher match its subject,
+patch/expectation hashes, detector and expected/failing named test. Source refs
+resolve beneath `inputs/mutation-root`; all retained stream refs resolve beneath
+`run/mutation-evidence`. The actual common certificate reader returns `(Pass,
+true)` for this bounded fixture-level capability, after checking sidecar agreement,
+reference lengths/modes/hashes and complete raw logs.
+
+The actual clean log names
+`trace_tests::an_unsupported_side_never_agrees_with_a_refusal ... ok` and has
+normal exit zero. The actual mutant log names the same test `... FAILED`, has
+normal exit 101 and records the assertion disagreement `left: Fail`,
+`right: Unsupported`, followed by the one-test failure summary. This substantiates
+the named harness detector, not a made-up semantic mutant result. Retained stderr
+shows both test binaries ran; the mutant reports test failure, not build failure.
+`run/mutation-root` is absent after the completed export, and the existing CLI
+receipt states exit zero with successful cleanup. Rehashing the original frozen
+source before and after this inspection matches its preparation pin unchanged.
+
+This inspection makes no claim that the frozen source is current main, that
+semantic mutation export is qualified, or that a complete dossier/profile has
+passed policy. The witness explicitly records `policy_qualified:false` and
+`scope:harness-mutation-only`. No file under the witness root was changed and
+neither ignored native witness test was rerun.
+
+The conform and read-only witness checks use a scratch compiler importing the
+actual current trace/driver/synthetic-counter modules and copied actual private
+mutation/archive readers with only disposable test exposures. No native
+information/privacy stub is called by these reported checks.
+
+```sh
+bash .work/tmp/compile-probe.sh .work/tmp/evidence-probe-r6.rs .work/tmp/evidence-probe-r6
+.work/tmp/evidence-probe-r6 mutation::tests::reviewer_r6 --nocapture --test-threads=1
+.work/tmp/evidence-probe-r6 reproduce::tests::reviewer_readonly_completed_harness_witness --exact --nocapture
+```
+
 ## Execution and limits
 
 Probes import the current status, profiles, registers, evidence, matrix, checks,
