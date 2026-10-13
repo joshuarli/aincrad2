@@ -121,7 +121,7 @@ fn a_raids_sheet_says_how_it_went_in_who_answered_what_it_took_and_what_weighed_
     assert!(stops.contains("data-ref=\"e0\" data-kind=\"battle\">The battle</a>"),"{stops}");
     // The fight's sheet names the outing it was fought on.
     let library=ctx.library();
-    assert!(sheet_in(&library,"e0").contains("<dt>Expedition</dt><dd><a class=\"ref\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"),"the fight's facts name the outing it was fought on");
+    assert!(sheet_in(&library,"e0").contains("<dt>Outings</dt><dd><a class=\"ref\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"),"the fight's facts name the outing it was fought on");
     // The page lists it among the outings that stood out, in the stretch it set out in, with why it is listed.
     let (rows,told)=ctx.outing_rows(|_|true);
     let listed=format!("{rows:?}");
@@ -283,7 +283,7 @@ fn a_fight_two_outings_fought_together_names_both() {
     let summary=fight_sheet(&saved);
     let summary=plain(&summary);
     let name=|id:u32|history::player_name(&saved.world,&saved.content,PlayerId(id)).to_owned();
-    assert!(summary.contains(&format!("Expedition{} alone · came home · {} alone · came home",name(0),name(1))),"{summary}");
+    assert!(summary.contains(&format!("Outings{} alone · came home · {} alone · came home",name(0),name(1))),"{summary}");
 }
 
 /// A party's lede says where it set out and how far it got, the level of its deepest place told as the

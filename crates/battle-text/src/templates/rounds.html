@@ -1,13 +1,13 @@
 {% for round in rounds %}
 <section class="round"><h3>{{ round.title }}</h3><ol class="log">
 {% for line in round.lines %}
-<li{% if line.turn %} class="turn"{% endif %}>
+<li{% if line.last %} class="last"{% endif %}>
 {% if line.blows %}
-<details class="hit"{% if line.open %} open{% endif %}><summary><span class="n">{{ line.number }}</span><span class="said">{{ line.said }}{% if line.tide %}<span class="tide">{{ line.tide }}</span>{% endif %}</span></summary>
+<details class="hit"{% if line.open %} open{% endif %}><summary><span class="n {{ line.side }}">{{ line.number }}</span><span class="said">{{ line.said }}</span></summary>
 {% for blow in line.blows %}<dl class="calc">{% for row in blow.rows %}<dt>{{ row.label }}</dt><dd>{{ row.said }}</dd>{% endfor %}</dl>{% endfor %}
 </details>
 {% else %}
-<div class="beat"><span class="n">{% if line.number is not none %}{{ line.number }}{% endif %}</span><span class="said">{{ line.said }}{% if line.tide %}<span class="tide">{{ line.tide }}</span>{% endif %}</span></div>
+<div class="beat"><span class="n">{% if line.number is not none %}{{ line.number }}{% endif %}</span><span class="said">{{ line.said }}</span></div>
 {% endif %}
 </li>
 {% endfor %}
