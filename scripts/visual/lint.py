@@ -53,10 +53,11 @@ class Node:
             yield node
             node = node.parent
 
-    def text(self):
-        """Everything read inside this element, whitespace collapsed, one space where a block or a cell ends."""
+    def text(self, skip=frozenset()):
+        """Everything read inside this element, whitespace collapsed, one space where a block or a cell ends;
+        elements with a class in `skip` are links to other entries and are left out."""
         out = []
-        _segment(self, out)
+        _segment(self, out, skip)
         return " ".join(t for t, _ in out)
 
     def describe(self):
@@ -131,7 +132,7 @@ def _inline(el):
     return True
 
 
-def _segment(root, out):
+def _segment(root, out, skip=frozenset()):
     buf = []
     where = [root]
 
@@ -147,7 +148,7 @@ def _segment(root, out):
                 if not buf:
                     where[0] = block
                 buf.append(kid)
-            elif kid.tag in SILENT or kid.tag == "template":
+            elif kid.tag in SILENT or kid.tag == "template" or (skip and kid.classes & skip):
                 continue
             elif _inline(kid):
                 visit(kid, block)
@@ -247,6 +248,9 @@ def number(text):
 MECHANICS_KINDS = {"glossary", "gear", "technique", "part", "doctrine", "move"}
 # Sheets that list templated events or rows, where a phrase repeats because the rows do.
 LEDGER_KINDS = {"battle", "directory", "record", "group"}
+# A work or a why tells a chain of events of one kind about one subject (four people mourned them, four heard it), each row
+# another person's act in the same words; the same row twice is `same_event_twice`'s, which still judges these.
+CHAIN_KINDS = {"work", "why"}
 
 UNGROUPED = re.compile(r"(?<![\w,.#/:+-])(\d{4,})(?![\w,.‰%]|\.\d)")
 
@@ -419,7 +423,8 @@ def same_event_twice(page):
             continue
         units = []
         for el in _event_units(s):
-            text = el.text()
+            # The chips of a row link to the fights it stands in, not narration: the fight's creature is not a second telling.
+            text = el.text(skip=frozenset({"chip", "fights"}))
             span = _day_span(text)
             ordered = tuple(w for w in re.findall(r"[a-z0-9']+", text.lower()) if w not in _CONTENT_STOP)
             content = (frozenset(ordered), ordered)
@@ -644,7 +649,7 @@ def repeated_phrase(page):
     hits = []
     for s in page.surfaces:
         kind = s.attrs.get("data-kind", "tab")
-        if kind in MECHANICS_KINDS or kind in LEDGER_KINDS:
+        if kind in MECHANICS_KINDS or kind in LEDGER_KINDS or kind in CHAIN_KINDS:
             continue
         counts = collections.Counter()
         for text in _prose(s.root):
@@ -662,6 +667,10 @@ def repeated_phrase(page):
             real = [w for w in gram if w not in ("§", "and", "more") and not w.isdigit()]
             # Four words repeat by chance in a sheet that lists like things; a four-word phrase counts when it carries a figure.
             if n < 4 or len(real) < 2 or (len(gram) == 4 and not any(w.isdigit() for w in gram)):
+                continue
+            # A row template with its names in (every row of a list of deaths is "A fell to B in C") is made of mentions as
+            # much as of words: the list repeats it by construction. A figure in it is what makes a repeat a finding.
+            if gram.count("§") >= len(real) - 1 and not any(w.isdigit() for w in gram):
                 continue
             kept = _merge_phrase(kept, n, list(gram))
         for n, words in kept:
