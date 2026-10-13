@@ -1,54 +1,95 @@
-# REL-08 review
+# REL-08 re-review
 
-## 1. Contract
+## Previous findings
 
-"Verification, decoding, execution and the archival copy use the same retained bytes."
-Campaign table: no re-open-and-replace gap.
+Earlier verdict `weaker-than-the-contract`, 2 findings.
 
-## 2. Statement
+1. The statement does not cover decode, execution or archive (medium). **Partly addressed.**
+   - Decode: addressed. `afterPayloads_ok` and `inspect_uses_one_read` now state that `a.inputs`, `a.calibration`
+     are the parse of `retainedBytes a.retained _` and `a.frames = framesOf (retainedBytes a.retained)`.
+   - Archive: addressed in the model. `archive a` exists; the theorem states `(archive a).lookup e.role.filename =
+     some (retainedBytes ...)` for every entry, `(archive a).lookup manifestName = some a.manifestBytes` and
+     `hex a.manifestBytes = a.manifestDigest`.
+   - Execution: **not addressed.** The execution leg is `a.manifest.engine`, which `load` reads. Nothing in
+     `inspect_uses_one_read`, `afterPayloads_ok` or `inspect_accepted` says the manifest is the parse of
+     `a.manifestBytes`, and nothing says `a.manifestBytes` is the snapshot's `release.json`. Checked by proof
+     (scratch `.work/tmp/rr-release/m.lean`, `m2.lean`): for any accepted `a`, the record `{a with manifest :=
+     {a.manifest with engine := E}}` for an arbitrary engine `E` satisfies the entire conclusion of
+     `inspect_uses_one_read` (proved by the theorem itself, term `inspect_uses_one_read s a h`), and so does
+     `{a with manifestBytes := ByteArray.empty, manifestDigest := hex ByteArray.empty}` (proved with `simp`).
+     The register gap text ("execution requirement (read from the manifest parsed from the read bytes) ... all
+     take one list (inspect_uses_one_read)") therefore overclaims. The missing clause is
+     `parseManifest a.manifestBytes = ok a.manifest ∧ s.obs manifestName = regular _ a.manifestBytes`
+     (provable by unfolding `inspect`; `inspect_ok_parts` exposes `afterPayloads m mb ps` but drops the link).
+   - No-gap shape (point c of the correction, filesystem as a step function): not done; see Findings 2.
+2. Fingerprint/bytes caveat is not a hypothesis (low). **Not addressed.** `linkFault` keeps the comment "under
+   the assumption that a retained pack is its canonical encoding"; the register entry for REL-08 does not name it
+   (REL-03's gap does). Model `inspect` refuses `debt-padded-varint-world`, production applies it; the statement
+   is about the model's smaller accepted set.
+
+## Contract
+
+"Verification, decoding, execution and the archival copy use the same retained bytes." (no re-open-and-replace gap)
+
+## Statement
 
 ```
-inspect_accepted : (see REL-07)
-afterPayloads_ok : ∀ m mb ps a, afterPayloads m mb ps = ok a → a.manifest = m ∧ a.retained = ps ∧ a.manifestDigest = hex mb
-readPayloads_ok : (see REL-07)
+Aincrad.Content.afterPayloads_ok : ∀ m mb ps a, afterPayloads m mb ps = ok a →
+    a.manifest = m ∧ a.retained = ps ∧ a.manifestDigest = hex mb ∧ a.manifestBytes = mb ∧
+    parseInputs (retainedBytes ps buildInputs) = ok a.inputs ∧ parseCalibration (retainedBytes ps effectiveCalibration) = ok a.calibration ∧
+    a.frames = framesOf (retainedBytes ps)
+Aincrad.Content.inspect_uses_one_read : ∀ s a, inspect s = ok a →
+    parseInputs (retainedBytes a.retained buildInputs) = ok a.inputs ∧ parseCalibration (retainedBytes a.retained effectiveCalibration) = ok a.calibration ∧
+    a.frames = framesOf (retainedBytes a.retained) ∧
+    (∀ e ∈ a.manifest.entries, ∃ size, s.obs e.role.filename = regular size (retainedBytes a.retained e.role) ∧
+        hex (retainedBytes a.retained e.role) = e.digest ∧ (archive a).lookup e.role.filename = some (retainedBytes a.retained e.role)) ∧
+    (archive a).lookup manifestName = some a.manifestBytes ∧ hex a.manifestBytes = a.manifestDigest
+readPayloadWith_ok, inspect_accepted, readPayloads_ok (see REL-07)
+Weakened.reread_retains_the_second_read : ∀ verified used b, inspectReread verified used = ok b → b.retained = rereadAll used b.manifest.entries
 ```
-`Accepted` holds `retained : List (Role × ByteArray)`; `Snapshot` is an immutable value (`listing`, `files : List (String × Obs)`), and `inspect : Snapshot → Except Err Accepted`.
 
-## 3. Verdict
+## Verdict
 
-`weaker-than-the-contract`.
+`weaker-than-the-contract` (improved from the earlier review). Verification, decoding of the two JSON
+documents, the pack frames, and the archive copy of the payloads are now tied to one retained list inside the
+model. Not tied: execution and the archived manifest. The "no re-open-and-replace gap" half still holds by the
+shape of the model (a pure `Snapshot`; `inspect` has one) and not by a theorem about implementations: the
+weakened variant `inspectReread` is a different function, `reread_retains_the_second_read` is true of it by its
+definition, and it does not contradict any registered statement. A genuine counterexample would be
+`∃ verified used b, inspectReread verified used = ok b ∧ b.retained ≠ the verified bytes`, which needs an accepted
+snapshot in Lean (none exists, see REL-07 Preconditions).
 
-What is stated: the bytes recorded in `a.retained` are the bytes of the observation whose size and digest were checked (`inspect_accepted` last clause), and the manifest digest recorded is the digest of the manifest bytes that were parsed (`afterPayloads_ok`).
+## Preconditions
 
-What is not stated:
-- Decoding. `afterPayloads` reads `bytesOf .buildInputs` etc. from its `payloads` argument by definition, but no theorem says that every later stage (`parseInputs`, `parseCalibration`, `headerFault`, `linkFault`, `metadataCheck`) takes bytes from `a.retained`; this is true by reading the function body only.
-- Execution and the archival copy. The model has neither a `load`/`into_execution` with a result carrying the packs nor a `write_to`; `Accepted` is the end of the model. Nothing says an execution or an archive reads `a.retained`.
-- The "no re-open-and-replace gap". `Snapshot` is a pure value, so a second read of a changed file is not representable in `inspect`; "one read" holds by construction and the theorem is true for any implementation shape. `Weakened.second_read_escapes_verification` is a counterexample about a *separate* function (`verifyThenReadAgain`) that is not related to `inspect` by any theorem; it shows that two-read functions can disagree, not that the registered statement excludes them. The gap is named in the register (`the model has one snapshot`).
-- Fingerprint versus retained bytes. `linkFault` equates a pack's fingerprint with `hex` of its retained bytes (comment: "under the assumption that a retained pack is its canonical encoding"). Production binds `BLAKE3(to_bytes())` of the decoded value; a non-canonical but decodable pack (padded varint, recipe `debt-padded-varint-world`) has digest ≠ fingerprint, and the model's `inspect` then refuses what production accepts (reader `pack-link-mismatch-story`, production `applied`). This is recorded as debt R-F3, but it is not a hypothesis of any theorem: the statement quantifies over the model's accepted set, which excludes such releases.
+`inspect s = ok a` is inhabited only by the oracle's run of the shipped release and the applied recipes
+(`retain-after-change`: 6 of 6 steps pass in my `release-corpus` run: execute, drift, archive, relocate, archive,
+execute). No kernel witness.
 
-BLAKE3: used only as the check `hex b = digest`; no content equality is derived. `inspect` versus `into_execution`: model `inspect` has no host; the loader's `into_execution(self, host)` consumes the inspected value and cannot reopen files (`LoadedRelease(InspectedRelease)`), which is by inspection only.
+## Weakened model
 
-## 4. Preconditions
+`reread_retains_the_second_read`: real for a plausible bug (verify one read, retain another) as a statement
+about `inspectReread`, vacuous as a counterexample to `inspect_uses_one_read` for want of an inhabitant.
+`second_read_escapes_verification` still concerns `readPayloadWith` with a length-only digest function and is
+unrelated to `inspect`; it shows that a bad digest function cannot detect a swap, a different fact.
 
-`afterPayloads_ok` has only the hypothesis `= ok a`; `inspect_accepted` has `inspect s = ok a`, inhabited by the control recipes through the reader (the Lean `core_witness` does not reach `inspect`; there is no Lean-level accepted snapshot).
+## Implementation mapping
 
-## 5. Weakened model
+`InspectedRelease::payload_bytes`, `write_to` (loader.rs:66-77), `inspect` (:137), `decode_packs` (:210).
+Re-read: payloads read once into `Arc<[u8]>`, digest-checked, `strict_json` and `decode_packs` take the same
+`Arc`s, `InspectedRelease` keeps them, `write_to` writes `payload_bytes(role)` and `manifest_bytes` with
+`create_new`; no `open` of the release directory after `read_payload`. `LoadedRelease::from_packs` (compiler
+path) re-encodes the packs with `to_bytes`, so its retained bytes are canonical re-encodings rather than any
+source file: different shape, not modelled. Not covered: replacement between `symlink_metadata`, `open` and
+`read_to_end` of one file (immutable-buffer assumption; `O_NOFOLLOW` on Linux only).
 
-`second_read_escapes_verification`: `verifyThenReadAgain verify first second` returns `second` when `first` verifies; with `first = empty`, `second = #[1]` the used bytes fail the check. As a counterexample it is real for the plausible bug (verify one read, decode another), but it is not a counterexample to the model's theorem (it is not a model of `inspect`). A model-faithful version would make the filesystem a function of a step counter and show `inspect` over a two-state sequence.
+## Findings
 
-## 6. Implementation mapping
-
-Symbols: `InspectedRelease::payload_bytes` (loader.rs:66), `write_to` (:74), `into_execution` (:68), `decode_packs(&payloads)` (:210), `inspect` (:137).
-
-Reading the code: `inspect` reads each payload once into `Arc<[u8]>`, digest-checks that `Vec`, parses the JSON from the same `Arc`, `decode_packs` decodes from the same `Arc`s, and `InspectedRelease` keeps them; `write_to` writes `payload_bytes(role)` and `manifest_bytes` with `create_new`; `into_execution` moves the value. There is no second open of the release directory after `read_payload`. This is what the model's single-snapshot shape expresses.
-
-Exercised: `retain-after-change` (execute, drift a source file, archive, relocate the directory, archive, execute; archives compare with the manifest digests), `changed-before-verification`, `payload-grown-world`, `roster-symlink-payload`, `stale-attestation-reformatted-manifest`.
-
-Sampled: `changed-before-verification` → file changed before inspection: length differs → `LengthMismatch` (rust and reader agree); `payload-grown-world` → `read_bounded` limit = declared length, observed > limit → `LengthMismatch {expected, observed}`; `retain-after-change` → `InspectedRelease` holds the `Arc`s, archive writes them; the drifted file is never read again. All consistent with the code.
-
-Not covered: concurrent replacement between `symlink_metadata`/`open`/`read` of one payload (immutable-buffer assumption, `O_NOFOLLOW` Linux only); `LoadedRelease::from_packs` re-encodes the packs (`to_bytes`) so its retained bytes are the re-encoded canonical ones, not any original file.
-
-## 7. Findings
-
-1. The statement does not cover decode, execution or archive (medium). Correction: (a) add `afterPayloads_reads_retained : afterPayloads m mb ps = ok a → a.inputs = decode (ps.lookup buildInputs)` and the same for calibration and the six frames (state each stage's input as a function of `a.retained`); (b) add `Accepted.archive : List (String × ByteArray) := (retained mapped to filenames) ++ [(manifestName, mb)]` and `archive_eq_retained`, and `Accepted.execute (host)` with `execute_ok_iff : executes ...` returning the same `Accepted`; (c) model the filesystem as `Nat → Snapshot` and give `inspect` one read index, so that the two-read function is a different (rejected) type, not a stray definition.
-2. Fingerprint/bytes caveat is not a hypothesis (low). Add the premise "every retained pack is its own canonical re-encoding" explicitly to the link clause (a theorem of the form `inspect s = ok a → CanonicalPacks a → links hold`) so the relationship to debt R-F3 is visible in the statement, not only in a comment.
+1. Archived manifest and execution requirement are not tied to the bytes read (medium). Add
+   `parseManifest a.manifestBytes = ok a.manifest` and `s.obs manifestName = regular size a.manifestBytes` to
+   `inspect_uses_one_read`, or state `load` over `parseManifest a.manifestBytes`. Until then the register gap text
+   must say the execution leg is by reading `into_execution`.
+2. "No re-open gap" rests on the `Snapshot` being a value (medium-low). State it as such in the register
+   assumption (it is: "one snapshot is one read") and drop the implication that `reread_*` refutes a statement,
+   or model the filesystem as `Nat → Snapshot` with `inspect` fixing one index.
+3. Canonical-encoding caveat is not a premise (low); name it in this entry as REL-03 does.
+4. Stale hash text (low): see REL-07 Finding 1; this entry repeats it.

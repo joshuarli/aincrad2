@@ -1,69 +1,92 @@
-# REL-05 review
+# REL-05 re-review
 
-## 1. Contract
+## Previous findings
 
-"Decoding and manifest parsing refuse wrong formats, duplicate and unknown fields, malformed integers and trailing bytes."
-Campaign table: duplicate keys after escape decoding; full signed/unsigned ranges.
+Earlier verdict `weaker-than-the-contract`, 4 findings (2 medium).
 
-## 2. Statement
+1. `-0` divergence (medium). **Addressed.** `Json.readNumber` now throws `.syntax` when `neg && mag == 0`.
+   Re-evaluated `Json.parse` (scratch `.work/tmp/rr-release/chk.lean`): `{"release_format":-0}`, `[-0]`, `[-0 ]`
+   are all `syntax`; `[0]`, `[-1]`, `[18446744073709551615]`, `[-9223372036854775808]` are `ok`;
+   `[-00]`, `[-]`, `[1.0]`, `[1e2]`, `[0e0]`, `[-0.0]`, `[18446744073709551616]`, `[-9223372036854775809]`
+   are `syntax`. Recipe `json-negative-zero` exists (`"players":-0`); my run of `release-corpus` gives production
+   `invalid-json-build-inputs`, reader `invalid-json-build-inputs`. The mapping is to `UniqueKeys` having no
+   `visit_f64`, so serde_json's float reading of `-0` is refused in the prepass. The `controls` position is
+   covered by the same reader path (a single `readNumber`), not by its own recipe.
+2. Statement is helper-level (medium). **Partly addressed.** The register now says exactly what is proved
+   (`validateCore_ok`, `closed`, `uint`, `parse_whole_document`, `checkFresh` iff, `buildMembers` no duplicates),
+   states "the reader's refusal of duplicates is NOT proved of the reader", lists what is checker-run only, and
+   sets `model-proof: inconclusive` (was `pass`). That is the "narrow the register" alternative and it is
+   honest. None of the composition theorems asked for exists: no token grammar of `readNumber`, no theorem that
+   `decodeManifest/Inputs/Calibration` apply `closed` at every level, no relation of `readObject` to
+   `buildMembers`, no format theorem for `validateInputs`, `validateCalibration`, `Pack.headerError`.
+3. Two-pass equivalence by inspection (low). **Addressed as a labelled conformance claim**: the register gap says
+   production's two-pass order is "reproduced for the faults of the corpus".
+4. Pack-body and trailing-pack faults (low). **Addressed**: the register gaps name `pack-trailing-telling` and
+   `pack-body-truncated-codex` as refused by production only (`reader=applied`); the recipe table agrees.
+
+## Contract
+
+"Decoding and manifest parsing refuse wrong formats, duplicate and unknown fields, malformed integers and
+trailing bytes." (duplicate keys after escape decoding; full signed/unsigned ranges)
+
+## Statement
 
 ```
-Json.parse_whole_document : ∀ d v, parse d = ok v → ∃ i, readValue d 0 0 = ok (v, i) ∧ ¬ skipWs d i < d.size
+Json.parse_whole_document : ∀ d v, parse d = ok v → ∃ i, readValue d 0 0 = ok (v, i) ∧ ¬ skipWs d i < d.size       [propext]
 Json.checkFresh_ok_iff : ∀ seen key, checkFresh seen key = ok () ↔ key ∉ seen.toList.map (·.1)
 Json.buildMembers_nodup : ∀ kvs seen out, (seen.map (·.1)).Nodup → buildMembers seen kvs = ok out → (out.map (·.1)).Nodup
 closed_rejects_unknown : ∀ ms allowed k, k ∈ ms.map (·.1) → k ∉ allowed → closed (obj ms) allowed = none
 closed_accepts_known   : ∀ ms allowed, (∀ k ∈ ms.map (·.1), k ∈ allowed) → closed (obj ms) allowed = some ms
 uint_domain : ∀ bound n v, uint bound v = some n ↔ v = JV.int ↑n ∧ n < bound
-validateCore_ok : ∀ m, validateCore m = ok () → m.entries.map (·.role) = Role.all ∧
-    (∀ e ∈ m.entries, e.path = e.role.filename ∧ e.format = e.role.format ∧ isCanonicalDecimal e.length = true ∧
-        decimalValue e.length ≤ e.role.limit) ∧ (m.entries.map (decimalValue ∘ length)).sum ≤ maxTotalBytes ∧ engineError m.engine = none
-core_witness : validateCore {format := 1, ..., entries := Role.all.map fun r => ⟨r, r.filename, "0", "", r.format⟩} = ok ()
+validateCore_ok : ∀ m, validateCore m = ok () → m.entries.map (·.role) = Role.all ∧ (∀ e ∈ m.entries, path/format/canonical length/limit) ∧ sum ≤ maxTotalBytes ∧ engineError m.engine = none
+core_witness : validateCore {format := 1, ..., entries := Role.all.map ...} = ok ()
 ```
-Axioms: standard three at most; no `sorryAx`.
+Standard axioms only; no `sorryAx`.
 
-## 3. Verdict
+## Verdict
 
-`weaker-than-the-contract`.
+`weaker-than-the-contract`. The register is now honest about it (model-proof `inconclusive`); the theorems are
+unchanged and are lemmas about helpers, not about the refusals the sentence names. The reader (`readValue`,
+`readArray`, `readObject`) is `partial` and opaque to every theorem; `readString` and `readNumber` are total and have
+no theorem. Specifically unstated: integer token syntax and range ("full signed/unsigned ranges" has no
+statement; signed values appear only as decimal strings), escape decoding, duplicate refusal as the reader
+performs it, unknown-field refusal at every object level, trailing data other than whitespace after one JSON value,
+and the format checks of the two JSON documents and the six pack headers. Those are checker-run through the
+corpus and the model/production agreement on about fifty recipes.
 
-The register says `model-proof: pass` for the whole sentence, but the theorems prove properties of helper functions, not of the refusals the sentence names:
+## Preconditions
 
-- `Json.readValue/readArray/readObject` are `partial def`, so the reader as a whole is opaque to the prover; `readString` and `readNumber` are fuel-bounded and total but have no theorem. The only statement about `parse` is `parse_whole_document`, which unfolds the top-level `parse` (trailing whitespace only). It covers "trailing bytes" for JSON documents only.
-- Duplicate fields: `buildMembers_nodup` is about `buildMembers`, a separate fold that the reader does not call (the reader inlines `checkFresh` in `readObject`; the register itself says "by inspection ... not proved of the partial reader"). `checkFresh_ok_iff` is a true iff for the helper. Nothing proves that `parse` returns `error (duplicate _)` for a document with a repeated key, after escape decoding.
-- Unknown fields: `closed_rejects_unknown` is a lemma about the helper. No theorem says `decodeManifest`/`decodeInputs`/`decodeCalibration` apply `closed` at every object level; that is by reading `Schema.lean`.
-- Malformed integers: `uint_domain` states the typed range (`0 ≤ n < bound`) for an already-parsed `JV.int`. Token syntax (leading zero, fraction, exponent, sign, range of i64/u64) is in `readNumber` only, without any theorem. "Full signed ranges" has no statement at all (signed values appear only as the decimal string of `value_decimal`, `parseI64`).
-- Wrong formats: only the manifest entries (`validateCore_ok`) and, in REL-07's `inspect_accepted`, `release_format`. The build-inputs, effective-calibration and development-variant format checks (`validateInputs`, `validateCalibration`) and the six pack header checks (`Pack.headerError`) are not covered by any listed theorem.
+`closed_rejects_unknown`: `k` an actual key not in `allowed` (instantiated by `open_object_accepts_unknown_field`).
+`uint_domain`: unconditional iff. `validateCore_ok`: hypothesis inhabited by `core_witness`; the witness has
+`digest := ""` and `semantics := ""`, so it shows only that `validateCore` does not itself check digest form.
+`buildMembers_nodup` needs a Nodup accumulator (the empty one).
 
-Unlisted but important: the model's accept set is larger than production's. `Json.parse` accepts `-0` as the integer 0; production refuses it (see Findings 1).
+## Weakened model
 
-BLAKE3: not used by this contract. `inspect` versus `into_execution`: not involved.
+`last_wins_hides_repeated_key` refutes the shadow fold `buildMembers`, not the reader; `open_object_accepts_unknown_field`
+is real. No weakened variant for integer syntax, trailing data, format checks, or `-0` (the exact bug found
+earlier is guarded by a recipe only).
 
-## 4. Preconditions
+## Implementation mapping
 
-- `closed_rejects_unknown`: `k` among the object's keys and not allowed: satisfiable, `Weakened.open_object_accepts_unknown_field` instantiates it with `extra`.
-- `uint_domain`: unconditional iff; `validateCore_ok`: hypothesis `validateCore m = ok ()` is inhabited by `core_witness`. The witness carries `digest := ""` and `id := ""`, so it shows only that `validateCore` does not check digest well-formedness (that happens in `decodeEntry`); acceptable as a witness of this function.
+`a2_release::strict_json` (json.rs:35): serde_json prepass `UniqueKeys` (duplicate keys by decoded `String`,
+`BTreeSet::insert`), `scanner.end()`, then the typed pass with `deny_unknown_fields` on every schema struct, then
+`typed.end()`. `ReleaseCore::validate`, `PayloadEntry::length`, `BuildInputs::validate`,
+`EffectiveCalibration::validate` (schema.rs). Re-read against `Schema.lean`: `closed` key lists, `uint` widths
+(u32 → 2^32, players u16, floors u8), optional keys defaulted to null, subsystem list, `class = "authored"` all
+match. Accept set of the reader is larger in one declared place: `profile.controls` is an untyped tree to the
+reader (production: typed `CalibrationProfile`, `deny_unknown_fields`, invalid-json on an unknown or out-of-range
+control). No recipe records this divergence (no entry of `recipes.jsonl` mentions controls; the corpus has no
+operation that recomputes the profile digest after editing controls).
 
-## 5. Weakened model
+## Findings
 
-- `last_wins_hides_repeated_key`: a last-wins reader gives `[("k",1),("k",2)]` and `[("k",2)]` the same reading. Real, plausible bug (the `serde_json::Value` route that the production prepass exists to avoid). It is a counterexample to `buildMembers`, so it refutes the shadow fold, not the reader.
-- `open_object_accepts_unknown_field`: `closed` with the allow-list check removed; real and plausible (`deny_unknown_fields` dropped).
-- No weakened variant for integer syntax, trailing data, or the format checks.
-
-## 6. Implementation mapping
-
-Symbols: `a2_release::decode_json`/`strict_json` (json.rs:35, duplicate-key prepass then typed pass), `ReleaseCore::validate` (schema.rs:113), `PayloadEntry::length` (:88), `BuildInputs::validate` (:201), `EffectiveCalibration::validate` (:260), pack `from_bytes_bounded` for formats and `TrailingBytes`.
-
-Exercised: about fifty recipes `json-*`, `entry-length-*`, `manifest-release-format-2`, `calibration-format-3`, `recipe-format-2`, `variant-*`, `pack-bad-*`; reader and production agree on class for all except the recorded `pack-trailing-*`, `pack-body-truncated-codex`, `pack-hostile-count-codex`, `calibration-players/floors-changed`, where the reader frames only.
-
-Reader versus serde_json 1.0.151 (checked with scratch programs): invalid UTF-8 in strings, overlong and surrogate encodings, `\u0000`, lone and doubled surrogate escapes, `\/`, DEL, BOM, trailing commas, leading zeros, 2^63..2^64-1 as integers, 2^64 and below -2^63 as floats, nesting 127 accepted / 128 refused: the model and production agree. They disagree on `-0`.
-
-Negative recipes sampled:
-- `json-float-format-version` (`"format_version":1.0`): prepass `deserialize_any` → `visit_f64`, not implemented by `UniqueKeys` → `invalid_type`, `duplicate` is `None` → `InvalidJson{payload: "release.json"}` = `invalid-json-manifest`. Confirmed.
-- `json-duplicate-escaped-build-inputs`: keys `"a"` and `"a"` decode to equal `String`s in `visit_map`, `BTreeSet::insert` fails → `DuplicateField`. Confirmed (reader and production agree).
-- `entry-length-over-u64`: `length()` passes the canonical-decimal check, `parse::<u64>()` fails → `InvalidManifest("... exceeds u64")`, model reason `length-exceeds-u64`. Confirmed.
-
-## 7. Findings
-
-1. `-0` divergence (medium, behaviour). `serde_json` 1.0.151 parses `-0` as a float (`-0.0`; confirmed with `from_str::<u32>`, `<i64>`, `<Value>`), so the production prepass refuses any document containing it, in any position, as `invalid-json-<payload>`. `Json.readNumber` computes `v = -(0 : Int) = 0` and accepts it. `Json.parse "{\"release_format\":-0}"` evaluates to `ok (obj [("release_format", int 0)])`. Consequences (predicted from the model and from serde_json's behaviour, not run through the adapter): `"players": -0` is `invalid-manifest-selection-zero` in the reader and `invalid-json-build-inputs` in production; `-0` inside `profile.controls` is accepted by the reader (and canonicalised to `0` in the profile digest) and refused by production. The docstring "the reader states what the production reader accepts" is false at this edge, and no recipe covers it (`json-negative-unsigned` uses -1). Correction: in `readNumber` throw `.syntax` when `neg && mag = 0`; add recipes `json-negative-zero-manifest` (`release_format` -0) and `json-negative-zero-controls`; state in `readNumber`'s comment that serde_json turns `-0` and any integer outside i64/u64 into a float.
-2. Statement is helper-level (medium). Either narrow the register `formal`/`status.model-proof` to "helper lemmas", or add composition theorems: (a) prove the integer token grammar of `readNumber` (it is already total) (`readNumber d i = ok (v, k)` iff the bytes are `-?(0|[1-9][0-9]*)` not followed by `.eE`, `v ≠ -0`, in range); (b) prove `decodeManifest v = some m → ` every object reached from `v` is `closed` (or a recursion on `JV` shape), and the same for the other two documents; (c) prove `parse` refuses a document whose object has two equal decoded keys by relating `readObject`'s accumulator to `buildMembers` (make `readObject` call `buildMembers`, or prove the fold equality); (d) add format theorems for `validateInputs`, `validateCalibration`, `Pack.headerError`.
-3. Two-pass equivalence is by inspection (low). Production reports a duplicate or syntax fault of the whole document before any typed fault; the model's `parseDoc` then `decode*` orders the same way. State it as a theorem on `inspect` (every `invalidJson`/`duplicateField` outcome precedes any typed outcome) or keep it labelled as a conformance claim.
-4. Pack-body and trailing-pack faults are not in the model (declared); the contract sentence says "trailing bytes". Correction: say "trailing bytes after a JSON document" in the model clause and keep pack trailing bytes as production-only (`pack-trailing-*` rows already show the class difference).
+1. Statements remain helper-level (medium; honestly labelled). Composition theorems as listed above; the
+   cheapest first is the token grammar of the already total `readNumber` and a theorem that `readObject` fails
+   with `.duplicate` exactly when `checkFresh` does (make it call `buildMembers`).
+2. Reader accepts what production refuses for `controls`, unrecorded (low). Add a recipe (needs a profile-digest
+   rebind op) with an unknown control, expected `rust: invalid-json-effective-calibration`, `reader: applied`.
+3. "Full signed ranges" in the contract has no statement (low): only unsigned bounds are proved; the signed i64
+   range lives in `readNumber` and a typed field `value_decimal` (a string) parsed by `parseI64`.
+4. Statement quality (info): the register `formal` list still places `validateCore_ok` and `core_witness` under
+   REL-05 and REL-07 both; only the former concerns this contract.
