@@ -1207,8 +1207,11 @@ fn run_report(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::{AtomicU64, Ordering};
 
     struct TestTree(PathBuf);
+
+    static NEXT_SOURCE_SUBJECT_TREE: AtomicU64 = AtomicU64::new(0);
 
     impl Drop for TestTree {
         fn drop(&mut self) {
@@ -1223,11 +1226,17 @@ mod tests {
 
     fn source_subject_tree() -> TestTree {
         let checkout = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap();
-        let path = checkout
-            .join(".work/tmp/harness")
-            .join(format!("source-subject-{}", std::process::id()));
-        let _ = std::fs::remove_dir_all(&path);
-        std::fs::create_dir_all(&path).unwrap();
+        let base = checkout.join(".work/tmp/harness");
+        std::fs::create_dir_all(&base).unwrap();
+        let path = loop {
+            let nonce = NEXT_SOURCE_SUBJECT_TREE.fetch_add(1, Ordering::Relaxed);
+            let candidate = base.join(format!("source-subject-{}-{nonce}", std::process::id()));
+            match std::fs::create_dir(&candidate) {
+                Ok(()) => break candidate,
+                Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+                Err(error) => panic!("create {}: {error}", candidate.display()),
+            }
+        };
         write(
             &path.join("Cargo.toml"),
             "[workspace]\nmembers = [\"crates/base\"]\n[workspace.dependencies]\na2-base = { path = \"crates/base\" }\n",
