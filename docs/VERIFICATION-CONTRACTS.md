@@ -31,7 +31,7 @@ Register JSON rejects duplicate object keys recursively, including keys that bec
 equal after escape decoding. A `model-proof` or `instance-proof` pass requires at least
 one formal theorem name, and every named theorem must appear in `contracts/registry`.
 
-The dossier format `a2-verification-dossier/3` is an unsigned development evidence
+The dossier format `a2-verification-dossier/4` is an unsigned development evidence
 manifest. Its independently supplied nomination binds the release tree, release ID,
 manifest bytes, calibration bytes, actual executable, adapter, engine requirement,
 target, toolchain, profile, features, specification source, semantic closure, contract
@@ -61,6 +61,11 @@ map binds those exact cases to contracts. Intrinsic information-case contract ta
 must agree with that map. Pure policy checks retained case/contract/class evidence,
 not merely a command's aggregate pass flag. Earlier formats lack this boundary and
 are rejected. The map is a trusted interpretation, not a mathematical Rust proof.
+Each input now explicitly names ordinary or source-snapshot retention. Ordinary
+retention remains symlink-rejecting. Typed snapshots alone preserve the one exact,
+in-root presentation alias and reject altered paths/targets, outside resolution,
+nested target links and special files. Its physical link kind is retained and bound
+by the snapshot digest/census. Missing kind tags and older dossiers fail closed.
 Unknown report schemas/fields, duplicate identities and changed case membership fail.
 Report commands must produce fresh typed reports with the nominated nonzero case
 count. Transition/trace reports retain valid wire prefixes, exclude diagnostic
@@ -71,6 +76,17 @@ checker result. Neither can establish conformance, exhaustive coverage, mutation
 or recovery drills. Build parity supports the nominated-build coupling claim only.
 Register-check reports are checker runs, not implementation-conformance or mutation
 certificates. The mutation report handler remains unqualified and fails closed.
+
+The strict mutation-certificate reader boundary accepts `a2-mutation-certificates/1`
+envelopes of `a2-verification-mutation-detection/2` records only when supplied with
+independent expected subjects. It compares exact named mutation IDs, detector,
+class, subject roles, patch/expect bytes and expected negative cases. Missing
+detections never pass; build failures are not detections. Oracle-compared, native
+choice-privacy and harness-self-test subjects remain distinct. In particular a
+clean baseline detector is not the launcher, and self-tests invent neither a
+detector-binary identity nor an oracle. Reader controls do not qualify fresh
+mutation execution; runtime admission remains disabled until baseline/source
+retention and independent subject resolution are wired together.
 
 Actual server drills consume exactly one typed header and thirteen named object
 records. The sealed unsigned report binds actual server/driver bytes, the release

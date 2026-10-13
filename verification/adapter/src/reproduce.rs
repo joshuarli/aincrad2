@@ -162,10 +162,63 @@ pub(crate) fn report_status(path: &Path, command: &dossier::Command) -> Result<(
     Ok((status, complete))
 }
 
+pub(crate) fn mutation_certificate_status(report: &serde_json::Value, command: &dossier::Command, expected: &std::collections::BTreeMap<String, serde_json::Value>) -> Result<(Status, bool), String> {
+    if command.report_kind != ReportKind::MutationDetection { return Err("mutation certificate requires its own command capability".into()); }
+    fields(report, &["schema", "records"])?;
+    if report["schema"] != "a2-mutation-certificates/1" { return Err("unknown mutation certificate envelope".into()); }
+    let records = report["records"].as_array().ok_or("mutation records must be an array")?;
+    identities(records.iter().map(|r| r["id"].as_str().unwrap_or("").to_string()), &command.expected_ids)?;
+    identities(expected.keys().cloned(), &command.expected_ids)?;
+    identities(command.case_contracts.keys().cloned(), &command.expected_ids)?;
+    let known: crate::registers::Required = a2_release::decode_json(include_bytes!("../../corpus/required.json"), "known mutation identities").map_err(|e| e.to_string())?;
+    let mut statuses = Vec::new();
+    for record in records {
+        if record["schema"] != "a2-verification-mutation-detection/2" { return Err("unknown mutation detection version".into()); }
+        let id = record["id"].as_str().ok_or("missing mutation identity")?;
+        if !known.mutations.iter().any(|known| known == id) || !command.case_contracts.contains_key(id) { return Err(format!("unknown/unbound mutation identity: {id}")); }
+        let nomination = expected.get(id).ok_or("mutation expectation absent")?;
+        let expected_fields: Vec<_> = nomination.as_object().ok_or("mutation expectation must be an object")?.keys().map(String::as_str).collect();
+        fields(record, &expected_fields)?;
+        if !["semantic", "harness"].contains(&record["class"].as_str().unwrap_or("")) { return Err("unsupported mutation class".into()); }
+        if record["class"] != nomination["class"] || record["detector"] != nomination["detector"]
+            || record["detector"].as_str().is_none_or(|d| d.is_empty() || d == "build-failure") {
+            return Err(format!("mutation class/detector differs from independent expectation: {id}"));
+        }
+        // The producer's typed expectation owns the subject variant and its field
+        // roster. Exact comparison refuses added, omitted or relabelled roles.
+        let kind = record["subject"]["kind"].as_str().ok_or("mutation subject kind missing")?;
+        if !["oracle-compared", "native-choice-privacy", "harness-self-test"].contains(&kind)
+            || (kind == "harness-self-test") != (record["class"] == "harness") { return Err("unsupported mutation subject/class variant".into()); }
+        for field in ["engine_inputs_blake3", "adapter_source_blake3", "launcher_blake3"] {
+            a2_release::Digest::parse(record["subject"][field].as_str().ok_or("mutation subject lacks a required physical-source/launcher digest")?)?;
+        }
+        for (field, value) in record["subject"].as_object().ok_or("mutation subject must be an object")? {
+            if field == "profile_id" {
+                if value != "reference-v1" { return Err("unknown mutation profile".into()); }
+            } else if field.ends_with("_blake3") { a2_release::Digest::parse(value.as_str().ok_or("mutation subject digest must be a string")?)?; }
+        }
+        if record["subject"] != nomination["subject"] { return Err(format!("mutation subject differs from independently retained inputs: {id}")); }
+        for field in ["patch_blake3", "expect_blake3"] {
+            a2_release::Digest::parse(record[field].as_str().ok_or("mutation patch/expect digest missing")?)?;
+            if record[field] != nomination[field] { return Err(format!("mutation {field} differs from retained input: {id}")); }
+        }
+        let expected_cases: Vec<String> = serde_json::from_value(nomination["expected_failing_cases"].clone()).map_err(|e| e.to_string())?;
+        if expected_cases.is_empty() { return Err("mutation must name a nonempty negative case boundary".into()); }
+        let declared: Vec<String> = serde_json::from_value(record["expected_failing_cases"].clone()).map_err(|e| e.to_string())?;
+        identities(declared.into_iter(), &expected_cases)?;
+        let failing: Vec<String> = serde_json::from_value(record["failing_cases"].clone()).map_err(|e| e.to_string())?;
+        identities(failing.iter().cloned(), &failing)?;
+        let detected = record["detected"].as_bool().ok_or("mutation detection must be boolean")?;
+        if detected { identities(failing.into_iter(), &expected_cases)?; statuses.push(Status::Pass); }
+        else { statuses.push(Status::Fail); }
+    }
+    Ok((crate::status::aggregate(statuses), !records.is_empty() && records.len() == command.expected_cases))
+}
+
 pub fn run_commands(request: &Request, directory: &Path) -> Result<Vec<policy::ResultRecord>, String> {
     let runs = directory.join("runs"); std::fs::create_dir(&runs).map_err(|e| e.to_string())?;
     let directory = directory.canonicalize().map_err(|e| e.to_string())?;
-    let immutable_inputs = dossier::digest(&directory.join("inputs"))?;
+    let immutable_inputs = dossier::retained_inputs_digest(request, &directory)?;
     let mut results = Vec::new();
     for recipe in &request.commands {
         let output = directory.join("runs").join(&recipe.id);
@@ -201,7 +254,7 @@ pub fn run_commands(request: &Request, directory: &Path) -> Result<Vec<policy::R
                                     let seal = || -> Result<(), String> {
                                         let server = request.inputs.get("server").ok_or("server drill input missing")?;
                                         let driver = request.inputs.get("server-driver").ok_or("server drill driver missing")?;
-                                        let pinned = dossier::DrillSealRequest { release: dossier::Input { path: directory.join("inputs/release"), blake3: request.release.blake3.clone() }, server: dossier::Input { path: directory.join("inputs/server"), blake3: server.blake3.clone() }, driver: dossier::Input { path: directory.join("inputs/server-driver"), blake3: driver.blake3.clone() }, records_format: dossier::DrillRecordsFormat::JsonLines };
+                                        let pinned = dossier::DrillSealRequest { release: dossier::Input { retention: dossier::RetentionKind::Ordinary, path: directory.join("inputs/release"), blake3: request.release.blake3.clone() }, server: dossier::Input { retention: dossier::RetentionKind::Ordinary, path: directory.join("inputs/server"), blake3: server.blake3.clone() }, driver: dossier::Input { retention: dossier::RetentionKind::Ordinary, path: directory.join("inputs/server-driver"), blake3: driver.blake3.clone() }, records_format: dossier::DrillRecordsFormat::JsonLines };
                                         let report = dossier::seal_drills(&pinned, &stdout_path, true)?;
                                         dossier::write(&output.join(&recipe.report), &report)
                                     };
@@ -253,7 +306,7 @@ pub fn run_commands(request: &Request, directory: &Path) -> Result<Vec<policy::R
                 Err(e) => { result.status = Status::Fail; result.reason = format!("observation: {e}"); },
             }
         }
-        if dossier::digest(&directory.join("inputs"))? != immutable_inputs {
+        if dossier::retained_inputs_digest(request, &directory)? != immutable_inputs {
             result.status = Status::Fail; result.reason = "retained inputs changed during execution".into();
         }
         result.evidence = case_evidence(recipe, &request.requirements, &result);
@@ -285,7 +338,7 @@ pub fn reproduce(manifest_path: &Path, expected: &Request, destination: &Path) -
     let original = dossier::verify(&manifest, source, expected)?;
     if original.status != Status::Pass { return Ok(original); }
     std::fs::create_dir(destination).map_err(|e| format!("new reproduction directory: {e}"))?;
-    dossier::copy_input(&source.join("inputs"), &destination.join("inputs"))?;
+    dossier::copy_retained_inputs(expected, &source.join("inputs"), &destination.join("inputs"))?;
     let results = run_commands(expected, destination)?;
     let mut decision = policy::evaluate(&expected.bindings, &manifest.request.bindings, &expected.requirements, &results);
     compare_results(&manifest.results, &results, &mut decision);
@@ -323,6 +376,60 @@ mod tests {
         dossier::Command { id: "report".into(), program: "adapter".into(), args: vec![], env: Default::default(), timeout_ms: 100, report: "report.json".into(), observations: vec![], expected_cases: count, report_kind: ReportKind::Requirements, case_contracts: Default::default(), expected_ids: ids.iter().map(|s| s.to_string()).collect() }
     }
     #[test]
+    fn dossier_mutation_certificate_requires_exact_fresh_subject_and_detection() {
+        let id = "floor-to-truncation";
+        let subject = serde_json::json!({"kind":"oracle-compared","engine_blake3":"1".repeat(64),"engine_inputs_blake3":"2".repeat(64),"adapter_source_blake3":"3".repeat(64),"adapter_blake3":"4".repeat(64),"launcher_blake3":"a".repeat(64),"oracle_blake3":"5".repeat(64),"profile_id":"reference-v1","profile_blake3":"6".repeat(64),"corpus_blake3":"7".repeat(64)});
+        let record = serde_json::json!({"schema":"a2-verification-mutation-detection/2","id":id,"class":"semantic","detector":"disagreement","detected":true,"subject":subject,"patch_blake3":"8".repeat(64),"expect_blake3":"9".repeat(64),"expected_failing_cases":["negative-floor"],"failing_cases":["negative-floor"]});
+        let expected = std::collections::BTreeMap::from([(id.into(), record.clone())]);
+        let mut command = report_command(1, &[id]); command.report_kind = ReportKind::MutationDetection;
+        command.case_contracts.insert(id.into(), vec!["FND-01".into()]);
+        let valid = serde_json::json!({"schema":"a2-mutation-certificates/1","records":[record]});
+        assert_eq!(mutation_certificate_status(&valid, &command, &expected).unwrap(), (Status::Pass, true));
+        for field in ["engine_blake3","engine_inputs_blake3","adapter_source_blake3","adapter_blake3","launcher_blake3","oracle_blake3","profile_blake3","corpus_blake3"] {
+            let mut stale = valid.clone(); stale["records"][0]["subject"][field] = serde_json::json!("0".repeat(64));
+            assert!(mutation_certificate_status(&stale, &command, &expected).is_err(), "{field}");
+        }
+        let mut missed = valid.clone(); missed["records"][0]["detected"] = serde_json::json!(false); missed["records"][0]["failing_cases"] = serde_json::json!([]);
+        assert_eq!(mutation_certificate_status(&missed, &command, &expected).unwrap().0, Status::Fail);
+        let mut build_failure = valid.clone(); build_failure["records"][0]["detector"] = serde_json::json!("build-failure");
+        assert!(mutation_certificate_status(&build_failure, &command, &expected).is_err());
+        let mut old = valid.clone(); old["records"][0]["schema"] = serde_json::json!("a2-verification-mutation-detection/1");
+        assert!(mutation_certificate_status(&old, &command, &expected).is_err());
+        let mut unknown = valid.clone(); unknown["records"][0]["class"] = serde_json::json!("unsupported");
+        assert!(mutation_certificate_status(&unknown, &command, &expected).is_err());
+        let mut altered = valid.clone(); altered["records"][0]["failing_cases"] = serde_json::json!(["other"]);
+        assert!(mutation_certificate_status(&altered, &command, &expected).is_err());
+        let mut duplicated = valid.clone(); duplicated["records"].as_array_mut().unwrap().push(valid["records"][0].clone());
+        assert!(mutation_certificate_status(&duplicated, &command, &expected).is_err());
+        let mut extra = valid.clone(); extra["records"][0]["status"] = serde_json::json!("pass");
+        assert!(mutation_certificate_status(&extra, &command, &expected).is_err());
+        let mut extra_subject = valid.clone(); extra_subject["records"][0]["subject"]["invented_binary_blake3"] = serde_json::json!("4".repeat(64));
+        assert!(mutation_certificate_status(&extra_subject, &command, &expected).is_err());
+        let mut missing = valid.clone(); missing["records"][0]["subject"].as_object_mut().unwrap().remove("engine_inputs_blake3");
+        assert!(mutation_certificate_status(&missing, &command, &expected).is_err());
+        let mut unsupported_profile = valid.clone(); unsupported_profile["records"][0]["subject"]["profile_id"] = serde_json::json!("unreviewed-profile");
+        assert!(mutation_certificate_status(&unsupported_profile, &command, &expected).is_err());
+        let mut empty = valid.clone(); empty["records"][0]["expected_failing_cases"] = serde_json::json!([]);
+        assert!(mutation_certificate_status(&empty, &command, &expected).is_err());
+        let mut duplicate_cases = missed.clone(); duplicate_cases["records"][0]["failing_cases"] = serde_json::json!(["negative-floor", "negative-floor"]);
+        assert!(mutation_certificate_status(&duplicate_cases, &command, &expected).is_err());
+        let mut wrong_kind = command.clone(); wrong_kind.report_kind = ReportKind::Conformance;
+        assert!(mutation_certificate_status(&valid, &wrong_kind, &expected).is_err());
+        for field in ["patch_blake3", "expect_blake3"] {
+            let mut changed = valid.clone(); changed["records"][0][field] = serde_json::json!("0".repeat(64));
+            assert!(mutation_certificate_status(&changed, &command, &expected).is_err());
+        }
+        let mut self_test = valid["records"][0].clone();
+        self_test["id"] = serde_json::json!("harness-mutation"); self_test["class"] = serde_json::json!("harness");
+        self_test["detector"] = serde_json::json!("selftest:comparison-boundary");
+        self_test["subject"] = serde_json::json!({"kind":"harness-self-test","engine_inputs_blake3":"2".repeat(64),"adapter_source_blake3":"3".repeat(64),"launcher_blake3":"a".repeat(64),"test":"comparison-boundary"});
+        self_test["expected_failing_cases"] = serde_json::json!(["comparison-boundary"]); self_test["failing_cases"] = serde_json::json!(["comparison-boundary"]);
+        let mut self_command = report_command(1, &["harness-mutation"]); self_command.report_kind = ReportKind::MutationDetection;
+        self_command.case_contracts.insert("harness-mutation".into(), vec!["CMP-06".into()]);
+        let self_expected = std::collections::BTreeMap::from([("harness-mutation".into(), self_test.clone())]);
+        assert_eq!(mutation_certificate_status(&serde_json::json!({"schema":"a2-mutation-certificates/1","records":[self_test]}), &self_command, &self_expected).unwrap(), (Status::Pass, true));
+    }
+    #[test]
     fn dossier_report_rejects_unknown_schema_and_duplicate_case_identities() {
         let root = crate::dossier::tests::Scratch::new(); let path = root.0.join("report.json");
         for value in [serde_json::json!({"schema":"unqualified/999","status":"pass","cases":[{"id":"a","status":"pass","steps_agreed":1,"steps_requested":1}]}),
@@ -358,7 +465,7 @@ mod tests {
     }
     #[test]
     fn dossier_reproduction_placeholders_never_default_to_source_paths() {
-        let r = Request { schema: dossier::SCHEMA.into(), release: dossier::Input { path: "/old".into(), blake3: "pin".into() },
+        let r = Request { schema: dossier::SCHEMA.into(), release: dossier::Input { retention: dossier::RetentionKind::Ordinary, path: "/old".into(), blake3: "pin".into() },
             inputs: Default::default(), bindings: Default::default(), requirements: vec![], commands: vec![], assumptions: vec![], known_failures: vec![] };
         assert_eq!(expand("{release}", &r, Path::new("/new"), Path::new("/out")).unwrap(), "/new/inputs/release");
         assert!(expand("{input:missing}", &r, Path::new("/new"), Path::new("/out")).is_err());
@@ -419,7 +526,7 @@ mod tests {
         command.args = vec!["-c".into(), "sleep 120 & echo $! > child.pid; exit 0".into()];
         let mut control = command.clone(); control.id = "control".into(); control.args = vec!["-c".into(), "exit 0".into()];
         let mut failed = command.clone(); failed.id = "failed".into(); failed.args = vec!["-c".into(), "sleep 120 & echo $! > child.pid; exit 1".into()];
-        let request = Request { schema: dossier::SCHEMA.into(), release: dossier::Input { path: "unused".into(), blake3: "unused".into() }, inputs: Default::default(), bindings: Default::default(), requirements: vec![], commands: vec![control, command, failed], assumptions: vec![], known_failures: vec![] };
+        let request = Request { schema: dossier::SCHEMA.into(), release: dossier::Input { retention: dossier::RetentionKind::Ordinary, path: "unused".into(), blake3: "unused".into() }, inputs: Default::default(), bindings: Default::default(), requirements: vec![], commands: vec![control, command, failed], assumptions: vec![], known_failures: vec![] };
         let results = run_commands(&request, &root.0).unwrap();
         assert_eq!(results[0].status, Status::Pass, "{results:?}");
         assert_eq!(results[1].status, Status::Pass, "{results:?}");
@@ -442,8 +549,8 @@ mod tests {
         let shell = Path::new("/bin/sh").canonicalize().unwrap();
         // BusyBox selects its shell applet by argv[0], so retain that executable name.
         dossier::copy_input(&shell, &inputs.join("sh")).unwrap();
-        let mut request = Request { schema: dossier::SCHEMA.into(), release: dossier::Input { path: "unused".into(), blake3: "unused".into() },
-            inputs: std::collections::BTreeMap::from([("sh".into(), dossier::Input { path: shell.clone(), blake3: dossier::digest(&shell).unwrap() })]),
+        let mut request = Request { schema: dossier::SCHEMA.into(), release: dossier::Input { retention: dossier::RetentionKind::Ordinary, path: "unused".into(), blake3: "unused".into() },
+            inputs: std::collections::BTreeMap::from([("sh".into(), dossier::Input { retention: dossier::RetentionKind::Ordinary, path: shell.clone(), blake3: dossier::digest(&shell).unwrap() })]),
             bindings: Default::default(), requirements: vec![], commands: vec![], assumptions: vec![], known_failures: vec![] };
         request.commands.push(dossier::Command { id: "report".into(), program: "sh".into(),
             args: vec!["-c".into(), "printf '%s' '{\"schema\":\"a2-verification-requirements/1\",\"status\":\"pass\",\"cases\":[{\"id\":\"case\",\"status\":\"pass\",\"steps_agreed\":1,\"steps_requested\":1,\"details\":[]}]}' > result.json".into()],

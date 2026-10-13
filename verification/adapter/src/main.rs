@@ -204,7 +204,12 @@ fn main() -> ExitCode {
         }
         "digest" => {
             let Some(path) = args.file.as_deref() else { return fail("digest needs --file") };
-            match dossier::digest(path) { Ok(d) => { println!("{d}"); ExitCode::SUCCESS }, Err(e) => fail(e) }
+            let result = match args.sub.as_str() {
+                "" => dossier::digest(path),
+                "source-snapshot" => dossier::source_snapshot_digest(path),
+                _ => Err("unknown digest retention kind".into()),
+            };
+            match result { Ok(d) => { println!("{d}"); ExitCode::SUCCESS }, Err(e) => fail(e) }
         }
         "identity" => {
             let executable = match std::env::current_exe() {

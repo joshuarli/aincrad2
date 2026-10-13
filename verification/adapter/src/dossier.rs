@@ -6,7 +6,7 @@ use std::path::{Component, Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use crate::{evidence, policy, reproduce};
 
-pub const SCHEMA: &str = "a2-verification-dossier/3";
+pub const SCHEMA: &str = "a2-verification-dossier/4";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -177,6 +177,7 @@ fn drill_subject(header: &DrillHeader, server: &str, driver: &str, release_path:
 
 pub fn seal_drills(request: &DrillSealRequest, records: &Path, fresh_execution: bool) -> Result<DrillReport, String> {
     for (name, input) in [("server", &request.server), ("driver", &request.driver), ("release", &request.release)] {
+        if input.retention != RetentionKind::Ordinary { return Err(format!("drill artifact requires ordinary retention: {name}")); }
         if digest(&input.path)? != input.blake3 { return Err(format!("drill subject mismatch: {name}")); }
     }
     let bytes = std::fs::read(records).map_err(|e| e.to_string())?;
@@ -211,6 +212,41 @@ pub fn drill_report_status(value: &serde_json::Value, command: &Command) -> Resu
 pub struct Input {
     pub path: PathBuf,
     pub blake3: String,
+    pub retention: RetentionKind,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum RetentionKind { Ordinary, SourceSnapshot }
+
+pub(crate) fn input_digest(input: &Input, path: &Path) -> Result<String, String> {
+    match input.retention { RetentionKind::Ordinary => digest(path), RetentionKind::SourceSnapshot => source_snapshot_digest(path) }
+}
+
+pub(crate) fn retain_input(input: &Input, from: &Path, to: &Path) -> Result<(), String> {
+    match input.retention { RetentionKind::Ordinary => copy_input(from, to), RetentionKind::SourceSnapshot => copy_source_snapshot(from, to) }
+}
+
+pub(crate) fn retained_inputs_digest(request: &Request, directory: &Path) -> Result<String, String> {
+    let mut inputs = BTreeMap::new();
+    for path in entries(&directory.join("inputs"))? {
+        let name = path.file_name().and_then(|n| n.to_str()).ok_or("non-UTF-8 retained input name")?;
+        let pin = match request.inputs.get(name) { Some(input) => input_digest(input, &path)?, None => digest(&path)? };
+        inputs.insert(name.to_string(), pin);
+    }
+    Ok(evidence::digest_bytes(&a2_release::canonical_json(&inputs).map_err(|e| e.to_string())?))
+}
+
+pub(crate) fn copy_retained_inputs(request: &Request, from: &Path, to: &Path) -> Result<(), String> {
+    std::fs::create_dir(to).map_err(|e| format!("new retained input destination: {e}"))?;
+    for path in entries(from)? {
+        let name = path.file_name().and_then(|n| n.to_str()).ok_or("non-UTF-8 retained input name")?;
+        match request.inputs.get(name) {
+            Some(input) => retain_input(input, &path, &to.join(name))?,
+            None => copy_input(&path, &to.join(name))?,
+        }
+    }
+    Ok(())
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -350,14 +386,102 @@ pub fn copy_input(from: &Path, to: &Path) -> Result<(), String> {
     Ok(())
 }
 
-fn census(root: &Path, directory: &Path, out: &mut BTreeMap<String, FileIdentity>) -> Result<(), String> {
+/// Source snapshots preserve one presentation alias as a link, not flattened bytes.
+/// Every ancestor and the complete target subtree must be link-free; stable trusted
+/// parents remain a prerequisite because these are path-based archival operations.
+fn source_alias_bytes(root: &Path, path: &Path) -> Result<Vec<u8>, String> {
+    const ALIAS: &str = "crates/worldlab/src/report/templates/battle";
+    const TARGET: &str = "../../../../battle-text/src/templates";
+    if path.strip_prefix(root).map_err(|e| e.to_string())? != Path::new(ALIAS) { return Err("source snapshot contains an unapproved alias path".into()); }
+    let literal = std::fs::read_link(path).map_err(|e| e.to_string())?;
+    if literal.as_os_str() != std::ffi::OsStr::new(TARGET) { return Err("source alias literal target differs".into()); }
+    for relative in ["crates/worldlab/src/report/templates", "crates/battle-text/src/templates"] {
+        let mut ancestor = root.to_path_buf();
+        for component in Path::new(relative).components() {
+            ancestor.push(component);
+            if !std::fs::symlink_metadata(&ancestor).map_err(|e| e.to_string())?.is_dir() { return Err("source alias ancestors must be ordinary directories".into()); }
+        }
+    }
+    let canonical_root = root.canonicalize().map_err(|e| e.to_string())?;
+    let allowed = root.join("crates/battle-text/src/templates");
+    let resolved = path.parent().ok_or("source alias has no parent")?.join(&literal).canonicalize().map_err(|e| e.to_string())?;
+    if !resolved.starts_with(&canonical_root) || resolved != allowed.canonicalize().map_err(|e| e.to_string())? { return Err("source alias leaves its own snapshot target".into()); }
+    digest(&allowed)?;
+    Ok(TARGET.as_bytes().to_vec())
+}
+
+pub(crate) fn source_snapshot_digest(root: &Path) -> Result<String, String> {
+    if !std::fs::symlink_metadata(root).map_err(|e| e.to_string())?.is_dir() { return Err("source snapshot root must be an ordinary directory".into()); }
+    fn node(root: &Path, path: &Path) -> Result<String, String> {
+        let metadata = std::fs::symlink_metadata(path).map_err(|e| e.to_string())?;
+        if metadata.is_file() { return evidence::digest_file(path); }
+        if metadata.file_type().is_symlink() { return source_alias_digest(&source_alias_bytes(root, path)?); }
+        if !metadata.is_dir() { return Err("source snapshot contains a special file".into()); }
+        let mut hash = blake3::Hasher::new(); hash.update(b"a2-verification-source-snapshot-v1\0");
+        for child in entries(path)? {
+            let name = child.file_name().and_then(|n| n.to_str()).ok_or("non-UTF-8 source snapshot name")?;
+            let child_pin = node(root, &child)?;
+            let m = std::fs::symlink_metadata(&child).map_err(|e| e.to_string())?;
+            let kind = if m.is_dir() { 1 } else if m.file_type().is_symlink() { 2 } else { 0 };
+            hash.update(&(name.len() as u64).to_le_bytes()); hash.update(name.as_bytes()); hash.update(&[kind]);
+            hash.update(&(if m.is_dir() { 0 } else { m.len() }).to_le_bytes()); hash.update(child_pin.as_bytes());
+        }
+        Ok(hash.finalize().to_hex().to_string())
+    }
+    node(root, root)
+}
+
+pub(crate) fn copy_source_snapshot(from: &Path, to: &Path) -> Result<(), String> {
+    let expected = source_snapshot_digest(from)?;
+    fn copy(root: &Path, from: &Path, to: &Path) -> Result<(), String> {
+        let metadata = std::fs::symlink_metadata(from).map_err(|e| e.to_string())?;
+        if metadata.is_file() { return copy_input(from, to); }
+        if metadata.is_dir() {
+            std::fs::create_dir(to).map_err(|e| format!("new snapshot directory {}: {e}", to.display()))?;
+            for path in entries(from)? { copy(root, &path, &to.join(path.file_name().ok_or("source entry name missing")?))?; }
+            return Ok(());
+        }
+        if metadata.file_type().is_symlink() {
+            let bytes = source_alias_bytes(root, from)?;
+            let literal = std::str::from_utf8(&bytes).map_err(|e| e.to_string())?;
+            #[cfg(unix)]
+            { return std::os::unix::fs::symlink(literal, to).map_err(|e| format!("retain source alias: {e}")); }
+            #[cfg(not(unix))]
+            { let _ = (literal, to); return Err("source alias retention requires Linux/macOS".into()); }
+        }
+        Err("source snapshot contains a special file".into())
+    }
+    copy(from, from, to)?;
+    if source_snapshot_digest(to)? != expected { return Err("source snapshot changed during retention".into()); }
+    Ok(())
+}
+
+fn source_alias_digest(bytes: &[u8]) -> Result<String, String> {
+    let mut hash = blake3::Hasher::new(); hash.update(b"a2-verification-source-alias-v1\0"); hash.update(bytes);
+    Ok(hash.finalize().to_hex().to_string())
+}
+
+fn evidence_pin(root: &Path, path: &Path, request: &Request) -> Result<String, String> {
+    if std::fs::symlink_metadata(path).map_err(|e| e.to_string())?.file_type().is_symlink() {
+        for (name, input) in &request.inputs {
+            let snapshot = root.join("inputs").join(name);
+            if input.retention == RetentionKind::SourceSnapshot && path.starts_with(&snapshot) {
+                return source_alias_digest(&source_alias_bytes(&snapshot, path)?);
+            }
+        }
+        return Err(format!("alias outside a typed source snapshot: {}", path.display()));
+    }
+    digest(path)
+}
+
+fn census(root: &Path, directory: &Path, out: &mut BTreeMap<String, FileIdentity>, request: &Request) -> Result<(), String> {
     for path in entries(directory)? {
         let meta = std::fs::symlink_metadata(&path).map_err(|e| e.to_string())?;
-        if meta.is_dir() { census(root, &path, out)?; }
-        else if meta.is_file() {
+        if meta.is_dir() { census(root, &path, out, request)?; }
+        else if meta.is_file() || meta.file_type().is_symlink() {
             let name = path.strip_prefix(root).map_err(|e| e.to_string())?.to_str().ok_or("non-UTF-8 evidence name")?;
             if ["verification.json", "files.json"].contains(&name) { continue; }
-            out.insert(name.into(), FileIdentity { length_decimal: meta.len().to_string(), blake3: evidence::digest_file(&path)? });
+            out.insert(name.into(), FileIdentity { length_decimal: meta.len().to_string(), blake3: evidence_pin(root, &path, request)? });
         } else { return Err(format!("nonregular dossier evidence: {}", path.display())); }
     }
     Ok(())
@@ -369,12 +493,13 @@ pub fn request_digest(request: &Request) -> Result<String, String> {
     let mut normalized = request.clone(); normalized.release.path = PathBuf::new();
     for input in normalized.inputs.values_mut() { input.path = PathBuf::new(); }
     let bytes = a2_release::canonical_json(&normalized).map_err(|e| e.to_string())?;
-    let mut h = blake3::Hasher::new(); h.update(b"a2-verification-nomination-v3\0"); h.update(&bytes);
+    let mut h = blake3::Hasher::new(); h.update(b"a2-verification-nomination-v4\0"); h.update(&bytes);
     Ok(h.finalize().to_hex().to_string())
 }
 
 pub fn validate_request(request: &Request) -> Result<(), String> {
     if request.schema != SCHEMA { return Err("unknown dossier request version".into()); }
+    if request.release.retention != RetentionKind::Ordinary { return Err("release requires ordinary immutable-artifact retention".into()); }
     for key in policy::BINDINGS {
         if request.bindings.get(*key).is_none_or(String::is_empty) { return Err(format!("missing binding: {key}")); }
     }
@@ -398,6 +523,7 @@ pub fn validate_request(request: &Request) -> Result<(), String> {
         safe_name(&command.id)?; relative(&command.report)?;
         if !ids.insert(command.id.as_str()) { return Err(format!("duplicate command: {}", command.id)); }
         if !request.inputs.contains_key(&command.program) { return Err(format!("unretained program: {}", command.program)); }
+        if request.inputs[&command.program].retention != RetentionKind::Ordinary { return Err("executable inputs require ordinary file retention".into()); }
         if command.timeout_ms == 0 { return Err(format!("zero command timeout: {}", command.id)); }
         if command.expected_ids.iter().any(String::is_empty) || command.expected_ids.iter().collect::<BTreeSet<_>>().len() != command.expected_ids.len() { return Err("empty or duplicate nominated report identities".into()); }
         let case_ids: BTreeSet<_> = if command.report == "exit" { BTreeSet::from(["execution"]) } else { command.expected_ids.iter().map(String::as_str).collect() };
@@ -527,7 +653,7 @@ pub fn create(request: &Request, destination: &Path) -> Result<Manifest, String>
     let release = a2_release::inspect(&request.release.path).map_err(|e| format!("subject release: {e}"))?;
     if digest(&request.release.path)? != request.release.blake3 { return Err("release input digest mismatch".into()); }
     for (name, input) in &request.inputs {
-        if digest(&input.path)? != input.blake3 { return Err(format!("input digest mismatch: {name}")); }
+        if input_digest(input, &input.path)? != input.blake3 { return Err(format!("input digest mismatch: {name}")); }
     }
     let engine_binding = release.manifest().core.engine_requirement.semantics_source_id.hex();
     if request.bindings.get("engine") != Some(&engine_binding) { return Err("release engine requirement differs from nomination".into()); }
@@ -543,8 +669,8 @@ pub fn create(request: &Request, destination: &Path) -> Result<Manifest, String>
     release.write_to(&input_dir.join("release")).map_err(|e| e.to_string())?;
     if digest(&input_dir.join("release"))? != request.release.blake3 { return Err("release changed during nomination".into()); }
     for (name, input) in &request.inputs {
-        copy_input(&input.path, &input_dir.join(name))?;
-        if digest(&input_dir.join(name))? != input.blake3 { return Err(format!("input changed during archival: {name}")); }
+        retain_input(input, &input.path, &input_dir.join(name))?;
+        if input_digest(input, &input_dir.join(name))? != input.blake3 { return Err(format!("input changed during archival: {name}")); }
     }
     validate_obligations(request, &input_dir)?;
     let results = reproduce::run_commands(request, destination)?;
@@ -568,7 +694,7 @@ pub fn create(request: &Request, destination: &Path) -> Result<Manifest, String>
         write(&destination.join(dir).join("index.json"), &value)?;
     }
     let mut files = BTreeMap::new();
-    census(destination, destination, &mut files)?;
+    census(destination, destination, &mut files, request)?;
     write(&destination.join("files.json"), &files)?;
     let manifest = Manifest { schema: SCHEMA.into(), request: request.clone(), request_blake3: request_digest(request)?, results, files };
     write(&destination.join("verification.json"), &manifest)?;
@@ -582,16 +708,16 @@ pub fn verify(manifest: &Manifest, directory: &Path, expected: &Request) -> Resu
     }
     if request_digest(expected)? != manifest.request_blake3 { return Err("nomination differs from dossier request".into()); }
     let stored: BTreeMap<String, FileIdentity> = load(&directory.join("files.json"))?;
-    let mut actual = BTreeMap::new(); census(directory, directory, &mut actual)?;
+    let mut actual = BTreeMap::new(); census(directory, directory, &mut actual, expected)?;
     if actual != manifest.files || stored != manifest.files { return Err("dossier file lengths, digests or census mismatch".into()); }
     for (path, pin) in &manifest.files {
         relative(path)?;
-        if digest(&directory.join(path))? != pin.blake3 { return Err(format!("retained bytes mismatch: {path}")); }
+        if evidence_pin(directory, &directory.join(path), expected)? != pin.blake3 { return Err(format!("retained bytes mismatch: {path}")); }
     }
     let inputs = directory.join("inputs");
     if digest(&inputs.join("release"))? != expected.release.blake3 { return Err("retained release mismatch".into()); }
     for (name, input) in &expected.inputs {
-        if digest(&inputs.join(name))? != input.blake3 { return Err(format!("retained input mismatch: {name}")); }
+        if input_digest(input, &inputs.join(name))? != input.blake3 { return Err(format!("retained input mismatch: {name}")); }
     }
     validate_obligations(expected, &inputs)?;
     for result in &manifest.results {
@@ -669,6 +795,7 @@ pub fn run_parity(request: &ParityRequest, destination: &Path) -> Result<serde_j
     if request.timeout_ms == 0 { return Err("zero parity timeout".into()); }
     let release = a2_release::load(&request.release.path, &a2_release::EngineDescriptor::current()).map_err(|e| e.to_string())?;
     for (name, input) in [("release", &request.release), ("executable", &request.executable)] {
+        if input.retention != RetentionKind::Ordinary { return Err(format!("parity artifact requires ordinary retention: {name}")); }
         if digest(&input.path)? != input.blake3 { return Err(format!("parity input mismatch: {name}")); }
     }
     std::fs::create_dir(destination).map_err(|e| e.to_string())?;
@@ -728,11 +855,61 @@ pub(crate) mod tests {
         let mut bindings: BTreeMap<_, _> = policy::BINDINGS.iter().map(|k| (k.to_string(), "0".repeat(64))).collect();
         bindings.insert("executable".into(), "1".repeat(64)); bindings.insert("adapter".into(), "2".repeat(64));
         let inputs = bindings.iter().filter(|(k,_)| ["executable", "adapter", "checker", "spec-source", "semantic-closure", "contracts", "profile", "lean-toolchain", "lean-dependencies", "axiom-policy", "extraction", "independent-reader", "corpus", "generators", "workload", "rust-toolchain", "case-map"].contains(&k.as_str()))
-            .map(|(k,v)| (k.clone(), Input { path: k.into(), blake3: v.clone() })).collect();
+            .map(|(k,v)| (k.clone(), Input { retention: RetentionKind::Ordinary, path: k.into(), blake3: v.clone() })).collect();
         let command = |id: &str, program: &str, args: Vec<String>, report: &str, expected_cases| Command { id: id.into(), program: program.into(), args, env: BTreeMap::new(), timeout_ms: 100, report: report.into(), expected_cases, report_kind: match id { "actual-engine" => ReportKind::SubjectExercise, "proof-recheck" => ReportKind::KernelReplay, _ => ReportKind::BuildParity }, case_contracts: if id == "nominated-build-parity" { ["seed-1", "seed-2", "seed-3"].into_iter().map(|seed| (seed.into(), vec!["CMP-06".into()])).collect() } else { BTreeMap::from([("execution".into(), vec![if id == "actual-engine" { "REL-09".into() } else { "FND-01".into() }])]) }, expected_ids: if id == "nominated-build-parity" { vec!["seed-1".into(),"seed-2".into(),"seed-3".into()] } else { vec![] }, observations: if id == "actual-engine" { vec![Observation { path: "world/meta.json".into(), pointer: Some("/final_hash".into()) }] } else { vec![] } };
-        Request { schema: SCHEMA.into(), release: Input { path: "release".into(), blake3: "0".repeat(64) }, inputs, bindings,
+        Request { schema: SCHEMA.into(), release: Input { retention: RetentionKind::Ordinary, path: "release".into(), blake3: "0".repeat(64) }, inputs, bindings,
             requirements: vec![policy::Requirement { contract: "REL-09".into(), class: "checker-run".into(), command: "actual-engine".into(), case_ids: vec!["execution".into()] }, policy::Requirement { contract: "CMP-06".into(), class: "conformance".into(), command: "nominated-build-parity".into(), case_ids: vec!["seed-1".into(), "seed-2".into(), "seed-3".into()] }, policy::Requirement { contract: "FND-01".into(), class: "model-proof".into(), command: "proof-recheck".into(), case_ids: vec!["execution".into()] }],
             commands: vec![command("actual-engine", "executable", vec!["run".into(), "--release".into(), "{release}".into()], "exit", 0), command("proof-recheck", "checker", vec!["--fresh".into(), "Aincrad".into()], "exit", 0), command("nominated-build-parity", "adapter", vec!["build-parity".into(), "--engine".into(), "{input:executable}".into(), "--release".into(), "{release}".into()], "report.json", 3)], assumptions: vec![], known_failures: vec![] }
+    }
+    #[test]
+    fn dossier_source_snapshot_preserves_only_approved_in_root_alias() {
+        use std::os::unix::fs::symlink;
+        let scratch = Scratch::new(); let root = scratch.0.join("source");
+        let templates = root.join("crates/battle-text/src/templates"); let alias = root.join("crates/worldlab/src/report/templates/battle");
+        std::fs::create_dir_all(&templates).unwrap(); std::fs::create_dir_all(alias.parent().unwrap()).unwrap();
+        std::fs::write(templates.join("body.txt"), "retained template").unwrap();
+        symlink("../../../../battle-text/src/templates", &alias).unwrap();
+        assert!(digest(&root).is_err(), "ordinary inputs must remain link rejecting");
+        let pin = source_snapshot_digest(&root).unwrap(); let copy = scratch.0.join("copy");
+        copy_source_snapshot(&root, &copy).unwrap();
+        assert_eq!(source_snapshot_digest(&copy).unwrap(), pin);
+        assert_eq!(std::fs::read_link(copy.join("crates/worldlab/src/report/templates/battle")).unwrap().as_os_str(), std::ffi::OsStr::new("../../../../battle-text/src/templates"));
+        let copied_target = copy.join("crates/battle-text/src/templates"); let outside = scratch.0.join("outside-templates");
+        std::fs::rename(&copied_target, &outside).unwrap(); symlink(&outside, &copied_target).unwrap();
+        assert!(source_snapshot_digest(&copy).is_err(), "destination cannot resolve through an outside target ancestor");
+        std::fs::remove_file(&alias).unwrap(); symlink("../../../../battle-text//src/templates", &alias).unwrap();
+        assert!(source_snapshot_digest(&root).is_err(), "literal target cannot be normalized");
+        std::fs::remove_file(&alias).unwrap(); symlink("/outside/templates", &alias).unwrap();
+        assert!(source_snapshot_digest(&root).is_err());
+        std::fs::remove_file(&alias).unwrap(); symlink("../../../../battle-text/src/templates", &alias).unwrap();
+        symlink("body.txt", templates.join("nested-link")).unwrap();
+        assert!(source_snapshot_digest(&root).is_err(), "target subtree must contain no links");
+        std::fs::remove_file(templates.join("nested-link")).unwrap();
+        symlink("body.txt", root.join("another-link")).unwrap();
+        assert!(source_snapshot_digest(&root).is_err(), "no other logical link path is allowed");
+    }
+    #[test]
+    fn dossier_source_snapshot_kind_binds_census_and_reproduction() {
+        use std::os::unix::fs::symlink;
+        let scratch = Scratch::new(); let source = scratch.0.join("source");
+        let target = source.join("crates/battle-text/src/templates"); let alias = source.join("crates/worldlab/src/report/templates/battle");
+        std::fs::create_dir_all(&target).unwrap(); std::fs::create_dir_all(alias.parent().unwrap()).unwrap();
+        std::fs::write(target.join("body.txt"), "exact bytes").unwrap(); symlink("../../../../battle-text/src/templates", &alias).unwrap();
+        let input = Input { path: source.clone(), blake3: source_snapshot_digest(&source).unwrap(), retention: RetentionKind::SourceSnapshot };
+        let mut legacy = serde_json::to_value(&input).unwrap(); legacy.as_object_mut().unwrap().remove("retention");
+        assert!(serde_json::from_value::<Input>(legacy).is_err());
+        let mut request = valid_nomination(); request.inputs.insert("source".into(), input.clone());
+        let first = scratch.0.join("first"); std::fs::create_dir(&first).unwrap(); std::fs::create_dir(first.join("inputs")).unwrap();
+        retain_input(&input, &source, &first.join("inputs/source")).unwrap();
+        let mut files = BTreeMap::new(); census(&first, &first, &mut files, &request).unwrap();
+        assert!(files.contains_key("inputs/source/crates/worldlab/src/report/templates/battle"));
+        let mut ordinary = request.clone(); ordinary.inputs.get_mut("source").unwrap().retention = RetentionKind::Ordinary;
+        assert!(census(&first, &first, &mut BTreeMap::new(), &ordinary).is_err());
+        let second = scratch.0.join("second"); std::fs::create_dir(&second).unwrap();
+        copy_retained_inputs(&request, &first.join("inputs"), &second.join("inputs")).unwrap();
+        let before = retained_inputs_digest(&request, &first).unwrap(); assert_eq!(retained_inputs_digest(&request, &second).unwrap(), before);
+        std::fs::write(second.join("inputs/source/crates/battle-text/src/templates/body.txt"), "changed").unwrap();
+        assert_ne!(retained_inputs_digest(&request, &second).unwrap(), before);
     }
     #[test]
     fn dossier_independent_profile_map_rejects_unknown_changed_or_missing_cases() {
@@ -879,7 +1056,7 @@ pub(crate) mod tests {
     }
     #[test]
     fn dossier_nomination_binds_claim_and_allows_source_relocation() {
-        let request = Request { schema: SCHEMA.into(), release: Input { path: "/old".into(), blake3: "pinned".into() },
+        let request = Request { schema: SCHEMA.into(), release: Input { retention: RetentionKind::Ordinary, path: "/old".into(), blake3: "pinned".into() },
             inputs: BTreeMap::new(), bindings: BTreeMap::new(), requirements: vec![policy::Requirement { contract: "CMP-06".into(), class: "conformance".into(), command: "check".into(), case_ids: vec!["execution".into()] }],
             commands: vec![], assumptions: vec!["trusted parent".into()], known_failures: vec![] };
         let pin = request_digest(&request).unwrap();
