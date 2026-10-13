@@ -1,19 +1,20 @@
 # Verification status report
 
 Status: **developmental; campaign open**. This report describes the current
-integration at `bec16675` on 2026-10-13. It is not a release qualification,
+integration at `bd652fe9` on 2026-10-13. It is not a release qualification,
 certification,
 or proof that the Rust simulation implements every modeled rule.
 
 ## What the current evidence establishes
 
-The central Lean gate at `09f0b49c` passed `make verification-check` (exit 0):
+The historical Lean gate at `09f0b49c` passed `make verification-check` (exit 0):
 720 registered theorems in 59 modules and zero axioms outside
 `[propext, Classical.choice, Quot.sound]`. The retained output is
 `.work/evidence/proof-check-codex-integrated.log`. The gate includes
 `CodexReaderTests` guards and fresh `leanchecker` replay for Aincrad and imports.
-These results concern the registered Lean closure and axiom policy; they do not
-establish Rust refinement.
+This is historical evidence only, not a conformance run on the current main
+integration. It concerns the registered Lean closure and axiom policy; it does
+not establish Rust refinement.
 
 Historical R6 records show developmental detections for all 24 canonical
 mutations across two pinned subjects, not one complete current-subject run. The
@@ -25,11 +26,15 @@ remains globally disabled pending stable fresh mutant artifacts. Older
 `a2-verification-mutation-detection/2` records are rejected; see
 [mutation-run-results.md](mutation-run-results.md) and the [independent
 recheck](reviews/evidence-admission-recheck.md).
-An open R6 finding concerns omitted nominal trace steps and initialization. Its
-owner is building strict conformance `/2` with an explicit shared initialization
-record; runtime admission remains disabled. Ignored-IPC preparation is ready but
-not integrated. A harness-only real-IPC witness frozen at `1c3c0076` is provisioned
-and one invocation is running; its result is pending and supplies no qualification.
+An open R6 finding concerns omitted nominal trace steps and initialization.
+Strict conformance `/2` with an explicit shared initialization record is ready but
+not root-merged; consumer migration and recheck are running. Runtime admission
+remains disabled. Ignored-IPC preparation (`c5`/`5cdf`/`a0`) is integrated. One
+harness-only real-IPC witness frozen at `1c3c0076` passed: the CLI exited 0, the
+mutant self-test failed with 101 while the clean test exited 0, a capsule `/2` was
+exported and read, the source input digest was unchanged, and the owned stage was
+removed. The witness scope is `harness-mutation-only` and `policy_qualified=false`;
+it is not full D6, reproduction, closing, or current-main qualification.
 
 Thirteen narrow native server and hybrid recovery records passed twice against
 the development server/release subject at `984f2d77`. They do not qualify the
@@ -58,15 +63,17 @@ case/control/detector binding ([matrix-evidence.json](corpus/matrix-evidence.jso
 Paired A38/A42 inputs with labels `1632` are integrated. The A42 actual producer
 `478` and fix `11c093cb` are integrated; independent review closed four original
 findings and confirmed five guards. Review `2c9` records 12 owner-focused tests.
-A42 is dispatched by `adapter/main.rs` at `96`; wrapper `dc9` review is closed.
-At `1c3c0076`, central checks passed for producer (12), request (4), workflow CLI
-(29), mutation (21), and reproduction (21, plus 2 ignored cases). No PostgreSQL
-run, nomination or run metadata is claimed.
+Strict CLI wrapper `46` is integrated on `lean` but not yet dispatched by
+`adapter/main.rs`. At `1c3c0076`, central checks passed workflow (7), native
+matrix (29), standalone matrix (23), and wire (2). No PostgreSQL run, nomination
+or run metadata is claimed.
 
-Four A11/A12/A17 pair definitions (`928`) are integrated at `50d`. Cached CLI
-`0b` and oracle `1ca904` passed a six-case diagnostic with 9, 9, 6, 6, 5 and 5
-steps respectively; this is not a matrix `Pass`. A13 checks partition structure
-only. A18-F17 is integrated for one 12-to-3 ward-tick leaf pair. Adapter/old CLI
+Four A11/A12/A17 pair definitions (`928`) are integrated at `50d`; the cached A12
+both-dead comparison is historical only, not current-main conformance. D128 now
+cancels all startup/released due-now work and resets clocks on actor removal, while
+launched projectiles survive; the stale `FS.removeFromFight` model is being repaired
+in `battle_hardening`. A13 checks partition structure only. A18-F17 is integrated
+for one 12-to-3 ward-tick leaf pair. Adapter/old CLI
 `0b` and oracle `09f` agree on two cases total, with nine steps per case: an active
 12-tick ward hits protector actor 2/part 0 (arm), and an expired 3-tick ward hits
 original actor 1/part 1 (head). No anatomy count changes. These are developmental
@@ -95,19 +102,23 @@ release tokens, not actual Rust release-loader parity; the 127 paired inputs do
 not compare all token-role classes. A bounded Codex check using cached CLI `0b`
 and oracle `09f` across pre/post pin states matched three requested negative
 recipe classes plus one shipped-positive extra retained once, with zero mismatch.
-This is not full R7. Telling-5 manual-reader review remains in progress, scoped to
-new files; no universal reader-correctness theorem, full 6,490-field extraction,
-shared six-pack budget or closing-release claim is established.
+This is not full R7. Telling-5's initial frame-depth guard was wrong: independent
+review `264` found two mismatches. Fix `ba414183` is not root-merged and recheck is
+running; Story-9 reader review is also in progress. No universal reader-correctness
+theorem, full 6,490-field extraction, shared six-pack budget or closing-release
+claim is established.
 
-Shared producer `362` is integrated at `9c43c64a` with breaking typed-reference
-`a2-mutation-certificates/2`; `DetectionRecord/3` is unchanged. Original R3/R4/R5
-findings are independently closed, including actual SIGTERM/full-summary signal
-refusal and no outside alias write. Runtime admission is still disabled. A new R6 omission of nominal
-trace steps and shared initialization is open; its owner is building strict
-conformance `/2` with an explicit shared initialization record.
+The shared producer's strict core emits breaking typed-reference
+`a2-mutation-certificates/2`; `DetectionRecord/3` is unchanged. Its focused
+compile, mutation (16/16) and wire (2/2) checks passed. Consumer/runtime admission
+remains disabled. Independent review reports for R3/R4/R5 are integrated, but
+their fresh recheck is running and the findings remain open. Producer change `362`
+is ready but not root-merged; 21 owner-focused serial tests passed.
 
-The full session oracle, fine-input sorting proof and entrywise transfer-balance
-proof remain parked after three failed approaches; the session handoff records
+At `1c3c0076`, central checks also passed workflow (7), native matrix (29),
+standalone matrix (23), and wire (2). The full session oracle, fine-input sorting
+proof and entrywise transfer-balance proof remain parked after three failed
+approaches; the session handoff records
 its supported slice and gaps ([time-session-w2-handoff.md](time-session-w2-handoff.md)).
 
 The evidence-admission review closed the release-corpus R1 finding after the
@@ -122,9 +133,10 @@ path asserts admission requirements ([held-out test](adapter/tests/heldout_sessi
 structural-contrast false pass is fixed and independently rechecked. These
 verification updates changed no production simulation code. The ER script fix
 passed six central checks and seven independent probes; these are integrated at
-`984a`. Workflow corrections `a7`/`b0`/`e2`/`850` are integrated at `1c3c0076`;
-independent reviews `499`/`994` closed all eight focused findings. This is not a
-full workflow run or profile qualification.
+`984a`. Workflow correction `e2` is ready but not integrated. Independent recheck
+closed the prior zero-step, small-state, root, shard and empty-arithmetic findings;
+a WF8 release false-pass finding remains open (0/2 agreed), and its owner fix is
+running. No full workflow run has qualified the profile.
 
 ## Closing work still required
 
