@@ -141,6 +141,47 @@ collision bytes leave the original untouched; successful retention and refused
 collisions leave no temporary file. This finding is specific to the older clean
 baseline role, not a blanket claim that the new helper follows aliases.
 
+#### Producer controls and limits
+
+`reviewer_producer_genuine_two_case_compare_control` first retains a normal
+cached adapter in an owned scratch root, executes that retained binary's
+`identity` command and compares its self-reported physical digest with the
+retained bytes. It then runs real `compare` on two canonical `mul-div` requests,
+with a bounded explicit oracle returning the independently known integer
+answers 10 and 12. The real adapter report has two cases, zero oracle exit and
+no detectors. That genuine complete report is accepted by the producer
+descriptor fixture. The fixture's mutant report changes `a` to result 11 and
+the expected mismatch; it is deliberately not represented as a real engine
+mutation. The actual normal adapter bytes observed in this control have digest
+`2d504984a6fc43ed9d99d88968775840a4a3bc1f7c850d74eef776f934ec3968`.
+This cached binary is not a claimed build of the reviewed export implementation;
+the export readers themselves are compiled from the actual reviewed modules.
+
+The six independent producer probes comprise three passing controls
+(genuine two-case compare/binary identity, artifact identity rejection and
+collision preservation) and three failing refusal assertions (R3, R4, R5).
+The three owner collision/descriptor-role tests and the focused actual
+`sync_tree` changed-file/stale-file restoration regression also pass.
+Fresh `check` restoration after a real patched build or a retention failure
+was not run; the low-level restoration test establishes no such broader result.
+Source inspection finds that `main` builds artifact descriptors from the actual
+fresh returned `MutationEvidence` and checks the reread detection record's
+outcome fields; no fabricated artifact fallback or automatic approval is added.
+That source inspection is not a whole certificate-envelope execution test.
+
+The exact producer probe invocation is:
+
+```sh
+bash .work/tmp/compile-probe.sh .work/tmp/evidence-probe.rs .work/tmp/evidence-probe-producer
+.work/tmp/evidence-probe-producer mutation::tests::reviewer_producer --nocapture --test-threads=1
+```
+
+Only the scratch test binary was compiled using existing matching dependencies.
+The scoped documentation check completed with zero errors; its warnings name
+disposable scratch references and historical code coordinates, plus the existing
+presentation-alias context note. No schema credit/profile or runtime mutation
+consumer was enabled, and R1/R2 remain closed within their earlier scopes.
+
 ### R2 · resolved · Archival copies wrote into their own source before rejecting overlap
 
 Originally P2, reproduced at the helpers before `9279d71f` and at the archive
