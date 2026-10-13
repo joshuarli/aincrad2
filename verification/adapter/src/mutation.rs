@@ -27,12 +27,25 @@ enum Class {
 }
 
 impl Class {
-    fn id(self) -> &'static str {
+    pub(crate) fn id(self) -> &'static str {
         match self {
             Self::Semantic => "semantic",
             Self::Harness => "harness",
         }
     }
+}
+
+/// The semantic subject of a retained detection record is bound to its expectation file.
+pub(crate) fn expected_class(text: &str) -> Result<&'static str, String> {
+    Ok(parse_expect(text)?.class.id())
+}
+
+/// The exact case set a retained detection record must report for its expectation.
+pub(crate) fn expected_cases(text: &str) -> Result<Vec<String>, String> {
+    let expect = parse_expect(text)?;
+    let mut cases = expect.cases;
+    cases.sort();
+    Ok(cases)
 }
 
 /// Which checker judges the mutated adapter.
@@ -471,9 +484,9 @@ pub fn check(
 ) -> Result<MutationEvidence, String> {
     let id = mutation_dir.file_name().and_then(|n| n.to_str()).ok_or("bad mutation dir")?.to_string();
     let patch = mutation_dir.join("mutation.patch");
-    let expect = parse_expect(
-        &std::fs::read_to_string(mutation_dir.join("expect")).map_err(|e| format!("expect: {e}"))?,
-    )?;
+    let expect_path = mutation_dir.join("expect");
+    let expect_text = std::fs::read_to_string(&expect_path).map_err(|e| format!("{}: {e}", expect_path.display()))?;
+    let expect = parse_expect(&expect_text)?;
     let patch_text = std::fs::read_to_string(&patch).map_err(|e| format!("{}: {e}", patch.display()))?;
     let files = patched_files(&patch_text);
     let paths = match expect.paths.clone() {
@@ -546,6 +559,7 @@ pub fn check(
         id: id.clone(),
         class: expect.class.id().to_string(),
         patch_blake3: evidence::digest_file(&patch)?,
+        expect_blake3: evidence::digest_file(&expect_path)?,
         mutated_adapter_blake3: binary_digest,
         detector: expect.detector.clone(),
         expected_failing_cases: expected.clone(),
@@ -561,6 +575,7 @@ pub fn check(
         detector: expect.detector,
         detected,
         patch_blake3: record.patch_blake3.clone(),
+        expect_blake3: record.expect_blake3.clone(),
         expected_failing_cases: expected,
         failing_cases: sorted_failing,
     };

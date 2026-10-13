@@ -1,5 +1,5 @@
 //! The retained evidence record of one run: which profile, which binaries, which cases,
-//! what each side answered. Schema `a2-verification-evidence/1`. Written under
+//! what each side answered. Schema `a2-verification-evidence/2`. Written under
 //! `.work/evidence/`; it is a report of what ran, never an input to a decision.
 
 use std::path::Path;
@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::compare::CaseReport;
 
-pub const SCHEMA: &str = "a2-verification-evidence/1";
+pub const SCHEMA: &str = "a2-verification-evidence/2";
 
 #[derive(Serialize)]
 pub struct Binary {
@@ -22,6 +22,7 @@ pub struct MutationEvidence {
     /// `semantic` or `harness`.
     pub class: String,
     pub patch_blake3: String,
+    pub expect_blake3: String,
     pub mutated_adapter_blake3: String,
     pub detector: String,
     pub expected_failing_cases: Vec<String>,
@@ -80,6 +81,7 @@ pub struct DetectionRecord {
     pub detector: String,
     pub detected: bool,
     pub patch_blake3: String,
+    pub expect_blake3: String,
     pub expected_failing_cases: Vec<String>,
     pub failing_cases: Vec<String>,
 }

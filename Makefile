@@ -12,7 +12,7 @@ RELEASE_OUT ?= dist/local.a2
 
 .PHONY: help setup check lint lint-floats lint-banned test quick \
         content battle-content battle-check battle-dashboard determinism release run history probe exercise refs ci clean clean-runs clean-incremental \
-        verification-check verification-negative verification-smoke verification-release-corpus
+        verification-check verification-negative verification-smoke verification-release-corpus verification-registers
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -216,3 +216,8 @@ verification-release-corpus: ## Release corpus: derive the recipes from the buil
 		cargo build --quiet --manifest-path $(VERIF_ADAPTER) --profile verif; \
 		(cd $(VERIF_LEAN) && lake build --quiet oracle); \
 		$(VERIF_BIN) release-corpus --oracle $(VERIF_ORACLE)
+
+verification-registers: ## Check contracts, extraction coverage, required matrix rows and mutation evidence
+	@set -eu; \
+		cargo build --quiet --manifest-path $(VERIF_ADAPTER) --profile verif; \
+		for check in contracts coverage matrix mutations; do $(VERIF_BIN) $$check check; done

@@ -101,9 +101,9 @@ Adding a rule here means adding an invalid fixture for it in the same change.
 ## Evidence record
 
 `a2-verification smoke` writes `.work/evidence/slice/evidence.json` (schema
-`a2-verification-evidence/1`): profile, wire version, BLAKE3 of the adapter, the oracle and the mutated
+`a2-verification-evidence/2`): profile, wire version, BLAKE3 of the adapter, the oracle and the mutated
 adapter, BLAKE3 of the case corpus, every case with both results and its detector, the fixture sets
-checked, and the mutation outcome (patch digest, detector, expected and actual failing cases).
+checked, and the mutation outcome (patch and expectation digests, detector, expected and actual failing cases).
 
 ## Adding an operation (domain-author contract)
 
