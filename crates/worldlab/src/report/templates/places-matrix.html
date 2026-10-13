@@ -1,0 +1,12 @@
+{#
+  The places no one has been to, set down by level and kind: a row for each level they are hunted at and a column for each
+  kind of place. A name is a mention whose tooltip says what the place is; a span is the levels it is hunted across.
+#}
+<p class="lede">{{ said }}</p>
+<div class="matrix">
+    <div class="h"></div>{% for kind in kinds %}<div class="h">{{ kind }}</div>{% endfor %}
+    {% for row in rows %}
+        <div class="lv">{{ row.level }}</div>
+        {% for cell in row.cells %}<div class="c">{% for place in cell %}{{ place.name }}{% if place.span %}<span class="detail">{{ place.span }}</span>{% endif %}{% endfor %}</div>{% endfor %}
+    {% endfor %}
+</div>

@@ -1,47 +1,18 @@
-{# The floor guide: everyone and everything a tab has reached, a column each. #}
-<div class="floor-guide">
-    {# The players' column ranks by the field its menu names; the script re-sorts its rows in place. #}
-    <section class="guide-column player-directory" data-player-count="{{ population }}" data-moments="{{ moments }}">
-        <header class="guide-head">
-            <h3>Players</h3>
-            <span class="guide-count directory-results">{{ players|length }}</span>
-            <div class="directory-controls">
-                <div class="directory-sort" role="group" aria-label="Rank players by">
-                    {% for field in fields %}<button type="button" class="directory-field" data-metric="{{ field.key }}" data-ranked-by="{{ field.ranked_by }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ field.title }}</button>{% endfor %}
-                </div>
-                <input class="directory-search" type="search" placeholder="Find a player" aria-label="Find a player by name">
-            </div>
-            <p class="directory-field-by">Ranked by {{ fields[0].ranked_by }}</p>
-            {% if players|length < population %}<p class="note">The first {{ players|length }} of {{ population }} players are listed; the rest are named without a sheet.</p>{% endif %}
-        </header>
-        <ol class="directory-player-list">
-            {% for player in players %}
-                {# A row carries its rank and figure in every field, for the script to sort and show by. #}
-                <li class="leaderboard-row directory-player" data-player-id="{{ player.id }}" data-progress="{{ player.progress }}"
-                    {#- A field the person has no place in carries nothing: the page reads it as unranked, with no recorded work. #}
-                    {%- for field in fields %}{% if player.ranks[loop.index0] <= population %} data-rank-{{ field.key }}="{{ player.ranks[loop.index0] }}" data-score-{{ field.key }}="{{ player.scores[loop.index0] }}"{% endif %}{% endfor %}>
-                    <span class="directory-rank">{% if player.ranks[0] <= population %}{{ player.ranks[0] }}{% else %}—{% endif %}</span>
-                    <div class="directory-person">{{ player.name }}<small class="directory-score">{{ player.scores[0] }}</small></div>
-                    {{ player.course }}
-                </li>
-            {% endfor %}
-        </ol>
-    </section>
-    {% for column in columns %}
-        <section class="guide-column">
-            <header class="guide-head">
-                <h3>{{ column.title }}</h3>
-                <span class="guide-count">{{ column.count }}</span>
-            </header>
-            {# What the column lists of one floor, under the floor's name. #}
-            {% for group in column.groups %}
-                <section class="directory-floor">
-                    <h4>{{ group.title }}</h4>
-                    <ul class="directory-entities">
-                        {% for row in group.rows %}{% if not loop.first %} {% endif %}<li>{{ row.name }}{{ " " }}<small>{{ row.note }}</small></li>{% endfor %}
-                    </ul>
-                </section>
-            {% endfor %}
-        </section>
-    {% endfor %}
+{% from "ui.html" import more %}
+{#
+  The first screen of the guide: the bosses as a band, then the people, the creatures and the places side by side, each cut to the few
+  that open it and ending in the link that opens everyone.
+#}
+{% if bosses %}<div class="bosses">{% for boss in bosses %}<div>{{ boss.name }}<span class="detail">{{ boss.note }}</span></div>{% endfor %}</div>{% endif %}
+<div class="guide">
+    <section class="section"><h2><span>Players</span><span class="detail">{{ people_count }}</span></h2>
+        {% if rankings %}<div class="rankings">{% for title in rankings %}<span class="tag">{{ title }}</span>{% endfor %}{% if rankings_more %}{{ more("and " ~ rankings_more ~ " more rankings", everyone, "directory") }}{% endif %}</div>{% endif %}
+        <ol class="plist">{% for person in people %}<li><span class="no">{{ person.rank }}</span><span class="nm">{{ person.name }}</span><span class="xp">{{ person.figure }}</span></li>{% endfor %}</ol>
+        {% if people_more %}{{ more("and " ~ people_more ~ " more, searchable", everyone, "directory") }}{% endif %}</section>
+    <section class="section"><h2><span>Bestiary</span><span class="detail">{{ creature_count }}</span></h2>
+        <ul class="plist">{% for row in creatures %}{% if row.floor %}<li class="floor"><span class="detail">{{ row.floor }}</span></li>{% else %}<li><span class="nm">{{ row.name }}</span><span class="xp">{{ row.figure }}</span></li>{% endif %}{% endfor %}</ul>
+        {% if creature_more %}{{ more("and " ~ creature_more ~ " more", everyone, "directory") }}{% endif %}</section>
+    <section class="section"><h2><span>Places</span><span class="detail">{{ place_count }}</span></h2>
+        <ul class="plist">{% for row in places %}{% if row.floor %}<li class="floor"><span class="detail">{{ row.floor }}</span></li>{% else %}<li><span class="nm">{{ row.name }}</span></li>{% endif %}{% endfor %}</ul>
+        {% if place_more %}{{ more("and " ~ place_more ~ " more", everyone, "directory") }}{% endif %}</section>
 </div>

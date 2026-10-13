@@ -62,7 +62,7 @@ test('/ opens search, typing stays literal, and x closes only the top dialog', (
     assert.equal(await page.locator('#search-query').inputValue(), '/x');
     assert.equal(await page.locator('#search-layer').isVisible(), true);
     // The standings live in the floor guide, which is in the page's library until it is opened.
-    const player = await page.evaluate(() => { const link = servingShownTab('directory-floor').content.querySelector('.directory-player [data-ref]'); return { name: link.textContent, key: link.dataset.ref }; });
+    const player = await page.evaluate(() => { const link = servingShownTab('directory-all').content.querySelector('.directory-player [data-ref]'); return { name: link.textContent, key: link.dataset.ref }; });
     const name = player.name;
     await page.locator('#search-query').fill(name);
     await page.locator('#search-results a').first().waitFor();

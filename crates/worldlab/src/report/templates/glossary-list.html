@@ -1,0 +1,13 @@
+{#
+  A glossary's terms in full, one after another and not grouped: a name, what kind of term it is and its gist, then its facts.
+  The finder opens the page's search; the glossary is long, and a name is found by its letters.
+#}
+{% if finder %}<button type="button" class="finder" data-search-open><span class="detail">{{ finder }}</span><kbd>/</kbd></button>{% endif %}
+<div class="glossary-list">
+    {% for entry in entries %}
+        <div class="gent" data-fold="{{ entry.key }}"{% if entry.tone %} data-tone="{{ entry.tone }}"{% endif %}>
+            <div class="gh"><strong>{{ entry.title }}</strong><span class="detail">{{ entry.kind }}</span>{% if entry.gist %}<span class="detail">{{ entry.gist }}</span>{% endif %}</div>
+            {{ entry.body }}
+        </div>
+    {% endfor %}
+</div>

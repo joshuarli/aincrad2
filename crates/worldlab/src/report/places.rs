@@ -9,7 +9,7 @@ use a2_base::ids::{LocationId,MonsterId,PlayerId};
 use a2_content::{EdgeDef,FloorDef,LocationDef,LocationKind,Opens,runtime::ChronicleName};
 use a2_sim::bridge::FightResult;
 use super::codex::{place_name,Term,Word};
-use super::sheets::{level_band,Ctx,Entry,Ref};
+use super::sheets::{level_band,Blocks,Ctx,Entry,Ref};
 use super::skeleton::{Column,Skeleton,MAX_HIGHLIGHTS};
 use super::strata::Strata;
 use super::timeline::ground;
@@ -200,7 +200,6 @@ impl<'a> Ctx<'a> {
         let place:&LocationDef=&content.locations[id.index()];let held=&self.place_figures()[id.index()];
         let ground_word=if place.safe {Word::SafeHaven} else {Word::DangerousGround};
         let people=world.players.len();
-        // A place no one has been to has no visitors to count.
         let unvisited=self.unvisited(id);
         let floor=if content.floors.len()>1 {a2_analysis::floors::of_location(content,id)} else {None};
         // The lede is what the place is like, in the codex's words where it has them, two sentences at most;
@@ -212,12 +211,26 @@ impl<'a> Ctx<'a> {
                 None=>self.say_plain("sheet-place-lede",&[("{kind}",capital(&place_name(place.kind)))]),
             }),
         };
+        // What it is, where, and at what level it is hunted.
+        let mut eyebrow=proper_name(&place_name(place.kind));
+        if let Some(floor)=floor {eyebrow=format!("{eyebrow} · Floor {}",floor.number);}
+        if place.level_max>0 {
+            let said=level_band(place);
+            let mut letters=said.chars();
+            let band:String=letters.next().map(|first|first.to_lowercase().chain(letters).collect()).unwrap_or_default();
+            eyebrow=format!("{eyebrow} · hunted at {band}");
+        }
+        // A place nobody has been to has no figures or history to give a sheet: it is its description, which a mention says
+        // in its tooltip and the index of such places sets down by level and kind.
+        if unvisited {
+            return Entry {kind:"location",eyebrow,title:self.label(Ref::Location(id)),tip:String::new(),body:Blocks::default().lede(lede).html(self.assets),attrs:self.data("size","wide")};
+        }
         // The figures a reader looks for: the level it is hunted at and the ground it stands on (each a term
         // the glossary explains), who has been, and how much was hunted and by whom.
         let mut figures:Vec<(String,String)>=Vec::new();
         if place.level_max>0 {figures.push((self.mention_as(Word::LevelBand,"Level band"),level_band(place)));}
         if place.safe {figures.push(("Ground".into(),self.mention(ground_word)));}
-        if !unvisited {figures.push(("Visited by".into(),format!("{} of {people}",held.visitors)));}
+        figures.push(("Visited by".into(),format!("{} of {people}",held.visitors)));
         if held.hunts>0 {figures.push(("Hunts".into(),format!("{}, by {}",grouped(u64::from(held.hunts)),plural(i64::try_from(held.hunters.len()).expect("hunters fit"),"person","people"))));}
         let mut sheet=Skeleton::new(lede);
         for (label,value) in figures.into_iter().take(MAX_HIGHLIGHTS) {sheet=sheet.highlight(label,value);}
@@ -234,12 +247,11 @@ impl<'a> Ctx<'a> {
             let rows:Vec<_>=kinds.iter().map(|kind| {
                 let mut sizes:std::collections::BTreeMap<u16,i64>=std::collections::BTreeMap::new();
                 for group in groups.iter().filter(|group|group.monster==*kind) {*sizes.entry(group.count).or_insert(0)+=i64::from(group.weight);}
-                // Nobody has met them there, so they are told by number alone, not by how often they were met.
-                let said=sizes.iter().map(|(count,weight)|if unvisited {format!("×{count}")} else {format!("×{count} {}",a2_analysis::scales::percent(mul_div(*weight,1000,whole)))}).collect::<Vec<_>>().join(" · ");
+                let said=sizes.iter().map(|(count,weight)|format!("×{count} {}",a2_analysis::scales::percent(mul_div(*weight,1000,whole)))).collect::<Vec<_>>().join(" · ");
                 context! {name=>html(self.mention(Ref::Monster(*kind))),said}
             }).collect();
             if !rows.is_empty() {
-                let lead=if unvisited {"Lives here".to_owned()} else {format!("Lives here, {}",meetings_said(&saved.world.telling,i64::from(place.encounters_per_hour)*i64::from(content.encounter_frequency)))};
+                let lead=format!("Lives here, {}",meetings_said(&saved.world.telling,i64::from(place.encounters_per_hour)*i64::from(content.encounter_frequency)));
                 sheet=sheet.section_in(Column::Left,"creatures",escape(&lead),None,self.assets.render("place-sheet.html",context! {view=>"creatures",rows}));
             }
         }
@@ -314,15 +326,6 @@ impl<'a> Ctx<'a> {
         let body=sheet.html(self.assets);
         let mut tip=vec![self.term_label(Term::Word(ground_word)),level_band(place),self.say_plain("places-here",&[("{count}",held.here.len().to_string())])];
         if !held.fell.is_empty() {tip.push(self.say_plain("places-died-here",&[("{count}",held.fell.len().to_string())]));}
-        // What it is, where, and at what level it is hunted.
-        let mut eyebrow=proper_name(&place_name(place.kind));
-        if let Some(floor)=floor {eyebrow=format!("{eyebrow} · Floor {}",floor.number);}
-        if place.level_max>0 {
-            let said=level_band(place);
-            let mut letters=said.chars();
-            let band:String=letters.next().map(|first|first.to_lowercase().chain(letters).collect()).unwrap_or_default();
-            eyebrow=format!("{eyebrow} · hunted at {band}");
-        }
         Entry {kind:"location",eyebrow,title:self.label(Ref::Location(id)),tip:capital(&tip.join("\n")),body,attrs:self.data("size","wide")}
     }
 }

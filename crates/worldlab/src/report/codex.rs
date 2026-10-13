@@ -267,7 +267,7 @@ impl<'a> Ctx<'a> {
         // Under the sheet it is folded into a term does not say what that sheet says: not what it comes with, the words the
         // fight tells it in, nor the thresholds every part of one body shares.
         let folded=self.fold_parent(term);
-        let folded_under=folded.filter(|parent|!matches!(parent,Ref::Index(_)));
+        let folded_under=folded.filter(|parent|!matches!(parent,Ref::Index(_)|Ref::Listing(_)));
         // What a folded term leaves unsaid is what every other says too: a basic action, a reach that is the weapon's, a stop by a stagger.
         let left_out=|label:&str,value:&Prose|match label {
             "Comes with"|"Told as"|"Wounded at"|"Crippled at"|"In the world"=>folded_under.is_some(),
@@ -299,6 +299,46 @@ impl<'a> Ctx<'a> {
             _=>None,
         };
         kind.and_then(|kind|self.saved.codex.item_icon(a2_base::ids::ItemKindId(kind as u16)))
+    }
+
+    /// A term of the rules as one line of a glossary's first screen: a few words on what it is, and its figures. A body part is the
+    /// body it belongs to and what it does; a technique is its effect with its timing and cost; a trait is what it does and how
+    /// many hold it. `tip` is the term's opening line, which is the note of any other.
+    pub(super) fn glossary_row(&self,term:Term,tip:&str)->(String,String) {
+        let (pack,content,saved)=(self.pack(),&self.saved.content,self.saved);
+        let note=|text:&str|{
+            let first=text.split_once(". ").map_or(text,|(first,_)|first);
+            first.trim_end_matches('.').to_owned()
+        };
+        match term {
+            Term::Rule(Rule::Part {body,part})=>{
+                let (plan,def)=(&pack.bodies[body.index()],&pack.bodies[body.index()].parts[part.index()]);
+                let weight:u32=plan.parts.iter().map(|other|u32::from(other.weight)).sum();
+                let struck=u32::from(def.weight)*1000/weight.max(1);
+                let mut said=vec![self.term_label(Term::Body(body))];
+                if def.severable {said.push("severable".to_owned());}
+                if let Some(parent)=def.parent {said.push(format!("attached to the {}",self.term_label(Term::Rule(Rule::Part {body,part:parent})).to_lowercase()));}
+                if !def.capacities.is_empty() {said.push(format!("gives {}",def.capacities.iter().map(|(capacity,amount)|format!("{} {}",self.term_label(Term::Rule(Rule::Capacity(*capacity))),percent(i64::from(*amount)))).collect::<Vec<_>>().join(", ")));}
+                (said.join(", "),format!("integrity {} · {} of blows · vital {}",def.integrity,percent(i64::from(struck)),percent(i64::from(def.vital_share))))
+            },
+            Term::Rule(Rule::Ability(id))=>{
+                let def=&pack.abilities[id.index()];
+                let mut figures=vec![def.startup.to_string(),def.recovery.to_string()];
+                if def.cooldown>0 {figures.push(def.cooldown.to_string());}
+                let mut said=format!("{} ticks",figures.join(" · "));
+                for (gauge,amount) in &def.costs {said.push_str(&format!(" · {amount} {}",self.term_label(Term::Rule(Rule::Gauge(*gauge)))));}
+                (note(tip),said)
+            },
+            Term::Trait(id) if content.traits[id.index()].family!=TraitFamily::Temperament=>{
+                let def=&content.traits[id.index()];
+                let holders=saved.world.players.iter().filter(|player|player.sheet.level(id)>0).count();
+                let mut said=note(tip);
+                if let Some(first)=said.get(..1).map(str::to_lowercase) {said.replace_range(..1,&first);}
+                if let Some(opposite)=def.opposite {said.push_str(&format!("; opposite of {}",content.traits[opposite.index()].title));}
+                (said,format!("{holders} of {}",saved.world.players.len()))
+            },
+            _=>(note(tip),String::new()),
+        }
     }
 
     fn rule(&self,rule:Rule)->Prose {self.the(rule)}
@@ -1652,6 +1692,18 @@ fn concept_name(concept:Concept)->&'static str {
         Concept::Protection=>"protection",Concept::Stage=>"stage",Concept::Exchange=>"exchange",
     }
 }
+/// What a word of the rules is about, so that a glossary names it in the colour of that: what makes a person ("lore"), the care
+/// of a hurt ("care"), the floor's boss ("boss") or the fight ("fight"). Nothing for a word that is none of these and every
+/// other term, whose own family colours its mentions.
+pub(super) fn tone(term:Term)->&'static str {
+    match term {
+        Term::Word(Word::FloorBoss)=>"boss",
+        Term::Word(Word::Temperament|Word::Gift|Word::Flaw|Word::Fear|Word::Aptitude|Word::Knack|Word::Appetite|Word::Keeping|Word::Lifestyle|Word::Innate)=>"lore",
+        Term::Word(Word::Dressing|Word::Infection|Word::BleedingOut|Word::PaidCare|Word::Foraging)=>"care",
+        Term::Word(Word::Attack|Word::Defense|Word::Phase|Word::AdvisedPower|Word::LastBlow|Word::DamageDealt|Word::DamageTaken|Word::Outcome|Word::Kills|Word::Side|Word::Draughts|Word::OldWounds)=>"fight",
+        _=>"",
+    }
+}
 fn word_name(word:Word)->&'static str {
     match word {
         Word::Level=>"level",Word::Xp=>"XP",Word::Rank=>"server rank",Word::Col=>"col",Word::Health=>"health",Word::Attack=>"attack",Word::Defense=>"defense",
@@ -1766,7 +1818,7 @@ impl Ctx<'_> {
             Row::Plain {name,detail:if says.is_empty() {String::new()} else {format!(" {says}")},value:if rank.is_empty() {String::new()} else {Self::muted(&rank)}}
         }).collect();
         // The rest of them are kept with the weapon type, whose sheet also lists every weapon of it.
-        let fight_techniques=kind.map_or_else(||Ref::Index(super::sheets::IndexPart::Fight),|kind|Ref::Term(Term::WeaponType(kind))).key();
+        let fight_techniques=kind.map_or_else(||super::sheets::IndexPart::Fight.folded_under(),|kind|Ref::Term(Term::WeaponType(kind))).key();
         sheet=sheet.section("techniques","Techniques, by the proficiency they need",None,super::skeleton::rows(self.assets,techniques,|left|More {said:format!("and {left} more {}",if left==1 {"technique"} else {"techniques"}),key:fight_techniques,kind:"gear"}));
         // Weapons by attack, from the cheapest to the strongest: the two ends and the boss prizes, then the cheapest that remain.
         let prizes:Vec<usize>=weapons.iter().enumerate().filter(|(_,item)|content.bosses.iter().any(|boss|boss.reward==item.id&&self.reached_boss(boss.id))).map(|(at,_)|at).collect();
