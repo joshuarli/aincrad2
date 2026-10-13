@@ -106,7 +106,7 @@ impl BiographyIndex {
         }
         let openings=world.players.iter().map(|player|context.opening(player.id)).collect();
         let closings=world.players.iter().map(|player|context.closing(player.id)).collect();
-        let nerve=world.players.iter().map(|player|context.nerve_chapter(player.id)).collect();
+        let nerve=world.players.iter().zip(&players).map(|(player,lines)|context.nerve_chapter(player.id,&lines.iter().flat_map(|line|line.evidence.iter().copied()).collect())).collect();
         Self {players,starts,openings,closings,nerve}
     }
     pub fn nerve(&self,player:PlayerId)->&[BiographyLine] {&self.nerve[player.index()]}
@@ -1569,14 +1569,14 @@ mod tests {
         let lives=index(&world,&content);
         let who=background.first_line.replace("{age}","19");
         let opening=lives.opening(PlayerId(0));
-        assert_eq!(opening.text,format!("{who}, {} and {}, {}",bold.levels[3].to_lowercase(),hardy.levels[0].to_lowercase(),insects.levels[0].to_lowercase()));
+        assert_eq!(opening.text,format!("{who}. They were {} and {}, {}",bold.levels[3].to_lowercase(),hardy.levels[0].to_lowercase(),insects.levels[0].to_lowercase()));
         assert_eq!(opening.mentions.iter().map(|mention|mention.entity).collect::<Vec<_>>(),[Entity::Trait(bold.id),Entity::Trait(hardy.id),Entity::Trait(insects.id)]);
         assert!(lives.lines(PlayerId(0)).is_empty(),"who someone was is not an event of their life");
         // With nothing marked and nothing feared it is the life outside alone.
         world.players[0].traits.insert(bold.id,a2_base::Permille::new(500));world.players[0].traits.insert(social.id,a2_base::Permille::new(500));world.players[0].sheet.traits=vec![(sword.id,5)];
         assert_eq!(index(&world,&content).opening(PlayerId(0)).text,who);
         world.players[0].sheet.traits=vec![(insects.id,1)];
-        assert_eq!(index(&world,&content).opening(PlayerId(0)).text,format!("{who}, {}",insects.levels[0].to_lowercase()));
+        assert_eq!(index(&world,&content).opening(PlayerId(0)).text,format!("{who}. They were {}",insects.levels[0].to_lowercase()));
     }
 
     #[test]
@@ -1997,6 +1997,21 @@ mod tests {
         let (said_dark,said_betrayal)=(told[0].text.contains("the dark"),told[0].text.contains("betrayal"));
         assert!(said_dark!=said_betrayal,"one cause, the heaviest, not the list of them: {}",told[0].text);
         assert!(told[0].text.contains("three")||told[0].text.contains('3'),"how many: {}",told[0].text);
+    }
+
+    /// The breaks a life's lines already tell, with the mark the worst left, are not counted and marked again by the nerve course.
+    #[test]
+    fn the_nerve_course_is_only_the_level_where_the_lines_already_tell_the_breaks() {
+        let (content,mut world)=fixture();
+        let entry=content.nerve_entries.iter().find(|entry|!entry.held).unwrap();
+        let dark=content.stress_causes.iter().find(|cause|cause.name=="dark").unwrap();
+        let broke=|id:u32,minute:u32|{let mut event=recorded(&content,id,minute,"broke",&[0],i32::from(entry.id.0));event.second=Some(i32::from(dark.id.0));event};
+        world.chronicle=vec![broke(0,5000),broke(1,6000),broke(2,7000)];world.time=SimTime(9000);
+        let lives=BiographyIndex::new(&world,&content,&[1000;3]);
+        assert!(lives.lines(PlayerId(0)).iter().any(|line|line.evidence.len()==3&&line.text.contains("mark")),"the breaks are told once, with their mark: {:?}",lives.lines(PlayerId(0)));
+        let course=lives.nerve(PlayerId(0));
+        assert_eq!(course.len(),1);
+        assert_eq!(course[0].text,format!("Reached nerve level {}.",crate::scales::numeral(entry.level)),"the course neither counts the breaks nor names the mark again");
     }
 
     /// A fight lost is not told after the death of the person who died in it; the death says where and what.

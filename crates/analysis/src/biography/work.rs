@@ -312,7 +312,7 @@ mod tests {
         let bench=&lines[0];
         assert!(bench.text.starts_with(told.opens("biography-maker")),"{}",bench.text);
         assert_eq!((bench.from.day(),bench.to.day()),(2,30));
-        for clause in ["smith","three things made",told.content.grade_word(a2_content::runtime::ScaleName::GearGrade,3),told.name(1)] {assert!(bench.text.contains(clause),"{clause}: {}",bench.text);}
+        for clause in ["smith","three pieces made",told.content.grade_word(a2_content::runtime::ScaleName::GearGrade,3),told.name(1)] {assert!(bench.text.contains(clause),"{clause}: {}",bench.text);}
         // Someone of the same trade who finished nothing has no bench to tell of.
         told.world.players[2].mind.career=Some(smith);told.record(5,"conversation",&[2,3],0,0);
         assert!(told.lines(2).iter().all(|line|!line.text.starts_with(told.opens("biography-maker"))));

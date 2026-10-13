@@ -125,7 +125,9 @@ impl<'a> Ctx<'a> {
         }).collect();
         let here:usize=layout.spots.iter().map(|spot|figures[spot.place.index()].here.len()).sum();
         let fell:usize=layout.spots.iter().map(|spot|figures[spot.place.index()].fell.len()).sum();
-        self.assets.render("floor-map.html",context! {width=>WIDTH,height,floor=>floor.number,here,fell,ways,gates,places=>drawn})
+        // Said once for a screen reader, with each count agreeing with its noun.
+        let label=format!("Floor {}: {} in {}, {} here",floor.number,plural(i64::try_from(here).expect("people fit"),"person","people"),plural(i64::try_from(drawn.len()).expect("places fit"),"place","places"),plural(i64::try_from(fell).expect("deaths fit"),"death","deaths"));
+        self.assets.render("floor-map.html",context! {width=>WIDTH,height,floor=>floor.number,label,here,fell,ways,gates,places=>drawn})
     }
     /// The floors told as a section of the story: a floor's tab draws its own floor, and the
     /// world draws a map for every floor it reached.
@@ -242,7 +244,7 @@ impl<'a> Ctx<'a> {
             }
         }
         if !held.hunters.is_empty() {
-            let rows:Vec<_>=held.hunters.iter().take(ROWS).map(|(player,hunts,wins)|context! {name=>html(self.mention(Ref::Player(*player))),said=>format!("{} · {wins} won",plural(i64::from(*hunts),"hunt","hunts"))}).collect();
+            let rows:Vec<_>=held.hunters.iter().take(ROWS).map(|(player,hunts)|context! {name=>html(self.mention(Ref::Player(*player))),said=>plural(i64::from(*hunts),"hunt","hunts")}).collect();
             let left=held.hunters.len().saturating_sub(ROWS);
             sheet=sheet.section_in(Column::Left,"hunters","Hunted here most",None,self.assets.render("place-sheet.html",context! {view=>"hunters",rows,more=>(left>0).then(||format!("and {left} more"))}));
         }

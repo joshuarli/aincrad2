@@ -68,6 +68,8 @@ fn spoken(markup:&str)->String {
     out
 }
 /// A count with its noun, the digits grouped: "1 way", "2 ways", "1,718 ways".
+/// A recorded whole number as a figure of the page: thousands set apart, a minus sign where negative.
+pub(super) fn figure(raw:i32)->String {format!("{}{}",if raw<0 {"−"} else {""},grouped(u64::from(raw.unsigned_abs())))}
 pub(super) fn plural(count:impl Into<i64>,one:&str,many:&str)->String {
     let count=count.into();
     format!("{}{} {}",if count<0 {"−"} else {""},grouped(count.unsigned_abs()),if count==1 {one} else {many})
@@ -168,6 +170,7 @@ impl<'a> Ctx<'a> {
             ChronicleValueType::Id(ChronicleDomain::Location)=>self.mention(Ref::Location(a2_base::ids::LocationId(u16::try_from(raw).expect("a place's id fits")))),
             // What the world names by its pack name (a goal, a career) is said in words, without the hyphens.
             ChronicleValueType::Id(domain)=>escape(&super::readable(&saved.world.domain_words(domain,raw).unwrap_or_else(||raw.to_string()))),
+            ChronicleValueType::Number=>figure(raw),
             _=>raw.to_string(),
         };
         if content.runtime.chronicle_name(event.kind)==Some(ChronicleName::GroupLootChanged)&&token=="policy" {return Some(a2_base::GroupLoot::ALL[usize::try_from(event.second.expect("loot policy is recorded")).expect("loot code is nonnegative")].name().replace('-'," "));}
@@ -215,11 +218,11 @@ impl<'a> Ctx<'a> {
             "reasons"=>String::new(),
             // A number without its sign, for a clause that has already said which way it went.
             unsigned if unsigned.starts_with('+')=>match schema.fields.iter().find(|field|field.name==unsigned[1..])?.slot {
-                ChronicleFieldSlot::Value=>event.value.unsigned_abs().to_string(),
-                ChronicleFieldSlot::Second=>event.second?.unsigned_abs().to_string(),
+                ChronicleFieldSlot::Value=>grouped(u64::from(event.value.unsigned_abs())),
+                ChronicleFieldSlot::Second=>grouped(u64::from(event.second?.unsigned_abs())),
                 _=>return None,
             },
-            "value"=>event.value.to_string(),
+            "value"=>figure(event.value),
             _=>typed(field?.value_type,event.value),
         })
     }

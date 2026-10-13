@@ -50,16 +50,25 @@ impl Ctx<'_> {
             // The few links that are not a name in a row, each opening the ledger of their sheet: what they knew, where they ranked
             // and the bands they were of; and the march they last mustered for.
             let mut onward:Vec<String>=Vec::new();
-            if let Some((_,facts,_))=self.knowledge_section_of(id) {onward.push(self.onward_link(Ref::Bands(id),&self.say_counted("sheet-onward-knew",facts,&[])));}
-            if !self.person_rankings(id).is_empty() {onward.push(self.onward_link(Ref::Bands(id),&self.say_plain("sheet-onward-work",&[])));}
+            // What they knew and where they ranked are two sections of one ledger, so both are one link: a second link to the same
+            // sheet in one card would be drawn as a label that opens nothing.
+            let ledger=match (self.knowledge_section_of(id),!self.person_rankings(id).is_empty()) {
+                (Some((_,facts,_)),true)=>Some(self.say_counted("sheet-onward-knew-and-work",facts,&[])),
+                (Some((_,facts,_)),false)=>Some(self.say_counted("sheet-onward-knew",facts,&[])),
+                (None,true)=>Some(self.say_plain("sheet-onward-work",&[])),
+                (None,false)=>None,
+            };
+            if let Some(label)=ledger {onward.push(self.onward_link(Ref::Bands(id),&label));}
             // Where their band's history is not already the name of the band they are without, it is a link of its own.
             if onward.is_empty()&&player.group.is_some()&&!self.band_memberships(id).is_empty() {onward.push(self.onward_link(Ref::Bands(id),"The bands they have been of"));}
             if let Some(raid)=self.groups().raids.iter().rev().find(|company|company.mustered.contains(&id)) {onward.push(self.onward_link(Ref::Raid(raid.raid),"Marches they mustered for"));}
             let onward=if onward.is_empty() {String::new()} else {format!("<p class=\"onward\">{}</p>",onward.join(" · "))};
             sheet.html(self.assets)+&onward
         };
+        // The place is the directory's first order, fighting (level and experience); the fame figure has an order of its own, so the
+        // place beside the name says which it is.
         // A person who fell is no longer ranked: where they stood is where they stood at the end, which is not where they fell.
-        let eyebrow=if player.is_alive() {format!("Player · #{} of {}",standing.rank,self.saved.world.players.len())} else {"Player".to_owned()};
-        Entry {kind:"player",eyebrow,title:self.label(Ref::Player(id)),tip:format!("#{} · {}",standing.rank,life_line.text),body,attrs:format!("{}{}{}",self.data("size","sheet"),rank_attrs(self.assets,standing.rank),if player.is_alive() {String::new()} else {self.data("gone","true")})}
+        let eyebrow=if player.is_alive() {format!("Player · #{} of {} in fighting",standing.rank,self.saved.world.players.len())} else {"Player".to_owned()};
+        Entry {kind:"player",eyebrow,title:self.label(Ref::Player(id)),tip:format!("#{} in fighting · {}",standing.rank,life_line.text),body,attrs:format!("{}{}{}",self.data("size","sheet"),rank_attrs(self.assets,standing.rank),if player.is_alive() {String::new()} else {self.data("gone","true")})}
     }
 }

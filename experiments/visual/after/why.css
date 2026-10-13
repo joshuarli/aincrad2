@@ -1,0 +1,14 @@
+/* The why sheet: a chain from way of life to act, then the courses on one scale. */
+.chain { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s3); margin-top: var(--s4); padding: var(--s3) 0; border-block: 1px solid var(--rule); }
+.chain > div { display: flex; flex-direction: column; gap: var(--s1); }
+.chain > div + div { padding-left: var(--s3); border-left: 1px solid var(--rule); }
+.chain .k { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.scores { margin-top: var(--s3); }
+.sc { display: grid; grid-template-columns: 300px 1fr 40px; gap: var(--s3); align-items: center; padding: var(--s1) 0; font: 400 var(--t-body) / 1.4 var(--serif); color: var(--muted); }
+.sc .lab { text-align: right; }
+.sc .trk { position: relative; height: 8px; border-radius: 999px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--rule); }
+.sc .trk i { position: absolute; top: -4px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.sc .num { font: 400 var(--t-small) / 1 var(--serif); }
+.sc.chosen { color: var(--ink); font-weight: 600; }
+.sc.chosen .trk i { background: var(--accent); box-shadow: none; }
+.gap { margin-left: 316px; margin-top: var(--s1); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }

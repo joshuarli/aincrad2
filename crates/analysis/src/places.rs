@@ -85,8 +85,9 @@ pub struct PlaceFigures {
     pub fell:Vec<(PlayerId,SimTime,EventId)>,
     /// How many have ever stood there.
     pub visitors:usize,
-    /// Every hunt there, and who hunted there most: hunts, then the fights won on them; equal counts by ascending person.
-    pub hunts:u32,pub hunters:Vec<(PlayerId,u32,u32)>,
+    /// Every hunt there, and who hunted there most, with how many hunts each took part in; equal counts by ascending person.
+    /// A hunt is recorded only for a fight its hunters won, so a count of hunts is a count of wins.
+    pub hunts:u32,pub hunters:Vec<(PlayerId,u32)>,
     /// What each of the living who hold a belief of its danger takes it for, ascending, and what it is.
     pub believed:Vec<i32>,pub actual:Option<i32>,
     /// The outings whose kept path stood there, ascending by id. An outing that weighed
@@ -112,10 +113,10 @@ pub fn figures(world:&World,content:&Content)->Vec<PlaceFigures> {
         for place in player.map.places() {all[place.index()].visitors+=1;}
     }
     let hunt=content.runtime.chronicle(ChronicleName::Hunt);
-    let mut hunters:Vec<BTreeMap<PlayerId,(u32,u32)>>=vec![BTreeMap::new();content.locations.len()];
+    let mut hunters:Vec<BTreeMap<PlayerId,u32>>=vec![BTreeMap::new();content.locations.len()];
     for event in world.chronicle.iter().filter(|event|Some(event.kind)==hunt) {
         all[event.location.index()].hunts+=1;
-        for actor in &event.actors {let entry=hunters[event.location.index()].entry(*actor).or_default();entry.0+=1;entry.1+=u32::try_from(event.value.max(0)).expect("wins fit");}
+        for actor in &event.actors {*hunters[event.location.index()].entry(*actor).or_default()+=1;}
     }
     for expedition in world.expeditions.iter().filter(|expedition|expedition.detail.is_some()) {
         for place in stood(world,expedition) {all[place.index()].outings.push(expedition.id);}
@@ -124,8 +125,8 @@ pub fn figures(world:&World,content:&Content)->Vec<PlaceFigures> {
         place.fell.sort_by_key(|(player,at,_)|(*at,*player));
         place.believed.sort_unstable();
         place.actual=danger.and_then(|kind|world.truth(&FactKey {kind,a:u32::try_from(index).expect("places fit"),b:0}));
-        place.hunters=hunters.into_iter().map(|(player,(hunts,wins))|(player,hunts,wins)).collect();
-        place.hunters.sort_by_key(|(player,hunts,wins)|(std::cmp::Reverse(*hunts),std::cmp::Reverse(*wins),*player));
+        place.hunters=hunters.into_iter().collect();
+        place.hunters.sort_by_key(|(player,hunts)|(std::cmp::Reverse(*hunts),*player));
     }
     all
 }

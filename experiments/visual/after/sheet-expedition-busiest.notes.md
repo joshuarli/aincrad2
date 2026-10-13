@@ -1,33 +1,26 @@
-# Raid on Illfang the Kobold Lord (`#world/x2578`, run.MvPDp3): about 720 px
+# Raid on Illfang the Kobold Lord (x2557), round 3 (before: the real page, 841 px; after 722 px)
 
-Rebuilt on the 90-day run: the raid that killed Illfang on day 19 (Honoka Yamaguchi, Kirito and
-Diavel; Diavel struck the last blow and died that night). It replaces the old solo trip.
+No accepted mock existed; the before is the 30-day page.
 
-## Real deaths shown
-- **Diavel** (died day 19): in the roll, the nerve rows, and four of five "What happened" rows
-  (took the Coat of Midnight at 15:18, first to stand on floor 2 at 15:33, died in Urbus at 21:53,
-  mourned by Honoka Yamaguchi on day 20 at 01:18). The open tooltip is their "#98 of 100 . fell
-  day 19 . frontliner".
+**Bet:** a raid is a short timeline of stops, read left to right, with its roster underneath.
 
-## Cut
-- The route chart and its legend; the muster sentence and the second roster ("Who went"); "Led
-  by", "Went 3", "Came back 3 of 3", "Lost nobody" (Diavel died hours later; the rows say so),
-  "Against", "Fights 1 won", "Found ...", the per-person XP and loot table (the Takings fact is
-  its sum; the one loot is in a row), strain and relief columns, the 16-line log (five rows).
-- Duplicates: the caller's name in the lede (the roll says "called it"), "Diavel struck the last
-  blow" once in the roll and once in the loot row (the loot row only says what they took), the
-  "three answered" count (the roll).
+## What changed
 
-## Merged
-- The call, the muster and the plan -> the lede and the roll. The log -> five rows.
+- **The "What happened" list became three stops on a line** (`.trail.told`): 12:36 called, 17:18 in Illfang's Chamber, 17:33 at Urbus. Stop one holds the lede's prediction sentence; stop two the win (2,108 HP lost, 6 remedies used; the XP and col were repeated and are only in Takings), Honoka Yamaguchi running and leaving Kaito Hashimoto, and The Lord's Armory (icon, epic purple); stop three the gate opening. Spaced by order, not by the clock: all the action is within 15 minutes at the end of a 4 h 18 min outing.
+- **"Kaito Hashimoto died in Illfang's Chamber" is cut**: his name (muted, hollow dot, dagger) says it, and so does the roster.
+- **"Who answered the call" and "Nerve at the end" are merged into one list.** The three "came back / fell" words are cut (the dagger says who fell); Asuna keeps "called it · struck the last blow". Nerve is a gauge beside the two who lived. **Kaito Hashimoto has no gauge**: the page shows him with a nerve bar at 10 of 100, a live-looking bar on a dead man.
+- The "Raid battle · Illfang the Kobold Lord · Victory" chip becomes the plain link "The battle"; the lede becomes the tag and "The third march, which took it", with the company's tooltip.
 
-## Now only a link
-- "The company: the fifth march ... which took it" (`r4`), the boss, the fight, each person.
+## Not drawn
 
-## Colors
-- "Boss fell" green tag; "came back" green; Takings: XP violet, col amber. Nerve gauges are nerve
-  blue (10, 9 and 10 of 100, each in its tooltip). Illfang red (boss), places green, the Coat of
-  Midnight epic purple; the fallen muted with hollow dot and dagger.
+A start place for the raid: the page names only Illfang's Chamber and Urbus, so the route has no leg to draw. The clock-scaled axis (12:36, 13:00 derived from "out for 4 h 18 min", 17:18, 17:33) would crowd four stops into the last 5%.
 
-## Form audit
-- Nerve at the end is a bounded fill: a gauge. Out for and Takings are unbounded figures.
+## Revised after the owner review (item 18)
+
+Nerve is now before -> after for each fighter: two small nerve gauges and an arrow, with figures: Asuna 202 -> 241 of 400, Honoka Yamaguchi 20 -> 68 of 100. Kaito Hashimoto, who fell, has no gauge at all, only "10 of 100 at the first blow" in muted text. Height 722 -> 725 px.
+
+**Data caveat.** The raid sheet has only one nerve figure per person ("at the end": 18, 12, 10 of 100). The battle sheet (e2707) has the end values (241 of 400, 68 of 100, 7 of 100) and the log lists every nerve change, but not the starting value. The "first blow" figures are the battle's end value minus the changes the log itemizes (Asuna +39, Honoka +48, Kaito -3), so they exclude the opening "their nerve wavered". They are therefore not the nerve at the muster; a real before -> after needs the report to carry nerve on entering and leaving. The raid sheet's 18, 12 and 10 of 100 agree with neither (see world-inconsistencies.md, item 7).
+
+## Owner review (round 3, item 18)
+
+Accepted with one change: show nerve as a before -> after visualization, not only the after.

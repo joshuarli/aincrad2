@@ -1,0 +1,43 @@
+/* Layout and figure styles for the floor 2 proposal. Anything beyond layout is a proposed addition
+   to design.css, listed in tab-floor-2.notes.md. */
+nav.side .brand { font: 600 var(--t-body) / 1.2 var(--serif); color: var(--ink); margin-bottom: var(--s4); }
+nav.side .group { font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); margin: var(--s4) 0 var(--s2); padding-top: var(--s3); border-top: 1px solid var(--rule); }
+nav.side small { display: block; font: 400 var(--t-small) / 1.3 var(--serif); color: var(--muted); }
+main { min-width: 0; padding-top: var(--s2); }
+.facts > div { min-width: 120px; }
+.row .name { flex: 0 0 160px; }
+.row .name + .detail { flex: 1; text-align: left; }
+.section > h2 { display: flex; justify-content: space-between; }
+.section > h2 .unit { font-weight: 400; }
+.trying { margin-top: var(--s2); max-width: 72ch; }
+
+/* The boss's three lives, one line under the facts. */
+.phases { margin-top: var(--s3); }
+
+.figure a { text-decoration: none; }
+.figure svg { display: block; width: 100%; height: auto; overflow: visible; }
+.mapfig { margin-top: var(--s3); }
+.map [data-ground="haven"], .legend [data-ground="haven"], .way [data-ground="haven"] { --tint: color-mix(in srgb, var(--c-place) 24%, var(--surface)); }
+.map [data-ground="field"], .legend [data-ground="field"], .way [data-ground="field"] { --tint: color-mix(in srgb, var(--c-place) 58%, var(--surface)); }
+.map [data-ground="labyrinth"], .legend [data-ground="labyrinth"], .way [data-ground="labyrinth"] { --tint: color-mix(in srgb, var(--c-place) 80%, var(--ink)); }
+.map [data-ground="boss"], .legend [data-ground="boss"], .way [data-ground="boss"] { --tint: var(--c-boss); }
+.map .map-way { stroke: color-mix(in srgb, var(--muted) 50%, var(--ground)); stroke-width: 1.5; fill: none; stroke-linecap: round; }
+.map .map-way[data-hidden] { stroke-dasharray: 1 5; }
+/* The way to the boss is drawn in ink: everything else on the floor is a muted line. */
+.map .map-way.route { stroke: var(--ink); stroke-width: 2; }
+.map .map-gate path { stroke: color-mix(in srgb, var(--c-boss) 55%, var(--ground)); stroke-width: 1.5; stroke-dasharray: 6 5; fill: none; stroke-linecap: round; }
+.map .map-gate text { font: 400 var(--t-small) / 1 var(--serif); fill: var(--muted); }
+.map .map-place circle, .way .map-place circle { fill: var(--tint); stroke: color-mix(in srgb, var(--c-place) 45%, var(--ground)); stroke-width: 1; }
+.map [data-ground="labyrinth"] circle, .map [data-ground="boss"] circle, .way [data-ground="labyrinth"] circle, .way [data-ground="boss"] circle { stroke: var(--ground); stroke-width: 2; }
+.map .map-name, .way .map-name { font: 400 var(--t-small) / 1 var(--serif); fill: var(--ink); paint-order: stroke; stroke: var(--ground); stroke-width: 3px; stroke-linejoin: round; }
+.map .map-count { font: 600 var(--t-small) / 1 var(--serif); fill: var(--ink); paint-order: stroke; stroke: var(--tint); stroke-width: 2px; }
+.map .map-place[data-ground="labyrinth"] .map-count, .map .map-place[data-ground="boss"] .map-count { fill: var(--surface); }
+.map .map-dagger, .way .map-dagger { font: 400 var(--t-small) / 1 var(--serif); fill: var(--bad); stroke: none; }
+.way .lab { font: 400 var(--t-small) / 1 var(--serif); fill: var(--muted); }
+.way .num { font: 600 var(--t-small) / 1 var(--serif); fill: var(--ink); }
+.way .route-line { stroke: var(--ink); stroke-width: 2; }
+.way .hunts { fill: color-mix(in srgb, var(--c-place) 38%, var(--ground)); }
+.legend { display: flex; gap: var(--s3); margin-top: var(--s2); font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: var(--s2); }
+.legend i { width: 12px; height: 12px; border-radius: 50%; background: var(--tint); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 18%, transparent); }
+.legend .muted { margin-left: auto; }

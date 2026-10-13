@@ -71,7 +71,7 @@ impl Ctx<'_> {
         // Where they lived and how they slept: the homes, then the nights by where they were slept, the best bed first.
         let homes:Vec<String>=self.groups().households.iter().filter(|home|home.tenancies.iter().any(|tenancy|tenancy.who==id)).map(|home|self.mention(Ref::Household(home.dwelling))).collect();
         let nights=&player.home.nights;
-        let beds:Vec<String>=[(3,"life-nights-home"),(2,"life-nights-inn"),(1,"life-nights-bunk"),(0,"life-nights-rough")].into_iter().filter(|(at,_)|nights[*at]>0).map(|(at,name)|self.say_plain(name,&[("{count}",nights[at].to_string())])).collect();
+        let beds:Vec<String>=[(3,"life-nights-home"),(2,"life-nights-inn"),(1,"life-nights-bunk"),(0,"life-nights-rough")].into_iter().filter(|(at,_)|nights[*at]>0).map(|(at,name)|self.say_counted(name,nights[at],&[])).collect();
         if !homes.is_empty()||!beds.is_empty() {
             let lived=if homes.is_empty() {String::new()} else {format!("Lived at {}",super::list_and(&world.telling,&homes))};
             row(&mut work,"Home".into(),match (homes.is_empty(),beds.is_empty()) {(false,false)=>format!("{lived}: {}",beds.join(", ")),(false,true)=>lived,_=>beds.join(", ")});

@@ -1,0 +1,130 @@
+/* Proposed additions for the player sheet; each is a candidate for design.css.
+   Only tokens from design.css are used; every color here is one of its meaning colors, and
+   every face is the serif. */
+
+/* Sheet head: kind label and title (design.css's .head would centre an icon beside them). */
+.head { align-items: flex-end; justify-content: space-between; }
+.row .detail { margin-left: var(--s2); }
+.row > .detail:last-child { margin-left: 0; }
+
+/* Two columns of equal weight: the story on the left, the person on the right. */
+.cols { align-items: start; margin-top: var(--s4); }
+.col > .section:first-child { margin-top: 0; }
+
+/* Dated row: a muted day column, then one sentence. The accent marks the single day the
+   sheet is about, and the same day is marked in the chart. */
+.row.dated { justify-content: flex-start; }
+.row.dated > :last-child { white-space: normal; }
+.row.dated .when { flex: 0 0 72px; font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
+.row.dated .when.accent { color: var(--accent); font-weight: 600; }
+
+/* Vitals: the first thing in the person's column. A label and its figure above each gauge;
+   what fills is a .meter, karma (signed, neutral in the middle) is a .scale. */
+.vitals { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3) var(--s4); }
+.g-k { display: flex; justify-content: space-between; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); margin-bottom: var(--s2); }
+.g-k b { font-weight: 600; color: var(--ink); }
+.gauge .meter, .gauge .scale { display: block; width: 100%; }
+
+/* One line of what the body is in: a good condition, then each part lost. The colors say
+   which is which, so the line has no label. */
+.state { margin-top: var(--s3); padding-bottom: var(--s3); border-bottom: 1px solid var(--rule); }
+
+/* Figures: a few unbounded quantities as numbers over a muted label, on one rule pair. */
+.figs { display: flex; gap: var(--s4); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+.figs .k { display: block; font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
+.figs .v { display: block; font: 600 var(--t-body) / 1.4 var(--serif); }
+
+/* Label/value row for traits and belongings: a muted label column, then the values. */
+.kv { display: grid; grid-template-columns: 72px 1fr; gap: var(--s2); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.kv .k { font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
+.kv .detail { font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
+.kv .list { display: flex; flex-wrap: wrap; gap: 0 var(--s3); }
+.kv .list > * { white-space: nowrap; }
+.kv .n { color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); margin-left: calc(var(--s1) * -1); }
+.kv .ic { margin-right: var(--s1); }
+.kv .ic.alone { margin-right: 0; }
+.kv a.chip { text-decoration: none; }
+.kv .chips { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); align-items: center; }
+/* A comfort food among what was tasted is set off by a rule after it. */
+.kv .chips .after { padding-right: var(--s2); border-right: 1px solid var(--rule); }
+
+/* Life chart: five lanes on one day axis. One stroke weight; each series takes the color of
+   what it measures; the accent rule is the day the sheet is about. */
+.lanes { margin-top: var(--s3); }
+.lane { display: grid; grid-template-columns: 96px 1fr; align-items: center; height: 28px; border-bottom: 1px solid var(--rule); }
+.lane .lk { display: flex; flex-direction: column; font: 400 var(--t-small) / 14px var(--serif); color: var(--muted); }
+.lane .lk b { font-weight: 600; color: var(--ink); }
+.lane svg { display: block; width: 100%; height: 24px; overflow: visible; }
+.lane path { fill: none; stroke-width: 1.5px; vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.lane .s-xp { stroke: var(--xp); } .lane .s-col { stroke: var(--col); } .lane .s-karma { stroke: var(--karma); } .lane .s-stress { stroke: var(--stress); }
+.lane .t0 { stroke: var(--tier-0); } .lane .t1 { stroke: var(--tier-1); } .lane .t2 { stroke: var(--tier-2); } .lane .t3 { stroke: var(--tier-3); } .lane .t4 { stroke: var(--tier-4); }
+.lane .zero { stroke: var(--rule); stroke-width: 1px; }
+.lane .guide { stroke: var(--rule); stroke-width: 1px; }
+.lane .mark { stroke: var(--accent); }
+.axis { position: relative; height: 16px; margin-left: 96px; margin-top: var(--s1); font: 400 var(--t-small) / 16px var(--serif); color: var(--muted); }
+.axis span { position: absolute; transform: translateX(-50%); }
+.axis span:first-child { transform: none; }
+.axis .accent { font-weight: 600; }
+
+/* Ties diagram: the person at the centre, the people who mattered most around them. Names
+   are players (blue) with their tier dot; lines are blue for friendship and care, green for a
+   room chosen together, gray dashed for trade, red for faith broken, dotted for a loss;
+   darker is closer. */
+.ego { display: block; width: 100%; height: auto; margin-top: var(--s3); }
+.ego path { fill: none; stroke-width: 1.5px; }
+.ego .warm { stroke: var(--c-player); } .ego .home { stroke: var(--c-place); } .ego .trade { stroke: var(--muted); stroke-dasharray: 4 3; } .ego .harm { stroke: var(--bad); }
+.ego .loss { stroke: var(--muted); stroke-dasharray: 1 3; }
+.ego .heavy { stroke-opacity: 1; } .ego .middling { stroke-opacity: .6; } .ego .light { stroke-opacity: .35; }
+.ego circle.self { fill: var(--ink); }
+.ego circle.t0 { fill: var(--tier-0); } .ego circle.t1 { fill: var(--tier-1); } .ego circle.t2 { fill: var(--tier-2); } .ego circle.t3 { fill: var(--tier-3); } .ego circle.t4 { fill: var(--tier-4); }
+.ego text { font: 400 var(--t-small) var(--serif); fill: var(--c-player); }
+.ego text.near { font-weight: 600; }
+/* A person who has fallen: muted name, a dagger, a hollow dot in their tier color. */
+.ego text.gone { fill: var(--muted); }
+.ego circle.gone { fill: var(--surface); stroke-width: 1.5px; }
+.ego circle.gone.t0 { stroke: var(--tier-0); } .ego circle.gone.t1 { stroke: var(--tier-1); } .ego circle.gone.t2 { stroke: var(--tier-2); } .ego circle.gone.t3 { stroke: var(--tier-3); } .ego circle.gone.t4 { stroke: var(--tier-4); }
+.ego a { text-decoration: none; }
+/* The key names only the line kinds drawn, in their own colors and strokes. */
+.key { font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); margin: var(--s2) 0 var(--s3); }
+.key .warm { color: var(--c-player); } .key .home { color: var(--c-place); } .key .harm { color: var(--bad); }
+
+.onward { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); font: 400 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
+
+/* ---- Round 3 additions ---- */
+
+/* Vitals across the sheet: four gauges in a row under the facts. */
+.vitals.wide { grid-template-columns: repeat(4, 1fr); margin-top: var(--s3); }
+
+/* The spine: the five-lane chart at the sheet's full width, with the Life lines as bars on
+   the same day axis above the lanes. Each bar is a Life row (a span of days, or one day). */
+.spine { margin-top: var(--s4); }
+.spine .lanes { margin-top: 0; }
+.events { display: grid; grid-template-columns: 96px 1fr; align-items: center; border-bottom: 1px solid var(--rule); padding: var(--s2) 0; }
+.events .lk { font: 600 var(--t-small) / 1 var(--serif); color: var(--ink); }
+.events .track { position: relative; height: 36px; }
+.events .track i { position: absolute; height: 4px; border-radius: 999px; background: var(--muted); }
+.events .track i.accent { background: var(--accent); width: 4px; height: 12px; margin-top: -4px; }
+.events .track i.dot { width: 4px; height: 12px; margin-top: -4px; border-radius: 2px; }
+
+/* Pips: a small quantity in steps. Temperament axes run ten steps, five a side, the person's
+   pips filled outward from the middle. */
+.pips { display: inline-flex; gap: var(--s1); vertical-align: middle; }
+.pips i { width: 8px; height: 8px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
+.pips i.on { background: var(--ink); box-shadow: none; }
+.pips i.mid { margin-left: var(--s2); }
+.pips.sm { margin-left: var(--s1); }
+.pips.sm i { width: 6px; height: 6px; }
+.axes { margin-top: 0; }
+.ax { display: grid; grid-template-columns: 80px 124px 1fr; gap: var(--s2); align-items: center; padding: var(--s1) 0; }
+.ax .k { font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
+.life-grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1) var(--s3); }
+.life-grid > span { white-space: nowrap; }
+
+/* Closest: who they are to others, one ranked list, two columns. A tie's kind is the color of
+   its three pips and its closeness is how many are filled. */
+.near { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 var(--s4); }
+.carries { margin-top: var(--s4); }
+.near .tie-row { display: grid; grid-template-columns: 1fr auto auto; gap: var(--s3); align-items: baseline; padding: var(--s1) 0; border-bottom: 1px solid var(--rule); }
+.tie.warm i.on { background: var(--c-player); } .tie.home i.on { background: var(--c-place); } .tie.harm i.on { background: var(--bad); }
+.tie.trade i.on { background: var(--muted); } .tie.loss i.on { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--muted); }
+.tie-row .detail { font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }

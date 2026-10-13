@@ -1,40 +1,30 @@
-# Against four Storm Hornets: battle sheet, busiest (90-day run; before: `before-90/sheet-battle-busiest`, #world/e5804, 10,512 px; after 2,469 px)
+# Against Windwasp ×3: battle sheet, round 3 (before: accepted after/ mock 2,384 px; after 2,510 px)
 
-A fatal fight: Honoka Matsumoto alone against four storm hornets, day 44. This is the one battle among the manifest's surfaces with a fallen fighter.
-Everything is from run.MvPDp3 (e5804): numbers, parts, damage, statuses, calculation, gauges.
+**Bet:** the fight can be read at a glance before it is read line by line: one chart of who hit how hard, and who held the tide.
 
-## Real deaths this sheet shows
+## What changed against the accepted mock
 
-- **Honoka Matsumoto** (fell day 44) is a dead name everywhere on the sheet: muted, hollow tier dot, dagger, in the lede, her card and every line of the log. Her tooltip reads "#91 · fell day 44 · townie". No tag says dead; the log's last line reads "Honoka Matsumoto fell where they lay."
-- The creatures are alive at the end, so they carry the outcome words that matter: **fled** (hornet 1, at 34 of 188) and **last blow** (hornet 2).
+- **Added: "the fight in 22 moves"** under the cards. One column per move, numbered as the log numbers them: the party's blows rise above the line (blue), the windwasps' fall below it (rose), a miss is a hollow dot, a † marks a windwasp falling (moves 15, 19, 22). Round breaks are dashed. It shows what the 22 lines say in prose: the party landed six big blows (13, 20, 44, 21, 41, 67) and the windwasps sixteen small ones (0 to 4). Damage is drawn at true scale, so their stings are slivers; that is the story, not a rendering fault.
+- **Added: the tide**, a step area under the same columns (enemies with it below the line, the party above, even on it) from the five "the tide turned..." captions. Those captions (moves 2, 5, 10, 14, 15) are **cut from the log**, which now has no sub-lines. Assumption: the tide is even before move 2, the first change.
+- **Move numbers** in the log are colored by side (party blue, windwasp rose), so a column of the chart finds its line. The line wording, the `+`/`−` disclosure and the one open calculation (move 22, with the neutral-mobility wording) are unchanged.
+- Cards, gear icons, foe cards and facts are as accepted.
 
-## What is shown, and what is a link (principle 3: a list shows its first rows and then "and N more")
+## Colors
 
-The run's log has 113 moves over 32 rounds. The mock shows the first three rounds (the opening and eleven moves) and the last two rounds (five moves and the
-fall), and one row between them, "97 more moves": the hornets struck 89 times and landed 66; Honoka Matsumoto struck 10 times and landed 10; the first hornet
-broke away and ran; Honoka Matsumoto tried 28 times to get clear and was headed off every time (the run's own sentences and counts, counted from its moves).
-The whole fight is one link. The last move (the one that brought her down) is open with its calculation.
+Party = `--c-player`, windwasps = `--c-creature` (the name colors), tide fills are those two blended into the surface, daggers `--bad`, the accent stays on the last blow.
 
-## How a line is composed
+## Not drawn, and why
 
-*actor* **hit** / **missed** / **grazed** *target's part* with *a move*: **N** damage, *wound*. Then, only when true: "First blood." · "The *part* was crippled /
-severed." · "It dropped its *item*." · "It / They was / were left *harmful statuses*." · "They took wasp venom." (once) · "They went down." · "It broke and fled."
-(not when it also fell) · "*Allies* were *helpful statuses*." · "*X* fell." A move with two blows in one beat is one row with two sentences.
-Damage is bold; the run's "high" figures (5 to 9) are red and "extreme" (17, 18) red on a sunken chip.
+A vitality-over-rounds chart per fighter: the log carries only damage of struck blows (Honoka Yamaguchi's sum to 11 while he ended 30 down), and the rest of the loss, the venom, has no per-move figure. Only final vitality is on the sheet. It needs the report to carry the vitality after each move.
 
-## Cut as duplicate or echo (principle 7)
+## Cost
 
-"Honoka Matsumoto met four storm hornets" (the lede); "The first storm hornet's left wing was useless now", "...would no longer answer", "...had been carrying
-those wounds upright", "knew the sting from the first motion" (the damage and crippled lines say it); "sank down and stayed down" (the fall line). The Taken figure
-(the vitality gauge shows it), the doctrine lines ("fights as a duelist", "cautious", "hunting": engine terms, principle 2) and the effect chips (inside the calculation).
-"Entered with: afraid I, from Afraid" is kept on her card: it is how she went in that day.
+The chart adds about 230 px and the removed tide captions give back about 100: net +126 px. The sheet stays under two screens and the log is whole.
 
-## Cards, form and colors
+## Token proposals
 
-Vitality and nerve are `.meter` (health green to red by how full: Honoka at 0 / 256 is empty and low; hornet 1 at 34 / 188 is red; nerve blue). Gear is icon items colored
-by rarity: weapons and armor have no tooltip because the battle lists them by name and the item may have changed since (a consumable's tooltip is the same for every copy);
-the open tooltip is the steeped draught (uncommon green edge). Creatures take the creature color and their icon; the place (Hornet Cave) is green.
+`.log .n.us` / `.n.them` (a move number in its side's color); the damage-and-tide figure uses only `.figure svg`, `--c-player`, `--c-creature` and a `color-mix` of them with `--surface`.
 
-## Now only a link
+## Owner review (round 3, item 8)
 
-The whole fight, blow by blow · Honoka Matsumoto's expedition · every fighter.
+Accepted as drawn.

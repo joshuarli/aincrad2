@@ -12,6 +12,8 @@ mod crime;
 mod effects;
 mod expedition;
 mod economy;
+mod injuries;
+mod people;
 mod livelihood;
 mod no_dropdowns;
 mod knowledge;
@@ -584,6 +586,16 @@ fn a_work_sheet_gives_the_rule_and_the_figures_the_work_came_by() {
     // The mending is the same story and is told there, not as a work of its own.
     assert!(read.contains("<h2>The rest of it</h2>")&&read.contains("found their nerve again"));
 }
+/// Every figure of the page sets its thousands apart, a price told in a chronicle sentence among them.
+#[test]
+fn a_price_in_a_told_event_sets_its_thousands_apart() {
+    let mut saved=fixture();
+    let id=event(&mut saved,"buy",vec![PlayerId(0)],0);
+    saved.world.chronicle[id.index()].value=1203;
+    let ctx=context(&saved);
+    let said=unlinked(&ctx.told_event(&saved.world.chronicle[id.index()]));
+    assert!(said.contains("paid 1,203 col for"),"{said}");
+}
 #[test]
 fn a_fact_in_a_chronicle_keeps_the_telling_words_and_links_each_named_argument() {
     let mut saved=fixture();
@@ -628,7 +640,9 @@ fn a_work_is_told_in_the_chronicles_own_words_with_what_it_names_as_links() {
                 if matches!(run.content.chronicle_kinds[recorded.kind.index()].name.as_str(),"death"|"fair-trade") {continue;}
                 let plain=escape(&history::sentence(&run.world,recorded,&[])).replace(" ()","");
                 let linked=ctx.told_event(recorded);
-                assert_eq!(unlinked(&linked),plain,"seed {seed} event {}",id.0);
+                // The page sets thousands apart in a figure; the plain history sentence does not.
+                let ungrouped=unlinked(&linked).as_bytes().iter().enumerate().filter(|(at,byte)|!(**byte==b',' &&*at>0&&unlinked(&linked).as_bytes()[*at-1].is_ascii_digit()&&unlinked(&linked).as_bytes().get(*at+1).is_some_and(|next|next.is_ascii_digit()))).map(|(_,byte)|*byte).collect::<Vec<u8>>();
+                assert_eq!(String::from_utf8(ungrouped).unwrap(),plain,"seed {seed} event {}",id.0);
                 assert!(recorded.actors.is_empty()||linked.contains("data-kind=\"player\""),"{linked}");
                 told+=1;
             }
@@ -740,7 +754,7 @@ fn a_persons_sheet_shows_their_map_and_what_they_know_of_the_people_they_know() 
     let ctx=context(&saved);
     let sheet=unlinked(&sheet(&ctx,Ref::Player(PlayerId(1))));
     // Of the people they know, the ones they know best are named once; where they were seen and the map of where they have stood are no part of the sheet.
-    assert!(sheet.contains("<span class=\"detail\">Knows best</span>")&&sheet.contains(&saved.content.names[saved.world.players[0].name.index()]),"the person they know best is named: {sheet}");
+    assert!(sheet.contains("<span class=\"detail\">Knows well</span>")&&sheet.contains(&saved.content.names[saved.world.players[0].name.index()]),"the person they know best is named: {sheet}");
     assert!(!sheet.contains(" ways known")&&!sheet.contains("last seen in"),"what is only a place and a day is not told: {sheet}");
     let _=start;
 }
@@ -891,7 +905,7 @@ fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
     // The fallen player stands first and is not told their place: they are told by the figures they had the day they fell.
     assert!(sheet.contains("<dt>Level at death</dt>")&&!sheet.contains("<dt>Server rank</dt>"),"{sheet}");
     let living=unlinked(sheet_in(&html,"p1"));
-    assert!(html.contains("data-sheet=\"p1\" data-eyebrow=\"Player · #2 of 6\"")&&living.contains("<dt>Level</dt>"),"a living person's place is the label over their name");
+    assert!(html.contains("data-sheet=\"p1\" data-eyebrow=\"Player · #2 of 6 in fighting\"")&&living.contains("<dt>Level</dt>"),"a living person's place is the label over their name");
     // A fallen player keeps their place; the row says so by its mark and the tick that ends its line, not in a word.
     assert!(unlinked(&html).contains("<small class=\"directory-score\">Level 2 · ")&&html.contains("data-gone=\"true\""));
 }
@@ -963,7 +977,7 @@ fn podium_players_carry_rank_styling_in_mentions_and_sheets() {
     event(&mut saved,"death",vec![PlayerId(5)],100);event(&mut saved,"death",vec![PlayerId(0)],101);
     let html=render(&saved);
     assert!(html.contains("data-ref=\"p5\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
-    assert!(html.contains("data-sheet=\"p5\" data-eyebrow=\"Player · #1 of 6\" data-title=")&&html.contains(" data-rank=\"1\" data-medal=\"gold\">"));
+    assert!(html.contains("data-sheet=\"p5\" data-eyebrow=\"Player · #1 of 6 in fighting\" data-title=")&&html.contains(" data-rank=\"1\" data-medal=\"gold\">"));
     let fourth=html.split("data-sheet=\"p2\"").nth(1).unwrap().split('>').next().unwrap();
     assert!(fourth.contains("data-rank=\"4\"")&&!fourth.contains("data-medal"),"ranks four to ten are marked but have no medal: {fourth}");
 }
@@ -1393,6 +1407,20 @@ fn every_term(saved:&SavedRun)->Vec<Term> {
     terms.extend(person_stats(content).into_iter().map(Term::PersonStat));
     terms.extend(Word::ALL.map(Term::Word));
     terms
+}
+#[test]
+fn a_fallen_fighters_vitality_bar_is_empty_whatever_vitality_they_kept() {
+    // A creature can die of a destroyed part with most of its vitality left.
+    assert_eq!(super::fight::vitality_share(a2_battle::LifeState::Dead,91,158),0);
+    assert_eq!(super::fight::vitality_share(a2_battle::LifeState::Active,79,158),500);
+    assert_eq!(super::fight::vitality_share(a2_battle::LifeState::Downed,-3,158),0);
+}
+#[test]
+fn damage_dealt_is_explained_as_counting_what_blows_left_working() {
+    // A fighter's figure includes venom and bleeding ticks, which the log does not tell as blows; the word has to say so.
+    let saved=fixture();let ctx=context(&saved);ctx.mention(Term::Word(Word::DamageDealt));
+    let text=entry_text(&ctx.library(),&Ref::Term(Term::Word(Word::DamageDealt)).key());
+    assert!(text.contains("venom")&&text.contains("bleeding"),"{text}");
 }
 #[test]
 fn the_codex_explains_everything_the_packs_define_and_every_word_of_its_own() {
@@ -1861,7 +1889,7 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     // The outside story is the sheet's opening line, so it is not a row as well.
     // The sheet opens on who they were, as a sentence, and the opening line says it once: the character has no row for it.
     let capital=format!("{}{}",outside[..1].to_uppercase(),&outside[1..]);
-    assert!(unlinked(sheet).contains(&format!("<p class=\"lede\">{capital}, {} and hardy, afraid of insects.",bold.low[3].to_lowercase())),"the sheet tells the outside story once");
+    assert!(unlinked(sheet).contains(&format!("<p class=\"lede\">{capital}. They were {} and hardy, afraid of insects.",bold.low[3].to_lowercase())),"the sheet tells the outside story once");
     assert_eq!(unlinked(who),format!("<div class=\"kv\"><span class=\"k\">Temperament</span><span>{}</span></div><div class=\"kv\"><span class=\"k\">Gifts</span><span>Hardy II · Sword Aptitude III</span></div><div class=\"kv\"><span class=\"k\">Knacks</span><span>Parry I</span></div><div class=\"kv\"><span class=\"k\">Fears</span><span>Afraid of insects I</span></div><div class=\"kv\"><span class=\"k\">Comfort food</span><span>{}</span></div>",
         bold.low[3],content.comfort_foods[background.comfort_foods[0].index()]),"an axis in its middle band is not listed");
     let key=|term:Term|Ref::Term(term).key();
@@ -2217,10 +2245,10 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     assert!(html.contains("<noscript><style>#page { display: none; }</style><p>This report needs JavaScript to expand its shared content.</p></noscript>"),"the shared report requires its inline expander");
     assert!(html.contains("</noscript><div id=\"page\" data-anchor-kinds=")&&html.contains("\"><aside class=\"world-sidebar\">")&&html.matches("<aside class=\"world-sidebar\"").count()==1&&html.matches("<div class=\"reading\">").count()==1,"one guide and one reading column hold every tab");
     let (lower_guide,lower_story)=tab_panels(&html,"floor-1");let (upper_guide,upper_story)=tab_panels(&html,"floor-2");
-    // The standings are each moment's own.
+    // The standings are each moment's own; a person's tier is the one the run ends with, on every tab, while the rank is the tab's.
     assert_eq!(leaderboard(&html,"floor-1"),[5,4,3,2,1,0],"when the first floor fell the sixth player led");
     assert_eq!(leaderboard(&html,"floor-2"),[0,5,4,3,2,1],"by the second the first player had passed them all");
-    assert!(entry_in(&html,"floor-1","directory-floor").contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"0\"")&&entry_in(&html,"floor-2","directory-floor").contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
+    assert!(entry_in(&html,"floor-1","directory-floor").contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"4\"")&&entry_in(&html,"floor-2","directory-floor").contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
     // A person's sheet is one entry whichever tab opens it, told so far: the one who died on the second floor is dead in it.
     let (then,later)=(entry_in(&html,"floor-1","p3"),entry_in(&html,"floor-2","p3"));
     assert_eq!(then,later);

@@ -36,7 +36,7 @@ The page is light and serif, and nothing else: there is no dark scheme and no sa
    fight move's calculation.
 6. **Color carries meaning, and only meaning.** Text and rules are ink. Color appears where it
    says something the reader would otherwise have to read: the rarity of an item, the tier of
-   a person, the kind of a place or boss, the state of a gauge, the outcome of an act. Names
+   a person (their experience against the run's leader, in fifths, measured once as of the end of the run and the same on every surface of every tab; the dead keep the tier of the experience they died with), the kind of a place or boss, the state of a gauge, the outcome of an act. Names
    and their tooltips take those colors; gauges are RPG colors (health green to yellow to red
    as it falls, stamina amber, nerve blue, stress violet, karma green, experience violet). One
    rust accent marks the single most important moment on a surface.

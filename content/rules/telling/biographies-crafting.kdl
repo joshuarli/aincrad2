@@ -46,8 +46,8 @@ template "biography-maker" {
     text "Worked as a {career}: {clauses}."
 }
 template "biography-maker-made" {
-    text "one thing made, {grade}"
-    many "{count} things made, the best of them {grade}"
+    text "one piece made, {grade}"
+    many "{count} pieces made, the best of them {grade}"
 }
 template "biography-maker-carried" {
     text "the work carried by {others}"

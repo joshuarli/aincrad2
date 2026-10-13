@@ -1,0 +1,38 @@
+/* Work, union and company sheets: the route as ground-colored stops, a band's story as lanes of marks, steadying as pips. */
+.money { color: var(--col); font-weight: 600; }
+.route { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0; margin-top: var(--s3); }
+.stop { display: flex; flex-direction: column; gap: var(--s2); padding-right: var(--s2); }
+.stop i { display: block; height: 12px; border-left: 1px solid var(--surface); }
+.stop i.haven { background: color-mix(in srgb, var(--c-place) 30%, var(--surface)); }
+.stop i.field { background: color-mix(in srgb, var(--c-place) 60%, var(--surface)); }
+.stop i.lab { background: color-mix(in srgb, var(--muted) 60%, var(--surface)); }
+.stop i.boss { background: var(--c-boss); }
+.rank { position: relative; height: 56px; margin-top: var(--s3); }
+.rank .trk { position: absolute; left: 0; right: 0; top: var(--s2); height: 8px; border-radius: 999px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--rule); }
+.rank .trk i { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--muted); }
+.rank .trk i.top { background: var(--accent); }
+.rank .med-l, .rank .top-l { position: absolute; top: var(--s4); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.rank .med-l { transform: translateX(-50%); }
+.rank .top-l { right: 0; color: var(--accent); font-weight: 600; }
+.unionlanes { margin-top: var(--s3); }
+.ln { display: grid; grid-template-columns: 160px 1fr; align-items: center; height: 56px; border-bottom: 1px solid var(--rule); }
+.ln .trk { position: relative; height: 100%; border-left: 1px solid var(--rule); }
+.ln .trk::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--rule); }
+.m { position: absolute; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; }
+.m b { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); font: 400 var(--t-small) / 1 var(--serif); font-weight: 400; color: var(--muted); white-space: nowrap; }
+.m.join { background: var(--ink); }
+.m.leave { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--ink); }
+.m.dues { background: var(--col); }
+.m.dues b { top: -16px; color: var(--col); }
+.m.last { background: var(--ink); width: 14px; height: 14px; margin: -7px 0 0 -7px; }
+.uaxis { position: relative; height: 16px; margin-left: 160px; margin-top: var(--s1); font: 400 var(--t-small) / 16px var(--serif); color: var(--muted); }
+.uaxis span { position: absolute; transform: translateX(-50%); }
+.uaxis span:first-child { transform: none; }
+.key { font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); margin: var(--s3) 0 0; }
+.key .k { display: inline-block; width: 8px; height: 8px; border-radius: 50%; vertical-align: baseline; }
+.key .k.join { background: var(--ink); } .key .k.leave { box-shadow: inset 0 0 0 1.5px var(--ink); } .key .k.dues { background: var(--col); }
+.onward { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); font: 400 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
+.steady { margin-top: var(--s4); display: grid; gap: var(--s2); }
+.steady > div { display: flex; justify-content: space-between; padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+.pips { display: inline-flex; gap: var(--s1); align-items: center; }
+.pips i { width: 8px; height: 8px; border-radius: 50%; background: var(--ink); }

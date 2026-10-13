@@ -1185,7 +1185,7 @@ impl<'a> Ctx<'a> {
             Word::Phase=>Prose::new("A stretch of a boss fight, begun when the boss's health falls below a set share. It can change how the boss fights, call its guard or enrage it."),
             Word::AdvisedPower=>Prose::new("The combined strength lore advises against a boss. A belief, not a rule."),
             Word::LastBlow=>Prose::new("The blow credited with killing its target. A ").then(self.the(Word::FloorBoss)).say(" reward uses the boss's own killing blow, even if guards fall later."),
-            Word::DamageDealt=>self.rule(Rule::Gauge(pack.core.vitality)).say(" a combatant's blows took from others. Overkill is not counted."),
+            Word::DamageDealt=>self.rule(Rule::Gauge(pack.core.vitality)).say(" a combatant took from others, by their blows and by the venom and bleeding those blows left on them, which the log tells as no blow of their own. Overkill is not counted."),
             Word::DamageTaken=>self.rule(Rule::Gauge(pack.core.vitality)).say(" blows took from a combatant."),
             Word::Outcome=>Prose::new("How a combatant left the fight: alive, down, dead, fled or yielded. Someone down lives only if tended."),
             Word::Kills=>Prose::new("Enemies felled by this combatant's blow."),
@@ -1767,7 +1767,7 @@ impl Ctx<'_> {
         }).collect();
         // The rest of them are kept with the weapon type, whose sheet also lists every weapon of it.
         let fight_techniques=kind.map_or_else(||Ref::Index(super::sheets::IndexPart::Fight),|kind|Ref::Term(Term::WeaponType(kind))).key();
-        sheet=sheet.section("techniques","Techniques, by the proficiency they need",None,super::skeleton::rows(self.assets,techniques,|left|More {said:format!("and {left} more techniques"),key:fight_techniques,kind:"gear"}));
+        sheet=sheet.section("techniques","Techniques, by the proficiency they need",None,super::skeleton::rows(self.assets,techniques,|left|More {said:format!("and {left} more {}",if left==1 {"technique"} else {"techniques"}),key:fight_techniques,kind:"gear"}));
         // Weapons by attack, from the cheapest to the strongest: the two ends and the boss prizes, then the cheapest that remain.
         let prizes:Vec<usize>=weapons.iter().enumerate().filter(|(_,item)|content.bosses.iter().any(|boss|boss.reward==item.id&&self.reached_boss(boss.id))).map(|(at,_)|at).collect();
         let mut chosen:Vec<usize>=Vec::new();
