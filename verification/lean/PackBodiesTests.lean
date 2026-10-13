@@ -180,6 +180,12 @@ private def stagedRemaining (limits : Decode.Limits) (initial : Decode.St) : Exc
   let world ← PackBodies.readWorld worldPack limits initial
   PackBodies.readRemaining bytesOf limits world
 
+private def stageMatchesReader (world : PackBodies.WorldStage) : Bool :=
+  match WorldPackReader.read world.sourceBytes packLimits {} with
+  | .ok decoded =>
+    decoded.content == world.view.content && decide (decoded.budget = world.view.budget)
+  | .error _ => false
+
 private def canonicalValuesMatch (left right : Json.JV) : Bool :=
   match Json.canonical left, Json.canonical right with
   | some leftBytes, some rightBytes => leftBytes == rightBytes
@@ -270,7 +276,7 @@ private def invalidPriorMapsToRole (role : Role) : Bool :=
 #guard succeeds (Telling.read tellingPack packLimits {})
 
 #guard match PackBodies.readWorld worldPack packLimits {} with
-  | .ok world => world.sourceBytes == worldPack &&
+  | .ok world => world.sourceBytes == worldPack && stageMatchesReader world &&
       world.view.budget.total == 828 && world.view.budget.strings == 4
   | .error _ => false
 
