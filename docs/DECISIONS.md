@@ -1120,3 +1120,18 @@ killing its leader no longer records `retreated` for the dead: the retreat names
 when none remain, so a death is told once, as a death. This changes event order and world hashes of every run with
 such a fight, and reverses the reading that a released blow survives its source. *Reversed by* an owner decision
 that simultaneous lethal blows trade.
+
+### D129 — Review subjects bind complete claims without granting approval
+Lean verification campaign, 2026-10-13. `contracts subjects` exports the exact
+current statement, profile-tree, formal-registry and reviewed-claim identity through
+the same computation as certificate validation. Export requires trusted, frozen
+inputs and refuses the complete report on invalid bindings; it does not execute
+proofs, authenticate reviewers, refresh stored hashes, or approve claims. Fresh
+independent reviews approve sixteen complete model claims and reject the remaining
+thirty-nine formal-pass candidates; accepted Lean declarations alone do not approve
+a larger public sentence. The independently reviewed `bridgeBossFault_none` is
+registered to resolve the missing binding without approving REL-02. The release
+model also carries a decoder-success witness in its staged World value and continues
+the exact pooled budget through the other five packs; this changes only verification
+types, not production formats or execution. *Reversed by* a separately reviewed
+evidence contract or a changed complete claim, never by silently narrowing premises.

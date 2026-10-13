@@ -269,7 +269,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": "RV-release",
+   "reviewer": "formal-release-current",
    "statement": "The abstract decoder charges actual elements, strings and nesting before construction and shares one budget across the six packs.",
    "status": {
     "conformance": "pass",
@@ -431,7 +431,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": "RV-release",
+   "reviewer": "formal-release-current",
    "statement": "The restricted canonical JSON encoder has a unique representation for accepted values.",
    "status": {
     "conformance": "pass",
@@ -494,7 +494,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": "RV-release",
+   "reviewer": "formal-release-current",
    "statement": "The loader enforces the exact role and file roster and the length and digest bindings of every payload.",
    "status": {
     "conformance": "pass",

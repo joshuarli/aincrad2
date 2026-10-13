@@ -91,7 +91,7 @@
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": "independent-review-lane",
+   "reviewer": "formal-foundation-arithmetic-current-2026-10-13",
    "statement": "Checked integer helpers over their declared i64 or u64 domain return the exact floor quotient or fail with the exact class, and the order of checks is part of the contract: divisor first, then the narrow product (mul_div only), then the quotient. mul_div never has a quotient failure, mul_div_wide never a product failure, try_mul_div_wide turns only a quotient outside i64 into an error and still panics on a divisor that is not positive, and mul_div_wide_u64 accepts every non-zero u64 divisor. An i64 product always fits i128.",
    "status": {
     "bounded-exhaustive": "pass",
@@ -171,7 +171,7 @@
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": "independent-review-lane",
+   "reviewer": "formal-foundation-arithmetic-current-2026-10-13",
    "statement": "Positive-divisor helpers floor toward negative infinity, including for a negative dividend; the narrow and the wide product are different contracts; mul_pm and lerp over their Permille argument never fail and stay between 0 and x, respectively between a and b, so their i32 narrowing cannot fail.",
    "status": {
     "bounded-exhaustive": "pass",
@@ -254,7 +254,7 @@
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": "independent-review-lane",
+   "reviewer": "formal-foundation-arithmetic-current-2026-10-13",
    "statement": "Non-negative ceiling division is exact (the least q with a <= q*b), never forms a + b - 1 and so cannot overflow, a positive amount of work has a positive duration, and the battle duration rule ceil(ticks*1000/rate) narrows to u32 with a named failure at overflow.",
    "status": {
     "bounded-exhaustive": "pass",
@@ -347,7 +347,7 @@
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": "independent-review-lane",
+   "reviewer": "formal-foundation-arithmetic-current-2026-10-13",
    "statement": "Permille and Signed constructors clamp, their decoders reject out-of-range wire values, negatives included (the u16 and i16 reads refuse them before the range test), and never clamp, a value the decoder accepts is a fixed point of the constructor, and Score addition saturates at the i32 bounds. Score carries no range other than i32.",
    "status": {
     "bounded-exhaustive": "pass",
@@ -439,7 +439,7 @@
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": "independent-review-lane",
+   "reviewer": "formal-foundation-arithmetic-current-2026-10-13",
    "statement": "A Curve is accepted only with 2 to 8 points, strictly ascending x, and every interior product rise*(span-1) fitting i64; an accepted curve evaluates without any mul_div failure or i32 narrowing failure, clamps at both endpoints, and stays between the extreme ordinates.",
    "status": {
     "bounded-exhaustive": "pass",
@@ -650,7 +650,7 @@
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": "independent-review-lane",
+   "reviewer": "formal-foundation-state-current",
    "statement": "Runtime identities and generations are issued from monotonic counters, in two shapes. Shape A reads then bumps (episodes, injuries, battle event, sequence and status counters): the counter value is the identity, so the maximum is never issued and the last usable identity is max-1. Shape B bumps then uses the new value (World::schedule's u64 sequence, wake_gen): the bumped value is the identity, so the maximum is issued and the bump past it fails. In both shapes consecutive allocations are consecutive and strictly increasing, and exhaustion is an integrity failure that never wraps to a smaller or live value; length-shaped allocation (items) issues every representable identity. A part index cast to u8 is the identity on every validated body (1..=64 parts). That a handler drops an event whose generation differs from the owner's is not claimed here: it is the world and time domains' obligation (TIM-04).",
    "status": {
     "bounded-exhaustive": "not-run",
@@ -1010,7 +1010,7 @@
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": "independent-review-lane",
+   "reviewer": "formal-foundation-state-current",
    "statement": "Random requests are keyed streams opened fresh per call: a request's reply is a function of the transition's seed and its own (purpose, a, b) only, so adding, removing or reordering other requests changes nothing, and two requests whose derived keys are equal replay the same draws from position zero rather than advancing each other (only one generator value passed between two sites advances). Whether a recorder is attached is not claimed by a theorem: the recorder never calls next_u32, which is an assumption checked by running a trace with and without it.",
    "status": {
     "bounded-exhaustive": "not-run",
