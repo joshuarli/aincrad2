@@ -156,6 +156,26 @@ fn an_unsupported_side_never_agrees_with_a_refusal() {
 }
 
 #[test]
+fn unsupported_initialization_cannot_pass_a_zero_step_case() {
+    let mut unsupported_case = case("unsupported-init", 10, &[]);
+    let Json::Obj(params) = &mut unsupported_case.params else { unreachable!() };
+    let (_, schema) = params.iter_mut().find(|(key, _)| key == "schema").unwrap();
+    *schema = Json::Str("synthetic-counter.params/2".to_string());
+
+    let unsupported = run(&clean(), &unsupported_case, Mode::Trace);
+    assert_eq!(unsupported.status, Status::Unsupported);
+    crate::trace::validate_initialization_prefix(&unsupported).unwrap();
+
+    let mut forged_pass = unsupported;
+    forged_pass.status = Status::Pass;
+    assert!(crate::trace::validate_initialization_prefix(&forged_pass).is_err());
+
+    let matched_refusal = run(&clean(), &case("refused-init", 0, &[]), Mode::Trace);
+    assert_eq!(matched_refusal.status, Status::Pass);
+    crate::trace::validate_initialization_prefix(&matched_refusal).unwrap();
+}
+
+#[test]
 fn a_production_panic_is_an_integrity_failure_not_a_refusal() {
     let c = case("panic", 10, &[step("{\"reset\":{}}")]);
     let r = run(&faulty(Fault::PanicOnReset), &c, Mode::Trace);
