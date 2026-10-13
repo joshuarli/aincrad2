@@ -1,5 +1,6 @@
 import Aincrad.Content.Pack
 import Aincrad.Content.Body
+import Aincrad.Content.Battle
 
 /-!
 Release acceptance as the loader orders it, over a snapshot of the directory.
@@ -390,8 +391,8 @@ def readPayloads (s : Snapshot) : List Entry → Except Err (List (Role × ByteA
     let more ← readPayloads s rest
     pure ((en.role, b) :: more)
 
-/-- The first refusal among the six packs, in decode order: a header fault, or for the
-world pack a fault of the part of the body the reader decodes. -/
+/-- The first refusal among the six packs, in decode order: a header fault, a fault of the
+part of the world body the reader decodes, or a framing fault of the battle body. -/
 def headerFault (bytesOf : Role → ByteArray) : Option Err :=
   Role.packs.findSome? fun r =>
     match Pack.headerError r (bytesOf r) with
@@ -402,11 +403,43 @@ def headerFault (bytesOf : Role → ByteArray) : Option Err :=
         | .fault => some (.packDecode r)
         | .opaque => none
         | .graph g => (Body.graphFault g).map fun _ => .invalidRuntimeContent r
+      else if r == .battle then
+        match Battle.read (bytesOf r) (Pack.headerLen r) with
+        | none => some (.packDecode r)
+        | some _ => none
       else none
+
+/-- After every pack is decoded: the battle pack's own validity, then the links between
+the world and battle packs (calibration stamps, then mirrors). -/
+def crossFault (bytesOf : Role → ByteArray) : Option Err :=
+  match Battle.read (bytesOf .battle) (Pack.headerLen .battle) with
+  | none => none
+  | some v =>
+    if (Battle.planFault v).isSome then some (.invalidRuntimeContent .battle)
+    else
+      match Body.readGraphAt (bytesOf .world) (Pack.headerLen .world) with
+      | none => none
+      | some (_, stamp, _) =>
+        if (Battle.stampFault stamp v.stamp).isSome then some .packLinkOther
+        else
+          match Battle.worldMonsters (bytesOf .world) (Pack.headerLen .world) with
+          | none => none
+          | some names => if (Battle.mirrorFault names v.species).isSome then some .packLinkOther else none
 
 /-- What the body reading adds to the world pack's frame: the graph's size and a digest of
 its edge endpoints (two little-endian 16-bit numbers per edge). -/
 def worldGraphExtra (d : ByteArray) : List (String × JV) :=
+  let monsters : List (String × JV) :=
+    match Battle.worldMonsters d (Pack.headerLen .world) with
+    | some names =>
+      [("monster_count", .int names.length),
+       ("monster_names_blake3", .str (hex (String.toUTF8 ("\n".intercalate names))))]
+    | none => []
+  let stamp : List (String × JV) :=
+    match Body.readGraphAt d (Pack.headerLen .world) with
+    | some (_, st, _) => [("stamp", match st with | some x => .str x | none => .null)]
+    | none => []
+  monsters ++ stamp ++
   match Body.read d (Pack.headerLen .world) with
   | .graph g =>
     let bytes := g.edges.foldl (fun (acc : ByteArray) e =>
@@ -416,11 +449,26 @@ def worldGraphExtra (d : ByteArray) : List (String × JV) :=
      ("location_count", .int g.locations.length)]
   | _ => []
 
+/-- What the body reading adds to the battle pack's frame. -/
+def battleExtra (d : ByteArray) : List (String × JV) :=
+  match Battle.read d (Pack.headerLen .battle) with
+  | some v =>
+    [("body_count", .int v.bodies.length),
+     ("capacity_count", .int v.capacityCount),
+     ("mirrored_species_count", .int (v.species.filter fun s => s.mirrors.isSome).length),
+     ("part_count", .int (v.bodies.foldl (fun n b => n + b.parts.length) 0)),
+     ("species_count", .int v.species.length),
+     ("stamp", match v.stamp with | some x => .str x | none => .null),
+     ("tag_count", .int v.tagCount)]
+  | none => []
+
 /-- The frames of the six packs, from the bytes. -/
 def framesOf (bytesOf : Role → ByteArray) : List Pack.Frame :=
   Role.packs.map fun r =>
     let f := Pack.frame r (bytesOf r)
-    if r == .world then { f with extra := f.extra ++ worldGraphExtra (bytesOf r) } else f
+    if r == .world then { f with extra := f.extra ++ worldGraphExtra (bytesOf r) }
+    else if r == .battle then { f with extra := f.extra ++ battleExtra (bytesOf r) }
+    else f
 
 /-- The first link the headers state that does not hold, under the assumption that a
 retained pack is its canonical encoding (so a fingerprint is the digest of the bytes). -/
@@ -467,6 +515,9 @@ def afterPayloads (m : Manifest) (manifestBytes : ByteArray) (payloads : List (R
     | some e => .error e
     | none =>
       let frames := framesOf bytesOf
+      match crossFault bytesOf with
+      | some e => .error e
+      | none =>
       match linkFault bytesOf frames with
       | some e => .error e
       | none =>
@@ -771,6 +822,8 @@ theorem afterPayloads_ok (m : Manifest) (mb : ByteArray) (ps : List (Role × Byt
       | error e => simp [hi, hc, hr] at h
       | ok rec =>
         simp only [hi, hc, hr] at h
+        split at h
+        · simp at h
         split at h
         · simp at h
         split at h

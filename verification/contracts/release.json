@@ -72,19 +72,36 @@
   {
    "area": "release",
    "assumptions": [],
-   "cases": [],
-   "depends": [],
+   "cases": [
+    "recipes battle-part-parent-out-of-range, battle-parts-attached-in-a-cycle, battle-part-integrity-not-positive: production and reader both answer invalid-runtime-content-battle",
+    "control-shipped: the reader decodes 23 body plans (all parts, tags, capacities) and 184 species of the shipped battle pack and finds no fault; counts agree with production's export"
+   ],
+   "depends": [
+    "Aincrad.Content.Battle.View",
+    "Aincrad.Content.Battle.Plan",
+    "Aincrad.Content.Battle.Part",
+    "Aincrad.Content.Battle.planFault",
+    "Aincrad.Content.Battle.planOk",
+    "Aincrad.Content.Battle.climbs",
+    "Aincrad.Content.Battle.capTotals",
+    "Aincrad.Content.Battle.read"
+   ],
    "evidence": [
     "model-proof",
     "instance-proof",
     "checker-run"
    ],
-   "formal": [],
+   "formal": [
+    "Aincrad.Content.Battle.planFault_none",
+    "Aincrad.Content.Battle.plan_witness"
+   ],
    "gaps": [
-    "next tranche"
+    "coverage is the anatomy of the battle pack: body plans, parts, tag and capacity references, parent graph, capacity totals, species body references; the whole battle pack is framed to its last byte by the generated layout (shipped pack: end of field 33 at byte 187146), but abilities, effects, wounds, equipment, statuses and the bridge block are skipped, not decoded: source/target/effect/material/survival contract compatibility for abilities is NOT stated",
+    "survival groups are decoded (part.survival) and range-checked only"
    ],
    "history": [
-    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases"
+    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
+    "R1c: battle bodies decoded and validated"
    ],
    "id": "REL-02",
    "negatives": [],
@@ -96,34 +113,48 @@
    "status": {
     "checker-run": "not-run",
     "instance-proof": "not-run",
-    "model-proof": "not-run"
+    "model-proof": "inconclusive"
    },
    "symbols": [
     "a2_content::Content::validate_runtime (crates/content/src/lib.rs)",
     "a2_battle::BattlePack::validate_runtime (crates/battle/src/pack.rs)"
    ],
-   "witnesses": []
+   "witnesses": [
+    "Aincrad.Content.Battle.plan_witness"
+   ]
   },
   {
    "area": "release",
    "assumptions": [],
    "cases": [
-    "corpus pack-fingerprint-story, pack-fingerprint-codex, pack-fingerprint-telling, pack-battle-changed-narration-stale, calibration-world-fingerprint: header-level fingerprint links, answered identically by production and the reader"
+    "corpus pack-fingerprint-story, pack-fingerprint-codex, pack-fingerprint-telling, pack-battle-changed-narration-stale, calibration-world-fingerprint: header-level fingerprint links, answered identically by production and the reader",
+    "recipes battle-monster-without-counterpart (mirrors-monster link removed), control-stamp-differs (stamp mismatch): production and reader answer pack-link-mismatch-other"
    ],
-   "depends": [],
+   "depends": [
+    "Aincrad.Content.Battle.mirrorFault",
+    "Aincrad.Content.Battle.stampFault",
+    "Aincrad.Content.Battle.worldMonsters",
+    "Aincrad.Content.Release.crossFault"
+   ],
    "evidence": [
     "model-proof",
     "instance-proof",
     "checker-run",
     "conformance"
    ],
-   "formal": [],
+   "formal": [
+    "Aincrad.Content.Battle.mirrorFault_none",
+    "Aincrad.Content.Battle.mirror_witness",
+    "Aincrad.Content.Battle.stampFault_none"
+   ],
    "gaps": [
-    "mirrors, bridge coverage and the calibration-stamp equality need the pack bodies (next tranche)",
-    "the reader's header links hold under the canonical-bytes assumption: a padded varint in a pack makes the retained digest differ from the fingerprint production binds (R-F3, debt-padded-varint-world)"
+    "the reader's header links hold under the canonical-bytes assumption: a padded varint in a pack makes the retained digest differ from the fingerprint production binds (R-F3, debt-padded-varint-world)",
+    "mirrors are stated for monsters (world monster names against species `mirrors`); `mirrors-item` links (items, weapons, armor, consumables), bridge boss mappings and the calibration stamp inside narration/story/codex/telling are not stated",
+    "both stamps absent compare equal (observed, R-F2)"
    ],
    "history": [
-    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases"
+    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
+    "R1c: monster mirrors and the calibration stamp compared across world and battle packs"
    ],
    "id": "REL-03",
    "negatives": [],
@@ -136,13 +167,15 @@
     "checker-run": "not-run",
     "conformance": "inconclusive",
     "instance-proof": "not-run",
-    "model-proof": "not-run"
+    "model-proof": "inconclusive"
    },
    "symbols": [
     "a2_release::check_world_battle_links (crates/release/src/links.rs:376)",
     "a2_release::LoadedPacks::new (crates/release/src/loader.rs:20)"
    ],
-   "witnesses": []
+   "witnesses": [
+    "Aincrad.Content.Battle.mirror_witness"
+   ]
   },
   {
    "area": "release",

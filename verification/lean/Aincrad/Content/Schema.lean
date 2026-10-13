@@ -99,6 +99,7 @@ inductive Err where
   | packDecode (role : Role)
   | packLinkMismatch (role : Role)
   | invalidRuntimeContent (role : Role)
+  | packLinkOther
   | engineMismatch
   | io
   deriving DecidableEq, Repr
@@ -122,6 +123,7 @@ def Err.token : Err → String
   | .packDecode r => "pack-decode-" ++ r.token
   | .packLinkMismatch r => "pack-link-mismatch-" ++ r.token
   | .invalidRuntimeContent r => "invalid-runtime-content-" ++ r.token
+  | .packLinkOther => "pack-link-mismatch-other"
   | .engineMismatch => "engine-mismatch"
   | .io => "io"
 

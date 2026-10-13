@@ -286,6 +286,7 @@ fn apply(dir: &Path, op: &Value) -> Result<(), String> {
         }
         "retune-profile" => retune_profile(dir),
         "calibration-stamp" => calibration_stamp(dir, str_of(op, "scope")?),
+        "edit-battle" => edit_battle(dir, str_of(op, "edit")?, uint_of(op, "index")?, uint_of(op, "value")?),
         "edit-world" => edit_world(dir, str_of(op, "edit")?, uint_of(op, "index")?, uint_of(op, "value")?),
         "rebind" => {
             let what: Vec<String> = op
@@ -363,6 +364,42 @@ fn edit_world(dir: &Path, edit: &str, index: usize, value: usize) -> Result<(), 
         other => return Err(format!("unknown world edit {other}")),
     }
     relink(dir, world.to_bytes(), None)
+}
+
+/// Changes one decoded field of the battle pack and re-binds the packs and report that
+/// name it by fingerprint. `edit`: `drop-mirror` (species `index` stops naming its monster),
+/// `parent` (part 0 of body `index` takes parent `value`), `integrity` (part 0 of body
+/// `index` takes integrity `value`), `cycle` (parts 0 and 1 of body `index` name each other).
+fn edit_battle(dir: &Path, edit: &str, index: usize, value: usize) -> Result<(), String> {
+    let mut battle = a2_battle::BattlePack::from_bytes(&std::fs::read(dir.join("battle.pack")).map_err(|e| e.to_string())?)
+        .map_err(|e| e.to_string())?;
+    let part = |b: &mut a2_battle::BattlePack, body: usize, part: usize| -> Result<(), String> {
+        b.bodies.get(body).and_then(|p| p.parts.get(part)).map(|_| ()).ok_or_else(|| "no such part".to_string())
+    };
+    match edit {
+        "drop-mirror" => {
+            let named: Vec<usize> =
+                battle.species.iter().enumerate().filter(|(_, s)| s.mirrors.is_some()).map(|(i, _)| i).collect();
+            let at = *named.get(index).ok_or("no such mirrored species")?;
+            battle.species[at].mirrors = None;
+        }
+        "parent" => {
+            part(&mut battle, index, 0)?;
+            battle.bodies[index].parts[0].parent = Some(a2_battle::PartId(u8::try_from(value).map_err(|e| e.to_string())?));
+        }
+        "integrity" => {
+            part(&mut battle, index, 0)?;
+            battle.bodies[index].parts[0].integrity = i32::try_from(value).map_err(|e| e.to_string())? - 1;
+        }
+        "cycle" => {
+            part(&mut battle, index, 1)?;
+            battle.bodies[index].parts[0].parent = Some(a2_battle::PartId(1));
+            battle.bodies[index].parts[1].parent = Some(a2_battle::PartId(0));
+        }
+        other => return Err(format!("unknown battle edit {other}")),
+    }
+    let world = std::fs::read(dir.join("content.pack")).map_err(|e| e.to_string())?;
+    relink(dir, world, Some(battle.to_bytes()))
 }
 
 /// Writes a new world pack (and optionally battle pack) and re-binds the packs and the
