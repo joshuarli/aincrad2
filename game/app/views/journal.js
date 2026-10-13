@@ -1,5 +1,6 @@
-/* views/journal.js: the long view of the life, in the pack's own words, newest first, a day at a time (five lines, then a More). The day's log in the
-   right column is the short view of today. It is registered after world.js on purpose: this is the Journal the rail opens. */
+/* views/journal.js: the long view of the life, in the pack's own words, newest first, a day at a time. (The diary on the left leaf of every screen is the short view of
+   today.) The left leaf is the map of the places reached and what has been brought down; the right leaf is the whole of the journal as a list that shows what fits
+   and one 'All entries' button. It is registered after world.js on purpose: this is the Journal the ribbon opens. */
 (function () {
     'use strict';
     const G = window.G, ui = G.ui, { html } = ui, fmt = G.fmt;
@@ -13,15 +14,18 @@
         s.journal.forEach((l) => { const m = /brought down (.+?)(?: in a hunt| at |\.|$)/.exec(l.text); const k = m && Object.keys(D().foes).find((key) => D().foes[key].name === m[1]); if (k) tally[k] = (tally[k] || 0) + 1; });
         const won = Object.values(tally).reduce((n, c) => n + c, 0), walked = s.journal.filter((l) => /reached/.test(l.text)).length;
         const today = fmt.day(s.t);
+        const ix = ui.mentionIndex();
+        const sentence = `You have lived ${today + 1 === 1 ? 'one day' : `${today + 1} days`}, brought down ${won === 0 ? 'nothing yet' : `${won} ${won === 1 ? 'creature' : 'creatures'}` } and reached ${walked === 0 ? 'no new place' : `${walked} ${walked === 1 ? 'place' : 'places'}`}.`;
         return {
             title: 'Journal',
-            main: html`${ui.kind('What you have done')}
-                <h1 class="display">Journal</h1>
-                ${ui.facts([['Days lived', String(today + 1)], ['Fights won', String(won)], ['Places reached', String(walked)], ['Entries', String(lines.length)]])}
-                <div class="split wide fill">
-                    <section class="fill">${lines.length === 0 ? html`<p class="unheard">Nothing yet.</p>` : ui.pager(lines, { key: 'journal', noun: 'entries', title: 'The journal', render: (l) => html`<div class="jrow"><span class="when">${fmt.day(l.t) === today ? 'Today' : `Day ${fmt.day(l.t)}`} ${fmt.clock(l.t)}</span><span>${ui.mentions(say(l.text))}</span></div>` })}</section>
-                    <section>${Object.keys(tally).length ? html`<h2 class="sh">Brought down</h2>${ui.table(null, Object.entries(tally).map(([k, n]) => [ui.foe(k), `×${n}`]), { align: 'lr' })}` : ''}${ui.minimap(s)}</section>
-                </div>`,
+            kind: 'What you have done',
+            heading: 'Journal',
+            plate: ui.plate({ place: s.loc, art: ui.placeGraph(s, { height: 200 }), legend: false, cls: 'mapplate', ph: 220, phc: 150, key: 'journal' }),
+            left: html`${Object.keys(tally).length ? ui.sect('Brought down', html`<div class="prs">${Object.entries(tally).map(([k, n]) => html`<div class="pr" data-key="down-${k}">${ui.foe(k)}<span class="muted">×${n}</span></div>`)}</div>`, { key: 'tally' }) : ''}
+                <dl class="facts3 sfacts" data-key="facts"><div><dt>Days lived</dt><dd>${today + 1}</dd></div><div><dt>Fights won</dt><dd>${won}</dd></div><div><dt>Places reached</dt><dd>${walked}</dd></div><div class="wide"><dt>Entries</dt><dd>${lines.length}</dd></div></dl>
+                ${ui.diary(s)}`,
+            main: html`${ui.story(sentence, { sm: true, key: 'story' })}
+                ${lines.length === 0 ? html`<p class="unheard">Nothing yet.</p>` : ui.pager(lines, { key: 'journal', noun: 'entries', title: 'The journal', render: (l) => html`<div class="jrow"><span class="when">${fmt.day(l.t) === today ? 'Today' : `Day ${fmt.day(l.t)}`} ${fmt.clock(l.t)}</span><span>${ui.mentions(say(l.text), ix)}</span></div>` })}`,
         };
     };
 })();

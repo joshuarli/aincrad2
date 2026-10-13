@@ -166,7 +166,7 @@
     fresh();
     for (const name of ['you', 'pack', 'shop', 'policy', 'make', 'home']) {
         const text = stage(name), app = screen(name);
-        check(`the ${name} screen draws (three columns, no failure)`, !!app.querySelector('.rail') && !!app.querySelector('.ctx') && text.length > 20 && !/This screen broke|not built yet/.test(app.textContent), text.slice(0, 120));
+        check(`the ${name} screen draws (the folio: ribbons and two leaves, no failure)`, !!app.querySelector('.ribs') && !!app.querySelector('.verso') && text.length > 20 && !/This screen broke|not built yet/.test(app.textContent), text.slice(0, 120));
     }
     screen('you');
     document.querySelector('#app .cats [data-key="tab-you-traits"]').click();
@@ -190,7 +190,7 @@
     check('the Ingredients category lists Flour with its price and a Buy', !!document.querySelector('#app [data-ref="item:Flour"]') && !!document.querySelector('#app [data-act="buy"][data-args*="Flour"]'));
     const c1 = S().col;
     [...document.querySelectorAll('#app main [data-act="buy"]')].find((b) => /Flour/.test(b.dataset.args)).click();
-    check('tapping the price buys, and the purse and pack update in the rail', S().col === c1 - 4 && held('Flour') === 1 && /296/.test(document.querySelector('#app .rail').textContent), S().col);
+    check('tapping the price buys, and the purse and pack update in the foot', S().col === c1 - 4 && held('Flour') === 1 && /296/.test(document.querySelector('#app .recto .foot').textContent), S().col);
     edit((s) => { s.col = 1; });
     G.ui.state['tab:vendor'] = 'tob-general'; G.ui.state['tab:shopcat'] = 'consumable'; screen('shop');
     [...document.querySelectorAll('#app main [data-act="buy"]')].find((b) => /Herbal Draught/.test(b.dataset.args)).click();

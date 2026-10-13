@@ -1,36 +1,51 @@
-/* router.js: hash routes, the three-column shell, and the contract every screen is written to.
+/* router.js: hash routes, the open folio, and the contract every screen is written to.
 
    ROUTES are URL hashes: '#/here', '#/travel', '#/fight', '#/people/55?tab=ties'. A route is `name[/param...][?k=v]`.
-   A SCREEN is registered as  G.views.<name> = (s, route) => ({ main, right, title, bare })  where
+   A SCREEN is registered as  G.views.<name> = (s, route) => ({ ...props })  where
        s       the state (read it; change it only through G.act)
        route   { name, path: ['55'], query: { tab: 'ties' } }
-       main    HTML for the centre column, the decision (write it with G.ui.html; see ui.js)
-       right   RETIRED: the right column is the day's log (G.dayLog) on every screen. A view that still returns `right` has it flowed under its main
-               until its lane moves it into the centre.
-       title   the document title;   bare: true draws no rail and no context column (arrival, the end screens)
-   A view is a pure function of the state: it must not change anything. Buttons call G.act(name, args) through data-act.
-   A screen shows the refusal of its own act with G.failureBox(route) (an accent block; the refusal clears on the next successful act).
+   A view is a pure function of the state: it must not change anything. Buttons call G.act(name, args) through data-act (or a ui.line with act+args).
 
-   NAV. G.nav is the left rail's list (at most seven); each item { id, label, glyph, hash, count?: (s) => n }. The screens not in the rail are
-   reached from where they live (G.reach, below, and the tiles of each screen). A lane that builds a screen replaces its stub by assigning
-   G.views[id]; nothing else changes. G.stubs lists the screens nobody has built.
+   THE FOLIO. There is no app frame. The whole window is an open book: twelve ribbon bookmarks across its head, a LEFT leaf (the plate, then what the view keeps
+   there, by default the day's diary), a RIGHT leaf (the present: the kind line, the title, the story, the lines and forks), the sundial at the gutter and the
+   gauges of the body in the foot of each leaf. The shell draws everything but the contents of the leaves. A PORTED view returns these props (all but `main` optional):
 
-   LAYOUTS (contextual sidebars). A view may return { main, left, right, rightTitle, layout }. `layout` is 'normal' (the default: left = the rail, nav and the You card; right =
-   the day log), 'focus' (the rail becomes a slim bar of the twelve places that still open on click and does not take room; the left column is the view's `left` panel if it gives
-   one and is gone if not; the right column is the view's `right` panel, with the day log one tab away ('Log | Day', also a button in the strip), or the day log if it gives none)
-   or 'wide' (both sidebars slim, the stage takes the window: for maps and dungeons). The default for a route is G.layouts[route]; a view's own `layout` wins. The layout is
-   decided per route, so the columns change at a route change and animate; nothing re-flows under the reader. Build the panels with ui.sidePanel(title, body) and
-   ui.sideTabs([{id, label, body}], key); keep them to their column (ui.pager, ui.tail, ui.bar): nothing scrolls. 'dungeon' and 'dungeon-fight' are listed for when those
-   screens exist (they do not yet).
-   STABILITY. G.render draws with ui.morph, not innerHTML: a node that is still there keeps its scroll, focus, hover, animation and picture. Give a data-key to anything that can
-   move within its parent (rows of a list); controls are matched by their act, ref, ui patch or link; never reuse a key within one parent. Entrance classes ('enter', 'fresh') are
-   added only to genuinely new nodes and come off on animationend; do not add animations that replay on every draw. Size things by reserved space (min-height, tabular figures,
-   fixed icon sizes), not by their content. No layout property animates (no CSS transition or animation on width, height, margin, padding, gap, top, left, grid columns or font size);
-   html.resizing (set by ui.calm during a resize and for 200 ms after, and at a layout switch) turns every transition and animation off.
-   NOTHING SCROLLS AND NOTHING IS PAGED. html and body do not scroll, the stage is a flex column with a fixed height, and nothing may exceed its region: a list is a ui.pager (or
+       title      the document title (plain text)
+       kind       the kind line above the title: text or html ('Today · floor 1 · town · danger level 0')
+       heading    the 32 px title: text or html. Returning `heading` (or `plate`) is what marks a view as PORTED: the shell then draws kind, heading and the
+                  ornament above `main`, and the folio's component styles (app-folio.css: lines, forks, pills, gauges) apply in both leaves
+       main       html for the right leaf under the title: ui.story(...), ui.line(...) runs, ui.fork(...), tables. It is a flex column the height of the leaf
+                  above its foot: a list that may be long is a ui.pager / ui.pagedTable / ui.tail (class `fill`), which show what fits and one 'All <things>' button
+       plate      the picture of the moment at the head of the left leaf: ui.plate({place | scene, ...}); omit it for none
+       left       html for the left leaf under the plate. Omitted: the day's diary (ui.diary). Give your own ('Here with you', the foe's beat and log, belongings)
+                  and put ui.diary(s) in it where the day belongs; it is a `fill` region, like any list
+       footL      the gauges in the left foot: ui.gauges([...], {title}); omitted: the body (health, fatigue, stress and the conditions); false: none
+       footR      the gauges in the right foot; omitted: experience, blade and purse; false: none
+       tone       the kind of the page, which tints its initial and its plate frame: 'place' (default) | 'battle' | 'player' | 'item' | 'start'
+       until      a minute the view is about to spend the day up to (a night's sleep): the sundial draws the stretch between now and then
+       shut       the book is shut: ribbons dimmed and not walked, the sundial says 'not begun' ('begin') or 'fallen' ('end', and the plate is drained of colour)
+
+   A view returns html with ui.html (see ui.js). `main` is inside `main.page.recto#stage`; the left leaf's content is inside `.lbody`. Regions are matched by
+   data-key and by their place when the folio is drawn (ui.morph), so a redraw changes only what changed.
+
+   THE SHIM (until a lane ports its views). A view that returns neither `heading` nor `plate` is drawn as it always was: its `main` fills the right leaf (it draws its
+   own kind line and h1.display), its old `left` and `right` panels, if it returns any, are set side by side in the left leaf (no plate, no diary), and if it
+   returns none the left leaf is a small plate of the place and the day's diary. `bare: true` shuts the book. `layout`, `rightTitle` and the focus and wide layouts
+   are gone: everything is a spread. The old class vocabulary keeps its old look in such a view; the folio's classes (.go, .pill, .letter, .lede with an .initial...)
+   apply only in a ported view (they sit under `.ported`). To port a view, read the 'Folio' section of README.md.
+
+   NAV. G.nav is the ribbons; each item { id, label, glyph, group: 'play' | 'you' | 'world', hash, tip, count?: (s) => n }. A screen that is not a ribbon belongs to the
+   one it is reached from (G.navFor, below), which hangs longer while it is open. A lane that builds a screen replaces its stub by assigning G.views[id].
+   G.reach[route] (optional) returns [{label, glyph, hash, tip}] drawn as a row of tiles at the head of the right leaf, for a place that has no ribbon or line of its own.
+
+   STABILITY. G.render draws with ui.morph, not innerHTML: a node that is still there keeps its scroll, focus, hover, animation and picture. Give a data-key to anything that
+   can move within its parent (rows of a list); controls are matched by their act, ref, ui patch or link; never reuse a key within one parent. Entrance classes ('enter',
+   'fresh') are added only to genuinely new nodes and come off on animationend; do not add animations that replay on every draw. Size things by reserved space (min-height,
+   tabular figures, fixed icon sizes), not by their content. No layout property animates; html.resizing (set by ui.calm during a resize and for 200 ms after) turns every
+   transition and animation off. The folio's metrics step by the window (1280 x 720, 1440 x 900, 1920 x 1080) through custom properties; nothing is scaled.
+   NOTHING SCROLLS AND NOTHING IS PAGED. html and body do not scroll, a leaf is a flex column with a fixed height, and nothing may exceed its region: a list is a ui.pager (or
    ui.pagedTable), a log a ui.tail: each shows the items that fit and one visible button, 'All 34 people', that opens a modal with EVERY item in columns (no page numbers, no
-   counters); categories are ui.tabs; density steps down by custom properties at 860 and 760 px. Every action is a visible button: there is no 'More'.
-   test-fit.html fails any route that scrolls, overflows or clips at 1280x720, 1440x900 and 1920x1080.
+   counters). Every action is a visible button: there is no 'More'. test-fit.html fails any route that scrolls, overflows or clips at 1280x720, 1440x900 and 1920x1080.
 
    GUARDS (the protocol's shape): not seated -> #/arrival; fallen -> #/death; a fight waiting -> #/fight (every other act is refused).
 */
@@ -39,33 +54,28 @@
     const G = (window.G = window.G || {});
     const ui = G.ui, { html, raw, esc } = ui, fmt = G.fmt;
 
-    // THE RAIL: twelve places in three quiet groups, so it stays calm and fits at 720 px. A screen that is not here is reached from where it lives (Shop, Tavern and Make from
-    // Here's tiles and the Pack; Explore from the Map; Propose from People).
+    // THE RIBBONS: twelve places in three colours, so they stay calm and fit at 720 px. A screen that is not here is reached from where it lives (Shop, Tavern and Make from
+    // Here's lines and the Pack; Explore from the Map; Propose from People).
     G.nav = [
-        { id: 'here', label: 'Here', glyph: 'here', hash: '#/here', group: 'Play' },
-        { id: 'map', label: 'Map', glyph: 'map', hash: '#/map', group: 'Play' },
-        { id: 'journal', label: 'Journal', glyph: 'journal', hash: '#/journal', group: 'Play' },
-        { id: 'messages', label: 'Messages', glyph: 'messages', hash: '#/messages', group: 'Play', count: (s) => s.messages.filter((m) => m.state === 'proposed').length },
-        { id: 'you', label: 'You', glyph: 'you', hash: '#/you', group: 'You' },
-        { id: 'pack', label: 'Pack', glyph: 'pack', hash: '#/pack', group: 'You' },
-        { id: 'policy', label: 'Policy', glyph: 'policy', hash: '#/policy', group: 'You' },
-        { id: 'mind', label: 'Mind', glyph: 'mind', hash: '#/mind', group: 'You' },
-        { id: 'knowledge', label: 'Knowledge', glyph: 'knowledge', hash: '#/knowledge', group: 'You' },
-        { id: 'people', label: 'People', glyph: 'people', hash: '#/people', group: 'World' },
-        { id: 'home', label: 'Home', glyph: 'home', hash: '#/home', group: 'World' },
-        { id: 'realm', label: 'Realm', glyph: 'realm', hash: '#/realm', group: 'World' },
+        { id: 'here', label: 'Here', glyph: 'here', hash: '#/here', group: 'play', tip: 'Here\nThe place you stand in: who is here, what it offers, the ways out.' },
+        { id: 'map', label: 'Map', glyph: 'map', hash: '#/map', group: 'play', tip: 'Map\nThe places you have stood in and the ways you know.' },
+        { id: 'journal', label: 'Journal', glyph: 'journal', hash: '#/journal', group: 'play', tip: 'Journal\nWhat you have done, in the pack’s own words.' },
+        { id: 'messages', label: 'Messages', glyph: 'messages', hash: '#/messages', group: 'play', tip: 'Messages\nWhat people ask of you, what you promised, what is offered.', count: (s) => s.messages.filter((m) => m.state === 'proposed').length },
+        { id: 'you', label: 'You', glyph: 'you', hash: '#/you', group: 'you', tip: 'You\nYour sheet: the life so far, who is closest, what you were dealt.' },
+        { id: 'pack', label: 'Pack', glyph: 'pack', hash: '#/pack', group: 'you', tip: 'Pack\nWhat you wear and what you carry.' },
+        { id: 'policy', label: 'Policy', glyph: 'policy', hash: '#/policy', group: 'you', tip: 'Policy\nWhat acts for you when you do not answer.' },
+        { id: 'mind', label: 'Mind', glyph: 'mind', hash: '#/mind', group: 'you', tip: 'Mind\nWhat you have in mind.' },
+        { id: 'knowledge', label: 'Knowledge', glyph: 'knowledge', hash: '#/knowledge', group: 'you', tip: 'Knowledge\nWhat you know, and how sure you are of it.' },
+        { id: 'people', label: 'People', glyph: 'people', hash: '#/people', group: 'world', tip: 'People\nWho you know, and what you are to each other.' },
+        { id: 'home', label: 'Home', glyph: 'home', hash: '#/home', group: 'world', tip: 'Home\nA place of your own.' },
+        { id: 'realm', label: 'Realm', glyph: 'realm', hash: '#/realm', group: 'world', tip: 'Realm\nThe world as a person may know it.' },
     ];
-    // Which rail item lights for which route: a screen that is not in the rail belongs to the one it is reached from.
-    G.navFor = { travel: 'here', hunt: 'here', fight: 'here', result: 'here', rest: 'here', shop: 'here', tavern: 'here', make: 'here', explore: 'map', propose: 'people', waiting: 'here', away: 'here', history: 'realm', end: 'realm' };
+    // Which ribbon hangs longer for which route: a screen that is not a ribbon belongs to the one it is reached from.
+    G.navFor = { travel: 'here', hunt: 'here', fight: 'here', result: 'here', rest: 'here', shop: 'here', tavern: 'here', make: 'here', explore: 'map', propose: 'people', waiting: 'here', away: 'here', history: 'realm', end: 'realm', arrival: 'here', death: 'here' };
 
-    // SCREENS WITHOUT A TILE OF THEIR OWN. Nothing is hidden behind a click, so a screen that should offer a place that is neither in the rail nor a tile of its own is given a
-    // visible row of tiles (G.reach[route] returns [{label, glyph, hash, tip}]) at the head of its stage. The Pack offers the Shop and Make; nothing else needs it.
-    const to = (label, glyph, hash, tip) => ({ label, glyph, hash, tip });
-    G.reach = {
-    };
-
-    // THE LAYOUT OF A ROUTE (a view's own `layout` wins). Only the exceptions are listed; everything else is 'normal'.
-    G.layouts = { fight: 'focus', dungeon: 'wide', 'dungeon-fight': 'focus' };
+    // SCREENS WITHOUT A LINE OF THEIR OWN. Nothing is hidden behind a click, so a screen that should offer a place that is neither a ribbon nor a line of its own is
+    // given a visible row of tiles (G.reach[route] returns [{label, glyph, hash, tip}]) at the head of its right leaf.
+    G.reach = {};
 
     G.parse = (hash) => {
         const [pathPart, queryPart] = (hash || '').replace(/^#\/?/, '').split('?');
@@ -105,33 +115,21 @@
         document.title = `${out.title || route.name} · Aincrad`;
         const app = document.getElementById('app');
         const routeChanged = ui.lastRoute !== undefined && ui.lastRoute !== route.name;
-        app.dataset.route = route.name;
-        app.dataset.bare = out.bare ? '1' : '';
         if (routeChanged) Object.keys(ui.state).forEach((k) => { if (/^(ft|pg):/.test(k)) delete ui.state[k]; }); // a new screen starts at its first page
-        // The layout of the screen: the table below, a view's own `layout` over it. It is decided per route, so the columns change at a route change and not under the reader.
-        const layout = out.bare ? 'normal' : out.layout || G.layouts[route.name] || 'normal';
-        const tabbed = layout === 'focus' && !!out.right;
-        G.sideTabbed = tabbed;
-        if (app.dataset.layout && app.dataset.layout !== layout) ui.calm(300); // the columns change at a route change: nothing slides
-        app.dataset.layout = layout;
-        ui.morph(document.getElementById('strip'), String(G.strip(s)));
-        if (out.bare) {
-            app.dataset.left = '0';
-            ui.morph(app, `<main class="stage bare">${out.main}</main>`);
-        } else {
-            const reach = G.reach[route.name], main = String(out.main);
-            const also = reach ? html`<div class="also">${reach(s).map((i) => ui.verb(i.label, { ...i, cls: 'sm' }))}</div>` : '';
-            // A screen that still returns `right` in a normal layout (a lane that has not adopted this) has it flowed under its main, so nothing it offers is lost.
-            const moved = out.right && layout === 'normal' ? `<div class="flowed">${out.right}</div>` : '';
-            const hasLeft = layout === 'normal' || (layout === 'focus' && !!out.left);
-            app.dataset.left = hasLeft ? '1' : '0';
-            const left = layout === 'normal' ? G.rail(s, route) : hasLeft ? String(out.left) : '';
-            const right = layout === 'wide' ? G.dayLogSlim(s) : tabbed ? ui.sideTabs([{ id: 'view', label: out.rightTitle || 'Log', body: out.right }, { id: 'day', label: 'Day', body: G.dayLog(s) }], 'side') : G.dayLog(s);
-            ui.morph(app, `<aside class="slimbar"${layout === 'normal' ? ' hidden' : ''} data-key="slim">${layout === 'normal' ? '' : G.railSlim(s, route)}</aside><aside class="lcol ${layout === 'normal' ? 'rail' : 'lpanel'}" data-key="lcol" aria-label="${layout === 'normal' ? 'You' : 'Side panel'}">${left}</aside><main class="stage" id="stage">${also}${main}${moved}</main><aside class="ctx${layout === 'wide' ? ' slim' : ''}" data-key="ctx" aria-label="The day's log">${right}</aside>`);
-        }
+        const folio = G.folio(s, route, out);
+        const tone = out.tone || (route.name === 'fight' ? 'battle' : 'place');
+        app.dataset.route = route.name;
+        app.dataset.bare = folio.shut ? '1' : '';
+        app.dataset.spread = folio.wide ? 'wide' : '';
+        app.className = `folio${folio.ported ? ' ported' : ''}${folio.shut === 'end' && s.dead ? ' dead' : ''}`;
+        // The sky of the hour washes the book, and the kind of the page tints its initial and its plate frame.
+        const phase = s.seat ? ui.dayPhase(s.t) : 'dusk';
+        document.body.dataset.phase = phase;
+        document.body.className = `t-${phase} k-${tone}`;
+        ui.morph(app, String(folio.markup));
+        ui.morph(document.getElementById('runfoot'), String(G.runfoot(s, folio.shut)));
         ui.closeTipIfGone();
-        // The light of the hour behind the page, and a soft entrance when the screen changes (not when it is merely redrawn).
-        document.body.dataset.phase = s.seat ? ui.dayPhase(s.t) : 'dusk';
+        // A soft entrance when the screen changes (not when it is merely redrawn).
         const stageEl = app.querySelector('.stage');
         if (stageEl && routeChanged) stageEl.classList.add('enter');
         ui.lastRoute = route.name;

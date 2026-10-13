@@ -129,13 +129,13 @@
     act('travel', { to: 1 }); act('hunt', { hours: 1 }); location.hash = '#/fight'; G.render();
     check('the fight screen draws the moves as a menu of five groups', document.querySelectorAll('#stage .moves .gcol').length === 5 && /Strike/.test(document.getElementById('stage').textContent) && /Slash/.test(document.getElementById('stage').textContent));
     slashThrough(); location.hash = '#/result'; G.render();
-    check('the result screen draws the take as a facts strip', document.querySelectorAll('#stage .facts li').length === 4 && /\+\d+/.test(document.querySelector('#stage .facts').textContent));
+    check('the result screen draws the take as two medallions, the experience and the col', !!document.querySelector('#stage .medal.xp') && !!document.querySelector('#stage .medal.col') && /\+\d+/.test(document.querySelector('#stage .medals').textContent));
     // ---- the same path by clicking: the buttons carry their act and arguments in the page
     fresh(); G.paused = true; location.hash = '#/arrival'; G.render(); app.hidden = false;
     const click = (sel) => { const el = document.querySelector(sel); if (el) el.click(); return !!el; };
     check('the arrival has a button that takes the seat', click('#app [data-act="take-seat"]') && S().seat);
     location.hash = '#/here'; G.render();
-    check('the place offers Accept for the proposal waiting, and clicking it joins the band', click('#app .now [data-act="reply"]') && S().band === 'West Wind');
+    check('the place offers Accept for the proposal waiting, and clicking it joins the band', click('#app .letter [data-act="reply"]') && S().band === 'West Wind');
     location.hash = '#/travel'; G.render();
     check('the travel graph has a node per way and clicking one walks', click('#app .gnode.go[data-act="travel"]') && S().loc === 1, S().loc);
     location.hash = '#/hunt'; G.render();
@@ -144,8 +144,8 @@
     check('a fight is answered by clicking a move', click('#app .moves [data-act="battle-move"]') && S().fight.rounds.length === 1);
     check('the aims are always visible, not behind a click, and showing them spends no move', document.querySelectorAll('#app .bt-foe .aim [data-act]').length > 4 && S().fight.rounds.length === 1);
     G.ui.state.aimOpen = false;
-    check('the strip shows the one decision clock', !!document.querySelector('#strip [data-clockbar]') && !document.querySelector('#app [data-clockbar]'));
-    check('the places are twelve, in three groups in the rail (or all twelve as icons in a focus layout), and count what is waiting', document.querySelectorAll('#app nav.side a, #app .slimbar:not([hidden]) a.nv').length === 12 && (!document.querySelector('#app nav.side') || document.querySelectorAll('#app nav.side .grp').length === 3) && !!document.querySelector('#app a.nv[href="#/messages"]'));
+    check('the sundial carries the one decision clock: a ring about the sun that the tick sets, and nowhere else', !!document.querySelector('#app .sundial svg[data-clock] .clk') && !document.querySelector('#app [data-clockbar]') && document.querySelectorAll('#app [data-clock]').length === 1);
+    check('the twelve places are ribbon bookmarks in three colours (4 place, 5 you, 3 world), real links, and Messages counts what is waiting', document.querySelectorAll('#app nav.ribs a.nv').length === 12 && document.querySelectorAll('#app .rib.play').length === 4 && document.querySelectorAll('#app .rib.you').length === 5 && document.querySelectorAll('#app .rib.world').length === 3 && [...document.querySelectorAll('#app nav.ribs a.nv')].every((a) => /^#\//.test(a.getAttribute('href'))) && !!document.querySelector('#app a.nv[href="#/messages"]'));
 
     // ---- every foe has a captured start: the dire wolf (third hunt, West Field) and the thornback wasp (second hunt, East Hills) play to an end
     for (const [zone, hunts, foe] of [[1, 3, 'dire-wolf'], [5, 2, 'thornback-wasp']]) {
@@ -164,40 +164,49 @@
     // ---- the shell: every route is reachable from the twelve rail places, the tiles of Here and the Pack's More tray; names open sheets; cards come from what the person knows.
     // It runs last (after the hover check below): every act and route change here queues an asynchronous redraw, which would close that card.
     const shellChecks = () => {
-        // ---- layouts: a focus layout keeps the twelve places and the day log reachable; a wide one slims both sidebars
+        // ---- the shim: a view that is not ported draws as it did. Its centre fills the right leaf, its old side panels fill the left leaf, and with none the left leaf is a plate and the diary.
         G.views.sidedemo = () => ({ main: G.ui.html`<h1 class="display">Scene</h1>`, left: G.ui.sidePanel('Party', G.ui.html`<p>Mio</p>`), right: G.ui.sidePanel('Log', G.ui.html`<p>Round 1</p>`), rightTitle: 'Log', layout: 'focus' });
         G.views.widedemo = () => ({ main: G.ui.html`<h1 class="display">Map</h1>`, layout: 'wide' });
         fresh(); act('take-seat', {}); history.replaceState(null, '', '#/sidedemo'); G.render();
         const appEl = document.getElementById('app');
-        check('a focus layout: the rail is a slim bar of all twelve places, the left panel is the view’s, and nothing of the normal rail remains', appEl.dataset.layout === 'focus' && document.querySelectorAll('#app .slimbar:not([hidden]) a.nv').length === 12 && !!document.querySelector('#app .lpanel .sidepanel') && !document.querySelector('#app .rail') && [...document.querySelectorAll('#app .slimbar a.nv')].every((a) => a.getAttribute('href') && a.dataset.tip));
-        check('in a focus layout the right panel is the view’s and the day log is one tab away (and a button in the strip)', !!document.querySelector('#app .ctx .stabs') && /Round 1/.test(document.querySelector('#app .ctx').textContent) && !!document.querySelector('#strip [data-key="strip-log"]') && (document.querySelector('#app .ctx .stabs button:last-child').click(), !!document.querySelector('#app .ctx .daylog') && !/Round 1/.test(document.querySelector('#app .ctx').textContent)));
-        G.ui.state['tab:side'] = null;
+        check('an old focus-layout view: its centre is the right leaf, its two side panels the left leaf, and there is no rail, plate or second column', document.querySelectorAll('#app .recto .display').length === 1 && document.querySelectorAll('#app .lbody .sidepanel').length === 2 && /Round 1/.test(document.querySelector('#app .lbody').textContent) && !document.querySelector('#app .lplate .plate') && !appEl.classList.contains('ported') && document.querySelectorAll('#app nav.ribs a.nv').length === 12 && !document.querySelector('#app .rail, #app .ctx, #app .slimbar'));
         history.replaceState(null, '', '#/widedemo'); G.render();
-        check('a wide layout slims both sidebars and keeps the places and the day log', appEl.dataset.layout === 'wide' && document.querySelectorAll('#app .slimbar a.nv').length === 12 && !!document.querySelector('#app .ctx.slim .daylog.slim') && appEl.dataset.left === '0');
+        check('an old wide-layout view is drawn in the folio like any other: a plate of the place and the diary on the left', !!document.querySelector('#app .lplate .plate[data-banner="0"]') && !!document.querySelector('#app .lbody .daylog') && G.layouts === undefined);
         history.replaceState(null, '', '#/here'); G.render();
-        check('a normal layout is the rail and the day log; the fight is a focus layout by default and dungeons are listed for later', appEl.dataset.layout === 'normal' && !!document.querySelector('#app .rail') && G.layouts.fight === 'focus' && G.layouts.dungeon === 'wide' && G.layouts['dungeon-fight'] === 'focus');
+        check('a ported view (it returns a heading or a plate) is drawn with the folio’s component styles: ported is set and the title is the shell’s', appEl.classList.contains('ported') && !!document.querySelector('#stage > h1.title') && !!document.querySelector('#stage > .kind') && !!document.querySelector('#stage > .orn'));
         delete G.views.sidedemo; delete G.views.widedemo;
+        // a view that is shut: the ribbons are dimmed and not walked, the sundial says so
+        G.views.shutdemo = () => ({ main: G.ui.html`<p>The book is shut.</p>`, shut: 'end' });
+        history.replaceState(null, '', '#/shutdemo'); G.render();
+        check('a shut book dims every ribbon, takes them out of the tab order and says so on the sundial', !!document.querySelector('#app .ribs.shut') && [...document.querySelectorAll('#app .ribs a.nv')].every((a) => a.getAttribute('tabindex') === '-1') && /ended|fallen/.test(document.querySelector('#app .sundial .wx.r').textContent));
+        delete G.views.shutdemo;
+        // keyboard: the arrow keys walk the ribbons
+        history.replaceState(null, '', '#/here'); G.render();
+        const rib = document.querySelector('#app a.nv[href="#/here"]'); rib.focus();
+        rib.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }));
+        check('the arrow keys move focus from one ribbon to the next', document.activeElement && document.activeElement.getAttribute('href') === '#/map');
 
         // ---- vibrancy: the day arc, the weather, the place banner, rings that sweep
         fresh(); act('take-seat', {}); history.replaceState(null, '', '#/here'); G.render();
         const arc = (t, o) => String(G.ui.dayArc(t, o || { key: 'probe' + t }));
-        check('the strip shows a day arc, the day number and the weather instead of the plain time, the exact time in a hover card', !!document.querySelector('#strip .stamp .dayarc') && /Day 0/.test(document.querySelector('#strip .stamp .dn').textContent) && /18:00/.test(document.querySelector('#strip .stamp').dataset.tip) && !!document.querySelector('#strip .stamp .wx') && !/18:00/.test(document.querySelector('#strip .stamp').textContent));
+        check('the sundial reads the hour large, names the day and the phase, shows the weather and the clock’s word, and its hover card has the exact time', /18:00/.test(document.querySelector('#app .sundial .tm').textContent) && /Day 0 · dusk/.test(document.querySelector('#app .sundial .ph').textContent) && /clear/.test(document.querySelector('#app .sundial .wx.l').textContent) && /held|policy/.test(document.querySelector('#app .sundial .wx.r').textContent) && /Day 0 · 18:00/.test(document.querySelector('#app .sundial .dialbtn').dataset.tip) && /<svg[^>]*dial/.test(document.querySelector('#app .sundial').innerHTML));
+        check('clicking the sundial holds the clock and clicking it again releases it (replacing the old pause button)', (() => { G.paused = false; G.render(); document.querySelector('#app .sundial .dialbtn').click(); const held = G.paused === true && /held/.test(document.querySelector('#app .sundial .wx.r').textContent); document.querySelector('#app .sundial .dialbtn').click(); const freed = G.paused === false; G.paused = true; G.render(); return held && freed; })());
         check('the sun crosses the arc by day (noon at the top), the moon by night, and the phases are dawn, day, dusk, night', /data-phase="day"/.test(arc(720)) && /orb sun" data-to="-90.0deg"/.test(arc(720)) && /data-phase="night"/.test(arc(120)) && /orb moon" data-to="-60.0deg"/.test(arc(120)) && /data-phase="dusk"/.test(arc(1080)) && /data-phase="dawn"/.test(arc(390)));
         check('an open proposal window is a mark on the arc, and a sweep to a later hour is drawn with its ghost body', /class="win"/.test(arc(1080, { key: 'w', windows: [{ from: 1080, to: 1440 }] })) && /class="sweep"/.test(arc(1080, { key: 's', until: 1440 })) && /orb ghost/.test(arc(1080, { key: 's2', until: 1440 })));
-        check('the day log header carries the arc and the 24-hour strip stays beneath it', !!document.querySelector('.daylog .dhead .dayarc') && !!document.querySelector('.daylog .daystrip'));
-        check('the place header is a banner with its hook and a tint by kind of place', !!document.querySelector('#stage .banner[data-banner="0"][data-tone="town"]') && G.ui.placeTone(1) === 'field' && G.ui.placeTone(5) === 'hills' && G.ui.placeTone(3) === 'labyrinth');
+        check('the diary is headed by the day, a rail of times and dots by kind, and what is ahead today is drawn apart and dashed', /The day so far · day 0/.test(document.querySelector('.daylog .lh .sc').textContent) && document.querySelectorAll('.daylog .day .le').length >= 1 && !!document.querySelector('.daylog .day .le .pt') && !!document.querySelector('.daylog .day li.sep') && !!document.querySelector('.daylog .day .le.ahead'));
+        check('the place is a plate with its hook, its art slot and a tint by kind of place', !!document.querySelector('#app .plate[data-banner="0"][data-tone="town"] .slotcap') && !!document.querySelector('#app .plate .pv svg') && G.ui.placeTone(1) === 'field' && G.ui.placeTone(5) === 'hills' && G.ui.placeTone(3) === 'labyrinth');
         act('travel', { to: 1 }); history.replaceState(null, '', '#/hunt'); G.render();
-        check('Hunt and Travel carry the banner of the place', !!document.querySelector('#stage .banner[data-banner="1"][data-tone="field"] h1') && (history.replaceState(null, '', '#/travel'), G.render(), !!document.querySelector('#stage .banner[data-banner="1"]')));
+        check('Hunt and Rest carry the plate of the place, and Travel the map as its plate', !!document.querySelector('#app .plate[data-banner="1"][data-tone="field"]') && (history.replaceState(null, '', '#/travel'), G.render(), !!document.querySelector('#app .plate.mapplate .graph .gnode')));
         act('travel', { to: 0 }); history.replaceState(null, '', '#/rest'); G.render();
-        check('the Rest screen shows the night as an arc with the sweep of the sleep to come', !!document.querySelector('#stage .nightarc .dayarc .sweep'));
-        check('a ring that changes is drawn at its old value with its new one to sweep to', (() => { const before = G.state.hp; G.state.hp = Math.round(before / 2); history.replaceState(null, '', '#/here'); G.render(); const arcEl = [...document.querySelectorAll('.rail .dial .arc')][0]; const ok = arcEl && arcEl.dataset.dash && true; G.state.hp = before; return !!ok; })());
+        check('the Rest screen draws the night to come on the sundial: the stretch of the dial and a ghost of the body where it ends', !!document.querySelector('#app .sundial svg path.until') && !!document.querySelector('#app .sundial svg circle.until.ghost'));
+        check('a figure that changes is drawn at its old value with its new one to count to (the purse in the foot)', (() => { const before = G.state.col; G.state.col = before + 26; history.replaceState(null, '', '#/here'); G.render(); const el = document.querySelector('#app .recto .foot .purse [data-count-to]'); const ok = el && el.dataset.countTo === String(before + 26); G.state.col = before; return !!ok; })());
         check('the realm’s weather word is a glyph', /class="wx"/.test(String(G.ui.weather('clear'))) && String(G.ui.weather('mist')) === '');
 
         // ---- the day log: the right column on every screen
         fresh(); act('take-seat', {}); act('set-policy', { fights: 'by-hand' }); act('travel', { to: 1 }); act('hunt', { hours: 1 }); slashThrough();
         history.replaceState(null, '', '#/result'); G.render();
         const log = () => document.querySelector('#app .daylog');
-        check('every screen has the day log in the right column, with the latest entry highlighted', !!log() && !!log().querySelector('.le.latest') && log().querySelectorAll('.le').length >= 4 && !!log().querySelector('.daystrip .needle'));
+        check('a screen that keeps nothing else on the left has the day’s diary there, with the latest entry marked', !!log() && !!log().querySelector('.le.latest') && log().querySelectorAll('.le').length >= 4);
         check('a fight entry opens a sheet of the fight', !!log().querySelector('.le.opens'));
         log().querySelector('.le.opens').click();
         check('the fight sheet lists the moves that were made', document.querySelectorAll('.modal-layer:not(.closing) .modal').length === 1 && document.querySelectorAll('.modal .bt-log .round > h3').length - 1 === G.state.lastFight.rounds.length);
@@ -211,9 +220,9 @@
         check('consecutive minor entries fold into one (Waited 3 hours, ×3)', !!folded && /×3/.test(folded.textContent));
         for (let i = 0; i < 6; i++) act('wait', { minutes: 360 });
         history.replaceState(null, '', '#/here'); G.render();
-        check('earlier days stay browsable with arrows and the day’s own strip', new RegExp(`Day ${G.fmt.day(S().t)}`).test(log().querySelector('.dhead h2').textContent) && !log().querySelector('.dhead .step[disabled][aria-label="The day before"]'));
+        check('earlier days stay browsable with the day arrows', new RegExp(`day ${G.fmt.day(S().t)}`).test(log().querySelector('.lh .sc').textContent) && !log().querySelector('.dnav .step[disabled][aria-label="The day before"]'));
         G.ui.state.logDay = 0; G.render();
-        check('the day before shows that day’s entries and a way back to today', /Day 0/.test(log().querySelector('.dhead h2').textContent) && /Won against/.test(log().textContent) && !!log().querySelector('.jump') && !log().querySelector('.daystrip .needle'));
+        check('the day before shows that day’s entries and a way back to today, and nothing ahead', /Day 0/.test(log().querySelector('.lh .sc').textContent) && /Won against/.test(log().textContent) && !!log().querySelector('.jump') && !log().querySelector('.day li.sep'));
         check('names in an entry are mentions with a hover card and a sheet', !!log().querySelector('.le .ref[data-ref]'));
         G.ui.state.logDay = null; G.render();
         check('realm events are entries too: a condition wearing off, a wound mending, a proposal lapsing', S().feed.some((f) => f.kind === 'status' && /wore off/.test(f.text)) && S().feed.some((f) => f.kind === 'mend') && S().feed.some((f) => f.kind === 'message' && /lapsed/.test(f.text)));
@@ -227,9 +236,9 @@
     const wanted = ['here', 'map', 'people', 'pack', 'you', 'journal', 'messages', 'travel', 'rest', 'tavern', 'make', 'shop', 'home', 'policy', 'mind', 'knowledge', 'explore', 'realm', 'propose'];
     check('every route that is not the realm’s own is reached from the rail, Here or a More tray', wanted.every((r) => hrefs.has(r)), wanted.filter((r) => !hrefs.has(r)));
     history.replaceState(null, '', '#/here'); G.render(); G.ui.state.more = null; G.render();
-    check('Here shows every verb of the place as a visible tile and has no More', !document.querySelector('#app .more-tile, #app .more-tray:not(.open)') && ['travel', 'rest', 'tavern', 'make', 'shop'].every((r) => !!document.querySelector(`#app .vgrid a.vtile[href="#/${r}"]`)) && !!document.querySelector('#app .vgrid [data-act="wait"]'));
+    check('Here shows everything the place offers as a visible illustrated line and has no More', !document.querySelector('#app .more-tile, #app .more-tray:not(.open)') && ['travel', 'rest', 'tavern', 'make', 'shop'].every((r) => !!document.querySelector(`#app #stage a.go[href="#/${r}"]`)) && !!document.querySelector('#app #stage button.go[data-act="wait"]') && document.querySelectorAll('#app #stage .go[data-act="travel"]').length === 2);
     history.replaceState(null, '', '#/here'); G.render();
-    const chip = document.querySelector('#app .pchip[data-ref]');
+    const chip = document.querySelector('#app .peoplehere .ref[data-ref]');
     chip.click();
     check('clicking a person chip opens their sheet in the report’s dialog', document.querySelectorAll('.modal-layer:not(.closing) .modal').length === 1 && /^\s*\S/.test(document.querySelector('.modal .title').textContent) && !!document.querySelector('.modal .kind') && document.querySelectorAll('.modal .facts li').length <= 4 && document.querySelectorAll('.modal .section').length <= 2);
     G.sheet('item', 'Herbal Draught');

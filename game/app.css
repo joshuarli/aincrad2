@@ -1,8 +1,6 @@
-/* app.css: the prototype's three-column shell and the primitives every screen is built from (tiles, chips, rings, steppers, hints, cards, the place graph),
-   on top of the report's stylesheet (report-style/) and the mocks' lane sheets (game.css, core.css, frame.css, fight.css). Every colour is a token; every
-   length is a token or a size a drawing needs (a ring, a slot, a tile). Layout: a thin strip on top; a left rail (seven places and you), the centre (the
-   decision) and a right column (at most three graphic modules). Air is the point: separate by space (--s4, --s5), not by a rule on every row. */
-
+/* app.css: the primitives the screens are built from (tiles, chips, rings, steppers, hints, cards, the place graph, the sheets), on top of the report's stylesheet
+   (report-style/) and the mocks' lane sheets (game.css, core.css, frame.css, fight.css). Every colour is a token; every length is a token or a size a drawing needs.
+   The shell (the open folio: ribbons, leaves, sundial, diary, gauges) is app-folio.css; this file keeps the vocabulary that views not yet ported are written in. */
 body { padding: 0; }
 .muted { color: var(--muted); }
 .aside { font-weight: 400; margin-left: var(--s2); }
@@ -10,54 +8,10 @@ body { padding: 0; }
 .chip-btn { font-size: var(--t-small); padding: var(--s1) var(--s2); margin: var(--s1) var(--s1) 0 0; }
 .sp { flex: 1; }
 .gl { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -.2em; }
-
-/* ---- the strip: the brand, the stamp, the one decision clock (a thin bar and a word), and three small controls ---- */
-#strip { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: var(--s3); height: 44px; padding: 0 var(--s4); background: var(--surface); border-bottom: 1px solid var(--rule); font: 400 var(--t-small) / 1 var(--serif); }
-#strip .brand { font: 600 var(--t-body) / 1 var(--serif); text-decoration: none; }
-#strip .stamp { color: var(--muted); }
-#strip .stripclock { display: inline-flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s2); border: 0; border-radius: var(--radius); background: none; color: var(--muted); cursor: pointer; font: inherit; }
-#strip .stripclock:hover { background: var(--sunken); }
-#strip .stripclock .meter { width: 120px; height: 4px; --fill: var(--muted); box-shadow: none; }
-.ibtn { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--muted); cursor: pointer; font: 600 var(--t-small) / 1 var(--serif); }
-.ibtn:hover, .ibtn.on { background: var(--sunken); color: var(--ink); }
-.ibtn .gl { width: 16px; height: 16px; }
-.ibtn.help { border: 1px solid var(--rule); border-radius: 50%; width: 22px; height: 22px; }
-
-/* ---- the three columns ---- */
-#app { display: grid; grid-template-columns: 184px minmax(0, 1fr) 320px; gap: var(--s4); max-width: 1640px; margin: 0 auto; padding: var(--s4) var(--s4) var(--s5); align-items: start; }
-#app[data-bare="1"] { display: block; max-width: 840px; padding-top: var(--s5); }
-#app .stage.bare { padding-top: var(--s3); }
-#app .rail { display: block; padding: 0; border: 0; grid-template-columns: none; position: sticky; top: 68px; max-height: calc(100vh - 84px); overflow: hidden; }
-#app .ctx { min-width: 0; position: sticky; top: 68px; height: calc(100vh - 84px); }
-#app .flowed { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--rule); display: grid; gap: var(--s4); }
-.stage { min-width: 0; max-width: 840px; width: 100%; margin: 0 auto; }
 .stage > h1.display, .stage > article > h1.display { margin: var(--s1) 0 0; display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; }
 .display .ref { color: inherit; }
 .display .ref[data-kind]::before { display: none; }
-.stage > * + * { margin-top: var(--s4); }
-.stage > .kind + h1 { margin-top: var(--s1); }
-.stage > h1 + .facts { margin-top: var(--s3); }
-.ctx .module { margin: 0; }
-.ctx .section { margin-top: 0; }
-.ctx .row { padding: var(--s1) 0; }
-.ctx .row:not(.dated) > :last-child:not(:only-child) { white-space: normal; text-align: right; }
-
-/* ---- the rail: seven places, each a picture and a word ---- */
-nav.side { display: grid; gap: var(--s1); font: 400 var(--t-body) / 1 var(--serif); }
-nav.side a.nv { display: flex; justify-content: flex-start; align-items: center; gap: var(--s3); padding: var(--s2) var(--s2); border-radius: var(--radius); text-decoration: none; color: var(--muted); }
-nav.side a.nv .ng .gl { width: 20px; height: 20px; }
-nav.side a.nv:hover { color: var(--ink); background: var(--sunken); }
-nav.side a.nv.here { color: var(--ink); font-weight: 600; background: var(--sunken); }
-nav.side .count { margin-left: auto; font: 600 var(--t-small) / 1 var(--serif); color: var(--accent); }
-#app[data-route="fight"] nav.side a.nv:not(.here) { color: var(--rule); pointer-events: none; }
-
-/* ---- the You card: three dials and the paper-doll, small ---- */
-.rail .you { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--rule); }
-.you .yname { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); font: 600 var(--t-body) / 1.2 var(--serif); }
-.you .yname .ref { font-weight: 600; }
-.you .yname .lv { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.you .meter { width: 100%; height: 4px; margin-top: var(--s2); display: block; box-shadow: none; }
-.dials { display: flex; justify-content: space-between; margin-top: var(--s3); }
+/* ---- a ring gauge with its value inside (ui.dial) ---- */
 .dial { position: relative; display: inline-grid; justify-items: center; width: 52px; }
 .dial svg { width: 44px; height: 44px; }
 .dial circle { fill: none; stroke-width: 5; }
@@ -66,34 +20,16 @@ nav.side .count { margin-left: auto; font: 600 var(--t-small) / 1 var(--serif); 
 .dial b { position: absolute; top: 14px; left: 0; right: 0; text-align: center; font: 600 var(--t-small) / 1 var(--serif); }
 .dial i { font: 400 var(--t-small) / 1.2 var(--serif); font-style: normal; color: var(--muted); margin-top: var(--s1); }
 .dial i.dg .gl { width: 14px; height: 14px; }
-.you .purse { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-top: var(--s3); }
-.gearbox { margin-top: var(--s3); }
-.doll { display: grid; grid-template-columns: repeat(3, 32px); grid-template-rows: repeat(3, 32px); gap: var(--s1); grid-template-areas: ". a-head ." "a-arms a-torso a-weapon" "a-shield a-legs ."; }
-.slot { position: relative; width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); padding: 0; cursor: pointer; }
-.slot.empty { border-color: transparent; background: var(--sunken); opacity: .6; cursor: default; }
-.slot.hurt { border-color: var(--bad); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bad) 30%, transparent); }
-.slot .ic { width: 24px; height: 24px; margin: 0; }
-.slot[data-rarity="poor"] { border-color: var(--rarity-poor); } .slot[data-rarity="common"] { border-color: var(--rarity-common); }
-.slot[data-rarity="uncommon"] { border-color: var(--rarity-uncommon); } .slot[data-rarity="rare"] { border-color: var(--rarity-rare); }
-.slot.hurt[data-rarity] { border-color: var(--bad); }
-.slot b { position: absolute; right: 2px; bottom: 0; font: 600 var(--t-small) / 1 var(--serif); }
 .cdot { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1px solid var(--rule); border-radius: 50%; background: var(--surface); color: var(--k-status); cursor: pointer; }
 .cdot .gl { width: 12px; height: 12px; }
-.belt-wrap small, .you .purse small { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.belt-wrap { display: grid; gap: var(--s1); }
-.belt { display: grid; grid-template-columns: repeat(2, 36px); gap: var(--s1); }
-.belt-wrap .places { margin-top: var(--s1); }
 .pills { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s2); }
 .pill { display: inline-block; font: 400 var(--t-small) / 1 var(--serif); padding: var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: 999px; color: var(--muted); }
 .pill.bad { color: var(--bad); }
-
 /* A two-line ruled row for the narrow context column: a name and a figure, then the detail under them. */
 .stack { padding: var(--s1) 0 var(--s2); border-bottom: 1px solid var(--rule); }
 .stack .top { display: flex; justify-content: space-between; gap: var(--s2); align-items: baseline; }
 .stack .sub { font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
-
 /* ---- the foot of the context column: the last two lines of the feed ---- */
-
 /* ---- screens ---- */
 .btn { cursor: pointer; font-family: var(--serif); text-decoration: none; }
 a.btn, button.btn { display: inline-block; }
@@ -104,9 +40,11 @@ button.btn.go, a.btn.go { margin-left: auto; white-space: nowrap; }
 .row.on .detail { color: var(--ink); }
 .row .what { font: 600 var(--t-body) / 1.3 var(--serif); }
 .facts { gap: var(--s5); }
-.facts .v.xp { color: var(--xp); } .facts .v.col { color: var(--col); } .facts .v.good { color: var(--good); } .facts .v.muted { color: var(--muted); }
+.facts .v.xp { color: var(--xp); }
+.facts .v.col { color: var(--col); }
+.facts .v.good { color: var(--good); }
+.facts .v.muted { color: var(--muted); }
 .now .answers { flex-wrap: wrap; }
-
 /* ---- a body diagram ---- */
 .body { display: grid; grid-template-columns: 72px 1fr; gap: var(--s3); align-items: center; margin: var(--s2) 0 0; }
 .body svg { width: 72px; height: auto; }
@@ -114,7 +52,6 @@ button.btn.go, a.btn.go { margin-left: auto; white-space: nowrap; }
 .body .part.eye { fill: var(--muted); stroke: none; }
 .body .part.hurt { fill: var(--bad); stroke: var(--bad); opacity: .55; }
 .body figcaption { font: 400 var(--t-small) / 1.5 var(--serif); color: var(--bad); }
-
 /* ---- the map ---- */
 .mapsvg { display: block; width: 100%; height: auto; }
 .mapsvg line { stroke: var(--rule); stroke-width: 2; }
@@ -132,14 +69,12 @@ button.btn.go, a.btn.go { margin-left: auto; white-space: nowrap; }
 .figure .mapsvg.big text.name { font-size: var(--t-body); }
 .figure.map .caption { margin-top: var(--s2); }
 .figure.map .mapsvg { max-height: none; }
-
 /* The explore screen's fatigue bars (the world lane draws them). */
 .fat svg { display: block; width: 100%; height: auto; }
 .fat .bar { fill: var(--fatigue); opacity: .55; stroke: none; }
 .fat .bar.now { opacity: 1; }
 .fat text { font-size: var(--t-small); fill: var(--muted); }
 .fat text.v { fill: var(--ink); }
-
 /* ---- the find box ---- */
 dialog#find { border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--s3); width: min(560px, 90vw); background: var(--surface); color: var(--ink); font: 400 var(--t-body) / 1.5 var(--serif); }
 dialog#find::backdrop { background: var(--scrim); }
@@ -147,26 +82,13 @@ dialog#find form { display: flex; gap: var(--s2); }
 dialog#find input { flex: 1; font: inherit; padding: var(--s2); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
 dialog#find .hit { display: block; padding: var(--s2) 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
 dialog#find .hit small { color: var(--muted); }
-
 /* ---- the tooltip layer (the report's .tip is position: fixed from the top left) ---- */
 #tips { position: fixed; inset: 0; pointer-events: none; z-index: 90; }
 #tips .tip { pointer-events: auto; }
-
-@media (max-width: 1280px) {
-    #app { grid-template-columns: 168px minmax(0, 1fr) 280px; gap: var(--s3); padding: var(--s3); }
-}
-@media (max-width: 1040px) {
-    #app { grid-template-columns: minmax(0, 1fr); }
-    #app .rail { position: static; max-height: none; }
-    #app .ctx { position: static; height: 420px; }
-}
-
-
 /* =================================================================================================================================================
    PRIMITIVES (documented at the top of app/ui.js). An instrument: small labels, hairline rules where the data is tabular, 4px corners, the pack's art
    at report scale with its number on a chip, ink only for the one primary button.
    ================================================================================================================================================= */
-
 /* ---- controls: compact, hairline; ink is the one primary ---- */
 .btn { font: 600 13px / 1 var(--serif); padding: 7px 12px; border-radius: var(--radius); cursor: pointer; transition: background var(--duration-1), border-color var(--duration-1); }
 .btn.quiet:hover { border-color: var(--ink); background: var(--sunken); }
@@ -174,7 +96,6 @@ dialog#find .hit small { color: var(--muted); }
 .btn:disabled, .btn.off { color: var(--muted); border-style: dashed; }
 .btn.on { border-color: var(--ink); background: var(--sunken); color: var(--ink); }
 .btn:not(.quiet):hover { background: color-mix(in srgb, var(--ink) 88%, var(--surface)); }
-
 /* ---- headings: a kind line, the H1, a facts strip, sections in the report's small heading ---- */
 .sh { margin: 0 0 var(--s2); padding-bottom: var(--s1); border-bottom: 1px solid var(--rule); font: 600 var(--t-small) / 1.2 var(--serif); color: var(--muted); }
 .stage > .kind, .stage article > .kind { margin: 0; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); text-transform: none; }
@@ -187,7 +108,6 @@ dialog#find .hit small { color: var(--muted); }
 .split > section > .module, .split .minimap { margin: 0; }
 .more-row { color: var(--muted); font-size: var(--t-small); }
 .figure-note { font: 400 var(--t-small) / 1.3 var(--serif); color: var(--muted); }
-
 /* ---- a table: hairline rules between data rows, a small quiet head ---- */
 .tbl { width: 100%; border-collapse: collapse; font: 400 var(--t-body) / 1.3 var(--serif); }
 .tbl th { padding: 0 var(--s2) var(--s1) 0; border-bottom: 1px solid var(--rule); font: 600 var(--t-small) / 1.2 var(--serif); color: var(--muted); text-align: left; white-space: nowrap; }
@@ -205,14 +125,13 @@ dialog#find .hit small { color: var(--muted); }
 .tbl.rounds td { font-size: var(--t-small); }
 .tbl.beds td:first-child { white-space: nowrap; }
 .tbl .gl { width: 1.1em; height: 1.1em; margin-right: var(--s1); color: var(--muted); }
-
 /* ---- a badge: a small figure chip (a cost, a quantity, a price, a stat) ---- */
 .badge { display: inline-block; padding: 1px var(--s2); border-radius: var(--radius); background: var(--sunken); color: var(--ink); font: 600 var(--t-small) / 1.35 var(--serif); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .badge.col { color: var(--col); background: color-mix(in srgb, var(--col) 12%, var(--surface)); }
 .badge.xp { color: var(--xp); background: color-mix(in srgb, var(--xp) 12%, var(--surface)); }
 .badge.stat { background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); color: var(--muted); }
-.badge.good { color: var(--good); } .badge.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--surface)); }
-
+.badge.good { color: var(--good); }
+.badge.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--surface)); }
 /* ---- a verb tile: the glyph, the name, a short detail, the cost chips ---- */
 .vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(236px, 1fr)); gap: var(--s2); }
 .vtile { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; align-items: center; gap: var(--s3); min-height: 52px; padding: var(--s2) var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); color: var(--ink); text-align: left; text-decoration: none; cursor: pointer; font: 400 var(--t-body) / 1.2 var(--serif); transition: border-color var(--duration-1), background var(--duration-1); }
@@ -240,7 +159,6 @@ span.vtile { cursor: default; }
 .more-top .vtile .vg .gl { width: 16px; height: 16px; }
 .more-top .vtile .vc, .more-top .vtile .vd { display: none; }
 .more-top .more-tray { width: 100%; margin-top: 0; }
-
 /* ---- an item tile: the pack's art at report scale, a stat chip, a quantity or price chip, its rarity on the edge ---- */
 .itile { position: relative; display: inline-grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 1px solid var(--rarity, var(--rarity-common)); border-radius: var(--radius); background: var(--surface); cursor: pointer; vertical-align: middle; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rarity, var(--rarity-common)) 22%, transparent); }
 .itile:hover { background: var(--sunken); }
@@ -248,25 +166,31 @@ span.vtile { cursor: default; }
 .itile .ic { width: 44px; height: 44px; margin: 0; }
 .itile .badge { position: absolute; right: -4px; bottom: -6px; padding: 0 var(--s1); font-size: var(--t-small); box-shadow: 0 0 0 2px var(--surface); }
 .itile .badge.stat { right: auto; left: -4px; bottom: auto; top: -6px; background: var(--surface); }
-.itile.sm { width: 36px; height: 36px; } .itile.sm .ic { width: 28px; height: 28px; } .itile.sm .badge { display: none; }
-.itile.lg { width: 64px; height: 64px; } .itile.lg .ic { width: 52px; height: 52px; }
-.itile.xl { width: 72px; height: 72px; } .itile.xl .ic { width: 60px; height: 60px; }
+.itile.sm { width: 36px; height: 36px; }
+.itile.sm .ic { width: 28px; height: 28px; }
+.itile.sm .badge { display: none; }
+.itile.lg { width: 64px; height: 64px; }
+.itile.lg .ic { width: 52px; height: 52px; }
+.itile.xl { width: 72px; height: 72px; }
+.itile.xl .ic { width: 60px; height: 60px; }
 .itile.foe { border-color: var(--c-creature); }
 .itile.blank { border-style: dashed; border-color: var(--rule); color: var(--muted); font: 600 var(--t-title) / 1 var(--serif); cursor: help; }
 .itile.off { opacity: .5; }
 .itile .noic { font: 600 var(--t-body) / 1 var(--serif); }
 .tiles { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; padding: var(--s2) 0 var(--s1); }
-
 /* ---- a person chip: the tier dot, the name, one word ---- */
 .chips { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
 .pchip { display: inline-flex; align-items: baseline; gap: var(--s2); padding: 0; border: 0; background: none; color: var(--c-player); font: 400 var(--t-body) / 1.3 var(--serif); cursor: pointer; text-decoration: none; }
 .pchip:hover .pn { text-decoration: underline; text-decoration-color: currentColor; }
 .pchip .tdot { width: 7px; height: 7px; border-radius: 50%; background: var(--tier-0); align-self: center; flex: none; }
-.pchip[data-tier="1"] .tdot { background: var(--tier-1); } .pchip[data-tier="2"] .tdot { background: var(--tier-2); } .pchip[data-tier="3"] .tdot { background: var(--tier-3); } .pchip[data-tier="4"] .tdot { background: var(--tier-4); }
-.pchip[data-gone] { color: var(--muted); } .pchip[data-gone] .tdot { background: radial-gradient(circle, var(--surface) 0 38%, var(--tier-0) 44%); }
+.pchip[data-tier="1"] .tdot { background: var(--tier-1); }
+.pchip[data-tier="2"] .tdot { background: var(--tier-2); }
+.pchip[data-tier="3"] .tdot { background: var(--tier-3); }
+.pchip[data-tier="4"] .tdot { background: var(--tier-4); }
+.pchip[data-gone] { color: var(--muted); }
+.pchip[data-gone] .tdot { background: radial-gradient(circle, var(--surface) 0 38%, var(--tier-0) 44%); }
 .pchip small { color: var(--muted); font-size: var(--t-small); }
 .pchip.more { color: var(--muted); }
-
 /* ---- a stepper, a hint, the danger pips, a ladder rung ---- */
 .stepper { display: inline-flex; align-items: center; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
 .stepper b { min-width: 48px; text-align: center; font: 600 var(--t-body) / 1 var(--serif); }
@@ -284,18 +208,16 @@ span.vtile { cursor: default; }
 .rung { display: inline-flex; align-items: center; gap: var(--s2); }
 .rung .pips { margin: 0; }
 .rung b { font-weight: 600; }
-
 /* ---- a bar with its figure ---- */
 .bar { display: grid; grid-template-columns: 64px minmax(0, 1fr) 72px; gap: var(--s2); align-items: center; font: 400 var(--t-small) / 1 var(--serif); }
-.bar .bk { color: var(--muted); } .bar .bv { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bar .bk { color: var(--muted); }
+.bar .bv { text-align: right; font-weight: 600; font-variant-numeric: tabular-nums; }
 .bar .meter { display: block; width: 100%; height: 6px; box-shadow: none; }
-
 /* ---- a card: a head line (a name, a chip) and a body ---- */
 .card { padding: var(--s3); border-radius: var(--radius); }
 .card .chead { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s3); font: 600 var(--t-body) / 1.2 var(--serif); }
 .card .chead .gl { color: var(--muted); }
 .card .caside { margin-left: auto; font-weight: 400; }
-
 /* ---- a place graph: nodes laid over the edges ---- */
 .graph { position: relative; height: var(--h); margin-top: var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
 .graph .gedges { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -308,7 +230,8 @@ span.vtile { cursor: default; }
 .gnode.stood .gdot { background: var(--ink); }
 .gnode.unseen .gdot { border-color: var(--muted); border-style: dashed; }
 .gnode.unseen { color: var(--muted); }
-.gnode.barred { color: var(--muted); } .gnode.barred .gdot { border-color: var(--muted); border-style: dashed; border-radius: 3px; }
+.gnode.barred { color: var(--muted); }
+.gnode.barred .gdot { border-color: var(--muted); border-style: dashed; border-radius: 3px; }
 .gnode.here .gdot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 18%, transparent); }
 .gnode.here { color: var(--accent); }
 .gnode .gname { padding: 0 var(--s1); background: var(--surface); white-space: nowrap; }
@@ -319,45 +242,15 @@ span.vtile { cursor: default; }
 .gnode.go .gdot { border-style: solid; border-color: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ink) 9%, transparent); }
 .gnode.go:hover .gname { text-decoration: underline; text-decoration-color: var(--rule); }
 span.gnode { cursor: default; }
-.graph.walk .gnode { font-size: var(--t-body); } .graph.walk .gnode .gdot { width: 16px; height: 16px; }
+.graph.walk .gnode { font-size: var(--t-body); }
+.graph.walk .gnode .gdot { width: 16px; height: 16px; }
 .graph.walk .gelabel { font-size: var(--t-small); }
-
 /* ---- the sheets (the report's .modal) ---- */
 .modal-body .facts { margin-top: var(--s3); }
 .modal-body .answers { display: flex; gap: var(--s2); margin-top: var(--s4); }
 .modal .row { border-bottom: 0; padding: var(--s1) 0; }
 .modal .tbl td { padding-top: var(--s1); padding-bottom: var(--s1); }
-
 /* ---- the day log: the right column on every screen ---- */
-.daylog { display: flex; flex-direction: column; height: 100%; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
-.dhead { display: flex; align-items: center; justify-content: space-between; padding: var(--s2) var(--s3); border-bottom: 1px solid var(--rule); }
-.dhead h2 { margin: 0; font: 600 var(--t-body) / 1 var(--serif); }
-.dhead .step { display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--ink); cursor: pointer; }
-.dhead .step:hover:not(:disabled) { background: var(--sunken); }
-.dhead .step:disabled { color: var(--rule); cursor: default; }
-.dhead .step .gl { width: 16px; height: 16px; }
-.dhead .jump { margin-left: var(--s2); padding: 1px var(--s2); border: 1px solid var(--rule); border-radius: var(--radius); background: none; font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); cursor: pointer; }
-.daystrip { position: relative; height: 20px; margin: var(--s3) var(--s3) 0; border-radius: 2px; background: var(--sunken); }
-.daystrip .win { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
-.daystrip .mk { position: absolute; top: 4px; bottom: 4px; width: 3px; margin-left: -1px; border-radius: 1px; background: var(--muted); }
-.daystrip .mk.k-travel { background: var(--c-place); } .daystrip .mk.k-fight { background: var(--c-battle); } .daystrip .mk.k-trade { background: var(--col); }
-.daystrip .mk.k-social { background: var(--c-player); } .daystrip .mk.k-rest { background: var(--stress); } .daystrip .mk.k-hurt { background: var(--bad); }
-.daystrip .needle { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
-.dticks { display: flex; justify-content: space-between; margin: var(--s1) var(--s3) var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.daylog .entries { flex: 1; min-height: 0; overflow: hidden; padding: 0 0 var(--s2); border-top: 1px solid var(--rule); }
-.le { display: grid; grid-template-columns: 38px 16px minmax(0, 1fr) auto; gap: var(--s2); align-items: baseline; padding: var(--s2) var(--s3); border-left: 3px solid transparent; font: 400 var(--t-small) / 1.45 var(--serif); }
-.le .lt { color: var(--muted); font-variant-numeric: tabular-nums; }
-.le .lg { color: var(--muted); align-self: start; padding-top: 1px; } .le .lg .gl { width: 14px; height: 14px; }
-.le.k-travel .lg { color: var(--c-place); } .le.k-fight .lg { color: var(--c-battle); } .le.k-trade .lg { color: var(--col); }
-.le.k-social .lg { color: var(--c-player); } .le.k-rest .lg { color: var(--stress); } .le.k-hurt .lg { color: var(--bad); }
-.le.hurt .lx { color: var(--accent); }
-.le .lf { color: var(--muted); font-weight: 600; }
-.le.opens { cursor: pointer; } .le.opens:hover { background: var(--sunken); }
-.le.opens .lx::after { content: " ›"; color: var(--muted); }
-.le.latest { border-left-color: var(--accent); background: color-mix(in srgb, var(--accent) 6%, var(--surface)); }
-.le .ref[data-kind="item"] { font-weight: 400; }
-.daylog .unheard { padding: var(--s3); }
-
 /* ---- screens built from the primitives ---- */
 .now { padding: var(--s2) var(--s3); border-radius: var(--radius); }
 .now .say { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; font: 600 var(--t-body) / 1.4 var(--serif); }
@@ -365,12 +258,15 @@ span.gnode { cursor: default; }
 .setup { display: flex; align-items: center; gap: var(--s4); flex-wrap: wrap; padding-top: var(--s3); border-top: 1px solid var(--rule); }
 .setup .seg { gap: 0; }
 .setup .seg .btn { border-radius: 0; }
-.setup .seg .btn:first-child { border-radius: var(--radius) 0 0 var(--radius); } .setup .seg .btn:last-child { border-radius: 0 var(--radius) var(--radius) 0; margin-left: -1px; }
+.setup .seg .btn:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.setup .seg .btn:last-child { border-radius: 0 var(--radius) var(--radius) 0; margin-left: -1px; }
 .setup .btn:not(.quiet) { padding: 10px 20px; font-size: var(--t-body); }
 .setup .vtile { min-width: 200px; }
 .consq { display: inline-flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s3) var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: var(--radius); font: 600 var(--t-small) / 1.4 var(--serif); cursor: help; }
 .consq .gl { width: 16px; height: 16px; }
-.consq.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--rule)); } .consq.good { color: var(--good); } .consq.xp { color: var(--xp); }
+.consq.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--rule)); }
+.consq.good { color: var(--good); }
+.consq.xp { color: var(--xp); }
 .stage .answers { display: flex; gap: var(--s2); flex-wrap: wrap; margin-top: var(--s4); }
 .stage .answers .btn:not(.quiet) { padding: 10px 20px; font-size: var(--t-body); }
 .arrival .lede { margin-top: var(--s2); }
@@ -401,31 +297,25 @@ span.gnode { cursor: default; }
 .jday .btn { margin-top: var(--s2); }
 .mend .split-body { max-width: 120px; }
 .minimap .graph { margin-top: 0; }
-.minimap .graph.compact .gnode { font-size: var(--t-small); } .graph.compact .gnode .gdot { width: 10px; height: 10px; }
-
+.minimap .graph.compact .gnode { font-size: var(--t-small); }
+.graph.compact .gnode .gdot { width: 10px; height: 10px; }
 /* =================================================================================================================================================
    VIBRANCY: light, colour and motion; no words. The day arc, the hour's wash behind the page, the place banner, and a few things that breathe. All of it
    is built from the tokens above and all of it stands still under prefers-reduced-motion (the last block).
    ================================================================================================================================================= */
 @property --a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
-@property --wash { syntax: '<color>'; inherits: true; initial-value: transparent; }
-
 /* ---- the hour's wash: a very soft tint at the head of the page, warm at dusk, pale by day, cool at night ---- */
 body { position: relative; --wash: transparent; transition: --wash 2.4s ease; }
-body[data-phase="dawn"] { --wash: color-mix(in srgb, var(--col) 12%, transparent); }
-body[data-phase="day"] { --wash: color-mix(in srgb, var(--surface) 85%, transparent); }
-body[data-phase="dusk"] { --wash: color-mix(in srgb, var(--accent) 12%, transparent); }
-body[data-phase="night"] { --wash: color-mix(in srgb, var(--c-player) 14%, transparent); }
-body::before { content: ""; position: absolute; left: 0; right: 0; top: 44px; height: 320px; background: linear-gradient(to bottom, var(--wash), transparent); pointer-events: none; z-index: 0; }
-#app { position: relative; z-index: 1; }
-
 /* ---- the day arc: a half circle of sky; the sun crosses it by day, the moon by night ---- */
 .dayarc { display: block; overflow: visible; --s1: color-mix(in srgb, var(--col) 14%, var(--surface)); --s2: color-mix(in srgb, var(--c-player) 8%, var(--surface)); --s3: var(--s1); --g0: color-mix(in srgb, var(--col) 75%, transparent); }
 .dayarc[data-phase="dawn"] { --s1: color-mix(in srgb, var(--accent) 20%, var(--surface)); --s2: color-mix(in srgb, var(--col) 16%, var(--surface)); --s3: color-mix(in srgb, var(--c-player) 8%, var(--surface)); }
 .dayarc[data-phase="dusk"] { --s1: color-mix(in srgb, var(--c-player) 8%, var(--surface)); --s2: color-mix(in srgb, var(--col) 18%, var(--surface)); --s3: color-mix(in srgb, var(--accent) 26%, var(--surface)); --g0: color-mix(in srgb, var(--accent) 70%, transparent); }
 .dayarc[data-phase="night"] { --s1: color-mix(in srgb, var(--ink) 58%, var(--c-player)); --s2: color-mix(in srgb, var(--ink) 66%, var(--c-player)); --s3: var(--s1); --g0: color-mix(in srgb, var(--surface) 55%, transparent); }
-.dayarc .s1 { stop-color: var(--s1); } .dayarc .s2 { stop-color: var(--s2); } .dayarc .s3 { stop-color: var(--s3); }
-.dayarc .g0 { stop-color: var(--g0); } .dayarc .g1 { stop-color: transparent; }
+.dayarc .s1 { stop-color: var(--s1); }
+.dayarc .s2 { stop-color: var(--s2); }
+.dayarc .s3 { stop-color: var(--s3); }
+.dayarc .g0 { stop-color: var(--g0); }
+.dayarc .g1 { stop-color: transparent; }
 .dayarc .sky { stroke: none; }
 .dayarc .track { fill: none; stroke: color-mix(in srgb, var(--ink) 28%, transparent); stroke-width: 1; }
 .dayarc[data-phase="night"] .track { stroke: color-mix(in srgb, var(--surface) 35%, transparent); }
@@ -443,23 +333,13 @@ body::before { content: ""; position: absolute; left: 0; right: 0; top: 44px; he
 .dayarc .orb.ghost circle { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 2; }
 .dayarc[data-phase="night"] .orb.ghost circle { stroke: var(--surface); }
 .dayarc.small { width: 62px; height: 33px; }
-.dayarc.log { width: 168px; height: 90px; }
 .dayarc.large { width: 100%; max-width: 320px; height: auto; }
-#strip .stamp { display: inline-flex; align-items: center; gap: var(--s2); color: var(--muted); cursor: default; }
-#strip .stamp .dn { font: 400 var(--t-small) / 1 var(--serif); }
-.wx { display: inline-grid; place-items: center; color: var(--muted); } .wx .gl { width: 15px; height: 15px; }
-
+.wx { display: inline-grid; place-items: center; color: var(--muted); }
+.wx .gl { width: 15px; height: 15px; }
 /* ---- the day log's header carries the arc; the 24-hour strip below it is the detail ---- */
-.dhead { align-items: center; }
-.dhead .mid { display: grid; justify-items: center; gap: 2px; }
-.dhead .mid h2 { margin-top: -2px; }
 @keyframes le-in { from { opacity: 0; background: color-mix(in srgb, var(--accent) 16%, transparent); } to { opacity: 1; } }
-.le.fresh { animation: le-in .7s var(--ease) both; }
-
 /* ---- a screen change settles in; the stage is not redrawn for a refresh, only for a new screen ---- */
 @keyframes stage-in { from { opacity: 0; } to { opacity: 1; } }
-.stage.enter { animation: stage-in .34s var(--ease) both; }
-
 /* ---- the place banner: a band for concept art. Art goes in through --banner-image on [data-banner="<place id>"] and nothing else changes ---- */
 .banner { position: relative; display: flex; align-items: flex-end; min-height: 120px; margin: 0 0 var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; --t1: color-mix(in srgb, var(--col) 16%, var(--sunken)); --t2: color-mix(in srgb, var(--ink) 6%, var(--sunken)); }
 .banner[data-tone="field"] { --t1: color-mix(in srgb, var(--c-place) 26%, var(--surface)); --t2: color-mix(in srgb, var(--c-place) 12%, var(--sunken)); }
@@ -474,13 +354,10 @@ body::before { content: ""; position: absolute; left: 0; right: 0; top: 44px; he
 .banner[data-tone="labyrinth"] h1 .ref { color: var(--surface); }
 .banner + .facts { margin-top: 0; }
 .banner.in-sheet { min-height: 88px; margin: 0; border-width: 0 0 1px; border-radius: 0; flex: none; }
-
-
 /* ---- the rest screen: the arc beside the beds, and on the result ---- */
 .nightsplit { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 .nightarc { display: grid; place-items: center; align-self: center; }
 .nightarc.wide { justify-items: start; max-width: 300px; margin-top: var(--s3); }
-
 /* ---- gentle feedback ---- */
 .vtile, .itile, .btn, .le.opens, .tbl td { transition: box-shadow .14s var(--ease), border-color .14s, background .14s; }
 a.vtile:hover, button.vtile:hover { box-shadow: 0 3px 10px rgb(31 36 32 / .08); }
@@ -488,50 +365,31 @@ a.vtile:hover, button.vtile:hover { box-shadow: 0 3px 10px rgb(31 36 32 / .08); 
 .itile:hover { background: var(--sunken); }
 .tbl tbody tr:hover td { background: color-mix(in srgb, var(--ink) 3%, transparent); }
 .dial .arc { transition: stroke-dasharray 1s cubic-bezier(.3, .1, .2, 1); }
-
 /* ---- things that breathe, slowly ---- */
 @keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
 @keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 @keyframes needs { 0%, 100% { box-shadow: 0 0 0 0 transparent; border-left-color: var(--accent); } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 11%, transparent); border-left-color: color-mix(in srgb, var(--accent) 62%, var(--surface)); } }
-.doll { --hp: var(--hp-high); animation: breathe 5.5s ease-in-out infinite; transform-origin: center; }
-.doll[data-vit="mid"] { --hp: var(--hp-mid); } .doll[data-vit="low"] { --hp: var(--hp-low); animation-duration: 3.2s; }
-.doll .slot { box-shadow: 0 0 0 1px color-mix(in srgb, var(--hp) 28%, transparent); }
-.doll .slot.empty { background: color-mix(in srgb, var(--hp) 9%, var(--sunken)); opacity: .8; }
 .now { animation: needs 4s ease-in-out infinite; }
 .fighter .itile.foe { animation: bob 3.6s ease-in-out infinite; }
-
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
-
-
 /* ---- stability: a draw changes only what changed (ui.morph); these keep sizes from changing with state ---- */
-.stage { min-height: var(--stage-min, 0); }
-#strip .stripclock .cw { display: inline-block; min-width: 6ch; }
 .badge, .dial b { font-variant-numeric: tabular-nums; }
-.you .purse .badge { min-width: 5.5em; text-align: right; }
-.daylog .entries { scrollbar-gutter: stable; }
-
 /* =================================================================================================================================================
    NOTHING SCROLLS. The page is the window: html and body do not scroll, the app fills what is under the strip, and each column clips to its own region. Nothing
    may exceed the region it sits in: a list pages (ui.pager), a log shows its newest lines (ui.tail), the rest is one tap away. test-fit.html enforces it.
    Density steps down with the window's height through custom properties (below 860 px, then below 760 px).
    ================================================================================================================================================= */
 :root { --pad-y: var(--s2); --nav-h: 36px; --tile-h: 52px; --banner-h: 112px; --doll: 32px; --gap-y: var(--s3); --arc-log: 90px; }
-@media (max-height: 860px) { :root { --pad-y: 6px; --nav-h: 30px; --tile-h: 46px; --banner-h: 76px; --doll: 28px; --gap-y: 12px; --arc-log: 70px; } }
-@media (max-height: 760px) { :root { --pad-y: 4px; --nav-h: 26px; --tile-h: 42px; --banner-h: 60px; --doll: 24px; --gap-y: 8px; --arc-log: 54px; } }
-
+@media (max-height: 860px) {
+    :root { --pad-y: 6px; --nav-h: 30px; --tile-h: 46px; --banner-h: 76px; --doll: 28px; --gap-y: 12px; --arc-log: 70px; }
+}
+@media (max-height: 760px) {
+    :root { --pad-y: 4px; --nav-h: 26px; --tile-h: 42px; --banner-h: 60px; --doll: 24px; --gap-y: 8px; --arc-log: 54px; }
+}
 html, body { height: 100%; overflow: hidden; }
 body { display: flex; flex-direction: column; }
-#strip { position: relative; flex: none; }
-#app { flex: 1 1 0; min-height: 0; width: 100%; display: grid; grid-template-columns: var(--col-l, 184px) minmax(0, 1fr) var(--col-r, 320px); grid-template-rows: minmax(0, 1fr); gap: var(--s4); padding: var(--s3) var(--s4); align-items: stretch; overflow: hidden; }
-#app[data-bare="1"] { display: flex; justify-content: center; max-width: none; padding: var(--s3) var(--s4); }
-#app > * { min-height: 0; min-width: 0; overflow: hidden; }
-#app .rail { position: static; max-height: none; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
-#app .ctx { position: static; height: 100%; }
-.stage { display: flex; flex-direction: column; gap: var(--gap-y); max-width: 840px; margin: 0 auto; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
-.stage > * { margin: 0 !important; flex: 0 0 auto; }
-.stage.bare { max-width: 880px; }
 .stage > .fill, .stage > .split.fill { flex: 1 1 0; min-height: 0; }
 .fill { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
 .split { grid-template-rows: minmax(0, auto); }
@@ -542,86 +400,61 @@ body { display: flex; flex-direction: column; }
 .pitem[hidden], .tailbody > [hidden], .tbl tr[hidden] { display: none; }
 .cats { display: flex; gap: var(--s1); flex-wrap: wrap; }
 .cats button { padding: 3px var(--s3); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: none; color: var(--muted); font: 400 var(--t-small) / 1.3 var(--serif); cursor: pointer; }
-.cats button.on { color: var(--ink); border-color: var(--ink); } .cats button small { margin-left: 2px; }
+.cats button.on { color: var(--ink); border-color: var(--ink); }
+.cats button small { margin-left: 2px; }
 .more-row { padding: 0; border: 0; background: none; color: var(--muted); font: 400 var(--t-small) / 1.3 var(--serif); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; cursor: pointer; }
 .more-row:hover { color: var(--ink); }
-
 /* the day log: the newest lines that fit; older ones by a cursor */
-.daylog .tail { flex: 1 1 0; min-height: 0; }
-.daylog .tailbody, .daylog .entries { flex: 1 1 0; min-height: 0; overflow: hidden; border-top: 0; padding: 0; scrollbar-gutter: auto; }
-.dayarc.log { width: calc(var(--arc-log) * 1.87); height: var(--arc-log); }
-
 /* the rail at 12 places: grouped, quiet, and compact where the window is short */
-nav.side { gap: 1px; }
-nav.side a.nv { padding: 0 var(--s2); min-height: var(--nav-h); }
-nav.side .grp { margin: var(--s2) var(--s2) 2px; font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; opacity: .8; }
-nav.side .grp:first-child { margin-top: 0; }
-.rail .you { margin-top: var(--s2); padding-top: var(--s2); }
-.gearbox { margin-top: var(--s2); }
-.doll { grid-template-columns: repeat(3, var(--doll)); grid-template-rows: repeat(3, var(--doll)); }
-.slot { width: var(--doll); height: var(--doll); }
-.dials { margin-top: var(--s2); }
-.dial { width: 48px; } .dial svg { width: 40px; height: 40px; } .dial b { top: 12px; }
-@media (max-height: 800px) { .dial { width: 40px; } .dial svg { width: 34px; height: 34px; } .dial b { top: 9px; font-size: var(--t-small); } }
-
+.dial { width: 48px; }
+.dial svg { width: 40px; height: 40px; }
+.dial b { top: 12px; }
+@media (max-height: 800px) {
+    .dial { width: 40px; }
+    .dial svg { width: 34px; height: 34px; }
+    .dial b { top: 9px; font-size: var(--t-small); }
+}
 /* density in the stage */
 .tbl td { padding-top: var(--pad-y); padding-bottom: var(--pad-y); }
 .vtile { min-height: var(--tile-h); }
 .banner { min-height: var(--banner-h); }
-@media (max-height: 760px) { .banner .bt { padding: var(--s2) var(--s3); } .banner.in-sheet { min-height: 40px; } }
+@media (max-height: 760px) {
+    .banner .bt { padding: var(--s2) var(--s3); }
+    .banner.in-sheet { min-height: 40px; }
+}
 .facts { padding: var(--s1) 0; margin-top: 0; }
 .stage h1.display { font-size: 24px; }
 .now { padding: var(--s2) var(--s3); }
 .setup { padding-top: var(--s2); }
-
 /* sheets and search: sized to their content, capped to the window, never scrolling */
 .modal-body { overflow: hidden !important; display: flex; flex-direction: column; }
 .modal-body .sheet { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
 .search-results { overflow: hidden !important; }
 .modal { max-height: 92vh; }
-
 /* visible rows of tiles (the Pack's Shop and Make; a lane's legacy tray): nothing is revealed by a click */
 .also, .more-tray.open { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--s2); }
 .gatesrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
 .gatesrow .chip-btn { margin: 0; padding: 2px var(--s2); }
 .jrow { align-items: baseline; }
 .jrow .when { flex: 0 0 96px; }
-#app .rail { overflow: hidden; }
 .split.fill { display: grid; flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
 .split.fill > section, .split.fill > .module { min-height: 0; overflow: hidden; }
 .modal .fill, .modal .pbody, .modal .pager { flex: 1 1 auto; }
 .modal .pbody { max-height: 100%; }
 .split.fill { align-items: stretch; }
-
 .modal .pbody { max-height: calc(92vh - 260px); }
+@media (max-height: 800px) {
+    .arrival .premise, .stage .answers, .arrival .lede { margin-top: var(--s2); }
+    .arrival .facts { margin-top: var(--s2); }
+    .tbl.dealt td { padding-top: 2px; padding-bottom: 2px; }
+    .arrival h2.sh { margin: 0 0 var(--s1); }
 }
-
-@media (max-height: 800px) { .arrival .premise, .stage .answers, .arrival .lede { margin-top: var(--s2); } .arrival .facts { margin-top: var(--s2); } .tbl.dealt td { padding-top: 2px; padding-bottom: 2px; } .arrival h2.sh { margin: 0 0 var(--s1); } }
-
 /* =================================================================================================================================================
    LAYOUTS: the columns of #app are slim bar | left | stage | right, sized by data-layout (set at a route change, so the change animates and nothing re-flows under the reader):
      normal  rail (nav and You card) 184px | stage | day log 320px
      focus   slim bar 52px | the view's left panel 236px (none if it gives none) | stage, uncapped | the view's right panel 340px
      wide    slim bar 52px | stage, uncapped | a slim day log 60px
    ================================================================================================================================================= */
-#app { --c1: 0px; --c2: 184px; --c4: 320px; grid-template-columns: var(--c1) var(--c2) minmax(0, 1fr) var(--c4); column-gap: 0; }
-#app[data-layout="focus"] { --c1: 52px; --c2: 236px; --c4: 340px; }
-#app[data-layout="focus"][data-left="0"] { --c2: 0px; }
-#app[data-layout="wide"] { --c1: 52px; --c2: 0px; --c4: 76px; }
-#app[data-bare="1"] { --c1: 0px; --c2: 0px; --c4: 0px; }
-#app > .lcol { padding-right: var(--s4); }
-#app[data-left="0"] > .lcol, #app > .slimbar[hidden] { display: none; }
-#app > .stage { padding: 0 var(--s4); }
-#app[data-layout="focus"] .stage, #app[data-layout="wide"] .stage { max-width: none; }
-#app[data-bare="1"] .stage { padding: 0; }
-#app > .ctx { padding-left: 0; }
-.slimbar nav { display: flex; flex-direction: column; gap: 2px; align-items: center; }
-.slimbar a.nv { position: relative; display: grid; place-items: center; width: 36px; height: var(--nav-h); min-height: 24px; border-radius: var(--radius); color: var(--muted); text-decoration: none; }
-.slimbar a.nv:hover { color: var(--ink); background: var(--sunken); }
-.slimbar a.nv.here { color: var(--ink); background: var(--sunken); }
-.slimbar a.nv.locked { opacity: .45; }
-.slimbar a.nv .gl { width: 18px; height: 18px; }
-.slimbar a.nv .count { position: absolute; top: 0; right: 0; font: 600 var(--t-small) / 1 var(--serif); color: var(--accent); }
 .sidepanel { display: flex; flex-direction: column; height: 100%; min-height: 0; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
 .shead { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s2) var(--s3); border-bottom: 1px solid var(--rule); }
 .shead h2 { margin: 0; font: 600 var(--t-small) / 1.2 var(--serif); color: var(--muted); }
@@ -630,26 +463,13 @@ nav.side .grp:first-child { margin-top: 0; }
 .stabs button.on { color: var(--ink); border-bottom-color: var(--ink); }
 .sbody { flex: 1 1 0; min-height: 0; overflow: hidden; padding: var(--s3); display: flex; flex-direction: column; gap: var(--s2); }
 .sbody > .daylog { border: 0; margin: calc(-1 * var(--s3)); height: calc(100% + 2 * var(--s3)); }
-.ctx.slim .daylog { border-radius: var(--radius); }
-.daylog.slim .dhead { justify-content: center; padding: var(--s2) 0; }
-.daylog.slim .daylog.slim .le { grid-template-columns: 1fr; justify-items: center; padding: var(--s1) 0; gap: 0; border-left-width: 0; }
-.daylog.slim .le .lt { font-size: var(--t-small); }
-#app > .slimbar { grid-column: 1; } #app > .lcol { grid-column: 2; } #app > .stage { grid-column: 3; } #app > .ctx { grid-column: 4; }
-#app[data-bare="1"] > .stage { grid-column: 1 / -1; }
 .tail { min-height: 0; }
 .tailbody { flex: 1 1 0; min-height: 0; overflow: hidden; }
-
 /* the banner clips only its own art, never its words */
 .banner { overflow: visible; }
 .banner .bg { border-radius: inherit; overflow: hidden; }
 .banner.in-sheet { overflow: hidden; }
-
-
 /* THE MODAL OF EVERYTHING ('All 34 people'): every item at once, in the columns the window can hold; the button that opens it shows only when something does not fit */
-.allbar { flex: none; display: flex; justify-content: flex-end; padding-top: var(--s1); }
-.allbar[hidden] { display: none; }
-.allbtn { padding: 3px var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: 600 var(--t-small) / 1.3 var(--serif); cursor: pointer; }
-.allbtn:hover { border-color: var(--ink); background: var(--sunken); }
 .modal[data-size="all"] { width: min(1280px, 96vw); max-height: 94vh; }
 .modal[data-size="all"] .modal-head { align-items: center; gap: var(--s3); }
 .modal[data-size="all"] .allfind { margin-left: auto; }
@@ -661,8 +481,5 @@ nav.side .grp:first-child { margin-top: 0; }
 .allcol .tbl td { padding-top: 2px; padding-bottom: 2px; }
 .allcol .le { padding-top: 2px; padding-bottom: 2px; }
 .allcol .jrow { padding: 2px 0; }
-
 /* the guard: while the window is resized (and as the columns change at a route change) nothing animates */
 html.resizing *, html.resizing *::before, html.resizing *::after { transition: none !important; animation: none !important; }
-.daylog.slim .le { width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); padding-left: 0; padding-right: 0; }
-.daylog.slim .le > * { min-width: 0; }

@@ -64,7 +64,7 @@
 
     ['messages', 'people', 'tavern', 'knowledge', 'mind', 'propose'].forEach((n) => {
         const t = screen(n).textContent;
-        check(`the ${n} screen draws`, !!document.querySelector('.rail') && t.length > 400 && !/This screen broke|not built yet/.test(t), t.slice(0, 100));
+        check(`the ${n} screen draws`, !!document.querySelector('.ribs') && !!document.querySelector('.verso') && t.length > 400 && !/This screen broke|not built yet/.test(t), t.slice(0, 100));
     });
     out.insertAdjacentHTML('beforeend', `SMOKE-PEOPLE: ${passed} passed, ${failed} failed\n`);
 })();
