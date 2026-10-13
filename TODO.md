@@ -21,3 +21,15 @@ Real, unfixed, found by `vis lint` or while drawing mocks from real runs. Delete
 - A fact's "col fetched" and the knowledge board's most-sold fact give each fact of a bundled sale the whole sale's price (`analysis/src/knowledge.rs` `sold`): the price of one fact is not recorded. Needs owner (sim records a share per fact).
 - Test `the_life_the_monument_and_the_sheet_name_the_one_cause_of_a_death` (a2-worldlab) fails on `main`: its test world no longer has a death with a nameable cause since the engine stopped dead actors acting. Needs a fixture that has one, or a different assertion: needs owner.
 
+## Web client prototype (game/)
+
+Gaps the prototype hit against the protocol, each a contract question for the owner:
+
+- `Observation.mind` is empty for an external controller, so a person cannot read their own plan; the Mind screen shows a native twin's plan with a note. The standing plan is not in the observation either.
+- A `battle` request carries no log; the fight screen composes its log from changes between requests.
+- A by-hand fight has no deadline in the observation, and `set-policy` is refused while one waits.
+- `relationships[].dead` carries no day or cause; after death a person gets no final observation.
+- The history page spoils the world: the prototype opens its link only after death (owner to confirm).
+- Prototype data covers only the Town of Beginnings, West Field and East Hills (levels 1 to 3, one starter policy); more floors need more captures (`scripts/visual/game_capture.py`).
+- The +2 temper (50 col and 4 bone) was quoted but never tried; "hide units" per take is a guess; Steeped Draught lands all at once instead of over hours.
+
