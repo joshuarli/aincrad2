@@ -303,10 +303,12 @@ impl<'a> Ctx<'a> {
 
     /// A term of the rules as one line of a glossary's first screen: a few words on what it is, and its figures. A body part is the
     /// body it belongs to and what it does; a technique is its effect with its timing and cost; a trait is what it does and how
-    /// many hold it. `tip` is the term's opening line, which is the note of any other.
-    pub(super) fn glossary_row(&self,term:Term,tip:&str)->(String,String) {
+    /// many hold it. `tip` is the term's opening line as plain text and `lede` the same as markup, which is the note of any other:
+    /// the markup keeps the links the line has. The note and the figures are markup.
+    pub(super) fn glossary_row(&self,term:Term,tip:&str,lede:Option<&str>)->(String,String) {
         let (pack,content,saved)=(self.pack(),&self.saved.content,self.saved);
         // The first sentence of the opening line, or the second where the first only says what a trait is for.
+        let opening=lede.map_or_else(||escape(tip),str::to_owned);
         let note=|text:&str|{
             let mut sentences=text.split(". ");
             let first=sentences.next().unwrap_or(text);
@@ -324,17 +326,17 @@ impl<'a> Ctx<'a> {
                 // A part that gives the whole of a function is the usual part; one that gives a share of it is told by the share.
                 let gives:Vec<String>=def.capacities.iter().filter(|(_,amount)|*amount<1000).map(|(capacity,amount)|format!("{} {}",self.term_label(Term::Rule(Rule::Capacity(*capacity))),percent(i64::from(*amount)))).collect();
                 if !gives.is_empty() {said.push(format!("gives {}",gives.join(", ")));}
-                (said.join(", "),format!("integrity {} · {} of blows · vital {}",def.integrity,percent(i64::from(struck)),percent(i64::from(def.vital_share))))
+                (escape(&said.join(", ")),format!("integrity {} · {} of blows · vital {}",def.integrity,percent(i64::from(struck)),percent(i64::from(def.vital_share))))
             },
             Term::Rule(Rule::Ability(id))=>{
                 let def=&pack.abilities[id.index()];
                 let mut figures=vec![def.startup.to_string(),def.recovery.to_string()];
                 if def.cooldown>0 {figures.push(def.cooldown.to_string());}
                 let mut said=format!("{} ticks",figures.join(" · "));
-                for (gauge,amount) in &def.costs {said.push_str(&format!(" · {amount} {}",self.term_label(Term::Rule(Rule::Gauge(*gauge)))));}
+                for (gauge,amount) in &def.costs {said.push_str(&format!(" · {amount} {}",self.mention(Rule::Gauge(*gauge))));}
                 // A technique's effect as the rules word it runs long: its damage and what it does on a hit are said in the few words
                 // a first screen has room for ("170% slash; bleeding 42 ticks").
-                let mut effect=note(tip);
+                let mut effect=note(&opening);
                 if let Some(first)=effect.get(..1).map(str::to_lowercase) {effect.replace_range(..1,&first);}
                 for (long,short) in [(" weapon "," "),(" damage;",";"),("; on hit: applies ","; "),("; on hit: ","; "),("on hit: ",""),("the target ",""),(" for "," ")] {effect=effect.replace(long,short);}
                 if let Some(trimmed)=effect.strip_suffix(" damage") {effect=trimmed.to_owned();}
@@ -343,12 +345,12 @@ impl<'a> Ctx<'a> {
             Term::Trait(id) if content.traits[id.index()].family!=TraitFamily::Temperament=>{
                 let def=&content.traits[id.index()];
                 let holders=saved.world.players.iter().filter(|player|player.sheet.level(id)>0).count();
-                let mut said=note(tip);
-                if let Some(first)=said.get(..1).map(str::to_lowercase) {said.replace_range(..1,&first);}
-                if let Some(opposite)=def.opposite {said.push_str(&format!("; opposite of {}",content.traits[opposite.index()].title));}
-                (said,format!("{holders} of {}",saved.world.players.len()))
+                let mut line=note(&opening);
+                if let Some(first)=line.get(..1).map(str::to_lowercase) {line.replace_range(..1,&first);}
+                if let Some(opposite)=def.opposite {line.push_str(&format!("; opposite of {}",escape(&content.traits[opposite.index()].title)));}
+                (line,format!("{holders} of {}",saved.world.players.len()))
             },
-            _=>(note(tip),String::new()),
+            _=>(note(&opening),String::new()),
         }
     }
 
@@ -756,7 +758,7 @@ impl<'a> Ctx<'a> {
                     Standing::Skill=>"Skill (has a cooldown)",
                     Standing::Basic=>"Basic",
                 };
-                let eyebrow=match (technique,standing) {(false,_)=>"Action",(true,Standing::Basic)=>"Technique",(true,Standing::Skill)=>"Skill technique",(true,Standing::Signature)=>"Signature technique",(true,Standing::Ultimate)=>"Ultimate technique"};
+                let eyebrow=match (technique,standing) {(false,Standing::Basic)=>"Action",(true,Standing::Basic)=>"Technique",(_,Standing::Skill)=>"Skill technique",(_,Standing::Signature)=>"Signature technique",(_,Standing::Ultimate)=>"Ultimate technique"};
                 Explained::new(eyebrow,title,summary)
                     .fact("Effect",effects)
                     .fact("Timing",Prose::new(self.ability_timing(def))).fact("Cost",costs)

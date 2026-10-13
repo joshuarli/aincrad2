@@ -94,3 +94,10 @@ button.finder { width: 100%; color: var(--muted); font: 400 var(--t-small) / 1.4
 :is(.guide, .people) .ref[data-rank] { font-weight: 400; }
 :is(.guide, .people) .ref[data-medal] { --dot: var(--tier); }
 :is(.guide, .people) .ref[data-medal]::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: var(--s1); border-radius: 50%; background: var(--dot); vertical-align: .08em; }
+/* A word in a glossary entry takes the colour of what it is about: the pool a person stat draws on, and the hurts. */
+.gent [data-term^="stat-fatigue"] { --term: var(--fatigue); }
+.gent [data-term^="stat-hp"], .gent [data-term="word-health"] { --term: var(--hp-high); }
+.gent [data-term^="stat-stress"] { --term: var(--stress); }
+.gent [data-term="word-health"] { color: var(--hp-high); }
+.gent [data-term^="wound-"] { --term: var(--bad); }
+.gent [data-term="word-infection"], .gent [data-term="word-bleeding-out"] { color: var(--bad); }

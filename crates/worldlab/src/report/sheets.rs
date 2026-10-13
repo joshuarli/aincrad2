@@ -764,6 +764,7 @@ impl<'a> Ctx<'a> {
             } else if let Some(parent)=self.fold_parent_of(target) {
                 // The tooltip is the term's opening line; the rest of its sheet goes where the term belongs. The sheet it is folded
                 // into shows the opening line beside the term, so it is not said twice, except where it links.
+                let lede_said=first_lede(&entry.body).map(str::to_owned);
                 let rest=if entry.tip.is_empty() {first_lede(&entry.body).map(|lede|{
                     entry.tip=super::prose::plain(lede).trim().to_owned();
                     if lede.contains(" data-term=")||lede.contains(" data-ref=") {entry.body.clone()} else {entry.body.split_once("</p>").map_or("",|(_,rest)|rest).to_owned()}
@@ -771,7 +772,7 @@ impl<'a> Ctx<'a> {
                 // A glossary says each of its terms in a line on its first screen, from the term and its opening line.
                 let row=match (target,parent) {
                     (Ref::Term(term),Ref::Index(_)|Ref::Listing(_))=>{
-                        let (note,figures)=self.glossary_row(term,&entry.tip);
+                        let (note,figures)=self.glossary_row(term,&entry.tip,lede_said.as_deref());
                         Some(super::folds::GlossaryRow {term,note,figures})
                     },
                     _=>None,

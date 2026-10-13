@@ -224,15 +224,15 @@ impl Ctx<'_> {
                 let base=numbered(&fold.title).expect("a repeated entry is numbered");
                 let note=row.map_or(String::new(),|row|if row.note.contains("gives") {format!("{} each",row.note)} else {row.note.clone()});
                 (format!("{base} ×{times}"),note)
-            } else {(fold.title.clone(),row.map_or_else(||fold.tip.clone(),|row|row.note.clone()))};
+            } else {(fold.title.clone(),row.map_or_else(||super::escape(&fold.tip),|row|row.note.clone()))};
             let name=if times>1 {super::escape(&title)} else {name_of(fold)};
             if groups.last().is_none_or(|(eyebrow,_)|*eyebrow!=fold.eyebrow) {groups.push((fold.eyebrow.clone(),Vec::new()));}
-            groups.last_mut().expect("a group was just made").1.push(context! {name=>html(name),note,figures=>row.map_or("",|row|row.figures.as_str())});
+            groups.last_mut().expect("a group was just made").1.push(context! {name=>html(name),note=>html(note),figures=>html(row.map_or(String::new(),|row|row.figures.clone()))});
             at+=times;rows+=1;
         }
         let more=folds.len()-at;
         self.assets.render("glossary-overview.html",context! {
-            rule=>self.glossary_rule(part),
+            rule=>html(self.glossary_rule(part)),
             kinds=>kinds.iter().map(|(eyebrow,key)|context! {said=>*eyebrow,link=>html(self.assets.render_inline("term-mention.html",&[("key",key),("attrs",""),("label",&super::escape(eyebrow))]))}).collect::<Vec<_>>(),
             groups=>groups.into_iter().map(|(eyebrow,rows)|context! {eyebrow,rows}).collect::<Vec<_>>(),
             rest=>(more>0).then(||context! {said=>format!("and {} more {}",super::grouped(u64::try_from(more).expect("a count fits")),if more==1 {"entry"} else {"entries"}),key=>self.key(Ref::Listing(part))}),
@@ -251,7 +251,10 @@ impl Ctx<'_> {
                     _=>String::new(),
                 }
             },
-            IndexPart::Fight=>"Every action is told as: ticks of startup and recovery, a cooldown, a stamina cost. A skill is a named technique or one with a cooldown; a signature is a creature's heavy blow.".to_owned(),
+            IndexPart::Fight=>{
+                let stamina=self.pack().core.stamina.map_or_else(||"stamina".to_owned(),|gauge|self.mention_as(Rule::Gauge(gauge),"stamina"));
+                format!("Every action is told as: ticks of startup and recovery, a cooldown, a {stamina} cost. A skill is a named technique or one with a cooldown; a signature is a creature's heavy blow.")
+            },
             IndexPart::Lore=>{
                 let costs=a2_content::LEVEL_COST.iter().map(i32::to_string).collect::<Vec<_>>();
                 let (last,rest)=costs.split_last().expect("a trait has levels");

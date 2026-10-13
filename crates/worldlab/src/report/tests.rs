@@ -2329,14 +2329,19 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
         }
     }
     // The floors reached by then: the first tab knows nothing of the floor above.
-    // Everything a tab has reached is in its directory, or among the places no one has been to.
-    let everything=|tab:&str|{
-        let places=templates(&html).into_iter().filter(|(known,serves,_)|*known=="index-places"&&serves.as_ref().is_none_or(|tabs|tabs.contains(&tab))).map(|(_,_,body)|body).next().unwrap_or("");
-        format!("{}{places}",entry_in(&html,tab,"directory-all"))
+    // Everything a tab has reached is in its directory, the places no one has been to by a count: the first tab knows nothing of
+    // the floor above, and the places nobody has been to are one sheet, told as of the end, that every tab opens.
+    let (lower_directory,upper_directory)=(entry_in(&html,"floor-1","directory-all"),entry_in(&html,"floor-2","directory-all"));
+    assert!(!lower_directory.contains("Taurus Throne")&&!lower_directory.contains("Asterius"),"the first floor knows nothing of the floor above");
+    let throne=templates(&html).into_iter().filter(|(known,..)|*known=="index-places").map(|(_,_,body)|body).next().unwrap_or("");
+    assert!(upper_directory.contains("Taurus Throne")||throne.contains("Taurus Throne"),"the second floor names its throne");
+    assert!(upper_directory.contains("Asterius"),"the second floor names its lord");
+    // The places named, and the places no one has been to, as many as there are places on the floors reached.
+    let reached=|directory:&str|{
+        let unvisited=directory.split("and ").skip(1).find_map(|rest|{let (count,tail)=rest.split_once(' ')?;tail.starts_with("more that no one has been to").then(||count.replace(',',"").parse::<usize>().ok()).flatten()}).unwrap_or(0);
+        directory.matches("data-kind=\"location\"").count()+unvisited
     };
-    let (lower_directory,upper_directory)=(everything("floor-1"),everything("floor-2"));
-    assert!(!lower_directory.contains("Taurus Throne")&&!lower_directory.contains("Asterius")&&upper_directory.contains("Taurus Throne")&&upper_directory.contains("Asterius the Taurus King"));
-    assert_eq!((lower_directory.matches("data-kind=\"location\"").count(),upper_directory.matches("data-kind=\"location\"").count()),(saved.content.locations.len()-1,saved.content.locations.len()));
+    assert_eq!((reached(lower_directory),reached(upper_directory)),(saved.content.locations.len()-1,saved.content.locations.len()));
     let (lower_guide_sheet,upper_guide_sheet)=(entry_in(&html,"floor-1","directory-floor"),entry_in(&html,"floor-2","directory-floor"));
     assert!(lower_guide_sheet.contains("<span class=\"detail\">Floor 1 · fell day 5</span>")&&!lower_guide_sheet.contains("Floor 2"));
     assert!(upper_guide_sheet.contains("<span class=\"detail\">Floor 1 · fell day 5</span>")&&upper_guide_sheet.contains("<span class=\"detail\">Floor 2 · fell day 9</span>"));
