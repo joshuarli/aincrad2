@@ -1,7 +1,7 @@
 # Verification status report
 
 Status: **developmental; campaign open**. This checkpoint records the
-integration at root `00a5d829` on 2026-10-13. It is not a release
+integration at root `f3540193` on 2026-10-13. It is not a release
 qualification, certification, or proof that Rust implements every modeled rule.
 
 ## Proof state
@@ -44,11 +44,12 @@ diagnostic is not the exact `make verification-negative` build-wrapper run; see
 Since that frozen proof result, copied-proof admission changed at root
 `f76d3062` to require a mandatory audited proof registry and retained Lean
 runtime from an immutable audited fresh pipeline. Copied-input pins were bound
-at `fccfad96`; independent review `ecd1f64a` and root `00a5d829` close the
-source-scoped P2 finding. This is not yet an end-to-end executable result: a
-CLI built from the new source is not available, and consumer-ownership checks
-remain pending. It does not establish fresh audited proof admission or close
-D6.
+at `fccfad96`; independent review `ecd1f64a` closed the source-scoped P2
+finding. The reproduction and workflow consumers are integrated at current
+root `f3540193` and scoped independent review `528d751c` found no P1/P2 in those
+reviewed slices. The frozen CLI and its end-to-end admission gates are still
+pending; source approval does not establish current executable proof admission
+or close D6.
 
 ## Source-scoped native observations
 
@@ -113,28 +114,33 @@ Cardinal check used a stale artifact missing a template; the matching compiler
 passes, so no current Native defect is claimed. This direct diagnostic
 is not a captured `/5` producer report, and A39 remains `not-run` for R8.
 
-The proposed `/5` producer change is unmerged, and whole-producer approval is
-withheld. The review reproduced a completed peer retaining numeric process-group
-authority and later killing a controlled surrogate; its narrow terminal
-disarming fix is approved. The current group helper (`8b4fd91a` plus `9882121c`)
-has 10 focused checks passing. Its real auto-reap inner check is ignored by
-ordinary test discovery but is exercised by the outer real-Bash inherited-
-`SIGCHLD` test. The implementation is Linux-only and explicitly rejects macOS.
-Independent implementation review found a concrete P2: `shutdown(&self)` could
-succeed while a group remains reserved, allowing group termination to launch a
-helper after the boundary is closed. The owner is changing this to
-`shutdown(&mut self)`; the borrowed guard prevents that ordering, as confirmed
-by an actual Rust E0502 negative check, with the `Closed` fence retained. That
-owner change is not yet merged or tested in the helper; its 10 passing focused
-checks do not settle this finding or grant producer approval. Adoption remains
-pending across all five consumers, including three disjoint consumer-owner
-checks and Peer. The helper
-is not accepted as a safe `/5` initialization or an approved producer change.
-The source `/5` proof-credit fix is merged and independently approved; the new
-CLI and supervisor checks remain pending. The earlier `/4` raw-proof negative
-applies to that historical source and does not establish a current-source flaw.
-These results do not promote any R8 row; the matrix register remains `not-run`.
-A38 and A40 remain open.
+The release-init ownership source, including the frozen shared group-lifecycle
+source, is integrated across all five actual consumers at root `f3540193`:
+shared helper changes `8b4fd91a`, `9882121c`,
+`42ef6685`, `72612e59` and `7e211fae`; Peer `9cb1b1c3`; A42 `7a106775` and
+`9abd3dc8`; reproduction `c526518b`; and workflow `6f9ca957`, `adf0f003` and
+`ab55f48e`. Scoped independent reviews approved the helper, Peer and Main
+shutdown scopes (`5b32dc41`: 13 helper, 6 Peer and 2 Main shutdown checks), the
+A42 first-lost-wait/ordinary/sticky-joined-panic scope (`4a90c865`), and the
+proof-admission/reproduction/workflow scope (`528d751c`: 14 local checks and
+full-workflow terminal-guard checks covering zero dispatch on all 18 failed
+rows while preserving normal failure continuation). No P1/P2 remains in these
+reviewed slices; this is source approval, not current CLI or overall producer
+qualification. The earlier 12-pass `e0` helper log remains valid for its
+narrower tested snapshot.
+
+The corrected helper has 13 ordinary focused checks passing; its real
+auto-reap inner check is ignored in ordinary discovery but exercised by the
+outer real-Bash inherited-`SIGCHLD` test. The implementation is Linux-only and
+explicitly rejects macOS. The earlier Closed-state P2 is resolved by
+`shutdown(&mut self)`, borrowed guard lifetimes, a retained `Closed` fence, and
+an actual Rust E0502 negative check. These findings and controls do not establish
+a safe `/5` initialization or producer execution. The source `/5` proof-credit
+fix is merged and independently approved; frozen CLI and supervisor checks
+remain pending. The earlier `/4` raw-proof negative applies to that historical
+source and does not establish a current-source flaw. These results do not
+promote any R8 row; the matrix register remains `not-run`. A38 and A40 remain
+open.
 
 Six bounded reader tracks remain tied to their recorded subjects: Codex's 127
 paired inputs do not compare every token-role class; Telling's 267 independent
@@ -164,25 +170,27 @@ mutation admission is a separate boundary and remains disabled. See the
 [adversarial route review](reviews/release-reader-routing-adversarial.md), and
 [current formal release review](reviews/formal-release-current.md).
 
-The presentation main integrated `d1c399a7` through root `d929126a`; it changes
-producer/release identity while leaving Native causal source
-`2f0f5ea9353dce98c8a4c637e516f5896511e75e71958a02f5e8ef623a772f43` unchanged.
-The focused compiler-free consumer-graph check passed 1/1 against artifact
-`f5f982e8d2da66ee`; see `.work/evidence/consumer-graph-native586.log`. Its
-Cargo manifest/lock graph inputs are identical on the merged main. The merged
-main changes 133 presentation-crate files and two Telling-content changes,
-with no causal-crate, root-manifest, configuration or toolchain changes. The
-narrow graph result retains its prior scope. Producer source and release inputs
-did change, so the campaign's literal D7 baseline restriction is unmet by these
-authorized upstream user-main changes, not by campaign-native simulation edits.
+Presentation main remains `d1c399a7`; it changes producer/release identity,
+while the current root's Native crate sources, manifests and lockfile,
+configuration, toolchain, tools and numeric envelope are identical to that
+main. Native causal source
+`2f0f5ea9353dce98c8a4c637e516f5896511e75e71958a02f5e8ef623a772f43` is
+unchanged. The focused compiler-free consumer-graph check passed 1/1 against
+artifact `f5f982e8d2da66ee`; see
+`.work/evidence/consumer-graph-native586.log`. Its manifest/lock graph inputs
+are identical on current main, but that narrow test does not qualify the current
+release executable. Producer/release identity still differs from the earlier
+baseline because of authorized presentation-main changes; the literal D7
+baseline restriction is therefore unmet by upstream main changes, not by
+campaign-native simulation edits.
 
 ## Remaining qualification
 
 No passing full `reference-v1` profile is established. No closing release or
 release-profile executable has been nominated, and there is no passing full
-profile, completed dossier reproduction, current full workflow, current-main CI
-or determinism result, closing drills, safe `/5` initialization, or
-O1 three-seed comparison. No qualified performance, time, memory, or binary-
+profile, completed dossier reproduction, current full-workflow execution,
+current-main CI or determinism result, closing drills, safe `/5` initialization,
+or O1 candidate comparison. No qualified performance, time, memory, or binary-
 size baseline is established; **perf gate deferred: host busy**. The sole
 captured Native `make ci` run used frozen check `58665236` before the
 presentation-main merge and ended in failure; session `43028` was reaped. Its
@@ -200,7 +208,29 @@ There, deallocations were 2,134,030 versus 2,134,027, with other counters
 equal. Determinism passed for five seeds (the battle stage reproduced
 3,630 fights), and layout passed all 18 checks. Battle-check duration was
 143.18 seconds operationally, not a qualified performance measurement. There
-was no rerun against root `00a5d829`; this result is not current-main CI
+was no rerun against current Native source at root `f3540193`; this result is
+not current-main CI qualification.
+
+The current frozen-source Cargo CLI build is still running in the closing
+worktree; see `.work/evidence/closing-cli-build.log`. Its matching Native
+RELEASE worldlab/Cardinal build is also in progress at
+`.work/evidence/closing-native-build-f3540193.log`. Neither completed build has
+produced a current executable or gate result yet.
+
+An actual unmodified baseline run for root `9427d2f6` is complete. Its release
+worldlab/Cardinal build passed in 18m29 operationally (not a performance result).
+The retained release ID is
+`6ad465fe66b10d2dc50eedfeb70b8891b224fa3823e0f4fffee0579fb626d1a4`; semantic
+identity is
+`941c96f9151a0b17f18485dc014c68410609e67bf8e1d348f03d16adcc3d9e67`. The
+baseline batch exited 0 with 200 players, three floors, a 60-day cap and seeds
+1, 2 and 42: seed 1 stalled on day 60; seed 2 cleared the floor with boss 3 on
+day 46; seed 42 stalled on day 60. Build and batch evidence is in
+`.work/evidence/o1-baseline-9427d2f6/release-build.log` and
+`.work/evidence/o1-baseline-9427d2f6/batch.log`. Full run files remain under
+`batch/`, including `metrics.json` and each seed's `meta.json`; metrics-only
+mode skipped rendering, not storage. The candidate batch and baseline comparison
+have not run, so this baseline alone does not establish O1 or release
 qualification.
 
 Historical reader, workflow, dossier, and server observations remain scoped to
