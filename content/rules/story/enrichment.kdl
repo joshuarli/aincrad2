@@ -1,8 +1,7 @@
 pack "story"
 
-// Shapes of everyday life, each written after it was seen in a finished world. Shapes
-// that were looked for and not found there are listed in docs/STORY.md with what the
-// chronicle would have to record for them.
+// Add a shape of everyday life only after seeing it in a finished world. If an expected
+// shape is absent, identify the chronicle evidence needed to recognize it.
 
 // Agreed to something drunk, and did it.
 storylet "the-drunk-promise-kept" {

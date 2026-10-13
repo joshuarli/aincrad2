@@ -1,5 +1,5 @@
-//! Verification wire v2: records of state-bearing domains. The rules are in
-//! `verification/protocol/SPEC.md`; the Lean oracle implements them independently.
+//! Verification wire v2 carries records of state-bearing domains. The Lean oracle
+//! implements the same rules independently.
 //!
 //! A record carries a case identity, a semantic profile, a domain, opaque versioned
 //! projections owned by the domain, a normalized input, a result class, ordered events
