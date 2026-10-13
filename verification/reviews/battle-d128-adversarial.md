@@ -8,8 +8,9 @@ not approval of the current-main implementation, the 50 R8 rows, or reference-v1
 The `FS.removeFromFight` repair is approved for its modeled clocks/actions/pending/work
 projection. The eight exact existing fingerprint replacements below are approved;
 the two new declarations are approved as bounded **INSTANCE** rows only.
-Full BTL-12/profile approval is withheld: the approved profile still states the
-opposite same-tick rule, and the contract does not yet register its new instance anchors.
+The initial BTL-12/profile findings and their follow-up disposition are recorded
+below; the final follow-up accepts the corrected scoped profile wording and instance
+references without claiming whole-contract or profile qualification.
 No registry, contract, profile, production or model file was authored by this review.
 
 ## Native reference and mapping
@@ -37,7 +38,7 @@ the constructed same-side helper counterexample and killer-side control remain t
 It also does not close the queued-turn-then-source-loss counterexample or infer that
 its modeled interleaving is reachable through the production pump.
 
-## Findings requiring the smallest correction
+## Initial findings requiring the smallest correction
 
 1. **Stale approved profile, blocking profile approval.**
    `verification/contracts/profiles/reference-v1.battle.json`,
@@ -162,3 +163,52 @@ build, all-battle suite, PostgreSQL drill, release build, performance gate, form
 push, certificate or profile qualification was run. Universal removal, reaction and
 refund fidelity, down/depart concrete controls, native extraction, and complete
 settlement invariant/termination claims remain open. All 50 R8 rows remain unqualified.
+
+## Follow-up review of `0c133b54`
+
+Owner follow-up `0c133b54` was consumed as `a05d2aff` after the repair and
+initial review. The D128 statements in `BTL.simultaneous.mutual-lethal`,
+`BTL.simultaneous.release-set` and `BTL.source.invalidation` now distinguish
+startup cancellation on actor removal from source-part/gear loss while living.
+Their corrected authority and that scoped semantic wording are accepted.
+The theorem is now precisely named `released_action_survives_part_or_gear_loss`;
+its unchanged type is still solely the `FS.lostStep` implication.
+BTL-12 now names both finite instances as formal declarations and witnesses and
+expressly disclaims a universal startup-cancellation proof. Those corrections
+close the profile contradiction, theorem-name ambiguity and missing-instance
+references identified in the initial review.
+
+Two requested metadata details remain absent from BTL-12: `depends` should include
+`FS.fDie` and `FS.removeFromFight`, and `gaps` should explicitly state that the
+launched-projectile instance has empty effects and establishes only dispatch and
+retirement, not nonzero damage or frozen-payload parity. The detailed limit above
+continues to bind this review. Historical conformance/mutation status is not fresh
+D128 evidence; whole BTL-12 and reference-v1 qualification remain unapproved.
+
+Rebuilding FightTheorems, independently printing all 24 scoped rows, a corrected
+scratch registry axiom/closure audit, fresh FightTheorems kernel replay and the
+nine existing independent controls all pass after this follow-up. The rename
+changes exactly one additional fingerprint, to
+`8d23f07d7094e93a1645ff80902986ed30426237cc2d4ed80ae8f44929ac6c00`.
+All other 23 hashes match the first review: the eight prior changed closures and
+the two INSTANCE additions remain exactly approved. No new native checks ran.
+
+Patch-ready current registry rows follow. In both main and hardening registries,
+remove the old `released_action_survives_source_loss ed25f568...` row and replace
+it with the first renamed row. Replace only the eight previously named existing
+rows; add only the two new INSTANCE rows. Leave every other existing row alone.
+The persistent registries were intentionally not edited by this reviewer.
+
+```text
+Aincrad.Battle.FightTheorems Aincrad.Battle.released_action_survives_part_or_gear_loss 8d23f07d7094e93a1645ff80902986ed30426237cc2d4ed80ae8f44929ac6c00
+Aincrad.Battle.FightTheorems Aincrad.Battle.same_side_helper_currently_receives_assist d8583c431d79ad5d965804334ce7601787b2b4ece6e123eda00b899be392e883
+Aincrad.Battle.FightTheorems Aincrad.Battle.killer_side_helper_currently_receives_assist e292a8f3fb94142cdef482e11f852c44c2601be442fffa70038309a43adf1dad
+Aincrad.Battle.FightTheorems Aincrad.Battle.decisive_fall_orders_milestone_tide_before_next_decision f47c881dfa79e6d9cada009b7aa11dae37e36c49366fe86f738935e41221e911
+Aincrad.Battle.FightTheorems Aincrad.Battle.zero_vitality_start_is_not_decisive_defeat 94bd9bba6d91d528f32662ae7d30e9063c92ed18b6ea98913e5b2be697053fb8
+Aincrad.Battle.FightTheorems Aincrad.Battle.nondecisive_death_has_no_boss_milestone dd46b144249915f59f7791af78087c2ccc5f8c5c8ef84d5105741251b5e18c98
+Aincrad.Battle.FightTheorems Aincrad.Battle.two_decisive_falls_emit_one_milestone_each a30d483b7c4314c14f446fc8631f71cd894720b99dfb91b415bf78539ac19a03
+Aincrad.Battle.FightTheorems Aincrad.Battle.held_field_fixture_sets_over_flag 3b5cba2a3accca1b1e3cc6c9b836b4ead3a332ec19c36ed52fa0cd0573b26cce
+Aincrad.Battle.FightTheorems Aincrad.Battle.two_standing_sides_keep_conclusion_open b17749662a5977797fbd1e33f5cbd2ecdb86812ee2321765603d57b8f2cea9b8
+Aincrad.Battle.FightTheorems Aincrad.Battle.fall_cancels_due_released_startup 7ff1820166cee2a4f5a376e1d2c70b2c6adefe2ab61e35f08ececdc214b30834
+Aincrad.Battle.FightTheorems Aincrad.Battle.fall_preserves_and_resolves_launched_projectile ce3c489ca2bcfbcb76e2bd6c4dc09b35ff66e200e5e693a4bc245a409f665428
+```
