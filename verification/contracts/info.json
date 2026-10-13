@@ -572,22 +572,26 @@
    "area": "information",
    "assumptions": [
     "Historical receipts and projection references remain principal-scoped and readable after revocation; resolving current actor state requires an active matching principal, actor and generation.",
-    "AtomicStorage is the named storage boundary; PostgreSQL correctness and side channels are excluded."
+    "AtomicStorage is the named storage boundary; PostgreSQL correctness and side channels are excluded.",
+    "Connected finite-index protocol: two realms, principals, actors and request names. Request payload identity and receipt metadata are abstract; subjective observation contents and messages are outside this model."
    ],
    "cases": ["verification/drills: A44"],
-   "depends": ["publish", "Grant", "canObserve", "clientCursor"],
+   "depends": ["publish", "Grant", "canObserve", "clientCursor", "Connected.Origin", "Connected.RecordValidated", "Connected.Reachable", "Connected.publish", "Connected.readProjection", "Connected.recover"],
    "evidence": ["model-proof", "recovery-drill"],
-   "formal": ["Aincrad.Durability.publication_recipient", "Aincrad.Durability.publication_committed", "Aincrad.Durability.revoked_cannot_observe", "Aincrad.Durability.observation_generation", "Aincrad.Durability.observation_principal_actor", "Aincrad.Durability.acknowledgement_preserves_client_history"],
+   "formal": ["Aincrad.Durability.publication_recipient", "Aincrad.Durability.publication_committed", "Aincrad.Durability.revoked_cannot_observe", "Aincrad.Durability.observation_generation", "Aincrad.Durability.observation_principal_actor", "Aincrad.Durability.acknowledgement_preserves_client_history", "Aincrad.Durability.Connected.publication_has_commit_origin", "Aincrad.Durability.Connected.publication_recipient", "Aincrad.Durability.Connected.publication_bound_to_source", "Aincrad.Durability.Connected.emission_projection_authority", "Aincrad.Durability.Connected.projection_current_authority", "Aincrad.Durability.Connected.recovered_publication_origin", "Aincrad.Durability.Connected.acknowledgement_preserves_cursor"],
    "gaps": [
-    "Recipient, actor and generation authorization slices are proved; no complete receipt/projection noninterference theorem or current-observation projector relation is modeled.",
-    "Actual-server control changes and distinct nominated library observation checks are compiled, not yet executed."
+    "Connected bounded publication now carries validated commit origin and generated recipient; source binding and current-generation observation authority are proved. Fresh independent review and merged shared audit remain owed.",
+    "No subjective-content projector or refusal/result disclosure noninterference theorem; PostgreSQL implementation correctness and full GameSession refinement remain outside this model.",
+    "Original wrong_recipient_counterexample has an ineligible cursor and is not credited as mutation detection; new controls use three eligible committed events and detect filter removal.",
+    "Coordinator separately reports actual-server control changes and nominated library read checks passed at 984f2d77; closing subject evidence remains coordinator-owned."
    ],
    "history": [
     "2026-10-12 opened by lane info (I1)",
-    "2026-10-13 durability lane adds principal/actor/generation slices and A44 drill machinery"
+    "2026-10-13 durability lane adds principal/actor/generation slices and A44 drill machinery",
+    "2026-10-13 connected protocol sources, history and current authority proved; eligible recipient controls added"
    ],
    "id": "INF-11",
-   "negatives": [],
+   "negatives": ["Aincrad.Durability.Connected.wrong_recipient_mutation_exposed", "Aincrad.Durability.Connected.current_observation_after_revoke_refused", "Aincrad.Durability.Connected.generation_change_invalidates_old_reference"],
    "owner": "durability",
    "priority": "high",
    "profile": "reference-v1",
@@ -603,7 +607,7 @@
     "recovery-drill": "not-run"
    },
    "symbols": ["a2_server::Store::receipt", "a2_server::Store::events_since", "a2_server::RealmWriter::observe", "a2_server::require_grant"],
-   "witnesses": ["Aincrad.Durability.positive_observation", "Aincrad.Durability.positive_scoped_identity"]
+   "witnesses": ["Aincrad.Durability.positive_observation", "Aincrad.Durability.positive_scoped_identity", "Aincrad.Durability.Connected.positive_recipient_cursor", "Aincrad.Durability.Connected.positive_current_observation", "Aincrad.Durability.Connected.historical_reads_after_revoke", "Aincrad.Durability.Connected.original_receipt_retry_after_revoke"]
   },
   {
    "area": "information",
