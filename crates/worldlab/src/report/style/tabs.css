@@ -249,6 +249,10 @@ a.wb-mark:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; 
 .records-ledger .chip { padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
 .records-ledger .chip::before { content: none; }
 .records-ledger .remark { margin-top: var(--s2); }
+/* A small wonder's strip of days stands as one piece: its own spacing, not the sheet's between parts. */
+.modal-body > .days-strip { margin-top: 0; }
+/* The line a rare-food sheet says under its one figure. */
+.modal-body > .facts + .remark { margin-top: var(--s3); }
 .grades { display: flex; gap: var(--s3); align-items: flex-end; height: 72px; margin-top: var(--s3); }
 .grades div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
 .grades i { display: block; width: 100%; height: calc(var(--share) / 100 * 48px); min-height: 1px; margin-bottom: var(--s1); border-radius: var(--radius) var(--radius) 0 0; background: var(--muted); }

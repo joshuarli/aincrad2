@@ -534,7 +534,7 @@
    "mock_height": 1968,
    "baseline_real_height": 4989,
    "baseline_odiff_percent": 62.41,
-   "budget_odiff_percent": 5.32,
+   "budget_odiff_percent": 5.63,
    "label_words_waived": {
     "alone": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
     "home": "the mock's hand-picked content for its subject: the new world's data cannot produce it"
@@ -594,7 +594,7 @@
    "mock_height": 2014,
    "baseline_real_height": 3236,
    "baseline_odiff_percent": 40.49,
-   "budget_odiff_percent": 8.57
+   "budget_odiff_percent": 6.25
   },
   {
    "name": "tab-economy",
@@ -608,7 +608,7 @@
    "mock_height": 1379,
    "baseline_real_height": 1426,
    "baseline_odiff_percent": 9.06,
-   "budget_odiff_percent": 7.13
+   "budget_odiff_percent": 5.67
   },
   {
    "name": "tab-renown",
@@ -960,7 +960,7 @@
    "mock_height": 313,
    "baseline_real_height": 243,
    "baseline_odiff_percent": 24.27,
-   "budget_odiff_percent": 2.54,
+   "budget_odiff_percent": 0.56,
    "subject": "Food and drink eaten: rare",
    "subject_match": {
     "names": 0.75,
@@ -1368,7 +1368,7 @@
    "mock_height": 440,
    "baseline_real_height": 330,
    "baseline_odiff_percent": 27.08,
-   "budget_odiff_percent": 3.06,
+   "budget_odiff_percent": 1.02,
    "subject": "Rain gentians, found by Sota Abe",
    "subject_match": {
     "names": 0.33,
