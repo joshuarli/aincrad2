@@ -26,7 +26,7 @@ impl Ctx<'_> {
         let held=if places==u32::MAX {String::new()} else {format!("{used} of {places} places")};
         let purse=format!("{} {}",grouped(u64::from(player.wallet)),self.mention(Word::Col));
         self.assets.render("kit.html",context! {
-            purse_label=>if player.is_alive() {"Purse"} else {"Purse at death"},purse=>html(purse),pack_held=>if pack.is_empty() {String::new()} else {held},equipped,belt,pack,
+            purse=>html(purse),pack_held=>if pack.is_empty() {String::new()} else {held},equipped,belt,pack,
         })
     }
 }
