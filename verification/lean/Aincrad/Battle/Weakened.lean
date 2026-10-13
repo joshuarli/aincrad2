@@ -129,6 +129,31 @@ def weakTideShift (step _surging bound relative sign : Int) : Int :=
 theorem weak_tide_has_no_surge :
     weakTideShift 25 75 100 0 1 = 25 ∧ tideShift 25 75 100 0 1 = 75 := by decide
 
+/-- A fall path that records death and removes the fighter but skips the decisive event
+and tide rule. -/
+def weakFDieWithoutMilestone (fp : FightPack) (s : FS) (a : Nat) : FS :=
+  match s.fs[a]?, s.fx? a with
+  | some f, some x =>
+    if f.life = .dead then s
+    else
+      let (g, es) := die fp.pk f
+      let s := s.setFighter a g
+      let s := { s with evs := s.evs ++ s.annotate a es,
+                        deaths := s.deaths ++ [(f.id, x.lastAttacker.map fun k => s.actorId k)] }
+      s.removeFromFight fp a
+  | _, _ => s
+
+/-- The weakened death remains nonvacuous but omits both outputs required of a decisive
+fall; the composed model witness records them. -/
+theorem weak_decisive_fall_omits_milestone_and_tide :
+    let weak := weakFDieWithoutMilestone decisiveFallPack decisiveFallWitness 1
+    weak.life 1 = .dead ∧
+    weak.tide = decisiveFallWitness.tide ∧
+    weak.evs = [.died 1 (-1), .anat (.anatomy 1 decisiveFallSummary)] ∧
+    decisiveFallOutcome.evs.contains (.bossDefeated 1 (-1) 1) = true ∧
+    decisiveFallOutcome.tide = 75 := by
+  decide
+
 /-- The old readiness rule reopened every active clock without checking whether its anchor
 had been crippled or lost. -/
 def weakReadyWithoutAnchor (fp : FightPack) (s : FS) (a c gen : Nat) : FS :=

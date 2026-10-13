@@ -1,0 +1,9 @@
+--- a/crates/battle/src/anatomy.rs
++++ b/crates/battle/src/anatomy.rs
+@@ -290,5 +290,5 @@
+             if self.pack.core.defeat.is_some() {self.observe_defeat(actor,&witnesses,event);}
+             // Encounter significance is objective, independent of witnesses and attribution.
+             let sign=match side {0=>-1,1=>1,_=>0};
+-            if sign!=0 {let relative=self.st.tempo.tide*sign;let after=(relative+self.pack.rules.tempo_tide_step).max(self.pack.rules.tempo_tide_surging).min(self.pack.rules.tempo_tide_bound);self.move_tide((after-relative)*sign,id,milestone);}
++            if sign!=0 {self.move_tide(0,id,milestone);}
+         }
