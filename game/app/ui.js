@@ -340,7 +340,12 @@
     };
 
     // 'and n more': a sheet holding what the screen had no room for (ui.fold).
-    know.fold = (id) => { const f = ui.folds[id]; return f ? { kind: 'lore', know: 'fold', id, title: f.title, tip: [], sheet: () => ({ eyebrow: '', lede: '', facts: [], sections: [{ title: '', body: [f.render()] }] }) } : null; };
+    know.fold = (id) => {
+        const all = ui.alls[id];
+        if (all) return { kind: 'lore', know: 'fold', id, all: true, title: all.title, tip: [], sheet: () => ({}) };
+        const f = ui.folds[id];
+        return f ? { kind: 'lore', know: 'fold', id, title: f.title, tip: [], sheet: () => { ui.inModal = true; try { return { eyebrow: '', lede: '', facts: [], sections: [{ title: '', body: [f.render()] }] }; } finally { ui.inModal = false; } } } : null;
+    };
 
     const recordOf = (spec) => {
         const i = String(spec).indexOf(':'), kind = spec.slice(0, i), id = spec.slice(i + 1);
@@ -603,98 +608,102 @@
         return raw(out.join(''));
     };
 
-    // ---- NOTHING SCROLLS. The page is locked to the window (app.css), so a list, a table, a log must show what fits and offer the rest one tap away, never a scrollbar.
-    // These are the primitives for it. Each draws ALL its items and then ui.fit() (run after every draw, on resize and when a sheet opens) measures the region it sits in
-    // and hides what does not fit, in the same task, so the reader never sees the long version. A region is bounded when it is a flex item with min-height: 0 (class .fill
-    // does that): put a pager inside a .fill column and it takes the height that is left.
-    //   ui.pager(items, {key, render, cls})            a list or a grid of tiles in pages: render(item, i) returns one item's markup; a quiet '‹ 2 / 5 ›' appears only when
-    //                                                  there is more than one page; [ and ] or PageUp/PageDown turn the page. The page is ui.state['pg:' + key].
-    //   ui.pagedTable(head, rows, {key, align, cls})   the same for ui.table: the head stays on every page.
-    //   ui.tail(items, {key, render})                  the NEWEST items that fit (a log): older ones are 'n earlier' and a way back to 'newer', by a cursor, with no gap.
-    //   ui.fold(n, {id, title, render})                'and n more' that opens a sheet holding render() (itself fitted: put a pager in it).
+    // ---- NOTHING SCROLLS AND NOTHING IS PAGED. The page is locked to the window (app.css), so a list, a table or a log shows the items that FIT, and when there are more it
+    // offers one visible button, 'All 34 people' (or 'The whole day'), that opens a MODAL showing every item at once in as many columns as the window needs: no page numbers, no
+    // counters, no scrolling. Each helper draws ALL its items and ui.fit() (after every draw, on resize, when a modal opens) hides what does not fit, in the same task, so the
+    // reader never sees the long version. A region is bounded when it is a flex item with min-height: 0 (class .fill). The modal draws the same items with the same render.
+    //   ui.pager(items, {key, render, cls, grid, noun, all, title, open})   render(item, i) returns one item's markup; noun ('people') makes the button 'All 34 people';
+    //                                                  all overrides the label; title heads the modal; open: 'kind:id' opens that sheet instead (the fight's 'All rounds').
+    //   ui.pagedTable(head, rows, {key, align, cls, noun, all, title})   the same for ui.table: the modal is the table in columns, the head over each.
+    //   ui.tail(items, {key, render, noun, all, title, open})   the NEWEST items that fit (a log); the button opens the whole of it, oldest first.
+    //   ui.fold(n, {id, title, render})                'and n more' that opens a sheet holding render() (legacy; prefer the three above).
     //   ui.tabs(tabs, key)                             categories: tabs = [{id, label, count?}]; the choice is ui.state['tab:' + key] (ui.tab(key, first)).
     //   Density steps down by itself at window heights under 860 and 760 px through the custom properties --pad-y, --nav-h, --tile-h, --banner-h, --doll (app.css).
     ui.folds = ui.folds || {};
-    const pg = (key) => `pg:${key}`;
+    ui.alls = ui.alls || {};
+    ui.inModal = false;
+    const allId = (key) => `all:${key}`;
+    const noun = (o, n) => o.all || `All ${n}${o.noun ? ' ' + o.noun : ''}`;
+    const allBar = (o, n) => raw(`<div class="allbar" hidden><button type="button" class="allbtn" data-key="all-${esc(o.key)}" data-ref="${esc(o.open || 'fold:' + allId(o.key))}" data-label="${esc(noun(o, n))}">${esc(noun(o, n))}</button></div>`);
     ui.pager = (items, o) => {
-        const page = ui.state[pg(o.key)] || 0;
-        return html`<div class="pager fill${o.cls ? ' ' + o.cls : ''}" data-pager="${o.key}" data-page="${page}"><div class="pbody${o.grid ? ' grid' : ''}" data-fit="page">${items.map((it, i) => html`<div class="pitem" data-pi="${i}">${o.render(it, i)}</div>`)}</div>${pagerNav(o.key)}</div>`;
+        ui.alls[allId(o.key)] = { kind: 'list', items, o, title: o.title || o.noun || 'Everything', colW: o.colW || 260 };
+        if (ui.inModal) return html`<div class="allcol">${items.map((it, i) => o.render(it, i))}</div>`;
+        return html`<div class="pager fill${o.cls ? ' ' + o.cls : ''}" data-pager="${o.key}"><div class="pbody${o.grid ? ' grid' : ''}" data-fit="page">${items.map((it, i) => html`<div class="pitem" data-pi="${i}">${o.render(it, i)}</div>`)}</div>${allBar(o, items.length)}</div>`;
     };
     ui.pagedTable = (head, rows, o) => {
-        const page = ui.state[pg(o.key)] || 0;
-        const body = ui.table(head, rows.map((r) => (Array.isArray(r) ? { cells: r } : r)).map((r, i) => ({ ...r, pi: i })), o);
-        return html`<div class="pager fill table${o.cls ? ' ' + o.cls : ''}" data-pager="${o.key}" data-page="${page}"><div class="pbody" data-fit="page">${body}</div>${pagerNav(o.key)}</div>`;
+        const list = rows.map((r) => (Array.isArray(r) ? { cells: r } : r));
+        ui.alls[allId(o.key)] = { kind: 'table', head, rows: list, o, title: o.title || o.noun || 'Everything', colW: o.colW || Math.max(300, (head ? head.length : (list[0] ? list[0].cells.length : 2)) * 88) };
+        if (ui.inModal) return ui.table(head, list, o);
+        return html`<div class="pager fill table${o.cls ? ' ' + o.cls : ''}" data-pager="${o.key}"><div class="pbody" data-fit="page">${ui.table(head, list.map((r, i) => ({ ...r, pi: i })), o)}</div>${allBar(o, list.length)}</div>`;
     };
-    const pagerNav = (key) => raw(`<nav class="pnav" hidden aria-label="Pages"><button type="button" data-key="pg-${esc(key)}-prev" data-ui='{}'>${part(ui.glyph('prev'))}</button><span class="pn"></span><button type="button" data-key="pg-${esc(key)}-next" data-ui='{}'>${part(ui.glyph('next'))}</button></nav>`);
     ui.tail = (items, o) => {
-        const st = ui.state[`ft:${o.key}`] || { to: null, stack: [] };
-        const to = st.to === null || st.to === undefined ? items.length : Math.min(st.to, items.length);
-        return html`<div class="tail fill" data-fit-key="${o.key}"><div class="tailbar"><button type="button" class="older" data-fit="older" data-key="ft-${o.key}-older" hidden></button><button type="button" class="newer" data-fit="newer" data-key="ft-${o.key}-newer" hidden></button></div><div class="tailbody ${o.bodyCls || ''}" data-fit="tail">${items.slice(0, to).map(o.render)}</div></div>`;
+        ui.alls[allId(o.key)] = { kind: 'list', items, o: { ...o, render: (it, i) => o.render(it, i, items) }, title: o.title || o.noun || 'Everything', colW: o.colW || 280 };
+        return html`<div class="tail fill" data-fit-key="${o.key}"><div class="tailbody ${o.bodyCls || ''}" data-fit="tail">${items.map(o.render)}</div>${allBar(o, items.length)}</div>`;
     };
     ui.fold = (n, o) => { ui.folds[o.id] = o; return raw(`<button type="button" class="more-row" data-ref="fold:${esc(o.id)}">and ${n} more</button>`); };
     ui.tab = (key, first) => ui.state[`tab:${key}`] || first;
     ui.tabs = (tabs, key) => { const on = ui.tab(key, tabs[0] && tabs[0].id); return html`<nav class="cats" aria-label="Categories">${tabs.map((t) => html`<button type="button" class="${t.id === on ? 'on' : ''}" data-key="tab-${key}-${t.id}" data-ui='${JSON.stringify({ [`tab:${key}`]: t.id })}'>${t.label}${t.count != null ? html` <small>${t.count}</small>` : ''}</button>`)}</nav>`; };
 
+    // Show the items that fit; if some do not, show the button that opens all of them.
     function fitPage(root) {
-        const body = root.querySelector(':scope > .pbody'), nav = root.querySelector(':scope > .pnav');
+        const body = root.querySelector(':scope > .pbody'), bar = root.querySelector(':scope > .allbar');
         if (!body) return;
         const items = Array.from(body.querySelectorAll('[data-pi]'));
-        if (!items.length || (body.clientHeight <= 0 && !parseFloat(getComputedStyle(body).maxHeight))) { items.forEach((i) => { i.hidden = false; }); if (nav) nav.hidden = true; return; }
-        // The room: the region's own height, or the cap a sheet puts on it. Pages are found by really laying the items out, one at a time, until the next would not fit.
+        if (!items.length || (body.clientHeight <= 0 && !parseFloat(getComputedStyle(body).maxHeight))) { items.forEach((i) => { i.hidden = false; }); if (bar) bar.hidden = true; return; }
         const cap = Math.max(body.clientHeight, parseFloat(getComputedStyle(body).maxHeight) || 0) || body.clientHeight;
         items.forEach((i) => { i.hidden = true; });
-        const pages = []; let s = 0;
-        while (s < items.length) {
-            let e = s;
-            while (e < items.length) { items[e].hidden = false; if (e > s && body.scrollHeight > cap + 0.5) { items[e].hidden = true; break; } e++; }
-            pages.push([s, e]);
-            for (let i = s; i < e; i++) items[i].hidden = true;
-            s = e;
-        }
-        const key = root.dataset.pager, want = Number(ui.state[pg(key)] || 0), page = Math.max(0, Math.min(pages.length - 1, want));
-        if (page !== want) ui.state[pg(key)] = page;
-        items.forEach((it, i) => { it.hidden = !(i >= pages[page][0] && i < pages[page][1]); });
-        root.dataset.pages = String(pages.length); root.dataset.page = String(page);
-        if (nav) {
-            nav.hidden = pages.length < 2;
-            const [prev, next] = nav.querySelectorAll('button');
-            nav.querySelector('.pn').textContent = `${page + 1} / ${pages.length}`;
-            prev.dataset.ui = JSON.stringify({ [pg(key)]: page - 1 }); prev.disabled = page === 0;
-            next.dataset.ui = JSON.stringify({ [pg(key)]: page + 1 }); next.disabled = page >= pages.length - 1;
-        }
+        let shown = 0;
+        while (shown < items.length) { items[shown].hidden = false; if (shown > 0 && body.scrollHeight > cap + 0.5) { items[shown].hidden = true; break; } shown++; }
+        root.dataset.hidden = String(items.length - shown);
+        if (bar) bar.hidden = shown >= items.length;
     }
     function fitTail(root) {
-        const body = root.querySelector(':scope > .tailbody'), bar = root.querySelector(':scope > .tailbar');
+        const body = root.querySelector(':scope > .tailbody'), bar = root.querySelector(':scope > .allbar');
         if (!body) return;
         const kids = Array.from(body.children);
         kids.forEach((k) => { k.hidden = false; });
         let hidden = 0;
         while (hidden < kids.length - 1 && body.scrollHeight > body.clientHeight + 0.5) { kids[hidden].hidden = true; hidden++; }
         root.dataset.hidden = String(hidden);
-        const st = ui.state[`ft:${root.dataset.fitKey}`] || { to: null, stack: [] };
-        const older = bar.querySelector('.older'), newer = bar.querySelector('.newer');
-        older.hidden = hidden === 0; older.textContent = `‹ ${hidden} earlier`;
-        newer.hidden = !st.stack.length; newer.textContent = 'newer ›';
-        root.dataset.first = String(hidden);
+        if (bar) bar.hidden = hidden === 0;
     }
     ui.fit = (scope) => {
         const where = scope || document;
         where.querySelectorAll('[data-pager]').forEach(fitPage);
         where.querySelectorAll('.tail[data-fit-key]').forEach(fitTail);
+        where.querySelectorAll('.modal[data-all]').forEach(fitAll);
     };
-    window.addEventListener('resize', () => ui.fit());
+    // The modal of everything: the items in the fewest columns that let them all be seen at once. `find` narrows them (the box is there when the list is long).
+    const plain = (markup) => String(markup).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').toLowerCase();
+    function allMarkup(entry, items, cols) {
+        const per = Math.max(1, Math.ceil(items.length / cols)), chunks = Array.from({ length: Math.ceil(items.length / per) }, (_, i) => items.slice(i * per, (i + 1) * per));
+        if (entry.kind === 'table') return `<div class="allcols" style="--n:${chunks.length || 1}">${chunks.map((ch) => `<div class="allcol">${String(ui.table(entry.head, ch, { ...entry.o, pi: undefined }))}</div>`).join('')}</div>`;
+        return `<div class="allcols" style="--n:${chunks.length || 1}">${chunks.map((ch, c) => `<div class="allcol">${ch.map((it, i) => String(entry.o.render(it, c * per + i))).join('')}</div>`).join('')}</div>`;
+    }
+    function fitAll(modal) {
+        const entry = ui.alls[modal.dataset.all]; if (!entry) return;
+        const body = modal.querySelector('.allbody'), input = modal.querySelector('.allfind input');
+        const q = input ? input.value.trim().toLowerCase() : '';
+        const source = entry.kind === 'table' ? entry.rows : entry.items;
+        const text = (it) => plain(entry.kind === 'table' ? it.cells.map((c) => String(c)).join(' ') : entry.o.render(it, 0));
+        const items = q ? source.filter((it) => text(it).includes(q)) : source;
+        const maxCols = Math.max(1, Math.min(6, Math.floor(body.clientWidth / entry.colW) || 1));
+        ui.inModal = true;
+        try {
+            for (let cols = 1; cols <= maxCols; cols++) {
+                body.innerHTML = allMarkup(entry, items, cols);
+                if (body.scrollHeight <= body.clientHeight + 1) break;
+            }
+        } finally { ui.inModal = false; }
+        if (!items.length) body.innerHTML = '<p class="unheard">Nothing matches.</p>';
+    }
+    // While the window is resized, or the columns change at a route change, nothing animates: html.resizing turns every transition and animation off (app.css), and comes off
+    // 200 ms after the last resize. The shell has no CSS transition on a layout property at all; this is the guard for the rest.
+    let calmTimer = 0;
+    ui.calm = (ms) => { document.documentElement.classList.add('resizing'); clearTimeout(calmTimer); calmTimer = setTimeout(() => document.documentElement.classList.remove('resizing'), ms || 200); };
+    window.addEventListener('resize', () => { ui.calm(200); ui.fit(); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ui.fit());
-    // [ and ] or PageUp and PageDown turn the page of the top pager (the open sheet's first); not while typing.
-    document.addEventListener('keydown', (e) => {
-        if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) return;
-        const next = e.key === ']' || e.key === 'PageDown', prev = e.key === '[' || e.key === 'PageUp';
-        if (!next && !prev) return;
-        const layers = document.querySelectorAll('.modal-layer:not(.closing)'), scope = layers.length ? layers[layers.length - 1] : document;
-        const roots = Array.from(scope.querySelectorAll('[data-pager]')).filter((r) => Number(r.dataset.pages || 1) > 1);
-        if (!roots.length) return;
-        const btn = roots[0].querySelectorAll('.pnav button')[next ? 1 : 0];
-        if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
-    });
+    document.addEventListener('input', (e) => { const m = e.target.closest && e.target.closest('.modal[data-all]'); if (m && e.target.matches('.allfind input')) fitAll(m); });
 
     // ---- SIDE PANELS: what a view puts in the sidebars of a 'focus' layout (see router.js). Both helpers fill the column and keep to it: the body is bounded, so put a ui.pager,
     // ui.tail or a short stack of ui.bar rows in it. ui.sidePanel(title, body, {cls, tabs}); ui.sideTabs([{id, label, body}], key, {title}) is a panel whose header has tabs.
@@ -783,17 +792,10 @@
 
     // ---- clicks ---------------------------------------------------------------------------------------------
     document.addEventListener('click', (e) => {
-        const fitBtn = e.target.closest && e.target.closest('button[data-fit="older"], button[data-fit="newer"]');
-        if (fitBtn) {
-            // A tail (the day log, the fight log) moves its window by a cursor: 'earlier' ends the next window where this one begins, 'newer' goes back, with no gap.
-            const root = fitBtn.closest('[data-fit-key]'), k = `ft:${root.dataset.fitKey}`, st = ui.state[k] || { to: null, stack: [] };
-            if (fitBtn.dataset.fit === 'older') { st.stack.push(st.to); st.to = Number(root.dataset.first); } else st.to = st.stack.pop() ?? null;
-            ui.state[k] = st; G.render(); return;
-        }
         const el = e.target.closest && e.target.closest('[data-act],[data-ui],[data-open],[data-ref]');
         if (!el) { if (e.target.classList && e.target.classList.contains('modal-layer')) closeTop(); return; }
         const inSheet = !!el.closest('.modal');
-        if (el.dataset.act) { e.preventDefault(); closeTip(); closeSheets(); ui.state.aimOpen = false; ui.state.logDay = null; Object.keys(ui.state).forEach((k) => { if (/^(ft|pg):/.test(k)) delete ui.state[k]; }); G.act(el.dataset.act, el.dataset.args ? JSON.parse(el.dataset.args) : {}); }
+        if (el.dataset.act) { e.preventDefault(); closeTip(); closeSheets(); ui.state.aimOpen = false; ui.state.logDay = null; G.act(el.dataset.act, el.dataset.args ? JSON.parse(el.dataset.args) : {}); }
         else if (el.dataset.ui) { e.preventDefault(); Object.assign(ui.state, JSON.parse(el.dataset.ui)); G.render(); }
         else if (el.dataset.open === 'search') { e.preventDefault(); ui.openSearch(); }
         else if (el.dataset.open === 'menu') { e.preventDefault(); if (G.menu) G.menu.toggle(el); }
@@ -888,7 +890,12 @@
         if (rec.rarity) dialog.dataset.rarity = rec.rarity;
         if (rec.gone) dialog.dataset.gone = '1';
         dialog.setAttribute('aria-labelledby', `modal-title-${stack.length}`);
-        dialog.innerHTML = sheetHtml(rec, spec);
+        if (rec.all) {
+            // The modal of everything: sized to the window, every item at once (fitAll chooses the columns), a find box when the list is long.
+            const entry = ui.alls[rec.id], n = entry.kind === 'table' ? entry.rows.length : entry.items.length;
+            dialog.dataset.size = 'all'; dialog.dataset.all = rec.id;
+            dialog.innerHTML = `<header class="modal-head"><div class="modal-title"><h2 id="modal-title-${stack.length}" class="title">${esc(rec.title)}</h2></div>${n > 20 ? '<label class="allfind"><input type="search" placeholder="Find" aria-label="Find in this list" autocomplete="off"></label>' : ''}<button class="icon-button modal-close" type="button" aria-label="Close" title="Close (Esc)">${CLOSE}</button></header><div class="modal-body"><div class="allbody"></div></div>`;
+        } else dialog.innerHTML = sheetHtml(rec, spec);
         layer.append(dialog);
         if (stack.length) stack[stack.length - 1].layer.inert = true;
         stack.push({ spec, layer, opener: opener || null });

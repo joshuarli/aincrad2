@@ -67,7 +67,7 @@
                 ${accent(s, route)}
                 ${verbs(s, p)}
                 <div class="split fill">
-                    <section class="fill">${here.length ? ui.pagedTable(['Here', 'Lv', 'Age', 'Carries'], here.map((x) => [html`${ui.personChip(x.id, { word: word(x) })}`, x.level, x.age, weapon(x)]), { key: 'here-people', align: 'lrrl' }) : html`<p class="unheard">Nobody is in sight.</p>`}</section>
+                    <section class="fill">${here.length ? ui.pagedTable(['Here', 'Lv', 'Age', 'Carries'], here.map((x) => [html`${ui.personChip(x.id, { word: word(x) })}`, x.level, x.age, weapon(x)]), { key: 'here-people', align: 'lrrl', noun: 'people', title: `People at ${p.name}` }) : html`<p class="unheard">Nobody is in sight.</p>`}</section>
                     ${ui.minimap(s)}
                 </div>`,
         };

@@ -115,6 +115,27 @@
         const lastRow = all('.daylog .le').pop();
         check('the newest entry is inside the log pane (in view)', (() => { const e = q('.daylog .entries').getBoundingClientRect(), l = lastRow.getBoundingClientRect(); return l.bottom <= e.bottom + 1 && l.top >= e.top - 1; })());
 
+        // NO RESIZE ANIMATIONS: no layout property of the shell has a CSS transition or animation, and a resize (or a change of layout at a route change) starts none.
+        const LAYOUT_PROPS = /^(all|width|height|min-width|max-width|min-height|max-height|margin.*|padding.*|gap|row-gap|column-gap|grid-template.*|flex|flex-basis|font-size|top|left|right|bottom|inset.*|translate)$/;
+        const shell = ['#strip', '#app', '.rail', '.lcol', '.stage', '.ctx', '.banner', '.vtile', '.dial', '.daylog', '.tbl td', '.sidepanel', '.pbody', '.tailbody', '.allbar'];
+        const animating = [];
+        for (const sel of shell) for (const el of all(sel).slice(0, 3)) {
+            const cs = getComputedStyle(el);
+            const props = cs.transitionProperty.split(',').map((p) => p.trim());
+            if (parseFloat(cs.transitionDuration) > 0 && props.some((p) => LAYOUT_PROPS.test(p))) animating.push(`${sel} transitions ${props.filter((p) => LAYOUT_PROPS.test(p)).join(', ')}`);
+            if (cs.animationName !== 'none' && /^(stage-in|le-in)$/.test(cs.animationName) === false && /width|height|margin|padding|gap|top|left/.test(cs.animationName)) animating.push(`${sel} animates ${cs.animationName}`);
+        }
+        check('no layout property of the shell has a CSS transition or animation', animating.length === 0, animating);
+        const root = document.documentElement;
+        window.dispatchEvent(new Event('resize')); await sleep(30);
+        check('a resize event freezes all motion at once: html.resizing is set and nothing is animating', root.classList.contains('resizing') && document.getAnimations().length === 0, document.getAnimations().length);
+        await sleep(420);
+        check('and the guard comes off a moment after the last resize', !root.classList.contains('resizing'));
+        newLife(); act('set-policy', { fights: 'by-hand' }); act('travel', { to: 1 }); act('hunt', { hours: 1 }); await sleep(450);
+        document.getElementById('app').dataset.layout = 'normal'; root.classList.remove('resizing'); go('fight');
+        check('a change of layout at a route change (the page to the fight) starts the guard, so the columns do not slide', root.classList.contains('resizing') && document.getAnimations().length === 0);
+        newLife();
+
         // the fight
         newLife(); act('set-policy', { fights: 'by-hand' }); act('travel', { to: 1 }); act('hunt', { hours: 1 }); go('fight');
         await sleep(700);

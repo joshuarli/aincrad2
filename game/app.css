@@ -453,11 +453,11 @@ body::before { content: ""; position: absolute; left: 0; right: 0; top: 44px; he
 .dhead { align-items: center; }
 .dhead .mid { display: grid; justify-items: center; gap: 2px; }
 .dhead .mid h2 { margin-top: -2px; }
-@keyframes le-in { from { opacity: 0; transform: translateY(8px); background: color-mix(in srgb, var(--accent) 16%, transparent); } to { opacity: 1; transform: none; } }
+@keyframes le-in { from { opacity: 0; background: color-mix(in srgb, var(--accent) 16%, transparent); } to { opacity: 1; } }
 .le.fresh { animation: le-in .7s var(--ease) both; }
 
 /* ---- a screen change settles in; the stage is not redrawn for a refresh, only for a new screen ---- */
-@keyframes stage-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@keyframes stage-in { from { opacity: 0; } to { opacity: 1; } }
 .stage.enter { animation: stage-in .34s var(--ease) both; }
 
 /* ---- the place banner: a band for concept art. Art goes in through --banner-image on [data-banner="<place id>"] and nothing else changes ---- */
@@ -482,10 +482,10 @@ body::before { content: ""; position: absolute; left: 0; right: 0; top: 44px; he
 .nightarc.wide { justify-items: start; max-width: 300px; margin-top: var(--s3); }
 
 /* ---- gentle feedback ---- */
-.vtile, .itile, .btn, .le.opens, .tbl td { transition: transform .14s var(--ease), box-shadow .14s var(--ease), border-color .14s, background .14s; }
-a.vtile:hover, button.vtile:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgb(31 36 32 / .08); }
-.vtile:active, .btn:active, .itile:active { transform: translateY(0) scale(.985); box-shadow: none; }
-.itile:hover { transform: translateY(-1px); }
+.vtile, .itile, .btn, .le.opens, .tbl td { transition: box-shadow .14s var(--ease), border-color .14s, background .14s; }
+a.vtile:hover, button.vtile:hover { box-shadow: 0 3px 10px rgb(31 36 32 / .08); }
+.vtile:active, .btn:active, .itile:active { box-shadow: none; background: var(--sunken); }
+.itile:hover { background: var(--sunken); }
 .tbl tbody tr:hover td { background: color-mix(in srgb, var(--ink) 3%, transparent); }
 .dial .arc { transition: stroke-dasharray 1s cubic-bezier(.3, .1, .2, 1); }
 
@@ -539,11 +539,6 @@ body { display: flex; flex-direction: column; }
 .pager { min-height: 0; }
 .pbody { flex: 1 1 0; min-height: 0; overflow: hidden; }
 .pbody.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--s2); align-content: start; }
-.pnav { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); padding-top: var(--s1); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.pnav[hidden] { display: none; }
-.pnav button { display: grid; place-items: center; width: 24px; height: 22px; padding: 0; border: 1px solid var(--rule); border-radius: var(--radius); background: none; color: var(--ink); cursor: pointer; }
-.pnav button:disabled { color: var(--rule); cursor: default; }
-.pnav .gl { width: 12px; height: 12px; }
 .pitem[hidden], .tailbody > [hidden], .tbl tr[hidden] { display: none; }
 .cats { display: flex; gap: var(--s1); flex-wrap: wrap; }
 .cats button { padding: 3px var(--s3); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: none; color: var(--muted); font: 400 var(--t-small) / 1.3 var(--serif); cursor: pointer; }
@@ -553,9 +548,6 @@ body { display: flex; flex-direction: column; }
 
 /* the day log: the newest lines that fit; older ones by a cursor */
 .daylog .tail { flex: 1 1 0; min-height: 0; }
-.daylog .tailbar { flex: none; display: flex; justify-content: space-between; min-height: 24px; padding: 0 var(--s3); border-top: 1px solid var(--rule); align-items: center; }
-.tailbar button { padding: 0; border: 0; background: none; color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); cursor: pointer; }
-.tailbar button:hover { color: var(--ink); } .tailbar button[hidden] { display: none; } .tailbar .newer { margin-left: auto; }
 .daylog .tailbody, .daylog .entries { flex: 1 1 0; min-height: 0; overflow: hidden; border-top: 0; padding: 0; scrollbar-gutter: auto; }
 .dayarc.log { width: calc(var(--arc-log) * 1.87); height: var(--arc-log); }
 
@@ -612,10 +604,10 @@ nav.side .grp:first-child { margin-top: 0; }
      focus   slim bar 52px | the view's left panel 236px (none if it gives none) | stage, uncapped | the view's right panel 340px
      wide    slim bar 52px | stage, uncapped | a slim day log 60px
    ================================================================================================================================================= */
-#app { --c1: 0px; --c2: 184px; --c4: 320px; grid-template-columns: var(--c1) var(--c2) minmax(0, 1fr) var(--c4); column-gap: 0; transition: grid-template-columns .3s var(--ease); }
+#app { --c1: 0px; --c2: 184px; --c4: 320px; grid-template-columns: var(--c1) var(--c2) minmax(0, 1fr) var(--c4); column-gap: 0; }
 #app[data-layout="focus"] { --c1: 52px; --c2: 236px; --c4: 340px; }
 #app[data-layout="focus"][data-left="0"] { --c2: 0px; }
-#app[data-layout="wide"] { --c1: 52px; --c2: 0px; --c4: 60px; }
+#app[data-layout="wide"] { --c1: 52px; --c2: 0px; --c4: 76px; }
 #app[data-bare="1"] { --c1: 0px; --c2: 0px; --c4: 0px; }
 #app > .lcol { padding-right: var(--s4); }
 #app[data-left="0"] > .lcol, #app > .slimbar[hidden] { display: none; }
@@ -640,17 +632,37 @@ nav.side .grp:first-child { margin-top: 0; }
 .sbody > .daylog { border: 0; margin: calc(-1 * var(--s3)); height: calc(100% + 2 * var(--s3)); }
 .ctx.slim .daylog { border-radius: var(--radius); }
 .daylog.slim .dhead { justify-content: center; padding: var(--s2) 0; }
-.daylog.slim .tailbar { display: none; }
-.daylog.slim .le { grid-template-columns: 1fr; justify-items: center; padding: var(--s1) 0; gap: 0; border-left-width: 0; }
+.daylog.slim .daylog.slim .le { grid-template-columns: 1fr; justify-items: center; padding: var(--s1) 0; gap: 0; border-left-width: 0; }
 .daylog.slim .le .lt { font-size: var(--t-small); }
 #app > .slimbar { grid-column: 1; } #app > .lcol { grid-column: 2; } #app > .stage { grid-column: 3; } #app > .ctx { grid-column: 4; }
 #app[data-bare="1"] > .stage { grid-column: 1 / -1; }
 .tail { min-height: 0; }
 .tailbody { flex: 1 1 0; min-height: 0; overflow: hidden; }
-.tailbar { flex: none; display: flex; justify-content: space-between; min-height: 22px; align-items: center; }
-.tailbar[data-empty] { display: none; }
 
 /* the banner clips only its own art, never its words */
 .banner { overflow: visible; }
 .banner .bg { border-radius: inherit; overflow: hidden; }
 .banner.in-sheet { overflow: hidden; }
+
+
+/* THE MODAL OF EVERYTHING ('All 34 people'): every item at once, in the columns the window can hold; the button that opens it shows only when something does not fit */
+.allbar { flex: none; display: flex; justify-content: flex-end; padding-top: var(--s1); }
+.allbar[hidden] { display: none; }
+.allbtn { padding: 3px var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: 600 var(--t-small) / 1.3 var(--serif); cursor: pointer; }
+.allbtn:hover { border-color: var(--ink); background: var(--sunken); }
+.modal[data-size="all"] { width: min(1280px, 96vw); max-height: 94vh; }
+.modal[data-size="all"] .modal-head { align-items: center; gap: var(--s3); }
+.modal[data-size="all"] .allfind { margin-left: auto; }
+.modal[data-size="all"] .allfind input { font: 400 var(--t-body) / 1.3 var(--serif); padding: var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); width: 14em; }
+.modal[data-size="all"] .modal-body { padding: var(--s3) var(--s5) var(--s4); }
+.allbody { max-height: calc(94vh - 120px); overflow: hidden; }
+.allcols { display: grid; grid-template-columns: repeat(var(--n, 1), minmax(0, 1fr)); gap: 0 var(--s5); align-items: start; }
+.allcol { min-width: 0; }
+.allcol .tbl td { padding-top: 2px; padding-bottom: 2px; }
+.allcol .le { padding-top: 2px; padding-bottom: 2px; }
+.allcol .jrow { padding: 2px 0; }
+
+/* the guard: while the window is resized (and as the columns change at a route change) nothing animates */
+html.resizing *, html.resizing *::before, html.resizing *::after { transition: none !important; animation: none !important; }
+.daylog.slim .le { width: 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); padding-left: 0; padding-right: 0; }
+.daylog.slim .le > * { min-width: 0; }

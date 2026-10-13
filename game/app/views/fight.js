@@ -367,7 +367,7 @@
         // What is hurt comes last: a list that grows grows into the room below it and moves nothing above.
         // The hurt parts, one to a row, in the room the panel has left: a visible pager turns the page when there are more rows than room.
         const rows = [...f.foeHurt.map((h) => ['It', h]), ...f.myHurt.map((h) => ['You', h])];
-        const hurtRow = html`<section class="bt-hurt fill"><h3 class="sh">What is hurt</h3>${ui.pager(rows.length ? rows : [['', null]], { key: 'bthurt', render: ([who, h]) => (h ? html`<p class="line hurt" data-tip="${part(h[0])}${h[1] === 'wounded' ? '' : ' (' + h[1] + ')'}"><span class="k">${who}</span><span class="v"><span class="wound" data-severity="${severity(h[1])}">${part(h[0])}${h[1] === 'wounded' ? '' : ` (${h[1]})`}</span></span></p>` : html`<p class="line hurt"><span class="v muted">nothing is known to be hurt</span></p>`) })}</section>`;
+        const hurtRow = html`<section class="bt-hurt fill"><h3 class="sh">What is hurt</h3>${ui.pager(rows.length ? rows : [['', null]], { key: 'bthurt', noun: 'hurt parts', title: 'What is hurt', render: ([who, h]) => (h ? html`<p class="line hurt" data-tip="${part(h[0])}${h[1] === 'wounded' ? '' : ' (' + h[1] + ')'}"><span class="k">${who}</span><span class="v"><span class="wound" data-severity="${severity(h[1])}">${part(h[0])}${h[1] === 'wounded' ? '' : ` (${h[1]})`}</span></span></p>` : html`<p class="line hurt"><span class="v muted">nothing is known to be hurt</span></p>`) })}</section>`;
         return ui.sidePanel('You', html`${body}${clock}${hurtRow}`, { cls: 'bt-left' });
     }
 
@@ -439,7 +439,7 @@
             // The right panel: what is known of the foe, then the fight's own log, the newest rounds that fit (the rest are 'earlier', and the sheet in the day log has them all).
             right: html`<div class="bt-side">${foeCard(s, f)}
                 <section class="bt-fightlog fill" data-tour="battle-log" aria-label="The fight so far"><h3 class="sh">${rounds.length ? `${plural(rounds.length, 'round')}, ${plural(moves, 'move')}` : 'Nothing said yet'}</h3>
-                    ${ui.tail(rounds.length ? items : [{ none: true }], { key: 'btlog', bodyCls: 'bt-log', render: (it) => (it.none ? html`<p class="detail" data-key="none">Each move is a line here, a round at a time, as the fight’s sheet in the day log keeps it.</p>` : roundHtml(ctx, it.r, it.latest, false)) })}</section></div>`,
+                    ${ui.tail(rounds.length ? items : [{ none: true }], { key: 'btlog', all: 'All rounds', title: `The fight with the ${foe.name.toLowerCase()}, every round`, bodyCls: 'bt-log', render: (it) => (it.none ? html`<p class="detail" data-key="none">Each move is a line here, a round at a time, as the fight’s sheet in the day log keeps it.</p>` : roundHtml(ctx, it.r, it.latest, false)) })}</section></div>`,
             main: html`<div class="bt fill" data-target="${targetOf(c.a)}" role="region" aria-label="Fight with ${foe.name} at ${D().places[f.zone].name}">
                 ${messageWindow(s, f)}
                 ${G.failureBox(route) ? html`<div class="bt-fail">${G.failureBox(route)}</div>` : ''}

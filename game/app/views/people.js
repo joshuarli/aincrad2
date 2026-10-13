@@ -348,7 +348,7 @@
     const toolbar = (tabs, key, find) => html`<div class="toolbar">${ui.tabs(tabs, key)}${find || ''}</div>`;
     document.addEventListener('input', (e) => {
         const map = { 'people-find': 'pfind', 'know-find': 'kfind' }, key = map[e.target.id];
-        if (key) { ui.state[key] = e.target.value; ui.state['pg:people'] = 0; ui.state['pg:know'] = 0; G.render(); }
+        if (key) { ui.state[key] = e.target.value; G.render(); }
     });
 
     // ======================================================================================================================
@@ -372,9 +372,9 @@
             <p class="said">${verb(s, m)}</p>${windowBar(s, m)}${weigh(m)}
             <div class="answers">${i === 0 ? ui.primary('reply', { id: m.id, accept: true }, 'Accept') : ui.btn('reply', { id: m.id, accept: true }, 'Accept')}${ui.btn('reply', { id: m.id, accept: false }, 'Refuse')}</div></article>`; };
         const tab = ui.tab('messages', 'asks');
-        const body = tab === 'asks' ? (open.length ? ui.pager(open, { key: 'asks', render: card }) : html`<p class="unheard">Nothing waits on you.</p>`)
-            : tab === 'promises' ? (commits.length ? ui.pagedTable(['Who', 'What', 'Window', 'State'], commits.map((c) => ({ cells: [ui.personChip(c.with, { word: c.mine ? 'you asked' : '' }), refCell('promise', c.cid, c.kind === 'membership' ? `membership of ${s.band || 'a band'}` : c.phrase || KIND_WORD[c.kind]), c.end === null ? 'no end' : `${fmt.clock(c.start)} to ${fmt.clock(c.end)}`, tag(c.state)] })), { key: 'promises' }) : html`<p class="unheard">No promises yet.</p>`)
-            : (routes.length && friends.length ? ui.pagedTable(['Offer', 'Ways', ''], friends.map((f) => [html`Share the ways from ${ui.place(s.loc)} with ${ui.personChip(f.id)}`, routes.map((x) => `${x.minutes} min`).join(' · '), ui.btn('tell', { to: f.id, key: `route(${s.loc},${routes[0].to})` }, 'Tell')]), { key: 'offers', align: 'llr' }) : html`<p class="unheard">No offers.</p>`);
+        const body = tab === 'asks' ? (open.length ? ui.pager(open, { key: 'asks', noun: 'messages', render: card }) : html`<p class="unheard">Nothing waits on you.</p>`)
+            : tab === 'promises' ? (commits.length ? ui.pagedTable(['Who', 'What', 'Window', 'State'], commits.map((c) => ({ cells: [ui.personChip(c.with, { word: c.mine ? 'you asked' : '' }), refCell('promise', c.cid, c.kind === 'membership' ? `membership of ${s.band || 'a band'}` : c.phrase || KIND_WORD[c.kind]), c.end === null ? 'no end' : `${fmt.clock(c.start)} to ${fmt.clock(c.end)}`, tag(c.state)] })), { key: 'promises', noun: 'promises' }) : html`<p class="unheard">No promises yet.</p>`)
+            : (routes.length && friends.length ? ui.pagedTable(['Offer', 'Ways', ''], friends.map((f) => [html`Share the ways from ${ui.place(s.loc)} with ${ui.personChip(f.id)}`, routes.map((x) => `${x.minutes} min`).join(' · '), ui.btn('tell', { to: f.id, key: `route(${s.loc},${routes[0].to})` }, 'Tell')]), { key: 'offers', noun: 'offers', align: 'llr' }) : html`<p class="unheard">No offers.</p>`);
         return {
             title: 'Messages',
             main: html`${ui.kind('Messages')}<h1 class="display">${open.length ? `${open.length} waiting for your answer` : 'Nothing waits on you'} ${ui.hint('A meeting, a date, an outing or a party is kept by being there inside its window. A band has no end set. Offers are suggestions: use, change or ignore them.')}</h1>
@@ -395,8 +395,8 @@
         const acts = (id, dead) => (dead ? '' : html`<span class="racts">${ui.link(`#/tavern?to=${id}`, 'Tell', { btn: true })}${ui.link(`#/propose?to=${id}`, 'Propose', { btn: true })}</span>`);
         const known = rows.filter((x) => matches(x.name, q)), sight = strangers.filter((x) => matches(x.name, q));
         const table = tab === 'known'
-            ? ui.pagedTable(['Name', 'Lv', 'Age', 'Carries', 'W · T · R', 'Known', 'Last seen', ''], known.map((x) => ({ cls: x.dead ? 'dead' : '', cells: [...askRow(s, x.id, x.occ || ''), ladder3(x), `${x.fam}%`, html`${ui.place(x.seenAt)} <span class="detail">${dayWord(s, x.seenDay)}</span>`, acts(x.id, x.dead)] })), { key: 'people', align: 'lrlllrll', cls: 'tight' })
-            : ui.pagedTable(['Name', 'Lv', 'Age', 'Carries', ''], sight.map((x) => [...askRow(s, x.id), acts(x.id)]), { key: 'people-sight' });
+            ? ui.pagedTable(['Name', 'Lv', 'Age', 'Carries', 'W · T · R', 'Known', 'Last seen', ''], known.map((x) => ({ cls: x.dead ? 'dead' : '', cells: [...askRow(s, x.id, x.occ || ''), ladder3(x), `${x.fam}%`, html`${ui.place(x.seenAt)} <span class="detail">${dayWord(s, x.seenDay)}</span>`, acts(x.id, x.dead)] })), { key: 'people', noun: 'people', align: 'lrlllrll', cls: 'tight' })
+            : ui.pagedTable(['Name', 'Lv', 'Age', 'Carries', ''], sight.map((x) => [...askRow(s, x.id), acts(x.id)]), { key: 'people-sight', noun: 'people' });
         return {
             title: 'People',
             main: html`${ui.kind('People')}<h1 class="display">${rows.length} known ${ui.hint('Your own reckoning in the pack’s words: warmth, trust and respect as three ladders of pips, and how well you know them. They hold their own of you; you cannot see it. The dead are told by the name alone.')}</h1>
@@ -435,8 +435,8 @@
         const told = last && last.captured ? last.learned.concat(last.changed).map(parseBelief).filter(Boolean) : [];
         const tab = ui.tab('tavern', 'said');
         const said = [...told.map((b) => [refCell('belief', b.key, fmt.cap(LABEL[b.kind] || b.kind) + ': ' + subject(b)), b.value, html`${ring(b.conf)} ${b.conf}`, b.by ? ui.personChip(b.by.id) : 'seen']), ...(last ? last.met.map((id) => [ui.personChip(id, { word: p.rel[id].occ || '' }), 'met', '', '']) : [])];
-        const body = tab === 'said' ? (said.length ? ui.pagedTable(['Told to you', 'Value', 'Sure', 'From'], said, { key: 'said' }) : html`<p class="unheard">${last ? 'The captured sessions are used up.' : 'Sit a session to be told things.'}</p>`)
-            : ui.pagedTable(null, here.pastimes.map((x) => [x.name, html`<span class="col">${x.col} col</span>`, ui.btn('relax', { pastime: x.id, hours: 1 }, '1 h')]), { key: 'relax', align: 'lrr' });
+        const body = tab === 'said' ? (said.length ? ui.pagedTable(['Told to you', 'Value', 'Sure', 'From'], said, { key: 'said', noun: 'things told' }) : html`<p class="unheard">${last ? 'The captured sessions are used up.' : 'Sit a session to be told things.'}</p>`)
+            : ui.pagedTable(null, here.pastimes.map((x) => [x.name, html`<span class="col">${x.col} col</span>`, ui.btn('relax', { pastime: x.id, hours: 1 }, '1 h')]), { key: 'relax', noun: 'pastimes', align: 'lrr' });
         return {
             title: 'The tavern',
             main: html`${ui.kind(`Hang out · ${here.name}`)}<h1 class="display">The Silver Shoal ${ui.hint(captured ? 'Three sessions a day. You sit one, trade what you know and hear what others know. What you hear is what a run of the pack heard in the same chair. The honest tell passes the fact as you hold it; a lie is a value of your own, it raises your stress by two and is written as a lie. A tell reaches a friend anywhere, a stranger only if they are beside you.' : 'The prototype captured the sessions of the Town of Beginnings only.')}</h1>
@@ -471,7 +471,7 @@
             main: html`${ui.kind('What you hold to be true')}<h1 class="display">${all.length} held ${ui.hint(`Each row says how sure you are (${words('belief-confidence').join(', ')}), how old it is (${words('belief-age').join(', ')}) and how it reached you.`)}</h1>
                 ${ui.facts([['Seen', String(seen.length)], ['Told', String(told.length)], ['On your map', String(new Set([...s.stood, ...s.knownWays]).size)], ['Certain', String(all.filter((b) => b.conf === 'certain').length)]])}
                 ${toolbar([{ id: 'all', label: 'All', count: all.length }, { id: 'told', label: 'Told to you', count: told.length }, { id: 'seen', label: 'Seen yourself', count: seen.length }], 'know', findBox('know-find', 'kfind', 'Find a belief'))}
-                <section class="fill">${ui.pagedTable(['Fact', 'Value', 'Sure', 'Age', 'How it arrived'], rows, { key: 'know' })}</section>`,
+                <section class="fill">${ui.pagedTable(['Fact', 'Value', 'Sure', 'Age', 'How it arrived'], rows, { key: 'know', noun: 'beliefs' })}</section>`,
         };
     };
 
@@ -481,9 +481,9 @@
     G.views.mind = (s) => {
         const plan = PD().plan, p = pp(s), pol = s.policy, tab = ui.tab('mind', 'plan');
         const modes = [['decide', 'You decide each turn', 'Nothing acts for you but your reflexes; your standing policy answers when the clock runs out.'], ['plan', 'The plan acts within limits', 'A session input, not wired in this prototype.'], ['safety', 'Keep to safe places', 'A session input, not wired in this prototype.']];
-        const body = tab === 'plan' ? ui.pagedTable(['', 'What', 'Why', 'Since'], [['Way of life', plan.career.text, plan.career.why, 'day 0'], ...plan.aims.map((a, i) => [`Aim ${i + 1}`, a, plan.career.why.split(',')[0], 'day 0']), ['Doing now', plan.intention[0], 'after the aim of a better blade', 'day 0'], ['Later', plan.intention[1], 'after the aim of coin', 'day 0']], { key: 'plan' })
-            : tab === 'acts' ? ui.pagedTable(null, modes.map(([id, t, d]) => ({ cls: p.mode === id ? 'on' : '', cells: [t, html`<span class="detail">${d}</span>`, ui.btn('set-plan-mode', { mode: id }, p.mode === id ? 'Selected' : 'Choose', { off: p.mode === id })] })), { key: 'modes' })
-            : ui.pagedTable(['Axis', 'From', '', 'To', 'You'], PD().axes.map((a) => [raw(`<span data-tip="${esc(`${a.title}\n${a.describe}`)}" tabindex="0">${esc(a.title)}</span>`), a.low[0], raw(`<span class="track"><i style="left:${a.value / 10}%"></i></span>`), a.high[0], html`<b>${a.word}</b>`]), { key: 'temper', cls: 'temper' });
+        const body = tab === 'plan' ? ui.pagedTable(['', 'What', 'Why', 'Since'], [['Way of life', plan.career.text, plan.career.why, 'day 0'], ...plan.aims.map((a, i) => [`Aim ${i + 1}`, a, plan.career.why.split(',')[0], 'day 0']), ['Doing now', plan.intention[0], 'after the aim of a better blade', 'day 0'], ['Later', plan.intention[1], 'after the aim of coin', 'day 0']], { key: 'plan', noun: 'plan rows' })
+            : tab === 'acts' ? ui.pagedTable(null, modes.map(([id, t, d]) => ({ cls: p.mode === id ? 'on' : '', cells: [t, html`<span class="detail">${d}</span>`, ui.btn('set-plan-mode', { mode: id }, p.mode === id ? 'Selected' : 'Choose', { off: p.mode === id })] })), { key: 'modes', noun: 'modes' })
+            : ui.pagedTable(['Axis', 'From', '', 'To', 'You'], PD().axes.map((a) => [raw(`<span data-tip="${esc(`${a.title}\n${a.describe}`)}" tabindex="0">${esc(a.title)}</span>`), a.low[0], raw(`<span class="track"><i style="left:${a.value / 10}%"></i></span>`), a.high[0], html`<b>${a.word}</b>`]), { key: 'temper', noun: 'axes', cls: 'temper' });
         return {
             title: 'Mind',
             main: html`${ui.kind('The plan, and your say over it')}<h1 class="display">Mind ${ui.hint('Prototype note\nThe observation’s mind is empty for an external controller: no career, no goals, no intention. This is the plan a native player of the same character held in a run of the same seed. For a person to read their own plan the observation would have to carry it: a contract change, not made here.')}</h1>

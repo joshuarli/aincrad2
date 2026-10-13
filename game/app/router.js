@@ -25,9 +25,11 @@
    STABILITY. G.render draws with ui.morph, not innerHTML: a node that is still there keeps its scroll, focus, hover, animation and picture. Give a data-key to anything that can
    move within its parent (rows of a list); controls are matched by their act, ref, ui patch or link; never reuse a key within one parent. Entrance classes ('enter', 'fresh') are
    added only to genuinely new nodes and come off on animationend; do not add animations that replay on every draw. Size things by reserved space (min-height, tabular figures,
-   fixed icon sizes), not by their content.
-   NOTHING SCROLLS. html and body do not scroll, the stage is a flex column with a fixed height, and nothing may exceed its region: a list is a ui.pager (or ui.pagedTable), a log a
-   ui.tail, 'and n more' a ui.fold (a sheet), categories ui.tabs; density steps down by custom properties at 860 and 760 px. Every action is a visible button: there is no 'More'.
+   fixed icon sizes), not by their content. No layout property animates (no CSS transition or animation on width, height, margin, padding, gap, top, left, grid columns or font size);
+   html.resizing (set by ui.calm during a resize and for 200 ms after, and at a layout switch) turns every transition and animation off.
+   NOTHING SCROLLS AND NOTHING IS PAGED. html and body do not scroll, the stage is a flex column with a fixed height, and nothing may exceed its region: a list is a ui.pager (or
+   ui.pagedTable), a log a ui.tail: each shows the items that fit and one visible button, 'All 34 people', that opens a modal with EVERY item in columns (no page numbers, no
+   counters); categories are ui.tabs; density steps down by custom properties at 860 and 760 px. Every action is a visible button: there is no 'More'.
    test-fit.html fails any route that scrolls, overflows or clips at 1280x720, 1440x900 and 1920x1080.
 
    GUARDS (the protocol's shape): not seated -> #/arrival; fallen -> #/death; a fight waiting -> #/fight (every other act is refused).
@@ -110,6 +112,7 @@
         const layout = out.bare ? 'normal' : out.layout || G.layouts[route.name] || 'normal';
         const tabbed = layout === 'focus' && !!out.right;
         G.sideTabbed = tabbed;
+        if (app.dataset.layout && app.dataset.layout !== layout) ui.calm(300); // the columns change at a route change: nothing slides
         app.dataset.layout = layout;
         ui.morph(document.getElementById('strip'), String(G.strip(s)));
         if (out.bare) {

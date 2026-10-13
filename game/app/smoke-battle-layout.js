@@ -68,7 +68,7 @@
             const m2 = moved(b2, rects());
             check('a foe down, you nearly down, wounded in places, and a log of many rounds move nothing', m2.length === 0, m2.length ? [m2[0], b2[m2[0]], rects()[m2[0]]] : m2);
             const t = q('.bt-fightlog .tail');
-            check('the log is a tail: the newest rounds that fit, the rest "earlier", with no scrolling', !!t && Number(t.dataset.hidden) > 0 && !!q('.bt-fightlog .tail .older:not([hidden])') && q('.bt-fightlog .round.latest') && !q('.bt-fightlog .round.latest[hidden]'), t && t.dataset.hidden);
+            check('the log is a tail: the newest rounds that fit and one "All rounds" button, with no scrolling', !!t && Number(t.dataset.hidden) > 0 && !!q('.bt-fightlog .allbar:not([hidden]) .allbtn') && /^All rounds$/.test((q('.bt-fightlog .allbtn') || {}).textContent || '') && q('.bt-fightlog .round.latest') && !q('.bt-fightlog .round.latest[hidden]'), t && t.dataset.hidden);
         } else check('a second fight to stretch', false);
         log(`\nBATTLE LAYOUT SMOKE ${SIZE}: ${passed} passed, ${failed} failed`);
         document.title = `BATTLE LAYOUT ${failed ? 'FAIL' : 'PASS'}`;

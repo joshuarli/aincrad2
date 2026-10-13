@@ -118,7 +118,7 @@
     // The day log in a 'wide' layout's slim right column: the day's lines as kind glyphs with their time, the newest that fit.
     G.dayLogSlim = (s) => {
         const today = fmt.day(s.t), mine = s.feed.map((e, i) => ({ ...e, i })).filter((e) => fmt.day(e.t) === today).sort((a, b) => a.t - b.t || a.i - b.i);
-        return html`<section class="daylog slim" aria-label="The day's log"><header class="dhead"><h2>${today}</h2></header>${mine.length ? ui.tail(mine, { key: 'logslim', bodyCls: 'entries', render: (e) => html`<div class="le slim k-${CATEGORY[e.kind] || 'event'}" data-key="ls-${e.id ?? e.t}-${e.i}" data-tip="${fmt.clock(e.t)}\n${e.text}"><span class="lt">${fmt.clock(e.t)}</span><span class="lg">${ui.glyph(GLYPH_OF[CATEGORY[e.kind] || 'event'])}</span></div>` }) : ''}</section>`;
+        return html`<section class="daylog slim" aria-label="The day's log"><header class="dhead"><h2>${today}</h2></header>${mine.length ? ui.tail(mine, { key: 'logslim', bodyCls: 'entries', all: 'All', title: `Day ${today}`, render: (e) => html`<div class="le slim k-${CATEGORY[e.kind] || 'event'}" data-key="ls-${e.id ?? e.t}-${e.i}" data-tip="${fmt.clock(e.t)}\n${e.text}"><span class="lt">${fmt.clock(e.t)}</span><span class="lg">${ui.glyph(GLYPH_OF[CATEGORY[e.kind] || 'event'])}</span></div>` }) : ''}</section>`;
     };
 
     // ---- the day log: the right column on every screen. A diary of the person's day in the history page's grammar: the day and its arrows, a 24-hour
@@ -169,7 +169,7 @@
                 ${quiet ? '' : html`<button type="button" class="step" data-ui='${JSON.stringify({ logDay: d + 1 })}'${d >= today ? ' disabled' : ''} aria-label="The day after">${ui.glyph('next')}</button>`}</header>
             ${quiet ? '' : html`<div class="daystrip" role="img" aria-label="The day, hour by hour">${windows}${marks}${d === today ? html`<b class="needle" style="left:${pct(s.t)}%"></b>` : ''}</div>
             <div class="dticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`}
-            ${entries.length ? ui.tail(entries, { key: 'log', bodyCls: 'entries', render: row }) : html`<p class="unheard">Nothing yet this day.</p>`}
+            ${entries.length ? ui.tail(entries, { key: 'log', bodyCls: 'entries', render: row, all: 'The whole day', title: `Day ${d}` }) : html`<p class="unheard">Nothing yet this day.</p>`}
         </section>`;
     };
 

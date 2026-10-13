@@ -508,8 +508,8 @@
             done: [bought || sold ? kv('Trade', `${bought ? `Bought ${bought} for ${fmt.n(boughtCol)} col` : ''}${bought && sold ? '; ' : ''}${sold ? `sold ${sold} for ${fmt.n(soldCol)} col` : ''}.`) : '', madeN ? kv('Cooking', `${madeN} dish${madeN === 1 ? '' : 'es'} made, ${madeServ} servings.`) : '', temp ? kv('Smithing', `${temp} weapon${temp === 1 ? '' : 's'} tempered.`) : '',
                 eat.length ? kv('Tasted', html`<span class="chips">${eat.map((n) => ui.ref('item', '', { id: n, rarity: rarityOf(n), icon: D().items[n].icon }))}</span>`) : ''].filter(Boolean),
         };
-        const body = tab === 'skills' ? ui.pager(X().skills, { key: 'you-skills', grid: true, cls: 'skillgrid', render: skillChip })
-            : ui.pager(tabRows[tab] && tabRows[tab].length ? tabRows[tab] : [html`<p class="unheard">Nothing yet.</p>`], { key: `you-${tab}`, render: (r) => r });
+        const body = tab === 'skills' ? ui.pager(X().skills, { key: 'you-skills', noun: 'skills', grid: true, cls: 'skillgrid', render: skillChip })
+            : ui.pager(tabRows[tab] && tabRows[tab].length ? tabRows[tab] : [html`<p class="unheard">Nothing yet.</p>`], { key: `you-${tab}`, noun: 'rows', render: (r) => r });
         const lifeRow = (l) => html`<div class="row dated"><span class="when">Day ${fmt.day(l.t)}</span><span>${ui.mentions(l.text)}</span></div>`;
         const closeRow = (r) => { const t = tie(r.id); return html`<div class="row person"><span>${ui.person(r.id)}${r.occ ? html`<span class="detail">${r.occ}</span>` : ''}</span><span class="detail">${t ? `${t.tie}, ${t.warmth}` : r.friend ? 'friend' : r.warmth}</span>${r.seenAt != null ? html`<span class="said">Last seen at ${ui.place(r.seenAt)} on day ${r.seenDay}.</span>` : ''}</div>`; };
         return {
@@ -521,10 +521,10 @@
                     <dl class="facts"><div><dt>Level</dt><dd>${s.level}</dd></div><div><dt>Experience</dt><dd>${capped ? fmt.n(s.xp) : `${fmt.n(s.xp)} / ${fmt.n(s.xpNext)}`}</dd></div><div><dt>Now at</dt><dd>${ui.place(s.loc)}</dd></div>${s.band ? html`<div><dt>Band</dt><dd>${s.band}</dd></div>` : ''}</dl>${failure}</div>
                 <div class="ycols fill">
                   <div class="col">
-                    <section class="section fill"><h2>Life</h2>${life.length ? ui.tail(life, { key: 'you-life', render: lifeRow }) : html`<p class="unheard">Nothing yet.</p>`}</section>
+                    <section class="section fill"><h2>Life</h2>${life.length ? ui.tail(life, { key: 'you-life', all: 'The whole life', title: 'The whole life', render: lifeRow }) : html`<p class="unheard">Nothing yet.</p>`}</section>
                     <div class="group lanesgroup"><div class="lanes">${lane('Level', '', series(1), span, 1, Math.max(2, s.level), 's-xp')}${lane('Purse', '', series(2), span, Math.min(...hist.map((h) => h[2])), Math.max(...hist.map((h) => h[2])) || 1, 's-col')}${lane('Stress', `peak ${peak}`, series(3), span, 0, Math.max(10, peak), 's-stress')}</div>
                         <div class="axis">${ticks.map((d) => html`<span style="left:${(100 * d) / days}%">${d}</span>`)}</div></div>
-                    <section class="section fill"><h2>Closest <a class="more-link" href="#/people">the people you know</a></h2>${closest.length ? ui.pager(closest, { key: 'you-closest', render: closeRow }) : html`<p class="unheard">No one yet.</p>`}</section>
+                    <section class="section fill"><h2>Closest <a class="more-link" href="#/people">the people you know</a></h2>${closest.length ? ui.pager(closest, { key: 'you-closest', all: 'All ties', title: 'All ties', render: closeRow }) : html`<p class="unheard">No one yet.</p>`}</section>
                   </div>
                   <div class="col">
                     <div class="gauges">${gauge('Health', `${s.hp} / ${s.hpMax}`, 'hp', healthPm / 10, `${word(L.health, healthPm)}: ${s.hp} of ${s.hpMax}`)}${gauge('Fatigue', `${s.fatigue} / 1000`, 'fatigue', s.fatigue / 10, `${word(L.fatigue, s.fatigue)}: ${s.fatigue} of 1000`)}${gauge('Stress', `${s.stress} / 100`, 'stress', s.stress, `${word(L.stress, s.stress)}: ${s.stress} of 100; shaken from ${X().nerve.shakenAt}`)}</div>
@@ -570,9 +570,9 @@
         fixTab('pack', ids);
         const tab = ui.tab('pack', 'worn');
         const tabs = ui.tabs([{ id: 'worn', label: 'Worn', count: SLOTS.filter(([k]) => s.equipment[k]).length }, { id: 'carried', label: 'Carried', count: carried.length }].concat(home ? [{ id: 'store', label: 'Store', count: home.store.length }] : []), 'pack');
-        const body = tab === 'worn' ? ui.pagedTable(['', '', 'Item', 'Durability', 'Stats', ''], worn, { key: 'pack-worn', align: 'lllllr', cls: 'goods' })
-            : tab === 'carried' ? (carried.length ? ui.pagedTable(['', 'Item', 'Qty', 'Kept', 'Places', ''], carried, { key: 'pack-carried', align: 'llrllr', cls: 'goods' }) : html`<p class="unheard">Nothing carried.</p>`)
-            : (store.length ? ui.pagedTable(['', 'Item', 'Qty', '', ''], store, { key: 'pack-store', align: 'llrlr', cls: 'goods' }) : html`<p class="unheard">The store is empty.</p>`);
+        const body = tab === 'worn' ? ui.pagedTable(['', '', 'Item', 'Durability', 'Stats', ''], worn, { key: 'pack-worn', noun: 'worn slots', align: 'lllllr', cls: 'goods' })
+            : tab === 'carried' ? (carried.length ? ui.pagedTable(['', 'Item', 'Qty', 'Kept', 'Places', ''], carried, { key: 'pack-carried', all: 'All carried things', title: 'All carried things', align: 'llrllr', cls: 'goods' }) : html`<p class="unheard">Nothing carried.</p>`)
+            : (store.length ? ui.pagedTable(['', 'Item', 'Qty', '', ''], store, { key: 'pack-store', noun: 'stored things', align: 'llrlr', cls: 'goods' }) : html`<p class="unheard">The store is empty.</p>`);
         return {
             title: 'Pack',
             main: html`${head(s, `What you wear and carry${s.belt.length ? ` · belt: ${s.belt.map((b) => `${b.item} ×${b.qty}`).join(', ')}` : ''}`, html`Pack ${cells(used, max)}`, [['Places', `${used} / ${max}`, used > max ? 'bad' : ''], ['Belt', `${s.belt.length} / ${D().start.beltPlaces}`], ['Weapon', `${s.weaponWear} / ${maxOf(s.equipment.weapon)}`], ['Purse', `${fmt.n(s.col)} col`, 'col']], failure)}
@@ -608,16 +608,16 @@
         let body;
         if (find) {
             const hits = cur.sells.filter(([n]) => n.toLowerCase().includes(find));
-            body = hits.length ? ui.pagedTable(WH, hits.map(ware), { key: 'shop-find', align: 'lllrrr', cls: 'goods' }) : html`<p class="unheard">Nothing here matches.</p>`;
+            body = hits.length ? ui.pagedTable(WH, hits.map(ware), { key: 'shop-find', noun: 'matches', align: 'lllrrr', cls: 'goods' }) : html`<p class="unheard">Nothing here matches.</p>`;
         } else if (tab === 'mend') {
             const work = pieces.map((p) => [art(p.name), ui.item(p.name, { noIcon: true, label: p.label }), durCell(p.v, maxOf(p.name)), p.v >= maxOf(p.name) ? '' : `to ${Math.max(p.v, mendTo(p.name))}`, ui.col(cur.repair), tbtn('repair', { vendor: cur.slug, target: p.target }, 'Mend', { off: p.v >= mendTo(p.name), tip: p.v >= mendTo(p.name) ? `A shop mends to ${mendTo(p.name)} of ${maxOf(p.name)}` : '' })]);
             if (quote) work.push([art(s.equipment.weapon), ui.item(s.equipment.weapon, { noIcon: true, label: weaponLabel(s) }), html`<span class="detail">${quote.units} ${quote.stock} (you hold ${stockUnits(s, quote.stock)}) · "${quote.odds}"</span>`, `to +${plusOf(s) + 1}`, ui.col(quote.col), tbtn('upgrade', { vendor: cur.slug }, 'Temper', { off: stockUnits(s, quote.stock) < quote.units })]);
-            body = ui.pagedTable(['', 'Piece', 'Now', 'Quote', 'Cost', ''], work, { key: 'shop-mend', align: 'lllrrr', cls: 'goods' });
+            body = ui.pagedTable(['', 'Piece', 'Now', 'Quote', 'Cost', ''], work, { key: 'shop-mend', noun: 'pieces', align: 'lllrrr', cls: 'goods' });
         } else if (tab === 'sell') {
-            body = ui.pagedTable(['', 'It buys', 'You hold', 'Price', ''], cur.buys.map(([n, price]) => [art(n), ui.item(n, { noIcon: true }), html`<span class="detail">${heldQty(s, n) ? `${heldQty(s, n)} spare` : 'no spare'}</span>`, ui.col(price), tbtn('sell', { vendor: cur.slug, item: n, qty: 1 }, 'Sell', { off: !heldQty(s, n) })]), { key: 'shop-sell', align: 'lllrr', cls: 'goods' });
+            body = ui.pagedTable(['', 'It buys', 'You hold', 'Price', ''], cur.buys.map(([n, price]) => [art(n), ui.item(n, { noIcon: true }), html`<span class="detail">${heldQty(s, n) ? `${heldQty(s, n)} spare` : 'no spare'}</span>`, ui.col(price), tbtn('sell', { vendor: cur.slug, item: n, qty: 1 }, 'Sell', { off: !heldQty(s, n) })]), { key: 'shop-sell', noun: 'goods bought', align: 'lllrr', cls: 'goods' });
         } else {
             const list = (cats.find(([k]) => k === tab) || cats[0])[1];
-            body = ui.pagedTable(WH, list.map(ware), { key: `shop-${cur.slug}-${tab}`, align: 'lllrrr', cls: 'goods' });
+            body = ui.pagedTable(WH, list.map(ware), { key: `shop-${cur.slug}-${tab}`, all: `All ${list.length} wares`, title: 'All wares', align: 'lllrrr', cls: 'goods' });
         }
         return {
             title: 'Shop',
@@ -662,7 +662,7 @@
             title: 'Policy',
             main: html`${head(s, 'Standing policy · acts for you when no answer comes', html`Policy ${ui.hint('When no answer comes\nThese reflexes act for you inside a fight, a hunt or a night. The same for every person; each change is an instant act.')}`, [['Fights', p.fights === 'habit' ? 'Habit' : 'By hand'], ['Drinks below', `${drinkAt} / ${hpMax}`], ['Leaves below', `${leaveAt} / ${hpMax}`], ['Lodging', bed ? `${fmt.cap(bed.bed)}${bed.col ? ` · ${bed.col} col` : ''}` : fmt.cap(p.lodging)]], failure)}
                 <div class="hpbar"><span class="meter hp" style="--share:100" data-tip="Your health, drawn whole\n${hpMax}"></span><i style="--at:${p.potion_below / 10}"></i><b style="--at:${p.potion_below / 10}">drink ${drinkAt}</b><i style="--at:${p.retreat_below / 10}"></i><b class="low" style="--at:${p.retreat_below / 10}">leave ${leaveAt}</b></div>
-                ${ui.pagedTable(null, rows, { key: 'policy', cls: 'controls fill' })}`,
+                ${ui.pagedTable(null, rows, { key: 'policy', noun: 'policy rows', cls: 'controls fill' })}`,
         };
     };
 
@@ -682,12 +682,12 @@
         const hunger = s.conditions.find((x) => ['well-fed', 'peckish', 'hungry'].includes(x.key) && x.until > s.t);
         const tabs = ui.tabs(stations.map((x) => ({ id: x.name, label: fmt.cap(x.name.replace(/-/g, ' ')), count: x.fee ? `${x.fee} col` : 'free' })).concat([{ id: 'pantry', label: 'Pantry', count: food.length }]), 'make');
         let body;
-        if (tab === 'pantry') body = food.length ? ui.pagedTable(null, food.map((e) => [art(e.item), ui.item(e.item, { noIcon: true }), `×${e.qty}`, html`<span class="detail">grade ${roman(e.grade)}</span>`, tbtn('consume', { item: e.item }, kindOf(e.item) === 'drink' ? 'Drink' : 'Eat')]), { key: 'make-pantry', align: 'llrlr', cls: 'goods' }) : html`<p class="unheard">The pantry holds nothing to eat.</p>`;
+        if (tab === 'pantry') body = food.length ? ui.pagedTable(null, food.map((e) => [art(e.item), ui.item(e.item, { noIcon: true }), `×${e.qty}`, html`<span class="detail">grade ${roman(e.grade)}</span>`, tbtn('consume', { item: e.item }, kindOf(e.item) === 'drink' ? 'Drink' : 'Eat')]), { key: 'make-pantry', noun: 'pantry things', align: 'llrlr', cls: 'goods' }) : html`<p class="unheard">The pantry holds nothing to eat.</p>`;
         else if (plain) body = ui.pagedTable(['', 'Dish', 'Time', 'Servings', 'Cost', 'Materials', ''], rows.map((r) => {
             const lack = r.ingredients.some(([n, q]) => pantryQty(s, n) < q), cost = priceOf(r);
             return [art(r.makes), ui.item(r.makes, { noIcon: true }), r.minutes >= 60 ? `${r.minutes / 60} h` : `${r.minutes} min`, String(r.servings), cost === null ? html`<span class="detail">not sold here</span>` : ui.col(cost),
                 html`<span class="mats">${r.ingredients.map(([n, q]) => D().items[n] ? ui.itemTile(n, { size: 'sm', qty: q > 1 ? q : undefined, off: pantryQty(s, n) < q }) : html`<span class="itile sm blank" data-tip="${n}\nNot sold here" tabindex="0">?</span>`)}</span>`, tbtn('make', { recipe: r.slug }, 'Make', { off: lack })];
-        }), { key: `make-${cur.name}`, align: 'llrrrll', cls: 'goods' });
+        }), { key: `make-${cur.name}`, all: 'All recipes', title: 'All recipes', align: 'llrrrll', cls: 'goods' });
         else body = html`<p class="unheard">${ui.hint('The ' + cur.name.replace(/-/g, ' ') + '\nSkilled work needs its craft slotted and a recipe from a book. Only combat is slotted and you hold no book.')} Not for you yet.</p>`;
         return {
             title: 'Make',
@@ -704,7 +704,7 @@
         return {
             title: 'Home',
             main: html`${head(s, `Home · ${D().places[0].name}`, html`${home ? ui.ref('place', home.name, { id: home.id, know: 'dwelling' }) : 'No home'} ${bunk ? ui.hint(`Without a home\nA bunk at the inn is ${bunk.col} col a night, ${bunk.col * 7} a week.`) : ''}${home ? ui.btn('move-out', {}, 'Move out') : ''}`, [['Rent', home ? `${home.weekly} col a week` : 'none', 'col'], ['Paid through', home ? `day ${home.paidThrough}` : 'none'], ['Store', home ? `${placeCount(home.store)} / ${storePlaces(home)}` : 'none'], ['Purse', `${fmt.n(s.col)} col`, 'col']], failure)}
-                <div class="tabbody fill">${ui.pagedTable(['Dwelling', 'Kind', 'Comfort', 'Beds free', 'Features', 'Weekly', ''], rows, { key: 'home', align: 'lllllrr', cls: 'goods' })}</div>`,
+                <div class="tabbody fill">${ui.pagedTable(['Dwelling', 'Kind', 'Comfort', 'Beds free', 'Features', 'Weekly', ''], rows, { key: 'home', all: 'All dwellings', title: 'All dwellings', align: 'lllllrr', cls: 'goods' })}</div>`,
         };
     };
 })();

@@ -6,7 +6,7 @@ Runs game/test-fit.html in headless Chrome at 1280x720, 1440x900 and 1920x1080 (
   2. diffs the CONTENT DIGESTS: for each route and state the visible words (the stage, the side panels, the strip, an open sheet, card or tutorial card; paged and
      folded content counts) must be the same at the three sizes, and any word missing at one size is listed;
   3. greps the source (game/*.css, game/app/*.js, game/app/views/*.js) for text-overflow, line-clamp, display:none or visibility:hidden inside a height or width
-     @media rule, and for strings cut by code (a trailing ellipsis character or '...' after a slice).
+     @media rule, a CSS transition on a layout property, and for strings cut by code (a trailing ellipsis character or '...' after a slice).
 The rule (the owner's): the no-scroll rule is met by design, never by cutting content. Exit status 1 if anything is found.   Usage: game_fitcheck.py [--quiet] [chrome path]
 (stdlib only)."""
 import html
@@ -63,6 +63,9 @@ def source_offenders():
             if p.suffix == ".js" and re.search(r"\.slice\(0,\s*\d+\)\s*\}?\s*(…|\.\.\.)|`\$\{[^}]*\.slice\(0,\s*\d+\)\}…`|'…'|\"…\"", line) and not line.strip().startswith(("//", "*")):
                 found.append((lane, f"{p.name}:{i}", "a string cut by code: " + line.strip()[:110]))
         if p.suffix == ".css":
+            for i, line in enumerate(text.split("\n"), 1):
+                if re.search(r"transition\s*:[^;]*\b(all|width|height|min-|max-|margin|padding|gap|grid-template|flex-basis|font-size|top|left|right|bottom|inset)\b", line) and not line.strip().startswith(("/*", "*")):
+                    found.append((lane, f"{p.name}:{i}", "a transition on a layout property: " + line.strip()[:110]))
             for m in re.finditer(r"@media[^{]*\((?:max|min)-(?:height|width)[^{]*\{", text):
                 i, depth, j = m.end(), 1, m.end()
                 while j < len(text) and depth:
@@ -108,7 +111,10 @@ def main():
             continue
         ws = {k: words(v) for k, v in per.items()}
         union = set().union(*[set(w) for w in ws.values()])
-        missing = {k: sorted(w for w in union if ws[k][w] < max(x[w] for x in ws.values())) for k in ws}
+        # A modal of everything repeats its column headers once per column and the column count depends on the size, so only the presence of a word counts there.
+        modal = " / " in name
+        need = (lambda x, w: 1 if x[w] else 0) if modal else (lambda x, w: x[w])
+        missing = {k: sorted(w for w in union if need(ws[k], w) < max(need(x, w) for x in ws.values())) for k in ws}
         if any(missing.values()):
             bad += 1
             print(f"[{lane_of_name(name)}] {name}: " + "; ".join(f"missing at {k}: {' '.join(v[:14])}{' ...' if len(v) > 14 else ''}" for k, v in sorted(missing.items()) if v))

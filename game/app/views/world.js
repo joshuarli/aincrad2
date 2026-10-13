@@ -36,7 +36,7 @@
                 ${ui.facts([['Stood in', String(g.stood.size)], ['Ways known', String(known + (WD().explore[s.loc] ? -1 : 0))], ['Gates', gates.length ? `${gates.length} barred` : 'none seen'], ['Standing in', placeName(s.loc)]])}
                 ${G.failureBox(route)}
                 <div class="w-frame">${ui.placeGraph(s, { walk: true, height: 300 })}</div>
-                ${ui.pagedTable(['Way', 'Minutes', 'Danger', 'Standing', ''], rows, { key: 'ways', align: 'lrlll', cls: 'ways' })}`,
+                ${ui.pagedTable(['Way', 'Minutes', 'Danger', 'Standing', ''], rows, { key: 'ways', all: 'All ways', title: 'Ways', align: 'lrlll', cls: 'ways' })}`,
         };
     };
 
@@ -95,8 +95,8 @@
                 ${ui.facts([['Takes', '2 hours'], ['Risk', worst === null ? 'not known' : `up to ${worst} damage`, worst ? 'bad' : 'muted'], ['Explored here', n ? plural(n, 'time') : 'never'], ['Health', `${s.hp} / ${s.hpMax}`]])}
                 ${G.failureBox(route)}
                 <div class="w-go">${ui.primary('explore', {}, 'Explore for two hours')}</div>
-                ${mine ? html`<h2 class="sh">Found ${fmt.clock(mine.from)} to ${fmt.clock(mine.from + mine.minutes)}</h2>${ui.pagedTable(null, finds, { key: 'finds', align: 'llr' })}` : ''}
-                ${n > 1 ? html`<h2 class="sh">Every time here</h2>${ui.pagedTable(['', 'Col', 'XP', 'Damage'], log.slice().reverse().map((x, i) => [`${n - i} · ${fmt.stamp(x.from)}`, x.col, x.xp ? `+${x.xp}` : '', x.dmg || '']), { key: 'xlog', align: 'lrrr' })}` : ''}`,
+                ${mine ? html`<h2 class="sh">Found ${fmt.clock(mine.from)} to ${fmt.clock(mine.from + mine.minutes)}</h2>${ui.pagedTable(null, finds, { key: 'finds', all: 'All finds', title: 'Finds', align: 'llr' })}` : ''}
+                ${n > 1 ? html`<h2 class="sh">Every time here</h2>${ui.pagedTable(['', 'Col', 'XP', 'Damage'], log.slice().reverse().map((x, i) => [`${n - i} · ${fmt.stamp(x.from)}`, x.col, x.xp ? `+${x.xp}` : '', x.dmg || '']), { key: 'xlog', all: 'All explorations', title: 'Explorations', align: 'lrrr' })}` : ''}`,
         };
     };
 
@@ -112,7 +112,7 @@
             main: html`${ui.kind('The realm · as you know it')}
                 <h1 class="display">Aincrad ${ui.hint('The realm as you know it\nOnly what you have seen or been told. What nobody has told you is left blank. The only way out is to clear all one hundred floors.')}</h1>
                 ${ui.facts([['Day', String(fmt.day(s.t))], ['Floors walked', '1'], ['Bosses fallen, heard', String(fallen)], ['Of those you knew, fallen', '0']])}
-                ${ui.pagedTable(['Floor', 'State', 'Boss'], floors, { key: 'floors', align: 'lll', cls: 'floors' })}
+                ${ui.pagedTable(['Floor', 'State', 'Boss'], floors, { key: 'floors', all: 'All floors', title: 'Floors', align: 'lll', cls: 'floors' })}
                 <section>${ui.table(null, [
                     [html`${ui.glyph('realm')} The history page`, s.dead ? 'every day of the realm, as an observer reads it' : 'tells what you could not have known', s.dead ? ui.setUi({ worldCard: ui.state.worldCard === 'history' ? null : 'history' }, 'Open') : raw('<span class="btn quiet off" data-tip="Locked\nThe history page opens only after you have fallen.">Locked until your end</span>')],
                     [html`${ui.glyph('leave')} How a run ends`, Object.entries(ENDINGS).map(([k, [t]], i) => html`${i ? ' · ' : ''}${ui.link(`#/end?why=${k}`, t)}`), '']], { align: 'llr' })}
@@ -241,7 +241,7 @@
                 <h1 class="display">While you were away ${ui.hint(`Your standing policy acted\nThe decision clock ran out, so what you set for ${s.policy.lodging === 'rough' ? 'the rough bed' : `a ${s.policy.lodging}`} and your fights was done in your name.`)}</h1>
                 ${ui.facts([['Hours away', String(Math.round((a.t1 - a.t0) / 60))], ['Health', `${a.hp0} → ${s.hp}`, 'good'], ['Fatigue', `${a.fatigue0} → ${s.fatigue}`], ['Purse', spent > 0 ? `−${spent} col` : 'unchanged', spent > 0 ? 'col' : 'muted']])}
                 ${open ? ui.now(html`${G.messageText(open)}. ${open.end !== null ? ui.hint(`Answer by ${fmt.clock(open.end)}${fmt.day(open.end) !== fmt.day(s.t) ? ` on day ${fmt.day(open.end)}` : ''}\nNothing is held for you if you wait.`) : ''}`, null, html`${ui.primary('reply', { id: open.id, accept: true }, 'Accept')}${ui.btn('reply', { id: open.id, accept: false }, 'Refuse')}`) : ''}
-                ${ui.pagedTable(['Time', 'What the policy did', 'Result'], rows, { key: 'away', align: 'llr', cls: 'daylog-rows' })}
+                ${ui.pagedTable(['Time', 'What the policy did', 'Result'], rows, { key: 'away', all: 'The whole absence', title: 'The whole absence', align: 'llr', cls: 'daylog-rows' })}
                 ${open ? '' : html`<div class="w-go">${ui.link('#/here', 'Back to the place', { btn: true, quiet: false })} ${ui.link('#/policy', 'What acted', { btn: true })}</div>`}`,
         };
     };
@@ -280,7 +280,7 @@
             main: html`${ui.kind(`${fmt.stamp(s.t)} · ${placeName(s.loc)}`)}
                 <h1 class="display">Waiting ${ui.hint('The realm keeps its own clock\nOne minute of the realm is one minute of yours; closing the page changes nothing. If you do not answer when the decision clock runs out, your standing policy acts.')}</h1>
                 ${ui.facts([['If no answer', plan ? (plan.walk ? 'walk, then rest' : 'rest') : 'wait'], ['Drinks below', `${pol.potion_below / 10}%`], ['Leaves below', `${pol.retreat_below / 10}%`], ['Fights', pol.fights === 'habit' ? 'by habit' : 'by hand']])}
-                ${ui.pagedTable(['When', 'What the policy will do', 'Cost'], rows, { key: 'waiting', align: 'llr', cls: 'daylog-rows' })}
+                ${ui.pagedTable(['When', 'What the policy will do', 'Cost'], rows, { key: 'waiting', all: 'All steps', title: 'Steps', align: 'llr', cls: 'daylog-rows' })}
                 <div class="w-go">${ui.btn('wait', { minutes: 60 }, 'Wait an hour')} ${ui.btn('wait', { minutes: 180 }, 'Wait three hours')} <button type="button" class="btn quiet" data-do="expire">Let the clock run out</button></div>`,
         };
     };

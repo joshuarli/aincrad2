@@ -56,7 +56,7 @@
         }
         // Clipped content: a box that reaches past the ancestor that clips it.
         for (const el of root.querySelectorAll('*')) {
-            if (hiddenBox(el) || el.closest('svg') || el.closest('[data-fit-key] > .tailbar')) continue;
+            if (hiddenBox(el) || el.closest('svg') || el.closest('.allbar')) continue;
             const cs = getComputedStyle(el);
             if (cs.position === 'fixed') continue;
             const r = el.getBoundingClientRect();
@@ -75,9 +75,9 @@
     }
 
     // CONTENT PARITY: the words a person can read in a region, the same at every window size. Paged and folded content counts (it is a tap away, not gone); what the page
-    // numbers say and what a size does to the pager does not. Content that a size hides with CSS (display: none, visibility) is missing from this digest, and the
+    // numbers say and what a size does to the 'All 34 people' button does not. Content that a size hides with CSS (display: none, visibility) is missing from this digest, and the
     // check that compares the digests of the three sizes (scripts/visual/game_fitcheck.py) lists the words.
-    const SKIP = '.pnav, .tailbar, .pn';
+    const SKIP = '.allbar';
     function visibleText(root) {
         const parts = [];
         (function walk(node, allowHidden) {
@@ -115,10 +115,23 @@
         if (!bad.length) { check(`${what} fits`, true); return; }
         check(`${what} fits`, false, bad.slice(0, 6));
     };
+    // Every 'All …' button on the screen opens its modal: it must hold every item, fit the window with no scrolling and no cut words, and the words (all of the list, whatever the size)
+    // are part of the content digest.
+    async function openAlls(name) {
+        const seen = new Set();
+        for (const btn of Array.from(document.querySelectorAll('#app .allbar:not([hidden]) .allbtn'))) {
+            const spec = btn.dataset.ref; if (seen.has(spec)) continue; seen.add(spec); if (!spec.startsWith('fold:all:')) continue;
+            btn.click(); await sleep(150); ui().fit(); await sleep(60); ui().fit();
+            const modal = document.querySelector('.modal-layer:not(.closing)');
+            if (modal) { report(`the modal '${btn.textContent.trim()}' on ${name} @${SIZE}`, offenders(modal)); digest(`${name} / ${spec.slice(9)}`, visibleText(modal)); const cols = modal.querySelectorAll('.allcol').length; log(`INFO ${name} ${spec}: ${cols} column(s)`); }
+            ui().closeSheets(); document.querySelectorAll('.modal-layer').forEach((l) => l.remove()); await sleep(40);
+        }
+    }
     async function draw(route, name) {
         go(route); ui().fit(); await sleep(420); ui().fit();
         report(`${name || route} @${SIZE}`, offenders(document.documentElement), route.split(/[/?]/)[0]);
         digest(name || route, digestOf());
+        await openAlls(name || route);
     }
     const ui = () => G.ui;
 
@@ -152,12 +165,13 @@
             digest(`a ${spec[0]} sheet`, visibleText(document.querySelector('.modal-layer:not(.closing)') || document.body));
             ui().closeSheets(); document.querySelectorAll('.modal-layer').forEach((l) => l.remove()); await sleep(50);
         }
-        const folded = String(G.ui.fold(90, { id: 'probe', title: 'Everyone here', render: () => G.ui.pager(Array.from({ length: 90 }, (_, i) => i), { key: 'probe', render: (i) => G.ui.html`<p>Person ${i}</p>` }) }));
-        G.sheet('fold', 'probe'); await sleep(150); ui().fit(); await sleep(50); ui().fit();
-        report(`a folded list in a sheet @${SIZE}`, offenders(document.querySelector('.modal-layer:not(.closing)')));
-        digest('a folded list in a sheet', visibleText(document.querySelector('.modal-layer:not(.closing)')));
-        check('a folded list pages inside its sheet', Number((document.querySelector('.modal-layer:not(.closing) [data-pager]') || { dataset: {} }).dataset.pages) > 1);
-        ui().closeSheets(); document.querySelectorAll('.modal-layer').forEach((l) => l.remove());
+        // a long list: the stage shows what fits and 'All 90 things' opens every one at once in columns
+        G.views.fitlist = () => ({ main: G.ui.html`<h1 class="display">List</h1>${G.ui.pager(Array.from({ length: 90 }, (_, i) => i), { key: 'probe', noun: 'things', render: (i) => G.ui.html`<p>Thing number ${i}</p>` })}`, layout: 'normal' });
+        await draw('fitlist', 'a long list');
+        const probe = document.querySelector('#app .allbar:not([hidden]) .allbtn');
+        check('a long list shows the items that fit and one visible button, All 90 things, and no page numbers', !!probe && /All 90 things/.test(probe.textContent) && !document.querySelector('#app .pnav, #app .pn') && !/\d+\s*\/\s*\d+/.test(document.querySelector('#stage').innerText));
+        if (probe) { probe.click(); await sleep(200); ui().fit(); const m = document.querySelector('.modal-layer:not(.closing) .modal[data-all]'); check('its modal holds every one of the 90 in columns and fits', !!m && m.querySelectorAll('.allcol p').length === 90 && m.querySelectorAll('.allcol').length >= 1, m && m.querySelectorAll('.allcol p').length); ui().closeSheets(); document.querySelectorAll('.modal-layer').forEach((l) => l.remove()); }
+        delete G.views.fitlist;
         const t = document.querySelector('#stage .vtile'); if (t) { t.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, clientX: 10, clientY: 10 })); await sleep(250); const tip = document.querySelector('#tips .tip'); if (tip) { report(`a hover card @${SIZE}`, offenders(tip)); digest('a hover card', visibleText(tip)); const r = tip.getBoundingClientRect(); check(`a hover card stays inside the window @${SIZE}`, r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, [r.left, r.top, r.right, r.bottom]); } }
 
         // the tutorial's cards and its checklist

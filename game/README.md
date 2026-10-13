@@ -41,7 +41,7 @@ one question the protocol asks or one thing the person is allowed to know:
   one per screen is primary. Everything else is a link or a `.btn.quiet`.
 - One decision at a time. A screen opens with the one thing the person is deciding, shows at most four
   facts that bear on it, and puts the verbs where the decision is.
-- **No scrolling, as a rule.** The client is viewport-locked: nothing scrolls (page, panes, lists, tables, logs, dialogs, sidebars), at 1440x900 and at the 1280x720 minimum. Everything fits: long lists page or fold ('and N more' opens a sheet), categories are tabs, logs show the newest entries that fit. A headless fit test fails a build that reintroduces scroll.
+- **No scrolling, as a rule.** The client is viewport-locked: nothing scrolls (page, panes, lists, tables, logs, dialogs, sidebars), at 1440x900 and at the 1280x720 minimum. Everything fits: a long list shows the items that fit and one button, 'All 34 people' or 'The whole day', that opens a viewport-sized modal of every item at once (no page numbers, no 'n / m'), categories are tabs, logs show the newest entries that fit. A headless fit test fails a build that reintroduces scroll.
 - **Nothing is revealed.** Every action is a visible button: no 'More' tiles or trays, no menus that open a second level, no 'show' toggles that hide controls. A fight shows all its moves at once; a place shows all its verbs. Long lists of things (people, wares) page with an always-visible pager and a find box, never hide an action. Detail lives in hover cards and sheets, never behind a click that gates a verb.
 - Sidebars are contextual: the left column and the right column show what helps in the current mode (the day log by default; in a fight the party and the fight's log; maps and dungeons go wide).
 - Desktop first, 1440 wide. Nothing in the client reveals what a simulated player could not see.
@@ -86,9 +86,12 @@ writes one numbered contact-sheet PDF.
 **The rules the shell enforces** (each has a test that fails when it is broken; details at the top of `app/router.js`):
 
 1. **Nothing scrolls.** `html` and `body` do not scroll, the stage is a flex column of fixed height, and nothing may exceed its region. A list is a `ui.pager(items, {key, render})`
-   (or `ui.pagedTable(head, rows, {key})`: it measures its region, shows the rows or tiles that fit and a quiet `‹ 2 / 5 ›`, `[` and `]` or PageUp and PageDown turn the page);
-   a log is a `ui.tail(items, {key, render})` (the newest lines that fit, `‹ n earlier` and `newer ›` by a cursor, no gap); `and n more` is a `ui.fold(n, {id, title, render})`
-   that opens a sheet which pages itself; categories are `ui.tabs(tabs, key)`. Regions are flex items with `min-height: 0` (class `.fill`). Density steps down by custom
+   (or `ui.pagedTable(head, rows, {key})`: it measures its region, shows the rows or tiles that fit and one visible button, `All <n> <noun>`, that opens a modal of every item);
+   a log is a `ui.tail(items, {key, render})` (the newest lines that fit, no cursor, and the same button); `and n more` is a `ui.fold(n, {id, title, render})`. All of them keep
+   their call signatures and take `noun` ('people' gives 'All 34 people'), `all` (the whole button text, e.g. 'The whole day', 'All rounds'), `title` (the modal's heading) and
+   `open` (a `G.sheet` ref to open instead of the generated modal, e.g. `fight:<id>`). The modal is the sheet shell, sized to the window, with every item in as many columns as it
+   takes to fit (`fitAll` tries 1..n columns), a find box over 20 items, and Esc or a click outside closes it; it never scrolls and never pages. There are no `[` / `]` / PageUp /
+   PageDown keys and nothing to count. The parity digest reads the modal's full list as reachable content. Categories are `ui.tabs(tabs, key)`. Regions are flex items with `min-height: 0` (class `.fill`). Density steps down by custom
    properties (`--pad-y --nav-h --tile-h --banner-h --doll`) below 860, 760 and 700 px of window height. `test-fit.html` loads every route, a sheet, a card and the tutorial at
    1280x720, 1440x900 and 1920x1080 and fails on a scrollbar, an overflowing document, a region that holds more than it shows, or clipped content; a lane's route that is not
    fitted yet is in `PENDING` in `app/smoke-fit.js` (printed, not failing) and leaves the list when it passes. Headless:
@@ -99,7 +102,7 @@ writes one numbered contact-sheet PDF.
    written short at the source (a verb's detail is at most six words). `test-fit.html` fails on a computed ellipsis or clamp, a cut-off word, and clipped text in routes, sheets, cards and
    the tutorial; it prints the visible words of every route and state as `DIGEST` lines, and `scripts/visual/game_fitcheck.py` runs it at 1280x720, 1440x900 and 1920x1080, diffs the
    digests (any word missing at one size is listed), greps the source, and prints the offenders by lane.
-2. **Nothing is revealed.** There is no `More`: every action is a visible button. A long list of things pages (with a visible pager); detail is a hover card or a sheet.
+2. **Nothing is revealed.** There is no `More`: every action is a visible button. A long list shows what fits and a visible `All <things>` button; detail is a hover card or a sheet.
    `ui.moreTile`/`ui.moreTray` are legacy (no tile, a tray that is always open) so a lane that still calls them does not break while it moves its items onto the screen.
 3. **The page does not jerk.** `G.render` draws with `ui.morph`, not `innerHTML`: a node that is still there keeps its scroll, focus, hover, animation and picture. Controls are matched by
    their act, ref, ui patch or link; give a `data-key` to anything that can move within its parent (rows) and never reuse one within a parent. Entrance classes (`enter`, `fresh`)
@@ -161,6 +164,12 @@ sheet: `header.banner[data-banner="<place id>"][data-tone="town|field|hills|laby
 `--banner-image: url(...)` on that element or a rule for `[data-banner="1"]`, with no layout change; below 640px of window height the band falls back to plain text.
 Under `prefers-reduced-motion` every animation and transition is off and `ui.settle()` jumps to the final value.
 
+**Nothing animates layout.** No transition or animation on width, height, min/max, grid-template-columns, flex-basis, margin, padding, gap, font-size, top/left or a layout transform
+in `app.css`, `app-*.css` or a shell rule. A global guard, `html.resizing` (set by `ui.calm(ms)` on every window resize and for 200 ms after the last, and for 300 ms when a route
+switches the layout), forces `transition: none !important; animation: none !important`, so a resize or a layout switch snaps. What stays is non-layout: hover and press colour,
+count-ups, opacity-only entrance of new log entries and screens, the sun arc, the dials, the doll's breathing, the needs pulse and the foe's bob; all of it freezes under the guard.
+`test-layout.html` fails if a shell element has a layout transition or animation, or if a resize leaves an animation running; `game_fitcheck.py` greps the CSS for a transition on a layout property.
+
 **Where every route is reached from.** The rail (twelve places), the tiles of Here (Travel, Hunt, Rest, Talk, Make, Relax, Shop, Explore, Wait, Home: all visible), the Map's Explore and the realm's own guards (fight, result, death, end). Nothing is behind a click.
 
 ```
@@ -187,7 +196,7 @@ instrument; the signatures are stable, what changed is noted:
 | stepper, hint, chips | `ui.stepper`, `ui.hint`, `ui.badge`, `ui.danger`, `ui.ladder` | `.stepper .hint .badge .danger .rung` | smaller; `badge` has a `stat` tone; corners 4px not pills |
 | card | `ui.card({head, glyph, aside}, body)` | `.card` | quieter head |
 | place graph | `ui.graph({nodes, edges, height})`, `ui.placeGraph(s, {walk})`, `ui.minimap(s)` | `.graph .gnode .gedge .gelabel` | boxed, smaller type |
-| pages, tails, folds, side panels | `ui.pager`, `ui.pagedTable`, `ui.tail`, `ui.fold`, `ui.tabs`, `ui.sidePanel`, `ui.sideTabs` | `.pager .pbody .pnav .tail .cats .sidepanel` | new: nothing scrolls |
+| pages, tails, folds, side panels | `ui.pager`, `ui.pagedTable`, `ui.tail`, `ui.fold`, `ui.tabs`, `ui.sidePanel`, `ui.sideTabs` | `.pager .pbody .allbar .allbtn .tail .cats .sidepanel .modal[data-size=all]` | new: nothing scrolls, nothing is paged |
 | buttons | `ui.btn`, `ui.primary`, `ui.link`, `ui.setUi` | `.btn` (`.quiet`) | 13px, hairline; ink is the one primary |
 | names in a sentence | `ui.mentions(text)` | `.ref` | new |
 | glyph | `ui.glyph(name)` | `.gl` | for state and verbs only; `prev`, `next` added |

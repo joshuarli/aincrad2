@@ -19,7 +19,7 @@
                 <h1 class="display">Journal</h1>
                 ${ui.facts([['Days lived', String(today + 1)], ['Fights won', String(won)], ['Places reached', String(walked)], ['Entries', String(lines.length)]])}
                 <div class="split wide fill">
-                    <section class="fill">${lines.length === 0 ? html`<p class="unheard">Nothing yet.</p>` : ui.pager(lines, { key: 'journal', render: (l) => html`<div class="jrow"><span class="when">${fmt.day(l.t) === today ? 'Today' : `Day ${fmt.day(l.t)}`} ${fmt.clock(l.t)}</span><span>${ui.mentions(say(l.text))}</span></div>` })}</section>
+                    <section class="fill">${lines.length === 0 ? html`<p class="unheard">Nothing yet.</p>` : ui.pager(lines, { key: 'journal', noun: 'entries', title: 'The journal', render: (l) => html`<div class="jrow"><span class="when">${fmt.day(l.t) === today ? 'Today' : `Day ${fmt.day(l.t)}`} ${fmt.clock(l.t)}</span><span>${ui.mentions(say(l.text))}</span></div>` })}</section>
                     <section>${Object.keys(tally).length ? html`<h2 class="sh">Brought down</h2>${ui.table(null, Object.entries(tally).map(([k, n]) => [ui.foe(k), `×${n}`]), { align: 'lr' })}` : ''}${ui.minimap(s)}</section>
                 </div>`,
         };

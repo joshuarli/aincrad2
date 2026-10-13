@@ -38,7 +38,7 @@
 
 /* ---- the scene: the foe on its ground, with the parts it can be aimed at beside it ---- */
 .bt .bt-scene { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
-.bt .card { position: relative; height: 100%; min-height: 0; box-sizing: border-box; background: var(--surface); transition: border-color var(--duration-2) var(--ease); }
+.bt .card { position: relative; height: 100%; min-height: 0; box-sizing: border-box; background: var(--surface); }
 .bt .card .mrow { grid-template-columns: 64px 1fr 92px; margin-top: 6px; height: 16px; }
 .bt-foe { display: grid; grid-template-columns: calc(var(--art) + 16px) minmax(0, 1fr) var(--aim-w, 156px); gap: var(--s3); align-items: stretch; padding: var(--s2) var(--s3); background: var(--sunken) !important; }
 .bt-foe .art { position: relative; display: grid; place-items: center; min-height: 0; }
@@ -74,11 +74,11 @@
 
 /* Gauges: the report's meter, filled by a pseudo-element so the width can move when a move resolves. */
 .bt .meter, .bt-party .meter { position: relative; display: block; width: 100%; height: 8px; overflow: hidden; background: var(--sunken); }
-.bt .meter::before, .bt-party .meter::before { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--share) * 1%); background: var(--fill, var(--muted)); border-radius: inherit; transition: width 560ms var(--ease), background-color 320ms; }
+.bt .meter::before, .bt-party .meter::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 100%; transform: scaleX(calc(var(--share) / 100)); transform-origin: left; background: var(--fill, var(--muted)); border-radius: inherit; transition: transform 560ms var(--ease), background-color 320ms; }
 .meter.focus { --fill: var(--c-player); }
 .bt-foe .meter { background: var(--surface); }
 .pips { display: inline-flex; gap: var(--s1); }
-.pips i { width: 100%; max-width: 30px; height: 10px; flex: 1; border-radius: 2px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); transition: background-color 480ms var(--ease), transform 480ms var(--ease); }
+.pips i { width: 100%; max-width: 30px; height: 10px; flex: 1; border-radius: 2px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); transition: background-color 480ms var(--ease), transform 480ms var(--ease); } /* colour and a transform: no layout */
 .pips i.on { background: var(--hp-high); }
 .pips i:not(.on) { transform: scaleY(.7); }
 /* A move's figure pops over whoever it was done to and fades. */
@@ -203,7 +203,7 @@
 @keyframes bt-pop-side { 0% { opacity: 0; transform: translateY(10px) scale(.8); } 15% { opacity: 1; transform: translateY(0) scale(1.15); } 100% { opacity: 0; transform: translateY(-30px) scale(1); } }
 @keyframes bt-nudge { 50% { transform: translateX(4px); } }
 @media (prefers-reduced-motion: reduce) {
-    .bt .meter::before, .bt-party .meter::before, .pips i, .bt .card { transition: none; }
+    .bt .meter::before, .bt-party .meter::before, .pips i { transition: none; }
     .bt .pop, .bt-party .pop { display: none; }
     .bt[data-target="foe"] .bt-foe .art::before { animation: none; }
 }

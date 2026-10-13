@@ -5,7 +5,7 @@
 #tut-root > * { pointer-events: auto; }
 #tut-root [hidden] { display: none !important; }
 
-#tut-ring { position: fixed; pointer-events: none !important; border: 2px solid var(--accent); border-radius: 6px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 16%, transparent), 0 0 44px 18px rgb(31 36 32 / .16); transition: left var(--duration-2) var(--ease), top var(--duration-2) var(--ease), width var(--duration-2) var(--ease), height var(--duration-2) var(--ease); }
+#tut-ring { position: fixed; pointer-events: none !important; border: 2px solid var(--accent); border-radius: 6px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 16%, transparent), 0 0 44px 18px rgb(31 36 32 / .16) }
 #tut-ring.big { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 14%, transparent); }
 
 #tut-card { position: fixed; inset: 0 auto auto 0; width: 300px; padding: var(--s3); border: 1px solid var(--rule); border-top: 3px solid var(--accent); border-radius: var(--radius); background: var(--surface); box-shadow: var(--shadow); font: 400 var(--t-body) / 1.45 var(--serif); }
