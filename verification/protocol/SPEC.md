@@ -241,10 +241,19 @@ projected is recorded as omitted, with a reason, in the domain's extraction regi
   conformance pass. The optional `reviewer` is a string. A formal `model-proof` or `instance-proof` pass needs a
   named reviewer whose review requirement passes; conformance-only claims may omit a reviewer. Pending or
   explicitly unreviewed declarations are `not-run` before any review file is opened. A reviewer declaration may
-  name one explicit flat path under `verification/reviews/`; the checker reads that exact path and separately
+  name one explicit flat path under `verification/reviews/`, paired with a non-empty reviewer identity before the
+  path; the checker reads that exact path and separately
   requires the canonical `reviews/<id>.md` document. Without an explicit path, the canonical document is also the
   review target. Review paths outside that directory and symlinks are rejected. A `model-proof` or
-  `instance-proof` pass needs at least one formal theorem name, and every named theorem must be registered.
+  `instance-proof` pass needs at least one formal theorem name, and every named theorem must be registered. A
+  named review additionally requires `verification/reviews/<id>.json`, a strict
+  `a2-verification-review/1` certificate whose contract ID, reviewer identity and `approved` decision match the
+  declaration. Its `subject` object binds the plain-language statement digest, profile ID and complete
+  profile-tree digest, each formal theorem's registered statement fingerprint, and a claim digest. The claim digest is BLAKE3
+  over the domain tag `a2-verification-review-claim-v1\0` followed by canonical JSON of the claim's identity,
+  semantics, formal names, dependencies, symbols, assumptions, witnesses, negatives, required evidence classes,
+  cases and gaps; status, owner, priority, reviewer and history are excluded. Missing certificates are `not-run`;
+  malformed, rejected or stale certificates fail. The Markdown document remains a separate requirement.
 - A trace failure is reduced by `shrink::shrink`: only whole steps are removed; profile, domain and initial
   parameters are fixed; kept steps keep input, random values and order; the reduced case must fail with the
   same call and field at its last step. The original is kept beside the reduced case with a `reproducer.json`

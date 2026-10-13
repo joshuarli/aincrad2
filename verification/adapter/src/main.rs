@@ -45,6 +45,7 @@ const USAGE: &str = "usage: a2-verification <command> [options]
   reproduce --file MANIFEST --cases NOMINATION --report NEWDIR
                                            rerun retained commands and diagnose exact result differences
   digest --file PATH                       compute file or directory identity for nomination
+  identity                                print this executable's exact digest and engine descriptor
   build-parity --file RECIPE --root NEWDIR --report REPORT
                                            compare actual worldlab and adapter-linked build on fixed seeds
   drill-report --file SUBJECT --cases RECORDS --report REPORT
@@ -204,6 +205,24 @@ fn main() -> ExitCode {
         "digest" => {
             let Some(path) = args.file.as_deref() else { return fail("digest needs --file") };
             match dossier::digest(path) { Ok(d) => { println!("{d}"); ExitCode::SUCCESS }, Err(e) => fail(e) }
+        }
+        "identity" => {
+            let executable = match std::env::current_exe() {
+                Ok(path) => path,
+                Err(error) => return fail(format!("cannot locate executable: {error}")),
+            };
+            let report = match evidence::digest_file(&executable) {
+                Ok(digest) => serde_json::json!({
+                    "schema": "a2-verification-identity/1",
+                    "executable_blake3": digest,
+                    "engine": a2_release::EngineDescriptor::current(),
+                }),
+                Err(error) => return fail(error),
+            };
+            match serde_json::to_string(&report) {
+                Ok(json) => { println!("{json}"); ExitCode::SUCCESS },
+                Err(error) => fail(error),
+            }
         }
         "dossier" | "policy" | "reproduce" => {
             let Some(file) = args.file.as_deref() else { return fail("dossier commands need --file") };

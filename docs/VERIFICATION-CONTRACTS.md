@@ -13,6 +13,15 @@ establishes a closed property of one formal input. A checker accepting extracted
 does not prove that extraction was faithful. Bounded comparisons and drills establish
 only what actually ran, at the stated bounds and fault points.
 
+Mutation detector records use the strict `a2-verification-mutation-detection/2` schema.
+Their tagged subject records the exact clean detector executable and engine identity,
+engine and adapter source inputs, current launcher, profile and corpus; oracle comparisons
+also bind the oracle bytes. Native choice-privacy and harness self-tests use their own
+subject variants instead of unrelated fields. A semantic detector's clean executable is
+retained once by digest under the evidence directory so `mutations check` can rehash and
+inspect it without rebuilding per mutation. A record whose source, executable, expectation,
+corpus, profile or detector kind no longer matches current inputs does not count.
+
 Results use `pass`, `fail`, `not-run`, `inconclusive`, `unsupported` and
 `not-applicable`. A timeout or unfinished shard is inconclusive; absent evidence is
 not-run; a crash, wrong binding or protocol failure fails. A baseline failure remains
