@@ -19,8 +19,10 @@ implementation review. The dated Previous handoff below remains a paused startin
 The latest integrated proof gate at `39630733` passed fresh kernel replay with 720 registered theorems in 59
 modules and zero axioms outside `[propext, Classical.choice, Quot.sound]`; retained output is
 `.work/evidence/proof-check-720-integrated.log`. These bounded predicates do not prove universal settlement
-convergence. Dossier source-snapshot schema `/4` preserves the validated presentation alias, and the caller now
-preflights archive containment before writes. The helper-only fix at `cafe8992` did not cover the caller; the
+convergence. The next central proof gate for `09f0b49c` is running at
+`.work/evidence/proof-check-codex-integrated.log`; its result is not yet available, so `39630733` remains the
+last passed gate. Dossier source-snapshot schema `/4` preserves the validated presentation alias, and the
+caller now preflights archive containment before writes. The helper-only fix at `cafe8992` did not cover the
 caller fix `9bfe` is integrated at `93b3c90e`. The final independent review exercised four owner-caller
 regressions plus additional independent probes. It confirmed containment, alias, equality, ordinary/release,
 root-copy and reproduction preflight, along with source-copy and parity guards; sibling controls preserve bytes
@@ -29,8 +31,17 @@ execution, qualified reproduction or export approval.
 
 Focused integrated checks at `93b3c90e` passed for dossier (21/21), reproduction (15/15), foundation (9/9),
 and choice privacy (one test, seven cases). A subsequent root reproduction run passed 17/17. The separate
-`exhaustive_runners.rs` script checks passed 4/4. The ER script fix passed its central 6/6 check and seven
-independent probes.
+`exhaustive_runners.rs` script checks passed 4/4. The ER script fix passed its central 6/6 check; independent
+recheck is pending.
+
+The Codex v4 manual reader's role, trailing-byte and decode-limit refusals match Rust. Scoped checks covered
+127 paired inputs, seven routing cases, 12 witness cases and 19 exact proof-closure fingerprints reviewed and
+replaced. This does not prove universal reader correctness, the full 6,490-field extraction, the shared
+six-pack budget or an actual closing release claim. The core producer emits breaking typed-reference
+`certificate/2`; `DetectionRecord/3` is unchanged, and consumer/runtime admission remains disabled. Independent
+review reproduced incomplete/ambiguous raw-report handling (R3), interrupted self-test handling (R4), and
+clean-baseline alias writes before later rejection (R5). Owners are fixing these; none is closed, and the
+independent review documents are not yet integrated.
 
 Release-corpus admission finding R1 is closed by schema `/3`, which binds the inspected materialized release.
 This is not a fresh mutation execution: runtime mutation admission remains disabled pending stable fresh mutant
@@ -40,12 +51,13 @@ and 13/13 integrated checks. The matrix and matrix-runner checks passed 29/29 in
 These focused results do not qualify a closing-subject mutation or
 matrix run. The standard-library-only actual `consumer_graph` check passed 1/1.
 
-All 50 R8 rows remain `not-run`; the pair writer does not attest that caller-supplied observations came from
-the named execution. The full `reference-v1` profile remains nonpassing. The qualification workflow correction
-is not yet integrated; known open findings are WF1, WF2 and WF4, ambient default environment handling, and
-wire-v1 routing. Full workflow execution, final nomination, independent dossier reproduction, full CI and
-determinism checks, PostgreSQL closing drills, three-seed release/build comparison, O1 checks, performance
-gates and the campaign close are not claimed.
+All 50 R8 rows remain `not-run`; paired A38/A42 inputs are integrated, while the A42 actual producer at `478`
+awaits root integration and review. No PostgreSQL run is claimed. The pair writer does not attest that
+caller-supplied observations came from the named execution. The full `reference-v1` profile remains
+nonpassing. Workflow corrections are not yet integrated: independent checks closed WF1 and WF4, WF2 still has
+a zero-step issue, and WF5/WF6/WF7 plus empty arithmetic coverage remain active. Full workflow execution, final
+nomination, independent dossier reproduction, full CI and determinism checks, PostgreSQL closing drills,
+three-seed release/build comparison, O1 checks, performance gates and the campaign close are not claimed.
 
 ## Previous handoff (paused 2026-10-13, at the owner's request)
 

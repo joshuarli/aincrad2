@@ -11,6 +11,8 @@ registered theorems in 59 modules and zero axioms outside
 `[propext, Classical.choice, Quot.sound]`. The retained output is
 `.work/evidence/proof-check-720-integrated.log`. These results concern the
 registered Lean closure and axiom policy; they do not establish Rust refinement.
+The next central gate for `09f0b49c` is still running; its output is not a result
+and the last passed gate remains `39630733`.
 
 Historical R6 records show developmental detections for all 24 canonical
 mutations across two pinned subjects, not one complete current-subject run. The
@@ -47,6 +49,9 @@ and A44 still lack the required
 case/control/detector binding ([matrix-evidence.json](corpus/matrix-evidence.json),
 [matrix review](reviews/matrix-runner-adversarial.md)).
 
+Paired A38/A42 inputs are integrated, but the A42 actual producer at `478` is
+awaiting root integration and review. No PostgreSQL run is claimed.
+
 Typed source-snapshot retention is now integrated in dossier `/4`. It preserves
 the one exact in-tree presentation alias; ordinary inputs, including releases and
 executables, still reject links. The actual caller now preflights archive
@@ -59,6 +64,19 @@ checks do not validate semantic parity or establish engine execution, a qualifie
 reproduction, or export approval. Mutation plan `/2` and certificate staging `/3`
 are prepared, but runtime mutation admission remains globally disabled pending
 stable fresh mutant artifacts.
+
+The Codex v4 manual reader is complete and frozen; its role, trailing-byte and
+decode-limit refusals match Rust. Scoped evidence includes 127 paired inputs,
+seven routing cases, 12
+witness cases and 19 exact proof-closure fingerprints reviewed
+and replaced. This does not establish a universal reader-correctness theorem,
+the full 6,490-field extraction, the shared six-pack budget, or an actual closing
+release claim. The core producer now emits breaking typed-reference
+`certificate/2`; `DetectionRecord/3` is unchanged. Consumer/runtime admission
+remains disabled. Independent review has reproduced incomplete/ambiguous raw
+report handling (R3), interrupted self-test handling (R4), and clean-baseline
+alias writes before later rejection (R5). Owners are fixing these; none is
+closed. The review documents are not yet integrated.
 
 The full session oracle, fine-input sorting proof and entrywise transfer-balance
 proof remain parked after three failed approaches; the session handoff records
@@ -74,11 +92,10 @@ The held-out test now asserts the exact case roster, and the native choice-priva
 path asserts admission requirements ([held-out test](adapter/tests/heldout_session.rs),
 [choice-privacy adapter](adapter/src/ops/choice_privacy.rs)). The matrix
 structural-contrast false pass is fixed and independently rechecked. These
-verification updates changed no production simulation code. Workflow corrections
-remain with their owners; known parser findings WF1, WF2 and WF4, ambient default
-environment handling, and wire-v1 routing remain open. The latest workflow
-correction is not yet integrated, and no full workflow run has qualified the
-profile.
+verification updates changed no production simulation code. The latest workflow
+corrections are not yet integrated. Independent checks closed WF1 and WF4; WF2
+still has a zero-step issue, and WF5/WF6/WF7 plus empty arithmetic coverage remain
+active. No full workflow run has qualified the profile.
 
 ## Closing work still required
 
