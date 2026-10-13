@@ -503,14 +503,41 @@ pub fn digest(path: &Path) -> Result<String, String> {
     Ok(hasher.finalize().to_hex().to_string())
 }
 
+/// A recursive destination inside its source would become another input while
+/// traversal is running. Resolve physical parents before creating anything;
+/// existing destinations (including dangling links) are never overwritten.
+/// Parent paths must remain stable throughout the subsequent path-based copy.
+fn disjoint_copy_destination(from: &Path, to: &Path) -> Result<(), String> {
+    let source = from.canonicalize().map_err(|e| format!("copy source {}: {e}", from.display()))?;
+    match std::fs::symlink_metadata(to) {
+        Ok(_) => return Err(format!("destination exists: {}", to.display())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {},
+        Err(e) => return Err(format!("copy destination {}: {e}", to.display())),
+    }
+    let parent = to.parent().filter(|path| !path.as_os_str().is_empty()).unwrap_or(Path::new("."));
+    let destination = parent.canonicalize().map_err(|e| format!("copy destination parent {}: {e}", parent.display()))?
+        .join(to.file_name().ok_or("copy destination needs a final file name")?);
+    if destination.starts_with(&source) || source.starts_with(&destination) {
+        return Err(format!("copy source and destination must be disjoint: {} -> {}", source.display(), destination.display()));
+    }
+    Ok(())
+}
+
+/// Copies require a new, physically disjoint destination with an existing trusted
+/// parent. Refused containment does not create any destination node.
 pub fn copy_input(from: &Path, to: &Path) -> Result<(), String> {
+    disjoint_copy_destination(from, to)?;
+    copy_ordinary_node(from, to)
+}
+
+fn copy_ordinary_node(from: &Path, to: &Path) -> Result<(), String> {
     let meta = std::fs::symlink_metadata(from).map_err(|e| format!("{}: {e}", from.display()))?;
     if meta.is_file() {
         if to.exists() { return Err(format!("destination exists: {}", to.display())); }
         std::fs::copy(from, to).map_err(|e| format!("copy {}: {e}", from.display()))?;
     } else if meta.is_dir() {
         std::fs::create_dir(to).map_err(|e| format!("create {}: {e}", to.display()))?;
-        for path in entries(from)? { copy_input(&path, &to.join(path.file_name().ok_or("missing name")?))?; }
+        for path in entries(from)? { copy_ordinary_node(&path, &to.join(path.file_name().ok_or("missing name")?))?; }
     } else { return Err(format!("symlink or special input refused: {}", from.display())); }
     Ok(())
 }
@@ -561,10 +588,11 @@ pub(crate) fn source_snapshot_digest(root: &Path) -> Result<String, String> {
 }
 
 pub(crate) fn copy_source_snapshot(from: &Path, to: &Path) -> Result<(), String> {
+    disjoint_copy_destination(from, to)?;
     let expected = source_snapshot_digest(from)?;
     fn copy(root: &Path, from: &Path, to: &Path) -> Result<(), String> {
         let metadata = std::fs::symlink_metadata(from).map_err(|e| e.to_string())?;
-        if metadata.is_file() { return copy_input(from, to); }
+        if metadata.is_file() { return copy_ordinary_node(from, to); }
         if metadata.is_dir() {
             std::fs::create_dir(to).map_err(|e| format!("new snapshot directory {}: {e}", to.display()))?;
             for path in entries(from)? { copy(root, &path, &to.join(path.file_name().ok_or("source entry name missing")?))?; }
@@ -1103,6 +1131,40 @@ pub(crate) mod tests {
         assert_eq!(count, 1);
         let checks = crate::checks::contracts(&root).unwrap();
         assert_eq!(checks.iter().find(|check| check.name == "obligations/CMP").unwrap().status, crate::status::Status::Pass);
+    }
+    #[test]
+    fn dossier_ordinary_copy_refuses_nested_destination_before_writing() {
+        use std::os::unix::fs::symlink;
+        let scratch = Scratch::new(); let source = scratch.0.join("source"); std::fs::create_dir(&source).unwrap();
+        std::fs::write(source.join("payload"), "original immutable bytes").unwrap();
+        let before = digest(&source).unwrap(); let alias = scratch.0.join("source-alias"); symlink(&source, &alias).unwrap();
+        let relative = source.strip_prefix(std::env::current_dir().unwrap()).unwrap().join("relative-copy");
+        for nested in [source.join("d".repeat(128)), alias.join("alias-copy"), source.join("../source/dot-copy"), relative] {
+            assert!(copy_input(&source, &nested).is_err());
+            assert!(!nested.exists(), "negative copy must not write inside its source");
+            assert_eq!(digest(&source).unwrap(), before);
+        }
+        assert!(copy_input(&source, &source).is_err()); assert_eq!(digest(&source).unwrap(), before);
+        let existing = scratch.0.join("existing"); std::fs::write(&existing, "do not overwrite").unwrap();
+        assert!(copy_input(&source.join("payload"), &existing).is_err()); assert_eq!(std::fs::read_to_string(existing).unwrap(), "do not overwrite");
+        let sibling = scratch.0.join("sibling"); copy_input(&source, &sibling).unwrap(); assert_eq!(digest(&sibling).unwrap(), before);
+    }
+    #[test]
+    fn dossier_source_snapshot_copy_refuses_nested_destination_before_writing() {
+        use std::os::unix::fs::symlink;
+        let scratch = Scratch::new(); let source = scratch.0.join("source");
+        let templates = source.join("crates/battle-text/src/templates"); let alias = source.join("crates/worldlab/src/report/templates/battle");
+        std::fs::create_dir_all(&templates).unwrap(); std::fs::create_dir_all(alias.parent().unwrap()).unwrap();
+        std::fs::write(templates.join("body.txt"), "original template bytes").unwrap(); symlink("../../../../battle-text/src/templates", &alias).unwrap();
+        let before = source_snapshot_digest(&source).unwrap(); let source_alias = scratch.0.join("source-alias"); symlink(&source, &source_alias).unwrap();
+        let relative = source.strip_prefix(std::env::current_dir().unwrap()).unwrap().join("relative-copy");
+        for nested in [source.join("zz-copy"), source_alias.join("alias-copy"), source.join("../source/dot-copy"), relative] {
+            assert!(copy_source_snapshot(&source, &nested).is_err());
+            assert!(!nested.exists(), "negative snapshot copy must not write inside its source");
+            assert_eq!(source_snapshot_digest(&source).unwrap(), before);
+        }
+        assert!(copy_source_snapshot(&source, &source).is_err()); assert_eq!(source_snapshot_digest(&source).unwrap(), before);
+        let sibling = scratch.0.join("sibling"); copy_source_snapshot(&source, &sibling).unwrap(); assert_eq!(source_snapshot_digest(&sibling).unwrap(), before);
     }
     #[test]
     fn dossier_source_snapshot_preserves_only_approved_in_root_alias() {

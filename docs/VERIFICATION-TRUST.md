@@ -55,6 +55,11 @@ Archival checks the copy against the nomination; release copies use the loader's
 held buffers. Ancestor path substitution by an untrusted concurrent writer is outside
 the trusted-parent boundary. Each dossier/reproduction destination must be new;
 partial failed work remains diagnostic evidence and cannot pass a policy.
+Ordinary and source-snapshot copies share a pre-write physical disjointness check:
+the source and destination's existing parent are resolved under that stable-parent
+boundary, and equal or contained destinations are refused before creation. Relative,
+dot and parent-alias spellings cannot hide containment. Existing destinations,
+including dangling links, are refused; valid sibling copies remain supported.
 Mutation release workloads are explicitly retained ordinary evidence-root inputs.
 The full inspected `release/shipped` subtree must equal the nominated release,
 not just its recipes. Its staged copy is rechecked before any owned build-tree
