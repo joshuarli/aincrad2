@@ -1,0 +1,9 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A08",
+  "trace_source": "verification/corpus/matrix/world-time-pairs/a06-a10-world.jsonl",
+  "case": "w-a08-dead-actor-wait-case",
+  "control": "w-a08-living-actor-wait-control",
+  "contrast_field": "/params/players/2/alive",
+  "scope": "bounded scenario scope"
+}

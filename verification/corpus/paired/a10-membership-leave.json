@@ -1,0 +1,9 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A10",
+  "trace_source": "verification/corpus/matrix/world-time-pairs/a06-a10-world.jsonl",
+  "case": "w-a10-repeat-leave-case",
+  "control": "w-a10-distinct-member-leave-control",
+  "contrast_field": "/steps/1/input/turn/actor",
+  "scope": "bounded scenario scope"
+}
