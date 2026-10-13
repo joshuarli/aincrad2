@@ -14,6 +14,20 @@ const AUDIT_SOURCES: &[(&str, &[u8])] = &[
     ("Registry.lean", include_bytes!("../../lean/Aincrad/Audit/Registry.lean")),
     ("Sha256.lean", include_bytes!("../../lean/Aincrad/Audit/Sha256.lean")),
 ];
+const LEAN_PROJECT_FILES: &[(&str, &[u8])] = &[
+    ("lakefile.toml", include_bytes!("../../lean/lakefile.toml")),
+    ("lake-manifest.json", include_bytes!("../../lean/lake-manifest.json")),
+    ("lean-toolchain", include_bytes!("../../lean/lean-toolchain")),
+];
+
+/// Source files embedded by this module that a clean adapter build must have in its tree.
+pub(crate) fn engine_build_inputs() -> Vec<String> {
+    AUDIT_SOURCES
+        .iter()
+        .map(|(name, _)| format!("verification/lean/Aincrad/Audit/{name}"))
+        .chain(LEAN_PROJECT_FILES.iter().map(|(name, _)| format!("verification/lean/{name}")))
+        .collect()
+}
 
 #[derive(serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -57,8 +71,8 @@ fn validate_proof_inputs(inputs: &Path) -> Result<(), String> {
     for (name, bytes) in AUDIT_SOURCES {
         if std::fs::read(source.join("Aincrad/Audit").join(name)).map_err(|e| e.to_string())? != *bytes { return Err(format!("proof audit source differs from the fixed policy: {name}")); }
     }
-    for (name, bytes) in [("lakefile.toml", include_bytes!("../../lean/lakefile.toml").as_slice()), ("lake-manifest.json", include_bytes!("../../lean/lake-manifest.json").as_slice()), ("lean-toolchain", include_bytes!("../../lean/lean-toolchain").as_slice())] {
-        if std::fs::read(source.join(name)).map_err(|e| e.to_string())? != bytes { return Err(format!("proof project configuration differs: {name}")); }
+    for (name, bytes) in LEAN_PROJECT_FILES {
+        if std::fs::read(source.join(name)).map_err(|e| e.to_string())? != *bytes { return Err(format!("proof project configuration differs: {name}")); }
     }
     for (name, binding) in [("lean-toolchain", "lean-toolchain"), ("lake-manifest.json", "lean-dependencies")] {
         if dossier::digest(&source.join(name))? != dossier::digest(&inputs.join(binding))? { return Err(format!("proof source differs from retained {binding}")); }
@@ -867,7 +881,7 @@ mod tests {
         let inputs = root.join("inputs"); let source = inputs.join("spec-source");
         std::fs::create_dir_all(source.join("Aincrad/Audit")).unwrap();
         for (name, bytes) in AUDIT_SOURCES { std::fs::write(source.join("Aincrad/Audit").join(name), bytes).unwrap(); }
-        for (name, bytes) in [("lakefile.toml", include_bytes!("../../lean/lakefile.toml").as_slice()), ("lake-manifest.json", include_bytes!("../../lean/lake-manifest.json").as_slice()), ("lean-toolchain", include_bytes!("../../lean/lean-toolchain").as_slice())] { std::fs::write(source.join(name), bytes).unwrap(); }
+        for (name, bytes) in LEAN_PROJECT_FILES { std::fs::write(source.join(name), bytes).unwrap(); }
         std::fs::write(source.join("Aincrad.lean"), theorem).unwrap();
         std::fs::write(inputs.join("proof-registry"), format!("Aincrad proofTarget {fingerprint}\n")).unwrap();
         std::fs::write(inputs.join("semantic-closure"), "reviewed semantic closure identity").unwrap();

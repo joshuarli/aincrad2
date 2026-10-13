@@ -931,6 +931,9 @@ fn sync_engine_tree(root: &Path, tree: &Path, crates: &[String], present: &[Stri
         &tree.join("verification"),
         &[OsStr::new("lean"), OsStr::new("adapter")],
     )?;
+    for rel in crate::reproduce::engine_build_inputs() {
+        sync_file(root, tree, &rel)?;
+    }
     for rel in ["verification/adapter/Cargo.toml", "verification/adapter/Cargo.lock"] {
         sync_file(root, tree, rel)?;
     }
@@ -1016,15 +1019,6 @@ fn run_selftest(tree: &Path, name: &str) -> Result<(bool, CapturedProcessOutput)
 struct BuiltAdapter {
     binary: PathBuf,
     output: CapturedProcessOutput,
-}
-
-fn adapter_build_args(manifest: &Path) -> Vec<OsString> {
-    let mut args = ["build", "--locked", "--profile", "verif", "--manifest-path"]
-        .map(OsString::from)
-        .to_vec();
-    args.push(manifest.as_os_str().to_owned());
-    args.extend(["--bin", "a2-verification"].map(OsString::from));
-    args
 }
 
 /// Builds the adapter in the tree, retaining the exact build output alongside the binary.
@@ -3741,5 +3735,64 @@ mod tests {
         assert!(adapter_cache_survives, "the persistent adapter build cache was removed");
         assert!(root_build_output_not_copied, "the source adapter target should not be copied");
         assert!(preserved_link, "repository symlinks must remain symlinks in the engine tree");
+    }
+
+    #[test]
+    fn syncing_engine_tree_copies_only_the_embedded_lean_build_inputs() {
+        let checkout = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap();
+        let base = checkout
+            .join(".work/tmp/harness")
+            .join(format!("engine-lean-sync-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let (root, tree) = (base.join("root"), base.join("tree"));
+        let write = |path: &Path, contents: &str| {
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, contents).unwrap();
+        };
+        let write_bytes = |path: &Path, contents: &[u8]| {
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, contents).unwrap();
+        };
+        let embedded_inputs = [
+            "verification/lean/Aincrad/Audit/Main.lean",
+            "verification/lean/Aincrad/Audit/Fingerprint.lean",
+            "verification/lean/Aincrad/Audit/Registry.lean",
+            "verification/lean/Aincrad/Audit/Sha256.lean",
+            "verification/lean/lakefile.toml",
+            "verification/lean/lake-manifest.json",
+            "verification/lean/lean-toolchain",
+        ];
+
+        write(&root.join("Cargo.toml"), "[workspace]\nmembers = [ ]\n");
+        write(&root.join("rust-toolchain.toml"), "[toolchain]\nchannel = 'stable'\n");
+        write(&root.join(".cargo/config.toml"), "[build]\n");
+        write(&root.join("Cargo.lock"), "version = 4\n");
+        write(&root.join("docs/NUMERIC-ENVELOPE.md"), "numeric envelope\n");
+        write(&root.join("tools/identity"), "identity\n");
+        write(&root.join("content/pack.kdl"), "pack\n");
+        write(&root.join("verification/adapter/Cargo.toml"), "[package]\n");
+        write(&root.join("verification/adapter/Cargo.lock"), "version = 4\n");
+        write(&root.join("verification/adapter/src/main.rs"), "fn main() {}\n");
+        write(&root.join("verification/lean/.lake/build/cache"), "compiled cache\n");
+        write(&root.join("verification/lean/Aincrad/Unrelated.lean"), "def unrelated := 1\n");
+        for rel in embedded_inputs {
+            let bytes = std::fs::read(checkout.join(rel)).unwrap();
+            write_bytes(&root.join(rel), &bytes);
+        }
+
+        sync_engine_tree(&root, &tree, &[], &[]).unwrap();
+
+        let expected_paths: Vec<_> = embedded_inputs.iter().map(|path| (*path).to_string()).collect();
+        let synced_paths = crate::reproduce::engine_build_inputs();
+        let copied_bytes_match = embedded_inputs.iter().all(|rel| {
+            std::fs::read(tree.join(rel)).ok() == std::fs::read(checkout.join(rel)).ok()
+        });
+        let lean_cache_omitted = !tree.join("verification/lean/.lake").exists();
+        let unrelated_source_omitted = !tree.join("verification/lean/Aincrad/Unrelated.lean").exists();
+        let _ = std::fs::remove_dir_all(&base);
+        assert_eq!(synced_paths, expected_paths, "mutation sync must use the exact embedded compile inputs");
+        assert!(copied_bytes_match, "synced Lean build inputs must match the current clean source bytes");
+        assert!(lean_cache_omitted, "compiled Lean caches must not enter the mutation engine tree");
+        assert!(unrelated_source_omitted, "unembedded Lean sources must not enter the mutation engine tree");
     }
 }
