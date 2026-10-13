@@ -41,52 +41,52 @@ type E = ErrorCode;
 
 // ---------------------------------------------------------------- JSON access
 
-fn members(v: &Json) -> Result<&[(String, Json)], E> {
+pub(crate) fn members(v: &Json) -> Result<&[(String, Json)], E> {
     match v {
         Json::Obj(ms) => Ok(ms),
         _ => Err(E::WrongType),
     }
 }
 
-fn exact<'a>(v: &'a Json, keys: &[&str]) -> Result<Vec<&'a Json>, E> {
+pub(crate) fn exact<'a>(v: &'a Json, keys: &[&str]) -> Result<Vec<&'a Json>, E> {
     let ms = members(v)?;
     keys_exact(ms, keys)?;
     Ok(ms.iter().map(|(_, v)| v).collect())
 }
 
-fn int(v: &Json) -> Result<i32, E> {
+pub(crate) fn int(v: &Json) -> Result<i32, E> {
     match v {
         Json::Num(t) => t.parse::<i32>().map_err(|_| E::OutOfRange),
         _ => Err(E::WrongType),
     }
 }
 
-fn flag(v: &Json) -> Result<bool, E> {
+pub(crate) fn flag(v: &Json) -> Result<bool, E> {
     match v {
         Json::Bool(b) => Ok(*b),
         _ => Err(E::WrongType),
     }
 }
 
-fn text(v: &Json) -> Result<&str, E> {
+pub(crate) fn text(v: &Json) -> Result<&str, E> {
     match v {
         Json::Str(s) => Ok(s),
         _ => Err(E::WrongType),
     }
 }
 
-fn items(v: &Json) -> Result<&[Json], E> {
+pub(crate) fn items(v: &Json) -> Result<&[Json], E> {
     match v {
         Json::Arr(a) => Ok(a),
         _ => Err(E::WrongType),
     }
 }
 
-fn ints(v: &Json) -> Result<Vec<i32>, E> {
+pub(crate) fn ints(v: &Json) -> Result<Vec<i32>, E> {
     items(v)?.iter().map(int).collect()
 }
 
-fn pairs(v: &Json) -> Result<Vec<(i32, i32)>, E> {
+pub(crate) fn pairs(v: &Json) -> Result<Vec<(i32, i32)>, E> {
     items(v)?
         .iter()
         .map(|p| match items(p)? {
@@ -96,92 +96,92 @@ fn pairs(v: &Json) -> Result<Vec<(i32, i32)>, E> {
         .collect()
 }
 
-fn n(v: impl Into<i64>) -> Json {
+pub(crate) fn n(v: impl Into<i64>) -> Json {
     Json::Num(v.into().to_string())
 }
 
-fn s(v: &str) -> Json {
+pub(crate) fn s(v: &str) -> Json {
     Json::Str(v.to_string())
 }
 
-fn obj(members: Vec<(&str, Json)>) -> Json {
+pub(crate) fn obj(members: Vec<(&str, Json)>) -> Json {
     Json::Obj(members.into_iter().map(|(k, v)| (k.to_string(), v)).collect())
 }
 
-fn arr(v: Vec<Json>) -> Json {
+pub(crate) fn arr(v: Vec<Json>) -> Json {
     Json::Arr(v)
 }
 
 /// `-1` stands for "none" on the wire.
-fn opt(v: i32) -> Option<i32> {
+pub(crate) fn opt(v: i32) -> Option<i32> {
     (v >= 0).then_some(v)
 }
 
 // ---------------------------------------------------------------- parameters
 
-struct PartP {
-    capacities: Vec<(i32, i32)>,
-    integrity: i32,
-    parent: i32,
-    severable: bool,
-    slots: Vec<i32>,
-    survival: i32,
-    tags: Vec<i32>,
-    tissues: Vec<i32>,
-    vital_share: i32,
-    weight: i32,
+pub(crate) struct PartP {
+    pub(crate) capacities: Vec<(i32, i32)>,
+    pub(crate) integrity: i32,
+    pub(crate) parent: i32,
+    pub(crate) severable: bool,
+    pub(crate) slots: Vec<i32>,
+    pub(crate) survival: i32,
+    pub(crate) tags: Vec<i32>,
+    pub(crate) tissues: Vec<i32>,
+    pub(crate) vital_share: i32,
+    pub(crate) weight: i32,
 }
 
-struct WoundP {
-    bleed: i32,
-    channels: Vec<i32>,
-    clots: i32,
-    cripples: bool,
-    depth_max: i32,
-    depth_min: i32,
-    destroys: bool,
-    impairs: Vec<i32>,
-    part_tags: Vec<i32>,
-    penalty: i32,
-    permanent: bool,
-    severity: i32,
-    tissues: Vec<i32>,
-    treat_tags: Vec<i32>,
-    weight: i32,
+pub(crate) struct WoundP {
+    pub(crate) bleed: i32,
+    pub(crate) channels: Vec<i32>,
+    pub(crate) clots: i32,
+    pub(crate) cripples: bool,
+    pub(crate) depth_max: i32,
+    pub(crate) depth_min: i32,
+    pub(crate) destroys: bool,
+    pub(crate) impairs: Vec<i32>,
+    pub(crate) part_tags: Vec<i32>,
+    pub(crate) penalty: i32,
+    pub(crate) permanent: bool,
+    pub(crate) severity: i32,
+    pub(crate) tissues: Vec<i32>,
+    pub(crate) treat_tags: Vec<i32>,
+    pub(crate) weight: i32,
 }
 
-struct InjuryP {
-    bled: i32,
-    care: i32,
-    condition: i32,
-    damage: i32,
-    detached: bool,
-    id: i32,
-    part: i32,
-    permanent: bool,
-    prosthetic: i32,
-    severity: i32,
-    treated: bool,
-    wound: i32,
+pub(crate) struct InjuryP {
+    pub(crate) bled: i32,
+    pub(crate) care: i32,
+    pub(crate) condition: i32,
+    pub(crate) damage: i32,
+    pub(crate) detached: bool,
+    pub(crate) id: i32,
+    pub(crate) part: i32,
+    pub(crate) permanent: bool,
+    pub(crate) prosthetic: i32,
+    pub(crate) severity: i32,
+    pub(crate) treated: bool,
+    pub(crate) wound: i32,
 }
 
-struct GearP {
-    def: i32,
-    integrity: i32,
-    part: i32,
-    slot: i32,
+pub(crate) struct GearP {
+    pub(crate) def: i32,
+    pub(crate) integrity: i32,
+    pub(crate) part: i32,
+    pub(crate) slot: i32,
 }
 
-struct ActorP {
-    equipment: Vec<GearP>,
-    id: i32,
-    injuries: Vec<InjuryP>,
-    next_injury: i32,
-    side: i32,
-    vitality: i32,
+pub(crate) struct ActorP {
+    pub(crate) equipment: Vec<GearP>,
+    pub(crate) id: i32,
+    pub(crate) injuries: Vec<InjuryP>,
+    pub(crate) next_injury: i32,
+    pub(crate) side: i32,
+    pub(crate) vitality: i32,
 }
 
-enum EffectP {
+pub(crate) enum EffectP {
     Wound { tag: i32, wound: i32 },
     Sever { tag: i32 },
     Draw { equipment: i32 },
@@ -190,54 +190,54 @@ enum EffectP {
     Treat { class: i32 },
 }
 
-struct StepP {
-    actor: i32,
-    effect: EffectP,
-    tick: i32,
+pub(crate) struct StepP {
+    pub(crate) actor: i32,
+    pub(crate) effect: EffectP,
+    pub(crate) tick: i32,
 }
 
-struct EquipP {
-    hands: i32,
-    integrity: i32,
-    kind: String,
-    natural: bool,
-    slot: i32,
+pub(crate) struct EquipP {
+    pub(crate) hands: i32,
+    pub(crate) integrity: i32,
+    pub(crate) kind: String,
+    pub(crate) natural: bool,
+    pub(crate) slot: i32,
 }
 
-struct ProstP {
-    capacities: Vec<(i32, i32)>,
-    integrity: i32,
-    part_tags: Vec<i32>,
+pub(crate) struct ProstP {
+    pub(crate) capacities: Vec<(i32, i32)>,
+    pub(crate) integrity: i32,
+    pub(crate) part_tags: Vec<i32>,
 }
 
-struct Params {
-    actors: Vec<ActorP>,
-    blood: i32,
-    crippled_at: i32,
-    parts: Vec<PartP>,
-    stump_bleed: i32,
-    stump_treat: i32,
-    wounded_at: i32,
-    capacities: Vec<String>,
-    channels: Vec<(String, i32)>,
-    equipment: Vec<EquipP>,
-    grip: i32,
-    limb_tag: i32,
-    prosthetics: Vec<ProstP>,
-    capacity_crippled: i32,
-    capacity_wounded: i32,
-    script: Vec<StepP>,
-    slots: Vec<String>,
-    bulk: i32,
-    downed: bool,
-    natural: Vec<i32>,
-    tags: Vec<String>,
-    vital_tag: i32,
-    vitality: i32,
-    wounds: Vec<WoundP>,
+pub(crate) struct Params {
+    pub(crate) actors: Vec<ActorP>,
+    pub(crate) blood: i32,
+    pub(crate) crippled_at: i32,
+    pub(crate) parts: Vec<PartP>,
+    pub(crate) stump_bleed: i32,
+    pub(crate) stump_treat: i32,
+    pub(crate) wounded_at: i32,
+    pub(crate) capacities: Vec<String>,
+    pub(crate) channels: Vec<(String, i32)>,
+    pub(crate) equipment: Vec<EquipP>,
+    pub(crate) grip: i32,
+    pub(crate) limb_tag: i32,
+    pub(crate) prosthetics: Vec<ProstP>,
+    pub(crate) capacity_crippled: i32,
+    pub(crate) capacity_wounded: i32,
+    pub(crate) script: Vec<StepP>,
+    pub(crate) slots: Vec<String>,
+    pub(crate) bulk: i32,
+    pub(crate) downed: bool,
+    pub(crate) natural: Vec<i32>,
+    pub(crate) tags: Vec<String>,
+    pub(crate) vital_tag: i32,
+    pub(crate) vitality: i32,
+    pub(crate) wounds: Vec<WoundP>,
 }
 
-fn parse_params(v: &Json) -> Result<Params, E> {
+pub(crate) fn parse_params(v: &Json) -> Result<Params, E> {
     let top = exact(
         v,
         &[
@@ -428,7 +428,7 @@ fn parse_params(v: &Json) -> Result<Params, E> {
 // ---------------------------------------------------------------- the engine inputs
 
 /// Builds the pack and the setup a scenario names, through the engine's public types.
-fn build(p: &Params) -> (BattlePack, Setup) {
+pub(crate) fn build(p: &Params) -> (BattlePack, Setup) {
     let mut tags = p.tags.clone();
     let first_name_tag = tags.len();
     for i in 0..p.parts.len() {
@@ -754,7 +754,7 @@ fn build(p: &Params) -> (BattlePack, Setup) {
 }
 
 /// The class a production refusal message names. The oracle states the same classes.
-fn refusal_class(message: &str) -> &'static str {
+pub(crate) fn refusal_class(message: &str) -> &'static str {
     const TABLE: &[(&str, &str)] = &[
         ("cyclic anatomy attachment", "cyclic-attachment"),
         ("invalid parent part reference", "dangling-parent"),
@@ -797,7 +797,7 @@ pub struct State {
     over: bool,
 }
 
-fn condition_code(c: Condition) -> i64 {
+pub(crate) fn condition_code(c: Condition) -> i64 {
     match c {
         Condition::Sound => 0,
         Condition::Wounded => 1,
@@ -806,7 +806,7 @@ fn condition_code(c: Condition) -> i64 {
     }
 }
 
-fn life_name(l: LifeState) -> &'static str {
+pub(crate) fn life_name(l: LifeState) -> &'static str {
     match l {
         LifeState::Active => "active",
         LifeState::Downed => "downed",
@@ -816,7 +816,7 @@ fn life_name(l: LifeState) -> &'static str {
     }
 }
 
-fn eq_json(e: &Equipped) -> Json {
+pub(crate) fn eq_json(e: &Equipped) -> Json {
     obj(vec![
         ("def", n(e.equipment.0)),
         ("integrity", n(e.integrity)),
@@ -825,7 +825,7 @@ fn eq_json(e: &Equipped) -> Json {
     ])
 }
 
-fn injury_json(i: &Injury) -> Json {
+pub(crate) fn injury_json(i: &Injury) -> Json {
     obj(vec![
         ("bled", n(i.bled)),
         ("care", n(i.care as i64)),
@@ -842,7 +842,7 @@ fn injury_json(i: &Injury) -> Json {
     ])
 }
 
-fn event_json(kind: &EventKind) -> Option<Json> {
+pub(crate) fn event_json(kind: &EventKind) -> Option<Json> {
     let c = |c: &Condition| n(condition_code(*c));
     Some(match kind {
         EventKind::WoundCreated { target, part, kind, severity } => obj(vec![
@@ -919,12 +919,11 @@ fn event_json(kind: &EventKind) -> Option<Json> {
     })
 }
 
-impl BattleDomain {
-    fn project_state(&self, st: &State) -> Json {
-        let battle = &st.battle;
-        let core = &st.pack.core;
-        let carry = battle.carryover();
-        let actors: Vec<Json> = battle
+/// The anatomy projection of every combatant, in actor order.
+pub(crate) fn actor_objects(battle: &Battle<'static>, pack: &BattlePack) -> Vec<Json> {
+    let core = &pack.core;
+    let carry = battle.carryover();
+    battle
             .state()
             .actors
             .iter()
@@ -1019,7 +1018,12 @@ impl BattleDomain {
                     ),
                 ])
             })
-            .collect();
+            .collect()
+}
+
+impl BattleDomain {
+    fn project_state(&self, st: &State) -> Json {
+        let actors = actor_objects(&st.battle, st.pack);
         obj(vec![
             ("actors", arr(actors)),
             ("horizon", n(st.horizon)),

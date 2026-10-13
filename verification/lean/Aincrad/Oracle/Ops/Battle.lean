@@ -11,55 +11,55 @@ namespace Aincrad.Oracle.Ops.Battle
 
 open Aincrad.Battle
 
-private def paramsSchema := "battle.params/1"
-private def stateSchema := "battle/1"
+def paramsSchema := "battle.params/1"
+def stateSchema := "battle/1"
 
 /-- Parts of a body in a state or a scenario fit a 32-bit mask on the wire. -/
-private def maxParts : Nat := 30
+def maxParts : Nat := 30
 
 /-! ### Reading -/
 
-private def members (j : J) : P (List (String × J)) :=
+def members (j : J) : P (List (String × J)) :=
   match j with | .obj ms => pure ms | _ => throw .wrongType
 
-private def exact (j : J) (keys : List String) : P (List J) := do
+def exact (j : J) (keys : List String) : P (List J) := do
   let ms ← members j
   keysExact ms keys
   return ms.map (·.2)
 
-private def int (j : J) : P Int :=
+def int (j : J) : P Int :=
   match j with
   | .num d => match d.toInt? with | some n => pure n | none => throw .outOfRange
   | _ => throw .wrongType
 
-private def nat (j : J) : P Nat := do
+def nat (j : J) : P Nat := do
   let n ← int j
   if n < 0 then throw .outOfRange else return n.toNat
 
-private def flag (j : J) : P Bool :=
+def flag (j : J) : P Bool :=
   match j with | .bool b => pure b | _ => throw .wrongType
 
-private def text (j : J) : P String :=
+def text (j : J) : P String :=
   match j with | .str s => pure s | _ => throw .wrongType
 
-private def items (j : J) : P (List J) :=
+def items (j : J) : P (List J) :=
   match j with | .arr xs => pure xs | _ => throw .wrongType
 
-private def many {α : Type} (j : J) (f : J → P α) : P (List α) := do
+def many {α : Type} (j : J) (f : J → P α) : P (List α) := do
   (← items j).mapM f
 
 /-- `-1` is "none". -/
-private def optNat (j : J) : P (Option Nat) := do
+def optNat (j : J) : P (Option Nat) := do
   let n ← int j
   return if n < 0 then none else some n.toNat
 
-private def pairs (j : J) : P (List (Nat × Int)) :=
+def pairs (j : J) : P (List (Nat × Int)) :=
   many j fun p => do
     match ← items p with
     | [a, b] => return (← nat a, ← int b)
     | _ => throw .wrongType
 
-private def cond (j : J) : P Cond := do
+def cond (j : J) : P Cond := do
   let n ← nat j
   match Cond.ofRank? n with | some c => pure c | none => throw .outOfRange
 
@@ -70,7 +70,7 @@ structure Scenario where
   actors : List ActorInit
   script : List Step
 
-private def readEff (j : J) : P Eff := do
+def readEff (j : J) : P Eff := do
   let [(name, args)] ← members j | throw .wrongType
   match name with
   | "wound" => let a ← exact args ["tag", "wound"]
@@ -173,44 +173,44 @@ def readParams (j : J) : P Scenario := do
 
 /-! ### Writing -/
 
-private def jn (n : Int) : J := .num (toString n)
-private def jnat (n : Nat) : J := .num (toString n)
-private def jopt (o : Option Nat) : J := jn (match o with | some n => n | none => -1)
-private def jlist {α : Type} (f : α → J) (l : List α) : J := .arr (l.map f)
+def jn (n : Int) : J := .num (toString n)
+def jnat (n : Nat) : J := .num (toString n)
+def jopt (o : Option Nat) : J := jn (match o with | some n => n | none => -1)
+def jlist {α : Type} (f : α → J) (l : List α) : J := .arr (l.map f)
 
-private def lifeName : Life → String
+def lifeName : Life → String
   | .active => "active" | .downed => "downed" | .dead => "dead"
   | .fled => "fled" | .surrendered => "surrendered"
 
-private def lifeOf (s : String) : P Life :=
+def lifeOf (s : String) : P Life :=
   match s with
   | "active" => pure .active | "downed" => pure .downed | "dead" => pure .dead
   | "fled" => pure .fled | "surrendered" => pure .surrendered
   | _ => throw .wrongType
 
-private def condJ (c : Cond) : J := jnat c.rank
+def condJ (c : Cond) : J := jnat c.rank
 
-private def summaryJ (s : Summary) : J :=
+def summaryJ (s : Summary) : J :=
   .obj [("live_eyes", jnat s.liveEyes), ("live_heads", jnat s.liveHeads), ("sight", .bool s.sight),
         ("working_eyes", jnat s.workingEyes), ("working_heads", jnat s.workingHeads)]
 
-private def carriedGearJ (g : CarriedGear) : J :=
+def carriedGearJ (g : CarriedGear) : J :=
   .obj [("def", jnat g.def_), ("integrity", jn g.integrity), ("part", jopt g.part),
         ("slot", jnat g.slot)]
 
-private def carriedInjuryJ (i : CarriedInjury) : J :=
+def carriedInjuryJ (i : CarriedInjury) : J :=
   .obj [("bled", jnat i.bled), ("care", jnat i.care), ("condition", condJ i.condition),
         ("damage", jn i.damage), ("detached", .bool i.detached), ("id", jnat i.id),
         ("part", jnat i.part), ("permanent", .bool i.permanent), ("prosthetic", jopt i.prosthetic),
         ("severity", jnat i.severity), ("treated", .bool i.treated), ("wound", jopt i.wound)]
 
-private def carryoverJ (c : Carryover) (life : Life) : J :=
+def carryoverJ (c : Carryover) (life : Life) : J :=
   .obj [("alive", .bool c.alive), ("broken", jlist jnat c.broken), ("dropped", jlist jnat c.dropped),
         ("equipment", jlist carriedGearJ c.equipment), ("injuries", jlist carriedInjuryJ c.injuries),
         ("lost_equipment", jlist carriedGearJ c.lostEquipment), ("next_injury", jnat c.nextInjury),
         ("status", .str (lifeName life))]
 
-private def fighterJ (pk : Pack) (f : Fighter) : J :=
+def fighterJ (pk : Pack) (f : Fighter) : J :=
   .obj [("anatomy", match f.anatomy with | some s => summaryJ s | none => .null),
         ("blood", match f.blood with | some b => jn b | none => .null),
         ("capacities", jlist jn f.capacities),
@@ -228,11 +228,11 @@ private def fighterJ (pk : Pack) (f : Fighter) : J :=
             ("id", jnat w.id), ("part", jnat w.part), ("severity", jnat w.severity),
             ("treated", .bool w.treated), ("wound", jnat w.wound)]) f.wounds)]
 
-private def stateJ (params : J) (pk : Pack) (w : World) : J :=
+def stateJ (params : J) (pk : Pack) (w : World) : J :=
   .obj [("actors", jlist (fighterJ pk) w.fighters), ("horizon", jn w.horizon),
         ("over", .bool false), ("params", params), ("schema", .str stateSchema)]
 
-private def condOf (n : Nat) : P Cond :=
+def condOf (n : Nat) : P Cond :=
   match Cond.ofRank? n with | some c => pure c | none => throw .outOfRange
 
 def evJ : Ev → J
@@ -260,7 +260,7 @@ def evJ : Ev → J
 
 /-! ### Reading a state back -/
 
-private def readFighter (j : J) : P Fighter := do
+def readFighter (j : J) : P Fighter := do
   let f ← exact j ["anatomy", "blood", "capacities", "carryover", "gear", "hands", "id", "life",
     "next_injury", "parts", "vitality", "wounds"]
   let [an, bl, ca, _, ge, ha, id, li, ni, pa, vi, wo] := f | throw .wrongType
@@ -306,17 +306,17 @@ def readState (j : J) : P (J × Scenario × World × Bool) := do
 
 /-! ### The domain -/
 
-private def unsupported (input : J) (feature : String) : Answer :=
+def unsupported (input : J) (feature : String) : Answer :=
   { input, result := .unsupported feature, events := [], random := [], post := .null }
 
 /-- A refusal at init leaves no state; at a step it leaves the state it was given. -/
-private def refused (input : J) (cls : String) (pre : J := .null) : Answer :=
+def refused (input : J) (cls : String) (pre : J := .null) : Answer :=
   { input, result := .refused cls, events := [], random := [], post := pre }
 
-private def withSides (sc : Scenario) (fs : List Fighter) : List Fighter :=
+def withSides (sc : Scenario) (fs : List Fighter) : List Fighter :=
   fs.map fun f => { f with side := ((sc.actors.find? (·.id = f.id)).map (·.side)).getD 0 }
 
-private def initOp (params : J) : P Answer := do
+def initOp (params : J) : P Answer := do
   let J.obj ms := params | throw .wrongType
   match ms.find? (·.1 == "schema") with
   | some (_, .str s) =>
@@ -362,7 +362,7 @@ def stateFault (sc : Scenario) (w : World) : Option String :=
     then some "gauge-out-of-range"
   else none
 
-private def validateOp (state : J) : P ResultClass := do
+def validateOp (state : J) : P ResultClass := do
   let J.obj ms := state | throw .wrongType
   match ms.find? (·.1 == "schema") with
   | some (_, .str s) =>
@@ -375,7 +375,7 @@ private def validateOp (state : J) : P ResultClass := do
   | _ => throw .wrongType
 
 /-- The class a boundary refusal is stated under. -/
-private def boundaryCheck (sc : Scenario) (w : World) (actor : Nat) (part : Option Nat) :
+def boundaryCheck (sc : Scenario) (w : World) (actor : Nat) (part : Option Nat) :
     Option String :=
   match w.fighters.find? (·.id = actor) with
   | none => some "unknown-actor"
@@ -384,10 +384,10 @@ private def boundaryCheck (sc : Scenario) (w : World) (actor : Nat) (part : Opti
     | some p => if sc.pk.body.size ≤ p then some "unknown-part" else none
     | none => none
 
-private def indexOfId (w : World) (id : Nat) : Option Nat :=
+def indexOfId (w : World) (id : Nat) : Option Nat :=
   (List.range w.fighters.length).find? fun i => (w.fighters[i]?).any (·.id = id)
 
-private def stepOp (pre input : J) (_supply : List Nat) : P Answer := do
+def stepOp (pre input : J) (_supply : List Nat) : P Answer := do
   let J.obj ms := pre | throw .wrongType
   match ms.find? (·.1 == "schema") with
   | some (_, .str s) =>
