@@ -139,6 +139,13 @@ projection checks UTF-8, vectors, nested ability fields, work data, and body par
       fullProjectionMatches view.pack
   | .error _ => false)
 
+/- Both accepted bodies also pass the release wrapper and header route. The
+route then reaches the next listed pack, whose empty bytes are a known refusal. -/
+#guard battlePackFault emptyBattleFrame Decode.releaseLimits {} == none
+#guard battlePackFault fullBattleFrame Decode.releaseLimits {} == none
+#guard headerFault (withBattle emptyBattleFrame) == some (.packDecode .narration)
+#guard headerFault (withBattle fullBattleFrame) == some (.packDecode .narration)
+
 /- Every one-byte tail value retained by the trailing control remains a Battle
 body refusal, ahead of a malformed later narration pack. -/
 #guard headerFault (withTrailingBattle 0) == some (.trailingPackData .battle)
