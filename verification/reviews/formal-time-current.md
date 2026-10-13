@@ -257,3 +257,13 @@ Only TIM-04 is eligible for an approved certificate from this review, after the
 coordinator supplies the exact current review subject. No approved certificate
 may be issued for the seven rejected complete statements. Existing status and
 profile records remain untouched by this lane.
+
+## Exact certificate binding
+
+The coordinator's current subject export at integration `6e89d148` supplies the
+exact subject for `TIM-04`. The approved `TIM-04.json` certificate copies that
+exported subject object unchanged and names reviewer `formal-time-current`.
+The statement, model definitions, profile and reviewed semantic claim are
+unchanged from this review; reviewer metadata alone binds its approval. Exact
+subject equality against the export was checked with `jaq`. The seven rejected
+complete claims remain rejected and have no approval certificate from this lane.
