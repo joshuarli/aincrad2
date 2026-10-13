@@ -689,7 +689,7 @@
     "crates/sim/src/world.rs:277-301"
    ],
    "id": "RV1-RST-02",
-   "notes": "Established by the time domain restore input; the lost-pending-on-restore mutation is the negative control.",
+   "notes": "Established by the time domain restore input; the lost-pending-input-on-restore mutation is the negative control.",
    "source": [
     "crates/sim/src/world.rs"
    ],

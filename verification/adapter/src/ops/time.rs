@@ -66,7 +66,7 @@ fn entry(at: u32, seq: u64, kind: &EventKind) -> Json {
     }
 }
 
-fn project(w: &World) -> Json {
+pub(crate) fn project(w: &World) -> Json {
     let players: Vec<Json> = w
         .players
         .iter()
@@ -183,6 +183,9 @@ impl Driver for TimeDomain {
             p("World.queue", "queue"),
             p("World.decision_queue", "decisions"),
             p("World.pending", "pending"),
+            p("PendingDecision.attempt", "pending"),
+            p("PendingDecision.player", "pending"),
+            p("PendingDecision.seq", "pending"),
             p("World.scheduler_minute", "minute"),
             p("World.scheduler_decided", "decided"),
             p("World.next_episode", "next_episode"),

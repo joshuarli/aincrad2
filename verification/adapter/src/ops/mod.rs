@@ -26,6 +26,7 @@ pub mod battle_fight;
 pub mod release;
 pub mod release_corpus;
 pub mod release_decode;
+pub mod session;
 pub mod synthetic_counter;
 pub mod time;
 pub mod world;

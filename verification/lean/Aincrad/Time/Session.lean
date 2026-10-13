@@ -1,10 +1,10 @@
 import Aincrad.Time.Restore
 
 /-!
-Session-level clauses (TIM-06, TIM-08, TIM-09, TIM-12): admission and cutoffs, fine-time
-expiry, standing behavior for a silent controller, leader replacement, and the ordered
-interleaving of retained battle work with the world's queue. These are statements about
-the model; the session itself is not driven in this tranche (see the contract gaps).
+Session-level clauses include admission/cutoffs, fine-time expiry, silent-controller
+behavior, leader replacement, and retained battle/world ordering. The paused ingress
+slice below is the only GameSession state transition driven by the adapter; the broader
+world and encounter obligations remain separate.
 -/
 
 namespace Aincrad.Time
@@ -102,5 +102,42 @@ theorem mem_mergeEntries (e : Entry) : ∀ xs ys : List Entry, e ∈ mergeEntrie
         rw [ihy]; simp only [List.mem_cons]; grind
       · simp only [h, if_false, List.mem_cons]
         rw [ihx]; simp only [List.mem_cons]; grind
+
+/-- A normalized paused input, retaining its causal position and the exact wire form. -/
+structure PausedInput where
+  minute : Nat
+  millis : Nat
+  order : Nat
+  after : Nat
+  paused : Bool
+  deriving Repr, DecidableEq
+
+/-- The paused session projection carries exactly the state that ingress and budget
+partitioning can change; `world` is an immutable, separately modeled scheduler projection. -/
+structure PausedSession where
+  players : Nat
+  worldToken : Nat
+  minute : Nat := 0
+  millis : Nat := 0
+  position : Nat := 0
+  lastOrder : Nat := 0
+  paused : Bool := false
+  pending : List PausedInput := []
+  log : List PausedInput := []
+  deriving Repr, DecidableEq
+
+def PausedSession.admit (s : PausedSession) (i : PausedInput) : PausedSession :=
+  { s with lastOrder := i.order, pending := s.pending ++ [i], log := s.log ++ [i] }
+
+/-- The input order is the tiebreak within one instant; clients cannot replace it by a
+timestamp. -/
+theorem paused_admission_order_increases (s : PausedSession) (i : PausedInput)
+    (h : s.lastOrder < i.order) : s.lastOrder < (s.admit i).lastOrder := by
+  simpa [PausedSession.admit] using h
+
+/-- Splitting a bounded pass never changes the order of admitted inputs: the consumed
+prefix and its suffix reconstruct the same fixed input sequence. -/
+theorem paused_budget_partition (xs : List PausedInput) (budget : Nat) :
+    xs.take budget ++ xs.drop budget = xs := List.take_append_drop budget xs
 
 end Aincrad.Time
