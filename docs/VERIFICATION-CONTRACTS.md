@@ -59,6 +59,17 @@ or recovery drills. Build parity supports the nominated-build coupling claim onl
 Register-check reports are checker runs, not implementation-conformance or mutation
 certificates. The mutation report handler remains unqualified and fails closed.
 
+The strict mutation-certificate reader boundary accepts `a2-mutation-certificates/1`
+envelopes of `a2-verification-mutation-detection/2` records only when supplied with
+independent expected subjects. It compares exact named mutation IDs, detector,
+class, subject roles, patch/expect bytes and expected negative cases. Missing
+detections never pass; build failures are not detections. Oracle-compared, native
+choice-privacy and harness-self-test subjects remain distinct. In particular a
+clean baseline detector is not the launcher, and self-tests invent neither a
+detector-binary identity nor an oracle. Reader controls do not qualify fresh
+mutation execution; runtime admission remains disabled until baseline/source
+retention and independent subject resolution are wired together.
+
 Actual server drills consume exactly one typed header and thirteen named object
 records. The sealed unsigned report binds actual server/driver bytes, the release
 tree/ID/manifest, and the complete raw transcript. Fresh driver execution is distinct
