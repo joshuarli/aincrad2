@@ -1,0 +1,38 @@
+{
+  "schema": "a2-verification-review/1",
+  "contract": "INF-06",
+  "reviewer": "formal-info-current",
+  "decision": "rejected",
+  "subject": {
+    "claim_blake3": "91c9e789486fa8e2eec3fd9fbe663cce1cb7e2edae3bda4aebf1da9439a48475",
+    "formal": [
+      {
+        "registry_fingerprint": "7eb80397b6a7efb1eac7ad5b9814129a7f105ca2adcc1ad9cb482720c1487f65",
+        "theorem": "Aincrad.Information.BattlePolicy.legal_target_noninterference"
+      },
+      {
+        "registry_fingerprint": "10d26f03ed45fa5ee07148be24a4872e11cd8b257fdd91557edcc80bbab911c4",
+        "theorem": "Aincrad.Information.BattlePolicy.blindness_masks_part_rejection"
+      },
+      {
+        "registry_fingerprint": "83639226c461fbda31c004557a0b630a75cd728078cec83849a86f60b2f35caa",
+        "theorem": "Aincrad.Information.Choices.full_offer_noninterference"
+      },
+      {
+        "registry_fingerprint": "29b98bf5785c7251bcbd4c6a6a7784805b2ecab44b01bc22591d3e92eef5e902",
+        "theorem": "Aincrad.Information.Choices.offer_count_noninterference"
+      },
+      {
+        "registry_fingerprint": "42371f7b122224b9cb28c6dc553d0d8c685c8a08fe3e563a2ad3585fa23689ad",
+        "theorem": "Aincrad.Information.Choices.authorized_self_health_can_change_offer"
+      },
+      {
+        "registry_fingerprint": "ae1dcdaa1aa4b79206bd86fe57acdfb5c5605cd3b9757df6b3c7c5ec167263b4",
+        "theorem": "Aincrad.Information.Choices.hidden_health_leak_changes_offer"
+      }
+    ],
+    "profile_blake3": "0279cbebc528416a2503602c26b67434e86f921229dafdb18267c42f187a1ae6",
+    "profile_id": "reference-v1",
+    "statement_blake3": "e717051c6aa83ce480de53246a49392d119f3b7bc950cda7076ff3194f7ae9a4"
+  }
+}
