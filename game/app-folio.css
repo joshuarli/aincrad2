@@ -963,7 +963,7 @@ html.resizing .sundial .dial * { transition: none !important; }
 .folio[data-spread="wide"] .recto { flex: 2 1 0; padding-left: calc(var(--pad-rg) - 20px); padding-right: calc(var(--pad-ro) - 18px); }
 .folio[data-spread="wide"] .recto > .foot { right: calc(var(--pad-ro) - 18px); }
 .folio[data-spread="wide"] .sundial { left: 33.333%; }
-.folio[data-spread="wide"] .verso .foot { width: calc((100vw - 2 * var(--f-x)) / 3 - var(--pad-vo) - var(--sd-w) / 2 - 12px); }
+.folio[data-spread="wide"] .verso .foot { width: calc((100vw - 2 * var(--f-x)) / 3 - var(--pad-vo) - var(--sd-w) / 2 - 60px); }
 .folio[data-spread="wide"] .verso .foot .gz { grid-template-columns: 1fr; gap: 3px; }
 .folio[data-spread="wide"] .verso .foot .g1 { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 8px; }
 .folio[data-spread="wide"] .verso .foot .g1 .k { display: contents; }
