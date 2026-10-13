@@ -146,4 +146,3 @@ theorem erased_species_loses_authorized_control :
 
 end InfoFresh
 ```
-
