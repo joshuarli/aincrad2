@@ -634,6 +634,33 @@ mod tests {
     fn detection_status(report: &serde_json::Value, command: &dossier::Command, expected: &std::collections::BTreeMap<String, serde_json::Value>) -> Result<(Status, bool), String> {
         mutation_detection_status(report["records"].as_array().ok_or("records missing")?, command, expected)
     }
+    /// Provisioning computes pins from the supplied archive and native executable;
+    /// it does not execute a mutation or assert that the archive is a qualification.
+    #[test]
+    #[ignore = "requires root-provisioned Git archive and native CLI; performs no mutations"]
+    fn dossier_prepare_frozen_harness_cli_ipc_inputs() {
+        let supplied = std::path::PathBuf::from(std::env::var_os("A2_DOSSIER_IPC_WITNESS_ROOT").expect("explicit approved witness root"));
+        assert!(supplied.is_absolute()); assert!(std::fs::symlink_metadata(&supplied).unwrap().is_dir());
+        let root = supplied.canonicalize().unwrap();
+        let parent = Path::new("/home/josh/d/aincrad2/.work/evidence").canonicalize().unwrap();
+        assert_eq!(root.parent(), Some(parent.as_path())); assert!(root.file_name().unwrap().to_str().unwrap().starts_with("dossier-harness-ipc-"));
+        let commit = std::env::var("A2_DOSSIER_IPC_FROZEN_COMMIT").expect("root's frozen archive commit");
+        assert_eq!(commit.len(), 40); assert!(commit.bytes().all(|byte| byte.is_ascii_hexdigit()));
+        let source = root.join("inputs/mutation-root"); let launcher = root.join("inputs/adapter");
+        let snapshot = dossier::source_snapshot_digest(&source).unwrap(); let subject = crate::mutation::source_subject(&source).unwrap();
+        let launcher_digest = dossier::digest(&launcher).unwrap(); let bytes = std::fs::read(&launcher).unwrap();
+        #[cfg(target_os = "linux")]
+        assert_eq!(&bytes[..4], b"\x7fELF", "pin only the actual native CLI");
+        #[cfg(target_os = "macos")]
+        assert!([[0xcf,0xfa,0xed,0xfe], [0xfe,0xed,0xfa,0xcf]].contains(&bytes[..4].try_into().unwrap()));
+        let identity = Command::new(&launcher).arg("identity").output().unwrap(); assert!(identity.status.success());
+        let identity_report: serde_json::Value = serde_json::from_slice(&identity.stdout).unwrap();
+        assert_eq!(identity_report["schema"], "a2-verification-identity/1"); assert_eq!(identity_report["executable_blake3"], launcher_digest);
+        assert_eq!(dossier::digest(&launcher).unwrap(), launcher_digest); assert_eq!(dossier::source_snapshot_digest(&source).unwrap(), snapshot);
+        let pins = root.join("witness-inputs.json");
+        assert_eq!(std::fs::symlink_metadata(&pins).unwrap_err().kind(), std::io::ErrorKind::NotFound, "never replace previously nominated pins");
+        dossier::write(&pins, &serde_json::json!({"frozen_git_commit":commit,"source_snapshot_blake3":snapshot,"engine_inputs_blake3":subject.engine_inputs_blake3,"adapter_source_blake3":subject.adapter_source_blake3,"launcher_blake3":launcher_digest,"launcher_identity_blake3":evidence::digest_bytes(&identity.stdout)})).unwrap();
+    }
     /// This is an explicitly provisioned harness-only IPC witness, not a closing
     /// nomination. It executes one registered self-test mutation and never invents
     /// release, theorem, semantic-engine or full-profile qualification evidence.
