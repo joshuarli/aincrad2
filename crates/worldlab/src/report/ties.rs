@@ -225,7 +225,7 @@ impl<'a> Ctx<'a> {
         let drawn:Vec<PlayerId>=mattered.iter().map(|tie|tie.other).collect();
         let placed=known_among(&standings,&near,&best,&drawn);
         let by_sight=known.saturating_sub(placed);
-        let others=(by_sight>0).then(||context! {said=>self.say_plain("tie-others",&[("{count}",by_sight.to_string())]),key=>self.key(Ref::Directory(super::sheets::Directory::Floor))});
+        let others=(by_sight>0).then(||context! {said=>self.say_counted("tie-others",by_sight,&[]),key=>self.key(Ref::Directory(super::sheets::Directory::Floor))});
         Some(self.assets.render("ties-of.html",context! {ego,rows,knows_well=>super::works::capital(&self.say_plain("tie-knows-well",&[])),best=>html(super::list_and(&saved.world.telling,&rest)),has_best=>!rest.is_empty(),others}))
     }
 
@@ -247,7 +247,7 @@ impl<'a> Ctx<'a> {
         let company=self.company(first_hunt);
         let world=&self.saved.world;
         let span=days(company.first.day(),company.last.day());
-        let tip=format!("{} hunts together, {span} · {} fights won",company.hunts.len(),company.wins);
+        let tip=company_tip(company.hunts.len(),&span,company.wins);
         // Who hunted is the title; the lede says when, and where.
         let (first,last)=(company.first.day(),company.last.day());
         let when=if first==last {format!("Hunted together on day {first}")} else {format!("Hunted together from day {first} to day {last}")};
@@ -531,3 +531,7 @@ fn known_among(standings:&[(PlayerId,ties::Standing)],rows:&[PlayerId],best:&[Pl
     standings.iter().filter(|(who,standing)|standing.familiarity>0&&(rows.contains(who)||best.contains(who)||drawn.contains(who))).count()
 }
 
+/// A hunting party's tooltip: how often it hunted, over which days, and how many fights it won.
+pub(super) fn company_tip(hunts:usize,span:&str,wins:impl Into<i64>)->String {
+    format!("{} together, {span} · {}",plural(i64::try_from(hunts).expect("a count fits"),"hunt","hunts"),plural(wins,"fight won","fights won"))
+}

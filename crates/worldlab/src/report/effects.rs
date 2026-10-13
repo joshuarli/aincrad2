@@ -82,12 +82,12 @@ impl Ctx<'_> {
         if remedy.eases>0 {lines.push(line(Tone::Gain,Prose::new(format!("-{} stress",at_quality(i32::from(remedy.eases),quality)))));}
         if let Some(condition)=remedy.condition {
             let def=&content.conditions[condition.index()];
-            lines.push(line(Tone::Gain,Prose::new("+").then(self.the(Term::Condition(condition))).say(format!(" ({} minutes)",def.lasts_minutes))));
+            lines.push(line(Tone::Gain,Prose::new("+").then(self.the(Term::Condition(condition))).say(format!(" ({} minutes)",super::grouped(u64::from(def.lasts_minutes))))));
         }
         if remedy.kind==a2_content::RemedyKind::Poultice {lines.push(line(Tone::Plain,Prose::new("sets one unset wound, as a healer would")));}
         if remedy.kind.sickens() && let Some(sick)=rules.draught_sick {
             let def=&content.conditions[sick.index()];
-            lines.push(line(Tone::Loss,Prose::new("+").then(self.the(Term::Condition(sick))).say(format!(" ({} minutes)",def.lasts_minutes))));
+            lines.push(line(Tone::Loss,Prose::new("+").then(self.the(Term::Condition(sick))).say(format!(" ({} minutes)",super::grouped(u64::from(def.lasts_minutes))))));
             lines.push(line(Tone::Loss,Prose::new(self.say_plain("effect-line-from-other-draughts-meanwhile",&[("{sick_share}",(100-rules.sick_share/10).to_string())]))));
         }
         lines
