@@ -121,18 +121,19 @@ pass. The review has no new Markdown links or external references to validate.
 ## Lifecycle consumer review
 
 Additional scope: `c526518b` for reproduction and proof stages;
-`6f9ca957` plus `adf0f003` for workflow consumers. The independently reviewed
+`6f9ca957`, `adf0f003` and `ab55f48e` for workflow consumers. The independently reviewed
 shared reservation helper is assumed here. Approve the reproduction owner
 migration within this scope. Workflow ownership and sticky cleanup recording are
-sound locally, but workflow approval awaits the dispatch fence below.
+sound locally; the follow-up closes the dispatch fence below. Approve the scoped
+workflow consumer changes. No P1/P2 finding remains in these reviewed slices.
 
-### P2: full-workflow continuation bypasses the terminal invocation guard
+### Closed P2: full-workflow continuation bypassed the terminal guard
 
-Where: `verification/adapter/src/workflow.rs:182`,
+Where before `ab55f48e`: `verification/adapter/src/workflow.rs:182`,
 `verification/adapter/src/workflow_cli.rs:266`, `:439`, `:501`, `:556`, `:1595`.
 
 The workflow intentionally continues after a failing row. Its owned command
-helper checks the guard, but the full-check dispatcher does not. Thus a cleanup
+helper checked the guard, but the full-check dispatcher did not. Thus a cleanup
 failure or retained pending child from the proof or negative-fixture step leaves
 the guard terminal while reference conformance still starts oracle sessions via
 `conform::run`, `compare::run` and the recipe model factory. Information checks
@@ -146,12 +147,17 @@ does not stop the intervening effects. The existing continuation test proves
 later callbacks run after failure; downstream oracle spawns and the missing guard
 are established from source. No complete full workflow was executed.
 
-Smallest correction: check the invocation guard at the full-check dispatch
-boundary, retaining nonstarted failure rows in the closed report. Pure failed
-results with successful cleanup must still allow later work. Add a focused test
-that marks the guard terminal, invokes a later effectful check with a marker,
-and requires refusal before marker creation; include an active-guard ordinary
-failure control. Fix with: `lifecycle-concurrency`, `isolate-effects`.
+`ab55f48e` checks the guard before dispatching any full-check branch. Reference
+conformance also checks before each conformance invocation, each compare corpus,
+the recipe phase and each recipe session factory. Terminal failures produce
+required failed rows without launching the refused work. The new focused test
+observes zero dispatches and all 18 failed check rows with a terminal guard;
+the existing ordinary-failure continuation control still passes. The empty
+compare-corpus control remains `not-run` with an active guard.
+
+The source was staged from the frozen commit and compares equal to the author's
+relevant workflow files. Those three focused tests pass in the reused private
+artifact. No additional native or proof-pipeline check was run for this follow-up.
 
 ### Cleared ownership paths
 
@@ -191,7 +197,12 @@ nonpassing CLI result even if the operation's own result was successful.
 
 `04e1a35f` supplies the required setup-error/shutdown ordering and recognizes the
 literal anchor/probe modes only as the sole argument; root-owned final caller
-plumbing must preserve that behavior. An independently built current actual
+plumbing preserves that behavior in the three staged files examined over
+`177b11e9`: `main.rs`, `dossier.rs` and `matrix_server_cli.rs`. Dossier creation
+and parity forward the same guard to reproduction, and the effectful main entry
+arms call `with_reaping`. Matrix bindings are printed only after that call has
+returned through shutdown. This is source approval of the staged wiring.
+An independently built current actual
 driver must check those hidden modes and all migrated entry signatures before
 any claim of CLI qualification. The current helper explicitly refuses unaudited
 targets; it must not silently restore numeric-group signaling on them.
