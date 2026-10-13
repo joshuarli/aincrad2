@@ -77,7 +77,10 @@ impl Ctx<'_> {
                 let dressed=if injury.open(world.time)||injury.infected {self.say_plain("facts-injury-dressed",&[("{dressing}",self.mention_as(Word::Dressing,a2_sim::life::medicine::dressing_word(injury.dressing)))])} else {String::new()};
                 format!("{what}{dressed}{}",if injury.infected {self.say_plain("facts-injury-bad",&[("{bad}",self.mention_as(Word::Infection,&self.say_plain("facts-gone-bad",&[])))])} else {String::new()})
             }).collect();
-            if !hurts.is_empty() {row("Injuries",hurts.join(" · "));}
+            // Two hurts of one kind on one part read alike, so the row says them once and how many.
+            let mut folded:Vec<(String,usize)>=Vec::new();
+            for hurt in hurts {match folded.iter_mut().find(|(seen,_)|*seen==hurt) {Some((_,times))=>*times+=1,None=>folded.push((hurt,1))}}
+            if !folded.is_empty() {row("Injuries",folded.into_iter().map(|(hurt,times)|if times>1 {format!("{hurt} ×{times}")} else {hurt}).collect::<Vec<_>>().join(" · "));}
             if alive&&world.bleeding_out(player) {row("Bleeding out",self.say_plain("facts-bleeding-out",&[]));}
         }
         self.assets.render("reading-bar.html",context! {gauges,rows})
