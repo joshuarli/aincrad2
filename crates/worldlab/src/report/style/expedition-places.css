@@ -36,18 +36,25 @@
 .legend span { display: inline-flex; align-items: center; gap: var(--s2); }
 .legend .muted { margin-left: auto; }
 .legend i { width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; border: 1px solid var(--rule); background: var(--tint); }
-/* ── The way through a place ─────────────────────────────────────────────── */
-/* The places the outings stood in, from the highest ground down, on one line: each in the
-   color of its kind, this place in the accent, a dagger over each place for each who fell. */
-.figure.way svg circle { fill: var(--surface); stroke: var(--c-place); stroke-width: 1.5; }
-.figure.way svg text { fill: var(--c-place); }
-.figure.way a[data-kind="boss"] circle { stroke: var(--c-boss); }
-.figure.way a[data-kind="boss"] text { fill: var(--c-boss); }
-.figure.way .way-here circle { fill: var(--accent); stroke: var(--accent); }
-.figure.way .way-here text { fill: var(--accent); }
-.figure.way .way-dagger text { fill: var(--bad); }
-.figure.way a { text-decoration: none; cursor: pointer; }
-.figure.way a:hover text { text-decoration: underline; }
+/* The gazette is a table: the day, the place, and what was told there. */
+table.gazette { width: 100%; border-collapse: collapse; font: var(--text-sm) / 1.6 var(--font-serif); }
+table.gazette th, table.gazette td { padding: var(--space-2) var(--space-3) var(--space-2) 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+table.gazette thead th { border-top: 0; color: var(--text-muted); font-weight: 600; }
+table.gazette tbody th { white-space: nowrap; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
+main > section > .lede { max-width: var(--measure); color: var(--text); }
+main > section > h3 { margin-top: var(--space-5); }
+
+/* ── A place's sheet ──────────────────────────────────────────────────────── */
+/* The day strip's and the dots' gaps and the bars' corners are the page's own steps. */
+.daybars, .dayaxis { gap: var(--s1); }
+.daybars .d > i { border-radius: var(--radius) var(--radius) 0 0; }
+.hist .dots { gap: var(--s1); }
+/* Who hunts there: a row of dots wraps where a place's hunters are many. */
+.hist .dots { flex-wrap: wrap; }
+/* The sizes a creature is met in, each as wide as its share of the meetings; the commonest in the creature's full color. */
+.pack-sizes { --fill: color-mix(in srgb, var(--c-creature) 45%, var(--surface)); margin-top: var(--s2); }
+.pack-sizes > .phase.common { --fill: var(--c-creature); }
+.pack-sizes > .phase p { margin: 0; }
 
 /* The gazette is a table: the day, the place, and what was told there. */
 table.gazette { width: 100%; border-collapse: collapse; font: var(--text-sm) / 1.6 var(--font-serif); }
@@ -56,3 +63,60 @@ table.gazette thead th { border-top: 0; color: var(--text-muted); font-weight: 6
 table.gazette tbody th { white-space: nowrap; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
 main > section > .lede { max-width: var(--measure); color: var(--text); }
 main > section > h3 { margin-top: var(--space-5); }
+
+/* ── The days a place was hunted on ──────────────────────────────────────── */
+/* One column to a day of the run, as tall as the day's hunts, the day numbers under it; a fallen person's name stands over the
+   day they fell. The same axis the front page's days are drawn on. */
+.hunt-days { position: relative; display: grid; grid-template-columns: repeat(var(--days), 1fr); gap: 2px; align-items: end; height: 104px; margin-top: var(--s3); border-bottom: 1px solid var(--rule); }
+.hunt-day { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+.hunt-day > i { display: block; width: 100%; height: var(--h); background: var(--c-place); border-radius: 2px 2px 0 0; }
+.hunt-day > .mark { color: var(--bad); font-size: var(--t-small); line-height: 1; }
+.hunt-day > .who { position: absolute; right: 0; bottom: calc(var(--h) + 20px); white-space: nowrap; font: 400 var(--t-small) / 1 var(--serif); }
+.hunt-axis { display: grid; grid-template-columns: repeat(var(--days), 1fr); gap: 2px; margin-top: var(--s1); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); text-align: center; }
+.hunt-axis span { overflow: visible; white-space: nowrap; }
+/* Who hunts there: one dot a person, a row for each number of hunts. */
+.hunt-hist { display: grid; grid-template-columns: 56px 1fr; gap: var(--s1) var(--s2); align-items: center; margin-top: var(--s2); font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
+.hunt-hist .dots { display: flex; flex-wrap: wrap; gap: 3px; align-items: center; }
+.hunt-hist .dots i { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--c-player); }
+/* The sizes a creature is met in, each as wide as its share of the meetings; the commonest in the creature's full color. */
+.pack-sizes { --fill: color-mix(in srgb, var(--c-creature) 45%, var(--surface)); margin-top: var(--s2); }
+.pack-sizes > .phase.common { --fill: var(--c-creature); }
+.pack-sizes > .phase p { margin: 0; }
+
+/* ── The way through a place ─────────────────────────────────────────────── */
+/* The places in order, each a dot on one line: the ones that were stood in filled, the ones ahead dashed and hollow, the place
+   or the furthest one reached in the accent. A fight is a dot above its place, a fall a dagger. */
+.way-trail { display: flex; margin-top: var(--s4); }
+.way-stop { position: relative; flex: 1; padding-top: var(--s4); text-align: center; font: 400 var(--t-small) / 1.3 var(--serif); }
+.way-stop::before { content: ""; position: absolute; top: 9px; left: 0; right: 0; height: 1px; background: var(--muted); }
+.way-stop:first-child::before { left: 50%; }
+.way-stop:last-child::before { right: 50%; }
+.way-stop.end::before { background: linear-gradient(var(--muted), var(--muted)) left / 50% 100% no-repeat, repeating-linear-gradient(to right, var(--muted) 0 4px, transparent 4px 8px) right / 50% 100% no-repeat; }
+.way-stop.ahead::before { background: repeating-linear-gradient(to right, var(--muted) 0 4px, transparent 4px 8px); }
+.way-stop > i { position: absolute; top: 4px; left: 50%; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: var(--c-place); }
+.way-stop.ahead > i { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--c-place); }
+.way-stop.here > i { background: var(--accent); }
+.way-stop > .marks { position: absolute; top: -6px; left: 0; right: 0; color: var(--bad); font-size: var(--t-small); line-height: 1; letter-spacing: var(--s1); }
+.way-stop > .marks .fight { color: var(--c-battle); }
+
+/* ── A raid company's march ──────────────────────────────────────────────── */
+/* A stage the march never reached is hollow and its words muted. A march of more or fewer than four stages fills the strip. */
+.steps[style] { margin-top: var(--s4); }
+.steps li.not::before { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--muted); }
+.steps li.not { color: var(--muted); }
+/* A name is colored by what it is, a boss red and a creature magenta, in the strip's words as everywhere. */
+.steps p .ref[data-kind="boss"] { color: var(--c-boss); }
+.steps p .ref[data-kind="monster"] { color: var(--c-creature); }
+/* A march named in a lede is a plain link, as the rows that name a march are. */
+.lede a.ref[data-kind="group"] { color: var(--ink); }
+.modal-body .tagline { margin-top: var(--s3); display: flex; gap: var(--s2); align-items: center; }
+
+/* Nerve from setting out to the end: two gauges and an arrow; someone who fell has only the figure going in. */
+.nerve-change { display: inline-flex; align-items: center; gap: var(--s2); white-space: nowrap; }
+.nerve-change .meter { width: 80px; }
+.nerve-change .arrow { color: var(--muted); }
+
+/* A name over the day a person fell stands a step higher where the name before it is close. */
+.daybars .d > .who { bottom: calc(var(--h) * 6px + 20px + var(--tier, 0) * 18px); }
+/* An outing told by how it came to this has the story the wider and what it left behind beside it. */
+.cols:has([data-section="came"]) { grid-template-columns: 3fr 2fr; }

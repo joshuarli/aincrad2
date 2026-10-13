@@ -36,19 +36,11 @@ const LISTED:usize=8;
 /// How many outings through a place its drawing reads, the latest ones, so that a long
 /// run costs no more to draw than a short one.
 const OUTINGS_READ:usize=2000;
-/// How many deaths the drawing marks at one place, and how many places stand on its way.
-const DEATHS_DRAWN:usize=6;
+/// How many places stand on the way through a place, and how many of those who fell on one day the day strip names.
 const STOPS_DRAWN:usize=7;
-/// How many rows a list of a place's sheet shows, and how many of what else happened there.
-const ROWS:usize=5;
-const HAPPENED:usize=2;
-/// How many of the dead a place's sheet lists by name; the rest are counted.
-const FELL_ROWS:usize=4;
-/// The drawing of a way's width, and where its first and last stop stand in it.
-const WAY_FROM:i64=80;
-const WAY_TO:i64=730;
-/// The least a chronicle kind must weigh for its events to be told as a place's own.
-const TOLD_FROM:u16=500;
+const FELL_NAMED:usize=3;
+/// How many places beyond where an outing got to its way shows as ground that lay ahead.
+const AHEAD_DRAWN:usize=3;
 
 /// The largest whole number whose square is no more than `value`.
 /// How often hunting meets something, from the meetings an hour in thousandths: "1 meeting an
@@ -58,6 +50,10 @@ pub(super) fn meetings_said(telling:&a2_content::telling::TellingPack,thousandth
     super::told::say(telling,if thousandths==1000 {"places-meetings-one"} else {"places-meetings"},&[("{number}",number)])
 }
 fn root(value:usize)->i64 {let mut root=0i64;while (root+1)*(root+1)<=i64::try_from(value).expect("a count fits") {root+=1;}root}
+
+/// The places outings stood in on their way through one place, highest ground first, each with how far down that ground is, and how many
+/// outings were read for it.
+struct Way {read:usize,stops:Vec<(LocationId,i64)>}
 
 /// Gates that leave one place, shut alike, toward floors that follow one another as one: "floor 1" and "floors 3 to 5".
 /// Each is the place it leaves, whether it is shut, its words and what its ways say, in the order of place and floor.
@@ -232,51 +228,113 @@ impl<'a> Ctx<'a> {
     pub(super) fn fight_how(&self,result:FightResult)->String {
         self.say_plain(match result {FightResult::Won=>"fight-how-won",FightResult::Fled=>"fight-how-ran",FightResult::Defeated=>"fight-how-lost",FightResult::Stalemate=>"fight-how-broke-off"},&[])
     }
-    /// What a death was of, in a few words: the creature or the boss, or that it was not in a fight.
-    fn death_cause(&self,player:PlayerId)->String {
-        let story=a2_analysis::why::death_story(&self.saved.world,&self.saved.content,&self.decisions,player).expect("the dead have a story");
-        match (story.monster,story.boss) {(Some(monster),_)=>self.say_plain("sheet-killer-monster",&[("{monster}",self.label(Ref::Monster(monster)))]),(None,Some(boss))=>self.label(Ref::Boss(boss)),(None,None)=>self.say_plain("places-cause-none",&[])}
-    }
-    /// The way the recorded outings went through a place, as the places they stood in from the
-    /// highest ground down, with a dagger over each place for each person who fell there and the
-    /// place itself marked. A place no recorded outing went through, or one that is not out in the
-    /// open, has no drawing.
-    fn place_routes(&self,id:LocationId,held:&PlaceFigures)->Option<String> {
+    /// The places the recorded outings stood in on their way through a place, from the highest ground down, and how many
+    /// outings that is of. The busiest places stand on the way and always `keep` and the place itself. A place no recorded
+    /// outing went through, or one that is not out in the open, has no way.
+    fn way_through(&self,id:LocationId,keep:&[LocationId])->Option<Way> {
         let saved=self.saved;let (world,content)=(&saved.world,&saved.content);
+        let held=&self.place_figures()[id.index()];
         if !matches!(content.locations[id.index()].kind,LocationKind::Field|LocationKind::Labyrinth|LocationKind::Boss)||held.outings.is_empty() {return None;}
         let floor=a2_analysis::floors::of_location(content,id)?;
-        let figures=self.place_figures();
-        let traffic=places::traffic(world,figures,floor,id,OUTINGS_READ,0);
+        let traffic=places::traffic(world,self.place_figures(),floor,id,OUTINGS_READ,0);
         if traffic.corridors.is_empty() {return None;}
-        let strata=Strata::new(world,content,traffic.stood.keys().copied());
-        // The busiest places stand on the way, and always this one.
         let mut stood:Vec<LocationId>=traffic.stood.keys().copied().collect();
+        let strata=Strata::new(world,content,stood.iter().chain(keep).copied());
         if stood.len()>STOPS_DRAWN {
-            stood.sort_by_key(|place|(*place!=id,std::cmp::Reverse(traffic.stood[place]),*place));
+            stood.sort_by_key(|place|(*place!=id,!keep.contains(place),std::cmp::Reverse(traffic.stood[place]),*place));
             stood.truncate(STOPS_DRAWN);
         }
+        for place in keep {if !stood.contains(place) {stood.push(*place);}}
         stood.sort_by_key(|place|(strata.y(*place),*place));
-        let span=WAY_TO-WAY_FROM;
-        let last=i64::try_from(stood.len().saturating_sub(1)).expect("stops fit").max(1);
-        let mut fell=0usize;
-        let stops:Vec<_>=stood.iter().enumerate().map(|(index,place)| {
-            let x=if stood.len()==1 {(WAY_FROM+WAY_TO)/2} else {WAY_FROM+span*i64::try_from(index).expect("stops fit")/last};
-            let dead=&figures[place.index()].fell;
-            let shown=dead.len().min(DEATHS_DRAWN);
-            fell+=dead.len();
-            let daggers:Vec<_>=dead.iter().take(DEATHS_DRAWN).enumerate().map(|(nth,(player,when,_))|{
-                let nth=i64::try_from(nth).expect("deaths fit");
-                context! {key=>self.key(Ref::Death(*player)),x=>x+nth*10-(i64::try_from(shown).expect("deaths fit")-1)*5,
-                    said=>self.say_plain("places-death-mark",&[("{who}",self.label(Ref::Player(*player))),("{day}",when.day().to_string()),("{cause}",self.death_cause(*player))])}
-            }).collect();
-            context! {x,here=>*place==id,key=>self.key(Ref::Location(*place)),boss=>content.locations[place.index()].kind==LocationKind::Boss,
-                name=>self.label(Ref::Location(*place)),note=>self.say_counted("places-outings-stood",traffic.read,&[("{stood}",traffic.stood[place].to_string())]),daggers}
+        let stops=stood.into_iter().map(|place|(place,strata.y(place))).collect();
+        Some(Way {read:traffic.read,stops})
+    }
+    /// The way outings went through a place as a strip of its stops, this place accented, with the one line that says how many outings it is of.
+    fn place_routes(&self,id:LocationId)->Option<String> {
+        let way=self.way_through(id,&[])?;
+        let stops:Vec<_>=way.stops.iter().map(|(place,_)|context! {link=>html(self.mention(Ref::Location(*place))),here=>*place==id,end=>false,ahead=>false,fights=>0,fell=>0}).collect();
+        let caption=format!("The way of the {} through here.",plural(i64::try_from(way.read).expect("outings fit"),"outing","outings"));
+        Some(self.assets.render("place-routes.html",context! {stops,caption}))
+    }
+    /// The way through the furthest place an outing reached, as a strip of its stops: those it stood in filled, the ground beyond
+    /// where it got to dashed and hollow, a dot over the place of each fight and a dagger where someone fell. `fights` is the place
+    /// of each fight it fought, and `fell` where each who fell fell.
+    pub(super) fn outing_way(&self,expedition:&a2_sim::expedition::Expedition,fights:&[LocationId],fell:&[LocationId])->Option<String> {
+        let world=&self.saved.world;
+        let mut stood=places::stood(world,expedition);
+        for place in [expedition.origin,expedition.deepest] {if !stood.contains(&place) {stood.push(place);}}
+        let way=self.way_through(expedition.deepest,&stood)?;
+        // The way outings walked may end where this one did; the ground beyond that the run's outings reached is what lay ahead.
+        let mut places:Vec<LocationId>=way.stops.iter().map(|(place,_)|*place).collect();
+        let strata_of=|places:&[LocationId]|Strata::new(world,&self.saved.content,places.iter().copied());
+        let here_y=strata_of(&places).y(expedition.deepest);
+        let beyond_way=way.stops.iter().any(|(_,y)|*y>here_y);
+        if !beyond_way {
+            if let Some(floor)=a2_analysis::floors::of_location(&self.saved.content,expedition.deepest) {
+                let figures=self.place_figures();
+                let mut more:Vec<LocationId>=floor.locations.iter().copied().filter(|place|!places.contains(place)&&!figures[place.index()].outings.is_empty()).collect();
+                let wide=strata_of(&[places.clone(),more.clone()].concat());
+                more.retain(|place|wide.y(*place)>wide.y(expedition.deepest));
+                more.sort_by_key(|place|(wide.y(*place),*place));
+                places.extend(more.into_iter().take(AHEAD_DRAWN));
+            }
+        }
+        let strata=strata_of(&places);
+        places.sort_by_key(|place|(strata.y(*place),*place));
+        let here=strata.y(expedition.deepest);
+        let beyond=places.iter().any(|place|strata.y(*place)>here);
+        let stops:Vec<_>=places.iter().map(|place| {
+            let (place,y)=(*place,strata.y(*place));
+            let count=fights.iter().filter(|at|**at==place).count();
+            context! {link=>html(self.mention(Ref::Location(place))),here=>place==expedition.deepest,end=>place==expedition.deepest&&beyond,ahead=>y>here,
+                fights=>count,fell=>fell.iter().filter(|at|**at==place).count()}
         }).collect();
-        let caption=if fell>0 {format!("The way of the {} through here; each † is a person who fell.",plural(i64::try_from(traffic.read).expect("outings fit"),"outing","outings"))} else {format!("The way of the {} through here.",plural(i64::try_from(traffic.read).expect("outings fit"),"outing","outings"))};
-        Some(self.assets.render("place-routes.html",context! {
-            first=>WAY_FROM,last=>WAY_TO,stops,caption,
-            said=>self.say_plain("places-routes-said",&[("{place}",self.label(Ref::Location(id))),("{ways}",self.say_counted("places-routes-ways",traffic.corridors.len(),&[])),("{outings}",self.say_counted("places-routes-outings",traffic.read,&[]))]),
-        }))
+        let marks=[(!fights.is_empty()).then_some("● a fight"),(!fell.is_empty()).then_some("† where they fell"),beyond.then_some("the dashed places lay ahead")];
+        let marks:Vec<&str>=marks.into_iter().flatten().collect();
+        let name=self.label(Ref::Location(expedition.deepest));
+        let caption=if marks.is_empty() {format!("The way through {name}.")} else {format!("The way through {name}; {}.",marks.join(", "))};
+        Some(self.assets.render("place-routes.html",context! {stops,caption}))
+    }
+    /// The days a place was hunted on, one column to a day of the run, each as tall as the hunts of that day, and a fallen person's
+    /// name over the day they fell. The days' own figures are what pointing at a column says.
+    fn hunt_days(&self,id:LocationId,held:&PlaceFigures)->String {
+        let (world,content)=(&self.saved.world,&self.saved.content);
+        let days=usize::try_from(world.time.day()).expect("days fit")+1;
+        let mut hunts=vec![0u32;days];
+        let hunt=content.runtime.chronicle(ChronicleName::Hunt);
+        for event in self.events_at(id).iter().filter(|event|Some(event.kind)==hunt) {
+            if let Some(count)=hunts.get_mut(usize::try_from(event.time.day()).expect("days fit")) {*count+=1;}
+        }
+        let most=hunts.iter().copied().max().unwrap_or(0).max(1);
+        // A bar is a unit to a hunt while the busiest day fits the strip, and scaled to it past that (a day with hunts is never flat).
+        let tall=|count:u32|if most<=14 || count==0 {count} else {(count*14/most).max(1)};
+        // A name over a day is lifted a step where the one before it stands close enough to meet it.
+        let mut last_named:Option<(usize,usize)>=None;
+        let columns:Vec<_>=hunts.iter().enumerate().map(|(day,count)| {
+            let fell:Vec<&(PlayerId,a2_base::SimTime,a2_base::ids::EventId)>=held.fell.iter().filter(|(_,at,_)|usize::try_from(at.day()).is_ok_and(|fell|fell==day)).collect();
+            let tier=if fell.is_empty() {0} else {
+                let tier=match last_named {Some((at,tier)) if day-at<5=>(tier+1)%3,_=>0};
+                last_named=Some((day,tier));tier
+            };
+            context! {
+                height=>tall(*count),tier,
+                said=>(*count>0).then(||format!("Day {day}: {}",plural(i64::from(*count),"hunt","hunts"))),
+                fell=>(!fell.is_empty()).then(||{
+                    let named:Vec<String>=fell.iter().take(FELL_NAMED).map(|(player,..)|self.mention(Ref::Player(*player))).collect();
+                    let rest=fell.len().saturating_sub(FELL_NAMED);
+                    html(if rest>0 {format!("{} and {rest} more",named.join(", "))} else {named.join(", ")})
+                }),
+                daggers=>fell.len(),
+            }
+        }).collect();
+        let ticks:Vec<_>=(0..days).map(|day|if day%5==0 {day.to_string()} else {String::new()}).collect();
+        let first=hunts.iter().position(|count|*count>0);
+        let total:u32=hunts.iter().sum();
+        let mut caption=if total==0 {"Nobody hunted here".to_owned()} else {format!("Hunts here on each day, {} in all",grouped(u64::from(total)))};
+        if let Some(first)=first.filter(|first|*first>0) {caption.push_str(&format!(", none before day {first}"));}
+        if !held.fell.is_empty() {caption.push_str("; † a person who fell");}
+        caption.push('.');
+        self.assets.render("place-sheet.html",context! {view=>"days",columns,ticks,caption,days})
     }
     /// Whether nobody has been to a place, nobody is there, nothing has happened there and no outing has walked through.
     pub(super) fn unvisited(&self,id:LocationId)->bool {
@@ -310,37 +368,48 @@ impl<'a> Ctx<'a> {
         let mut sheet=Skeleton::new(lede);
         for (label,value) in figures.into_iter().take(MAX_HIGHLIGHTS) {sheet=sheet.highlight(label,value);}
         let line=crate::report::presentation::line_break(self.assets);
-        // The way the outings went through it, then two columns: what lives and is hunted there, and what happened there.
-        let routes=self.place_routes(id,held);
-        if let Some(routes)=routes {sheet=sheet.section("routes","",None,routes);}
-        // What lives there, one row to a creature, with how often a meeting is of how many of it.
+        // The days it was hunted on, then two columns: what lives there and who hunts there. A column with nothing in
+        // the other beside it stands the sheet's width.
+        if held.hunts>0||!held.fell.is_empty() {sheet=sheet.section("days","",None,self.hunt_days(id,held));}
+        let mut left:Vec<(&str,String,Option<usize>,String)>=Vec::new();
+        let mut right:Vec<(&str,String,Option<usize>,String)>=Vec::new();
+        // What lives there, one creature to a row, with how often a meeting is of how many of it.
         if let Some(table)=place.encounter_table {
             let groups=&content.encounter_tables[table.index()].groups;
             let whole:i64=groups.iter().map(|group|i64::from(group.weight)).sum::<i64>().max(1);
             let mut kinds:Vec<MonsterId>=Vec::new();
             for group in groups {if !kinds.contains(&group.monster) {kinds.push(group.monster);}}
+            // The meetings an hour are the place's, said once: on a creature's row where one lives there, and else in the heading.
+            let rate=(!unvisited).then(||meetings_said(&saved.world.telling,i64::from(place.encounters_per_hour)*i64::from(content.encounter_frequency)));
+            let several=kinds.len()>1;
             let rows:Vec<_>=kinds.iter().map(|kind| {
                 let mut sizes:std::collections::BTreeMap<u16,i64>=std::collections::BTreeMap::new();
                 for group in groups.iter().filter(|group|group.monster==*kind) {*sizes.entry(group.count).or_insert(0)+=i64::from(group.weight);}
                 // Nobody has met them there, so they are told by number alone, not by how often they were met.
-                let said=sizes.iter().map(|(count,weight)|if unvisited {format!("×{count}")} else {format!("×{count} {}",a2_analysis::scales::percent(mul_div(*weight,1000,whole)))}).collect::<Vec<_>>().join(" · ");
-                context! {name=>html(self.mention(Ref::Monster(*kind))),said}
+                let most=sizes.values().copied().max().unwrap_or(0);
+                let packs:Vec<_>=sizes.iter().map(|(count,weight)|{
+                    let share=mul_div(*weight,1000,whole);
+                    context! {width=>format!("{}.{}",share/10,share%10),common=>*weight==most&&sizes.len()>1,said=>if unvisited {format!("×{count}")} else if *weight==most&&sizes.len()>1 {format!("×{count}, most often")} else {format!("×{count}")},
+                        tip=>(!unvisited).then(||format!("{} of meetings",a2_analysis::scales::percent(share)))}
+                }).collect();
+                context! {name=>html(self.mention(Ref::Monster(*kind))),rate=>if several {None} else {rate.clone()},packs}
             }).collect();
-            if !rows.is_empty() {
-                let lead=if unvisited {"Lives here".to_owned()} else {format!("Lives here, {}",meetings_said(&saved.world.telling,i64::from(place.encounters_per_hour)*i64::from(content.encounter_frequency)))};
-                sheet=sheet.section_in(Column::Left,"creatures",escape(&lead),None,self.assets.render("place-sheet.html",context! {view=>"creatures",rows}));
-            }
+            let lead=match (&rate,several) {(Some(rate),true)=>format!("Lives here, {rate}"),_=>"Lives here".to_owned()};
+            if !rows.is_empty() {left.push(("creatures",escape(&lead),None,self.assets.render("place-sheet.html",context! {view=>"creatures",rows})));}
         }
+        // Who hunts there: one dot a person, a row for each number of hunts, the busiest named.
         if !held.hunters.is_empty() {
-            let rows:Vec<_>=held.hunters.iter().take(ROWS).map(|(player,hunts)|context! {name=>html(self.mention(Ref::Player(*player))),said=>plural(i64::from(*hunts),"hunt","hunts")}).collect();
-            let left=held.hunters.len().saturating_sub(ROWS);
-            sheet=sheet.section_in(Column::Left,"hunters","Hunted here most",None,self.assets.render("place-sheet.html",context! {view=>"hunters",rows,more=>(left>0).then(||format!("and {left} more"))}));
-        }
-        // Who fell here, a row each, opening their death.
-        if !held.fell.is_empty() {
-            let rows:Vec<_>=held.fell.iter().take(FELL_ROWS).map(|(player,at,_)|context! {name=>html(self.mention_as(Ref::Death(*player),&self.label(Ref::Player(*player)))),said=>self.death_cause(*player),when=>format!("Day\u{a0}{}",at.day())}).collect();
-            let left=held.fell.len().saturating_sub(FELL_ROWS);
-            sheet=sheet.section_in(Column::Right,"died","Fell here",None,self.assets.render("place-sheet.html",context! {view=>"died",rows,more=>(left>0).then(||format!("and {left} more"))}));
+            let mut counts:Vec<u32>=held.hunters.iter().map(|(_,hunts)|*hunts).collect();
+            counts.sort_unstable_by(|a,b|b.cmp(a));counts.dedup();
+            let rows:Vec<_>=counts.iter().map(|hunts|context! {said=>plural(i64::from(*hunts),"hunt","hunts"),people=>held.hunters.iter().filter(|(_,each)|each==hunts).count()}).collect();
+            let top=counts[0];
+            let busiest:Vec<&PlayerId>=held.hunters.iter().filter(|(_,each)|*each==top).map(|(player,_)|player).collect();
+            let named:Vec<String>=busiest.iter().take(3).map(|player|self.mention(Ref::Player(**player))).collect();
+            let rest=busiest.len().saturating_sub(3);
+            let busiest_said=if rest>0 {format!("{} and {rest} more",named.join(", "))} else {super::list_and(&saved.world.telling,&named)};
+            let each=if busiest.len()>1 {format!("{top} each")} else {top.to_string()};
+            let note=format!("One dot a person, {} in all. Most hunts, {each}: {busiest_said}.",held.hunters.len());
+            right.push(("hunters","Who hunts here".to_owned(),None,self.assets.render("place-sheet.html",context! {view=>"hunters",rows,note=>html(note)})));
         }
         // What was found there: chests, waters, views, and the ways that have to be found.
         let mut found=Vec::new();
@@ -362,7 +431,7 @@ impl<'a> Ctx<'a> {
             let other=if edge.from==id {edge.to} else {edge.from};
             if self.reached_location(other) {found.push(self.say_plain("places-found-way",&[("{place}",self.mention(Ref::Location(other)))]));}
         }
-        if !found.is_empty() {sheet=sheet.section_in(Column::Right,"found",escape(&self.say_counted("sheet-place-found",found.len(),&[])),Some(found.len()),format!("<p>{}</p>",found.join(&line)));}
+        if !found.is_empty() {right.push(("found",escape(&self.say_counted("sheet-place-found",found.len(),&[])),Some(found.len()),format!("<p>{}</p>",found.join(&line))));}
         // What is sold and lived in there.
         let mut kept=Vec::new();
         let mut sells=Vec::new();
@@ -383,35 +452,20 @@ impl<'a> Ctx<'a> {
             kept.push(self.say_counted("places-homes",homes.len(),&[("{tenants}",tenants.to_string()),("{when}",self.moment.when(&self.saved.world.telling).to_string()),("{households}",if shared.is_empty() {String::new()} else {self.say_plain("places-households",&[("{list}",shared.join(" · "))])})]));
         }
         if !kept.is_empty() {
-            sheet=sheet.section_in(Column::Right,"kept",escape(&self.say_plain("sheet-place-kept",&[("{list}",super::list_and(&self.saved.world.telling,&sells))])),Some(kept.len()),format!("<p>{}</p>",kept.join(&line)));
+            right.push(("kept",escape(&self.say_plain("sheet-place-kept",&[("{list}",super::list_and(&self.saved.world.telling,&sells))])),Some(kept.len()),format!("<p>{}</p>",kept.join(&line))));
         }
-        // Its own chronicle: the weightiest things recorded there, in the order they happened.
-        // The deaths are told above, each with its own sheet.
-        let mut told:Vec<&a2_sim::state::ChronicleEvent>=self.events_at(id).iter().copied().filter(|event|content.chronicle_kinds[event.kind.index()].significance>=TOLD_FROM&&!event.actors.is_empty()&&content.runtime.chronicle_name(event.kind)!=Some(ChronicleName::Death)).collect();
-        let all=told.len();
-        told.sort_by_key(|event|(std::cmp::Reverse(content.chronicle_kinds[event.kind.index()].significance),event.id));
-        // Two of one kind at most, so that what happens there every week does not crowd out what happened once.
-        let mut of_kind=vec![0usize;content.chronicle_kinds.len()];
-        told.retain(|event|{let count=&mut of_kind[event.kind.index()];*count+=1;*count<=2});
-        told.truncate(HAPPENED);told.sort_by_key(|event|event.id);
-        if !told.is_empty() {
-            let rows:Vec<_>=super::works::fold_alike(told.iter().map(|event|(format!("Day\u{a0}{}",event.time.day()),self.told_event(event),html(self.fights(&[event.id],&mut std::collections::BTreeSet::new())))).collect())
-                .into_iter().map(|(when,told,fights)|context! {told=>html(told),when,fights}).collect();
-            let left=all.saturating_sub(told.len());
-            sheet=sheet.section_in(Column::Right,"chronicle","What else happened here",None,self.assets.render("place-sheet.html",context! {view=>"chronicle",rows,more=>(left>0).then(||format!("and {} more {} of weight",grouped(u64::try_from(left).expect("events fit")),if left==1 {"thing"} else {"things"}))}));
-        }
+        // Both columns where there are two lists to set in them; one list is the sheet's own width.
+        let both=!left.is_empty()&&!right.is_empty();
+        for (key,lead,count,body) in left {sheet=if both {sheet.section_in(Column::Left,key,lead,count,body)} else {sheet.section(key,lead,count,body)};}
+        for (key,lead,count,body) in right {sheet=if both {sheet.section_in(Column::Right,key,lead,count,body)} else {sheet.section(key,lead,count,body)};}
+        // The way the outings went through it closes the sheet.
+        if let Some(routes)=self.place_routes(id) {sheet=sheet.section("routes","",None,routes);}
         let body=sheet.html(self.assets);
         let mut tip=vec![self.term_label(Term::Word(ground_word)),level_band(place),self.say_plain("places-here",&[("{count}",held.here.len().to_string())])];
         if !held.fell.is_empty() {tip.push(self.say_plain("places-died-here",&[("{count}",held.fell.len().to_string())]));}
         // What it is, where, and at what level it is hunted.
         let mut eyebrow=proper_name(&place_name(place.kind));
         if let Some(floor)=floor {eyebrow=format!("{eyebrow} · Floor {}",floor.number);}
-        if place.level_max>0 {
-            let said=level_band(place);
-            let mut letters=said.chars();
-            let band:String=letters.next().map(|first|first.to_lowercase().chain(letters).collect()).unwrap_or_default();
-            eyebrow=format!("{eyebrow} · hunted at {band}");
-        }
         Entry {kind:"location",eyebrow,title:self.label(Ref::Location(id)),tip:capital(&tip.join("\n")),body,attrs:self.data("size","wide")}
     }
 }

@@ -369,17 +369,25 @@ function buildModal(key) {
     </header><div class="modal-body"></div>`;
     dialog.querySelector('.kind').textContent = entry.dataset.eyebrow;
     dialog.querySelector('h2').textContent = entry.dataset.title;
-    // A title that names a person or a creature links the name, which is then marked as every mention of them is.
-    const whose = entry.dataset.titleOf ? library.get(entry.dataset.titleOf) : null;
-    const at = whose ? entry.dataset.title.indexOf(whose.dataset.title) : -1;
-    if (at >= 0) {
+    // A title that names a person links the name, which is then marked as every mention of them is. A title that names
+    // several things (the people of a roster, who went and where) links each, in the order they stand in it.
+    const named = [...(entry.dataset.titleOf ? [entry.dataset.titleOf] : []), ...(entry.dataset.titleRefs ? entry.dataset.titleRefs.split(' ') : [])];
+    const title = entry.dataset.title;
+    const pieces = [];
+    let cursor = 0;
+    for (const key of named) {
+        const whose = library.get(key);
+        const at = whose ? title.indexOf(whose.dataset.title, cursor) : -1;
+        if (at < 0) continue;
         const name = document.createElement('a');
         name.className = 'ref';
-        name.dataset.ref = entry.dataset.titleOf;
+        name.dataset.ref = key;
         name.dataset.kind = whose.dataset.kind;
         name.textContent = whose.dataset.title;
-        dialog.querySelector('h2').replaceChildren(entry.dataset.title.slice(0, at), name, entry.dataset.title.slice(at + whose.dataset.title.length));
+        pieces.push(title.slice(cursor, at), name);
+        cursor = at + whose.dataset.title.length;
     }
+    if (pieces.length) dialog.querySelector('h2').replaceChildren(...pieces, title.slice(cursor));
     dialog.querySelector('.modal-body').append(entry.content.cloneNode(true));
     // A sheet told as of the tab it is opened in needs no note of when it is told.
     for (const note of dialog.querySelectorAll('.asof[data-tab]')) if (note.dataset.tab === currentTab) note.remove();
