@@ -35,7 +35,7 @@
     "Aincrad.Content.minimal_release_instance"
    ],
    "gaps": [
-    "coverage is the location graph of the world pack (locations, edges: dense identifiers, endpoints in range, ordered level ranges); every later field of the world pack and the battle, narration, story, codex and telling bodies are opaque to the reader (extraction register)",
+    "coverage is the location graph of the world pack (locations, edges: dense identifiers, endpoints in range, ordered level ranges); later fields of the world pack and the battle, narration, and story bodies are opaque; Codex v4 and Telling v5 bodies have partial decoders but no broader semantic claim is made for them (extraction register)",
     "the prefix before the locations (meta, tuning, scoring, physics, population) is skipped by layout, generated from the Rust definitions by corpus/releases/gen/layout.rs; its framing is checked, its meaning is not stated",
     "the encounter-table reference of a location is decoded but not resolved (monsters and tables are not decoded)",
     "instance proofs: a minimal release and selected showcase body / Illfang bridge instances are kernel-checked; exact-byte comparison uses a retained historical release, not the closing release, and does not cover world-side boss, pattern or drop links",
@@ -334,7 +334,7 @@
    "gaps": [
     "the JSON reader is a partial function and its refusals are shown by the corpus, not proved; its two-pass behavior of the production reader (duplicate pre-pass then typed pass) is reproduced for the faults of the corpus",
     "the typed interior of the effective profile (controls) is a JSON tree to this reader: an unknown or out-of-range control is not refused by it (production refuses with invalid-json)",
-    "Codex body decode and trailing-byte refusals are modeled; other pack bodies remain outside the reader slice (for example, pack-trailing-telling answers reader=applied)",
+    "Codex and Telling body decode and trailing-byte refusals are modeled from per-pack empty budgets; shared six-pack budget accounting and other pack bodies remain outside the reader slice",
     "the partial reader is not verified by proof: a refusal rests on the recipes"
    ],
    "history": [

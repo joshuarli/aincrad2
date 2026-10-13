@@ -1,4 +1,4 @@
-import Aincrad.Content.Telling
+import Aincrad.Content.Release
 
 open Aincrad.Content
 
@@ -155,5 +155,22 @@ private def fingerprint : ByteArray := ByteArray.mk (Array.replicate 32 0x20)
 #guard errorIs (Telling.read sample (limits 6 100 100 128) { counts := [0] }) .invalidBudget
 #guard errorIs (Telling.read sample (limits 6 100 100 128) { total := 101 }) .invalidBudget
 #guard errorIs (Telling.read sample (limits 6 100 100 128) { strings := 101 }) .invalidBudget
+
+/- The release router maps Telling's complete-body failures into the same role-specific
+refusal classes as the native loader. The release caller supplies its fixed limits after
+the earlier format/header check. -/
+#guard tellingBodyFault sample (limits 6 22 56 5) {} == none
+#guard tellingBodyFault (sample.extract 0 (sample.size - 1)) (limits 6 100 100 128) {} ==
+  some (.packDecode .telling)
+#guard tellingBodyFault (sample.push 0) (limits 6 100 100 128) {} ==
+  some (.trailingPackData .telling)
+#guard tellingBodyFault sample (limits 0 100 100 128) {} ==
+  some (.decodeLimitExceeded .telling)
+#guard tellingBodyFault sample (limits 6 100 100 128) { depth := 1 } ==
+  some (.packDecode .telling)
+#guard tellingBodyFault (mutate sample 4 6) (limits 6 100 100 128) {} ==
+  some (.unsupportedPackFormat .telling)
+#guard Pack.headerError .telling (mutate (mutate sample 0 0) 4 6) ==
+  some (.unsupportedPackFormat .telling)
 
 end TellingReaderTests

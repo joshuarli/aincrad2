@@ -2,6 +2,7 @@ import Aincrad.Content.Pack
 import Aincrad.Content.Body
 import Aincrad.Content.Battle
 import Aincrad.Content.Codex
+import Aincrad.Content.Telling
 import Aincrad.Content.WorldSave
 
 /-!
@@ -393,8 +394,20 @@ def readPayloads (s : Snapshot) : List Entry → Except Err (List (Role × ByteA
     let more ← readPayloads s rest
     pure ((en.role, b) :: more)
 
+/-- Map one standalone Telling read. `headerFault` starts it with an empty budget, so this
+route does not model allocation charges shared with earlier packs. -/
+def tellingBodyFault (bytes : ByteArray) (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
+  match Telling.read bytes limits initial with
+  | .ok _ => none
+  | .error (.unsupportedFormat _) => some (.unsupportedPackFormat .telling)
+  | .error .decode => some (.packDecode .telling)
+  | .error (.trailing _) => some (.trailingPackData .telling)
+  | .error (.limit _ _) => some (.decodeLimitExceeded .telling)
+  | .error .invalidBudget => some (.packDecode .telling)
+
 /-- The first refusal among the six packs, in decode order: a header fault, a fault of the
-part of the world body the reader decodes, a battle framing fault, or a Codex body fault. -/
+part of the world body the reader decodes, a battle framing fault, or a Codex or Telling
+body fault. -/
 def headerFault (bytesOf : Role → ByteArray) : Option Err :=
   Role.packs.findSome? fun r =>
     match Pack.headerError r (bytesOf r) with
@@ -417,6 +430,8 @@ def headerFault (bytesOf : Role → ByteArray) : Option Err :=
         | .error (.trailing _) => some (.trailingPackData r)
         | .error (.limit _ _) => some (.decodeLimitExceeded r)
         | .error .invalidBudget => some (.packDecode r)
+      else if r == .telling then
+        tellingBodyFault (bytesOf r) Decode.releaseLimits {}
       else none
 
 /-- A battle body framing fault is reported before later pack-link checks. -/
