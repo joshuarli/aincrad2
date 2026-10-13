@@ -25,8 +25,10 @@ written. Synthetic certificates used by admission tests are confined to scratch.
 
 ## Findings
 
-The follow-up closes the original producer findings R3–R5 at `3622303f`; the
-additional conform boundary finding R6 remains open. R2 is closed by the independently
+The follow-up closes the original producer findings R3–R5 at `3622303f` and
+the original conform boundary reproductions R6 at `dfa70749`. The additional
+unsupported-outcome finding R7 remains open; ordinary conform `/2` consumption
+is a separately acknowledged migration dependency. R2 is closed by the independently
 rechecked helper and caller preflights at `9279d71f` and `9bfeef5e`; R1 is closed
 by the independently rechecked `65386ea5` fix. The original seven minimized defect
 classes have direct replacement guards, including the materialized release
@@ -35,7 +37,47 @@ not a new evidence false pass.
 This is not approval of a complete dossier, the production engine, formal proof
 claims, or the separately planned mutation-certificate export integration.
 
-### R6 · P2 · Conform completion is not bound to nominal step boundaries
+### R7 · P2 · Unsupported outcomes can be relabelled as passing conformance
+
+- **Area:** Verification evidence
+- **Where:** `verification/adapter/src/trace.rs:458`,
+  `verification/adapter/src/mutation.rs:1560` at `dfa70749`.
+- **Problem:** initialization/prefix structure and counts are validated, but
+  observed unsupported outcomes are not required to remain nonpassing. This
+  differs from actual `trace::judge`, which halts with `Unsupported` whenever
+  either side reports unsupported behavior.
+- **Evidence:** independent
+  `reviewer_r6_unsupported_init_and_later_step_cannot_become_pass` executes the
+  actual trace/driver/synthetic-counter modules. A zero-step case with
+  `synthetic-counter.params/2` genuinely reports `Unsupported` with an observed
+  `unsupported:schema-version` initialization. Changing only suite/case status
+  to `pass` yields `Unsupported init relabeled Pass: accepted=true` from
+  `actual_detector_report`, using the unchanged registered case.
+  A second genuine run applies `add(n=1)` and then attempts
+  `roll(bound=10,random=[])`; it reports `Unsupported` after one agreed step.
+  Append the actual driver's typed unsupported second-step record to the
+  claimed agreed prefix, set agreed steps to two and statuses to `pass`:
+  `Unsupported later step added to claimed agreed prefix: accepted=true`.
+  The refusal assertion exits 101. The nominal corpus, observed initialization
+  and requested two-step count remain unchanged.
+- **Recommendation:** reject unsupported outcomes as passing evidence at
+  initialization and every claimed agreed transition. Keep genuine matched
+  defined-refusal positives; unsupported feature/runtime results are not
+  interchangeable with those modeled refusals.
+- **Fix with:** `error-model`, `root-cause`, `test-audit`
+- **Effort:** S
+
+These are direct retained-report reader reproductions, not actual semantic
+mutation execution or complete policy qualification. The new source lead was
+already routed to the core owner; the later-transition reproduction demonstrates
+why guarding only initialization is insufficient.
+
+### R6 · resolved · Conform completion was not bound to nominal step boundaries
+
+Originally P2 at `3622303f`; its original two reproductions independently
+reject at `dfa70749`, consumed in this worktree as `40782ffa`. R7 is a distinct
+remaining outcome-consistency boundary, not a claim that the original nominal
+step-count fix failed.
 
 - **Area:** Verification evidence
 - **Where:** `verification/adapter/src/mutation.rs:1470`,
@@ -71,6 +113,27 @@ This is not a claim that every genuine empty-prefix zero-step report is invalid:
 refuse initialization and there are no steps. The reproduced input instead
 initializes a real state successfully. No complete mutation certificate or
 dossier qualification pass is asserted by the direct-reader reproduction.
+
+The `/2` follow-up uses actual current trace, driver and synthetic-counter
+modules, not the older cached normal binary. The original applied zero-step
+omitted prefix and genuine zero-step report against a one-step nomination both
+reject. The genuine new one-step report passes. A matched zero-step defined
+initialization refusal (`limit=0`) passes with observed refusal evidence and no
+agreed prefix; a defined later refusal (`add(n=-1)`) also passes. A real model
+startup closure yields `NotObserved` initialization and is refused by the
+mutation reader. Missing/legacy schema, absent/unknown/extra-role initialization,
+missing observed record, absent nullable note and duplicate note reject.
+Explicit null note remains accepted. Self-consistent altered records with wrong
+ID, kind, profile, domain or parameters reject even when their prefix is changed
+to match. The five focused owner initialization/corpus/wire regressions pass.
+
+The ordinary dossier conform consumer is a known separate migration dependency.
+The preserved `reviewer_dependency_ordinary_reader_accepts_current_conform_wire`
+has a nonempty actual one-step serializer control: the prior wire shape passes
+the ordinary reader, while the real `/2` report returns
+`unknown or unqualified report schema/kind`. Its readiness assertion exits 101
+at the pre-migration reader. This dependency is already being implemented by
+its owner and is not reported as an unexpected new defect in the core fix.
 
 ### R3 · resolved · Producer descriptors certified empty, incomplete and ambiguous reports
 
@@ -245,8 +308,8 @@ sidecar-agreement and source-preserving export tests remain passing. The
 earlier red fixture/probe is retained as historical evidence. Only the cached
 scratch test executable was compiled for this follow-up. Neither newly added
 ignored native witness test was run: no witness preparation, actual mutation
-execution, production build or runtime qualification is claimed. R6 remains
-open and unchanged by this fixture migration.
+execution, production build or runtime qualification is claimed. At that fixture
+migration recheck, R6 remained open and unchanged.
 
 The strict compare reader's verified scope is full shape, exact nonempty
 nominated identity roster and process/outcome consistency. It does not independently
