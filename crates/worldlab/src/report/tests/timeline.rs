@@ -43,8 +43,8 @@ fn the_run_in_time_is_drawn_under_the_masthead_in_lanes_whose_figures_are_the_wo
     let since=saved.floors[0].time;
     let late:Vec<_>=told.deaths.iter().filter(|death|death.time>since).collect();
     let before=told.deaths.len()-late.len();
-    let (figure,living)=lane(drawn,"Alive").unwrap();
-    assert_eq!(figure,format!("{} → {alive}",world.players.len()-before));
+    let (said,living)=lane(drawn,"Alive").unwrap();
+    assert_eq!(said,format!("{} → {alive}",world.players.len()-before));
     assert_eq!(living.matches("class=\"dag\"").count(),late.len(),"a dagger for each who died in the stretch, on the line of the living");
     let mut fallen:Vec<String>=late.iter().map(|death|Ref::Death(death.player).key()).collect();fallen.sort();
     let mut daggers:Vec<String>=marked(living).into_iter().map(str::to_owned).collect();daggers.sort();

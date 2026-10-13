@@ -101,3 +101,6 @@
 .read-timeline .floorbar { position: absolute; top: 10px; height: var(--s2); border-radius: var(--radius-pill); background: var(--c-place); }
 .read-timeline .floorbar.open { background: color-mix(in srgb, var(--c-place) 35%, var(--surface)); }
 .read-timeline .stage { position: relative; }
+
+/* The first thing a sheet says stands a hand's breadth under its title: the dialog's own padding is the rest of the space. */
+.read > h2:first-child + * { margin-top: var(--s1); }
