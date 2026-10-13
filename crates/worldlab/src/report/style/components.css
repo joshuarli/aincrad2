@@ -385,7 +385,7 @@
 /* The shape every sheet shares: a lede, a row of highlights, then sections each headed by a sentence that
    makes a claim, with how many things it holds at its right. Every section is shown, flowing down two columns
    where the sheet is wide enough, so a long sheet shows where it needs summarising. */
-.modal-body .lede { max-width: 72ch; }
+.modal-body .lede { max-width: var(--measure); }
 .section { margin-top: var(--s4); }
 
 /* ── Search ──────────────────────────────────────────────────────────────── */

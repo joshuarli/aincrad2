@@ -453,7 +453,6 @@ impl<'a> Ctx<'a> {
 }
 
 /// What the guide's chapter list calls the strip.
-pub(super) const TITLE:&str="Notable things";
 /// The things and followed counts of a stretch whose story weighs at least `WORTH_LISTING`,
 /// the weightiest first.
 fn with_a_history<'c>(ctx:&'c Ctx,tells:&impl Fn(SimTime)->bool)->Vec<(i64,Ref,SimTime,String)> {
@@ -465,19 +464,13 @@ fn with_a_history<'c>(ctx:&'c Ctx,tells:&impl Fn(SimTime)->bool)->Vec<(i64,Ref,S
     found.sort_by_key(|(weight,target,..)|(std::cmp::Reverse(*weight),target.key()));
     found
 }
-pub(super) fn any(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->bool {!with_a_history(ctx,&tells).is_empty()}
-/// The page's strip of the things with the most history, beside the notable works: each a line of
-/// summary under the thing's own name, which opens its story.
-pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String {
+/// The rows of the records' strip of the things with the most history: each a line of summary under the thing's own name, which
+/// opens its story, with the day it began; and a last line counting the rest.
+pub(super) fn listed(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->Vec<minijinja::Value> {
     let found=with_a_history(ctx,&tells);
-    if found.is_empty() {return String::new();}
-    let mut rows:Vec<_>=found.iter().take(IN_STRIP).map(|(_,target,since,summary)|minijinja::context! {when=>ctx.say_plain("expedition-day",&[("{day}",since.day().to_string())]),told=>html(ctx.say_plain("things-strip-row",&[("{thing}",ctx.mention(*target)),("{summary}",summary.clone())])),lean=>"",opens=>""}).collect();
-    if found.len()>IN_STRIP {rows.push(minijinja::context! {when=>"",told=>ctx.say_counted("things-strip-more",found.len()-IN_STRIP,&[]),lean=>"",opens=>""});}
-    ctx.assets.render("records.html",minijinja::context! {
-        anchor,class=>"works things",title=>TITLE,key=>"",
-        note=>html(ctx.say_plain("things-strip-note",&[])),
-        lists=>[minijinja::context! {title=>"",rows}],
-    })
+    let mut rows:Vec<_>=found.iter().take(IN_STRIP).map(|(_,target,since,summary)|minijinja::context! {when=>ctx.say_plain("expedition-day",&[("{day}",since.day().to_string())]),told=>html(ctx.say_plain("things-strip-row",&[("{thing}",ctx.mention(*target)),("{summary}",summary.clone())]))}).collect();
+    if found.len()>IN_STRIP {rows.push(minijinja::context! {when=>"",told=>ctx.say_counted("things-strip-more",found.len()-IN_STRIP,&[])});}
+    rows
 }
 
 /// The pieces the sheets of creatures, bosses, gear and things are built from.

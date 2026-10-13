@@ -339,7 +339,8 @@ fn marches_mustered_on_one_boss_are_one_line_that_says_how_many_broke_up_and_whi
     assert!(ctx.groups.set(crate::report::ties::Groups {companies:Vec::new(),households:Vec::new(),raids:vec![march(0,3,1,RaidOutcome::BrokeUp),march(1,5,2,RaidOutcome::BrokeUp),march(2,8,3,RaidOutcome::Cleared(at(8,12,0)))]}).is_ok());
     let said=unlinked(&ctx.groups_section("groups",crate::report::Scope::WHOLE));
     let boss=&saved.content.bosses[0].name;
-    assert!(said.contains(&format!("Three marches were mustered on {boss}, from day 3 to day 8; two broke up before going in. The third march, {}&#39;s, took it.",name(&saved,3))),"{said}");
+    assert!(said.contains(boss.as_str())&&said.contains("days 3–8"),"{said}");
+    assert!(said.contains(&format!("3 marches, two broke up before going in; {}&#39;s took it",name(&saved,3)))||said.contains(&format!("3 marches, two broke up before going in; {}'s took it",name(&saved,3))),"{said}");
     assert_eq!(said.matches("broke up before going in").count(),1,"three marches are not three lines: {said}");
     assert!(!said.contains("set out"),"{said}");
 }

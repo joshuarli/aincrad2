@@ -1,61 +1,56 @@
-{% from "ui.html" import rank, moved, karma_bar %}
+{% from "ui.html" import moved, karma_bar %}
 {#
-  Fame and karma: who is most famous, how everyone's hidden karma lies, and what the
-  Registries last posted with how long each name has been up.
+  Fame and karma: the people most famous and the people a Registry posted as one table, so that each is named once;
+  how everyone's hidden karma lies; and the ledger of wrongdoing.
 #}
-<section id="{{ anchor }}">
+<section id="{{ anchor }}" class="renown">
     <h2>{{ title }}</h2>
-    <p class="note">Fame is what living people believe someone did. Karma is the game's own judgment, which nobody in the world can read. A town's Registry posts the names heard on its floor once a week.</p>
-    <div class="field-grid">
-        {% if famous %}
-            <article class="field">
-                <h3>Most famous</h3>
-                <p class="field-by">By Fame level. {{ known }} have a known name.</p>
-                <ol>
-                    {% for person in famous %}
-                        {% call rank(loop.index, person.name) %}{{ person.level }}{{ moved(person.moved) }}{% endcall %}
+    <p class="lede renown-lede">Fame is what living people believe someone did. Karma is the game's own judgment, which nobody in the world can read.</p>
+    {% if rows %}
+        <section class="section">
+            <h2>{% if registries %}Most famous, and on the Registry week by week{% else %}Most famous{% endif %}</h2>
+            <table class="fame">
+                <thead><tr><td></td><th scope="col" class="num">Fame</th>{% for towns in registries %}<th scope="col">Registry · {{ towns|join(", ") }}</th>{% endfor %}</tr></thead>
+                <tbody>
+                    {% for row in rows %}
+                        <tr>
+                            <th scope="row">{{ row.name }}{{ moved(row.moved) }}</th>
+                            <td class="num">{{ row.fame if row.fame else "" }}</td>
+                            {% for cell in row.cells %}
+                                {% if cell %}
+                                    <td class="reg"><span class="rk">{{ cell.rank }}</span><svg class="weeks" viewBox="0 0 40 14" role="img" aria-label="{{ cell.said }}"><title>{{ cell.said }}</title>
+                                        {% for week in cell.weeks %}{% if week.posted %}<rect x="{{ week.x }}" y="{{ week.y }}" width="{{ week.wide }}" height="{{ week.tall }}" rx="1"/>{% else %}<line class="hair" x1="{{ week.x }}" x2="{{ week.x2 }}" y1="13.5" y2="13.5"/>{% endif %}{% endfor %}
+                                    </svg><span{% if cell.tone %} class="{{ cell.tone }}"{% endif %}>{{ cell.deed }}</span></td>
+                                {% else %}<td></td>{% endif %}
+                            {% endfor %}
+                        </tr>
                     {% endfor %}
-                </ol>
-            </article>
-        {% endif %}
-        <article class="field">
-            <h3>Hidden {{ karma_word }}</h3>
-            <p class="field-by">Everyone by the judgment they carry, lowest at the left.</p>
-            {# Everyone's karma as columns from the lowest it can be to the highest, each as tall as the people in it. #}
-            <svg class="tl-plot karma-spread" viewBox="0 0 240 84" role="img" aria-label="Hidden karma of {{ people }} people, from -{{ limit }} to +{{ limit }}">
+                </tbody>
+            </table>
+        </section>
+    {% endif %}
+    <section class="section">
+        <h2>Hidden {{ karma_word }}</h2>
+        {# Everyone's karma as columns from the lowest it can be to the highest, each as tall as the people in it. #}
+        <figure class="karma-fig">
+            <svg viewBox="0 0 800 104" role="img" aria-label="Hidden karma of {{ people }} people, from -{{ limit }} to +{{ limit }}">
+                <path class="hair" d="M0 70.5H800"/>
+                <path class="mid" d="M400 6V76"/>
                 {% for column in spread %}
                     <g>
                         <title>{{ column.said }}</title>
-                        <rect class="karma-fill" data-positive="{{ column.positive }}" x="{{ column.x }}" y="{{ 66 - column.tall }}" width="20" height="{{ column.tall }}" rx="2"/>
-                        {% if column.people %}<text x="{{ column.x + 10 }}" y="{{ 62 - column.tall }}" text-anchor="middle">{{ column.people }}</text>{% endif %}
+                        <rect class="karma-bin" x="{{ column.x }}" y="{{ 70 - column.tall }}" width="64" height="{{ column.tall }}" rx="2"/>
+                        <text class="num" x="{{ column.x + 32 }}" y="{{ 65 - column.tall }}" text-anchor="middle">{{ column.people }}</text>
                     </g>
                 {% endfor %}
-                <path class="tl-rule" d="M10 66.5H230"/>
-                <path class="karma-zero" d="M120 4V70"/>
-                <text x="10" y="80">-{{ limit }}</text>
-                <text x="120" y="80" text-anchor="middle">0</text>
-                <text x="230" y="80" text-anchor="end">+{{ limit }}</text>
+                <text class="lab" x="0" y="92">&minus;{{ limit }}</text>
+                <text class="lab" x="400" y="92" text-anchor="middle">0</text>
+                <text class="lab" x="800" y="92" text-anchor="end">+{{ limit }}</text>
             </svg>
-            {% if lowest %}
-                <ol>
-                    {% for person in lowest %}
-                        {% call rank(loop.index, person.name) %}{{ karma_bar(person.karma) }}{% endcall %}
-                    {% endfor %}
-                </ol>
-            {% endif %}
-        </article>
-        {# The last posting only, and one card for the towns that posted the same names. #}
-        {% for board in registries %}
-            <article class="field">
-                <h3>On the Registry</h3>
-                <p class="field-by">As posted on day {{ board.day }} in {{ board.towns|join(", ") }}, with the weeks each name has been posted, of {{ board.weeks }}.</p>
-                <ol>
-                    {% for person in board.names %}
-                        {% call rank(loop.index, person.name) %}{{ person.course }}{{ person.deed }} · {{ person.held }}{% endcall %}
-                    {% endfor %}
-                </ol>
-            </article>
-        {% endfor %}
-    </div>
+        </figure>
+        {% if lowest %}
+            {% for person in lowest %}<div class="row"><span>{{ person.name }}</span><span class="value">{{ karma_bar(person.karma) }}</span></div>{% endfor %}
+        {% endif %}
+    </section>
     {{ crime }}
 </section>

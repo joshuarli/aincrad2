@@ -1,11 +1,52 @@
-{% from "ui.html" import worklist %}
-{# The notable groups of a history: the companies with the most hunts, the households that held the most, every raid that mustered. #}
+{#
+  The bands and guilds of a history as one ledger: the figures it opens with, the companies still together, the parties that hunted
+  most, the households that held the most and the raids that mustered. What has dates is a span on the stretch's own days.
+#}
+{% macro strip(strip) %}
+<span class="when">{% if strip.key %}<a class="party-strip" data-ref="{{ strip.key }}" data-kind="group">{% endif %}<svg class="mini" viewBox="0 0 96 28" aria-hidden="true"><line class="hair" x1="0" x2="96" y1="6" y2="6"/><rect class="{{ 'span' if strip.marks else 'party' }}" x="{{ strip.x }}" y="3.5" width="{{ strip.wide }}" height="5" rx="2.5"/>{% for mark in strip.marks %}{% if mark.kind == "muster" %}<circle class="muster" cx="{{ mark.x }}" cy="6" r="3.5"/>{% else %}<path class="fought" d="M{{ mark.x }} 2l4 4l-4 4l-4-4z"/>{% endif %}{% endfor %}<text class="lab" x="0" y="25">{{ strip.said }}</text></svg>{% if strip.key %}</a>{% endif %}</span>
+{% endmacro %}
 <section id="{{ anchor }}" class="groups">
     <h2>{{ title }}</h2>
-    <p class="note">A company is one roster that hunted in one party at least {{ hunts }} times; a household is a home that has held two people at once; a raid's company is whoever was at its muster. Each opens who, from when to when, what they did together and how it ended.</p>
-    {% for list in lists %}
-        <h3>{{ list.title }}</h3>
-        {{ worklist(list.rows) }}
-        {% if list.more %}<p class="note">{{ list.more }} more companies are linked from the sheets of the people in them.</p>{% endif %}
-    {% endfor %}
+    <dl class="facts">
+        <div><dt>Bands founded</dt><dd>{{ founded }}</dd></div>
+        <div><dt>Still together</dt><dd>{{ together }}</dd></div>
+        <div><dt>Hunting parties</dt><dd>{{ parties_total }}</dd></div>
+        <div><dt>Raid companies</dt><dd>{{ raids_total }}</dd></div>
+    </dl>
+    {% if bands %}
+        <section class="section">
+            <h2><span>Bands still together</span><span class="unit">Members</span></h2>
+            {% for band in bands %}
+                <div class="row"><span class="what">{{ band.name }}{% if band.founded > 0 %} <span class="detail">founded day {{ band.founded }}</span>{% endif %}<small>{{ band.roster|join(", ") }}{% if band.unnamed %} and {{ band.unnamed }} more{% endif %}</small></span><span class="value">{{ band.members }} <span class="detail">{{ band.purse }} col</span></span></div>
+            {% endfor %}
+            {% if more_bands %}<a class="more" data-ref="{{ more_bands_key }}" data-kind="record">{{ more_bands }}</a>{% endif %}
+        </section>
+    {% elif more_bands %}
+        <section class="section"><a class="more" data-ref="{{ more_bands_key }}" data-kind="record">{{ more_bands }}</a></section>
+    {% endif %}
+    {% if parties %}
+        <section class="section">
+            <h2>Hunting parties</h2>
+            {% for party in parties %}
+                <div class="row dated">{{ strip(party.strip) }}<span class="what">{{ party.who }}{% for wed in party.wed %} <span class="tag">{{ wed }}</span>{% endfor %}<small>{{ party.told }}</small></span></div>
+            {% endfor %}
+            {% if more_parties %}<span class="more">{{ more_parties }}</span>{% endif %}
+        </section>
+    {% endif %}
+    {% if households %}
+        <section class="section">
+            <h2><span>Households</span><span class="unit">People housed</span></h2>
+            {% for home in households %}
+                <div class="row"><span class="what">{{ home.name }}<small>{{ home.place }} · since day {{ home.since }}</small></span><span class="value">{{ home.people }} <span class="detail">peak {{ home.peak }}</span></span></div>
+            {% endfor %}
+        </section>
+    {% endif %}
+    {% if raids %}
+        <section class="section">
+            <h2>Raid companies</h2>
+            {% for raid in raids %}
+                <div class="row dated">{{ strip(raid.strip) }}<span class="what">{{ raid.boss }}<small>{{ raid.told }}</small></span></div>
+            {% endfor %}
+        </section>
+    {% endif %}
 </section>

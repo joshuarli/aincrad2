@@ -3,10 +3,10 @@ use super::*;
 use a2_sim::ledger::{Source,Loss,MoneySource,MoneySink,Service};
 
 /// The section of a story panel, if it has one.
-fn section(story:&str)->Option<&str> {story.split(" class=\"economy\">").nth(1).map(|rest|rest.split("</section>").next().unwrap())}
-/// One card of the section by its heading.
+fn section(story:&str)->Option<&str> {story.split(" class=\"economy\">").nth(1)}
+/// One part of the section by its heading.
 fn card<'a>(section:&'a str,heading:&str)->&'a str {
-    section.split(&format!("<article class=\"econ\"><h3>{heading}</h3>")).nth(1).unwrap_or_else(||panic!("a card headed {heading}")).split("</article>").next().unwrap()
+    section.split(&format!("<section class=\"section\"><h2>{heading}</h2>")).nth(1).unwrap_or_else(||panic!("a part headed {heading}")).split("</section>").next().unwrap()
 }
 /// A world in which a little was made, caught, eaten, earned and spent.
 fn busy()->SavedRun {
@@ -46,7 +46,8 @@ fn the_economy_is_a_chart_of_col_by_day_and_a_line_for_every_count_with_every_fi
     let sidebar=html.split("<aside class=\"world-sidebar\">").nth(1).unwrap().split("</aside>").next().unwrap();
     assert!(sidebar.contains("<a href=\"#section-economy\" data-chapter=\"economy\">Economy</a>")&&html.contains("<section id=\"economy\" class=\"economy\">"));
     let section=section(&html).expect("the economy section");
-    assert!(unlinked(section).contains(&format!("The world began with {} col in its purses. 400 more came in and 1,000 went out for good;",grouped(saved.world.money_initial))),"{section}");
+    // Four figures that add up: what began, what came in, what went out for good and what is held.
+    for said in [format!("<dt>Began with</dt><dd>{}</dd>",grouped(saved.world.money_initial)),"<dt>Came in</dt><dd class=\"in\">+400</dd>".to_owned(),"<dt>Went out for good</dt><dd class=\"out\">&minus;1,000</dd>".to_owned()] {assert!(section.contains(&said),"{said}: {section}");}
     // The chart: the col in circulation from the first day to this one, as one line with its figures in its title.
     let chart=section.split("<figure class=\"econ-chart\">").nth(1).expect("the economy opens on its chart").split("</figure>").next().unwrap();
     assert_eq!(chart.matches("<g class=\"econ-line\"").count(),1);
@@ -57,16 +58,15 @@ fn the_economy_is_a_chart_of_col_by_day_and_a_line_for_every_count_with_every_fi
     let rarity_of=|kind:a2_base::ids::ItemKindId|saved.content.items[kind.index()].rarity.name();
     let page=saved.content.items.iter().find(|item|item.kind==a2_content::ItemKind::Page).unwrap().id;
     let food=saved.content.items.iter().find(|item|item.kind==a2_content::ItemKind::Food).unwrap().id;
-    let counted=|heading:&str,rarity:&str,count:&str|card(section,heading).split(&format!("<li data-rarity=\"{rarity}\"")).nth(1).is_some_and(|rest|rest.split("</li>").next().unwrap().ends_with(&format!("<b>{count}</b>")));
+    let counted=|heading:&str,rarity:&str,count:&str|card(section,heading).split(&format!("<span class=\"name\" data-rarity=\"{rarity}\">")).nth(1).is_some_and(|rest|rest.split("</div>").next().unwrap().ends_with(&format!("<span class=\"value\">{count}</span>")));
     assert!(counted("Crafted",rarity_of(page),"4"),"{section}");
     assert!(counted("Fish caught","common","5")&&counted("Fish caught","rare","1"));
     assert!(counted("Food and drink eaten",rarity_of(food),"1,200"),"{section}");
     for (heading,rarity) in [("Crafted",rarity_of(page)),("Fish caught","common"),("Food and drink eaten",rarity_of(food))] {
-        assert!(card(section,heading).contains(&format!("<span class=\"bar-label\"><i aria-hidden=\"true\"></i>{rarity}</span><span class=\"bar-track\">")),"{heading} rows wear their rarity: {section}");
+        assert!(card(section,heading).contains(&format!("<span class=\"name\" data-rarity=\"{rarity}\">{rarity}</span><svg class=\"spark {rarity}\"")),"{heading} rows wear their rarity: {section}");
     }
     assert!(card(section,"Crafted").contains(&format!("title=\"{}, by the day it ended on: day 10 4\"",rarity_of(page))));
-    assert!(!section.contains("<h3>Sold for col</h3>"),"a tally with nothing in it is left out");
-    assert!(!section.contains("<h3>Where the col went</h3>")&&!section.contains("<h3>Where the col came from</h3>"),"the flow drawing tells where the col came from and went");
+    assert!(!section.contains("<h2>Sold for col</h2>"),"a tally with nothing in it is left out");
     // The flow: everything the col came from at the left and everything it went to at the right, a band each, coming to one sum.
     let flow=section.split("<figure class=\"econ-flow\">").nth(1).expect("the economy draws where its col flowed").split("</figure>").next().unwrap();
     let parts=[("goods","100"),("food","250"),("beds","125"),("rent","500"),("stations","25")];
@@ -77,7 +77,7 @@ fn the_economy_is_a_chart_of_col_by_day_and_a_line_for_every_count_with_every_fi
     let mut short=saved.clone();short.world.ledger.money_sinks[MoneySink::Station as usize]+=1;
     assert!(std::panic::catch_unwind(||render(&short)).is_err());
     // A town's price for each stock is this week's figure beside its change since the first week, with every week's in words.
-    let prices=card(section,"What one unit costs, by town");
+    let prices=card(section,"What one unit costs");
     let markets=&saved.content.stock_markets;
     assert_eq!(prices.matches("class=\"price-move\"").count(),markets.len()*a2_base::Stock::ALL.len());
     let (town,stock)=(markets[0].location,a2_base::Stock::ALL[0]);
@@ -85,7 +85,7 @@ fn the_economy_is_a_chart_of_col_by_day_and_a_line_for_every_count_with_every_fi
     assert_eq!(weeks.len(),2,"the fixture stands on day ten, in the second week");
     let said=format!("{} in {}, week by week: {}, {}",stock.name(),proper_name(&saved.content.locations[town.index()].name),weeks[0],weeks[1]);
     assert!(prices.contains(&format!("title=\"{said}\"")),"{prices}");
-    assert!(prices.contains(&format!("\">{}</span><span class=\"price-move\">",weeks[1])));
+    assert!(prices.contains(&format!("\">{}</span> <span class=\"price-move\">",weeks[1])));
     assert!(prices.contains(&format!("data-ref=\"l{}\"",town.0)),"a town is a link to its place");
     // The page stays one file with one script and says no figure in thousandths.
     assert_eq!(html.matches("<script").count(),1);
@@ -110,7 +110,7 @@ fn a_rare_row_opens_the_followed_things_of_that_rarity_and_a_plainer_row_is_only
     assert!(card(section,"Crafted").contains(&format!("data-ref=\"{crafted}\"")),"the rare row opens its list");
     assert!(card(section,"Fish caught").contains(&format!("data-ref=\"{caught}\"")));
     assert_eq!(card(section,"Crafted").matches("data-ref=\"t").count(),1,"only the rare row of the crafted count is a link");
-    assert!(!card(section,"Fish caught").split("<li data-rarity=\"common\"").nth(1).unwrap().split("</li>").next().unwrap().contains("data-ref"),"a common row is only a count");
+    assert!(!card(section,"Fish caught").split("<span class=\"name\" data-rarity=\"common\">").nth(1).unwrap().split("</div>").next().unwrap().contains("data-ref"),"a common row is only a count");
     // The list names the making, with a link to its sheet and to its maker.
     let list=unlinked(sheet_in(&html,&crafted));
     assert!(list.contains("1 of rare kind")||list.contains("of rare kind"),"{list}");
@@ -135,9 +135,9 @@ fn each_tab_has_the_economy_as_it_stood_at_its_moment() {
     let upper=section(upper_story).unwrap();
     assert!(upper.contains("data-flow=\"sink\" data-category=\"beds\"><title>beds: 200 col (")&&!upper.contains("beds: 300 col"),"{upper}");
     assert!(upper.contains("<title>Col in circulation: day 5 1,700, day 9 1,500</title>")&&!upper.contains("day 0 "),"{upper}");
-    assert!(upper.contains("When the floor before fell the purses held 1,700")&&!upper.contains("The world began with"),"{upper}");
+    assert!(upper.contains("<dt>Held when the floor before fell</dt><dd>1,700</dd>")&&!upper.contains("<dt>Began with</dt>"),"{upper}");
     // The first floor fell on day five, in the first week, and the second on day nine, in the second.
-    let weeks=|story:&str|card(section(story).unwrap(),"What one unit costs, by town").split("week by week: ").nth(1).unwrap().split('"').next().unwrap().split(", ").count();
+    let weeks=|story:&str|card(section(story).unwrap(),"What one unit costs").split("week by week: ").nth(1).unwrap().split('"').next().unwrap().split(", ").count();
     assert_eq!((weeks(lower_story),weeks(upper_story)),(1,2));
 }
 

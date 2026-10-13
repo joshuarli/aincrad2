@@ -155,7 +155,7 @@ A surface's own rules live in the partial for its family and use components firs
 
 | Partial | Surfaces |
 |---|---|
-| `tabs.css` | the page and its guide, the front page (`.front`, `.lead`), destinations, the economy, the timeline, the kitchen and the line, the crime ledger, ranking cards |
+| `tabs.css` | the page and its guide, the front page (`.front`, `.lead`), destinations, the economy, the timeline, bands and guilds, the records ledger and its kitchen, fame and the crime ledger |
 | `person.css` | a person's sheet (two columns) and a group's: life, ties, gauges, karma, items |
 | `battle.css` | a fight's sheet: fighter `.card`s in `.stacks`, the `.log` in `.round`s one move to a line, the one open `.calc`; nerve readings |
 | `expedition-places.css` | an outing's sheet, a place's sheet and floor map (`.mapfig`), the way through a place |

@@ -3,10 +3,9 @@
 //! opens a sheet saying who, where, when, how rare it was, the rule and the figures it
 //! came by, and the rest of its story. Which works are notable is `a2_analysis::works`'s
 //! to say; this only words them.
-use super::assets::html;
 use std::collections::{BTreeMap,BTreeSet};
 use a2_analysis::scales::{numeral,percent};
-use a2_analysis::works::{self,Field,Work};
+use a2_analysis::works::{self,Work};
 use a2_base::SimTime;
 use a2_base::fixed::mul_div;
 use a2_base::ids::{EventId,ItemKindId,PlayerId,SkillId,TraitId};
@@ -34,13 +33,11 @@ const NAMES_LISTED:usize=5;
 #[derive(Clone,Copy,PartialEq,Eq)]
 pub(super) enum Shelf {Events,Works}
 impl Shelf {
-    pub(super) const fn title(self)->&'static str {match self {Shelf::Events=>"Notable events",Shelf::Works=>"Notable works"}}
-    pub(super) const fn anchor(self)->&'static str {match self {Shelf::Events=>"events",Shelf::Works=>"works"}}
     fn holds(self,work:&Work)->bool {work.is_tangible()==(self==Shelf::Works)}
 }
 
 /// The notable works of one history, by the event each is told at.
-pub(super) struct WorkIndex {works:Vec<Work>,by_event:Vec<(EventId,usize)>}
+pub(super) struct WorkIndex {pub(super) works:Vec<Work>,by_event:Vec<(EventId,usize)>}
 impl WorkIndex {
     pub(super) fn new(saved:&SavedRun)->Self {
         let works=works::notable(&saved.world,&saved.content);
@@ -649,27 +646,3 @@ impl<'a> Ctx<'a> {
 pub(super) fn ordinal(telling:&a2_content::telling::TellingPack,n:u8)->String {
     match n {1..=4=>super::told::say(telling,&format!("ordinal-word-{n}"),&[]),n=>super::livelihood::ordinal(telling,usize::from(n))}
 }
-
-/// The page's list of a shelf's notable things: the best of each field that `tells` admits, each a
-/// dated line of the chronicle with a chip that opens its sheet. Empty when nothing of
-/// the stretch is notable.
-pub(super) fn section(ctx:&Ctx,shelf:Shelf,tells:impl Fn(SimTime)->bool,untold:impl Fn(EventId)->bool,anchor:&str)->String {
-    let shown=works::shown(&ctx.works.works,|work|shelf.holds(work)&&tells(ctx.chronicled(work.event).time)&&untold(work.event),PER_FIELD,PER_KIND);
-    if shown.is_empty() {return String::new();}
-    let people=ctx.saved.world.players.len();
-    // A heading for each field, in the order the fields come.
-    let mut lists:Vec<(Field,Vec<minijinja::Value>)>=Vec::new();
-    for work in shown {
-        if lists.last().is_none_or(|(last,_)|*last!=work.field) {lists.push((work.field,Vec::new()));}
-        let event=ctx.chronicled(work.event);
-        lists.last_mut().expect("a list was begun").1.push(minijinja::context! {kind=>work.field.name(),when=>format!("Day {}",event.time.day()),lean=>html(ctx.work_valence_attr(work.event)),told=>html(ctx.told_event(event)+&ctx.why_of(event)),opens=>html(ctx.mention(Ref::Work(work.event)))});
-    }
-    ctx.assets.render("records.html",minijinja::context! {
-        anchor,class=>"works",title=>shelf.title(),key=>"field",
-        note=>html(ctx.say_counted(match shelf {Shelf::Events=>"works-note-events",Shelf::Works=>"works-note-works"},works::rare_limit(people),&[("{people}",people.to_string())])),
-        lists=>lists.into_iter().map(|(field,rows)|minijinja::context! {title=>field.title(),rows}).collect::<Vec<_>>(),
-    })
-}
-
-/// Whether a history has anything for a shelf's section to list.
-pub(super) fn any(ctx:&Ctx,shelf:Shelf,tells:impl Fn(SimTime)->bool,untold:impl Fn(EventId)->bool)->bool {ctx.works.works.iter().any(|work|shelf.holds(work)&&tells(ctx.chronicled(work.event).time)&&untold(work.event))}
