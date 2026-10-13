@@ -7,9 +7,9 @@ use a2_protocol::Good;
 use a2_sim::state::ChronicleEvent;
 use super::{Scope,assets::html,escape,grouped,sheets::{Ctx,Entry,Facts,Ref}};
 pub(super) const TITLE:&str="Bands and guilds";
-/// How many companies the panel gives a card, and how many members a card names.
+/// How many companies the panel gives a line, and how many members a line names.
 const SHOWN:usize=12;
-const ROSTER:usize=6;
+const ROSTER:usize=3;
 /// How many of a band's members its own sheet names before it says how many more there are.
 const ROSTER_ROWS:usize=9;
 /// How many lines of a company's history are told one by one, and how many of any one kind of
@@ -19,7 +19,7 @@ const LOG_PER_KIND:usize=5;
 /// How many of those lines are who came and went; a company that turned over more than this is told by lines spread across its life.
 const LOG_LIFE:usize=10;
 /// What the destination says of the bands themselves: how many, which are still together and how many more there are.
-pub(super) struct BandListing {pub(super) founded:usize,pub(super) together:usize,pub(super) rows:Vec<Value>,pub(super) more:usize,pub(super) all_gone:bool}
+pub(super) struct BandListing {pub(super) founded:usize,pub(super) together:usize,pub(super) rows:Vec<Value>,pub(super) more_together:usize,pub(super) more_gone:usize}
 impl Ctx<'_> {
     fn band_histories(&self)->&[a2_analysis::guilds::GroupHistory] {self.bands.get_or_init(||a2_analysis::guilds::histories(&self.saved.world))}
     fn band_goods(&self,good:&Good)->String {
@@ -42,7 +42,7 @@ impl Ctx<'_> {
     }
     /// The companies still together for the destination: the founded count and the together count, the largest first (as many as
     /// the panel gives a line) each with its leading members and its purse, and how many more bands there are than the lines
-    /// say, whether all of them are gone or alone.
+    /// say: those still together and those gone or alone.
     pub(super) fn band_listing(&self,scope:Scope)->BandListing {
         let groups=self.scoped_bands(scope);
         let (mut together,mut rest):(Vec<&a2_sim::guilds::Group>,Vec<&a2_sim::guilds::Group>)=groups.iter().copied().partition(|group|group.dissolved.is_none()&&group.members.len()>1);
@@ -54,7 +54,8 @@ impl Ctx<'_> {
             roster=>group.members.iter().take(ROSTER).map(|member|html(self.mention(Ref::Player(*member)))).collect::<Vec<_>>(),
             unnamed=>group.members.len().saturating_sub(ROSTER),
         }).collect();
-        BandListing {founded:groups.len(),together:still,rows,more:rest.len(),all_gone:rest.iter().all(|group|group.dissolved.is_some()||group.members.len()<=1)}
+        let more_together=rest.iter().filter(|group|group.dissolved.is_none()&&group.members.len()>1).count();
+        BandListing {founded:groups.len(),together:still,rows,more_together,more_gone:rest.len()-more_together}
     }
     /// Every band of the stretch, the earliest founded first, with what became of it: the sheet the destination's "and more" opens.
     pub(super) fn band_roll(&self)->Entry {

@@ -18,7 +18,7 @@ use std::sync::Arc;
 use std::time::Duration;
 use super::codex::Word;
 use super::sheets::{Blocks,Ctx,Entry,Facts,Ref};
-use super::{assets::html,grouped};
+use super::{assets::html,escape,grouped};
 
 
 pub(super) const TITLE:&str="Economy";
@@ -182,12 +182,16 @@ impl Ctx<'_> {
         let total=self.economy().tallies.iter().find(|tally|tally.by_rarity==Some(counted)).and_then(|tally|tally.lines.iter().find(|line|line.label==rarity.name())).map_or(0,|line|line.amount);
         let amount=self.say_counted(match counted {Counted::Crafted=>"economy-rare-crafted",Counted::Caught=>"economy-rare-caught",Counted::Eaten=>"economy-rare-eaten"},total,&[("{rarity}",rarity.name().to_owned())]);
         let followed=if found.is_empty() {self.say_plain("economy-rare-followed-none",&[])} else {self.say_counted("economy-rare-followed",found.len(),&[])};
-        let lede=self.say_plain("economy-rare-lede",&[("{amount}",amount),("{followed}",followed)]);
+        let lede=self.say_plain("economy-rare-lede",&[("{amount}",amount),("{followed}",followed.clone())]);
         let left=found.len().saturating_sub(RARE_LISTED);
         let mut facts=Facts::default();
-        for (_,thing,told) in found.into_iter().take(RARE_LISTED) {facts=facts.add(thing,told);}
+        for (_,thing,told) in found.iter().take(RARE_LISTED).cloned() {facts=facts.add(thing,told);}
         if left>0 {facts=facts.add("And",self.say_counted("economy-rare-more",left,&[]));}
-        let body=Blocks::default().lede(lede.clone()).facts(facts,"wide").html(self.assets);
+        // The count is the one fact; what was followed by name is the list under it, or one muted line where nothing was.
+        let noun=match counted {Counted::Crafted=>"Pieces of work",Counted::Caught=>"Fish landed",Counted::Eaten=>"Meals, cups and drinks"};
+        let count=Facts::default().add(format!("{noun} of {} kind",rarity.name()),grouped(total));
+        let mut body=Blocks::default().facts(count,"").facts(facts,"wide").html(self.assets);
+        if found.is_empty() {body.push_str(&format!("<p class=\"detail remark\">{}</p>",escape(&followed)));}
         Entry {kind:"record",eyebrow:"Economy".into(),title:format!("{}: {}",counted_title(counted),rarity.name()),tip:lede,body,attrs:self.data("rarity",super::rarity_name(rarity))}
     }
     pub(super) fn economy_to_date(&self)->&Economy {self.economy_to_date.get_or_init(||economy::economy(&self.saved.world,&self.saved.content))}

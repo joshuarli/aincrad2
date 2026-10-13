@@ -42,6 +42,7 @@ mod facts;
 mod why;
 mod knowledge;
 mod renown;
+mod records;
 mod places;
 mod strata;
 mod presentation;
@@ -783,13 +784,8 @@ fn reach(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],told:&[Value],directory:&str,asse
                 ("stories".to_owned(),bodies.concat())
             },
             "gazette"=>match gazette {Some(index)=>(format!("chapter-{index}"),section(index)),None=>continue},
-            "records" if own.is_empty()=>match records {Some(index)=>(format!("chapter-{index}"),section(index)),None=>continue},
-            "records"=>{
-                let mut parts:Vec<String>=records.map(section).into_iter().collect();
-                parts.extend(own.iter().map(|(_,_,body)|body.clone()));
-                if parts.is_empty() {continue;}
-                ("records".to_owned(),wrapped("records",destination.title,&parts))
-            },
+            // The ledger of the destination leads with what the story tells of the stretch's deaths and holds the parts the tab has.
+            "records"=>match ctx.records_destination(tab,&tab.anchor_of("records"),destination.title,records.map(|index|&told[index])) {Some(body)=>("records".to_owned(),body),None=>continue},
             _=>match own.as_slice() {
                 []=>continue,
                 [(_,anchor,body)]=>(anchor.rsplit('/').next().unwrap_or(anchor).to_owned(),body.clone()),

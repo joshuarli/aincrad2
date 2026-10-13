@@ -97,8 +97,8 @@ section :is(h3, h4) { margin: var(--s4) 0 var(--s2); font: 600 var(--t-body) / 1
 .flow-trunk { fill: var(--ink); opacity: .55; }
 .flow-part text { fill: var(--muted); }
 .flow-part .flow-figure { fill: var(--ink); font-weight: 600; }
-.econ-scale, .econ-caption { margin-top: var(--s2); font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
-.econ-scale { margin-top: var(--s4); }
+:is(.economy, .records-ledger) .caption { margin-top: var(--s2); font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
+.economy .econ-scale { margin-top: var(--s4); }
 /* The counts in two columns: by rarity at the left, by kind and the prices at the right. */
 .econ-ledgers { align-items: start; gap: var(--s4); margin-top: var(--s2); }
 .econ-ledgers .section { margin-top: 0; }
@@ -226,6 +226,24 @@ a.wb-mark:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; 
 .wb-note[data-tone="good"] { --tone: var(--good); }
 .wb-note[data-tone="bad"] { --tone: var(--bad); }
 .wb-tag { width: 16px; color: var(--tone); font-weight: 600; text-align: center; }
+
+/* ── Records ─────────────────────────────────────────────────────────────── */
+/* An index of titles: the deaths on a strip of days, events and works as links with their days, what the kitchen kept as a
+   histogram of grades and a bar for each dish, and the outings that stood out. A work or an outing is a plain title here;
+   its chip is the sheet where it is told. */
+.records-ledger .cols { margin-top: var(--s2); }
+.records-ledger .cluster-title:first-child { margin-top: var(--s3); }
+.records-ledger .chip { padding: 0; border: 0; border-radius: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; }
+.records-ledger .chip::before { content: none; }
+.records-ledger .remark { margin-top: var(--s2); }
+.grades { display: flex; gap: var(--s3); align-items: flex-end; height: 72px; margin-top: var(--s3); }
+.grades div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.grades i { display: block; width: 100%; height: calc(var(--share) / 100 * 48px); min-height: 1px; margin-bottom: var(--s1); border-radius: var(--radius) var(--radius) 0 0; background: var(--muted); }
+.grades b { margin-bottom: var(--s1); font: 600 var(--t-body) / 1 var(--serif); color: var(--ink); }
+.dishes { margin-top: var(--s3); }
+.dish { display: grid; grid-template-columns: 200px 1fr 40px; gap: var(--s3); align-items: center; padding: var(--s1) 0; }
+.dish .bar { display: block; width: calc(var(--share) * 1%); height: var(--s2); border-radius: var(--radius-pill); background: var(--muted); }
+.dish .n { text-align: right; font-weight: 600; }
 
 /* ── Bands and guilds ────────────────────────────────────────────────────── */
 /* Four figures, then ledgers of rows. What has dates leads with a 96 px strip on the stretch's own days: a span for a party or a

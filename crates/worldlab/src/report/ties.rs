@@ -509,14 +509,19 @@ impl<'a> Ctx<'a> {
             }
         }).collect();
         let more_parties=groups.companies.len().saturating_sub(LISTED);
-        let more_bands=match listing.more {
-            0=>None,
-            more=>Some(format!("and {more} more band{}{}",if more==1 {""} else {"s"},if listing.all_gone {", gone or alone"} else {""})),
+        let more=listing.more_together+listing.more_gone;
+        let more_bands_wanted=more>0;
+        let bands=|count:usize|format!("{count} more band{}",if count==1 {""} else {"s"});
+        let more_bands=match (listing.more_together,listing.more_gone) {
+            (0,0)=>None,
+            (0,gone)=>Some(format!("and {}, gone or alone",bands(gone))),
+            (together,0)=>Some(format!("and {}, still together",bands(together))),
+            (together,gone)=>Some(format!("and {}: {together} still together, {gone} gone or alone",bands(more))),
         };
         self.assets.render("groups.html",context! {
             anchor,title=>TITLE,founded=>listing.founded,together=>listing.together,
             parties_total=>groups.companies.len(),raids_total=>groups.raids.len(),
-            bands=>listing.rows,more_bands,more_bands_key=>listing.more.gt(&0).then(||self.key(Ref::BandRoll)),
+            bands=>listing.rows,more_bands,more_bands_key=>more_bands_wanted.then(||self.key(Ref::BandRoll)),
             parties,more_parties=>(more_parties>0).then(||format!("and {more_parties} more part{}",if more_parties==1 {"y"} else {"ies"})),
             households,raids,
         })

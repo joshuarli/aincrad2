@@ -57,7 +57,7 @@
     </figure>
     {# All the col there has been: where it came from at the left, where it went or still is at the right, every band as thick as its col. #}
     {{ flow_figure(flow) }}
-    {% if scale_note %}<p class="econ-scale">{{ scale_note }}</p>{% endif %}
+    {% if scale_note %}<p class="caption econ-scale">{{ scale_note }}</p>{% endif %}
     <div class="cols econ-ledgers">
         <div>
             {% for tally in tallies if tally.by_rarity %}
@@ -88,7 +88,7 @@
                             {% endfor %}
                         </tbody>
                     </table>
-                    <p class="econ-caption">{{ col_word }} per unit this week; the arrow is the change over {{ weeks_said }} week{% if weeks != 1 %}s{% endif %}. Amber is above the stock's average across towns, green below.</p>
+                    <p class="caption econ-caption">{{ col_word }} per unit this week; the arrow is the change over {{ weeks_said }} week{% if weeks != 1 %}s{% endif %}. Amber is above the stock's average across towns, green below.</p>
                 </section>
             {% endif %}
         </div>

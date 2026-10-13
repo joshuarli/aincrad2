@@ -18,7 +18,7 @@ use super::{grouped,proper_name};
 
 /// How many outings the page lists under each heading. The list is for what stands out,
 /// so it stays short however long the run.
-const PER_NOTE:usize=3;
+pub(super) const PER_NOTE:usize=3;
 /// How many of what happened on an outing its sheet tells: the ones that weighed most.
 const HAPPENED:usize=5;
 /// How many lines a lone outing tells in all, what led to it and what happened on it: it has fewer people to name.
@@ -334,30 +334,6 @@ fn heaviest_in_order(mut beats:Vec<Beat>,limit:usize)->Vec<Beat> {
     beats.truncate(limit);
     beats.sort_by_key(|beat|(beat.time,beat.seq));
     beats
-}
-
-pub(super) fn any(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->bool {!expeditions::notable(&ctx.saved.world,&ctx.saved.content,ctx.outings.chronicled(),tells,PER_NOTE).is_empty()}
-
-/// The page's list of them, beside the notable works: the raids that brought down a boss,
-/// lost someone or went in force, and the few that got furthest down, lost most people,
-/// took most col and found most, each opening its sheet.
-pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String {
-    let world=&ctx.saved.world;
-    let listed=expeditions::notable(world,&ctx.saved.content,ctx.outings.chronicled(),&tells,PER_NOTE);
-    if listed.is_empty() {return String::new();}
-    let told=world.expeditions.iter().filter(|expedition|tells(expedition.started)).count();
-    // A heading for each note, in the order the notes come.
-    let mut lists:Vec<(Note,Vec<minijinja::Value>)>=Vec::new();
-    for (note,id) in listed {
-        if lists.last().is_none_or(|(last,_)|*last!=note) {lists.push((note,Vec::new()));}
-        let expedition=ctx.expedition(id);
-        lists.last_mut().expect("a list was begun").1.push(minijinja::context! {kind=>note.name(),when=>ctx.say_plain("expedition-day",&[("{day}",expedition.started.day().to_string())]),told=>html(ctx.expedition_listed(note,expedition)),lean=>"",opens=>html(ctx.mention(Ref::Expedition(id)))});
-    }
-    ctx.assets.render("records.html",minijinja::context! {
-        anchor,class=>"works expeditions",title=>TITLE,key=>"note",
-        note=>html(ctx.say_counted("expedition-section-note",told,&[])),
-        lists=>lists.into_iter().map(|(note,rows)|minijinja::context! {title=>note.title(),rows}).collect::<Vec<_>>(),
-    })
 }
 
 #[cfg(test)]
