@@ -5,10 +5,23 @@ use std::fs::File;
 use std::io::{Read, Write};
 use std::fs::Metadata;
 use std::path::{Component, Path, PathBuf};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use serde_json::{Value, json};
 
-use super::{PairEvidenceKind, PairReportHeader, PairReportCase, PairRole, StrictValue};
+use super::{PairEvidenceKind, PairReportHeader, PairReportCase, PairRole, StrictValue,
+    PairExecutionSubject, PairProducer, PairQualification, PairReleaseUsage, PairSources};
+
+static NEXT_REPORT_TEMP: AtomicUsize = AtomicUsize::new(0);
+
+struct ReportTemp(PathBuf);
+
+impl Drop for ReportTemp {
+    fn drop(&mut self) {
+        // Preserve an earlier creation/write/publication error during cleanup.
+        let _ = fs::remove_file(&self.0);
+    }
+}
 
 /// One input and its independently supplied expected and baseline results.
 #[derive(Clone, Debug)]
@@ -71,7 +84,7 @@ impl PairReportBinding {
     }
 }
 
-/// Write an immutable /3 pair report bound to one already inspected release.
+/// Write an immutable /4 supplied-observation report bound to an inspected release.
 ///
 /// This records supplied measurements and hashes named files; it cannot prove that the
 /// producer executed those files. Callers must only supply observations from real runs.
@@ -85,6 +98,35 @@ pub(crate) fn write_pair_report(
     control_id: &str,
     contrast_field: &str,
     evidence: PairEvidence,
+) -> Result<PairReportBinding, String> {
+    write_pair_report_as(repository_root, release, baseline_server_executable, adapter_executable,
+        row_id, case_id, control_id, contrast_field, evidence, PairProducer::SuppliedObservations,
+        PairSources::SuppliedObservations)
+}
+
+/// Only the actual A42 execution path calls this entry point. Its manual contract has
+/// no Lean oracle; it remains separately identified as developmental server execution.
+pub(crate) fn write_a42_pair_report(
+    repository_root: &Path, release: &super::PinnedRelease, server_executable: &Path,
+    adapter_executable: &Path, evidence: PairEvidence,
+) -> Result<PairReportBinding, String> {
+    if !matches!(evidence, PairEvidence::Boundary { .. }) {
+        return Err("A42 producer supports only its ordinary manual boundary".into());
+    }
+    let source_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize()
+        .map_err(|error| format!("cannot resolve producer source root: {error}"))?;
+    let (source, _) = read_regular_file(&source_root.join("verification/adapter/src/matrix_server.rs"))?;
+    write_pair_report_as(repository_root, release, server_executable, adapter_executable,
+        "A42", "A42", "A42-current-owner", "advance_target", evidence,
+        PairProducer::CapturedA42Server, PairSources::ManualServerBoundary {
+            producer_source_digest: blake3::hash(&source).to_hex().to_string(),
+        })
+}
+
+fn write_pair_report_as(
+    repository_root: &Path, release: &super::PinnedRelease, baseline_server_executable: &Path,
+    adapter_executable: &Path, row_id: &str, case_id: &str, control_id: &str,
+    contrast_field: &str, evidence: PairEvidence, producer: PairProducer, sources: PairSources,
 ) -> Result<PairReportBinding, String> {
     let root = repository_root
         .canonicalize()
@@ -109,22 +151,12 @@ pub(crate) fn write_pair_report(
             baseline_case(control, PairRole::ValidControl)?,
         ),
         PairEvidence::NativeFault { id, detector, case, control } => {
-            validate_fault_identity(&id, &detector)?;
-            (
-                PairEvidenceKind::NativeFault { id, detector },
-                baseline_server_digest.clone(),
-                fault_case(case, PairRole::UnsafeCase)?,
-                fault_case(control, PairRole::ValidControl)?,
-            )
+            let _ = (id, detector, case, control);
+            return Err("native-fault producer capability is not registered".into());
         }
         PairEvidence::ArtifactFault { id, detector, case, control } => {
-            validate_fault_identity(&id, &detector)?;
-            (
-                PairEvidenceKind::ArtifactFault { id, detector },
-                baseline_server_digest.clone(),
-                fault_case(case, PairRole::UnsafeCase)?,
-                fault_case(control, PairRole::ValidControl)?,
-            )
+            let _ = (id, detector, case, control);
+            return Err("artifact-fault producer capability is not registered".into());
         }
         PairEvidence::SourceMutation { id, detector, mutated_server_executable, case, control } => {
             validate_fault_identity(&id, &detector)?;
@@ -162,13 +194,26 @@ pub(crate) fn write_pair_report(
             )
         }
     };
+    let subject = match producer {
+        PairProducer::CapturedA42Server => PairExecutionSubject::ActualServer {
+            baseline_executable_digest: baseline_server_digest, variant_executable_digest: mutated_server_digest, driver_digest,
+        },
+        PairProducer::SuppliedObservations => PairExecutionSubject::UnexecutedFiles {
+            baseline_executable_digest: baseline_server_digest, variant_executable_digest: mutated_server_digest, driver_digest,
+        },
+        PairProducer::CapturedWireBoundary => return Err("wire boundary requires its completed execution token".into()),
+    };
     let header = PairReportHeader {
         release_id: release.release_id.hex(),
         release_manifest_digest: release.manifest_digest.hex(),
         contrast_field: contrast_field.to_owned(),
-        baseline_server_digest,
-        mutated_server_digest,
-        driver_digest,
+        subject,
+        producer,
+        qualification: PairQualification::DevelopmentalUnqualified,
+        release_usage: if producer == PairProducer::CapturedA42Server {
+            PairReleaseUsage::ExecutedServerArtifact
+        } else { PairReleaseUsage::SuppliedIdentityPin },
+        sources,
         evidence: kind,
     };
     let report_value = encode_pair_report(&header, case_id, control_id, &case, &control);
@@ -181,9 +226,9 @@ pub(crate) fn write_pair_report(
     if parsed.header.release_id != release.release_id.hex()
         || parsed.header.release_manifest_digest != release.manifest_digest.hex()
         || parsed.header.contrast_field != contrast_field
-        || parsed.header.baseline_server_digest != header.baseline_server_digest
-        || parsed.header.mutated_server_digest != header.mutated_server_digest
-        || parsed.header.driver_digest != header.driver_digest
+        || parsed.header.subject != header.subject
+        || parsed.header.producer != header.producer
+        || parsed.header.sources != header.sources
         || parsed.header.evidence != header.evidence
         || parsed.cases.len() != 2
         || !parsed.cases.contains_key(&case_id)
@@ -199,29 +244,48 @@ pub(crate) fn write_pair_report(
         return Err("pair report does not bind the inspected release and one-field case/control contrast".into());
     }
 
-    let evidence_root = ensure_evidence_directory(&root)?;
+    retain_pair_report(&root, row_id, &case_id, &control_id, &bytes)
+}
+
+/// A completed token can only be constructed by the real wire boundary executor.
+pub(crate) fn write_boundary_report(root: &Path, completed: &super::boundary::CompletedBoundary) -> Result<PairReportBinding, String> {
+    let value = completed.report_value();
+    let mut bytes = serde_json::to_vec_pretty(&value).map_err(|error| error.to_string())?;
+    bytes.push(b'\n');
+    super::parse_pair_report(&bytes).map_err(|error| format!("invalid completed boundary report: {error}"))?;
+    let (row, case, control) = completed.identities();
+    retain_pair_report(root, row, case, control, &bytes)
+}
+
+fn retain_pair_report(root: &Path, row_id: &str, case_id: &str, control_id: &str, bytes: &[u8]) -> Result<PairReportBinding, String> {
+    let evidence_root = ensure_evidence_directory(root)?;
     let row_directory = ensure_child_directory(&ensure_child_directory(&evidence_root, "matrix")?, row_id)?;
     let file_name = format!("{case_id}--{control_id}.json");
     let destination = row_directory.join(&file_name);
+    let temporary = ReportTemp(row_directory.join(format!(".{file_name}.{}-{}.partial",
+        std::process::id(), NEXT_REPORT_TEMP.fetch_add(1, Ordering::Relaxed))));
     let mut file = OpenOptions::new()
         .write(true)
         .create_new(true)
-        .open(&destination)
+        .open(&temporary.0)
+        .map_err(|error| format!("cannot stage immutable pair report {}: {error}", destination.display()))?;
+    file.write_all(bytes).and_then(|()| file.sync_all())
+        .map_err(|error| format!("cannot finish pair report {}: {error}", destination.display()))?;
+    drop(file);
+    // Hard-link publication is atomic and refuses an existing destination, so two
+    // producers cannot overwrite an immutable report or expose partial bytes.
+    fs::hard_link(&temporary.0, &destination)
         .map_err(|error| format!("cannot create immutable pair report {}: {error}", destination.display()))?;
-    if let Err(error) = file.write_all(&bytes).and_then(|()| file.sync_all()) {
-        drop(file);
-        fs::remove_file(&destination).map_err(|cleanup| {
-            format!("write pair report failed ({error}); cannot remove partial report {}: {cleanup}", destination.display())
-        })?;
-        return Err(format!("cannot finish pair report {}: {error}", destination.display()));
-    }
+    fs::remove_file(&temporary.0).map_err(|error| format!("pair report published but temporary cleanup failed: {error}"))?;
+    File::open(&row_directory).and_then(|directory| directory.sync_all())
+        .map_err(|error| format!("cannot sync report directory {}: {error}", row_directory.display()))?;
     Ok(PairReportBinding {
         path: format!("matrix/{row_id}/{file_name}"),
         blake3: blake3::hash(&bytes).to_hex().to_string(),
     })
 }
 
-fn valid_row_id(id: &str) -> bool {
+pub(super) fn valid_row_id(id: &str) -> bool {
     let Some(number) = id.strip_prefix('A').and_then(|digits| digits.parse::<usize>().ok()) else {
         return false;
     };
@@ -277,9 +341,11 @@ fn encode_pair_report(
         "release_id": header.release_id.clone(),
         "release_manifest_digest": header.release_manifest_digest.clone(),
         "contrast_field": header.contrast_field.clone(),
-        "baseline_server_digest": header.baseline_server_digest.clone(),
-        "mutated_server_digest": header.mutated_server_digest.clone(),
-        "driver_digest": header.driver_digest.clone(),
+        "subject": header.subject,
+        "producer": header.producer,
+        "qualification": header.qualification,
+        "release_usage": header.release_usage,
+        "sources": header.sources,
     });
     let fields = header_value.as_object_mut().expect("JSON object literal");
     match &header.evidence {
@@ -323,7 +389,7 @@ fn encode_pair_case(case_id: &str, case: &PairReportCase, role: &str) -> Value {
     })
 }
 
-fn json_value(value: &StrictValue) -> Value {
+pub(super) fn json_value(value: &StrictValue) -> Value {
     match value {
         StrictValue::Null => Value::Null,
         StrictValue::Bool(value) => Value::Bool(*value),
@@ -336,7 +402,7 @@ fn json_value(value: &StrictValue) -> Value {
     }
 }
 
-fn executable_digest(path: &Path) -> Result<String, String> {
+pub(super) fn executable_digest(path: &Path) -> Result<String, String> {
     let (bytes, metadata) = read_regular_file(path)?;
     #[cfg(unix)]
     {
@@ -348,7 +414,7 @@ fn executable_digest(path: &Path) -> Result<String, String> {
     Ok(blake3::hash(&bytes).to_hex().to_string())
 }
 
-fn read_regular_file(path: &Path) -> Result<(Vec<u8>, Metadata), String> {
+pub(super) fn read_regular_file(path: &Path) -> Result<(Vec<u8>, Metadata), String> {
     reject_symlink_file(path)?;
     let mut file = File::open(path).map_err(|error| format!("{}: {error}", path.display()))?;
     let opened = file.metadata().map_err(|error| format!("{}: {error}", path.display()))?;
@@ -557,8 +623,8 @@ mod tests {
         let report = super::super::parse_pair_report(&bytes).expect("strict pair report");
         assert_eq!(report.header.release_id, release.release_id.hex());
         assert_eq!(report.header.release_manifest_digest, release.manifest_digest.hex());
-        assert_eq!(report.header.baseline_server_digest, report.header.mutated_server_digest);
-        assert_eq!(report.header.driver_digest, crate::evidence::digest_file(&executable).unwrap());
+        assert_eq!(report.header.subject.baseline_digest(), report.header.subject.variant_digest());
+        assert_eq!(report.header.subject.driver_digest(), crate::evidence::digest_file(&executable).unwrap());
         assert_eq!(report.header.evidence, PairEvidenceKind::Boundary);
         assert!(super::super::inputs_differ_only_at(
             &report.cases["slice-003"].input,
@@ -573,7 +639,7 @@ mod tests {
     }
 
     #[test]
-    fn fault_kinds_remain_distinct_and_do_not_claim_a_mutated_server_binary() {
+    fn unregistered_fault_kinds_cannot_mint_a_pair_report() {
         let scratch = Scratch::new();
         let release = pinned_release();
         let executable = executable();
@@ -587,7 +653,7 @@ mod tests {
             } else {
                 PairEvidence::ArtifactFault { id: "bad-payload".into(), detector: "recovery-state".into(), case, control }
             };
-            let binding = write_pair_report(
+            let error = write_pair_report(
                 &scratch.0,
                 &release,
                 &executable,
@@ -598,21 +664,8 @@ mod tests {
                 "target",
                 kind,
             )
-            .expect("complete explicit fault pair");
-            let bytes = fs::read(scratch.0.join(".work/evidence").join(binding.path)).unwrap();
-            let report = super::super::parse_pair_report(&bytes).expect("strict fault pair report");
-            match (evidence, &report.header.evidence) {
-                ("native-fault", PairEvidenceKind::NativeFault { id, detector }) => {
-                    assert_eq!(id, "native-crash");
-                    assert_eq!(detector, "recovery-state");
-                }
-                ("artifact-fault", PairEvidenceKind::ArtifactFault { id, detector }) => {
-                    assert_eq!(id, "bad-payload");
-                    assert_eq!(detector, "recovery-state");
-                }
-                _ => panic!("fault evidence type was conflated"),
-            }
-            assert_eq!(report.header.baseline_server_digest, report.header.mutated_server_digest);
+            .expect_err("opaque fault labels have no registered execution capability");
+            assert!(error.contains("capability is not registered"));
         }
     }
 

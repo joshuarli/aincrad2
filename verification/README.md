@@ -137,6 +137,88 @@ certificate supplements rather than replaces the Markdown review document.
 
 ## Actual-executable A42 matrix pair
 
+Pair reports now use the breaking `a2-matrix-pair/4` format. Its typed subject
+distinguishes actual server execution, adapter-linked execution with an actual oracle,
+and unexecuted files supplied with observations. The closed producer capabilities are
+`captured-a42-server`, `captured-wire-boundary` and `supplied-observations`, respectively.
+Every current producer records `developmental-unqualified`: these reports do not
+nominate an executable, establish build parity or qualify an R8 row. Older `/3`
+reports are historical unqualified evidence and are rejected by the current reader.
+Opaque native-fault and artifact-fault labels have no registered producer and are
+rejected. Report parsing validates file facts and trace completion; it cannot
+authenticate externally fabricated reports.
+
+`a2-verification matrix-boundary --file REQUEST --root REPO` executes an ordinary
+canonical case/control pair against the explicitly selected adapter and oracle.
+The strict request is:
+
+```json
+{
+  "schema": "a2-matrix-boundary-request/1",
+  "pair_definition": "/absolute/repo/verification/corpus/paired/a11-stale-wake.json",
+  "adapter_executable": "/absolute/path/to/a2-verification",
+  "oracle_executable": "/absolute/path/to/oracle",
+  "release_directory": "/absolute/path/to/release",
+  "timeout_ms": 30000
+}
+```
+
+Request, pair and executable paths must be absolute regular files without symlink
+components; the release path names an absolute inspected artifact directory. Requests
+are limited to 64 KiB and the per-reply/exit deadline is 1 to 60,000 milliseconds.
+The selected adapter must support `identity` and `call-stream`; its observed executable
+digest and linked engine must match the selected file and the producer's current
+engine, and the inspected release must require that engine. A server or nominated
+Worldlab executable cannot be substituted for this adapter-linked subject.
+The selected adapter bytes must equal the executing producer's bytes, and `REPO`
+must be its canonical compile-time source root. This bounded producer cannot run
+another adapter build or a relocated source tree.
+
+The generic report marks the release as `inspected-compatibility-only`: world/time
+fixtures compile authored inputs from the adapter's actual source tree, and battle
+fixtures use their literal parameters. It does not claim those calls consumed the
+selected release packs. The actual authored content root and every file in that tree
+are captured and checked for drift. A42 records `executed-server-artifact`; supplied
+observations record `supplied-identity-pin`.
+
+Executable pair definitions use exactly this closed format:
+
+```json
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A11",
+  "trace_source": "verification/corpus/time/literal.jsonl",
+  "case": "t-stale-wake-after-supersede",
+  "control": "t-current-wake-after-supersede-control",
+  "contrast_field": "/params/queue/7/generation",
+  "scope": "bounded stale-wake case and canonical current-generation control"
+}
+```
+
+The definition must live under `verification/corpus/paired/` with its lowercase
+row prefix, and name a required registered row. Both identities must resolve to
+literal cases in the same canonical JSONL source. After removing case identity,
+exactly the declared leaf differs; profile, domain and nonempty nominal step count
+agree. Older `/1` alias/prose definitions are not executable and have no inferred
+translation.
+
+The producer initializes both peers separately, retains each peer's own state
+chain and validates it after every input. Reports retain raw initialization,
+transition and validation records from both executables, requested/completed counts,
+actual executable and engine identities, inspected release pins, pair/trace source
+digests, authored content identity and the linked source closure digest. Unsupported operations, integrity
+failures, incomplete traces, timeout, peer failure, diagnostic replay, or source and
+executable replacement fail before publication. A defined transition refusal is
+accepted only when canonical state remains unchanged and no events are emitted.
+Reports publish atomically into new immutable evidence files.
+
+`call-stream` accepts only LF-terminated wire v2 records, bounded to 1 MiB before
+allocation, and flushes each reply before reading the next record. CRLF and partial
+EOF records are rejected; protocol errors remain nonpassing at EOF. EOF after
+complete records closes the conversation cleanly. Child processes run in owned
+process groups on Linux and macOS; descendants that deliberately detach are outside
+that supervision boundary. Harness IPC tests do not qualify native semantics.
+
 `a2-verification matrix-a42 --file REQUEST --root REPO` runs the bounded A42
 stale-writer case and its current-owner control through the named server executable.
 The strict request has exactly these fields:

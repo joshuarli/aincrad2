@@ -49,11 +49,14 @@ const USAGE: &str = "usage: a2-verification <command> [options]
   digest --file PATH                       compute file or directory identity for nomination
   identity                                print this executable's exact digest and engine descriptor
   matrix-a42 --file REQUEST --root REPO  run the actual A42 server pair and print its report binding
+  matrix-boundary --file REQUEST --root REPO
+                                           run an executable /2 boundary pair against the selected adapter and oracle
   build-parity --file RECIPE --root NEWDIR --report REPORT
                                            compare actual worldlab and adapter-linked build on fixed seeds
   drill-report --file SUBJECT --cases RECORDS --report REPORT
                                            seal imported typed server records as developmental, not-run evidence
   call [--file PATH]                       answer JSON Lines requests with the production helpers
+  call-stream                             answer bounded wire v2 requests and flush each reply
   compare --oracle PATH --cases PATH [--report PATH]
                                            compare production and oracle; exit 1 on any mismatch
   fixtures --oracle PATH [--root DIR]      check the literal wire fixtures against both sides
@@ -185,6 +188,18 @@ fn main() -> ExitCode {
         .clone()
         .unwrap_or_else(|| root.join("verification/lean/.lake/build/bin/oracle"));
     match args.command.as_str() {
+        "matrix-boundary" => {
+            let Some(request) = args.file.as_deref() else { return fail("matrix-boundary needs --file REQUEST") };
+            let Some(root) = args.root.as_deref() else { return fail("matrix-boundary needs --root REPO") };
+            match matrix::boundary::run(root, request) {
+                Ok(binding) => {
+                    println!("{}", serde_json::json!({"actual":{"path":binding.path,"blake3":binding.blake3},
+                        "qualification":"developmental-unqualified"}));
+                    ExitCode::SUCCESS
+                }
+                Err(error) => fail(error),
+            }
+        }
         "matrix-a42" => {
             let Some(request) = args.file.as_deref() else { return fail("matrix-a42 needs --file REQUEST") };
             let Some(root) = args.root.as_deref() else { return fail("matrix-a42 needs --root REPO") };
@@ -279,6 +294,7 @@ fn main() -> ExitCode {
             }
         }
         "call" => call(args.file.as_deref()),
+        "call-stream" => call_stream(),
         "compare" => {
             let Some(cases) = &args.cases else { return fail("compare needs --cases") };
             run_compare(&oracle, cases, args.report.as_deref())
@@ -511,6 +527,55 @@ fn main() -> ExitCode {
             ExitCode::SUCCESS
         }
         other => fail(format!("unknown command {other}\n{USAGE}")),
+    }
+}
+
+fn call_stream() -> ExitCode {
+    let stdin = std::io::stdin();
+    let mut input = stdin.lock();
+    let stdout = std::io::stdout();
+    let mut output = stdout.lock();
+    match stream_requests(&mut input, &mut output) {
+        Ok(false) => ExitCode::SUCCESS,
+        Ok(true) => ExitCode::from(2),
+        Err(error) => fail(error),
+    }
+}
+
+fn stream_requests(input: &mut impl std::io::BufRead, output: &mut impl std::io::Write) -> Result<bool, String> {
+    use std::io::BufRead;
+    let mut line_number = 0;
+    let mut any_error = false;
+    loop {
+        let mut bytes = Vec::new();
+        match input.by_ref().take((wire::V2_LIMITS.max_bytes + 2) as u64).read_until(b'\n', &mut bytes) {
+            Ok(0) => return Ok(any_error),
+            Ok(_) => {},
+            Err(error) => return Err(format!("cannot read streaming request: {error}")),
+        }
+        line_number += 1;
+        let oversized = bytes.len() > wire::V2_LIMITS.max_bytes + 1;
+        let terminated = bytes.last() == Some(&b'\n');
+        if terminated { bytes.pop(); }
+        let reply = if oversized || !terminated {
+            any_error = true;
+            wire::encode_error(if oversized { wire::ErrorCode::Oversized } else { wire::ErrorCode::MalformedJson }, line_number)
+        } else {
+            let line = match std::str::from_utf8(&bytes) {
+                Ok(line) => line,
+                Err(error) => return Err(format!("streaming request is not UTF-8: {error}")),
+            };
+            match wire2::parse_request(line, |domain| ops::find_domain(domain).is_some()).and_then(|request| {
+                ops::find_domain(&request.domain).expect("parser checked the domain").answer(&request)
+            }) {
+                Ok(record) => wire2::encode_record(&record),
+                Err(code) => { any_error = true; wire::encode_error(code, line_number) },
+            }
+        };
+        if let Err(error) = writeln!(output, "{reply}").and_then(|()| output.flush()) {
+            return Err(format!("cannot write streaming reply: {error}"));
+        }
+        if oversized || !terminated { return Ok(true); }
     }
 }
 

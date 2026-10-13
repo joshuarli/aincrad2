@@ -1,30 +1,26 @@
-mod status {
-    use serde::Deserialize;
+#[path = "../src/status.rs"]
+mod status;
 
-    #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-    #[serde(rename_all = "kebab-case")]
-    pub enum Status {
-        Pass,
-        Fail,
-        NotRun,
-        Inconclusive,
-        Unsupported,
-        NotApplicable,
-    }
-
-    impl Status {
-        pub const fn id(self) -> &'static str {
-            match self {
-                Self::Pass => "pass",
-                Self::Fail => "fail",
-                Self::NotRun => "not-run",
-                Self::Inconclusive => "inconclusive",
-                Self::Unsupported => "unsupported",
-                Self::NotApplicable => "not-applicable",
-            }
-        }
-    }
-}
+// Captured boundary reports use the production wire parser and nominal case reader;
+// no test-owned execution token or stand-in semantic driver is admitted here.
+#[path = "../src/profiles.rs"]
+mod profiles;
+#[path = "../src/wire.rs"]
+mod wire;
+#[path = "../src/wire2.rs"]
+mod wire2;
+#[path = "../src/driver.rs"]
+mod driver;
+#[path = "../src/trace.rs"]
+mod trace;
+#[path = "../src/ops/mod.rs"]
+mod ops;
+#[path = "../src/serve.rs"]
+mod serve;
+#[path = "../src/oracle.rs"]
+mod oracle;
+#[path = "../src/registers.rs"]
+mod registers;
 
 mod mutation {
     /// The standalone matrix target avoids compiling the full mutation harness; this

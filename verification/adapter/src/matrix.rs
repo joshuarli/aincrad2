@@ -6,15 +6,18 @@ use std::fs;
 use std::path::{Component, Path, PathBuf};
 
 use serde::de::{MapAccess, Visitor};
-use serde::{Deserialize, Deserializer};
+use serde::{Deserialize, Deserializer, Serialize};
 
 #[path = "matrix_runner.rs"]
 pub(crate) mod runner;
 
+#[path = "matrix_boundary.rs"]
+pub(crate) mod boundary;
+
 use crate::status::Status;
 
 const MATRIX_SCHEMA: &str = "a2-matrix-evidence/3";
-const PAIR_REPORT_SCHEMA: &str = "a2-matrix-pair/3";
+const PAIR_REPORT_SCHEMA: &str = "a2-matrix-pair/4";
 const MATRIX_COUNT: usize = 50;
 const REPORT_CASE_KEYS: &[&str] = &[
     "case",
@@ -229,10 +232,72 @@ struct PairReportHeader {
     release_id: String,
     release_manifest_digest: String,
     contrast_field: String,
-    baseline_server_digest: String,
-    mutated_server_digest: String,
-    driver_digest: String,
+    subject: PairExecutionSubject,
+    producer: PairProducer,
+    qualification: PairQualification,
+    release_usage: PairReleaseUsage,
+    sources: PairSources,
     evidence: PairEvidenceKind,
+}
+
+/// Execution roles stay separate even when the same engine is linked into both.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
+enum PairExecutionSubject {
+    ActualServer { baseline_executable_digest: String, variant_executable_digest: String, driver_digest: String },
+    UnexecutedFiles { baseline_executable_digest: String, variant_executable_digest: String, driver_digest: String },
+    AdapterLinked { adapter_executable_digest: String, oracle_executable_digest: String,
+        driver_digest: String, engine: a2_release::EngineDescriptor },
+}
+
+impl PairExecutionSubject {
+    fn baseline_digest(&self) -> &str {
+        match self {
+            Self::ActualServer { baseline_executable_digest, .. } | Self::UnexecutedFiles { baseline_executable_digest, .. } => baseline_executable_digest,
+            Self::AdapterLinked { adapter_executable_digest, .. } => adapter_executable_digest,
+        }
+    }
+    fn variant_digest(&self) -> &str {
+        match self {
+            Self::ActualServer { variant_executable_digest, .. } | Self::UnexecutedFiles { variant_executable_digest, .. } => variant_executable_digest,
+            Self::AdapterLinked { adapter_executable_digest, .. } => adapter_executable_digest,
+        }
+    }
+    fn driver_digest(&self) -> &str {
+        match self {
+            Self::ActualServer { driver_digest, .. } | Self::UnexecutedFiles { driver_digest, .. } | Self::AdapterLinked { driver_digest, .. } => driver_digest,
+        }
+    }
+    fn valid(&self) -> bool {
+        valid_digest(self.baseline_digest()) && valid_digest(self.variant_digest()) && valid_digest(self.driver_digest())
+            && match self {
+                Self::ActualServer { .. } | Self::UnexecutedFiles { .. } => true,
+                Self::AdapterLinked { oracle_executable_digest, engine, .. } => valid_digest(oracle_executable_digest)
+                    && *engine == a2_release::EngineDescriptor::current(),
+            }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum PairProducer { CapturedA42Server, CapturedWireBoundary, SuppliedObservations }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum PairQualification { DevelopmentalUnqualified }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum PairReleaseUsage { ExecutedServerArtifact, InspectedCompatibilityOnly, SuppliedIdentityPin }
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
+enum PairSources {
+    SuppliedObservations,
+    ManualServerBoundary { producer_source_digest: String },
+    WireTrace { pair_definition_path: String, pair_definition_digest: String,
+        trace_source_path: String, trace_source_digest: String, execution_source_digest: String,
+        authored_content_root: String, authored_content_digest: String },
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -757,6 +822,9 @@ fn evaluate_recorded(
         Ok(report) => report,
         Err(problem) => return (Status::Unsupported, vec![problem]),
     };
+    if report.header.qualification == PairQualification::DevelopmentalUnqualified {
+        return (Status::Unsupported, vec!["pair execution is developmental and has no nominated-build qualification".into()]);
+    }
     if !report_subject_matches(subject, &report.header, pinned_release) {
         return (Status::Fail, vec!["recorded subject does not match the sealed pair report".into()]);
     }
@@ -815,6 +883,12 @@ fn evaluate_pair(
         return (Status::Fail, vec!["case and control inputs do not differ only at the declared contrast field".into()]);
     }
     if report.header.evidence == PairEvidenceKind::Boundary {
+        if report.header.producer == PairProducer::CapturedWireBoundary {
+            return match boundary::validate_captured_pair(report) {
+                Ok(()) => (Status::Pass, vec!["complete developmental adapter/oracle boundary traces agree".into()]),
+                Err(error) => (Status::Fail, vec![error]),
+            };
+        }
         if expected_detector.is_some() {
             return (Status::Fail, vec!["ordinary boundary evidence unexpectedly names a fault detector".into()]);
         }
@@ -830,7 +904,7 @@ fn evaluate_pair(
         {
             return (Status::Fail, vec!["ordinary boundary evidence contains an undeclared second execution or fault".into()]);
         }
-        return (Status::Pass, vec![format!("ordinary case/control observations bound to {}", report.header.baseline_server_digest)]);
+        return (Status::Pass, vec![format!("ordinary case/control observations bound to {}", report.header.subject.baseline_digest())]);
     }
     let Some(expected_detector) = expected_detector else {
         return (Status::Fail, vec!["fault evidence has no declared detector".into()]);
@@ -855,7 +929,7 @@ fn evaluate_pair(
     }
     (
         Status::Pass,
-        vec![format!("fault case/control contrast bound to {}", report.header.baseline_server_digest)],
+        vec![format!("fault case/control contrast bound to {}", report.header.subject.baseline_digest())],
     )
 }
 
@@ -1003,7 +1077,9 @@ fn load_bound_observation_report(root: &Path, binding: &EvidenceBinding) -> Resu
 
 fn load_bound_pair_report(root: &Path, binding: &EvidenceBinding) -> Result<PairReport, String> {
     let bytes = read_bound_bytes(root, binding)?;
-    parse_pair_report(&bytes).map_err(|problem| format!("{}: {problem}", binding.path))
+    let report = parse_pair_report(&bytes).map_err(|problem| format!("{}: {problem}", binding.path))?;
+    boundary::validate_sources(root, &report)?;
+    Ok(report)
 }
 
 fn read_bound_bytes(root: &Path, binding: &EvidenceBinding) -> Result<Vec<u8>, String> {
@@ -1141,7 +1217,9 @@ fn parse_pair_report(bytes: &[u8]) -> Result<PairReport, String> {
     {
         return Err("pair report must contain an unsafe case and a valid control".into());
     }
-    Ok(PairReport { header, cases })
+    let report = PairReport { header, cases };
+    boundary::validate_captured_pair(&report)?;
+    Ok(report)
 }
 
 fn parse_header(mut fields: BTreeMap<String, StrictValue>) -> Result<ReportHeader, String> {
@@ -1193,14 +1271,19 @@ fn parse_case(mut fields: BTreeMap<String, StrictValue>) -> Result<(String, Repo
 }
 
 fn parse_pair_header(mut fields: BTreeMap<String, StrictValue>) -> Result<PairReportHeader, String> {
+    if !matches!(fields.get("schema"), Some(StrictValue::String(schema)) if schema == PAIR_REPORT_SCHEMA) {
+        return Err(format!("pair report schema must be {PAIR_REPORT_SCHEMA}; older reports are historical unqualified evidence"));
+    }
     let common: BTreeSet<&str> = [
         "schema",
         "release_id",
         "release_manifest_digest",
         "contrast_field",
-        "baseline_server_digest",
-        "mutated_server_digest",
-        "driver_digest",
+        "subject",
+        "producer",
+        "qualification",
+        "release_usage",
+        "sources",
         "evidence_type",
     ]
     .into();
@@ -1217,9 +1300,11 @@ fn parse_pair_header(mut fields: BTreeMap<String, StrictValue>) -> Result<PairRe
         release_id: take_string(&mut fields, "release_id")?,
         release_manifest_digest: take_string(&mut fields, "release_manifest_digest")?,
         contrast_field: take_string(&mut fields, "contrast_field")?,
-        baseline_server_digest: take_string(&mut fields, "baseline_server_digest")?,
-        mutated_server_digest: take_string(&mut fields, "mutated_server_digest")?,
-        driver_digest: take_string(&mut fields, "driver_digest")?,
+        subject: take_typed(&mut fields, "subject")?,
+        producer: take_typed(&mut fields, "producer")?,
+        qualification: take_typed(&mut fields, "qualification")?,
+        release_usage: take_typed(&mut fields, "release_usage")?,
+        sources: take_typed(&mut fields, "sources")?,
         evidence: match evidence_type.as_str() {
             "source-mutation" => {
                 expect_report_fields(&fields, &["mutation_id", "detector", "patch_digest", "mutation_build"])?;
@@ -1234,18 +1319,10 @@ fn parse_pair_header(mut fields: BTreeMap<String, StrictValue>) -> Result<PairRe
                 }
             }
             "native-fault" => {
-                expect_report_fields(&fields, &["fault_id", "detector"])?;
-                PairEvidenceKind::NativeFault {
-                    id: take_string(&mut fields, "fault_id")?,
-                    detector: take_string(&mut fields, "detector")?,
-                }
+                return Err("native-fault execution capability is not registered".into());
             }
             "artifact-fault" => {
-                expect_report_fields(&fields, &["fault_id", "detector"])?;
-                PairEvidenceKind::ArtifactFault {
-                    id: take_string(&mut fields, "fault_id")?,
-                    detector: take_string(&mut fields, "detector")?,
-                }
+                return Err("artifact-fault execution capability is not registered".into());
             }
             "boundary" => {
                 expect_report_fields(&fields, &[])?;
@@ -1257,9 +1334,7 @@ fn parse_pair_header(mut fields: BTreeMap<String, StrictValue>) -> Result<PairRe
     if !valid_digest(&header.release_id)
         || !valid_digest(&header.release_manifest_digest)
         || contrast_path_tokens(&header.contrast_field).is_none()
-        || !valid_digest(&header.baseline_server_digest)
-        || !valid_digest(&header.mutated_server_digest)
-        || !valid_digest(&header.driver_digest)
+        || !header.subject.valid()
     {
         return Err("pair header has an invalid subject".into());
     }
@@ -1268,7 +1343,7 @@ fn parse_pair_header(mut fields: BTreeMap<String, StrictValue>) -> Result<PairRe
             if !valid_identifier(id)
                 || detector.trim().is_empty()
                 || !valid_digest(patch_digest)
-                || header.baseline_server_digest == header.mutated_server_digest
+                || header.subject.baseline_digest() == header.subject.variant_digest()
             {
                 return Err("source-mutation pair header has an invalid or unchanged subject".into());
             }
@@ -1281,7 +1356,33 @@ fn parse_pair_header(mut fields: BTreeMap<String, StrictValue>) -> Result<PairRe
         }
         PairEvidenceKind::Boundary => {}
     }
+    match (&header.producer, &header.subject, &header.sources, &header.evidence) {
+        (PairProducer::CapturedA42Server, PairExecutionSubject::ActualServer { .. },
+            PairSources::ManualServerBoundary { producer_source_digest }, PairEvidenceKind::Boundary)
+            if valid_digest(producer_source_digest) && header.release_usage == PairReleaseUsage::ExecutedServerArtifact => {},
+        (PairProducer::CapturedWireBoundary, PairExecutionSubject::AdapterLinked { .. },
+            PairSources::WireTrace { pair_definition_path, pair_definition_digest, trace_source_path, trace_source_digest,
+                execution_source_digest, authored_content_root, authored_content_digest },
+            PairEvidenceKind::Boundary) if safe_corpus_path(pair_definition_path, "paired")
+                && safe_corpus_path(trace_source_path, "") && valid_digest(pair_definition_digest)
+                && valid_digest(trace_source_digest) && valid_digest(execution_source_digest)
+                && Path::new(authored_content_root).is_absolute() && valid_digest(authored_content_digest)
+                && header.release_usage == PairReleaseUsage::InspectedCompatibilityOnly
+                && header.subject.baseline_digest() == header.subject.driver_digest() => {},
+        (PairProducer::SuppliedObservations, PairExecutionSubject::UnexecutedFiles { .. }, PairSources::SuppliedObservations, _)
+            if header.release_usage == PairReleaseUsage::SuppliedIdentityPin => {},
+        _ => return Err("pair producer, execution role, sources and evidence capability disagree".into()),
+    }
     Ok(header)
+}
+
+fn take_typed<T: serde::de::DeserializeOwned>(fields: &mut BTreeMap<String, StrictValue>, key: &str) -> Result<T, String> {
+    serde_json::from_value(runner::json_value(&take_value(fields, key)?)).map_err(|error| format!("pair {key}: {error}"))
+}
+
+fn safe_corpus_path(path: &str, area: &str) -> bool {
+    let prefix = if area.is_empty() { "verification/corpus/".to_owned() } else { format!("verification/corpus/{area}/") };
+    path.starts_with(&prefix) && Path::new(path).components().all(|part| matches!(part, Component::Normal(_)))
 }
 
 fn expect_report_fields(fields: &BTreeMap<String, StrictValue>, expected: &[&str]) -> Result<(), String> {
@@ -1352,13 +1453,14 @@ fn report_subject_matches(
     report: &PairReportHeader,
     closing_release: &PinnedRelease,
 ) -> bool {
-    subject.release_id == closing_release.release_id.hex()
+    matches!(report.subject, PairExecutionSubject::ActualServer { .. })
+        && subject.release_id == closing_release.release_id.hex()
         && subject.release_manifest_digest == closing_release.manifest_digest.hex()
         && subject.release_id == report.release_id
         && subject.release_manifest_digest == report.release_manifest_digest
-        && subject.baseline_server_digest == report.baseline_server_digest
-        && subject.mutated_server_digest == report.mutated_server_digest
-        && subject.driver_digest == report.driver_digest
+        && subject.baseline_server_digest == report.subject.baseline_digest()
+        && subject.mutated_server_digest == report.subject.variant_digest()
+        && subject.driver_digest == report.subject.driver_digest()
 }
 
 fn valid_digest(value: &str) -> bool {
@@ -1529,9 +1631,13 @@ A50 INF-02,INF-13
                 release_id: "a".repeat(64),
                 release_manifest_digest: "b".repeat(64),
                 contrast_field: "target".into(),
-                baseline_server_digest: "0".repeat(64),
-                mutated_server_digest: "1".repeat(64),
-                driver_digest: "2".repeat(64),
+                subject: PairExecutionSubject::ActualServer {
+                    baseline_executable_digest: "0".repeat(64), variant_executable_digest: "1".repeat(64), driver_digest: "2".repeat(64),
+                },
+                producer: PairProducer::SuppliedObservations,
+                qualification: PairQualification::DevelopmentalUnqualified,
+                release_usage: PairReleaseUsage::SuppliedIdentityPin,
+                sources: PairSources::SuppliedObservations,
                 evidence: PairEvidenceKind::Mutation {
                     id: "floor-to-truncation".into(),
                     detector: "divergence:post".into(),
@@ -1631,7 +1737,9 @@ A50 INF-02,INF-13
 
         let mut ordinary = pair_report();
         ordinary.header.evidence = PairEvidenceKind::Boundary;
-        ordinary.header.mutated_server_digest = ordinary.header.baseline_server_digest.clone();
+        ordinary.header.subject = PairExecutionSubject::ActualServer {
+            baseline_executable_digest: "0".repeat(64), variant_executable_digest: "0".repeat(64), driver_digest: "2".repeat(64),
+        };
         for case in ordinary.cases.values_mut() {
             case.mutated_observed = case.baseline_observed.clone();
             case.fired_detector = None;
@@ -1643,7 +1751,7 @@ A50 INF-02,INF-13
             id: "crash-before-commit".into(),
             detector: "recovery-state".into(),
         };
-        native_fault.header.mutated_server_digest = native_fault.header.baseline_server_digest.clone();
+        native_fault.header.subject = ordinary.header.subject.clone();
         assert_eq!(evaluate_pair(&native_fault, "unsafe-case", "valid-control", Some("divergence:post")).0, Status::Pass);
 
         let mut artifact_fault = native_fault;
@@ -1682,11 +1790,34 @@ A50 INF-02,INF-13
         let native_header = r#"{"schema":"a2-matrix-pair/3","evidence_type":"native-fault","release_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","release_manifest_digest":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","contrast_field":"target","baseline_server_digest":"0000000000000000000000000000000000000000000000000000000000000000","mutated_server_digest":"0000000000000000000000000000000000000000000000000000000000000000","driver_digest":"2222222222222222222222222222222222222222222222222222222222222222","fault_id":"crash-before-commit","detector":"recovery-state"}"#;
         let artifact_header = native_header.replace("native-fault", "artifact-fault").replace("crash-before-commit", "missing-world-payload");
         let cases = r#"{"case":"unsafe-case","role":"unsafe-case","input":{"action":"strike","target":"invalid"},"baseline_expected":"expected-unsafe","baseline_observed":"expected-unsafe","mutated_observed":"injected-unsafe","fired_detector":"divergence:post"},{"case":"valid-control","role":"valid-control","input":{"action":"strike","target":"valid"},"baseline_expected":"expected-control","baseline_observed":"expected-control","mutated_observed":"expected-control","fired_detector":null}"#;
+        let current_header = |legacy: &str| {
+            let mut value: serde_json::Value = serde_json::from_str(legacy).unwrap();
+            let subject = serde_json::json!({"kind":"unexecuted-files",
+                "baseline_executable_digest":value["baseline_server_digest"],
+                "variant_executable_digest":value["mutated_server_digest"],"driver_digest":value["driver_digest"]});
+            let fields = value.as_object_mut().unwrap();
+            for key in ["baseline_server_digest", "mutated_server_digest", "driver_digest"] { fields.remove(key); }
+            fields.insert("schema".into(), serde_json::json!(PAIR_REPORT_SCHEMA));
+            fields.insert("subject".into(), subject);
+            fields.insert("producer".into(), serde_json::json!("supplied-observations"));
+            fields.insert("qualification".into(), serde_json::json!("developmental-unqualified"));
+            fields.insert("release_usage".into(), serde_json::json!("supplied-identity-pin"));
+            fields.insert("sources".into(), serde_json::json!({"kind":"supplied-observations"}));
+            value.to_string()
+        };
+        assert!(parse_pair_report(format!("[{mutation_header},{cases}]").as_bytes()).is_err());
+        let mutation_header = current_header(mutation_header);
+        let ordinary_header = current_header(ordinary_header);
+        let native_header = current_header(native_header);
+        let artifact_header = current_header(&artifact_header);
         let mutation_report = format!("[{mutation_header},{cases}]");
         assert!(parse_pair_report(mutation_report.as_bytes()).is_ok());
-        for header in [ordinary_header, native_header, artifact_header.as_str()] {
+        for header in [ordinary_header.as_str()] {
             let report = format!("[{header},{cases}]");
             assert!(parse_pair_report(report.as_bytes()).is_ok(), "{header}");
+        }
+        for header in [&native_header, &artifact_header] {
+            assert!(parse_pair_report(format!("[{header},{cases}]").as_bytes()).is_err());
         }
         let compile_error = mutation_report.replace("\"success\"", "\"compile-error\"");
         assert!(parse_pair_report(compile_error.as_bytes()).is_err());
@@ -1704,9 +1835,9 @@ A50 INF-02,INF-13
         let subject = ReportSubject {
             release_id: report.header.release_id.clone(),
             release_manifest_digest: report.header.release_manifest_digest.clone(),
-            baseline_server_digest: report.header.baseline_server_digest.clone(),
-            mutated_server_digest: report.header.mutated_server_digest.clone(),
-            driver_digest: report.header.driver_digest.clone(),
+            baseline_server_digest: report.header.subject.baseline_digest().to_owned(),
+            mutated_server_digest: report.header.subject.variant_digest().to_owned(),
+            driver_digest: report.header.subject.driver_digest().to_owned(),
         };
         let pinned_release = PinnedRelease {
             release_id: a2_release::Digest::parse(&subject.release_id).unwrap(),
@@ -1726,9 +1857,9 @@ A50 INF-02,INF-13
         let subject = ReportSubject {
             release_id: report.header.release_id.clone(),
             release_manifest_digest: report.header.release_manifest_digest.clone(),
-            baseline_server_digest: report.header.baseline_server_digest.clone(),
-            mutated_server_digest: report.header.mutated_server_digest.clone(),
-            driver_digest: report.header.driver_digest.clone(),
+            baseline_server_digest: report.header.subject.baseline_digest().to_owned(),
+            mutated_server_digest: report.header.subject.variant_digest().to_owned(),
+            driver_digest: report.header.subject.driver_digest().to_owned(),
         };
         let nominated = PinnedRelease {
             release_id: a2_release::Digest::parse(&"c".repeat(64)).unwrap(),
