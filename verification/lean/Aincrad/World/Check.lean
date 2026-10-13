@@ -66,18 +66,19 @@ theorem equipOk_iff (w : World) : EquipOk w ↔ EquipOkB w := by
 
 def EpisodesOkB (w : World) : Prop :=
   (∀ p, p < w.nPlayers → ∀ e ∈ w.episode p, w.alive p = true ∧ e.1 < w.nextEpisode)
-  ∧ ∀ p, p < w.nPlayers → ∀ q, q < w.nPlayers →
-      ∀ e ∈ w.episode p, ∀ f ∈ w.episode q, e.1 = f.1 → w.place p = w.place q
+  ∧ (∀ p, p < w.nPlayers → ∀ q, q < w.nPlayers →
+      ∀ e ∈ w.episode p, ∀ f ∈ w.episode q, e.1 = f.1 → w.place p = w.place q)
+  ∧ LocationsOk w
 
 instance (w : World) : Decidable (EpisodesOkB w) := by
-  unfold EpisodesOkB; infer_instance
+  unfold EpisodesOkB LocationsOk; infer_instance
 
 theorem episodesOk_iff (w : World) : EpisodesOk w ↔ EpisodesOkB w := by
   constructor
-  · intro ⟨a, b⟩
-    exact ⟨fun p hp e he => a p hp e he, fun p hp q hq e he f hf => b p q hp hq e f he hf⟩
-  · intro ⟨a, b⟩
-    exact ⟨fun p hp e he => a p hp e he, fun p q hp hq e f he hf => b p hp q hq e he f hf⟩
+  · intro ⟨a, b, l⟩
+    exact ⟨fun p hp e he => a p hp e he, fun p hp q hq e he f hf => b p q hp hq e f he hf, l⟩
+  · intro ⟨a, b, l⟩
+    exact ⟨fun p hp e he => a p hp e he, fun p q hp hq e f he hf => b p hp q hq e he f hf, l⟩
 
 def GroupsOkB (w : World) : Prop :=
   (∀ g, g < w.nGroups →
@@ -248,7 +249,10 @@ def World.violation (w : World) : Option String :=
   else if ¬ GroupsOkB w then some "group-roster"
   else if ¬ CommitTerminalB w then some "terminal-commitment"
   else if ¬ CommitmentsOkB w then some "membership-commitment"
-  else if ¬ EpisodesOkB w then some "episode"
+  else if ¬ EpisodesOkB w then
+    if ¬ (∀ p, p < w.nPlayers → w.place p < w.nLocations) then some "player-body"
+    else if ¬ (∀ g, g < w.nGroups → w.address g < w.nLocations) then some "group-bounds"
+    else some "episode"
   else none
 
 theorem violation_none_iff (w : World) : w.violation = none ↔ Valid w := by
@@ -274,7 +278,8 @@ theorem violation_none_iff (w : World) : w.violation = none ↔ Valid w := by
                   · rw [if_neg ((fun hn => hn h7))] at h
                     by_cases h8 : EpisodesOkB w
                     · exact ⟨h2, h3, h4, h5, h6, h7, h8⟩
-                    · rw [if_pos h8] at h; cases h
+                    · rw [if_pos h8] at h
+                      split at h <;> (try split at h) <;> cases h
                   · rw [if_pos h7] at h; cases h
                 · rw [if_pos ht] at h; cases h
               · rw [if_pos h6] at h; cases h

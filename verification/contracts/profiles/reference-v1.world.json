@@ -700,6 +700,13 @@
  "facts": [
   {
    "confirmed": true,
+   "decided_at": ["crates/sim/src/social.rs:784-788", "crates/sim/src/social.rs:817", "crates/sim/src/social.rs:681"],
+   "id": "RV1-FACT-13",
+   "note": "Observed raw-helper boundary: the documented proposal graph and terminal-outcome absorption require caller/reachability proofs that the world model does not have. WLD-08 remains failing; no engine policy change is made.",
+   "statement": "terminal_obligation accepts a Pending duty without an Open phase guard and closes whenever all duties are terminal; reply refusal directly replaces every obligation status with Void. These raw writes permit proposed-to-closed and terminal-to-void states if such a proposal is supplied."
+  },
+  {
+   "confirmed": true,
    "decided_at": [
     "crates/base/src/time.rs:13-66"
    ],

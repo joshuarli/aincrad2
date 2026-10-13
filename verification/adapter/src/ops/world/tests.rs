@@ -78,6 +78,13 @@ fn base_projection() -> Json {
     project(&small_world())
 }
 
+#[test]
+fn a_player_at_a_nonexistent_location_is_invalid() {
+    let mut world = small_world();
+    world.players[0].body.location = LocationId(u16::try_from(world.locations.len()).unwrap());
+    assert_eq!(DRIVER.validity(&world), Err("player-body".to_string()));
+}
+
 fn with(projection: &Json, edit: impl Fn(&mut Vec<(String, Json)>)) -> Json {
     let Json::Obj(mut ms) = projection.clone() else { unreachable!() };
     edit(&mut ms);

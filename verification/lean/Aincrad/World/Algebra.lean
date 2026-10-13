@@ -210,8 +210,8 @@ theorem markDead_valid (w : World) (p : Nat) (hv : Valid w) (hmem : w.member p =
       have h4 := this.2.2; rw [hmem] at h4; cases h4
     refine ⟨this.1, ?_, this.2.2⟩
     simp only [World.markDead, upd_other _ _ _ _ hqp]; exact this.2.1
-  · obtain ⟨e1, e2⟩ := v6
-    refine ⟨?_, ?_⟩
+  · obtain ⟨e1, e2, el⟩ := v6
+    refine ⟨?_, ?_, el⟩
     · intro q hq e he
       by_cases hqp : q = p
       · subst hqp; simp [World.markDead, upd_same] at he
