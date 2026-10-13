@@ -101,6 +101,9 @@ impl MutationStage {
         let report: serde_json::Value = dossier::load(report)?;
         let (_, complete) = mutation_certificate_status(&report, command, expected)?;
         if !complete { return Err("mutation artifact export has incomplete certificate membership".into()); }
+        let retained: Vec<evidence::DetectionRecord> = report["records"].as_array().ok_or("mutation records missing")?.iter()
+            .map(|value| serde_json::from_value(value.clone()).map_err(|e| e.to_string())).collect::<Result<_, _>>()?;
+        for record in &retained { self.check_mutation_definition(record)?; }
         if report["records"].as_array().is_some_and(|records| records.iter().any(|record| record["class"] == "semantic")) {
             return Err("fresh mutant artifact export is unqualified; staged semantic build tree preserved".into());
         }
@@ -136,13 +139,29 @@ impl MutationStage {
         let logs = evidence_root.join("scratch");
         if logs.exists() { dossier::copy_input(&logs, &destination.join("scratch"))?; }
         self.restored()?;
+        for record in &retained { self.check_mutation_definition(record)?; }
         std::fs::remove_dir_all(&self.path).map_err(|e| format!("remove only owned staged mutation tree {}: {e}", self.path.display()))
+    }
+
+    /// Source identities exclude the mutation definitions themselves. Their exact
+    /// bytes remain separately pinned so successful source restoration cannot hide
+    /// a changed patch or expectation before the writable build tree is discarded.
+    fn check_mutation_definition(&self, record: &evidence::DetectionRecord) -> Result<(), String> {
+        dossier::safe_name(&record.id)?;
+        let definition = self.path.join("verification/corpus/mutations").join(&record.id);
+        for (name, expected) in [("mutation.patch", &record.patch_blake3), ("expect", &record.expect_blake3)] {
+            let path = definition.join(name); self.ordinary_export_path(&path)?;
+            let observed = evidence::digest_file(&path)?;
+            if &observed != expected { return Err(format!("staged mutation {} {name} differs: expected {expected}, observed {observed}", record.id)); }
+        }
+        Ok(())
     }
 
     fn ordinary_export_path(&self, path: &Path) -> Result<(), String> {
         let relative = path.strip_prefix(&self.path).map_err(|e| e.to_string())?;
         let mut ancestor = self.path.clone();
         let components: Vec<_> = relative.components().collect();
+        if components.is_empty() { return Err("mutation export requires an ordinary file, not the owned stage root".into()); }
         for (index, component) in components.iter().enumerate() {
             if !matches!(component, std::path::Component::Normal(_)) { return Err("mutation export path must stay within the owned stage".into()); }
             ancestor.push(component);
@@ -554,6 +573,35 @@ mod tests {
         stage.export_and_remove(&report, command, &expected, &scratch.0.join("inputs/adapter")).unwrap();
         assert!(!stage.path.exists()); assert!(output.join("mutation-evidence/mutations/harness-mutation.json").is_file());
         assert!(output.join("mutation-evidence/scratch/control.log").is_file());
+        assert_eq!(dossier::input_digest(&request.inputs["mutation-root"], &scratch.0.join("inputs/mutation-root")).unwrap(), request.inputs["mutation-root"].blake3);
+    }
+    #[test]
+    fn dossier_mutation_export_paths_require_an_in_stage_ordinary_file() {
+        use std::os::unix::fs::symlink;
+        let (scratch, request) = dossier::tests::mutation_fixture(); let output = scratch.0.join("run"); std::fs::create_dir(&output).unwrap();
+        let stage = MutationStage::prepare(&request, &scratch.0, &output).unwrap(); let evidence = stage.path.join(".work/evidence"); std::fs::create_dir_all(&evidence).unwrap();
+        let file = evidence.join("record.json"); std::fs::write(&file, "retained artifact bytes").unwrap(); stage.ordinary_export_path(&file).unwrap();
+        assert!(stage.ordinary_export_path(&stage.path).is_err(), "an empty artifact path cannot name the whole stage");
+        assert!(stage.ordinary_export_path(&evidence).is_err());
+        assert!(stage.ordinary_export_path(&scratch.0.join("inputs/adapter")).is_err());
+        assert!(stage.ordinary_export_path(&stage.path.join("../outside")).is_err());
+        let parent_alias = stage.path.join(".work/alias"); symlink(&evidence, &parent_alias).unwrap();
+        assert!(stage.ordinary_export_path(&parent_alias.join("record.json")).is_err());
+        let leaf_alias = evidence.join("alias.json"); symlink("record.json", &leaf_alias).unwrap(); assert!(stage.ordinary_export_path(&leaf_alias).is_err());
+    }
+    #[test]
+    fn dossier_mutation_stage_preserves_changed_patch_or_expectation_bytes() {
+        let (scratch, request) = dossier::tests::mutation_fixture(); let command = request.commands.last().unwrap();
+        let expected = dossier::mutation_expected_records(&request, &scratch.0, command).unwrap();
+        for name in ["mutation.patch", "expect"] {
+            let output = scratch.0.join(name); std::fs::create_dir(&output).unwrap(); let stage = MutationStage::prepare(&request, &scratch.0, &output).unwrap();
+            let record = &expected["harness-mutation"]; let evidence = stage.path.join(".work/evidence/mutations"); std::fs::create_dir_all(&evidence).unwrap();
+            dossier::write(&evidence.join("harness-mutation.json"), record).unwrap();
+            let report = output.join("certificate.json"); dossier::write(&report, &serde_json::json!({"schema":"a2-mutation-certificates/1","records":[record]})).unwrap();
+            std::fs::write(stage.path.join("verification/corpus/mutations/harness-mutation").join(name), "changed after detection").unwrap();
+            let error = stage.export_and_remove(&report, command, &expected, &scratch.0.join("inputs/adapter")).unwrap_err();
+            assert!(error.contains(name), "{error}"); assert!(stage.path.is_dir());
+        }
         assert_eq!(dossier::input_digest(&request.inputs["mutation-root"], &scratch.0.join("inputs/mutation-root")).unwrap(), request.inputs["mutation-root"].blake3);
     }
     #[test]
