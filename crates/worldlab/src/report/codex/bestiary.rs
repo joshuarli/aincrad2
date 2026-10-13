@@ -20,7 +20,7 @@ use super::super::{proper_name,readable};
 /// Pixels a tick takes on a move's bar, where the longest move on the sheet fits the drawing.
 const TICK_PX:i64=8;
 /// The kinds of combatant a body plan's sheet names as built on it, where the world has more.
-const KINDS_SHOWN:usize=3;
+const KINDS_SHOWN:usize=1;
 /// The width the drawing of a move's bar may use, its label beside it not counted.
 const BAR_PX:i64=530;
 
@@ -80,12 +80,12 @@ impl Ctx<'_> {
                     let figure=percent(share(1));
                     zones.push(Zone {
                         label:Self::part_plural(&proper_name(&name)),permille:share(2),
-                        tip:format!("{} and {} · integrity {} each · {figure} of blows each\n{vital} of damage also comes off vitality each",proper_name(&part.name),proper_name(&plan.parts[other].name),part.integrity),
+                        tip:format!("{} and {} · integrity {} each · {figure} of blows each\nvital share {vital} each",proper_name(&part.name),proper_name(&plan.parts[other].name),part.integrity),
                     });
                 },
                 None=>zones.push(Zone {
                     label:proper_name(&part.name),permille:share(1),
-                    tip:format!("{} · integrity {} · {} of blows\n{vital} of damage also comes off vitality{}",proper_name(&part.name),part.integrity,percent(share(1)),if part.severable {"\nseverable"} else {""}),
+                    tip:format!("{} · integrity {} · {} of blows\nvital share {vital}{}",proper_name(&part.name),part.integrity,percent(share(1)),if part.severable {"\nseverable"} else {""}),
                 }),
             }
         }
@@ -106,6 +106,8 @@ impl Ctx<'_> {
         };
         if head.is_empty() {plural} else {format!("{head} {plural}")}
     }
+    /// Plain words as markup in which a status, wound, gauge or stat named is a link, as an explanation's are.
+    fn said(&self,text:&str)->Value {html(self.prose(&Prose::new(text)))}
     /// A figure of permille as the number a width is given in: "14.1".
     fn share_number(permille:i64)->String {percent(permille).trim_end_matches('%').to_owned()}
 
@@ -117,10 +119,10 @@ impl Ctx<'_> {
         let (pack,saved)=(self.pack(),self.saved);
         let def=&pack.abilities[id.index()];
         let stamina=def.costs.first().filter(|(gauge,_)|readable(&pack.gauges[gauge.index()].name)=="stamina").is_some();
-        let cost=Prose::join(def.costs.iter().map(|(gauge,amount)|Prose::new(format!("{amount} {}",self.term_label(Term::Rule(Rule::Gauge(*gauge)))))),", ").text;
+        let cost=Prose::join(def.costs.iter().map(|(gauge,amount)|Prose::new(format!("{amount} ")).then(self.the(Rule::Gauge(*gauge)))),", ");
         let heavy=saved.text.ranks.heavy.is_some_and(|tag|def.tags.contains(&tag));
         let named=self.term_label(Term::Rule(Rule::Ability(id)));
-        let effect=if def.effects.is_empty() {String::new()} else {self.effects(&def.effects).text};
+        let effect=self.effects(&def.effects);
         let total=i64::from(def.startup)+i64::from(def.active)+i64::from(def.recovery);
         let mut tells:Vec<_>=def.telegraph.iter().collect();
         tells.sort_by_key(|tell|(tell.at,tell.cue));
@@ -137,9 +139,9 @@ impl Ctx<'_> {
         let mut label=format!("{} + {}",def.startup,def.recovery);
         if def.active>0 {label=format!("{} + {} + {}",def.startup,def.active,def.recovery);}
         context! {
-            name=>html(self.mention_as(Rule::Ability(id),&proper_name(&named))),tag=>if heavy {"heavy blow"} else {""},cost,stamina,
+            name=>html(self.mention_as(Rule::Ability(id),&proper_name(&named))),tag=>if heavy {"heavy blow"} else {""},cost=>html(self.prose(&cost)),stamina,
             cooldown=>if def.cooldown>0 {def.cooldown.to_string()} else {String::new()},
-            effect,height=>bar_y+16,bar_y,tells,
+            effect=>html(self.prose(&effect)),height=>bar_y+16,bar_y,tells,
             startup_w=>i64::from(def.startup)*scale,active_w=>i64::from(def.active)*scale,recovery_w=>i64::from(def.recovery)*scale,
             active_x=>i64::from(def.startup)*scale,recovery_x=>(i64::from(def.startup)+i64::from(def.active))*scale,
             label_x=>total*scale+8,label=>format!("{label} ticks"),
@@ -158,7 +160,7 @@ impl Ctx<'_> {
 
         let mut facts:Vec<Value>=Vec::new();
         if let Some(monster)=monster {facts.push(context! {label=>"Level",value=>saved.content.monsters[monster.index()].level.to_string()});}
-        if def.bulk!=1000 {facts.push(context! {label=>"Part integrity",value=>self.say_plain("codex-rule-of-the-body-plan-s",&[("{bulk}",percent(i64::from(def.bulk)))])});}
+        if def.bulk!=1000 {facts.push(context! {label=>"Part integrity",value=>self.said(&self.say_plain("codex-rule-of-the-body-plan-s",&[("{bulk}",percent(i64::from(def.bulk)))]))});}
         if plan.engage>1 {facts.push(context! {label=>"Engages",value=>format!("{} at once",self.count(plan.engage,"enemy"))});}
         let attributes:Vec<Value>=def.attributes.iter().enumerate()
             .map(|(index,value)|context! {label=>html(self.mention(Rule::Attribute(a2_battle::AttributeId(u8::try_from(index).expect("an attribute fits"))))),value=>value.to_string()}).collect();
@@ -188,7 +190,7 @@ impl Ctx<'_> {
             armor=true;
             let covers=armor_def.covers.iter().map(|(tag,share)|format!("{} parts {}",self.tag(*tag),percent(i64::from(*share)))).collect::<Vec<_>>().join(", ");
             let stops=armor_def.protection.iter().map(|(channel,amount)|format!("{amount} {}",self.term_label(Term::Rule(Rule::Channel(*channel))))).collect::<Vec<_>>().join(" · ");
-            gear.push(context! {name=>named(piece),detail=>if covers.is_empty() {String::new()} else {format!("covers {covers}")},value=>if stops.is_empty() {String::new()} else {format!("stops {stops}")}});
+            gear.push(context! {name=>named(piece),detail=>self.said(&if covers.is_empty() {String::new()} else {format!("covers {covers}")}),value=>self.said(&if stops.is_empty() {String::new()} else {format!("stops {stops}")})});
         }
         // Weapons that reach alike and pierce alike are one row, each by its own word; one apart stands by itself.
         let species_prefix=format!("{} ",self.term_label(term).to_lowercase());
@@ -207,13 +209,13 @@ impl Ctx<'_> {
                 held.iter().map(|(full,_)|{let lower=full.to_lowercase();match lower.strip_prefix(&species_prefix) {Some(short)=>proper_name(short),None=>full.clone()}}).collect::<Vec<_>>().join(" and ")
             };
             weapons.push(if held.len()==1 {held[0].0.clone()} else {String::new()});
-            gear.push(context! {name,detail,value=>held.iter().map(|(_,strikes)|strikes.as_str()).collect::<Vec<_>>().join(" · ")});
+            gear.push(context! {name,detail=>self.said(&detail),value=>self.said(&held.iter().map(|(_,strikes)|strikes.as_str()).collect::<Vec<_>>().join(" · "))});
         }
         let doctrine=&pack.doctrines[def.doctrine.index()];
         gear.push(context! {
             name=>html(self.mention_as(Term::Doctrine(def.doctrine),&proper_name(&self.term_label(Term::Doctrine(def.doctrine))))),
-            detail=>self.doctrine_habits(def.doctrine,true).join(", "),
-            value=>doctrine.utility.iter().map(|(intent,weight)|format!("{} {}",super::spaced(intent),Self::share_number(i64::from(*weight)))).collect::<Vec<_>>().join(" · "),
+            detail=>self.said(&self.doctrine_habits(def.doctrine,true).join(", ")),
+            value=>self.said(&doctrine.utility.iter().map(|(intent,weight)|format!("{} {}",super::spaced(intent),Self::share_number(i64::from(*weight)))).collect::<Vec<_>>().join(" · ")),
         });
         // The heading says what the rows are: the one weapon by its own word where it has one.
         let weapon_words=match weapons.as_slice() {
@@ -259,8 +261,8 @@ impl Ctx<'_> {
             1=>format!("Takes its one rule when it holds, and its heaviest intent when it does not; it {habits}."),
             count=>format!("Takes the first of its {count} rules that holds, and its heaviest intent when none does; it {habits}."),
         };
-        let mut facts:Vec<Value>=vec![context! {label=>"Retreats",value=>below(def.retreat_below),share=>""},context! {label=>"Drinks",value=>below(def.potion_below),share=>""}];
-        if def.boldness>0 {facts.push(context! {label=>"Ignores danger to itself",value=>percent(i64::from(def.boldness)),share=>Self::share_number(i64::from(def.boldness))});}
+        let mut facts:Vec<Value>=vec![context! {label=>"Retreats",value=>self.said(&below(def.retreat_below)),share=>""},context! {label=>"Drinks",value=>self.said(&below(def.potion_below)),share=>""}];
+        if def.boldness>0 {facts.push(context! {label=>"Ignores danger to itself",value=>self.said(&percent(i64::from(def.boldness))),share=>Self::share_number(i64::from(def.boldness))});}
         if def.mercy {facts.push(context! {label=>"Mercy",value=>"accepts a surrender",share=>""});}
         if def.focus {facts.push(context! {label=>"Targeting",value=>"joins its allies' target",share=>""});}
         let rules:Vec<Value>=def.rules.iter().map(|rule|{
@@ -283,7 +285,7 @@ impl Ctx<'_> {
             Some(target)=>context! {link=>html(self.mention(target)),plain=>""},
             None=>context! {link=>"",plain=>proper_name(&self.term_label(Term::Rule(Rule::Species(*species))))},
         }).collect();
-        let body=self.assets.render("bestiary.html",context! {sheet=>"doctrine",lede,facts,rules,weights,fought_by});
+        let body=self.assets.render("bestiary.html",context! {sheet=>"doctrine",lede=>self.said(&lede),facts,rules,weights=>self.said(&weights),fought_by});
         Entry {kind:"creature",eyebrow:"Doctrine".into(),title:proper_name(&self.term_label(Term::Doctrine(id))),tip:String::new(),body,attrs:String::new()}
     }
 
@@ -316,10 +318,10 @@ impl Ctx<'_> {
         walk(plan,None,0,&mut order);
         let parts:Vec<Value>=order.into_iter().map(|(at,depth)|{
             let part=&plan.parts[at];
-            let mut detail:Vec<String>=part.capacities.iter().map(|(capacity,amount)|format!("{} {}",self.term_label(Term::Rule(Rule::Capacity(*capacity))),percent(i64::from(*amount)))).collect();
-            if part.severable {detail.push("severable".into());}
+            let mut detail:Vec<Prose>=part.capacities.iter().map(|(capacity,amount)|self.the(Rule::Capacity(*capacity)).say(format!(" {}",percent(i64::from(*amount))))).collect();
+            if part.severable {detail.push(Prose::new("severable"));}
             context! {
-                name=>proper_name(&part.name),depth=>vec![0;depth],detail=>detail.join(", "),
+                name=>proper_name(&part.name),depth=>vec![0;depth],detail=>html(self.prose(&Prose::join(detail,", "))),
                 blows=>percent(permille(part)),integrity=>part.integrity,vitality=>percent(i64::from(part.vital_share)),
             }
         }).collect();
@@ -331,7 +333,7 @@ impl Ctx<'_> {
         let kinds:Vec<Value>=met.iter().take(KINDS_SHOWN)
             .map(|species|context! {key=>self.key(Ref::Term(Term::Rule(Rule::Species(*species)))),said=>format!("{}, the {body_word} in the world",proper_name(&self.term_label(Term::Rule(Rule::Species(*species)))))}).collect();
         let more_kinds=met.len().saturating_sub(KINDS_SHOWN);
-        let body=self.assets.render("bestiary.html",context! {sheet=>"body",lede,zones,parts,kinds,more_kinds});
+        let body=self.assets.render("bestiary.html",context! {sheet=>"body",lede=>self.said(&lede),vitality=>html(self.mention_as(Rule::Gauge(pack.core.vitality),"Vitality")),zones,parts,kinds,more_kinds});
         Entry {kind:"part",eyebrow:"Body plan".into(),title,tip:String::new(),body,attrs:String::new()}
     }
 
@@ -370,7 +372,7 @@ impl Ctx<'_> {
             None=>context! {link=>"",plain=>proper_name(&self.term_label(Term::Rule(Rule::Species(*species))))},
         }).collect();
         let stamina=def.costs.first().is_some_and(|(gauge,_)|readable(&pack.gauges[gauge.index()].name)=="stamina");
-        let cost=def.costs.iter().map(|(gauge,amount)|format!("{amount} {}",self.term_label(Term::Rule(Rule::Gauge(*gauge))))).collect::<Vec<_>>().join(", ");
+        let cost=html(self.prose(&Prose::join(def.costs.iter().map(|(gauge,amount)|Prose::new(format!("{amount} ")).then(self.the(Rule::Gauge(*gauge)))),", ")));
         let cooldown=if def.cooldown>0 {self.count(def.cooldown,"tick")} else {String::new()};
         let uses=if def.charges>0 {self.say_plain("codex-rule-per-fight",&[("{charges}",def.charges.to_string())])} else {String::new()};
 

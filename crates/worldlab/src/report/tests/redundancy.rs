@@ -203,6 +203,8 @@ fn a_creatures_rules_say_how_a_vital_share_acts_once_not_under_each_part() {
     ctx.mention(Rule::Species(species));ctx.mention(Term::Body(body));
     for part in 0..saved.battle.bodies[body.index()].parts.len() {ctx.mention(Rule::Part {body,part:a2_battle::PartId(part as u8)});}
     let library=ctx.library();
-    let rules=unlinked(sheet_in(&library,&Ref::Term(Term::Rule(Rule::Species(species))).key()));
-    assert!(rules.matches("also comes off").count()==1,"{rules}");
+    // Each part's hover says it of that part; what is read on the sheet says it once at most, in the body's column of vitality.
+    let kind=without_tags(sheet_in(&library,&Ref::Term(Term::Rule(Rule::Species(species))).key()));
+    let plan=without_tags(sheet_in(&library,&Ref::Term(Term::Body(body)).key()));
+    assert!(kind.matches("also comes off").count()<=1&&plan.matches("also comes off").count()<=1,"{kind} {plan}");
 }
