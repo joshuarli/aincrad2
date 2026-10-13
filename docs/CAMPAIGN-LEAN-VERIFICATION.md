@@ -440,7 +440,7 @@ recorded and met; the loop commands of the charter under their thresholds.
 1. `make ci` once, then `make verification-full PROFILE=reference-v1` and `make verification-drills`.
 2. Clean proof recheck from a fresh clone of the pinned inputs; independent rerun of the dossier
    (`make verification-reproduce`) in a second worktree.
-3. Run `ultrareview` over the diff since `a3fac59f`; fix its P1 and P2 findings.
+3. Run `ultrareview` over the diff since `9427d2f6`; fix its P1 and P2 findings.
 4. `make determinism` hashes equal to the baseline (R7); `battlelab check`; the compiler-free consumer graph test.
 5. Write `verification/REPORT.md`: coverage by domain, accepted theorem count, nonstandard axiom count, mapped
    versus unmapped transitions, surfaces and fields, completed exhaustive domains, mandatory-mutation
@@ -457,7 +457,7 @@ recorded and met; the loop commands of the charter under their thresholds.
 | D4 | `make verification-full PROFILE=reference-v1` exits 0; `a2-verification matrix check` (all R8 rows have evidence) and `a2-verification mutations check` (every R6 row detected by its detector, not by a compile error) exit 0 |
 | D5 | `make verification-drills` exits 0 with the container of O2 removed afterwards; a missing database configuration fails it |
 | D6 | `make verification-release RELEASE=<abs path> ENGINE=<abs path> PROFILE=reference-v1 EVIDENCE=<new dir>` exits 0; `make verification-reproduce EVIDENCE=<dir>` exits 0 from a second worktree; the negative dossier tests (wrong release, binary, spec, corpus, profile, a missing required result) exit 0 by failing the policy |
-| D7 | `make determinism` seeds hash as at P0; `cargo test --profile iteration-test -p a2-worldlab --test consumer_graph`; `battlelab check`; `git diff a3fac59f -- crates` contains only the X6 hooks, parity tests and O1 safety fixes; root `Cargo.toml`/`Cargo.lock` unchanged |
+| D7 | `make determinism` seeds hash as at P0; `cargo test --profile iteration-test -p a2-worldlab --test consumer_graph`; `battlelab check`; `git diff 9427d2f6 -- crates` contains only the X6 hooks, parity tests and O1 safety fixes; root `Cargo.toml`/`Cargo.lock` unchanged |
 | D8 | `docs/VERIFICATION-*.md` and `verification/REPORT.md` exist and each claim in the report cites a retained record; `docs/DECISIONS.md` has D122+ |
 
 A report entry is `pass`, `fail`, `not-run`, `inconclusive`, `unsupported` or `not-applicable` with a
@@ -929,6 +929,8 @@ inventory review; a format change triggers the independent reader and wrong-vers
 measured by proof lines, case counts or one coverage percentage.
 
 ## 11. Decision log (append only: one line per judgment call)
+
+- 2026-10-13: the owner merged large changes into `main` (the history-report redesign: 59 `crates/worldlab` report files and templates; 192 unused telling templates deleted: `crates/content/src/telling.rs` `REQUIRED_TEMPLATES`, `crates/battle-text/src/sheet*.rs`, `content/rules/telling/*.kdl`). Checked: no gameplay, balance, save, pack-schema, wire or format constant changed (`PACK_FORMAT` 85, `SAVE_FORMAT` 77, `PROTOCOL_VERSION` 43, `TELLING_FORMAT` as before); no root `Cargo.toml`/`Cargo.lock`/`rust-toolchain.toml`/`docs/NUMERIC-ENVELOPE.md`/`tools/` file moved. The engine semantics ID did change (a causal crate file, `crates/content/src/telling.rs`, changed), so evidence recorded before this merge is bound to the old identity and is regenerated at the close as planned; `main` was merged into `lean` (a merge commit, so lane branches rebase onto `lean` unchanged) and the D7 reference moves to `9427d2f6`. The campaign's code facts (§4) concern base, sim, battle, runtime, protocol, model, agent and release, none of which changed.
 
 - 2026-10-12: the campaign starts from `main` at `a3fac59f`, not `110a4514` (owner: merged changes, start from HEAD). Since `110a4514` only `crates/worldlab` (the history-report redesign) changed under `crates/`; no causal crate, root `Cargo.toml`/`Cargo.lock`, `rust-toolchain.toml`, `docs/NUMERIC-ENVELOPE.md` or `tools/` file moved, so the semantics ID and every §4 claim hold; `git diff` since `a3fac59f` is the D7 reference.
 - 2026-10-12: decisions X1 to X14, O1 and O2 are recorded as D122 to D127; P0 inventories and the `core` lane (S1, S2) start together because their files are disjoint, which the sequence's prerequisite wording allows.
