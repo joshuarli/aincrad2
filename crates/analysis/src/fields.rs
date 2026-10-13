@@ -171,7 +171,8 @@ impl<'a> Read<'a> {
             let rarest=own.iter().filter_map(|event|u16::try_from(event.value).ok().map(ItemKindId)).filter(|kind|kind.index()<content.items.len()).max_by_key(|kind|(content.items[kind.index()].rarity,std::cmp::Reverse(*kind)));
             let mut figures=vec![counted(own.len() as u64,"key taken","keys taken")];
             if to_order>0 {figures.push(format!("{to_order} to order").into());}
-            if let Some(rarest)=rarest {figures.push(with_kind("rarest: ",content,rarest));}
+            // The rarest of one key is that key: it is named, and not ranked against itself.
+            if let Some(rarest)=rarest {figures.push(with_kind(if own.len()==1 {""} else {"rarest: "},content,rarest));}
             Some((player.id,vec![own.len() as u64,to_order,rarest.map_or(0,|kind|content.items[kind.index()].rarity as u64)],figures))
         }).collect();
         Field::ranked("Hunting for keys",None,"keys taken: the rare parts a recipe asks for by name",entries)
@@ -376,11 +377,13 @@ mod tests {
         assert_eq!((fields[0].skill,order(&fields[0])),(Some(smithing),vec![0]));
         assert_eq!(said(&fields[0].placings[0]),format!("3 pieces made · best {}",content.grade_word(ScaleName::GearGrade,3)));
         assert_eq!(said(&fields[1].placings[0]),"5 landed in 9 hours");
-        assert_eq!(said(&fields[2].placings[0]),format!("1 key taken · rarest: {}",content.items[key.index()].name));
+        assert_eq!(said(&fields[2].placings[0]),format!("1 key taken · {}",content.items[key.index()].name),"the rarest of one key is not said");
         assert_eq!(fields[2].placings[0].figures[1].mentions[0].entity,Entity::Kind(key),"the key is named so a page can link it");
         // Everyone listed did something in the field, and nobody who did is left out.
         for field in &fields {assert!(field.placings.iter().all(|placing|!placing.figures.is_empty()),"{}",field.title);}
         assert_eq!(fields.iter().map(|field|field.placings.len()).collect::<Vec<_>>(),[1,1,1]);
+        record(&mut world,&content,"key-taken",&[1],i32::from(key.0));
+        assert_eq!(said(&board(&world,&content)[2].placings[0]),format!("2 keys taken · rarest: {}",content.items[key.index()].name));
     }
 
     #[test]
