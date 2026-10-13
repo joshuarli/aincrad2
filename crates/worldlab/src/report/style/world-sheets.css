@@ -116,8 +116,9 @@ a.more > .ic { display: none; }
 .strip .axis { margin: 0; line-height: 1; }
 
 /* A body plan: one bar of where blows land, then its parts as a tree by what each is attached to. */
-.shares { display: flex; height: var(--s3); border-radius: var(--radius-pill); overflow: hidden; margin: var(--s3) 0; gap: 1px; }
+.shares { display: flex; height: var(--s3); border-radius: var(--radius-pill); overflow: hidden; margin: var(--s3) 0; }
 .shares i { display: block; flex: var(--w) 1 0px; background: var(--ink); }
+.shares i + i { border-left: 1px solid var(--rule); }
 .parts-list { list-style: none; padding: 0; }
 .prow { display: grid; grid-template-columns: 1fr 72px 72px 72px; gap: var(--s2); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
 .prow > :not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }

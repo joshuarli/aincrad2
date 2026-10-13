@@ -84,7 +84,7 @@
         </ul>
     </section>
     {% for kind in kinds %}<a class="more" data-ref="{{ kind.key }}" data-kind="creature">{{ kind.said }}</a>{% endfor %}
-    {% if more_kinds %}<p class="remark">and {{ more_kinds }} more kinds built on it</p>{% endif %}
+    {% if more_kinds %}<p class="remark">and {{ more_kinds }} more kind{% if more_kinds != 1 %}s{% endif %} built on it</p>{% endif %}
 
 {% elif sheet == "move" %}
     <p class="lede">{{ lede }}</p>
