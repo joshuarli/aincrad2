@@ -286,6 +286,9 @@ impl Driver for SessionDomain {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use a2_base::ids::PlayerId;
+    use a2_protocol::{Action, Turn};
+    use a2_runtime::{AuthorityGeneration, InputStage, NormalizedInput};
 
     fn params(players: usize) -> Json {
         obj(vec![
@@ -315,6 +318,85 @@ mod tests {
         let mut random = Random::new(&[]);
         let stepped = DRIVER.step(state, &input, &mut random).unwrap();
         assert!(matches!(stepped.result, ResultClass::Applied(_)));
+    }
+
+    fn external_game() -> GameSession {
+        let mut world = fresh(2);
+        world.setup_external(PlayerId(0), 0).unwrap();
+        GameSession::new(world)
+    }
+
+    #[test]
+    fn normalized_ingress_rejects_invalid_fraction_and_nonincreasing_order() {
+        let mut game = GameSession::new(fresh(2));
+        let pause = |at, order| NormalizedInput {
+            after: 0,
+            at,
+            order,
+            input: SessionInput::Pause { paused: true },
+        };
+
+        game.submit_normalized(pause(SimInstant::ZERO, 4)).unwrap();
+        assert!(game.submit_normalized(pause(SimInstant {
+            minute: SimTime(0),
+            subminute_millis: 60000,
+        }, 5)).is_err());
+        assert_eq!(game.last_order(), 4);
+        assert_eq!(game.input_log().len(), 1);
+
+        game.submit_normalized(pause(SimInstant::ZERO, 5)).unwrap();
+        assert!(game.submit_normalized(pause(SimInstant::ZERO, 5)).is_err());
+        assert_eq!(game.last_order(), 5);
+        assert_eq!(game.input_log().iter().map(|input| input.order).collect::<Vec<_>>(), [4, 5]);
+        assert_eq!(game.pending_inputs().iter().map(|input| input.order).collect::<Vec<_>>(), [4, 5]);
+    }
+
+    #[test]
+    fn exact_cutoff_act_and_queued_turn_survive_checkpoint_until_settlement() {
+        let mut game = external_game();
+        let actor = PlayerId(0);
+        let opportunity = game.opportunities().into_iter().find(|slot| slot.actor == actor).unwrap();
+        let input = NormalizedInput {
+            after: game.position(),
+            at: opportunity.cutoff,
+            order: 1,
+            input: SessionInput::Act {
+                actor,
+                generation: AuthorityGeneration(0),
+                opportunity: opportunity.id,
+                turn: Turn { acts: Vec::new(), action: Action::Wait { minutes: 2 } },
+            },
+        };
+        game.submit_normalized(input).unwrap();
+
+        let mut outcomes = Vec::new();
+        loop {
+            let progress = game.advance_through(opportunity.cutoff, 1).unwrap();
+            outcomes.extend(progress.outcomes);
+            if outcomes.iter().any(|outcome| outcome.order == 1 && outcome.stage == InputStage::Scheduled) {
+                break;
+            }
+            assert!(progress.more_due, "the admitted cutoff input remains due");
+        }
+        assert!(outcomes.iter().any(|outcome| outcome.order == 1 && outcome.stage == InputStage::Scheduled));
+        assert!(game.turns().iter().any(|turn| turn.opportunity == opportunity.id));
+
+        let bytes = game.checkpoint();
+        let mut restored = GameSession::restore(&game.world.content, &game.world.battle, &bytes).unwrap();
+        assert_eq!(restored.turns(), game.turns());
+        assert_eq!(restored.slots(), game.slots());
+        assert_eq!(restored.position(), game.position());
+
+        loop {
+            let progress = restored.advance_through(opportunity.cutoff, 1).unwrap();
+            outcomes.extend(progress.outcomes);
+            if !progress.more_due { break; }
+        }
+        assert!(outcomes.iter().any(|outcome| outcome.order == 1 && outcome.stage == InputStage::Applied));
+        assert!(!restored.slots().iter().any(|slot| slot.opportunity.id == opportunity.id));
+        assert!(restored.next_opportunity() > opportunity.id);
+        assert!(restored.slots().iter().any(|slot| slot.opportunity.id > opportunity.id));
+        assert!(restored.slots().iter().all(|slot| slot.opportunity.id > opportunity.id));
     }
 
     #[test]
