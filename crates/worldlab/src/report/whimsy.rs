@@ -55,15 +55,27 @@ impl Ctx<'_> {
         let title=match held.name.as_deref() {Some(name) if held.first_finder.is_none_or(|who|name!=format!("{}'s {}",a2_analysis::history::player_name(&self.saved.world,&self.saved.content,who),def.title))=>name.to_owned(),_=>def.title.clone()};
         Entry {kind:"record",eyebrow:"Small wonder".into(),title,tip:held.found.map_or_else(String::new,|found|format!("Found on day {}",found.day())),body,attrs:String::new()}
     }
+    /// What a wonder is called: its title, or the name its finder gave it. A finder who only put their own name on the title
+    /// ("Misaki Suzuki's The baker whistles back") has given it no name of its own.
+    fn wonder_name(&self,def:&a2_content::MomentDef,held:&a2_sim::life::whimsy::MomentState)->String {
+        let Some(name)=held.name.as_deref() else {return def.title.clone();};
+        let finder=held.first_finder.map(|who|a2_analysis::history::player_name(&self.saved.world,&self.saved.content,who));
+        if finder.is_some_and(|finder|name==format!("{finder}'s {}",def.title)) {def.title.clone()} else {name.to_owned()}
+    }
+    /// The small wonders of the stretch as a strip of the days they were found on, then one entry each in the order they were first
+    /// seen: its name, who first stopped for it and where, and what it was like.
     pub(super) fn moments_section(&self,anchor:&str,scope:Scope)->String {
         let mut found=self.found_moments(scope);
         found.sort_by_key(|(at,def,..)|(*at,def.id));
+        let axis=super::read::Axis::of(self,scope.since());
+        let marks:Vec<_>=found.iter().map(|(at,def,_)|context! {key=>self.key(Ref::Wonder(def.id)),at=>axis.at(*at)}).collect();
+        let said=if found.len()==1 {"1 discovery people stopped to notice, in the order they were first seen.".to_owned()} else {format!("{} discoveries people stopped to notice, in the order they were first seen.",found.len())};
         let wonders:Vec<_>=found.into_iter().map(|(at,def,held)|context! {
-            day=>at.day(),name=>html(self.mention_as(Ref::Wonder(def.id),&self.wonder_heading(def,held))),described=>def.describe.clone(),
+            day=>at.day(),name=>html(self.mention_as(Ref::Wonder(def.id),&self.wonder_name(def,held))),described=>def.describe.clone(),
             place=>html(self.mention(Ref::Location(def.location))),
-            // The wonder opens its own sheet from its heading, and the person who first stopped for it from their name.
+            // The wonder opens its own sheet from its name, and the person who first stopped for it from theirs.
             finder=>held.first_finder.map(|finder|html(self.mention(Ref::Player(finder)))),
         }).collect();
-        self.assets.render("moments.html",context! {anchor,title=>TITLE,wonders})
+        self.assets.render("moments.html",context! {anchor,title=>TITLE,said,wonders,marks,span=>axis.span(),ticks=>axis.ticks(6)})
     }
 }

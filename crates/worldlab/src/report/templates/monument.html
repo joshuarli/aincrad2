@@ -1,8 +1,14 @@
-{% from "ui.html" import worklist %}
-{# Every death of a stretch, in order. #}
-<section id="{{ anchor }}" class="groups monument">
+{# Every death of a stretch, in order: a strip of the days they fell on, then a row for each with how many mourned. #}
+<section id="{{ anchor }}" class="groups monument read read-monument" style="--max: {{ span }}">
     <h2>{{ title }}</h2>
-    <p class="note">{{ note }}</p>
-    {% for toll in tolls %}<p class="note toll">{{ toll }}</p>{% endfor %}
-    {{ worklist(rows) }}
+    <p class="lede">{{ lede }}</p>
+    {% for toll in tolls %}<p class="remark">{{ toll }}</p>{% endfor %}
+    <div class="dstrip" role="img" aria-label="Deaths on days {{ said_days }}">{% for mark in marks %}<span class="m" style="--d: {{ mark }}"></span>{% endfor %}</div>
+    <div class="dtick">{% for tick in ticks %}<span style="--d: {{ tick.at }}">{{ tick.day }}</span>{% endfor %}</div>
+    <div class="read-falls">
+        {% for row in rows %}
+            <div class="fall"><span class="d">{{ row.day }}</span><div><p>{{ row.told }}</p></div><span class="m" data-reveal="{{ row.mourners }} people mourned them" tabindex="0"><span class="qbar" style="--share: {{ row.share }}"></span>{{ row.mourners }} mourned</span></div>
+        {% endfor %}
+    </div>
+    <p class="detail">The bar counts the people who mourned them by {{ after }} days after.</p>
 </section>

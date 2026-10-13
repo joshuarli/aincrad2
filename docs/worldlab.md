@@ -852,7 +852,8 @@ once. What a tab tells is its stretch, in these parts, each a destination of the
 1. **The front page**: the claim, its facts, the lead story, the others, the finds and the losses (below).
 2. **The stories** (`#chapter-N`, from 0), read from the one grouping every surface shares (`worldlab episodes`): the
    falls of a floor's lord pinned first with what each cost, headlines whose turning event carries stakes, episode cards
-   (the weightiest deaths in full, then the best of the rest), a meanwhile of notable single events and recognised
+   (the weightiest deaths in full, then the best of the rest; the front page tells at most five lines no card stands
+   behind and leaves the rest to the meanwhile), a meanwhile of the best eight notable single events and recognised
    stories no card took in, the records, the gazette (the last seven days, up to three towns a day, two things each,
    skipping what a surface above told) and the ending, which says how the floor or run ended (a stall or still-running
    boundary included).

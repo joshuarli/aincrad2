@@ -56,11 +56,6 @@ main > section > h3 { margin-top: var(--space-5); }
 .pack-sizes > .phase.common { --fill: var(--c-creature); }
 .pack-sizes > .phase p { margin: 0; }
 
-/* The gazette is a table: the day, the place, and what was told there. */
-table.gazette { width: 100%; border-collapse: collapse; font: var(--text-sm) / 1.6 var(--font-serif); }
-table.gazette th, table.gazette td { padding: var(--space-2) var(--space-3) var(--space-2) 0; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
-table.gazette thead th { border-top: 0; color: var(--text-muted); font-weight: 600; }
-table.gazette tbody th { white-space: nowrap; color: var(--accent); font-weight: 600; font-variant-numeric: tabular-nums; }
 main > section > .lede { max-width: var(--measure); color: var(--text); }
 main > section > h3 { margin-top: var(--space-5); }
 
