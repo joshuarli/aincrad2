@@ -14,7 +14,7 @@
 //! whatever the outcome, so the next mutation starts from the clean tree.
 
 use std::collections::{BTreeMap, BTreeSet};
-use std::ffi::OsStr;
+use std::ffi::{OsStr, OsString};
 use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -1019,10 +1019,18 @@ struct BuiltAdapter {
 }
 
 /// Builds the adapter in the tree, retaining the exact build output alongside the binary.
+fn adapter_build_args(manifest: &Path) -> Vec<OsString> {
+    let mut args = ["build", "--locked", "--profile", "verif", "--manifest-path"]
+        .map(OsString::from)
+        .to_vec();
+    args.push(manifest.as_os_str().to_owned());
+    args.extend(["--bin", "a2-verification"].map(OsString::from));
+    args
+}
+
 fn build_adapter(tree: &Path) -> Result<BuiltAdapter, String> {
     let built = Command::new("cargo")
-        .args(["build", "--locked", "--profile", "verif", "--manifest-path"])
-        .arg(tree.join("verification/adapter/Cargo.toml"))
+        .args(adapter_build_args(&tree.join("verification/adapter/Cargo.toml")))
         .env("CARGO_TARGET_DIR", tree.join("target"))
         .current_dir(tree)
         .output()
@@ -2534,6 +2542,26 @@ mod tests {
         write(&path.join("verification/adapter/src/main.rs"), "fn main() {}\n");
         write(&path.join("verification/corpus/legal-choice/cases.jsonl"), "{\"id\":\"first\"}\n");
         TestTree(path)
+    }
+
+    #[test]
+    fn adapter_build_selects_only_the_semantic_detector_binary() {
+        let manifest = Path::new("engine-tree/verification/adapter/Cargo.toml");
+        let args = adapter_build_args(manifest);
+        let args: Vec<_> = args.iter().map(|arg| arg.to_string_lossy().into_owned()).collect();
+        assert_eq!(
+            args,
+            [
+                "build",
+                "--locked",
+                "--profile",
+                "verif",
+                "--manifest-path",
+                "engine-tree/verification/adapter/Cargo.toml",
+                "--bin",
+                "a2-verification",
+            ]
+        );
     }
 
     fn write_valid_release(shipped: &Path, players: u16) {
