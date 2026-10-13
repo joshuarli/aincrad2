@@ -268,3 +268,70 @@ without recompiling production. It exercised synthetic maps/logs rather than rea
 finite-domain execution. The cached isolated scratch test verified pretty output.
 No full/shard workload, production build, PostgreSQL, mutation campaign or perf
 measurement was run. No certificate was issued. Open findings were sent to owners.
+
+## Fix recheck: e2d7de1d
+
+`e2d7de1dd9e19b69d81b638492e5d6fbad380d14` was consumed as `f1dfd3ae` above
+the preceding workflow changes and review history. The checked
+`workflow_cli.rs` has no diff against the supplied commit. The original remaining
+counterexamples are now closed in the focused probes below.
+
+- WF2: the exact parent log from the previous review, with all 256 zero-step cases
+  failing to start their model, now returns bounded-exhaustive `inconclusive`.
+  Matching complete case logs still pass. A completed semantic mismatch with a
+  concrete divergence detail retains bounded completion and failed conformance;
+  unsupported, inconclusive and not-run tails remain nonpassing.
+- WF5: exact small-state rosters of unavailable-oracle and integrity-failure
+  outcomes now return `inconclusive`, with zero completed comparisons. An exact
+  roster containing an agreeing observation and a completed `paired-view-differs`
+  comparison returns bounded completion `pass` while its disagreement remains a
+  separate conformance failure.
+- WF6: the actual release-corpus and extraction wrapper bodies now spawn the
+  current executable with both evidence variables pointing at their isolated
+  run roots. The probe deliberately supplied `/unselected-ambient` for both
+  inherited variables. Synthetic child reporters asserted the two overridden
+  values were equal and used the private verified `release/shipped` copy; a nested
+  child also inherited those overridden values. The wrapper accepted the complete
+  synthetic release report and retained an honestly inconclusive extraction report.
+  The real cached release library inspected an existing retained release, copied
+  it through the actual `copy_release_into_run` helper, and confirmed equal release
+  identity, manifest identity and every payload byte. No release was built.
+- WF7: two actual `create_evidence_run_root` calls allocated distinct directories.
+  An old later-shard log placed in the first was preserved there and absent from
+  the second. The source call sites now read only their allocated run paths.
+- The required arithmetic helper now returns a dedicated `not-run` row for an
+  empty/whitespace input file before starting a comparator or oracle. The probe
+  used a comparator stand-in that panics if called, so this tested the actual
+  early-return boundary. A nonempty agreeing report passed the actual report
+  admission helper with its source-qualified identity.
+
+These were actual-source wrapper/admission probes. The release/extraction child
+reporters were deliberately synthetic; their reports verify dispatch and subject
+binding, not fresh release conformance or extraction evidence. The private release
+copy used the previously built production release library. No full workflow,
+native broad gate, real exhaustive shard run, release build, PostgreSQL or perf
+measurement was executed.
+
+### WF8 — P2: the new release admission omits completed-step checking
+
+`release_corpus_rows` checks that requested steps match the generated case but
+does not check agreed steps or apply `battle_case_completed`. Its per-case row
+also copies the reported status when only requested-step counts match.
+
+Reproduction supplied one required recipe `recipe-a` and a generated case
+`rel-recipe-a` with two steps. Stdout contained:
+
+```text
+ok recipe-a production applied reader applied
+release-corpus: 1 recipes, 0 answered otherwise than written
+pass rel-recipe-a (0 of 2 steps)
+conform: pass (1 cases, mode trace)
+```
+
+With successful process exit, no timeout and no output truncation, all rows
+aggregate to `pass`. The complete `(2 of 2 steps)` positive control passes as
+expected. This is a reproduced admission false pass on synthetic execution
+evidence, not a claim that an unchanged real conformance runner emits this
+contradictory report or that a semantic mutant was detected. Apply the shared
+completion predicate to release case rows and their aggregate. The finding was
+routed to the workflow owner for a focused follow-up.
