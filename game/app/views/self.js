@@ -388,7 +388,7 @@
     // day's log (the shell draws it), so a view returns none. Names and art go through the shared helpers by id: each shows its card and opens its sheet.
     // =====================================================================================================================================
     const SKILL_GLYPH = { combat: 'strike', smithing: 'make', searching: 'search', tailoring: 'make', carpentry: 'make', cooking: 'make', mixing: 'gem', fishing: 'explore', 'first-aid': 'heart', foraging: 'explore', stalking: 'hunt', gardening: 'star' };
-    const art = (n, o = {}) => ui.itemTile(n, { size: 'sm', ...o });
+    const art = (n) => ui.itemTile(n, { size: 'sm' });
     // The one number or two that say what a thing is.
     const statLine = (n) => {
         const g = X().gear[n], r = X().remedies[n];
@@ -511,9 +511,7 @@
         const body = tab === 'skills' ? ui.pager(X().skills, { key: 'you-skills', grid: true, cls: 'skillgrid', render: skillChip })
             : ui.pager(tabRows[tab] && tabRows[tab].length ? tabRows[tab] : [html`<p class="unheard">Nothing yet.</p>`], { key: `you-${tab}`, render: (r) => r });
         const lifeRow = (l) => html`<div class="row dated"><span class="when">Day ${fmt.day(l.t)}</span><span>${ui.mentions(l.text)}</span></div>`;
-        const cx = 190, cy = 70, ring = closest.slice(0, 6).map((r, i, a) => { const t = (-90 + (360 / Math.max(a.length, 1)) * i) * (Math.PI / 180); return { r, x: cx + 140 * Math.cos(t), y: cy + 50 * Math.sin(t) }; });
-        const ego = ring.length ? raw(`<svg class="ego" viewBox="0 0 380 150" role="img" aria-label="The people closest to you">${ring.map(({ r, x, y }) => `<path class="${r.friend ? 'warm heavy' : 'trade light'}" d="M${cx} ${cy}L${x.toFixed(0)} ${y.toFixed(0)}"/>`).join('')}<circle class="self" cx="${cx}" cy="${cy}" r="6"/>${ring.map(({ r, x, y }) => `<a class="ref" data-ref="player:${r.id}" data-kind="player"><circle class="t0${r.dead ? ' gone' : ''}" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="4.5"/><text class="${r.friend ? 'near' : ''}${r.dead ? ' gone' : ''}" x="${(x + (x >= cx ? 9 : -9)).toFixed(0)}" y="${(y + (y > cy + 30 ? 14 : 4)).toFixed(0)}" text-anchor="${x >= cx ? 'start' : 'end'}">${ui.esc(r.name)}${r.dead ? '†' : ''}</text></a>`).join('')}</svg>`) : '';
-        const closeRow = (r) => { const t = tie(r.id); return html`<div class="row person"><span>${ui.person(r.id)}${r.occ ? html`<span class="detail">${r.occ}</span>` : ''}</span><span class="detail">${t ? `${t.tie}, ${t.warmth}` : r.friend ? 'friend' : r.warmth}</span></div>`; };
+        const closeRow = (r) => { const t = tie(r.id); return html`<div class="row person"><span>${ui.person(r.id)}${r.occ ? html`<span class="detail">${r.occ}</span>` : ''}</span><span class="detail">${t ? `${t.tie}, ${t.warmth}` : r.friend ? 'friend' : r.warmth}</span>${r.seenAt != null ? html`<span class="said">Last seen at ${ui.place(r.seenAt)} on day ${r.seenDay}.</span>` : ''}</div>`; };
         return {
             title: 'You',
             main: html`<article class="sheet youpage fill">
@@ -526,7 +524,7 @@
                     <section class="section fill"><h2>Life</h2>${life.length ? ui.tail(life, { key: 'you-life', render: lifeRow }) : html`<p class="unheard">Nothing yet.</p>`}</section>
                     <div class="group lanesgroup"><div class="lanes">${lane('Level', '', series(1), span, 1, Math.max(2, s.level), 's-xp')}${lane('Purse', '', series(2), span, Math.min(...hist.map((h) => h[2])), Math.max(...hist.map((h) => h[2])) || 1, 's-col')}${lane('Stress', `peak ${peak}`, series(3), span, 0, Math.max(10, peak), 's-stress')}</div>
                         <div class="axis">${ticks.map((d) => html`<span style="left:${(100 * d) / days}%">${d}</span>`)}</div></div>
-                    <section class="section fill"><h2>Closest <a class="more-link" href="#/people">the people you know</a></h2><div class="egobox">${ego}</div>${closest.length ? ui.pager(closest, { key: 'you-closest', render: closeRow }) : html`<p class="unheard">No one yet.</p>`}</section>
+                    <section class="section fill"><h2>Closest <a class="more-link" href="#/people">the people you know</a></h2>${closest.length ? ui.pager(closest, { key: 'you-closest', render: closeRow }) : html`<p class="unheard">No one yet.</p>`}</section>
                   </div>
                   <div class="col">
                     <div class="gauges">${gauge('Health', `${s.hp} / ${s.hpMax}`, 'hp', healthPm / 10, `${word(L.health, healthPm)}: ${s.hp} of ${s.hpMax}`)}${gauge('Fatigue', `${s.fatigue} / 1000`, 'fatigue', s.fatigue / 10, `${word(L.fatigue, s.fatigue)}: ${s.fatigue} of 1000`)}${gauge('Stress', `${s.stress} / 100`, 'stress', s.stress, `${word(L.stress, s.stress)}: ${s.stress} of 100; shaken from ${X().nerve.shakenAt}`)}</div>
@@ -564,9 +562,9 @@
             const n = s.equipment[key], sp = spareFor(key)[0];
             const swap = sp ? tbtn('equip', { item: sp.n, at: sp.i }, key === 'weapon' ? 'Swap' : 'Wear', { tip: sp.n }) : '';
             if (!n) return [label, '', html`<span class="muted">Nothing</span>`, '', '', swap];
-            return [label, art(n, { stat: ui.statOf(n) }), html`${ui.item(n, { noIcon: true, label: key === 'weapon' ? weaponLabel(s) : n })}`, durCell(wearOf(s, key), maxOf(n)), html`<span class="detail">${statLine(n)}</span>`, swap];
+            return [label, art(n), html`${ui.item(n, { noIcon: true, label: key === 'weapon' ? weaponLabel(s) : n })}`, durCell(wearOf(s, key), maxOf(n)), html`<span class="detail">${statLine(n)}</span>`, swap];
         });
-        const carried = spare.map((t) => [art(t.n, { qty: t.qty > 1 ? t.qty : undefined }), ui.item(t.n, { noIcon: true }), String(t.qty), where(s, t), `${placeCount([{ item: t.n, qty: t.qty }])}`, acts(t)]);
+        const carried = spare.map((t) => [art(t.n), ui.item(t.n, { noIcon: true }), String(t.qty), where(s, t), `${placeCount([{ item: t.n, qty: t.qty }])}`, acts(t)]);
         const store = home ? home.store.map((e, i) => [art(e.item), ui.item(e.item, { noIcon: true }), String(e.qty), '', tbtn('take', { item: e.item, at: i }, 'Take')]) : [];
         const ids = ['worn', 'carried'].concat(home ? ['store'] : []);
         fixTab('pack', ids);
@@ -601,7 +599,7 @@
         [...s.pantry, ...s.pack].forEach((e) => held.set(e.item, (held.get(e.item) || 0) + e.qty));
         const find = (ui.state.shopFind || '').trim().toLowerCase();
         const cats = GROUPS.map(([k]) => [k, cur.sells.filter(([n]) => kindOf(n) === k)]).filter(([, l]) => l.length);
-        const ware = ([n, price]) => [art(n, { stat: ui.statOf(n) || undefined }), ui.item(n, { noIcon: true }), html`<span class="detail">${statLine(n)}</span>`, held.get(n) ? html`<span class="detail">hold ${held.get(n)}</span>` : '', ui.col(price), tbtn('buy', { vendor: cur.slug, item: n, qty: 1 }, 'Buy', { off: s.col < price })];
+        const ware = ([n, price]) => [art(n), ui.item(n, { noIcon: true }), html`<span class="detail">${statLine(n)}</span>`, held.get(n) ? html`<span class="detail">hold ${held.get(n)}</span>` : '', ui.col(price), tbtn('buy', { vendor: cur.slug, item: n, qty: 1 }, 'Buy', { off: s.col < price })];
         const tabList = cats.map(([k, l]) => ({ id: k, label: CAT_LABEL[k], count: l.length })).concat([{ id: 'mend', label: quote ? 'Mend · temper' : 'Mend', count: pieces.length + (quote ? 1 : 0) }], cur.buys.length ? [{ id: 'sell', label: 'Sell' }] : []);
         fixTab('shopcat', tabList.map((t) => t.id));
         const tab = ui.tab('shopcat', tabList[0].id);

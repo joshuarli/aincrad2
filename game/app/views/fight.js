@@ -63,14 +63,14 @@
         if (scale !== null && w) {
             const acc = effectNum(a, 'damage', 'accuracy');
             out.push(`${scale / 10}% of your ${w.name === 'fists' ? 'fists’' : 'blade’s'} force (A ${w.power})`);
-            out.push(acc ? `accuracy ${acc > 0 ? '+' : ''}${acc}` : 'weapon’s accuracy');
+            out.push(acc ? `accuracy ${acc > 0 ? '+' : ''}${acc}` : 'accuracy as your weapon’s');
             out.push(effectNum(a, 'damage', 'penetration') ? `penetration ${effectNum(a, 'damage', 'penetration')}` : 'no penetration');
-        } else if (a === 'guard') out.push(`soaks blows while up; a blocked blow costs breath ${st.guarding.stamina}‰, footing ${st.guarding.poise}‰`);
-        else if (a === 'parry') out.push(`turns a blow entirely or not at all; +${st.parrying.bonus}; breath point for point (${st.parrying.stamina}‰)`);
+        } else if (a === 'guard') out.push(`soaks blows while it is up; a blocked blow costs breath ${st.guarding.stamina}‰ and footing ${st.guarding.poise}‰; your blade blocks ${B().weapon.block}`);
+        else if (a === 'parry') out.push(`turns a blow entirely or does nothing; +${st.parrying.bonus} to the parry; breath point for point (${st.parrying.stamina}‰)`);
         else if (a === 'dodge') out.push(`evasion up ${st.dodging.amount} stages for ${effectNum(a, 'apply-status', 'ticks')} ticks, then a moment off balance`);
         else if (a === 'drink-draught') {
             const heals = (def(a).effects || []).filter((e) => e.startsWith('heal ')).map((e) => Number(/amount=(\d+)/.exec(e)[1]));
-            out.push(`restores ${Math.max(...heals)} vitality (${Math.min(...heals)} if drunk within ${effectNum(a, 'apply-status', 'ticks')} ticks of another)`);
+            out.push(`restores ${Math.max(...heals)} vitality at once, ${Math.min(...heals)} if one was drunk in the last ${effectNum(a, 'apply-status', 'ticks')} ticks`);
         }
         else if (a === 'rally') out.push(`restores ${effectNum(a, 'restore', 'amount')} morale to allies in reach`);
         else if ((def(a).effects || []).some((e) => e.startsWith('move '))) out.push('moves one band');
@@ -101,9 +101,9 @@
         const hurt = rows.filter((r) => r.dmg > 0).map((r) => r.dmg), healed = rows.filter((r) => r.heal > 0).map((r) => r.heal);
         if (a === 'drink-draught') return healed.length ? `healed ${span(healed)} vitality, ${plural(healed.length, 'time')}` : `drunk ${plural(n, 'time')} with nothing taken back`;
         const range = hurt.length ? ` (${span(hurt)} vitality)` : '';
-        if (IS_STRIKE(a)) return `took a band off in ${rows.filter((r) => r.landed).length} of ${n}; ${hurt.length ? `hurt in ${hurt.length}${range}` : 'never hurt'}`;
+        if (IS_STRIKE(a)) return `took a band off the ${foeName(kind)} in ${rows.filter((r) => r.landed).length} of ${plural(n, 'exchange')}; ${hurt.length ? `you were hurt in ${hurt.length}${range}` : 'you were not hurt'}`;
         const left = rows.filter((r) => r.left).length;
-        return `${hurt.length ? `hurt in ${hurt.length} of ${n} replies after it${range}` : `never hurt in ${n} replies after it`}${left ? `; it ended the fight ${left}×` : ''}`;
+        return `${hurt.length ? `you were hurt in ${hurt.length} of the ${plural(n, 'exchange')} after it${range}` : `you were not hurt in the ${plural(n, 'exchange')} after it`}${left ? `; it ended the fight ${plural(left, 'time')}` : ''}`;
     }
     function evidence(kind, a) {
         const own = told(a, mine(kind, a), kind), cap = told(a, captured(kind, a), kind);
@@ -222,23 +222,23 @@
     const woundWord = (p, cond) => (cond === 'gone' ? (LIMB.test(p) ? 'severed' : 'destroyed') : cond || 'hurt');
     const severity = (cond) => (cond === 'gone' ? 3 : cond === 'crippled' ? 2 : 1);
     const woundSpan = (who, w) => html`<span class="wound" data-severity="${severity(w.cond)}">${who ? html`${who}’s ${part(w.part)}` : html`The ${part(w.part)}`} was ${woundWord(w.part, w.cond)}.</span>`;
-    function saidHtml(ctx, l, short = false) {
-        const foeRef = ui.foe(ctx.kind, { label: foeName(ctx.kind), noIcon: short });
+    function saidHtml(ctx, l) {
+        const foeRef = ui.foe(ctx.kind, { label: foeName(ctx.kind) });
         const me = ui.ref('player', D().me.name, { id: D().me.id, tier: 0 });
         if (l.fell) return html`<b class="kill">The ${foeRef} fell.</b>`;
         if (l.left) return html`${me} left the fight.`;
         if (l.beat) return html`The ${foeRef} shows ${word('cue', l.cue)}.`;
         if (l.us) {
-            const wounds = short ? [] : l.wounds.map((w) => html` ${woundSpan(null, w)}`);
+            const wounds = l.wounds.map((w) => html` ${woundSpan(null, w)}`);
             if (l.strike) {
                 const target = l.aim ? html`${foeRef}’s ${part(l.aim)}` : foeRef;
-                return html`${me} ${STRIKE[l.ability]} the ${target}${l.wounds.length && !short ? '.' : l.landed || l.wounds.length ? ' and hurt it.' : html` <span class="miss">and left no wound.</span>`}${wounds}${l.habit && !short ? html` <span class="mark">(your habit took the move)</span>` : ''}`;
+                return html`${me} ${STRIKE[l.ability]} the ${target}${l.wounds.length ? '.' : l.landed ? ' and hurt it.' : html` <span class="miss">and left no wound.</span>`}${wounds}${l.habit ? html` <span class="mark">(your habit took the move)</span>` : ''}`;
             }
             if (l.ability === 'advance') return html`${me} advanced on the ${foeRef}.`;
             return html`${me} ${DID[l.ability] || fmt.words(l.ability)}${l.heal ? html`, <span class="status up">+${l.heal} recovered</span>` : ''}.${l.habit ? html` <span class="mark">(your habit took the move)</span>` : ''}`;
         }
         const e = emphasis(l.dmg, ctx.vmax);
-        return html`The ${foeRef} hit ${me}: <span class="dmg" data-damage="${l.dmg}"${e ? raw(` data-emphasis="${e}"`) : ''}>${l.dmg}</span> damage.${short ? '' : l.hurt.map((w) => html` ${woundSpan(me, w)}`)}`;
+        return html`The ${foeRef} hit ${me}: <span class="dmg" data-damage="${l.dmg}"${e ? raw(` data-emphasis="${e}"`) : ''}>${l.dmg}</span> damage.${l.hurt.map((w) => html` ${woundSpan(me, w)}`)}`;
     }
     // The move's disclosure: what the pack and the captured exchange say about it. The report's own working (attack, defense, margin) is not in what the
     // realm printed, so it is not here.
@@ -304,14 +304,13 @@
     };
 
     // ---- the pieces of the screen -----------------------------------------------------------------------------------------------------------
+    // The last exchange in the log's own words, whole (wounds and all); before the first move, how the fight began and what the foe shows.
     function messageWindow(s, f) {
         const ctx = { kind: f.kind, vmax: f.vmax }, last = f.rounds[f.rounds.length - 1];
-        const lines = last ? last.lines : [];
-        const intro = last ? '' : html`<p class="said">A ${ui.foe(f.kind, { label: foeName(f.kind), noIcon: true })} comes at you on ${ui.place(f.zone)}.</p>`;
-        const cue = f.cue ? word('cue', f.cue) : null;
-        const now = last && last.lines.some((l) => l.beat) ? '' : html`<p class="said cue">${cue ? html`The ${ui.foe(f.kind, { label: foeName(f.kind), noIcon: true })} shows ${cue}.` : html`You can read nothing of its next blow.`}</p>`;
-        return html`<section class="bt-msg" aria-live="polite" aria-label="What just happened"><div class="said-lines">${intro}${lines.map((l) => html`<p class="said">${saidHtml(ctx, l, true)}</p>`)}${now}</div>
-            <div class="count"><span>Round ${f.rounds.length + 1}</span><span class="muted">tick ${f.tick}</span></div></section>`;
+        const lines = last ? last.lines.map((l) => html`<p class="said">${saidHtml(ctx, l)}</p>`) : [
+            html`<p class="said">A ${ui.foe(f.kind, { label: foeName(f.kind), noIcon: true })} comes at you on ${ui.place(f.zone)}.</p>`,
+            html`<p class="said">${f.cue ? saidHtml(ctx, { beat: true, cue: f.cue }) : 'You can read nothing of its next blow.'}</p>`];
+        return html`<section class="bt-msg" aria-live="polite" aria-label="What just happened"><div class="said-lines">${lines}</div></section>`;
     }
 
     // What the person can honestly tell of their own work: the blows they have struck, how many landed, and the bands taken off. The foe's exact
@@ -324,16 +323,15 @@
     }
 
     // A list of hurt parts: the names (the condition is the colour and the hover card), at most three, then how many more.
-    const hurtNames = (list) => (list.length ? html`${list.slice(0, 3).map((h, i) => html`${i ? ', ' : ''}<span class="wound" data-severity="${severity(h[1])}">${part(h[0])}</span>`)}${list.length > 3 ? html` +${list.length - 3}` : ''}` : html`<span class="muted">nothing known</span>`);
+    const hurtNames = (list) => (list.length ? html`${list.map((h, i) => html`${i ? ', ' : ''}<span class="wound" data-severity="${severity(h[1])}">${part(h[0])}${h[1] === 'wounded' ? '' : ` (${h[1]})`}</span>`)}` : html`<span class="muted">nothing known</span>`);
     const hurtTip = (list) => (list.length ? 'Hurt\n' + list.map((h) => part(h[0]) + (h[1] === 'wounded' ? '' : ' (' + h[1] + ')')).join(', ') : '');
     function foeStage(s, f, c, pop) {
         const foe = D().foes[f.kind];
         return html`<div class="card foe bt-foe">
             <div class="art"><button type="button" class="foeart" data-ref="foe:${f.kind}" aria-label="${foe.name}, what you know">${ui.icon(foe.icon, 'bt-art')}</button><i class="ground"></i>${pop}</div>
             <div class="info">
-                <div class="who"><span class="name">${ui.foe(f.kind, { noIcon: true })}</span></div>
+                <div class="who"><span class="name">${ui.foe(f.kind, { noIcon: true })}</span><span class="round">Round ${f.rounds.length + 1} · tick ${f.tick}</span></div>
                 <div class="mrow"><span>Health</span>${pips(f)}<span class="mv">${f.foeHp === 0 ? 'Down' : `${f.foeHp} of ${f.bands} bands`}</span></div>
-                <p class="line two" data-tip="${hurtTip(f.foeHurt)}"><span class="k">Hurt</span><span class="v">${hurtNames(f.foeHurt)}</span></p>
             </div>
             ${bodyPlate(f, c)}</div>`;
     }
@@ -350,24 +348,27 @@
         const cue = f.cue ? word('cue', f.cue) : null;
         const reading = cue ? html`${cue}${f.lands === null || f.lands === undefined ? html`<span class="muted">, when it lands not readable</span>` : html`, <b>lands in ${plural(f.lands, 'tick')}</b>`}` : html`<span class="muted">nothing readable</span>`;
         return html`<section class="bt-foecard" aria-label="What you know of ${foe.name}"><h3>${ui.foe(f.kind, { noIcon: true })}</h3>
-            <p class="lede" data-tip="${foe.lede}">${fmt.first(foe.lede)}</p>
+            <p class="lede">${foe.lede}</p>
             <dl class="rows"><div><dt>Your fights</dt><dd>${taught}</dd></div><div><dt>It shows</dt><dd>${reading}</dd></div></dl></section>`;
     }
 
     // You, in the left panel: the gauges as status bars, what is hurt, and the blade and the draughts as tiles (a draught tile drinks on a click).
     function partyPanel(s, f, c, pop) {
+        const clock = timeline(f, c);
         const ceil = D().fights.ceilings;
         const potion = s.belt.find((b) => b.item === 'Herbal Draught'), can = f.opts.includes('drink-draught');
         const me = ui.ref('player', D().me.name, { id: D().me.id, tier: 0 });
         const heal = (def('drink-draught').effects || []).filter((e) => e.startsWith('heal ')).map((e) => Number(/amount=(\d+)/.exec(e)[1]));
         const drink = potion ? raw(`<button type="button" class="itile drink${can ? '' : ' off'}" data-kind="item" data-rarity="common" ${can ? `data-act="battle-move" data-args='${esc(JSON.stringify({ ability: 'drink-draught' }))}'` : 'disabled'} data-tip="${esc(`Drink a draught\nrestores ${Math.max(...heal)} vitality at once (${Math.min(...heal)} if one was drunk lately)\n${potion.qty} on the belt`)}" aria-label="Drink a draught">${ui.icon((D().items['Herbal Draught'] || {}).icon)}<span class="badge">×${potion.qty}</span></button>`) : '';
-        const hurt = hurtNames(f.myHurt).toString().replace('nothing known','none');
         const body = html`<div class="bt-party side"><div class="who"><span class="name">${me}</span><span class="detail">Level ${s.level}</span>${pop}</div>
             ${gauge(f, 'xp', 'Experience', s.xp, s.xpNext, 'xp', `${s.xp} / ${s.xpNext}`)}
             ${gauge(f, 'vit', 'Vitality', f.vit, f.vmax, 'hp', `${f.vit} / ${f.vmax}`)}${gauge(f, 'stam', 'Stamina', f.stam, ceil.stam, 'stamina', `${f.stam} / ${ceil.stam}`)}${gauge(f, 'foc', 'Focus', f.foc, ceil.foc, 'focus', `${f.foc} / ${ceil.foc}`)}${gauge(f, 'mor', 'Morale', f.mor, ceil.mor, 'nerve', `${f.mor} / ${ceil.mor}`)}
-            <p class="line two" data-tip="${hurtTip(f.myHurt)}"><span class="k">Hurt</span><span class="v">${raw(hurt)}</span></p>
             <div class="carried">${ui.itemTile("Recruit's Practice Blade", { stat: ui.statOf("Recruit's Practice Blade") })}${drink}</div></div>`;
-        return ui.sidePanel('You', body);
+        // What is hurt comes last: a list that grows grows into the room below it and moves nothing above.
+        // The hurt parts, one to a row, in the room the panel has left: a visible pager turns the page when there are more rows than room.
+        const rows = [...f.foeHurt.map((h) => ['It', h]), ...f.myHurt.map((h) => ['You', h])];
+        const hurtRow = html`<section class="bt-hurt fill"><h3 class="sh">What is hurt</h3>${ui.pager(rows.length ? rows : [['', null]], { key: 'bthurt', render: ([who, h]) => (h ? html`<p class="line hurt" data-tip="${part(h[0])}${h[1] === 'wounded' ? '' : ' (' + h[1] + ')'}"><span class="k">${who}</span><span class="v"><span class="wound" data-severity="${severity(h[1])}">${part(h[0])}${h[1] === 'wounded' ? '' : ` (${h[1]})`}</span></span></p>` : html`<p class="line hurt"><span class="v muted">nothing is known to be hurt</span></p>`) })}</section>`;
+        return ui.sidePanel('You', html`${body}${clock}${hurtRow}`, { cls: 'bt-left' });
     }
 
     function timeline(f, c) {
@@ -377,16 +378,17 @@
         const segs = phaseSegs(a, scale, true);
         const cue = f.cue ? word('cue', f.cue) : null;
         let verdict;
-        if (lands === null) verdict = cue ? `It shows ${cue}; when it lands is not readable.` : 'You can read nothing of its next blow.';
+        if (lands === null) verdict = 'When its blow lands is not readable.';
         else if (w.held) verdict = lands < w.from ? `Its blow lands in ${plural(lands, 'tick')}, before your ${LABEL[a].toLowerCase()} is up (from tick ${w.from}).` : lands <= w.to ? `Its blow lands in ${plural(lands, 'tick')}, inside your ${LABEL[a].toLowerCase()} (ticks ${w.from} to ${w.to}).` : `Its blow lands in ${plural(lands, 'tick')}, after your ${LABEL[a].toLowerCase()} has ended (tick ${w.to}).`;
         else if (def(a).intent && def(a).intent.includes('damage')) verdict = lands < w.from ? `Its blow lands in ${plural(lands, 'tick')}, ${plural(w.from - lands, 'tick')} before your ${LABEL[a].toLowerCase()} resolves.` : lands > w.from ? `Your ${LABEL[a].toLowerCase()} resolves at tick ${w.from}, ${plural(lands - w.from, 'tick')} before its blow lands.` : `Your ${LABEL[a].toLowerCase()} and its blow land on the same tick.`;
         else verdict = `Its blow lands in ${plural(lands, 'tick')}; ${LABEL[a].toLowerCase()} takes ${plural(t, 'tick')}.`;
         const ruler = [0, 10, 20, 30, 40].filter((n) => n <= scale);
-        return html`<section class="bt-time" id="bt-time" aria-label="The clock: your move against its blow">
-            <div class="trow"><span class="tk">You</span><div class="lane">${segs}</div><span class="tn">${LABEL[a]}</span></div>
-            <div class="trow"><span class="tk">It</span><div class="lane foe">${lands === null ? html`<i class="unread"></i>` : html`<i class="land" style="left:${(100 * lands) / scale}%" data-tip="Its blow lands\nin ${plural(lands, 'tick')}"></i>`}</div><span class="tn">${cue || 'nothing readable'}</span></div>
-            <div class="trow ruler"><span class="tk"></span><div class="lane">${ruler.map((n) => html`<b style="left:${(100 * n) / scale}%">${n}</b>`)}</div><span class="tn muted">ticks from now</span></div>
-            <p class="verdict">${verdict}</p></section>`;
+        const reading = cue || html`<span class="muted">nothing readable</span>`;
+        return html`<section class="bt-time" id="bt-time" aria-label="The clock: your move against its blow"><h3 class="sh">The clock <span class="aside">ticks from now</span></h3>
+            <div class="trow"><span class="tk">You</span><span class="tn">${LABEL[a]}</span><div class="lane">${segs}</div></div>
+            <div class="trow it"><span class="tk">It</span><span class="tn">${reading}</span><div class="lane foe">${lands === null ? html`<i class="unread"></i>` : html`<i class="land" style="left:${(100 * lands) / scale}%" data-tip="Its blow lands\nin ${plural(lands, 'tick')}"></i>`}</div></div>
+            <div class="ruler"><div class="lane">${ruler.map((n) => html`<b style="left:${(100 * n) / scale}%">${n}</b>`)}</div></div>
+            <p class="verdict">${verdict || ''}</p></section>`;
     }
 
     // The description panel: everything the person may know of the move under the cursor (or of the part last pointed at), every row in its own slot, filled or not.
@@ -397,9 +399,9 @@
         const cost = costOf(a).length ? costOf(a).map(([k, v]) => html`<span class="u ${k}">${v} ${k}</span>`) : html`<span class="muted">nothing</span>`;
         const head = named ? html`<b>${LABEL[a]} at the ${part(p)}</b><span class="tags">${d.tags.map((t) => html`<span class="tag">${t}</span>`)}<span class="tag${cond ? ' hurt' : ''}">${cond ? `${part(p)}: ${cond}` : 'nothing known hurt there'}</span></span>` : html`<b>${LABEL[a]}</b><span class="tags">${d.tags.map((t) => html`<span class="tag">${t}</span>`)}</span>`;
         return html`<section class="bt-desc" id="bt-desc"><header>${head}</header>
-            <p class="says" data-tip="${d.says}">${fmt.first(d.says)}</p>
+            <p class="says">${d.says}</p>
             <dl class="rows">
-                <div class="r-cost"><dt>Cost</dt><dd>${cost}${short ? html` <span class="wound">(have ${have})</span>` : html` <span class="muted">(have ${f.stam}${costOf(a).some(([k]) => k === 'focus') ? ` / ${f.foc}` : ''})</span>`}</dd></div>
+                <div class="r-cost"><dt>Cost</dt><dd>${cost}${short ? html` <span class="wound">you have ${have} stamina</span>` : html` <span class="muted">you have ${f.stam} stamina${costOf(a).some(([k]) => k === 'focus') ? ` and ${f.foc} focus` : ''}</span>`}</dd></div>
                 <div class="r-time"><dt>Timing</dt><dd>${x.timing}<span class="mini" data-tip="Drawn against the longest move, ${maxTicks()} ticks">${phaseSegs(a, maxTicks())}</span></dd></div>
                 <div class="r-power"><dt>Power</dt><dd>${x.power.length ? x.power.map((q, i) => html`${i ? html` <span class="sep">·</span> ` : ''}${q}`) : html`<span class="muted">no figure of its own</span>`}</dd></div>
                 <div class="r-aims"><dt>Aims at</dt><dd>${x.who}${x.needs ? html` <span class="muted">· needs ${x.needs}</span>` : ''}${x.bits.length ? html` <span class="muted">· ${x.bits.join(', ')}</span>` : ''}</dd></div>
@@ -442,7 +444,6 @@
                 ${messageWindow(s, f)}
                 ${G.failureBox(route) ? html`<div class="bt-fail">${G.failureBox(route)}</div>` : ''}
                 <div class="bt-scene">${foeStage(s, f, c, pop.foe)}</div>
-                ${timeline(f, c)}
                 ${commandWindow(s, f, c)}
             </div>`,
         };

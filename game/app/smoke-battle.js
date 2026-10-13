@@ -24,7 +24,7 @@
     // ---- the focus layout: you on the left, what is known of the foe and the log on the right, the decision in the centre
     const lay = G.views.fight(S(), G.route());
     check('the fight asks for the focus layout with a left panel (you) and a right panel (the foe and the log)', lay.layout === 'focus' && /sidepanel/.test(String(lay.left)) && /bt-foecard/.test(String(lay.right)) && /bt-fightlog/.test(String(lay.right)) && /data-tour="battle-log"/.test(String(lay.right)));
-    check('the left panel tells you: level, experience, the four gauges, what is hurt, the blade and a draught tile that drinks', ['Level', 'Experience', 'Vitality', 'Stamina', 'Focus', 'Morale', 'Hurt'].every((w) => String(lay.left).includes(w)) && /data-act="battle-move"[^>]*drink-draught/.test(String(lay.left).replace(/&quot;/g, '"')) && /Recruit/.test(String(lay.left)));
+    check('the left panel tells you: level, experience, the four gauges, what is hurt, the blade and a draught tile that drinks', ['Level', 'Experience', 'Vitality', 'Stamina', 'Focus', 'Morale', 'What is hurt'].every((w) => String(lay.left).includes(w)) && /data-act="battle-move"[^>]*drink-draught/.test(String(lay.left).replace(/&quot;/g, '"')) && /Recruit/.test(String(lay.left)));
     check('the right panel gives the pack’s first sentence of the foe, what your fights showed, and its cue now', /It shows/.test(String(lay.right)) && /Your fights/.test(String(lay.right)) && String(lay.right).includes(G.fmt.first(G.data.foes[S().fight.kind].lede).slice(0, 30)));
 
     // ---- every move is a visible button: five columns, nothing behind a group, no second step
@@ -123,7 +123,7 @@
     // ---- a draught is a move with its pack figures, and the belt is told
     onFight();
     G.ui.state.bCur = 'drink-draught'; G.render();
-    check('the draught button shows the count on the belt and its pack figures (40 vitality, 12 if drunk lately)', /Draught ×2/.test(text('.bt-cmd .cell[data-a="drink-draught"]')) && /restores 40 vitality \(12 if drunk within/.test(text('#bt-desc')), text('#bt-desc'));
+    check('the draught button shows the count on the belt and its pack figures (40 vitality, 12 if drunk lately)', /Draught ×2/.test(text('.bt-cmd .cell[data-a="drink-draught"]')) && /restores 40 vitality at once, 12 if one was drunk in the last 240 ticks/.test(text('#bt-desc')), text('#bt-desc'));
 
     out.insertAdjacentHTML('beforeend', `SMOKE-BATTLE: ${passed} passed, ${failed} failed\n`);
     fresh(); act('take-seat', {}); location.hash = '#/here'; G.render();

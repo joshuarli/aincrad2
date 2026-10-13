@@ -121,8 +121,8 @@
 .bodyline { flex: none; }
 .bodyline .kv { grid-template-columns: 40px 1fr; border-bottom: 0; padding: 0; }
 .ycols .cats { flex: none; }
-.egobox { flex: none; display: none; }
-.egobox .ego { max-height: 120px; margin-top: 0; }
+.egobox { flex: none; }
+.egobox .ego { max-height: 96px; margin-top: 0; }
 .more-link { margin-left: var(--s2); font-weight: 400; color: var(--muted); }
 .skillgrid .pbody.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s1) var(--s4); }
 .skchip { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: 2px 0; border-bottom: 1px solid var(--rule); }
@@ -135,10 +135,19 @@
 .skb.off { border-style: dashed; opacity: .6; }
 .ycols .kv { padding: var(--s1) 0; }
 .ycols .items { margin-top: var(--s1); }
-@media (min-height: 940px) { .egobox { display: block; } }
-@media (max-height: 800px) { .youpage .lede { display: none; } .youpage { padding: var(--s2) var(--s3); gap: var(--s2); } .lane { height: 26px; } .lane svg { height: 18px; } }
-@media (max-height: 700px) { .youpage .kind { display: none; } }
+@media (max-height: 800px) { .youpage { padding: var(--s2) var(--s3); gap: var(--s2); } .lane { height: 26px; } .lane svg { height: 18px; } }
 .packbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
 .packbar .also { display: inline-flex; gap: var(--s2); grid-template-columns: none; }
 .packbar .also .vtile { min-height: 0; padding: 4px var(--s3); }
 .ycols .axis span:last-child { transform: translateX(-100%); }
+
+/* You: the head is two blocks side by side (who, then the figures), so the lede and the kind line show at every size */
+.youpage .yhead { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "kind facts" "title facts" "lede facts" "fail fail"; column-gap: var(--s5); align-items: start; }
+.youpage .yhead > .kind { grid-area: kind; } .youpage .yhead > .title { grid-area: title; } .youpage .yhead > .lede { grid-area: lede; margin-top: var(--s1); max-width: none; }
+.youpage .yhead > .facts { grid-area: facts; display: grid; grid-template-columns: repeat(2, auto); gap: var(--s2) var(--s4); margin: 0; padding: 0; border: 0; }
+.youpage .yhead > .now { grid-area: fail; }
+.ycols > .col:first-child { display: grid; grid-template-rows: minmax(0, 1.3fr) auto minmax(0, 1.4fr); }
+.ycols > .col:first-child > .section { display: flex; flex-direction: column; min-height: 0; overflow: hidden; }
+.ycols .row.dated .when { flex-basis: 48px; }
+@media (max-height: 800px) { .ycols .row.person { padding: 2px 0; } }
+.mats .itile.sm .badge { display: inline-block; }

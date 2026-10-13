@@ -93,6 +93,12 @@ writes one numbered contact-sheet PDF.
    1280x720, 1440x900 and 1920x1080 and fails on a scrollbar, an overflowing document, a region that holds more than it shows, or clipped content; a lane's route that is not
    fitted yet is in `PENDING` in `app/smoke-fit.js` (printed, not failing) and leaves the list when it passes. Headless:
    `Chrome --headless=new --window-size=1440,987 --dump-dom --virtual-time-budget=120000 file:///.../game/test-fit.html` (the window adds 87 px of its own chrome to the 900).
+   **Nothing is cut either (the no-truncation rule).** The no-scroll rule is met by design, never by cutting content: no `text-overflow: ellipsis`, no line clamp, no word cut off by its box,
+   no `display: none` or `visibility: hidden` inside a height or width media query, no type below `--t-small` (12 px), no string shortened by code. Density steps change type size, spacing,
+   columns, row heights, which region a thing lives in and how a list pages; never the words. Long text lives in a region that wraps (a side panel, a wider column); short labels are
+   written short at the source (a verb's detail is at most six words). `test-fit.html` fails on a computed ellipsis or clamp, a cut-off word, and clipped text in routes, sheets, cards and
+   the tutorial; it prints the visible words of every route and state as `DIGEST` lines, and `scripts/visual/game_fitcheck.py` runs it at 1280x720, 1440x900 and 1920x1080, diffs the
+   digests (any word missing at one size is listed), greps the source, and prints the offenders by lane.
 2. **Nothing is revealed.** There is no `More`: every action is a visible button. A long list of things pages (with a visible pager); detail is a hover card or a sheet.
    `ui.moreTile`/`ui.moreTray` are legacy (no tile, a tray that is always open) so a lane that still calls them does not break while it moves its items onto the screen.
 3. **The page does not jerk.** `G.render` draws with `ui.morph`, not `innerHTML`: a node that is still there keeps its scroll, focus, hover, animation and picture. Controls are matched by

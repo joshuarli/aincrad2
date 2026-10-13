@@ -2173,7 +2173,9 @@ def cmd_pdf(args):
         labels = json.loads((base / "labels.json").read_text(encoding="utf8")) if (base / "labels.json").exists() else {}
         first, second = labels.get("first", {"dir": "a", "label": "A · The Chronicle"}), labels.get("second", {"dir": "b", "label": "B · The Console"})
         before_label = labels.get("before", "Before (the app now)")
-        shots_a, shots_b = work("mock-shots-" + (args.triptych + "/" + first["dir"]).replace("/", "-")), work("mock-shots-" + (args.triptych + "/" + second["dir"]).replace("/", "-"))
+        # a column whose pngs already exist (`"png": true`) reads them from its folder instead of from `vis mocks` shots
+        shots_a = base / first["dir"] if first.get("png") else work("mock-shots-" + (args.triptych + "/" + first["dir"]).replace("/", "-"))
+        shots_b = base / second["dir"] if second.get("png") else work("mock-shots-" + (args.triptych + "/" + second["dir"]).replace("/", "-"))
         thesis = notes_html(base / "philosophy.md")
         pages.append(f'<section class="pair"><h2>Two directions <span>read this first</span></h2><div class="notes" style="columns:2">{thesis}</div></section>')
         for png in sorted((base / "before").glob("[0-9][0-9]-*.png")):

@@ -4,8 +4,8 @@
      - any element scrolls (overflow auto or scroll anywhere), or holds more than its box shows (scrollHeight > clientHeight + 1) without being a fitted region;
      - any content is clipped: an element reaches past the edge of the ancestor that clips it.
    Run it at each size we support:  Chrome --headless=new --window-size=1440,900 --dump-dom --virtual-time-budget=60000 game/test-fit.html   (and 1280,720; 1920,1080)
-   A route listed in PENDING has not been fitted yet by its lane: its offenders are printed as PENDING lines and do not fail the run; remove the route from the list when
-   its lane has fixed it, and from then on the check holds. Routes not listed are enforced. */
+   Every route is enforced: there is no pending list. THE NO-TRUNCATION RULE: no ellipsis, no line clamp, no word cut off, no content hidden at a size; and the visible
+   words of every route and state are printed as DIGEST lines, which scripts/visual/game_fitcheck.py compares across the three sizes (and it greps the source). */
 (function () {
     'use strict';
     const G = window.G, out = document.getElementById('out');
@@ -14,9 +14,6 @@
     const check = (name, ok, extra) => { if (ok) passed++; else failed++; log(`${ok ? 'PASS' : 'FAIL'} ${name}${ok ? '' : ' ' + JSON.stringify(extra === undefined ? '' : extra)}`); };
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const SIZE = `${innerWidth}x${innerHeight}`;
-
-    // The screens other lanes own and have not yet fitted. A lane removes its routes from this list when they pass.
-    const PENDING = new Set();
 
     const label = (el) => `${el.tagName.toLowerCase()}${el.id ? '#' + el.id : ''}${el.className && typeof el.className === 'string' ? '.' + el.className.trim().split(/\s+/).slice(0, 2).join('.') : ''}`;
     const hiddenBox = (el) => { if (!el.getClientRects().length) return true; for (let n = el; n && n !== document.body; n = n.parentElement) if (n.hidden) return true; return false; };
@@ -34,8 +31,28 @@
             if (/(auto|scroll)/.test(cs.overflowY + cs.overflowX) && el.tagName !== 'HTML' && el.tagName !== 'BODY') { bad.push(`${label(el)} scrolls (overflow ${cs.overflowY}/${cs.overflowX})`); continue; }
             if (hiddenBox(el)) continue;
             const clips = /(hidden|clip)/.test(cs.overflowY);
-            if (clips && el.scrollHeight > el.clientHeight + 1 && cs.textOverflow !== 'ellipsis') bad.push(`${label(el)} holds more than it shows (${el.scrollHeight} > ${el.clientHeight})${el.matches(FITTED) ? ' [fitted region still overflows]' : ''}`);
-            if (/(hidden|clip)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1 && cs.textOverflow !== 'ellipsis' && !el.closest('svg')) bad.push(`${label(el)} holds more than it shows sideways (${el.scrollWidth} > ${el.clientWidth})`);
+            if (clips && el.scrollHeight > el.clientHeight + 1 ) bad.push(`${label(el)} holds more than it shows (${el.scrollHeight} > ${el.clientHeight})${el.matches(FITTED) ? ' [fitted region still overflows]' : ''}`);
+            if (/(hidden|clip)/.test(cs.overflowX) && el.scrollWidth > el.clientWidth + 1 && !el.closest('svg')) bad.push(`${label(el)} holds more than it shows sideways (${el.scrollWidth} > ${el.clientWidth})`);
+        }
+        // NO TRUNCATION: no ellipsis, no line clamp, anywhere (even where it happens not to bite today), and no word cut off by the box that holds it.
+        for (const el of els) {
+            if (el.closest('svg') && el.tagName.toLowerCase() !== 'svg') continue;
+            const cs = getComputedStyle(el);
+            if (cs.textOverflow === 'ellipsis' || cs.textOverflow.includes('ellipsis')) bad.push(`${label(el)} uses text-overflow: ellipsis`);
+            const lc = cs.webkitLineClamp || cs.getPropertyValue('-webkit-line-clamp');
+            if (lc && lc !== 'none' && lc !== 'normal' && lc !== '0') bad.push(`${label(el)} uses line-clamp ${lc}`);
+        }
+        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            const text = n.nodeValue; if (!/\S/.test(text)) continue;
+            const host = n.parentElement; if (!host || hiddenBox(host) || host.closest('svg')) continue;
+            const clip = (() => { for (let a = host; a && a !== document.body; a = a.parentElement) { const c = getComputedStyle(a); if (/(hidden|clip)/.test(c.overflowX + c.overflowY) && a.getClientRects().length) return a; } return null; })();
+            if (!clip) continue;
+            const b = clip.getBoundingClientRect(), range = document.createRange(); range.selectNodeContents(n);
+            if (!Array.from(range.getClientRects()).some((r) => r.width && (r.right > b.right + 1 || r.bottom > b.bottom + 1 || r.left < b.left - 1 || r.top < b.top - 1))) continue;
+            const words = []; const re = /\S+/g; let m;
+            while ((m = re.exec(text)) && words.length < 6) { const w = document.createRange(); w.setStart(n, m.index); w.setEnd(n, m.index + m[0].length); const r = w.getBoundingClientRect(); if (r.width && (r.right > b.right + 1 || r.bottom > b.bottom + 1)) words.push(m[0]); }
+            if (words.length) bad.push(`text cut off in ${label(clip)}: ${words.join(' ')}`);
         }
         // Clipped content: a box that reaches past the ancestor that clips it.
         for (const el of root.querySelectorAll('*')) {
@@ -57,6 +74,30 @@
         return [...new Set(bad)];
     }
 
+    // CONTENT PARITY: the words a person can read in a region, the same at every window size. Paged and folded content counts (it is a tap away, not gone); what the page
+    // numbers say and what a size does to the pager does not. Content that a size hides with CSS (display: none, visibility) is missing from this digest, and the
+    // check that compares the digests of the three sizes (scripts/visual/game_fitcheck.py) lists the words.
+    const SKIP = '.pnav, .tailbar, .pn';
+    function visibleText(root) {
+        const parts = [];
+        (function walk(node, allowHidden) {
+            if (node.nodeType === 3) { const t = node.nodeValue.replace(/\s+/g, ' ').trim(); if (t) parts.push(t); return; }
+            if (node.nodeType !== 1) return;
+            const el = node;
+            if (el.matches && el.matches(SKIP)) return;
+            if (el.dataset && el.dataset.countTo !== undefined) { parts.push(el.dataset.suffix !== undefined ? G.fmt.n(Number(el.dataset.countTo)) + el.dataset.suffix : el.dataset.countTo); return; }
+            const tag = el.tagName.toLowerCase();
+            if (tag === 'script' || tag === 'style' || tag === 'template') return;
+            const paged = el.hidden && (el.matches('[data-pi]') || (el.parentElement && el.parentElement.matches('.tailbody')));
+            const cs = getComputedStyle(el);
+            if (!allowHidden && !paged && (cs.display === 'none' || cs.visibility === 'hidden')) return;
+            Array.from(el.childNodes).forEach((c) => walk(c, allowHidden || paged));
+        })(root, false);
+        return parts.join(' ').replace(/\s+/g, ' ').trim();
+    }
+    const digestOf = (extra) => ['#strip', '.lcol', '#stage', '.ctx', ...(extra || [])].map((sel) => { const el = document.querySelector(sel); return el ? visibleText(el) : ''; }).join(' | ');
+    const digest = (name, text) => log(`DIGEST ${name}\t${text}`);
+
     const act = (n, a) => G.act(n, a);
     const go = (route) => { history.replaceState(null, '', '#/' + route); G.render(); };
     const newLife = () => { try { sessionStorage.removeItem('aincrad-prototype-v1'); } catch (e) { /* none */ } G.state = G.fresh(); G.boot(G.state); G.paused = true; };
@@ -71,14 +112,13 @@
         for (let i = 0; i < 6; i++) act('wait', { minutes: 60 });
     }
     const report = (what, bad, route) => {
-        const pending = route && PENDING.has(route);
         if (!bad.length) { check(`${what} fits`, true); return; }
-        if (pending) { log(`PENDING ${what}: ${bad.length} offender(s): ${bad.slice(0, 6).join(' | ')}${bad.length > 6 ? ' | ...' : ''}`); return; }
         check(`${what} fits`, false, bad.slice(0, 6));
     };
     async function draw(route, name) {
         go(route); ui().fit(); await sleep(420); ui().fit();
         report(`${name || route} @${SIZE}`, offenders(document.documentElement), route.split(/[/?]/)[0]);
+        digest(name || route, digestOf());
     }
     const ui = () => G.ui;
 
@@ -109,14 +149,16 @@
         for (const spec of [['person', 'player', 55], ['an item', 'item', 'Herbal Draught'], ['a place', 'place', 1], ['a creature', 'foe', 'frenzy-boar']]) {
             G.sheet(spec[1], spec[2]); await sleep(150); ui().fit();
             report(`a ${spec[0]} sheet @${SIZE}`, offenders(document.querySelector('.modal-layer:not(.closing)') || document.body));
+            digest(`a ${spec[0]} sheet`, visibleText(document.querySelector('.modal-layer:not(.closing)') || document.body));
             ui().closeSheets(); document.querySelectorAll('.modal-layer').forEach((l) => l.remove()); await sleep(50);
         }
         const folded = String(G.ui.fold(90, { id: 'probe', title: 'Everyone here', render: () => G.ui.pager(Array.from({ length: 90 }, (_, i) => i), { key: 'probe', render: (i) => G.ui.html`<p>Person ${i}</p>` }) }));
         G.sheet('fold', 'probe'); await sleep(150); ui().fit(); await sleep(50); ui().fit();
         report(`a folded list in a sheet @${SIZE}`, offenders(document.querySelector('.modal-layer:not(.closing)')));
+        digest('a folded list in a sheet', visibleText(document.querySelector('.modal-layer:not(.closing)')));
         check('a folded list pages inside its sheet', Number((document.querySelector('.modal-layer:not(.closing) [data-pager]') || { dataset: {} }).dataset.pages) > 1);
         ui().closeSheets(); document.querySelectorAll('.modal-layer').forEach((l) => l.remove());
-        const t = document.querySelector('#stage .vtile'); if (t) { t.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, clientX: 10, clientY: 10 })); await sleep(250); const tip = document.querySelector('#tips .tip'); if (tip) { const r = tip.getBoundingClientRect(); check(`a hover card stays inside the window @${SIZE}`, r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, [r.left, r.top, r.right, r.bottom]); } }
+        const t = document.querySelector('#stage .vtile'); if (t) { t.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, clientX: 10, clientY: 10 })); await sleep(250); const tip = document.querySelector('#tips .tip'); if (tip) { report(`a hover card @${SIZE}`, offenders(tip)); digest('a hover card', visibleText(tip)); const r = tip.getBoundingClientRect(); check(`a hover card stays inside the window @${SIZE}`, r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, [r.left, r.top, r.right, r.bottom]); } }
 
         // the tutorial's cards and its checklist
         if (G.tutorial && G.tutorial.restart) {
@@ -131,6 +173,11 @@
             if (card && !card.hidden) { const r = card.getBoundingClientRect(); if (r.right > innerWidth + 1 || r.bottom > innerHeight + 1) bad.push('task card reaches past the window'); }
             const dock = document.getElementById('tut-dock'); if (dock && !dock.hidden) { const chip = dock.querySelector('.cl'); if (chip) { chip.click(); await sleep(50); const r = dock.getBoundingClientRect(); if (r.top < 0) bad.push('the checklist reaches past the top of the window'); chip.click(); } }
             report(`the tutorial's cards @${SIZE}`, bad);
+            // every card of the tour and the first tasks, read in full: no word cut, the same words at every size
+            life(); go('here'); G.tutorial.restart(); await sleep(150);
+            for (let i = 0; i < 6; i++) { const c = document.getElementById('tut-card'); if (c && !c.hidden) { report(`tutorial card ${i + 1} @${SIZE}`, offenders(c)); digest(`tutorial card ${i + 1}`, visibleText(c)); } const nx = document.querySelector('#tut-card [data-tut="next"]'); if (nx) nx.click(); await sleep(60); }
+            const dk = document.getElementById('tut-dock'); if (dk && !dk.hidden) { const chip = dk.querySelector('.cl'); if (chip) chip.click(); await sleep(50); report(`the tutorial checklist @${SIZE}`, offenders(dk)); digest('the tutorial checklist', visibleText(dk)); }
+            const help = document.querySelector('#strip .help'); if (help) { help.click(); await sleep(50); const menu = document.getElementById('tut-menu'); if (menu && !menu.hidden) { report(`the help menu @${SIZE}`, offenders(menu)); digest('the help menu', visibleText(menu)); } }
             G.tutorial.dismiss();
         }
         app.hidden = true;
