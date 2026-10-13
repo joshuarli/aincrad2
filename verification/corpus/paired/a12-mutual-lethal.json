@@ -1,0 +1,28 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/1",
+  "row": "A12",
+  "operation": "same-tick battle strikes with and without mutual lethality",
+  "source_boundary": "Battle::resolve_action and terminal settlement",
+  "trace_source": "verification/corpus/battle/fight.trace.jsonl",
+  "trace_case": "f-mutual-lethal-same-tick",
+  "contrast_field": "/params/anatomy/actors/1/vitality",
+  "scope": "Both cases retain the same two actors, strike definitions, same-tick submissions, and advances. Only actor 1's initial vitality changes. This distinguishes a mutual-lethal setup from one where actor 1 survives the first strike; it does not establish the full battle phase, released-effect lifecycle, or settlement-completion claims.",
+  "case": {
+    "id": "f-mutual-lethal-same-tick",
+    "role": "case",
+    "input": {
+      "source_case": "f-mutual-lethal-same-tick",
+      "actor_1_vitality": 15
+    },
+    "expected": "both actors begin within lethal range of the same-tick strikes"
+  },
+  "control": {
+    "id": "f-mutual-lethal-single-survivor-control",
+    "role": "valid-control",
+    "input": {
+      "source_case": "f-mutual-lethal-same-tick",
+      "actor_1_vitality": 1000
+    },
+    "expected": "actor 1 can survive the first strike, exposing the counteraction and terminal result"
+  }
+}
