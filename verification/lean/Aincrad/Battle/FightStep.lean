@@ -68,8 +68,8 @@ def FS.cancelLostSources (fp : FightPack) (s : FS) (a : Nat) : FS :=
   | none => s
   | some x => (List.range x.clocks.length).foldl (FS.lostStep fp a) s
 
-/-- The engine's `remove_from_fight`: startup actions are cancelled and every clock is
-bumped, except an action released this very tick, which still lands. -/
+/-- Removing a fighter cancels every action still in startup, including one released for
+this tick, then invalidates every clock. Already launched work lives outside the clocks. -/
 def FS.removeFromFight (fp : FightPack) (s : FS) (a : Nat) : FS :=
   match s.fx? a with
   | none => s
@@ -78,16 +78,14 @@ def FS.removeFromFight (fp : FightPack) (s : FS) (a : Nat) : FS :=
       match (s.fx? a).bind (·.clock? c) with
       | some k =>
         match k.action with
-        | some act => if k.phase = .startup && !act.released then s.cancelAction fp a c 1 else s
+        | some _ => if k.phase = .startup then s.cancelAction fp a c 1 else s
         | none => s
       | none => s) s
     let s := (List.range x.clocks.length).foldl (fun s c =>
       match (s.fx? a).bind (·.clock? c) with
-      | some k =>
-        let keep := k.action.any fun act => act.released && act.resolveAt = s.now
-        if keep then s
-        else s.modClock a c fun k => { k with generation := k.generation + 1, action := none,
-                                              phase := .idle }
+      | some _ =>
+        s.modClock a c (fun k => { k with generation := k.generation + 1, action := none,
+                                          phase := .idle })
       | none => s) s
     { s with pending := match s.pending with
       | some (p, _) => if p = a then none else s.pending
