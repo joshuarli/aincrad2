@@ -82,6 +82,18 @@ fn an_outing_that_lost_one_of_its_own_is_not_labelled_as_having_come_home() {
 }
 
 #[test]
+fn an_outing_with_no_sheet_names_its_leader_as_a_mention() {
+    // A leader who has died is drawn as dead only where they are a mention.
+    let mut saved=raided();
+    saved.world.expeditions[0].ending=Ending::Home;
+    saved.world.expeditions[0].company=Band::Alone;
+    let ctx=context(&saved);
+    let linked=ctx.expedition_label_linked(ExpeditionId(0));
+    assert!(linked.contains(&format!("data-ref=\"{}\"",Ref::Player(PlayerId(0)).key())),"{linked}");
+    assert_eq!(unlinked(&linked),escape(&ctx.expedition_label(ExpeditionId(0))));
+}
+
+#[test]
 fn a_raids_sheet_says_how_it_went_in_who_answered_what_it_took_and_what_weighed_most_of_what_happened() {
     let saved=raided();let ctx=context(&saved);
     let sheet=sheet(&ctx,Ref::Expedition(ExpeditionId(0)));let said=plain(&sheet);

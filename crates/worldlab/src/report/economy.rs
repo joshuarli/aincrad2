@@ -313,12 +313,6 @@ impl Ctx<'_> {
             said=>self.say_plain("economy-flow-said",&[("{col}",grouped(u64::try_from(whole).expect("col is not negative")))]),
         }
     }
-    /// The flow of col alone, as a figure the front page holds: nothing where nothing changed hands.
-    pub(super) fn economy_flow(&self)->String {
-        let economy=self.economy();
-        if economy.is_quiet() {return String::new();}
-        self.assets.render("economy.html",context! {only_flow=>true,flow=>self.col_flow(economy)})
-    }
     /// The economy as a section of the story, or nothing in a world where nothing changed hands.
     pub(super) fn economy_section(&self,anchor:&str)->String {
         let economy=self.economy();

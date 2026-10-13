@@ -20,6 +20,13 @@ use super::grouped;
 /// a life's to its sheet.
 const WORLD_WIDTH:i64=580;
 pub(super) const LIFE_WIDTH:i64=470;
+/// The rows marks sharing a day stand in: the fights and the finds.
+const FIGHT_ROWS:usize=2;
+const FIND_ROWS:usize=3;
+/// The height of the row of daggers above a strip's kept fights.
+const DAGGER_ROW:i64=12;
+/// How close a numbered day may stand to the day a floor fell before it gives way, in a plot's own units.
+const FELL_CLEARANCE:i64=24;
 
 
 /// The first minute of a day.
@@ -45,7 +52,9 @@ impl Scale {
 }
 
 /// The days along the foot of a timeline, for a template to draw: where the ticks fall and which days are numbered.
-pub(super) fn axis(scale:&Scale,days:u32)->Value {
+/// `fells` are the days a floor fell, each at its place on the scale: a day the page marks in its accent is numbered once,
+/// and the tick numbers close beside it give way.
+pub(super) fn axis(scale:&Scale,days:u32,fells:&[(i64,u32)])->Value {
     let first=scale.first_day();
     let step:u32=match days-first {0..=20=>2,21..=60=>5,61..=150=>10,_=>30};
     let mut ticks=String::new();let mut labels=Vec::new();
@@ -56,10 +65,12 @@ pub(super) fn axis(scale:&Scale,days:u32)->Value {
         let x=scale.x(day_start(day));
         write!(ticks,"M{x} 0v4").expect("string write");
         if last&&scale.width-x<34 {continue;}
+        if fells.iter().any(|(at,_)|(at-x).abs()<FELL_CLEARANCE) {continue;}
         labels.push(context! {x,day,anchor=>if x<8 {"start"} else if x>scale.width-8 {"end"} else {"middle"}});
     }
     if last {labels.push(context! {x=>scale.width,day=>days,anchor=>"end"});}
-    context! {first,last=>days,width=>scale.width,ticks,labels}
+    let fells:Vec<_>=fells.iter().map(|(x,day)|context! {x,day}).collect();
+    context! {first,last=>days,width=>scale.width,ticks,labels,fells}
 }
 
 /// Marks that share a day sit in rows: the first on the lane's middle line, the rest above and below it by turns.
@@ -103,7 +114,9 @@ impl Ctx<'_> {
         let told_floors:Vec<_>=told.floors.iter().filter(|floor|self.floor.is_none_or(|told|floor.floor==told)).collect();
         // The front page's strip lays the floors end to end on one row; the full timeline staggers them so each is named in full.
         let floor_rows=if compact {1} else {i64::try_from(told_floors.len()).expect("floors fit")};
-        let floors_height=floor_rows*28;let mut said=Vec::new();
+        // The strip sets each floor's bar lower under its name, so that the name and the bar read as two things.
+        let bar=if compact {28} else {15};
+        let floors_height=if compact {40} else {floor_rows*28};let mut said=Vec::new();
         let rows:Vec<_>=told_floors.iter().enumerate().map(|(row,floor)| {
             let (from,to)=(scale.x(floor.opened),scale.x(floor.cleared.unwrap_or(told.end)));
             let state=match floor.cleared {Some(at)=>self.say_plain("timeline-floor-fell",&[("{day}",at.day().to_string())]),None=>self.say_plain("timeline-floor-standing",&[])};
@@ -117,8 +130,10 @@ impl Ctx<'_> {
                 link(match clear.and_then(|clear|self.fight_of(clear.event)) {Some(fight)=>self.opens_fight(fight),None=>self.opens(Ref::Boss(boss),"boss")})
             });
             context! {
-                top=>if compact {0} else {i64::try_from(row).expect("floors fit")*28},label,label_x,anchor,open=>floor.cleared.is_none(),from,to,wide=>(to-from).max(2),fall,
-                reached=>match floor.reached {Some((at,Some(by)))=>Some(context! {x=>scale.x(at),said=>self.say_plain("timeline-floor-first",&[("{day}",at.day().to_string()),("{who}",name(by)),("{floor}",floor.floor.to_string())])}),_=>None},
+                top=>if compact {0} else {i64::try_from(row).expect("floors fit")*28},bar,label,label_x,anchor,open=>floor.cleared.is_none(),from,to,wide=>(to-from).max(2),fall,
+                // On the strip the floors share one row, so a floor first stood on at the fall of the one below has its ring under that
+                // fall's disc: the disc says it.
+                reached=>match floor.reached {Some((at,Some(by))) if !(compact&&told_floors.iter().any(|other|other.cleared.is_some_and(|fell|scale.x(fell)==scale.x(at)))) =>Some(context! {x=>scale.x(at),said=>self.say_plain("timeline-floor-first",&[("{day}",at.day().to_string()),("{who}",name(by)),("{floor}",floor.floor.to_string())])}),_=>None},
                 field_bosses=>floor.field_bosses.iter().map(|(boss,at)|{let (key,kind,result)=self.opens(Ref::Boss(*boss),"boss");context! {key,kind,result,x=>scale.x(*at)}}).collect::<Vec<_>>(),
             }
         }).collect();
@@ -170,7 +185,8 @@ impl Ctx<'_> {
             for mark in raided.iter().copied() {
                 let x=scale.x(mark.time);
                 match mark.step {
-                    RaidStep::Called=>write!(calls,"M{x} 6v8").expect("string write"),
+                    // The strip draws what happened: a call that no company answered is a count the lane's figure leaves out.
+                    RaidStep::Called=>if !compact {write!(calls,"M{x} 6v8").expect("string write");},
                     RaidStep::Mustered=>marks.push(context! {step=>"mustered",x,said=>self.say_counted("timeline-mustered",mark.company,&[("{day}",mark.time.day().to_string()),("{place}",place(mark.location)),("{leader}",name(mark.leader))])}),
                     // The outing tells the raid whole and opens its fight; where the run no longer holds it the mark opens the fight itself.
                     RaidStep::Fought=>marks.push(match (world.expedition_of_event(mark.event),self.fight_of(mark.event)) {
@@ -184,31 +200,43 @@ impl Ctx<'_> {
         };
 
         // Kept fights and the notable works, each a mark where it happened.
-        // The front page's strip keeps the finds on two short rows.
-        let rows=if compact {2} else {3};let pitch=if compact {8} else {9};let height=i64::try_from(rows).expect("rows fit")*pitch+1;
-        let row_y=|seen:&mut HashMap<u32,usize>,day:u32|{let count=seen.entry(day).or_default();let y=height/2+stacked(*count,rows)*pitch;*count+=1;y};
+        // Marks that share a day stand in rows: two for the fights, three for the finds.
+        const PITCH:i64=9;
+        let lane_height=|rows:usize|i64::try_from(rows).expect("rows fit")*PITCH+1;
+        let row_y=|seen:&mut HashMap<u32,usize>,day:u32,rows:usize|{let count=seen.entry(day).or_default();let y=lane_height(rows)/2+stacked(*count,rows)*PITCH;*count+=1;y};
         let kept:Vec<_>=world.fights.iter().filter(|fight|within(fight.time)&&self.fight_budget().granted.contains(&fight.id)).collect();
         // Of all the fights fought in the stretch: the ones before it are the previous floor's.
         let fought_before=self.before.as_ref().map_or(0,|before|before.fought);
         let fought=u64::from(world.fight_count)-fought_before;
         let fights={
             let mut seen=HashMap::new();
-            let marks:Vec<_>=kept.iter().map(|fight|{let (key,kind,result)=self.opens_fight(Ref::Fight(fight.id));context! {key,kind,result,x=>scale.x(fight.time),y=>row_y(&mut seen,fight.time.day())}}).collect();
+            // The strip tells each death as a dagger at the day it fell, above the fights, in place of a lane of its own.
+            let daggers:Vec<_>=if compact {told.deaths.iter().skip(before).map(|death|{
+                let (key,kind,result)=self.opens(Ref::Death(death.player),"death");
+                context! {key,kind,result,x=>scale.midday(death.time.day()),said=>format!("{}, day {}",name(death.player),death.time.day())}
+            }).collect()} else {Vec::new()};
+            let above=if compact {DAGGER_ROW} else {0};
+            let marks:Vec<_>=kept.iter().map(|fight|{let (key,kind,result)=self.opens_fight(Ref::Fight(fight.id));context! {key,kind,result,x=>scale.x(fight.time),y=>above+row_y(&mut seen,fight.time.day(),FIGHT_ROWS)}}).collect();
             context! {
-                height,marks,falls=>self.guides(&scale,height),
+                height=>lane_height(FIGHT_ROWS)+above,marks,daggers,falls=>self.guides(&scale,lane_height(FIGHT_ROWS)+above),
                 figure=>format!("{} of {}",kept.len(),grouped(fought)),
                 said=>self.say_counted("timeline-fights-kept",fought,&[("{kept}",kept.len().to_string())]),
             }
         };
-        let lane=|shelf:Shelf|{
-            let listed:Vec<_>=self.listed_works(shelf).into_iter().filter(|(_,time)|within(*time)).collect();
+        let lane=|shelves:&[Shelf]|{
+            // The lane's words say each shelf it holds by its own count.
+            let held:Vec<Vec<_>>=shelves.iter().map(|shelf|self.listed_works(*shelf).into_iter().filter(|(_,time)|within(*time)).collect()).collect();
+            let said=shelves.iter().zip(&held).map(|(shelf,listed)|self.say_counted(match shelf {Shelf::Events=>"timeline-lane-events",Shelf::Works=>"timeline-lane-works"},listed.len(),&[])).collect::<Vec<_>>().join("; ");
             let mut seen=HashMap::new();
-            let marks:Vec<_>=listed.iter().map(|(work,time)|{let (key,kind,result)=self.opens(Ref::Work(*work),"work");context! {key,kind,result,x=>scale.x(*time),y=>row_y(&mut seen,time.day())}}).collect();
-            context! {height,marks,falls=>self.guides(&scale,height),figure=>if compact {String::new()} else {listed.len().to_string()},said=>self.say_counted(match shelf {Shelf::Events=>"timeline-lane-events",Shelf::Works=>"timeline-lane-works"},listed.len(),&[])}
+            let count=held.iter().map(Vec::len).sum::<usize>();
+            let marks:Vec<_>=held.iter().flatten().map(|(work,time)|{let (key,kind,result)=self.opens(Ref::Work(*work),"work");context! {key,kind,result,x=>scale.x(*time),y=>row_y(&mut seen,time.day(),FIND_ROWS)}}).collect();
+            context! {height=>lane_height(FIND_ROWS),marks,falls=>self.guides(&scale,lane_height(FIND_ROWS)),figure=>if compact {String::new()} else {count.to_string()},said}
         };
-        let (events,works)=(lane(Shelf::Events),lane(Shelf::Works));
+        let (events,works,notable)=(lane(&[Shelf::Events]),lane(&[Shelf::Works]),lane(&[Shelf::Events,Shelf::Works]));
         let col=compact.then(||self.col_lane(&scale));
-        self.assets.render("timeline.html",context! {anchor,compact,col,width=>WORLD_WIDTH,floors,falls=>self.guides(&scale,34),alive,deaths,raids,fights,events,works,days=>axis(&scale,days),since=>(from.0>0).then(||from.day())})
+        // The days a floor fell inside the stretch, which the strip's axis numbers in its accent.
+        let fells:Vec<(i64,u32)>=if compact {told.floors.iter().filter_map(|floor|floor.cleared).filter(|at|i64::from(at.0)>i64::from(from.0)).map(|at|(scale.x(at),at.day())).collect()} else {Vec::new()};
+        self.assets.render("timeline.html",context! {anchor,compact,col,width=>WORLD_WIDTH,floors,falls=>self.guides(&scale,34),alive,deaths,raids,fights,events,works,notable,days=>axis(&scale,days,&fells),since=>(from.0>0).then(||from.day())})
     }
 
     /// The col the purses held at each day the run kept, as one line on the strip's own days, with a rule at each round figure
@@ -217,9 +245,9 @@ impl Ctx<'_> {
         const HEIGHT:i64=52;const PAD:i64=6;
         let held:Vec<(u32,u64)>=self.economy_moments().iter().map(|moment|(moment.minute,moment.economy.held)).collect();
         let most=held.iter().map(|(_,col)|*col).max().unwrap_or(0).max(1);
-        // The smallest round step (1, 2 or 5 of a power of ten) that puts no more than four rules above nothing within the most held.
+        // The smallest round step (1, 2 or 5 of a power of ten) that puts no more than two rules above nothing within the most held.
         let mut step=1u64;
-        'step: loop {for round in [1,2,5] {if most/(step*round)<=4 {step*=round;break 'step;}}step*=10;}
+        'step: loop {for round in [1,2,5] {if most/(step*round)<=2 {step*=round;break 'step;}}step*=10;}
         let y=|col:u64|HEIGHT-PAD-mul_div(i64::try_from(col).expect("col fits"),HEIGHT-2*PAD,i64::try_from(most).expect("col fits"));
         let mut line=String::new();
         for (at,(minute,col)) in held.iter().enumerate() {write!(line,"{}{} {}",if at==0 {"M"} else {"L"},scale.x(SimTime(*minute)),y(*col)).expect("string write");}

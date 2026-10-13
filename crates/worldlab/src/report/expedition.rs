@@ -68,7 +68,10 @@ impl<'a> Ctx<'a> {
     }
     /// What it set out as, in plain words: "Raid on Illfang the Kobold Lord", "Klein's party of 3", "Kirito alone".
     fn expedition_band(&self,expedition:&Expedition)->String {
-        let leader=a2_analysis::history::player_name(&self.saved.world,&self.saved.content,expedition.leader);
+        self.expedition_band_led_by(expedition,a2_analysis::history::player_name(&self.saved.world,&self.saved.content,expedition.leader))
+    }
+    /// The same with the leader as the caller words them, a mention where the outing is drawn in a sentence.
+    fn expedition_band_led_by(&self,expedition:&Expedition,leader:&str)->String {
         match expedition.company {
             Band::Raid {boss,..}=>self.say_plain("expedition-band-raid",&[("{boss}",proper_name(&self.saved.content.bosses[boss.index()].name))]),
             Band::Party(_)=>self.say_counted("expedition-band-party",self.outings.chronicled().went(&self.saved.world,expedition).len(),&[("{leader}",leader.to_owned())]),
@@ -76,11 +79,19 @@ impl<'a> Ctx<'a> {
         }
     }
     pub(super) fn expedition_label(&self,id:ExpeditionId)->String {
+        let name=a2_analysis::history::player_name(&self.saved.world,&self.saved.content,self.expedition(id).leader).to_owned();
+        self.expedition_label_led_by(id,&name)
+    }
+    /// The label of an outing with no sheet of its own, its leader linked so that a leader who has since died is drawn as dead.
+    pub(super) fn expedition_label_linked(&self,id:ExpeditionId)->String {
+        self.expedition_label_led_by(id,&self.mention(Ref::Player(self.expedition(id).leader)))
+    }
+    fn expedition_label_led_by(&self,id:ExpeditionId,leader:&str)->String {
         let expedition=self.expedition(id);
         // An outing that lost one of its own did not simply come home, and a label that says it did is not what the record says.
         let lost=!expedition.lost.is_empty();
-        let ended=match self.expedition_result(id) {"won"=>"expedition-label-boss","defeated"=>"expedition-label-wiped","retreated"=>if expedition.ending==Ending::Fled {"expedition-label-fled"} else {"expedition-label-turned"},"out"=>return self.expedition_band(expedition),_ if lost=>return self.expedition_band(expedition),_=>"expedition-label-home"};
-        self.say_plain("expedition-label",&[("{band}",self.expedition_band(expedition)),("{ended}",self.say_plain(ended,&[]))])
+        let ended=match self.expedition_result(id) {"won"=>"expedition-label-boss","defeated"=>"expedition-label-wiped","retreated"=>if expedition.ending==Ending::Fled {"expedition-label-fled"} else {"expedition-label-turned"},"out"=>return self.expedition_band_led_by(expedition,leader),_ if lost=>return self.expedition_band_led_by(expedition,leader),_=>"expedition-label-home"};
+        self.say_plain("expedition-label",&[("{band}",self.expedition_band_led_by(expedition,leader)),("{ended}",self.say_plain(ended,&[]))])
     }
     /// The outings behind some evidence that are worth a chip and that `shown` does not hold yet; they are held after.
     pub(super) fn offered_outings(&self,evidence:&[EventId],shown:&mut BTreeSet<ExpeditionId>)->Vec<ExpeditionId> {

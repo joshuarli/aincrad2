@@ -304,7 +304,13 @@ fn sheet_in<'a>(html:&'a str,key:&str)->&'a str {
 /// `own` is the term's own template, which carries the tooltip.
 fn folded_sheet(kept:&str,key:&str,own:&str)->String {
     let opening=format!("<div class=\"fold\" data-fold=\"{key}\">");
-    let from=kept.find(&opening).expect("a folded term is held where it is folded")+opening.len();
+    let tip=own.split("data-tip=\"").nth(1).map_or("",|rest|rest.split('"').next().unwrap());
+    // A term the sheet it is kept under draws itself (a part of a body, a creature's natural weapon) has no block there:
+    // what it says of itself is its tooltip.
+    let Some(from)=kept.find(&opening).map(|at|at+opening.len()) else {
+        assert!(own.contains(" data-parent="),"a folded term is held where it is folded");
+        return format!("<p class=\"lede\">{tip}</p>");
+    };
     let (mut depth,mut end)=(1,from);
     while depth>0 {
         let close=kept[end..].find("</div>").expect("a block closes");
@@ -314,7 +320,6 @@ fn folded_sheet(kept:&str,key:&str,own:&str)->String {
         }
     }
     let fold=&kept[from..end-"</div>".len()];
-    let tip=own.split("data-tip=\"").nth(1).map_or("",|rest|rest.split('"').next().unwrap());
     let body=fold.split_once("</h4>").map_or(fold,|(_,rest)|rest);
     // A term whose opening line carries links keeps it in the block; the others have it in the tooltip alone.
     if body.starts_with("<p class=\"lede\">") {body.to_owned()} else {format!("<p class=\"lede\">{tip}</p>{body}")}
@@ -802,7 +807,7 @@ fn history_is_offline_escaped_repeatable_and_honest_about_stalling() {
     event(&mut saved,"intention-change",vec![PlayerId(1)],101);
     let before=saved.world.hash();let html=render(&saved);
     assert_eq!(html,render(&saved));assert_eq!(before,saved.world.hash());
-    assert!(html.contains("The floor remained uncleared when this run stopped at its 10-day limit."),"a stalled run says it stopped, and why");
+    assert!(html.contains("stopped at its 10-day limit"),"a stalled run says it stopped, and why");
     assert!(html.contains("&lt;script&gt;alert(&#39;name&#39;)&lt;/script&gt;"));
     assert_eq!(html.matches("<script").count(),1,"only the embedded reading interface script executes");assert!(!html.contains("src=\"http"));assert!(!html.contains("href=\"http"));
     assert!(html.contains("<section id=\"report-search\"")&&html.contains("aria-controls=\"report-search\""),"the offline export includes its floating search dialog and launcher");
@@ -917,8 +922,9 @@ fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
     let sheet=sheet_in(&html,"p2");
     // The labels are terms now; what they say is unchanged.
     let sheet=unlinked(sheet);
-    // The fallen player stands first and is not told their place: they are told by the figures they had the day they fell.
-    assert!(sheet.contains("<dt>Level at death</dt>")&&!sheet.contains("<dt>Server rank</dt>"),"{sheet}");
+    // The fallen player stands first and their sheet is a living person's: the same labels over the figures they had the day they fell.
+    assert!(sheet.contains("<dt>Level</dt>")&&!sheet.contains("Level at death")&&!sheet.contains("<dt>Server rank</dt>"),"{sheet}");
+    assert!(html.contains("data-sheet=\"p2\" data-eyebrow=\"Player · #1 of 6 in fighting\""),"a fallen person's place is the label over their name");
     let living=unlinked(sheet_in(&html,"p1"));
     assert!(html.contains("data-sheet=\"p1\" data-eyebrow=\"Player · #2 of 6 in fighting\"")&&living.contains("<dt>Level</dt>"),"a living person's place is the label over their name");
     // A fallen player keeps their place; the row says so by its mark and the tick that ends its line, not in a word.
@@ -2267,7 +2273,7 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     // A person's sheet is one entry whichever tab opens it, told so far: the one who died on the second floor is dead in it.
     let (then,later)=(entry_in(&html,"floor-1","p3"),entry_in(&html,"floor-2","p3"));
     assert_eq!(then,later);
-    assert!(unlinked(later).contains("<p class=\"lede\">")&&unlinked(later).contains("<dt>Level at death</dt>")&&!unlinked(later).contains("died on day")&&later.contains("<p class=\"asof\" data-tab=\"world\">Told so far: day 9, "),"{later}");
+    assert!(unlinked(later).contains("<p class=\"lede\">")&&unlinked(later).contains("<dt>Level</dt>")&&!unlinked(later).contains("died on day")&&later.contains("<p class=\"asof\" data-tab=\"world\">Told so far: day 9, "),"{later}");
     // A life story is the life so far, to the end of the run.
     let winner=unlinked(entry_in(&html,"floor-2","p0"));
     let helped=|page:&str|page.matches("rought down ").count();
@@ -2377,8 +2383,10 @@ fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() 
     assert_eq!(pager(&html),[pager_entry("world","Front page","day 9",true),pager_entry("floor-1","Floor 1","cleared day 5",false),pager_entry("floor-2","Floor 2","unfinished · day 9",false)].map(|(key,name,note,_)|{let shown=key=="floor-2";(key,name,note,shown)}));
     let (_,story)=tab_panels(&html,"floor-2");let told=unlinked(story);
     let (_,world)=tab_panels(&html,"world");let whole=unlinked(world);
-    assert!(whole.contains("One floor fell in 9 days")&&whole.contains("Floor 2 was still to be cleared, with ")&&whole.contains(" behind its door, when this run stopped at its 10-day limit."),"{whole}");
-    assert!(told.contains("Nobody has fought Asterius the Taurus King")&&told.contains("Floor 2 remained uncleared when this run stopped at its 10-day limit."),"{told}");
+    // How the run ended is said once, under the kind of the page, and not as a closing note that repeats the title.
+    assert!(whole.contains("One floor fell in 9 days")&&whole.contains("The world · seed 1 · stopped at its 10-day limit"),"{whole}");
+    assert!(told.contains("Nobody has fought Asterius the Taurus King")&&told.contains("Floor 2 · stopped at its 10-day limit"),"{told}");
+    assert!(!whole.contains("was still to be cleared")&&!told.contains("remained uncleared"),"the closing note is the title again");
     let bosses=entry_in(&html,"floor-2","directory-floor");
     assert!(bosses.contains("<small>Floor boss · fell day 5</small>")&&bosses.contains("<h4>Floor 2</h4>")&&bosses.contains("<small>Floor boss · standing</small>"));
     assert_eq!(leaderboard(&html,"floor-2"),[0,5,4,3,2,1]);
@@ -2387,7 +2395,7 @@ fn a_run_that_stopped_on_a_floor_it_had_not_completed_ends_on_that_floors_tab() 
     let html=render(&never);
     assert_eq!(pager(&html),[pager_entry("world","Front page","day 3",false),pager_entry("floor-1","Floor 1","unfinished · day 3",true)],"a reader lands on the floor still being climbed");
     assert!(html.contains("<noscript>"));
-    assert!(html.contains("The floor remained uncleared when this run stopped at its 10-day limit."));
+    assert!(html.contains("Floor 1 · stopped at its 10-day limit"));
     // A run that ended at its floor's fall has that floor completed, and the world.
     let (mut ended,first,_)=two_floors();ended.world=first.world.clone();ended.floors=vec![first];
     let html=render(&ended);
@@ -2437,7 +2445,7 @@ fn a_names_course_uses_recorded_daily_fame_and_marks_its_biggest_rises() {
     let life=ctx.person_lifeline(subject,None);
     assert!(life.contains("<b>Fame</b>")&&life.contains("class=\"line s-tier"),"{life}");
     let figures=ctx.person_highlights(subject);
-    assert!(figures.iter().any(|(label,_)|*label=="Fame"||*label=="Fame at death"),"{figures:?}");
+    assert!(figures.iter().any(|(label,_)|*label=="Fame"),"{figures:?}");
     let page=sheet(&ctx,Ref::Player(subject));
     assert!(!page.contains("Known for")&&!page.contains("Karma changes")&&!page.contains("Fortunes")&&!page.contains("Reputed luck"),"{page}");
 
@@ -2815,7 +2823,7 @@ fn a_thing_and_a_creature_with_a_picture_carry_it_and_the_page_holds_it_once() {
     let library=ctx.library();
     let named:Vec<&str>=library.split("<template data-sheet=\"").skip(1).filter(|entry|entry.split('>').next().unwrap().contains("data-icon=\"0\"")).map(|entry|entry.split('"').next().unwrap()).collect();
     // The item, the piece it is in a fight, and the creature each name their picture; a thing with no file names none.
-    assert!(named.contains(&Ref::Kind(item).key().as_str())&&named.contains(&Ref::Monster(monster).key().as_str())&&!named.contains(&Ref::Kind(bare).key().as_str())&&named.len()==3,"an item's entry, its fight counterpart's and a creature's each name their picture: {named:?}");
+    assert!(named.contains(&Ref::Kind(item).key().as_str())&&named.contains(&Ref::Monster(monster).key().as_str())&&!named.contains(&Ref::Kind(bare).key().as_str())&&named.len()==4,"an item's entry, its fight counterpart's, a creature's and its kind's each name their picture: {named:?}");
     let used=ctx.icons.take();
     assert_eq!(used.len(),1,"two entries of one image are one table row");
     let table=super::icons::table(&saved.codex.lore.icons,&used);

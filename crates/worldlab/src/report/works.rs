@@ -90,6 +90,11 @@ impl<'a> Ctx<'a> {
     fn work(&self,id:EventId)->&Work {self.works.of(id).expect("a mentioned work is one of the history's")}
     /// How a work ranks among the history's, by its rarity, weight and what came of it: higher is the more notable.
     pub(super) fn work_score(&self,id:EventId)->i64 {self.work(id).score}
+    /// What sets a work above the rest in a word: it is the largest of its kind, or the first of it.
+    pub(super) fn work_standing(&self,id:EventId)->Option<&'static str> {
+        let work=self.work(id);
+        if work.largest.is_some() {Some("largest")} else if work.first {Some("first")} else {None}
+    }
     /// The field a work's chip is tinted by.
     pub(super) fn work_field(&self,id:EventId)->&'static str {self.work(id).field.name()}
 
