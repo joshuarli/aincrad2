@@ -8,6 +8,11 @@ release-corpus subject fix `65386ea5` consumed in review merge `b8227fa9`. This 
 implementation review, not formal proof qualification or a production-engine
 audit.
 
+The later copy-boundary recheck consumes `9279d71f` and its caller context at
+`0e8465d6`. That follow-up reviews helper containment and archive/reproduction
+write ordering only; it does not extend this review to the new mutation export
+integration inherited through those commits.
+
 The bounded admission review and additional copy-overlap check are complete.
 No qualification approval certificate is created
 by this review. Only this document and disposable probes under `.work/tmp` are
@@ -255,8 +260,8 @@ alias: its status becomes `Fail` with `retained inputs changed during execution`
 and its case evidence is empty. The original target still contains its original
 bytes. This exercises actual retention and execution, not just a symlink parser.
 
-The standalone mutation-certificate envelope reader added alongside `/4` passes
-its focused strict-subject regression. It remains unwired: `validate_request`
+At the earlier `/4` snapshot recheck, the standalone mutation-certificate envelope reader passes
+its focused strict-subject regression. It was then unwired: `validate_request`
 still rejects `MutationDetection` capability, and the ordinary report reader
 does not admit that format. These decoder tests establish no full dossier
 mutation qualification.
