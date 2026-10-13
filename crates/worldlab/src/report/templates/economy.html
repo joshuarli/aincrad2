@@ -1,11 +1,11 @@
 {#
-  The economy as it changed from day to day. One chart draws the col in circulation;
-  under it every count is a bar, with its day-by-day figures in the row's tooltip. Every figure is in the
-  text or a mark's title; a mark only repeats it.
+  The economy as an identity and its days: what began, came in, went out and is held, said once; one line of the col in
+  circulation; the flow that shows where it came from and went; and each count as its own days on a line, with its
+  day-by-day figures in the row's tooltip. Every figure is in the text or a mark's title; a mark only repeats it.
 #}
 
 {# The col as it flowed: where it came from at the left, where it went or still is at the right, every band as thick as its col. #}
-{% macro flow_figure(flow, caption) %}
+{% macro flow_figure(flow) %}
 <figure class="econ-flow">
     <svg class="tl-plot flow" viewBox="0 0 {{ flow.width }} {{ flow.height }}" role="img" aria-label="{{ flow.said }}">
         {% for part in flow.ins + flow.outs %}
@@ -18,74 +18,80 @@
         {% endfor %}
         <rect class="flow-trunk" x="{{ flow.trunk_x }}" y="{{ flow.trunk_y }}" width="{{ flow.trunk_w }}" height="{{ flow.trunk_h }}"></rect>
     </svg>
-    {% if caption %}<figcaption class="note">Col as it flowed: what the purses began with and each way more came in, then each way it went out for good and what is still held. A band is as thick as its col.</figcaption>{% endif %}
 </figure>
 {% endmacro %}
+{% macro ledger_row(line, by_rarity) %}
+<div class="row ledger" title="{{ line.by_day }}"><span class="name"{% if by_rarity %} data-rarity="{{ line.label }}"{% endif %}>{% if line.link %}{{ line.link }}{% else %}{{ line.label }}{% endif %}</span><svg class="spark{% if by_rarity %} {{ line.label }}{% else %} kind{% endif %}" viewBox="0 0 120 24" aria-hidden="true"><line class="hair" x1="0" x2="120" y1="21.5" y2="21.5"/>{% if line.spark %}<polyline points="{{ line.spark }}"/>{% endif %}</svg><span class="value">{{ line.amount }}</span></div>
+{% endmacro %}
 {% if only_flow %}
-{{ flow_figure(flow, false) }}
+{{ flow_figure(flow) }}
 {% else %}
 <section id="{{ anchor }}" class="economy">
     <h2>{{ title }}</h2>
-    <p class="note">{% if stretch %}When the floor before fell the purses held{% else %}The world began with{% endif %} {{ began_with }} {{ col }}{% if not stretch %} in its purses{% endif %}. {{ earned }} more came in and {{ spent }} went out for good; purses hold {{ held }}, including {{ estates }} in estates.</p>
+    <dl class="facts">
+        <div><dt>{% if stretch %}Held when the floor before fell{% else %}Began with{% endif %}</dt><dd>{{ began_with }}</dd></div>
+        <div><dt>Came in</dt><dd class="in">+{{ earned }}</dd></div>
+        <div><dt>Went out for good</dt><dd class="out">&minus;{{ spent }}</dd></div>
+        <div><dt>Held now</dt><dd>{{ held }} <span class="detail">{{ estates }} in estates</span></dd></div>
+    </dl>
     <figure class="econ-chart">
         <svg class="tl-plot" viewBox="0 0 {{ chart.width }} {{ chart.height }}" role="img" aria-label="{{ chart.said }}">
             {% for rule in chart.rules %}
                 <path class="tl-rule" d="M{{ chart.left }} {{ rule.y }}.5H{{ chart.right }}"></path>
-                <text x="{{ chart.left - 6 }}" y="{{ rule.y + 3 }}" text-anchor="end">{{ rule.col }}</text>
+                <text class="tl-tick" x="{{ chart.left - 8 }}" y="{{ rule.y + 4 }}" text-anchor="end">{{ rule.col }}</text>
             {% endfor %}
-            {% for day in chart.days %}
-                <text x="{{ day.x }}" y="{{ chart.floor + 14 }}" text-anchor="middle">{{ day.day }}</text>
-            {% endfor %}
+            {% for fall in chart.falls %}<path class="econ-fell" d="M{{ fall.x }} 4V{{ chart.floor + 6 }}"></path>{% endfor %}
             {% for line in chart.lines %}
                 <g class="econ-line" data-line="{{ line.name }}">
                     <title>Col {{ line.said }}: {{ line.told }}</title>
                     <polyline points="{{ line.points }}"></polyline>
-                    <circle cx="{{ line.x }}" cy="{{ line.y }}" r="3.5"></circle>
+                    <circle cx="{{ line.x }}" cy="{{ line.y }}" r="4"></circle>
                 </g>
             {% endfor %}
+            {% for day in chart.days %}
+                <path class="tl-rule" d="M{{ day.x }} {{ chart.floor }}v4"></path>
+                <text class="tl-tick" x="{{ day.x }}" y="{{ chart.floor + 20 }}" text-anchor="middle">{{ day.day }}</text>
+            {% endfor %}
+            {% for fall in chart.falls %}<text class="econ-fell-day" x="{{ fall.x }}" y="{{ chart.floor + 20 }}" text-anchor="middle">{{ fall.day }}</text>{% endfor %}
         </svg>
-        <figcaption>
-            <p class="note">Col in circulation by day, {{ chart.lines[0].now }} now.{% if kept + 1 < days %} The run kept its state for {{ kept }} of its {{ days }} days: the lines join those.{% endif %}</p>
-        </figcaption>
     </figure>
     {# All the col there has been: where it came from at the left, where it went or still is at the right, every band as thick as its col. #}
-    {{ flow_figure(flow, true) }}
-    <div class="econ-grid">
-        {# What was crafted, caught, eaten and sold: a bar for each row, with the day-by-day figures in its tooltip. #}
-        {% for tally in tallies %}
-            <article class="econ">
-                <h3>{{ tally.title }}</h3>
-                <p class="field-by">{{ tally.counts }}</p>
-                <ul class="courses">
-                    {% for line in tally.lines %}
-                        <li{% if tally.by_rarity %} data-rarity="{{ line.label }}"{% endif %} title="{{ line.by_day }}"><span class="bar-label">{% if tally.by_rarity %}<i aria-hidden="true"></i>{% endif %}{% if line.link %}{{ line.link }}{% else %}{{ line.label }}{% endif %}</span><span class="bar-track"><span class="bar-fill" style="--share: {{ line.share }}"></span></span><b>{{ line.amount }}</b></li>
-                    {% endfor %}
-                </ul>
-            </article>
-        {% endfor %}
-        {# Each town's price for a unit of each stock: a row to a stock, a column to a town. #}
-        {% if towns %}
-            <article class="econ">
-                <h3>What one unit costs, by town</h3>
-                <p class="field-by">{{ col_word }} for one unit in each town's shop, before haggling. The figure is this week's and the arrow is the change over {{ weeks }} week{% if weeks != 1 %}s{% endif %}. Warm is above the stock's average across towns and cool is below it.</p>
-                <table class="prices">
-                    <thead><tr><td></td>{% for town in towns %}<th scope="col">{{ town }}</th>{% endfor %}</tr></thead>
-                    <tbody>
-                        {% for stock in stocks %}
-                            <tr>
-                                <th scope="row">{{ stock.name }}</th>
-                                {% for price in stock.prices %}
-                                    <td>
-                                        {# A line through the stock's weeks in this town, ending on a dot at this week's. #}
-                                                                                <span class="bar-value" data-vs="{{ price.against }}" title="{{ price.said }}">{{ price.now }}</span><span class="price-move">{{ price.moved }}</span>
-                                    </td>
-                                {% endfor %}
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
-            </article>
-        {% endif %}
+    {{ flow_figure(flow) }}
+    {% if scale_note %}<p class="caption econ-scale">{{ scale_note }}</p>{% endif %}
+    <div class="cols econ-ledgers">
+        <div>
+            {% for tally in tallies if tally.by_rarity %}
+                <section class="section"><h2>{{ tally.title }}</h2>
+                    {% for line in tally.lines %}{{ ledger_row(line, true) }}{% endfor %}
+                </section>
+            {% endfor %}
+        </div>
+        <div>
+            {% for tally in tallies if not tally.by_rarity %}
+                <section class="section"><h2>{{ tally.title }}</h2>
+                    {% for line in tally.lines %}{{ ledger_row(line, false) }}{% endfor %}
+                </section>
+            {% endfor %}
+            {# Each town's price for a unit of each stock: a row to a stock, a column to a town. #}
+            {% if towns %}
+                <section class="section"><h2>What one unit costs</h2>
+                    <table class="prices">
+                        <thead><tr><td></td>{% for town in towns %}<th scope="col">{{ town }}</th>{% endfor %}</tr></thead>
+                        <tbody>
+                            {% for stock in stocks %}
+                                <tr>
+                                    <th scope="row">{{ stock.name }}</th>
+                                    {% for price in stock.prices %}
+                                        <td><span class="bar-value" data-vs="{{ price.against }}" title="{{ price.said }}">{{ price.now }}</span> <span class="price-move">{{ price.moved }}</span></td>
+                                    {% endfor %}
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    <p class="caption econ-caption">{{ col_word }} per unit this week; the arrow is the change over {{ weeks_said }} week{% if weeks != 1 %}s{% endif %}. Amber is above the stock's average across towns, green below.</p>
+                </section>
+            {% endif %}
+        </div>
     </div>
 </section>
 {% endif %}

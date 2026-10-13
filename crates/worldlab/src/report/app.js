@@ -154,7 +154,8 @@ function dressMention(mention, tab) {
     const key = keyOf(mention);
     mention.setAttribute('href', `#${addressOf(tab, key)}`);
     const icon = libraries.get(tab).get(key)?.dataset.icon;
-    if (icon && !mention.querySelector(':scope > .ic')) mention.insertAdjacentHTML('afterbegin', iconHtml(icon));
+    // A sheet's own title names it and takes the sheet's picture at the head, not another before the name.
+    if (icon && !mention.closest('.modal-title') && !mention.querySelector(':scope > .ic')) mention.insertAdjacentHTML('afterbegin', iconHtml(icon));
     const standing = mention.dataset.kind === 'player' ? standings.get(tab).get(key) : null;
     if (standing) for (const name of ['tier', 'rank', 'medal', 'gone']) if (standing[name]) mention.dataset[name] = standing[name];
 }
@@ -241,30 +242,48 @@ async function updateSearch() {
     searchKinds.replaceChildren(...(counts.size > 1 ? [['', 'All', Array.from(counts.values()).reduce((sum, count) => sum + count, 0)], ...searchGroups.filter(([key]) => counts.has(key)).map(([key, name]) => [key, name, counts.get(key)])] : []).map(([key, name, count]) => {
         const chip = document.createElement('button');
         chip.type = 'button';
-        chip.className = 'search-kind';
+        chip.className = 'search-kind tag';
         chip.dataset.group = key;
         chip.setAttribute('aria-pressed', String((searchGroup ?? '') === key));
         chip.textContent = `${name} ${count}`;
         return chip;
     }));
-    searchStatus.textContent = results.length ? `${results.length === 20 ? 'Top 20' : results.length} results` : 'No matching entries.';
+    // How many the kind chosen holds, of which the best are listed.
+    const found = searchGroup ? counts.get(searchGroup) : Array.from(counts.values()).reduce((sum, count) => sum + count, 0);
+    searchStatus.textContent = results.length ? (found > results.length ? `Top ${results.length} results of ${found}` : `${results.length} results`) : 'No matching entries.';
     for (const result of results) {
-        const row = document.createElement('li');
+        const entry = libraries.get(tab).get(result.id);
         const link = document.createElement('a');
         link.href = `#${addressOf(tab, result.id)}`;
         link.dataset.searchKey = result.id;
-        const title = document.createElement('strong');
-        title.textContent = result.title;
-        const kind = document.createElement('small');
-        kind.textContent = result.kind;
-        const tip = document.createElement('small');
-        const entry = libraries.get(tab).get(result.id);
-        tip.textContent = entry.dataset.tip?.replaceAll('\n', ' · ') || entry.content.querySelector('.lede')?.textContent || '';
-        tip.className = 'search-result-tip';
-        link.append(title, kind, tip);
+        const what = document.createElement('span');
+        what.className = 'search-what';
+        what.textContent = searchHitWhat(entry.dataset.eyebrow, entry.dataset.tip);
+        link.append(...searchHitName(entry, result.id, result.title, tab), what);
+        const row = document.createElement('li');
         row.append(link);
         searchResults.append(row);
     }
+}
+
+// A hit is named as a mention of it is: its picture, then its name in the color of what it is (an item's rarity, a person's
+// kind and tier dot, the dagger of one who fell). What is not a thing in the world (a chapter, a rule) is a bold name.
+function searchHitName(entry, key, title, tab) {
+    if (!EDGED_KINDS.has(entry.dataset.kind)) {
+        const name = document.createElement('strong');
+        name.textContent = title;
+        return [name];
+    }
+    const name = document.createElement('span');
+    name.className = 'ref';
+    name.dataset.kind = entry.dataset.kind;
+    if (entry.dataset.rarity) name.dataset.rarity = entry.dataset.rarity;
+    const standing = entry.dataset.kind === 'player' ? standings.get(tab).get(key) : null;
+    if (standing) for (const attribute of ['tier', 'gone']) if (standing[attribute]) name.dataset[attribute] = standing[attribute];
+    name.textContent = title;
+    const picture = document.createElement('template');
+    if (entry.dataset.icon) picture.innerHTML = iconHtml(entry.dataset.icon);
+    return [...picture.content.children, name];
 }
 
 function openSearch(from = document.activeElement) {
@@ -281,7 +300,7 @@ function openSearch(from = document.activeElement) {
     searchLayer.hidden = false;
     pushModal(null, searchLayer, from);
     // A tab's name and its note are separate elements, read apart so they are not run together.
-    document.getElementById('search-floor').textContent = Array.from(tabLinks.find(link => link.dataset.floor === currentTab).children, part => part.textContent).join(' · ');
+    searchDialog.setAttribute('aria-label', `Search ${Array.from(tabLinks.find(link => link.dataset.floor === currentTab).children, part => part.textContent).join(' · ')}`);
     searchQuery.focus();
     searchQuery.select();
     updateSearch();
@@ -360,17 +379,25 @@ function buildModal(key) {
         }
     }
     dialog.querySelector('h2').textContent = entry.dataset.title;
-    // A title that names a person links the name, which is then marked as every mention of them is.
-    const whose = entry.dataset.titleOf ? library.get(entry.dataset.titleOf) : null;
-    const at = whose ? entry.dataset.title.indexOf(whose.dataset.title) : -1;
-    if (at >= 0) {
+    // A title that names a person links the name, which is then marked as every mention of them is. A title that names
+    // several things (the people of a roster, who went and where) links each, in the order they stand in it.
+    const named = [...(entry.dataset.titleOf ? [entry.dataset.titleOf] : []), ...(entry.dataset.titleRefs ? entry.dataset.titleRefs.split(' ') : [])];
+    const title = entry.dataset.title;
+    const pieces = [];
+    let cursor = 0;
+    for (const key of named) {
+        const whose = library.get(key);
+        const at = whose ? title.indexOf(whose.dataset.title, cursor) : -1;
+        if (at < 0) continue;
         const name = document.createElement('a');
         name.className = 'ref';
-        name.dataset.ref = entry.dataset.titleOf;
-        name.dataset.kind = 'player';
+        name.dataset.ref = key;
+        name.dataset.kind = whose.dataset.kind;
         name.textContent = whose.dataset.title;
-        dialog.querySelector('h2').replaceChildren(entry.dataset.title.slice(0, at), name, entry.dataset.title.slice(at + whose.dataset.title.length));
+        pieces.push(title.slice(cursor, at), name);
+        cursor = at + whose.dataset.title.length;
     }
+    if (pieces.length) dialog.querySelector('h2').replaceChildren(...pieces, title.slice(cursor));
     dialog.querySelector('.modal-body').append(entry.content.cloneNode(true));
     // A sheet told as of the tab it is opened in needs no note of when it is told.
     for (const note of dialog.querySelectorAll('.asof[data-tab]')) if (note.dataset.tab === currentTab) note.remove();
@@ -750,6 +777,8 @@ function openTip(target, pointer, pinned = false) {
         // name shows only what the entry adds, the kind being the color of the card's edge.
         const named = EDGED_KINDS.has(entry.dataset.kind) && target.textContent.trim() === entry.dataset.title;
         if (!named) el.append(tipLine('tip-kind', entry.dataset.eyebrow), tipLine('tip-title', entry.dataset.title));
+        // A thing is named by its mention, but not how good it is: its grade and class are the line above its figures.
+        else if (entry.dataset.kind === 'item') el.append(tipLine('tip-text', entry.dataset.eyebrow));
         // A mention may carry a line of its own, said before the entry's words: the figure behind a word.
         if (target.dataset.note) el.append(tipLine('tip-note', target.dataset.note));
         el.append(...texts);

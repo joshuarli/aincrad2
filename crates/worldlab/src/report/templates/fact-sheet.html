@@ -1,10 +1,8 @@
-{% from "ui.html" import facts %}
 {#
-  A fact: the one sentence of who first held it and how far it went, the figures of its telling
-  and sale, the days it spread over drawn as bars, then its first sales and who was misled.
+  A fact: the one sentence of who first held it and how far it went, how many held it by day drawn as one step line, then what it fetched (the heading of its first
+  sales) and who was misled.
 #}
 <p class="lede">{{ lede }}</p>
-{{ facts(facts_rows, "") }}
 {{ tree }}
 {% for held in sections %}
     <section class="section" data-section="{{ held.key }}"><h2>{{ held.lead }}</h2>{{ held.body }}</section>

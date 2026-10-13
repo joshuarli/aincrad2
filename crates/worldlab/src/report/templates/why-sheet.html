@@ -1,13 +1,29 @@
 {#
-  The why of one thing the chronicle tells, in the sheet's own order: the claim (the thing told, then
-  what the digest says drove it, in the one paragraph), what came before and what followed as dated
-  rows, then what a kept decision weighed and what the event records. The digest's sentences are the
-  words of a person; where each came from is the kind label's last word.
+  The why of one thing the chronicle tells, under its claim (the title): what the digest says drove it, in the
+  one paragraph, with how close the choice was; the way of life, the goal and the plan it was done under as a chain; the
+  courses the plan was chosen from on one scale; what came before and what followed as dated rows; what it rested on,
+  and what the event records, said once as "Because". The digest's sentences are the words of a person; where each
+  came from is the kind label's last word.
 #}
-<p class="lede">{{ told }}{% for line in digest %} {{ line }}{% endfor %}{% if recorded %} {{ recorded }}{% endif %}</p>
+{% if lede %}<p class="lede">{{ lede }}</p>{% endif %}
+{% if recorded %}<p class="lede">{{ recorded }}</p>{% endif %}
+{% if chain %}
+    <div class="derivation" style="--steps: {{ chain|length }}">
+        {% for step in chain %}<div><span class="k">{{ step.label }}</span><span>{% if step.bold %}<b>{{ step.said }}</b>{% else %}{{ step.said }}{% endif %}</span></div>{% endfor %}
+    </div>
+{% endif %}
+{% if scale %}
+    <section class="section" data-section="scale"><h2>{{ scale.heading }}</h2>
+        <div class="scores">
+            {% for row in scale.rows %}
+                <div class="sc{% if row.chosen %} chosen{% endif %}{% if row.shut %} shut{% endif %}"><span class="lab">{{ row.name }}</span><span class="trk"><i style="left: {{ row.at }}%"></i></span><span class="num">{{ row.score }}</span></div>
+            {% endfor %}
+        </div>
+    </section>
+{% endif %}
 {% for held in sections %}
     <section class="section" data-section="{{ held.key }}"><h2>{{ held.lead }}</h2>{{ held.body }}</section>
 {% endfor %}
-{% if decision is not none %}{{ decision }}{% endif %}
+{{ beliefs }}
 {{ reasons }}
 {% if unscored %}<p class="note">{{ unscored }}</p>{% endif %}

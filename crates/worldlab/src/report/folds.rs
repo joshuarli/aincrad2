@@ -82,16 +82,23 @@ impl Ctx<'_> {
             Term::Consumable(drink) if drunk(drink)=>return None,
             Term::Rule(Rule::Prosthetic(made)) if links.prosthetics.iter().any(|mirrored|*mirrored==Some(made))=>return None,
             // What only a weapon family grants, or every draught shares, is a sheet of its own: the sheet of the weapon type or of
-            // the draught links to it and keeps no card of it.
+            // the draught links to it and keeps no card of it. A move a kind of combatant carries is one too, a clock of what its
+            // opponent can read.
             Term::Rule(Rule::Ability(id)) if kept_alone(id)=>return None,
-            Term::Rule(Rule::Ability(id))=>ability(id),
+            Term::Rule(Rule::Ability(id))=>match ability(id) {Some(Ref::Term(Term::Rule(Rule::Species(_))))=>return None,kept=>kept},
             Term::Rule(Rule::Cue(cue))=>{
                 let shown=pack.abilities.iter().position(|ability|ability.telegraph.iter().any(|tell|tell.cue==cue)).map(|at|AbilityId(u16::try_from(at).expect("an ability fits")));
-                match shown {Some(id) if kept_alone(id)=>return None,Some(id)=>ability(id),None=>None}
+                match shown.map(|id|(id,ability(id))) {
+                    Some((id,_)) if kept_alone(id)=>return None,
+                    Some((id,Some(Ref::Term(Term::Rule(Rule::Species(_))))))=>Some(Ref::Term(Term::Rule(Rule::Ability(id)))),
+                    Some((_,kept))=>kept,
+                    None=>None,
+                }
             },
             Term::Rule(Rule::Equipment(piece))=>equipment(piece),
-            Term::Doctrine(doctrine)=>carrier(&|species|species.doctrine==doctrine),
-            Term::Rule(Rule::Part {body,..})|Term::Body(body)=>carrier(&|species|species.body==body),
+            // A doctrine and a body plan are sheets of their own, whoever fights by them; a part is drawn in its body's.
+            Term::Doctrine(_)|Term::Body(_)=>return None,
+            Term::Rule(Rule::Part {body,..})=>Some(Ref::Term(Term::Body(body))),
             _=>None,
         };
         parent.or_else(||Some(Ref::Index(match term.kind() {
@@ -101,6 +108,14 @@ impl Ctx<'_> {
             "lore"=>IndexPart::Lore,
             _=>IndexPart::Fight,
         })))
+    }
+
+    /// Whether the sheet a term is kept under draws the term itself, so there is no block of it to fold in and a
+    /// mention only opens that sheet: a part is a row of its body plan's tree, a creature's natural weapon a row of
+    /// its kind's armor and weapons.
+    pub(super) fn drawn_in(target:Ref,parent:Ref)->bool {
+        matches!((target,parent),
+            (Ref::Term(Term::Rule(Rule::Part {..})),Ref::Term(Term::Body(_)))|(Ref::Term(Term::Rule(Rule::Equipment(_))),Ref::Term(Term::Rule(Rule::Species(_)))))
     }
 
     /// The sheet a thing is folded into: for a term of the rules, where it belongs; for a place, the index of places no one

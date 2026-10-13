@@ -484,7 +484,8 @@ impl<'a> Ctx<'a> {
         let holds=&world.players[id.index()].larder.lots;
         let mut facts=Facts::default();let mut rows=0;
         let total=made.len()+batches.len()+catches.len()+carried.len()+holds.len();
-        let things=|stories:&[&ItemStory]|row(stories.iter().take(PER_ROW).map(|story|self.mention(Ref::Gear(story.item))).collect(),stories.len());
+        // Two copies of one piece read as one name under two links: they are told once, with how many.
+        let things=|stories:&[&ItemStory]|row(copies_once(stories.iter().take(PER_ROW).map(|story|(self.label(Ref::Gear(story.item)),self.mention(Ref::Gear(story.item)))).collect()),stories.len());
         let counts=|stories:&[&LotStory]|row(stories.iter().take(PER_ROW).map(|story|self.mention_as(Ref::Lot(story.lot),&proper_name(&self.saved.content.items[world.lots[story.lot.index()].kind.index()].name))).collect(),stories.len());
         if !made.is_empty() {facts=facts.add("Made",things(&made));rows+=1;}
         if !batches.is_empty() {facts=facts.add("Cooked, brewed and mixed",counts(&batches));rows+=1;}
@@ -496,7 +497,6 @@ impl<'a> Ctx<'a> {
 }
 
 /// What the guide's chapter list calls the strip.
-pub(super) const TITLE:&str="Notable things";
 /// The things and followed counts of a stretch whose story weighs at least `WORTH_LISTING`,
 /// the weightiest first.
 fn with_a_history<'c>(ctx:&'c Ctx,tells:&impl Fn(SimTime)->bool)->Vec<(i64,Ref,SimTime,String)> {
@@ -508,19 +508,13 @@ fn with_a_history<'c>(ctx:&'c Ctx,tells:&impl Fn(SimTime)->bool)->Vec<(i64,Ref,S
     found.sort_by_key(|(weight,target,..)|(std::cmp::Reverse(*weight),target.key()));
     found
 }
-pub(super) fn any(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->bool {!with_a_history(ctx,&tells).is_empty()}
-/// The page's strip of the things with the most history, beside the notable works: each a line of
-/// summary under the thing's own name, which opens its story.
-pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String {
+/// The rows of the records' strip of the things with the most history: each a line of summary under the thing's own name, which
+/// opens its story, with the day it began; and a last line counting the rest.
+pub(super) fn listed(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->Vec<minijinja::Value> {
     let found=with_a_history(ctx,&tells);
-    if found.is_empty() {return String::new();}
-    let mut rows:Vec<_>=found.iter().take(IN_STRIP).map(|(_,target,since,summary)|minijinja::context! {when=>ctx.say_plain("expedition-day",&[("{day}",since.day().to_string())]),told=>html(ctx.say_plain("things-strip-row",&[("{thing}",ctx.mention(*target)),("{summary}",summary.clone())])),lean=>"",opens=>""}).collect();
-    if found.len()>IN_STRIP {rows.push(minijinja::context! {when=>"",told=>ctx.say_counted("things-strip-more",found.len()-IN_STRIP,&[]),lean=>"",opens=>""});}
-    ctx.assets.render("records.html",minijinja::context! {
-        anchor,class=>"works things",title=>TITLE,key=>"",
-        note=>html(ctx.say_plain("things-strip-note",&[])),
-        lists=>[minijinja::context! {title=>"",rows}],
-    })
+    let mut rows:Vec<_>=found.iter().take(IN_STRIP).map(|(_,target,since,summary)|minijinja::context! {when=>ctx.say_plain("expedition-day",&[("{day}",since.day().to_string())]),told=>html(ctx.say_plain("things-strip-row",&[("{thing}",ctx.mention(*target)),("{summary}",summary.clone())]))}).collect();
+    if found.len()>IN_STRIP {rows.push(minijinja::context! {when=>"",told=>ctx.say_counted("things-strip-more",found.len()-IN_STRIP,&[])});}
+    rows
 }
 
 /// The pieces the sheets of creatures, bosses, gear and things are built from.
@@ -573,5 +567,25 @@ impl Ctx<'_> {
     pub(super) fn death_cause_of(&self,player:PlayerId)->Option<a2_analysis::why::DeathCause> {
         let world=&self.saved.world;
         self.death_causes.get_or_init(||(0..world.players.len()).map(|at|a2_analysis::why::death_cause(world,&self.saved.content,PlayerId(u32::try_from(at).expect("a player fits")))).collect())[player.index()]
+    }
+}
+
+/// Things as (name, link): the ones that share a name are told once, as the first's link and how many there were.
+fn copies_once(named:Vec<(String,String)>)->Vec<String> {
+    let mut shown:Vec<(String,String,usize)>=Vec::new();
+    for (name,link) in named {
+        match shown.iter_mut().find(|(known,..)|*known==name) {Some(held)=>held.2+=1,None=>shown.push((name,link,1))}
+    }
+    shown.into_iter().map(|(_,link,copies)|if copies>1 {format!("{link} ×{copies}")} else {link}).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::copies_once;
+
+    #[test]
+    fn two_copies_of_one_piece_are_one_name_with_how_many() {
+        let said=copies_once(vec![("Horn At the Socket".into(),"<a g1>".into()),("Cap".into(),"<a g2>".into()),("Horn At the Socket".into(),"<a g3>".into())]);
+        assert_eq!(said,["<a g1> ×2","<a g2>"]);
     }
 }

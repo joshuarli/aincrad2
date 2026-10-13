@@ -121,16 +121,8 @@
    "subject": "Against Storm Hornet \u00d74",
    "waivers": [
     {
-     "gate": "height",
-     "reason": "owner decision: the battle sheet keeps the full move-by-move log"
-    },
-    {
-     "gate": "parity",
-     "reason": "the full move-by-move log carries every move's numbers and names, which the mock's condensed log does not"
-    },
-    {
      "gate": "odiff-target",
-     "reason": "the full log makes the sheet far taller than the mock, so the 8% final target cannot be reached"
+     "reason": "the pinned fight is one person against four creatures over eight rounds where the mock drew two against three over five: its picture differs in structure, not in style"
     }
    ],
    "subject_match": {
@@ -144,20 +136,18 @@
     "comparable": true
    },
    "label_words_waived": {
-    "more": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
-    "moves": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
-    "rounds": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
-    "whole": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
-    "fight": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
-    "alone": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "none": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "came": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "back": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "afraid": "a term of the previous world that the mock links by name",
-    "staggered": "a term of the previous world that the mock links by name",
-    "fled": "a term of the previous world that the mock links by name",
-    "punch": "a term of the previous world that the mock links by name",
-    "nerve": "a term of the previous world that the mock links by name"
+    "five": "a count the mock's fight had and this world's has differently (the log's rounds)",
+    "hard": "the kind of battle the pinned fight is: a fight someone fell in is a fatal one",
+    "earned": "the mock's fight paid its party; the pinned fight, a loss, paid no one, and the fact is left out where nothing was earned",
+    "windwasp": "the creature the mock's fight was against",
+    "windwasps": "the creature the mock's fight was against",
+    "slash": "a technique of the previous world that the mock links by name",
+    "curved": "a technique of the previous world that the mock links by name",
+    "sword": "a technique of the previous world that the mock links by name",
+    "heartened": "a status of the previous world's fight that the mock links by name",
+    "exultant": "a status of the previous world's fight that the mock links by name",
+    "grieving": "a condition the mock's fighter carried in that the pinned fighter did not",
+    "reeling": "a status of the previous world's fight that the mock links by name"
    }
   },
   {
@@ -184,23 +174,26 @@
     "comparable": true
    },
    "label_words_waived": {
-    "whole": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
-    "fight": "cut on purpose per the mock's notes: the mock's truncation row is cut by the full-log decision",
-    "party": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
-    "broken": "a term of the previous world that the mock links by name",
-    "cleave": "a term of the previous world that the mock links by name",
-    "crushing": "a term of the previous world that the mock links by name",
-    "gash": "a term of the previous world that the mock links by name",
-    "lord": "a term of the previous world that the mock links by name",
-    "nodachi": "a term of the previous world that the mock links by name",
-    "plate": "a term of the previous world that the mock links by name",
-    "poleaxe": "a term of the previous world that the mock links by name",
-    "sentinel": "a term of the previous world that the mock links by name",
-    "shaken": "a term of the previous world that the mock links by name",
-    "skull": "a term of the previous world that the mock links by name",
-    "slash": "a term of the previous world that the mock links by name"
+    "five": "a count the mock's fight had and this world's has differently (the log's rounds)",
+    "hard": "the kind of battle the pinned fight is: a fight someone fell in is a fatal one",
+    "earned": "the mock's fight paid its party; the pinned fight, a loss, paid no one, and the fact is left out where nothing was earned",
+    "windwasp": "the creature the mock's fight was against",
+    "windwasps": "the creature the mock's fight was against",
+    "slash": "a technique of the previous world that the mock links by name",
+    "curved": "a technique of the previous world that the mock links by name",
+    "sword": "a technique of the previous world that the mock links by name",
+    "heartened": "a status of the previous world's fight that the mock links by name",
+    "exultant": "a status of the previous world's fight that the mock links by name",
+    "grieving": "a condition the mock's fighter carried in that the pinned fighter did not",
+    "reeling": "a status of the previous world's fight that the mock links by name"
    },
-   "budget_note": "raised from 17.76 to 17.8 by hand: text-underline-offset snapped from 3px to the 4px step in the family partials moved link underlines 1 px; recorded as a spec correction, not a regression"
+   "budget_note": "raised from 17.76 to 17.8 by hand: text-underline-offset snapped from 3px to the 4px step in the family partials moved link underlines 1 px; recorded as a spec correction, not a regression",
+   "waivers": [
+    {
+     "gate": "odiff-target",
+     "reason": "the pinned fight is one person against four creatures over eight rounds where the mock drew two against three over five: its picture differs in structure, not in style"
+    }
+   ]
   },
   {
    "name": "sheet-group-busiest",
@@ -368,13 +361,13 @@
     "subject": 0,
     "comparable": true
    },
-   "label_words_waived": {
-    "first": "the mock's hand-picked content for its subject: the new world's data cannot produce it (the mock has five marches, this world three)",
-    "second": "the mock's hand-picked content for its subject: the new world's data cannot produce it (the mock has five marches, this world three)",
-    "third": "the mock's hand-picked content for its subject: the new world's data cannot produce it (the mock has five marches, this world three)",
-    "fourth": "the mock's hand-picked content for its subject: the new world's data cannot produce it (the mock has five marches, this world three)",
-    "fifth": "the mock's hand-picked content for its subject: the new world's data cannot produce it (the mock has five marches, this world three)"
-   }
+   "label_words_waived": null,
+   "waivers": [
+    {
+     "gate": "height",
+     "reason": "the mock drew three marches and this world's boss has five (two more lanes, 80 px), the last blow's name is longer and wraps the lede, and the guard's clause is worded longer than the mock's"
+    }
+   ]
   },
   {
    "name": "sheet-gear-busiest",
@@ -534,7 +527,11 @@
    "mock_height": 1968,
    "baseline_real_height": 4989,
    "baseline_odiff_percent": 62.41,
-   "budget_odiff_percent": 62.41
+   "budget_odiff_percent": 5.63,
+   "label_words_waived": {
+    "alone": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "home": "the mock's hand-picked content for its subject: the new world's data cannot produce it"
+   }
   },
   {
    "name": "sheet-world-stories",
@@ -590,7 +587,7 @@
    "mock_height": 2014,
    "baseline_real_height": 3236,
    "baseline_odiff_percent": 40.49,
-   "budget_odiff_percent": 40.49
+   "budget_odiff_percent": 6.25
   },
   {
    "name": "tab-economy",
@@ -604,7 +601,7 @@
    "mock_height": 1379,
    "baseline_real_height": 1426,
    "baseline_odiff_percent": 9.06,
-   "budget_odiff_percent": 9.06
+   "budget_odiff_percent": 5.67
   },
   {
    "name": "tab-renown",
@@ -618,7 +615,15 @@
    "mock_height": 1267,
    "baseline_real_height": 1992,
    "baseline_odiff_percent": 38.71,
-   "budget_odiff_percent": 38.71
+   "budget_odiff_percent": 6.62,
+   "label_words_waived": {
+    "coper": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "ducker": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "issin": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "klein": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "nishida": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
+    "sasha": "the mock's hand-picked content for its subject: the new world's data cannot produce it"
+   }
   },
   {
    "name": "tab-floor-2",
@@ -839,6 +844,12 @@
     "mock": 12,
     "subject": 0,
     "comparable": false
+   },
+   "label_words_waived": {
+    "before": "the report has no sheet that lists a boss's every march, so what is left out is a plain note, not a link",
+    "marches": "the report has no sheet that lists a boss's every march, so what is left out is a plain note, not a link",
+    "more": "the report has no sheet that lists a boss's every march, so what is left out is a plain note, not a link",
+    "n": "the report has no sheet that lists a boss's every march, so what is left out is a plain note, not a link"
    }
   },
   {
@@ -948,7 +959,7 @@
    "mock_height": 313,
    "baseline_real_height": 243,
    "baseline_odiff_percent": 24.27,
-   "budget_odiff_percent": 24.27,
+   "budget_odiff_percent": 0.56,
    "subject": "Food and drink eaten: rare",
    "subject_match": {
     "names": 0.75,
@@ -1356,7 +1367,7 @@
    "mock_height": 440,
    "baseline_real_height": 330,
    "baseline_odiff_percent": 27.08,
-   "budget_odiff_percent": 27.08,
+   "budget_odiff_percent": 1.02,
    "subject": "Rain gentians, found by Sota Abe",
    "subject_match": {
     "names": 0.33,
@@ -1392,6 +1403,111 @@
     "subject": 0,
     "comparable": true
    }
+  },
+  {
+   "name": "overlay-search",
+   "kind": "overlay",
+   "fixed": true,
+   "in_30d_run": true,
+   "key": null,
+   "ui": {
+    "ui": "search",
+    "query": "sword"
+   },
+   "mock_html": "experiments/visual/after/overlay-search.html",
+   "mock_png": "experiments/visual/after/overlay-search.png",
+   "mock_element": {
+    "selector": ".search"
+   },
+   "baseline_odiff_percent": 45.39,
+   "budget_odiff_percent": 6.97,
+   "mock_height": 492,
+   "baseline_real_height": 608
+  },
+  {
+   "name": "overlay-tip-player",
+   "kind": "overlay",
+   "fixed": true,
+   "in_30d_run": true,
+   "key": null,
+   "ui": {
+    "ui": "tip",
+    "mention": "player",
+    "gone": false,
+    "like": "#33 \u00b7 level 5 \u00b7 smith"
+   },
+   "mock_html": "experiments/visual/after/overlay-tips.html",
+   "mock_png": "experiments/visual/after/overlay-tips.png",
+   "mock_element": {
+    "selector": "[data-tip].open",
+    "index": 0,
+    "pseudo": "::after"
+   },
+   "baseline_odiff_percent": 34.85,
+   "budget_odiff_percent": 34.85,
+   "mock_height": 34,
+   "baseline_real_height": 34,
+   "note": "measured before the build at 33.71% and 23.03%; the card now has the mock's side padding but keeps 'in fighting' after the place (the mock's bare '#33' predates that fix), so it is 59 px wider than the mock's and the odiff is that width and the subject's own words",
+   "waivers": [
+    {
+     "gate": "parity",
+     "reason": "the card's words are the subject's own: the nearest card to the mock's is another person's"
+    }
+   ]
+  },
+  {
+   "name": "overlay-tip-item",
+   "kind": "overlay",
+   "fixed": true,
+   "in_30d_run": true,
+   "key": null,
+   "ui": {
+    "ui": "tip",
+    "mention": "item",
+    "like": "Uncommon book Buy 180 \u00b7 sell 45 col"
+   },
+   "mock_html": "experiments/visual/after/overlay-tips.html",
+   "mock_png": "experiments/visual/after/overlay-tips.png",
+   "mock_element": {
+    "selector": "[data-tip].open",
+    "index": 1,
+    "pseudo": "::after"
+   },
+   "baseline_odiff_percent": 46.98,
+   "budget_odiff_percent": 6.79,
+   "mock_height": 51,
+   "baseline_real_height": 34
+  },
+  {
+   "name": "overlay-tip-fallen",
+   "kind": "overlay",
+   "fixed": true,
+   "in_30d_run": true,
+   "key": null,
+   "ui": {
+    "ui": "tip",
+    "mention": "player",
+    "gone": true,
+    "like": "#63 \u00b7 fell day 18 \u00b7 frontliner"
+   },
+   "mock_html": "experiments/visual/after/overlay-tips.html",
+   "mock_png": "experiments/visual/after/overlay-tips.png",
+   "mock_element": {
+    "selector": "[data-tip].open",
+    "index": 2,
+    "pseudo": "::after"
+   },
+   "baseline_odiff_percent": 27.23,
+   "budget_odiff_percent": 27.23,
+   "mock_height": 34,
+   "baseline_real_height": 34,
+   "note": "measured before the build at 33.71% and 23.03%; the card now has the mock's side padding but keeps 'in fighting' after the place (the mock's bare '#33' predates that fix), so it is 59 px wider than the mock's and the odiff is that width and the subject's own words",
+   "waivers": [
+    {
+     "gate": "parity",
+     "reason": "the card's words are the subject's own: the nearest card to the mock's is another person's"
+    }
+   ]
   }
  ],
  "unmocked": [

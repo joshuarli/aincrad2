@@ -5,32 +5,22 @@
 //! kept the sheet tells the reasons the event itself records and says so.
 use minijinja::{context,Value};
 use super::assets::html;
-use std::fmt::Write;
 use a2_analysis::biography::BiographyLine;
-use a2_analysis::why::{self,Believed,Decision,Did,Scored};
-use a2_base::{SimTime,ids::{ConsiderationId,EventId,PlayerId}};
-use a2_content::{ConsiderationArgument,runtime::ChronicleName};
-use a2_protocol::{Action,ReasonRef};
+use a2_analysis::why::{self,Believed,Decision,Did};
+use a2_base::{SimTime,ids::{EventId,PlayerId}};
+use a2_content::runtime::ChronicleName;
+use a2_protocol::ReasonRef;
 use a2_sim::state::{ChronicleEvent,Life};
-use super::codex::Term;
-use super::sheets::{Ctx,Entry,Ref};
-use super::works::{capital,detail_row,plural};
-use super::{escape,readable};
+use super::sheets::{Ctx,Entry,Facts,Ref};
+use super::works::{capital,detail_row};
+use super::{escape,proper_name};
 
 /// A minute as a reader finds it on a day: "day 12, 14:30".
 fn clock(time:SimTime)->String {let minute=time.minute_of_day();format!("day {}, {:02}:{:02}",time.day(),minute/60,minute%60)}
-/// A minute as prose places it: "on the evening of day 12".
-fn when_said(time:SimTime)->String {
-    let part=match time.minute_of_day()/60 {0..=5=>"before dawn on",6..=11=>"on the morning of",12..=17=>"on the afternoon of",_=>"on the evening of"};
-    format!("{part} day {}",time.day())
-}
-/// How wide the drawing of the courses a decision scored is, in its own units: about the width of a sheet, so its words are the
-/// sheet's small size as drawn.
-const PLOT_WIDTH:i64=712;
-/// How wide the half day before a death is drawn, not counting the names at its left, in the same units.
-const STRIP_WIDTH:i64=640;
-/// Where a course's name ends in the drawing of the options, and its line of dots begins.
-const LABEL:i64=330;
+/// The stretch of a day a minute falls in, said of the day it is told on: "that evening".
+fn part_of_day(time:SimTime)->&'static str {match time.minute_of_day()/60 {0..=5=>"that night",6..=11=>"that morning",12..=17=>"that afternoon",_=>"that evening"}}
+/// How much of the half day a stay or a plan fills, in tenths of a percent, for its name to be written inside its bar.
+const NAME_FROM_TENTHS:i64=140;
 /// How long before a death its strip begins: the half day its chain of decisions covers.
 const LAST_MINUTES:u32=720;
 /// How many events a why's sheet lists as what the event came of and as what came of it: the nearest causes and the most notable effects.
@@ -38,25 +28,14 @@ const CAUSES_LISTED:usize=3;
 /// How many events of what a why came of and what came of it make it worth a sheet of its own. A why with fewer is told in a line
 /// under the statement it explains, where its causes are the lines around it.
 const CHAIN_FOR_A_SHEET:usize=3;
+/// How many heirs a death's strip of facts names; the rest were left less.
+const HEIRS_LISTED:usize=3;
 /// How many of the beliefs a decision rested on a sheet lists before it says how many more there were.
 const BELIEFS_LISTED:usize=5;
 /// A signed figure of a score: "+420", "−35".
 fn signed(value:i32)->String {if value<0 {format!("−{}",value.unsigned_abs())} else {format!("+{value}")}}
-/// What someone set out to do, in a word or two, from the name of the action.
-fn action_said(ctx:&Ctx,action:&Action)->String {
-    if let Action::Travel {to}=action {return format!("travel to {}",ctx.mention(Ref::Location(*to)));}
-    let name=format!("{action:?}");
-    let name=name.split(|letter:char|!letter.is_alphanumeric()).next().unwrap_or_default();
-    let mut said=String::new();
-    for letter in name.chars() {if letter.is_uppercase()&&!said.is_empty() {said.push(' ');}said.extend(letter.to_lowercase());}
-    said
-}
-
-/// The same without a link, for a drawing's title.
-fn unlinked_action(ctx:&Ctx,action:&Action)->String {
-    if let Action::Travel {to}=action {return format!("travel to {}",escape(&ctx.label(Ref::Location(*to))));}
-    action_said(ctx,action)
-}
+/// The decision after position `last` of a chain, which ends the plan that position was in.
+fn plans_next<'a>(chain:&[&'a Decision],last:usize)->Option<&'a Decision> {chain.get(last+1).copied()}
 /// Whether a row that tells an event has a why to open: someone did it. What the sheet says depends on what is
 /// recorded, and where nothing is it says so.
 pub(super) fn explains(_world:&a2_sim::World,event:&ChronicleEvent)->bool {!event.actors.is_empty()}
@@ -75,11 +54,6 @@ pub(super) fn line_event(world:&a2_sim::World,player:PlayerId,line:&BiographyLin
 
 impl<'a> Ctx<'a> {
     pub(super) fn event(&self,id:EventId)->&'a ChronicleEvent {&self.saved.world.chronicle[id.index()]}
-    /// A consideration in the pack's words for it; one that reads a trait opens the trait.
-    fn consideration(&self,id:ConsiderationId)->String {
-        let def=&self.saved.content.considerations[id.index()];
-        match def.argument {Some(ConsiderationArgument::Trait(held))=>self.mention_as(Term::Trait(held),&def.says),_=>escape(&def.says)}
-    }
     /// A method in the pack's words for it: what follows "chose to".
     fn method(&self,id:u16)->String {escape(&self.saved.content.methods[usize::from(id)].says)}
     /// Where a belief came from.
@@ -100,77 +74,77 @@ impl<'a> Ctx<'a> {
             truth=>html(believed.truth.map_or(String::new(),|truth|self.fact_value(believed.key,truth))),
         }
     }
-    /// One scored way of going on as a row: its name, what it came to, and the terms that weighed most.
-    fn option_row(&self,option:&Scored,chosen:bool,name:&dyn Fn(u16)->String)->Value {
-        context! {chosen,shut=>!option.allowed,name=>html(name(option.id)),score=>option.utility,terms=>option.terms.iter().map(|(id,weight)|html(format!("{} {}",self.consideration(*id),signed(*weight)))).collect::<Vec<_>>()}
-    }
-    /// The courses a decision scored as dots on one line each, set by score: better to the right.
-    fn score_plot(&self,options:&[Scored],chosen:Option<u16>)->Option<Value> {
+    /// The courses a decision scored as one scale: each a dot set by its score between the worst kept and the best, the chosen one
+    /// in the accent, with the claim they stand under (how many were open, how many are shown, how far apart the top two were).
+    fn score_scale(&self,decision:&Decision)->Option<Value> {
         // One course has nothing to be set beside.
-        if options.len()<2 {return None;}
-        let (low,high)=options.iter().fold((i32::MAX,i32::MIN),|(low,high),option|(low.min(option.utility),high.max(option.utility)));
-        let x=|utility:i32|if high==low {(LABEL+PLOT_WIDTH)/2} else {LABEL+14+a2_base::fixed::mul_div(i64::from(utility)-i64::from(low),PLOT_WIDTH-LABEL-24,i64::from(high)-i64::from(low))};
+        if decision.options.len()<2 {return None;}
+        let chosen=decision.method.map(|method|method.0);
+        let (low,high)=decision.options.iter().fold((i32::MAX,i32::MIN),|(low,high),option|(low.min(option.utility),high.max(option.utility)));
+        let open=usize::from(decision.open);
+        let apart=decision.options[0].utility.abs_diff(decision.options[1].utility);
+        let opened=capital(&a2_base::prose::number_word(open));
+        let heading=if open<=decision.options.len() {
+            format!("{opened} courses were open, as they scored them, the top two {}",if apart==0 {"tied".to_owned()} else {format!("{} apart",super::grouped(u64::from(apart)))})
+        } else {
+            format!("{opened} courses were open; the {} best as they scored them, the top two {}",a2_base::prose::number_word(decision.options.len()),if apart==0 {"tied".to_owned()} else {format!("{} apart",super::grouped(u64::from(apart)))})
+        };
+        let at=|utility:i32|if high==low {500} else {a2_base::fixed::mul_div(i64::from(utility)-i64::from(low),1000,i64::from(high)-i64::from(low))};
         Some(context! {
-            width=>PLOT_WIDTH,height=>i64::try_from(options.len()).expect("options fit")*16+6,label=>LABEL,
-            rows=>options.iter().enumerate().map(|(index,option)|context! {name=>html(self.method(option.id)),score=>option.utility,chosen=>chosen==Some(option.id),shut=>!option.allowed,x=>x(option.utility),y=>10+i64::try_from(index).expect("options fit")*16}).collect::<Vec<_>>(),
+            heading,
+            rows=>decision.options.iter().map(|option|{let tenths=at(option.utility);context! {name=>html(self.method(option.id)),score=>super::works::figure(option.utility),at=>format!("{}.{}",tenths/10,tenths%10),chosen=>chosen==Some(option.id),shut=>!option.allowed}}).collect::<Vec<_>>(),
         })
     }
-    /// The half day before a death on one line of time: where they were, how their stress
-    /// ran, and when they decided, the close call marked. It ends at the death.
+    /// The half day before a death as two lanes on one clock: where they were, a bar for each stay tinted by its ground and named where it
+    /// is wide enough, and what they chose, a bar for each plan from the first decision that took it up to the next plan's, the close call
+    /// in the accent. A plan that has a why opens it. The lanes end at the death.
     fn death_strip(&self,story:&why::DeathStory)->String {
         let saved=self.saved;let (end,start)=(story.at.0,story.at.0.saturating_sub(LAST_MINUTES));
-        let x=|minute:u32|a2_base::fixed::mul_div(i64::from(minute.clamp(start,end)-start),STRIP_WIDTH,i64::from((end-start).max(1)));
-        let stays:Vec<_>=self.stays(story.player).iter().filter(|stay|stay.to.0>start&&stay.from.0<end).map(|stay|context! {
-            key=>self.key(Ref::Location(stay.place)),ground=>super::timeline::ground(saved.content.locations[stay.place.index()].kind),
-            from=>clock(SimTime(stay.from.0.max(start))),to=>clock(SimTime(stay.to.0.min(end))),x=>x(stay.from.0),wide=>(x(stay.to.0)-x(stay.from.0)).max(1),
+        let span=i64::from((end-start).max(1));
+        // Tenths of a percent along the lanes, said as a percentage.
+        let at=|minute:u32|{let tenths=a2_base::fixed::mul_div(i64::from(minute.clamp(start,end)-start),1000,span);format!("{}.{}",tenths/10,tenths%10)};
+        let share=|from:u32,to:u32|a2_base::fixed::mul_div(i64::from(to.clamp(start,end))-i64::from(from.clamp(start,end)),1000,span);
+        let hours=|time:SimTime|format!("{:02}:{:02}",time.minute_of_day()/60,time.minute_of_day()%60);
+        let stays:Vec<_>=self.stays(story.player).iter().filter(|stay|stay.to.0>start&&stay.from.0<end).map(|stay|{
+            let (from,to)=(stay.from.0.max(start),stay.to.0.min(end));
+            let name=self.label(Ref::Location(stay.place));
+            context! {
+                key=>self.key(Ref::Location(stay.place)),ground=>super::timeline::ground(saved.content.locations[stay.place.index()].kind),
+                left=>at(from),wide=>format!("{}.{}",share(from,to).max(1)/10,share(from,to).max(1)%10),named=>share(from,to)>=NAME_FROM_TENTHS,
+                reveal=>format!("{name} · {} to {}",hours(SimTime(from)),hours(SimTime(to))),name,
+            }
         }).collect();
-        // Stress: the level it stood at going in, then every change to the end.
-        let changes=&self.nerve_histories()[story.player.index()].changes;
-        let before=changes.iter().rev().find(|line|line.minute<=start).map_or(0,|line|line.after.min(100));
-        let y=|stress:u16|2+i64::from(100-stress.min(100))/5;
-        let mut path=format!("M0 {}",y(before));let mut last=before;
-        for line in changes.iter().filter(|line|line.minute>start&&line.minute<=end) {write!(path,"H{}V{}",x(line.minute),y(line.after)).expect("string write");last=line.after.min(100);}
-        write!(path,"H{STRIP_WIDTH}").expect("string write");
-        let hours=i64::from((end-start)/60);
+        // A plan runs from its first decision to the first of the next plan's, and the last to the death.
+        let mut plans:Vec<(usize,usize)>=Vec::new();
+        for (index,decision) in story.chain.iter().enumerate() {
+            match plans.last() {Some((first,_)) if story.chain[*first].method==decision.method=>plans.last_mut().expect("a plan is open").1=index,_=>plans.push((index,index))}
+        }
+        let last_plan=plans.len().saturating_sub(1);
+        let plans:Vec<_>=plans.iter().enumerate().map(|(at_plan,(first,last))|{
+            let from=story.chain[*first].time.0;
+            let to=plans_next(&story.chain,*last).map_or(end,|next|next.time.0);
+            let close=story.close.is_some_and(|close|(*first..=*last).contains(&close));
+            // Where the plan's why can be opened: the close call's own decision, and for the plan they died under, the one that sent them.
+            let why=if close {story.close.map(|close|story.chain[close])} else {None}.and_then(|decision|self.decision_event(decision)).and_then(|event|self.why_ref(event))
+                .or_else(||if at_plan==last_plan {story.pursuing.and_then(|(_,taken)|self.why_ref(taken)).or_else(||self.decision_event(story.chain[*last]).and_then(|event|self.why_ref(event)))} else {None});
+            let method=story.chain[*first].method.map_or_else(||"nothing".to_owned(),|method|self.method(method.0));
+            context! {
+                left=>at(from),wide=>format!("{}.{}",share(from,to).max(1)/10,share(from,to).max(1)%10),close,named=>share(from,to)>=NAME_FROM_TENTHS,
+                said=>html(method.clone()),why=>html(why.map_or_else(String::new,|why|self.mention(why))),
+                reveal=>format!("day {}, {} to {} · chose to {}",story.chain[*first].time.day(),hours(SimTime(from)),hours(SimTime(to)),method),
+            }
+        }).collect();
+        let axis=[(0,hours(SimTime(start))),(50,hours(SimTime(start+(end-start)/2))),(100,format!("{} †",hours(SimTime(end))))];
         self.assets.render("death-strip.html",context! {
-            width=>STRIP_WIDTH,places=>plural(i64::try_from(stays.len()).expect("stays fit"),"place","places"),stays,died=>clock(story.at),
-            stress=>context! {before,last,path,trend=>if last>before {"rising"} else if last<before {"easing"} else {"steady"}},
-            ticks=>story.chain.iter().enumerate().map(|(index,decision)|context! {close=>story.close==Some(index),x=>x(decision.time.0).clamp(1,STRIP_WIDTH-1),
-                said=>html(self.say_plain("why-row-chose-to-then",&[("{time}",(clock(decision.time)).to_string()),("{method}",(decision.method.map_or_else(||"nothing".to_owned(),|method|self.method(method.0))).to_string()),("{action}",(unlinked_action(self,&decision.action)).to_string())]))}).collect::<Vec<_>>(),
-            hours=>[hours,hours/2,0].iter().map(|back|context! {x=>STRIP_WIDTH-a2_base::fixed::mul_div(*back,STRIP_WIDTH,hours.max(1)),anchor=>if *back==0 {"end"} else if *back==hours {"start"} else {"middle"},said=>if *back==0 {"death".to_owned()} else {format!("{back} h before")}}).collect::<Vec<_>>(),
+            stays,plans,axis=>axis.iter().map(|(left,said)|context! {left=>*left,said,last=>*left==100}).collect::<Vec<_>>(),
         })
     }
-    /// What a kept decision weighed: the options, what set the chosen one apart, and the beliefs it rested on.
-    fn decision_said(&self,decision:&Decision)->String {
-        let mut choice=None;
-        if !decision.options.is_empty() {
-            let chosen=decision.method.and_then(|method|decision.options.iter().find(|option|option.id==method.0));
-            // In words first: what was chosen over what, how clearly, and what decided it. The figures follow.
-            let who=self.mention(Ref::Player(decision.player));
-            let mut said=vec![self.say_plain("why-row-had-open-the-first-thing",&[("{time}",(capital(&when_said(decision.time))).to_string()),("{who}",(who).to_string()),("{courses}",(plural(i64::from(decision.open),"course","courses")).to_string()),("{id}",(chosen.map_or(String::new(),|chosen|format!(" and chose to {}",self.bold(self.method(chosen.id))))).to_string()),("{action}",(action_said(self,&decision.action)).to_string())])];
-            let mut figures=Vec::new();
-            if let (Some((margin,close)),Some(other),Some(chosen))=(decision.margin(),decision.runner_up(),chosen) {
-                let held=decision.held.map_or(0,|held|held.inertia);
-                let scores=format!("{} points to {}",chosen.utility,other.utility);
-                said.push(match (margin>=0,close) {
-                    (true,false)=>self.say_plain("why-row-it-was-a-clear-choice",&[("{id}",(self.method(other.id)).to_string())]),
-                    (true,true)=>self.say_plain("why-row-it-was-a-close-call",&[("{id}",(self.method(other.id)).to_string())]),
-                    (false,_)=>self.say_plain("why-row-to-looked-a-little-better",&[("{id}",(self.method(other.id)).to_string()),("{up}",(if decision.held.is_some_and(|held|held.protected) {", and this one had only just been taken up"} else {""}).to_string())]),
-                });
-                figures.push(if margin>=0 {self.say_plain("why-row-the-next-best-to-was",&[("{id}",(self.method(other.id)).to_string()),("{margin}",(margin).to_string()),("{scores}",(scores).to_string())])} else {self.say_plain("why-row-to-scored-points-higher",&[("{id}",(self.method(other.id)).to_string()),("{margin}",(-margin).to_string()),("{scores}",(scores).to_string())])});
-                figures.push(self.say_plain("why-row-a-course-already-under-way",&[("{held}",(held).to_string())]));
-                if let Some((term,more))=decision.tipped() {
-                    said.push(self.say_plain("why-row-what-decided-it-most-was",&[("{term}",(self.consideration(term)).to_string())]));
-                    figures.push(self.say_plain("why-row-on-this-alone-the-chosen",&[("{more}",(more).to_string()),("{term}",(self.consideration(term)).to_string())]));
-                }
-            }
-            let options:Vec<_>=decision.options.iter().map(|option|self.option_row(option,decision.method.is_some_and(|method|method.0==option.id),&|id|self.method(id))).collect();
-            choice=Some(context! {said=>html(said.join(" ")),plot=>self.score_plot(&decision.options,decision.method.map(|method|method.0)),figures=>html(figures.join(" ")),options});
-        }
-        if choice.is_none()&&decision.beliefs.is_empty() {return String::new();}
+    /// What a kept decision rested on, the beliefs each said true or false where that is known.
+    fn beliefs_said(&self,decision:&Decision)->String {
+        if decision.beliefs.is_empty() {return String::new();}
         let rest=decision.beliefs.len().saturating_sub(BELIEFS_LISTED);
         self.assets.render("decision.html",context! {
-            choice,beliefs=>decision.beliefs.iter().take(BELIEFS_LISTED).map(|believed|self.believed_said(believed)).collect::<Vec<_>>(),
+            beliefs=>decision.beliefs.iter().take(BELIEFS_LISTED).map(|believed|self.believed_said(believed)).collect::<Vec<_>>(),
             more_beliefs=>if rest>0 {Some(self.say_counted("sheet-more-unlisted",rest,&[]))} else {None},
         })
     }
@@ -304,15 +278,11 @@ impl<'a> Ctx<'a> {
         let digest=self.digest(self.event(event));
         digest.lines.iter().find(|line|line.slot==a2_analysis::motive::Slot::Want).map_or_else(String::new,|line|self.assets.render_inline("inline-why.html",&[("said",&self.told(&line.told.text,&line.told.mentions))]))
     }
-    /// The why after a line of the chronicle, where someone did what it tells and their reasons were recorded.
-    pub(super) fn why_of(&self,event:&ChronicleEvent)->String {
-        let link=self.why_mention(event.id);
-        if link.is_empty() {link} else {format!(" {link}")}
-    }
     pub(super) fn why_sheet(&self,id:EventId)->Entry {
         let event=self.event(id);let saved=self.saved;
-        let kind=readable(&saved.content.chronicle_kinds[event.kind.index()].name);
-        let who=event.actors.first().map_or_else(||"Nobody".to_owned(),|actor|self.label(Ref::Player(*actor)));
+        // The claim is the title: what was done, in plain words.
+        let claim=a2_analysis::history::sentence(&saved.world,event,&[]);
+        let claim=claim.trim_end_matches('.').to_owned();
         // Only what a person decided has a decision behind it; anything else shows what it followed from.
         let decided=is_decision(&saved.content,event);
         let decision=if decided {self.decisions.behind(&saved.content,event)} else {None};
@@ -323,30 +293,59 @@ impl<'a> Ctx<'a> {
         let tip=digest.lines.iter().find(|line|line.slot==a2_analysis::motive::Slot::Want).or(digest.lines.first()).map_or_else(String::new,|line|line.told.text.clone());
         // A run saved without its decisions' scoring is partial in the sheets of decisions, and says so there.
         let unscored=decided&&saved.decisions.is_empty();
-        // What came before and what followed, a dated row each; what the digest rests on is in the sentences above, so it is not listed again.
+        // The way of life and the goal they acted under are the first two steps of a chain that ends in the plan they chose that evening.
+        // They are told without the person, who is the sheet's.
+        let who=event.actors.first().copied();
+        let steps_of=|name:ChronicleName|came.iter().find(|cause|saved.content.runtime.chronicle_name(cause.kind)==Some(name)).copied();
+        let (life,goal)=(steps_of(ChronicleName::CareerChange),steps_of(ChronicleName::GoalAdopted));
+        let without_person=|cause:&ChronicleEvent|{
+            let told=self.told_event(cause);
+            let told=who.map_or(told.clone(),|who|told.strip_prefix(&self.mention(Ref::Player(who))).map_or(told.clone(),|rest|rest.trim_start().to_owned()));
+            capital(&told)
+        };
+        let mut chain=Vec::new();
+        if let Some(cause)=life {chain.push(context! {label=>"Way of life",said=>html(without_person(cause)),bold=>false});}
+        if let Some(cause)=goal {chain.push(context! {label=>"Goal",said=>html(without_person(cause)),bold=>false});}
+        let plan=decision.and_then(|decision|decision.method).filter(|_|!chain.is_empty()||decision.is_some_and(|decision|decision.options.len()>=2));
+        if let Some(method)=plan {
+            // The plan is dated by the evening or day it was chosen on, in relation to the day it was acted on.
+            let when=decision.map_or_else(String::new,|decision|if decision.time.day()==event.time.day() {format!(", {}",part_of_day(decision.time))} else {format!(", day {}",decision.time.day())});
+            chain.push(context! {label=>format!("Plan{when}"),said=>html(capital(&self.method(method.0))),bold=>true});
+        }
+        // What came before, but for what the chain says.
+        let consumed:Vec<EventId>=[life,goal].into_iter().flatten().map(|cause|cause.id).collect();
+        let rest_came:Vec<&ChronicleEvent>=came.iter().copied().take(CAUSES_LISTED).filter(|cause|!consumed.contains(&cause.id)).collect();
         let mut sections=Vec::new();
-        let (before,after)=(self.chain_said(&came[..came.len().min(CAUSES_LISTED)]),self.chain_said(&motive.what_followed(event,CAUSES_LISTED)));
+        let (before,after)=(self.chain_said(&rest_came),self.chain_said(&motive.what_followed(event,CAUSES_LISTED)));
         if !before.is_empty() {sections.push(context! {key=>"came",lead=>"What came before",body=>html(before)});}
         if !after.is_empty() {sections.push(context! {key=>"followed",lead=>"What followed",body=>html(after)});}
         // The kind label's last word: whether the record holds what is said or it was worked out again from a replay.
         let worked_out=digest.lines.iter().any(|line|line.provenance==a2_analysis::motive::Provenance::WorkedOut);
+        let lines:Vec<String>=digest.lines.iter().map(|line|self.told(&line.told.text,&line.told.mentions)).collect();
         let body=self.assets.render("why-sheet.html",context! {
-            told=>html(self.told_event(event)),
-            digest=>digest.lines.iter().map(|line|html(self.told(&line.told.text,&line.told.mentions))).collect::<Vec<_>>(),sections,
-            decision=>decision.map(|decision|html(self.decision_said(decision))),
+            lede=>html(lines.join(" ")),chain,scale=>decision.and_then(|decision|self.score_scale(decision)),sections,
+            beliefs=>html(decision.map_or_else(String::new,|decision|self.beliefs_said(decision))),
             reasons=>html(self.reasons_said(event,decision)),recorded=>html(if digest.lines.is_empty() {self.recorded_said(event)} else {String::new()}),
             unscored=>if unscored {Some(self.say_plain("reasons-unscored",&[]))} else {None},
         });
         let eyebrow=format!("{} · {}",self.say_plain("why-row-why-day",&[("{day}",(event.time.day()).to_string())]),if worked_out {"worked out again"} else {"recorded"});
         let subject=event.actors.first().filter(|actor|!saved.world.players[actor.index()].is_alive());
-        Entry {kind:"why",eyebrow,title:format!("{who}: {kind}"),tip,body,attrs:subject.map_or_else(String::new,|_|self.data("gone","true"))}
+        Entry {kind:"why",eyebrow,title:escape(&claim),tip,body,attrs:subject.map_or_else(String::new,|_|self.data("gone","true"))}
     }
 
     pub(super) fn death_sheet(&self,id:PlayerId)->Entry {
         let saved=self.saved;let world=&saved.world;let player=&world.players[id.index()];
         let story=why::death_story(world,&saved.content,&self.decisions,id).expect("a death sheet is of someone who died");
+        let death=self.run().deaths.iter().find(|death|death.dead==id).expect("the run tells the death of everyone who died");
         let name=self.label(Ref::Player(id));let place=self.mention(Ref::Location(story.place));
-        let lede=super::rich(self,&self.run().cards[&id].headline);
+        // What happened and what they are remembered for are one paragraph, which does not begin on a name the sheet is already titled by.
+        let headline=&self.run().cards[&id].headline;
+        let who_first=super::ptok(id);
+        let headline=match headline.strip_prefix(&who_first) {
+            Some(rest)=>capital(rest.trim_start()),
+            None=>headline.clone(),
+        };
+        let lede=super::rich(self,&headline);
         // Said plainly: whether the death followed from something false, and whose word it was.
         let danger=&story.danger;
         let key=saved.content.runtime.fact(a2_content::runtime::FactName::ZoneDanger).map(|kind|a2_sim::state::FactKey {kind,a:u32::from(story.place.0),b:0});
@@ -360,93 +359,69 @@ impl<'a> Ctx<'a> {
             _=>Vec::new(),
         };
         let also_wrong:Vec<_>=story.wrong.iter().filter(|wrong|Some(wrong.key)!=key).map(|wrong|self.believed_said(wrong)).collect();
+        let obituary=html(self.obituary(&story).unwrap_or_default());
+        // What was left and who grieved are a strip of facts: how many mourned and kept wakes, and for each heir the things they were left,
+        // as the things themselves, and whoever was left their place.
+        let mut facts=Facts::default();
+        if !death.mourners.is_empty() {facts=facts.add("Mourned by",death.mourners.len());}
+        if !death.wakes.is_empty() {facts=facts.add("Wakes kept",death.wakes.len());}
+        let mut by_heir:Vec<(PlayerId,Vec<a2_base::ids::ItemId>)>=Vec::new();
+        for (heir,item,_) in &death.heirs {
+            match by_heir.iter_mut().find(|(known,_)|known==heir) {Some((_,items))=>items.push(*item),None=>by_heir.push((*heir,vec![*item]))}
+        }
+        for (heir,items) in by_heir.iter().take(HEIRS_LISTED) {
+            facts=facts.add(format!("Left to {}",self.mention(Ref::Player(*heir))),items.iter().map(|item|self.mention_as(Ref::Gear(*item),"")).collect::<String>());
+        }
+        if let Some((heir,event))=death.home_left_to {
+            let home=usize::try_from(world.chronicle[event.index()].value).ok().and_then(|at|saved.content.dwellings.get(at)).map_or_else(||"Home".to_owned(),|home|format!("{} place",proper_name(&home.name)));
+            facts=facts.add(escape(&home),self.mention(Ref::Player(heir)));
+        }
+        let strip=self.death_strip(&story);
         let mut steps=Vec::new();
-        let mut step=|head:&str,said:String|steps.push(context! {head,said=>html(said)});
-        // The fight.
-        // The outing they died on tells what led up to the fight and what came of it, where the run still holds it.
-        // The page offers a fight or an outing once to a sheet: what the opening, the obituary, the aftermath or the strip already opened is not
-        // offered again, and a step with nothing left to offer is not written.
-        let (lede,obituary,aftermath,strip)=(lede,html(self.obituary(&story).unwrap_or_default()),html(self.aftermath_said(id)),html(self.death_strip(&story)));
-        let offered=format!("{lede}{obituary}{aftermath}{strip}");
+        let mut step=|said:String|steps.push(context! {said=>html(said)});
+        // The page offers a fight or an outing once to a sheet: what the opening or the strip already opened is not offered again, and a
+        // step with nothing left to offer is not written.
+        let offered=format!("{lede}{obituary}{strip}");
         let new_to_the_sheet=|target:Ref|self.has_sheet(target)&&!offered.contains(&self.say_plain("why-row-data-ref",&[("{key}",(target.key()).to_string())]));
-        // The fight and the outing are each a row in words, with the link that opens its own sheet where the page has one.
-        let article=|label:String|format!("{} {label}",if a2_base::prose::takes_an(&label) {"an"} else {"a"});
-        let enemy=match (story.monster,story.boss) {
-            (Some(monster),_)=>Some(self.mention_as(Ref::Monster(monster),&article(self.label(Ref::Monster(monster))))),
-            (None,Some(boss))=>Some(self.mention(Ref::Boss(boss))),
-            (None,None)=>None,
-        };
-        if let Some(fight)=story.fight.filter(|fight|new_to_the_sheet(Ref::Fight(*fight))) {
-            let link=self.mention(Ref::Fight(fight));
-            step("The fight",match enemy {
-                Some(enemy)=>self.say_html("death-step-fight",&[("{enemy}",enemy),("{fight}",link)]),
-                None=>self.say_html("death-step-fight-bare",&[("{fight}",link)]),
-            });
-        }
-        if let Some(outing)=story.fight.and_then(|fight|world.expedition_of_fight(fight)).or_else(||world.expedition_of_event(story.event)).filter(|outing|new_to_the_sheet(Ref::Expedition(outing.id))) {
-            let link=self.mention(Ref::Expedition(outing.id));
-            let count=a2_base::prose::number_word(outing.members.len());
-            step("The outing",match (outing.members.len(),outing.leader==id) {
-                (1,_)=>self.say_html("death-step-outing-alone",&[("{outing}",link)]),
-                (_,true)=>self.say_html("death-step-outing-led",&[("{count}",count),("{outing}",link)]),
-                (_,false)=>self.say_html("death-step-outing",&[("{leader}",self.mention(Ref::Player(outing.leader))),("{count}",count),("{outing}",link)]),
-            });
-        }
+        // The fight and the outing are the chips that open their own sheets, where the page has them: the one line of how it ended.
+        let mut ended=Vec::new();
+        if let Some(fight)=story.fight.filter(|fight|new_to_the_sheet(Ref::Fight(*fight))) {ended.push(self.mention(Ref::Fight(fight)));}
+        if let Some(outing)=story.fight.and_then(|fight|world.expedition_of_fight(fight)).or_else(||world.expedition_of_event(story.event)).filter(|outing|new_to_the_sheet(Ref::Expedition(outing.id))) {ended.push(self.mention(Ref::Expedition(outing.id)));}
+        if !ended.is_empty() {step(ended.join(" "));}
         // Who was with them.
-        step("Companions",if story.with.is_empty() {"Nobody: they were alone.".to_owned()} else {
-            story.with.iter().map(|(other,did)|format!("{} {}",self.mention(Ref::Player(*other)),match did {Did::Fled=>"left the fight while it was going",Did::LeftThem=>"ran and left them on the ground",Did::Fell=>"died in it too",Did::Stood=>"was there to the end and lived"})).collect::<Vec<_>>().join("; ")+"."
-        });
+        if !story.with.is_empty() {
+            step(story.with.iter().map(|(other,did)|format!("{} {}",self.mention(Ref::Player(*other)),match did {Did::Fled=>"left the fight while it was going",Did::LeftThem=>"ran and left them on the ground",Did::Fell=>"died in it too",Did::Stood=>"was there to the end and lived"})).collect::<Vec<_>>().join("; ")+".");
+        }
         // What they carried and had run out of.
         let mut carried:Vec<String>=player.apothecary.belt.iter().map(|(item,grade)|self.meta(self.mention(Ref::Graded(*item,*grade)),"on the belt".to_owned())).collect();
         carried.extend(player.inventory.iter().filter(|(kind,_)|saved.content.remedy(**kind).is_some()).map(|(kind,quantity)|format!("{} ×{quantity}",self.mention(Ref::Kind(*kind)))));
         let ran_out=story.ran_out.iter().map(|(kind,event)|self.meta(self.mention(Ref::Kind(*kind)),clock(self.event(*event).time))).collect::<Vec<_>>();
-        step("Carried",format!("{} {}",if carried.is_empty() {"Nothing to drink or bind with was on them at the end.".to_owned()} else {format!("Still on them at the end: {}.",carried.join(" · "))},if ran_out.is_empty() {"They are not recorded running out of anything in the half day before.".to_owned()} else {format!("They had run out of {}.",ran_out.join(" · "))}));
-        // Why they were there: when they came, and what drove the decision that sent them, where its digest speaks.
-        let mut there=match (story.arrived,story.on_the_way_from) {
-            (Some((at,_)),_)=>self.say_plain("why-row-they-came-to-on",&[("{place}",(place).to_string()),("{at}",(clock(at)).to_string())]),
-            (None,Some(from))=>self.say_plain("why-row-they-never-reached-it-they",&[("{Location}",(self.mention(Ref::Location(from))).to_string()),("{place}",(place).to_string())]),
-            (None,None)=>self.say_plain("why-row-they-had-not-left-since",&[("{place}",(place).to_string())]),
-        };
-        if let Some((_,taken))=story.pursuing.filter(|(_,taken)|self.speaks(*taken)) {
-            let digest=self.digest(self.event(taken));
-            if let Some(line)=digest.lines.iter().find(|line|line.slot==a2_analysis::motive::Slot::Want).or(digest.lines.first()) {
-                write!(there," {}",self.told(&line.told.text,&line.told.mentions)).expect("string write");
-                if let Some(why)=self.why_ref(taken) {write!(there," {}",self.mention(why)).expect("string write");}
-            }
+        if !carried.is_empty()||!ran_out.is_empty() {
+            let mut said=Vec::new();
+            if !carried.is_empty() {said.push(format!("Still on them: {}.",carried.join(" · ")));}
+            if !ran_out.is_empty() {said.push(format!("Out of {}.",ran_out.join(" · ")));}
+            step(said.join(" "));
         }
-        step("Why there",there);
-        // What they believed of the danger.
-        // Said only where it is something: a belief of a place that has no level to be wrong about is not.
-        // Having judged it rightly, and being sure of it, is no reason for a death.
-        if danger.believed.is_some()&&danger.actual.is_some_and(|actual|actual>0&&danger.believed!=Some(actual)) {step("Danger believed",match (danger.believed,danger.actual) {
-            (Some(believed),actual)=>self.say_plain("why-row-that-was-it-was-it",&[("{place}",(place).to_string()),("{believed}",(level(believed)).to_string()),("{it}",(self.aside(format!("Held with a confidence of {}",a2_analysis::scales::percent(i64::from(danger.confidence))),match danger.confidence {0..=399=>"and they were far from sure of it",400..=799=>"and they were fairly sure of it",_=>"and they were sure of it"})).to_string()),("{level}",(actual.map_or_else(||"of a danger the pack cannot say".to_owned(),level)).to_string()),("{whose}",(whose).to_string()),("{learned}",(learned).to_string())]),
-            (None,_)=>unreachable!("a belief is held"),
-        });}
-        // The choice that put them where they died, in one sentence: the first time another course came close where one did, and
-        // otherwise the last thing they weighed and chose. The scoring behind it is the sheet its link opens.
-        let weighed=story.chain.iter().rev().copied().find(|decision|decision.method.is_some()&&!decision.options.is_empty());
-        let choice=match (story.close.map(|index|story.chain[index]),weighed) {
-            (Some(decision),_)=>{
-                let other=decision.runner_up().expect("a close call has a next best");
-                let (margin,_)=decision.margin().expect("a close call has a margin");
-                let looked=match margin {0=>"just as good as",margin if margin<0=>"a little better than",_=>"almost as good as"};
-                Some((self.say_plain("why-row-the-first-time-another-course",&[("{time}",(when_said(decision.time)).to_string()),("{id}",(self.method(other.id)).to_string()),("{looked}",(looked).to_string()),("{new}",(match decision.tipped() {Some((term,_))=>format!(" What kept them to it was mostly {}.",self.consideration(term)),None=>String::new()}).to_string())]),decision))
-            },
-            (None,Some(decision))=>{
-                let chosen=decision.method.and_then(|method|decision.options.iter().find(|option|option.id==method.0)).expect("a weighed decision chose one of its courses");
-                Some((self.say_plain("why-row-had-open-the-first-thing",&[("{time}",(capital(&when_said(decision.time))).to_string()),("{who}",(self.mention(Ref::Player(id))).to_string()),("{courses}",(plural(i64::from(decision.open),"course","courses")).to_string()),("{id}",format!(" and chose to {}",self.method(chosen.id))),("{action}",(action_said(self,&decision.action)).to_string())]),decision))
-            },
-            (None,None)=>None,
+        // What they believed of the danger, said only where it is something: a belief of a place that has no level to be wrong about is
+        // not, and having judged it rightly, and being sure of it, is no reason for a death.
+        if let (Some(believed),Some(actual))=(danger.believed,danger.actual) {
+            if actual>0&&believed!=actual {step(self.say_plain("why-row-that-was-it-was-it",&[("{place}",(place).to_string()),("{believed}",(level(believed)).to_string()),("{it}",(self.aside(format!("Held with a confidence of {}",a2_analysis::scales::percent(i64::from(danger.confidence))),match danger.confidence {0..=399=>"and they were far from sure of it",400..=799=>"and they were fairly sure of it",_=>"and they were sure of it"})).to_string())]));}
+        }
+        // Who mourned them most: the spouse first, then the closest, among everyone who did.
+        let mut mourners:Vec<String>=Vec::new();
+        if let Some(spouse)=death.spouse.filter(|spouse|death.mourners.contains(&spouse.who)) {mourners.push(format!("{}, their spouse",self.mention(Ref::Player(spouse.who))));}
+        mourners.extend(death.named.iter().filter(|other|death.spouse.is_none_or(|spouse|spouse.who!=**other)).map(|other|self.mention(Ref::Player(*other))));
+        let onward=if mourners.is_empty() {None} else {
+            let list=super::list_and(&world.telling,&mourners);
+            Some(if death.mourners.len()>mourners.len() {format!("Mourned by {list} among the {}.",death.mourners.len())} else {format!("Mourned by {list}.")})
         };
-        let choice=choice.map(|(said,decision)|match self.decision_event(decision).and_then(|event|self.why_ref(event)) {Some(why)=>format!("{said} {}",self.mention(why)),None=>said});
-        if let Some(choice)=&choice {step("The choice",choice.clone());}
         let body=self.assets.render("death-sheet.html",context! {
-            lede=>html(lede),obituary,aftermath,verdicts,also_wrong,strip,steps,choice=>choice.map(html),
-            unchosen=>if saved.decisions.is_empty() {""} else {"No decision of theirs falls in the half day before: they were following another's lead, or had been set on this since before it."},
+            lede=>html(lede),obituary,verdicts,also_wrong,facts_rows=>facts.rows(),strip=>html(strip),steps,onward=>onward.map(html),
+            unchosen=>if story.chain.is_empty()&&!saved.decisions.is_empty() {"No decision of theirs falls in the half day before: they were following another's lead, or had been set on this since before it."} else {""},
             reasons=>html(self.reasons_said(self.event(story.event),None)),unscored=>if saved.decisions.is_empty() {Some(self.say_plain("reasons-unscored",&[]))} else {None},
         });
         let tip=format!("Day {} · {}{}",story.at.day(),match (story.monster,story.boss) {(Some(monster),_)=>format!("killed by a {}",self.label(Ref::Monster(monster))),(None,Some(boss))=>format!("killed by {}",self.label(Ref::Boss(boss))),(None,None)=>"not in a fight".to_owned()},if story.underrated() {" · followed from a false belief"} else {""});
-        Entry {kind:"death",eyebrow:self.say_plain("why-row-death-day",&[("{day}",(story.at.day()).to_string())]),title:self.say_plain("why-row-the-death-of",&[("{name}",(name).to_string())]),tip:capital(&tip),body,attrs:self.data("gone","true")}
+        Entry {kind:"death",eyebrow:self.say_plain("why-row-death-day",&[("{day}",(story.at.day()).to_string())]),title:name,tip:capital(&tip),body,attrs:self.data("gone","true")}
     }
     /// What they are remembered for, in the telling pack's words: the most notable turn of their life that is no part of its end, and only
     /// where there is one. A wedding, a lord brought down, a rescue or a wonder found is a thing a person is remembered for; a fight lost, a
@@ -460,15 +435,6 @@ impl<'a> Ctx<'a> {
         let known=self.biographies.lines(id).iter().filter(|line|!line.tally&&line.evidence.iter().all(|event|*event!=story.event)&&line.evidence.first().is_some_and(remembered))
             .max_by_key(|line|line.evidence.iter().map(|event|reckoning.parts(event.index()).total()).max().unwrap_or(0))?;
         Some(self.say_html("obit-known",&[("{line}",self.told(&known.text,&known.mentions))]))
-    }
-    /// What followed a death, as the card of the death tells it on every surface: what was left, who grieved and what changed. The mourners
-    /// are a count and the closest few, never a wall of names.
-    fn aftermath_said(&self,dead:PlayerId)->String {
-        let told=self.run();
-        let Some(card)=told.cards.get(&dead) else {return String::new();};
-        let mut parts:Vec<String>=[&card.cost,&card.grief,&card.change].into_iter().flatten().map(|line|format!("<div class=\"row\"><span>{}</span></div>",super::rich(self,line))).collect();
-        if parts.is_empty() {parts.push(format!("<div class=\"row\"><span>{}</span></div>",self.say_html("after-nothing",&[])));}
-        parts.join("")
     }
     /// What a mention of a why or a death is called where a passage has no words of its own.
     pub(super) fn why_label(&self,target:Ref)->String {

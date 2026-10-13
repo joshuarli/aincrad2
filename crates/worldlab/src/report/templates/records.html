@@ -1,17 +1,63 @@
+{% from "work-bouts.html" import side %}
 {#
-  A panel of records: a line on how to read it, then dated lines under a heading for each
-  kind. A line says what happened and ends on what opens it. `key` names the attribute a
-  line carries to say which kind it is of.
+  The records of a stretch as one ledger: the deaths on their days, the notable events and works as titles with their days, what
+  the kitchen and the line kept, and the outings that stood out. Each title opens the sheet where the telling is.
 #}
-<section id="{{ anchor }}" class="{{ class }}">
+{% macro rows(list) %}
+{% for row in list %}<div class="row"><span>{{ row.opens }}</span><span class="detail nowrap">Day&nbsp;{{ row.day }}</span></div>{% endfor %}
+{% endmacro %}
+<section id="{{ anchor }}" class="records-ledger">
     <h2>{{ title }}</h2>
-    <p class="note">{{ note }}</p>
-    {% for list in lists %}
-        {% if list.title %}<h3>{{ list.title }}</h3>{% endif %}
-        <ul class="worklist">
-            {% for row in list.rows %}
-                <li{% if key %} data-{{ key }}="{{ row.kind }}"{% endif %}><span class="day">{{ row.when }}</span><span class="told"{{ row.lean }}>{{ row.told }}</span>{{ row.opens }}</li>
+    {% if lede %}<p class="lede">{{ lede }}</p>{% endif %}
+    <dl class="facts">
+        <div><dt>Deaths</dt><dd>{{ deaths }}</dd></div>
+        <div><dt>Notable events</dt><dd>{{ event_count }}</dd></div>
+        <div><dt>Notable works</dt><dd>{{ work_count }}</dd></div>
+        <div><dt>Outings that stood out</dt><dd>{{ outing_count }} <span class="detail">of {{ outings_of }}</span></dd></div>
+    </dl>
+    {% for remark in remarks %}<p class="detail">{{ remark }}</p>{% endfor %}
+    {% if strip %}
+        <section class="section">
+            <h2>Deaths</h2>
+            <div class="dstrip" style="height: {{ strip.tall }}px; --max: {{ strip.max }}">
+                {% for mark in strip.marks %}<span class="m" style="--d: {{ mark.at }}"></span><span class="w {{ mark.side }}" style="--d: {{ mark.at }}; bottom: {{ mark.raise }}px">{{ mark.name }}</span>{% endfor %}
+                {% for clear in strip.clears %}<span class="m boss" style="--d: {{ clear.at }}; margin-bottom: 8px"></span>{% endfor %}
+            </div>
+            <div class="dtick" style="--max: {{ strip.max }}">{% for tick in strip.ticks %}<span style="--d: {{ tick.at }}">{{ tick.day }}</span>{% endfor %}</div>
+            {% if monument %}<a class="more" data-ref="{{ monument.key }}" data-kind="record">{{ monument.said }}</a>{% endif %}
+            {% for clear in strip.clears %}<p class="detail remark">The green diamond: {{ clear.opens }}</p>{% endfor %}
+        </section>
+    {% endif %}
+    {% if events %}
+        <section class="section">
+            <h2>Notable events</h2>
+            <div class="cols">
+                {% for column in events %}<div>{% for group in column.lists %}<div class="cluster"><div class="cluster-title">{{ group.title }}</div>{{ rows(group.rows) }}</div>{% endfor %}</div>{% endfor %}
+            </div>
+        </section>
+    {% endif %}
+    {% if works_flat or works_columns %}
+        <section class="section">
+            <h2>Notable works</h2>
+            {% if works_flat %}{{ rows(works_flat) }}{% else %}
+                <div class="cols">{% for column in works_columns %}<div>{% for group in column.lists %}<div class="cluster"><div class="cluster-title">{{ group.title }}</div>{{ rows(group.rows) }}</div>{% endfor %}</div>{% endfor %}</div>
+            {% endif %}
+        </section>
+    {% endif %}
+    {% for kept in kitchen %}{{ side(kept) }}{% endfor %}
+    {% if outings %}
+        <section class="section">
+            <h2>Outings that stood out</h2>
+            {% for outing in outings %}
+                <div class="row"><span>{% if outing.lead %}<span class="detail">{{ outing.lead }}</span> {% endif %}{{ outing.opens }}</span><span class="detail nowrap">Day&nbsp;{{ outing.day }} · {{ outing.detail }}</span></div>
             {% endfor %}
-        </ul>
-    {% endfor %}
+            {% if more_outings %}<span class="more">and {{ more_outings }} more</span>{% endif %}
+        </section>
+    {% endif %}
+    {% if things %}
+        <section class="section">
+            <h2>Notable things</h2>
+            {% for row in things %}<div class="row"><span>{{ row.told }}</span>{% if row.when %}<span class="detail nowrap">{{ row.when }}</span>{% endif %}</div>{% endfor %}
+        </section>
+    {% endif %}
 </section>

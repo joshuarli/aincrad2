@@ -5,24 +5,17 @@ use a2_sim::crime::{BribeAgreement,CrimeRecord,Posting};
 use a2_sim::state::{CPhase,Commitment};
 use a2_sim::violence::{ViolenceKind,ViolenceRecord};
 
-/// One part of the ledger as the page writes it, from its heading to the end of the block that holds it.
+/// One part of the ledger as the page writes it, from its heading to the end of its section.
 fn part<'a>(html:&'a str,key:&str)->&'a str {
-    let rest=html.split(&format!("<div class=\"crime-part\" data-part=\"{key}\"")).nth(1).unwrap_or_else(||panic!("no {key} part"));
-    let (mut depth,mut end)=(1,0);
-    while depth>0 {
-        let close=end+rest[end..].find("</div>").expect("a part closes");
-        match rest[end..close].find("<div") {
-            Some(open)=>{depth+=1;end+=open+"<div".len();},
-            None=>{depth-=1;end=close+"</div>".len();},
-        }
-    }
-    &rest[..end]
+    let rest=html.split(&format!("<section class=\"section\" data-part=\"{key}\">")).nth(1).unwrap_or_else(||panic!("no {key} part"));
+    rest.split("</section>").next().unwrap()
 }
-/// The lines of a part as (outcome word, text with links taken away).
+/// The lines of a part as (the figure at the right, text with links taken away).
 fn lines(part:&str)->Vec<(String,String)> {
-    part.split("<li data-tone=\"").skip(1).map(|line|{
-        let outcome=line.split("class=\"crime-badge\" data-tone=\"").nth(1).unwrap().split_once("\">").unwrap().1.split("</span>").next().unwrap().to_owned();
-        (outcome,unlinked(line.split("</li>").next().unwrap()))
+    part.split("<div class=\"row dated\">").skip(1).map(|line|{
+        let row=line.split("</div>").next().unwrap();
+        let value=row.split("<span class=\"value\" data-tone=\"").nth(1).unwrap().split_once("\">").unwrap().1.split("</span>").next().unwrap().to_owned();
+        (value,unlinked(row))
     }).collect()
 }
 fn happening(saved:&mut SavedRun,day:u32)->a2_base::ids::EventId {
@@ -38,7 +31,7 @@ pub(super) fn theft(saved:&mut SavedRun,col:u32,witnesses:Vec<PlayerId>,recognis
 
 #[test]
 fn an_empty_history_has_no_ledger() {
-    assert!(!render(&fixture()).contains("<div class=\"crime-ledger\">"));
+    assert!(!render(&fixture()).contains("data-part="));
 }
 
 #[test]
@@ -52,20 +45,21 @@ fn thefts_show_the_richest_few_with_how_they_ended_and_count_the_rest() {
     let html=render(&saved);let thefts=part(&html,"thefts");
     let shown=lines(thefts);
     assert_eq!(shown.len(),5,"only the most notable are listed: {thefts}");
-    assert!(shown[0].1.contains("took 800 col")&&shown[0].0=="Caught","{shown:?}");
-    assert!(shown[1].1.contains("took 700 col")&&shown[1].0=="Seen"&&shown[1].1.contains("seen by"),"{shown:?}");
-    assert!(shown[2].1.contains("took 600 col")&&shown[2].0=="Got away"&&shown[2].1.contains("unseen"),"{shown:?}");
-    assert!(!shown.iter().any(|line|line.1.contains("took 100 col")),"the smallest haul is left out");
+    // The figure at the right is what the theft was worth; a pill says only what sets it apart.
+    assert!(shown[0].0=="800 col"&&shown[0].1.contains("1 recognition"),"{shown:?}");
+    assert!(shown[1].0=="700 col"&&shown[1].1.contains("seen by"),"{shown:?}");
+    assert!(shown[2].0=="600 col"&&!shown[2].1.contains("seen by")&&!shown[2].1.contains("unseen"),"{shown:?}");
+    assert!(!shown.iter().any(|line|line.0=="100 col"),"the smallest haul is left out");
     assert!(thefts.contains("and 3 more thefts"));
     // The strip counts all of them, shown or not: 3,600 col in 8 thefts, 1 caught, 6 got away.
-    let strip=thefts.split("<dl class=\"facts summary\">").nth(1).unwrap().split("</dl>").next().unwrap();
-    for said in ["<dt>Thefts</dt><dd>8</dd>","<dt>Got away</dt><dd>6</dd>","<dt>Caught</dt><dd>1</dd>","<dt>Worth taken</dt><dd>3,600 col</dd>"] {assert!(strip.contains(said),"{said}: {strip}");}
-    // Thief and victim are links; a tone says how it ended.
-    let first=thefts.split("<li data-tone=\"").nth(1).unwrap();
-    assert!(first.starts_with("good\"")&&first.split("<p class=\"crime-head\">").nth(1).unwrap().split("</p>").next().unwrap().matches("<a class=\"ref\"").count()==2,"{first}");
+    let strip=thefts.split("<dl class=\"facts\">").nth(1).unwrap().split("</dl>").next().unwrap();
+    for said in ["<dt>Thefts</dt><dd>8</dd>","<dt>Got away</dt><dd class=\"bad\">6</dd>","<dt>Caught</dt><dd>1</dd>","<dt>Worth taken</dt><dd class=\"col\">3,600 col</dd>"] {assert!(strip.contains(said),"{said}: {strip}");}
+    // Thief and victim are links.
+    let first=thefts.split("<div class=\"row dated\">").nth(1).unwrap();
+    assert!(first.split("<span class=\"what\">").nth(1).unwrap().split("</span>").next().unwrap().matches("<a class=\"ref\"").count()>=2,"{first}");
     // A theft says why only where the record names a motive, and then in a line under it and not a sheet: this one's digest holds only
     // its circumstances (how many thefts, who watched), so the row offers no why at all.
-    let row=first.split("</li>").next().unwrap();
+    let row=first.split("</div>").next().unwrap();
     assert!(!row.contains("<span class=\"why-line\">")&&!row.contains("<a class=\"why\""),"{first}");
 }
 

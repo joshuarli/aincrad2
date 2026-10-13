@@ -29,6 +29,7 @@ use super::sheets::{Ctx,Entry,Facts,Prose,Ref};
 use super::{escape,proper_name,readable};
 
 mod gear;
+mod bestiary;
 
 /// A term of the game: something a pack defines, or a word for a notion no pack defines.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
@@ -267,6 +268,7 @@ impl<'a> Ctx<'a> {
         if let Term::WeaponType(kind)=term && let Some(sheet)=self.weapon_type_sheet(kind) {return sheet;}
         if let Term::Rule(Rule::Equipment(piece))=term && let Some(sheet)=self.equipment_weapon_sheet(piece) {return sheet;}
         if let Term::Consumable(draught)=term && let Some(sheet)=self.draught_sheet(draught) {return sheet;}
+        if let Some(entry)=self.bestiary_entry(term) {return entry;}
         let told=self.explain(term);
         let mut facts=Facts::default();
         // Under the sheet it is folded into a term does not say what that sheet says: not what it comes with, the words the

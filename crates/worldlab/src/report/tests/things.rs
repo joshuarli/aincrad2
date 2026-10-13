@@ -117,9 +117,9 @@ fn a_made_things_sheet_tells_its_making_and_every_change_of_hands_in_order_with_
     // The blade's kind is rare here, so anyone's other piece of that kind is followed too and may be named after it.
     for carrier in ["p1","p3"] {assert!(things(carrier).is_some_and(|block|block.starts_with(&format!("<dl class=\"facts wide\"><div><dt>Carried</dt><dd>{named}"))),"{carrier} carried it");}
     assert!(things("p4").is_none_or(|block|!block.contains("<dt>Made</dt>")),"someone who made nothing is not named as its maker");
-    // The page lists it among the things with a history, and the guide links the strip.
-    let strip=html.split("<section id=\"things\" class=\"works things\">").nth(1).expect("a strip of things with a history").split("</section>").next().unwrap();
-    assert!(unlinked(strip).contains(&format!("<li><span class=\"day\">Day 2</span><span class=\"told\">{named}: made by {} on day 2, passed through 3 hands, tempered to +1, carried into 1 kept fight, now {}'s.</span></li>",who(0),who(3))),"{strip}");
+    // The page lists it among the things with a history, in the Records destination the guide links.
+    let strip=html.split("<h2>Notable things</h2>").nth(1).expect("a strip of things with a history").split("</section>").next().unwrap();
+    assert!(unlinked(strip).contains(&format!("<div class=\"row\"><span>{named}: made by {} on day 2, passed through 3 hands, tempered to +1, carried into 1 kept fight, now {}'s.</span><span class=\"detail nowrap\">Day 2</span></div>",who(0),who(3))),"{strip}");
     assert!(strip.contains(&format!("data-ref=\"{}\"",Ref::Gear(blade).key()))&&html.contains("data-chapter=\"records\">Records</a>"),"the strip is part of the Records destination");
 }
 
@@ -244,8 +244,7 @@ fn the_strip_leaves_out_a_thing_whose_story_is_only_the_ordinary_traffic_of_a_ru
     let ctx=context(&saved);
     let story=ctx.noted().items.iter().find(|story|story.item==weapon).expect("a tempered thing is of note");
     assert!(story.history>0&&story.weight<crate::report::things::WORTH_LISTING,"{} of {}",story.history,story.weight);
-    assert_eq!(crate::report::things::section(&ctx,|_|true,"things"),"");
-    assert!(!crate::report::things::any(&ctx,|_|true));
+    assert!(crate::report::things::listed(&ctx,|_|true).is_empty());
 }
 
 #[test]

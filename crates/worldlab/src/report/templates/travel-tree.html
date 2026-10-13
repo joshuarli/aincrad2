@@ -1,25 +1,15 @@
 {% from "ui.html" import figure %}
 {#
-  The days a fact spread over: a bar for each day it was first held, the part who saw it themselves
-  solid and the part who were told it light, and the busiest day in the accent. The bars are drawn to
-  fit however many days there are; a bar's figures are its tooltip where there are too many to write.
+  How many had come to hold a fact, by day: one step line that rises on each day somebody first held it. The
+  first day is marked, and the last day says how many held it by then; the days run along the foot.
 #}
-{% call figure(said ~ ((" " ~ split ~ ".") if split else "")) %}
-<svg viewBox="0 0 {{ width }} {{ view_height }}" role="img" aria-label="{{ said }}">
-    <line x1="16" y1="{{ base }}" x2="{{ line_to }}" y2="{{ base }}"/>
-    {% for bar in bars %}
-        <g>
-            <title>{{ bar.tip }}</title>
-            {% if bar.peak %}<rect class="peak" x="{{ bar.x }}" y="{{ bar.told_y }}" width="{{ bar.wide }}" height="{{ bar.told_high + bar.seen_high }}"/>
-            {% else %}
-                {% if bar.seen_high %}<rect class="seen" x="{{ bar.x }}" y="{{ bar.seen_y }}" width="{{ bar.wide }}" height="{{ bar.seen_high }}"/>{% endif %}
-                {% if bar.told_high %}<rect class="told" x="{{ bar.x }}" y="{{ bar.told_y }}" width="{{ bar.wide }}" height="{{ bar.told_high }}"/>{% endif %}
-            {% endif %}
-            {% if bar.counted %}<text x="{{ bar.x + bar.wide // 2 }}" y="{{ bar.count_y }}" text-anchor="middle">{{ bar.total }}</text>{% endif %}
-            {% if bar.said %}<text x="{{ bar.x + bar.wide // 2 }}" y="{{ base + 16 }}" text-anchor="middle">{{ bar.said }}</text>{% endif %}
-        </g>
-    {% endfor %}
-    {% if saw %}<text class="seen" x="{{ saw.x }}" y="{{ base - 1 }}">{{ saw.said }}</text>{% endif %}
-    {% if was_told %}<text class="point" x="{{ was_told.x }}" y="{{ was_told.y }}">{{ was_told.said }}</text>{% endif %}
+{% call figure(said) %}
+<svg viewBox="0 0 {{ width }} {{ base + 24 }}" role="img" aria-label="{{ said }}">
+    <line x1="{{ left }}" y1="{{ base }}" x2="{{ right }}" y2="{{ base }}"/>
+    <path d="{{ path }}"/>
+    <circle class="point" cx="{{ left }}" cy="{{ start.y }}" r="4"/>
+    <text x="{{ start.said_x }}" y="{{ start.said_y }}" text-anchor="start">{{ start.held }} by day {{ start.day }}</text>
+    {% if end %}<text x="{{ right }}" y="12" text-anchor="end">{{ end.held }} by day {{ end.day }}</text>{% endif %}
+    {% for tick in ticks %}<text x="{{ tick.x }}" y="{{ base + 16 }}" text-anchor="{{ tick.anchor }}">{{ tick.day }}</text>{% endfor %}
 </svg>
 {% endcall %}

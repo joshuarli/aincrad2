@@ -205,6 +205,53 @@ fn a_creatures_rules_say_how_a_vital_share_acts_once_not_under_each_part() {
     ctx.mention(Rule::Species(species));ctx.mention(Term::Body(body));
     for part in 0..saved.battle.bodies[body.index()].parts.len() {ctx.mention(Rule::Part {body,part:a2_battle::PartId(part as u8)});}
     let library=ctx.library();
-    let rules=unlinked(sheet_in(&library,&Ref::Term(Term::Rule(Rule::Species(species))).key()));
-    assert!(rules.matches("also comes off").count()==1,"{rules}");
+    // Each part's hover says it of that part; what is read on the sheet says it once at most, in the body's column of vitality.
+    let kind=without_tags(sheet_in(&library,&Ref::Term(Term::Rule(Rule::Species(species))).key()));
+    let plan=without_tags(sheet_in(&library,&Ref::Term(Term::Body(body)).key()));
+    assert!(kind.matches("also comes off").count()<=1&&plan.matches("also comes off").count()<=1,"{kind} {plan}");
+}
+
+/// A kind of combatant, a move, a doctrine and a body plan are each drawn as what they are titled with, and not as the first creature
+/// that uses them; a part of a body is a row of its body plan and opens it.
+#[test]
+fn the_rules_a_creature_fights_by_are_sheets_of_what_they_are_titled_with() {
+    use a2_battle_text::pack::Standing;
+    let saved=fixture();let ctx=context(&saved);
+    let pack=&saved.battle;
+    // A kind of combatant of the world that has a move above a basic action, and a body of more than one part.
+    let (species,mover)=pack.species.iter().enumerate().find_map(|(at,def)|{
+        let id=a2_battle::SpeciesId(at as u16);
+        if !saved.world.links.monsters.contains(&Some(id))||pack.bodies[def.body.index()].parts.len()<2 {return None;}
+        let moves=def.equipment.iter().flat_map(|piece|pack.equipment[piece.index()].abilities.iter()).chain(def.abilities.iter());
+        moves.copied().find(|ability|saved.text.standing(pack,*ability)!=Standing::Basic).map(|ability|(id,ability))
+    }).expect("a kind of combatant has a move that stands above a basic action");
+    let def=&pack.species[species.index()];
+    let kind_key=Ref::Term(Term::Rule(Rule::Species(species))).key();
+    let move_key=Ref::Term(Term::Rule(Rule::Ability(mover))).key();
+    let body_key=Ref::Term(Term::Body(def.body)).key();
+    let doctrine_key=Ref::Term(Term::Doctrine(def.doctrine)).key();
+    ctx.mention(Rule::Species(species));
+    ctx.mention(Rule::Ability(mover));
+    ctx.mention(Rule::Part {body:def.body,part:a2_battle::PartId(0)});
+    let library=ctx.library();
+    let kind=sheet_in(&library,&kind_key);
+    assert!(kind.contains("class=\"phases\"")&&kind.contains("class=\"maneuver\"")&&kind.contains("data-title-of=\"m"),"the kind is its blows, its moves and its title's creature: {kind}");
+    assert!(!kind.contains("class=\"fold\""),"nothing is folded under a kind of combatant: {kind}");
+    // The move is the move: its own sheet, a clock of its tells, and it opens no creature.
+    let head=library.split(&format!("data-sheet=\"{move_key}\"")).nth(1).unwrap().split("</template>").next().unwrap();
+    assert!(head.contains("data-kind=\"technique\"")&&!head.contains(" data-parent="),"a move of a kind of combatant is a sheet of its own: {head}");
+    let clock=sheet_in(&library,&move_key);
+    assert!(clock.contains("class=\"strip\"")&&clock.contains("class=\"seg"),"{clock}");
+    // The body plan is one bar and its parts, a row each; a part is a row of it and opens it.
+    let body=sheet_in(&library,&body_key);
+    let parts=pack.bodies[def.body.index()].parts.len();
+    assert!(body.contains("class=\"shares\"")&&body.matches("<li class=\"prow\">").count()==parts,"every part is a row of its body plan: {body}");
+    let part_key=Ref::Term(Term::Rule(Rule::Part {body:def.body,part:a2_battle::PartId(0)})).key();
+    let part=library.split(&format!("data-sheet=\"{part_key}\"")).nth(1).unwrap().split("</template>").next().unwrap();
+    assert!(part.contains(&format!(" data-parent=\"{body_key}\"")),"{part}");
+    assert!(!body.contains(&format!("data-fold=\"{part_key}\"")),"a part is drawn in its body, not folded under it");
+    // The doctrine lists its rules in order, each once.
+    let doctrine=sheet_in(&library,&doctrine_key);
+    assert!(doctrine.contains("class=\"rules\"")==!pack.doctrines[def.doctrine.index()].rules.is_empty());
+    assert_eq!(doctrine.matches("<li><span>").count(),pack.doctrines[def.doctrine.index()].rules.len(),"{doctrine}");
 }

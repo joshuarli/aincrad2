@@ -82,7 +82,7 @@ a.more > .ic { display: none; }
 
 /* ── Rules sheets: terms of the fight and of the game ──────────────────────── */
 /* A term is named in the color of its family; the families take the design's own hues. */
-.modal:is([data-kind="glossary"], [data-kind="status"], [data-kind="wound"], [data-kind="part"], [data-kind="gauge"], [data-kind="stat"], [data-kind="channel"], [data-kind="technique"], [data-kind="gear"], [data-kind="creature"], [data-kind="lore"], [data-kind="rule"], [data-kind="word"], [data-kind="monster"], [data-kind="boss"], [data-kind="item"]) {
+.modal:is([data-kind="glossary"], [data-kind="status"], [data-kind="wound"], [data-kind="part"], [data-kind="gauge"], [data-kind="stat"], [data-kind="channel"], [data-kind="technique"], [data-kind="gear"], [data-kind="creature"], [data-kind="doctrine"], [data-kind="lore"], [data-kind="rule"], [data-kind="word"], [data-kind="monster"], [data-kind="boss"], [data-kind="item"]) {
     --k-status: var(--stress); --k-wound: var(--bad); --k-part: var(--fatigue); --k-gauge: var(--karma); --k-stat: var(--nerve);
     --k-channel: var(--c-battle); --k-technique: var(--accent); --k-gear: var(--rarity-common); --k-rule: var(--muted);
 }
@@ -102,8 +102,6 @@ a.more > .ic { display: none; }
 .modal-body .ladder h3 + * { margin-top: 0; }
 /* A note under a list names its weapons in words: their pictures are in the list above. */
 .remark .ic { display: none; }
-/* A strip's day axis runs the strip's width; the life chart's axis, which indents for its labels, is not this one. */
-.strip .axis { margin: 0; }
 /* An amount is one line of its own, a label and its bar, laid in the figure's two columns. */
 .amounts > .amount { display: contents; }
 .amounts i[data-fill="green"] { --fill: var(--hp-high); } .amounts i[data-fill="amber"] { --fill: var(--stamina); }
@@ -116,3 +114,40 @@ a.more > .ic { display: none; }
 .story li > .told { flex: 1 1 0; min-width: 0; }
 /* A story under its heading is the heading's own list: one rule between them, not two. */
 .section > .story { margin-top: 0; border-top: 0; }
+
+/* ── What a kind of combatant fights by: its moves, its doctrine, its body plan ─────── */
+/* These sheets are drawn at the width of a creature's. */
+.modal:is([data-kind="creature"], [data-kind="doctrine"], [data-kind="part"], [data-kind="technique"]):not([data-size]) { width: min(880px, 100%); }
+/* A cost in stamina is told in the color of that gauge. */
+.cost.amber { color: var(--stamina); }
+.facts .meter { width: 64px; }
+/* The facts of a move or a doctrine have room to breathe: each cell is at least this wide. */
+.facts.roomy > div { min-width: 120px; }
+
+/* A move on its kind's sheet: startup, any active ticks and recovery as one bar, with the signs an opponent can
+   read standing on it. A move is named in the ink of the sheet: where it stands among moves is its tag. */
+.maneuver .head .name a { font-weight: 600; }
+.maneuver .head .name a[data-standing] { color: inherit; background: none; box-shadow: none; padding: 0; text-decoration: none; }
+.maneuver .head .name a[data-standing]::before { content: none; }
+.maneuver svg .startup { fill: var(--ink); }
+.maneuver svg .active { fill: var(--muted); }
+.maneuver svg .recovery { fill: var(--sunken); }
+.maneuver svg line.tell { stroke: var(--c-creature); stroke-width: 1; }
+.maneuver svg circle.tell { fill: var(--c-creature); stroke: none; }
+.maneuver svg text.tell { fill: var(--c-creature); }
+
+/* A move's clock is a strip: the active ticks sit between startup and recovery, and the tick axis starts at the
+   strip's own edge, not at the life chart's label column. */
+.strip .seg.act { background: var(--muted); border-radius: 0; }
+.strip .axis { margin: 0; line-height: 1; }
+
+/* A body plan: one bar of where blows land, then its parts as a tree by what each is attached to. */
+.shares { display: flex; height: var(--s3); border-radius: var(--radius-pill); overflow: hidden; margin: var(--s3) 0; }
+.shares i { display: block; flex: var(--w) 1 0px; background: var(--ink); }
+.shares i + i { border-left: 1px solid var(--rule); }
+.parts-list { list-style: none; padding: 0; }
+.prow { display: grid; grid-template-columns: 1fr 72px 72px 72px; gap: var(--s2); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); align-items: baseline; }
+.prow > :not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+.prow.hd { color: var(--muted); font: 600 var(--t-small) / 1 var(--serif); }
+.parts .indent { display: inline-block; width: var(--s3); }
+.parts .detail { margin-left: var(--s1); }

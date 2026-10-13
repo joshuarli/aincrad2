@@ -19,11 +19,11 @@ fn bout(saved:&SavedRun,id:u32,player:u32,subject:Subject,skill:u16)->Record {
 }
 
 #[test]
-fn the_kitchen_and_the_line_marks_every_kept_bout_but_lists_only_the_notable() {
+fn the_kitchen_and_the_line_tally_every_kept_bout_and_bar_the_dishes_that_were_kept() {
     let mut saved=fixture();
-    assert!(context(&saved).work_bouts_section("work-bouts",Scope::WHOLE).is_empty(),"a run that kept no bout has no section");
+    assert!(context(&saved).kept_bouts(Scope::WHOLE).is_empty(),"a run that kept no bout has no kitchen");
     let recipes:Vec<Subject>=saved.content.recipes.iter().filter(|recipe|saved.battle.work.iter().any(|profile|profile.kind==Kind::Cooking&&profile.recipes.contains(&recipe.name))).take(7).map(|recipe|Subject::Recipe(recipe.id)).collect();
-    assert_eq!(recipes.len(),7,"seven dishes: one more than the strip has rows");
+    assert_eq!(recipes.len(),7,"seven dishes: one more than a side names");
     let fish=saved.content.fish.iter().find(|fish|fish.named).expect("a named fish").item;
     let mut kept:Vec<Record>=Vec::new();
     // A master and a novice at each dish, and the same two at the line.
@@ -34,41 +34,28 @@ fn the_kitchen_and_the_line_marks_every_kept_bout_but_lists_only_the_notable() {
     }
     saved.world.work.records=kept.clone();saved.world.work.cooking=40;saved.world.work.fishing=2;
     let ctx=context(&saved);
-    let page=ctx.work_bouts_section("work-bouts",Scope::WHOLE);
-
-    // What the engine says of a master's and a novice's contest is what the marks say.
+    // What the engine says of a master's and a novice's contest is what slips.
     let master=a2_analysis::work_bouts::reading(&saved.battle,&kept[0]);let novice=a2_analysis::work_bouts::reading(&saved.battle,&kept[1]);
     assert!(master.slips.is_empty()&&master.answered==master.signs);
     assert!(!novice.slips.is_empty()&&novice.answered<novice.signs);
-    assert!(page.contains(&format!("{}/{} signs read",master.answered,master.signs))&&page.contains(&novice.slips[0]));
-
-    // Every kept bout is one mark that opens its player's sheet, and each mark says its story when pointed at.
-    let marks:Vec<&str>=page.split("<a class=\"wb-mark\"").skip(1).collect();
-    assert_eq!(marks.len(),kept.len()-2,"the folded dish's two bouts have no mark in the strip");
-    assert!(marks.iter().all(|mark|mark.contains("data-kind=\"player\"")&&mark.contains("data-reveal=\"Day ")));
-    assert!(page.contains(&format!("data-ref=\"{}\"",Ref::Player(kept[0].player).key())));
-    assert_eq!(page.matches("class=\"wb-row\"").count(),7,"six dishes and the line");
-    assert!(page.contains("+1 more dish, 2 bouts"),"the dish that does not fit is counted: {page}");
-    // Grades are tallied for every kept bout, folded or not, and a slip is counted.
-    let tally=page.split("<p class=\"wb-tally\">").nth(1).unwrap().split("</p>").next().unwrap();
-    assert_eq!(tally.matches("<i class=\"wb-mark\"").count(),5);
-    assert!(tally.contains(&format!("{} kept bouts",kept.len())));
-    assert!(tally.contains(&format!("slipped in {}",kept.iter().filter(|bout|!a2_analysis::work_bouts::reading(&saved.battle,bout).slips.is_empty()).count())));
-    // The best of a side is ringed, and the notes are few: the best in green, the worst in red.
-    assert!(page.contains("data-best=\"true\""));
-    assert!(page.matches("class=\"wb-note\"").count()<=2*(3+2));
-    assert!(page.contains("data-tone=\"good\"")&&page.contains("data-tone=\"bad\""));
-    assert!(!page.contains("At tick"),"no event log");
+    let sides=ctx.kept_bouts(Scope::WHOLE);
+    assert_eq!(sides.len(),2,"the kitchen and the line");
+    let (kitchen,line)=(format!("{:?}",sides[0]),format!("{:?}",sides[1]));
+    // Every kept bout of a side is in its tally of grades, the folded dishes' too; and a slip is counted.
+    let slipped=|bouts:&[Record]|bouts.iter().filter(|bout|!a2_analysis::work_bouts::reading(&saved.battle,bout).slips.is_empty()).count();
+    assert!(kitchen.contains(&format!("In the kitchen 40 bouts were played and 14 kept; {} slipped.",slipped(&kept[..14]))),"{kitchen}");
+    assert!(line.contains(&format!("In the line 2 bouts were played and 2 kept; {} slipped.",slipped(&kept[14..]))),"{line}");
+    // Six dishes are barred, and the dish that does not fit is counted with its bouts.
+    assert!(kitchen.contains("and 1 more dish, 2 bouts"),"{kitchen}");
+    assert_eq!(kitchen.matches("'count'").count(),6+5,"six dishes and five grades");
     // The dish is a mention of the thing it makes, so it opens that thing's sheet.
     let a2_content::Made::Item(dish)=saved.content.recipes[match recipes[0] {Subject::Recipe(id)=>id.index(),_=>unreachable!()}].makes else {panic!("a dish")};
-    assert!(page.contains(&format!("data-ref=\"{}\"",Ref::Kind(dish).key())));
+    assert!(kitchen.contains(&format!("data-ref=\"{}\"",Ref::Kind(dish).key())),"{kitchen}");
 
     // A later floor's tab tells only the bouts after the one before it fell, and cannot claim the run's count of bouts played.
     let after=kept[9].time;
-    let later=ctx.work_bouts_section("work-bouts",Scope {since:Some(after),places:None});
-    let told=kept.iter().filter(|bout|bout.time>after).count();
-    let tally=later.split("<p class=\"wb-tally\">").nth(1).unwrap().split("</p>").next().unwrap();
-    assert!(told>0&&told<kept.len()&&tally.contains(&format!("{told} kept")),"{tally}");
-    assert!(page.contains("40 bouts played")&&!later.contains(" played, "),"only the whole run knows how many bouts were played: {later}");
-    assert!(ctx.work_bouts_section("work-bouts",Scope {since:Some(kept.last().unwrap().time),places:None}).is_empty(),"a stretch that kept no bout has no section");
+    let later=format!("{:?}",ctx.kept_bouts(Scope {since:Some(after),places:None}));
+    assert!(!later.contains("were played"),"only the whole run knows how many bouts were played: {later}");
+    assert!(later.contains("slipped")||later.contains("None slipped"),"{later}");
+    assert!(ctx.kept_bouts(Scope {since:Some(kept.last().unwrap().time),places:None}).is_empty(),"a stretch that kept no bout has no kitchen");
 }

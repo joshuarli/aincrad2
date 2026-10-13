@@ -1,23 +1,16 @@
-{% from "ui.html" import figure %}
 {#
-  The half day before a death on one line of time: where they were (a band for each stay, tinted by
-  its ground), how their stress ran, and when they decided, the close call marked. It ends at the
-  death, which is the one accent. Names stand at the left and the plot begins after them.
+  The half day before a death on one clock: where they were (a bar for each stay, tinted by its ground and named where it is
+  wide) over what they chose (a bar for each plan, the close call in the accent, a "?" where a plan has a why), and the
+  hours along the foot, ending on the death.
 #}
-{% call figure("Where they were, how their stress ran and when they decided, in the half day before the death.") %}
-<svg viewBox="0 0 {{ width + 72 }} 100" role="img" aria-label="The half day before the death: {{ places }}, stress {{ stress.trend }}">
-    <text x="0" y="14">Where</text>
-    <text x="0" y="46">Stress</text>
-    <text x="0" y="74">Decisions</text>
-    <g transform="translate(72 0)">
-        {% for stay in stays %}
-            <a class="stay" data-ref="{{ stay.key }}" data-kind="location" data-ground="{{ stay.ground }}"><title>From {{ stay.from }} to {{ stay.to }}</title><rect x="{{ stay.x }}" y="4" width="{{ stay.wide }}" height="12"/></a>
-        {% endfor %}
-        <line x1="0" y1="52" x2="{{ width }}" y2="52"/>
-        <path d="{{ stress.path }}" transform="translate(0 30)"><title>Stress from {{ stress.before }} to {{ stress.last }} of 100</title></path>
-        {% for tick in ticks %}<g class="tick"{% if tick.close %} data-close{% endif %}><title>{{ tick.said }}</title><line x1="{{ tick.x }}" y1="62" x2="{{ tick.x }}" y2="76"/></g>{% endfor %}
-        <line class="point" x1="{{ width - 1 }}" y1="0" x2="{{ width - 1 }}" y2="80"><title>Died {{ died }}</title></line>
-        {% for label in hours %}<text x="{{ label.x }}" y="96" text-anchor="{{ label.anchor }}">{{ label.said }}</text>{% endfor %}
-    </g>
-</svg>
-{% endcall %}
+<section class="section" data-section="strip"><h2>The last half day</h2>
+    <div class="strip">
+        <div class="srow"><span class="lk">Where</span><div class="track">
+            {% for stay in stays %}<a class="stay" data-ref="{{ stay.key }}" data-kind="location" data-ground="{{ stay.ground }}" data-reveal="{{ stay.reveal }}" style="left: {{ stay.left }}%; width: {{ stay.wide }}%">{% if stay.named %}{{ stay.name }}{% endif %}</a>{% endfor %}
+        </div></div>
+        <div class="srow"><span class="lk">Chose</span><div class="track">
+            {% for plan in plans %}<span class="plan{% if plan.close %} close{% endif %}" data-reveal="{{ plan.reveal }}" style="left: {{ plan.left }}%; width: {{ plan.wide }}%">{% if plan.named %}{{ plan.said }}{% endif %}{{ plan.why }}</span>{% endfor %}
+        </div></div>
+        <div class="saxis">{% for mark in axis %}<span{% if mark.last %} class="end"{% else %} style="left: {{ mark.left }}%"{% endif %}>{{ mark.said }}</span>{% endfor %}</div>
+    </div>
+</section>

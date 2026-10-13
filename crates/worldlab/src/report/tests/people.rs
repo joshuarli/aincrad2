@@ -45,3 +45,21 @@ fn a_pack_over_its_places_is_counted_the_way_a_pack_within_them_is() {
     assert!(kit.contains(&format!("{used} of {places} places")),"{kit}");
     assert!(!kit.contains("over the"),"{kit}");
 }
+
+
+#[test]
+fn two_axes_that_name_their_band_alike_are_told_apart_and_a_lone_word_is_not_qualified() {
+    use a2_base::fixed::Permille;
+    let mut saved=fixture();
+    let axis=|name:&str|saved.content.traits.iter().find(|def|def.name==name).unwrap().id;
+    let (curiosity,longing,boldness)=(axis("curiosity"),axis("longing"),axis("boldness"));
+    // The value on an axis whose band is called `word`.
+    let at=|axis,word:&str|(0..=1000).map(Permille::new).find(|value|a2_analysis::character::temperament_word(&saved.content,axis,*value).is_some_and(|(said,_)|said==word)).expect("the axis has the band");
+    let (settled_curious,settled_homesick,bold)=(at(curiosity,"Settled"),at(longing,"Settled"),at(boldness,"Brave"));
+    saved.world.players[0].traits.clear();
+    saved.world.players[0].traits.insert(curiosity,settled_curious);saved.world.players[0].traits.insert(longing,settled_homesick);saved.world.players[0].traits.insert(boldness,bold);
+    let html=render(&saved);
+    let character=unlinked(section_of(sheet_in(&html,"p0"),"character").expect("who they are is a part of the sheet"));
+    let row=character.split("<span class=\"k\">Temperament</span><span>").nth(1).expect("a temperament row").split("</span>").next().unwrap();
+    assert!(row.contains("Settled (curiosity)")&&row.contains("Settled (longing)")&&row.contains("Brave")&&!row.contains("Brave ("),"{row}");
+}

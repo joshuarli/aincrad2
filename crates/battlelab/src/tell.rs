@@ -127,6 +127,6 @@ pub fn html(lab: &Lab, told: &Told, viewpoint: Viewpoint, title: &str) -> String
     // The page tells the fight as the report does: the headline, then the log in rounds of one move to a line.
     let templates = sheet::built_in();
     let headline = sheet::headline_with_templates(&reading, viewpoint, &links, templates);
-    let rounds = sheet::rounds_with_templates(&reading, viewpoint, &links, templates);
+    let rounds = sheet::rounds_with_templates(&reading, viewpoint, &links, templates).rounds;
     page(title, &[(title.to_owned(), format!("<p class=\"lede\">{headline}</p><div class=\"told\" data-battle-sheet>{rounds}</div>"))])
 }

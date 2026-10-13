@@ -100,9 +100,16 @@ Each is a class in `style/components.css` unless noted; the ones with a macro in
 - **Phases.** `.phases` of `.phase`s: a run in states, each as wide as its share.
 - **Mention.** `.ref`: a link that opens its sheet, in its meaning color; hover previews it.
   `data-gone` marks the dead; `.ref.quiet` is a repeat that opens nothing.
-- **Tooltip.** `#tips` `.tip`: one dark card, one level deep.
+- **Tooltip.** `#tips` `.tip`: one dark card, one level deep, lean: no icon, its words one line each
+  (a person: `#33 in fighting · level 5 · smith`, the fallen `fell day 18` in place of the level; an
+  item: its grade above its price). 320 px at most, a 3 px edge in the color of what it is about.
 - **Dialog.** `.modal` over `.modal-layer`, 880 px; stacked ones step down and right
   (`--modal-step`).
+- **Search.** `#report-search`, a dialog of its own: 640 px, 80 px from the top, tall as about six hits
+  with the rest scrolling. A field with Esc at its right (`.search-query`), the kinds as pills with
+  counts (`.search-kind.tag`), "Top 20 results of N" (`.search-count`), then one line per hit: a
+  picture, the name as its mention is colored, and at the right its kind and one figure
+  (`.search-what`). The sentence a tooltip tells is not repeated.
 - **Link.** Underlined ink in the rule color; hover darkens the underline, never changes the hue.
 - **Helpers.** `.accent`, `.good`, `.bad`, `.nowrap`.
 - **Remarks and figures.** `.detail` (muted, small), `.col-n` and `.xp-n` (money and experience as
@@ -148,7 +155,7 @@ A surface's own rules live in the partial for its family and use components firs
 
 | Partial | Surfaces |
 |---|---|
-| `tabs.css` | the page and its guide, the front page (`.front`, `.lead`), destinations, the economy, the timeline, the kitchen and the line, the crime ledger, ranking cards |
+| `tabs.css` | the page and its guide, the front page (`.front`, `.lead`), destinations, the economy, the timeline, bands and guilds, the records ledger and its kitchen, fame and the crime ledger |
 | `person.css` | a person's sheet (two columns) and a group's: life, ties, gauges, karma, items |
 | `battle.css` | a fight's sheet: fighter `.card`s in `.stacks`, the `.log` in `.round`s one move to a line, the one open `.calc`; nerve readings |
 | `expedition-places.css` | an outing's sheet, a place's sheet and floor map (`.mapfig`), the way through a place |
@@ -158,8 +165,9 @@ A surface's own rules live in the partial for its family and use components firs
 
 ## Information diet by surface kind
 
-- **Front page.** The claim as the title, up to four facts, the lead story, up to three others
-  as one-line headings, up to five finds and five losses, and the map or the days drawn once.
+- **Front page.** The claim as the title, up to four facts, the map or the days drawn once, the
+  lead story, then in two columns up to five finds, and up to two others as one-line headings with
+  up to five losses (names alone), each dated row on a strip of the tab's days.
   Ledgers, records, fame, the gazette and the rest are destinations opened from the guide, not
   one scroll.
 - **Player.** Lede, four facts, the life in at most five dated lines, closest ties, and the
