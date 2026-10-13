@@ -1,79 +1,29 @@
-# FND-08 review (bounded and ordered sequences)
+# FND-08 re-review: bounded sequences and ordered queue writers
 
-## Contract
-"Bounded and ordered sequences keep order and never silently truncate: a push at capacity is refused with the
-value returned, capacity plus one is refused or an integrity failure with every element accounted for, an
-accepted conversion is the whole input, insert/remove/retain preserve relative order, a decoded sequence of at
-most N elements is returned unchanged, an ordered queue insertion keeps strict key order and never overwrites
-an existing key when keys are fresh."
+Fresh X12 re-review, 2026-10-13. The verdict below was formed from the current contract, elaborated theorem types and semantic definitions before reading the previous review. Production implementation, adapters, corpus and run manifests were not consulted. `F` denotes `Aincrad.Foundation`; `S` denotes `Aincrad.Semantics`.
 
-## Statement
-(`F` = `Aincrad.Foundation`, `α` generic, sequences are `List α`)
-- `F.tryPush_below_capacity`, `tryPush_at_capacity : ¬l.length < cap → tryPush cap l v = .refused
-  (.pushRejected v)`, `tryPush_applied : … = .applied l' → l' = l ++ [v] ∧ l'.length ≤ cap ∧ l.length < cap`,
-  `push_at_capacity` (integrity failure).
-- `F.tryFromVec_boundary : (len ≤ cap → applied items) ∧ (cap < len → ∃ r, refused r ∧ ∃ back, r = .tooLong back
-  ∧ back = items)`, `tryFromVec_no_truncation`, `fromItems_no_truncation`, `decodeSeq_iff : decodeSeq cap items =
-  some out ↔ out = items ∧ items.length ≤ cap`.
-- `F.insertAt_contract : index ≤ len → len < cap → ∃ l', applied l' ∧ l'.length = len+1 ∧ l'.take index = l.take
-  index ∧ l'.drop (index+1) = l.drop index ∧ l'[index]? = some v`, `insertAt_failures`.
-- `F.retain_sublist : Sublist (retain keep l) l ∧ (retain keep l).length ≤ l.length`.
-- `F.removeAt_closes_gap : index < len → ∃ x rest, removeAt l index = some (x, rest) ∧ rest.length+1 = len`.
-- `F.qInsert_sorted : QSorted l → QSorted (qInsert k v l)`, `qInsert_mem_keys`,
-  `qInsert_fresh_length : (∀ e ∈ l, e.1 ≠ k) → (qInsert k v l).length = l.length+1`,
-  `scheduler_key_fresh : (∀ e ∈ l, e.1.2 < seq) → ∀ e ∈ l, e.1 ≠ (time, seq)`,
-  `budgetItem_exact`, `budgetItem_refuses_at_limit`.
+## Verdict and says-contract
 
-## Verdict
-`weaker-than-the-contract`.
+`says-the-contract` for the declared order/capacity behavior and conditional fresh insertion. Full “every overflow API” qualification remains outside this model.
 
-For `FixedVec` (`try_push`, `push`, `insert`, `try_from`, `from_iter`/`extend`, deserialize) the definitions are
-the Rust (`fixed_vec.rs:26-48,64-68,91-110`; `insert` checks index then capacity, `try_from` returns the whole
-`Vec` in `Err`, decode refuses at `N+1`) and the theorems say it. Gaps between statement and contract text:
-1. `remove`: the contract says order is preserved; `removeAt_closes_gap` states only that a pair exists and
-   `rest.length + 1 = len`. It does not say `x = l[index]` nor that `rest` is `l` without that element. Order
-   is carried only by the body of `removeAt` (`take index ++ drop (index+1)`); any swap-remove variant (`[1,2,3,4]`
-   remove 0 gives `[4,2,3]`) satisfies the theorem's conclusion. Pre-fingerprint closure, the definition counts,
-   but the *statement* is weaker than its register sentence.
-2. `retain_sublist` is satisfied by `retain := fun _ => []`. It says order and no growth; "never silently
-   truncate" for `retain` (which drops by design) is whatever the closure says.
-3. The queue sentence is conditional by design ("when keys are fresh"), and `qInsert_fresh_length` is then
-   near-tautological: key absent implies length grows. The substantive fact is `scheduler_key_fresh`, whose
-   hypothesis `∀ e ∈ l, e.1.2 < seq` (the new sequence exceeds every queued one) is a world invariant proved
-   nowhere here (restore of a snapshot, and the re-insertion `self.queue.insert((time, event_seq), Wake…)` at
-   `world.rs:421` are other writers). `#eval (qInsert (1,1) "new" [((1,1),"old")]).length = 1`: a stale key
-   overwrites silently, which is `BTreeMap::insert`'s behavior and the model's.
-4. "every overflow API" in the campaign text: `drain`, `truncate`, `Index` panic, `DecodeBudget` string and
-   depth budgets are unmodeled (register gaps), and the queue model has no `pop_first`.
+`F.tryPush_applied` fixes the entire output as `l++[v]`; a full tryPush returns the rejected value and push fails with capacityExceeded. `tryFromVec_boundary`, both no-truncation theorems and `decodeSeq_iff` require accepted output to be exactly the whole input. `insertAt_contract` fixes the prefix, inserted element, suffix and bound. The new `removeAt_order` fixes the removed element, eraseIdx result, retained prefix/suffix, Sublist and reconstruction; a swap-remove can no longer satisfy its statement.
 
-## Preconditions
-Satisfiable: `tryPush_applied 3 [1,2] [1,2,3] 3 (by decide)` elaborates; `boundary_capacity_witnesses` is
-instantiated on 0, 48, 49.
+`QSorted` means strictly ordered keys. `qInsert_sorted` preserves it, and `qInsert_fresh_length` requires the key absent. `SeqBelow l seq` means every queued sequence is at most the current counter. `schedule_writer` proves growth, order and SeqBelow for insertion at seq+1. `reinsert_writer` starts from a sorted head plus remainder and reconstructs the head key after its removal. Restore is an explicit external obligation.
 
-## Weakened model
-`Weakened.not_push_total` (a full vector refuses: real, the push-at-capacity bug) and `not_retain_keeps_length`
-(`retain` drops, a claim nobody holds: strawman). Missing and plausible: a `try_from` that truncates (`take cap`)
-and a queue insert that reuses a key; neither has a refuting theorem, though `tryFromVec_boundary`
-and `qInsert_fresh_length` are the positive forms. Suggested: `Weakened.not_truncating_conversion` (`take 2
-[1,2,3] ≠ [1,2,3]` against `tryFromVec`), `Weakened.not_stale_key_grows` (`qInsert` at an existing key keeps
-length).
+## Satisfiable preconditions and concrete witnesses
 
-## Implementation mapping
-Driven: `FixedVec::try_from`, `from_iter` (push-all), `try_push` at 15 capacities (1,125 cases,
-`E-fixed-vec-capacities`). Not driven: `insert`, `remove`, `retain`, deserialize at a capacity, the scheduler
-queue and `DecodeBudget::item` (`conformance: inconclusive` is honest). Only the 15 listed capacities are
-instantiated (the register assumption lists 14, without 2); capacity is a const generic, so every
-instantiation is a different type: the proof is generic, the evidence is per size.
+Capacity 0 accepts [] and refuses [1]; capacity 48 accepts List.range 48 and refuses the 49-element list whole. At capacity 4, inserting 9 into [1,2,3] at index 1 yields [1,9,2,3]; removing index 1 yields `some (2,[1,3])`. A queue `[((0,1),4)]` with counter 1 is sorted and SeqBelow; inserting key (0,2) and value 5 yields exactly both original and new entries. The remainder after removing this queue's head is empty, giving a satisfiable reinsert premise. A budget with both limits 1 and counts 0 accepts (1,1); reaching either limit refuses.
 
-## Findings
-1. (medium, statement) Strengthen `removeAt_closes_gap` to the full specification:
-   `removeAt l i = some (l[i], l.take i ++ l.drop (i+1))` for `i < l.length`, `= none` otherwise; or add
-   `rest.Sublist l ∧ l = l.take i ++ x :: rest.drop i`.
-2. (medium, assumption) State the seq-freshness invariant as an explicit assumption in the register
-   (`queued sequence < World.seq` at every `queue.insert`) and cite which domain proves it; today the register
-   assumes it "because seq is a strictly increasing checked counter (FND-07)", which does not cover the
-   re-insert at `world.rs:421` or restore.
-3. (low) `qInsert_fresh_length` should either be dropped or recast as: inserting at a key already present
-   leaves the length unchanged and replaces the value (`BTreeMap::insert`), so the "never overwrites" guarantee
-   is visibly a consequence of freshness, not of the map.
-4. (low) Add the two weakened variants listed above.
+## Cheapest weakened-model counterexamples
+
+A silent truncating conversion on capacity 1 and input [0,1] wrongly succeeds with [0]; tryFromVec instead returns the whole rejected [0,1]. Swap-removing index 0 from [1,2,3] yields [3,2], unlike [2,3] required by removeAt_order. Reusing key (0,1) in a one-entry queue replaces its value and keeps length 1; fresh-key growth depends on actual freshness. These counterexamples are direct from the definitions; not all have separately registered weakened lemmas.
+
+## Exact limits and remaining gaps
+
+Medium, retained theorem weakness: `retain_sublist` proves order and no growth, not that every and only predicate-selected element survives. An always-empty retain satisfies that theorem. The actual `retain := List.filter` definition rules it out in the reviewed closure, but the statement alone does not. The existing negative “retain keeps length” is a weaker control than retaining [1] under an always-true predicate.
+
+schedule_writer uses unbounded Int seq+1; it describes insertion after successful bump and must be composed with FND-07 to reject exhaustion. SeqBelow's initial establishment, all restore writers, actual pop/removal and slot/drop invariants are not proved here. Out-of-bounds remove returns Option.none in this abstraction; it does not specify a production panic diagnostic. Drain, truncate, indexing, string-byte and depth budgets remain explicitly unmodeled, and queue/budget conformance remains inconclusive.
+
+## Comparison with the previous review
+
+The remove-order defect is fixed. The hidden queue invariant is now explicit and the normal insert and head reinsert writers are specified; restore remains external. The always-empty retain weakness, conditional replacement semantics and missing broad API coverage remain reported rather than being erased by the fixes.
