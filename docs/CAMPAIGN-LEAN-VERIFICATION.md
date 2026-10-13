@@ -13,25 +13,32 @@ verification corrections. The previous handoff below is a dated starting-state r
 list.
 
 Current work tracks bounded dossier admission, mutation-subject hardening, workflow inventory, developmental
-reporting and independent native-boundary review. Formal review remains separate from implementation review.
+reporting and independent native-boundary review in staggered owner lanes. Formal review remains separate from
+implementation review. The dated Previous handoff below remains a paused starting-state record.
 
 The latest integrated proof gate at `39630733` passed fresh kernel replay with 720 registered theorems in 59
 modules and zero axioms outside `[propext, Classical.choice, Quot.sound]`; retained output is
 `.work/evidence/proof-check-720-integrated.log`. These bounded predicates do not prove universal settlement
 convergence. Dossier source-snapshot schema `/4` preserves the validated presentation alias, and the caller now
 preflights archive containment before writes. The helper-only fix at `cafe8992` did not cover the caller; the
-caller fix `9bfe` is integrated at `93b3c90e`. Final independent review confirmed containment, alias, equality,
-ordinary/release, root-copy, reproduction and semantic-parity guards, plus sibling controls preserving bytes
-and stopping on later census/read/pin errors. Its integrated synthetic check passed 4/4. This establishes no
-engine execution, qualified reproduction or export approval.
+caller fix `9bfe` is integrated at `93b3c90e`. The final independent review exercised four owner-caller
+regressions plus additional independent probes. It confirmed containment, alias, equality, ordinary/release,
+root-copy and reproduction preflight, along with source-copy and parity guards; sibling controls preserve bytes
+and stop on later census/read/pin errors. These checks do not validate semantic parity or establish engine
+execution, qualified reproduction or export approval.
+
+Focused integrated checks at `93b3c90e` passed for dossier (21/21), reproduction (15/15), foundation (9/9),
+and choice privacy (one test, seven cases). A subsequent root reproduction run passed 17/17. The separate
+`exhaustive_runners.rs` script checks passed 4/4. The ER script fix passed its central 6/6 check; independent
+recheck is pending.
 
 Release-corpus admission finding R1 is closed by schema `/3`, which binds the inspected materialized release.
 This is not a fresh mutation execution: runtime mutation admission remains disabled pending stable fresh mutant
 artifacts. Historical R6 records show detections for all 24 canonical mutations across two pinned subjects,
 not one complete current-subject run. The concurrent mutation scratch-directory fix passed 10/10 normal checks
-and 13/13 integrated checks; the foundation matrix correction passed 29/29 integrated checks. These focused
-results do not qualify a closing-subject mutation or matrix run. The standard-library-only actual
-`consumer_graph` check passed 1/1.
+and 13/13 integrated checks. The foundation matrix and matrix-runner checks passed 29/29 integrated checks;
+this is not a foundation-check count. These focused results do not qualify a closing-subject mutation or
+matrix run. The standard-library-only actual `consumer_graph` check passed 1/1.
 
 All 50 R8 rows remain `not-run`; the pair writer does not attest that caller-supplied observations came from
 the named execution. The full `reference-v1` profile remains nonpassing. The qualification workflow correction

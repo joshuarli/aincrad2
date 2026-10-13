@@ -51,10 +51,11 @@ Typed source-snapshot retention is now integrated in dossier `/4`. It preserves
 the one exact in-tree presentation alias; ordinary inputs, including releases and
 executables, still reject links. The actual caller now preflights archive
 containment before writes; the helper-only fix did not cover that path. The final
-independent review confirmed containment, alias, equality, ordinary/release,
-root-copy, reproduction and semantic-parity guards, plus sibling controls that
-preserve bytes and stop on later census/read/pin errors. Its integrated synthetic
-check passed 4/4. This review does not establish engine execution, a qualified
+independent review exercised four owner-caller regressions plus additional
+independent probes. It confirmed containment, alias, equality, ordinary/release,
+root-copy and reproduction preflight, as well as source-copy and parity guards;
+sibling controls preserve bytes and stop on later census/read/pin errors. These
+checks do not validate semantic parity or establish engine execution, a qualified
 reproduction, or export approval. Mutation plan `/2` and certificate staging `/3`
 are prepared, but runtime mutation admission remains globally disabled pending
 stable fresh mutant artifacts.
