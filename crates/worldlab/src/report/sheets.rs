@@ -942,7 +942,6 @@ impl<'a> Ctx<'a> {
     }
     /// A boss: where it waits, what each stretch of the fight brings, who came for it and what beating it wins.
     fn boss_sheet(&self,id:BossId)->Entry {
-        use a2_analysis::ties::RaidOutcome;
         use super::skeleton::Row;
         let saved=self.saved;let boss=&saved.content.bosses[id.index()];
         let mirrored=saved.world.links.bosses.get(id.index()).copied().flatten().and_then(|index|saved.battle.bridge.as_ref()?.bosses.get(usize::from(index)));
