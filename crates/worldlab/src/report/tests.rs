@@ -893,7 +893,7 @@ fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
     // The fallen player stands first and is not told their place: they are told by the figures they had the day they fell.
     assert!(sheet.contains("<dt>Level at death</dt>")&&!sheet.contains("<dt>Server rank</dt>"),"{sheet}");
     let living=unlinked(sheet_in(&html,"p1"));
-    assert!(html.contains("data-sheet=\"p1\" data-eyebrow=\"Player · #2 of 6\"")&&living.contains("<dt>Level</dt>"),"a living person's place is the label over their name");
+    assert!(html.contains("data-sheet=\"p1\" data-eyebrow=\"Player · #2 of 6 in fighting\"")&&living.contains("<dt>Level</dt>"),"a living person's place is the label over their name");
     // A fallen player keeps their place; the row says so by its mark and the tick that ends its line, not in a word.
     assert!(unlinked(&html).contains("<small class=\"directory-score\">Level 2 · ")&&html.contains("data-gone=\"true\""));
 }
@@ -965,7 +965,7 @@ fn podium_players_carry_rank_styling_in_mentions_and_sheets() {
     event(&mut saved,"death",vec![PlayerId(5)],100);event(&mut saved,"death",vec![PlayerId(0)],101);
     let html=render(&saved);
     assert!(html.contains("data-ref=\"p5\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
-    assert!(html.contains("data-sheet=\"p5\" data-eyebrow=\"Player · #1 of 6\" data-title=")&&html.contains(" data-rank=\"1\" data-medal=\"gold\">"));
+    assert!(html.contains("data-sheet=\"p5\" data-eyebrow=\"Player · #1 of 6 in fighting\" data-title=")&&html.contains(" data-rank=\"1\" data-medal=\"gold\">"));
     let fourth=html.split("data-sheet=\"p2\"").nth(1).unwrap().split('>').next().unwrap();
     assert!(fourth.contains("data-rank=\"4\"")&&!fourth.contains("data-medal"),"ranks four to ten are marked but have no medal: {fourth}");
 }
