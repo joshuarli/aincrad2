@@ -161,8 +161,10 @@ VERIF_LEAN := verification/lean
 VERIF_ADAPTER := verification/adapter/Cargo.toml
 VERIF_BIN := verification/adapter/target/verif/a2-verification
 VERIF_ORACLE := $(VERIF_LEAN)/.lake/build/bin/oracle
-VERIF_TMP := $(shell git -C "$(CURDIR)" rev-parse --path-format=absolute --git-common-dir | sed 's@/\.git$$@@')/.work/tmp
-VERIF_ENV := PATH="$(HOME)/.cargo/bin:$(PATH)" RUSTC_WRAPPER="$(HOME)/.cargo/bin/kache" TMPDIR="$(VERIF_TMP)" CARGO_BUILD_JOBS=2
+VERIF_PRIMARY_ROOT := $(shell git -C "$(CURDIR)" rev-parse --path-format=absolute --git-common-dir | sed 's@/\.git$$@@')
+VERIF_TMP := $(VERIF_PRIMARY_ROOT)/.work/tmp
+VERIF_EVIDENCE ?= $(if $(A2_EVIDENCE),$(A2_EVIDENCE),$(VERIF_PRIMARY_ROOT)/.work/evidence)
+VERIF_ENV := PATH="$(HOME)/.cargo/bin:$(PATH)" RUSTC_WRAPPER="$(HOME)/.cargo/bin/kache" TMPDIR="$(VERIF_TMP)" A2_EVIDENCE="$(VERIF_EVIDENCE)" CARGO_BUILD_JOBS=2
 PROFILE ?= reference-v1
 
 verification-check: ## Lean proofs: build, axiom and statement audit, kernel replay of the registered modules
@@ -232,7 +234,7 @@ verification-full: ## Run the complete reference profile and report every eviden
 	@set -eu; \
 		test "$(PROFILE)" = reference-v1 || { echo "unsupported PROFILE=$(PROFILE)" >&2; exit 2; }; \
 		$(VERIF_ENV) cargo build --quiet --manifest-path $(VERIF_ADAPTER) --profile verif --bin a2-verification; \
-		$(VERIF_ENV) $(VERIF_BIN) workflow full --profile "$(PROFILE)"
+		$(VERIF_ENV) $(VERIF_BIN) workflow full --root "$(CURDIR)" --oracle "$(CURDIR)/$(VERIF_ORACLE)" --evidence "$(VERIF_EVIDENCE)" --profile "$(PROFILE)"
 
 verification-drills: ## Run actual server recovery drills against a disposable PostgreSQL 18
 	@set -eu; \
@@ -240,17 +242,20 @@ verification-drills: ## Run actual server recovery drills against a disposable P
 		$(VERIF_ENV) cargo build --quiet --manifest-path $(VERIF_ADAPTER) --profile verif --bin a2-verification --bin a2-verification-drills; \
 		$(VERIF_ENV) $(VERIF_BIN) workflow drills --root "$(CURDIR)"
 
-verification-release: ## Build and evaluate a dossier (RELEASE=dir ENGINE=worldlab PROFILE=reference-v1 EVIDENCE=new-dir)
+verification-release: ## Build and evaluate a dossier (RELEASE=dir ENGINE=worldlab PROFILE=reference-v1 EVIDENCE=new-dir NOMINATION=request-v3.json)
 	@set -eu; \
 		test -n "$(RELEASE)" || { echo "verification-release requires RELEASE" >&2; exit 2; }; \
 		test -n "$(ENGINE)" || { echo "verification-release requires ENGINE" >&2; exit 2; }; \
 		test -n "$(EVIDENCE)" || { echo "verification-release requires EVIDENCE" >&2; exit 2; }; \
+		test -n "$(NOMINATION)" || { echo "verification-release requires NOMINATION (a dossier /3 request)" >&2; exit 2; }; \
 		test "$(PROFILE)" = reference-v1 || { echo "unsupported PROFILE=$(PROFILE)" >&2; exit 2; }; \
 		$(VERIF_ENV) cargo build --quiet --manifest-path $(VERIF_ADAPTER) --profile verif --bin a2-verification; \
-		$(VERIF_ENV) $(VERIF_BIN) workflow release --release "$(RELEASE)" --engine "$(ENGINE)" --profile "$(PROFILE)" --evidence "$(EVIDENCE)"
+		$(VERIF_ENV) $(VERIF_BIN) workflow release --release "$(RELEASE)" --engine "$(ENGINE)" --profile "$(PROFILE)" --evidence "$(EVIDENCE)" --nomination "$(NOMINATION)"
 
-verification-reproduce: ## Independently reproduce a retained dossier (EVIDENCE=dir)
+verification-reproduce: ## Independently reproduce a retained dossier (EVIDENCE=dir NOMINATION=request-v3.json OUTPUT=new-dir)
 	@set -eu; \
 		test -n "$(EVIDENCE)" || { echo "verification-reproduce requires EVIDENCE" >&2; exit 2; }; \
+		test -n "$(NOMINATION)" || { echo "verification-reproduce requires NOMINATION (an independent dossier /3 request)" >&2; exit 2; }; \
+		test -n "$(OUTPUT)" || { echo "verification-reproduce requires OUTPUT (a new directory)" >&2; exit 2; }; \
 		$(VERIF_ENV) cargo build --quiet --manifest-path $(VERIF_ADAPTER) --profile verif --bin a2-verification; \
-		$(VERIF_ENV) $(VERIF_BIN) workflow reproduce --evidence "$(EVIDENCE)"
+		$(VERIF_ENV) $(VERIF_BIN) workflow reproduce --evidence "$(EVIDENCE)" --nomination "$(NOMINATION)" --output "$(OUTPUT)"
