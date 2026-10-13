@@ -30,10 +30,10 @@ aincrad2 is a persistent shared JRPG realm simulation and a Rust monorepo of nat
 | Battle engine, status, authoring, grammar and narration | [BATTLE](docs/BATTLE.md), [STATUS](docs/battle/STATUS.md), [AUTHORING](docs/battle/AUTHORING.md), [GRAMMAR](docs/battle/GRAMMAR.md), [NARRATION-EXAMPLES](docs/battle/NARRATION-EXAMPLES.md) |
 | Story recognition, storylets and house style | [STORY](docs/STORY.md), [STORYLETS](docs/STORYLETS.md), [STORY-STYLE](docs/STORY-STYLE.md) |
 | Run inspection, experiments, reports and history page | [worldlab](docs/worldlab.md), [DESIGN-SYSTEM](docs/DESIGN-SYSTEM.md), [experiments](experiments/README.md) |
-| Content authoring, cards, floors, castle rules and cooking | [CONTENT](docs/CONTENT.md), [content compiler](docs/content-cardinal.md), [card format](docs/content/card-format.md), [CASTLE](docs/CASTLE.md), [COOKING](docs/COOKING.md), [floor guides](docs/floors/) |
+| Content authoring, cards, floors, castle rules and cooking | [CONTENT](docs/CONTENT.md), [content compiler](docs/content-cardinal.md), [card format](docs/content/card-format.md), [pack prompt](docs/content/pack-prompt.template.md), [CASTLE](docs/CASTLE.md), [COOKING](docs/COOKING.md), [floor guides](docs/floors/) |
 | Tuning, balance, performance and instrumentation | [TUNING](docs/TUNING.md), [BALANCE](docs/BALANCE.md), [BALANCE-MARKERS](docs/BALANCE-MARKERS.md), [PERF](docs/PERF.md), [INSTRUMENTATION](docs/INSTRUMENTATION.md) |
 | Development-only formal verification | [verification overview](verification/README.md) |
-| Dated campaigns and reader reports | `docs/CAMPAIGN-*.md`, [story reading](docs/story-reading/reader-1.md) |
+| Dated campaigns and reader reports | [deep simulation](docs/CAMPAIGN-DEEP-SIMULATION.md), [history redesign](docs/CAMPAIGN-HISTORY-REDESIGN.md), [storytelling](docs/CAMPAIGN-IMPROVE-STORYTELLING.md), [verification](docs/CAMPAIGN-LEAN-VERIFICATION.md), [story reading](docs/story-reading/reader-1.md) |
 
 ## Crates
 
