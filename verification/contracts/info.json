@@ -17,7 +17,13 @@
     "Precision"
    ],
    "evidence": [
-    "checker-run"
+    "checker-run",
+    "bounded-exhaustive",
+    "conformance",
+    "instance-proof",
+    "model-proof",
+    "mutation-detection",
+    "recovery-drill"
    ],
    "formal": [],
    "gaps": [
@@ -94,7 +100,11 @@
    "evidence": [
     "model-proof",
     "conformance",
-    "mutation-detection"
+    "mutation-detection",
+    "bounded-exhaustive",
+    "checker-run",
+    "instance-proof",
+    "recovery-drill"
    ],
    "formal": [
     "Aincrad.Information.observe_noninterference",
@@ -132,7 +142,7 @@
    "owner": "info",
    "priority": "high",
    "profile": "reference-v1",
-   "reviewer": "rv-info: verification/reviews/INF-02.md (correction made; re-review pending)",
+   "reviewer": "formal-info-current: verification/reviews/formal-info-current.md",
    "statement": "Authorized-state equivalence, written from the classification and not from the projector, implies an equal observation, rows included.",
    "status": {
     "bounded-exhaustive": "pass",
@@ -251,7 +261,7 @@
    "owner": "info",
    "priority": "high",
    "profile": "reference-v1",
-   "reviewer": "rv-info: verification/reviews/INF-04.md (correction made; re-review pending)",
+   "reviewer": "formal-info-current: verification/reviews/formal-info-current.md",
    "statement": "Belief projection preserves belief: a held claim is shown as held, never replaced by the truth, and changing the truth moves no belief.",
    "status": {
     "conformance": "pass",
@@ -279,7 +289,13 @@
     "Incident"
    ],
    "evidence": [
-    "conformance"
+    "conformance",
+    "bounded-exhaustive",
+    "checker-run",
+    "instance-proof",
+    "model-proof",
+    "mutation-detection",
+    "recovery-drill"
    ],
    "formal": [],
    "gaps": [
@@ -324,7 +340,13 @@
     "decide"
    ],
    "evidence": [
-    "conformance"
+    "conformance",
+    "bounded-exhaustive",
+    "checker-run",
+    "instance-proof",
+    "model-proof",
+    "mutation-detection",
+    "recovery-drill"
    ],
    "formal": [],
    "gaps": [
@@ -366,7 +388,12 @@
    "depends": [],
    "evidence": [
     "conformance",
-    "checker-run"
+    "checker-run",
+    "bounded-exhaustive",
+    "instance-proof",
+    "model-proof",
+    "mutation-detection",
+    "recovery-drill"
    ],
    "formal": [],
    "gaps": [
@@ -463,7 +490,7 @@
    "owner": "info",
    "priority": "high",
    "profile": "reference-v1",
-   "reviewer": "rv-info: verification/reviews/INF-13.md (correction made; re-review pending)",
+   "reviewer": "formal-info-current: verification/reviews/formal-info-current.md",
    "statement": "A told incident, an impression and a presumed entry are the holder's claim and never reveal the act's truth or another's real knowledge; copies of one root are one piece of evidence.",
    "status": {
     "conformance": "pass",
@@ -499,7 +526,7 @@
    "owner": "info",
    "priority": "high",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "formal-info-current: verification/reviews/formal-info-current.md",
    "statement": "Sensory loss reduces only the channels and precision the policy removes.",
    "status": {
     "model-proof": "pass",
@@ -532,7 +559,7 @@
    "owner": "info",
    "priority": "high",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "formal-info-current: verification/reviews/formal-info-current.md",
    "statement": "Legal-choice presentation leaks nothing through membership, count or target detail.",
    "status": {
     "model-proof": "pass",
@@ -593,7 +620,15 @@
    ],
    "cases": ["verification/drills: A44"],
    "depends": ["publish", "Grant", "canObserve", "clientCursor", "Connected.Origin", "Connected.RecordValidated", "Connected.Reachable", "Connected.publish", "Connected.readProjection", "Connected.recover"],
-   "evidence": ["model-proof", "recovery-drill"],
+   "evidence": [
+    "model-proof",
+    "recovery-drill",
+    "bounded-exhaustive",
+    "checker-run",
+    "conformance",
+    "instance-proof",
+    "mutation-detection"
+   ],
    "formal": ["Aincrad.Durability.publication_recipient", "Aincrad.Durability.publication_committed", "Aincrad.Durability.revoked_cannot_observe", "Aincrad.Durability.observation_generation", "Aincrad.Durability.observation_principal_actor", "Aincrad.Durability.acknowledgement_preserves_client_history", "Aincrad.Durability.Connected.publication_has_commit_origin", "Aincrad.Durability.Connected.publication_recipient", "Aincrad.Durability.Connected.publication_bound_to_source", "Aincrad.Durability.Connected.emission_projection_authority", "Aincrad.Durability.Connected.projection_current_authority", "Aincrad.Durability.Connected.recovered_publication_origin", "Aincrad.Durability.Connected.acknowledgement_preserves_cursor"],
    "gaps": [
     "Connected bounded publication now carries validated commit origin and generated recipient; source binding and current-generation observation authority are proved. Fresh independent review and merged shared audit remain owed.",
@@ -639,7 +674,12 @@
    "depends": [],
    "evidence": [
     "model-proof",
-    "checker-run"
+    "checker-run",
+    "bounded-exhaustive",
+    "conformance",
+    "instance-proof",
+    "mutation-detection",
+    "recovery-drill"
    ],
    "formal": [
     "Aincrad.Information.observation_equal_on_quiet_trace"

@@ -1,0 +1,46 @@
+{
+  "schema": "a2-verification-review/1",
+  "contract": "WLD-05",
+  "reviewer": "formal-world-current",
+  "decision": "rejected",
+  "subject": {
+    "claim_blake3": "dda958321a91230324a62204ef26e8f1b59f661d36eb630e1b7ec701724d15a6",
+    "formal": [
+      {
+        "registry_fingerprint": "ed6f1293d295b1cccf781c72aae413b77e6ef6fa0175baf8426b92166b817b15",
+        "theorem": "Aincrad.World.apply_valid"
+      },
+      {
+        "registry_fingerprint": "0f27588f5a5f92e53d8542bb4dd20cdb548664d1f7d1e5cbd81d74fda05cde5e",
+        "theorem": "Aincrad.World.run_valid"
+      },
+      {
+        "registry_fingerprint": "90c20b784dc23b1cb438e375a189ba88478f8e1c5e42486532ffbf1f166142c4",
+        "theorem": "Aincrad.World.runPrefix_valid"
+      },
+      {
+        "registry_fingerprint": "c274d4f0f3ea90058b00a893077224c2092b0f30914d1f847fd316998cb5639f",
+        "theorem": "Aincrad.World.stepAct_valid"
+      },
+      {
+        "registry_fingerprint": "ec5794e35551d61d508d6e3f796a5647122cdbc823ac9df2ffdbbc063139fb99",
+        "theorem": "Aincrad.World.runActs_valid"
+      },
+      {
+        "registry_fingerprint": "ced54107e2d4fe1a042cb8ac51fd1307725a8704080ad8a77c08a64a9979bf44",
+        "theorem": "Aincrad.World.applyTurn_valid"
+      },
+      {
+        "registry_fingerprint": "91e0bac963cbdb4debf7dc25e07889331bac9fada855e58b2c63b1d800838c64",
+        "theorem": "Aincrad.World.failed_act_changes_nothing"
+      },
+      {
+        "registry_fingerprint": "60cd8834e32717a271fe58197c7f2dda47886f5d39c87437af890e3eb9dcd725",
+        "theorem": "Aincrad.World.committed_act_persists"
+      }
+    ],
+    "profile_blake3": "0279cbebc528416a2503602c26b67434e86f921229dafdb18267c42f187a1ae6",
+    "profile_id": "reference-v1",
+    "statement_blake3": "4592091be204aaf1ec39a1fd666668f3cd8b609897a330fd3a10830bc05613ef"
+  }
+}

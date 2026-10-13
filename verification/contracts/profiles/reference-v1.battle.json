@@ -73,7 +73,7 @@
    "topic": "credited zero-startup action"
   },
   {
-   "authority": "docs/BATTLE.md section 4.1 'Simultaneity: Occurrences at one tick run in a fixed phase order; mutual kills are allowed'",
+   "authority": "docs/DECISIONS.md D128, superseding the mutual-kill reading in docs/BATTLE.md section 4.1",
    "code": [
     "crates/battle/src/engine.rs:432-441",
     "crates/battle/src/anatomy.rs:250",
@@ -90,7 +90,7 @@
    "matrix_rows": [
     "A12"
    ],
-   "statement": "At the first Resolve-phase occurrence of a tick every due, unreleased startup whose grips, target, gear, source part and part target are valid and whose actor is Active is released at once (offense frozen). A released action is not cancelled by the actor's removal at that tick (clock generation is not bumped and the action is kept when released && resolve_at == now), cannot be interrupted (interrupt skips resolve_at <= now), and skips validity checks in resolve_action, so both of two mutually lethal blows land and both actors die. check_end is deferred while any Resolve occurrence of the tick is still queued or any projectile is in flight. A later Ready for a dead actor does nothing.",
+   "statement": "At the first Resolve-phase occurrence of a tick every due, unreleased startup whose grips, target, gear, source part and part target are valid and whose actor is Active is released at once (offense frozen). Ordinary interruption and Resolve validity checks do not cancel an already released action. If an earlier Resolve removes an actor from the fight, remove_from_fight cancels every startup action for that actor, including one already released for this tick, and bumps its clock generation so the queued Resolve is stale; the first blow that removes its target wins, so mutually lethal same-tick blows do not trade. A live source-part or granting-gear change alone does not retract an already released startup action while its actor remains in the fight; any sustained work still follows its authored lifecycle. check_end is deferred while any Resolve occurrence of the tick is still queued or any projectile is in flight. A later Ready for a dead actor does nothing.",
    "status": "approved",
    "topic": "same-tick mutual lethal attacks"
   },
@@ -118,7 +118,14 @@
     "A12",
     "A19"
    ],
-   "statement": "Eligibility to be released is evaluated once, before any Resolve occurrence of the tick runs. An action whose part target or source is lost by an earlier Resolve of the same tick is already released and still lands: a restricted blow whose part was destroyed by that earlier blow degrades to a Miss at locate (no part), not a cancellation.",
+   "statement": "Eligibility to be released is evaluated before the first Resolve occurrence of the tick, freezing the due actions' offense. A released action whose selected target part is lost by an earlier Resolve still resolves as a Miss at locate (no part), not a cancellation or retarget. A live source-part or granting-gear change after release does not cancel the startup action while its actor remains in the fight, though sustained work still follows BTL.work.lifecycle. If an earlier Resolve removes the source actor, D128 instead cancels all of that actor's startup actions, including released ones, and invalidates their queued Resolve by clock generation.",
+   "debt": {
+    "kept": "code reading",
+    "readings": [
+     "an unreleased blow whose chosen target part is no longer eligible at release is cancelled (TargetLost)",
+     "a released blow whose chosen target part disappears later resolves as a Miss"
+    ]
+   },
    "status": "observed",
    "topic": "release is decided at the head of the Resolve phase"
   },
@@ -141,7 +148,7 @@
    "topic": "interruption of startup"
   },
   {
-   "authority": "docs/BATTLE.md section 4.1 ActionSource ('gone when the tail is') and section 4.4 (equipment attached to anatomy)",
+   "authority": "docs/DECISIONS.md D128; docs/BATTLE.md section 4.1 ActionSource ('gone when the tail is') and section 4.4 (equipment attached to anatomy)",
    "code": [
     "crates/battle/src/anatomy.rs:170-173",
     "crates/battle/src/anatomy.rs:243-256",
@@ -159,7 +166,7 @@
     "A24",
     "A25"
    ],
-   "statement": "An unreleased action is cancelled (ActionInterrupted SourceLost) eagerly when set_condition leaves its granting gear unusable or its anchoring source part Crippled-or-worse, when its actor leaves the fight (remove_from_fight), or at resolve when grips, gear or source part are invalid; it is cancelled (TargetLost) at resolve or release gating when its target is no longer Active|Downed or its chosen part is no longer eligible. Cancellation refunds the paid gauges when the ability refunds, and the clock restarts at now + recovery_floor. A source anchored on a lost part never becomes ready again.",
+   "statement": "While an actor remains in the fight, set_condition eagerly cancels an unreleased startup action when its granting gear becomes unusable or its anchoring source part becomes Crippled-or-worse; release/resolve validity checks for grips, gear and source part also cancel only unreleased actions. A live PART/GEAR source change after release does not itself cancel that startup action, though sustained work follows BTL.work.lifecycle. Actor removal is distinct: remove_from_fight cancels every startup action for that actor, released or not, and invalidates its queued Resolve by bumping the clock generation. Target loss (TargetLost) cancels at release/resolve gating when the target is no longer Active|Downed or its chosen part is no longer eligible. Cancellation refunds the paid gauges when the ability refunds, and the clock restarts at now + recovery_floor. A source anchored on a lost part never becomes ready again.",
    "status": "approved",
    "topic": "unreleased action and source loss"
   },

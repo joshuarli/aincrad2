@@ -24,6 +24,8 @@ mod reproduce;
 mod fixtures;
 mod mutation;
 mod matrix;
+mod matrix_server;
+mod matrix_server_cli;
 mod extraction_audit;
 mod extraction_cli;
 mod workflow;
@@ -46,21 +48,27 @@ const USAGE: &str = "usage: a2-verification <command> [options]
                                            rerun retained commands and diagnose exact result differences
   digest --file PATH                       compute file or directory identity for nomination
   identity                                print this executable's exact digest and engine descriptor
+  matrix-a42 --file REQUEST --root REPO  run the actual A42 server pair and print its report binding
+  matrix-boundary --file REQUEST --root REPO
+                                           run an executable /2 boundary pair against the selected adapter and oracle
   build-parity --file RECIPE --root NEWDIR --report REPORT
                                            compare actual worldlab and adapter-linked build on fixed seeds
   drill-report --file SUBJECT --cases RECORDS --report REPORT
                                            seal imported typed server records as developmental, not-run evidence
   call [--file PATH]                       answer JSON Lines requests with the production helpers
+  call-stream                             answer bounded wire v2 requests and flush each reply
   compare --oracle PATH --cases PATH [--report PATH]
                                            compare production and oracle; exit 1 on any mismatch
   fixtures --oracle PATH [--root DIR]      check the literal wire fixtures against both sides
-  mutation-check --oracle PATH [--root DIR] [--mutation ID|all]
+  mutation-check --oracle PATH [--root DIR] [--mutation ID|all] [--cases REGISTERED-CASES]
                                            apply a mutation to a temporary engine copy and require detection
   smoke --oracle PATH [--root DIR]         fixtures, comparison, mutation, and the evidence record
   recipe --recipe PATH --oracle PATH [--workers N] [--max-cases N] [--timeout-ms N] [--report PATH]
                                            expand a corpus recipe and run every shard; exit 0 only when all finish and pass
   contracts|coverage|matrix|mutations check [--root DIR]
                                            check the registers; exit 0 only when every requirement passes
+  contracts subjects [--root DIR] [--report FILE]
+                                           export current formal review inputs; no approval or proof execution
   info --oracle PATH [--report PATH] [--mutation CASE] [--mode small-state]
                                            paired-world information-boundary cases against the policy;
                                            `info-coverage` checks the surface register against the sources;
@@ -180,6 +188,34 @@ fn main() -> ExitCode {
         .clone()
         .unwrap_or_else(|| root.join("verification/lean/.lake/build/bin/oracle"));
     match args.command.as_str() {
+        "matrix-boundary" => {
+            let Some(request) = args.file.as_deref() else { return fail("matrix-boundary needs --file REQUEST") };
+            let Some(root) = args.root.as_deref() else { return fail("matrix-boundary needs --root REPO") };
+            match matrix::boundary::run(root, request) {
+                Ok(binding) => {
+                    println!("{}", serde_json::json!({"actual":{"path":binding.path,"blake3":binding.blake3},
+                        "qualification":"developmental-unqualified"}));
+                    ExitCode::SUCCESS
+                }
+                Err(error) => fail(error),
+            }
+        }
+        "matrix-a42" => {
+            let Some(request) = args.file.as_deref() else { return fail("matrix-a42 needs --file REQUEST") };
+            let Some(root) = args.root.as_deref() else { return fail("matrix-a42 needs --root REPO") };
+            match matrix_server_cli::run(root, request) {
+                Ok(binding) => {
+                    println!("{}", serde_json::json!({
+                        "actual": {
+                            "path": binding.path,
+                            "blake3": binding.blake3,
+                        }
+                    }));
+                    ExitCode::SUCCESS
+                }
+                Err(error) => fail(error),
+            }
+        }
         "drill-report" => {
             let run = || -> Result<(), String> {
                 let subject: dossier::DrillSealRequest = dossier::load(args.file.as_deref().ok_or("drill-report needs --file SUBJECT")?)?;
@@ -258,6 +294,7 @@ fn main() -> ExitCode {
             }
         }
         "call" => call(args.file.as_deref()),
+        "call-stream" => call_stream(),
         "compare" => {
             let Some(cases) = &args.cases else { return fail("compare needs --cases") };
             run_compare(&oracle, cases, args.report.as_deref())
@@ -280,7 +317,6 @@ fn main() -> ExitCode {
         },
         "mutation-check" => {
             let id = args.mutation.as_deref().unwrap_or(DEFAULT_MUTATION);
-            let cases = args.cases.clone().unwrap_or_else(|| default_cases(&root));
             let ids: Vec<String> = if id == "all" {
                 let mut v: Vec<String> = std::fs::read_dir(root.join("verification/corpus/mutations"))
                     .into_iter()
@@ -296,21 +332,22 @@ fn main() -> ExitCode {
             };
             if ids.is_empty() { return fail("mutation selection contains no executable cases"); }
             let mut all_detected = true;
-            let mut certificates = Vec::new();
+            let mut certificates = Vec::<evidence::MutationCertificate>::new();
             for id in &ids {
-                match run_mutation(&root, id, &oracle, &cases) {
+                match run_mutation(&root, id, &oracle, args.cases.as_deref()) {
                     Ok(m) => {
                         report_mutation(&m);
                         all_detected &= m.detected;
                         if args.report.is_some() {
-                            let certificate = || -> Result<serde_json::Value, String> {
+                            let certificate = || -> Result<evidence::MutationCertificate, String> {
                                 let record: evidence::DetectionRecord = dossier::load(&paths::evidence_root(&root)?.join("mutations").join(format!("{id}.json")))?;
                                 if record.schema != evidence::MUTATION_DETECTION_SCHEMA || record.id != m.id || record.class != m.class
                                     || record.detector != m.detector || record.detected != m.detected || record.patch_blake3 != m.patch_blake3
                                     || record.expect_blake3 != m.expect_blake3 || record.expected_failing_cases != m.expected_failing_cases || record.failing_cases != m.failing_cases {
                                     return Err(format!("fresh mutation certificate differs from completed execution: {id}"));
                                 }
-                                serde_json::to_value(record).map_err(|e| e.to_string())
+                                let artifacts = m.artifact_descriptor()?;
+                                Ok(evidence::MutationCertificate { detection: record, artifacts })
                             };
                             match certificate() { Ok(record) => certificates.push(record), Err(e) => return fail(e) }
                         }
@@ -319,11 +356,30 @@ fn main() -> ExitCode {
                 }
             }
             if let Some(path) = &args.report {
-                if let Err(e) = dossier::write(path, &serde_json::json!({"schema":"a2-mutation-certificates/1", "records":certificates})) { return fail(e); }
+                let envelope = evidence::MutationCertificateEnvelope {
+                    schema: evidence::MUTATION_CERTIFICATES_SCHEMA.to_string(),
+                    records: certificates,
+                };
+                if let Err(e) = dossier::write(path, &envelope) { return fail(e); }
             }
             if all_detected { ExitCode::SUCCESS } else { ExitCode::from(1) }
         }
         "smoke" => smoke(&root, &oracle),
+        "contracts" if args.sub == "subjects" => {
+            let report = match checks::review_subjects(&root) {
+                Ok(report) => report,
+                Err(error) => return fail(error),
+            };
+            let json = match serde_json::to_string(&report) {
+                Ok(json) => json,
+                Err(error) => return fail(error),
+            };
+            if let Some(path) = &args.report {
+                if let Err(error) = dossier::write(path, &report) { return fail(error); }
+            }
+            println!("{json}");
+            ExitCode::SUCCESS
+        }
         "contracts" | "coverage" | "matrix" | "mutations" => {
             if args.sub != "check" {
                 return fail(format!("usage: {} check", args.command));
@@ -474,8 +530,53 @@ fn main() -> ExitCode {
     }
 }
 
-fn default_cases(root: &Path) -> PathBuf {
-    root.join("verification/corpus/hand-authored/arith-slice.jsonl")
+fn call_stream() -> ExitCode {
+    let stdin = std::io::stdin();
+    let mut input = stdin.lock();
+    let stdout = std::io::stdout();
+    let mut output = stdout.lock();
+    match stream_requests(&mut input, &mut output) {
+        Ok(false) => ExitCode::SUCCESS,
+        Ok(true) => ExitCode::from(2),
+        Err(error) => fail(error),
+    }
+}
+
+fn stream_requests(input: &mut impl std::io::BufRead, output: &mut impl std::io::Write) -> Result<bool, String> {
+    use std::io::BufRead;
+    let mut line_number = 0;
+    let mut any_error = false;
+    loop {
+        let mut bytes = Vec::new();
+        match input.by_ref().take((wire::V2_LIMITS.max_bytes + 2) as u64).read_until(b'\n', &mut bytes) {
+            Ok(0) => return Ok(any_error),
+            Ok(_) => {},
+            Err(error) => return Err(format!("cannot read streaming request: {error}")),
+        }
+        line_number += 1;
+        let oversized = bytes.len() > wire::V2_LIMITS.max_bytes + 1;
+        let terminated = bytes.last() == Some(&b'\n');
+        if terminated { bytes.pop(); }
+        let reply = if oversized || !terminated {
+            any_error = true;
+            wire::encode_error(if oversized { wire::ErrorCode::Oversized } else { wire::ErrorCode::MalformedJson }, line_number)
+        } else {
+            let line = match std::str::from_utf8(&bytes) {
+                Ok(line) => line,
+                Err(error) => return Err(format!("streaming request is not UTF-8: {error}")),
+            };
+            match wire2::parse_request(line, |domain| ops::find_domain(domain).is_some()).and_then(|request| {
+                ops::find_domain(&request.domain).expect("parser checked the domain").answer(&request)
+            }) {
+                Ok(record) => wire2::encode_record(&record),
+                Err(code) => { any_error = true; wire::encode_error(code, line_number) },
+            }
+        };
+        if let Err(error) = writeln!(output, "{reply}").and_then(|()| output.flush()) {
+            return Err(format!("cannot write streaming reply: {error}"));
+        }
+        if oversized || !terminated { return Ok(true); }
+    }
 }
 
 fn call(file: Option<&Path>) -> ExitCode {
@@ -539,7 +640,7 @@ fn run_mutation(
     root: &Path,
     id: &str,
     oracle: &Path,
-    cases: &Path,
+    cases: Option<&Path>,
 ) -> Result<evidence::MutationEvidence, String> {
     let dir = root.join("verification/corpus/mutations").join(id);
     let evidence = paths::evidence_root(root)?;
@@ -573,7 +674,7 @@ fn smoke(root: &Path, oracle: &Path) -> ExitCode {
         fixture_ev.valid_sets.len(),
         fixture_ev.invalid_records.len()
     );
-    let cases_path = default_cases(root);
+    let cases_path = mutation::default_cases(root);
     let cases_text = match std::fs::read_to_string(&cases_path) {
         Ok(t) => t,
         Err(e) => return fail(format!("{}: {e}", cases_path.display())),
@@ -590,7 +691,7 @@ fn smoke(root: &Path, oracle: &Path) -> ExitCode {
         }
         return ExitCode::from(1);
     }
-    let mutation_ev = match run_mutation(root, DEFAULT_MUTATION, oracle, &cases_path) {
+    let mutation_ev = match run_mutation(root, DEFAULT_MUTATION, oracle, None) {
         Ok(m) => m,
         Err(e) => return fail(e),
     };
@@ -598,7 +699,7 @@ fn smoke(root: &Path, oracle: &Path) -> ExitCode {
     if !mutation_ev.detected {
         return ExitCode::from(1);
     }
-    match run_mutation(root, HARNESS_MUTATION, oracle, &cases_path) {
+    match run_mutation(root, HARNESS_MUTATION, oracle, None) {
         Ok(h) => {
             report_mutation(&h);
             if !h.detected {

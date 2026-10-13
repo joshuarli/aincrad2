@@ -73,6 +73,14 @@ not just its recipes. Its staged copy is rechecked before any owned build-tree
 cleanup. A different or missing workload preserves the stage and fails; no stale
 certificate or automatic release build fills that gap. The guarded mutation runtime
 is still unqualified until fresh mutant artifacts are independently exported and checked.
+Mutation certificate artifact paths have two explicit authorities: the source
+snapshot for patch/expectation references, and the command evidence root for every
+other reference. Both roots require ordinary, link-free artifact leaves. The core
+retained-evidence reader rechecks the actual verdicts rather than treating descriptor
+hashes as outcomes. A claimed clean mismatch count of zero must survive that reader's
+comparison with the retained clean result. Actual clean/mutant executable bytes
+remain distinct from launcher bytes and from source identities. Raw build/test logs
+are retained exactly; their timing/path text is not silently normalized for replay.
 
 The nominated contract/profile/closure and reviewed per-case contract map inputs
 are external policy authority for a

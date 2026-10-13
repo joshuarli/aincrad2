@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Battle layout test</title>
+<!-- The click-through prototype of the web client. Classic scripts and one global, G, so it opens from file:// and from any static
+     server; nothing here reaches outside this folder. Architecture: README.md ("Prototype architecture"). -->
+<link rel="stylesheet" href="report-style/tokens.css">
+<link rel="stylesheet" href="report-style/base.css">
+<link rel="stylesheet" href="report-style/components.css">
+<link rel="stylesheet" href="report-style/battle.css">
+<link rel="stylesheet" href="report-style/person.css">
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="core.css">
+<link rel="stylesheet" href="frame.css">
+<link rel="stylesheet" href="fight.css">
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="app-self.css">
+<link rel="stylesheet" href="app-people.css">
+<link rel="stylesheet" href="app-world.css">
+<link rel="stylesheet" href="app-battle.css">
+<style>*, *::before, *::after { transition: none !important; }</style>
+</head><body>
+<header id="strip"></header>
+<div id="app"></div>
+<div id="tips" aria-live="polite"></div>
+<noscript><p style="padding:24px">This needs scripts.</p></noscript>
+<script src="app/data.js"></script>
+<script src="app/data-self.js"></script>
+<script src="app/data-people.js"></script>
+<script src="app/data-battle.js"></script>
+<script src="app/data-world.js"></script>
+<script src="app/icons.js"></script>
+<script src="app/ui.js"></script>
+<script src="app/state.js"></script>
+<script src="app/acts.js"></script>
+<script src="app/router.js"></script>
+<script src="app/views/rail.js"></script>
+<script src="app/views/arrival.js"></script>
+<script src="app/views/here.js"></script>
+<script src="app/views/travel.js"></script>
+<script src="app/views/hunt.js"></script>
+<script src="app/views/fight.js"></script>
+<script src="app/views/result.js"></script>
+<script src="app/views/rest.js"></script>
+<script src="app/views/stubs.js"></script>
+<script src="app/views/self.js"></script>
+<script src="app/views/people.js"></script>
+<script src="app/views/world.js"></script>
+<!-- journal.js comes after world.js: it is the Journal the rail opens -->
+<script src="app/views/journal.js"></script>
+<!-- the first-time guide wraps G.act, G.render and G.reset, so it loads last; test.html does not load it -->
+<!-- The fight screen's own layout contract (app/smoke-battle-layout.js): every region keeps its rectangle across cursor moves, hovers, aims, rounds and the end. Static copy of index.html's
+     file list: add a new script or stylesheet here too. Headless: Chrome --headless=new --window-size=1440,720 --dump-dom --virtual-time-budget=40000 game/test-battle.html (and 1280,720; 1920,1080) -->
+<pre id="out" style="position:fixed;left:0;bottom:0;max-height:20vh;overflow:auto;background:#fff;margin:0;font:11px monospace;z-index:1;display:none"></pre>
+<script src="app/smoke-battle-layout.js"></script>
+</body></html>

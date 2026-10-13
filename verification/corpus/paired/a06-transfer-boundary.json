@@ -1,0 +1,9 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A06",
+  "trace_source": "verification/corpus/matrix/world-time-pairs/a06-a10-world.jsonl",
+  "case": "w-a06-insufficient-transfer-case",
+  "control": "w-a06-exact-wallet-transfer-control",
+  "contrast_field": "/steps/0/input/turn/acts/0/give-purse/amount",
+  "scope": "This pair contrasts an 11-col purse contribution that exceeds the actor's 10-col wallet with an exact 10-col transfer; it does not test request identity, retry, or deduplication."
+}

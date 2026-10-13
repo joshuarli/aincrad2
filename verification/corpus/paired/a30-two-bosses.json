@@ -1,0 +1,9 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A30",
+  "trace_source": "verification/corpus/matrix/battle-pairs/a30-two-bosses.jsonl",
+  "case": "a30-second-decisive-boss",
+  "control": "a30-player-replaces-second-decisive-control",
+  "contrast_field": "/params/fight/decisive/1",
+  "scope": "The two-entry decisive roster replaces enemy actor 3 with existing fighter 0; this tests identity sensitivity, not one-boss versus two-boss settlement."
+}

@@ -8,44 +8,186 @@ is a deliverable and does not exist yet.
 
 ## Current execution
 
-The integration branch `lean` includes current caller-level archive containment preflight and recent
-verification corrections. The previous handoff below is a dated starting-state record, not the current task
-list.
+Branch `lean` includes user `main` at `c3940348`, most recently merged as `5c1b2577`,
+plus the caller-level archive containment preflight and recent verification corrections. The previous
+handoff below is a dated starting-state record, not the current task list.
 
 Current work tracks bounded dossier admission, mutation-subject hardening, workflow inventory, developmental
 reporting and independent native-boundary review in staggered owner lanes. Formal review remains separate from
 implementation review. The dated Previous handoff below remains a paused starting-state record.
 
-The latest integrated proof gate at `39630733` passed fresh kernel replay with 720 registered theorems in 59
-modules and zero axioms outside `[propext, Classical.choice, Quot.sound]`; retained output is
-`.work/evidence/proof-check-720-integrated.log`. These bounded predicates do not prove universal settlement
-convergence. Dossier source-snapshot schema `/4` preserves the validated presentation alias, and the caller now
-preflights archive containment before writes. The helper-only fix at `cafe8992` did not cover the caller; the
-caller fix `9bfe` is integrated at `93b3c90e`. The final independent review exercised four owner-caller
-regressions plus additional independent probes. It confirmed containment, alias, equality, ordinary/release,
-root-copy and reproduction preflight, along with source-copy and parity guards; sibling controls preserve bytes
-and stop on later census/read/pin errors. These checks do not validate semantic parity or establish engine
-execution, qualified reproduction or export approval.
+The fresh root `make verification-check` at `1734ffeb` passed: 722 registered
+theorems in 59 modules, zero axioms outside `[propext, Classical.choice,
+Quot.sound]`, Codex, Telling, Story and Narration reader guards, and fresh root-kernel checking.
+The retained log is `.work/evidence/proof-gate-story-narration-routes.log`; the
+preceding removal gate is `.work/evidence/proof-gate-integrated-removal.log`. The earlier
+gate at `09f0b49c` recorded 720 theorems and is historical, not current evidence.
+These bounded predicates do not prove universal settlement convergence or Rust
+refinement. Dossier source-snapshot schema `/4` preserves the validated
+presentation alias, and the caller now preflights archive containment before writes. The helper-only fix at
+`cafe8992` did not cover the caller; caller fix `9bfe` is integrated at `93b3c90e`. The final independent
+review exercised four owner-caller regressions plus additional independent probes. It confirmed containment,
+alias, equality, ordinary/release, root-copy and reproduction preflight, along with source-copy and parity
+guards; sibling controls preserve bytes and stop on later census/read/pin errors. These checks do not validate
+semantic parity or establish engine execution, qualified reproduction or export approval.
 
 Focused integrated checks at `93b3c90e` passed for dossier (21/21), reproduction (15/15), foundation (9/9),
 and choice privacy (one test, seven cases). A subsequent root reproduction run passed 17/17. The separate
 `exhaustive_runners.rs` script checks passed 4/4. The ER script fix passed its central 6/6 check and seven
-independent probes.
+independent probes; the independent checks are closed and integrated at `984a`.
+
+The Codex v4 manual reader covers the frozen format. Rust comparison covers decoded fields, accounting and
+standalone errors, with bad-magic/truncated-header errors normalized to `Codex.ReadError.decode`. The seven
+Lean routing controls check release tokens, not actual Rust release-loader parity; the 127 paired inputs do
+not compare all token-role classes. A bounded diagnostic using cached CLI `0b` and oracle `09f` across pre/post
+pin states matched three requested negative recipe classes and one additional shipped-positive case retained
+once, with zero mismatch. This is not full R7. Telling fix `ba414` is root-integrated
+at `c1`/`977`; 267 distinct independent buffers had zero differences. This checks
+local routing only, not the shared six-pack claim. Universal reader correctness,
+full extraction and the shared six-pack budget remain unestablished.
+
+Shared producer `362` is integrated at `9c43c64a` with breaking typed-reference
+`a2-mutation-certificates/2`; `DetectionRecord/3` is unchanged. Original R3/R4/R5
+findings are closed, including actual SIGTERM/full-summary refusal and no outside
+alias write. Runtime admission remains disabled. Independent archive-fixture
+review `ae0` closed seven checks.
 
 Release-corpus admission finding R1 is closed by schema `/3`, which binds the inspected materialized release.
 This is not a fresh mutation execution: runtime mutation admission remains disabled pending stable fresh mutant
 artifacts. Historical R6 records show detections for all 24 canonical mutations across two pinned subjects,
 not one complete current-subject run. The concurrent mutation scratch-directory fix passed 10/10 normal checks
 and 13/13 integrated checks. The matrix and matrix-runner checks passed 29/29 integrated checks.
-These focused results do not qualify a closing-subject mutation or
-matrix run. The standard-library-only actual `consumer_graph` check passed 1/1.
+These focused results do not qualify a closing-subject mutation or matrix run. A new R6 finding concerns
+omitted nominal trace steps and shared initialization. Strict conformance `/2` with explicit initialization
+is root-integrated at `d584`/`a8`; the full-prefix input random chain (`862`) is integrated at root `4d581`.
+Central tests at frozen `b552614f` passed 31 mutation, 26 reproduction and 18 trace tests;
+the two ignored reproduction witnesses were not rerun. Logs are
+`.work/evidence/mutation-conform-v2-b552614f.log`,
+`.work/evidence/reproduce-conform-v2-b552614f.log`, and
+`.work/evidence/trace_tests-conform-v2-b552614f.log`. The raw-duplicate-field
+concern was withdrawn: existing `decode_json` rejects it, so no false-pass or refactor is claimed. Independent
+evidence-admission findings R6/R7 are closed by review `b6c68ada`; that does not
+qualify the campaign's full mutation or extraction requirements. Runtime admission remains disabled.
+The focused test and CLI builds at `b552614f` completed; this pin predates the newest
+report/content fixes on main and is not a current closing subject. Ignored-IPC
+preparation (`c5`/`5cdf`/`a0`) is integrated. The single-invocation physical IPC witness frozen at
+`1c3c0076` is historical; read-only review `527` at root `04fb` passed.
+Its status remains `policy_qualified=false`; it is not current-main qualification. The standard-library-only
+actual `consumer_graph` check passed 1/1.
 
-All 50 R8 rows remain `not-run`; the pair writer does not attest that caller-supplied observations came from
-the named execution. The full `reference-v1` profile remains nonpassing. The qualification workflow correction
-is not yet integrated; known open findings are WF1, WF2 and WF4, ambient default environment handling, and
-wire-v1 routing. Full workflow execution, final nomination, independent dossier reproduction, full CI and
-determinism checks, PostgreSQL closing drills, three-seed release/build comparison, O1 checks, performance
-gates and the campaign close are not claimed.
+All 50 R8 rows remain `not-run`; paired A38/A42 inputs with labels `1632` are integrated. The A42 actual
+producer `478` and fix `11c093cb` are integrated; independent review closed four original findings and
+confirmed five guards, while review `2c9` records 12 owner-focused tests. A42 is dispatched by
+`adapter/main.rs` at `96afca76`; wrapper `dc9` review is closed. Root central checks at `1c3c0076` passed
+producer (12), request (4), mutation (21), and wire (2). Additional central checks passed workflow (7),
+native matrix (29), standalone matrix (23), and wire (2). No PostgreSQL run, nomination or run metadata is
+claimed.
+The pair writer does not attest that caller-supplied observations came from the named execution.
+
+Four A11/A12/A17 pair definitions (`928`) are integrated at `50d`. The cached
+A12 both-dead comparison is historical only. A focused post-D128 comparison at
+frozen `b552614f` passed the lethal same-tick case and high-vitality control, six
+steps each; retained report `.work/evidence/d128-pair-b552614f/conform-report.json`
+shows one death each, cancelled startup with generation two in the first case,
+and the control's surviving actor at vitality 980. Its actual CLI digest is
+`2db6dea099348ef2ff5cfede9a139c1de7b8933ab86383ed41c28cced3b7435c`,
+and oracle digest `978c18beb94e22014dad1489ba0c99fba15239120ffd0431e96da916f1b7f31d`.
+This is two source-scoped diagnostics, not full BTL-12/18 or R8 qualification.
+D128 cancels all startup/released due-now work and resets clocks on
+actor removal, while launched projectiles survive. The model root-integrated at
+`29`/`e0` has exact review approval, as do its 11 exact changed registered
+closures. Two new instances cover startup cancellation and empty-effects
+projectile dispatch/retirement.
+The verification TODO line is closed; the wireframe remains unchanged. A13 checks
+partition structure only. The older A18-F17 cached comparison is developmental:
+adapter/old CLI `0b` and oracle `09f` agree on an active 12-tick ward hitting
+protector actor 2/part 0 (arm) and an expired 3-tick ward hitting original actor
+1/part 1 (head), nine steps each. No anatomy count changes.
+
+Story reader implementation `fae84962`/`123bb32c` is root-merged at `f9fadb10`/`6a23daff`.
+Narration implementation `30bd7680` is root-merged at `13aeb56c`, with independent
+review `d3a715f8` integrated at `0147c236`. Final independent Story
+review `1a179ea9` at root `22dabc9f` found zero mismatches across 151 finite cases,
+after the original four EventId mismatches were corrected. The Narration suite has
+1,932 finite cases; the earlier 1,620 are a subset, not additional. Its 22
+whole-typed positive projections had zero differences after the NR1 fix. Parent
+Story and Narration module builds and focused guards passed at `df1a5af2`; logs
+are `.work/evidence/readers-build-df1a5af2.log`,
+`.work/evidence/story-guards-df1a5af2.log`, and
+`.work/evidence/narration-guards-df1a5af2.log`. World reader implementation
+`68242ea3`/`29219404` and its independent review `1406170d`/`c11a3d3b` are
+root-integrated. All 58 native/Lean comparisons passed, including whole decoded
+values, accounting, checked scalars and error precedence. The reader covers 115
+wire fields and 298 reachable types, but not later runtime validation. Its
+accidental schema-traversal export was made private at `203b8524`. Parent module
+builds and World guards passed at `cc9ec802`; logs are
+`.work/evidence/full-readers-build-cc9ec802.log` and
+`.work/evidence/world-reader-guards-cc9ec802.log`.
+
+BattlePack implementation `faf384b3` is root-integrated at `1162d640`, with
+reader-only independent approval `5f6fabc6` integrated at `4b682461`: 1,343 paired
+controls passed, including 306 complete native projections. Standalone guards
+`fe286447` and their independent review `bd87dbd4` are root-integrated at
+`91571872`/`14252fa3`. Their ten assertions pass in the parent frozen check at
+`15962e0a` (`.work/evidence/battle-reader-guards-15962e0a.log`); the original
+counter regression fails exactly three retained acceptance guards in the
+independent scratch reversion. The full-body Battle Release route is integrated at
+`f0b70b52`, with independent reviews `c1b9696d`/`78cae012` at root
+`5e15722a`/`2dcaf14e`. Eight exact reviewed closure replacements are registered
+at `9d6b9f76`; retained acceptance and trailing-byte guards are integrated at
+`eb33d323`/`8b87ecae`. The merged proof gate at `4bd0a2b8` passed all 722
+registered theorems in 59 modules, the allowed-axiom audit, all six current
+reader/routing guard files, and fresh kernel replay. Its log is
+`.work/evidence/proof-gate-full-battle-route-4bd0a2b8.log`. The Battle-order
+theorem now explicitly assumes a complete-reader decode refusal instead of a
+partial framing refusal. World Release routing `67fc4a23` and its independent
+review `71ca676e` are root-integrated at `c05ecf39`/`bc395e3a`. Review reproduced
+the old wrong-magic/version ordering failure, then passed the same input,
+22 reused native phase-1–3 mappings and 32 model controls, including five
+wire-valid graph refusals. Seven exact approved closure replacements are
+registered at `56073800`. The Battle-order theorem now requires successful
+complete World routing, not merely accepted framing and a partial graph.
+The stale World trailing-data recipe expectation is corrected; that corpus
+recipe has not been rerun. The combined proof gate at `56073800` passed all
+722 registered theorems, the allowed-axiom audit, all eight current guard
+files, and fresh kernel replay; its log is
+`.work/evidence/proof-gate-six-readers-56073800.log`.
+The separate cumulative body-budget module `4aa4a762`, final guards
+`70d3e108`, and independent review `ede3b8cb` are root-integrated at
+`61f8ecab`/`91a1da48`/`3e4e87db`. Native shared-budget controls agree on
+1,806 items/393 string bytes, first failures at Telling for total 1,805 and
+Narration for string bytes 392, and final 1,817/406 after prior counters 11/13.
+Both counter-reset and returned-World-erasure mutants are rejected. Parent
+module and guard checks passed at `a3f1ed92`, with logs
+`.work/evidence/pack-bodies-build-a3f1ed92.log` and
+`.work/evidence/pack-bodies-guards-a3f1ed92.log`. Its new public `Views`,
+`Views.budget` and `read` expose the six decoded projections and accumulated
+budget; Release admission does not use this module yet, so REL-04/R-F16 remain
+open. The copied Codex test mapping was removed; actual five-role Release
+refusal checks remain. These standalone
+reader reviews establish neither universal parity, runtime validity nor the
+shared six-pack budget contract.
+
+Next integration must decode World once, preserve its selected graph refusal
+before any later body's error, and carry the successful World budget through
+the remaining five readers. Decoding all six first and checking World afterward
+would change refusal order. No implementation of that admission seam is claimed.
+
+Story and Narration release routing is integrated at `46ea1fb8` with independent
+review `478bb041` and seven exact closure replacements. Review `5327c5b8` confirms
+the latest main changes leave the selected wire graph unchanged, while the
+required-template removal changes later validation and five telling KDL files
+change authored content. The old development release remains historical.
+The newest main also records a failing worldlab death-cause fixture in `TODO.md`;
+it was preserved, not weakened or rerun here.
+
+The full `reference-v1` profile remains nonpassing. Workflow corrections
+`a7`/`b0`/`e2`/`850` are integrated at `1c3c0076`; independent reviews `499`/`994`
+closed all WF1–WF8 focused findings. Central workflow CLI checks passed 29 tests.
+This is not a full workflow run or profile qualification. Full workflow execution, final nomination,
+independent dossier reproduction, worldlab batch, full CI and determinism checks, PostgreSQL closing drills,
+three-seed release/build comparison, O1 checks,
+performance gates and the campaign close are not claimed.
 
 ## Previous handoff (paused 2026-10-13, at the owner's request)
 

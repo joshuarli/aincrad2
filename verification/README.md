@@ -14,10 +14,27 @@ bounded checks and are not the repository's complete simulation gate (`make ci`)
 ## Qualification workflows
 
 `make verification-full PROFILE=reference-v1` gathers the proof spine, negative
-fixtures, reference conformance, release corpus, information cases, contract evidence,
-transition and extraction coverage, the scenario matrix, and mutation evidence. It
-retains each result status and continues through the remaining checks after a failure.
-The target succeeds only when every required result is `pass`; `not-run`, `inconclusive`,
+fixtures, hand-authored and generated reference conformance (including time traces),
+795 foundation shards and the three battle anatomy shards, the release corpus, paired
+information cases, accepted-release session restore, settlement boundary tests, choice
+privacy, observation traces, content-read and extraction audits, contract evidence,
+transition and extraction coverage, the scenario matrix, and mutation evidence. The
+exhaustive checks record bounded completion separately from conformance; the battle
+runner validates all 64,256 generated cases, and the foundation runner validates its
+795 unique shard commands and manifest-declared case total. Missing prerequisites or
+incomplete outputs remain nonpassing. The settlement runner requires the exact five registered
+public-boundary test identities and a matching test summary; it is `checker-run`, not
+Lean conformance. Session restore is run only against the existing accepted
+`release/shipped` artifact, and remains checker-run evidence without a Lean comparison.
+
+The full report uses schema `a2-verification-workflow/1`; every item row carries its
+own evidence class, so model proof, checker run, conformance, and mutation detection
+statuses stay distinct. The matrix section also summarizes all 50 registered pairs;
+missing producer output remains `not-run` rather than being inferred from structural
+matrix checks. The paired information small-state run emits separate conformance rows
+and a `bounded-exhaustive` completion row; its bound covers initial observation and
+decision pairs, not state transitions. The workflow retains every result and continues
+after failures. It succeeds only when every required result is `pass`; `not-run`, `inconclusive`,
 `unsupported`, and `not-applicable` remain nonpassing. Mutation evidence is checked
 against each current patch and expectation digest. The workflow checks retained records;
 it does not rerun every mutation by default, and a build failure is never a mutation
@@ -117,3 +134,128 @@ statement, profile, formal theorem names, dependencies, symbols, assumptions, wi
 evidence classes, cases and gaps. Statuses, owner, priority, reviewer and history are deliberately outside the
 reviewed claim. Missing certificates are `not-run`; malformed, rejected or stale certificates fail. The JSON
 certificate supplements rather than replaces the Markdown review document.
+
+## Actual-executable A42 matrix pair
+
+Pair reports now use the breaking `a2-matrix-pair/4` format. Its typed subject
+distinguishes actual server execution, adapter-linked execution with an actual oracle,
+and unexecuted files supplied with observations. The closed producer capabilities are
+`captured-a42-server`, `captured-wire-boundary` and `supplied-observations`, respectively.
+Every current producer records `developmental-unqualified`: these reports do not
+nominate an executable, establish build parity or qualify an R8 row. Older `/3`
+reports are historical unqualified evidence and are rejected by the current reader.
+Opaque native-fault and artifact-fault labels have no registered producer and are
+rejected. Report parsing validates file facts and trace completion; it cannot
+authenticate externally fabricated reports.
+
+`a2-verification matrix-boundary --file REQUEST --root REPO` executes an ordinary
+canonical case/control pair against the explicitly selected adapter and oracle.
+The strict request is:
+
+```json
+{
+  "schema": "a2-matrix-boundary-request/1",
+  "pair_definition": "/absolute/repo/verification/corpus/paired/a11-stale-wake.json",
+  "adapter_executable": "/absolute/path/to/a2-verification",
+  "oracle_executable": "/absolute/path/to/oracle",
+  "release_directory": "/absolute/path/to/release",
+  "timeout_ms": 30000
+}
+```
+
+Request, pair and executable paths must be absolute regular files without symlink
+components; the release path names an absolute inspected artifact directory. Requests
+are limited to 64 KiB before their contents are read: metadata is checked first,
+and the descriptor read is independently bounded against concurrent growth. The
+same bound applies when the request snapshot is rechecked. The per-reply/exit
+deadline is 1 to 60,000 milliseconds. Pair definitions, canonical trace files,
+source/content trees and selected executable files are trusted repository or
+owner-selected artifact inputs, captured in full; they have no aggregate byte cap.
+Their parent directories must remain trusted and unreplaced throughout execution.
+The selected adapter must support `identity` and `call-stream`; its observed executable
+digest and linked engine must match the selected file and the producer's current
+engine, and the inspected release must require that engine. A server or nominated
+Worldlab executable cannot be substituted for this adapter-linked subject.
+The selected adapter bytes must equal the executing producer's bytes, and `REPO`
+must be its canonical compile-time source root. This bounded producer cannot run
+another adapter build or a relocated source tree.
+
+The generic report marks the release as `inspected-compatibility-only`: world/time
+fixtures compile authored inputs from the adapter's actual source tree, and battle
+fixtures use their literal parameters. It does not claim those calls consumed the
+selected release packs. The actual authored content root and every file in that tree
+are captured and checked for drift. A42 records `executed-server-artifact`; supplied
+observations record `supplied-identity-pin`.
+
+Executable pair definitions use exactly this closed format:
+
+```json
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A11",
+  "trace_source": "verification/corpus/time/literal.jsonl",
+  "case": "t-stale-wake-after-supersede",
+  "control": "t-current-wake-after-supersede-control",
+  "contrast_field": "/params/queue/7/generation",
+  "scope": "bounded stale-wake case and canonical current-generation control"
+}
+```
+
+The definition must live under `verification/corpus/paired/` with its lowercase
+row prefix, and name a required registered row. Both identities must resolve to
+literal cases in the same canonical JSONL source. After removing case identity,
+exactly the declared leaf differs; profile, domain and nonempty nominal step count
+agree. Older `/1` alias/prose definitions are not executable and have no inferred
+translation.
+
+The producer initializes both peers separately, retains each peer's own state
+chain and validates it after every input. Reports retain raw initialization,
+transition and validation records from both executables, requested/completed counts,
+actual executable and engine identities, inspected release pins, pair/trace source
+digests, authored content identity and the captured current source tree digest.
+Source snapshots establish current bytes and stability under trusted parents; they
+do not attest that the executable was compiled from those Rust files. The actual
+executable digest and its embedded engine descriptor remain separate identities.
+Authored content is a runtime input whose bytes are captured directly. Unsupported operations, integrity
+failures, incomplete traces, timeout, peer failure, diagnostic replay, or source and
+executable replacement fail before publication. A defined transition refusal is
+accepted only when canonical state remains unchanged and no events are emitted.
+Reports publish atomically into new immutable evidence files.
+
+`call-stream` accepts only LF-terminated wire v2 records, bounded to 1 MiB before
+allocation, and flushes each reply before reading the next record. CRLF and partial
+EOF records are rejected; protocol errors remain nonpassing at EOF. EOF after
+complete records closes the conversation cleanly. Child processes run in owned
+process groups on Linux and macOS; descendants that deliberately detach are outside
+that supervision boundary. Harness IPC tests do not qualify native semantics.
+
+`a2-verification matrix-a42 --file REQUEST --root REPO` runs the bounded A42
+stale-writer case and its current-owner control through the named server executable.
+The strict request has exactly these fields:
+
+```json
+{
+  "schema": "a2-matrix-a42-inputs/1",
+  "release_directory": "/absolute/path/to/retained-release",
+  "server_executable": "/absolute/path/to/a2-server",
+  "database_url": "postgres://a2@127.0.0.1:5432/a2_a42_disposable"
+}
+```
+
+The request file is limited to 64 KiB; duplicate keys, missing fields, and unknown
+fields are rejected. Both paths must be absolute. The release is inspected from that
+directory, and the adapter driver identity comes from the running `a2-verification`
+executable. On success, the command prints the report's actual path and BLAKE3
+binding.
+
+Use a dedicated disposable PostgreSQL database bound to `127.0.0.1`; do not put a
+password in the URL. The producer runs the server's schema migration and creates one
+fresh realm record.
+The server CLI has no realm-delete operation, so that record remains after a successful
+pair; if a later step fails, a partially created realm may remain too. The command does
+not clean up that database.
+
+The result is developmental evidence for this manually stated A42 boundary pair. It
+does not qualify any of the 50 R8 rows, establish Lean conformance, nominate a closing
+release, or report full runtime build metadata. It does not update the matrix inventory
+or qualify the verification profile.

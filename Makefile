@@ -171,6 +171,14 @@ verification-check: ## Lean proofs: build, axiom and statement audit, kernel rep
 	@set -eu; \
 		cd $(VERIF_LEAN); \
 		lake build; \
+		lake env lean CodexReaderTests.lean; \
+		lake env lean TellingReaderTests.lean; \
+		lake env lean StoryReaderTests.lean; \
+		lake env lean NarrationReaderTests.lean; \
+		lake env lean WorldPackReaderTests.lean; \
+		lake env lean BattlePackReaderTests.lean; \
+		lake env lean PackBodiesTests.lean; \
+		lake env lean ReleaseReaderTests.lean; \
 		lake exe audit --registry ../contracts/registry --closure-of Aincrad; \
 		lp=$$(lake env printenv LEAN_PATH); \
 		LEAN_PATH="$$lp" timeout 600 leanchecker --fresh Aincrad </dev/null; \

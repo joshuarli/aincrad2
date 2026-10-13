@@ -97,6 +97,8 @@ inductive Err where
   | releaseIdentityMismatch
   | unsupportedPackFormat (role : Role)
   | packDecode (role : Role)
+  | trailingPackData (role : Role)
+  | decodeLimitExceeded (role : Role)
   | packLinkMismatch (role : Role)
   | invalidRuntimeContent (role : Role)
   | packLinkOther
@@ -121,6 +123,8 @@ def Err.token : Err → String
   | .releaseIdentityMismatch => "release-identity-mismatch"
   | .unsupportedPackFormat r => "unsupported-pack-format-" ++ r.token
   | .packDecode r => "pack-decode-" ++ r.token
+  | .trailingPackData r => "trailing-pack-data-" ++ r.token
+  | .decodeLimitExceeded r => "decode-limit-exceeded-" ++ r.token
   | .packLinkMismatch r => "pack-link-mismatch-" ++ r.token
   | .invalidRuntimeContent r => "invalid-runtime-content-" ++ r.token
   | .packLinkOther => "pack-link-mismatch-other"

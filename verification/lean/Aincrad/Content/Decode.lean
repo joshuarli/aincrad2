@@ -26,6 +26,9 @@ structure Limits where
   strings : Nat
   depth : Nat
 
+/-- The finite limits used when decoding release pack bodies. -/
+def releaseLimits : Limits := ⟨65536, 2000000, 67108864, 128⟩
+
 inductive LimitKind where
   | containerItems | totalItems | stringBytes | depth
   deriving DecidableEq, Repr
@@ -401,12 +404,12 @@ theorem wrap_costs_depth_only (L : Limits) (k : Nat) (d t x : Nat) (cs : List Na
 
 /-- Depth 128 is allowed, 129 is refused. -/
 theorem depth_128_allowed_129_refused :
-    run ⟨65536, 2000000, 67108864, 128⟩ {} (nest 128 []) = .ok {} ∧
-    run ⟨65536, 2000000, 67108864, 128⟩ {} (nest 129 []) = .error .depth := by
-  have h := wrap_costs_depth_only ⟨65536, 2000000, 67108864, 128⟩
+    run releaseLimits {} (nest 128 []) = .ok {} ∧
+    run releaseLimits {} (nest 129 []) = .error .depth := by
+  have h := wrap_costs_depth_only releaseLimits
   constructor
-  · simpa using h 128 0 0 0 [] (by decide)
-  · simpa using h 129 0 0 0 [] (by decide)
+  · simpa [releaseLimits] using h 128 0 0 0 [] (by decide)
+  · simpa [releaseLimits] using h 129 0 0 0 [] (by decide)
 
 theorem itemsOf_flatten (ps : List (List Ev)) : itemsOf ps.flatten = (ps.map itemsOf).sum := by
   induction ps with
@@ -454,12 +457,12 @@ theorem variant_chain_depth (L : Limits) (k d t x : Nat) (cs : List Nat) (hd : d
           simp [this, h, bind, Except.bind]
 
 theorem variant_chain_126_allowed_127_refused :
-    run ⟨65536, 2000000, 67108864, 128⟩ {} (variantNest 126) = .ok {} ∧
-    run ⟨65536, 2000000, 67108864, 128⟩ {} (variantNest 127) = .error .depth := by
-  have h := variant_chain_depth ⟨65536, 2000000, 67108864, 128⟩
+    run releaseLimits {} (variantNest 126) = .ok {} ∧
+    run releaseLimits {} (variantNest 127) = .error .depth := by
+  have h := variant_chain_depth releaseLimits
   constructor
-  · simpa using h 126 0 0 0 [] (by decide)
-  · simpa using h 127 0 0 0 [] (by decide)
+  · simpa [releaseLimits] using h 126 0 0 0 [] (by decide)
+  · simpa [releaseLimits] using h 127 0 0 0 [] (by decide)
 
 /-- Several packs decoded against one budget: their streams run in order from the state
 the previous pack left, so the totals add up and the limit binds the sum. -/

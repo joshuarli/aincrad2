@@ -1,0 +1,9 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A10",
+  "trace_source": "verification/corpus/matrix/world-time-pairs/a06-a10-world.jsonl",
+  "case": "w-a10-repeat-leave-case",
+  "control": "w-a10-distinct-member-leave-control",
+  "contrast_field": "/steps/1/input/turn/actor",
+  "scope": "This pair contrasts a second turn while the just-departed actor still has an active wait with an eligible member's departure; the busy turn is refused before its act is checked, so this does not test duplicate withdrawal, commitment expiry, or cutoff settlement."
+}

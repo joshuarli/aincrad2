@@ -35,9 +35,9 @@
     "Aincrad.Content.minimal_release_instance"
    ],
    "gaps": [
-    "coverage is the location graph of the world pack (locations, edges: dense identifiers, endpoints in range, ordered level ranges); every later field of the world pack and the battle, narration, story, codex and telling bodies are opaque to the reader (extraction register)",
-    "the prefix before the locations (meta, tuning, scoring, physics, population) is skipped by layout, generated from the Rust definitions by corpus/releases/gen/layout.rs; its framing is checked, its meaning is not stated",
-    "the encounter-table reference of a location is decoded but not resolved (monsters and tables are not decoded)",
+    "World runtime/content coverage is the location graph (locations and edges: dense identifiers, endpoints in range, ordered level ranges); the complete World wire body is decoded, but semantics of fields outside that graph are not modeled. Battle, Narration, Story, Codex v4 and Telling v5 also have bounded body readers, but decoding alone makes no broader semantic-validity claim (extraction register)",
+    "the prefix before the locations (meta, tuning, scoring, physics, population) is decoded by the complete World reader but skipped by the layout graph checker generated from Rust definitions by corpus/releases/gen/layout.rs; apart from embedded meta.format, its runtime meaning is not stated",
+    "the location encounter-table reference is decoded but not semantically resolved; the complete wire reader decodes monsters and tables but the selected graph checker does not validate those links",
     "instance proofs: a minimal release and selected showcase body / Illfang bridge instances are kernel-checked; exact-byte comparison uses a retained historical release, not the closing release, and does not cover world-side boss, pattern or drop links",
     "the frozen campaign claim of 2,794 safety-tagged extraction rows differs from this register: 2,748 reason values begin `safety:` (2,747 parsed-unmodeled, 1 omitted); the 46-row discrepancy needs fresh review",
     "no whole-release Lean checker run: the shipped release is compared by projection, and the retained historical release checker validates only the selected body and boss bridge instances"
@@ -112,7 +112,7 @@
     "Aincrad.Content.Battle.illfang_bridge_instance_valid"
    ],
    "gaps": [
-    "coverage is the anatomy of the battle pack: body plans, parts, tag and capacity references, parent graph, capacity totals and species body references; the whole battle pack is framed to its last byte by the generated layout, while abilities, effects, wounds and non-boss bridge fields are skipped: source/target/effect/material/survival contract compatibility for abilities is NOT stated",
+    "semantic coverage is the anatomy of the battle pack: body plans, parts, tag and capacity references, parent graph, capacity totals and species body references; the full reader decodes the complete encoded Battle body, but runtime compatibility for abilities, effects, wounds and non-boss bridge fields is NOT stated",
     "`bridgeBossFault` checks the decoded battle bridge's species/sentinel IDs, phase order and doctrine/status/equipment/tag bounds; world-side boss/species mirror, phase-threshold, pattern, drop-item and carried-weapon compatibility remain unproved",
     "the closed showcase body and Illfang bridge values are matched to payload bytes by a Lean checker run on a retained historical release, not the closing release; the kernel theorems prove only plan structure and selected bridge ID/phase bounds",
     "survival groups are decoded (part.survival) and range-checked only"
@@ -128,10 +128,11 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "formal-release-current: verification/reviews/formal-release-current.md",
    "statement": "Semantic acceptance implies compatible source, target, effect, material and survival contracts.",
    "status": {
     "checker-run": "not-run",
+    "conformance": "not-run",
     "instance-proof": "pass",
     "model-proof": "inconclusive"
    },
@@ -204,7 +205,7 @@
    "assumptions": [
     "BLAKE3 is correct and collision resistant: the model treats the hash as an abstract function (Aincrad.Content.Hash) and never derives a content equality from a digest equality (digest_equality_is_not_content_equality)",
     "the parent directory of a release is a trusted local boundary and a file is not rewritten while one request is answered (the immutable-buffer assumption of docs/RELEASE-FORMAT.md)",
-    "the independent reader reads the retained bytes of the nine files; it states the manifest, build-inputs and effective-calibration documents and the framing of the six packs, and nothing of a pack body",
+    "the independent reader reads the retained bytes of the nine files; it states the manifest and JSON documents, frames all six packs, decodes the complete encoded bodies of World, Battle, Narration, Story, Codex and Telling, then applies only the selected World graph checks (not full runtime validation)",
     "the serde call structure presented to the wrapper is postcard's: a struct, tuple or fixed array presents its fields as sequence elements, an enum its identifier then its payload, an option or newtype one inner call (read from crates/base/src/decode.rs; exercised by the decode-budget operation and the pack corpus)",
     "observed (X7): options, newtypes and enum variants cost depth only; docs/RELEASE-FORMAT.md words them as charged: model clause wrap_costs_depth_only states what the code does",
     "depth counts active calls; an enum variant is its own call plus a transient identifier call: a chain of k newtype variants ending in a unit variant is accepted iff k+2 calls fit (126 accepted, 127 refused at the loader limit 128; wrappers: 128/129); the reviewer measured 126/127 on a variant chain with the real decoder"
@@ -253,7 +254,7 @@
    ],
    "gaps": [
     "the model is the accounting machine over serde calls, not a decoder of the pack types: it does not state which pack type presents which calls",
-    "the item, string and depth totals of the six real packs (a2_release decode_usage) are production-computed only and recorded as a baseline in the debt register (R-F16); the independent reader does not decode bodies",
+    "the item, string and depth totals of the six real packs (a2_release decode_usage) are production-computed only and recorded as a baseline in the debt register (R-F16); the independent PackBodies and Release routes carry one supplied budget from World through all six modeled readers, but native multi-pack budget outcomes are not established by this route",
     "the two JSON payloads are not charged to the decode budget (limits.decode_json_unbudgeted, observed)"
    ],
    "history": [
@@ -269,7 +270,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": "RV-release",
+   "reviewer": "formal-release-current: verification/reviews/formal-release-current.md",
    "statement": "The abstract decoder charges actual elements, strings and nesting before construction and shares one budget across the six packs.",
    "status": {
     "conformance": "pass",
@@ -293,7 +294,7 @@
    "assumptions": [
     "BLAKE3 is correct and collision resistant: the model treats the hash as an abstract function (Aincrad.Content.Hash) and never derives a content equality from a digest equality (digest_equality_is_not_content_equality)",
     "the parent directory of a release is a trusted local boundary and a file is not rewritten while one request is answered (the immutable-buffer assumption of docs/RELEASE-FORMAT.md)",
-    "the independent reader reads the retained bytes of the nine files; it states the manifest, build-inputs and effective-calibration documents and the framing of the six packs, and nothing of a pack body",
+    "the independent reader reads the retained bytes of the nine files; it states the manifest and JSON documents, frames all six packs, decodes the complete encoded bodies of World, Battle, Narration, Story, Codex and Telling, then applies only the selected World graph checks (not full runtime validation)",
     "a missing Option field reads as null (observed, canon.missing_optional_accepted; debt R-F4)",
     "WHAT IS PROVED: acceptance of a manifest core (validateCore_ok), unknown-field refusal and the integer domain of the typed decoders (`closed`, `uint`), that an accepted document is one value followed by whitespace (parse_whole_document, about the reader, via its `readValue`), and the object-key freshness check `checkFresh` (iff) and its fold `buildMembers` (no duplicates). The partial reader calls `checkFresh`, not `buildMembers`: the reader's refusal of duplicates is NOT proved of the reader",
     "WHAT IS NOT PROVED (checker-run only): token syntax of numbers and strings, escape decoding, UTF-8 validation, nesting limit, `-0`, duplicate refusal as the reader performs it, and the format checks of build-inputs, calibration and pack headers. Each is exercised by the recipes of `cases`, answered identically by production and the reader"
@@ -334,7 +335,7 @@
    "gaps": [
     "the JSON reader is a partial function and its refusals are shown by the corpus, not proved; its two-pass behavior of the production reader (duplicate pre-pass then typed pass) is reproduced for the faults of the corpus",
     "the typed interior of the effective profile (controls) is a JSON tree to this reader: an unknown or out-of-range control is not refused by it (production refuses with invalid-json)",
-    "trailing pack bytes and pack-body decode faults are refused by production only (recipes pack-trailing-telling, pack-body-truncated-codex answer reader=applied)",
+    "all six body decode, trailing-byte and limit refusals are modeled through one carried budget: the complete World stage is checked for selected graph faults before the remaining five readers receive its counters. Real-pack guards cover pooled total and string-byte refusals even though each pack fits alone. Native multi-pack parity and World phase-four/runtime validation remain unestablished",
     "the partial reader is not verified by proof: a refusal rests on the recipes"
    ],
    "history": [
@@ -431,7 +432,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": "RV-release",
+   "reviewer": "formal-release-current: verification/reviews/formal-release-current.md",
    "statement": "The restricted canonical JSON encoder has a unique representation for accepted values.",
    "status": {
     "conformance": "pass",
@@ -494,7 +495,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": "RV-release",
+   "reviewer": "formal-release-current: verification/reviews/formal-release-current.md",
    "statement": "The loader enforces the exact role and file roster and the length and digest bindings of every payload.",
    "status": {
     "conformance": "pass",
@@ -518,7 +519,7 @@
    "assumptions": [
     "BLAKE3 is correct and collision resistant: the model treats the hash as an abstract function (Aincrad.Content.Hash) and never derives a content equality from a digest equality (digest_equality_is_not_content_equality)",
     "the parent directory of a release is a trusted local boundary and a file is not rewritten while one request is answered (the immutable-buffer assumption of docs/RELEASE-FORMAT.md)",
-    "the independent reader reads the retained bytes of the nine files; it states the manifest, build-inputs and effective-calibration documents and the framing of the six packs, and nothing of a pack body",
+    "the independent reader reads the retained bytes of the nine files; it states the manifest and JSON documents, frames all six packs, decodes the complete encoded bodies of World, Battle, Narration, Story, Codex and Telling, then applies only the selected World graph checks (not full runtime validation)",
     "one snapshot is one read: the model has no second read of the directory; production's is shown by inspection of loader.rs and by archive digests after drift and relocation (recipe retain-after-change)"
    ],
    "cases": [
@@ -560,7 +561,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": "RV-release",
+   "reviewer": "formal-release-current: verification/reviews/formal-release-current.md",
    "statement": "Verification, decoding, execution and the archival copy use the same retained bytes.",
    "status": {
     "conformance": "pass",
@@ -578,7 +579,7 @@
    "area": "release",
    "assumptions": [
     "the parent directory of a release is a trusted local boundary and a file is not rewritten while one request is answered (the immutable-buffer assumption of docs/RELEASE-FORMAT.md)",
-    "the independent reader reads the retained bytes of the nine files; it states the manifest, build-inputs and effective-calibration documents and the framing of the six packs, and nothing of a pack body",
+    "the independent reader reads the retained bytes of the nine files; it states the manifest and JSON documents, frames all six packs, decodes the complete encoded bodies of World, Battle, Narration, Story, Codex and Telling, then applies only the selected World graph checks (not full runtime validation)",
     "hash: payload digests are read through `readPayloadWith H` for any digest function H (readPayloadWith_ok assumes nothing of H); the reader instantiates it with BLAKE3 (`Blake3.hex`), whose agreement with production is conformance (every digest of the corpus), and no theorem derives a content equality from a digest equality"
    ],
    "cases": [
@@ -623,7 +624,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": "RV-release",
+   "reviewer": "formal-release-current: verification/reviews/formal-release-current.md",
    "statement": "Execution requires the exact approved engine, content and time compatibility; inspection is not approval.",
    "status": {
     "conformance": "pass",
@@ -751,7 +752,7 @@
    "assumptions": [
     "BLAKE3 is correct and collision resistant: the model treats the hash as an abstract function (Aincrad.Content.Hash) and never derives a content equality from a digest equality (digest_equality_is_not_content_equality)",
     "the parent directory of a release is a trusted local boundary and a file is not rewritten while one request is answered (the immutable-buffer assumption of docs/RELEASE-FORMAT.md)",
-    "the independent reader reads the retained bytes of the nine files; it states the manifest, build-inputs and effective-calibration documents and the framing of the six packs, and nothing of a pack body"
+    "this certificate-identity slice makes no claim about pack-body semantics; separately, Release.headerFault decodes all six complete pack bodies with one carried modeled budget and applies selected World graph checks, without establishing native multi-pack parity, World phase-four validation or full runtime validity"
    ],
    "cases": [
     "the attest input of the release domain: an attestation names a release by identifier and manifest digest and holds only for a release with both (recipes stale-attestation-*, control-shipped)",
@@ -787,7 +788,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "formal-release-current: verification/reviews/formal-release-current.md",
    "statement": "Checker results and instance certificates identify their exact input, assumptions, coverage and checker and proof identities.",
    "status": {
     "checker-run": "pass",

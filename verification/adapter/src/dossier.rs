@@ -390,7 +390,7 @@ pub(crate) fn mutation_expected_records(request: &Request, directory: &Path, com
     };
     let cases = match &entry.cases {
         Some(name) => { mutation_input(request, name, RetentionKind::Ordinary)?; inputs.join(name) },
-        None => crate::default_cases(&root),
+        None => crate::mutation::default_cases(&root),
     };
     let launcher = inputs.join(&command.program);
     let mut records = BTreeMap::new();
@@ -1091,7 +1091,7 @@ pub(crate) mod tests {
         let after = mutation_expected_records(&request, &scratch.0, command).unwrap();
         assert_ne!(before["harness-mutation"]["subject"]["engine_inputs_blake3"], after["harness-mutation"]["subject"]["engine_inputs_blake3"]);
         let report = serde_json::json!({"schema":"a2-mutation-certificates/1","records":[before["harness-mutation"].clone()]});
-        let error = reproduce::mutation_certificate_status(&report, command, &after).unwrap_err(); assert!(error.contains("engine_inputs_blake3"));
+        let error = reproduce::mutation_detection_status(report["records"].as_array().unwrap(), command, &after).unwrap_err(); assert!(error.contains("engine_inputs_blake3"));
         std::fs::write(scratch.0.join("inputs/mutation-root/verification/corpus/mutations/harness-mutation/expect"), "class semantic\npaths crates/base\ndetector disagreement\ncases negative-floor\n").unwrap();
         assert!(mutation_expected_records(&request, &scratch.0, command).unwrap_err().contains("clean detector binary"));
     }

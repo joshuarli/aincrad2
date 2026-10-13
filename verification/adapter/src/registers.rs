@@ -44,7 +44,7 @@ pub fn json_files(dir: &Path) -> Result<Vec<std::path::PathBuf>, String> {
     Ok(v)
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Deserialize, serde::Serialize)]
 #[serde(rename_all = "kebab-case")]
 pub enum EvidenceClass {
     ModelProof,

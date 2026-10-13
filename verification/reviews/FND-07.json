@@ -1,0 +1,90 @@
+{
+  "schema": "a2-verification-review/1",
+  "contract": "FND-07",
+  "reviewer": "formal-foundation-state-current",
+  "decision": "approved",
+  "subject": {
+    "claim_blake3": "a0247a69728e3669511038331062585af7540b8307e299f112512990595f4c35",
+    "formal": [
+      {
+        "registry_fingerprint": "3ea8aeca38601f19cf06bf32556bbe802ebc79781e400b2a6e384313ddb6ba3a",
+        "theorem": "Aincrad.Foundation.allocCounter_applied"
+      },
+      {
+        "registry_fingerprint": "9d20edd2939c14492a0c047d332ee77f94a3bc5ca2630d8e39185461f47cebab",
+        "theorem": "Aincrad.Foundation.allocCounter_fails_iff"
+      },
+      {
+        "registry_fingerprint": "3f539cb55b8dedc155ca07f137ba724627300affd05cd972f9ef69fb88105933",
+        "theorem": "Aincrad.Foundation.bump_kinds_agree"
+      },
+      {
+        "registry_fingerprint": "33c78c9dfd07488596230db75e1fd58eab766287810d53202453ba87f097fb4d",
+        "theorem": "Aincrad.Foundation.idsFrom_ge"
+      },
+      {
+        "registry_fingerprint": "53d98f71960f289a4b66e4e522ca2ee5fd1098998673fa37a3ba3bcf9774c43b",
+        "theorem": "Aincrad.Foundation.idsFrom_nodup"
+      },
+      {
+        "registry_fingerprint": "39fea5db79329919d2ca76506c65d349c4142cd554d4391229d104cde69eacb1",
+        "theorem": "Aincrad.Foundation.allocRun_issues_consecutive"
+      },
+      {
+        "registry_fingerprint": "f6639b32cfb88af638a40c64d7abe6cf79a199647f56bd417ae0e89830dc70a4",
+        "theorem": "Aincrad.Foundation.allocRun_fails_when_exhausted"
+      },
+      {
+        "registry_fingerprint": "0c07b0253a6ddb83b5a2cb654c46eb0a8dd9710c85f07ac0d612bd2ec4f80ed8",
+        "theorem": "Aincrad.Foundation.last_counter_identity"
+      },
+      {
+        "registry_fingerprint": "951fad7dceed638b61f895eb1bf873fdbfea473967bb4609c198e5c97752cb32",
+        "theorem": "Aincrad.Foundation.last_length_identity"
+      },
+      {
+        "registry_fingerprint": "2c970f94691ac13f46ca396f0635fdda29cc0c271a447fe0ad5619d67ee722c8",
+        "theorem": "Aincrad.Foundation.bump_at_maximum_fails"
+      },
+      {
+        "registry_fingerprint": "0011a2a2250b463a705c9d805d7a13f9414d72a54756bacb3ecde768b21bae8d",
+        "theorem": "Aincrad.Foundation.castU8_identity_on_validated_bodies"
+      },
+      {
+        "registry_fingerprint": "d4c16dac5fbc1d87b134d3b9515d6aad3d4535d34792c4b3c378cfb8b07b9d71",
+        "theorem": "Aincrad.Foundation.castU8_injective_below_256"
+      },
+      {
+        "registry_fingerprint": "2bff5a1599c5d6b66150f5594a259098c028664d44ade9a943404c3be81cb666",
+        "theorem": "Aincrad.Foundation.castU8_aliases_at_256"
+      },
+      {
+        "registry_fingerprint": "441ef0c889c5e9277b91ec82df718ffeff78f191b9f60393f3f90f2688fb4ca7",
+        "theorem": "Aincrad.Foundation.allocCounter_never_issues_maximum"
+      },
+      {
+        "registry_fingerprint": "a1be3cd4d24a5b745b943b7cebadf038ace4a8a4ba2289c6b77df73ee9c49389",
+        "theorem": "Aincrad.Foundation.allocPreBump_applied"
+      },
+      {
+        "registry_fingerprint": "da511e3db7b7c1453331e58fef617626804e421e6ccca7515c1b1ad558056b7e",
+        "theorem": "Aincrad.Foundation.allocPreBump_fails_iff"
+      },
+      {
+        "registry_fingerprint": "9159fe54e6932b24ab51fbaca095533a1cd0c31c8b6963ed7273460a6a83e8bf",
+        "theorem": "Aincrad.Foundation.allocPreBump_issues_maximum"
+      },
+      {
+        "registry_fingerprint": "f6b8b6294c00c765036bee9b8aca8f53e3aa71f90f5218eeaf6e649f79b37290",
+        "theorem": "Aincrad.Foundation.allocPreBump_strictly_increasing"
+      },
+      {
+        "registry_fingerprint": "b319ed97fef765c15e3261587a04834c0dbc451d6b79cafe078b97585f642485",
+        "theorem": "Aincrad.Foundation.scheduler_sequence_last_values"
+      }
+    ],
+    "profile_blake3": "0279cbebc528416a2503602c26b67434e86f921229dafdb18267c42f187a1ae6",
+    "profile_id": "reference-v1",
+    "statement_blake3": "c709279fdd83e6615ddbbfe0656d7afd248623c098a5451b69f2f13fad15b8aa"
+  }
+}

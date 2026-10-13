@@ -90,7 +90,7 @@
       "cases": [
         "a08-dead-actor-with-queued-act"
       ],
-      "control": "a08-dead-actor-cannot-act",
+      "control": "",
       "status": "not-run"
     },
     {
@@ -127,9 +127,10 @@
       ],
       "cases": [
         "t-stale-after-restore",
-        "t-stale-wake-after-supersede"
+        "t-stale-wake-after-supersede",
+        "t-current-wake-after-supersede-control"
       ],
-      "control": "t-stale-wake-dropped",
+      "control": "t-current-wake-after-supersede-control",
       "status": "not-run"
     },
     {
@@ -140,9 +141,10 @@
         "BTL-18"
       ],
       "cases": [
-        "f-mutual-lethal-same-tick"
+        "f-mutual-lethal-same-tick",
+        "f-mutual-lethal-single-survivor-control"
       ],
-      "control": "",
+      "control": "f-mutual-lethal-single-survivor-control",
       "status": "not-run"
     },
     {
@@ -157,7 +159,7 @@
         "t-bounded-split-2x2",
         "t-bounded-split-4"
       ],
-      "control": "t-bounded-large",
+      "control": "t-bounded-split-4",
       "status": "not-run"
     },
     {
@@ -197,9 +199,11 @@
       ],
       "cases": [
         "f-skull-headless-refused",
-        "f-skull-head-kept-control"
+        "f-skull-head-kept-control",
+        "f-skull-preferred-head",
+        "f-skull-explicit-second-head"
       ],
-      "control": "f-skull-head-kept-control",
+      "control": "f-skull-explicit-second-head",
       "status": "not-run"
     },
     {
@@ -208,9 +212,10 @@
         "BTL-08"
       ],
       "cases": [
-        "f-ward-intercepts-restricted-blow"
+        "f-ward-intercepts-restricted-blow",
+        "f-ward-short-duration-control"
       ],
-      "control": "",
+      "control": "f-ward-short-duration-control",
       "status": "not-run"
     },
     {

@@ -1,16 +1,24 @@
 import Aincrad.Content.Pack
 import Aincrad.Content.Body
 import Aincrad.Content.Battle
+import Aincrad.Content.BattlePackReader
+import Aincrad.Content.Codex
+import Aincrad.Content.Narration
+import Aincrad.Content.Story
+import Aincrad.Content.Telling
+import Aincrad.Content.WorldPackReader
 import Aincrad.Content.WorldSave
+import Aincrad.Content.PackBodies
 
 /-!
 Release acceptance as the loader orders it, over a snapshot of the directory.
 
 The stages, in the order the loader meets them: the root, the manifest (bounded, parsed,
 validated), the exact roster, each payload (length, digest), the two JSON documents, the
-recipe digest, the pack headers, the links the headers state, and the metadata the
-documents state about one another. Stages that need the body of a pack are not decided
-here: a release this function accepts is accepted *as framed*, and `Accepted.beyond`
+recipe digest, the pack headers and bounded body readers, the links the headers state,
+and the metadata the documents state about one another. All six pack readers check their
+complete encoded bodies. World additionally retains only the selected location-graph
+runtime checks; its body projection is not full runtime validation. `Accepted.beyond`
 lists what the verdict does not cover.
 
 BLAKE3 is the only hash. The loader never derives content from a digest; neither does
@@ -392,36 +400,66 @@ def readPayloads (s : Snapshot) : List Entry → Except Err (List (Role × ByteA
     let more ← readPayloads s rest
     pure ((en.role, b) :: more)
 
-/-- The first refusal among the six packs, in decode order: a header fault, a fault of the
-part of the world body the reader decodes, or a framing fault of the battle body. -/
-def headerFault (bytesOf : Role → ByteArray) : Option Err :=
-  Role.packs.findSome? fun r =>
-    match Pack.headerError r (bytesOf r) with
-    | some e => some e
-    | none =>
-      if r == .world then
-        match Body.read (bytesOf r) (Pack.headerLen r) with
-        | .fault => some (.packDecode r)
-        | .opaque => none
-        | .graph g => (Body.graphFault g).map fun _ => .invalidRuntimeContent r
-      else if r == .battle then
-        match Battle.read (bytesOf r) (Pack.headerLen r) with
-        | none => some (.packDecode r)
-        | some _ => none
-      else none
+/-- Convert the normalized body-read result to the release route's first-fault shape. -/
+private def bodyFault {α : Type} : Except Err α → Option Err
+  | .ok _ => none
+  | .error error => some error
 
-/-- A battle body framing fault is reported before later pack-link checks. -/
+/-- Local release checks delegate all body error normalization to PackBodies. -/
+def narrationPackFault (bytes : ByteArray) (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
+  bodyFault (PackBodies.readNarration bytes limits initial)
+
+/-- Local release checks delegate all body error normalization to PackBodies. -/
+def storyPackFault (bytes : ByteArray) (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
+  bodyFault (PackBodies.readStory bytes limits initial)
+
+/-- Local release checks delegate all body error normalization to PackBodies. -/
+def tellingPackFault (bytes : ByteArray) (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
+  bodyFault (PackBodies.readTelling bytes limits initial)
+
+/-- Local release checks delegate all body error normalization to PackBodies. -/
+def battlePackFault (bytes : ByteArray) (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
+  bodyFault (PackBodies.readBattle bytes limits initial)
+
+/-- Apply selected graph semantics only after the complete World body has decoded. -/
+def worldGraphFault (world : PackBodies.WorldStage) : Option Err :=
+  match Body.read world.sourceBytes (Pack.headerLen .world) with
+  | .fault => some (.packDecode .world)
+  | .opaque => none
+  | .graph graph => (Body.graphFault graph).map fun _ => .invalidRuntimeContent .world
+
+/-- Decode World in native magic-first order, then retain the selected graph checks.
+A retired World can leave that semantic graph projection opaque only after its complete
+wire body has decoded. -/
+def worldPackFault (bytes : ByteArray) (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
+  match PackBodies.readWorld bytes limits initial with
+  | .error error => some error
+  | .ok world => worldGraphFault world
+
+/-- The first body refusal in native order. World is decoded once; its selected graph
+check runs before the remaining five share its exact accumulated budget. -/
+def headerFault (bytesOf : Role → ByteArray) (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
+  match PackBodies.readWorld (bytesOf .world) limits initial with
+  | .error error => some error
+  | .ok world =>
+    match worldGraphFault world with
+    | some fault => some fault
+    | none => bodyFault (PackBodies.readRemaining bytesOf limits world)
+
+/-- A full BattlePack decode refusal is reported before later pack-link checks. The
+premises retain the successfully decoded World stage and its graph acceptance; Battle's
+reader starts from that stage's actual accumulated budget. -/
 theorem headerFault_battle_decode_precedes_links (bytesOf : Role → ByteArray)
-    (worldHeader : Pack.headerError .world (bytesOf .world) = none)
-    (worldBodyAccepted : match Body.read (bytesOf .world) (Pack.headerLen .world) with
-      | .graph graph => Body.graphFault graph = none
-      | .opaque => True
-      | .fault => False)
+    (limits : Decode.Limits) (initial : Decode.St) (world : PackBodies.WorldStage)
+    (worldDecoded : PackBodies.readWorld (bytesOf .world) limits initial = .ok world)
+    (worldAccepted : worldGraphFault world = none)
     (battleHeader : Pack.headerError .battle (bytesOf .battle) = none)
-    (battleDecode : Battle.read (bytesOf .battle) (Pack.headerLen .battle) = none) :
-    headerFault bytesOf = some (.packDecode .battle) := by
-  cases worldRead : Body.read (bytesOf .world) (Pack.headerLen .world) <;>
-    simp_all [headerFault, Role.packs]
+    (battleDecode : BattlePackReader.read (bytesOf .battle) limits world.view.budget = .error .decode) :
+    headerFault bytesOf limits initial = some (.packDecode .battle) := by
+  have battleRefusal := PackBodies.readBattle_decode_error
+    (bytesOf .battle) limits world.view.budget battleHeader battleDecode
+  simp [headerFault, bodyFault, worldDecoded, worldAccepted, PackBodies.readRemaining,
+    battleRefusal, bind, Except.bind]
 
 /-- After every pack is decoded: the battle pack's own validity, then the links between
 the world and battle packs (calibration stamps, then mirrors). -/
@@ -537,7 +575,7 @@ def afterPayloads (m : Manifest) (manifestBytes : ByteArray) (payloads : List (R
   | .ok recipe =>
   if recipe != m.recipe then .error (invalid "recipe-digest")
   else
-    match headerFault bytesOf with
+    match headerFault bytesOf Decode.releaseLimits {} with
     | some e => .error e
     | none =>
       let frames := framesOf bytesOf

@@ -89,8 +89,7 @@ theorem nonzero_generation_is_stale (fp : FightPack) (s : FS) (i : Submit) (a c 
 
 /-! ### BTL-12: what a source's loss may and may not end -/
 
-/-- A released projectile is never retired because its source was lost: the check that
-retires work after every occurrence only reaches the sustained kind. -/
+/-- A released projectile is never retired by the source-validity check for sustained work. -/
 theorem cancelInvalidWork_keeps_projectiles (fp : FightPack) (i : Nat) (w : Work) (travel : Nat)
     (hd : (fp.ability? w.action.ability).map (fun (d : AbilityDef) => d.delivery) =
       some (Delivery.projectile travel)) :
@@ -241,9 +240,9 @@ theorem expand_stays_within_reach (fp : FightPack) (s : FS) (a : Nat) (ab : Abil
           · subst h; exact key _ hp
           · exact h.2.1.2
 
-/-- An action already released is not cancelled by the loss of its source: it was past the
-point of recall. -/
-theorem released_action_survives_source_loss (fp : FightPack) (a : Nat) (s : FS) (c : Nat)
+/-- The source-change check leaves a released action intact; field removal is a distinct
+transition that cancels startup even after release. -/
+theorem released_action_survives_part_or_gear_loss (fp : FightPack) (a : Nat) (s : FS) (c : Nat)
     (k : Clock) (act : Action) (hk : (s.fx? a).bind (·.clock? c) = some k)
     (hact : k.action = some act) (hr : act.released = true) : FS.lostStep fp a s c = s := by
   unfold FS.lostStep
@@ -353,6 +352,67 @@ def sourceLossReadyState : FS := sourceLossState .idle none
 def sourceLossSubmit : Submit :=
   { actor := 0, instance_ := 0, generation := 0, ability := 0, target := -1, part := -1,
     aim := -1 }
+
+def releasedRemovalAbility : AbilityDef :=
+  { sourceLossAbility with delivery := .projectile 2, target := .enemy }
+
+def releasedRemovalPack : FightPack :=
+  { sourceLossPack with abilities := [releasedRemovalAbility] }
+
+def releasedRemovalAction : Action :=
+  { sourceLossAction with target := some 1, resolveAt := 1, released := true }
+
+def releasedRemovalClock : Clock :=
+  { part := some 0, generation := 0, phase := .startup, readyAt := 1,
+    action := some releasedRemovalAction }
+
+def releasedRemovalIdleClock : Clock :=
+  { part := some 0, generation := 0, phase := .idle, readyAt := 0, action := none }
+
+def releasedRemovalActiveClock : Clock :=
+  { part := some 0, generation := 4, phase := .active, readyAt := 2,
+    action := some sourceLossAction }
+
+def releasedRemovalFX (clock : Clock) : FX :=
+  { known := [sourceLossKnown], clocks := [clock, releasedRemovalActiveClock], band := 0, slot := 0,
+    protecting := none, lastAttacker := none, attackers := [], dealt := 0, kills := 0,
+    assists := 0, lastHit := false, vitalityStart := 1000, woundBy := [], partBy := [] }
+
+def releasedRemovalWork : Work :=
+  { actor := 0, clock := 0, action := releasedRemovalAction, until_ := 3,
+    sourceGeneration := 0 }
+
+def releasedSameTickFallState : FS :=
+  { sourceLossReadyState with
+    fs := [enterFighter referencePack (referenceActor 0 0 []),
+      enterFighter referencePack (referenceActor 1 1 [])],
+    xs := [releasedRemovalFX releasedRemovalClock,
+      releasedRemovalFX releasedRemovalIdleClock],
+    now := 1, work := [some releasedRemovalWork] }
+
+def releasedSameTickFallOutcome : FS :=
+  releasedSameTickFallState.fDie releasedRemovalPack 0
+
+/-- A same-tick fall cancels an action already released from startup. -/
+theorem fall_cancels_due_released_startup :
+    (releasedSameTickFallOutcome.fx? 0).map (·.clocks) =
+        some [Clock.mk (some 0) 2 .idle 3 none, Clock.mk (some 0) 5 .idle 2 none] := by
+  decide
+
+def releasedProjectileImpact : FS :=
+  { releasedSameTickFallOutcome with
+    work := [none],
+    evs := releasedSameTickFallOutcome.evs ++ [.resolved 0 0] }
+
+/-- The same fall leaves already launched projectile work intact; that work can resolve
+after its launcher's death. -/
+theorem fall_preserves_and_resolves_launched_projectile :
+    releasedSameTickFallOutcome.work = [some releasedRemovalWork] ∧
+      releasedSameTickFallOutcome.resolveWork releasedRemovalPack 0 =
+        .ok releasedProjectileImpact := by
+  constructor
+  · rfl
+  · rfl
 
 /-- A concrete living fighter loses its clock anchor in startup: cancellation advances the
 generation, records the interruption, and schedules readiness, but that occurrence cannot

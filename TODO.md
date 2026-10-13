@@ -1,7 +1,6 @@
 # TODO
 
 - History page, body-plan sheets (`sheet-body-*`): draw a wireframe outline of the body with the parts marked on it, where blows land, instead of only a list or strip. Owner asked for it as a later addition, not part of the current redesign build.
-- Verification: `Aincrad.Battle.released_action_survives_source_loss` (`verification/lean/`, `verification/contracts/battle.json`) still states the old rule that a released action lands after its source leaves the fight. The engine now drops those actions. This machine has no Lean toolchain, so update the statement where Lean is available.
 
 ## Known report issues
 
@@ -47,3 +46,17 @@ model or telling-pack changes is the owner's call (they change world hashes or t
   every surface. Redrawing the mocks from the current reference run would restore it.
 - A page listing every march of a boss, so "and N more marches" can be a link; a sheet listing a person's facts of note, wrong
   beliefs and sales in full, so their "and N more" can be a link.
+## Web client prototype (game/)
+
+Gaps the prototype hit against the protocol, each a contract question for the owner:
+
+- `Observation.mind` is empty for an external controller, so a person cannot read their own plan; the Mind screen shows a native twin's plan with a note. The standing plan is not in the observation either.
+- A `battle` request carries no log; the fight screen composes its log from changes between requests.
+- A by-hand fight has no deadline in the observation, and `set-policy` is refused while one waits.
+- `relationships[].dead` carries no day or cause; after death a person gets no final observation.
+- The history page spoils the world: the prototype opens its link only after death (owner to confirm).
+- Prototype data covers only the Town of Beginnings, West Field and East Hills (levels 1 to 3, one starter policy); more floors need more captures (`scripts/visual/game_capture.py`).
+- The +2 temper (50 col and 4 bone) was quoted but never tried; "hide units" per take is a guess; Steeped Draught lands all at once instead of over hours.
+- Foe health in a fight is shown only as bands, as the protocol carries it. Design idea (needs owner and a contract change): earn the numbers. Bands by default; exact or estimated foe vitality only when something reveals it (a perception skill, a bestiary book, or fighting the same creature repeatedly: "you have learned the frenzy boar has about 90 vitality"). It keeps the information game and gives knowledge a reason to exist. Option rejected for now: expose foe vitality to every controller (it changes what simulated players decide on and the world hash).
+- Game art: banner concept art for each place (a wide header image per place: the Town of Beginnings' fountain square at dusk, West Field's hedges and the mere, East Hills...), plus time-of-day and weather variants. The prototype's place headers carry a banner slot (a tinted placeholder band) so the art can drop in without a layout change.
+- Game, after the history-page redesign parity build lands: refresh the game's copy of the report styles (`python3 scripts/visual/game_assets.py`, which copies `crates/worldlab/src/report/style/*.css` into `game/report-style/`) and rebuild the You screen as the accepted player sheet (`experiments/visual/after/sheet-player-busiest`: Life lines, the five-lane chart, ties, gauges, belongings, traits) in its self view; the rest of the screens adopt the new components and layouts the same way. Until then the You screen is the interim instrument version.

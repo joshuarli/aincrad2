@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Aincrad: static mocks</title>
+<link rel="stylesheet" href="design.css">
+<style>
+html, body { height: 100%; } body { padding: 0; display: flex; flex-direction: column; background: var(--ground); }
+.bar { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); border-bottom: 1px solid var(--rule); background: var(--surface); font: 400 var(--t-small) / 1 var(--serif); }
+.bar b { font: 600 var(--t-body) / 1 var(--serif); } .bar .sp { flex: 1; }
+.bar select, .bar button { font: 400 var(--t-small) / 1 var(--serif); color: var(--ink); background: var(--surface); border: 1px solid var(--rule); border-radius: 4px; padding: var(--s1) var(--s2); }
+.bar button { cursor: pointer; } .bar a { color: var(--muted); }
+iframe { flex: 1; width: 100%; border: 0; }
+</style></head><body>
+<div class="bar"><b>Aincrad</b><span class="muted">the static mocks: nothing here is live</span><a href="index.html">play the prototype</a><span class="sp"></span>
+<button id="prev" title="previous screen (left arrow)">&larr;</button>
+<select id="pick"><optgroup label="The place and the core loop"><option value="01-here.html">01-here</option><option value="02-map.html">02-map</option><option value="03-travel.html">03-travel</option><option value="04-hunt.html">04-hunt</option><option value="05-what-happened.html">05-what-happened</option><option value="06-explore.html">06-explore</option></optgroup><optgroup label="Fights and endings"><option value="10-fight.html">10-fight</option><option value="11-fight-resolved.html">11-fight-resolved</option><option value="12-death.html">12-death</option><option value="13-run-end.html">13-run-end</option><option value="14-flee-or-yield.html">14-flee-or-yield</option></optgroup><optgroup label="You and your goods"><option value="20-you.html">20-you</option><option value="21-pack.html">21-pack</option><option value="22-shop.html">22-shop</option><option value="23-policy.html">23-policy</option><option value="24-make.html">24-make</option><option value="25-home.html">25-home</option><option value="26-smith.html">26-smith</option></optgroup><optgroup label="People and mind"><option value="30-people.html">30-people</option><option value="31-messages.html">31-messages</option><option value="32-tavern.html">32-tavern</option><option value="33-knowledge.html">33-knowledge</option><option value="34-mind.html">34-mind</option><option value="35-journal.html">35-journal</option><option value="36-propose.html">36-propose</option></optgroup><optgroup label="The frame and the realm"><option value="40-arrival.html">40-arrival</option><option value="41-while-you-were-away.html">41-while-you-were-away</option><option value="42-the-realm.html">42-the-realm</option><option value="43-waiting.html">43-waiting</option><option value="44-first-hour.html">44-first-hour</option></optgroup></select>
+<button id="next" title="next screen (right arrow)">&rarr;</button>
+<a href="screens.html">all screens</a></div>
+<iframe id="f" src="01-here.html" title="screen"></iframe>
+<script>
+const names = ["01-here.html","02-map.html","03-travel.html","04-hunt.html","05-what-happened.html","06-explore.html","10-fight.html","11-fight-resolved.html","12-death.html","13-run-end.html","14-flee-or-yield.html","20-you.html","21-pack.html","22-shop.html","23-policy.html","24-make.html","25-home.html","26-smith.html","30-people.html","31-messages.html","32-tavern.html","33-knowledge.html","34-mind.html","35-journal.html","36-propose.html","40-arrival.html","41-while-you-were-away.html","42-the-realm.html","43-waiting.html","44-first-hour.html"], f = document.getElementById('f'), pick = document.getElementById('pick');
+function show(n) { if (names.includes(n)) { pick.value = n; history.replaceState(null, '', '#' + n.replace('.html', '')); } }
+function go(n) { f.src = n; show(n); }
+pick.onchange = () => go(pick.value);
+document.getElementById('prev').onclick = () => go(names[(names.indexOf(pick.value) + names.length - 1) % names.length]);
+document.getElementById('next').onclick = () => go(names[(names.indexOf(pick.value) + 1) % names.length]);
+addEventListener('message', e => { if (e.data && e.data.screen) show(e.data.screen); });
+addEventListener('keydown', e => { if (e.key === 'ArrowLeft') document.getElementById('prev').click(); if (e.key === 'ArrowRight') document.getElementById('next').click(); });
+const first = location.hash.slice(1); if (first && names.includes(first + '.html')) go(first + '.html'); else show(f.getAttribute('src'));
+</script></body></html>

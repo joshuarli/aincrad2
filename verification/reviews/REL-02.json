@@ -1,0 +1,38 @@
+{
+  "schema": "a2-verification-review/1",
+  "contract": "REL-02",
+  "reviewer": "formal-release-current",
+  "decision": "rejected",
+  "subject": {
+    "claim_blake3": "1312316b8c65ec4c49ccf17056d79aacf6bb8871f06ee613a86866bc6a951d47",
+    "formal": [
+      {
+        "registry_fingerprint": "06e8cfa9c19ef72bc045f8c23a67f08dcc404bb2ec5ffe8e07c8d4315cc666a7",
+        "theorem": "Aincrad.Content.Battle.planFault_none"
+      },
+      {
+        "registry_fingerprint": "d7bf53e614a0744e9c9868e8474d3f8235dde2d9874a6e6f788143a3440875cb",
+        "theorem": "Aincrad.Content.Battle.bridgeBossFault_none"
+      },
+      {
+        "registry_fingerprint": "1f03ebc817dace7ca6524d6302a0efe86bd7a6815a88fb13eedf00990a12eded",
+        "theorem": "Aincrad.Content.crossFault_none_requires_battle_bridge"
+      },
+      {
+        "registry_fingerprint": "1cdc11fcd232007194cea5f716eee3afca072573108d87f7d53bcd2eabd10912",
+        "theorem": "Aincrad.Content.Battle.plan_witness"
+      },
+      {
+        "registry_fingerprint": "3943475f81d127e6f4cd88d69688465eda83188f0eb44be6837dc99222e623ba",
+        "theorem": "Aincrad.Content.Battle.showcase_plan_instance_valid"
+      },
+      {
+        "registry_fingerprint": "e8d596b8d5f7a75fc0385a876080cee3b2e948e0bf9dca95cbd19baf2fcd6a43",
+        "theorem": "Aincrad.Content.Battle.illfang_bridge_instance_valid"
+      }
+    ],
+    "profile_blake3": "0279cbebc528416a2503602c26b67434e86f921229dafdb18267c42f187a1ae6",
+    "profile_id": "reference-v1",
+    "statement_blake3": "6386aebf273a9f8800c1d8e6440735187e6cdb78e295f8c7a480a26a9eb347b4"
+  }
+}

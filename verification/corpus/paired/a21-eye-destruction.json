@@ -1,0 +1,9 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A21",
+  "trace_source": "verification/corpus/matrix/battle-pairs/a21-eye-destruction.jsonl",
+  "case": "a21-distinct-eye-loss",
+  "control": "a21-repeated-eye-loss-control",
+  "contrast_field": "/steps/2/input/destroy/part",
+  "scope": "Two distinct eye removals versus repeating removal of the first eye; other sensory channels are not covered."
+}

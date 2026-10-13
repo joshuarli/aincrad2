@@ -30,6 +30,11 @@ retained once by digest under the evidence directory so `mutations check` can re
 inspect it without rebuilding per mutation. A record whose source, executable, expectation,
 corpus, profile or detector kind no longer matches current inputs does not count.
 
+`mutation-check --cases` may name only the comparison input registered by the expectation
+(`cases-file`), its fixed default corpus, or a conform corpus. Native and release-corpus
+checks use their own registered inputs and reject this override. An unregistered path fails
+before mutation evidence or engine-tree writes.
+
 Results use `pass`, `fail`, `not-run`, `inconclusive`, `unsupported` and
 `not-applicable`. A timeout or unfinished shard is inconclusive; absent evidence is
 not-run; a crash, wrong binding or protocol failure fails. A baseline failure remains
@@ -78,7 +83,15 @@ in-root presentation alias and reject altered paths/targets, outside resolution,
 nested target links and special files. Its physical link kind is retained and bound
 by the snapshot digest/census. Missing kind tags and older dossiers fail closed.
 Unknown report schemas/fields, duplicate identities and changed case membership fail.
-Report commands must produce fresh typed reports with the nominated nonzero case
+Conformance reports use the closed `a2-verification-conform/2` SuiteReport schema.
+Each case carries required `status: not-observed | observed` initialization evidence;
+an observed value retains the exact comparable initialization record before judgment.
+Readers validate it against the agreed prefix, and a conform consumer additionally binds
+its domain, profile, parameters and requested step count to the registered corpus. Each
+retained transition input and its recorded draw-value prefix must also match that case.
+Schema-less earlier conform reports are rejected. Mutation conformance additionally
+requires an observed initialization record for every expected case; setup/startup failures
+without one remain diagnostic and are not semantic detections. Report commands must produce fresh typed reports with the nominated nonzero case
 count. Transition/trace reports retain valid wire prefixes, exclude diagnostic
 resynchronization and complete every requested step; recipe reports must generate
 and run every declared shard. A fresh kernel exit can establish only model/instance
@@ -88,16 +101,31 @@ or recovery drills. Build parity supports the nominated-build coupling claim onl
 Register-check reports are checker runs, not implementation-conformance or mutation
 certificates. The mutation report handler remains unqualified and fails closed.
 
-The strict mutation-certificate reader boundary accepts `a2-mutation-certificates/1`
-envelopes of `a2-verification-mutation-detection/3` records only when supplied with
-independent expected subjects. It compares exact named mutation IDs, detector,
-class, subject roles, patch/expect bytes and expected negative cases. Missing
-detections never pass; build failures are not detections. Oracle-compared, native
-choice-privacy, release-corpus and harness-self-test subjects remain distinct. In particular a
-clean baseline detector is not the launcher, and self-tests invent neither a
-detector-binary identity nor an oracle. Reader controls do not qualify fresh
-mutation execution; runtime admission remains disabled until baseline/source
-retention and independent subject resolution are wired together.
+Unsupported initialization remains Unsupported; a matched initialization refusal may
+pass only for a zero-step case. Refused transitions remain valid agreements when state
+is preserved. A matched integrity failure is a diagnostic Fail that retains the observed
+initialization or transition record and names its failure class, never a semantic
+mutation detection. Every retained transition is wire-validated and chained to the
+previous state; passing prefixes cannot contain unsupported or integrity-failed
+transitions.
+
+Mutation certificates use `a2-mutation-certificates/2` envelopes containing
+`a2-verification-mutation-detection/3` detections and a closed, typed artifact
+inventory. Artifact references carry root-relative UTF-8 paths, byte lengths,
+BLAKE3 digests and file modes. Report-producing runs retain raw reports and process
+output; release-corpus runs retain process output without a synthetic report;
+harness self-tests retain test output without an engine binary. A reader must reject
+unknown fields, duplicate JSON keys, missing references and mismatched artifact
+roles, then revalidate the referenced bytes beneath the nominated source and evidence
+roots before considering a detection. It also needs independent expected subjects
+and compares exact named mutation IDs, detector, class, subject roles, patch/expect
+bytes and expected negative cases. Missing detections never pass; build failures are
+not detections. Oracle-compared, native choice-privacy, release-corpus and
+harness-self-test subjects remain distinct. In particular a clean baseline detector
+is not the launcher, and self-tests invent neither a detector-binary identity nor an
+oracle. Certificate import alone does not qualify fresh mutation execution; runtime
+admission remains disabled until retained artifacts and independent subject
+resolution are verified together.
 
 Actual server drills consume exactly one typed header and thirteen named object
 records. The sealed unsigned report binds actual server/driver bytes, the release

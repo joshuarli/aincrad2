@@ -1,0 +1,9 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/2",
+  "row": "A28",
+  "trace_source": "verification/corpus/matrix/battle-pairs/a28-stale-generation.jsonl",
+  "case": "a28-stale-generation",
+  "control": "a28-current-generation-control",
+  "contrast_field": "/steps/1/input/submit/generation",
+  "scope": "Stale generation 1 versus current generation 0 on the same submit sequence; regrowth and reward are outside this pair."
+}
