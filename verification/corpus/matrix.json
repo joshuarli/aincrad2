@@ -208,9 +208,10 @@
         "BTL-08"
       ],
       "cases": [
-        "f-ward-intercepts-restricted-blow"
+        "f-ward-intercepts-restricted-blow",
+        "f-ward-short-duration-control"
       ],
-      "control": "",
+      "control": "f-ward-short-duration-control",
       "status": "not-run"
     },
     {

@@ -1,0 +1,28 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/1",
+  "row": "A18",
+  "operation": "battle-fight ward timing against a restricted blow",
+  "source_boundary": "battle-fight action resolution and ward interception",
+  "trace_source": "verification/corpus/battle/fight.trace.jsonl",
+  "trace_case": "f-ward-intercepts-restricted-blow",
+  "contrast_field": "/params/fight/abilities/4/effects/0/protect/ticks",
+  "scope": "Both cases use the source trace parameters and all nine steps unchanged, including the same restricted ability 3 action, ward ability 4 action, and wait ability 0 instance 3 actions. Only the ward duration differs.",
+  "case": {
+    "id": "f-ward-intercepts-restricted-blow",
+    "role": "unsafe-case",
+    "input": {
+      "source_case": "f-ward-intercepts-restricted-blow",
+      "protect_ticks": 12
+    },
+    "expected": "the active ward intercepts the blow aimed at actor 1; it lands on protector actor 2, part 0"
+  },
+  "control": {
+    "id": "f-ward-short-duration-control",
+    "role": "valid-control",
+    "input": {
+      "source_case": "f-ward-intercepts-restricted-blow",
+      "protect_ticks": 3
+    },
+    "expected": "the ward expires before the blow resolves; it lands on actor 1, part 1"
+  }
+}
