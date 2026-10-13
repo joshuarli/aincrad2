@@ -40,6 +40,8 @@ const USAGE: &str = "usage: a2-verification <command> [options]
   digest --file PATH                       compute file or directory identity for nomination
   build-parity --file RECIPE --root NEWDIR --report REPORT
                                            compare actual worldlab and adapter-linked build on fixed seeds
+  drill-report --file SUBJECT --cases RECORDS --report REPORT
+                                           seal imported typed server records as developmental, not-run evidence
   call [--file PATH]                       answer JSON Lines requests with the production helpers
   compare --oracle PATH --cases PATH [--report PATH]
                                            compare production and oracle; exit 1 on any mismatch
@@ -156,6 +158,14 @@ fn main() -> ExitCode {
         .clone()
         .unwrap_or_else(|| root.join("verification/lean/.lake/build/bin/oracle"));
     match args.command.as_str() {
+        "drill-report" => {
+            let run = || -> Result<(), String> {
+                let subject: dossier::DrillSealRequest = dossier::load(args.file.as_deref().ok_or("drill-report needs --file SUBJECT")?)?;
+                let report = dossier::seal_drills(&subject, args.cases.as_deref().ok_or("drill-report needs --cases RECORDS")?, false)?;
+                dossier::write(args.report.as_deref().ok_or("drill-report needs --report REPORT")?, &report)
+            };
+            match run() { Ok(()) => { println!("server drill import: not-run (developmental records retained)"); ExitCode::SUCCESS }, Err(e) => fail(e) }
+        }
         "build-parity" => {
             let run = || -> Result<u8, String> {
                 let mut recipe: dossier::ParityRequest = dossier::load(args.file.as_deref().ok_or("build-parity needs --file RECIPE")?)?;
