@@ -19,10 +19,12 @@ establishes a closed property of one formal input. A checker accepting extracted
 does not prove that extraction was faithful. Bounded comparisons and drills establish
 only what actually ran, at the stated bounds and fault points.
 
-Mutation detector records use the strict `a2-verification-mutation-detection/2` schema.
+Mutation detector records use the strict `a2-verification-mutation-detection/3` schema.
 Their tagged subject records the exact clean detector executable and engine identity,
 engine and adapter source inputs, current launcher, profile and corpus; oracle comparisons
-also bind the oracle bytes. Native choice-privacy and harness self-tests use their own
+also bind the oracle bytes. Release-corpus subjects additionally bind the inspected
+whole materialized release, separately from recipe corpus bytes. Old `/2` records
+are refused rather than silently borrowing the current release. Native choice-privacy and harness self-tests use their own
 subject variants instead of unrelated fields. A semantic detector's clean executable is
 retained once by digest under the evidence directory so `mutations check` can rehash and
 inspect it without rebuilding per mutation. A record whose source, executable, expectation,
@@ -87,11 +89,11 @@ Register-check reports are checker runs, not implementation-conformance or mutat
 certificates. The mutation report handler remains unqualified and fails closed.
 
 The strict mutation-certificate reader boundary accepts `a2-mutation-certificates/1`
-envelopes of `a2-verification-mutation-detection/2` records only when supplied with
+envelopes of `a2-verification-mutation-detection/3` records only when supplied with
 independent expected subjects. It compares exact named mutation IDs, detector,
 class, subject roles, patch/expect bytes and expected negative cases. Missing
 detections never pass; build failures are not detections. Oracle-compared, native
-choice-privacy and harness-self-test subjects remain distinct. In particular a
+choice-privacy, release-corpus and harness-self-test subjects remain distinct. In particular a
 clean baseline detector is not the launcher, and self-tests invent neither a
 detector-binary identity nor an oracle. Reader controls do not qualify fresh
 mutation execution; runtime admission remains disabled until baseline/source

@@ -88,7 +88,7 @@ evidence classes it can establish; changing only a class label cannot broaden it
 
 The guarded mutation seam uses additional pinned `mutation-root` (source-snapshot)
 and `mutation-plan` (ordinary) inputs/bindings. A plan has schema
-`a2-verification-mutation-plan/1` and `commands`, mapping each mutation command ID
+`a2-verification-mutation-plan/2` and `commands`, mapping each mutation command ID
 to explicit nullable `oracle`/`cases` input names and `records`. Each record ID maps
 to explicit nullable `baseline`/`workload` input names. Omission is an error, not
 null. Semantic records require separately retained clean baselines; a harness
@@ -96,12 +96,20 @@ self-test requires null rather than an invented baseline. Workloads belong to
 individual mutations, so mixed selections do not invent a release dependency for
 other detector kinds. Source/evidence paths must use the owned writable stage,
 never retained inputs. Duplicate/joined controlled flags are refused.
+The `/1` plan is refused. A release-corpus record's workload names an ordinary
+retained evidence-root directory containing `release/shipped`. The independently
+inspected full shipped subtree must match the dossier's nominated release digest;
+its retained path is passed explicitly to the typed subject resolver. Only that
+subtree is copied to the owned stage's `.work/evidence/release/shipped`, the runner's
+actual selection path. `--release` is refused because mutation-check does not consume
+that flag. Missing workloads cannot trigger an implicit build. Other mutation kinds
+must select null, and one command cannot select multiple workload directories.
 
 `mutation-check --report FILE` exports only records read after successful fresh
 check calls and matched against their returned execution results; failed builds
 cannot export a passing certificate. Runtime mutation dossier admission remains
-disabled while the explicit release-workload and lossless artifact-export seams
-are completed. These reader/stage controls do not qualify actual mutation execution.
+disabled while the lossless fresh mutant artifact-export seam is completed.
+These reader/stage controls do not qualify actual mutation execution.
 Seeded recipes supply conformance only; exhaustive evidence requires the actual
 exhaustive generator, complete generation and execution of every declared shard.
 Each observation has a relative `path` and `pointer` (JSON pointer,

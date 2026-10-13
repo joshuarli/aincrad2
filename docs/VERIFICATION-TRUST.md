@@ -54,6 +54,12 @@ Archival checks the copy against the nomination; release copies use the loader's
 held buffers. Ancestor path substitution by an untrusted concurrent writer is outside
 the trusted-parent boundary. Each dossier/reproduction destination must be new;
 partial failed work remains diagnostic evidence and cannot pass a policy.
+Mutation release workloads are explicitly retained ordinary evidence-root inputs.
+The full inspected `release/shipped` subtree must equal the nominated release,
+not just its recipes. Its staged copy is rechecked before any owned build-tree
+cleanup. A different or missing workload preserves the stage and fails; no stale
+certificate or automatic release build fills that gap. The guarded mutation runtime
+is still unqualified until fresh mutant artifacts are independently exported and checked.
 
 The nominated contract/profile/closure and reviewed per-case contract map inputs
 are external policy authority for a

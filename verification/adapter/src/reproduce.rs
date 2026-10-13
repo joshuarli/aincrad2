@@ -52,6 +52,7 @@ struct MutationStage {
     path: std::path::PathBuf,
     parent: std::path::PathBuf,
     source: crate::mutation::SourceSubject,
+    workload_blake3: Option<String>,
 }
 
 impl MutationStage {
@@ -64,7 +65,20 @@ impl MutationStage {
         dossier::retain_input(input, &from, &path)?;
         let source = crate::mutation::source_subject(&from)?;
         if crate::mutation::source_subject(&path)? != source { return Err("mutation source identity differs immediately after staging".into()); }
-        Ok(Self { path, parent: output.canonicalize().map_err(|e| e.to_string())?, source })
+        Ok(Self { path, parent: output.canonicalize().map_err(|e| e.to_string())?, source, workload_blake3: None })
+    }
+
+    fn retain_workload(&mut self, shipped: &Path, expected: &str) -> Result<(), String> {
+        if dossier::digest(shipped)? != expected { return Err("retained release changed before workload staging".into()); }
+        let evidence = self.path.join(".work/evidence");
+        if evidence.exists() { return Err("mutation stage already contains an evidence root".into()); }
+        std::fs::create_dir_all(evidence.join("release")).map_err(|e| e.to_string())?;
+        let selected = evidence.join("release/shipped");
+        dossier::copy_input(shipped, &selected)?;
+        crate::mutation::validate_workload(&self.path, crate::mutation::DetectionWorkload::ReleaseCorpus { shipped_release: &selected })?;
+        if dossier::digest(&selected)? != expected { return Err("release identity differs immediately after workload staging".into()); }
+        self.workload_blake3 = Some(expected.into());
+        Ok(())
     }
 
     fn restored(&self) -> Result<(), String> {
@@ -75,6 +89,10 @@ impl MutationStage {
         let observed = crate::mutation::source_subject(&self.path)?;
         if observed.engine_inputs_blake3 != self.source.engine_inputs_blake3 { return Err(format!("staged engine inputs differ: expected {}, observed {}", self.source.engine_inputs_blake3, observed.engine_inputs_blake3)); }
         if observed.adapter_source_blake3 != self.source.adapter_source_blake3 { return Err(format!("staged adapter source differs: expected {}, observed {}", self.source.adapter_source_blake3, observed.adapter_source_blake3)); }
+        if let Some(expected) = &self.workload_blake3 {
+            let observed = dossier::digest(&self.path.join(".work/evidence/release/shipped"))?;
+            if &observed != expected { return Err(format!("staged release workload differs: expected {expected}, observed {observed}")); }
+        }
         Ok(())
     }
 
@@ -83,6 +101,9 @@ impl MutationStage {
         let report: serde_json::Value = dossier::load(report)?;
         let (_, complete) = mutation_certificate_status(&report, command, expected)?;
         if !complete { return Err("mutation artifact export has incomplete certificate membership".into()); }
+        if report["records"].as_array().is_some_and(|records| records.iter().any(|record| record["class"] == "semantic")) {
+            return Err("fresh mutant artifact export is unqualified; staged semantic build tree preserved".into());
+        }
         let destination = self.parent.join("mutation-evidence");
         std::fs::create_dir(&destination).map_err(|e| format!("new mutation evidence export: {e}"))?;
         let records = destination.join("mutations"); std::fs::create_dir(&records).map_err(|e| e.to_string())?;
@@ -100,7 +121,7 @@ impl MutationStage {
             if serde_json::to_value(actual).map_err(|e| e.to_string())? != *value { return Err(format!("exported certificate differs from fresh record: {}", record.id)); }
             dossier::copy_input(&path, &records.join(format!("{}.json", record.id)))?;
             let digest = match &record.subject {
-                evidence::DetectionSubject::OracleCompared { adapter_blake3, .. } | evidence::DetectionSubject::NativeChoicePrivacy { adapter_blake3, .. } => Some(adapter_blake3),
+                evidence::DetectionSubject::OracleCompared { adapter_blake3, .. } | evidence::DetectionSubject::NativeChoicePrivacy { adapter_blake3, .. } | evidence::DetectionSubject::ReleaseCorpus { adapter_blake3, .. } => Some(adapter_blake3),
                 evidence::DetectionSubject::HarnessSelfTest { .. } => None,
             };
             if let Some(digest) = digest {
@@ -325,7 +346,9 @@ pub fn run_commands(request: &Request, directory: &Path) -> Result<Vec<policy::R
         let stderr = std::fs::File::create(&stderr_path).map_err(|e| e.to_string())?;
         let mutation = if recipe.report_kind == ReportKind::MutationDetection {
             let expected = dossier::mutation_expected_records(request, &directory, recipe)?;
-            Some((MutationStage::prepare(request, &directory, &output)?, expected))
+            let mut stage = MutationStage::prepare(request, &directory, &output)?;
+            if let Some(shipped) = dossier::mutation_workload_path(request, &directory, recipe)? { stage.retain_workload(&shipped, &request.release.blake3)?; }
+            Some((stage, expected))
         } else { None };
         let mut command = Command::new(directory.join("inputs").join(&recipe.program));
         #[cfg(unix)]
@@ -490,6 +513,18 @@ mod tests {
         dossier::Command { id: "report".into(), program: "adapter".into(), args: vec![], env: Default::default(), timeout_ms: 100, report: "report.json".into(), observations: vec![], expected_cases: count, report_kind: ReportKind::Requirements, case_contracts: Default::default(), expected_ids: ids.iter().map(|s| s.to_string()).collect() }
     }
     #[test]
+    fn dossier_mutation_stage_selects_only_retained_release_and_preserves_drift() {
+        let (scratch, request, shipped) = dossier::tests::mutation_workload_fixture();
+        let output = scratch.0.join("run"); std::fs::create_dir(&output).unwrap();
+        let mut stage = MutationStage::prepare(&request, &scratch.0, &output).unwrap();
+        stage.retain_workload(&shipped, &request.release.blake3).unwrap(); stage.restored().unwrap();
+        let selected = stage.path.join(".work/evidence/release/shipped");
+        assert_eq!(dossier::digest(&selected).unwrap(), request.release.blake3);
+        std::fs::write(selected.join("unexpected"), "changed workload").unwrap();
+        assert!(stage.restored().unwrap_err().contains("staged release workload differs"));
+        assert!(stage.path.is_dir()); assert_eq!(dossier::digest(&shipped).unwrap(), request.release.blake3);
+    }
+    #[test]
     fn dossier_mutation_stage_exports_then_removes_only_restored_owned_source() {
         let (scratch, request) = dossier::tests::mutation_fixture(); let command = request.commands.last().unwrap();
         let output = scratch.0.join("run"); std::fs::create_dir(&output).unwrap();
@@ -517,6 +552,22 @@ mod tests {
             assert!(stage.path.is_dir()); if name == "source-drift" { assert!(error.contains("staged engine inputs differ")); }
         }
         assert_eq!(dossier::input_digest(&request.inputs["mutation-root"], &scratch.0.join("inputs/mutation-root")).unwrap(), request.inputs["mutation-root"].blake3);
+    }
+    #[test]
+    fn dossier_mutation_release_certificate_binds_materialized_bytes_and_rejects_v2() {
+        let id = "extra-release-file-accepted";
+        let record = serde_json::json!({"schema":evidence::MUTATION_DETECTION_SCHEMA,"id":id,"class":"semantic","detector":"disagreement","detected":true,"subject":{"kind":"release-corpus","engine_blake3":"1".repeat(64),"engine_inputs_blake3":"2".repeat(64),"adapter_source_blake3":"3".repeat(64),"adapter_blake3":"4".repeat(64),"launcher_blake3":"a".repeat(64),"oracle_blake3":"5".repeat(64),"profile_id":"reference-v1","profile_blake3":"6".repeat(64),"corpus_blake3":"7".repeat(64),"release_blake3":"b".repeat(64)},"patch_blake3":"8".repeat(64),"expect_blake3":"9".repeat(64),"expected_failing_cases":["release-build-identity"],"failing_cases":["release-build-identity"]});
+        let mut command = report_command(1, &[id]); command.report_kind = ReportKind::MutationDetection;
+        command.case_contracts.insert(id.into(), vec!["REL-09".into()]);
+        let expected = std::collections::BTreeMap::from([(id.into(), record.clone())]);
+        let report = serde_json::json!({"schema":"a2-mutation-certificates/1","records":[record]});
+        assert_eq!(mutation_certificate_status(&report, &command, &expected).unwrap(), (Status::Pass, true));
+        let mut altered = report.clone(); altered["records"][0]["subject"]["release_blake3"] = serde_json::json!("c".repeat(64));
+        assert!(mutation_certificate_status(&altered, &command, &expected).unwrap_err().contains("release_blake3"));
+        let mut omitted = report.clone(); omitted["records"][0]["subject"].as_object_mut().unwrap().remove("release_blake3");
+        assert!(mutation_certificate_status(&omitted, &command, &expected).is_err());
+        let mut old = report; old["records"][0]["schema"] = serde_json::json!("a2-verification-mutation-detection/2");
+        assert!(mutation_certificate_status(&old, &command, &expected).is_err());
     }
     #[test]
     fn dossier_mutation_certificate_requires_exact_fresh_subject_and_detection() {

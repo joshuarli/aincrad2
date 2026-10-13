@@ -339,27 +339,48 @@ fn mutation_arguments(command: &Command, entry: &MutationCommandPlan) -> Result<
     }
     let workloads: BTreeSet<_> = entry.records.values().filter_map(|selection| selection.workload.as_ref()).collect();
     if workloads.len() > 1 { return Err("one mutation command cannot select multiple release workload paths".into()); }
-    let workload = workloads.first().map(|name| format!("{{input:{name}}}"));
-    if command_flag(command, "--release")? != workload.as_deref() { return Err("mutation release argument differs from explicit retained workload".into()); }
+    if command_flag(command, "--release")?.is_some() { return Err("mutation release selection must be staged; --release is not consumed by mutation-check".into()); }
     let mutation = command_flag(command, "--mutation")?.ok_or("mutation selection must be explicit")?;
     if mutation != "all" && command.expected_ids.as_slice() != [mutation] { return Err("mutation command selection differs from exact nominated identities".into()); }
     Ok(())
 }
 
-/// Expected detections are resolved from separately pinned source, baseline and
-/// launcher inputs. A certificate never chooses its own executable or workload.
-pub(crate) fn mutation_expected_records(request: &Request, directory: &Path, command: &Command) -> Result<BTreeMap<String, serde_json::Value>, String> {
+fn mutation_plan_entry(request: &Request, directory: &Path, command: &Command) -> Result<MutationCommandPlan, String> {
     mutation_input(request, "mutation-root", RetentionKind::SourceSnapshot)?;
     mutation_input(request, "mutation-plan", RetentionKind::Ordinary)?;
     let inputs = directory.join("inputs");
-    let plan: MutationPlan = load(&inputs.join("mutation-plan"))?;
+    let mut plan: MutationPlan = load(&inputs.join("mutation-plan"))?;
     let requested: BTreeSet<_> = request.commands.iter().filter(|c| c.report_kind == ReportKind::MutationDetection).map(|c| c.id.clone()).collect();
-    if plan.schema != "a2-verification-mutation-plan/1" || plan.commands.keys().cloned().collect::<BTreeSet<_>>() != requested { return Err("unknown/incomplete mutation plan".into()); }
-    let entry = plan.commands.get(&command.id).ok_or("mutation command absent from retained plan")?;
-    mutation_arguments(command, entry)?;
+    if plan.schema != "a2-verification-mutation-plan/2" || plan.commands.keys().cloned().collect::<BTreeSet<_>>() != requested { return Err("unknown/incomplete mutation plan".into()); }
+    let entry = plan.commands.remove(&command.id).ok_or("mutation command absent from retained plan")?;
+    mutation_arguments(command, &entry)?;
     if entry.records.keys().collect::<BTreeSet<_>>() != command.expected_ids.iter().collect::<BTreeSet<_>>() { return Err("mutation selection map differs from exact nominated identities".into()); }
     let known: crate::registers::Required = a2_release::decode_json(include_bytes!("../../corpus/required.json"), "known mutation identities").map_err(|e| e.to_string())?;
     if entry.records.keys().any(|id| !known.mutations.contains(id)) { return Err("unknown mutation identity in retained plan".into()); }
+    Ok(entry)
+}
+
+/// The retained workload preserves its release-directory context. Its shipped
+/// subtree must be the nominated release, not merely a recipe-identical release.
+pub(crate) fn mutation_workload_path(request: &Request, directory: &Path, command: &Command) -> Result<Option<PathBuf>, String> {
+    let entry = mutation_plan_entry(request, directory, command)?;
+    let Some(name) = entry.records.values().find_map(|selection| selection.workload.as_ref()) else { return Ok(None); };
+    let input = mutation_input(request, name, RetentionKind::Ordinary)?;
+    let retained = directory.join("inputs").join(name);
+    if input_digest(input, &retained)? != input.blake3 { return Err(format!("retained mutation workload differs from its pin: {name}")); }
+    let shipped = retained.join("release/shipped");
+    let observed = digest(&shipped)?;
+    if observed != request.release.blake3 { return Err(format!("mutation workload release differs: expected {}, observed {observed}", request.release.blake3)); }
+    crate::mutation::validate_workload(&directory.join("inputs/mutation-root"), crate::mutation::DetectionWorkload::ReleaseCorpus { shipped_release: &shipped })?;
+    Ok(Some(shipped))
+}
+
+/// Expected detections are resolved from separately pinned source, baseline and
+/// launcher inputs. A certificate never chooses its own executable or workload.
+pub(crate) fn mutation_expected_records(request: &Request, directory: &Path, command: &Command) -> Result<BTreeMap<String, serde_json::Value>, String> {
+    let entry = mutation_plan_entry(request, directory, command)?;
+    let inputs = directory.join("inputs");
+    let workload_path = mutation_workload_path(request, directory, command)?;
     let root = inputs.join("mutation-root");
     let oracle = match &entry.oracle {
         Some(name) if name == "oracle" => { mutation_input(request, name, RetentionKind::Ordinary)?; inputs.join(name) },
@@ -373,13 +394,16 @@ pub(crate) fn mutation_expected_records(request: &Request, directory: &Path, com
     let launcher = inputs.join(&command.program);
     let mut records = BTreeMap::new();
     for (id, selection) in &entry.records {
-        if selection.workload.is_some() { return Err("release workload subject resolver not yet integrated".into()); }
         let baseline = match &selection.baseline {
             Some(name) => { mutation_input(request, name, RetentionKind::Ordinary)?; Some(inputs.join(name)) },
             None => None,
         };
-        let expected = crate::mutation::expected_detection(&root, id, &oracle, &cases, baseline.as_deref(), &launcher)?;
-        if matches!(&expected.subject, crate::evidence::DetectionSubject::OracleCompared { .. }) && entry.oracle.is_none() { return Err("oracle-compared mutation lacks a separately retained oracle".into()); }
+        let workload = match &selection.workload {
+            Some(_) => crate::mutation::DetectionWorkload::ReleaseCorpus { shipped_release: workload_path.as_deref().ok_or("selected mutation workload missing")? },
+            None => crate::mutation::DetectionWorkload::None,
+        };
+        let expected = crate::mutation::expected_detection(&root, id, &oracle, &cases, baseline.as_deref(), &launcher, workload)?;
+        if matches!(&expected.subject, crate::evidence::DetectionSubject::OracleCompared { .. } | crate::evidence::DetectionSubject::ReleaseCorpus { .. }) && entry.oracle.is_none() { return Err("oracle-compared mutation lacks a separately retained oracle".into()); }
         records.insert(id.clone(), serde_json::json!({"schema": crate::evidence::MUTATION_DETECTION_SCHEMA, "id": expected.id, "class": expected.class, "detector": expected.detector, "detected": true, "subject": expected.subject, "patch_blake3": expected.patch_blake3, "expect_blake3": expected.expect_blake3, "expected_failing_cases": expected.expected_failing_cases, "failing_cases": expected.expected_failing_cases}));
     }
     Ok(records)
@@ -989,13 +1013,43 @@ pub(crate) mod tests {
         command.env.insert("A2_EVIDENCE".into(), "{output}/mutation-root/.work/evidence".into());
         command.report = "certificate.json".into(); command.expected_cases = 1; command.expected_ids = vec!["harness-mutation".into()];
         command.case_contracts = BTreeMap::from([("harness-mutation".into(), vec!["CMP-06".into()])]); request.commands.push(command);
-        let plan = MutationPlan { schema: "a2-verification-mutation-plan/1".into(), commands: BTreeMap::from([("mutation-run".into(), MutationCommandPlan { oracle: None, cases: None, records: BTreeMap::from([("harness-mutation".into(), MutationSelection { baseline: None, workload: None })]) })]) };
+        let plan = MutationPlan { schema: "a2-verification-mutation-plan/2".into(), commands: BTreeMap::from([("mutation-run".into(), MutationCommandPlan { oracle: None, cases: None, records: BTreeMap::from([("harness-mutation".into(), MutationSelection { baseline: None, workload: None })]) })]) };
         write(&inputs.join("mutation-plan"), &plan).unwrap(); std::fs::write(inputs.join("adapter"), "fixture launcher bytes").unwrap();
         for (name, kind) in [("mutation-root", RetentionKind::SourceSnapshot), ("mutation-plan", RetentionKind::Ordinary), ("adapter", RetentionKind::Ordinary)] {
             let path = inputs.join(name); let mut input = Input { path: path.clone(), blake3: String::new(), retention: kind };
             input.blake3 = input_digest(&input, &path).unwrap(); request.bindings.insert(name.into(), input.blake3.clone()); request.inputs.insert(name.into(), input);
         }
         (scratch, request)
+    }
+    #[test]
+    fn dossier_mutation_workload_uses_retained_context_and_exact_release_pin() {
+        let (scratch, mut request, shipped) = mutation_workload_fixture();
+        let command = request.commands.last().unwrap();
+        assert_eq!(mutation_workload_path(&request, &scratch.0, command).unwrap(), Some(shipped.clone()));
+        assert!(mutation_expected_records(&request, &scratch.0, command).unwrap_err().contains("valid only for release-corpus"));
+        std::fs::write(shipped.join("extra-file"), "not the nominated release").unwrap();
+        let wrapper = scratch.0.join("inputs/release-workload");
+        request.inputs.get_mut("release-workload").unwrap().blake3 = digest(&wrapper).unwrap();
+        request.bindings.insert("release-workload".into(), request.inputs["release-workload"].blake3.clone());
+        let error = mutation_workload_path(&request, &scratch.0, request.commands.last().unwrap()).unwrap_err();
+        assert!(error.contains("mutation workload release differs: expected"));
+    }
+
+    pub(crate) fn mutation_workload_fixture() -> (Scratch, Request, PathBuf) {
+        let (scratch, mut request) = mutation_fixture();
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../content").canonicalize().unwrap();
+        let release = a2_cardinal::release::compile_release(a2_cardinal::release::BuildOptions { world: source.clone(), battle: source.clone(), narration: source, overlays: vec![], players: Some(6), floors: Some(1), calibration: None }, &a2_release::EngineDescriptor::current()).unwrap();
+        let wrapper = scratch.0.join("inputs/release-workload"); let shipped = wrapper.join("release/shipped");
+        std::fs::create_dir_all(shipped.parent().unwrap()).unwrap(); release.write_to(&shipped).unwrap();
+        request.release.blake3 = digest(&shipped).unwrap();
+        let input = Input { path: wrapper.clone(), blake3: digest(&wrapper).unwrap(), retention: RetentionKind::Ordinary };
+        request.bindings.insert("release-workload".into(), input.blake3.clone()); request.inputs.insert("release-workload".into(), input);
+        let plan_path = scratch.0.join("inputs/mutation-plan");
+        let mut plan: MutationPlan = load(&plan_path).unwrap(); plan.commands.get_mut("mutation-run").unwrap().records.get_mut("harness-mutation").unwrap().workload = Some("release-workload".into());
+        std::fs::remove_file(&plan_path).unwrap(); write(&plan_path, &plan).unwrap();
+        request.inputs.get_mut("mutation-plan").unwrap().blake3 = digest(&plan_path).unwrap();
+        request.bindings.insert("mutation-plan".into(), request.inputs["mutation-plan"].blake3.clone());
+        (scratch, request, shipped)
     }
     #[test]
     fn dossier_mutation_plan_recomputes_physical_source_and_refuses_missing_baselines() {
@@ -1020,6 +1074,10 @@ pub(crate) mod tests {
         assert!(mutation_arguments(&duplicated, entry).unwrap_err().contains("duplicate"));
         let mut joined = command.clone(); joined.args.push("--root={input:mutation-root}".into());
         assert!(mutation_arguments(&joined, entry).is_err());
+        let mut workload_entry: MutationCommandPlan = serde_json::from_value(serde_json::to_value(entry).unwrap()).unwrap(); workload_entry.records.get_mut("harness-mutation").unwrap().workload = Some("release-workload".into());
+        mutation_arguments(command, &workload_entry).expect("release selection is staged, not passed through an ignored flag");
+        let mut ignored_flag = command.clone(); ignored_flag.args.extend(["--release".into(), "{input:release-workload}".into()]);
+        assert!(mutation_arguments(&ignored_flag, &workload_entry).is_err());
         for field in ["oracle", "cases"] {
             let mut missing = serde_json::to_value(&plan).unwrap(); missing["commands"][&command.id].as_object_mut().unwrap().remove(field);
             assert!(serde_json::from_value::<MutationPlan>(missing).is_err());
@@ -1028,6 +1086,9 @@ pub(crate) mod tests {
             let mut missing = serde_json::to_value(&plan).unwrap(); missing["commands"][&command.id]["records"]["harness-mutation"].as_object_mut().unwrap().remove(field);
             assert!(serde_json::from_value::<MutationPlan>(missing).is_err());
         }
+        let mut old = plan; old.schema = "a2-verification-mutation-plan/1".into();
+        let path = scratch.0.join("inputs/mutation-plan"); std::fs::remove_file(&path).unwrap(); write(&path, &old).unwrap();
+        assert!(mutation_expected_records(&request, &scratch.0, command).unwrap_err().contains("unknown/incomplete mutation plan"));
     }
     #[test]
     fn dossier_cmp06_has_one_canonical_required_domain_placement() {
