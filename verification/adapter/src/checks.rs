@@ -68,6 +68,7 @@ enum ReviewDeclaration {
 }
 
 const REVIEW_CERTIFICATE_SCHEMA: &str = "a2-verification-review/1";
+const REVIEW_SUBJECTS_SCHEMA: &str = "a2-verification-review-subjects/1";
 
 #[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -85,6 +86,21 @@ pub(crate) struct ReviewSubject {
     pub profile_blake3: String,
     pub formal: Vec<ReviewedTheorem>,
     pub claim_blake3: String,
+}
+
+/// Current claim identities for contracts that declare a formal proof pass.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+pub(crate) struct ReviewSubjectRecord {
+    contract: String,
+    reviewer: Option<String>,
+    subject: ReviewSubject,
+}
+
+/// Serializable inputs for independent review; this report does not record a review decision.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize)]
+pub(crate) struct ReviewSubjectReport {
+    schema: &'static str,
+    subjects: Vec<ReviewSubjectRecord>,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -167,6 +183,84 @@ pub(crate) fn review_subject(
         formal,
         claim_blake3: hasher.finalize().to_hex().to_string(),
     })
+}
+
+/// Captures the current review identity for every model or instance proof pass.
+/// Contract register and identity errors fail the whole report instead of dropping a record.
+pub(crate) fn review_subjects(root: &Path) -> Result<ReviewSubjectReport, String> {
+    let verification = root.join("verification");
+    let contract_dir = verification.join("contracts");
+    let registry = registered_theorem_fingerprints(&contract_dir.join("registry"))?;
+    let profile_blake3 = crate::dossier::digest(&contract_dir.join("profiles"))?;
+
+    let directory = std::fs::read_dir(&contract_dir).map_err(|error| format!("{}: {error}", contract_dir.display()))?;
+    let mut paths = Vec::new();
+    for entry in directory {
+        let path = entry.map_err(|error| format!("{}: {error}", contract_dir.display()))?.path();
+        if path.extension().is_some_and(|extension| extension == "json") {
+            let metadata = std::fs::symlink_metadata(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+            if metadata.file_type().is_symlink() {
+                return Err(format!("{}: contract register is a symlink", path.display()));
+            }
+            if !metadata.is_file() {
+                return Err(format!("{}: contract register is not a regular file", path.display()));
+            }
+            paths.push(path);
+        }
+    }
+    paths.sort();
+    if paths.is_empty() {
+        return Err(format!("{}: no contract registers found", contract_dir.display()));
+    }
+
+    let mut ids = BTreeSet::new();
+    let mut subjects = Vec::new();
+    for path in paths {
+        let name = file_stem(&path);
+        let file = load_contracts(&path)?;
+        if file.entries.is_empty() {
+            return Err(format!("{}: contract file has no entries", path.display()));
+        }
+        if file.domain != name {
+            return Err(format!("{}: domain {} does not match filename", path.display(), file.domain));
+        }
+        for contract in file.entries {
+            if !ids.insert(contract.id.clone()) {
+                return Err(format!("{}: {}: id also defined in another file", path.display(), contract.id));
+            }
+            if crate::profiles::Profile::of_id(&contract.profile).is_none() {
+                return Err(format!("{}: {}: unknown semantic profile {:?}", path.display(), contract.id, contract.profile));
+            }
+            for class in &contract.evidence {
+                if !contract.status.contains_key(class) {
+                    return Err(format!("{}: {}: required class {class:?} has no status key", path.display(), contract.id));
+                }
+            }
+            for class in contract.status.keys().filter(|class| !contract.evidence.contains(class)) {
+                return Err(format!("{}: {}: status for {class:?}, which is not a required class", path.display(), contract.id));
+            }
+            let formal_pass = [EvidenceClass::ModelProof, EvidenceClass::InstanceProof]
+                .iter()
+                .any(|class| contract.status.get(class) == Some(&Status::Pass));
+            let subject = review_subject(&contract, &profile_blake3, &registry)?;
+            if formal_pass && contract.formal.is_empty() {
+                return Err(format!(
+                    "{}: {}: formal pass needs a non-empty set of registered formal statements",
+                    path.display(),
+                    contract.id
+                ));
+            }
+            if formal_pass {
+                subjects.push(ReviewSubjectRecord {
+                    contract: contract.id,
+                    reviewer: contract.reviewer,
+                    subject,
+                });
+            }
+        }
+    }
+    subjects.sort_by(|left, right| left.contract.cmp(&right.contract));
+    Ok(ReviewSubjectReport { schema: REVIEW_SUBJECTS_SCHEMA, subjects })
 }
 
 impl ReviewerName {
@@ -1200,6 +1294,126 @@ mod tests {
 
         assert_eq!(status_of(&reqs, "evidence/FND-01/conformance"), Status::Pass);
         assert!(!reqs.iter().any(|r| r.name == "reviews/FND-01"));
+    }
+
+    #[test]
+    fn review_subject_export_is_stable_matches_certificates_and_tracks_current_inputs() {
+        let d = tree("review-subject-export");
+        fs::create_dir_all(d.join("verification/reviews")).unwrap();
+        fs::write(d.join("verification/reviews/FND-01.md"), "independent review completed\n").unwrap();
+        fs::write(d.join("verification/reviews/keep.md"), "preserve this source file\n").unwrap();
+        let model = contract("FND-01", r#""Aincrad.Semantics.floorDiv_spec""#, r#""alice""#, "pass");
+        let instance = contract("FND-02", r#""Aincrad.Semantics.floorDiv_spec""#, "null", "pass")
+            .replace(r#""model-proof","conformance""#, r#""instance-proof","conformance""#)
+            .replace(r#""model-proof":"pass","#, r#""instance-proof":"pass","#);
+        let conformance = contract("FND-03", "", "null", "pass")
+            .replace(r#""model-proof","conformance""#, r#""conformance""#)
+            .replace(r#""model-proof":"pass","#, "");
+        let path = d.join("verification/contracts/found.json");
+        fs::write(
+            &path,
+            format!(r#"{{"domain":"found","entries":[{instance},{conformance},{model}]}}"#),
+        )
+        .unwrap();
+        write_approved_review_certificate(&d, "FND-01", "alice");
+
+        let report = review_subjects(&d).unwrap();
+        assert_eq!(report.schema, "a2-verification-review-subjects/1");
+        let serialized = serde_json::to_value(&report).unwrap();
+        assert_eq!(serialized["schema"], "a2-verification-review-subjects/1");
+        assert!(serialized["subjects"][1]["reviewer"].is_null());
+        assert_eq!(
+            report.subjects.iter().map(|subject| subject.contract.as_str()).collect::<Vec<_>>(),
+            ["FND-01", "FND-02"]
+        );
+        assert_eq!(report.subjects[0].reviewer.as_deref(), Some("alice"));
+        assert_eq!(report.subjects[1].reviewer, None);
+        let certificate: ReviewCertificate = a2_release::decode_json(
+            &fs::read(d.join("verification/reviews/FND-01.json")).unwrap(),
+            "verification review certificate",
+        )
+        .unwrap();
+        assert_eq!(report.subjects[0].subject, certificate.subject);
+        assert_eq!(status_of(&contracts(&d).unwrap(), "reviews/FND-01"), Status::Pass);
+        assert!(!d.join("verification/reviews/FND-02.json").exists());
+        assert_eq!(
+            fs::read(d.join("verification/reviews/keep.md")).unwrap(),
+            b"preserve this source file\n"
+        );
+
+        let reordered = format!(r#"{{"domain":"found","entries":[{model},{conformance},{instance}]}}"#);
+        fs::write(&path, &reordered).unwrap();
+        assert_eq!(review_subjects(&d).unwrap().subjects, report.subjects);
+
+        let changed_statement = model.replace(r#""statement":"s""#, r#""statement":"changed""#);
+        fs::write(
+            &path,
+            format!(r#"{{"domain":"found","entries":[{changed_statement},{conformance},{instance}]}}"#),
+        )
+        .unwrap();
+        let changed_statement = review_subjects(&d).unwrap();
+        assert_ne!(changed_statement.subjects[0].subject.statement_blake3, report.subjects[0].subject.statement_blake3);
+        assert_ne!(changed_statement.subjects[0].subject.claim_blake3, report.subjects[0].subject.claim_blake3);
+
+        fs::write(&path, &reordered).unwrap();
+        let profile_path = d.join("verification/contracts/profiles/reference-v1.release.json");
+        fs::write(&profile_path, r#"{"profile":"reference-v1","entries":[]}"#).unwrap();
+        let changed_profile = review_subjects(&d).unwrap();
+        assert_ne!(changed_profile.subjects[0].subject.profile_blake3, report.subjects[0].subject.profile_blake3);
+        fs::remove_file(profile_path).unwrap();
+
+        fs::write(
+            d.join("verification/contracts/registry"),
+            format!("Aincrad.Semantics.Arith Aincrad.Semantics.floorDiv_spec {}\n", "b".repeat(64)),
+        )
+        .unwrap();
+        let changed_registry = review_subjects(&d).unwrap();
+        assert_ne!(changed_registry.subjects[0].subject.formal, report.subjects[0].subject.formal);
+
+        fs::write(
+            d.join("verification/contracts/registry"),
+            format!("Aincrad.Semantics.Arith Aincrad.Semantics.floorDiv_spec {}\n", "a".repeat(64)),
+        )
+        .unwrap();
+        let changed_gap = model.replace(r#""gaps":[]"#, r#""gaps":[{"kind":"scope","detail":"narrow"}]"#);
+        fs::write(
+            &path,
+            format!(r#"{{"domain":"found","entries":[{changed_gap},{conformance},{instance}]}}"#),
+        )
+        .unwrap();
+        let changed_gap = review_subjects(&d).unwrap();
+        assert_ne!(changed_gap.subjects[0].subject.claim_blake3, report.subjects[0].subject.claim_blake3);
+
+        let contract = load_contracts(&path).unwrap().entries.remove(0);
+        let registry = registered_theorem_fingerprints(&d.join("verification/contracts/registry")).unwrap();
+        assert!(review_subject(&contract, "not-a-profile-digest", &registry).is_err());
+    }
+
+    #[test]
+    fn review_subject_export_rejects_invalid_contract_register_inputs() {
+        let d = tree("review-subject-export-rejects");
+        let valid = contract("FND-01", r#""Aincrad.Semantics.floorDiv_spec""#, "null", "pass");
+        let path = d.join("verification/contracts/found.json");
+
+        fs::write(&path, r#"{"domain":"found","entries":[}"#).unwrap();
+        assert!(review_subjects(&d).is_err());
+
+        let unknown_profile = valid.replace(r#""profile":"reference-v1""#, r#""profile":"future-profile""#);
+        fs::write(&path, format!(r#"{{"domain":"found","entries":[{unknown_profile}]}}"#)).unwrap();
+        assert!(review_subjects(&d).unwrap_err().contains("unknown semantic profile"));
+
+        let no_formal = valid.replace(r#""formal":["Aincrad.Semantics.floorDiv_spec"]"#, r#""formal":[]"#);
+        fs::write(&path, format!(r#"{{"domain":"found","entries":[{no_formal}]}}"#)).unwrap();
+        assert!(review_subjects(&d).unwrap_err().contains("non-empty set of registered formal statements"));
+
+        let unregistered = valid.replace("Aincrad.Semantics.floorDiv_spec", "Aincrad.Nope.missing");
+        fs::write(&path, format!(r#"{{"domain":"found","entries":[{unregistered}]}}"#)).unwrap();
+        assert!(review_subjects(&d).unwrap_err().contains("names unregistered theorem"));
+
+        fs::write(&path, format!(r#"{{"domain":"found","entries":[{valid}]}}"#)).unwrap();
+        let duplicate = d.join("verification/contracts/time.json");
+        fs::write(&duplicate, format!(r#"{{"domain":"time","entries":[{valid}]}}"#)).unwrap();
+        assert!(review_subjects(&d).unwrap_err().contains("id also defined in another file"));
     }
 
     #[test]
