@@ -1,5 +1,8 @@
+class semantic
+paths crates/battle
 # Re-applying a loss to a part already gone is no longer a no-op: the condition change and the severing are logged a second time. Detector: the events of the step.
 detector events
 cases a21-eye-destroyed-twice destroy-twice
-crates battle
-conform verification/corpus/battle/anatomy.trace.jsonl trace
+command conform
+corpus verification/corpus/battle/anatomy.trace.jsonl
+mode trace

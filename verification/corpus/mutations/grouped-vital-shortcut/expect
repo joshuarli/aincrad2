@@ -1,5 +1,8 @@
+class semantic
+paths crates/battle
 # A grouped vital part is judged by its vital tag as well as its group: one of two redundant heads kills. Detector: the events of the step.
 detector events
 cases a20-grouped-vital-observed a20-redundant-heads
-crates battle
-conform verification/corpus/battle/anatomy.trace.jsonl trace
+command conform
+corpus verification/corpus/battle/anatomy.trace.jsonl
+mode trace
