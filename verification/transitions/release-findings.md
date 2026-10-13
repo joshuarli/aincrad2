@@ -29,8 +29,10 @@ Default status rules:
 Totals (entries / types listed): world 3,686 / 297 (of which 1,352 chronicle-kind entries; 1 omitted),
 battle 841 / 90, narration 391 / 33 (388 omitted), story 145 / 32, codex 23 / 6 (21 omitted),
 telling 15 / 3 (14 omitted), manifest 27 / 8, build-inputs 30 / 7, effective-calibration 1,332 / 2.
-Total 6,490 entries (1.38 MB), 2,794 of them carry a `safety:` tag, 424 are `omitted`. `spec` is null in
-every entry (no Lean field exists yet). Types not reachable from a wire root were not listed (content 21,
+Total 6,490 entries (1.38 MB), 2,748 carry a `safety:` tag (2,747 `parsed-unmodeled`, 1 `omitted`), and 424
+are `omitted`. Recounted directly from this register on 2026-10-13; the earlier 2,794 figure was 46 too high
+and this corrected count needs fresh review. `spec` is null in every entry (no Lean field exists yet). Types
+not reachable from a wire root were not listed (content 21,
 battle 142, battle-text 55, story 52, base 41, release 11). Productions named `Type.field`,
 `Enum::Variant`, `Enum::Variant.field`, `chronicle-kind <kebab>[.field]` and four derived fingerprints that
 exist only as functions.

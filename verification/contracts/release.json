@@ -35,14 +35,16 @@
    ],
    "gaps": [
     "coverage is the location graph of the world pack (locations, edges: dense identifiers, endpoints in range, ordered level ranges); every later field of the world pack and the battle, narration, story, codex and telling bodies are opaque to the reader (extraction register)",
-    "the prefix before the locations (meta, tuning, scoring, physics, population) is skipped by layout, generated from the Rust definitions by corpus/releases/gen/layout.py; its framing is checked, its meaning is not stated",
+    "the prefix before the locations (meta, tuning, scoring, physics, population) is skipped by layout, generated from the Rust definitions by corpus/releases/gen/layout.rs; its framing is checked, its meaning is not stated",
     "the encounter-table reference of a location is decoded but not resolved (monsters and tables are not decoded)",
-    "instance proofs: a minimal release is checked in the kernel; the two-headed showcase body and the Illfang boss with its bridge are open (battle body decoder)",
-    "no checker run: the shipped release is compared by projection, not by a Lean-side validity check of every definition"
+    "instance proofs: a minimal release and selected showcase body / Illfang bridge instances are kernel-checked; exact-byte comparison uses a retained historical release, not the closing release, and does not cover world-side boss, pattern or drop links",
+    "the frozen campaign claim of 2,794 safety-tagged extraction rows differs from this register: 2,748 reason values begin `safety:` (2,747 parsed-unmodeled, 1 omitted); the 46-row discrepancy needs fresh review",
+    "no whole-release Lean checker run: the shipped release is compared by projection, and the retained historical release checker validates only the selected body and boss bridge instances"
    ],
    "history": [
     "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
-    "tranche R1b: world location graph decoded and validated"
+    "tranche R1b: world location graph decoded and validated",
+    "R7: exact-byte checker matched the showcase body and Illfang boss bridge against closed Lean instances from a retained historical release; this does not cover the closing release or world-side bridge links"
    ],
    "id": "REL-01",
    "negatives": [
@@ -84,7 +86,10 @@
     "Aincrad.Content.Battle.planOk",
     "Aincrad.Content.Battle.climbs",
     "Aincrad.Content.Battle.capTotals",
-    "Aincrad.Content.Battle.read"
+    "Aincrad.Content.Battle.read",
+    "Aincrad.Content.Battle.BossBridge",
+    "Aincrad.Content.Battle.BossPhase",
+    "Aincrad.Content.Battle.bossBridgeOk"
    ],
    "evidence": [
     "model-proof",
@@ -93,15 +98,20 @@
    ],
    "formal": [
     "Aincrad.Content.Battle.planFault_none",
-    "Aincrad.Content.Battle.plan_witness"
+    "Aincrad.Content.Battle.plan_witness",
+    "Aincrad.Content.Battle.showcase_plan_instance_valid",
+    "Aincrad.Content.Battle.illfang_bridge_instance_valid"
    ],
    "gaps": [
-    "coverage is the anatomy of the battle pack: body plans, parts, tag and capacity references, parent graph, capacity totals, species body references; the whole battle pack is framed to its last byte by the generated layout (shipped pack: end of field 33 at byte 187146), but abilities, effects, wounds, equipment, statuses and the bridge block are skipped, not decoded: source/target/effect/material/survival contract compatibility for abilities is NOT stated",
+    "coverage is the anatomy of the battle pack: body plans, parts, tag and capacity references, parent graph, capacity totals and species body references; the whole battle pack is framed to its last byte by the generated layout, while abilities, effects, wounds and non-boss bridge fields are skipped: source/target/effect/material/survival contract compatibility for abilities is NOT stated",
+    "world-boss bridge records are decoded and the selected Illfang instance is range/phase-checked; its species ID is matched to the decoded `illfang` species, but world-side boss, pattern, drop and carried-weapon links are not proved, nor is the whole bridge validator",
+    "the closed showcase body and Illfang bridge values are matched to payload bytes by a Lean checker run on a retained historical release, not the closing release; the kernel theorems prove only plan structure and selected bridge ID/phase bounds",
     "survival groups are decoded (part.survival) and range-checked only"
    ],
    "history": [
     "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
-    "R1c: battle bodies decoded and validated"
+    "R1c: battle bodies decoded and validated",
+    "R7: selected Illfang bridge fields decoded; closed showcase and Illfang instances checked against retained historical battle bytes"
    ],
    "id": "REL-02",
    "negatives": [],
@@ -112,7 +122,7 @@
    "statement": "Semantic acceptance implies compatible source, target, effect, material and survival contracts.",
    "status": {
     "checker-run": "not-run",
-    "instance-proof": "not-run",
+    "instance-proof": "pass",
     "model-proof": "inconclusive"
    },
    "symbols": [
@@ -120,7 +130,9 @@
     "a2_battle::BattlePack::validate_runtime (crates/battle/src/pack.rs)"
    ],
    "witnesses": [
-    "Aincrad.Content.Battle.plan_witness"
+    "Aincrad.Content.Battle.plan_witness",
+    "Aincrad.Content.Battle.showcase_plan_instance_valid",
+    "Aincrad.Content.Battle.illfang_bridge_instance_valid"
    ]
   },
   {
@@ -428,7 +440,7 @@
    "assumptions": [
     "BLAKE3 is correct and collision resistant: the model treats the hash as an abstract function (Aincrad.Content.Hash) and never derives a content equality from a digest equality (digest_equality_is_not_content_equality)",
     "the parent directory of a release is a trusted local boundary and a file is not rewritten while one request is answered (the immutable-buffer assumption of docs/RELEASE-FORMAT.md)",
-    "the independent reader reads the retained bytes of the nine files; it states the manifest, build-inputs and effective-calibration documents and the framing of the six packs, and nothing of a pack body"
+    "the independent reader reads the retained bytes of the nine files; it states the manifest, build-inputs and effective-calibration documents, the framing of all six packs, and selected battle body and boss-bridge fields"
    ],
    "cases": [
     "recipes roster-*, swap-packs-*, payload-*, entry-*, manifest-id-mismatch, manifest-missing, manifest-oversize",
@@ -654,7 +666,7 @@
    "assumptions": [
     "BLAKE3 is correct and collision resistant: the model treats the hash as an abstract function (Aincrad.Content.Hash) and never derives a content equality from a digest equality (digest_equality_is_not_content_equality)",
     "the parent directory of a release is a trusted local boundary and a file is not rewritten while one request is answered (the immutable-buffer assumption of docs/RELEASE-FORMAT.md)",
-    "the independent reader reads the retained bytes of the nine files; it states the manifest, build-inputs and effective-calibration documents and the framing of the six packs, and nothing of a pack body"
+    "the independent reader reads the retained bytes of the nine files; it states the manifest, build-inputs and effective-calibration documents, the framing of all six packs, and selected battle body and boss-bridge fields"
    ],
    "cases": [
     "recipes entry-format-wrong, pack-bad-format-battle, calibration-format-3, recipe-format-2, variant-format-2, manifest-release-format-2, swap-packs-rebound: format numbers of the release roles and the pack headers"
@@ -715,7 +727,9 @@
    "evidence": [
     "model-proof",
     "conformance",
-    "mutation-detection"
+    "mutation-detection",
+    "instance-proof",
+    "checker-run"
    ],
    "formal": [
     "Aincrad.Content.digest_equality_is_not_content_equality",
@@ -723,10 +737,12 @@
    ],
    "gaps": [
     "covered: the identity rules of the manifest (release id over the canonical core, manifest digest over the retained bytes, payload digests) and the stale-subject check",
-    "not covered: the dossier, proof-report and conformance-report records and their rebinding (the dossier lane)"
+    "not covered: the dossier, proof-report and conformance-report records and their rebinding (the dossier lane)",
+    "the exact-input instance check binds selected terms to one retained historical release, not the closing release; byte-to-term equality is a checker run, not a kernel theorem about file I/O"
    ],
    "history": [
-    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases"
+    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
+    "R7: exact-byte checker matched the selected closed instances against a retained historical release; dossier rebinding remains open"
    ],
    "id": "REL-12",
    "negatives": [],
@@ -736,7 +752,9 @@
    "reviewer": null,
    "statement": "Checker results and instance certificates identify their exact input, assumptions, coverage and checker and proof identities.",
    "status": {
+    "checker-run": "pass",
     "conformance": "inconclusive",
+    "instance-proof": "pass",
     "model-proof": "inconclusive",
     "mutation-detection": "pass"
    },
@@ -744,7 +762,10 @@
     "a2_release::InspectedRelease::id (crates/release/src/loader.rs:61)",
     "a2_release::InspectedRelease::manifest_digest (crates/release/src/loader.rs:60)"
    ],
-   "witnesses": []
+   "witnesses": [
+    "Aincrad.Content.Battle.showcase_plan_instance_valid",
+    "Aincrad.Content.Battle.illfang_bridge_instance_valid"
+   ]
   }
  ]
 }

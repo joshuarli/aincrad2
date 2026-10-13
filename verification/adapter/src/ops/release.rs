@@ -1031,6 +1031,21 @@ mod tests {
     }
 
     #[test]
+    fn safety_tagged_release_field_census_matches_the_register() {
+        let extraction: serde_json::Value = serde_json::from_str(include_str!("../../../extraction/release.json"))
+            .expect("release extraction register parses");
+        let entries = extraction["entries"].as_array().expect("release extraction entries");
+        let safety: Vec<_> = entries
+            .iter()
+            .filter(|entry| entry["reason"].as_str().is_some_and(|reason| reason.contains("safety:")))
+            .collect();
+        assert_eq!(entries.len(), 6490);
+        assert_eq!(safety.len(), 2748);
+        assert_eq!(safety.iter().filter(|entry| entry["status"] == "parsed-unmodeled").count(), 2747);
+        assert_eq!(safety.iter().filter(|entry| entry["status"] == "omitted").count(), 1);
+    }
+
+    #[test]
     fn each_projection_rule_names_its_violation() {
         let zero = || text("0".repeat(64));
         let cases: [(&[&str], Json, &str); 3] = [
