@@ -867,6 +867,33 @@ mod tests {
         events
     }
 
+    fn fight_case_post(id: &str) -> Json {
+        let path = format!("{}/../corpus/battle/fight.trace.jsonl", env!("CARGO_MANIFEST_DIR"));
+        let text = std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{path}: {error}"));
+        let line = text
+            .lines()
+            .find(|line| line.contains(&format!("\"id\":\"{id}\"")))
+            .unwrap_or_else(|| panic!("missing fight trace {id}"));
+        let case = parse_case(line).expect("case parses");
+        let (_, state) = init_record(&CLEAN, &case.id, case.profile, &case.params).expect("init");
+        let mut state = state.expect("fight builds");
+        let mut post = Json::Null;
+        for (index, step) in case.steps.iter().enumerate() {
+            let record = step_record(
+                &CLEAN,
+                &format!("{}.s{}", case.id, index + 1),
+                case.profile,
+                &mut state,
+                &step.input,
+                &step.random,
+            )
+            .expect("step");
+            assert!(matches!(&record.result, ResultClass::Applied(_) | ResultClass::Ended), "{}: {:?}", case.id, record.result);
+            post = record.post;
+        }
+        post
+    }
+
     fn event_field<'a>(event: &'a Json, name: &str) -> Option<&'a Json> {
         match event {
             Json::Obj(fields) => fields.iter().find(|(key, _)| key == name).map(|(_, value)| value),
@@ -878,6 +905,25 @@ mod tests {
         event_field(event, "kind") == Some(&Json::Str(kind.into()))
             && event_field(event, "actor") == Some(&Json::Num(actor.to_string()))
             && event_field(event, "ability") == Some(&Json::Num(ability.to_string()))
+    }
+
+    /// A same-side victim helper remains in attacker history and receives an assist when
+    /// the opposing side's last attacker causes death.
+    #[test]
+    fn same_side_helper_is_currently_credited_an_assist() {
+        let post = fight_case_post("f-same-side-helper-credited");
+        let Json::Arr(actors) = event_field(&post, "actors").expect("actors projection") else {
+            panic!("actors projection is not an array");
+        };
+        let killer = event_field(&actors[0], "fx").expect("killer stats");
+        let victim = event_field(&actors[1], "fx").expect("victim stats");
+        let helper = event_field(&actors[2], "fx").expect("helper stats");
+
+        assert_eq!(event_field(victim, "attackers"), Some(&Json::Arr(vec![Json::Num("0".into()), Json::Num("2".into())])));
+        assert_eq!(event_field(victim, "last_attacker"), Some(&Json::Num("0".into())));
+        assert_eq!(event_field(killer, "kills"), Some(&Json::Num("1".into())));
+        assert_eq!(event_field(killer, "last_hit"), Some(&Json::Bool(true)));
+        assert_eq!(event_field(helper, "assists"), Some(&Json::Num("1".into())));
     }
 
     /// The severed clock cancels its startup action and never starts it again; its intact

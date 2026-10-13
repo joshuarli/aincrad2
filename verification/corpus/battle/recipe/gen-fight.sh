@@ -179,6 +179,9 @@ both f-absent-killer-still-credited "$AB | $BLEED | $BYSTANDER | $G1" \
   "$(steps "$(adv 10)" "$(sub 0 0 1 -1 1)" "$(adv 10)" "$(W 1 1)" "$(adv 10)" "$(W 2 1)" "$(adv 16)" "$(medical 0)" "$(adv 60)")"
 both f-friendly-fire-kill-no-credit "$AB | $(ACTORS "$(ACT 0 0)" "$(ACT 1 1)" "$(ACT 2 0 15)") | $(PLACES "$(PL 0 0)" "$(PL 1 0)" "$(PL 2 0)") | $(G 12)" \
   "$(steps "$(adv 10)" "$(sub 0 0 2 -1 12)" "$(adv 10)" "$(W 1 1)" "$(adv 10)" "$(W 2 1)" "$(adv 30)")"
+ASSISTTRIO="$(ACTORS "$(ACT 0 0)" "$(ACT 1 1)" "$(ACT 2 1)") | $(PLACES "$(PL 0 0)" "$(PL 1 0)" "$(PL 2 0)")"
+both f-same-side-helper-credited "$AB | $BLEED | $ASSISTTRIO | $(G 1,12) | .fight.abilities[1].recovery=1000 | .fight.abilities[12].effects[0].strike.channel=1 | .fight.abilities[12].effects[0].strike.power=10 | .fight.abilities[12].recovery=1000" \
+  "$(steps "$(adv 10)" "$(W 0 2)" "$(adv 10)" "$(W 1 2)" "$(adv 10)" "$(sub 2 1 1 -1 12)" "$(adv 50)" "$(sub 0 0 1 -1 1)" "$(adv 50)" "$(W 1 2)" "$(adv 90)")"
 
 # --- BTL-18 the end of the fight: downed enemies fall when the field is held
 DOWNED='.anatomy.species.downed=true'

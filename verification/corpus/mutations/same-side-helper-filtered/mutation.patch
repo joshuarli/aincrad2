@@ -1,0 +1,10 @@
+--- a/crates/battle/src/anatomy.rs
++++ b/crates/battle/src/anatomy.rs
+@@ -293,6 +293,6 @@
+         self.remove_from_fight(actor,event);
+         if let Some(killer) = killer && self.st.actors[killer].side!=self.st.actors[actor].side {
+             self.st.actors[killer].kills += 1;
+             self.st.actors[killer].last_hit = true;
+-            for helper in self.st.actors[actor].attackers.clone() { if usize::from(helper) != killer { self.st.actors[usize::from(helper)].assists += 1; } }
++            for helper in self.st.actors[actor].attackers.clone() { if usize::from(helper) != killer && self.st.actors[usize::from(helper)].side == self.st.actors[killer].side { self.st.actors[usize::from(helper)].assists += 1; } }
+         }

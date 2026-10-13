@@ -388,10 +388,76 @@ theorem intact_anchor_allows_future_start :
   refine ⟨by decide, ?_⟩
   rfl
 
+/-- A source lost after readiness is queued leaves that turn pending, and submission can
+still begin startup in the model; the public boundary/control interleaving is unproved. -/
+theorem queued_turn_then_source_loss_starts_action :
+    let queued := FS.ready sourceLossPack sourceLossReadyState 0 0 0
+    let lost := FS.fSetCondition sourceLossPack queued 0 none 0 .crippled
+    queued.pending = some (0, 0) ∧ lost.pending = some (0, 0) ∧
+      match lost.submit sourceLossPack sourceLossSubmit with
+      | .error _ => False
+      | .ok begun =>
+        ((begun.fx? 0).bind (·.clock? 0)).any fun k =>
+          (k.phase = .startup && k.action.any fun act => act.ability = 0) = true := by
+  refine ⟨by decide, ?_⟩
+  refine ⟨by decide, ?_⟩
+  rfl
+
 /-- A kill is credited only across sides. -/
 theorem friendly_fall_credits_no_kill (s : FS) (killer fallenSide : Nat) (att : List Nat)
     (h : s.sideOf killer = fallenSide) : s.creditKill killer fallenSide att = s := by
   unfold FS.creditKill
   simp [h]
+
+def assistWitnessFX : FX :=
+  { known := [], clocks := [], band := 0, slot := 0, protecting := none,
+    lastAttacker := none, attackers := [], dealt := 0, kills := 0, assists := 0,
+    lastHit := false, vitalityStart := 1000, woundBy := [], partBy := [] }
+
+def assistWitnessPack : FightPack :=
+  { pk := referencePack, abilities := [], grants := [], sources := [], wait := 0,
+    tideStep := 0, tideSurging := 0, tideBound := 0, upkeep := 1, opening := 0,
+    floor := 2, doctrines := 0, decisive := [] }
+
+def sameSideAssistWitness : FS :=
+  { sourceLossReadyState with
+    fs := [enterFighter referencePack (referenceActor 0 0 []),
+      enterFighter referencePack (referenceActor 1 1 []),
+      enterFighter referencePack (referenceActor 2 1 [])],
+    xs := [assistWitnessFX,
+      { assistWitnessFX with lastAttacker := some 0, attackers := [0, 2] }, assistWitnessFX] }
+
+def sameKillerSideAssistControl : FS :=
+  { sameSideAssistWitness with
+    fs := [enterFighter referencePack (referenceActor 0 0 []),
+      enterFighter referencePack (referenceActor 1 1 []),
+      enterFighter referencePack (referenceActor 2 0 [])] }
+
+def sameSideAssistOutcome : FS := sameSideAssistWitness.fDie assistWitnessPack 1
+
+def killerSideAssistOutcome : FS := sameKillerSideAssistControl.fDie assistWitnessPack 1
+
+/-- Current kill credit records every other attacker as an assist, including an attacker
+on the fallen fighter's side, despite the opposing killer receiving the kill. -/
+theorem same_side_helper_currently_receives_assist :
+    sameSideAssistWitness.sideOf 0 ≠ sameSideAssistWitness.sideOf 1 ∧
+    sameSideAssistWitness.sideOf 2 = sameSideAssistWitness.sideOf 1 ∧
+    (sameSideAssistWitness.fx? 1).any
+      (fun x => x.lastAttacker = some 0 && x.attackers = [0, 2]) = true ∧
+    sameSideAssistOutcome.deaths = [(1, some 0)] ∧
+    sameSideAssistOutcome.evs.head? = some (.died 1 0) ∧
+    sameSideAssistOutcome.life 1 = .dead ∧
+    (sameSideAssistOutcome.fx? 0).any (fun x => x.kills == 1 && x.lastHit) = true ∧
+    (sameSideAssistOutcome.fx? 2).any (fun x => x.assists = 1) = true := by
+  decide
+
+/-- Positive control: a helper on the killer's side is also credited by the current rule. -/
+theorem killer_side_helper_currently_receives_assist :
+    sameKillerSideAssistControl.sideOf 2 = sameKillerSideAssistControl.sideOf 0 ∧
+    (killerSideAssistOutcome.fx? 0).any
+      (fun x => x.kills == 1 && x.lastHit) = true ∧
+    (killerSideAssistOutcome.fx? 2).any
+      (fun x => x.assists = 1) = true := by
+  decide
 
 end Aincrad.Battle
