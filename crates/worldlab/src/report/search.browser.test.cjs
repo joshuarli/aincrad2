@@ -73,12 +73,12 @@ test('/ opens search, typing stays literal, and x closes only the top dialog', (
     await page.locator('#search-results a').first().waitFor();
     const result = page.locator(`#search-results a[data-search-key="${player.key}"]`);
     await result.waitFor();
-    const tip = await result.locator('.search-result-tip').textContent();
     const key = await result.getAttribute('data-search-key');
-    const expectedTip = await page.evaluate(entry => servingShownTab(entry).dataset.tip, key);
-    assert.equal(tip, expectedTip);
+    const tip = await page.evaluate(entry => servingShownTab(entry).dataset.tip, key);
     // The living are told by how far they came; the dead by how they ended.
-    assert.match(tip, /^#1 · level \d+ · /);
+    assert.match(tip, /^#1 in fighting · level \d+ · /);
+    // A hit says its kind and one figure of it, not the tooltip.
+    assert.equal(await result.locator('.search-what').textContent(), 'Player · #1 in fighting');
     await result.click();
     await page.locator('.modal:not(.search-dialog)').waitFor();
     assert.equal(await page.locator('#search-layer').isVisible(), true);
@@ -215,4 +215,24 @@ test('a destination from the reading list is filed under stories', () => inRepor
     await page.locator('#search-results a').first().waitFor({ timeout: 5000 });
     await page.locator('.search-kind', { hasText: /^Stories/ }).click();
     await page.locator('#search-results a').filter({ has: page.locator('strong', { hasText: /^Timeline$/ }) }).waitFor({ timeout: 5000 });
+}));
+
+// A hit is one line: its picture and name, and at the right its kind and one figure. The sentence a tooltip tells is not here.
+test('every hit is one line and the kinds are tags with their counts', () => inReport(async page => {
+    await page.keyboard.press('/');
+    await page.locator('#search-query').fill('sword');
+    await page.locator('#search-results a').first().waitFor({ timeout: 5000 });
+    const hits = await page.locator('#search-results a').evaluateAll(links => links.map(link => ({ height: link.getBoundingClientRect().height, what: link.querySelector('.search-what')?.textContent ?? null, extra: link.querySelectorAll('small, .search-result-tip').length })));
+    assert.ok(hits.length > 1);
+    for (const hit of hits) {
+        // One line of 15 px text with 8 px above and below.
+        assert.ok(hit.height < 48, `a hit is one line, not ${hit.height} px`);
+        assert.ok(hit.what && hit.what.length <= 60, `a hit's kind and figure are short: ${hit.what}`);
+        assert.equal(hit.extra, 0);
+    }
+    assert.match(await page.locator('#search-status').textContent(), /^(Top \d+ results of \d+|\d+ results)$/);
+    // The first tag is All, and each carries how many it holds.
+    const tags = await page.locator('#search-kinds .tag').allTextContents();
+    assert.ok(tags.length > 1 && tags.every(tag => /^[A-Za-z ]+ \d+$/.test(tag)), tags.join(', '));
+    assert.match(tags[0], /^All \d+$/);
 }));
