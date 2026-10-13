@@ -82,6 +82,8 @@ struct Composer<'a, 'r> {
     delivered: &'r HashMap<EventId, i32>,
     /// What strikes took, sorted, for how large a figure is among them.
     figures: &'r [i32],
+    /// Fighters who struck with one technique all fight: their card names it, so their lines need not.
+    one_technique: &'r HashSet<ActorId>,
 }
 
 fn said(links: &dyn Links, told: Marked) -> String {
@@ -158,10 +160,14 @@ impl Composer<'_, '_> {
             (Degree::Miss, _) | (_, None) => self.name(target),
             (_, Some(part)) => marked!(self.name(target), "'s ", self.part(target, part)),
         };
-        // A technique is said by the pack's own name for it, as the fighters' cards give it.
-        let ability_name = plain(&source.pack.abilities[ability.index()].name);
-        let with = marked!(article(&ability_name), " ", Marked::mention(&ability_name, Mention::Ability(ability)));
-        let mut line = format!("{} {verb} {} with {}", said(self.links, self.name(attacker).capitalized()), said(self.links, struck), said(self.links, with));
+        // A technique is said by the pack's own name for it, as the fighters' cards give it; a fighter who struck with
+        // only one is not told by it on every line.
+        let mut line = format!("{} {verb} {}", said(self.links, self.name(attacker).capitalized()), said(self.links, struck));
+        if !self.one_technique.contains(&attacker) {
+            let ability_name = plain(&source.pack.abilities[ability.index()].name);
+            let with = marked!(article(&ability_name), " ", Marked::mention(&ability_name, Mention::Ability(ability)));
+            line.push_str(&format!(" with {}", said(self.links, with)));
+        }
         if degree != Degree::Miss {
             line.push_str(&format!(": {}", self.figure(self.dealt(strike, target))));
             let wounds: Vec<String> = strike.moment.iter().filter_map(|index| match events[*index].kind {
@@ -448,7 +454,13 @@ pub(super) fn rounds(reading: &Reading<'_>, viewpoint: Viewpoint, links: &dyn Li
         _ => None,
     }).sum::<i32>()).filter(|sum| *sum > 0).collect();
     sums.sort_unstable();
-    let composer = Composer { reading, links, templates, began: &began, harmed: Default::default(), delivered: &accounts.delivered, figures: &sums };
+    // The techniques each fighter struck with over the whole fight.
+    let mut struck_with: HashMap<ActorId, HashSet<AbilityId>> = HashMap::new();
+    for event in events.iter() {
+        if let EventKind::AttackResolved { attacker, ability, .. } = event.kind { struck_with.entry(attacker).or_default().insert(ability); }
+    }
+    let one_technique: HashSet<ActorId> = struck_with.into_iter().filter(|(_, techniques)| techniques.len() == 1).map(|(actor, _)| actor).collect();
+    let composer = Composer { reading, links, templates, began: &began, harmed: Default::default(), delivered: &accounts.delivered, figures: &sums, one_technique: &one_technique };
 
     enum Item<'a> { Move { strike: &'a Strike, told: Told }, Beat { html: String } }
     // (round of the line, the line's place in the log, what it is)

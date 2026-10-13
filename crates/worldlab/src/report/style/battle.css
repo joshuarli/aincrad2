@@ -51,7 +51,8 @@
 .section[data-section="log"] > h2 { display: flex; justify-content: space-between; }
 .section[data-section="log"] > h2 .hint { font-weight: 400; }
 .round { margin-top: var(--s3); }
-.round > h3 { font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); padding-bottom: var(--s2); border-bottom: 1px solid var(--rule); }
+.modal-body .round > h3 { margin: 0; font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); padding-bottom: var(--s2); border-bottom: 1px solid var(--rule); }
+.modal-body .round > h3 + .log { margin-top: 0; }
 .log { list-style: none; padding: 0; }
 .log > li { border-bottom: 1px solid var(--rule); }
 .log .beat, .log .hit > summary { display: flex; gap: var(--s3); padding: var(--s1) 0; }
