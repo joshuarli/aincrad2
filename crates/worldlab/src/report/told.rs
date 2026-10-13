@@ -55,7 +55,7 @@ impl Told {
 
 /// One telling-pack template with its tokens put in.
 pub(in crate::report) fn say(telling:&a2_content::telling::TellingPack,name:&str,values:&[(&str,String)])->String {
-    let mut text=telling.template(name).unwrap_or_else(||panic!("missing template {name}")).text.clone();
+    let text=telling.template(name).unwrap_or_else(||panic!("missing template {name}")).text.clone();
     fill(text,values)
 }
 /// `text` with each token put where it stands. A template cannot know the sound of the word filled in after

@@ -2645,6 +2645,16 @@ fn a_count_and_an_article_filled_into_a_template_agree_with_the_word() {
     assert_eq!(super::ties::company_tip(1,"day 4",1),"1 hunt together, day 4 · 1 fight won");
     assert_eq!(super::ties::company_tip(5,"days 4–9",12),"5 hunts together, days 4–9 · 12 fights won");
 }
+/// A fact the tab gives no sheet is still words about someone, and the someone is a mention (the dead drawn as the dead).
+#[test]
+fn a_fact_without_a_sheet_still_links_the_person_it_is_about() {
+    let saved=fixture();let ctx=context(&saved);
+    let luck=saved.content.facts.iter().find(|fact|fact.name=="luck").expect("the pack has a fact of luck").id;
+    let key=a2_sim::state::FactKey {kind:luck,a:1,b:0};
+    assert!(!ctx.has_sheet(Ref::Fact(key)),"no travelling fact is held for this one");
+    let said=ctx.mention(Ref::Fact(key));
+    assert!(said.contains(&format!("data-ref=\"{}\"",Ref::Player(PlayerId(1)).key()))&&unlinked(&said).starts_with("how lucky "),"{said}");
+}
 #[test]
 fn a_persons_tooltip_never_says_alive_or_dead_and_gives_the_day_the_fallen_fell() {
     let mut saved=fixture();

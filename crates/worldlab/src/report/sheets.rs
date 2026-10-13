@@ -562,7 +562,11 @@ impl<'a> Ctx<'a> {
     fn link_as(&self,target:Ref,label:Option<&str>,note:Option<&str>,mark:&str,plain:bool)->String {
         // A why that is not a sheet of its own is a line under its statement, not a link.
         if let Ref::Why(event)=target&&!self.why_has_sheet(event) {return String::new();}
-        if !self.has_sheet(target) {return escape(&label.map_or_else(||self.label(target),str::to_owned));}
+        if !self.has_sheet(target) {
+            // A fact with no sheet of its own still names the people and places it is about, as links.
+            if let (Ref::Fact(key),None)=(target,label) {return self.fact_said(key);}
+            return escape(&label.map_or_else(||self.label(target),str::to_owned));
+        }
         let key=self.key(target);
         // A shared sheet reads a player's current standing from the active tab, keeping
         // sheets with identical content reusable across tabs.
