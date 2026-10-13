@@ -155,7 +155,7 @@ impl Ctx<'_> {
             let cell=&mut levels.entry(place.level_min).or_default()[column];
             let deeper=name_of(place).rsplit_once(" Level ").filter(|(_,number)|!number.is_empty()&&number.bytes().all(|digit|digit.is_ascii_digit())).map(|(base,number)|(base.to_owned(),number.to_owned()));
             match deeper.and_then(|(base,number)|cell.iter().position(|(first,_)|name_of(first)==base).map(|at|(at,number))) {
-                Some((at,number))=>cell[at].1.push(self.mention_as(Ref::Location(place.id),&format!("Level {number}"))),
+                Some((at,number))=>cell[at].1.push(self.mention_as(Ref::Location(place.id),&format!("Level\u{a0}{number}"))),
                 None=>cell.push((place,Vec::new())),
             }
         }

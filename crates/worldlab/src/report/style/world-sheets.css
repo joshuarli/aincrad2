@@ -75,13 +75,13 @@ button.finder { width: 100%; color: var(--muted); font: 400 var(--t-small) / 1.4
 /* A long part's own sheet: the rule that holds for every entry and the kinds of entry, then its first entries. */
 .glossary-rule { margin-top: var(--s3); }
 .glossary-kinds { margin-top: var(--s3); line-height: 2; }
-.glossary-kinds > a { margin-right: var(--s3); white-space: nowrap; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
+.glossary-kinds > a { margin-right: var(--s2); white-space: nowrap; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
 
 /* ── The places no one has been to ───────────────────────────────────────── */
 /* The matrix is wider where there are most names to a cell: fields, then labyrinths. A name stands with its span of levels and
    the deeper levels of the same place, each a small name of its own. */
-.places-matrix { grid-template-columns: var(--s5) minmax(0, .9fr) minmax(0, .9fr) minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 1.3fr); }
-.places-matrix .place { display: inline-block; margin-right: var(--s3); }
+.places-matrix { grid-template-columns: var(--s5) minmax(0, .7fr) minmax(0, .7fr) minmax(0, 3fr) minmax(0, 1.6fr) minmax(0, 1.1fr); }
+.places-matrix .place { display: inline-block; margin-right: var(--s2); }
 .places-matrix .c a { display: inline; }
 .places-matrix .place .detail { margin-left: var(--s1); color: var(--muted); font: 400 var(--t-small) / 1.4 var(--serif); }
 .places-matrix .place .also { margin-left: var(--s2); }
@@ -89,6 +89,8 @@ button.finder { width: 100%; color: var(--muted); font: 400 var(--t-small) / 1.4
 /* ── Names of a glossary's first screen ──────────────────────────────────── */
 /* An entry's name there is a bold word of the sheet's ink: the heading over it says what kind it is. */
 .glossary-group .row strong a { color: inherit; text-decoration: none; }
+/* The words an entry says of itself are the line's own colour; a dotted rule says they open something. */
+.glossary-group .row .detail a[data-term] { color: inherit; }
 .glossary-group .row strong a:hover { text-decoration: underline; }
 /* The guide and the directory name people by their tier, in order of rank already: no medal and no heavier weight. */
 :is(.guide, .people) .ref[data-rank] { font-weight: 400; }

@@ -758,7 +758,7 @@ impl<'a> Ctx<'a> {
                     Standing::Skill=>"Skill (has a cooldown)",
                     Standing::Basic=>"Basic",
                 };
-                let eyebrow=match (technique,standing) {(false,Standing::Basic)=>"Action",(true,Standing::Basic)=>"Technique",(_,Standing::Skill)=>"Skill technique",(_,Standing::Signature)=>"Signature technique",(_,Standing::Ultimate)=>"Ultimate technique"};
+                let eyebrow=match (technique,standing) {(false,_)=>"Action",(true,Standing::Basic)=>"Technique",(true,Standing::Skill)=>"Skill technique",(true,Standing::Signature)=>"Signature technique",(true,Standing::Ultimate)=>"Ultimate technique"};
                 Explained::new(eyebrow,title,summary)
                     .fact("Effect",effects)
                     .fact("Timing",Prose::new(self.ability_timing(def))).fact("Cost",costs)
