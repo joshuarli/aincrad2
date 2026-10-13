@@ -9,6 +9,7 @@ use std::thread::JoinHandle;
 use std::time::{Duration, Instant};
 
 use crate::trace::Case;
+use crate::child_group::{ReapingGuard,ReservedChildGroup};
 use crate::wire::{Json, ResultClass, V2_LIMITS};
 use crate::wire2::{self, Body, Record, Reply, Request};
 use serde::{Deserialize, Serialize};
@@ -492,7 +493,8 @@ fn load_pair_cases(bytes: &[u8], definition: &PairDefinition) -> Result<(Case, C
     Ok((case, control))
 }
 
-pub(crate) fn run(root: &Path, request_path: &Path) -> Result<super::runner::PairReportBinding, String> {
+pub(crate) fn run(root: &Path, request_path: &Path, guard:&ReapingGuard<'_>) -> Result<super::runner::PairReportBinding, String> {
+    guard.ensure_active()?;
     let root = root.canonicalize().map_err(|error| error.to_string())?;
     let compiled_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize()
         .map_err(|error| format!("cannot resolve the executing adapter's authored source root: {error}"))?;
@@ -537,7 +539,7 @@ pub(crate) fn run(root: &Path, request_path: &Path) -> Result<super::runner::Pai
         return Err("unsupported selected adapter: this producer requires the same actual executable bytes as its executing driver".into());
     }
     let timeout = Duration::from_millis(request.timeout_ms);
-    let mut identity_peer = Peer::open(&adapter_file.path, &["identity"], timeout)?;
+    let mut identity_peer = Peer::open(guard,&adapter_file.path, &["identity"], timeout)?;
     let identity: AdapterIdentity = parse_strict(identity_peer.read()?.as_bytes())?;
     identity_peer.finish()?;
     if identity.schema != "a2-verification-identity/1" || identity.executable_blake3 != adapter_file.digest
@@ -546,8 +548,8 @@ pub(crate) fn run(root: &Path, request_path: &Path) -> Result<super::runner::Pai
     }
     release.manifest().core.engine_requirement.check(&identity.engine).map_err(|error| format!("release engine requirement: {error}"))?;
     adapter_file.verify()?;
-    let mut adapter = Peer::open(&adapter_file.path, &["call-stream"], timeout)?;
-    let mut oracle = Peer::open(&oracle_file.path, &[], timeout)?;
+    let mut adapter = Peer::open(guard,&adapter_file.path, &["call-stream"], timeout)?;
+    let mut oracle = Peer::open(guard,&oracle_file.path, &[], timeout)?;
     let case_observation = execute_case(&mut adapter, &mut oracle, &case)?;
     let control_observation = execute_case(&mut adapter, &mut oracle, &control)?;
     adapter.finish()?;
@@ -576,61 +578,79 @@ pub(crate) fn run(root: &Path, request_path: &Path) -> Result<super::runner::Pai
                 authored_content_digest: authored_content }, evidence: super::PairEvidenceKind::Boundary,
         }, definition, case, control, case_observation, control_observation,
     };
+    guard.ensure_active()?;
     super::runner::write_boundary_report(&root, &completed)
 }
 
-/// Numeric group identifiers cannot retain signaling authority after cleanup.
-/// Keep termination and worker failures for repeated cleanup without keeping a
-/// stale group number; only an unreaped Child may still need a later reap attempt.
-enum PeerCleanup {
-    OwnsGroup { process_group: u32 },
+/// The guard's unreaped anchor reserves identity until its signal helper finishes.
+/// Terminal local cleanup caches its result without group authority; unresolved
+/// members and pipe workers transfer to the invocation before diagnostics return.
+enum PeerCleanup<'invocation> {
+    OwnsGroup { group:ReservedChildGroup<'invocation> },
     GroupSignalConsumed { outcome: Result<(),String> },
     Cleaned { outcome: Result<(),String> },
 }
 
 /// One owner terminates the child before joining its bounded pipe workers. Blocking
 /// writes happen in the worker so a peer that stops reading cannot defeat the deadline.
-struct Peer {
-    child: Child,
+struct Peer<'invocation> {
+    child: Option<Child>,
     requests: Option<SyncSender<String>>,
     replies: Receiver<Result<String, String>>,
     writer: Option<JoinHandle<Result<(), String>>>,
     reader: Option<JoinHandle<Result<(), String>>>,
     timeout: Duration,
     cleanup_timeout: Duration,
-    cleanup: PeerCleanup,
+    cleanup: PeerCleanup<'invocation>,
+    guard:ReapingGuard<'invocation>,
 }
 
-impl Peer {
-    fn open(path: &Path, arguments: &[&str], timeout: Duration) -> Result<Self, String> {
-        Self::open_configured(path,arguments,timeout,None)
+impl<'invocation> Peer<'invocation> {
+    fn open(guard:&ReapingGuard<'invocation>,path: &Path, arguments: &[&str], timeout: Duration) -> Result<Self, String> {
+        Self::open_configured(guard,path,arguments,timeout,None)
     }
 
-    fn open_release(path: &Path, arguments: &[&str], timeout: Duration, evidence_root: &Path) -> Result<Self,String> {
-        Self::open_configured(path,arguments,timeout,Some(evidence_root))
+    fn open_release(guard:&ReapingGuard<'invocation>,path: &Path, arguments: &[&str], timeout: Duration, evidence_root: &Path) -> Result<Self,String> {
+        Self::open_configured(guard,path,arguments,timeout,Some(evidence_root))
     }
 
-    fn open_configured(path: &Path, arguments: &[&str], timeout: Duration, evidence_root: Option<&Path>) -> Result<Self, String> {
-        use std::os::unix::process::CommandExt;
+    fn open_configured(guard:&ReapingGuard<'invocation>,path: &Path, arguments: &[&str], timeout: Duration, evidence_root: Option<&Path>) -> Result<Self, String> {
+        #[cfg(not(test))]
+        let mut group=guard.spawn_anchor().map_err(|error|error.diagnostic().to_owned())?;
+        #[cfg(test)]
+        let mut group={
+            let mut anchor=Command::new("/bin/sh");
+            anchor.args(["-c","IFS= read -r blocked"]);
+            guard.spawn_test_anchor(anchor).map_err(|error|error.diagnostic().to_owned())?
+        };
         let mut command = Command::new(path);
-        command.args(arguments).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::inherit()).process_group(0);
+        command.args(arguments).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::inherit());
         if let Some(root) = evidence_root {
             command.env("A2_EVIDENCE_ROOT",root).env_remove("A2_CARDINAL");
         }
-        let mut child = command.spawn()
-            .map_err(|error| format!("cannot start {}: {error}", path.display()))?;
+        let mut child = match group.spawn_member(&mut command) {
+            Ok(child)=>child,
+            Err(error)=>{
+                let primary=error.diagnostic().to_owned();
+                return Err(match group.terminate() { Ok(())=>primary,Err(cleanup)=>format!("{primary}; cleanup: {}",cleanup.diagnostic()) });
+            },
+        };
         let mut stdin = child.stdin.take().expect("piped stdin");
         let stdout = child.stdout.take().expect("piped stdout");
         let (requests, inputs) = mpsc::sync_channel::<String>(1);
         let (outputs, replies) = mpsc::sync_channel(1);
-        let writer = std::thread::spawn(move || {
+        let mut peer=Self { child:Some(child),requests:Some(requests),replies,writer:None,reader:None,
+            timeout,cleanup_timeout:if evidence_root.is_some() { Duration::from_secs(2) } else { timeout },
+            cleanup:PeerCleanup::OwnsGroup { group },guard:guard.clone() };
+        let writer = std::thread::Builder::new().name("boundary-input".into()).spawn(move || {
             while let Ok(line) = inputs.recv() {
                 writeln!(stdin, "{line}").and_then(|()| stdin.flush())
                     .map_err(|error| format!("cannot write peer input: {error}"))?;
             }
             Ok(())
-        });
-        let reader = std::thread::spawn(move || {
+        }).map_err(|error|append_cleanup(format!("cannot launch peer input worker: {error}"),&mut [&mut peer]))?;
+        peer.writer=Some(writer);
+        let reader = std::thread::Builder::new().name("boundary-output".into()).spawn(move || {
             let mut stdout = BufReader::new(stdout);
             loop {
                 let mut bytes = Vec::new();
@@ -657,11 +677,9 @@ impl Peer {
                     Err(mpsc::TrySendError::Disconnected(_)) => return Err("peer output receiver disappeared".into()),
                 }
             }
-        });
-        let process_group = child.id();
-        Ok(Self { child, requests: Some(requests), replies, writer: Some(writer), reader: Some(reader),
-            timeout,cleanup_timeout:if evidence_root.is_some() { Duration::from_secs(2) } else { timeout },
-            cleanup:PeerCleanup::OwnsGroup { process_group } })
+        }).map_err(|error|append_cleanup(format!("cannot launch peer output worker: {error}"),&mut [&mut peer]))?;
+        peer.reader=Some(reader);
+        Ok(peer)
     }
 
     fn read(&self) -> Result<String, String> {
@@ -682,9 +700,14 @@ impl Peer {
         self.requests.take();
         let deadline = Instant::now() + self.timeout;
         loop {
-            let status = match self.child.try_wait() {
+            let status = match self.child.as_mut().ok_or("peer member cleanup is retained by the invocation")?.try_wait() {
                 Ok(status) => status,
-                Err(error) => return Err(append_cleanup(format!("peer wait: {error}"),&mut [&mut *self])),
+                Err(error) => {
+                    // A wait failure never regains owned-PID signaling permission
+                    // during later cleanup, even if another observation differs.
+                    self.guard.retain_unwaitable_member(self.child.take().expect("waiting peer owns member"),"boundary peer member");
+                    return Err(append_cleanup(format!("peer wait: {error}"),&mut [&mut *self]));
+                },
             };
             if let Some(status) = status {
                 // A wrapper may exit while its descendant still owns a pipe. Stop
@@ -724,43 +747,18 @@ impl Peer {
                     Ok(Err(failure)) => failures.push(failure),
                     Err(_) => failures.push("peer pipe worker panicked".into()),
                 }
+            } else {
+                self.guard.retain_result_worker(worker,"boundary pipe worker");
             }
         }
         if failures.is_empty() { Ok(()) } else { Err(failures.join("; ")) }
     }
 
     fn stop_group(&mut self) -> Result<(), String> {
-        let process_group = match &self.cleanup {
-            PeerCleanup::OwnsGroup { process_group } => *process_group,
-            PeerCleanup::GroupSignalConsumed { outcome } | PeerCleanup::Cleaned { outcome } => return outcome.clone(),
+        let outcome=match &mut self.cleanup {
+            PeerCleanup::OwnsGroup { group }=>group.terminate().map_err(|error|error.diagnostic().to_owned()),
+            PeerCleanup::GroupSignalConsumed { outcome } | PeerCleanup::Cleaned { outcome }=>return outcome.clone(),
         };
-        // Group numbers may be reused after reap. Consume numeric signaling
-        // authority before the attempt; an error is retained, not retried against
-        // a potentially unrelated group. The unreaped Child remains separately owned.
-        self.cleanup = PeerCleanup::GroupSignalConsumed { outcome:Err("group termination attempt did not complete".into()) };
-        fn signal_group(signal: &str, group: &str, timeout: Duration) -> Result<bool, String> {
-            let mut command = Command::new("/bin/kill").args([signal, group])
-                .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null()).spawn()
-                .map_err(|error| format!("cannot signal peer process group: {error}"))?;
-            let deadline = Instant::now() + timeout;
-            loop {
-                match command.try_wait() {
-                    Ok(Some(status)) => return Ok(status.success()),
-                    Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(1)),
-                    result => {
-                        let _ = command.kill();
-                        let _ = command.wait();
-                        return Err(format!("process group signal did not complete: {result:?}"));
-                    }
-                }
-            }
-        }
-        let group = format!("-{process_group}");
-        let outcome = (|| {
-            if signal_group("-KILL", &group, self.cleanup_timeout)? || !signal_group("-0", &group, self.cleanup_timeout)? {
-                Ok(())
-            } else { Err("peer process group survived termination".into()) }
-        })();
         self.cleanup = PeerCleanup::GroupSignalConsumed { outcome:outcome.clone() };
         outcome
     }
@@ -770,32 +768,39 @@ impl Peer {
         self.requests.take();
         let mut failures = Vec::new();
         if let Err(error) = self.stop_group() { failures.push(error); }
-        let reaped = match self.child.try_wait() {
+        let reaped=if let Some(mut child)=self.child.take() {
+        let mut lost_wait_ownership=false;
+        let reaped = match child.try_wait() {
             Ok(Some(_)) => Ok(()),
             Ok(None) => {
-                if let Err(error) = self.child.kill() { failures.push(format!("peer termination: {error}")); }
+                if let Err(error) = child.kill() { failures.push(format!("peer termination: {error}")); }
                 let deadline = Instant::now() + self.cleanup_timeout;
                 loop {
-                    match self.child.try_wait() {
+                    match child.try_wait() {
                         Ok(Some(_)) => break Ok(()),
                         Ok(None) if Instant::now() < deadline => std::thread::yield_now(),
                         Ok(None) => break Err("peer was not reaped before the cleanup deadline".into()),
-                        Err(error) => break Err(format!("peer reap: {error}")),
+                        Err(error) => { lost_wait_ownership=true; break Err(format!("peer reap: {error}")); },
                     }
                 }
             }
-            Err(error) => Err(format!("peer wait during cleanup: {error}")),
+            Err(error) => { lost_wait_ownership=true; Err(format!("peer wait during cleanup: {error}")) },
         };
+        if reaped.is_ok() { self.child=Some(child); }
+        else if lost_wait_ownership { self.guard.retain_unwaitable_member(child,"boundary peer member"); }
+        else { self.guard.retain_member(child,"boundary peer member"); }
+        reaped
+        } else { Err("member wait ownership is retained by the invocation".into()) };
         if let Err(error) = &reaped { failures.push(error.clone()); }
         if let Err(error) = self.join_workers() { failures.push(error); }
         let outcome = if failures.is_empty() { Ok(()) } else { Err(failures.join("; ")) };
-        self.cleanup = if reaped.is_ok() { PeerCleanup::Cleaned { outcome:outcome.clone() } }
-            else { PeerCleanup::GroupSignalConsumed { outcome:outcome.clone() } };
+        if let Err(error)=&outcome { self.guard.record_cleanup_failure(error); }
+        self.cleanup = PeerCleanup::Cleaned { outcome:outcome.clone() };
         outcome
     }
 }
 
-impl Drop for Peer {
+impl Drop for Peer<'_> {
     fn drop(&mut self) {
         // Earlier execution errors remain primary; cleanup terminates and reaps the
         // owned process before waiting for its pipe workers. Explicit release-init
@@ -1111,7 +1116,8 @@ impl CompletedReleaseInitPair {
     }
 }
 
-pub(crate) fn run_release_init(root: &Path, request_path: &Path) -> Result<super::runner::PairReportBinding,String> {
+pub(crate) fn run_release_init(root: &Path, request_path: &Path, guard:&ReapingGuard<'_>) -> Result<super::runner::PairReportBinding,String> {
+    guard.ensure_active()?;
     let root = root.canonicalize().map_err(|error| error.to_string())?;
     let compiled_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().map_err(|error| error.to_string())?;
     if root != compiled_root { return Err("unsupported execution root: release-init requires the actual compile-time source root".into()); }
@@ -1149,7 +1155,7 @@ pub(crate) fn run_release_init(root: &Path, request_path: &Path) -> Result<super
     super::runner::executable_digest(&oracle_file.path)?;
     if adapter_file.digest != driver_file.digest { return Err("release-init requires the selected adapter to be the executing driver's actual bytes".into()); }
     let deadline = InitDeadline(Instant::now() + Duration::from_millis(request.timeout_ms));
-    let mut identity_peer = Peer::open_release(&adapter_file.path,&["identity"],deadline.remaining()?,&request.evidence_root)?;
+    let mut identity_peer = Peer::open_release(guard,&adapter_file.path,&["identity"],deadline.remaining()?,&request.evidence_root)?;
     let identity_result = (|| {
         identity_peer.timeout = deadline.remaining()?;
         let identity: AdapterIdentity = parse_strict(identity_peer.read()?.as_bytes())?;
@@ -1164,9 +1170,9 @@ pub(crate) fn run_release_init(root: &Path, request_path: &Path) -> Result<super
     })();
     let identity = identity_result.map_err(|error| append_cleanup(error,&mut [&mut identity_peer]))?;
     adapter_file.verify()?;
-    let mut adapter = Peer::open_release(&adapter_file.path,&["call-stream"],deadline.remaining()?,&request.evidence_root)?;
+    let mut adapter = Peer::open_release(guard,&adapter_file.path,&["call-stream"],deadline.remaining()?,&request.evidence_root)?;
     let oracle_timeout = deadline.remaining().map_err(|error| append_cleanup(error,&mut [&mut adapter]))?;
-    let mut oracle = match Peer::open_release(&oracle_file.path,&[],oracle_timeout,&request.evidence_root) {
+    let mut oracle = match Peer::open_release(guard,&oracle_file.path,&[],oracle_timeout,&request.evidence_root) {
         Ok(peer) => peer,
         Err(error) => return Err(append_cleanup(error,&mut [&mut adapter])),
     };
@@ -1208,6 +1214,7 @@ pub(crate) fn run_release_init(root: &Path, request_path: &Path) -> Result<super
     let completed = CompletedReleaseInitPair { definition,header,case,control,case_observation,control_observation,
         snapshots:source_snapshots,fixtures,source_root:root.clone() };
     completed.verify_inputs()?;
+    guard.ensure_active()?;
     super::runner::write_release_init_report(&root,&completed)
 }
 
@@ -1406,37 +1413,41 @@ mod tests {
 
     #[test]
     fn matrix_boundary_harness_ipc_requires_answer_and_successful_exit() {
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
         let request = request();
         let line = wire2::encode_record(&record(&request, ResultClass::Refused("invalid".into())));
         let script = format!("IFS= read -r request; printf '%s\\n' '{line}'; exit 0");
-        let mut peer = Peer::open(Path::new("/bin/sh"), &["-c", &script], Duration::from_secs(1)).unwrap();
+        let mut peer = Peer::open(&guard,Path::new("/bin/sh"), &["-c", &script], Duration::from_secs(1)).unwrap();
         assert!(matches!(peer.ask(&request).unwrap().result, ResultClass::Refused(_)));
         peer.finish().unwrap();
         let script = format!("IFS= read -r request; printf '%s\\n' '{line}'; exit 7");
-        let mut failed = Peer::open(Path::new("/bin/sh"), &["-c", &script], Duration::from_secs(1)).unwrap();
+        let mut failed = Peer::open(&guard,Path::new("/bin/sh"), &["-c", &script], Duration::from_secs(1)).unwrap();
         failed.ask(&request).unwrap();
         assert!(failed.finish().is_err());
     }
 
     #[test]
     fn matrix_boundary_harness_ipc_timeout_cannot_complete() {
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
         let script = "IFS= read -r request; IFS= read -r never_delivered";
-        let mut peer = Peer::open(Path::new("/bin/sh"), &["-c", script], Duration::from_millis(25)).unwrap();
+        let mut peer = Peer::open(&guard,Path::new("/bin/sh"), &["-c", script], Duration::from_millis(25)).unwrap();
         assert!(peer.ask(&request()).is_err());
         peer.stop_group().unwrap();
-        assert!(!peer.child.wait().unwrap().success());
+        assert!(!peer.child.as_mut().unwrap().wait().unwrap().success());
         peer.requests.take();
         peer.join_workers().unwrap();
     }
 
-    fn assert_surrogate_survives_completed_peer(mut completed: Peer) {
-        let mut surrogate = Peer::open(Path::new("/bin/sh"),
+    fn assert_surrogate_survives_completed_peer(completed: Peer<'_>) {
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut surrogate = Peer::open(&guard,Path::new("/bin/sh"),
             &["-c","IFS= read -r probe; printf '%s\\n' still-owned; IFS= read -r eof"],Duration::from_secs(1)).unwrap();
-        // Rebind only a test-owned numeric group to model identifier reuse. No
-        // unrelated processes or host PID allocation are involved in this witness.
-        if let PeerCleanup::OwnsGroup { process_group } = &mut completed.cleanup {
-            *process_group = surrogate.child.id();
-        }
+        // A completed peer no longer owns a reservation or any raw group number.
+        // The separately owned live surrogate still witnesses repeated Drop cleanup.
+        assert!(matches!(completed.cleanup,PeerCleanup::Cleaned { .. }));
         drop(completed);
         surrogate.requests.as_ref().unwrap().send("probe".into()).unwrap();
         let reply = surrogate.read();
@@ -1446,7 +1457,9 @@ mod tests {
 
     #[test]
     fn matrix_peer_lifecycle_finished_identity_cannot_signal_a_reused_test_group_on_drop() {
-        let mut identity = Peer::open(Path::new("/bin/sh"),&["-c","printf '%s\\n' identity"],Duration::from_secs(1)).unwrap();
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut identity = Peer::open(&guard,Path::new("/bin/sh"),&["-c","printf '%s\\n' identity"],Duration::from_secs(1)).unwrap();
         assert_eq!(identity.read().unwrap(),"identity");
         identity.finish().unwrap();
         assert_surrogate_survives_completed_peer(identity);
@@ -1454,7 +1467,9 @@ mod tests {
 
     #[test]
     fn matrix_peer_lifecycle_explicit_abort_cannot_signal_a_reused_test_group_on_drop() {
-        let mut stopped = Peer::open(Path::new("/bin/sh"),&["-c","IFS= read -r blocked"],Duration::from_secs(1)).unwrap();
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut stopped = Peer::open(&guard,Path::new("/bin/sh"),&["-c","IFS= read -r blocked"],Duration::from_secs(1)).unwrap();
         stopped.abort().unwrap();
         stopped.abort().unwrap();
         assert_surrogate_survives_completed_peer(stopped);
@@ -1462,7 +1477,9 @@ mod tests {
 
     #[test]
     fn matrix_peer_lifecycle_worker_failure_keeps_its_error_without_a_second_group_signal() {
-        let mut failed = Peer::open(Path::new("/bin/sh"),&["-c","printf partial"],Duration::from_secs(1)).unwrap();
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut failed = Peer::open(&guard,Path::new("/bin/sh"),&["-c","printf partial"],Duration::from_secs(1)).unwrap();
         assert!(failed.read().is_err());
         let failure = failed.abort().unwrap_err();
         assert_eq!(failed.abort().unwrap_err(),failure,"repeated cleanup must retain the observed worker error");
@@ -1471,27 +1488,87 @@ mod tests {
 
     #[test]
     fn matrix_peer_lifecycle_nonzero_finish_cleans_up_without_retaining_group_authority() {
-        let mut failed = Peer::open(Path::new("/bin/sh"),&["-c","printf '%s\\n' reply; exit 7"],Duration::from_secs(1)).unwrap();
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut failed = Peer::open(&guard,Path::new("/bin/sh"),&["-c","printf '%s\\n' reply; exit 7"],Duration::from_secs(1)).unwrap();
         assert_eq!(failed.read().unwrap(),"reply");
         assert!(failed.finish().unwrap_err().contains("peer exited with"));
-        assert_eq!(failed.child.try_wait().unwrap().unwrap().code(),Some(7));
+        assert_eq!(failed.child.as_mut().unwrap().try_wait().unwrap().unwrap().code(),Some(7));
         failed.abort().unwrap();
         assert_surrogate_survives_completed_peer(failed);
     }
 
     #[test]
     fn matrix_peer_lifecycle_finish_timeout_terminates_and_reaps_without_a_second_group_signal() {
-        let mut stalled = Peer::open(Path::new("/bin/sh"),&["-c","while :; do :; done"],Duration::from_millis(25)).unwrap();
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut stalled = Peer::open(&guard,Path::new("/bin/sh"),&["-c","while :; do :; done"],Duration::from_millis(25)).unwrap();
+        // Execution timeout and cleanup budget are different contracts. Leave a
+        // bounded cleanup interval to observe the killed child under host load.
+        stalled.cleanup_timeout=Duration::from_secs(1);
         assert!(stalled.finish().unwrap_err().contains("before the deadline"));
-        assert!(!stalled.child.try_wait().unwrap().unwrap().success());
+        assert!(!stalled.child.as_mut().unwrap().try_wait().unwrap().unwrap().success());
         stalled.abort().unwrap();
         assert_surrogate_survives_completed_peer(stalled);
     }
 
+    #[test]
+    fn matrix_peer_lifecycle_exited_wrapper_still_stops_its_pipe_descendant() {
+        let mut invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut peer=Peer::open(&guard,Path::new("/bin/sh"),
+            &["-c","printf '%s\\n' identity; /bin/sh -c 'while :; do :; done' & exit 0"],Duration::from_secs(1)).unwrap();
+        assert_eq!(peer.read().unwrap(),"identity");
+        peer.finish().unwrap();
+        assert!(peer.reader.is_none() && peer.writer.is_none());
+        drop(peer);
+        drop(guard);
+        invocation.shutdown().unwrap();
+    }
+
+    #[test]
+    fn matrix_peer_lifecycle_pending_worker_stays_owned_after_error_presentation() {
+        let mut invocation=crate::child_group::InvocationOwner::new(Duration::from_millis(20));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut peer=Peer::open(&guard,Path::new("/bin/sh"),&["-c","exit 0"],Duration::from_secs(1)).unwrap();
+        peer.finish().unwrap();
+        let (release,wait)=mpsc::channel();
+        peer.reader=Some(std::thread::spawn(move || {
+            wait.recv().unwrap();
+            Err("owned pending worker terminal error".into())
+        }));
+        peer.cleanup_timeout=Duration::from_millis(10);
+        let presented=peer.join_workers().unwrap_err();
+        assert!(presented.contains("pipe worker did not stop"));
+        drop(peer);
+        assert!(guard.ensure_active().is_err());
+        drop(guard);
+        assert!(invocation.shutdown().is_err());
+        release.send(()).unwrap();
+        let error=invocation.shutdown().unwrap_err();
+        assert!(error.contains("owned pending worker terminal error"));
+    }
+
+    #[test]
+    fn matrix_peer_lifecycle_drop_retains_a_joined_reader_failure() {
+        let mut invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let peer=Peer::open(&guard,Path::new("/bin/sh"),&["-c","printf partial"],Duration::from_secs(1)).unwrap();
+        let primary=peer.read().unwrap_err();
+        assert!(primary.contains("unterminated"));
+        drop(peer);
+        assert!(guard.ensure_active().is_err());
+        drop(guard);
+        let cleanup=invocation.shutdown().unwrap_err();
+        assert!(cleanup.contains("unterminated"),"Drop must retain the joined worker's cleanup failure");
+    }
+
     fn surplus_stdout_cannot_complete(request: Request, result: ResultClass, suffix: &str) {
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
         let expected = wire2::encode_record(&record(&request, result));
         let script = format!("printf '%s\\n' '{expected}'; printf '%s' '{suffix}'");
-        let mut peer = Peer::open(Path::new("/bin/sh"), &["-c", &script], Duration::from_secs(1)).unwrap();
+        let mut peer = Peer::open(&guard,Path::new("/bin/sh"), &["-c", &script], Duration::from_secs(1)).unwrap();
         // Waiting before consuming the expected reply deterministically fills the
         // bounded queue before the reader sees the surplus output. The owner still
         // joins the worker and observes its terminal result in finish.
@@ -1759,8 +1836,10 @@ mod tests {
         };
         // These controlled peers prove IPC and lifecycle plumbing only. They cannot
         // create a completed producer capability or qualify release semantics.
-        let mut adapter = Peer::open_release(Path::new("/bin/sh"),&["-c",&script("rust-adapter")],Duration::from_secs(1),&scratch.0).unwrap();
-        let mut oracle = Peer::open_release(Path::new("/bin/sh"),&["-c",&script("lean-oracle")],Duration::from_secs(1),&scratch.0).unwrap();
+        let invocation=crate::child_group::InvocationOwner::new(Duration::from_secs(1));
+        let guard=ReapingGuard::test_guard(&invocation);
+        let mut adapter = Peer::open_release(&guard,Path::new("/bin/sh"),&["-c",&script("rust-adapter")],Duration::from_secs(1),&scratch.0).unwrap();
+        let mut oracle = Peer::open_release(&guard,Path::new("/bin/sh"),&["-c",&script("lean-oracle")],Duration::from_secs(1),&scratch.0).unwrap();
         let deadline = InitDeadline(Instant::now() + Duration::from_secs(2));
         let refused = observe_init(&mut adapter,&mut oracle,&case,&definition.case_expected,&deadline).unwrap();
         let accepted = observe_init(&mut adapter,&mut oracle,&control,&definition.control_expected,&deadline).unwrap();
