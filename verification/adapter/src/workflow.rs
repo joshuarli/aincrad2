@@ -10,7 +10,7 @@ use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::profiles::Profile;
 use crate::status::{self, Status};
@@ -272,6 +272,43 @@ pub struct DrillReport {
     pub stderr: String,
 }
 
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct DrillHeader {
+    actual_server_digest: String,
+    driver_digest: String,
+    evidence: String,
+    release: String,
+}
+
+#[derive(Clone, Deserialize, Serialize)]
+#[serde(deny_unknown_fields)]
+struct DriverDrillRecord {
+    case: String,
+    status: Status,
+    host: String,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    boundary: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    fault: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    event: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    cursor: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    historical_receipts_after_revoke: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    scope: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    altered_digest: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    application_order: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    normalized_applications: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    suffix_controls: Option<String>,
+}
+
 const REQUIRED_DRILL_CASES: &[&str] = &[
     "A41-before-commit",
     "A41-killed-before-commit",
@@ -372,6 +409,8 @@ fn run_drill_driver(
 ) -> Result<DrillReport, String> {
     let stdout_path = scratch.join("drills.stdout");
     let stderr_path = scratch.join("drills.stderr");
+    let server_digest = crate::evidence::digest_file(server)?;
+    let driver_digest = crate::evidence::digest_file(driver)?;
     let stdout = std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -437,7 +476,7 @@ fn run_drill_driver(
             stderr,
         });
     }
-    let cases = parse_drill_cases(&stdout)?;
+    let cases = parse_drill_cases(&stdout, &server_digest, &driver_digest, release)?;
     let status = status::aggregate(cases.iter().map(|case| case.status));
     Ok(DrillReport {
         status,
@@ -448,54 +487,44 @@ fn run_drill_driver(
     })
 }
 
-fn parse_drill_cases(stdout: &str) -> Result<Vec<DrillCase>, String> {
+fn parse_drill_cases(
+    stdout: &str,
+    expected_server_digest: &str,
+    expected_driver_digest: &str,
+    expected_release: &Path,
+) -> Result<Vec<DrillCase>, String> {
+    let expected_release = expected_release
+        .to_str()
+        .ok_or("drill release path must be UTF-8")?;
+    let mut lines = stdout.lines().filter(|line| !line.trim().is_empty());
+    let header_line = lines
+        .next()
+        .ok_or("durability drill omitted its subject metadata")?;
+    let header: DrillHeader = a2_release::decode_json(header_line.as_bytes(), "durability drill header")
+        .map_err(|error| format!("durability drill header: {error}"))?;
+    if header.actual_server_digest != expected_server_digest
+        || header.driver_digest != expected_driver_digest
+        || header.evidence != "recovery-drill"
+        || header.release != expected_release
+    {
+        return Err("durability drill subject metadata differs from the executed inputs".into());
+    }
+
     let mut cases = Vec::new();
     let mut seen = BTreeSet::new();
-    let mut metadata_seen = false;
-    for line in stdout.lines().filter(|line| !line.trim().is_empty()) {
-        let value: serde_json::Value = serde_json::from_str(line)
-            .map_err(|e| format!("drill stdout contains a non-JSON line: {e}"))?;
-        let Some(id) = value.get("case").and_then(serde_json::Value::as_str) else {
-            let is_metadata = value.as_object().is_some_and(|record| {
-                record.len() == 4
-                    && ["actual_server_digest", "driver_digest"].iter().all(|field| {
-                        record
-                            .get(*field)
-                            .and_then(serde_json::Value::as_str)
-                            .is_some_and(is_digest)
-                    })
-                    && record
-                        .get("release")
-                        .and_then(serde_json::Value::as_str)
-                        .is_some_and(|release| Path::new(release).is_absolute())
-                    && record.get("evidence").and_then(serde_json::Value::as_str) == Some("recovery-drill")
-            });
-            if is_metadata && !metadata_seen && cases.is_empty() {
-                metadata_seen = true;
-                continue;
-            }
-            return Err("durability drill emitted an unexpected non-case JSON record".into());
-        };
-        if !seen.insert(id.to_owned()) {
-            return Err(format!("durability drill repeated case {id}"));
+    for line in lines {
+        let record: DriverDrillRecord = a2_release::decode_json(line.as_bytes(), "durability drill case")
+            .map_err(|error| format!("durability drill case: {error}"))?;
+        if !seen.insert(record.case.clone()) {
+            return Err(format!("durability drill repeated case {}", record.case));
         }
-        let status = match value.get("status").and_then(serde_json::Value::as_str) {
-            Some("pass") => Status::Pass,
-            Some("fail") => Status::Fail,
-            Some("not-run") => Status::NotRun,
-            Some("inconclusive") => Status::Inconclusive,
-            Some("unsupported") => Status::Unsupported,
-            Some("not-applicable") => Status::NotApplicable,
-            _ => return Err(format!("durability drill case {id} has no recognized status")),
-        };
+        validate_drill_record(&record)?;
         cases.push(DrillCase {
-            id: id.to_owned(),
-            status,
-            evidence: value,
+            id: record.case.clone(),
+            status: record.status,
+            evidence: serde_json::to_value(record)
+                .map_err(|error| format!("serialize validated durability drill case: {error}"))?,
         });
-    }
-    if !metadata_seen {
-        return Err("durability drill omitted its subject metadata".into());
     }
     let expected: BTreeSet<_> = REQUIRED_DRILL_CASES.iter().copied().collect();
     let actual: BTreeSet<_> = seen.iter().map(String::as_str).collect();
@@ -507,6 +536,77 @@ fn parse_drill_cases(stdout: &str) -> Result<Vec<DrillCase>, String> {
         ));
     }
     Ok(cases)
+}
+
+fn validate_drill_record(record: &DriverDrillRecord) -> Result<(), String> {
+    let expected_host = match record.case.as_str() {
+        "A44" => "actual-server + separately nominated library reader",
+        "A06-applied-wait-retry" => "actual-server mutations + separately nominated subjective reader and checkpoint extraction",
+        "A43-altered-executable" => "actual copied server executable",
+        _ => "actual-server",
+    };
+    if record.host != expected_host {
+        return Err(format!("durability drill execution scope mismatch: {}", record.case));
+    }
+    if record.case == "A43-altered-executable"
+        && (record.altered_digest.as_deref().is_none_or(|digest| !is_digest(digest))
+            || record.scope.as_deref()
+                != Some("same code, harmless trailing byte; different executable digest, not different semantics"))
+    {
+        return Err("altered executable drill is missing its exact alternate digest or scope".into());
+    }
+    if record.case == "A06-applied-wait-retry"
+        && (record.normalized_applications != Some(1)
+            || record.scope.as_deref() != Some("Wait application; currency transfer not claimed")
+            || record.suffix_controls.as_deref().is_none_or(str::is_empty)
+            || record.application_order.as_deref().is_none_or(|order| order.parse::<u64>().is_err()))
+    {
+        return Err("retry drill application count/order/scope/control missing".into());
+    }
+    if ["A41-killed-before-commit", "A41-lost-commit-ack"].contains(&record.case.as_str())
+        && record.fault.as_deref().is_none_or(str::is_empty)
+    {
+        return Err(format!("{} is missing its fault boundary", record.case));
+    }
+    if record.case == "A41-after-commit"
+        && record.boundary.as_deref()
+            != Some("after successful acknowledgement; lost acknowledgement is separate")
+    {
+        return Err("acknowledged commit was relabelled as a lost acknowledgement".into());
+    }
+    if record.case == "A44"
+        && (record.cursor.as_deref()
+            != Some("principal-scoped; generation checked when reading observation")
+            || record.historical_receipts_after_revoke.as_deref() != Some("permitted"))
+    {
+        return Err("hybrid recipient drill is missing its reader/receipt scope".into());
+    }
+    if record.case == "A41-after-publish-before-ack" {
+        if record.fault.as_deref().is_none_or(str::is_empty) {
+            return Err("publication drill is missing its fault boundary".into());
+        }
+        let event = record.event.as_deref().ok_or("publication drill is missing its event identity")?;
+        validate_drill_event(event)?;
+    }
+    Ok(())
+}
+
+fn validate_drill_event(event: &str) -> Result<(), String> {
+    let mut parts = event.rsplitn(3, ':');
+    let ordinal = parts.next().ok_or("publication event ordinal missing")?;
+    let position = parts.next().ok_or("publication event position missing")?;
+    let realm = parts.next().filter(|realm| !realm.is_empty()).ok_or("publication event realm missing")?;
+    let _ = realm;
+    for value in [position, ordinal] {
+        if value.is_empty()
+            || !value.bytes().all(|byte| byte.is_ascii_digit())
+            || (value.len() > 1 && value.starts_with('0'))
+            || value.parse::<u64>().is_err()
+        {
+            return Err("publication event has noncanonical position/ordinal".into());
+        }
+    }
+    Ok(())
 }
 
 fn is_digest(value: &str) -> bool {
@@ -798,78 +898,108 @@ fn parse_loopback_binding(output: &str) -> Result<String, String> {
 
 struct ChildOwner {
     child: Child,
-    finished: bool,
+    direct_child_reaped: bool,
+    #[cfg(unix)]
+    process_group_cleaned: bool,
 }
 
 impl ChildOwner {
     fn new(child: Child) -> Self {
         Self {
             child,
-            finished: false,
+            direct_child_reaped: false,
+            #[cfg(unix)]
+            process_group_cleaned: false,
         }
     }
 
     fn wait(&mut self, timeout: Duration) -> (Option<ExitStatus>, bool, Option<String>) {
         let deadline = Instant::now() + timeout;
-        loop {
+        let (exit, timed_out, wait_error) = loop {
             match self.child.try_wait() {
                 Ok(Some(status)) => {
-                    self.finished = true;
-                    return (Some(status), false, None);
+                    self.direct_child_reaped = true;
+                    break (Some(status), false, None);
                 }
                 Ok(None) if Instant::now() < deadline => {
                     std::thread::sleep(Duration::from_millis(25));
                 }
                 Ok(None) => {
-                    let cleanup = self.stop();
-                    return (None, true, cleanup.err());
+                    break (None, true, None);
                 }
                 Err(error) => {
-                    let cleanup = self.stop();
-                    let detail = match cleanup {
-                        Ok(()) => error.to_string(),
-                        Err(cleanup) => format!("{error}; child cleanup failed: {cleanup}"),
-                    };
-                    return (None, false, Some(detail));
+                    break (None, false, Some(error.to_string()));
+                }
+            }
+        };
+        let cleanup_error = self.cleanup().err();
+        let wait_error = match (wait_error, cleanup_error) {
+            (Some(primary), Some(cleanup)) => Some(format!("{primary}; child cleanup failed: {cleanup}")),
+            (Some(primary), None) => Some(primary),
+            (None, Some(cleanup)) => Some(format!("child cleanup failed: {cleanup}")),
+            (None, None) => None,
+        };
+        (exit, timed_out, wait_error)
+    }
+
+    /// On Unix, stop the owned process group, then reap this direct child. Descendants
+    /// reparented by the group kill are reaped by the OS process reaper; this owner can
+    /// wait only for the child it spawned. Other targets stop only the direct child.
+    fn cleanup(&mut self) -> Result<(), String> {
+        let mut failures = Vec::new();
+        #[cfg(unix)]
+        if !self.process_group_cleaned {
+            match Command::new("/bin/kill")
+                .args(["-KILL", &format!("-{}", self.child.id())])
+                .env("LC_ALL", "C")
+                .output()
+            {
+                Ok(output) if output.status.success() => self.process_group_cleaned = true,
+                Ok(output) if String::from_utf8_lossy(&output.stderr).contains("No such process") => {
+                    self.process_group_cleaned = true;
+                }
+                Ok(output) => failures.push(format!(
+                    "kill drill process group: {}",
+                    String::from_utf8_lossy(&output.stderr).trim()
+                )),
+                Err(error) => failures.push(format!("kill drill process group: {error}")),
+            }
+        }
+
+        if !self.direct_child_reaped {
+            match self.child.try_wait() {
+                Ok(Some(_)) => self.direct_child_reaped = true,
+                Ok(None) | Err(_) => {
+                    let kill_error = self.child.kill().err();
+                    match self.child.wait() {
+                        Ok(_) => self.direct_child_reaped = true,
+                        Err(error) => failures.push(match kill_error {
+                            Some(kill) => format!("kill durability drill process: {kill}; reap durability drill process: {error}"),
+                            None => format!("reap durability drill process: {error}"),
+                        }),
+                    }
                 }
             }
         }
-    }
 
-    fn stop(&mut self) -> Result<(), String> {
         #[cfg(unix)]
-        {
-            let group = Command::new("/bin/kill")
-                .args(["-KILL", &format!("-{}", self.child.id())])
-                .status()
-                .map_err(|e| format!("kill drill process group: {e}"))?;
-            if !group.success() {
-                let _ = self.child.kill();
-            }
-        }
+        let complete = self.process_group_cleaned && self.direct_child_reaped;
         #[cfg(not(unix))]
-        self.child
-            .kill()
-            .map_err(|e| format!("kill durability drill process: {e}"))?;
-        let status = self
-            .child
-            .wait()
-            .map_err(|e| format!("reap durability drill process: {e}"))?;
-        self.finished = true;
-        if status.success() {
+        let complete = self.direct_child_reaped;
+        if complete && failures.is_empty() {
             Ok(())
+        } else if failures.is_empty() {
+            Err("child cleanup is incomplete".into())
         } else {
-            Ok(())
+            Err(failures.join("; "))
         }
     }
 }
 
 impl Drop for ChildOwner {
     fn drop(&mut self) {
-        if !self.finished {
-            if let Err(error) = self.stop() {
-                eprintln!("workflow child cleanup: {error}");
-            }
+        if let Err(error) = self.cleanup() {
+            eprintln!("workflow child cleanup: {error}");
         }
     }
 }
@@ -877,6 +1007,8 @@ impl Drop for ChildOwner {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(unix)]
+    use std::io::{BufRead, BufReader};
 
     fn complete_result(check: FullCheck) -> CheckResult {
         if check.requires_rows() {
@@ -1000,13 +1132,159 @@ mod tests {
         });
         let cases = REQUIRED_DRILL_CASES
             .iter()
-            .map(|id| serde_json::json!({"case": id, "status": "pass"}).to_string())
+            .map(|id| {
+                let host = match *id {
+                    "A44" => "actual-server + separately nominated library reader",
+                    "A06-applied-wait-retry" => "actual-server mutations + separately nominated subjective reader and checkpoint extraction",
+                    "A43-altered-executable" => "actual copied server executable",
+                    _ => "actual-server",
+                };
+                let mut record = serde_json::json!({"case": id, "status": "pass", "host": host});
+                match *id {
+                    "A41-killed-before-commit" | "A41-lost-commit-ack" => {
+                        record["fault"] = serde_json::json!("test fault boundary");
+                    }
+                    "A41-after-commit" => {
+                        record["boundary"] = serde_json::json!("after successful acknowledgement; lost acknowledgement is separate");
+                    }
+                    "A41-after-publish-before-ack" => {
+                        record["fault"] = serde_json::json!("ack blocked by test lock");
+                        record["event"] = serde_json::json!("realm:1:2");
+                    }
+                    "A44" => {
+                        record["cursor"] = serde_json::json!("principal-scoped; generation checked when reading observation");
+                        record["historical_receipts_after_revoke"] = serde_json::json!("permitted");
+                    }
+                    "A43-wrong-build" => {
+                        record["scope"] = serde_json::json!("durable identity mismatch; altered actual executable checked separately below");
+                    }
+                    "A43-altered-executable" => {
+                        record["scope"] = serde_json::json!("same code, harmless trailing byte; different executable digest, not different semantics");
+                        record["altered_digest"] = serde_json::json!("b".repeat(64));
+                    }
+                    "A06-applied-wait-retry" => {
+                        record["normalized_applications"] = serde_json::json!(1);
+                        record["application_order"] = serde_json::json!("42");
+                        record["suffix_controls"] = serde_json::json!("same seed and payload");
+                        record["scope"] = serde_json::json!("Wait application; currency transfer not claimed");
+                    }
+                    _ => {}
+                }
+                record.to_string()
+            })
             .collect::<Vec<_>>()
             .join("\n");
         let complete = format!("{metadata}\n{cases}");
-        assert_eq!(parse_drill_cases(&complete).unwrap().len(), REQUIRED_DRILL_CASES.len());
-        assert!(parse_drill_cases(&cases).is_err());
-        assert!(parse_drill_cases("{\"case\":\"A41-before-commit\",\"status\":\"pass\"}").is_err());
-        assert!(parse_drill_cases(&format!("{cases}\n{{\"extra\":true}}")).is_err());
+        let parse = |stdout: &str| parse_drill_cases(stdout, &digest, &digest, Path::new("/release"));
+        assert_eq!(parse(&complete).unwrap().len(), REQUIRED_DRILL_CASES.len());
+        assert!(parse(&cases).is_err());
+        assert!(parse(&format!("{metadata}\n{{\"case\":\"A41-before-commit\",\"status\":\"pass\",\"host\":\"actual-server\"}}" )).is_err());
+        assert!(parse(&format!("{complete}\n{{\"extra\":true}}")).is_err());
+
+        let duplicate_status = format!(
+            "{metadata}\n{{\"case\":\"A41-before-commit\",\"status\":\"fail\",\"status\":\"pass\",\"host\":\"actual-server\"}}"
+        );
+        assert!(parse(&duplicate_status).unwrap_err().contains("duplicate"));
+        let duplicate_header = format!(
+            "{{\"actual_server_digest\":\"{digest}\",\"driver_digest\":\"{digest}\",\"release\":\"/wrong\",\"evidence\":\"invalid\",\"evidence\":\"recovery-drill\"}}\n{cases}"
+        );
+        assert!(parse(&duplicate_header).unwrap_err().contains("duplicate"));
+        let unknown_header = format!(
+            "{{\"actual_server_digest\":\"{digest}\",\"driver_digest\":\"{digest}\",\"release\":\"/release\",\"evidence\":\"recovery-drill\",\"extra\":true}}\n{cases}"
+        );
+        assert!(parse(&unknown_header).unwrap_err().contains("unknown field"));
+        let unknown_case = format!(
+            "{metadata}\n{{\"case\":\"A41-before-commit\",\"status\":\"pass\",\"host\":\"actual-server\",\"extra\":true}}"
+        );
+        assert!(parse(&unknown_case).unwrap_err().contains("unknown field"));
+        let wrong_subject = complete.replace("/release", "/other");
+        assert!(parse(&wrong_subject).unwrap_err().contains("subject metadata"));
+        let wrong_case_scope = complete.replace("\"host\":\"actual-server\"", "\"host\":\"claimed-server\"");
+        assert!(parse(&wrong_case_scope).unwrap_err().contains("execution scope"));
+    }
+
+    #[cfg(unix)]
+    fn drill_with_descendant(exit_code: Option<i32>) -> (Child, u32) {
+        use std::os::unix::process::CommandExt;
+
+        let script = match exit_code {
+            Some(code) => format!("cat >/dev/null & echo $!; exit {code}"),
+            None => "cat >/dev/null & echo $!; wait".into(),
+        };
+        let mut command = Command::new("sh");
+        command
+            .arg("-c")
+            .arg(script)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .process_group(0);
+        let mut child = command.spawn().unwrap();
+        let mut output = BufReader::new(child.stdout.take().unwrap());
+        let mut line = String::new();
+        output.read_line(&mut line).unwrap();
+        let descendant = line.trim().parse().unwrap();
+        (child, descendant)
+    }
+
+    #[cfg(unix)]
+    fn process_is_live(pid: u32) -> bool {
+        let output = Command::new("ps")
+            .args(["-o", "stat=", "-p", &pid.to_string()])
+            .output()
+            .unwrap();
+        output.status.success()
+            && !String::from_utf8_lossy(&output.stdout)
+                .trim_start()
+                .starts_with('Z')
+    }
+
+    #[cfg(unix)]
+    fn process_stops(pid: u32) -> bool {
+        let deadline = Instant::now() + Duration::from_secs(1);
+        loop {
+            if !process_is_live(pid) {
+                return true;
+            }
+            if Instant::now() >= deadline {
+                return false;
+            }
+            std::thread::yield_now();
+        }
+    }
+
+    #[cfg(unix)]
+    fn assert_descendant_stopped(pid: u32, group: u32) {
+        let stopped = process_stops(pid);
+        if !stopped {
+            let _ = Command::new("/bin/kill")
+                .args(["-KILL", &format!("-{group}")])
+                .status();
+        }
+        assert!(stopped, "workflow left descendant process {pid} running");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn child_owner_cleans_group_after_success_failure_and_timeout() {
+        for code in [0, 9] {
+            let (child, descendant) = drill_with_descendant(Some(code));
+            let group = child.id();
+            let mut owner = ChildOwner::new(child);
+            let (exit, timed_out, error) = owner.wait(Duration::from_secs(2));
+            assert_eq!(exit.and_then(|status| status.code()), Some(code));
+            assert!(!timed_out);
+            assert_eq!(error, None);
+            assert_descendant_stopped(descendant, group);
+        }
+
+        let (child, descendant) = drill_with_descendant(None);
+        let group = child.id();
+        let mut owner = ChildOwner::new(child);
+        let (exit, timed_out, error) = owner.wait(Duration::ZERO);
+        assert!(exit.is_none());
+        assert!(timed_out);
+        assert_eq!(error, None);
+        assert_descendant_stopped(descendant, group);
     }
 }
