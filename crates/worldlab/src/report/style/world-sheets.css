@@ -66,6 +66,9 @@
 .modal-body .qrows { margin-top: var(--s1); }
 /* What is carried into a fight reads at a sheet's measure, as every sheet's lede does, and its title wears its rarity. */
 .modal:is([data-kind="item"], [data-kind="gear"]) .modal-body .lede { max-width: var(--measure); }
+/* The sheet's own opening line stands at the head's foot, where the sheet draws it: the body's padding is the space. */
+.modal:is([data-kind="item"], [data-kind="gear"]) .modal-body > .lede:first-child { margin-top: 0; }
+.modal:is([data-kind="item"], [data-kind="gear"]) .lede > a.more { margin-top: var(--s3); }
 .modal[data-kind="gear"] .modal-title h2 { color: var(--rarity, inherit); }
 /* The link under a lede that opens the rules of the fight stands close beneath it. */
 .lede > a.more { margin-top: var(--s2); }

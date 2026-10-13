@@ -984,7 +984,8 @@ which does not hold the sheet opens it in the first tab that does, and the addre
 **Folded terms.** Most terms of the rules are never read alone, so a technique, tell, piece of fighting gear, combatant
 kind, body part or rules term is stored as its tooltip plus the key of the sheet it belongs under (`data-parent`), and its
 explanation ends that sheet as a block under its own head (`<div class="fold" data-fold="{key}">`, `report/folds.rs`): a
-technique under the weapon family that grants it, else the item, creature or boss that carries it; gear under its item or
+technique under the item, creature or boss that carries it (one that only a weapon family grants, or every draught shares,
+is a sheet of its own, which the weapon type's sheet lists one to a line); gear under its item or
 creature; the rest under a glossary part (`glossary-conditions`, `-stats`, `-words`, `-lore`, `-fight`) or the index sheet
 `index-places`. Search finds a folded term by its own entry. Each entry is rendered once into an inert `<template>` library
 however often mentioned and however many tabs open it; a mention carries only its key, so file size grows with entities and

@@ -102,7 +102,7 @@ impl Ctx<'_> {
         match ability.charges {0=>{},1=>out.push("once a fight".to_owned()),many=>out.push(format!("{many} a fight"))}
         match &ability.requires {
             Predicate::True=>{},
-            Predicate::InRange(0)=>out.push("when an enemy is within reach".to_owned()),
+            Predicate::InRange(0)|Predicate::Opening(0)=>out.push("when an enemy is within reach".to_owned()),
             other=>out.push(format!("when {}",self.prose(&self.predicate(other)))),
         }
         if let Some(reaction)=ability.reaction {
