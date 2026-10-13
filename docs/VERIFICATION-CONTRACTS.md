@@ -18,7 +18,7 @@ Results use `pass`, `fail`, `not-run`, `inconclusive`, `unsupported` and
 not-run; a crash, wrong binding or protocol failure fails. A baseline failure remains
 visible and blocks a dependent claim. Only all required passing results yield exit 0.
 
-The dossier format `a2-verification-dossier/3` is an unsigned development evidence
+The dossier format `a2-verification-dossier/4` is an unsigned development evidence
 manifest. Its independently supplied nomination binds the release tree, release ID,
 manifest bytes, calibration bytes, actual executable, adapter, engine requirement,
 target, toolchain, profile, features, specification source, semantic closure, contract
@@ -48,6 +48,11 @@ map binds those exact cases to contracts. Intrinsic information-case contract ta
 must agree with that map. Pure policy checks retained case/contract/class evidence,
 not merely a command's aggregate pass flag. Earlier formats lack this boundary and
 are rejected. The map is a trusted interpretation, not a mathematical Rust proof.
+Each input now explicitly names ordinary or source-snapshot retention. Ordinary
+retention remains symlink-rejecting. Typed snapshots alone preserve the one exact,
+in-root presentation alias and reject altered paths/targets, outside resolution,
+nested target links and special files. Its physical link kind is retained and bound
+by the snapshot digest/census. Missing kind tags and older dossiers fail closed.
 Unknown report schemas/fields, duplicate identities and changed case membership fail.
 Report commands must produce fresh typed reports with the nominated nonzero case
 count. Transition/trace reports retain valid wire prefixes, exclude diagnostic

@@ -218,7 +218,7 @@ pub(crate) fn mutation_certificate_status(report: &serde_json::Value, command: &
 pub fn run_commands(request: &Request, directory: &Path) -> Result<Vec<policy::ResultRecord>, String> {
     let runs = directory.join("runs"); std::fs::create_dir(&runs).map_err(|e| e.to_string())?;
     let directory = directory.canonicalize().map_err(|e| e.to_string())?;
-    let immutable_inputs = dossier::digest(&directory.join("inputs"))?;
+    let immutable_inputs = dossier::retained_inputs_digest(request, &directory)?;
     let mut results = Vec::new();
     for recipe in &request.commands {
         let output = directory.join("runs").join(&recipe.id);
@@ -254,7 +254,7 @@ pub fn run_commands(request: &Request, directory: &Path) -> Result<Vec<policy::R
                                     let seal = || -> Result<(), String> {
                                         let server = request.inputs.get("server").ok_or("server drill input missing")?;
                                         let driver = request.inputs.get("server-driver").ok_or("server drill driver missing")?;
-                                        let pinned = dossier::DrillSealRequest { release: dossier::Input { path: directory.join("inputs/release"), blake3: request.release.blake3.clone() }, server: dossier::Input { path: directory.join("inputs/server"), blake3: server.blake3.clone() }, driver: dossier::Input { path: directory.join("inputs/server-driver"), blake3: driver.blake3.clone() }, records_format: dossier::DrillRecordsFormat::JsonLines };
+                                        let pinned = dossier::DrillSealRequest { release: dossier::Input { retention: dossier::RetentionKind::Ordinary, path: directory.join("inputs/release"), blake3: request.release.blake3.clone() }, server: dossier::Input { retention: dossier::RetentionKind::Ordinary, path: directory.join("inputs/server"), blake3: server.blake3.clone() }, driver: dossier::Input { retention: dossier::RetentionKind::Ordinary, path: directory.join("inputs/server-driver"), blake3: driver.blake3.clone() }, records_format: dossier::DrillRecordsFormat::JsonLines };
                                         let report = dossier::seal_drills(&pinned, &stdout_path, true)?;
                                         dossier::write(&output.join(&recipe.report), &report)
                                     };
@@ -306,7 +306,7 @@ pub fn run_commands(request: &Request, directory: &Path) -> Result<Vec<policy::R
                 Err(e) => { result.status = Status::Fail; result.reason = format!("observation: {e}"); },
             }
         }
-        if dossier::digest(&directory.join("inputs"))? != immutable_inputs {
+        if dossier::retained_inputs_digest(request, &directory)? != immutable_inputs {
             result.status = Status::Fail; result.reason = "retained inputs changed during execution".into();
         }
         result.evidence = case_evidence(recipe, &request.requirements, &result);
@@ -338,7 +338,7 @@ pub fn reproduce(manifest_path: &Path, expected: &Request, destination: &Path) -
     let original = dossier::verify(&manifest, source, expected)?;
     if original.status != Status::Pass { return Ok(original); }
     std::fs::create_dir(destination).map_err(|e| format!("new reproduction directory: {e}"))?;
-    dossier::copy_input(&source.join("inputs"), &destination.join("inputs"))?;
+    dossier::copy_retained_inputs(expected, &source.join("inputs"), &destination.join("inputs"))?;
     let results = run_commands(expected, destination)?;
     let mut decision = policy::evaluate(&expected.bindings, &manifest.request.bindings, &expected.requirements, &results);
     compare_results(&manifest.results, &results, &mut decision);
@@ -465,7 +465,7 @@ mod tests {
     }
     #[test]
     fn dossier_reproduction_placeholders_never_default_to_source_paths() {
-        let r = Request { schema: dossier::SCHEMA.into(), release: dossier::Input { path: "/old".into(), blake3: "pin".into() },
+        let r = Request { schema: dossier::SCHEMA.into(), release: dossier::Input { retention: dossier::RetentionKind::Ordinary, path: "/old".into(), blake3: "pin".into() },
             inputs: Default::default(), bindings: Default::default(), requirements: vec![], commands: vec![], assumptions: vec![], known_failures: vec![] };
         assert_eq!(expand("{release}", &r, Path::new("/new"), Path::new("/out")).unwrap(), "/new/inputs/release");
         assert!(expand("{input:missing}", &r, Path::new("/new"), Path::new("/out")).is_err());
@@ -526,7 +526,7 @@ mod tests {
         command.args = vec!["-c".into(), "sleep 120 & echo $! > child.pid; exit 0".into()];
         let mut control = command.clone(); control.id = "control".into(); control.args = vec!["-c".into(), "exit 0".into()];
         let mut failed = command.clone(); failed.id = "failed".into(); failed.args = vec!["-c".into(), "sleep 120 & echo $! > child.pid; exit 1".into()];
-        let request = Request { schema: dossier::SCHEMA.into(), release: dossier::Input { path: "unused".into(), blake3: "unused".into() }, inputs: Default::default(), bindings: Default::default(), requirements: vec![], commands: vec![control, command, failed], assumptions: vec![], known_failures: vec![] };
+        let request = Request { schema: dossier::SCHEMA.into(), release: dossier::Input { retention: dossier::RetentionKind::Ordinary, path: "unused".into(), blake3: "unused".into() }, inputs: Default::default(), bindings: Default::default(), requirements: vec![], commands: vec![control, command, failed], assumptions: vec![], known_failures: vec![] };
         let results = run_commands(&request, &root.0).unwrap();
         assert_eq!(results[0].status, Status::Pass, "{results:?}");
         assert_eq!(results[1].status, Status::Pass, "{results:?}");
@@ -549,8 +549,8 @@ mod tests {
         let shell = Path::new("/bin/sh").canonicalize().unwrap();
         // BusyBox selects its shell applet by argv[0], so retain that executable name.
         dossier::copy_input(&shell, &inputs.join("sh")).unwrap();
-        let mut request = Request { schema: dossier::SCHEMA.into(), release: dossier::Input { path: "unused".into(), blake3: "unused".into() },
-            inputs: std::collections::BTreeMap::from([("sh".into(), dossier::Input { path: shell.clone(), blake3: dossier::digest(&shell).unwrap() })]),
+        let mut request = Request { schema: dossier::SCHEMA.into(), release: dossier::Input { retention: dossier::RetentionKind::Ordinary, path: "unused".into(), blake3: "unused".into() },
+            inputs: std::collections::BTreeMap::from([("sh".into(), dossier::Input { retention: dossier::RetentionKind::Ordinary, path: shell.clone(), blake3: dossier::digest(&shell).unwrap() })]),
             bindings: Default::default(), requirements: vec![], commands: vec![], assumptions: vec![], known_failures: vec![] };
         request.commands.push(dossier::Command { id: "report".into(), program: "sh".into(),
             args: vec!["-c".into(), "printf '%s' '{\"schema\":\"a2-verification-requirements/1\",\"status\":\"pass\",\"cases\":[{\"id\":\"case\",\"status\":\"pass\",\"steps_agreed\":1,\"steps_requested\":1,\"details\":[]}]}' > result.json".into()],

@@ -37,7 +37,13 @@ commands; their complete executable dependencies must be retained as inputs and 
 in the assumptions when the OS/toolchain supplies them.
 
 Files and directory contents are read as bytes, with ordered names, exact lengths
-and digests. Symlinks and special files are refused at every retained input node.
+and digests. Ordinary inputs refuse symlinks and special files at every node.
+An explicitly typed source snapshot preserves only the exact presentation alias
+`crates/worldlab/src/report/templates/battle` to
+`../../../../battle-text/src/templates`; its target is within the same snapshot,
+with ordinary directory ancestors and a link-free target subtree. Both source
+and retained destination are validated; every other link/special file is refused.
+This narrow permission is not available to ordinary inputs or arbitrary evidence.
 Archival checks the copy against the nomination; release copies use the loader's
 held buffers. Ancestor path substitution by an untrusted concurrent writer is outside
 the trusted-parent boundary. Each dossier/reproduction destination must be new;

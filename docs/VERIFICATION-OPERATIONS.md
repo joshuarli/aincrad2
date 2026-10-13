@@ -28,15 +28,32 @@ a2-verification build-parity --file PARITY.json --engine ENGINE --release RELEAS
   --root NEW_PARITY_DIRECTORY --report PARITY_REPORT.json
 ```
 
-A nomination has these exact fields: `schema` (`a2-verification-dossier/3`),
+A nomination has these exact fields: `schema` (`a2-verification-dossier/4`),
 `release`, `inputs`, `bindings`, `requirements`, `commands`, `assumptions`,
-`known_failures`. Each input is a pinned `path`/`blake3` object. The input names
+`known_failures`. Each input has mandatory `path`, `blake3` and `retention` fields.
+`retention` is `ordinary` or `source-snapshot`, never a role-name inference or default.
+Releases, executables, drill artifacts and parity inputs require `ordinary`.
+The input names
 `executable`, `adapter`, `checker`, `spec-source`, `semantic-closure`, `contracts`,
 `profile`, `lean-toolchain`, `lean-dependencies`, `axiom-policy`, `extraction`,
 `independent-reader`, `corpus`, `generators`, `workload`, `rust-toolchain`, `case-map` are required.
 The contract input is the directory of sharded contract JSON files; `reference-v1`
 obligations are read from it. Source/closure inputs must be generated and reviewed by
 the existing proof integrity harness, not invented hashes of theorem names.
+
+Ordinary inputs still reject every symlink and special file. Explicit source
+snapshots preserve only `crates/worldlab/src/report/templates/battle` with the
+literal target `../../../../battle-text/src/templates`. Its resolved target must
+be `crates/battle-text/src/templates` inside that same snapshot; ancestors and
+the entire target subtree must be link-free. Both source and retained destination
+are checked. No other aliases or special files are accepted, and aliases are never
+flattened. Use `a2-verification digest source-snapshot --file ROOT` for this mode's
+name/kind/length/byte-bound identity; ordinary `digest --file INPUT` is unchanged.
+Snapshot files preserve source file permissions; new directories follow the local
+umask. Snapshot alias creation supports Linux/macOS. Retained-input census and
+reproduction understand the explicit kind; aliases outside typed snapshot inputs
+fail. Older requests missing `retention` are rejected, including standalone drill
+and parity input objects. No version-3 dossier is silently upgraded.
 
 Bindings use those input identities plus `release` (directory digest), `release-id`,
 `release-manifest`, `calibration` (effective-calibration payload digest), `engine`
