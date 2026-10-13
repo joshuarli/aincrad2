@@ -137,12 +137,37 @@ theorem consequence_discloses (fs : List Field) (b : BandWidth) (a : Observer) (
 
 /-! ### Belief projection (INF-04) -/
 
-/-- What a holder holds of a fact: the value they believe, how surely (permille), and the root
-of the evidence it rests on. -/
+/-- The provenance attached to a stored claim. A book source needs the item table to identify
+its guide; an absent author is projected as observed, matching the view layer. -/
+inductive StoredSource where
+  | observed
+  | registry (location : Nat)
+  | told (person : Observer)
+  | book (item : Nat)
+  deriving DecidableEq, Repr
+
+inductive ProjectedSource where
+  | observed
+  | registry (location : Nat)
+  | told (person : Observer)
+  | guide (author item : Nat)
+  deriving DecidableEq, Repr
+
+def projectSource (author : Nat → Option Nat) : StoredSource → ProjectedSource
+  | .observed => .observed
+  | .registry location => .registry location
+  | .told person => .told person
+  | .book item => match author item with
+    | none => .observed
+    | some person => .guide person item
+
+/-- What a holder holds of a fact: the value they believe, how surely (permille), the root
+of the evidence it rests on, and its stored provenance. -/
 structure Claim where
   value : Int
   confidence : Nat
   root : Nat
+  source : StoredSource
   deriving DecidableEq, Repr
 
 structure BeliefWorld where
@@ -151,6 +176,8 @@ structure BeliefWorld where
   held : Observer → Nat → Option Claim
   /-- The share of what a mind holds that it retrieves, in permille. -/
   share : Observer → Nat
+  /-- The author lookup used when a stored book source is projected to a controller. -/
+  itemAuthor : Nat → Option Nat
 
 /-- What a controller is shown of a belief: the value as held, the stored confidence retained,
 and the confidence as recalled at the holder's retrieval share, rounded down. -/
@@ -158,12 +185,53 @@ structure BeliefView where
   value : Int
   retained : Nat
   confidence : Nat
+  source : ProjectedSource
   deriving DecidableEq, Repr
 
 def recalled (confidence share : Nat) : Nat := confidence * share / 1000
 
 def projectBelief (w : BeliefWorld) (a : Observer) (k : Nat) : Option BeliefView :=
-  (w.held a k).map fun c => ⟨c.value, c.confidence, recalled c.confidence (w.share a)⟩
+  (w.held a k).map fun c =>
+    ⟨c.value, c.confidence, recalled c.confidence (w.share a), projectSource w.itemAuthor c.source⟩
+
+/-- Faithfulness states the observable fields independently of the projector definition: a
+missing claim stays absent, and a held claim keeps its value, retained confidence, recalled
+confidence, and projected source. -/
+abbrev BeliefProjector := BeliefWorld → Observer → Nat → Option BeliefView
+
+def BeliefFaithful (project : BeliefProjector) : Prop :=
+  ∀ w a k, match w.held a k, project w a k with
+    | none, none => True
+    | some c, some v => v.value = c.value ∧ v.retained = c.confidence ∧
+        v.confidence = recalled c.confidence (w.share a) ∧
+        v.source = projectSource w.itemAuthor c.source
+    | _, _ => False
+
+/-- Communicated knowledge supplies a claim; it does not repair that claim from truth. The
+truth-change event models a change to the underlying fact without changing what anyone holds. -/
+inductive BeliefEvent where
+  | learn (who key : Nat) (claim : Claim)
+  | truthChanges (key : Nat) (value : Int)
+
+def stepBelief (w : BeliefWorld) : BeliefEvent → BeliefWorld
+  | .learn who key claim =>
+      { w with held := fun a k => if a = who ∧ k = key then some claim else w.held a k }
+  | .truthChanges key value =>
+      { w with truth := fun k => if k = key then value else w.truth k }
+
+/-- The real projector meets each field-level faithfulness clause, including absence. -/
+theorem projectBelief_faithful : BeliefFaithful projectBelief := by
+  intro w a k
+  cases h : w.held a k <;> simp [projectBelief, h]
+
+/-- Applying the same communicated claim or truth-change event to worlds with the same held
+claims, retrieval shares and item-author lookup produces the same projected belief. Truth may
+differ before the event; only the supplied claim is learned. -/
+theorem belief_event_independent_of_truth (w1 w2 : BeliefWorld) (e : BeliefEvent)
+    (hheld : w1.held = w2.held) (hshare : w1.share = w2.share)
+    (hauthor : w1.itemAuthor = w2.itemAuthor) (a k : Nat) :
+    projectBelief (stepBelief w1 e) a k = projectBelief (stepBelief w2 e) a k := by
+  cases e <;> simp [projectBelief, stepBelief, hheld, hshare, hauthor]
 
 /-- The value shown is the value held: never the truth's. -/
 theorem belief_value_preserved (w : BeliefWorld) (a : Observer) (k : Nat) :
@@ -176,7 +244,8 @@ theorem belief_confidence_scaled (w : BeliefWorld) (a : Observer) (k : Nat) (c :
     (h : w.held a k = some c) (hs : w.share a ≤ 1000) :
     ∃ v, projectBelief w a k = some v ∧ v.retained = c.confidence ∧
       v.confidence = c.confidence * w.share a / 1000 ∧ v.confidence ≤ c.confidence := by
-  refine ⟨⟨c.value, c.confidence, recalled c.confidence (w.share a)⟩, by simp [projectBelief, h], rfl, rfl, ?_⟩
+  refine ⟨⟨c.value, c.confidence, recalled c.confidence (w.share a),
+      projectSource w.itemAuthor c.source⟩, by simp [projectBelief, h], rfl, rfl, ?_⟩
   show c.confidence * w.share a / 1000 ≤ c.confidence
   exact Nat.div_le_of_le_mul (by
     have := Nat.mul_le_mul_left c.confidence hs
@@ -184,18 +253,22 @@ theorem belief_confidence_scaled (w : BeliefWorld) (a : Observer) (k : Nat) (c :
 
 /-- Changing the truth, with everything held the same, moves no belief. -/
 theorem belief_independent_of_truth (w1 w2 : BeliefWorld) (hheld : w1.held = w2.held)
-    (hshare : w1.share = w2.share) (a : Observer) (k : Nat) :
+    (hshare : w1.share = w2.share) (hauthor : w1.itemAuthor = w2.itemAuthor)
+    (a : Observer) (k : Nat) :
     projectBelief w1 a k = projectBelief w2 a k := by
-  simp [projectBelief, hheld, hshare]
+  simp [projectBelief, hheld, hshare, hauthor]
 
 /-- A false belief is shown as the falsehood held. -/
 theorem false_belief_stays_false :
     ∃ (w : BeliefWorld) (a : Observer) (k : Nat) (v : BeliefView),
       projectBelief w a k = some v ∧ v.value ≠ w.truth k := by
-  refine ⟨{ truth := fun _ => 1, held := fun _ _ => some ⟨2, 700, 0⟩, share := fun _ => 500 },
-    0, 0, ⟨2, 700, 350⟩, ?_, ?_⟩
-  · simp [projectBelief, recalled]
-  · simp
+  let w : BeliefWorld :=
+    { truth := (fun _ => 1),
+      held := (fun _ _ => some ⟨2, 700, 0, .observed⟩),
+      share := (fun _ => 500), itemAuthor := (fun _ => none) }
+  refine ⟨w, 0, 0, ⟨2, 700, 350, .observed⟩, ?_, ?_⟩
+  · simp [w, projectBelief, recalled, projectSource]
+  · simp [w]
 
 /-! ### Evidence: copies of one root are one piece (INF-13) -/
 
@@ -356,6 +429,19 @@ def applyClaim (w : ClaimWorld) : ClaimEvent → ClaimWorld
           (if accepted then ((w.answers p q).1 + 1, (w.answers p q).2)
            else ((w.answers p q).1, (w.answers p q).2 + 1))
         else w.answers p q }
+
+/-- The public claim stores shared by two holders under comparison. Truth (`actDoer`) and another
+person's actual knowledge (`knows`) are deliberately excluded. -/
+def ClaimStoresEqual (w1 w2 : ClaimWorld) : Prop :=
+  w1.held = w2.held ∧ w1.presumed = w2.presumed ∧ w1.answers = w2.answers
+
+/-- The same supplied event updates equal claim stores equally, even if the worlds disagree on
+the true doer or on what another person actually knows. In particular, told and presumed
+values come from the event, never from those truth stores. -/
+theorem same_event_preserves_claim_stores (w1 w2 : ClaimWorld) (e : ClaimEvent)
+    (h : ClaimStoresEqual w1 w2) :
+    ClaimStoresEqual (applyClaim w1 e) (applyClaim w2 e) := by
+  cases e <;> simp [ClaimStoresEqual, applyClaim, h.1, h.2.1, h.2.2]
 
 /-- A change of the truth moves no claim anyone holds: not an incident, not an impression, not
 a presumption, not an answer count. The truth about an act and another's real knowledge never
