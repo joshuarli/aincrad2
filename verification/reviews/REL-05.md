@@ -21,8 +21,9 @@ Earlier verdict `weaker-than-the-contract`, 4 findings (2 medium).
    `buildMembers`, no format theorem for `validateInputs`, `validateCalibration`, `Pack.headerError`.
 3. Two-pass equivalence by inspection (low). **Addressed as a labelled conformance claim**: the register gap says
    production's two-pass order is "reproduced for the faults of the corpus".
-4. Pack-body and trailing-pack faults (low). **Addressed**: the register gaps name `pack-trailing-telling` and
-   `pack-body-truncated-codex` as refused by production only (`reader=applied`); the recipe table agrees.
+4. Pack-body and trailing-pack faults (low). **Partially addressed**: Codex body decode and trailing-byte
+   refusals are modeled and exercised; other pack bodies remain outside the reader slice, including telling
+   trailing bytes (`pack-trailing-telling`, `reader=applied`). The recipe table marks each supported case.
 
 ## Contract
 
