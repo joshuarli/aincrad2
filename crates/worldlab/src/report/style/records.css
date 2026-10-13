@@ -151,3 +151,5 @@
 }
 .modal[data-kind="record"] .rankcap { display: flex; justify-content: space-between; margin-top: var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
 .modal[data-kind="record"] .rankrest { margin-top: var(--s3); }
+/* The facts of note run on as one paragraph: an item may break across lines, and its leading mark stays with it. */
+.modal[data-kind="record"] .index > span { white-space: normal; }

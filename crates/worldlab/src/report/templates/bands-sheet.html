@@ -39,7 +39,7 @@
     {% if knowledge.noted %}
     <section class="section" data-section="noted"><h2>Facts of note</h2>
         <p class="detail caption">{{ knowledge.noted.caption }}</p>
-        <p class="index">{% for item in knowledge.noted.items %}<span>{% if not loop.first %}· {% endif %}{{ item }}</span> {% endfor %}{% if knowledge.noted.more %}<span class="detail caption">{{ knowledge.noted.more }}</span>{% endif %}</p>
+        <p class="index">{% for item in knowledge.noted.items %}<span>{% if not loop.first %}·&nbsp;{% endif %}{{ item }}</span> {% endfor %}{% if knowledge.noted.more %}<span class="detail caption">{{ knowledge.noted.more }}</span>{% endif %}</p>
     </section>
     {% endif %}
     {% if knowledge.wrong %}
