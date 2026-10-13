@@ -100,6 +100,26 @@
       "owner": "composition",
       "reviewer": null,
       "history": ["2026-10-13 initial composition register: all evidence remains not-run pending a complete bridge and R8 execution."]
+    },
+    {
+      "id": "CMP-06",
+      "priority": "P0",
+      "area": "dossier",
+      "statement": "A dossier is reproducible from independently pinned inputs and cannot provide a passing decision for another release, actual executable, build feature set, specification, corpus or weaker required claim.",
+      "formal": [],
+      "depends": ["REL-12"],
+      "profile": "reference-v1",
+      "symbols": ["dossier::create", "dossier::verify", "dossier::run_parity", "policy::evaluate", "reproduce::reproduce"],
+      "assumptions": ["unsigned local evidence; independent nomination is trusted policy authority", "BLAKE3 implementation and collision resistance", "stable trusted parent directories", "reviewed retained command recipes and complete declared executable dependencies", "clean proof rebuild and actual subject qualification are separate required evidence"],
+      "witnesses": ["dossier_policy_rejects_rebinding_and_missing_results passing control", "dossier_completion_rejects_empty_truncated_and_unfinished_reports complete control", "dossier_retained_bytes_change_identity_and_copy_preserves_it retained copy control"],
+      "negatives": ["every required binding changed independently", "missing required result", "false completed/pass result", "escaped duplicate key and unknown dossier field", "ordinary symlink input", "altered/outside/nested source alias", "missing explicit retention kind", "truncated case count", "unfinished shard", "missing retained placeholder", "information case contract relabelled as an unrelated world contract", "successful wrapper leaves a live process-group descendant"],
+      "evidence": ["conformance", "mutation-detection"],
+      "status": {"conformance": "not-run", "mutation-detection": "not-run"},
+      "cases": ["A45"],
+      "gaps": ["fresh closing release and actual executable not yet nominated", "complete required profile results and independent second-environment rerun owed", "stale-dossier mutation must be run through the nominated mutation harness; policy unit negatives do not replace it", "clean proof source rebuild needs a retained qualified recipe"],
+      "owner": "dossier",
+      "reviewer": null,
+      "history": ["2026-10-13: implement strict nomination, unsigned writer/reader, pure policy, actual-worldlab build parity and retained independent rerun; preserve not-run subject qualification"]
     }
   ]
 }

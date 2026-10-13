@@ -38,7 +38,10 @@ equal after escape decoding. A `model-proof` or `instance-proof` pass requires a
 one formal theorem name, and every named theorem must appear in `contracts/registry`.
 
 The dossier format `a2-verification-dossier/4` is an unsigned development evidence
-manifest. Its independently supplied nomination binds the release tree, release ID,
+manifest. `CMP-06` has its single canonical entry in `contracts/composition.json`,
+matching the required six composition obligations; there is no separate dossier
+contract shard.
+Its independently supplied nomination binds the release tree, release ID,
 manifest bytes, calibration bytes, actual executable, adapter, engine requirement,
 target, toolchain, profile, features, specification source, semantic closure, contract
 set, profile bytes, Lean dependency/toolchain/checker/axiom policy, extraction map,

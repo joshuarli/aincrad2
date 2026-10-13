@@ -862,6 +862,20 @@ pub(crate) mod tests {
             commands: vec![command("actual-engine", "executable", vec!["run".into(), "--release".into(), "{release}".into()], "exit", 0), command("proof-recheck", "checker", vec!["--fresh".into(), "Aincrad".into()], "exit", 0), command("nominated-build-parity", "adapter", vec!["build-parity".into(), "--engine".into(), "{input:executable}".into(), "--release".into(), "{release}".into()], "report.json", 3)], assumptions: vec![], known_failures: vec![] }
     }
     #[test]
+    fn dossier_cmp06_has_one_canonical_required_domain_placement() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let required = crate::registers::load_required(&root).unwrap();
+        let route = required.obligations.iter().find(|o| o.prefix == "CMP").unwrap();
+        let file = crate::registers::load_contracts(&root.join("verification/contracts").join(format!("{}.json", route.domain))).unwrap();
+        assert_eq!(file.domain, route.domain);
+        let expected: BTreeSet<_> = (1..=route.count).map(|id| format!("CMP-{id:02}")).collect();
+        assert_eq!(file.entries.iter().map(|entry| entry.id.clone()).collect::<BTreeSet<_>>(), expected);
+        let count = crate::registers::json_files(&root.join("verification/contracts")).unwrap().iter().map(|path| crate::registers::load_contracts(path).unwrap().entries.into_iter().filter(|entry| entry.id == "CMP-06").count()).sum::<usize>();
+        assert_eq!(count, 1);
+        let checks = crate::checks::contracts(&root).unwrap();
+        assert_eq!(checks.iter().find(|check| check.name == "obligations/CMP").unwrap().status, crate::status::Status::Pass);
+    }
+    #[test]
     fn dossier_source_snapshot_preserves_only_approved_in_root_alias() {
         use std::os::unix::fs::symlink;
         let scratch = Scratch::new(); let root = scratch.0.join("source");
@@ -959,7 +973,7 @@ pub(crate) mod tests {
     #[test]
     fn dossier_obligations_reject_a_nonempty_but_omitted_domain_set() {
         let root = Scratch::new(); std::fs::create_dir(root.0.join("contracts")).unwrap();
-        std::fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join("../contracts/dossier.json"), root.0.join("contracts/dossier.json")).unwrap();
+        std::fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join("../contracts/composition.json"), root.0.join("contracts/composition.json")).unwrap();
         let mut request = valid_nomination(); request.requirements = vec![policy::Requirement { contract: "CMP-06".into(), class: "conformance".into(), command: "nominated-build-parity".into(), case_ids: vec!["execution".into()] }, policy::Requirement { contract: "CMP-06".into(), class: "mutation-detection".into(), command: "nominated-build-parity".into(), case_ids: vec!["execution".into()] }];
         assert!(validate_obligations(&request, &root.0).is_err(), "all other required domains disappeared");
     }
