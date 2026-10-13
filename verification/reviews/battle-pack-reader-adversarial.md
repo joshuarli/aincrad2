@@ -3,8 +3,8 @@
 Status: standalone reader `faf384b3` is approved within the bounded scope
 below and matches all 1,343 independent paired
 controls. The original enum-container defect is independently reproduced
-in scratch and corrected in that checkpoint. Retained owner guards remain
-pending their separate checkpoint. This is a review of the standalone wire
+in scratch and corrected in that checkpoint. The ten retained owner guards
+at `fe286447` are independently audited and pass. This is a review of the standalone wire
 reader, not battle execution, release qualification, or a universal reader theorem.
 
 ## Authority and scope
@@ -31,9 +31,9 @@ All native `Decode` subvariants normalize to the reader's single `decode`
 variant. Magic, found/expected format, trailing-byte count, and limit kind and
 maximum are compared exactly.
 
-The present approval covers `Aincrad/Content/BattlePackReader.lean` only.
-The separate owner `BattlePackReaderTests.lean` remains pending and will require
-its own guard audit addendum. This review owns only this Markdown document.
+The approval covers `Aincrad/Content/BattlePackReader.lean` at `faf384b3` and
+the retained `BattlePackReaderTests.lean` guards at `fe286447` within the
+specific scopes below. This review owns only this Markdown document.
 It does not approve existing release routing or change any registry, contract,
 profile, production source, or corpus.
 
@@ -122,6 +122,57 @@ committed qualification fixtures. Reusable owner regression controls belong
 in the owner test file.
 
 ## Bounds of this review
+
+### Retained guard addendum
+
+The separate guard checkpoint `fe286447` adds only
+`verification/lean/BattlePackReaderTests.lean`; the previously approved reader
+is unchanged. All six literal frames were independently extracted and compared
+byte for byte with the existing actual-native control rows: `full-exact`,
+Strain vectors of 44/131/132 entries, and Cmp vectors of 131/132 entries.
+Every literal matches. No native execution or full paired-corpus rerun was
+needed for this guard-only change.
+
+All ten assertions were read with their helpers and expected native rows.
+The accepted full frame requires exact limits `(131,737,68,11)`, charges
+737 items and 68 text bytes, and returns no active call or container. The
+individual total/string/depth decrements reject with the correct limit kind
+and configured maximum. The work-table assertion checks that its decoded
+array has one row. The struct regressions accept 44 and 131 Strain effects
+at container limit 131 with 425 and 686 items, respectively; 132 rejects.
+The tuple counterpart accepts 131 Cmp predicates with 817 items and rejects
+132. Every accepted case also checks zero string bytes where expected and a
+closed final budget. These guards are retained: they detect concrete wire,
+accounting, and rejection changes rather than restating a reader declaration.
+
+The focused reader module build and direct retained guard run both pass:
+
+```sh
+lake -d /home/josh/d/aincrad2/.work/wt/battle-pack-reader/verification/lean \
+  build Aincrad.Content.BattlePackReader
+lake -d /home/josh/d/aincrad2/.work/wt/battle-pack-reader/verification/lean \
+  env lean verification/lean/BattlePackReaderTests.lean
+```
+
+These commands ran from the isolated review worktree, where the exact guard
+checkpoint was cherry-picked unchanged, with `TMPDIR` under the primary
+repository's `.work/tmp`. The module check reuses the owner's existing cache;
+its earlier Decode/Json linter warnings replay without a new reader failure.
+
+An unchanged scratch copy of the retained guard file, redirected only to the
+already compiled scratch reader with the original payload-counter behavior,
+fails exactly the acceptance guards for Strain 44, Strain 131, and Cmp 131
+(original file lines 376, 377, and 380). All other guards pass. The result
+is three evaluated assertions returning false, with no import, type, or
+compilation failure. Thus the retained regressions independently catch the
+actual reviewed defect; no owner source or test was edited for this check.
+
+The retained guard file does not assert every decoded field, shared initial
+counters, header precedence, or every malformed primitive. Its single decoded
+shape assertion is narrower than full projection equality. The earlier
+independent 1,343-control review supports those sampled behaviors, including
+306 complete projections; this addendum does not promote the ten retained
+guards to that broader coverage or to release qualification.
 
 Source review found a variant-container accounting defect before the owner
 checkpoint. `tupleValue` and `structValue` parse fields without opening a fresh
