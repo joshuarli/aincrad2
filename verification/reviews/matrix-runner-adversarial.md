@@ -506,6 +506,120 @@ a different nominal release-crate instance and failed compilation; choosing its
 matching cached instance corrected the scratch dependency graph without an engine
 build. No tracked module declaration was needed: wiring exists only in scratch.
 
-Independent adversarial probes and final dispositions are pending below. The
-review grants no A42 evidence status, production-server correctness claim or
-closing-release nomination.
+Four independent boundary findings follow. The review grants no A42 evidence
+status, production-server correctness claim or closing-release nomination.
+
+### A42-01: a contradictory current-writer reply becomes passing evidence
+
+The actual native writer CLI emits either `{"ok":true}` or an error object for
+an `advance` result. The producer's `WriterOk` deserialization reads only `ok` and
+ignores an accompanying error. A synthetic selected executable that otherwise
+follows the existing positive fixture changes its current-owner reply to
+`{"ok":true,"error":"advance rejected"}`. Actual `produce_a42_pair_with`
+returns `Ok(PairReportBinding)`, and the written report receives `Status::Pass`
+from the existing matrix pair evaluator. The ignored contradiction is absent
+from its normalized observation.
+
+Expected: reject a response that simultaneously claims success and error. Route:
+parse the native writer result as one explicit success/error alternative with the
+recognized field set, preserving the native CLI's actual contract. This is an
+accepted-executable input-boundary defect. It does not show that the actual Rust
+server emits contradictory JSON. Health fields outside the bounded fencing
+projection are intentionally omitted; their mere omission is not this finding.
+
+### A42-02: substring fencing detection accepts a negated result
+
+The stale-writer error is accepted whenever its lowercase text contains
+`fenced`. Replacing the existing fixture's error with `writer is not fenced; a
+different error occurred`, while preserving its nonzero exit and unchanged head,
+still returns `Ok(PairReportBinding)` and a pair-level Pass. The producer rewrites
+this error into the stronger normalized `"advance":"fenced"` observation.
+
+Expected: the rejected action must name the required fencing result, rather than
+merely contain a token that can be negated or quoted. The native Rust boundary
+currently uses the literal `writer fenced or committed position changed`; compare
+against the recognized native result or an explicit typed category. This review
+does not infer a defect in `RealmWriter::advance` or in its actual fencing checks.
+
+Known-field duplicate controls pass: duplicate `ok`, `error`, readiness `epoch`
+and health `position` fields are rejected by the typed deserializers. Thus these
+findings concern ignored contradictions and loose error classification, not a
+claim that duplicate known fields are silently accepted.
+
+### A42-03: late identity rejection leaves a passing report
+
+The pair writer publishes the final report before the producer's final identity
+checks. A watcher waits for that exact new report path to appear, then appends a
+comment to the selected scratch executable. Actual production returns
+`Err(Contract("release or selected executable changed while the pair report was
+written"))`, so the identity guard detects the alteration. Nevertheless the
+complete pair file remains and its pair-level evaluator returns Pass.
+
+Expected: a producer that promises no evidence on failed identity checks must not
+leave its newly created passing report when that check rejects. Route: retain
+ownership of the new report until final validation succeeds, or remove that owned
+new report on the error path; preserve unrelated preexisting evidence. The probe
+tests publication/error cleanup, not a completed matrix row or release dossier.
+The selected file changed after the report path appeared; this was an actual
+filesystem observation, not an injected source-code callback.
+
+### A42-04: a descendant holding a pipe defeats the cleanup deadline
+
+The public executable-path validation accepts a regular executable shell wrapper.
+A selected wrapper starts `/bin/sleep 600` in the background, leaving stdout
+inherited, and exits 0 itself. Actual `SupervisedChild::wait_for_exit` reaches an
+output-drain timeout and calls `finish_error`. `terminate` waits up to its 30-second
+drain deadline, drops the output receiver, and then calls unbounded `JoinHandle::join`
+on readers still blocked in pipe reads. A separately supervised inner test remains
+pending beyond a 33-second outer bound. The outer probe then kills its isolated
+process group, including the test harness and sleep descendant. A process check
+confirmed that the descendant was gone; the orphaned test scratch directory was
+removed after checking it contained only the owned wrapper.
+
+Expected: cleanup's reader joins must be bounded by an effective pipe/child
+ownership policy. Route: either make the executable boundary explicitly require
+the known native server with no descendant processes, or supervise descendants
+and pipe closure so accepted executables cannot outlive cleanup. The actual Rust
+writer CLI was inspected: it does not spawn child processes. Therefore this is a
+gap in the accepted executable/cleanup boundary, not evidence of an actual native
+server leak. The module did not explicitly exclude wrappers or state a
+no-descendant assumption at its input constructor.
+
+### Verification and retained limits
+
+The exact source module was copied into the existing cached-library scratch crate.
+Independent probes were added only to that copy. A scratch-only helper exposes
+the existing strict pair reader/evaluator so the written A42 reports can be
+checked directly; it changes no production or adapter contract. Original tests
+for stale contradiction, failed initialization, failed current control, missing
+readiness, command timeout and loopback/password rejection all passed. The positive
+fixture confirms both the old-owner command and a separate current-owner `advance
+1` command are sent, with the latter requiring its own success response and head
+position 1. No unexecuted-control defect was demonstrated.
+
+Commands from the review worktree:
+
+```sh
+bash .work/tmp/compile-probe.sh .work/tmp/probe.rs .work/tmp/probe
+.work/tmp/probe matrix_server::tests --nocapture
+.work/tmp/probe matrix_server::tests::review_ --nocapture --test-threads=1
+.work/tmp/probe --exact matrix_server::tests::review_descendant_pipe_cleanup_is_bounded --nocapture
+```
+
+The first original-test run selected seven tests and passed. The four initial
+independent probes passed the duplicate-field control and failed their three
+intended rejection/cleanup assertions, reproducing A42-01/02/03. The descendant
+probe separately failed its intended cleanup bound after the inner process group
+was forcibly cleaned. The ignored inner test is only launched by that bounded
+outer supervisor and must not be invoked alone. The probe is a timeout/ownership
+check, not a performance gate.
+
+Before/after release inspection and real selected-file hashes, explicit current
+control execution and typed pair evidence remain useful guards. They do not prove
+an arbitrary supplied executable implements the server or that its protocol
+observations are truthful. The producer uses a manually stated fencing oracle,
+not Lean conformance, and intentionally exposes no full runtime-build attestation.
+No real PostgreSQL database, server binary, recovery drill, production build, full
+matrix, exhaustive recipes, mutation, performance gate or full CI was run. All
+matrix rows remain unqualified; these synthetic counterexamples are review
+evidence, not observations of the production realm.
