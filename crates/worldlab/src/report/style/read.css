@@ -2,8 +2,6 @@
 /* What a sheet of the stretch's own telling is made of: a lede, then days on one axis or labelled
    lines. Everything here sits under `.read`, which each of those sections wears. */
 .read .lede { max-width: 72ch; }
-.read .detail { color: var(--muted); font-size: var(--t-small); }
-.read .col-n { color: var(--col); font-weight: 600; }
 /* A name read in a story is a name: a medal and a heavier weight are the Floor guide's way of ranking. */
 .read .ref[data-rank] { font-weight: inherit; }
 .read .ref[data-medal] { --dot: var(--tier); }
@@ -21,10 +19,6 @@
 .read-stories .head-row .track span { position: absolute; left: calc(var(--d) / var(--max, 30) * 100%); transform: translateX(-50%); }
 .read-stories .head-row .where { flex: none; width: 200px; }
 
-/* A rail: a day in the margin, its lines to the right. */
-.rail { display: grid; grid-template-columns: 72px 1fr; column-gap: var(--s3); padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
-.rail > .d { font: 600 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
-.rail p + p { margin-top: var(--s2); }
 .read-days, .read-rails { margin-top: var(--s3); border-top: 1px solid var(--rule); }
 .rail .town { margin-right: var(--s1); font-weight: 600; }
 .rail .town .ref { color: var(--c-place); }
@@ -33,20 +27,14 @@
 .read-wonders .rail .name .ref[data-kind="record"] { font-weight: 600; }
 .read-wonders .rail .said { font-size: var(--t-small); }
 
-/* A strip of the stretch's days with a mark where something fell on its day, and the days numbered under it. */
-.dstrip { position: relative; height: var(--s5); margin-top: var(--s3); border-bottom: 1px solid var(--rule); }
-.dstrip .m { position: absolute; left: calc(var(--d) / var(--max, 30) * 100%); bottom: 0; width: 7px; height: 7px; margin: 0 0 -4px -4px; border-radius: 50%; background: var(--muted); }
-.dtick { position: relative; height: var(--s3); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.dtick span { position: absolute; top: var(--s1); left: calc(var(--d) / var(--max, 30) * 100%); transform: translateX(-50%); }
 
-/* The Monument: a death a row, how many mourned as a quiet bar of the world's people. */
+/* The Monument: a death a row, how many mourned as a quiet bar of the world's people (`.qbar`). */
 .read-falls { margin-top: var(--s3); border-top: 1px solid var(--rule); }
 .fall { display: grid; grid-template-columns: 72px 1fr 160px; column-gap: var(--s3); align-items: baseline; padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
 .fall .d { font: 600 var(--t-small) / 1.6 var(--serif); }
 .fall .d .ref { color: inherit; }
 .fall .m { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); text-align: right; white-space: nowrap; }
 .read-monument > .detail { margin-top: var(--s2); }
-.qbar { display: inline-block; width: 64px; height: 4px; border-radius: var(--radius-pill); flex: none; background: linear-gradient(to right, var(--muted) calc(var(--share) * 1%), var(--sunken) 0); vertical-align: middle; margin-right: var(--s2); }
 
 /* What was known: awards, each led by its figure and the thing it is about beneath. */
 .awards { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s4) var(--s5); margin-top: var(--s3); }
@@ -59,10 +47,6 @@
 .lit i.on { background: var(--lore); box-shadow: none; }
 .read-knowledge > .more { margin-top: var(--s4); }
 
-/* Labelled lines: a small muted label in the margin, the line to its right. */
-.labelled { display: grid; grid-template-columns: 72px 1fr; column-gap: var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
-.labelled > .k { font: 600 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
-.labelled p + p { margin-top: var(--s1); }
 
 /* A chapter: its tags are quiet links under the lead, the pointer to the whole story follows its sentence. */
 .read-chapter .tags { margin-top: var(--s2); font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); }
