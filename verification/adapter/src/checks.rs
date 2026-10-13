@@ -550,36 +550,16 @@ pub fn coverage(root: &Path) -> Result<Vec<Requirement>, String> {
 }
 
 pub fn matrix(root: &Path) -> Result<Vec<Requirement>, String> {
-    let required = load_required(root)?;
-    let path = root.join("verification/corpus/matrix.json");
-    let rows = if path.is_file() { Some(load_matrix(&path)?) } else { None };
-    let mut reqs = Vec::new();
-    if let Some(m) = &rows {
-        let unknown: Vec<String> = m
-            .rows
-            .iter()
-            .filter(|r| !required.matrix.contains(&r.id))
-            .map(|r| format!("{} is not a row of the matrix", r.id))
-            .collect();
-        if !unknown.is_empty() {
-            reqs.push(Requirement::new("matrix/rows", Status::Fail, unknown));
-        }
-    }
-    for id in &required.matrix {
-        let row = rows.as_ref().and_then(|m| m.rows.iter().find(|r| &r.id == id));
-        reqs.push(match row {
-            None => Requirement::new(format!("matrix/{id}"), Status::NotRun, vec!["no evidence record".into()]),
-            Some(r) if r.status == Status::Pass && (r.cases.is_empty() || r.control.is_empty()) => {
-                Requirement::new(
-                    format!("matrix/{id}"),
-                    Status::Fail,
-                    vec!["pass recorded without instances or a valid control".into()],
-                )
-            }
-            Some(r) => Requirement::new(format!("matrix/{id}"), r.status, vec![]),
-        });
-    }
-    Ok(reqs)
+    let report = crate::matrix::check(root)?;
+    Ok(report
+        .rows
+        .into_iter()
+        .map(|row| {
+            let mut details = vec![format!("contracts: {}", row.contracts.join(", "))];
+            details.extend(row.details);
+            Requirement::new(format!("matrix/{}", row.id), row.status, details)
+        })
+        .collect())
 }
 
 pub fn mutations(root: &Path, evidence: &Path) -> Result<Vec<Requirement>, String> {
@@ -1039,18 +1019,15 @@ mod tests {
     }
 
     #[test]
-    fn matrix_and_mutation_rows_are_not_run_until_recorded() {
+    fn matrix_requires_complete_evidence_and_mutation_rows_remain_not_run() {
         let d = tree("rows");
-        let r = matrix(&d).unwrap();
-        assert!(r.iter().all(|x| x.status == Status::NotRun));
+        assert!(matrix(&d).is_err());
         fs::write(
             d.join("verification/corpus/matrix.json"),
             r#"{"rows":[{"id":"A01","contracts":["FND-01"],"cases":[],"control":"","status":"pass"}]}"#,
         )
         .unwrap();
-        let r = matrix(&d).unwrap();
-        assert_eq!(status_of(&r, "matrix/A01"), Status::Fail);
-        assert_eq!(status_of(&r, "matrix/A02"), Status::NotRun);
+        assert!(matrix(&d).is_err());
 
         let ev = d.join("ev");
         let m = mutations(&d, &ev).unwrap();
@@ -1078,6 +1055,28 @@ mod tests {
         assert_eq!(status_of(&mutations(&d, &ev).unwrap(), "mutations/m1"), Status::Fail);
         rec(true, "stale");
         assert_eq!(status_of(&mutations(&d, &ev).unwrap(), "mutations/m1"), Status::Fail);
+    }
+
+    #[test]
+    fn matrix_requirements_preserve_strict_row_results() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .expect("repository root");
+        let report = crate::matrix::check(&root).expect("strict matrix report");
+        let reqs = matrix(&root).expect("matrix requirements");
+
+        assert_eq!(reqs.len(), report.rows.len());
+        for row in report.rows {
+            let requirement = reqs
+                .iter()
+                .find(|requirement| requirement.name == format!("matrix/{}", row.id))
+                .expect("matching matrix requirement");
+            assert_eq!(requirement.status, row.status, "{}", row.id);
+            let contract_detail = format!("contracts: {}", row.contracts.join(", "));
+            assert_eq!(requirement.details.first(), Some(&contract_detail), "{}", row.id);
+            assert_eq!(requirement.details[1..], row.details, "{}", row.id);
+        }
     }
 
     #[test]
