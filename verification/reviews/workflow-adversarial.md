@@ -63,8 +63,8 @@ inspected, not independently executed in this review.
 
 ### WF3 — P2: Exhaustive scripts lose the adapter's exit status
 
-`corpus/foundation/run-exhaustive.sh:32-33` and
-`corpus/battle/recipe/exhaustive.sh:30` pipe adapter output into `tail -1` under
+`corpus/foundation/run-exhaustive.sh:30-31` and
+`corpus/battle/recipe/exhaustive.sh:27` pipe adapter output into `tail -1` under
 `set -eu`. POSIX shell reports the final pipeline command's status. The Foundation
 script also uses bare `wait` rather than retaining each worker's status. The new
 dispatch checks the script's exit and lexical summary, but cannot recover the
