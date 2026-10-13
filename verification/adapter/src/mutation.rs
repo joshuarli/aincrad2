@@ -14,6 +14,7 @@
 //! whatever the outcome, so the next mutation starts from the clean tree.
 
 use std::collections::BTreeSet;
+use std::ffi::OsStr;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -282,12 +283,21 @@ fn write_if_changed(dest: &Path, bytes: &[u8]) -> Result<(), String> {
 /// Brings `to` to the content of `from`: changed files are rewritten, symlinks are kept
 /// as symlinks, files and directories that no longer exist in `from` are removed.
 fn sync_tree(from: &Path, to: &Path) -> Result<(), String> {
+    sync_tree_except(from, to, &[])
+}
+
+/// Synchronizes one directory, leaving selected destination children untouched.
+fn sync_tree_except(from: &Path, to: &Path, preserved: &[&OsStr]) -> Result<(), String> {
     std::fs::create_dir_all(to).map_err(|e| format!("mkdir {}: {e}", to.display()))?;
     let mut keep = BTreeSet::new();
     for entry in std::fs::read_dir(from).map_err(|e| format!("read {}: {e}", from.display()))? {
         let entry = entry.map_err(|e| e.to_string())?;
         let name = entry.file_name();
         if name == "target" || name == ".git" {
+            continue;
+        }
+        if preserved.iter().any(|candidate| *candidate == name.as_os_str()) {
+            keep.insert(name);
             continue;
         }
         keep.insert(name.clone());
@@ -361,6 +371,13 @@ fn sync_engine_tree(root: &Path, tree: &Path, crates: &[String], present: &[Stri
             let _ = std::fs::remove_dir_all(entry.path());
         }
     }
+    // Adapter tests need the verification fixtures, while the Lean package and Cargo target
+    // stay out of the mutation build tree.
+    sync_tree_except(
+        &root.join("verification"),
+        &tree.join("verification"),
+        &[OsStr::new("lean"), OsStr::new("adapter")],
+    )?;
     for rel in ["verification/adapter/Cargo.toml", "verification/adapter/Cargo.lock"] {
         sync_file(root, tree, rel)?;
     }
@@ -450,12 +467,11 @@ pub fn check(
     mutation_dir: &Path,
     oracle: &Path,
     cases_path: &Path,
-    cases_text: &str,
     evidence: &Path,
 ) -> Result<MutationEvidence, String> {
     let id = mutation_dir.file_name().and_then(|n| n.to_str()).ok_or("bad mutation dir")?.to_string();
     let patch = mutation_dir.join("mutation.patch");
-    let mut expect = parse_expect(
+    let expect = parse_expect(
         &std::fs::read_to_string(mutation_dir.join("expect")).map_err(|e| format!("expect: {e}"))?,
     )?;
     let patch_text = std::fs::read_to_string(&patch).map_err(|e| format!("{}: {e}", patch.display()))?;
@@ -486,15 +502,10 @@ pub fn check(
         }
     }
     // The case file the compare command runs over.
-    let (cases_path, cases_text) = match &expect.cases_file {
-        Some(rel) => {
-            let p = root.join(rel);
-            let t = std::fs::read_to_string(&p).map_err(|e| format!("{}: {e}", p.display()))?;
-            (p, t)
-        }
-        None => (cases_path.to_path_buf(), cases_text.to_string()),
+    let cases_path = match &expect.cases_file {
+        Some(rel) => root.join(rel),
+        None => cases_path.to_path_buf(),
     };
-    expect.cases_file = None;
 
     let tree = evidence.join(tree_name(root));
     let _lock = TreeLock::take(&tree)?;
@@ -748,5 +759,63 @@ mod tests {
         assert_eq!(std::fs::read_to_string(to.join("d/b")).unwrap(), "3");
         assert!(!to.join("stale").exists());
         let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn syncing_engine_tree_includes_test_fixtures_and_preserves_links() {
+        let base = std::env::temp_dir().join(format!("a2v-engine-sync-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let root = base.join("root");
+        let tree = base.join("tree");
+        let write = |path: &Path, contents: &str| {
+            std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+            std::fs::write(path, contents).unwrap();
+        };
+
+        write(&root.join("Cargo.toml"), "[workspace]\nmembers = [ ]\n");
+        write(&root.join("rust-toolchain.toml"), "[toolchain]\nchannel = 'stable'\n");
+        write(&root.join(".cargo/config.toml"), "[build]\n");
+        write(&root.join("Cargo.lock"), "version = 4\n");
+        write(&root.join("docs/NUMERIC-ENVELOPE.md"), "numeric envelope\n");
+        write(&root.join("tools/identity"), "identity\n");
+        write(&root.join("content/pack.kdl"), "pack\n");
+        write(&root.join("verification/surfaces.json"), "{}\n");
+        write(&root.join("verification/protocol/fixtures/valid.jsonl"), "fixture\n");
+        write(&root.join("verification/corpus/hand-authored/selftest.jsonl"), "case\n");
+        write(&root.join("verification/lean/.lake/build/ignored"), "lean output\n");
+        write(&root.join("verification/adapter/Cargo.toml"), "[package]\n");
+        write(&root.join("verification/adapter/Cargo.lock"), "version = 4\n");
+        write(&root.join("verification/adapter/src/main.rs"), "fn main() {}\n");
+        write(&root.join("verification/adapter/target/ignored"), "build output\n");
+        let external = base.join("external");
+        write(&external.join("fixture.jsonl"), "external fixture\n");
+        std::os::unix::fs::symlink("../../external", root.join("verification/external-fixtures")).unwrap();
+        write(&tree.join("verification/adapter/target/persistent-marker"), "keep build cache\n");
+
+        sync_engine_tree(&root, &tree, &[], &[]).unwrap();
+        sync_engine_tree(&root, &tree, &[], &[]).unwrap();
+
+        let copied_surface = tree.join("verification/surfaces.json").is_file();
+        let copied_protocol_fixture = tree.join("verification/protocol/fixtures/valid.jsonl").is_file();
+        let copied_corpus_case = tree.join("verification/corpus/hand-authored/selftest.jsonl").is_file();
+        let copied_adapter_source = tree.join("verification/adapter/src/main.rs").is_file();
+        let omitted_lean_package = !tree.join("verification/lean").exists();
+        let adapter_cache_survives = std::fs::read_to_string(
+            tree.join("verification/adapter/target/persistent-marker"),
+        )
+        .is_ok_and(|contents| contents == "keep build cache\n");
+        let root_build_output_not_copied = !tree.join("verification/adapter/target/ignored").exists();
+        let preserved_link = std::fs::read_link(tree.join("verification/external-fixtures"))
+            .is_ok_and(|target| target == Path::new("../../external"));
+
+        let _ = std::fs::remove_dir_all(&base);
+        assert!(copied_surface, "surface register was not synced for adapter tests");
+        assert!(copied_protocol_fixture, "protocol fixtures were not synced for adapter tests");
+        assert!(copied_corpus_case, "corpus fixtures were not synced for adapter tests");
+        assert!(copied_adapter_source, "adapter source was not synced for self-tests");
+        assert!(omitted_lean_package, "the Lean package should not be synced into the engine tree");
+        assert!(adapter_cache_survives, "the persistent adapter build cache was removed");
+        assert!(root_build_output_not_copied, "the source adapter target should not be copied");
+        assert!(preserved_link, "repository symlinks must remain symlinks in the engine tree");
     }
 }

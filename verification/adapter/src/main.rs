@@ -350,10 +350,9 @@ fn run_mutation(
     oracle: &Path,
     cases: &Path,
 ) -> Result<evidence::MutationEvidence, String> {
-    let text = std::fs::read_to_string(cases).map_err(|e| format!("{}: {e}", cases.display()))?;
     let dir = root.join("verification/corpus/mutations").join(id);
     let evidence = paths::evidence_root(root)?;
-    mutation::check(root, &dir, oracle, cases, &text, &evidence)
+    mutation::check(root, &dir, oracle, cases, &evidence)
 }
 
 fn report_mutation(m: &evidence::MutationEvidence) {
