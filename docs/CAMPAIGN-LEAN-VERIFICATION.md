@@ -168,6 +168,11 @@ refusal checks remain. These standalone
 reader reviews establish neither universal parity, runtime validity nor the
 shared six-pack budget contract.
 
+Next integration must decode World once, preserve its selected graph refusal
+before any later body's error, and carry the successful World budget through
+the remaining five readers. Decoding all six first and checking World afterward
+would change refusal order. No implementation of that admission seam is claimed.
+
 Story and Narration release routing is integrated at `46ea1fb8` with independent
 review `478bb041` and seven exact closure replacements. Review `5327c5b8` confirms
 the latest main changes leave the selected wire graph unchanged, while the
