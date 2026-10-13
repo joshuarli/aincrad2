@@ -6,7 +6,7 @@ use std::path::{Component, Path, PathBuf};
 use serde::{Deserialize, Serialize};
 use crate::{evidence, policy, reproduce};
 
-pub const SCHEMA: &str = "a2-verification-dossier/2";
+pub const SCHEMA: &str = "a2-verification-dossier/3";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -226,6 +226,22 @@ pub struct Command {
     pub expected_cases: usize,
     pub report_kind: ReportKind,
     pub expected_ids: Vec<String>,
+    pub case_contracts: BTreeMap<String, Vec<String>>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CaseMap {
+    schema: String,
+    profile: String,
+    commands: BTreeMap<String, CaseMapEntry>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CaseMapEntry {
+    report_kind: ReportKind,
+    cases: BTreeMap<String, Vec<String>>,
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
@@ -353,7 +369,7 @@ pub fn request_digest(request: &Request) -> Result<String, String> {
     let mut normalized = request.clone(); normalized.release.path = PathBuf::new();
     for input in normalized.inputs.values_mut() { input.path = PathBuf::new(); }
     let bytes = a2_release::canonical_json(&normalized).map_err(|e| e.to_string())?;
-    let mut h = blake3::Hasher::new(); h.update(b"a2-verification-nomination-v2\0"); h.update(&bytes);
+    let mut h = blake3::Hasher::new(); h.update(b"a2-verification-nomination-v3\0"); h.update(&bytes);
     Ok(h.finalize().to_hex().to_string())
 }
 
@@ -367,7 +383,7 @@ pub fn validate_request(request: &Request) -> Result<(), String> {
         let input = request.inputs.get(name).ok_or_else(|| format!("missing input: {name}"))?;
         if request.bindings.get(name) != Some(&input.blake3) { return Err(format!("{name} binding differs from pinned input")); }
     }
-    for name in ["spec-source", "semantic-closure", "contracts", "profile", "lean-toolchain", "lean-dependencies", "axiom-policy", "extraction", "independent-reader", "corpus", "generators", "workload", "rust-toolchain"] {
+    for name in ["spec-source", "semantic-closure", "contracts", "profile", "lean-toolchain", "lean-dependencies", "axiom-policy", "extraction", "independent-reader", "corpus", "generators", "workload", "rust-toolchain", "case-map"] {
         let input = request.inputs.get(name).ok_or_else(|| format!("missing retained binding input: {name}"))?;
         if request.bindings.get(name) != Some(&input.blake3) { return Err(format!("{name} differs from retained input identity")); }
     }
@@ -384,6 +400,11 @@ pub fn validate_request(request: &Request) -> Result<(), String> {
         if !request.inputs.contains_key(&command.program) { return Err(format!("unretained program: {}", command.program)); }
         if command.timeout_ms == 0 { return Err(format!("zero command timeout: {}", command.id)); }
         if command.expected_ids.iter().any(String::is_empty) || command.expected_ids.iter().collect::<BTreeSet<_>>().len() != command.expected_ids.len() { return Err("empty or duplicate nominated report identities".into()); }
+        let case_ids: BTreeSet<_> = if command.report == "exit" { BTreeSet::from(["execution"]) } else { command.expected_ids.iter().map(String::as_str).collect() };
+        if command.case_contracts.keys().map(String::as_str).collect::<BTreeSet<_>>() != case_ids { return Err("case-to-contract map must bind every exact report identity".into()); }
+        for contracts in command.case_contracts.values() {
+            if contracts.is_empty() || contracts.iter().collect::<BTreeSet<_>>().len() != contracts.len() { return Err("empty or duplicate case contract mapping".into()); }
+        }
         match command.report_kind {
             ReportKind::SubjectExercise if command.id == "actual-engine" && command.report == "exit" => {},
             ReportKind::KernelReplay if command.id == "proof-recheck" && command.report == "exit" => {},
@@ -432,6 +453,10 @@ pub fn validate_request(request: &Request) -> Result<(), String> {
         if !ids.contains(req.command.as_str()) { return Err(format!("required command absent: {}", req.command)); }
         let command = request.commands.iter().find(|c| c.id == req.command).ok_or("command absent")?;
         if !command.report_kind.supports(&req.class) { return Err(format!("{} cannot establish {}", req.command, req.class)); }
+        if req.case_ids.is_empty() || req.case_ids.iter().collect::<BTreeSet<_>>().len() != req.case_ids.len()
+            || req.case_ids.iter().any(|id| command.case_contracts.get(id).is_none_or(|contracts| !contracts.contains(&req.contract))) {
+            return Err(format!("requirement lacks exact case-to-contract binding: {} {}", req.contract, req.class));
+        }
         if command.report_kind == ReportKind::BuildParity && req.contract != "CMP-06" { return Err("build parity establishes only the nominated-build coupling claim".into()); }
         if command.report_kind == ReportKind::SubjectExercise && !["REL-09", "REL-10"].contains(&req.contract.as_str()) { return Err("direct executable exercise establishes only execution/source-free loading checks".into()); }
     }
@@ -477,10 +502,22 @@ fn validate_obligations(request: &Request, inputs: &Path) -> Result<(), String> 
         }
     }
     if actual_ids != expected_ids { return Err(format!("profile contract census mismatch: missing {:?}, unexpected {:?}", expected_ids.difference(&actual_ids).collect::<Vec<_>>(), actual_ids.difference(&expected_ids).collect::<Vec<_>>())); }
+    validate_case_map(request, inputs, &expected_ids)?;
     if required.is_empty() { return Err("retained contract set has no reference-v1 obligations".into()); }
     let nominated: BTreeSet<_> = request.requirements.iter().map(|r| (r.contract.clone(), r.class.clone())).collect();
     for (contract, class) in required.difference(&nominated) {
         return Err(format!("nomination omits profile obligation: {contract} {class}"));
+    }
+    Ok(())
+}
+
+fn validate_case_map(request: &Request, inputs: &Path, expected_ids: &BTreeSet<String>) -> Result<(), String> {
+    let map: CaseMap = load(&inputs.join("case-map"))?;
+    if map.schema != "a2-verification-case-map/1" || map.profile != "reference-v1" || map.commands.len() != request.commands.len() { return Err("unknown/incomplete profile case map".into()); }
+    for command in &request.commands {
+        let entry = map.commands.get(&command.id).ok_or("command absent from independent profile case map")?;
+        if entry.report_kind != command.report_kind || entry.cases != command.case_contracts { return Err(format!("profile case map mismatch: {}", command.id)); }
+        if entry.cases.values().flatten().any(|id| !expected_ids.contains(id)) { return Err("unknown contract in profile case map".into()); }
     }
     Ok(())
 }
@@ -566,6 +603,7 @@ pub fn verify(manifest: &Manifest, directory: &Path, expected: &Request) -> Resu
             return Err(format!("result log identity mismatch: {}", result.command));
         }
         let command = expected.commands.iter().find(|c| c.id == result.command).ok_or("unrequested result command")?;
+        if result.evidence != reproduce::case_evidence(command, &expected.requirements, result) { return Err(format!("case evidence differs from independently nominated boundaries: {}", result.command)); }
         if result.status == crate::status::Status::Pass && command.report != "exit" {
             let (s, complete) = reproduce::report_status(&output.join(&command.report), command)?;
             if s != crate::status::Status::Pass || !complete { return Err(format!("passing summary has incomplete/nonpassing report: {}", result.command)); }
@@ -646,7 +684,7 @@ pub fn run_parity(request: &ParityRequest, destination: &Path) -> Result<serde_j
         env: BTreeMap::new(), timeout_ms: request.timeout_ms, report: "exit".into(),
         observations: vec![Observation { path: "world/meta.json".into(), pointer: Some("/final_hash".into()) }],
         expected_cases: 0,
-        report_kind: ReportKind::SubjectExercise, expected_ids: vec![],
+        report_kind: ReportKind::SubjectExercise, case_contracts: Default::default(), expected_ids: vec![],
     }).collect();
     let run = Request { schema: SCHEMA.into(), release: request.release.clone(), inputs: BTreeMap::from([("executable".into(), request.executable.clone())]), bindings: BTreeMap::new(), requirements: vec![], commands, assumptions: vec![], known_failures: vec![] };
     let actual = reproduce::run_commands(&run, destination)?;
@@ -689,19 +727,54 @@ pub(crate) mod tests {
     fn valid_nomination() -> Request {
         let mut bindings: BTreeMap<_, _> = policy::BINDINGS.iter().map(|k| (k.to_string(), "0".repeat(64))).collect();
         bindings.insert("executable".into(), "1".repeat(64)); bindings.insert("adapter".into(), "2".repeat(64));
-        let inputs = bindings.iter().filter(|(k,_)| ["executable", "adapter", "checker", "spec-source", "semantic-closure", "contracts", "profile", "lean-toolchain", "lean-dependencies", "axiom-policy", "extraction", "independent-reader", "corpus", "generators", "workload", "rust-toolchain"].contains(&k.as_str()))
+        let inputs = bindings.iter().filter(|(k,_)| ["executable", "adapter", "checker", "spec-source", "semantic-closure", "contracts", "profile", "lean-toolchain", "lean-dependencies", "axiom-policy", "extraction", "independent-reader", "corpus", "generators", "workload", "rust-toolchain", "case-map"].contains(&k.as_str()))
             .map(|(k,v)| (k.clone(), Input { path: k.into(), blake3: v.clone() })).collect();
-        let command = |id: &str, program: &str, args: Vec<String>, report: &str, expected_cases| Command { id: id.into(), program: program.into(), args, env: BTreeMap::new(), timeout_ms: 100, report: report.into(), expected_cases, report_kind: match id { "actual-engine" => ReportKind::SubjectExercise, "proof-recheck" => ReportKind::KernelReplay, _ => ReportKind::BuildParity }, expected_ids: if id == "nominated-build-parity" { vec!["seed-1".into(),"seed-2".into(),"seed-3".into()] } else { vec![] }, observations: if id == "actual-engine" { vec![Observation { path: "world/meta.json".into(), pointer: Some("/final_hash".into()) }] } else { vec![] } };
+        let command = |id: &str, program: &str, args: Vec<String>, report: &str, expected_cases| Command { id: id.into(), program: program.into(), args, env: BTreeMap::new(), timeout_ms: 100, report: report.into(), expected_cases, report_kind: match id { "actual-engine" => ReportKind::SubjectExercise, "proof-recheck" => ReportKind::KernelReplay, _ => ReportKind::BuildParity }, case_contracts: if id == "nominated-build-parity" { ["seed-1", "seed-2", "seed-3"].into_iter().map(|seed| (seed.into(), vec!["CMP-06".into()])).collect() } else { BTreeMap::from([("execution".into(), vec![if id == "actual-engine" { "REL-09".into() } else { "FND-01".into() }])]) }, expected_ids: if id == "nominated-build-parity" { vec!["seed-1".into(),"seed-2".into(),"seed-3".into()] } else { vec![] }, observations: if id == "actual-engine" { vec![Observation { path: "world/meta.json".into(), pointer: Some("/final_hash".into()) }] } else { vec![] } };
         Request { schema: SCHEMA.into(), release: Input { path: "release".into(), blake3: "0".repeat(64) }, inputs, bindings,
-            requirements: vec![policy::Requirement { contract: "REL-09".into(), class: "checker-run".into(), command: "actual-engine".into() }, policy::Requirement { contract: "CMP-06".into(), class: "conformance".into(), command: "nominated-build-parity".into() }, policy::Requirement { contract: "FND-01".into(), class: "model-proof".into(), command: "proof-recheck".into() }],
+            requirements: vec![policy::Requirement { contract: "REL-09".into(), class: "checker-run".into(), command: "actual-engine".into(), case_ids: vec!["execution".into()] }, policy::Requirement { contract: "CMP-06".into(), class: "conformance".into(), command: "nominated-build-parity".into(), case_ids: vec!["seed-1".into(), "seed-2".into(), "seed-3".into()] }, policy::Requirement { contract: "FND-01".into(), class: "model-proof".into(), command: "proof-recheck".into(), case_ids: vec!["execution".into()] }],
             commands: vec![command("actual-engine", "executable", vec!["run".into(), "--release".into(), "{release}".into()], "exit", 0), command("proof-recheck", "checker", vec!["--fresh".into(), "Aincrad".into()], "exit", 0), command("nominated-build-parity", "adapter", vec!["build-parity".into(), "--engine".into(), "{input:executable}".into(), "--release".into(), "{release}".into()], "report.json", 3)], assumptions: vec![], known_failures: vec![] }
+    }
+    #[test]
+    fn dossier_independent_profile_map_rejects_unknown_changed_or_missing_cases() {
+        let root = Scratch::new(); let request = valid_nomination();
+        let known = ["REL-09", "FND-01", "CMP-06"].into_iter().map(String::from).collect();
+        let mut map = CaseMap { schema: "a2-verification-case-map/1".into(), profile: "reference-v1".into(), commands: request.commands.iter().map(|command| (command.id.clone(), CaseMapEntry { report_kind: command.report_kind, cases: command.case_contracts.clone() })).collect() };
+        let path = root.0.join("case-map"); write(&path, &map).unwrap();
+        validate_case_map(&request, &root.0, &known).unwrap();
+        std::fs::remove_file(&path).unwrap();
+        map.commands.get_mut("proof-recheck").unwrap().cases.insert("execution".into(), vec!["UNKNOWN-01".into()]);
+        write(&path, &map).unwrap();
+        assert!(validate_case_map(&request, &root.0, &known).is_err());
+        let mut changed = request.clone(); changed.commands[1].case_contracts = map.commands["proof-recheck"].cases.clone();
+        assert!(validate_case_map(&changed, &root.0, &known).unwrap_err().contains("unknown contract"));
+        std::fs::remove_file(&path).unwrap(); map.commands.remove("actual-engine"); write(&path, &map).unwrap();
+        assert!(validate_case_map(&request, &root.0, &known).is_err());
+    }
+    #[test]
+    fn dossier_nomination_cannot_relabel_case_contracts_or_omit_mappings() {
+        let mut request = valid_nomination();
+        let mut command = request.commands[2].clone();
+        command.id = "info-proof".into(); command.args = vec!["info".into()]; command.report_kind = ReportKind::Information;
+        command.expected_cases = 1; command.expected_ids = vec!["view-equivalence".into()];
+        command.case_contracts = BTreeMap::from([("view-equivalence".into(), vec!["INF-02".into()])]);
+        request.commands.push(command);
+        request.requirements.push(policy::Requirement { contract: "INF-02".into(), class: "conformance".into(), command: "info-proof".into(), case_ids: vec!["view-equivalence".into()] });
+        validate_request(&request).unwrap();
+        let mut wrong = request.clone(); wrong.requirements.last_mut().unwrap().contract = "WLD-03".into();
+        assert!(validate_request(&wrong).unwrap_err().contains("case-to-contract"));
+        let mut wrong = request.clone(); wrong.commands.last_mut().unwrap().case_contracts.clear();
+        assert!(validate_request(&wrong).is_err());
+        let mut wrong = request.clone(); wrong.schema = "a2-verification-dossier/2".into();
+        assert!(validate_request(&wrong).is_err());
+        let mut legacy = serde_json::to_value(&request).unwrap(); legacy["requirements"][0].as_object_mut().unwrap().remove("case_ids");
+        assert!(serde_json::from_value::<Request>(legacy).is_err());
     }
     #[test]
     fn dossier_raw_exit_cannot_certify_implementation_evidence() {
         let request = valid_nomination(); validate_request(&request).unwrap();
         for command in ["actual-engine", "proof-recheck"] {
             for class in ["conformance", "bounded-exhaustive", "mutation-detection", "recovery-drill"] {
-                let mut wrong = request.clone(); wrong.requirements.push(policy::Requirement { contract: "CMP-06".into(), class: class.into(), command: command.into() });
+                let mut wrong = request.clone(); wrong.requirements.push(policy::Requirement { contract: "CMP-06".into(), class: class.into(), command: command.into(), case_ids: vec!["execution".into()] });
                 assert!(validate_request(&wrong).is_err(), "{command} certified {class}");
             }
         }
@@ -710,7 +783,7 @@ pub(crate) mod tests {
     fn dossier_obligations_reject_a_nonempty_but_omitted_domain_set() {
         let root = Scratch::new(); std::fs::create_dir(root.0.join("contracts")).unwrap();
         std::fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join("../contracts/dossier.json"), root.0.join("contracts/dossier.json")).unwrap();
-        let mut request = valid_nomination(); request.requirements = vec![policy::Requirement { contract: "CMP-06".into(), class: "conformance".into(), command: "nominated-build-parity".into() }, policy::Requirement { contract: "CMP-06".into(), class: "mutation-detection".into(), command: "nominated-build-parity".into() }];
+        let mut request = valid_nomination(); request.requirements = vec![policy::Requirement { contract: "CMP-06".into(), class: "conformance".into(), command: "nominated-build-parity".into(), case_ids: vec!["execution".into()] }, policy::Requirement { contract: "CMP-06".into(), class: "mutation-detection".into(), command: "nominated-build-parity".into(), case_ids: vec!["execution".into()] }];
         assert!(validate_obligations(&request, &root.0).is_err(), "all other required domains disappeared");
     }
     fn drill_fixture() -> Vec<serde_json::Value> {
@@ -807,7 +880,7 @@ pub(crate) mod tests {
     #[test]
     fn dossier_nomination_binds_claim_and_allows_source_relocation() {
         let request = Request { schema: SCHEMA.into(), release: Input { path: "/old".into(), blake3: "pinned".into() },
-            inputs: BTreeMap::new(), bindings: BTreeMap::new(), requirements: vec![policy::Requirement { contract: "CMP-06".into(), class: "conformance".into(), command: "check".into() }],
+            inputs: BTreeMap::new(), bindings: BTreeMap::new(), requirements: vec![policy::Requirement { contract: "CMP-06".into(), class: "conformance".into(), command: "check".into(), case_ids: vec!["execution".into()] }],
             commands: vec![], assumptions: vec!["trusted parent".into()], known_failures: vec![] };
         let pin = request_digest(&request).unwrap();
         let mut moved = request.clone(); moved.release.path = "/new".into();

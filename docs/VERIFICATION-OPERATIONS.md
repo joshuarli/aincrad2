@@ -28,12 +28,12 @@ a2-verification build-parity --file PARITY.json --engine ENGINE --release RELEAS
   --root NEW_PARITY_DIRECTORY --report PARITY_REPORT.json
 ```
 
-A nomination has these exact fields: `schema` (`a2-verification-dossier/2`),
+A nomination has these exact fields: `schema` (`a2-verification-dossier/3`),
 `release`, `inputs`, `bindings`, `requirements`, `commands`, `assumptions`,
 `known_failures`. Each input is a pinned `path`/`blake3` object. The input names
 `executable`, `adapter`, `checker`, `spec-source`, `semantic-closure`, `contracts`,
 `profile`, `lean-toolchain`, `lean-dependencies`, `axiom-policy`, `extraction`,
-`independent-reader`, `corpus`, `generators`, `workload`, `rust-toolchain` are required.
+`independent-reader`, `corpus`, `generators`, `workload`, `rust-toolchain`, `case-map` are required.
 The contract input is the directory of sharded contract JSON files; `reference-v1`
 obligations are read from it. Source/closure inputs must be generated and reviewed by
 the existing proof integrity harness, not invented hashes of theorem names.
@@ -45,9 +45,11 @@ toolchain text), `build-profile` and `features` (canonical JSON array encoded as
 string). `rust-toolchain` identifies retained source toolchain configuration and is
 distinct from the executable's recorded compiler toolchain.
 
-Every requirement names `contract`, `class` and `command`. Every command names `id`,
+Every requirement names `contract`, `class`, `command` and nonempty unique `case_ids`.
+Every command names `id`,
 `program` (a retained input name), `args`, `env`, `timeout_ms`, `report`,
-`observations`, `expected_cases`, `report_kind` and `expected_ids`. Arguments expand `{release}`, `{input:NAME}`
+`observations`, `expected_cases`, `report_kind`, `expected_ids` and `case_contracts`.
+Arguments expand `{release}`, `{input:NAME}`
 and `{output}` to the retained bytes and a new command directory. Original absolute
 input paths are refused. Environment values use the same substitutions; no ambient
 environment is inherited. A report is a relative output path; `exit` is reserved for
@@ -62,6 +64,20 @@ Seeded recipes supply conformance only; exhaustive evidence requires the actual
 exhaustive generator, complete generation and execution of every declared shard.
 Each observation has a relative `path` and `pointer` (JSON pointer,
 or null to compare exact file bytes).
+
+`case_contracts` maps each exact case/shard identity to a nonempty unique array of
+contract IDs. Direct execution/checker commands use the single identity `execution`.
+Each requirement's case IDs must explicitly map to its contract. The independently
+reviewed, retained `case-map` input has schema `a2-verification-case-map/1`, profile
+`reference-v1`, and `commands` mapping each command ID to `{report_kind,cases}`;
+`cases` must equal that command's `case_contracts`. Its input digest is also a binding.
+Unknown contracts, missing commands and changed mappings fail closed. Information
+reports additionally require each actual case's `contracts` to match its map exactly.
+For formats without intrinsic contract tags this reviewed map is trusted policy
+interpretation, not a Rust correctness proof. Passing execution records retain
+individual `{case,contract,class,status}` evidence entries. Policy requires every
+requested entry; a passing unrelated command cannot discharge it. Older dossier
+versions and missing mappings are rejected, never silently upgraded.
 
 The actual engine command has kind `subject-exercise`, must begin with `run --release {release}` and retain an
 observation of `/final_hash` in its produced `world/meta.json`. Its output path is

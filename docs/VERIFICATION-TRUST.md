@@ -24,8 +24,12 @@ proof inputs without untrusted cached objects and retain that build's result.
 
 Commands run with a cleared environment and exactly the nomination's explicit
 overrides. Every command has a timeout and retained stdout/stderr. The runner kills
-the recipe's owned Unix process group and reaps its direct child on timeout. Cleanup
-errors remain in the inconclusive record. Linux/macOS supply the trusted `/bin/kill`
+the recipe's owned Unix process group on every exit, before reading output, and
+reaps its direct child with a bounded cancellation wait. Already orphaned descendants
+are stopped by the group signal; orphan zombies belong to the OS reaper, not this
+runner. Trusted recipes must not escape their group. Cleanup errors are appended
+without masking the primary failure; a passing execution becomes inconclusive if
+cleanup fails. Linux/macOS supply the trusted `/bin/kill`
 utility for group cleanup. No production credentials belong in an override. The current runner is
 not a sandbox for hostile nominated programs, an authenticated publisher or a
 general build-system reproducibility guarantee. Recipes are reviewed, trusted local
@@ -39,7 +43,8 @@ held buffers. Ancestor path substitution by an untrusted concurrent writer is ou
 the trusted-parent boundary. Each dossier/reproduction destination must be new;
 partial failed work remains diagnostic evidence and cannot pass a policy.
 
-The nominated contract/profile/closure inputs are external policy authority for a
+The nominated contract/profile/closure and reviewed per-case contract map inputs
+are external policy authority for a
 local decision. An internally consistent forged unsigned manifest can be fabricated;
 independent pinned nomination and actual rerun address stale reuse, not malicious
 publisher authentication. Changing relevant bytes, definitions, features, corpus,
