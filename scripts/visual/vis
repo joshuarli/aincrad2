@@ -1595,8 +1595,12 @@ def cmd_pins(args):
         sheets.setdefault(key, (kind.group(1) if kind else "-", htmllib.unescape(title.group(1)) if title else "",
                                 htmllib.unescape(re.sub(r"<[^>]+>", " ", body))))
     print(f"{'surface':26} {'key':10} {'names%':>6} {'nums%':>6}  subject")
+    only = set(args.only.split(",")) if args.only else None
+    forced = dict(kv.split("=", 1) for kv in args.key.split(",")) if args.key else {}
     for s_ in spec["surfaces"]:
-        if s_["kind"] == "tab":
+        # A tab, or a surface marked fixed (a guide section built at runtime, a glossary page: its key does
+        # not depend on the world), keeps its address.
+        if s_["kind"] == "tab" or s_.get("fixed") or (only is not None and s_["name"] not in only):
             continue
         mock_title = re.search(r"<title>(.*?)</title>", (ROOT / s_["mock_html"]).read_text(encoding="utf8"), re.S).group(1)
         mn, mw = tokens_of(mocks[s_["name"]]["text"])
@@ -1618,6 +1622,11 @@ def cmd_pins(args):
         ranked.sort(key=lambda t: (-t[0], t[1]))
         # A kind with few sheets is opened whole; a large one by the best-ranked few.
         keys = [k for _, k in (ranked if len(ranked) <= PIN_ALL_BELOW else ranked[:PIN_PROXY_CANDIDATES])]
+        if s_["name"] in forced:
+            if forced[s_["name"]] not in sheets or sheets[forced[s_["name"]]][0] != s_["kind"]:
+                die(f"--key {s_['name']}={forced[s_['name']]}: no such sheet of kind {s_['kind']} on this page")
+            keys = [forced[s_["name"]]]
+            sizes.setdefault(keys[0], size_proxy(s_["kind"], raw[keys[0]])[0])
         found = run_probe(page, [{"name": k, "address": f"#world/{k}"} for k in keys], text=True, tag="pin")
         scored = []
         for k in keys:
@@ -1633,7 +1642,8 @@ def cmd_pins(args):
         scored.sort(key=lambda t: (-round(t[0], 2), -t[3], -t[1], t[2]))
         scored = [t[:3] for t in scored]
         if not scored:
-            die(f"no candidate of kind {s_['kind']} opened for {s_['name']}")
+            print(f"{s_['name']:26} no candidate of kind {s_['kind']} opened on this page; pin unchanged")
+            continue
         names, nums, key = scored[0]
         s_["key"], s_["address"] = key, f"#world/{key}"
         s_["subject"] = sheets[key][1] or key
@@ -2189,6 +2199,8 @@ def main():
     p.add_argument("--baseline", action="store_true", help="the pristine binary's page")
     p.add_argument("--current", help="page whose sheets a pin must also exist in (default .work/vis/page-<run>.html)")
     p.add_argument("--baseline-only", action="store_true", help="pin from the pristine page alone")
+    p.add_argument("--only", help="comma-separated surface names to pin; the rest keep their pins")
+    p.add_argument("--key", help="comma-separated NAME=KEY: pin that surface to that sheet whatever its rank (the match is still measured)")
     p = add("mocks", cmd_mocks, help="re-shoot every mock and compare with its committed PNG")
     p.add_argument("--jobs", type=int, default=0)
     p.add_argument("--force", action="store_true", help="ignore cached shots")

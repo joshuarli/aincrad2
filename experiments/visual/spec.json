@@ -65,13 +65,13 @@
    "budget_odiff_percent": 13.2,
    "subject": "Mio Nakamura",
    "subject_match": {
-    "names": 0.71,
-    "numbers": 0.61
+    "names": 0.66,
+    "numbers": 0.53
    },
    "size_proxy": {
     "unit": "entries (rows plus 'and N more')",
-    "mock": 43,
-    "subject": 9,
+    "mock": 5,
+    "subject": 0,
     "comparable": false
    },
    "label_words_waived": {
@@ -92,13 +92,13 @@
    "budget_odiff_percent": 11.03,
    "subject": "Emiko Mori",
    "subject_match": {
-    "names": 0.71,
-    "numbers": 0.59
+    "names": 0.66,
+    "numbers": 0.53
    },
    "size_proxy": {
     "unit": "entries (rows plus 'and N more')",
-    "mock": 70,
-    "subject": 14,
+    "mock": 5,
+    "subject": 0,
     "comparable": false
    },
    "label_words_waived": {
@@ -109,8 +109,8 @@
   {
    "name": "sheet-battle-busiest",
    "kind": "battle",
-   "address": "#world/e3031",
-   "key": "e3031",
+   "address": "#world/e3962",
+   "key": "e3962",
    "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-battle-busiest.html",
    "mock_png": "experiments/visual/after/sheet-battle-busiest.png",
@@ -118,7 +118,7 @@
    "baseline_real_height": 2940,
    "baseline_odiff_percent": 21.64,
    "budget_odiff_percent": 19.17,
-   "subject": "Ayaka Yamada vs Storm Hornet \u00d74",
+   "subject": "Against Storm Hornet \u00d74",
    "waivers": [
     {
      "gate": "height",
@@ -134,13 +134,13 @@
     }
    ],
    "subject_match": {
-    "names": 0.28,
-    "numbers": 0.58
+    "names": 0.48,
+    "numbers": 0.66
    },
    "size_proxy": {
     "unit": "moves (details blocks)",
-    "mock": 16,
-    "subject": 20,
+    "mock": 22,
+    "subject": 22,
     "comparable": true
    },
    "label_words_waived": {
@@ -163,24 +163,24 @@
   {
    "name": "sheet-battle-typical",
    "kind": "battle",
-   "address": "#world/e7022",
-   "key": "e7022",
-   "in_30d_run": false,
+   "address": "#world/e3962",
+   "key": "e3962",
+   "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-battle-typical.html",
    "mock_png": "experiments/visual/after/sheet-battle-typical.png",
    "mock_height": 2921,
    "baseline_real_height": 5478,
    "baseline_odiff_percent": 50.12,
    "budget_odiff_percent": 17.8,
-   "subject": "Diavel, Kibaou and 2 more vs Asterius The Taurus King",
+   "subject": "Against Storm Hornet \u00d74",
    "subject_match": {
-    "names": 0.3,
+    "names": 0.48,
     "numbers": 0.66
    },
    "size_proxy": {
     "unit": "moves (details blocks)",
-    "mock": 20,
-    "subject": 16,
+    "mock": 22,
+    "subject": 22,
     "comparable": true
    },
    "label_words_waived": {
@@ -216,14 +216,14 @@
    "budget_odiff_percent": 6.67,
    "subject": "The Church Dormitory",
    "subject_match": {
-    "names": 0.84,
-    "numbers": 0.44
+    "names": 0.79,
+    "numbers": 0.75
    },
    "size_proxy": {
     "unit": "entries (rows plus 'and N more')",
-    "mock": 63,
-    "subject": 35,
-    "comparable": true
+    "mock": 27,
+    "subject": 0,
+    "comparable": false
    },
    "label_words_waived": {
     "n": "the mock's link has no destination in the frozen key scheme"
@@ -232,24 +232,24 @@
   {
    "name": "sheet-expedition-busiest",
    "kind": "expedition",
-   "address": "#world/x7884",
-   "key": "x7884",
-   "in_30d_run": false,
+   "address": "#world/x3485",
+   "key": "x3485",
+   "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-expedition-busiest.html",
    "mock_png": "experiments/visual/after/sheet-expedition-busiest.png",
    "mock_height": 797,
    "baseline_real_height": 1955,
    "baseline_odiff_percent": 61.26,
    "budget_odiff_percent": 14.64,
-   "subject": "Raid on Asterius The Taurus King",
+   "subject": "Raid on Illfang the Kobold Lord",
    "subject_match": {
-    "names": 0.38,
-    "numbers": 0.25
+    "names": 0.65,
+    "numbers": 0.26
    },
    "size_proxy": {
     "unit": "entries (rows plus 'and N more')",
-    "mock": 11,
-    "subject": 9,
+    "mock": 3,
+    "subject": 0,
     "comparable": true
    },
    "label_words_waived": {
@@ -261,8 +261,8 @@
   {
    "name": "sheet-expedition-typical",
    "kind": "expedition",
-   "address": "#world/x3802",
-   "key": "x3802",
+   "address": "#world/x3764",
+   "key": "x3764",
    "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-expedition-typical.html",
    "mock_png": "experiments/visual/after/sheet-expedition-typical.png",
@@ -270,16 +270,16 @@
    "baseline_real_height": 1374,
    "baseline_odiff_percent": 58.89,
    "budget_odiff_percent": 14.06,
-   "subject": "Hina Kimura alone to Hornet Cave",
+   "subject": "Takumi Yamamoto alone to Lapis Labyrinth",
    "subject_match": {
-    "names": 0.46,
-    "numbers": 0.36
+    "names": 0.48,
+    "numbers": 0.23
    },
    "size_proxy": {
     "unit": "entries (rows plus 'and N more')",
-    "mock": 9,
-    "subject": 7,
-    "comparable": true
+    "mock": 5,
+    "subject": 0,
+    "comparable": false
    },
    "label_words_waived": {
     "lines": "the mock's link has no destination in the frozen key scheme",
@@ -302,14 +302,14 @@
    "budget_odiff_percent": 16.51,
    "subject": "Hornet Cave",
    "subject_match": {
-    "names": 0.61,
-    "numbers": 0.55
+    "names": 0.64,
+    "numbers": 0.44
    },
    "size_proxy": {
     "unit": "entries (rows plus 'and N more')",
-    "mock": 276,
-    "subject": 7,
-    "comparable": false
+    "mock": 1,
+    "subject": 0,
+    "comparable": true
    },
    "label_words_waived": {
     "against": "the mock's hand-picked content for its subject: the new world's data cannot produce it",
@@ -335,7 +335,7 @@
    "budget_odiff_percent": 16.08,
    "subject": "Storm Hornet",
    "subject_match": {
-    "names": 0.67,
+    "names": 0.76,
     "numbers": 0.88
    },
    "size_proxy": {
@@ -359,13 +359,13 @@
    "budget_odiff_percent": 17.5,
    "subject": "Illfang the Kobold Lord",
    "subject_match": {
-    "names": 0.56,
-    "numbers": 0.62
+    "names": 0.81,
+    "numbers": 0.57
    },
    "size_proxy": {
     "unit": "entries (rows plus 'and N more')",
-    "mock": 7,
-    "subject": 9,
+    "mock": 0,
+    "subject": 0,
     "comparable": true
    },
    "label_words_waived": {
@@ -390,12 +390,12 @@
    "budget_odiff_percent": 6.53,
    "subject": "Greataxe",
    "subject_match": {
-    "names": 0.78,
-    "numbers": 0.73
+    "names": 0.56,
+    "numbers": 0.53
    },
    "size_proxy": {
     "unit": "entries (rows plus 'and N more')",
-    "mock": 34,
+    "mock": 28,
     "subject": 0,
     "comparable": false
    }
@@ -403,24 +403,1041 @@
   {
    "name": "sheet-item-busiest",
    "kind": "item",
-   "address": "#world/g793",
-   "key": "g793",
-   "in_30d_run": false,
+   "address": "#world/s0",
+   "key": "s0",
+   "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-item-busiest.html",
    "mock_png": "experiments/visual/after/sheet-item-busiest.png",
    "mock_height": 607,
    "baseline_real_height": 833,
    "baseline_odiff_percent": 31.09,
    "budget_odiff_percent": 14.76,
-   "subject": "Shellback Altar Maul",
+   "subject": "Jiro Inoue's Glass Pike",
    "subject_match": {
-    "names": 0.46,
-    "numbers": 0.5
+    "names": 0.08,
+    "numbers": 0.0
    },
    "size_proxy": {
     "unit": "entries (rows plus 'and N more')",
     "mock": 5,
-    "subject": 4,
+    "subject": 3,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-world-chapter-1",
+   "kind": "section",
+   "address": "#world/section-chapter-1",
+   "key": "section-chapter-1",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-world-chapter-1.html",
+   "mock_png": "experiments/visual/after/sheet-world-chapter-1.png",
+   "mock_height": 814,
+   "baseline_real_height": 1037,
+   "baseline_odiff_percent": 25.44,
+   "budget_odiff_percent": 25.44
+  },
+  {
+   "name": "sheet-world-chapter-3",
+   "kind": "section",
+   "address": "#world/section-chapter-3",
+   "key": "section-chapter-3",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-world-chapter-3.html",
+   "mock_png": "experiments/visual/after/sheet-world-chapter-3.png",
+   "mock_height": 567,
+   "baseline_real_height": 524,
+   "baseline_odiff_percent": 11.79,
+   "budget_odiff_percent": 11.79
+  },
+  {
+   "name": "sheet-world-chapter-7",
+   "kind": "section",
+   "address": "#world/section-chapter-7",
+   "key": "section-chapter-7",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-world-chapter-7.html",
+   "mock_png": "experiments/visual/after/sheet-world-chapter-7.png",
+   "mock_height": 629,
+   "baseline_real_height": 460,
+   "baseline_odiff_percent": 29.78,
+   "budget_odiff_percent": 29.78
+  },
+  {
+   "name": "sheet-world-chapter-10",
+   "kind": "section",
+   "address": "#world/section-chapter-10",
+   "key": "section-chapter-10",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-world-chapter-10.html",
+   "mock_png": "experiments/visual/after/sheet-world-chapter-10.png",
+   "mock_height": 723,
+   "baseline_real_height": 635,
+   "baseline_odiff_percent": 15.99,
+   "budget_odiff_percent": 15.99
+  },
+  {
+   "name": "sheet-world-gazette",
+   "kind": "section",
+   "address": "#world/section-chapter-12",
+   "key": "section-chapter-12",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-world-gazette.html",
+   "mock_png": "experiments/visual/after/sheet-world-gazette.png",
+   "mock_height": 1435,
+   "baseline_real_height": 1680,
+   "baseline_odiff_percent": 19.31,
+   "budget_odiff_percent": 19.31
+  },
+  {
+   "name": "sheet-world-knowledge",
+   "kind": "section",
+   "address": "#world/section-knowledge",
+   "key": "section-knowledge",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-world-knowledge.html",
+   "mock_png": "experiments/visual/after/sheet-world-knowledge.png",
+   "mock_height": 536,
+   "baseline_real_height": 791,
+   "baseline_odiff_percent": 34.15,
+   "budget_odiff_percent": 34.15
+  },
+  {
+   "name": "sheet-world-monument",
+   "kind": "section",
+   "address": "#world/section-monument",
+   "key": "section-monument",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-world-monument.html",
+   "mock_png": "experiments/visual/after/sheet-world-monument.png",
+   "mock_height": 618,
+   "baseline_real_height": 1058,
+   "baseline_odiff_percent": 43.89,
+   "budget_odiff_percent": 43.89
+  },
+  {
+   "name": "sheet-world-records",
+   "kind": "section",
+   "address": "#world/section-records",
+   "key": "section-records",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-world-records.html",
+   "mock_png": "experiments/visual/after/sheet-world-records.png",
+   "mock_height": 1968,
+   "baseline_real_height": 4989,
+   "baseline_odiff_percent": 62.41,
+   "budget_odiff_percent": 62.41
+  },
+  {
+   "name": "sheet-world-stories",
+   "kind": "section",
+   "address": "#world/section-stories",
+   "key": "section-stories",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-world-stories.html",
+   "mock_png": "experiments/visual/after/sheet-world-stories.png",
+   "mock_height": 680,
+   "baseline_real_height": 613,
+   "baseline_odiff_percent": 14.15,
+   "budget_odiff_percent": 14.15
+  },
+  {
+   "name": "sheet-world-timeline",
+   "kind": "section",
+   "address": "#world/section-timeline",
+   "key": "section-timeline",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-world-timeline.html",
+   "mock_png": "experiments/visual/after/sheet-world-timeline.png",
+   "mock_height": 565,
+   "baseline_real_height": 613,
+   "baseline_odiff_percent": 11.18,
+   "budget_odiff_percent": 11.18
+  },
+  {
+   "name": "sheet-world-wonders",
+   "kind": "section",
+   "address": "#world/section-moments",
+   "key": "section-moments",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-world-wonders.html",
+   "mock_png": "experiments/visual/after/sheet-world-wonders.png",
+   "mock_height": 1231,
+   "baseline_real_height": 3170,
+   "baseline_odiff_percent": 62.76,
+   "budget_odiff_percent": 62.76
+  },
+  {
+   "name": "tab-companies",
+   "kind": "section",
+   "address": "#world/section-companies",
+   "key": "section-companies",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/tab-companies.html",
+   "mock_png": "experiments/visual/after/tab-companies.png",
+   "mock_height": 2014,
+   "baseline_real_height": 3236,
+   "baseline_odiff_percent": 40.49,
+   "budget_odiff_percent": 40.49
+  },
+  {
+   "name": "tab-economy",
+   "kind": "section",
+   "address": "#world/section-economy",
+   "key": "section-economy",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/tab-economy.html",
+   "mock_png": "experiments/visual/after/tab-economy.png",
+   "mock_height": 1379,
+   "baseline_real_height": 1426,
+   "baseline_odiff_percent": 9.06,
+   "budget_odiff_percent": 9.06
+  },
+  {
+   "name": "tab-renown",
+   "kind": "section",
+   "address": "#world/section-renown",
+   "key": "section-renown",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/tab-renown.html",
+   "mock_png": "experiments/visual/after/tab-renown.png",
+   "mock_height": 1267,
+   "baseline_real_height": 1992,
+   "baseline_odiff_percent": 38.71,
+   "budget_odiff_percent": 38.71
+  },
+  {
+   "name": "tab-floor-2",
+   "kind": "tab",
+   "address": "#floor-2",
+   "key": null,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/tab-floor-2.html",
+   "mock_png": "experiments/visual/after/tab-floor-2.png",
+   "mock_height": 877,
+   "baseline_real_height": 1012,
+   "baseline_odiff_percent": 16.63,
+   "budget_odiff_percent": 16.63
+  },
+  {
+   "name": "directory-floor",
+   "kind": "directory",
+   "address": "#floor-1/directory-floor",
+   "key": "directory-floor",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/directory-floor.html",
+   "mock_png": "experiments/visual/after/directory-floor.png",
+   "mock_height": 769,
+   "baseline_real_height": 5874,
+   "baseline_odiff_percent": 87.62,
+   "budget_odiff_percent": 87.62
+  },
+  {
+   "name": "sheet-directory-world",
+   "kind": "directory",
+   "address": "#world/directory-floor",
+   "key": "directory-floor",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-directory-world.html",
+   "mock_png": "experiments/visual/after/sheet-directory-world.png",
+   "mock_height": 2862,
+   "baseline_real_height": 5874,
+   "baseline_odiff_percent": 53.74,
+   "budget_odiff_percent": 53.74
+  },
+  {
+   "name": "index-places",
+   "kind": "glossary",
+   "address": "#world/index-places",
+   "key": "index-places",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/index-places.html",
+   "mock_png": "experiments/visual/after/index-places.png",
+   "mock_height": 681,
+   "baseline_real_height": 30624,
+   "baseline_odiff_percent": 97.84,
+   "budget_odiff_percent": 97.84
+  },
+  {
+   "name": "sheet-glossary-conditions",
+   "kind": "glossary",
+   "address": "#world/glossary-conditions",
+   "key": "glossary-conditions",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-glossary-conditions.html",
+   "mock_png": "experiments/visual/after/sheet-glossary-conditions.png",
+   "mock_height": 681,
+   "baseline_real_height": 37768,
+   "baseline_odiff_percent": 98.26,
+   "budget_odiff_percent": 98.26
+  },
+  {
+   "name": "sheet-glossary-fight",
+   "kind": "glossary",
+   "address": "#world/glossary-fight",
+   "key": "glossary-fight",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-glossary-fight.html",
+   "mock_png": "experiments/visual/after/sheet-glossary-fight.png",
+   "mock_height": 636,
+   "baseline_real_height": 52963,
+   "baseline_odiff_percent": 98.84,
+   "budget_odiff_percent": 98.84
+  },
+  {
+   "name": "sheet-glossary-lore",
+   "kind": "glossary",
+   "address": "#world/glossary-lore",
+   "key": "glossary-lore",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-glossary-lore.html",
+   "mock_png": "experiments/visual/after/sheet-glossary-lore.png",
+   "mock_height": 716,
+   "baseline_real_height": 53203,
+   "baseline_odiff_percent": 98.7,
+   "budget_odiff_percent": 98.7
+  },
+  {
+   "name": "sheet-glossary-stats",
+   "kind": "glossary",
+   "address": "#world/glossary-stats",
+   "key": "glossary-stats",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-glossary-stats.html",
+   "mock_png": "experiments/visual/after/sheet-glossary-stats.png",
+   "mock_height": 17258,
+   "baseline_real_height": 24441,
+   "baseline_odiff_percent": 32.2,
+   "budget_odiff_percent": 32.2
+  },
+  {
+   "name": "sheet-glossary-words",
+   "kind": "glossary",
+   "address": "#world/glossary-words",
+   "key": "glossary-words",
+   "fixed": true,
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-glossary-words.html",
+   "mock_png": "experiments/visual/after/sheet-glossary-words.png",
+   "mock_height": 4439,
+   "baseline_real_height": 5914,
+   "baseline_odiff_percent": 27.84,
+   "budget_odiff_percent": 27.84
+  },
+  {
+   "name": "sheet-armor-arm-253",
+   "kind": "gear",
+   "address": "#world/arm-253",
+   "key": "arm-253",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-armor-arm-253.html",
+   "mock_png": "experiments/visual/after/sheet-armor-arm-253.png",
+   "mock_height": 318,
+   "baseline_real_height": 654,
+   "baseline_odiff_percent": 52.81,
+   "budget_odiff_percent": 52.81,
+   "subject": "Throat Plate Sabre",
+   "subject_match": {
+    "names": 0.89,
+    "numbers": 1.0
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 0,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-armor-g282",
+   "kind": "item",
+   "address": "#world/g313",
+   "key": "g313",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-armor-g282.html",
+   "mock_png": "experiments/visual/after/sheet-armor-g282.png",
+   "mock_height": 578,
+   "baseline_real_height": 647,
+   "baseline_odiff_percent": 14.05,
+   "budget_odiff_percent": 14.05,
+   "subject": "Coat of Midnight",
+   "subject_match": {
+    "names": 0.73,
+    "numbers": 0.38
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 0,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-body-8",
+   "kind": "part",
+   "address": "#world/body-8",
+   "key": "body-8",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-body-8.html",
+   "mock_png": "experiments/visual/after/sheet-body-8.png",
+   "mock_height": 621,
+   "baseline_real_height": 4440,
+   "baseline_odiff_percent": 86.65,
+   "budget_odiff_percent": 86.65,
+   "subject": "Serpent",
+   "subject_match": {
+    "names": 0.81,
+    "numbers": 1.0
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 0,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-boss-fallen-b3",
+   "kind": "boss",
+   "address": "#world/b3",
+   "key": "b3",
+   "in_30d_run": false,
+   "mock_html": "experiments/visual/after/sheet-boss-fallen-b3.html",
+   "mock_png": "experiments/visual/after/sheet-boss-fallen-b3.png",
+   "mock_height": 863,
+   "baseline_real_height": 834,
+   "baseline_odiff_percent": 7.86,
+   "budget_odiff_percent": 7.86,
+   "subject": "Nerius The Evil Treant",
+   "subject_match": {
+    "names": 0.59,
+    "numbers": 0.35
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 12,
+    "subject": 0,
+    "comparable": false
+   }
+  },
+  {
+   "name": "sheet-creature-kind-13",
+   "kind": "creature",
+   "address": "#world/kind-13",
+   "key": "kind-13",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-creature-kind-13.html",
+   "mock_png": "experiments/visual/after/sheet-creature-kind-13.png",
+   "mock_height": 981,
+   "baseline_real_height": 5128,
+   "baseline_odiff_percent": 81.63,
+   "budget_odiff_percent": 81.63,
+   "subject": "Crag Bull",
+   "subject_match": {
+    "names": 0.81,
+    "numbers": 1.0
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 3,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-creature-kind-92",
+   "kind": "creature",
+   "address": "#world/kind-92",
+   "key": "kind-92",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-creature-kind-92.html",
+   "mock_png": "experiments/visual/after/sheet-creature-kind-92.png",
+   "mock_height": 798,
+   "baseline_real_height": 2055,
+   "baseline_odiff_percent": 62.42,
+   "budget_odiff_percent": 62.42,
+   "subject": "Palm Ape",
+   "subject_match": {
+    "names": 0.88,
+    "numbers": 0.95
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 2,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-death-d51",
+   "kind": "death",
+   "address": "#world/d20",
+   "key": "d20",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-death-d51.html",
+   "mock_png": "experiments/visual/after/sheet-death-d51.png",
+   "mock_height": 740,
+   "baseline_real_height": 951,
+   "baseline_odiff_percent": 27.24,
+   "budget_odiff_percent": 27.24,
+   "subject": "The death of Ducker",
+   "subject_match": {
+    "names": 0.33,
+    "numbers": 0.0
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 3,
+    "subject": 18,
+    "comparable": false
+   }
+  },
+  {
+   "name": "sheet-doctrine-56",
+   "kind": "creature",
+   "address": "#world/doctrine-56",
+   "key": "doctrine-56",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-doctrine-56.html",
+   "mock_png": "experiments/visual/after/sheet-doctrine-56.png",
+   "mock_height": 638,
+   "baseline_real_height": 2187,
+   "baseline_odiff_percent": 71.89,
+   "budget_odiff_percent": 71.89,
+   "subject": "Guard When Low",
+   "subject_match": {
+    "names": 0.24,
+    "numbers": 1.0
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 1,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-economy-t2x3",
+   "kind": "record",
+   "address": "#world/t2x3",
+   "key": "t2x3",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-economy-t2x3.html",
+   "mock_png": "experiments/visual/after/sheet-economy-t2x3.png",
+   "mock_height": 313,
+   "baseline_real_height": 243,
+   "baseline_odiff_percent": 24.27,
+   "budget_odiff_percent": 24.27,
+   "subject": "Food and drink eaten: rare",
+   "subject_match": {
+    "names": 0.75,
+    "numbers": 0.0
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 0,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-fact-f9x1x0",
+   "kind": "fact",
+   "address": "#world/f9x1x0",
+   "key": "f9x1x0",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-fact-f9x1x0.html",
+   "mock_png": "experiments/visual/after/sheet-fact-f9x1x0.png",
+   "mock_height": 683,
+   "baseline_real_height": 744,
+   "baseline_odiff_percent": 11.02,
+   "budget_odiff_percent": 11.02,
+   "subject": "Whether the fishers hut locker is still shut",
+   "subject_match": {
+    "names": 0.92,
+    "numbers": 0.64
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 4,
+    "subject": 1,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-group-company",
+   "kind": "group",
+   "address": "#world/c19174",
+   "key": "c19174",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-group-company.html",
+   "mock_png": "experiments/visual/after/sheet-group-company.png",
+   "mock_height": 430,
+   "baseline_real_height": 399,
+   "baseline_odiff_percent": 10.51,
+   "budget_odiff_percent": 10.51,
+   "subject": "Honoka Hashimoto and Keiko Abe",
+   "subject_match": {
+    "names": 0.54,
+    "numbers": 0.0
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 0,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-group-union",
+   "kind": "group",
+   "address": "#world/u15",
+   "key": "u15",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-group-union.html",
+   "mock_png": "experiments/visual/after/sheet-group-union.png",
+   "mock_height": 684,
+   "baseline_real_height": 1653,
+   "baseline_odiff_percent": 60.01,
+   "budget_odiff_percent": 60.01,
+   "subject": "First Light of the Dry Ford",
+   "subject_match": {
+    "names": 0.68,
+    "numbers": 0.42
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 0,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-item-draught-0",
+   "kind": "gear",
+   "address": "#world/draught-0",
+   "key": "draught-0",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-item-draught-0.html",
+   "mock_png": "experiments/visual/after/sheet-item-draught-0.png",
+   "mock_height": 499,
+   "baseline_real_height": 642,
+   "baseline_odiff_percent": 25.09,
+   "budget_odiff_percent": 25.09,
+   "subject": "Herbal Draught",
+   "subject_match": {
+    "names": 0.57,
+    "numbers": 0.83
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 0,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-item-g212",
+   "kind": "item",
+   "address": "#world/g212",
+   "key": "g212",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-item-g212.html",
+   "mock_png": "experiments/visual/after/sheet-item-g212.png",
+   "mock_height": 369,
+   "baseline_real_height": 373,
+   "baseline_odiff_percent": 3.46,
+   "budget_odiff_percent": 3.46,
+   "subject": "Tolbana Iron Sword +1",
+   "subject_match": {
+    "names": 0.88,
+    "numbers": 0.83
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 0,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-item-g237",
+   "kind": "item",
+   "address": "#world/g250",
+   "key": "g250",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-item-g237.html",
+   "mock_png": "experiments/visual/after/sheet-item-g237.png",
+   "mock_height": 379,
+   "baseline_real_height": 370,
+   "baseline_odiff_percent": 5.31,
+   "budget_odiff_percent": 5.31,
+   "subject": "On the Curing of Hides",
+   "subject_match": {
+    "names": 0.86,
+    "numbers": 0.5
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 2,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-item-g379",
+   "kind": "item",
+   "address": "#world/g370",
+   "key": "g370",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-item-g379.html",
+   "mock_png": "experiments/visual/after/sheet-item-g379.png",
+   "mock_height": 494,
+   "baseline_real_height": 584,
+   "baseline_odiff_percent": 18.51,
+   "budget_odiff_percent": 18.51,
+   "subject": "Bullbous Horn Maul",
+   "subject_match": {
+    "names": 0.75,
+    "numbers": 0.67
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 2,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-item-g448",
+   "kind": "item",
+   "address": "#world/g315",
+   "key": "g315",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-item-g448.html",
+   "mock_png": "experiments/visual/after/sheet-item-g448.png",
+   "mock_height": 404,
+   "baseline_real_height": 373,
+   "baseline_odiff_percent": 10.18,
+   "budget_odiff_percent": 10.18,
+   "subject": "Windward Cap",
+   "subject_match": {
+    "names": 0.78,
+    "numbers": 0.75
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 0,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-item-k502",
+   "kind": "item",
+   "address": "#world/k502",
+   "key": "k502",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-item-k502.html",
+   "mock_png": "experiments/visual/after/sheet-item-k502.png",
+   "mock_height": 522,
+   "baseline_real_height": 350,
+   "baseline_odiff_percent": 34.81,
+   "budget_odiff_percent": 34.81,
+   "subject": "Grove Silk Greatsword",
+   "subject_match": {
+    "names": 0.89,
+    "numbers": 0.31
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 0,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-move-200",
+   "kind": "technique",
+   "address": "#world/move-200",
+   "key": "move-200",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-move-200.html",
+   "mock_png": "experiments/visual/after/sheet-move-200.png",
+   "mock_height": 575,
+   "baseline_real_height": 5128,
+   "baseline_odiff_percent": 89.26,
+   "budget_odiff_percent": 89.26,
+   "subject": "Crag Bull Crag Charge",
+   "subject_match": {
+    "names": 0.62,
+    "numbers": 0.93
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 0,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-player-dead-p27",
+   "kind": "player",
+   "address": "#world/p20",
+   "key": "p20",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-player-dead-p27.html",
+   "mock_png": "experiments/visual/after/sheet-player-dead-p27.png",
+   "mock_height": 859,
+   "baseline_real_height": 1615,
+   "baseline_odiff_percent": 48.93,
+   "budget_odiff_percent": 48.93,
+   "subject": "Ducker",
+   "subject_match": {
+    "names": 0.4,
+    "numbers": 0.24
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 155,
+    "subject": 0,
+    "comparable": false
+   }
+  },
+  {
+   "name": "sheet-raid-r0",
+   "kind": "group",
+   "address": "#world/r0",
+   "key": "r0",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-raid-r0.html",
+   "mock_png": "experiments/visual/after/sheet-raid-r0.png",
+   "mock_height": 428,
+   "baseline_real_height": 377,
+   "baseline_odiff_percent": 14.95,
+   "budget_odiff_percent": 14.95,
+   "subject": "The first march on Illfang the Kobold Lord, which broke up before going in",
+   "subject_match": {
+    "names": 0.58,
+    "numbers": 0.75
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 0,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-raid-r2",
+   "kind": "group",
+   "address": "#world/r4",
+   "key": "r4",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-raid-r2.html",
+   "mock_png": "experiments/visual/after/sheet-raid-r2.png",
+   "mock_height": 639,
+   "baseline_real_height": 571,
+   "baseline_odiff_percent": 14.02,
+   "budget_odiff_percent": 14.02,
+   "subject": "The fifth march on Illfang the Kobold Lord, which took it",
+   "subject_match": {
+    "names": 0.6,
+    "numbers": 0.2
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 3,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-record-n29",
+   "kind": "record",
+   "address": "#world/n29",
+   "key": "n29",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-record-n29.html",
+   "mock_png": "experiments/visual/after/sheet-record-n29.png",
+   "mock_height": 1109,
+   "baseline_real_height": 1915,
+   "baseline_odiff_percent": 44.91,
+   "budget_odiff_percent": 44.91,
+   "subject": "Honoka Hashimoto: the ledger",
+   "subject_match": {
+    "names": 0.72,
+    "numbers": 0.57
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 119,
+    "subject": 0,
+    "comparable": false
+   }
+  },
+  {
+   "name": "sheet-record-n51",
+   "kind": "record",
+   "address": "#world/n51",
+   "key": "n51",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-record-n51.html",
+   "mock_png": "experiments/visual/after/sheet-record-n51.png",
+   "mock_height": 1304,
+   "baseline_real_height": 2359,
+   "baseline_odiff_percent": 47.43,
+   "budget_odiff_percent": 47.43,
+   "subject": "Kaito Hashimoto: the ledger",
+   "subject_match": {
+    "names": 0.77,
+    "numbers": 0.53
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 115,
+    "subject": 0,
+    "comparable": false
+   }
+  },
+  {
+   "name": "sheet-record-q5x5",
+   "kind": "record",
+   "address": "#world/q5x5",
+   "key": "q5x5",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-record-q5x5.html",
+   "mock_png": "experiments/visual/after/sheet-record-q5x5.png",
+   "mock_height": 330,
+   "baseline_real_height": 243,
+   "baseline_odiff_percent": 28.23,
+   "budget_odiff_percent": 28.23,
+   "subject": "Lind: cooking",
+   "subject_match": {
+    "names": 0.5,
+    "numbers": 0.25
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 0,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-weapon-weapon-1",
+   "kind": "gear",
+   "address": "#world/weapon-1",
+   "key": "weapon-1",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-weapon-weapon-1.html",
+   "mock_png": "experiments/visual/after/sheet-weapon-weapon-1.png",
+   "mock_height": 1145,
+   "baseline_real_height": 3835,
+   "baseline_odiff_percent": 71.5,
+   "budget_odiff_percent": 71.5,
+   "subject": "Two-handed axe",
+   "subject_match": {
+    "names": 0.92,
+    "numbers": 0.86
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 12,
+    "subject": 0,
+    "comparable": false
+   }
+  },
+  {
+   "name": "sheet-why-y210",
+   "kind": "why",
+   "address": "#world/y203",
+   "key": "y203",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-why-y210.html",
+   "mock_png": "experiments/visual/after/sheet-why-y210.png",
+   "mock_height": 664,
+   "baseline_real_height": 506,
+   "baseline_odiff_percent": 27.16,
+   "budget_odiff_percent": 27.16,
+   "subject": "Keiko Watanabe: career change",
+   "subject_match": {
+    "names": 0.31,
+    "numbers": 0.17
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 0,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-wonder-o30",
+   "kind": "record",
+   "address": "#world/o0",
+   "key": "o0",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-wonder-o30.html",
+   "mock_png": "experiments/visual/after/sheet-wonder-o30.png",
+   "mock_height": 440,
+   "baseline_real_height": 330,
+   "baseline_odiff_percent": 27.08,
+   "budget_odiff_percent": 27.08,
+   "subject": "Rain gentians, found by Sota Abe",
+   "subject_match": {
+    "names": 0.33,
+    "numbers": 0.0
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 0,
+    "subject": 0,
+    "comparable": true
+   }
+  },
+  {
+   "name": "sheet-work-w84280",
+   "kind": "work",
+   "address": "#world/w105636",
+   "key": "w105636",
+   "in_30d_run": true,
+   "mock_html": "experiments/visual/after/sheet-work-w84280.html",
+   "mock_png": "experiments/visual/after/sheet-work-w84280.png",
+   "mock_height": 564,
+   "baseline_real_height": 908,
+   "baseline_odiff_percent": 40.84,
+   "budget_odiff_percent": 40.84,
+   "subject": "The dearest fact: 280 col",
+   "subject_match": {
+    "names": 0.62,
+    "numbers": 0.12
+   },
+   "size_proxy": {
+    "unit": "entries (rows plus 'and N more')",
+    "mock": 0,
+    "subject": 0,
     "comparable": true
    }
   }
