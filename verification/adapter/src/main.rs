@@ -320,7 +320,11 @@ fn main() -> ExitCode {
                 }
             }
             if let Some(path) = &args.report {
-                if let Err(e) = dossier::write(path, &serde_json::json!({"schema":"a2-mutation-certificates/2", "records":certificates})) { return fail(e); }
+                let envelope = evidence::MutationCertificateEnvelope {
+                    schema: evidence::MUTATION_CERTIFICATES_SCHEMA.to_string(),
+                    records: certificates,
+                };
+                if let Err(e) = dossier::write(path, &envelope) { return fail(e); }
             }
             if all_detected { ExitCode::SUCCESS } else { ExitCode::from(1) }
         }
