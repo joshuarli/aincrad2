@@ -238,3 +238,71 @@ Aincrad.Battle.FightTheorems Aincrad.Battle.two_decisive_falls_emit_one_mileston
 Aincrad.Content.Release Aincrad.Content.readPayloads_missing_file_refuses 61865755a66411751c38f607f4a4620f3492c119de82ad44e2c2d667a5ab4154
 Aincrad.Content.Release Aincrad.Content.headerFault_battle_decode_precedes_links 22c17c7f4c047acd72ed2813603f0ebfa392b715c93406f271875f5298db3c21
 ```
+
+## Held-field followup: two additional bounded statements
+
+Verdict: reviewed for the two exact triples below, added by `a84b9de0` and
+applied to this review tree by cherry-pick `3985c456`. The original 29 approvals
+remain unchanged; their complete fingerprint/axiom audit passed again.
+The followup reviewed only the public BTL-18 contract, Lean definitions,
+elaborated statements and dedicated registry. No Rust or corpus was inspected
+or run for this followup.
+
+BTL-18 retains its full contract: settlement terminates under its ranking and
+bounds and restores body/source/equipment invariants. The new predicates do
+not prove that contract. The first theorem states only
+`heldFieldConclusionOutcome.over = true`; the second states the control's
+standing sides equal `[0,1]` and its outcome's `over` is false.
+
+The terminal fixture initially has one active fighter with an unanchored usable
+clock, two downed opposing fighters, and empty queue, pending input, work and
+deaths. `FS.checkEnd` identifies the one standing side, calls the actual `fDie`
+transition for each opposing downed fighter in actor order, then calls `finish`.
+It therefore reaches an actual modeled held-field boundary rather than a
+fixture whose flag was already true. Its positive control restores both
+opposing fighters to active life with clocks and keeps two standing sides.
+This exposes an always-terminal weak implementation.
+
+The registered terminal predicate does not itself assert either death or its
+event order. A flag-only substitute passes that predicate while retaining
+downed foes and an empty death log; independent controls expose this weakness.
+Complete-output runtime checks of the actual fixture found both opposing
+fighters dead, deaths `[(1,some 0),(2,some 0)]`, matching ordered death events,
+two killer credits, an ended event, cleared terminal work/queue/pending state,
+and no decisive milestone. These are checker evidence for this fixed model
+fixture, not newly registered kernel theorems or production conformance.
+
+The root-cause skill guided a minimal reduction probe when direct `decide`
+checks of those complete-output fields got stuck. Direct `fDie` checks reduced;
+the isolated `FS.finish(...).deaths = []` check did not. `#reduce` exposed
+`List.mergeSort`'s well-founded `Acc.rec`, and rewriting its concrete sorted
+`[0,1]` input using `List.mergeSort_of_pairwise` made that probe kernel-check.
+The registered over flag bypasses this side-event fold's reduction. This is a
+proof reduction boundary, not a modeled death or engine failure. No accepted
+definition was changed to accommodate it; the broader complete-output checks
+were explicitly kept as runtime evidence.
+
+The owning module rebuilt narrowly (one changed module; existing dependency
+artifacts reused). The two-row non-print audit passed and `--print` confirmed
+the actual types: closure sizes 571 and 573, axioms only propext and Quot.sound.
+Fresh `leanchecker --fresh Aincrad.Battle.FightTheorems` exited 0. Scratch
+controls passed ten kernel-checked examples and eight fail-loud runtime
+assertions. Three strengthening attempts failed semantically under `decide`:
+the fixed `fSettle` fold sets the over flag; every `checkEnd` call ends the
+fight; and the fixed fold kills the healthy downed fighter. Each proposition
+was proved false, and the attempted broader claims remain parked outside
+accepted source globs in `.work/tmp/HeldFieldRejected.lean`.
+
+`FS.fSettle` still performs exactly `fs.length+1` passes without a successful
+completion result or decreasing-rank theorem. Neither new row proves universal
+convergence, restored body/source/equipment invariants, reaction cascade bounds,
+released-work closure for arbitrary states, or refinement of the Rust loop.
+The public contract's existing unsupported-battle-end assumption is not
+upgraded to full terminal-state coverage by this concrete model witness.
+No whole proof-package replay, production build, corpus, mutation campaign,
+full CI or performance gate was run for the followup.
+
+```text
+Aincrad.Battle.FightTheorems Aincrad.Battle.held_field_fixture_sets_over_flag 6988fc9ee856c40ae7034174c0dd671cd7c01534761d14d97e1cf7ebc78bda04
+Aincrad.Battle.FightTheorems Aincrad.Battle.two_standing_sides_keep_conclusion_open 6054faa21fee3cfa61c569424f106037d7f2ca6e74b9fe4cd95721d741a16765
+```
