@@ -8,20 +8,21 @@ is a deliverable and does not exist yet.
 
 ## Current execution
 
-The integration branch `lean` at `05c94d90` includes the current caller-level archive containment preflight
-and recent verification corrections. The previous handoff below is a dated starting-state record, not the
-current task list.
+`main` at `359dbe47` merged `bd652fe9`; integration branch `lean` is at `df1a5af2` and includes the current
+caller-level archive containment preflight and recent verification corrections. The previous handoff below
+is a dated starting-state record, not the current task list.
 
 Current work tracks bounded dossier admission, mutation-subject hardening, workflow inventory, developmental
 reporting and independent native-boundary review in staggered owner lanes. Formal review remains separate from
 implementation review. The dated Previous handoff below remains a paused starting-state record.
 
-The historical proof gate at `09f0b49c` passed `make verification-check` (exit 0): 720 registered theorems in 59
-modules, zero axioms outside `[propext, Classical.choice, Quot.sound]`, `CodexReaderTests` guards and fresh
-`leanchecker` replay for Aincrad/imports. Retained output is
-`.work/evidence/proof-check-codex-integrated.log`. These bounded predicates do not prove universal settlement
-convergence or Rust refinement. This is historical evidence, not current-main
-conformance. Dossier source-snapshot schema `/4` preserves the validated
+The fresh root `make verification-check` at `a27138e7` passed: 722 registered
+theorems in 59 modules, zero axioms outside `[propext, Classical.choice,
+Quot.sound]`, Codex and Telling reader guards, and fresh root-kernel checking.
+The retained log is `.work/evidence/proof-gate-integrated-removal.log`. The earlier
+gate at `09f0b49c` recorded 720 theorems and is historical, not current evidence.
+These bounded predicates do not prove universal settlement convergence or Rust
+refinement. Dossier source-snapshot schema `/4` preserves the validated
 presentation alias, and the caller now preflights archive containment before writes. The helper-only fix at
 `cafe8992` did not cover the caller; caller fix `9bfe` is integrated at `93b3c90e`. The final independent
 review exercised four owner-caller regressions plus additional independent probes. It confirmed containment,
@@ -39,10 +40,10 @@ standalone errors, with bad-magic/truncated-header errors normalized to `Codex.R
 Lean routing controls check release tokens, not actual Rust release-loader parity; the 127 paired inputs do
 not compare all token-role classes. A bounded diagnostic using cached CLI `0b` and oracle `09f` across pre/post
 pin states matched three requested negative recipe classes and one additional shipped-positive case retained
-once, with zero mismatch. This is not full R7. Telling-5's initial frame-depth guard was wrong: independent
-review `264` found two mismatches. Fix `ba414183` is not root-merged and recheck is running; Story-9 reader
-implementation is in progress. Universal reader correctness, full extraction and the shared six-pack budget
-remain unestablished.
+once, with zero mismatch. This is not full R7. Telling fix `ba414` is root-integrated
+at `c1`/`977`; 267 distinct independent buffers had zero differences. This checks
+local routing only, not the shared six-pack claim. Universal reader correctness,
+full extraction and the shared six-pack budget remain unestablished.
 
 Shared producer `362` is integrated at `9c43c64a` with breaking typed-reference
 `a2-mutation-certificates/2`; `DetectionRecord/3` is unchanged. Original R3/R4/R5
@@ -56,14 +57,18 @@ artifacts. Historical R6 records show detections for all 24 canonical mutations 
 not one complete current-subject run. The concurrent mutation scratch-directory fix passed 10/10 normal checks
 and 13/13 integrated checks. The matrix and matrix-runner checks passed 29/29 integrated checks.
 These focused results do not qualify a closing-subject mutation or matrix run. A new R6 finding concerns
-omitted nominal trace steps and shared initialization. Strict conformance `/2` with an explicit shared
-initialization record is ready but not root-merged; consumer migration and recheck are running. Runtime
-admission remains disabled. Ignored-IPC preparation (`c5`/`5cdf`/`a0`) is integrated. One harness-only
-real-IPC witness frozen at `1c3c0076` passed: CLI exit 0, mutant self-test exit 101 versus clean exit 0,
-capsule `/2` exported and read, source input digest unchanged, and owned stage removed. Its scope is
-`harness-mutation-only` and `policy_qualified=false`; it is not full D6, reproduction, closing or current-main
-qualification. The standard-library-only actual
-`consumer_graph` check passed 1/1.
+omitted nominal trace steps and shared initialization. Strict conformance `/2` with explicit initialization
+is root-integrated at `d584`/`a8`; the full-prefix input random chain (`862`) is integrated at root `4d581`.
+Owner checks passed 9 conform, 2 integrity and 17 trace cases, but these are not central checks. Dossier
+fixture `763` passed six owner conform checks at root `b552`, also not a central check. The raw-duplicate-field
+concern was withdrawn: existing `decode_json` rejects it, so no false-pass or refactor is claimed. Independent
+R6/R7 rechecks are still running; do not mark R6 closed before they finish. Runtime admission remains disabled.
+The focused Rust Cargo test compile frozen at `b552` is running
+(`.work/evidence/adapter-build-conform-v2.log`); no current central Rust pass is claimed. Ignored-IPC
+preparation (`c5`/`5cdf`/`a0`) is integrated. The single-invocation physical IPC witness frozen at
+`1c3c0076` is historical; read-only review `527` at root `04fb` passed.
+Its status remains `policy_qualified=false`; it is not current-main qualification. The standard-library-only
+actual `consumer_graph` check passed 1/1.
 
 All 50 R8 rows remain `not-run`; paired A38/A42 inputs with labels `1632` are integrated. The A42 actual
 producer `478` and fix `11c093cb` are integrated; independent review closed four original findings and
@@ -74,21 +79,36 @@ native matrix (29), standalone matrix (23), and wire (2). No PostgreSQL run, nom
 claimed.
 The pair writer does not attest that caller-supplied observations came from the named execution.
 
-Four A11/A12/A17 pair definitions (`928`) are integrated at `50d`; the cached A12 both-dead comparison is
-historical only, not current-main conformance. D128 now cancels all startup/released due-now work and resets
-clocks on actor removal, while launched projectiles survive; the stale `FS.removeFromFight` model is being
-repaired in `battle_hardening`. A13 checks partition structure only. A18-F17 is integrated for one 12-to-3
-ward-tick leaf pair. Adapter/old CLI `0b` and
-oracle `09f` agree on two cases total, with nine steps per case: an active 12-tick ward hits protector actor
-2/part 0 (arm), and an expired 3-tick ward hits original actor 1/part 1 (head). No anatomy count changes.
-These are developmental checks only.
+Four A11/A12/A17 pair definitions (`928`) are integrated at `50d`. The cached
+A12 both-dead comparison is historical only; current BTL-12/18 conformance has
+not been run. D128 cancels all startup/released due-now work and resets clocks on
+actor removal, while launched projectiles survive. The model root-integrated at
+`29`/`e0` and closure `11` have exact review approval; two new instances test
+dispatch only.
+The stale `FS.removeFromFight` model is being repaired in `battle_hardening`.
+The verification TODO line is closed; the wireframe remains unchanged. A13 checks
+partition structure only. The older A18-F17 cached comparison is developmental:
+adapter/old CLI `0b` and oracle `09f` agree on an active 12-tick ward hitting
+protector actor 2/part 0 (arm) and an expired 3-tick ward hitting original actor
+1/part 1 (head), nine steps each. No anatomy count changes.
+
+Story reader implementation `fae`/`123` and Narration reader implementation `30`
+are root-merged at `f9`/`6a`/`13`. Final independent Story review `1a179ea9` at
+root `22d151` found zero issues. Independent Narration review `162` found no
+issues. Its suite has 1,932 finite cases; the earlier 1,620 are a subset, not
+additional, and 22 whole-typed positive projections had zero differences. Parent
+Story and Narration module builds and focused guards passed at `df1a5af2`; logs are under
+`.work/evidence/readers-build/`, `story-guards/` and
+`narration-guards-df1a5af2/`. BattlePack and World reader owners and independent
+reviewers are still running. World reader work covers 115 wire fields and a
+298-reachable source audit; this is not complete reader approval.
 
 The full `reference-v1` profile remains nonpassing. Workflow corrections
 `a7`/`b0`/`e2`/`850` are integrated at `1c3c0076`; independent reviews `499`/`994`
 closed all WF1–WF8 focused findings. Central workflow CLI checks passed 29 tests.
 This is not a full workflow run or profile qualification. Full workflow execution, final nomination,
-independent dossier reproduction,
-full CI and determinism checks, PostgreSQL closing drills, three-seed release/build comparison, O1 checks,
+independent dossier reproduction, worldlab batch, full CI and determinism checks, PostgreSQL closing drills,
+three-seed release/build comparison, O1 checks,
 performance gates and the campaign close are not claimed.
 
 ## Previous handoff (paused 2026-10-13, at the owner's request)
