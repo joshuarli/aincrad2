@@ -6,9 +6,9 @@
 //! release's engine requirement. They do not expose or attest full runtime build
 //! metadata, which remains a separate closing-release qualification.
 //!
-//! Each CLI child owns a separate process group so wrapper descendants that inherit
-//! its output pipes can be terminated with it. A descendant that deliberately detaches
-//! into another process group is outside this producer's supervision boundary.
+//! Each CLI child joins a reserved private process group so wrapper descendants that
+//! inherit its output pipes can be terminated with it. A descendant that deliberately
+//! detaches into another process group is outside this producer's supervision boundary.
 
 #[cfg(not(any(target_os = "linux", target_os = "macos")))]
 compile_error!("A42 process supervision requires Linux or macOS process groups");
@@ -25,6 +25,9 @@ use std::thread::{self, JoinHandle};
 use std::time::{Duration, Instant};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use crate::child_group::{ReapingGuard, ReservedChildGroup};
+#[cfg(test)]
+use crate::child_group::InvocationOwner;
 use serde::Deserialize;
 use serde_json::{Value, json};
 
@@ -114,8 +117,11 @@ impl<'a> A42PairInputs<'a> {
 
 /// The producer writes no evidence unless both actual server CLI runs satisfy the
 /// manually stated fencing expectation and all selected file identities stay unchanged.
-pub(crate) fn produce_a42_pair(inputs: A42PairInputs<'_>) -> Result<PairReportBinding, A42Error> {
-    produce_a42_pair_with(inputs, ProcessLaunch::actual(), ProcessTimeouts::default())
+pub(crate) fn produce_a42_pair(
+    inputs: A42PairInputs<'_>,
+    guard: &ReapingGuard<'_>,
+) -> Result<PairReportBinding, A42Error> {
+    produce_a42_pair_with_guard(inputs, ProcessLaunch::actual(), ProcessTimeouts::default(), guard)
 }
 
 #[derive(Debug)]
@@ -186,20 +192,23 @@ impl ProcessLaunch {
     }
 }
 
-fn produce_a42_pair_with(
+fn produce_a42_pair_with_guard(
     inputs: A42PairInputs<'_>,
     launch: ProcessLaunch,
     timeouts: ProcessTimeouts,
+    guard: &ReapingGuard<'_>,
 ) -> Result<PairReportBinding, A42Error> {
-    produce_a42_pair_with_after_report(inputs, launch, timeouts, |_| {})
+    produce_a42_pair_with_guard_after_report(inputs, launch, timeouts, guard, |_| {})
 }
 
-fn produce_a42_pair_with_after_report(
+fn produce_a42_pair_with_guard_after_report(
     inputs: A42PairInputs<'_>,
     launch: ProcessLaunch,
     timeouts: ProcessTimeouts,
+    guard: &ReapingGuard<'_>,
     after_report: impl FnOnce(&Path),
 ) -> Result<PairReportBinding, A42Error> {
+    ensure_a42_active(guard)?;
     let root = absolute_directory(&inputs.repository_root, "repository_root")?;
     let release_directory = absolute_directory(&inputs.release_directory, "release_directory")?;
     let server_executable = absolute_executable(&inputs.server_executable, "server_executable")?;
@@ -212,6 +221,7 @@ fn produce_a42_pair_with_after_report(
 
     let database_url = inputs.database.0.as_str();
     run_server_command(
+        guard,
         &root,
         &server_executable,
         &launch,
@@ -221,6 +231,7 @@ fn produce_a42_pair_with_after_report(
     )?;
 
     let (case, control) = run_fencing_pair(
+        guard,
         &root,
         &release_directory,
         &server_executable,
@@ -229,6 +240,7 @@ fn produce_a42_pair_with_after_report(
         timeouts,
     )?;
 
+    ensure_a42_active(guard)?;
     let release_after = inspect_same_release(&release_directory, inputs.inspected_release)?;
     let server_digest_after = executable_digest(&server_executable)?;
     let adapter_digest_after = executable_digest(&adapter_executable)?;
@@ -253,6 +265,7 @@ fn produce_a42_pair_with_after_report(
             observed_from_baseline: control,
         },
     };
+    ensure_a42_active(guard)?;
     let stage = PairStage::new(&root)?;
     let binding = crate::matrix::runner::write_a42_pair_report(
         &stage.root,
@@ -280,8 +293,67 @@ fn produce_a42_pair_with_after_report(
             "release or selected executable changed while the pair report was staged".into(),
         ));
     }
+    ensure_a42_active(guard)?;
     publish_pair_report(&root, &stage, &binding)?;
     Ok(binding)
+}
+
+#[cfg(test)]
+fn produce_a42_pair_with(
+    inputs: A42PairInputs<'_>,
+    launch: ProcessLaunch,
+    timeouts: ProcessTimeouts,
+) -> Result<PairReportBinding, A42Error> {
+    let mut invocation = InvocationOwner::new(timeouts.cleanup);
+    let guard = ReapingGuard::test_guard(&invocation);
+    let result = produce_a42_pair_with_guard(inputs, launch, timeouts, &guard);
+    drop(guard);
+    let shutdown = invocation.shutdown();
+    match (result, shutdown) {
+        (Ok(binding), Ok(())) => Ok(binding),
+        (Err(primary), Ok(())) => Err(primary),
+        (Ok(_), Err(cleanup)) => Err(A42Error::Cleanup {
+            action: "A42 invocation".into(),
+            reason: cleanup,
+        }),
+        (Err(primary), Err(cleanup)) => Err(A42Error::Cleanup {
+            action: "A42 invocation".into(),
+            reason: format!("primary failure: {primary}; shutdown: {cleanup}"),
+        }),
+    }
+}
+
+#[cfg(test)]
+fn produce_a42_pair_with_after_report(
+    inputs: A42PairInputs<'_>,
+    launch: ProcessLaunch,
+    timeouts: ProcessTimeouts,
+    after_report: impl FnOnce(&Path),
+) -> Result<PairReportBinding, A42Error> {
+    let mut invocation = InvocationOwner::new(timeouts.cleanup);
+    let guard = ReapingGuard::test_guard(&invocation);
+    let result = produce_a42_pair_with_guard_after_report(inputs, launch, timeouts, &guard, after_report);
+    drop(guard);
+    let shutdown = invocation.shutdown();
+    match (result, shutdown) {
+        (Ok(binding), Ok(())) => Ok(binding),
+        (Err(primary), Ok(())) => Err(primary),
+        (Ok(_), Err(cleanup)) => Err(A42Error::Cleanup {
+            action: "A42 invocation".into(),
+            reason: cleanup,
+        }),
+        (Err(primary), Err(cleanup)) => Err(A42Error::Cleanup {
+            action: "A42 invocation".into(),
+            reason: format!("primary failure: {primary}; shutdown: {cleanup}"),
+        }),
+    }
+}
+
+fn ensure_a42_active(guard: &ReapingGuard<'_>) -> Result<(), A42Error> {
+    guard.ensure_active().map_err(|reason| A42Error::Cleanup {
+        action: "A42 invocation".into(),
+        reason,
+    })
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -588,7 +660,8 @@ struct WriterError {
     error: String,
 }
 
-fn run_fencing_pair(
+fn run_fencing_pair<'invocation>(
+    guard: &ReapingGuard<'invocation>,
     root: &Path,
     release_directory: &Path,
     server_executable: &Path,
@@ -596,9 +669,11 @@ fn run_fencing_pair(
     launch: &ProcessLaunch,
     timeouts: ProcessTimeouts,
 ) -> Result<(Value, Value), A42Error> {
+    ensure_a42_active(guard)?;
     let invocation = NEXT_REALM_ID.fetch_add(1, Ordering::Relaxed);
     let realm = format!("a2-a42-{}-{invocation}", std::process::id());
     run_server_command_owned(
+        guard,
         root,
         server_executable,
         launch,
@@ -613,7 +688,7 @@ fn run_fencing_pair(
         ],
     )?;
 
-    let initialized = read_health(root, server_executable, database_url, &realm, launch, timeouts)?;
+    let initialized = read_health(guard, root, server_executable, database_url, &realm, launch, timeouts)?;
     if initialized.realm != realm || initialized.epoch != "1" || initialized.position != "0" {
         return Err(A42Error::Contract(format!(
             "fresh realm health reported realm {} epoch {} position {}, expected realm {} epoch 1 position 0",
@@ -622,6 +697,7 @@ fn run_fencing_pair(
     }
 
     let mut old = Some(start_writer(
+        guard,
         root,
         server_executable,
         database_url,
@@ -629,10 +705,11 @@ fn run_fencing_pair(
         launch,
         timeouts,
     )?);
-    let mut current: Option<ServerChild> = None;
+    let mut current: Option<ServerChild<'invocation>> = None;
     let scenario_result = (|| {
         let old_epoch = old.as_mut().expect("old writer started").ready_epoch()?;
         current = Some(start_writer(
+            guard,
             root,
             server_executable,
             database_url,
@@ -647,7 +724,7 @@ fn run_fencing_pair(
             )));
         }
 
-        let before = read_health(root, server_executable, database_url, &realm, launch, timeouts)?;
+        let before = read_health(guard, root, server_executable, database_url, &realm, launch, timeouts)?;
         if before.realm != realm || before.epoch != current_epoch || before.position != "0" {
             return Err(A42Error::Contract(format!(
                 "takeover health reported realm {} epoch {} position {}, expected realm {} epoch {} position 0",
@@ -680,7 +757,7 @@ fn run_fencing_pair(
             ));
         }
 
-        let after_stale = read_health(root, server_executable, database_url, &realm, launch, timeouts)?;
+        let after_stale = read_health(guard, root, server_executable, database_url, &realm, launch, timeouts)?;
         if after_stale.realm != realm || after_stale.epoch != current_epoch || after_stale.position != "0" {
             return Err(A42Error::Contract(format!(
                 "stale-writer health reported realm {} epoch {} position {}, expected realm {} epoch {} position 0",
@@ -697,7 +774,7 @@ fn run_fencing_pair(
             "head": { "epoch": after_stale.epoch, "position": after_stale.position },
         });
 
-        let before_current = read_health(root, server_executable, database_url, &realm, launch, timeouts)?;
+        let before_current = read_health(guard, root, server_executable, database_url, &realm, launch, timeouts)?;
         if before_current.realm != realm || before_current.epoch != current_epoch || before_current.position != "0" {
             return Err(A42Error::Contract(format!(
                 "current-writer control began at realm {} epoch {} position {}, expected realm {} epoch {} position 0",
@@ -718,7 +795,7 @@ fn run_fencing_pair(
                 "current writer returned ok=false for a valid advance".into(),
             ));
         }
-        let after_current = read_health(root, server_executable, database_url, &realm, launch, timeouts)?;
+        let after_current = read_health(guard, root, server_executable, database_url, &realm, launch, timeouts)?;
         if after_current.realm != realm || after_current.epoch != current_epoch || after_current.position != "1" {
             return Err(A42Error::Contract(format!(
                 "current-writer health reported realm {} epoch {} position {}, expected realm {} epoch {} position 1",
@@ -806,6 +883,7 @@ fn manual_expected(realm: &Value, advance_target: AdvanceTarget) -> Value {
 }
 
 fn read_health(
+    guard: &ReapingGuard<'_>,
     root: &Path,
     server_executable: &Path,
     database_url: &str,
@@ -814,6 +892,7 @@ fn read_health(
     timeouts: ProcessTimeouts,
 ) -> Result<HealthObservation, A42Error> {
     let output = run_server_command(
+        guard,
         root,
         server_executable,
         launch,
@@ -838,15 +917,17 @@ fn read_health(
     })
 }
 
-fn start_writer(
+fn start_writer<'invocation>(
+    guard: &ReapingGuard<'invocation>,
     root: &Path,
     server_executable: &Path,
     database_url: &str,
     realm: &str,
     launch: &ProcessLaunch,
     timeouts: ProcessTimeouts,
-) -> Result<ServerChild, A42Error> {
+) -> Result<ServerChild<'invocation>, A42Error> {
     let mut process = SupervisedChild::spawn(
+        guard,
         root,
         server_executable,
         launch,
@@ -883,12 +964,12 @@ fn start_writer(
     Ok(ServerChild { process, epoch: ready.epoch })
 }
 
-struct ServerChild {
-    process: SupervisedChild,
+struct ServerChild<'invocation> {
+    process: SupervisedChild<'invocation>,
     epoch: String,
 }
 
-impl ServerChild {
+impl ServerChild<'_> {
     fn ready_epoch(&self) -> Result<String, A42Error> {
         Ok(self.epoch.clone())
     }
@@ -911,6 +992,7 @@ impl ServerChild {
 }
 
 fn run_server_command<const N: usize>(
+    guard: &ReapingGuard<'_>,
     root: &Path,
     server_executable: &Path,
     launch: &ProcessLaunch,
@@ -919,6 +1001,7 @@ fn run_server_command<const N: usize>(
     arguments: [&str; N],
 ) -> Result<String, A42Error> {
     run_server_command_owned(
+        guard,
         root,
         server_executable,
         launch,
@@ -929,6 +1012,7 @@ fn run_server_command<const N: usize>(
 }
 
 fn run_server_command_owned(
+    guard: &ReapingGuard<'_>,
     root: &Path,
     server_executable: &Path,
     launch: &ProcessLaunch,
@@ -937,6 +1021,7 @@ fn run_server_command_owned(
     arguments: Vec<OsString>,
 ) -> Result<String, A42Error> {
     let mut process = SupervisedChild::spawn(
+        guard,
         root,
         server_executable,
         launch,
@@ -976,10 +1061,11 @@ enum OutputEvent {
     Failed(OutputStream, String),
 }
 
-struct SupervisedChild {
+struct SupervisedChild<'invocation> {
     action: String,
+    guard: ReapingGuard<'invocation>,
+    group: ReservedChildGroup<'invocation>,
     child: Option<Child>,
-    process_group: u32,
     cleanup_timeout: Duration,
     input: Option<ChildStdin>,
     output: Option<Receiver<OutputEvent>>,
@@ -990,8 +1076,9 @@ struct SupervisedChild {
     stderr: String,
 }
 
-impl SupervisedChild {
+impl<'invocation> SupervisedChild<'invocation> {
     fn spawn(
+        guard: &ReapingGuard<'invocation>,
         root: &Path,
         executable: &Path,
         launch: &ProcessLaunch,
@@ -1000,6 +1087,20 @@ impl SupervisedChild {
         interactive: bool,
         cleanup_timeout: Duration,
     ) -> Result<Self, A42Error> {
+        ensure_a42_active(guard)?;
+        #[cfg(test)]
+        let reserved_group = {
+            // The unit-test harness does not dispatch the adapter's hidden anchor mode.
+            let mut anchor = Command::new("/bin/sh");
+            anchor.args(["-c", "IFS= read -r blocked"]);
+            guard.spawn_test_anchor(anchor)
+        };
+        #[cfg(not(test))]
+        let reserved_group = guard.spawn_anchor();
+        let mut group = reserved_group.map_err(|failure| A42Error::Spawn {
+            action: action.into(),
+            reason: failure.diagnostic().into(),
+        })?;
         let mut command = Command::new(executable);
         command
             .current_dir(root)
@@ -1009,31 +1110,45 @@ impl SupervisedChild {
             .stdin(if interactive { Stdio::piped() } else { Stdio::null() })
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
-        #[cfg(unix)]
-        {
-            use std::os::unix::process::CommandExt;
-            command.process_group(0);
-        }
-        let mut child = command.spawn().map_err(|error| A42Error::Spawn {
+        let child = match group.spawn_member(&mut command) {
+            Ok(child) => child,
+            Err(failure) => {
+                let cleanup = group.terminate().err().map(|error| error.diagnostic().to_owned());
+                return Err(A42Error::Spawn {
+                    action: action.into(),
+                    reason: combine_reason(failure.diagnostic().into(), cleanup),
+                });
+            }
+        };
+        let mut process = Self {
             action: action.into(),
-            reason: error.to_string(),
-        })?;
-        let process_group = child.id();
-        let input = child.stdin.take();
-        let stdout = match child.stdout.take() {
+            guard: guard.clone(),
+            group,
+            child: Some(child),
+            cleanup_timeout,
+            input: None,
+            output: None,
+            readers: Vec::new(),
+            stdout_closed: false,
+            stderr_closed: false,
+            stdout: String::new(),
+            stderr: String::new(),
+        };
+        process.input = process.child.as_mut().and_then(|child| child.stdin.take());
+        let stdout = match process.child.as_mut().and_then(|child| child.stdout.take()) {
             Some(stdout) => stdout,
             None => {
-                let cleanup = stop_child(&mut child, process_group, cleanup_timeout);
+                let cleanup = process.terminate(action).err().map(|error| error.to_string());
                 return Err(A42Error::Spawn {
                     action: action.into(),
                     reason: combine_reason("stdout pipe was not created".into(), cleanup),
                 });
             }
         };
-        let stderr = match child.stderr.take() {
+        let stderr = match process.child.as_mut().and_then(|child| child.stderr.take()) {
             Some(stderr) => stderr,
             None => {
-                let cleanup = stop_child(&mut child, process_group, cleanup_timeout);
+                let cleanup = process.terminate(action).err().map(|error| error.to_string());
                 return Err(A42Error::Spawn {
                     action: action.into(),
                     reason: combine_reason("stderr pipe was not created".into(), cleanup),
@@ -1044,7 +1159,7 @@ impl SupervisedChild {
         let stdout_reader = match spawn_reader(OutputStream::Stdout, stdout, sender.clone()) {
             Ok(reader) => reader,
             Err(error) => {
-                let cleanup = stop_child(&mut child, process_group, cleanup_timeout);
+                let cleanup = process.terminate(action).err().map(|error| error.to_string());
                 return Err(A42Error::Spawn {
                     action: action.into(),
                     reason: combine_reason(error.to_string(), cleanup),
@@ -1054,28 +1169,18 @@ impl SupervisedChild {
         let stderr_reader = match spawn_reader(OutputStream::Stderr, stderr, sender) {
             Ok(reader) => reader,
             Err(error) => {
-                let cleanup = stop_child(&mut child, process_group, cleanup_timeout);
-                drop(receiver);
-                let join = join_reader_bounded(stdout_reader, cleanup_timeout).err();
+                process.output = Some(receiver);
+                process.readers.push(stdout_reader);
+                let cleanup = process.terminate(action).err().map(|error| error.to_string());
                 return Err(A42Error::Spawn {
                     action: action.into(),
-                    reason: combine_reason(error.to_string(), cleanup.or(join)),
+                    reason: combine_reason(error.to_string(), cleanup),
                 });
             }
         };
-        Ok(Self {
-            action: action.into(),
-            child: Some(child),
-            process_group,
-            cleanup_timeout,
-            input,
-            output: Some(receiver),
-            readers: vec![stdout_reader, stderr_reader],
-            stdout_closed: false,
-            stderr_closed: false,
-            stdout: String::new(),
-            stderr: String::new(),
-        })
+        process.output = Some(receiver);
+        process.readers = vec![stdout_reader, stderr_reader];
+        Ok(process)
     }
 
     fn send_line(&mut self, line: &str) -> Result<(), A42Error> {
@@ -1264,8 +1369,8 @@ impl SupervisedChild {
     fn terminate(&mut self, action: &str) -> Result<(), A42Error> {
         self.input.take();
         let mut failures = Vec::new();
-        if let Err(error) = terminate_process_group(self.process_group, self.cleanup_timeout) {
-            failures.push(format!("terminate process group {}: {error}", self.process_group));
+        if let Err(error) = self.group.terminate() {
+            failures.push(format!("terminate reserved child group: {}", error.diagnostic()));
         }
         if let Some(mut child) = self.child.take() {
             match child.try_wait() {
@@ -1274,16 +1379,22 @@ impl SupervisedChild {
                     if let Err(error) = child.kill() {
                         failures.push(format!("kill child: {error}"));
                     }
+                    match wait_child_bounded(&mut child, self.cleanup_timeout) {
+                        Ok(()) => {}
+                        Err(error @ ChildWaitFailure::Deadline) => {
+                            failures.push(format!("wait for child: {error}"));
+                            self.guard.retain_member(child, "A42 server child");
+                        }
+                        Err(error @ ChildWaitFailure::Ownership(_)) => {
+                            failures.push(format!("wait for child: {error}"));
+                            self.guard.retain_unwaitable_member(child, "A42 server child");
+                        }
+                    }
                 }
                 Err(error) => {
                     failures.push(format!("check child before shutdown: {error}"));
-                    if let Err(error) = child.kill() {
-                        failures.push(format!("kill child after failed check: {error}"));
-                    }
+                    self.guard.retain_unwaitable_member(child, "A42 server child");
                 }
-            }
-            if let Err(error) = wait_child_bounded(&mut child, self.cleanup_timeout) {
-                failures.push(format!("wait for child: {error}"));
             }
         }
         let drain_deadline = Instant::now() + self.cleanup_timeout;
@@ -1322,16 +1433,24 @@ impl SupervisedChild {
         }
     }
 
-    fn join_readers_collect(&mut self, _action: &str) -> Vec<String> {
+    fn join_readers_collect(&mut self, action: &str) -> Vec<String> {
         let timeout = self.cleanup_timeout;
-        self.readers
-            .drain(..)
-            .filter_map(|reader| join_reader_bounded(reader, timeout).err())
-            .collect()
+        let mut failures = Vec::new();
+        for reader in self.readers.drain(..) {
+            match join_reader_bounded(reader, timeout) {
+                Ok(()) => {}
+                Err(ReaderJoinFailure::Pending(reader)) => {
+                    failures.push("output reader did not stop before the cleanup deadline".into());
+                    self.guard.retain_unit_worker(reader, &format!("A42 {action} output reader"));
+                }
+                Err(ReaderJoinFailure::Panicked) => failures.push("output reader panicked".into()),
+            }
+        }
+        failures
     }
 }
 
-impl Drop for SupervisedChild {
+impl Drop for SupervisedChild<'_> {
     fn drop(&mut self) {
         if self.child.is_some() || self.output.is_some() || !self.readers.is_empty() {
             let _ = self.terminate("last-resort child cleanup");
@@ -1339,40 +1458,29 @@ impl Drop for SupervisedChild {
     }
 }
 
-fn stop_child(child: &mut Child, process_group: u32, cleanup_timeout: Duration) -> Option<String> {
-    let mut failures = Vec::new();
-    if let Err(error) = terminate_process_group(process_group, cleanup_timeout) {
-        failures.push(format!("terminate process group {process_group}: {error}"));
-    }
-    match child.try_wait() {
-        Ok(Some(_)) => {}
-        Ok(None) => {
-            if let Err(error) = child.kill() {
-                failures.push(format!("kill child: {error}"));
-            }
-        }
-        Err(error) => {
-            failures.push(format!("check child: {error}"));
-            if let Err(error) = child.kill() {
-                failures.push(format!("kill child: {error}"));
-            }
-        }
-    }
-    if let Err(error) = wait_child_bounded(child, cleanup_timeout) {
-        failures.push(format!("wait for child: {error}"));
-    }
-    (!failures.is_empty()).then(|| failures.join("; "))
+enum ChildWaitFailure {
+    Deadline,
+    Ownership(io::Error),
 }
 
-fn wait_child_bounded(child: &mut Child, timeout: Duration) -> Result<(), String> {
+impl fmt::Display for ChildWaitFailure {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Deadline => formatter.write_str("child remained alive after the cleanup deadline"),
+            Self::Ownership(error) => write!(formatter, "wait ownership lost: {error}"),
+        }
+    }
+}
+
+fn wait_child_bounded(child: &mut Child, timeout: Duration) -> Result<(), ChildWaitFailure> {
     let deadline = Instant::now() + timeout;
     loop {
-        match child.try_wait().map_err(|error| error.to_string())? {
+        match child.try_wait().map_err(ChildWaitFailure::Ownership)? {
             Some(_) => return Ok(()),
             None => {
                 let remaining = deadline.saturating_duration_since(Instant::now());
                 if remaining.is_zero() {
-                    return Err("child remained alive after the cleanup deadline".into());
+                    return Err(ChildWaitFailure::Deadline);
                 }
                 thread::park_timeout(remaining.min(Duration::from_millis(5)));
             }
@@ -1380,57 +1488,21 @@ fn wait_child_bounded(child: &mut Child, timeout: Duration) -> Result<(), String
     }
 }
 
-fn terminate_process_group(process_group: u32, timeout: Duration) -> Result<(), String> {
-    let group = format!("-{process_group}");
-    let deadline = Instant::now() + timeout;
-    if run_kill_command(["-KILL", group.as_str()], deadline)? {
-        return Ok(());
-    }
-    if run_kill_command(["-0", group.as_str()], deadline)? {
-        return Err(format!("could not signal process group {process_group}"));
-    }
-    Ok(())
+enum ReaderJoinFailure {
+    Pending(JoinHandle<()>),
+    Panicked,
 }
 
-fn run_kill_command<const N: usize>(arguments: [&str; N], deadline: Instant) -> Result<bool, String> {
-    let mut child = Command::new("/bin/kill")
-        .args(arguments)
-        .stdin(Stdio::null())
-        .stdout(Stdio::null())
-        .stderr(Stdio::null())
-        .spawn()
-        .map_err(|error| error.to_string())?;
-    loop {
-        match child.try_wait().map_err(|error| error.to_string())? {
-            Some(status) => return Ok(status.success()),
-            None => {
-                let remaining = deadline.saturating_duration_since(Instant::now());
-                if remaining.is_zero() {
-                    let kill_error = child.kill().err().map(|error| error.to_string());
-                    let reap_error = wait_child_bounded(&mut child, Duration::from_millis(100)).err();
-                    return Err(format!(
-                        "kill utility exceeded its cleanup deadline{}{}",
-                        kill_error.map_or(String::new(), |error| format!("; kill failed: {error}")),
-                        reap_error.map_or(String::new(), |error| format!("; reap failed: {error}")),
-                    ));
-                }
-                thread::park_timeout(remaining.min(Duration::from_millis(5)));
-            }
-        }
-    }
-}
-
-fn join_reader_bounded(reader: JoinHandle<()>, timeout: Duration) -> Result<(), String> {
+fn join_reader_bounded(reader: JoinHandle<()>, timeout: Duration) -> Result<(), ReaderJoinFailure> {
     let deadline = Instant::now() + timeout;
     while !reader.is_finished() {
         let remaining = deadline.saturating_duration_since(Instant::now());
         if remaining.is_zero() {
-            // Dropping the handle detaches an unresponsive reader instead of blocking its owner.
-            return Err("output reader did not stop before the cleanup deadline".into());
+            return Err(ReaderJoinFailure::Pending(reader));
         }
         thread::park_timeout(remaining.min(Duration::from_millis(5)));
     }
-    reader.join().map_err(|_| "output reader panicked".into())
+    reader.join().map_err(|_| ReaderJoinFailure::Panicked)
 }
 
 fn combine_reason(primary: String, cleanup: Option<String>) -> String {
@@ -1721,9 +1793,155 @@ esac
         }
     }
 
+    fn finished_supervised_child<'invocation>(
+        scratch: &Scratch,
+        guard: &ReapingGuard<'invocation>,
+    ) -> SupervisedChild<'invocation> {
+        let mut child = SupervisedChild::spawn(
+            guard,
+            &scratch.repo(),
+            Path::new("/bin/sh"),
+            &ProcessLaunch::default(),
+            "test child completion",
+            [OsString::from("-c"), OsString::from("exit 0")],
+            false,
+            Duration::from_secs(1),
+        )
+        .expect("spawn supervised test child");
+        child
+            .wait_for_exit(Duration::from_secs(1), "test child completion")
+            .expect("finish supervised test child");
+        assert!(child.child.is_none(), "completion reaps the direct child");
+        child
+    }
+
+    struct LiveProcessGroupSurrogate {
+        child: Child,
+        input: Option<ChildStdin>,
+        output: BufReader<std::process::ChildStdout>,
+    }
+
+    impl LiveProcessGroupSurrogate {
+        fn spawn() -> Self {
+            let mut command = Command::new("/bin/cat");
+            command
+                .stdin(Stdio::piped())
+                .stdout(Stdio::piped())
+                .stderr(Stdio::null());
+            #[cfg(unix)]
+            {
+                use std::os::unix::process::CommandExt;
+                command.process_group(0);
+            }
+            let mut child = command.spawn().expect("spawn test-owned group surrogate");
+            let input = child.stdin.take().expect("surrogate stdin pipe");
+            let output = child.stdout.take().expect("surrogate stdout pipe");
+            Self {
+                child,
+                input: Some(input),
+                output: BufReader::new(output),
+            }
+        }
+
+        fn assert_responds(&mut self, request: &str) {
+            let input = self.input.as_mut().expect("surrogate input remains open");
+            writeln!(input, "{request}")
+                .and_then(|()| input.flush())
+                .expect("test-owned surrogate still accepts input");
+            let mut response = String::new();
+            let bytes = self
+                .output
+                .read_line(&mut response)
+                .expect("read test-owned surrogate response");
+            assert_ne!(bytes, 0, "test-owned surrogate remains responsive");
+            assert_eq!(response, format!("{request}\n"));
+        }
+    }
+
+    impl Drop for LiveProcessGroupSurrogate {
+        fn drop(&mut self) {
+            self.input.take();
+            if matches!(self.child.try_wait(), Ok(None)) {
+                let _ = self.child.kill();
+            }
+            let _ = wait_child_bounded(&mut self.child, Duration::from_secs(1));
+        }
+    }
     fn pair_report_exists(root: &Path) -> bool {
         root.join(".work/evidence/matrix/A42/A42--A42-current-owner.json")
             .exists()
+    }
+
+    #[test]
+    fn repeated_cleanup_of_consumed_group_keeps_independent_surrogate_alive() {
+        let scratch = Scratch::new();
+        let mut invocation = InvocationOwner::new(Duration::from_secs(1));
+        let guard = ReapingGuard::test_guard(&invocation);
+        let mut finished = finished_supervised_child(&scratch, &guard);
+        let mut surrogate = LiveProcessGroupSurrogate::spawn();
+
+        finished
+            .terminate("repeated child cleanup")
+            .expect("repeated cleanup is harmless");
+        surrogate.assert_responds("still-owned");
+        drop(finished);
+        surrogate.assert_responds("still-owned-after-drop");
+        drop(surrogate);
+        drop(guard);
+        invocation.shutdown().expect("all child groups are reaped");
+    }
+
+    #[test]
+    fn dropping_finished_child_keeps_independent_surrogate_alive() {
+        let scratch = Scratch::new();
+        let mut invocation = InvocationOwner::new(Duration::from_secs(1));
+        let guard = ReapingGuard::test_guard(&invocation);
+        let finished = finished_supervised_child(&scratch, &guard);
+        let mut surrogate = LiveProcessGroupSurrogate::spawn();
+
+        drop(finished);
+        surrogate.assert_responds("still-owned");
+        drop(surrogate);
+        drop(guard);
+        invocation.shutdown().expect("all child groups are reaped");
+    }
+
+    #[test]
+    fn pending_reader_is_retained_and_blocks_the_next_child_phase() {
+        let scratch = Scratch::new();
+        let mut invocation = InvocationOwner::new(Duration::from_millis(50));
+        let guard = ReapingGuard::test_guard(&invocation);
+        let mut finished = finished_supervised_child(&scratch, &guard);
+        let (release, wait) = mpsc::channel();
+        finished.readers.push(thread::spawn(move || {
+            wait.recv().expect("test-owned reader release");
+        }));
+
+        let cleanup = finished
+            .terminate("pending reader control")
+            .expect_err("unresolved reader cleanup must be reported");
+        assert!(matches!(cleanup, A42Error::Cleanup { .. }));
+        assert!(ensure_a42_active(&guard).is_err());
+
+        let next_phase = scratch.repo().join("next-a42-phase");
+        let next = SupervisedChild::spawn(
+            &guard,
+            &scratch.repo(),
+            Path::new("/usr/bin/touch"),
+            &ProcessLaunch::default(),
+            "next phase control",
+            [next_phase.as_os_str().to_owned()],
+            false,
+            Duration::from_millis(50),
+        );
+        assert!(next.is_err(), "a pending worker must forbid another child phase");
+        assert!(!next_phase.exists(), "the rejected next phase must not launch");
+        drop(next);
+
+        release.send(()).expect("release test-owned reader");
+        drop(finished);
+        drop(guard);
+        assert!(invocation.shutdown().is_err(), "pending cleanup remains visible at shutdown");
     }
 
     #[test]
