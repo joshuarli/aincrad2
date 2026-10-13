@@ -192,7 +192,7 @@ impl<'a> Ctx<'a> {
                 last.1+=1;
                 if last.1==2 {last.0.weight/=2;}
             } else {
-                beats.push((Beat {time:line.time(),told,fight,weight},1));
+                beats.push((Beat {time:line.time(),seq:beats.len(),told,fight,weight},1));
             }
             last=this;
         }
@@ -270,7 +270,7 @@ impl<'a> Ctx<'a> {
         // What weighed most of what happened, then in the order it happened: the log and what came after it.
         let mut beats=self.expedition_beats(expedition,&lines);
         for event in self.after_the_outing(expedition) {
-            beats.push(Beat {time:event.time,told:self.told_event(event),fight:None,weight:content.chronicle_kinds[event.kind.index()].significance.max(2)});
+            beats.push(Beat {time:event.time,seq:usize::MAX,told:self.told_event(event),fight:None,weight:content.chronicle_kinds[event.kind.index()].significance.max(2)});
         }
         if solo {
             // One who went alone is told by how it came to this: what weighed on them in the days before, then the outing's own end.
@@ -290,19 +290,16 @@ impl<'a> Ctx<'a> {
             // A fight the run kept opens from its row before anything else is given room.
             let fights=beats.iter().filter(|beat|beat.fight.is_some()).count();
             prior.truncate(PRIOR_ROWS.min(SOLO_ROWS.saturating_sub(fights)));
-            let mut came:Vec<Beat>=prior.into_iter().map(|event|Beat {time:event.time,told:self.told_event(event),fight:None,weight:u16::MAX}).collect();
-            beats.sort_by_key(|beat|(beat.fight.is_none(),std::cmp::Reverse(beat.weight),beat.time));
-            beats.truncate(SOLO_ROWS.saturating_sub(came.len()).max(beats.iter().filter(|beat|beat.fight.is_some()).count()));
-            came.extend(beats);
-            came.sort_by_key(|beat|beat.time);
+            let mut came:Vec<Beat>=prior.into_iter().map(|event|Beat {time:event.time,seq:usize::MAX,told:self.told_event(event),fight:None,weight:u16::MAX}).collect();
+            let room=SOLO_ROWS.saturating_sub(came.len()).max(beats.iter().filter(|beat|beat.fight.is_some()).count());
+            came.extend(heaviest_in_order(beats,room));
+            came.sort_by_key(|beat|(beat.time,beat.seq));
             let rows:Vec<Value>=came.into_iter().map(|beat|context! {told=>html(beat.told),fight=>beat.fight.map(html),when=>format!("Day {} ·",beat.time.day())}).collect();
             if !rows.is_empty() {
                 sheet=sheet.section_in(Column::Right,"came","How it came to this",None,self.assets.render("expedition-sheet.html",context! {view=>"came",rows}));
             }
         } else {
-            beats.sort_by_key(|beat|(beat.fight.is_none(),std::cmp::Reverse(beat.weight),beat.time));
-            beats.truncate(HAPPENED);
-            beats.sort_by_key(|beat|beat.time);
+            let beats=heaviest_in_order(beats,HAPPENED);
             if !beats.is_empty() {
                 let rows:Vec<Value>=beats.into_iter().map(|beat|context! {told=>html(beat.told),fight=>beat.fight.map(html),when=>self.when_on(beat.time,expedition.started)}).collect();
                 sheet=sheet.section("happened","What happened",None,self.assets.render("expedition-sheet.html",context! {view=>"happened",rows}));
@@ -326,7 +323,18 @@ impl<'a> Ctx<'a> {
 
 /// One thing that happened on an outing: when, what is told of it, the fight it opens where the run kept
 /// one, and how much it weighed against the rest.
-struct Beat {time:SimTime,told:String,fight:Option<String>,weight:u16}
+/// `seq` is its place in the outing's log, which tells what came first among things logged in one minute.
+struct Beat {time:SimTime,seq:usize,told:String,fight:Option<String>,weight:u16}
+
+/// The `limit` beats that weighed most, kept fights first, back in the order they happened. Beats of one minute
+/// stay in the order the log has them, not the order their weight picked them: a fight won, a fight lost and a
+/// death logged in one minute are told in that order.
+fn heaviest_in_order(mut beats:Vec<Beat>,limit:usize)->Vec<Beat> {
+    beats.sort_by_key(|beat|(beat.fight.is_none(),std::cmp::Reverse(beat.weight),beat.time));
+    beats.truncate(limit);
+    beats.sort_by_key(|beat|(beat.time,beat.seq));
+    beats
+}
 
 pub(super) fn any(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->bool {!expeditions::notable(&ctx.saved.world,&ctx.saved.content,ctx.outings.chronicled(),tells,PER_NOTE).is_empty()}
 
@@ -350,4 +358,16 @@ pub(super) fn section(ctx:&Ctx,tells:impl Fn(SimTime)->bool,anchor:&str)->String
         note=>html(ctx.say_counted("expedition-section-note",told,&[])),
         lists=>lists.into_iter().map(|(note,rows)|minijinja::context! {title=>note.title(),rows}).collect::<Vec<_>>(),
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn beat(seq:usize,told:&str,kept:bool,weight:u16)->Beat {Beat {time:SimTime(26785),seq,told:told.into(),fight:kept.then(||"link".into()),weight}}
+    #[test]
+    fn beats_of_one_minute_are_told_in_the_order_they_were_logged() {
+        // A win with no kept sheet, a loss with one, and the death, all logged in one minute: the weight picks the loss first.
+        let told:Vec<String>=heaviest_in_order(vec![beat(0,"won",false,100),beat(1,"lost",true,100),beat(2,"died",false,40)],3).into_iter().map(|beat|beat.told).collect();
+        assert_eq!(told,["won","lost","died"]);
+    }
 }
