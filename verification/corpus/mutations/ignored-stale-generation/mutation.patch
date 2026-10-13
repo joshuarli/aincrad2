@@ -1,0 +1,13 @@
+diff --git a/crates/sim/src/world.rs b/crates/sim/src/world.rs
+index f834f9a1..5c102d2b 100644
+--- a/crates/sim/src/world.rs
++++ b/crates/sim/src/world.rs
+@@ -404,7 +404,7 @@ impl World {
+             // The whole dispatch is one measured phase; an arm that used to `continue` the scheduler loop now reports it.
+             let skip_rest=crate::allocation::phase(crate::allocation::Phase::Event, || {
+             match event {
+-                EventKind::Wake {player,generation} if self.players[player.index()].wake_gen==generation=> {
++                EventKind::Wake {player,generation} => {let _=generation;
+                     let completed=self.players[player.index()].activity.is_some();
+                     if self.live_encounters&&self.defer_live_episode_completion(player) {return true;}
+                     // An episode with fights in it may need a choice from someone who decides for

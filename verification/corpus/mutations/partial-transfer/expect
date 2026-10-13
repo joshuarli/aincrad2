@@ -1,6 +1,9 @@
 # A gift debits the wallet and never credits the purse: money disappears.
 # Detector: the trace conformance run reports a divergence in the named field.
+class semantic
+paths crates/sim
 detector divergence:post
-cases mut-give-purse
+command conform
 corpus verification/corpus/world/mutation.jsonl
 mode trace
+cases mut-give-purse

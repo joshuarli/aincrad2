@@ -52,4 +52,16 @@ theorem schedule_valid (s s' : Sched) (due : Nat) (k : EventKind) (hv : s.Valid)
         exact ⟨this.1, by show x.seq ≤ s.seq + 1; omega⟩
   · simp at h
 
+/-- TIM-03: the entry a pass pops is never before the clock, so setting the clock to its
+time never moves it backward. -/
+theorem popped_not_before_clock (s : Sched) (hv : s.Valid) (e : Entry) (rest : List Entry)
+    (h : pop s.queue = some (e, rest)) : s.time ≤ e.due := by
+  cases hq : s.queue with
+  | nil => rw [hq] at h; simp [pop] at h
+  | cons y ys =>
+    rw [hq] at h
+    simp [pop] at h
+    obtain ⟨rfl, rfl⟩ := h
+    exact (hv.2 y (by rw [hq]; exact List.mem_cons_self ..)).1
+
 end Aincrad.Time
