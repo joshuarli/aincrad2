@@ -335,3 +335,43 @@ evidence, not a claim that an unchanged real conformance runner emits this
 contradictory report or that a semantic mutant was detected. Apply the shared
 completion predicate to release case rows and their aggregate. The finding was
 routed to the workflow owner for a focused follow-up.
+
+## Final focused recheck: 8504dd98
+
+`8504dd98c15f502e5e48e39dae702ca9024b1ffc` was consumed as `c1506af6` above
+the exact `e2d7de1d` subject. The reviewed `workflow_cli.rs` again has no diff
+against the supplied commit. WF8 is now closed: release admission calls the same
+completion predicate as battle admission for both individual rows and the
+conformance aggregate.
+
+The focused actual-source probe exited zero with these observed outcomes:
+
+- The original forged `pass rel-recipe-a (0 of 2 steps)` report returns
+  `inconclusive` for that case and conformance aggregate, and `fail` for its
+  success-exit runner. It cannot qualify the workflow.
+- A forged zero-step pass carrying `cannot start the model: Io(missing)` stays
+  nonpassing. The genuine zero-step startup-failure form remains excluded from
+  completed battle coverage as well.
+- A zero-step initialization mismatch with a concrete `step 0 init` divergence
+  is recognized as a completed comparison. A full two-step mismatch with a
+  concrete final-validation divergence is also complete. Both retain failed
+  release conformance; their correctly unsuccessful processes receive a passing
+  runner-completion row. The corresponding complete battle mismatches retain
+  bounded completion and failed conformance.
+- Full agreeing release reports still pass; the actual release/extraction wrapper
+  bodies still isolate the selected root, copy verified release bytes and override
+  both inherited evidence variables for their synthetic child reporters.
+- Small-state unavailable-oracle/integrity outcomes still receive no completed
+  comparisons; completed semantic disagreements retain bounded completion and
+  separate failed conformance. A prior run's later-shard log remains absent from
+  the next exclusive run directory. Empty required arithmetic inputs still return
+  an explicit not-run row before launching the comparator, and a nonempty agreeing
+  report retains its positive admission control.
+
+All counterexamples recorded in this review are closed on this subject within
+the stated probe scope. Historical findings above describe earlier commits;
+they are not a claim that this workflow, the full profile, release, mutation set
+or campaign now qualifies. Child report probes were synthetic and establish only
+dispatch/admission behavior. The reused release library and retained release were
+not rebuilt. No full workflow, real exhaustive workload, broad native gate,
+release build, PostgreSQL, performance gate or approved certificate was produced.
