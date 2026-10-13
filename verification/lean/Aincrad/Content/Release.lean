@@ -1,4 +1,5 @@
 import Aincrad.Content.Pack
+import Aincrad.Content.Body
 
 /-!
 Release acceptance as the loader orders it, over a snapshot of the directory.
@@ -384,9 +385,31 @@ def readPayloads (s : Snapshot) : List Entry → Except Err (List (Role × ByteA
     let more ← readPayloads s rest
     pure ((en.role, b) :: more)
 
-/-- The first header-level refusal among the six packs, in decode order. -/
+/-- The first refusal among the six packs, in decode order: a header fault, or for the
+world pack a fault of the part of the body the reader decodes. -/
 def headerFault (bytesOf : Role → ByteArray) : Option Err :=
-  Role.packs.findSome? fun r => Pack.headerError r (bytesOf r)
+  Role.packs.findSome? fun r =>
+    match Pack.headerError r (bytesOf r) with
+    | some e => some e
+    | none =>
+      if r == .world then
+        match Body.read (bytesOf r) (Pack.headerLen r) with
+        | .fault => some (.packDecode r)
+        | .opaque => none
+        | .graph g => (Body.graphFault g).map fun _ => .invalidRuntimeContent r
+      else none
+
+/-- What the body reading adds to the world pack's frame: the graph's size and a digest of
+its edge endpoints (two little-endian 16-bit numbers per edge). -/
+def worldGraphExtra (d : ByteArray) : List (String × JV) :=
+  match Body.read d (Pack.headerLen .world) with
+  | .graph g =>
+    let bytes := g.edges.foldl (fun (acc : ByteArray) e =>
+      (((acc.push (e.src % 256).toUInt8).push (e.src / 256).toUInt8).push (e.dst % 256).toUInt8).push
+        (e.dst / 256).toUInt8) ByteArray.empty
+    [("edge_count", .int g.edges.length), ("edge_endpoints_blake3", .str (hex bytes)),
+     ("location_count", .int g.locations.length)]
+  | _ => []
 
 /-- The first link the headers state that does not hold, under the assumption that a
 retained pack is its canonical encoding (so a fingerprint is the digest of the bytes). -/
@@ -432,7 +455,9 @@ def afterPayloads (m : Manifest) (manifestBytes : ByteArray) (payloads : List (R
     match headerFault bytesOf with
     | some e => .error e
     | none =>
-      let frames := Role.packs.map fun r => Pack.frame r (bytesOf r)
+      let frames := Role.packs.map fun r =>
+        let f := Pack.frame r (bytesOf r)
+        if r == .world then { f with extra := f.extra ++ worldGraphExtra (bytesOf r) } else f
       match linkFault bytesOf frames with
       | some e => .error e
       | none =>
@@ -888,6 +913,19 @@ theorem core_witness :
   simp [h0, validateCore, engineError, checkEntries, entryError, isCanonicalDecimal, Role.all, Role.filename,
     Role.format, Role.limit, Role.isJson, engineContractVersion, timeContract, maxTotalBytes,
     maxJsonBytes, maxPackBytes, maxManifestBytes, Role.ofToken?]
+
+/-- A minimal release built for the purpose: eight empty payloads under the engine of this
+profile, the nine named regular files, and a two-location world graph. A closed instance:
+the three validators accept it, by kernel evaluation. -/
+theorem minimal_release_instance :
+    validateCore
+      { format := 1, id := "", recipe := "",
+        engine := ⟨1, "", [], timeContract⟩,
+        entries := Role.all.map fun r => ⟨r, r.filename, "0", "", r.format⟩ } = .ok () ∧
+    checkRoster (rosterNames.map fun n => (n, Kind.file)) = .ok () ∧
+    Body.graphFault { locations := [⟨0, 1, 5, none⟩, ⟨1, 1, 5, some 0⟩], edges := [⟨0, 0, 1⟩, ⟨1, 1, 0⟩] }
+      = none :=
+  ⟨core_witness, roster_witness, by decide⟩
 
 end Witnesses
 

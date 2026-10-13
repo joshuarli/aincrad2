@@ -1,6 +1,7 @@
 import Aincrad.Content.Decode
 import Aincrad.Content.Release
 import Aincrad.Content.Canon
+import Aincrad.Content.Body
 
 /-!
 Deliberately weakened variants of the release model, each with a counterexample.
@@ -177,5 +178,29 @@ theorem unbounded_integers_are_written :
   refine ⟨by decide, ?_⟩
   unfold Json.encode
   simp [Json.safeMax]
+
+/-! ### A graph validator that does not look at edge endpoints -/
+
+def graphFaultNoEndpoints (g : Body.Graph) : Option String :=
+  if !Body.denseLocs 0 g.locations then some "location-ids-not-dense"
+  else if !Body.denseEdges 0 g.edges then some "edge-ids-not-dense"
+  else if !Body.levelsOrdered g.locations then some "level-range-inverted"
+  else none
+
+/-- An edge into a location that does not exist is accepted without the endpoint check;
+the registered `graphFault_none` refuses it. -/
+theorem no_endpoint_check_accepts_dangling_edge :
+    let g : Body.Graph := { locations := [⟨0, 1, 5, none⟩], edges := [⟨0, 0, 3⟩] }
+    graphFaultNoEndpoints g = none ∧ Body.graphFault g = some "edge-endpoint-out-of-range" := by
+  intro g
+  exact ⟨by decide, by decide⟩
+
+/-- Identifiers need not be dense without that check: a location numbered 5 in a table of
+one. -/
+theorem no_density_check_accepts_sparse_ids :
+    let g : Body.Graph := { locations := [⟨5, 1, 5, none⟩], edges := [] }
+    Body.graphFault g = some "location-ids-not-dense" := by
+  intro g
+  decide
 
 end Aincrad.Content.Weakened

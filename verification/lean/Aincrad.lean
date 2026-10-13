@@ -11,3 +11,4 @@ import Aincrad.Content.Pack
 import Aincrad.Content.Release
 import Aincrad.Content.Weakened
 import Aincrad.Content.Canon
+import Aincrad.Content.Body

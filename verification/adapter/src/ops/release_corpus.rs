@@ -270,6 +270,7 @@ fn apply(dir: &Path, op: &Value) -> Result<(), String> {
         }
         "retune-profile" => retune_profile(dir),
         "calibration-stamp" => calibration_stamp(dir, str_of(op, "scope")?),
+        "edit-world" => edit_world(dir, str_of(op, "edit")?, uint_of(op, "index")?, uint_of(op, "value")?),
         "rebind" => {
             let what: Vec<String> = op
                 .get("what")
@@ -333,7 +334,36 @@ fn calibration_stamp(dir: &Path, scope: &str) -> Result<(), String> {
         }
         other => return Err(format!("unknown stamp scope {other}")),
     }
-    let (world_bytes, battle_bytes) = (world.to_bytes(), battle.to_bytes());
+    relink(dir, world.to_bytes(), Some(battle.to_bytes()))?;
+    let _ = hex_of;
+    Ok(())
+}
+
+/// Changes one decoded field of the world pack and re-binds every pack and document that
+/// names the world by fingerprint. `edit`: `location-id`, `edge-id`, `edge-to`, `level-min`.
+fn edit_world(dir: &Path, edit: &str, index: usize, value: usize) -> Result<(), String> {
+    let mut world = a2_content::Content::from_bytes(&std::fs::read(dir.join("content.pack")).map_err(|e| e.to_string())?)
+        .map_err(|e| e.to_string())?;
+    let v16 = u16::try_from(value).map_err(|e| e.to_string())?;
+    match edit {
+        "location-id" => world.locations.get_mut(index).ok_or("no such location")?.id = a2_base::ids::LocationId(v16),
+        "edge-id" => world.edges.get_mut(index).ok_or("no such edge")?.id = a2_base::ids::EdgeId(v16),
+        "edge-to" => world.edges.get_mut(index).ok_or("no such edge")?.to = a2_base::ids::LocationId(v16),
+        "level-min" => world.locations.get_mut(index).ok_or("no such location")?.level_min = v16,
+        other => return Err(format!("unknown world edit {other}")),
+    }
+    relink(dir, world.to_bytes(), None)
+}
+
+/// Writes a new world pack (and optionally battle pack) and re-binds the packs and the
+/// report that name them by fingerprint.
+fn relink(dir: &Path, world_bytes: Vec<u8>, battle_bytes: Option<Vec<u8>>) -> Result<(), String> {
+    let read = |name: &str| std::fs::read(dir.join(name)).map_err(|e| format!("{name}: {e}"));
+    let write = |name: &str, bytes: Vec<u8>| std::fs::write(dir.join(name), bytes).map_err(|e| format!("{name}: {e}"));
+    let battle_bytes = match battle_bytes {
+        Some(b) => b,
+        None => read("battle.pack")?,
+    };
     let (world_fp, battle_fp) = (blake3::hash(&world_bytes), blake3::hash(&battle_bytes));
     write("content.pack", world_bytes)?;
     write("battle.pack", battle_bytes)?;
@@ -353,9 +383,7 @@ fn calibration_stamp(dir: &Path, scope: &str) -> Result<(), String> {
     let mut cal = read_value(&cal_path)?;
     cal["world_fingerprint"] = Value::String(world_fp.to_hex().to_string());
     cal["battle_fingerprint"] = Value::String(battle_fp.to_hex().to_string());
-    std::fs::write(&cal_path, canonical(&cal)?).map_err(|e| e.to_string())?;
-    let _ = hex_of;
-    Ok(())
+    std::fs::write(&cal_path, canonical(&cal)?).map_err(|e| e.to_string())
 }
 
 /// Derives `id` under `out` from `base` by `ops`. The result is a fresh private copy.

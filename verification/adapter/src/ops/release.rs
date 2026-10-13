@@ -203,7 +203,15 @@ fn pack_projection(rel: &InspectedRelease, role: PayloadRole) -> Json {
             PayloadRole::World => {
                 let c = packs.content();
                 let extra = if c.retired.is_empty() {
+                    let endpoints: Vec<u8> = c
+                        .edges
+                        .iter()
+                        .flat_map(|e| [e.from.0.to_le_bytes(), e.to.0.to_le_bytes()].concat())
+                        .collect();
                     vec![
+                        ("edge_count", num(c.edges.len())),
+                        ("edge_endpoints_blake3", text(blake3_of(&endpoints))),
+                        ("location_count", num(c.locations.len())),
                         ("meta_format", text(c.meta.format.to_string())),
                         ("meta_name_blake3", text(blake3_of(c.meta.name.as_bytes()))),
                         ("meta_name_bytes", num(c.meta.name.len())),

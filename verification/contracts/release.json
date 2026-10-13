@@ -4,23 +4,51 @@
   {
    "area": "release",
    "assumptions": [],
-   "cases": [],
-   "depends": [],
+   "cases": [
+    "recipes body-location-id-not-dense, body-edge-id-not-dense, body-edge-to-missing-location, body-level-range-inverted: production and reader both answer invalid-runtime-content-world",
+    "control-shipped: the reader and production agree on location_count, edge_count and the digest of the edge endpoints"
+   ],
+   "depends": [
+    "Aincrad.Content.Body.Loc",
+    "Aincrad.Content.Body.Edge",
+    "Aincrad.Content.Body.Graph",
+    "Aincrad.Content.Body.graphFault",
+    "Aincrad.Content.Body.read",
+    "Aincrad.Content.Ty.skip",
+    "Aincrad.Content.Layout.TuningDef",
+    "Aincrad.Content.Layout.AgentScoring",
+    "Aincrad.Content.Layout.WorldPhysics",
+    "Aincrad.Content.Layout.PopulationDef"
+   ],
    "evidence": [
     "model-proof",
     "instance-proof",
     "checker-run",
     "conformance"
    ],
-   "formal": [],
+   "formal": [
+    "Aincrad.Content.Body.graphFault_none",
+    "Aincrad.Content.Body.denseLocs_iff",
+    "Aincrad.Content.Body.denseEdges_iff",
+    "Aincrad.Content.Body.graph_witness",
+    "Aincrad.Content.minimal_release_instance"
+   ],
    "gaps": [
-    "next tranche: the structural validators over the decoded content; the reader of this tranche leaves every pack body opaque (extraction register: parsed-unmodeled)"
+    "coverage is the location graph of the world pack (locations, edges: dense identifiers, endpoints in range, ordered level ranges); every later field of the world pack and the battle, narration, story, codex and telling bodies are opaque to the reader (extraction register)",
+    "the prefix before the locations (meta, tuning, scoring, physics, population) is skipped by layout, generated from the Rust definitions by corpus/releases/gen/layout.py; its framing is checked, its meaning is not stated",
+    "the encounter-table reference of a location is decoded but not resolved (monsters and tables are not decoded)",
+    "instance proofs: a minimal release is checked in the kernel; the two-headed showcase body and the Illfang boss with its bridge are open (battle body decoder)",
+    "no checker run: the shipped release is compared by projection, not by a Lean-side validity check of every definition"
    ],
    "history": [
-    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases"
+    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
+    "tranche R1b: world location graph decoded and validated"
    ],
    "id": "REL-01",
-   "negatives": [],
+   "negatives": [
+    "Aincrad.Content.Weakened.no_endpoint_check_accepts_dangling_edge",
+    "Aincrad.Content.Weakened.no_density_check_accepts_sparse_ids"
+   ],
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
@@ -28,15 +56,18 @@
    "statement": "Structural acceptance implies declared ranges, references and graph invariants.",
    "status": {
     "checker-run": "not-run",
-    "conformance": "not-run",
-    "instance-proof": "not-run",
-    "model-proof": "not-run"
+    "conformance": "inconclusive",
+    "instance-proof": "inconclusive",
+    "model-proof": "inconclusive"
    },
    "symbols": [
     "a2_content::Content::validate_integrity (crates/content/src/lib.rs)",
     "a2_release::validate_world_battle (crates/release/src/links.rs)"
    ],
-   "witnesses": []
+   "witnesses": [
+    "Aincrad.Content.Body.graph_witness",
+    "Aincrad.Content.minimal_release_instance"
+   ]
   },
   {
    "area": "release",
