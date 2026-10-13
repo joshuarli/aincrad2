@@ -12,6 +12,7 @@ mod crime;
 mod effects;
 mod expedition;
 mod economy;
+mod injuries;
 mod livelihood;
 mod no_dropdowns;
 mod knowledge;

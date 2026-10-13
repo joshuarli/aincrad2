@@ -116,6 +116,8 @@ template "works-note-works" { text "What was made, and made well, that few in th
 
 template "facts-injury-wound" { text "{wound} in the {part}" }
 template "facts-injury-lost" { text "the {part} lost" }
+template "facts-injury-hurt" { text "the {part} hurt" }
+template "facts-injury-crippled" { text "the {part} crippled" }
 template "facts-injury-dressed" { text ", {dressing}" }
 template "facts-injury-bad" { text ", {bad}" }
 template "facts-gone-bad" { text "gone bad" }

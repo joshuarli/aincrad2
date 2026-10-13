@@ -1,5 +1,6 @@
 use a2_analysis::{history,scales,told::Rule};
 use a2_base::{fixed::mul_div,ids::PlayerId};
+use a2_battle::record::Condition;
 use a2_content::runtime::ScaleName;
 use minijinja::{context,Value};
 use super::super::{assets::html,codex::{Term,Word},sheets::Ctx};
@@ -56,9 +57,22 @@ impl Ctx<'_> {
         }
         if let Some(bridge)=&saved.battle.bridge {
             let body=saved.battle.species[bridge.player_species.index()].body;
-            let hurts:Vec<String>=player.fighting.injuries.iter().map(|injury|{
+            // A part is lost when it is gone or a made part stands in its place. Only then is a bare injury a loss: a part that is
+            // hurt but whole is carried the same way, with no wound. A wound on a lost part is the loss and is not told again, and a
+            // bare hurt on a part a wound is already telling is that wound.
+            let lost=|injury:&a2_sim::bridge::Wounding|injury.condition==Condition::Gone||injury.prosthetic.is_some();
+            let told_here=player.fighting.injuries.iter().filter(|injury|match injury.wound {
+                Some(_)=>!lost(injury),
+                None=>lost(injury)||!player.fighting.injuries.iter().any(|other|other.part==injury.part&&other.wound.is_some()),
+            });
+            let hurts:Vec<String>=told_here.map(|injury|{
                 let part=self.mention(Rule::Part {body,part:a2_battle::PartId(injury.part)});
-                let what=match injury.wound {Some(wound)=>self.say_plain("facts-injury-wound",&[("{wound}",self.mention(Rule::Wound(a2_battle::WoundId(wound)))),("{part}",part.clone())]),None=>self.say_plain("facts-injury-lost",&[("{part}",part.clone())])};
+                let what=match (injury.wound,lost(injury),injury.condition) {
+                    (Some(wound),..)=>self.say_plain("facts-injury-wound",&[("{wound}",self.mention(Rule::Wound(a2_battle::WoundId(wound)))),("{part}",part.clone())]),
+                    (None,true,_)=>self.say_plain("facts-injury-lost",&[("{part}",part.clone())]),
+                    (None,false,Condition::Crippled)=>self.say_plain("facts-injury-crippled",&[("{part}",part.clone())]),
+                    (None,false,_)=>self.say_plain("facts-injury-hurt",&[("{part}",part.clone())]),
+                };
                 // A wound whose skin is still broken says how it is dressed, and whether it has gone bad.
                 let dressed=if injury.open(world.time)||injury.infected {self.say_plain("facts-injury-dressed",&[("{dressing}",self.mention_as(Word::Dressing,a2_sim::life::medicine::dressing_word(injury.dressing)))])} else {String::new()};
                 format!("{what}{dressed}{}",if injury.infected {self.say_plain("facts-injury-bad",&[("{bad}",self.mention_as(Word::Infection,&self.say_plain("facts-gone-bad",&[])))])} else {String::new()})
