@@ -5,5 +5,5 @@
   "case": "a32-boss-phase-skipped",
   "control": "a32-boss-phase-continues-control",
   "contrast_field": "/params/fight/abilities/5/effects/0/strike/power",
-  "scope": "Same boss phase event with lethal versus nonlethal strike power; phase observation and subjective beliefs are not represented."
+  "scope": "Case kills the decisive boss before the scheduled phase; control reaches the bounded doctrine-1 phase with active visual observer IDs recorded. This covers that phase record only, not an unobserved-phase case or any observer knowledge/belief update."
 }
