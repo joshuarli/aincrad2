@@ -108,9 +108,5 @@
 /* The strip's axis is the strip's own: a life chart's axis is set in from its labels, this one runs the strip's width. */
 .strip .axis { margin: 0; }
 
-/* A fight's or a boss's sheet sits under its title as the sheet it is drawn as: the lede's own step, not a second one
-   from the dialog's body, and the title a step under its kind. */
-.modal[data-kind="battle"] .modal-body, .modal[data-kind="boss"] .modal-body { padding-top: 0; }
-.modal[data-kind="battle"] .modal-title h2, .modal[data-kind="boss"] .modal-title h2 { margin-top: var(--s2); }
 /* The day the boss fell is a dotted line in the accent; drawn as a gradient so that the page's border color stays the one rule color. */
 .strip .fell { border-left: 0; width: 1px; background: repeating-linear-gradient(to bottom, var(--accent) 0 1px, transparent 1px 3px); }
