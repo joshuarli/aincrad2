@@ -1,0 +1,11 @@
+--- a/crates/battle/src/engine.rs
++++ b/crates/battle/src/engine.rs
+@@ -870,7 +870,7 @@
+     }
+ 
+     fn cancel_invalid_work(&mut self) {
+-        let invalid:Vec<_>=self.st.active_work.iter().copied().filter(|index|self.st.work[*index as usize].as_ref().is_some_and(|work|matches!(self.pack.abilities[work.action.ability.index()].delivery,crate::pack::Delivery::Sustained {..})&&!self.work_source_valid(work))).collect();
++        let invalid:Vec<_>=self.st.active_work.iter().copied().filter(|index|self.st.work[*index as usize].as_ref().is_some_and(|work|!self.work_source_valid(work))).collect();
+         for index in invalid {self.retire_work(index);}
+     }
+ 

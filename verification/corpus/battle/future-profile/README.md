@@ -14,3 +14,11 @@ a case that ever passes means the profile gained the feature and the case moves 
 Run: `a2-verification conform --oracle ... --cases future-profile.jsonl --mode trace`; the
 expected outcome is `fail` with a protocol error from production (`unknown-key`,
 `unknown-op`), never `pass`.
+
+## Fight domain
+
+- A28 regrowth: a part replaced or regrown while an old action and reward are pending is
+  future-profile. Reference-v1 drives the clock-generation rebinding path only
+  (`f-stale-generation-refused`, `f-interrupt-bumps-the-clock-generation`).
+- Deeds that move the tide, reactions and their per-tick cap, statuses and covering protectors
+  are outside the driven packs.

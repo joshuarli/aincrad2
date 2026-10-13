@@ -15,6 +15,14 @@ A mutated build that does not compile is not a detection.
 | `tissue-mismatch-wound-accepted` | a bone wound lands on a vine | `events` of the step | wound accepted on mismatched tissue |
 | `grouped-vital-shortcut` | a grouped vital part is judged by its tag as well as its group | `events` of the step | head/vital-tag survival shortcut |
 
-Not in this tranche: head-target fallback to torso and post-sever unreleased attack
-(restricted targeting and source invalidation are BTL-07 and BTL-11, the next tranche), and
-repeated extraction proper (a world action; `world.boss.settle_boss_attempt`).
+Fight-domain mutations (conformance over `fight.trace.jsonl`):
+
+| id | the defect | detector | R6 row |
+|---|---|---|---|
+| `head-target-fallback-to-torso` | a blow whose chosen part cannot be struck falls back to the weighted draw | `events` | head-target fallback to torso |
+| `post-sever-unreleased-attack` | losing a source no longer cancels its unreleased action | `events` | post-sever unreleased attack |
+| `released-projectile-overcancellation` | released work is retired whatever its kind when its source is lost | `events` | released-projectile overcancellation |
+| `duplicate-boss-surge` | a fighter already dead is felled again | `events` | duplicate boss surge or reward |
+| `guard-kill-boss-credit` | a kill is credited across no side check | `post` | guard-kill boss credit |
+
+Not driven: repeated extraction proper (a world action; `world.boss.settle_boss_attempt`).

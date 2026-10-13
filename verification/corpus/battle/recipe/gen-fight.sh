@@ -66,6 +66,9 @@ both f-same-tick-part-lost-is-a-miss "$AB | $TWOHEADS | $NOHEADVITAL | $G4 | $(A
   "$(steps "$(adv 10)" "$(sub 0 3 1 2 5)" "$(adv 10)" "$(sub 1 4 -1 -1 0)" "$(adv 10)" "$(sub 2 2 1 2 3)" "$(adv 20)")"
 
 
+both f-same-tick-aimed-part-lost-is-a-miss "$AB | $TWOHEADS | $NOHEADVITAL | $G4 | $(ACTORS "$(ACT 0 0)" "$(ACT 1 1)" "$(ACT 2 0)") | $(PLACES "$(PL 0 0)" "$(PL 1 0)" "$(PL 2 0)")" \
+  "$(steps "$(adv 10)" "$(sub 0 3 1 2 5)" "$(adv 10)" "$(W 1 4)" "$(adv 10)" "$(sub 2 3 1 2 5)" "$(adv 20)")"
+
 # --- BTL-08 intercepted blows (A18): a ward keeper takes the blow, the restriction is lost
 TRIO="$(ACTORS "$(ACT 0 0)" "$(ACT 1 1)" "$(ACT 2 1)") | $(PLACES "$(PL 0 0)" "$(PL 1 0)" "$(PL 2 0)")"
 G346=$(G 3,4,6)   # skull(0) ward12(1) ward3(2) wait(3)
@@ -128,7 +131,7 @@ both f-beam-ends-with-its-source "$AB | $TAIL | $NOHEADVITAL | $GT" \
 both f-beam-control "$AB | $TAIL | $NOHEADVITAL | $GT" \
   "$(steps "$(adv 10)" "$(W 0 4)" "$(adv 10)" "$(W 0 4)" "$(adv 10)" "$(W 1 4)" "$(adv 10)" "$(sub 1 3 0 -1 9)" "$(adv 30)")"
 both f-mutual-lethal-same-tick "$AB | $(ACTORS "$(ACT 0 0 15)" "$(ACT 1 1 15)") | $G1" \
-  "$(steps "$(adv 10)" "$(sub 0 0 1 -1 1)" "$(adv 10)" "$(sub 1 0 0 -1 1)" "$(adv 30)")"
+  "$(steps "$(adv 10)" "$(sub 0 0 1 -1 1)" "$(adv 10)" "$(sub 1 0 0 -1 1)" "$(adv 30)" "$(adv 40)")"
 
 # --- BTL-16 the decisive fall and the tide (A29 to A32)
 TIDE='.fight.tide={"bound":100,"step":25,"surging":75}'
@@ -163,6 +166,9 @@ both f-downed-boss-falls-when-the-field-is-held "$AB | $TIDE | $DOWNEDSPECIES | 
   "$(steps "$(adv 10)" "$(sub 0 0 1 -1 5)" "$(adv 10)" "$(W 1 1)" "$(adv 40)")"
 both f-phase-then-fall-once "$AB | $TIDE | $BOSS | .fight.doctrines=2 | .fight.script=[{\"actor\":1,\"effect\":{\"doctrine\":{\"doctrine\":1}},\"tick\":12}] | $G5" \
   "$(steps "$(adv 10)" "$(W 0 1)" "$(adv 10)" "$(W 1 1)" "$(adv 10)" "$(W 2 1)" "$(adv 50)" "$(sub 0 0 1 -1 5)" "$(adv 70)")"
+
+both f-boss-struck-down-then-medical-death-again "$AB | $TIDE | $BOSS | $G5" \
+  "$(steps "$(adv 10)" "$(sub 0 0 1 -1 5)" "$(adv 10)" "$(W 1 1)" "$(adv 10)" "$(W 2 1)" "$(adv 14)" "$(medical 1)" "$(adv 30)")"
 
 # --- BTL-17 who is credited
 BLEED='.anatomy.wounds[0].bleed=30 | .anatomy.blood=40'

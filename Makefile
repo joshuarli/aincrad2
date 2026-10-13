@@ -207,6 +207,8 @@ verification-smoke: ## Vertical slice: wire fixtures, Lean oracle against the re
 		$(VERIF_BIN) recipe --oracle $(VERIF_ORACLE) --recipe verification/corpus/generated/synthetic-counter-depth3.json --workers 4; \
 		$(VERIF_BIN) conform --oracle $(VERIF_ORACLE) --cases verification/corpus/battle/anatomy.trace.jsonl --mode trace --workers 4; \
 		$(VERIF_BIN) conform --oracle $(VERIF_ORACLE) --cases verification/corpus/battle/anatomy.transition.jsonl --mode transition; \
+		$(VERIF_BIN) conform --oracle $(VERIF_ORACLE) --cases verification/corpus/battle/fight.trace.jsonl --mode trace --workers 4; \
+		$(VERIF_BIN) conform --oracle $(VERIF_ORACLE) --cases verification/corpus/battle/fight.transition.jsonl --mode transition; \
 		$(VERIF_BIN) compare --oracle $(VERIF_ORACLE) --cases verification/corpus/hand-authored/release-decode-budget.jsonl
 verification-release-corpus: ## Release corpus: derive the recipes from the built release (A2_CARDINAL builds it under .work/evidence when absent) and check production and the independent reader
 	@set -eu; \
