@@ -5,6 +5,17 @@ Run development commands from the repository with the pinned Rust/Lean toolchain
 The adapter has its own Cargo workspace and `verif` profile. Do not run formatters.
 Use focused named tests while changing it; complete campaign gates run on integration.
 
+## Current qualification state
+
+The current integration is developmental, not a qualified subject. Its fresh Lean
+gate covers 718 registered theorems in 59 modules with zero non-allow-listed
+axioms. Developmental detections exist for all 24 canonical mutations across two
+subjects, and 13 narrow server/hybrid recovery records passed twice on the
+development subject at `984f2d77`; neither result satisfies current closing
+evidence requirements. The 50-row matrix remains unqualified, the full profile is
+nonpassing, and there is no nominated closing release or executable. Consult the
+[status report](../verification/REPORT.md) for the remaining close gates.
+
 ```sh
 cargo test --manifest-path verification/adapter/Cargo.toml --profile verif \
   --bin a2-verification dossier_ -- --test-threads=1

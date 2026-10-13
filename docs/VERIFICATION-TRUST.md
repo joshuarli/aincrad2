@@ -4,6 +4,15 @@ The dossier is unsigned evidence. It is not an authenticated attestation and mak
 no claim about publisher authority, release security, universal implementation
 refinement, port equivalence, balance or narrative quality.
 
+The current integration remains developmental. The status report records a passing
+fresh Lean kernel gate for 718 registered theorems in 59 modules with zero
+non-allow-listed axioms, but this does not qualify an engine subject. The 24
+canonical mutation detections span two earlier development subjects, and the
+13 native recovery records are pinned to an earlier development server/release.
+Neither set is closing evidence. No release has been nominated for qualification,
+and no current profile, matrix, or independent reproduction pass is claimed; see
+[the current report](../verification/REPORT.md).
+
 | Component | Assumption | Relevant evidence |
 |---|---|---|
 | Specification | The reviewed statement and semantic dependency closure express intended behavior | Independent reviews, positive witnesses and weakened-model counterexamples |
