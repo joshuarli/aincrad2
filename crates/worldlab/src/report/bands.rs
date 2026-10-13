@@ -95,7 +95,7 @@ impl Ctx<'_> {
     }
     /// Each band someone was a member of, with the stretches of days they were: from the event that joined them (or founded the band) to the one
     /// that left them, or to the moment told where they were still of it, or to their death. A band they were only invited to is no lane.
-    fn band_lanes(&self,who:PlayerId)->Vec<Value> {
+    fn membership_lanes(&self,who:PlayerId)->Vec<Value> {
         let (world,content)=(&self.saved.world,&self.saved.content);
         let died=match world.players[who.index()].life {a2_sim::state::Life::Dead {at,..}=>Some(at.day()),a2_sim::state::Life::Alive=>None};
         let now=world.time.day();
@@ -138,7 +138,7 @@ impl Ctx<'_> {
         let ticks:Vec<u32>=(0..=reach).step_by(usize::try_from(step).expect("a step fits")).chain((reach%step!=0).then_some(reach)).collect();
         let body=self.assets.render("bands-sheet.html",context! {
             view=>"ledger",
-            knowledge=>self.ledger_knowledge(who),lanes=>self.band_lanes(who),reach,ticks,
+            knowledge=>self.ledger_knowledge(who),lanes=>self.membership_lanes(who),reach,ticks,
             rankings=>self.ranking_rows(who),lines=>lines.len(),lines_key=>self.key(Ref::BandLines(who)),
             ledger=>html(ledger),
         });
