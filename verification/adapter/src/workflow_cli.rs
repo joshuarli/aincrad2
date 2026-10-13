@@ -1,6 +1,6 @@
 //! The typed command-line boundary for qualification workflows.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::ffi::OsString;
 use std::io::Read;
 use std::path::{Path, PathBuf};
@@ -12,11 +12,25 @@ use serde::Serialize;
 use serde_json::Value;
 
 use crate::profiles::Profile;
+use crate::registers::EvidenceClass;
 use crate::status::{self, Status};
 use crate::workflow::{self, CheckResult, FullCheck, ItemResult};
 
 const MAKE_TIMEOUT: Duration = Duration::from_secs(1800);
 const COMMAND_OUTPUT_LIMIT: u64 = 24 * 1024;
+const FOUNDATION_EXHAUSTIVE_SHARDS: usize = 795;
+const BATTLE_EXHAUSTIVE_SHARDS: [(&str, u64); 3] = [
+    ("parents", 256),
+    ("loss-plain", 32_000),
+    ("loss-grouped", 32_000),
+];
+const SETTLEMENT_TESTS: &[&str] = &[
+    "ops::settlement::tests::hunt_settlement_restore_and_terminal_retry_preserve_complete_world",
+    "ops::settlement::tests::boss_reward_has_one_causal_fight_and_survives_terminal_retry",
+    "ops::settlement::tests::duplicated_body_owner_and_changed_identity_are_rejected_on_restore",
+    "ops::settlement::tests::admitted_supply_cap_controls_real_consumption_and_survives_restore",
+    "ops::settlement::tests::carried_injury_keeps_its_identity_through_live_settlement_and_restore",
+];
 const CONFORM_CASES: &[(&str, crate::trace::Mode)] = &[
     ("verification/corpus/hand-authored/arith-slice.jsonl", crate::trace::Mode::Trace),
     ("verification/corpus/hand-authored/synthetic-counter.trace.jsonl", crate::trace::Mode::Trace),
@@ -27,6 +41,8 @@ const CONFORM_CASES: &[(&str, crate::trace::Mode)] = &[
     ("verification/corpus/battle/fight.transition.jsonl", crate::trace::Mode::Transition),
     ("verification/corpus/world/literal.jsonl", crate::trace::Mode::Trace),
     ("verification/corpus/world/scenarios.jsonl", crate::trace::Mode::Trace),
+    ("verification/corpus/time/literal.jsonl", crate::trace::Mode::Trace),
+    ("verification/corpus/time/mutation.jsonl", crate::trace::Mode::Trace),
 ];
 
 static NEXT_SCRATCH_ID: AtomicU64 = AtomicU64::new(0);
@@ -218,6 +234,7 @@ fn execute(request: CliRequest) -> Result<Status, String> {
                     check.details.push(format!("scratch cleanup failed: {error}"));
                     check.rows.push(ItemResult {
                         id: "workflow/scratch-cleanup".into(),
+                        evidence_class: EvidenceClass::CheckerRun,
                         status: Status::Fail,
                         details: vec![error],
                     });
@@ -253,27 +270,42 @@ fn run_full_check(
     scratch: &mut ScratchDir,
 ) -> Result<CheckResult, String> {
     let result = match check {
-        FullCheck::ProofSpine => run_make_check(root, "verification-check", scratch)?,
-        FullCheck::NegativeFixtures => run_make_check(root, "verification-negative", scratch)?,
+        FullCheck::ProofSpine => run_make_check(root, "verification-check", EvidenceClass::ModelProof, scratch)?,
+        FullCheck::NegativeFixtures => run_make_check(root, "verification-negative", EvidenceClass::CheckerRun, scratch)?,
         FullCheck::ReferenceConformance => run_reference_conformance(root, oracle, scratch)?,
+        FullCheck::FoundationExhaustive => run_foundation_exhaustive(root, oracle, scratch)?,
+        FullCheck::BattleExhaustive => run_battle_exhaustive(root, oracle, scratch)?,
         FullCheck::ReleaseCorpus => run_release_corpus(root, oracle, evidence, scratch)?,
-        FullCheck::InformationCases => run_information_cases(root, oracle, profile, scratch)?,
-        FullCheck::ContractEvidence => check_rows(crate::checks::contracts(root)?, "contracts"),
+        FullCheck::InformationCases => run_information_cases(root, oracle, profile, false, scratch)?,
+        FullCheck::InformationSmallState => run_information_cases(root, oracle, profile, true, scratch)?,
+        FullCheck::SessionRestore => run_session_restore(evidence)?,
+        FullCheck::SettlementTests => run_settlement_tests(root, scratch)?,
+        FullCheck::ChoicePrivacy => run_choice_privacy(root, scratch)?,
+        FullCheck::ObservationTraces => run_observation_traces(root)?,
+        FullCheck::ContentReadAudit => run_content_read_audit(root)?,
+        FullCheck::ExtractionAudit => run_extraction_audit(root, evidence)?,
+        FullCheck::ContractEvidence => check_contract_rows(crate::checks::contracts(root)?)?,
         FullCheck::Coverage => run_coverage(root)?,
-        FullCheck::Matrix => check_rows(crate::checks::matrix(root)?, "matrix"),
+        FullCheck::Matrix => run_matrix_check(root)?,
         FullCheck::MutationEvidence => check_rows(
             crate::checks::mutations(root, evidence)?,
             "mutation-evidence",
+            EvidenceClass::MutationDetection,
         ),
     };
     Ok(result)
 }
 
-fn check_rows(rows: Vec<crate::checks::Requirement>, prefix: &str) -> CheckResult {
+fn check_rows(
+    rows: Vec<crate::checks::Requirement>,
+    prefix: &str,
+    evidence_class: EvidenceClass,
+) -> CheckResult {
     CheckResult::rows(
         rows.into_iter()
             .map(|row| ItemResult {
                 id: format!("{prefix}/{}", row.name),
+                evidence_class,
                 status: row.status,
                 details: row.details,
             })
@@ -281,7 +313,91 @@ fn check_rows(rows: Vec<crate::checks::Requirement>, prefix: &str) -> CheckResul
     )
 }
 
-fn run_make_check(root: &Path, target: &str, scratch: &mut ScratchDir) -> Result<CheckResult, String> {
+fn check_contract_rows(rows: Vec<crate::checks::Requirement>) -> Result<CheckResult, String> {
+    let rows = rows
+        .into_iter()
+        .map(|row| {
+            let evidence_class = match row.name.strip_prefix("evidence/") {
+                Some(evidence) => match evidence.rsplit('/').next() {
+                    Some("model-proof") => EvidenceClass::ModelProof,
+                    Some("instance-proof") => EvidenceClass::InstanceProof,
+                    Some("checker-run") => EvidenceClass::CheckerRun,
+                    Some("conformance") => EvidenceClass::Conformance,
+                    Some("bounded-exhaustive") => EvidenceClass::BoundedExhaustive,
+                    Some("recovery-drill") => EvidenceClass::RecoveryDrill,
+                    Some("mutation-detection") => EvidenceClass::MutationDetection,
+                    other => return Err(format!("contract evidence row has unknown class {other:?}")),
+                },
+                None => EvidenceClass::CheckerRun,
+            };
+            Ok(ItemResult {
+                id: format!("contracts/{}", row.name),
+                evidence_class,
+                status: row.status,
+                details: row.details,
+            })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    Ok(CheckResult::rows(rows))
+}
+
+fn run_matrix_check(root: &Path) -> Result<CheckResult, String> {
+    let mut rows: Vec<_> = crate::checks::matrix(root)?
+        .into_iter()
+        .map(|row| ItemResult {
+            id: row.name,
+            evidence_class: EvidenceClass::CheckerRun,
+            status: row.status,
+            details: row.details,
+        })
+        .collect();
+    rows.push(matrix_pair_summary(&rows));
+    Ok(CheckResult::rows(rows))
+}
+
+fn matrix_pair_summary(rows: &[ItemResult]) -> ItemResult {
+    let expected: BTreeSet<_> = (1..=50).map(|number| format!("A{number:02}")).collect();
+    let observed: BTreeMap<_, _> = rows
+        .iter()
+        .filter_map(|row| {
+            let id = row.id.strip_prefix("matrix/")?;
+            expected.contains(id).then_some((id.to_string(), row.status))
+        })
+        .collect();
+    let complete = observed.len() == expected.len();
+    let status = if !complete {
+        Status::Fail
+    } else {
+        status::aggregate(expected.iter().map(|id| observed[id]))
+    };
+    let mut details = vec![format!("{} of 50 declared matrix pairs have a row", observed.len())];
+    if observed.values().all(|row_status| *row_status == Status::NotRun) {
+        details.push("no retained full 50-pair execution report is available".into());
+    } else {
+        details.push(format!(
+            "pair rows by status: pass {}, fail {}, not-run {}, inconclusive {}, unsupported {}, not-applicable {}",
+            observed.values().filter(|status| **status == Status::Pass).count(),
+            observed.values().filter(|status| **status == Status::Fail).count(),
+            observed.values().filter(|status| **status == Status::NotRun).count(),
+            observed.values().filter(|status| **status == Status::Inconclusive).count(),
+            observed.values().filter(|status| **status == Status::Unsupported).count(),
+            observed.values().filter(|status| **status == Status::NotApplicable).count(),
+        ));
+    }
+    ItemResult {
+        id: "matrix/full-50-pair-execution".into(),
+        evidence_class: EvidenceClass::CheckerRun,
+        status,
+        details,
+    }
+}
+
+fn run_make_check(
+    root: &Path,
+    target: &str,
+    evidence_class: EvidenceClass,
+    scratch: &mut ScratchDir,
+) -> Result<CheckResult, String> {
     let output = run_owned_command(
         Command::new("make").arg("-C").arg(root).arg(target),
         scratch,
@@ -299,6 +415,7 @@ fn run_make_check(root: &Path, target: &str, scratch: &mut ScratchDir) -> Result
     };
     let row = ItemResult {
         id: format!("{target}/process"),
+        evidence_class,
         status,
         details: output.details,
     };
@@ -327,6 +444,7 @@ fn run_reference_conformance(
             Err(error) => {
                 rows.push(ItemResult {
                     id: format!("conformance/{relative}/runner"),
+                    evidence_class: EvidenceClass::Conformance,
                     status: Status::Fail,
                     details: vec![error],
                 });
@@ -338,6 +456,7 @@ fn run_reference_conformance(
             Err(error) => {
                 rows.push(ItemResult {
                     id: format!("conformance/{relative}/report"),
+                    evidence_class: EvidenceClass::Conformance,
                     status: Status::Fail,
                     details: vec![error],
                 });
@@ -347,6 +466,7 @@ fn run_reference_conformance(
         if code != 0 && parsed.iter().all(|row| row.status == Status::Pass) {
             parsed.push(ItemResult {
                 id: format!("conformance/{relative}/runner"),
+                evidence_class: EvidenceClass::Conformance,
                 status: Status::Fail,
                 details: vec![format!("conform exited {code} despite a passing case report")],
             });
@@ -359,6 +479,7 @@ fn run_reference_conformance(
     match std::fs::read_to_string(&cases_path) {
         Err(error) => rows.push(ItemResult {
             id: format!("conformance/{relative}/read"),
+            evidence_class: EvidenceClass::Conformance,
             status: Status::Fail,
             details: vec![format!("{}: {error}", cases_path.display())],
         }),
@@ -367,12 +488,14 @@ fn run_reference_conformance(
             match crate::compare::run(oracle, &requests) {
                 Err(error) => rows.push(ItemResult {
                     id: format!("conformance/{relative}/runner"),
+                    evidence_class: EvidenceClass::Conformance,
                     status: Status::Fail,
                     details: vec![error],
                 }),
                 Ok(report) => {
                     rows.extend(report.cases.into_iter().map(|case| ItemResult {
                         id: format!("conformance/{}", case.id),
+                        evidence_class: EvidenceClass::Conformance,
                         status: if case.detector.is_none() {
                             Status::Pass
                         } else {
@@ -391,6 +514,7 @@ fn run_reference_conformance(
                     if report.oracle_exit != 0 {
                         rows.push(ItemResult {
                             id: format!("conformance/{relative}/oracle-exit"),
+                            evidence_class: EvidenceClass::Conformance,
                             status: Status::Fail,
                             details: vec![format!(
                                 "oracle exited with {}",
@@ -409,6 +533,7 @@ fn run_reference_conformance(
         Err(error) => {
             rows.push(ItemResult {
                 id: "conformance/recipe/synthetic-counter-depth3/load".into(),
+                evidence_class: EvidenceClass::Conformance,
                 status: Status::Fail,
                 details: vec![error],
             });
@@ -432,6 +557,7 @@ fn run_reference_conformance(
         Err(error) => {
             rows.push(ItemResult {
                 id: format!("conformance/recipe/{}/runner", recipe.name),
+                evidence_class: EvidenceClass::Conformance,
                 status: Status::Fail,
                 details: vec![error],
             });
@@ -440,6 +566,7 @@ fn run_reference_conformance(
     };
     rows.extend(report.shards.into_iter().map(|shard| ItemResult {
         id: format!("conformance/recipe/{}/{}", report.recipe, shard.name),
+        evidence_class: EvidenceClass::Conformance,
         status: shard.status,
         details: shard
             .note
@@ -448,6 +575,554 @@ fn run_reference_conformance(
             .collect(),
     }));
     Ok(CheckResult::rows(rows))
+}
+
+fn exhaustive_prerequisite_error(root: &Path, oracle: &Path) -> Option<String> {
+    let adapter = root.join("verification/adapter/target/verif/a2-verification");
+    let expected_oracle = root.join("verification/lean/.lake/build/bin/oracle");
+    if !adapter.is_file() {
+        return Some(format!("{} is absent; exhaustive scripts require the standard adapter build", adapter.display()));
+    }
+    let adapter_path = match adapter.canonicalize() {
+        Ok(path) => path,
+        Err(error) => return Some(format!("cannot resolve standard adapter {}: {error}", adapter.display())),
+    };
+    let current = std::env::current_exe().ok().and_then(|path| path.canonicalize().ok());
+    if current.as_ref() != Some(&adapter_path) {
+        return Some("exhaustive scripts invoke the standard adapter path, not this workflow executable".into());
+    }
+    let default_oracle = std::fs::canonicalize(&expected_oracle).ok();
+    let selected_oracle = std::fs::canonicalize(oracle).ok();
+    if default_oracle.is_none() || selected_oracle != default_oracle {
+        return Some(format!(
+            "exhaustive scripts use {}; it differs from the selected oracle {}",
+            expected_oracle.display(),
+            oracle.display()
+        ));
+    }
+    None
+}
+
+fn prepare_exhaustive_root(root: &Path, scratch: &ScratchDir) -> Result<PathBuf, String> {
+    let alias = scratch
+        .path()
+        .join(format!("exhaustive-root-{}", next_scratch_id()));
+    std::fs::create_dir(&alias).map_err(|error| format!("create isolated exhaustive root: {error}"))?;
+    let verification = root.join("verification").canonicalize()
+        .map_err(|error| format!("resolve verification source tree: {error}"))?;
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(&verification, alias.join("verification"))
+        .map_err(|error| format!("link verification sources into exhaustive scratch root: {error}"))?;
+    #[cfg(not(unix))]
+    return Err("exhaustive workflow scratch roots require Unix directory symlinks".into());
+    Ok(alias)
+}
+
+fn not_run_exhaustive(prefix: &str, reason: String) -> CheckResult {
+    CheckResult::rows(vec![
+        ItemResult {
+            id: format!("{prefix}/bounded-exhaustive"),
+            evidence_class: EvidenceClass::BoundedExhaustive,
+            status: Status::NotRun,
+            details: vec![reason.clone()],
+        },
+        ItemResult {
+            id: format!("{prefix}/conformance"),
+            evidence_class: EvidenceClass::Conformance,
+            status: Status::NotRun,
+            details: vec![reason],
+        },
+    ])
+}
+
+fn run_foundation_exhaustive(
+    root: &Path,
+    oracle: &Path,
+    scratch: &mut ScratchDir,
+) -> Result<CheckResult, String> {
+    if let Some(reason) = exhaustive_prerequisite_error(root, oracle) {
+        return Ok(not_run_exhaustive("foundation-exhaustive", reason));
+    }
+    let alias = prepare_exhaustive_root(root, scratch)?;
+    let evidence = alias.join(".work/evidence");
+    let output = run_owned_command(
+        Command::new("sh")
+            .current_dir(&alias)
+            .arg("verification/corpus/foundation/run-exhaustive.sh")
+            .arg("4")
+            .env("A2_EVIDENCE", &evidence),
+        scratch,
+        MAKE_TIMEOUT,
+    )?;
+    let output_dir = evidence.join("foundation");
+    let shards = read_text_if_exists(&output_dir.join("shards.txt"))?;
+    let log = read_text_if_exists(&output_dir.join("exhaustive.log"))?;
+    let generator = format!(
+        "Generate.lean {}, run-exhaustive.sh {}",
+        crate::dossier::digest(&root.join("verification/corpus/foundation/Generate.lean"))?,
+        crate::dossier::digest(&root.join("verification/corpus/foundation/run-exhaustive.sh"))?
+    );
+    let manifest_path = root.join("verification/corpus/foundation/manifest.json");
+    let manifest: Value = crate::dossier::load(&manifest_path)?;
+    let expected_cases = manifest
+        .pointer("/results/total_exhaustive_cases")
+        .and_then(Value::as_u64)
+        .ok_or_else(|| "foundation manifest has no exhaustive case total".to_string())?;
+    let generator = format!("{generator}, manifest.json {}", crate::dossier::digest(&manifest_path)?);
+    let mut result = foundation_exhaustive_rows(
+        &shards,
+        &log,
+        &output.captured_stdout,
+        generator,
+        expected_cases,
+        output.exit.is_some_and(|status| status.success()),
+        output.timed_out,
+        output.stdout_truncated,
+    );
+    if output.cleanup_error.is_some() {
+        result.rows.push(ItemResult {
+            id: "foundation-exhaustive/process-cleanup".into(),
+            evidence_class: EvidenceClass::CheckerRun,
+            status: Status::Fail,
+            details: output.cleanup_error.into_iter().collect(),
+        });
+    }
+    if let Some(runner) = result.rows.iter_mut().find(|row| row.id == "foundation-exhaustive/runner") {
+        runner.details.extend(output.details);
+    }
+    Ok(CheckResult::rows(result.rows))
+}
+
+fn run_battle_exhaustive(
+    root: &Path,
+    oracle: &Path,
+    scratch: &mut ScratchDir,
+) -> Result<CheckResult, String> {
+    if let Some(reason) = exhaustive_prerequisite_error(root, oracle) {
+        return Ok(not_run_exhaustive("battle-exhaustive", reason));
+    }
+    let alias = prepare_exhaustive_root(root, scratch)?;
+    let output = run_owned_command(
+        Command::new("sh")
+            .current_dir(&alias)
+            .arg("verification/corpus/battle/recipe/exhaustive.sh"),
+        scratch,
+        MAKE_TIMEOUT,
+    )?;
+    let generated = alias.join(".work/evidence/battle");
+    let mut file_cases = BTreeMap::new();
+    let mut file_digests = BTreeMap::new();
+    for (name, _) in BATTLE_EXHAUSTIVE_SHARDS {
+        let path = generated.join(format!("exhaustive-{name}.jsonl"));
+        if path.is_file() {
+            file_cases.insert(name.to_string(), count_lines(&path)?);
+            file_digests.insert(name.to_string(), crate::dossier::digest(&path)?);
+        }
+    }
+    let generator = format!(
+        "exhaustive.jq {}, base.json {}, exhaustive.sh {}",
+        crate::dossier::digest(&root.join("verification/corpus/battle/recipe/exhaustive.jq"))?,
+        crate::dossier::digest(&root.join("verification/corpus/battle/recipe/base.json"))?,
+        crate::dossier::digest(&root.join("verification/corpus/battle/recipe/exhaustive.sh"))?
+    );
+    let mut result = battle_exhaustive_rows(
+        &output.captured_stdout,
+        &file_cases,
+        &file_digests,
+        &generator,
+        output.exit.is_some_and(|status| status.success()),
+        output.timed_out,
+        output.stdout_truncated,
+    );
+    if output.cleanup_error.is_some() {
+        result.rows.push(ItemResult {
+            id: "battle-exhaustive/process-cleanup".into(),
+            evidence_class: EvidenceClass::CheckerRun,
+            status: Status::Fail,
+            details: output.cleanup_error.into_iter().collect(),
+        });
+    }
+    if let Some(runner) = result.rows.iter_mut().find(|row| row.id == "battle-exhaustive/runner") {
+        runner.details.extend(output.details);
+    }
+    Ok(CheckResult::rows(result.rows))
+}
+
+fn read_text_if_exists(path: &Path) -> Result<String, String> {
+    match std::fs::read_to_string(path) {
+        Ok(text) => Ok(text),
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
+        Err(error) => Err(format!("{}: {error}", path.display())),
+    }
+}
+
+fn count_lines(path: &Path) -> Result<u64, String> {
+    use std::io::BufRead;
+    let input = std::fs::File::open(path).map_err(|error| format!("{}: {error}", path.display()))?;
+    std::io::BufReader::new(input)
+        .lines()
+        .try_fold(0_u64, |count, line| {
+            line.map(|_| count + 1)
+                .map_err(|error| format!("read {}: {error}", path.display()))
+        })
+}
+
+fn foundation_exhaustive_rows(
+    shard_text: &str,
+    log_text: &str,
+    stdout: &str,
+    generator: String,
+    expected_cases: u64,
+    process_succeeded: bool,
+    timed_out: bool,
+    stdout_truncated: bool,
+) -> CheckResult {
+    let mut problems = Vec::new();
+    let shard_lines: Vec<_> = shard_text.lines().map(str::trim).collect();
+    let shard_ids: BTreeSet<_> = shard_lines.iter().copied().filter(|line| !line.is_empty()).collect();
+    if shard_lines.len() != FOUNDATION_EXHAUSTIVE_SHARDS || shard_ids.len() != FOUNDATION_EXHAUSTIVE_SHARDS {
+        problems.push(format!(
+            "expected {FOUNDATION_EXHAUSTIVE_SHARDS} unique shard commands, found {} lines and {} unique commands",
+            shard_lines.len(),
+            shard_ids.len()
+        ));
+    }
+    if shard_lines.iter().any(|line| line.is_empty()) {
+        problems.push("shard command list contains an empty line".into());
+    }
+
+    let mut summaries = BTreeMap::<String, (u64, u64, i32)>::new();
+    let mut malformed = false;
+    for (index, line) in log_text.lines().enumerate() {
+        let Some((id, summary)) = line.split_once(" :: ") else {
+            problems.push(format!("malformed exhaustive log row {}", index + 1));
+            malformed = true;
+            continue;
+        };
+        if id.is_empty() || !shard_ids.contains(id) {
+            problems.push(format!("unexpected exhaustive log shard {id:?}"));
+            malformed = true;
+            continue;
+        }
+        if summaries.contains_key(id) {
+            problems.push(format!("duplicate exhaustive log shard {id}"));
+            malformed = true;
+            continue;
+        }
+        match parse_compare_summary(summary) {
+            Some(parsed) => {
+                summaries.insert(id.to_owned(), parsed);
+            }
+            None => {
+                problems.push(format!("malformed compare summary for shard {id}"));
+                malformed = true;
+            }
+        }
+    }
+    let missing: Vec<_> = shard_ids.difference(&summaries.keys().map(String::as_str).collect()).copied().collect();
+    if !missing.is_empty() {
+        problems.push(format!("{} shard commands have no complete compare summary", missing.len()));
+    }
+
+    let cases = summaries.values().try_fold(0_u64, |total, summary| total.checked_add(summary.0));
+    let mismatches = summaries.values().try_fold(0_u64, |total, summary| total.checked_add(summary.1));
+    let (cases, mismatches) = match (cases, mismatches) {
+        (Some(cases), Some(mismatches)) => (cases, mismatches),
+        _ => {
+            problems.push("exhaustive log totals overflow u64".into());
+            malformed = true;
+            (0, 0)
+        }
+    };
+    let bad_oracle_exits = summaries.values().filter(|summary| summary.2 != 0).count();
+    let shard_count = parse_shards_run(stdout);
+    if shard_count != Some(FOUNDATION_EXHAUSTIVE_SHARDS) {
+        problems.push(format!(
+            "runner summary must report {FOUNDATION_EXHAUSTIVE_SHARDS} shards, found {shard_count:?}"
+        ));
+    }
+    if cases != expected_cases {
+        problems.push(format!("expected {expected_cases} explored cases, found {cases}"));
+    }
+    if timed_out {
+        problems.push("exhaustive runner timed out".into());
+    }
+    if stdout_truncated {
+        problems.push("exhaustive runner output exceeded the capture limit".into());
+    }
+
+    let complete = shard_lines.len() == FOUNDATION_EXHAUSTIVE_SHARDS
+        && shard_ids.len() == FOUNDATION_EXHAUSTIVE_SHARDS
+        && summaries.len() == FOUNDATION_EXHAUSTIVE_SHARDS
+        && missing.is_empty()
+        && shard_count == Some(FOUNDATION_EXHAUSTIVE_SHARDS)
+        && cases == expected_cases
+        && !timed_out
+        && !stdout_truncated
+        && !malformed;
+    let conformance_failed = mismatches > 0 || bad_oracle_exits > 0 || !process_succeeded;
+    let bounded_status = if complete {
+        Status::Pass
+    } else if malformed
+        || shard_lines.len() != FOUNDATION_EXHAUSTIVE_SHARDS
+        || shard_ids.len() != FOUNDATION_EXHAUSTIVE_SHARDS
+        || (missing.is_empty() && cases != expected_cases)
+    {
+        Status::Fail
+    } else {
+        Status::Inconclusive
+    };
+    let conformance_status = if !complete {
+        if malformed || shard_lines.len() != FOUNDATION_EXHAUSTIVE_SHARDS || shard_ids.len() != FOUNDATION_EXHAUSTIVE_SHARDS {
+            Status::Fail
+        } else {
+            Status::Inconclusive
+        }
+    } else if conformance_failed {
+        Status::Fail
+    } else {
+        Status::Pass
+    };
+    let runner_status = if timed_out || stdout_truncated {
+        Status::Inconclusive
+    } else if process_succeeded {
+        Status::Pass
+    } else {
+        Status::Fail
+    };
+    let mut details = vec![
+        generator,
+        format!("explored {cases} cases across {} compare summaries", summaries.len()),
+    ];
+    details.extend(problems);
+    if mismatches != 0 {
+        details.push(format!("{mismatches} production/oracle mismatches across exhaustive shards"));
+        details.extend(summaries.iter().filter(|(_, summary)| summary.1 > 0).map(|(id, summary)| {
+            format!("{id}: {} cases, {} mismatches, oracle exit {}", summary.0, summary.1, summary.2)
+        }));
+    }
+    if bad_oracle_exits != 0 {
+        details.push(format!("oracle exited unsuccessfully for {bad_oracle_exits} shards"));
+        details.extend(summaries.iter().filter(|(_, summary)| summary.2 != 0).map(|(id, summary)| {
+            format!("{id}: oracle exit {}", summary.2)
+        }));
+    }
+    CheckResult::rows(vec![
+        ItemResult {
+            id: "foundation-exhaustive/bounded-exhaustive".into(),
+            evidence_class: EvidenceClass::BoundedExhaustive,
+            status: bounded_status,
+            details: details.clone(),
+        },
+        ItemResult {
+            id: "foundation-exhaustive/conformance".into(),
+            evidence_class: EvidenceClass::Conformance,
+            status: conformance_status,
+            details: details.clone(),
+        },
+        ItemResult {
+            id: "foundation-exhaustive/runner".into(),
+            evidence_class: EvidenceClass::CheckerRun,
+            status: runner_status,
+            details,
+        },
+    ])
+}
+
+fn parse_compare_summary(text: &str) -> Option<(u64, u64, i32)> {
+    let rest = text.strip_prefix("compare: ")?;
+    let (cases, rest) = rest.split_once(" cases, ")?;
+    let (mismatches, exit) = rest.split_once(" mismatches, oracle exit ")?;
+    Some((cases.parse().ok()?, mismatches.parse().ok()?, exit.parse().ok()?))
+}
+
+fn parse_shards_run(stdout: &str) -> Option<usize> {
+    let summaries: Vec<_> = stdout
+        .lines()
+        .map(str::trim)
+        .filter(|line| line.starts_with("shards run:"))
+        .collect();
+    let [summary] = summaries.as_slice() else { return None };
+    summary.strip_prefix("shards run: ")?.parse().ok()
+}
+
+fn battle_exhaustive_rows(
+    stdout: &str,
+    file_cases: &BTreeMap<String, u64>,
+    file_digests: &BTreeMap<String, String>,
+    generator: &str,
+    process_succeeded: bool,
+    timed_out: bool,
+    stdout_truncated: bool,
+) -> CheckResult {
+    let mut summaries = BTreeMap::<String, (u64, Status)>::new();
+    let mut malformed = false;
+    let mut pending = None;
+    let mut problems = Vec::new();
+    for line in stdout.lines().map(str::trim).filter(|line| !line.is_empty()) {
+        if let Some(rest) = line.strip_prefix("shard ") {
+            let Some((name, count)) = rest.split_once(": ") else {
+                malformed = true;
+                problems.push(format!("malformed battle shard count {line:?}"));
+                continue;
+            };
+            let Some(count) = count.strip_suffix(" cases").and_then(|count| count.parse::<u64>().ok()) else {
+                malformed = true;
+                problems.push(format!("malformed battle shard count {line:?}"));
+                continue;
+            };
+            if pending.replace((name.to_owned(), count)).is_some() {
+                malformed = true;
+                problems.push("battle output reported a shard before the previous conformance summary".into());
+            }
+        } else if let Some(rest) = line.strip_prefix("conform: ") {
+            let Some((status, detail)) = rest.split_once(" (") else {
+                malformed = true;
+                problems.push(format!("malformed battle conformance summary {line:?}"));
+                continue;
+            };
+            let Some((count, mode)) = detail.strip_suffix(')').and_then(|value| value.split_once(" cases, mode ")) else {
+                malformed = true;
+                problems.push(format!("malformed battle conformance summary {line:?}"));
+                continue;
+            };
+            let Some((name, printed_cases)) = pending.take() else {
+                malformed = true;
+                problems.push("battle conformance summary had no preceding shard count".into());
+                continue;
+            };
+            let Some(status) = status_from_id(status) else {
+                malformed = true;
+                problems.push(format!("unknown battle status {status:?}"));
+                continue;
+            };
+            let (Ok(summary_cases), "trace") = (count.parse::<u64>(), mode) else {
+                malformed = true;
+                problems.push(format!("battle shard {name} did not report trace mode and an integer count"));
+                continue;
+            };
+            if summary_cases != printed_cases {
+                problems.push(format!("battle shard {name} printed {printed_cases} generated cases but compared {summary_cases}"));
+                malformed = true;
+            }
+            if summaries.insert(name.clone(), (summary_cases, status)).is_some() {
+                problems.push(format!("duplicate battle shard summary {name}"));
+                malformed = true;
+            }
+        } else {
+            malformed = true;
+            problems.push(format!("unexpected battle runner output {line:?}"));
+        }
+    }
+    if pending.is_some() {
+        malformed = true;
+        problems.push("battle output ended before the final conformance summary".into());
+    }
+
+    let expected_names: BTreeSet<_> = BATTLE_EXHAUSTIVE_SHARDS.iter().map(|(name, _)| (*name).to_owned()).collect();
+    let actual_names: BTreeSet<_> = summaries.keys().cloned().collect();
+    if actual_names != expected_names {
+        problems.push(format!("battle shard set differs: expected {expected_names:?}, found {actual_names:?}"));
+    }
+    let wrong_counts = BATTLE_EXHAUSTIVE_SHARDS.iter().any(|(name, expected)| {
+        summaries.get(*name).is_some_and(|(count, _)| count != expected)
+            || file_cases.get(*name).is_some_and(|count| count != expected)
+    });
+    for (name, expected) in BATTLE_EXHAUSTIVE_SHARDS {
+        match (summaries.get(name), file_cases.get(name), file_digests.get(name)) {
+            (Some((summary_cases, _)), Some(generated_cases), Some(_)) if *summary_cases == expected && *generated_cases == expected => {}
+            (None, _, _) => problems.push(format!("battle shard {name} has no complete summary")),
+            (_, None, _) => problems.push(format!("battle shard {name} has no generated case file")),
+            (_, _, None) => problems.push(format!("battle shard {name} has no generated case digest")),
+            (Some((summary_cases, _)), Some(generated_cases), Some(_)) => problems.push(format!(
+                "battle shard {name} expected {expected} cases, compared {summary_cases}, generated {generated_cases}"
+            )),
+        }
+    }
+    if timed_out {
+        problems.push("battle exhaustive runner timed out".into());
+    }
+    if stdout_truncated {
+        problems.push("battle exhaustive runner output exceeded the capture limit".into());
+    }
+    let complete = !malformed
+        && actual_names == expected_names
+        && BATTLE_EXHAUSTIVE_SHARDS.iter().all(|(name, expected)| {
+            summaries.get(*name).is_some_and(|(count, _)| count == expected)
+                && file_cases.get(*name) == Some(expected)
+                && file_digests.contains_key(*name)
+        })
+        && !timed_out
+        && !stdout_truncated;
+    let conformance_result = status::aggregate(summaries.values().map(|(_, status)| *status));
+    let bounded_status = if complete {
+        Status::Pass
+    } else if malformed || actual_names != expected_names {
+        Status::Fail
+    } else if BATTLE_EXHAUSTIVE_SHARDS.iter().any(|(name, expected)| file_cases.get(*name).is_some_and(|count| count != expected)) {
+        Status::Fail
+    } else {
+        Status::Inconclusive
+    };
+    let conformance_status = if !complete {
+        if malformed || actual_names != expected_names || wrong_counts { Status::Fail } else { Status::Inconclusive }
+    } else if !process_succeeded {
+        Status::Fail
+    } else {
+        conformance_result
+    };
+    let runner_status = if timed_out || stdout_truncated {
+        Status::Inconclusive
+    } else if process_succeeded {
+        Status::Pass
+    } else {
+        Status::Fail
+    };
+    let mut details = vec![generator.to_owned()];
+    for (name, expected) in BATTLE_EXHAUSTIVE_SHARDS {
+        if let Some((count, status)) = summaries.get(name) {
+            details.push(format!("{name}: {count} cases, {}", status.id()));
+        }
+        if let Some(digest) = file_digests.get(name) {
+            details.push(format!("exhaustive-{name}.jsonl blake3 {digest}"));
+        }
+        if !file_cases.contains_key(name) {
+            details.push(format!("expected generated batch of {expected} cases"));
+        }
+    }
+    details.extend(problems);
+    CheckResult::rows(vec![
+        ItemResult {
+            id: "battle-exhaustive/bounded-exhaustive".into(),
+            evidence_class: EvidenceClass::BoundedExhaustive,
+            status: bounded_status,
+            details: details.clone(),
+        },
+        ItemResult {
+            id: "battle-exhaustive/conformance".into(),
+            evidence_class: EvidenceClass::Conformance,
+            status: conformance_status,
+            details: details.clone(),
+        },
+        ItemResult {
+            id: "battle-exhaustive/runner".into(),
+            evidence_class: EvidenceClass::CheckerRun,
+            status: runner_status,
+            details,
+        },
+    ])
+}
+
+fn status_from_id(id: &str) -> Option<Status> {
+    match id {
+        "pass" => Some(Status::Pass),
+        "fail" => Some(Status::Fail),
+        "not-run" => Some(Status::NotRun),
+        "inconclusive" => Some(Status::Inconclusive),
+        "unsupported" => Some(Status::Unsupported),
+        "not-applicable" => Some(Status::NotApplicable),
+        _ => None,
+    }
 }
 
 fn read_suite_rows(path: &Path, source: &str) -> Result<Vec<ItemResult>, String> {
@@ -459,6 +1134,7 @@ fn read_suite_rows(path: &Path, source: &str) -> Result<Vec<ItemResult>, String>
     if cases.is_empty() {
         return Ok(vec![ItemResult {
             id: format!("conformance/{source}/empty"),
+            evidence_class: EvidenceClass::Conformance,
             status: Status::NotRun,
             details: vec!["conformance report has no cases".into()],
         }]);
@@ -489,6 +1165,7 @@ fn read_suite_rows(path: &Path, source: &str) -> Result<Vec<ItemResult>, String>
             }
             Ok(ItemResult {
                 id: format!("conformance/{source}/{id}"),
+                evidence_class: EvidenceClass::Conformance,
                 status,
                 details,
             })
@@ -500,29 +1177,98 @@ fn run_information_cases(
     root: &Path,
     oracle: &Path,
     profile: Profile,
+    small_state: bool,
     scratch: &mut ScratchDir,
 ) -> Result<CheckResult, String> {
     if profile != Profile::ReferenceV1 {
         return Ok(CheckResult::rows(vec![ItemResult {
             id: "information/profile".into(),
+            evidence_class: EvidenceClass::Conformance,
             status: Status::Unsupported,
             details: vec![format!("information workflow has no {} implementation", profile.id())],
         }]));
     }
-    let report_path = scratch.path().join("information.json");
+    let report_path = scratch.path().join(if small_state {
+        "information-small-state.json"
+    } else {
+        "information.json"
+    });
     let code = crate::ops::info::run_info(&crate::ops::info::Options {
         root: root.to_path_buf(),
         oracle: oracle.to_path_buf(),
         report: Some(report_path.clone()),
         only: None,
-        small_state: false,
+        small_state,
     });
     let report: Value = crate::dossier::load(&report_path)?;
     let cases = report
         .get("cases")
         .and_then(Value::as_array)
         .ok_or("information report has no cases")?;
-    let mut rows = Vec::with_capacity(cases.len() + 1);
+    let prefix = if small_state { "information/small-state" } else { "information" };
+    let mut rows = Vec::with_capacity(cases.len() + 2);
+    if small_state {
+        let profile_path = root.join("verification/corpus/paired/small-state.json");
+        let finite_profile: Value = crate::dossier::load(&profile_path)?;
+        let people = finite_profile["people"]
+            .as_u64()
+            .ok_or("small-state profile has no people bound")?;
+        let secrets = finite_profile["secrets"]
+            .as_array()
+            .ok_or("small-state profile has no secrets")?;
+        let expected_ids: BTreeSet<_> = secrets
+            .iter()
+            .map(|secret| secret.as_str().ok_or("small-state secret kind is not a string"))
+            .collect::<Result<Vec<_>, _>>()?
+            .into_iter()
+            .flat_map(|kind| {
+                (0..people).flat_map(move |subject| {
+                    (0..people).map(move |observer| {
+                        format!("small-{kind}-of-{subject}-seen-by-{observer}")
+                    })
+                })
+            })
+            .collect();
+        let expected = (secrets.len() as u64)
+            .checked_mul(people)
+            .and_then(|n| n.checked_mul(people))
+            .ok_or("small-state case count overflows u64")?;
+        let explored = cases.len() as u64;
+        let observed_ids: BTreeSet<_> = cases
+            .iter()
+            .map(|case| {
+                case.get("id")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned)
+                    .ok_or("small-state case is missing its identity")
+            })
+            .collect::<Result<_, _>>()?;
+        let exact_roster = explored == expected && observed_ids.len() == cases.len() && observed_ids == expected_ids;
+        let status = if exact_roster {
+            Status::Pass
+        } else if explored < expected && observed_ids.is_subset(&expected_ids) {
+            Status::Inconclusive
+        } else {
+            Status::Fail
+        };
+        rows.push(ItemResult {
+            id: "information/small-state/bounded-exhaustive".into(),
+            evidence_class: EvidenceClass::BoundedExhaustive,
+            status,
+            details: vec![format!(
+                "generator: run_small_state; secrets {}, subjects {}, observers {}; expected {expected}, explored {explored}, unique IDs {}; initial observation and decision only, no transition steps",
+                secrets.len(), people, people, observed_ids.len()
+            )],
+        });
+    }
+    if cases.is_empty() {
+        rows.push(ItemResult {
+            id: format!("{prefix}/empty"),
+            evidence_class: EvidenceClass::Conformance,
+            status: Status::NotRun,
+            details: vec!["information report contains no cases".into()],
+        });
+    }
     for case in cases {
         let id = case
             .get("id")
@@ -542,7 +1288,8 @@ fn run_information_cases(
             .map(|note| vec![note.to_string()])
             .unwrap_or_default();
         rows.push(ItemResult {
-            id: format!("information/{id}"),
+            id: format!("{prefix}/{id}"),
+            evidence_class: EvidenceClass::Conformance,
             status,
             details,
         });
@@ -553,7 +1300,8 @@ fn run_information_cases(
             .any(|row| matches!(row.status, Status::Fail | Status::Inconclusive | Status::Unsupported))
     {
         rows.push(ItemResult {
-            id: "information/runner".into(),
+            id: format!("{prefix}/runner"),
+            evidence_class: EvidenceClass::Conformance,
             status: Status::Fail,
             details: vec![format!("information command returned {code:?} with passing rows")],
         });
@@ -561,13 +1309,366 @@ fn run_information_cases(
     Ok(CheckResult::rows(rows))
 }
 
+fn run_session_restore(evidence: &Path) -> Result<CheckResult, String> {
+    let release = evidence.join("release/shipped");
+    if !release.is_dir() {
+        return Ok(CheckResult::rows(vec![ItemResult {
+            id: "session-restore/accepted-release".into(),
+            evidence_class: EvidenceClass::CheckerRun,
+            status: Status::NotRun,
+            details: vec![format!("{} is absent; restore requires the exact accepted shipped release", release.display())],
+        }]));
+    }
+    let expected = crate::ops::session_restore::generate_corpus()
+        .map_err(|error| format!("load session-restore corpus: {error}"))?;
+    let report = crate::ops::session_restore::run_accepted_release_corpus(&release)
+        .map_err(|error| format!("run accepted-release session restore: {error}"))?;
+    let mut rows = Vec::with_capacity(expected.len() + 1);
+    if report.evidence != crate::ops::session_restore::EvidenceKind::CheckerRun
+        || report.lean_comparison != crate::ops::session_restore::LeanComparison::NotPerformed
+        || !report.accepted_release_nonempty
+    {
+        rows.push(ItemResult {
+            id: "session-restore/report-contract".into(),
+            evidence_class: EvidenceClass::CheckerRun,
+            status: Status::Fail,
+            details: vec!["runner report changed its checker-run or accepted-release declaration".into()],
+        });
+    }
+    if report.cases.len() != expected.len() {
+        rows.push(ItemResult {
+            id: "session-restore/corpus-completeness".into(),
+            evidence_class: EvidenceClass::CheckerRun,
+            status: Status::Fail,
+            details: vec![format!("{} expected cases, {} reported", expected.len(), report.cases.len())],
+        });
+    }
+    for (index, case) in report.cases.iter().enumerate() {
+        let scenario = match case.case.scenario {
+            crate::ops::session_restore::RestoreScenario::QueuedAct => "queued-act",
+            crate::ops::session_restore::RestoreScenario::PlanExpiryRevocation => "plan-expiry-revocation",
+            crate::ops::session_restore::RestoreScenario::SilentController => "silent-controller",
+            crate::ops::session_restore::RestoreScenario::RetainedBattle => "retained-battle",
+        };
+        let identity = format!("seed-{}-{scenario}", case.case.seed);
+        let identity_ok = expected.get(index) == Some(&case.case);
+        rows.push(ItemResult {
+            id: format!("session-restore/{identity}"),
+            evidence_class: EvidenceClass::CheckerRun,
+            status: if !identity_ok {
+                Status::Fail
+            } else if case.suffix_equal {
+                Status::Pass
+            } else {
+                Status::Fail
+            },
+            details: if identity_ok && case.suffix_equal {
+                vec!["native restore suffixes match; Lean comparison was not performed and random requests are unavailable through the public session API".into()]
+            } else if !identity_ok {
+                vec!["reported case identity differs from the generated fixed corpus".into()]
+            } else {
+                vec!["restored future suffix differs".into()]
+            },
+        });
+    }
+    if rows.is_empty() {
+        rows.push(ItemResult {
+            id: "session-restore/empty".into(),
+            evidence_class: EvidenceClass::CheckerRun,
+            status: Status::NotRun,
+            details: vec!["fixed session-restore corpus has no cases".into()],
+        });
+    }
+    Ok(CheckResult::rows(rows))
+}
+
+fn run_choice_privacy(root: &Path, scratch: &mut ScratchDir) -> Result<CheckResult, String> {
+    let report_path = scratch.path().join("choice-privacy.json");
+    let code = crate::ops::choice_privacy::run_choice_privacy(root, Some(&report_path));
+    let report: Value = crate::dossier::load(&report_path)?;
+    let cases = report
+        .get("cases")
+        .and_then(Value::as_array)
+        .ok_or("choice-privacy report has no cases")?;
+    let mut rows = Vec::with_capacity(cases.len() + 1);
+    for case in cases {
+        let id = case
+            .get("id")
+            .and_then(Value::as_str)
+            .ok_or("choice-privacy case is missing its identity")?;
+        let raw_status = case.get("status").and_then(Value::as_str);
+        let status = match raw_status {
+            Some("pass") if case.get("detector").is_some_and(Value::is_null) => Status::Pass,
+            Some("fail" | "integrity-failure") => Status::Fail,
+            _ => Status::Unsupported,
+        };
+        let details = case
+            .get("observed")
+            .and_then(Value::as_str)
+            .map(|observed| vec![observed.to_string()])
+            .unwrap_or_default();
+        rows.push(ItemResult {
+            id: format!("choice-privacy/{id}"),
+            evidence_class: EvidenceClass::CheckerRun,
+            status,
+            details,
+        });
+    }
+    if rows.is_empty() {
+        rows.push(ItemResult {
+            id: "choice-privacy/empty".into(),
+            evidence_class: EvidenceClass::CheckerRun,
+            status: Status::NotRun,
+            details: vec!["choice-privacy report contains no cases".into()],
+        });
+    }
+    if code != ExitCode::SUCCESS && rows.iter().all(|row| row.status == Status::Pass) {
+        rows.push(ItemResult {
+            id: "choice-privacy/runner".into(),
+            evidence_class: EvidenceClass::CheckerRun,
+            status: Status::Fail,
+            details: vec![format!("choice-privacy runner returned {code:?} with passing rows")],
+        });
+    }
+    Ok(CheckResult::rows(rows))
+}
+
+fn run_observation_traces(root: &Path) -> Result<CheckResult, String> {
+    let report = crate::ops::observation_traces::check_observation_traces(root)?;
+    let mut rows = Vec::new();
+    let inf10 = &report["inf10"];
+    let inf10_pass = report["schema"] == "a2-observation-traces-report/1"
+        && report["status"] == "pass"
+        && inf10["evidence_class"] == "checker-run"
+        && inf10["equal_to_unread_baseline_before_and_after"] == true;
+    rows.push(ItemResult {
+        id: "observation-traces/INF-10".into(),
+        evidence_class: EvidenceClass::CheckerRun,
+        status: if inf10_pass { Status::Pass } else { Status::Fail },
+        details: vec!["session observation and journal reads preserve world and session digests".into()],
+    });
+    let cases = report["cases"]
+        .as_array()
+        .ok_or("observation-traces report has no cases")?;
+    let mut seen = BTreeMap::new();
+    for case in cases {
+        let id = case["id"]
+            .as_str()
+            .ok_or("observation-traces case is missing its identity")?;
+        let passes = case["contract"] == "INF-12"
+            && if case["authorized_wallet_disclosure"] == true {
+                case["same_normalized_input_on_both_worlds"] == true
+            } else {
+                case["observation_equal_until_disclosure"] == true
+                    && case["checkpoint_restore_exact_per_branch"] == true
+            };
+        if seen.insert(id.to_string(), ()).is_some() {
+            rows.push(ItemResult {
+                id: format!("observation-traces/{id}/duplicate"),
+                evidence_class: EvidenceClass::CheckerRun,
+                status: Status::Fail,
+                details: vec!["duplicate report case identity".into()],
+            });
+        } else {
+            rows.push(ItemResult {
+                id: format!("observation-traces/{id}"),
+                evidence_class: EvidenceClass::CheckerRun,
+                status: if passes { Status::Pass } else { Status::Fail },
+                details: vec!["bounded observation trace completed; no Lean comparison was performed".into()],
+            });
+        }
+    }
+    if cases.len() != 2 {
+        rows.push(ItemResult {
+            id: "observation-traces/corpus-completeness".into(),
+            evidence_class: EvidenceClass::CheckerRun,
+            status: Status::Fail,
+            details: vec![format!("expected two INF-12 traces, found {}", cases.len())],
+        });
+    }
+    let expected: BTreeSet<_> = [
+        "stranger-through-action-restore-revocation",
+        "holder-control-authorizes-wallet-disclosure",
+    ]
+    .into_iter()
+    .collect();
+    let observed: BTreeSet<_> = seen.keys().map(String::as_str).collect();
+    if observed != expected {
+        rows.push(ItemResult {
+            id: "observation-traces/INF-12-completeness".into(),
+            evidence_class: EvidenceClass::CheckerRun,
+            status: Status::Fail,
+            details: vec![format!("expected cases {expected:?}, found {observed:?}")],
+        });
+    }
+    Ok(CheckResult::rows(rows))
+}
+
+fn run_content_read_audit(root: &Path) -> Result<CheckResult, String> {
+    let report = crate::ops::info_content::check(root)?;
+    let status = match report["status"].as_str() {
+        Some("inconclusive") => Status::Inconclusive,
+        Some("fail") => Status::Fail,
+        _ => Status::Unsupported,
+    };
+    let details = [
+        "unmapped_total_direct_content_expressions",
+        "direct_battlepack_field_expressions",
+    ]
+    .into_iter()
+    .filter_map(|field| report["counts"][field].as_u64().map(|count| format!("{field}: {count}")))
+    .collect();
+    Ok(CheckResult::rows(vec![ItemResult {
+        id: "content-read-audit/INF-03".into(),
+        evidence_class: EvidenceClass::CheckerRun,
+        status,
+        details,
+    }]))
+}
+
+fn run_extraction_audit(root: &Path, evidence: &Path) -> Result<CheckResult, String> {
+    let shipped_release = evidence.join("release/shipped");
+    let release_reference = shipped_release
+        .is_dir()
+        .then_some(Path::new("release/shipped"));
+    let report = crate::extraction_cli::run(
+        root,
+        crate::extraction_cli::RunOptions {
+            release_reference,
+            report_path: None,
+        },
+    )
+    .map_err(|error| error.to_string())?;
+    Ok(CheckResult::rows(vec![ItemResult {
+        id: "extraction-audit/release".into(),
+        evidence_class: EvidenceClass::CheckerRun,
+        status: report.status,
+        details: vec![format!(
+            "{} census rows, {} mapped modeled rows, {} findings; independent reader evidence was not collected",
+            report.census.census_rows,
+            report.census.mapped_modeled_rows,
+            report.census.findings.len()
+        )],
+    }]))
+}
+
+fn run_settlement_tests(root: &Path, scratch: &mut ScratchDir) -> Result<CheckResult, String> {
+    let output = run_owned_command(
+        Command::new("cargo")
+            .current_dir(root)
+            .arg("test")
+            .arg("--quiet")
+            .arg("--manifest-path")
+            .arg(root.join("verification/adapter/Cargo.toml"))
+            .args(["--profile", "verif", "--bin", "a2-verification", "ops::settlement::tests", "--", "--test-threads=1"]),
+        scratch,
+        MAKE_TIMEOUT,
+    )?;
+    let succeeded = output.exit.is_some_and(|status| status.success());
+    let mut rows = settlement_test_rows(
+        &output.captured_stdout,
+        succeeded,
+        output.timed_out,
+        output.stdout_truncated,
+    );
+    if output.cleanup_error.is_some() {
+        rows.push(ItemResult {
+            id: "settlement/cleanup".into(),
+            evidence_class: EvidenceClass::CheckerRun,
+            status: Status::Fail,
+            details: output.cleanup_error.into_iter().collect(),
+        });
+    }
+    if let Some(runner) = rows.iter_mut().find(|row| row.id == "settlement/runner") {
+        runner.details.extend(output.details);
+    }
+    Ok(CheckResult::rows(rows))
+}
+
+fn settlement_test_rows(
+    stdout: &str,
+    process_succeeded: bool,
+    timed_out: bool,
+    output_truncated: bool,
+) -> Vec<ItemResult> {
+    let mut observed = BTreeMap::new();
+    for line in stdout.lines() {
+        let Some(result) = line.trim().strip_prefix("test ") else {
+            continue;
+        };
+        let Some((name, result)) = result.rsplit_once(" ... ") else {
+            continue;
+        };
+        observed.insert(name.to_string(), result.trim().to_string());
+    }
+    let expected: BTreeSet<_> = SETTLEMENT_TESTS.iter().copied().collect();
+    let actual: BTreeSet<_> = observed.keys().map(String::as_str).collect();
+    let summary = format!("{} passed; 0 failed; 0 ignored;", SETTLEMENT_TESTS.len());
+    let summary_ok = stdout
+        .lines()
+        .any(|line| line.trim().strip_prefix("test result: ok. ").is_some_and(|tail| tail.starts_with(&summary)));
+    let identities_ok = actual == expected;
+    let mut rows = SETTLEMENT_TESTS
+        .iter()
+        .map(|name| {
+            let test_status = match observed.get(*name).map(String::as_str) {
+                Some("ok") => Status::Pass,
+                Some("ignored") | None => Status::NotRun,
+                Some(_) => Status::Fail,
+            };
+            ItemResult {
+                id: format!("settlement/{name}"),
+                evidence_class: EvidenceClass::CheckerRun,
+                status: test_status,
+                details: Vec::new(),
+            }
+        })
+        .collect::<Vec<_>>();
+    for name in actual.difference(&expected) {
+        rows.push(ItemResult {
+            id: format!("settlement/unexpected/{name}"),
+            evidence_class: EvidenceClass::CheckerRun,
+            status: Status::Fail,
+            details: vec!["test filter selected an unregistered settlement test".into()],
+        });
+    }
+    let runner_status = if timed_out {
+        Status::Inconclusive
+    } else if process_succeeded && summary_ok && identities_ok && !output_truncated {
+        Status::Pass
+    } else {
+        Status::Fail
+    };
+    let mut details = Vec::new();
+    if !identities_ok {
+        details.push(format!("expected tests {expected:?}, observed {actual:?}"));
+    }
+    if !summary_ok {
+        details.push("cargo test summary did not report exactly five passes and zero failures".into());
+    }
+    if output_truncated {
+        details.push("captured test output exceeded the workflow output bound".into());
+    }
+    if !process_succeeded && !timed_out {
+        details.push("filtered settlement tests exited unsuccessfully".into());
+    }
+    rows.push(ItemResult {
+        id: "settlement/runner".into(),
+        evidence_class: EvidenceClass::CheckerRun,
+        status: runner_status,
+        details,
+    });
+    rows
+}
+
 fn run_coverage(root: &Path) -> Result<CheckResult, String> {
-    let mut rows = check_rows(crate::checks::coverage(root)?, "coverage").rows;
+    let mut rows = check_rows(crate::checks::coverage(root)?, "coverage", EvidenceClass::CheckerRun).rows;
     let surfaces_path = root.join("verification/surfaces.json");
     let surfaces: Value = crate::dossier::load(&surfaces_path)?;
     let (gaps, types, fields) = crate::ops::info_coverage::check(root, &surfaces)?;
     rows.push(ItemResult {
         id: "coverage/information-surfaces".into(),
+        evidence_class: EvidenceClass::CheckerRun,
         status: if gaps.is_empty() { Status::Pass } else { Status::Fail },
         details: std::iter::once(format!(
             "{types} types, {fields} classified fields, {} gaps",
@@ -585,6 +1686,7 @@ fn run_coverage(root: &Path) -> Result<CheckResult, String> {
     };
     rows.push(ItemResult {
         id: "coverage/information-table".into(),
+        evidence_class: EvidenceClass::CheckerRun,
         status: table_status,
         details: if table_status == Status::Pass {
             vec![]
@@ -607,6 +1709,7 @@ fn run_release_corpus(
     if !evidence.is_dir() {
         return Ok(CheckResult::rows(vec![ItemResult {
             id: "release-corpus/evidence-root".into(),
+            evidence_class: EvidenceClass::CheckerRun,
             status: Status::NotRun,
             details: vec![format!("{} is absent", evidence.display())],
         }]));
@@ -615,6 +1718,7 @@ fn run_release_corpus(
     if !base.is_dir() {
         return Ok(CheckResult::rows(vec![ItemResult {
             id: "release-corpus/base-release".into(),
+            evidence_class: EvidenceClass::CheckerRun,
             status: Status::NotRun,
             details: vec![format!("{} is absent; the release corpus needs an existing immutable base release", base.display())],
         }]));
@@ -631,6 +1735,7 @@ fn run_release_corpus(
         .iter()
         .map(|outcome| ItemResult {
             id: format!("release-corpus/{}", outcome.id),
+            evidence_class: EvidenceClass::CheckerRun,
             status: if outcome.ok() { Status::Pass } else { Status::Fail },
             details: if outcome.ok() {
                 vec![]
@@ -645,6 +1750,7 @@ fn run_release_corpus(
     if rows.is_empty() {
         rows.push(ItemResult {
             id: "release-corpus/recipes".into(),
+            evidence_class: EvidenceClass::CheckerRun,
             status: Status::NotRun,
             details: vec!["release recipe file produced no outcomes".into()],
         });
@@ -652,6 +1758,7 @@ fn run_release_corpus(
     if report.cases.is_empty() {
         rows.push(ItemResult {
             id: "release-corpus/conformance".into(),
+            evidence_class: EvidenceClass::Conformance,
             status: Status::NotRun,
             details: vec!["no recipe had matching production and reader answers".into()],
         });
@@ -677,6 +1784,7 @@ fn run_release_corpus(
         {
             rows.push(ItemResult {
                 id: "release-corpus/conformance-runner".into(),
+                evidence_class: EvidenceClass::Conformance,
                 status: Status::Fail,
                 details: vec![format!("release conformance exited {code} despite passing rows")],
             });
@@ -686,6 +1794,7 @@ fn run_release_corpus(
     if let Err(error) = owned_output.cleanup() {
         rows.push(ItemResult {
             id: "release-corpus/output-cleanup".into(),
+            evidence_class: EvidenceClass::CheckerRun,
             status: Status::Fail,
             details: vec![error],
         });
@@ -1034,6 +2143,8 @@ struct CommandOutput {
     timed_out: bool,
     cleanup_error: Option<String>,
     details: Vec<String>,
+    captured_stdout: String,
+    stdout_truncated: bool,
     #[cfg(test)]
     child_id: u32,
 }
@@ -1175,6 +2286,7 @@ fn run_owned_command(
             Err(cleanup) => format!("workflow command wait failed: {error}; cleanup failed: {cleanup}"),
         });
     }
+    let (captured_stdout, stdout_truncated) = read_bounded_output(&stdout_path)?;
     let mut details = Vec::new();
     let status_text = match exit {
         Some(status) => format!("exit: {status}"),
@@ -1201,9 +2313,24 @@ fn run_owned_command(
         timed_out,
         cleanup_error,
         details,
+        captured_stdout,
+        stdout_truncated,
         #[cfg(test)]
         child_id,
     })
+}
+
+fn read_bounded_output(path: &Path) -> Result<(String, bool), String> {
+    let size = std::fs::metadata(path)
+        .map_err(|error| format!("inspect {}: {error}", path.display()))?
+        .len();
+    let file = std::fs::File::open(path)
+        .map_err(|error| format!("open {}: {error}", path.display()))?;
+    let mut bytes = Vec::new();
+    file.take(COMMAND_OUTPUT_LIMIT)
+        .read_to_end(&mut bytes)
+        .map_err(|error| format!("read {}: {error}", path.display()))?;
+    Ok((String::from_utf8_lossy(&bytes).into_owned(), size > COMMAND_OUTPUT_LIMIT))
 }
 
 fn read_log_excerpt(path: &Path, label: &str) -> Result<Vec<String>, String> {
@@ -1311,6 +2438,196 @@ mod tests {
     }
 
     #[test]
+    fn contract_evidence_rows_keep_their_registered_classes() {
+        let report = check_contract_rows(vec![
+            crate::checks::Requirement {
+                name: "evidence/TIM-01/model-proof".into(),
+                status: Status::Pass,
+                details: Vec::new(),
+            },
+            crate::checks::Requirement {
+                name: "evidence/TIM-01/conformance".into(),
+                status: Status::NotRun,
+                details: Vec::new(),
+            },
+        ])
+        .unwrap();
+        assert_eq!(report.rows[0].evidence_class, EvidenceClass::ModelProof);
+        assert_eq!(report.rows[1].evidence_class, EvidenceClass::Conformance);
+    }
+
+    #[test]
+    fn full_matrix_summary_keeps_unexecuted_pairs_not_run() {
+        let rows: Vec<_> = (1..=50)
+            .map(|number| ItemResult {
+                id: format!("matrix/A{number:02}"),
+                evidence_class: EvidenceClass::CheckerRun,
+                status: Status::NotRun,
+                details: Vec::new(),
+            })
+            .collect();
+        let summary = matrix_pair_summary(&rows);
+        assert_eq!(summary.status, Status::NotRun);
+        assert!(summary.details.iter().any(|detail| detail.contains("no retained full 50-pair execution report")));
+
+        let mut partial = rows;
+        partial.pop();
+        assert_eq!(matrix_pair_summary(&partial).status, Status::Fail);
+    }
+
+    #[test]
+    fn foundation_exhaustive_requires_all_unique_shards_and_exact_case_total() {
+        let manifest_path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../corpus/foundation/manifest.json");
+        let manifest: Value = crate::dossier::load(&manifest_path).unwrap();
+        let expected = manifest.pointer("/results/total_exhaustive_cases").unwrap().as_u64().unwrap();
+        let mut shards = String::new();
+        let mut log = String::new();
+        for index in 0..FOUNDATION_EXHAUSTIVE_SHARDS {
+            let id = format!("recipe shard-{index}");
+            let cases = if index == 0 { expected - (FOUNDATION_EXHAUSTIVE_SHARDS as u64 - 1) } else { 1 };
+            shards.push_str(&id);
+            shards.push('\n');
+            log.push_str(&format!("{id} :: compare: {cases} cases, 0 mismatches, oracle exit 0\n"));
+        }
+        let rows = foundation_exhaustive_rows(
+            &shards,
+            &log,
+            &format!("shards run: {FOUNDATION_EXHAUSTIVE_SHARDS}\n"),
+            "synthetic generators".into(),
+            expected,
+            true,
+            false,
+            false,
+        );
+        assert_eq!(rows.rows[0].evidence_class, EvidenceClass::BoundedExhaustive);
+        assert_eq!(rows.rows[0].status, Status::Pass);
+        assert_eq!(rows.rows[1].evidence_class, EvidenceClass::Conformance);
+        assert_eq!(rows.rows[1].status, Status::Pass);
+        assert_eq!(rows.rows[2].evidence_class, EvidenceClass::CheckerRun);
+        assert_eq!(rows.rows[2].status, Status::Pass);
+
+        let duplicate = foundation_exhaustive_rows(
+            "same\nsame\n",
+            "same :: compare: 1 cases, 0 mismatches, oracle exit 0\n",
+            "shards run: 2\n",
+            "synthetic generators".into(),
+            1,
+            true,
+            false,
+            false,
+        );
+        assert_eq!(duplicate.rows[0].status, Status::Fail);
+        assert_eq!(duplicate.rows[1].status, Status::Fail);
+    }
+
+    #[test]
+    fn foundation_exhaustive_keeps_partial_and_mismatching_runs_distinct() {
+        let mut shards = String::new();
+        let mut log = String::new();
+        for index in 0..FOUNDATION_EXHAUSTIVE_SHARDS {
+            let id = format!("recipe shard-{index}");
+            shards.push_str(&id);
+            shards.push('\n');
+            if index + 1 != FOUNDATION_EXHAUSTIVE_SHARDS {
+                log.push_str(&format!("{id} :: compare: 1 cases, 0 mismatches, oracle exit 0\n"));
+            }
+        }
+        let partial = foundation_exhaustive_rows(
+            &shards,
+            &log,
+            &format!("shards run: {FOUNDATION_EXHAUSTIVE_SHARDS}\n"),
+            "synthetic generators".into(),
+            FOUNDATION_EXHAUSTIVE_SHARDS as u64,
+            false,
+            true,
+            false,
+        );
+        assert_eq!(partial.rows[0].status, Status::Inconclusive);
+        assert_eq!(partial.rows[1].status, Status::Inconclusive);
+        assert_eq!(partial.rows[2].status, Status::Inconclusive);
+
+        let mut complete_log = String::new();
+        for index in 0..FOUNDATION_EXHAUSTIVE_SHARDS {
+            let id = format!("recipe shard-{index}");
+            let mismatches = u8::from(index == 0);
+            complete_log.push_str(&format!("{id} :: compare: 1 cases, {mismatches} mismatches, oracle exit 0\n"));
+        }
+        let mismatch = foundation_exhaustive_rows(
+            &shards,
+            &complete_log,
+            &format!("shards run: {FOUNDATION_EXHAUSTIVE_SHARDS}\n"),
+            "synthetic generators".into(),
+            FOUNDATION_EXHAUSTIVE_SHARDS as u64,
+            false,
+            false,
+            false,
+        );
+        assert_eq!(mismatch.rows[0].status, Status::Pass);
+        assert_eq!(mismatch.rows[1].status, Status::Fail);
+        assert_eq!(mismatch.rows[2].status, Status::Fail);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn exhaustive_runner_roots_are_unique_and_stay_under_scratch() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .unwrap();
+        let mut scratch = ScratchDir::new(&root).unwrap().unwrap();
+        let first = prepare_exhaustive_root(&root, &scratch).unwrap();
+        let second = prepare_exhaustive_root(&root, &scratch).unwrap();
+        assert_ne!(first, second);
+        assert!(first.starts_with(scratch.path()));
+        assert!(second.starts_with(scratch.path()));
+        assert_eq!(first.join("verification").canonicalize().unwrap(), root.join("verification"));
+        scratch.cleanup().unwrap();
+    }
+
+    fn synthetic_battle_output(statuses: &[&str]) -> (String, BTreeMap<String, u64>, BTreeMap<String, String>) {
+        let mut stdout = String::new();
+        let mut cases = BTreeMap::new();
+        let mut digests = BTreeMap::new();
+        for ((name, count), status) in BATTLE_EXHAUSTIVE_SHARDS.iter().zip(statuses) {
+            stdout.push_str(&format!("shard {name}: {count} cases\nconform: {status} ({count} cases, mode trace)\n"));
+            cases.insert((*name).to_owned(), *count);
+            digests.insert((*name).to_owned(), format!("digest-{name}"));
+        }
+        (stdout, cases, digests)
+    }
+
+    #[test]
+    fn battle_exhaustive_requires_exact_roster_and_matching_generated_case_counts() {
+        let (stdout, cases, digests) = synthetic_battle_output(&["pass", "pass", "pass"]);
+        let rows = battle_exhaustive_rows(&stdout, &cases, &digests, "synthetic generator", true, false, false);
+        assert_eq!(rows.rows[0].evidence_class, EvidenceClass::BoundedExhaustive);
+        assert_eq!(rows.rows[0].status, Status::Pass);
+        assert_eq!(rows.rows[1].evidence_class, EvidenceClass::Conformance);
+        assert_eq!(rows.rows[1].status, Status::Pass);
+
+        let (extra, cases, digests) = synthetic_battle_output(&["pass", "pass", "pass"]);
+        let extra = format!("{extra}shard unexpected: 1 cases\nconform: pass (1 cases, mode trace)\n");
+        let rows = battle_exhaustive_rows(&extra, &cases, &digests, "synthetic generator", true, false, false);
+        assert_eq!(rows.rows[0].status, Status::Fail);
+
+        let (stdout, mut cases, digests) = synthetic_battle_output(&["pass", "fail", "pass"]);
+        cases.insert("loss-plain".into(), 31_999);
+        let rows = battle_exhaustive_rows(&stdout, &cases, &digests, "synthetic generator", false, false, false);
+        assert_eq!(rows.rows[0].status, Status::Fail);
+        assert_eq!(rows.rows[1].status, Status::Fail);
+
+        let (stdout, mut cases, mut digests) = synthetic_battle_output(&["pass", "pass", "pass"]);
+        cases.remove("loss-grouped");
+        digests.remove("loss-grouped");
+        let rows = battle_exhaustive_rows(&stdout, &cases, &digests, "synthetic generator", true, false, false);
+        assert_eq!(rows.rows[0].status, Status::Inconclusive);
+
+        let rows = battle_exhaustive_rows("shard parents: 256 cases\n", &BTreeMap::new(), &BTreeMap::new(), "synthetic generator", false, false, false);
+        assert_eq!(rows.rows[0].status, Status::Fail);
+        assert_eq!(rows.rows[1].status, Status::Fail);
+    }
+
+    #[test]
     fn make_process_failure_keeps_exit_and_captured_output() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../..")
@@ -1326,9 +2643,39 @@ mod tests {
         )
         .unwrap();
         assert_eq!(output.exit.and_then(|status| status.code()), Some(9));
+        assert!(output.captured_stdout.contains("failure-out"));
         assert!(output.details.iter().any(|detail| detail.contains("failure-out")));
         assert!(output.details.iter().any(|detail| detail.contains("failure-err")));
         scratch.cleanup().unwrap();
+    }
+
+    #[test]
+    fn settlement_report_requires_the_exact_five_public_test_identities() {
+        let mut lines = vec!["running 5 tests".to_string()];
+        lines.extend(SETTLEMENT_TESTS.iter().map(|name| format!("test {name} ... ok")));
+        lines.push("test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 180 filtered out; finished in 0.01s".into());
+        let rows = settlement_test_rows(&lines.join("\n"), true, false, false);
+        assert_eq!(rows.len(), 6);
+        assert!(rows.iter().all(|row| row.status == Status::Pass));
+        assert_eq!(
+            rows.iter().filter(|row| row.evidence_class == EvidenceClass::CheckerRun).count(),
+            6
+        );
+    }
+
+    #[test]
+    fn settlement_report_does_not_pass_when_a_named_test_is_missing_or_extra() {
+        let mut lines = vec!["running 4 tests".to_string()];
+        lines.extend(SETTLEMENT_TESTS[..4].iter().map(|name| format!("test {name} ... ok")));
+        lines.push("test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 181 filtered out; finished in 0.01s".into());
+        let missing = settlement_test_rows(&lines.join("\n"), true, false, false);
+        assert_eq!(missing.iter().find(|row| row.id.ends_with(SETTLEMENT_TESTS[4])).unwrap().status, Status::NotRun);
+        assert_eq!(missing.last().unwrap().status, Status::Fail);
+
+        lines.insert(1, "test ops::settlement::tests::unexpected ... ok".into());
+        let extra = settlement_test_rows(&lines.join("\n"), true, false, false);
+        assert!(extra.iter().any(|row| row.id == "settlement/unexpected/ops::settlement::tests::unexpected"));
+        assert_eq!(extra.last().unwrap().status, Status::Fail);
     }
 
     #[cfg(unix)]
