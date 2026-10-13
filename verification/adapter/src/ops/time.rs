@@ -66,7 +66,7 @@ fn entry(at: u32, seq: u64, kind: &EventKind) -> Json {
     }
 }
 
-fn project(w: &World) -> Json {
+pub(crate) fn project(w: &World) -> Json {
     let players: Vec<Json> = w
         .players
         .iter()

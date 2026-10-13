@@ -106,6 +106,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "a2-runtime"
+version = "0.0.0"
+dependencies = [
+ "a2-agent",
+ "a2-base",
+ "a2-battle",
+ "a2-content",
+ "a2-protocol",
+ "a2-sim",
+ "blake3",
+ "postcard",
+ "serde",
+]
+
+[[package]]
 name = "a2-sim"
 version = "0.0.0"
 dependencies = [
@@ -145,6 +160,7 @@ dependencies = [
  "a2-model",
  "a2-protocol",
  "a2-release",
+ "a2-runtime",
  "a2-sim",
  "a2-story",
  "blake3",
