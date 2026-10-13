@@ -165,3 +165,83 @@ the owner correction. No actual production adapter/oracle pair, nomination,
 release parity, PostgreSQL drill, full component/native build, full matrix,
 performance gate or full CI ran. All R8 rows retain their existing unqualified
 status; current nomination remains none.
+
+## Independent correction recheck
+
+Owner correction `adcdd72c37f1c218deb135a69172340a8000616d` was independently
+cherry-picked as `95021e03` after this worktree's original review commit. The
+original red results above remain historical evidence. The correction closes
+MP-01 and MP-02 within this review scope.
+
+The peer workers now return owned `Result` values. Reader failure, a full reply
+channel and writer failure survive until the owner joins the workers. The join
+collects both worker results instead of returning before observing a completed
+second worker. With the exact corrected `Peer` and `parse_answer` definitions
+refreshed in the scratch probe, all three original MP-01 negative tests pass:
+extra-record and valid-final-validation-plus-extra return the output-queue error;
+partial EOF returns the unterminated-record error. None returns clean completion.
+
+The unchanged actual CLI request probe now observes zero request bytes read
+from the same 2 MiB fixture before the size error. The new request reader checks
+named metadata before opening, checks the opened descriptor identity and size,
+and independently limits reads to 65,537 bytes. It validates final descriptor
+and named-file identity and length. A request snapshot retains its bounded
+capture mode for subsequent verification, so growth at revalidation cannot use
+the generic unbounded reader.
+
+The refreshed main probe passes 11/11 checks with the original compilation
+and execution commands above. Besides the three old MP-01 negatives and the
+unchanged MP-02 CLI probe, this includes ordinary completion, nonzero exit,
+actual CLI init/validate flushing and CRLF rejection, group-descendant state,
+reply timeout and blocked stdin write. The two new timeout checks terminate and
+reap the child, close input and join both pipe workers; the blocked-write worker
+error is retained. These remain harness checks, not production-pair conformance.
+
+`request-cap-probe.rs` separately contains the exact corrected `FileSnapshot`,
+request-reader definitions and real regular-file/path helpers, with only the
+already cached BLAKE3 library linked. Its two checks pass: capture and verify
+accept exactly 64 KiB, growth to 64 KiB plus one fails during verification,
+oversized metadata rejects, and symlinks remain rejected. Commands:
+
+```sh
+bash .work/tmp/compile-request-cap.sh
+.work/tmp/request-cap-probe --nocapture
+```
+
+The concurrent-growth race between metadata and read was inspected, not forced
+by a scheduled filesystem race: the descriptor's `take(MAX_REQUEST_BYTES + 1)`
+keeps that read bounded independently of metadata. The README now explicitly
+states that trusted pair definitions, trace/source/content trees and selected
+executables are captured in full without an aggregate byte cap, under trusted
+unreplaced parents. It also correctly distinguishes captured current-tree
+stability from compilation provenance. No aggregate cap or build-source
+attestation is claimed.
+
+The A42 test-only process check now reads Linux `/proc/<pid>/status` and regards
+zombie/dead state as terminated. It preserves rejection of running descendants
+and panics on unexpected process-state read errors. The actual cached corrected
+test was independently selected by exact name under `strace`:
+
+```sh
+TMPDIR=/home/josh/d/aincrad2/.work/wt/review-matrix-producer/.work/tmp \
+strace -f -e trace=execve,kill,wait4,waitid -o .work/tmp/a42-cleanup.strace \
+  /home/josh/d/aincrad2/.work/wt/matrix-producer/verification/adapter/target/verif/build/a2-verification/5fd1516a7ce2ea2c/out/a2_verification-5fd1516a7ce2ea2c \
+  --exact matrix_server::tests::a_writer_wrapper_cannot_leave_a_descendant_holding_output_open \
+  --nocapture
+```
+
+It passes 1/1. The trace confirms that `sleep 600` actually started, the owned
+group received SIGKILL and the descendant died. The later test guard's direct
+PID kill returned ESRCH; it did not rescue a living descendant. The test's
+existing assertion requires completion before owner fallback, and the captured
+trace supports that meaningful path. This independently closes the original
+kill-zero ambiguity for the focused corrected harness test; it does not grant
+PostgreSQL durability or universal descendant-reaping credit.
+
+The corrected producer (`86ad4dcc` plus `adcdd72c`) is approved within the
+developmental implementation-review scope stated above. No new blocking finding
+remains from this recheck. Deliberately detached descendants remain the explicit
+supervision exception; a timeout on their held pipe still fails closed without
+guaranteeing a worker join. The retained report is unauthenticated developmental
+evidence. No production adapter/oracle pair, nomination, release parity,
+PostgreSQL, native rebuild, full matrix, performance gate or full CI was run.
