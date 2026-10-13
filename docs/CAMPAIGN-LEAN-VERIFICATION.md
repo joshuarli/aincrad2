@@ -8,7 +8,7 @@ is a deliverable and does not exist yet.
 
 ## Current execution
 
-The integration branch `lean` at `bec16675` includes the current caller-level archive containment preflight
+The integration branch `lean` at `bd652fe9` includes the current caller-level archive containment preflight
 and recent verification corrections. The previous handoff below is a dated starting-state record, not the
 current task list.
 
@@ -16,11 +16,12 @@ Current work tracks bounded dossier admission, mutation-subject hardening, workf
 reporting and independent native-boundary review in staggered owner lanes. Formal review remains separate from
 implementation review. The dated Previous handoff below remains a paused starting-state record.
 
-The central proof gate at `09f0b49c` passed `make verification-check` (exit 0): 720 registered theorems in 59
+The historical proof gate at `09f0b49c` passed `make verification-check` (exit 0): 720 registered theorems in 59
 modules, zero axioms outside `[propext, Classical.choice, Quot.sound]`, `CodexReaderTests` guards and fresh
 `leanchecker` replay for Aincrad/imports. Retained output is
 `.work/evidence/proof-check-codex-integrated.log`. These bounded predicates do not prove universal settlement
-convergence or Rust refinement. Dossier source-snapshot schema `/4` preserves the validated
+convergence or Rust refinement. This is historical evidence, not current-main
+conformance. Dossier source-snapshot schema `/4` preserves the validated
 presentation alias, and the caller now preflights archive containment before writes. The helper-only fix at
 `cafe8992` did not cover the caller; caller fix `9bfe` is integrated at `93b3c90e`. The final independent
 review exercised four owner-caller regressions plus additional independent probes. It confirmed containment,
@@ -38,13 +39,18 @@ standalone errors, with bad-magic/truncated-header errors normalized to `Codex.R
 Lean routing controls check release tokens, not actual Rust release-loader parity; the 127 paired inputs do
 not compare all token-role classes. A bounded diagnostic using cached CLI `0b` and oracle `09f` across pre/post
 pin states matched three requested negative recipe classes and one additional shipped-positive case retained
-once, with zero mismatch. This is not full R7. Telling-5 manual-reader review is in progress and scoped to new
-files; universal reader correctness, full extraction and the shared six-pack budget remain unestablished.
+once, with zero mismatch. This is not full R7. Telling-5's initial frame-depth guard was wrong: independent
+review `264` found two mismatches. Fix `ba414183` is not root-merged and recheck is running; Story-9 reader
+review is also in progress. Universal reader correctness, full extraction and the shared six-pack budget
+remain unestablished.
 
-Shared producer `362` is integrated at `9c43c64a` with breaking typed-reference
-`a2-mutation-certificates/2`; `DetectionRecord/3` is unchanged. Original R3/R4/R5 findings are independently
-closed, including actual SIGTERM/full-summary signal refusal and no outside alias write. Runtime admission is
-still disabled. Archive-fixture migration is integrated; independent review `ae0` closed seven checks.
+The shared producer's strict core emits breaking typed-reference
+`a2-mutation-certificates/2`; `DetectionRecord/3` is unchanged. Its focused
+compile, mutation (16/16) and wire (2/2) checks passed.
+Consumer/runtime admission remains disabled. Independent review reports for R3/R4/R5 are integrated, but
+their fresh recheck is running and the findings remain open. Producer change `362` is ready but not
+root-merged; 21 owner-focused serial tests passed. Archive-fixture migration is integrated; independent
+review `ae0` closed seven checks.
 
 Release-corpus admission finding R1 is closed by schema `/3`, which binds the inspected materialized release.
 This is not a fresh mutation execution: runtime mutation admission remains disabled pending stable fresh mutant
@@ -52,30 +58,38 @@ artifacts. Historical R6 records show detections for all 24 canonical mutations 
 not one complete current-subject run. The concurrent mutation scratch-directory fix passed 10/10 normal checks
 and 13/13 integrated checks. The matrix and matrix-runner checks passed 29/29 integrated checks.
 These focused results do not qualify a closing-subject mutation or matrix run. A new R6 finding concerns
-omitted nominal trace steps and shared initialization; its owner is building strict conformance `/2` with an
-explicit shared initialization record. Runtime admission remains disabled. Ignored-IPC actual-pin preparation
-is ready but not integrated; a harness-only real-IPC witness frozen at `1c3c0076` has one invocation running.
-Its result is pending and no mutation qualification is claimed. The standard-library-only actual
+omitted nominal trace steps and shared initialization. Strict conformance `/2` with an explicit shared
+initialization record is ready but not root-merged; consumer migration and recheck are running. Runtime
+admission remains disabled. Ignored-IPC preparation (`c5`/`5cdf`/`a0`) is integrated. One harness-only
+real-IPC witness frozen at `1c3c0076` passed: CLI exit 0, mutant self-test exit 101 versus clean exit 0,
+capsule `/2` exported and read, source input digest unchanged, and owned stage removed. Its scope is
+`harness-mutation-only` and `policy_qualified=false`; it is not full D6, reproduction, closing or current-main
+qualification. The standard-library-only actual
 `consumer_graph` check passed 1/1.
 
 All 50 R8 rows remain `not-run`; paired A38/A42 inputs with labels `1632` are integrated. The A42 actual
 producer `478` and fix `11c093cb` are integrated; independent review closed four original findings and
-confirmed five guards, while review `2c9` records 12 owner-focused tests. A42 is dispatched by
-`adapter/main.rs` at `96`; wrapper `dc9` review is closed. At `1c3c0076`, central checks passed for producer
-(12), request (4), workflow CLI (29), mutation (21), and reproduction (21, plus 2 ignored cases). No
-PostgreSQL run, nomination or run metadata is claimed. The pair writer does not attest that caller-supplied
-observations came from the named execution.
+confirmed five guards, while review `2c9` records 12 owner-focused tests. Strict CLI wrapper `46` is
+integrated on `lean` but not yet dispatched by `adapter/main.rs`. At `1c3c0076`, central checks passed
+workflow (7), native matrix (29), standalone matrix (23), and wire (2). No PostgreSQL run, nomination or
+run metadata is claimed. The pair writer does not attest that caller-supplied observations came from the
+named execution.
 
-Four A11/A12/A17 pair definitions (`928`) are integrated at `50d`. Cached CLI `0b` and oracle `1ca904` passed
-a six-case diagnostic with 9, 9, 6, 6, 5 and 5 steps respectively; this is not a matrix `Pass`. A13 checks
-partition structure only. A18-F17 is integrated for one 12-to-3 ward-tick leaf pair. Adapter/old CLI `0b` and
+Four A11/A12/A17 pair definitions (`928`) are integrated at `50d`; the cached A12 both-dead comparison is
+historical only, not current-main conformance. D128 now cancels all startup/released due-now work and resets
+clocks on actor removal, while launched projectiles survive; the stale `FS.removeFromFight` model is being
+repaired in `battle_hardening`. A13 checks partition structure only. A18-F17 is integrated for one 12-to-3
+ward-tick leaf pair. Adapter/old CLI `0b` and
 oracle `09f` agree on two cases total, with nine steps per case: an active 12-tick ward hits protector actor
 2/part 0 (arm), and an expired 3-tick ward hits original actor 1/part 1 (head). No anatomy count changes.
 These are developmental checks only.
 
-The full `reference-v1` profile remains nonpassing. Workflow corrections `a7`/`b0`/`e2`/`850` are integrated
-at `1c3c0076`; independent reviews `499`/`994` closed all eight focused findings. This is not a full workflow
-run or profile qualification. Full workflow execution, final nomination, independent dossier reproduction,
+The full `reference-v1` profile remains nonpassing. Workflow correction `e2` is
+ready but not integrated. Independent recheck closed the prior zero-step,
+small-state, root, shard and empty-arithmetic findings; a WF8 release false-pass
+finding remains open (0/2 agreed), and its owner fix is running. No full workflow
+run has qualified the profile. Full workflow execution, final nomination,
+independent dossier reproduction,
 full CI and determinism checks, PostgreSQL closing drills, three-seed release/build comparison, O1 checks,
 performance gates and the campaign close are not claimed.
 
