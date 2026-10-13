@@ -12,23 +12,31 @@ The integration branch `lean` includes the resumed owner baseline `3baf248a` and
 published separately on `main` through `8e610c37`. Branch histories are preserved through Conventional Commit
 merges. The previous handoff below is a dated starting-state record, not the current task list.
 
-At the owner's request the rolling tranche widened from four to ten implementation/execution lanes: battle,
-world frames, time boundaries, release semantics, content-access inventory, durability, dossier, matrix,
-harness and mutation execution. Independent formal reviews run separately. Coherent commits are reviewed and
-merged as they finish; the mutation runner uses four disjoint engine caches with four Cargo jobs each.
+At the owner's request, lanes refill as their ownership becomes available, without tranche barriers. Active
+work includes battle hardening, legal-choice privacy, settlement, session restore, foundation boundaries,
+held-out cases, extraction auditing, workflow wiring, loop-cost tooling, dossier, matrix, harness and mutation
+execution. Independent formal and implementation reviews run separately. Coherent commits are reviewed and
+merged as they finish; mutation execution uses four disjoint engine caches with four Cargo jobs each.
 
 Merged: foundation/world/battle/information/release reviews; battle B1/B2; corrected world bounds/nonbalance
-frames; strict review and mutation-evidence binding; source and case inventories; controlled R8 checker;
+frames; initial review and mutation-evidence checks; source and case inventories; controlled R8 checker;
 connected durability model; fine session boundaries; snapshot-header and decoded bridge checks; retained-byte
-release checks; and dossier primitives. Dossier hardening and battle/world follow-ups continue. The full session
+release checks; dossier primitives; body-reference admission and source-loss slices; finite effect footprints;
+and public retained-settlement tests. Fresh review of the new battle/world/settlement statements continues.
+Seven independently reproduced evidence-admission gaps are recorded in evidence-adversarial.md and assigned
+to their owners: duplicate keys, empty proof references, stale reviews, stale mutation subjects, unrelated
+contract credit, unbound matrix releases and surviving wrapper descendants. Dossier request schema 2 is
+developmental; a mandatory contract/case-bound schema 3 is being implemented. The full session
 oracle, fine-input sorting proof and entrywise transfer-balance proof are parked after their three recorded
 failed approaches, outside the accepted Lean source glob.
 
-Last integrated proof gate at `8f6c45ea`: 631 registered theorems, 48 modules, zero non-allow-listed axioms and
-fresh kernel replay passed. Later time/release closures have fresh review approvals awaiting registry integration.
+Last integrated proof gate at `bdcaf67d`: 660 registered theorems, 51 modules, zero non-allow-listed axioms and
+fresh kernel replay passed. New battle/world/settlement rows await fresh review and central registration.
 The actual development server/release passed 13 narrowly scoped recovery records twice; native/hybrid and
 diagnostic boundaries are retained, and both disposable PostgreSQL containers/data were removed. Mutation
-execution continues after 156 battle and 108 world/time baseline conformance cases passed. All R8 rows still
+execution has 22 of the 24 canonical detections on its pinned development subject after 156 battle and 108
+world/time baseline conformance cases passed; two setup failures are not detections. Source-binding hardening
+and closing-subject regeneration remain owed. All R8 rows still
 remain nonpassing pending complete, closing-subject case/control evidence. Full coverage, final nomination,
 independent dossier reproduction, performance gates and the campaign close are not claimed.
 
