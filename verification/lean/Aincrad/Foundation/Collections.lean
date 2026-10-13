@@ -159,6 +159,67 @@ theorem retain_sublist {α : Type} (keep : α → Bool) (l : List α) :
   unfold retain
   exact ⟨List.filter_sublist, List.length_filter_le _ _⟩
 
+/-- Retention keeps an accepted head before the retained tail, and drops a rejected
+head. This recursive equation states the exact output order and preserves duplicates. -/
+theorem retain_cons {α : Type} (keep : α → Bool) (x : α) (l : List α) :
+    retain keep (x :: l) = if keep x then x :: retain keep l else retain keep l := by
+  cases hx : keep x <;> simp [retain, hx]
+
+/-- An element occurs in the retained list exactly when it occurred in the input and
+the predicate accepts it. -/
+theorem retain_mem_iff {α : Type} (keep : α → Bool) (l : List α) (x : α) :
+    x ∈ retain keep l ↔ x ∈ l ∧ keep x = true := by
+  simp [retain, and_comm]
+
+/-- If every input element is selected, retention returns the complete original list. -/
+theorem retain_all_kept {α : Type} (keep : α → Bool) (l : List α)
+    (h : ∀ x ∈ l, keep x = true) : retain keep l = l := by
+  induction l with
+  | nil => rfl
+  | cons x xs ih =>
+      have hx : keep x = true := h x (List.mem_cons_self ..)
+      have hxs : ∀ y ∈ xs, keep y = true := by
+        intro y hy
+        exact h y (List.mem_cons_of_mem _ hy)
+      calc
+        retain keep (x :: xs) = if keep x then x :: retain keep xs else retain keep xs :=
+          retain_cons keep x xs
+        _ = x :: xs := by simp [hx, ih hxs]
+
+/-- If no input element is selected, retention returns the empty list. -/
+theorem retain_all_rejected {α : Type} (keep : α → Bool) (l : List α)
+    (h : ∀ x ∈ l, keep x = false) : retain keep l = [] := by
+  induction l with
+  | nil => rfl
+  | cons x xs ih =>
+      have hx : keep x = false := h x (List.mem_cons_self ..)
+      have hxs : ∀ y ∈ xs, keep y = false := by
+        intro y hy
+        exact h y (List.mem_cons_of_mem _ hy)
+      calc
+        retain keep (x :: xs) = if keep x then x :: retain keep xs else retain keep xs :=
+          retain_cons keep x xs
+        _ = [] := by simp [hx, ih hxs]
+
+/-- A nonempty control retains repeated accepted elements in their original order. -/
+theorem retain_duplicate_order_witness :
+    retain (fun x : Nat => x == 1 || x == 2) [1, 3, 2, 1, 3, 2] = [1, 2, 1, 2] := by
+  decide
+
+/-- An always-empty replacement passes sublist and length checks but fails selection. -/
+example (keep : α → Bool) (l : List α) :
+    List.Sublist ((fun (_keep : α → Bool) (_l : List α) => ([] : List α)) keep l) l ∧
+      (((fun (_keep : α → Bool) (_l : List α) => ([] : List α)) keep l).length ≤ l.length) := by
+  simp
+
+example :
+    ¬ (∀ (keep : Nat → Bool) (l : List Nat) (x : Nat),
+        x ∈ (fun (_keep : Nat → Bool) (_l : List Nat) => ([] : List Nat)) keep l ↔
+          x ∈ l ∧ keep x = true) := by
+  intro h
+  have hSelected := h (fun _ => true) [1, 2, 1] 1
+  simp at hSelected
+
 theorem removeAt_closes_gap {α : Type} (l : List α) (index : Nat) (h : index < l.length) :
     ∃ x rest, removeAt l index = some (x, rest) ∧ rest.length + 1 = l.length := by
   refine ⟨l[index], l.take index ++ l.drop (index + 1), ?_, ?_⟩
