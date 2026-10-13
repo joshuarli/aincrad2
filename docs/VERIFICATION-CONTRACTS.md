@@ -83,7 +83,14 @@ in-root presentation alias and reject altered paths/targets, outside resolution,
 nested target links and special files. Its physical link kind is retained and bound
 by the snapshot digest/census. Missing kind tags and older dossiers fail closed.
 Unknown report schemas/fields, duplicate identities and changed case membership fail.
-Report commands must produce fresh typed reports with the nominated nonzero case
+Conformance reports use the closed `a2-verification-conform/2` SuiteReport schema.
+Each case carries required `status: not-observed | observed` initialization evidence;
+an observed value retains the exact comparable initialization record before judgment.
+Readers validate it against the agreed prefix, and a conform consumer additionally binds
+its domain, profile, parameters and requested step count to the registered corpus. The
+schema-less earlier conform report is rejected. Mutation conformance additionally
+requires an observed initialization record for every expected case; setup/startup failures
+without one remain diagnostic and are not semantic detections. Report commands must produce fresh typed reports with the nominated nonzero case
 count. Transition/trace reports retain valid wire prefixes, exclude diagnostic
 resynchronization and complete every requested step; recipe reports must generate
 and run every declared shard. A fresh kernel exit can establish only model/instance

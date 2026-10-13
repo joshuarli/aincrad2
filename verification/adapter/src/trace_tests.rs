@@ -96,7 +96,7 @@ fn delayed_divergence_is_found_without_resynchronization() {
     assert_eq!(r.steps_agreed, 4);
     assert_eq!(r.prefix.len(), 5, "init and the four agreed steps are kept");
     let d = &r.divergences[0];
-    assert_eq!((d.step, d.call), (5, "transition"));
+    assert_eq!((d.step, d.call.as_str()), (5, "transition"));
     assert!(!r.diagnostic);
     // The first state to differ is visible in the result, not hidden by earlier steps.
     assert_eq!(r.divergences.len(), 1, "the run stops at the first divergence");
