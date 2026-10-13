@@ -6,6 +6,7 @@ use a2_battle_text::{sheet,Mention,Reading,Viewpoint};
 use a2_battle::{ActorId,LifeState,Outcome,PartId,StatusId,WoundId};
 use a2_sim::bridge::{FightRecord,FightResult};
 use super::{doings,tally,vitality_share,Origin,Tally};
+use super::super::works::figure;
 use super::super::{assets::html,escape,kind,proper_name,codex::Term,sheets::{Ctx,Directory,Ref},skeleton::Skeleton};
 
 /// A sheet's facts strip from labelled values.
@@ -129,9 +130,9 @@ impl<'a> Ctx<'a> {
             let body=fights::entrants(fight).find(|combatant|combatant.id==row.actor).expect("a tallied combatant entered").body;
             let tally=context! {
                 actor=>row.actor.0,state,name=>html(self.combatant(fight,&rows,row)),arrived=>row.arrived.map(sheet::round_of),last_blow=>row.last_blow,
-                vitality=>context! {share=>vitality_share(row.state,row.end,row.max),said=>format!("{} / {}",row.end,row.max),label=>format!("{} of {} vitality left",row.end,row.max)},
-                nerve=>nerve.iter().find(|bar|bar.actor==row.actor).map(|bar|context! {share=>share(bar.end,bar.max),said=>format!("{} / {}",bar.end,bar.max),label=>format!("{} of {} nerve",bar.end,bar.max)}),
-                dealt=>row.dealt,kills=>row.kills,
+                vitality=>context! {share=>vitality_share(row.state,row.end,row.max),said=>format!("{} / {}",figure(row.end),figure(row.max)),label=>format!("{} of {} vitality left",figure(row.end),figure(row.max))},
+                nerve=>nerve.iter().find(|bar|bar.actor==row.actor).map(|bar|context! {share=>share(bar.end,bar.max),said=>format!("{} / {}",figure(bar.end),figure(bar.max)),label=>format!("{} of {} nerve",figure(bar.end),figure(bar.max))}),
+                dealt=>row.dealt,dealt_said=>figure(row.dealt),kills=>row.kills,
                 used=>html(said.used.iter().map(|(ability,count,landed)|format!("{} {landed} of {count}",self.mention(Rule::Ability(*ability)))).collect::<Vec<_>>().join("; ")),
                 // One line for each wound by each source, naming every part it was taken in; one for each status, with its sources counted.
                 wounds=>folded_wounds(&said.wounds).iter().map(|(wound,origin,parts,count)|html(format!("{} on the {}{}{}",self.mention(Rule::Wound(*wound)),join_names(parts.iter().map(|part|self.mention(Rule::Part {body,part:*part})).collect()),by(*origin),times(*count)))).collect::<Vec<_>>(),

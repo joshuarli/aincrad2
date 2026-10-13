@@ -214,8 +214,10 @@ impl<'a> Ctx<'a> {
             parts.push_str(&self.kind_of_knowledge(None,told,wrong.len()));
         }
         if !dealings.sold.is_empty() {
-            let col:u64=dealings.sold.iter().map(|sale|u64::from(sale.3)).sum();
+            let col=sold_total(world,&dealings.sold);
             let told=dealings.sold.iter().take(KNOWN_ROWS).map(|(event,buyer,key,col)|self.say_plain("sheet-knowledge-sale",&[("{day}",world.chronicle[event.index()].time.day().to_string()),("{fact}",match key.filter(|key|self.travels().binary_search_by_key(key,|travel|travel.key).is_ok()) {Some(key)=>self.mention(Ref::Fact(key)),None=>key.map_or_else(||self.say_plain("sheet-knowledge-a-fact",&[]),|key|self.fact_said(key))}),("{buyer}",self.mention(Ref::Player(*buyer))),("{col}",col_said(*col))])).collect::<Vec<_>>();
+            // The same fact sold to the same person at the same price on one day reads as one line, which then says how many.
+            let told=super::works::fold_alike(told.into_iter().map(|row|(String::new(),row,())).collect()).into_iter().map(|(_,row,())|row).collect();
             parts.push_str(&self.kind_of_knowledge(Some(self.say_counted("sheet-knowledge-sold",dealings.sold.len(),&[("{col}",grouped(col))])),told,dealings.sold.len()));
         }
         let mut facts=Facts::default();
@@ -291,3 +293,10 @@ impl<'a> Ctx<'a> {
 pub(super) const TITLE:&str="What was known";
 /// Whether anyone learned anything tracked in the stretch told.
 pub(super) fn any(ctx:&Ctx,scope:Scope)->bool {ctx.travels().iter().any(|travel|travel.hearings.iter().any(|hearing|scope.tells(hearing.time)))}
+
+/// What a person's sales fetched. Every fact of one sale is recorded at the whole sale's price, so a sale is counted once,
+/// however many facts it carried.
+pub(super) fn sold_total(world:&a2_sim::World,sold:&[(a2_base::ids::EventId,a2_base::ids::PlayerId,Option<a2_sim::state::FactKey>,u32)])->u64 {
+    let mut counted=BTreeSet::new();
+    sold.iter().filter(|(event,..)|world.chronicle[event.index()].commitment.is_none_or(|sale|counted.insert(sale))).map(|sale|u64::from(sale.3)).sum()
+}
