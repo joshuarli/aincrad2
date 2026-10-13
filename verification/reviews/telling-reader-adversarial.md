@@ -110,17 +110,21 @@ not an inferred production defect.
 
 The paired harness normalizes only Rust bad-magic and truncated-header errors to
 Lean's explicit `ReadError.decode` surface. It compares exact format numbers,
-limit kind and maximum, and trailing counts. Every successful case compares the
-entire Words value, exact fingerprint, aggregate counters, and cleared active
-depth/container state. Failure counters are observable in Rust but unavailable
+limit kind and maximum, and trailing counts. Direct assertions first verify the
+entire actual returned Rust Words value and fingerprint for every successful
+case; those assertions pass and reproduce the original output byte for byte.
+Lean compares that same entire Words value, exact fingerprint, aggregate
+counters, and cleared active depth/container state. Failure counters are observable in Rust but unavailable
 in the reader's Except result; they are not claimed as paired coverage.
 
 The 264-case reference output and original two-mismatch output remain in the
 primary repository under `.work/tmp/review-telling-probe/rust-controls.txt`
-and `paired-original.txt`. Sources are `src/main.rs` and `Paired.lean` there.
+and `paired-original.txt`. The value-asserting rerun is retained separately as
+`rust-controls-projection.txt`; the six minimal tag/depth controls are
+`frame-controls.txt`. Sources are `src/main.rs` and `Paired.lean` there.
 These are disposable review probes, not a committed conformance corpus.
 
-The narrow Rust command uses `cargo run --quiet --offline --locked` with that
+The narrow Rust command uses `cargo run --quiet --offline` with that
 scratch manifest, `RUSTC_WRAPPER=kache`, and the reused primary
 `.work/tmp/cargo-target`. The Lean paired command is:
 
