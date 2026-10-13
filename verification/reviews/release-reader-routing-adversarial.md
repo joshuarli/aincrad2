@@ -1,0 +1,137 @@
+# Story and Narration release routing review
+
+Subject: routing checkpoint `ea9b280d`, combined with the approved corrected
+Story and Narration readers on root baseline `b552614f`.
+Verdict: the finite routing controls pass; exactly seven changed Release
+statement closures are approved at the bounded scopes below. No new reader
+correctness theorem or complete release qualification is established.
+
+## Authority, precedence and budget boundary
+
+The reference authority is actual `crates/release/src/loader.rs::decode_packs`
+and `LoadedPacks::new`, read directly alongside the bounded pack entry points.
+The native decoder visits World, Battle, Narration, Story, Codex, Telling in
+that order using one DecodeBudget. Its macro checks an available four-byte
+format number at bytes 4..8 before calling each non-World standalone decoder.
+Thus a wrong format outranks wrong magic or subsequent header truncation for
+Story and Narration. Standalone decoding remains magic-first.
+
+Both new role helpers first call Pack.headerError, then decode the complete
+typed body. Native Limit, TrailingBytes, Format, and remaining decode errors
+map respectively to decode-limit-exceeded, trailing-pack-data,
+unsupported-pack-format, and pack-decode with the targeted role suffix.
+The model's invalidBudget result maps to pack-decode; it is a model-only
+invalid supplied-state control, not a separate native error variant.
+
+Native decoding finishes before runtime construction and pack-link checking.
+The model likewise runs headerFault before crossFault and linkFault.
+A complete Story/Narration body refusal consequently precedes link errors.
+The later presentation checks and Story.program()/Program::build remain outside
+the readers and this routing review.
+
+The helpers accept supplied counters, but headerFault calls each body reader
+with Decode.releaseLimits and an empty state. That is deliberately local
+accounting, not the native shared six-pack budget. The source constants and
+field correspondence were checked directly: container 65,536; aggregate items
+2,000,000; aggregate string bytes 67,108,864; depth 128. Existing Decode
+trace theorems do not connect the six actual traversals to this caller.
+
+The selected loader, release limits, bounded wrapper, Story definition/loader,
+and Narration pack/storylet source files are byte-identical between this review
+tree and the primary checkout at this review. The corrected Lean Story,
+Narration and Decode sources are unchanged by the routing checkpoint.
+
+## Checks actually run
+
+The new independent mapping harness applies the native format precheck and
+error-class mapping to retained standalone native outputs, then compares the
+new helpers on the exact same buffers, limits and prior successful counters:
+
+- 151 existing Story controls: zero routing mismatches.
+- 1,932 existing Narration controls: zero routing mismatches.
+- 51 independent pure model controls: zero failures.
+- Both approved standalone test files with the owner's twelve new routing
+  guards: compile successfully.
+
+The cached Story table is the earlier actual StoryPack::to_bytes/
+from_bytes_bounded probe documented in story-reader-adversarial.md.
+The Narration table comes from the approved standalone review's actual
+NarrationPack::to_bytes/from_bytes_bounded probe. Its constructor, native
+decoder calls, budget setup and error normalization were inspected, not a
+copied Rust decoder. Its matched cache uses a2-battle-text
+`1f477b0ff493c1ad`, a2-battle `4c459b25c9eee2f3`, and a2-base
+`2746a6ca4a1fa040` under the dossier adapter's `target/verif/build`.
+This task replays cached outcomes; it runs no new Rust probe or native build.
+These 2,083 mappings reuse earlier finite input cases and add no raw-case,
+typed-body, current-engine or native-release qualification credit.
+
+The 51 controls include helper success; body EOF/trailing refusal; combined
+magic/version and seven/eight-byte header precedence; exact and one-below
+container, total, byte and depth limits; valid/invalid UTF-8; accumulated
+counters; invalid active-depth state; and Battle-before-Narration,
+Narration-before-Story, Story-before-Codex/Telling precedence. Earlier roles
+are first shown accepted by the modeled header/body readers. The world fixture
+uses the explicitly opaque nonempty-retired branch and the battle fixture is
+the existing layout's minimal zero body; these are not native runtime-valid
+release fixtures.
+
+A deliberately mismatched Narration battle link is separately demonstrated.
+Four additional checks within the 51 call afterPayloads itself with parsed
+JSON documents and matching computed recipe, proving targeted body EOF and
+trailing errors survive that caller before downstream checks. They are stage
+witnesses, not successful inspect/load witnesses: their synthetic manifest and
+calibration are not claimed as a valid release.
+
+New scratch lives under primary `.work/tmp/review-release-routing`:
+RouteMappings.lean and RoutingControls.lean hold the controls; story-mappings.txt,
+narration-mappings.txt and model-controls.txt hold results. The cached inputs
+remain in review-story-probe/rust-controls-expanded.txt and
+review-narration/rust-controls.tsv. All are disposable. The two new committed
+corpus recipes were inspected but no corpus runner or actual release was run.
+
+The routing checkpoint's add/add test conflicts were resolved by preserving
+current baseline tests and appending the exact owner routing guards/import.
+No feature semantics, reader, registry or corpus recipe was authored here.
+
+## Exact registered closure approval
+
+All 38 main registered Release/Decode rows were independently printed and
+compared against `b552614f`: seven Release changes, all 14 Decode and the
+other 17 Release rows identical. The dedicated three-row registry is not the
+authority for this comparison. Root `d584` has identical Release/Decode source
+but an older recorded battle-order fingerprint; that stale registry value
+must not be mistaken for another semantic change.
+
+Each changed elaborated type and its affected definition closure was inspected.
+The new helpers introduce additional early refusals; they do not alter retained
+payload construction, canonical digests, descriptor equality, or the preceding
+World/Battle branches. Fresh `leanchecker --fresh Aincrad.Content.Release`
+exits 0. The existing audit executable with a scratch candidate containing all
+38 actual fingerprints accepts, with no axioms outside propext,
+Classical.choice and Quot.sound. No main or dedicated registry was edited.
+
+Approval is for exactly these replacement fingerprints:
+
+| Registered theorem | Approved replacement |
+|---|---|
+| `inspect_accepted` | `cacfc807ce8a5303dd7f35be4bfd670bf3a92b542c9927c7e6ce21591e92717b` |
+| `inspect_uses_one_read` | `9cf8d3afc6e01005f99e053f8dde2e37d73d161f098f4e56f747bb123d0fc41e` |
+| `load_ok_iff` | `1964d2fdb433d59a8d4f3b0e8ff790548d36d45f5b7aed8f0c9fd5dcd160893a` |
+| `inspected_is_not_approved` | `c0bf8b068e5c4f10cb0c4666d00670803344fe3bb78b2d281dfc2b51462f7c84` |
+| `load_requires_exact_compatibility` | `81b2593015a7948d9ed6debf922d068c81a87dfccb9a5af6769ff0e25ac31eaa` |
+| `afterPayloads_ok` | `26697312f58b41b1efeed6887ce93ead5ccf42d8a3b57a2f9792bb2335f9ac45` |
+| `headerFault_battle_decode_precedes_links` | `92f710e34f92ab16a17e05534038946543bc63ed3603e2604b589508961c1b04` |
+
+afterPayloads_ok, inspect_accepted and inspect_uses_one_read remain conditional
+modeled retained-document/frame/manifest/roster/archive associations.
+load_ok_iff, inspected_is_not_approved and load_requires_exact_compatibility
+remain modeled inspection plus exact descriptor equality and its consequences.
+headerFault_battle_decode_precedes_links still establishes the earlier Battle
+refusal under its stated accepted-World premises, unaffected by later routes.
+
+There is no new registered Story or Narration reader theorem. Finite parser
+successes do not prove an accepted complete Snapshot exists, universal Rust
+refinement, extraction of every field in all packs, Program construction,
+full six-pack budget coupling, or shipped-release validity. Whole kernel,
+whole corpus, actual release, production builds, PostgreSQL and performance
+checks were neither requested nor run.
