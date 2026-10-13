@@ -211,6 +211,17 @@ fn a_death_counts_its_mourners_once_each_the_same_on_the_sheet_the_monument_and_
 
 }
 
+/// A loss is the dead's own chapter: who fell and how, then each answer under its label, and grief drawn as a share of everyone.
+#[test]
+fn a_loss_is_labelled_lines_and_its_grief_is_a_bar_of_everyone() {
+    let saved=mourned(&[0,2,2,3,0,4,5,5,2]);
+    let html=render(&saved);
+    let loss=html.split("class=\"read read-chapter read-loss\">").nth(1).expect("a death is a loss chapter").split("</section>").next().unwrap();
+    assert!(loss.contains("<span class=\"k\">Grief</span>"),"{loss}");
+    let share=5*100/saved.world.players.len();
+    assert!(loss.contains(&format!("class=\"qbar\" style=\"--share: {share}\"")),"five of {} people mourned: {loss}",saved.world.players.len());
+}
+
 #[test]
 fn the_records_open_with_the_one_fact_that_sets_the_stretch_apart_and_count_the_rest_without_naming_them() {
     let said=|saved:&SavedRun|{
