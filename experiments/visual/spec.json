@@ -650,8 +650,8 @@
   {
    "name": "sheet-directory-world",
    "kind": "directory",
-   "address": "#world/directory-floor",
-   "key": "directory-floor",
+   "address": "#world/directory-all",
+   "key": "directory-all",
    "fixed": true,
    "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-directory-world.html",

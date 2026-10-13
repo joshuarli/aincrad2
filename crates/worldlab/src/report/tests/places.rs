@@ -84,9 +84,9 @@ fn a_place_has_a_sheet_of_what_lives_there_and_who_hunted_and_died_there() {
         for floor in content.floors.iter().filter(|floor|floor.number<=reached) {
             for place in &floor.locations {
                 let def=&content.locations[place.index()];let held=&figures[place.index()];
-                // A place no one has been to is a line of the index of such places, with no visitors to count.
+                // A place no one has been to is a name in the index of such places, with no visitors to count.
                 if held.visitors==0&&held.here.is_empty()&&held.fell.is_empty()&&held.outings.is_empty()&&held.hunts==0 {
-                    assert!(sheet_in(html,&Ref::Location(*place).key()).contains(" data-parent=\"index-places\""),"{tab}: {}",def.name);
+                    assert!(sheet_in(html,&Ref::Location(*place).key()).contains(" data-only=\"tip\""),"{tab}: {}",def.name);
                     continue;
                 }
                 let sheet=entry_in(html,tab,&Ref::Location(*place).key());

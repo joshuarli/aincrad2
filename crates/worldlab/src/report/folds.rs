@@ -147,12 +147,22 @@ impl Ctx<'_> {
         use a2_content::LocationKind::{Boss,Field,Labyrinth,Town,Village};
         const KINDS:[a2_content::LocationKind;5]=[Town,Village,Field,Labyrinth,Boss];
         let places=self.unvisited_places();
-        let mut levels:std::collections::BTreeMap<u16,[Vec<minijinja::Value>;5]>=std::collections::BTreeMap::new();
+        // A cell's names: a labyrinth's deeper levels stand with the labyrinth they belong to, each as "Level 2".
+        let name_of=|place:&a2_content::LocationDef|super::proper_name(&place.name);
+        let mut levels:std::collections::BTreeMap<u16,[Vec<(&a2_content::LocationDef,Vec<String>)>;5]>=std::collections::BTreeMap::new();
         for place in &places {
             let column=KINDS.iter().position(|kind|*kind==place.kind).expect("a place has one of the five kinds");
-            let span=(place.level_max>place.level_min).then(||format!("{}–{}",place.level_min,place.level_max));
-            levels.entry(place.level_min).or_default()[column].push(context! {name=>html(self.mention(Ref::Location(place.id))),span});
+            let cell=&mut levels.entry(place.level_min).or_default()[column];
+            let deeper=name_of(place).rsplit_once(" Level ").filter(|(_,number)|!number.is_empty()&&number.bytes().all(|digit|digit.is_ascii_digit())).map(|(base,number)|(base.to_owned(),number.to_owned()));
+            match deeper.and_then(|(base,number)|cell.iter().position(|(first,_)|name_of(first)==base).map(|at|(at,number))) {
+                Some((at,number))=>cell[at].1.push(self.mention_as(Ref::Location(place.id),&format!("Level {number}"))),
+                None=>cell.push((place,Vec::new())),
+            }
         }
+        let levels:std::collections::BTreeMap<u16,Vec<Vec<minijinja::Value>>>=levels.into_iter().map(|(level,cells)|(level,cells.into_iter().map(|cell|cell.into_iter().map(|(place,deeper)|{
+            let span=(place.level_max>place.level_min).then(||format!("{}–{}",place.level_min,place.level_max));
+            context! {name=>html(self.mention(Ref::Location(place.id))),span,levels=>deeper.into_iter().map(html).collect::<Vec<_>>()}
+        }).collect()).collect())).collect();
         let said=format!("{} on the floors reached that nobody has stood in yet, by the level they are hunted at.",super::works::plural(i64::try_from(places.len()).expect("a count fits"),"place","places"));
         self.assets.render("places-matrix.html",context! {
             said,

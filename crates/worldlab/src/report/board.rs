@@ -61,34 +61,21 @@ fn nerve_fields(saved:&crate::storage::SavedRun)->Vec<Field> {
     ].into_iter().flatten().collect()
 }
 
-/// One completed or final moment and the player ranks held in every field then.
+/// One completed or final moment and the fields that ranked people then.
 pub(super) struct FieldMoment {
-    pub(super) label:String,
     pub(super) fields:Vec<Field>,
-    pub(super) xp_ranks:Vec<usize>,
-    pub(super) field_ranks:Vec<Vec<usize>>,
 }
 
-/// Field rankings at each moment of the run, in the order the histories are read, and for
-/// each tab the moment it stands at. A floor the run stopped on and the world stand at the
-/// same moment, and share the one entry.
+/// The fields at each moment of the run, in the order the histories are read, and for each tab the moment it stands at.
+/// A floor the run stopped on and the world stand at the same moment, and share the one entry.
 pub(super) fn progression(tabs:&[Tab])->(Vec<FieldMoment>,Vec<usize>) {
     let mut moments:Vec<FieldMoment>=Vec::new();let mut times=Vec::new();let mut of=Vec::new();
     for tab in tabs {
         let saved=&tab.saved;let time=saved.world.time;
         if times.last()==Some(&time) {of.push(moments.len()-1);continue;}
         let standings=super::Standings::at(saved,&tab.tiers);
-        let fields=all_fields(saved,&standings);
-        let players=saved.world.players.len();
-        let ranks=|field:&Field| {
-            let mut ranks=vec![players+1;players];
-            for (place,placing) in field.placings.iter().enumerate() {ranks[placing.player.index()]=place+1;}
-            ranks
-        };
-        let xp_ranks=fields.iter().find(|field|field.title=="Fighting").map_or_else(||standings.players.iter().map(|standing|standing.rank).collect(),|field|ranks(field));
-        let label=tab.floor.map_or_else(||format!("Day {}",saved.world.time.day()),|floor|format!("Floor {floor}"));
         of.push(moments.len());times.push(time);
-        moments.push(FieldMoment {label,field_ranks:fields.iter().map(|field|ranks(field)).collect(),xp_ranks,fields});
+        moments.push(FieldMoment {fields:all_fields(saved,&standings)});
     }
     (moments,of)
 }

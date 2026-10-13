@@ -10,9 +10,9 @@
         <ol class="plist">{% for person in people %}<li><span class="no">{{ person.rank }}</span><span class="nm">{{ person.name }}</span><span class="xp">{{ person.figure }}</span></li>{% endfor %}</ol>
         {% if people_more %}{{ more("and " ~ people_more ~ " more, searchable", everyone, "directory") }}{% endif %}</section>
     <section class="section"><h2><span>Bestiary</span><span class="detail">{{ creature_count }}</span></h2>
-        <ul class="plist">{% for row in creatures %}{% if row.floor %}<li class="floor"><span class="detail">{{ row.floor }}</span></li>{% else %}<li><span class="nm">{{ row.name }}</span><span class="xp">{{ row.figure }}</span></li>{% endif %}{% endfor %}</ul>
+        <ul class="plist">{% for row in creatures %}{% if row.floor is defined %}<li class="floor"><span class="detail">{{ row.floor }}</span></li>{% else %}<li><span class="nm">{{ row.name }}</span><span class="xp">{{ row.figure }}</span></li>{% endif %}{% endfor %}</ul>
         {% if creature_more %}{{ more("and " ~ creature_more ~ " more", everyone, "directory") }}{% endif %}</section>
     <section class="section"><h2><span>Places</span><span class="detail">{{ place_count }}</span></h2>
-        <ul class="plist">{% for row in places %}{% if row.floor %}<li class="floor"><span class="detail">{{ row.floor }}</span></li>{% else %}<li><span class="nm">{{ row.name }}</span></li>{% endif %}{% endfor %}</ul>
+        <ul class="plist">{% for row in places %}{% if row.floor is defined %}<li class="floor"><span class="detail">{{ row.floor }}</span></li>{% else %}<li><span class="nm">{{ row.name }}</span></li>{% endif %}{% endfor %}</ul>
         {% if place_more %}{{ more("and " ~ place_more ~ " more", everyone, "directory") }}{% endif %}</section>
 </div>

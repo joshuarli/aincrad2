@@ -29,15 +29,6 @@ a.more > .ic { display: none; }
 /* A march is named in the sheet's ink: how it ended is the right-hand words, not its color. */
 [data-section="came"] .ref[data-kind="group"] { color: inherit; }
 
-/* ── The places no one has been to ───────────────────────────────────────── */
-/* A row for each level they are hunted at, a column for each kind of place; a cell lists names, each with its span of levels. */
-.matrix { display: grid; grid-template-columns: var(--s5) repeat(5, 1fr); margin-top: var(--s3); border-top: 1px solid var(--rule); }
-.matrix > * { padding: var(--s2) var(--s2) var(--s2) 0; border-bottom: 1px solid var(--rule); }
-.matrix .h { font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.matrix .lv { font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
-.matrix .c > .ref { display: block; }
-.matrix .detail { margin-left: var(--s1); color: var(--muted); font: 400 var(--t-small) / 1.4 var(--serif); }
-
 /* ── The guide ───────────────────────────────────────────────────────────── */
 /* Its first screen: the bosses as a band, then people, creatures and places side by side. */
 .bosses { display: flex; gap: var(--s4); margin-top: var(--s3); }
@@ -46,7 +37,8 @@ a.more > .ic { display: none; }
 .guide { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: var(--s4); margin-top: var(--s4); }
 .guide > .section { margin-top: 0; }
 .guide h2 { display: flex; justify-content: space-between; }
-.guide h2 .detail { font-weight: 400; }
+.section > h2 .detail { font-weight: 400; margin-left: var(--s2); }
+.guide h2 .detail { margin-left: 0; }
 .plist { list-style: none; margin: 0; padding: 0; }
 .plist li { display: flex; align-items: center; gap: var(--s2); padding: var(--s1) 0; border-bottom: 1px solid var(--rule); }
 .plist li.floor { border: 0; }
@@ -61,26 +53,21 @@ a.more > .ic { display: none; }
 .sub { margin-top: var(--s3); font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); }
 .groupk { display: flex; align-items: baseline; gap: var(--s2); margin-top: var(--s3); font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); }
 .groupk .detail { font-weight: 400; }
-.index { margin-top: var(--s1); line-height: 2; }
-.index > a, .index > span { white-space: nowrap; margin-right: var(--s3); }
+.groupk + .index { margin-top: var(--s1); }
 .rank-no { display: inline-block; width: var(--s4); }
-.xp-n { color: var(--xp); font-weight: 600; }
-/* A field that opens the page's search: drawn as an empty field with the key that does the same. */
-.finder { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: var(--s3); padding: var(--s2) var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); color: var(--muted); font: 400 var(--t-small) / 1.4 var(--serif); text-align: left; cursor: text; }
-.finder kbd { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s1) var(--s2); }
+/* The finder is a button that opens the page's search: a field in the sheet that stands for it. */
+button.finder { width: 100%; color: var(--muted); font: 400 var(--t-small) / 1.4 var(--serif); text-align: left; cursor: text; }
 
 /* ── The glossary ────────────────────────────────────────────────────────── */
 /* A glossary is exhaustive: one entry after another, a name and its gist, then its facts. */
 .glossary-list { margin-top: var(--s3); border-top: 1px solid var(--rule); }
-.gent { padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
-.gent .gh { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); align-items: baseline; }
-.gent .gh strong { font: 600 var(--t-body) / 1.4 var(--serif); }
-.gent .gh .detail { color: var(--muted); font: 400 var(--t-small) / 1.4 var(--serif); }
+/* The facts an entry carries are the sheet's own grid of them, laid out as the entry's rows. */
+.gent .gh .detail { font-size: var(--t-small); }
 .gent .facts { display: grid; grid-template-columns: 150px 1fr; gap: var(--s1) var(--s3); margin-top: var(--s2); padding: 0; border: 0; }
 .gent .facts > div { display: contents; }
 .gent .facts > .description { display: block; grid-column: 1 / -1; }
 .gent .facts dt { font: 400 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
-.gent .facts dd { margin: 0; font: 400 var(--t-body) / 1.5 var(--serif); }
+.gent .facts dd { margin: 0; font-weight: 400; }
 .gent[data-tone="lore"] .gh strong { color: var(--lore); }
 .gent[data-tone="care"] .gh strong { color: var(--good); }
 .gent[data-tone="boss"] .gh strong { color: var(--c-boss); }
@@ -89,3 +76,12 @@ a.more > .ic { display: none; }
 .glossary-rule { margin-top: var(--s3); }
 .glossary-kinds { margin-top: var(--s3); line-height: 2; }
 .glossary-kinds > a { margin-right: var(--s3); white-space: nowrap; color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--rule); }
+
+/* ── The places no one has been to ───────────────────────────────────────── */
+/* The matrix is wider where there are most names to a cell: fields, then labyrinths. A name stands with its span of levels and
+   the deeper levels of the same place, each a small name of its own. */
+.places-matrix { grid-template-columns: var(--s5) minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2.2fr) minmax(0, 1.6fr) minmax(0, 1fr); }
+.places-matrix .place { display: inline-block; margin-right: var(--s3); }
+.places-matrix .c > .place > a { display: inline; }
+.places-matrix .place .detail { margin-left: var(--s1); color: var(--muted); font: 400 var(--t-small) / 1.4 var(--serif); }
+.places-matrix .place .also { margin-left: var(--s2); }

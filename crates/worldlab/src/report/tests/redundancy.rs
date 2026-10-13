@@ -99,13 +99,13 @@ fn a_technique_is_kept_with_its_weapon_type_and_a_status_in_the_glossary() {
     let status_key=Ref::Term(Term::Rule(a2_analysis::told::Rule::Status(status))).key();
     let weapon_type=saved.world.links.family_types[family].expect("the family is a weapon type");
     let type_key=Ref::Term(Term::WeaponType(weapon_type)).key();
-    for (key,parent) in [(&move_key,&type_key),(&status_key,&"glossary-conditions".to_owned())] {
+    for (key,parent) in [(&move_key,&type_key),(&status_key,&"glossary-conditions-all".to_owned())] {
         let head=library.split(&format!("data-sheet=\"{key}\"")).nth(1).unwrap().split("</template>").next().unwrap();
         assert!(head.contains(&format!(" data-parent=\"{parent}\"")),"{key} says where it is kept: {head}");
         assert!(head.split_once('>').unwrap().1.is_empty(),"{key} has no body of its own");
         assert!(!tip_of(&library,key).is_empty(),"{key} keeps its tooltip");
         let kept=sheet_in(&library,parent);
-        assert!(kept.contains(&format!("<div class=\"fold\" data-fold=\"{key}\">")),"{parent} holds {key}: {kept}");
+        assert!(kept.contains(&format!(" data-fold=\"{key}\"")),"{parent} holds {key}: {kept}");
     }
     // A mention of it is still a term mention, and the key is not stored twice.
     assert_eq!(library.matches(&format!("data-sheet=\"{move_key}\"")).count(),1);
@@ -114,24 +114,30 @@ fn a_technique_is_kept_with_its_weapon_type_and_a_status_in_the_glossary() {
 }
 
 #[test]
-fn a_tell_is_only_its_tooltip_and_a_place_no_one_has_been_to_is_folded_into_the_index_of_such_places() {
+fn a_tell_is_only_its_tooltip_and_a_place_no_one_has_been_to_is_a_name_in_the_index_of_such_places() {
     let saved=fixture();let ctx=context(&saved);
     let cue=a2_battle::CueId(0);
     ctx.mention(a2_analysis::told::Rule::Cue(cue));
     let (visited,unvisited)=(saved.content.population.start,saved.content.locations.iter().map(|place|place.id).find(|place|ctx.unvisited(*place)&&*place!=saved.content.population.start).expect("a place nobody has been to"));
     assert!(!ctx.unvisited(visited),"the town everyone began in has been visited");
     ctx.mention(Ref::Location(visited));ctx.mention(Ref::Location(unvisited));
+    ctx.mention(Ref::Index(sheets::IndexPart::Places));
     let library=ctx.library();
     let cue_key=Ref::Term(Term::Rule(a2_analysis::told::Rule::Cue(cue))).key();
     let tell=sheet_in(&library,&cue_key);
     assert!(tell.contains(" data-only=\"tip\"")&&!tell.contains(" data-parent="),"a tell is its tooltip: {tell}");
     assert!(tip_of(&library,&cue_key).contains("Shown by"),"and the tooltip says which techniques show it");
-    // The place nobody has stood in is a line of the index; the town is a sheet.
-    let away=sheet_in(&library,&Ref::Location(unvisited).key());
-    assert!(away.contains(" data-parent=\"index-places\""),"{away}");
-    assert!(sheet_in(&library,"index-places").contains(&format!("<div class=\"fold\" data-fold=\"l{}\">",unvisited.0)));
-    assert!(!sheet_in(&library,&Ref::Location(visited).key()).contains(" data-parent="));
-    assert!(!sheet_in(&library,"index-places").contains("None of the")&&!sheet_in(&library,"index-places").contains("Visited by"),"it does not count visitors that are none");
+    // The place nobody has stood in is its description and nothing more, a name in the index; the town is a sheet.
+    let away_key=Ref::Location(unvisited).key();
+    let away=sheet_in(&library,&away_key);
+    assert!(away.contains(" data-only=\"tip\"")&&!away.contains(" data-parent="),"{away}");
+    assert!(!tip_of(&library,&away_key).is_empty(),"its tooltip is what it is like");
+    let index=sheet_in(&library,"index-places");
+    assert!(index.contains("class=\"matrix\"")&&index.contains(&format!("data-ref=\"{away_key}\"")),"{index}");
+    assert!(!index.contains(&format!("data-ref=\"{}\"",Ref::Location(visited).key())),"a place someone has been to is not in it");
+    let visited_sheet=sheet_in(&library,&Ref::Location(visited).key());
+    assert!(!visited_sheet.contains(" data-parent=")&&!visited_sheet.contains(" data-only="));
+    assert!(!index.contains("None of the")&&!index.contains("Visited by"),"it does not count visitors that are none");
 }
 
 #[test]
