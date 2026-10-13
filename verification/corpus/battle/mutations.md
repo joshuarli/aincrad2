@@ -27,5 +27,6 @@ Fight-domain mutations (conformance over `fight.trace.jsonl`):
 | `decisive-fall-no-tide` | a decisive death records its milestone but omits the tide shift | `events` | decisive fall without tide |
 | `guard-kill-boss-credit` | a kill is credited across no side check | `post` | guard-kill boss credit |
 | `same-side-helper-filtered` | an assist is credited to a helper on the fallen fighter's side | `post` | same-side helper credited |
+| `held-field-downs-not-died` | a held field leaves its downed opponents alive | `events` | held-field enemy death |
 
 Not driven: repeated extraction proper (a world action; `world.boss.settle_boss_attempt`).

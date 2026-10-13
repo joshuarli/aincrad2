@@ -957,6 +957,27 @@ mod tests {
         assert_eq!(event_field(&post, "tide"), Some(&Json::Num("100".into())));
     }
 
+    /// When one side holds the field, its downed opponents are settled in actor order.
+    #[test]
+    fn held_field_settles_multiple_downed_opponents_in_actor_order() {
+        let events = source_loss_events("f-held-field-ends-the-downed");
+        let deaths: Vec<_> = events
+            .iter()
+            .filter(|event| event_field(event, "kind") == Some(&Json::Str("died".into())))
+            .map(|event| event_field(event, "actor").cloned().expect("death actor"))
+            .collect();
+        assert_eq!(deaths, [Json::Num("1".into()), Json::Num("2".into())]);
+
+        let post = fight_case_post("f-held-field-ends-the-downed");
+        let Json::Arr(actors) = event_field(&post, "actors").expect("actors projection") else {
+            panic!("actors projection is not an array");
+        };
+        assert_eq!(event_field(&actors[0], "life"), Some(&Json::Str("active".into())));
+        assert_eq!(event_field(&actors[1], "life"), Some(&Json::Str("dead".into())));
+        assert_eq!(event_field(&actors[2], "life"), Some(&Json::Str("dead".into())));
+        assert_eq!(event_field(&post, "over"), Some(&Json::Bool(true)));
+    }
+
     /// The severed clock cancels its startup action and never starts it again; its intact
     /// source control resolves the same action normally.
     #[test]
