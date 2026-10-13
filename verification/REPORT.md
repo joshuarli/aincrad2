@@ -17,12 +17,16 @@ the same axiom result (`.work/evidence/proof-audit-723-62ff6bc0.log`).
 
 The fresh FND-08 review approved five exact retention theorem additions while
 leaving the public premises and definitions unchanged. The model now has 16
-approved exact certificates at root `7086cc69`; the new FND-08 whole-model
-certificate is pending. The associated 728-theorem gate is still awaiting
-confirmation of the full `make verification-check` result; its current log is
-`.work/evidence/proof-gate-retention-728.log`. The log's successful build and
-728-theorem audit alone are not recorded as a completed full gate. Of 55
-registered exact model certificates, 38 remain rejected. See
+approved exact certificates already merged at root `7086cc69`; the new FND-08
+whole-model certificate is pending exact export. The full
+`make verification-check` passed on frozen source `7086cc69` at verification
+subject `d16818c3`: all 204 build jobs completed, the audit found 728 registered
+theorems in 59 modules and no axioms outside `[propext, Classical.choice,
+Quot.sound]`, and `leanchecker --fresh` replayed Aincrad and every imported
+module. The retained log is `.work/evidence/proof-gate-retention-728.log`.
+This is a formal gate for that frozen source; it does not establish Native
+conformance, profile qualification, or campaign completion. Of 55 registered
+exact model certificates, 38 remain rejected. See
 `reviews/formal-FND-08-retention-current.md` and
 `reviews/formal-world-current.md` for their scopes and remaining limits.
 
