@@ -211,7 +211,8 @@ projected is recorded as omitted, with a reason, in the domain's extraction regi
 
 - `a2-verification contracts|coverage|matrix|mutations check` load `contracts/<domain>.json`,
   `transitions/<domain>.json`, `extraction/<domain>.json`, `surfaces.json` and `contracts/profiles/*.json`
-  strictly (unknown fields, duplicate identifiers and values outside an enumeration are errors) and print one
+  strictly (unknown fields, duplicate JSON keys recursively after escape decoding, duplicate identifiers,
+  and values outside an enumeration are errors) and print one
   requirement per line with its status. The exit code is zero only when the aggregate is `pass`; a domain whose
   file does not exist yet is `not-run`. Required rows (obligation counts per prefix, matrix rows A01..A50, the
   mutation list) are in `corpus/required.json`. `matrix.json` rows are `{id, contracts, cases, control, status}`.
@@ -237,7 +238,8 @@ projected is recorded as omitted, with a reason, in the domain's extraction regi
   explicitly unreviewed declarations are `not-run` before any review file is opened. A reviewer declaration may
   name one explicit flat path under `verification/reviews/`; the checker reads that exact path and separately
   requires the canonical `reviews/<id>.md` document. Without an explicit path, the canonical document is also the
-  review target. Review paths outside that directory and symlinks are rejected.
+  review target. Review paths outside that directory and symlinks are rejected. A `model-proof` or
+  `instance-proof` pass needs at least one formal theorem name, and every named theorem must be registered.
 - A trace failure is reduced by `shrink::shrink`: only whole steps are removed; profile, domain and initial
   parameters are fixed; kept steps keep input, random values and order; the reduced case must fail with the
   same call and field at its last step. The original is kept beside the reduced case with a `reproducer.json`
