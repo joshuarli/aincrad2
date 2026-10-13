@@ -1135,3 +1135,17 @@ model also carries a decoder-success witness in its staged World value and conti
 the exact pooled budget through the other five packs; this changes only verification
 types, not production formats or execution. *Reversed by* a separately reviewed
 evidence contract or a changed complete claim, never by silently narrowing premises.
+
+### D130 — Complete selection and executed pairs stay separate from qualification
+Lean verification campaign, 2026-10-13. Five new retention declarations close the
+always-empty-selection proof gap without changing definitions, statements or
+premises; a fresh reviewer approves the complete FND-08 model claim with those
+declarations added. Thirty contract registers had status keys absent from their
+evidence lists, and REL-02 lacked its required conformance status. Preserve every
+existing result, add those missing evidence obligations, and mark the absent result
+not-run; do not relax the exporter or turn a missing result into a pass. Typed pair
+reports distinguish actual server, adapter/oracle execution and supplied observations,
+bind complete captured conversations, and retain terminal worker failures even when
+their bounded queue is full. These verification-only `/4` reports remain developmental,
+not nominated-build qualification or runtime admission. *Reversed by* a fresh complete
+claim review or separately qualified execution capability, never by header relabeling.

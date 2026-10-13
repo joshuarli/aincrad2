@@ -741,7 +741,12 @@
     "Aincrad.Foundation.removeAt_witness",
     "Aincrad.Foundation.schedule_writer",
     "Aincrad.Foundation.reinsert_writer",
-    "Aincrad.Foundation.removeAt_closes_gap"
+    "Aincrad.Foundation.removeAt_closes_gap",
+    "Aincrad.Foundation.retain_cons",
+    "Aincrad.Foundation.retain_mem_iff",
+    "Aincrad.Foundation.retain_all_kept",
+    "Aincrad.Foundation.retain_all_rejected",
+    "Aincrad.Foundation.retain_duplicate_order_witness"
    ],
    "gaps": [
     "the slot array with Option<T> and its packed invariant, drain, truncate, Index panics and the drop-exactly-once discipline are not modeled",
@@ -763,7 +768,7 @@
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": "independent-review-lane",
+   "reviewer": "formal-foundation-retention-current",
    "statement": "Bounded and ordered sequences keep order and never silently truncate: a push at capacity is refused with the value returned, capacity plus one is refused or an integrity failure with every element accounted for, an accepted conversion is the whole input, insert/remove/retain preserve relative order, a decoded sequence of at most N elements is returned unchanged, an ordered queue insertion keeps strict key order and never overwrites an existing key when keys are fresh.",
    "status": {
     "bounded-exhaustive": "pass",
