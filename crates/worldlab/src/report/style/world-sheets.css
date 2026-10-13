@@ -112,3 +112,7 @@ a.more > .ic { display: none; }
 .section[data-section="family"] { margin-top: var(--s2); }
 /* The spacing scale has no hairline: startup and recovery are told apart by their colors alone. */
 .ticks { gap: 0; }
+/* A dated line of a story reads as a sentence beside its day, not as separate pieces spread across the row. */
+.story li > .told { flex: 1 1 0; min-width: 0; }
+/* A story under its heading is the heading's own list: one rule between them, not two. */
+.section > .story { margin-top: 0; border-top: 0; }

@@ -29,7 +29,7 @@ fn story(sheet:&str)->Vec<String> {
 /// The dated lines of a followed count's story, which a list of days and what was told of them, with the links and chips taken away.
 fn story_list(sheet:&str)->Vec<String> {
     let told=super::section_of(sheet,"story").expect("the sheet tells a story").split("<ol class=\"story\">").nth(1).expect("a story").split("</ol>").next().unwrap();
-    told.split("<li>").skip(1).map(|line|unlinked(line.split("</li>").next().unwrap().split("<span class=\"fights\">").next().unwrap()).replace("<span class=\"day\">","").replace("</span>"," · ")).collect()
+    told.split("<li>").skip(1).map(|line|unlinked(line.split("</li>").next().unwrap().split("<span class=\"fights\">").next().unwrap()).replace("<span class=\"day\">","").replace("<span class=\"told\">","").replace("</span>"," · ").trim_end_matches(" · ").to_owned()).collect()
 }
 /// A thing's whole story, a line to each step, as the sheet's list is drawn from it before a long one is cut to a list.
 fn story_of(ctx:&Ctx,item:ItemId)->Vec<String> {
