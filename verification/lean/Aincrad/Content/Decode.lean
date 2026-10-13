@@ -413,6 +413,54 @@ theorem itemsOf_flatten (ps : List (List Ev)) : itemsOf ps.flatten = (ps.map ite
   | nil => rfl
   | cons p ps ih => simp [List.flatten_cons, itemsOf_append, ih]
 
+/-- `k` nested enum variants around a unit variant. A variant is the enum call, a
+transient identifier call inside it, then its payload: a newtype variant's payload is the
+next value; a unit variant has none. -/
+def variantNest : Nat → List Ev
+  | 0 => [Ev.enter, Ev.enter, Ev.leave, Ev.leave]
+  | k + 1 => Ev.enter :: Ev.enter :: Ev.leave :: (variantNest k ++ [Ev.leave])
+
+/-- Enum variants cost one more transient level than a wrapper: a chain of `k` newtype
+variants ending in a unit variant is accepted exactly when `k + 2` calls fit. At the
+loader's limit of 128 that is 126 accepted and 127 refused (the wrapper chain of
+`wrap_costs_depth_only` is 128 and 129). -/
+theorem variant_chain_depth (L : Limits) (k d t x : Nat) (cs : List Nat) (hd : d ≤ L.depth) :
+    run L ⟨d, t, x, cs⟩ (variantNest k) =
+      if d + k + 2 ≤ L.depth then .ok ⟨d, t, x, cs⟩ else .error .depth := by
+  induction k generalizing d with
+  | zero =>
+    by_cases h : d + 2 ≤ L.depth
+    · simp [variantNest, run, step, show ¬ (L.depth ≤ d) by omega, show ¬ (L.depth ≤ d + 1) by omega,
+        bind, Except.bind, h]
+    · by_cases h1 : L.depth ≤ d
+      · simp [variantNest, run, step, h1, bind, Except.bind, h]
+      · simp [variantNest, run, step, h1, show L.depth ≤ d + 1 by omega, bind, Except.bind, h]
+  | succ k ih =>
+    by_cases h : d + (k + 1) + 2 ≤ L.depth
+    · have h1 : ¬ (L.depth ≤ d) := by omega
+      have h2 : ¬ (L.depth ≤ d + 1) := by omega
+      have := ih (d + 1) (by omega)
+      simp only [variantNest, run, step, h1, h2, if_false, bind, Except.bind, Nat.add_sub_cancel]
+      rw [run_append, this]
+      simp [show d + 1 + k + 2 ≤ L.depth by omega, run, step, h, bind, Except.bind, Nat.add_sub_cancel]
+    · by_cases h1 : L.depth ≤ d
+      · simp [variantNest, run, step, h1, bind, Except.bind, h]
+      · by_cases h2 : L.depth ≤ d + 1
+        · simp [variantNest, run, step, h1, h2, bind, Except.bind, h]
+        · have := ih (d + 1) (by omega)
+          simp only [variantNest, run, step, h1, h2, if_false, bind, Except.bind, Nat.add_sub_cancel]
+          rw [run_append, this]
+          have : ¬ d + 1 + k + 2 ≤ L.depth := by omega
+          simp [this, h, bind, Except.bind]
+
+theorem variant_chain_126_allowed_127_refused :
+    run ⟨65536, 2000000, 67108864, 128⟩ {} (variantNest 126) = .ok {} ∧
+    run ⟨65536, 2000000, 67108864, 128⟩ {} (variantNest 127) = .error .depth := by
+  have h := variant_chain_depth ⟨65536, 2000000, 67108864, 128⟩
+  constructor
+  · simpa using h 126 0 0 0 [] (by decide)
+  · simpa using h 127 0 0 0 [] (by decide)
+
 /-- Several packs decoded against one budget: their streams run in order from the state
 the previous pack left, so the totals add up and the limit binds the sum. -/
 def runAll (L : Limits) (packs : List (List Ev)) : Except LimitKind St :=

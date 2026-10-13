@@ -315,6 +315,8 @@ def validateCalibration (c : Calibration) : Except Err Unit := do
 structure Accepted where
   manifest : Manifest
   manifestDigest : String
+  /-- The manifest bytes as read; the archival copy writes them back. -/
+  manifestBytes : ByteArray
   inputs : Inputs
   recipe : String
   calibration : Calibration
@@ -365,17 +367,20 @@ def parseCalibration (b : ByteArray) : Except Err Calibration := do
   | some c => pure c
   | none => throw (.invalidJson "effective-calibration")
 
-/-- The retained bytes of one declared payload: `read_payload`. The file must be
-regular, exactly as long as declared, and have the declared digest. -/
-def readPayload (s : Snapshot) (en : Entry) : Except Err ByteArray :=
+/-- The retained bytes of one declared payload: `read_payload`, for any digest function.
+The file must be regular, exactly as long as declared, and have the declared digest. -/
+def readPayloadWith (H : ByteArray → String) (s : Snapshot) (en : Entry) : Except Err ByteArray :=
   match s.obs en.role.filename with
   | .missing => .error (.missingPayload en.role)
   | .irregular _ => .error .unsafePath
   | .regular size bytes =>
     if size > decimalValue en.length then .error (.lengthMismatch en.role)
     else if bytes.size != decimalValue en.length then .error (.lengthMismatch en.role)
-    else if hex bytes != en.digest then .error (.digestMismatch en.role)
+    else if H bytes != en.digest then .error (.digestMismatch en.role)
     else .ok bytes
+
+/-- The loader's payload read: BLAKE3. -/
+def readPayload (s : Snapshot) (en : Entry) : Except Err ByteArray := readPayloadWith hex s en
 
 /-- Every declared payload, in manifest order. -/
 def readPayloads (s : Snapshot) : List Entry → Except Err (List (Role × ByteArray))
@@ -410,6 +415,12 @@ def worldGraphExtra (d : ByteArray) : List (String × JV) :=
     [("edge_count", .int g.edges.length), ("edge_endpoints_blake3", .str (hex bytes)),
      ("location_count", .int g.locations.length)]
   | _ => []
+
+/-- The frames of the six packs, from the bytes. -/
+def framesOf (bytesOf : Role → ByteArray) : List Pack.Frame :=
+  Role.packs.map fun r =>
+    let f := Pack.frame r (bytesOf r)
+    if r == .world then { f with extra := f.extra ++ worldGraphExtra (bytesOf r) } else f
 
 /-- The first link the headers state that does not hold, under the assumption that a
 retained pack is its canonical encoding (so a fingerprint is the digest of the bytes). -/
@@ -455,16 +466,14 @@ def afterPayloads (m : Manifest) (manifestBytes : ByteArray) (payloads : List (R
     match headerFault bytesOf with
     | some e => .error e
     | none =>
-      let frames := Role.packs.map fun r =>
-        let f := Pack.frame r (bytesOf r)
-        if r == .world then { f with extra := f.extra ++ worldGraphExtra (bytesOf r) } else f
+      let frames := framesOf bytesOf
       match linkFault bytesOf frames with
       | some e => .error e
       | none =>
         match metadataCheck m inputs cal (hex (bytesOf .world)) (hex (bytesOf .battle)) with
         | .error e => .error e
         | .ok _ =>
-          .ok { manifest := m, manifestDigest := hex manifestBytes, inputs, recipe, calibration := cal,
+          .ok { manifest := m, manifestDigest := hex manifestBytes, manifestBytes, inputs, recipe, calibration := cal,
                 frames, retained := payloads, beyond := beyondFraming }
 
 /-- The loader on a snapshot. Equal verdicts for a release the production loader
@@ -675,10 +684,14 @@ end Entries
 
 section Payloads
 
-theorem readPayload_ok (s : Snapshot) (en : Entry) (b : ByteArray)
-    (h : readPayload s en = .ok b) :
-    ∃ size, s.obs en.role.filename = .regular size b ∧ b.size = decimalValue en.length ∧ hex b = en.digest := by
-  unfold readPayload at h
+/-- For any digest function: the bytes handed on are those of a regular file of the
+declared length whose digest, under that function, is the declared one. Nothing is assumed
+of the function; equal digests are not read as equal contents. -/
+theorem readPayloadWith_ok (H : ByteArray → String) (s : Snapshot) (en : Entry) (b : ByteArray)
+    (h : readPayloadWith H s en = .ok b) :
+    ∃ size, s.obs en.role.filename = .regular size b ∧ b.size = decimalValue en.length ∧
+      H b = en.digest := by
+  unfold readPayloadWith at h
   split at h
   · simp at h
   · simp at h
@@ -692,6 +705,12 @@ theorem readPayload_ok (s : Snapshot) (en : Entry) (b : ByteArray)
     rename_i c1 c2 c3
     cases h
     exact ⟨size, hobs, by simpa using c2, by simpa using c3⟩
+
+theorem readPayload_ok (s : Snapshot) (en : Entry) (b : ByteArray)
+    (h : readPayload s en = .ok b) :
+    ∃ size, s.obs en.role.filename = .regular size b ∧ b.size = decimalValue en.length ∧
+      hex b = en.digest :=
+  readPayloadWith_ok hex s en b h
 
 theorem readPayloads_ok (s : Snapshot) (es : List Entry) (ps : List (Role × ByteArray))
     (hnd : (es.map (·.role)).Nodup) (h : readPayloads s es = .ok ps) :
@@ -726,27 +745,42 @@ end Payloads
 
 section Verdict
 
+/-- The bytes a later stage reads for a role: the retained payload. -/
+def retainedBytes (ps : List (Role × ByteArray)) (r : Role) : ByteArray :=
+  (ps.lookup r).getD ByteArray.empty
+
+/-- Decoding and verdict read the retained list and the manifest bytes read: the documents
+are parsed from the retained payloads, the frames are framed from them, the manifest digest
+is the digest of the manifest bytes, and the manifest is the one parsed from them. -/
 theorem afterPayloads_ok (m : Manifest) (mb : ByteArray) (ps : List (Role × ByteArray)) (a : Accepted)
     (h : afterPayloads m mb ps = .ok a) :
-    a.manifest = m ∧ a.retained = ps ∧ a.manifestDigest = hex mb := by
+    a.manifest = m ∧ a.retained = ps ∧ a.manifestDigest = hex mb ∧ a.manifestBytes = mb ∧
+    parseInputs (retainedBytes ps .buildInputs) = .ok a.inputs ∧
+    parseCalibration (retainedBytes ps .effectiveCalibration) = .ok a.calibration ∧
+    a.frames = framesOf (retainedBytes ps) := by
   unfold afterPayloads at h
   dsimp only at h
-  split at h
-  · simp at h
-  split at h
-  · simp at h
-  split at h
-  · simp at h
-  split at h
-  · simp at h
-  split at h
-  · simp at h
-  split at h
-  · simp at h
-  split at h
-  · simp at h
-  cases h
-  simp
+  simp only [retainedBytes]
+  cases hi : parseInputs ((List.lookup Role.buildInputs ps).getD ByteArray.empty) with
+  | error e => simp [hi] at h
+  | ok inp =>
+    cases hc : parseCalibration ((List.lookup Role.effectiveCalibration ps).getD ByteArray.empty) with
+    | error e => simp [hi, hc] at h
+    | ok cal =>
+      cases hr : recipeDigest inp with
+      | error e => simp [hi, hc, hr] at h
+      | ok rec =>
+        simp only [hi, hc, hr] at h
+        split at h
+        · simp at h
+        split at h
+        · simp at h
+        split at h
+        · simp at h
+        split at h
+        · simp at h
+        cases h
+        exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 /-- What an accepted snapshot looks like. The manifest is the format the reader knows
 and its identifier is the digest of its core; the directory is exactly the roster; and
@@ -778,7 +812,7 @@ theorem inspect_accepted (s : Snapshot) (a : Accepted) (h : inspect s = .ok a) :
   split at h
   · simp at h
   rename_i ps hps
-  obtain ⟨hm, hret, _⟩ := afterPayloads_ok m mb ps a h
+  obtain ⟨hm, hret, _, _, _, _, _⟩ := afterPayloads_ok m mb ps a h
   rw [hm, hret]
   -- the manifest passed `validateManifest`: its format, core and identifier
   have hv' : validateManifest m = .ok () := by assumption
@@ -928,5 +962,159 @@ theorem minimal_release_instance :
   ⟨core_witness, roster_witness, by decide⟩
 
 end Witnesses
+
+
+section Uses
+
+theorem filename_injective : ∀ r s : Role, r.filename = s.filename → r = s := by
+  intro r s
+  cases r <;> cases s <;> first | (intro _; rfl) | (intro h; exact absurd h (by decide))
+
+/-- The archival copy: the manifest bytes as read and each retained payload under its name. -/
+def archive (a : Accepted) : List (String × ByteArray) :=
+  (manifestName, a.manifestBytes) :: a.retained.map fun p => (p.1.filename, p.2)
+
+theorem lookup_filename (ps : List (Role × ByteArray)) (r : Role) :
+    (ps.map fun p => (p.1.filename, p.2)).lookup r.filename = ps.lookup r := by
+  induction ps with
+  | nil => rfl
+  | cons p ps ih =>
+    obtain ⟨q, b⟩ := p
+    simp only [List.map, List.lookup]
+    by_cases h : r = q
+    · subst h; simp
+    · have h' : (r.filename == q.filename) = false := by
+        simp only [beq_eq_false_iff_ne, ne_eq]
+        intro e; exact h (filename_injective _ _ e)
+      have h'' : (r == q) = false := by simpa using h
+      rw [h', h'']; exact ih
+
+theorem filename_ne_manifest (r : Role) : (r.filename == manifestName) = false := by
+  cases r <;> decide
+
+theorem inspect_ok_parts (s : Snapshot) (a : Accepted) (h : inspect s = .ok a) :
+    ∃ m mb ps, afterPayloads m mb ps = .ok a ∧ readPayloads s m.entries = .ok ps ∧
+      validateManifest m = .ok () := by
+  unfold inspect at h
+  split at h
+  · simp at h
+  split at h
+  · simp at h
+  rename_i m _
+  split at h
+  · simp at h
+  rename_i hv
+  split at h
+  · simp at h
+  split at h
+  · simp at h
+  split at h
+  · simp at h
+  rename_i mb' m' u' ps hps
+  exact ⟨_, _, ps, h, hps, by assumption⟩
+
+set_option maxHeartbeats 2000000 in
+/-- One read, every use: an accepted release's documents are parsed from, its frames are
+framed from, its execution requirement is read from, and its archival copy is written from
+the retained payloads; and each retained payload is the verified one (a regular file of
+the declared length with the declared digest). The manifest digest is the digest of the
+manifest bytes the archive writes back. -/
+theorem inspect_uses_one_read (s : Snapshot) (a : Accepted) (h : inspect s = .ok a) :
+    parseInputs (retainedBytes a.retained .buildInputs) = .ok a.inputs ∧
+    parseCalibration (retainedBytes a.retained .effectiveCalibration) = .ok a.calibration ∧
+    a.frames = framesOf (retainedBytes a.retained) ∧
+    (∀ e ∈ a.manifest.entries, ∃ size,
+      s.obs e.role.filename = .regular size (retainedBytes a.retained e.role) ∧
+      hex (retainedBytes a.retained e.role) = e.digest ∧
+      (archive a).lookup e.role.filename = some (retainedBytes a.retained e.role)) ∧
+    (archive a).lookup manifestName = some a.manifestBytes ∧ hex a.manifestBytes = a.manifestDigest := by
+  obtain ⟨m, mb, ps, hap, hps, hv⟩ := inspect_ok_parts s a h
+  obtain ⟨hm, hret, hdig, hmb, hi, hc, hf⟩ := afterPayloads_ok m mb ps a hap
+  have hall := (inspect_accepted s a h).2.2.2.2
+  subst hret
+  have hdig' : hex a.manifestBytes = a.manifestDigest := by rw [hmb]; exact hdig.symm
+  refine ⟨hi, hc, hf, ?_, ?_, hdig'⟩
+  · intro e he
+    obtain ⟨b, size, hl, hobs, _, hh⟩ := hall e he
+    have hb : retainedBytes a.retained e.role = b := by
+      unfold retainedBytes; rw [hl]; rfl
+    refine ⟨size, by rw [hb]; exact hobs, by rw [hb]; exact hh, ?_⟩
+    have key := lookup_filename a.retained e.role
+    have hne' := filename_ne_manifest e.role
+    unfold archive
+    simp only [List.lookup, hne']
+    rw [key, hl, hb]
+  · simp [archive, List.lookup]
+
+end Uses
+
+
+section Load
+
+theorem engineError_none (e : Engine) (h : engineError e = none) :
+    e.contract = engineContractVersion ∧ e.time = timeContract := by
+  unfold engineError at h
+  split at h
+  · simp at h
+  rename_i h1
+  simp only [Bool.or_eq_true, bne_iff_ne, ne_eq, not_or] at h1
+  exact ⟨Classical.not_not.1 h1.1, Classical.not_not.1 h1.2⟩
+
+/-- Loading is inspection, then execution against the host's descriptor. A release that
+inspects is not thereby loaded. -/
+def load (host : Engine) (s : Snapshot) : Except Err Accepted :=
+  match inspect s with
+  | .error e => .error e
+  | .ok a => if executes a.manifest.engine host then .ok a else .error .engineMismatch
+
+theorem load_ok_iff (host : Engine) (s : Snapshot) (a : Accepted) :
+    load host s = .ok a ↔ inspect s = .ok a ∧ a.manifest.engine = host := by
+  unfold load
+  cases hi : inspect s with
+  | error e => simp
+  | ok b =>
+    by_cases hx : executes b.manifest.engine host = true
+    · have : b.manifest.engine = host := (executes_iff _ _).1 hx
+      simp only [hx, if_true, Except.ok.injEq]
+      constructor
+      · intro h; subst h; exact ⟨rfl, this⟩
+      · rintro ⟨h, _⟩; exact h
+    · have hne : b.manifest.engine ≠ host := fun e => hx ((executes_iff _ _).2 e)
+      simp only [hx, if_false]
+      constructor
+      · intro h; cases h
+      · rintro ⟨h, h2⟩
+        cases h
+        exact absurd h2 hne
+
+/-- Inspection is not approval: a release that inspects, whose requirement is not the
+host's descriptor, is refused by `load` with the engine mismatch, and still inspects. -/
+theorem inspected_is_not_approved (host : Engine) (s : Snapshot) (a : Accepted)
+    (h : inspect s = .ok a) (hne : a.manifest.engine ≠ host) :
+    load host s = .error .engineMismatch ∧ inspect s = .ok a := by
+  refine ⟨?_, h⟩
+  unfold load
+  rw [h]
+  have : executes a.manifest.engine host = false := by
+    cases hx : executes a.manifest.engine host
+    · rfl
+    · exact absurd ((executes_iff _ _).1 hx) hne
+  simp [this]
+
+/-- What loading requires of the host: the contract and time contract the loader knows,
+and the engine source and causal features the release names. Together with inspection's own
+checks of the release (its content bindings), these are the whole approval. -/
+theorem load_requires_exact_compatibility (host : Engine) (s : Snapshot) (a : Accepted)
+    (h : load host s = .ok a) :
+    host.contract = engineContractVersion ∧ host.time = timeContract ∧
+      host.semantics = a.manifest.engine.semantics ∧ host.features = a.manifest.engine.features := by
+  obtain ⟨hi, heq⟩ := (load_ok_iff host s a).1 h
+  obtain ⟨_, hcore, _, _, _⟩ := inspect_accepted s a hi
+  obtain ⟨_, _, _, hen⟩ := validateCore_ok a.manifest hcore
+  obtain ⟨c, t⟩ := engineError_none _ hen
+  subst heq
+  exact ⟨c, t, rfl, rfl⟩
+
+end Load
 
 end Aincrad.Content

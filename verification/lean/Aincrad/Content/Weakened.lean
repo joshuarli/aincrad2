@@ -84,22 +84,6 @@ theorem lenient_roster_accepts_extra_file :
   revert this
   decide
 
-/-! ### Verifying one read and decoding another -/
-
-/-- Verification and decoding take their bytes from two reads. -/
-def verifyThenReadAgain (verify : ByteArray → Bool) (first second : ByteArray) : Option ByteArray :=
-  if verify first then some second else none
-
-/-- The registered `readPayload_ok` says the bytes handed on are the bytes verified. With
-two reads the verified bytes and the used bytes differ (a file replaced between the
-two): the verdict is "accepted" and the content is not what was verified. -/
-theorem second_read_escapes_verification :
-    let verify : ByteArray → Bool := fun b => b.size == 0
-    ∃ used, verifyThenReadAgain verify ByteArray.empty (ByteArray.mk #[1]) = some used ∧
-      verify used = false := by
-  intro verify
-  exact ⟨ByteArray.mk #[1], by decide, by decide⟩
-
 /-! ### Execution on format equality -/
 
 def executesOnFormat (r h : Engine) : Bool := r.contract == h.contract && r.time == h.time
@@ -202,5 +186,72 @@ theorem no_density_check_accepts_sparse_ids :
     Body.graphFault g = some "location-ids-not-dense" := by
   intro g
   decide
+
+/-! ### Inspection that reads the files a second time -/
+
+/-- Every declared payload, taken from a second snapshot with no check. -/
+def rereadAll (used : Snapshot) : List Entry → List (Role × ByteArray)
+  | [] => []
+  | en :: rest =>
+    match used.obs en.role.filename with
+    | .regular _ b => (en.role, b) :: rereadAll used rest
+    | _ => rereadAll used rest
+
+/-- `inspect` with decoding, execution and archive reading a second look at the
+directory: the verification is on `verified`, what is retained is read from `used`. -/
+def inspectReread (verified used : Snapshot) : Except Err Accepted :=
+  match inspect verified with
+  | .error e => .error e
+  | .ok a => afterPayloads a.manifest a.manifestBytes (rereadAll used a.manifest.entries)
+
+/-- What `inspectReread` retains is whatever the second snapshot holds: the registered
+`inspect_uses_one_read` (verified bytes retained) does not hold of it. -/
+theorem reread_retains_the_second_read (verified used : Snapshot) (b : Accepted)
+    (h : inspectReread verified used = .ok b) :
+    b.retained = rereadAll used b.manifest.entries := by
+  unfold inspectReread at h
+  cases hi : inspect verified with
+  | error e => simp [hi] at h
+  | ok a =>
+    simp only [hi] at h
+    obtain ⟨hm, hret, _⟩ := afterPayloads_ok _ _ _ b h
+    rw [hret, hm]
+
+/-- With a digest function that only looks at length, two files of one length are
+"the same": verified bytes and used bytes differ and the verification still passes. -/
+theorem second_read_escapes_verification :
+    let H : ByteArray → String := fun b => toString b.size
+    let en : Entry := ⟨.world, "content.pack", "1", "1", 85⟩
+    let first : Snapshot := ⟨some .dir, none, [("content.pack", .regular 1 (ByteArray.mk #[1]))]⟩
+    let second : Snapshot := ⟨some .dir, none, [("content.pack", .regular 1 (ByteArray.mk #[2]))]⟩
+    (readPayloadWith H first en).isOk = true ∧ (readPayloadWith H second en).isOk = true ∧
+      ((readPayloadWith H first en).toOption ≠ (readPayloadWith H second en).toOption) := by
+  intro H en first second
+  have e1 : (readPayloadWith H first en).toOption = some (ByteArray.mk #[1]) := by decide
+  have e2 : (readPayloadWith H second en).toOption = some (ByteArray.mk #[2]) := by decide
+  refine ⟨by decide, by decide, ?_⟩
+  rw [e1, e2]
+  intro h
+  have := congrArg (fun o => o.map fun b => b.data) h
+  simp at this
+
+/-- A load that checks only the contract and time contract executes a release for another
+engine whenever inspection accepts it: the registered `load_requires_exact_compatibility`
+refuses it. -/
+def loadFormatOnly (host : Engine) (s : Snapshot) : Except Err Accepted :=
+  match inspect s with
+  | .error e => .error e
+  | .ok a =>
+    if a.manifest.engine.contract == host.contract && a.manifest.engine.time == host.time
+    then .ok a else .error .engineMismatch
+
+theorem format_only_load_runs_a_foreign_engine (host : Engine) (s : Snapshot) (a : Accepted)
+    (h : inspect s = .ok a) (hc : a.manifest.engine.contract = host.contract)
+    (ht : a.manifest.engine.time = host.time) (hs : a.manifest.engine.semantics ≠ host.semantics) :
+    loadFormatOnly host s = .ok a ∧ load host s = .error .engineMismatch := by
+  refine ⟨?_, ?_⟩
+  · unfold loadFormatOnly; rw [h]; simp [hc, ht]
+  · apply (inspected_is_not_approved host s a h _).1
+    intro e; exact hs (by rw [e])
 
 end Aincrad.Content.Weakened

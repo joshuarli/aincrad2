@@ -169,6 +169,22 @@ fn apply(dir: &Path, op: &Value) -> Result<(), String> {
             std::fs::remove_dir_all(dir).map_err(|e| e.to_string())?;
             std::os::unix::fs::symlink(str_of(op, "target")?, dir).map_err(|e| e.to_string())
         }
+        "splice-repeat" => {
+            let p = file("file")?;
+            let b = std::fs::read(&p).map_err(|e| e.to_string())?;
+            let (at, remove) = (uint_of(op, "offset")?, uint_of(op, "remove")?);
+            if at + remove > b.len() {
+                return Err("splice beyond the file".to_string());
+            }
+            let unit = unhex(str_of(op, "unit_hex")?)?;
+            let mut out = b[..at].to_vec();
+            out.extend_from_slice(&unhex(str_of(op, "head_hex")?)?);
+            for _ in 0..uint_of(op, "count")? {
+                out.extend_from_slice(&unit);
+            }
+            out.extend_from_slice(&b[at + remove..]);
+            std::fs::write(&p, out).map_err(|e| e.to_string())
+        }
         "swap" => {
             let (a, b) = (file("a")?, file("b")?);
             let (ab, bb) = (std::fs::read(&a).map_err(|e| e.to_string())?, std::fs::read(&b).map_err(|e| e.to_string())?);

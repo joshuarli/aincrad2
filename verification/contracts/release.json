@@ -151,13 +151,15 @@
     "the parent directory of a release is a trusted local boundary and a file is not rewritten while one request is answered (the immutable-buffer assumption of docs/RELEASE-FORMAT.md)",
     "the independent reader reads the retained bytes of the nine files; it states the manifest, build-inputs and effective-calibration documents and the framing of the six packs, and nothing of a pack body",
     "the serde call structure presented to the wrapper is postcard's: a struct, tuple or fixed array presents its fields as sequence elements, an enum its identifier then its payload, an option or newtype one inner call (read from crates/base/src/decode.rs; exercised by the decode-budget operation and the pack corpus)",
-    "observed (X7): options, newtypes and enum variants cost depth only; docs/RELEASE-FORMAT.md words them as charged: model clause wrap_costs_depth_only states what the code does"
+    "observed (X7): options, newtypes and enum variants cost depth only; docs/RELEASE-FORMAT.md words them as charged: model clause wrap_costs_depth_only states what the code does",
+    "depth counts active calls; an enum variant is its own call plus a transient identifier call: a chain of k newtype variants ending in a unit variant is accepted iff k+2 calls fit (126 accepted, 127 refused at the loader limit 128; wrappers: 128/129); the reviewer measured 126/127 on a variant chain with the real decoder"
    ],
    "cases": [
     "verification/protocol/fixtures/valid/release-decode-budget.request.jsonl (13 cases of the decode-budget operation, production and oracle)",
     "verification/corpus/hand-authored/release-decode-budget.jsonl",
-    "recipes pack-hostile-count-codex, manifest-oversize, entry-length-over-limit",
-    "mutation oversized-zero-size-accepted"
+    "mutation oversized-zero-size-accepted",
+    "recipes decode-limit-container-world (inspect returns decode-limit-exceeded-world: 65,537 retired entries exhaust the container limit of the decode budget, not a byte limit)",
+    "recipe pack-hostile-count-codex (a claimed count never trusted: pack-decode-codex)"
    ],
    "depends": [
     "Aincrad.Content.Decode.Limits",
@@ -170,7 +172,8 @@
     "Aincrad.Content.Decode.zeroSeq",
     "Aincrad.Content.Decode.seqEvents",
     "Aincrad.Content.Decode.nest",
-    "Aincrad.Content.Decode.runAll"
+    "Aincrad.Content.Decode.runAll",
+    "Aincrad.Content.Decode.variantNest"
    ],
    "evidence": [
     "model-proof",
@@ -189,7 +192,9 @@
     "Aincrad.Content.Decode.wrap_costs_depth_only",
     "Aincrad.Content.Decode.depth_128_allowed_129_refused",
     "Aincrad.Content.Decode.shared_budget_sum_bounded",
-    "Aincrad.Content.Decode.shared_budget_is_shared"
+    "Aincrad.Content.Decode.shared_budget_is_shared",
+    "Aincrad.Content.Decode.variant_chain_depth",
+    "Aincrad.Content.Decode.variant_chain_126_allowed_127_refused"
    ],
    "gaps": [
     "the model is the accounting machine over serde calls, not a decoder of the pack types: it does not state which pack type presents which calls",
@@ -197,17 +202,19 @@
     "the two JSON payloads are not charged to the decode budget (limits.decode_json_unbudgeted, observed)"
    ],
    "history": [
-    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases"
+    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
+    "R1b: loader-level decode-limit recipe; byte-limit recipes removed from the list; variant depth modelled (review)"
    ],
    "id": "REL-04",
    "negatives": [
     "Aincrad.Content.Weakened.no_item_charge_accepts_oversized_zero_size_sequence",
-    "Aincrad.Content.Weakened.no_depth_check_accepts_deep_nesting"
+    "Aincrad.Content.Weakened.no_depth_check_accepts_deep_nesting",
+    "Aincrad.Content.Weakened.no_item_charge_accepts_oversized_zero_size_sequence"
    ],
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "RV-release",
    "statement": "The abstract decoder charges actual elements, strings and nesting before construction and shares one budget across the six packs.",
    "status": {
     "conformance": "pass",
@@ -232,11 +239,13 @@
     "BLAKE3 is correct and collision resistant: the model treats the hash as an abstract function (Aincrad.Content.Hash) and never derives a content equality from a digest equality (digest_equality_is_not_content_equality)",
     "the parent directory of a release is a trusted local boundary and a file is not rewritten while one request is answered (the immutable-buffer assumption of docs/RELEASE-FORMAT.md)",
     "the independent reader reads the retained bytes of the nine files; it states the manifest, build-inputs and effective-calibration documents and the framing of the six packs, and nothing of a pack body",
-    "Json.readObject is the fold buildMembers (a key is checked against the keys already present before its value is read): by inspection and by the escaped-duplicate corpus, not proved of the partial reader",
-    "a missing Option field reads as null (observed, canon.missing_optional_accepted; debt R-F4)"
+    "a missing Option field reads as null (observed, canon.missing_optional_accepted; debt R-F4)",
+    "WHAT IS PROVED: acceptance of a manifest core (validateCore_ok), unknown-field refusal and the integer domain of the typed decoders (`closed`, `uint`), that an accepted document is one value followed by whitespace (parse_whole_document, about the reader, via its `readValue`), and the object-key freshness check `checkFresh` (iff) and its fold `buildMembers` (no duplicates). The partial reader calls `checkFresh`, not `buildMembers`: the reader's refusal of duplicates is NOT proved of the reader",
+    "WHAT IS NOT PROVED (checker-run only): token syntax of numbers and strings, escape decoding, UTF-8 validation, nesting limit, `-0`, duplicate refusal as the reader performs it, and the format checks of build-inputs, calibration and pack headers. Each is exercised by the recipes of `cases`, answered identically by production and the reader"
    ],
    "cases": [
-    "recipes json-unknown-field-*, json-duplicate-escaped-*, json-duplicate-nested-manifest, json-float-format-version, json-exponent-release-format, json-u32-overflow, json-negative-unsigned, json-leading-zero, json-trailing-*, json-bom-manifest, json-lone-surrogate-build-inputs, json-invalid-utf8-build-inputs, json-control-character-string, json-truncated-manifest, json-empty-manifest, json-null-for-required, entry-length-*, manifest-release-format-2, calibration-format-3, recipe-format-2, variant-*, pack-bad-*, pack-truncated-*, pack-trailing-*"
+    "recipes json-unknown-field-*, json-duplicate-escaped-*, json-duplicate-nested-manifest, json-float-format-version, json-exponent-release-format, json-u32-overflow, json-negative-unsigned, json-leading-zero, json-trailing-*, json-bom-manifest, json-lone-surrogate-build-inputs, json-invalid-utf8-build-inputs, json-control-character-string, json-truncated-manifest, json-empty-manifest, json-null-for-required, entry-length-*, manifest-release-format-2, calibration-format-3, recipe-format-2, variant-*, pack-bad-*, pack-truncated-*, pack-trailing-*",
+    "recipe json-negative-zero (-0 is a floating-point number: refused anywhere; the reader previously read it as 0)"
    ],
    "depends": [
     "Aincrad.Content.Json.parse",
@@ -254,25 +263,28 @@
    ],
    "evidence": [
     "model-proof",
+    "checker-run",
     "conformance"
    ],
    "formal": [
-    "Aincrad.Content.Json.parse_whole_document",
-    "Aincrad.Content.Json.checkFresh_ok_iff",
-    "Aincrad.Content.Json.buildMembers_nodup",
     "Aincrad.Content.closed_rejects_unknown",
     "Aincrad.Content.closed_accepts_known",
     "Aincrad.Content.uint_domain",
     "Aincrad.Content.validateCore_ok",
-    "Aincrad.Content.core_witness"
+    "Aincrad.Content.core_witness",
+    "Aincrad.Content.Json.parse_whole_document",
+    "Aincrad.Content.Json.checkFresh_ok_iff",
+    "Aincrad.Content.Json.buildMembers_nodup"
    ],
    "gaps": [
     "the JSON reader is a partial function and its refusals are shown by the corpus, not proved; its two-pass behavior of the production reader (duplicate pre-pass then typed pass) is reproduced for the faults of the corpus",
     "the typed interior of the effective profile (controls) is a JSON tree to this reader: an unknown or out-of-range control is not refused by it (production refuses with invalid-json)",
-    "trailing pack bytes and pack-body decode faults are refused by production only (recipes pack-trailing-telling, pack-body-truncated-codex answer reader=applied)"
+    "trailing pack bytes and pack-body decode faults are refused by production only (recipes pack-trailing-telling, pack-body-truncated-codex answer reader=applied)",
+    "the partial reader is not verified by proof: a refusal rests on the recipes"
    ],
    "history": [
-    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases"
+    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
+    "R1b: -0 refused by the reader; register states what is proved and what is checker-run"
    ],
    "id": "REL-05",
    "negatives": [
@@ -282,11 +294,12 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "RV-release",
    "statement": "Decoding and manifest parsing refuse wrong formats, duplicate and unknown fields, malformed integers and trailing bytes.",
    "status": {
+    "checker-run": "pass",
     "conformance": "pass",
-    "model-proof": "pass"
+    "model-proof": "inconclusive"
    },
    "symbols": [
     "a2_release::decode_json (crates/release/src/json.rs:35)",
@@ -363,7 +376,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "RV-release",
    "statement": "The restricted canonical JSON encoder has a unique representation for accepted values.",
    "status": {
     "conformance": "pass",
@@ -426,7 +439,7 @@
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "RV-release",
    "statement": "The loader enforces the exact role and file roster and the length and digest bindings of every payload.",
    "status": {
     "conformance": "pass",
@@ -450,15 +463,20 @@
    "assumptions": [
     "BLAKE3 is correct and collision resistant: the model treats the hash as an abstract function (Aincrad.Content.Hash) and never derives a content equality from a digest equality (digest_equality_is_not_content_equality)",
     "the parent directory of a release is a trusted local boundary and a file is not rewritten while one request is answered (the immutable-buffer assumption of docs/RELEASE-FORMAT.md)",
-    "the independent reader reads the retained bytes of the nine files; it states the manifest, build-inputs and effective-calibration documents and the framing of the six packs, and nothing of a pack body"
+    "the independent reader reads the retained bytes of the nine files; it states the manifest, build-inputs and effective-calibration documents and the framing of the six packs, and nothing of a pack body",
+    "one snapshot is one read: the model has no second read of the directory; production's is shown by inspection of loader.rs and by archive digests after drift and relocation (recipe retain-after-change)"
    ],
    "cases": [
     "recipes retain-after-change (drift of a source file, relocation of the source directory, archival copies compared with the manifest digests), stale-attestation-reformatted-manifest, stale-attestation-other-release, changed-before-verification"
    ],
    "depends": [
     "Aincrad.Content.Accepted",
+    "Aincrad.Content.archive",
+    "Aincrad.Content.retainedBytes",
+    "Aincrad.Content.framesOf",
     "Aincrad.Content.afterPayloads",
     "Aincrad.Content.inspect",
+    "Aincrad.Content.readPayloadWith",
     "Aincrad.Content.Snapshot"
    ],
    "evidence": [
@@ -466,24 +484,28 @@
     "conformance"
    ],
    "formal": [
-    "Aincrad.Content.inspect_accepted",
+    "Aincrad.Content.inspect_uses_one_read",
     "Aincrad.Content.afterPayloads_ok",
+    "Aincrad.Content.readPayloadWith_ok",
+    "Aincrad.Content.inspect_accepted",
     "Aincrad.Content.readPayloads_ok"
    ],
    "gaps": [
-    "the model has one snapshot, so a second read cannot occur in it; the production code is shown by its public behavior (archive digests after drift and relocation) and by inspection of loader.rs"
+    "the same-bytes claim is about the model `inspect`: verification (digest and length checked on the retained list), decoding (documents parsed from and frames framed from it), execution requirement (read from the manifest parsed from the read bytes) and the archive (written from the retained list and the manifest bytes read) all take one list (inspect_uses_one_read); the filesystem race between metadata and open is an assumption, not modelled"
    ],
    "history": [
-    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases"
+    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
+    "R1b: decode, execute-requirement and archive uses stated; weakened variant is about inspect (inspectReread)"
    ],
    "id": "REL-08",
    "negatives": [
+    "Aincrad.Content.Weakened.reread_retains_the_second_read",
     "Aincrad.Content.Weakened.second_read_escapes_verification"
    ],
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "RV-release",
    "statement": "Verification, decoding, execution and the archival copy use the same retained bytes.",
    "status": {
     "conformance": "pass",
@@ -494,51 +516,59 @@
     "a2_release::InspectedRelease::payload_bytes (crates/release/src/loader.rs:66)"
    ],
    "witnesses": [
-    "Aincrad.Content.inspect_accepted"
+    "Aincrad.Content.inspect_uses_one_read"
    ]
   },
   {
    "area": "release",
    "assumptions": [
-    "BLAKE3 is correct and collision resistant: the model treats the hash as an abstract function (Aincrad.Content.Hash) and never derives a content equality from a digest equality (digest_equality_is_not_content_equality)",
     "the parent directory of a release is a trusted local boundary and a file is not rewritten while one request is answered (the immutable-buffer assumption of docs/RELEASE-FORMAT.md)",
-    "the independent reader reads the retained bytes of the nine files; it states the manifest, build-inputs and effective-calibration documents and the framing of the six packs, and nothing of a pack body"
+    "the independent reader reads the retained bytes of the nine files; it states the manifest, build-inputs and effective-calibration documents and the framing of the six packs, and nothing of a pack body",
+    "hash: payload digests are read through `readPayloadWith H` for any digest function H (readPayloadWith_ok assumes nothing of H); the reader instantiates it with BLAKE3 (`Blake3.hex`), whose agreement with production is conformance (every digest of the corpus), and no theorem derives a content equality from a digest equality"
    ],
    "cases": [
     "recipes engine-foreign (inspected, executed only against its own descriptor), engine-features-required, engine-contract-2, engine-time-contract-other, engine-features-unsorted, engine-features-empty-name",
     "wire fixtures release-projection rel-exec-*"
    ],
    "depends": [
+    "Aincrad.Content.load",
     "Aincrad.Content.Engine",
     "Aincrad.Content.executes",
     "Aincrad.Content.engineError",
     "Aincrad.Content.timeContract",
-    "Aincrad.Content.engineContractVersion"
+    "Aincrad.Content.engineContractVersion",
+    "Aincrad.Content.inspect"
    ],
    "evidence": [
     "model-proof",
     "conformance"
    ],
    "formal": [
+    "Aincrad.Content.load_ok_iff",
+    "Aincrad.Content.inspected_is_not_approved",
+    "Aincrad.Content.load_requires_exact_compatibility",
     "Aincrad.Content.executes_requires_full_descriptor",
     "Aincrad.Content.executes_iff",
     "Aincrad.Content.format_equality_insufficient"
    ],
    "gaps": [
     "observed (F8): inspection refuses a descriptor whose contract version or time contract is not the reader's (invalid-manifest-engine-contract), so a foreign contract is refused by inspection, not by execution",
-    "the host's own descriptor (the running engine's source identity) is supplied by the case, not computed by the model"
+    "the host's own descriptor (the running engine's source identity) is supplied by the case, not computed by the model",
+    "`load` is inspect then descriptor equality; \"content compatibility\" is the engine source identity the manifest names (semantics_source_id) and the content bindings inspection checks (digests, fingerprints); the host descriptor is supplied by the case"
    ],
    "history": [
-    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases"
+    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
+    "R1b: load modelled; inspection is not approval stated; hash assumption stated as in the model"
    ],
    "id": "REL-09",
    "negatives": [
-    "Aincrad.Content.Weakened.format_only_compatibility_accepts_foreign_engine"
+    "Aincrad.Content.Weakened.format_only_compatibility_accepts_foreign_engine",
+    "Aincrad.Content.Weakened.format_only_load_runs_a_foreign_engine"
    ],
    "owner": "release",
    "priority": "P1",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "RV-release",
    "statement": "Execution requires the exact approved engine, content and time compatibility; inspection is not approval.",
    "status": {
     "conformance": "pass",
