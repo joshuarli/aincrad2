@@ -435,3 +435,55 @@ ER-02; the last four pass. No actual 795-shard foundation run, battle exhaustive
 run, mutation, PostgreSQL drill, performance measurement or full CI was performed.
 ER-01/02 remain open at the reviewed commits; the review changes no evidence
 statuses and grants no qualification credit.
+
+### Independent ER-01/02 correction recheck
+
+`ba662e80e34fb96f66c422273eee356e261eb904` (integrated as `b4272527`) was
+consumed into the exact disposable foundation script copy used by the original
+probes. ER-01 and ER-02 are resolved at that correction within the script's
+explicit ownership scope. The earlier failing observations remain above.
+
+The original `0`, `-1` and `nonsense` job probes now exit 2, print only `jobs must
+be a canonical positive integer` on stderr, call no producer and preserve the
+prior log's exact `prior retained failure\n` bytes. Added empty, leading-zero
+`01`, fractional `1.0`, and unrepresentably large decimal counts behave the same.
+This rejection occurs before evidence writes, so it cannot erase a prior result.
+
+The original parent-only TERM probe now returns exit 143 with the blocking direct
+adapter PID no longer alive. Unlike the original owner test, this probe does not
+send a group signal until after it observes the parent return and child liveness;
+the cleanup group is already absent in the successful case. Thus external
+process-group termination cannot explain the child's disappearance.
+
+A cheap generator-start control was also added. The synthetic generator records
+its PID, sends TERM immediately to its owning worker, then attempts to block on a
+FIFO. The top-level run exits 1, reports worker status 143, leaves no live direct
+generator and never calls the adapter. This exercises cleanup during generator
+startup. It does not establish that the signal landed in the exact instruction
+window between background launch and PID capture; the new launch-state handling
+for that window was separately inspected in source.
+
+The owner's fix gives each worker an active-producer PID, defers a signal received
+while launching until that PID is captured, and kills/waits for the active direct
+producer in its EXIT trap. The comment explicitly excludes deeper descendants.
+The independent liveness probes cover direct generators and adapters, not a
+production adapter's oracle subprocess tree or crash/power-loss cleanup.
+
+The four unchanged controls still pass: two workers failing after valid summaries
+with one independently successful shard retained; battle summary followed by
+nonzero exit; partial generator output followed by failure; and empty/missing
+explicit selection inputs rejecting before output creation. The battle script was
+unchanged for this recheck; its separate raw-output retention work is not required
+to close ER-01/02.
+
+The same standalone standard-library scratch compile command was used, followed
+by one bounded run selecting only the independent probes:
+
+```sh
+.work/tmp/review-exhaustive-matrix review_ --nocapture --test-threads=1
+```
+
+Result: seven tests passed, exit 0. Only three synthetic foundation shards run in
+the failure/control probe; no real exhaustive case generator or engine operation
+is executed. No production build, actual exhaustive recipes, mutation, PostgreSQL
+drill, performance gate or full CI was run, and no qualification credit is granted.
