@@ -405,7 +405,7 @@ impl<'a> Ctx<'a> {
         let mut told:Vec<(String,String)>=story.steps.iter().map(|step|(format!("Day {}",step.time.day()),self.lot_told(&story,step))).collect();
         told.push((format!("Day {}",world.time.day()),self.lot_rests(&story)));
         let steps=told.len();
-        sheet=sheet.section("story",escape(&capital(&self.lot_summary(&story,false))),Some(steps),self.assets.render("item-story.html",context! {lines=>told.into_iter().map(|(day,told)|context! {day,told=>html(told)}).collect::<Vec<_>>()}));
+        sheet=sheet.section("story",capital(&self.lot_summary(&story,true)),Some(steps),self.assets.render("item-story.html",context! {lines=>told.into_iter().map(|(day,told)|context! {day,told=>html(told)}).collect::<Vec<_>>()}));
         // What having one of it does, by the rule its kind is eaten or drunk under.
         if let (ItemKind::Food,Some(fare))=(kind.kind,content.fare.as_ref()) {
             let fed=&content.conditions[fare.fed.index()];
