@@ -29,15 +29,15 @@ execution, qualified reproduction or export approval.
 
 Focused integrated checks at `93b3c90e` passed for dossier (21/21), reproduction (15/15), foundation (9/9),
 and choice privacy (one test, seven cases). A subsequent root reproduction run passed 17/17. The separate
-`exhaustive_runners.rs` script checks passed 4/4. The ER script fix passed its central 6/6 check; independent
-recheck is pending.
+`exhaustive_runners.rs` script checks passed 4/4. The ER script fix passed its central 6/6 check and seven
+independent probes.
 
 Release-corpus admission finding R1 is closed by schema `/3`, which binds the inspected materialized release.
 This is not a fresh mutation execution: runtime mutation admission remains disabled pending stable fresh mutant
 artifacts. Historical R6 records show detections for all 24 canonical mutations across two pinned subjects,
 not one complete current-subject run. The concurrent mutation scratch-directory fix passed 10/10 normal checks
-and 13/13 integrated checks. The foundation matrix and matrix-runner checks passed 29/29 integrated checks;
-this is not a foundation-check count. These focused results do not qualify a closing-subject mutation or
+and 13/13 integrated checks. The matrix and matrix-runner checks passed 29/29 integrated checks.
+These focused results do not qualify a closing-subject mutation or
 matrix run. The standard-library-only actual `consumer_graph` check passed 1/1.
 
 All 50 R8 rows remain `not-run`; the pair writer does not attest that caller-supplied observations came from
