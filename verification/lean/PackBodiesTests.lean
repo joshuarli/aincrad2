@@ -1,4 +1,5 @@
 import Aincrad.Content.PackBodies
+import Aincrad.Content.Release
 
 open Aincrad.Content
 
@@ -134,6 +135,135 @@ private def mutate (bytes : ByteArray) (index value : Nat) : ByteArray :=
 
 private def packLimits : Decode.Limits := limits 1806 393
 
+private def fixtureFingerprint (bytes : ByteArray) (first : Nat) : ByteArray := Id.run do
+  let mut result := bytes
+  for index in List.range 32 do
+    result := mutate result (8 + index) (first + index)
+  return result
+
+private def preservationBytesOf : Role → ByteArray
+  | .world => worldPack
+  | .battle => battlePack
+  | .narration => narrationPack
+  | .story => fixtureFingerprint storyPack 1
+  | .codex => fixtureFingerprint codexPack 33
+  | .telling => fixtureFingerprint tellingPack 65
+  | _ => ByteArray.empty
+
+private def asOption {α ε : Type} (result : Except ε α) : Option α :=
+  match result with
+  | .ok value => some value
+  | .error _ => none
+
+private abbrev FixtureViews :=
+  WorldPackReader.View × BattlePackReader.View × Narration.View × Story.View × Codex.View × Telling.View
+
+private def freshFixtureViews : Option FixtureViews := do
+  let world ← asOption (WorldPackReader.read (preservationBytesOf .world) packLimits {})
+  let battle ← asOption (BattlePackReader.read (preservationBytesOf .battle) packLimits {})
+  let narration ← asOption (Narration.read (preservationBytesOf .narration) packLimits {})
+  let story ← asOption (Story.read (preservationBytesOf .story) packLimits {})
+  let codex ← asOption (Codex.read (preservationBytesOf .codex) packLimits {})
+  let telling ← asOption (Telling.read (preservationBytesOf .telling) packLimits {})
+  return (world, battle, narration, story, codex, telling)
+
+private def prefixFixtureViews : Option FixtureViews := do
+  let world ← asOption (WorldPackReader.read (preservationBytesOf .world) packLimits {})
+  let battle ← asOption (BattlePackReader.read (preservationBytesOf .battle) packLimits world.budget)
+  let narration ← asOption (Narration.read (preservationBytesOf .narration) packLimits battle.budget)
+  let story ← asOption (Story.read (preservationBytesOf .story) packLimits narration.budget)
+  let codex ← asOption (Codex.read (preservationBytesOf .codex) packLimits story.budget)
+  let telling ← asOption (Telling.read (preservationBytesOf .telling) packLimits codex.budget)
+  return (world, battle, narration, story, codex, telling)
+
+private def canonicalValuesMatch (left right : Json.JV) : Bool :=
+  match Json.canonical left, Json.canonical right with
+  | some leftBytes, some rightBytes => leftBytes == rightBytes
+  | _, _ => false
+
+private def payloadsMatchFreshReaders (views : PackBodies.Views) (fresh : FixtureViews) : Bool :=
+  let (world, battle, narration, story, codex, telling) := fresh
+  views.world.content == world.content &&
+  canonicalValuesMatch views.battle.pack battle.pack &&
+  views.narration.pack == narration.pack &&
+  views.story.worldFingerprint == story.worldFingerprint &&
+  views.story.definition == story.definition &&
+  views.codex.worldFingerprint == codex.worldFingerprint &&
+  views.codex.lore == codex.lore &&
+  views.telling.worldFingerprint == telling.worldFingerprint &&
+  views.telling.words == telling.words
+
+private def detectsWorldPayloadErasure (views : PackBodies.Views) (fresh : FixtureViews) : Bool :=
+  let erasedWorld := { views.world with content := .text "discarded" }
+  !payloadsMatchFreshReaders { views with world := erasedWorld } fresh
+
+private def budgetsMatchCumulativeReaders (views : PackBodies.Views) (cumulative : FixtureViews) : Bool :=
+  let (world, battle, narration, story, codex, telling) := cumulative
+  decide (views.world.budget = world.budget) &&
+  decide (views.battle.budget = battle.budget) &&
+  decide (views.narration.budget = narration.budget) &&
+  decide (views.story.budget = story.budget) &&
+  decide (views.codex.budget = codex.budget) &&
+  decide (views.telling.budget = telling.budget)
+
+private def nonWorldPackRoles : List Role := [.battle, .narration, .story, .codex, .telling]
+
+private def releaseRoleFault (role : Role) (bytes : ByteArray)
+    (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
+  if role == .battle then battlePackFault bytes limits initial
+  else if role == .narration then narrationPackFault bytes limits initial
+  else if role == .story then storyPackFault bytes limits initial
+  else if role == .telling then tellingPackFault bytes limits initial
+  else if role == .codex then
+    match Pack.headerError .codex bytes with
+    | some fault => some fault
+    | none =>
+      match Codex.read bytes limits initial with
+      | .ok _ => none
+      | .error (.unsupportedFormat _) => some (.unsupportedPackFormat .codex)
+      | .error .decode => some (.packDecode .codex)
+      | .error (.trailing _) => some (.trailingPackData .codex)
+      | .error (.limit _ _) => some (.decodeLimitExceeded .codex)
+      | .error .invalidBudget => some (.packDecode .codex)
+  else none
+
+private def prefixBudget (role : Role) (views : PackBodies.Views) : Decode.St :=
+  if role == .battle then views.world.budget
+  else if role == .narration then views.battle.budget
+  else if role == .story then views.narration.budget
+  else if role == .codex then views.story.budget
+  else if role == .telling then views.codex.budget
+  else {}
+
+private def releaseParity (role : Role) (replacement : ByteArray) (expected : Err) : Bool :=
+  let completePrefix := withPack role replacement
+  errorIs (PackBodies.read completePrefix Decode.releaseLimits {}) expected &&
+    decide (headerFault completePrefix = some expected)
+
+private def truncatedPack (role : Role) : ByteArray :=
+  (bytesOf role).extract 0 (Pack.headerLen role - 1)
+
+private def badMagicPack (role : Role) : ByteArray :=
+  mutate (bytesOf role) 0 0
+
+private def wrongFormatAndBadMagicPack (role : Role) : ByteArray :=
+  mutate (badMagicPack role) 4 (Role.format role - 1)
+
+private def lowLimitParity (role : Role) : Bool :=
+  match PackBodies.read bytesOf packLimits {} with
+  | .error _ => false
+  | .ok views =>
+    let initial := prefixBudget role views
+    let lowLimits := { Decode.releaseLimits with total := initial.total }
+    let expected := .decodeLimitExceeded role
+    errorIs (PackBodies.read bytesOf lowLimits {}) expected &&
+      decide (releaseRoleFault role (bytesOf role) lowLimits initial = some expected)
+
+private def invalidPriorMapsToRole (role : Role) : Bool :=
+  let invalidPrior : Decode.St := { depth := 1 }
+  errorIs (PackBodies.read bytesOf packLimits invalidPrior) (.packDecode .world) &&
+    decide (releaseRoleFault role (bytesOf role) packLimits invalidPrior = some (.packDecode role))
+
 #guard Role.packs == [.world, .battle, .narration, .story, .codex, .telling]
 #guard worldPack.size == 872
 #guard battlePack.size == 293
@@ -156,6 +286,14 @@ private def packLimits : Decode.Limits := limits 1806 393
     views.codex.budget.total == 1801 && views.codex.budget.strings == 393 &&
     views.telling.budget.total == 1806 && views.telling.budget.strings == 393 &&
     views.budget == views.telling.budget && views.budget.depth == 0 && views.budget.counts == []
+
+-- Payload projections are checked against fresh reads; budgets use independent reads
+-- chained through the same cumulative prefixes.
+#guard match PackBodies.read preservationBytesOf packLimits {}, freshFixtureViews, prefixFixtureViews with
+  | .ok views, some fresh, some cumulative =>
+    payloadsMatchFreshReaders views fresh && detectsWorldPayloadErasure views fresh &&
+      budgetsMatchCumulativeReaders views cumulative
+  | _, _, _ => false
 
 -- Every body fits these limits when read alone; the aggregate rejects the final telling body.
 #guard succeeds (WorldPackReader.read worldPack (limits 1805 392) {})
@@ -191,5 +329,20 @@ private def packLimits : Decode.Limits := limits 1806 393
   (.unsupportedPackFormat .battle)
 #guard errorIs (PackBodies.read (withPack .world (mutate worldPack 14 84)) packLimits {})
   (.unsupportedPackFormat .world)
+
+-- The five non-world routes are format-first. Each mutation is isolated behind complete
+-- earlier fixtures so both routes must report the targeted role's actual refusal.
+#guard nonWorldPackRoles.all fun role =>
+  releaseParity role ByteArray.empty (.packDecode role) &&
+  releaseParity role (truncatedPack role) (.packDecode role) &&
+  releaseParity role (badMagicPack role) (.packDecode role) &&
+  releaseParity role (wrongFormatAndBadMagicPack role) (.unsupportedPackFormat role) &&
+  releaseParity role ((bytesOf role).push 0) (.trailingPackData role)
+
+-- With the preceding budget carried in, both the aggregate and local release route fail
+-- at the selected role. An invalid starting budget is rejected at World by the aggregate;
+-- each local helper attributes its own refusal to the role it reads.
+#guard nonWorldPackRoles.all lowLimitParity
+#guard nonWorldPackRoles.all invalidPriorMapsToRole
 
 end PackBodiesTests
