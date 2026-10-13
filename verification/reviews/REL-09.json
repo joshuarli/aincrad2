@@ -1,0 +1,38 @@
+{
+  "schema": "a2-verification-review/1",
+  "contract": "REL-09",
+  "reviewer": "formal-release-current",
+  "decision": "rejected",
+  "subject": {
+    "claim_blake3": "176742a36299d730a0545684632e1ac8f4377bc61a85eed65afffd3ce812b358",
+    "formal": [
+      {
+        "registry_fingerprint": "8850d95494f9a5828a7b16012bf13a8c66b1990380a140dd5864784578bb6087",
+        "theorem": "Aincrad.Content.load_ok_iff"
+      },
+      {
+        "registry_fingerprint": "ab8bcb9bcc172e91ad1c438b07d7232a6e93e8af9d77b5ca7da69ad693250e47",
+        "theorem": "Aincrad.Content.inspected_is_not_approved"
+      },
+      {
+        "registry_fingerprint": "1ba876d09dd0408abc11510b456ffde881f0394210c5f85ade121457401e4496",
+        "theorem": "Aincrad.Content.load_requires_exact_compatibility"
+      },
+      {
+        "registry_fingerprint": "234461f7a2e085e69e84404e7142600521dd51d31e3368f1b46b9591d8659dfc",
+        "theorem": "Aincrad.Content.executes_requires_full_descriptor"
+      },
+      {
+        "registry_fingerprint": "0e832783efc7bba46c3857865d24c0a1b9231e9f732a09388cb4966175dfde59",
+        "theorem": "Aincrad.Content.executes_iff"
+      },
+      {
+        "registry_fingerprint": "52ae831f96a666e511ff6a7ec998a258bd7be84ed60c9ef723f75fe460964775",
+        "theorem": "Aincrad.Content.format_equality_insufficient"
+      }
+    ],
+    "profile_blake3": "0279cbebc528416a2503602c26b67434e86f921229dafdb18267c42f187a1ae6",
+    "profile_id": "reference-v1",
+    "statement_blake3": "770de8a2fced7717b3929216ce6fc65fb19ea6755914077b57fd5533bf45ee09"
+  }
+}
