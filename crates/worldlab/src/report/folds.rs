@@ -58,7 +58,8 @@ impl IndexPart {
             Self::Words=>"The words the rules use, and what each one means in a fight and out of it.",
             Self::Lore=>"What a person can be: their gifts and flaws, their careers and backgrounds, and the kinds of fact they can hold.",
             Self::Fight=>"The techniques, gear and creatures of the fight rules that belong to no one sheet.",
-            Self::Places=>"The places of the floors reached that nobody has stood in yet: what is known of each from the world as it was made.",
+            // The places no one has been to open on a line that counts them, and never come here.
+            Self::Places=>unreachable!("the sheet of places no one has been to opens on its own line"),
         }
     }
 }
@@ -135,7 +136,7 @@ impl Ctx<'_> {
         Entry {kind:"glossary",eyebrow:"Glossary".into(),title:part.title().into(),tip:String::new(),body,attrs:self.data("size","sheet")}
     }
 
-    /// How many places on the floors this tab has reached no one has been to.
+    /// The places on the floors this tab has reached that no one has been to.
     pub(super) fn unvisited_places(&self)->Vec<&a2_content::LocationDef> {
         self.saved.content.locations.iter().filter(|place|self.reached_location(place.id)&&self.unvisited(place.id)).collect()
     }

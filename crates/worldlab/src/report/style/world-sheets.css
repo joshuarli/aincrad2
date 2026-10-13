@@ -67,7 +67,7 @@ button.finder { width: 100%; color: var(--muted); font: 400 var(--t-small) / 1.4
 .gent .facts > div { display: contents; }
 .gent .facts > .description { display: block; grid-column: 1 / -1; }
 .gent .facts dt { font: 400 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
-.gent .facts dd { margin: 0; font-weight: 400; }
+.gent .facts dd { margin: 0; font: 400 var(--t-body) / 1.55 var(--serif); }
 .gent[data-tone="lore"] .gh strong { color: var(--lore); }
 .gent[data-tone="care"] .gh strong { color: var(--good); }
 .gent[data-tone="boss"] .gh strong { color: var(--c-boss); }

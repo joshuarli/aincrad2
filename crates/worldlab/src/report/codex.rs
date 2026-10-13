@@ -1710,14 +1710,14 @@ fn concept_name(concept:Concept)->&'static str {
     }
 }
 /// What a word of the rules is about, so that a glossary names it in the colour of that: what makes a person ("lore"), the care
-/// of a hurt ("care"), the floor's boss ("boss") or the fight ("fight"). Nothing for a word that is none of these and every
+/// of a hurt ("care"), the floor's boss ("boss") or the fight and its luck ("fight"). Nothing for a word that is none of these and every
 /// other term, whose own family colours its mentions.
 pub(super) fn tone(term:Term)->&'static str {
     match term {
         Term::Word(Word::FloorBoss)=>"boss",
         Term::Word(Word::Temperament|Word::Gift|Word::Flaw|Word::Fear|Word::Aptitude|Word::Knack|Word::Appetite|Word::Keeping|Word::Lifestyle|Word::Innate)=>"lore",
         Term::Word(Word::Dressing|Word::Infection|Word::BleedingOut|Word::PaidCare|Word::Foraging)=>"care",
-        Term::Word(Word::Attack|Word::Defense|Word::Phase|Word::AdvisedPower|Word::LastBlow|Word::DamageDealt|Word::DamageTaken|Word::Outcome|Word::Kills|Word::Side|Word::Draughts|Word::OldWounds)=>"fight",
+        Term::Word(Word::Karma|Word::Attack|Word::Defense|Word::Phase|Word::AdvisedPower|Word::LastBlow|Word::DamageDealt|Word::DamageTaken|Word::Outcome|Word::Kills|Word::Side|Word::Draughts|Word::OldWounds)=>"fight",
         _=>"",
     }
 }

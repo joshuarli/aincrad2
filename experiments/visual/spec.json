@@ -645,7 +645,7 @@
    "mock_height": 769,
    "baseline_real_height": 5874,
    "baseline_odiff_percent": 87.62,
-   "budget_odiff_percent": 87.62
+   "budget_odiff_percent": 5.09
   },
   {
    "name": "sheet-directory-world",
@@ -659,7 +659,7 @@
    "mock_height": 2862,
    "baseline_real_height": 5874,
    "baseline_odiff_percent": 53.74,
-   "budget_odiff_percent": 53.74
+   "budget_odiff_percent": 5.2
   },
   {
    "name": "index-places",
@@ -673,7 +673,7 @@
    "mock_height": 681,
    "baseline_real_height": 30624,
    "baseline_odiff_percent": 97.84,
-   "budget_odiff_percent": 97.84
+   "budget_odiff_percent": 17.1
   },
   {
    "name": "sheet-glossary-conditions",
@@ -687,7 +687,7 @@
    "mock_height": 681,
    "baseline_real_height": 37768,
    "baseline_odiff_percent": 98.26,
-   "budget_odiff_percent": 98.26
+   "budget_odiff_percent": 7.41
   },
   {
    "name": "sheet-glossary-fight",
@@ -701,7 +701,11 @@
    "mock_height": 636,
    "baseline_real_height": 52963,
    "baseline_odiff_percent": 98.84,
-   "budget_odiff_percent": 98.84
+   "budget_odiff_percent": 7.47,
+   "label_words_waived": {
+    "signature": "the mock's world filed creature blows as signature techniques; this world's first kind of entry is Action",
+    "technique": "the mock's world filed creature blows as signature techniques; this world's first kind of entry is Action"
+   }
   },
   {
    "name": "sheet-glossary-lore",
@@ -715,7 +719,7 @@
    "mock_height": 716,
    "baseline_real_height": 53203,
    "baseline_odiff_percent": 98.7,
-   "budget_odiff_percent": 98.7
+   "budget_odiff_percent": 6.51
   },
   {
    "name": "sheet-glossary-stats",
@@ -729,7 +733,7 @@
    "mock_height": 17258,
    "baseline_real_height": 24441,
    "baseline_odiff_percent": 32.2,
-   "budget_odiff_percent": 32.2
+   "budget_odiff_percent": 4.56
   },
   {
    "name": "sheet-glossary-words",
@@ -743,7 +747,7 @@
    "mock_height": 4439,
    "baseline_real_height": 5914,
    "baseline_odiff_percent": 27.84,
-   "budget_odiff_percent": 27.84
+   "budget_odiff_percent": 4.25
   },
   {
    "name": "sheet-armor-arm-253",
