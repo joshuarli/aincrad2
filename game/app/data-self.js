@@ -475,51 +475,99 @@ G.self = {
   },
   "Recruit's Practice Sabre": {
    "slot": "main-hand",
-   "integrity": 100
+   "integrity": 100,
+   "family": "curved-sword",
+   "power": 10,
+   "channel": "slash",
+   "hands": 1
   },
   "Tolbana Iron Sabre": {
    "slot": "main-hand",
-   "integrity": 120
+   "integrity": 120,
+   "family": "curved-sword",
+   "power": 14,
+   "channel": "slash",
+   "hands": 1
   },
   "Recruit's Practice Rapier": {
    "slot": "main-hand",
-   "integrity": 100
+   "integrity": 100,
+   "family": "rapier",
+   "power": 9,
+   "channel": "pierce",
+   "hands": 1
   },
   "Tolbana Iron Rapier": {
    "slot": "main-hand",
-   "integrity": 120
+   "integrity": 120,
+   "family": "rapier",
+   "power": 13,
+   "channel": "pierce",
+   "hands": 1
   },
   "Recruit's Practice Spear": {
    "slot": "main-hand",
-   "integrity": 75
+   "integrity": 75,
+   "family": "spear",
+   "power": 12,
+   "channel": "pierce",
+   "hands": 2
   },
   "Tolbana Iron Spear": {
    "slot": "main-hand",
-   "integrity": 90
+   "integrity": 90,
+   "family": "spear",
+   "power": 16,
+   "channel": "pierce",
+   "hands": 2
   },
   "Recruit's Practice Mace": {
    "slot": "main-hand",
-   "integrity": 100
+   "integrity": 100,
+   "family": "mace",
+   "power": 11,
+   "channel": "blunt",
+   "hands": 1
   },
   "Tolbana Iron Mace": {
    "slot": "main-hand",
-   "integrity": 120
+   "integrity": 120,
+   "family": "mace",
+   "power": 15,
+   "channel": "blunt",
+   "hands": 1
   },
   "Recruit's Practice Knife": {
    "slot": "main-hand",
-   "integrity": 50
+   "integrity": 50,
+   "family": "knife",
+   "power": 6,
+   "channel": "pierce",
+   "hands": 1
   },
   "Tolbana Iron Knife": {
    "slot": "main-hand",
-   "integrity": 60
+   "integrity": 60,
+   "family": "knife",
+   "power": 9,
+   "channel": "pierce",
+   "hands": 1
   },
   "Recruit's Practice Hatchet": {
    "slot": "main-hand",
-   "integrity": 100
+   "integrity": 100,
+   "family": "hand-axe",
+   "power": 11,
+   "channel": "slash",
+   "hands": 1
   },
   "Tolbana Iron Hatchet": {
    "slot": "main-hand",
-   "integrity": 120
+   "integrity": 120,
+   "family": "hand-axe",
+   "power": 15,
+   "channel": "slash",
+   "hands": 1
   },
   "Recruit's Practice Greatsword": {
    "slot": "main-hand",
@@ -555,11 +603,19 @@ G.self = {
   },
   "Recruit's Practice Staff": {
    "slot": "main-hand",
-   "integrity": 117
+   "integrity": 117,
+   "family": "staff",
+   "power": 11,
+   "channel": "blunt",
+   "hands": 2
   },
   "Tolbana Ironshod Staff": {
    "slot": "main-hand",
-   "integrity": 140
+   "integrity": 140,
+   "family": "staff",
+   "power": 15,
+   "channel": "blunt",
+   "hands": 2
   },
   "Recruit's Practice Halberd": {
    "slot": "main-hand",

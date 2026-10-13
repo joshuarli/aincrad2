@@ -19,12 +19,6 @@
     const STRIKE = { slash: 'slashed at', 'aimed-cut': 'aimed a cut at', punch: 'punched', riposte: 'riposted against' };
     const part = (p) => p.replace(/-/g, ' ');
 
-    const cueSentence = (f) => {
-        const foe = ui.foe(f.kind, { label: `the ${D().foes[f.kind].name.toLowerCase()}`.replace(/^the /, '') });
-        if (!f.cue) return html`The ${ui.foe(f.kind, { label: D().foes[f.kind].name.toLowerCase() })} circles. You can read nothing of its next blow.`;
-        return html`The ${ui.foe(f.kind, { label: D().foes[f.kind].name.toLowerCase() })} shows ${word('cue', f.cue)}, at you.`;
-    };
-
     function lineHtml(f, l, last) {
         const foeRef = ui.foe(f.kind, { label: D().foes[f.kind].name.toLowerCase() });
         const me = ui.ref('player', D().me.name, { tier: 0 });
@@ -45,7 +39,6 @@
     G.views.fight = (s, route) => {
         const f = s.fight;
         const foe = D().foes[f.kind];
-        const share = (100 * f.foeHp) / f.bands;
         const potion = s.belt.find((b) => b.item === 'Herbal Draught');
         const aiming = ui.state.aimOpen && f.opts.includes('aimed-cut');
         const hurtNames = new Set(f.foeHurt.map((h) => h[0]));
@@ -61,23 +54,27 @@
             return html`<article class="mtile" data-tip="${title}\n${about}"><header>${ui.glyph(glyph)}<span>${title}</span></header><div class="go">${buttons}</div>
                 ${title === 'Strike' && aiming ? html`<div class="aims">${f.aims.map((a) => html`<button type="button" class="tag${hurtNames.has(a) ? ' hurt' : ''}" data-act="battle-move" data-args='${JSON.stringify({ ability: 'aimed-cut', aim: a })}'>${part(a)}</button>`)}</div>` : ''}</article>`;
         });
+        const cue = f.cue ? word('cue', f.cue) : null;
         const lines = f.rounds.flatMap((r) => r.lines.map((l) => ({ r, l }))).slice(-3);
         const lastRound = f.rounds[f.rounds.length - 1];
-        const foeHurt = f.foeHurt.map((h) => ui.badge(part(h[0]), { tone: 'bad', tip: h[1] === 'wounded' ? undefined : h[1] }));
         return {
             title: `Fight · ${foe.name}`,
-            main: html`<h1 class="display">${foe.name}</h1>
+            main: html`${ui.kind(`${D().places[f.zone].name} · tick ${f.tick}`)}
+                <h1 class="display">${foe.name}</h1>
+                ${ui.facts([['Its health', `${f.foeHp} / ${f.bands} bands`], ['It shows', cue || 'nothing readable'], ['Lands in', f.lands === null || f.lands === undefined ? 'not known' : `${f.lands} ${f.lands === 1 ? 'tick' : 'ticks'}`], ['Round', String(f.rounds.length + 1)]])}
                 ${G.failureBox(route)}
+                ${ui.now(html`${cue ? html`Your move: it shows <b>${cue}</b>, at you` : 'Your move: you can read nothing of its next blow'} ${ui.hint('Reading the blow\nYou can read the blow, not when it lands. Choose one move.')}`)}
                 <div class="duel">
-                    ${ui.card({ head: 'Them', glyph: 'hunt', aside: f.lands !== null && f.lands !== undefined ? ui.badge(`${f.lands} ${f.lands === 1 ? 'tick' : 'ticks'}`, { tip: 'The blow lands in this many ticks' }) : '' }, html`<div class="fighter">${ui.foeTile(f.kind, { size: 'xl' })}
-                        <div class="bars">${ui.meter('hp', share, `Health\n${f.foeHp} of ${f.bands} bands`)}<div class="chips">${foeHurt}</div></div></div>`)}
-                    ${ui.card({ head: 'You', glyph: 'you' }, html`<div class="fighter">
-                        <div class="rings">${ui.dial({ label: 'Vitality', glyph: 'heart', value: f.vit, max: f.vmax, kind: 'hp', show: f.vit, tip: `Vitality\n${f.vit} / ${f.vmax}` })}${ui.dial({ label: 'Stamina', glyph: 'fatigue', value: f.stam, max: ceil.stam, kind: 'stamina', show: f.stam, tip: `Stamina\n${f.stam} / ${ceil.stam}` })}${ui.dial({ label: 'Morale', glyph: 'stress', value: f.mor, max: 100, kind: 'nerve', show: f.mor, tip: `Morale\n${f.mor} / 100` })}${ui.dial({ label: 'Focus', glyph: 'mind', value: f.foc, max: ceil.foc, kind: 'xp', show: f.foc, tip: `Focus\n${f.foc} / ${ceil.foc}` })}</div>
-                        <div class="chips">${f.myHurt.map((h) => ui.badge(part(h[0]), { tone: 'bad' }))}${ui.itemTile("Recruit's Practice Blade")}${potion ? ui.itemTile('Herbal Draught', { qty: potion.qty }) : ''}</div></div>`)}
+                    ${ui.card({ head: ui.foe(f.kind, { noIcon: true }), aside: f.lands !== null && f.lands !== undefined ? ui.badge(`lands in ${f.lands}`, { tip: 'The blow lands in this many ticks' }) : '' }, html`<div class="fighter">${ui.foeTile(f.kind, { size: 'xl' })}
+                        <div class="bars">${ui.bar('Health', f.foeHp, f.bands, 'hp', { text: `${f.foeHp} / ${f.bands}`, tip: `Health\n${f.foeHp} of ${f.bands} bands` })}
+                        <p class="line"><span class="k">${f.foeHurt.length ? 'Hurt' : 'Unhurt'}</span>${f.foeHurt.map((h, i) => html`${i ? ', ' : ''}<span class="wound">${part(h[0])}${h[1] === 'wounded' ? '' : ` (${h[1]})`}</span>`)}</p></div></div>`)}
+                    ${ui.card({ head: ui.ref('player', D().me.name, { id: D().me.id, tier: 0 }), aside: ui.badge(`${f.rounds.length} rounds`) }, html`<div class="fighter">
+                        <div class="bars">${ui.bar('Vitality', f.vit, f.vmax, 'hp')}${ui.bar('Stamina', f.stam, ceil.stam, 'stamina')}${ui.bar('Morale', f.mor, 100, 'nerve')}${ui.bar('Focus', f.foc, ceil.foc, '')}
+                        <p class="line"><span class="k">${f.myHurt.length ? 'Hurt' : 'Unhurt'}</span>${f.myHurt.map((h, i) => html`${i ? ', ' : ''}<span class="wound">${part(h[0])}</span>`)}</p></div>
+                        <div class="chips">${ui.itemTile("Recruit's Practice Blade", { stat: ui.statOf("Recruit's Practice Blade") })}${potion ? ui.itemTile('Herbal Draught', { qty: potion.qty, stat: ui.statOf('Herbal Draught') }) : ''}</div></div>`)}
                 </div>
-                ${ui.now(html`${cueSentence(f)} ${ui.hint('Reading the blow\nYou can read the blow, not when it lands. Choose one move.')}`)}
+                ${lines.length ? html`<ol class="log log3" aria-label="The last exchange">${lines.map(({ r, l }, i) => lineHtml(f, l, r === lastRound && i === lines.length - 1 && l === r.lines[r.lines.length - 1]))}</ol>` : ''}
                 <div class="moves">${moves}</div>`,
-            right: lines.length ? html`<section class="module log3" aria-label="The fight so far"><ol class="log">${lines.map(({ r, l }, i) => lineHtml(f, l, r === lastRound && i === lines.length - 1 && l === r.lines[r.lines.length - 1]))}</ol></section>` : '',
         };
     };
 })();

@@ -22,7 +22,8 @@
     r = act('explore', {});
     check('explore at West Field takes two hours and pays what the real run paid (+37 col, +800 XP, 20 damage)', r.ok && S().t === 1090 + 120 && S().col === 337 && S().xp === 880 && S().hp === 460, [S().t, S().col, S().xp, S().hp]);
     check('explore wounds, learns the ground and finds the view', S().injuries.length >= 4 && S().beliefs.some((b) => /^vista\(West Field/.test(b)) && S().journal.some((l) => /found the Rim at West Field/.test(l.text)));
-    check('explore goes on to its own screen, which shows what it did and what it cost', location.hash === '#/explore' && (draw('#/explore'), !!document.querySelector('#stage .card .itile')));
+    check('explore goes on to its own screen, a table of what was found with its cost in the facts', location.hash === '#/explore' && (draw('#/explore'), !!document.querySelector('#stage .tbl .itile') && /Risk/.test(stage().textContent) && /up to 20 damage/.test(stage().textContent)));
+    check('explore writes a day-log entry that names what it found, and one for the wound', S().feed.some((f) => f.kind === 'explore' && /Explored West Field: found the Rim, Boar Hide ×10/.test(f.text)) && S().feed.some((f) => f.kind === 'hurt' && /Hurt exploring/.test(f.text)));
     r = act('explore', {});
     check('a second explore pays the next captured row (+41 col, +400 XP, level 2)', r.ok && S().col === 337 + 41 && S().level === 2, [S().col, S().level]);
     seated(5); act('explore', {}); act('explore', {}); act('explore', {}); S().hp = 10; G.save();
@@ -33,13 +34,13 @@
     seated(5); act('hunt', { hours: 1 }); S().fight.vit = 1; G.save();
     let n = 0; while (S().fight && n++ < 80) act('battle-move', { ability: 'wait' });
     const death = S().dead ? draw('#/death') : '';
-    check('a fight lost ends the life on the death screen: the name, one sentence, one button', !!S().dead && /Fell to/.test(death) && /Be dealt again/.test(death) && document.querySelectorAll('#app .w-end .btn').length === 1, death.slice(0, 120));
-    click('#app .w-actions [data-ui]');
-    check('the public record of another life is a card behind the “What the world knows” tile', /What the world knows/.test(death) && /Mourned by/.test(stage().textContent) && !!document.querySelector('#app .w-end .card [data-ref]'));
-    check('the history page is a locked tile while alive and opens only after death', (seated(), draw('#/realm'), !/#\/history/.test(stage().innerHTML) && /locked/.test(stage().textContent)));
+    check('a fight lost ends the life on the death screen: the name, one sentence, one button', !!S().dead && /Fell to/.test(death) && /Be dealt again/.test(death) && document.querySelectorAll('#app .w-actions .btn').length === 1, death.slice(0, 120));
+    click('#app .w-end [data-ui]');
+    check('the public record of another life is a table behind the “What the world knows” row', /What the world knows/.test(death) && /Mourned by/.test(stage().textContent) && !!document.querySelector('#app .w-end .tbl [data-ref]'));
+    check('the history page is a locked row while alive and opens only after death', (seated(), draw('#/realm'), !/#\/history/.test(stage().innerHTML) && /Locked until your end/.test(stage().textContent)));
     seated(5); act('hunt', { hours: 1 }); S().fight.vit = 1; n = 0; while (S().fight && n++ < 80) act('battle-move', { ability: 'wait' });
     draw('#/realm');
-    check('after death the realm links to the history page', !!S().dead && /History page/.test(stage().textContent) && click('#app .vtile:not(.off)[data-ui]') && /does not bundle/.test(stage().textContent));
+    check('after death the realm row opens the history page card', !!S().dead && /history page/i.test(stage().textContent) && [...document.querySelectorAll('#app .tbl [data-ui]')].filter((b) => b.textContent === 'Open').map((b) => b.click()).length === 1 && /does not bundle/.test(stage().textContent));
     location.hash = '#/death'; G.render();
     check('the reset control starts a new life', click('#app [data-do="reset"]') && !S().dead && !S().seat && S().t === G.data.start.t && location.hash === '#/arrival', location.hash);
 
@@ -59,24 +60,24 @@
     r = G.expire();
     check('when the clock runs out the standing policy acts and the digest is shown', r.ok && location.hash === '#/away' && S().world.away.entries.length === 1, location.hash);
     const away = draw('#/away');
-    check('the digest is a short strip of dated rows: a walk, a sleep, and the proposal that lapsed', /While you were away/.test(away) && document.querySelectorAll('#stage .w-arow').length >= 2 && /Slept at/.test(away), away.slice(0, 200));
+    check('the digest is the day log with the clock: time, what the policy did, what it cost', /While you were away/.test(away) && document.querySelectorAll('#stage .daylog-rows tbody tr').length >= 2 && /Slept at/.test(away), away.slice(0, 200));
     G.expire();
     check('a second unanswered clock adds to the same absence', S().world.away.entries.length === 2 && S().world.away.t1 - S().world.away.t0 >= 720);
     act('reply', { id: S().messages.find((m) => m.state === 'proposed').id, accept: false });
     check('answering a message does not end the absence', !!S().world.away);
     act('wait', { minutes: 60 });
     check('acting in time ends the absence', S().world.away === null);
-    check('the waiting screen gives the one word for what the policy will do, and ways to wait', /Waiting/.test(draw('#/waiting')) && /Walk, then rest|Rest/.test(stage().textContent) && /Let it run out/.test(stage().textContent));
+    check('the waiting screen lists what the policy will do and when, and ways to wait', /Waiting/.test(draw('#/waiting')) && document.querySelectorAll('#stage .daylog-rows tbody tr').length >= 1 && /Let the clock run out/.test(stage().textContent));
     check('with no absence the digest page says so', /has not acted/.test((seated(), draw('#/away'))));
 
     // ---- the map and the realm
     seated(1); draw('#/map');
-    check('the map is the graph: places as nodes, danger as pips, unknown left hollow', !!document.querySelector('#stage .graph .gnode.here') && !!document.querySelector('#stage .graph .gnode.unseen') && !!document.querySelector('#stage .graph .danger'));
+    check('the map is the graph in a frame plus a ways table: nodes, danger pips, unknown left hollow', !!document.querySelector('#stage .graph .gnode.here') && !!document.querySelector('#stage .graph .gnode.unseen') && !!document.querySelector('#stage .w-frame .graph .danger') && document.querySelectorAll('#stage .tbl.ways tbody tr').length >= 3);
     check('clicking a node on the map walks the existing travel act', click('#app .graph .gnode.go') && S().loc === 0, S().loc);
-    draw('#/map'); click('#app .graph .gnode.barred'); click('#app .more-tray [data-act="travel"]');
+    G.ui.state.gates = false; draw('#/map'); click('#app .graph .gnode.barred'); click('#app .more-tray [data-act="travel"]');
     check('a barred gate on the map is refused as route-barred and shown there', !!S().failure && S().failure.kind === 'route-barred' && /barred/.test(stage().textContent), S().failure);
     seated(1); act('explore', {}); act('travel', { to: 0 });
-    check('the realm draws the tower: floor 1, the gates above, the boss not heard, the history page locked', !!draw('#/realm') && !!document.querySelector('#stage .w-tower .w-floor.now') && /not heard/.test(stage().textContent) && /locked/.test(stage().textContent));
+    check('the realm draws floors as a table: floor 1 open, the boss not heard of, the history page locked', !!draw('#/realm') && !!document.querySelector('#stage .tbl.floors') && /not heard of/.test(stage().textContent) && /Locked until your end/.test(stage().textContent));
     check('a stub no longer stands where the world screens are', ['map', 'realm', 'explore'].every((id) => !G.stubs[id] || G.views[id] !== G.stubs[id].view) && !/not built/i.test(draw('#/realm')));
 
     // The core smoke's later checks expect a fresh seated person on the place.

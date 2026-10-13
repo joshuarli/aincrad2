@@ -32,7 +32,7 @@
     r = act('set-skill-slot', { slot: 2, skill: 'searching' });
     check('the third slot opens at level 2', r.ok && S().self.slots[2].skill === 'searching');
     r = act('set-skill-slot', { slot: 0, skill: 'smithing' });
-    check('replacing combat in slot 1 is allowed and says what is erased', r.ok && S().self.slots[0].skill === 'smithing' && /erased/.test(S().feed[S().feed.length - 1].text), S().feed[S().feed.length - 1]);
+    check('replacing combat in slot 1 is allowed and says what is erased', r.ok && S().self.slots[0].skill === 'smithing' && /replacing Combat/.test(S().feed[S().feed.length - 1].text), S().feed[S().feed.length - 1]);
 
     // ---- Shop and Pack: buy, equip, refusals
     fresh();
@@ -110,7 +110,7 @@
     act('set-policy', { fights: 'habit', potion_below: 600 });
     edit((s) => { s.hp = 150; });
     r = act('hunt', { hours: 1 });
-    check('a hunt left to habit that ends below the drink threshold drinks a draught', r.ok && S().result && S().result.drank && S().hp > 150 && held('Herbal Draught') === 1 && /habit drank/.test(S().feed[S().feed.length - 1].text), [S().result, S().hp]);
+    check('a hunt left to habit that ends below the drink threshold drinks a draught', r.ok && S().result && S().result.drank && S().hp > 150 && held('Herbal Draught') === 1 && S().feed.some((f) => /habit drank/.test(f.text)), [S().result, S().hp]);
     fresh(); act('travel', { to: 1 });
     act('set-policy', { fights: 'habit', potion_below: 0 });
     edit((s) => { s.hp = 150; });
@@ -169,11 +169,11 @@
         check(`the ${name} screen draws (three columns, no failure)`, !!app.querySelector('.rail') && !!app.querySelector('.ctx') && text.length > 20 && !/This screen broke|not built yet/.test(app.textContent), text.slice(0, 120));
     }
     screen('you');
-    check('You is a body, three dials, three skill-slot tiles and the traits as chips', document.querySelectorAll('#app .bigdials .dial').length === 3 && document.querySelectorAll('#app .bodycol svg').length === 1 && document.querySelectorAll('#app .slots .vtile').length === 3 && /Heavy-footed/.test(stage('you')) && /Steady hands/.test(stage('you')));
-    check('every trait chip carries its card and sheet', document.querySelectorAll('#app .traits [data-ref^="trait:"]').length === 13, document.querySelectorAll('#app .traits [data-ref]').length);
-    document.querySelector('#app .slots .vtile').click();
-    check('tapping a slot opens the skill tiles', document.querySelectorAll('#app .more-tray .vtile').length === 12, document.querySelectorAll('#app .more-tray .vtile').length);
-    document.querySelector('#app .more-tray .vtile[data-args*="mixing"]').click();
+    check('You is a body, three dials, three skill-slot tiles and the traits as chips', document.querySelectorAll('#app .bigdials .dial').length === 3 && document.querySelectorAll('#app .bodycol svg').length === 1 && document.querySelectorAll('#app .skills tr').length === 3 && /Heavy-footed/.test(stage('you')) && /Steady hands/.test(stage('you')));
+    check('every trait chip carries its card and sheet', document.querySelectorAll('#app .dealt [data-ref^="trait:"]').length === 13, document.querySelectorAll('#app .traits [data-ref]').length);
+    document.querySelector('#app .skills [data-ui*="slotPick"]').click();
+    check('tapping a slot opens the skill tiles', document.querySelectorAll('#app .chooser .btn').length === 12, document.querySelectorAll('#app .chooser .btn').length);
+    document.querySelector('#app .chooser .btn[data-args*="mixing"]').click();
     check('tapping a skill slots it', S().self && S().self.slots[0].skill === 'mixing', S().self);
     G.ui.state.slotPick = null;
     screen('shop');
@@ -196,9 +196,9 @@
     edit((s) => { s.col = 500; });
     screen('home'); document.querySelector('#app main [data-act="rent"][data-args*=\'"dwelling":7\']').click();
     check('Home: Rent takes the dormitory and the title says where you live', S().self.home && /Church Dormitory/.test(document.querySelector('#app main h1').textContent), document.querySelector('#app main h1').textContent);
-    check('every dwelling is a name with a card and a sheet', document.querySelectorAll('#app .dgrid [data-ref^="dwelling:"]').length === 9);
+    check('every dwelling is a name with a card and a sheet', document.querySelectorAll('#app .goods [data-ref^="dwelling:"]').length === 9);
     screen('pack');
-    check('Pack shows the worn blade, the belt places and what is carried as tiles', !!document.querySelector('#app .slots6 [data-ref="item:Recruit\'s Practice Blade"]') && document.querySelectorAll('#app .belt4 .itile').length === 4, document.querySelectorAll('#app .belt4 .itile').length);
+    check('Pack shows the worn blade, the belt places and what is carried as tiles', !!document.querySelector('#app .goods [data-ref="item:Recruit\'s Practice Blade"]') && /Herbal Draught ×2/.test(stage('pack')), stage('pack').slice(0, 200));
     check('the More tile reaches Shop and Make from the Pack', (() => { document.querySelector('#app .more-top .more-tile').click(); return !!document.querySelector('#app .more-tray [href="#/shop"]') && !!document.querySelector('#app .more-tray [href="#/make"]'); })());
     G.ui.state.more = null;
     screen('you');
@@ -211,7 +211,7 @@
     check('the temper quote is not on the town’s shop screen', !document.querySelector('#app [data-act="upgrade"]'));
     edit((s) => { s.loc = 6; s.stood.push(6); s.pack.push({ item: 'Boar Hide', qty: 10 }); });
     G.ui.state.vendor = 'tolbana-smith'; screen('shop');
-    check('at Tolbana the smith’s tab holds the +1 temper', !!document.querySelector('#app [data-act="upgrade"]') && /50 col and 4 hide/.test(document.querySelector('#app [data-act="upgrade"]').dataset.tip), document.querySelector('#app [data-act="upgrade"]') && document.querySelector('#app [data-act="upgrade"]').dataset.tip);
+    check('at Tolbana the smith’s tab holds the +1 temper', !!document.querySelector('#app [data-act="upgrade"]') && /4 hide/.test(document.querySelector('#app [data-act="upgrade"]').closest('tr').textContent) && /50 col/.test(document.querySelector('#app [data-act="upgrade"]').closest('tr').textContent));
     G.ui.state.vendor = null;
 
     out.insertAdjacentHTML('beforeend', `\nSELF SMOKE: ${passed} passed, ${failed} failed\n`);

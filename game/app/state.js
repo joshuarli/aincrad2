@@ -8,7 +8,12 @@
      injuries [{part, severity, wound, mendsAt}]   conditions [{key, grade, until}]   policy {fights, encounters, lodging, potion_below, ...}
      messages [{id, frm, content, at, start, end, state, said}]   band (name of the band joined, or null)
      stood [place ids]   knownWays [place ids a way leads to]   beliefs [strings]   met [foe kinds]
-     journal [{t, text}]   feed [{t, text, kind}]    what happened, newest last
+     journal [{t, text}]   what the life amounts to, newest last (the Journal screen, the long view)
+     feed [{id, t, text, kind, ...}]   the day log: one entry per thing the person perceived, in the order it was told (the log sorts by t).
+          kind names what it was (travel hunt fight rest policy buy make message lore status mend event death ...; the log folds them into the colours
+          travel, fight, trade, social, rest, hurt). Optional fields: hurt [parts] (a wound, drawn in the accent), after (told after the entry of the same minute), minor 'wait'|'rest' with minutes
+          (consecutive minor entries fold: 'Rested 8 hours'), fight {foe, outcome, rounds, ...} (the entry opens a fight sheet). Entries carry
+          no markup: the log finds the names in `text` and makes them mentions. A lane may push {t, text, kind} itself; id is optional.
      fight (the fight waiting, or null)   result (the last thing that happened, or null)   failure (the last refusal, or null)
      clock {until}  wall-clock ms at which the standing policy answers for the person
      dead  {t, where, by} once the person has fallen; nothing else is ever applied after
@@ -20,7 +25,9 @@
    replaces the state only if the act does not throw) and returns an optional outcome:
        { minutes: n }          time that passes (the realm moves on: messages arrive, wounds mend, conditions run out)
        { route: '#/result' }   where to go next (default: stay)
-       { feed: 'text', kind }  a line for the feed;   { journal: 'text' }  a line for the journal
+       { feed: 'text', kind, entry: {hurt, minor, minutes, fight} }  the day-log line of this act, with its optional fields
+       { entries: [{text, kind, t?, ...}] }  more lines for the day log (a wound, a level), stamped when the act ends unless t is given
+       { journal: 'text' }  a line for the journal
    To refuse, `throw api.fail('insufficient-col', 'You have 5 col; a bunk is 10.')`  (kinds as the protocol: route-barred,
    unknown-route, not-allowed-here, insufficient-col, no-room, invalid-params, missing-items).
    api = { data: G.data, fail, place(id), item(name), feed(text, kind), journal(text), advance(minutes), die(by), gainXp(n),
@@ -107,18 +114,30 @@
                 if (c.until <= to) {
                     s.conditions.splice(s.conditions.indexOf(c), 1);
                     const next = defs[c.key] && defs[c.key].then;
+                    if (defs[c.key]) pushFeed(s, c.until, `${defs[c.key].title} wore off${next && defs[next] ? `; you are ${defs[next].title.toLowerCase()}` : ''}.`, 'status');
                     if (next && defs[next]) { s.conditions.push({ key: next, grade: 0, until: defs[next].lasts ? c.until + defs[next].lasts : Infinity }); again = true; }
                 }
             }
         }
         s.conditions.forEach((c) => { if (c.until === Infinity) c.until = 1e9; });
+        // A wound that has mended is told once per part, when it mended.
+        const mended = new Map();
+        s.injuries.filter((i) => i.mendsAt <= to).forEach((i) => { if (!mended.has(i.part)) mended.set(i.part, i.mendsAt); });
+        mended.forEach((at, part) => { if (!s.injuries.some((i) => i.part === part && i.mendsAt > to)) pushFeed(s, at, `Your ${part.replace(/-/g, ' ')} mended.`, 'mend'); });
         s.injuries = s.injuries.filter((i) => i.mendsAt > to);
     }
     function advance(s, minutes) {
         const from = s.t; s.t += minutes;
         deliver(s, from, s.t); lapse(s, s.t); runOut(s, s.t);
     }
-    function pushFeed(s, t, text, kind) { s.feed.push({ t, text, kind: kind || 'event' }); if (s.feed.length > 80) s.feed.shift(); }
+    // One entry of the day log. Earlier days stay browsable, so the feed is long (a day is a few dozen entries).
+    function pushFeed(s, t, text, kind, extra) {
+        s.feedSeq = (s.feedSeq || 0) + 1;
+        const e = { id: s.feedSeq, t, text, kind: kind || 'event' };
+        if (extra) for (const k of ['hurt', 'minor', 'minutes', 'fight', 'after']) if (extra[k] !== undefined) e[k] = extra[k];
+        s.feed.push(e);
+        if (s.feed.length > 600) s.feed.shift();
+    }
 
     // ---- the api an act is given ----------------------------------------------------------------------------
     function makeApi(s) {
@@ -127,7 +146,7 @@
             fail: (kind, text, detail) => new Failure(kind, text, detail),
             place: (id) => D().places[id],
             item: (name) => D().items[name],
-            feed: (text, kind) => pushFeed(s, s.t, text, kind),
+            feed: (text, kind, extra) => pushFeed(s, s.t, text, kind, extra),
             journal: (text) => s.journal.push({ t: s.t, text }),
             advance: (m) => advance(s, m),
             count: (name) => [...s.pack, ...s.belt, ...s.pantry].filter((x) => x.item === name).reduce((n, x) => n + x.qty, 0),
@@ -164,14 +183,23 @@
         if (!fn) return refuse(live, new Failure('invalid-params', `The prototype has no act called "${name}".`), name, args);
         if (live.fight && !FIGHT_OK.has(name)) return refuse(live, new Failure('not-allowed-here', 'A fight is waiting on you. Every other act is refused until it is answered.'), name, args);
         const s = JSON.parse(JSON.stringify(live)); // the working copy: an act that throws leaves the state untouched
-        const api = makeApi(s);
+        const api = makeApi(s), startT = s.t;
         let out;
         try { out = fn(s, args, api) || {}; } catch (e) {
             if (e instanceof Failure) return refuse(live, e, name, args);
             throw e;
         }
         if (out.minutes) advance(s, out.minutes);
-        if (out.feed) pushFeed(s, s.t, out.feed, out.kind);
+        // A person who falls in the act falls when the act's hours have gone by, not when it began.
+        if (s.dead && s.dead.t === startT && s.t !== startT) {
+            s.dead.t = s.t;
+            s.feed.forEach((f) => { if (f.kind === 'death' && f.t === startT) f.t = s.t; });
+            s.journal.forEach((j) => { if (j.t === startT && /fell/.test(j.text)) j.t = s.t; });
+        }
+        // What an act leaves behind (a wound, a level) is told after the act's own line in the log, though it is stored before it: a lane that reads the
+        // last feed entry still finds the act's own words.
+        (out.entries || []).forEach((e) => pushFeed(s, e.t === undefined ? s.t : e.t, e.text, e.kind, { ...e, after: true }));
+        if (out.feed) pushFeed(s, s.t, out.feed, out.kind, out.entry);
         if (out.journal) s.journal.push({ t: s.t, text: out.journal });
         s.failure = null; s.turn += 1;
         s.clock.until = s.dead || s.fight ? null : Date.now() + G.clockMs;

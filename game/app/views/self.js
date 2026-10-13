@@ -108,7 +108,7 @@
         if (old && old.skill === skill) return {};
         me.slots[slot] = { skill, since: wins(s) };
         const lost = old ? `${fmt.cap(old.skill)} left slot ${slot + 1}; what it had learned is erased.` : '';
-        return { feed: `${fmt.cap(skill)} slotted in slot ${slot + 1}. ${lost}`.trim(), kind: 'event' };
+        return { feed: `Slotted ${fmt.cap(skill)} in slot ${slot + 1}${old ? `, replacing ${fmt.cap(old.skill)}` : ''}.`, kind: 'event' };
     });
 
     // ---- buying and selling -----------------------------------------------------------------------------------------------------
@@ -153,7 +153,7 @@
         }
         s.col -= cost;
         if (goesToPantry(n)) addPantry(s, n, qty, 2); else addPack(s, n, qty);
-        return { feed: `Bought ${n}${qty > 1 ? ' ×' + qty : ''} at ${vendorLabel(s, v)} for ${cost} col.`, kind: 'buy' };
+        return { feed: `Bought ${n}${qty > 1 ? ' ×' + qty : ''} for ${cost} col.`, kind: 'buy' };
     });
     G.defineAct('sell', (s, a, api) => {
         const v = vendorOf(s, api, a.vendor), n = a.item, qty = a.qty === undefined ? 1 : Number(a.qty);
@@ -163,7 +163,7 @@
         if (!(Number.isInteger(qty) && qty >= 1) || heldQty(s, n) < qty) throw api.fail('missing-items', `You hold no spare ${n}${qty > 1 ? ' ×' + qty : ''} to sell.`, s.equipment.weapon === n ? 'The one in your hand is not for sale.' : 'Nothing was sold.');
         removeHeld(s, n, qty);
         s.col += row[1] * qty;
-        return { feed: `Sold ${n}${qty > 1 ? ' ×' + qty : ''} to ${vendorLabel(s, v)} for ${row[1] * qty} col.`, kind: 'buy' };
+        return { feed: `Sold ${n}${qty > 1 ? ' ×' + qty : ''} for ${row[1] * qty} col.`, kind: 'buy' };
     });
 
     // ---- the shop's work on a piece: a repair mends to the share the pack's shops are good for, a smith tempers --------------------
@@ -185,7 +185,7 @@
         s.col -= fee;
         piece.set(Math.max(before, to));
         const now = piece.get();
-        return { feed: now > before ? `${vendorLabel(s, v)} mended ${piece.name}: ${before} to ${now} of ${maxOf(piece.name)}, ${fee} col.` : `${vendorLabel(s, v)} looked over ${piece.name} for ${fee} col: it is at ${before} and a shop mends only to ${to} of ${maxOf(piece.name)}.`, kind: 'buy' };
+        return { feed: now > before ? `Mended ${piece.name}, ${before} to ${now} of ${maxOf(piece.name)}, for ${fee} col.` : `Paid ${fee} col to have ${piece.name} looked over: at ${before}, past what a shop mends (${to}).`, kind: 'buy' };
     });
     const nextQuote = (s) => X().smith.quotes[String(plusOf(s) + 1)] || null;
     G.defineAct('upgrade', (s, a, api) => {
@@ -202,7 +202,7 @@
         s.pack = s.pack.filter((e) => e.qty > 0);
         s.col -= q.col;
         own(s).plus.weapon = plus;
-        return { feed: `The smith tempered ${s.equipment.weapon} to +${plus}: ${q.col} col and ${q.units} ${q.stock}.`, kind: 'buy', journal: `${D().me.name} had ${s.equipment.weapon} tempered to +${plus} at Tolbana.` };
+        return { feed: `Tempered ${s.equipment.weapon} to +${plus} for ${q.col} col and ${q.units} ${q.stock}.`, kind: 'buy', journal: `${D().me.name} had ${s.equipment.weapon} tempered to +${plus} at Tolbana.` };
     });
 
     // ---- wearing, using, hanging on the belt --------------------------------------------------------------------------------------
@@ -218,7 +218,7 @@
         s.pack.splice(i, 1);
         if (old) s.pack.push({ item: old, qty: 1, wear: oldWear ?? maxOf(old), ...(oldPlus ? { plus: oldPlus } : {}) });
         s.equipment[key] = a.item;
-        return { feed: `${key === 'weapon' ? 'Took up' : 'Put on'} ${a.item}${old ? `; ${old} went into the pack` : ''}.`, kind: 'event' };
+        return { feed: `Equipped ${a.item}${old ? `, replacing ${old}` : ''}.`, kind: 'event' };
     });
     G.defineAct('use', (s, a, api) => {
         const n = a.item, r = X().remedies[n];
@@ -256,21 +256,21 @@
             s.conditions = s.conditions.filter((c) => !['well-fed', 'peckish', 'hungry'].includes(c.key));
             s.conditions.push({ key: 'well-fed', grade, until: s.t + D().conditions['well-fed'].lasts });
         }
-        return { feed: `${k === 'food' ? 'Ate' : 'Drank'} one serving of ${n}.`, kind: 'event' };
+        return { feed: `${k === 'food' ? 'Ate' : 'Drank'} ${n}.`, kind: 'event' };
     });
     G.defineAct('belt', (s, a, api) => {
         const n = a.item, hung = s.belt.find((b) => b.item === n);
         if (a.on === false) {
             if (!hung) throw api.fail('missing-items', `${n} does not hang on your belt.`);
             s.belt.splice(s.belt.indexOf(hung), 1);
-            return { feed: `Took ${n} down from the belt.`, kind: 'event' };
+            return { feed: `Took ${n} off the belt.`, kind: 'event' };
         }
         if (kindOf(n) !== 'consumable') throw api.fail('invalid-params', `${n} is not a remedy or field tool; only those hang on the belt.`);
         if (!pantryQty(s, n)) throw api.fail('missing-items', `You hold no ${n} to hang.`);
         if (hung) { hung.qty = pantryQty(s, n); return {}; }
         if (s.belt.length >= D().start.beltPlaces) throw api.fail('no-room', `The belt has ${D().start.beltPlaces} places and all are taken.`, 'One kind of remedy to a place. Take something down first.');
         s.belt.push({ item: n, grade: 2, qty: pantryQty(s, n) });
-        return { feed: `Hung ${n} on the belt, in reach in a fight.`, kind: 'event' };
+        return { feed: `Hung ${n} on the belt.`, kind: 'event' };
     });
 
     // ---- the home's store ------------------------------------------------------------------------------------------------------------
@@ -291,7 +291,7 @@
         if (a.at !== undefined && s.pack[Number(a.at)] && s.pack[Number(a.at)].item === n) s.pack.splice(Number(a.at), 1); else removeHeld(s, n, qty);
         const e = h.store.find((x) => x.item === n && !SPARE.has(kindOf(n)));
         if (e) e.qty += qty; else h.store.push({ item: n, qty, ...extra });
-        return { feed: `Stowed ${n}${qty > 1 ? ' ×' + qty : ''} in the store at ${h.name}.`, kind: 'event' };
+        return { feed: `Stowed ${n}${qty > 1 ? ' ×' + qty : ''} at ${h.name}.`, kind: 'event' };
     });
     G.defineAct('take', (s, a, api) => {
         const h = needHome(s, api), n = a.item, qty = a.qty === undefined ? 1 : Number(a.qty);
@@ -300,7 +300,7 @@
         if (!FOOD.has(kindOf(n)) && placeCount([...s.pack, ...s.pantry, { item: n, qty }]) > Math.max(PACK_PLACES(), packUsed(s))) throw api.fail('no-room', `There is no room in your pack for ${n}.`, `${packUsed(s)} of ${PACK_PLACES()} places are taken.`);
         e.qty -= qty; if (e.qty <= 0) h.store.splice(i, 1);
         if (goesToPantry(n)) addPantry(s, n, qty, 2); else addPack(s, n, qty, { wear: e.wear, plus: e.plus });
-        return { feed: `Took ${n}${qty > 1 ? ' ×' + qty : ''} out of the store.`, kind: 'event' };
+        return { feed: `Took ${n}${qty > 1 ? ' ×' + qty : ''} from the store.`, kind: 'event' };
     });
 
     // ---- policy ------------------------------------------------------------------------------------------------------------------------------
@@ -316,7 +316,7 @@
             s.policy[k] = v;
             said.push(`${k.replace(/_/g, ' ')} ${typeof v === 'number' && k !== 'tavern_talk' ? v / 10 + '%' : v}`);
         }
-        return said.length ? { feed: `Standing policy: ${said.join(', ')}.`, kind: 'policy-set' } : {};
+        return said.length ? { feed: `Policy: ${said.join(', ')}.`, kind: 'event' } : {};
     });
 
     // A draught drunk in a fight comes off the belt; the sim holds one stock, so the pantry gives it up too.
@@ -340,7 +340,7 @@
             const pct = Math.round(share / 10);
             s.hp += heal; removeHeld(s, 'Herbal Draught', 1); addCondition(s, 'draught-sick', 0);
             s.result.drank = { at: pct, heal };
-            return { ...out, feed: `${out.feed || ''} Your habit drank a draught at ${pct}%: ${heal} health back.`.trim() };
+            return { ...out, entries: [...(out.entries || []), { text: `Your habit drank Herbal Draught at ${pct}% health: ${heal} back.`, kind: 'event' }] };
         }
         return out;
     });
@@ -362,7 +362,7 @@
         s.col -= st.fee;
         addPantry(s, r.makes, r.servings, 1);
         own(s).made = { recipe: r.slug, t: s.t + r.minutes, minutes: r.minutes, servings: r.servings, fee: st.fee, at: s.loc };
-        return { minutes: r.minutes, feed: `Cooked ${r.makes} at the ${r.station}: ${r.servings} servings, ${G.fmt.span(r.minutes)}${st.fee ? `, ${st.fee} col` : ''}.`, kind: 'make', journal: `${D().me.name} cooked ${r.makes} at ${D().places[s.loc].name}.` };
+        return { minutes: r.minutes, feed: `Made ${r.makes}, ${r.servings} servings, at the ${r.station}${st.fee ? ` for ${st.fee} col` : ''}.`, kind: 'make', journal: `${D().me.name} cooked ${r.makes} at ${D().places[s.loc].name}.` };
     });
 
     // ---- a home ---------------------------------------------------------------------------------------------------------------------------------
@@ -374,19 +374,33 @@
         if (s.col < d.col) throw api.fail('insufficient-col', `${d.name} is ${d.col} col now; you have ${s.col}.`, `You are ${d.col - s.col} col short. Nothing was spent.`);
         s.col -= d.col;
         me.home = { id: d.id, name: d.name, tenure: d.tenure, comfort: d.comfort, weekly: d.col, paidThrough: fmt.day(s.t) + 6, rentedAt: s.t, store: [] };
-        return { feed: `Took ${d.name}: ${d.col} col now, ${d.col} a week, paid through day ${me.home.paidThrough}.`, kind: 'event', journal: `${D().me.name} took ${d.name} as a home.` };
+        return { feed: `Rented ${d.name} for ${d.col} col, paid through day ${me.home.paidThrough}.`, kind: 'event', journal: `${D().me.name} took ${d.name} as a home.` };
     });
     G.defineAct('move-out', (s, a, api) => {
         const me = own(s);
         if (!me.home) throw api.fail('not-allowed-here', 'You have no home to give up.');
         if (me.home.store.length) throw api.fail('not-allowed-here', 'Your store still holds goods.', 'Take them out first: what the pack does with goods left behind was not captured.');
         const name = me.home.name; me.home = null;
-        return { feed: `Gave up ${name}. The rent already paid is not returned.`, kind: 'event', journal: `${D().me.name} gave up ${name}.` };
+        return { feed: `Moved out of ${name}.`, kind: 'event', journal: `${D().me.name} gave up ${name}.` };
     });
     // =====================================================================================================================================
-    // VIEWS: a picture first, a word second. Names are passed to the shared helpers by id, so each shows its hover card and opens its sheet.
+    // VIEWS: instruments. A kind line, the heading, a strip of up to four figures, then compact tables of real numbers and names. The right column is the
+    // day's log (the shell draws it), so a view returns none. Names and art go through the shared helpers by id: each shows its card and opens its sheet.
     // =====================================================================================================================================
     const SKILL_GLYPH = { combat: 'strike', smithing: 'make', searching: 'search', tailoring: 'make', carpentry: 'make', cooking: 'make', mixing: 'gem', fishing: 'explore', 'first-aid': 'heart', foraging: 'explore', stalking: 'hunt', gardening: 'star' };
+    const art = (n, o = {}) => ui.itemTile(n, { size: 'sm', ...o });
+    // The one number or two that say what a thing is.
+    const statLine = (n) => {
+        const g = X().gear[n], r = X().remedies[n];
+        if (g && g.power !== undefined) return `Attack ${g.power} · ${g.family} · ${g.hands === 2 ? 'two hands' : 'one hand'}`;
+        if (g && g.covers) { const p = g.protection || {}; return `Slash ${p.slash || 0} · pierce ${p.pierce || 0} · blunt ${p.blunt || 0}`; }
+        if (r && r.heals) return `Heals ${r.heals}`;
+        if (r) return fmt.cap(fmt.words(r.kind));
+        const k = kindOf(n);
+        return k === 'unclassified' ? '' : fmt.cap(k);
+    };
+    const durCell = (v, max) => html`<span class="dur">${ui.meter('dur' + (v / max < 0.5 ? ' low' : ''), (100 * v) / max, `Durability ${v} of ${max}`)} ${v} / ${max}</span>`;
+    const where = (s, t) => (t.where === 'pack' ? 'Pack' : s.belt.some((b) => b.item === t.n) ? 'Pantry · belt' : 'Pantry');
 
     // A dwelling is a thing the person may know of: its card, and its sheet with the one button that rents it.
     ui.know.dwelling = (id) => {
@@ -407,35 +421,33 @@
     G.views.you = (s, route) => {
         const me = D().me, L = X().scales, sl = mine(s), here = D().places[s.loc], capped = !D().levels[s.level + 1];
         const healthPm = Math.round((1000 * s.hp) / s.hpMax), picking = ui.state.slotPick;
-        const fatigueWord = word(L.fatigue, s.fatigue), bunk = here.beds && here.beds.find((b) => b.bed === 'bunk');
+        const fatigueWord = word(L.fatigue, s.fatigue);
         const failure = G.failureBox(route);
         const accent = failure || (s.fatigue >= 550 ? ui.now(`You are ${fatigueWord}.`, null, here.inn ? ui.link('#/rest', 'Rest at the inn', { btn: true, quiet: false }) : ui.link('#/travel', 'Choose a way back', { btn: true, quiet: false })) : '');
         const dial = (label, kind, value, max, glyph, words) => ui.dial({ label, kind, value, max, glyph, show: value, tip: `${label} ${fmt.n(value)} of ${fmt.n(max)}\n${words}` });
         const conds = s.conditions.filter((c) => c.until > s.t && D().conditions[c.key]);
         const ORD = ['First', 'Second', 'Third'];
-        const profWord = (slot) => { const p = profOf(s, slot); return p ? word(L.proficiency, p) : L.proficiency.below; };
-        const slotTile = (i) => {
-            const slot = sl.slots[i], locked = i === 2 && s.level < 2;
-            if (locked) return ui.verb('Closed', { glyph: 'plus', off: true, tip: `${ORD[i]} slot\nOpens at level 2` });
-            if (!slot) return ui.verb('Empty', { glyph: 'plus', set: { slotPick: picking === i ? null : i }, on: picking === i, tip: `${ORD[i]} slot\nEmpty: slot a skill` });
-            const p = profOf(s, slot);
-            return ui.verb(fmt.cap(slot.skill), { glyph: SKILL_GLYPH[slot.skill] || 'star', cost: profWord(slot), set: { slotPick: picking === i ? null : i }, on: picking === i, tip: `${ORD[i]} slot · ${fmt.cap(slot.skill)}\n${p ? `${p} of 1,000` : 'Untrained'}\nChange: what it had learned is erased` });
-        };
         const aptitude = (sk) => X().traits.some((t) => t.kind === 'Aptitudes' && t.name.toLowerCase() === sk);
-        const byPart = [...new Set(s.injuries.map((i) => partName(i.part)))];
+        const slotRow = (i) => {
+            const slot = sl.slots[i], locked = i === 2 && s.level < 2, p = profOf(s, slot);
+            const name = slot ? html`${ui.glyph(SKILL_GLYPH[slot.skill] || 'star')} <b>${fmt.cap(slot.skill)}</b>` : html`<span class="muted">${locked ? 'Closed · opens at level 2' : 'Empty'}</span>`;
+            return [ORD[i], name, slot ? `${p ? word(L.proficiency, p) : L.proficiency.below} · ${p} / 1,000` : '', locked ? '' : ui.setUi({ slotPick: picking === i ? null : i }, slot ? 'Change' : 'Slot a skill')];
+        };
+        const groups = ['Gifts', 'Flaw', 'Aptitudes', 'Knack', 'Keeping'];
+        const parts = [...new Set(s.injuries.map((i) => partName(i.part)))];
         return {
             title: 'You',
-            main: html`<h1 class="display">${ui.person(me.id)} ${ui.badge(`Level ${s.level}`, { tone: 'xp', tip: `Level ${s.level}\n${G.xpToText(s)}` })}</h1>
+            main: html`${ui.kind(`Level ${s.level} · ${me.background.split(' · ').slice(0, 2).join(', ')}`)}
+                <h1 class="display">${ui.person(me.id)}</h1>
+                ${ui.facts([['Level', String(s.level)], ['Experience', capped ? fmt.n(s.xp) : `${fmt.n(s.xp)} / ${fmt.n(s.xpNext)}`, 'xp'], ['Health', `${s.hp} / ${s.hpMax}`], ['Purse', `${fmt.n(s.col)} col`, 'col']])}
                 ${accent}
-                <div class="selfrow">
-                    <div class="bodycol">${ui.body(s.injuries, { caption: false })}${byPart.length ? html`<div class="chips">${byPart.slice(0, 4).map((p) => ui.badge(p, { tone: 'bad', tip: `${p}\nMends by day ${fmt.day(Math.max(...s.injuries.filter((i) => partName(i.part) === p).map((i) => i.mendsAt)))}` }))}</div>` : ''}</div>
-                    <div class="bigdials">${dial('Health', 'hp', s.hp, s.hpMax, 'heart', word(L.health, healthPm))}${dial('Fatigue', 'fatigue', s.fatigue, 1000, 'fatigue', fatigueWord)}${dial('Stress', 'stress', s.stress, 100, 'stress', `${word(L.stress, s.stress)}\nShaken from ${X().nerve.shakenAt}`)}</div>
-                </div>
-                <div class="vgrid slots">${[0, 1, 2].map(slotTile)}</div>
-                ${picking !== null && picking !== undefined && !(picking === 2 && s.level < 2) ? html`<div class="more-tray">${X().skills.map((sk) => { const other = sl.slots.some((x, j) => x && x.skill === sk && j !== picking); return ui.verb(fmt.cap(sk), { glyph: SKILL_GLYPH[sk] || 'star', act: 'set-skill-slot', args: { slot: picking, skill: sk }, cls: 'sm' + (other ? ' off' : ''), tip: `${fmt.cap(sk)}${aptitude(sk) ? '\nYou have an aptitude for it' : ''}${other ? '\nAlready in another slot' : '\nA skill grows only while slotted; this erases what the slot had learned'}` }); })}</div>` : ''}
-                <div class="chips traits">${X().traits.map((t) => ui.trait(t.name === 'Sword' || t.name === 'Mixing' || t.name === 'Searching' ? t.name : t.name))}${conds.map((c) => ui.condition(c.key.toString()))}</div>`,
-            right: html`<section class="module"><div class="chips">${ui.badge(`Level ${s.level}`, { tone: 'xp' })}${ui.badge(capped ? `${fmt.n(s.xp)} XP` : `${fmt.n(s.xp)} / ${fmt.n(s.xpNext)}`, { tone: 'xp', tip: G.xpToText(s) })}${ui.col(s.col)}</div>${ui.meter('xp', capped ? 100 : (100 * s.xp) / s.xpNext, G.xpToText(s))}</section>
-                <section class="module"><div class="tiles">${SLOTS.filter(([k]) => s.equipment[k]).map(([k]) => ui.itemTile(s.equipment[k], { badge: String(wearOf(s, k)) }))}</div></section>`,
+                <div class="selfrow"><div class="bodycol">${ui.body(s.injuries, { caption: false })}${parts.length ? html`<div class="chips">${parts.slice(0, 4).map((p) => ui.badge(p, { tone: 'bad', tip: `${p}\nMends by day ${fmt.day(Math.max(...s.injuries.filter((i) => partName(i.part) === p).map((i) => i.mendsAt)))}` }))}</div>` : ''}</div>
+                    <div class="bigdials">${dial('Health', 'hp', s.hp, s.hpMax, 'heart', word(L.health, healthPm))}${dial('Fatigue', 'fatigue', s.fatigue, 1000, 'fatigue', fatigueWord)}${dial('Stress', 'stress', s.stress, 100, 'stress', `${word(L.stress, s.stress)}\nShaken from ${X().nerve.shakenAt}`)}</div></div>
+                <h2 class="sh">Skills <span class="aside">three slots</span></h2>
+                ${ui.table(null, [0, 1, 2].map(slotRow), { align: 'lllr', cls: 'skills' })}
+                ${picking !== null && picking !== undefined && !(picking === 2 && s.level < 2) ? html`<div class="chooser">${X().skills.map((sk) => { const other = sl.slots.some((x, j) => x && x.skill === sk && j !== picking); return ui.btn('set-skill-slot', { slot: picking, skill: sk }, fmt.cap(sk) + (aptitude(sk) ? ' ·' : ''), { cls: other ? 'off' : '', tip: `${fmt.cap(sk)}${aptitude(sk) ? '\nYou have an aptitude for it' : ''}${other ? '\nAlready in another slot' : '\nA skill grows only while slotted; this erases what the slot had learned'}` }); })}</div>` : ''}
+                <h2 class="sh">As dealt</h2>
+                ${ui.table(null, groups.map((g) => [g, html`<span class="tags">${X().traits.filter((t) => t.kind === g).map((t) => html`${ui.trait(t.name)} <small class="muted">${t.level}</small>`)}</span>`]).concat(conds.length ? [['Conditions', html`<span class="tags">${conds.map((c) => html`${ui.condition(c.key)} <small class="muted">${c.until >= 1e9 ? '' : fmt.span(Math.max(1, c.until - s.t))}</small>`)}</span>`]] : []), { cls: 'dealt' })}`,
         };
     };
 
@@ -446,28 +458,35 @@
         s.pack.forEach((e, i) => spare.push({ n: e.item, qty: e.qty, i, where: 'pack', e }));
         s.pantry.forEach((e, i) => spare.push({ n: e.item, qty: e.qty, i, where: 'pantry', e }));
         const spareFor = (key) => spare.filter((t) => isGear(t.n) && slotKey(X().gear[t.n]) === key);
-        const action = (t) => {
-            const k = kindOf(t.n);
-            if (isGear(t.n)) return tbtn('equip', { item: t.n, at: t.i }, slotKey(X().gear[t.n]) === 'weapon' ? 'Wield' : 'Wear');
-            if (X().remedies[t.n]) return tbtn('use', { item: t.n }, 'Use');
-            if (k === 'food' || k === 'drink') return tbtn('consume', { item: t.n }, k === 'drink' ? 'Drink' : 'Eat');
-            return '';
-        };
         const hung = (n) => s.belt.some((b) => b.item === n);
+        const acts = (t) => {
+            const k = kindOf(t.n), a = [];
+            if (isGear(t.n)) a.push(tbtn('equip', { item: t.n, at: t.i }, slotKey(X().gear[t.n]) === 'weapon' ? 'Wield' : 'Wear'));
+            if (X().remedies[t.n]) a.push(tbtn('use', { item: t.n }, 'Use'));
+            if (k === 'food' || k === 'drink') a.push(tbtn('consume', { item: t.n }, k === 'drink' ? 'Drink' : 'Eat'));
+            if (k === 'consumable') a.push(tbtn('belt', { item: t.n, on: !hung(t.n) }, hung(t.n) ? 'Unhang' : 'Belt'));
+            if (home) a.push(tbtn('stow', t.where === 'pack' ? { item: t.n, at: t.i } : { item: t.n }, 'Stow'));
+            return html`<span class="acts">${a}</span>`;
+        };
+        const worn = SLOTS.map(([key, label]) => {
+            const n = s.equipment[key], sp = spareFor(key)[0];
+            const swap = sp ? tbtn('equip', { item: sp.n, at: sp.i }, key === 'weapon' ? 'Swap' : 'Wear', { tip: sp.n }) : '';
+            if (!n) return [label, '', html`<span class="muted">Nothing</span>`, '', '', swap];
+            return [label, art(n, { stat: ui.statOf(n) }), html`${ui.item(n, { noIcon: true, label: key === 'weapon' ? weaponLabel(s) : n })}`, durCell(wearOf(s, key), maxOf(n)), html`<span class="detail">${statLine(n)}</span>`, swap];
+        });
+        const carried = spare.map((t) => [art(t.n, { qty: t.qty > 1 ? t.qty : undefined }), ui.item(t.n, { noIcon: true }), String(t.qty), where(s, t), `${placeCount([{ item: t.n, qty: t.qty }])}`, acts(t)]);
+        const store = home ? home.store.map((e, i) => [art(e.item), ui.item(e.item, { noIcon: true }), String(e.qty), '', tbtn('take', { item: e.item, at: i }, 'Take')]) : [];
         return {
             title: 'Pack',
-            main: html`<h1 class="display">Pack ${cells(used, max)}</h1>
+            main: html`${ui.kind('What you wear and carry')}
+                <h1 class="display">Pack ${cells(used, max)}</h1>
+                ${ui.facts([['Places', `${used} / ${max}`, used > max ? 'bad' : ''], ['Belt', `${s.belt.length} / ${D().start.beltPlaces}`], ['Weapon', `${s.weaponWear} / ${maxOf(s.equipment.weapon)}`], ['Purse', `${fmt.n(s.col)} col`, 'col']])}
                 ${failure}
-                <div class="slots6">${SLOTS.map(([key, label]) => {
-                    const n = s.equipment[key];
-                    if (!n) { const sp = spareFor(key)[0]; return tcol(blank(label), sp ? tbtn('equip', { item: sp.n, at: sp.i }, key === 'weapon' ? 'Wield' : 'Wear', { tip: sp.n }) : ''); }
-                    const sp = spareFor(key)[0];
-                    return tcol(ui.itemTile(n, { size: 'lg', badge: `${wearOf(s, key)}`, tone: wearOf(s, key) / maxOf(n) < 0.5 ? 'bad' : '' }), sp ? tbtn('equip', { item: sp.n, at: sp.i }, 'Swap', { tip: `Swap for ${sp.n}` }) : '');
-                })}</div>
-                <div class="belt4"><span class="mark">${ui.glyph('pack')}</span>${Array.from({ length: D().start.beltPlaces }, (_, i) => { const b = s.belt[i]; return b ? tcol(ui.itemTile(b.item, { qty: b.qty }), tbtn('belt', { item: b.item, on: false }, 'Down', { tip: 'Take down from the belt' })) : tcol(blank('Belt'), ''); })}</div>
-                <div class="tiles carry">${spare.filter((t) => !(isGear(t.n) && false)).map((t) => tcol(ui.itemTile(t.n, { qty: t.qty, badge: t.e.wear !== undefined ? `${t.e.wear}` : undefined }), html`${action(t)}${kindOf(t.n) === 'consumable' && !hung(t.n) ? tbtn('belt', { item: t.n, on: true }, 'Belt', { tip: 'Hang on the belt' }) : ''}${home ? tbtn('stow', t.where === 'pack' ? { item: t.n, at: t.i } : { item: t.n }, 'Stow') : ''}`))}</div>
-                ${spare.length ? '' : html`<p class="unheard">Nothing carried.</p>`}`,
-            right: home ? html`<section class="module"><div class="chips">${ui.badge(`${placeCount(home.store)} / ${storePlaces(home)}`, { tip: `Store at ${home.name}` })}</div><div class="tiles">${home.store.map((e, i) => tcol(ui.itemTile(e.item, { qty: e.qty }), tbtn('take', { item: e.item, at: i }, 'Take')))}</div></section>` : '',
+                <h2 class="sh">Worn</h2>
+                ${ui.table(['', '', 'Item', 'Durability', 'Stats', ''], worn, { align: 'lllllr', cls: 'goods' })}
+                <h2 class="sh">Carried <span class="aside">belt ${s.belt.length} of ${D().start.beltPlaces}: ${s.belt.map((b) => `${b.item} ×${b.qty}`).join(', ') || 'empty'}</span></h2>
+                ${carried.length ? ui.table(['', 'Item', 'Qty', 'Kept', 'Places', ''], carried, { align: 'llrllr', cls: 'goods' }) : html`<p class="unheard">Nothing carried.</p>`}
+                ${home ? html`<h2 class="sh">Store at ${home.name} <span class="aside">${placeCount(home.store)} / ${storePlaces(home)}</span></h2>${store.length ? ui.table(['', 'Item', 'Qty', '', ''], store, { align: 'llrlr', cls: 'goods' }) : html`<p class="unheard">Empty.</p>`}` : ''}`,
         };
     };
 
@@ -475,28 +494,30 @@
     const VENDOR_GLYPH = { tavern: 'relax', grocer: 'make', general: 'shop', potions: 'heart', smith: 'make' };
     G.views.shop = (s, route) => {
         const place = D().places[s.loc], vendors = place.vendors;
-        if (!vendors.length) return { title: 'Shop', main: html`<h1 class="display">${ui.place(place.id)}</h1>${G.failureBox(route) || ''}<p class="unheard">No shop here.</p>${ui.link('#/travel', 'Choose a way', { btn: true })}`, right: '' };
+        if (!vendors.length) return { title: 'Shop', main: html`${ui.kind('Shop')}<h1 class="display">${ui.place(place.id)}</h1>${G.failureBox(route) || ''}<p class="unheard">No shop here.</p>${ui.link('#/travel', 'Choose a way', { btn: true })}` };
         const def = (vendors.find((v) => vendorKind(v) === 'general') || vendors[0]).slug;
         const cur = vendors.find((v) => v.slug === ui.state.vendor) || vendors.find((v) => v.slug === def);
         const used = packUsed(s), max = PACK_PLACES(), isSmith = cur.slug === X().smith.vendor, failure = G.failureBox(route);
         const pieces = [];
-        SLOTS.forEach(([k]) => { if (s.equipment[k]) pieces.push({ target: k, name: s.equipment[k], v: wearOf(s, k) }); });
-        s.pack.forEach((e, i) => { if (isGear(e.item)) pieces.push({ target: 'pack:' + i, name: e.item, v: e.wear ?? maxOf(e.item) }); });
+        SLOTS.forEach(([k]) => { if (s.equipment[k]) pieces.push({ target: k, name: s.equipment[k], label: k === 'weapon' ? weaponLabel(s) : s.equipment[k], v: wearOf(s, k) }); });
+        s.pack.forEach((e, i) => { if (isGear(e.item)) pieces.push({ target: 'pack:' + i, name: e.item, label: e.item, v: e.wear ?? maxOf(e.item) }); });
         const worn = pieces.filter((p) => p.v < maxOf(p.name));
         const quote = isSmith ? nextQuote(s) : null;
         const held = new Map();
         [...s.pantry, ...s.pack].forEach((e) => held.set(e.item, (held.get(e.item) || 0) + e.qty));
         const groups = GROUPS.map(([k, title]) => [title, cur.sells.filter(([n]) => kindOf(n) === k)]).filter(([, l]) => l.length);
+        const work = worn.map((p) => [art(p.name), ui.item(p.name, { noIcon: true, label: p.label }), durCell(p.v, maxOf(p.name)), `to ${Math.max(p.v, mendTo(p.name))}`, ui.col(cur.repair), tbtn('repair', { vendor: cur.slug, target: p.target }, 'Mend', { off: p.v >= mendTo(p.name), tip: p.v >= mendTo(p.name) ? `A shop mends to ${mendTo(p.name)} of ${maxOf(p.name)}` : '' })]);
+        if (quote) work.push([art(s.equipment.weapon), ui.item(s.equipment.weapon, { noIcon: true, label: weaponLabel(s) }), html`<span class="detail">${quote.units} ${quote.stock} (you hold ${stockUnits(s, quote.stock)}) · "${quote.odds}"</span>`, `to +${plusOf(s) + 1}`, ui.col(quote.col), tbtn('upgrade', { vendor: cur.slug }, 'Temper', { off: stockUnits(s, quote.stock) < quote.units })]);
         return {
             title: 'Shop',
-            main: html`<div class="vgrid vtabs">${vendors.map((v) => ui.verb(vendorLabel(s, v), { glyph: VENDOR_GLYPH[vendorKind(v)] || 'shop', set: { vendor: v.slug }, on: v.slug === cur.slug, cls: 'sm', tip: `${vendorLabel(s, v)}\n${v.sells.length} wares` }))}</div>
+            main: html`${ui.kind(`Shop · ${place.name}`)}
+                <h1 class="display">${vendorLabel(s, cur)}</h1>
+                ${ui.facts([['Purse', `${fmt.n(s.col)} col`, 'col'], ['Wares', String(cur.sells.length)], ['Mends for', `${cur.repair} col`, 'col'], ['Pack', `${used} / ${max}`, used > max ? 'bad' : '']])}
+                <div class="vtabs">${vendors.map((v) => ui.verb(vendorLabel(s, v), { glyph: VENDOR_GLYPH[vendorKind(v)] || 'shop', set: { vendor: v.slug }, on: v.slug === cur.slug, cost: String(v.sells.length), cls: 'sm' }))}</div>
                 ${failure}
-                ${worn.length || quote ? html`<div class="tiles work">${worn.map((p) => tcol(ui.itemTile(p.name, { badge: `${p.v}`, tone: 'bad' }), tbtn('repair', { vendor: cur.slug, target: p.target }, `Mend ${cur.repair}`, { tone: 'col', off: p.v >= mendTo(p.name), tip: p.v >= mendTo(p.name) ? `A shop mends to ${mendTo(p.name)} of ${maxOf(p.name)}` : `Mends to ${mendTo(p.name)} of ${maxOf(p.name)}` })))}
-                    ${quote ? tcol(ui.itemTile(s.equipment.weapon, { size: 'lg', badge: `+${plusOf(s) + 1}` }), tbtn('upgrade', { vendor: cur.slug }, `Temper ${quote.col}`, { tone: 'col', off: stockUnits(s, quote.stock) < quote.units, tip: `${quote.col} col and ${quote.units} ${quote.stock}\nChance: ${quote.odds}\nYou hold ${stockUnits(s, quote.stock)} ${quote.stock}` })) : ''}</div>` : ''}
-                ${groups.map(([title, list]) => html`<div class="group">${title}</div><div class="tiles stock">${list.map(([n, price]) => tcol(ui.itemTile(n, { qty: held.get(n) ? held.get(n) : undefined }), tbtn('buy', { vendor: cur.slug, item: n, qty: 1 }, `${price}`, { tone: 'col', off: s.col < price, tip: `Buy ${n}\n${price} col` })))}</div>`)}
-                ${cur.buys.length ? html`<div class="group">Sells back</div><div class="tiles">${cur.buys.map(([n, price]) => tcol(ui.itemTile(n), tbtn('sell', { vendor: cur.slug, item: n, qty: 1 }, `${price}`, { tone: 'col', off: !heldQty(s, n), tip: `Sell ${n}\n${price} col${heldQty(s, n) ? '' : '\nYou hold no spare'}` })))}</div>` : ''}`,
-            right: html`<section class="module"><div class="chips">${ui.col(s.col)}${cells(used, max)}</div></section>
-                <section class="module"><div class="tiles">${[...held].slice(0, 12).map(([n, q]) => ui.itemTile(n, { qty: q }))}</div></section>`,
+                ${work.length ? html`<h2 class="sh">Mend${quote ? ' and temper' : ''}</h2>${ui.table(['', 'Piece', 'Now', 'Quote', 'Cost', ''], work, { align: 'lllrrr', cls: 'goods' })}` : ''}
+                ${groups.map(([title, list]) => html`<h2 class="sh">${title}</h2>${ui.table(null, list.map(([n, price]) => [art(n, { stat: ui.statOf(n) || undefined }), ui.item(n, { noIcon: true }), html`<span class="detail">${statLine(n)}</span>`, held.get(n) ? html`<span class="detail">hold ${held.get(n)}</span>` : '', ui.col(price), tbtn('buy', { vendor: cur.slug, item: n, qty: 1 }, 'Buy', { off: s.col < price })]), { align: 'lllrrr', cls: 'goods' })}`)}
+                ${cur.buys.length ? html`<h2 class="sh">It buys</h2>${ui.table(null, cur.buys.map(([n, price]) => [art(n), ui.item(n, { noIcon: true }), html`<span class="detail">${heldQty(s, n) ? `${heldQty(s, n)} spare` : 'no spare'}</span>`, ui.col(price), tbtn('sell', { vendor: cur.slug, item: n, qty: 1 }, 'Sell', { off: !heldQty(s, n) })]), { align: 'llrrr', cls: 'goods' })}` : ''}`,
         };
     };
 
@@ -520,46 +541,50 @@
         const drinkAt = Math.round((p.potion_below * hpMax) / 1000), leaveAt = Math.round((p.retreat_below * hpMax) / 1000);
         const inn = nearestInn(s), innPlace = inn && D().places[inn.id], bed = innPlace && (innPlace.beds.find((b) => b.bed === p.lodging) || innPlace.beds[0]);
         const pct = (field, list) => choice('set-policy', field, p[field], list.map((v) => [v, `${v / 10}%`, `${Math.round((v * hpMax) / 1000)} of ${hpMax} health`]));
-        const row = (glyph, label, tip, control) => html`<div class="prow"><span class="plabel" data-tip="${label}\n${tip}" tabindex="0">${ui.glyph(glyph)}<b>${label}</b></span>${control}</div>`;
+        const row = (label, tip, value, control) => [html`<span data-tip="${label}\n${tip}" tabindex="0"><b>${label}</b></span>`, html`<span class="detail">${value}</span>`, control];
         const talks = html`<span class="choice">${[1, 2, 3, 4].map((v) => html`<button type="button" class="${v === p.tavern_talk ? 'on' : ''}" data-act="set-policy" data-args='${JSON.stringify({ tavern_talk: v })}'>${v}</button>`)}</span>`;
         return {
             title: 'Policy',
-            main: html`<h1 class="display">Policy ${ui.hint('When no answer comes\nThese reflexes act for you inside a fight, a hunt or a night. The same for every person; each change is an instant act.')}</h1>
+            main: html`${ui.kind('Standing policy · acts for you when no answer comes')}
+                <h1 class="display">Policy ${ui.hint('When no answer comes\nThese reflexes act for you inside a fight, a hunt or a night. The same for every person; each change is an instant act.')}</h1>
+                ${ui.facts([['Fights', p.fights === 'habit' ? 'Habit' : 'By hand'], ['Drinks below', `${drinkAt} / ${hpMax}`], ['Leaves below', `${leaveAt} / ${hpMax}`], ['Lodging', bed ? `${fmt.cap(bed.bed)}${bed.col ? ` · ${bed.col} col` : ''}` : fmt.cap(p.lodging)]])}
                 ${failure}
-                ${row('strike', 'Fights', 'Habit: a fight never waits, your reflexes fight it.\nBy hand: it stops and asks you for each move; if the clock runs out your habit takes the move.', choice('set-policy', 'fights', p.fights, [['habit', 'Habit'], ['by-hand', 'By hand']]))}
                 <div class="hpbar"><span class="meter hp" style="--share:100" data-tip="Your health, drawn whole\n${hpMax}"></span><i style="--at:${p.potion_below / 10}"></i><b style="--at:${p.potion_below / 10}">drink ${drinkAt}</b><i style="--at:${p.retreat_below / 10}"></i><b class="low" style="--at:${p.retreat_below / 10}">leave ${leaveAt}</b></div>
-                ${row('heart', 'Drink below', `Under ${p.potion_below / 10}% of health: ${drinkAt} of ${hpMax}.\nIn a fight your habit drinks when the clock runs out; after a hunt left to habit it drinks one if you end below.`, pct('potion_below', [0, 200, 300, 400, 500, 600]))}
-                ${row('leave', 'Leave below', `Under ${p.retreat_below / 10}%: ${leaveAt} of ${hpMax}.\nRead whenever your habit takes a fight move.`, pct('retreat_below', [0, 200, 300, 400, 500]))}
-                ${row('pace', 'Encounters', 'When your side notices a foe first.\nNot read by the core slice: the captured hunts have no such moment.', choice('set-policy', 'encounters', p.encounters, [['avoid-stronger', 'Avoid stronger'], ['take-weaker', 'Take weaker'], ['always-fight', 'Always fight']]))}
-                ${row('bed', 'Lodging', 'Where you lie down away from home.\nResting, and the standing policy when the clock runs out, use this bed.', choice('set-policy', 'lodging', p.lodging, ['rough', 'bunk', 'room'].map((b) => { const bb = (D().places[s.loc].beds || []).find((x) => x.bed === b); return [b, `${fmt.cap(b)}${bb ? ' ' + (bb.col ? bb.col : '0') : ''}`]; })))}
-                ${row('talk', 'Tavern talk', 'Conversations wanted a session, one to four.\nThe Tavern picks your session by this and by sharing.', talks)}
-                ${row('info', 'Sharing', 'Open: eligible facts are shared.\nGuarded: secrets of 300 or more are withheld even from friends.\nSecretive: only reputation. Lies take an explicit tell.', choice('set-policy', 'share', p.share, [['open', 'Open'], ['guarded', 'Guarded'], ['secretive', 'Secretive']]))}`,
-            right: ui.card({ head: 'If no answer comes', glyph: 'bed', tip: 'What the standing policy does when the decision clock runs out' }, s.fight ? html`<p class="detail">Your habit takes the move.</p>` : bed ? html`<div class="chips">${ui.place(innPlace.id)}${ui.badge(bed.bed)}${ui.badge(bed.col ? `${bed.col} col` : 'free', { tone: bed.col ? 'col' : '' })}${ui.badge('6 h')}${inn.minutes ? ui.badge(`walk ${inn.minutes} min`) : ''}</div>` : html`<p class="detail">No inn is known.</p>`),
+                ${ui.table(null, [
+                    row('Fights', 'Habit: a fight never waits, your reflexes fight it.\nBy hand: it stops and asks you for each move; if the clock runs out your habit takes the move.', p.fights === 'habit' ? 'by habit' : 'by hand', choice('set-policy', 'fights', p.fights, [['habit', 'Habit'], ['by-hand', 'By hand']])),
+                    row('Drink below', `Under ${p.potion_below / 10}% of health. In a fight your habit drinks when the clock runs out; after a hunt left to habit it drinks one if you end below.`, `${p.potion_below / 10}% · ${drinkAt} of ${hpMax}`, pct('potion_below', [0, 200, 300, 400, 500, 600])),
+                    row('Leave below', 'Read whenever your habit takes a fight move.', `${p.retreat_below / 10}% · ${leaveAt} of ${hpMax}`, pct('retreat_below', [0, 200, 300, 400, 500])),
+                    row('Encounters', 'When your side notices a foe first.\nNot read by the core slice: the captured hunts have no such moment.', fmt.words(p.encounters), choice('set-policy', 'encounters', p.encounters, [['avoid-stronger', 'Avoid stronger'], ['take-weaker', 'Take weaker'], ['always-fight', 'Always fight']])),
+                    row('Lodging', 'Where you lie down away from home.\nResting, and the standing policy when the clock runs out, use this bed.', bed ? `${innPlace.name}${inn.minutes ? `, ${inn.minutes} min away` : ''}` : 'no inn known', choice('set-policy', 'lodging', p.lodging, ['rough', 'bunk', 'room'].map((b) => { const bb = (D().places[s.loc].beds || []).find((x) => x.bed === b); return [b, `${fmt.cap(b)}${bb ? ' ' + bb.col : ''}`]; }))),
+                    row('Tavern talk', 'Conversations wanted a session, one to four.\nThe Tavern picks your session by this and by sharing.', `${p.tavern_talk} a session`, talks),
+                    row('Sharing', 'Open: eligible facts are shared.\nGuarded: secrets of 300 or more are withheld even from friends.\nSecretive: only reputation. Lies take an explicit tell.', p.share, choice('set-policy', 'share', p.share, [['open', 'Open'], ['guarded', 'Guarded'], ['secretive', 'Secretive']])),
+                ], { cls: 'controls' })}`,
         };
     };
 
     // ---- 24 · Make ---------------------------------------------------------------------------------------------------------------------
     G.views.make = (s, route) => {
         const place = D().places[s.loc], stations = place.stations, failure = G.failureBox(route);
-        if (!stations.length) return { title: 'Make', main: html`<h1 class="display">${ui.place(place.id)}</h1><p class="unheard">No station here.</p>`, right: '' };
+        if (!stations.length) return { title: 'Make', main: html`${ui.kind('Make')}<h1 class="display">${ui.place(place.id)}</h1><p class="unheard">No station here.</p>` };
         const plainStations = new Set(['kitchen', 'campfire']);
         const cur = stations.find((x) => x.name === ui.state.station) || stations.find((x) => x.name === 'kitchen') || stations[0];
         const plain = plainStations.has(cur.name), rows = plain ? X().fare.filter((r) => r.station === cur.name) : [];
-        const made = mine(s).made, lastDish = made && X().fare.find((r) => r.slug === made.recipe);
         const priceOf = (r) => { let t = 0; for (const [n, q] of r.ingredients) { const c = buyable(s, n); if (c === null) return null; t += c * q; } return t + cur.fee; };
         const food = s.pantry.filter((e) => kindOf(e.item) === 'food' || kindOf(e.item) === 'drink');
+        const hunger = s.conditions.find((x) => ['well-fed', 'peckish', 'hungry'].includes(x.key) && x.until > s.t);
         return {
             title: 'Make',
-            main: html`<div class="vgrid vtabs">${stations.map((x) => ui.verb(fmt.cap(x.name.replace(/-/g, ' ')), { glyph: 'make', set: { station: x.name }, on: x.name === cur.name, off: !plainStations.has(x.name), cls: 'sm', cost: { text: x.fee ? `${x.fee} col` : 'free', tone: 'col' }, tip: plainStations.has(x.name) ? `The ${x.name}\nPlain fare: no book, no slotted craft` : `The ${x.name.replace(/-/g, ' ')}\nNeeds its craft slotted and a recipe from a book; you hold none` }))}</div>
+            main: html`${ui.kind(`Make · ${place.name}`)}
+                <h1 class="display">${fmt.cap(cur.name.replace(/-/g, ' '))}</h1>
+                ${ui.facts([['Purse', `${fmt.n(s.col)} col`, 'col'], ['Fee', cur.fee ? `${cur.fee} col` : 'free', 'col'], ['Pantry', `${food.reduce((n, e) => n + e.qty, 0)} servings`], ['Hunger', hunger ? `${D().conditions[hunger.key].title}${hunger.grade ? ' ' + roman(hunger.grade) : ''}` : 'not recorded']])}
+                <div class="vtabs">${stations.map((x) => ui.verb(fmt.cap(x.name.replace(/-/g, ' ')), { glyph: 'make', set: { station: x.name }, on: x.name === cur.name, off: !plainStations.has(x.name), cls: 'sm', cost: { text: x.fee ? `${x.fee} col` : 'free', tone: 'col' }, tip: plainStations.has(x.name) ? `The ${x.name}\nPlain fare: no book, no slotted craft` : `The ${x.name.replace(/-/g, ' ')}\nNeeds its craft slotted and a recipe from a book; you hold none` }))}</div>
                 ${failure}
-                ${plain ? html`<div class="rgrid">${rows.map((r) => {
+                ${plain ? html`<h2 class="sh">Plain fare</h2>${ui.table(['', 'Dish', 'Time', 'Servings', 'Cost', 'Materials', ''], rows.map((r) => {
                     const lack = r.ingredients.some(([n, q]) => pantryQty(s, n) < q), cost = priceOf(r);
-                    return html`<div class="rtile">${ui.itemTile(r.makes, { size: 'lg' })}<div class="chips">${ui.badge(r.minutes >= 60 ? `${r.minutes / 60} h` : `${r.minutes} min`, { tip: `${r.servings} servings` })}${ui.badge(cost === null ? 'not sold' : `${cost} col`, { tone: 'col', tip: cost === null ? 'Some of it is not sold here' : `Ingredients at this town's shops plus ${cur.fee} col; what you hold costs nothing` })}</div>
-                        <div class="ings">${r.ingredients.map(([n, q]) => D().items[n] ? ui.itemTile(n, { size: 'sm', badge: q > 1 ? `×${q}` : undefined, off: pantryQty(s, n) < q }) : html`<span class="itile sm blank" data-tip="${n}\nNot sold here" tabindex="0">?</span>`)}</div>
-                        ${tbtn('make', { recipe: r.slug }, 'Make', { off: lack })}</div>`;
-                })}</div>` : html`<p class="unheard">${ui.hint('The ' + cur.name + '\nSkilled work needs its craft slotted and a recipe from a book. Only combat is slotted and you hold no book.')} Not for you yet.</p>`}
-                ${made && lastDish ? html`<div class="chips">${ui.itemTile(lastDish.makes, { qty: made.servings, size: 'sm' })}${ui.badge(`${made.minutes} min`)}</div>` : ''}`,
-            right: html`<section class="module"><div class="chips">${ui.col(s.col)}</div><div class="tiles">${food.length ? food.map((e) => tcol(ui.itemTile(e.item, { qty: e.qty }), tbtn('consume', { item: e.item }, kindOf(e.item) === 'drink' ? 'Drink' : 'Eat'))) : ''}</div></section>`,
+                    return [art(r.makes, { qty: undefined }), ui.item(r.makes, { noIcon: true }), r.minutes >= 60 ? `${r.minutes / 60} h` : `${r.minutes} min`, String(r.servings), cost === null ? html`<span class="detail">not sold here</span>` : ui.col(cost),
+                        html`<span class="mats">${r.ingredients.map(([n, q]) => D().items[n] ? ui.itemTile(n, { size: 'sm', qty: q > 1 ? q : undefined, off: pantryQty(s, n) < q }) : html`<span class="itile sm blank" data-tip="${n}\nNot sold here" tabindex="0">?</span>`)}</span>`, tbtn('make', { recipe: r.slug }, 'Make', { off: lack })];
+                }), { align: 'llrrrll', cls: 'goods' })}` : html`<p class="unheard">${ui.hint('The ' + cur.name + '\nSkilled work needs its craft slotted and a recipe from a book. Only combat is slotted and you hold no book.')} Not for you yet.</p>`}
+                ${food.length ? html`<h2 class="sh">Pantry</h2>${ui.table(null, food.map((e) => [art(e.item), ui.item(e.item, { noIcon: true }), `×${e.qty}`, html`<span class="detail">grade ${roman(e.grade)}</span>`, tbtn('consume', { item: e.item }, kindOf(e.item) === 'drink' ? 'Drink' : 'Eat')]), { align: 'llrlr', cls: 'goods' })}` : ''}`,
         };
     };
 
@@ -567,13 +592,17 @@
     G.views.home = (s, route) => {
         const home = mine(s).home, failure = G.failureBox(route);
         const bunk = (D().places[0].beds || []).find((b) => b.bed === 'bunk');
+        const d0 = home && X().dwellings.find((d) => d.id === home.id);
+        const rows = X().dwellings.map((d) => [html`${ui.ref('place', d.name, { id: d.id, know: 'dwelling' })}`, d.tenure === 'lease' ? 'Lease' : 'Room', fmt.cap(d.comfort), `${d.free} of ${d.beds}`, html`<span class="detail">${d.features.join(' · ')}</span>`, ui.col(d.col), home && home.id === d.id ? html`<span class="tag good">yours</span>` : tbtn('rent', { dwelling: d.id }, 'Rent', { off: s.col < d.col || !!home })]);
         return {
             title: 'Home',
-            main: html`<h1 class="display">${home ? ui.ref('place', home.name, { id: home.id, know: 'dwelling' }) : 'Home'} ${bunk ? ui.hint(`Without a home\nA bunk at the inn is ${bunk.col} col a night, ${bunk.col * 7} a week.`) : ''}</h1>
+            main: html`${ui.kind(`Home · ${D().places[0].name}`)}
+                <h1 class="display">${home ? ui.ref('place', home.name, { id: home.id, know: 'dwelling' }) : 'No home'} ${bunk ? ui.hint(`Without a home\nA bunk at the inn is ${bunk.col} col a night, ${bunk.col * 7} a week.`) : ''}</h1>
+                ${ui.facts([['Rent', home ? `${home.weekly} col a week` : 'none', 'col'], ['Paid through', home ? `day ${home.paidThrough}` : 'none'], ['Store', home ? `${placeCount(home.store)} / ${storePlaces(home)}` : 'none'], ['Purse', `${fmt.n(s.col)} col`, 'col']])}
                 ${failure}
-                ${home ? html`<div class="chips">${ui.badge(`to day ${home.paidThrough}`, { tip: `Paid through day ${home.paidThrough}` })}${ui.badge(`${home.weekly} / wk`, { tone: 'col' })}${ui.badge(`store ${placeCount(home.store)} / ${storePlaces(home)}`, { tip: 'Places in the store' })}${ui.btn('move-out', {}, 'Move out')}</div>` : ''}
-                <div class="dgrid">${X().dwellings.map((d) => html`<div class="dtile${home && home.id === d.id ? ' mine' : ''}">${ui.ref('place', d.name, { id: d.id, know: 'dwelling' })}<div class="chips">${ui.badge(`${d.col} / wk`, { tone: 'col', tip: `${d.col} col now and a week; the first week is paid on taking it` })}${ui.badge(d.tenure === 'lease' ? 'lease' : d.comfort, { tip: `${d.tenure === 'lease' ? 'A lease' : 'A room to let'} · ${d.comfort}` })}</div>${home && home.id === d.id ? html`<span class="tag good">yours</span>` : tbtn('rent', { dwelling: d.id }, 'Rent', { off: s.col < d.col || !!home })}</div>`)}</div>`,
-            right: html`<section class="module"><div class="chips">${ui.col(s.col)}${s.loc !== 0 ? ui.place(0) : ''}</div></section>`,
+                ${home ? html`<p>${ui.btn('move-out', {}, 'Move out')}</p>` : ''}
+                <h2 class="sh">Rooms to let</h2>
+                ${ui.table(['Dwelling', 'Kind', 'Comfort', 'Beds free', 'Features', 'Weekly', ''], rows, { align: 'lllllrr', cls: 'goods' })}`,
         };
     };
 })();

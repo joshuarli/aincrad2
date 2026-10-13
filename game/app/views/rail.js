@@ -96,11 +96,52 @@
         const gates = s.stood.includes(0) ? html`<line class="gate" x1="${(tx + R).toFixed(1)}" y1="${ty.toFixed(1)}" x2="${(tx + (big ? 96 : 28)).toFixed(1)}" y2="${ty.toFixed(1)}"/>${big ? html`<text x="${(tx + 102).toFixed(1)}" y="${(ty + 4).toFixed(1)}">nine gates to other floors, barred</text>` : ''}` : '';
         return html`<svg class="mapsvg${big ? ' big' : ''}" viewBox="0 ${top.toFixed(1)} ${W} ${height.toFixed(1)}" role="img" aria-label="Places stood in and ways known">${gates}${edge}${nodes}</svg>`;
     };
-    // ---- the foot of the context column: the last two feed lines, no heading, no second clock ----------------------------------------
-    G.ctxFoot = (s, route) => {
-        if (s.dead || s.fight || route.name === 'journal') return '';
-        const feed = s.feed.slice(-2).reverse();
-        return feed.length ? html`<section class="feed" aria-label="What just happened">${feed.map((f) => html`<a class="fline k-${f.kind || 'event'}" href="#/journal" data-tip="${fmt.stamp(f.t)}\n${f.text}"><span class="when">${fmt.clock(f.t)}</span><span class="ftext">${f.text}</span></a>`)}</section>` : '';
+    // ---- the day log: the right column on every screen. A diary of the person's day in the history page's grammar: the day and its arrows, a 24-hour
+    // strip (a mark per entry coloured by kind, a needle for now, the open windows shaded), then the day's entries with the latest highlighted.
+    // Every act and every realm event the person can perceive is an entry of s.feed (state.js). ----------------------------------------------------
+    const CATEGORY = { travel: 'travel', route: 'travel', place: 'travel', explore: 'travel', hunt: 'fight', fight: 'fight', boss: 'fight', buy: 'trade', sell: 'trade', make: 'trade',
+        message: 'social', lore: 'social', player: 'social', rest: 'rest', policy: 'rest', hurt: 'hurt', mend: 'hurt', death: 'hurt' };
+    const GLYPH_OF = { travel: 'travel', fight: 'hunt', trade: 'coin', social: 'talk', rest: 'rest', hurt: 'body', event: 'info' };
+    const categoryOf = (e) => CATEGORY[e.kind] || 'event';
+    ui.logKinds = GLYPH_OF;
+
+    // Consecutive minor entries of one kind on one day fold into one: 'Rested 8 hours', 'Waited 3 hours'.
+    function foldDay(entries) {
+        const out = [];
+        for (const e of entries) {
+            const last = out[out.length - 1];
+            if (e.minor && last && last.minor === e.minor) { last.minutes += e.minutes || 0; last.n += 1; last.times.push(e.t); last.t2 = e.t; last.id = e.id; continue; }
+            out.push({ ...e, n: 1, times: [e.t], minutes: e.minutes || 0 });
+        }
+        return out.map((e) => (e.n > 1 ? { ...e, text: `${e.minor === 'wait' ? 'Waited' : 'Rested'} ${fmt.span(e.minutes)}.` } : e));
+    }
+    G.dayLog = (s) => {
+        const today = fmt.day(s.t), first = s.feed.length ? Math.min(...s.feed.map((e) => fmt.day(e.t))) : today;
+        const d = Math.max(first, Math.min(today, ui.state.logDay === null || ui.state.logDay === undefined ? today : ui.state.logDay));
+        const start = d * 1440, ix = ui.mentionIndex();
+        const all = s.feed.map((e, i) => ({ ...e, i })).filter((e) => fmt.day(e.t) === d).sort((a, b) => a.t - b.t || (a.after ? 1 : 0) - (b.after ? 1 : 0) || a.i - b.i);
+        const entries = foldDay(all);
+        const pct = (t) => ((t - start) / 1440 * 100).toFixed(2);
+        const windows = s.messages.filter((m) => m.state === 'proposed' && m.start < start + 1440 && (m.end === null || m.end > start)).map((m) => {
+            const from = Math.max(start, m.start), to = m.end === null ? start + 1440 : Math.min(start + 1440, m.end);
+            return html`<span class="win" style="left:${pct(from)}%;width:${(to - from) / 1440 * 100}%" data-tip="${ui.nameOfPerson(m.frm)}’s proposal is open\n${m.end === null ? 'No end is set' : `Until ${fmt.clock(m.end)}${fmt.day(m.end) !== d ? ` on day ${fmt.day(m.end)}` : ''}`}"></span>`;
+        });
+        const marks = all.map((e) => html`<i class="mk k-${categoryOf(e)}" style="left:${pct(e.t)}%" data-tip="${fmt.clock(e.t)}\n${e.text}"></i>`);
+        const last = d === today && entries.length ? entries[entries.length - 1] : null;
+        const row = (e) => {
+            const cat = categoryOf(e), hurt = !!e.hurt || e.kind === 'death';
+            const body = html`<span class="lt">${fmt.clock(e.t)}</span><span class="lg">${ui.glyph(GLYPH_OF[cat])}</span><span class="lx">${ui.mentions(e.text, ix)}</span>${e.n > 1 ? html`<span class="lf" data-tip="Folded\n${e.times.map(fmt.clock).join(' · ')}">×${e.n}</span>` : ''}`;
+            const cls = `le k-${cat}${hurt ? ' hurt' : ''}${last && e === last ? ' latest' : ''}${e.fight ? ' opens' : ''}`;
+            return e.fight ? html`<div class="${cls}" role="button" tabindex="0" data-ref="fight:${e.id}">${body}</div>` : html`<div class="${cls}">${body}</div>`;
+        };
+        return html`<section class="daylog" aria-label="The day's log">
+            <header class="dhead"><button type="button" class="step" data-ui='${JSON.stringify({ logDay: d - 1 })}'${d <= first ? ' disabled' : ''} aria-label="The day before">${ui.glyph('prev')}</button>
+                <h2>Day ${d}${d === today ? '' : html` <button type="button" class="jump" data-ui='${JSON.stringify({ logDay: null })}'>today</button>`}</h2>
+                <button type="button" class="step" data-ui='${JSON.stringify({ logDay: d + 1 })}'${d >= today ? ' disabled' : ''} aria-label="The day after">${ui.glyph('next')}</button></header>
+            <div class="dstrip" role="img" aria-label="The day, hour by hour">${windows}${marks}${d === today ? html`<b class="needle" style="left:${pct(s.t)}%"></b>` : ''}</div>
+            <div class="dticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+            <div class="entries">${entries.length ? entries.map(row) : html`<p class="unheard">Nothing yet this day.</p>`}</div>
+        </section>`;
     };
 
     // ---- places as a graph (ui.graph): where the person has been and the ways they know. Positions are a schematic of the ways the person knows

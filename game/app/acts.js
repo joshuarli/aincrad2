@@ -64,6 +64,16 @@
         return settle(s, api, { entry, foe, dmg: entry.dmg, outcome: entry.won > 0 ? (left ? 'left' : 'won') : 'none', habit: true, injuries: entry.inj });
     });
 
+    // What a fight sheet tells: the outcome and, for a fight fought by hand, each round (the move, whether it landed, what it wounded, what it cost).
+    function fightRecord(h, f, foeName, place) {
+        const rec = { foe: h.foe, name: foeName, place, outcome: h.outcome, habit: !!h.habit, dmg: h.dmg };
+        if (f) {
+            rec.bands = f.bands; rec.foeHp = f.foeHp; rec.vit = [f.vit0, f.vit, f.vmax];
+            rec.rounds = f.rounds.map((r) => { const me = r.lines[0], th = r.lines[1]; return [me.ability, me.aim, me.landed ? 1 : 0, me.wounds.map((w) => w.part), me.heal || 0, th && th.dmg ? th.dmg : 0, th && th.hurt ? th.hurt.map((x) => x.part) : []]; });
+        }
+        return rec;
+    }
+
     function settle(s, api, h) {
         const { entry } = h;
         const won = h.outcome === 'won';
@@ -97,7 +107,13 @@
         };
         if (s.hp <= 0) { api.die(foeName || 'its wounds'); return { minutes: entry.minutes, route: '#/death' }; }
         const verb = h.outcome === 'won' ? `Won against ${foeName}` : h.outcome === 'left' ? `Left the fight with ${foeName}` : 'Hunted an hour and met nothing';
-        return { minutes: entry.minutes, route: '#/result', feed: `${verb} at ${place}: ${won ? `+${entry.xp} XP, +${entry.col} col` : 'nothing taken'}${h.dmg ? `, ${h.dmg} damage` : ''}.`, kind: 'hunt' };
+        // The day log: the fight (it opens a sheet of what was done), then what it left behind. Each is told when the hour ends.
+        const loot = won ? entry.loot.map(([n, q]) => `${n} ×${q}`) : [];
+        const rec = h.foe ? fightRecord(h, h.rec || null, foeName, place) : undefined;
+        const entries = [];
+        if (hurt.length) { const parts = [...new Set(hurt.map((i) => i.part.replace(/-/g, ' ')))]; entries.push({ text: `Your ${parts.join(', ')} ${parts.length > 1 ? 'were' : 'was'} wounded; ${parts.length > 1 ? 'they mend' : 'it mends'} by day ${Math.floor(Math.max(...hurt.map((i) => i.mendsAt)) / 1440)}.`, kind: 'hurt', hurt: parts }); }
+        if (ups.length) entries.push({ text: `You reached level ${ups[ups.length - 1]}.`, kind: 'event' });
+        return { minutes: entry.minutes, route: '#/result', feed: `${verb} at ${place}: ${won ? `+${entry.xp} XP, +${entry.col} col${loot.length ? ', ' + loot.join(', ') : ''}` : 'nothing taken'}${h.dmg ? `, ${h.dmg} damage` : ''}.`, kind: 'hunt', entry: { fight: rec }, entries };
     }
 
     // ---- a fight ------------------------------------------------------------------------------------------------
@@ -185,7 +201,7 @@
         const ladder = D().injuries.reduce((best, row) => (Math.abs(row[0] - dmg) < Math.abs(best[0] - dmg) ? row : best), D().injuries[0]);
         s.lastFight = f;
         s.fight = null;
-        return settle(s, api, { entry, foe: f.kind, dmg, outcome, injuries: dmg > 0 ? ladder[1] : [], habit: !!args.habit });
+        return settle(s, api, { entry, foe: f.kind, dmg, outcome, injuries: dmg > 0 ? ladder[1] : [], habit: !!args.habit, rec: f });
     });
 
     // ---- rest ---------------------------------------------------------------------------------------------------
@@ -209,7 +225,7 @@
         const text = heal ? `${ME()} kept to a bed at ${here.name}, and what had weighed on them eased.` : `${ME()} slept off wounds and fatigue at ${here.name}.`;
         s.journal.push({ t: end, text });
         s.result = { kind: 'rest', where: s.loc, from: s.t, minutes, heal, bed: bed.bed, fee: bed.col, fatigue: [before.fatigue, 0], hp: [before.hp, s.hpMax], hpMax: s.hpMax, source, col: -bed.col, wounds: s.injuries.map((i) => i.part), mends: s.injuries.length ? Math.max(...s.injuries.map((i) => i.mendsAt)) : null };
-        return { minutes, route: '#/result', feed: `${heal ? 'Rested to heal' : 'Rested'} ${G.fmt.span(minutes)} at ${here.name} on a ${bed.bed}${bed.col ? `, ${bed.col} col` : ''}.`, kind: 'rest' };
+        return { minutes, route: '#/result', feed: `${heal ? 'Rested to heal' : 'Rested'} ${G.fmt.span(minutes)} at ${here.name} on a ${bed.bed}${bed.col ? `, ${bed.col} col` : ''}.`, kind: 'rest', entry: { minor: 'rest', minutes } };
     }
     G.defineAct('rest', (s, args, api) => sleep(s, api, Number(args.hours), !!args.heal, 'chosen'));
 
@@ -242,14 +258,14 @@
         const said = `You did not answer. Your standing policy ${walked ? `walked you to ${here.name} (${G.fmt.span(walked)}) and ` : ''}rested you on a ${s.policy.lodging === 'rough' ? 'rough bed' : s.policy.lodging} for six hours${bed.col && s.policy.lodging !== 'rough' ? `, ${bed.col} col` : ''}.`;
         s.result.standing = { said, walked, startedAt };
         s.standing = { t: startedAt, said };
-        return { ...out, minutes: out.minutes + walked, feed: said, kind: 'policy', route: '#/result' };
+        return { ...out, minutes: out.minutes + walked, feed: said, kind: 'policy', entry: undefined, route: '#/result' };
     });
 
     // ---- wait, answer, policy -------------------------------------------------------------------------------------
     G.defineAct('wait', (s, args, api) => {
         const minutes = Number(args.minutes || 60);
         if (!(minutes > 0 && minutes <= 360)) throw api.fail('invalid-params', 'A wait is one to three hundred sixty minutes.');
-        return { minutes, feed: `Waited ${G.fmt.span(minutes)}.`, kind: 'event' };
+        return { minutes, feed: `Waited ${G.fmt.span(minutes)}.`, kind: 'event', entry: { minor: 'wait', minutes } };
     });
     G.defineAct('reply', (s, args, api) => {
         const m = s.messages.find((x) => x.id === Number(args.id));

@@ -5,7 +5,8 @@
        s       the state (read it; change it only through G.act)
        route   { name, path: ['55'], query: { tab: 'ties' } }
        main    HTML for the centre column, the decision (write it with G.ui.html; see ui.js)
-       right   HTML for the always-on context column (who is here, the log, your purse...); the shell adds the feed and clock below it
+       right   RETIRED: the right column is the day's log (G.dayLog) on every screen. A view that still returns `right` has it flowed under its main
+               until its lane moves it into the centre.
        title   the document title;   bare: true draws no rail and no context column (arrival, the end screens)
    A view is a pure function of the state: it must not change anything. Buttons call G.act(name, args) through data-act.
    A screen shows the refusal of its own act with G.failureBox(route) (an accent block; the refusal clears on the next successful act).
@@ -19,7 +20,7 @@
 (function () {
     'use strict';
     const G = (window.G = window.G || {});
-    const ui = G.ui, { html, raw, esc } = ui;
+    const ui = G.ui, { html, raw, esc } = ui, fmt = G.fmt;
 
     G.nav = [
         { id: 'here', label: 'Here', glyph: 'here', hash: '#/here' },
@@ -90,7 +91,15 @@
         } else {
             const reach = G.reach[route.name], main = String(out.main);
             const more = reach && !main.includes('more-tile') ? html`<div class="more-top">${ui.moreTile(route.name)}${ui.moreTray(route.name, reach(s))}</div>` : '';
-            app.innerHTML = `<aside class="rail" aria-label="You">${G.rail(s, route)}</aside><main class="stage" id="stage">${more}${main}</main><aside class="ctx" aria-label="Context">${out.right || ''}${G.ctxFoot(s, route)}</aside>`;
+            // The right column is the day's log on every screen. A screen that still returns `right` (a lane that has not adopted this) has it flowed under its
+            // main, so nothing it offers is lost.
+            const moved = out.right ? `<div class="flowed">${out.right}</div>` : '';
+            app.innerHTML = `<aside class="rail" aria-label="You">${G.rail(s, route)}</aside><main class="stage" id="stage">${more}${main}${moved}</main><aside class="ctx" aria-label="The day's log">${G.dayLog(s)}</aside>`;
+            const entries = app.querySelector('.daylog .entries');
+            if (entries) {
+                entries.scrollTop = ui.state.logDay === null || ui.state.logDay === undefined || ui.state.logDay >= fmt.day(s.t) ? entries.scrollHeight : 0;
+                entries.dataset.shell = String(entries.scrollTop);
+            }
         }
         G.tick();
     };

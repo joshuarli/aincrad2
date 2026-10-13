@@ -1,4 +1,5 @@
-/* views/arrival.js: the seat you are dealt: a name, the traits as tags, what you carry, the friends who wait. Taking the seat is the first act. */
+/* views/arrival.js: the seat you are dealt: a name and four facts, what you were dealt as a table (gifts, aptitudes, flaw, temperament), what you carry and
+   the friends who wait. Taking the seat is the first act. */
 (function () {
     'use strict';
     const G = window.G, ui = G.ui, { html } = ui;
@@ -21,17 +22,19 @@
     Object.assign(ui.traitEffects, TIP);
     G.views.arrival = (s) => {
         const me = G.data.me, st = G.data.start;
-        const gone = (list, good) => list.map((x) => ui.trait(x.name, { valence: good ? 'good' : 'bad' }));
-        const tags = [...gone(me.gifts, true), ...gone([...me.aptitudes, ...me.knacks, ...me.keeping], true), ...gone(me.flaws, false)];
+        const tags = (list, good) => list.map((x) => html`<span class="trait">${ui.trait(x.name, { valence: good ? 'good' : 'bad' })} <small>${x.level}</small></span>`);
         return {
             bare: true, title: 'Arrival',
             main: html`<article class="arrival">
+                ${ui.kind(`Day 0 · 18:00 · ${G.data.places[0].name}`)}
                 <h1 class="display">${me.name}</h1>
                 <p class="lede">${me.outside.charAt(0).toUpperCase() + me.outside.slice(1)}.</p>
-                <div class="tags" aria-label="What you were dealt">${tags.map((t) => html`<span>${t}</span>`)}${ui.hint(`Temperament\n${me.temperament.join(' · ')}\nYou did not build this person. You are dealt them, as everyone here was.`)}</div>
-                <div class="hold" aria-label="What you carry">
-                    ${ui.itemTile("Recruit's Practice Blade", { size: 'lg' })}${ui.itemTile('Herbal Draught', { size: 'lg', qty: 2 })}${ui.itemTile('Gyudon', { size: 'lg', rarity: 'epic', icon: 'gyudon', tip: 'Comfort food\nGyudon\nBeef and onion simmered in sweet soy and spooned over a bowl of hot rice, with pickled ginger on the side. It is eaten quickly, with the bowl lifted to the chin.' })}${ui.badge(`${st.col} col`, { tone: 'col', tip: 'Your purse' })}
-                    <span class="sp"></span>${G.data.friends.map((f) => ui.personChip(f.id, { word: f.tie }))}
+                ${ui.facts([['Age', String(me.age)], ['Level', String(st.level)], ['Health', String(st.hp)], ['Purse', `${st.col} col`, 'col']])}
+                <h2 class="sh">What you were dealt</h2>
+                ${ui.table(null, [['Gifts', html`<div class="tags">${tags(me.gifts, true)}</div>`], ['Aptitudes', html`<div class="tags">${tags([...me.aptitudes, ...me.knacks, ...me.keeping], true)}</div>`], ['Flaw', html`<div class="tags">${tags(me.flaws, false)}</div>`], ['Temperament', me.temperament.join(' · ')]], { cls: 'dealt' })}
+                <div class="split">
+                    <section><h2 class="sh">You carry</h2><div class="tiles">${ui.itemTile("Recruit's Practice Blade", { stat: ui.statOf("Recruit's Practice Blade") })}${ui.itemTile('Herbal Draught', { qty: 2, stat: ui.statOf('Herbal Draught') })}${ui.itemTile('Gyudon', { rarity: 'epic', icon: 'gyudon', tip: 'Comfort food\nGyudon\nBeef and onion simmered in sweet soy and spooned over a bowl of hot rice, with pickled ginger on the side. It is eaten quickly, with the bowl lifted to the chin.' })}</div></section>
+                    <section><h2 class="sh">Friends who wait</h2>${ui.table(null, G.data.friends.map((f) => [ui.personChip(f.id), f.tie, f.warmth]), { align: 'lll' })}</section>
                 </div>
                 <p class="premise">The logout button is gone: dying here is dying for real. ${ui.hint('What you accept\nOne life. If you fall, your name goes on the Monument of Life and the seat is closed.\nThe realm does not wait. When you are away your standing policy acts in your name, and it promises no survival.\nNo special rules. You hold the same verbs as everyone here.')}</p>
                 <div class="answers">${ui.primary('take-seat', {}, 'Take the seat')}${ui.link('#/realm', 'Not this life', { btn: true })}</div>

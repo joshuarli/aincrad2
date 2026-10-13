@@ -1,35 +1,13 @@
-/* app-world.css: the world screens' small components (explore's result card, the realm tower, the end screens, the away strip, waiting); tokens only. */
+/* app-world.css: the world screens' small pieces (the map's frame, the go row, the end screens); tokens only. */
 
-.w-tiles { display: flex; flex-wrap: wrap; gap: var(--s3); margin-top: var(--s2); }
-.w-chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
-.stage .vgrid + .card, .stage .vgrid + .now { margin-top: var(--s5); }
-
-/* the realm: the gates above, floor 1 on the ground with the boss to fall beside it */
-.w-tower { margin-top: var(--s5); display: grid; gap: var(--s4); }
-.w-floors { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: stretch; }
-.w-floors.here { gap: var(--s4); }
-.w-floor { display: inline-grid; place-items: center; width: 56px; height: 56px; border: 1px dashed var(--muted); border-radius: var(--radius); color: var(--muted); }
-.w-floor .gl { width: 20px; height: 20px; }
-.w-floor.off { opacity: .6; }
-.w-floor.now { width: auto; height: auto; min-width: 128px; padding: var(--s3) var(--s4); border: 2px solid var(--ink); color: var(--ink); grid-auto-flow: row; gap: var(--s1); }
-.w-floor.now b { font: 600 var(--t-title) / 1 var(--serif); }
-.w-floor.now small { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.w-frame { margin-top: var(--s4); padding: var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+.w-go { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin-top: var(--s4); }
+.stage section { margin-top: var(--s4); }
+.tbl tr.lapsed td { color: var(--accent); }
+.tbl tr.muted td { color: var(--muted); }
+.tbl.floors b { font: 600 var(--t-title) / 1 var(--serif); }
 
 /* the end of a life and of a run: one narrow column */
-.w-end { padding-top: var(--s6, var(--s5)); }
-.w-end .lede { margin-top: var(--s4); }
+.w-end { padding-top: var(--s5); }
+.w-end .lede { margin-top: var(--s3); }
 .w-actions { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; margin-top: var(--s5); }
-.w-end .card { margin-top: var(--s5); }
-
-/* away: dated rows with a picture each */
-.w-strip2 { margin-top: var(--s4); display: grid; gap: var(--s3); }
-.w-arow { display: grid; grid-template-columns: 48px 24px 1fr; gap: var(--s3); align-items: center; }
-.w-arow .when { color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); }
-.w-arow .gl { width: 20px; height: 20px; }
-.w-arow.lapsed .when, .w-arow.lapsed .gl { color: var(--accent); }
-
-/* waiting: the one word */
-.w-word { display: flex; align-items: center; gap: var(--s3); padding: var(--s3) 0; }
-.w-word .gl { width: 32px; height: 32px; }
-.w-word b { font: 600 var(--t-title) / 1.2 var(--serif); }
-.w-floor + .w-floor { margin: 0; }

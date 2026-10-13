@@ -80,13 +80,26 @@ writes one numbered contact-sheet PDF.
 
 ## Prototype architecture
 
-Three columns at 1440, calm on purpose (a stranger should not be overwhelmed; the owner's note was "stuffy, too much text"): a thin **strip**
-(brand, the stamp, the one decision clock as a thin bar and one word, then find, reset and a `?` hint), the **left rail** (seven places,
-each a glyph and a word, then the You card: three dials and the paper-doll, the purse), the **centre** (the one decision, drawn as tiles) and
-the **context column** (at most three graphic modules a screen: who is here or a mini-map, then the last two lines of the feed). The text
-budget is about 40 words of prose a screen: what a rule means, what a number is and how the system works are hover cards (`data-tip`) or an
-`i` hint, never a paragraph. Classic `<script>` tags and one global, `G` (no ES modules, so it opens from `file://`); routes are URL hashes
-(`#/here`, `#/fight`), so back/forward and links work.
+Three columns at 1440, an instrument rather than a toy and not a spreadsheet: a thin **strip** (brand, the stamp, the one decision clock as a thin
+bar and one word, then find, reset and a `?` hint), the **left rail** (seven places, each a glyph and a word, then the You card: name, level and XP
+bar, three dials with their values, the purse, the paper-doll), the **centre** (the decision: a kind line, the H1, a facts strip of up to four, then
+verbs as compact tiles with costs and tables of what is here, about 60 to 110 words a screen) and the **day's log** (the right column on every screen,
+320px, sticky at the viewport height, scrolling on its own). What a rule means and what a number is are hover cards (`data-tip`) or an `i` hint, never
+a paragraph. Classic `<script>` tags and one global, `G` (no ES modules, so it opens from `file://`); routes are URL hashes (`#/here`, `#/fight`), so
+back/forward and links work.
+
+**The day's log** (`G.dayLog` in `app/views/rail.js`, drawn by the shell; a view returns no `right`, and one that still does has it flowed under its
+centre). It is a diary of the person's day in the history page's grammar: a header `Day 0` with previous and next arrows (`ui.state.logDay`, null is
+today; any act returns it to today), a 24-hour strip (a mark per entry coloured by kind, a needle for now on today, the open proposal windows shaded),
+then the day's entries in time order, the latest highlighted in the accent and the column scrolled to it. Each entry is a time, a kind glyph and one
+sentence whose names are mentions (`ui.mentions`: places, things, creatures and people become cards and sheets); a wound is told in the rust accent;
+an entry that carries a fight opens the fight sheet (`ui.know.fight`: the outcome and every round). The entries are `s.feed` (state.js): `{id, t, text,
+kind, hurt?, minor?, minutes?, fight?, after?}`, up to 600, so earlier days stay browsable. Every act writes one (`{feed, kind, entry}` in its outcome,
+and `{entries: [...]}` for what it leaves behind: a wound, a level) and the realm writes the rest as time passes: a message arriving or lapsing, a
+condition wearing off, a wound mending (`advance` in state.js); a lane may `s.feed.push({t, text, kind})` itself. The kind colours are travel
+(travel route place explore), fight (hunt fight boss), trade (buy sell make), social (message lore player), rest (rest policy), hurt (hurt mend death);
+anything else is neutral. Consecutive entries with the same `minor` ('wait', 'rest') fold into one with a count ('Waited 3 hours' ×3, the times in its
+card). The Journal screen is the long view (the pack's own lines for the whole life) and is unchanged in purpose.
 
 **Where every route is reached from.** The rail holds Here, Map, People, Pack, You, Journal, Messages. The rest are one tile from where they
 live: Travel, Hunt, Rest, Talk (Tavern), Make, Relax (Tavern), Explore, Shop, Wait and Home are the verb tiles of Here (the first five are
@@ -104,22 +117,25 @@ app/views/*.js        one file per screen group: G.views.<id> = (s, route) => ({
 app.css               layout + components; tokens only                    report-style/          the report's own tokens/base/components CSS (generated)
 ```
 
-**Primitives** (documented at the top of `app/ui.js`, styled in `app.css`; a screen is built from these, so new ones are rare):
+**Primitives** (documented at the top of `app/ui.js`, styled in `app.css`; a screen is built from these). The v4 pass moved them toward an
+instrument; the signatures are stable, what changed is noted:
 
-| What | Helper | Classes |
-|---|---|---|
-| verb tile: glyph or icon, one or two words, cost chips, hover detail | `ui.verb(label, {glyph, icon, cost, tip, act+args \| hash \| set, primary, off, on, cls})` | `.vtile` (`.primary .off .on .needs .sm`), `.vgrid` |
-| item tile: picture, qty/price chip, rarity on the edge, name on hover, sheet on click | `ui.itemTile(name, {qty, price, badge, size, rarity})`, `ui.foeTile(kind, {badge})` | `.itile` (`.lg .xl .foe .blank`), `.tiles` |
-| person chip: tier dot, name, one word | `ui.personChip(id, {word})` | `.pchip`, `.chips` |
-| ring | `ui.dial({label, value, max, kind, tip, show, glyph})` | `.dial` |
-| bar | `ui.meter(kind, share, tip)` | `.meter` |
-| stepper | `ui.stepper(key, value, {min, max, unit, tip})` + `ui.value(key, fallback, min, max)` | `.stepper` |
-| `i` hint | `ui.hint('Title\nline')` | `.hint` |
-| chips | `ui.badge(text, {tone})`, `ui.danger(level)`, `ui.ladder(scale, word)` | `.badge`, `.danger`, `.rung` |
-| card | `ui.card({head, glyph, aside, kind, tip, cls}, body)` | `.card` (`.chead .cname .caside`) |
-| place graph | `ui.graph({nodes, edges, height})`; `ui.placeGraph(s, {walk})`, `ui.minimap(s)` | `.graph .gnode .gdot .gname .gsub .gedge .gelabel` |
-| More tile and tray | `ui.moreTile(key)`, `ui.moreTray(key, items)` | `.more-tile`, `.more-tray`, `.more-top` |
-| glyph | `ui.glyph(name)` (here map people pack you journal messages travel hunt rest talk make relax wait explore shop home policy mind knowledge realm heart fatigue stress coin star gem gate shield strike pace help leave search reset hold more minus plus info check bed body) | `.gl` |
+| What | Helper | Classes | Changed in v4 |
+|---|---|---|---|
+| verb tile | `ui.verb(label, {glyph, icon, detail, cost, tip, act+args \| hash \| set, primary, off, on, cls})` | `.vtile` (`.primary .off .on .needs .sm`), `.vgrid` | a 52px row (glyph, name, short `detail`, cost chips) instead of a 112px square; `detail` is new |
+| item tile | `ui.itemTile(name, {qty, price, stat, badge, size, rarity})`, `ui.foeTile`, `ui.statOf(name)` | `.itile` (`.sm .lg .xl .foe .blank`), `.tiles` | 56px art with a `stat` chip (attack, durability, heals) as well as qty/price; 4px corners |
+| person chip | `ui.personChip(id, {word})` | `.pchip`, `.chips` | plain text with the tier dot, no pill |
+| table | `ui.table(head, rows, {align, cls})` | `.tbl` (hairline rows) | new |
+| facts strip | `ui.facts([[k, v, cls]])` | `.facts` | now at most four, small labels |
+| bar | `ui.bar(label, value, max, kind, {text})`, `ui.meter` | `.bar`, `.meter` | `ui.bar` is new |
+| ring | `ui.dial({label, value, max, kind, tip, show, glyph})` | `.dial` | unchanged |
+| stepper, hint, chips | `ui.stepper`, `ui.hint`, `ui.badge`, `ui.danger`, `ui.ladder` | `.stepper .hint .badge .danger .rung` | smaller; `badge` has a `stat` tone; corners 4px not pills |
+| card | `ui.card({head, glyph, aside}, body)` | `.card` | quieter head |
+| place graph | `ui.graph({nodes, edges, height})`, `ui.placeGraph(s, {walk})`, `ui.minimap(s)` | `.graph .gnode .gedge .gelabel` | boxed, smaller type |
+| more | `ui.moreTile(key)`, `ui.moreTray(key, items)` | `.more-tile .more-tray .more-top` | unchanged |
+| buttons | `ui.btn`, `ui.primary`, `ui.link`, `ui.setUi` | `.btn` (`.quiet`) | 13px, hairline; ink is the one primary |
+| names in a sentence | `ui.mentions(text)` | `.ref` | new |
+| glyph | `ui.glyph(name)` | `.gl` | for state and verbs only; `prev`, `next` added |
 
 **Hover cards and sheets.** Every name, tile and node shows the report's tip card on hover and opens a stacked "what you know" dialog on
 click. Both are drawn from one record per kind (`ui.know.player|place|item|foe|trait|condition(id)` in `app/ui.js`), built only from `G.data`
@@ -170,7 +186,7 @@ anything in the folder that reaches outside it or the network.
 **Verify.** `Chrome --headless=new --disable-gpu --virtual-time-budget=20000 --dump-dom test.html` prints PASS/FAIL lines and
 `SMOKE: n passed, m failed`; shoot a screen with `--screenshot=out.png "file:///.../game/index.html?play=...#/fight"`.
 
-**Core slice built:** Arrival, the Place, Travel (ways, minutes, the barred-gate refusal) and the Map, Hunt, an interactive Fight
+**Core slice built (v4):** Arrival, the Place, Travel (ways, minutes, the barred-gate refusal) and the Map, Hunt, an interactive Fight
 (one move a turn from the real options against a frenzy boar at West Field, a dire wolf there, a hill wolf and a thornback wasp at East
 Hills), the Result, Rest at the inn (and rest to heal), the Journal and the feed, the standing-policy beat (let the decision clock run
 out, or click the clock in the strip: the policy walks you to an inn and rests you), accepting or refusing a proposal. **Stubs:** You,

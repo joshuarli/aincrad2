@@ -39,8 +39,6 @@
 .carry { margin-top: var(--s5); gap: var(--s4); }
 
 /* ---- Shop and Make ---- */
-.vtabs { grid-template-columns: repeat(auto-fill, minmax(120px, 160px)); }
-.vtabs .vtile { min-height: 76px; }
 .work { margin-top: var(--s4); padding: var(--s3) var(--s4); border-left: 3px solid var(--accent); }
 .stock { gap: var(--s4) var(--s3); }
 .rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--s4); margin-top: var(--s4); }
@@ -68,3 +66,18 @@
 .dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--s4); margin-top: var(--s4); }
 .dtile { display: grid; gap: var(--s3); justify-items: start; padding: var(--s3) var(--s4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
 .dtile.mine { border-color: var(--good); }
+
+/* ---- tables of things: art, name, numbers, a small button ---- */
+.goods td:first-child .itile, .goods td .itile { vertical-align: middle; }
+.goods .acts { display: inline-flex; gap: var(--s1); justify-content: flex-end; }
+.goods .dur { display: inline-flex; align-items: center; gap: var(--s2); white-space: nowrap; color: var(--muted); font-size: var(--t-small); }
+.goods .dur .meter { width: 56px; }
+.mats { display: inline-flex; gap: var(--s2); flex-wrap: wrap; }
+.controls td { padding-top: var(--s3); padding-bottom: var(--s3); }
+.controls td:last-child { text-align: right; }
+.skills td:first-child { width: 80px; color: var(--muted); font-size: var(--t-small); }
+.skills .gl { width: 16px; height: 16px; vertical-align: -3px; margin-right: var(--s1); color: var(--muted); }
+.dealt .tags { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); }
+.vtabs { margin: var(--s3) 0 var(--s4); display: flex; gap: var(--s2); flex-wrap: wrap; }
+.vtabs .vtile { min-height: 0; }
+.stage h2.sh { margin-top: var(--s5); }

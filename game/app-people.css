@@ -99,3 +99,32 @@ h1.display .sub { font-size: var(--t-body); color: var(--muted); font-weight: 40
 .terms { display: flex; gap: var(--s4); align-items: center; margin-top: var(--s5); flex-wrap: wrap; }
 .temper .axis { grid-template-columns: 76px minmax(0, 1fr) 84px; }
 .temper .axis .w { grid-column: auto; margin: 0; font: 600 var(--t-small) / 1.2 var(--serif); }
+
+/* ---- instrument screens: row-cards, tables, forms ---- */
+.rowcard { margin-top: var(--s4); padding: var(--s3) var(--s4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+.rowcard.first { border-left: 3px solid var(--accent); }
+.rowcard header { display: flex; align-items: baseline; gap: var(--s3); }
+.rowcard header .when { margin-left: auto; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.rowcard .said { margin: var(--s2) 0 0; }
+.rowcard .winbar { margin-top: var(--s2); }
+.rowcard .weigh { margin-top: var(--s3); padding-top: var(--s2); }
+.rowcard .answers { display: flex; gap: var(--s2); margin-top: var(--s3); }
+.form { display: flex; gap: var(--s3); align-items: flex-end; flex-wrap: wrap; margin-top: var(--s3); }
+.form label { display: grid; gap: var(--s1); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+select.field { width: auto; min-width: 140px; max-width: 100%; }
+.section h2 .aside { float: right; font-weight: 400; }
+.section h2 .aside .field { padding: var(--s1) var(--s2); }
+.tbl .lad { display: inline-flex; gap: var(--s3); }
+.tbl .racts { display: inline-flex; gap: var(--s1); justify-content: flex-end; }
+.tbl tr.dim td { color: var(--muted); }
+.tbl tr.dead td { color: var(--muted); }
+.tbl tr.fresh td:first-child { box-shadow: inset 2px 0 0 var(--accent); padding-left: var(--s2); }
+.tbl .sure { display: inline-flex; gap: var(--s1); align-items: center; }
+.tbl .col { color: var(--col); }
+.tbl.temper .track { display: block; width: 120px; }
+.ref.plain { background: none; border: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; color: var(--ink); }
+.ref.plain:hover { text-decoration: underline; }
+.tbl td .pchip + .pchip { margin-left: var(--s3); }
+.tbl td:first-child .pchip { white-space: nowrap; }
+.section h2 .aside { display: inline-flex; gap: var(--s2); float: right; margin-top: calc(-1 * var(--s1)); }
+.tbl td:last-child { white-space: nowrap; }

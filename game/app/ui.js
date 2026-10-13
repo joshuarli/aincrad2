@@ -5,37 +5,41 @@
 
        G.views.example = (s) => ({ main: ui.html`<h1 class="display">${s.name}</h1>${ui.verb('Walk', { glyph: 'travel', act: 'travel', args: { to: 1 }, cost: '40 min' })}` });
 
-   PRIMITIVES (a picture first, a word second; every class is styled in app.css; all return safe HTML)
-     ui.glyph(name, cls)                         a line icon: here map people pack you journal messages travel hunt rest talk make relax wait
-                                                 explore shop home policy mind knowledge realm heart fatigue stress coin star gem gate shield
-                                                 strike pace help leave search reset hold pause more minus plus info check bed body
-     ui.verb(label, {glyph|icon, cost, tip, act+args | hash | set, primary, off, on, cls})
-                                                 .vtile   a big tile: icon, one or two words, a cost chip (cost: '10 col' | ['10 col','1 h'] | {text, tone}).
-                                                 act+args calls G.act; hash is a link; set is a ui.state patch (data-ui); tip is the hover detail.
-     ui.itemTile(name, {qty, price, badge, size, rarity, off, icon, tip})
-                                                 .itile   a picture of a thing with a qty/price chip and its rarity on the edge; the name is the hover card.
-                                                 Clicking opens its sheet. name is a key of G.data.items (icon and tip stand in for a thing the data has no record of).
-     ui.foeTile(kind, {badge, tone, size})      .itile.foe  a creature as a picture, like an item tile.
-     ui.personChip(id, {word, name})             .pchip   tier dot, name, one word. Clicking opens the person's sheet.
-     ui.dial({label, value, max, kind, tip, show, glyph})
-                                                 .dial    a ring gauge (kind: hp|fatigue|stress|stamina|nerve|xp); glyph replaces the word under it.
-     ui.meter(kind, share, tip)                  .meter   a thin bar (kind as above).
-     ui.stepper(key, value, {min, max, unit, tip})
-                                                 .stepper - n + ; the number lives in ui.state[key]; read it with ui.value(key, fallback, min, max).
+   PRIMITIVES (an instrument: real art and numbers first, small labels, hairline tables; every class is styled in app.css; all return safe HTML)
+     ui.glyph(name, cls)                         a line icon for state and verbs where there is no art (here map people pack you journal messages travel hunt
+                                                 rest talk make relax wait explore shop home policy mind knowledge realm heart fatigue stress coin star gem gate
+                                                 shield strike pace help leave search reset hold pause more minus plus info check bed body prev next)
+     ui.verb(label, {glyph|icon, detail, cost, tip, act+args | hash | set, primary, off, on, cls})
+                                                 .vtile   a compact tile: glyph, name, a SHORT detail (six words), cost chips at the right (cost: '10 col' |
+                                                 ['10 col','1 h'] | {text, tone}). act+args calls G.act; hash is a link; set is a ui.state patch; tip is the card.
+                                                 CHANGED: it is a 52px row-tile now (was a 112px square); `detail` is new; the signature is otherwise the same.
+     ui.itemTile(name, {qty, price, stat, badge, size, rarity, off, icon, tip})
+                                                 .itile   the pack's art at report scale (56px; size 'sm' 36, 'lg' 64, 'xl' 72) with its number chips: stat (top left,
+                                                 e.g. ui.statOf(name): 'A 11', '+150'), qty or price (bottom right); rarity on the edge; the name is the card, a click
+                                                 opens the sheet. icon and tip stand in for a thing the data has no record of.
+     ui.foeTile(kind, {badge, tone, size})       .itile.foe  a creature the same way.   ui.statOf(name) the one number that says what a thing is.
+     ui.personChip(id, {word, name})             .pchip   tier dot, name, one word (plain text now, no pill). Clicking opens the person's sheet.
+     ui.table(head, rows, {align: 'lrr', cls})   .tbl     hairline rows for tabular things (people, ways, goods, beds). head: labels or null; rows: arrays of cells
+                                                 (text or helpers), or {cells, cls, tip}. Do not give it a class another sheet uses (moves, deal).
+     ui.facts([[k, v, cls]])                     .facts   the strip of up to four label/value pairs under the heading (cls: xp col good bad muted).
+     ui.bar(label, value, max, kind, {text, tip})  .bar   a labelled bar with its figure ('Stamina ▬▬ 105 / 105').
+     ui.kind(text)                               the muted small line above an H1 ('Floor 1 · town').   h2.sh is the small section heading.
+     ui.dial({label, value, max, kind, tip, show, glyph})   .dial   a ring gauge with its value inside.   ui.meter(kind, share, tip)   .meter
+     ui.stepper(key, value, {min, max, unit, tip})   .stepper   - n + ; the number lives in ui.state[key]; read it with ui.value(key, fallback, min, max).
      ui.hint(text)                               .hint    an 'i' glyph whose hover card says what the screen would otherwise explain ('Title\nline').
-     ui.badge(text, {tone, tip})                 .badge   a small chip for a figure: tone col|xp|good|bad|muted.
-     ui.danger(level)                            .danger  five pips; null draws them hollow (not known).
-     ui.ladder(scale, word)                      .rung    a pack ladder as pips with the rung in words (scale: G.peopleData.scales key).
-     ui.card({head, glyph, kind, tip, cls}, body)  .card  a bordered module with a head line; used for the two fighters, the ground, a bed.
-     ui.graph({nodes, edges, height, cls})       .graph   places as nodes on a graph. node {id, x, y (0..100), label, state: here|stood|unseen|barred,
-                                                 sub, ref: 'place:3' (hover card and sheet) | hover: 'place:3' (card only), act+args | hash | set,
-                                                 go: true when clicking walks}; edge {a, b, label, dashed}.
-     ui.moreTile(key) and ui.moreTray(key, items)  the 'More' tile and the small tiles it opens (items are ui.verb options plus label).
+     ui.badge(text, {tone, tip})                 .badge   a small chip for a figure: tone col|xp|stat|good|bad.   ui.danger(level, {tip})   .danger   five pips.
+     ui.ladder(scale, word)                      .rung    a pack ladder as pips with the rung in words.
+     ui.card({head, glyph, aside, kind, tip, cls}, body)   .card   a bordered module with a head line.
+     ui.graph({nodes, edges, height, cls})       .graph   places as nodes; node {id, x, y (0..100), label, state, sub, ref | hover, act+args | hash | set, go};
+                                                 edge {a, b, label, dashed, go}.  ui.placeGraph(s, {walk, height}) and ui.minimap(s) draw the person's own map.
+     ui.moreTile(key) and ui.moreTray(key, items)  the 'More' tile and the small tiles it opens.
+     ui.mentions(text)                           the names in a sentence (places, things, creatures, people) made into mentions: card and sheet. Used by the day log.
+     G.dayLog(s)                                 the right column on every screen (rail.js). Never call it from a view: the shell does. A view returns no `right`.
 
    NAMES (each wires the hover card and the click-through sheet; pass {id} to ui.ref for anything else):
      ui.ref(kind, text, {id, know, tip, rarity, tier, gone, icon, href})   kind: player|place|monster|item|boss (the colour); know names the record
-     ui.item(name), ui.place(id), ui.person(id), ui.foe(kind), ui.trait(name), ui.condition(key)
-     ui.know.<player|place|item|foe|trait|condition>(id)   the record the hover card and the sheet are both drawn from: only what this person knows,
+     ui.item(name, {label, noIcon}), ui.place(id), ui.person(id), ui.foe(kind, {label, noIcon}), ui.trait(name), ui.condition(key)
+     ui.know.<player|place|item|foe|trait|condition|fight>(id)   the record the hover card and the sheet are both drawn from: only what this person knows,
                                                  taken from G.data and G.state. A plain data-tip="Title\nline" stays for a short hint and wins over the record.
      G.sheet(kind, id)                           opens the stacked 'what you know' dialog (Esc closes one at a time, a click outside closes it).
 
@@ -128,6 +132,8 @@
         pace: '<path d="M4 12h14M13 7l5 5-5 5"/>',
         help: '<path d="M12 5v14M5 12h14"/>',
         leave: '<path d="M10 4H5v16h5M14 8l5 4-5 4M19 12H9"/>',
+        prev: '<path d="M15 6l-6 6 6 6"/>',
+        next: '<path d="M9 6l6 6-6 6"/>',
         search: '<circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/>',
         reset: '<path d="M4 12a8 8 0 108-8M4 4v5h5"/>',
         hold: '<path d="M8 5v14M16 5v14"/>',
@@ -304,10 +310,28 @@
         return { kind: 'status', know: 'condition', id: key, title: c.title, tip: [c.text, left].filter(Boolean), sheet: () => ({ eyebrow: 'A condition', lede: c.text, facts: [left && ['Left', left], c.lasts && ['Lasts', fmt.span(c.lasts)]].filter(Boolean), sections: [] }) };
     };
 
+    // A fight, told from its day-log entry: the outcome and, for one fought by hand, every round.
+    know.fight = (id) => {
+        const e = (S().feed || []).find((x) => x.fight && String(x.id) === String(id));
+        if (!e) return null;
+        const f = e.fight, rounds = f.rounds || [];
+        const outcome = f.outcome === 'won' ? 'Won' : f.outcome === 'left' ? 'Left the fight' : 'Nothing met';
+        return {
+            kind: 'battle', know: 'fight', id: e.id, title: f.name || 'A fight', icon: (DD().foes[f.foe] || {}).icon,
+            tip: [outcome, rounds.length ? plural(rounds.length, 'round') : f.habit ? 'Fought by habit' : '', f.dmg ? `${f.dmg} damage taken` : 'Unhurt'].filter(Boolean),
+            sheet: () => ({
+                eyebrow: `${fmt.stamp(e.t)} · ${f.place}`,
+                lede: f.outcome === 'won' ? `Brought down ${f.name}.` : f.outcome === 'left' ? `You left the fight with ${f.name}.` : 'Nothing came of the hour.',
+                facts: [['Outcome', outcome], rounds.length && ['Rounds', rounds.length], ['Damage taken', f.dmg || 0], f.bands != null && ['Its bands left', `${f.foeHp} of ${f.bands}`]].filter(Boolean).slice(0, 4),
+                sections: rounds.length ? [{ title: 'The moves', body: [ui.table(['', 'Move', 'It', 'You'], rounds.slice(0, 10).map((r, i) => [i + 1, fmt.cap(fmt.words(r[0])) + (r[1] ? ` at the ${fmt.words(r[1])}` : ''), r[2] ? `hurt${r[3].length ? ': ' + r[3].map(fmt.words).join(', ') : ''}` : r[4] ? `+${r[4]} to you` : 'missed', r[5] ? `−${r[5]}${r[6].length ? ', ' + r[6].map(fmt.words).join(', ') : ''}` : '']), { align: 'lll', cls: 'rounds' }), rounds.length > 10 ? html`<p class="detail">and ${rounds.length - 10} more rounds</p>` : ''] }] : [],
+            }),
+        };
+    };
+
     const recordOf = (spec) => {
         const i = String(spec).indexOf(':'), kind = spec.slice(0, i), id = spec.slice(i + 1);
         const make = know[kind];
-        return make ? make(kind === 'player' || kind === 'place' ? Number(id) : id) : null;
+        return make ? make(kind === 'player' || kind === 'place' || kind === 'fight' ? Number(id) : id) : null;
     };
 
     // ---- names: a mention colours by what it is, shows a card on hover and opens its sheet on click ---------------------------------
@@ -327,7 +351,7 @@
     ui.person = (id, o = {}) => { const r = know.player(id); return ui.ref('player', r.title, { id, tier: 0, gone: r.gone, tip: o.tip, href: o.href }); };
     ui.foe = (kind, o = {}) => {
         const f = DD().foes[kind];
-        return ui.ref('monster', o.label || (f ? f.name : fmt.words(kind)), { id: kind, icon: f && f.icon, tip: o.tip });
+        return ui.ref('monster', o.label || (f ? f.name : fmt.words(kind)), { id: kind, icon: o.noIcon ? null : f && f.icon, tip: o.tip });
     };
     ui.trait = (name, o = {}) => { const r = know.trait(name); return ui.ref('lore', o.label || name, { id: name, know: 'trait', valence: o.valence || r.valence, tip: o.tip }); };
     ui.condition = (key, o = {}) => { const r = know.condition(key); return r ? ui.ref('status', r.title, { id: key, know: 'condition', tip: o.tip }) : raw(''); };
@@ -360,10 +384,11 @@
     ui.link = (hash, label, o = {}) => raw(`<a href="${esc(hash)}" class="${o.btn ? 'btn' + (o.quiet === false ? '' : ' quiet') : ''}${o.go ? ' go' : ''}"${attr('data-tip', o.tip)}>${part(label)}</a>`);
     ui.setUi = (patch, label, o = {}) => raw(`<button type="button" class="btn quiet${o.cls ? ' ' + o.cls : ''}" data-ui='${esc(JSON.stringify(patch))}'>${part(label)}</button>`);
 
-    // A verb as a tile: the picture, one or two words, what it costs. The detail is the hover card (tip).
+    // A verb as a compact tile: a glyph (or the pack's picture), its name, a short detail (six words at most), the cost chips at the right. The long
+    // detail is the hover card (tip).
     ui.verb = (label, o = {}) => {
         const costs = o.cost === undefined || o.cost === null ? [] : [].concat(o.cost);
-        const inner = `<span class="vg">${o.glyph ? part(ui.glyph(o.glyph)) : ''}${o.icon ? part(ui.icon(o.icon)) : ''}</span><span class="vn">${esc(label)}</span><span class="vc">${costs.map((c) => part(typeof c === 'object' ? ui.badge(c.text, c) : ui.badge(c))).join('')}</span>`;
+        const inner = `<span class="vg">${o.glyph ? part(ui.glyph(o.glyph)) : ''}${o.icon ? part(ui.icon(o.icon)) : ''}</span><span class="vt"><b class="vn">${esc(label)}</b>${o.detail ? `<small class="vd">${esc(o.detail)}</small>` : ''}</span><span class="vc">${costs.map((c) => part(typeof c === 'object' ? ui.badge(c.text, c) : ui.badge(c))).join('')}</span>`;
         const cls = `vtile${o.primary ? ' primary' : ''}${o.off ? ' off' : ''}${o.on ? ' on' : ''}${o.cls ? ' ' + o.cls : ''}`;
         if (o.act) return raw(`<button type="button" class="${cls}" data-act="${esc(o.act)}" data-args='${esc(JSON.stringify(o.args || {}))}'${attr('data-tip', o.tip)}>${inner}</button>`);
         if (o.set) return raw(`<button type="button" class="${cls}" data-ui='${esc(JSON.stringify(o.set))}'${attr('data-tip', o.tip)}>${inner}</button>`);
@@ -381,7 +406,13 @@
         // A thing the pack data holds no record of (the comfort food of the arrival) is a picture with a plain hint: o.icon and o.tip stand in for the record.
         if (!DD().items[name]) return raw(`<span class="itile${o.size ? ' ' + o.size : ''}" data-kind="item" data-rarity="${esc(rarity)}" data-tip="${esc(o.tip || name)}" tabindex="0">${part(ui.icon(o.icon))}</span>`);
         const chip = o.price != null ? ui.badge(`${fmt.n(o.price)}${o.priceUnit === undefined ? '' : o.priceUnit}`, { tone: 'col' }) : o.qty != null && o.qty !== 1 ? ui.badge(`×${o.qty}`) : o.badge ? ui.badge(o.badge, { tone: o.tone }) : '';
-        return raw(`<button type="button" class="itile${o.size ? ' ' + o.size : ''}${o.off ? ' off' : ''}" data-ref="item:${esc(name)}" data-kind="item" data-rarity="${esc(rarity)}" aria-label="${esc(name)}">${it.icon ? part(ui.icon(it.icon)) : `<span class="noic">${esc(name.charAt(0))}</span>`}${part(chip)}</button>`);
+        const stat = o.stat ? ui.badge(o.stat, { tone: 'stat' }) : '';
+        return raw(`<button type="button" class="itile${o.size ? ' ' + o.size : ''}${o.off ? ' off' : ''}" data-ref="item:${esc(name)}" data-kind="item" data-rarity="${esc(rarity)}" aria-label="${esc(name)}">${it.icon ? part(ui.icon(it.icon)) : `<span class="noic">${esc(name.charAt(0))}</span>`}${part(stat)}${part(chip)}</button>`);
+    };
+    // The one number that says what a thing is: attack for a weapon, durability for armour, what it heals. For an item tile's stat chip.
+    ui.statOf = (name) => {
+        const g = (X().gear || {})[name], r = (X().remedies || {})[name];
+        return g && g.power ? `A ${g.power}` : g && g.covers ? `D ${Math.max(...Object.values(g.covers)) / 10}` : g && g.integrity ? `${g.integrity}` : r && r.heals ? `+${r.heals}` : '';
     };
     // A creature as a picture, like an item: the name is the hover card, the chip a count.
     ui.foeTile = (kind, o = {}) => {
@@ -419,11 +450,57 @@
         return raw(`<div class="graph${cls ? ' ' + cls : ''}" style="--h:${height}px" role="group" aria-label="${esc(label)}">${svg}${edgeLabels}${nodes.map(dot).join('')}</div>`);
     };
 
+    // A table for tabular things (people, ways, goods): hairline rules between data rows, a quiet small head. head is an array of labels (or null),
+    // rows an array of arrays of cells (text or helper results; a row may be {cells, cls, tip}), o.align a string of l/r per column ('lrr'), o.cls extra classes.
+    ui.table = (head, rows, o = {}) => {
+        const al = (i) => (o.align && o.align[i] === 'r' ? ' class="r"' : '');
+        return html`<table class="tbl${o.cls ? ' ' + o.cls : ''}">${head ? html`<thead><tr>${head.map((h, i) => html`<th${raw(al(i))}>${h}</th>`)}</tr></thead>` : ''}<tbody>${rows.map((r) => { const cells = Array.isArray(r) ? r : r.cells; return html`<tr${r.cls ? raw(` class="${esc(r.cls)}"`) : ''}${r.tip ? raw(` data-tip="${esc(r.tip)}"`) : ''}>${cells.map((c, i) => html`<td${raw(al(i))}>${c}</td>`)}</tr>`; })}</tbody></table>`;
+    };
+    // A labelled bar with its figure: 'Stamina ▬▬▬ 105 / 105'. kind is a meter kind (hp, stamina, nerve, xp, fatigue, stress); text is the figure shown.
+    ui.bar = (label, value, max, kind, o = {}) => html`<div class="bar"><span class="bk">${label}</span>${ui.meter(kind, max ? (100 * value) / max : 0, o.tip)}<b class="bv">${o.text ?? `${value} / ${max}`}</b></div>`;
+
+    // Names in a sentence become mentions. The index lists every place, thing, creature and person this person could have the name of; the longest name
+    // wins ('Milk Coffee' before 'Coffee'), a person's or thing's name must match its case, a creature may be lower case ('the frenzy boar').
+    ui.mentionIndex = () => {
+        const d = DD(), seen = new Map(), add = (name, kind, id) => { if (name && name.length > 2 && !seen.has(name)) seen.set(name, [kind, id]); };
+        Object.entries(d.names).forEach(([id, n]) => add(n, 'place', Number(id)));
+        Object.values(d.places).forEach((p) => add(p.name, 'place', p.id));
+        (d.gates || []).forEach((g) => add(g.name, 'place', g.id));
+        Object.keys(d.items).forEach((n) => add(n, 'item', n));
+        Object.entries(d.foes).forEach(([k, f]) => add(f.name, 'foe', k));
+        Object.entries(d.peopleNames).forEach(([id, n]) => add(n, 'player', Number(id)));
+        Object.entries(((G.peopleData || {}).names) || {}).forEach(([id, n]) => add(n, 'player', Number(id)));
+        const rel = (S().people && S().people.rel) || {};
+        Object.values(rel).forEach((r) => add(r.name, 'player', r.id));
+        add(d.me.name, 'player', d.me.id);
+        const names = [...seen.keys()].sort((a, b) => b.length - a.length);
+        const lowerFoes = new Map(Object.entries(d.foes).map(([k, f]) => [f.name.toLowerCase(), k]));
+        const re = new RegExp(`(?<![\\w'’])(${names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})(?![\\w])`, 'gi');
+        return { re, seen, lowerFoes };
+    };
+    ui.mentions = (text, index) => {
+        const ix = index || ui.mentionIndex(), out = [];
+        let last = 0;
+        String(text).replace(ix.re, (m, _g, at) => {
+            const hit = ix.seen.get(m), foe = ix.lowerFoes.get(m.toLowerCase());
+            const entity = hit || (foe ? ['foe', foe] : null);
+            if (!entity) return m;
+            out.push(esc(text.slice(last, at)));
+            const [kind, id] = entity;
+            out.push(part(kind === 'place' ? ui.place(id) : kind === 'item' ? ui.item(id, { noIcon: true }) : kind === 'foe' ? ui.foe(id, { label: m, noIcon: true }) : ui.person(id)));
+            last = at + m.length;
+            return m;
+        });
+        out.push(esc(String(text).slice(last)));
+        return raw(out.join(''));
+    };
+
     // ---- layout pieces --------------------------------------------------------------------------------------
     ui.section = (title, body, o = {}) => html`<section class="section${o.cls ? ' ' + o.cls : ''}"><h2>${title}${o.aside ? html` <span class="aside">${o.aside}</span>` : ''}</h2>${body}${o.more ? html`<a class="more" href="${o.moreHref || '#'}">${o.more}</a>` : ''}</section>`;
     ui.row = (left, right, o = {}) => html`<div class="row${o.cls ? ' ' + o.cls : ''}"><span>${left}</span>${right == null ? '' : html`<span class="${o.rightCls || 'detail'}">${right}</span>`}</div>`;
     ui.stack = (title, note, below) => html`<div class="stack"><div class="top"><span>${title}</span><span class="detail">${note}</span></div>${below ? html`<div class="sub">${below}</div>` : ''}</div>`;
     ui.now = (say, detail, answers) => html`<div class="now"><div class="say">${say}</div>${detail ? html`<div class="detail">${detail}</div>` : ''}${answers ? html`<div class="answers">${answers}</div>` : ''}</div>`;
+    ui.kind = (text) => html`<p class="kind">${text}</p>`;
     ui.facts = (list) => html`<ul class="facts">${list.map(([k, v, c]) => html`<li><div class="k">${k}</div><div class="v ${c || ''}">${v}</div></li>`)}</ul>`;
     ui.when = (s) => html`<div class="when"><span>${fmt.stamp(s.t)}</span><span>${(G.data.places[s.loc] || {}).weather || ''}</span></div>`;
     ui.stub = (id, title, decides, mock) => html`<div class="when"><span>Not built yet</span><span>screen ${id}</span></div><h1 class="display" style="margin-top:var(--s2)">${title}</h1>
@@ -435,7 +512,7 @@
         const el = e.target.closest && e.target.closest('[data-act],[data-ui],[data-open],[data-ref]');
         if (!el) { if (e.target.classList && e.target.classList.contains('modal-layer')) closeTop(); return; }
         const inSheet = !!el.closest('.modal');
-        if (el.dataset.act) { e.preventDefault(); closeTip(); closeSheets(); ui.state.aimOpen = false; G.act(el.dataset.act, el.dataset.args ? JSON.parse(el.dataset.args) : {}); }
+        if (el.dataset.act) { e.preventDefault(); closeTip(); closeSheets(); ui.state.aimOpen = false; ui.state.logDay = null; G.act(el.dataset.act, el.dataset.args ? JSON.parse(el.dataset.args) : {}); }
         else if (el.dataset.ui) { e.preventDefault(); Object.assign(ui.state, JSON.parse(el.dataset.ui)); G.render(); }
         else if (el.dataset.open === 'search') { e.preventDefault(); ui.openSearch(); }
         else if (el.dataset.ref) { e.preventDefault(); openSheet(el.dataset.ref, el); }
@@ -497,7 +574,9 @@
     document.addEventListener('pointerout', (e) => { if (!e.relatedTarget || !(e.relatedTarget.closest && e.relatedTarget.closest(TIPPED))) closeTip(); });
     document.addEventListener('focusin', (e) => { const t = e.target.closest && e.target.closest(TIPPED); if (t) openTip(t, null); });
     document.addEventListener('focusout', closeTip);
-    document.addEventListener('scroll', closeTip, { capture: true, passive: true });
+    // The shell scrolls the day log to its latest entry on every draw (it marks the position it set in data-shell); that is not the reader moving the
+    // page, so it leaves an open card alone.
+    document.addEventListener('scroll', (e) => { const t = e.target; if (t && t.dataset && t.dataset.shell !== undefined && Number(t.dataset.shell) === t.scrollTop) return; closeTip(); }, { capture: true, passive: true });
 
     // ---- sheets: 'what you know' of a person, thing, place or creature, as the report's stacked dialog (.modal-layer > .modal). Opening one from
     //      inside another stacks it a step down and to the right; Esc or a click outside closes the top one; opening one already open returns to it. ----
@@ -546,6 +625,7 @@
         closeTip();
         const top = stack.pop();
         if (!top) return;
+        if (top.layer.contains(document.activeElement)) document.activeElement.blur(); // so the layer's removal, 400 ms on, moves no focus (and closes no card)
         retire(top.layer);
         const below = stack[stack.length - 1];
         if (below) below.layer.inert = false;

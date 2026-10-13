@@ -129,7 +129,7 @@
     act('travel', { to: 1 }); act('hunt', { hours: 1 }); location.hash = '#/fight'; G.render();
     check('the fight screen draws the moves as five group tiles', document.querySelectorAll('#stage .moves .mtile').length === 5 && /Strike/.test(document.getElementById('stage').textContent) && /Slash/.test(document.getElementById('stage').textContent));
     slashThrough(); location.hash = '#/result'; G.render();
-    check('the result screen draws the take as tiles', document.querySelectorAll('#stage .takes .take').length === 3 && /\+\d+/.test(document.querySelector('#stage .takes').textContent));
+    check('the result screen draws the take as a facts strip', document.querySelectorAll('#stage .facts li').length === 4 && /\+\d+/.test(document.querySelector('#stage .facts').textContent));
     // ---- the same path by clicking: the buttons carry their act and arguments in the page
     fresh(); G.paused = true; location.hash = '#/arrival'; G.render(); app.hidden = false;
     const click = (sel) => { const el = document.querySelector(sel); if (el) el.click(); return !!el; };
@@ -161,23 +161,51 @@
         check(`${hunts} hunts by hand at ${G.data.places[zone].name} meet the ${foe} and play out without throwing`, !threw && ended && met.includes(foe), threw ? String(threw) : met.join());
     }
 
-    // ---- the shell: every route is reachable from the seven places and the More tiles; names open sheets; cards come from what the person knows
+    // ---- the shell: every route is reachable from the seven places and the More tiles; names open sheets; cards come from what the person knows.
+    // It runs last (after the hover check below): every act and route change here queues an asynchronous redraw, which would close that card.
+    const shellChecks = () => {
+        // ---- the day log: the right column on every screen
+        fresh(); act('take-seat', {}); act('set-policy', { fights: 'by-hand' }); act('travel', { to: 1 }); act('hunt', { hours: 1 }); slashThrough();
+        history.replaceState(null, '', '#/result'); G.render();
+        const log = () => document.querySelector('#app .daylog');
+        check('every screen has the day log in the right column, with the latest entry highlighted', !!log() && !!log().querySelector('.le.latest') && log().querySelectorAll('.le').length >= 4 && !!log().querySelector('.dstrip .needle'));
+        check('a fight entry opens a sheet of the fight', !!log().querySelector('.le.opens'));
+        log().querySelector('.le.opens').click();
+        check('the fight sheet lists the moves that were made', document.querySelectorAll('.modal-layer:not(.closing) .modal').length === 1 && document.querySelectorAll('.modal .tbl.rounds tbody tr').length === G.state.lastFight.rounds.length);
+        G.ui.closeSheets();
+        act('set-policy', { fights: 'habit' }); act('hunt', { hours: 1 }); history.replaceState(null, '', '#/result'); G.render();
+        check('a wound is told in the accent, after the fight that caused it', !!log().querySelector('.le.hurt') && /wounded/.test(log().querySelector('.le.hurt').textContent));
+        act('travel', { to: 0 });
+        act('wait', { minutes: 60 }); act('wait', { minutes: 60 }); act('wait', { minutes: 60 });
+        history.replaceState(null, '', '#/here'); G.render();
+        const folded = [...log().querySelectorAll('.le')].find((e) => /Waited 3 hours/.test(e.textContent));
+        check('consecutive minor entries fold into one (Waited 3 hours, ×3)', !!folded && /×3/.test(folded.textContent));
+        for (let i = 0; i < 6; i++) act('wait', { minutes: 360 });
+        history.replaceState(null, '', '#/here'); G.render();
+        check('earlier days stay browsable with arrows and the day’s own strip', new RegExp(`Day ${G.fmt.day(S().t)}`).test(log().querySelector('.dhead h2').textContent) && !log().querySelector('.dhead .step[disabled][aria-label="The day before"]'));
+        G.ui.state.logDay = 0; G.render();
+        check('the day before shows that day’s entries and a way back to today', /Day 0/.test(log().querySelector('.dhead h2').textContent) && /Won against/.test(log().textContent) && !!log().querySelector('.jump') && !log().querySelector('.dstrip .needle'));
+        check('names in an entry are mentions with a hover card and a sheet', !!log().querySelector('.le .ref[data-ref]'));
+        G.ui.state.logDay = null; G.render();
+        check('realm events are entries too: a condition wearing off, a wound mending, a proposal lapsing', S().feed.some((f) => f.kind === 'status' && /wore off/.test(f.text)) && S().feed.some((f) => f.kind === 'mend') && S().feed.some((f) => f.kind === 'message' && /lapsed/.test(f.text)));
+        document.querySelectorAll('.modal-layer').forEach((l) => l.remove()); // layers still closing
     fresh(); act('take-seat', {}); act('travel', { to: 1 }); act('hunt', { hours: 1 }); slashThrough(); act('travel', { to: 0 });
     const hrefs = new Set();
-    const collect = (route) => { location.hash = '#/' + route; G.render(); G.ui.state.more = route; G.render(); document.querySelectorAll('#app a[href^="#/"]').forEach((a) => hrefs.add(a.getAttribute('href').replace(/[?].*$/, '').slice(2))); G.ui.state.more = null; };
+    const collect = (route) => { history.replaceState(null, '', '#/' + route); G.render(); G.ui.state.more = route; G.render(); document.querySelectorAll('#app a[href^="#/"]').forEach((a) => hrefs.add(a.getAttribute('href').replace(/[?].*$/, '').slice(2))); G.ui.state.more = null; };
     ['here', 'you', 'pack', 'people', 'map'].forEach(collect);
+    act('travel', { to: 1 }); collect('map'); act('travel', { to: 0 }); // explore is offered where there is something to explore: the map in the field
     const wanted = ['here', 'map', 'people', 'pack', 'you', 'journal', 'messages', 'travel', 'rest', 'tavern', 'make', 'shop', 'home', 'policy', 'mind', 'knowledge', 'explore', 'realm', 'propose'];
     check('every route that is not the realm’s own is reached from the rail, Here or a More tray', wanted.every((r) => hrefs.has(r)), wanted.filter((r) => !hrefs.has(r)));
-    location.hash = '#/here'; G.render(); G.ui.state.more = null; G.render();
+    history.replaceState(null, '', '#/here'); G.render(); G.ui.state.more = null; G.render();
     document.querySelector('#app .more-tile').click();
     check('the More tile on Here opens a tray of tiles', G.ui.state.more === 'here' && document.querySelectorAll('#app .more-tray .vtile').length >= 2);
     G.ui.state.more = null;
-    location.hash = '#/here'; G.render();
+    history.replaceState(null, '', '#/here'); G.render();
     const chip = document.querySelector('#app .pchip[data-ref]');
     chip.click();
-    check('clicking a person chip opens their sheet in the report’s dialog', document.querySelectorAll('.modal-layer .modal').length === 1 && /^\s*\S/.test(document.querySelector('.modal .title').textContent) && !!document.querySelector('.modal .kind') && document.querySelectorAll('.modal .facts li').length <= 4 && document.querySelectorAll('.modal .section').length <= 2);
+    check('clicking a person chip opens their sheet in the report’s dialog', document.querySelectorAll('.modal-layer:not(.closing) .modal').length === 1 && /^\s*\S/.test(document.querySelector('.modal .title').textContent) && !!document.querySelector('.modal .kind') && document.querySelectorAll('.modal .facts li').length <= 4 && document.querySelectorAll('.modal .section').length <= 2);
     G.sheet('item', 'Herbal Draught');
-    check('a second sheet stacks a step down and right', document.querySelectorAll('.modal-layer').length === 2 && document.querySelectorAll('.modal-layer')[1].style.getPropertyValue('--depth') === '1');
+    check('a second sheet stacks a step down and right', document.querySelectorAll('.modal-layer:not(.closing)').length === 2 && document.querySelectorAll('.modal-layer:not(.closing)')[1].style.getPropertyValue('--depth') === '1');
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     check('Escape closes one sheet at a time', G.ui.sheetsOpen() === 1);
     document.querySelector('.modal-layer').dispatchEvent(new MouseEvent('click', { bubbles: true }));
@@ -185,6 +213,7 @@
     check('the dead are told by the day they fell', (() => { G.state.people.rel[55].dead = true; G.state.people.rel[55].fellDay = 3; const r = G.ui.know.player(55); G.state.people.rel[55].dead = false; delete G.state.people.rel[55].fellDay; return r.gone === true && /fell day 3/.test(r.tip[0]); })());
     check('a hover card is the record of what the person knows: the item’s grade, its stats and its price', (() => { const r = G.ui.know.item("Recruit's Practice Blade"); return /Poor sword/.test(r.tip[0]) && r.tip.some((l) => /Attack 11/.test(l)); })());
     check('a place the person has not been tells nothing it has not seen', (() => { const r = G.ui.know.place(6); const sh = r.sheet(); return /not been/.test(sh.lede) && !(sh.sections || []).length; })());
+    };
 
     // ---- tooltips and the find box
     fresh(); act('take-seat', {}); location.hash = '#/here'; G.render();
@@ -192,13 +221,14 @@
     check('the find box opens and lists what this person knows', document.getElementById('find').open && document.querySelectorAll('#find-r .hit').length > 0);
     document.getElementById('find').close();
     check('the find box knows the people, places and things this person has met', G.search.index().some((e) => e.kind === 'player') && G.search.index().some((e) => e.kind === 'place') && G.search.index().some((e) => e.kind === 'item'));
-    // The hash change above redraws once more, asynchronously; point at a name only after it has settled.
-    setTimeout(() => document.querySelector('#app .ref').dispatchEvent(new PointerEvent('pointerover', { bubbles: true, clientX: 10, clientY: 10 })), 100);
+    // Every hash change above queues a redraw (and a redraw closes the open card); point at a name only after they have all been drawn.
+    setTimeout(() => document.querySelector('#app .ref').dispatchEvent(new PointerEvent('pointerover', { bubbles: true, clientX: 10, clientY: 10 })), 1500);
     setTimeout(() => {
         check('pointing at a name opens the report’s tooltip card', !!document.querySelector('#tips .tip') && /\S/.test(document.querySelector('#tips .tip').textContent));
+        shellChecks();
         app.hidden = true;
         out.insertAdjacentHTML('beforeend', `\nSMOKE: ${passed} passed, ${failed} failed\n`);
         document.title = `SMOKE ${failed ? 'FAIL' : 'PASS'}`;
         try { sessionStorage.removeItem('aincrad-prototype-v1'); } catch (e) { /* none */ }
-    }, 500);
+    }, 2000);
 })();
