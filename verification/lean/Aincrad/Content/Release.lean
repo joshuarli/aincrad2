@@ -1,6 +1,7 @@
 import Aincrad.Content.Pack
 import Aincrad.Content.Body
 import Aincrad.Content.Battle
+import Aincrad.Content.WorldSave
 
 /-!
 Release acceptance as the loader orders it, over a snapshot of the directory.
@@ -409,6 +410,19 @@ def headerFault (bytesOf : Role → ByteArray) : Option Err :=
         | some _ => none
       else none
 
+/-- A battle body framing fault is reported before later pack-link checks. -/
+theorem headerFault_battle_decode_precedes_links (bytesOf : Role → ByteArray)
+    (worldHeader : Pack.headerError .world (bytesOf .world) = none)
+    (worldBodyAccepted : match Body.read (bytesOf .world) (Pack.headerLen .world) with
+      | .graph graph => Body.graphFault graph = none
+      | .opaque => True
+      | .fault => False)
+    (battleHeader : Pack.headerError .battle (bytesOf .battle) = none)
+    (battleDecode : Battle.read (bytesOf .battle) (Pack.headerLen .battle) = none) :
+    headerFault bytesOf = some (.packDecode .battle) := by
+  cases worldRead : Body.read (bytesOf .world) (Pack.headerLen .world) <;>
+    simp_all [headerFault, Role.packs]
+
 /-- After every pack is decoded: the battle pack's own validity, then the links between
 the world and battle packs (calibration stamps, then mirrors). -/
 def crossFault (bytesOf : Role → ByteArray) : Option Err :=
@@ -416,6 +430,7 @@ def crossFault (bytesOf : Role → ByteArray) : Option Err :=
   | none => none
   | some v =>
     if (Battle.planFault v).isSome then some (.invalidRuntimeContent .battle)
+    else if (Battle.bridgeBossFault v).isSome then some (.invalidRuntimeContent .battle)
     else
       match Body.readGraphAt (bytesOf .world) (Pack.headerLen .world) with
       | none => none
@@ -425,6 +440,17 @@ def crossFault (bytesOf : Role → ByteArray) : Option Err :=
           match Battle.worldMonsters (bytesOf .world) (Pack.headerLen .world) with
           | none => none
           | some names => if (Battle.mirrorFault names v.species).isSome then some .packLinkOther else none
+
+theorem crossFault_none_requires_battle_bridge (bytesOf : Role → ByteArray) (v : Battle.View)
+    (readBattle : Battle.read (bytesOf .battle) (Pack.headerLen .battle) = some v)
+    (accepted : crossFault bytesOf = none) :
+    Battle.bridgeBossFault v = none := by
+  cases plan : Battle.planFault v with
+  | some fault => simp [crossFault, readBattle, plan] at accepted
+  | none =>
+    cases bridge : Battle.bridgeBossFault v with
+    | some fault => simp [crossFault, readBattle, plan, bridge] at accepted
+    | none => rfl
 
 /-- What the body reading adds to the world pack's frame: the graph's size and a digest of
 its edge endpoints (two little-endian 16-bit numbers per edge). -/
@@ -790,6 +816,17 @@ theorem readPayloads_ok (s : Snapshot) (es : List Entry) (ps : List (Role × Byt
           have hne' : e.role ≠ en.role := fun heq =>
             hne (List.mem_map.2 ⟨e, he, heq⟩)
           exact ⟨b', size, by simp only [List.lookup]; rw [beq_false_of_ne hne']; exact hl, h1, h2, h3⟩
+
+/-- The directory model has no alternate source for a declared payload. If any listed
+role is absent from the snapshot, reading the complete payload list cannot succeed. -/
+theorem readPayloads_missing_file_refuses (s : Snapshot) (es : List Entry) (ps : List (Role × ByteArray))
+    (en : Entry) (hnd : (es.map (·.role)).Nodup) (hmem : en ∈ es)
+    (hmissing : s.obs en.role.filename = .missing) :
+    readPayloads s es ≠ .ok ps := by
+  intro hread
+  obtain ⟨_, _, _, hfile, _, _⟩ := readPayloads_ok s es ps hnd hread en hmem
+  rw [hmissing] at hfile
+  cases hfile
 
 end Payloads
 

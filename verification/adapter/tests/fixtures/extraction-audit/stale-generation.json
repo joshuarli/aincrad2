@@ -1,0 +1,6 @@
+{
+  "case": "stale-generation",
+  "field": "fixture.stale-generation",
+  "source_generation": 4,
+  "reader_generation": 3
+}

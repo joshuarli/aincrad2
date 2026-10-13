@@ -1,5 +1,5 @@
 //! The retained evidence record of one run: which profile, which binaries, which cases,
-//! what each side answered. Schema `a2-verification-evidence/1`. Written under
+//! what each side answered. Schema `a2-verification-evidence/2`. Written under
 //! `.work/evidence/`; it is a report of what ran, never an input to a decision.
 
 use std::path::Path;
@@ -8,7 +8,8 @@ use serde::{Deserialize, Serialize};
 
 use crate::compare::CaseReport;
 
-pub const SCHEMA: &str = "a2-verification-evidence/1";
+pub const SCHEMA: &str = "a2-verification-evidence/2";
+pub const MUTATION_DETECTION_SCHEMA: &str = "a2-verification-mutation-detection/2";
 
 #[derive(Serialize)]
 pub struct Binary {
@@ -22,6 +23,7 @@ pub struct MutationEvidence {
     /// `semantic` or `harness`.
     pub class: String,
     pub patch_blake3: String,
+    pub expect_blake3: String,
     pub mutated_adapter_blake3: String,
     pub detector: String,
     pub expected_failing_cases: Vec<String>,
@@ -68,18 +70,89 @@ pub fn write(path: &Path, evidence: &Evidence) -> Result<(), String> {
     std::fs::write(path, text).map_err(|e| format!("cannot write {}: {e}", path.display()))
 }
 
+/// Source and tool identities for the exact mutation detector that ran. Each variant
+/// carries only identities that apply to that detector kind.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
+pub enum DetectionSubject {
+    OracleCompared {
+        engine_blake3: String,
+        engine_inputs_blake3: String,
+        adapter_blake3: String,
+        adapter_source_blake3: String,
+        launcher_blake3: String,
+        oracle_blake3: String,
+        profile_id: String,
+        profile_blake3: String,
+        corpus_blake3: String,
+    },
+    NativeChoicePrivacy {
+        engine_blake3: String,
+        engine_inputs_blake3: String,
+        adapter_blake3: String,
+        adapter_source_blake3: String,
+        launcher_blake3: String,
+        profile_id: String,
+        profile_blake3: String,
+        corpus_blake3: String,
+    },
+    HarnessSelfTest {
+        engine_inputs_blake3: String,
+        adapter_source_blake3: String,
+        launcher_blake3: String,
+        test: String,
+    },
+}
+
 /// The retained outcome of running one mutation, written by the mutation harness and
-/// read by `mutations check`. `patch_blake3` ties it to the patch it ran: a record for
-/// another patch does not count.
+/// read by `mutations check`. Every subject component is recomputed from current inputs;
+/// a record for another source, executable, corpus, profile, or patch does not count.
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct DetectionRecord {
+    pub schema: String,
     pub id: String,
     /// `semantic` mutates production; `harness` mutates the adapter or comparison.
     pub class: String,
     pub detector: String,
     pub detected: bool,
+    pub subject: DetectionSubject,
     pub patch_blake3: String,
+    pub expect_blake3: String,
     pub expected_failing_cases: Vec<String>,
     pub failing_cases: Vec<String>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn old_detection_records_without_a_strict_subject_are_rejected() {
+        let old = r#"{
+            "id":"example",
+            "class":"semantic",
+            "detector":"result-mismatch",
+            "detected":true,
+            "patch_blake3":"00",
+            "expect_blake3":"11",
+            "expected_failing_cases":["case"],
+            "failing_cases":["case"]
+        }"#;
+
+        assert!(serde_json::from_str::<DetectionRecord>(old).is_err());
+        let unknown_kind = r#"{
+            "schema":"a2-verification-mutation-detection/2",
+            "id":"example",
+            "class":"semantic",
+            "detector":"result-mismatch",
+            "detected":true,
+            "subject":{"kind":"other"},
+            "patch_blake3":"00",
+            "expect_blake3":"11",
+            "expected_failing_cases":["case"],
+            "failing_cases":["case"]
+        }"#;
+        assert!(serde_json::from_str::<DetectionRecord>(unknown_kind).is_err());
+    }
 }

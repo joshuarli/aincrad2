@@ -248,13 +248,320 @@ theorem released_action_survives_source_loss (fp : FightPack) (a : Nat) (s : FS)
     (hact : k.action = some act) (hr : act.released = true) : FS.lostStep fp a s c = s := by
   unfold FS.lostStep
   cases hf : s.fs[a]? with
-  | none => simp [hk, hf]
-  | some f => simp [hk, hf, hact, hr]
+  | none => simp [hk]
+  | some f => simp [hk, hact, hr]
+
+/-- Losing a source during startup routes the unreleased action through the same
+interruption/reset transition used by the engine. The lost source is either an unusable
+piece of gear or the clock's anchor part at Crippled or worse. -/
+theorem unreleased_startup_source_loss_cancels (fp : FightPack) (a : Nat) (s : FS) (c : Nat)
+    (k : Clock) (act : Action) (f : Fighter)
+    (hk : (s.fx? a).bind (·.clock? c) = some k) (hf : s.fs[a]? = some f)
+    (hact : k.action = some act) (hphase : k.phase = .startup)
+    (hrel : act.released = false)
+    (hlost : ((act.via.any fun v => (f.gear[v]?).any fun g => !g.usable) ||
+      (k.part.any fun p => 2 ≤ (f.eff fp.pk p).rank)) = true) :
+    FS.lostStep fp a s c = s.cancelAction fp a c 1 := by
+  simp [FS.lostStep, hk, hf, hact, hphase, hrel, hlost]
+
+/-- Cancellation consumes the old generation, enters recovery, removes the action,
+preserves queued released work, and schedules the next readiness check. -/
+theorem cancel_action_resets_clock_and_frames_work (fp : FightPack) (a c : Nat) (s : FS)
+    (k : Clock) (act : Action) (hk : (s.fx? a).bind (·.clock? c) = some k)
+    (hact : k.action = some act) :
+    let after := s.cancelAction fp a c 1
+    (after.fx? a).bind (·.clock? c) = some (Clock.mk k.part (k.generation + 1) .recovery (s.now + fp.floor) none) ∧
+      after.fs = s.fs ∧ after.work = s.work ∧ after.pending = s.pending ∧
+      after.now = s.now ∧ after.over = s.over ∧ after.horizon = s.horizon ∧
+      after.tide = s.tide ∧ after.deaths = s.deaths ∧ after.friendly = s.friendly ∧
+      after.phases = s.phases ∧ after.seq = s.seq + 1 ∧
+      after.evs = s.evs ++ [.interrupted (s.actorId a) act.ability 1 (-1)] ∧
+      after.queue = s.queue ++ [{ tick := s.now + fp.floor, phase := 6, source := source s a c, seq := s.seq, what := .ready a c (k.generation + 1) }] := by
+  cases hfx : s.fx? a with
+  | none => simp [hfx] at hk
+  | some x =>
+    have hxs : s.xs[a]? = some x := by
+      unfold FS.fx? at hfx
+      cases hraw : s.xs[a]? with
+      | none => simp [hraw] at hfx
+      | some x' => simp [hraw] at hfx; cases hfx; rfl
+    have halt : a < s.xs.length := (List.getElem?_eq_some_iff.mp hxs).1
+    have hidx : s.xs[a]'halt = x := (List.getElem?_eq_some_iff.mp hxs).2
+    have hclock : x.clock? c = some k := by simpa [hfx] using hk
+    have hlt : c < x.clocks.length := by
+      unfold FX.clock? at hclock
+      exact (List.getElem?_eq_some_iff.mp hclock).1
+    have hindex : x.clocks[c]'hlt = k := by
+      unfold FX.clock? at hclock
+      exact (List.getElem?_eq_some_iff.mp hclock).2
+    simp [FS.cancelAction, FS.resetClock, FS.schedule, FS.modClock, FS.modFX, FS.setFX,
+      FS.emit, FS.actorId, source,
+      FS.fx?, FX.clock?, setAt, hidx, halt, hlt, hindex, hact]
+
+/-- A readiness occurrence cannot reopen a clock whose anchor remains Crippled or gone.
+The result is independent of the action being absent after cancellation. -/
+theorem ready_with_lost_anchor_is_ignored (fp : FightPack) (a c gen p : Nat) (s : FS)
+    (k : Clock) (f : Fighter) (hk : (s.fx? a).bind (·.clock? c) = some k)
+    (hf : s.fs[a]? = some f) (hgen : k.generation = gen)
+    (hpart : k.part = some p) (hlost : 2 ≤ (f.eff fp.pk p).rank) :
+    s.ready fp a c gen = s := by
+  unfold FS.ready
+  simp [hk, hf, hgen, hpart, hlost]
+
+/-- The controller cannot begin another action before a readiness occurrence offers a turn. -/
+theorem submit_without_pending_refuses (fp : FightPack) (s : FS) (i : Submit)
+    (hover : s.over = false) (hpending : s.pending = none) :
+    s.submit fp i = .error "not-your-turn" := by
+  unfold FS.submit
+  simp [hover, hpending]
+  rfl
+
+/-! ### BTL-11: unreleased source loss and future starts -/
+
+def sourceLossAbility : AbilityDef :=
+  { startup := 3, active := 0, recovery := 4, cooldown := 0, charges := 0,
+    reach := 0, delivery := .contact, restricted := none, aimable := false, target := .own,
+    shape := .single, effects := [], byDamage := false }
+
+def sourceLossPack : FightPack :=
+  { pk := referencePack, abilities := [sourceLossAbility],
+    grants := [], sources := [0], wait := 0, tideStep := 0, tideSurging := 0,
+    tideBound := 0, upkeep := 1, opening := 0, floor := 2, doctrines := 0, decisive := [] }
+
+def sourceLossKnown : Known :=
+  { ability := 0, via := none, clock := some 0, readyAt := 0, uses := 0 }
+
+def sourceLossAction : Action :=
+  { instance_ := 0, ability := 0, via := none, target := none, aim := none, part := none,
+    started := 0, resolveAt := 3, released := false, sourcePart := some 0 }
+
+def sourceLossState (phase : Phase) (action : Option Action) : FS :=
+  let clock : Clock :=
+    { part := some 0, generation := 0, phase, readyAt := 0, action }
+  let x : FX :=
+    { known := [sourceLossKnown], clocks := [clock], band := 0, slot := 0, protecting := none,
+      lastAttacker := none, attackers := [], dealt := 0, kills := 0, assists := 0, lastHit := false,
+      vitalityStart := 1000, woundBy := [], partBy := [] }
+  { fs := [enterFighter referencePack (referenceActor 0 0 [])], xs := [x], now := 1, seq := 0,
+    queue := [], pending := none, work := [], tide := 0, over := false, horizon := -1,
+    deaths := [], friendly := 0, phases := [], evs := [] }
+
+def sourceLossStartupState : FS := sourceLossState .startup (some sourceLossAction)
+
+def sourceLossReadyState : FS := sourceLossState .idle none
+
+def sourceLossSubmit : Submit :=
+  { actor := 0, instance_ := 0, generation := 0, ability := 0, target := -1, part := -1,
+    aim := -1 }
+
+/-- A concrete living fighter loses its clock anchor in startup: cancellation advances the
+generation, records the interruption, and schedules readiness, but that occurrence cannot
+offer a turn while the anchor remains lost. -/
+theorem lost_anchor_cancels_and_blocks_future_start :
+    let lost := FS.fSetCondition sourceLossPack sourceLossStartupState 0 none 0 .crippled
+    ((lost.fx? 0).bind (·.clock? 0)).map (fun k => (k.generation, k.phase, k.action)) =
+        some (1, .recovery, none) ∧
+      lost.pending = none ∧
+      (FS.ready sourceLossPack lost 0 0 1).pending = none := by
+  decide
+
+/-- With the lost-anchor readiness occurrence consumed, the controller has no turn to
+submit against. -/
+theorem lost_anchor_submit_is_refused :
+    let lost := FS.fSetCondition sourceLossPack sourceLossStartupState 0 none 0 .crippled
+    (FS.ready sourceLossPack lost 0 0 1).submit sourceLossPack sourceLossSubmit =
+      .error "not-your-turn" := by
+  apply submit_without_pending_refuses
+  · decide
+  · exact lost_anchor_cancels_and_blocks_future_start.2.2
+
+/-- Positive control: with the same actor and clock but a sound anchor, readiness offers the
+turn and the valid controller input begins an action. -/
+theorem intact_anchor_allows_future_start :
+    let ready := FS.ready sourceLossPack sourceLossReadyState 0 0 0
+    ready.pending = some (0, 0) ∧
+      match ready.submit sourceLossPack sourceLossSubmit with
+      | .error _ => False
+      | .ok begun =>
+        ((begun.fx? 0).bind (·.clock? 0)).any fun k =>
+          (k.phase = .startup && k.action.any fun act => act.ability = 0) = true := by
+  refine ⟨by decide, ?_⟩
+  rfl
+
+/-- A source lost after readiness is queued leaves that turn pending, and submission can
+still begin startup in the model; the public boundary/control interleaving is unproved. -/
+theorem queued_turn_then_source_loss_starts_action :
+    let queued := FS.ready sourceLossPack sourceLossReadyState 0 0 0
+    let lost := FS.fSetCondition sourceLossPack queued 0 none 0 .crippled
+    queued.pending = some (0, 0) ∧ lost.pending = some (0, 0) ∧
+      match lost.submit sourceLossPack sourceLossSubmit with
+      | .error _ => False
+      | .ok begun =>
+        ((begun.fx? 0).bind (·.clock? 0)).any fun k =>
+          (k.phase = .startup && k.action.any fun act => act.ability = 0) = true := by
+  refine ⟨by decide, ?_⟩
+  refine ⟨by decide, ?_⟩
+  rfl
 
 /-- A kill is credited only across sides. -/
 theorem friendly_fall_credits_no_kill (s : FS) (killer fallenSide : Nat) (att : List Nat)
     (h : s.sideOf killer = fallenSide) : s.creditKill killer fallenSide att = s := by
   unfold FS.creditKill
   simp [h]
+
+def assistWitnessFX : FX :=
+  { known := [], clocks := [], band := 0, slot := 0, protecting := none,
+    lastAttacker := none, attackers := [], dealt := 0, kills := 0, assists := 0,
+    lastHit := false, vitalityStart := 1000, woundBy := [], partBy := [] }
+
+def assistWitnessPack : FightPack :=
+  { pk := referencePack, abilities := [], grants := [], sources := [], wait := 0,
+    tideStep := 0, tideSurging := 0, tideBound := 0, upkeep := 1, opening := 0,
+    floor := 2, doctrines := 0, decisive := [] }
+
+def sameSideAssistWitness : FS :=
+  { sourceLossReadyState with
+    fs := [enterFighter referencePack (referenceActor 0 0 []),
+      enterFighter referencePack (referenceActor 1 1 []),
+      enterFighter referencePack (referenceActor 2 1 [])],
+    xs := [assistWitnessFX,
+      { assistWitnessFX with lastAttacker := some 0, attackers := [0, 2] }, assistWitnessFX] }
+
+def sameKillerSideAssistControl : FS :=
+  { sameSideAssistWitness with
+    fs := [enterFighter referencePack (referenceActor 0 0 []),
+      enterFighter referencePack (referenceActor 1 1 []),
+      enterFighter referencePack (referenceActor 2 0 [])] }
+
+def sameSideAssistOutcome : FS := sameSideAssistWitness.fDie assistWitnessPack 1
+
+def killerSideAssistOutcome : FS := sameKillerSideAssistControl.fDie assistWitnessPack 1
+
+/-- Current kill credit records every other attacker as an assist, including an attacker
+on the fallen fighter's side, despite the opposing killer receiving the kill. -/
+theorem same_side_helper_currently_receives_assist :
+    sameSideAssistWitness.sideOf 0 ≠ sameSideAssistWitness.sideOf 1 ∧
+    sameSideAssistWitness.sideOf 2 = sameSideAssistWitness.sideOf 1 ∧
+    (sameSideAssistWitness.fx? 1).any
+      (fun x => x.lastAttacker = some 0 && x.attackers = [0, 2]) = true ∧
+    sameSideAssistOutcome.deaths = [(1, some 0)] ∧
+    sameSideAssistOutcome.evs.head? = some (.died 1 0) ∧
+    sameSideAssistOutcome.life 1 = .dead ∧
+    (sameSideAssistOutcome.fx? 0).any (fun x => x.kills == 1 && x.lastHit) = true ∧
+    (sameSideAssistOutcome.fx? 2).any (fun x => x.assists = 1) = true := by
+  decide
+
+/-- Positive control: a helper on the killer's side is also credited by the current rule. -/
+theorem killer_side_helper_currently_receives_assist :
+    sameKillerSideAssistControl.sideOf 2 = sameKillerSideAssistControl.sideOf 0 ∧
+    (killerSideAssistOutcome.fx? 0).any
+      (fun x => x.kills == 1 && x.lastHit) = true ∧
+    (killerSideAssistOutcome.fx? 2).any
+      (fun x => x.assists = 1) = true := by
+  decide
+
+/-! ### BTL-16: composed defeat and decision ordering -/
+
+def decisiveFallPack : FightPack :=
+  { pk := referencePack, abilities := [], grants := [], sources := [], wait := 0,
+    tideStep := 25, tideSurging := 75, tideBound := 100, upkeep := 1, opening := 0,
+    floor := 2, doctrines := 2, decisive := [1, 3] }
+
+def decisiveFallClock : Clock :=
+  { part := none, generation := 0, phase := .idle, readyAt := 0, action := none }
+
+def decisiveFallFX (clocks : List Clock := []) : FX :=
+  { known := [], clocks, band := 0, slot := 0, protecting := none,
+    lastAttacker := none, attackers := [], dealt := 0, kills := 0, assists := 0,
+    lastHit := false, vitalityStart := 1000, woundBy := [], partBy := [] }
+
+def decisiveFallWitness : FS :=
+  { sourceLossReadyState with
+    fs := [enterFighter referencePack (referenceActor 0 0 []),
+      enterFighter referencePack (referenceActor 1 1 []),
+      enterFighter referencePack (referenceActor 2 1 []),
+      enterFighter referencePack (referenceActor 3 1 [])],
+    xs := [decisiveFallFX [decisiveFallClock], decisiveFallFX,
+      decisiveFallFX [decisiveFallClock], decisiveFallFX [decisiveFallClock]],
+    now := 10, tide := -75 }
+
+def decisiveFallOutcome : FS := decisiveFallWitness.fDie decisiveFallPack 1
+
+def decisiveFallAfterReady : FS :=
+  FS.ready decisiveFallPack (FS.checkEnd decisiveFallPack decisiveFallOutcome) 2 0 0
+
+def decisiveFallSummary : Summary :=
+  { liveHeads := 0, workingHeads := 0, liveEyes := 0, workingEyes := 0, sight := false }
+
+/-- The true fall records death, then exactly one decisive milestone and tide shift; a
+living guard and the second decisive fighter remain, and the next ready decision sees the
+updated tide. -/
+theorem decisive_fall_orders_milestone_tide_before_next_decision :
+    decisiveFallOutcome.evs =
+      [.died 1 (-1), .anat (.anatomy 1 decisiveFallSummary),
+       .bossDefeated 1 (-1) 1, .tide (-75) 75] ∧
+    decisiveFallOutcome.deaths = [(1, none)] ∧
+    decisiveFallOutcome.tide = 75 ∧
+    decisiveFallOutcome.life 1 = .dead ∧
+    decisiveFallOutcome.life 2 = .active ∧
+    decisiveFallOutcome.life 3 = .active ∧
+    decisiveFallAfterReady.pending = some (2, 0) ∧
+    decisiveFallAfterReady.tide = 75 := by
+  decide
+
+def zeroStartFallState : FS :=
+  { decisiveFallWitness with
+    xs := [decisiveFallFX [decisiveFallClock],
+      { decisiveFallFX with vitalityStart := 0 },
+      decisiveFallFX [decisiveFallClock], decisiveFallFX [decisiveFallClock]] }
+
+def zeroStartFallOutcome : FS := zeroStartFallState.fDie decisiveFallPack 1
+
+/-- A decisive actor with no starting vitality still dies, but is not a boss defeat and
+does not alter the tide. -/
+theorem zero_vitality_start_is_not_decisive_defeat :
+    zeroStartFallOutcome.life 1 = .dead ∧
+    zeroStartFallOutcome.tide = zeroStartFallState.tide ∧
+    zeroStartFallOutcome.evs =
+      [.died 1 (-1), .anat (.anatomy 1 decisiveFallSummary)] := by
+  decide
+
+def nonDecisiveFallOutcome : FS :=
+  decisiveFallWitness.fDie { decisiveFallPack with decisive := [3] } 1
+
+/-- An ordinary death is not promoted to a decisive milestone or tide shift. -/
+theorem nondecisive_death_has_no_boss_milestone :
+    nonDecisiveFallOutcome.life 1 = .dead ∧
+    nonDecisiveFallOutcome.tide = decisiveFallWitness.tide ∧
+    nonDecisiveFallOutcome.evs =
+      [.died 1 (-1), .anat (.anatomy 1 decisiveFallSummary)] := by
+  decide
+
+def phaseOnlyOutcome : FS :=
+  decisiveFallWitness.recordPhase decisiveFallPack 3 1
+
+/-- Entering a phase while its fighter is alive records a phase, not a defeat or tide move. -/
+theorem phase_entry_alone_has_no_boss_milestone :
+    phaseOnlyOutcome.life 3 = .active ∧
+    phaseOnlyOutcome.tide = decisiveFallWitness.tide ∧
+    phaseOnlyOutcome.phases.length = 1 ∧
+    phaseOnlyOutcome.evs.head? = some (.phase 3 1) := by
+  decide
+
+def secondDecisiveFallOutcome : FS := decisiveFallOutcome.fDie decisiveFallPack 3
+
+/-- A second decisive fighter remains eligible for its own single milestone and tide
+step; the first fall did not end the field while its guard and opposing side survived. -/
+theorem two_decisive_falls_emit_one_milestone_each :
+    secondDecisiveFallOutcome.evs =
+      [.died 1 (-1), .anat (.anatomy 1 decisiveFallSummary),
+       .bossDefeated 1 (-1) 1, .tide (-75) 75,
+       .died 3 (-1), .anat (.anatomy 3 decisiveFallSummary),
+       .bossDefeated 3 (-1) 1, .tide 75 100] ∧
+    secondDecisiveFallOutcome.deaths = [(1, none), (3, none)] ∧
+    secondDecisiveFallOutcome.tide = 100 ∧
+    secondDecisiveFallOutcome.life 2 = .active ∧
+    secondDecisiveFallOutcome.life 3 = .dead := by
+  decide
 
 end Aincrad.Battle

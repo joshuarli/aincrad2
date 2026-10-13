@@ -19,6 +19,7 @@ private def battleDigest : String :=
 
 private def check (root : String) : IO Unit := do
   let manifestBytes ← IO.FS.readBinFile (root ++ "/release.json")
+  let worldBytes ← IO.FS.readBinFile (root ++ "/content.pack")
   let battleBytes ← IO.FS.readBinFile (root ++ "/battle.pack")
   let manifest ← match parseManifest manifestBytes with
     | .ok value => pure value
@@ -32,6 +33,13 @@ private def check (root : String) : IO Unit := do
   let entry ← match manifest.entries.find? (·.role == Role.battle) with
     | some value => pure value
     | none => throw <| IO.userError "release has no battle entry"
+  let worldEntry ← match manifest.entries.find? (·.role == Role.world) with
+    | some value => pure value
+    | none => throw <| IO.userError "release has no world entry"
+  unless toString worldBytes.size == worldEntry.length do
+    throw <| IO.userError "world payload length differs from the manifest"
+  unless hex worldBytes == worldEntry.digest do
+    throw <| IO.userError "retained world bytes do not match the manifest BLAKE3"
   unless entry.length == "187146" && entry.digest == battleDigest do
     throw <| IO.userError "manifest battle entry differs from the retained subject"
   unless toString battleBytes.size == entry.length do
@@ -55,6 +63,10 @@ private def check (root : String) : IO Unit := do
   unless Battle.bossBridgeOk view.tagCount view.species.length view.doctrineCount
       view.statusCount view.equipmentCount Battle.illfangBridgeInstance do
     throw <| IO.userError "Illfang bridge instance violates decoded ID or phase bounds"
+  let bytesOf (role : Role) : ByteArray :=
+    if role == .world then worldBytes else if role == .battle then battleBytes else ByteArray.empty
+  unless crossFault bytesOf == none do
+    throw <| IO.userError "paired retained world/battle bytes violate the modeled cross-pack checks"
   IO.println s!"release_id={manifest.id}"
   IO.println s!"manifest_blake3={hex manifestBytes}"
   IO.println s!"engine_identity={manifest.engine.semantics}"
@@ -62,6 +74,7 @@ private def check (root : String) : IO Unit := do
   IO.println s!"battle_length={entry.length}"
   IO.println "showcase_body_plan_id=18 instance=matched theorem=showcase_plan_instance_valid"
   IO.println "illfang_bridge=matched theorem=illfang_bridge_instance_valid"
+  IO.println s!"cross_pack_fault=none world_blake3={worldEntry.digest} battle_blake3={entry.digest}"
   IO.println s!"view_counts=tags:{view.tagCount},capacities:{view.capacityCount},species:{view.species.length},doctrines:{view.doctrineCount},statuses:{view.statusCount},equipment:{view.equipmentCount}"
   IO.println "subject_is_closing_release=false"
   IO.println s!"plan_term={reprStr Battle.showcasePlanInstance}"

@@ -1,3 +1,5 @@
+import Aincrad.Time.Admission
+import Aincrad.Time.Boundary
 import Aincrad.Time.Restore
 
 /-!
@@ -9,43 +11,22 @@ world and encounter obligations remain separate.
 
 namespace Aincrad.Time
 
-/-- A session's admission state: the clock and the order of the last admitted input. -/
-structure Admission where
-  now : Nat
-  lastOrder : Nat
-  /-- The window of instants inputs are accepted for, both ends inclusive. -/
-  opened : Nat
-  cutoff : Nat
+/-- TIM-08: ingress accepts only orders above the last accepted server order. -/
+theorem admitted_orders_increase (a : Admission) (instant : SessionInstant) (order : Nat)
+    (h : a.admits instant order) : a.lastOrder < (a.admit order).lastOrder :=
+  ingress_order_is_monotone a instant order h
 
-/-- An input is admitted when it is not in the past, its order is strictly above the last,
-and its instant lies inside the window. -/
-def Admission.admits (a : Admission) (at_ order : Nat) : Prop :=
-  a.now ≤ at_ ∧ a.lastOrder < order ∧ a.opened ≤ at_ ∧ at_ ≤ a.cutoff
+/-- TIM-08: an Act outside its opportunity window cannot be queued. -/
+theorem outside_window_refused (window : Window) (instant : SessionInstant)
+    (h : SessionInstant.before window.cutoff instant) : ¬ window.contains instant :=
+  instant_after_window_cutoff_rejected window instant h
 
-instance (a : Admission) (at_ order : Nat) : Decidable (a.admits at_ order) := by
-  unfold Admission.admits; infer_instance
+theorem expiry_is_exclusive (expires : SessionInstant) : ¬ authorizes expires expires :=
+  plan_expiry_is_exclusive expires
 
-def Admission.admit (a : Admission) (order : Nat) : Admission := { a with lastOrder := order }
-
-/-- TIM-08: admitted orders strictly increase, so two inputs never share an order and
-client timestamps never replace order. -/
-theorem admitted_orders_increase (a : Admission) (at_ order : Nat) (h : a.admits at_ order) :
-    a.lastOrder < (a.admit order).lastOrder := h.2.1
-
-/-- TIM-08: an input outside the window is never admitted, whatever its order. -/
-theorem outside_window_refused (a : Admission) (at_ order : Nat) (h : a.cutoff < at_) :
-    ¬ a.admits at_ order := fun hh => by have := hh.2.2.2; omega
-
-/-- A standing plan authorizes while its expiry is in the future: the expiry instant itself
-is already outside it (exclusive). -/
-def authorizes (expires now : Nat) : Prop := now < expires
-
-theorem expiry_is_exclusive (expires : Nat) : ¬ authorizes expires expires := by
-  unfold authorizes; omega
-
-theorem authority_ends_once (expires now : Nat) (h : ¬ authorizes expires now) :
-    ∀ later, now ≤ later → ¬ authorizes expires later := by
-  intro later hl hh; unfold authorizes at *; omega
+theorem authority_ends_once (expires now : SessionInstant) (h : ¬ authorizes expires now) :
+    ∀ later, now.atOrBefore later → ¬ authorizes expires later :=
+  expired_plan_authority_ends_once expires now h
 
 /-- TIM-09: the live world does not wait for a controller that gave no input: whoever is
 silent takes the standing behavior, and what another person decides never depends on it. -/

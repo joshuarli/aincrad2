@@ -101,9 +101,9 @@ Adding a rule here means adding an invalid fixture for it in the same change.
 ## Evidence record
 
 `a2-verification smoke` writes `.work/evidence/slice/evidence.json` (schema
-`a2-verification-evidence/1`): profile, wire version, BLAKE3 of the adapter, the oracle and the mutated
+`a2-verification-evidence/2`): profile, wire version, BLAKE3 of the adapter, the oracle and the mutated
 adapter, BLAKE3 of the case corpus, every case with both results and its detector, the fixture sets
-checked, and the mutation outcome (patch digest, detector, expected and actual failing cases).
+checked, and the mutation outcome (patch and expectation digests, detector, expected and actual failing cases).
 
 ## Adding an operation (domain-author contract)
 
@@ -211,14 +211,49 @@ projected is recorded as omitted, with a reason, in the domain's extraction regi
 
 - `a2-verification contracts|coverage|matrix|mutations check` load `contracts/<domain>.json`,
   `transitions/<domain>.json`, `extraction/<domain>.json`, `surfaces.json` and `contracts/profiles/*.json`
-  strictly (unknown fields, duplicate identifiers and values outside an enumeration are errors) and print one
+  strictly (unknown fields, duplicate JSON keys recursively after escape decoding, duplicate identifiers,
+  and values outside an enumeration are errors) and print one
   requirement per line with its status. The exit code is zero only when the aggregate is `pass`; a domain whose
   file does not exist yet is `not-run`. Required rows (obligation counts per prefix, matrix rows A01..A50, the
   mutation list) are in `corpus/required.json`. `matrix.json` rows are `{id, contracts, cases, control, status}`.
+  `matrix-evidence.json` (`a2-matrix-evidence/3`) adds a strict state per required row and an explicit closing-release nomination.
+  A nomination binds a retained artifact directory and its manifest digest; the adapter accepts it only when
+  `a2-release::inspect` verifies the full roster, payload digests, metadata and runtime packs, and both the
+  inspected release ID and manifest digest match the independent nomination. A pathname or scope label cannot
+  qualify a release. A `recorded` state names a listed case, its distinct listed control, an explicit evidence kind,
+  the nominated release ID and manifest digest, and a BLAKE3-bound report containing both pair members.
+  Evidence kinds are `boundary` for ordinary same-build case/control observations, `native-fault` for a declared
+  native fault injection, `artifact-fault` for a declared release/artifact fault, and source mutation (the pair
+  header's `source-mutation`) for a registered source patch. Only source mutation requires a registered mutation ID,
+  patch digest and successful mutant build;
+  fault IDs and detectors are typed in the report without inventing source patches. The `a2-matrix-pair/3` report
+  binds the release, driver, server digests, one-field input contrast and declared evidence kind. Each member has
+  its role, input, expected and baseline-observed semantic result, variant-observed result, and an explicit
+  `fired_detector` (not detector metadata). Both baseline observations must match their expected results. A
+  boundary pair has no detector or variant divergence; faulted pairs may diverge only on the unsafe case, which
+  must fire the declared detector, while the valid control remains at its expected result and fires no detector.
+  Reports are read only from the workspace evidence store and reject duplicate keys or pair members. Partial
+  observations remain `not-run`; only the nominated retained manifest can establish the closing subject. Missing or
+  unverifiable report inputs are `unsupported`, never a pass.
   A `modeled` extraction field must appear, under its `Type.field` name, as a `Projected` field of a driver whose
   name is the domain or starts with `<domain>-`. A transition is `mapped` (with a driver), or `blocked` with a
   reason in `notes`; a blocked or unmapped transition makes a contract whose `symbols` name it unable to claim a
-  conformance pass. A contract that names a `reviewer` needs `reviews/<id>.md`.
+  conformance pass. The optional `reviewer` is a string. A formal `model-proof` or `instance-proof` pass needs a
+  named reviewer whose review requirement passes; conformance-only claims may omit a reviewer. Pending or
+  explicitly unreviewed declarations are `not-run` before any review file is opened. A reviewer declaration may
+  name one explicit flat path under `verification/reviews/`, paired with a non-empty reviewer identity before the
+  path; the checker reads that exact path and separately
+  requires the canonical `reviews/<id>.md` document. Without an explicit path, the canonical document is also the
+  review target. Review paths outside that directory and symlinks are rejected. A `model-proof` or
+  `instance-proof` pass needs at least one formal theorem name, and every named theorem must be registered. A
+  named review additionally requires `verification/reviews/<id>.json`, a strict
+  `a2-verification-review/1` certificate whose contract ID, reviewer identity and `approved` decision match the
+  declaration. Its `subject` object binds the plain-language statement digest, profile ID and complete
+  profile-tree digest, each formal theorem's registered statement fingerprint, and a claim digest. The claim digest is BLAKE3
+  over the domain tag `a2-verification-review-claim-v1\0` followed by canonical JSON of the claim's identity,
+  semantics, formal names, dependencies, symbols, assumptions, witnesses, negatives, required evidence classes,
+  cases and gaps; status, owner, priority, reviewer and history are excluded. Missing certificates are `not-run`;
+  malformed, rejected or stale certificates fail. The Markdown document remains a separate requirement.
 - A trace failure is reduced by `shrink::shrink`: only whole steps are removed; profile, domain and initial
   parameters are fixed; kept steps keep input, random values and order; the reduced case must fail with the
   same call and field at its last step. The original is kept beside the reduced case with a `reproducer.json`

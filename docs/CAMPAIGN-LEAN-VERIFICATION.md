@@ -8,17 +8,37 @@ is a deliverable and does not exist yet.
 
 ## Current execution
 
-The owner resumed the campaign on 2026-10-13. The integration branch `lean` now includes `main` at
-`3baf248a`; the intervening owner changes affect documentation and the profiling script, not causal crates
-or engine identity inputs. Four lanes are active: the parked battle and harness branches, the remaining
-session obligations, and release extraction/instance proofs. Branches are merged without rewriting their
-existing history. The previous handoff below remains the starting-state record until integration completes.
+The integration branch `lean` includes the resumed owner baseline `3baf248a` and the documentation refresh
+published separately on `main` through `8e610c37`. Branch histories are preserved through Conventional Commit
+merges. The previous handoff below is a dated starting-state record, not the current task list.
 
-Resume integrations: fresh foundation and world reviews, the repaired mutation harness, and battle B1/B2
-are merged. Battle's focused checks passed; its fresh independent review is underway. The reviews keep full
-obligations distinct from narrower proved slices. The new session oracle is parked after three target build
-failures; compiled Rust/model pieces are being separated from it. World corrections, battle information,
-release instance/extraction work and the independent battle review continue. No close or release gate is claimed.
+At the owner's request, lanes refill as their ownership becomes available, without tranche barriers. Active
+work includes battle hardening, legal-choice privacy, settlement, session restore, foundation boundaries,
+held-out cases, extraction auditing, workflow wiring, loop-cost tooling, dossier, matrix, harness and mutation
+execution. Independent formal and implementation reviews run separately. Coherent commits are reviewed and
+merged as they finish; mutation execution uses four disjoint engine caches with four Cargo jobs each.
+
+Merged: foundation/world/battle/information/release reviews; battle B1/B2; corrected world bounds/nonbalance
+frames; initial review and mutation-evidence checks; source and case inventories; controlled R8 checker;
+connected durability model; fine session boundaries; snapshot-header and decoded bridge checks; retained-byte
+release checks; dossier primitives; body-reference admission and source-loss slices; finite effect footprints;
+and public retained-settlement tests. Fresh review of the new battle/world/settlement statements continues.
+Seven independently reproduced evidence-admission gaps are recorded in evidence-adversarial.md and assigned
+to their owners: duplicate keys, empty proof references, stale reviews, stale mutation subjects, unrelated
+contract credit, unbound matrix releases and surviving wrapper descendants. Dossier request schema 2 is
+developmental; a mandatory contract/case-bound schema 3 is being implemented. The full session
+oracle, fine-input sorting proof and entrywise transfer-balance proof are parked after their three recorded
+failed approaches, outside the accepted Lean source glob.
+
+Last integrated proof gate at `bdcaf67d`: 660 registered theorems, 51 modules, zero non-allow-listed axioms and
+fresh kernel replay passed. New battle/world/settlement rows await fresh review and central registration.
+The actual development server/release passed 13 narrowly scoped recovery records twice; native/hybrid and
+diagnostic boundaries are retained, and both disposable PostgreSQL containers/data were removed. Mutation
+execution has 22 of the 24 canonical detections on its pinned development subject after 156 battle and 108
+world/time baseline conformance cases passed; two setup failures are not detections. Source-binding hardening
+and closing-subject regeneration remain owed. All R8 rows still
+remain nonpassing pending complete, closing-subject case/control evidence. Full coverage, final nomination,
+independent dossier reproduction, performance gates and the campaign close are not claimed.
 
 ## Previous handoff (paused 2026-10-13, at the owner's request)
 
@@ -1023,6 +1043,8 @@ measured by proof lines, case counts or one coverage percentage.
 - 2026-10-13: independent world review found phase/outcome behavior that matches Rust, so retain it as observed rather than change gameplay policy; correct the model's unsupported full-contract claims and preserve the counterexamples. The foundation re-review retains raw-literal horizon rounding, runtime-width tag, retention-selection and implementation-coverage gaps.
 - 2026-10-13: the owner invoked `docs-refresh` during execution. Its comment-only cleanup includes the root manifest and eleven KDL sources; their non-comment bodies are unchanged. This is the limited owner-requested exception to the original root-manifest/content freeze and D7 diff restriction. Dependencies, settings, formats and gameplay remain unchanged; regenerate engine/content/release and execution-evidence bindings after these raw-source changes. Root `Cargo.lock`, the toolchain and numeric envelope stay unchanged.
 - 2026-10-13: the current release extraction census is 2,748 `safety:` rows (2,747 parsed-unmodeled, one omitted), not the handoff's 2,794. A census regression and fresh-review finding retain the 46-row discrepancy. The Python layout generator has been replaced by Rust, and byte-bound showcase/Illfang evidence names a historical release explicitly; it is not evidence for the eventual closing subject.
+- 2026-10-13: the documentation refresh was published separately on `main` through `8e610c37` and merged back into the campaign. The scoped documentation audit reports zero errors (92 warnings, 11 notes); the actual `battlelab check --docs` finds all 18 crates in both routing documents, and the documented isolated allocation-audit command passes all 14 tests. Completed documentation worktrees were removed; an obsolete, uncommitted allocator recipe was discarded after its replacement landed in `OPERATIONS.md`.
+- 2026-10-13: the integrated proof build succeeds with 550 registered declarations, but the statement audit correctly rejects eight old fingerprints after the battle-content view was extended. Refresh only those reviewed semantic closures; do not count the current audit as passing. Durability proofs and actual-executable drill machinery are integrated, while live PostgreSQL drills, session-oracle gaps, composition, dossier qualification and closing gates remain outstanding.
 
 - 2026-10-13: the owner merged large changes into `main` (the history-report redesign: 59 `crates/worldlab` report files and templates; 192 unused telling templates deleted: `crates/content/src/telling.rs` `REQUIRED_TEMPLATES`, `crates/battle-text/src/sheet*.rs`, `content/rules/telling/*.kdl`). Checked: no gameplay, balance, save, pack-schema, wire or format constant changed (`PACK_FORMAT` 85, `SAVE_FORMAT` 77, `PROTOCOL_VERSION` 43, `TELLING_FORMAT` as before); no root `Cargo.toml`/`Cargo.lock`/`rust-toolchain.toml`/`docs/NUMERIC-ENVELOPE.md`/`tools/` file moved. The engine semantics ID did change (a causal crate file, `crates/content/src/telling.rs`, changed), so evidence recorded before this merge is bound to the old identity and is regenerated at the close as planned; `main` was merged into `lean` (a merge commit, so lane branches rebase onto `lean` unchanged) and the D7 reference moves to `9427d2f6`. The campaign's code facts (§4) concern base, sim, battle, runtime, protocol, model, agent and release, none of which changed.
 

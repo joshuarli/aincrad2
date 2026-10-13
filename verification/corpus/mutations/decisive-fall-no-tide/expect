@@ -1,0 +1,8 @@
+class semantic
+paths crates/battle
+# A decisive death records its milestone but does not alter the tide. Detector: battle output.
+detector events
+cases f-second-boss-fall-reaches-the-bound
+command conform
+corpus verification/corpus/battle/fight.trace.jsonl
+mode trace

@@ -52,6 +52,12 @@ principal after revocation, while resolving current actor state requires the act
 matching generation. Cursor ordering is per committed position and ordinal and
 does not confer control authority.
 
+The connected replacement now binds request updates, application ledger, generated
+publication identity and source authority to validated commits and recovery. Its
+bounded domain, proof closure and remaining assumptions are in
+`connected-model.md`; the original isolated slices are retained as historical
+evidence and do not claim that connected protocol coverage.
+
 Focused checks: `lake build Aincrad.Durability.Protocol`,
 `lake env leanchecker --fresh Aincrad.Durability.Protocol` (stdin closed), and
 `lake env .lake/build/bin/audit --registry ../drills/theorems.registry`.

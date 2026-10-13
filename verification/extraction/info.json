@@ -753,14 +753,14 @@
   {
    "path": "crates/battle/src/perception.rs:364",
    "production": "Perceived.side",
-   "reason": "Kept even when not visible. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+    "reason": "Kept for detected targets even when not visible; the actual paired engine case exercises blind view behavior. In BattleRequest side is represented by the allies/enemies lists, not a Perceived.side field. The policy model records side as an observed attribute, not a policy decision.",
    "spec": "Aincrad.Information.World.value",
    "status": "parsed-unmodeled"
   },
   {
    "path": "crates/battle/src/perception.rs:364",
    "production": "Perceived.threat",
-   "reason": "Computed after the not-visible clearing; persists; see F02. Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+    "reason": "Computed after the not-visible clearing and persists for detected unseen targets (F02); it remains a native CombatView field and is not projected into BattleRequest. The policy model records this observed behavior without deciding whether it is permitted.",
    "spec": "Aincrad.Information.World.value",
    "status": "parsed-unmodeled"
   },
@@ -991,7 +991,7 @@
   {
    "path": "crates/sim/src/observation.rs:15",
    "production": "Perceived.species",
-   "reason": "Name string; also used for hurt_parts body lookup; not cleared when not visible (F01). Carried as one classified datum of the abstract world (its class in surfaces.json decides what is shown); the model has no field of this production field of its own.",
+    "reason": "Name string; also used for hurt_parts body lookup; not cleared when not visible (F01). The paired engine view case and BattleRequest projection are distinct: the external serializer returns the species name as kind, while this Lean model records species as an observed attribute and does not adjudicate identity policy.",
    "spec": "Aincrad.Information.World.value",
    "status": "parsed-unmodeled"
   },

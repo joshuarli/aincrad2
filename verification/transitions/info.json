@@ -1096,7 +1096,7 @@
    "failures": [],
    "id": "info.content.bosses.phases_len",
    "kind": "internal",
-   "notes": "VERDICT policy-question (F04): the hidden phase count only filters beliefs the person already holds, but a held (told) belief about a phase beyond the true count is silently dropped, so the briefing depends on a hidden count. below_hp and hp are NOT read anywhere in decision code. [info lane] driven by content-boss-phase-thresholds (BossDef.phases hp and below_hp halved in one world)",
+   "notes": "VERDICT policy-question (F04): the hidden phase count only filters beliefs the person already holds, but a held (told) belief about a phase beyond the true count is silently dropped, so the briefing depends on a hidden count. below_hp and hp are not read by this decision path. The bounded source inventory maps this exact read as boss-phase-count. The earlier threshold mutation was not a phase-count fixture; boss-phase-count-planner-view now validates each World, then adds a synthetic raid and held pattern only to projected Observations, so it is planner-view evidence rather than a whole-world raid pair.",
    "path": "crates/agent/src/agent/briefing.rs:65",
    "preconditions": [
     "viewer has a raid (own RaidStatus.boss)"
@@ -1113,7 +1113,7 @@
    "failures": [],
    "id": "info.content.bosses.raid_min_level.roster",
    "kind": "internal",
-   "notes": "VERDICT permitted as an authored raid ask (docs/agents.md section on raids); not in Observation, so an external controller cannot reproduce the native read (F05).",
+   "notes": "VERDICT permitted as an authored raid ask: raid_min_level is static content compared with the actor's own level or a person already perceived for a call. The content-access inventory maps this exact site under boss-raid-level-ask. It is not in Observation, so external-controller parity remains separate (F05).",
    "path": "crates/agent/src/agent/roster.rs:33",
    "preconditions": [
     "boss named by a call the person holds"
@@ -1130,7 +1130,7 @@
    "failures": [],
    "id": "info.content.bosses.raid_min_level.politics",
    "kind": "internal",
-   "notes": "VERDICT permitted as authored raid ask; same asymmetry (F05).",
+   "notes": "VERDICT permitted as the authored raid ask when joinable_raid has named the boss; the exact direct field site is in boss-raid-level-ask. Observation parity remains separate (F05).",
    "path": "crates/agent/src/agent/guild_politics.rs:141",
    "preconditions": [
     "joinable_raid(view, content) names the boss"
@@ -1147,7 +1147,7 @@
    "failures": [],
    "id": "info.content.bosses.raid_min_level.cohesion",
    "kind": "internal",
-   "notes": "VERDICT permitted: boss from the person's own RaidStatus; fall via believes_fallen (a belief).",
+   "notes": "VERDICT permitted: boss from the person's own RaidStatus; fall via believes_fallen (a belief). The exact direct raid_min_level site is in boss-raid-level-ask.",
    "path": "crates/agent/src/agent/cohesion.rs:34",
    "preconditions": [
     "own raid, leader, guild level > 0"
@@ -1164,7 +1164,7 @@
    "failures": [],
    "id": "info.content.bosses.raid_min_level.scoring",
    "kind": "internal",
-   "notes": "VERDICT permitted: compares with the person's own location, then asks knows_location/route before returning a need.",
+   "notes": "VERDICT permitted: compares with the person's own location, then asks knows_location/route before returning a need. This alias/helper path is outside the direct-site inventory's complete coverage.",
    "path": "crates/agent/src/agent/scoring.rs:99",
    "preconditions": [
     "believes_fallen is false"
@@ -1181,7 +1181,7 @@
    "failures": [],
    "id": "info.content.bosses.location.guild_aim",
    "kind": "internal",
-   "notes": "VERDICT candidate leak (F04, safety): the room location is read from content with no knows_location gate, so a marshal who has never learned the room tells members where it is. Compare routes.rs:761-764 which gates on knows_location. Reproducer: guild aim Boss(b), marshal with an empty map. [info lane] reproduced and fixed (I-F04): agent test a_marshal_does_not_muster_members_to_a_boss_room_they_do_not_know",
+   "notes": "VERDICT candidate leak (F04, safety): the original guild-aim path exposed the room without a knows_location gate. It was reproduced and fixed; current acts checks knows_location before emitting GuildOrder. The boss-room-knowledge-gate test compares unknown and known-room controls, and the bounded inventory maps the exact direct read under boss-room-location.",
    "path": "crates/agent/src/agent/guild_works.rs:43",
    "preconditions": [
     "guild aim is Boss(boss)",
@@ -1200,7 +1200,7 @@
    "failures": [],
    "id": "info.content.bosses.location.methods",
    "kind": "internal",
-   "notes": "VERDICT permitted: guarded by raid_target (routes.rs:656).",
+   "notes": "VERDICT permitted: guarded by raid_target (routes.rs:656), which requires knows_location. The current scanner does not follow the helper result back to this content receiver.",
    "path": "crates/agent/src/agent/methods.rs:175",
    "preconditions": [
     "raid_target requires knows_location(boss.location)"
@@ -1217,7 +1217,7 @@
    "failures": [],
    "id": "info.content.bosses.at_place",
    "kind": "internal",
-   "notes": "VERDICT permitted: the person is standing there.",
+   "notes": "VERDICT permitted: the boss-location comparison is to the person's own current place. The closure projection is outside the lexical inventory.",
    "path": "crates/agent/src/agent/actions.rs:66",
    "preconditions": [
     "place is view.me.location"
@@ -1234,7 +1234,7 @@
    "failures": [],
    "id": "info.content.bosses.announce_valid",
    "kind": "internal",
-   "notes": "VERDICT permitted: validity of a pre-bound act.",
+   "notes": "VERDICT permitted: validates the floor of a pre-bound act whose boss came from a knows_location-gated raid_target. Helper provenance is outside the lexical inventory.",
    "path": "crates/agent/src/agent/actions.rs:182",
    "preconditions": [
     "act already bound from a gated raid_target"
@@ -1252,7 +1252,7 @@
    "failures": [],
    "id": "info.content.bosses.preparation",
    "kind": "internal",
-   "notes": "VERDICT permitted (own raid).",
+   "notes": "VERDICT permitted (own raid); the raid_min_level field is in boss-raid-level-ask.",
    "path": "crates/agent/src/agent/actions.rs:286",
    "preconditions": [
     "own RaidStatus"
@@ -1269,7 +1269,7 @@
    "failures": [],
    "id": "info.content.bosses.qualification",
    "kind": "internal",
-   "notes": "VERDICT permitted: the person is at the boss room or in the raid.",
+   "notes": "VERDICT permitted: the boss is selected from the person's own room or own RaidStatus. The boss-root closure path is outside the lexical inventory.",
    "path": "crates/agent/src/agent/actions.rs:362",
    "preconditions": [
     "own location or own raid"
@@ -1286,7 +1286,7 @@
    "failures": [],
    "id": "info.content.bosses.call_facts",
    "kind": "internal",
-   "notes": "VERDICT permitted: the location only keys a held-belief lookup; nothing is added unless the person holds the belief (actions.rs:891-893).",
+   "notes": "VERDICT permitted: the location only keys a held-belief lookup; nothing is added unless the person holds the belief (actions.rs:891-893). The exact direct field site is listed under boss-room-location.",
    "path": "crates/agent/src/agent/actions.rs:890",
    "preconditions": [
     "boss from a bound AnnounceRaid"
@@ -1303,7 +1303,7 @@
    "failures": [],
    "id": "info.content.bosses.order",
    "kind": "internal",
-   "notes": "VERDICT permitted: the authored order of fronts; the standing boss is the first not believed fallen. Also actions.rs:906 and routes.rs:669.",
+   "notes": "VERDICT permitted: the authored order of fronts; the standing boss is the first not believed fallen. Also actions.rs:906 and routes.rs:669. The runtime helper is intentionally outside the direct field inventory.",
    "path": "crates/agent/src/agent/routes.rs:649",
    "preconditions": [],
    "symbol": "a2_agent::actions::raid_call_facts / routes::standing_boss",
@@ -1319,7 +1319,7 @@
    "failures": [],
    "id": "info.content.bosses.raid_level_asked",
    "kind": "internal",
-   "notes": "VERDICT permitted as authored ask; the standing boss is the first not believed fallen.",
+   "notes": "VERDICT permitted as authored ask; the standing boss is the first not believed fallen. The helper-mediated read is not a direct field site in the lexical inventory.",
    "path": "crates/agent/src/agent/routes.rs:653",
    "preconditions": [],
    "symbol": "a2_agent::routes::raid_level_asked",
@@ -1334,7 +1334,7 @@
    "failures": [],
    "id": "info.content.bosses.muster",
    "kind": "internal",
-   "notes": "VERDICT permitted: guarded by raid_target at methods.rs:181.",
+   "notes": "VERDICT permitted: guarded by raid_target at methods.rs:181, which requires knows_location. Helper provenance is outside the lexical inventory.",
    "path": "crates/agent/src/agent/routes.rs:662",
    "preconditions": [
     "boss from raid_target (knows_location)"
@@ -1352,7 +1352,7 @@
    "failures": [],
    "id": "info.content.bosses.can_announce",
    "kind": "internal",
-   "notes": "VERDICT permitted: result is a bool and every branch refuses, so the evaluation order only changes the diagnostic Reason.",
+   "notes": "VERDICT permitted: the result is a bool and every refusal branch rejects the call; evaluation order changes the diagnostic Reason. The direct location and raid_min_level accesses are inventoried, while helper-mediated behavior remains out of scope.",
    "path": "crates/agent/src/agent/routes.rs:705",
    "preconditions": [],
    "symbol": "a2_agent::routes::can_announce_raid",
@@ -1367,7 +1367,7 @@
    "failures": [],
    "id": "info.content.bosses.selectors",
    "kind": "internal",
-   "notes": "VERDICT permitted.",
+   "notes": "VERDICT permitted: BossRoom and OwnRaidBossRoom selectors require held location knowledge. The exact direct reads are listed under boss-room-location.",
    "path": "crates/agent/src/agent/routes.rs:761",
    "preconditions": [
     "knows_location gate (raid_target / explicit)"
@@ -1384,7 +1384,7 @@
    "failures": [],
    "id": "info.content.bosses.joinable",
    "kind": "internal",
-   "notes": "VERDICT permitted as authored ask; the other person's level is perceived.",
+   "notes": "VERDICT permitted as authored ask; the other person's level is perceived. The direct raid_min_level access is listed under boss-raid-level-ask.",
    "path": "crates/agent/src/agent/social.rs:340",
    "preconditions": [
     "person is in here.players"
@@ -1401,7 +1401,7 @@
    "failures": [],
    "id": "info.content.encounter_tables.field_treat",
    "kind": "internal",
-   "notes": "VERDICT candidate (F04, policy-question): the creature kinds a place can hold are read from content, not from any perception or belief. Gated only by a danger belief and the person's own location.",
+   "notes": "VERDICT candidate (F04, policy-question): the creature kinds a place can hold are read from content, not from any perception or belief. Gated only by a danger belief and the person's own location. The source inventory identifies both direct encounter-table roots; no discriminating real-agent pair or policy ruling is claimed.",
    "path": "crates/agent/src/agent/actions.rs:1025",
    "preconditions": [
     "a held ZoneDanger belief > 0 with enough confidence"
@@ -1419,7 +1419,7 @@
    "failures": [],
    "id": "info.content.recipes.untaught",
    "kind": "internal",
-   "notes": "VERDICT candidate (F04, policy-question): experimentation chooses among every recipe of the craft by hidden identity and difficulty. Documented mechanic (agents.md); not available to an external controller (F05). Also model/craft.rs:46-50 and actions.rs:558, family.rs:26. [info lane] driven by content-recipe-the-observer-was-not-taught; reported as observed when decisions move",
+   "notes": "VERDICT: authorized static-knowledge mechanic, not a hidden-information violation. `craft_recipes` defines untaught practice candidates as recipes the person can work out from the craft's static content, as documented in docs/COOKING.md §5. The data is not part of the external controller's Observation, so controller parity remains separate (F05). The selected direct runtime helper calls are listed under recipe-work-out. Also model/craft.rs:46-50 and actions.rs:558, family.rs:26. [2026-10-13 real pack] content-recipe-the-observer-was-not-taught records a one-point difficulty change at the selected recipe's work-out threshold: the craft_recipes(untaught) candidate flips true->false while Observation, review and full a2_agent::decide Turn stay equal; equality in this setup is not a general safety result. learned-recipe-enables-practice-candidate is its own-knowledge control (known candidate false->true below threshold). [2026-10-13 controlled loaded-pack planner fixture] reviewed-recipe-threshold-changes-turn starts with equal observations, then the same +1 content change changes the proficiency-goal review plan; each plan is installed in mind before the subsequent a2_agent::decide Turn comparison, and post-review observations are measured separately. learned-recipe-changes-practice-turn enables that plan below threshold and changes the Turn. This tests a bounded path, not every content read; the previous review's full-turn divergence remains a dated finding, not inferred from real-pack equality.",
    "path": "crates/agent/src/agent/craft.rs:168",
    "preconditions": [
     "career craft held, proficiency >= difficulty + work_out_margin"
@@ -1437,7 +1437,7 @@
    "failures": [],
    "id": "info.content.books.shop_teaches",
    "kind": "internal",
-   "notes": "VERDICT candidate (F04, policy-question): a person decides to buy on what an unread book teaches. Also materials.rs:96,145,166 for books in the pack and rewards.",
+   "notes": "VERDICT candidate (F04, policy-question): a person decides to buy on what an unread book teaches. The direct inventory only covers book-table presence checks; it cannot follow closure/helper projections into BookDef.teaches. Also materials.rs:96,145,166 for books in the pack and rewards. No policy ruling or discriminating paired case is claimed.",
    "path": "crates/agent/src/agent/life/making/materials.rs:131",
    "preconditions": [
     "book offered by a vendor here"
@@ -1454,7 +1454,7 @@
    "failures": [],
    "id": "info.content.chests.known",
    "kind": "internal",
-   "notes": "VERDICT permitted: keyed by a held belief.",
+   "notes": "VERDICT permitted: selected by a held ChestUnopened belief and confidence threshold. Direct table reads are inventoried as chests-known-belief; there is no dedicated paired content mutation case yet.",
    "path": "crates/agent/src/agent/life/making/materials.rs:331",
    "preconditions": [
     "ChestUnopened belief with confidence"
@@ -1471,7 +1471,7 @@
    "failures": [],
    "id": "info.content.waters.hidden",
    "kind": "internal",
-   "notes": "VERDICT permitted: hidden waters need a belief (water.rs:52, wants.rs:66, leisure.rs:107).",
+   "notes": "VERDICT permitted: hidden waters need a HiddenWater belief and location knowledge (water.rs:52, wants.rs:66, leisure.rs:107). Direct water-table expressions are listed under water-location-and-catch-rules; closure projections remain outside the lexical map.",
    "path": "crates/agent/src/agent/life/water.rs:50",
    "preconditions": [
     "HiddenWater belief for a hidden water; knows_location"
@@ -1488,7 +1488,7 @@
    "failures": [],
    "id": "info.content.waters.lines",
    "kind": "internal",
-   "notes": "VERDICT permitted: documented comment water.rs:54-56.",
+   "notes": "VERDICT permitted: secret catch lines require a FishRises belief, as documented at water.rs:54-56. Catch-detail projections through iterator closures are not exhaustively represented in the direct field inventory.",
    "path": "crates/agent/src/agent/life/water.rs:57",
    "preconditions": [
     "has_a_secret(line) requires a FishRises belief; the great fish is public talk"
@@ -1506,7 +1506,7 @@
    "failures": [],
    "id": "info.content.game.stock",
    "kind": "internal",
-   "notes": "VERDICT permitted: authored maximum used as a planning estimate (comment game.rs:50-52); locations filtered by knows_location (game.rs:90).",
+   "notes": "VERDICT permitted: authored maximum used as a planning estimate (game.rs:50-52); remote locations are filtered by knows_location (game.rs:90). Direct table roots are listed under game-planning-stock; no dedicated paired mutation case is claimed.",
    "path": "crates/agent/src/agent/life/game.rs:53",
    "preconditions": [
     "game at a location other than here"
@@ -1523,7 +1523,7 @@
    "failures": [],
    "id": "info.content.facts.price",
    "kind": "internal",
-   "notes": "VERDICT permitted: public rules of the knowledge trade. FactKindDef.truth, secrecy and lie_allowed are not read in decision code.",
+   "notes": "VERDICT permitted: public rules of the knowledge trade. Direct price/news sites are listed under knowledge-trade-rules; FactKindDef.truth, secrecy and lie_allowed are not direct reads in the scanned decision sources. The lexical scan does not prove absence through helpers or closures.",
    "path": "crates/agent/src/agent/life/bar.rs:20",
    "preconditions": [],
    "symbol": "a2_agent::life::bar::asked (and methods.rs:249-288, social.rs:95-101,479-481, scoring.rs:73, careers.rs:143)",
@@ -1539,7 +1539,7 @@
    "failures": [],
    "id": "info.content.map.edges",
    "kind": "internal",
-   "notes": "VERDICT permitted: only edges already in Own.map; EdgeDef.hidden, difficulty and opens are not read here.",
+   "notes": "VERDICT permitted: only edges already in Own.map; EdgeDef.hidden, difficulty and opens are not read here. The three direct fields used by MapView::ways are listed under known-map-edges; no separate mutation pair is claimed.",
    "path": "crates/model/src/view.rs:148",
    "preconditions": [
     "map.ways() ids only"
@@ -1556,7 +1556,7 @@
    "failures": [],
    "id": "info.content.rules.bulk",
    "kind": "internal",
-   "notes": "VERDICT permitted: the rulebook shared with every controller. Content has no field that decision code reads for truth: world state (stocks, positions, wallets) is not in Content.",
+   "notes": "VERDICT permitted: authored rulebook tables shared with every controller. The bounded scanner maps selected information-sensitive direct paths only; all remaining Content reads are explicitly unmapped, and this row is not an exhaustive rulebook audit. World truth such as live stocks, positions and wallets is not in Content.",
    "path": "crates/agent/src/agent/actions.rs:1119",
    "preconditions": [],
    "symbol": "a2_agent / a2_model (tuning, agent_scoring, verbs, methods, goals, traits, considerations, curves, careers, items, locations, runtime ...)",

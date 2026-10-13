@@ -77,26 +77,72 @@ theorem no_disclose_fails_positive_control : ¬ Sensitive noDisclose := by
     | (funext i; cases i <;> simp [trapFields, witnessField, authorizes, trapWorld, noDisclose])
     | simp [trapFields, witnessField, authorizes, trapWorld]
 
-/-- A belief projector that replaces the held value with the truth. -/
-def truthReplacing (w : BeliefWorld) (a : Observer) (k : Nat) : Option BeliefView :=
-  (w.held a k).map fun c => ⟨w.truth k, c.confidence, recalled c.confidence (w.share a)⟩
+private def beliefWitness : BeliefWorld :=
+  { truth := fun _ => 1, held := fun _ _ => some ⟨2, 700, 0, .observed⟩,
+    share := fun _ => 500, itemAuthor := fun _ => none }
 
-theorem truth_replacing_fails_preservation :
-    ¬ ∀ (w : BeliefWorld) (a : Observer) (k : Nat),
-      (truthReplacing w a k).map (·.value) = (w.held a k).map (·.value) := by
+/-- Returning no claims loses a held belief and also invents absence for an empty store. -/
+def emptyBeliefs : BeliefProjector := fun _ _ _ => none
+
+theorem empty_beliefs_fails_faithfulness : ¬ BeliefFaithful emptyBeliefs := by
   intro h
-  have := h { truth := fun _ => 1, held := fun _ _ => some ⟨2, 700, 0⟩, share := fun _ => 500 } 0 0
-  simp [truthReplacing] at this
+  have hf := h beliefWitness 0 0
+  simp [BeliefFaithful, emptyBeliefs, beliefWitness] at hf
+
+/-- A belief projector that replaces the held value with the truth. -/
+def truthReplacing : BeliefProjector := fun w a k =>
+  (w.held a k).map fun c =>
+    ⟨w.truth k, c.confidence, recalled c.confidence (w.share a), projectSource w.itemAuthor c.source⟩
+
+theorem truth_replacing_fails_faithfulness : ¬ BeliefFaithful truthReplacing := by
+  intro h
+  have hf := h beliefWitness 0 0
+  simp [BeliefFaithful, truthReplacing, beliefWitness, projectSource, recalled] at hf
 
 /-- A belief projector that does not scale confidence by the retrieval share. -/
-def unscaled (w : BeliefWorld) (a : Observer) (k : Nat) : Option BeliefView :=
-  (w.held a k).map fun c => ⟨c.value, c.confidence, c.confidence⟩
+def unscaled : BeliefProjector := fun w a k =>
+  (w.held a k).map fun c =>
+    ⟨c.value, c.confidence, c.confidence, projectSource w.itemAuthor c.source⟩
 
-theorem unscaled_fails_the_share :
-    ¬ ∀ (w : BeliefWorld) (a : Observer) (k : Nat),
-      unscaled w a k = projectBelief w a k := by
+theorem unscaled_fails_faithfulness : ¬ BeliefFaithful unscaled := by
   intro h
-  have := h { truth := fun _ => 1, held := fun _ _ => some ⟨2, 700, 0⟩, share := fun _ => 500 } 0 0
-  simp [unscaled, projectBelief, recalled] at this
+  have hf := h beliefWitness 0 0
+  simp [BeliefFaithful, unscaled, beliefWitness, projectSource, recalled] at hf
+
+/-- A book provenance projected without consulting its item author loses the guide attribution. -/
+def sourceErasing : BeliefProjector := fun w a k =>
+  (projectBelief w a k).map fun v => { v with source := .observed }
+
+theorem source_erasing_fails_faithfulness : ¬ BeliefFaithful sourceErasing := by
+  intro h
+  let bookWorld : BeliefWorld :=
+    { truth := fun _ => 1, held := fun _ _ => some ⟨2, 700, 0, .book 4⟩,
+      share := fun _ => 1000, itemAuthor := fun item => if item = 4 then some 9 else none }
+  have hf := h bookWorld 0 0
+  simp [BeliefFaithful, sourceErasing, bookWorld, projectBelief, projectSource, recalled] at hf
+
+/-- A faulty told-event path that silently replaces the teller's incident with the true doer. -/
+def applyClaimLeaky (w : ClaimWorld) : ClaimEvent → ClaimWorld
+  | .told teller hearer i =>
+      { w with held := fun h =>
+          if h = hearer then { i with doer := w.actDoer i.key, basis := .told teller } :: w.held h
+          else w.held h }
+  | e => applyClaim w e
+
+theorem truth_reading_told_fails_same_event_independence :
+    ¬ ∀ (w1 w2 : ClaimWorld) (teller hearer : Observer) (i : Incident),
+      ClaimStoresEqual w1 w2 →
+      ClaimStoresEqual (applyClaimLeaky w1 (.told teller hearer i))
+        (applyClaimLeaky w2 (.told teller hearer i)) := by
+  intro h
+  let w1 : ClaimWorld :=
+    { actDoer := (fun _ => 1), held := (fun _ => []), presumed := (fun _ _ _ => none),
+      knows := (fun _ _ => none), answers := (fun _ _ => (0, 0)) }
+  let w2 : ClaimWorld := { w1 with actDoer := (fun _ => 2) }
+  let i : Incident := ⟨3, 0, .saw, 7⟩
+  have heq : ClaimStoresEqual w1 w2 := by simp [ClaimStoresEqual, w1, w2]
+  have hafter := h w1 w2 4 5 i heq
+  have heldAtHearer := congrFun hafter.1 5
+  simp [ClaimStoresEqual, applyClaimLeaky, w1, w2, i] at heldAtHearer
 
 end Aincrad.Information.Weakened

@@ -6,7 +6,8 @@
    "assumptions": [],
    "cases": [
     "recipes body-location-id-not-dense, body-edge-id-not-dense, body-edge-to-missing-location, body-level-range-inverted: production and reader both answer invalid-runtime-content-world",
-    "control-shipped: the reader and production agree on location_count, edge_count and the digest of the edge endpoints"
+    "control-shipped: the reader and production agree on location_count, edge_count and the digest of the edge endpoints",
+    "ShowcaseEvidence runner: the selected decoded body-plan instance is matched to nonempty battle bytes from historical release 0e0167ad70ef5fb5e8fecff976e63f885492defd8297060e6ac0873517880d7b"
    ],
    "depends": [
     "Aincrad.Content.Body.Loc",
@@ -44,7 +45,8 @@
    "history": [
     "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
     "tranche R1b: world location graph decoded and validated",
-    "R7: exact-byte checker matched the showcase body and Illfang boss bridge against closed Lean instances from a retained historical release; this does not cover the closing release or world-side bridge links"
+    "R7: exact-byte checker matched the showcase body and Illfang boss bridge against closed Lean instances from a retained historical release; this does not cover the closing release or world-side bridge links",
+    "R1 continuation: the exact-byte runner checks the selected plan and modeled battle/world cross-links against digested nonempty pack bytes; this remains historical-instance evidence, not release closure"
    ],
    "id": "REL-01",
    "negatives": [
@@ -76,6 +78,8 @@
    "assumptions": [],
    "cases": [
     "recipes battle-part-parent-out-of-range, battle-parts-attached-in-a-cycle, battle-part-integrity-not-positive: production and reader both answer invalid-runtime-content-battle",
+    "recipe battle-bridge-boss-species-out-of-range: production and reader both refuse an out-of-range battle bridge species on development release ff50fa5440c413ee594b1a31ac70d09cd051e347a8b3408265a5257ec1cd7c9e",
+    "ShowcaseEvidence runner: `crossFault` returns none for digest-checked nonempty world and battle bytes from historical release 0e0167ad70ef5fb5e8fecff976e63f885492defd8297060e6ac0873517880d7b; selected Illfang and body-plan instances match",
     "control-shipped: the reader decodes 23 body plans (all parts, tags, capacities) and 184 species of the shipped battle pack and finds no fault; counts agree with production's export"
    ],
    "depends": [
@@ -89,29 +93,35 @@
     "Aincrad.Content.Battle.read",
     "Aincrad.Content.Battle.BossBridge",
     "Aincrad.Content.Battle.BossPhase",
-    "Aincrad.Content.Battle.bossBridgeOk"
+    "Aincrad.Content.Battle.bossBridgeOk",
+    "Aincrad.Content.Battle.bridgeBossFault",
+    "Aincrad.Content.crossFault"
    ],
    "evidence": [
     "model-proof",
     "instance-proof",
-    "checker-run"
+    "checker-run",
+    "conformance"
    ],
    "formal": [
     "Aincrad.Content.Battle.planFault_none",
+    "Aincrad.Content.Battle.bridgeBossFault_none",
+    "Aincrad.Content.crossFault_none_requires_battle_bridge",
     "Aincrad.Content.Battle.plan_witness",
     "Aincrad.Content.Battle.showcase_plan_instance_valid",
     "Aincrad.Content.Battle.illfang_bridge_instance_valid"
    ],
    "gaps": [
     "coverage is the anatomy of the battle pack: body plans, parts, tag and capacity references, parent graph, capacity totals and species body references; the whole battle pack is framed to its last byte by the generated layout, while abilities, effects, wounds and non-boss bridge fields are skipped: source/target/effect/material/survival contract compatibility for abilities is NOT stated",
-    "world-boss bridge records are decoded and the selected Illfang instance is range/phase-checked; its species ID is matched to the decoded `illfang` species, but world-side boss, pattern, drop and carried-weapon links are not proved, nor is the whole bridge validator",
+    "`bridgeBossFault` checks the decoded battle bridge's species/sentinel IDs, phase order and doctrine/status/equipment/tag bounds; world-side boss/species mirror, phase-threshold, pattern, drop-item and carried-weapon compatibility remain unproved",
     "the closed showcase body and Illfang bridge values are matched to payload bytes by a Lean checker run on a retained historical release, not the closing release; the kernel theorems prove only plan structure and selected bridge ID/phase bounds",
     "survival groups are decoded (part.survival) and range-checked only"
    ],
    "history": [
     "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
     "R1c: battle bodies decoded and validated",
-    "R7: selected Illfang bridge fields decoded; closed showcase and Illfang instances checked against retained historical battle bytes"
+    "R7: selected Illfang bridge fields decoded; closed showcase and Illfang instances checked against retained historical battle bytes",
+    "R1 continuation: cross-pack acceptance now rejects a battle bridge that fails `bridgeBossFault`; exact-byte mutant checked an out-of-range bridge species on development release ff50fa5440c413ee594b1a31ac70d09cd051e347a8b3408265a5257ec1cd7c9e"
    ],
    "id": "REL-02",
    "negatives": [],
@@ -629,22 +639,6 @@
   },
   {
    "area": "release",
-   "assumptions": [],
-   "cases": [
-    "recipe retain-after-change (source directory moved after verification: no recompilation, no fallback)"
-   ],
-   "depends": [],
-   "evidence": [
-    "model-proof",
-    "conformance"
-   ],
-   "formal": [],
-   "gaps": [
-    "the compiler-free consumer graph (crates/worldlab/tests/consumer_graph.rs) is production's own test; no model statement yet (next tranche)"
-   ],
-   "history": [
-    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases"
-   ],
    "id": "REL-10",
    "negatives": [],
    "owner": "release",
@@ -654,12 +648,46 @@
    "statement": "Loading introduces no calibration change, RNG use, scheduling or hidden source fallback.",
    "status": {
     "conformance": "inconclusive",
-    "model-proof": "not-run"
+    "model-proof": "inconclusive"
    },
-   "symbols": [
-    "a2_release::inspect (crates/release/src/loader.rs:137)"
+   "assumptions": [
+    "inspection is a synchronous local read; this case does not measure host-global calibration, RNG or scheduler state"
    ],
-   "witnesses": []
+   "cases": [
+    "release_consumer_normal_and_build_graph_excludes_cardinal: the consumer graph does not compile or link the content compiler",
+    "source-tree-cannot-replace-missing-battle: with authoring sources present in the checkout, production and Lean both refuse a release missing battle.pack on development artifact ff50fa5440c413ee594b1a31ac70d09cd051e347a8b3408265a5257ec1cd7c9e",
+    "recipe retain-after-change: the source directory moves after verification without recompilation or fallback; production and Lean pass all six steps, including relocation and archive, on development artifact ff50fa5440c413ee594b1a31ac70d09cd051e347a8b3408265a5257ec1cd7c9e",
+    "Aincrad.Content.readPayloads_missing_file_refuses: the model cannot read a declared role from another source when it is missing from the supplied Snapshot"
+   ],
+   "evidence": [
+    "conformance",
+    "model-proof"
+   ],
+   "gaps": [
+    "the compiler-free consumer graph is a production test, not a modeled statement; the model theorem covers only Snapshot.files and does not refine the production filesystem; calibration non-mutation, RNG non-use and scheduling non-use have not been instrumented or formally modeled",
+    "relocation/archive evidence concerns retained bytes and does not prove every loader call is free of other host effects"
+   ],
+   "history": [
+    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
+    "R1 continuation: source fallback has a targeted missing-payload negative, compiler-free dependency-graph evidence, and relocated retained-byte conformance on development artifact ff50fa5440c413ee594b1a31ac70d09cd051e347a8b3408265a5257ec1cd7c9e; REL-10 remains inconclusive outside that scope"
+   ],
+   "symbols": [
+    "a2_release::inspect (crates/release/src/loader.rs:137)",
+    "a2_worldlab::release_consumer_normal_and_build_graph_excludes_cardinal (crates/worldlab/tests/consumer_graph.rs)"
+   ],
+   "depends": [
+    "Aincrad.Content.inspect",
+    "Aincrad.Content.inspect_uses_one_read",
+    "Aincrad.Content.readPayloads_ok"
+   ],
+   "formal": [
+    "Aincrad.Content.inspect_uses_one_read",
+    "Aincrad.Content.readPayloads_missing_file_refuses"
+   ],
+   "witnesses": [
+    "Aincrad.Content.inspect_uses_one_read",
+    "Aincrad.Content.readPayloads_missing_file_refuses"
+   ]
   },
   {
    "area": "release",
@@ -669,11 +697,15 @@
     "the independent reader reads the retained bytes of the nine files; it states the manifest, build-inputs and effective-calibration documents, the framing of all six packs, and selected battle body and boss-bridge fields"
    ],
    "cases": [
-    "recipes entry-format-wrong, pack-bad-format-battle, calibration-format-3, recipe-format-2, variant-format-2, manifest-release-format-2, swap-packs-rebound: format numbers of the release roles and the pack headers"
+    "recipes entry-format-wrong, pack-bad-format-battle, calibration-format-3, recipe-format-2, variant-format-2, manifest-release-format-2, swap-packs-rebound: format numbers of the release roles and the pack headers",
+    "adapter test world_snapshot_bytes_roundtrip_and_old_format_is_refused: production A2SV/77 snapshot bytes restore identically and v76 is refused"
    ],
    "depends": [
     "Aincrad.Content.Role.format",
-    "Aincrad.Content.entryError"
+    "Aincrad.Content.entryError",
+    "Aincrad.Content.WorldSave.parse",
+    "Aincrad.Content.WorldSave.versionOf",
+    "Aincrad.Content.WorldSave.headerLength"
    ],
    "evidence": [
     "model-proof",
@@ -681,14 +713,20 @@
     "recovery-drill"
    ],
    "formal": [
-    "Aincrad.Content.validateCore_ok"
+    "Aincrad.Content.validateCore_ok",
+    "Aincrad.Content.WorldSave.truncated_header_is_refused",
+    "Aincrad.Content.WorldSave.format_is_the_supported_world_save_version",
+    "Aincrad.Content.WorldSave.parse_preserves_state_slice",
+    "Aincrad.Content.WorldSave.parse_rejects_unsupported_version"
    ],
    "gaps": [
     "covered: the format numbers of the manifest, the two JSON payloads and the six pack headers",
-    "not covered: snapshot and session-checkpoint formats and their relation to a content fingerprint (world and runtime lanes, drills)"
+    "covered: the A2SV/77 world-save frame preserves the opaque postcard state slice and refuses unsupported versions; production snapshot restore roundtrips those bytes exactly",
+    "not covered: postcard state decoding and invariant validation, session-checkpoint formats, or the relation to a content fingerprint (world and runtime lanes, drills)"
    ],
    "history": [
-    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases"
+    "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
+    "R1 continuation: independent A2SV/77 frame model and state-slice theorem; focused production snapshot roundtrip and v76 refusal test"
    ],
    "id": "REL-11",
    "negatives": [],

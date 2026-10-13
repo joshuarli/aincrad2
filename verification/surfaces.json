@@ -1870,7 +1870,7 @@
     {
      "class": "authorized-perception",
      "name": "name",
-     "notes": "LEAK-CANDIDATE: a person's name is returned for a combatant that is not visible; see surfaces-findings F01.",
+     "notes": "LEAK-CANDIDATE: observed behavior: the request returns a person's name for a detected combatant even when visible is false (observation.rs:18,23). Whether a nonvisual channel should reveal identity remains a policy question (F01).",
      "ordering": "allies then enemies, each in actor order",
      "precision": "exact",
      "provenance": "sim/src/observation.rs:18 name() from PendingBattle.party"
@@ -1878,7 +1878,7 @@
     {
      "class": "authorized-perception",
      "name": "kind",
-     "notes": "LEAK-CANDIDATE: species name returned although visible=false (perception.rs:399 keeps species for a blind viewer); see F01. Blindness tests do not cover it.",
+     "notes": "LEAK-CANDIDATE: observed source behavior: species name is returned for a detected target although visible=false (perception.rs:399; observation.rs:23). The native CombatView pair records species as observed; whether the external request should identify an unseen person remains open (F01).",
      "ordering": "allies then enemies, each in actor order",
      "precision": "exact",
      "provenance": "sim/src/observation.rs:23 pack.species[seen.species].name"
@@ -2902,7 +2902,7 @@
     {
      "class": "authorized-perception",
      "name": "side",
-     "notes": "LEAK-CANDIDATE: kept exact when not visible (perception.rs:398); allegiance of an unseen combatant is known (F01).",
+     "notes": "LEAK-CANDIDATE: observed behavior: side is kept exact for a detected target when not visible (perception.rs:398), so the engine places an unseen target on its side's list. This is recorded, not adjudicated as a disclosure violation (F01).",
      "ordering": "n/a",
      "precision": "exact",
      "provenance": "battle/src/perception.rs:364 perceive (visible fields cleared at :414-418)"
@@ -2910,7 +2910,7 @@
     {
      "class": "authorized-perception",
      "name": "species",
-     "notes": "LEAK-CANDIDATE: perception.rs:399 assigns species before the not-visible clearing at :414-418 and never resets it, so a blind viewer keeps the species of every detected combatant; species determines body parts, tags and knowledge subjects read through ViewLens (perception.rs:452,479,492,509,513). See F01.",
+     "notes": "LEAK-CANDIDATE: observed behavior: a detected target's species remains exact when not visible (perception.rs:399,414-418); the native CombatView retains it for ViewLens body parts, tags and knowledge subjects (perception.rs:452,479,492,509,513). This is recorded, not adjudicated as a disclosure violation (F01).",
      "ordering": "n/a",
      "precision": "exact",
      "provenance": "battle/src/perception.rs:364 perceive (visible fields cleared at :414-418)"
@@ -3078,7 +3078,7 @@
     {
      "class": "authorized-perception",
      "name": "threat",
-     "notes": "LEAK-CANDIDATE: how much this combatant has hurt the viewer, in threat_step bands, computed after the not-visible clearing (perception.rs:419-420) so it persists for an unseen attacker; arguably felt, not seen. See F02.",
+     "notes": "LEAK-CANDIDATE: observed behavior: threat_step bands persist for a detected unseen attacker (perception.rs:419-420) and reflect damage the viewer has taken from that combatant. This is recorded, not adjudicated as a disclosure violation (F02).",
      "ordering": "n/a",
      "precision": "banded",
      "provenance": "battle/src/perception.rs:364 perceive (visible fields cleared at :414-418)"

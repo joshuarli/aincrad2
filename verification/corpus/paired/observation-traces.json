@@ -1,0 +1,64 @@
+{
+  "schema": "a2-observation-traces/1",
+  "truth_secret": {
+    "field": "self.col",
+    "holder": 1,
+    "balancing_holder": 2,
+    "transfer": 1,
+    "policy_class": "own-state",
+    "observer_relation": "stranger",
+    "precision": "exact"
+  },
+  "cases": [
+    {
+      "id": "session-observation-decision-journal-reads-inert",
+      "contract": "INF-10",
+      "expected": "World::hash and GameSession::digest remain equal to their before-read and unread baselines",
+      "reads": [
+        "GameSession::observe serialized Observation",
+        "a2_agent::decide serialized Turn",
+        "GameSession::decisions",
+        "World::journal",
+        "GameSession::opportunities"
+      ]
+    },
+    {
+      "id": "stranger-through-action-restore-revocation",
+      "contract": "INF-12",
+      "expected": "equal observation and decision traces until a policy-authorized disclosure boundary",
+      "same_inputs": [
+        "TakeControl(actor=0,generation=1)",
+        "Act(actor=0,action=Wait(1))",
+        "checkpoint and restore both sessions",
+        "settle the admitted action",
+        "RevokeControl(actor=0,generation=2)"
+      ],
+      "policy_boundary": {
+        "class": "own-state",
+        "relation": "stranger",
+        "authorized": false,
+        "precision": "exact"
+      }
+    },
+    {
+      "id": "holder-control-authorizes-wallet-disclosure",
+      "contract": "INF-12",
+      "expected": "after the same TakeControl input, actor 1 may observe its exact own wallet value",
+      "same_input": "TakeControl(actor=1,generation=1)",
+      "viewer_change": "actor 0 stranger to actor 1 holder",
+      "permitted_difference": "self.col",
+      "policy_boundary": {
+        "class": "own-state",
+        "relation_before": "stranger",
+        "authorized_before": false,
+        "relation_after": "holder",
+        "authorized_after": true,
+        "precision": "exact"
+      },
+      "limits": [
+        "does not test server principal authentication",
+        "does not assert noninterference after this authorized boundary"
+      ]
+    }
+  ]
+}
