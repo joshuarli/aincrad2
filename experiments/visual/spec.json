@@ -898,7 +898,17 @@
     "mock": 2,
     "subject": 0,
     "comparable": true
-   }
+   },
+   "waivers": [
+    {
+     "gate": "height",
+     "reason": "the mock drew this kind without the blows strip, the doctrine row and the bare-fists row, and its notes call that an inconsistency with Crag Bull, which the owner accepted with them; this world's Palm Ape has body parts and a doctrine, so the sheet draws them as Crag Bull's does"
+    },
+    {
+     "gate": "odiff-target",
+     "reason": "the same missing strip and rows push everything below the attributes down, so the picture differs in structure; the figures, moves and armor rows match the mock"
+    }
+   ]
   },
   {
    "name": "sheet-death-d51",
@@ -922,6 +932,12 @@
     "mock": 3,
     "subject": 18,
     "comparable": false
+   },
+   "label_words_waived": {
+    "battle": "the mock's fight chip is a plain tag reading 'Raid battle'; the pinned death's fight chip is a link to the fight sheet, which the label count does not read",
+    "boss": "the mock's company chip said the boss fell; the pinned death's party turned back, so no such chip is told",
+    "fell": "the mock's company chip said the boss fell; the pinned death's party turned back, so no such chip is told",
+    "bunkhouse": "the mock's dwelling is a bunkhouse by name; the pinned person's is the Stair Room, which the label takes from the dwelling's name"
    }
   },
   {
@@ -1258,6 +1274,9 @@
     "mock": 119,
     "subject": 0,
     "comparable": false
+   },
+   "label_words_waived": {
+    "hold": "the mock's person was first to hold two facts; this person was first to hold nothing, so the fact is left out where it is empty"
    }
   },
   {
@@ -1354,6 +1373,12 @@
     "mock": 0,
     "subject": 0,
     "comparable": true
+   },
+   "label_words_waived": {
+    "six": "the mock's decision had six courses open; the pinned one had two, with two more drawn shut",
+    "four": "the mock's heading counted the four best of six; the pinned decision's heading counts none, since every course open is drawn",
+    "best": "the mock's heading counted the four best of six; the pinned decision's heading counts none, since every course open is drawn",
+    "apart": "the mock's top two courses were 19 apart; the pinned decision's top two tied, which the heading says so"
    }
   },
   {
