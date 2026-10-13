@@ -84,7 +84,7 @@ impl PairReportBinding {
     }
 }
 
-/// Write an immutable /4 supplied-observation report bound to an inspected release.
+/// Write an immutable supplied-observation report bound to an inspected release.
 ///
 /// This records supplied measurements and hashes named files; it cannot prove that the
 /// producer executed those files. Callers must only supply observations from real runs.
@@ -201,7 +201,7 @@ fn write_pair_report_as(
         PairProducer::SuppliedObservations => PairExecutionSubject::UnexecutedFiles {
             baseline_executable_digest: baseline_server_digest, variant_executable_digest: mutated_server_digest, driver_digest,
         },
-        PairProducer::CapturedWireBoundary => return Err("wire boundary requires its completed execution token".into()),
+        PairProducer::CapturedWireBoundary | PairProducer::CapturedReleaseInit => return Err("wire boundary requires its completed execution token".into()),
     };
     let header = PairReportHeader {
         release_id: release.release_id.hex(),
@@ -257,6 +257,16 @@ pub(crate) fn write_boundary_report(root: &Path, completed: &super::boundary::Co
     retain_pair_report(root, row, case, control, &bytes)
 }
 
+pub(crate) fn write_release_init_report(root: &Path, completed: &super::boundary::CompletedReleaseInitPair) -> Result<PairReportBinding,String> {
+    let mut bytes = serde_json::to_vec_pretty(&completed.report_value()).map_err(|error| error.to_string())?;
+    bytes.push(b'\n');
+    let parsed = super::parse_pair_report(&bytes).map_err(|error| format!("invalid completed release-init report: {error}"))?;
+    super::boundary::validate_captured_init_pair(&parsed)?;
+    completed.verify_inputs()?;
+    let (row,case,control) = completed.identities();
+    retain_pair_report(root,row,case,control,&bytes)
+}
+
 fn retain_pair_report(root: &Path, row_id: &str, case_id: &str, control_id: &str, bytes: &[u8]) -> Result<PairReportBinding, String> {
     let evidence_root = ensure_evidence_directory(root)?;
     let row_directory = ensure_child_directory(&ensure_child_directory(&evidence_root, "matrix")?, row_id)?;
@@ -307,8 +317,8 @@ fn baseline_case(observation: BaselineObservation, role: PairRole) -> Result<Pai
         input: strict_value(observation.input)?,
         baseline_expected: strict_value(observation.expected_from_oracle)?,
         baseline_observed: observed.clone(),
-        // /3 has a variant slot for every pair. For ordinary observations it repeats the
-        // measured same-build result; the boundary kind forbids a second execution claim.
+        // The required variant slot repeats the baseline measurement; ordinary
+        // boundary evidence does not claim a second executable was run.
         mutated_observed: observed,
         fired_detector: None,
     })

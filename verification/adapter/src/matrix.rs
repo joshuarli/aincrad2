@@ -17,7 +17,7 @@ pub(crate) mod boundary;
 use crate::status::Status;
 
 const MATRIX_SCHEMA: &str = "a2-matrix-evidence/3";
-const PAIR_REPORT_SCHEMA: &str = "a2-matrix-pair/4";
+pub(crate) const PAIR_REPORT_SCHEMA: &str = "a2-matrix-pair/5";
 const MATRIX_COUNT: usize = 50;
 const REPORT_CASE_KEYS: &[&str] = &[
     "case",
@@ -280,7 +280,7 @@ impl PairExecutionSubject {
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-enum PairProducer { CapturedA42Server, CapturedWireBoundary, SuppliedObservations }
+enum PairProducer { CapturedA42Server, CapturedWireBoundary, CapturedReleaseInit, SuppliedObservations }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
@@ -288,7 +288,11 @@ enum PairQualification { DevelopmentalUnqualified }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-enum PairReleaseUsage { ExecutedServerArtifact, InspectedCompatibilityOnly, SuppliedIdentityPin }
+enum PairReleaseUsage { ExecutedServerArtifact, InspectedCompatibilityOnly, InspectedInitFixtures, SuppliedIdentityPin }
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct InitFixtureBinding { reference: String, census_digest: String }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
@@ -298,6 +302,11 @@ enum PairSources {
     WireTrace { pair_definition_path: String, pair_definition_digest: String,
         trace_source_path: String, trace_source_digest: String, execution_source_digest: String,
         authored_content_root: String, authored_content_digest: String },
+    ReleaseInit { request_path: String, request_digest: String,
+        pair_definition_path: String, pair_definition_digest: String,
+        request_source_path: String, request_source_digest: String,
+        evidence_root: String, case_fixture: InitFixtureBinding, control_fixture: InitFixtureBinding,
+        execution_source_digest: String },
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -883,6 +892,12 @@ fn evaluate_pair(
         return (Status::Fail, vec!["case and control inputs do not differ only at the declared contrast field".into()]);
     }
     if report.header.evidence == PairEvidenceKind::Boundary {
+        if report.header.producer == PairProducer::CapturedReleaseInit {
+            return match boundary::validate_captured_init_pair(report) {
+                Ok(()) => (Status::Pass,vec!["complete developmental native/oracle initialization outcomes agree".into()]),
+                Err(error) => (Status::Fail,vec![error]),
+            };
+        }
         if report.header.producer == PairProducer::CapturedWireBoundary {
             return match boundary::validate_captured_pair(report) {
                 Ok(()) => (Status::Pass, vec!["complete developmental adapter/oracle boundary traces agree".into()]),
@@ -1079,6 +1094,7 @@ fn load_bound_pair_report(root: &Path, binding: &EvidenceBinding) -> Result<Pair
     let bytes = read_bound_bytes(root, binding)?;
     let report = parse_pair_report(&bytes).map_err(|problem| format!("{}: {problem}", binding.path))?;
     boundary::validate_sources(root, &report)?;
+    boundary::validate_init_sources(root,&report)?;
     Ok(report)
 }
 
@@ -1371,6 +1387,18 @@ fn parse_pair_header(mut fields: BTreeMap<String, StrictValue>) -> Result<PairRe
                 && header.subject.baseline_digest() == header.subject.driver_digest() => {},
         (PairProducer::SuppliedObservations, PairExecutionSubject::UnexecutedFiles { .. }, PairSources::SuppliedObservations, _)
             if header.release_usage == PairReleaseUsage::SuppliedIdentityPin => {},
+        (PairProducer::CapturedReleaseInit, PairExecutionSubject::AdapterLinked { .. },
+            PairSources::ReleaseInit { request_path, request_digest, pair_definition_path, pair_definition_digest,
+                request_source_path, request_source_digest, evidence_root, case_fixture, control_fixture, execution_source_digest },
+            PairEvidenceKind::Boundary) if Path::new(request_path).is_absolute() && valid_digest(request_digest)
+                && safe_corpus_path(pair_definition_path,"paired") && valid_digest(pair_definition_digest)
+                && safe_corpus_path(request_source_path,"matrix/release-init") && valid_digest(request_source_digest)
+                && Path::new(evidence_root).is_absolute() && valid_digest(execution_source_digest)
+                && valid_digest(&case_fixture.census_digest) && valid_digest(&control_fixture.census_digest)
+                && case_fixture.reference != control_fixture.reference
+                && header.contrast_field == "/params/release"
+                && header.release_usage == PairReleaseUsage::InspectedInitFixtures
+                && header.subject.baseline_digest() == header.subject.driver_digest() => {},
         _ => return Err("pair producer, execution role, sources and evidence capability disagree".into()),
     }
     Ok(header)

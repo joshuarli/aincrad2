@@ -143,16 +143,84 @@ certificate supplements rather than replaces the Markdown review document.
 
 ## Actual-executable A42 matrix pair
 
-Pair reports now use the breaking `a2-matrix-pair/4` format. Its typed subject
+Pair reports now use the breaking `a2-matrix-pair/5` format. Its typed subject
 distinguishes actual server execution, adapter-linked execution with an actual oracle,
 and unexecuted files supplied with observations. The closed producer capabilities are
-`captured-a42-server`, `captured-wire-boundary` and `supplied-observations`, respectively.
+`captured-a42-server`, `captured-wire-boundary`, `captured-release-init` and
+`supplied-observations`. Release initialization has its own completed capability;
+it cannot masquerade as a completed state trace.
 Every current producer records `developmental-unqualified`: these reports do not
-nominate an executable, establish build parity or qualify an R8 row. Older `/3`
+nominate an executable, establish build parity or qualify an R8 row. Older `/3` and `/4`
 reports are historical unqualified evidence and are rejected by the current reader.
 Opaque native-fault and artifact-fault labels have no registered producer and are
 rejected. Report parsing validates file facts and trace completion; it cannot
 authenticate externally fabricated reports.
+
+### Retained release initialization pairs
+
+`a2-verification matrix-release-init --file REQUEST --root REPO` executes the
+registered A39 retained-fixture refusal/control pair. The strict request is:
+
+```json
+{
+  "schema": "a2-matrix-release-init-request/1",
+  "pair_definition": "/absolute/repo/verification/corpus/paired/a39-release-init-example.json",
+  "adapter_executable": "/absolute/path/to/a2-verification",
+  "oracle_executable": "/absolute/path/to/oracle",
+  "evidence_root": "/absolute/private/retained-evidence",
+  "timeout_ms": 30000
+}
+```
+
+The pair definition uses `a2-r8-paired-release-init-inputs/1` with `row`,
+`request_source`, actual `case` and `control` request IDs, `contrast_field` equal to
+`/params/release`, and nonempty `scope`. Each of `case_expected` and
+`control_expected` independently names `native` and `oracle` results. The case
+must declare the same named `{"kind":"refused","class":"loader-class"}` on
+both sides; the control must declare `{"kind":"applied"}` on both. Different
+expected classes remain unsupported parity, not agreement.
+
+The source under `verification/corpus/matrix/release-init/` contains exactly two
+LF-terminated, canonical wire2 Init requests, case then control. Both use the
+release domain and `release.params/1`; only the safe relative `params.release`
+reference differs after excluding IDs. Changing the reference proves selection of
+two retained fixtures, not a one-field artifact mutation. There are no fake trace
+steps, Validate or Transition calls. The ordinary nonempty trace rules are unchanged.
+
+Both actual peers and the identity child receive the explicit `A2_EVIDENCE_ROOT`;
+inherited root selection is ignored and `A2_CARDINAL` is removed. The adapter must
+be the executing driver's actual bytes and use its compile-time source root, as
+with ordinary pairs. One timeout of 1 to 60,000 milliseconds covers launch,
+identity, all four Init answers and successful peer completion. Owned process
+groups, reap and pipe-worker cleanup use separate bounded termination budgets;
+cleanup failures are reported alongside the primary execution failure.
+
+Fixture directories must already exist under private, trusted, unreplaced parents.
+Capture does not inspect, repair or materialize a malformed fixture. It records a
+sorted immediate ordinary-file census, file bytes identities, and root/file OS
+identities. Missing payloads and undeclared files reach both real loaders unchanged.
+At most 64 entries and 128 MiB total captured bytes, including the manifest and
+undeclared files, are supported. The manifest is bounded to 64 KiB, known JSON
+payloads to 8 MiB, and pack or undeclared files to 32 MiB, before allocation and
+again while reading against growth. Links, nested directories, special files,
+non-UTF-8 names, absent roots and over-bound fixtures are unsupported captures,
+not evidence of a loader refusal. Persistent additions, deletion, replacement or
+content changes fail completion and re-admission. These checks do not defeat an
+adversarial write-and-restore between peer reads; retained inputs must stay private.
+
+Reports use `captured-release-init`, adapter-linked subjects,
+`inspected-init-fixtures` release usage, and `release-init` sources. Sources bind
+the bounded request file, pair definition, exact request-source bytes, explicit
+evidence root, both fixture references/census digests and captured current source
+tree. Header release identity belongs only to the actually accepted control;
+no malformed-case identity or execution authorization is inferred from it. Strict
+`mode: init` observations retain one exact request, one full reply, an independently
+authored expectation and successful peer completion per member and side.
+Unexpected case acceptance, refused control, matched Unsupported/IntegrityFailure,
+wire errors, mismatched identity/input/effects, timeout, nonzero exits and extra
+records cannot publish a completed report. A refused Init is a completed call, not
+a completed state trace. The evidence remains `developmental-unqualified`, and A40
+retained-handle/archive/relocation behavior is outside this init-only capability.
 
 `a2-verification matrix-boundary --file REQUEST --root REPO` executes an ordinary
 canonical case/control pair against the explicitly selected adapter and oracle.

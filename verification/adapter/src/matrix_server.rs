@@ -1517,7 +1517,7 @@ fn verify_written_pair(
         A42Error::PairReport("written report has no header".into())
     })?;
     let subject = header.get("subject").ok_or_else(|| A42Error::PairReport("missing typed execution subject".into()))?;
-    if header.get("schema").and_then(Value::as_str) != Some("a2-matrix-pair/4")
+    if header.get("schema").and_then(Value::as_str) != Some(crate::matrix::PAIR_REPORT_SCHEMA)
         || header.get("producer").and_then(Value::as_str) != Some("captured-a42-server")
         || header.get("qualification").and_then(Value::as_str) != Some("developmental-unqualified")
         || header.get("release_usage").and_then(Value::as_str) != Some("executed-server-artifact")

@@ -52,6 +52,8 @@ const USAGE: &str = "usage: a2-verification <command> [options]
   matrix-a42 --file REQUEST --root REPO  run the actual A42 server pair and print its report binding
   matrix-boundary --file REQUEST --root REPO
                                            run an executable /2 boundary pair against the selected adapter and oracle
+  matrix-release-init --file REQUEST --root REPO
+                                           inspect a retained release-init refusal/control pair with both actual peers
   build-parity --file RECIPE --root NEWDIR --report REPORT
                                            compare actual worldlab and adapter-linked build on fixed seeds
   drill-report --file SUBJECT --cases RECORDS --report REPORT
@@ -217,6 +219,18 @@ fn main() -> ExitCode {
         .clone()
         .unwrap_or_else(|| root.join("verification/lean/.lake/build/bin/oracle"));
     match args.command.as_str() {
+        "matrix-release-init" => {
+            let Some(request) = args.file.as_deref() else { return fail("matrix-release-init needs --file REQUEST") };
+            let Some(root) = args.root.as_deref() else { return fail("matrix-release-init needs --root REPO") };
+            match matrix::boundary::run_release_init(root,request) {
+                Ok(binding) => {
+                    println!("{}",serde_json::json!({"actual":{"path":binding.path,"blake3":binding.blake3},
+                        "qualification":"developmental-unqualified"}));
+                    ExitCode::SUCCESS
+                }
+                Err(error) => fail(error),
+            }
+        }
         "matrix-boundary" => {
             let Some(request) = args.file.as_deref() else { return fail("matrix-boundary needs --file REQUEST") };
             let Some(root) = args.root.as_deref() else { return fail("matrix-boundary needs --root REPO") };
