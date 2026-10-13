@@ -1,0 +1,16 @@
+{#
+  The two pictures a sold fact's sheet is made of. `view` is "route": the places the road went through, one stop for
+  each in order, tinted by its ground. Or "track": how this sale stands among all of its kind, on a line from nothing
+  to its own price, with the middle one marked.
+#}
+{% if view == "route" %}
+<div class="route" style="--stops: {{ stops|length }}">
+    {% for stop in stops %}<div class="stop"><i data-ground="{{ stop.ground }}"></i><span>{{ stop.place }}</span></div>{% endfor %}
+</div>
+{% else %}
+<div class="rarity">
+    <span class="rarity-line"><i class="middle" style="left: {{ middle_at }}%"></i><i class="largest"></i></span>
+    <span class="rarity-key{% if near_start %} near-start{% endif %}" style="left: {{ middle_at }}%">the middle one, {{ middle }}</span>
+    <span class="rarity-price">{{ price }}</span>
+</div>
+{% endif %}
