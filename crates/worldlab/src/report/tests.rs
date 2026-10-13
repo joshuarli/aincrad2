@@ -656,9 +656,8 @@ fn a_work_is_told_in_the_chronicles_own_words_with_what_it_names_as_links() {
                 if matches!(run.content.chronicle_kinds[recorded.kind.index()].name.as_str(),"death"|"fair-trade") {continue;}
                 let plain=escape(&history::sentence(&run.world,recorded,&[])).replace(" ()","");
                 let linked=ctx.told_event(recorded);
-                // The page sets thousands apart in a figure; the plain history sentence does not.
-                let ungrouped=unlinked(&linked).as_bytes().iter().enumerate().filter(|(at,byte)|!(**byte==b',' &&*at>0&&unlinked(&linked).as_bytes()[*at-1].is_ascii_digit()&&unlinked(&linked).as_bytes().get(*at+1).is_some_and(|next|next.is_ascii_digit()))).map(|(_,byte)|*byte).collect::<Vec<u8>>();
-                assert_eq!(String::from_utf8(ungrouped).unwrap(),plain,"seed {seed} event {}",id.0);
+                // The page and the plain history sentence set thousands apart alike.
+                assert_eq!(unlinked(&linked),plain,"seed {seed} event {}",id.0);
                 assert!(recorded.actors.is_empty()||linked.contains("data-kind=\"player\""),"{linked}");
                 told+=1;
             }

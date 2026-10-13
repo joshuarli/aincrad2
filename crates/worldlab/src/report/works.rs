@@ -352,8 +352,9 @@ impl<'a> Ctx<'a> {
         if !work.story.is_empty() {
             // What happened to a thing is told as the thing's own story tells it.
             let story:Vec<EventId>=work.story.iter().copied().filter(|part|!self.is_leg_of_same_sale(event,self.chronicled(*part))).collect();
-            let mut rest:String=story.iter().take(STORY_LINES).map(|part|{let part=self.chronicled(*part);detail_row(&part.item.and_then(|item|self.thing_step(item,part.id)).unwrap_or_else(||self.told_event(part)),&format!("Day\u{a0}{}",part.time.day()))}).collect();
-            if story.len()>STORY_LINES {rest.push_str(&more_line(&self.say_plain("work-row-and-more-of-the-same",&[("{STORY_LINES}",(story.len()-STORY_LINES).to_string())])));}
+            let lines=fold_alike(story.iter().map(|part|{let part=self.chronicled(*part);(format!("Day\u{a0}{}",part.time.day()),part.item.and_then(|item|self.thing_step(item,part.id)).unwrap_or_else(||self.told_event(part)),())}).collect());
+            let mut rest:String=lines.iter().take(STORY_LINES).map(|(day,told,())|detail_row(told,day)).collect();
+            if lines.len()>STORY_LINES {rest.push_str(&more_line(&self.say_plain("work-row-and-more-of-the-same",&[("{STORY_LINES}",(lines.len()-STORY_LINES).to_string())])));}
             if !story.is_empty() {sheet=sheet.section("story","The rest of it",None,rest);}
         }
         let body=sheet.html(self.assets);
