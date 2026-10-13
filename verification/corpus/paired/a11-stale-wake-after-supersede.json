@@ -5,5 +5,5 @@
   "case": "t-a11-stale-wake-after-supersede-case",
   "control": "t-a11-current-wake-after-supersede-control",
   "contrast_field": "/params/queue/7/generation",
-  "scope": "bounded scenario scope"
+  "scope": "This pair contrasts stale and current wake generations after a superseding wait, before a decision is scheduled; it does not exercise restore."
 }
