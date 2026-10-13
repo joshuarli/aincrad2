@@ -55,8 +55,11 @@ verify, then continue the sequence from P4 as the charter says.* First command:
   lean` (shared files conflict: use the per-theorem registry merge, union the append-style files, take `lean`'s
   `mutation.rs`), then `make verification-check`, `-negative`, `-smoke`, then run the fight corpus and
   mutations through the harness. B-F04, F06, F07, F09, F11, F12, F14, F15 have final rows in the debt register.
-- One lane's two uncommitted files were lost when its merged worktree was removed (`conformance`, scratch);
-  nothing recorded in a report depended on them.
+- `lean-harness` (no worktree; recreate at `.work/wt/conformance`), `wip` commit on top of `lean`: two
+  unverified edits to `verification/adapter/src/{main,mutation}.rs` from the `conformance` worker that was
+  stopped during winddown (the likely `command conform` support the world and battle mutations need). Next:
+  review the diff, rebase, `make verification-smoke`, then `mutation-check` the world and battle mutations.
+  (An earlier removal of a merged `conformance` worktree lost two uncommitted files; they may be these.)
 
 **Not started, in order.** (1) Session domain over `GameSession` for TIM-06, 08, 09, 10, 11 and the retained-
 battle TIM-12 (A09, A10, A13 to A16); (2) release R7 and R8: the showcase body and Illfang instance proofs,
