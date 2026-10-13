@@ -110,3 +110,5 @@ a.more > .ic { display: none; }
 .amounts i[data-fill="blue"] { --fill: var(--nerve); } .amounts i[data-fill="red"] { --fill: var(--bad); } .amounts i[data-fill="grey"] { --fill: var(--muted); }
 /* The link to a weapon type's family stands close under the line that names it. */
 .section[data-section="family"] { margin-top: var(--s2); }
+/* The spacing scale has no hairline: startup and recovery are told apart by their colors alone. */
+.ticks { gap: 0; }
