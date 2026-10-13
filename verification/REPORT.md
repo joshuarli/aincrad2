@@ -1,7 +1,7 @@
 # Verification status report
 
 Status: **developmental; campaign open**. This checkpoint records the
-integration at root `d929126a` on 2026-10-13. It is not a release
+integration at root `00a5d829` on 2026-10-13. It is not a release
 qualification, certification, or proof that Rust implements every modeled rule.
 
 ## Proof state
@@ -40,6 +40,15 @@ fresh-clone oracle BLAKE3 digest
 clone `23ba2a27` agreed on 11 valid sets and 107 invalid wire records. This
 diagnostic is not the exact `make verification-negative` build-wrapper run; see
 `.work/evidence/fresh-clone-negative-23ba2a27.log`.
+
+Since that frozen proof result, copied-proof admission changed at root
+`f76d3062` to require a mandatory audited proof registry and retained Lean
+runtime from an immutable audited fresh pipeline. Copied-input pins were bound
+at `fccfad96`; independent review `ecd1f64a` and root `00a5d829` close the
+source-scoped P2 finding. This is not yet an end-to-end executable result: a
+CLI built from the new source is not available, and consumer-ownership checks
+remain pending. It does not establish fresh audited proof admission or close
+D6.
 
 ## Source-scoped native observations
 
@@ -106,15 +115,19 @@ is not a captured `/5` producer report, and A39 remains `not-run` for R8.
 
 The proposed `/5` producer change is unmerged, and whole-producer approval is
 withheld. The review reproduced a completed peer retaining numeric process-group
-authority and later killing a controlled surrogate. Its narrow terminal
-disarming fix is approved, but the first-signal identity gap remains; the group
-anchor design requires a supported reaping-policy guard before implementation
-and overall approval. The `/5` proof-credit fix's focused tests now pass per the
-owner, but the change remains unmerged and under verification and independent
-review. Separately, a current `/4` raw proof-credit flaw remains: a reproduced
-negative returned `leanchecker` exit 0 while the `sorryAx`/custom-axiom audit
-exited 1. These results do not promote any R8 row; the matrix register remains
-`not-run`. A38 and A40 remain open.
+authority and later killing a controlled surrogate; its narrow terminal
+disarming fix is approved. The current group helper (`8b4fd91a` plus `9882121c`)
+has 10 focused checks passing; the real auto-reap inner check remains ignored.
+The implementation is Linux-only and explicitly rejects macOS. Independent
+implementation review is ongoing; adoption is still pending across all five
+consumers, including three disjoint consumer-owner checks and Peer. This helper
+is not accepted as a safe `/5` initialization or an approved producer change.
+The `/5` proof-credit fix's focused tests now pass per the owner, but that change remains
+unmerged and under verification and independent review. Separately, a current
+`/4` raw proof-credit flaw remains: a reproduced negative returned `leanchecker`
+exit 0 while the `sorryAx`/custom-axiom audit exited 1. These results do not
+promote any R8 row; the matrix register remains `not-run`. A38 and A40 remain
+open.
 
 Six bounded reader tracks remain tied to their recorded subjects: Codex's 127
 paired inputs do not compare every token-role class; Telling's 267 independent
@@ -144,6 +157,9 @@ mutation admission is a separate boundary and remains disabled. See the
 [adversarial route review](reviews/release-reader-routing-adversarial.md), and
 [current formal release review](reviews/formal-release-current.md).
 
+The presentation main integrated `d1c399a7` through root `d929126a`; it changes
+producer/release identity while leaving Native causal source
+`2f0f5ea9353dce98c8a4c637e516f5896511e75e71958a02f5e8ef623a772f43` unchanged.
 The focused compiler-free consumer-graph check passed 1/1 against artifact
 `f5f982e8d2da66ee`; see `.work/evidence/consumer-graph-native586.log`. Its
 Cargo manifest/lock graph inputs are identical on the merged main. The merged
@@ -155,21 +171,30 @@ authorized upstream user-main changes, not by campaign-native simulation edits.
 
 ## Remaining qualification
 
-The full `reference-v1` profile remains nonpassing. No closing release or
+No passing full `reference-v1` profile is established. No closing release or
 release-profile executable has been nominated, and there is no passing full
 profile, completed dossier reproduction, current full workflow, current-main CI
-or determinism result, PostgreSQL closing drill, battlelab check, or O1
-three-seed comparison. No qualified performance, time, memory,
-or binary-size baseline is established; **perf gate deferred: host busy**. The
-coordinator's in-progress `make ci` run at root `58665236` (before the
-presentation-main merge) has no overall result yet; its log is
-`.work/evidence/native-closing-ci-58665236.log`. The captured run reports
-`morale-cascade` at 54.7% against its threshold and three unresolved pronoun
-findings in `narration-reads-well` for floor1-frenzy-boar, seeds 1–10 (phrase
-247, variant 3). The battle-check stage reported 143.18 seconds as operational
-duration, not a qualified performance measurement; its determinism stage
-reproduced 3,630 fights. These are observations from that pre-merge run, not a
-current-main CI result.
+or determinism result, closing drills, safe `/5` initialization, or
+O1 three-seed comparison. No qualified performance, time, memory, or binary-
+size baseline is established; **perf gate deferred: host busy**. The sole
+captured Native `make ci` run used frozen check `58665236` before the
+presentation-main merge and ended in failure; session `43028` was reaped. Its
+log is `.work/evidence/native-closing-ci-58665236.log`. Battle checks failed
+`morale-cascade` at 54.7% rout rate and `narration-reads-well` with three
+unresolved pronoun findings for floor1-frenzy-boar, seeds 1–10 (phrase 247,
+variant 3). Target `a2-battlelab --lib` had 218 pass / 1 fail in
+`every_fast_check_suite_passes_on_the_shipped_packs` (the morale-cascade
+failure); `a2-worldlab --lib` had 368 pass / 1 fail / 2 ignored in
+`the_life_the_monument_and_the_sheet_name_the_one_cause_of_a_death` (the corpus
+lacked a qualifying death); and `a2-worldlab --bin worldlab` had 218 pass / 1
+fail / 3 ignored in
+`allocation_measurement_preserves_hash_and_excludes_persistence`.
+There, deallocations were 2,134,030 versus 2,134,027, with other counters
+equal. Determinism passed for five seeds (the battle stage reproduced
+3,630 fights), and layout passed all 18 checks. Battle-check duration was
+143.18 seconds operationally, not a qualified performance measurement. There
+was no rerun against root `00a5d829`; this result is not current-main CI
+qualification.
 
 Historical reader, workflow, dossier, and server observations remain scoped to
 their recorded subjects and are not promoted to current-main qualification.
