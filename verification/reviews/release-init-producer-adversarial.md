@@ -474,3 +474,69 @@ prove those transfers occur on every early return. No Native, PostgreSQL, live
 old reproduction pipeline, full gate, host-wide signal change or actual PID reuse
 ran. The overall release-init producer remains unapproved until those actual
 integrations and final publication suppression are verified.
+
+### Reserved Peer and sticky cleanup API continuation
+
+Subjects: helper additions `72612e59` and test-only effect setter `7e211fae`,
+complete Peer consumer change `9cb1b1c3`, and the frozen Main helper/internal-mode
+change `04e1a35f`. Decision: those helper additions, reserved Peer integration and
+Main helper are approved in their bounded scope; no P1/P2 remains in that slice.
+The integrated matrix CLI arms and all five actual caller migrations are not
+covered by this approval, and whole-producer approval remains withheld.
+
+`record_cleanup_failure` preserves a fully joined worker's observed failure before
+Drop/string presentation, deduplicates it and fences later phases even without
+pending handles. The test-only signal setter accepts one controlled launch effect;
+it exports no numeric group identity or production constructor. Peer now requires
+the verified invocation guard and delegates each numeric group signal to its
+private reserved anchor. Member/thread launch failures unwind partial ownership.
+The first `try_wait` error in finish transfers its child as observe-only before
+any later cleanup; abort likewise distinguishes pending owned children from lost
+wait ownership. Pending workers transfer before diagnostics, joined errors enter
+the sticky owner, and terminal local cleanup caches the outcome without a group
+capability. Group reuse and repeated Drop signaling findings are therefore closed
+for this actual Peer consumer.
+
+An earlier WIP question about unfinished workers yielding local success was
+withdrawn after reading the full frozen function: the existing timeout loop already
+adds a failure before transferring the handle. A dedicated exact-source probe
+confirmed `finish` returns Err with a pending worker, and its invocation remains
+failed. Thus successful peer completion is not inferred solely from eventual
+publication suppression.
+
+The exact helper plus the extracted Peer supervisor (only its unused wire-specific
+`ask` method omitted) compiled through kache in an isolated standard-library crate
+under `forbid(unsafe_code)`. Thirteen ordinary helper controls and six independent
+Peer controls passed: completed identity Drop with responsive owned surrogate;
+explicit evidence root/compiler removal and exactly two calls; nonzero exit/extra
+output rejection; helper nonzero with cached repeated-abort failure; joined-reader
+failure retained by Drop after the primary reply error; and pending-reader local
+Err with retained ownership through failed shutdown and later controlled release.
+The inherited-ignore outer control again proved its selected ignored inner test
+actually executed. Two additional tests of the exact `with_reaping` helper passed:
+cleanup failure suppresses a candidate success binding, and primary protocol failure
+remains first when shutdown also fails. No actual-parent signal disposition changed.
+
+The Main helper creates the owner outside the callback and invokes mutable shutdown
+after borrowed capabilities return. Cleanup failure turns callback success into
+failure; a callback failure remains primary. Both fixed internal modes are recognized
+before normal parsing/initialization and reject any extra argument. Source review
+supports those branches, but no normal CLI binary or production same-driver probe
+was run here, and the matrix CLI arms still require the coordinator's final glue.
+
+Deadline findings are scoped precisely. Release Init retains one execution deadline
+across the three peer launches, identity, four answers and normal completion of
+both actual peers, with remaining budget passed between operations and checked
+after completion. The policy preflight and retained-input capture are separate
+configuration/preparation work. Cleanup is not one global two-second pair window:
+the signal-helper observation and anchor cleanup each receive a separate helper
+budget; Peer also has separately bounded member reap and worker-join stages; outer
+invocation shutdown uses one shared deadline for its retained-resource pass. These
+are bounds on individual stages, not a measured total latency guarantee, and no
+two-second total cleanup pass is claimed by this review.
+
+The narrow controls do not establish complete wire Init semantics or actual
+Native/oracle agreement. Final CLI publication, retained input/error behavior in
+all five consumers, rooted production helper modes, targeted integrated compilation
+and actual-peer execution remain coordinator-owned. No Native, PostgreSQL, old
+live reproduction workflow, wide gate or performance check ran in this continuation.
