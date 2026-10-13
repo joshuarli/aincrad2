@@ -116,23 +116,88 @@ the full 298-type source closure. Direct and transitive reader imports contain
 no generated layout module or Rust-decoder call. This is a structural source
 check; executed Lean behavior remains a separate requirement.
 
-Verdict on the reviewed draft: not approved for behavioral parity. Final revision
-comparison and focused Lean checks remain pending until the owner supplies a
-stable reader and tests. The empty fixture alone cannot close
-nonempty vectors, enum payloads, checked scalars, fixed arrays, or nested options.
-The initial tests assert only root field names and completed depth/container
-state on the empty pack; they do not assert decoded scalar values, total items,
-or string bytes. Their framing negatives are useful, but those assertions would
-not detect wrong nonempty payload decoding. The current public entry point also
-starts a fresh fixed release budget, so narrow depth/item/string boundary checks
-cannot yet be supplied through it.
+The initial draft was not approved: its empty-pack tests checked root names and
+completed depth/container state without decoded values or cumulative accounting.
+Those assertions could not detect wrong nonempty payload decoding. Its fixed
+fresh release budget also prevented narrow configurable-boundary tests.
 
-Required closure is literal typed-value and accounting assertions, exercised
-nonempty vectors, options, enum tags/payloads and checked scalars, and the
-adversarial error-order controls above. A focused Lean run must then pass on a
-stable reader revision. This finding is about the evidence supplied for this
-reader; it does not require generating the reader schema from Rust or widening
-to a production suite.
+## Stable revision recheck
+
+The reader and strengthened tests at `68242ea3` close those findings. The public
+`read(bytes, limits, initial)` accepts a valid caller budget, and its machinery
+is private. Tests assert 115 root names, empty accounting 828 items/four string
+bytes, and selected nonempty values with 915 items/94 string bytes. They include
+all four budget categories, cumulative initial-state use, malformed initial
+states and combined invalid-UTF-8/zero-string-budget precedence. The subsequent
+`29219404` change moves the test file to the package root without changing its
+bytes or the reader.
+
+The reviewer consumed `68242ea3` in the isolated review worktree and passed the
+focused command:
+
+```text
+lake --dir <owner>/verification/lean env lean <review>/verification/lean/Aincrad/Content/WorldPackReaderTests.lean
+```
+
+The owner’s already-built dependencies were reused; a byte comparison confirmed
+that the imported reader source matched the review revision. No wider Lake gate
+is implied by this focused check.
+
+An independent paired corpus passed **58/58 cases: 22 accepted body values and
+36 refusals**, with zero mismatches. Each native body was actually deserialized
+into `Content` through `a2_base::decode::bounded`; it was not merely constructed
+and serialized. Every accepted decoded field was compared against the entire
+Lean `Value` projection, plus exact cumulative item and UTF-8 byte accounting.
+Native derived runtime caches are skipped by serialization, as required.
+
+The comparison uses native Serde JSON as its value representation. The Lean
+projection reproduces native enum-name renames and JSON object/sequence shapes;
+it does not discard values. Integer widths, array/tuple/vector kinds, enum
+declaration order and every record field order are checked separately against
+the native source graph. Canonical key sorting uses `jaq`. A negative control
+changed the decoded trait weight from -7 to -6 for one accepted input; the same
+whole-value comparison rejected it.
+
+The paired cases include:
+
+- Exact and one-under container, total, string and depth bounds; ordinary and
+  nonempty values; a real prior native decode charging 17 items/three string
+  bytes, followed by exact successful accounting of 932 items/97 string bytes.
+- Raw i8 values -128, -1, 0, 1 and 127; valid Signed endpoints ±1000; Permille
+  endpoints 0 and 1000; the maximum NonZeroU16; transparent retired-ID payloads.
+- Permille 1001, Signed ±1001, zero NonZeroU16, Curve lengths 1/9, equal active x
+  values and an overflowing interior product, all refused during decoding.
+  An extreme unused Curve tail remains accepted and is compared in full.
+- Nonempty Sheet trait tuples, `Some(ConditionSlot::Meal)`, nested enum payloads,
+  optional enum contents, and record enum variants with nested optional fields.
+- Malformed UTF-8 before a zero string budget, valid UTF-8 reaching that budget,
+  truncated enum tags before identifier depth, identifier depth before an
+  unknown tag, vector item limits before missing elements, bad vector prefixes
+  before item charging, and fixed hash-array item limits before missing bytes.
+- Bad magic combined with bad format, unsupported header format, embedded
+  format mismatch, truncated bodies, trailing bytes, embedded-format mismatch
+  combined with trailing bytes, and a checked-scalar defect combined with
+  trailing bytes.
+
+All 36 native refusals were also checked through the actual
+`Content::from_bytes_bounded` owner entry point; their pre-validation error
+classes, limits and ordering agree. For accepted body values, the actual owner
+agreed on accounting and, when accepted, every serialized value. Five deliberately
+partial inputs reached later `Runtime` errors: the metadata-source fixture lacks
+a runtime commitment, a retired location ID names no table entry, a populated
+Sheet violates its budget, and the nested-consequence fixture (including its
+depth-8 control) names roles outside an empty role table. These are explicit
+phase-4 refusals, not reader discrepancies, and are outside the body-reader
+claim. They establish no authorization to execute those partial values.
+
+**Final disposition: approved for this bounded implementation review.** The
+source closure is complete, the earlier decoding defects and schema omissions
+are corrected, the focused tests pass, and the genuine native/Lean paired corpus
+has no discrepancy. This is not universal reader correctness, execution
+validation, full extraction, a shared-six-pack budget result, a formal review
+certificate, release admission, or current-engine qualification. Most unused
+schema branches and arbitrary combinations of malformed inputs remain outside
+the executed corpus; the full schema comparison is structural evidence.
 
 No formatter, broad native build/test suite, release build, performance gate,
 PostgreSQL workflow, mutation qualification or six-pack release check was run.
