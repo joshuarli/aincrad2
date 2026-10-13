@@ -21,7 +21,12 @@ impl Ctx<'_> {
         let leanings:Vec<String>=player.traits.iter().filter_map(|(axis,value)|character::temperament_word(content,*axis,*value).map(|(word,_)|self.mention_as(Term::Trait(*axis),word))).collect();
         let labelled=|word:Word,label:&str|html(self.mention_as(word,label));
         if !leanings.is_empty() {rows.push(context! {label=>labelled(Word::Temperament,"Temperament"),value=>html(leanings.join(" · "))});}
-        let traits:Vec<_>=sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).chain(&player.whimsy.ways).copied().collect();
+        // One trait can be held from more than one source (a gift they came with and the same name earned as a mark of nerve): it is
+        // one line of who they are, at the highest level held.
+        let mut traits:Vec<(a2_base::ids::TraitId,u8)>=Vec::new();
+        for &(kind,level) in sheet.traits.iter().chain(&player.nerve.leisure.lifestyle).chain(&player.whimsy.ways) {
+            match traits.iter_mut().find(|(known,_)|*known==kind) {Some(held)=>held.1=held.1.max(level),None=>traits.push((kind,level))}
+        }
         let held=character::by_family(content,&traits);
         for (label,families) in ROWS {
             let named:Vec<String>=held.iter().filter(|(family,_)|families.contains(family)).flat_map(|(_,traits)|traits).map(|(kind,level)|{

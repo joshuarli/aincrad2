@@ -12,6 +12,8 @@ mod crime;
 mod effects;
 mod expedition;
 mod economy;
+mod injuries;
+mod people;
 mod livelihood;
 mod no_dropdowns;
 mod knowledge;
@@ -740,7 +742,7 @@ fn a_persons_sheet_shows_their_map_and_what_they_know_of_the_people_they_know() 
     let ctx=context(&saved);
     let sheet=unlinked(&sheet(&ctx,Ref::Player(PlayerId(1))));
     // Of the people they know, the ones they know best are named once; where they were seen and the map of where they have stood are no part of the sheet.
-    assert!(sheet.contains("<span class=\"detail\">Knows best</span>")&&sheet.contains(&saved.content.names[saved.world.players[0].name.index()]),"the person they know best is named: {sheet}");
+    assert!(sheet.contains("<span class=\"detail\">Knows well</span>")&&sheet.contains(&saved.content.names[saved.world.players[0].name.index()]),"the person they know best is named: {sheet}");
     assert!(!sheet.contains(" ways known")&&!sheet.contains("last seen in"),"what is only a place and a day is not told: {sheet}");
     let _=start;
 }
@@ -891,7 +893,7 @@ fn server_ranks_use_cumulative_xp_and_include_fallen_players() {
     // The fallen player stands first and is not told their place: they are told by the figures they had the day they fell.
     assert!(sheet.contains("<dt>Level at death</dt>")&&!sheet.contains("<dt>Server rank</dt>"),"{sheet}");
     let living=unlinked(sheet_in(&html,"p1"));
-    assert!(html.contains("data-sheet=\"p1\" data-eyebrow=\"Player · #2 of 6\"")&&living.contains("<dt>Level</dt>"),"a living person's place is the label over their name");
+    assert!(html.contains("data-sheet=\"p1\" data-eyebrow=\"Player · #2 of 6 in fighting\"")&&living.contains("<dt>Level</dt>"),"a living person's place is the label over their name");
     // A fallen player keeps their place; the row says so by its mark and the tick that ends its line, not in a word.
     assert!(unlinked(&html).contains("<small class=\"directory-score\">Level 2 · ")&&html.contains("data-gone=\"true\""));
 }
@@ -963,7 +965,7 @@ fn podium_players_carry_rank_styling_in_mentions_and_sheets() {
     event(&mut saved,"death",vec![PlayerId(5)],100);event(&mut saved,"death",vec![PlayerId(0)],101);
     let html=render(&saved);
     assert!(html.contains("data-ref=\"p5\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
-    assert!(html.contains("data-sheet=\"p5\" data-eyebrow=\"Player · #1 of 6\" data-title=")&&html.contains(" data-rank=\"1\" data-medal=\"gold\">"));
+    assert!(html.contains("data-sheet=\"p5\" data-eyebrow=\"Player · #1 of 6 in fighting\" data-title=")&&html.contains(" data-rank=\"1\" data-medal=\"gold\">"));
     let fourth=html.split("data-sheet=\"p2\"").nth(1).unwrap().split('>').next().unwrap();
     assert!(fourth.contains("data-rank=\"4\"")&&!fourth.contains("data-medal"),"ranks four to ten are marked but have no medal: {fourth}");
 }
@@ -1861,7 +1863,7 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     // The outside story is the sheet's opening line, so it is not a row as well.
     // The sheet opens on who they were, as a sentence, and the opening line says it once: the character has no row for it.
     let capital=format!("{}{}",outside[..1].to_uppercase(),&outside[1..]);
-    assert!(unlinked(sheet).contains(&format!("<p class=\"lede\">{capital}, {} and hardy, afraid of insects.",bold.low[3].to_lowercase())),"the sheet tells the outside story once");
+    assert!(unlinked(sheet).contains(&format!("<p class=\"lede\">{capital}. They were {} and hardy, afraid of insects.",bold.low[3].to_lowercase())),"the sheet tells the outside story once");
     assert_eq!(unlinked(who),format!("<div class=\"kv\"><span class=\"k\">Temperament</span><span>{}</span></div><div class=\"kv\"><span class=\"k\">Gifts</span><span>Hardy II · Sword Aptitude III</span></div><div class=\"kv\"><span class=\"k\">Knacks</span><span>Parry I</span></div><div class=\"kv\"><span class=\"k\">Fears</span><span>Afraid of insects I</span></div><div class=\"kv\"><span class=\"k\">Comfort food</span><span>{}</span></div>",
         bold.low[3],content.comfort_foods[background.comfort_foods[0].index()]),"an axis in its middle band is not listed");
     let key=|term:Term|Ref::Term(term).key();

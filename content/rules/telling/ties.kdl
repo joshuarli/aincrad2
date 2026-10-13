@@ -83,6 +83,8 @@ template "tie-sort-harm" { text "harm: left behind, turned away, faith broken" }
 template "tie-sort-loss" { text "loss: mourning and what the dead left" }
 template "tie-others" { text "and {count} others they knew by sight" }
 template "tie-friend" { text "friend" }
+// Said of the few they know most about, and not "best": that would be said of several people at once.
+template "tie-knows-well" { text "knows well" }
 
 // Companies and households told from their own turns.
 template "company-lede" { text "{people} began hunting in one party on day {first} and last hunted together on day {last}." }

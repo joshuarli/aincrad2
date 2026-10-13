@@ -188,7 +188,7 @@ impl<'a> Ctx<'a> {
                 (None,Some(mourned))=>how.push(self.say_plain(mourned,&[])),
                 (None,None)=>if standing.is_some_and(|standing|standing.friend)&&tale.is_none_or(|tale|!tale.marriage) {how.push(self.say_plain("tie-friend",&[]));},
             }
-            if best.contains(other) {how.push("knows best".into());}
+            if best.contains(other) {how.push(self.say_plain("tie-knows-well",&[]));}
             let career=world.players[other.index()].mind.career.map(|held|self.term_label(super::codex::Term::Career(held)).to_lowercase()).unwrap_or_default();
             // How often they hunted together leads, and what passed follows. A marriage and what came of it are lines of their life, and
             // are not said again beside their spouse's name.
@@ -210,7 +210,7 @@ impl<'a> Ctx<'a> {
         let placed=known_among(&standings,&near,&best,&drawn);
         let by_sight=known.saturating_sub(placed);
         let others=(by_sight>0).then(||context! {said=>self.say_plain("tie-others",&[("{count}",by_sight.to_string())]),key=>self.key(Ref::Directory(super::sheets::Directory::Floor))});
-        Some(self.assets.render("ties-of.html",context! {ego,rows,best=>html(super::list_and(&saved.world.telling,&rest)),has_best=>!rest.is_empty(),others}))
+        Some(self.assets.render("ties-of.html",context! {ego,rows,knows_well=>super::works::capital(&self.say_plain("tie-knows-well",&[])),best=>html(super::list_and(&saved.world.telling,&rest)),has_best=>!rest.is_empty(),others}))
     }
 
     /// How their hunting stopped, where a death, a recorded wrong or still being together says so.
