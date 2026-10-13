@@ -234,3 +234,20 @@ model assumptions, exclusions and unresolved policy questions above; they do not
 approve Native behavior or completion of the profile. INF-05 and INF-06 remain
 rejected, with no certificate issued.
 
+## Exact rejected subjects
+
+At the current root `f1d820cf`, the INF-05 and INF-06 statements, profiles, formal
+lists, dependencies, assumptions, witnesses, negatives, cases and gaps still equal
+the independently reviewed versions. Their whole-claim rejections above remain
+unchanged. Issued `INF-05.json` and `INF-06.json` with reviewer
+`formal-info-current`, decision `rejected`, and the exact subjects selected with
+`jaq` from `.work/evidence/review-subjects-retention-7086cc69/subjects.json`.
+Both subject objects were compared directly with that export. No hashes were
+reconstructed, and no earlier certificate supplied either subject.
+
+The canonical INF-05 and INF-06 Markdown files were absent in the current root,
+so minimal rejection records now link to this full review. These records make the
+existing rejection explicit instead of leaving certificate evidence absent. They
+approve no formal or Native claim, change no obligation or status, and retain the
+missing general sensory-loss relation and hidden-to-request construction proof.
+
