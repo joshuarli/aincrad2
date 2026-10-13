@@ -58,6 +58,8 @@ const USAGE: &str = "usage: a2-verification <command> [options]
                                            paired-world information-boundary cases against the policy;
                                            `info-coverage` checks the surface register against the sources;
                                            `info-table [check]` generates or checks the Lean policy table
+  info-content [--root DIR] [--report PATH]
+                                           audit selected content-read paths; unmapped paths remain inconclusive
   conform --oracle PATH --cases PATH [--mode transition|trace|diagnostic-resync] [--workers N]
           [--max-cases N] [--max-steps N] [--timeout-ms N] [--report PATH]
                                            run state-bearing cases; exit 0 only when every case passes
@@ -325,6 +327,16 @@ fn main() -> ExitCode {
             }
         }
         "info-coverage" => ops::info::run_coverage(&root),
+        "info-content" => {
+            let run = || -> Result<u8, String> {
+                let report = ops::info_content::check(&root)?;
+                if let Some(path) = &args.report { dossier::write(path, &report)?; }
+                let outcome: status::Status = serde_json::from_value(report["status"].clone()).map_err(|e| e.to_string())?;
+                println!("content-read inventory: {}", outcome.id());
+                Ok(status::exit_code(outcome))
+            };
+            match run() { Ok(code) => ExitCode::from(code), Err(e) => fail(e) }
+        }
         "info-table" => ops::info_table::run(&root, args.sub == "check"),
         "info" => ops::info::run_info(&ops::info::Options {
             root: root.clone(),
