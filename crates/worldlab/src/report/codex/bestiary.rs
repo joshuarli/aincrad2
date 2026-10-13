@@ -118,7 +118,7 @@ impl Ctx<'_> {
     fn move_of(&self,id:AbilityId,species_name:&str,scale:i64)->Value {
         let (pack,saved)=(self.pack(),self.saved);
         let def=&pack.abilities[id.index()];
-        let stamina=def.costs.first().filter(|(gauge,_)|readable(&pack.gauges[gauge.index()].name)=="stamina").is_some();
+        let stamina=def.costs.first().is_some_and(|(gauge,_)|Some(*gauge)==pack.core.stamina);
         let cost=Prose::join(def.costs.iter().map(|(gauge,amount)|Prose::new(format!("{amount} ")).then(self.the(Rule::Gauge(*gauge)))),", ");
         let heavy=saved.text.ranks.heavy.is_some_and(|tag|def.tags.contains(&tag));
         let named=self.term_label(Term::Rule(Rule::Ability(id)));
@@ -371,7 +371,7 @@ impl Ctx<'_> {
             Some(target)=>context! {link=>html(self.mention(target)),plain=>""},
             None=>context! {link=>"",plain=>proper_name(&self.term_label(Term::Rule(Rule::Species(*species))))},
         }).collect();
-        let stamina=def.costs.first().is_some_and(|(gauge,_)|readable(&pack.gauges[gauge.index()].name)=="stamina");
+        let stamina=def.costs.first().is_some_and(|(gauge,_)|Some(*gauge)==pack.core.stamina);
         let cost=html(self.prose(&Prose::join(def.costs.iter().map(|(gauge,amount)|Prose::new(format!("{amount} ")).then(self.the(Rule::Gauge(*gauge)))),", ")));
         let cooldown=if def.cooldown>0 {self.count(def.cooldown,"tick")} else {String::new()};
         let uses=if def.charges>0 {self.say_plain("codex-rule-per-fight",&[("{charges}",def.charges.to_string())])} else {String::new()};
