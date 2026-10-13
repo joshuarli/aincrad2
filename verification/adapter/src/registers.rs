@@ -463,10 +463,10 @@ pub fn load_matrix(path: &Path) -> Result<MatrixFile, String> {
     Ok(f)
 }
 
-/// Theorem names of `contracts/registry`: the second column of each non-comment line.
-pub fn registered_theorems(path: &Path) -> Result<BTreeSet<String>, String> {
+/// Theorem statement fingerprints in `contracts/registry`, keyed by theorem name.
+pub fn registered_theorem_fingerprints(path: &Path) -> Result<BTreeMap<String, String>, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("{}: {e}", path.display()))?;
-    let mut out = BTreeSet::new();
+    let mut out = BTreeMap::new();
     for (i, line) in text.lines().enumerate() {
         let line = line.trim();
         if line.is_empty() || line.starts_with('#') {
@@ -476,7 +476,11 @@ pub fn registered_theorems(path: &Path) -> Result<BTreeSet<String>, String> {
         if cols.len() != 3 {
             return Err(format!("{}:{}: expected 3 columns", path.display(), i + 1));
         }
-        out.insert(cols[1].to_string());
+        a2_release::Digest::parse(cols[2])
+            .map_err(|error| format!("{}:{}: invalid statement fingerprint: {error}", path.display(), i + 1))?;
+        if out.insert(cols[1].to_string(), cols[2].to_string()).is_some() {
+            return Err(format!("{}:{}: duplicate registered theorem {}", path.display(), i + 1, cols[1]));
+        }
     }
     Ok(out)
 }
@@ -516,5 +520,29 @@ mod tests {
             assert_eq!(profile.id, "reference-v1");
             assert!(!profile.clauses.is_empty());
         }
+    }
+
+    #[test]
+    fn theorem_registry_fingerprints_are_valid_and_unique() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().parent().unwrap();
+        let path = root.join(format!(".work/tmp/harness/registry-fingerprints-{}.txt", std::process::id()));
+        std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+        std::fs::write(&path, format!("Aincrad.Semantics.Arith Aincrad.Semantics.floorDiv_spec {}\n", "a".repeat(64))).unwrap();
+        let fingerprints = registered_theorem_fingerprints(&path).unwrap();
+        assert_eq!(fingerprints.get("Aincrad.Semantics.floorDiv_spec").unwrap(), &"a".repeat(64));
+
+        std::fs::write(&path, "Aincrad.Semantics.Arith Aincrad.Semantics.floorDiv_spec ab\n").unwrap();
+        assert!(registered_theorem_fingerprints(&path).unwrap_err().contains("invalid statement fingerprint"));
+
+        let fingerprint = "a".repeat(64);
+        std::fs::write(
+            &path,
+            format!(
+                "Aincrad.Semantics.Arith Aincrad.Semantics.floorDiv_spec {fingerprint}\nAincrad.Semantics.Arith Aincrad.Semantics.floorDiv_spec {fingerprint}\n"
+            ),
+        )
+        .unwrap();
+        assert!(registered_theorem_fingerprints(&path).unwrap_err().contains("duplicate registered theorem"));
+        std::fs::remove_file(path).unwrap();
     }
 }

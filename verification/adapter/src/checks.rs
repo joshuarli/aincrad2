@@ -3,7 +3,7 @@
 //! A requirement whose subject does not exist yet is `not-run`, never a failure and
 //! never a pass.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Component, Path, PathBuf};
 
 use crate::evidence::DetectionRecord;
@@ -67,6 +67,112 @@ enum ReviewDeclaration {
     Named { reviewer: ReviewerName, target: ReviewTarget },
 }
 
+const REVIEW_CERTIFICATE_SCHEMA: &str = "a2-verification-review/1";
+
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ReviewedTheorem {
+    pub theorem: String,
+    pub registry_fingerprint: String,
+}
+
+/// Exact register subject an independent review decision covers.
+#[derive(Clone, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct ReviewSubject {
+    pub statement_blake3: String,
+    pub profile_id: String,
+    pub profile_blake3: String,
+    pub formal: Vec<ReviewedTheorem>,
+    pub claim_blake3: String,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+enum ReviewDecision {
+    Approved,
+    Rejected,
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ReviewCertificate {
+    schema: String,
+    contract: String,
+    reviewer: String,
+    decision: ReviewDecision,
+    statement_blake3: String,
+    profile_id: String,
+    profile_blake3: String,
+    formal: Vec<ReviewedTheorem>,
+    claim_blake3: String,
+}
+
+#[derive(serde::Serialize)]
+struct ReviewClaim<'a> {
+    id: &'a str,
+    area: &'a str,
+    statement: &'a str,
+    profile: &'a str,
+    formal: &'a [String],
+    depends: &'a [String],
+    symbols: &'a [String],
+    assumptions: &'a [serde_json::Value],
+    witnesses: &'a [serde_json::Value],
+    negatives: &'a [serde_json::Value],
+    evidence: Vec<&'static str>,
+    cases: &'a [serde_json::Value],
+    gaps: &'a [serde_json::Value],
+}
+
+/// Computes the review subject without filesystem or process effects. The caller supplies
+/// the exact profile tree digest and theorem fingerprints from the retained registry.
+pub(crate) fn review_subject(
+    contract: &Contract,
+    profile_blake3: &str,
+    registry: &BTreeMap<String, String>,
+) -> Result<ReviewSubject, String> {
+    a2_release::Digest::parse(profile_blake3).map_err(|error| format!("invalid profile fingerprint: {error}"))?;
+    let mut seen = BTreeSet::new();
+    let mut formal = Vec::with_capacity(contract.formal.len());
+    for theorem in &contract.formal {
+        if !seen.insert(theorem) {
+            return Err(format!("{} repeats formal theorem {theorem}", contract.id));
+        }
+        let registry_fingerprint = registry
+            .get(theorem)
+            .ok_or_else(|| format!("{} names unregistered theorem {theorem}", contract.id))?;
+        formal.push(ReviewedTheorem { theorem: theorem.clone(), registry_fingerprint: registry_fingerprint.clone() });
+    }
+    let evidence = contract.evidence.iter().map(|class| class.id()).collect();
+    let claim = ReviewClaim {
+        id: &contract.id,
+        area: &contract.area,
+        statement: &contract.statement,
+        profile: &contract.profile,
+        formal: &contract.formal,
+        depends: &contract.depends,
+        symbols: &contract.symbols,
+        assumptions: &contract.assumptions,
+        witnesses: &contract.witnesses,
+        negatives: &contract.negatives,
+        evidence,
+        cases: &contract.cases,
+        gaps: &contract.gaps,
+    };
+    let canonical = a2_release::canonical_json(&claim).map_err(|error| error.to_string())?;
+    let mut hasher = blake3::Hasher::new();
+    hasher.update(b"a2-verification-review-claim-v1\0");
+    hasher.update(&canonical);
+    Ok(ReviewSubject {
+        statement_blake3: crate::evidence::digest_bytes(contract.statement.as_bytes()),
+        profile_id: contract.profile.clone(),
+        profile_blake3: profile_blake3.to_string(),
+        formal,
+        claim_blake3: hasher.finalize().to_hex().to_string(),
+    })
+}
+
 impl ReviewerName {
     fn parse(raw: &str) -> Result<Self, String> {
         let name = raw.trim();
@@ -104,7 +210,11 @@ impl ReviewDeclaration {
         if review_is_pending(raw) {
             return Ok(Self::Pending(reviewer));
         }
-        let target = explicit_review_path(raw)?.map_or(ReviewTarget::ContractId, ReviewTarget::Explicit);
+        let explicit = explicit_review_path(raw)?;
+        if explicit.is_some() && declared_reviewer_identity(raw).is_none() {
+            return Err("explicit review path must include a named reviewer identity".into());
+        }
+        let target = explicit.map_or(ReviewTarget::ContractId, ReviewTarget::Explicit);
         Ok(Self::Named { reviewer, target })
     }
 }
@@ -188,6 +298,77 @@ fn read_review(root: &Path, path: &ReviewPath) -> Result<String, String> {
     std::fs::read_to_string(&full_path).map_err(|error| format!("{}: {error}", full_path.display()))
 }
 
+fn declared_reviewer_identity(raw: &str) -> Option<&str> {
+    let Some((prefix, _)) = raw.split_once(REVIEW_PREFIX) else { return Some(raw.trim()) };
+    let identity = prefix.trim().trim_end_matches(':').trim();
+    (!identity.is_empty()).then_some(identity)
+}
+
+fn review_certificate_requirement(
+    root: &Path,
+    id: &str,
+    declaration: &str,
+    expected: Result<ReviewSubject, String>,
+) -> Requirement {
+    let name = format!("reviews/{id}");
+    let path = match canonical_review_path(id) {
+        Ok(path) => path.0.with_extension("json"),
+        Err(problem) => return Requirement::new(name, Status::Fail, vec![problem]),
+    };
+    if let Err(problem) = review_file_metadata(root, &path) {
+        let status = if problem.starts_with("missing review file ") { Status::NotRun } else { Status::Fail };
+        return Requirement::new(name, status, vec![problem]);
+    }
+    let full_path = root.join(&path);
+    let bytes = match std::fs::read(&full_path) {
+        Ok(bytes) => bytes,
+        Err(error) => return Requirement::new(name, Status::Fail, vec![format!("{}: {error}", full_path.display())]),
+    };
+    let certificate: ReviewCertificate = match a2_release::decode_json(&bytes, "verification review certificate") {
+        Ok(certificate) => certificate,
+        Err(error) => return Requirement::new(name, Status::Fail, vec![format!("{}: {error}", full_path.display())]),
+    };
+    let expected = match expected {
+        Ok(expected) => expected,
+        Err(problem) => return Requirement::new(name, Status::Fail, vec![problem]),
+    };
+    let mut problems = Vec::new();
+    if certificate.schema != REVIEW_CERTIFICATE_SCHEMA {
+        problems.push(format!("unknown review certificate schema {}", certificate.schema));
+    }
+    if certificate.contract != id {
+        problems.push(format!("review certificate is for contract {}", certificate.contract));
+    }
+    if ReviewerName::parse(&certificate.reviewer).is_err() {
+        problems.push("review certificate has an empty reviewer".into());
+    } else if declared_reviewer_identity(declaration).is_some_and(|declared| declared != certificate.reviewer) {
+        problems.push("review certificate reviewer differs from the declaration".into());
+    }
+    if certificate.decision != ReviewDecision::Approved {
+        problems.push("review certificate decision is not approved".into());
+    }
+    if certificate.statement_blake3 != expected.statement_blake3 {
+        problems.push("review certificate statement differs from the current contract".into());
+    }
+    if certificate.profile_id != expected.profile_id {
+        problems.push("review certificate profile ID differs from the current contract".into());
+    }
+    if certificate.profile_blake3 != expected.profile_blake3 {
+        problems.push("review certificate profile inputs differ from the current profile tree".into());
+    }
+    if certificate.formal != expected.formal {
+        problems.push("review certificate formal theorem fingerprints differ from the registry".into());
+    }
+    if certificate.claim_blake3 != expected.claim_blake3 {
+        problems.push("review certificate claim differs from the current contract".into());
+    }
+    if problems.is_empty() {
+        Requirement::new(name, Status::Pass, vec![format!("reviewer: {}", certificate.reviewer)])
+    } else {
+        Requirement::new(name, Status::Fail, problems)
+    }
+}
+
 fn review_document_requirement(root: &Path, id: &str, pending: bool) -> Requirement {
     let name = format!("review-docs/{id}");
     if pending {
@@ -199,7 +380,15 @@ fn review_document_requirement(root: &Path, id: &str, pending: bool) -> Requirem
     }
 }
 
-fn review_requirements(root: &Path, id: &str, raw: Option<&str>, formal_pass: bool) -> (Vec<Requirement>, Vec<String>) {
+fn review_requirements(
+    root: &Path,
+    contract: &Contract,
+    raw: Option<&str>,
+    formal_pass: bool,
+    profile_blake3: &str,
+    registry: &BTreeMap<String, String>,
+) -> (Vec<Requirement>, Vec<String>) {
+    let id = &contract.id;
     let review_name = format!("reviews/{id}");
     match ReviewDeclaration::parse(raw) {
         Ok(ReviewDeclaration::Missing) if formal_pass => (
@@ -238,7 +427,12 @@ fn review_requirements(root: &Path, id: &str, raw: Option<&str>, formal_pass: bo
                             vec![format!("review by {} is pending or explicitly unreviewed", reviewer.0)],
                         )
                     } else {
-                        Requirement::new(review_name, Status::Pass, vec![])
+                        review_certificate_requirement(
+                            root,
+                            id,
+                            raw.expect("named review has a declaration"),
+                            review_subject(contract, profile_blake3, registry),
+                        )
                     }
                 }
                 Err(problem) => {
@@ -267,7 +461,8 @@ fn review_requirements(root: &Path, id: &str, raw: Option<&str>, formal_pass: bo
 pub fn contracts(root: &Path) -> Result<Vec<Requirement>, String> {
     let v = root.join("verification");
     let required = load_required(root)?;
-    let theorems = registered_theorems(&v.join("contracts/registry"))?;
+    let registry = registered_theorem_fingerprints(&v.join("contracts/registry"))?;
+    let profile_blake3 = crate::dossier::digest(&v.join("contracts/profiles"))?;
     // Contracts that need a transition: a transition that is not mapped cannot support a
     // conformance pass.
     let mut unmapped_ids = BTreeSet::new();
@@ -312,8 +507,8 @@ pub fn contracts(root: &Path) -> Result<Vec<Requirement>, String> {
             if !ids.insert(c.id.clone()) {
                 problems.push(format!("{}: id also defined in another file", c.id));
             }
-            let formal_binding_valid = !c.formal.is_empty() && c.formal.iter().all(|theorem| theorems.contains(theorem));
-            for t in c.formal.iter().filter(|t| !theorems.contains(*t)) {
+            let formal_binding_valid = !c.formal.is_empty() && c.formal.iter().all(|theorem| registry.contains_key(theorem));
+            for t in c.formal.iter().filter(|t| !registry.contains_key(*t)) {
                 problems.push(format!("{}: formal theorem {t} is not in contracts/registry", c.id));
             }
             for class in &c.evidence {
@@ -362,7 +557,14 @@ pub fn contracts(root: &Path) -> Result<Vec<Requirement>, String> {
             let formal_pass = [EvidenceClass::ModelProof, EvidenceClass::InstanceProof]
                 .iter()
                 .any(|class| c.status.get(class) == Some(&Status::Pass));
-            let (review_reqs, review_problems) = review_requirements(root, &c.id, c.reviewer.as_deref(), formal_pass);
+            let (review_reqs, review_problems) = review_requirements(
+                root,
+                c,
+                c.reviewer.as_deref(),
+                formal_pass,
+                &profile_blake3,
+                &registry,
+            );
             reqs.extend(review_reqs);
             problems.extend(review_problems);
             if c.status.get(&EvidenceClass::Conformance) == Some(&Status::Pass) {
@@ -731,7 +933,7 @@ mod tests {
         .unwrap();
         fs::write(
             dir.join("verification/contracts/registry"),
-            "# c\nAincrad.Semantics.Arith Aincrad.Semantics.floorDiv_spec ab\n",
+            format!("# c\nAincrad.Semantics.Arith Aincrad.Semantics.floorDiv_spec {}\n", "a".repeat(64)),
         )
         .unwrap();
         fs::write(
@@ -805,6 +1007,30 @@ mod tests {
             "evidence":["model-proof","conformance"],"status":{{"model-proof":"pass","conformance":"{conf}"}},
             "cases":[],"gaps":[],"owner":"o","reviewer":{reviewer},"history":[]}}"#
         )
+    }
+
+    fn write_approved_review_certificate(root: &Path, id: &str, reviewer: &str) {
+        let path = root.join("verification/contracts/found.json");
+        let contract = load_contracts(&path).unwrap().entries.into_iter().find(|entry| entry.id == id).unwrap();
+        let registry = registered_theorem_fingerprints(&root.join("verification/contracts/registry")).unwrap();
+        let profile_blake3 = crate::dossier::digest(&root.join("verification/contracts/profiles")).unwrap();
+        let subject = review_subject(&contract, &profile_blake3, &registry).unwrap();
+        let certificate = ReviewCertificate {
+            schema: REVIEW_CERTIFICATE_SCHEMA.into(),
+            contract: id.into(),
+            reviewer: reviewer.into(),
+            decision: ReviewDecision::Approved,
+            statement_blake3: subject.statement_blake3,
+            profile_id: subject.profile_id,
+            profile_blake3: subject.profile_blake3,
+            formal: subject.formal,
+            claim_blake3: subject.claim_blake3,
+        };
+        fs::write(
+            root.join(format!("verification/reviews/{id}.json")),
+            a2_release::canonical_json(&certificate).unwrap(),
+        )
+        .unwrap();
     }
 
     fn status_of(reqs: &[Requirement], name: &str) -> Status {
@@ -924,6 +1150,28 @@ mod tests {
     }
 
     #[test]
+    fn explicit_review_path_requires_a_named_reviewer() {
+        let d = tree("review-path-only");
+        fs::create_dir_all(d.join("verification/reviews")).unwrap();
+        fs::write(d.join("verification/reviews/FND-01.md"), "independent review completed\n").unwrap();
+        let f = format!(
+            r#"{{"domain":"found","entries":[{}]}}"#,
+            contract(
+                "FND-01",
+                "\"Aincrad.Semantics.floorDiv_spec\"",
+                r#""verification/reviews/fresh.md""#,
+                "pass"
+            )
+        );
+        fs::write(d.join("verification/contracts/found.json"), f).unwrap();
+
+        let reqs = contracts(&d).unwrap();
+        let review = reqs.iter().find(|r| r.name == "reviews/FND-01").unwrap();
+        assert_eq!(review.status, Status::Fail);
+        assert!(review.details.iter().any(|detail| detail.contains("named reviewer identity")));
+    }
+
+    #[test]
     fn conformance_only_contracts_do_not_need_a_formal_reviewer() {
         let d = tree("review-conformance-only");
         let f = contract("FND-01", "", "null", "pass")
@@ -953,6 +1201,7 @@ mod tests {
             )
         );
         fs::write(d.join("verification/contracts/found.json"), f).unwrap();
+        write_approved_review_certificate(&d, "FND-01", "independent-review");
 
         let reqs = contracts(&d).unwrap();
 
@@ -1209,7 +1458,7 @@ mod tests {
         .unwrap();
         fs::write(
             v.join("contracts/registry"),
-            "Aincrad.Semantics.Arith Aincrad.Semantics.floorDiv_spec ab\n",
+            format!("Aincrad.Semantics.Arith Aincrad.Semantics.floorDiv_spec {}\n", "a".repeat(64)),
         )
         .unwrap();
         fs::write(
@@ -1228,6 +1477,7 @@ mod tests {
         );
         let path = v.join("contracts/found.json");
         fs::write(&path, format!(r#"{{"domain":"found","entries":[{entry}]}}"#)).unwrap();
+        write_approved_review_certificate(&d, "FND-01", "independent-review");
         let control = contracts(&d).unwrap();
         assert_eq!(aggregate(control.iter().map(|requirement| requirement.status)), Status::Pass);
 
@@ -1240,6 +1490,90 @@ mod tests {
 
         assert_ne!(aggregate(result.iter().map(|requirement| requirement.status)), Status::Pass);
         assert_eq!(status_of(&result, "evidence/FND-01/model-proof"), Status::Fail);
+    }
+
+    #[test]
+    fn review_certificate_is_bound_to_statement_and_registry_fingerprints() {
+        let d = tree("review-certificate-binding");
+        fs::create_dir_all(d.join("verification/reviews")).unwrap();
+        fs::write(d.join("verification/reviews/FND-01.md"), "independent review completed\n").unwrap();
+        let entry = contract(
+            "FND-01",
+            "\"Aincrad.Semantics.floorDiv_spec\"",
+            "\"alice\"",
+            "pass",
+        );
+        let path = d.join("verification/contracts/found.json");
+        fs::write(&path, format!(r#"{{"domain":"found","entries":[{entry}]}}"#)).unwrap();
+        write_approved_review_certificate(&d, "FND-01", "alice");
+
+        let current = contracts(&d).unwrap();
+        assert_eq!(status_of(&current, "reviews/FND-01"), Status::Pass);
+
+        let different_reviewer = entry.replace(r#""reviewer":"alice""#, r#""reviewer":"bob""#);
+        fs::write(&path, format!(r#"{{"domain":"found","entries":[{different_reviewer}]}}"#)).unwrap();
+        let mismatched_reviewer = contracts(&d).unwrap();
+        assert_eq!(status_of(&mismatched_reviewer, "reviews/FND-01"), Status::Fail);
+        assert!(mismatched_reviewer.iter().find(|r| r.name == "reviews/FND-01").unwrap().details.iter().any(|detail| detail.contains("reviewer differs")));
+
+        fs::write(&path, format!(r#"{{"domain":"found","entries":[{entry}]}}"#)).unwrap();
+        let changed_statement = entry.replace("\"statement\":\"s\"", "\"statement\":\"changed\"");
+        fs::write(&path, format!(r#"{{"domain":"found","entries":[{changed_statement}]}}"#)).unwrap();
+        let stale_statement = contracts(&d).unwrap();
+        assert_eq!(status_of(&stale_statement, "reviews/FND-01"), Status::Fail);
+        assert!(stale_statement.iter().find(|r| r.name == "reviews/FND-01").unwrap().details.iter().any(|detail| detail.contains("statement differs")));
+
+        fs::write(&path, format!(r#"{{"domain":"found","entries":[{entry}]}}"#)).unwrap();
+        let profile_path = d.join("verification/contracts/profiles/reference-v1.release.json");
+        fs::write(
+            &profile_path,
+            r#"{"domain":"release","profile":"reference-v1","entries":[{"area":"a","basis":"b","id":"x","path":"p","statement":"s","status":"observed","value":null}]}"#,
+        )
+        .unwrap();
+        let stale_profile = contracts(&d).unwrap();
+        assert_eq!(status_of(&stale_profile, "reviews/FND-01"), Status::Fail);
+        assert!(stale_profile.iter().find(|r| r.name == "reviews/FND-01").unwrap().details.iter().any(|detail| detail.contains("profile inputs differ")));
+        fs::remove_file(profile_path).unwrap();
+
+        fs::write(
+            d.join("verification/contracts/registry"),
+            format!("Aincrad.Semantics.Arith Aincrad.Semantics.floorDiv_spec {}\n", "b".repeat(64)),
+        )
+        .unwrap();
+        let stale_registry = contracts(&d).unwrap();
+        assert_eq!(status_of(&stale_registry, "reviews/FND-01"), Status::Fail);
+        assert!(stale_registry.iter().find(|r| r.name == "reviews/FND-01").unwrap().details.iter().any(|detail| detail.contains("theorem fingerprints")));
+
+        fs::remove_file(d.join("verification/reviews/FND-01.json")).unwrap();
+        let missing_certificate = contracts(&d).unwrap();
+        assert_eq!(status_of(&missing_certificate, "reviews/FND-01"), Status::NotRun);
+    }
+
+    #[test]
+    fn review_certificates_reject_rejection_unknown_fields_and_duplicate_keys() {
+        let d = tree("review-certificate-strict");
+        fs::create_dir_all(d.join("verification/reviews")).unwrap();
+        fs::write(d.join("verification/reviews/FND-01.md"), "independent review completed\n").unwrap();
+        let entry = contract("FND-01", "\"Aincrad.Semantics.floorDiv_spec\"", "\"alice\"", "pass");
+        fs::write(
+            d.join("verification/contracts/found.json"),
+            format!(r#"{{"domain":"found","entries":[{entry}]}}"#),
+        )
+        .unwrap();
+        write_approved_review_certificate(&d, "FND-01", "alice");
+        let path = d.join("verification/reviews/FND-01.json");
+        let valid = fs::read_to_string(&path).unwrap();
+
+        fs::write(&path, valid.replace("\"approved\"", "\"rejected\"" )).unwrap();
+        assert_eq!(status_of(&contracts(&d).unwrap(), "reviews/FND-01"), Status::Fail);
+
+        fs::write(&path, valid.replace("\"schema\"", "\"extra\":true,\"schema\"" )).unwrap();
+        assert_eq!(status_of(&contracts(&d).unwrap(), "reviews/FND-01"), Status::Fail);
+
+        fs::write(&path, valid.replace("\"decision\":\"approved\"", "\"decision\":\"approved\",\"decision\":\"approved\"" )).unwrap();
+        let duplicate = contracts(&d).unwrap();
+        assert_eq!(status_of(&duplicate, "reviews/FND-01"), Status::Fail);
+        assert!(duplicate.iter().find(|r| r.name == "reviews/FND-01").unwrap().details.iter().any(|detail| detail.contains("duplicate")));
     }
 
     #[test]
