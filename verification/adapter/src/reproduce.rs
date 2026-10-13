@@ -195,12 +195,29 @@ fn identities(actual: impl Iterator<Item = String>, expected: &[String]) -> Resu
 pub(crate) fn report_status(path: &Path, command: &dossier::Command) -> Result<(Status, bool), String> {
     let report: serde_json::Value = dossier::load(path)?;
     let expected_cases = command.expected_cases;
+    if command.report_kind == ReportKind::Conformance {
+        let suite: crate::trace::SuiteReport = serde_json::from_value(report).map_err(|error| format!("conformance report: {error}"))?;
+        if suite.schema != crate::trace::CONFORM_REPORT_SCHEMA { return Err("unknown conformance report schema".into()); }
+        identities(suite.cases.iter().map(|case| case.id.clone()), &command.expected_ids)?;
+        for case in &suite.cases {
+            if case.diagnostic || !matches!(case.mode, crate::trace::Mode::Trace | crate::trace::Mode::Transition) { return Err("diagnostic/noncausal conformance cannot qualify".into()); }
+            if case.status == Status::Pass && !case.divergences.is_empty() { return Err("passing conformance contains divergence".into()); }
+            crate::trace::validate_initialization_prefix(case)?;
+            for (index, text) in case.prefix.iter().enumerate().skip(1) {
+                let Ok(crate::wire2::Reply::Record(record)) = crate::wire2::parse_reply(text) else { return Err("conformance prefix contains an invalid wire record".into()); };
+                if record.id != format!("{}.s{index}", case.id) || record.kind != crate::wire2::Kind::Transition || record.profile != crate::profiles::Profile::ReferenceV1 || !record.implementation.is_empty() { return Err("conformance transition identity/kind/profile differs from the nominated case boundary".into()); }
+            }
+        }
+        if crate::status::aggregate(suite.cases.iter().map(|case| case.status)) != suite.status { return Err("report aggregate differs from case statuses".into()); }
+        let complete = !suite.cases.is_empty() && suite.cases.len() == expected_cases
+            && suite.cases.iter().all(|case| case.status == Status::Pass && case.steps_agreed == case.steps_requested);
+        return Ok((suite.status, complete));
+    }
     let schema = report.get("schema").and_then(|v| v.as_str());
     match command.report_kind {
         ReportKind::Information if schema == Some("a2-verification-info/1") => fields(&report, &["schema", "cases"])? ,
         ReportKind::BuildParity if schema == Some("a2-nominated-build-parity/1") => fields(&report, &["schema", "status", "release", "executable", "adapter", "engine", "days", "cases"])? ,
         ReportKind::Requirements if schema == Some("a2-verification-requirements/1") => fields(&report, &["schema", "status", "cases"])? ,
-        ReportKind::Conformance if schema.is_none() => fields(&report, &["status", "cases"])? ,
         ReportKind::ExhaustiveRecipe | ReportKind::SeededRecipe if schema.is_none() => fields(&report, &["recipe", "generator", "version", "seed", "depth", "status", "complete", "shards"])? ,
         ReportKind::ServerDrills if schema == Some("a2-server-drills/1") => return dossier::drill_report_status(&report, command),
         _ => return Err("unknown or unqualified report schema/kind".into()),
@@ -232,7 +249,7 @@ pub(crate) fn report_status(path: &Path, command: &dossier::Command) -> Result<(
     }
     let status: Status = serde_json::from_value(report.get("status").cloned().ok_or("report missing status")?)
         .map_err(|e| e.to_string())?;
-    // Reuse the conformance and recipe reports emitted by the existing harness.
+    // Reuse the recipe and case reports emitted by the existing harness.
     // Counts and completion are checked rather than treating absence of a failure
     // or an empty case list as evidence.
     let complete = if let Some(shards) = report.get("shards").and_then(|v| v.as_array()) {
@@ -247,20 +264,6 @@ pub(crate) fn report_status(path: &Path, command: &dossier::Command) -> Result<(
         identities(cases.iter().map(|c| c["id"].as_str().unwrap_or("").to_owned()), &command.expected_ids)?;
         for case in cases {
             match command.report_kind {
-                ReportKind::Conformance => {
-                    fields(case, &["id", "mode", "status", "diagnostic", "steps_requested", "steps_agreed", "prefix", "divergences", "note"])?;
-                    if case["diagnostic"] != false || !["trace", "transition"].contains(&case["mode"].as_str().unwrap_or("")) { return Err("diagnostic/noncausal conformance cannot qualify".into()); }
-                    if case["status"] == "pass" && !case["divergences"].as_array().is_some_and(Vec::is_empty) { return Err("passing conformance contains divergence".into()); }
-                    let prefix = case["prefix"].as_array().ok_or("conformance prefix must be an array")?;
-                    for (index, value) in prefix.iter().enumerate() {
-                        let text = value.as_str().ok_or("conformance prefix must contain wire strings")?;
-                        let Ok(crate::wire2::Reply::Record(record)) = crate::wire2::parse_reply(text) else { return Err("conformance prefix contains an invalid wire record".into()); };
-                        let case_id = case["id"].as_str().ok_or("conformance case identity missing")?;
-                        let (id, kind) = if index == 0 { (format!("{case_id}.init"), crate::wire2::Kind::Init) } else { (format!("{case_id}.s{index}"), crate::wire2::Kind::Transition) };
-                        if record.id != id || record.kind != kind || record.profile != crate::profiles::Profile::ReferenceV1 || !record.implementation.is_empty() { return Err("conformance prefix identity/kind/profile differs from the nominated case boundary".into()); }
-                    }
-                    if case["status"] == "pass" && case["steps_agreed"].as_u64().and_then(|n| n.checked_add(1)) != Some(prefix.len() as u64) { return Err("conformance prefix does not witness every agreed boundary".into()); }
-                },
                 ReportKind::BuildParity => {
                     fields(case, &["id", "status", "steps_requested", "steps_agreed", "actual_hash", "adapter_hash", "exit", "reason"])?;
                     if case["status"] == "pass" && (case["actual_hash"] != case["adapter_hash"] || case["actual_hash"].as_str().is_none_or(|h| a2_release::Digest::parse(h).is_err()) || case["exit"] != 0) { return Err("passing parity has unequal/missing hash or unsuccessful exit".into()); }
@@ -972,11 +975,83 @@ mod tests {
         }
     }
     #[test]
-    fn dossier_conformance_prefix_cannot_be_relabelled_as_another_case() {
+    fn dossier_conformance_rejects_legacy_schema_less_report() {
         let root = crate::dossier::tests::Scratch::new(); let path = root.0.join("report.json");
         let record = |kind, id: &str| crate::wire2::encode_record(&crate::wire2::Record { kind, id: id.into(), profile: crate::profiles::Profile::ReferenceV1, implementation: String::new(), domain: "arith".into(), pre: crate::wire::Json::Null, input: crate::wire::Json::Null, result: crate::wire::ResultClass::Applied(crate::wire::Json::Obj(vec![])), events: vec![], random: vec![], post: crate::wire::Json::Null });
+        let report = serde_json::json!({"status":"pass","cases":[{"id":"case", "mode":"trace", "diagnostic":false,"status":"pass","steps_requested":1,"steps_agreed":1,"prefix":[record(crate::wire2::Kind::Init,"case.init"),record(crate::wire2::Kind::Transition,"case.s1")],"divergences":[],"note":null}]});
+        dossier::write(&path, &report).unwrap(); let mut command = report_command(1, &["case"]); command.report_kind = ReportKind::Conformance;
+        assert!(report_status(&path, &command).is_err(), "legacy conformance omitted mandatory initialization evidence");
+    }
+    #[test]
+    fn dossier_conformance_reads_actual_harness_initialization_reports() {
+        struct CounterModel;
+        impl crate::trace::Model for CounterModel {
+            fn ask(&mut self, line: &str) -> Result<String, crate::trace::ModelError> {
+                let request = crate::wire2::parse_request(line, |domain| crate::ops::find_domain(domain).is_some()).map_err(|error| crate::trace::ModelError::Io(error.to_string()))?;
+                let record = crate::ops::find_domain(&request.domain).unwrap().answer(&request).map_err(|error| crate::trace::ModelError::Io(error.to_string()))?;
+                Ok(crate::wire2::encode_record(&record))
+            }
+        }
+        // A stand-in model exercises the real report writer/reader, not an
+        // independent semantic oracle or a submitted implementation qualification.
+        let driver = &crate::ops::synthetic_counter::CLEAN;
+        let params = |start: &str| crate::wire::Json::Obj(vec![("limit".into(), crate::wire::Json::Str("5".into())), ("schema".into(), crate::wire::Json::Str("synthetic-counter.params/1".into())), ("start".into(), crate::wire::Json::Str(start.into()))]);
+        let cases = vec![
+            crate::trace::Case { id: "applied".into(), profile: crate::profiles::Profile::ReferenceV1, domain: "synthetic-counter".into(), params: params("0"), steps: vec![crate::trace::Step { input: crate::wire::Json::Obj(vec![("add".into(), crate::wire::Json::Obj(vec![("n".into(), crate::wire::Json::Str("1".into()))]))]), random: vec![] }] },
+            crate::trace::Case { id: "refused".into(), profile: crate::profiles::Profile::ReferenceV1, domain: "synthetic-counter".into(), params: params("6"), steps: vec![] },
+        ];
+        let suite = crate::trace::run_suite(cases, crate::trace::Mode::Trace, crate::trace::Budget::UNLIMITED, 1, &[driver], &|| Ok(Box::new(CounterModel))).unwrap();
+        assert_eq!(suite.status, Status::Pass); assert_eq!(suite.cases[0].prefix.len(), 2); assert_eq!(suite.cases[1].prefix.len(), 0);
+        assert!(suite.cases.iter().all(|case| matches!(case.initialization, crate::trace::InitializationEvidence::Observed { .. })));
+        let root = crate::dossier::tests::Scratch::new(); let path = root.0.join("report.json"); dossier::write(&path, &suite).unwrap();
+        let mut command = report_command(2, &["applied", "refused"]); command.report_kind = ReportKind::Conformance;
+        assert_eq!(report_status(&path, &command).unwrap(), (Status::Pass, true));
+    }
+    #[test]
+    fn dossier_conformance_v2_binds_initialization_and_preserves_matched_refusal() {
+        let root = crate::dossier::tests::Scratch::new(); let path = root.0.join("report.json");
+        let record = |kind, id: &str, refused: bool| crate::wire2::encode_record(&crate::wire2::Record { kind, id: id.into(), profile: crate::profiles::Profile::ReferenceV1, implementation: String::new(), domain: "arith".into(), pre: crate::wire::Json::Null, input: crate::wire::Json::Obj(vec![("schema".into(), crate::wire::Json::Str("arith-params/1".into()))]), result: if refused { crate::wire::ResultClass::Refused("invalid-params".into()) } else { crate::wire::ResultClass::Applied(crate::wire::Json::Obj(vec![])) }, events: vec![], random: vec![], post: if refused { crate::wire::Json::Null } else { crate::wire::Json::Obj(vec![("schema".into(), crate::wire::Json::Str("arith-state/1".into()))]) } });
+        let initialization = record(crate::wire2::Kind::Init, "case.init", false);
+        let report = serde_json::json!({"schema":crate::trace::CONFORM_REPORT_SCHEMA,"status":"pass","cases":[{"id":"case", "mode":"trace", "diagnostic":false,"status":"pass","steps_requested":1,"steps_agreed":1,"initialization":{"status":"observed","record":initialization},"prefix":[initialization,record(crate::wire2::Kind::Transition,"case.s1",false)],"divergences":[],"note":null}]});
+        let mut command = report_command(1, &["case"]); command.report_kind = ReportKind::Conformance;
+        dossier::write(&path, &report).unwrap(); assert_eq!(report_status(&path, &command).unwrap(), (Status::Pass, true));
+        for kind in ["missing-schema", "unknown-schema", "extra-suite-field", "extra-case-field", "missing-init", "null-init", "missing-record", "null-record", "missing-note", "not-observed", "unknown-init", "extra-init-field", "wrong-id", "wrong-kind", "wrong-profile", "noncanonical", "applied-dropped-prefix"] {
+            let mut altered = report.clone();
+            match kind {
+                "missing-schema" => { altered.as_object_mut().unwrap().remove("schema"); },
+                "unknown-schema" => altered["schema"] = serde_json::json!("a2-verification-conform/999"),
+                "extra-suite-field" => altered["approved"] = serde_json::json!(true),
+                "extra-case-field" => altered["cases"][0]["approved"] = serde_json::json!(true),
+                "missing-init" => { altered["cases"][0].as_object_mut().unwrap().remove("initialization"); },
+                "null-init" => altered["cases"][0]["initialization"] = serde_json::Value::Null,
+                "missing-record" => { altered["cases"][0]["initialization"].as_object_mut().unwrap().remove("record"); },
+                "null-record" => altered["cases"][0]["initialization"]["record"] = serde_json::Value::Null,
+                "missing-note" => { altered["cases"][0].as_object_mut().unwrap().remove("note"); },
+                "not-observed" => altered["cases"][0]["initialization"] = serde_json::json!({"status":"not-observed"}),
+                "unknown-init" => altered["cases"][0]["initialization"]["status"] = serde_json::json!("assumed"),
+                "extra-init-field" => altered["cases"][0]["initialization"]["state_created"] = serde_json::json!(true),
+                "wrong-id" => altered["cases"][0]["initialization"]["record"] = serde_json::json!(record(crate::wire2::Kind::Init, "other.init", false)),
+                "wrong-kind" => altered["cases"][0]["initialization"]["record"] = serde_json::json!(record(crate::wire2::Kind::Transition, "case.init", false)),
+                "wrong-profile" => altered["cases"][0]["initialization"]["record"] = serde_json::json!(initialization.replace("reference-v1", "unknown-v1")),
+                "noncanonical" => altered["cases"][0]["initialization"]["record"] = serde_json::json!(format!(" {initialization}")),
+                "applied-dropped-prefix" => { altered["cases"][0]["steps_requested"] = serde_json::json!(0); altered["cases"][0]["steps_agreed"] = serde_json::json!(0); altered["cases"][0]["prefix"] = serde_json::json!([]); },
+                _ => unreachable!(),
+            }
+            std::fs::write(&path, serde_json::to_vec(&altered).unwrap()).unwrap(); assert!(report_status(&path, &command).is_err(), "{kind}");
+        }
+        let mut refusal = report;
+        refusal["cases"][0]["initialization"]["record"] = serde_json::json!(record(crate::wire2::Kind::Init, "case.init", true));
+        refusal["cases"][0]["steps_requested"] = serde_json::json!(0); refusal["cases"][0]["steps_agreed"] = serde_json::json!(0); refusal["cases"][0]["prefix"] = serde_json::json!([]);
+        std::fs::write(&path, serde_json::to_vec(&refusal).unwrap()).unwrap(); assert_eq!(report_status(&path, &command).unwrap(), (Status::Pass, true));
+        refusal["cases"][0]["initialization"] = serde_json::json!({"status":"not-observed"});
+        std::fs::write(&path, serde_json::to_vec(&refusal).unwrap()).unwrap(); assert!(report_status(&path, &command).is_err(), "zero steps alone cannot certify a matched refusal");
+    }
+    #[test]
+    fn dossier_conformance_prefix_cannot_be_relabelled_as_another_case() {
+        let root = crate::dossier::tests::Scratch::new(); let path = root.0.join("report.json");
+        let record = |kind, id: &str| crate::wire2::encode_record(&crate::wire2::Record { kind, id: id.into(), profile: crate::profiles::Profile::ReferenceV1, implementation: String::new(), domain: "arith".into(), pre: crate::wire::Json::Null, input: crate::wire::Json::Obj(vec![("schema".into(), crate::wire::Json::Str("arith-params/1".into()))]), result: crate::wire::ResultClass::Applied(crate::wire::Json::Obj(vec![])), events: vec![], random: vec![], post: crate::wire::Json::Obj(vec![("schema".into(), crate::wire::Json::Str("arith-state/1".into()))]) });
         assert!(crate::wire2::parse_reply(&record(crate::wire2::Kind::Init, "other.init")).is_ok());
-        let report = serde_json::json!({"status":"pass","cases":[{"id":"case", "mode":"trace", "diagnostic":false,"status":"pass","steps_requested":1,"steps_agreed":1,"prefix":[record(crate::wire2::Kind::Init,"other.init"),record(crate::wire2::Kind::Transition,"other.s1")],"divergences":[],"note":null}]});
+        let report = serde_json::json!({"schema":crate::trace::CONFORM_REPORT_SCHEMA,"status":"pass","cases":[{"id":"case", "mode":"trace", "diagnostic":false,"status":"pass","steps_requested":1,"steps_agreed":1,"initialization":{"status":"observed","record":record(crate::wire2::Kind::Init,"case.init")},"prefix":[record(crate::wire2::Kind::Init,"other.init"),record(crate::wire2::Kind::Transition,"other.s1")],"divergences":[],"note":null}]});
         std::fs::write(&path, serde_json::to_vec(&report).unwrap()).unwrap();
         let mut command = report_command(1, &["case"]); command.report_kind = ReportKind::Conformance;
         assert!(report_status(&path, &command).is_err(), "unrelated case prefix was accepted under a nominated case ID");
@@ -984,6 +1059,8 @@ mod tests {
         valid["cases"][0]["prefix"] = serde_json::json!([record(crate::wire2::Kind::Init,"case.init"),record(crate::wire2::Kind::Transition,"case.s1")]);
         std::fs::write(&path, serde_json::to_vec(&valid).unwrap()).unwrap();
         assert_eq!(report_status(&path, &command).unwrap(), (Status::Pass, true));
+        valid["cases"][0]["prefix"][1] = serde_json::json!(record(crate::wire2::Kind::Transition,"other.s1"));
+        std::fs::write(&path, serde_json::to_vec(&valid).unwrap()).unwrap(); assert!(report_status(&path, &command).is_err(), "a correct init cannot certify another case's transition");
     }
     #[test]
     fn dossier_seeded_recipe_cannot_claim_bounded_exhaustive_evidence() {
