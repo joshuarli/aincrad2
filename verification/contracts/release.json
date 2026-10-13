@@ -44,9 +44,13 @@
    "history": [
     "tranche R1a: reader, driver, corpus, model theorems and mutations run; statuses from the runs of the commands in cases",
     "tranche R1b: world location graph decoded and validated",
-    "R7: exact-byte checker matched the showcase body and Illfang boss bridge against closed Lean instances from a retained historical release; this does not cover the closing release or world-side bridge links"
+    "R7: exact-byte checker matched the showcase body and Illfang boss bridge against closed Lean instances from a retained historical release; this does not cover the closing release or world-side bridge links",
+    "R1 continuation: the exact-byte runner checks the selected plan and modeled battle/world cross-links against digested nonempty pack bytes; this remains historical-instance evidence, not release closure"
    ],
    "id": "REL-01",
+   "cases": [
+    "ShowcaseEvidence runner: the selected decoded body-plan instance is matched to nonempty battle bytes from historical release 0e0167ad70ef5fb5e8fecff976e63f885492defd8297060e6ac0873517880d7b"
+   ],
    "negatives": [
     "Aincrad.Content.Weakened.no_endpoint_check_accepts_dangling_edge",
     "Aincrad.Content.Weakened.no_density_check_accepts_sparse_ids"
@@ -77,6 +81,7 @@
    "cases": [
     "recipes battle-part-parent-out-of-range, battle-parts-attached-in-a-cycle, battle-part-integrity-not-positive: production and reader both answer invalid-runtime-content-battle",
     "recipe battle-bridge-boss-species-out-of-range: production and reader both refuse an out-of-range battle bridge species on development release ff50fa5440c413ee594b1a31ac70d09cd051e347a8b3408265a5257ec1cd7c9e",
+    "ShowcaseEvidence runner: `crossFault` returns none for digest-checked nonempty world and battle bytes from historical release 0e0167ad70ef5fb5e8fecff976e63f885492defd8297060e6ac0873517880d7b; selected Illfang and body-plan instances match",
     "control-shipped: the reader decodes 23 body plans (all parts, tags, capacities) and 184 species of the shipped battle pack and finds no fault; counts agree with production's export"
    ],
    "depends": [
