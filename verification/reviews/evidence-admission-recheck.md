@@ -8,8 +8,8 @@ release-corpus subject fix `65386ea5` consumed in review merge `b8227fa9`. This 
 implementation review, not formal proof qualification or a production-engine
 audit.
 
-The later copy-boundary recheck consumes `9279d71f` and its caller context at
-`0e8465d6`. That follow-up reviews helper containment and archive/reproduction
+The later copy-boundary recheck consumes `9279d71f`, caller fix `9bfeef5e`, and
+their caller context at `0e8465d6`. That follow-up reviews helper containment and archive/reproduction
 write ordering only; it does not extend this review to the new mutation export
 integration inherited through those commits.
 
@@ -20,24 +20,21 @@ written. Synthetic certificates used by admission tests are confined to scratch.
 
 ## Findings
 
-R2 remains open: an archive destination inside its input can cause the copier to
-modify that input and recurse before rejecting the operation. R1 is closed by
-the independently rechecked `65386ea5` fix. The original seven minimized defect
+No open finding remains in this bounded review. R2 is closed by the independently
+rechecked helper and caller preflights at `9279d71f` and `9bfeef5e`; R1 is closed
+by the independently rechecked `65386ea5` fix. The original seven minimized defect
 classes have direct replacement guards, including the materialized release
 subject within E4. The additional `/4` overlap check concerns source preservation,
 not a new evidence false pass.
 This is not approval of a complete dossier, the production engine, formal proof
 claims, or the separately planned mutation-certificate export integration.
 
-### R2 · P2 · Archival copies write into their own source before rejecting overlap
+### R2 · resolved · Archival copies wrote into their own source before rejecting overlap
 
-Follow-up against `9279d71f`: its helper-level containment fix is independently
-cleared. R2 remains open at the archive-creation caller, which changes its source
-before invoking the now-correct helper. Reproduction has the same ordering gap
-by source inspection; no complete qualifying reproduction is claimed.
-
-Final caller fix `9bfeef5e` is under independent recheck with the original
-public-creation negative, sibling controls and physical overlap variants.
+Originally P2, reproduced at the helpers before `9279d71f` and at the archive
+caller before `9bfeef5e`. Helper-only containment was insufficient. The original
+source coordinates and failing observations below describe those earlier
+revisions; the independently verified resolution follows them.
 
 - **Area:** Data
 - **Where:** `verification/adapter/src/dossier.rs:383`,
@@ -100,7 +97,7 @@ hits the fixture's deliberately unfinished profile census. These probes test
 archival ordering; their placeholder contract inputs do not qualify a profile,
 and no command executes.
 
-The cause remains explicit in the caller: `dossier::create` at
+Before `9bfeef5e`, the cause remained explicit in the caller: `dossier::create` at
 `verification/adapter/src/dossier.rs:821` checks only the release's containment,
 creates the archive and `inputs` directory, and writes the release before
 dispatching other inputs to the guarded copier at line 829. Likewise,
@@ -110,6 +107,39 @@ without a destination-vs-original-dossier or retained-input preflight. An
 overlapping destination can therefore mutate previously verified bytes before
 the helper gets control. Reject that relationship at both callers before the
 first directory creation; helper guards remain useful as the final boundary.
+
+Resolution at `9bfeef5e`: `create` preflights the archive destination against the
+release and every nominated input before its first `create_dir`.
+`copy_retained_inputs` preflights its complete input root before creating the
+output root. `reproduce` preflights against the whole original dossier before
+opening its manifest. Parity preflights both retained source relationships
+before creating output or invoking the executable. These callers use the same
+physical containment authority as both recursive copiers.
+
+The original actual-`create` negative now passes with `archive=false`,
+`retained_release=false`, and `source_changed=false`. Independent controls also
+pass for equal paths, source-alias parents, relative paths, paths containing
+`..`, an ordinary retained directory and the retained release itself: errors
+leave no new output or release files and preserve each original identity.
+The release-overlap fixture uses a real frozen release copied into owned scratch,
+so even a failing guard would not touch the shared release. The sibling control
+still reaches its expected later profile-census error after a correct copy and
+preserves the source.
+
+Independent retained-input copying rejects a destination beneath the overall
+input root or its typed source snapshot without creating it; a sibling copy
+preserves the original and copied alias identities. Independent reproduction
+rejects overlap with the original dossier and an original input before even
+attempting to read an absent manifest; the sibling control reaches the expected
+manifest-read error and writes nothing. This proves the preflight order without
+inventing a qualifying dossier.
+
+Independent parity checks load a genuine compiler-produced release and reject
+destinations inside either source relationship without output. Its executable
+input is deliberately a directory fixture, so no real engine executes. A sibling
+with a wrong executable pin reaches the expected pin error and writes nothing.
+All four focused owner caller regressions also pass. These observations close
+R2's source-preservation failure without claiming full reproduction or parity.
 
 ```sh
 .work/tmp/evidence-probe-copy recheck_copy_sibling_and_equal_path_controls \
@@ -121,6 +151,14 @@ first directory creation; helper guards remain useful as the final boundary.
 .work/tmp/evidence-probe-copy-callers recheck_create_sibling_archive_preserves_original_input_control \
   --exact --nocapture
 .work/tmp/evidence-probe-copy-callers recheck_create_refuses_contained_archive_before_creating_it \
+  --exact --nocapture
+.work/tmp/evidence-probe-callers-final recheck_create_all_retained_sources_before_any_output \
+  --exact --nocapture
+.work/tmp/evidence-probe-callers-final recheck_retained_inputs_parent_guard_before_creating_output \
+  --exact --nocapture
+.work/tmp/evidence-probe-callers-final recheck_reproduction_root_guard_precedes_manifest_read_or_output \
+  --exact --nocapture
+.work/tmp/evidence-probe-callers-final recheck_parity_preflights_both_sources_without_engine_execution \
   --exact --nocapture
 ```
 
