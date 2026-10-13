@@ -16,32 +16,34 @@ Current work tracks bounded dossier admission, mutation-subject hardening, workf
 reporting and independent native-boundary review in staggered owner lanes. Formal review remains separate from
 implementation review. The dated Previous handoff below remains a paused starting-state record.
 
-The latest integrated proof gate at `39630733` passed fresh kernel replay with 720 registered theorems in 59
-modules and zero axioms outside `[propext, Classical.choice, Quot.sound]`; retained output is
-`.work/evidence/proof-check-720-integrated.log`. These bounded predicates do not prove universal settlement
-convergence. The next central proof gate for `09f0b49c` is running at
-`.work/evidence/proof-check-codex-integrated.log`; its result is not yet available, so `39630733` remains the
-last passed gate. Dossier source-snapshot schema `/4` preserves the validated presentation alias, and the
-caller now preflights archive containment before writes. The helper-only fix at `cafe8992` did not cover the
-caller fix `9bfe` is integrated at `93b3c90e`. The final independent review exercised four owner-caller
-regressions plus additional independent probes. It confirmed containment, alias, equality, ordinary/release,
-root-copy and reproduction preflight, along with source-copy and parity guards; sibling controls preserve bytes
-and stop on later census/read/pin errors. These checks do not validate semantic parity or establish engine
-execution, qualified reproduction or export approval.
+The central proof gate at `09f0b49c` passed `make verification-check` (exit 0): 720 registered theorems in 59
+modules, zero axioms outside `[propext, Classical.choice, Quot.sound]`, `CodexReaderTests` guards and fresh
+`leanchecker` replay for Aincrad/imports. Retained output is
+`.work/evidence/proof-check-codex-integrated.log`. These bounded predicates do not prove universal settlement
+convergence or Rust refinement. Dossier source-snapshot schema `/4` preserves the validated
+presentation alias, and the caller now preflights archive containment before writes. The helper-only fix at
+`cafe8992` did not cover the caller; caller fix `9bfe` is integrated at `93b3c90e`. The final independent
+review exercised four owner-caller regressions plus additional independent probes. It confirmed containment,
+alias, equality, ordinary/release, root-copy and reproduction preflight, along with source-copy and parity
+guards; sibling controls preserve bytes and stop on later census/read/pin errors. These checks do not validate
+semantic parity or establish engine execution, qualified reproduction or export approval.
 
 Focused integrated checks at `93b3c90e` passed for dossier (21/21), reproduction (15/15), foundation (9/9),
 and choice privacy (one test, seven cases). A subsequent root reproduction run passed 17/17. The separate
-`exhaustive_runners.rs` script checks passed 4/4. The ER script fix passed its central 6/6 check; independent
-recheck is pending.
+`exhaustive_runners.rs` script checks passed 4/4. The ER script fix passed its central 6/6 check and seven
+independent probes; the independent checks are closed and integrated at `984a`.
 
-The Codex v4 manual reader's role, trailing-byte and decode-limit refusals match Rust. Scoped checks covered
-127 paired inputs, seven routing cases, 12 witness cases and 19 exact proof-closure fingerprints reviewed and
-replaced. This does not prove universal reader correctness, the full 6,490-field extraction, the shared
-six-pack budget or an actual closing release claim. The core producer emits breaking typed-reference
-`certificate/2`; `DetectionRecord/3` is unchanged, and consumer/runtime admission remains disabled. Independent
-review reproduced incomplete/ambiguous raw-report handling (R3), interrupted self-test handling (R4), and
-clean-baseline alias writes before later rejection (R5). Owners are fixing these; none is closed, and the
-independent review documents are not yet integrated.
+The Codex v4 manual reader is complete and frozen. Rust comparison covers standalone-read error-header/decode
+normalization and selected role, trailing-byte and decode-limit refusal cases; the standalone API reports
+`standaloneReadError`. Whole-release token-role errors and all 127 role classes were not compared. Scoped checks
+covered 127 paired inputs, seven routing cases, 12 witness cases and 19 exact proof-closure fingerprints
+reviewed and replaced. This does not prove universal reader correctness, the full 6,490-field extraction, the
+shared six-pack budget or an actual closing release claim. The strict core producer emits breaking typed-
+reference `a2-mutation-certificates/2`; `DetectionRecord/3` is unchanged, and consumer/runtime admission
+remains disabled. Its compile passed, but focused producer tests are queued and not claimed as passed.
+Independent review reproduced incomplete/ambiguous raw-report handling (R3), interrupted self-test handling
+(R4), and clean-baseline alias writes before later rejection (R5). Owners are fixing these; none is closed.
+Independent review reports are integrated at `917c89ed`.
 
 Release-corpus admission finding R1 is closed by schema `/3`, which binds the inspected materialized release.
 This is not a fresh mutation execution: runtime mutation admission remains disabled pending stable fresh mutant
