@@ -10,7 +10,7 @@ Use focused named tests while changing it; complete campaign gates run on integr
 The current integration is developmental, not a qualified subject. The
 [status report](../verification/REPORT.md) records the latest central proof gate,
 historical mutation and recovery observations, resolved materialized-release
-admission finding, and remaining close gates. Dossier `/4` is documented below;
+admission finding, and remaining close gates. Dossier `/5` is documented below;
 the staged mutation report path remains globally disabled pending stable fresh
 mutant artifacts.
 
@@ -37,7 +37,7 @@ a2-verification build-parity --file PARITY.json --engine ENGINE --release RELEAS
   --root NEW_PARITY_DIRECTORY --report PARITY_REPORT.json
 ```
 
-A nomination has these exact fields: `schema` (`a2-verification-dossier/4`),
+A nomination has these exact fields: `schema` (`a2-verification-dossier/5`),
 `release`, `inputs`, `bindings`, `requirements`, `commands`, `assumptions`,
 `known_failures`. Each input has mandatory `path`, `blake3` and `retention` fields.
 `retention` is `ordinary` or `source-snapshot`, never a role-name inference or default.
@@ -45,7 +45,8 @@ Releases, executables, drill artifacts and parity inputs require `ordinary`.
 The input names
 `executable`, `adapter`, `checker`, `spec-source`, `semantic-closure`, `contracts`,
 `profile`, `lean-toolchain`, `lean-dependencies`, `axiom-policy`, `extraction`,
-`independent-reader`, `corpus`, `generators`, `workload`, `rust-toolchain`, `case-map` are required.
+`independent-reader`, `corpus`, `generators`, `workload`, `rust-toolchain`, `case-map`,
+`proof-registry`, `lean-runtime` are required.
 The contract input is the directory of sharded contract JSON files; `reference-v1`
 obligations are read from it. Source/closure inputs must be generated and reviewed by
 the existing proof integrity harness, not invented hashes of theorem names.
@@ -62,7 +63,7 @@ Snapshot files preserve source file permissions; new directories follow the loca
 umask. Snapshot alias creation supports Linux/macOS. Retained-input census and
 reproduction understand the explicit kind; aliases outside typed snapshot inputs
 fail. Older requests missing `retention` are rejected, including standalone drill
-and parity input objects. No version-3 dossier is silently upgraded.
+and parity input objects. No older dossier is silently upgraded.
 
 Bindings use those input identities plus `release` (directory digest), `release-id`,
 `release-manifest`, `calibration` (effective-calibration payload digest), `engine`
@@ -81,7 +82,7 @@ input paths are refused. Environment values use the same substitutions; no ambie
 environment is inherited. A report is a relative output path; `exit` is reserved for
 `actual-engine` and `proof-recheck`. Report commands need an exact positive
 `expected_cases`. `expected_ids` lists exactly the unique case identities, or shard
-names for exhaustive recipes. Report kinds are `subject-exercise`, `kernel-replay`,
+names for exhaustive recipes. Report kinds are `subject-exercise`, `audited-proof`,
 `conformance`, `exhaustive-recipe`, `seeded-recipe`, `build-parity`, `requirements`, `information`,
 `server-drills` and `mutation-detection`. The last currently fails closed because its
 handler is unqualified. Kinds bind the nominated harness entry point and the
@@ -142,15 +143,33 @@ versions and missing mappings are rejected, never silently upgraded.
 
 The actual engine command has kind `subject-exercise`, must begin with `run --release {release}` and retain an
 observation of `/final_hash` in its produced `world/meta.json`. Its output path is
-new, for example `-o {output}/world`. The checker has kind `kernel-replay` and must
-include `--fresh Aincrad`. Neither raw exit supplies implementation conformance,
-mutation or recovery evidence. `requirements` wraps the existing register checks
+new, for example `-o {output}/world`. The proof command has kind `audited-proof`,
+program `checker`, exactly `--fresh Aincrad`, report `exit`, and empty environment
+and observation overrides. These fields select the fixed adapter capability; they
+do not authorize arbitrary checker commands. Neither raw exit supplies implementation
+conformance, mutation or recovery evidence. `requirements` wraps the existing register checks
 through their optional `--report` flag and supplies checker-run evidence only.
 The parity command invokes retained adapter `build-parity` with a retained parity
 recipe, overridden `--engine {input:executable}` and `--release {release}`, a new
 `--root {output}/parity` and `--report {output}/report.json`. Require its complete
 report and expected seed count. Additional profile commands must carry all evidence
 classes in the retained register; omitted obligations fail before execution.
+
+The proof capability requires ordinary retained `proof-registry` and `lean-runtime`
+inputs and bindings. The runtime's `bin/leanchecker` must match the separately pinned
+checker. Specification source must contain no `.lake`, `.olean`, `.ilean` or
+`lakefile.lean`; its Lake TOML, empty dependency manifest, toolchain and four audit
+sources must match the adapter's fixed project. The strict axiom-policy object is
+`{"schema":"a2-proof-axiom-policy/1","allowed_axioms":["propext","Classical.choice","Quot.sound"]}`.
+Every claimed formal name must be in the nonempty retained registry.
+
+In a new writable project, one overall deadline covers fresh `Aincrad`/audit build,
+the new audit executable's exact-registry and semantic-closure check, and fresh
+kernel replay. Source bytes, compiled Lean closure, audit executable and every
+retained proof input, including the whole runtime, are rechecked. `proof-gate.json`
+(`a2-proof-gate/1`) binds the three completed stages and their stdout/stderr bytes.
+This unsigned integrity report cannot authenticate its publisher. Raw replay of
+cached objects, `sorry` or custom axioms cannot mint proof credit through this path.
 
 ```sh
 a2-verification dossier --file NOMINATION.json --report NEW_DOSSIER_DIRECTORY
@@ -162,7 +181,8 @@ a2-verification reproduce --file DOSSIER/verification.json \
 The independently pinned nomination must be supplied again to the reader and
 reproducer. Reading a dossier's own requirements as the caller's authority would
 permit weakening the claim. The reproducer never reopens the original source paths:
-it copies retained inputs into a new directory, reruns every recipe and diagnoses
+it verifies the exact retained-input roster and each nominated identity before and
+after copying into a new directory, reruns every recipe and diagnoses
 the command, field, expected identity and actual identity at a mismatch.
 Source input paths are retained provenance and excluded from the nomination digest;
 relocating equal pinned bytes preserves the claim, while changing requirements,

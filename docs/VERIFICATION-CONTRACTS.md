@@ -44,14 +44,14 @@ Register JSON rejects duplicate object keys recursively, including keys that bec
 equal after escape decoding. A `model-proof` or `instance-proof` pass requires at least
 one formal theorem name, and every named theorem must appear in `contracts/registry`.
 
-The dossier format `a2-verification-dossier/4` is an unsigned development evidence
+The dossier format `a2-verification-dossier/5` is an unsigned development evidence
 manifest. `CMP-06` has its single canonical entry in `contracts/composition.json`,
 matching the required six composition obligations; there is no separate dossier
 contract shard.
 Its independently supplied nomination binds the release tree, release ID,
 manifest bytes, calibration bytes, actual executable, adapter, engine requirement,
 target, toolchain, profile, features, specification source, semantic closure, contract
-set, profile bytes, Lean dependency/toolchain/checker/axiom policy, extraction map,
+set, profile bytes, Lean dependency/toolchain/checker/runtime/registry/axiom policy, extraction map,
 independent reader, corpus, generators and workload. Unknown fields and duplicate
 JSON keys are rejected through the release crate's strict JSON reader. No production
 release, save, pack or controller wire format changes.
@@ -64,7 +64,9 @@ reviewed policy choice: this tool does not authenticate who nominated them.
 
 Three coupling commands are mandatory: `actual-engine` executes retained worldlab
 with the retained release; `nominated-build-parity` executes the retained adapter's
-parity detector; `proof-recheck` executes the retained checker with `--fresh`.
+parity detector; `proof-recheck` runs the adapter's fixed fresh build, statement/axiom
+audit and kernel replay capability against retained proof inputs. Raw checker exit
+cannot supply model or instance proof credit. Earlier dossier formats are rejected.
 Worldlab's produced run metadata supplies its actual executable, engine, target,
 build profile, toolchain and feature set. Those must match the nomination. Adapter
 library calls never substitute for that executable. Build parity compares full final

@@ -1149,3 +1149,16 @@ bind complete captured conversations, and retain terminal worker failures even w
 their bounded queue is full. These verification-only `/4` reports remain developmental,
 not nominated-build qualification or runtime admission. *Reversed by* a fresh complete
 claim review or separately qualified execution capability, never by header relabeling.
+
+### D131 — Proof admission requires the same retained build, audit and kernel subject
+Lean verification campaign, 2026-10-13. Raw kernel replay accepts admitted results,
+so the breaking dossier `/5` replaces `kernel-replay` credit with `audited-proof`:
+fresh cache-free source build, fixed statement/axiom audit against a retained registry,
+then fresh replay with the retained Lean runtime. One deadline and before/after byte
+checks bind the source, compiled closure, audit executable and runtime to that subject.
+Reproduction also checks the exact input roster and each copied destination against
+the independent nomination; a new immutable baseline cannot legitimize altered copies.
+Independent review closes both admission findings without authenticating the unsigned
+reports or qualifying the Rust implementation. Subprocess supervision and actual
+closing execution remain separate gates. *Reversed by* a separately reviewed proof
+capability, never by accepting raw checker success or silently upgrading old dossiers.

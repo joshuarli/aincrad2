@@ -48,17 +48,23 @@ and scratch directory on every normal success or error return, reports cleanup f
 and exits nonzero if the case set is incomplete or any case does not pass.
 
 `make verification-release RELEASE=/abs/release ENGINE=/abs/worldlab
-PROFILE=reference-v1 EVIDENCE=/abs/new-evidence NOMINATION=/abs/request-v3.json`
+PROFILE=reference-v1 EVIDENCE=/abs/new-evidence NOMINATION=/abs/request-v5.json`
 creates and evaluates a dossier for the nominated immutable release and executable.
-The independent dossier `/3` request must pin the case map and every required input;
+The independent dossier `/5` request must pin the case map and every required input;
 the release, executable, and profile flags must agree with those retained paths and
 the case-map profile. The evidence directory must be new and outside the release
 directory. `make verification-reproduce EVIDENCE=/abs/evidence
-NOMINATION=/abs/request-v3.json OUTPUT=/abs/new-reproduction` rechecks the retained
+NOMINATION=/abs/request-v5.json OUTPUT=/abs/new-reproduction` rechecks the retained
 dossier and reruns its retained commands into a separate, new output directory; run it
 from a second worktree for independent reproduction. Both commands require the
 recorded evidence bindings and fail closed when an input or required result is missing
 or differs. There is no fallback to older dossier formats.
+
+Proof credit uses `audited-proof`, not raw checker exit. The adapter rebuilds the
+retained cache-free specification, runs its fixed statement/axiom audit against the
+retained proof registry, then performs fresh kernel replay with the retained Lean
+runtime. All three stages and copied input identities must agree. This is unsigned
+local evidence, not publisher authentication or proof of the Rust implementation.
 
 The direct CLI forms are `workflow full --root ROOT --oracle ORACLE --evidence
 EVIDENCE --profile PROFILE`, `workflow drills --root ROOT`, `workflow release --release

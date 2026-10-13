@@ -26,8 +26,10 @@ pending stable fresh mutant artifacts.
 The axiom policy permits only the reviewed allow-list. Kernel replay alone does not
 reject admitted results: the axiom audit is a separate obligation. No external Lean
 checker is qualified by the dossier mechanism. A fresh replay of prebuilt objects is
-not a clean rebuild from source. Qualification must separately rebuild the pinned
-proof inputs without untrusted cached objects and retain that build's result.
+not a clean rebuild from source. Dossier `/5` admits proof credit only through the
+fixed fresh-source build, new exact-registry statement/axiom audit and fresh kernel
+replay pipeline. It rechecks the pinned runtime, source, compiled closure and audit
+bytes; the retained stage report is unsigned evidence, not authentication.
 
 Commands run with a cleared environment and exactly the nomination's explicit
 overrides. Every command has a timeout and retained stdout/stderr. The runner kills
@@ -51,7 +53,8 @@ An explicitly typed source snapshot preserves only the exact presentation alias
 with ordinary directory ancestors and a link-free target subtree. Both source
 and retained destination are validated; every other link/special file is refused.
 This narrow permission is not available to ordinary inputs or arbitrary evidence.
-Archival checks the copy against the nomination; release copies use the loader's
+Archival and reproduction check each source and destination against the nomination;
+unknown or missing retained inputs are refused. Release copies use the loader's
 held buffers. Ancestor path substitution by an untrusted concurrent writer is outside
 the trusted-parent boundary. Each dossier/reproduction destination must be new;
 partial failed work remains diagnostic evidence and cannot pass a policy.
