@@ -1,10 +1,10 @@
 {
  "rows": [
   {"scenario": "A32", "hidden": ["boss-health-and-phase-unseen"], "controls": [], "gap": "a boss's phase is shown only inside a fight; a control needs a fight, which is the battle tranche"},
-  {"scenario": "A33", "hidden": ["wallet-of-another", "health-of-another", "nerve-within-a-band", "unheard-telling-to-a-bystander", "relationship-between-two-others"], "controls": ["wallet-of-the-observer", "health-of-the-observer", "nerve-across-a-band", "telling-to-its-hearer"]},
+  {"scenario": "A33", "hidden": ["wallet-of-another", "health-of-another", "nerve-within-a-band", "unheard-telling-to-a-bystander", "relationship-between-two-others", "battle-hidden-health-does-not-change-view", "battle-hidden-anatomy-does-not-change-view", "battle-hidden-cooldown-does-not-change-view"], "controls": ["wallet-of-the-observer", "health-of-the-observer", "nerve-across-a-band", "telling-to-its-hearer", "battle-visible-health-control", "content-recipe-threshold-changes-candidate", "reviewed-recipe-threshold-changes-turn", "learned-recipe-enables-practice-candidate", "learned-recipe-changes-practice-turn"]},
   {"scenario": "A34", "hidden": ["rumor-held-by-another", "own-belief-against-the-truth"], "controls": ["telling-to-its-hearer"]},
-  {"scenario": "A35", "hidden": ["refusal-with-another-purse", "announce-raid-for-a-fallen-boss", "journal-reasons-cite-known-events"], "controls": [], "gap": "a refusal that depends on the actor's own state is the control and is not yet authored"},
-  {"scenario": "A36", "hidden": [], "controls": [], "gap": "blind actor, audible opponent: battle tranche (INF-05)"},
+  {"scenario": "A35", "hidden": ["refusal-with-another-purse", "exchange-preflight-reads-recipient-purse", "announce-raid-for-a-fallen-boss", "journal-reasons-cite-known-events"], "controls": ["refusal-with-own-purse"]},
+  {"scenario": "A36", "hidden": [], "controls": ["blind-hearing-detects-an-unseen-target"]},
   {"scenario": "A37", "hidden": ["controller-kind-does-not-change-validation", "reading-the-views-is-inert"], "controls": []},
   {"scenario": "A47", "hidden": ["unnoticed-theft-doer-to-a-bystander", "unnoticed-theft-doer-to-the-victim"], "controls": ["noticed-theft-doer-to-a-witness"]},
   {"scenario": "A48", "hidden": ["evidence-roots-1", "evidence-roots-3", "evidence-roots-4", "told-incident-is-not-the-act"], "controls": ["evidence-roots-2"]},

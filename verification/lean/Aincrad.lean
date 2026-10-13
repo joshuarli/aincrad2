@@ -5,6 +5,7 @@ import Aincrad.Information.Table
 import Aincrad.Information.Projection
 import Aincrad.Information.Decisions
 import Aincrad.Information.Disclosure
+import Aincrad.Information.BattlePolicy
 import Aincrad.Content.Decode
 import Aincrad.Content.Json
 import Aincrad.Content.Schema

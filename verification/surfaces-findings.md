@@ -74,17 +74,26 @@ Full table in `transitions/info.json`, ids `info.content.*`. Summary:
   read on `knows_location`).
 - `raid_min_level` is read at 8 sites (permitted as authored ask; not in `Observation`, so external controllers cannot
   reproduce it, see F05).
-- `Content.encounter_tables` of the person's own location (`actions.rs:1025`), the recipe table of untaught recipes
-  (`craft.rs:168`, `model/craft.rs:46-50`) and the contents of unread shop books (`materials.rs:131`) are read from
-  content: policy-question.
+- `Content.encounter_tables` of the person's own location (`actions.rs:1025`) and the contents of unread shop books
+  (`materials.rs:131`) remain policy questions. The recipe table of untaught recipes (`craft.rs:168`,
+  `model/craft.rs:46-50`) is documented as a work-out mechanic in `COOKING.md` §5: it is authorized static
+  knowledge under INF-03, not a hidden-state leak. The 2026-10-13 real-pack pair changes one book-taught recipe's
+  difficulty by one at the observer's work-out threshold, flipping `craft_recipes(untaught)` eligibility while
+  Observation, review and full Turn stay equal. The current setup is non-distinguishing at the Turn boundary;
+  equality is not a general safety result. A learned-recipe control adds it to ordinary candidates below the
+  threshold. A separate isolated loaded-pack fixture starts with equal observations, changes the proficiency-goal
+  review plan on that same threshold, installs each resulting plan in mind, then observes the subsequent Turn
+  change; post-review observations are measured separately. This exercises one bounded authorized path, not every
+  content read. External-controller availability of recipe data remains a distinct F05 parity question.
 - The battle pack's `bridge` and `bosses` are never read by perception or decision paths (reads exist only in
   `pack_validation.rs`, `scenario.rs`, `footprint.rs`). `a2-agent` has no dependency on `a2-battle`, so the battle
   pack is reachable only from `Doctrine`.
 - `FactKindDef.truth`, `secrecy`, `lie_allowed` are not read by decision code.
 
-Coverage: no content-mutation paired-world test exists. Reproducer for the class: clone `Content`, change the
-authored value in the clone only (location of a boss room, a recipe difficulty, an encounter table group), run
-`assert_blind_between` with the two content packs.
+Coverage: three of the 30 content reads have paired or focused coverage; the other 27 remain unmapped. The
+recipe threshold cases above are bounded examples, not a content-access checker or a general noninterference proof.
+Reproducer for other reads in this class: clone `Content`, change the authored value in the clone only (such as an
+encounter table group), run `assert_blind_between` with the two content packs.
 
 ### F05 native battle input is wider than the external projection (policy-question, INF-09)
 

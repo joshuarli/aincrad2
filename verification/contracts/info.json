@@ -155,30 +155,33 @@
   {
    "area": "information",
    "assumptions": [
-    "Whether `decide_view` reads only the view, the permitted static knowledge, the controller's memory and randomness is conformance and checker-run evidence (the content-access audit and the paired content mutations), not a model proof: the decision takes the whole Content and borrows chronicle, items and stores through the view.",
-    "Decisions.lean states the inputs as a record and a decision defined over it only; it is an interface, so INF-03 claims no model-proof."
+      "The decision consumes all Content, but only three of 30 reads are mapped to paired cases or a focused agent test; this does not establish that all content reads are permitted.",
+      "Recipe work-out is documented as an agent mechanic, so recipe difficulty is treated here as authorized static knowledge, not hidden state. In the current real-pack case, a one-point threshold pair removes the book-taught recipe from craft_recipes(untaught) while observation and full Turn remain equal. A controlled loaded-pack fixture starts with equal observations; a one-point content change alters review's Make plan, then the distinct plan is stored in each actor's mind before the later Turn comparison. This demonstrates that path, but the post-review observations are reported separately and are not claimed equal. An own-knowledge control independently enables the plan below threshold."
    ],
    "cases": [
-    "content-boss-phase-thresholds",
     "content-recipe-the-observer-was-not-taught",
-    "boss-room-unknown-to-the-guild-marshal",
+    "content-recipe-threshold-changes-candidate",
+    "learned-recipe-enables-practice-candidate",
+    "reviewed-recipe-threshold-changes-turn",
+    "learned-recipe-changes-practice-turn",
+    "content-boss-phase-thresholds",
+    "a_marshal_does_not_muster_members_to_a_boss_room_they_do_not_know",
     "wallet-of-another"
    ],
    "depends": [
     "DecisionInputs (Decisions.lean, unregistered interface model)"
    ],
-   "evidence": [
-    "conformance",
-    "checker-run"
-   ],
+    "evidence": ["conformance"],
    "formal": [],
    "gaps": [
-    "transitions/info.json lists 30 content reads; two content mutations and the guild-room read are driven. The rest stay unmapped.",
-    "I-F04 fixed: a marshal read a boss room from content ungated (fix commit). The untaught-recipe read (craft.rs:168) is a recorded policy question."
+      "Only 3 of 30 content reads have paired or focused coverage; the other 27 have no mapped case. No content-access checker was run, and the source map is not an exhaustive enforcement of the contract.",
+      "The real-pack threshold case is non-distinguishing at the full-Turn boundary even though its helper candidate flips; equality is not universal noninterference evidence. The loaded-pack case changes the review plan and a subsequent Turn only after each plan is installed in mind, so it is a bounded authorized-static-knowledge control, not an equal-post-review-view proof. The other 27 inventoried content reads remain unmapped. The boss-room read has a separate agent test."
    ],
    "history": [
     "2026-10-12 opened by lane info (I1)",
-    "2026-10-13 corrected after rv-info review (verification/reviews/INF-03.md, verdict vacuous): model-proof set to not-applicable; the claim is carried by conformance; re-review pending"
+      "2026-10-13 corrected after rv-info review: removed unsupported checker-run evidence and reduced conformance to inconclusive; the prior review's untaught-recipe divergence remains a dated observation, and the then-current focused pair did not reproduce it",
+      "2026-10-13 current real-pack threshold pair: a content-only +1 difficulty change flips the selected book-taught recipe's practice-candidate eligibility while observation and full Turn remain equal; docs/COOKING.md documents this work-out mechanic, so it is categorized as authorized static content rather than hidden information",
+      "2026-10-13 controlled loaded-pack planner fixture: initial observations are equal; a one-point recipe threshold mutation changes the review plan; after each plan is installed in mind, the subsequent Turn changes. This is a bounded content-driven control and does not establish equal post-review inputs or universal policy compliance."
    ],
    "id": "INF-03",
    "negatives": [],
@@ -186,15 +189,9 @@
    "priority": "high",
    "profile": "reference-v1",
    "reviewer": "rv-info: verification/reviews/INF-03.md (correction made; re-review pending)",
-   "statement": "A decision depends only on the permitted view, the permitted static knowledge, the controller's memory and explicit randomness: changing hidden content moves no decision.",
+   "statement": "A decision should depend only on the permitted view, static knowledge, controller memory and explicit randomness. The documented recipe work-out mechanic uses static content knowledge; concrete threshold cases show a candidate change and, after a changed review plan is stored as mind state, a subsequent Turn change. Only 3 of 30 content reads have mapped coverage, so this universal claim remains inconclusive.",
    "status": {
-    "bounded-exhaustive": "not-run",
-    "checker-run": "not-applicable",
-    "conformance": "pass",
-    "instance-proof": "not-applicable",
-    "model-proof": "not-applicable",
-    "mutation-detection": "not-run",
-    "recovery-drill": "not-applicable"
+    "conformance": "inconclusive"
    },
    "symbols": [
     "a2_agent::decide",
@@ -205,12 +202,14 @@
   {
    "area": "information",
    "assumptions": [
-    "Confidence recalled is floor(stored * retrieval_share / 1000), as view.rs `recalled`; clamping to a permille is not modeled and the statement assumes share <= 1000.",
-    "Wrong maps and false accusations are not driven."
+      "The borrowed-view model clamps retrieval share to the caller's supplied value; `belief_confidence_scaled` proves the bound only under share <= 1000.",
+      "The owned `Observation` projection does not apply recalled-confidence scaling; F09 remains outside this borrowed-view theorem.",
+      "Book source projection uses `items[item].author`; authorless books become `Observed`. Production author lookup and book sources are exercised by one case."
    ],
    "cases": [
     "own-belief-against-the-truth",
-    "rumor-held-by-another"
+    "rumor-held-by-another",
+    "book-belief-source-projects-author"
    ],
    "depends": [
     "projectBelief",
@@ -223,22 +222,28 @@
     "mutation-detection"
    ],
    "formal": [
+    "Aincrad.Information.projectBelief_faithful",
+    "Aincrad.Information.belief_event_independent_of_truth",
     "Aincrad.Information.belief_value_preserved",
     "Aincrad.Information.belief_confidence_scaled",
     "Aincrad.Information.belief_independent_of_truth",
     "Aincrad.Information.false_belief_stays_false"
    ],
    "gaps": [
-    "Wrong maps and false accusations are not driven; a false rumor from a second teller is covered by the owner-crate tests."
+      "The model has no malformed source/item map; production source coverage is one authored and one authorless book case.",
+      "Truth independence holds when held claims, retrieval share and source-author lookup are equal; changing truth alone does not repair a held claim."
    ],
    "history": [
     "2026-10-12 opened by lane info (I1)",
-    "2026-10-13 corrected after rv-info review (verification/reviews/INF-04.md, verdict circular): the projector scales confidence by the retrieval share as production does and preserves the value; re-review pending"
+    "2026-10-13 corrected after rv-info review (verification/reviews/INF-04.md, verdict circular): the projector scales confidence by the retrieval share as production does and preserves the value; re-review pending",
+    "2026-10-13 added field-level faithfulness and communicated-claim event properties, source-author projection, and empty, truth-replacing, unscaled and source-erasing refutations"
    ],
    "id": "INF-04",
    "negatives": [
-    "Weakened.truth_replacing_fails_preservation",
-    "Weakened.unscaled_fails_the_share (outside the registry)"
+    "Weakened.empty_beliefs_fails_faithfulness",
+    "Weakened.truth_replacing_fails_faithfulness",
+    "Weakened.unscaled_fails_faithfulness",
+    "Weakened.source_erasing_fails_faithfulness"
    ],
    "owner": "info",
    "priority": "high",
@@ -246,13 +251,9 @@
    "reviewer": "rv-info: verification/reviews/INF-04.md (correction made; re-review pending)",
    "statement": "Belief projection preserves belief: a held claim is shown as held, never replaced by the truth, and changing the truth moves no belief.",
    "status": {
-    "bounded-exhaustive": "not-run",
-    "checker-run": "not-applicable",
     "conformance": "pass",
-    "instance-proof": "not-applicable",
     "model-proof": "pass",
-    "mutation-detection": "pass",
-    "recovery-drill": "not-applicable"
+    "mutation-detection": "pass"
    },
    "symbols": [
     "a2_model::view::Beliefs",
@@ -396,7 +397,8 @@
    "assumptions": [
     "Told arrivals of the same act; the swap of the first root when a nearer source arrives is not modeled.",
     "Production keeps at most four supporting roots (supportCap); pieces are at most five.",
-    "An impression is read from the holder's own held incidents, at most four, of the person it is of; production's weighing of them is not modeled."
+      "An impression is read from the holder's own held incidents, at most four, of the person it is of; production's weighing of them is not modeled.",
+    "The event model takes a supplied held incident and told doer as input; it does not model validation or every field of production incident stores. The adapter now tells a seen incident with a different asserted doer and verifies that production keeps the false name as a Told claim. This does not vary only the truth store in paired production worlds; the general same-event property is model evidence."
    ],
    "cases": [
     "evidence-roots-0",
@@ -432,30 +434,31 @@
     "Aincrad.Information.told_is_held_as_a_claim",
     "Aincrad.Information.impression_depends_only_on_held",
     "Aincrad.Information.impression_support_bounded",
-    "Aincrad.Information.another_answer_leaves_the_pair"
+    "Aincrad.Information.another_answer_leaves_the_pair",
+    "Aincrad.Information.same_event_preserves_claim_stores"
    ],
    "gaps": [
-    "Impressions and presumed entries are covered by the owner-crate paired-world tests; the adapter does not construct them."
+    "The adapter drives a false-doer telling and verifies the resulting claim/source, but does not pair production stores over a truth-only chronicle change. Impressions and presumed entries remain covered only by owner-crate tests; the model's event step does not constitute a full production-store proof."
    ],
    "history": [
     "2026-10-12 opened by lane info (I1)",
-    "2026-10-13 corrected after rv-info review (verification/reviews/INF-13.md, verdict weaker-than-the-contract): impressions and presumed entries are modeled over an event step, and supporting roots are capped at four; re-review pending"
+    "2026-10-13 corrected after rv-info review: same-event equality covers held incidents, presumptions and answers across different truth/knowledge stores; a truth-reading told-event mutant is refuted; re-review pending",
+    "2026-10-13 added a relation across equal claim stores and the same event; retained the production limits on root swapping, impressions, validation and store fields",
+    "2026-10-13 focused adapter case tells a seen theft with an explicitly false doer and checks that the hearer keeps the asserted doer with Told provenance; this is not a paired truth-only production experiment"
    ],
    "id": "INF-13",
-   "negatives": [],
+   "negatives": [
+    "Weakened.truth_reading_told_fails_same_event_independence"
+   ],
    "owner": "info",
    "priority": "high",
    "profile": "reference-v1",
    "reviewer": "rv-info: verification/reviews/INF-13.md (correction made; re-review pending)",
    "statement": "A told incident, an impression and a presumed entry are the holder's claim and never reveal the act's truth or another's real knowledge; copies of one root are one piece of evidence.",
    "status": {
-    "bounded-exhaustive": "not-run",
-    "checker-run": "not-applicable",
     "conformance": "pass",
-    "instance-proof": "not-applicable",
     "model-proof": "pass",
-    "mutation-detection": "pass",
-    "recovery-drill": "not-applicable"
+    "mutation-detection": "pass"
    },
    "symbols": [
     "a2_model::incident::IncidentStore::take_in",
@@ -467,18 +470,19 @@
   },
   {
    "area": "information",
-   "assumptions": [
-    "Not in the first information tranche."
-   ],
-   "cases": [],
-   "depends": [],
-   "evidence": [],
-   "formal": [],
-   "gaps": [
-    "Owned by a later tranche."
-   ],
+    "assumptions": [
+      "The Lean model abstracts one detected target and does not model every battle pack, status, target restriction, memory update or serializer path.",
+      "Production checks exercise blind health/anatomy/cooldown and hearing/deafness fixtures through `Battle::advance`; visible-health and hearing cases are positive controls.",
+      "Species, side and threat remain available on detected unseen targets in the current policy; this is observed behavior, not a decision to conceal them."
+    ],
+    "cases": ["battle-hidden-health-does-not-change-view", "battle-hidden-anatomy-does-not-change-view", "battle-hidden-cooldown-does-not-change-view", "battle-visible-health-control", "blind-hearing-detects-an-unseen-target"],
+    "depends": ["Aincrad.Information.BattlePolicy.Senses", "Aincrad.Information.BattlePolicy.projectTarget", "Aincrad.Information.BattlePolicy.Equivalent"],
+    "evidence": ["model-proof", "conformance"],
+    "formal": ["Aincrad.Information.BattlePolicy.projectTarget_noninterference", "Aincrad.Information.BattlePolicy.observation_noninterference", "Aincrad.Information.BattlePolicy.species_and_threat_are_reported_when_detected", "Aincrad.Information.BattlePolicy.hearing_detects_an_adjacent_target", "Aincrad.Information.BattlePolicy.hearing_off_does_not_detect_at_one"],
+    "gaps": ["The paired production cases cover visual masking plus hearing and hearing-loss at one distance; sight, scent, tremor, engagement and the complete BattleRequest serializer are not exhaustively paired."],
    "history": [
-    "2026-10-12 opened by lane info (I1)"
+    "2026-10-12 opened by lane info (I1)",
+    "2026-10-13 added a bounded battle sensory model and public Battle::advance perception cases for blind, hearing and hearing-loss surfaces"
    ],
    "id": "INF-05",
    "negatives": [],
@@ -488,31 +492,29 @@
    "reviewer": null,
    "statement": "Sensory loss reduces only the channels and precision the policy removes.",
    "status": {
-    "bounded-exhaustive": "not-run",
-    "checker-run": "not-applicable",
-    "conformance": "not-run",
-    "instance-proof": "not-applicable",
-    "model-proof": "not-run",
-    "mutation-detection": "not-run",
-    "recovery-drill": "not-applicable"
+    "model-proof": "pass",
+    "conformance": "pass"
    },
-   "symbols": [],
+   "symbols": [
+    "a2_battle::Battle::advance",
+    "a2_battle::perception::CombatView"
+   ],
    "witnesses": []
   },
   {
    "area": "information",
-   "assumptions": [
-    "Not in the first information tranche."
-   ],
-   "cases": [],
-   "depends": [],
-   "evidence": [],
-   "formal": [],
-   "gaps": [
-    "Owned by a later tranche."
-   ],
+    "assumptions": [
+      "The Lean policy models offered-target equality and blind part rejection, not every engine action, pack rule or detail in a serialized external request.",
+      "Production cases use actual legal choices and `Battle::submit` rejects for two blind anatomy worlds; a visible-health control confirms authorized detail moves."
+    ],
+    "cases": ["battle-hidden-health-does-not-change-view", "battle-hidden-anatomy-does-not-change-view", "battle-hidden-cooldown-does-not-change-view", "battle-visible-health-control", "blind-hearing-detects-an-unseen-target"],
+    "depends": ["Aincrad.Information.BattlePolicy.targetOffered", "Aincrad.Information.BattlePolicy.rejectPart"],
+    "evidence": ["model-proof", "conformance"],
+    "formal": ["Aincrad.Information.BattlePolicy.legal_target_noninterference", "Aincrad.Information.BattlePolicy.blindness_masks_part_rejection"],
+    "gaps": ["Membership/count and part targeting are checked in focused fixtures; other choice dimensions and the external projection have not been exhaustively paired."],
    "history": [
-    "2026-10-12 opened by lane info (I1)"
+    "2026-10-12 opened by lane info (I1)",
+    "2026-10-13 added paired legal-target and blind PartHidden rejection checks through public Battle::advance and Battle::submit"
    ],
    "id": "INF-06",
    "negatives": [],
@@ -522,34 +524,36 @@
    "reviewer": null,
    "statement": "Legal-choice presentation leaks nothing through membership, count or target detail.",
    "status": {
-    "bounded-exhaustive": "not-run",
-    "checker-run": "not-applicable",
-    "conformance": "not-run",
-    "instance-proof": "not-applicable",
-    "model-proof": "not-run",
-    "mutation-detection": "not-run",
-    "recovery-drill": "not-applicable"
+    "model-proof": "pass",
+    "conformance": "pass"
    },
-   "symbols": [],
+   "symbols": [
+    "a2_battle::Battle::advance",
+    "a2_battle::Battle::submit"
+   ],
    "witnesses": []
   },
   {
    "area": "information",
-   "assumptions": [
-    "Not in the first information tranche."
-   ],
+    "assumptions": [
+      "The engine-level refusal case establishes that Exchange preflight reports whether the recipient has the requested Col before that person answers; whether that disclosure is permitted remains a policy choice.",
+      "The old refusal mutation baseline remains a separate fixed proposal to preserve its detector semantics."
+    ],
    "cases": [
     "refusal-with-another-purse",
-    "announce-raid-for-a-fallen-boss"
+      "refusal-with-own-purse",
+      "exchange-preflight-reads-recipient-purse",
+      "announce-raid-for-a-fallen-boss"
    ],
    "depends": [],
-   "evidence": [],
+    "evidence": ["conformance"],
    "formal": [],
    "gaps": [
-    "Owned by the battle tranche (I2); the engine-level refusal-leak mutation is detected by an information case and the declared AnnounceRaid disclosure is recorded as I-F03."
+      "Observed divergences remain: recipient purse preflight (Exchange) and I-F03 AnnounceRaid fallen-boss disclosure. Both require a policy decision before this contract can pass."
    ],
    "history": [
-    "2026-10-12 opened by lane info (I1)"
+    "2026-10-12 opened by lane info (I1)",
+    "2026-10-13 added the Exchange recipient-purse preflight pair and own-purse positive control; both Exchange preflight and AnnounceRaid remain observed policy questions"
    ],
    "id": "INF-07",
    "negatives": [],
@@ -559,13 +563,7 @@
    "reviewer": null,
    "statement": "Refusal and result messages disclose no more than the declared consequence policy.",
    "status": {
-    "bounded-exhaustive": "not-run",
-    "checker-run": "not-applicable",
-    "conformance": "not-run",
-    "instance-proof": "not-applicable",
-    "model-proof": "not-run",
-    "mutation-detection": "pass",
-    "recovery-drill": "not-applicable"
+    "conformance": "inconclusive"
    },
    "symbols": [],
    "witnesses": []
