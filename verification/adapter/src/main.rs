@@ -24,6 +24,8 @@ mod reproduce;
 mod fixtures;
 mod mutation;
 mod matrix;
+mod matrix_server;
+mod matrix_server_cli;
 mod extraction_audit;
 mod extraction_cli;
 mod workflow;
@@ -46,6 +48,7 @@ const USAGE: &str = "usage: a2-verification <command> [options]
                                            rerun retained commands and diagnose exact result differences
   digest --file PATH                       compute file or directory identity for nomination
   identity                                print this executable's exact digest and engine descriptor
+  matrix-a42 --file REQUEST --root REPO  run the actual A42 server pair and print its report binding
   build-parity --file RECIPE --root NEWDIR --report REPORT
                                            compare actual worldlab and adapter-linked build on fixed seeds
   drill-report --file SUBJECT --cases RECORDS --report REPORT
@@ -180,6 +183,22 @@ fn main() -> ExitCode {
         .clone()
         .unwrap_or_else(|| root.join("verification/lean/.lake/build/bin/oracle"));
     match args.command.as_str() {
+        "matrix-a42" => {
+            let Some(request) = args.file.as_deref() else { return fail("matrix-a42 needs --file REQUEST") };
+            let Some(root) = args.root.as_deref() else { return fail("matrix-a42 needs --root REPO") };
+            match matrix_server_cli::run(root, request) {
+                Ok(binding) => {
+                    println!("{}", serde_json::json!({
+                        "actual": {
+                            "path": binding.path,
+                            "blake3": binding.blake3,
+                        }
+                    }));
+                    ExitCode::SUCCESS
+                }
+                Err(error) => fail(error),
+            }
+        }
         "drill-report" => {
             let run = || -> Result<(), String> {
                 let subject: dossier::DrillSealRequest = dossier::load(args.file.as_deref().ok_or("drill-report needs --file SUBJECT")?)?;
