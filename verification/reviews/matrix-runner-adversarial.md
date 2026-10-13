@@ -487,3 +487,25 @@ Result: seven tests passed, exit 0. Only three synthetic foundation shards run i
 the failure/control probe; no real exhaustive case generator or engine operation
 is executed. No production build, actual exhaustive recipes, mutation, PostgreSQL
 drill, performance gate or full CI was run, and no qualification credit is granted.
+
+## Independent A42 executable-producer review
+
+The followup reviews `47881ce3074bf24095131bcf52a40616dd2b7e79`, which adds
+`adapter/src/matrix_server.rs`. The scope is its selected-file binding, native
+JSON response admission, independent current-owner control, pair publication and
+child ownership. The module was read completely, together with the real server
+CLI writer/health surface. All seven original producer tests pass in an exact
+disposable module copy using cached libraries. Those tests use a synthetic shell
+server and an inspected fixture release; they do not execute PostgreSQL or the
+actual Rust server, and they do not qualify A42.
+
+The scratch build uses cached `a2-release/72febf0ea7883506`,
+`a2-cardinal/e1c0aec230bd87fe` and `a2-server/4ec682d9dc3f974f` in addition to the
+earlier review dependencies. The first selected Cardinal cache was linked against
+a different nominal release-crate instance and failed compilation; choosing its
+matching cached instance corrected the scratch dependency graph without an engine
+build. No tracked module declaration was needed: wiring exists only in scratch.
+
+Independent adversarial probes and final dispositions are pending below. The
+review grants no A42 evidence status, production-server correctness claim or
+closing-release nomination.
