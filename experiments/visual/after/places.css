@@ -1,66 +1,17 @@
-/* Proposed additions for the world's places and outings (location, expedition, raid, creature kind); each is a
-   candidate for design.css. Only tokens from design.css are used; every face is the serif. */
+/* Layout for the world's places and outings (location, expedition, raid, creature kind). The
+   components they share with other sheets are in design.css; only tokens from it are used here. */
+/* In these sheets a remark inside a row stands a step off the name. Other sheets are drawn flush, so
+   design.css does not set it. */
+.row .detail { margin-left: var(--s2); }
+.row > .detail:last-child { margin-left: 0; }
 
 .cols { align-items: start; margin-top: var(--s4); }
 .cols.lean { grid-template-columns: 3fr 2fr; }
 .cols > .section, .cols > div > .section:first-child { margin-top: 0; }
-.row .detail { margin-left: var(--s2); }
-.row > .detail:last-child { margin-left: 0; }
-.col-n { color: var(--col); font-weight: 600; } .xp-n { color: var(--xp); font-weight: 600; }
-
-/* A day strip: one column per day of the run, a bar for how much happened that day, the day numbers
-   under it. A fallen person stands on their day, their name above the bar. Same axis as the front page. */
-.days { position: relative; display: grid; grid-template-columns: repeat(31, 1fr); gap: 2px; align-items: end; height: 104px; margin-top: var(--s3); border-bottom: 1px solid var(--rule); }
-.days .d { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
-.days .d > i { display: block; width: 100%; height: calc(var(--h) * 6px); background: var(--c-place); border-radius: 2px 2px 0 0; }
-.days .d > .mark { color: var(--bad); font-size: var(--t-small); line-height: 1; }
-.days .d > .who { position: absolute; right: 0; bottom: calc(var(--h) * 6px + 20px); white-space: nowrap; font: 400 var(--t-small) / 1 var(--serif); }
-.axis { display: grid; grid-template-columns: repeat(31, 1fr); gap: 2px; margin-top: var(--s1); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); text-align: center; }
-.axis span { overflow: visible; white-space: nowrap; }
-
-/* A tiny distribution: people as dots, one row for each count. */
-.hist { display: grid; grid-template-columns: 56px 1fr; gap: var(--s1) var(--s2); align-items: center; margin-top: var(--s2); font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
-.hist .dots { display: flex; flex-wrap: nowrap; gap: 3px; align-items: center; color: var(--ink); }
-.note { margin-top: var(--s2); font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); }
-.hist .dots i { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--c-player); }
-.hist .dots .who { margin-left: var(--s2); font: 400 var(--t-body) / 1.4 var(--serif); }
-.hist .dots .who .ref + .ref { margin-left: var(--s3); }
 
 /* Meetings by pack size: design.css's .phases, each as wide as its share. */
 .packs { margin-top: var(--s2); }
 .packs .phase p { margin: 0; }
-
-/* The way of an outing: places in order, the ones it reached filled, the ones ahead dashed. A fight is a dot above its place, a fall a dagger. */
-.trail { display: flex; margin-top: var(--s4); }
-.trail .stop { position: relative; flex: 1; padding-top: var(--s4); text-align: center; font: 400 var(--t-small) / 1.3 var(--serif); }
-.trail .stop::before { content: ""; position: absolute; top: 9px; left: 0; right: 0; height: 1px; background: var(--muted); }
-.trail .stop:first-child::before { left: 50%; } .trail .stop:last-child::before { right: 50%; }
-.trail .stop.end::before { background: linear-gradient(var(--muted), var(--muted)) left / 50% 100% no-repeat, repeating-linear-gradient(to right, var(--muted) 0 4px, transparent 4px 8px) right / 50% 100% no-repeat; }
-.trail .stop.ahead::before { background: repeating-linear-gradient(to right, var(--muted) 0 4px, transparent 4px 8px); }
-.trail .stop > i { position: absolute; top: 4px; left: 50%; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: var(--c-place); }
-.trail .stop.ahead > i { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--c-place); }
-.trail .stop.here > i { background: var(--accent); }
-.trail .stop > .marks { position: absolute; top: -6px; left: 0; right: 0; color: var(--bad); font-size: var(--t-small); line-height: 1; letter-spacing: var(--s1); }
-.trail .stop > .marks .fight { color: var(--c-battle); }
-/* The same strip told in stops with text under each, left-aligned (a raid by the clock). */
-.trail.told .stop { text-align: left; padding-right: var(--s3); font-size: var(--t-body); line-height: 1.5; }
-.trail.told .stop::before { left: 0; right: 0; }
-.trail.told .stop:last-child::before { right: 0; }
-.trail.told .stop > i { left: 0; margin-left: 0; }
-.trail.told .stop .at { display: block; font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); margin-bottom: var(--s1); }
-.trail.told .stop p { margin-top: var(--s2); }
-.trail.told .stop p:first-of-type { margin-top: var(--s1); }
-
-/* Creature kinds: the moves, each with its windup and recovery drawn to one scale, and a hit-chance strip. */
-.move { margin-top: var(--s3); }
-.move .head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); }
-.move .head .name { font-weight: 600; }
-.move .effect { color: var(--muted); font-size: var(--t-small); }
-.attrs { margin-top: 0; border-top: 0; padding-top: var(--s3); }
-.move svg { display: block; margin-top: var(--s1); }
-.move svg text { font: 400 var(--t-small) var(--serif); fill: var(--muted); }
-.move svg line { stroke: var(--rule); }
-.head.kindhead { gap: var(--s3); }
 
 /* Nerve from the first blow to the last: two gauges and an arrow; a fallen name has only the first. */
 .nv { display: inline-flex; align-items: center; gap: var(--s2); white-space: nowrap; }

@@ -1,17 +1,11 @@
 /* Bands and guilds proposal. Every dated row leads with the same 30-day strip the front page draws:
    a span for something that lasted, a ring for a muster, a diamond for a march that went in. */
-.sheet { margin-top: 0; }
+/* The cells of the facts strip are at least 120 px wide here. Other sheets are drawn without, so
+   design.css does not set it. */
 .facts > div { min-width: 120px; }
 .row .when { flex: 0 0 96px; }
-.row .what { flex: 1; }
-.row .what small { display: block; font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
-.row .what .tag { margin-left: var(--s1); }
 .row .value .detail { margin-left: var(--s1); }
-.section > h2 { display: flex; justify-content: space-between; }
-.section > h2 .unit { font-weight: 400; }
-.mini { display: block; width: 96px; height: 28px; overflow: visible; }
-.mini .hair { stroke: var(--rule); stroke-width: 1; }
-.mini .lab { font: 400 var(--t-small) / 1 var(--serif); fill: var(--muted); }
-.mini .party { fill: var(--c-player); } .mini .house { fill: var(--c-place); } .mini .alive { fill: var(--ink); } .mini .span { fill: var(--c-boss); opacity: .35; }
+.mini { width: 96px; }
+.mini .party { fill: var(--c-player); } .mini .house { fill: var(--c-place); } .mini .alive { fill: var(--ink); } .mini .lasted { fill: var(--c-boss); opacity: .35; }
 .mini .muster { fill: var(--surface); stroke: var(--c-boss); stroke-width: 1.5; }
 .mini .fought { fill: var(--good); stroke: var(--surface); stroke-width: 1; }
