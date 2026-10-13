@@ -565,6 +565,8 @@ impl<'a> Ctx<'a> {
         if !self.has_sheet(target) {
             // A fact with no sheet of its own still names the people and places it is about, as links.
             if let (Ref::Fact(key),None)=(target,label) {return self.fact_said(key);}
+            // So does an outing with no sheet: its leader is a link, and a leader who has died is drawn as dead.
+            if let (Ref::Expedition(id),None)=(target,label) {return self.expedition_label_linked(id);}
             return escape(&label.map_or_else(||self.label(target),str::to_owned));
         }
         let key=self.key(target);
