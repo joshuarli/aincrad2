@@ -18,6 +18,10 @@ Results use `pass`, `fail`, `not-run`, `inconclusive`, `unsupported` and
 not-run; a crash, wrong binding or protocol failure fails. A baseline failure remains
 visible and blocks a dependent claim. Only all required passing results yield exit 0.
 
+Register JSON rejects duplicate object keys recursively, including keys that become
+equal after escape decoding. A `model-proof` or `instance-proof` pass requires at least
+one formal theorem name, and every named theorem must appear in `contracts/registry`.
+
 The dossier format `a2-verification-dossier/1` is an unsigned development evidence
 manifest. Its independently supplied nomination binds the release tree, release ID,
 manifest bytes, calibration bytes, actual executable, adapter, engine requirement,

@@ -312,6 +312,7 @@ pub fn contracts(root: &Path) -> Result<Vec<Requirement>, String> {
             if !ids.insert(c.id.clone()) {
                 problems.push(format!("{}: id also defined in another file", c.id));
             }
+            let formal_binding_valid = !c.formal.is_empty() && c.formal.iter().all(|theorem| theorems.contains(theorem));
             for t in c.formal.iter().filter(|t| !theorems.contains(*t)) {
                 problems.push(format!("{}: formal theorem {t} is not in contracts/registry", c.id));
             }
@@ -338,6 +339,18 @@ pub fn contracts(root: &Path) -> Result<Vec<Requirement>, String> {
                     } else {
                         evidence_status
                     }
+                } else if matches!(*class, EvidenceClass::ModelProof | EvidenceClass::InstanceProof)
+                    && evidence_status == Status::Pass
+                    && !formal_binding_valid
+                {
+                    let problem = format!(
+                        "{}: {} pass needs a non-empty set of registered formal statements",
+                        c.id,
+                        class.id()
+                    );
+                    evidence_details.push(problem.clone());
+                    problems.push(problem);
+                    Status::Fail
                 } else {
                     evidence_status
                 };
@@ -678,7 +691,7 @@ mod tests {
         let f = format!(
             r#"{{"domain":"found","entries":[{},{}]}}"#,
             contract("FND-01", "\"Aincrad.Semantics.floorDiv_spec\"", "null", "pass"),
-            contract("FND-02", "", "null", "pass")
+            contract("FND-02", "\"Aincrad.Semantics.floorDiv_spec\"", "null", "pass")
         );
         fs::write(d.join("verification/contracts/found.json"), f).unwrap();
         let r = contracts(&d).unwrap();
@@ -731,7 +744,7 @@ mod tests {
         let d = tree("review-required");
         let f = format!(
             r#"{{"domain":"found","entries":[{}]}}"#,
-            contract("FND-01", "", "null", "pass")
+            contract("FND-01", "\"Aincrad.Semantics.floorDiv_spec\"", "null", "pass")
         );
         fs::write(d.join("verification/contracts/found.json"), f).unwrap();
 
@@ -746,7 +759,7 @@ mod tests {
         let d = tree("review-pending");
         let f = format!(
             r#"{{"domain":"found","entries":[{}]}}"#,
-            contract("FND-01", "", r#""unreviewed""#, "pass")
+            contract("FND-01", "\"Aincrad.Semantics.floorDiv_spec\"", r#""unreviewed""#, "pass")
         );
         fs::write(d.join("verification/contracts/found.json"), f).unwrap();
 
@@ -767,7 +780,7 @@ mod tests {
             r#"{{"domain":"found","entries":[{}]}}"#,
             contract(
                 "FND-01",
-                "",
+                "\"Aincrad.Semantics.floorDiv_spec\"",
                 r#""independent-review: verification/reviews/world-fresh-SUMMARY.md""#,
                 "pass"
             )
@@ -806,7 +819,7 @@ mod tests {
             r#"{{"domain":"found","entries":[{}]}}"#,
             contract(
                 "FND-01",
-                "",
+                "\"Aincrad.Semantics.floorDiv_spec\"",
                 r#""independent-review: verification/reviews/world-fresh-SUMMARY.md""#,
                 "pass"
             )
@@ -828,7 +841,7 @@ mod tests {
             r#"{{"domain":"found","entries":[{}]}}"#,
             contract(
                 "FND-01",
-                "",
+                "\"Aincrad.Semantics.floorDiv_spec\"",
                 r#""reviewer: verification/reviews/../outside.md""#,
                 "pass"
             )
@@ -857,7 +870,7 @@ mod tests {
             r#"{{"domain":"found","entries":[{}]}}"#,
             contract(
                 "FND-01",
-                "",
+                "\"Aincrad.Semantics.floorDiv_spec\"",
                 r#""independent-review: verification/reviews/world-fresh-SUMMARY.md""#,
                 "pass"
             )
@@ -938,7 +951,7 @@ mod tests {
         assert_eq!(status_of(&coverage(&d).unwrap(), "transitions/time"), Status::Pass);
         // A conformance pass that needs a transition which is not mapped is a failure.
         fs::write(d.join("verification/transitions/time.json"), t("blocked", "needs a hook")).unwrap();
-        let f = format!(r#"{{"domain":"time","entries":[{}]}}"#, contract("TIM-01", "", "null", "pass"));
+        let f = format!(r#"{{"domain":"time","entries":[{}]}}"#, contract("TIM-01", "\"Aincrad.Semantics.floorDiv_spec\"", "null", "pass"));
         fs::write(d.join("verification/contracts/time.json"), f).unwrap();
         let r = contracts(&d).unwrap();
         assert_eq!(status_of(&r, "contracts/time"), Status::Fail);
@@ -1016,6 +1029,89 @@ mod tests {
         let reqs = coverage(&d).unwrap();
         assert_eq!(status_of(&reqs, "transitions"), Status::NotRun);
         assert_eq!(status_of(&reqs, "extraction"), Status::NotRun);
+    }
+
+    #[test]
+    fn contract_status_maps_reject_duplicate_keys() {
+        let d = tree("duplicate-status");
+        let entry = contract("FND-01", "", "null", "pass").replace(
+            r#""conformance":"pass""#,
+            r#""conformance":"fail","conformance":"pass""#,
+        );
+        let path = d.join("verification/contracts/found.json");
+        fs::write(path, format!(r#"{{"domain":"found","entries":[{entry}]}}"#)).unwrap();
+
+        assert!(load_contracts(&d.join("verification/contracts/found.json")).is_err());
+    }
+
+    #[test]
+    fn contract_status_maps_reject_duplicates_after_escape_decoding() {
+        let d = tree("escaped-duplicate-status");
+        let entry = contract("FND-01", "", "null", "pass").replace(
+            r#""conformance":"pass""#,
+            r#""conformance":"fail","conform\u0061nce":"pass""#,
+        );
+        let path = d.join("verification/contracts/found.json");
+        fs::write(path, format!(r#"{{"domain":"found","entries":[{entry}]}}"#)).unwrap();
+
+        assert!(load_contracts(&d.join("verification/contracts/found.json")).is_err());
+    }
+
+    #[test]
+    fn profile_clauses_reject_duplicate_keys_nested_in_value_registers() {
+        let d = tree("nested-profile-duplicate");
+        let path = d.join("verification/contracts/profiles/reference-v1.release.json");
+        fs::write(
+            &path,
+            r#"{"domain":"release","entries":[{"area":"a","basis":"b","id":"canon.x","path":"p","statement":"s","status":"approved","status":"observed","value":null}],"profile":"reference-v1"}"#,
+        )
+        .unwrap();
+
+        assert!(load_profile(&path).is_err());
+    }
+
+    #[test]
+    fn model_proof_pass_requires_a_registered_formal_statement() {
+        let d = tree("formal-statement");
+        let v = d.join("verification");
+        fs::write(
+            v.join("corpus/required.json"),
+            r#"{"matrix":["A01"],"mutations":["m1"],"obligations":[{"prefix":"FND","domain":"found","count":1}]}"#,
+        )
+        .unwrap();
+        fs::write(
+            v.join("contracts/registry"),
+            "Aincrad.Semantics.Arith Aincrad.Semantics.floorDiv_spec ab\n",
+        )
+        .unwrap();
+        fs::write(
+            v.join("transitions/time.json"),
+            r#"{"domain":"time","entries":[{"id":"time.x","symbol":"time.x","path":"p:1","kind":"public-api","effect":"e","touches":[],"preconditions":[],"failures":[],"driver":"owner-test","coverage":"mapped","notes":""}]}"#,
+        )
+        .unwrap();
+        fs::create_dir_all(v.join("reviews")).unwrap();
+        fs::write(v.join("reviews/FND-01.md"), "independent review completed\n").unwrap();
+
+        let entry = contract(
+            "FND-01",
+            r#""Aincrad.Semantics.floorDiv_spec""#,
+            r#""independent-review""#,
+            "pass",
+        );
+        let path = v.join("contracts/found.json");
+        fs::write(&path, format!(r#"{{"domain":"found","entries":[{entry}]}}"#)).unwrap();
+        let control = contracts(&d).unwrap();
+        assert_eq!(aggregate(control.iter().map(|requirement| requirement.status)), Status::Pass);
+
+        let no_formal = entry.replace(
+            r#""formal":["Aincrad.Semantics.floorDiv_spec"]"#,
+            r#""formal":[]"#,
+        );
+        fs::write(path, format!(r#"{{"domain":"found","entries":[{no_formal}]}}"#)).unwrap();
+        let result = contracts(&d).unwrap();
+
+        assert_ne!(aggregate(result.iter().map(|requirement| requirement.status)), Status::Pass);
+        assert_eq!(status_of(&result, "evidence/FND-01/model-proof"), Status::Fail);
     }
 
     #[test]
