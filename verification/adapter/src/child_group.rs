@@ -363,6 +363,11 @@ impl std::fmt::Debug for ReservedChildGroup<'_> {
 }
 
 impl ReservedChildGroup<'_> {
+    #[cfg(test)]
+    pub(crate) fn set_signal_test(&mut self,command:Command) {
+        self.signal_test=Some(command);
+    }
+
     pub(crate) fn spawn_member(&mut self,command:&mut Command) -> Result<Child,GroupFailure> {
         use std::os::unix::process::CommandExt;
         let GroupState::Reserved { anchor,.. }=&self.state else { return Err(GroupFailure { diagnostic:"group reservation is consumed".into() }); };
