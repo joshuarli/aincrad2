@@ -5,6 +5,13 @@
 //! commands also prove that the selected server executable accepted this inspected
 //! release's engine requirement. They do not expose or attest full runtime build
 //! metadata, which remains a separate closing-release qualification.
+//!
+//! Each CLI child owns a separate process group so wrapper descendants that inherit
+//! its output pipes can be terminated with it. A descendant that deliberately detaches
+//! into another process group is outside this producer's supervision boundary.
+
+#[cfg(not(any(target_os = "linux", target_os = "macos")))]
+compile_error!("A42 process supervision requires Linux or macOS process groups");
 
 use std::error::Error;
 use std::ffi::OsString;
@@ -27,16 +34,19 @@ use crate::matrix::PinnedRelease;
 const CASE_ID: &str = "A42";
 const CONTROL_ID: &str = "A42-current-owner";
 const CONTRAST_FIELD: &str = "advance_target";
+const FENCED_WRITER_ERROR: &str = "writer fenced or committed position changed";
 const SEED: u64 = 17;
 const DEFAULT_COMMAND_TIMEOUT: Duration = Duration::from_secs(30);
 const DEFAULT_WRITER_TIMEOUT: Duration = Duration::from_secs(30);
+const DEFAULT_CLEANUP_TIMEOUT: Duration = Duration::from_secs(2);
 const MAX_LINE_BYTES: usize = 16 * 1024;
 const MAX_CAPTURE_BYTES: usize = 64 * 1024;
 const OUTPUT_CHANNEL_CAPACITY: usize = 32;
 static NEXT_REALM_ID: AtomicUsize = AtomicUsize::new(0);
+static NEXT_STAGE_ID: AtomicUsize = AtomicUsize::new(0);
 
 /// A database URL whose caller explicitly promises the target database is disposable.
-/// The parsed host must be IPv4 loopback; this producer leaves its two realm records in
+/// The parsed host must be IPv4 loopback; this producer leaves its realm record in
 /// that database because the server CLI intentionally has no realm-delete operation.
 pub(crate) struct DisposableLoopbackDatabaseUrl(String);
 
@@ -149,6 +159,7 @@ struct ProcessTimeouts {
     command: Duration,
     writer_response: Duration,
     process_exit: Duration,
+    cleanup: Duration,
 }
 
 impl Default for ProcessTimeouts {
@@ -157,6 +168,7 @@ impl Default for ProcessTimeouts {
             command: DEFAULT_COMMAND_TIMEOUT,
             writer_response: DEFAULT_WRITER_TIMEOUT,
             process_exit: DEFAULT_WRITER_TIMEOUT,
+            cleanup: DEFAULT_CLEANUP_TIMEOUT,
         }
     }
 }
@@ -179,6 +191,15 @@ fn produce_a42_pair_with(
     launch: ProcessLaunch,
     timeouts: ProcessTimeouts,
 ) -> Result<PairReportBinding, A42Error> {
+    produce_a42_pair_with_after_report(inputs, launch, timeouts, |_| {})
+}
+
+fn produce_a42_pair_with_after_report(
+    inputs: A42PairInputs<'_>,
+    launch: ProcessLaunch,
+    timeouts: ProcessTimeouts,
+    after_report: impl FnOnce(&Path),
+) -> Result<PairReportBinding, A42Error> {
     let root = absolute_directory(&inputs.repository_root, "repository_root")?;
     let release_directory = absolute_directory(&inputs.release_directory, "release_directory")?;
     let server_executable = absolute_executable(&inputs.server_executable, "server_executable")?;
@@ -194,7 +215,7 @@ fn produce_a42_pair_with(
         &root,
         &server_executable,
         &launch,
-        timeouts.command,
+        timeouts,
         "schema migration",
         ["migrate", database_url],
     )?;
@@ -232,8 +253,9 @@ fn produce_a42_pair_with(
             observed_from_baseline: control,
         },
     };
+    let stage = PairStage::new(&root)?;
     let binding = crate::matrix::runner::write_pair_report(
-        &root,
+        &stage.root,
         &pinned_release,
         &server_executable,
         &adapter_executable,
@@ -245,8 +267,10 @@ fn produce_a42_pair_with(
     )
     .map_err(A42Error::PairReport)?;
 
+    let staged_report = stage.root.join(".work/evidence").join(&binding.path);
+    after_report(&staged_report);
     verify_written_pair(
-        &root,
+        &stage.root,
         &binding,
         inputs.inspected_release,
         &server_digest_before,
@@ -257,9 +281,10 @@ fn produce_a42_pair_with(
         || inspect_same_release(&release_directory, inputs.inspected_release)? != release_before
     {
         return Err(A42Error::Contract(
-            "release or selected executable changed while the pair report was written".into(),
+            "release or selected executable changed while the pair report was staged".into(),
         ));
     }
+    publish_pair_report(&root, &stage, &binding)?;
     Ok(binding)
 }
 
@@ -284,6 +309,107 @@ fn inspect_same_release(
         ));
     }
     Ok(identity)
+}
+
+/// Keep a candidate report outside the retained evidence tree until the final subject
+/// snapshots still match. The unique directory is exclusively created under `.work/tmp`.
+struct PairStage {
+    root: PathBuf,
+}
+
+impl PairStage {
+    fn new(repository_root: &Path) -> Result<Self, A42Error> {
+        let work = absolute_directory(&repository_root.join(".work"), "working_directory")?;
+        let temporary = absolute_directory(&work.join("tmp"), "working_tmp")?;
+        let root = temporary.join(format!(
+            "a42-pair-stage-{}-{}",
+            std::process::id(),
+            NEXT_STAGE_ID.fetch_add(1, Ordering::Relaxed),
+        ));
+        fs::create_dir(&root).map_err(|error| A42Error::Path {
+            path: root.clone(),
+            reason: format!("cannot create exclusive pair staging directory: {error}"),
+        })?;
+        let stage = Self { root };
+        let private_work = stage.root.join(".work");
+        fs::create_dir(&private_work).map_err(|error| A42Error::Path {
+            path: private_work,
+            reason: error.to_string(),
+        })?;
+        fs::create_dir(stage.root.join(".work/evidence")).map_err(|error| A42Error::Path {
+            path: stage.root.join(".work/evidence"),
+            reason: error.to_string(),
+        })?;
+        Ok(stage)
+    }
+}
+
+impl Drop for PairStage {
+    fn drop(&mut self) {
+        fs::remove_dir_all(&self.root).expect("remove exclusively created A42 pair stage");
+    }
+}
+
+/// Publish by hard-linking into the retained tree: this is atomic and fails if another
+/// producer already owns the immutable report path.
+fn publish_pair_report(
+    repository_root: &Path,
+    stage: &PairStage,
+    binding: &PairReportBinding,
+) -> Result<(), A42Error> {
+    let expected_path = format!("matrix/{CASE_ID}/{CASE_ID}--{CONTROL_ID}.json");
+    if binding.path != expected_path {
+        return Err(A42Error::PairReport(format!(
+            "unexpected staged report path {:?}",
+            binding.path
+        )));
+    }
+    let relative = Path::new(&binding.path);
+    let source = stage.root.join(".work/evidence").join(relative);
+    let (source_bytes, _) = read_regular_file(&source)?;
+    if blake3::hash(&source_bytes).to_hex().as_str() != binding.blake3 {
+        return Err(A42Error::PairReport(
+            "staged report digest differs from its binding".into(),
+        ));
+    }
+
+    let work = absolute_directory(&repository_root.join(".work"), "working_directory")?;
+    let evidence = ensure_directory(&work, "evidence")?;
+    let matrix = ensure_directory(&evidence, "matrix")?;
+    let row = ensure_directory(&matrix, CASE_ID)?;
+    let destination = row.join(format!("{CASE_ID}--{CONTROL_ID}.json"));
+    fs::hard_link(&source, &destination).map_err(|error| A42Error::PairReport(format!(
+        "cannot publish immutable pair report {}: {error}",
+        destination.display()
+    )))
+}
+
+fn ensure_directory(parent: &Path, name: &str) -> Result<PathBuf, A42Error> {
+    if name.is_empty() || name.contains(['/', '\\']) || name == "." || name == ".." {
+        return Err(A42Error::InvalidInput {
+            field: "evidence_directory",
+            reason: "directory name must be one normal component".into(),
+        });
+    }
+    let path = parent.join(name);
+    match fs::symlink_metadata(&path) {
+        Ok(metadata) if metadata.is_dir() && !metadata.file_type().is_symlink() => Ok(path),
+        Ok(_) => Err(A42Error::Path {
+            path,
+            reason: "expected a real directory, not a file or symlink".into(),
+        }),
+        Err(error) if error.kind() == io::ErrorKind::NotFound => {
+            fs::create_dir(&path).map_err(|error| A42Error::Path {
+                path: path.clone(),
+                reason: error.to_string(),
+            })?;
+            Ok(path)
+        }
+        Err(error) => Err(A42Error::Path {
+            path,
+            reason: error.to_string(),
+        }),
+    }
 }
 
 fn absolute_directory(path: &Path, field: &'static str) -> Result<PathBuf, A42Error> {
@@ -455,11 +581,13 @@ struct ReadyObservation {
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct WriterOk {
     ok: bool,
 }
 
 #[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
 struct WriterError {
     error: String,
 }
@@ -478,7 +606,7 @@ fn run_fencing_pair(
         root,
         server_executable,
         launch,
-        timeouts.command,
+        timeouts,
         "release initialization",
         vec![
             "init".into(),
@@ -489,7 +617,7 @@ fn run_fencing_pair(
         ],
     )?;
 
-    let initialized = read_health(root, server_executable, database_url, &realm, launch, timeouts.command)?;
+    let initialized = read_health(root, server_executable, database_url, &realm, launch, timeouts)?;
     if initialized.realm != realm || initialized.epoch != "1" || initialized.position != "0" {
         return Err(A42Error::Contract(format!(
             "fresh realm health reported realm {} epoch {} position {}, expected realm {} epoch 1 position 0",
@@ -503,7 +631,7 @@ fn run_fencing_pair(
         database_url,
         &realm,
         launch,
-        timeouts.writer_response,
+        timeouts,
     )?);
     let mut current: Option<ServerChild> = None;
     let scenario_result = (|| {
@@ -514,7 +642,7 @@ fn run_fencing_pair(
             database_url,
             &realm,
             launch,
-            timeouts.writer_response,
+            timeouts,
         )?);
         let current_epoch = current.as_mut().expect("current writer started").ready_epoch()?;
         if old_epoch != "2" || current_epoch != "3" {
@@ -523,7 +651,7 @@ fn run_fencing_pair(
             )));
         }
 
-        let before = read_health(root, server_executable, database_url, &realm, launch, timeouts.command)?;
+        let before = read_health(root, server_executable, database_url, &realm, launch, timeouts)?;
         if before.realm != realm || before.epoch != current_epoch || before.position != "0" {
             return Err(A42Error::Contract(format!(
                 "takeover health reported realm {} epoch {} position {}, expected realm {} epoch {} position 0",
@@ -540,7 +668,7 @@ fn run_fencing_pair(
             action: "stale-writer advance".into(),
             reason: format!("expected an error response: {error}"),
         })?;
-        if !stale.error.to_ascii_lowercase().contains("fenced") {
+        if stale.error != FENCED_WRITER_ERROR {
             return Err(A42Error::Contract(format!(
                 "old writer returned an unexpected rejection: {}",
                 stale.error
@@ -556,7 +684,7 @@ fn run_fencing_pair(
             ));
         }
 
-        let after_stale = read_health(root, server_executable, database_url, &realm, launch, timeouts.command)?;
+        let after_stale = read_health(root, server_executable, database_url, &realm, launch, timeouts)?;
         if after_stale.realm != realm || after_stale.epoch != current_epoch || after_stale.position != "0" {
             return Err(A42Error::Contract(format!(
                 "stale-writer health reported realm {} epoch {} position {}, expected realm {} epoch {} position 0",
@@ -573,7 +701,7 @@ fn run_fencing_pair(
             "head": { "epoch": after_stale.epoch, "position": after_stale.position },
         });
 
-        let before_current = read_health(root, server_executable, database_url, &realm, launch, timeouts.command)?;
+        let before_current = read_health(root, server_executable, database_url, &realm, launch, timeouts)?;
         if before_current.realm != realm || before_current.epoch != current_epoch || before_current.position != "0" {
             return Err(A42Error::Contract(format!(
                 "current-writer control began at realm {} epoch {} position {}, expected realm {} epoch {} position 0",
@@ -594,7 +722,7 @@ fn run_fencing_pair(
                 "current writer returned ok=false for a valid advance".into(),
             ));
         }
-        let after_current = read_health(root, server_executable, database_url, &realm, launch, timeouts.command)?;
+        let after_current = read_health(root, server_executable, database_url, &realm, launch, timeouts)?;
         if after_current.realm != realm || after_current.epoch != current_epoch || after_current.position != "1" {
             return Err(A42Error::Contract(format!(
                 "current-writer health reported realm {} epoch {} position {}, expected realm {} epoch {} position 1",
@@ -687,13 +815,13 @@ fn read_health(
     database_url: &str,
     realm: &str,
     launch: &ProcessLaunch,
-    timeout: Duration,
+    timeouts: ProcessTimeouts,
 ) -> Result<HealthObservation, A42Error> {
     let output = run_server_command(
         root,
         server_executable,
         launch,
-        timeout,
+        timeouts,
         "committed-head health query",
         ["health", database_url, realm],
     )?;
@@ -720,7 +848,7 @@ fn start_writer(
     database_url: &str,
     realm: &str,
     launch: &ProcessLaunch,
-    timeout: Duration,
+    timeouts: ProcessTimeouts,
 ) -> Result<ServerChild, A42Error> {
     let mut process = SupervisedChild::spawn(
         root,
@@ -729,8 +857,9 @@ fn start_writer(
         "writer startup",
         ["writer", database_url, realm].into_iter().map(OsString::from),
         true,
+        timeouts.cleanup,
     )?;
-    let line = match process.read_stdout_line(timeout, "writer readiness") {
+    let line = match process.read_stdout_line(timeouts.writer_response, "writer readiness") {
         Ok(line) => line,
         Err(primary) => return Err(process.finish_error(primary, "writer readiness")),
     };
@@ -789,7 +918,7 @@ fn run_server_command<const N: usize>(
     root: &Path,
     server_executable: &Path,
     launch: &ProcessLaunch,
-    timeout: Duration,
+    timeouts: ProcessTimeouts,
     action: &str,
     arguments: [&str; N],
 ) -> Result<String, A42Error> {
@@ -797,7 +926,7 @@ fn run_server_command<const N: usize>(
         root,
         server_executable,
         launch,
-        timeout,
+        timeouts,
         action,
         arguments.into_iter().map(OsString::from).collect(),
     )
@@ -807,7 +936,7 @@ fn run_server_command_owned(
     root: &Path,
     server_executable: &Path,
     launch: &ProcessLaunch,
-    timeout: Duration,
+    timeouts: ProcessTimeouts,
     action: &str,
     arguments: Vec<OsString>,
 ) -> Result<String, A42Error> {
@@ -818,8 +947,9 @@ fn run_server_command_owned(
         action,
         arguments,
         false,
+        timeouts.cleanup,
     )?;
-    let status = match process.wait_for_exit(timeout, action) {
+    let status = match process.wait_for_exit(timeouts.command, action) {
         Ok(status) => status,
         Err(primary) => return Err(process.finish_error(primary, action)),
     };
@@ -853,6 +983,8 @@ enum OutputEvent {
 struct SupervisedChild {
     action: String,
     child: Option<Child>,
+    process_group: u32,
+    cleanup_timeout: Duration,
     input: Option<ChildStdin>,
     output: Option<Receiver<OutputEvent>>,
     readers: Vec<JoinHandle<()>>,
@@ -870,6 +1002,7 @@ impl SupervisedChild {
         action: &str,
         arguments: impl IntoIterator<Item = OsString>,
         interactive: bool,
+        cleanup_timeout: Duration,
     ) -> Result<Self, A42Error> {
         let mut command = Command::new(executable);
         command
@@ -880,15 +1013,21 @@ impl SupervisedChild {
             .stdin(if interactive { Stdio::piped() } else { Stdio::null() })
             .stdout(Stdio::piped())
             .stderr(Stdio::piped());
+        #[cfg(unix)]
+        {
+            use std::os::unix::process::CommandExt;
+            command.process_group(0);
+        }
         let mut child = command.spawn().map_err(|error| A42Error::Spawn {
             action: action.into(),
             reason: error.to_string(),
         })?;
+        let process_group = child.id();
         let input = child.stdin.take();
         let stdout = match child.stdout.take() {
             Some(stdout) => stdout,
             None => {
-                let cleanup = stop_child(&mut child);
+                let cleanup = stop_child(&mut child, process_group, cleanup_timeout);
                 return Err(A42Error::Spawn {
                     action: action.into(),
                     reason: combine_reason("stdout pipe was not created".into(), cleanup),
@@ -898,7 +1037,7 @@ impl SupervisedChild {
         let stderr = match child.stderr.take() {
             Some(stderr) => stderr,
             None => {
-                let cleanup = stop_child(&mut child);
+                let cleanup = stop_child(&mut child, process_group, cleanup_timeout);
                 return Err(A42Error::Spawn {
                     action: action.into(),
                     reason: combine_reason("stderr pipe was not created".into(), cleanup),
@@ -909,7 +1048,7 @@ impl SupervisedChild {
         let stdout_reader = match spawn_reader(OutputStream::Stdout, stdout, sender.clone()) {
             Ok(reader) => reader,
             Err(error) => {
-                let cleanup = stop_child(&mut child);
+                let cleanup = stop_child(&mut child, process_group, cleanup_timeout);
                 return Err(A42Error::Spawn {
                     action: action.into(),
                     reason: combine_reason(error.to_string(), cleanup),
@@ -919,9 +1058,9 @@ impl SupervisedChild {
         let stderr_reader = match spawn_reader(OutputStream::Stderr, stderr, sender) {
             Ok(reader) => reader,
             Err(error) => {
-                let cleanup = stop_child(&mut child);
+                let cleanup = stop_child(&mut child, process_group, cleanup_timeout);
                 drop(receiver);
-                let join = stdout_reader.join().err().map(|_| "stdout reader panicked".to_owned());
+                let join = join_reader_bounded(stdout_reader, cleanup_timeout).err();
                 return Err(A42Error::Spawn {
                     action: action.into(),
                     reason: combine_reason(error.to_string(), cleanup.or(join)),
@@ -931,6 +1070,8 @@ impl SupervisedChild {
         Ok(Self {
             action: action.into(),
             child: Some(child),
+            process_group,
+            cleanup_timeout,
             input,
             output: Some(receiver),
             readers: vec![stdout_reader, stderr_reader],
@@ -1033,7 +1174,9 @@ impl SupervisedChild {
             }
             self.receive_event(remaining.min(Duration::from_millis(5)), action)?;
         };
-        self.collect_until_closed(deadline, action)?;
+        let drain_deadline = (Instant::now() + self.cleanup_timeout).min(deadline);
+        self.collect_until_closed(drain_deadline, action)?;
+        self.terminate(action)?;
         Ok(status)
     }
 
@@ -1091,7 +1234,7 @@ impl SupervisedChild {
             if remaining.is_zero() {
                 return Err(A42Error::Timeout {
                     action: format!("{action} output drain"),
-                    limit_millis: DEFAULT_COMMAND_TIMEOUT.as_millis(),
+                    limit_millis: self.cleanup_timeout.as_millis(),
                 });
             }
             self.receive_event(remaining.min(Duration::from_millis(5)), action)?;
@@ -1125,6 +1268,9 @@ impl SupervisedChild {
     fn terminate(&mut self, action: &str) -> Result<(), A42Error> {
         self.input.take();
         let mut failures = Vec::new();
+        if let Err(error) = terminate_process_group(self.process_group, self.cleanup_timeout) {
+            failures.push(format!("terminate process group {}: {error}", self.process_group));
+        }
         if let Some(mut child) = self.child.take() {
             match child.try_wait() {
                 Ok(Some(_)) => {}
@@ -1140,11 +1286,11 @@ impl SupervisedChild {
                     }
                 }
             }
-            if let Err(error) = child.wait() {
+            if let Err(error) = wait_child_bounded(&mut child, self.cleanup_timeout) {
                 failures.push(format!("wait for child: {error}"));
             }
         }
-        let drain_deadline = Instant::now() + DEFAULT_COMMAND_TIMEOUT;
+        let drain_deadline = Instant::now() + self.cleanup_timeout;
         while !self.stdout_closed || !self.stderr_closed {
             let remaining = drain_deadline.saturating_duration_since(Instant::now());
             if remaining.is_zero() {
@@ -1181,9 +1327,10 @@ impl SupervisedChild {
     }
 
     fn join_readers_collect(&mut self, _action: &str) -> Vec<String> {
+        let timeout = self.cleanup_timeout;
         self.readers
             .drain(..)
-            .filter_map(|reader| reader.join().err().map(|_| "output reader panicked".to_owned()))
+            .filter_map(|reader| join_reader_bounded(reader, timeout).err())
             .collect()
     }
 }
@@ -1196,8 +1343,11 @@ impl Drop for SupervisedChild {
     }
 }
 
-fn stop_child(child: &mut Child) -> Option<String> {
+fn stop_child(child: &mut Child, process_group: u32, cleanup_timeout: Duration) -> Option<String> {
     let mut failures = Vec::new();
+    if let Err(error) = terminate_process_group(process_group, cleanup_timeout) {
+        failures.push(format!("terminate process group {process_group}: {error}"));
+    }
     match child.try_wait() {
         Ok(Some(_)) => {}
         Ok(None) => {
@@ -1212,10 +1362,79 @@ fn stop_child(child: &mut Child) -> Option<String> {
             }
         }
     }
-    if let Err(error) = child.wait() {
+    if let Err(error) = wait_child_bounded(child, cleanup_timeout) {
         failures.push(format!("wait for child: {error}"));
     }
     (!failures.is_empty()).then(|| failures.join("; "))
+}
+
+fn wait_child_bounded(child: &mut Child, timeout: Duration) -> Result<(), String> {
+    let deadline = Instant::now() + timeout;
+    loop {
+        match child.try_wait().map_err(|error| error.to_string())? {
+            Some(_) => return Ok(()),
+            None => {
+                let remaining = deadline.saturating_duration_since(Instant::now());
+                if remaining.is_zero() {
+                    return Err("child remained alive after the cleanup deadline".into());
+                }
+                thread::park_timeout(remaining.min(Duration::from_millis(5)));
+            }
+        }
+    }
+}
+
+fn terminate_process_group(process_group: u32, timeout: Duration) -> Result<(), String> {
+    let group = format!("-{process_group}");
+    let deadline = Instant::now() + timeout;
+    if run_kill_command(["-KILL", group.as_str()], deadline)? {
+        return Ok(());
+    }
+    if run_kill_command(["-0", group.as_str()], deadline)? {
+        return Err(format!("could not signal process group {process_group}"));
+    }
+    Ok(())
+}
+
+fn run_kill_command<const N: usize>(arguments: [&str; N], deadline: Instant) -> Result<bool, String> {
+    let mut child = Command::new("/bin/kill")
+        .args(arguments)
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|error| error.to_string())?;
+    loop {
+        match child.try_wait().map_err(|error| error.to_string())? {
+            Some(status) => return Ok(status.success()),
+            None => {
+                let remaining = deadline.saturating_duration_since(Instant::now());
+                if remaining.is_zero() {
+                    let kill_error = child.kill().err().map(|error| error.to_string());
+                    let reap_error = wait_child_bounded(&mut child, Duration::from_millis(100)).err();
+                    return Err(format!(
+                        "kill utility exceeded its cleanup deadline{}{}",
+                        kill_error.map_or(String::new(), |error| format!("; kill failed: {error}")),
+                        reap_error.map_or(String::new(), |error| format!("; reap failed: {error}")),
+                    ));
+                }
+                thread::park_timeout(remaining.min(Duration::from_millis(5)));
+            }
+        }
+    }
+}
+
+fn join_reader_bounded(reader: JoinHandle<()>, timeout: Duration) -> Result<(), String> {
+    let deadline = Instant::now() + timeout;
+    while !reader.is_finished() {
+        let remaining = deadline.saturating_duration_since(Instant::now());
+        if remaining.is_zero() {
+            // Dropping the handle detaches an unresponsive reader instead of blocking its owner.
+            return Err("output reader did not stop before the cleanup deadline".into());
+        }
+        thread::park_timeout(remaining.min(Duration::from_millis(5)));
+    }
+    reader.join().map_err(|_| "output reader panicked".into())
 }
 
 fn combine_reason(primary: String, cleanup: Option<String>) -> String {
@@ -1414,11 +1633,20 @@ case "$1" in
     printf '%s\n' "$writers" > "$state/$realm.writers"
     epoch=$((writers + 1))
     if [ "$mode" = no-ready ]; then exec /bin/sleep 5; fi
+    if [ "$mode" = descendant-pipe ]; then
+      /bin/sleep 600 &
+      printf '%s\n' "$!" > "$state/descendant.pid"
+      printf '{"ready":false,"epoch":"%s"}\n' "$epoch"
+      exit 0
+    fi
     printf '{"ready":true,"epoch":"%s"}\n' "$epoch"
     IFS= read -r command || exit 0
     [ "$command" = 'advance 1' ] || { printf 'unexpected writer command\n' >&2; exit 10; }
     if [ "$writers" = 1 ]; then
-      if [ "$mode" = contradictory ]; then
+      if [ "$mode" = stale-wrong-error ]; then
+        printf '{"error":"writer is not fenced; a different error occurred"}\n'
+        exit 1
+      elif [ "$mode" = contradictory ]; then
         printf '{"ok":true}\n'
         printf '1\n' > "$state/$realm.position"
         while IFS= read -r command; do :; done
@@ -1427,7 +1655,11 @@ case "$1" in
         exit 1
       fi
     else
-      if [ "$mode" = control-failure ]; then
+      if [ "$mode" = current-conflicting ]; then
+        printf '{"ok":true,"error":"advance rejected"}\n'
+        printf '1\n' > "$state/$realm.position"
+        while IFS= read -r command; do :; done
+      elif [ "$mode" = control-failure ]; then
         printf '{"error":"writer fenced or committed position changed"}\n'
         exit 1
       fi
@@ -1484,12 +1716,83 @@ esac
             command: timeout,
             writer_response: timeout,
             process_exit: timeout,
+            cleanup: timeout,
         }
     }
 
     fn pair_report_exists(root: &Path) -> bool {
         root.join(".work/evidence/matrix/A42/A42--A42-current-owner.json")
             .exists()
+    }
+
+    #[test]
+    fn retained_pair_publication_never_replaces_an_existing_report() {
+        let scratch = Scratch::new();
+        let stage = PairStage::new(&scratch.repo()).expect("exclusive pair stage");
+        let relative = format!("matrix/{CASE_ID}/{CASE_ID}--{CONTROL_ID}.json");
+        let staged_report = stage.root.join(".work/evidence").join(&relative);
+        fs::create_dir_all(staged_report.parent().expect("staged report parent"))
+            .expect("staged report directory");
+        let original = b"original immutable report";
+        fs::write(&staged_report, original).expect("write staged report");
+        let original_binding = PairReportBinding {
+            path: relative.clone(),
+            blake3: blake3::hash(original).to_hex().to_string(),
+        };
+        publish_pair_report(&scratch.repo(), &stage, &original_binding)
+            .expect("publish initial report");
+
+        let replacement_stage = PairStage::new(&scratch.repo()).expect("replacement pair stage");
+        let replacement_path = replacement_stage.root.join(".work/evidence").join(&relative);
+        fs::create_dir_all(replacement_path.parent().expect("replacement report parent"))
+            .expect("replacement report directory");
+        let replacement = b"replacement report";
+        fs::write(&replacement_path, replacement).expect("write replacement staged report");
+        let replacement_binding = PairReportBinding {
+            path: relative,
+            blake3: blake3::hash(replacement).to_hex().to_string(),
+        };
+        assert!(publish_pair_report(&scratch.repo(), &replacement_stage, &replacement_binding).is_err());
+        assert_eq!(
+            fs::read(scratch.repo().join(".work/evidence").join(original_binding.path))
+                .expect("retained report"),
+            original,
+        );
+    }
+
+    struct DescendantCleanup(PathBuf);
+
+    impl Drop for DescendantCleanup {
+        fn drop(&mut self) {
+            kill_test_descendant(&self.0);
+        }
+    }
+
+    fn kill_test_descendant(pid_path: &Path) {
+        let Ok(pid) = fs::read_to_string(pid_path) else {
+            return;
+        };
+        let _ = Command::new("/bin/kill")
+            .arg("-KILL")
+            .arg(pid.trim())
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+
+    fn test_descendant_is_alive(pid_path: &Path) -> bool {
+        let Ok(pid) = fs::read_to_string(pid_path) else {
+            return false;
+        };
+        Command::new("/bin/kill")
+            .arg("-0")
+            .arg(pid.trim())
+            .stdin(Stdio::null())
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status()
+            .is_ok_and(|status| status.success())
     }
 
     #[test]
@@ -1552,6 +1855,96 @@ esac
             produce_a42_pair_with(inputs, scratch.launch("control-failure"), timeouts(Duration::from_secs(2))),
             Err(A42Error::Protocol { action, .. }) if action == "current-writer advance"
         ));
+        assert!(!pair_report_exists(&scratch.repo()));
+    }
+
+    #[test]
+    fn current_owner_success_with_an_error_field_is_rejected() {
+        let scratch = Scratch::new();
+        let release = scratch.release();
+        let server = scratch.fake_server();
+        let inputs = inputs(&scratch, &release, &server);
+        assert!(matches!(
+            produce_a42_pair_with(inputs, scratch.launch("current-conflicting"), timeouts(Duration::from_secs(2))),
+            Err(A42Error::Protocol { action, .. }) if action == "current-writer advance"
+        ));
+        assert!(!pair_report_exists(&scratch.repo()));
+    }
+
+    #[test]
+    fn stale_writer_error_must_match_the_exact_fencing_contract() {
+        let scratch = Scratch::new();
+        let release = scratch.release();
+        let server = scratch.fake_server();
+        let inputs = inputs(&scratch, &release, &server);
+        assert!(matches!(
+            produce_a42_pair_with(inputs, scratch.launch("stale-wrong-error"), timeouts(Duration::from_secs(2))),
+            Err(A42Error::Contract(_))
+        ));
+        assert!(!pair_report_exists(&scratch.repo()));
+    }
+
+    #[test]
+    fn subject_change_after_report_creation_cannot_leave_a_passing_pair() {
+        let scratch = Scratch::new();
+        let release = scratch.release();
+        let server = scratch.fake_server();
+        let inputs = inputs(&scratch, &release, &server);
+        let changed_server = server.clone();
+        assert!(matches!(
+            produce_a42_pair_with_after_report(
+                inputs,
+                scratch.launch("success"),
+                timeouts(Duration::from_secs(2)),
+                move |report_path| {
+                    assert!(report_path.is_file(), "pair report exists before the final subject check");
+                    fs::write(changed_server, b"changed selected executable").expect("change selected executable");
+                },
+            ),
+            Err(A42Error::Contract(_))
+        ));
+        assert!(!pair_report_exists(&scratch.repo()));
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn a_writer_wrapper_cannot_leave_a_descendant_holding_output_open() {
+        let scratch = Scratch::new();
+        let release = scratch.release();
+        let server = scratch.fake_server();
+        let inputs = inputs(&scratch, &release, &server);
+        let descendant = scratch.state().join("descendant.pid");
+        let launch = scratch.launch("descendant-pipe");
+        let _cleanup = DescendantCleanup(descendant.clone());
+        let returned_before_owner_fallback = std::thread::scope(|scope| {
+            let (sender, receiver) = mpsc::channel();
+            let worker = scope.spawn(move || {
+                let result = produce_a42_pair_with(
+                    inputs,
+                    launch,
+                    timeouts(Duration::from_millis(100)),
+                );
+                sender.send(result).expect("return producer result to owning test");
+            });
+            let (returned, result) = match receiver.recv_timeout(Duration::from_secs(3)) {
+                Ok(result) => (true, result),
+                Err(RecvTimeoutError::Timeout) => {
+                    kill_test_descendant(&descendant);
+                    let result = receiver.recv().expect("producer completes after owner fallback kill");
+                    (false, result)
+                }
+                Err(RecvTimeoutError::Disconnected) => panic!("producer worker exited without a result"),
+            };
+            worker.join().expect("join producer worker");
+            assert!(result.is_err(), "invalid readiness must fail");
+            (returned, result)
+        });
+        assert!(
+            returned_before_owner_fallback.0,
+            "producer must not wait for a descendant-held pipe; result after fallback was {:?}",
+            returned_before_owner_fallback.1
+        );
+        assert!(!test_descendant_is_alive(&descendant));
         assert!(!pair_report_exists(&scratch.repo()));
     }
 
