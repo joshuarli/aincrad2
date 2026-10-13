@@ -117,17 +117,24 @@ The proposed `/5` producer change is unmerged, and whole-producer approval is
 withheld. The review reproduced a completed peer retaining numeric process-group
 authority and later killing a controlled surrogate; its narrow terminal
 disarming fix is approved. The current group helper (`8b4fd91a` plus `9882121c`)
-has 10 focused checks passing; the real auto-reap inner check remains ignored.
-The implementation is Linux-only and explicitly rejects macOS. Independent
-implementation review is ongoing; adoption is still pending across all five
-consumers, including three disjoint consumer-owner checks and Peer. This helper
+has 10 focused checks passing. Its real auto-reap inner check is ignored by
+ordinary test discovery but is exercised by the outer real-Bash inherited-
+`SIGCHLD` test. The implementation is Linux-only and explicitly rejects macOS.
+Independent implementation review found a concrete P2: `shutdown(&self)` could
+succeed while a group remains reserved, allowing group termination to launch a
+helper after the boundary is closed. The owner is changing this to
+`shutdown(&mut self)`; the borrowed guard prevents that ordering, as confirmed
+by an actual Rust E0502 negative check, with the `Closed` fence retained. That
+owner change is not yet merged or tested in the helper; its 10 passing focused
+checks do not settle this finding or grant producer approval. Adoption remains
+pending across all five consumers, including three disjoint consumer-owner
+checks and Peer. The helper
 is not accepted as a safe `/5` initialization or an approved producer change.
-The `/5` proof-credit fix's focused tests now pass per the owner, but that change remains
-unmerged and under verification and independent review. Separately, a current
-`/4` raw proof-credit flaw remains: a reproduced negative returned `leanchecker`
-exit 0 while the `sorryAx`/custom-axiom audit exited 1. These results do not
-promote any R8 row; the matrix register remains `not-run`. A38 and A40 remain
-open.
+The source `/5` proof-credit fix is merged and independently approved; the new
+CLI and supervisor checks remain pending. The earlier `/4` raw-proof negative
+applies to that historical source and does not establish a current-source flaw.
+These results do not promote any R8 row; the matrix register remains `not-run`.
+A38 and A40 remain open.
 
 Six bounded reader tracks remain tied to their recorded subjects: Codex's 127
 paired inputs do not compare every token-role class; Telling's 267 independent
