@@ -1,31 +1,38 @@
-# Greataxe (`#world/family-1`, run.MvPDp3): about 790 px
+# Greataxe (`#world/family-1`): 893 px -> 1023 px
 
-Same family and counts as before (22 weapons, 9 of 100 hold the aptitude); what the 90-day run
-adds is that two of its axes are boss prizes.
+Baseline: the real 30-day page (its content equals the accepted mock). Taller on purpose: all 22
+weapons are on the sheet instead of 5 plus "and 17 more".
 
-## Real deaths shown
-- None on this sheet: the two boss-prize axes are held by the living (Kibaou, Daichi Yamada).
+## Changed
+- Techniques become a four-rung ladder (Journeyman to Master), pips for the rung, the technique
+  and its effect under it; Whirlwind stays the rust accent. "and 6 more that need no proficiency"
+  links to the weapon-type sheet.
+- Weapons: all 22 in two equal columns, strongest first (the chase), each with a quiet bar on the
+  family's own maximum (110) beside the number. Prices and rarity words go to the tooltip and the
+  name color; the baseline's "buys for" details and "prize of" per row are cut. One muted line says
+  Kingbreaker Axe is Asterius The Taurus King's prize.
+- "Aptitude held by 9 of 100" gets a 100-dot unit chart.
 
 ## Cut
-- Every technique card, the numbers of proficiency, "Told as", "Family in a fight", the second
-  weapons list; the "Attack 20 to 110" and "Techniques 12" facts and the rarity words (Principle 4
-  and 7; the ladder and the name colors say them).
-
-## Merged
-- Techniques and skill/ultimate sections -> one ladder; weapons lists -> one ladder by attack.
-
-## Now only a link
-- "and 7 more techniques", "and 17 more"; each weapon, boss and person.
+Prices per row, "by attack" ascending order (it opened on the worst weapon), the lede's "below".
 
 ## Colors
-- Weapon names by rarity (poor grey, common slate, epic purple; the open tooltip on the Queen's
-  Keel Axe has a purple edge); prices `--col` amber; bosses red; Kibaou and Daichi Yamada player
-  blue with tier dots. Whirlwind is the rust accent.
+Names by rarity (poor grey, common slate, uncommon green, rare blue, epic purple), bosses red;
+bars are muted ink, not a gauge: attack is unbounded, the track is only the family's maximum.
 
-## What the 90-day run added
-- Kingbreaker Axe: prize of Asterius The Taurus King, now Kibaou's, 29 have fallen to it. Nerius
-  Cleaver: prize of Nerius The Evil Treant, now Daichi Yamada's, 3 have fallen to it (item sheets
-  `g679`, `g808`).
+## Not drawable
+"Who holds it": the sheet carries no holder names (only the count 9 of 100), so no names are faked.
 
-## Form audit
-- Attack and prices are unbounded: figures in a list, not bars. Proficiency ranks are words.
+## Bet
+The rank ladder of proficiency is four rungs, so say it as four rungs; a family is a comparison,
+so show all of it.
+
+## Tokens proposed
+`.ladder`, `.pips`, `.qbar` / `.qrows`, `.units`.
+
+## Revised after review
+The 100-dot aptitude chart is gone; the fact is the plain "9 of 100".
+
+## Owner review (round 3, item 21)
+
+Accepted with one change: drop the dot visualization.

@@ -1,34 +1,21 @@
-# Takumi Yamazaki alone to Hornet Cave (`#world/x4000`, run.MvPDp3): about 510 px
+# Akari Yamamoto alone to Hornet Cave: solo expedition, round 3 (before: accepted after/ mock 634 px; after 597 px)
 
-Rebuilt on the 90-day run: a solo trip that did not come back. A smith with their sights on a
-better blade (day 20) went into the cave where their friend Lisbeth fell five days earlier
-(why sheets `y929340`, `y788244`; death sheet `d39`).
+**Bet:** an outing is one shape, a route with its fights and its end, shared with the raid sheet.
 
-## Real deaths shown
-- **Takumi Yamazaki** (died day 30, #96, killed by a Storm Hornet): in the title.
-- **Lisbeth** (died day 25, #97): in the lede and the "Mourned" row.
-- Their mourners and spouse are living: Aoi Nakamura (spouse since day 11, has their place in
-  The Lamplighters' Hall), Shun Yamamoto and Kirito, among ten who mourned by day 33.
+## What changed
 
-## Cut
-- The route chart and legend, the nerve table, "Went 1 person", "Came back 0 of 1", "Lost", "Led
-  by", "Found", "Cost 2 remedies used . 1 died" (the dagger and tag say it; the last drink is a
-  row), "Fights 1 won . 1 lost" (the lost fight is a row; the won one was not kept), the
-  "This outing's log was not kept" notice (the log link says 3 lines).
-- Duplicates: "did not come back" beside "Wiped out" and a dagger, "went alone" beside the lede.
+- **Added: the route strip** (`.trail`), the way through Hornet Cave: Taran and Hornet Cave reached (solid line), the three places beyond dashed with hollow nodes, two ● for the two fights and a † where they fell. It shows "got as far as" instead of saying it, so the lede loses its second place link and gains "two fights in".
+- **Two columns again**: the story (Day 12 oath, the ×3 win, the ×4 loss) at 60%, "Left behind" at 40%. The fight rows keep the monster link and the battle link; HP and remedies are the muted detail.
+- The data order bug stays out of the mock (win before loss) as approved.
 
-## Merged
-- The 3-line log + why sheets + death sheet -> "How it came to this" (day 20, day 25, day 30).
+## Not drawn
 
-## Now only a link
-- The log (3 lines), the death sheet, each person, place and creature.
+A clock timeline: this outing has days only (12, 19, 19), no times of day, so a time axis would be invented. Only the raid has clock times.
 
 ## Colors
-- "Wiped out" red tag, "lost" red; Takings XP violet and col amber; a stress gauge in stress
-  violet (13 of 100 on day 25, from the death of a friend; its tooltip). Storm Hornet in creature
-  magenta, Hornet Cave and Tolbana place green, Herbal Draught common grey. The open tooltip is
-  Kirito's.
 
-## Form audit
-- Stress is a bounded fill: a gauge. Out for and Takings are figures; the three dated rows are a
-  list, not a chart.
+Reached places `--c-place`; the end node in the accent; fights `--c-battle`; † `--bad`; XP violet, col amber.
+
+## Owner review (round 3, item 19)
+
+Accepted as drawn.
