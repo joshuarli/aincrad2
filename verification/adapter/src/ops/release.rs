@@ -870,3 +870,30 @@ mod tests {
         }
     }
 }
+
+#[cfg(test)]
+mod relocated {
+    use super::*;
+
+    /// REL-10 against the real loader: a release inspected from a working directory that
+    /// holds no authoring tree and a relocated copy is accepted with the same identifier.
+    /// Needs the built release under test (`A2_CARDINAL` build into the evidence root).
+    #[test]
+    #[ignore = "needs the release under test built under the evidence root"]
+    fn a_relocated_release_loads_with_no_authoring_tree() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let source = root.join(evidence_root()).join("release/shipped");
+        let elsewhere = std::env::temp_dir().join(format!("a2-relocated-{}", std::process::id()));
+        let copy = elsewhere.join("moved-release");
+        std::fs::create_dir_all(&copy).expect("create copy");
+        for entry in std::fs::read_dir(&source).expect("built release") {
+            let entry = entry.expect("entry");
+            std::fs::copy(entry.path(), copy.join(entry.file_name())).expect("copy file");
+        }
+        let original = inspect_directory(&source).expect("original loads");
+        let moved = inspect_directory(&copy).expect("relocated copy loads");
+        assert_eq!(original.id(), moved.id());
+        assert_eq!(original.manifest_digest(), moved.manifest_digest());
+        std::fs::remove_dir_all(&elsewhere).expect("clean up");
+    }
+}

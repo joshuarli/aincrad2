@@ -22,7 +22,19 @@ reproduces its candidates with a minimal failing test before any fix; an unrepro
 | `transitions/release-findings.md` | R-F1 | safety candidate | the calibration profile is never compared with the values frozen in the packs | release | open |
 | same | R-F2 | safety candidate | the calibration stamp check passes when both stamps are absent | release | open |
 | same | R-F3 | safety candidate | pack fingerprints are BLAKE3 of the re-encoded value, not the retained bytes | release | open |
-| same | R-F4 to R-F16 | behavior | decode-budget accounting, snapshot decode outside a budget, others | release | open |
+| same | R-F4 | behavior | missing optional keys read as null | release | reproduced: recipe `debt-optional-key-absent` (accepted; one recipe digest for two byte strings) |
+| same | R-F5 | behavior | JSON payload bytes need not be canonical | release | reproduced: recipes `control-payloads-reformatted`, `control-manifest-reformatted` (accepted) |
+| same | R-F6 | behavior | decode budget charges items, not options, newtypes or variants | release | reproduced: `decode-budget` fixtures and model theorem `wrap_costs_depth_only` (observed clause) |
+| same | R-F7 | behavior | semantics source ID covers the causal crates only | release | recorded reason: by design (docs list `CAUSAL_CRATES`); showing it needs a second engine build with an edited `links.rs`, not run |
+| same | R-F8 | behavior | inspection refuses a foreign contract or time contract as `invalid-manifest` | release | reproduced: recipes `engine-contract-2`, `engine-time-contract-other` |
+| same | R-F9 | behavior | failure classes for one defect differ by site; the format pre-check precedes the magic check | release | reproduced: recipes `pack-bad-magic-story`, `pack-bad-format-battle`, `pack-truncated-*`, `pack-empty-codex`, `manifest-oversize`, `payload-*` |
+| same | R-F10 | behavior | snapshots and checkpoints decode outside a budget and carry no engine descriptor | release | recorded reason: belongs to the world and runtime lanes (REL-11 snapshot half, TIM); no release driver reaches `World::restore` |
+| same | R-F11 | behavior | the world decoder skips `validate_runtime` when sources are empty or an ID is retired | release | recorded reason: needs a pack with retired IDs, which no compiler produces; not reproduced |
+| same | R-F12 | behavior | development variant and recipe sources are validated for shape only | release | reproduced: recipe `variant-valid` (a variant claiming a subsystem removed over unchanged packs is accepted) |
+| same | R-F13 | behavior | `check_world_battle_links` is public and indexes unguarded | release | recorded reason: reaching it needs a decoded battle pack with an out-of-range slot passed around `validate_world_battle`, an owner-test, not a release driver; not reproduced |
+| same | R-F14 | behavior | release staging uses the system temp directory | release | recorded reason: static (`crates/cardinal/src/release.rs:28`), no runtime reproducer |
+| same | R-F15 | behavior | redundant validation and stale text | release | recorded reason: static, no behavior to reproduce |
+| same | R-F16 | behavior | decode headroom not stated | release | baseline recorded: 332,879 of 2,000,000 items and 12,345,844 of 67,108,864 string bytes |
 | `contracts/foundation-findings.md` | F-01 | behavior | battle `RngTag` discriminants have no pin test (`battle/src/num.rs:32`); the build's table is now checked by `rng-tag-entry` | found | checked, unpinned in production |
 | same | F-02 | behavior | raw tag `0x686974` at `battle/src/effects.rs:16` is in neither enum and not extractable from the build | found | open |
 | same | F-03 | safety (latent) | `SimInstant` struct literal with `subminute_millis >= 60000` serializes but cannot be restored; no legitimate input produces one (O1 not applied). Reproducer: `ops::foundation::tests::a_literal_fraction_of_sixty_thousand_serializes_but_does_not_restore` in `verification/adapter` | found | reproduced, not fixed |
