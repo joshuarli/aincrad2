@@ -1,29 +1,32 @@
 # Adversarial proof admission review
 
-Scope: `2f3c16a5`, staged over `1e07e917`; verification-only dossier admission,
-retention and reproduction. No production source, Lean declaration, registry
+Scope: `2f3c16a5` and follow-up `091efa0d`, staged over `1e07e917`;
+verification-only dossier admission, retention and reproduction.
+No production source, Lean declaration, registry
 fingerprint, dependency or contract certificate was changed by this review.
 
 ## Decision
 
 The kernel-only admission defect is corrected: proof credit now requires the
 adapter-owned fresh build, fixed axiom/statement audit, and fresh kernel replay.
-One reproduction retention gap remains below. Approve the admission design;
-withhold approval of complete same-runtime reproduction until that gap is closed.
+The reproduction retention gap found in the first pass is closed by `091efa0d`.
+Approve the scoped admission and copied-input retention changes. There are no
+remaining P1/P2 findings in this slice.
 The separately owned process-group reservation correction must precede further
 real assurance pipelines. Neither this review nor the author's private runtime
 diagnostics qualifies a nomination, a closing dossier or the full profile.
 
-## P2: reproduction can retain a runtime different from its nomination
+## Closed P2: copied runtime was not checked against its nomination
 
-Where: `verification/adapter/src/reproduce.rs:131`, `:592`, `:763`, `:766`, `:768`;
+Where at `2f3c16a5`: `verification/adapter/src/reproduce.rs:131`, `:592`, `:763`, `:766`, `:768`;
 `verification/adapter/src/dossier.rs:240`.
 
-`reproduce` verifies the original dossier, then copies its retained inputs without
-checking each copied identity against the nomination. The command runner records
-the copied tree as its immutability baseline. The proof gate deliberately omits
-`lean-runtime` from its input-to-pin checks, and reproduction never performs the
-outer dossier verification that supplies that check during original creation.
+Before the follow-up, `reproduce` verified the original dossier, then copied its
+retained inputs without checking each copied identity against the nomination.
+The command runner recorded the copied tree as its immutability baseline. The
+proof gate omitted `lean-runtime` from its input-to-pin checks, and reproduction
+did not perform the outer dossier verification that supplied that check during
+original creation.
 
 Counterexample by path walk: verify nominated runtime R in the original dossier;
 edit a compiler, library or `bin/lake` file after that check and before its copy,
@@ -41,12 +44,22 @@ A full passing reproduction of this schedule was not executed: the old process
 owner remains prohibited for real pipelines. This limits the finding to the
 demonstrated retention gap, rather than a claimed live forged-proof exploit.
 
-Smallest correction: match every copied nominated input and the copied release
-against its expected digest before `run_commands` starts. A pure regression can
-pin a small runtime tree, edit one source byte before `copy_retained_inputs`, and
-require rejection before child execution. Also verify the expected runtime pin
-at the gate boundary, or document and enforce the caller check there.
-Fix with: `os-boundaries`, `durable-state`, `reference-parity`.
+The follow-up matches the exact retained roster, checks each nominated source pin
+before creating the copied-input destination, and checks the copied release and
+every copied input through its typed retention identity before returning.
+`verify_proof_gate` checks all `PROOF_INPUTS`, including the runtime. The new pure
+copy regression rejects runtime, release and source-snapshot drift before copying;
+its unchanged control preserves the approved presentation alias. The pure gate
+regression accepts its artifact-integrity fixture, then rejects runtime drift.
+
+The reserved `release` name resolves only to `request.release`; request validation
+rejects it as a normal input name. Unknown retained names and omitted nominated
+names fail before copying. A change during a copy fails its destination pin check.
+Copy errors return before `run_commands`; a partial new sibling destination remains
+diagnostic, while archive containment checks protect the original inputs.
+No fallback path or older schema was added. These roster/error branches were
+checked by code walk; the focused tests below cover copy drift, unchanged typed
+retention and containment rather than injecting every I/O failure.
 
 ## Boundaries checked
 
@@ -70,8 +83,8 @@ Fix with: `os-boundaries`, `durable-state`, `reference-parity`.
 - Sources, compiled declaration tree, audit executable and stage logs are bound
   and checked for drift. Permission bits are not part of the byte identity;
   executable permissions are preserved by ordinary file copying and execution
-  failures remain nonpassing. Runtime contents receive the outer dossier pin
-  check; the reproduction exception described above needs correction.
+  failures remain nonpassing. Runtime contents receive both the outer dossier pin
+  check and the gate's complete retained-input pin check.
 - A syntactically valid observation digest alone is insufficient at dossier
   verification: passing proof results must also retain a complete matching gate.
   There is no public imported-proof sealing capability. Internally fabricated
@@ -81,18 +94,22 @@ Fix with: `os-boundaries`, `durable-state`, `reference-parity`.
 
 ## Verification
 
-Reused the author's private `verif` test artifact, suffix `c540474ad0b8b028`, from
-the clean `proof-admission` worktree at `2f3c16a5`. Its dependency file names that
-compile-time source root. The staged adapter and Lean trees compare equal to the
-author commit. This is artifact reuse, not an independent rebuild or compiled
-source attestation.
+For the follow-up, reused the author's frozen private `verif` test artifact
+`proof-admission-091efa0d-tests`. Its supplied SHA256 matches the file checked by
+the reviewer. The author worktree is clean at `091efa0d`; the review's staged
+adapter and Lean trees compare equal to that commit. The existing compile-time
+source-root context remains the author's worktree. This is artifact reuse, not
+an independent rebuild or compiled source attestation.
 
-`TEST_BINARY proof_admission --nocapture --test-threads=1`: six pass, two real-Lean
-tests ignored. Both `policy::tests::dossier_policy_*` tests pass individually.
-`dossier::tests::dossier_create_refuses_contained_archive_before_first_write`
-passes from the artifact's compile-time source root. An initial reviewer-worktree
-run of that test failed its existing current-directory prefix assumption before
-the assertion under review; it was rerun with the required source-root context.
+`TEST_BINARY proof_admission --nocapture --test-threads=1`: seven pass, two
+real-Lean tests ignored. Four focused copied-input/reproduction checks also pass:
+`dossier_copied_inputs_reject_verified_source_byte_drift`,
+`dossier_retained_input_copy_preflights_parent_before_mkdir`,
+`dossier_create_refuses_contained_archive_before_first_write`, and
+`dossier_reproduction_preflights_original_directory_before_verification_or_writes`.
+Both `policy::tests::dossier_policy_*` tests passed in the first pass. The first
+pass archive test initially hit its current-directory prefix assumption in the
+reviewer worktree; all archive checks use the artifact's source root thereafter.
 
 Read the author’s positive/stale/rebinding and genuine forbidden-axiom test paths;
 did not rerun them, start host process groups, rebuild the adapter, run native/full
