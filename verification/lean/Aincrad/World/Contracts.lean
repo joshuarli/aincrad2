@@ -165,6 +165,10 @@ theorem die_effect (w w' : World) (p : Nat) (h : w.die p = some w') :
 
 /-! ### WLD-07: episodes and place -/
 
+/-- Every valid player's position and every band address names existing content. -/
+theorem valid_locations (w : World) (hv : Valid w) : LocationsOk w :=
+  hv.2.2.2.2.2.2.2.2
+
 /-- Everyone in an episode is alive. -/
 theorem episode_requires_life (w : World) (hv : Valid w) (p : Nat) (hp : p < w.nPlayers)
     (e : Nat × Nat) (h : w.episode p = some e) : w.alive p = true :=
@@ -174,9 +178,47 @@ theorem episode_requires_life (w : World) (hv : Valid w) (p : Nat) (hp : p < w.n
 theorem shared_episode_shares_place (w : World) (hv : Valid w) (p q : Nat) (hp : p < w.nPlayers)
     (hq : q < w.nPlayers) (e f : Nat × Nat) (hpe : w.episode p = some e) (hqf : w.episode q = some f)
     (h : e.1 = f.1) : w.place p = w.place q :=
-  hv.2.2.2.2.2.2.2 p q hp hq e f hpe hqf h
+  hv.2.2.2.2.2.2.2.1 p q hp hq e f hpe hqf h
 
 /-! ### WLD-08: commitments -/
+
+/-- A committed settlement either retains the phase or closes the commitment.
+The primitive itself does not restrict closure to an accepted commitment. -/
+theorem settle_phase_effect (w w' : World) (c k : Nat) (t : Status)
+    (h : w.settleObligation c k t = some w') :
+    w'.phase c = w.phase c ∨ w'.phase c = .closed := by
+  unfold World.settleObligation at h
+  split at h
+  · split at h
+    · simp at h
+    · split at h
+      · injection h with h; subst h; exact Or.inl rfl
+      · split at h
+        · simp at h
+        · injection h with h; subst h
+          simp only [upd_same]
+          split
+          · exact Or.inr rfl
+          · exact Or.inl rfl
+  · simp at h
+
+/-- Ending a proposal takes an allowed phase edge but assigns void to every duty,
+including a duty with a previous terminal outcome. -/
+theorem endProposal_effect (w w' : World) (c : Nat) (to : Phase)
+    (h : w.endProposal c to = some w') :
+    (w.phase c).step (w'.phase c) ∧ ∀ o ∈ w'.obligations c, o.status = .void := by
+  unfold World.endProposal at h
+  split at h
+  · rename_i hg
+    injection h with h; subst h
+    simp only [upd_same]
+    refine ⟨?_, ?_⟩
+    · rw [hg.2.1]
+      rcases hg.2.2 with hto | hto <;> subst hto <;> trivial
+    · intro o ho
+      obtain ⟨o0, _, e⟩ := List.mem_map.mp ho
+      subst e; rfl
+  · simp at h
 
 /-- A settlement of an obligation that already ended is the identity (and emits no
 receipt): the first terminal outcome stands. -/
@@ -252,10 +294,53 @@ theorem run_append (es fs : List Effect) : ∀ w : World,
     | none => rfl
     | some w1 => exact ih w1
 
+/-- Every field outside the money-holder balances is unchanged by a transfer. -/
+structure TransferFrame (w w' : World) : Prop where
+  rules : w'.rules = w.rules
+  nPlayers : w'.nPlayers = w.nPlayers
+  nGroups : w'.nGroups = w.nGroups
+  nItems : w'.nItems = w.nItems
+  nLocations : w'.nLocations = w.nLocations
+  nDwellings : w'.nDwellings = w.nDwellings
+  nCommitments : w'.nCommitments = w.nCommitments
+  time : w'.time = w.time
+  nextEpisode : w'.nextEpisode = w.nextEpisode
+  alive : w'.alive = w.alive
+  place : w'.place = w.place
+  weapon : w'.weapon = w.weapon
+  armor : w'.armor = w.armor
+  carried : w'.carried = w.carried
+  member : w'.member = w.member
+  memberPromise : w'.memberPromise = w.memberPromise
+  episode : w'.episode = w.episode
+  wakeGen : w'.wakeGen = w.wakeGen
+  roster : w'.roster = w.roster
+  leader : w'.leader = w.leader
+  store : w'.store = w.store
+  address : w'.address = w.address
+  dissolved : w'.dissolved = w.dissolved
+  kind : w'.kind = w.kind
+  owner : w'.owner = w.owner
+  furnished : w'.furnished = w.furnished
+  phase : w'.phase = w.phase
+  obligations : w'.obligations = w.obligations
+  moneyInitial : w'.moneyInitial = w.moneyInitial
+  moneySources : w'.moneySources = w.moneySources
+  moneySinks : w'.moneySinks = w.moneySinks
+
+theorem TransferFrame.refl (w : World) : TransferFrame w w := by
+  constructor <;> rfl
+
+theorem TransferFrame.trans {w w' w'' : World}
+    (a : TransferFrame w w') (b : TransferFrame w' w'') : TransferFrame w w'' := by
+  cases a; cases b
+  constructor <;> simp_all
+
 /-- A transfer touches money alone: every other component is as it was. -/
 theorem transfer_frame (w w' : World) (a b : Holder) (n : Nat) (h : w.transfer a b n = some w') :
     w'.carried = w.carried ∧ w'.store = w.store ∧ w'.furnished = w.furnished ∧ w'.owner = w.owner
-      ∧ w'.weapon = w.weapon ∧ w'.armor = w.armor ∧ w'.alive = w.alive ∧ w'.nItems = w.nItems := by
+      ∧ w'.weapon = w.weapon ∧ w'.armor = w.armor ∧ w'.alive = w.alive ∧ w'.nItems = w.nItems
+      ∧ TransferFrame w w' := by
   unfold World.transfer at h
   split at h
   · injection h with h; subst h
@@ -263,9 +348,30 @@ theorem transfer_frame (w w' : World) (a b : Holder) (n : Nat) (h : w.transfer a
       set_frame (w.set a (w.get a - n)) b ((w.set a (w.get a - n)).get b + n)
     obtain ⟨_, _, _, _, _, _, f7, f8, f9, f10, f11, _, f13, f14, _, f16, _⟩ :=
       set_frame w a (w.get a - n)
-    exact ⟨by rw [g8, f8], by rw [g9, f9], by rw [g10, f10], by rw [g7, f7], by rw [g13, f13],
-      by rw [g14, f14], by rw [g16, f16], by rw [g11, f11]⟩
+    refine ⟨by rw [g8, f8], by rw [g9, f9], by rw [g10, f10], by rw [g7, f7], by rw [g13, f13],
+      by rw [g14, f14], by rw [g16, f16], by rw [g11, f11], ?_⟩
+    cases a <;> cases b <;> constructor <;> rfl
   · simp at h
+
+/-- A successful finite trace consisting of money transfers preserves the complete
+nonbalance footprint, independently of its length and transfer amounts. -/
+theorem transfer_trace_frame (es : List Effect) (w w' : World)
+    (only : ∀ e ∈ es, ∃ a b n, e = .transfer a b n)
+    (h : w.run es = some w') : TransferFrame w w' := by
+  induction es generalizing w with
+  | nil =>
+    simp only [World.run, Option.some.injEq] at h
+    subst w'; exact TransferFrame.refl w
+  | cons e es ih =>
+    obtain ⟨a, b, n, he⟩ := only e (by simp)
+    subst e
+    simp only [World.run, World.apply] at h
+    cases ht : w.transfer a b n with
+    | none => rw [ht] at h; simp at h
+    | some w1 =>
+      rw [ht] at h
+      exact (transfer_frame w w1 a b n ht).2.2.2.2.2.2.2.2.trans
+        (ih w1 (fun e he => only e (by simp [he])) h)
 
 /-- Moving an item touches nothing but the containers, the owner field and equipment: no
 money, membership, commitment or episode changes. -/
