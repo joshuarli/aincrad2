@@ -285,3 +285,25 @@ registry refreshed, native probe rebuilt, full standalone suite/corpus run, or
 whole kernel checked. Complete six-pack shared budgeting, full World decoding,
 runtime pack compatibility, Program construction and release qualification
 remain outside this approval.
+
+### Retained Battle route guards
+
+Guard-only checkpoints `0e562a38` and `38c097b7` close the previously noted
+committed-test seam. Their empty and populated literal buffers were independently
+compared byte for byte with the retained actual native fixtures: exactly 293
+and 925 bytes. Raw-reader positives assert the 263/0 and 737/68 budget outcomes
+and selected decoded fields. Four integrated trailing guards refuse tails
+0, 128, 255 and the three-byte control before malformed later Narration.
+
+The final four positives require battlePackFault(empty/full) = none and
+headerFault(withBattle(empty/full)) = pack-decode-narration. The latter witnesses
+passage through accepted modeled World and complete Battle bodies to the next
+missing role, not complete release acceptance. Unlike the raw-reader positives
+alone, these guards reject an always-refusing wrapper; the paired trailing
+guards reject an always-accepting wrapper.
+
+The focused ReleaseReaderTests file compiles at both checkpoints. Release and
+BattlePackReader source files are unchanged from `d04ba073`, so the exact
+eight approvals above remain unchanged. No native cases, standalone suite,
+kernel replay, 38-row audit or wider gate was repeated for this guard-only
+follow-up; no reader, routing or registry was edited by this reviewer.
