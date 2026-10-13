@@ -1,7 +1,7 @@
 # Verification status report
 
 Status: **developmental; campaign open**. This checkpoint records the
-integration at root `58665236` on 2026-10-13. It is not a release
+integration at root `d929126a` on 2026-10-13. It is not a release
 qualification, certification, or proof that Rust implements every modeled rule.
 
 ## Proof state
@@ -28,6 +28,18 @@ This is a formal gate for that frozen source; it does not establish Native
 conformance, profile qualification, or campaign completion. See
 `reviews/formal-FND-08-retention-current.md` and
 `reviews/formal-world-current.md` for their scopes and remaining limits.
+
+A fresh-clone `make verification-check` at `23ba2a27` independently passed all
+204 jobs, the 728-theorem/59-module audit with all eight guards, and fresh
+kernel replay of Aincrad and every imported module. The retained log is
+`.work/evidence/fresh-clone-proof-23ba2a27.log`. The targeted negative-gate
+equivalent also rejected all ten proof fixtures for their intended reasons.
+CLI `5a2017d2dcfbeb7df27938fd1c484f517eb5df85a9fc404abe0791d79a537953` and
+fresh-clone Lean oracle source
+`d11187191261c86e20e9af3e0247259822ec5024b8d975581d9c40456360f25e` agreed on
+11 valid sets and 107 invalid wire records. This diagnostic is not the exact
+`make verification-negative` build-wrapper run; see
+`.work/evidence/fresh-clone-negative-23ba2a27.log`.
 
 ## Source-scoped native observations
 
@@ -73,14 +85,30 @@ by independent review `9b0e2e93` and integrated at roots `859b447b` and
 `7abe0273` for developmental use. Its evidence separates source/tree stability
 from compiled provenance. The reviewed producer passed 11/11 peer checks, 2/2
 bounded-capture checks and 1/1 A42 cleanup recheck, but there is no actual
-production pair report yet. Commit `882f45ce` adds one A39 pair definition
-with two literal initialization records; these inputs remain unrun. The
-proposed A39 `/5` producer change is unmerged, and its prior approval was
-withdrawn after a controlled surrogate was killed through repeated signaling
-with a retained numeric process-group ID after its peer had finished. The owner
-is correcting this with a regression. No A39 execution is claimed. A38 and A40
-remain open. These results do not promote any R8 row; the matrix register
-remains `not-run`.
+captured producer-authored production pair report yet. Commit `882f45ce` adds
+one A39 pair definition
+with two literal initialization records. A direct diagnostic built the
+`d929126a` control release `b39d679ba9fdd44b3e52688874572b46c898ec86f898d06b6fcac8060ca7399e`
+with the current compiler; the extra-file case adds only four bytes (`A39\n`).
+CLI `5a2017d2dcfbeb7df27938fd1c484f517eb5df85a9fc404abe0791d79a537953` and the
+fresh-clone oracle above agree on both Init records: the control is applied and
+the extra-file case is refused as `unexpected-payload`. Observations are
+retained in `.work/evidence/a39-current/`; build evidence is in
+`.work/evidence/a39-current-build-current-compiler.log`. An older cached
+Cardinal check used a stale artifact missing a template; the matching current
+compiler passes, so no current Native defect is claimed. This direct diagnostic
+is not a captured `/5` producer report, and A39 remains `not-run` for R8.
+
+The proposed `/5` producer change is unmerged, and whole-producer approval is
+withheld. The review reproduced a completed peer retaining numeric process-group
+authority and later killing a controlled surrogate. Its narrow terminal
+disarming fix is approved, but the first-signal identity gap remains; the group
+anchor design requires a supported reaping-policy guard before implementation
+and overall approval. A separate P2 proof-credit check also remains open: a
+reproduced negative returned `leanchecker` exit 0 while the `sorryAx`/custom-
+axiom audit exited 1. The `/5` proof-credit path is still red and unmerged while
+the owner adds a regression and correction. These results do not promote any
+R8 row; the matrix register remains `not-run`. A38 and A40 remain open.
 
 Six bounded reader tracks remain tied to their recorded subjects: Codex's 127
 paired inputs do not compare every token-role class; Telling's 267 independent
@@ -110,15 +138,24 @@ mutation admission is a separate boundary and remains disabled. See the
 [adversarial route review](reviews/release-reader-routing-adversarial.md), and
 [current formal release review](reviews/formal-release-current.md).
 
+The focused compiler-free consumer-graph check passed 1/1 against artifact
+`f5f982e8d2da66ee`; see `.work/evidence/consumer-graph-native586.log`. The
+merged main adds 133 presentation-crate files and two Telling-content changes,
+with no causal-crate, root-manifest, configuration or toolchain changes. The
+narrow graph result retains its prior scope. Producer source and release inputs
+did change, so the campaign's literal D7 baseline restriction is unmet by these
+authorized upstream user-main changes, not by campaign-native simulation edits.
+
 ## Remaining qualification
 
 The full `reference-v1` profile remains nonpassing. No closing release or
 release-profile executable has been nominated, and there is no passing full
-profile, completed dossier reproduction, current full workflow, current CI or
-determinism result, PostgreSQL closing drill, consumer-graph check, battlelab
-check, or O1 three-seed comparison. No qualified performance, time, memory,
+profile, completed dossier reproduction, current full workflow, current CI
+result, determinism result, PostgreSQL closing drill, broader consumer-graph
+qualification, battlelab check, or O1 three-seed comparison. No qualified
+performance, time, memory,
 or binary-size baseline is established; **perf gate deferred: host busy**. The
-coordinator's current `make ci` run for root `58665236` has no result yet; its
+coordinator's in-progress `make ci` run at root `58665236` has no result yet; its
 log is `.work/evidence/native-closing-ci-58665236.log`.
 
 Historical reader, workflow, dossier, and server observations remain scoped to
