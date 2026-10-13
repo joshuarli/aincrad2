@@ -898,7 +898,7 @@ fn lower_first(text:&str)->String {
     match letters.next() {Some(first)=>first.to_lowercase().chain(letters).collect(),None=>String::new()}
 }
 /// Text with each of the given names, where it occurs, made a mention of what it names; the longest names first, none twice, none overlapping.
-fn link_names(text:String,mut names:Vec<(String,Entity)>)->Told {
+pub(crate) fn link_names(text:String,mut names:Vec<(String,Entity)>)->Told {
     names.sort_by_key(|(name,_)|std::cmp::Reverse(name.len()));names.dedup_by(|a,b|a.0==b.0);
     let mut found:Vec<crate::told::Mentioned>=Vec::new();
     for (name,entity) in names {

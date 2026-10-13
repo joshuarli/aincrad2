@@ -177,3 +177,20 @@ fn a_weapon_family_is_a_ladder_of_techniques_and_of_weapons_of_five_rows_each() 
     assert!(section_of(&sheet,"techniques").unwrap().contains("more techniques</a>"),"the rest of the techniques is one link: {sheet}");
     assert!(!sheet.contains("class=\"fold\""),"no technique card is kept under a family's short sheet");
 }
+
+/// A person's tier is one meaning on the whole page: how they stand against the run's leader at the run's
+/// end, so every surface of every tab gives the same person the same tier.
+#[test]
+fn a_person_has_one_tier_on_every_surface_of_every_tab() {
+    let (saved,html)=climb();
+    let mut tiers:std::collections::BTreeMap<&str,std::collections::BTreeSet<&str>>=std::collections::BTreeMap::new();
+    for rest in html.split("data-ref=\"p").skip(1) {
+        let (number,rest)=rest.split_once('"').unwrap();
+        let Some(head)=rest.split('>').next() else {continue;};
+        if !number.bytes().all(|byte|byte.is_ascii_digit())||!head.contains("data-kind=\"player\"") {continue;}
+        if let Some(tier)=head.split("data-tier=\"").nth(1).and_then(|tier|tier.split('"').next()) {tiers.entry(number).or_default().insert(tier);}
+    }
+    assert!(!tiers.is_empty()&&saved.floors.len()>0);
+    let split:Vec<_>=tiers.iter().filter(|(_,seen)|seen.len()>1).collect();
+    assert!(split.is_empty(),"people with more than one tier on the page: {split:?}");
+}

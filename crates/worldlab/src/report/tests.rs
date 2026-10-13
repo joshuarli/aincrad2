@@ -586,6 +586,16 @@ fn a_work_sheet_gives_the_rule_and_the_figures_the_work_came_by() {
     // The mending is the same story and is told there, not as a work of its own.
     assert!(read.contains("<h2>The rest of it</h2>")&&read.contains("found their nerve again"));
 }
+/// Every figure of the page sets its thousands apart, a price told in a chronicle sentence among them.
+#[test]
+fn a_price_in_a_told_event_sets_its_thousands_apart() {
+    let mut saved=fixture();
+    let id=event(&mut saved,"buy",vec![PlayerId(0)],0);
+    saved.world.chronicle[id.index()].value=1203;
+    let ctx=context(&saved);
+    let said=unlinked(&ctx.told_event(&saved.world.chronicle[id.index()]));
+    assert!(said.contains("paid 1,203 col for"),"{said}");
+}
 #[test]
 fn a_fact_in_a_chronicle_keeps_the_telling_words_and_links_each_named_argument() {
     let mut saved=fixture();
@@ -630,7 +640,9 @@ fn a_work_is_told_in_the_chronicles_own_words_with_what_it_names_as_links() {
                 if matches!(run.content.chronicle_kinds[recorded.kind.index()].name.as_str(),"death"|"fair-trade") {continue;}
                 let plain=escape(&history::sentence(&run.world,recorded,&[])).replace(" ()","");
                 let linked=ctx.told_event(recorded);
-                assert_eq!(unlinked(&linked),plain,"seed {seed} event {}",id.0);
+                // The page sets thousands apart in a figure; the plain history sentence does not.
+                let ungrouped=unlinked(&linked).as_bytes().iter().enumerate().filter(|(at,byte)|!(**byte==b',' &&*at>0&&unlinked(&linked).as_bytes()[*at-1].is_ascii_digit()&&unlinked(&linked).as_bytes().get(*at+1).is_some_and(|next|next.is_ascii_digit()))).map(|(_,byte)|*byte).collect::<Vec<u8>>();
+                assert_eq!(String::from_utf8(ungrouped).unwrap(),plain,"seed {seed} event {}",id.0);
                 assert!(recorded.actors.is_empty()||linked.contains("data-kind=\"player\""),"{linked}");
                 told+=1;
             }
@@ -2233,10 +2245,10 @@ fn each_completed_floor_is_a_tab_holding_the_history_as_it_stood_when_that_floor
     assert!(html.contains("<noscript><style>#page { display: none; }</style><p>This report needs JavaScript to expand its shared content.</p></noscript>"),"the shared report requires its inline expander");
     assert!(html.contains("</noscript><div id=\"page\" data-anchor-kinds=")&&html.contains("\"><aside class=\"world-sidebar\">")&&html.matches("<aside class=\"world-sidebar\"").count()==1&&html.matches("<div class=\"reading\">").count()==1,"one guide and one reading column hold every tab");
     let (lower_guide,lower_story)=tab_panels(&html,"floor-1");let (upper_guide,upper_story)=tab_panels(&html,"floor-2");
-    // The standings are each moment's own.
+    // The standings are each moment's own; a person's tier is the one the run ends with, on every tab, while the rank is the tab's.
     assert_eq!(leaderboard(&html,"floor-1"),[5,4,3,2,1,0],"when the first floor fell the sixth player led");
     assert_eq!(leaderboard(&html,"floor-2"),[0,5,4,3,2,1],"by the second the first player had passed them all");
-    assert!(entry_in(&html,"floor-1","directory-floor").contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"0\"")&&entry_in(&html,"floor-2","directory-floor").contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
+    assert!(entry_in(&html,"floor-1","directory-floor").contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"4\"")&&entry_in(&html,"floor-2","directory-floor").contains("data-ref=\"p0\" data-kind=\"player\" data-tier=\"4\" data-rank=\"1\" data-medal=\"gold\""));
     // A person's sheet is one entry whichever tab opens it, told so far: the one who died on the second floor is dead in it.
     let (then,later)=(entry_in(&html,"floor-1","p3"),entry_in(&html,"floor-2","p3"));
     assert_eq!(then,later);

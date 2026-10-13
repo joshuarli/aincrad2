@@ -235,7 +235,7 @@ pub fn packet(saved:&SavedRun)->String {
     let tab=current_tab(saved,std::sync::Arc::new(super::told::Told::new(saved)));
     let (world,content)=(&tab.saved.world,&tab.saved.content);
     let scores=a2_analysis::notability::scores(world,content);
-    let standings=Standings::new(&tab.saved);
+    let standings=Standings::at(&tab.saved,&tab.tiers);
     let order=standings.order.clone();
     let ctx=Ctx::new(&tab.saved,standings,biographies(&tab.saved,&scores)).made_of(Assets::built_in()).standing(tab.moment(),tab.reached,tab.floor,false).telling_since(None);
     let mut out=String::new();

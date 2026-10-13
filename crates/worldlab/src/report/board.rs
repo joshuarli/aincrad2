@@ -77,7 +77,7 @@ pub(super) fn progression(tabs:&[Tab])->(Vec<FieldMoment>,Vec<usize>) {
     for tab in tabs {
         let saved=&tab.saved;let time=saved.world.time;
         if times.last()==Some(&time) {of.push(moments.len()-1);continue;}
-        let standings=super::Standings::new(saved);
+        let standings=super::Standings::at(saved,&tab.tiers);
         let fields=all_fields(saved,&standings);
         let players=saved.world.players.len();
         let ranks=|field:&Field| {
