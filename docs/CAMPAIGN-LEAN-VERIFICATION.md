@@ -8,8 +8,8 @@ is a deliverable and does not exist yet.
 
 ## Current execution
 
-Branch `lean` at `bd652fe9` was merged into `main` at `359dbe47`; current `lean` is at `df1a5af2` and includes
-the current caller-level archive containment preflight and recent verification corrections. The previous
+Branch `lean` includes user `main` at `359dbe47`, merged into `lean` as `bd652fe9`,
+plus the caller-level archive containment preflight and recent verification corrections. The previous
 handoff below is a dated starting-state record, not the current task list.
 
 Current work tracks bounded dossier admission, mutation-subject hardening, workflow inventory, developmental
@@ -92,8 +92,9 @@ adapter/old CLI `0b` and oracle `09f` agree on an active 12-tick ward hitting
 protector actor 2/part 0 (arm) and an expired 3-tick ward hitting original actor
 1/part 1 (head), nine steps each. No anatomy count changes.
 
-Story reader implementation `fae`/`123` is root-merged at `f9`/`6a`/`13`.
-Narration reader `d3a715f8` is root-merged at `0147c236`. Final independent Story
+Story reader implementation `fae84962`/`123bb32c` is root-merged at `f9fadb10`/`6a23daff`.
+Narration implementation `30bd7680` is root-merged at `13aeb56c`, with independent
+review `d3a715f8` integrated at `0147c236`. Final independent Story
 review `1a179ea9` at root `22dabc9f` found zero mismatches across 151 finite cases,
 after the original four EventId mismatches were corrected. The Narration suite has
 1,932 finite cases; the earlier 1,620 are a subset, not additional. Its 22
