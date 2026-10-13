@@ -62,7 +62,7 @@ pub(super) fn detail_row(told:&str,detail:&str)->String {format!("<div class=\"r
 /// What closes a short list that has more behind it: a line that says how many, where there is nothing to open.
 pub(super) fn more_line(said:&str)->String {format!("<span class=\"left-out\">{}</span>",escape(said))}
 /// The words a fragment of markup is read as, with its tags taken away.
-fn spoken(markup:&str)->String {
+pub(super) fn spoken(markup:&str)->String {
     let mut out=String::new();let mut in_tag=false;
     for letter in markup.chars() {match letter {'<'=>in_tag=true,'>'=>in_tag=false,_ if !in_tag=>out.push(letter),_=>{}}}
     out

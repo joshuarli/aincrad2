@@ -97,7 +97,7 @@ impl World {
         let facts: Vec<String> = bundle.goods.iter().filter_map(|good| match good { Good::Fact { fact } => Some(self.fact_words(FactKey { kind: fact.kind, a: fact.a, b: fact.b })), _ => None }).collect();
         if let Some((first, rest)) = facts.split_first() {
             let told = if rest.is_empty() { self.told_word("bundle-fact").map(|template| filled(template, &[("fact", first.clone())])) }
-                else { self.told_word("bundle-facts").map(|template| filled(template, &[("fact", first.clone()), ("more", rest.len().to_string())])) };
+                else { self.telling.template("bundle-facts").map(|template| filled(if rest.len() == 1 { &template.text } else { template.many.as_deref().unwrap_or(&template.text) }, &[("fact", first.clone()), ("more", rest.len().to_string())])) };
             parts.push(told.unwrap_or_else(|| format!("what they knew of {}", facts.join(", "))));
         }
         listed(parts)

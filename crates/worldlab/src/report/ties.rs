@@ -209,7 +209,7 @@ impl<'a> Ctx<'a> {
         let drawn:Vec<PlayerId>=mattered.iter().map(|tie|tie.other).collect();
         let placed=known_among(&standings,&near,&best,&drawn);
         let by_sight=known.saturating_sub(placed);
-        let others=(by_sight>0).then(||context! {said=>self.say_plain("tie-others",&[("{count}",by_sight.to_string())]),key=>self.key(Ref::Directory(super::sheets::Directory::Floor))});
+        let others=(by_sight>0).then(||context! {said=>self.say_counted("tie-others",by_sight,&[]),key=>self.key(Ref::Directory(super::sheets::Directory::Floor))});
         Some(self.assets.render("ties-of.html",context! {ego,rows,knows_well=>super::works::capital(&self.say_plain("tie-knows-well",&[])),best=>html(super::list_and(&saved.world.telling,&rest)),has_best=>!rest.is_empty(),others}))
     }
 
@@ -230,7 +230,7 @@ impl<'a> Ctx<'a> {
     pub(super) fn company_sheet(&self,first_hunt:EventId)->Entry {
         let company=self.company(first_hunt);
         let span=days(company.first.day(),company.last.day());
-        let tip=format!("{} hunts together, {span} · {} fights won",company.hunts.len(),company.wins);
+        let tip=company_tip(company.hunts.len(),&span,company.wins);
         let lede=format!("{} {}",self.company_said(company,self.people(&company.members)),self.company_record(company));
         // Who hunted is the lede's own sentence; where and how it ended are the figures, and the rosters that share two of them a list.
         let mut facts=Facts::default().add("Where",company.grounds.iter().map(|(place,count)|format!("{} ×{count}",self.mention(Ref::Location(*place)))).collect::<Vec<_>>().join(" · "));
@@ -508,4 +508,9 @@ fn days_said(days:&[u32])->String {
         [first,second]=>format!("days {first} and {second}"),
         [rest @ ..,last]=>format!("days {} and {last}",rest.iter().map(u32::to_string).collect::<Vec<_>>().join(", ")),
     }
+}
+
+/// A hunting party's tooltip: how often it hunted, over which days, and how many fights it won.
+pub(super) fn company_tip(hunts:usize,span:&str,wins:impl Into<i64>)->String {
+    format!("{} together, {span} · {}",plural(i64::try_from(hunts).expect("a count fits"),"hunt","hunts"),plural(wins,"fight won","fights won"))
 }

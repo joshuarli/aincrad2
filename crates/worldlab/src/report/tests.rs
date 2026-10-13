@@ -2634,6 +2634,17 @@ fn the_legs_of_one_sale_are_not_each_told_at_the_whole_price() {
     assert!(!ctx.is_leg_of_same_sale(at(0),at(2)),"a sale of another exchange");
     assert!(!ctx.is_leg_of_same_sale(at(0),at(3)),"an event of the same exchange that is not a sale");
 }
+/// A count of one takes the singular, and an "a" before a filled-in word takes that word's sound.
+#[test]
+fn a_count_and_an_article_filled_into_a_template_agree_with_the_word() {
+    let saved=fixture();let ctx=context(&saved);
+    assert_eq!(ctx.say_counted("tie-others",1,&[]),"and 1 other they knew by sight");
+    assert_eq!(ctx.say_counted("tie-others",2,&[]),"and 2 others they knew by sight");
+    assert_eq!(ctx.say_plain("codex-e-sever",&[("{part}","eye".to_owned())]),"severs an eye part");
+    assert_eq!(ctx.say_plain("codex-e-sever",&[("{part}","head".to_owned())]),"severs a head part");
+    assert_eq!(super::ties::company_tip(1,"day 4",1),"1 hunt together, day 4 · 1 fight won");
+    assert_eq!(super::ties::company_tip(5,"days 4–9",12),"5 hunts together, days 4–9 · 12 fights won");
+}
 #[test]
 fn a_persons_tooltip_never_says_alive_or_dead_and_gives_the_day_the_fallen_fell() {
     let mut saved=fixture();

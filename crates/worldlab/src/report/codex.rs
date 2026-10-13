@@ -357,10 +357,11 @@ impl<'a> Ctx<'a> {
         let (mut out,mut rest)=(Prose::default(),text.as_str());
         while let Some(open)=rest.find('{') {
             let close=open+rest[open..].find('}').expect("a token closes");
-            out=out.say(&rest[..open]);
             let token=&rest[open..=close];
             let at=parts.iter().position(|(known,_)|*known==token).unwrap_or_else(||panic!("unresolved token {token} in template {name}"));
-            out=out.then(parts.swap_remove(at).1);
+            let filled=parts.swap_remove(at).1;
+            // A template cannot know the sound of the word that is filled in after its "a".
+            out=out.say(&a2_base::prose::agree_trailing(&rest[..open],&filled.text)).then(filled);
             rest=&rest[close+1..];
         }
         out.say(rest)
@@ -654,7 +655,8 @@ impl<'a> Ctx<'a> {
                 let (plan,def)=(&pack.bodies[body.index()],&pack.bodies[body.index()].parts[part.index()]);
                 let weight:u32=plan.parts.iter().map(|other|u32::from(other.weight)).sum();
                 let struck=u32::from(def.weight)*1000/weight.max(1);
-                let summary=Prose::new("Part of a ").then(self.the(Term::Body(body))).say(" body.");
+                let body_name=self.the(Term::Body(body));
+                let summary=Prose::new(a2_base::prose::agree_trailing("Part of a ",&body_name.text)).then(body_name).say(" body.");
                 Explained::new("Body part",title,summary).fact("Told as",self.told_as(TermKind::Part,def.name_tag.0,&def.name))
                     .fact("Integrity",Prose::default().name(Rule::Concept(Concept::Integrity),def.integrity.to_string()))
                     .fact("Hit chance",Prose::new(self.say_plain("codex-rule-of-blows-that-land",&[("{struck}",(percent(i64::from(struck))).to_string())])))

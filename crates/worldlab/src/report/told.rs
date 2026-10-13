@@ -56,7 +56,19 @@ impl Told {
 /// One telling-pack template with its tokens put in.
 pub(in crate::report) fn say(telling:&a2_content::telling::TellingPack,name:&str,values:&[(&str,String)])->String {
     let mut text=telling.template(name).unwrap_or_else(||panic!("missing template {name}")).text.clone();
-    for (token,value) in values {text=text.replace(token,value);}
+    fill(text,values)
+}
+/// `text` with each token put where it stands. A template cannot know the sound of the word filled in after
+/// its "a", so the article takes the sound of the word that follows it.
+pub(in crate::report) fn fill(mut text:String,values:&[(&str,String)])->String {
+    for (token,value) in values {
+        let (mut out,mut rest)=(String::new(),text.as_str());
+        while let Some(at)=rest.find(token) {
+            out.push_str(&a2_base::prose::agree_trailing(&rest[..at],&super::works::spoken(value)));
+            out.push_str(value);rest=&rest[at+token.len()..];
+        }
+        out.push_str(rest);text=out;
+    }
     text
 }
 

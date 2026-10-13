@@ -182,8 +182,10 @@ fn say_words(name:&str,text:&str,values:&[(&str,String)])->String {
     let (mut out,mut rest)=(String::new(),text);
     while let Some(open)=rest.find('{') {
         let close=open+rest[open..].find('}').expect("a token closes");
-        out.push_str(&escape(&rest[..open]));
-        out.push_str(&values.iter().find(|(token,_)|*token==&rest[open..=close]).unwrap_or_else(||panic!("unresolved token in {name}")).1);
+        let value=&values.iter().find(|(token,_)|*token==&rest[open..=close]).unwrap_or_else(||panic!("unresolved token in {name}")).1;
+        // A template cannot know the sound of the word that is filled in after its "a".
+        out.push_str(&escape(&a2_base::prose::agree_trailing(&rest[..open],&super::works::spoken(value))));
+        out.push_str(value);
         rest=&rest[close+1..];
     }
     out.push_str(&escape(rest));out
@@ -709,9 +711,7 @@ impl<'a> Ctx<'a> {
     /// How notable every event of this history is, reckoned once.
     pub(super) fn notability(&self)->&a2_analysis::notability::Reckoning {self.notable.get_or_init(||Arc::new(a2_analysis::notability::Reckoning::new(&self.saved.world,&self.saved.content)))}
     pub(super) fn say_plain(&self,name:&str,values:&[(&str,String)])->String {
-        let mut text=self.saved.world.telling.template(name).unwrap_or_else(||panic!("missing template {name}")).text.clone();
-        for (token,value) in values {text=text.replace(token,value);}
-        text
+        super::told::fill(self.saved.world.telling.template(name).unwrap_or_else(||panic!("missing template {name}")).text.clone(),values)
     }
     /// A counting template as plain text: its `many` wording unless the count is one, and `{count}` the figure with its digits grouped.
     pub(super) fn say_counted(&self,name:&str,count:impl TryInto<u64,Error:std::fmt::Debug>,values:&[(&str,String)])->String {
