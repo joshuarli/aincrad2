@@ -1,0 +1,28 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/1",
+  "row": "A11",
+  "operation": "stale wake after a later wait supersedes it",
+  "source_boundary": "a2_sim::World::advance_bounded (EventKind::Wake)",
+  "trace_source": "verification/corpus/time/literal.jsonl",
+  "trace_case": "t-stale-wake-after-supersede",
+  "contrast_field": "/params/queue/7/generation",
+  "scope": "The pair keeps the same initial state and nine inputs, including player 0's waits. They advance the player's wake generation from 0 to 2 before the queued wake is due. The original generation 1 entry is stale; the control changes only that entry to the current generation 2. This is a world-scheduler pair, not a complete session-restore comparison.",
+  "case": {
+    "id": "t-stale-wake-after-supersede",
+    "role": "case",
+    "input": {
+      "source_case": "t-stale-wake-after-supersede",
+      "wake_generation": 1
+    },
+    "expected": "the superseded wake is discarded without scheduling the player's decision"
+  },
+  "control": {
+    "id": "t-current-wake-after-supersede-control",
+    "role": "valid-control",
+    "input": {
+      "source_case": "t-stale-wake-after-supersede",
+      "wake_generation": 2
+    },
+    "expected": "the current-generation wake remains eligible to schedule the player's decision"
+  }
+}

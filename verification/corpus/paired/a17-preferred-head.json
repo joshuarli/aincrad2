@@ -1,0 +1,27 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/1",
+  "row": "A17",
+  "operation": "preferred versus explicit eligible-head targeting",
+  "source_boundary": "Battle::resolve_action -> pipeline::locate",
+  "trace_source": "verification/corpus/battle/fight.trace.jsonl",
+  "contrast_field": "/steps/1/input/submit/part",
+  "scope": "The preferred-head case and explicit-second-head control have identical parameters and all steps except the submitted part. The separate headless-refusal case remains in the matrix row but is not this one-leaf pair.",
+  "case": {
+    "id": "f-skull-preferred-head",
+    "role": "case",
+    "input": {
+      "source_case": "f-skull-preferred-head",
+      "submit_part": -1
+    },
+    "expected": "preferred targeting selects the first eligible head"
+  },
+  "control": {
+    "id": "f-skull-explicit-second-head",
+    "role": "valid-control",
+    "input": {
+      "source_case": "f-skull-explicit-second-head",
+      "submit_part": 2
+    },
+    "expected": "explicit targeting selects the second eligible head"
+  }
+}
