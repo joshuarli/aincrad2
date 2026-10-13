@@ -73,7 +73,7 @@
     const go = (route) => { history.replaceState(null, '', '#/' + route); G.render(); };
     const newLife = () => { try { sessionStorage.removeItem('aincrad-prototype-v1'); } catch (e) { /* none */ } G.state = G.fresh(); G.boot(G.state); G.paused = true; G.ui.logSeen = undefined; go('arrival'); act('take-seat', {}); go('here'); };
     // forget which spread was drawn last, so the next route change counts as a change
-    const ui_lastSpread = () => { G.ui.lastSpread = 'ported'; };
+    const ui_lastSpread = () => { G.ui.lastSpread = 'plain'; };
     const FIGHT_STRICT = ['.bt-scene', '.bt-cmd', '.bt-time'];
 
     async function run() {
@@ -132,7 +132,7 @@
         check('and the guard comes off a moment after the last resize', !root.classList.contains('resizing'));
         newLife(); act('set-policy', { fights: 'by-hand' }); act('travel', { to: 1 }); act('hunt', { hours: 1 }); await sleep(450);
         ui_lastSpread(); root.classList.remove('resizing'); go('fight');
-        check('a change of spread at a route change (a ported page to the fight) starts the guard, so the leaves do not slide', root.classList.contains('resizing') && document.getAnimations().length === 0);
+        check('a change of spread at a route change (a plain page to the ported fight) starts the guard, so the leaves do not slide', root.classList.contains('resizing') && document.getAnimations().length === 0);
         newLife();
 
         // the fight
