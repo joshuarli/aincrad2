@@ -1,6 +1,7 @@
 //! A kept fight as a sheet: what happened in a sentence, where and on what outing, how each
 //! fighter came out, then the fight round by round from the record resolved again.
 use a2_analysis::{fights,history};
+use a2_base::fixed::mul_div;
 use a2_analysis::told::Rule;
 use a2_battle::{AbilityId,ActorId,Degree,Event,EventKind,GaugeId,LifeState,Log,Outcome,PartId,SideId,SpeciesId,StatusId,WoundId};
 use a2_battle_text::{DeferredLinks,Links,Mention,Reading,Source};
@@ -59,6 +60,12 @@ pub(super) fn tally(pack:&a2_battle::BattlePack,fight:&FightRecord,outcome:&Outc
     rows
 }
 
+/// Vitality as thousandths of the whole, for the meter. The dead's meter is empty whatever vitality they kept:
+/// a creature can die of a destroyed part with most of its vitality left, and a part-filled bar would deny the fall.
+pub(super) fn vitality_share(state:LifeState,left:i32,max:i32)->i64 {
+    if state==LifeState::Dead {return 0;}
+    mul_div(i64::from(left.max(0)),1000,i64::from(max.max(1))).min(1000)
+}
 /// Whose blow felled the last to fall. Someone downed who then dies without being struck again bled out or faded: the death
 /// credits whoever made the wound, but the blow that felled them was the one that downed them, and that is the one the log shows.
 pub(super) fn last_blow(events:&[Event])->Option<ActorId> {

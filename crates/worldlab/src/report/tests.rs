@@ -1395,6 +1395,13 @@ fn every_term(saved:&SavedRun)->Vec<Term> {
     terms
 }
 #[test]
+fn a_fallen_fighters_vitality_bar_is_empty_whatever_vitality_they_kept() {
+    // A creature can die of a destroyed part with most of its vitality left.
+    assert_eq!(super::fight::vitality_share(a2_battle::LifeState::Dead,91,158),0);
+    assert_eq!(super::fight::vitality_share(a2_battle::LifeState::Active,79,158),500);
+    assert_eq!(super::fight::vitality_share(a2_battle::LifeState::Downed,-3,158),0);
+}
+#[test]
 fn damage_dealt_is_explained_as_counting_what_blows_left_working() {
     // A fighter's figure includes venom and bleeding ticks, which the log does not tell as blows; the word has to say so.
     let saved=fixture();let ctx=context(&saved);ctx.mention(Term::Word(Word::DamageDealt));
