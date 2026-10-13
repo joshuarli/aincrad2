@@ -460,7 +460,11 @@ fn run_drill_driver(
             let primary = format!("start durability drills: {}", error.diagnostic());
             return Err(match group.terminate() {
                 Ok(()) => primary,
-                Err(cleanup) => format!("{primary}; process-group cleanup failed: {}", cleanup.diagnostic()),
+                Err(cleanup) => {
+                    let diagnostic = format!("process-group cleanup failed: {}", cleanup.diagnostic());
+                    guard.record_cleanup_failure(&diagnostic);
+                    format!("{primary}; {diagnostic}")
+                }
             });
         }
     };
@@ -926,6 +930,9 @@ impl<'invocation> ChildOwner<'invocation> {
         }
 
         let result = self.cleanup_once();
+        if let Err(error) = &result {
+            self.guard.record_cleanup_failure(error);
+        }
         self.cleanup_result = Some(result.clone());
         result
     }
@@ -1208,5 +1215,42 @@ mod tests {
         drop(owner);
         drop(guard);
         invocation.shutdown().unwrap();
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn child_owner_drop_retains_completed_group_cleanup_failure() {
+        let mut invocation = InvocationOwner::new(DIRECT_CHILD_REAP_TIMEOUT);
+        let guard = ReapingGuard::test_guard(&invocation);
+        let mut anchor = Command::new("sh");
+        anchor.arg("-c").arg("IFS= read -r blocked");
+        let mut group = guard.spawn_test_anchor(anchor).unwrap();
+        let mut failed_helper = Command::new("sh");
+        failed_helper.arg("-c").arg("exit 7");
+        group.set_signal_test(failed_helper);
+        let mut member_command = Command::new("sh");
+        member_command.arg("-c").arg("exit 0");
+        let member = group.spawn_member(&mut member_command).unwrap();
+        let mut owner = ChildOwner::new(member, group, guard.clone());
+
+        let deadline = Instant::now() + Duration::from_secs(2);
+        loop {
+            match owner.try_wait().unwrap() {
+                Some(status) => {
+                    assert_eq!(status.code(), Some(0));
+                    break;
+                }
+                None => {
+                    assert!(Instant::now() < deadline, "workflow test child did not exit");
+                    std::thread::yield_now();
+                }
+            }
+        }
+        drop(owner);
+
+        assert!(guard.ensure_active().is_err());
+        drop(guard);
+        let shutdown = invocation.shutdown().unwrap_err();
+        assert!(shutdown.contains("kill drill process group: group signal helper exited with exit status: 7"));
     }
 }
