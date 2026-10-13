@@ -2682,6 +2682,15 @@ fn a_wound_sheet_gives_the_part_it_is_left_on_the_article_of_its_name() {
     }
     assert!(deep>0,"some wound is left on a named kind of part");
 }
+/// Each fact of one sale is recorded at the whole price, so the sale is counted once in what a person's sales fetched.
+#[test]
+fn a_sale_of_several_facts_counts_its_price_once() {
+    let mut saved=fixture();
+    let legs=[event(&mut saved,"fact-sold",vec![PlayerId(0),PlayerId(1)],100),event(&mut saved,"fact-sold",vec![PlayerId(0),PlayerId(1)],100),event(&mut saved,"fact-sold",vec![PlayerId(0),PlayerId(2)],900)];
+    for id in &legs[..2] {saved.world.chronicle[id.index()].commitment=Some(a2_base::ids::CommitmentId(0));}
+    let sold:Vec<_>=legs.iter().zip([PlayerId(1),PlayerId(1),PlayerId(2)]).zip([280u32,280,40]).map(|((id,buyer),price)|(*id,buyer,None,price)).collect();
+    assert_eq!(super::knowledge::sold_total(&saved.world,&sold),320,"the two legs of one sale are 280 once, and the sale without a commitment is 40");
+}
 #[test]
 fn a_persons_tooltip_never_says_alive_or_dead_and_gives_the_day_the_fallen_fell() {
     let mut saved=fixture();

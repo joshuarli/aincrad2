@@ -238,7 +238,9 @@ impl<'a> Read<'a> {
     fn information(&self)->Option<Field> {
         let (facts,guides)=(self.by("fact-sold",0),self.by("guide-sold",0));
         let entries=self.people().filter_map(|player|{
-            let own:Vec<&ChronicleEvent>=facts[player.id.index()].iter().chain(&guides[player.id.index()]).copied().collect();
+            // Each fact or guide of one sale is recorded at the whole sale's price: a sale is one sale and is paid once.
+            let mut paid=BTreeSet::new();
+            let own:Vec<&ChronicleEvent>=facts[player.id.index()].iter().chain(&guides[player.id.index()]).copied().filter(|event|event.commitment.is_none_or(|sale|paid.insert(sale))).collect();
             if own.is_empty() {return None;}
             let earned=Self::sum(&own);
             let figures=vec![Told::from(format!("{} to {}",counted(own.len() as u64,"sale","sales").text,counted(Self::others(&own,player.id),"person","people").text)),format!("{} col",grouped(earned)).into()];
@@ -447,6 +449,16 @@ mod tests {
         assert_eq!((order(&fields[2]),said(&fields[2].placings[0])),(vec![4],"1 sale to 1 person · 500 col".to_owned()));
     }
     /// A figure of a thousand or more sets its thousands apart wherever the board prints it, as the rest of the page does.
+    #[test]
+    fn the_facts_of_one_sale_are_one_sale_paid_once() {
+        let (content,mut world)=fixture();
+        let legs=[record(&mut world,&content,"fact-sold",&[4,0],500),record(&mut world,&content,"fact-sold",&[4,0],500),record(&mut world,&content,"fact-sold",&[4,1],70)];
+        for id in &legs[..2] {world.chronicle[id.index()].commitment=Some(a2_base::ids::CommitmentId(0));}
+        let fields=board(&world,&content);
+        let selling=fields.iter().find(|field|field.title=="Selling knowledge").expect("a seller is ranked");
+        assert_eq!(said(&selling.placings[0]),"2 sales to 2 people · 570 col");
+    }
+
     #[test]
     fn a_col_figure_of_a_thousand_or_more_sets_its_thousands_apart() {
         let (content,mut world)=fixture();
