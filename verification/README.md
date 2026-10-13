@@ -11,6 +11,37 @@ Run `make verification-check` for the registered Lean proof and audit checks,
 vertical slice, or `make verification-release-corpus` for the release corpus. These are
 bounded checks and are not the repository's complete simulation gate (`make ci`).
 
+## Qualification workflows
+
+`make verification-full PROFILE=reference-v1` gathers the proof spine, negative
+fixtures, reference conformance, release corpus, information cases, contract evidence,
+transition and extraction coverage, the scenario matrix, and mutation evidence. It
+retains each result status and continues through the remaining checks after a failure.
+The target succeeds only when every required result is `pass`; `not-run`, `inconclusive`,
+`unsupported`, and `not-applicable` remain nonpassing. Mutation evidence is checked
+against each current patch and expectation digest. The workflow checks retained records;
+it does not rerun every mutation by default, and a build failure is never a mutation
+detection.
+
+`make verification-drills` builds the local server and a matching release, then drives
+the actual server executable through the PostgreSQL 18 recovery drills. It starts a
+disposable container on an ephemeral `127.0.0.1` port and keeps its data and temporary
+release under the primary repository's `.work/tmp`. It attempts to remove the container
+and scratch directory on every normal success or error return, reports cleanup failures,
+and exits nonzero if the case set is incomplete or any case does not pass.
+
+`make verification-release RELEASE=/abs/release ENGINE=/abs/worldlab
+PROFILE=reference-v1 EVIDENCE=/abs/new-evidence` creates and evaluates a dossier for
+the nominated immutable release and executable. The evidence directory must be new and
+outside the release directory. `make verification-reproduce EVIDENCE=/abs/evidence`
+rechecks the retained dossier and reruns its retained commands; run it from a second
+worktree for independent reproduction. Both commands require the recorded evidence
+bindings and fail closed when an input or required result is missing or differs.
+
+The full profile is currently expected to remain nonpassing while registered coverage,
+review, matrix, and mutation rows are still open. The workflow reports those gaps instead
+of promoting absent or unsupported results.
+
 ## Layout
 
 ```text

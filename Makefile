@@ -12,7 +12,8 @@ RELEASE_OUT ?= dist/local.a2
 
 .PHONY: help setup check lint lint-floats lint-banned test quick \
         content battle-content battle-check battle-dashboard determinism release run history probe exercise refs ci clean clean-runs clean-incremental \
-        verification-check verification-negative verification-smoke verification-release-corpus verification-registers
+        verification-check verification-negative verification-smoke verification-release-corpus verification-registers \
+        verification-full verification-drills verification-release verification-reproduce
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -160,6 +161,9 @@ VERIF_LEAN := verification/lean
 VERIF_ADAPTER := verification/adapter/Cargo.toml
 VERIF_BIN := verification/adapter/target/verif/a2-verification
 VERIF_ORACLE := $(VERIF_LEAN)/.lake/build/bin/oracle
+VERIF_TMP := $(shell git -C "$(CURDIR)" rev-parse --path-format=absolute --git-common-dir | sed 's@/\.git$$@@')/.work/tmp
+VERIF_ENV := PATH="$(HOME)/.cargo/bin:$(PATH)" RUSTC_WRAPPER="$(HOME)/.cargo/bin/kache" TMPDIR="$(VERIF_TMP)" CARGO_BUILD_JOBS=2
+PROFILE ?= reference-v1
 
 verification-check: ## Lean proofs: build, axiom and statement audit, kernel replay of the registered modules
 	@set -eu; \
@@ -221,3 +225,32 @@ verification-registers: ## Check contracts, extraction coverage, required matrix
 	@set -eu; \
 		cargo build --quiet --manifest-path $(VERIF_ADAPTER) --profile verif; \
 		for check in contracts coverage matrix mutations; do $(VERIF_BIN) $$check check; done
+
+# Qualification and subject workflows are explicit gates. The adapter aggregates every
+# requested result and reports nonpassing rows instead of short-circuiting after the first.
+verification-full: ## Run the complete reference profile and report every evidence class
+	@set -eu; \
+		test "$(PROFILE)" = reference-v1 || { echo "unsupported PROFILE=$(PROFILE)" >&2; exit 2; }; \
+		$(VERIF_ENV) cargo build --quiet --manifest-path $(VERIF_ADAPTER) --profile verif --bin a2-verification; \
+		$(VERIF_ENV) $(VERIF_BIN) workflow full --profile "$(PROFILE)"
+
+verification-drills: ## Run actual server recovery drills against a disposable PostgreSQL 18
+	@set -eu; \
+		$(VERIF_ENV) cargo build --profile iteration --package a2-server --package a2-cardinal; \
+		$(VERIF_ENV) cargo build --quiet --manifest-path $(VERIF_ADAPTER) --profile verif --bin a2-verification --bin a2-verification-drills; \
+		$(VERIF_ENV) $(VERIF_BIN) workflow drills --root "$(CURDIR)"
+
+verification-release: ## Build and evaluate a dossier (RELEASE=dir ENGINE=worldlab PROFILE=reference-v1 EVIDENCE=new-dir)
+	@set -eu; \
+		test -n "$(RELEASE)" || { echo "verification-release requires RELEASE" >&2; exit 2; }; \
+		test -n "$(ENGINE)" || { echo "verification-release requires ENGINE" >&2; exit 2; }; \
+		test -n "$(EVIDENCE)" || { echo "verification-release requires EVIDENCE" >&2; exit 2; }; \
+		test "$(PROFILE)" = reference-v1 || { echo "unsupported PROFILE=$(PROFILE)" >&2; exit 2; }; \
+		$(VERIF_ENV) cargo build --quiet --manifest-path $(VERIF_ADAPTER) --profile verif --bin a2-verification; \
+		$(VERIF_ENV) $(VERIF_BIN) workflow release --release "$(RELEASE)" --engine "$(ENGINE)" --profile "$(PROFILE)" --evidence "$(EVIDENCE)"
+
+verification-reproduce: ## Independently reproduce a retained dossier (EVIDENCE=dir)
+	@set -eu; \
+		test -n "$(EVIDENCE)" || { echo "verification-reproduce requires EVIDENCE" >&2; exit 2; }; \
+		$(VERIF_ENV) cargo build --quiet --manifest-path $(VERIF_ADAPTER) --profile verif --bin a2-verification; \
+		$(VERIF_ENV) $(VERIF_BIN) workflow reproduce --evidence "$(EVIDENCE)"
