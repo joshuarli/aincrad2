@@ -1,7 +1,7 @@
 # Verification status report
 
 Status: **developmental; campaign open**. This report describes the current
-integration at `bd652fe9` on 2026-10-13. It is not a release qualification,
+integration at `05c94d90` on 2026-10-13. It is not a release qualification,
 certification,
 or proof that the Rust simulation implements every modeled rule.
 
@@ -63,10 +63,11 @@ case/control/detector binding ([matrix-evidence.json](corpus/matrix-evidence.jso
 Paired A38/A42 inputs with labels `1632` are integrated. The A42 actual producer
 `478` and fix `11c093cb` are integrated; independent review closed four original
 findings and confirmed five guards. Review `2c9` records 12 owner-focused tests.
-Strict CLI wrapper `46` is integrated on `lean` but not yet dispatched by
-`adapter/main.rs`. At `1c3c0076`, central checks passed workflow (7), native
-matrix (29), standalone matrix (23), and wire (2). No PostgreSQL run, nomination
-or run metadata is claimed.
+A42 is dispatched by `adapter/main.rs` at `96afca76`; wrapper `dc9` review is
+closed. Root central checks at `1c3c0076` passed producer (12), request (4),
+mutation (21), and wire (2). Additional central checks passed workflow (7),
+native matrix (29), standalone matrix (23), and wire (2). No PostgreSQL run, nomination or
+run metadata is claimed.
 
 Four A11/A12/A17 pair definitions (`928`) are integrated at `50d`; the cached A12
 both-dead comparison is historical only, not current-main conformance. D128 now
@@ -104,20 +105,20 @@ and oracle `09f` across pre/post pin states matched three requested negative
 recipe classes plus one shipped-positive extra retained once, with zero mismatch.
 This is not full R7. Telling-5's initial frame-depth guard was wrong: independent
 review `264` found two mismatches. Fix `ba414183` is not root-merged and recheck is
-running; Story-9 reader review is also in progress. No universal reader-correctness
+running; Story-9 reader implementation is in progress. No universal reader-correctness
 theorem, full 6,490-field extraction, shared six-pack budget or closing-release
 claim is established.
 
-The shared producer's strict core emits breaking typed-reference
-`a2-mutation-certificates/2`; `DetectionRecord/3` is unchanged. Its focused
-compile, mutation (16/16) and wire (2/2) checks passed. Consumer/runtime admission
-remains disabled. Independent review reports for R3/R4/R5 are integrated, but
-their fresh recheck is running and the findings remain open. Producer change `362`
-is ready but not root-merged; 21 owner-focused serial tests passed.
+Shared producer `362` is integrated at `9c43c64a` with breaking typed-reference
+`a2-mutation-certificates/2`; `DetectionRecord/3` is unchanged. Original R3/R4/R5
+findings are closed, including actual SIGTERM/full-summary refusal and no outside
+alias write. Runtime admission remains disabled. Independent archive-fixture
+review `ae0` closed seven checks.
 
-At `1c3c0076`, central checks also passed workflow (7), native matrix (29),
-standalone matrix (23), and wire (2). The full session oracle, fine-input sorting
-proof and entrywise transfer-balance proof remain parked after three failed
+At `1c3c0076`, root central checks also passed mutation (21) and wire (2). The
+additional workflow (7), native matrix (29), standalone matrix (23), and wire (2)
+checks are bounded and distinct. The full session oracle, fine-input sorting proof
+and entrywise transfer-balance proof remain parked after three failed
 approaches; the session handoff records
 its supported slice and gaps ([time-session-w2-handoff.md](time-session-w2-handoff.md)).
 
@@ -133,10 +134,10 @@ path asserts admission requirements ([held-out test](adapter/tests/heldout_sessi
 structural-contrast false pass is fixed and independently rechecked. These
 verification updates changed no production simulation code. The ER script fix
 passed six central checks and seven independent probes; these are integrated at
-`984a`. Workflow correction `e2` is ready but not integrated. Independent recheck
-closed the prior zero-step, small-state, root, shard and empty-arithmetic findings;
-a WF8 release false-pass finding remains open (0/2 agreed), and its owner fix is
-running. No full workflow run has qualified the profile.
+`984a`. Workflow corrections `a7`/`b0`/`e2`/`850` are integrated at `1c3c0076`;
+independent reviews `499`/`994` closed all WF1–WF8 focused findings. Central
+workflow CLI checks passed 29 tests. This is not a full workflow run or profile
+qualification.
 
 ## Closing work still required
 
