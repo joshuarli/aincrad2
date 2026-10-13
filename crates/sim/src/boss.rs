@@ -826,16 +826,20 @@ pub(crate) mod tests {
         world.battle_fp=world.battle.fingerprint();world
     }
 
+    /// Both sides release a lethal blow on the same tick. The blow that resolves first kills; the
+    /// fallen side's own due blow is dropped, so the trade has one victor and one death receipt.
     #[test]
-    fn an_actual_mutual_boss_fall_keeps_both_death_sources_without_awarding_a_prize() {
+    fn simultaneous_lethal_blows_leave_one_victor_and_the_fallen_lords_blow_lands_nothing() {
         let mut world=death_receipt_chamber(true);world.attempt_boss(PlayerId(0),EpisodeId(0));
         let fight=&world.fights[0];let outcome=fight.resolve(&world.battle,Recorder::Log);
-        let person=outcome.deaths.iter().find(|death|death.target==ActorId(0)).expect("the lord's released blow killed the person");
-        let lord=outcome.deaths.iter().find(|death|death.target==ActorId(1)).expect("the person's released blow killed the lord");
-        assert_eq!((person.by,lord.by),(Some(ActorId(1)),Some(ActorId(0))));assert_eq!(outcome.log.events.iter().find(|event|event.id==person.cause).unwrap().tick,outcome.log.events.iter().find(|event|event.id==lord.cause).unwrap().tick,"both already released blows land in the same trade");
-        assert_eq!(world.players[0].fighting.life,Some(a2_battle::LifeState::Dead));assert_eq!(world.bosses[0].life,a2_battle::LifeState::Dead);assert_eq!(world.bosses[0].killer,Some(PlayerId(0)));
-        assert!(!world.players[0].is_alive());assert_eq!(World::battle_death_cause(ActorId(0),&outcome,&world.bosses[0].origins),DeathCause::Combatant(Combatant::Boss(LORD)));
-        assert!(events(&world,"last-attack").is_empty());assert!(world.players[0].unique_items.iter().all(|id|world.items[id.index()].kind!=COAT));assert!(!cleared(&world));
+        assert_eq!(outcome.deaths.len(),1,"the dropped blow kills nobody: {:?}",outcome.deaths);
+        let lord=outcome.deaths.iter().find(|death|death.target==ActorId(1)).expect("the person's blow resolved first and killed the lord");
+        assert_eq!(lord.by,Some(ActorId(0)));
+        let fell=outcome.log.events.iter().position(|event|event.id==lord.cause).unwrap();
+        assert!(!outcome.log.events[fell..].iter().any(|event|matches!(event.kind,a2_battle::record::EventKind::ActionResolved {actor:ActorId(1),..}|a2_battle::record::EventKind::AttackResolved {attacker:ActorId(1),..})),"the fallen lord landed nothing");
+        assert_eq!(world.bosses[0].life,a2_battle::LifeState::Dead);assert_eq!(world.bosses[0].killer,Some(PlayerId(0)));
+        assert!(world.players[0].is_alive());assert_eq!(world.players[0].fighting.life,Some(a2_battle::LifeState::Active));
+        assert!(cleared(&world));assert_eq!(events(&world,"last-attack").len(),1);
         let restored=World::restore(&world.content,&world.battle,&world.snapshot()).unwrap();assert_eq!(restored.bosses[0].life,a2_battle::LifeState::Dead);assert!(restored.boss_setup(&[],LORD,EpisodeId(1),0).script.is_empty());
     }
 
