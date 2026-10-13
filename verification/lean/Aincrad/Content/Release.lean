@@ -1,6 +1,7 @@
 import Aincrad.Content.Pack
 import Aincrad.Content.Body
 import Aincrad.Content.Battle
+import Aincrad.Content.Codex
 import Aincrad.Content.WorldSave
 
 /-!
@@ -393,7 +394,7 @@ def readPayloads (s : Snapshot) : List Entry → Except Err (List (Role × ByteA
     pure ((en.role, b) :: more)
 
 /-- The first refusal among the six packs, in decode order: a header fault, a fault of the
-part of the world body the reader decodes, or a framing fault of the battle body. -/
+part of the world body the reader decodes, a battle framing fault, or a Codex body fault. -/
 def headerFault (bytesOf : Role → ByteArray) : Option Err :=
   Role.packs.findSome? fun r =>
     match Pack.headerError r (bytesOf r) with
@@ -408,6 +409,14 @@ def headerFault (bytesOf : Role → ByteArray) : Option Err :=
         match Battle.read (bytesOf r) (Pack.headerLen r) with
         | none => some (.packDecode r)
         | some _ => none
+      else if r == .codex then
+        match Codex.read (bytesOf r) Decode.releaseLimits {} with
+        | .ok _ => none
+        | .error (.unsupportedFormat _) => some (.unsupportedPackFormat r)
+        | .error .decode => some (.packDecode r)
+        | .error (.trailing _) => some (.trailingPackData r)
+        | .error (.limit _ _) => some (.decodeLimitExceeded r)
+        | .error .invalidBudget => some (.packDecode r)
       else none
 
 /-- A battle body framing fault is reported before later pack-link checks. -/

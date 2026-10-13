@@ -366,7 +366,8 @@ private def decodeBudgetOp : OpEntry :=
       let n ← u64 e
       let container ← u64 c
       let total ← u64 t
-      let L : Aincrad.Content.Decode.Limits := ⟨container, total, 67108864, 128⟩
+      let L : Aincrad.Content.Decode.Limits :=
+        { Aincrad.Content.Decode.releaseLimits with container, total }
       let m := min n (min container total + 1)
       match Aincrad.Content.Decode.run L {} (Aincrad.Content.Decode.zeroSeq m) with
       | .ok st => return .applied (.obj [("items", .str (toString st.total))])
