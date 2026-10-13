@@ -584,6 +584,16 @@ fn a_work_sheet_gives_the_rule_and_the_figures_the_work_came_by() {
     // The mending is the same story and is told there, not as a work of its own.
     assert!(read.contains("<h2>The rest of it</h2>")&&read.contains("found their nerve again"));
 }
+/// Every figure of the page sets its thousands apart, a price told in a chronicle sentence among them.
+#[test]
+fn a_price_in_a_told_event_sets_its_thousands_apart() {
+    let mut saved=fixture();
+    let id=event(&mut saved,"buy",vec![PlayerId(0)],0);
+    saved.world.chronicle[id.index()].value=1203;
+    let ctx=context(&saved);
+    let said=unlinked(&ctx.told_event(&saved.world.chronicle[id.index()]));
+    assert!(said.contains("paid 1,203 col for"),"{said}");
+}
 #[test]
 fn a_fact_in_a_chronicle_keeps_the_telling_words_and_links_each_named_argument() {
     let mut saved=fixture();
