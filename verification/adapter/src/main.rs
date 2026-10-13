@@ -23,6 +23,7 @@ mod policy;
 mod reproduce;
 mod fixtures;
 mod mutation;
+mod matrix;
 mod oracle;
 mod wire;
 
