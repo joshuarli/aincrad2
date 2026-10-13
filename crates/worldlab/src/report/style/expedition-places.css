@@ -12,6 +12,7 @@
 /* Elements that stand on a ground take its tint in --ground, so the page behind the map is kept apart in --backdrop. */
 .mapfig { --backdrop: var(--ground); }
 .mapfig svg.map { overflow: visible; max-width: 880px; }
+.mapfig[data-tight] { margin-top: var(--s3); }
 .map [data-ground="haven"], .legend [data-ground="haven"] { --tint: color-mix(in srgb, var(--c-place) 24%, var(--surface)); }
 .map [data-ground="field"], .legend [data-ground="field"] { --tint: color-mix(in srgb, var(--c-place) 58%, var(--surface)); }
 .map [data-ground="labyrinth"], .legend [data-ground="labyrinth"] { --tint: color-mix(in srgb, var(--c-place) 80%, var(--ink)); }
@@ -19,6 +20,8 @@
 .map .map-way { stroke: color-mix(in srgb, var(--muted) 50%, var(--backdrop)); stroke-width: 1.5; fill: none; stroke-linecap: round; }
 .map .map-way[data-hidden] { stroke-dasharray: 1 5; }
 .map .map-way[data-closed] { stroke: color-mix(in srgb, var(--c-boss) 55%, var(--backdrop)); stroke-dasharray: 6 5; }
+.map .map-way[data-road] { stroke: var(--ink); stroke-width: 2; }
+.map .map-dagger { font: 400 var(--t-small) / 1 var(--serif); fill: var(--bad); stroke: none; }
 .map .map-gate path { stroke: color-mix(in srgb, var(--muted) 50%, var(--backdrop)); stroke-width: 1.5; fill: none; stroke-linecap: round; }
 .map .map-gate[data-closed] path { stroke: color-mix(in srgb, var(--c-boss) 55%, var(--backdrop)); stroke-dasharray: 6 5; }
 .map .map-gate text { font: 400 var(--t-small) / 1 var(--serif); fill: var(--muted); }
@@ -29,9 +32,9 @@
 .map .map-place[data-ground="labyrinth"] .map-count, .map .map-place[data-ground="boss"] .map-count { fill: var(--surface); }
 .map .tl-mark { cursor: pointer; }
 .map .tl-mark:hover > .map-name, .map .tl-mark:focus-visible > .map-name { text-decoration: underline; }
-.map .tl-death { fill: var(--bad); }
 .legend { display: flex; gap: var(--s3); margin-top: var(--s2); font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
 .legend span { display: inline-flex; align-items: center; gap: var(--s2); }
+.legend .muted { margin-left: auto; }
 .legend i { width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; border: 1px solid var(--rule); background: var(--tint); }
 /* ── The way through a place ─────────────────────────────────────────────── */
 /* The places the outings stood in, from the highest ground down, on one line: each in the

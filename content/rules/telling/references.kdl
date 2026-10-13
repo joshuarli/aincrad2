@@ -68,6 +68,13 @@ template "fact-reputation" { text "what people think of {a}" }
 template "fact-monster-technique" { text "how the {a} fights" }
 template "fact-boss-fallen" { text "whether {a} has fallen" }
 template "fact-deed" { text "the report that {a} {b}" }
+// A deed follows its doer in a sentence ("the report that {a} broke their word"), so a deed whose description is a noun
+// phrase ("Broken word.", "Boss last attack.") is worded as the act.
+template "deed-broken-word" { text "broke their word" }
+template "deed-boss-last-attack" { text "struck the last blow on a boss" }
+template "deed-named-catch" { text "landed a named fish" }
+template "deed-first-floor" { text "was first onto a new floor" }
+template "deed-crafted-finest" { text "made a masterwork" }
 template "fact-luck" { text "how lucky {a} is" }
 template "fact-ingredient-harm" { text "whether {a} does harm" }
 template "fact-plot" { text "whether {b} is plotting in {a}" }

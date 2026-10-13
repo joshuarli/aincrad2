@@ -37,8 +37,8 @@ impl Ctx<'_> {
     }
 
     /// The few figures a reader looks for first: how far they came, what the world makes of them, where they are and
-    /// with whom. A person who fell has the level and the fame they had the day they fell, said to be so, and no
-    /// place: where they fell is a line of their life.
+    /// with whom. A person who fell has the level and the fame they had the day they fell, under the labels
+    /// a living person's carry (their name tells they fell), and no place: where they fell is a line of their life.
     pub(in crate::report) fn person_highlights(&self,id:PlayerId)->Vec<(&'static str,String)> {
         let player=&self.saved.world.players[id.index()];
         let mut figures=Vec::new();
@@ -51,10 +51,10 @@ impl Ctx<'_> {
                 figures.push(("Now at",self.mention(Ref::Location(player.body.location))));
             },
             Life::Dead {at,..}=>{
-                figures.push(("Level at death",level));
+                figures.push(("Level",level));
                 if !self.saved.content.deeds.is_empty() {
                     let fame=fame_until(self.fame_course(id),at).last().map_or(0,|day|day.fame);
-                    figures.push(("Fame at death",grouped(u64::from(fame))));
+                    figures.push(("Fame",grouped(u64::from(fame))));
                 }
             },
         }
