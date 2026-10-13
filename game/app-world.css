@@ -1,0 +1,73 @@
+/* app-world.css: the world screens' components (map, explore, realm, the end of a life, journal, away, waiting); tokens from the report styles only (no new colors, sizes or spacings). */
+
+/* ---- the map: the legend, and the ways as one ruled table ---- */
+.w-keys { margin-bottom: var(--s1); }
+.w-key { display: inline-flex; align-items: center; gap: var(--s1); margin-right: var(--s3); }
+.w-key i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--ink); box-sizing: border-box; }
+.w-key i.stood { background: var(--ink); }
+.w-key i.unseen { border-color: var(--muted); border-style: dashed; }
+.w-key i.here { background: var(--accent); border-color: var(--accent); }
+.w-key i.gate { border-radius: 0; border: 0; border-top: 2px dashed var(--muted); height: 0; width: 14px; }
+.w-ways { margin-top: var(--s2); }
+.w-way { display: grid; grid-template-columns: minmax(100px, 1fr) 20px minmax(130px, 1.2fr) 64px minmax(170px, 1.2fr) 72px; gap: var(--s2); align-items: center; padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+.w-way .w-arrow { color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); text-align: center; }
+.w-way .w-min { font: 600 var(--t-body) / 1 var(--serif); text-align: right; white-space: nowrap; }
+.w-way .w-danger { display: flex; align-items: center; gap: var(--s2); }
+.w-way .w-go { text-align: right; }
+.w-way .w-go .btn { font-size: var(--t-small); padding: var(--s1) var(--s3); }
+.w-way:not(.near) .w-from .ref { color: var(--muted); }
+.w-way.barred span:not(.w-danger):not(.w-go) { color: var(--muted); }
+.pips { margin-left: 0; }
+
+/* ---- explore: what the last two hours took and gave ---- */
+.w-took { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); margin-top: var(--s2); }
+.w-tile { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s2) var(--s3); }
+.w-tile .k { display: block; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.w-tile .v { display: block; margin-top: var(--s1); font: 600 var(--t-body) / 1.5 var(--serif); }
+.w-tile .v.xp { color: var(--xp); } .w-tile .v.bad { color: var(--bad); }
+.w-loot { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s3); }
+.w-lt { display: inline-flex; align-items: center; padding: var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: var(--radius); font: 400 var(--t-small) / 1.3 var(--serif); }
+.w-lt b { margin-left: var(--s1); font-weight: 600; }
+.fat rect.track { fill: var(--sunken); stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.fat rect.hp { fill: var(--hp-high); opacity: .75; }
+.fat rect.loss { fill: var(--hp-low); opacity: .85; }
+.fat rect.fill { fill: var(--muted); opacity: .6; }
+.figure svg rect.track { fill: var(--sunken); stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.figure svg rect.fill { fill: var(--muted); opacity: .6; }
+.w-locked { cursor: help; white-space: nowrap; }
+
+/* ---- the end of a life: one narrow column, nothing to operate but the way back ---- */
+.w-end .brand { font: 600 var(--t-title) / 1.2 var(--serif); }
+.w-end .stats { flex-wrap: wrap; row-gap: var(--s3); }
+.w-end .section { margin-top: var(--s4); }
+.w-end .onward > span:first-child { flex: 1; }
+.w-end .onward > span:last-child { display: flex; gap: var(--s2); align-items: center; white-space: nowrap; }
+.w-record { margin-top: var(--s2); }
+.w-record summary { cursor: pointer; font: 400 var(--t-body) / 1.5 var(--serif); padding: var(--s2) 0; }
+.w-record p.detail { margin-top: var(--s2); }
+
+/* ---- the journal: a strip of days, then the lines ---- */
+.w-strip { margin-top: var(--s4); }
+.w-strip .lane2 { display: grid; grid-template-columns: 148px 1fr; align-items: end; border-bottom: 1px solid var(--rule); padding: var(--s2) 0; }
+.w-strip .lk { display: flex; flex-direction: column; font: 400 var(--t-small) / 1.3 var(--serif); color: var(--muted); }
+.w-strip .lk b { font-weight: 600; color: var(--ink); }
+.w-strip .cells { display: grid; grid-template-columns: repeat(10, 1fr); gap: var(--s2); }
+.w-strip .cell { height: 32px; display: flex; align-items: flex-end; }
+.w-strip .cell i { display: block; width: 100%; height: calc(var(--h) * 1%); background: var(--muted); border-radius: 2px; }
+.w-strip .cell.lapsed { border-top: 2px solid var(--accent); }
+.w-strip .cell.today { box-shadow: -4px 0 0 -3px var(--accent); }
+.w-strip .lane2.axis2 { border-bottom: 0; padding-bottom: 0; }
+.w-strip .lane2.axis2 .cell { height: auto; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); justify-content: center; }
+.w-strip .lane2.axis2 .cell.today { color: var(--accent); font-weight: 600; }
+.w-strip .lane2.axis2 .cell.lapsed { color: var(--accent); }
+.w-tally { display: inline-flex; align-items: center; gap: var(--s2); }
+.w-tally i { display: block; width: 72px; height: 8px; border-radius: 4px; background: linear-gradient(to right, var(--c-creature) calc(var(--w) * 1%), var(--sunken) 0); }
+.w-tally b { font: 600 var(--t-small) / 1 var(--serif); min-width: 1.5em; text-align: right; }
+
+/* ---- away and waiting reuse the frame's figures, phases and dated rows; only the small bits are here ---- */
+.figs .v.bad { color: var(--bad); }
+.stage .figure { margin-top: var(--s3); }
+
+@media (max-width: 1280px) {
+    .w-took { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

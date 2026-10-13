@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>First hour · Town of Beginnings</title>
+<link rel="stylesheet" href="design.css"><link rel="stylesheet" href="game.css"><link rel="stylesheet" href="frame.css">
+</head><body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">Aincrad</div>
+    <nav class="side">
+      <a class="here" href="#">Here</a>
+      <a href="#">Realm</a>
+      <a href="#">Pack</a>
+      <a href="#">Map</a>
+      <a href="#">People</a>
+      <a href="#">Mind</a>
+      <a href="#">Journal</a>
+      <a href="#">Messages <span class="count">1</span></a>
+    </nav>
+    <div class="you">
+      <div class="name"><span class="ref" data-kind="player" data-tier="0">Mio Nakamura</span></div>
+      <div class="sub">Level 1 · 0 of 1,000 XP</div>
+      <div class="gauge">Health <span class="meter hp" style="--share:100" data-tip="Health 480 / 480"></span></div>
+      <div class="gauge">Fatigue <span class="meter fatigue" style="--share:0" data-tip="Fatigue 0 / 1,000"></span></div>
+      <div class="gauge">Stress <span class="meter stress" style="--share:0" data-tip="Stress 0 / 100"></span></div>
+      <div class="purse"><small>Purse</small><span style="color:var(--col)">300 col</span></div>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="when"><span>Day 0 · 18:00</span><span>clear</span></div>
+    <div class="kind" style="margin-top:var(--s3)">Floor 1 · town</div>
+    <h1 class="display" style="margin-top:var(--s2)">Town of Beginnings</h1>
+    <p class="lede">It stands where it does because of gravel. The rise beside the mere is the only dry footing on the western side of the floor, and the road from the rim wall meets the road inland on top of it.</p>
+
+    <div class="now">
+      <div class="say">Your first hour is yours.</div>
+      <div class="detail">Three things matter now. Whatever you choose, your standing policy drinks below 40% of health and leaves a fight below 30%, and it will act for you when you are not here.</div>
+    </div>
+
+    <section class="section verbs">
+      <h2>Where will you begin?</h2>
+      <div class="row"><div><div class="what">Walk to <a class="ref" data-kind="place" data-tip="Dangerous ground&#10;Level 1" href="#">West Field</a></div><div class="cost">Ten minutes on a known road. Hunting is there: fight substantial encounters for XP, col and materials. Death here is permanent.</div></div><a class="btn go" href="#">Go to West Field</a></div>
+      <div class="row"><div><div class="what">Buy what keeps you alive</div><div class="cost">You carry two <a class="ref" data-kind="item" data-rarity="common" data-tip="Herbal Draught II&#10;quick draught&#10;Buy 50 · sell 12 col" href="#"><img class="ic" src="icons/herbal-draught.webp" alt="">Herbal Draughts</a>. The general store sells a Linen Bandage for 20 col and a Field Medkit for 90.</div></div><a class="btn quiet go" href="#">Go to the store</a></div>
+      <div class="row"><div><div class="what">Take a bunk</div><div class="cost">Sleep off wounds and fatigue at a safe inn. Tomorrow the fields will still be there. 10 col for 18 hours.</div></div><a class="btn quiet go" href="#">Rest</a></div>
+      <a class="more" href="#">Everything else the town lets you do</a>
+    </section>
+
+    <div class="clock"><span class="meter" style="--share:0"></span><span>The realm is already moving. If you do not answer, your standing policy acts for you.</span></div>
+
+    <section class="section" style="margin-top:var(--s4)">
+      <h2>Waiting, and in no hurry</h2>
+      <div class="row"><span><a class="ref" data-kind="player" data-tier="0" href="#">Yuto Ito</a>, a friend, asks you to join a band <span class="detail">answer by midnight; nothing is lost by refusing</span></span><a class="btn quiet" href="#">Answer</a></div>
+    </section>
+  </main>
+</div>
+<script>parent !== window && parent.postMessage({ screen: location.pathname.split('/').pop() }, '*')</script>
+</body></html>

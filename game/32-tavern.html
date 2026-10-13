@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Hang out · Mio Nakamura</title>
+<link rel="stylesheet" href="design.css"><link rel="stylesheet" href="game.css"><link rel="stylesheet" href="people.css">
+</head><body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">Aincrad</div>
+    <nav class="side">
+      <a class="here" href="#">Here</a>
+      <a href="#">Pack</a>
+      <a href="#">Map</a>
+      <a href="#">People</a>
+      <a href="#">Mind</a>
+      <a href="#">Journal</a>
+      <a href="#">Messages <span class="count">1</span></a>
+    </nav>
+    <div class="you">
+      <div class="name"><span class="ref" data-kind="player" data-tier="0">Mio Nakamura</span></div>
+      <div class="sub">Level 1 · 0 of 1,000 XP</div>
+      <div class="gauge">Health <span class="meter hp" style="--share:100" data-tip="Health 480 / 480"></span></div>
+      <div class="gauge">Fatigue <span class="meter fatigue" style="--share:0" data-tip="Fatigue 0 / 1,000"></span></div>
+      <div class="gauge">Stress <span class="meter stress" style="--share:0" data-tip="Stress 0 / 100"></span></div>
+      <div class="purse"><small>Purse</small><span style="color:var(--col)">300 col</span></div>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="when"><span>Day 0 · 18:00</span><span>clear</span></div>
+    <div class="kind" style="margin-top:var(--s3)">Hang out · Town of Beginnings</div>
+    <h1 class="display" style="margin-top:var(--s2)">The Silver Shoal</h1>
+    <p class="lede">You know this tavern to stand at III, Adept. Small Beer is 4 col and Barley Ale 12. A session is an evening's talk; who you talk with is the room's doing, those you know best first.</p>
+
+    <section class="section verbs">
+      <h2>Which session?</h2>
+      <div class="row"><div><div class="what">19:00 to 21:00</div><div class="cost">Starts in an hour; the session ends when the hour does, and everyone there is heard out together</div></div><a class="btn go" href="#">Sit down</a></div>
+      <div class="row"><div><div class="what">21:00 to 23:00</div><div class="cost">The late session</div></div><a class="btn quiet go" href="#">Sit down</a></div>
+      <div class="row"><div><div class="what">12:00 to 13:00</div><div class="cost">Tomorrow at noon</div></div><a class="btn quiet go" href="#">Sit down</a></div>
+    </section>
+
+    <div class="cols" style="margin-top:var(--s4)">
+      <section class="section">
+        <h2>What you let slip</h2>
+        <div class="row pick on"><div><div class="what">Open</div><div class="cost">Whatever you hold that is fit to pass: tonight 7 things, the ways to West Field and East Hills among them</div></div><span class="mark"></span></div>
+        <div class="row pick"><div><div class="what">Guarded</div><div class="cost">Keeps back what you found the hard way, even from friends: tonight 5 things, not the two ways</div></div><span class="mark"></span></div>
+        <div class="row pick"><div><div class="what">Secretive</div><div class="cost">Only what is said of people, and who has died: tonight nothing</div></div><span class="mark"></span></div>
+        <p class="note">Talks wanted: <span class="pips"><i class="on"></i><i></i><i></i><i></i></span> 1 of 4. What you pass is kept as you hold it, misinformation included.</p>
+      </section>
+      <section class="section">
+        <h2>Say something yourself</h2>
+        <div class="row ask"><div><div class="what">Tell <a class="ref" data-kind="player" data-tier="0" href="#">Sho Abe</a>: <a class="ref" data-kind="place" href="#">West Field</a> is level 1 ground</div><div class="cost">As you hold it, and from where you had it: certain, seen</div></div><a class="btn quiet" href="#">Tell</a></div>
+        <div class="row ask"><div><div class="what">Say a different level</div><div class="cost">A lie: a figure you do not hold, said as though you did. You write the figure; nothing fills it in for you.</div></div><span class="acts"><span class="field">level</span><a class="btn quiet" href="#">Tell</a></span></div>
+        <p class="note">Only some facts can be lied about: ground danger, prices, skill, the ways between places, what is said of a person. A tavern's standing cannot.</p>
+      </section>
+    </div>
+
+  </main>
+</div>
+<script>parent !== window && parent.postMessage({ screen: location.pathname.split('/').pop() }, '*')</script>
+</body></html>

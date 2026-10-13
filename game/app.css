@@ -1,0 +1,173 @@
+/* app.css: the prototype's three-column shell and the components the screens need beyond the report's stylesheet (report-style/) and the
+   mocks' lane sheets (game.css, core.css, frame.css, fight.css). Every colour is a token; every length is a token or a size a drawing needs
+   (a ring, a slot, a map). Layout: strip on top; left rail (you), centre (the decision), right (context). */
+
+body { padding: 0; }
+.muted { color: var(--muted); }
+.aside { font-weight: 400; margin-left: var(--s2); }
+.unheard { color: var(--muted); font: 400 var(--t-small) / 1.5 var(--serif); margin-top: var(--s2); }
+.chip-btn { font-size: var(--t-small); padding: var(--s1) var(--s2); margin: var(--s1) var(--s1) 0 0; }
+
+/* ---- the strip ---- */
+#strip { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s4); background: var(--surface); border-bottom: 1px solid var(--rule); font: 400 var(--t-small) / 1 var(--serif); }
+#strip .brand { font: 600 var(--t-body) / 1 var(--serif); text-decoration: none; }
+#strip .where { color: var(--muted); }
+#strip .sp { flex: 1; }
+#strip .btn { font-size: var(--t-small); padding: var(--s1) var(--s2); }
+#strip .more-link { color: var(--muted); }
+#strip .stripclock { display: inline-flex; align-items: center; gap: var(--s2); color: var(--muted); }
+#strip .stripclock .meter { width: 96px; --fill: var(--muted); }
+
+/* ---- the three columns ---- */
+#app { display: grid; grid-template-columns: 264px minmax(0, 1fr) 328px; gap: var(--s4); max-width: 1680px; margin: 0 auto; padding: var(--s4); align-items: start; }
+#app[data-bare="1"] { display: block; max-width: 920px; }
+#app .stage.bare { padding-top: var(--s3); }
+#app .rail { position: sticky; top: 56px; max-height: calc(100vh - 72px); overflow-y: auto; scrollbar-width: thin; }
+#app .ctx { min-width: 0; }
+.ctx > .section:first-child, .rail .you { margin-top: 0; }
+.ctx .section { margin-top: var(--s4); }
+.ctx .section:first-child { margin-top: 0; }
+.ctx .row { padding: var(--s1) 0; }
+.ctx .row:not(.dated) > :last-child:not(:only-child) { white-space: normal; text-align: right; }
+.stage { min-width: 0; }
+
+/* ---- the nav ---- */
+nav.side { font: 400 var(--t-body) / 1.4 var(--serif); display: block; }
+nav.side a { display: flex; justify-content: space-between; align-items: baseline; padding: var(--s1) var(--s2); margin: 0 0 0 calc(-1 * var(--s2)); text-decoration: none; color: var(--ink); border-radius: var(--radius); }
+nav.side a:hover { color: var(--ink); background: var(--sunken); }
+nav.side a.here { color: var(--ink); font-weight: 600; background: var(--sunken); }
+nav.side a.unbuilt { color: var(--muted); }
+#app[data-route="fight"] nav.side a:not(.here) { color: var(--muted); pointer-events: none; }
+nav.side .count { font: 600 var(--t-small) / 1 var(--serif); color: var(--accent); }
+nav.side .rule { display: block; border-top: 1px solid var(--rule); margin: var(--s2) 0; }
+
+/* ---- the You card: dials, purse, paper-doll, belt ---- */
+.rail .you { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); }
+.you .meter { width: 100%; margin-top: var(--s1); display: block; }
+.dials { display: flex; justify-content: space-between; margin-top: var(--s3); }
+.dial { position: relative; display: inline-grid; justify-items: center; width: 56px; }
+.dial svg { width: 44px; height: 44px; }
+.dial circle { fill: none; stroke-width: 5; }
+.dial .track { stroke: var(--sunken); }
+.dial .arc { stroke-linecap: round; }
+.dial b { position: absolute; top: 14px; left: 0; right: 0; text-align: center; font: 600 var(--t-small) / 1 var(--serif); }
+.dial i { font: 400 var(--t-small) / 1.2 var(--serif); font-style: normal; color: var(--muted); margin-top: var(--s1); }
+.you .purse { align-items: baseline; }
+.gearbox { display: flex; gap: var(--s3); margin-top: var(--s3); align-items: flex-start; }
+.doll { display: grid; grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(3, 36px); gap: var(--s1); grid-template-areas: ". a-head ." "a-arms a-torso a-weapon" "a-shield a-legs ."; }
+.slot { position: relative; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+.slot.empty { border-style: dashed; background: transparent; }
+.slot .ic { width: 28px; height: 28px; margin: 0; }
+.slot[data-rarity="poor"] { border-color: var(--rarity-poor); } .slot[data-rarity="common"] { border-color: var(--rarity-common); }
+.slot[data-rarity="uncommon"] { border-color: var(--rarity-uncommon); } .slot[data-rarity="rare"] { border-color: var(--rarity-rare); }
+.slot b { position: absolute; right: 2px; bottom: 0; font: 600 var(--t-small) / 1 var(--serif); }
+.belt-wrap small, .you .purse small { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.belt-wrap { display: grid; gap: var(--s1); }
+.belt { display: grid; grid-template-columns: repeat(2, 36px); gap: var(--s1); }
+.belt-wrap .places { margin-top: var(--s1); }
+.pills { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s2); }
+.pill { display: inline-block; font: 400 var(--t-small) / 1 var(--serif); padding: var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: 999px; color: var(--muted); }
+.pill.bad { color: var(--bad); }
+
+/* A two-line ruled row for the narrow context column: a name and a figure, then the detail under them. */
+.stack { padding: var(--s1) 0 var(--s2); border-bottom: 1px solid var(--rule); }
+.stack .top { display: flex; justify-content: space-between; gap: var(--s2); align-items: baseline; }
+.stack .sub { font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
+
+/* ---- the foot of the context column ---- */
+.daystrip { margin: var(--s2) 0 0; }
+.daystrip svg { display: block; width: 100%; height: 34px; }
+.daystrip .track { fill: var(--sunken); stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.daystrip line { stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.daystrip .needle { stroke: var(--accent); stroke-width: 2; }
+.daystrip .win { fill: var(--muted); opacity: .45; }
+.daystrip .ticks { display: flex; justify-content: space-between; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.daystrip figcaption { font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); margin-top: var(--s1); }
+.ctxfoot .clock { margin-top: var(--s2); align-items: flex-start; }
+.ctxfoot .clock .meter { flex: none; width: 72px; margin-top: var(--s1); }
+.ctxfoot .expire { margin-top: var(--s2); }
+.ctxfoot .expire .btn { font-size: var(--t-small); padding: var(--s1) var(--s2); }
+.feed .row.dated { padding: var(--s1) 0; }
+.feed .row.dated .when { flex: 0 0 68px; white-space: nowrap; }
+.feed .row.k-message .detail { color: var(--ink); }
+.feed .row.k-policy .when { color: var(--accent); }
+.feed .row.k-fight .detail, .feed .row.k-death .detail { color: var(--c-battle); }
+
+/* ---- screens ---- */
+.btn { cursor: pointer; font-family: var(--serif); text-decoration: none; }
+a.btn, button.btn { display: inline-block; }
+button.btn.go, a.btn.go { margin-left: auto; white-space: nowrap; }
+.btn.on { border-color: var(--ink); color: var(--ink); background: var(--sunken); }
+.btn.off { color: var(--muted); }
+.seg { display: inline-flex; gap: var(--s1); }
+.verbs .row, .moves .row, .way { min-height: 48px; }
+.row.on .detail { color: var(--ink); }
+.row .what { font: 600 var(--t-body) / 1.3 var(--serif); }
+.facts { gap: var(--s5); }
+.facts .v.xp { color: var(--xp); } .facts .v.col { color: var(--col); } .facts .v.good { color: var(--good); } .facts .v.muted { color: var(--muted); }
+.sheet.arrival { max-width: 880px; margin: var(--s3) auto; }
+.now .answers { flex-wrap: wrap; }
+
+/* frame.css's .figs is a strip of figures; in a way row it is the minutes and the fee, stacked. */
+.ways .way { grid-template-columns: minmax(0, 1fr) 140px auto; }
+.way .figs { margin: 0; padding: 0; border: 0; gap: 0; }
+
+/* ---- a body diagram ---- */
+.body { display: grid; grid-template-columns: 72px 1fr; gap: var(--s3); align-items: center; margin: var(--s2) 0 0; }
+.body svg { width: 72px; height: auto; }
+.body .part { fill: var(--surface); stroke: var(--rule); stroke-width: 1.2; }
+.body .part.eye { fill: var(--muted); stroke: none; }
+.body .part.hurt { fill: var(--bad); stroke: var(--bad); opacity: .55; }
+.body figcaption { font: 400 var(--t-small) / 1.5 var(--serif); color: var(--bad); }
+
+/* ---- the map ---- */
+.mapsvg { display: block; width: 100%; height: auto; }
+.mapsvg line { stroke: var(--rule); stroke-width: 2; }
+.mapsvg line.unseen, .mapsvg line.gate { stroke: var(--muted); stroke-dasharray: 4 4; }
+.mapsvg text { font: 400 var(--t-small) / 1 var(--serif); fill: var(--muted); }
+.figure .mapsvg text, .figure .mapsvg text.name { font-size: var(--t-small); }
+.mapsvg text.name { font-weight: 600; fill: var(--ink); }
+.mapsvg .node circle { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.mapsvg .node.stood circle { fill: var(--ink); }
+.mapsvg .node.unseen circle { stroke: var(--muted); stroke-dasharray: 3 3; }
+.mapsvg .node.here circle { fill: var(--accent); stroke: var(--accent); }
+.mapsvg .node.here text.name { fill: var(--accent); }
+.mapsvg .node.go { cursor: pointer; }
+.mapsvg .node.go:hover circle { stroke-width: 4; }
+.figure .mapsvg.big text.name { font-size: var(--t-body); }
+.figure.map .caption { margin-top: var(--s2); }
+.figure.map .mapsvg { max-height: none; }
+
+/* ---- hunt ---- */
+.fat svg { display: block; width: 100%; height: auto; }
+.fat .bar { fill: var(--fatigue); opacity: .55; stroke: none; }
+.fat .bar.now { opacity: 1; }
+.fat text { font-size: var(--t-small); fill: var(--muted); }
+.fat text.v { fill: var(--ink); }
+
+/* ---- fight ---- */
+.duel { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin-top: var(--s3); }
+.duel .card + .card { margin-top: 0; }
+.moves .go .btn { font-size: var(--t-small); padding: var(--s2); }
+.ctx .round:first-of-type { margin-top: 0; }
+.ctx .log .said { font-size: var(--t-small); line-height: 1.45; }
+
+/* ---- the find box ---- */
+dialog#find { border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--s3); width: min(560px, 90vw); background: var(--surface); color: var(--ink); font: 400 var(--t-body) / 1.5 var(--serif); }
+dialog#find::backdrop { background: var(--scrim); }
+dialog#find form { display: flex; gap: var(--s2); }
+dialog#find input { flex: 1; font: inherit; padding: var(--s2); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); color: var(--ink); }
+dialog#find .hit { display: block; padding: var(--s2) 0; border-bottom: 1px solid var(--rule); text-decoration: none; }
+dialog#find .hit small { color: var(--muted); }
+
+/* ---- the tooltip layer (the report's .tip is position: fixed from the top left) ---- */
+#tips { position: fixed; inset: 0; pointer-events: none; z-index: 90; }
+#tips .tip { pointer-events: auto; }
+
+@media (max-width: 1280px) {
+    #app { grid-template-columns: 232px minmax(0, 1fr) 280px; padding: var(--s3); gap: var(--s3); }
+}
+@media (max-width: 1040px) {
+    #app { grid-template-columns: minmax(0, 1fr); }
+    #app .rail { position: static; max-height: none; }
+}

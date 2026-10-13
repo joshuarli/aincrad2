@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Waiting · West Field</title>
+<link rel="stylesheet" href="design.css"><link rel="stylesheet" href="game.css"><link rel="stylesheet" href="frame.css">
+</head><body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">Aincrad</div>
+    <nav class="side">
+      <a class="here" href="#">Here</a>
+      <a href="#">Realm</a>
+      <a href="#">Pack</a>
+      <a href="#">Map</a>
+      <a href="#">People</a>
+      <a href="#">Mind</a>
+      <a href="#">Journal</a>
+      <a href="#">Messages <span class="count">1</span></a>
+    </nav>
+    <div class="you">
+      <div class="name"><span class="ref" data-kind="player" data-tier="0">Mio Nakamura</span></div>
+      <div class="sub">Level 1 · 80 of 1,000 XP</div>
+      <div class="gauge">Health <span class="meter hp" style="--share:100" data-tip="Health 480 / 480"></span></div>
+      <div class="gauge">Fatigue <span class="meter fatigue" style="--share:0" data-tip="Fatigue 0 / 1,000"></span></div>
+      <div class="gauge">Stress <span class="meter stress" style="--share:0" data-tip="Stress 0 / 100"></span></div>
+      <div class="purse"><small>Purse</small><span style="color:var(--col)">300 col</span></div>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="when"><span>Day 0 · 18:40</span><span>clear</span></div>
+    <div class="kind" style="margin-top:var(--s3)">Floor 1 · <a class="ref" data-kind="place" data-tip="Dangerous ground&#10;Level 1" href="#">field</a></div>
+    <h1 class="display" style="margin-top:var(--s2)">West Field</h1>
+
+    <div class="now">
+      <div class="say">You are hunting at West Field until 19:10.</div>
+      <div class="detail">Nothing needs you before then. At 19:10 the next decision is yours; if you have not answered, your standing policy acts.</div>
+      <div class="answers"><a class="btn quiet" href="#">Queue the next step</a><a class="btn quiet" href="#">Change the policy</a></div>
+    </div>
+
+    <div class="span" style="--at:40">
+      <span class="now-mark">18:40, now</span>
+      <div class="phases">
+        <div class="phase done" style="--w:10"><div class="at"><b>18:00</b> to 18:10</div><p>Walked from the Town of Beginnings</p></div>
+        <div class="phase run" style="--w:60"><div class="at"><b>18:10</b> to 19:10</div><p>Hunting, one hour</p></div>
+        <div class="phase then" style="--w:30"><div class="at"><b>19:10</b></div><p>Yours to answer, or the policy's</p></div>
+      </div>
+    </div>
+
+    <div class="cols" style="margin-top:var(--s4)">
+      <section class="section tempo" style="margin-top:0">
+        <h2>How time passes</h2>
+        <div class="row"><span><span class="what">The realm keeps its own clock.</span> <span class="detail">One minute of the realm is one minute of yours. Closing this page changes nothing.</span></span></div>
+        <div class="row"><span><span class="what">Nobody stops for you.</span> <span class="detail">The others go on acting. Your turn is settled from what you queued, or from the policy.</span></span></div>
+        <div class="row"><span><span class="what">An answer can come early.</span> <span class="detail">Queue the next step now and it begins at 19:10, not before.</span></span></div>
+      </section>
+      <section class="section" style="margin-top:0">
+        <h2>If no answer comes at 19:10</h2>
+        <div class="row"><span class="detail">In a fight</span><span>drinks below 40% of health, leaves below 30%</span></div>
+        <div class="row"><span class="detail">In company</span><span>tavern talk 1, shares openly</span></div>
+        <div class="row"><span class="detail">Fights</span><span>by habit</span></div>
+        <div class="row"><span class="detail">Otherwise</span><span>waits where you stand</span></div>
+        <a class="more" href="#">Change what acts for you</a>
+      </section>
+    </div>
+
+    <section class="section">
+      <h2>Waiting for you</h2>
+      <div class="row"><span><a class="ref" data-kind="player" data-tier="0" href="#">Yuto Ito</a> asks you to join a band <span class="detail">answer by midnight</span></span><a class="btn quiet" href="#">Answer</a></div>
+      <div class="row"><span class="detail">Last: walked to West Field, 10 minutes, +80 XP</span><span></span></div>
+    </section>
+  </main>
+</div>
+<script>parent !== window && parent.postMessage({ screen: location.pathname.split('/').pop() }, '*')</script>
+</body></html>

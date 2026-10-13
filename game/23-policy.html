@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Standing policy</title>
+<link rel="stylesheet" href="design.css"><link rel="stylesheet" href="game.css"><link rel="stylesheet" href="self.css">
+</head><body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">Aincrad</div>
+    <nav class="side">
+      <a href="#">Here</a>
+      <a href="#">Pack</a>
+      <a href="#">Map</a>
+      <a href="#">People</a>
+      <a href="#">Mind</a>
+      <a href="#">Journal</a>
+      <a href="#">Messages <span class="count">1</span></a>
+    </nav>
+    <div class="you">
+      <div class="name"><a class="ref" data-kind="player" data-tier="0" href="#" style="text-decoration:none">Mio Nakamura</a></div>
+      <div class="sub">Level 2 · 280 of 1,150 XP</div>
+      <div class="gauge">Health <span class="meter hp" style="--share:97" data-tip="Health 776 / 800"></span></div>
+      <div class="gauge">Fatigue <span class="meter fatigue" style="--share:59" data-tip="Fatigue 588 / 1,000"></span></div>
+      <div class="gauge">Stress <span class="meter stress" style="--share:0" data-tip="Stress 0 / 100"></span></div>
+      <div class="purse"><small>Purse</small><span style="color:var(--col)">393 col</span></div>
+    </div>
+  </aside>
+
+  <main class="stage">
+    <div class="when"><span>Day 0 · 21:20</span><span>clear</span></div>
+    <div class="kind" style="margin-top:var(--s3)">Your standing policy</div>
+    <h1 class="display" style="margin-top:var(--s2)">When no answer comes</h1>
+    <p class="lede">The realm does not wait. When you are away, or a moment is over before you answer, these are the habits that act for you. Each is changed at once and holds until you change it.</p>
+    <div class="now">
+      <div class="say">Your fights are fought by habit.</div>
+      <div class="detail">No fight waits for you. Set to by hand, each decision in a fight is put to you before the realm moves on.</div>
+      <div class="answers"><span class="choice"><a class="on" href="#">Habit</a><a href="#">By hand</a></span></div>
+    </div>
+    <section class="section">
+      <h2>Health</h2>
+      <div class="ladder tall" style="margin-top:var(--s3)">
+        <span class="track"><span class="meter hp" style="--share:97"></span><i class="set" style="--at:30"></i><b style="--at:30;transform:translateX(-100%)">leave&nbsp;</b><i class="set" style="--at:40"></i><b style="--at:40;transform:none">&nbsp;drink</b></span>
+        <span class="words"><i style="--at:0">0</i><i style="--at:29;transform:translateX(-100%)">240</i><i style="--at:41">320</i><i style="--at:100;transform:translateX(-100%)">now 776 of 800</i></span>
+      </div>
+    </section>
+    <section class="section" style="margin-top:var(--s2)">
+    <div class="reflex"><div><div class="what">Drink a draught when hurt</div><div class="says">You drink from your belt once health is below <b>40%</b>, which is under 320 of your 800. Your belt holds Herbal Draught II ×2.</div></div><a class="btn quiet" href="#">Change</a></div>
+    <div class="reflex"><div><div class="what">Leave a fight when hurt</div><div class="says">You break off once health is below <b>30%</b>, under 240. In a band you lead, any member falling below it ends the fight for all.</div></div><a class="btn quiet" href="#">Change</a></div>
+    <div class="reflex"><div><div class="what">Fights you notice first</div><div class="says">Applies only when you see the other side before it sees you. A band you are in follows its leader.</div></div><span class="choice"><a class="on" href="#">Avoid the stronger</a><a href="#">Take the weaker</a><a href="#">Always fight</a></span></div>
+    <div class="reflex"><div><div class="what">Where you lie down</div><div class="says">When you rest away from a home of your own. A bunk is bare, 10 col; a room is plain, 30; the rough is wretched and free.</div></div><span class="choice"><a href="#">Rough</a><a class="on" href="#">Bunk</a><a href="#">Room</a></span></div>
+    <div class="reflex"><div><div class="what">What you let slip</div><div class="says"><b>Open</b> shares what you know. <b>Guarded</b> keeps back what is secret, even from friends. <b>Secretive</b> says only reputation, and of people only who has died.</div></div><span class="choice"><a class="on" href="#">Open</a><a href="#">Guarded</a><a href="#">Secretive</a></span></div>
+    <div class="reflex"><div><div class="what">Talk at the tavern</div><div class="says">Conversations you want in a session, one to four.</div></div><span><span class="pips"><i class="on"></i><i></i><i></i><i></i></span><a class="btn quiet" href="#">More</a></span></div>
+    </section>
+    <div class="clock"><span>Until you answer, this policy acts for you.</span></div>
+  </main>
+</div>
+<script>parent !== window && parent.postMessage({ screen: location.pathname.split('/').pop() }, '*')</script>
+</body></html>
