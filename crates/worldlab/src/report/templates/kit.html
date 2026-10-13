@@ -10,7 +10,7 @@
         <div class="items">{% for thing in things %}<span>{{ thing.name }}{% if thing.note %}<span class="n">{{ thing.note }}</span>{% endif %}</span>{% endfor %}</div>
     {% endif %}
 {% endmacro %}
-{{ row(purse_label, "", purse) }}
+{{ row("Purse", "", purse) }}
 {{ items("Equipped", equipped) }}
 {{ items("Belt", belt) }}
 {{ items("Pack", pack, pack_held) }}

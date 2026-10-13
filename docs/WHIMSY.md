@@ -233,8 +233,8 @@ the same acts as any controller. A controller sees `WhimsyStatus`: journal, foun
 ## 6. On the page, and measured
 
 The history's "Small wonders" panel (`crates/worldlab/src/report/whimsy.rs`) lists each
-moment first found in the span told, under its given name. "The kitchen and the line"
-(`report/work_bouts.rs`) shows retained bouts per dish or fish, replayed from engine events.
+moment first found in the span told, under its given name. The Records destination's kitchen
+(`report/records.rs`) shows retained bouts as a histogram of grades and a bar per dish or fish, read from engine events.
 Every whimsy chronicle kind has a telling sentence, so life stories tell finds, names,
 keepsakes, gifts and picnics.
 

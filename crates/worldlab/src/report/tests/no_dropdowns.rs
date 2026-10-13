@@ -59,7 +59,7 @@ fn a_crime_ledger_is_shown_whole() {
         saved.world.crimes.ledger.push(crime);
     }
     let html=render(&saved);
-    assert!(html.contains("<div class=\"crime-ledger\">")&&html.contains("class=\"crime-part\""),"the fixture holds a ledger with a part");
+    assert!(html.contains("data-part=\"thefts\""),"the fixture holds a ledger with a part");
     assert_shown_whole(&html,"the crime ledger");
 }
 
