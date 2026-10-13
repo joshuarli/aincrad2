@@ -126,8 +126,18 @@ builds and World guards passed at `cc9ec802`; logs are
 
 BattlePack implementation `faf384b3` is root-integrated at `1162d640`, with
 reader-only independent approval `5f6fabc6` integrated at `4b682461`: 1,343 paired
-controls passed, including 306 complete native projections. Retained owner
-guards and the full-body Release route are still in flight. These standalone
+controls passed, including 306 complete native projections. Standalone owner
+guards remain in flight. The full-body Battle Release route is integrated at
+`f0b70b52`, with independent reviews `c1b9696d`/`78cae012` at root
+`5e15722a`/`2dcaf14e`. Eight exact reviewed closure replacements are registered
+at `9d6b9f76`; retained acceptance and trailing-byte guards are integrated at
+`eb33d323`/`8b87ecae`. The merged proof gate at `4bd0a2b8` passed all 722
+registered theorems in 59 modules, the allowed-axiom audit, all six current
+reader/routing guard files, and fresh kernel replay. Its log is
+`.work/evidence/proof-gate-full-battle-route-4bd0a2b8.log`. The Battle-order
+theorem now explicitly assumes a complete-reader decode refusal instead of a
+partial framing refusal. World Release routing and a separate cumulative
+body-budget module are in flight. These standalone
 reader reviews establish neither universal parity, runtime validity nor the
 shared six-pack budget contract.
 
