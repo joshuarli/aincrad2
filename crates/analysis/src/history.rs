@@ -643,6 +643,10 @@ mod tests {
         let mut sold = of_kind(&content, "fact-sold", 1, 10, &[0, 1], 280);
         sold.fact = Some(a2_sim::state::FactKey { kind: deed, a: 0, b: u32::from(kept.0) });
         assert_eq!(sentence(&world, &sold, &[]), "Shun Ito sold Riku Sasaki word of the report that Shun Ito kept word for 280 col.");
+        // A deed is a clause after whoever did it: one the pack describes as a noun phrase ("Broken word.") is worded as the act.
+        let broken = content.deeds.iter().find(|deed| deed.name == "broken-word").unwrap().id;
+        sold.fact = Some(a2_sim::state::FactKey { kind: deed, a: 0, b: u32::from(broken.0) });
+        assert_eq!(sentence(&world, &sold, &[]), "Shun Ito sold Riku Sasaki word of the report that Shun Ito broke their word for 280 col.");
         let skill = content.facts.iter().find(|fact| fact.name == "player-skill").unwrap().id;
         sold.fact = Some(a2_sim::state::FactKey { kind: skill, a: 1, b: 0 });
         assert_eq!(sentence(&world, &sold, &[]), format!("Shun Ito sold Riku Sasaki word of what Riku Sasaki can do with {} for 280 col.", content.skills[0].name));
