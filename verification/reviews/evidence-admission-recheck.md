@@ -27,8 +27,9 @@ written. Synthetic certificates used by admission tests are confined to scratch.
 
 The follow-up closes the original producer findings R3–R5 at `3622303f` and
 the original conform boundary reproductions R6 at `dfa70749`. The additional
-unsupported-outcome finding R7 remains open; ordinary conform `/2` consumption
-is a separately acknowledged migration dependency. R2 is closed by the independently
+unsupported-outcome finding R7 is independently closed at `86217e78`, with
+initialization authority from `3e76494c`. Ordinary conform `/2` consumption is
+rechecked at `5ce31d1e` with fixture migration `76384ccf`. R2 is closed by the independently
 rechecked helper and caller preflights at `9279d71f` and `9bfeef5e`; R1 is closed
 by the independently rechecked `65386ea5` fix. The original seven minimized defect
 classes have direct replacement guards, including the materialized release
@@ -37,7 +38,11 @@ not a new evidence false pass.
 This is not approval of a complete dossier, the production engine, formal proof
 claims, or the separately planned mutation-certificate export integration.
 
-### R7 · P2 · Unsupported outcomes can be relabelled as passing conformance
+### R7 · resolved · Unsupported outcomes could be relabelled as passing conformance
+
+Originally P2 at `dfa70749`; both original reproductions independently reject
+at `86217e78` after `3e76494c`, consumed as `9ae0573f` and `feb2816b`.
+The original red evidence below remains unchanged.
 
 - **Area:** Verification evidence
 - **Where:** `verification/adapter/src/trace.rs:458`,
@@ -75,8 +80,8 @@ why guarding only initialization is insufficient.
 ### R6 · resolved · Conform completion was not bound to nominal step boundaries
 
 Originally P2 at `3622303f`; its original two reproductions independently
-reject at `dfa70749`, consumed in this worktree as `40782ffa`. R7 is a distinct
-remaining outcome-consistency boundary, not a claim that the original nominal
+reject at `dfa70749`, consumed in this worktree as `40782ffa`. R7 was a distinct
+outcome-consistency boundary, not a claim that the original nominal
 step-count fix failed.
 
 - **Area:** Verification evidence
@@ -127,13 +132,88 @@ Explicit null note remains accepted. Self-consistent altered records with wrong
 ID, kind, profile, domain or parameters reject even when their prefix is changed
 to match. The five focused owner initialization/corpus/wire regressions pass.
 
-The ordinary dossier conform consumer is a known separate migration dependency.
+The ordinary dossier conform consumer was a known separate migration dependency.
 The preserved `reviewer_dependency_ordinary_reader_accepts_current_conform_wire`
 has a nonempty actual one-step serializer control: the prior wire shape passes
 the ordinary reader, while the real `/2` report returns
 `unknown or unqualified report schema/kind`. Its readiness assertion exits 101
-at the pre-migration reader. This dependency is already being implemented by
-its owner and is not reported as an unexpected new defect in the core fix.
+at the pre-migration reader. It was not reported as an unexpected new defect in
+the core fix; the final bounded migration recheck follows.
+
+### Final conform `/2` producer and consumer recheck
+
+The exact core commits `3e76494c` and `86217e78`, ordinary consumer `5ce31d1e`
+and fixture follow-up `76384ccf` are consumed in this review tree. These checks
+use actual current trace, driver, wire2, synthetic-counter and shared prefix
+authority modules, with copied unchanged private mutation/reproduction readers
+exposed only in disposable scratch. No historical witness is executed again.
+
+The original R6 prefix omission and nominal zero-versus-one-step mismatches
+remain nonpassing. R7's genuine Unsupported initialization relabelled Pass and
+actual Unsupported second transition appended to a claimed passing prefix now
+both print `accepted=false`. Applied zero-step and one-step controls pass;
+genuine defined initialization refusal (`limit=0`) and later refusal
+(`add(n=-1)`) pass. A closed model without observed initialization remains
+nonpassing. Mandatory/closed initialization, required-nullable note, wrong
+record ID/kind/profile/domain/params and strict nominal step bindings remain
+covered by the preserved independent checks.
+
+Before these final fixes, an independent two-step applied report admitted all
+13 replacements of its final retained transition: non-JSON, noncanonical,
+wrong ID, kind, profile or domain, nonempty implementation, unchained pre-state,
+null pre-state, applied null post-state, nonprojection post-state, Unsupported
+and IntegrityFailure. The preserved pre-fix binary's refusal assertion fails.
+The same 13 variants now reject in both `actual_detector_report` and the
+ordinary dossier conformance reader, while the unchanged nonempty actual writer
+report passes both. The ordinary reader also independently rejects a zero-step
+Unsupported initialization relabelled Pass and preserves genuine initialization
+and later defined-refusal reports. Its positive `/2` control returns
+`(Pass, true)`; legacy schema-less evidence rejects.
+
+Independent corpus-binding checks use genuinely executed `add(n=1)` and
+`add(n=2)` cases, and `roll(bound=3)` with random supplies `[37]` and `[38]`.
+Each report passes against its matching nomination and rejects the other
+nomination, despite equal identities and step counts. The corresponding two
+owner regressions and partial-failure retained-prefix regression pass. This
+checks request/draw binding, not independent semantic truth.
+
+An independent test-only panicking transition driver and a model returning the
+same actual integrity-failure shape exercise the real writer: it returns
+`Fail`, exact note `matched step 1 integrity failure: unclassified`, one
+retained transition, and no semantic divergences. The shared reader accepts
+that diagnostic shape and rejects relabelling it Pass. The focused actual
+initialization-panic writer control and both owner integrity-diagnostic
+non-detection tests pass. The initial scratch model incorrectly retained clean
+step events, producing a real event divergence; removing those events to match
+the actual panic record made this a genuine matched-outcome control. That
+scratch failure is not a production defect.
+
+All six owner dossier conformance tests pass after `76384ccf`: genuine writer
+reports, legacy refusal, typed initialization and chained/refused transitions,
+case-prefix identities, four no-state Pass contradictions, and raw duplicate
+fields. The earlier two handcrafted fixture positives fail on the stricter
+authority before this fixture migration; no permissive fallback was added.
+The existing raw JSON decoder already rejects duplicate fields, so no new
+reader change or fresh duplicate-field finding is claimed.
+
+Focused commands use the existing cached dependencies and compile only the
+scratch test executable:
+
+```sh
+bash .work/tmp/compile-probe.sh .work/tmp/evidence-probe-final.rs .work/tmp/evidence-probe-final
+.work/tmp/evidence-probe-final mutation::tests::reviewer_r6 --nocapture --test-threads=1
+.work/tmp/evidence-probe-final mutation::tests::reviewer_prefix_authority_rejects_malformed_or_unchained_transition_records --exact --nocapture
+.work/tmp/evidence-probe-final mutation::tests::reviewer_nominal_input_and_random_supply_are_not_substitutable --exact --nocapture
+.work/tmp/evidence-probe-final mutation::tests::reviewer_ordinary_reader_preserves_actual_refusals_and_rejects_unsupported_pass --exact --nocapture
+.work/tmp/evidence-probe-final mutation::tests::reviewer_current_ordinary_reader_rejects_legacy_and_accepts_conform_wire --exact --nocapture
+.work/tmp/evidence-probe-final reviewer_writer::matched_transition_panic_is_diagnostic_fail_without_invented_divergence --exact --nocapture
+.work/tmp/evidence-probe-final reproduce::tests::dossier_conformance --nocapture --test-threads=1
+```
+
+This closes only the enumerated report admission, writer-diagnostic and ordinary
+consumer migration boundaries. No native information/privacy stub is invoked.
+There is no actual mutation campaign, production/workspace build, external
+oracle qualification, complete dossier/policy pass or historical witness rerun.
 
 ### R3 · resolved · Producer descriptors certified empty, incomplete and ambiguous reports
 
