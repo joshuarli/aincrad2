@@ -117,3 +117,81 @@ gates, or create a nomination. No performance result is claimed.
 `git diff --check` passes. The scoped `mdtool check --untracked` was stopped after
 over a minute without output; its repository-context scan was not counted as a
 pass. The review has no new Markdown links or external references to validate.
+
+## Lifecycle consumer review
+
+Additional scope: `c526518b` for reproduction and proof stages;
+`6f9ca957` plus `adf0f003` for workflow consumers. The independently reviewed
+shared reservation helper is assumed here. Approve the reproduction owner
+migration within this scope. Workflow ownership and sticky cleanup recording are
+sound locally, but workflow approval awaits the dispatch fence below.
+
+### P2: full-workflow continuation bypasses the terminal invocation guard
+
+Where: `verification/adapter/src/workflow.rs:182`,
+`verification/adapter/src/workflow_cli.rs:266`, `:439`, `:501`, `:556`, `:1595`.
+
+The workflow intentionally continues after a failing row. Its owned command
+helper checks the guard, but the full-check dispatcher does not. Thus a cleanup
+failure or retained pending child from the proof or negative-fixture step leaves
+the guard terminal while reference conformance still starts oracle sessions via
+`conform::run`, `compare::run` and the recipe model factory. Information checks
+also start their existing oracle work without an invocation fence.
+
+The counterexample is an exact reachable ordering: the proof step records a
+cleanup failure; the negative-fixture owned command refuses its terminal guard;
+the next reference-conformance row dispatches without consulting that guard and
+launches an oracle. The cleanup failure remains visible at final shutdown, but
+does not stop the intervening effects. The existing continuation test proves
+later callbacks run after failure; downstream oracle spawns and the missing guard
+are established from source. No complete full workflow was executed.
+
+Smallest correction: check the invocation guard at the full-check dispatch
+boundary, retaining nonstarted failure rows in the closed report. Pure failed
+results with successful cleanup must still allow later work. Add a focused test
+that marks the guard terminal, invokes a later effectful check with a marker,
+and requires refusal before marker creation; include an active-guard ordinary
+failure control. Fix with: `lifecycle-concurrency`, `isolate-effects`.
+
+### Cleared ownership paths
+
+Reproduction and both workflow child wrappers transfer the member to the
+invocation immediately on the first wait error, before retries or diagnostic
+formatting. Cleanup retains deadline-limited members as owned children and
+lost-wait members as observe-only children. The group helper holds the anchor
+through its signal helper's lifetime; consumers never signal a reaped leader's
+numeric group themselves. Completed cleanup errors are recorded in the guard
+before owner Drop or a later reproduction phase. The reproduction cached-error
+path also records its error. Ordinary child nonzero exits remain semantic
+failures with clean ownership, and do not themselves make cleanup terminal.
+
+Proof stages share one execution deadline; incomplete or failed stages prevent
+later proof stages. A cleanup failure is fatal to the stage/recipe loop. Error
+strings retain the original wait error, timeout or child exit alongside cleanup
+diagnostics. Pending ownership remains typed in the invocation rather than being
+represented only by those strings.
+
+Focused private controls passed: two reproduction supervisor tests, two
+reproduction runner tests, three `child_owner` workflow tests, four pure full-report
+tests, the make-owner success/failure/timeout control, and the nonzero-exit/output
+control. The make-owner control initially lacked its required `TMPDIR`; it passes
+with the primary repository's `.work/tmp`. These artifacts compile the current
+consumer source against reused native dependencies from before the presentation
+merge. They exercise harness lifecycle only and do not qualify current native
+semantics, the actual CLI entry path, a real proof pipeline or a nomination.
+
+### Root integration conditions
+
+The final driver must route every effectful entry through one invocation owner
+and its guard, including dossier creation, parity, reproduction, workflow, and
+the separately reviewed matrix consumers. Setup failure must still reach bounded
+shutdown and retain its primary diagnostic. All guards, reserved groups and owned
+wrappers must be released before mutable shutdown. A shutdown error must force a
+nonpassing CLI result even if the operation's own result was successful.
+
+`04e1a35f` supplies the required setup-error/shutdown ordering and recognizes the
+literal anchor/probe modes only as the sole argument; root-owned final caller
+plumbing must preserve that behavior. An independently built current actual
+driver must check those hidden modes and all migrated entry signatures before
+any claim of CLI qualification. The current helper explicitly refuses unaudited
+targets; it must not silently restore numeric-group signaling on them.
