@@ -267,3 +267,16 @@ The statement, model definitions, profile and reviewed semantic claim are
 unchanged from this review; reviewer metadata alone binds its approval. Exact
 subject equality against the export was checked with `jaq`. The seven rejected
 complete claims remain rejected and have no approval certificate from this lane.
+
+## Exact rejected-review retention
+
+The current subject export under `review-subjects-retention-7086cc69` supplies
+the exact subjects for TIM-01, TIM-03, TIM-05, TIM-06, TIM-07, TIM-09 and TIM-10.
+Their reviewed semantic claim fields were compared with this review's contract
+entries and remain unchanged. Each canonical JSON record copies its exported
+subject exactly, names reviewer `formal-time-current`, and records decision
+`rejected`. Exact certificate equality against that export was checked with
+`jaq`. Short canonical Markdown summaries link to this complete independent
+review. These records retain completed negative reviews; a validator rejection
+is their intended result. No rejected statement, proof, profile or contract
+status was changed, and TIM-04's approval remains as recorded above.
