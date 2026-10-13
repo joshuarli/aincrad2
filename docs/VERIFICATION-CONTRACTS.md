@@ -6,13 +6,11 @@ Rust execution correct. The contract register is `verification/contracts/*.json`
 the semantic profile, transition and extraction inventories, surface classifications,
 reviews, fixed corpora and mutation detectors are separate inputs.
 
-The current campaign report is developmental. At the 2026-10-13 integration
-snapshot, the Lean gate registered 718 theorems across 59 modules and passed fresh
-kernel replay with zero non-allow-listed axioms. These totals describe the formal
-closure only. The full profile and its current implementation, extraction, review,
-matrix and mutation evidence remain nonpassing; see
-[the status report](../verification/REPORT.md) before interpreting individual
-records as a qualification.
+The current campaign report is developmental; see
+[the status report](../verification/REPORT.md) for the latest gate and open evidence
+admission finding. Dossier `/4` adds typed source-snapshot retention, while the
+runtime mutation report handler remains unqualified. The report distinguishes
+that implementation status from the proof totals and historical observations.
 
 Evidence classes remain separate: `model-proof`, `instance-proof`, `checker-run`,
 `conformance`, `bounded-exhaustive`, `recovery-drill` and `mutation-detection`. A model

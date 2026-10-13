@@ -1,17 +1,19 @@
 # Verification status report
 
-Status: **developmental; campaign open**. This report describes the integrated
-development tree at `fab31c7076ffd5affb78029bf64a2754781f4854` on 2026-10-13. It is
-not a release qualification, certification, or proof that the Rust simulation
+Status: **developmental; campaign open**. This report describes the integration
+tree at `e9e502547b269e0fde5b0ec636cf80c1c531d92e` on 2026-10-13. It is not a
+release qualification, certification, or proof that the Rust simulation
 implements every modeled rule.
 
 ## What the current evidence establishes
 
-The registered Lean gate contains 718 theorems in 59 modules, reports zero
-non-allow-listed axioms, and passed fresh kernel replay on this development
-subject. These are claims about the registered Lean closure and its axiom policy;
-they do not establish Rust refinement. The proof source and theorem registry are
-under `verification/lean/` and `verification/contracts/registry`.
+The latest recorded central Lean gate, at `fab31c7076ffd5affb78029bf64a2754781f4854`,
+contains 718 registered theorems in 59 modules, reports zero non-allow-listed
+axioms, and passed fresh kernel replay. Commit `ea08d600` adds two theorem rows;
+the central gate has not been rerun on them, so they are not included in a new
+passing total. These results concern the registered Lean closure and axiom policy;
+they do not establish Rust refinement. The source and registry are under
+`verification/lean/` and `verification/contracts/registry`.
 
 The R6 mutation campaign has developmental detections for all 24 canonical
 mutations across two pinned subjects. It is not a complete 24-mutation run on one
@@ -40,11 +42,20 @@ records mark all 50 rows `not-run`; historical narrow observations for A42 and
 A44 do not satisfy their case/control/detector requirements
 ([matrix-evidence.json](corpus/matrix-evidence.json)).
 
-The source snapshot v4 and runtime report-handler work remain in flight and are
-not treated as ready evidence interfaces. The full session oracle, fine-input
-sorting proof and entrywise transfer-balance proof remain parked after three
-failed approaches; the session handoff records its supported slice and gaps
-([time-session-w2-handoff.md](time-session-w2-handoff.md)).
+Typed source-snapshot retention is now integrated in dossier `/4`. It preserves
+the one exact in-tree presentation alias; ordinary inputs, including releases and
+executables, still reject links. The runtime report handler remains in flight.
+The full session oracle, fine-input sorting proof and entrywise transfer-balance
+proof remain parked after three failed approaches; the session handoff records
+its supported slice and gaps ([time-session-w2-handoff.md](time-session-w2-handoff.md)).
+
+An independent evidence-admission recheck found an open P2 defect in
+release-corpus mutation evidence: the admission subject binds recipes but omits
+the materialized release consumed by the detector. Changing that release can
+therefore leave an old record admitted. The review is in progress and does not
+approve qualification ([evidence-admission-recheck.md](reviews/evidence-admission-recheck.md)).
+The core/schema update is underway; release-corpus mutation evidence remains
+nonpassing until the actual artifact identity is bound and rechecked.
 
 ## Closing work still required
 
