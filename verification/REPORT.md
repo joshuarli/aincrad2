@@ -1,7 +1,7 @@
 # Verification status report
 
 Status: **developmental; campaign open**. This report describes the current
-integration on 2026-10-13. It is not a release qualification, certification,
+integration at `d7770066` on 2026-10-13. It is not a release qualification, certification,
 or proof that the Rust simulation implements every modeled rule.
 
 ## What the current evidence establishes
@@ -24,6 +24,8 @@ remains globally disabled pending stable fresh mutant artifacts. Older
 `a2-verification-mutation-detection/2` records are rejected; see
 [mutation-run-results.md](mutation-run-results.md) and the [independent
 recheck](reviews/evidence-admission-recheck.md).
+Ignored-IPC mutation preparation is ready but not integrated; no actual mutation
+was run from it.
 
 Thirteen narrow native server and hybrid recovery records passed twice against
 the development server/release subject at `984f2d77`. They do not qualify the
@@ -49,8 +51,16 @@ and A44 still lack the required
 case/control/detector binding ([matrix-evidence.json](corpus/matrix-evidence.json),
 [matrix review](reviews/matrix-runner-adversarial.md)).
 
-Paired A38/A42 inputs are integrated, but the A42 actual producer at `478` is
-awaiting root integration and review. No PostgreSQL run is claimed.
+Paired A38/A42 inputs with labels `1632` are integrated. The A42 actual producer
+`478` and fix `11c093cb` are integrated; independent review closed four original
+findings, confirmed five guards, and records 12 owner-focused tests in review
+`2c9`. Strict CLI wrapper `46` is integrated on `lean` but not wired on `main`.
+No PostgreSQL run, nomination or run metadata is claimed.
+
+A18-F17 is integrated for one 12-to-3 ward-tick leaf pair. Cached `0b` and new
+`09f` oracle runs each passed two cases with nine steps per case, comparing an
+intercept actor with two arms against an expired actor with one head. This is
+developmental evidence only; all 50 R8 rows remain `not-run`.
 
 Typed source-snapshot retention is now integrated in dossier `/4`. It preserves
 the one exact in-tree presentation alias; ordinary inputs, including releases and
@@ -69,9 +79,9 @@ stable fresh mutant artifacts.
 The Codex v4 manual reader covers the frozen format. Rust comparison covers
 decoded fields, accounting and standalone errors, with bad-magic/truncated-header
 errors normalized to `Codex.ReadError.decode`. The seven Lean routing controls
-check release tokens; they are not actual Rust release-loader comparisons.
-Scoped evidence includes 127 paired inputs, seven routing cases, 12 witness cases
-and 19 exact proof-closure fingerprints reviewed and replaced. This does not
+check release tokens, not actual Rust release-loader parity; the 127 paired inputs
+do not compare all token-role classes. Scoped evidence also includes 12 witness
+cases and 19 exact proof-closure fingerprints reviewed and replaced. This does not
 establish a universal reader-correctness theorem, the full 6,490-field extraction,
 the shared six-pack budget, or an actual closing release claim. The strict core
 producer emits breaking typed-reference `a2-mutation-certificates/2`;
@@ -81,6 +91,10 @@ Independent review has reproduced incomplete/ambiguous raw-report handling (R3),
 interrupted self-test handling (R4), and clean-baseline alias writes before later
 rejection (R5). Owners are fixing these; none is closed. The independent review
 reports are integrated at `917c89ed`.
+
+Shared producer change `362` is ready but not root-merged; 21 owner-focused serial
+tests passed. Its R3/R4/R5 recheck is still running, so consumer/runtime admission
+remains disabled.
 
 The full session oracle, fine-input sorting proof and entrywise transfer-balance
 proof remain parked after three failed approaches; the session handoff records
@@ -98,10 +112,10 @@ path asserts admission requirements ([held-out test](adapter/tests/heldout_sessi
 structural-contrast false pass is fixed and independently rechecked. These
 verification updates changed no production simulation code. The ER script fix
 passed six central checks and seven independent probes; these are integrated at
-`984a`. The latest workflow corrections are not yet integrated. Independent
-checks closed WF1 and WF4; WF2
-still has a zero-step issue, and WF5/WF6/WF7 plus empty arithmetic coverage remain
-active. No full workflow run has qualified the profile.
+`984a`. Workflow correction `e2` is ready but not integrated; independent recheck
+is running. WF1 and WF4 are closed; WF2 still has a zero-step issue, and
+WF5/WF6/WF7 plus empty arithmetic coverage remain active. No full workflow run has
+qualified the profile.
 
 ## Closing work still required
 
