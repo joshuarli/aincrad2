@@ -8,7 +8,7 @@ is a deliverable and does not exist yet.
 
 ## Current execution
 
-Branch `lean` includes user `main` at `359dbe47`, merged into `lean` as `bd652fe9`,
+Branch `lean` includes user `main` at `c3940348`, most recently merged as `5c1b2577`,
 plus the caller-level archive containment preflight and recent verification corrections. The previous
 handoff below is a dated starting-state record, not the current task list.
 
@@ -16,10 +16,11 @@ Current work tracks bounded dossier admission, mutation-subject hardening, workf
 reporting and independent native-boundary review in staggered owner lanes. Formal review remains separate from
 implementation review. The dated Previous handoff below remains a paused starting-state record.
 
-The fresh root `make verification-check` at `a27138e7` passed: 722 registered
+The fresh root `make verification-check` at `1734ffeb` passed: 722 registered
 theorems in 59 modules, zero axioms outside `[propext, Classical.choice,
-Quot.sound]`, Codex and Telling reader guards, and fresh root-kernel checking.
-The retained log is `.work/evidence/proof-gate-integrated-removal.log`. The earlier
+Quot.sound]`, Codex, Telling, Story and Narration reader guards, and fresh root-kernel checking.
+The retained log is `.work/evidence/proof-gate-story-narration-routes.log`; the
+preceding removal gate is `.work/evidence/proof-gate-integrated-removal.log`. The earlier
 gate at `09f0b49c` recorded 720 theorems and is historical, not current evidence.
 These bounded predicates do not prove universal settlement convergence or Rust
 refinement. Dossier source-snapshot schema `/4` preserves the validated
@@ -59,12 +60,16 @@ and 13/13 integrated checks. The matrix and matrix-runner checks passed 29/29 in
 These focused results do not qualify a closing-subject mutation or matrix run. A new R6 finding concerns
 omitted nominal trace steps and shared initialization. Strict conformance `/2` with explicit initialization
 is root-integrated at `d584`/`a8`; the full-prefix input random chain (`862`) is integrated at root `4d581`.
-Owner checks passed 9 conform, 2 integrity and 17 trace cases, but these are not central checks. Dossier
-fixture `763` passed six owner conform checks at root `b552`, also not a central check. The raw-duplicate-field
+Central tests at frozen `b552614f` passed 31 mutation, 26 reproduction and 18 trace tests;
+the two ignored reproduction witnesses were not rerun. Logs are
+`.work/evidence/mutation-conform-v2-b552614f.log`,
+`.work/evidence/reproduce-conform-v2-b552614f.log`, and
+`.work/evidence/trace_tests-conform-v2-b552614f.log`. The raw-duplicate-field
 concern was withdrawn: existing `decode_json` rejects it, so no false-pass or refactor is claimed. Independent
-R6/R7 rechecks are still running; do not mark R6 closed before they finish. Runtime admission remains disabled.
-The focused Rust Cargo test compile frozen at `b552` is running
-(`.work/evidence/adapter-build-conform-v2.log`); no current central Rust pass is claimed. Ignored-IPC
+evidence-admission findings R6/R7 are closed by review `b6c68ada`; that does not
+qualify the campaign's full mutation or extraction requirements. Runtime admission remains disabled.
+The focused test and CLI builds at `b552614f` completed; this pin predates the newest
+report/content fixes on main and is not a current closing subject. Ignored-IPC
 preparation (`c5`/`5cdf`/`a0`) is integrated. The single-invocation physical IPC witness frozen at
 `1c3c0076` is historical; read-only review `527` at root `04fb` passed.
 Its status remains `policy_qualified=false`; it is not current-main qualification. The standard-library-only
@@ -80,8 +85,15 @@ claimed.
 The pair writer does not attest that caller-supplied observations came from the named execution.
 
 Four A11/A12/A17 pair definitions (`928`) are integrated at `50d`. The cached
-A12 both-dead comparison is historical only; current BTL-12/18 conformance has
-not been run. D128 cancels all startup/released due-now work and resets clocks on
+A12 both-dead comparison is historical only. A focused post-D128 comparison at
+frozen `b552614f` passed the lethal same-tick case and high-vitality control, six
+steps each; retained report `.work/evidence/d128-pair-b552614f/conform-report.json`
+shows one death each, cancelled startup with generation two in the first case,
+and the control's surviving actor at vitality 980. Its actual CLI digest is
+`2db6dea099348ef2ff5cfede9a139c1de7b8933ab86383ed41c28cced3b7435c`,
+and oracle digest `978c18beb94e22014dad1489ba0c99fba15239120ffd0431e96da916f1b7f31d`.
+This is two source-scoped diagnostics, not full BTL-12/18 or R8 qualification.
+D128 cancels all startup/released due-now work and resets clocks on
 actor removal, while launched projectiles survive. The model root-integrated at
 `29`/`e0` has exact review approval, as do its 11 exact changed registered
 closures. Two new instances cover startup cancellation and empty-effects
@@ -105,6 +117,14 @@ are `.work/evidence/readers-build-df1a5af2.log`,
 `.work/evidence/narration-guards-df1a5af2.log`. BattlePack and World reader owners
 and independent reviewers are still running. World reader work covers 115 wire
 fields and a 298-reachable source audit; this is not complete reader approval.
+
+Story and Narration release routing is integrated at `46ea1fb8` with independent
+review `478bb041` and seven exact closure replacements. Review `5327c5b8` confirms
+the latest main changes leave the selected wire graph unchanged, while the
+required-template removal changes later validation and five telling KDL files
+change authored content. The old development release remains historical.
+The newest main also records a failing worldlab death-cause fixture in `TODO.md`;
+it was preserved, not weakened or rerun here.
 
 The full `reference-v1` profile remains nonpassing. Workflow corrections
 `a7`/`b0`/`e2`/`850` are integrated at `1c3c0076`; independent reviews `499`/`994`
