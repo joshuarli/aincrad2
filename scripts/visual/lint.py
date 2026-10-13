@@ -421,7 +421,8 @@ def same_event_twice(page):
         for el in _event_units(s):
             text = el.text()
             span = _day_span(text)
-            content = frozenset(w for w in re.findall(r"[a-z0-9']+", text.lower()) if w not in _CONTENT_STOP)
+            ordered = tuple(w for w in re.findall(r"[a-z0-9']+", text.lower()) if w not in _CONTENT_STOP)
+            content = (frozenset(ordered), ordered)
             units.append((el, text, span, content,
                           frozenset(people.findall(text)) if people else frozenset(),
                           frozenset(places.findall(text)) if places else frozenset(), _section(el)))
@@ -431,6 +432,11 @@ def same_event_twice(page):
                     continue
                 if a[6] is b[6]:
                     # Within one section: the same sentence twice (the same words, bar the little ones).
+                    # In the same order: "A kept their word to B" and "B kept their word to A" are the two sides of one
+                    # exchange, not one sentence twice.
+                    # A route that comes back to a place says "Reached X" for it again, which is a second arrival.
+                    if "Reached" in a[1]:
+                        continue
                     if len(a[1]) >= 30 and re.search(r"\d", a[1]) and a[3] == b[3] and a[2] == b[2]:
                         hits.append(Hit(s.id, f"told twice in one list: {a[1][:100]}"))
                     continue
