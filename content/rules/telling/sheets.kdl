@@ -586,7 +586,9 @@ template "codex-rule-blood-per-upkeep-for" { text "{bleed} blood per upkeep for 
 template "codex-rule-a-blow-deep-into" { text "a blow {depth_max} deep into {part}" }
 template "codex-rule-the-part-gives-less" { text "the part gives {penalty} less" }
 template "codex-rule-of-blows-that-land" { text "{struck} of blows that land" }
-template "codex-rule-of-damage-to-it-also" { text "{vital_share} of damage to it also comes off " }
+template "codex-rule-of-damage-to-it-also" { text "{vital_share} to " }
+// Said once for the body plan, so that each of its parts need give only its share.
+template "codex-rule-each-part-vital-share" { text "Each part's Vital share of the damage it takes also comes off " }
 template "codex-rule-integrity-lost" { text "{wounded_at} integrity lost" }
 template "codex-rule-integrity-lost-2" { text "{crippled_at} integrity lost" }
 template "codex-rule-when-not-recognized" { text "“{text}” when not recognized" }

@@ -889,6 +889,7 @@ impl<'a> Ctx<'a> {
                     .fact("Wounded at",Prose::new(self.say_plain("codex-rule-of-a-part-s-integrity-2",&[("{wounded_at}",(percent(i64::from(def.wounded_at))).to_string())])))
                     .fact("Crippled at",Prose::new(self.say_plain("codex-rule-of-a-part-s-integrity-3",&[("{crippled_at}",(percent(i64::from(def.crippled_at))).to_string())])))
                     .fact("Engages",Prose::new(format!("{} at once",self.count(def.engage,"enemy"))))
+                    .fact("Vital",Prose::new(self.say_plain("codex-rule-each-part-vital-share",&[])).then(self.rule(Rule::Gauge(pack.core.vitality))))
                     .fact("Parts",self.list((0..def.parts.len()).map(|part|Term::Rule(Rule::Part {body:id,part:PartId(part as u8)}))))
             },
             Term::Skill(id)=>{

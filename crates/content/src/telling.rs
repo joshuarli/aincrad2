@@ -1038,6 +1038,7 @@ pub const REQUIRED_TEMPLATES: &[&str] = &[
     "codex-rule-the-part-gives-less",
     "codex-rule-of-blows-that-land",
     "codex-rule-of-damage-to-it-also",
+    "codex-rule-each-part-vital-share",
     "codex-rule-integrity-lost",
     "codex-rule-integrity-lost-2",
     "codex-rule-when-not-recognized",
