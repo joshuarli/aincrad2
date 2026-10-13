@@ -333,26 +333,32 @@ def selectPart (fp : FightPack) (s : FS) (target : Nat) (ab : AbilityDef) (aim :
       ((fp.pk.body.part? p).any fun d => d.tags.contains tag) &&
       aim.all fun t => (fp.pk.body.part? p).any fun d => d.tags.contains t
 
-/-- Hit location: the chosen part if eligible; otherwise the one weighted part still on;
-several weighted candidates would be drawn by a keyed stream. -/
+/-- A part a blow may land on: still on, and carrying the ability's restricting tag. -/
+def locateEligible (fp : FightPack) (s : FS) (target : Nat) (ab : Option AbilityDef) (p : Nat) :
+    Bool :=
+  match fp.pk.body.part? p, s.fs[target]? with
+  | some d, some f =>
+    f.cond p != .gone && (match ab with
+      | some a => a.restricted.all fun t => d.tags.contains t
+      | none => true)
+  | _, _ => false
+
+/-- The parts a blow could land on when none is chosen: eligible ones with weight. -/
+def locateWeighted (fp : FightPack) (s : FS) (target : Nat) (ab : Option AbilityDef) : List Nat :=
+  (List.range fp.pk.body.size).filter fun p =>
+    locateEligible fp s target ab p && ((fp.pk.body.part? p).any fun d => decide (0 < d.weight))
+
+/-- Hit location: the chosen part if eligible, nothing if not; with none chosen the one
+weighted part still on; several would be drawn by a keyed stream. -/
 def locate (fp : FightPack) (s : FS) (target : Nat) (ab : Option AbilityDef) (part : Option Nat) :
     Except String (Option Nat) :=
-  let eligible (p : Nat) : Bool :=
-    match fp.pk.body.part? p, s.fs[target]? with
-    | some d, some f =>
-      f.cond p != .gone && (match ab with
-        | some a => a.restricted.all fun t => d.tags.contains t
-        | none => true)
-    | _, _ => false
   match part with
-  | some p => return if eligible p then some p else none
+  | some p => .ok (if locateEligible fp s target ab p then some p else none)
   | none =>
-    let cands := (List.range fp.pk.body.size).filter fun p =>
-      eligible p && ((fp.pk.body.part? p).any fun d => decide (0 < d.weight))
-    match cands with
-    | [] => return none
-    | [p] => return some p
-    | _ => throw "hit-location-draw"
+    match locateWeighted fp s target ab with
+    | [] => .ok none
+    | [p] => .ok (some p)
+    | _ => .error "hit-location-draw"
 
 /-! ### Interception -/
 

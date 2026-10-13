@@ -37,14 +37,17 @@ def FS.workValid (fp : FightPack) (s : FS) (w : Work) : Bool :=
         | none => false
   | _, _ => false
 
-def FS.cancelInvalidWork (fp : FightPack) (s : FS) : FS :=
-  s.activeWork.foldl (fun s i =>
-    match s.work[i]?.bind id with
-    | some w =>
-      match (fp.ability? w.action.ability).map fun (d : AbilityDef) => d.delivery with
-      | some (Delivery.sustained _) => if s.workValid fp w then s else s.retire i
-      | _ => s
-    | none => s) s
+/-- One released piece of work, checked after an occurrence: sustained work whose source
+is no longer valid is retired; nothing else is. -/
+def FS.invalidStep (fp : FightPack) (s : FS) (i : Nat) : FS :=
+  match s.work[i]?.bind id with
+  | some w =>
+    match (fp.ability? w.action.ability).map fun (d : AbilityDef) => d.delivery with
+    | some (Delivery.sustained _) => if s.workValid fp w then s else s.retire i
+    | _ => s
+  | none => s
+
+def FS.cancelInvalidWork (fp : FightPack) (s : FS) : FS := s.activeWork.foldl (FS.invalidStep fp) s
 
 /-- The actions due now are released together, before any of them resolves. -/
 def FS.releaseDue (fp : FightPack) (s : FS) : FS :=

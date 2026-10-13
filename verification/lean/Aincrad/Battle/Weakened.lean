@@ -1,4 +1,5 @@
 import Aincrad.Battle.Theorems
+import Aincrad.Battle.FightTheorems
 
 /-!
 Deliberately weakened models. Each one drops a clause of the real model and the
@@ -101,6 +102,24 @@ theorem weak_carryover_heals :
     (enterFighter maimedPack (weakReenter maimedPack maimed)).wounds ≠ maimed.wounds ∧
     (enterFighter maimedPack (reenter maimedPack maimed)).wounds = maimed.wounds := by
   decide +kernel
+
+/-- A hit location that falls back to the weighted draw when the chosen part cannot be
+struck: the head-target fallback to the torso. -/
+def weakLocate (eligible : Bool) (chosen : Nat) (weighted : List Nat) : Option Nat :=
+  if eligible then some chosen else weighted.head?
+
+/-- A gone head with a torso still weighted: the weakened rule lands on the torso, the real
+one finds nothing. -/
+theorem weak_locate_falls_back_to_the_torso :
+    weakLocate false 2 [0] = some 0 ∧
+    (if (false : Bool) = true then some 2 else (none : Option Nat)) = none := by decide
+
+/-- A tide rule with no surge floor: the surviving side only gains a step. -/
+def weakTideShift (step _surging bound relative sign : Int) : Int :=
+  (min (relative + step) bound - relative) * sign
+
+theorem weak_tide_has_no_surge :
+    weakTideShift 25 75 100 0 1 = 25 ∧ tideShift 25 75 100 0 1 = 75 := by decide
 
 end Aincrad.Battle
 

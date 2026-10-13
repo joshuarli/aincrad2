@@ -48,24 +48,25 @@ def FS.effOf (fp : FightPack) (s : FS) (a part : Nat) : Cond :=
   | some f => f.eff fp.pk part
   | none => .gone
 
-/-- A clock anchored on a lost or crippled part, or an action started through a piece that
-can no longer be used, is cancelled after a part changes: source loss. -/
+/-- One clock after a part changed: a startup action not yet released whose piece can no
+longer be used, or whose anchor part is lost or crippled, is cancelled. -/
+def FS.lostStep (fp : FightPack) (a : Nat) (s : FS) (c : Nat) : FS :=
+  match (s.fx? a).bind (·.clock? c), s.fs[a]? with
+  | some k, some f =>
+    match k.action with
+    | some act =>
+      if k.phase = .startup && !act.released &&
+          ((act.via.any fun v => (f.gear[v]?).any fun g => !g.usable) ||
+           (k.part.any fun p => 2 ≤ (f.eff fp.pk p).rank)) then
+        s.cancelAction fp a c 1
+      else s
+    | none => s
+  | _, _ => s
+
 def FS.cancelLostSources (fp : FightPack) (s : FS) (a : Nat) : FS :=
   match s.fx? a with
   | none => s
-  | some x =>
-    (List.range x.clocks.length).foldl (fun s c =>
-      match (s.fx? a).bind (·.clock? c), s.fs[a]? with
-      | some k, some f =>
-        match k.action with
-        | some act =>
-          if k.phase = .startup && !act.released &&
-              ((act.via.any fun v => (f.gear[v]?).any fun g => !g.usable) ||
-               (k.part.any fun p => 2 ≤ (f.eff fp.pk p).rank)) then
-            s.cancelAction fp a c 1
-          else s
-        | none => s
-      | _, _ => s) s
+  | some x => (List.range x.clocks.length).foldl (FS.lostStep fp a) s
 
 /-- The engine's `remove_from_fight`: startup actions are cancelled and every clock is
 bumped, except an action released this very tick, which still lands. -/
@@ -105,13 +106,16 @@ def FS.moveTide (fp : FightPack) (s : FS) (shift : Int) : FS :=
 /-- The surviving side's tide after a decisive fall: `max(relative + step, surging)`
 bounded above, signed by the fallen side's place (the first side is against the tide, the
 second for it, any other side neither). -/
+def tideSign (sideIndex : Nat) : Int := match sideIndex with | 0 => -1 | 1 => 1 | _ => 0
+
+/-- The change a decisive fall makes to the tide, seen from the surviving side. -/
+def tideShift (step surging bound relative sign : Int) : Int :=
+  (min (max (relative + step) surging) bound - relative) * sign
+
 def FS.decisiveFall (fp : FightPack) (s : FS) (a : Nat) : FS :=
-  let sign : Int := match s.sideIndex (s.sideOf a) with | 0 => -1 | 1 => 1 | _ => 0
+  let sign := tideSign (s.sideIndex (s.sideOf a))
   if sign = 0 then s
-  else
-    let relative := s.tide * sign
-    let after := min (max (relative + fp.tideStep) fp.tideSurging) fp.tideBound
-    s.moveTide fp ((after - relative) * sign)
+  else s.moveTide fp (tideShift fp.tideStep fp.tideSurging fp.tideBound (s.tide * sign) sign)
 
 /-! ### Death and what follows -/
 
@@ -133,6 +137,15 @@ def FS.annotate (s : FS) (a : Nat) (es : List Ev) : List FEv :=
 def FS.addAttacker (l : List Nat) (a : Nat) : List Nat :=
   if l.contains a then l else (l ++ [a]).mergeSort fun x y => decide (x ≤ y)
 
+/-- Credit for a fall: only a fighter of another side than the fallen one takes the kill, and
+the other attackers on that side take assists. -/
+def FS.creditKill (s : FS) (killer fallenSide : Nat) (attackers : List Nat) : FS :=
+  if s.sideOf killer != fallenSide then
+    let s := s.modFX killer fun kx => { kx with kills := kx.kills + 1, lastHit := true }
+    attackers.foldl (fun s h => if h = killer then s else
+      s.modFX h fun hx => { hx with assists := hx.assists + 1 }) s
+  else s
+
 /-- The engine's `die`, with its consequences: the credited `Died`, the decisive
 milestone and tide, removal from the fight and the killer's tally. -/
 def FS.fDie (fp : FightPack) (s : FS) (a : Nat) : FS :=
@@ -153,12 +166,7 @@ def FS.fDie (fp : FightPack) (s : FS) (a : Nat) : FS :=
         else s
       let s := s.removeFromFight fp a
       match killer with
-      | some k =>
-        if s.sideOf k != f.side then
-          let s := s.modFX k fun kx => { kx with kills := kx.kills + 1, lastHit := true }
-          x.attackers.foldl (fun s h => if h = k then s else
-            s.modFX h fun hx => { hx with assists := hx.assists + 1 }) s
-        else s
+      | some k => s.creditKill k f.side x.attackers
       | none => s
   | _, _ => s
 
