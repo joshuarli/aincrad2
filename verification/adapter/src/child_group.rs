@@ -10,6 +10,16 @@ use std::time::{Duration, Instant};
 pub(crate) const ANCHOR_MODE: &str = "__verification-peer-anchor";
 pub(crate) const POLICY_PROBE_MODE: &str = "__verification-reaping-policy-probe";
 
+/// Linux supervision requires an accessible, trusted kernel proc mount whose
+/// identity links are not replaced during the invocation. Follow this kernel link
+/// directly: an executable's filesystem name may have been unlinked or replaced,
+/// while exec through this link retains the spawning process's executing inode.
+/// Callers use it only under Linux admission; it is not a nomination or source
+/// attestation. An unavailable link is an error, never a different-driver fallback.
+pub(crate) fn executing_driver() -> &'static std::path::Path {
+    std::path::Path::new("/proc/self/exe")
+}
+
 pub(crate) fn run_anchor() -> io::Result<()> {
     let mut buffer = [0_u8; 4096];
     let mut input = io::stdin().lock();
@@ -65,8 +75,7 @@ impl InvocationOwner {
         if !cfg!(target_os="linux") {
             return Err(self.failure("unsupported child supervision target: descriptor spawn ordering is only audited on Linux".into()));
         }
-        let path = std::env::current_exe().map_err(|error| self.failure(format!("policy probe executable: {error}")))?;
-        let mut command = Command::new(path);
+        let mut command = Command::new(executing_driver());
         command.arg(POLICY_PROBE_MODE).env_clear()
             .stdin(Stdio::null()).stdout(Stdio::null()).stderr(Stdio::null());
         self.configure_command(command,execution_budget)
@@ -264,8 +273,7 @@ impl std::fmt::Debug for ReapingGuard<'_> {
 
 impl<'invocation> ReapingGuard<'invocation> {
     pub(crate) fn spawn_anchor(&self) -> Result<ReservedChildGroup<'invocation>,GroupFailure> {
-        let path=std::env::current_exe().map_err(|error| launch_failure(&self.shared,format!("anchor executable: {error}")))?;
-        let mut command=Command::new(path);
+        let mut command=Command::new(executing_driver());
         command.arg(ANCHOR_MODE).env_clear().stdin(Stdio::piped()).stdout(Stdio::null()).stderr(Stdio::null());
         self.spawn_anchor_command(command)
     }
@@ -465,6 +473,87 @@ impl Drop for ReservedChildGroup<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn executing_origin_control(change:&str,phase:&str) {
+        let original=executing_driver();
+        let source=if let Some(manifest)=option_env!("CARGO_MANIFEST_DIR") {
+            std::path::PathBuf::from(manifest).join("src/child_group.rs")
+        } else { std::env::current_dir().unwrap().join(file!()) }.canonicalize().unwrap();
+        let root=source.parent().unwrap().parent().unwrap().parent().unwrap().parent().unwrap();
+        let directory=root.join(format!(".work/tmp/executing-origin-{}-{change}-{phase}",std::process::id()));
+        std::fs::create_dir(&directory).unwrap();
+        let copied=directory.join("running-driver");
+        std::fs::copy(&original,&copied).unwrap();
+        let module=module_path!().split_once("::").unwrap().1;
+        let selected=format!("{module}::executing_origin_inner");
+        let output=Command::new(&copied).args(["--ignored","--exact",&selected,"--nocapture"])
+            .env("A2_TEST_ORIGIN_CHANGE",change).env("A2_TEST_ORIGIN_PHASE",phase)
+            .env("A2_TEST_ORIGIN_PATH",&copied).output().unwrap();
+        for file in ["running-driver","replacement","renamed-driver"] {
+            let path=directory.join(file);
+            if path.exists() { std::fs::remove_file(path).unwrap(); }
+        }
+        std::fs::remove_dir(&directory).unwrap();
+        assert!(output.status.success(),"owned executing-inode control failed: {output:?}");
+        assert!(String::from_utf8(output.stdout).unwrap().contains(&format!("test {selected} ... ok")));
+    }
+
+    #[test]
+    fn policy_probe_uses_executing_inode_after_atomic_replacement() { executing_origin_control("replace","probe"); }
+
+    #[test]
+    fn anchor_uses_executing_inode_after_atomic_replacement() { executing_origin_control("replace","anchor"); }
+
+    #[test]
+    fn policy_probe_uses_executing_inode_after_unlink() { executing_origin_control("unlink","probe"); }
+
+    #[test]
+    fn anchor_uses_executing_inode_after_unlink() { executing_origin_control("unlink","anchor"); }
+
+    #[test]
+    fn renamed_executing_inode_is_a_real_pass_control() { executing_origin_control("rename","anchor"); }
+
+    #[test]
+    #[ignore = "only selected by the owned copied-executable filesystem controls"]
+    fn executing_origin_inner() {
+        use std::os::unix::fs::MetadataExt;
+        let path=std::path::PathBuf::from(std::env::var_os("A2_TEST_ORIGIN_PATH").unwrap());
+        let change=std::env::var("A2_TEST_ORIGIN_CHANGE").unwrap();
+        let phase=std::env::var("A2_TEST_ORIGIN_PHASE").unwrap();
+        let original=std::fs::read(&path).unwrap();
+        let original_metadata=std::fs::metadata("/proc/self/exe").unwrap();
+        assert_eq!(original,std::fs::read("/proc/self/exe").unwrap());
+        assert_eq!(original_metadata.ino(),std::fs::metadata(&path).unwrap().ino());
+        let mut invocation=owner();
+        let guard=if phase=="anchor" { Some(invocation.configure_reaping(Duration::from_secs(1)).unwrap()) } else { None };
+        match change.as_str() {
+            "replace"=>{
+                let replacement=path.with_file_name("replacement");
+                std::fs::copy("/bin/sh",&replacement).unwrap();
+                std::fs::rename(&replacement,&path).unwrap();
+                assert_ne!(original,std::fs::read(&path).unwrap());
+                assert_ne!(original_metadata.ino(),std::fs::metadata(&path).unwrap().ino());
+            },
+            "unlink"=>std::fs::remove_file(&path).unwrap(),
+            "rename"=>std::fs::rename(&path,path.with_file_name("renamed-driver")).unwrap(),
+            _=>panic!("unknown owned filesystem control"),
+        }
+        let current_metadata=std::fs::metadata("/proc/self/exe").unwrap();
+        assert_eq!((original_metadata.dev(),original_metadata.ino()),(current_metadata.dev(),current_metadata.ino()));
+        assert_eq!(original,std::fs::read("/proc/self/exe").unwrap(),"the actual running image retains the exact original bytes");
+        if let Some(guard)=guard {
+            let mut group=guard.spawn_anchor().unwrap();
+            let mut member=group.spawn_member(&mut shell("exit 0")).unwrap();
+            assert!(member.wait().unwrap().success());
+            group.terminate().unwrap();
+            drop(group);
+            drop(guard);
+        } else {
+            let guard=invocation.configure_reaping(Duration::from_secs(1)).unwrap();
+            drop(guard);
+        }
+        invocation.shutdown().unwrap();
+    }
 
     fn shell(script: &str) -> Command {
         let mut command = Command::new("/bin/sh");
