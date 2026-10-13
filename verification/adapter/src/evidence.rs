@@ -2,7 +2,7 @@
 //! what each side answered. Schema `a2-verification-evidence/2`. Written under
 //! `.work/evidence/`; it is a report of what ran, never an input to a decision.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
@@ -30,6 +30,176 @@ pub struct MutationEvidence {
     pub failing_cases: Vec<String>,
     pub unmutated_mismatches: usize,
     pub detected: bool,
+    #[serde(skip)]
+    pub(crate) artifacts: RetainedMutationArtifacts,
+}
+
+/// A retained file and the identity that the mutation runner observed when it returned.
+#[derive(Clone, Debug)]
+pub(crate) struct RetainedArtifact {
+    pub(crate) evidence_root: PathBuf,
+    pub(crate) path: PathBuf,
+    pub(crate) blake3: String,
+    pub(crate) byte_len: u64,
+    pub(crate) mode: u32,
+}
+
+impl RetainedArtifact {
+    pub(crate) fn verify(&self) -> Result<Vec<u8>, String> {
+        let bytes = read_regular_beneath(&self.evidence_root, &self.path)?;
+        let metadata = std::fs::symlink_metadata(&self.path)
+            .map_err(|error| format!("{}: {error}", self.path.display()))?;
+        #[cfg(unix)]
+        let mode = {
+            use std::os::unix::fs::PermissionsExt;
+            metadata.permissions().mode() & 0o777
+        };
+        #[cfg(not(unix))]
+        let mode = self.mode;
+        if mode != self.mode {
+            return Err(format!("retained artifact permissions changed: {}", self.path.display()));
+        }
+        if bytes.len() as u64 != self.byte_len || digest_bytes(&bytes) != self.blake3 {
+            return Err(format!("retained artifact bytes changed: {}", self.path.display()));
+        }
+        Ok(bytes)
+    }
+}
+
+#[derive(Clone, Debug)]
+pub(crate) struct RetainedProcessOutput {
+    pub(crate) stdout: RetainedArtifact,
+    pub(crate) stderr: RetainedArtifact,
+    pub(crate) exit_code: Option<i32>,
+}
+
+#[derive(Clone, Debug)]
+pub(crate) enum RetainedDetectorRun {
+    Report { report: RetainedArtifact, output: RetainedProcessOutput },
+    ReleaseCorpus { output: RetainedProcessOutput },
+}
+
+/// Exact source and run artifacts available to a dossier before it removes its staged tree.
+#[derive(Clone, Debug)]
+pub(crate) enum RetainedMutationArtifacts {
+    Semantic {
+        source_root: PathBuf,
+        patch: PathBuf,
+        expect: PathBuf,
+        clean_build: RetainedProcessOutput,
+        mutant_build: RetainedProcessOutput,
+        clean_run: RetainedDetectorRun,
+        mutant_run: RetainedDetectorRun,
+        clean_adapter: RetainedArtifact,
+        mutated_adapter: RetainedArtifact,
+    },
+    HarnessSelfTest {
+        source_root: PathBuf,
+        patch: PathBuf,
+        expect: PathBuf,
+        clean_test: RetainedProcessOutput,
+        mutant_test: RetainedProcessOutput,
+    },
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub(crate) struct MutationArtifactReference {
+    pub(crate) path: String,
+    pub(crate) byte_len: u64,
+    pub(crate) blake3: String,
+    pub(crate) mode: u32,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub(crate) struct MutationSourceReferences {
+    pub(crate) patch: MutationArtifactReference,
+    pub(crate) expect: MutationArtifactReference,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub(crate) struct MutationProcessReferences {
+    pub(crate) stdout: MutationArtifactReference,
+    pub(crate) stderr: MutationArtifactReference,
+    pub(crate) exit_code: Option<i32>,
+}
+
+#[derive(Clone, Debug, Serialize)]
+pub(crate) struct MutationReportRunReferences {
+    pub(crate) report: MutationArtifactReference,
+    pub(crate) output: MutationProcessReferences,
+}
+
+/// Normalized, closed-role artifact inventory for one fresh mutation execution.
+#[derive(Clone, Debug, Serialize)]
+#[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
+pub(crate) enum MutationArtifactDescriptor {
+    Report {
+        source: MutationSourceReferences,
+        clean_build: MutationProcessReferences,
+        mutant_build: MutationProcessReferences,
+        clean_run: MutationReportRunReferences,
+        mutant_run: MutationReportRunReferences,
+        clean_adapter: MutationArtifactReference,
+        mutated_adapter: MutationArtifactReference,
+    },
+    ReleaseCorpus {
+        source: MutationSourceReferences,
+        clean_build: MutationProcessReferences,
+        mutant_build: MutationProcessReferences,
+        clean_run: MutationProcessReferences,
+        mutant_run: MutationProcessReferences,
+        clean_adapter: MutationArtifactReference,
+        mutated_adapter: MutationArtifactReference,
+    },
+    SelfTest {
+        source: MutationSourceReferences,
+        clean_test: MutationProcessReferences,
+        mutant_test: MutationProcessReferences,
+    },
+}
+
+#[derive(Serialize)]
+pub(crate) struct MutationCertificate {
+    pub(crate) detection: DetectionRecord,
+    pub(crate) artifacts: MutationArtifactDescriptor,
+}
+
+pub(crate) fn read_regular_beneath(root: &Path, path: &Path) -> Result<Vec<u8>, String> {
+    if !root.is_absolute() || !path.is_absolute() {
+        return Err("retained artifact paths must be absolute".into());
+    }
+    let relative = path.strip_prefix(root).map_err(|_| {
+        format!("retained artifact escapes its trusted root: {}", path.display())
+    })?;
+    let root_metadata = std::fs::symlink_metadata(root).map_err(|error| format!("{}: {error}", root.display()))?;
+    if root_metadata.file_type().is_symlink() || !root_metadata.file_type().is_dir() {
+        return Err(format!("trusted artifact root is not a real directory: {}", root.display()));
+    }
+    let components: Vec<_> = relative.components().collect();
+    if components.is_empty()
+        || components.iter().any(|component| {
+            matches!(component, std::path::Component::ParentDir | std::path::Component::RootDir | std::path::Component::Prefix(_))
+        })
+    {
+        return Err(format!("invalid retained artifact path: {}", path.display()));
+    }
+    let mut current = root.to_path_buf();
+    for (index, component) in components.iter().enumerate() {
+        current.push(component.as_os_str());
+        let metadata = std::fs::symlink_metadata(&current).map_err(|error| format!("{}: {error}", current.display()))?;
+        if metadata.file_type().is_symlink() {
+            return Err(format!("retained artifact path contains a symlink: {}", current.display()));
+        }
+        let final_component = index + 1 == components.len();
+        if final_component {
+            if !metadata.file_type().is_file() {
+                return Err(format!("retained artifact is not a regular file: {}", current.display()));
+            }
+        } else if !metadata.file_type().is_dir() {
+            return Err(format!("retained artifact parent is not a directory: {}", current.display()));
+        }
+    }
+    std::fs::read(path).map_err(|error| format!("{}: {error}", path.display()))
 }
 
 #[derive(Serialize)]
