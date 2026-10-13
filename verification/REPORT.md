@@ -1,7 +1,7 @@
 # Verification status report
 
 Status: **developmental; campaign open**. This checkpoint records the
-integration rooted at `7086cc69` on 2026-10-13. It is not a release
+integration at root `58665236` on 2026-10-13. It is not a release
 qualification, certification, or proof that Rust implements every modeled rule.
 
 ## Proof state
@@ -16,15 +16,14 @@ covered source closure; the registration-only audit at `62ff6bc0` passed with
 the same axiom result (`.work/evidence/proof-audit-723-62ff6bc0.log`).
 
 The fresh FND-08 review approved five exact retention theorem additions while
-leaving the public premises and definitions unchanged. The register has 55
-formal-pass candidates. Sixteen exact model certificates are merged at root
-`7086cc69`; 17 model claims are approved, with the new FND-08 whole-model
-certificate pending exact export. The full
+leaving the public premises and definitions unchanged. All 55 exact review
+decisions are committed: 17 approved and 38 rejected. The full
 `make verification-check` passed on frozen source `7086cc69` at verification
 subject `d16818c3`: all 204 build jobs completed, the audit found 728 registered
 theorems in 59 modules and no axioms outside `[propext, Classical.choice,
-Quot.sound]`, and `leanchecker --fresh` replayed Aincrad and every imported
-module. The retained log is `.work/evidence/proof-gate-retention-728.log`.
+Quot.sound]`, all eight guard files passed, and `leanchecker --fresh` replayed
+Aincrad and every imported module. The retained log is
+`.work/evidence/proof-gate-retention-728.log`.
 This is a formal gate for that frozen source; it does not establish Native
 conformance, profile qualification, or campaign completion. See
 `reviews/formal-FND-08-retention-current.md` and
@@ -32,11 +31,17 @@ conformance, profile qualification, or campaign completion. See
 
 ## Source-scoped native observations
 
-The exported review subject was successfully produced by the actual CLI
-`8dac…`, from source `2f6045…`. The original 30 register rows with invalid
-extra statuses have been repaired to require the needed evidence classes;
-REL-02 remains `NotRun` for missing conformance. Export success does not pass
-or promote the register. The generic CLI result is not used as provenance.
+The current actual CLI was built from adapter source `2e2537b6` (BLAKE3
+`5a2017d2dcfbeb7df27938fd1c484f517eb5df85a9fc404abe0791d79a537953`) and
+engine source `2f0f5ea9353dce98c8a4c637e516f5896511e75e71958a02f5e8ef623a772f43`.
+The focused subject-export CLI checks passed 4/4; the log is
+`.work/evidence/subject-export-cli-current.log`. The actual exported subjects
+and contracts report are retained in `.work/evidence/formal-decisions-current/`.
+Their 62 review requirements report 17 pass, 38 fail for rejected decisions,
+and seven not-run for older candidate reviews. The aggregate contracts check
+is `fail` across 651 requirements. These statuses preserve the review results;
+export success does not promote a contract. REL-02 conformance remains
+`NotRun`.
 
 The existing native matrix inputs were run against source `69db8ffb` with
 adapter `56f946b2c0f9edb66cd55d19ebf832f4b047dd52a8b5d6dd6d0410a9bb225d86`,
@@ -69,9 +74,12 @@ by independent review `9b0e2e93` and integrated at roots `859b447b` and
 from compiled provenance. The reviewed producer passed 11/11 peer checks, 2/2
 bounded-capture checks and 1/1 A42 cleanup recheck, but there is no actual
 production pair report yet. Commit `882f45ce` adds one A39 pair definition
-with two literal initialization records. Its producer is still in progress and
-unreleased; these authored fixture references have not been executed. A38 and
-A40 remain open. These results do not promote any R8 row; the matrix register
+with two literal initialization records; these inputs remain unrun. The
+proposed A39 `/5` producer change is unmerged, and its prior approval was
+withdrawn after a controlled surrogate was killed through repeated signaling
+with a retained numeric process-group ID after its peer had finished. The owner
+is correcting this with a regression. No A39 execution is claimed. A38 and A40
+remain open. These results do not promote any R8 row; the matrix register
 remains `not-run`.
 
 Six bounded reader tracks remain tied to their recorded subjects: Codex's 127
@@ -109,7 +117,9 @@ release-profile executable has been nominated, and there is no passing full
 profile, completed dossier reproduction, current full workflow, current CI or
 determinism result, PostgreSQL closing drill, consumer-graph check, battlelab
 check, or O1 three-seed comparison. No qualified performance, time, memory,
-or binary-size baseline is established; **perf gate deferred: host busy**.
+or binary-size baseline is established; **perf gate deferred: host busy**. The
+coordinator's current `make ci` run for root `58665236` has no result yet; its
+log is `.work/evidence/native-closing-ci-58665236.log`.
 
 Historical reader, workflow, dossier, and server observations remain scoped to
 their recorded subjects and are not promoted to current-main qualification.
