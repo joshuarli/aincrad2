@@ -1,7 +1,7 @@
 //! Tests of the conformance modes over the synthetic counter. The model double answers
 //! with the fault-free driver and checks it is never handed a state it did not produce.
 
-use crate::driver::{CoverageGap, ErasedDriver, coverage_gaps};
+use crate::driver::{CoverageGap, Driver, ErasedDriver, Random, StartError, Stepped, coverage_gaps};
 use crate::ops::synthetic_counter::{Fault, SyntheticCounter};
 use crate::ops::{self, UNCLASSIFIED};
 use std::time::Duration;
@@ -152,7 +152,9 @@ fn an_unsupported_side_never_agrees_with_a_refusal() {
     let r = clean().run_case_budget(&mut Unsupporting(ModelDouble::new()), &c, Mode::Trace, Budget::UNLIMITED);
     assert_eq!(r.status, Status::Unsupported);
     // The same refusal on both sides passes.
-    assert_eq!(run(&clean(), &c, Mode::Trace).status, Status::Pass);
+    let matched_refusal = run(&clean(), &c, Mode::Trace);
+    assert_eq!(matched_refusal.status, Status::Pass);
+    crate::trace::validate_initialization_prefix(&matched_refusal).unwrap();
 }
 
 #[test]
@@ -176,6 +178,152 @@ fn unsupported_initialization_cannot_pass_a_zero_step_case() {
 }
 
 #[test]
+fn matched_initialization_integrity_failure_is_a_diagnostic_failure() {
+    struct PanickingInit;
+    impl Driver for PanickingInit {
+        type State = crate::ops::synthetic_counter::State;
+
+        fn name(&self) -> &'static str {
+            "synthetic-counter"
+        }
+
+        fn fields(&self) -> Vec<crate::driver::FieldCoverage> {
+            Driver::fields(&clean())
+        }
+
+        fn init(&self, _: &Json) -> Result<Self::State, StartError> {
+            panic!("fixture initialization panic")
+        }
+
+        fn load(&self, projection: &Json) -> Result<Self::State, StartError> {
+            clean().load(projection)
+        }
+
+        fn project(&self, state: &Self::State) -> Json {
+            clean().project(state)
+        }
+
+        fn validity(&self, state: &Self::State) -> Result<(), String> {
+            clean().validity(state)
+        }
+
+        fn step(
+            &self,
+            state: &mut Self::State,
+            input: &Json,
+            random: &mut Random,
+        ) -> Result<Stepped, crate::wire::ErrorCode> {
+            clean().step(state, input, random)
+        }
+    }
+
+    struct IntegrityModel;
+    impl Model for IntegrityModel {
+        fn ask(&mut self, line: &str) -> Result<String, ModelError> {
+            let req = wire2::parse_request(line, |domain| ops::find_domain(domain).is_some())
+                .map_err(|error| ModelError::Io(format!("bad request {error}")))?;
+            let mut record = crate::ops::synthetic_counter::CLEAN
+                .answer(&req)
+                .map_err(|error| ModelError::Io(format!("answer {error}")))?;
+            record.result = crate::wire::ResultClass::IntegrityFailure(UNCLASSIFIED.to_string());
+            record.post = Json::Null;
+            Ok(wire2::encode_record(&record))
+        }
+    }
+
+    let r = PanickingInit.run_case_budget(
+        &mut IntegrityModel,
+        &case("panic-init", 10, &[]),
+        Mode::Trace,
+        Budget::UNLIMITED,
+    );
+    assert_eq!(r.status, Status::Fail, "{r:?}");
+    assert_eq!(r.steps_agreed, 0);
+    assert!(r.prefix.is_empty());
+    assert!(r.divergences.is_empty());
+    assert!(matches!(
+        &r.initialization,
+        crate::trace::InitializationEvidence::Observed { record }
+            if record.contains("integrity-failure") && record.contains(UNCLASSIFIED)
+    ));
+    assert!(r.note.as_deref().is_some_and(|note| note.contains(UNCLASSIFIED)));
+    crate::trace::validate_initialization_prefix(&r).unwrap();
+
+    let mut forged_pass = r;
+    forged_pass.status = Status::Pass;
+    assert!(crate::trace::validate_initialization_prefix(&forged_pass).is_err());
+}
+
+#[test]
+fn passing_prefix_rejects_an_appended_unsupported_transition() {
+    let c = case(
+        "unsupported-prefix",
+        10,
+        &[add(1), step("{\"roll\":{\"bound\":\"10\"}}")],
+    );
+    let mut report = run(&clean(), &c, Mode::Trace);
+    assert_eq!(report.status, Status::Unsupported);
+    assert_eq!(report.steps_agreed, 1);
+    assert_eq!(report.prefix.len(), 2);
+
+    let (_, Some(mut state)) = crate::driver::init_record(&clean(), "unsupported-prefix.init", c.profile, &c.params).unwrap() else {
+        unreachable!()
+    };
+    crate::driver::step_record(&clean(), "unsupported-prefix.s1", c.profile, &mut state, &c.steps[0].input, &c.steps[0].random).unwrap();
+    let unsupported = crate::driver::step_record(
+        &clean(),
+        "unsupported-prefix.s2",
+        c.profile,
+        &mut state,
+        &c.steps[1].input,
+        &c.steps[1].random,
+    ).unwrap();
+    assert!(matches!(unsupported.result, crate::wire::ResultClass::Unsupported(_)));
+
+    report.status = Status::Pass;
+    report.steps_agreed = 2;
+    report.prefix.push(wire2::comparable(&unsupported));
+    assert!(crate::trace::validate_initialization_prefix(&report).is_err());
+}
+
+#[test]
+fn transition_prefix_records_are_canonical_and_chained_to_initialization() {
+    let c = case("prefix-chain", 10, &[add(1), add(2)]);
+    let report = run(&clean(), &c, Mode::Trace);
+    assert_eq!(report.status, Status::Pass);
+    crate::trace::validate_initialization_prefix(&report).unwrap();
+
+    let mutate_last = |mut report: CaseReport, change: fn(&mut crate::wire2::Record)| {
+        let raw = report.prefix.last_mut().unwrap();
+        let crate::wire2::Reply::Record(mut record) = wire2::parse_reply(raw).unwrap() else {
+            unreachable!()
+        };
+        change(&mut record);
+        *raw = wire2::comparable(&record);
+        assert!(crate::trace::validate_initialization_prefix(&report).is_err());
+    };
+
+    mutate_last(report.clone(), |record| record.id = "prefix-chain.s1".to_string());
+    mutate_last(report.clone(), |record| record.kind = wire2::Kind::Init);
+    mutate_last(report.clone(), |record| record.domain = "other-domain".to_string());
+    mutate_last(report.clone(), |record| record.pre = Json::Null);
+
+    let mut noncanonical = report.clone();
+    noncanonical.prefix.last_mut().unwrap().push(' ');
+    assert!(crate::trace::validate_initialization_prefix(&noncanonical).is_err());
+
+    let mut wrong_profile = report.clone();
+    let last = wrong_profile.prefix.len() - 1;
+    wrong_profile.prefix[last] = wrong_profile.prefix[last].replace("reference-v1", "unknown-profile");
+    assert!(crate::trace::validate_initialization_prefix(&wrong_profile).is_err());
+
+    mutate_last(report, |record| {
+        record.result = crate::wire::ResultClass::IntegrityFailure(UNCLASSIFIED.to_string());
+        record.post = Json::Null;
+    });
+}
+
+#[test]
 fn a_production_panic_is_an_integrity_failure_not_a_refusal() {
     let c = case("panic", 10, &[step("{\"reset\":{}}")]);
     let r = run(&faulty(Fault::PanicOnReset), &c, Mode::Trace);
@@ -192,8 +340,6 @@ fn an_omitted_projection_field_is_reported_by_the_coverage_hook() {
     let gaps = coverage_gaps(&faulty(Fault::ProjectionDropsLog), &sample);
     assert_eq!(gaps, vec![CoverageGap::ProjectedKeyMissing { field: "log", key: "log" }]);
 }
-
-use crate::driver::Driver;
 
 fn sample_params() -> Json {
     let line = "{\"limit\":\"5\",\"schema\":\"synthetic-counter.params/1\",\"start\":\"0\"}";
