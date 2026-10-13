@@ -66,17 +66,17 @@ reproduction, or export approval. Mutation plan `/2` and certificate staging `/3
 are prepared, but runtime mutation admission remains globally disabled pending
 stable fresh mutant artifacts.
 
-The Codex v4 manual reader is complete and frozen. Rust comparison covers
-standalone-read error-header/decode normalization and selected role, trailing-byte
-and decode-limit refusal cases; the standalone API reports `standaloneReadError`.
-Whole-release token-role errors and all 127 role classes were not compared.
+The Codex v4 manual reader covers the frozen format. Rust comparison covers
+decoded fields, accounting and standalone errors, with bad-magic/truncated-header
+errors normalized to `Codex.ReadError.decode`. The seven Lean routing controls
+check release tokens; they are not actual Rust release-loader comparisons.
 Scoped evidence includes 127 paired inputs, seven routing cases, 12 witness cases
 and 19 exact proof-closure fingerprints reviewed and replaced. This does not
 establish a universal reader-correctness theorem, the full 6,490-field extraction,
 the shared six-pack budget, or an actual closing release claim. The strict core
 producer emits breaking typed-reference `a2-mutation-certificates/2`;
-`DetectionRecord/3` is unchanged. Its compile passed, but focused producer tests
-are queued and not claimed as passed. Consumer/runtime admission remains disabled.
+`DetectionRecord/3` is unchanged. Its compile and focused mutation (16/16) and
+wire (2/2) tests passed. Consumer/runtime admission remains disabled.
 Independent review has reproduced incomplete/ambiguous raw-report handling (R3),
 interrupted self-test handling (R4), and clean-baseline alias writes before later
 rejection (R5). Owners are fixing these; none is closed. The independent review

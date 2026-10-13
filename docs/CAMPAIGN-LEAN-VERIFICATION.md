@@ -33,14 +33,14 @@ and choice privacy (one test, seven cases). A subsequent root reproduction run p
 `exhaustive_runners.rs` script checks passed 4/4. The ER script fix passed its central 6/6 check and seven
 independent probes; the independent checks are closed and integrated at `984a`.
 
-The Codex v4 manual reader is complete and frozen. Rust comparison covers standalone-read error-header/decode
-normalization and selected role, trailing-byte and decode-limit refusal cases; the standalone API reports
-`standaloneReadError`. Whole-release token-role errors and all 127 role classes were not compared. Scoped checks
+The Codex v4 manual reader covers the frozen format. Rust comparison covers decoded fields, accounting and
+standalone errors, with bad-magic/truncated-header errors normalized to `Codex.ReadError.decode`. The seven
+Lean routing controls check release tokens, not actual Rust release-loader parity. Scoped checks
 covered 127 paired inputs, seven routing cases, 12 witness cases and 19 exact proof-closure fingerprints
 reviewed and replaced. This does not prove universal reader correctness, the full 6,490-field extraction, the
 shared six-pack budget or an actual closing release claim. The strict core producer emits breaking typed-
 reference `a2-mutation-certificates/2`; `DetectionRecord/3` is unchanged, and consumer/runtime admission
-remains disabled. Its compile passed, but focused producer tests are queued and not claimed as passed.
+remains disabled. Its compile and focused mutation (16/16) and wire (2/2) tests passed.
 Independent review reproduced incomplete/ambiguous raw-report handling (R3), interrupted self-test handling
 (R4), and clean-baseline alias writes before later rejection (R5). Owners are fixing these; none is closed.
 Independent review reports are integrated at `917c89ed`.
