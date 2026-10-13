@@ -1,20 +1,18 @@
 # Verification status report
 
 Status: **developmental; campaign open**. This report describes the current
-integration at `05c94d90` on 2026-10-13. It is not a release qualification,
+integration at `69db8ffb` on 2026-10-13. It is not a release qualification,
 certification,
 or proof that the Rust simulation implements every modeled rule.
 
 ## What the current evidence establishes
 
-The historical Lean gate at `09f0b49c` passed `make verification-check` (exit 0):
-720 registered theorems in 59 modules and zero axioms outside
-`[propext, Classical.choice, Quot.sound]`. The retained output is
-`.work/evidence/proof-check-codex-integrated.log`. The gate includes
-`CodexReaderTests` guards and fresh `leanchecker` replay for Aincrad and imports.
-This is historical evidence only, not a conformance run on the current main
-integration. It concerns the registered Lean closure and axiom policy; it does
-not establish Rust refinement.
+The recorded proof gate at `56073800` passed with 722 registered theorems in 59
+modules, zero axioms outside `[propext, Classical.choice, Quot.sound]`, all
+eight then-current reader/routing guard files, and fresh kernel replay. The
+retained output is `.work/evidence/proof-gate-six-readers-56073800.log`. This is
+evidence for that frozen Lean closure and its axiom policy, not a conformance
+run on the current integration or proof of Rust refinement.
 
 Historical R6 records show developmental detections for all 24 canonical
 mutations across two pinned subjects, not one complete current-subject run. The
@@ -26,10 +24,15 @@ remains globally disabled pending stable fresh mutant artifacts. Older
 `a2-verification-mutation-detection/2` records are rejected; see
 [mutation-run-results.md](mutation-run-results.md) and the [independent
 recheck](reviews/evidence-admission-recheck.md).
-An open R6 finding concerns omitted nominal trace steps and initialization.
-Strict conformance `/2` with an explicit shared initialization record is ready but
-not root-merged; consumer migration and recheck are running. Runtime admission
-remains disabled. Ignored-IPC preparation (`c5`/`5cdf`/`a0`) is integrated. One
+An open R6 finding concerned omitted nominal trace steps and initialization.
+Strict conformance `/2` with an explicit shared initialization record is
+integrated at `d584`/`a8`, and the full-prefix input random chain is integrated
+at root `4d581`. The focused mutation, reproduction and trace tests are retained
+at frozen `b552614f`; they predate this integration, and two ignored reproduction
+witnesses were not rerun. Runtime mutation admission remains disabled pending
+fresh, subject-bound mutant artifacts. The dossier handler explicitly rejects
+mutation-report admission as unqualified (`adapter/src/dossier.rs:696`). Ignored-IPC
+preparation (`c5`/`5cdf`/`a0`) is integrated. One
 harness-only real-IPC witness frozen at `1c3c0076` passed: the CLI exited 0, the
 mutant self-test failed with 101 while the clean test exited 0, a capsule `/2` was
 exported and read, the source input digest was unchanged, and the owned stage was
@@ -96,18 +99,28 @@ stable fresh mutant artifacts.
 Archive-fixture migration is integrated; independent review `ae0` closed seven
 checks.
 
-The Codex v4 manual reader covers the frozen format. Rust comparison covers
-decoded fields, accounting and standalone errors, with bad-magic/truncated-header
-errors normalized to `Codex.ReadError.decode`. Seven Lean routing controls check
-release tokens, not actual Rust release-loader parity; the 127 paired inputs do
-not compare all token-role classes. A bounded Codex check using cached CLI `0b`
-and oracle `09f` across pre/post pin states matched three requested negative
-recipe classes plus one shipped-positive extra retained once, with zero mismatch.
-This is not full R7. Telling-5's initial frame-depth guard was wrong: independent
-review `264` found two mismatches. Fix `ba414183` is not root-merged and recheck is
-running; Story-9 reader implementation is in progress. No universal reader-correctness
-theorem, full 6,490-field extraction, shared six-pack budget or closing-release
-claim is established.
+Six bounded reader tracks now have distinct limits: Codex's 127 paired inputs do
+not compare every token-role class; Telling's 267 independent buffers had zero
+differences after its frame-depth correction; Story review found zero mismatches
+across 151 finite cases; Narration covered 1,932 finite cases (the earlier 1,620
+are included, not additive); World passed 58 native/Lean comparisons; and
+BattlePack passed 1,343 paired controls, including 306 complete native
+projections. These counts come from distinct retained tracks and are not a
+combined coverage total. World routing review reproduced the earlier refusal-order
+failure and checked its correction; Battle routing review checked the complete
+body path and its refusal behavior. Their exact reviewed closure replacements
+are registered at `c05ecf39`/`bc395e3a` and `f0b70b52`/`c1b9696d` respectively.
+The proof gate above records the combined routing state. None of these bounded
+checks establishes universal reader parity or full extraction.
+
+The separate cumulative six-pack budget module and guards are integrated at
+`61f8ecab`/`91a1da48`/`3e4e87db`; its public `Views`, `Views.budget`, and `read`
+expose the six decoded projections and accumulated budget. Release admission does
+not use that module yet. The next integration must decode World once, preserve its
+selected graph refusal before later-body errors, and carry its successful budget
+through the remaining five readers. REL-04/R-F16 and the shared six-pack budget
+claim therefore remain open. The Codex diagnostic and the 127 inputs are not a
+substitute for that admission path.
 
 Shared producer `362` is integrated at `9c43c64a` with breaking typed-reference
 `a2-mutation-certificates/2`; `DetectionRecord/3` is unchanged. Original R3/R4/R5
@@ -128,16 +141,23 @@ rechecked. This closes that admission defect only; it supplies no fresh mutant
 execution and no full-profile mutation credit
 ([evidence-admission-recheck.md](reviews/evidence-admission-recheck.md)).
 
-The held-out test now asserts the exact case roster, and the native choice-privacy
+The held-out test asserts the exact case roster, and the native choice-privacy
 path asserts admission requirements ([held-out test](adapter/tests/heldout_session.rs),
 [choice-privacy adapter](adapter/src/ops/choice_privacy.rs)). The matrix
 structural-contrast false pass is fixed and independently rechecked. These
-verification updates changed no production simulation code. The ER script fix
+verification changes do not add crate changes relative to user `main` at
+`c3940348`; production changes already present on that main are not campaign-only
+X6/O1 changes. Relative to `9427d2f6`, that user main has 64 changed crate files
+(1,083 insertions and 206 deletions); this is not a campaign-only diff. Its
+one-line root `Cargo.toml` change is also user-main state, while `Cargo.lock` is
+unchanged. The P8 comparison against `9427d2f6`, determinism, and other D7 gates
+remain unverified. The ER script fix
 passed six central checks and seven independent probes; these are integrated at
 `984a`. Workflow corrections `a7`/`b0`/`e2`/`850` are integrated at `1c3c0076`;
 independent reviews `499`/`994` closed all WF1–WF8 focused findings. Central
 workflow CLI checks passed 29 tests. This is not a full workflow run or profile
-qualification.
+qualification. Native CLI/full-workflow qualification remains in progress: no
+passing full-profile result or release nomination is recorded at `69db8ffb`.
 
 ## Closing work still required
 
@@ -149,6 +169,10 @@ proof rebuild from pinned source in a clean clone, independent dossier
 reproduction, and the final ultrareview. Loop performance, memory and binary-size
 gates are unmeasured or unmet; proposed budgets remain unset
 ([loop-cost/README.md](loop-cost/README.md)).
+
+The campaign records a failing worldlab death-cause fixture on the newest main;
+it was preserved and not rerun. Older deep-simulation baseline failures in the
+campaign handoff are not asserted here as current-main results.
 
 Therefore the present result is a useful developmental specification and a set
 of bounded observations, with material scope gaps still visible. It does not
