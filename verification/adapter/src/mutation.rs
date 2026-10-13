@@ -440,6 +440,8 @@ fn run_selftest(tree: &Path, name: &str) -> Result<bool, String> {
     let out = Command::new("cargo")
         .args(["test", "--locked", "--profile", "verif", "--manifest-path"])
         .arg(tree.join("verification/adapter/Cargo.toml"))
+        // The isolated engine tree does not copy fixtures used by the other binaries.
+        .args(["--bin", "a2-verification"])
         .arg(name)
         .env("CARGO_TARGET_DIR", tree.join("target"))
         .current_dir(tree)
