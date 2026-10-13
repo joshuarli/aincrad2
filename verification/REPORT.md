@@ -6,13 +6,13 @@ or proof that the Rust simulation implements every modeled rule.
 
 ## What the current evidence establishes
 
-The latest central Lean gate, at `39630733`, passed fresh kernel replay with 720
-registered theorems in 59 modules and zero axioms outside
+The central Lean gate at `09f0b49c` passed `make verification-check` (exit 0):
+720 registered theorems in 59 modules and zero axioms outside
 `[propext, Classical.choice, Quot.sound]`. The retained output is
-`.work/evidence/proof-check-720-integrated.log`. These results concern the
-registered Lean closure and axiom policy; they do not establish Rust refinement.
-The next central gate for `09f0b49c` is still running; its output is not a result
-and the last passed gate remains `39630733`.
+`.work/evidence/proof-check-codex-integrated.log`. The gate includes
+`CodexReaderTests` guards and fresh `leanchecker` replay for Aincrad and imports.
+These results concern the registered Lean closure and axiom policy; they do not
+establish Rust refinement.
 
 Historical R6 records show developmental detections for all 24 canonical
 mutations across two pinned subjects, not one complete current-subject run. The
@@ -55,8 +55,9 @@ awaiting root integration and review. No PostgreSQL run is claimed.
 Typed source-snapshot retention is now integrated in dossier `/4`. It preserves
 the one exact in-tree presentation alias; ordinary inputs, including releases and
 executables, still reject links. The actual caller now preflights archive
-containment before writes; the helper-only fix did not cover that path. The final
-independent review exercised four owner-caller regressions plus additional
+containment before writes; the helper-only fix did not cover the caller. The
+caller fix `9bfe` is integrated at `93b3c90e`. The final independent review
+exercised four owner-caller regressions plus additional
 independent probes. It confirmed containment, alias, equality, ordinary/release,
 root-copy and reproduction preflight, as well as source-copy and parity guards;
 sibling controls preserve bytes and stop on later census/read/pin errors. These
@@ -65,18 +66,21 @@ reproduction, or export approval. Mutation plan `/2` and certificate staging `/3
 are prepared, but runtime mutation admission remains globally disabled pending
 stable fresh mutant artifacts.
 
-The Codex v4 manual reader is complete and frozen; its role, trailing-byte and
-decode-limit refusals match Rust. Scoped evidence includes 127 paired inputs,
-seven routing cases, 12
-witness cases and 19 exact proof-closure fingerprints reviewed
-and replaced. This does not establish a universal reader-correctness theorem,
-the full 6,490-field extraction, the shared six-pack budget, or an actual closing
-release claim. The core producer now emits breaking typed-reference
-`certificate/2`; `DetectionRecord/3` is unchanged. Consumer/runtime admission
-remains disabled. Independent review has reproduced incomplete/ambiguous raw
-report handling (R3), interrupted self-test handling (R4), and clean-baseline
-alias writes before later rejection (R5). Owners are fixing these; none is
-closed. The review documents are not yet integrated.
+The Codex v4 manual reader is complete and frozen. Rust comparison covers
+standalone-read error-header/decode normalization and selected role, trailing-byte
+and decode-limit refusal cases; the standalone API reports `standaloneReadError`.
+Whole-release token-role errors and all 127 role classes were not compared.
+Scoped evidence includes 127 paired inputs, seven routing cases, 12 witness cases
+and 19 exact proof-closure fingerprints reviewed and replaced. This does not
+establish a universal reader-correctness theorem, the full 6,490-field extraction,
+the shared six-pack budget, or an actual closing release claim. The strict core
+producer emits breaking typed-reference `a2-mutation-certificates/2`;
+`DetectionRecord/3` is unchanged. Its compile passed, but focused producer tests
+are queued and not claimed as passed. Consumer/runtime admission remains disabled.
+Independent review has reproduced incomplete/ambiguous raw-report handling (R3),
+interrupted self-test handling (R4), and clean-baseline alias writes before later
+rejection (R5). Owners are fixing these; none is closed. The independent review
+reports are integrated at `917c89ed`.
 
 The full session oracle, fine-input sorting proof and entrywise transfer-balance
 proof remain parked after three failed approaches; the session handoff records
@@ -92,8 +96,10 @@ The held-out test now asserts the exact case roster, and the native choice-priva
 path asserts admission requirements ([held-out test](adapter/tests/heldout_session.rs),
 [choice-privacy adapter](adapter/src/ops/choice_privacy.rs)). The matrix
 structural-contrast false pass is fixed and independently rechecked. These
-verification updates changed no production simulation code. The latest workflow
-corrections are not yet integrated. Independent checks closed WF1 and WF4; WF2
+verification updates changed no production simulation code. The ER script fix
+passed six central checks and seven independent probes; these are integrated at
+`984a`. The latest workflow corrections are not yet integrated. Independent
+checks closed WF1 and WF4; WF2
 still has a zero-step issue, and WF5/WF6/WF7 plus empty arithmetic coverage remain
 active. No full workflow run has qualified the profile.
 
