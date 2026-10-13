@@ -1,0 +1,6 @@
+{
+  "case": "wrong-unit",
+  "field": "EffectiveCalibration.calibration_description",
+  "path": "calibration.description_bytes",
+  "unit": "characters"
+}
