@@ -2443,19 +2443,28 @@ fn release_corpus_rows(
             report.cases.len() == generated_cases.len()
                 && conform_ids == generated_ids
                 && generated_cases.iter().all(|(id, steps)| {
-                    report.cases.get(id).is_some_and(|outcome| outcome.steps_requested == *steps)
+                    report
+                        .cases
+                        .get(id)
+                        .is_some_and(|outcome| battle_case_completed(outcome, *steps))
                 })
         })
     };
     if !complete_conformance {
         problems.push("release conformance did not report every generated case".into());
     }
+    let reported_conformance_status = conform_report.as_ref().map(|report| report.summary.status);
     let conformance_status = if generated_cases.is_empty() {
         Status::NotRun
-    } else if malformed || !complete_conformance {
+    } else if malformed || reported_conformance_status == Some(Status::Fail) {
         Status::Fail
+    } else if !complete_conformance {
+        match reported_conformance_status {
+            Some(Status::Pass) | None => Status::Inconclusive,
+            Some(status) => status,
+        }
     } else {
-        conform_report.as_ref().map_or(Status::Fail, |report| report.summary.status)
+        reported_conformance_status.unwrap_or(Status::Fail)
     };
 
     let mut rows: Vec<_> = expected_recipes
@@ -2483,10 +2492,12 @@ fn release_corpus_rows(
             rows.push(ItemResult {
                 id: format!("release-corpus/conformance/{id}"),
                 evidence_class: EvidenceClass::Conformance,
-                status: if generated_steps.is_some_and(|steps| outcome.steps_requested != steps) {
-                    Status::Fail
-                } else {
-                    outcome.status
+                status: match generated_steps {
+                    None => Status::Fail,
+                    Some(steps) if outcome.steps_requested != steps => Status::Fail,
+                    Some(steps) if battle_case_completed(outcome, steps) => outcome.status,
+                    Some(_) if outcome.status == Status::Pass => Status::Inconclusive,
+                    Some(_) => outcome.status,
                 },
                 details: vec![format!("{} of {} requested steps", outcome.steps_agreed, outcome.steps_requested)],
             });
@@ -3277,6 +3288,41 @@ mod tests {
             false,
         );
         assert_eq!(duplicate.iter().find(|row| row.id == "release-corpus/runner").unwrap().status, Status::Fail);
+    }
+
+    #[test]
+    fn release_conformance_does_not_credit_unagreed_steps_or_failed_initialization() {
+        let expected_recipes = ["recipe-init".to_owned(), "recipe-steps".to_owned()]
+            .into_iter()
+            .collect();
+        let generated_cases = [
+            ("rel-recipe-init".to_owned(), 0),
+            ("rel-recipe-steps".to_owned(), 2),
+        ]
+        .into_iter()
+        .collect();
+        let stdout = concat!(
+            "ok       recipe-init production applied reader applied\n",
+            "ok       recipe-steps production applied reader applied\n",
+            "pass rel-recipe-steps (0 of 2 steps)\n",
+            "pass rel-recipe-init (0 of 0 steps) cannot start the model: Io(missing)\n",
+            "conform: pass (2 cases, mode trace)\n",
+            "release-corpus: 2 recipes, 0 answered otherwise than written\n",
+        );
+        let rows = release_corpus_rows(stdout, &expected_recipes, &generated_cases, true, false, false);
+        assert_eq!(
+            rows.iter().find(|row| row.id == "release-corpus/conformance").unwrap().status,
+            Status::Inconclusive,
+        );
+        assert_eq!(
+            rows.iter().find(|row| row.id == "release-corpus/conformance/rel-recipe-steps").unwrap().status,
+            Status::Inconclusive,
+        );
+        assert_eq!(
+            rows.iter().find(|row| row.id == "release-corpus/conformance/rel-recipe-init").unwrap().status,
+            Status::Inconclusive,
+        );
+        assert_eq!(rows.iter().find(|row| row.id == "release-corpus/runner").unwrap().status, Status::Fail);
     }
 
     #[test]
