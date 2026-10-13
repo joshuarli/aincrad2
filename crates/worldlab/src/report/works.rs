@@ -313,6 +313,13 @@ impl<'a> Ctx<'a> {
         match amount.signum() {1=>self.data("valence","good"),-1=>self.data("valence","bad"),_=>String::new()}
     }
 
+    /// Whether `part` is another fact or guide of the sale `event` is one of. Each is recorded at the whole sale's
+    /// price, so a sheet that told them all would show one price once per leg; the sheet's figures list the goods.
+    pub(super) fn is_leg_of_same_sale(&self,event:&ChronicleEvent,part:&ChronicleEvent)->bool {
+        let sold=|event:&ChronicleEvent|matches!(self.saved.content.runtime.chronicle_name(event.kind),Some(ChronicleName::FactSold|ChronicleName::GuideSold));
+        part.id!=event.id&&event.commitment.is_some()&&part.commitment==event.commitment&&sold(event)&&sold(part)
+    }
+
     pub(super) fn work_sheet(&self,id:EventId)->Entry {
         let saved=self.saved;let work=self.work(id).clone();let event=self.chronicled(id);
         let title=self.work_label(id);let rarity=self.rarity(&work);
@@ -335,9 +342,10 @@ impl<'a> Ctx<'a> {
         sheet=sheet.section("figures","Figures",None,rows);
         if !work.story.is_empty() {
             // What happened to a thing is told as the thing's own story tells it.
-            let mut rest:String=work.story.iter().take(STORY_LINES).map(|part|{let part=self.chronicled(*part);detail_row(&part.item.and_then(|item|self.thing_step(item,part.id)).unwrap_or_else(||self.told_event(part)),&format!("Day\u{a0}{}",part.time.day()))}).collect();
-            if work.story.len()>STORY_LINES {rest.push_str(&more_line(&self.say_plain("work-row-and-more-of-the-same",&[("{STORY_LINES}",(work.story.len()-STORY_LINES).to_string())])));}
-            sheet=sheet.section("story","The rest of it",None,rest);
+            let story:Vec<EventId>=work.story.iter().copied().filter(|part|!self.is_leg_of_same_sale(event,self.chronicled(*part))).collect();
+            let mut rest:String=story.iter().take(STORY_LINES).map(|part|{let part=self.chronicled(*part);detail_row(&part.item.and_then(|item|self.thing_step(item,part.id)).unwrap_or_else(||self.told_event(part)),&format!("Day\u{a0}{}",part.time.day()))}).collect();
+            if story.len()>STORY_LINES {rest.push_str(&more_line(&self.say_plain("work-row-and-more-of-the-same",&[("{STORY_LINES}",(story.len()-STORY_LINES).to_string())])));}
+            if !story.is_empty() {sheet=sheet.section("story","The rest of it",None,rest);}
         }
         let body=sheet.html(self.assets);
         Entry {kind:"work",eyebrow:format!("{} · {}",if work.is_tangible() {"Notable work"} else {"Notable event"},work.field.title().to_lowercase()),title,tip:format!("Day {} · {told} · {}",event.time.day(),capital(&rarity)),body,attrs:format!("{}{}",self.data("field",work.field.name()),self.work_valence_attr(id))}

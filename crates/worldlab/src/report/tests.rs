@@ -2620,6 +2620,20 @@ fn a_ledger_tells_identical_events_of_a_day_once_with_how_many() {
     assert_eq!(told.len(),2,"{told:?}");
     assert!(told[0].ends_with(" ×3")&&!told[1].contains('×'),"{told:?}");
 }
+/// A route sold as several facts records each at the whole price; a sheet tells the sale once, not once per leg at that price.
+#[test]
+fn the_legs_of_one_sale_are_not_each_told_at_the_whole_price() {
+    let mut saved=fixture();
+    let sold=[event(&mut saved,"fact-sold",vec![PlayerId(0),PlayerId(1)],100),event(&mut saved,"fact-sold",vec![PlayerId(0),PlayerId(1)],100),event(&mut saved,"fact-sold",vec![PlayerId(0),PlayerId(1)],200),event(&mut saved,"buy",vec![PlayerId(0)],100)];
+    for id in &sold[..2] {saved.world.chronicle[id.index()].commitment=Some(a2_base::ids::CommitmentId(0));}
+    saved.world.chronicle[sold[3].index()].commitment=Some(a2_base::ids::CommitmentId(0));
+    let ctx=context(&saved);
+    let at=|at:usize|&saved.world.chronicle[sold[at].index()];
+    assert!(ctx.is_leg_of_same_sale(at(0),at(1)),"two facts of one sale");
+    assert!(!ctx.is_leg_of_same_sale(at(0),at(0)),"not itself");
+    assert!(!ctx.is_leg_of_same_sale(at(0),at(2)),"a sale of another exchange");
+    assert!(!ctx.is_leg_of_same_sale(at(0),at(3)),"an event of the same exchange that is not a sale");
+}
 #[test]
 fn a_persons_tooltip_never_says_alive_or_dead_and_gives_the_day_the_fallen_fell() {
     let mut saved=fixture();
