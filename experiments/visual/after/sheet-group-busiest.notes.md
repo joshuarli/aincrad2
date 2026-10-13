@@ -1,31 +1,16 @@
-# The Church Dormitory: household sheet, busiest (90-day run; before: `before-90/sheet-group-busiest`, #world/h7, 3,008 px; after 1,034 px)
+# The Church Dormitory: household sheet (30-day run, #world/h7; before 1,057 px, after 607 px)
 
-Who lives there, who left, who named whom. Everything is from run.MvPDp3 (h7 and the player sheets for roles, ranks and tiers). Serif only; "#N of 100"
-for ranks; no alive or dead words.
+## Cut and merged
 
-## Real deaths this sheet shows
-
-- **Aoi Tanaka** (fell day 61) and **Hayato Yamada** (fell day 54) are stays that ended in a fall: dead names (hollow dot, dagger) in the stays list.
-  The open tooltip is Aoi Tanaka's, "#92 · fell day 61 · merchant".
-- **Hina Shimizu** (fell day 57) is a dead name among the heirs; Aoi Tanaka again in the first pair.
-
-## Cut as duplicate
-
-- The "Beds 24" fact: the lede already says never more than 24 at once. The strip keeps Rent and the number of stays that ended.
-- The run's separate "Living here" sentence wall and the 24-line timeline "X moved out, and came back on day N" (nine latest ends shown; the rest is
-  "and 16 more"); twelve "named ... to have their place at the Church Dormitory when they were gone" lines (the heading says it once; pairs are merged:
-  Aoi Tanaka and Kenta Ishikawa named each other; Hina Kimura and Kaito Yamada both named Argo).
-- Roles and levels are shown once in the row (tooltips also give them).
+- **Per-row level, trade and rank** ("smith · level 5 · #42 of 100") are cut; they are the name's tooltip (the report already writes "#42 · level 5 · smith" there). "Living here" becomes a wrapped run of names (the first five, "and 16 more") instead of nine rows.
+- **"Stays that ended"** keeps its rows because the days of the stay are the content ("days 4–25"); it shows five rows and "and 6 more" (the doc's list rule) instead of nine and "2 more". The gold "1" medal on one row (Hina Shimizu, #1) is cut: no other row has a rank mark and the tooltip says it.
+- **Facts**: "Stays that ended · 11" repeated the list (9 + 2 more) and is cut; "Most at once · 22" (the lede's "never more than 22 at once") replaces it, so the lede keeps "31 lived here, 21 live here now" and the facts keep Rent and the peak.
+- **"Named heirs"** (five rows and "14 more namings") is cut entirely (owner decision).
 
 ## Colors
 
-Players blue with tier dots (Hina Ishikawa tier 0 gray ... Jiro Inoue tier 3 blue); the place (Town of Beginnings) green; the household is ink.
+Names by tier dot; Rent in col amber.
 
-## Now only a link
+## Proposals
 
-The other 16 stays that ended; the other 24 namings.
-
-## Proposed fix for design.css (in sheet-group.css)
-
-A fallen name's dagger and its tooltip share `::after` and the dagger rule comes later, so a tooltip on a fallen name shows only a dagger. While open,
-the mock lets the tooltip take the pseudo-element back (`.ref[data-gone][data-tip].open::after`).
+`.names` (a wrapped run of people, in `sheet-group.css`): a list of people whose detail is all in tooltips. Also `.col-n`, `.xp-n` (amber and violet figures) there.

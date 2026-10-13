@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Guard When Low</title>
+<link rel="stylesheet" href="../design.css">
+<link rel="stylesheet" href="mechanics.css">
+</head>
+<body>
+<article class="sheet">
+  <p class="kind">Doctrine</p>
+  <h1 class="title">Guard When Low</h1>
+  <p class="lede">Takes any basic action, and guards once vitality is low with a blow close; it never retreats and never drinks.</p>
+  <dl class="facts">
+    <div><dt>Retreats</dt><dd>never</dd></div>
+    <div><dt>Drinks</dt><dd>never</dd></div>
+    <div><dt>Ignores danger to itself</dt><dd>50% <span class="meter" style="--share: 50; --fill: var(--muted); width: 64px"></span></dd></div>
+  </dl>
+  <section class="section">
+    <h2>Its rules, in order</h2>
+    <ol class="rules">
+      <li><span><a href="#status-20">disarmed</a>: <a href="#move-566">recover weapon</a></span></li>
+      <li><span><a href="#gauge-0">vitality</a> below 45% and the next blow at most 14 ticks away: <a href="#move-560">guard</a></span></li>
+      <li><span>otherwise: any basic action</span></li>
+    </ol>
+  </section>
+  <section class="section">
+    <h2>Fought by</h2>
+    <div class="row"><span><a class="ref" data-kind="monster" data-tip="Level 3" href="#m18"><img class="ic" src="../../../content/icons/rocky-cow.webp" alt="">Rocky Cow</a> · <span class="ref quiet" data-kind="monster">Greyback Wolf</span> · <span class="ref quiet" data-kind="monster">Iron Shell Crab</span> · <span class="ref quiet" data-kind="monster">Grave Soldier</span> · <span class="ref quiet" data-kind="monster">Fuscus the Vacant Colossus</span> · <a class="ref" data-kind="monster" data-tip="Level 7" href="#m66"><img class="ic pad" src="../../../content/icons/chisel-golem.webp" alt="">Chisel Golem</a> · <a class="ref" data-kind="monster" data-tip="Level 7" href="#m76"><img class="ic" src="../../../content/icons/stoneback-gecko.webp" alt="">Stoneback Gecko</a> · <a class="ref" data-kind="monster" data-tip="Level 7" href="#m79"><img class="ic" src="../../../content/icons/lizardman-spearman.webp" alt="">Lizardman Spearman</a> · <a class="ref" data-kind="monster" data-tip="Level 8" href="#m90"><img class="ic" src="../../../content/icons/bark-viper.webp" alt="">Bark Viper</a> · <a class="ref" data-kind="monster" data-tip="Level 8" href="#m98"><img class="ic" src="../../../content/icons/resin-beetle.webp" alt="">Resin Beetle</a> · <a class="ref" data-kind="monster" data-tip="Level 9" href="#m109"><img class="ic" src="../../../content/icons/crag-wyvern.webp" alt="">Crag Wyvern</a> · <a class="ref" data-kind="monster" data-tip="Level 9" href="#m112"><img class="ic" src="../../../content/icons/dark-elf-soldier.webp" alt="">Dark Elf Soldier</a></span></div>
+  </section>
+</article>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Herbal Draught</title>
+<link rel="stylesheet" href="../design.css">
+<link rel="stylesheet" href="mechanics.css">
+</head>
+<body>
+<article class="sheet">
+  <header class="head">
+    <img class="ic lg" src="../../../content/icons/herbal-draught.webp" alt="">
+    <div>
+      <p class="kind">Carried into a fight · common</p>
+      <h1 class="title"><a class="ref" data-kind="item" data-rarity="common" data-tip="quick draught&#10;Buy 50 · sell 12 col" href="#k2">Herbal Draught</a></h1>
+    </div>
+  </header>
+  <p class="lede">A quick draught that mends <a href="#gauge-0">vitality</a>, but not twice in a row.</p>
+
+  <dl class="facts">
+    <div><dt>Buy</dt><dd><span style="color: var(--col)">50 col</span></dd></div>
+    <div><dt>Sell</dt><dd><span style="color: var(--col)">12 col</span></dd></div>
+    <div><dt>To drink</dt><dd><span class="ticks" style="--u: 4px" data-tip="20 ticks startup, 6 recovery"><i style="--n: 20"></i><i style="--n: 6"></i></span> <span class="detail">20 + 6 ticks</span></dd></div>
+  </dl>
+
+  <section class="section">
+    <h2>What drinking does</h2>
+    <div class="ledger">
+      <span>Healthy</span><span class="bar"><i style="--n: 40"></i><b>+40 vitality</b></span>
+      <span>While <a href="#status-38">draught sick</a></span><span class="bar"><i style="--n: 12"></i><b>+12 vitality</b></span>
+      <span>Then <span class="muted">(either way)</span></span><span class="bar"><i style="--n: 240; --u: 1.2px; --fill: var(--muted)"></i><b>draught sick, 240 ticks</b></span>
+    </div>
+    <p class="detail" style="margin-top: var(--s3)">Stopped by being <a href="#status-14">staggered</a> or taking any damage during the 20 ticks of startup.</p>
+  </section>
+</article>
+</body>
+</html>
