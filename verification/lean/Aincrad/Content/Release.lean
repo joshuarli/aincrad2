@@ -410,6 +410,19 @@ def headerFault (bytesOf : Role → ByteArray) : Option Err :=
         | some _ => none
       else none
 
+/-- A battle body framing fault is reported before later pack-link checks. -/
+theorem headerFault_battle_decode_precedes_links (bytesOf : Role → ByteArray)
+    (worldHeader : Pack.headerError .world (bytesOf .world) = none)
+    (worldBodyAccepted : match Body.read (bytesOf .world) (Pack.headerLen .world) with
+      | .graph graph => Body.graphFault graph = none
+      | .opaque => True
+      | .fault => False)
+    (battleHeader : Pack.headerError .battle (bytesOf .battle) = none)
+    (battleDecode : Battle.read (bytesOf .battle) (Pack.headerLen .battle) = none) :
+    headerFault bytesOf = some (.packDecode .battle) := by
+  cases worldRead : Body.read (bytesOf .world) (Pack.headerLen .world) <;>
+    simp_all [headerFault, Role.packs]
+
 /-- After every pack is decoded: the battle pack's own validity, then the links between
 the world and battle packs (calibration stamps, then mirrors). -/
 def crossFault (bytesOf : Role → ByteArray) : Option Err :=
