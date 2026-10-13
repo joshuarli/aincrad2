@@ -212,3 +212,14 @@ The public semantic claims are unchanged; reviewer assignment is metadata.
 Exact exported-subject equality was checked with `jaq`. No approval certificate
 is issued here for FND-06, FND-08, or FND-09, and the FND-08 verdict remains about
 the original reviewed registration pending a fresh review of any new statements.
+
+The completed negative reviews are now bound by explicit `rejected` decisions
+in `FND-06.json` and `FND-09.json`, under the same
+`formal-foundation-state-current` reviewer. Their subject objects were copied
+exactly from the coordinator's current export and compare equal to the earlier
+exported subjects; all 26 and 45 formal declarations respectively still match
+the original review. These decisions retain the signed raw-horizon rounding
+and runtime tag-width findings above. They are completed rejections, not
+unperformed reviews or approvals, and the validator should continue to fail
+these whole claims. The new FND-08 registration is outside these rejection
+records and receives its own separate fresh review.
