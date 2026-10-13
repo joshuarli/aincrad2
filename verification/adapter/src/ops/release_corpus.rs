@@ -301,10 +301,6 @@ fn apply(dir: &Path, op: &Value) -> Result<(), String> {
     }
 }
 
-fn hex_of(bytes: &[u8]) -> String {
-    blake3::hash(bytes).to_hex().to_string()
-}
-
 /// Rewrites the effective profile so it no longer describes the packs: the remedy grade
 /// floor, which the world pack freezes, is raised by one, and every identity the profile
 /// feeds (calibration digest, identity bytes, profile digest, the recipe's calibration
@@ -335,7 +331,6 @@ fn retune_profile(dir: &Path) -> Result<(), String> {
 /// removes it from both packs; `differ` changes the battle pack's stamp only.
 fn calibration_stamp(dir: &Path, scope: &str) -> Result<(), String> {
     let read = |name: &str| std::fs::read(dir.join(name)).map_err(|e| format!("{name}: {e}"));
-    let write = |name: &str, bytes: Vec<u8>| std::fs::write(dir.join(name), bytes).map_err(|e| format!("{name}: {e}"));
     let path = a2_base::calibration::SOURCE_PATH;
     let mut world = a2_content::Content::from_bytes(&read("content.pack")?).map_err(|e| e.to_string())?;
     let mut battle = a2_battle::BattlePack::from_bytes(&read("battle.pack")?).map_err(|e| e.to_string())?;
@@ -351,7 +346,6 @@ fn calibration_stamp(dir: &Path, scope: &str) -> Result<(), String> {
         other => return Err(format!("unknown stamp scope {other}")),
     }
     relink(dir, world.to_bytes(), Some(battle.to_bytes()))?;
-    let _ = hex_of;
     Ok(())
 }
 
