@@ -26,18 +26,17 @@
             const near = id === s.loc, has = !!D().places[r.to], been = g.stood.has(r.to);
             rows.push({ cls: near ? '' : 'muted', cells: [html`${ui.place(id)} to ${ui.place(r.to)}`, `${r.minutes} min`, ui.danger(G.believedDanger(s, r.to)), been ? `since day ${fmt.day(s.arrived[r.to] || s.t)}` : 'not been', near ? ui.btn('travel', { to: r.to }, 'Walk', { off: !has, tip: has ? undefined : 'A way you know, but the prototype has not captured what stands there.' }) : ''] });
         }));
-        const known = rows.length + gates.length;
-        if (gates.length) rows.push(['Gates to other floors ×' + gates.length, '', '', 'barred when last seen', ui.setUi({ gates: !ui.state.gates }, ui.state.gates ? 'Hide' : 'Try one')]);
+        const known = rows.length;
+        gates.forEach((x) => rows.push({ cls: 'muted', cells: [html`${ui.glyph('gate')} ${ui.place(x.id)} <span class="detail">gate to another floor</span>`, '0 min', '', 'barred when last seen', ui.btn('travel', { to: x.id }, 'Try', { tip: `${x.name}\nTrying it shows the realm’s answer; nothing is spent.` })] }));
         if (WD().explore[s.loc]) rows.push([html`Hidden ways near ${ui.place(s.loc)}`, '2 h', '', 'not known', ui.link('#/explore', 'Explore', { btn: true })]);
         return {
             title: 'The map',
             main: html`${ui.kind('Floor 1 · what you know of it')}
                 <h1 class="display">Map ${ui.hint('The map\nOnly places you have stood in and the ways you know are drawn. A hollow place is one a way leads to and you have not been. Click a place to walk there.')}</h1>
-                ${ui.facts([['Stood in', String(g.stood.size)], ['Ways known', String(known)], ['Gates', gates.length ? `${gates.length} barred` : 'none seen'], ['Standing in', placeName(s.loc)]])}
+                ${ui.facts([['Stood in', String(g.stood.size)], ['Ways known', String(known + (WD().explore[s.loc] ? -1 : 0))], ['Gates', gates.length ? `${gates.length} barred` : 'none seen'], ['Standing in', placeName(s.loc)]])}
                 ${G.failureBox(route)}
                 <div class="w-frame">${ui.placeGraph(s, { walk: true, height: 300 })}</div>
-                ${ui.table(['Way', 'Minutes', 'Danger', 'Standing', ''], rows, { align: 'lrlll', cls: 'ways' })}
-                ${ui.state.gates && gates.length ? html`<div class="more-tray gates">${gates.map((x) => ui.verb(x.name, { glyph: 'gate', act: 'travel', args: { to: x.id }, off: true, cls: 'sm', tip: `${x.name}\nA gate to another floor, barred when last seen. Trying it shows the realm’s answer.` }))}</div>` : ''}`,
+                ${ui.pagedTable(['Way', 'Minutes', 'Danger', 'Standing', ''], rows, { key: 'ways', align: 'lrlll', cls: 'ways' })}`,
         };
     };
 
@@ -96,8 +95,8 @@
                 ${ui.facts([['Takes', '2 hours'], ['Risk', worst === null ? 'not known' : `up to ${worst} damage`, worst ? 'bad' : 'muted'], ['Explored here', n ? plural(n, 'time') : 'never'], ['Health', `${s.hp} / ${s.hpMax}`]])}
                 ${G.failureBox(route)}
                 <div class="w-go">${ui.primary('explore', {}, 'Explore for two hours')}</div>
-                ${mine ? html`<section><h2 class="sh">Found ${fmt.clock(mine.from)} to ${fmt.clock(mine.from + mine.minutes)}</h2>${ui.table(null, finds, { align: 'llr' })}</section>` : ''}
-                ${n > 1 ? html`<section><h2 class="sh">Every time here</h2>${ui.table(['', 'Col', 'XP', 'Damage'], log.map((x, i) => [`${i + 1} · ${fmt.stamp(x.from)}`, x.col, x.xp ? `+${x.xp}` : '', x.dmg || '']), { align: 'lrrr' })}</section>` : ''}`,
+                ${mine ? html`<h2 class="sh">Found ${fmt.clock(mine.from)} to ${fmt.clock(mine.from + mine.minutes)}</h2>${ui.pagedTable(null, finds, { key: 'finds', align: 'llr' })}` : ''}
+                ${n > 1 ? html`<h2 class="sh">Every time here</h2>${ui.pagedTable(['', 'Col', 'XP', 'Damage'], log.slice().reverse().map((x, i) => [`${n - i} · ${fmt.stamp(x.from)}`, x.col, x.xp ? `+${x.xp}` : '', x.dmg || '']), { key: 'xlog', align: 'lrrr' })}` : ''}`,
         };
     };
 
@@ -106,15 +105,14 @@
         const raids = s.beliefs.filter((b) => b.startsWith('raid-meeting')).length, fallen = s.beliefs.filter((b) => b.startsWith('boss-fallen')).length;
         const gates = s.stood.includes(0) ? D().gates : [], g = ui.mapGraph(s);
         const boss = html`${raids ? `${plural(raids, 'raid call')} heard` : 'not heard of'} <span class="detail">still to fall</span>`;
-        const floors = [[html`<b>1</b>`, html`open · ${plural(g.stood.size, 'place')} walked`, boss, ''],
-            ['Above', gates.length ? `barred when last seen · ${gates.length} gates` : 'no way up known', '', gates.length ? ui.setUi({ gates: !ui.state.gates }, ui.state.gates ? 'Hide' : 'Gates') : '']];
+        const floors = [[html`<b>1</b>`, html`open · ${plural(g.stood.size, 'place')} walked`, boss],
+            ...(gates.length ? gates.map((x) => ({ cls: 'muted', cells: ['Above', html`${ui.glyph('gate')} ${ui.place(x.id)} · barred when last seen`, 'not heard of'] })) : [['Above', 'no way up known', '']])];
         return {
             title: 'The realm',
             main: html`${ui.kind('The realm · as you know it')}
                 <h1 class="display">Aincrad ${ui.hint('The realm as you know it\nOnly what you have seen or been told. What nobody has told you is left blank. The only way out is to clear all one hundred floors.')}</h1>
                 ${ui.facts([['Day', String(fmt.day(s.t))], ['Floors walked', '1'], ['Bosses fallen, heard', String(fallen)], ['Of those you knew, fallen', '0']])}
-                ${ui.table(['Floor', 'State', 'Boss', ''], floors, { align: 'lll', cls: 'floors' })}
-                ${ui.state.gates && gates.length ? html`<div class="more-tray gates">${gates.map((x) => ui.verb(x.name, { glyph: 'gate', off: true, cls: 'sm', tip: `${x.name}\nA gate to another floor, barred when last seen.` }))}</div>` : ''}
+                ${ui.pagedTable(['Floor', 'State', 'Boss'], floors, { key: 'floors', align: 'lll', cls: 'floors' })}
                 <section>${ui.table(null, [
                     [html`${ui.glyph('realm')} The history page`, s.dead ? 'every day of the realm, as an observer reads it' : 'tells what you could not have known', s.dead ? ui.setUi({ worldCard: ui.state.worldCard === 'history' ? null : 'history' }, 'Open') : raw('<span class="btn quiet off" data-tip="Locked\nThe history page opens only after you have fallen.">Locked until your end</span>')],
                     [html`${ui.glyph('leave')} How a run ends`, Object.entries(ENDINGS).map(([k, [t]], i) => html`${i ? ' · ' : ''}${ui.link(`#/end?why=${k}`, t)}`), '']], { align: 'llr' })}
@@ -243,7 +241,7 @@
                 <h1 class="display">While you were away ${ui.hint(`Your standing policy acted\nThe decision clock ran out, so what you set for ${s.policy.lodging === 'rough' ? 'the rough bed' : `a ${s.policy.lodging}`} and your fights was done in your name.`)}</h1>
                 ${ui.facts([['Hours away', String(Math.round((a.t1 - a.t0) / 60))], ['Health', `${a.hp0} → ${s.hp}`, 'good'], ['Fatigue', `${a.fatigue0} → ${s.fatigue}`], ['Purse', spent > 0 ? `−${spent} col` : 'unchanged', spent > 0 ? 'col' : 'muted']])}
                 ${open ? ui.now(html`${G.messageText(open)}. ${open.end !== null ? ui.hint(`Answer by ${fmt.clock(open.end)}${fmt.day(open.end) !== fmt.day(s.t) ? ` on day ${fmt.day(open.end)}` : ''}\nNothing is held for you if you wait.`) : ''}`, null, html`${ui.primary('reply', { id: open.id, accept: true }, 'Accept')}${ui.btn('reply', { id: open.id, accept: false }, 'Refuse')}`) : ''}
-                <section>${ui.table(['Time', 'What the policy did', 'Result'], rows.slice(-6), { align: 'llr', cls: 'daylog-rows' })}</section>
+                ${ui.pagedTable(['Time', 'What the policy did', 'Result'], rows, { key: 'away', align: 'llr', cls: 'daylog-rows' })}
                 ${open ? '' : html`<div class="w-go">${ui.link('#/here', 'Back to the place', { btn: true, quiet: false })} ${ui.link('#/policy', 'What acted', { btn: true })}</div>`}`,
         };
     };
@@ -282,7 +280,7 @@
             main: html`${ui.kind(`${fmt.stamp(s.t)} · ${placeName(s.loc)}`)}
                 <h1 class="display">Waiting ${ui.hint('The realm keeps its own clock\nOne minute of the realm is one minute of yours; closing the page changes nothing. If you do not answer when the decision clock runs out, your standing policy acts.')}</h1>
                 ${ui.facts([['If no answer', plan ? (plan.walk ? 'walk, then rest' : 'rest') : 'wait'], ['Drinks below', `${pol.potion_below / 10}%`], ['Leaves below', `${pol.retreat_below / 10}%`], ['Fights', pol.fights === 'habit' ? 'by habit' : 'by hand']])}
-                <section>${ui.table(['When', 'What the policy will do', 'Cost'], rows, { align: 'llr', cls: 'daylog-rows' })}</section>
+                ${ui.pagedTable(['When', 'What the policy will do', 'Cost'], rows, { key: 'waiting', align: 'llr', cls: 'daylog-rows' })}
                 <div class="w-go">${ui.btn('wait', { minutes: 60 }, 'Wait an hour')} ${ui.btn('wait', { minutes: 180 }, 'Wait three hours')} <button type="button" class="btn quiet" data-do="expire">Let the clock run out</button></div>`,
         };
     };

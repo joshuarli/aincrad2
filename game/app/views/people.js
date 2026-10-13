@@ -336,23 +336,29 @@
     };
     const part = (v) => String(v);
 
-    // ======================================================================================================================
-    // Shared pieces of the instrument screens
-    // ======================================================================================================================
+    // Shared pieces of the instrument screens. Nothing here scrolls and nothing is hidden behind a control: a long list is a paged table (ui.pagedTable) with its
+    // pager always drawn, the categories are visible tabs, and a find box filters by name.
     const weaponOf = (id) => { const x = (D().places[S0().loc].people || []).find((p) => p.id === id) || {}; return x; };
     const weaponCell = (w) => (w ? (D().items[w] ? ui.item(w, { label: w.replace("Recruit's Practice ", '') }) : w) : raw('<span class="detail">—</span>'));
     const ladder3 = (x) => html`<span class="lad">${pips('warmth', x.warmth, 'Warmth')}${pips('trust', x.trust, 'Trust')}${pips('respect', x.respect, 'Respect')}</span>`;
     const askRow = (s, id, extra) => { const v = weaponOf(id), r = pp(s).rel[id]; return [html`${ui.personChip(id, { word: extra || (r && r.friend ? 'friend' : '') })}`, v.level ?? '—', v.age ?? '—', weaponCell(v.weapon)]; };
     const refCell = (kind, id, body) => raw(`<button type="button" class="ref plain" ${refAttr(kind, id)}>${part(body)}</button>`);
-    const quietLink = (hash, label, tip) => ui.link(hash, label, { btn: true, tip });
+    const findBox = (id, key, placeholder) => raw(`<input class="field find" id="${id}" data-key="${id}" type="search" placeholder="${esc(placeholder)}" value="${esc(ui.state[key] || '')}" aria-label="${esc(placeholder)}">`);
+    const matches = (text, q) => !q || String(text).toLowerCase().includes(String(q).toLowerCase());
+    const toolbar = (tabs, key, find) => html`<div class="toolbar">${ui.tabs(tabs, key)}${find || ''}</div>`;
+    document.addEventListener('input', (e) => {
+        const map = { 'people-find': 'pfind', 'know-find': 'kfind' }, key = map[e.target.id];
+        if (key) { ui.state[key] = e.target.value; ui.state['pg:people'] = 0; ui.state['pg:know'] = 0; G.render(); }
+    });
 
     // ======================================================================================================================
-    // MESSAGES: a facts strip, one row-card per proposal, promises as a table, offers as rows
+    // MESSAGES: proposals, promises and offers as tabs over one fitted region
     // ======================================================================================================================
     G.views.messages = (s, route) => {
         const open = s.messages.filter((m) => m.state === 'proposed' && (m.end === null || m.end > s.t)).sort((a, b) => (a.end === null) - (b.end === null) || a.end - b.end);
-        const p = pp(s), commits = commitList(s);
+        const p = pp(s), commits = commitList(s).slice().reverse();
         const n = (st) => commits.filter((c) => c.state === st).length;
+        const friends = Object.values(p.rel).filter((x) => x.friend), routes = (D().places[s.loc] || { routes: [] }).routes;
         const weigh = (m) => {
             const r = p.rel[m.frm], rec = record(s, m.frm), c = m.content.proposal[kindKey(m.content)], at = c && c.at;
             const cell = (k, v, tip) => html`<div data-tip="${tip}" tabindex="0"><dt>${k}</dt><dd>${v}</dd></div>`;
@@ -361,47 +367,51 @@
                 ${cell('Where', at !== undefined ? `${placeName(at)}, ${routeMinutes(s, at)}` : 'none named', 'How far the place is from you')}
                 ${cell('You are', wordFor('fatigue', s.fatigue), `Fatigue ${s.fatigue} of 1,000${s.stress >= 20 ? `\n${wordFor('stress', s.stress)}` : ''}`)}</dl>`;
         };
-        const card = (m, first) => { const v = weaponOf(m.frm); return html`<article class="rowcard${first ? ' first' : ''}">
+        const card = (m, i) => { const v = weaponOf(m.frm); return html`<article class="rowcard${i === 0 ? ' first' : ''}" data-key="msg-${m.id}">
             <header>${ui.personChip(m.frm, { word: p.rel[m.frm] && p.rel[m.frm].friend ? 'friend' : '' })}<span class="detail">${v.level ? `level ${v.level} · age ${v.age}` : ''}</span><span class="when">${m.end === null ? 'no end set' : `${clockOf(s, m.start)} to ${clockOf(s, m.end)}`}</span></header>
             <p class="said">${verb(s, m)}</p>${windowBar(s, m)}${weigh(m)}
-            <div class="answers">${first ? ui.primary('reply', { id: m.id, accept: true }, 'Accept') : ui.btn('reply', { id: m.id, accept: true }, 'Accept')}${ui.btn('reply', { id: m.id, accept: false }, 'Refuse')}</div></article>`; };
-        const friends = Object.values(p.rel).filter((x) => x.friend), routes = (D().places[s.loc] || { routes: [] }).routes;
-        const held = commits.slice(-6).reverse();
+            <div class="answers">${i === 0 ? ui.primary('reply', { id: m.id, accept: true }, 'Accept') : ui.btn('reply', { id: m.id, accept: true }, 'Accept')}${ui.btn('reply', { id: m.id, accept: false }, 'Refuse')}</div></article>`; };
+        const tab = ui.tab('messages', 'asks');
+        const body = tab === 'asks' ? (open.length ? ui.pager(open, { key: 'asks', render: card }) : html`<p class="unheard">Nothing waits on you.</p>`)
+            : tab === 'promises' ? (commits.length ? ui.pagedTable(['Who', 'What', 'Window', 'State'], commits.map((c) => ({ cells: [ui.personChip(c.with, { word: c.mine ? 'you asked' : '' }), refCell('promise', c.cid, c.kind === 'membership' ? `membership of ${s.band || 'a band'}` : c.phrase || KIND_WORD[c.kind]), c.end === null ? 'no end' : `${fmt.clock(c.start)} to ${fmt.clock(c.end)}`, tag(c.state)] })), { key: 'promises' }) : html`<p class="unheard">No promises yet.</p>`)
+            : (routes.length && friends.length ? ui.pagedTable(['Offer', 'Ways', ''], friends.map((f) => [html`Share the ways from ${ui.place(s.loc)} with ${ui.personChip(f.id)}`, routes.map((x) => `${x.minutes} min`).join(' · '), ui.btn('tell', { to: f.id, key: `route(${s.loc},${routes[0].to})` }, 'Tell')]), { key: 'offers', align: 'llr' }) : html`<p class="unheard">No offers.</p>`);
         return {
             title: 'Messages',
-            main: html`${ui.kind('Messages')}<h1 class="display">${open.length ? `${open.length} waiting for your answer` : 'Nothing waits on you'}</h1>
+            main: html`${ui.kind('Messages')}<h1 class="display">${open.length ? `${open.length} waiting for your answer` : 'Nothing waits on you'} ${ui.hint('A meeting, a date, an outing or a party is kept by being there inside its window. A band has no end set. Offers are suggestions: use, change or ignore them.')}</h1>
                 ${ui.facts([['Waiting', String(open.length)], ['Open promises', String(n('active') + n('proposed'))], ['Kept', String(n('kept'))], ['Lapsed', String(n('lapsed') + n('refused'))]])}
                 ${G.failureBox(route)}
-                ${open.slice(0, 3).map((m, i) => card(m, i === 0))}${open.length > 3 ? html`<p class="unheard">and ${open.length - 3} more</p>` : ''}
-                ${held.length ? html`<section class="section"><h2>Promises ${ui.hint('A meeting, a date, an outing or a party is kept by being there inside its window. A band has no end set.')}</h2>${ui.table(['Who', 'What', 'Window', 'State'], held.map((c) => ({ cells: [ui.personChip(c.with, { word: c.mine ? 'you asked' : '' }), refCell('promise', c.cid, c.kind === 'membership' ? `membership of ${s.band || 'a band'}` : c.phrase || KIND_WORD[c.kind]), c.end === null ? 'no end' : `${fmt.clock(c.start)} to ${fmt.clock(c.end)}`, tag(c.state)] })))}</section>` : ''}
-                ${routes.length && friends.length ? html`<section class="section"><h2>Offers ${ui.hint('Suggestions only: you may use, change or ignore them.')}</h2>${ui.table(null, friends.map((f) => [html`Share the ways from ${ui.place(s.loc)} with ${ui.personChip(f.id)}`, routes.map((x) => `${x.minutes} min`).join(' · '), ui.btn('tell', { to: f.id, key: `route(${s.loc},${routes[0].to})` }, 'Tell')]), { align: 'llr' })}</section>` : ''}`,
+                ${ui.tabs([{ id: 'asks', label: 'Asked of you', count: open.length }, { id: 'promises', label: 'Promises', count: commits.length }, { id: 'offers', label: 'Offers', count: routes.length && friends.length ? friends.length : 0 }], 'messages')}
+                <section class="fill">${body}</section>`,
         };
     };
 
     // ======================================================================================================================
-    // PEOPLE: a table of the people you know, a table of those in sight
+    // PEOPLE: the people you know and those in sight, as tabs over one paged table, with a find box
     // ======================================================================================================================
     G.views.people = (s) => {
         const p = pp(s), rows = Object.values(p.rel).sort((a, b) => (b.friend - a.friend) || b.fam - a.fam);
         const here = (D().places[s.loc] || { people: [] }).people, strangers = here.filter((x) => !p.rel[x.id]);
-        const more = ui.state.morePeople, shown = more ? strangers : strangers.slice(0, 8);
+        const q = ui.state.pfind || '', tab = ui.tab('people', 'known');
         const acts = (id, dead) => (dead ? '' : html`<span class="racts">${ui.link(`#/tavern?to=${id}`, 'Tell', { btn: true })}${ui.link(`#/propose?to=${id}`, 'Propose', { btn: true })}</span>`);
+        const known = rows.filter((x) => matches(x.name, q)), sight = strangers.filter((x) => matches(x.name, q));
+        const table = tab === 'known'
+            ? ui.pagedTable(['Name', 'Lv', 'Age', 'Carries', 'W · T · R', 'Known', 'Last seen', ''], known.map((x) => ({ cls: x.dead ? 'dead' : '', cells: [...askRow(s, x.id, x.occ || ''), ladder3(x), `${x.fam}%`, html`${ui.place(x.seenAt)} <span class="detail">${dayWord(s, x.seenDay)}</span>`, acts(x.id, x.dead)] })), { key: 'people', align: 'lrlllrll', cls: 'tight' })
+            : ui.pagedTable(['Name', 'Lv', 'Age', 'Carries', ''], sight.map((x) => [...askRow(s, x.id), acts(x.id)]), { key: 'people-sight' });
         return {
             title: 'People',
             main: html`${ui.kind('People')}<h1 class="display">${rows.length} known ${ui.hint('Your own reckoning in the pack’s words: warmth, trust and respect as three ladders of pips, and how well you know them. They hold their own of you; you cannot see it. The dead are told by the name alone.')}</h1>
-                ${ui.facts([['Friends', String(rows.filter((x) => x.friend).length)], ['Known', String(rows.length)], ['In sight', String(here.length)], ['Met by name', String(Object.keys(p.rel).length)]])}
-                <section class="section"><h2>People you know</h2>${ui.table(['Name', 'Lv', 'Age', 'Carries', 'W · T · R', 'Known', 'Last seen', ''], rows.map((x) => ({ cls: x.dead ? 'dead' : '', cells: [...askRow(s, x.id, x.occ || ''), ladder3(x), `${x.fam}%`, html`${ui.place(x.seenAt)} <span class="detail">${dayWord(s, x.seenDay)}</span>`, acts(x.id, x.dead)] })), { align: 'lrlllrll' })}</section>
-                ${strangers.length ? html`<section class="section"><h2>In sight, not met</h2>${ui.table(['Name', 'Lv', 'Age', 'Carries', ''], [...shown.map((x) => [...askRow(s, x.id), acts(x.id)]), ...(strangers.length > 8 ? [[ui.setUi({ morePeople: !more }, more ? 'Fewer' : `and ${strangers.length - 8} more`), '', '', '', '']] : [])])}</section>` : ''}`,
+                ${ui.facts([['Friends', String(rows.filter((x) => x.friend).length)], ['Known', String(rows.length)], ['In sight', String(here.length)], ['Not met', String(strangers.length)]])}
+                ${toolbar([{ id: 'known', label: 'You know', count: rows.length }, { id: 'sight', label: 'In sight, not met', count: strangers.length }], 'people', findBox('people-find', 'pfind', 'Find by name'))}
+                <section class="fill">${table}</section>`,
         };
     };
 
     // ======================================================================================================================
-    // TAVERN: session rows, the tell as a compact form, what was said as a table
+    // TAVERN: sessions, the tell composer with the honest tell and the lie both in view, what was said
     // ======================================================================================================================
     document.addEventListener('change', (e) => {
         if (e.target.id === 'tell-fact') ui.state.tellFact = e.target.value;
         if (e.target.id === 'tell-to') location.hash = `#/tavern?to=${e.target.value}`;
-        if (e.target.id === 'know-kind') { ui.state.kfilter = e.target.value || null; G.render(); }
         if (e.target.id === 'propose-who') location.hash = `#/propose?to=${e.target.value}&kind=${G.route().query.kind || 'meet'}`;
     });
     document.addEventListener('click', (e) => {
@@ -413,35 +423,37 @@
     });
     G.views.tavern = (s, route) => {
         const here = D().places[s.loc], tav = tavernOf(here), p = pp(s);
-        if (!tav) return { title: 'The tavern', main: html`${ui.kind('Hang out')}<h1 class="display">No tavern here</h1>${quietLink('#/travel', 'Choose a way')}` };
+        if (!tav) return { title: 'The tavern', main: html`${ui.kind('Hang out')}<h1 class="display">No tavern here</h1>${ui.link('#/travel', 'Choose a way', { btn: true })}` };
         const share = s.policy.share || 'open', talk = s.policy.tavern_talk || 1, captured = s.loc === 0, tod = s.t % 1440;
         const nextSlot = SESSIONS.findIndex(([, e]) => tod < e);
         const known = Object.values(p.rel).sort((a, b) => b.fam - a.fam), friends = known.filter((x) => x.friend).map((x) => x.id), strangersHere = hereIds(s).filter((id) => !friends.includes(id)).slice(0, 4);
         const to = Number(route.query.to) || friends[0], held = heldFacts(s), last = p.last;
         const fact = ui.state.tellFact && held.some((f) => f.key === ui.state.tellFact) ? ui.state.tellFact : held[0] && held[0].key;
-        const factOf = held.find((f) => f.key === fact), lieOpen = ui.state.lie && factOf && factOf.lie;
-        const sessionRow = (i) => { const [a, b] = SESSIONS[i], over = tod >= b; return { cls: over ? 'dim' : '', cells: [`${fmt.clock(a)} to ${fmt.clock(b)}`, over ? 'over for today' : tod >= a ? `${fmt.span(b - tod)} left` : `in ${fmt.span(a - tod)}`, html`${known.slice(0, 3).map((x) => ui.personChip(x.id))}`, share, over ? ui.btn('hang-out', { slot: i }, 'Sit', { off: true }) : i === nextSlot ? ui.primary('hang-out', { slot: i }, 'Sit') : ui.btn('hang-out', { slot: i }, 'Sit')] }; };
+        const factOf = held.find((f) => f.key === fact);
+        const sessionRow = (i) => { const [a, b] = SESSIONS[i], over = tod >= b; return { cls: over ? 'dim' : '', cells: [`${fmt.clock(a)} to ${fmt.clock(b)}`, over ? 'over for today' : tod >= a ? `${fmt.span(b - tod)} left` : `in ${fmt.span(a - tod)}`, html`${known.slice(0, 3).map((x) => ui.personChip(x.id))}`, over ? ui.btn('hang-out', { slot: i }, 'Sit', { off: true }) : i === nextSlot ? ui.primary('hang-out', { slot: i }, 'Sit') : ui.btn('hang-out', { slot: i }, 'Sit')] }; };
         const shareSeg = html`<span class="seg">${['open', 'guarded', 'secretive'].map((m) => raw(`<button type="button" class="btn quiet${m === share ? ' on' : ''}" data-act="set-policy" data-args='${esc(JSON.stringify({ share: m }))}' data-tip="${esc(`${fmt.cap(m)}\n${letSlip(s, m)} of the ${held.length} things you hold would pass`)}">${fmt.cap(m)} · ${letSlip(s, m)}</button>`))}</span><span class="seg" data-tip="Talks wanted a session">${[1, 2, 3, 4].map((k) => raw(`<button type="button" class="btn quiet${k === talk ? ' on' : ''}" data-act="set-tavern-talk" data-args='${esc(JSON.stringify({ n: k }))}'>${k}</button>`))}</span>`;
         const told = last && last.captured ? last.learned.concat(last.changed).map(parseBelief).filter(Boolean) : [];
+        const tab = ui.tab('tavern', 'said');
+        const said = [...told.map((b) => [refCell('belief', b.key, fmt.cap(LABEL[b.kind] || b.kind) + ': ' + subject(b)), b.value, html`${ring(b.conf)} ${b.conf}`, b.by ? ui.personChip(b.by.id) : 'seen']), ...(last ? last.met.map((id) => [ui.personChip(id, { word: p.rel[id].occ || '' }), 'met', '', '']) : [])];
+        const body = tab === 'said' ? (said.length ? ui.pagedTable(['Told to you', 'Value', 'Sure', 'From'], said, { key: 'said' }) : html`<p class="unheard">${last ? 'The captured sessions are used up.' : 'Sit a session to be told things.'}</p>`)
+            : ui.pagedTable(null, here.pastimes.map((x) => [x.name, html`<span class="col">${x.col} col</span>`, ui.btn('relax', { pastime: x.id, hours: 1 }, '1 h')]), { key: 'relax', align: 'lrr' });
         return {
             title: 'The tavern',
-            main: html`${ui.kind(`Hang out · ${here.name}`)}<h1 class="display">The Silver Shoal ${ui.hint(captured ? 'Three sessions a day. You sit one, trade what you know and hear what others know. What you hear is what a run of the pack heard in the same chair.' : 'The prototype captured the sessions of the Town of Beginnings only.')}</h1>
-                ${ui.facts([['Sessions sat', String(p.sessions)], ['Share', share], ['Talks wanted', `${talk} of 4`], ['You hold', String(held.length)]])}
+            main: html`${ui.kind(`Hang out · ${here.name}`)}<h1 class="display">The Silver Shoal ${ui.hint(captured ? 'Three sessions a day. You sit one, trade what you know and hear what others know. What you hear is what a run of the pack heard in the same chair. The honest tell passes the fact as you hold it; a lie is a value of your own, it raises your stress by two and is written as a lie. A tell reaches a friend anywhere, a stranger only if they are beside you.' : 'The prototype captured the sessions of the Town of Beginnings only.')}</h1>
                 ${G.failureBox(route)}
-                <section class="section"><h2>Sessions <span class="aside">${shareSeg}</span></h2>${ui.table(['When', 'Now', 'Who might come', 'Share', ''], SESSIONS.map((_, i) => sessionRow(i)))}</section>
-                <section class="section"><h2>Say something ${ui.hint('The honest tell passes the fact as you hold it. A lie is a value of your own that you fill in; nothing is filled in for you, it raises your stress by two and is written as a lie. A tell reaches a friend anywhere, a stranger only if they are beside you.')}</h2>
+                <section class="section"><h2>Sessions <span class="aside">${shareSeg}</span></h2>${ui.table(['When', 'Now', 'Who might come', ''], SESSIONS.map((_, i) => { const r = sessionRow(i); return { cls: r.cls, cells: [r.cells[0], r.cells[1], r.cells[2], r.cells[4]] }; }))}</section>
+                <section class="section"><h2>Say something</h2>
                     <div class="form"><label>To <select id="tell-to" class="field" aria-label="To whom">${[...friends, ...strangersHere].map((id) => raw(`<option value="${id}"${id === to ? ' selected' : ''}>${esc(nameOf(id))}</option>`))}</select></label>
-                    ${held.length ? html`<label>About <select id="tell-fact" class="field wide" aria-label="A fact you hold">${held.slice(0, 14).map((f) => raw(`<option value="${esc(f.key)}"${f.key === fact ? ' selected' : ''}>${esc(f.text)}</option>`))}</select></label>
-                    ${raw(`<button type="button" class="btn" data-tell data-to="${to}">Tell it</button>`)}${factOf && factOf.lie ? ui.setUi({ lie: !ui.state.lie }, 'Lie') : ''}` : ''}</div>
-                    ${lieOpen ? html`<div class="form"><input class="field" id="lie-0" inputmode="numeric" placeholder="your own value" aria-label="A value of your own">${raw(`<button type="button" class="btn quiet" data-lie="lie-0" data-to="${to}" data-key="${esc(fact)}">Say it falsely</button>`)}</div>` : ''}</section>
-                ${last ? html`<section class="section"><h2>The ${slotLabel(last.slot)} session <span class="aside">${last.captured ? `${last.learned.length} told · ${last.changed.length} firmer · ${last.met.length} new people` : 'the captured sessions are used up'}</span></h2>
-                    ${told.length || last.met.length ? ui.table(['Told to you', 'Value', 'Sure', 'From'], [...told.slice(0, 5).map((b) => [refCell('belief', b.key, fmt.cap(LABEL[b.kind] || b.kind) + ': ' + subject(b)), b.value, html`${ring(b.conf)} ${b.conf}`, b.by ? ui.personChip(b.by.id) : 'seen']), ...last.met.map((id) => [ui.personChip(id, { word: p.rel[id].occ || '' }), 'met', '', ''])]) : ''}${told.length > 5 ? html`<a class="more" href="#/knowledge">and ${told.length - 5} more on What you know</a>` : ''}</section>` : ''}
-                ${here.pastimes.length ? html`<section class="section"><h2>Relax <span class="aside">the cost is paid once</span></h2>${ui.table(null, here.pastimes.map((x) => [x.name, html`<span class="col">${x.col} col</span>`, ui.btn('relax', { pastime: x.id, hours: 1 }, '1 h')]), { align: 'lrr' })}</section>` : ''}`,
+                    <label>About <select id="tell-fact" class="field wide" aria-label="A fact you hold">${held.slice(0, 14).map((f) => raw(`<option value="${esc(f.key)}"${f.key === fact ? ' selected' : ''}>${esc(f.text)}</option>`))}</select></label>
+                    ${raw(`<button type="button" class="btn" data-tell data-to="${to}"${held.length ? '' : ' disabled'}>Tell it</button>`)}
+                    <label>Or say instead <input class="field" id="lie-0" data-key="lie-0" inputmode="numeric" placeholder="your own value" aria-label="A value of your own"></label>${raw(`<button type="button" class="btn quiet${factOf && factOf.lie ? '' : ' off'}" data-lie="lie-0" data-to="${to}" data-key="${esc(fact || '')}" data-tip="${factOf && factOf.lie ? 'Tell it falsely\nA lie raises your stress by two.' : 'This kind of fact cannot be lied about'}">Tell it falsely</button>`)}</div></section>
+                ${ui.tabs([{ id: 'said', label: last ? `The ${slotLabel(last.slot)} session` : 'What was said', count: said.length }, { id: 'relax', label: 'Relax' }], 'tavern')}
+                <section class="fill">${body}</section>`,
         };
     };
 
     // ======================================================================================================================
-    // KNOWLEDGE: a table of beliefs
+    // KNOWLEDGE: a paged table of beliefs, told and seen as tabs, a find box
     // ======================================================================================================================
     const ring = (conf) => {
         const w = words('belief-confidence'), at = Math.max(0, w.indexOf(conf)), c = 2 * Math.PI * 7;
@@ -449,32 +461,35 @@
     };
     G.views.knowledge = (s) => {
         const all = s.beliefs.map(parseBelief).filter(Boolean), told = all.filter((b) => b.source === 'told'), seen = all.filter((b) => b.source === 'seen');
-        const kinds = [...new Set(all.map((b) => b.kind))], f = ui.state.kfilter, list = (f ? all.filter((b) => b.kind === f) : all).sort((a, b) => (b.source === 'told') - (a.source === 'told'));
-        const more = ui.state.moreKnow, cap = more ? 999 : 12;
+        const q = ui.state.kfind || '', tab = ui.tab('know', 'all');
+        const pool = tab === 'told' ? told : tab === 'seen' ? seen : all.slice().sort((a, b) => (b.source === 'told') - (a.source === 'told'));
+        const list = pool.filter((b) => matches(`${LABEL[b.kind] || b.kind} ${subject(b)} ${b.value}`, q));
         const last = pp(s).last, recent = new Set(last ? [...last.learned, ...last.changed] : []);
-        const rows = list.slice(0, cap).map((b) => ({ cls: recent.has(b.line) ? 'fresh' : '', cells: [refCell('belief', b.key, `${fmt.cap(LABEL[b.kind] || b.kind)} · ${subject(b)}`), b.value, html`<span class="sure" data-tip="${words('belief-confidence').join(' · ')}">${ring(b.conf)} ${b.conf}</span>`, b.age, b.by ? html`told by ${ui.personChip(b.by.id)}` : 'seen yourself'] }));
+        const rows = list.map((b) => ({ cls: recent.has(b.line) ? 'fresh' : '', cells: [refCell('belief', b.key, `${fmt.cap(LABEL[b.kind] || b.kind)} · ${subject(b)}`), b.value, html`<span class="sure" data-tip="${words('belief-confidence').join(' · ')}">${ring(b.conf)} ${b.conf}</span>`, b.age, b.by ? html`told by ${ui.personChip(b.by.id)}` : 'seen yourself'] }));
         return {
             title: 'What you know',
             main: html`${ui.kind('What you hold to be true')}<h1 class="display">${all.length} held ${ui.hint(`Each row says how sure you are (${words('belief-confidence').join(', ')}), how old it is (${words('belief-age').join(', ')}) and how it reached you.`)}</h1>
                 ${ui.facts([['Seen', String(seen.length)], ['Told', String(told.length)], ['On your map', String(new Set([...s.stood, ...s.knownWays]).size)], ['Certain', String(all.filter((b) => b.conf === 'certain').length)]])}
-                <section class="section"><h2>Beliefs <span class="aside"><select id="know-kind" class="field" aria-label="Kind"><option value="">All kinds</option>${kinds.map((k) => raw(`<option value="${esc(k)}"${f === k ? ' selected' : ''}>${esc(fmt.cap(LABEL[k] || k))}</option>`))}</select></span></h2>
-                    ${ui.table(['Fact', 'Value', 'Sure', 'Age', 'How it arrived'], rows)}${list.length > cap ? html`<p>${ui.setUi({ moreKnow: true }, `and ${list.length - cap} more`)}</p>` : ''}</section>`,
+                ${toolbar([{ id: 'all', label: 'All', count: all.length }, { id: 'told', label: 'Told to you', count: told.length }, { id: 'seen', label: 'Seen yourself', count: seen.length }], 'know', findBox('know-find', 'kfind', 'Find a belief'))}
+                <section class="fill">${ui.pagedTable(['Fact', 'Value', 'Sure', 'Age', 'How it arrived'], rows, { key: 'know' })}</section>`,
         };
     };
 
     // ======================================================================================================================
-    // MIND: the plan chain and the temperament table
+    // MIND: the plan, who acts, and the temperament as tabs
     // ======================================================================================================================
     G.views.mind = (s) => {
-        const plan = PD().plan, p = pp(s), pol = s.policy;
+        const plan = PD().plan, p = pp(s), pol = s.policy, tab = ui.tab('mind', 'plan');
         const modes = [['decide', 'You decide each turn', 'Nothing acts for you but your reflexes; your standing policy answers when the clock runs out.'], ['plan', 'The plan acts within limits', 'A session input, not wired in this prototype.'], ['safety', 'Keep to safe places', 'A session input, not wired in this prototype.']];
+        const body = tab === 'plan' ? ui.pagedTable(['', 'What', 'Why', 'Since'], [['Way of life', plan.career.text, plan.career.why, 'day 0'], ...plan.aims.map((a, i) => [`Aim ${i + 1}`, a, plan.career.why.split(',')[0], 'day 0']), ['Doing now', plan.intention[0], 'after the aim of a better blade', 'day 0'], ['Later', plan.intention[1], 'after the aim of coin', 'day 0']], { key: 'plan' })
+            : tab === 'acts' ? ui.pagedTable(null, modes.map(([id, t, d]) => ({ cls: p.mode === id ? 'on' : '', cells: [t, html`<span class="detail">${d}</span>`, ui.btn('set-plan-mode', { mode: id }, p.mode === id ? 'Selected' : 'Choose', { off: p.mode === id })] })), { key: 'modes' })
+            : ui.pagedTable(['Axis', 'From', '', 'To', 'You'], PD().axes.map((a) => [raw(`<span data-tip="${esc(`${a.title}\n${a.describe}`)}" tabindex="0">${esc(a.title)}</span>`), a.low[0], raw(`<span class="track"><i style="left:${a.value / 10}%"></i></span>`), a.high[0], html`<b>${a.word}</b>`]), { key: 'temper', cls: 'temper' });
         return {
             title: 'Mind',
             main: html`${ui.kind('The plan, and your say over it')}<h1 class="display">Mind ${ui.hint('Prototype note\nThe observation’s mind is empty for an external controller: no career, no goals, no intention. This is the plan a native player of the same character held in a run of the same seed. For a person to read their own plan the observation would have to carry it: a contract change, not made here.')}</h1>
                 ${ui.facts([['Way of life', plan.career.text], ['Aims', String(plan.aims.length)], ['Drink below', `${pol.potion_below / 10}%`], ['Leave below', `${pol.retreat_below / 10}%`]])}
-                <section class="section"><h2>The plan <span class="aside">a native twin, since day 0</span></h2>${ui.table(['', 'What', 'Why', 'Since'], [['Way of life', plan.career.text, plan.career.why, 'day 0'], ...plan.aims.map((a, i) => [`Aim ${i + 1}`, a, plan.career.why.split(',')[0], 'day 0']), ['Doing now', plan.intention[0], `after the aim of a better blade`, 'day 0'], ['Later', plan.intention[1], 'after the aim of coin', 'day 0']])}</section>
-                <section class="section"><h2>Who acts when you do not answer</h2>${ui.table(null, modes.map(([id, t, d]) => ({ cls: p.mode === id ? 'on' : '', cells: [t, html`<span class="detail">${d}</span>`, ui.btn('set-plan-mode', { mode: id }, p.mode === id ? 'Selected' : 'Choose', { off: p.mode === id })] })))}</section>
-                <section class="section"><h2>Temperament</h2>${ui.table(['Axis', 'From', '', 'To', 'You'], PD().axes.map((a) => [raw(`<span data-tip="${esc(`${a.title}\n${a.describe}`)}" tabindex="0">${esc(a.title)}</span>`), a.low[0], raw(`<span class="track"><i style="left:${a.value / 10}%"></i></span>`), a.high[0], html`<b>${a.word}</b>`]), { cls: 'temper' })}</section>`,
+                ${ui.tabs([{ id: 'plan', label: 'The plan' }, { id: 'acts', label: 'Who acts when you do not answer' }, { id: 'temper', label: 'Temperament' }], 'mind')}
+                <section class="fill">${body}</section>`,
         };
     };
 
@@ -487,15 +502,13 @@
         const ans = p.answers[to] || { accepted: 0, refused: 0, unanswered: 0 };
         const kinds = [['meet', 'Meet', 'a meeting face to face', 'practical'], ['party-invite', 'Party', 'hunt together as a party', 'social'], ['outing', 'Outing', 'a bath together', 'social'], ['date', 'Date', 'a date', 'social'], ['friend', 'Friend', 'to be friends', 'social']];
         const sel = kinds.find((k) => k[0] === kind) || kinds[0];
-        const mine = p.commits.filter((c) => c.mine && c.with === to).slice(-3).reverse();
         return {
             title: 'Propose',
             main: html`${ui.kind('Propose · asking someone')}<h1 class="display">Ask <select id="propose-who" class="field" aria-label="Whom to ask">${[...friends, ...here].map((id) => raw(`<option value="${id}"${id === to ? ' selected' : ''}>${esc(nameOf(id))}</option>`))}</select> ${ui.hint('What they will say is not yours to see: you see only what they have answered you before. The pack has more kinds; these five are the ones whose answers were captured.')}</h1>
                 ${ui.facts([['Warmth', row ? row.warmth : 'not met'], ['Trust', row ? row.trust : 'not met'], ['Respect', row ? row.respect : 'not met'], ['Answered you', `${ans.accepted} · ${ans.refused} · ${ans.unanswered}`]])}
                 ${G.failureBox(route)}
                 <section class="section"><h2>What to ask</h2>${ui.table(['Kind', 'What', 'Class', ''], kinds.map(([id, label, text, cls]) => ({ cls: id === sel[0] ? 'on' : '', cells: [label, text, cls, ui.link(`#/propose?to=${to}&kind=${id}`, id === sel[0] ? 'Chosen' : 'Choose', { btn: true })] })))}</section>
-                <section class="section"><h2>Terms</h2>${ui.table(['Where', 'From', 'Until', 'Window', ''], [[ui.place(s.loc), clockOf(s, s.t), clockOf(s, s.t + 1440), html`${ui.stepper('phours', 24, { min: 24, max: 24, unit: ' h', tip: 'Only a 24-hour window was captured.' })}`, ui.primary('propose', { to, kind: sel[0] }, 'Send')]])}</section>
-                ${mine.length ? html`<section class="section"><h2>Asked of ${nameOf(to)}</h2>${ui.table(null, mine.map((c) => [c.phrase || KIND_WORD[c.kind], tag(c.state)]))}</section>` : ''}`,
+                <section class="section"><h2>Terms</h2>${ui.table(['Where', 'From', 'Until', 'Window', ''], [[ui.place(s.loc), clockOf(s, s.t), clockOf(s, s.t + 1440), html`${ui.stepper('phours', 24, { min: 24, max: 24, unit: ' h', tip: 'Only a 24-hour window was captured.' })}`, ui.primary('propose', { to, kind: sel[0] }, 'Send')]])}</section>`,
         };
     };
 })();

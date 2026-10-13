@@ -15,6 +15,21 @@
    reached from where they live (G.reach, below, and the tiles of each screen). A lane that builds a screen replaces its stub by assigning
    G.views[id]; nothing else changes. G.stubs lists the screens nobody has built.
 
+   LAYOUTS (contextual sidebars). A view may return { main, left, right, rightTitle, layout }. `layout` is 'normal' (the default: left = the rail, nav and the You card; right =
+   the day log), 'focus' (the rail becomes a slim bar of the twelve places that still open on click and does not take room; the left column is the view's `left` panel if it gives
+   one and is gone if not; the right column is the view's `right` panel, with the day log one tab away ('Log | Day', also a button in the strip), or the day log if it gives none)
+   or 'wide' (both sidebars slim, the stage takes the window: for maps and dungeons). The default for a route is G.layouts[route]; a view's own `layout` wins. The layout is
+   decided per route, so the columns change at a route change and animate; nothing re-flows under the reader. Build the panels with ui.sidePanel(title, body) and
+   ui.sideTabs([{id, label, body}], key); keep them to their column (ui.pager, ui.tail, ui.bar): nothing scrolls. 'dungeon' and 'dungeon-fight' are listed for when those
+   screens exist (they do not yet).
+   STABILITY. G.render draws with ui.morph, not innerHTML: a node that is still there keeps its scroll, focus, hover, animation and picture. Give a data-key to anything that can
+   move within its parent (rows of a list); controls are matched by their act, ref, ui patch or link; never reuse a key within one parent. Entrance classes ('enter', 'fresh') are
+   added only to genuinely new nodes and come off on animationend; do not add animations that replay on every draw. Size things by reserved space (min-height, tabular figures,
+   fixed icon sizes), not by their content.
+   NOTHING SCROLLS. html and body do not scroll, the stage is a flex column with a fixed height, and nothing may exceed its region: a list is a ui.pager (or ui.pagedTable), a log a
+   ui.tail, 'and n more' a ui.fold (a sheet), categories ui.tabs; density steps down by custom properties at 860 and 760 px. Every action is a visible button: there is no 'More'.
+   test-fit.html fails any route that scrolls, overflows or clips at 1280x720, 1440x900 and 1920x1080.
+
    GUARDS (the protocol's shape): not seated -> #/arrival; fallen -> #/death; a fight waiting -> #/fight (every other act is refused).
 */
 (function () {
@@ -22,28 +37,33 @@
     const G = (window.G = window.G || {});
     const ui = G.ui, { html, raw, esc } = ui, fmt = G.fmt;
 
+    // THE RAIL: twelve places in three quiet groups, so it stays calm and fits at 720 px. A screen that is not here is reached from where it lives (Shop, Tavern and Make from
+    // Here's tiles and the Pack; Explore from the Map; Propose from People).
     G.nav = [
-        { id: 'here', label: 'Here', glyph: 'here', hash: '#/here' },
-        { id: 'map', label: 'Map', glyph: 'map', hash: '#/map' },
-        { id: 'people', label: 'People', glyph: 'people', hash: '#/people' },
-        { id: 'pack', label: 'Pack', glyph: 'pack', hash: '#/pack' },
-        { id: 'you', label: 'You', glyph: 'you', hash: '#/you' },
-        { id: 'journal', label: 'Journal', glyph: 'journal', hash: '#/journal' },
-        { id: 'messages', label: 'Messages', glyph: 'messages', hash: '#/messages', count: (s) => s.messages.filter((m) => m.state === 'proposed').length },
+        { id: 'here', label: 'Here', glyph: 'here', hash: '#/here', group: 'Play' },
+        { id: 'map', label: 'Map', glyph: 'map', hash: '#/map', group: 'Play' },
+        { id: 'journal', label: 'Journal', glyph: 'journal', hash: '#/journal', group: 'Play' },
+        { id: 'messages', label: 'Messages', glyph: 'messages', hash: '#/messages', group: 'Play', count: (s) => s.messages.filter((m) => m.state === 'proposed').length },
+        { id: 'you', label: 'You', glyph: 'you', hash: '#/you', group: 'You' },
+        { id: 'pack', label: 'Pack', glyph: 'pack', hash: '#/pack', group: 'You' },
+        { id: 'policy', label: 'Policy', glyph: 'policy', hash: '#/policy', group: 'You' },
+        { id: 'mind', label: 'Mind', glyph: 'mind', hash: '#/mind', group: 'You' },
+        { id: 'knowledge', label: 'Knowledge', glyph: 'knowledge', hash: '#/knowledge', group: 'You' },
+        { id: 'people', label: 'People', glyph: 'people', hash: '#/people', group: 'World' },
+        { id: 'home', label: 'Home', glyph: 'home', hash: '#/home', group: 'World' },
+        { id: 'realm', label: 'Realm', glyph: 'realm', hash: '#/realm', group: 'World' },
     ];
     // Which rail item lights for which route: a screen that is not in the rail belongs to the one it is reached from.
-    G.navFor = { travel: 'here', hunt: 'here', fight: 'here', result: 'here', rest: 'here', shop: 'here', tavern: 'here', make: 'here',
-        propose: 'people', knowledge: 'people', home: 'you', policy: 'you', mind: 'you', realm: 'you' };
+    G.navFor = { travel: 'here', hunt: 'here', fight: 'here', result: 'here', rest: 'here', shop: 'here', tavern: 'here', make: 'here', explore: 'map', propose: 'people', waiting: 'here', away: 'here', history: 'realm', end: 'realm' };
 
-    // WHERE THE OTHER SCREENS ARE REACHED FROM. The rail holds seven places; the rest are one tile away from where they belong. A route in G.reach
-    // gets a 'More' tile (ui.moreTile) at the top of its stage unless its own view already draws one; the tile opens a tray of these.
-    // The Here view builds its own tray (the verbs of the place), so it is not listed.
+    // SCREENS WITHOUT A TILE OF THEIR OWN. Nothing is hidden behind a click, so a screen that should offer a place that is neither in the rail nor a tile of its own is given a
+    // visible row of tiles (G.reach[route] returns [{label, glyph, hash, tip}]) at the head of its stage. The Pack offers the Shop and Make; nothing else needs it.
     const to = (label, glyph, hash, tip) => ({ label, glyph, hash, tip });
     G.reach = {
-        you: () => [to('Policy', 'policy', '#/policy', 'What acts for you when you do not answer'), to('Mind', 'mind', '#/mind', 'What your temperament leans towards'), to('Knowledge', 'knowledge', '#/knowledge', 'What you hold to be true'), to('Home', 'home', '#/home', 'A place of your own'), to('Realm', 'realm', '#/realm', 'The world as a person may know it')],
-        pack: (s) => [to('Shop', 'shop', '#/shop', 'Buy, sell or repair where you stand'), to('Make', 'make', '#/make', 'Cook or craft at a station')],
-        people: () => [to('Knowledge', 'knowledge', '#/knowledge', 'What you hold to be true'), to('Tavern', 'talk', '#/tavern', 'Talk and trade rumors'), to('Propose', 'messages', '#/propose', 'Ask something of someone')],
     };
+
+    // THE LAYOUT OF A ROUTE (a view's own `layout` wins). Only the exceptions are listed; everything else is 'normal'.
+    G.layouts = { fight: 'focus', dungeon: 'wide', 'dungeon-fight': 'focus' };
 
     G.parse = (hash) => {
         const [pathPart, queryPart] = (hash || '').replace(/^#\/?/, '').split('?');
@@ -80,38 +100,45 @@
         const view = G.views[route.name] || ((st) => ({ main: ui.stub(route.name, 'Nowhere', `There is no screen called "${route.name}".`) }));
         let out;
         try { out = view(s, route) || {}; } catch (e) { out = { main: html`<h1 class="display">This screen broke</h1><div class="now"><div class="say">${e.message}</div><div class="detail">${String(e.stack || '').split('\n').slice(0, 3).join(' / ')}</div></div>` }; console.error(e); }
-        ui.closeTip();
         document.title = `${out.title || route.name} · Aincrad`;
         const app = document.getElementById('app');
+        const routeChanged = ui.lastRoute !== undefined && ui.lastRoute !== route.name;
         app.dataset.route = route.name;
         app.dataset.bare = out.bare ? '1' : '';
-        document.getElementById('strip').innerHTML = String(G.strip(s));
+        if (routeChanged) Object.keys(ui.state).forEach((k) => { if (/^(ft|pg):/.test(k)) delete ui.state[k]; }); // a new screen starts at its first page
+        // The layout of the screen: the table below, a view's own `layout` over it. It is decided per route, so the columns change at a route change and not under the reader.
+        const layout = out.bare ? 'normal' : out.layout || G.layouts[route.name] || 'normal';
+        const tabbed = layout === 'focus' && !!out.right;
+        G.sideTabbed = tabbed;
+        app.dataset.layout = layout;
+        ui.morph(document.getElementById('strip'), String(G.strip(s)));
         if (out.bare) {
-            app.innerHTML = `<main class="stage bare">${out.main}</main>`;
+            app.dataset.left = '0';
+            ui.morph(app, `<main class="stage bare">${out.main}</main>`);
         } else {
             const reach = G.reach[route.name], main = String(out.main);
-            const more = reach && !main.includes('more-tile') ? html`<div class="more-top">${ui.moreTile(route.name)}${ui.moreTray(route.name, reach(s))}</div>` : '';
-            // The right column is the day's log on every screen. A screen that still returns `right` (a lane that has not adopted this) has it flowed under its
-            // main, so nothing it offers is lost.
-            const moved = out.right ? `<div class="flowed">${out.right}</div>` : '';
-            app.innerHTML = `<aside class="rail" aria-label="You">${G.rail(s, route)}</aside><main class="stage" id="stage">${more}${main}${moved}</main><aside class="ctx" aria-label="The day's log">${G.dayLog(s)}</aside>`;
-            const entries = app.querySelector('.daylog .entries');
-            if (entries) {
-                entries.scrollTop = ui.state.logDay === null || ui.state.logDay === undefined || ui.state.logDay >= fmt.day(s.t) ? entries.scrollHeight : 0;
-                entries.dataset.shell = String(entries.scrollTop);
-            }
+            const also = reach ? html`<div class="also">${reach(s).map((i) => ui.verb(i.label, { ...i, cls: 'sm' }))}</div>` : '';
+            // A screen that still returns `right` in a normal layout (a lane that has not adopted this) has it flowed under its main, so nothing it offers is lost.
+            const moved = out.right && layout === 'normal' ? `<div class="flowed">${out.right}</div>` : '';
+            const hasLeft = layout === 'normal' || (layout === 'focus' && !!out.left);
+            app.dataset.left = hasLeft ? '1' : '0';
+            const left = layout === 'normal' ? G.rail(s, route) : hasLeft ? String(out.left) : '';
+            const right = layout === 'wide' ? G.dayLogSlim(s) : tabbed ? ui.sideTabs([{ id: 'view', label: out.rightTitle || 'Log', body: out.right }, { id: 'day', label: 'Day', body: G.dayLog(s) }], 'side') : G.dayLog(s);
+            ui.morph(app, `<aside class="slimbar"${layout === 'normal' ? ' hidden' : ''} data-key="slim">${layout === 'normal' ? '' : G.railSlim(s, route)}</aside><aside class="lcol ${layout === 'normal' ? 'rail' : 'lpanel'}" data-key="lcol" aria-label="${layout === 'normal' ? 'You' : 'Side panel'}">${left}</aside><main class="stage" id="stage">${also}${main}${moved}</main><aside class="ctx${layout === 'wide' ? ' slim' : ''}" data-key="ctx" aria-label="The day's log">${right}</aside>`);
         }
+        ui.closeTipIfGone();
         // The light of the hour behind the page, and a soft entrance when the screen changes (not when it is merely redrawn).
         document.body.dataset.phase = s.seat ? ui.dayPhase(s.t) : 'dusk';
         const stageEl = app.querySelector('.stage');
-        if (stageEl && ui.lastRoute !== undefined && ui.lastRoute !== route.name) stageEl.classList.add('enter');
+        if (stageEl && routeChanged) stageEl.classList.add('enter');
         ui.lastRoute = route.name;
+        ui.fit();
         ui.settle();
         G.tick();
     };
 
     window.addEventListener('hashchange', () => {
-        ui.state.more = null; ui.state.gates = false; // an open tray belongs to the screen it was opened on
+        ui.state.gates = false;
         if (G.state && G.state.failure && G.state.failure.route !== '#/' + G.route().name) { G.state.failure = null; G.save(); }
         G.render();
     });

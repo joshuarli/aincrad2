@@ -27,7 +27,7 @@
         return ui.now(html`${say} ${ui.hint(`The window\n${by}`)}`, null, html`${ui.primary('reply', { id: m.id, accept: true }, 'Accept')}${ui.btn('reply', { id: m.id, accept: false }, 'Refuse')}`);
     }
 
-    // The verbs of this place, in the order a person reaches for them: six are tiles, the rest wait behind More.
+    // The verbs of this place, in the order a person reaches for them. All of them are visible at once.
     function verbs(s, p) {
         const hurt = s.injuries.length, mend = hurt ? fmt.day(Math.max(...s.injuries.map((i) => i.mendsAt))) : null;
         const parts = hurt ? [...new Set(s.injuries.map((i) => i.part.replace(/-/g, ' ')))].slice(0, 3).join(', ') : '';
@@ -48,8 +48,8 @@
         if (D().world && D().world.explore[p.id]) add('Explore', { glyph: 'explore', hash: '#/explore', detail: 'Search for hidden ways', cost: '2 h', tip: 'Explore\nSearch nearby routes and hidden places, facing fewer encounters.' });
         add('Wait', { glyph: 'wait', act: 'wait', args: { minutes: 60 }, detail: 'Let an hour pass', cost: '1 h', tip: 'Wait\nThe realm moves on; so do the hours of a window.' });
         if (p.inn) add('Home', { glyph: 'home', hash: '#/home', detail: 'A place of your own', tip: 'Home\nA place of your own.' });
-        const shown = list.slice(0, list.length > 6 ? 5 : list.length), rest = list.slice(shown.length);
-        return html`<div class="vgrid">${shown.map(([label, o]) => ui.verb(label, o))}${rest.length ? ui.moreTile('here') : ''}</div>${rest.length && ui.state.more === 'here' ? html`<div class="more-tray" data-more-tray="here">${rest.map(([label, o]) => ui.verb(label, { ...o, cls: 'sm' }))}</div>` : ''}`;
+        // Every verb of the place is a visible tile; the grid steps its tile height down with the window (--tile-h), it does not hide any.
+        return html`<div class="vgrid">${list.map(([label, o]) => ui.verb(label, o))}</div>`;
     }
 
     G.views.here = (s, route) => {
@@ -59,7 +59,6 @@
         const bunk = p.beds.find((b) => b.bed === 'bunk');
         const rel = (id) => (s.people && s.people.rel[id]) || null;
         const word = (x) => { const r = rel(x.id); return r && r.friend ? 'friend' : r && r.occ ? r.occ : ''; };
-        const shown = here.slice(0, 5);
         const weapon = (x) => (D().items[x.weapon] ? ui.item(x.weapon, { label: x.weapon.replace("Recruit's Practice ", '') }) : x.weapon);
         return {
             title: p.name,
@@ -67,8 +66,8 @@
                 ${ui.facts([['Danger', danger === null ? 'not known' : `level ${danger}`], ['People here', String(here.length)], ['A bunk', bunk ? `${bunk.col} col` : 'no inn'], ['Ways out', String(p.routes.length + (s.loc === 0 ? D().gates.length : 0))]])}
                 ${accent(s, route)}
                 ${verbs(s, p)}
-                <div class="split">
-                    <section>${here.length ? ui.table(['Here', 'Lv', 'Age', 'Carries'], [...shown.map((x) => [html`${ui.personChip(x.id, { word: word(x) })}`, x.level, x.age, weapon(x)]), ...(here.length > shown.length ? [[html`<a href="#/people" class="more-row">and ${here.length - shown.length} more</a>`, '', '', '']] : [])], { align: 'lrrl' }) : html`<p class="unheard">Nobody is in sight.</p>`}</section>
+                <div class="split fill">
+                    <section class="fill">${here.length ? ui.pagedTable(['Here', 'Lv', 'Age', 'Carries'], here.map((x) => [html`${ui.personChip(x.id, { word: word(x) })}`, x.level, x.age, weapon(x)]), { key: 'here-people', align: 'lrrl' }) : html`<p class="unheard">Nobody is in sight.</p>`}</section>
                     ${ui.minimap(s)}
                 </div>`,
         };

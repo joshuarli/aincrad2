@@ -92,3 +92,53 @@
 .youpage .foot { margin-top: var(--s5); padding-top: var(--s3); border-top: 1px solid var(--rule); font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); }
 .youpage .items .ref { white-space: normal; }
 .youpage .col > .group:first-child { margin-top: 0; border-top: 0; }
+
+/* ---- NOTHING SCROLLS: the fitted layouts of these screens ---- */
+.yhead { flex: none; }
+.yhead .facts { margin-top: var(--s2); }
+.tabbody { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.tabbody > .pager { flex: 1 1 0; }
+.shopbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.find { width: 168px; padding: 3px var(--s3); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font: 400 var(--t-small) / 1.3 var(--serif); }
+.goods td { padding-top: var(--s1); padding-bottom: var(--s1); }
+.goods .itile.sm { vertical-align: middle; }
+.controls td { padding-top: var(--s2); padding-bottom: var(--s2); }
+.controls.fill { margin-top: 0; }
+.hpbar { margin: var(--s5) 0 var(--s5); flex: none; }
+
+/* You: the sheet's two columns, each region fitted */
+.youpage { padding: var(--s3) var(--s4); background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow, none); gap: var(--s3); }
+.youpage .title { font-size: 24px; margin: 2px 0 0; }
+.youpage .lede { margin-top: var(--s2); }
+.ycols { flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 47fr) minmax(0, 50fr); gap: var(--s5); align-items: stretch; margin: 0; }
+.ycols > .col { display: flex; flex-direction: column; min-height: 0; overflow: hidden; gap: var(--s3); }
+.ycols > .col > .section { margin: 0; }
+.ycols > .col > .section.fill { border-top: 0; }
+.ycols .section > h2 { flex: none; }
+.ycols .section.fill > .tail, .ycols .section.fill > .pager { flex: 1 1 0; min-height: 0; }
+.ycols .lanes { margin-top: 0; }
+.ycols .gauges { margin-top: 0; padding-bottom: var(--s2); border-bottom: 0; flex: none; }
+.bodyline { flex: none; }
+.bodyline .kv { grid-template-columns: 40px 1fr; border-bottom: 0; padding: 0; }
+.ycols .cats { flex: none; }
+.egobox { flex: none; display: none; }
+.egobox .ego { max-height: 120px; margin-top: 0; }
+.more-link { margin-left: var(--s2); font-weight: 400; color: var(--muted); }
+.skillgrid .pbody.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s1) var(--s4); }
+.skchip { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: 2px 0; border-bottom: 1px solid var(--rule); }
+.skchip .skn { font: 400 var(--t-small) / 1.3 var(--serif); }
+.skchip.held .skn { font-weight: 600; }
+.sks { display: inline-flex; gap: 2px; }
+.skb { width: 22px; height: 22px; padding: 0; border: 1px solid var(--rule); border-radius: 50%; background: none; color: var(--muted); font: 400 11px / 1 var(--serif); cursor: pointer; }
+.skb:hover { color: var(--ink); border-color: var(--ink); }
+.skb.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.skb.off { border-style: dashed; opacity: .6; }
+.ycols .kv { padding: var(--s1) 0; }
+.ycols .items { margin-top: var(--s1); }
+@media (min-height: 940px) { .egobox { display: block; } }
+@media (max-height: 800px) { .youpage .lede { display: none; } .youpage { padding: var(--s2) var(--s3); gap: var(--s2); } .lane { height: 26px; } .lane svg { height: 18px; } }
+@media (max-height: 700px) { .youpage .kind { display: none; } }
+.packbar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.packbar .also { display: inline-flex; gap: var(--s2); grid-template-columns: none; }
+.packbar .also .vtile { min-height: 0; padding: 4px var(--s3); }
+.ycols .axis span:last-child { transform: translateX(-100%); }

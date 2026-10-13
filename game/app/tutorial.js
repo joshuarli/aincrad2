@@ -82,7 +82,7 @@
           }, back: '#/here',
           text: (s) => (atTown(s) ? `Sleep at the inn: a bunk is ${(D().places[0].beds.find((b) => b.bed === 'bunk') || {}).col} col, and a night takes tiredness and wounds with it.` : `Walk back to town, ${minutes(1, 0)} minutes, then sleep at the inn. Rest mends what the fight did.`) },
         { label: () => 'Open the Pack', done: (s, p) => !!p.seen.packActed,
-          find: (s, route) => (route === 'pack' ? stage('[data-act="use"]') || stage('[data-act="equip"]') || stage('h1') : q('nav.side a[href="#/pack"]')), back: '#/here',
+          find: (s, route) => (route === 'pack' ? stage('[data-act="use"]') || stage('[data-act="equip"]') || [...document.querySelectorAll('#stage .cats button')].find((b) => /Carried/.test(b.textContent)) || stage('h1') : q('nav.side a[href="#/pack"]')), back: '#/here',
           text: () => `Open Pack to see what you carry. Drink a Herbal Draught or wield something; the pack holds ${D().start.packPlaces} places.` },
         { label: () => 'On your own', done: () => false, find: () => q('#strip .help'), back: '#/here', last: true,
           text: () => 'That was a first day. You are on your own now; the day log keeps the record. The question mark opens this guide again.' },

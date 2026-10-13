@@ -21,6 +21,7 @@
             ${live ? html`<button type="button" class="stripclock" data-do="expire" data-tip="The decision clock\nWhen it runs out, ${s.fight ? 'your habit takes the move' : 'your standing policy answers for you'}.\nClick to let it run out."><span class="meter" data-clockbar style="--share:100"></span><span class="cw">${word}</span></button>
                 <button type="button" class="ibtn${G.paused ? ' on' : ''}" data-do="hold" data-tip="${G.paused ? 'The clock is held\nClick to let it run.' : 'Hold the clock\nPrototype only: read a screen in peace.'}" aria-label="Hold the clock">${ui.glyph('hold')}</button>` : ''}
             <span class="sp"></span>
+            ${G.sideTabbed ? html`<button type="button" class="ibtn" data-key="strip-log" data-ui='{"tab:side":"day"}' data-tip="The day’s log\nEverything that happened today." aria-label="The day’s log">${ui.glyph('journal')}</button>` : ''}
             <button type="button" class="ibtn" data-open="search" data-tip="Find\nA person, place or thing you know. Press /." aria-label="Find">${ui.glyph('search')}</button>
             <button type="button" class="ibtn" data-do="reset" data-tip="Start over\nDeal the person again." aria-label="Reset">${ui.glyph('reset')}</button>
             <button type="button" class="ibtn help" data-open="menu" data-tip="${HELP}" aria-label="Help and tutorial" aria-haspopup="menu">?</button>`;
@@ -44,11 +45,13 @@
         const item = (n) => {
             const count = n.count ? n.count(s) : 0;
             // While the tutorial is on, a place the person has not been introduced to is dimmed with a lock (tutorial.js decides; the shell only draws it).
-            if (G.tutorial && G.tutorial.locked(n.id)) return html`<a href="${n.hash}" class="nv locked" tabindex="-1" aria-disabled="true" data-tip="Locked\nYou will meet this later."><span class="ng">${ui.glyph(n.glyph)}</span><span class="nl">${n.label}</span><span class="lk">${ui.glyph('lock')}</span></a>`;
-            return html`<a href="${n.hash}" class="nv${n.id === here ? ' here' : ''}"${s.fight && n.id !== 'here' ? ' tabindex="-1"' : ''}><span class="ng">${ui.glyph(n.glyph)}</span><span class="nl">${n.label}</span>${count ? html`<span class="count">${count}</span>` : ''}</a>`;
+            if (G.tutorial && G.tutorial.locked(n.id)) return html`<a href="${n.hash}" class="nv locked" tabindex="-1" aria-disabled="true" data-key="nv-${n.id}" data-tip="Locked\nYou will meet this later."><span class="ng">${ui.glyph(n.glyph)}</span><span class="nl">${n.label}</span><span class="lk">${ui.glyph('lock')}</span></a>`;
+            return html`<a href="${n.hash}" class="nv${n.id === here ? ' here' : ''}" data-key="nv-${n.id}"${s.fight && n.id !== 'here' ? ' tabindex="-1"' : ''}><span class="ng">${ui.glyph(n.glyph)}</span><span class="nl">${n.label}</span>${count ? html`<span class="count">${count}</span>` : ''}</a>`;
         };
+        let lastGroup = null;
+        const nav = G.nav.map((n) => { const head = n.group !== lastGroup ? html`<span class="grp" data-key="grp-${n.group}">${n.group}</span>` : ''; lastGroup = n.group; return html`${head}${item(n)}`; });
         const conditions = s.conditions.filter((c) => c.until > s.t && D().conditions[c.key]);
-        return html`<nav class="side" aria-label="Screens">${G.nav.map(item)}</nav>
+        return html`<nav class="side" aria-label="Screens">${nav}</nav>
         <section class="you" aria-label="You">
             <div class="yname">${ui.ref('player', D().me.name, { id: D().me.id, tier: 0 })}<span class="lv" data-tip="${G.xpToText(s)}">Lv ${s.level}</span></div>
             ${ui.meter('xp', !D().levels[s.level + 1] ? 100 : (100 * s.xp) / s.xpNext, `${fmt.n(s.xp)} XP · ${G.xpToText(s)}`)}
@@ -104,6 +107,20 @@
         const gates = s.stood.includes(0) ? html`<line class="gate" x1="${(tx + R).toFixed(1)}" y1="${ty.toFixed(1)}" x2="${(tx + (big ? 96 : 28)).toFixed(1)}" y2="${ty.toFixed(1)}"/>${big ? html`<text x="${(tx + 102).toFixed(1)}" y="${(ty + 4).toFixed(1)}">nine gates to other floors, barred</text>` : ''}` : '';
         return html`<svg class="mapsvg${big ? ' big' : ''}" viewBox="0 ${top.toFixed(1)} ${W} ${height.toFixed(1)}" role="img" aria-label="Places stood in and ways known">${gates}${edge}${nodes}</svg>`;
     };
+    // THE SLIM BAR of a 'focus' or 'wide' layout: the twelve places as icons that still open on click and say their name on hover; it does not take room from the screen.
+    G.railSlim = (s, route) => {
+        const here = G.navFor[route.name] || route.name;
+        return html`<nav aria-label="Screens">${G.nav.map((n) => {
+            const count = n.count ? n.count(s) : 0, locked = G.tutorial && G.tutorial.locked(n.id);
+            return html`<a href="${n.hash}" class="nv${n.id === here ? ' here' : ''}${locked ? ' locked' : ''}" data-key="sv-${n.id}"${locked ? html` tabindex="-1" aria-disabled="true"` : ''} data-tip="${locked ? 'Locked\nYou will meet this later.' : n.label}" aria-label="${n.label}">${ui.glyph(n.glyph)}${count ? html`<b class="count">${count}</b>` : ''}</a>`;
+        })}</nav>`;
+    };
+    // The day log in a 'wide' layout's slim right column: the day's lines as kind glyphs with their time, the newest that fit.
+    G.dayLogSlim = (s) => {
+        const today = fmt.day(s.t), mine = s.feed.map((e, i) => ({ ...e, i })).filter((e) => fmt.day(e.t) === today).sort((a, b) => a.t - b.t || a.i - b.i);
+        return html`<section class="daylog slim" aria-label="The day's log"><header class="dhead"><h2>${today}</h2></header>${mine.length ? ui.tail(mine, { key: 'logslim', bodyCls: 'entries', render: (e) => html`<div class="le slim k-${CATEGORY[e.kind] || 'event'}" data-key="ls-${e.id ?? e.t}-${e.i}" data-tip="${fmt.clock(e.t)}\n${e.text}"><span class="lt">${fmt.clock(e.t)}</span><span class="lg">${ui.glyph(GLYPH_OF[CATEGORY[e.kind] || 'event'])}</span></div>` }) : ''}</section>`;
+    };
+
     // ---- the day log: the right column on every screen. A diary of the person's day in the history page's grammar: the day and its arrows, a 24-hour
     // strip (a mark per entry coloured by kind, a needle for now, the open windows shaded), then the day's entries with the latest highlighted.
     // Every act and every realm event the person can perceive is an entry of s.feed (state.js). ----------------------------------------------------
@@ -144,7 +161,7 @@
             const cat = categoryOf(e), hurt = !!e.hurt || e.kind === 'death';
             const body = html`<span class="lt">${fmt.clock(e.t)}</span><span class="lg">${ui.glyph(GLYPH_OF[cat])}</span><span class="lx">${ui.mentions(e.text, ix)}</span>${e.n > 1 ? html`<span class="lf" data-tip="Folded\n${e.times.map(fmt.clock).join(' · ')}">×${e.n}</span>` : ''}`;
             const cls = `le k-${cat}${hurt ? ' hurt' : ''}${last && e === last ? ' latest' : ''}${e.fight ? ' opens' : ''}${seenId !== undefined && e.id > seenId ? ' fresh' : ''}`;
-            return e.fight ? html`<div class="${cls}" role="button" tabindex="0" data-ref="fight:${e.id}">${body}</div>` : html`<div class="${cls}">${body}</div>`;
+            return e.fight ? html`<div class="${cls}" role="button" tabindex="0" data-ref="fight:${e.id}" data-key="le-${e.id}">${body}</div>` : html`<div class="${cls}" data-key="le-${e.id ?? e.t}-${e.i}">${body}</div>`;
         };
         return html`<section class="daylog${quiet ? ' quiet' : ''}" aria-label="The day's log">
             <header class="dhead">${quiet ? '' : html`<button type="button" class="step" data-ui='${JSON.stringify({ logDay: d - 1 })}'${d <= first ? ' disabled' : ''} aria-label="The day before">${ui.glyph('prev')}</button>`}
@@ -152,7 +169,7 @@
                 ${quiet ? '' : html`<button type="button" class="step" data-ui='${JSON.stringify({ logDay: d + 1 })}'${d >= today ? ' disabled' : ''} aria-label="The day after">${ui.glyph('next')}</button>`}</header>
             ${quiet ? '' : html`<div class="daystrip" role="img" aria-label="The day, hour by hour">${windows}${marks}${d === today ? html`<b class="needle" style="left:${pct(s.t)}%"></b>` : ''}</div>
             <div class="dticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`}
-            <div class="entries">${entries.length ? entries.map(row) : html`<p class="unheard">Nothing yet this day.</p>`}</div>
+            ${entries.length ? ui.tail(entries, { key: 'log', bodyCls: 'entries', render: row }) : html`<p class="unheard">Nothing yet this day.</p>`}
         </section>`;
     };
 
@@ -166,7 +183,7 @@
         const reach = new Map((D().places[s.loc] || { routes: [] }).routes.map((r) => [r.to, r.minutes]));
         const xs = ids.map((id) => POS[id][0]), ys = ids.map((id) => POS[id][1]);
         const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
-        const nx = (x) => (x1 === x0 ? 50 : 12 + ((x - x0) / (x1 - x0)) * 76), ny = (y) => (y1 === y0 ? 50 : 14 + ((y - y0) / (y1 - y0)) * 68);
+        const lo = o.walk ? 12 : 18, span = o.walk ? 76 : 64, nx = (x) => (x1 === x0 ? 50 : lo + ((x - x0) / (x1 - x0)) * span), ny = (y) => (y1 === y0 ? 50 : 14 + ((y - y0) / (y1 - y0)) * 68);
         const nodes = ids.map((id) => {
             const here = id === s.loc, stood = g.stood.has(id), can = reach.has(id) && D().places[id] && !here;
             const state = here ? 'here' : stood ? 'stood' : 'unseen';

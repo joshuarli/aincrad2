@@ -33,10 +33,10 @@
     check('taking the seat starts the tour: state active, a card says Tour 1 of 6', T.state().state === 'active' && /Tour 1 of 6/.test(cardText()));
     check('the ring stands on the decision clock and the card beside it never covers it', ringOn(q('#strip .stripclock')) && standsClear());
     check('the realm clock is held while the card waits, and the strip says so', G.paused === true && /held/.test(q('#strip').textContent));
-    check('the beginner view: places not yet met are locked with a hover, the strip and the paper-doll are hidden', all('nav.side a.nv.locked').length === 6 && /later/.test(q('nav.side a.nv.locked').dataset.tip) && !!q('.daylog.quiet') && !q('.doll') && !q('.daylog .daystrip'));
+    check('the beginner view: places not yet met are locked with a hover, the strip and the paper-doll are hidden', all('nav.side a.nv.locked').length === 11 && /later/.test(q('nav.side a.nv.locked').dataset.tip) && !!q('.daylog.quiet') && !q('.doll') && !q('.daylog .daystrip'));
     check('a locked place cannot be opened', (() => { const a = q('nav.side a.nv.locked[href="#/journal"]'); a.click(); return G.route().name === 'here'; })());
     for (let i = 2; i <= 5; i++) { click('#tut-card [data-tut="next"]'); }
-    check('tour step five introduces the day log: its strip appears and the ring stands on the log', /Tour 5 of 6/.test(cardText()) && !q('.daylog.quiet') && !!q('.daylog .daystrip') && ringOn(q('.daylog')));
+    check('tour step five introduces the day log: its strip appears and the ring stands on the log', /Tour 5 of 6/.test(cardText()) && !q('.daylog.quiet') && !!q('.daylog .daystrip') && ringOn(q('.daylog')), [cardText().slice(0, 50), !!q('.daylog.quiet'), !!q('.daylog .daystrip'), q('.daylog') && JSON.stringify(q('.daylog').getBoundingClientRect()), ring() && JSON.stringify(ring().getBoundingClientRect())]);
     click('#tut-card [data-tut="next"]');
     check('tour step six asks for a hover and a click on a real name, and its button starts the first day', /Tour 6 of 6/.test(cardText()) && /Yuto Ito/.test(cardText()) && /Start the first day/.test(card().textContent));
     click('#tut-card [data-tut="next"]');
@@ -66,7 +66,7 @@
     act('rest', { hours: 6 }); go('here');
     check('resting advances to Step 8, unlocks the Pack and rings it, and the paper-doll appears', /Step 8 of 9/.test(cardText()) && !q('nav.side a.nv.locked[href="#/pack"]') && ringOn(q('nav.side a[href="#/pack"]')) && !!q('.doll'));
     go('pack');
-    check('on the Pack the ring stands on a Use or Wield button', ringOn(q('[data-act="use"]') || q('[data-act="equip"]')));
+    check('on the Pack the ring stands on a Use or Wield button, or on the Carried tab that holds them', ringOn(q('[data-act="use"]') || q('[data-act="equip"]') || [...document.querySelectorAll('#stage .cats button')].find((b) => /Carried/.test(b.textContent))));
     const used = act('use', { item: 'Herbal Draught' }); const wore = used.ok ? used : act('equip', { item: "Recruit's Practice Blade", at: 'weapon' });
     check('drinking or equipping (seen through G.act) advances to the last step, with Finish and the menu', (used.ok || wore.ok) && /Step 9 of 9/.test(cardText()) && /Finish/.test(card().textContent) && /tutorial menu/.test(card().textContent), [used.ok, wore.ok, cardText()]);
 

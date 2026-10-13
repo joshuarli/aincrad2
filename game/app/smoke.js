@@ -127,7 +127,7 @@
     routes.forEach((name) => { location.hash = '#/' + name; G.render(); const stage = document.getElementById('stage') || app; check(`screen "${name}" draws without error`, stage.textContent.length > 40 && !/This screen broke/.test(stage.textContent), stage.textContent.slice(0, 120)); });
     check('a stub says it is not built yet', G.stubs && G.stubs.pack && /not built/i.test(String(G.stubs.pack.view(G.state).main)));
     act('travel', { to: 1 }); act('hunt', { hours: 1 }); location.hash = '#/fight'; G.render();
-    check('the fight screen draws the moves as a menu of five groups', document.querySelectorAll('#stage .moves .cgroup').length === 5 && /Strike/.test(document.getElementById('stage').textContent) && /Slash/.test(document.getElementById('stage').textContent));
+    check('the fight screen draws the moves as a menu of five groups', document.querySelectorAll('#stage .moves .gcol').length === 5 && /Strike/.test(document.getElementById('stage').textContent) && /Slash/.test(document.getElementById('stage').textContent));
     slashThrough(); location.hash = '#/result'; G.render();
     check('the result screen draws the take as a facts strip', document.querySelectorAll('#stage .facts li').length === 4 && /\+\d+/.test(document.querySelector('#stage .facts').textContent));
     // ---- the same path by clicking: the buttons carry their act and arguments in the page
@@ -142,10 +142,10 @@
     check('the hunt screen starts a fight by a click', click('#app [data-act="hunt"]') && !!S().fight);
     location.hash = '#/fight'; G.render();
     check('a fight is answered by clicking a move', click('#app .moves [data-act="battle-move"]') && S().fight.rounds.length === 1);
-    check('Aimed cut opens its aims by a click without spending a move', (click('#app .moves .copt[data-ui*="aimOpen"]'), document.querySelectorAll('#app .aims .tag').length > 0 && S().fight.rounds.length === 1));
+    check('the aims are always visible, not behind a click, and showing them spends no move', document.querySelectorAll('#app .bt-foe .aim [data-act]').length > 4 && S().fight.rounds.length === 1);
     G.ui.state.aimOpen = false;
     check('the strip shows the one decision clock', !!document.querySelector('#strip [data-clockbar]') && !document.querySelector('#app [data-clockbar]'));
-    check('the rail has seven places and counts what is waiting', document.querySelectorAll('#app nav.side a').length === 7 && /Messages/.test(document.querySelector('#app nav.side').textContent));
+    check('the places are twelve, in three groups in the rail (or all twelve as icons in a focus layout), and count what is waiting', document.querySelectorAll('#app nav.side a, #app .slimbar:not([hidden]) a.nv').length === 12 && (!document.querySelector('#app nav.side') || document.querySelectorAll('#app nav.side .grp').length === 3) && !!document.querySelector('#app a.nv[href="#/messages"]'));
 
     // ---- every foe has a captured start: the dire wolf (third hunt, West Field) and the thornback wasp (second hunt, East Hills) play to an end
     for (const [zone, hunts, foe] of [[1, 3, 'dire-wolf'], [5, 2, 'thornback-wasp']]) {
@@ -161,9 +161,23 @@
         check(`${hunts} hunts by hand at ${G.data.places[zone].name} meet the ${foe} and play out without throwing`, !threw && ended && met.includes(foe), threw ? String(threw) : met.join());
     }
 
-    // ---- the shell: every route is reachable from the seven places and the More tiles; names open sheets; cards come from what the person knows.
+    // ---- the shell: every route is reachable from the twelve rail places, the tiles of Here and the Pack's More tray; names open sheets; cards come from what the person knows.
     // It runs last (after the hover check below): every act and route change here queues an asynchronous redraw, which would close that card.
     const shellChecks = () => {
+        // ---- layouts: a focus layout keeps the twelve places and the day log reachable; a wide one slims both sidebars
+        G.views.sidedemo = () => ({ main: G.ui.html`<h1 class="display">Scene</h1>`, left: G.ui.sidePanel('Party', G.ui.html`<p>Mio</p>`), right: G.ui.sidePanel('Log', G.ui.html`<p>Round 1</p>`), rightTitle: 'Log', layout: 'focus' });
+        G.views.widedemo = () => ({ main: G.ui.html`<h1 class="display">Map</h1>`, layout: 'wide' });
+        fresh(); act('take-seat', {}); history.replaceState(null, '', '#/sidedemo'); G.render();
+        const appEl = document.getElementById('app');
+        check('a focus layout: the rail is a slim bar of all twelve places, the left panel is the view’s, and nothing of the normal rail remains', appEl.dataset.layout === 'focus' && document.querySelectorAll('#app .slimbar:not([hidden]) a.nv').length === 12 && !!document.querySelector('#app .lpanel .sidepanel') && !document.querySelector('#app .rail') && [...document.querySelectorAll('#app .slimbar a.nv')].every((a) => a.getAttribute('href') && a.dataset.tip));
+        check('in a focus layout the right panel is the view’s and the day log is one tab away (and a button in the strip)', !!document.querySelector('#app .ctx .stabs') && /Round 1/.test(document.querySelector('#app .ctx').textContent) && !!document.querySelector('#strip [data-key="strip-log"]') && (document.querySelector('#app .ctx .stabs button:last-child').click(), !!document.querySelector('#app .ctx .daylog') && !/Round 1/.test(document.querySelector('#app .ctx').textContent)));
+        G.ui.state['tab:side'] = null;
+        history.replaceState(null, '', '#/widedemo'); G.render();
+        check('a wide layout slims both sidebars and keeps the places and the day log', appEl.dataset.layout === 'wide' && document.querySelectorAll('#app .slimbar a.nv').length === 12 && !!document.querySelector('#app .ctx.slim .daylog.slim') && appEl.dataset.left === '0');
+        history.replaceState(null, '', '#/here'); G.render();
+        check('a normal layout is the rail and the day log; the fight is a focus layout by default and dungeons are listed for later', appEl.dataset.layout === 'normal' && !!document.querySelector('#app .rail') && G.layouts.fight === 'focus' && G.layouts.dungeon === 'wide' && G.layouts['dungeon-fight'] === 'focus');
+        delete G.views.sidedemo; delete G.views.widedemo;
+
         // ---- vibrancy: the day arc, the weather, the place banner, rings that sweep
         fresh(); act('take-seat', {}); history.replaceState(null, '', '#/here'); G.render();
         const arc = (t, o) => String(G.ui.dayArc(t, o || { key: 'probe' + t }));
@@ -207,14 +221,13 @@
     fresh(); act('take-seat', {}); act('travel', { to: 1 }); act('hunt', { hours: 1 }); slashThrough(); act('travel', { to: 0 });
     const hrefs = new Set();
     const collect = (route) => { history.replaceState(null, '', '#/' + route); G.render(); G.ui.state.more = route; G.render(); document.querySelectorAll('#app a[href^="#/"]').forEach((a) => hrefs.add(a.getAttribute('href').replace(/[?].*$/, '').slice(2))); G.ui.state.more = null; };
-    ['here', 'you', 'pack', 'people', 'map'].forEach(collect);
+    ['here', 'pack', 'people', 'map'].forEach(collect);
+    document.querySelectorAll('#app nav.side a').forEach((a) => hrefs.add(a.getAttribute('href').slice(2)));
     act('travel', { to: 1 }); collect('map'); act('travel', { to: 0 }); // explore is offered where there is something to explore: the map in the field
     const wanted = ['here', 'map', 'people', 'pack', 'you', 'journal', 'messages', 'travel', 'rest', 'tavern', 'make', 'shop', 'home', 'policy', 'mind', 'knowledge', 'explore', 'realm', 'propose'];
     check('every route that is not the realm’s own is reached from the rail, Here or a More tray', wanted.every((r) => hrefs.has(r)), wanted.filter((r) => !hrefs.has(r)));
     history.replaceState(null, '', '#/here'); G.render(); G.ui.state.more = null; G.render();
-    document.querySelector('#app .more-tile').click();
-    check('the More tile on Here opens a tray of tiles', G.ui.state.more === 'here' && document.querySelectorAll('#app .more-tray .vtile').length >= 2);
-    G.ui.state.more = null;
+    check('Here shows every verb of the place as a visible tile and has no More', !document.querySelector('#app .more-tile, #app .more-tray:not(.open)') && ['travel', 'rest', 'tavern', 'make', 'shop'].every((r) => !!document.querySelector(`#app .vgrid a.vtile[href="#/${r}"]`)) && !!document.querySelector('#app .vgrid [data-act="wait"]'));
     history.replaceState(null, '', '#/here'); G.render();
     const chip = document.querySelector('#app .pchip[data-ref]');
     chip.click();
@@ -236,14 +249,23 @@
     check('the find box opens and lists what this person knows', document.getElementById('find').open && document.querySelectorAll('#find-r .hit').length > 0);
     document.getElementById('find').close();
     check('the find box knows the people, places and things this person has met', G.search.index().some((e) => e.kind === 'player') && G.search.index().some((e) => e.kind === 'place') && G.search.index().some((e) => e.kind === 'item'));
-    // Every hash change above queues a redraw (and a redraw closes the open card); point at a name only after they have all been drawn.
-    setTimeout(() => document.querySelector('#app .ref').dispatchEvent(new PointerEvent('pointerover', { bubbles: true, clientX: 10, clientY: 10 })), 1500);
-    setTimeout(() => {
-        check('pointing at a name opens the report’s tooltip card', !!document.querySelector('#tips .tip') && /\S/.test(document.querySelector('#tips .tip').textContent));
+    // Every hash change above queues a redraw, and a redraw that swaps the rail for a side panel (or back) removes the name under the pointer, which closes its card:
+    // point at a name only once the queue of redraws has run dry (no draw for 300 ms), then give the card its delay.
+    let draws = 0; const draw0 = G.render; G.render = function () { draws++; return draw0.apply(this, arguments); };
+    let quiet = 0, last = -1;
+    const waitQuiet = setInterval(() => {
+        quiet = draws === last ? quiet + 100 : 0; last = draws;
+        if (quiet < 300) return;
+        clearInterval(waitQuiet);
+        document.querySelector('#app .ref').dispatchEvent(new PointerEvent('pointerover', { bubbles: true, clientX: 10, clientY: 10 }));
+        setTimeout(finish, 500);
+    }, 100);
+    const finish = () => {
+        (() => { const r = document.querySelector('#app .ref'); check('pointing at a name opens the report’s tooltip card', !!document.querySelector('#tips .tip') && /\S/.test(document.querySelector('#tips .tip').textContent), [location.hash, r && r.getClientRects().length, (window.__closes || []).slice(-3)]); })();
         shellChecks();
         app.hidden = true;
         out.insertAdjacentHTML('beforeend', `\nSMOKE: ${passed} passed, ${failed} failed\n`);
         document.title = `SMOKE ${failed ? 'FAIL' : 'PASS'}`;
         try { sessionStorage.removeItem('aincrad-prototype-v1'); } catch (e) { /* none */ }
-    }, 2000);
+    };
 })();

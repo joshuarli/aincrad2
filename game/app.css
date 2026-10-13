@@ -27,7 +27,7 @@ body { padding: 0; }
 #app { display: grid; grid-template-columns: 184px minmax(0, 1fr) 320px; gap: var(--s4); max-width: 1640px; margin: 0 auto; padding: var(--s4) var(--s4) var(--s5); align-items: start; }
 #app[data-bare="1"] { display: block; max-width: 840px; padding-top: var(--s5); }
 #app .stage.bare { padding-top: var(--s3); }
-#app .rail { display: block; padding: 0; border: 0; grid-template-columns: none; position: sticky; top: 68px; max-height: calc(100vh - 84px); overflow-y: auto; scrollbar-width: none; }
+#app .rail { display: block; padding: 0; border: 0; grid-template-columns: none; position: sticky; top: 68px; max-height: calc(100vh - 84px); overflow: hidden; }
 #app .ctx { min-width: 0; position: sticky; top: 68px; height: calc(100vh - 84px); }
 #app .flowed { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--rule); display: grid; gap: var(--s4); }
 .stage { min-width: 0; max-width: 840px; width: 100%; margin: 0 auto; }
@@ -351,7 +351,7 @@ span.gnode { cursor: default; }
 .daystrip .mk.k-social { background: var(--c-player); } .daystrip .mk.k-rest { background: var(--stress); } .daystrip .mk.k-hurt { background: var(--bad); }
 .daystrip .needle { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
 .dticks { display: flex; justify-content: space-between; margin: var(--s1) var(--s3) var(--s2); font: 400 10px / 1 var(--serif); color: var(--muted); }
-.daylog .entries { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 var(--s2); scrollbar-width: thin; border-top: 1px solid var(--rule); }
+.daylog .entries { flex: 1; min-height: 0; overflow: hidden; padding: 0 0 var(--s2); border-top: 1px solid var(--rule); }
 .le { display: grid; grid-template-columns: 38px 16px minmax(0, 1fr) auto; gap: var(--s2); align-items: baseline; padding: var(--s2) var(--s3); border-left: 3px solid transparent; font: 400 var(--t-small) / 1.45 var(--serif); }
 .le .lt { color: var(--muted); font-variant-numeric: tabular-nums; }
 .le .lg { color: var(--muted); align-self: start; padding-top: 1px; } .le .lg .gl { width: 14px; height: 14px; }
@@ -510,3 +510,157 @@ a.vtile:hover, button.vtile:hover { transform: translateY(-1px); box-shadow: 0 3
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
+
+
+/* ---- stability: a draw changes only what changed (ui.morph); these keep sizes from changing with state ---- */
+.stage { min-height: var(--stage-min, 0); }
+#strip .stripclock .cw { display: inline-block; min-width: 6ch; }
+.badge, .dial b { font-variant-numeric: tabular-nums; }
+.you .purse .badge { min-width: 5.5em; text-align: right; }
+.daylog .entries { scrollbar-gutter: stable; }
+
+/* =================================================================================================================================================
+   NOTHING SCROLLS. The page is the window: html and body do not scroll, the app fills what is under the strip, and each column clips to its own region. Nothing
+   may exceed the region it sits in: a list pages (ui.pager), a log shows its newest lines (ui.tail), the rest is one tap away. test-fit.html enforces it.
+   Density steps down with the window's height through custom properties (below 860 px, then below 760 px).
+   ================================================================================================================================================= */
+:root { --pad-y: var(--s2); --nav-h: 36px; --tile-h: 52px; --banner-h: 112px; --doll: 32px; --gap-y: var(--s3); --arc-log: 90px; }
+@media (max-height: 860px) { :root { --pad-y: 6px; --nav-h: 30px; --tile-h: 46px; --banner-h: 76px; --doll: 28px; --gap-y: 12px; --arc-log: 70px; } }
+@media (max-height: 760px) { :root { --pad-y: 4px; --nav-h: 26px; --tile-h: 42px; --banner-h: 0px; --doll: 24px; --gap-y: 8px; --arc-log: 54px; } }
+
+html, body { height: 100%; overflow: hidden; }
+body { display: flex; flex-direction: column; }
+#strip { position: relative; flex: none; }
+#app { flex: 1 1 0; min-height: 0; width: 100%; display: grid; grid-template-columns: var(--col-l, 184px) minmax(0, 1fr) var(--col-r, 320px); grid-template-rows: minmax(0, 1fr); gap: var(--s4); padding: var(--s3) var(--s4); align-items: stretch; overflow: hidden; }
+#app[data-bare="1"] { display: flex; justify-content: center; max-width: none; padding: var(--s3) var(--s4); }
+#app > * { min-height: 0; min-width: 0; overflow: hidden; }
+#app .rail { position: static; max-height: none; height: 100%; display: flex; flex-direction: column; justify-content: space-between; }
+#app .ctx { position: static; height: 100%; }
+.stage { display: flex; flex-direction: column; gap: var(--gap-y); max-width: 840px; margin: 0 auto; width: 100%; height: 100%; min-height: 0; overflow: hidden; }
+.stage > * { margin: 0 !important; flex: 0 0 auto; }
+.stage.bare { max-width: 880px; }
+.stage > .fill, .stage > .split.fill { flex: 1 1 0; min-height: 0; }
+.fill { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.split { grid-template-rows: minmax(0, auto); }
+.split > section { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.pager { min-height: 0; }
+.pbody { flex: 1 1 0; min-height: 0; overflow: hidden; }
+.pbody.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--s2); align-content: start; }
+.pnav { flex: none; display: flex; align-items: center; justify-content: flex-end; gap: var(--s2); padding-top: var(--s1); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.pnav[hidden] { display: none; }
+.pnav button { display: grid; place-items: center; width: 24px; height: 22px; padding: 0; border: 1px solid var(--rule); border-radius: var(--radius); background: none; color: var(--ink); cursor: pointer; }
+.pnav button:disabled { color: var(--rule); cursor: default; }
+.pnav .gl { width: 12px; height: 12px; }
+.pitem[hidden], .tailbody > [hidden], .tbl tr[hidden] { display: none; }
+.cats { display: flex; gap: var(--s1); flex-wrap: wrap; }
+.cats button { padding: 3px var(--s3); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: none; color: var(--muted); font: 400 var(--t-small) / 1.3 var(--serif); cursor: pointer; }
+.cats button.on { color: var(--ink); border-color: var(--ink); } .cats button small { margin-left: 2px; }
+.more-row { padding: 0; border: 0; background: none; color: var(--muted); font: 400 var(--t-small) / 1.3 var(--serif); text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; cursor: pointer; }
+.more-row:hover { color: var(--ink); }
+
+/* the day log: the newest lines that fit; older ones by a cursor */
+.daylog .tail { flex: 1 1 0; min-height: 0; }
+.daylog .tailbar { flex: none; display: flex; justify-content: space-between; min-height: 24px; padding: 0 var(--s3); border-top: 1px solid var(--rule); align-items: center; }
+.tailbar button { padding: 0; border: 0; background: none; color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); cursor: pointer; }
+.tailbar button:hover { color: var(--ink); } .tailbar button[hidden] { display: none; } .tailbar .newer { margin-left: auto; }
+.daylog .tailbody, .daylog .entries { flex: 1 1 0; min-height: 0; overflow: hidden; border-top: 0; padding: 0; scrollbar-gutter: auto; }
+.dayarc.log { width: calc(var(--arc-log) * 1.87); height: var(--arc-log); }
+
+/* the rail at 12 places: grouped, quiet, and compact where the window is short */
+nav.side { gap: 1px; }
+nav.side a.nv { padding: 0 var(--s2); min-height: var(--nav-h); }
+nav.side .grp { margin: var(--s2) var(--s2) 2px; font: 600 10px / 1 var(--serif); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+nav.side .grp:first-child { margin-top: 0; }
+.rail .you { margin-top: var(--s2); padding-top: var(--s2); }
+.gearbox { margin-top: var(--s2); }
+.doll { grid-template-columns: repeat(3, var(--doll)); grid-template-rows: repeat(3, var(--doll)); }
+.slot { width: var(--doll); height: var(--doll); }
+.dials { margin-top: var(--s2); }
+.dial { width: 48px; } .dial svg { width: 40px; height: 40px; } .dial b { top: 12px; }
+@media (max-height: 800px) { .dial { width: 40px; } .dial svg { width: 34px; height: 34px; } .dial b { top: 9px; font-size: 11px; } .dial i.dg { display: none; } }
+
+/* density in the stage */
+.tbl td { padding-top: var(--pad-y); padding-bottom: var(--pad-y); }
+.vtile { min-height: var(--tile-h); }
+.banner { min-height: var(--banner-h); }
+@media (max-height: 760px) { .banner { border: 0; background: none; } .banner .bg { display: none; } .banner .bt { padding: 0; } .banner.in-sheet { display: none; } }
+.facts { padding: var(--s1) 0; margin-top: 0; }
+.stage h1.display { font-size: 24px; }
+.now { padding: var(--s2) var(--s3); }
+.setup { padding-top: var(--s2); }
+
+/* sheets and search: sized to their content, capped to the window, never scrolling */
+.modal-body { overflow: hidden !important; display: flex; flex-direction: column; }
+.modal-body .sheet { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+.search-results { overflow: hidden !important; }
+.modal { max-height: 92vh; }
+
+/* visible rows of tiles (the Pack's Shop and Make; a lane's legacy tray): nothing is revealed by a click */
+.also, .more-tray.open { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: var(--s2); }
+.gatesrow { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1) var(--s2); }
+.gatesrow .chip-btn { margin: 0; padding: 2px var(--s2); }
+.jrow { align-items: baseline; }
+.jrow .when { flex: 0 0 96px; }
+#app .rail { overflow: hidden; }
+.split.fill { display: grid; flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.split.fill > section, .split.fill > .module { min-height: 0; overflow: hidden; }
+.modal .fill, .modal .pbody, .modal .pager { flex: 1 1 auto; }
+.modal .pbody { max-height: 100%; }
+.split.fill { align-items: stretch; }
+
+.modal .pbody { max-height: calc(92vh - 260px); }
+@media (max-height: 700px) {
+    :root { --nav-h: 22px; --doll: 20px; --pad-y: 3px; --tile-h: 38px; }
+    nav.side .grp { display: none; }
+    .rail .you { margin-top: 4px; padding-top: 4px; }
+    .you .yname { font-size: 13px; } .dials { margin-top: 4px; }
+    .dial { width: 34px; } .dial svg { width: 30px; height: 30px; } .dial b { top: 7px; font-size: 10px; }
+    .you .purse { margin-top: 4px; } .doll { gap: 2px; }
+}
+
+@media (max-height: 800px) { .arrival .premise, .stage .answers, .arrival .lede { margin-top: var(--s2); } .arrival .facts { margin-top: var(--s2); } .tbl.dealt td { padding-top: 2px; padding-bottom: 2px; } .arrival h2.sh { margin: 0 0 var(--s1); } }
+
+/* =================================================================================================================================================
+   LAYOUTS: the columns of #app are slim bar | left | stage | right, sized by data-layout (set at a route change, so the change animates and nothing re-flows under the reader):
+     normal  rail (nav and You card) 184px | stage | day log 320px
+     focus   slim bar 52px | the view's left panel 236px (none if it gives none) | stage, uncapped | the view's right panel 340px
+     wide    slim bar 52px | stage, uncapped | a slim day log 60px
+   ================================================================================================================================================= */
+#app { --c1: 0px; --c2: 184px; --c4: 320px; grid-template-columns: var(--c1) var(--c2) minmax(0, 1fr) var(--c4); column-gap: 0; transition: grid-template-columns .3s var(--ease); }
+#app[data-layout="focus"] { --c1: 52px; --c2: 236px; --c4: 340px; }
+#app[data-layout="focus"][data-left="0"] { --c2: 0px; }
+#app[data-layout="wide"] { --c1: 52px; --c2: 0px; --c4: 60px; }
+#app[data-bare="1"] { --c1: 0px; --c2: 0px; --c4: 0px; }
+#app > .lcol { padding-right: var(--s4); }
+#app[data-left="0"] > .lcol, #app > .slimbar[hidden] { display: none; }
+#app > .stage { padding: 0 var(--s4); }
+#app[data-layout="focus"] .stage, #app[data-layout="wide"] .stage { max-width: none; }
+#app[data-bare="1"] .stage { padding: 0; }
+#app > .ctx { padding-left: 0; }
+.slimbar nav { display: flex; flex-direction: column; gap: 2px; align-items: center; }
+.slimbar a.nv { position: relative; display: grid; place-items: center; width: 36px; height: var(--nav-h); min-height: 24px; border-radius: var(--radius); color: var(--muted); text-decoration: none; }
+.slimbar a.nv:hover { color: var(--ink); background: var(--sunken); }
+.slimbar a.nv.here { color: var(--ink); background: var(--sunken); }
+.slimbar a.nv.locked { opacity: .45; }
+.slimbar a.nv .gl { width: 18px; height: 18px; }
+.slimbar a.nv .count { position: absolute; top: 0; right: 0; font: 600 10px / 1 var(--serif); color: var(--accent); }
+.sidepanel { display: flex; flex-direction: column; height: 100%; min-height: 0; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); overflow: hidden; }
+.shead { flex: none; display: flex; align-items: center; justify-content: space-between; gap: var(--s2); padding: var(--s2) var(--s3); border-bottom: 1px solid var(--rule); }
+.shead h2 { margin: 0; font: 600 var(--t-small) / 1.2 var(--serif); color: var(--muted); }
+.stabs { display: flex; gap: var(--s1); margin-left: auto; }
+.stabs button { padding: 2px var(--s2); border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); font: 600 var(--t-small) / 1.3 var(--serif); cursor: pointer; }
+.stabs button.on { color: var(--ink); border-bottom-color: var(--ink); }
+.sbody { flex: 1 1 0; min-height: 0; overflow: hidden; padding: var(--s3); display: flex; flex-direction: column; gap: var(--s2); }
+.sbody > .daylog { border: 0; margin: calc(-1 * var(--s3)); height: calc(100% + 2 * var(--s3)); }
+.ctx.slim .daylog { border-radius: var(--radius); }
+.daylog.slim .dhead { justify-content: center; padding: var(--s2) 0; }
+.daylog.slim .tailbar { display: none; }
+.daylog.slim .le { grid-template-columns: 1fr; justify-items: center; padding: var(--s1) 0; gap: 0; border-left-width: 0; }
+.daylog.slim .le .lt { font-size: 10px; }
+#app > .slimbar { grid-column: 1; } #app > .lcol { grid-column: 2; } #app > .stage { grid-column: 3; } #app > .ctx { grid-column: 4; }
+#app[data-bare="1"] > .stage { grid-column: 1 / -1; }
+.tail { min-height: 0; }
+.tailbody { flex: 1 1 0; min-height: 0; overflow: hidden; }
+.tailbar { flex: none; display: flex; justify-content: space-between; min-height: 22px; align-items: center; }
+.tailbar[data-empty] { display: none; }
+@media (max-height: 700px) { .arrival .lede { display: none; } .arrival h2.sh { display: none; } .arrival .tags { gap: 2px var(--s3); } }

@@ -35,7 +35,7 @@
      ui.card({head, glyph, aside, kind, tip, cls}, body)   .card   a bordered module with a head line.
      ui.graph({nodes, edges, height, cls})       .graph   places as nodes; node {id, x, y (0..100), label, state, sub, ref | hover, act+args | hash | set, go};
                                                  edge {a, b, label, dashed, go}.  ui.placeGraph(s, {walk, height}) and ui.minimap(s) draw the person's own map.
-     ui.moreTile(key) and ui.moreTray(key, items)  the 'More' tile and the small tiles it opens.
+     (ui.moreTile / ui.moreTray are legacy: no More tile exists, the tray is always open. Show every action as a visible button.)
      ui.mentions(text)                           the names in a sentence (places, things, creatures, people) made into mentions: card and sheet. Used by the day log.
      G.dayLog(s)                                 the right column on every screen (rail.js). Never call it from a view: the shell does. A view returns no `right`.
 
@@ -339,6 +339,9 @@
         };
     };
 
+    // 'and n more': a sheet holding what the screen had no room for (ui.fold).
+    know.fold = (id) => { const f = ui.folds[id]; return f ? { kind: 'lore', know: 'fold', id, title: f.title, tip: [], sheet: () => ({ eyebrow: '', lede: '', facts: [], sections: [{ title: '', body: [f.render()] }] }) } : null; };
+
     const recordOf = (spec) => {
         const i = String(spec).indexOf(':'), kind = spec.slice(0, i), id = spec.slice(i + 1);
         const make = know[kind];
@@ -499,9 +502,10 @@
         if (o.hash) return raw(`<a class="${cls}" href="${esc(o.hash)}"${attr('data-tip', o.tip)}>${inner}</a>`);
         return raw(`<span class="${cls}"${attr('data-tip', o.tip)}>${inner}</span>`);
     };
-    // The 'More' tile and the tray it opens: how a screen reaches the rest without a long menu. `key` names the tray in ui.state.more.
-    ui.moreTile = (key, o = {}) => ui.verb('More', { glyph: 'more', set: { more: ui.state.more === key ? null : key }, on: ui.state.more === key, tip: o.tip || 'More places to go from here', cls: 'more-tile' });
-    ui.moreTray = (key, items) => (ui.state.more === key ? html`<div class="more-tray" data-more-tray="${key}">${items.map((i) => ui.verb(i.label, { ...i, cls: 'sm' }))}</div>` : '');
+    // LEGACY: there are no More tiles; every action is a visible button. A lane that still calls these gets no tile and a tray that is always open (every item visible), so
+    // nothing is hidden behind a click while it moves its items into the screen itself.
+    ui.moreTile = () => raw('');
+    ui.moreTray = (key, items) => html`<div class="more-tray open" data-more-tray="${key}">${items.map((i) => ui.verb(i.label, { ...i, cls: 'sm' }))}</div>`;
 
     // An item as a picture. The chip says how many or how much; the rarity is the edge; the name is the hover card.
     ui.itemTile = (name, o = {}) => {
@@ -530,7 +534,7 @@
     ui.stepper = (key, value, o = {}) => {
         const { min = 1, max = 6, unit = '', tip } = o;
         const step = (to) => esc(JSON.stringify({ [key]: to }));
-        return raw(`<span class="stepper"${attr('data-tip', tip)}><button type="button" class="step" data-ui='${step(Math.max(min, value - 1))}'${value <= min ? ' disabled' : ''} aria-label="less">${part(ui.glyph('minus'))}</button><b>${value}${unit ? `<small>${esc(unit)}</small>` : ''}</b><button type="button" class="step" data-ui='${step(Math.min(max, value + 1))}'${value >= max ? ' disabled' : ''} aria-label="more">${part(ui.glyph('plus'))}</button></span>`);
+        return raw(`<span class="stepper"${attr('data-tip', tip)}><button type="button" class="step" data-key="step-${esc(key)}-less" data-ui='${step(Math.max(min, value - 1))}'${value <= min ? ' disabled' : ''} aria-label="less">${part(ui.glyph('minus'))}</button><b>${value}${unit ? `<small>${esc(unit)}</small>` : ''}</b><button type="button" class="step" data-key="step-${esc(key)}-more" data-ui='${step(Math.min(max, value + 1))}'${value >= max ? ' disabled' : ''} aria-label="more">${part(ui.glyph('plus'))}</button></span>`);
     };
     ui.value = (key, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(ui.state[key]) ? ui.state[key] : fallback));
 
@@ -558,7 +562,7 @@
     // rows an array of arrays of cells (text or helper results; a row may be {cells, cls, tip}), o.align a string of l/r per column ('lrr'), o.cls extra classes.
     ui.table = (head, rows, o = {}) => {
         const al = (i) => (o.align && o.align[i] === 'r' ? ' class="r"' : '');
-        return html`<table class="tbl${o.cls ? ' ' + o.cls : ''}">${head ? html`<thead><tr>${head.map((h, i) => html`<th${raw(al(i))}>${h}</th>`)}</tr></thead>` : ''}<tbody>${rows.map((r) => { const cells = Array.isArray(r) ? r : r.cells; return html`<tr${r.cls ? raw(` class="${esc(r.cls)}"`) : ''}${r.tip ? raw(` data-tip="${esc(r.tip)}"`) : ''}>${cells.map((c, i) => html`<td${raw(al(i))}>${c}</td>`)}</tr>`; })}</tbody></table>`;
+        return html`<table class="tbl${o.cls ? ' ' + o.cls : ''}">${head ? html`<thead><tr>${head.map((h, i) => html`<th${raw(al(i))}>${h}</th>`)}</tr></thead>` : ''}<tbody>${rows.map((r) => { const cells = Array.isArray(r) ? r : r.cells; return html`<tr${r.pi !== undefined ? raw(` data-pi="${r.pi}"`) : ''}${r.cls ? raw(` class="${esc(r.cls)}"`) : ''}${r.tip ? raw(` data-tip="${esc(r.tip)}"`) : ''}>${cells.map((c, i) => html`<td${raw(al(i))}>${c}</td>`)}</tr>`; })}</tbody></table>`;
     };
     // A labelled bar with its figure: 'Stamina ▬▬▬ 105 / 105'. kind is a meter kind (hp, stamina, nerve, xp, fatigue, stress); text is the figure shown.
     ui.bar = (label, value, max, kind, o = {}) => html`<div class="bar"><span class="bk">${label}</span>${ui.meter(kind, max ? (100 * value) / max : 0, o.tip)}<b class="bv">${o.text ?? `${value} / ${max}`}</b></div>`;
@@ -599,6 +603,108 @@
         return raw(out.join(''));
     };
 
+    // ---- NOTHING SCROLLS. The page is locked to the window (app.css), so a list, a table, a log must show what fits and offer the rest one tap away, never a scrollbar.
+    // These are the primitives for it. Each draws ALL its items and then ui.fit() (run after every draw, on resize and when a sheet opens) measures the region it sits in
+    // and hides what does not fit, in the same task, so the reader never sees the long version. A region is bounded when it is a flex item with min-height: 0 (class .fill
+    // does that): put a pager inside a .fill column and it takes the height that is left.
+    //   ui.pager(items, {key, render, cls})            a list or a grid of tiles in pages: render(item, i) returns one item's markup; a quiet '‹ 2 / 5 ›' appears only when
+    //                                                  there is more than one page; [ and ] or PageUp/PageDown turn the page. The page is ui.state['pg:' + key].
+    //   ui.pagedTable(head, rows, {key, align, cls})   the same for ui.table: the head stays on every page.
+    //   ui.tail(items, {key, render})                  the NEWEST items that fit (a log): older ones are 'n earlier' and a way back to 'newer', by a cursor, with no gap.
+    //   ui.fold(n, {id, title, render})                'and n more' that opens a sheet holding render() (itself fitted: put a pager in it).
+    //   ui.tabs(tabs, key)                             categories: tabs = [{id, label, count?}]; the choice is ui.state['tab:' + key] (ui.tab(key, first)).
+    //   Density steps down by itself at window heights under 860 and 760 px through the custom properties --pad-y, --nav-h, --tile-h, --banner-h, --doll (app.css).
+    ui.folds = ui.folds || {};
+    const pg = (key) => `pg:${key}`;
+    ui.pager = (items, o) => {
+        const page = ui.state[pg(o.key)] || 0;
+        return html`<div class="pager fill${o.cls ? ' ' + o.cls : ''}" data-pager="${o.key}" data-page="${page}"><div class="pbody${o.grid ? ' grid' : ''}" data-fit="page">${items.map((it, i) => html`<div class="pitem" data-pi="${i}">${o.render(it, i)}</div>`)}</div>${pagerNav(o.key)}</div>`;
+    };
+    ui.pagedTable = (head, rows, o) => {
+        const page = ui.state[pg(o.key)] || 0;
+        const body = ui.table(head, rows.map((r) => (Array.isArray(r) ? { cells: r } : r)).map((r, i) => ({ ...r, pi: i })), o);
+        return html`<div class="pager fill table${o.cls ? ' ' + o.cls : ''}" data-pager="${o.key}" data-page="${page}"><div class="pbody" data-fit="page">${body}</div>${pagerNav(o.key)}</div>`;
+    };
+    const pagerNav = (key) => raw(`<nav class="pnav" hidden aria-label="Pages"><button type="button" data-key="pg-${esc(key)}-prev" data-ui='{}'>${part(ui.glyph('prev'))}</button><span class="pn"></span><button type="button" data-key="pg-${esc(key)}-next" data-ui='{}'>${part(ui.glyph('next'))}</button></nav>`);
+    ui.tail = (items, o) => {
+        const st = ui.state[`ft:${o.key}`] || { to: null, stack: [] };
+        const to = st.to === null || st.to === undefined ? items.length : Math.min(st.to, items.length);
+        return html`<div class="tail fill" data-fit-key="${o.key}"><div class="tailbar"><button type="button" class="older" data-fit="older" data-key="ft-${o.key}-older" hidden></button><button type="button" class="newer" data-fit="newer" data-key="ft-${o.key}-newer" hidden></button></div><div class="tailbody ${o.bodyCls || ''}" data-fit="tail">${items.slice(0, to).map(o.render)}</div></div>`;
+    };
+    ui.fold = (n, o) => { ui.folds[o.id] = o; return raw(`<button type="button" class="more-row" data-ref="fold:${esc(o.id)}">and ${n} more</button>`); };
+    ui.tab = (key, first) => ui.state[`tab:${key}`] || first;
+    ui.tabs = (tabs, key) => { const on = ui.tab(key, tabs[0] && tabs[0].id); return html`<nav class="cats" aria-label="Categories">${tabs.map((t) => html`<button type="button" class="${t.id === on ? 'on' : ''}" data-key="tab-${key}-${t.id}" data-ui='${JSON.stringify({ [`tab:${key}`]: t.id })}'>${t.label}${t.count != null ? html` <small>${t.count}</small>` : ''}</button>`)}</nav>`; };
+
+    function fitPage(root) {
+        const body = root.querySelector(':scope > .pbody'), nav = root.querySelector(':scope > .pnav');
+        if (!body) return;
+        const items = Array.from(body.querySelectorAll('[data-pi]'));
+        if (!items.length || (body.clientHeight <= 0 && !parseFloat(getComputedStyle(body).maxHeight))) { items.forEach((i) => { i.hidden = false; }); if (nav) nav.hidden = true; return; }
+        // The room: the region's own height, or the cap a sheet puts on it. Pages are found by really laying the items out, one at a time, until the next would not fit.
+        const cap = Math.max(body.clientHeight, parseFloat(getComputedStyle(body).maxHeight) || 0) || body.clientHeight;
+        items.forEach((i) => { i.hidden = true; });
+        const pages = []; let s = 0;
+        while (s < items.length) {
+            let e = s;
+            while (e < items.length) { items[e].hidden = false; if (e > s && body.scrollHeight > cap + 0.5) { items[e].hidden = true; break; } e++; }
+            pages.push([s, e]);
+            for (let i = s; i < e; i++) items[i].hidden = true;
+            s = e;
+        }
+        const key = root.dataset.pager, want = Number(ui.state[pg(key)] || 0), page = Math.max(0, Math.min(pages.length - 1, want));
+        if (page !== want) ui.state[pg(key)] = page;
+        items.forEach((it, i) => { it.hidden = !(i >= pages[page][0] && i < pages[page][1]); });
+        root.dataset.pages = String(pages.length); root.dataset.page = String(page);
+        if (nav) {
+            nav.hidden = pages.length < 2;
+            const [prev, next] = nav.querySelectorAll('button');
+            nav.querySelector('.pn').textContent = `${page + 1} / ${pages.length}`;
+            prev.dataset.ui = JSON.stringify({ [pg(key)]: page - 1 }); prev.disabled = page === 0;
+            next.dataset.ui = JSON.stringify({ [pg(key)]: page + 1 }); next.disabled = page >= pages.length - 1;
+        }
+    }
+    function fitTail(root) {
+        const body = root.querySelector(':scope > .tailbody'), bar = root.querySelector(':scope > .tailbar');
+        if (!body) return;
+        const kids = Array.from(body.children);
+        kids.forEach((k) => { k.hidden = false; });
+        let hidden = 0;
+        while (hidden < kids.length - 1 && body.scrollHeight > body.clientHeight + 0.5) { kids[hidden].hidden = true; hidden++; }
+        root.dataset.hidden = String(hidden);
+        const st = ui.state[`ft:${root.dataset.fitKey}`] || { to: null, stack: [] };
+        const older = bar.querySelector('.older'), newer = bar.querySelector('.newer');
+        older.hidden = hidden === 0; older.textContent = `‹ ${hidden} earlier`;
+        newer.hidden = !st.stack.length; newer.textContent = 'newer ›';
+        root.dataset.first = String(hidden);
+    }
+    ui.fit = (scope) => {
+        const where = scope || document;
+        where.querySelectorAll('[data-pager]').forEach(fitPage);
+        where.querySelectorAll('.tail[data-fit-key]').forEach(fitTail);
+    };
+    window.addEventListener('resize', () => ui.fit());
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => ui.fit());
+    // [ and ] or PageUp and PageDown turn the page of the top pager (the open sheet's first); not while typing.
+    document.addEventListener('keydown', (e) => {
+        if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || /^(INPUT|TEXTAREA|SELECT)$/.test((e.target || {}).tagName || '')) return;
+        const next = e.key === ']' || e.key === 'PageDown', prev = e.key === '[' || e.key === 'PageUp';
+        if (!next && !prev) return;
+        const layers = document.querySelectorAll('.modal-layer:not(.closing)'), scope = layers.length ? layers[layers.length - 1] : document;
+        const roots = Array.from(scope.querySelectorAll('[data-pager]')).filter((r) => Number(r.dataset.pages || 1) > 1);
+        if (!roots.length) return;
+        const btn = roots[0].querySelectorAll('.pnav button')[next ? 1 : 0];
+        if (btn && !btn.disabled) { e.preventDefault(); btn.click(); }
+    });
+
+    // ---- SIDE PANELS: what a view puts in the sidebars of a 'focus' layout (see router.js). Both helpers fill the column and keep to it: the body is bounded, so put a ui.pager,
+    // ui.tail or a short stack of ui.bar rows in it. ui.sidePanel(title, body, {cls, tabs}); ui.sideTabs([{id, label, body}], key, {title}) is a panel whose header has tabs.
+    ui.sidePanel = (title, body, o = {}) => html`<section class="sidepanel${o.cls ? ' ' + o.cls : ''}"><header class="shead">${title ? html`<h2>${title}</h2>` : ''}${o.tabs || ''}</header><div class="sbody">${body}</div></section>`;
+    ui.sideTabs = (tabs, key, o = {}) => {
+        const on = ui.tab(key, tabs[0].id), cur = tabs.find((t) => t.id === on) || tabs[0];
+        const head = html`<nav class="stabs" aria-label="Panel">${tabs.map((t) => html`<button type="button" class="${t.id === cur.id ? 'on' : ''}" data-key="stab-${key}-${t.id}" data-ui='${JSON.stringify({ [`tab:${key}`]: t.id })}'>${t.label}</button>`)}</nav>`;
+        return ui.sidePanel(o.title || '', cur.body, { tabs: head, cls: o.cls });
+    };
+
     // ---- layout pieces --------------------------------------------------------------------------------------
     ui.section = (title, body, o = {}) => html`<section class="section${o.cls ? ' ' + o.cls : ''}"><h2>${title}${o.aside ? html` <span class="aside">${o.aside}</span>` : ''}</h2>${body}${o.more ? html`<a class="more" href="${o.moreHref || '#'}">${o.more}</a>` : ''}</section>`;
     ui.row = (left, right, o = {}) => html`<div class="row${o.cls ? ' ' + o.cls : ''}"><span>${left}</span>${right == null ? '' : html`<span class="${o.rightCls || 'detail'}">${right}</span>`}</div>`;
@@ -611,12 +717,83 @@
         <div class="now"><div class="say">This screen is not built in the prototype yet.</div><div class="detail">${decides ? decides + ' ' : ''}Nothing you do here is lost: the rest of the game still works around it.</div>
         <div class="answers">${ui.link('#/here', 'Back to the place', { btn: true })}${mock ? html`<a class="btn quiet" href="${mock}.html">See the static mock</a>` : ''}</div></div>`;
 
+    // ---- morph: draw the new markup INTO the old page instead of replacing it. A node that is still there keeps its scroll position, its focus, its hover, its running
+    // animation, its loaded picture and whatever the reader selected; only what differs is changed. Elements are matched by KEY among their siblings: data-key if a view gives
+    // one, else the id, else what makes a control that control (its act and arguments, its ref, its ui patch, its link); everything else is matched by place and tag. A view
+    // gives a data-key to anything that can move within its parent (a list of rows, the entries of the log) and never reuses one in the same parent.
+    const keyOfNode = (n) => {
+        if (n.nodeType !== 1) return null;
+        const d = n.dataset;
+        return d.key || n.id || (d.act && `a:${d.act}${d.args || ''}`) || (d.ref && `r:${d.ref}`) || (d.ui && `u:${d.ui}`) || (n.tagName === 'A' && n.getAttribute('href') ? `h:${n.getAttribute('href')}` : null);
+    };
+    ui.keyOf = keyOfNode;
+    const KEEP_ATTRS = new Set(['data-shell']);          // set by the shell after a draw, not by a view
+    const TRANSIENT = new Set(['enter', 'fresh']);        // entrance classes: they come off when their animation ends (below), not when the next draw lacks them
+    const BOOLEAN_PROPS = { value: 'value', checked: 'checked', selected: 'selected' };
+    function syncAttrs(old, nu) {
+        for (const a of Array.from(nu.attributes)) {
+            if (a.name === 'class') {
+                const keep = Array.from(old.classList).filter((c) => TRANSIENT.has(c) && !nu.classList.contains(c));
+                const want = [...nu.classList, ...keep].join(' ');
+                if (old.getAttribute('class') !== want) old.setAttribute('class', want);
+            } else if (old.getAttribute(a.name) !== a.value) {
+                old.setAttribute(a.name, a.value);
+                if (BOOLEAN_PROPS[a.name] && a.name in old) old[BOOLEAN_PROPS[a.name]] = a.name === 'value' ? a.value : true;
+            }
+        }
+        for (const a of Array.from(old.attributes)) if (!nu.hasAttribute(a.name) && !KEEP_ATTRS.has(a.name)) { old.removeAttribute(a.name); if (a.name === 'checked' && 'checked' in old) old.checked = false; }
+    }
+    const compatible = (a, b) => a.nodeType === b.nodeType && a.nodeName === b.nodeName;
+    function morphNode(old, nu) {
+        if (old.nodeType !== 1) { if (old.nodeValue !== nu.nodeValue) old.nodeValue = nu.nodeValue; return; }
+        syncAttrs(old, nu);
+        if (!old.isEqualNode(nu)) morphChildren(old, nu);
+    }
+    function morphChildren(oldP, newP) {
+        const olds = Array.from(oldP.childNodes), keyed = new Map(), used = new Set();
+        olds.forEach((n) => { const k = keyOfNode(n); if (k) { if (!keyed.has(k)) keyed.set(k, []); keyed.get(k).push(n); } });
+        let ref = oldP.firstChild;
+        for (const nu of Array.from(newP.childNodes)) {
+            while (ref && used.has(ref)) ref = ref.nextSibling;
+            const k = keyOfNode(nu);
+            let match = null;
+            if (k) { const list = keyed.get(k); match = (list && list.find((n) => !used.has(n))) || null; }
+            else if (ref && !keyOfNode(ref) && compatible(ref, nu)) match = ref;
+            if (match) {
+                used.add(match);
+                if (match !== ref) oldP.insertBefore(match, ref); else ref = ref.nextSibling;
+                if (compatible(match, nu)) morphNode(match, nu); else { oldP.replaceChild(nu, match); used.add(nu); }
+            } else { oldP.insertBefore(nu, ref); used.add(nu); }
+        }
+        olds.forEach((n) => { if (!used.has(n) && n.parentNode === oldP) oldP.removeChild(n); });
+    }
+    // Draw markup into a live element. The focused control, if it is replaced, is found again by its key.
+    ui.morph = (parent, markup) => {
+        const was = document.activeElement, inside = was && parent.contains(was) && was !== parent, wantKey = inside ? keyOfNode(was) : null;
+        const tpl = document.createElement('template');
+        tpl.innerHTML = String(markup);
+        morphChildren(parent, tpl.content);
+        if (inside && !was.isConnected && wantKey) {
+            const again = Array.from(parent.querySelectorAll('*')).find((n) => keyOfNode(n) === wantKey);
+            if (again && again.focus) again.focus({ preventScroll: true });
+        }
+    };
+    // An entrance class has done its work when its animation ends.
+    document.addEventListener('animationend', (e) => { const el = e.target; if (el.classList) TRANSIENT.forEach((c) => { if (el.classList.contains(c)) el.classList.remove(c); }); });
+
     // ---- clicks ---------------------------------------------------------------------------------------------
     document.addEventListener('click', (e) => {
+        const fitBtn = e.target.closest && e.target.closest('button[data-fit="older"], button[data-fit="newer"]');
+        if (fitBtn) {
+            // A tail (the day log, the fight log) moves its window by a cursor: 'earlier' ends the next window where this one begins, 'newer' goes back, with no gap.
+            const root = fitBtn.closest('[data-fit-key]'), k = `ft:${root.dataset.fitKey}`, st = ui.state[k] || { to: null, stack: [] };
+            if (fitBtn.dataset.fit === 'older') { st.stack.push(st.to); st.to = Number(root.dataset.first); } else st.to = st.stack.pop() ?? null;
+            ui.state[k] = st; G.render(); return;
+        }
         const el = e.target.closest && e.target.closest('[data-act],[data-ui],[data-open],[data-ref]');
         if (!el) { if (e.target.classList && e.target.classList.contains('modal-layer')) closeTop(); return; }
         const inSheet = !!el.closest('.modal');
-        if (el.dataset.act) { e.preventDefault(); closeTip(); closeSheets(); ui.state.aimOpen = false; ui.state.logDay = null; G.act(el.dataset.act, el.dataset.args ? JSON.parse(el.dataset.args) : {}); }
+        if (el.dataset.act) { e.preventDefault(); closeTip(); closeSheets(); ui.state.aimOpen = false; ui.state.logDay = null; Object.keys(ui.state).forEach((k) => { if (/^(ft|pg):/.test(k)) delete ui.state[k]; }); G.act(el.dataset.act, el.dataset.args ? JSON.parse(el.dataset.args) : {}); }
         else if (el.dataset.ui) { e.preventDefault(); Object.assign(ui.state, JSON.parse(el.dataset.ui)); G.render(); }
         else if (el.dataset.open === 'search') { e.preventDefault(); ui.openSearch(); }
         else if (el.dataset.open === 'menu') { e.preventDefault(); if (G.menu) G.menu.toggle(el); }
@@ -633,6 +810,8 @@
     let tipEl = null, tipTarget = null, hoverTimer = 0;
     function closeTip() { clearTimeout(hoverTimer); hoverTimer = 0; if (tipEl) { tipEl.remove(); tipEl = null; } if (tipTarget) { tipTarget.removeAttribute('aria-describedby'); tipTarget = null; } }
     ui.closeTip = closeTip;
+    // After a draw, an open card stays if the thing it points at is still on the page; it goes if the thing is gone.
+    ui.closeTipIfGone = () => { if (tipTarget && !tipTarget.isConnected) closeTip(); };
     const tipLine = (cls, text) => { const p = document.createElement('p'); p.className = cls; p.textContent = text; return p; };
     function openTip(target, pointer) {
         const plain = target.getAttribute('data-tip');
@@ -692,7 +871,7 @@
         const sections = (sh.sections || []).slice(0, 2);
         const banner = rec.know === 'place' ? part(ui.banner(rec.id, '', { cls: 'in-sheet' })) : '';
         return `${banner}<header class="modal-head">${rec.icon ? part(ui.icon(rec.icon)) : ''}<div class="modal-title"><p class="label kind">${esc(sh.eyebrow || '')}</p><h2 id="modal-title-${stack.length}" class="title">${esc(rec.title)}</h2></div><button class="icon-button modal-close" type="button" aria-label="Close" title="Close (Esc)">${CLOSE}</button></header>
-            <div class="modal-body"><div class="sheet">${sh.lede ? `<p class="lede">${esc(sh.lede)}</p>` : ''}${sh.facts && sh.facts.length ? part(ui.facts(sh.facts)) : ''}${sections.map((x) => part(ui.section(x.title, x.body))).join('')}${sh.actions ? `<div class="answers">${part(sh.actions)}</div>` : ''}</div></div>`;
+            <div class="modal-body"><div class="sheet">${sh.lede ? `<p class="lede">${esc(sh.lede)}</p>` : ''}${sh.facts && sh.facts.length ? part(ui.facts(sh.facts)) : ''}${sections.map((x) => (x.title ? part(ui.section(x.title, x.body)) : `<section class="section fill">${part(x.body)}</section>`)).join('')}${sh.actions ? `<div class="answers">${part(sh.actions)}</div>` : ''}</div></div>`;
     }
     function openSheet(spec, opener) {
         const rec = recordOf(spec);
@@ -716,6 +895,7 @@
         document.body.append(layer);
         for (const id of ['strip', 'app']) { const page = document.getElementById(id); if (page) page.inert = true; }
         document.documentElement.dataset.modal = '';
+        ui.fit(layer);
         focusTop();
         return true;
     }

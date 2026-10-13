@@ -41,6 +41,9 @@ one question the protocol asks or one thing the person is allowed to know:
   one per screen is primary. Everything else is a link or a `.btn.quiet`.
 - One decision at a time. A screen opens with the one thing the person is deciding, shows at most four
   facts that bear on it, and puts the verbs where the decision is.
+- **No scrolling, as a rule.** The client is viewport-locked: nothing scrolls (page, panes, lists, tables, logs, dialogs, sidebars), at 1440x900 and at the 1280x720 minimum. Everything fits: long lists page or fold ('and N more' opens a sheet), categories are tabs, logs show the newest entries that fit. A headless fit test fails a build that reintroduces scroll.
+- **Nothing is revealed.** Every action is a visible button: no 'More' tiles or trays, no menus that open a second level, no 'show' toggles that hide controls. A fight shows all its moves at once; a place shows all its verbs. Long lists of things (people, wares) page with an always-visible pager and a find box, never hide an action. Detail lives in hover cards and sheets, never behind a click that gates a verb.
+- Sidebars are contextual: the left column and the right column show what helps in the current mode (the day log by default; in a fight the party and the fight's log; maps and dungeons go wide).
 - Desktop first, 1440 wide. Nothing in the client reveals what a simulated player could not see.
 
 ## Files
@@ -80,6 +83,31 @@ writes one numbered contact-sheet PDF.
 
 ## Prototype architecture
 
+**The rules the shell enforces** (each has a test that fails when it is broken; details at the top of `app/router.js`):
+
+1. **Nothing scrolls.** `html` and `body` do not scroll, the stage is a flex column of fixed height, and nothing may exceed its region. A list is a `ui.pager(items, {key, render})`
+   (or `ui.pagedTable(head, rows, {key})`: it measures its region, shows the rows or tiles that fit and a quiet `‹ 2 / 5 ›`, `[` and `]` or PageUp and PageDown turn the page);
+   a log is a `ui.tail(items, {key, render})` (the newest lines that fit, `‹ n earlier` and `newer ›` by a cursor, no gap); `and n more` is a `ui.fold(n, {id, title, render})`
+   that opens a sheet which pages itself; categories are `ui.tabs(tabs, key)`. Regions are flex items with `min-height: 0` (class `.fill`). Density steps down by custom
+   properties (`--pad-y --nav-h --tile-h --banner-h --doll`) below 860, 760 and 700 px of window height. `test-fit.html` loads every route, a sheet, a card and the tutorial at
+   1280x720, 1440x900 and 1920x1080 and fails on a scrollbar, an overflowing document, a region that holds more than it shows, or clipped content; a lane's route that is not
+   fitted yet is in `PENDING` in `app/smoke-fit.js` (printed, not failing) and leaves the list when it passes. Headless:
+   `Chrome --headless=new --window-size=1440,987 --dump-dom --virtual-time-budget=120000 file:///.../game/test-fit.html` (the window adds 87 px of its own chrome to the 900).
+2. **Nothing is revealed.** There is no `More`: every action is a visible button. A long list of things pages (with a visible pager); detail is a hover card or a sheet.
+   `ui.moreTile`/`ui.moreTray` are legacy (no tile, a tray that is always open) so a lane that still calls them does not break while it moves its items onto the screen.
+3. **The page does not jerk.** `G.render` draws with `ui.morph`, not `innerHTML`: a node that is still there keeps its scroll, focus, hover, animation and picture. Controls are matched by
+   their act, ref, ui patch or link; give a `data-key` to anything that can move within its parent (rows) and never reuse one within a parent. Entrance classes (`enter`, `fresh`)
+   go only on new nodes and come off on `animationend`. Reserve space (tabular figures, fixed icon sizes, a stepper keyed `step-<key>-less|more`). `test-layout.html` measures the
+   landmarks before and after acts, clicks, hovers and a whole fight and fails if the frame moves more than 1 px or a focus, a scroll position or a breathing animation is lost.
+4. **Layouts.** A view returns `{main, left, right, rightTitle, layout}`; `layout` is `normal` (rail and day log), `focus` (a slim bar of the twelve places, the view's `left` panel, the
+   view's `right` panel with the day log one tab away as `Log | Day` and a button in the strip) or `wide` (both sidebars slim). `G.layouts[route]` is the default (`fight: 'focus'`;
+   `dungeon: 'wide'` and `dungeon-fight: 'focus'` are listed for when they exist: no dungeon screen is built yet). Build panels with `ui.sidePanel(title, body)` and
+   `ui.sideTabs([{id, label, body}], key)`.
+
+**The rail** has twelve places in three groups (Play: Here, Map, Journal, Messages; You: You, Pack, Policy, Mind, Knowledge; World: People, Home, Realm). Shop, Tavern and Make are
+tiles of Here (and the Pack offers Shop and Make as visible tiles); Explore is on the Map and in the fields; Propose is on People. A screen not in the rail lights the place it was
+reached from (`G.navFor`). The tutorial's beginner view locks every place except Here, Map and Pack until it ends (the new ones are never introduced during it).
+
 Three columns at 1440, an instrument rather than a toy and not a spreadsheet: a thin **strip** (brand, the stamp, the one decision clock as a thin
 bar and one word, then find, reset and a `?` hint), the **left rail** (seven places, each a glyph and a word, then the You card: name, level and XP
 bar, three dials with their values, the purse, the paper-doll), the **centre** (the decision: a kind line, the H1, a facts strip of up to four, then
@@ -112,13 +140,7 @@ tutorial off; Esc pauses it (a `Tutorial` pill resumes); the `?` in the strip op
 `?tutorial=0` and any `?play=...`. The shell hooks are `G.tutorial.locked/hides/quiet` (read by `rail.js`), `data-open="menu"` (`ui.js`) and three wrapped
 entry points (`G.act`, `G.render`, `G.reset`); no act, state or datum changes. `test-tutorial.html` drives it headlessly (`app/smoke-tutorial.js`).
 
-**The fight** (`app/views/fight.js`, `app-battle.css`) is drawn as a JRPG battle in the page's language: a message window (the last beat), the scene (the foe's art, its health in
-bands as the person perceives it, what is hurt and the cue it shows; you as the report's fighter card with the gauges), a clock (the move under the cursor as startup, resolve and
-recovery against the blow's `lands in N`), the command window (five groups, then the group's moves, then an aim over a diagram of the foe's known parts; arrows, Enter, Esc and 1-9, or the
-mouse) with a description panel under the cursor, then the whole fight in the report's own log (`report-style/battle.css`: rounds, one move to a line, mentions, damage and wounds
-coloured). Every move's cost, timing, power and effect are the battle pack's own (`app/data-battle.js`, GENERATED by `scripts/visual/game_battle_data.py` from `content/arsenal/*.kdl`,
-`content/rules/battle/actions.kdl` and `statuses.kdl`); what the person's own fights showed of it is counted from this life's rounds and the captured exchanges, and a move never tried says
-so. The fight sheet in the day log (`G.fightSections`) draws the same cards and log. The tour's hooks are `data-tour="move-menu"`, `"move-slash"` and `"battle-log"`.
+**The fight** (`app/views/fight.js`, `app-battle.css`) is a `focus` screen drawn as a JRPG battle in the page's language. Left panel: you (level, experience, the four gauges, what is hurt, the blade, and the belt's draughts as a tile that drinks on a click). Right panel: what is known of the foe (the pack's first sentence, what your fights showed, the cue now), then the fight's log as a `ui.tail` of the report's rounds (`report-style/battle.css`: one move to a line, mentions, damage and wounds coloured; older rounds are 'earlier', and the sheet in the day log has them all). Centre: a message window (the last beat), the scene (the foe's art, its health in bands as the person perceives it, what is hurt, and its parts always visible as buttons to aim at), the clock (the move under the cursor as startup, resolve and recovery against the blow's `lands in N`), and the command window: every move a visible button in five columns (Strike, Pace, Defend, Help, Leave) with its cost chips, then the description of the one under the cursor (arrows move over the grid, Enter confirms, 1-9 and a-h jump, `,` and `.` step the aim; a hover or focus moves the cursor without a redraw). Every move's cost, timing, power and effect are the battle pack's own (`app/data-battle.js`, GENERATED by `scripts/visual/game_battle_data.py` from `content/arsenal/*.kdl`, `content/rules/battle/actions.kdl` and `statuses.kdl`); what the person's own fights showed of it is counted from this life's rounds and the captured exchanges, and a move never tried says so. LAYOUT CONTRACT: every region has a fixed height for the window height (custom properties on `.bt`, stepped at 860, 760 and 700 px), the scene takes what is left, and what changes inside a region has a reserved slot, so nothing moves, resizes, scrolls or clips; `test-battle.html` (`app/smoke-battle-layout.js`) holds it at 1280x720, 1440x900 and 1920x1080. The tour's hooks are `data-tour="move-menu"`, `"move-slash"` and `"battle-log"`.
 
 **Vibrancy** (the shell's light, colour and motion; no words). `ui.dayArc(t, {size: 'small'|'log'|'large', key, windows, until, clock})` is a half circle of sky:
 the sun crosses it 06:00 to 18:00, the moon the same arc 18:00 to 06:00, the dome tinted dawn, day, dusk or night from the tokens (`--col`, `--accent`,
@@ -133,12 +155,7 @@ sheet: `header.banner[data-banner="<place id>"][data-tone="town|field|hills|laby
 `--banner-image: url(...)` on that element or a rule for `[data-banner="1"]`, with no layout change; below 640px of window height the band falls back to plain text.
 Under `prefers-reduced-motion` every animation and transition is off and `ui.settle()` jumps to the final value.
 
-**Where every route is reached from.** The rail holds Here, Map, People, Pack, You, Journal, Messages. The rest are one tile from where they
-live: Travel, Hunt, Rest, Talk (Tavern), Make, Relax (Tavern), Explore, Shop, Wait and Home are the verb tiles of Here (the first five are
-tiles, the rest wait behind its More tile); Policy, Mind, What you know, Home and the realm are behind the More pill at the top of You;
-Shop and Make behind More on Pack; What you know, the Tavern and Propose behind More on People; Explore is a verb tile of a field and a link on the Map. Propose and
-Tell are also on a person's sheet. The fight, the result, the death and the end screens are reached by the realm's own guards (`G.reach`
-and `G.navFor` in `app/router.js` are the table). A screen that draws its own More (`ui.moreTile`) is not given the shell's.
+**Where every route is reached from.** The rail (twelve places), the tiles of Here (Travel, Hunt, Rest, Talk, Make, Relax, Shop, Explore, Wait, Home: all visible), the Map's Explore and the realm's own guards (fight, result, death, end). Nothing is behind a click.
 
 ```
 index.html            the app (script order is the load order)       test.html + app/smoke.js   scripted runs through G.act, PASS/FAIL in the DOM
@@ -164,7 +181,7 @@ instrument; the signatures are stable, what changed is noted:
 | stepper, hint, chips | `ui.stepper`, `ui.hint`, `ui.badge`, `ui.danger`, `ui.ladder` | `.stepper .hint .badge .danger .rung` | smaller; `badge` has a `stat` tone; corners 4px not pills |
 | card | `ui.card({head, glyph, aside}, body)` | `.card` | quieter head |
 | place graph | `ui.graph({nodes, edges, height})`, `ui.placeGraph(s, {walk})`, `ui.minimap(s)` | `.graph .gnode .gedge .gelabel` | boxed, smaller type |
-| more | `ui.moreTile(key)`, `ui.moreTray(key, items)` | `.more-tile .more-tray .more-top` | unchanged |
+| pages, tails, folds, side panels | `ui.pager`, `ui.pagedTable`, `ui.tail`, `ui.fold`, `ui.tabs`, `ui.sidePanel`, `ui.sideTabs` | `.pager .pbody .pnav .tail .cats .sidepanel` | new: nothing scrolls |
 | buttons | `ui.btn`, `ui.primary`, `ui.link`, `ui.setUi` | `.btn` (`.quiet`) | 13px, hairline; ink is the one primary |
 | names in a sentence | `ui.mentions(text)` | `.ref` | new |
 | glyph | `ui.glyph(name)` | `.gl` | for state and verbs only; `prev`, `next` added |

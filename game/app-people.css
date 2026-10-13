@@ -128,3 +128,11 @@ select.field { width: auto; min-width: 140px; max-width: 100%; }
 .tbl td:first-child .pchip { white-space: nowrap; }
 .section h2 .aside { display: inline-flex; gap: var(--s2); float: right; margin-top: calc(-1 * var(--s1)); }
 .tbl td:last-child { white-space: nowrap; }
+
+/* ---- fitted screens ---- */
+.toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
+.field.find { width: 180px; padding: var(--s1) var(--s2); }
+.form { margin-top: var(--s2); }
+.form .field.wide { max-width: 260px; }
+.rowcard { margin-top: 0; }
+.tbl.tight td, .tbl.tight th, .tbl.tight td.r, .tbl.tight th.r { padding-right: var(--s2); } .tbl.tight .lad { gap: var(--s2); }

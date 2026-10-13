@@ -74,7 +74,7 @@
     seated(1); draw('#/map');
     check('the map is the graph in a frame plus a ways table: nodes, danger pips, unknown left hollow', !!document.querySelector('#stage .graph .gnode.here') && !!document.querySelector('#stage .graph .gnode.unseen') && !!document.querySelector('#stage .w-frame .graph .danger') && document.querySelectorAll('#stage .tbl.ways tbody tr').length >= 3);
     check('clicking a node on the map walks the existing travel act', click('#app .graph .gnode.go') && S().loc === 0, S().loc);
-    G.ui.state.gates = false; draw('#/map'); click('#app .graph .gnode.barred'); click('#app .more-tray [data-act="travel"]');
+    draw('#/map'); [...document.querySelectorAll('#app .tbl.ways [data-act="travel"]')].filter((b) => b.textContent === 'Try')[0].click();
     check('a barred gate on the map is refused as route-barred and shown there', !!S().failure && S().failure.kind === 'route-barred' && /barred/.test(stage().textContent), S().failure);
     seated(1); act('explore', {}); act('travel', { to: 0 });
     check('the realm draws floors as a table: floor 1 open, the boss not heard of, the history page locked', !!draw('#/realm') && !!document.querySelector('#stage .tbl.floors') && /not heard of/.test(stage().textContent) && /Locked until your end/.test(stage().textContent));

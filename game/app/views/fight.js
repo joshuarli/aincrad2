@@ -63,14 +63,14 @@
         if (scale !== null && w) {
             const acc = effectNum(a, 'damage', 'accuracy');
             out.push(`${scale / 10}% of your ${w.name === 'fists' ? 'fists’' : 'blade’s'} force (A ${w.power})`);
-            out.push(acc ? `accuracy ${acc > 0 ? '+' : ''}${acc}` : 'accuracy as your weapon’s');
+            out.push(acc ? `accuracy ${acc > 0 ? '+' : ''}${acc}` : 'weapon’s accuracy');
             out.push(effectNum(a, 'damage', 'penetration') ? `penetration ${effectNum(a, 'damage', 'penetration')}` : 'no penetration');
-        } else if (a === 'guard') out.push(`soaks blows while it is up; a blocked blow costs breath (${st.guarding.stamina}‰) and footing (${st.guarding.poise}‰); your blade blocks ${B().weapon.block}`);
-        else if (a === 'parry') out.push(`turns a blow entirely or does nothing; +${st.parrying.bonus} to the parry; each point turned costs breath (${st.parrying.stamina}‰)`);
+        } else if (a === 'guard') out.push(`soaks blows while up; a blocked blow costs breath ${st.guarding.stamina}‰, footing ${st.guarding.poise}‰`);
+        else if (a === 'parry') out.push(`turns a blow entirely or not at all; +${st.parrying.bonus}; breath point for point (${st.parrying.stamina}‰)`);
         else if (a === 'dodge') out.push(`evasion up ${st.dodging.amount} stages for ${effectNum(a, 'apply-status', 'ticks')} ticks, then a moment off balance`);
         else if (a === 'drink-draught') {
             const heals = (def(a).effects || []).filter((e) => e.startsWith('heal ')).map((e) => Number(/amount=(\d+)/.exec(e)[1]));
-            out.push(`restores ${Math.max(...heals)} vitality at once, ${Math.min(...heals)} if one was drunk in the last ${effectNum(a, 'apply-status', 'ticks')} ticks`);
+            out.push(`restores ${Math.max(...heals)} vitality (${Math.min(...heals)} if drunk within ${effectNum(a, 'apply-status', 'ticks')} ticks of another)`);
         }
         else if (a === 'rally') out.push(`restores ${effectNum(a, 'restore', 'amount')} morale to allies in reach`);
         else if ((def(a).effects || []).some((e) => e.startsWith('move '))) out.push('moves one band');
@@ -101,9 +101,9 @@
         const hurt = rows.filter((r) => r.dmg > 0).map((r) => r.dmg), healed = rows.filter((r) => r.heal > 0).map((r) => r.heal);
         if (a === 'drink-draught') return healed.length ? `healed ${span(healed)} vitality, ${plural(healed.length, 'time')}` : `drunk ${plural(n, 'time')} with nothing taken back`;
         const range = hurt.length ? ` (${span(hurt)} vitality)` : '';
-        if (IS_STRIKE(a)) return `took a band off the ${foeName(kind)} in ${rows.filter((r) => r.landed).length} of ${plural(n, 'exchange')}; ${hurt.length ? `you were hurt in ${hurt.length}${range}` : 'you were not hurt'}`;
+        if (IS_STRIKE(a)) return `took a band off in ${rows.filter((r) => r.landed).length} of ${n}; ${hurt.length ? `hurt in ${hurt.length}${range}` : 'never hurt'}`;
         const left = rows.filter((r) => r.left).length;
-        return `${hurt.length ? `you were hurt in ${hurt.length} of the ${plural(n, 'exchange')} after it${range}` : `you were not hurt in the ${plural(n, 'exchange')} after it`}${left ? `; it ended the fight ${plural(left, 'time')}` : ''}`;
+        return `${hurt.length ? `hurt in ${hurt.length} of ${n} replies after it${range}` : `never hurt in ${n} replies after it`}${left ? `; it ended the fight ${left}×` : ''}`;
     }
     function evidence(kind, a) {
         const own = told(a, mine(kind, a), kind), cap = told(a, captured(kind, a), kind);
@@ -123,21 +123,25 @@
     }
 
     // ---- the menu's cursor ------------------------------------------------------------------------------------------------------------
-    // The cursor lives in ui.state (bGroup, bIdx, bFocus 'group'|'ability', bAim, aimOpen), so a redraw keeps it where it was.
     function menuOf(f) { return GROUPS.map((g) => ({ ...g, list: g.abilities.filter((a) => f.opts.includes(a)) })).filter((g) => g.list.length); }
     function aimOrder(kind, aims) {
         const shape = SHAPES[SPECIES[kind]] || {};
         return [...aims.filter((p) => shape[p]), ...aims.filter((p) => !shape[p])];
     }
+    // Every move is a visible button; the cursor is one of them (ui.state.bCur, the ability), and the aimed cut carries the aim chosen among the always-visible
+    // parts (ui.state.bAim). ui.state.bDesc says what the description panel is about: the move under the cursor, or the part last pointed at.
+    const KEYS = '123456789abcdefghij';
     function cursorOf(f) {
         const st = ui.state;
-        if (st.bSeed !== f.seed) Object.assign(st, { bSeed: f.seed, bGroup: 0, bIdx: 0, bFocus: 'ability', aimOpen: false, bAim: 0 }); // a new fight starts at Strike, on Slash
-        const m = menuOf(f), gi = clamp(st.bGroup, m.length), g = m[gi], ii = clamp(st.bIdx, g.list.length), a = g.list[ii];
-        const aiming = !!st.aimOpen && a === 'aimed-cut' && f.aims.length > 0;
-        const aims = aimOrder(f.kind, f.aims);
-        return { m, gi, g, ii, a, aiming, aims, ai: clamp(st.bAim, aims.length), focus: aiming ? 'aim' : st.bFocus === 'group' ? 'group' : 'ability' };
+        if (st.bSeed !== f.seed) Object.assign(st, { bSeed: f.seed, bCur: null, bAim: 0, bDesc: 'move' }); // a new fight starts on Slash
+        const m = menuOf(f), flat = m.flatMap((g, gi) => g.list.map((a, ii) => ({ a, gi, ii, g })));
+        const at = Math.max(0, flat.findIndex((x) => x.a === st.bCur)), cell = flat[at], aims = aimOrder(f.kind, f.aims);
+        const hasAim = cell.a === 'aimed-cut' && aims.length > 0;
+        return { m, flat, at, cell, a: cell.a, g: cell.g, gi: cell.gi, ii: cell.ii, aims, ai: clamp(st.bAim, aims.length), part: st.bDesc === 'part' && aims.length > 0, hasAim };
     }
     const setCursor = (patch) => Object.assign(ui.state, patch);
+    // The args a move is made with: the aimed cut goes to the part chosen.
+    const argsOf = (c, a) => (a === 'aimed-cut' && c.aims.length ? { ability: a, aim: c.aims[c.ai] } : { ability: a });
 
     // ---- the foe's body: the parts the person knows of, drawn so a called shot can be pointed at ----------------------------------------
     // Viewed from above, head to the top: the foe's left is the viewer's left. Each part is a shape on a 120 x 150 plate.
@@ -158,16 +162,17 @@
     function bodyPlate(f, c) {
         const shape = SHAPES[SPECIES[f.kind]];
         if (!shape) return '';
-        const hurt = new Map(f.foeHurt), aimed = c.aiming ? c.aims[c.ai] : null;
+        const hurt = new Map(f.foeHurt), chosen = c.aims[c.ai];
         if (shape.torso && hurt.has('body') && !hurt.has('torso')) hurt.set('torso', hurt.get('body')); // `body` is the whole trunk: its wound is drawn on the torso
         const parts = Object.entries(shape).map(([p, svg]) => {
             const can = f.aims.includes(p), cond = hurt.get(p);
-            const cls = `part${can ? ' can' : ''}${cond ? ' ' + cond : ''}${p === aimed ? ' cur' : ''}`;
-            const label = `${part(p)}${cond ? ` (${cond})` : ''}`;
-            const attrs = can ? ` data-act="battle-move" data-args='${esc(JSON.stringify({ ability: 'aimed-cut', aim: p }))}' tabindex="0" role="button"` : '';
-            return `<g class="${cls}" data-part="${esc(p)}" data-tip="${esc(label)}"${attrs} aria-label="${esc(label)}">${svg}</g>`;
+            const label = `Aimed cut at the ${part(p)}${cond ? ` (${cond})` : ''}`;
+            const attrs = can ? ` data-act="battle-move" data-args='${esc(JSON.stringify({ ability: 'aimed-cut', aim: p }))}' data-ai="${c.aims.indexOf(p)}" tabindex="0" role="button"` : '';
+            return `<g class="part${can ? ' can' : ''}${cond ? ' ' + cond : ''}${p === chosen ? ' sel' : ''}" data-part="${esc(p)}" data-tip="${esc(label)}"${attrs} aria-label="${esc(label)}">${svg}</g>`;
         });
-        return raw(`<svg class="plate" viewBox="0 0 120 150" role="group" aria-label="${esc(foeName(f.kind))}, from above">${parts.join('')}</svg>`);
+        // The wider aims the pack lists beside the single parts (a leg, the senses, a vital place) are chips under the drawing.
+        const regions = c.aims.filter((p) => !shape[p]).map((p) => `<button type="button" class="rchip${p === chosen ? ' sel' : ''}${hurt.has(p) ? ' hurt' : ''}" data-part="${esc(p)}" data-ai="${c.aims.indexOf(p)}" data-act="battle-move" data-args='${esc(JSON.stringify({ ability: 'aimed-cut', aim: p }))}' data-tip="${esc('Aimed cut at the ' + part(p) + ' (a wider aim)')}">${esc(part(p))}</button>`);
+        return raw(`<div class="aim" aria-label="Where an aimed cut goes"><svg class="plate" viewBox="0 0 120 150" role="group" aria-label="${esc(foeName(f.kind))}, from above">${parts.join('')}</svg><div class="regions">${regions.join('')}</div></div>`);
     }
 
     // ---- gauges and what animates ---------------------------------------------------------------------------------------------------------
@@ -203,9 +208,12 @@
                 if (el.classList.contains('hp')) el.dataset.state = to < 30 ? 'low' : to < 60 ? 'mid' : 'high';
             });
             root.querySelectorAll('.pips[data-to]').forEach((el) => el.querySelectorAll('i').forEach((i, n) => i.classList.toggle('on', n < Number(el.dataset.to))));
-            shown.seed = f.seed; shown.foe = f.foeHp; shown.rounds = f.rounds.length;
-            shown.g = { vit: f.vit, stam: f.stam, foc: f.foc, mor: f.mor };
         }));
+    }
+    // What this draw put on the page; the next draw of the same state animates nothing.
+    function commit(f) {
+        shown.seed = f.seed; shown.foe = f.foeHp; shown.rounds = f.rounds.length;
+        shown.g = { vit: f.vit, stam: f.stam, foc: f.foc, mor: f.mor };
     }
 
     // ---- the log, in the report's grammar -----------------------------------------------------------------------------------------------------
@@ -214,23 +222,23 @@
     const woundWord = (p, cond) => (cond === 'gone' ? (LIMB.test(p) ? 'severed' : 'destroyed') : cond || 'hurt');
     const severity = (cond) => (cond === 'gone' ? 3 : cond === 'crippled' ? 2 : 1);
     const woundSpan = (who, w) => html`<span class="wound" data-severity="${severity(w.cond)}">${who ? html`${who}’s ${part(w.part)}` : html`The ${part(w.part)}`} was ${woundWord(w.part, w.cond)}.</span>`;
-    function saidHtml(ctx, l) {
-        const foeRef = ui.foe(ctx.kind, { label: foeName(ctx.kind) });
+    function saidHtml(ctx, l, short = false) {
+        const foeRef = ui.foe(ctx.kind, { label: foeName(ctx.kind), noIcon: short });
         const me = ui.ref('player', D().me.name, { id: D().me.id, tier: 0 });
         if (l.fell) return html`<b class="kill">The ${foeRef} fell.</b>`;
         if (l.left) return html`${me} left the fight.`;
         if (l.beat) return html`The ${foeRef} shows ${word('cue', l.cue)}.`;
         if (l.us) {
-            const wounds = l.wounds.map((w) => html` ${woundSpan(null, w)}`);
+            const wounds = short ? [] : l.wounds.map((w) => html` ${woundSpan(null, w)}`);
             if (l.strike) {
                 const target = l.aim ? html`${foeRef}’s ${part(l.aim)}` : foeRef;
-                return html`${me} ${STRIKE[l.ability]} the ${target}${l.wounds.length ? '.' : l.landed ? ' and hurt it.' : html` <span class="miss">and left no wound.</span>`}${wounds}${l.habit ? html` <span class="mark">(your habit took the move)</span>` : ''}`;
+                return html`${me} ${STRIKE[l.ability]} the ${target}${l.wounds.length && !short ? '.' : l.landed || l.wounds.length ? ' and hurt it.' : html` <span class="miss">and left no wound.</span>`}${wounds}${l.habit && !short ? html` <span class="mark">(your habit took the move)</span>` : ''}`;
             }
             if (l.ability === 'advance') return html`${me} advanced on the ${foeRef}.`;
             return html`${me} ${DID[l.ability] || fmt.words(l.ability)}${l.heal ? html`, <span class="status up">+${l.heal} recovered</span>` : ''}.${l.habit ? html` <span class="mark">(your habit took the move)</span>` : ''}`;
         }
         const e = emphasis(l.dmg, ctx.vmax);
-        return html`The ${foeRef} hit ${me}: <span class="dmg" data-damage="${l.dmg}"${e ? raw(` data-emphasis="${e}"`) : ''}>${l.dmg}</span> damage.${l.hurt.map((w) => html` ${woundSpan(me, w)}`)}`;
+        return html`The ${foeRef} hit ${me}: <span class="dmg" data-damage="${l.dmg}"${e ? raw(` data-emphasis="${e}"`) : ''}>${l.dmg}</span> damage.${short ? '' : l.hurt.map((w) => html` ${woundSpan(me, w)}`)}`;
     }
     // The move's disclosure: what the pack and the captured exchange say about it. The report's own working (attack, defense, margin) is not in what the
     // realm printed, so it is not here.
@@ -247,16 +255,20 @@
         return rows;
     }
     const menuList = (a) => (GROUPS.find((g) => g.abilities.includes(a)) || { abilities: [a] }).abilities.filter((x) => def(x));
-    function lineLi(ctx, l) {
-        const side = l.us ? 'us' : 'them', said = saidHtml(ctx, l), rows = rowsOf(ctx, l);
+    function lineLi(ctx, l, details = true) {
+        const side = l.us ? 'us' : 'them', said = saidHtml(ctx, l), rows = details ? rowsOf(ctx, l) : [];
         const n = html`<span class="n ${side}">${l.n}</span>`;
         if (rows.length) return html`<li class="${side}"><details class="hit"><summary>${n}<span class="said">${said}</span></summary><dl class="calc">${rows.map(([k, v]) => html`<dt>${k}</dt><dd>${v}</dd>`)}</dl></details></li>`;
         return html`<li class="${side}"><div class="beat">${n}<span class="said">${said}</span></div></li>`;
     }
     // The rounds of a fight: { round, lines } (the realm's own, or rebuilt from a day-log record), then how it ended.
-    function logHtml(ctx, rounds, ending, o = {}) {
-        const out = rounds.map((r, i) => html`<section class="round${o.latest && i === rounds.length - 1 && !ending ? ' latest' : ''}"><h3>Round ${r.round}</h3><ol class="log">${r.lines.map((l) => lineLi(ctx, l))}</ol></section>`);
-        if (ending) out.push(html`<section class="round latest"><h3>${ending.fell ? 'The end' : 'The fight is left'}</h3><ol class="log">${lineLi(ctx, ending)}</ol></section>`);
+    // One round: its heading and its lines. The live log is a tail of these; `details` lets a line open its working (the sheet does, the side panel has no room).
+    function roundHtml(ctx, r, latest, details = true) {
+        return html`<section class="round${latest ? ' latest' : ''}" data-key="round-${r.round}"><h3>Round ${r.round}</h3><ol class="log">${r.lines.map((l) => lineLi(ctx, l, details))}</ol></section>`;
+    }
+    function logHtml(ctx, rounds, ending) {
+        const out = rounds.map((r) => roundHtml(ctx, r, false));
+        if (ending) out.push(html`<section class="round latest"><h3>${ending.fell ? 'The end' : 'The fight is left'}</h3><ol class="log">${lineLi(ctx, ending, true)}</ol></section>`);
         return html`<div class="bt-log">${out}</div>`;
     }
     // A day-log record keeps each round as [ability, aim, landed, wounded parts, healed, damage, parts hurt]; the latest by-hand fight's full rounds are kept too.
@@ -285,7 +297,10 @@
                 <p class="line"><span class="k">Went in with</span>${v0} of ${vmax}</p></div></div>
             <div class="stack"><div class="card foe"${rec.outcome === 'won' ? raw(' data-gone') : ''}><div class="who"><span class="name">${ui.foe(rec.foe)}</span></div>
                 <p class="line"><span class="k">Health</span>${rec.foeHp === 0 ? 'Down' : `${rec.foeHp} of ${rec.bands} bands left`}</p></div></div></div>`;
-        return [{ title: 'The fighters', body: [cards] }, { title: 'The moves', body: [logHtml(ctx, rounds, endOf(rec, rounds))] }];
+        // The moves: the newest rounds that fit the sheet, the rest 'earlier' (ui.tail), each line able to open its working.
+        const end = endOf(rec, rounds), items = [...rounds.map((r, i) => ({ r, latest: i === rounds.length - 1 && !end })), ...(end ? [{ end }] : [])];
+        const tail = ui.tail(items, { key: `sheet-${rec.foe}-${rounds.length}`, bodyCls: 'bt-log', render: (it) => (it.end ? html`<section class="round latest" data-key="end"><h3>${it.end.fell ? 'The end' : 'The fight is left'}</h3><ol class="log">${lineLi(ctx, it.end, true)}</ol></section>` : roundHtml(ctx, it.r, it.latest, true)) });
+        return [{ title: 'The fighters', body: [cards] }, { title: 'The moves', body: [html`<div class="bt-sheetlog">${tail}</div>`] }];
     };
 
     // ---- the pieces of the screen -----------------------------------------------------------------------------------------------------------
@@ -295,7 +310,7 @@
         const intro = last ? '' : html`<p class="said">A ${ui.foe(f.kind, { label: foeName(f.kind), noIcon: true })} comes at you on ${ui.place(f.zone)}.</p>`;
         const cue = f.cue ? word('cue', f.cue) : null;
         const now = last && last.lines.some((l) => l.beat) ? '' : html`<p class="said cue">${cue ? html`The ${ui.foe(f.kind, { label: foeName(f.kind), noIcon: true })} shows ${cue}.` : html`You can read nothing of its next blow.`}</p>`;
-        return html`<section class="bt-msg" aria-live="polite" aria-label="What just happened"><div class="said-lines">${intro}${lines.map((l) => html`<p class="said">${saidHtml(ctx, l)}</p>`)}${now}</div>
+        return html`<section class="bt-msg" aria-live="polite" aria-label="What just happened"><div class="said-lines">${intro}${lines.map((l) => html`<p class="said">${saidHtml(ctx, l, true)}</p>`)}${now}</div>
             <div class="count"><span>Round ${f.rounds.length + 1}</span><span class="muted">tick ${f.tick}</span></div></section>`;
     }
 
@@ -303,35 +318,56 @@
     // vitality is not in what a person perceives, so there is no damage total to keep (the exchanges carry bands and wounds, not figures).
     function work(f) {
         const strikes = f.rounds.map((r) => r.lines[0]).filter((l) => l && IS_STRIKE(l.ability));
-        if (!strikes.length) return '';
+        if (!strikes.length) return html`<span class="muted">no blow struck yet</span>`;
         const landed = strikes.filter((l) => l.landed).length, off = f.bands - f.foeHp;
-        return html`<p class="line"><span class="k">Your work</span><span class="v">${landed} of ${plural(strikes.length, 'blow')} landed${off > 0 ? html` · ${plural(off, 'band')} off` : ''}</span></p>`;
+        return html`${landed} of ${plural(strikes.length, 'blow')} landed${off > 0 ? html` · ${plural(off, 'band')} off` : ''}`;
     }
 
+    // A list of hurt parts: the names (the condition is the colour and the hover card), at most three, then how many more.
+    const hurtNames = (list) => (list.length ? html`${list.slice(0, 3).map((h, i) => html`${i ? ', ' : ''}<span class="wound" data-severity="${severity(h[1])}">${part(h[0])}</span>`)}${list.length > 3 ? html` +${list.length - 3}` : ''}` : html`<span class="muted">nothing known</span>`);
+    const hurtTip = (list) => (list.length ? 'Hurt\n' + list.map((h) => part(h[0]) + (h[1] === 'wounded' ? '' : ' (' + h[1] + ')')).join(', ') : '');
     function foeStage(s, f, c, pop) {
         const foe = D().foes[f.kind];
-        const hurtLine = f.foeHurt.length ? f.foeHurt.map((h, i) => html`${i ? ', ' : ''}<span class="wound" data-severity="${severity(h[1])}">${part(h[0])}${h[1] === 'wounded' ? '' : ` (${h[1]})`}</span>`) : html`<span class="muted">nothing you know of</span>`;
-        const cue = f.cue ? word('cue', f.cue) : null;
-        const reading = cue ? html`${cue}${f.lands === null || f.lands === undefined ? html`<span class="muted">, when it lands not readable</span>` : html`, <b>lands in ${plural(f.lands, 'tick')}</b>`}` : html`<span class="muted">nothing readable</span>`;
-        return html`<div class="card foe bt-foe${c.aiming ? ' aiming' : ''}">
+        return html`<div class="card foe bt-foe">
             <div class="art"><button type="button" class="foeart" data-ref="foe:${f.kind}" aria-label="${foe.name}, what you know">${ui.icon(foe.icon, 'bt-art')}</button><i class="ground"></i>${pop}</div>
             <div class="info">
                 <div class="who"><span class="name">${ui.foe(f.kind, { noIcon: true })}</span></div>
-                ${c.aiming ? html`<div class="aimplate">${bodyPlate(f, c)}<p class="line muted">From above, its head to the top. Choose where the cut goes.</p></div>` : html`
                 <div class="mrow"><span>Health</span>${pips(f)}<span class="mv">${f.foeHp === 0 ? 'Down' : `${f.foeHp} of ${f.bands} bands`}</span></div>
-                <p class="line"><span class="k">Hurt</span><span class="v">${hurtLine}</span></p>
-                <p class="line"><span class="k">It shows</span><span class="v">${reading}</span></p>${work(f)}`}
-            </div></div>`;
+                <p class="line two" data-tip="${hurtTip(f.foeHurt)}"><span class="k">Hurt</span><span class="v">${hurtNames(f.foeHurt)}</span></p>
+            </div>
+            ${bodyPlate(f, c)}</div>`;
     }
 
-    function partyCard(s, f, c, pop) {
+    // What the person knows of this creature, as a card at the head of the right panel: the pack's own first sentence, what their fights with its kind have shown,
+    // and what it shows now. Nothing here is the foe's exact strength.
+    function foeCard(s, f) {
+        const foe = D().foes[f.kind];
+        const mineFights = (s.feed || []).filter((e) => e.fight && e.fight.foe === f.kind && e.fight.rounds);
+        const won = mineFights.filter((e) => e.fight.outcome === 'won').length;
+        const blows = mineFights.flatMap((e) => e.fight.rounds.filter((r) => IS_STRIKE(r[0]))), now = f.rounds.map((r) => r.lines[0]).filter((l) => l && IS_STRIKE(l.ability));
+        const struck = blows.length + now.length, landed = blows.filter((r) => r[2]).length + now.filter((l) => l.landed).length;
+        const taught = !mineFights.length && !f.rounds.length ? html`<span class="muted">nothing yet: this is the first</span>` : html`${plural(mineFights.length + 1, 'fight')}${mineFights.length ? `, ${won} won` : ''} · ${landed} of ${plural(struck, 'blow')} landed`;
+        const cue = f.cue ? word('cue', f.cue) : null;
+        const reading = cue ? html`${cue}${f.lands === null || f.lands === undefined ? html`<span class="muted">, when it lands not readable</span>` : html`, <b>lands in ${plural(f.lands, 'tick')}</b>`}` : html`<span class="muted">nothing readable</span>`;
+        return html`<section class="bt-foecard" aria-label="What you know of ${foe.name}"><h3>${ui.foe(f.kind, { noIcon: true })}</h3>
+            <p class="lede" data-tip="${foe.lede}">${fmt.first(foe.lede)}</p>
+            <dl class="rows"><div><dt>Your fights</dt><dd>${taught}</dd></div><div><dt>It shows</dt><dd>${reading}</dd></div></dl></section>`;
+    }
+
+    // You, in the left panel: the gauges as status bars, what is hurt, and the blade and the draughts as tiles (a draught tile drinks on a click).
+    function partyPanel(s, f, c, pop) {
         const ceil = D().fights.ceilings;
-        const potion = s.belt.find((b) => b.item === 'Herbal Draught');
+        const potion = s.belt.find((b) => b.item === 'Herbal Draught'), can = f.opts.includes('drink-draught');
         const me = ui.ref('player', D().me.name, { id: D().me.id, tier: 0 });
-        return html`<div class="card bt-party"><div class="who"><span><span class="name">${me}</span><span class="detail">Level ${s.level}</span></span><span class="tags">${pop}</span></div>
+        const heal = (def('drink-draught').effects || []).filter((e) => e.startsWith('heal ')).map((e) => Number(/amount=(\d+)/.exec(e)[1]));
+        const drink = potion ? raw(`<button type="button" class="itile drink${can ? '' : ' off'}" data-kind="item" data-rarity="common" ${can ? `data-act="battle-move" data-args='${esc(JSON.stringify({ ability: 'drink-draught' }))}'` : 'disabled'} data-tip="${esc(`Drink a draught\nrestores ${Math.max(...heal)} vitality at once (${Math.min(...heal)} if one was drunk lately)\n${potion.qty} on the belt`)}" aria-label="Drink a draught">${ui.icon((D().items['Herbal Draught'] || {}).icon)}<span class="badge">×${potion.qty}</span></button>`) : '';
+        const hurt = hurtNames(f.myHurt).toString().replace('nothing known','none');
+        const body = html`<div class="bt-party side"><div class="who"><span class="name">${me}</span><span class="detail">Level ${s.level}</span>${pop}</div>
+            ${gauge(f, 'xp', 'Experience', s.xp, s.xpNext, 'xp', `${s.xp} / ${s.xpNext}`)}
             ${gauge(f, 'vit', 'Vitality', f.vit, f.vmax, 'hp', `${f.vit} / ${f.vmax}`)}${gauge(f, 'stam', 'Stamina', f.stam, ceil.stam, 'stamina', `${f.stam} / ${ceil.stam}`)}${gauge(f, 'foc', 'Focus', f.foc, ceil.foc, 'focus', `${f.foc} / ${ceil.foc}`)}${gauge(f, 'mor', 'Morale', f.mor, ceil.mor, 'nerve', `${f.mor} / ${ceil.mor}`)}
-            <p class="line"><span class="k">${f.myHurt.length ? 'Hurt' : 'Unhurt'}</span>${f.myHurt.map((h, i) => html`${i ? ', ' : ''}<span class="wound" data-severity="${severity(h[1])}">${part(h[0])}${h[1] === 'wounded' ? '' : ` (${h[1]})`}</span>`)}</p>
-            <div class="carried">${ui.itemTile("Recruit's Practice Blade", { stat: ui.statOf("Recruit's Practice Blade") })}${potion ? ui.itemTile('Herbal Draught', { qty: potion.qty }) : ''}<span class="detail">${potion ? `Belt: ${potion.qty} draught${potion.qty === 1 ? '' : 's'}` : 'Belt: empty'}</span></div></div>`;
+            <p class="line two" data-tip="${hurtTip(f.myHurt)}"><span class="k">Hurt</span><span class="v">${raw(hurt)}</span></p>
+            <div class="carried">${ui.itemTile("Recruit's Practice Blade", { stat: ui.statOf("Recruit's Practice Blade") })}${drink}</div></div>`;
+        return ui.sidePanel('You', body);
     }
 
     function timeline(f, c) {
@@ -353,47 +389,37 @@
             <p class="verdict">${verdict}</p></section>`;
     }
 
-    // The description panel: everything the person may know of the move under the cursor, rows only where there is something to say.
+    // The description panel: everything the person may know of the move under the cursor (or of the part last pointed at), every row in its own slot, filled or not.
     function describe(f, c) {
-        if (c.aiming) {
-            const p = c.aims[c.ai], cond = new Map(f.foeHurt).get(p);
-            return html`<section class="bt-desc" id="bt-desc"><header><b>Aimed cut at the ${part(p)}</b></header><p class="says">${def('aimed-cut').says}</p>
-                <dl class="rows"><div><dt>Hurt</dt><dd>the ${part(p)}: ${cond ? html`<span class="wound">${cond}</span>` : 'nothing you know of'}</dd></div>
-                <div><dt>Cost</dt><dd>${facts('aimed-cut', c.g.list).cost}</dd></div></dl></section>`;
-        }
-        const a = c.a, d = def(a), x = facts(a, c.g.list), ev = evidence(f.kind, a), have = f.stam;
+        const a = c.part ? 'aimed-cut' : c.a, d = def(a), x = facts(a, menuList(a)), ev = evidence(f.kind, a), have = f.stam;
+        const named = a === 'aimed-cut' && c.aims.length > 0, p = named ? c.aims[c.ai] : null, cond = p ? new Map(f.foeHurt).get(p) : null;
         const short = d.cost && d.cost.stamina && have < d.cost.stamina && !d.overdraw;
         const cost = costOf(a).length ? costOf(a).map(([k, v]) => html`<span class="u ${k}">${v} ${k}</span>`) : html`<span class="muted">nothing</span>`;
-        return html`<section class="bt-desc" id="bt-desc"><header><b>${LABEL[a]}</b><span class="tags">${d.tags.map((t) => html`<span class="tag">${t}</span>`)}</span></header>
-            <p class="says">${d.says}</p>
+        const head = named ? html`<b>${LABEL[a]} at the ${part(p)}</b><span class="tags">${d.tags.map((t) => html`<span class="tag">${t}</span>`)}<span class="tag${cond ? ' hurt' : ''}">${cond ? `${part(p)}: ${cond}` : 'nothing known hurt there'}</span></span>` : html`<b>${LABEL[a]}</b><span class="tags">${d.tags.map((t) => html`<span class="tag">${t}</span>`)}</span>`;
+        return html`<section class="bt-desc" id="bt-desc"><header>${head}</header>
+            <p class="says" data-tip="${d.says}">${fmt.first(d.says)}</p>
             <dl class="rows">
-                <div><dt>Cost</dt><dd>${cost}${short ? html` <span class="wound">you have ${have} stamina</span>` : html` <span class="muted">of your ${f.stam} stamina${costOf(a).some(([k]) => k === 'focus') ? ` and ${f.foc} focus` : ''}</span>`}</dd></div>
-                <div><dt>Timing</dt><dd>${x.timing}<span class="mini" data-tip="Drawn against the longest move, ${maxTicks()} ticks">${phaseSegs(a, maxTicks())}</span></dd></div>
-                ${x.power.length ? html`<div><dt>Power</dt><dd>${x.power.map((p, i) => html`${i ? html` <span class="sep">·</span> ` : ''}${p}`)}</dd></div>` : ''}
-                <div><dt>Aims at</dt><dd>${x.who}${x.needs ? html` <span class="muted">· needs ${x.needs}</span>` : ''}${x.bits.length ? html` <span class="muted">· ${x.bits.join(', ')}</span>` : ''}</dd></div>
-                <div><dt>Your fights</dt><dd>${ev.own ? ev.own : html`<span class="muted">not tried yet</span>`}</dd></div>
-                ${ev.cap ? html`<div><dt>On record</dt><dd>${ev.cap}</dd></div>` : ''}
+                <div class="r-cost"><dt>Cost</dt><dd>${cost}${short ? html` <span class="wound">(have ${have})</span>` : html` <span class="muted">(have ${f.stam}${costOf(a).some(([k]) => k === 'focus') ? ` / ${f.foc}` : ''})</span>`}</dd></div>
+                <div class="r-time"><dt>Timing</dt><dd>${x.timing}<span class="mini" data-tip="Drawn against the longest move, ${maxTicks()} ticks">${phaseSegs(a, maxTicks())}</span></dd></div>
+                <div class="r-power"><dt>Power</dt><dd>${x.power.length ? x.power.map((q, i) => html`${i ? html` <span class="sep">·</span> ` : ''}${q}`) : html`<span class="muted">no figure of its own</span>`}</dd></div>
+                <div class="r-aims"><dt>Aims at</dt><dd>${x.who}${x.needs ? html` <span class="muted">· needs ${x.needs}</span>` : ''}${x.bits.length ? html` <span class="muted">· ${x.bits.join(', ')}</span>` : ''}</dd></div>
+                <div class="r-own"><dt>Your fights</dt><dd>${ev.own ? ev.own : html`<span class="muted">not tried yet</span>`}</dd></div>
+                <div class="r-cap"><dt>On record</dt><dd>${ev.cap ? ev.cap : html`<span class="muted">nothing captured for this foe</span>`}</dd></div>
             </dl></section>`;
     }
 
+    // One cell of the grid: a button for a move, with its number, its name and its costs; the aimed cut names the part it will go to.
+    function cell(s, f, c, x, i) {
+        const a = x.a, potion = a === 'drink-draught' ? s.belt.find((b) => b.item === 'Herbal Draught') : null, on = x.a === c.a;
+        const name = a === 'drink-draught' ? `Draught${potion ? ` ×${potion.qty}` : ''}` : LABEL[a];
+        return html`<button type="button" class="cell${on ? ' cur' : ''}" role="menuitem" data-a="${a}" data-act="battle-move" data-args='${JSON.stringify(argsOf(c, a))}' data-tip="${tipOf(f, a, x.g.list)}"${a === 'slash' ? raw(' data-tour="move-slash"') : ''}><i class="cn">${KEYS[i] || ''}</i><span class="cl">${name}</span><span class="cc">${costOf(a).map(([k, v]) => html`<span class="u ${k}" data-tip="${fmt.cap(k)}\n${v}">${v}</span>`)}</span></button>`;
+    }
+
+    // The command window: every move at once, in five columns (Strike, Pace, Defend, Help, Leave), then the description panel. Nothing is behind a group.
     function commandWindow(s, f, c) {
-        const groups = c.m.map((g, i) => html`<button type="button" class="cgroup${i === c.gi ? ' on' : ''}${i === c.gi && c.focus === 'group' ? ' cur' : ''}" role="menuitem" data-i="${i}" data-ui='${JSON.stringify({ bGroup: i, bIdx: 0, bFocus: 'ability', aimOpen: false })}' data-tip="${g.title}\n${g.about}"><i class="cn">${i + 1}</i>${ui.glyph(g.glyph)}<span class="cl">${g.title}</span></button>`);
-        let second;
-        if (c.aiming) {
-            second = html`<div class="clist aims" role="menu" aria-label="Where to cut"><p class="chead">Aim where?</p><div class="agrid">${c.aims.map((p, i) => {
-                const cond = new Map(f.foeHurt).get(p);
-                return html`<button type="button" class="tag copt${i === c.ai ? ' cur' : ''}${cond ? ' hurt' : ''}" role="menuitem" data-i="${i}" data-part="${p}" data-act="battle-move" data-args='${JSON.stringify({ ability: 'aimed-cut', aim: p })}'><i class="cn">${i < 9 ? i + 1 : ''}</i>${part(p)}</button>`;
-            })}</div></div>`;
-        } else {
-            second = html`<div class="clist" role="menu" aria-label="${c.g.title}">${c.g.list.map((a, i) => {
-                const potion = a === 'drink-draught' ? s.belt.find((b) => b.item === 'Herbal Draught') : null;
-                const aimsOpen = a === 'aimed-cut' && f.aims.length;
-                const common = `type="button" class="copt${i === c.ii && c.focus === 'ability' ? ' cur' : i === c.ii ? ' on' : ''}" role="menuitem" data-i="${i}" data-tip="${esc(tipOf(f, a, c.g.list))}"${a === 'slash' ? ' data-tour="move-slash"' : ''}`;
-                const inner = html`<i class="cn">${i + 1}</i><span class="cl">${a === 'drink-draught' ? `Drink a draught${potion ? ` (${potion.qty})` : ''}` : LABEL[a]}</span><span class="cc">${costOf(a).map(([k, v]) => html`<span class="u ${k}" data-tip="${fmt.cap(k)}\n${v}">${v}</span>`)}</span>`;
-                return aimsOpen ? raw(`<button ${common} data-ui='${esc(JSON.stringify({ bGroup: c.gi, bIdx: i, bFocus: 'ability', aimOpen: true, bAim: 0 }))}'>${inner}</button>`) : raw(`<button ${common} data-act="battle-move" data-args='${esc(JSON.stringify({ ability: a }))}'>${inner}</button>`);
-            })}</div>`;
-        }
-        return html`<section class="bt-cmd moves" id="bt-cmd" data-tour="move-menu" aria-label="Your move"><nav class="cgroups" role="menu" aria-label="Moves">${groups}</nav>${second}${describe(f, c)}</section>`;
+        let i = 0;
+        const cols = c.m.map((g) => html`<div class="gcol" role="group" aria-label="${g.title}" data-tip="${g.title}\n${g.about}"><header>${ui.glyph(g.glyph)}<span>${g.title}</span></header>${g.list.map((a) => cell(s, f, c, c.flat[i], i++))}</div>`);
+        return html`<section class="bt-cmd moves" id="bt-cmd" data-tour="move-menu" aria-label="Your move"><div class="grid" role="menu" style="--cols:${c.m.length}">${cols}</div>${describe(f, c)}</section>`;
     }
 
     // ---- the screen --------------------------------------------------------------------------------------------------------------------------
@@ -401,24 +427,26 @@
         const f = s.fight, foe = D().foes[f.kind], c = cursorOf(f), pop = pops(f);
         const ctx = { kind: f.kind, vmax: f.vmax };
         const rounds = f.rounds;
-        const target = c.aiming ? 'foe' : targetOf(c.a);
-        const lastRound = rounds[rounds.length - 1];
         const moves = rounds.reduce((n, r) => n + r.lines.length, 0);
+        const items = rounds.map((r, i) => ({ r, latest: i === rounds.length - 1 }));
         const view = {
             title: `Fight · ${foe.name}`,
-            main: html`<div class="bt" data-target="${target}">
-                <h1 class="sr">Fight · ${foe.name} · ${D().places[f.zone].name}</h1>
+            layout: 'focus',
+            left: partyPanel(s, f, c, pop.me),
+            rightTitle: 'Fight',
+            // The right panel: what is known of the foe, then the fight's own log, the newest rounds that fit (the rest are 'earlier', and the sheet in the day log has them all).
+            right: html`<div class="bt-side">${foeCard(s, f)}
+                <section class="bt-fightlog fill" data-tour="battle-log" aria-label="The fight so far"><h3 class="sh">${rounds.length ? `${plural(rounds.length, 'round')}, ${plural(moves, 'move')}` : 'Nothing said yet'}</h3>
+                    ${ui.tail(rounds.length ? items : [{ none: true }], { key: 'btlog', bodyCls: 'bt-log', render: (it) => (it.none ? html`<p class="detail" data-key="none">Each move is a line here, a round at a time, as the fight’s sheet in the day log keeps it.</p>` : roundHtml(ctx, it.r, it.latest, false)) })}</section></div>`,
+            main: html`<div class="bt fill" data-target="${targetOf(c.a)}" role="region" aria-label="Fight with ${foe.name} at ${D().places[f.zone].name}">
                 ${messageWindow(s, f)}
-                ${G.failureBox(route)}
-                <div class="bt-play" id="bt-play">
-                    <div class="bt-scene stacks">${foeStage(s, f, c, pop.foe)}${partyCard(s, f, c, pop.me)}</div>
-                    ${timeline(f, c)}
-                    ${commandWindow(s, f, c)}
-                </div>
-                <section class="bt-fightlog" data-tour="battle-log" aria-label="The fight so far"><h2 class="sh">${rounds.length ? `${plural(rounds.length, 'round')}, ${plural(moves, 'move')}` : 'Nothing has been said yet'}<span class="aside">the same words the history page keeps</span></h2>
-                    ${rounds.length ? logHtml(ctx, rounds, null, { latest: true }) : html`<p class="detail">Each move is a line here, a round at a time, as it is told on the fight’s sheet in the day log.</p>`}</section>
+                ${G.failureBox(route) ? html`<div class="bt-fail">${G.failureBox(route)}</div>` : ''}
+                <div class="bt-scene">${foeStage(s, f, c, pop.foe)}</div>
+                ${timeline(f, c)}
+                ${commandWindow(s, f, c)}
             </div>`,
         };
+        commit(f);
         settle();
         return view;
     };
@@ -427,7 +455,7 @@
     // Arrow keys move the cursor and redraw; Enter makes the move; Esc backs out one level; 1-9 jump in the list that has the cursor.
     const live = () => G.state && G.state.fight && G.route().name === 'fight' && !ui.sheetsOpen() && !document.querySelector('dialog[open]');
     function make(ability, aim) {
-        ui.closeTip(); ui.state.aimOpen = false; ui.state.logDay = null;
+        ui.closeTip(); ui.state.logDay = null;
         G.act('battle-move', aim ? { ability, aim } : { ability });
     }
     document.addEventListener('keydown', (e) => {
@@ -435,55 +463,39 @@
         const t = e.target;
         if (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable) return;
         if (t !== document.body && !(t.closest && t.closest('.bt'))) return;
-        const f = G.state.fight, c = cursorOf(f), key = e.key;
+        const f = G.state.fight, c = cursorOf(f), key = e.key, cols = c.m;
+        const go = (x) => setCursor({ bCur: x.a, bDesc: 'move' });
         let handled = true;
-        if (key === 'ArrowDown' || key === 'ArrowUp') {
-            const d = key === 'ArrowDown' ? 1 : -1;
-            if (c.focus === 'group') setCursor({ bGroup: (c.gi + d + c.m.length) % c.m.length, bIdx: 0 });
-            else if (c.focus === 'aim') setCursor({ bAim: Math.max(0, Math.min(c.aims.length - 1, c.ai + 2 * d)) });
-            else setCursor({ bIdx: (c.ii + d + c.g.list.length) % c.g.list.length });
-        } else if (key === 'ArrowRight') {
-            if (c.focus === 'group') setCursor({ bFocus: 'ability' });
-            else if (c.focus === 'aim') setCursor({ bAim: Math.min(c.aims.length - 1, c.ai + 1) });
-            else if (c.a === 'aimed-cut' && c.aims.length) setCursor({ aimOpen: true, bAim: 0 });
-            else handled = false;
-        } else if (key === 'ArrowLeft') {
-            if (c.focus === 'aim') { if (c.ai % 2 === 0) setCursor({ aimOpen: false }); else setCursor({ bAim: c.ai - 1 }); } else if (c.focus === 'ability') setCursor({ bFocus: 'group' });
-            else handled = false;
-        } else if (key === 'Enter' || key === ' ') {
-            if (c.focus === 'group') setCursor({ bFocus: 'ability' });
-            else if (c.focus === 'aim') { make('aimed-cut', c.aims[c.ai]); return e.preventDefault(); } else if (c.a === 'aimed-cut' && c.aims.length) setCursor({ aimOpen: true, bAim: 0 });
-            else { make(c.a); return e.preventDefault(); }
-        } else if (key === 'Escape') {
-            if (c.focus === 'aim') setCursor({ aimOpen: false });
-            else if (c.focus === 'ability') setCursor({ bFocus: 'group' });
-            else handled = false;
-        } else if (/^[1-9]$/.test(key)) {
-            const n = Number(key) - 1;
-            if (c.focus === 'group') { if (n < c.m.length) setCursor({ bGroup: n, bIdx: 0 }); else handled = false; } else if (c.focus === 'aim') { if (n < c.aims.length) setCursor({ bAim: n }); else handled = false; } else if (n < c.g.list.length) setCursor({ bIdx: n });
-            else handled = false;
-        } else handled = false;
+        // Arrows move over the visible grid: up and down inside a column, left and right to the next column at the same height.
+        if (key === 'ArrowDown' || key === 'ArrowUp') { const d = key === 'ArrowDown' ? 1 : -1, n = c.g.list.length; go(c.flat.find((x) => x.gi === c.gi && x.ii === (c.ii + d + n) % n)); }
+        else if (key === 'ArrowRight' || key === 'ArrowLeft') { const gi = (c.gi + (key === 'ArrowRight' ? 1 : -1) + cols.length) % cols.length; go(c.flat.find((x) => x.gi === gi && x.ii === Math.min(c.ii, cols[gi].list.length - 1))); }
+        else if (key === 'Enter' || key === ' ') { const a = c.a; const pt = t.closest && t.closest('.part, .rchip'); if (pt) { e.preventDefault(); pt.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; } make(a, a === 'aimed-cut' && c.aims.length ? c.aims[c.ai] : null); return e.preventDefault(); }
+        else if (key === ',' || key === '.') { if (c.aims.length) setCursor({ bCur: 'aimed-cut', bAim: (c.ai + (key === '.' ? 1 : -1) + c.aims.length) % c.aims.length, bDesc: 'part' }); else handled = false; }
+        else if (key.length === 1 && KEYS.includes(key.toLowerCase()) && KEYS.indexOf(key.toLowerCase()) < c.flat.length) go(c.flat[KEYS.indexOf(key.toLowerCase())]);
+        else handled = false;
         if (!handled) return;
         e.preventDefault();
         G.render();
     });
-    // A hover moves the cursor without a redraw (a redraw under the pointer would swallow the click): the row's class, the panel, the clock and the ring.
-    document.addEventListener('mouseover', (e) => {
-        const row = e.target.closest && e.target.closest('.bt-cmd .clist .copt');
-        if (!row || !live()) return;
-        const f = G.state.fight, c = cursorOf(f), i = Number(row.dataset.i);
-        if (c.aiming ? i === c.ai : i === c.ii && c.focus === 'ability') return;
-        setCursor(c.aiming ? { bAim: i } : { bIdx: i, bFocus: 'ability' });
-        const n = cursorOf(f);
-        document.querySelectorAll('.bt-cmd .clist .copt').forEach((el) => el.classList.toggle('cur', Number(el.dataset.i) === i));
-        document.querySelectorAll('.bt-cmd .cgroup').forEach((el) => el.classList.remove('cur'));
+    // Pointing at a move or a part (or focusing it) moves the cursor and the panel without a redraw: a redraw under the pointer would swallow the click.
+    function point(el) {
+        if (!live()) return;
+        const f = G.state.fight, c0 = cursorOf(f);
+        const cellEl = el.closest('.bt-cmd .cell'), partEl = el.closest('.bt .plate .part.can, .bt .rchip');
+        if (cellEl) { if (cellEl.dataset.a === c0.a && !c0.part) return; setCursor({ bCur: cellEl.dataset.a, bDesc: 'move' }); }
+        else if (partEl) { const ai = Number(partEl.dataset.ai); if (c0.part && c0.ai === ai && c0.a === 'aimed-cut') return; setCursor({ bCur: 'aimed-cut', bAim: ai, bDesc: 'part' }); }
+        else return;
+        const c = cursorOf(f);
+        document.querySelectorAll('.bt-cmd .cell').forEach((b) => { b.classList.toggle('cur', b.dataset.a === c.a); if (b.dataset.a === 'aimed-cut' && c.aims.length) b.dataset.args = JSON.stringify(argsOf(c, 'aimed-cut')); });
+        document.querySelectorAll('#app .plate .part, #app .rchip').forEach((b) => b.classList.toggle('sel', b.dataset.part === c.aims[c.ai]));
         const swap = (sel, node) => { const old = document.querySelector(sel); if (old && node) old.outerHTML = String(node); };
-        swap('#bt-desc', describe(f, n));
-        if (!n.aiming) swap('#bt-time', timeline(f, n));
+        swap('#bt-desc', describe(f, c));
+        swap('#bt-time', timeline(f, c));
         const bt = document.querySelector('#app .bt');
-        if (bt) bt.dataset.target = n.aiming ? 'foe' : targetOf(n.a);
-        document.querySelectorAll('#app .plate .part').forEach((el) => el.classList.toggle('cur', n.aiming && el.dataset.part === n.aims[n.ai]));
-    });
+        if (bt) bt.dataset.target = targetOf(c.a);
+    }
+    document.addEventListener('mouseover', (e) => point(e.target));
+    document.addEventListener('focusin', (e) => point(e.target));
 
-    G.fightUi = { menuOf };
+    G.fightUi = { menuOf, cursorOf };
 })();
