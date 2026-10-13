@@ -23,7 +23,11 @@ data and carries a one-line why in the code; the sweep only grows by turning new
    beside the exemption; it is never silenced.
 4. **Fix real ones** by handing a bug-fix lane the hit and a failing test first. Report-only bugs
    (`crates/worldlab/src/report/`) go ahead. If the root cause is in sim, model, agent or battle, **stop and
-   ask the owner**: the fix changes world hashes.
+   ask the owner**: the fix changes world hashes. A real bug nobody fixes in the session goes to
+   `TODO.md` under "Known report issues": the rule, one sheet key, one line of evidence, and "needs
+   owner" when it is not a report fix; delete the line when it is fixed. A by-design hit is not
+   recorded there: it becomes an exemption in `lint.py` with its reason. The `*-inconsistencies.md` files
+   beside the mocks are drawing-time notes, not the backlog.
 5. **Compound.** Reading real sheets (and design-review mocks drawn from real data, which find the
    unknown unknowns) turns up bug classes no rule knows. For each, add a rule with its real example
    as the why, run it on both pages and check it fires on that example before relying on it.
