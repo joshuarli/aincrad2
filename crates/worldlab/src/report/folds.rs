@@ -250,7 +250,7 @@ impl Ctx<'_> {
         }
         let more=folds.len()-at;
         self.assets.render("glossary-overview.html",context! {
-            rule=>html(self.glossary_rule(part)),
+            rule=>html(self.glossary_rule(part,folds.iter().any(|fold|matches!(fold.row,Some(GlossaryRow {term:Term::Rule(Rule::Part {..}),..}))))),
             kinds=>kinds.iter().map(|(eyebrow,key)|context! {said=>*eyebrow,link=>html(self.assets.render_inline("term-mention.html",&[("key",key),("attrs",""),("label",&super::escape(eyebrow))]))}).collect::<Vec<_>>(),
             groups=>groups.into_iter().map(|(eyebrow,rows)|context! {eyebrow,rows}).collect::<Vec<_>>(),
             rest=>(more>0).then(||context! {said=>format!("and {} more {}",super::grouped(u64::try_from(more).expect("a count fits")),if more==1 {"entry"} else {"entries"}),key=>self.key(Ref::Listing(part))}),
@@ -258,14 +258,15 @@ impl Ctx<'_> {
     }
 
     /// What is true of every entry of a part, said once above them: nothing where there is nothing to say.
-    fn glossary_rule(&self,part:IndexPart)->String {
+    fn glossary_rule(&self,part:IndexPart,parts_listed:bool)->String {
         match part {
             IndexPart::Conditions=>{
                 let bodies=&self.pack().bodies;
                 let (wounded,crippled)=(bodies.first().map(|plan|plan.wounded_at),bodies.first().map(|plan|plan.crippled_at));
                 match (wounded,crippled) {
                     (Some(wounded),Some(crippled)) if bodies.iter().all(|plan|plan.wounded_at==wounded&&plan.crippled_at==crippled)=>
-                        format!("Every body part is wounded at {} of its integrity lost and crippled at {}. Parts that repeat are one entry on this screen.",a2_analysis::scales::percent(i64::from(wounded)),a2_analysis::scales::percent(i64::from(crippled))),
+                        format!("Every body part is wounded at {} of its integrity lost and crippled at {}.{}",a2_analysis::scales::percent(i64::from(wounded)),a2_analysis::scales::percent(i64::from(crippled)),
+                            if parts_listed {" Parts that repeat are one entry on this screen."} else {""}),
                     _=>String::new(),
                 }
             },

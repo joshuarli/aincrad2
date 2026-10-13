@@ -103,10 +103,6 @@ button.finder { width: 100%; color: var(--muted); font: 400 var(--t-small) / 1.4
 .gent [data-term="word-health"] { color: var(--hp-high); }
 .gent [data-term^="wound-"] { --term: var(--bad); }
 .gent [data-term="word-infection"], .gent [data-term="word-bleeding-out"] { color: var(--bad); }
-/* The guide is four columns read side by side: it takes the window, not a sheet's width. */
-.modal[data-kind="directory"] { width: min(88rem, 100%); }
-/* A name that wraps in a narrow column leaves its note its own line. */
-.directory-entities > li { flex-wrap: wrap; }
 
 /* ── What a kind of combatant fights by: its moves, its doctrine, its body plan ─────── */
 /* These sheets are drawn at the width of a creature's. */
