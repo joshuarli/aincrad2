@@ -132,9 +132,10 @@ from anyone else it does nothing). A taunt is an `apply-status` of a status with
 - Body grants and status callbacks have no weapon behind them: damage there needs explicit
   `power`. An ability needing `hands`, and every carried or natural weapon, needs that many
   working grips and a holding mount on the body.
-- Startup source loss cancels unreleased actions, refunding costs only for abilities whose
-  `interrupt` says `refund`; a blow already released and due that tick still resolves when
-  its source dies.
+- Startup source loss cancels actions still in startup, refunding costs only for abilities whose
+  `interrupt` says `refund`. This includes a blow already released and due that tick: a
+  combatant that has fallen lands nothing, so a launched projectile is the only blow that outlives
+  its source.
 
 ### Statuses, gear and drawing
 
