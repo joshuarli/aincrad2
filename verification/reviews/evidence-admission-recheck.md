@@ -13,6 +13,11 @@ their caller context at `0e8465d6`. That follow-up reviews helper containment an
 write ordering only; it does not extend this review to the new mutation export
 integration inherited through those commits.
 
+A new bounded producer review consumes `f5ca3ff2` as `18fdd350`: retained
+artifact authority, producer outcome checks, and certificate `/2` serialization
+are under independent review. Dossier consumption and runtime qualification of
+that new artifact format are excluded pending their owning integration.
+
 The bounded admission review and additional copy-overlap check are complete.
 No qualification approval certificate is created
 by this review. Only this document and disposable probes under `.work/tmp` are
