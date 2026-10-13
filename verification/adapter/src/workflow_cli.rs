@@ -694,7 +694,6 @@ fn run_release_corpus(
 }
 
 fn run_release(request: workflow::ReleaseRequest, nomination: &Path) -> Result<Status, String> {
-    require_supported_dossier_v3()?;
     require_regular_file(nomination, "NOMINATION")?;
     let request = normalize_release_destination(request)?;
     match std::fs::symlink_metadata(request.evidence()) {
@@ -707,7 +706,7 @@ fn run_release(request: workflow::ReleaseRequest, nomination: &Path) -> Result<S
     let map = expected
         .inputs
         .get("case-map")
-        .ok_or("dossier /3 nomination is missing the required case-map input")?;
+        .ok_or("nomination is missing the required case-map input")?;
     require_regular_file(&map.path, "case-map input")?;
     let case_map: Value = crate::dossier::load(&map.path)
         .map_err(|error| format!("independent case-map nomination: {error}"))?;
@@ -737,9 +736,9 @@ fn run_reproduce(
     nomination: &Path,
     output: &Path,
 ) -> Result<Status, String> {
-    require_supported_dossier_v3()?;
     require_regular_file(nomination, "NOMINATION")?;
     let expected: crate::dossier::Request = crate::dossier::load(nomination)?;
+    validate_dossier_schema(&expected.schema)?;
     let evidence = require_directory(request.evidence(), "EVIDENCE")?;
     require_independent_nomination(nomination, &evidence)?;
     let output = validate_new_output(output, &evidence, &expected)?;
@@ -759,25 +758,19 @@ fn validate_nomination_subject(
     expected: &crate::dossier::Request,
     request: &workflow::ReleaseRequest,
 ) -> Result<(), String> {
-    if expected.schema != crate::dossier::SCHEMA {
-        return Err(format!(
-            "unsupported dossier nomination schema {}; expected {}",
-            expected.schema,
-            crate::dossier::SCHEMA
-        ));
-    }
+    validate_dossier_schema(&expected.schema)?;
     if expected.release.path != request.release() {
         return Err("--release path differs from the independently nominated release input".into());
     }
     let engine = expected
         .inputs
         .get("executable")
-        .ok_or("dossier /3 nomination is missing the required executable input")?;
+        .ok_or("nomination is missing the required executable input")?;
     if engine.path != request.engine() {
         return Err("--engine path differs from the independently nominated executable input".into());
     }
     if !expected.inputs.contains_key("case-map") {
-        return Err("dossier /3 nomination is missing the required case-map input".into());
+        return Err("nomination is missing the required case-map input".into());
     }
     Ok(())
 }
@@ -802,9 +795,12 @@ fn normalize_release_destination(
     )
 }
 
-fn require_supported_dossier_v3() -> Result<(), String> {
-    if crate::dossier::SCHEMA != "a2-verification-dossier/3" {
-        return Err("workflow release/reproduce requires dossier /3; this adapter has no compatible dossier implementation".into());
+fn validate_dossier_schema(actual: &str) -> Result<(), String> {
+    if actual != crate::dossier::SCHEMA {
+        return Err(format!(
+            "unsupported dossier nomination schema {actual}; expected {}",
+            crate::dossier::SCHEMA
+        ));
     }
     Ok(())
 }

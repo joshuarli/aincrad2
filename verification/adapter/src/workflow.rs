@@ -10,7 +10,7 @@ use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
 
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 
 use crate::profiles::Profile;
 use crate::status::{self, Status};
@@ -272,59 +272,6 @@ pub struct DrillReport {
     pub stderr: String,
 }
 
-#[derive(Deserialize)]
-#[serde(deny_unknown_fields)]
-struct DrillHeader {
-    actual_server_digest: String,
-    driver_digest: String,
-    evidence: String,
-    release: String,
-}
-
-#[derive(Clone, Deserialize, Serialize)]
-#[serde(deny_unknown_fields)]
-struct DriverDrillRecord {
-    case: String,
-    status: Status,
-    host: String,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    boundary: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    fault: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    event: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    cursor: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    historical_receipts_after_revoke: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    scope: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    altered_digest: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    application_order: Option<String>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    normalized_applications: Option<u32>,
-    #[serde(skip_serializing_if = "Option::is_none")]
-    suffix_controls: Option<String>,
-}
-
-const REQUIRED_DRILL_CASES: &[&str] = &[
-    "A41-before-commit",
-    "A41-killed-before-commit",
-    "A42",
-    "A41-after-commit",
-    "A41-lost-commit-ack",
-    "A41-after-publish-before-ack",
-    "A44",
-    "A43-corrupt",
-    "A43-missing-release",
-    "A43-gap",
-    "A43-wrong-build",
-    "A43-altered-executable",
-    "A06-applied-wait-retry",
-];
-
 /// Build a temporary release, then run the actual server drills against a disposable
 /// PostgreSQL 18 container. All database bytes and the temporary release belong to an
 /// exclusive directory under the primary repository's `.work/tmp`.
@@ -409,8 +356,6 @@ fn run_drill_driver(
 ) -> Result<DrillReport, String> {
     let stdout_path = scratch.join("drills.stdout");
     let stderr_path = scratch.join("drills.stderr");
-    let server_digest = crate::evidence::digest_file(server)?;
-    let driver_digest = crate::evidence::digest_file(driver)?;
     let stdout = std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -476,8 +421,7 @@ fn run_drill_driver(
             stderr,
         });
     }
-    let cases = parse_drill_cases(&stdout, &server_digest, &driver_digest, release)?;
-    let status = status::aggregate(cases.iter().map(|case| case.status));
+    let (status, cases) = seal_drill_records(&stdout_path, server, driver, release)?;
     Ok(DrillReport {
         status,
         cases,
@@ -487,130 +431,62 @@ fn run_drill_driver(
     })
 }
 
-fn parse_drill_cases(
-    stdout: &str,
-    expected_server_digest: &str,
-    expected_driver_digest: &str,
-    expected_release: &Path,
-) -> Result<Vec<DrillCase>, String> {
-    let expected_release = expected_release
-        .to_str()
-        .ok_or("drill release path must be UTF-8")?;
-    let mut lines = stdout.lines().filter(|line| !line.trim().is_empty());
-    let header_line = lines
-        .next()
-        .ok_or("durability drill omitted its subject metadata")?;
-    let header: DrillHeader = a2_release::decode_json(header_line.as_bytes(), "durability drill header")
-        .map_err(|error| format!("durability drill header: {error}"))?;
-    if header.actual_server_digest != expected_server_digest
-        || header.driver_digest != expected_driver_digest
-        || header.evidence != "recovery-drill"
-        || header.release != expected_release
-    {
-        return Err("durability drill subject metadata differs from the executed inputs".into());
-    }
+fn seal_drill_records(
+    records: &Path,
+    server: &Path,
+    driver: &Path,
+    release: &Path,
+) -> Result<(Status, Vec<DrillCase>), String> {
+    use crate::dossier::{DrillRecordsFormat, DrillSealRequest, Input};
 
-    let mut cases = Vec::new();
-    let mut seen = BTreeSet::new();
-    for line in lines {
-        let record: DriverDrillRecord = a2_release::decode_json(line.as_bytes(), "durability drill case")
-            .map_err(|error| format!("durability drill case: {error}"))?;
-        if !seen.insert(record.case.clone()) {
-            return Err(format!("durability drill repeated case {}", record.case));
-        }
-        validate_drill_record(&record)?;
-        cases.push(DrillCase {
-            id: record.case.clone(),
-            status: record.status,
-            evidence: serde_json::to_value(record)
-                .map_err(|error| format!("serialize validated durability drill case: {error}"))?,
-        });
-    }
-    let expected: BTreeSet<_> = REQUIRED_DRILL_CASES.iter().copied().collect();
-    let actual: BTreeSet<_> = seen.iter().map(String::as_str).collect();
-    if actual != expected {
-        let missing: Vec<_> = expected.difference(&actual).copied().collect();
-        let extra: Vec<_> = actual.difference(&expected).copied().collect();
-        return Err(format!(
-            "durability drill case set is incomplete or unexpected (missing {missing:?}, extra {extra:?})"
-        ));
-    }
-    Ok(cases)
-}
-
-fn validate_drill_record(record: &DriverDrillRecord) -> Result<(), String> {
-    let expected_host = match record.case.as_str() {
-        "A44" => "actual-server + separately nominated library reader",
-        "A06-applied-wait-retry" => "actual-server mutations + separately nominated subjective reader and checkpoint extraction",
-        "A43-altered-executable" => "actual copied server executable",
-        _ => "actual-server",
+    let ordinary_input = |path: &Path| -> Result<Input, String> {
+        Ok(Input {
+            path: path.to_path_buf(),
+            blake3: crate::dossier::digest(path)?,
+        })
     };
-    if record.host != expected_host {
-        return Err(format!("durability drill execution scope mismatch: {}", record.case));
-    }
-    if record.case == "A43-altered-executable"
-        && (record.altered_digest.as_deref().is_none_or(|digest| !is_digest(digest))
-            || record.scope.as_deref()
-                != Some("same code, harmless trailing byte; different executable digest, not different semantics"))
-    {
-        return Err("altered executable drill is missing its exact alternate digest or scope".into());
-    }
-    if record.case == "A06-applied-wait-retry"
-        && (record.normalized_applications != Some(1)
-            || record.scope.as_deref() != Some("Wait application; currency transfer not claimed")
-            || record.suffix_controls.as_deref().is_none_or(str::is_empty)
-            || record.application_order.as_deref().is_none_or(|order| order.parse::<u64>().is_err()))
-    {
-        return Err("retry drill application count/order/scope/control missing".into());
-    }
-    if ["A41-killed-before-commit", "A41-lost-commit-ack"].contains(&record.case.as_str())
-        && record.fault.as_deref().is_none_or(str::is_empty)
-    {
-        return Err(format!("{} is missing its fault boundary", record.case));
-    }
-    if record.case == "A41-after-commit"
-        && record.boundary.as_deref()
-            != Some("after successful acknowledgement; lost acknowledgement is separate")
-    {
-        return Err("acknowledged commit was relabelled as a lost acknowledgement".into());
-    }
-    if record.case == "A44"
-        && (record.cursor.as_deref()
-            != Some("principal-scoped; generation checked when reading observation")
-            || record.historical_receipts_after_revoke.as_deref() != Some("permitted"))
-    {
-        return Err("hybrid recipient drill is missing its reader/receipt scope".into());
-    }
-    if record.case == "A41-after-publish-before-ack" {
-        if record.fault.as_deref().is_none_or(str::is_empty) {
-            return Err("publication drill is missing its fault boundary".into());
-        }
-        let event = record.event.as_deref().ok_or("publication drill is missing its event identity")?;
-        validate_drill_event(event)?;
-    }
-    Ok(())
-}
-
-fn validate_drill_event(event: &str) -> Result<(), String> {
-    let mut parts = event.rsplitn(3, ':');
-    let ordinal = parts.next().ok_or("publication event ordinal missing")?;
-    let position = parts.next().ok_or("publication event position missing")?;
-    let realm = parts.next().filter(|realm| !realm.is_empty()).ok_or("publication event realm missing")?;
-    let _ = realm;
-    for value in [position, ordinal] {
-        if value.is_empty()
-            || !value.bytes().all(|byte| byte.is_ascii_digit())
-            || (value.len() > 1 && value.starts_with('0'))
-            || value.parse::<u64>().is_err()
-        {
-            return Err("publication event has noncanonical position/ordinal".into());
-        }
-    }
-    Ok(())
-}
-
-fn is_digest(value: &str) -> bool {
-    value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
+    let request = DrillSealRequest {
+        release: ordinary_input(release)?,
+        server: ordinary_input(server)?,
+        driver: ordinary_input(driver)?,
+        records_format: DrillRecordsFormat::JsonLines,
+    };
+    let report = crate::dossier::seal_drills(&request, records, true)?;
+    let report = serde_json::to_value(report)
+        .map_err(|error| format!("serialize sealed durability drill report: {error}"))?;
+    let status = serde_json::from_value(
+        report
+            .get("status")
+            .cloned()
+            .ok_or("sealed durability drill report omitted status")?,
+    )
+    .map_err(|error| format!("sealed durability drill status: {error}"))?;
+    let sealed_cases = report
+        .get("cases")
+        .and_then(serde_json::Value::as_array)
+        .ok_or("sealed durability drill report omitted cases")?;
+    let cases = sealed_cases
+        .iter()
+        .map(|record| {
+            let id = record
+                .get("case")
+                .and_then(serde_json::Value::as_str)
+                .ok_or("sealed durability drill case omitted identity")?;
+            let status = serde_json::from_value(
+                record
+                    .get("status")
+                    .cloned()
+                    .ok_or("sealed durability drill case omitted status")?,
+            )
+            .map_err(|error| format!("sealed durability drill case status: {error}"))?;
+            Ok(DrillCase {
+                id: id.to_owned(),
+                status,
+                evidence: record.clone(),
+            })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    Ok((status, cases))
 }
 
 fn current_exe_sibling(name: &str) -> Result<PathBuf, String> {
@@ -1119,88 +995,6 @@ mod tests {
         assert!(parse_loopback_binding("0.0.0.0:49152").is_err());
         assert!(parse_loopback_binding("127.0.0.1:0").is_err());
         assert!(parse_loopback_binding("localhost:49152").is_err());
-    }
-
-    #[test]
-    fn drill_case_report_must_contain_each_required_case_once() {
-        let digest = "a".repeat(64);
-        let metadata = serde_json::json!({
-            "actual_server_digest": digest,
-            "driver_digest": digest,
-            "release": "/release",
-            "evidence": "recovery-drill"
-        });
-        let cases = REQUIRED_DRILL_CASES
-            .iter()
-            .map(|id| {
-                let host = match *id {
-                    "A44" => "actual-server + separately nominated library reader",
-                    "A06-applied-wait-retry" => "actual-server mutations + separately nominated subjective reader and checkpoint extraction",
-                    "A43-altered-executable" => "actual copied server executable",
-                    _ => "actual-server",
-                };
-                let mut record = serde_json::json!({"case": id, "status": "pass", "host": host});
-                match *id {
-                    "A41-killed-before-commit" | "A41-lost-commit-ack" => {
-                        record["fault"] = serde_json::json!("test fault boundary");
-                    }
-                    "A41-after-commit" => {
-                        record["boundary"] = serde_json::json!("after successful acknowledgement; lost acknowledgement is separate");
-                    }
-                    "A41-after-publish-before-ack" => {
-                        record["fault"] = serde_json::json!("ack blocked by test lock");
-                        record["event"] = serde_json::json!("realm:1:2");
-                    }
-                    "A44" => {
-                        record["cursor"] = serde_json::json!("principal-scoped; generation checked when reading observation");
-                        record["historical_receipts_after_revoke"] = serde_json::json!("permitted");
-                    }
-                    "A43-wrong-build" => {
-                        record["scope"] = serde_json::json!("durable identity mismatch; altered actual executable checked separately below");
-                    }
-                    "A43-altered-executable" => {
-                        record["scope"] = serde_json::json!("same code, harmless trailing byte; different executable digest, not different semantics");
-                        record["altered_digest"] = serde_json::json!("b".repeat(64));
-                    }
-                    "A06-applied-wait-retry" => {
-                        record["normalized_applications"] = serde_json::json!(1);
-                        record["application_order"] = serde_json::json!("42");
-                        record["suffix_controls"] = serde_json::json!("same seed and payload");
-                        record["scope"] = serde_json::json!("Wait application; currency transfer not claimed");
-                    }
-                    _ => {}
-                }
-                record.to_string()
-            })
-            .collect::<Vec<_>>()
-            .join("\n");
-        let complete = format!("{metadata}\n{cases}");
-        let parse = |stdout: &str| parse_drill_cases(stdout, &digest, &digest, Path::new("/release"));
-        assert_eq!(parse(&complete).unwrap().len(), REQUIRED_DRILL_CASES.len());
-        assert!(parse(&cases).is_err());
-        assert!(parse(&format!("{metadata}\n{{\"case\":\"A41-before-commit\",\"status\":\"pass\",\"host\":\"actual-server\"}}" )).is_err());
-        assert!(parse(&format!("{complete}\n{{\"extra\":true}}")).is_err());
-
-        let duplicate_status = format!(
-            "{metadata}\n{{\"case\":\"A41-before-commit\",\"status\":\"fail\",\"status\":\"pass\",\"host\":\"actual-server\"}}"
-        );
-        assert!(parse(&duplicate_status).unwrap_err().contains("duplicate"));
-        let duplicate_header = format!(
-            "{{\"actual_server_digest\":\"{digest}\",\"driver_digest\":\"{digest}\",\"release\":\"/wrong\",\"evidence\":\"invalid\",\"evidence\":\"recovery-drill\"}}\n{cases}"
-        );
-        assert!(parse(&duplicate_header).unwrap_err().contains("duplicate"));
-        let unknown_header = format!(
-            "{{\"actual_server_digest\":\"{digest}\",\"driver_digest\":\"{digest}\",\"release\":\"/release\",\"evidence\":\"recovery-drill\",\"extra\":true}}\n{cases}"
-        );
-        assert!(parse(&unknown_header).unwrap_err().contains("unknown field"));
-        let unknown_case = format!(
-            "{metadata}\n{{\"case\":\"A41-before-commit\",\"status\":\"pass\",\"host\":\"actual-server\",\"extra\":true}}"
-        );
-        assert!(parse(&unknown_case).unwrap_err().contains("unknown field"));
-        let wrong_subject = complete.replace("/release", "/other");
-        assert!(parse(&wrong_subject).unwrap_err().contains("subject metadata"));
-        let wrong_case_scope = complete.replace("\"host\":\"actual-server\"", "\"host\":\"claimed-server\"");
-        assert!(parse(&wrong_case_scope).unwrap_err().contains("execution scope"));
     }
 
     #[cfg(unix)]
