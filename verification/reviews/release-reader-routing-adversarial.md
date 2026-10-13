@@ -200,3 +200,88 @@ allowed-axiom check. This records candidates for review, not registry approval.
 | `load_requires_exact_compatibility` | `81b2593015a7948d9ed6debf922d068c81a87dfccb9a5af6769ff0e25ac31eaa` | `6ae27295264c7ebcf36963a1ea9db654485cdce8133ab354801485be679bc4df` |
 | `crossFault_none_requires_battle_bridge` | `3f4e00362c06d35ce504ee73ec0bed50c2338b8b1234031a8d7a724179abfe94` | `1f03ebc817dace7ca6524d6302a0efe86bd7a6815a88fb13eedf00990a12eded` |
 | `headerFault_battle_decode_precedes_links` | `92f710e34f92ab16a17e05534038946543bc63ed3603e2604b589508961c1b04` | `ad5edebe4df796c2b91c2acac498ad76105e85766579c8772d6a7b2fe369c983` |
+
+## Independent Battle route acceptance
+
+Subject: `d04ba073` combined with approved full Battle reader baseline
+`1162d640`. The 38 main registered Release/Decode rows at that baseline are
+unchanged from `1734ffeb` and `fcf7cc9a`; neither the secondary registry
+nor the owner's 24-row printout is the comparison authority.
+
+The new battlePackFault preserves the native non-World format-first release
+precheck, then maps complete-body decode, limit and exact trailing refusals
+before later roles or link checks. Native loader.rs and unframe_bounded were
+inspected directly. crossFault still uses the selected semantic Battle.read
+projection afterward. No native release was executed.
+
+Independent scratch BattleRouting.lean consumes only 20 selected preexisting
+native-cache rows, not the entire 1,343-case standalone suite. All 20 role-error
+mappings pass, including exact/one-below limits, prior successful counters,
+invalid UTF-8, enum/depth ordering and width overflow. It also compares the
+complete returned projection and successful budget state for two actual writer
+fixtures against their retained native serde_json projections:
+
+- Empty default: 293 bytes, 263 items, zero text bytes.
+- Populated: 925 bytes, 737 items, 68 text bytes.
+
+Those complete projection comparisons pass. Both fixtures are accepted by
+battlePackFault and integrated headerFault; each with one appended byte returns
+trailing-pack-data-battle there. The 33 additional model controls all pass:
+exact local bounds; accumulated counters; EOF; version/magic collisions; invalid
+model budget state; earlier World refusal; and Battle refusal before later
+Narration/Story errors. A downstream Narration link mismatch is independently
+demonstrated behind bodies that headerFault accepts. The earlier World uses
+the scoped opaque-retired branch, not a native runtime-valid fixture. Valid
+full-body Battle decoding also makes no runtime-valid Battle claim.
+
+The owner's eight original ReleaseReaderTests guards compile. They did not
+include full-body success/trailing guards at this checkpoint; the independent
+fixtures above cover that seam in this review's disposable controls. No reader
+or test implementation was edited by this reviewer. A test ancestry conflict
+was resolved by keeping the exact current baseline corrected Telling tests.
+
+The public battle-order theorem has an intentionally breaking last premise:
+partial Battle.read = none is replaced by full BattlePackReader.read with
+releaseLimits and an empty state returning error decode. The other premises
+and conclusion remain unchanged. A truncated complete default fixture satisfies
+the new decode premise and gives pack-decode-battle at headerFault. The accepted
+World premises still permit opaque reading. This theorem does not state the
+limit/trailing cases universally or establish native World validity.
+
+Exactly eight Release fingerprints move, with all 14 Decode and the other
+16 Release fingerprints unchanged. Every changed elaborated statement and
+affected definition was inspected; fresh leanchecker --fresh Content.Release
+exits 0, and the scratch candidate audit accepts all 38 rows with no forbidden
+axioms. These are the independently approved exact replacements:
+
+| Registered theorem | Approved replacement |
+|---|---|
+| `inspect_accepted` | `3445e29fdeb381cd30fa242a1ce02b7d15951d5ed4bab6e6be490f74bfe9a88b` |
+| `inspect_uses_one_read` | `332f74b9ef237c8f951f92eaeb285b61a18ffcf01713290978fddecb75393be1` |
+| `load_ok_iff` | `e6b9ac391608be2e9ada7453ce97438340a610ec1f0ac78efb6d27a7c842a5f5` |
+| `inspected_is_not_approved` | `2728aaa82497826bca5d2d4108d953370f89681041373a64c7a97afe0fe13da8` |
+| `load_requires_exact_compatibility` | `6ae27295264c7ebcf36963a1ea9db654485cdce8133ab354801485be679bc4df` |
+| `afterPayloads_ok` | `3253b772e12f83b7eb3def5fa3aeb1a052da688051dfabc9d04560b185d3eb24` |
+| `crossFault_none_requires_battle_bridge` | `1f03ebc817dace7ca6524d6302a0efe86bd7a6815a88fb13eedf00990a12eded` |
+| `headerFault_battle_decode_precedes_links` | `ad5edebe4df796c2b91c2acac498ad76105e85766579c8772d6a7b2fe369c983` |
+
+The six after-payload/inspection/load statements keep their previously stated
+conditional retained-byte and descriptor scopes. The battle-order statement
+gets the explicit new bounded premise above. The crossFault theorem still
+requires the selected Battle view and crossFault = none to conclude its bridge
+predicate is clear; it acquires no full-reader or universal runtime claim.
+
+The otherwise unchanged crossFault closure movement was independently traced:
+the old elaboration reused generated headerFault.match_3 for an Option
+Battle.View match. Removing that partial route makes it use crossFault.match_5.
+Dumped non-toolchain closure declarations become byte-identical after replacing
+only that generated matcher name and sorting. Its predicate/type and closure
+size of 456 constants are unchanged. The new fingerprint nevertheless received
+fresh review; matcher naming is not additional semantic coverage.
+
+Scratch results and closure diagnostics are under primary
+.work/tmp/review-release-routing/battle. No registered theorem was added,
+registry refreshed, native probe rebuilt, full standalone suite/corpus run, or
+whole kernel checked. Complete six-pack shared budgeting, full World decoding,
+runtime pack compatibility, Program construction and release qualification
+remain outside this approval.
