@@ -246,8 +246,10 @@ impl Battle<'_> {
         let id = self.st.actors[actor].id;
         // Whatever was being watched from any part of it is over, and counts as watched.
         for clock in 0..self.st.actors[actor].clocks.len() { self.forget_intents(id, clock as u8); }
-        for clock in 0..self.st.actors[actor].clocks.len() {if self.st.actors[actor].clocks[clock].phase==crate::state::Phase::Startup&&self.st.actors[actor].clocks[clock].action.is_some_and(|action|!action.released) {self.cancel_source(actor,clock as u8,cause);}}
-        for clock in &mut self.st.actors[actor].clocks {if !clock.action.is_some_and(|action|action.released&&action.resolve_at==self.st.now) {clock.generation += 1;clock.action=None;clock.reaction_delay=0;clock.phase=crate::state::Phase::Idle;}}
+        // Every action still in startup is dropped, including one already released for this very tick:
+        // a combatant that has left the fight lands no blow, whatever order the tick's blows resolve in.
+        for clock in 0..self.st.actors[actor].clocks.len() {if self.st.actors[actor].clocks[clock].phase==crate::state::Phase::Startup&&self.st.actors[actor].clocks[clock].action.is_some() {self.cancel_source(actor,clock as u8,cause);}}
+        for clock in &mut self.st.actors[actor].clocks {clock.generation += 1;clock.action=None;clock.reaction_delay=0;clock.phase=crate::state::Phase::Idle;}
         if self.st.pending.is_some_and(|(pending, _)| usize::from(pending) == actor) { self.st.pending = None; }
         self.disengage_all(actor);
         self.st.actors[actor].protecting = None;
