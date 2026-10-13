@@ -9,12 +9,41 @@ Real, unfixed, found by `vis lint` or while drawing mocks from real runs. Delete
 
 - Report cannot show nerve on entering and leaving a raid: the raid sheet has only the end value, and its figures (18, 12, 10 of 100) disagree with the battle's end values (241 of 400, 68 of 100, 7 of 100). Needs the report to carry nerve at both ends (accepted raid mock draws before -> after).
 - "Solitary" names two traits (the low end of Sociability, and a mark earned by breaking). Renaming one changes the content fingerprint: needs owner.
-- `move-*`, `body-*`, `part-*` and `doctrine-*` sheets render the first creature that uses them (for example Crag Bull) under a title naming the move, part or doctrine; `weapon-1` and `family-1` tell the same subject twice.
+- `weapon-1` and `family-1` tell the same subject twice (same weapons, techniques and aptitude, each linking to the other); unverified after the gear lane reconciled them.
 - Item sheets g212: base Attack 30 and an empty gauge against a tooltip that says Attack 17 and durability 0 of 120; unverified.
 - Nerius march 11: "8 mustered" but four named.
-- Creature kind sheets (kind-3, `repeated_phrase`) say "Part of a humanoid body." and "N% of blows that land" once for every part: one block per part by the fold's design. Needs a design decision.
 - Figure captions name the dead as plain text, not as a dead mention: "Dale's purse" and "Sho Mori's hand" in w209279 and w2408764. They are built as plain words (figure labels).
 - e14173 (90d): "100 of 90 nerve", a fighter's nerve above its maximum at the end. Battle or model: needs owner.
 - A fact's "col fetched" and the knowledge board's most-sold fact give each fact of a bundled sale the whole sale's price (`analysis/src/knowledge.rs` `sold`): the price of one fact is not recorded. Needs owner (sim records a share per fact).
 - Test `the_life_the_monument_and_the_sheet_name_the_one_cause_of_a_death` (a2-worldlab) fails on `main`: its test world no longer has a death with a nameable cause since the engine stopped dead actors acting. Needs a fixture that has one, or a different assertion: needs owner.
 
+## History page parity: what the accepted mocks still lack
+
+The page was rebuilt to `experiments/visual/after/`. These are the gaps that remain, with their cause. A cut that needs engine,
+model or telling-pack changes is the owner's call (they change world hashes or the content fingerprint).
+
+- Player sheets stay at 12.2% (busiest) and 8.3% (typical) against the 8% target, with height 1.09 and 0.96 of the mock. What is
+  left is authored text, not layout: the lede ends "By the end they were a smith, level 4" and repeats the facts strip; injuries
+  read "the X hurt" ten times; ties repeat the person's name instead of a pronoun. It needs three telling-pack changes
+  (the `life-now` template wording, a grouped-hurt template, pronoun forms for tie tales) and a regenerated reference run.
+- Battle sheets (e3962) stay at 10.7% and the boss sheet (b0) at 15.4%: the pinned fights differ in structure from the mocks'
+  (one against four over eight rounds, five marches against three), not in layout. Foe cards show a vitality bar the mock's fallen
+  foes do not.
+- `index-places` (14.9%) and the small-wonders sheet (14.9%) differ from their mocks in how many things the world holds (63
+  unvisited places against 29; nine wonders against eleven). Chapter 3 (13.2%) carries two dated lines the mock's march lacks.
+- `sheet-creature-kind-92` keeps the blows strip, the doctrine row and the bare-fists row that its mock drew without, because its
+  own notes call that an inconsistency with Crag Bull; its height and odiff are waived in `spec.json`.
+- The person card keeps "#N in fighting" where the mock drew a bare "#33": a bare rank said nothing about what it ranked.
+- Chapters no longer carry the per-line "why" mark (the accepted chapter sheets draw none), so a why sheet is reached from the
+  death strip, a life's lines and the ledger, not from a chapter's lines.
+- Data the mocks draw and the report does not carry: nerve at the first and last blow of a boss fight; per-day hunts at a place;
+  the places ahead of an outing's deepest point; per-place signs for creatures, boss kind icons and levels; a significance
+  field for the front page's "Worth noting"; per-floor Creatures, Expeditions and Raids destinations; the "that night X bled
+  out" row of floor 1's fall; a dead player's health, fatigue and stress gauges.
+- Telling-pack wording the lanes could not reach: the sentence of a boss's guard (`sheet-row-of-its-guard-for-every` should read
+  " join, {adds} for every {adds_per} who came"), "of hunting" in the meetings line (`tables.kdl`), the item story rows
+  ("It was the prize...", "At the end of the run...") and the draught's "Not draught sick" for "Healthy".
+- The mocks were drawn from another world (`mocks_world` differs from the reference run), so name and number parity is waived on
+  every surface. Redrawing the mocks from the current reference run would restore it.
+- A page listing every march of a boss, so "and N more marches" can be a link; a sheet listing a person's facts of note, wrong
+  beliefs and sales in full, so their "and N more" can be a link.
