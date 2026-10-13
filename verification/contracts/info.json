@@ -615,10 +615,12 @@
    "evidence": [],
    "formal": [],
    "gaps": [
-    "Owned by a later tranche."
+    "No paired same-input observation trace currently connects actions, checkpoint/restore, and controller changes.",
+    "No minimally different disclosure control or native end-to-end case was run; the policy boundary after an informative event remains unspecified."
    ],
    "history": [
-    "2026-10-12 opened by lane info (I1)"
+    "2026-10-12 opened by lane info (I1)",
+    "2026-10-13 composition audit: INF-12 remains not-run; no composed trace or control-change/restore evidence was accepted"
    ],
    "id": "INF-12",
    "negatives": [],
