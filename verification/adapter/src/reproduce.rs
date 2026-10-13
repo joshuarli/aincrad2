@@ -470,8 +470,9 @@ pub(crate) fn case_evidence(command: &dossier::Command, requirements: &[policy::
 }
 
 pub fn reproduce(manifest_path: &Path, expected: &Request, destination: &Path) -> Result<policy::Decision, String> {
-    let manifest: Manifest = dossier::load(manifest_path)?;
     let source = manifest_path.parent().ok_or("manifest has no directory")?;
+    dossier::disjoint_copy_destination(source, destination)?;
+    let manifest: Manifest = dossier::load(manifest_path)?;
     let original = dossier::verify(&manifest, source, expected)?;
     if original.status != Status::Pass { return Ok(original); }
     std::fs::create_dir(destination).map_err(|e| format!("new reproduction directory: {e}"))?;
@@ -511,6 +512,21 @@ mod tests {
     use super::*;
     fn report_command(count: usize, ids: &[&str]) -> dossier::Command {
         dossier::Command { id: "report".into(), program: "adapter".into(), args: vec![], env: Default::default(), timeout_ms: 100, report: "report.json".into(), observations: vec![], expected_cases: count, report_kind: ReportKind::Requirements, case_contracts: Default::default(), expected_ids: ids.iter().map(|s| s.to_string()).collect() }
+    }
+    #[test]
+    fn dossier_reproduction_preflights_original_directory_before_verification_or_writes() {
+        let (scratch, request) = dossier::tests::archive_copy_fixture();
+        let original = scratch.0.join("original"); assert!(dossier::create(&request, &original).is_err());
+        let manifest = Manifest { schema: dossier::SCHEMA.into(), request: request.clone(), request_blake3: dossier::request_digest(&request).unwrap(), results: vec![], files: Default::default() };
+        let path = original.join("verification.json"); dossier::write(&path, &manifest).unwrap(); dossier::write(&original.join("files.json"), &manifest.files).unwrap();
+        let before = dossier::source_snapshot_digest(&original.join("inputs/aa-source")).unwrap();
+        for destination in [original.join("nested"), original.join("inputs/aa-source/nested"), original.join("inputs/contracts/nested")] {
+            assert!(reproduce(&path, &request, &destination).unwrap_err().contains("disjoint"));
+            assert!(!destination.exists()); assert_eq!(dossier::source_snapshot_digest(&original.join("inputs/aa-source")).unwrap(), before);
+        }
+        let sibling = scratch.0.join("sibling-reproduction");
+        assert!(reproduce(&path, &request, &sibling).unwrap_err().contains("census mismatch"));
+        assert!(!sibling.exists()); assert_eq!(dossier::source_snapshot_digest(&original.join("inputs/aa-source")).unwrap(), before);
     }
     #[test]
     fn dossier_mutation_stage_selects_only_retained_release_and_preserves_drift() {

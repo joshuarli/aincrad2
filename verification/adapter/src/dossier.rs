@@ -238,6 +238,7 @@ pub(crate) fn retained_inputs_digest(request: &Request, directory: &Path) -> Res
 }
 
 pub(crate) fn copy_retained_inputs(request: &Request, from: &Path, to: &Path) -> Result<(), String> {
+    disjoint_copy_destination(from, to)?;
     std::fs::create_dir(to).map_err(|e| format!("new retained input destination: {e}"))?;
     for path in entries(from)? {
         let name = path.file_name().and_then(|n| n.to_str()).ok_or("non-UTF-8 retained input name")?;
@@ -507,7 +508,7 @@ pub fn digest(path: &Path) -> Result<String, String> {
 /// traversal is running. Resolve physical parents before creating anything;
 /// existing destinations (including dangling links) are never overwritten.
 /// Parent paths must remain stable throughout the subsequent path-based copy.
-fn disjoint_copy_destination(from: &Path, to: &Path) -> Result<(), String> {
+pub(crate) fn disjoint_copy_destination(from: &Path, to: &Path) -> Result<(), String> {
     let source = from.canonicalize().map_err(|e| format!("copy source {}: {e}", from.display()))?;
     match std::fs::symlink_metadata(to) {
         Ok(_) => return Err(format!("destination exists: {}", to.display())),
@@ -817,9 +818,9 @@ pub fn create(request: &Request, destination: &Path) -> Result<Manifest, String>
     for (key, observed) in [("release-id", release.id().hex()), ("release-manifest", release.manifest_digest().hex()), ("calibration", evidence::digest_bytes(release.payload_bytes(a2_release::PayloadRole::EffectiveCalibration)))] {
         if request.bindings.get(key) != Some(&observed) { return Err(format!("release subject mismatch: {key}")); }
     }
-    let release_root = request.release.path.canonicalize().map_err(|e| e.to_string())?;
-    let parent = destination.parent().ok_or("dossier destination has no parent")?.canonicalize().map_err(|e| e.to_string())?;
-    if parent.starts_with(&release_root) { return Err("dossier must be outside the release".into()); }
+    for source in std::iter::once(&request.release.path).chain(request.inputs.values().map(|input| &input.path)) {
+        disjoint_copy_destination(source, destination)?;
+    }
     std::fs::create_dir(destination).map_err(|e| format!("new dossier {}: {e}", destination.display()))?;
     let input_dir = destination.join("inputs"); std::fs::create_dir(&input_dir).map_err(|e| e.to_string())?;
     // The loader's held buffers are authoritative even if the source files change.
@@ -955,6 +956,7 @@ pub fn run_parity(request: &ParityRequest, destination: &Path) -> Result<serde_j
         if input.retention != RetentionKind::Ordinary { return Err(format!("parity artifact requires ordinary retention: {name}")); }
         if digest(&input.path)? != input.blake3 { return Err(format!("parity input mismatch: {name}")); }
     }
+    for source in [&request.release.path, &request.executable.path] { disjoint_copy_destination(source, destination)?; }
     std::fs::create_dir(destination).map_err(|e| e.to_string())?;
     let input_dir = destination.join("inputs"); std::fs::create_dir(&input_dir).map_err(|e| e.to_string())?;
     release.write_to(&input_dir.join("release")).map_err(|e| e.to_string())?;
@@ -1131,6 +1133,65 @@ pub(crate) mod tests {
         assert_eq!(count, 1);
         let checks = crate::checks::contracts(&root).unwrap();
         assert_eq!(checks.iter().find(|check| check.name == "obligations/CMP").unwrap().status, crate::status::Status::Pass);
+    }
+    #[test]
+    fn dossier_retained_input_copy_preflights_parent_before_mkdir() {
+        let (scratch, request) = archive_copy_fixture(); let archive = scratch.0.join("original");
+        assert!(create(&request, &archive).is_err());
+        let before = retained_inputs_digest(&request, &archive).unwrap(); let destination = archive.join("inputs/zz-copy");
+        assert!(copy_retained_inputs(&request, &archive.join("inputs"), &destination).is_err());
+        assert!(!destination.exists()); assert_eq!(retained_inputs_digest(&request, &archive).unwrap(), before);
+        let sibling = scratch.0.join("sibling-inputs"); copy_retained_inputs(&request, &archive.join("inputs"), &sibling).unwrap();
+        assert_eq!(source_snapshot_digest(&sibling.join("aa-source")).unwrap(), request.inputs["aa-source"].blake3);
+        assert_eq!(retained_inputs_digest(&request, &archive).unwrap(), before);
+    }
+    #[test]
+    fn dossier_parity_preflights_release_before_first_write_or_execution() {
+        let (scratch, nomination) = archive_copy_fixture();
+        let mut request = ParityRequest { release: nomination.release.clone(), executable: nomination.release.clone(), seeds: vec![1, 2, 3], days: 1, timeout_ms: 100 };
+        let destination = request.release.path.join("nested-parity");
+        // A directory-valued executable input forces the old caller to stop at
+        // contained copying, so this negative control never executes an engine.
+        assert!(run_parity(&request, &destination).is_err()); assert!(!destination.exists());
+        assert_eq!(digest(&request.release.path).unwrap(), request.release.blake3);
+        request.executable.blake3 = "0".repeat(64); let sibling = scratch.0.join("sibling-parity");
+        assert!(run_parity(&request, &sibling).unwrap_err().contains("parity input mismatch: executable"));
+        assert!(!sibling.exists()); assert_eq!(digest(&request.release.path).unwrap(), request.release.blake3);
+    }
+    #[test]
+    fn dossier_create_refuses_contained_archive_before_first_write() {
+        use std::os::unix::fs::symlink;
+        let (scratch, request) = archive_copy_fixture(); let source = &request.inputs["aa-source"].path;
+        let before = source_snapshot_digest(source).unwrap(); let alias = scratch.0.join("source-alias"); symlink(source, &alias).unwrap();
+        let relative = source.strip_prefix(std::env::current_dir().unwrap()).unwrap().join("relative-archive");
+        for destination in [source.join("zz-archive"), alias.join("alias-archive"), source.join("../source/dot-archive"), relative, request.inputs["contracts"].path.join("nested-archive"), request.release.path.join("nested-archive")] {
+            assert!(create(&request, &destination).is_err());
+            assert!(!destination.exists(), "create must preflight every input before creating the archive");
+            assert_eq!(source_snapshot_digest(source).unwrap(), before);
+            assert_eq!(digest(&request.release.path).unwrap(), request.release.blake3);
+        }
+        let sibling = scratch.0.join("sibling-archive");
+        assert!(create(&request, &sibling).err().unwrap().contains("profile contract census mismatch"));
+        assert_eq!(source_snapshot_digest(source).unwrap(), before);
+        assert_eq!(digest(&sibling.join("inputs/release")).unwrap(), request.release.blake3);
+    }
+
+    pub(crate) fn archive_copy_fixture() -> (Scratch, Request) {
+        let (scratch, _, shipped) = mutation_workload_fixture(); let mut request = valid_nomination();
+        let pins = scratch.0.join("pins"); std::fs::create_dir(&pins).unwrap();
+        for (name, input) in &mut request.inputs {
+            input.path = pins.join(name);
+            if name == "contracts" { std::fs::create_dir(&input.path).unwrap(); } else { std::fs::write(&input.path, name).unwrap(); }
+            input.blake3 = digest(&input.path).unwrap(); request.bindings.insert(name.clone(), input.blake3.clone());
+        }
+        let source = scratch.0.join("source"); let templates = source.join("crates/battle-text/src/templates"); let alias = source.join("crates/worldlab/src/report/templates/battle");
+        std::fs::create_dir_all(&templates).unwrap(); std::fs::create_dir_all(alias.parent().unwrap()).unwrap();
+        std::fs::write(templates.join("body.txt"), "original template bytes").unwrap(); std::os::unix::fs::symlink("../../../../battle-text/src/templates", &alias).unwrap();
+        let source_pin = source_snapshot_digest(&source).unwrap();
+        request.inputs.insert("aa-source".into(), Input { path: source, blake3: source_pin.clone(), retention: RetentionKind::SourceSnapshot }); request.bindings.insert("aa-source".into(), source_pin);
+        request.release.path = shipped; request.release.blake3 = digest(&request.release.path).unwrap(); let release = a2_release::inspect(&request.release.path).unwrap();
+        for (key, value) in [("release", request.release.blake3.clone()), ("release-id", release.id().hex()), ("release-manifest", release.manifest_digest().hex()), ("engine", release.manifest().core.engine_requirement.semantics_source_id.hex()), ("calibration", evidence::digest_bytes(release.payload_bytes(a2_release::PayloadRole::EffectiveCalibration)))] { request.bindings.insert(key.into(), value); }
+        validate_request(&request).unwrap(); (scratch, request)
     }
     #[test]
     fn dossier_ordinary_copy_refuses_nested_destination_before_writing() {

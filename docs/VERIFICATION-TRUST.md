@@ -60,6 +60,13 @@ the source and destination's existing parent are resolved under that stable-pare
 boundary, and equal or contained destinations are refused before creation. Relative,
 dot and parent-alias spellings cannot hide containment. Existing destinations,
 including dangling links, are refused; valid sibling copies remain supported.
+Archive creation applies the same check against every nominated input and the
+release before its first directory creation. Reproduction preflights the original
+dossier root before verification or output creation, and retained-input copying
+preflights its source root. Build-parity retention preflights both release and
+executable sources before creating output. This keeps later validation failures
+from leaving archives inside immutable subjects; sibling diagnostics may still
+remain partial outputs and confer no qualification.
 Mutation release workloads are explicitly retained ordinary evidence-root inputs.
 The full inspected `release/shipped` subtree must equal the nominated release,
 not just its recipes. Its staged copy is rechecked before any owned build-tree
