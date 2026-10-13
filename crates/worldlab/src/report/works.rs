@@ -61,6 +61,15 @@ pub(super) fn money(amount:impl Into<i64>)->String {format!("<span class=\"money
 pub(super) fn detail_row(told:&str,detail:&str)->String {format!("<div class=\"row\"><span>{told}</span><span class=\"detail\">{detail}</span></div>")}
 /// What closes a short list that has more behind it: a line that says how many, where there is nothing to open.
 pub(super) fn more_line(said:&str)->String {format!("<span class=\"left-out\">{}</span>",escape(said))}
+/// Rows of (day, told) with the ones that read alike on one day made one, which then says how many: a row gives the day and
+/// not the minute, so two events of the same words are otherwise the same line over again. Each row keeps its first place.
+pub(super) fn fold_alike<T>(rows:Vec<(String,String,T)>)->Vec<(String,String,T)> {
+    let mut folded:Vec<(String,String,T,usize)>=Vec::new();
+    for (day,told,rest) in rows {
+        match folded.iter_mut().find(|(seen_day,seen_told,..)|*seen_day==day&&*seen_told==told) {Some(row)=>row.3+=1,None=>folded.push((day,told,rest,1))}
+    }
+    folded.into_iter().map(|(day,told,rest,times)|(day,if times>1 {format!("{told} ×{times}")} else {told},rest)).collect()
+}
 /// The words a fragment of markup is read as, with its tags taken away.
 pub(super) fn spoken(markup:&str)->String {
     let mut out=String::new();let mut in_tag=false;

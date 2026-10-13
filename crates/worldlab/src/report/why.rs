@@ -275,7 +275,8 @@ impl<'a> Ctx<'a> {
     }
     /// A list of events told, one row each with its day at the right, for what a sheet's event came of and what came of it.
     fn chain_said(&self,events:&[&ChronicleEvent])->String {
-        events.iter().map(|event|detail_row(&self.told_event(event),&format!("Day\u{a0}{}",event.time.day()))).collect()
+        let rows=events.iter().map(|event|(format!("Day\u{a0}{}",event.time.day()),self.told_event(event),())).collect();
+        super::works::fold_alike(rows).into_iter().map(|(day,told,())|detail_row(&told,&day)).collect()
     }
     /// What an event that was no decision does record, where nothing records why it was done:
     /// where and when it happened, and each earlier event or promise it followed from.

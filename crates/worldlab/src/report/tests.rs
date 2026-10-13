@@ -2655,6 +2655,14 @@ fn a_fact_without_a_sheet_still_links_the_person_it_is_about() {
     let said=ctx.mention(Ref::Fact(key));
     assert!(said.contains(&format!("data-ref=\"{}\"",Ref::Player(PlayerId(1)).key()))&&unlinked(&said).starts_with("how lucky "),"{said}");
 }
+/// Rows that read alike on one day are one row that says how many, in the place of the first.
+#[test]
+fn rows_that_read_alike_on_one_day_are_one_row_with_how_many() {
+    let row=|day:&str,told:&str|(day.to_owned(),told.to_owned(),());
+    let folded=super::works::fold_alike(vec![row("Day 4","kept"),row("Day 4","sold"),row("Day 4","kept"),row("Day 5","kept"),row("Day 4","kept")]);
+    let told:Vec<(&str,&str)>=folded.iter().map(|(day,told,())|(day.as_str(),told.as_str())).collect();
+    assert_eq!(told,[("Day 4","kept ×3"),("Day 4","sold"),("Day 5","kept")]);
+}
 #[test]
 fn a_persons_tooltip_never_says_alive_or_dead_and_gives_the_day_the_fallen_fell() {
     let mut saved=fixture();
