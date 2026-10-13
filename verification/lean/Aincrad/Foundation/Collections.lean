@@ -165,6 +165,35 @@ theorem removeAt_closes_gap {α : Type} (l : List α) (index : Nat) (h : index <
   · unfold removeAt; simp [h]
   · simp; omega
 
+/-- Removal keeps order: the element is the one at the index, the rest is the sequence
+without it (a sublist, nothing swapped), and inserting it back at the same index restores
+the original. -/
+theorem removeAt_order {α : Type} (l : List α) (index : Nat) (x : α) (rest : List α)
+    (h : removeAt l index = some (x, rest)) :
+    index < l.length ∧ l[index]? = some x ∧ rest = l.eraseIdx index ∧ List.Sublist rest l ∧
+      rest.take index = l.take index ∧ rest.drop index = l.drop (index + 1) ∧
+      l = rest.take index ++ x :: rest.drop index := by
+  unfold removeAt at h
+  split at h
+  · rename_i hi
+    cases h
+    have hl : (l.take index).length = index := by simp; omega
+    have e1 : (l.take index ++ l.drop (index + 1)).take index = l.take index :=
+      List.take_left' hl
+    have e2 : (l.take index ++ l.drop (index + 1)).drop index = l.drop (index + 1) := by
+      rw [List.drop_append_of_le_length (by omega), List.drop_of_length_le (by omega)]
+      simp
+    have hr : (l.take index ++ l.drop (index + 1)) = l.eraseIdx index := by
+      rw [List.eraseIdx_eq_take_drop_succ]
+    refine ⟨hi, List.getElem?_eq_getElem hi, hr, ?_, e1, e2, ?_⟩
+    · rw [hr]; exact List.eraseIdx_sublist l index
+    · rw [e1, e2, List.getElem_cons_drop, List.take_append_drop]
+  · cases h
+
+/-- Swap-remove would not satisfy `removeAt_order`: `[1,2,3,4]` without index 0 is
+`[2,3,4]`. -/
+theorem removeAt_witness : removeAt [1, 2, 3, 4] 0 = some (1, [2, 3, 4]) := by decide
+
 /-- The packed production types and their boundary: every capacity listed accepts `N`
 elements and refuses `N + 1` without losing any. -/
 theorem boundary_capacity_witnesses :
@@ -275,6 +304,47 @@ theorem scheduler_key_fresh {α : Type} (time seq : Int) (l : List ((Int × Int)
   have := h e he
   rw [heq] at this
   simp at this
+
+/-! ### Queue writers and the freshness invariant -/
+
+/-- Every queued sequence number is at most the world's counter. This is the world
+invariant that makes `scheduler_key_fresh` applicable; here it is an assumption on the
+queue, preserved by the two modeled writers below and not by restore of a snapshot, which
+is checked outside this model. -/
+def SeqBelow {α : Type} (l : List ((Int × Int) × α)) (seq : Int) : Prop :=
+  ∀ e ∈ l, e.1.2 ≤ seq
+
+/-- Writer 1, `World::schedule`: bump the counter, insert under the bumped value. The
+key is fresh, the queue grows by one, order and the invariant hold. -/
+theorem schedule_writer {α : Type} (time seq : Int) (v : α) (l : List ((Int × Int) × α))
+    (hb : SeqBelow l seq) (hs : QSorted l) :
+    (qInsert (time, seq + 1) v l).length = l.length + 1 ∧
+      QSorted (qInsert (time, seq + 1) v l) ∧ SeqBelow (qInsert (time, seq + 1) v l) (seq + 1) := by
+  refine ⟨qInsert_fresh_length _ _ _ ?_, qInsert_sorted _ _ _ hs, ?_⟩
+  · intro e he heq
+    have := hb e he
+    rw [heq] at this
+    exact absurd this (by dsimp only; omega)
+  · intro e he
+    rcases qInsert_mem_keys _ _ _ e he with rfl | he
+    · simp
+    · have := hb e he; omega
+
+/-- Writer 2, the pop-and-reinsert at `world.rs:421`: the earliest event is removed and
+put back under the same key. The key was just removed, so nothing is overwritten and the
+queue is the same sequence of keys. -/
+theorem reinsert_writer {α : Type} (k : Int × Int) (v v' : α) (rest : List ((Int × Int) × α))
+    (hs : QSorted ((k, v) :: rest)) :
+    qInsert k v' rest = (k, v') :: rest := by
+  unfold QSorted at hs
+  rw [List.pairwise_cons] at hs
+  cases rest with
+  | nil => rfl
+  | cons e es =>
+    obtain ⟨k', w⟩ := e
+    have hlt : KeyLt k k' := hs.1 (k', w) (by simp)
+    unfold qInsert
+    simp [hlt]
 
 /-! ### The decode budget -/
 

@@ -56,7 +56,9 @@
    "stream-range",
    "stream-roll",
    "battle-stream-draws",
-   "rng-tag-entry"
+   "rng-tag-entry",
+   "mul-pm",
+   "lerp"
   ],
   "exhaustive_runner": "verification/corpus/foundation/run-exhaustive.sh [jobs]  (A2_EVIDENCE=<root> selects the evidence root; one result line per shard in <root>/foundation/exhaustive.log)",
   "oracle": "verification/lean/Aincrad/Oracle/Ops/Foundation.lean",
@@ -286,7 +288,7 @@
     "try-mul-div-wide": 133
    },
    "path": "boundary.jsonl",
-   "records": 997
+   "records": 1235
   },
   {
    "covers": [
@@ -309,7 +311,7 @@
   {
    "note": "request-only form of boundary.jsonl and rng-seeds.jsonl",
    "path": "requests.jsonl",
-   "records": 1255
+   "records": 1415
   }
  ],
  "op_arguments": {
@@ -526,7 +528,7 @@
   },
   "total_exhaustive_cases": 75792533,
   "vectors": {
-   "cases": 1255,
+   "cases": 1415,
    "mismatches": 0
   }
  },

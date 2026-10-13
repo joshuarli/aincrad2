@@ -100,9 +100,24 @@ private def liftInstant : InstantOutcome → ResultClass
   | .refused .subminuteOutOfRange => .refused "subminute-out-of-range"
   | .refused .fineClockOverflow => .refused "fine-clock-overflow"
   | .refused .timelineOverflow => .refused "timeline-overflow"
+  | .refused .tickNotPositive => .refused "tick-not-positive"
+  | .refused .horizonPrecedesAnchor => .refused "horizon-precedes-anchor"
+  | .refused .tickHorizonOverflow => .refused "tick-horizon-overflow"
   | .integrityFailure e => nomatch e
   | .yielded => .yielded
   | .ended => .ended
+
+/-- `mul_pm(x, Permille)`: the narrow floor product by 1000 narrowed to `i32`. -/
+private def mulPmModel (x p : Int) : ResultClass :=
+  match mulDiv x p 1000 with
+  | .applied q => if FitsI32 q then value q else .integrityFailure "narrowing-overflow"
+  | _ => .integrityFailure "product-overflow"
+
+/-- `lerp(a, b, Permille)`: `a` plus the floor fraction of `b - a`, narrowed to `i32`. -/
+private def lerpModel (a b t : Int) : ResultClass :=
+  match mulDiv (b - a) t 1000 with
+  | .applied d => if FitsI32 (a + d) then value (a + d) else .integrityFailure "narrowing-overflow"
+  | _ => .integrityFailure "product-overflow"
 
 /-- `pm`: the narrow floor product by 1000, narrowed to `i32` with a named failure. -/
 private def pmModel (v p : Int) : ResultClass :=
@@ -222,6 +237,12 @@ def entries : List OpEntry :=
       | _ => .integrityFailure "arity"
   , op "share" [("value", i32), ("whole", i32)] fun
       | [v, w] => shareModel v w
+      | _ => .integrityFailure "arity"
+  , op "mul-pm" [("x", i32), ("p", .int 0 1000)] fun
+      | [x, p] => mulPmModel x p
+      | _ => .integrityFailure "arity"
+  , op "lerp" [("a", i32), ("b", i32), ("t", .int 0 1000)] fun
+      | [a, b, t] => lerpModel a b t
       | _ => .integrityFailure "arity"
   , op "permille-new" [("v", i32)] fun
       | [v] => value (permilleNew v)

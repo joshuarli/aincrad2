@@ -33,10 +33,21 @@ inductive CounterFailure where
 the issued identity and the counter after it. -/
 abbrev Allocation := Outcome (Int × Int) Empty CounterFailure
 
-/-- `let id = Id(self.next); self.next = self.next.checked_add(1)...`: the counter value
-is the identity, so the identity `maxValue` itself is never issued. -/
+/-- Shape A, read then bump: `let id = Id(self.next); self.next = self.next.checked_add(1)`
+(episodes, injuries) or `+= 1` (battle event, sequence and status counters). The counter
+value is the identity, so the identity `maxValue` is never issued. -/
 def allocCounter (kind : BumpKind) (maxValue n : Int) : Allocation :=
   if n + 1 ≤ maxValue then .applied (n, n + 1)
+  else match kind with
+    | .checkedNamed => .integrityFailure .exhaustedNamed
+    | .uncheckedPlusOne => .integrityFailure .overflowGeneric
+
+/-- Shape B, bump then use the new value: `self.seq = self.seq.checked_add(1)...` and the
+key `(time, self.seq)` (`World::schedule`), `wake_gen = wake_gen.checked_add(1)` and the
+event's generation. The identity is the bumped value, so `maxValue` is issued; the bump
+that would pass it fails. -/
+def allocPreBump (kind : BumpKind) (maxValue n : Int) : Allocation :=
+  if n + 1 ≤ maxValue then .applied (n + 1, n + 1)
   else match kind with
     | .checkedNamed => .integrityFailure .exhaustedNamed
     | .uncheckedPlusOne => .integrityFailure .overflowGeneric
@@ -67,7 +78,54 @@ theorem allocCounter_fails_iff (kind : BumpKind) (maxValue n : Int) :
       · exact ⟨_, rfl⟩
       · exact ⟨_, rfl⟩
 
-/-- Both bump shapes issue the same identities in the same states; only the failure
+theorem allocCounter_never_issues_maximum (kind : BumpKind) (maxValue n id next : Int)
+    (h : allocCounter kind maxValue n = .applied (id, next)) : id < maxValue := by
+  have := allocCounter_applied kind maxValue n id next h
+  omega
+
+theorem allocPreBump_applied (kind : BumpKind) (maxValue n id next : Int)
+    (h : allocPreBump kind maxValue n = .applied (id, next)) :
+    id = n + 1 ∧ next = id ∧ id ≤ maxValue := by
+  unfold allocPreBump at h
+  split at h
+  · cases h; omega
+  · split at h <;> cases h
+
+theorem allocPreBump_fails_iff (kind : BumpKind) (maxValue n : Int) :
+    (∃ f, allocPreBump kind maxValue n = .integrityFailure f) ↔ maxValue < n + 1 := by
+  unfold allocPreBump
+  split
+  · constructor
+    · rintro ⟨f, hf⟩; cases hf
+    · intro h; omega
+  · constructor
+    · intro _; omega
+    · intro _; split
+      · exact ⟨_, rfl⟩
+      · exact ⟨_, rfl⟩
+
+/-- Under shape B the maximum is issued, and only the next bump fails; consecutive
+allocations are strictly increasing. -/
+theorem allocPreBump_issues_maximum (kind : BumpKind) (maxValue : Int) :
+    allocPreBump kind maxValue (maxValue - 1) = .applied (maxValue, maxValue) := by
+  unfold allocPreBump
+  simp
+
+theorem allocPreBump_strictly_increasing (kind : BumpKind) (maxValue n i1 n1 i2 n2 : Int)
+    (h1 : allocPreBump kind maxValue n = .applied (i1, n1))
+    (h2 : allocPreBump kind maxValue n1 = .applied (i2, n2)) : i1 < i2 := by
+  have a := allocPreBump_applied kind maxValue n i1 n1 h1
+  have b := allocPreBump_applied kind maxValue n1 i2 n2 h2
+  omega
+
+/-- The scheduler sequence is a `u64`: its last usable value is the maximum, reached by
+the bump from `max - 1`, and the following bump fails (the production test asserts
+`seq == u64::MAX` and then the panic). -/
+theorem scheduler_sequence_last_values :
+    allocPreBump .checkedNamed u64Max (u64Max - 1) = .applied (u64Max, u64Max) ∧
+    allocPreBump .checkedNamed u64Max u64Max = .integrityFailure .exhaustedNamed := by decide
+
+/-- Both bump kinds issue the same identities in the same states; only the failure
 class differs. -/
 theorem bump_kinds_agree (maxValue n : Int) :
     (∃ r, allocCounter .checkedNamed maxValue n = .applied r ∧

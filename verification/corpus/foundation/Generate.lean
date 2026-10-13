@@ -218,6 +218,16 @@ def boundaryLines : List String := Id.run do
       if len ≤ cap then
         out := add out "fixed-vec-try-push" [("capacity", num (cap : Int)), ("length", num (len : Int))]
           (vecExpect (tryPush cap (List.range len) 0))
+  -- `mul_pm` and `lerp` over their Permille argument (appended: earlier identities stay)
+  let narrowedI32 : Int → String := fun q => if FitsI32 q then applied q else failureC "narrowing-overflow"
+  for x in [i32Min, -1001, -1, 0, 1, 1001, i32Max] do
+    for p in [(0 : Int), 1, 500, 999, 1000] do
+      out := add out "mul-pm" [("x", num x), ("p", num p)] (narrowedI32 (floorDiv (x * p) 1000))
+  for a in [i32Min, -1, 0, 1, i32Max] do
+    for b in [i32Min, -1, 0, 1, i32Max] do
+      for t in [(0 : Int), 1, 500, 999, 1000] do
+        out := add out "lerp" [("a", num a), ("b", num b), ("t", num t)]
+          (narrowedI32 (a + floorDiv ((b - a) * t) 1000))
   -- assign identities in order
   let mut result : Array String := #[]
   let mut i := 0

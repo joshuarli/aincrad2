@@ -112,6 +112,8 @@ pub static PURE: &[&dyn PureOp] = &[
     &Reg::<foundation::Scaled>::new(),
     &Reg::<foundation::Pm>::new(),
     &Reg::<foundation::Share>::new(),
+    &Reg::<foundation::MulPm>::new(),
+    &Reg::<foundation::Lerp>::new(),
     &Reg::<foundation::PermilleNew>::new(),
     &Reg::<foundation::SignedNew>::new(),
     &Reg::<foundation::PermilleDecode>::new(),

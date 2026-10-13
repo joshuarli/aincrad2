@@ -37,9 +37,11 @@ abbrev DecodeOutcome := Outcome Int DecodeRefusal Empty
 /-- `Permille::new`: clamps an `i32` into `0..=1000`. -/
 def permilleNew (v : Int) : Int := if v < 0 then 0 else if v > 1000 then 1000 else v
 
-/-- `Permille`'s deserializer over a `u16`: rejects above 1000, never clamps. -/
+/-- `Permille`'s deserializer: reads a `u16` and rejects above 1000, never clamps. The
+`u16` read refuses a negative integer before the range test, so a negative is refused
+here too. -/
 def permilleDecode (v : Int) : DecodeOutcome :=
-  if v > 1000 then .refused .outOfRange else .applied v
+  if v < 0 ∨ v > 1000 then .refused .outOfRange else .applied v
 
 /-- `Signed::new`: clamps an `i32` into `-1000..=1000`. -/
 def signedNew (v : Int) : Int := if v < -1000 then -1000 else if v > 1000 then 1000 else v
@@ -70,10 +72,10 @@ theorem signedNew_clamps (v : Int) :
 
 /-- The decoder accepts exactly the in-range values, unchanged. -/
 theorem permilleDecode_iff (v w : Int) :
-    permilleDecode v = .applied w ↔ w = v ∧ v ≤ 1000 := by
+    permilleDecode v = .applied w ↔ w = v ∧ 0 ≤ v ∧ v ≤ 1000 := by
   unfold permilleDecode; split <;> simp_all [eq_comm] <;> omega
 
-theorem permilleDecode_refuses (v : Int) (h : 1000 < v) :
+theorem permilleDecode_refuses (v : Int) (h : v < 0 ∨ 1000 < v) :
     permilleDecode v = .refused .outOfRange := by
   unfold permilleDecode; simp [h]
 
@@ -89,7 +91,7 @@ theorem signedDecode_refuses (v : Int) (h : v < -1000 ∨ 1000 < v) :
 /-- A decoded value is a fixed point of the constructor: a wire value that was accepted
 is never changed by the clamp, so the two contracts agree wherever the decoder
 answers. -/
-theorem permilleDecode_then_new (v w : Int) (h : permilleDecode v = .applied w) (hv : 0 ≤ v) :
+theorem permilleDecode_then_new (v w : Int) (h : permilleDecode v = .applied w) :
     permilleNew w = w := by
   have := (permilleDecode_iff v w).1 h
   exact permilleNew_of_range w ⟨by omega, by omega⟩
@@ -103,7 +105,7 @@ theorem signedDecode_then_new (v w : Int) (h : signedDecode v = .applied w) :
 is clamped by one and rejected by the other. -/
 theorem permille_clamp_versus_reject :
     permilleNew 1001 = 1000 ∧ permilleDecode 1001 = .refused .outOfRange ∧
-    permilleNew (-1) = 0 ∧ permilleNew 1000 = 1000 ∧ permilleDecode 1000 = .applied 1000 := by
+    permilleNew (-1) = 0 ∧ permilleDecode (-1) = .refused .outOfRange ∧ permilleNew 1000 = 1000 ∧ permilleDecode 1000 = .applied 1000 := by
   decide
 
 theorem signed_clamp_versus_reject :

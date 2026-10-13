@@ -566,23 +566,28 @@ def battleTagValue (tag : Nat) : Nat := Nat.lor battleSpace tag
 /-- The raw tag drawn by the effect application, in neither enum: "hit". -/
 def rawHitTag : Nat := 0x686974
 
-/-- A table is append-only relative to an earlier one when the earlier table is a prefix:
-every earlier name keeps its discriminant and position. -/
-def AppendOnly (old new : List (String × Nat)) : Prop := old.IsPrefix new
+/-- A table is append-only relative to an earlier one when the earlier table is a prefix
+of it (every earlier name keeps its discriminant and position) and the new table still
+assigns each purpose its own discriminant and each discriminant its own name: a prefix
+alone would admit an appended entry that reuses a number, two purposes on one stream. -/
+def AppendOnly (old new : List (String × Nat)) : Prop :=
+  old.IsPrefix new ∧ (new.map (·.2)).Nodup ∧ (new.map (·.1)).Nodup
 
-instance (old new : List (String × Nat)) : Decidable (AppendOnly old new) :=
-  inferInstanceAs (Decidable (old.IsPrefix new))
+instance (old new : List (String × Nat)) : Decidable (AppendOnly old new) := by
+  unfold AppendOnly; infer_instance
 
-theorem appendOnly_refl (t : List (String × Nat)) : AppendOnly t t := List.prefix_refl t
+theorem appendOnly_refl (t : List (String × Nat)) (hv : (t.map (·.2)).Nodup)
+    (hn : (t.map (·.1)).Nodup) : AppendOnly t t := ⟨List.prefix_refl t, hv, hn⟩
 
-theorem appendOnly_extend (old extra : List (String × Nat)) : AppendOnly old (old ++ extra) :=
-  List.prefix_append old extra
+theorem appendOnly_extend (old extra : List (String × Nat))
+    (hv : ((old ++ extra).map (·.2)).Nodup) (hn : ((old ++ extra).map (·.1)).Nodup) :
+    AppendOnly old (old ++ extra) := ⟨List.prefix_append old extra, hv, hn⟩
 
 /-- An append-only change keeps every earlier entry at its position, hence every earlier
 stream key. -/
 theorem appendOnly_preserves (old new : List (String × Nat)) (h : AppendOnly old new)
     (i : Nat) (hi : i < old.length) : new[i]? = old[i]? := by
-  obtain ⟨t, rfl⟩ := h
+  obtain ⟨t, rfl⟩ := h.1
   rw [List.getElem?_append_left hi]
 
 /-- A renumbering (here: the first two entries exchanged) is not append-only, so the
@@ -594,6 +599,18 @@ theorem renumbering_is_not_append_only :
 /-- Dropping an entry is not append-only either. -/
 theorem deletion_is_not_append_only :
     ¬ AppendOnly worldTags (worldTags.drop 1) := by decide
+
+/-- A genuine extension is accepted; one that reuses an existing discriminant or name is
+refused although it keeps every earlier entry. -/
+theorem appendOnly_accepts_a_fresh_tag :
+    AppendOnly worldTags (worldTags ++ [("new-purpose", 34)]) := by decide
+
+theorem duplicate_discriminant_is_not_append_only :
+    ¬ AppendOnly worldTags (worldTags ++ [("duplicate", 3)]) ∧
+    ¬ AppendOnly worldTags (worldTags ++ [("spawn", 34)]) := by decide
+
+theorem changed_entry_is_not_append_only :
+    ¬ AppendOnly worldTags (("spawn", 2) :: worldTags.drop 1) := by decide
 
 theorem worldTags_dense_from_one : (worldTags.map (·.2)) = List.range' 1 33 := by decide
 
@@ -616,9 +633,9 @@ theorem rawHitTag_is_ascii_hit : rawHitTag = 0x68 * 65536 + 0x69 * 256 + 0x74 :=
 
 /-! ### Random requests are keyed, not shared (FND-10) -/
 
-/-- A keyed generator store: one generator per stream key, opened on first use. This
-models the production use, where each call site opens `stream(...)` and draws from it in
-order. -/
+/-- A call site that keeps one generator per key and draws from it in order (a held
+`Pcg32`). This is not what two separate `stream(...)` calls do: each call returns a fresh
+generator, see `openStream` below. -/
 abbrev Store := List (UInt64 × Pcg32)
 
 def Pcg32.fresh (key : UInt64) : Pcg32 := Pcg32.new key (splitmix64 key)
@@ -753,32 +770,53 @@ theorem Store.removing_other_requests_changes_nothing (ks : List UInt64) (k : UI
         simp [h2]
   exact (hc ks).symm
 
-/-- Aliased requests are one request stream: two requests that derive the same key draw
-from one generator, the second seeing the first's advance. Key aliasing is exactly what
-breaks the separation of unrelated requests. -/
-theorem Store.aliased_requests_share_one_stream (k : UInt64) :
-    (Store.drawAll [] [k, k]).1 =
-      [(Pcg32.fresh k).next.1, (Pcg32.fresh k).next.2.next.1] := by
-  simp [Store.drawAll, Store.draw, Store.lookup, Store.set]
+/-! ### Opening a stream is pure: equal keys replay -/
 
-/-- Recording the request keys does not consume a draw: the traced run returns the
-same values and the same final store as the untraced one, and its log is the request
-sequence. -/
-def Store.drawAllTraced (m : Store) : List UInt64 → List (UInt64 × UInt32) × Store
-  | [] => ([], m)
-  | k :: ks =>
-    let (x, m') := m.draw k
-    let (rest, m'') := m'.drawAllTraced ks
-    ((k, x) :: rest, m'')
+/-- `stream(seed, tag, a, b)` returns a fresh generator every call; nothing is stored. -/
+def openStream (seed tag a b : UInt64) : Pcg32 := stream seed tag a b
 
-theorem Store.tracing_is_transparent (ks : List UInt64) (m : Store) :
-    (m.drawAllTraced ks).1.map (·.2) = (m.drawAll ks).1 ∧
-    (m.drawAllTraced ks).1.map (·.1) = ks ∧
-    (m.drawAllTraced ks).2 = (m.drawAll ks).2 := by
-  induction ks generalizing m with
-  | nil => simp [Store.drawAllTraced, Store.drawAll]
-  | cons k ks ih =>
-    obtain ⟨a, b, c⟩ := ih (m.draw k).2
-    simp [Store.drawAllTraced, Store.drawAll, a, b, c]
+theorem openStream_eq_fresh (seed tag a b : UInt64) :
+    openStream seed tag a b = Pcg32.fresh (streamKey seed tag a b) := rfl
+
+/-- Two opens whose derived keys are equal replay the same draws from position zero:
+they do not advance each other. -/
+theorem equal_keys_replay (seed tag a b seed' tag' a' b' : UInt64)
+    (h : streamKey seed tag a b = streamKey seed' tag' a' b') (n : Nat) :
+    (openStream seed tag a b).take n = (openStream seed' tag' a' b').take n := by
+  rw [openStream_eq_fresh, openStream_eq_fresh, h]
+
+/-- Only one generator value passed between two sites advances: the second draw of a held
+generator differs from the first draw of a fresh open of the same key. -/
+theorem held_generator_advances :
+    (Pcg32.fresh 77).next.2.next.1 ≠ (Pcg32.fresh 77).next.1 := by decide
+
+/-- A request names `(tag, a, b)`; its reply is the first `n` draws of the stream opened
+under the transition's seed. -/
+def Request := UInt64 × UInt64 × UInt64
+
+def reply (seed : UInt64) (n : Nat) (r : UInt64 × UInt64 × UInt64) : List UInt32 :=
+  (openStream seed r.1 r.2.1 r.2.2).take n
+
+def replies (seed : UInt64) (n : Nat) (rs : List (UInt64 × UInt64 × UInt64)) : List (List UInt32) :=
+  rs.map (reply seed n)
+
+/-- The replies of a request sequence are a function of the seed and the requests
+(purpose and counters): equal inputs give equal replies. -/
+theorem replies_reproducible (seed seed' : UInt64) (n : Nat)
+    (rs rs' : List (UInt64 × UInt64 × UInt64)) (hs : seed = seed') (hr : rs = rs') :
+    replies seed n rs = replies seed' n rs' := by
+  subst hs; subst hr; rfl
+
+/-- Each reply depends on its own request and the seed only: adding, removing or
+reordering other requests changes nothing about it. -/
+theorem reply_independent_of_other_requests (seed : UInt64) (n : Nat)
+    (before after : List (UInt64 × UInt64 × UInt64)) (r : UInt64 × UInt64 × UInt64) :
+    (replies seed n (before ++ r :: after))[before.length]? = some (reply seed n r) := by
+  unfold replies
+  simp
+
+theorem replies_of_a_permutation (seed : UInt64) (n : Nat)
+    (rs rs' : List (UInt64 × UInt64 × UInt64)) (h : rs.Perm rs') :
+    (replies seed n rs).Perm (replies seed n rs') := h.map _
 
 end Aincrad.Foundation

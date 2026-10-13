@@ -74,7 +74,9 @@
     "the production test suite never exercises the c <= 0 panic of try_mul_div_wide directly; the model records it as an integrity failure"
    ],
    "history": [
-    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json",
+    "review corrections: FND-02, 04, 06, 07, 08, 09, 10 statements or evidence revised per verification/reviews",
+    "re-run after corrections: 1,415 vectors, 75,792,533 exhaustive cases and five mutations agree"
    ],
    "id": "FND-01",
    "negatives": [
@@ -89,7 +91,7 @@
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "independent-review-lane",
    "statement": "Checked integer helpers over their declared i64 or u64 domain return the exact floor quotient or fail with the exact class, and the order of checks is part of the contract: divisor first, then the narrow product (mul_div only), then the quotient. mul_div never has a quotient failure, mul_div_wide never a product failure, try_mul_div_wide turns only a quotient outside i64 into an error and still panics on a divisor that is not positive, and mul_div_wide_u64 accepts every non-zero u64 divisor. An i64 product always fits i128.",
    "status": {
     "bounded-exhaustive": "pass",
@@ -125,7 +127,8 @@
     "E-i8-mul-div-family",
     "E-i16-axes-mul-div",
     "verification/corpus/foundation/requests.jsonl",
-    "mutations: floor-to-truncation"
+    "mutations: floor-to-truncation",
+    "verification/corpus/foundation/requests.jsonl ops mul-pm, lerp"
    ],
    "depends": [
     "Aincrad.Semantics.floorDiv",
@@ -151,11 +154,13 @@
     "Aincrad.Foundation.narrow_wide_differ"
    ],
    "gaps": [
-    "mul_pm and lerp are modeled through mul_div; their own Rust bodies (the i32 conversions) are covered by the conformance driver, not by these theorems",
-    "a floor-to-truncation mutation exists in the arithmetic slice; its detector run belongs to the drivers tranche"
+    "mul_pm and lerp are modeled through mul_div; the adapter ops mul-pm and lerp call the production functions themselves (the i64 widenings and the i32 narrowing), so their bodies are driven",
+    "a floor-to-truncation mutation run is recorded (mutations/floor-to-truncation) and detected"
    ],
    "history": [
-    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json",
+    "review corrections: FND-02, 04, 06, 07, 08, 09, 10 statements or evidence revised per verification/reviews",
+    "re-run after corrections: 1,415 vectors, 75,792,533 exhaustive cases and five mutations agree"
    ],
    "id": "FND-02",
    "negatives": [
@@ -166,7 +171,7 @@
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "independent-review-lane",
    "statement": "Positive-divisor helpers floor toward negative infinity, including for a negative dividend; the narrow and the wide product are different contracts; mul_pm and lerp over their Permille argument never fail and stay between 0 and x, respectively between a and b, so their i32 narrowing cannot fail.",
    "status": {
     "bounded-exhaustive": "pass",
@@ -237,7 +242,9 @@
     "other uses of ceil_div (encounters.rs:628) feed this helper with their own narrowing, which is outside this contract"
    ],
    "history": [
-    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json",
+    "review corrections: FND-02, 04, 06, 07, 08, 09, 10 statements or evidence revised per verification/reviews",
+    "re-run after corrections: 1,415 vectors, 75,792,533 exhaustive cases and five mutations agree"
    ],
    "id": "FND-03",
    "negatives": [
@@ -247,7 +254,7 @@
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "independent-review-lane",
    "statement": "Non-negative ceiling division is exact (the least q with a <= q*b), never forms a + b - 1 and so cannot overflow, a positive amount of work has a positive duration, and the battle duration rule ceil(ticks*1000/rate) narrows to u32 with a named failure at overflow.",
    "status": {
     "bounded-exhaustive": "pass",
@@ -326,19 +333,22 @@
     "Default values (zero) are not modeled"
    ],
    "history": [
-    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json",
+    "review corrections: FND-02, 04, 06, 07, 08, 09, 10 statements or evidence revised per verification/reviews",
+    "re-run after corrections: 1,415 vectors, 75,792,533 exhaustive cases and five mutations agree"
    ],
    "id": "FND-04",
    "negatives": [
     "Aincrad.Foundation.Weakened.not_decoder_clamps",
     "Aincrad.Foundation.Weakened.not_score_exact",
-    "Aincrad.Foundation.Weakened.not_score_associative"
+    "Aincrad.Foundation.Weakened.not_score_associative",
+    "Aincrad.Foundation.Weakened.not_decoder_accepts_negative"
    ],
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": null,
-   "statement": "Permille and Signed constructors clamp, their decoders reject out-of-range wire values and never clamp, a value the decoder accepts is a fixed point of the constructor, and Score addition saturates at the i32 bounds. Score carries no range other than i32.",
+   "reviewer": "independent-review-lane",
+   "statement": "Permille and Signed constructors clamp, their decoders reject out-of-range wire values, negatives included (the u16 and i16 reads refuse them before the range test), and never clamp, a value the decoder accepts is a fixed point of the constructor, and Score addition saturates at the i32 bounds. Score carries no range other than i32.",
    "status": {
     "bounded-exhaustive": "pass",
     "conformance": "pass",
@@ -413,7 +423,9 @@
     "a point sequence with duplicate x is rejected at construction; a later duplicate shadowed behind a smaller x is also rejected by the strict ascent"
    ],
    "history": [
-    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json",
+    "review corrections: FND-02, 04, 06, 07, 08, 09, 10 statements or evidence revised per verification/reviews",
+    "re-run after corrections: 1,415 vectors, 75,792,533 exhaustive cases and five mutations agree"
    ],
    "id": "FND-05",
    "negatives": [
@@ -427,7 +439,7 @@
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "independent-review-lane",
    "statement": "A Curve is accepted only with 2 to 8 points, strictly ascending x, and every interior product rise*(span-1) fitting i64; an accepted curve evaluates without any mul_div failure or i32 narrowing failure, clamps at both endpoints, and stays between the extreme ordinates.",
    "status": {
     "bounded-exhaustive": "pass",
@@ -456,10 +468,11 @@
     "the derived Ord of SimInstant is the lexicographic order of (minute, subminute_millis)"
    ],
    "cases": [
-    "verification/corpus/foundation/boundary.jsonl ops plus-minutes, sim-day, sim-minute-of-day, instant-new, instant-add-millis, tick-instant",
+    "verification/corpus/foundation/boundary.jsonl ops plus-minutes, sim-day, sim-minute-of-day, instant-new, instant-decode, instant-add-millis, tick-instant",
     "E-time-fine-clock",
     "verification/corpus/foundation/requests.jsonl",
-    "mutations: plus-minutes-saturates"
+    "mutations: plus-minutes-saturates",
+    "tick-instant and horizon-tick: model-only (private functions, not driven)"
    ],
    "depends": [
     "Aincrad.Foundation.plusMinutes",
@@ -506,7 +519,12 @@
     "Aincrad.Foundation.checkedAddMillis_witnesses",
     "Aincrad.Foundation.tickInstant_contract",
     "Aincrad.Foundation.tickInstant_minutes_can_exceed_u32",
-    "Aincrad.Foundation.horizonTick_difference"
+    "Aincrad.Foundation.horizonTick_difference",
+    "Aincrad.Foundation.horizonTick_zero_length",
+    "Aincrad.Foundation.horizonTick_precedes",
+    "Aincrad.Foundation.horizonTick_canonical",
+    "Aincrad.Foundation.horizonTick_literal_instants",
+    "Aincrad.Foundation.tickInstant_failure_class"
    ],
    "gaps": [
     "the struct-literal bypass (SimInstant { .. } with a public field) is a model-visible, not a prevented, state: production code constructs a literal only in tick_instant, from an anchor that is canonical by construction",
@@ -515,7 +533,9 @@
     "conformance inconclusive: instant and clock operations agree on 1,255 vectors and 1,835,008 exhaustive cases, but tick_instant and horizon_tick are private and not driven"
    ],
    "history": [
-    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json",
+    "review corrections: FND-02, 04, 06, 07, 08, 09, 10 statements or evidence revised per verification/reviews",
+    "re-run after corrections: 1,415 vectors, 75,792,533 exhaustive cases and five mutations agree"
    ],
    "id": "FND-06",
    "negatives": [
@@ -528,8 +548,8 @@
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": null,
-   "statement": "SimTime arithmetic is exact u32 minutes and an advance past the end of the clock is an integrity failure, never a clamp. SimInstant::new and its deserializer accept exactly sub-minute fractions below 60000; checked_add_millis is exact on the millisecond axis, always yields a canonical instant and refuses exactly when the sum leaves the u32-minute clock. Because the fields are public, a struct literal can hold a fraction of 60000 or more: such a value is outside the canonical set, aliases the next minute on the time axis and sorts before it under the derived order.",
+   "reviewer": "independent-review-lane",
+   "statement": "SimTime arithmetic is exact u32 minutes and an advance past the end of the clock is an integrity failure, never a clamp. SimInstant::new and its deserializer accept exactly sub-minute fractions below 60000; checked_add_millis is exact on the millisecond axis, always yields a canonical instant and refuses exactly when the sum leaves the u32-minute clock. Because the fields are public, a struct literal can hold a fraction of 60000 or more: such a value is outside the canonical set, aliases the next minute on the time axis and sorts before it under the derived order. horizon_tick refuses a zero tick length, then a horizon that sorts before the anchor under the derived order (a literal 5/60000 horizon before a 6/0 anchor is refused although the two are equal on the time axis), then narrows the whole ticks of the millisecond difference to u32; tick_instant names timeline-overflow for a carry or minute sum outside u32 and fine-clock-overflow for a sum only the fine addition rejects.",
    "status": {
     "bounded-exhaustive": "pass",
     "conformance": "inconclusive",
@@ -543,8 +563,8 @@
     "a2_base::time::SimInstant::new (crates/base/src/time.rs:46)",
     "a2_base::time::SimInstant::checked_add_millis (crates/base/src/time.rs:50)",
     "SimInstant Deserialize (crates/base/src/time.rs:60)",
-    "a2_sim::encounters::tick_instant (crates/sim/src/encounters.rs:202)",
-    "a2_sim::encounters::horizon_tick (crates/sim/src/encounters.rs:209)"
+    "a2_sim::encounters::tick_instant (crates/sim/src/encounters.rs:264)",
+    "a2_sim::encounters::horizon_tick (crates/sim/src/encounters.rs:271)"
    ],
    "witnesses": [
     "Aincrad.Foundation.plusMinutes_end_of_time",
@@ -559,12 +579,11 @@
    "assumptions": [
     "overflow checks are enabled in every profile (Cargo.toml: dev and release), so an unchecked += 1 at the maximum panics; with checks off it would wrap, which the model does not describe",
     "a Vec never shrinks for runtime items and players (slots are retained), so a length-shaped identity is never reissued: a property of every mutation entry point, a gap here",
-    "a body has at most 64 parts (crates/battle/src/pack_validation.rs:156)"
+    "a body has at most 64 parts (crates/battle/src/pack_validation.rs:156)",
+    "a stale event is dropped by comparing its generation with the owner's (handler behaviour, TIM-04); bump_invalidates_old_events remains a lemma about the arithmetic only"
    ],
    "cases": [
-    "verification/corpus/foundation/boundary.jsonl ops alloc-counter, alloc-by-length",
-    "E-counter-last-values",
-    "verification/corpus/foundation/requests.jsonl"
+    "verification/corpus/foundation/boundary.jsonl ops alloc-counter, alloc-by-length (model-only: private state, not driven)"
    ],
    "depends": [
     "Aincrad.Foundation.BumpKind",
@@ -574,7 +593,8 @@
     "Aincrad.Foundation.allocRun",
     "Aincrad.Foundation.idsFrom",
     "Aincrad.Foundation.eventLive",
-    "Aincrad.Foundation.castU8"
+    "Aincrad.Foundation.castU8",
+    "Aincrad.Foundation.allocPreBump"
    ],
    "evidence": [
     "model-proof",
@@ -593,11 +613,16 @@
     "Aincrad.Foundation.allocRun_fails_when_exhausted",
     "Aincrad.Foundation.last_counter_identity",
     "Aincrad.Foundation.last_length_identity",
-    "Aincrad.Foundation.bump_invalidates_old_events",
     "Aincrad.Foundation.bump_at_maximum_fails",
     "Aincrad.Foundation.castU8_identity_on_validated_bodies",
     "Aincrad.Foundation.castU8_injective_below_256",
-    "Aincrad.Foundation.castU8_aliases_at_256"
+    "Aincrad.Foundation.castU8_aliases_at_256",
+    "Aincrad.Foundation.allocCounter_never_issues_maximum",
+    "Aincrad.Foundation.allocPreBump_applied",
+    "Aincrad.Foundation.allocPreBump_fails_iff",
+    "Aincrad.Foundation.allocPreBump_issues_maximum",
+    "Aincrad.Foundation.allocPreBump_strictly_increasing",
+    "Aincrad.Foundation.scheduler_sequence_last_values"
    ],
    "gaps": [
     "each counter site is not modeled individually: the allocation shape is; the site inventory and which sites are checked or unchecked is in foundation-findings.md",
@@ -606,19 +631,22 @@
     "conformance unsupported: counter increments are private to World and Battle; no public pure entry point exists, so the allocation shapes are proved only"
    ],
    "history": [
-    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json",
+    "review corrections: FND-02, 04, 06, 07, 08, 09, 10 statements or evidence revised per verification/reviews",
+    "re-run after corrections: 1,415 vectors, 75,792,533 exhaustive cases and five mutations agree"
    ],
    "id": "FND-07",
    "negatives": [
     "Aincrad.Foundation.Weakened.not_counter_total",
     "Aincrad.Foundation.Weakened.not_cast_injective",
-    "Aincrad.Foundation.castU8_aliases_at_256"
+    "Aincrad.Foundation.castU8_aliases_at_256",
+    "Aincrad.Foundation.Weakened.not_maximum_never_issued_under_pre_bump"
    ],
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": null,
-   "statement": "Runtime identities and generations are issued from monotonic counters: consecutive allocations are consecutive and pairwise distinct, exhaustion is an integrity failure and never a wrap to a smaller or live value, and bumping a generation invalidates every event scheduled under an earlier one. Counter-shaped allocation never issues the maximum value (the last usable identity is max-1) while length-shaped allocation (items) issues it. A part index cast to u8 is the identity on every validated body (1..=64 parts).",
+   "reviewer": "independent-review-lane",
+   "statement": "Runtime identities and generations are issued from monotonic counters, in two shapes. Shape A reads then bumps (episodes, injuries, battle event, sequence and status counters): the counter value is the identity, so the maximum is never issued and the last usable identity is max-1. Shape B bumps then uses the new value (World::schedule's u64 sequence, wake_gen): the bumped value is the identity, so the maximum is issued and the bump past it fails. In both shapes consecutive allocations are consecutive and strictly increasing, and exhaustion is an integrity failure that never wraps to a smaller or live value; length-shaped allocation (items) issues every representable identity. A part index cast to u8 is the identity on every validated body (1..=64 parts). That a handler drops an event whose generation differs from the owner's is not claimed here: it is the world and time domains' obligation (TIM-04).",
    "status": {
     "bounded-exhaustive": "not-run",
     "conformance": "unsupported",
@@ -627,7 +655,7 @@
     "mutation-detection": "not-run"
    },
    "symbols": [
-    "World::schedule seq (checked) (crates/sim/src/world.rs:337)",
+    "World::schedule seq (checked) (crates/sim/src/world.rs:344)",
     "wake_gen checked (crates/sim/src/relationships.rs:93)",
     "next_episode checked (crates/sim/src/relationships.rs:90)",
     "next_injury checked (crates/sim/src/bridge.rs:456)",
@@ -644,14 +672,16 @@
    "witnesses": [
     "Aincrad.Foundation.last_counter_identity",
     "Aincrad.Foundation.last_length_identity",
-    "Aincrad.Foundation.castU8_identity_on_validated_bodies"
+    "Aincrad.Foundation.castU8_identity_on_validated_bodies",
+    "Aincrad.Foundation.scheduler_sequence_last_values"
    ]
   },
   {
    "area": "foundation",
    "assumptions": [
     "FixedVec<T, N> is used at the capacities found by search: 0,1,3,4,6,7,8,16,32,47,48,49,63,64 (tests) and PlayerId at 4,6,7,47,48,63,64 (production)",
-    "the scheduler's (SimTime, seq) key is unique because seq is a strictly increasing checked counter (FND-07)"
+    "the scheduler's (SimTime, seq) key is unique because seq is a strictly increasing checked counter (FND-07)",
+    "SeqBelow: every queued sequence number is at most the world's counter. Proved preserved by the two writers that insert into the queue (World::schedule, schedule_writer; the pop-and-reinsert at crates/sim/src/world.rs:421, reinsert_writer, which re-inserts under the key just removed). Restore of a snapshot is a third writer whose keys are taken from the saved queue: not modeled, checked by restore validation (world domain)"
    ],
    "cases": [
     "verification/corpus/foundation/boundary.jsonl ops fixed-vec-try-from, fixed-vec-push-all, fixed-vec-try-push",
@@ -672,7 +702,8 @@
     "Aincrad.Foundation.qInsert",
     "Aincrad.Foundation.QSorted",
     "Aincrad.Foundation.KeyLt",
-    "Aincrad.Foundation.budgetItem"
+    "Aincrad.Foundation.budgetItem",
+    "Aincrad.Foundation.SeqBelow"
    ],
    "evidence": [
     "model-proof",
@@ -693,7 +724,6 @@
     "Aincrad.Foundation.insertAt_contract",
     "Aincrad.Foundation.insertAt_failures",
     "Aincrad.Foundation.retain_sublist",
-    "Aincrad.Foundation.removeAt_closes_gap",
     "Aincrad.Foundation.boundary_capacity_witnesses",
     "Aincrad.Foundation.KeyLt_trans",
     "Aincrad.Foundation.qInsert_mem_keys",
@@ -701,7 +731,12 @@
     "Aincrad.Foundation.qInsert_fresh_length",
     "Aincrad.Foundation.scheduler_key_fresh",
     "Aincrad.Foundation.budgetItem_exact",
-    "Aincrad.Foundation.budgetItem_refuses_at_limit"
+    "Aincrad.Foundation.budgetItem_refuses_at_limit",
+    "Aincrad.Foundation.removeAt_order",
+    "Aincrad.Foundation.removeAt_witness",
+    "Aincrad.Foundation.schedule_writer",
+    "Aincrad.Foundation.reinsert_writer",
+    "Aincrad.Foundation.removeAt_closes_gap"
    ],
    "gaps": [
     "the slot array with Option<T> and its packed invariant, drain, truncate, Index panics and the drop-exactly-once discipline are not modeled",
@@ -711,7 +746,9 @@
     "conformance inconclusive: FixedVec agrees on every instantiated capacity; the scheduler queue ordered insertion and the decode budget are not driven"
    ],
    "history": [
-    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json",
+    "review corrections: FND-02, 04, 06, 07, 08, 09, 10 statements or evidence revised per verification/reviews",
+    "re-run after corrections: 1,415 vectors, 75,792,533 exhaustive cases and five mutations agree"
    ],
    "id": "FND-08",
    "negatives": [
@@ -721,7 +758,7 @@
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": null,
+   "reviewer": "independent-review-lane",
    "statement": "Bounded and ordered sequences keep order and never silently truncate: a push at capacity is refused with the value returned, capacity plus one is refused or an integrity failure with every element accounted for, an accepted conversion is the whole input, insert/remove/retain preserve relative order, a decoded sequence of at most N elements is returned unchanged, an ordered queue insertion keeps strict key order and never overwrites an existing key when keys are fresh.",
    "status": {
     "bounded-exhaustive": "pass",
@@ -831,7 +868,10 @@
     "Aincrad.Foundation.tag_value_spaces_disjoint",
     "Aincrad.Foundation.rawHitTag_is_ascii_hit",
     "Aincrad.Foundation.lemire_uniform_width_6",
-    "Aincrad.Foundation.lemire_rejects_width_6"
+    "Aincrad.Foundation.lemire_rejects_width_6",
+    "Aincrad.Foundation.appendOnly_accepts_a_fresh_tag",
+    "Aincrad.Foundation.duplicate_discriminant_is_not_append_only",
+    "Aincrad.Foundation.changed_entry_is_not_append_only"
    ],
    "gaps": [
     "the 32-bit exactness of Lemire's method (every output reached by the same number of accepted raw draws) is checked exhaustively at width 6 only; the general proof is not in this tranche",
@@ -840,7 +880,9 @@
     "statistical quality of PCG32 and of the key mixing is out of scope"
    ],
    "history": [
-    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json",
+    "review corrections: FND-02, 04, 06, 07, 08, 09, 10 statements or evidence revised per verification/reviews",
+    "re-run after corrections: 1,415 vectors, 75,792,533 exhaustive cases and five mutations agree"
    ],
    "id": "FND-09",
    "negatives": [
@@ -848,13 +890,14 @@
     "Aincrad.Foundation.Weakened.not_range_single_draw",
     "Aincrad.Foundation.Weakened.not_raw_tag_is_a_world_tag",
     "Aincrad.Foundation.renumbering_is_not_append_only",
-    "Aincrad.Foundation.deletion_is_not_append_only"
+    "Aincrad.Foundation.deletion_is_not_append_only",
+    "Aincrad.Foundation.Weakened.not_prefix_is_enough"
    ],
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": null,
-   "statement": "The RNG matches the declared algorithm bit for bit (SplitMix64 finalizer, key construction with rotations 17 and 41, PCG32 seeding and XSH-RR output, one-draw roll, Lemire range with rejection), SplitMix64 and each rotation are bijections so a single stream coordinate determines the key one-to-one, distinct keys start distinct generator states, a bounded range is a value of lo..hi or inconclusive, and a tag table is append-only exactly when the earlier table is a prefix of the later one. Not claimed: uniqueness across several coordinates (it is false: a seed absorbs a tag difference), long-sequence overlap, or statistical independence.",
+   "reviewer": "independent-review-lane",
+   "statement": "The RNG matches the declared algorithm bit for bit (SplitMix64 finalizer, key construction with rotations 17 and 41, PCG32 seeding and XSH-RR output, one-draw roll, Lemire range with rejection), SplitMix64 and each rotation are bijections so a single stream coordinate determines the key one-to-one, distinct keys start distinct generator states, a bounded range is a value of lo..hi or inconclusive, and a tag table is append-only exactly when the earlier table is a prefix of the later one and the later one still gives every purpose its own discriminant and name (a duplicated discriminant or a changed earlier entry is refused). Not claimed: uniqueness across several coordinates (it is false: a seed absorbs a tag difference), long-sequence overlap, or statistical independence.",
    "status": {
     "bounded-exhaustive": "pass",
     "conformance": "pass",
@@ -889,22 +932,23 @@
   {
    "area": "foundation",
    "assumptions": [
-    "each call site opens its stream with stream() and draws from it in order; the keyed store is the abstraction of that discipline",
-    "trace on/off: the recorder and the instrumentation never call next_u32 (checked by the conformance driver, assumed here)"
+    "every site opens its stream with stream() per use; a site that holds one Pcg32 across draws follows the Store model, and Store.draw_value gives its values",
+    "the recorder and instrumentation never call next_u32 (trace on versus off, checked by the conformance trace run, not by a theorem)"
    ],
    "cases": [
-    "verification/corpus/foundation/rng-seeds.jsonl op stream-draws",
-    "E-key-single-coordinate",
-    "verification/corpus/foundation/requests.jsonl"
+    "verification/corpus/foundation/rng-seeds.jsonl ops stream-draws, battle-stream-draws, stream-key"
    ],
    "depends": [
+    "Aincrad.Foundation.openStream",
+    "Aincrad.Foundation.Request",
+    "Aincrad.Foundation.reply",
+    "Aincrad.Foundation.replies",
     "Aincrad.Foundation.Store",
     "Aincrad.Foundation.Store.lookup",
     "Aincrad.Foundation.Store.set",
     "Aincrad.Foundation.Store.draw",
     "Aincrad.Foundation.Store.drawAll",
     "Aincrad.Foundation.Store.Counts",
-    "Aincrad.Foundation.Store.drawAllTraced",
     "Aincrad.Foundation.Pcg32.fresh",
     "Aincrad.Foundation.Pcg32.advance"
    ],
@@ -916,6 +960,12 @@
     "mutation-detection"
    ],
    "formal": [
+    "Aincrad.Foundation.openStream_eq_fresh",
+    "Aincrad.Foundation.equal_keys_replay",
+    "Aincrad.Foundation.held_generator_advances",
+    "Aincrad.Foundation.replies_reproducible",
+    "Aincrad.Foundation.reply_independent_of_other_requests",
+    "Aincrad.Foundation.replies_of_a_permutation",
     "Aincrad.Foundation.Store.lookup_set_same",
     "Aincrad.Foundation.Store.find_filter",
     "Aincrad.Foundation.Store.lookup_set_other",
@@ -926,30 +976,31 @@
     "Aincrad.Foundation.Store.drawAll_counts",
     "Aincrad.Foundation.Store.drawAll_independent",
     "Aincrad.Foundation.Store.removing_other_requests_changes_nothing",
-    "Aincrad.Foundation.Store.aliased_requests_share_one_stream",
-    "Aincrad.Foundation.Store.tracing_is_transparent",
     "Aincrad.Foundation.streamKey_seed_tag_alias",
     "Aincrad.Foundation.stream_state_separation"
    ],
    "gaps": [
-    "the abstraction is a keyed store; real code holds Pcg32 values, so a site that draws from a stream it opened elsewhere (or opens the same key twice and interleaves) is outside the model and is a conformance and trace-mode matter",
-    "a transition's request sequence at world level (which keys a verb opens) is the composition domain's obligation; this entry fixes the algebra it rests on",
-    "a range draw consumes one or more raw draws (rangeLoop_drawn): the request count of a call is not constant",
-    "conformance inconclusive: per-key stream outputs agree; interleaving, trace on/off and key aliasing through call sites are not driven"
+    "a transition's request list (which purposes and counters a verb opens) is the world and composition domains' obligation; replies_reproducible fixes the algebra it rests on",
+    "key distinctness across different (tag, a, b) tuples at one seed is not claimed (FND-09 gives single-coordinate injectivity only)",
+    "the trace-transparency clause of the contract text is an assumption, not a theorem",
+    "a range draw consumes one or more raw draws (rangeLoop_drawn), so a request count is not constant",
+    "conformance covers per-key stream outputs only; interleaving and recorder on/off are not driven"
    ],
    "history": [
-    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json"
+    "tranche 2: drivers, exhaustive recipes and mutations run; status set from the runs recorded in corpus/foundation/manifest.json",
+    "review corrections: FND-02, 04, 06, 07, 08, 09, 10 statements or evidence revised per verification/reviews",
+    "re-run after corrections: 1,415 vectors, 75,792,533 exhaustive cases and five mutations agree"
    ],
    "id": "FND-10",
    "negatives": [
-    "Aincrad.Foundation.Weakened.not_key_unique_across_coordinates",
-    "Aincrad.Foundation.Weakened.not_range_single_draw"
+    "Aincrad.Foundation.Weakened.not_shared_generator",
+    "Aincrad.Foundation.Weakened.not_key_unique_across_coordinates"
    ],
    "owner": "found",
    "priority": "P0",
    "profile": "reference-v1",
-   "reviewer": null,
-   "statement": "Random requests are keyed streams: the value of a draw depends only on its key and on the number of earlier draws on that same key, so adding, removing or reordering draws on other keys changes nothing, recording the request keys consumes no draw, and two requests whose derived keys are equal share one generator and advance each other.",
+   "reviewer": "independent-review-lane",
+   "statement": "Random requests are keyed streams opened fresh per call: a request's reply is a function of the transition's seed and its own (purpose, a, b) only, so adding, removing or reordering other requests changes nothing, and two requests whose derived keys are equal replay the same draws from position zero rather than advancing each other (only one generator value passed between two sites advances). Whether a recorder is attached is not claimed by a theorem: the recorder never calls next_u32, which is an assumption checked by running a trace with and without it.",
    "status": {
     "bounded-exhaustive": "not-run",
     "conformance": "inconclusive",
@@ -963,7 +1014,7 @@
     "a2_base::rng::stream (crates/base/src/rng.rs:130)"
    ],
    "witnesses": [
-    "Aincrad.Foundation.Store.aliased_requests_share_one_stream",
+    "Aincrad.Foundation.held_generator_advances",
     "Aincrad.Foundation.streamKey_alias_witness",
     "Aincrad.Foundation.Store.drawAll_independent"
    ]
