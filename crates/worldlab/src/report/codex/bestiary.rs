@@ -9,8 +9,8 @@ use minijinja::{context,Value};
 use a2_analysis::scales::percent;
 use a2_analysis::told::Rule;
 use a2_base::ids::{BossId,MonsterId};
-use a2_battle::pack::{AbilityRef,EquipKind};
-use a2_battle::{AbilityId,BodyPlanId,DoctrineId,EquipmentId,PartId,SpeciesId};
+use a2_battle::pack::{AbilityRef,DamageSpec,Effect,EquipKind,Power};
+use a2_battle::{AbilityId,BodyPlanId,ChannelId,DoctrineId,EquipmentId,PartId,SpeciesId};
 use a2_battle_text::pack::Standing;
 use super::{sentence,Term};
 use super::super::assets::html;
@@ -23,6 +23,41 @@ const TICK_PX:i64=8;
 const KINDS_SHOWN:usize=1;
 /// The width the drawing of a move's bar may use, its label beside it not counted.
 const BAR_PX:i64=530;
+
+/// The fewest moves of a kind that must strike in one manner for the sheet to say it once and not in every move of them.
+const SHARED_STRIKE_MOVES:usize=3;
+
+/// How the leading blow of a move strikes: the damage channel and the figures that ride on it.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+struct Strike {channel:ChannelId,accuracy:i32,penetration:i32,unavoidable:bool}
+
+/// The manner of striking a move opens with, where its blow is its weapon's power in a channel of its own.
+fn leading_strike(effects:&[Effect])->Option<Strike> {
+    match effects.first() {
+        Some(Effect::Damage(DamageSpec {power:Power::Weapon,channel:Some(channel),accuracy,penetration,unavoidable,..}))=>
+            Some(Strike {channel:*channel,accuracy:*accuracy,penetration:*penetration,unavoidable:*unavoidable}),
+        _=>None,
+    }
+}
+
+/// The manner of striking that a kind's moves open with more often than any other, where enough of them share it for it to be a
+/// habit of the kind (the first of those that tie). A kind with fewer alike keeps the manner in each move's own words.
+fn shared_strike(moves:&[&[Effect]])->Option<Strike> {
+    let strikes:Vec<Strike>=moves.iter().filter_map(|effects|leading_strike(effects)).collect();
+    let (count,strike)=strikes.iter().map(|strike|(strikes.iter().filter(|other|*other==strike).count(),*strike)).max_by_key(|(count,_)|*count)?;
+    // `max_by_key` keeps the last of those that tie; the habit is the first.
+    let strike=strikes.iter().copied().find(|other|strikes.iter().filter(|again|*again==other).count()==count).unwrap_or(strike);
+    (count>=SHARED_STRIKE_MOVES).then_some(strike)
+}
+
+/// The effects of a move with its leading blow's shared manner taken out, leaving its share of the weapon's power and what it does on a hit.
+fn without_strike(effects:&[Effect])->Vec<Effect> {
+    let mut rest=effects.to_vec();
+    if let Some(Effect::Damage(spec))=rest.first_mut() {
+        spec.channel=None;spec.accuracy=0;spec.penetration=0;spec.unavoidable=false;
+    }
+    rest
+}
 
 /// One stretch of a body's blows: a part, or the parts that are alike on both sides.
 struct Zone {label:String,permille:i64,tip:String}
@@ -115,14 +150,14 @@ impl Ctx<'_> {
 
     /// What a move of a kind of combatant is on the sheet of its kind: its name, what it costs and
     /// how long it takes, drawn as a bar.
-    fn move_of(&self,id:AbilityId,species_name:&str,scale:i64)->Value {
+    fn move_of(&self,id:AbilityId,species_name:&str,scale:i64,shared:Option<Strike>)->Value {
         let (pack,saved)=(self.pack(),self.saved);
         let def=&pack.abilities[id.index()];
         let stamina=def.costs.first().is_some_and(|(gauge,_)|Some(*gauge)==pack.core.stamina);
         let cost=Prose::join(def.costs.iter().map(|(gauge,amount)|Prose::new(format!("{amount} ")).then(self.the(Rule::Gauge(*gauge)))),", ");
         let heavy=saved.text.ranks.heavy.is_some_and(|tag|def.tags.contains(&tag));
         let named=self.term_label(Term::Rule(Rule::Ability(id)));
-        let effect=self.effects(&def.effects);
+        let effect=if shared.is_some()&&leading_strike(&def.effects)==shared {self.effects(&without_strike(&def.effects))} else {self.effects(&def.effects)};
         let total=i64::from(def.startup)+i64::from(def.active)+i64::from(def.recovery);
         let mut tells:Vec<_>=def.telegraph.iter().collect();
         tells.sort_by_key(|tell|(tell.at,tell.cue));
@@ -178,7 +213,16 @@ impl Ctx<'_> {
         carried.retain(|ability|saved.text.standing(pack,*ability)!=Standing::Basic);
         let longest=carried.iter().map(|ability|{let def=&pack.abilities[ability.index()];i64::from(def.startup)+i64::from(def.active)+i64::from(def.recovery)}).max().unwrap_or(1).max(1);
         let scale=if longest*TICK_PX<=BAR_PX {TICK_PX} else {(BAR_PX/longest).max(1)};
-        let moves:Vec<Value>=carried.iter().map(|ability|self.move_of(*ability,&self.term_label(term),scale)).collect();
+        // Moves that all strike in one manner say it once, above them.
+        let shared=shared_strike(&carried.iter().map(|ability|pack.abilities[ability.index()].effects.as_slice()).collect::<Vec<_>>());
+        let strike=shared.map(|strike|{
+            let mut said=self.prose_of("codex-e-damage-channel",vec![("{power}",Prose::new("weapon")),("{channel}",self.rule(Rule::Channel(strike.channel)))]);
+            if strike.accuracy!=0 {said=said.say(self.say_plain("codex-e-accuracy",&[("{accuracy}",format!("{:+}",strike.accuracy))]));}
+            if strike.penetration!=0 {said=said.say(self.say_plain("codex-e-penetration",&[("{share}",percent(i64::from(strike.penetration)))]));}
+            if strike.unavoidable {said=said.say(self.say_plain("codex-e-unavoidable",&[]));}
+            html(self.prose(&said))
+        });
+        let moves:Vec<Value>=carried.iter().map(|ability|self.move_of(*ability,&self.term_label(term),scale,shared)).collect();
 
         // What it wears and what it strikes with, then how it chooses.
         let named=|piece:&EquipmentId|proper_name(&self.term_label(Term::Rule(Rule::Equipment(*piece))));
@@ -230,7 +274,7 @@ impl Ctx<'_> {
         let heading=match names.split_last() {Some((last,rest)) if !rest.is_empty()=>format!("{} and {last}",rest.join(", ")),_=>names.join(", ")};
         let heading=heading[..1].to_uppercase()+&heading[1..];
 
-        let body=self.assets.render("bestiary.html",context! {sheet=>"species",lede=>html(lede),facts,attributes,zones,moves,gear_heading=>heading,gear});
+        let body=self.assets.render("bestiary.html",context! {sheet=>"species",lede=>html(lede),facts,attributes,zones,moves,strike,gear_heading=>heading,gear});
         let icon=monster.and_then(|monster|saved.codex.creature_icon(monster));
         let title_of=monster.map(|monster|self.data("title-of",self.key(Ref::Monster(monster)))).unwrap_or_default();
         Entry {kind:"creature",eyebrow:"Kind of combatant".into(),title,tip:String::new(),body,attrs:format!("{}{}",self.icon_attr(icon),title_of)}
@@ -399,5 +443,42 @@ impl Ctx<'_> {
         });
         let eyebrow=format!("{} · {how}",if pack.families.iter().any(|family|family.abilities.contains(&id)) {"Technique"} else {"Action"});
         Entry {kind:"technique",eyebrow,title:proper_name(&self.term_label(term)),tip:String::new(),body,attrs:self.standing_attr(term)}
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn blow(channel:Option<u8>,accuracy:i32)->Vec<Effect> {
+        vec![Effect::Damage(DamageSpec {
+            guard_damage:0,local_tags:Vec::new(),local_tissues:Vec::new(),on_contact:Vec::new(),on_guard:Vec::new(),
+            power:Power::Weapon,scale:1500,channel:channel.map(ChannelId),accuracy,penetration:0,unavoidable:false,on_hit:Vec::new(),
+        })]
+    }
+
+    #[test]
+    fn moves_that_strike_alike_say_how_once_and_keep_only_their_share() {
+        let (a,b,c)=(blow(Some(1),5),blow(Some(1),5),blow(Some(1),5));
+        let strike=shared_strike(&[&a,&b,&c]).expect("three moves that strike alike share a manner");
+        assert_eq!((strike.channel,strike.accuracy),(ChannelId(1),5));
+        let Effect::Damage(rest)=&without_strike(&a)[0] else {panic!("a blow stays a blow")};
+        assert_eq!((rest.channel,rest.accuracy,rest.scale),(None,0,1500));
+    }
+
+    #[test]
+    fn a_manner_too_few_moves_share_stays_in_their_own_words() {
+        let (a,b,c,other)=(blow(Some(1),5),blow(Some(1),5),blow(Some(1),5),blow(Some(1),3));
+        assert_eq!(shared_strike(&[&a,&b]),None);
+        assert_eq!(shared_strike(&[&a,&b,&other]),None);
+        assert_eq!(shared_strike(&[&a,&b,&c,&blow(None,5)]).map(|strike|strike.accuracy),Some(5));
+    }
+
+    #[test]
+    fn the_habit_of_a_kind_is_the_manner_most_of_its_moves_share() {
+        let (slash,blunt)=(blow(Some(1),5),blow(Some(2),5));
+        let strike=shared_strike(&[&slash,&blunt,&slash,&slash,&blunt,&slash]).expect("four of six strike alike");
+        assert_eq!(strike.channel,ChannelId(1));
+        assert_eq!(shared_strike(&[&slash,&blunt,&slash,&blunt]),None);
     }
 }

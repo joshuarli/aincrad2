@@ -22,6 +22,7 @@
     {% if moves %}
         <section class="section" data-section="moves">
             <h2>Moves, windup to recovery, on one scale of ticks</h2>
+            {% if strike %}<p class="remark">Unless a move says otherwise, its blow is {{ strike }}.</p>{% endif %}
             {% for move in moves %}
                 <div class="maneuver">
                     <div class="head">
