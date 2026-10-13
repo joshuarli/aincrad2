@@ -1,0 +1,42 @@
+{
+  "schema": "a2-verification-review/1",
+  "contract": "WLD-06",
+  "reviewer": "formal-world-current",
+  "decision": "rejected",
+  "subject": {
+    "claim_blake3": "5aa01e8955e17ab6a6707892c01771f01e85111b2ff5f4bf8957ce224f27d3b4",
+    "formal": [
+      {
+        "registry_fingerprint": "db5b9b1dd935725ab0a62a700c6fb9c36c6694ca59975d62ba335fed8b8c7487",
+        "theorem": "Aincrad.World.dead_cannot_start"
+      },
+      {
+        "registry_fingerprint": "cd5f6741e7c5292beb5b05bf5d68d019ecf19e44c547cd3cd352313a00f41341",
+        "theorem": "Aincrad.World.busy_cannot_start"
+      },
+      {
+        "registry_fingerprint": "5cfd9edd859142da95c584ec0011ba78180fecce0dfeb874437eb119447303c3",
+        "theorem": "Aincrad.World.dead_turn_refused"
+      },
+      {
+        "registry_fingerprint": "13ed8a634e0bb2284d7b948132cee5072750c8ffaca6722e26f77a4434fdb7dd",
+        "theorem": "Aincrad.World.die_effect"
+      },
+      {
+        "registry_fingerprint": "a6c05b3b1c21aa348de636ad773172291510748fb978567f517f1d22ae7cd5a2",
+        "theorem": "Aincrad.World.die_valid"
+      },
+      {
+        "registry_fingerprint": "bb15e598476ba96086998e856d0763e3d60a3a2ff1c45019283829ccce9ce3c2",
+        "theorem": "Aincrad.World.apply_alive"
+      },
+      {
+        "registry_fingerprint": "32ca14cc2070347ebc81d2f88a4290e48e755d6c942ddb2a99e5eb021d7eab6c",
+        "theorem": "Aincrad.World.run_alive"
+      }
+    ],
+    "profile_blake3": "0279cbebc528416a2503602c26b67434e86f921229dafdb18267c42f187a1ae6",
+    "profile_id": "reference-v1",
+    "statement_blake3": "089396d5d780282cfc2443b05ad304f364db8b4411dd0e50ddb07bdd052f9ea5"
+  }
+}

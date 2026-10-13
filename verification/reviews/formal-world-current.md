@@ -276,3 +276,27 @@ registered model-proof status remains unsupported, while its instance-proof stat
 is the existing candidate basis. Approval of its literal aggregate mathematical
 statement does not certify an indexed frame, Native source completeness or any
 release. WLD-01, WLD-05, WLD-06 and WLD-12 still receive no approval certificate.
+
+## Retained rejected decisions
+
+WLD-01, WLD-05, WLD-06 and WLD-12 now each have an exact-subject decision record
+under reviewer `formal-world-current`, with `decision: rejected`. These records
+retain the unsupported whole-statement verdicts and their reasons above; they
+grant no model approval, Native credit or qualification. A matching rejected
+record is a completed rejection and intentionally fails an approval requirement,
+rather than reporting that the independent review has not run.
+
+Their subject objects were copied exactly from the current retained-subject export
+in `a2-verification-review-subjects/1`. All four objects equal the same subjects in
+the earlier current-subject export, and the current statement, assumptions,
+declarations, dependencies, profile and implementation-symbol fields equal the
+reviewed fields. No hash was reconstructed or historical decision reused. The
+export's old reviewer metadata does not supply this decision: the fresh reviewer
+is explicitly `formal-world-current`.
+
+`jaq` checks exact subject equality, certificate shape, decision, reviewer and
+ordered theorem names for all four records. Their canonical ID Markdown paths
+already exist in both the review worktree and the current root; none was read,
+overwritten or used as evidence. This follow-up changes only the four new JSON
+records and this binding explanation. No status, claim, source, proof, profile or
+registry changed, and no build or qualification check was run.
