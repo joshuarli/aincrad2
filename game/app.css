@@ -1,66 +1,81 @@
-/* app.css: the prototype's three-column shell and the components the screens need beyond the report's stylesheet (report-style/) and the
-   mocks' lane sheets (game.css, core.css, frame.css, fight.css). Every colour is a token; every length is a token or a size a drawing needs
-   (a ring, a slot, a map). Layout: strip on top; left rail (you), centre (the decision), right (context). */
+/* app.css: the prototype's three-column shell and the primitives every screen is built from (tiles, chips, rings, steppers, hints, cards, the place graph),
+   on top of the report's stylesheet (report-style/) and the mocks' lane sheets (game.css, core.css, frame.css, fight.css). Every colour is a token; every
+   length is a token or a size a drawing needs (a ring, a slot, a tile). Layout: a thin strip on top; a left rail (seven places and you), the centre (the
+   decision) and a right column (at most three graphic modules). Air is the point: separate by space (--s4, --s5), not by a rule on every row. */
 
 body { padding: 0; }
 .muted { color: var(--muted); }
 .aside { font-weight: 400; margin-left: var(--s2); }
 .unheard { color: var(--muted); font: 400 var(--t-small) / 1.5 var(--serif); margin-top: var(--s2); }
 .chip-btn { font-size: var(--t-small); padding: var(--s1) var(--s2); margin: var(--s1) var(--s1) 0 0; }
+.sp { flex: 1; }
+.gl { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; vertical-align: -.2em; }
 
-/* ---- the strip ---- */
-#strip { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s4); background: var(--surface); border-bottom: 1px solid var(--rule); font: 400 var(--t-small) / 1 var(--serif); }
+/* ---- the strip: the brand, the stamp, the one decision clock (a thin bar and a word), and three small controls ---- */
+#strip { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: var(--s3); height: 44px; padding: 0 var(--s4); background: var(--surface); border-bottom: 1px solid var(--rule); font: 400 var(--t-small) / 1 var(--serif); }
 #strip .brand { font: 600 var(--t-body) / 1 var(--serif); text-decoration: none; }
-#strip .where { color: var(--muted); }
-#strip .sp { flex: 1; }
-#strip .btn { font-size: var(--t-small); padding: var(--s1) var(--s2); }
-#strip .more-link { color: var(--muted); }
-#strip .stripclock { display: inline-flex; align-items: center; gap: var(--s2); color: var(--muted); }
-#strip .stripclock .meter { width: 96px; --fill: var(--muted); }
+#strip .stamp { color: var(--muted); }
+#strip .stripclock { display: inline-flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s2); border: 0; border-radius: var(--radius); background: none; color: var(--muted); cursor: pointer; font: inherit; }
+#strip .stripclock:hover { background: var(--sunken); }
+#strip .stripclock .meter { width: 120px; height: 4px; --fill: var(--muted); box-shadow: none; }
+.ibtn { display: inline-grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--muted); cursor: pointer; font: 600 var(--t-small) / 1 var(--serif); }
+.ibtn:hover, .ibtn.on { background: var(--sunken); color: var(--ink); }
+.ibtn .gl { width: 16px; height: 16px; }
+.ibtn.help { border: 1px solid var(--rule); border-radius: 50%; width: 22px; height: 22px; }
 
 /* ---- the three columns ---- */
-#app { display: grid; grid-template-columns: 264px minmax(0, 1fr) 328px; gap: var(--s4); max-width: 1680px; margin: 0 auto; padding: var(--s4); align-items: start; }
-#app[data-bare="1"] { display: block; max-width: 920px; }
+#app { display: grid; grid-template-columns: 184px minmax(0, 1fr) 296px; gap: var(--s5); max-width: 1560px; margin: 0 auto; padding: var(--s4) var(--s4) var(--s5); align-items: start; }
+#app[data-bare="1"] { display: block; max-width: 840px; padding-top: var(--s5); }
 #app .stage.bare { padding-top: var(--s3); }
-#app .rail { position: sticky; top: 56px; max-height: calc(100vh - 72px); overflow-y: auto; scrollbar-width: thin; }
-#app .ctx { min-width: 0; }
-.ctx > .section:first-child, .rail .you { margin-top: 0; }
-.ctx .section { margin-top: var(--s4); }
-.ctx .section:first-child { margin-top: 0; }
+#app .rail { position: sticky; top: 68px; max-height: calc(100vh - 84px); overflow-y: auto; scrollbar-width: none; }
+#app .ctx { min-width: 0; display: grid; gap: var(--s5); align-content: start; }
+.stage { min-width: 0; max-width: 760px; width: 100%; margin: 0 auto; }
+.stage > h1.display, .stage > article > h1.display { margin: 0; display: flex; align-items: baseline; gap: var(--s3); flex-wrap: wrap; }
+.display .ref { color: inherit; }
+.display .ref[data-kind]::before { display: none; }
+.stage > * + * { margin-top: var(--s4); }
+.ctx .module { margin: 0; }
+.ctx .section { margin-top: 0; }
 .ctx .row { padding: var(--s1) 0; }
 .ctx .row:not(.dated) > :last-child:not(:only-child) { white-space: normal; text-align: right; }
-.stage { min-width: 0; }
 
-/* ---- the nav ---- */
-nav.side { font: 400 var(--t-body) / 1.4 var(--serif); display: block; }
-nav.side a { display: flex; justify-content: space-between; align-items: baseline; padding: var(--s1) var(--s2); margin: 0 0 0 calc(-1 * var(--s2)); text-decoration: none; color: var(--ink); border-radius: var(--radius); }
-nav.side a:hover { color: var(--ink); background: var(--sunken); }
-nav.side a.here { color: var(--ink); font-weight: 600; background: var(--sunken); }
-nav.side a.unbuilt { color: var(--muted); }
-#app[data-route="fight"] nav.side a:not(.here) { color: var(--muted); pointer-events: none; }
-nav.side .count { font: 600 var(--t-small) / 1 var(--serif); color: var(--accent); }
-nav.side .rule { display: block; border-top: 1px solid var(--rule); margin: var(--s2) 0; }
+/* ---- the rail: seven places, each a picture and a word ---- */
+nav.side { display: grid; gap: var(--s1); font: 400 var(--t-body) / 1 var(--serif); }
+nav.side a.nv { display: flex; justify-content: flex-start; align-items: center; gap: var(--s3); padding: var(--s2) var(--s2); border-radius: var(--radius); text-decoration: none; color: var(--muted); }
+nav.side a.nv .ng .gl { width: 20px; height: 20px; }
+nav.side a.nv:hover { color: var(--ink); background: var(--sunken); }
+nav.side a.nv.here { color: var(--ink); font-weight: 600; background: var(--sunken); }
+nav.side .count { margin-left: auto; font: 600 var(--t-small) / 1 var(--serif); color: var(--accent); }
+#app[data-route="fight"] nav.side a.nv:not(.here) { color: var(--rule); pointer-events: none; }
 
-/* ---- the You card: dials, purse, paper-doll, belt ---- */
-.rail .you { margin-top: var(--s4); padding-top: var(--s3); border-top: 1px solid var(--rule); }
-.you .meter { width: 100%; margin-top: var(--s1); display: block; }
+/* ---- the You card: three dials and the paper-doll, small ---- */
+.rail .you { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--rule); }
+.you .yname { display: flex; align-items: baseline; justify-content: space-between; gap: var(--s2); font: 600 var(--t-body) / 1.2 var(--serif); }
+.you .yname .ref { font-weight: 600; }
+.you .yname .lv { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.you .meter { width: 100%; height: 4px; margin-top: var(--s2); display: block; box-shadow: none; }
 .dials { display: flex; justify-content: space-between; margin-top: var(--s3); }
-.dial { position: relative; display: inline-grid; justify-items: center; width: 56px; }
+.dial { position: relative; display: inline-grid; justify-items: center; width: 52px; }
 .dial svg { width: 44px; height: 44px; }
 .dial circle { fill: none; stroke-width: 5; }
 .dial .track { stroke: var(--sunken); }
 .dial .arc { stroke-linecap: round; }
 .dial b { position: absolute; top: 14px; left: 0; right: 0; text-align: center; font: 600 var(--t-small) / 1 var(--serif); }
 .dial i { font: 400 var(--t-small) / 1.2 var(--serif); font-style: normal; color: var(--muted); margin-top: var(--s1); }
-.you .purse { align-items: baseline; }
-.gearbox { display: flex; gap: var(--s3); margin-top: var(--s3); align-items: flex-start; }
-.doll { display: grid; grid-template-columns: repeat(3, 36px); grid-template-rows: repeat(3, 36px); gap: var(--s1); grid-template-areas: ". a-head ." "a-arms a-torso a-weapon" "a-shield a-legs ."; }
-.slot { position: relative; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
-.slot.empty { border-style: dashed; background: transparent; }
-.slot .ic { width: 28px; height: 28px; margin: 0; }
+.dial i.dg .gl { width: 14px; height: 14px; }
+.you .purse { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); margin-top: var(--s3); }
+.gearbox { margin-top: var(--s3); }
+.doll { display: grid; grid-template-columns: repeat(3, 32px); grid-template-rows: repeat(3, 32px); gap: var(--s1); grid-template-areas: ". a-head ." "a-arms a-torso a-weapon" "a-shield a-legs ."; }
+.slot { position: relative; width: 32px; height: 32px; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); padding: 0; cursor: pointer; }
+.slot.empty { border-color: transparent; background: var(--sunken); opacity: .6; cursor: default; }
+.slot.hurt { border-color: var(--bad); box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--bad) 30%, transparent); }
+.slot .ic { width: 24px; height: 24px; margin: 0; }
 .slot[data-rarity="poor"] { border-color: var(--rarity-poor); } .slot[data-rarity="common"] { border-color: var(--rarity-common); }
 .slot[data-rarity="uncommon"] { border-color: var(--rarity-uncommon); } .slot[data-rarity="rare"] { border-color: var(--rarity-rare); }
+.slot.hurt[data-rarity] { border-color: var(--bad); }
 .slot b { position: absolute; right: 2px; bottom: 0; font: 600 var(--t-small) / 1 var(--serif); }
+.cdot { display: inline-grid; place-items: center; width: 22px; height: 22px; padding: 0; border: 1px solid var(--rule); border-radius: 50%; background: var(--surface); color: var(--k-status); cursor: pointer; }
+.cdot .gl { width: 12px; height: 12px; }
 .belt-wrap small, .you .purse small { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
 .belt-wrap { display: grid; gap: var(--s1); }
 .belt { display: grid; grid-template-columns: repeat(2, 36px); gap: var(--s1); }
@@ -74,24 +89,14 @@ nav.side .rule { display: block; border-top: 1px solid var(--rule); margin: var(
 .stack .top { display: flex; justify-content: space-between; gap: var(--s2); align-items: baseline; }
 .stack .sub { font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
 
-/* ---- the foot of the context column ---- */
-.daystrip { margin: var(--s2) 0 0; }
-.daystrip svg { display: block; width: 100%; height: 34px; }
-.daystrip .track { fill: var(--sunken); stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.daystrip line { stroke: var(--rule); stroke-width: 1; vector-effect: non-scaling-stroke; }
-.daystrip .needle { stroke: var(--accent); stroke-width: 2; }
-.daystrip .win { fill: var(--muted); opacity: .45; }
-.daystrip .ticks { display: flex; justify-content: space-between; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.daystrip figcaption { font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); margin-top: var(--s1); }
-.ctxfoot .clock { margin-top: var(--s2); align-items: flex-start; }
-.ctxfoot .clock .meter { flex: none; width: 72px; margin-top: var(--s1); }
-.ctxfoot .expire { margin-top: var(--s2); }
-.ctxfoot .expire .btn { font-size: var(--t-small); padding: var(--s1) var(--s2); }
-.feed .row.dated { padding: var(--s1) 0; }
-.feed .row.dated .when { flex: 0 0 68px; white-space: nowrap; }
-.feed .row.k-message .detail { color: var(--ink); }
-.feed .row.k-policy .when { color: var(--accent); }
-.feed .row.k-fight .detail, .feed .row.k-death .detail { color: var(--c-battle); }
+/* ---- the foot of the context column: the last two lines of the feed ---- */
+.feed { display: grid; gap: var(--s2); }
+.fline { display: flex; gap: var(--s3); align-items: baseline; text-decoration: none; color: var(--ink); font: 400 var(--t-small) / 1.45 var(--serif); }
+.fline:hover .ftext { text-decoration: underline; text-decoration-color: var(--rule); }
+.fline .when { flex: 0 0 auto; color: var(--muted); }
+.fline .ftext { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.fline.k-policy .when { color: var(--accent); }
+.fline.k-fight .ftext, .fline.k-death .ftext { color: var(--c-battle); }
 
 /* ---- screens ---- */
 .btn { cursor: pointer; font-family: var(--serif); text-decoration: none; }
@@ -100,17 +105,11 @@ button.btn.go, a.btn.go { margin-left: auto; white-space: nowrap; }
 .btn.on { border-color: var(--ink); color: var(--ink); background: var(--sunken); }
 .btn.off { color: var(--muted); }
 .seg { display: inline-flex; gap: var(--s1); }
-.verbs .row, .moves .row, .way { min-height: 48px; }
 .row.on .detail { color: var(--ink); }
 .row .what { font: 600 var(--t-body) / 1.3 var(--serif); }
 .facts { gap: var(--s5); }
 .facts .v.xp { color: var(--xp); } .facts .v.col { color: var(--col); } .facts .v.good { color: var(--good); } .facts .v.muted { color: var(--muted); }
-.sheet.arrival { max-width: 880px; margin: var(--s3) auto; }
 .now .answers { flex-wrap: wrap; }
-
-/* frame.css's .figs is a strip of figures; in a way row it is the minutes and the fee, stacked. */
-.ways .way { grid-template-columns: minmax(0, 1fr) 140px auto; }
-.way .figs { margin: 0; padding: 0; border: 0; gap: 0; }
 
 /* ---- a body diagram ---- */
 .body { display: grid; grid-template-columns: 72px 1fr; gap: var(--s3); align-items: center; margin: var(--s2) 0 0; }
@@ -138,19 +137,12 @@ button.btn.go, a.btn.go { margin-left: auto; white-space: nowrap; }
 .figure.map .caption { margin-top: var(--s2); }
 .figure.map .mapsvg { max-height: none; }
 
-/* ---- hunt ---- */
+/* The explore screen's fatigue bars (the world lane draws them). */
 .fat svg { display: block; width: 100%; height: auto; }
 .fat .bar { fill: var(--fatigue); opacity: .55; stroke: none; }
 .fat .bar.now { opacity: 1; }
 .fat text { font-size: var(--t-small); fill: var(--muted); }
 .fat text.v { fill: var(--ink); }
-
-/* ---- fight ---- */
-.duel { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s3); margin-top: var(--s3); }
-.duel .card + .card { margin-top: 0; }
-.moves .go .btn { font-size: var(--t-small); padding: var(--s2); }
-.ctx .round:first-of-type { margin-top: 0; }
-.ctx .log .said { font-size: var(--t-small); line-height: 1.45; }
 
 /* ---- the find box ---- */
 dialog#find { border: 1px solid var(--rule); border-radius: var(--radius); box-shadow: var(--shadow); padding: var(--s3); width: min(560px, 90vw); background: var(--surface); color: var(--ink); font: 400 var(--t-body) / 1.5 var(--serif); }
@@ -165,9 +157,174 @@ dialog#find .hit small { color: var(--muted); }
 #tips .tip { pointer-events: auto; }
 
 @media (max-width: 1280px) {
-    #app { grid-template-columns: 232px minmax(0, 1fr) 280px; padding: var(--s3); gap: var(--s3); }
+    #app { grid-template-columns: 168px minmax(0, 1fr) 256px; gap: var(--s4); padding: var(--s3); }
 }
 @media (max-width: 1040px) {
     #app { grid-template-columns: minmax(0, 1fr); }
-    #app .rail { position: static; max-height: none; }
+    #app .rail, #app .ctx { position: static; max-height: none; }
 }
+
+/* =================================================================================================================================================
+   PRIMITIVES (documented at the top of app/ui.js): a picture first, a word second.
+   ================================================================================================================================================= */
+
+/* ---- a badge: a small figure chip (a cost, a quantity, a price) ---- */
+.badge { display: inline-block; padding: 2px var(--s2); border-radius: var(--radius-pill); background: var(--sunken); color: var(--muted); font: 600 var(--t-small) / 1.3 var(--serif); white-space: nowrap; }
+.badge.col { color: var(--col); background: color-mix(in srgb, var(--col) 12%, var(--surface)); }
+.badge.xp { color: var(--xp); background: color-mix(in srgb, var(--xp) 12%, var(--surface)); }
+.badge.good { color: var(--good); } .badge.bad { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, var(--surface)); }
+
+/* ---- a verb tile: the picture, one or two words, the cost; the detail is the hover card ---- */
+.vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--s3); }
+.vtile { display: grid; grid-template-rows: 36px auto auto; justify-items: center; align-content: center; gap: var(--s2); min-height: 112px; padding: var(--s3) var(--s2); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); color: var(--ink); font: 600 var(--t-body) / 1.2 var(--serif); text-decoration: none; text-align: center; cursor: pointer; transition: border-color var(--duration-1), background var(--duration-1); }
+.vtile .vg { display: grid; place-items: center; height: 36px; }
+.vtile .vg .gl { width: 32px; height: 32px; stroke-width: 1.4; }
+.vtile .vg .ic { width: 32px; height: 32px; margin: 0; }
+.vtile .vc { display: flex; flex-wrap: wrap; gap: var(--s1); justify-content: center; min-height: 20px; }
+a.vtile:hover, button.vtile:hover { border-color: var(--ink); background: var(--sunken); }
+span.vtile { cursor: default; }
+.vtile.on { border-color: var(--ink); background: var(--sunken); }
+.vtile.primary { background: var(--ink); color: var(--surface); border-color: var(--ink); }
+.vtile.primary .badge { background: color-mix(in srgb, var(--surface) 18%, transparent); color: var(--surface); }
+.vtile.off { color: var(--muted); border-style: dashed; }
+.vtile.needs { border-color: var(--accent); color: var(--accent); }
+.vtile.sm { min-height: 72px; grid-template-rows: 24px auto; padding: var(--s2); font-size: var(--t-small); }
+.vtile.sm .vg { height: 24px; } .vtile.sm .vg .gl { width: 22px; height: 22px; }
+.vtile.sm .vc { min-height: 0; }
+.vtile.more-tile { color: var(--muted); }
+.more-tray { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: var(--s2); margin-top: var(--s3); }
+.more-top { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--s2); margin-bottom: var(--s3); }
+.more-top .vtile.more-tile { display: inline-flex; align-items: center; gap: var(--s2); min-height: 0; padding: var(--s1) var(--s3); border-radius: var(--radius-pill); font: 400 var(--t-small) / 1.4 var(--serif); }
+.more-top .vtile .vg { height: auto; } .more-top .vtile .vg .gl { width: 16px; height: 16px; }
+.more-top .vtile .vc { display: none; }
+.more-top .more-tray { width: 100%; margin-top: 0; }
+
+/* ---- an item tile: the picture, the quantity or price chip, its rarity on the edge; the name is the hover card ---- */
+.itile { position: relative; display: inline-grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 2px solid var(--rarity, var(--rarity-common)); border-radius: var(--radius); background: var(--surface); cursor: pointer; vertical-align: middle; }
+.itile .ic { width: 36px; height: 36px; margin: 0; }
+.itile .badge { position: absolute; right: -6px; bottom: -8px; padding: 0 var(--s1); font-size: 11px; box-shadow: 0 0 0 2px var(--surface); }
+.itile.lg { width: 60px; height: 60px; } .itile.lg .ic { width: 46px; height: 46px; }
+.itile.xl { width: 84px; height: 84px; } .itile.xl .ic { width: 68px; height: 68px; }
+.itile.foe { border-color: var(--c-creature); }
+.itile.blank { border-style: dashed; border-color: var(--rule); color: var(--muted); font: 600 var(--t-title) / 1 var(--serif); cursor: help; }
+.itile.off { opacity: .5; }
+.itile .noic { font: 600 var(--t-body) / 1 var(--serif); }
+.tiles { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s3); align-items: center; padding-bottom: var(--s2); }
+
+/* ---- a person chip: the tier dot, the name, one word ---- */
+.chips { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; }
+.pchip { display: inline-flex; align-items: baseline; gap: var(--s2); padding: var(--s1) var(--s3) var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--surface); color: var(--c-player); font: 400 var(--t-body) / 1.4 var(--serif); cursor: pointer; text-decoration: none; }
+.pchip:hover { border-color: var(--ink); }
+.pchip .tdot { width: 8px; height: 8px; border-radius: 50%; background: var(--tier-0); align-self: center; }
+.pchip[data-tier="1"] .tdot { background: var(--tier-1); } .pchip[data-tier="2"] .tdot { background: var(--tier-2); } .pchip[data-tier="3"] .tdot { background: var(--tier-3); } .pchip[data-tier="4"] .tdot { background: var(--tier-4); }
+.pchip[data-gone] { color: var(--muted); } .pchip[data-gone] .tdot { background: radial-gradient(circle, var(--surface) 0 38%, var(--tier-0) 44%); }
+.pchip small { color: var(--muted); font-size: var(--t-small); }
+.pchip.more { color: var(--muted); padding: var(--s1) var(--s3); }
+
+/* ---- a stepper, a hint, the danger pips, a ladder rung ---- */
+.stepper { display: inline-flex; align-items: center; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+.stepper b { min-width: 56px; text-align: center; font: 600 var(--t-title) / 1 var(--serif); }
+.stepper b small { margin-left: 2px; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.stepper .step { display: grid; place-items: center; width: 40px; height: 44px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.stepper .step:hover:not(:disabled) { background: var(--sunken); }
+.stepper .step:disabled { color: var(--rule); cursor: default; }
+.hint { display: inline-grid; place-items: center; width: 16px; height: 16px; border: 1px solid var(--muted); border-radius: 50%; color: var(--muted); font: italic 600 11px / 1 var(--serif); cursor: help; vertical-align: .15em; flex: none; }
+.hint:hover { color: var(--ink); border-color: var(--ink); }
+.danger { display: inline-flex; gap: 3px; align-items: center; vertical-align: middle; }
+.danger i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--muted); }
+.danger i.on { background: var(--c-battle); box-shadow: none; }
+.danger.unknown i { box-shadow: inset 0 0 0 1px var(--rule); }
+.rung { display: inline-flex; align-items: center; gap: var(--s2); }
+.rung .pips { margin: 0; }
+.rung b { font-weight: 600; }
+
+/* ---- a card: a head line (a glyph, a name, a chip) and a body ---- */
+.card { padding: var(--s3) var(--s4); }
+.card .chead { display: flex; align-items: center; gap: var(--s2); color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); margin-bottom: var(--s3); }
+.card .chead .cname { font-weight: 600; }
+.card .caside { margin-left: auto; }
+
+/* ---- a place graph: nodes laid over the edges ---- */
+.graph { position: relative; height: var(--h); margin-top: var(--s3); }
+.graph .gedges { position: absolute; inset: 0; width: 100%; height: 100%; }
+.graph .gedge { stroke: var(--rule); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.graph .gedge.dashed { stroke: var(--muted); stroke-dasharray: 4 5; stroke-width: 1.5; }
+.graph .gedge.go { stroke: var(--ink); stroke-width: 2; stroke-dasharray: none; }
+.graph .gelabel { position: absolute; transform: translate(-50%, -50%); padding: 1px var(--s2); border-radius: var(--radius-pill); background: var(--ground); color: var(--muted); font: 400 var(--t-small) / 1.3 var(--serif); white-space: nowrap; pointer-events: none; }
+.gnode { position: absolute; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: var(--s1); padding: var(--s1); border: 0; border-radius: var(--radius); background: none; color: var(--ink); font: 600 var(--t-body) / 1.2 var(--serif); text-decoration: none; cursor: pointer; }
+.gnode .gdot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--ink); background: var(--surface); transition: transform var(--duration-1); }
+.gnode.stood .gdot { background: var(--ink); }
+.gnode.unseen .gdot { border-color: var(--muted); border-style: dashed; }
+.gnode.unseen { color: var(--muted); }
+.gnode.barred { color: var(--muted); } .gnode.barred .gdot { border-color: var(--muted); border-style: dashed; border-radius: 4px; }
+.gnode.here .gdot { background: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 5px color-mix(in srgb, var(--accent) 18%, transparent); }
+.gnode.here { color: var(--accent); }
+.gnode .gname { padding: 0 var(--s1); background: var(--ground); border-radius: var(--radius); white-space: nowrap; }
+.gnode .gsub { line-height: 1; }
+.gnode:hover .gdot, .gnode:focus-visible .gdot { transform: scale(1.35); }
+.gnode.go { color: var(--ink); }
+.gnode.go .gdot { border-style: solid; border-color: var(--ink); box-shadow: 0 0 0 5px color-mix(in srgb, var(--ink) 9%, transparent); }
+.gnode.go:hover .gname { text-decoration: underline; text-decoration-color: var(--rule); }
+span.gnode { cursor: default; }
+.graph.mini .gnode { font-size: var(--t-small); } .graph.mini .gnode .gdot { width: 12px; height: 12px; }
+.graph.mini { margin-top: 0; }
+.graph.walk .gnode { font-size: var(--t-title); } .graph.walk .gnode .gdot { width: 22px; height: 22px; }
+.graph.walk .gelabel { font-size: var(--t-body); }
+
+/* ---- the sheets and the hover cards (the report's .modal and .tip, restyled only where a prototype needs it) ---- */
+.modal-body .facts { margin-top: var(--s3); }
+.modal-body .answers { display: flex; gap: var(--s2); margin-top: var(--s4); }
+.modal .row { border-bottom: 0; padding: var(--s1) 0; }
+.modal .answers .btn { font-size: var(--t-small); }
+
+/* ---- screens built from the primitives ---- */
+.now { padding: var(--s3) var(--s4); }
+.now .say { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; }
+.chips + .chips { margin-top: var(--s3); }
+.stage .chips { margin-top: var(--s4); }
+.setup { display: flex; align-items: center; gap: var(--s4); margin-top: var(--s5); flex-wrap: wrap; }
+.setup .seg { gap: 0; }
+.setup .seg .btn { border-radius: 0; padding: var(--s2) var(--s3); }
+.setup .seg .btn:first-child { border-radius: var(--radius) 0 0 var(--radius); } .setup .seg .btn:last-child { border-radius: 0 var(--radius) var(--radius) 0; margin-left: -1px; }
+.setup .btn:not(.quiet) { padding: var(--s3) var(--s5); font-size: var(--t-body); }
+.takes { display: flex; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s4); }
+.vtile.take { grid-template-rows: 36px auto; min-width: 120px; cursor: default; }
+.vtile.take.xp { color: var(--xp); } .vtile.take.col { color: var(--col); } .vtile.take.good { color: var(--good); } .vtile.take.muted { color: var(--muted); }
+.vtile.take.loot { flex: 0 1 240px; min-width: 120px; grid-template-rows: 36px auto; }
+.vtile.take.loot .tiles { justify-content: center; padding: 0; color: var(--muted); font: 400 var(--t-body) / 1 var(--serif); }
+.consq { display: inline-flex; align-items: center; gap: var(--s2); margin-top: var(--s4); padding: var(--s1) var(--s3) var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: var(--radius-pill); font: 600 var(--t-body) / 1.4 var(--serif); cursor: help; }
+.consq.bad { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 40%, var(--rule)); } .consq.good { color: var(--good); } .consq.xp { color: var(--xp); }
+.learned { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s4); color: var(--muted); flex-wrap: wrap; }
+.stage .answers { display: flex; gap: var(--s2); margin-top: var(--s5); flex-wrap: wrap; }
+.stage .answers .btn:not(.quiet) { padding: var(--s3) var(--s5); }
+.stage .answers .btn.quiet { padding: var(--s3) var(--s4); }
+.arrival .tags { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s4); margin-top: var(--s4); align-items: center; }
+.arrival .hold { display: flex; flex-wrap: wrap; gap: var(--s3); align-items: center; margin-top: var(--s5); }
+.arrival .premise { margin-top: var(--s5); font: 600 var(--t-title) / 1.4 var(--serif); }
+.arrival .lede { margin-top: var(--s3); }
+.duel { display: grid; grid-template-columns: 1fr 1fr; align-items: start; gap: var(--s4); }
+.duel .card { padding: var(--s3) var(--s4) var(--s4); }
+.duel .card + .card { margin-top: 0; }
+.fighter { display: grid; gap: var(--s3); justify-items: start; }
+.fighter .bars { width: 100%; display: grid; gap: var(--s3); }
+.fighter .bars .meter { width: 100%; height: 10px; }
+.fighter .rings { display: flex; gap: var(--s2); }
+.fighter .chips { margin-top: 0; }
+.moves { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--s3); margin-top: var(--s4); }
+.mtile { padding: var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); display: grid; gap: var(--s3); align-content: start; }
+.mtile > header { display: flex; align-items: center; gap: var(--s2); font: 600 var(--t-body) / 1 var(--serif); }
+.mtile > header .gl { width: 22px; height: 22px; }
+.mtile .go { display: flex; flex-wrap: wrap; gap: var(--s2); justify-content: flex-start; }
+.mtile .go .btn { font-size: var(--t-small); padding: var(--s2) var(--s3); }
+.mtile .aims { display: flex; flex-wrap: wrap; gap: var(--s1); }
+.mtile .aims .tag { background: none; cursor: pointer; text-decoration: none; }
+.mtile .aims .tag.hurt { color: var(--bad); }
+.log3 .log > li { border-bottom: 0; padding: var(--s2) 0; }
+.log3 .log .said { font-size: var(--t-body); line-height: 1.5; }
+.jday { margin-top: var(--s5); }
+.jday:first-of-type { margin-top: var(--s4); }
+.jday h2 { font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); margin: 0 0 var(--s2); }
+.jrow { display: flex; gap: var(--s4); padding: var(--s1) 0; align-items: baseline; }
+.jrow .when { flex: 0 0 44px; color: var(--muted); font-size: var(--t-small); }
+.jday .btn { margin-top: var(--s2); font-size: var(--t-small); }
+.vgrid.beds { grid-template-columns: repeat(auto-fill, minmax(140px, 200px)); margin-top: var(--s4); }

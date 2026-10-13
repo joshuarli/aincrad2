@@ -165,43 +165,53 @@
     // ---- the screens draw, and their buttons are acts
     fresh();
     for (const name of ['you', 'pack', 'shop', 'policy', 'make', 'home']) {
-        const text = stage(name);
-        check(`the ${name} screen draws (three columns, no failure)`, !!screen(name).querySelector('.rail') && !!screen(name).querySelector('.ctx') && text.length > 200 && !/This screen broke|not built yet/.test(text + screen(name).textContent), text.slice(0, 120));
+        const text = stage(name), app = screen(name);
+        check(`the ${name} screen draws (three columns, no failure)`, !!app.querySelector('.rail') && !!app.querySelector('.ctx') && text.length > 20 && !/This screen broke|not built yet/.test(app.textContent), text.slice(0, 120));
     }
     screen('you');
-    check('You shows the three ladders, the body, three skill slots and the traits as dealt', document.querySelectorAll('#app .ladder').length === 3 && document.querySelectorAll('#app .bodybox svg').length === 1 && document.querySelectorAll('#app .srow .part').length >= 3 && /Heavy-footed/.test(stage('you')) && /Steady hands/.test(stage('you')));
-    screen('you'); document.querySelector('#app [data-ui*="slotPick"]').click();
-    check('Change opens the skill chooser', document.querySelectorAll('#app .chooser .btn').length === 12, document.querySelectorAll('#app .chooser .btn').length);
+    check('You is a body, three dials, three skill-slot tiles and the traits as chips', document.querySelectorAll('#app .bigdials .dial').length === 3 && document.querySelectorAll('#app .bodycol svg').length === 1 && document.querySelectorAll('#app .slots .vtile').length === 3 && /Heavy-footed/.test(stage('you')) && /Steady hands/.test(stage('you')));
+    check('every trait chip carries its card and sheet', document.querySelectorAll('#app .traits [data-ref^="trait:"]').length === 13, document.querySelectorAll('#app .traits [data-ref]').length);
+    document.querySelector('#app .slots .vtile').click();
+    check('tapping a slot opens the skill tiles', document.querySelectorAll('#app .more-tray .vtile').length === 12, document.querySelectorAll('#app .more-tray .vtile').length);
+    document.querySelector('#app .more-tray .vtile[data-args*="mixing"]').click();
+    check('tapping a skill slots it', S().self && S().self.slots[0].skill === 'mixing', S().self);
     G.ui.state.slotPick = null;
     screen('shop');
-    check('Shop opens on the general store with its tabs (tavern, grocer, general)', document.querySelectorAll('#app .tabs button').length === 3 && /The general store/.test(document.querySelector('#app main h1').textContent), document.querySelector('#app main h1').textContent);
-    document.querySelectorAll('#app .tabs button')[1].click();
-    check('a tab shows the grocer’s wares', /The grocer/.test(document.querySelector('#app main h1').textContent) && /Flour/.test(stage('shop')));
+    const tabs = document.querySelectorAll('#app .vtabs .vtile');
+    check('Shop opens on the general store with three vendor tabs (tavern, grocer, general)', tabs.length === 3 && document.querySelector('#app .vtabs .vtile.on .vn').textContent === 'The general store', tabs.length);
+    tabs[1].click();
+    check('a tab shows the grocer’s tiles', document.querySelector('#app .vtabs .vtile.on .vn').textContent === 'The grocer' && !!document.querySelector('#app [data-ref="item:Flour"]'));
     const c1 = S().col;
     [...document.querySelectorAll('#app main [data-act="buy"]')].find((b) => /Flour/.test(b.dataset.args)).click();
-    check('clicking Buy buys and the purse and pack update in the rail', S().col === c1 - 4 && held('Flour') === 1 && /296 col/.test(document.querySelector('#app .rail').textContent), S().col);
+    check('tapping the price buys, and the purse and pack update in the rail', S().col === c1 - 4 && held('Flour') === 1 && /296/.test(document.querySelector('#app .rail').textContent), S().col);
     edit((s) => { s.col = 1; });
     G.ui.state.vendor = 'tob-general'; screen('shop');
     [...document.querySelectorAll('#app main [data-act="buy"]')].find((b) => /Herbal Draught/.test(b.dataset.args)).click();
-    check('a click on a ware too dear shows the refusal where it was tried', /insufficient|short|have 1/.test(stage('shop')) || /you have 1/.test(stage('shop')), stage('shop').slice(0, 200));
+    check('a tap on a ware too dear shows the refusal where it was tried', /short|have 1/.test(stage('shop')), stage('shop').slice(0, 200));
     screen('policy');
     document.querySelector('#app main [data-act="set-policy"][data-args*="by-hand"]').click();
-    check('Policy: a click on By hand sets fights and the screen follows', S().policy.fights === 'by-hand' && /Your fights wait for you/.test(stage('policy')));
-    document.querySelector('#app main .talk [data-args*=\'"tavern_talk":4\']').click();
-    check('Policy: the tavern talk pips set the field', S().policy.tavern_talk === 4);
+    check('Policy: a tap on By hand sets fights and the choice follows', S().policy.fights === 'by-hand' && !!document.querySelector('#app main .choice button.on[data-args*="by-hand"]'));
+    document.querySelector('#app main [data-act="set-policy"][data-args*=\'"tavern_talk":4\']').click();
+    check('Policy: the tavern talk choice sets the field', S().policy.tavern_talk === 4);
     edit((s) => { s.col = 500; });
     screen('home'); document.querySelector('#app main [data-act="rent"][data-args*=\'"dwelling":7\']').click();
-    check('Home: Rent takes the dormitory and the screen says where you live', S().self.home && /You live at The Church Dormitory/.test(stage('home')), stage('home').slice(0, 200));
+    check('Home: Rent takes the dormitory and the title says where you live', S().self.home && /Church Dormitory/.test(document.querySelector('#app main h1').textContent), document.querySelector('#app main h1').textContent);
+    check('every dwelling is a name with a card and a sheet', document.querySelectorAll('#app .dgrid [data-ref^="dwelling:"]').length === 9);
     screen('pack');
-    check('Pack lists the worn blade with its durability and the belt', /Recruit’s Practice Blade|Recruit's Practice Blade/.test(stage('pack')) && document.querySelectorAll('#app .ctx .gtile').length === 4);
+    check('Pack shows the worn blade, the belt places and what is carried as tiles', !!document.querySelector('#app .slots6 [data-ref="item:Recruit\'s Practice Blade"]') && document.querySelectorAll('#app .belt4 .itile').length === 4, document.querySelectorAll('#app .belt4 .itile').length);
+    check('the More tile reaches Shop and Make from the Pack', (() => { document.querySelector('#app .more-top .more-tile').click(); return !!document.querySelector('#app .more-tray [href="#/shop"]') && !!document.querySelector('#app .more-tray [href="#/make"]'); })());
+    G.ui.state.more = null;
+    screen('you');
+    check('the More tile reaches Policy, Mind, Knowledge and Home from You', (() => { document.querySelector('#app .more-top .more-tile').click(); return ['policy', 'mind', 'knowledge', 'home'].every((r) => !!document.querySelector(`#app .more-tray [href="#/${r}"]`)); })());
+    G.ui.state.more = null;
 
-    // ---- the shop's counter and the smith's quote are in the real places only
+    // ---- the smith's quote is on the smith's tab only
     fresh();
     screen('shop');
-    check('the Tolbana smith’s temper quote is not on the town’s shop screen', !/Tempering|temper/i.test(stage('shop')) || /Only a smith tempers/.test(stage('shop')));
+    check('the temper quote is not on the town’s shop screen', !document.querySelector('#app [data-act="upgrade"]'));
     edit((s) => { s.loc = 6; s.stood.push(6); s.pack.push({ item: 'Boar Hide', qty: 10 }); });
     G.ui.state.vendor = 'tolbana-smith'; screen('shop');
-    check('at Tolbana the smith’s tab quotes +1 for 50 col and hide 4, "even"', /Tempering/.test(stage('shop')) && /50 col/.test(stage('shop')) && /hide/.test(stage('shop')) && /even/.test(stage('shop')), stage('shop').slice(0, 300));
+    check('at Tolbana the smith’s tab holds the +1 temper', !!document.querySelector('#app [data-act="upgrade"]') && /50 col and 4 hide/.test(document.querySelector('#app [data-act="upgrade"]').dataset.tip), document.querySelector('#app [data-act="upgrade"]') && document.querySelector('#app [data-act="upgrade"]').dataset.tip);
     G.ui.state.vendor = null;
 
     out.insertAdjacentHTML('beforeend', `\nSELF SMOKE: ${passed} passed, ${failed} failed\n`);

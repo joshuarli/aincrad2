@@ -49,3 +49,53 @@ h3.sub { margin: var(--s3) 0 0; font: 600 var(--t-small) / 1 var(--serif); color
 .temper .track { position: relative; height: 4px; border-radius: 2px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--rule); }
 .temper .track i { position: absolute; top: -4px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--surface); }
 .pick .btn.off { color: var(--muted); }
+
+/* ---- the simplified screens: cards, chips, tiles ---- */
+.cards { display: grid; gap: var(--s4); margin-top: var(--s4); }
+.card.ask .said { margin: 0; font: 400 var(--t-body) / 1.4 var(--serif); }
+.card.ask .answers { display: flex; gap: var(--s2); margin-top: var(--s3); }
+.card.ask.first { border-left: 3px solid var(--accent); }
+.gchips { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin-top: var(--s3); }
+.gchip { display: inline-flex; align-items: center; gap: var(--s1); padding: var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: 999px; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.gchip .gl { width: 14px; height: 14px; }
+.gchip b { font-weight: 400; color: var(--ink); }
+.winbar { display: block; margin-top: var(--s3); width: 100%; }
+.band { margin-top: var(--s5); }
+.band h2.tiny { margin: 0 0 var(--s2); font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); display: flex; gap: var(--s2); align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); align-items: center; }
+.pchip.promise .badge { margin-left: var(--s1); }
+.pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); margin-top: var(--s4); }
+.pcell { display: grid; gap: var(--s2); padding: var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); }
+.pcell .ladders { display: flex; gap: var(--s3); align-items: center; }
+.pcell .num { margin-left: auto; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.pcell .seen { display: flex; gap: var(--s2); align-items: baseline; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.pcell .mini { margin-left: auto; display: inline-flex; gap: var(--s2); }
+.pcell .mini a { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius); }
+.pcell .mini a:hover { background: var(--sunken); }
+.pcell .mini .gl { width: 16px; height: 16px; }
+.controls { display: flex; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s4); align-items: center; }
+.field.wide { width: auto; min-width: 220px; max-width: 100%; }
+.tellrow { display: flex; gap: var(--s2); align-items: center; margin-top: var(--s3); flex-wrap: wrap; }
+.pick { display: inline-flex; align-items: center; }
+.pick.on .pchip { border-color: var(--ink); }
+.pickgo { display: inline-grid; place-items: center; width: 24px; height: 24px; color: var(--muted); }
+.pickgo .gl { width: 14px; height: 14px; }
+h1.display .sub { font-size: var(--t-body); color: var(--muted); font-weight: 400; margin-left: var(--s2); }
+.card.result .gchips { margin-top: 0; }
+.bchip { display: inline-flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s3) var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--ink); font: 400 var(--t-small) / 1.2 var(--serif); cursor: pointer; text-align: left; }
+.bchip:hover, .bchip:focus-visible { border-color: var(--ink); }
+.bchip.fresh { box-shadow: inset 0 0 0 1px var(--accent); }
+.bchip .bn small { margin-left: var(--s2); color: var(--muted); }
+.cring { width: 18px; height: 18px; flex: none; }
+.cring circle { fill: none; stroke-width: 2.5; }
+.cring .t { stroke: var(--sunken); }
+.cring .a { stroke: var(--ink); stroke-linecap: round; }
+.adot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); opacity: .35; flex: none; }
+.adot.a1 { opacity: .5; } .adot.a2 { opacity: .65; } .adot.a3 { opacity: .8; } .adot.a4, .adot.a5 { opacity: 1; }
+.chips.beliefs .by { font: 400 var(--t-small) / 1 var(--serif); margin-left: calc(-1 * var(--s1)); }
+.chain { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-top: var(--s4); }
+.chain .arrow { color: var(--muted); display: inline-grid; place-items: center; }
+.chain .arrow .gl { width: 14px; height: 14px; }
+.terms { display: flex; gap: var(--s4); align-items: center; margin-top: var(--s5); flex-wrap: wrap; }
+.temper .axis { grid-template-columns: 76px minmax(0, 1fr) 84px; }
+.temper .axis .w { grid-column: auto; margin: 0; font: 600 var(--t-small) / 1.2 var(--serif); }

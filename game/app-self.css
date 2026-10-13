@@ -1,126 +1,70 @@
-/* app-self.css: the screens about the person and their goods (You, Pack, Shop, Policy, Make, Home). Layout only; every colour and length is a
-   token of report-style/tokens.css or a size a drawing needs (a ring, a tile, a cell). Two pieces are shared by these screens: the ladder (a gauge
-   with the pack's own rungs under it) and the choice (one of a few settings, each a button that is an instant act). */
+/* app-self.css: You, Pack, Shop, Policy, Make, Home. Pictures first: tiles with one small button under them, segmented choices, a health bar with two marks.
+   Layout only; every colour and length is a token of report-style/tokens.css or a size a picture needs (a tile, a ring, a body). */
 
-/* ---- the ladder: a gauge, the rungs the pack gives it, the rung the person stands on in bold ---- */
-.ladder { margin-top: var(--s3); }
-.ladder .top { display: flex; justify-content: space-between; align-items: baseline; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.ladder .top b { font: 600 var(--t-body) / 1 var(--serif); color: var(--ink); }
-.ladder .top .muted { font-weight: 400; }
-.ladder .track { position: relative; display: block; margin-top: var(--s2); }
-.ladder .track .meter { display: block; width: 100%; }
-.ladder .track > i { position: absolute; top: -2px; bottom: -2px; left: calc(var(--at) * 1%); width: 1px; background: var(--muted); opacity: .6; }
-.ladder .track > b { position: absolute; bottom: calc(100% + var(--s1)); left: calc(var(--at) * 1%); transform: translateX(-50%); font: 600 var(--t-small) / 1 var(--serif); white-space: nowrap; color: var(--ink); }
-.ladder .track > i.set { width: 2px; background: var(--ink); opacity: 1; top: -4px; bottom: -4px; }
-.ladder .track > i.mark { width: 2px; background: var(--bad); opacity: 1; top: -4px; bottom: -4px; }
-.ladder.marked .track { margin-top: var(--s4); }
-.ladder .words { position: relative; display: block; height: var(--s3); margin-top: var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.ladder .words > i { position: absolute; left: calc(var(--at) * 1%); font-style: normal; white-space: nowrap; transform: translateX(-1px); }
-.ladder .words > i.is { color: var(--ink); font-weight: 600; }
-.ladder .words > i.first { left: 0; }
+/* ---- You ---- */
+.selfrow { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: var(--s6, 48px); align-items: center; margin-top: var(--s5); }
+.bodycol { display: grid; justify-items: center; gap: var(--s2); }
+.bodycol .body { grid-template-columns: 1fr; justify-items: center; }
+.bodycol .body svg { width: 120px; }
+.bigdials { display: flex; justify-content: space-around; }
+.bigdials .dial { zoom: 1.7; }
+.slots { margin-top: var(--s5); grid-template-columns: repeat(3, minmax(0, 180px)); }
+.slots + .more-tray { margin-top: var(--s3); }
+.traits { margin-top: var(--s5); }
 
-/* ---- a row that leads with a small label and ends with what can be done to it ---- */
-.srow { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
-.srow .part { width: 76px; flex: none; color: var(--muted); font: 400 var(--t-small) / 1.3 var(--serif); }
-.srow .grow { flex: 1; min-width: 0; }
-.srow.empty .grow { color: var(--muted); }
-.srow .btn, .offer .btn, .carried .btn { padding: var(--s1) var(--s3); font-size: var(--t-small); white-space: nowrap; }
-.srow .detail, .offer .detail, .carried .detail { display: block; }
-.chooser { display: flex; flex-wrap: wrap; gap: var(--s1); padding: var(--s2) 0 var(--s3); border-bottom: 1px solid var(--rule); }
-.chooser .btn { padding: var(--s1) var(--s2); font-size: var(--t-small); }
-.chooser .note { flex-basis: 100%; color: var(--muted); font: 400 var(--t-small) / 1.4 var(--serif); }
+/* ---- a tile with one small button under it ---- */
+.tiles { display: flex; flex-wrap: wrap; gap: var(--s3) var(--s3); align-items: flex-start; }
+.tcol { display: inline-grid; justify-items: center; gap: var(--s2); }
+.tcol .tbtn + .tbtn { margin-top: calc(-1 * var(--s1)); }
+.tbtn { cursor: pointer; padding: 2px var(--s2); border: 1px solid var(--rule); border-radius: var(--radius-pill); background: var(--surface); color: var(--ink); font: 400 var(--t-small) / 1.3 var(--serif); white-space: nowrap; }
+.tbtn:hover { border-color: var(--ink); }
+.tbtn.col { color: var(--col); font-weight: 600; background: color-mix(in srgb, var(--col) 10%, var(--surface)); }
+.tbtn.off { color: var(--muted); background: transparent; border-style: dashed; }
+.itile.sm { width: 32px; height: 32px; border-width: 1px; } .itile.sm .ic { width: 24px; height: 24px; }
+.itile.sm .badge { right: -4px; bottom: -6px; font-size: 10px; }
+.itile.blank.sm { font-size: var(--t-body); }
+.group { margin-top: var(--s5); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.group + .tiles { margin-top: var(--s3); }
 
-/* ---- traits as dealt ---- */
-.trait { color: var(--lore); }
-.trait.flaw { color: var(--bad); }
-.trait small { color: var(--muted); font-size: var(--t-small); }
-.row.traits { align-items: baseline; }
-.row.traits .k { width: 84px; flex: none; color: var(--muted); font: 400 var(--t-small) / 1.55 var(--serif); }
-.row.traits .v { flex: 1; }
-.row.traits > :last-child { white-space: normal; }
+/* ---- Pack ---- */
+.cells { display: inline-flex; gap: var(--s1); align-items: center; vertical-align: middle; margin-left: var(--s3); }
+.cells i { width: 16px; height: 16px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--rule); background: var(--sunken); }
+.cells i.taken { background: var(--muted); box-shadow: none; }
+.cells i.over { background: var(--bad); box-shadow: none; }
+.slots6 { display: grid; grid-template-columns: repeat(6, max-content); gap: var(--s4); margin-top: var(--s5); justify-content: start; align-items: start; }
+.slots6 .itile { width: 72px; height: 72px; } .slots6 .itile .ic { width: 56px; height: 56px; }
+.slots6 .itile.blank { font-size: var(--t-title); }
+.belt4 { display: flex; gap: var(--s3); align-items: flex-start; margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--rule); }
+.belt4 .mark { align-self: center; color: var(--muted); } .belt4 .mark .gl { width: 22px; height: 22px; }
+.carry { margin-top: var(--s5); gap: var(--s4); }
 
-/* ---- the body diagram, larger on the You screen ---- */
-.bodybox .srow .part { width: 60px; }
-.bodybox { display: grid; grid-template-columns: 104px 1fr; gap: var(--s4); align-items: start; }
-.bodybox .body { grid-template-columns: 1fr; margin-top: var(--s2); justify-items: center; }
-.bodybox .body svg { width: 104px; }
-.bodybox .body figcaption { text-align: center; }
+/* ---- Shop and Make ---- */
+.vtabs { grid-template-columns: repeat(auto-fill, minmax(120px, 160px)); }
+.vtabs .vtile { min-height: 76px; }
+.work { margin-top: var(--s4); padding: var(--s3) var(--s4); border-left: 3px solid var(--accent); }
+.stock { gap: var(--s4) var(--s3); }
+.rgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--s4); margin-top: var(--s4); }
+.rtile { display: grid; justify-items: center; gap: var(--s3); padding: var(--s4) var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+.rtile .ings { display: flex; gap: var(--s3); flex-wrap: wrap; justify-content: center; min-height: 32px; }
 
-/* ---- the choice: one of a few settings, each an instant act; the chosen one is heavy, not ink-filled (ink is the one primary answer) ---- */
+/* ---- Policy: segmented choices, a health bar with two marks ---- */
 .choice { display: inline-flex; flex-wrap: wrap; border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; }
 .choice button { cursor: pointer; background: transparent; border: 0; border-left: 1px solid var(--rule); padding: var(--s2) var(--s3); font: 400 var(--t-body) / 1 var(--serif); color: var(--muted); white-space: nowrap; }
 .choice button:first-child { border-left: 0; }
 .choice button:hover { color: var(--ink); background: var(--sunken); }
 .choice button.on { color: var(--ink); font-weight: 600; background: var(--surface); box-shadow: inset 0 -2px 0 var(--ink); }
-.reflex { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--s4); align-items: center; padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
-.reflex .what { font: 600 var(--t-body) / 1.3 var(--serif); }
-.reflex .says { color: var(--muted); font: 400 var(--t-small) / 1.45 var(--serif); margin-top: var(--s1); max-width: 62ch; }
-.reflex .says b { color: var(--ink); font-weight: 600; }
-.reflex .reads { margin-top: var(--s1); font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
-.reflex .reads .tag { margin-right: var(--s1); }
-.talk { display: inline-flex; gap: var(--s1); }
-.talk button { cursor: pointer; width: 32px; height: 32px; border-radius: 50%; border: 1px solid var(--rule); background: transparent; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.talk button.on { background: var(--ink); color: var(--surface); border-color: var(--ink); }
-.talk button:hover { color: var(--ink); }
-.talk button.on:hover { color: var(--surface); }
-
-/* ---- the vendors of a place or the stations of a town, one chosen ---- */
-.tabs { display: flex; flex-wrap: wrap; gap: var(--s4); margin-top: var(--s3); border-bottom: 1px solid var(--rule); }
-.tabs button { cursor: pointer; background: transparent; border: 0; padding: var(--s2) 0; font: 400 var(--t-body) / 1.2 var(--serif); color: var(--muted); }
-.tabs button small { font: 400 var(--t-small) / 1 var(--serif); margin-left: var(--s1); }
-.tabs button.on { color: var(--ink); font-weight: 600; box-shadow: 0 2px 0 var(--ink); }
-.tabs button.off { opacity: .6; }
-
-/* ---- a thing to buy, make or take on: its name and what it asks, then its price and the way to take it ---- */
-.wares { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--s5); }
-.offer { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); min-width: 0; }
-.offer .name { display: flex; align-items: center; min-width: 0; gap: var(--s2); }
-.offer .name .what { font: 600 var(--t-body) / 1.3 var(--serif); }
-.offer .name > span { display: block; min-width: 0; }
-.offer .name .ic { flex: none; }
-.offer .end { display: flex; align-items: center; gap: var(--s3); flex: none; }
-.offer .price { font: 600 var(--t-body) / 1 var(--serif); color: var(--col); white-space: nowrap; }
-.offer .btn.off { opacity: .7; }
-.offer.held .what { font-weight: 400; }
-.group { margin-top: var(--s4); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); padding-bottom: var(--s1); border-bottom: 1px solid var(--rule); }
-.group:first-child { margin-top: 0; }
-.ingredients { display: inline-flex; gap: var(--s3); flex-wrap: wrap; }
-.ingredients span { white-space: nowrap; display: inline-flex; align-items: center; }
-.ingredients .lacking { color: var(--bad); }
-.marks { display: inline-flex; gap: var(--s1); flex-wrap: wrap; }
-.marks .tag { font-size: var(--t-small); }
-
-/* ---- gear and the pack ---- */
-.meter.dur { --fill: var(--muted); width: 72px; }
-.meter.dur.low { --fill: var(--bad); }
-.worn .srow .what { font: 600 var(--t-body) / 1.3 var(--serif); }
-.worn .srow.empty .what { font-weight: 400; }
-.cells { display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; }
-.cells i { width: 18px; height: 18px; border-radius: 3px; box-shadow: inset 0 0 0 1px var(--rule); background: var(--sunken); }
-.cells i.taken { background: var(--muted); box-shadow: none; }
-.cells i.over { background: var(--bad); box-shadow: none; }
-.tiles { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s2); }
-.gtile { position: relative; width: 48px; height: 48px; display: grid; place-items: center; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
-.gtile .ic { width: 38px; height: 38px; margin: 0; }
-.gtile b { position: absolute; right: 3px; bottom: 1px; font: 600 var(--t-small) / 1 var(--serif); }
-.gtile.empty { border-style: dashed; background: transparent; }
-.gtile[data-rarity="poor"] { border-color: var(--rarity-poor); } .gtile[data-rarity="common"] { border-color: var(--rarity-common); }
-.gtile[data-rarity="uncommon"] { border-color: var(--rarity-uncommon); } .gtile[data-rarity="rare"] { border-color: var(--rarity-rare); }
-.carried .srow .what { font: 600 var(--t-body) / 1.3 var(--serif); }
-.carried .srow .acts { display: flex; gap: var(--s1); flex: none; }
-.bars { display: grid; gap: var(--s2); margin-top: var(--s2); }
-.bars .bar { display: grid; grid-template-columns: 56px 1fr 56px; gap: var(--s2); align-items: center; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.bars .bar .meter { width: 100%; --fill: var(--muted); }
-.bars .bar b { color: var(--ink); text-align: right; font-weight: 600; }
-
-/* ---- a health bar with two marks, and a level ladder ---- */
-.hpbar { position: relative; margin: var(--s4) 0 var(--s3); }
+.prow { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: center; gap: var(--s4); padding: var(--s3) 0; }
+.prow .choice { justify-self: start; flex-wrap: nowrap; }
+.plabel { display: inline-flex; align-items: center; gap: var(--s3); }
+.plabel .gl { width: 22px; height: 22px; color: var(--muted); }
+.plabel b { font: 600 var(--t-body) / 1 var(--serif); }
+.hpbar { position: relative; margin: var(--s6, 48px) 0 var(--s6, 48px); }
 .hpbar .meter { display: block; width: 100%; }
-.hpbar i { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--ink); left: calc(var(--at) * 1%); }
-.hpbar b.low { bottom: auto; top: calc(100% + var(--s2)); }
-.hpbar { margin-bottom: var(--s5); }
-.hpbar b { position: absolute; bottom: calc(100% + var(--s2)); left: calc(var(--at) * 1%); transform: translateX(-50%); font: 600 var(--t-small) / 1 var(--serif); white-space: nowrap; }
-.levels .row.now-level { font-weight: 600; }
-.levels .row.now-level .detail { color: var(--ink); }
-.dwell .row { align-items: center; }
-.refused { border-left: 3px solid var(--bad); }
+.hpbar i { position: absolute; top: -5px; bottom: -5px; width: 2px; background: var(--ink); left: calc(var(--at) * 1%); }
+.hpbar b { position: absolute; bottom: calc(100% + var(--s3)); left: calc(var(--at) * 1%); transform: translateX(-50%); font: 600 var(--t-small) / 1 var(--serif); white-space: nowrap; }
+.hpbar b.low { bottom: auto; top: calc(100% + var(--s3)); }
+
+/* ---- Home ---- */
+.dgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: var(--s4); margin-top: var(--s4); }
+.dtile { display: grid; gap: var(--s3); justify-items: start; padding: var(--s3) var(--s4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+.dtile.mine { border-color: var(--good); }

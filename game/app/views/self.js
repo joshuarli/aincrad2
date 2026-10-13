@@ -77,25 +77,14 @@
     const GROUPS = [['weapon', 'Weapons'], ['armor', 'Armor'], ['consumable', 'Remedies and field tools'], ['tool', 'Tools'], ['book', 'Books'], ['page', 'Pages'], ['drink', 'Drinks'], ['ingredient', 'Ingredients'],
         ['seed', 'Seeds and cuttings'], ['material', 'Materials'], ['unclassified', 'Other wares']];
 
-    // ---- shared drawing ---------------------------------------------------------------------------------------------------------
-    const gearLine = (n) => {
-        const g = X().gear[n];
-        if (!g) return '';
-        if (g.power !== undefined) return `${g.family} · power ${g.power} · ${g.hands === 2 ? 'two hands' : 'one hand'} · durability ${g.integrity}`;
-        const p = g.protection || {};
-        return `${g.slot} · slash ${p.slash || 0} · pierce ${p.pierce || 0} · blunt ${p.blunt || 0} · durability ${g.integrity}`;
-    };
-    const itemRef = (n, extra, label) => {
-        const it = D().items[n] || {};
-        const lines = [n, it.lede, gearLine(n), extra].filter(Boolean).join('\n');
-        return ui.ref('item', label || n, { rarity: rarityOf(n), tip: lines, icon: it.icon });
-    };
-    const tile = (n, qty, extra) => html`<span class="gtile" data-rarity="${rarityOf(n)}" data-tip="${[n, (D().items[n] || {}).lede, gearLine(n), extra].filter(Boolean).join('\n')}" tabindex="0">${ui.icon((D().items[n] || {}).icon)}${qty > 1 ? html`<b>${qty}</b>` : ''}</span>`;
+    // ---- shared drawing: pictures first; the words are the hover cards (ui.itemTile and ui.ref carry the id, so every name opens its sheet) ----------
     const choice = (act, field, value, opts) => html`<span class="choice">${opts.map(([v, label, tip]) => html`<button type="button" class="${v === value ? 'on' : ''}" data-act="${act}" data-args='${JSON.stringify({ [field]: v })}'${tip ? raw(` data-tip="${ui.esc(tip)}"`) : ''}>${label}</button>`)}</span>`;
-    const tabs = (key, current, list) => html`<div class="tabs" role="tablist">${list.map(([id, label, note, off]) => html`<button type="button" role="tab" class="${id === current ? 'on' : ''}${off ? ' off' : ''}" data-ui='${JSON.stringify({ [key]: id })}'>${label}${note ? html`<small>${note}</small>` : ''}</button>`)}</div>`;
-    const head = (s, kind, title, lede) => html`${ui.when(s)}<div class="kind" style="margin-top:var(--s3)">${kind}</div><h1 class="display" style="margin-top:var(--s2)">${title}</h1>${lede ? html`<p class="lede">${lede}</p>` : ''}`;
-    const cells = (used, max) => html`<span class="cells" data-tip="Places in the pack: ${used} of ${max}${used > max ? '\nOver full: the shops let a stack of food in without asking for room' : ''}">${Array.from({ length: Math.max(max, used) }, (_, i) => html`<i class="${i < used ? (i >= max ? 'over' : 'taken') : ''}"></i>`)}</span>`;
-    const durMeter = (v, max, tip) => ui.meter('dur' + (v / max < 0.5 ? ' low' : ''), (100 * v) / max, tip);
+    const cells = (used, max) => html`<span class="cells" data-tip="Places in the pack\n${used} of ${max}${used > max ? '\nOver full: a shop lets food in without asking for room' : ''}" tabindex="0">${Array.from({ length: Math.max(max, used) }, (_, i) => html`<i class="${i < used ? (i >= max ? 'over' : 'taken') : ''}"></i>`)}</span>`;
+    // A tile with one small button under it: what can be done to the thing (a price to buy, a verb to use).
+    const tcol = (tile, button) => html`<span class="tcol">${tile}${button}</span>`;
+    const tbtn = (act, args, label, o = {}) => raw(`<button type="button" class="tbtn${o.tone ? ' ' + o.tone : ''}${o.off ? ' off' : ''}" data-act="${ui.esc(act)}" data-args='${ui.esc(JSON.stringify(args || {}))}'${o.tip ? ` data-tip="${ui.esc(o.tip)}"` : ''}>${ui.esc(label)}</button>`);
+    const blank = (label) => html`<span class="itile blank" data-tip="${label}\nNothing" tabindex="0">·</span>`;
+    const wearBadge = (v, max) => ui.badge(`${v}`, { tone: v / max < 0.5 ? 'bad' : '', tip: `Durability ${v} of ${max}` });
 
     // ---- conditions --------------------------------------------------------------------------------------------------------------
     function addCondition(s, key, grade) {
@@ -394,196 +383,124 @@
         const name = me.home.name; me.home = null;
         return { feed: `Gave up ${name}. The rent already paid is not returned.`, kind: 'event', journal: `${D().me.name} gave up ${name}.` };
     });
-
     // =====================================================================================================================================
-    // VIEWS
+    // VIEWS: a picture first, a word second. Names are passed to the shared helpers by id, so each shows its hover card and opens its sheet.
     // =====================================================================================================================================
-    // ---- a ladder: a gauge and the pack's own rungs under it -----------------------------------------------------------------------------
-    // `scale` is a row of G.self.scales, `v` the figure on the scale's own unit, `top` its top (1000, or 100 for stress), `marks` [{at, label, bad}] drawn on the track.
-    function ladder({ label, shown, of, v, top, scale, meter, marks = [], note, tip }) {
-        const here = word(scale, v), pos = (r) => (100 * r) / top;
-        return html`<div class="ladder${marks.length ? ' marked' : ''}"><div class="top"><span>${label}</span><b>${shown} <span class="muted">of ${of}${note ? ' · ' + note : ''}</span></b></div>
-            <span class="track">${meter}${scale.rungs.map(([r]) => html`<i style="--at:${pos(r)}"></i>`)}${marks.map((m) => html`<i class="${m.bad ? 'mark' : 'set'}" style="--at:${m.at}"></i><b style="--at:${m.at}">${m.label}</b>`)}</span>
-            <span class="words"><i class="first${here === scale.below ? ' is' : ''}" style="--at:0">${scale.below}</i>${scale.rungs.map(([r, w]) => html`<i class="${w === here ? 'is' : ''}" style="--at:${pos(r)}">${w}</i>`)}</span></div>`;
-    }
+    const SKILL_GLYPH = { combat: 'strike', smithing: 'make', searching: 'search', tailoring: 'make', carpentry: 'make', cooking: 'make', mixing: 'gem', fishing: 'explore', 'first-aid': 'heart', foraging: 'explore', stalking: 'hunt', gardening: 'star' };
 
-    // ---- 20 · You ---------------------------------------------------------------------------------------------------------------------------------
-    function skillRows(s) {
-        const me = mine(s), P = X().scales.proficiency, picking = ui.state.slotPick;
-        const ORD = ['First', 'Second', 'Third'];
-        const aptitude = (sk) => X().traits.some((t) => t.kind === 'Aptitudes' && t.name.toLowerCase() === sk);
-        return [0, 1, 2].map((i) => {
-            const slot = me.slots[i], locked = i === 2 && s.level < 2;
-            const body = slot
-                ? html`<strong>${fmt.cap(slot.skill)}</strong> <span class="detail">${(() => { const p = profOf(s, slot); return p ? `${word(P, p)} · ${p} of 1,000` : P.below; })()}</span>`
-                : html`${locked ? 'Closed' : 'Empty'} <span class="detail">${locked ? 'opens at level 2' : 'nothing growing'}</span>`;
-            return html`<div class="srow${slot ? '' : ' empty'}"><span class="part">${ORD[i]}</span><span class="grow">${body}</span>${locked ? '' : ui.setUi({ slotPick: picking === i ? null : i }, slot ? 'Change' : 'Slot a skill')}</div>
-                ${picking === i && !locked ? html`<div class="chooser">${X().skills.map((sk) => {
-                    const other = me.slots.some((x, j) => x && x.skill === sk && j !== i);
-                    return ui.btn('set-skill-slot', { slot: i, skill: sk }, html`${fmt.cap(sk)}${aptitude(sk) ? ' · aptitude' : ''}`, { cls: other ? 'off' : '', tip: other ? 'Already in another slot' : aptitude(sk) ? `You have an aptitude for ${sk}` : '' });
-                })}<span class="note">A skill grows only while it is slotted; putting another in its place erases what it had learned. The third slot opens at level 2.</span></div>` : ''}`;
-        });
-    }
+    // A dwelling is a thing the person may know of: its card, and its sheet with the one button that rents it.
+    ui.know.dwelling = (id) => {
+        const d = X().dwellings.find((x) => x.id === Number(id));
+        if (!d) return null;
+        const s = G.state, mineHome = (s.self || {}).home;
+        return {
+            kind: 'place', know: 'dwelling', id: d.id, title: d.name,
+            tip: [`${d.tenure === 'lease' ? 'A lease' : 'A room to let'} · ${d.comfort}`, `${d.col} col a week · ${d.free} free ${d.free === 1 ? 'bed' : 'beds'}`, d.features.length ? d.features.join(' · ') : ''].filter(Boolean),
+            sheet: () => ({ eyebrow: d.tenure === 'lease' ? 'A lease' : 'A room to let', lede: fmt.first(d.text),
+                facts: [['Weekly', `${d.col} col`], ['Beds free', String(d.free)], ['Comfort', d.comfort], ['To furnish', `${d.slots} places`]],
+                sections: [{ title: 'The drawback', body: [html`<p class="detail">${d.drawback}</p>`] }],
+                actions: mineHome && mineHome.id === d.id ? undefined : ui.primary('rent', { dwelling: d.id }, `Rent, ${d.col} col`) }),
+        };
+    };
 
+    // ---- 20 · You ----------------------------------------------------------------------------------------------------------------------
     G.views.you = (s, route) => {
-        const me = D().me, X_ = X(), L = X_.scales, sl = mine(s);
-        const healthPm = Math.round((1000 * s.hp) / s.hpMax), capped = !D().levels[s.level + 1];
-        const fatigueWord = word(L.fatigue, s.fatigue), here = D().places[s.loc], bunk = here.beds && here.beds.find((b) => b.bed === 'bunk');
+        const me = D().me, L = X().scales, sl = mine(s), here = D().places[s.loc], capped = !D().levels[s.level + 1];
+        const healthPm = Math.round((1000 * s.hp) / s.hpMax), picking = ui.state.slotPick;
+        const fatigueWord = word(L.fatigue, s.fatigue), bunk = here.beds && here.beds.find((b) => b.bed === 'bunk');
         const failure = G.failureBox(route);
-        let accent = failure;
-        if (!accent && s.fatigue >= 550) {
-            accent = ui.now(`You are ${fatigueWord}.`, `Fatigue ${fmt.n(s.fatigue)} of 1,000. From 750 you are spent, and from 900 exhausted.${here.inn ? ` A bunk at the inn is ${bunk.col} col; the rough is free.` : ' There is no inn here.'}`,
-                here.inn ? html`${ui.link('#/rest', 'Rest at the inn', { btn: true, quiet: false })}` : html`${ui.link('#/travel', 'Choose a way back', { btn: true, quiet: false })}`);
-        } else if (!accent && healthPm < 700) {
-            accent = ui.now(`Your health is ${word(L.health, healthPm)}.`, `${s.hp} of ${s.hpMax}. ${s.injuries.length ? 'Wounds are still mending.' : ''}`, here.inn ? ui.link('#/rest', 'Rest at the inn', { btn: true, quiet: false }) : '');
-        }
-        const conds = s.conditions.filter((c) => c.until > s.t).map((c) => ({ c, d: D().conditions[c.key] })).filter((x) => x.d);
-        const byPart = new Map();
-        s.injuries.forEach((i) => { const l = byPart.get(i.part) || []; l.push(i); byPart.set(i.part, l); });
-        const marks = [{ at: s.policy.potion_below / 10, label: 'drink' }, { at: s.policy.retreat_below / 10, label: 'leave' }];
-        const groups = ['Gifts', 'Flaw', 'Aptitudes', 'Knack', 'Keeping'];
+        const accent = failure || (s.fatigue >= 550 ? ui.now(`You are ${fatigueWord}.`, null, here.inn ? ui.link('#/rest', 'Rest at the inn', { btn: true, quiet: false }) : ui.link('#/travel', 'Choose a way back', { btn: true, quiet: false })) : '');
+        const dial = (label, kind, value, max, glyph, words) => ui.dial({ label, kind, value, max, glyph, show: value, tip: `${label} ${fmt.n(value)} of ${fmt.n(max)}\n${words}` });
+        const conds = s.conditions.filter((c) => c.until > s.t && D().conditions[c.key]);
+        const ORD = ['First', 'Second', 'Third'];
+        const profWord = (slot) => { const p = profOf(s, slot); return p ? word(L.proficiency, p) : L.proficiency.below; };
+        const slotTile = (i) => {
+            const slot = sl.slots[i], locked = i === 2 && s.level < 2;
+            if (locked) return ui.verb('Closed', { glyph: 'plus', off: true, tip: `${ORD[i]} slot\nOpens at level 2` });
+            if (!slot) return ui.verb('Empty', { glyph: 'plus', set: { slotPick: picking === i ? null : i }, on: picking === i, tip: `${ORD[i]} slot\nEmpty: slot a skill` });
+            const p = profOf(s, slot);
+            return ui.verb(fmt.cap(slot.skill), { glyph: SKILL_GLYPH[slot.skill] || 'star', cost: profWord(slot), set: { slotPick: picking === i ? null : i }, on: picking === i, tip: `${ORD[i]} slot · ${fmt.cap(slot.skill)}\n${p ? `${p} of 1,000` : 'Untrained'}\nChange: what it had learned is erased` });
+        };
+        const aptitude = (sk) => X().traits.some((t) => t.kind === 'Aptitudes' && t.name.toLowerCase() === sk);
+        const byPart = [...new Set(s.injuries.map((i) => partName(i.part)))];
         return {
             title: 'You',
-            main: html`${head(s, 'You', me.name, me.outside.replace(/^a /, 'A '))}
-                ${ui.facts([['Level', String(s.level)], ['Experience', capped ? fmt.n(s.xp) : `${fmt.n(s.xp)} of ${fmt.n(s.xpNext)}`, 'xp'], ['Purse', `${fmt.n(s.col)} col`, 'col'], ['Background', me.background.split(' · ').slice(0, 2).join(', ')]])}
+            main: html`<h1 class="display">${ui.person(me.id)} ${ui.badge(`Level ${s.level}`, { tone: 'xp', tip: `Level ${s.level}\n${G.xpToText(s)}` })}</h1>
                 ${accent}
-                ${ladder({ label: 'Health', shown: s.hp, of: s.hpMax, v: healthPm, top: 1000, scale: L.health, meter: ui.meter('hp', healthPm / 10, `Health ${s.hp} / ${s.hpMax}`), marks, note: word(L.health, healthPm) })}
-                ${ladder({ label: 'Fatigue', shown: fmt.n(s.fatigue), of: '1,000', v: s.fatigue, top: 1000, scale: L.fatigue, meter: ui.meter('fatigue', s.fatigue / 10, `Fatigue ${s.fatigue} / 1,000`), note: fatigueWord })}
-                ${ladder({ label: 'Stress · nerve', shown: s.stress, of: '100', v: s.stress, top: 100, scale: L.stress, meter: ui.meter('stress', s.stress, `Stress ${s.stress} / 100`), marks: [{ at: X_.nerve.shakenAt, label: `shaken from ${X_.nerve.shakenAt}`, bad: true }], note: word(L.stress, s.stress) })}
-                <div class="cols" style="margin-top:var(--s4)"><div>
-                    <section class="section" style="margin-top:0"><h2>The body</h2><div class="bodybox">${ui.body(s.injuries)}<div>
-                        ${byPart.size ? [...byPart].map(([part, list]) => {
-                            const wounds = list.map((i) => i.wound || 'hurt'), mend = Math.max(...list.map((i) => i.mendsAt));
-                            const kinds = [...new Set(wounds)].map((w) => { const n = wounds.filter((x) => x === w).length; return n > 1 ? `${n} × ${w}` : w; });
-                            return html`<div class="srow"><span class="part">${partName(part)}</span><span class="grow">${kinds.join(', ')} <span class="detail">light · mends day ${fmt.day(mend)}, ${fmt.clock(mend)}</span></span></div>`;
-                        }) : html`<p class="unheard">Nothing is hurt.</p>`}
-                        <a class="more" href="#/here">${here.care ? 'The town’s healer: ' + here.care.replace(/^the town's healer \(/, '').replace(/\)$/, '') + '.' : 'There is no healer here.'}</a></div></div></section>
-                    <section class="section"><h2>Conditions</h2>${conds.length ? conds.map(({ c, d }) => ui.row(html`<span class="ref" data-tip="${d.title}\n${d.text}" tabindex="0">${d.title}${c.grade ? ' ' + roman(c.grade) : ''}</span>`, c.until >= 1e9 ? 'lasting' : `${fmt.span(Math.max(1, c.until - s.t))} left`)) : html`<p class="unheard">No condition is on you.</p>`}</section>
-                </div><div>
-                    <section class="section" style="margin-top:0"><h2>Skills · three slots</h2>${skillRows(s)}<a class="more">${(() => { const w = wins(s); return w ? `Combat has grown ${COMBAT_PER_WIN} of 1,000 for each of the ${w} fights you won.` : 'A skill grows only while it is slotted.'; })()}</a></section>
-                    <section class="section"><h2>As dealt</h2>${groups.map((g) => { const list = X_.traits.filter((t) => t.kind === g); return html`<div class="row traits"><span class="k">${g}</span><span class="v">${list.map((t, i) => html`${i ? ' · ' : ''}<span class="trait${g === 'Flaw' ? ' flaw' : ''}" data-tip="${t.full}${t.level === 'I' ? '' : ' ' + t.level}\n${t.text}" tabindex="0">${t.name}</span> <small>${t.level}</small>`)}</span></div>`; })}</section>
-                </div></div>`,
-            right: html`<section class="section"><h2>Level ${s.level} <span class="aside">${capped ? 'as far as the captured plays go' : G.xpToText(s)}</span></h2>
-                    ${ui.meter('xp', capped ? 100 : (100 * s.xp) / s.xpNext, G.xpToText(s))}
-                    <div class="levels" style="margin-top:var(--s2)">${Object.values(D().levels).map((l) => html`<div class="row${l.level === s.level ? ' now-level' : ''}"><span>Level ${l.level}</span><span class="detail">${l.hpmax} health · ${fmt.n(l.xpnext)} XP to the next</span></div>`)}
-                    <a class="more">Levels past ${Math.max(...Object.keys(D().levels).map(Number))} were not captured.</a></div></section>
-                <section class="section"><h2>By the numbers</h2>${ui.row('Health', html`${s.hp} / ${s.hpMax}`)}${ui.row('Fatigue', html`${fmt.n(s.fatigue)} / 1,000`)}${ui.row('Stress', html`${s.stress} / 100`)}${ui.row('Purse', ui.col(s.col))}${ui.row('Pack', html`${packUsed(s)} of ${PACK_PLACES()} places`)}</section>
-                <section class="section"><h2>Worn <span class="aside"><a href="#/pack">pack</a></span></h2>${SLOTS.filter(([k]) => s.equipment[k]).map(([k, label]) => ui.row(html`<span class="detail">${label}</span> ${itemRef(s.equipment[k], '', k === 'weapon' ? weaponLabel(s) : null)}`, html`${wearOf(s, k)} / ${maxOf(s.equipment[k])}`))}</section>
-                <section class="section"><h2>Standing policy <span class="aside"><a href="#/policy">policy</a></span></h2>${ui.row('Drinks below', `${s.policy.potion_below / 10}% · ${Math.round((s.policy.potion_below * s.hpMax) / 1000)} health`)}${ui.row('Leaves a fight below', `${s.policy.retreat_below / 10}% · ${Math.round((s.policy.retreat_below * s.hpMax) / 1000)} health`)}${ui.row('Fights', s.policy.fights === 'habit' ? 'by habit' : 'by hand')}</section>`,
+                <div class="selfrow">
+                    <div class="bodycol">${ui.body(s.injuries, { caption: false })}${byPart.length ? html`<div class="chips">${byPart.slice(0, 4).map((p) => ui.badge(p, { tone: 'bad', tip: `${p}\nMends by day ${fmt.day(Math.max(...s.injuries.filter((i) => partName(i.part) === p).map((i) => i.mendsAt)))}` }))}</div>` : ''}</div>
+                    <div class="bigdials">${dial('Health', 'hp', s.hp, s.hpMax, 'heart', word(L.health, healthPm))}${dial('Fatigue', 'fatigue', s.fatigue, 1000, 'fatigue', fatigueWord)}${dial('Stress', 'stress', s.stress, 100, 'stress', `${word(L.stress, s.stress)}\nShaken from ${X().nerve.shakenAt}`)}</div>
+                </div>
+                <div class="vgrid slots">${[0, 1, 2].map(slotTile)}</div>
+                ${picking !== null && picking !== undefined && !(picking === 2 && s.level < 2) ? html`<div class="more-tray">${X().skills.map((sk) => { const other = sl.slots.some((x, j) => x && x.skill === sk && j !== picking); return ui.verb(fmt.cap(sk), { glyph: SKILL_GLYPH[sk] || 'star', act: 'set-skill-slot', args: { slot: picking, skill: sk }, cls: 'sm' + (other ? ' off' : ''), tip: `${fmt.cap(sk)}${aptitude(sk) ? '\nYou have an aptitude for it' : ''}${other ? '\nAlready in another slot' : '\nA skill grows only while slotted; this erases what the slot had learned'}` }); })}</div>` : ''}
+                <div class="chips traits">${X().traits.map((t) => ui.trait(t.name === 'Sword' || t.name === 'Mixing' || t.name === 'Searching' ? t.name : t.name))}${conds.map((c) => ui.condition(c.key.toString()))}</div>`,
+            right: html`<section class="module"><div class="chips">${ui.badge(`Level ${s.level}`, { tone: 'xp' })}${ui.badge(capped ? `${fmt.n(s.xp)} XP` : `${fmt.n(s.xp)} / ${fmt.n(s.xpNext)}`, { tone: 'xp', tip: G.xpToText(s) })}${ui.col(s.col)}</div>${ui.meter('xp', capped ? 100 : (100 * s.xp) / s.xpNext, G.xpToText(s))}</section>
+                <section class="module"><div class="tiles">${SLOTS.filter(([k]) => s.equipment[k]).map(([k]) => ui.itemTile(s.equipment[k], { badge: String(wearOf(s, k)) }))}</div></section>`,
         };
     };
 
-    // ---- 21 · Pack -------------------------------------------------------------------------------------------------------------------------------
-    function packGroups(s) {
-        // Every thing carried and not worn, with where it lives and what can be done to it.
-        const out = [];
-        s.pack.forEach((e, i) => { if (!STOCK()[e.item]) out.push({ n: e.item, qty: e.qty, i, where: 'pack', wear: e.wear, plus: e.plus }); });
-        s.pantry.forEach((e, i) => out.push({ n: e.item, qty: e.qty, i, where: 'pantry', grade: e.grade }));
-        return out;
-    }
-    function rowActs(s, t, home) {
-        const k = kindOf(t.n), acts = [];
-        if (isGear(t.n)) acts.push(ui.btn('equip', { item: t.n, at: t.i }, SLOTS.find(([key]) => key === slotKey(X().gear[t.n]))[0] === 'weapon' ? 'Wield' : 'Wear'));
-        if (X().remedies[t.n]) acts.push(ui.btn('use', { item: t.n }, 'Use'));
-        if (k === 'consumable') { const hung = s.belt.some((b) => b.item === t.n); acts.push(ui.btn('belt', { item: t.n, on: !hung }, hung ? 'Take down' : 'Hang on belt')); }
-        if (k === 'food' || k === 'drink') acts.push(ui.btn('consume', { item: t.n }, k === 'drink' ? 'Drink' : 'Eat'));
-        acts.push(ui.btn('stow', t.where === 'pack' ? { item: t.n, at: t.i } : { item: t.n }, 'Stow', { tip: home ? '' : 'Needs a home with a store' }));
-        return acts;
-    }
+    // ---- 21 · Pack ---------------------------------------------------------------------------------------------------------------------
     G.views.pack = (s, route) => {
-        const used = packUsed(s), max = PACK_PLACES(), me = mine(s), home = me.home;
-        const w = s.equipment.weapon, wear = s.weaponWear, wmax = maxOf(w), carried = packGroups(s);
-        const spareFor = (key) => s.pack.map((e, i) => ({ e, i })).filter(({ e }) => isGear(e.item) && slotKey(X().gear[e.item]) === key);
-        const idle = SLOTS.map(([k]) => (!s.equipment[k] ? spareFor(k)[0] : null)).find(Boolean);
-        const failure = G.failureBox(route);
-        let accent = failure;
-        if (!accent && idle) accent = ui.now(html`You carry ${itemRef(idle.e.item)} and do not ${slotKey(X().gear[idle.e.item]) === 'weapon' ? 'wield' : 'wear'} it.`, gearLine(idle.e.item), ui.btn('equip', { item: idle.e.item, at: idle.i }, slotKey(X().gear[idle.e.item]) === 'weapon' ? 'Wield it' : 'Put it on', { quiet: false }));
-        else if (!accent && wear < mendTo(w)) accent = ui.now(html`${itemRef(w, '', weaponLabel(s))} is at ${wear} of ${wmax}.`, `A shop mends it to ${mendTo(w)} for ${D().places[s.loc].vendors[0] ? D().places[s.loc].vendors[0].repair : 20} col${vendorsAt(s).length ? '' : '; there is no shop here'}. Wear takes a little with every fight.`, vendorsAt(s).length ? ui.link('#/shop', 'To the shop', { btn: true, quiet: false }) : '');
-        const hung = (n) => s.belt.find((b) => b.item === n);
-        const units = ['hide', 'bone'].map((st) => [st, stockUnits(s, st)]);
-        const sections = [['Gear', carried.filter((t) => SPARE.has(kindOf(t.n)) && kindOf(t.n) !== 'book' && kindOf(t.n) !== 'page')], ['Remedies and field tools', carried.filter((t) => kindOf(t.n) === 'consumable')],
-            ['Food and drink', carried.filter((t) => kindOf(t.n) === 'food' || kindOf(t.n) === 'drink')], ['Ingredients and seeds', carried.filter((t) => kindOf(t.n) === 'ingredient' || kindOf(t.n) === 'seed')],
-            ['Tools and books', carried.filter((t) => ['tool', 'book', 'page', 'material', 'unclassified'].includes(kindOf(t.n)))]];
+        const used = packUsed(s), max = PACK_PLACES(), home = mine(s).home, failure = G.failureBox(route);
+        const spare = [];
+        s.pack.forEach((e, i) => spare.push({ n: e.item, qty: e.qty, i, where: 'pack', e }));
+        s.pantry.forEach((e, i) => spare.push({ n: e.item, qty: e.qty, i, where: 'pantry', e }));
+        const spareFor = (key) => spare.filter((t) => isGear(t.n) && slotKey(X().gear[t.n]) === key);
+        const action = (t) => {
+            const k = kindOf(t.n);
+            if (isGear(t.n)) return tbtn('equip', { item: t.n, at: t.i }, slotKey(X().gear[t.n]) === 'weapon' ? 'Wield' : 'Wear');
+            if (X().remedies[t.n]) return tbtn('use', { item: t.n }, 'Use');
+            if (k === 'food' || k === 'drink') return tbtn('consume', { item: t.n }, k === 'drink' ? 'Drink' : 'Eat');
+            return '';
+        };
+        const hung = (n) => s.belt.some((b) => b.item === n);
         return {
             title: 'Pack',
-            main: html`${head(s, 'Pack', 'What you wear and carry')}
-                ${accent}
-                ${ui.facts([['Places', html`${used} of ${max}`, used > max ? 'bad' : ''], ['Belt', `${s.belt.length} of ${D().start.beltPlaces}`], ['Weapon', `${wear} of ${wmax}`], ['Purse', `${fmt.n(s.col)} col`, 'col']])}
-                <section class="section worn"><h2>Worn <span class="aside">six slots</span></h2>
-                    ${SLOTS.map(([key, label]) => {
-                        const n = s.equipment[key], spares = spareFor(key);
-                        if (!n) return html`<div class="srow empty"><span class="part">${label}</span><span class="grow what">Nothing${spares.length ? '' : html` <span class="detail" style="display:inline">· nothing carried fits here</span>`}</span>${spares.slice(0, 2).map(({ e, i }) => ui.btn('equip', { item: e.item, at: i }, `${key === 'weapon' ? 'Wield' : 'Wear'} ${e.item}`))}</div>`;
-                        const v = wearOf(s, key);
-                        return html`<div class="srow"><span class="part">${label}</span><span class="grow"><span class="what">${itemRef(n, '', key === 'weapon' ? weaponLabel(s) : null)}</span><span class="detail">${gearLine(n)}</span></span>${durMeter(v, maxOf(n), `Durability ${v} / ${maxOf(n)}`)}<span class="detail" style="width:60px;text-align:right">${v} / ${maxOf(n)}</span>${spares.slice(0, 1).map(({ e, i }) => ui.btn('equip', { item: e.item, at: i }, 'Swap for ' + e.item))}</div>`;
-                    })}</section>
-                <section class="section carried"><h2>Carried <span class="aside">${cells(used, max)}</span></h2>
-                    ${sections.map(([title, list]) => list.length ? html`<div class="group">${title}</div>${list.map((t) => html`<div class="srow"><span class="grow"><span class="what">${itemRef(t.n, t.where === 'pantry' && t.grade ? `Grade ${roman(t.grade)}` : '', null)}${t.qty > 1 ? ` ×${t.qty}` : ''}${t.plus ? ` +${t.plus}` : ''}</span><span class="detail">${(() => { const n = placeCount([{ item: t.n, qty: t.qty }]); return `${n} place${n === 1 ? '' : 's'}${t.wear !== undefined ? ` · durability ${t.wear} / ${maxOf(t.n)}` : ''}${hung(t.n) ? ' · on the belt' : ''}${t.where === 'pantry' && t.grade ? ' · grade ' + roman(t.grade) : ''}`; })()}</span></span><span class="acts">${rowActs(s, t, !!home)}</span></div>`)}` : '')}
-                    ${units.map(([st, u]) => (u ? html`<div class="group">Bulk stock: ${st}</div><div class="srow"><span class="grow"><span class="what">${u} units of ${st}</span><span class="detail">${s.pack.filter((e) => STOCK()[e.item] === st).map((e) => `${e.item} ×${e.qty}`).join(', ')} · ${Math.ceil(u / 20)} place${Math.ceil(u / 20) === 1 ? '' : 's'}</span></span></div>` : ''))}
-                    ${carried.length || units.some(([, u]) => u) ? '' : html`<p class="unheard">You carry nothing but what you wear and the draughts on your belt.</p>`}</section>
-                ${home ? html`<section class="section carried"><h2>Store at ${home.name} <span class="aside">${placeCount(home.store)} of ${storePlaces(home)} places</span></h2>${home.store.length ? home.store.map((e, i) => html`<div class="srow"><span class="grow"><span class="what">${itemRef(e.item)}${e.qty > 1 ? ` ×${e.qty}` : ''}</span></span><span class="acts">${ui.btn('take', { item: e.item, at: i }, 'Take out')}</span></div>`) : html`<p class="unheard">Nothing is kept there.</p>`}</section>` : ''}`,
-            right: html`<section class="section"><h2>The belt <span class="aside">${s.belt.length} of ${D().start.beltPlaces}</span></h2><div class="tiles">${Array.from({ length: D().start.beltPlaces }, (_, i) => { const b = s.belt[i]; return b ? tile(b.item, b.qty, 'On the belt: in reach in a fight') : html`<span class="gtile empty" data-tip="A place on the belt, empty"></span>`; })}</div>
-                    <a class="more">One kind of remedy or field tool to a place. A draught on the belt is the same stock as the one in the pantry.</a></section>
-                <section class="section"><h2>Places</h2>${cells(used, max)}<div style="margin-top:var(--s2)">${[...carried.map((t) => [t.n, placeCount([{ item: t.n, qty: t.qty }])]), ...units.filter(([, u]) => u).map(([st, u]) => [`${fmt.cap(st)} stock`, Math.ceil(u / 20)])].map(([n, p]) => ui.row(n, `${p}`))}
-                    <a class="more">The weapon in hand and what is worn take no place. A spare piece or a book is one, a remedy a place for every three, other stacks a place for every ten, bulk stock a place for every twenty units.</a></div></section>
-                <section class="section"><h2>Materials</h2><div class="bars">${units.map(([st, u]) => html`<div class="bar"><span>${fmt.cap(st)}</span>${ui.meter('xp', Math.min(100, u * 2.5), `${u} units of ${st}`)}<b>${u}</b></div>`)}</div>
-                    <a class="more">${stockUnits(s, 'hide') >= (X().smith.quotes['1'].units) ? 'Enough hide for the smith’s first temper.' : 'The smith at a larger town asks for hide.'}</a></section>
-                <section class="section"><h2>Purse</h2>${ui.row('You hold', ui.col(s.col))}${ui.row('A mend', `to ${mendTo(w)} of ${wmax}`)}${vendorsAt(s).length ? ui.row('Shops here', html`<a href="#/shop">${vendorsAt(s).length}</a>`) : ui.row('Shops here', 'none')}</section>`,
+            main: html`<h1 class="display">Pack ${cells(used, max)}</h1>
+                ${failure}
+                <div class="slots6">${SLOTS.map(([key, label]) => {
+                    const n = s.equipment[key];
+                    if (!n) { const sp = spareFor(key)[0]; return tcol(blank(label), sp ? tbtn('equip', { item: sp.n, at: sp.i }, key === 'weapon' ? 'Wield' : 'Wear', { tip: sp.n }) : ''); }
+                    const sp = spareFor(key)[0];
+                    return tcol(ui.itemTile(n, { size: 'lg', badge: `${wearOf(s, key)}`, tone: wearOf(s, key) / maxOf(n) < 0.5 ? 'bad' : '' }), sp ? tbtn('equip', { item: sp.n, at: sp.i }, 'Swap', { tip: `Swap for ${sp.n}` }) : '');
+                })}</div>
+                <div class="belt4"><span class="mark">${ui.glyph('pack')}</span>${Array.from({ length: D().start.beltPlaces }, (_, i) => { const b = s.belt[i]; return b ? tcol(ui.itemTile(b.item, { qty: b.qty }), tbtn('belt', { item: b.item, on: false }, 'Down', { tip: 'Take down from the belt' })) : tcol(blank('Belt'), ''); })}</div>
+                <div class="tiles carry">${spare.filter((t) => !(isGear(t.n) && false)).map((t) => tcol(ui.itemTile(t.n, { qty: t.qty, badge: t.e.wear !== undefined ? `${t.e.wear}` : undefined }), html`${action(t)}${kindOf(t.n) === 'consumable' && !hung(t.n) ? tbtn('belt', { item: t.n, on: true }, 'Belt', { tip: 'Hang on the belt' }) : ''}${home ? tbtn('stow', t.where === 'pack' ? { item: t.n, at: t.i } : { item: t.n }, 'Stow') : ''}`))}</div>
+                ${spare.length ? '' : html`<p class="unheard">Nothing carried.</p>`}`,
+            right: home ? html`<section class="module"><div class="chips">${ui.badge(`${placeCount(home.store)} / ${storePlaces(home)}`, { tip: `Store at ${home.name}` })}</div><div class="tiles">${home.store.map((e, i) => tcol(ui.itemTile(e.item, { qty: e.qty }), tbtn('take', { item: e.item, at: i }, 'Take')))}</div></section>` : '',
         };
     };
 
-    // ---- 22 · Shop -------------------------------------------------------------------------------------------------------------------------------
+    // ---- 22 · Shop ---------------------------------------------------------------------------------------------------------------------
+    const VENDOR_GLYPH = { tavern: 'relax', grocer: 'make', general: 'shop', potions: 'heart', smith: 'make' };
     G.views.shop = (s, route) => {
         const place = D().places[s.loc], vendors = place.vendors;
-        if (!vendors.length) {
-            return { title: 'Shop', main: html`${head(s, 'Shop', 'No shops here', `${place.name} sells nothing. Shops stand in the towns.`)}${ui.now('Nothing is sold at ' + place.name + '.', 'Walk to a town to buy, sell or mend.', ui.link('#/travel', 'Choose a way', { btn: true, quiet: false }))}`,
-                right: html`<section class="section"><h2>Purse</h2>${ui.row('You hold', ui.col(s.col))}</section>` };
-        }
+        if (!vendors.length) return { title: 'Shop', main: html`<h1 class="display">${ui.place(place.id)}</h1>${G.failureBox(route) || ''}<p class="unheard">No shop here.</p>${ui.link('#/travel', 'Choose a way', { btn: true })}`, right: '' };
         const def = (vendors.find((v) => vendorKind(v) === 'general') || vendors[0]).slug;
         const cur = vendors.find((v) => v.slug === ui.state.vendor) || vendors.find((v) => v.slug === def);
-        const used = packUsed(s), max = PACK_PLACES(), isSmith = cur.slug === X().smith.vendor;
-        const failure = G.failureBox(route);
+        const used = packUsed(s), max = PACK_PLACES(), isSmith = cur.slug === X().smith.vendor, failure = G.failureBox(route);
         const pieces = [];
-        SLOTS.forEach(([k]) => { if (s.equipment[k]) pieces.push({ target: k === 'weapon' ? 'weapon' : k, name: s.equipment[k], v: wearOf(s, k), label: k === 'weapon' ? weaponLabel(s) : s.equipment[k] }); });
-        s.pack.forEach((e, i) => { if (isGear(e.item)) pieces.push({ target: 'pack:' + i, name: e.item, v: e.wear ?? maxOf(e.item), label: e.item }); });
-        const worth = pieces.filter((p) => p.v < mendTo(p.name));
+        SLOTS.forEach(([k]) => { if (s.equipment[k]) pieces.push({ target: k, name: s.equipment[k], v: wearOf(s, k) }); });
+        s.pack.forEach((e, i) => { if (isGear(e.item)) pieces.push({ target: 'pack:' + i, name: e.item, v: e.wear ?? maxOf(e.item) }); });
+        const worn = pieces.filter((p) => p.v < maxOf(p.name));
         const quote = isSmith ? nextQuote(s) : null;
-        let accent = failure;
-        if (!accent && worth.length) {
-            const p = worth[0];
-            accent = ui.now(html`${itemRef(p.name, '', p.label)} is at ${p.v} of ${maxOf(p.name)}.`, `${vendorLabel(s, cur)} mends it to ${mendTo(p.name)} for ${cur.repair} col. A shop never mends past ${X().smith.repairTo / 10}% of full.`, ui.btn('repair', { vendor: cur.slug, target: p.target }, `Mend ${p.name} · ${cur.repair} col`, { quiet: false }));
-        } else if (!accent && quote) {
-            const have = stockUnits(s, quote.stock), ready = have >= quote.units && s.col >= quote.col;
-            accent = ui.now(html`The smith quotes ${itemRef(s.equipment.weapon, '', weaponLabel(s))} to +${plusOf(s) + 1}.`, `${quote.col} col and ${quote.units} ${quote.stock}, and the chance is "${quote.odds}". You hold ${have} ${quote.stock}.${quote.tried ? '' : ' This temper was never tried in the captured plays.'}`,
-                ui.btn('upgrade', { vendor: cur.slug }, `Temper to +${plusOf(s) + 1}`, { quiet: !ready ? true : false, cls: ready ? '' : 'off' }));
-        }
-        const wares = GROUPS.map(([k, title]) => [title, cur.sells.filter(([n]) => kindOf(n) === k)]).filter(([, l]) => l.length);
         const held = new Map();
         [...s.pantry, ...s.pack].forEach((e) => held.set(e.item, (held.get(e.item) || 0) + e.qty));
-        const buys = cur.buys;
+        const groups = GROUPS.map(([k, title]) => [title, cur.sells.filter(([n]) => kindOf(n) === k)]).filter(([, l]) => l.length);
         return {
             title: 'Shop',
-            main: html`${head(s, `Shop · ${place.name}`, vendorLabel(s, cur))}
-                ${tabs('vendor', cur.slug, vendors.map((v) => [v.slug, vendorLabel(s, v), `${v.sells.length}`]))}
-                ${accent}
-                ${ui.facts([['Purse', `${fmt.n(s.col)} col`, 'col'], ['Wares', String(cur.sells.length)], ['Mends for', `${cur.repair} col`, 'col'], ['Pack', `${used} of ${max} places`, used > max ? 'bad' : '']])}
-                ${pieces.some((p) => p.v < maxOf(p.name)) ? html`<section class="section"><h2>Mending <span class="aside">to ${X().smith.repairTo / 10}% of full at most</span></h2>${pieces.filter((p) => p.v < maxOf(p.name)).map((p) => html`<div class="offer"><span class="name">${itemRef(p.name, '', p.label)} <span class="detail">${p.v} of ${maxOf(p.name)}${p.v >= mendTo(p.name) ? ' · past what a shop can mend' : ` · mends to ${mendTo(p.name)}`}</span></span><span class="end"><span class="price">${cur.repair} col</span>${ui.btn('repair', { vendor: cur.slug, target: p.target }, 'Mend', { cls: p.v >= mendTo(p.name) ? 'off' : '' })}</span></div>`)}</section>` : ''}
-                ${isSmith ? html`<section class="section"><h2>Tempering</h2>${(() => {
-                    if (!quote) return html`<p class="unheard">${itemRef(s.equipment.weapon, '', weaponLabel(s))} is at +${plusOf(s)}; the smith’s quote past that was not captured.</p>`;
-                    const have = stockUnits(s, quote.stock);
-                    return html`<div class="offer"><span class="name">${itemRef(s.equipment.weapon, '', weaponLabel(s))} <span class="detail">to +${plusOf(s) + 1} · ${quote.units} ${quote.stock} (you hold ${have}) · chance "${quote.odds}"</span></span><span class="end"><span class="price">${quote.col} col</span>${ui.btn('upgrade', { vendor: cur.slug }, 'Temper', { cls: have >= quote.units && s.col >= quote.col ? '' : 'off' })}</span></div>`;
-                })()}</section>` : html`<p class="unheard" style="margin-top:var(--s3)">Only a smith tempers a blade.</p>`}
-                <section class="section"><h2>For sale <span class="aside">${cur.sells.length} wares</span></h2>
-                    ${wares.map(([title, list]) => html`<div class="group">${title}</div><div class="wares">${list.map(([n, price]) => html`<div class="offer${held.get(n) ? ' held' : ''}"><span class="name"><span>${itemRef(n)}${held.get(n) ? html`<span class="detail">you hold ${held.get(n)}</span>` : ''}</span></span><span class="end"><span class="price">${price} col</span>${ui.btn('buy', { vendor: cur.slug, item: n, qty: 1 }, 'Buy', { cls: s.col < price ? 'off' : '' })}</span></div>`)}</div>`)}</section>
-                <section class="section"><h2>${vendorLabel(s, cur)} buys</h2>${buys.length ? buys.map(([n, price]) => html`<div class="offer"><span class="name">${itemRef(n)} <span class="detail">${heldQty(s, n) ? `you hold ${heldQty(s, n)} spare` : 'you hold no spare'}</span></span><span class="end"><span class="price">${price} col</span>${ui.btn('sell', { vendor: cur.slug, item: n, qty: 1 }, 'Sell', { cls: heldQty(s, n) ? '' : 'off' })}</span></div>`) : html`<p class="unheard">It buys nothing from you.</p>`}</section>`,
-            right: html`<section class="section"><h2>Purse</h2>${ui.row('You hold', ui.col(s.col))}${ui.row('Pack', html`${used} of ${max} places`)}${cells(used, max)}</section>
-                <section class="section"><h2>You hold</h2>${held.size ? html`<div class="tiles">${[...held].map(([n, q]) => tile(n, q))}</div>` : html`<p class="unheard">Nothing but what you wear.</p>`}
-                    <div style="margin-top:var(--s2)">${SLOTS.filter(([k]) => s.equipment[k]).map(([k, label]) => ui.row(html`<span class="detail">${label}</span> ${itemRef(s.equipment[k], '', k === 'weapon' ? weaponLabel(s) : null)}`, html`${wearOf(s, k)} / ${maxOf(s.equipment[k])}`))}</div></section>
-                <section class="section"><h2>The town’s shops</h2>${vendors.map((v) => html`<div class="row"><span>${vendorLabel(s, v)}</span><span class="detail">${v.sells.length} wares</span></div>`)}<a class="more">${place.care ? 'The healer: ' + place.care.replace(/^the town's healer \(/, '').replace(/\)$/, '') + '.' : ''}</a></section>`,
+            main: html`<div class="vgrid vtabs">${vendors.map((v) => ui.verb(vendorLabel(s, v), { glyph: VENDOR_GLYPH[vendorKind(v)] || 'shop', set: { vendor: v.slug }, on: v.slug === cur.slug, cls: 'sm', tip: `${vendorLabel(s, v)}\n${v.sells.length} wares` }))}</div>
+                ${failure}
+                ${worn.length || quote ? html`<div class="tiles work">${worn.map((p) => tcol(ui.itemTile(p.name, { badge: `${p.v}`, tone: 'bad' }), tbtn('repair', { vendor: cur.slug, target: p.target }, `Mend ${cur.repair}`, { tone: 'col', off: p.v >= mendTo(p.name), tip: p.v >= mendTo(p.name) ? `A shop mends to ${mendTo(p.name)} of ${maxOf(p.name)}` : `Mends to ${mendTo(p.name)} of ${maxOf(p.name)}` })))}
+                    ${quote ? tcol(ui.itemTile(s.equipment.weapon, { size: 'lg', badge: `+${plusOf(s) + 1}` }), tbtn('upgrade', { vendor: cur.slug }, `Temper ${quote.col}`, { tone: 'col', off: stockUnits(s, quote.stock) < quote.units, tip: `${quote.col} col and ${quote.units} ${quote.stock}\nChance: ${quote.odds}\nYou hold ${stockUnits(s, quote.stock)} ${quote.stock}` })) : ''}</div>` : ''}
+                ${groups.map(([title, list]) => html`<div class="group">${title}</div><div class="tiles stock">${list.map(([n, price]) => tcol(ui.itemTile(n, { qty: held.get(n) ? held.get(n) : undefined }), tbtn('buy', { vendor: cur.slug, item: n, qty: 1 }, `${price}`, { tone: 'col', off: s.col < price, tip: `Buy ${n}\n${price} col` })))}</div>`)}
+                ${cur.buys.length ? html`<div class="group">Sells back</div><div class="tiles">${cur.buys.map(([n, price]) => tcol(ui.itemTile(n), tbtn('sell', { vendor: cur.slug, item: n, qty: 1 }, `${price}`, { tone: 'col', off: !heldQty(s, n), tip: `Sell ${n}\n${price} col${heldQty(s, n) ? '' : '\nYou hold no spare'}` })))}</div>` : ''}`,
+            right: html`<section class="module"><div class="chips">${ui.col(s.col)}${cells(used, max)}</div></section>
+                <section class="module"><div class="tiles">${[...held].slice(0, 12).map(([n, q]) => ui.itemTile(n, { qty: q }))}</div></section>`,
         };
     };
 
-    // ---- 23 · Policy -----------------------------------------------------------------------------------------------------------------------------
-    // What a standing policy does when the decision clock runs out, in this prototype: the same walk acts.js makes (nearest inn, then a six hour rest).
+    // ---- 23 · Policy -------------------------------------------------------------------------------------------------------------------
     function nearestInn(s) {
         if (D().places[s.loc].inn) return { id: s.loc, minutes: 0 };
         const seen = new Map([[s.loc, 0]]), queue = [s.loc];
@@ -602,90 +519,61 @@
         const p = s.policy, hpMax = s.hpMax, failure = G.failureBox(route);
         const drinkAt = Math.round((p.potion_below * hpMax) / 1000), leaveAt = Math.round((p.retreat_below * hpMax) / 1000);
         const inn = nearestInn(s), innPlace = inn && D().places[inn.id], bed = innPlace && (innPlace.beds.find((b) => b.bed === p.lodging) || innPlace.beds[0]);
-        const draughts = pantryQty(s, 'Herbal Draught');
-        const shareText = { open: 'Eligible held facts are shared with whoever you talk to.', guarded: 'Secrets of 300 or more are withheld even from friends.', secretive: 'Only reputation is shared, and of people only who has died.' };
-        const reads = (tag, text, good) => html`<div class="reads"><span class="tag${good ? ' good' : ''}">${tag}</span>${text}</div>`;
-        const pips = (n) => html`<span class="talk">${[1, 2, 3, 4].map((v) => html`<button type="button" class="${v === n ? 'on' : ''}" data-act="set-policy" data-args='${JSON.stringify({ tavern_talk: v })}'>${v}</button>`)}</span>`;
-        const pctChoice = (field, list) => choice('set-policy', field, p[field], list.map((v) => [v, `${v / 10}%`, `${Math.round((v * hpMax) / 1000)} of ${hpMax} health`]));
+        const pct = (field, list) => choice('set-policy', field, p[field], list.map((v) => [v, `${v / 10}%`, `${Math.round((v * hpMax) / 1000)} of ${hpMax} health`]));
+        const row = (glyph, label, tip, control) => html`<div class="prow"><span class="plabel" data-tip="${label}\n${tip}" tabindex="0">${ui.glyph(glyph)}<b>${label}</b></span>${control}</div>`;
+        const talks = html`<span class="choice">${[1, 2, 3, 4].map((v) => html`<button type="button" class="${v === p.tavern_talk ? 'on' : ''}" data-act="set-policy" data-args='${JSON.stringify({ tavern_talk: v })}'>${v}</button>`)}</span>`;
         return {
             title: 'Policy',
-            main: html`${head(s, 'Policy', 'When no answer comes', 'These reflexes act for you inside a fight, a hunt or a night, where no one asks. They are the same for every person; you change them with an instant act and they take effect at once.')}
-                ${failure || ui.now(p.fights === 'habit' ? 'Your fights are left to habit.' : 'Your fights wait for you.', p.fights === 'habit' ? 'A fight never waits: your reflexes fight it, and the hour comes back as a result.' : 'A fight stops and asks you for each move. If the clock runs out first, your habit takes the move.', choice('set-policy', 'fights', p.fights, [['habit', 'Habit'], ['by-hand', 'By hand']]))}
-                <section class="section"><h2>Health: when to drink, when to leave</h2>
-                    <div class="hpbar"><span class="meter hp" style="--share:100" data-tip="Your health, drawn as the whole bar: ${hpMax}"></span><i style="--at:${p.potion_below / 10}"></i><b style="--at:${p.potion_below / 10}">drink ${drinkAt}</b><i style="--at:${p.retreat_below / 10}"></i><b class="low" style="--at:${p.retreat_below / 10}">leave ${leaveAt}</b></div>
-                    <div class="reflex"><div><div class="what">Drink a draught below</div><div class="says">Under <b>${p.potion_below / 10}%</b> of your health, which is <b>${drinkAt} of ${hpMax}</b>. You hold ${draughts} Herbal Draught${draughts === 1 ? '' : 's'}.</div>
-                        ${reads('wired', 'In a fight your habit takes the move when the clock runs out; after a hunt you left to habit, it drinks one if you end below this.', true)}</div>${pctChoice('potion_below', [0, 200, 300, 400, 500, 600])}</div>
-                    <div class="reflex"><div><div class="what">Leave a fight below</div><div class="says">Under <b>${p.retreat_below / 10}%</b>, which is <b>${leaveAt} of ${hpMax}</b>, your habit flees if it can. Thresholds are thousandths of health.</div>
-                        ${reads('wired', 'Read whenever your habit takes a fight move (the fight clock, or "Let your habit take the move").', true)}</div>${pctChoice('retreat_below', [0, 200, 300, 400, 500])}</div></section>
-                <section class="section"><h2>Reflexes</h2>
-                    <div class="reflex"><div><div class="what">Encounters</div><div class="says">When your side notices a foe first: avoid the stronger, take the weaker, or fight whatever comes.</div>${reads('not read yet', 'The captured hunts have no moment of noticing first, so the core slice does not read this. It is kept for when it does.')}</div>${choice('set-policy', 'encounters', p.encounters, [['avoid-stronger', 'Avoid stronger'], ['take-weaker', 'Take weaker'], ['always-fight', 'Always fight']])}</div>
-                    <div class="reflex"><div><div class="what">Lodging</div><div class="says">Where you lie down away from a home. ${bed ? html`If the clock runs out now you ${inn.minutes ? html`walk ${fmt.span(inn.minutes)} to ${ui.place(inn.id)} and ` : ''}rest six hours on a <b>${bed.bed}</b>${bed.col ? ` for ${bed.col} col` : ' for nothing'}.` : 'No inn is known to walk to.'}</div>${reads('wired', 'Resting, and the standing policy when the decision clock runs out, lie down on this bed.', true)}</div>
-                        ${choice('set-policy', 'lodging', p.lodging, ['rough', 'bunk', 'room'].map((b) => { const bb = (D().places[s.loc].beds || []).find((x) => x.bed === b); return [b, `${fmt.cap(b)}${bb ? ' ' + (bb.col ? bb.col + ' col' : 'free') : ''}`]; }))}</div>
-                    <div class="reflex"><div><div class="what">Tavern talk</div><div class="says">How many conversations you want from a session at a tavern, one to four.</div>${reads('wired', 'The Tavern screen picks the session you sit by this and by how you share.', true)}</div>${pips(p.tavern_talk)}</div>
-                    <div class="reflex"><div><div class="what">Sharing</div><div class="says">${shareText[p.share]} Lies are never told by this setting: a lie takes an explicit tell.</div>${reads('wired', 'The Tavern screen picks the session you sit by this and by the number of talks.', true)}</div>${choice('set-policy', 'share', p.share, [['open', 'Open'], ['guarded', 'Guarded'], ['secretive', 'Secretive']])}</div></section>`,
-            right: html`<section class="section"><h2>If the clock ran out now</h2>
-                    ${s.fight ? html`<p class="detail">The fight is waiting: your habit takes the move. ${G.habitMove ? 'It would ' + (G.habitMove(s) || '').replace(/-/g, ' ') + '.' : ''}</p>`
-                        : bed ? html`<p class="detail">${inn.minutes ? `You would walk ${fmt.span(inn.minutes)} to ${innPlace.name} and ` : `At ${innPlace.name} you would `}rest six hours on a ${bed.bed}${bed.col ? ` (${bed.col} col)` : ''}, ${s.col < bed.col ? 'which you cannot afford, so the rough bed instead' : 'then the realm goes on'}.</p>` : html`<p class="detail">No inn is known.</p>`}
-                    <p class="expire"><button type="button" class="btn quiet" data-do="expire">${s.fight ? 'Let your habit take the move' : 'Let the clock run out'}</button></p></section>
-                <section class="section"><h2>Now</h2>${ui.row('Fights', p.fights === 'habit' ? 'by habit' : 'by hand')}${ui.row('Drinks below', `${p.potion_below / 10}% · ${drinkAt}`)}${ui.row('Leaves below', `${p.retreat_below / 10}% · ${leaveAt}`)}${ui.row('Encounters', p.encounters.replace(/-/g, ' '))}${ui.row('Lodging', p.lodging)}${ui.row('Tavern talk', String(p.tavern_talk))}${ui.row('Sharing', p.share)}</section>
-                <section class="section"><h2>What it has done</h2>${(() => { const l = s.feed.filter((f) => f.kind === 'policy' || f.kind === 'policy-set' || /habit/.test(f.text)).slice(-6).reverse(); return l.length ? l.map((f) => html`<div class="row dated"><span class="when">${fmt.clock(f.t)}</span><span class="detail">${f.text}</span></div>`) : html`<p class="unheard">Nothing yet.</p>`; })()}</section>`,
+            main: html`<h1 class="display">Policy ${ui.hint('When no answer comes\nThese reflexes act for you inside a fight, a hunt or a night. The same for every person; each change is an instant act.')}</h1>
+                ${failure}
+                ${row('strike', 'Fights', 'Habit: a fight never waits, your reflexes fight it.\nBy hand: it stops and asks you for each move; if the clock runs out your habit takes the move.', choice('set-policy', 'fights', p.fights, [['habit', 'Habit'], ['by-hand', 'By hand']]))}
+                <div class="hpbar"><span class="meter hp" style="--share:100" data-tip="Your health, drawn whole\n${hpMax}"></span><i style="--at:${p.potion_below / 10}"></i><b style="--at:${p.potion_below / 10}">drink ${drinkAt}</b><i style="--at:${p.retreat_below / 10}"></i><b class="low" style="--at:${p.retreat_below / 10}">leave ${leaveAt}</b></div>
+                ${row('heart', 'Drink below', `Under ${p.potion_below / 10}% of health: ${drinkAt} of ${hpMax}.\nIn a fight your habit drinks when the clock runs out; after a hunt left to habit it drinks one if you end below.`, pct('potion_below', [0, 200, 300, 400, 500, 600]))}
+                ${row('leave', 'Leave below', `Under ${p.retreat_below / 10}%: ${leaveAt} of ${hpMax}.\nRead whenever your habit takes a fight move.`, pct('retreat_below', [0, 200, 300, 400, 500]))}
+                ${row('pace', 'Encounters', 'When your side notices a foe first.\nNot read by the core slice: the captured hunts have no such moment.', choice('set-policy', 'encounters', p.encounters, [['avoid-stronger', 'Avoid stronger'], ['take-weaker', 'Take weaker'], ['always-fight', 'Always fight']]))}
+                ${row('bed', 'Lodging', 'Where you lie down away from home.\nResting, and the standing policy when the clock runs out, use this bed.', choice('set-policy', 'lodging', p.lodging, ['rough', 'bunk', 'room'].map((b) => { const bb = (D().places[s.loc].beds || []).find((x) => x.bed === b); return [b, `${fmt.cap(b)}${bb ? ' ' + (bb.col ? bb.col : '0') : ''}`]; })))}
+                ${row('talk', 'Tavern talk', 'Conversations wanted a session, one to four.\nThe Tavern picks your session by this and by sharing.', talks)}
+                ${row('info', 'Sharing', 'Open: eligible facts are shared.\nGuarded: secrets of 300 or more are withheld even from friends.\nSecretive: only reputation. Lies take an explicit tell.', choice('set-policy', 'share', p.share, [['open', 'Open'], ['guarded', 'Guarded'], ['secretive', 'Secretive']]))}`,
+            right: ui.card({ head: 'If no answer comes', glyph: 'bed', tip: 'What the standing policy does when the decision clock runs out' }, s.fight ? html`<p class="detail">Your habit takes the move.</p>` : bed ? html`<div class="chips">${ui.place(innPlace.id)}${ui.badge(bed.bed)}${ui.badge(bed.col ? `${bed.col} col` : 'free', { tone: bed.col ? 'col' : '' })}${ui.badge('6 h')}${inn.minutes ? ui.badge(`walk ${inn.minutes} min`) : ''}</div>` : html`<p class="detail">No inn is known.</p>`),
         };
     };
 
-    // ---- 24 · Make -------------------------------------------------------------------------------------------------------------------------------
+    // ---- 24 · Make ---------------------------------------------------------------------------------------------------------------------
     G.views.make = (s, route) => {
         const place = D().places[s.loc], stations = place.stations, failure = G.failureBox(route);
-        if (!stations.length) return { title: 'Make', main: html`${head(s, 'Make', 'No station here', `${place.name} has no station to work at.`)}${ui.now('Nothing can be made at ' + place.name + '.', 'A kitchen, a campfire or a bench stands in a town or a camp.', ui.link('#/travel', 'Choose a way', { btn: true, quiet: false }))}`, right: html`<section class="section"><h2>Pantry</h2><p class="unheard">Nothing to cook.</p></section>` };
+        if (!stations.length) return { title: 'Make', main: html`<h1 class="display">${ui.place(place.id)}</h1><p class="unheard">No station here.</p>`, right: '' };
         const plainStations = new Set(['kitchen', 'campfire']);
         const cur = stations.find((x) => x.name === ui.state.station) || stations.find((x) => x.name === 'kitchen') || stations[0];
-        const plain = plainStations.has(cur.name);
-        const rows = plain ? X().fare.filter((r) => r.station === cur.name) : [];
-        const made = mine(s).made;
-        const priceOf = (r) => { let t = 0; for (const [n, q] of r.ingredients) { const c = buyable(s, n); if (c === null) return null; t += c * q; } return t; };
-        const lastDish = made && X().fare.find((r) => r.slug === made.recipe);
+        const plain = plainStations.has(cur.name), rows = plain ? X().fare.filter((r) => r.station === cur.name) : [];
+        const made = mine(s).made, lastDish = made && X().fare.find((r) => r.slug === made.recipe);
+        const priceOf = (r) => { let t = 0; for (const [n, q] of r.ingredients) { const c = buyable(s, n); if (c === null) return null; t += c * q; } return t + cur.fee; };
+        const food = s.pantry.filter((e) => kindOf(e.item) === 'food' || kindOf(e.item) === 'drink');
         return {
             title: 'Make',
-            main: html`${head(s, `Make · ${place.name}`, 'A station')}
-                ${tabs('station', cur.name, stations.map((x) => [x.name, fmt.cap(x.name.replace(/-/g, ' ')), x.fee ? `${x.fee} col` : 'free', !plainStations.has(x.name)]))}
-                ${failure || ui.now(plain ? `Only plain fare can be made here, and only by you.` : `The ${cur.name.replace(/-/g, ' ')} is not for you yet.`, plain
-                    ? 'Plain fare is a dish no book teaches, at a kitchen or a campfire. The station takes its fee once for the dish, and the dish is as long as it takes.'
-                    : 'Skilled work needs its craft slotted and a recipe from a book. Only combat is slotted, and you hold no book.', plain ? '' : html`${ui.link('#/you', 'Skill slots', { btn: true })}${ui.link('#/shop', 'Books at the shops', { btn: true })}`)}
-                ${plain ? html`<section class="section"><h2>Plain fare at the ${cur.name} <span class="aside">${rows.length} dishes</span></h2>${rows.map((r) => {
-                    const lack = r.ingredients.filter(([n, q]) => !(pantryQty(s, n) >= q)), cost = priceOf(r), it = D().items[r.makes] || {};
-                    const unmakeable = r.ingredients.some(([n]) => !X().kinds[n] && !D().items[n]);
-                    return html`<div class="offer"><span class="name"><span><span class="what">${itemRef(r.makes)}</span> <span class="detail">${fmt.span(r.minutes)} · ${r.servings} servings</span>
-                        <span class="detail"><span class="ingredients">${r.ingredients.map(([n, q]) => { const have = pantryQty(s, n), ing = D().items[n]; return html`<span class="${have >= q ? '' : 'lacking'}" data-tip="${n}\nYou hold ${have}${buyable(s, n) === null ? '\nNot sold here' : `\nSold here for ${buyable(s, n)} col`}">${ing ? ui.icon(ing.icon) : ''}${n}${q > 1 ? ' ×' + q : ''}</span>`; })}</span></span></span></span>
-                        <span class="end"><span class="price">${cost === null ? 'not sold here' : `${cost + cur.fee} col`}</span>${ui.btn('make', { recipe: r.slug }, 'Make', { cls: lack.length ? 'off' : '' })}</span></div>`;
-                })}<a class="more">The price is the ingredients at this town’s shops plus the station’s ${cur.fee} col; what you already hold costs nothing. The grocer is a tab in the <a href="#/shop">Shop</a>.</a></section>` : html`<section class="section"><h2>What the ${cur.name.replace(/-/g, ' ')} makes</h2><p class="unheard">Nothing you can make: you hold no recipe book for it. The books are on sale at the shops (Hoops and Hinges, Straight Seams, The Joiner’s Rule, The Common Pot...).</p></section>`}
-                ${made && lastDish ? html`<section class="section"><h2>What you last made</h2>${ui.row(html`${itemRef(lastDish.makes)} ×${made.servings}`, `${fmt.span(made.minutes)}${made.fee ? ` · ${made.fee} col` : ''} · ${at(made.t)}`)}${ui.row('In your pantry now', `${pantryQty(s, lastDish.makes)} servings`)}</section>` : ''}`,
-            right: html`<section class="section"><h2>Pantry</h2>${(() => { const f = s.pantry.filter((e) => FOOD.has(kindOf(e.item))); return f.length ? f.map((e) => html`<div class="row"><span>${itemRef(e.item)} ×${e.qty} <span class="detail">grade ${roman(e.grade)}</span></span>${kindOf(e.item) === 'food' || kindOf(e.item) === 'drink' ? ui.btn('consume', { item: e.item }, kindOf(e.item) === 'drink' ? 'Drink' : 'Eat') : html`<span class="detail">cook it</span>`}</div>`) : html`<p class="unheard">The pantry holds nothing to eat.</p>`; })()}</section>
-                <section class="section"><h2>This ${cur.name.replace(/-/g, ' ')}</h2>${ui.row('Fee', cur.fee ? ui.col(cur.fee) : 'free')}${ui.row('Purse', ui.col(s.col))}${ui.row('Pack', html`${packUsed(s)} of ${PACK_PLACES()} places`)}${ui.row('Hunger', (() => { const c = s.conditions.find((x) => ['well-fed', 'peckish', 'hungry'].includes(x.key) && x.until > s.t); return c ? html`${D().conditions[c.key].title}${c.grade ? ' ' + roman(c.grade) : ''}, ${fmt.span(Math.max(1, c.until - s.t))}` : 'not recorded'; })())}</section>
-                <section class="section"><h2>Stations here</h2>${stations.map((x) => ui.row(fmt.cap(x.name.replace(/-/g, ' ')), x.fee ? `${x.fee} col` : 'free'))}</section>`,
+            main: html`<div class="vgrid vtabs">${stations.map((x) => ui.verb(fmt.cap(x.name.replace(/-/g, ' ')), { glyph: 'make', set: { station: x.name }, on: x.name === cur.name, off: !plainStations.has(x.name), cls: 'sm', cost: { text: x.fee ? `${x.fee} col` : 'free', tone: 'col' }, tip: plainStations.has(x.name) ? `The ${x.name}\nPlain fare: no book, no slotted craft` : `The ${x.name.replace(/-/g, ' ')}\nNeeds its craft slotted and a recipe from a book; you hold none` }))}</div>
+                ${failure}
+                ${plain ? html`<div class="rgrid">${rows.map((r) => {
+                    const lack = r.ingredients.some(([n, q]) => pantryQty(s, n) < q), cost = priceOf(r);
+                    return html`<div class="rtile">${ui.itemTile(r.makes, { size: 'lg' })}<div class="chips">${ui.badge(r.minutes >= 60 ? `${r.minutes / 60} h` : `${r.minutes} min`, { tip: `${r.servings} servings` })}${ui.badge(cost === null ? 'not sold' : `${cost} col`, { tone: 'col', tip: cost === null ? 'Some of it is not sold here' : `Ingredients at this town's shops plus ${cur.fee} col; what you hold costs nothing` })}</div>
+                        <div class="ings">${r.ingredients.map(([n, q]) => D().items[n] ? ui.itemTile(n, { size: 'sm', badge: q > 1 ? `×${q}` : undefined, off: pantryQty(s, n) < q }) : html`<span class="itile sm blank" data-tip="${n}\nNot sold here" tabindex="0">?</span>`)}</div>
+                        ${tbtn('make', { recipe: r.slug }, 'Make', { off: lack })}</div>`;
+                })}</div>` : html`<p class="unheard">${ui.hint('The ' + cur.name + '\nSkilled work needs its craft slotted and a recipe from a book. Only combat is slotted and you hold no book.')} Not for you yet.</p>`}
+                ${made && lastDish ? html`<div class="chips">${ui.itemTile(lastDish.makes, { qty: made.servings, size: 'sm' })}${ui.badge(`${made.minutes} min`)}</div>` : ''}`,
+            right: html`<section class="module"><div class="chips">${ui.col(s.col)}</div><div class="tiles">${food.length ? food.map((e) => tcol(ui.itemTile(e.item, { qty: e.qty }), tbtn('consume', { item: e.item }, kindOf(e.item) === 'drink' ? 'Drink' : 'Eat'))) : ''}</div></section>`,
         };
     };
 
-    // ---- 25 · Home -------------------------------------------------------------------------------------------------------------------------------
+    // ---- 25 · Home ---------------------------------------------------------------------------------------------------------------------
     G.views.home = (s, route) => {
-        const home = mine(s).home, here0 = s.loc === 0, failure = G.failureBox(route);
+        const home = mine(s).home, failure = G.failureBox(route);
         const bunk = (D().places[0].beds || []).find((b) => b.bed === 'bunk');
-        const week = bunk ? bunk.col * 7 : null;
-        const days = home ? home.paidThrough - fmt.day(s.t) : 0;
         return {
             title: 'Home',
-            main: html`${head(s, 'Home', home ? home.name : 'No home')}
-                ${failure || (home ? ui.now(html`You live at ${home.name}.`, `${days >= 0 ? `Paid through day ${home.paidThrough}${days > 0 ? `, ${days} day${days === 1 ? '' : 's'} on` : ' (today)'}.` : `Paid through day ${home.paidThrough}; it is overdue. What the pack does about a missed week was not captured.`} A store of ${storePlaces(home)} places, comfort ${home.comfort}.`, ui.btn('move-out', {}, 'Move out'))
-                    : ui.now('You have no home.', `You sleep at the inn: a bunk is ${bunk ? bunk.col : '?'} col a night${week ? `, ${week} a week` : ''}. A dwelling is a rent a week, and a store for your goods.`, ''))}
-                <section class="section dwell"><h2>Rooms to let <span class="aside">${D().places[0].name}</span></h2>
-                    ${here0 ? '' : html`<p class="unheard">You are in ${D().places[s.loc].name}; these are in ${D().places[0].name} and are taken where they stand.</p>`}
-                    ${X().dwellings.map((d) => html`<div class="offer"><span class="name"><span><span class="what"><span class="ref" data-kind="place" data-tip="${d.name}\n${d.text}\nDrawback: ${d.drawback}" tabindex="0">${d.name}</span></span>
-                        <span class="detail">${d.tenure === 'lease' ? 'a lease' : 'a room to let'} · ${d.comfort} · ${d.free} free ${d.free === 1 ? 'bed' : 'beds'} · ${d.slots} furnishing places</span>
-                        ${d.features.length ? html`<span class="detail marks">${d.features.map((f) => html`<span class="tag">${f}</span>`)}</span>` : ''}</span></span>
-                        <span class="end"><span class="price">${d.col} col</span>${home && home.id === d.id ? html`<span class="tag good">yours</span>` : ui.btn('rent', { dwelling: d.id }, 'Rent', { cls: s.col < d.col || home ? 'off' : '' })}</span></div>`)}
-                    <a class="more">The price now is the price a week: the first week is paid when you take it.${week ? ` A bunk at the inn for a week is ${week} col.` : ''}</a></section>
-                <section class="section"><h2>Furnishing</h2><p class="unheard">${home ? `${home.name} has ${X().dwellings.find((d) => d.id === home.id).slots} places to furnish.` : 'No home to furnish.'} The pack’s furnishings and what each gives were not captured, so nothing can be furnished in the prototype.</p></section>`,
-            right: html`<section class="section"><h2>${home ? 'Store' : 'Home'}</h2>${home ? html`${ui.row('Places', `${placeCount(home.store)} of ${storePlaces(home)}`)}${home.store.length ? home.store.map((e, i) => html`<div class="row"><span>${itemRef(e.item)}${e.qty > 1 ? ` ×${e.qty}` : ''}</span>${ui.btn('take', { item: e.item, at: i }, 'Take out')}</div>`) : html`<p class="unheard">The store is empty. Stow goods from the <a href="#/pack">Pack</a>.</p>`}` : html`<p class="unheard">A home brings a store, and a bed that is yours.</p>`}</section>
-                <section class="section"><h2>Against the inn</h2>${ui.row('Bunk, a night', bunk ? ui.col(bunk.col) : '—')}${ui.row('Bunk, a week', week ? ui.col(week) : '—')}${[...X().dwellings].sort((a, b) => a.col - b.col).slice(0, 3).map((d) => ui.row(d.name, html`${ui.col(d.col)} a week`))}</section>
-                <section class="section"><h2>Purse</h2>${ui.row('You hold', ui.col(s.col))}${ui.row('Pack', html`${packUsed(s)} of ${PACK_PLACES()} places`)}</section>`,
+            main: html`<h1 class="display">${home ? ui.ref('place', home.name, { id: home.id, know: 'dwelling' }) : 'Home'} ${bunk ? ui.hint(`Without a home\nA bunk at the inn is ${bunk.col} col a night, ${bunk.col * 7} a week.`) : ''}</h1>
+                ${failure}
+                ${home ? html`<div class="chips">${ui.badge(`to day ${home.paidThrough}`, { tip: `Paid through day ${home.paidThrough}` })}${ui.badge(`${home.weekly} / wk`, { tone: 'col' })}${ui.badge(`store ${placeCount(home.store)} / ${storePlaces(home)}`, { tip: 'Places in the store' })}${ui.btn('move-out', {}, 'Move out')}</div>` : ''}
+                <div class="dgrid">${X().dwellings.map((d) => html`<div class="dtile${home && home.id === d.id ? ' mine' : ''}">${ui.ref('place', d.name, { id: d.id, know: 'dwelling' })}<div class="chips">${ui.badge(`${d.col} / wk`, { tone: 'col', tip: `${d.col} col now and a week; the first week is paid on taking it` })}${ui.badge(d.tenure === 'lease' ? 'lease' : d.comfort, { tip: `${d.tenure === 'lease' ? 'A lease' : 'A room to let'} · ${d.comfort}` })}</div>${home && home.id === d.id ? html`<span class="tag good">yours</span>` : tbtn('rent', { dwelling: d.id }, 'Rent', { off: s.col < d.col || !!home })}</div>`)}</div>`,
+            right: html`<section class="module"><div class="chips">${ui.col(s.col)}${s.loc !== 0 ? ui.place(0) : ''}</div></section>`,
         };
     };
 })();

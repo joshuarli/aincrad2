@@ -1,40 +1,69 @@
-/* ui.js: the helpers a view is written with, and the behavior every screen shares (clicks, tooltips, search).
+/* ui.js: the helpers a view is written with, and the behavior every screen shares (clicks, hover cards, sheets, search).
 
    A VIEW returns HTML. Write it with the `html` tag: every `${value}` is escaped unless it is itself the result of
    another helper (or ui.raw), arrays join, and null/false are dropped. So a view never concatenates strings by hand:
 
-       G.views.example = (s) => ({ main: ui.html`<h1 class="display">${s.name}</h1>${ui.btn('travel', { to: 1 }, 'Walk')}` });
+       G.views.example = (s) => ({ main: ui.html`<h1 class="display">${s.name}</h1>${ui.verb('Walk', { glyph: 'travel', act: 'travel', args: { to: 1 }, cost: '40 min' })}` });
 
-   THE HELPERS (all on G.ui, returning safe HTML):
+   PRIMITIVES (a picture first, a word second; every class is styled in app.css; all return safe HTML)
+     ui.glyph(name, cls)                         a line icon: here map people pack you journal messages travel hunt rest talk make relax wait
+                                                 explore shop home policy mind knowledge realm heart fatigue stress coin star gem gate shield
+                                                 strike pace help leave search reset hold pause more minus plus info check bed body
+     ui.verb(label, {glyph|icon, cost, tip, act+args | hash | set, primary, off, on, cls})
+                                                 .vtile   a big tile: icon, one or two words, a cost chip (cost: '10 col' | ['10 col','1 h'] | {text, tone}).
+                                                 act+args calls G.act; hash is a link; set is a ui.state patch (data-ui); tip is the hover detail.
+     ui.itemTile(name, {qty, price, badge, size, rarity, off, icon, tip})
+                                                 .itile   a picture of a thing with a qty/price chip and its rarity on the edge; the name is the hover card.
+                                                 Clicking opens its sheet. name is a key of G.data.items (icon and tip stand in for a thing the data has no record of).
+     ui.foeTile(kind, {badge, tone, size})      .itile.foe  a creature as a picture, like an item tile.
+     ui.personChip(id, {word, name})             .pchip   tier dot, name, one word. Clicking opens the person's sheet.
+     ui.dial({label, value, max, kind, tip, show, glyph})
+                                                 .dial    a ring gauge (kind: hp|fatigue|stress|stamina|nerve|xp); glyph replaces the word under it.
+     ui.meter(kind, share, tip)                  .meter   a thin bar (kind as above).
+     ui.stepper(key, value, {min, max, unit, tip})
+                                                 .stepper - n + ; the number lives in ui.state[key]; read it with ui.value(key, fallback, min, max).
+     ui.hint(text)                               .hint    an 'i' glyph whose hover card says what the screen would otherwise explain ('Title\nline').
+     ui.badge(text, {tone, tip})                 .badge   a small chip for a figure: tone col|xp|good|bad|muted.
+     ui.danger(level)                            .danger  five pips; null draws them hollow (not known).
+     ui.ladder(scale, word)                      .rung    a pack ladder as pips with the rung in words (scale: G.peopleData.scales key).
+     ui.card({head, glyph, kind, tip, cls}, body)  .card  a bordered module with a head line; used for the two fighters, the ground, a bed.
+     ui.graph({nodes, edges, height, cls})       .graph   places as nodes on a graph. node {id, x, y (0..100), label, state: here|stood|unseen|barred,
+                                                 sub, ref: 'place:3' (hover card and sheet) | hover: 'place:3' (card only), act+args | hash | set,
+                                                 go: true when clicking walks}; edge {a, b, label, dashed}.
+     ui.moreTile(key) and ui.moreTray(key, items)  the 'More' tile and the small tiles it opens (items are ui.verb options plus label).
+
+   NAMES (each wires the hover card and the click-through sheet; pass {id} to ui.ref for anything else):
+     ui.ref(kind, text, {id, know, tip, rarity, tier, gone, icon, href})   kind: player|place|monster|item|boss (the colour); know names the record
+     ui.item(name), ui.place(id), ui.person(id), ui.foe(kind), ui.trait(name), ui.condition(key)
+     ui.know.<player|place|item|foe|trait|condition>(id)   the record the hover card and the sheet are both drawn from: only what this person knows,
+                                                 taken from G.data and G.state. A plain data-tip="Title\nline" stays for a short hint and wins over the record.
+     G.sheet(kind, id)                           opens the stacked 'what you know' dialog (Esc closes one at a time, a click outside closes it).
+
+   OTHER HELPERS (all on G.ui)
      html`..`, raw(str), esc(str)
-     icon(slug, cls)               the pack's picture for an item/creature, cut to what it draws (G.icons holds the cut)
-     ref(kind, text, opts)         a name coloured by what it is: kind is player|place|monster|item|boss; opts {tip, rarity, tier, gone, icon, href}
-     item(name), place(id), person(id), foe(kind)   a ref for something named in G.data, with its own words as the tooltip
-     meter(kind, share, tip)       the report's gauge: kind is hp|stamina|nerve|fatigue|stress|xp; share 0..100
-     dial({label, value, max, kind, tip})   a ring gauge for the left rail
-     col(n)                        a purse figure in the colour of col
-     btn(act, args, label, opts)   a button that calls G.act(act, args); opts {quiet, go, off, tip}
-     link(hash, label, opts)       a link to a route ('#/here'); opts {btn, quiet}
-     section(title, body, opts)    a titled block with the rule under its title; opts {more: html}
-     row(left, right, opts)        a ruled row; opts {cls}
-     stack(title, note, below)     a two-line ruled row for a narrow column
-     now(say, detail, answers)     the one accent block that needs the person now (at most one a screen)
-     facts([[k, v, cls]])          the figures strip
-     when(s)                       the 'Day 0 · 18:00' + weather line at the head of a screen
-     stub(id, title, decides)      the 'not built yet' view body for a screen a later lane owns
+     icon(slug, cls)                 the pack's picture for an item/creature, cut to what it draws (G.icons holds the cut)
+     col(n)                          a purse figure in the colour of col
+     btn(act, args, label, opts)     a button that calls G.act(act, args); opts {quiet, go, off, tip}.  primary(...) is the one ink button.
+     link(hash, label, opts)         a link to a route ('#/here'); opts {btn, quiet}
+     setUi(patch, label)             a button that merges a patch into ui.state and redraws
+     section(title, body, opts), row(left, right, opts), stack(title, note, below), facts([[k, v, cls]])   the report's blocks
+     now(say, detail, answers)       the one accent block that needs the person now (at most one a screen)
+     when(s)                         the 'Day 0 · 18:00' + weather line (the clock lives in the strip: new screens do not repeat it)
+     stub(id, title, decides)        the 'not built yet' body for a screen a later lane owns
    TIME: G.fmt.clock(t) 'HH:MM', G.fmt.day(t), G.fmt.stamp(t) 'Day 0 · 18:00', G.fmt.span(minutes) 'one hour'/'12 minutes'.
 
    BEHAVIOR (installed once, nothing to call):
      [data-act="name"] [data-args='{json}']   click -> G.act(name, args)
      [data-ui='{json}']                       click -> merge into G.ui.state (not persisted) and re-render
-     [data-tip="Title\nline\nline"]           hover/focus card, the report's `.tip` (data-kind / data-rarity colour its edge)
+     [data-ref="kind:id"]                     hover -> the report's tip card; click -> the sheet.   [data-hover="kind:id"] is the card only.
+     [data-tip="Title\nline\nline"]           hover/focus card for a short hint (data-kind / data-rarity colour its edge)
      '/' opens the find box (people, places and things this person knows: G.search.index is rebuilt each render)
 */
 (function () {
     'use strict';
     const G = (window.G = window.G || {});
     const ui = (G.ui = G.ui || {});
-    ui.state = ui.state || {}; // screen-local choices that are not the person's state (an open aim list, a half-typed search)
+    ui.state = ui.state || {}; // screen-local choices that are not the person's state (an open aim list, a half-typed search, a stepper)
 
     class Safe { constructor(s) { this.s = s; } toString() { return this.s; } }
     const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -43,6 +72,7 @@
     const raw = (s) => new Safe(s);
     ui.html = html; ui.raw = raw; ui.esc = esc; ui.Safe = Safe;
     const attr = (name, value) => (value === undefined || value === null || value === false ? '' : ` ${name}="${esc(value)}"`);
+    const S = () => G.state, DD = () => G.data;
 
     // ---- formatting -------------------------------------------------------------------------------------------
     const fmt = (G.fmt = G.fmt || {});
@@ -60,6 +90,57 @@
     fmt.words = (key) => String(key).replace(/-/g, ' ');
     fmt.cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
     fmt.num = (n) => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] ?? String(n);
+    // The first sentence of the pack's description: a sheet's one-sentence lede is the pack's own words, cut short, never reworded.
+    fmt.first = (text) => { const m = /^.*?[.!?](?=\s|$)/.exec(text || ''); return m ? m[0] : text || ''; };
+
+    // ---- glyphs: a small set of line icons, 24 px, drawn in currentColour; the rest of the picture is the pack's own icons ---------
+    const GLYPH = {
+        here: '<path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/>',
+        map: '<circle cx="6" cy="7" r="2.2"/><circle cx="18" cy="8" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M8 7.4l8 .4M7 9l4 7M17 10l-4 6"/>',
+        people: '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.3"/><path d="M16.5 14.3c2.7.1 4.5 2.3 4.5 5"/>',
+        pack: '<path d="M6 8h12l1 12H5z"/><path d="M9 8V6.5a3 3 0 016 0V8"/>',
+        you: '<circle cx="12" cy="8" r="3.6"/><path d="M5 20c0-4 3-7 7-7s7 3 7 7"/>',
+        journal: '<path d="M6 3h12v18H6z"/><path d="M9 8h6M9 12h6M9 16h4"/>',
+        messages: '<path d="M3 6h18v12H3z"/><path d="M3 7l9 6 9-6"/>',
+        travel: '<path d="M12 3v18"/><path d="M5 6h10l3 3-3 3H5z"/><path d="M8 15h11v-0"/>',
+        hunt: '<path d="M5 19L19 5"/><path d="M14 5h5v5"/><path d="M7 14l3 3"/><path d="M4 20l3-3"/>',
+        rest: '<path d="M20 14.5A8 8 0 019.5 4a8 8 0 1010.5 10.5z"/>',
+        talk: '<path d="M4 5h16v11h-9l-5 4v-4H4z"/>',
+        make: '<path d="M4 20l8.5-8.5"/><path d="M11 6l5-2 4 4-2 5-3-3-4-4z"/>',
+        relax: '<path d="M5 9h12v5a5 5 0 01-5 5h-2a5 5 0 01-5-5z"/><path d="M17 10h2a2 2 0 010 4h-2"/><path d="M9 3v2M13 3v2"/>',
+        wait: '<path d="M7 3h10M7 21h10"/><path d="M8 3v4l4 5-4 5v4M16 3v4l-4 5 4 5v4"/>',
+        explore: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>',
+        shop: '<path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1"/>',
+        home: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+        policy: '<path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/>',
+        mind: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 00-3 11v2h6v-2a6 6 0 00-3-11z"/>',
+        knowledge: '<path d="M12 6c-2-2-5-2-8-1v14c3-1 6-1 8 1 2-2 5-2 8-1V5c-3-1-6-1-8 1z"/><path d="M12 6v14"/>',
+        realm: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>',
+        heart: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>',
+        fatigue: '<path d="M6 6l6 6 6-6M6 13l6 6 6-6"/>',
+        stress: '<path d="M3 12c3-6 4 6 7 0s4 6 7 0 2 3 4 0"/>',
+        coin: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/>',
+        star: '<path d="M12 3l2.5 5.5 6 .8-4.4 4.1 1.1 6L12 16.5 6.8 19.4l1.1-6L3.5 9.3l6-.8z"/>',
+        gem: '<path d="M12 3l8 6-8 12L4 9z"/><path d="M4 9h16"/>',
+        gate: '<path d="M6 21V9a6 6 0 0112 0v12M6 21h12M12 9v12"/>',
+        shield: '<path d="M12 3l8 3v6c0 5-4 8-8 9-4-1-8-4-8-9V6z"/>',
+        strike: '<path d="M5 19L19 5"/><path d="M14 5h5v5"/><path d="M7 14l3 3"/><path d="M4 20l3-3"/>',
+        pace: '<path d="M4 12h14M13 7l5 5-5 5"/>',
+        help: '<path d="M12 5v14M5 12h14"/>',
+        leave: '<path d="M10 4H5v16h5M14 8l5 4-5 4M19 12H9"/>',
+        search: '<circle cx="10" cy="10" r="6"/><path d="M15 15l5 5"/>',
+        reset: '<path d="M4 12a8 8 0 108-8M4 4v5h5"/>',
+        hold: '<path d="M8 5v14M16 5v14"/>',
+        pause: '<path d="M8 5v14M16 5v14"/>',
+        more: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
+        minus: '<path d="M6 12h12"/>',
+        plus: '<path d="M6 12h12M12 6v12"/>',
+        info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/>',
+        check: '<path d="M5 12.5l4.5 4.5L19 7"/>',
+        bed: '<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 00-3-3h-7v5"/><circle cx="7" cy="11" r="1.6"/>',
+        body: '<circle cx="12" cy="5" r="2.5"/><path d="M12 8v7M7 10h10M9 21l3-6 3 6"/>',
+    };
+    ui.glyph = (name, cls = '') => raw(`<svg class="gl${cls ? ' ' + cls : ''}" viewBox="0 0 24 24" aria-hidden="true">${GLYPH[name] || ''}</svg>`);
 
     // ---- icons: the report cuts a 512 px square to what it draws with object-view-box; G.icons is that table ----
     ui.icon = (slug, cls = '') => {
@@ -68,35 +149,188 @@
         return raw(`<img class="ic${cls ? ' ' + cls : ''}" src="icons/${esc(slug)}.webp" alt=""${cut ? ` style="object-view-box: ${cut}"` : ''}>`);
     };
 
-    // ---- names -----------------------------------------------------------------------------------------------
+    // ---- what the person knows: the one record the hover card and the sheet are both drawn from -------------------------------------
+    // A record is { kind (the colour of the name), title, eyebrow, rarity, tier, gone, icon, tip: [lines], sheet() -> {lede, facts: [[k, v]], sections: [{title, body}], actions} }.
+    // Everything in it is read from G.data (the captured pack text) and G.state (what this person has seen): nothing is worked out for them.
+    const know = (ui.know = {});
+    const X = () => G.self || {};
+    const placeName = (id) => (DD().places[id] || {}).name || DD().names[id] || `place ${id}`;
+    const rarityOf = (name) => (X().rarity || {})[name] || (/Practice /.test(name) ? 'poor' : 'common');
+    const qty = (list, name) => (list || []).filter((x) => x.item === name).reduce((n, x) => n + (x.qty || 1), 0);
+    const plural = (n, one, many) => `${n} ${n === 1 ? one : many || one + 's'}`;
+    const vendorLabel = (v) => (G.vendorName ? G.vendorName(v) : fmt.cap(v.slug.replace(/-/g, ' ')));
+
+    // Where a thing is sold, among the places this person has stood in (what they have seen the price of).
+    function offers(name) {
+        const s = S(), out = [];
+        for (const id of s.stood || []) {
+            const p = DD().places[id];
+            if (p) for (const v of p.vendors || []) {
+                const sell = (v.sells || []).find((x) => x[0] === name), buy = (v.buys || []).find((x) => x[0] === name);
+                if (sell || buy) out.push({ place: id, vendor: v, buy: sell && sell[1], sell: buy && buy[1] });
+            }
+        }
+        return out;
+    }
+    const priceLine = (o) => (o.buy != null ? `Buy ${o.buy}${o.sell != null ? ` · sell ${o.sell}` : ''} col` : `Sell ${o.sell} col`);
+
+    know.item = (name) => {
+        const it = DD().items[name], s = S();
+        if (!it) return null;
+        const rarity = rarityOf(name), gear = (X().gear || {})[name], remedy = (X().remedies || {})[name], dish = (X().dishes || {})[name];
+        const kindWord = gear ? gear.family || (gear.covers ? 'armor' : gear.slot === 'main-hand' ? 'weapon' : gear.slot) : remedy ? fmt.words(remedy.kind) : (X().kinds || {})[name] || '';
+        const power = gear && gear.power ? `Attack ${gear.power}` : '';
+        const wear = gear && gear.integrity ? (name === s.equipment.weapon ? `Durability ${s.weaponWear} / ${gear.integrity}` : `Durability ${gear.integrity}`) : '';
+        const heals = remedy && remedy.heals ? `Heals ${remedy.heals}` : '';
+        const sold = offers(name);
+        // What hangs on the belt is drawn from the pantry: it is a part of what is carried, not more of it.
+        const carried = qty(s.pack, name) + qty(s.pantry, name);
+        const held = { worn: Object.values(s.equipment).includes(name) ? 1 : 0, belt: Math.min(qty(s.belt, name), carried), pack: carried };
+        const holdN = held.worn + held.pack;
+        return {
+            kind: 'item', know: 'item', id: name, title: name, rarity, icon: it.icon,
+            tip: [`${fmt.cap(rarity)}${kindWord ? ' ' + kindWord : ''}`, power, heals, wear, sold[0] ? priceLine(sold[0]) : '', holdN ? `You hold ×${holdN}` : ''].filter(Boolean).slice(0, 4),
+            sheet: () => ({
+                eyebrow: `${fmt.cap(rarity)}${kindWord ? ' ' + kindWord : ''}`,
+                lede: fmt.first((dish && dish.lede) || it.lede),
+                facts: [['Rarity', fmt.cap(rarity)], kindWord && ['Kind', kindWord], power && ['Attack', gear.power], heals && ['Heals', remedy.heals], wear && ['Durability', gear.integrity]].filter(Boolean).slice(0, 4),
+                sections: [
+                    sold.length && { title: 'Where it is sold', body: sold.slice(0, 4).map((o) => ui.row(html`${vendorLabel(o.vendor)} <span class="detail">${placeName(o.place)}</span>`, priceLine(o))) },
+                    holdN && { title: 'You hold', body: [held.worn && ui.row('Worn', '×1'), held.pack && ui.row('In the pack', `×${held.pack}`), held.belt && ui.row('On the belt', `×${held.belt}`)].filter(Boolean) },
+                ].filter(Boolean),
+            }),
+        };
+    };
+
+    know.place = (id) => {
+        const s = S(), p = DD().places[id], name = placeName(id), here = id === s.loc, stood = (s.stood || []).includes(Number(id));
+        const gate = (DD().gates || []).some((g) => g.id === Number(id));
+        const danger = G.believedDanger ? G.believedDanger(s, id) : null;
+        const way = (DD().places[s.loc] || { routes: [] }).routes.find((r) => r.to === Number(id));
+        const dangerLine = danger === null ? 'Danger not known' : `Danger level ${danger}`;
+        const where = here ? 'You are here' : way ? `${way.minutes} minutes from here` : stood ? 'You have stood here' : gate ? 'A gate, barred when last seen' : 'You have not been';
+        return {
+            kind: 'place', know: 'place', id, title: name,
+            tip: gate ? ['A gate to another floor', 'Barred when last seen'] : [where, stood || p ? dangerLine : ''].filter(Boolean),
+            sheet: () => ({
+                eyebrow: gate ? 'A gate to another floor' : 'Floor 1',
+                lede: p && stood ? fmt.first(p.lede) : gate ? 'A gate from the town to another floor, barred when last seen.' : way || (s.knownWays || []).includes(Number(id)) ? 'A way leads there, and you have not been.' : 'You have not been there.',
+                facts: [['Danger', danger === null ? 'not known' : `level ${danger}`], way && ['From here', `${way.minutes} min`], p && stood && p.inn && ['A bunk', (p.beds.find((b) => b.bed === 'bunk') || p.beds[0]).col ? `${(p.beds.find((b) => b.bed === 'bunk') || p.beds[0]).col} col` : 'free'], p && stood && here && ['People here', String((p.people || []).length)]].filter(Boolean).slice(0, 4),
+                sections: [
+                    p && stood && p.routes.length && { title: 'Ways out', body: p.routes.slice(0, 5).map((r) => ui.row(ui.place(r.to), `${r.minutes} min`)) },
+                    p && stood && p.vendors.length && { title: 'Sold here', body: p.vendors.slice(0, 5).map((v) => ui.row(vendorLabel(v), plural(v.sells.length, 'thing'))) },
+                ].filter(Boolean),
+                actions: way ? ui.primary('travel', { to: Number(id) }, `Walk there, ${way.minutes} min`) : undefined,
+            }),
+        };
+    };
+
+    // Whom this person has seen or been told of. A person seen in a place they stood in has a level, an age and a weapon; a friend has a tie.
+    const relOf = (id) => (S().people && S().people.rel[id]) || null;
+    const seenAs = (id) => {
+        for (const pl of Object.values(DD().places)) {
+            if (!(S().stood || []).includes(pl.id)) continue;
+            const f = (pl.people || []).find((x) => x.id === Number(id));
+            if (f) return { ...f, place: pl.id };
+        }
+        return null;
+    };
+    ui.nameOfPerson = (id) => { const r = relOf(id), seen = seenAs(id); return (r && r.name) || ((G.peopleData || {}).names || {})[id] || DD().peopleNames[id] || (seen && seen.name) || `person ${id}`; };
+    const ladderWords = (scale) => { const sc = ((G.peopleData || {}).scales || {})[scale]; return sc ? [sc.below, ...sc.rungs.map((r) => r[1])] : []; };
+    ui.ladder = (scale, word) => {
+        const words = ladderWords(scale), at = Math.max(0, words.indexOf(word));
+        return html`<span class="rung" data-tip="${fmt.cap(scale)}: ${word}\n${words.join(' · ')}" tabindex="0"><span class="pips">${words.map((w, i) => html`<i class="${i <= at ? 'on' : ''}"></i>`)}</span><b>${word}</b></span>`;
+    };
+    know.player = (id) => {
+        const s = S(), me = DD().me, isMe = Number(id) === me.id, r = isMe ? null : relOf(id), seen = isMe ? null : seenAs(id), name = isMe ? me.name : ui.nameOfPerson(id);
+        const friend = !!(r && r.friend) || (DD().friends || []).some((f) => f.id === Number(id));
+        const tie = (DD().friends || []).find((f) => f.id === Number(id));
+        const level = isMe ? s.level : seen && seen.level, age = isMe ? me.age : seen && seen.age, occ = r && r.occ;
+        const fell = r && r.dead ? `fell day ${r.fellDay ?? r.seenDay}` : '';
+        const tip = [[level != null ? `level ${level}` : '', occ || '', fell, friend && !isMe ? 'friend' : ''].filter(Boolean).join(' · '), r && !isMe ? `${r.warmth}, ${r.trust}, ${r.respect}` : ''].filter(Boolean);
+        return {
+            kind: 'player', know: 'player', id: Number(id), title: name, tier: 0, gone: !!(r && r.dead),
+            tip: tip.length ? tip : ['You have not met'],
+            sheet: () => ({
+                eyebrow: isMe ? 'You' : friend ? 'A friend' : 'Someone you know',
+                lede: isMe ? fmt.cap(me.outside) + '.' : r && r.seenAt != null ? `${occ ? fmt.cap(`${/^[aeiou]/.test(occ) ? 'an' : 'a'} ${occ}`) + ', ' : ''}${occ ? 'last seen' : 'Last seen'} at ${placeName(r.seenAt)} on day ${r.seenDay}.` : seen ? `Seen at ${placeName(seen.place)}.` : 'You have only heard the name.',
+                facts: [level != null && ['Level', level], age != null && ['Age', age], seen && seen.weapon && ['Carries', seen.weapon.replace("Recruit's Practice ", '')], isMe && s.band && ['Band', s.band], !isMe && tie && ['Tie', tie.tie], fell && ['Fell', `day ${r.fellDay ?? r.seenDay}`]].filter(Boolean).slice(0, 4),
+                sections: [
+                    r && !isMe && { title: 'What you are to each other', body: [['warmth', r.warmth], ['trust', r.trust], ['respect', r.respect]].map(([sc, w]) => ui.row(fmt.cap(sc), ui.ladder(sc, w))).concat([ui.row('Familiarity', `${r.fam}%`)]) },
+                ].filter(Boolean),
+                actions: isMe ? html`${ui.link('#/you', 'Open You', { btn: true })}` : html`${ui.link(`#/people?p=${id}`, 'Open', { btn: true })}${r && r.dead ? '' : html`${ui.link(`#/tavern?to=${id}`, 'Tell', { btn: true })}${ui.link(`#/propose?to=${id}`, 'Propose', { btn: true })}`}`,
+            }),
+        };
+    };
+
+    know.foe = (kind) => {
+        const s = S(), f = DD().foes[kind];
+        if (!f) return null;
+        const met = (s.met || []).includes(kind);
+        const downs = (s.journal || []).filter((l) => /brought down/.test(l.text) && l.text.includes(f.name)).length;
+        const belief = (s.beliefs || []).map((b) => new RegExp(`^monster-technique\\(${f.name}\\) is yes: (\\w+)`).exec(b)).find(Boolean);
+        const technique = belief ? (belief[1] === 'leaning' ? 'you lean towards it' : 'you doubt it') : '';
+        return {
+            kind: 'monster', know: 'foe', id: kind, title: f.name, icon: f.icon,
+            tip: [met ? `Met${downs ? ` · brought down ${downs}` : ''}` : 'You have not met it', technique && `Its technique: ${technique}`].filter(Boolean),
+            sheet: () => ({
+                eyebrow: 'A creature',
+                lede: fmt.first(f.lede),
+                facts: [['Met', met ? 'yes' : 'no'], ['Brought down', String(downs)], technique && ['Its technique', technique]].filter(Boolean),
+                sections: [],
+            }),
+        };
+    };
+
+    // A gift, flaw or aptitude of the person's: the pack's one-line description; `ui.traitEffects[name]` may add the effect words a screen holds.
+    ui.traitEffects = ui.traitEffects || {};
+    know.trait = (name) => {
+        const t = (X().traits || []).find((x) => x.name === name || x.full === name);
+        const effect = ui.traitEffects[name];
+        const lede = t ? t.text : effect || '';
+        return {
+            kind: 'lore', know: 'trait', id: name, title: name,
+            valence: t && /flaw/i.test(t.kind) ? 'bad' : 'good',
+            tip: [t ? `${t.kind}${t.level ? ' ' + t.level : ''}` : '', effect || (t && t.text)].filter(Boolean),
+            sheet: () => ({ eyebrow: t ? t.kind : 'A trait', lede, facts: [t && t.level && ['Level', t.level]].filter(Boolean), sections: effect && t ? [{ title: 'What it does', body: [html`<p class="detail">${effect}</p>`] }] : [] }),
+        };
+    };
+
+    know.condition = (key) => {
+        const c = DD().conditions[key] || (X().conditions || {})[key];
+        if (!c) return null;
+        const held = (S().conditions || []).find((x) => x.key === key && x.until > S().t);
+        const left = held ? `${Math.ceil((held.until - S().t) / 60)} h left` : '';
+        return { kind: 'status', know: 'condition', id: key, title: c.title, tip: [c.text, left].filter(Boolean), sheet: () => ({ eyebrow: 'A condition', lede: c.text, facts: [left && ['Left', left], c.lasts && ['Lasts', fmt.span(c.lasts)]].filter(Boolean), sections: [] }) };
+    };
+
+    const recordOf = (spec) => {
+        const i = String(spec).indexOf(':'), kind = spec.slice(0, i), id = spec.slice(i + 1);
+        const make = know[kind];
+        return make ? make(kind === 'player' || kind === 'place' ? Number(id) : id) : null;
+    };
+
+    // ---- names: a mention colours by what it is, shows a card on hover and opens its sheet on click ---------------------------------
+    const KNOW_OF = { player: 'player', place: 'place', item: 'item', monster: 'foe', boss: 'foe' };
     ui.ref = (kind, text, o = {}) => {
         const tag = o.href ? 'a' : 'span';
         const tier = kind === 'player' ? (o.tier ?? 0) : null;
-        return raw(`<${tag} class="ref"${attr('href', o.href)}${attr('data-kind', kind)}${attr('data-rarity', o.rarity)}${attr('data-tier', tier)}${o.gone ? ' data-gone="1"' : ''}${attr('data-tip', o.tip)}${o.tabindex === false ? '' : ' tabindex="0"'}>${part(ui.icon(o.icon))}${esc(text)}</${tag}>`);
+        const knowKind = o.know || KNOW_OF[kind], id = o.id;
+        const wired = knowKind && id !== undefined && id !== null ? `${knowKind}:${id}` : null;
+        return raw(`<${tag} class="ref"${attr('href', o.href)}${attr('data-kind', kind)}${attr('data-rarity', o.rarity)}${attr('data-tier', tier)}${o.gone ? ' data-gone="1"' : ''}${attr('data-valence', o.valence)}${attr('data-tip', o.tip)}${attr('data-ref', wired)}${o.tabindex === false ? '' : ' tabindex="0"'}>${part(ui.icon(o.icon))}${esc(text)}</${tag}>`);
     };
-    const kindOfItem = (name) => (/Practice /.test(name) ? 'poor' : 'common');
     ui.item = (name, o = {}) => {
-        const it = G.data.items[name] || {};
-        const price = it.lede ? it.lede : '';
-        return ui.ref('item', o.label || name, { rarity: o.rarity || kindOfItem(name), tip: o.tip || `${name}\n${price}`.trim(), icon: o.noIcon ? null : it.icon, href: o.href });
+        const it = DD().items[name] || {};
+        return ui.ref('item', o.label || name, { id: name, rarity: o.rarity || rarityOf(name), tip: o.tip, icon: o.noIcon ? null : it.icon, href: o.href });
     };
-    ui.place = (id, o = {}) => {
-        const p = G.data.places[id];
-        const name = p ? p.name : G.data.names[id] || `place ${id}`;
-        const gate = (G.data.gates || []).some((g) => g.id === Number(id));
-        const tip = p ? `${p.name}\n${p.lede}` : gate ? `${name}\nA gate from the town to another floor. You have not seen it open.` : `${name}\nYou have not been there.`;
-        return ui.ref('place', name, { tip: o.tip || tip, href: o.href });
-    };
-    ui.person = (id, o = {}) => {
-        const name = G.data.peopleNames[id] || `person ${id}`;
-        const friend = (G.data.friends || []).find((f) => f.id === Number(id));
-        const known = friend ? `${friend.tie}\nwarmth ${friend.warmth} · trust ${friend.trust} · respect ${friend.respect} · familiarity ${friend.familiarity}%` : 'Level 1';
-        return ui.ref('player', name, { tier: 0, tip: o.tip || `${name}\n${known}`, href: o.href });
-    };
+    ui.place = (id, o = {}) => ui.ref('place', placeName(id), { id, tip: o.tip, href: o.href });
+    ui.person = (id, o = {}) => { const r = know.player(id); return ui.ref('player', r.title, { id, tier: 0, gone: r.gone, tip: o.tip, href: o.href }); };
     ui.foe = (kind, o = {}) => {
-        const f = G.data.foes[kind];
-        return ui.ref('monster', o.label || (f ? f.name : fmt.words(kind)), { icon: f && f.icon, tip: o.tip || (f ? `${f.name}\n${f.lede}` : undefined) });
+        const f = DD().foes[kind];
+        return ui.ref('monster', o.label || (f ? f.name : fmt.words(kind)), { id: kind, icon: f && f.icon, tip: o.tip });
     };
+    ui.trait = (name, o = {}) => { const r = know.trait(name); return ui.ref('lore', o.label || name, { id: name, know: 'trait', valence: o.valence || r.valence, tip: o.tip }); };
+    ui.condition = (key, o = {}) => { const r = know.condition(key); return r ? ui.ref('status', r.title, { id: key, know: 'condition', tip: o.tip }) : raw(''); };
 
     // ---- gauges ---------------------------------------------------------------------------------------------
     ui.meter = (kind, share, tip, o = {}) => {
@@ -105,19 +339,85 @@
         return raw(`<span class="meter ${kind}"${attr('data-state', state)} style="--share:${s}"${attr('data-tip', tip)} role="img"${attr('aria-label', tip && tip.replace(/\n/g, ', '))}></span>`);
     };
     const RING = { hp: 'var(--hp-high)', fatigue: 'var(--fatigue)', stress: 'var(--stress)', stamina: 'var(--stamina)', nerve: 'var(--nerve)', xp: 'var(--xp)' };
-    ui.dial = ({ label, value, max, kind, tip, show }) => {
+    ui.dial = ({ label, value, max, kind, tip, show, glyph }) => {
         const share = Math.max(0, Math.min(1, max ? value / max : 0));
         const r = 18; const c = 2 * Math.PI * r;
         const colour = kind === 'hp' ? (share < 0.3 ? 'var(--hp-low)' : share < 0.6 ? 'var(--hp-mid)' : 'var(--hp-high)') : RING[kind] || 'var(--muted)';
-        return raw(`<span class="dial"${attr('data-tip', tip)} tabindex="0"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="track" cx="22" cy="22" r="${r}"/><circle class="arc" cx="22" cy="22" r="${r}" stroke="${colour}" stroke-dasharray="${(c * share).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 22 22)"/></svg><b>${esc(show ?? Math.round(share * 100))}</b><i>${esc(label)}</i></span>`);
+        return raw(`<span class="dial"${attr('data-tip', tip)} tabindex="0"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="track" cx="22" cy="22" r="${r}"/><circle class="arc" cx="22" cy="22" r="${r}" stroke="${colour}" stroke-dasharray="${(c * share).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 22 22)"/></svg><b>${esc(show ?? Math.round(share * 100))}</b>${glyph ? `<i class="dg" style="color:${colour}">${part(ui.glyph(glyph))}</i>` : `<i>${esc(label)}</i>`}</span>`);
     };
     ui.col = (n) => raw(`<span class="col" style="color:var(--col)">${fmt.n(n)} col</span>`);
+    ui.badge = (text, o = {}) => raw(`<span class="badge${o.tone ? ' ' + o.tone : ''}"${attr('data-tip', o.tip)}>${esc(text)}</span>`);
+    // Danger as five pips: filled up to the level the person believes; hollow and dashed when they do not know.
+    ui.danger = (level, o = {}) => {
+        const known = level !== null && level !== undefined;
+        return raw(`<span class="danger${known ? '' : ' unknown'}"${o.tip === false ? '' : ` data-tip="${known ? `Danger level ${level}` : 'Danger not known'}" tabindex="0"`}>${Array.from({ length: 5 }, (_, i) => `<i class="${known && i < level ? 'on' : ''}"></i>`).join('')}</span>`);
+    };
+    ui.hint = (text) => raw(`<span class="hint" role="img" aria-label="more"${attr('data-tip', text)} tabindex="0">i</span>`);
 
     // ---- controls -------------------------------------------------------------------------------------------
     ui.btn = (act, args, label, o = {}) => raw(`<button type="button" class="btn${o.quiet === false ? '' : ' quiet'}${o.go ? ' go' : ''}${o.off ? ' off' : ''}${o.cls ? ' ' + o.cls : ''}" data-act="${esc(act)}" data-args='${esc(JSON.stringify(args || {}))}'${attr('data-tip', o.tip)}>${part(label)}</button>`);
     ui.primary = (act, args, label, o = {}) => ui.btn(act, args, label, { ...o, quiet: false });
     ui.link = (hash, label, o = {}) => raw(`<a href="${esc(hash)}" class="${o.btn ? 'btn' + (o.quiet === false ? '' : ' quiet') : ''}${o.go ? ' go' : ''}"${attr('data-tip', o.tip)}>${part(label)}</a>`);
     ui.setUi = (patch, label, o = {}) => raw(`<button type="button" class="btn quiet${o.cls ? ' ' + o.cls : ''}" data-ui='${esc(JSON.stringify(patch))}'>${part(label)}</button>`);
+
+    // A verb as a tile: the picture, one or two words, what it costs. The detail is the hover card (tip).
+    ui.verb = (label, o = {}) => {
+        const costs = o.cost === undefined || o.cost === null ? [] : [].concat(o.cost);
+        const inner = `<span class="vg">${o.glyph ? part(ui.glyph(o.glyph)) : ''}${o.icon ? part(ui.icon(o.icon)) : ''}</span><span class="vn">${esc(label)}</span><span class="vc">${costs.map((c) => part(typeof c === 'object' ? ui.badge(c.text, c) : ui.badge(c))).join('')}</span>`;
+        const cls = `vtile${o.primary ? ' primary' : ''}${o.off ? ' off' : ''}${o.on ? ' on' : ''}${o.cls ? ' ' + o.cls : ''}`;
+        if (o.act) return raw(`<button type="button" class="${cls}" data-act="${esc(o.act)}" data-args='${esc(JSON.stringify(o.args || {}))}'${attr('data-tip', o.tip)}>${inner}</button>`);
+        if (o.set) return raw(`<button type="button" class="${cls}" data-ui='${esc(JSON.stringify(o.set))}'${attr('data-tip', o.tip)}>${inner}</button>`);
+        if (o.hash) return raw(`<a class="${cls}" href="${esc(o.hash)}"${attr('data-tip', o.tip)}>${inner}</a>`);
+        return raw(`<span class="${cls}"${attr('data-tip', o.tip)}>${inner}</span>`);
+    };
+    // The 'More' tile and the tray it opens: how a screen reaches the rest without a long menu. `key` names the tray in ui.state.more.
+    ui.moreTile = (key, o = {}) => ui.verb('More', { glyph: 'more', set: { more: ui.state.more === key ? null : key }, on: ui.state.more === key, tip: o.tip || 'More places to go from here', cls: 'more-tile' });
+    ui.moreTray = (key, items) => (ui.state.more === key ? html`<div class="more-tray" data-more-tray="${key}">${items.map((i) => ui.verb(i.label, { ...i, cls: 'sm' }))}</div>` : '');
+
+    // An item as a picture. The chip says how many or how much; the rarity is the edge; the name is the hover card.
+    ui.itemTile = (name, o = {}) => {
+        const it = DD().items[name] || {};
+        const rarity = o.rarity || rarityOf(name);
+        // A thing the pack data holds no record of (the comfort food of the arrival) is a picture with a plain hint: o.icon and o.tip stand in for the record.
+        if (!DD().items[name]) return raw(`<span class="itile${o.size ? ' ' + o.size : ''}" data-kind="item" data-rarity="${esc(rarity)}" data-tip="${esc(o.tip || name)}" tabindex="0">${part(ui.icon(o.icon))}</span>`);
+        const chip = o.price != null ? ui.badge(`${fmt.n(o.price)}${o.priceUnit === undefined ? '' : o.priceUnit}`, { tone: 'col' }) : o.qty != null && o.qty !== 1 ? ui.badge(`×${o.qty}`) : o.badge ? ui.badge(o.badge, { tone: o.tone }) : '';
+        return raw(`<button type="button" class="itile${o.size ? ' ' + o.size : ''}${o.off ? ' off' : ''}" data-ref="item:${esc(name)}" data-kind="item" data-rarity="${esc(rarity)}" aria-label="${esc(name)}">${it.icon ? part(ui.icon(it.icon)) : `<span class="noic">${esc(name.charAt(0))}</span>`}${part(chip)}</button>`);
+    };
+    // A creature as a picture, like an item: the name is the hover card, the chip a count.
+    ui.foeTile = (kind, o = {}) => {
+        const f = DD().foes[kind] || {};
+        return raw(`<button type="button" class="itile foe${o.size ? ' ' + o.size : ''}" data-ref="foe:${esc(kind)}" data-kind="monster" aria-label="${esc(f.name || kind)}">${f.icon ? part(ui.icon(f.icon)) : `<span class="noic">?</span>`}${o.badge ? part(ui.badge(o.badge, { tone: o.tone })) : ''}</button>`);
+    };
+    ui.personChip = (id, o = {}) => {
+        const r = know.player(id), word = o.word ?? '';
+        return raw(`<button type="button" class="pchip" data-ref="player:${esc(id)}" data-kind="player" data-tier="0"${r.gone ? ' data-gone="1"' : ''}><i class="tdot"></i><span class="pn">${esc(o.name || r.title)}</span>${word ? `<small>${esc(word)}</small>` : ''}</button>`);
+    };
+    ui.stepper = (key, value, o = {}) => {
+        const { min = 1, max = 6, unit = '', tip } = o;
+        const step = (to) => esc(JSON.stringify({ [key]: to }));
+        return raw(`<span class="stepper"${attr('data-tip', tip)}><button type="button" class="step" data-ui='${step(Math.max(min, value - 1))}'${value <= min ? ' disabled' : ''} aria-label="less">${part(ui.glyph('minus'))}</button><b>${value}${unit ? `<small>${esc(unit)}</small>` : ''}</b><button type="button" class="step" data-ui='${step(Math.min(max, value + 1))}'${value >= max ? ' disabled' : ''} aria-label="more">${part(ui.glyph('plus'))}</button></span>`);
+    };
+    ui.value = (key, fallback, min, max) => Math.max(min, Math.min(max, Number.isFinite(ui.state[key]) ? ui.state[key] : fallback));
+
+    // A bordered module with a head line (a glyph, a name, a chip at the right).
+    ui.card = (o, body) => html`<article class="card${o.cls ? ' ' + o.cls : ''}"${o.kind ? raw(` data-kind="${esc(o.kind)}"`) : ''}${o.tip ? raw(` data-tip="${esc(o.tip)}"`) : ''}><header class="chead">${o.glyph ? ui.glyph(o.glyph) : ''}<span class="cname">${o.head}</span>${o.aside ? html`<span class="caside">${o.aside}</span>` : ''}</header>${body}</article>`;
+
+    // Places as a graph: the dots are buttons or links laid over an SVG of the edges, so a node has a hover card, a click and a focus ring of its own.
+    ui.graph = ({ nodes, edges = [], height = 360, cls = '', label = 'Places and the ways between them' }) => {
+        const at = new Map(nodes.map((n) => [n.id, n]));
+        const lines = edges.filter((e) => at.has(e.a) && at.has(e.b)).map((e) => ({ ...e, A: at.get(e.a), B: at.get(e.b) }));
+        const svg = `<svg class="gedges" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${lines.map((e) => `<line class="gedge${e.dashed ? ' dashed' : ''}${e.go ? ' go' : ''}" x1="${e.A.x}" y1="${e.A.y}" x2="${e.B.x}" y2="${e.B.y}"/>`).join('')}</svg>`;
+        const edgeLabels = lines.filter((e) => e.label).map((e) => `<span class="gelabel" style="left:${(e.A.x + e.B.x) / 2}%;top:${(e.A.y + e.B.y) / 2}%">${esc(e.label)}</span>`).join('');
+        const dot = (n) => {
+            const head = `class="gnode ${n.state || 'stood'}${n.go ? ' go' : ''}${n.cls ? ' ' + n.cls : ''}" style="left:${n.x}%;top:${n.y}%"${attr('data-ref', n.ref)}${attr('data-hover', n.hover)}${attr('data-kind', n.ref || n.hover ? 'place' : null)}${attr('data-tip', n.tip)}`;
+            const inner = `<i class="gdot"></i><span class="gname">${esc(n.label)}</span>${n.sub ? `<span class="gsub">${part(n.sub)}</span>` : ''}`;
+            if (n.act) return `<button type="button" ${head} data-act="${esc(n.act)}" data-args='${esc(JSON.stringify(n.args || {}))}'>${inner}</button>`;
+            if (n.set) return `<button type="button" ${head} data-ui='${esc(JSON.stringify(n.set))}'>${inner}</button>`;
+            if (n.hash) return `<a ${head} href="${esc(n.hash)}">${inner}</a>`;
+            return n.ref ? `<button type="button" ${head}>${inner}</button>` : `<span ${head} tabindex="0">${inner}</span>`;
+        };
+        return raw(`<div class="graph${cls ? ' ' + cls : ''}" style="--h:${height}px" role="group" aria-label="${esc(label)}">${svg}${edgeLabels}${nodes.map(dot).join('')}</div>`);
+    };
 
     // ---- layout pieces --------------------------------------------------------------------------------------
     ui.section = (title, body, o = {}) => html`<section class="section${o.cls ? ' ' + o.cls : ''}"><h2>${title}${o.aside ? html` <span class="aside">${o.aside}</span>` : ''}</h2>${body}${o.more ? html`<a class="more" href="${o.moreHref || '#'}">${o.more}</a>` : ''}</section>`;
@@ -132,29 +432,47 @@
 
     // ---- clicks ---------------------------------------------------------------------------------------------
     document.addEventListener('click', (e) => {
-        const el = e.target.closest && e.target.closest('[data-act],[data-ui],[data-open]');
-        if (!el) return;
-        if (el.dataset.act) { e.preventDefault(); closeTip(); ui.state.aimOpen = false; G.act(el.dataset.act, el.dataset.args ? JSON.parse(el.dataset.args) : {}); }
+        const el = e.target.closest && e.target.closest('[data-act],[data-ui],[data-open],[data-ref]');
+        if (!el) { if (e.target.classList && e.target.classList.contains('modal-layer')) closeTop(); return; }
+        const inSheet = !!el.closest('.modal');
+        if (el.dataset.act) { e.preventDefault(); closeTip(); closeSheets(); ui.state.aimOpen = false; G.act(el.dataset.act, el.dataset.args ? JSON.parse(el.dataset.args) : {}); }
         else if (el.dataset.ui) { e.preventDefault(); Object.assign(ui.state, JSON.parse(el.dataset.ui)); G.render(); }
         else if (el.dataset.open === 'search') { e.preventDefault(); ui.openSearch(); }
+        else if (el.dataset.ref) { e.preventDefault(); openSheet(el.dataset.ref, el); }
+        else if (inSheet) closeSheets();
     });
+    // A link inside a sheet leaves it, even to the screen already open (no hashchange then).
+    document.addEventListener('click', (e) => { const a = e.target.closest && e.target.closest('.modal a[href^="#/"]'); if (a && !a.dataset.ref) closeSheets(); });
 
-    // ---- tooltips: the report's `.tip` card and its placement (crates/worldlab/src/report/app.js, openTip), for a
-    //      name or figure with data-tip. The first line is the title, the rest are the lines of the card. -------------
+    // ---- hover cards: the report's `.tip` card and its placement (crates/worldlab/src/report/app.js, openTip). A card is one level deep: what it
+    //      lists is words, never another mention. A name that shows its own title gets the facts alone; a tile or node, with no words on it,
+    //      gets the kind line and the title above them. A plain data-tip="Title\nline" is the short hint and wins over the record. ----------------
     const HOVER_DELAY = 120;
     let tipEl = null, tipTarget = null, hoverTimer = 0;
     function closeTip() { clearTimeout(hoverTimer); hoverTimer = 0; if (tipEl) { tipEl.remove(); tipEl = null; } if (tipTarget) { tipTarget.removeAttribute('aria-describedby'); tipTarget = null; } }
     ui.closeTip = closeTip;
+    const tipLine = (cls, text) => { const p = document.createElement('p'); p.className = cls; p.textContent = text; return p; };
     function openTip(target, pointer) {
-        const text = target.getAttribute('data-tip');
-        if (!text || !target.getClientRects().length) return;
+        const plain = target.getAttribute('data-tip');
+        const spec = target.dataset.ref || target.dataset.hover;
+        const rec = !plain && spec ? recordOf(spec) : null;
+        if (!plain && !rec) return;
+        if (!target.getClientRects().length) return;
         closeTip();
-        const lines = text.split('\n').filter((l) => l.trim().length);
         const el = document.createElement('div');
         el.className = 'tip'; el.id = 'tip-0'; el.setAttribute('role', 'tooltip');
-        if (target.dataset.kind) el.dataset.kind = target.dataset.kind;
-        if (target.dataset.rarity) el.dataset.rarity = target.dataset.rarity;
-        lines.forEach((l, i) => { const p = document.createElement('p'); p.className = i === 0 && lines.length > 1 ? 'tip-title' : 'tip-text'; p.textContent = l; el.append(p); });
+        if (rec) {
+            el.dataset.kind = rec.kind;
+            if (rec.rarity) el.dataset.rarity = rec.rarity;
+            const named = target.textContent.trim() === rec.title;
+            if (!named) { if (rec.eyebrow) el.append(tipLine('tip-kind', rec.eyebrow)); el.append(tipLine('tip-title', rec.title)); }
+            rec.tip.forEach((l) => el.append(tipLine('tip-text', l)));
+        } else {
+            if (target.dataset.kind) el.dataset.kind = target.dataset.kind;
+            if (target.dataset.rarity) el.dataset.rarity = target.dataset.rarity;
+            const lines = plain.split('\n').filter((l) => l.trim().length);
+            lines.forEach((l, i) => el.append(tipLine(i === 0 && lines.length > 1 ? 'tip-title' : 'tip-text', l)));
+        }
         document.getElementById('tips').append(el);
         tipEl = el; tipTarget = target; target.setAttribute('aria-describedby', el.id);
         const rects = Array.from(target.getClientRects());
@@ -168,17 +486,79 @@
         const left = Math.min(Math.max(edge, anchor.left + anchor.width / 2 - box.width / 2), wide - box.width);
         el.style.transform = `translate(${left}px, ${top}px)`;
     }
+    const TIPPED = '[data-tip],[data-ref],[data-hover]';
     document.addEventListener('pointerover', (e) => {
         if (e.pointerType === 'touch') return;
-        const t = e.target.closest && e.target.closest('[data-tip]');
+        const t = e.target.closest && e.target.closest(TIPPED);
         if (t === tipTarget) return;
         closeTip();
         if (t) { const pointer = { clientX: e.clientX, clientY: e.clientY }; hoverTimer = setTimeout(() => openTip(t, pointer), HOVER_DELAY); }
     });
-    document.addEventListener('pointerout', (e) => { if (!e.relatedTarget || !(e.relatedTarget.closest && e.relatedTarget.closest('[data-tip]'))) closeTip(); });
-    document.addEventListener('focusin', (e) => { const t = e.target.closest && e.target.closest('[data-tip]'); if (t) openTip(t, null); });
+    document.addEventListener('pointerout', (e) => { if (!e.relatedTarget || !(e.relatedTarget.closest && e.relatedTarget.closest(TIPPED))) closeTip(); });
+    document.addEventListener('focusin', (e) => { const t = e.target.closest && e.target.closest(TIPPED); if (t) openTip(t, null); });
     document.addEventListener('focusout', closeTip);
     document.addEventListener('scroll', closeTip, { capture: true, passive: true });
+
+    // ---- sheets: 'what you know' of a person, thing, place or creature, as the report's stacked dialog (.modal-layer > .modal). Opening one from
+    //      inside another stacks it a step down and to the right; Esc or a click outside closes the top one; opening one already open returns to it. ----
+    const stack = [];
+    const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+    function sheetHtml(rec, id) {
+        const sh = rec.sheet();
+        const sections = (sh.sections || []).slice(0, 2);
+        return `<header class="modal-head">${rec.icon ? part(ui.icon(rec.icon)) : ''}<div class="modal-title"><p class="label kind">${esc(sh.eyebrow || '')}</p><h2 id="modal-title-${stack.length}" class="title">${esc(rec.title)}</h2></div><button class="icon-button modal-close" type="button" aria-label="Close" title="Close (Esc)">${CLOSE}</button></header>
+            <div class="modal-body"><div class="sheet">${sh.lede ? `<p class="lede">${esc(sh.lede)}</p>` : ''}${sh.facts && sh.facts.length ? part(ui.facts(sh.facts)) : ''}${sections.map((x) => part(ui.section(x.title, x.body))).join('')}${sh.actions ? `<div class="answers">${part(sh.actions)}</div>` : ''}</div></div>`;
+    }
+    function openSheet(spec, opener) {
+        const rec = recordOf(spec);
+        if (!rec) return false;
+        closeTip();
+        const at = stack.findIndex((x) => x.spec === spec);
+        if (at >= 0) { while (stack.length > at + 1) closeTop(); focusTop(); return true; }
+        const layer = document.createElement('div');
+        layer.className = 'modal-layer';
+        layer.style.setProperty('--depth', String(Math.min(stack.length, 6)));
+        const dialog = document.createElement('section');
+        dialog.className = 'modal'; dialog.setAttribute('role', 'dialog'); dialog.setAttribute('aria-modal', 'true'); dialog.tabIndex = -1;
+        dialog.dataset.kind = rec.kind; dialog.dataset.size = 'narrow';
+        if (rec.rarity) dialog.dataset.rarity = rec.rarity;
+        if (rec.gone) dialog.dataset.gone = '1';
+        dialog.setAttribute('aria-labelledby', `modal-title-${stack.length}`);
+        dialog.innerHTML = sheetHtml(rec, spec);
+        layer.append(dialog);
+        if (stack.length) stack[stack.length - 1].layer.inert = true;
+        stack.push({ spec, layer, opener: opener || null });
+        document.body.append(layer);
+        for (const id of ['strip', 'app']) { const page = document.getElementById(id); if (page) page.inert = true; }
+        document.documentElement.dataset.modal = '';
+        focusTop();
+        return true;
+    }
+    function focusTop() { const top = stack[stack.length - 1]; if (top) top.layer.querySelector('.modal').focus({ preventScroll: true }); }
+    function retire(layer) {
+        layer.inert = true; layer.classList.add('closing');
+        let done = false;
+        const finish = () => { if (!done) { done = true; layer.remove(); } };
+        layer.addEventListener('animationend', (ev) => { if (ev.target === layer) finish(); });
+        setTimeout(finish, 400);
+    }
+    function closeTop() {
+        closeTip();
+        const top = stack.pop();
+        if (!top) return;
+        retire(top.layer);
+        const below = stack[stack.length - 1];
+        if (below) below.layer.inert = false;
+        else { for (const id of ['strip', 'app']) { const page = document.getElementById(id); if (page) page.inert = false; } delete document.documentElement.dataset.modal; }
+        if (top.opener && top.opener.isConnected) top.opener.focus({ preventScroll: true }); else focusTop();
+    }
+    function closeSheets() { while (stack.length) closeTop(); }
+    G.sheet = (kind, id) => openSheet(`${kind}:${id}`, document.activeElement);
+    ui.closeSheets = closeSheets;
+    ui.sheetsOpen = () => stack.length;
+    window.addEventListener('hashchange', closeSheets);
+    document.addEventListener('click', (e) => { if (e.target.closest && e.target.closest('.modal-close')) closeTop(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && stack.length) { e.preventDefault(); closeTop(); } });
 
     // ---- the find box: only what this person knows. A small substring search over names the screens have shown
     //      (the report's own search is a MiniSearch index built from its TypeScript vendor source; it is not

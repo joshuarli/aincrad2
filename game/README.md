@@ -80,11 +80,20 @@ writes one numbered contact-sheet PDF.
 
 ## Prototype architecture
 
-Three columns at 1440: the **left rail** (nav with counts, the You card: level and XP, health/fatigue/stress dials, purse,
-paper-doll of what is worn, the belt), the **centre** (the one decision) and the **context column** (what a screen puts there:
-who is here, the town's offers and a mini-map on the Place; the log in a fight; then always the day strip, the decision
-clock and the feed of what just happened). Classic `<script>` tags and one global, `G` (no ES modules, so it opens from
-`file://`); routes are URL hashes (`#/here`, `#/fight`), so back/forward and links work.
+Three columns at 1440, calm on purpose (a stranger should not be overwhelmed; the owner's note was "stuffy, too much text"): a thin **strip**
+(brand, the stamp, the one decision clock as a thin bar and one word, then find, reset and a `?` hint), the **left rail** (seven places,
+each a glyph and a word, then the You card: three dials and the paper-doll, the purse), the **centre** (the one decision, drawn as tiles) and
+the **context column** (at most three graphic modules a screen: who is here or a mini-map, then the last two lines of the feed). The text
+budget is about 40 words of prose a screen: what a rule means, what a number is and how the system works are hover cards (`data-tip`) or an
+`i` hint, never a paragraph. Classic `<script>` tags and one global, `G` (no ES modules, so it opens from `file://`); routes are URL hashes
+(`#/here`, `#/fight`), so back/forward and links work.
+
+**Where every route is reached from.** The rail holds Here, Map, People, Pack, You, Journal, Messages. The rest are one tile from where they
+live: Travel, Hunt, Rest, Talk (Tavern), Make, Relax (Tavern), Explore, Shop, Wait and Home are the verb tiles of Here (the first five are
+tiles, the rest wait behind its More tile); Policy, Mind, What you know, Home and the realm are behind the More pill at the top of You;
+Shop and Make behind More on Pack; What you know, the Tavern and Propose behind More on People; Explore is a verb tile of a field and a link on the Map. Propose and
+Tell are also on a person's sheet. The fight, the result, the death and the end screens are reached by the realm's own guards (`G.reach`
+and `G.navFor` in `app/router.js` are the table). A screen that draws its own More (`ui.moreTile`) is not given the shell's.
 
 ```
 index.html            the app (script order is the load order)       test.html + app/smoke.js   scripted runs through G.act, PASS/FAIL in the DOM
@@ -94,6 +103,35 @@ app/acts.js           the rules of the core loop as acts                  app/ro
 app/views/*.js        one file per screen group: G.views.<id> = (s, route) => ({ main, right, title, bare })
 app.css               layout + components; tokens only                    report-style/          the report's own tokens/base/components CSS (generated)
 ```
+
+**Primitives** (documented at the top of `app/ui.js`, styled in `app.css`; a screen is built from these, so new ones are rare):
+
+| What | Helper | Classes |
+|---|---|---|
+| verb tile: glyph or icon, one or two words, cost chips, hover detail | `ui.verb(label, {glyph, icon, cost, tip, act+args \| hash \| set, primary, off, on, cls})` | `.vtile` (`.primary .off .on .needs .sm`), `.vgrid` |
+| item tile: picture, qty/price chip, rarity on the edge, name on hover, sheet on click | `ui.itemTile(name, {qty, price, badge, size, rarity})`, `ui.foeTile(kind, {badge})` | `.itile` (`.lg .xl .foe .blank`), `.tiles` |
+| person chip: tier dot, name, one word | `ui.personChip(id, {word})` | `.pchip`, `.chips` |
+| ring | `ui.dial({label, value, max, kind, tip, show, glyph})` | `.dial` |
+| bar | `ui.meter(kind, share, tip)` | `.meter` |
+| stepper | `ui.stepper(key, value, {min, max, unit, tip})` + `ui.value(key, fallback, min, max)` | `.stepper` |
+| `i` hint | `ui.hint('Title\nline')` | `.hint` |
+| chips | `ui.badge(text, {tone})`, `ui.danger(level)`, `ui.ladder(scale, word)` | `.badge`, `.danger`, `.rung` |
+| card | `ui.card({head, glyph, aside, kind, tip, cls}, body)` | `.card` (`.chead .cname .caside`) |
+| place graph | `ui.graph({nodes, edges, height})`; `ui.placeGraph(s, {walk})`, `ui.minimap(s)` | `.graph .gnode .gdot .gname .gsub .gedge .gelabel` |
+| More tile and tray | `ui.moreTile(key)`, `ui.moreTray(key, items)` | `.more-tile`, `.more-tray`, `.more-top` |
+| glyph | `ui.glyph(name)` (here map people pack you journal messages travel hunt rest talk make relax wait explore shop home policy mind knowledge realm heart fatigue stress coin star gem gate shield strike pace help leave search reset hold more minus plus info check bed body) | `.gl` |
+
+**Hover cards and sheets.** Every name, tile and node shows the report's tip card on hover and opens a stacked "what you know" dialog on
+click. Both are drawn from one record per kind (`ui.know.player|place|item|foe|trait|condition(id)` in `app/ui.js`), built only from `G.data`
+and `G.state`: what this person has seen, been told or holds, with the pack's own words as the lede (cut to its first sentence, never
+reworded). The card's edge takes the colour of the rarity, tier or kind; a name that shows its own title gets the facts alone, a tile
+or node gets the kind and title above them; the dead's card gives the day they fell; a card is one level deep (no mention inside a card).
+The sheet is the report's `.modal-layer > .modal` (880 px, each stacked one a step down and right, Esc closes the top one, a click outside
+closes it, opening one already open returns to it) holding a `.kind`, a `.title`, one `.lede` sentence, at most four `.facts` and at most two
+sections. Wire it by using the helper: `ui.item(name)`, `ui.place(id)`, `ui.person(id)`, `ui.foe(kind)`, `ui.trait(name)`, `ui.condition(key)`,
+`ui.ref(kind, text, {id})`, the tiles above, or `data-ref="item:Herbal Draught"` (card and sheet) / `data-hover="place:1"` (card only);
+`G.sheet(kind, id)` opens one from code and `?sheet=place:1;item:Herbal Draught` from a link. A plain `data-tip="Title\nline"` stays for a short
+hint and wins over the record. Skills have no description in the captured data, so only gifts, flaws, aptitudes and conditions have sheets.
 
 **One state, one door.** `G.state` is a plain JSON object kept in `sessionStorage` (`reset` in the strip starts over). Every
 change goes through `G.act(name, args)`: it validates (a refusal is a `Failure` the screen shows, costs nothing), advances the
@@ -109,7 +147,7 @@ default; helpers `ui.item/place/person/foe` give names with the report's colours
 `G.views` stubs (`app/views/stubs.js`) that say "not built yet" and name the static mock: a lane replaces a stub by assigning
 `G.views.<id>` in its own file loaded after `stubs.js` (add the `<script>` to `index.html` and `test.html`). Open
 `index.html?play=take-seat;travel:to=1;hunt:hours=1;battle-move:ability=slash` to start a run and play those acts first
-(`go:route=travel` moves to a screen first so a refusal shows there; `&tip=.ref` opens the first tooltip): a click path
+(`go:route=travel` moves to a screen first so a refusal shows there; `&tip=.pchip` opens the first card of a selector; `&sheet=place:1;item:Herbal Draught` opens sheets): a click path
 as a link, for screenshots and bug reports.
 
 **Real data only.** `app/data.js` is generated by `scripts/visual/game_capture.py` (read its docstring and the header of
@@ -135,7 +173,7 @@ anything in the folder that reaches outside it or the network.
 **Core slice built:** Arrival, the Place, Travel (ways, minutes, the barred-gate refusal) and the Map, Hunt, an interactive Fight
 (one move a turn from the real options against a frenzy boar at West Field, a dire wolf there, a hill wolf and a thornback wasp at East
 Hills), the Result, Rest at the inn (and rest to heal), the Journal and the feed, the standing-policy beat (let the decision clock run
-out, or press "Let the clock run out": the policy walks you to an inn and rests you), accepting or refusing a proposal. **Stubs:** You,
+out, or click the clock in the strip: the policy walks you to an inn and rests you), accepting or refusing a proposal. **Stubs:** You,
 Pack, Shop, Policy, Make, Home, People, Messages, Tavern, What you know, Mind, Propose, Explore, the realm, the end screens (a
 minimal Death screen tells the facts and offers a new life).
 

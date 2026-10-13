@@ -127,9 +127,9 @@
     routes.forEach((name) => { location.hash = '#/' + name; G.render(); const stage = document.getElementById('stage') || app; check(`screen "${name}" draws without error`, stage.textContent.length > 40 && !/This screen broke/.test(stage.textContent), stage.textContent.slice(0, 120)); });
     check('a stub says it is not built yet', G.stubs && G.stubs.pack && /not built/i.test(String(G.stubs.pack.view(G.state).main)));
     act('travel', { to: 1 }); act('hunt', { hours: 1 }); location.hash = '#/fight'; G.render();
-    check('the fight screen draws the moves', /What will you do/.test(document.getElementById('stage').textContent) && /Slash/.test(document.getElementById('stage').textContent));
+    check('the fight screen draws the moves as five group tiles', document.querySelectorAll('#stage .moves .mtile').length === 5 && /Strike/.test(document.getElementById('stage').textContent) && /Slash/.test(document.getElementById('stage').textContent));
     slashThrough(); location.hash = '#/result'; G.render();
-    check('the result screen draws', /What the hour taught you/.test(document.getElementById('stage').textContent));
+    check('the result screen draws the take as tiles', document.querySelectorAll('#stage .takes .take').length === 3 && /\+\d+/.test(document.querySelector('#stage .takes').textContent));
     // ---- the same path by clicking: the buttons carry their act and arguments in the page
     fresh(); G.paused = true; location.hash = '#/arrival'; G.render(); app.hidden = false;
     const click = (sel) => { const el = document.querySelector(sel); if (el) el.click(); return !!el; };
@@ -137,15 +137,15 @@
     location.hash = '#/here'; G.render();
     check('the place offers Accept for the proposal waiting, and clicking it joins the band', click('#app .now [data-act="reply"]') && S().band === 'West Wind');
     location.hash = '#/travel'; G.render();
-    check('the ways list has a Walk button per way and clicking one walks', click('#app .way [data-act="travel"]') && S().loc === 1, S().loc);
+    check('the travel graph has a node per way and clicking one walks', click('#app .gnode.go[data-act="travel"]') && S().loc === 1, S().loc);
     location.hash = '#/hunt'; G.render();
     check('the hunt screen starts a fight by a click', click('#app [data-act="hunt"]') && !!S().fight);
     location.hash = '#/fight'; G.render();
     check('a fight is answered by clicking a move', click('#app .moves [data-act="battle-move"]') && S().fight.rounds.length === 1);
     check('Aimed cut opens its aims by a click without spending a move', (click('#app .moves [data-ui]'), document.querySelectorAll('#app .aims .tag').length > 0 && S().fight.rounds.length === 1));
     G.ui.state.aimOpen = false;
-    check('the clock bar and the strip show the decision clock', !!document.querySelector('#strip [data-clockbar]') && !!document.querySelector('#app [data-clockbar]'));
-    check('the nav counts what is waiting', /Messages/.test(document.querySelector('#app nav.side').textContent));
+    check('the strip shows the one decision clock', !!document.querySelector('#strip [data-clockbar]') && !document.querySelector('#app [data-clockbar]'));
+    check('the rail has seven places and counts what is waiting', document.querySelectorAll('#app nav.side a').length === 7 && /Messages/.test(document.querySelector('#app nav.side').textContent));
 
     // ---- every foe has a captured start: the dire wolf (third hunt, West Field) and the thornback wasp (second hunt, East Hills) play to an end
     for (const [zone, hunts, foe] of [[1, 3, 'dire-wolf'], [5, 2, 'thornback-wasp']]) {
@@ -161,6 +161,31 @@
         check(`${hunts} hunts by hand at ${G.data.places[zone].name} meet the ${foe} and play out without throwing`, !threw && ended && met.includes(foe), threw ? String(threw) : met.join());
     }
 
+    // ---- the shell: every route is reachable from the seven places and the More tiles; names open sheets; cards come from what the person knows
+    fresh(); act('take-seat', {}); act('travel', { to: 1 }); act('hunt', { hours: 1 }); slashThrough(); act('travel', { to: 0 });
+    const hrefs = new Set();
+    const collect = (route) => { location.hash = '#/' + route; G.render(); G.ui.state.more = route; G.render(); document.querySelectorAll('#app a[href^="#/"]').forEach((a) => hrefs.add(a.getAttribute('href').replace(/[?].*$/, '').slice(2))); G.ui.state.more = null; };
+    ['here', 'you', 'pack', 'people', 'map'].forEach(collect);
+    const wanted = ['here', 'map', 'people', 'pack', 'you', 'journal', 'messages', 'travel', 'rest', 'tavern', 'make', 'shop', 'home', 'policy', 'mind', 'knowledge', 'explore', 'realm', 'propose'];
+    check('every route that is not the realm’s own is reached from the rail, Here or a More tray', wanted.every((r) => hrefs.has(r)), wanted.filter((r) => !hrefs.has(r)));
+    location.hash = '#/here'; G.render(); G.ui.state.more = null; G.render();
+    document.querySelector('#app .more-tile').click();
+    check('the More tile on Here opens a tray of tiles', G.ui.state.more === 'here' && document.querySelectorAll('#app .more-tray .vtile').length >= 2);
+    G.ui.state.more = null;
+    location.hash = '#/here'; G.render();
+    const chip = document.querySelector('#app .pchip[data-ref]');
+    chip.click();
+    check('clicking a person chip opens their sheet in the report’s dialog', document.querySelectorAll('.modal-layer .modal').length === 1 && /^\s*\S/.test(document.querySelector('.modal .title').textContent) && !!document.querySelector('.modal .kind') && document.querySelectorAll('.modal .facts li').length <= 4 && document.querySelectorAll('.modal .section').length <= 2);
+    G.sheet('item', 'Herbal Draught');
+    check('a second sheet stacks a step down and right', document.querySelectorAll('.modal-layer').length === 2 && document.querySelectorAll('.modal-layer')[1].style.getPropertyValue('--depth') === '1');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    check('Escape closes one sheet at a time', G.ui.sheetsOpen() === 1);
+    document.querySelector('.modal-layer').dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    check('a click outside closes the sheet and frees the page', G.ui.sheetsOpen() === 0 && !document.getElementById('app').inert);
+    check('the dead are told by the day they fell', (() => { G.state.people.rel[55].dead = true; G.state.people.rel[55].fellDay = 3; const r = G.ui.know.player(55); G.state.people.rel[55].dead = false; delete G.state.people.rel[55].fellDay; return r.gone === true && /fell day 3/.test(r.tip[0]); })());
+    check('a hover card is the record of what the person knows: the item’s grade, its stats and its price', (() => { const r = G.ui.know.item("Recruit's Practice Blade"); return /Poor sword/.test(r.tip[0]) && r.tip.some((l) => /Attack 11/.test(l)); })());
+    check('a place the person has not been tells nothing it has not seen', (() => { const r = G.ui.know.place(6); const sh = r.sheet(); return /not been/.test(sh.lede) && !(sh.sections || []).length; })());
+
     // ---- tooltips and the find box
     fresh(); act('take-seat', {}); location.hash = '#/here'; G.render();
     G.ui.openSearch();
@@ -168,7 +193,7 @@
     document.getElementById('find').close();
     check('the find box knows the people, places and things this person has met', G.search.index().some((e) => e.kind === 'player') && G.search.index().some((e) => e.kind === 'place') && G.search.index().some((e) => e.kind === 'item'));
     // The hash change above redraws once more, asynchronously; point at a name only after it has settled.
-    setTimeout(() => document.querySelector('#app .ref[data-tip]').dispatchEvent(new PointerEvent('pointerover', { bubbles: true, clientX: 10, clientY: 10 })), 100);
+    setTimeout(() => document.querySelector('#app .ref').dispatchEvent(new PointerEvent('pointerover', { bubbles: true, clientX: 10, clientY: 10 })), 100);
     setTimeout(() => {
         check('pointing at a name opens the report’s tooltip card', !!document.querySelector('#tips .tip') && /\S/.test(document.querySelector('#tips .tip').textContent));
         app.hidden = true;

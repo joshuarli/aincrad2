@@ -1,63 +1,58 @@
-/* views/rail.js: the parts of the shell every screen shares: the top strip, the left rail (nav, the You card with dials, purse,
-   paper-doll and belt), the foot of the context column (the day strip, the decision clock, the feed), and the drawings
-   other screens reuse: G.ui.minimap(s), G.ui.mapSvg(s), G.ui.dayStrip(s). A lane draws its own right column in its view's `right`;
-   the shell appends the foot to it. */
+/* views/rail.js: the parts of the shell every screen shares: the top strip (the one clock), the left rail (seven destinations and the
+   You card: dials and the paper-doll), the foot of the context column (the last two feed lines), and the drawings other screens reuse:
+   G.ui.placeGraph(s, opts), G.ui.minimap(s), G.ui.body(injuries). A lane draws its own right column in its view's `right` (at most two
+   modules, graphic first); the shell appends the feed to it. */
 (function () {
     'use strict';
     const G = window.G, ui = G.ui, { html, raw } = ui, fmt = G.fmt;
     const D = () => G.data;
 
-    // ---- the strip ----------------------------------------------------------------------------------------------
-    G.strip = (s) => html`<a class="brand" href="#/here">Aincrad</a><span class="tag">prototype</span>
-        <span class="where">${s.seat ? html`${fmt.stamp(s.t)} · ${ui.place(s.loc)}` : 'Day 0 · 18:00 · not yet seated'}</span><span class="sp"></span>
-        ${s.seat && !s.dead ? html`<span class="stripclock" data-tip="The decision clock\nWhen it runs out your standing policy answers for you.">${s.fight ? 'your habit moves in' : 'your policy answers in'} <span class="meter" data-clockbar style="--share:100"></span> <span data-clocklabel></span></span>` : ''}
-        <button type="button" class="btn quiet" data-open="search" data-tip="Find a person, place or thing you know\n(press / anywhere)">Find</button>
-        <a href="screens.html" class="more-link" data-tip="The static mocks this prototype is drawn from">static mocks</a>
-        <button type="button" class="btn quiet" data-do="reset" data-tip="Start over: deal the person again">reset</button>`;
+    // ---- the strip: the brand, the stamp, the decision clock as a thin bar and one word, and three small controls ----------------------
+    const HELP = 'How this works\nHover a name, tile or dot for what you know of it; click it for the full sheet.\nThe bar is the realm’s clock. When it runs out, your standing policy answers for you.\nPress / to find a person, place or thing you know.';
+    G.strip = (s) => {
+        const live = s.seat && !s.dead;
+        const word = G.paused ? 'held' : s.fight ? 'habit' : 'policy';
+        return html`<a class="brand" href="#/here">Aincrad</a>${s.seat ? html`<span class="stamp">${fmt.stamp(s.t)}</span>` : ''}
+            ${live ? html`<button type="button" class="stripclock" data-do="expire" data-tip="The decision clock\nWhen it runs out, ${s.fight ? 'your habit takes the move' : 'your standing policy answers for you'}.\nClick to let it run out."><span class="meter" data-clockbar style="--share:100"></span><span class="cw">${word}</span></button>
+                <button type="button" class="ibtn${G.paused ? ' on' : ''}" data-do="hold" data-tip="${G.paused ? 'The clock is held\nClick to let it run.' : 'Hold the clock\nPrototype only: read a screen in peace.'}" aria-label="Hold the clock">${ui.glyph('hold')}</button>` : ''}
+            <span class="sp"></span>
+            <button type="button" class="ibtn" data-open="search" data-tip="Find\nA person, place or thing you know. Press /." aria-label="Find">${ui.glyph('search')}</button>
+            <button type="button" class="ibtn" data-do="reset" data-tip="Start over\nDeal the person again." aria-label="Reset">${ui.glyph('reset')}</button>
+            <span class="ibtn help" tabindex="0" data-tip="${HELP}" aria-label="Help">?</span>`;
+    };
 
-    // ---- the left rail ------------------------------------------------------------------------------------------
+    // ---- the left rail -----------------------------------------------------------------------------------------
     const SLOTS = [['head', 'Head', 'a-head'], ['arms', 'Arms', 'a-arms'], ['torso', 'Torso', 'a-torso'], ['weapon', 'Weapon', 'a-weapon'], ['shield', 'Shield', 'a-shield'], ['legs', 'Legs', 'a-legs']];
+    // Which paper-doll slot a wounded part of the body shows on.
+    const SLOT_OF = (part) => (/head|neck|eye/.test(part) ? 'head' : /arm|hand/.test(part) ? 'arms' : /leg|foot/.test(part) ? 'legs' : 'torso');
     function doll(s) {
+        const hurt = new Set(s.injuries.map((i) => SLOT_OF(i.part)));
         return html`<div class="doll" aria-label="What is worn">${SLOTS.map(([key, label, area]) => {
-            const name = s.equipment[key], it = name && D().items[name];
-            const wear = key === 'weapon' && name ? `\nDurability ${s.weaponWear} / 100` : '';
-            return html`<span class="slot ${name ? 'worn' : 'empty'}" style="grid-area:${area}" data-tip="${label}: ${name || 'nothing'}${wear}"${name ? html` data-rarity="${/Practice /.test(name) ? 'poor' : 'common'}"` : ''} tabindex="0">${name ? ui.icon(it && it.icon) : raw('')}</span>`;
-        })}</div>`;
-    }
-    function belt(s) {
-        const places = D().start.beltPlaces, held = s.belt.filter((b) => b.qty > 0);
-        return html`<div class="belt" aria-label="The belt">${Array.from({ length: places }, (_, i) => {
-            const b = held[i], it = b && D().items[b.item];
-            return b ? html`<span class="slot worn" data-rarity="common" data-tip="${b.item} ×${b.qty}\nOn the belt: in reach in a fight" tabindex="0">${ui.icon(it && it.icon)}<b>${b.qty}</b></span>` : html`<span class="slot empty" data-tip="A place on the belt, empty"></span>`;
+            const name = s.equipment[key], it = name && D().items[name], bad = hurt.has(key) ? ' hurt' : '';
+            if (!name) return html`<span class="slot empty${bad}" style="grid-area:${area}" data-tip="${label}: ${hurt.has(key) ? 'hurt' : 'nothing'}" tabindex="0"></span>`;
+            return raw(`<button type="button" class="slot worn${bad}" style="grid-area:${area}" data-ref="item:${ui.esc(name)}" data-kind="item" data-rarity="${/Practice /.test(name) ? 'poor' : 'common'}" aria-label="${ui.esc(label + ': ' + name)}">${ui.icon(it && it.icon)}</button>`);
         })}</div>`;
     }
     G.rail = (s, route) => {
         const here = G.navFor[route.name] || route.name;
         const item = (n) => {
             const count = n.count ? n.count(s) : 0;
-            const built = !G.stubs || !G.stubs[n.id] || G.views[n.id] !== G.stubs[n.id].view;
-            return html`<a href="${n.hash}" class="${n.id === here ? 'here' : ''}${built ? '' : ' unbuilt'}"${s.fight && n.id !== 'here' ? ' tabindex="-1"' : ''}${built ? '' : html` data-tip="Not built yet"`}>${n.label}${count ? html` <span class="count">${count}</span>` : ''}</a>`;
+            return html`<a href="${n.hash}" class="nv${n.id === here ? ' here' : ''}"${s.fight && n.id !== 'here' ? ' tabindex="-1"' : ''}><span class="ng">${ui.glyph(n.glyph)}</span><span class="nl">${n.label}</span>${count ? html`<span class="count">${count}</span>` : ''}</a>`;
         };
-        const capped = !D().levels[s.level + 1];
-        const conditions = s.conditions.filter((c) => c.until > s.t).map((c) => D().conditions[c.key]).filter(Boolean);
-        const hurt = s.injuries.map((i) => `${i.part.replace(/-/g, ' ')}${i.wound ? ' (' + i.wound + ')' : ''}`);
-        const used = G.packPlaces ? G.packPlaces(s).used : 1 + s.pack.length;
-        return html`<nav class="side" aria-label="Screens">${G.nav.filter((n) => n.group === 'main').map(item)}<span class="rule"></span>${G.nav.filter((n) => n.group === 'more').map(item)}</nav>
+        const conditions = s.conditions.filter((c) => c.until > s.t && D().conditions[c.key]);
+        return html`<nav class="side" aria-label="Screens">${G.nav.map(item)}</nav>
         <section class="you" aria-label="You">
-            <div class="name">${ui.ref('player', D().me.name, { tier: 0, tip: `${D().me.name}\nLevel ${s.level}\n${D().me.outside}` })}</div>
-            <div class="sub">${capped ? html`Level ${s.level} · ${fmt.n(s.xp)} XP` : html`Level ${s.level} · ${fmt.n(s.xp)} of ${fmt.n(s.xpNext)} XP`}</div>
-            ${ui.meter('xp', capped ? 100 : (100 * s.xp) / s.xpNext, capped ? `Level ${s.level} is as far as the prototype's captured runs go` : `${fmt.n(s.xpNext - s.xp)} XP to level ${s.level + 1}`)}
-            <div class="dials">${ui.dial({ label: 'Health', value: s.hp, max: s.hpMax, kind: 'hp', show: s.hp, tip: `Health ${s.hp} / ${s.hpMax}` })}${ui.dial({ label: 'Fatigue', value: s.fatigue, max: 1000, kind: 'fatigue', show: s.fatigue, tip: `Fatigue ${s.fatigue} / 1,000` })}${ui.dial({ label: 'Stress', value: s.stress, max: 100, kind: 'stress', show: s.stress, tip: `Stress ${s.stress} / 100` })}</div>
-            <div class="purse"><small>Purse</small>${ui.col(s.col)}</div>
-            <div class="gearbox">${doll(s)}<div class="belt-wrap"><small>Belt</small>${belt(s)}<small class="places" data-tip="Places in the pack: the weapon in hand, then what is carried">Pack ${used} of ${D().start.packPlaces}</small></div></div>
-            ${conditions.length ? html`<div class="pills">${conditions.map((c) => html`<span class="pill" data-tip="${c.title}\n${c.text}">${c.title}</span>`)}</div>` : ''}
-            ${hurt.length ? html`<div class="pills">${hurt.slice(0, 4).map((h) => html`<span class="pill bad" data-tip="Hurt: ${h}">${h}</span>`)}${hurt.length > 4 ? html`<span class="pill bad">+${hurt.length - 4}</span>` : ''}</div>` : ''}
+            <div class="yname">${ui.ref('player', D().me.name, { id: D().me.id, tier: 0 })}<span class="lv" data-tip="${G.xpToText(s)}">Lv ${s.level}</span></div>
+            ${ui.meter('xp', !D().levels[s.level + 1] ? 100 : (100 * s.xp) / s.xpNext, `${fmt.n(s.xp)} XP · ${G.xpToText(s)}`)}
+            <div class="dials">${ui.dial({ label: 'Health', glyph: 'heart', value: s.hp, max: s.hpMax, kind: 'hp', show: s.hp, tip: `Health\n${s.hp} / ${s.hpMax}` })}${ui.dial({ label: 'Fatigue', glyph: 'fatigue', value: s.fatigue, max: 1000, kind: 'fatigue', show: s.fatigue, tip: `Fatigue\n${s.fatigue} / 1,000` })}${ui.dial({ label: 'Stress', glyph: 'stress', value: s.stress, max: 100, kind: 'stress', show: s.stress, tip: `Stress\n${s.stress} / 100` })}</div>
+            <div class="purse">${ui.badge(`${fmt.n(s.col)} col`, { tone: 'col', tip: 'Your purse' })}${conditions.map((c) => raw(`<button type="button" class="cdot" data-ref="condition:${ui.esc(c.key)}" data-kind="status" aria-label="${ui.esc(D().conditions[c.key].title)}">${ui.glyph('check')}</button>`))}</div>
+            <div class="gearbox">${doll(s)}</div>
         </section>`;
     };
 
     // ---- a body diagram: the parts of a person, the hurt ones filled. Parts are the pack's names (torso, left-arm, right-leg...). ----
     const BODY = { head: ['circle', 30, 11, 9], neck: ['rect', 26, 20, 8, 6], torso: ['rect', 17, 26, 26, 38], 'left-arm': ['rect', 5, 28, 8, 30], 'right-arm': ['rect', 47, 28, 8, 30], 'left-hand': ['circle', 9, 63, 4.5], 'right-hand': ['circle', 51, 63, 4.5], 'left-leg': ['rect', 18, 66, 10, 46], 'right-leg': ['rect', 32, 66, 10, 46], 'left-eye': ['circle', 26.5, 10, 2.2], 'right-eye': ['circle', 33.5, 10, 2.2] };
-    ui.body = (injuries) => {
+    ui.body = (injuries, o = {}) => {
         const hurt = new Map();
         injuries.forEach((i) => hurt.set(i.part, [...(hurt.get(i.part) || []), i.wound || 'hurt']));
         const draw = (part) => {
@@ -67,33 +62,10 @@
         };
         const unknown = [...hurt.keys()].filter((p) => !BODY[p]);
         return html`<figure class="body"><svg viewBox="0 0 60 116" role="img" aria-label="Where it hurts">${['torso', 'left-arm', 'right-arm', 'left-leg', 'right-leg', 'neck', 'head', 'left-hand', 'right-hand', 'left-eye', 'right-eye'].map(draw)}</svg>
-            <figcaption>${hurt.size ? [...hurt.keys()].map((p) => p.replace(/-/g, ' ')).join(', ') : 'unhurt'}${unknown.length ? ` (${unknown.join(', ')} not drawn)` : ''}</figcaption></figure>`;
+            ${o.caption === false ? '' : html`<figcaption>${hurt.size ? [...hurt.keys()].map((p) => p.replace(/-/g, ' ')).join(', ') : 'unhurt'}${unknown.length ? ` (${unknown.join(', ')} not drawn)` : ''}</figcaption>`}</figure>`;
     };
 
-    // ---- the foot of the context column ---------------------------------------------------------------------------
-    ui.dayStrip = (s) => {
-        const day = fmt.day(s.t), start = day * 1440, now = s.t - start;
-        const windows = s.messages.filter((m) => m.state === 'proposed' && m.end !== null && m.end > start && m.start < start + 1440)
-            .map((m) => html`<rect class="win" x="${Math.max(0, m.start - start) / 1440 * 100}" width="${(Math.min(1440, m.end - start) - Math.max(0, m.start - start)) / 1440 * 100}" y="14" height="6"><title>${D().peopleNames[m.frm]}'s proposal is open</title></rect>`);
-        return html`<figure class="daystrip"><svg viewBox="0 0 100 34" preserveAspectRatio="none" role="img" aria-label="The day">
-            <rect class="track" x="0" y="14" width="100" height="6" rx="3"/>${windows}
-            ${[0, 6, 12, 18, 24].map((h) => html`<line x1="${h / 24 * 100}" x2="${h / 24 * 100}" y1="12" y2="22"/>`)}
-            <line class="needle" x1="${now / 1440 * 100}" x2="${now / 1440 * 100}" y1="6" y2="26"/></svg>
-            <div class="ticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><figcaption>Day ${day} · ${fmt.clock(s.t)}. Open proposals shade the strip.</figcaption></figure>`;
-    };
-    G.ctxFoot = (s, route) => {
-        if (s.dead) return '';
-        const left = G.clockLeft(), total = s.fight ? G.fightClockMs : G.clockMs;
-        const clockText = s.fight ? `The fight runs on. If no answer comes your habit takes the move: you leave below ${s.policy.retreat_below / 10}% of your health.`
-            : `The realm moves on. If no answer comes your standing policy rests you on a ${s.policy.lodging === 'rough' ? 'rough bed' : s.policy.lodging}.`;
-        const feed = s.feed.slice(-9).reverse();
-        return html`<section class="section ctxfoot"><h2>The clock</h2>${ui.dayStrip(s)}
-            <div class="clock"><span class="meter" data-clockbar style="--share:${left === null ? 0 : Math.round(100 * left / total)}"></span><span><span data-clocklabel>${left === null ? '' : Math.ceil(left / 1000) + ' s'}</span> ${clockText}</span></div>
-            <p class="expire"><button type="button" class="btn quiet" data-do="expire">${s.fight ? 'Let your habit take the move' : 'Let the clock run out'}</button> <button type="button" class="btn quiet${G.paused ? ' on' : ''}" data-do="hold" data-tip="Prototype only: hold the decision clock while you read a screen">${G.paused ? 'Clock held' : 'Hold the clock'}</button></p></section>
-            <section class="section feed"><h2>What just happened</h2>${feed.length ? feed.map((f) => html`<div class="row dated k-${f.kind || 'event'}"><span class="when">${fmt.day(f.t) === fmt.day(s.t) ? '' : 'D' + fmt.day(f.t) + ' '}${fmt.clock(f.t)}</span><span class="detail">${f.text}</span></div>`) : html`<p class="unheard">Nothing yet.</p>`}<a class="more" href="#/journal">The journal</a></section>`;
-    };
-
-    // ---- the map drawing: where the person has been, the ways they know, the gates barred ----------------------------
+    // ---- the map drawing (LEGACY: the whole-map screen still draws this SVG; new screens use ui.graph through ui.placeGraph) ------------
     // Positions are a schematic of the ways the person knows (the pack gives minutes, not coordinates): the ring of the town, West Field,
     // Horunka, Tolbana and East Hills, with the forest and the watch beat off it. [x, y, label dx, dy, anchor] in a 1000 x 600 box.
     const AT = { 0: [500, 120, 0, -14, 'middle'], 1: [150, 250, 0, -14, 'middle'], 5: [850, 250, 0, -14, 'middle'], 2: [150, 420, 0, -14, 'middle'], 3: [60, 540, 10, 24, 'start'], 6: [500, 470, 0, -14, 'middle'], 7: [500, 575, 0, 24, 'middle'] };
@@ -124,5 +96,38 @@
         const gates = s.stood.includes(0) ? html`<line class="gate" x1="${(tx + R).toFixed(1)}" y1="${ty.toFixed(1)}" x2="${(tx + (big ? 96 : 28)).toFixed(1)}" y2="${ty.toFixed(1)}"/>${big ? html`<text x="${(tx + 102).toFixed(1)}" y="${(ty + 4).toFixed(1)}">nine gates to other floors, barred</text>` : ''}` : '';
         return html`<svg class="mapsvg${big ? ' big' : ''}" viewBox="0 ${top.toFixed(1)} ${W} ${height.toFixed(1)}" role="img" aria-label="Places stood in and ways known">${gates}${edge}${nodes}</svg>`;
     };
-    ui.minimap = (s) => html`<section class="section minimap"><h2>The map <span class="aside">${s.stood.length} stood in, ${Math.max(0, ui.mapGraph(s).shown.size - s.stood.length)} more known</span></h2><div class="figure map">${ui.mapSvg(s)}<div class="caption">${s.stood.includes(0) ? 'Nine gates to other floors lead from the town, barred when last seen. ' : ''}Click a place to walk there.</div></div><a class="more" href="#/map">The whole map</a></section>`;
+    // ---- the foot of the context column: the last two feed lines, no heading, no second clock ----------------------------------------
+    G.ctxFoot = (s, route) => {
+        if (s.dead || s.fight || route.name === 'journal') return '';
+        const feed = s.feed.slice(-2).reverse();
+        return feed.length ? html`<section class="feed" aria-label="What just happened">${feed.map((f) => html`<a class="fline k-${f.kind || 'event'}" href="#/journal" data-tip="${fmt.stamp(f.t)}\n${f.text}"><span class="when">${fmt.clock(f.t)}</span><span class="ftext">${f.text}</span></a>`)}</section>` : '';
+    };
+
+    // ---- places as a graph (ui.graph): where the person has been and the ways they know. Positions are a schematic of the ways the person knows
+    // (the pack gives minutes, not coordinates): the ring of the town, West Field, Horunka, Tolbana and East Hills, with the forest and the watch beat
+    // off it. They are scaled to fill the box, so the graph grows as the person walks.
+    const POS = { 0: [500, 120], 1: [150, 250], 5: [850, 250], 2: [150, 420], 3: [60, 540], 6: [500, 470], 7: [500, 575] };
+    // opts.walk: the screen is for choosing a way; clicking a place you can walk to walks there. Otherwise a click opens the place's sheet.
+    ui.placeGraph = (s, o = {}) => {
+        const g = ui.mapGraph(s), ids = [...g.shown].filter((id) => POS[id]);
+        const reach = new Map((D().places[s.loc] || { routes: [] }).routes.map((r) => [r.to, r.minutes]));
+        const xs = ids.map((id) => POS[id][0]), ys = ids.map((id) => POS[id][1]);
+        const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+        const nx = (x) => (x1 === x0 ? 50 : 12 + ((x - x0) / (x1 - x0)) * 76), ny = (y) => (y1 === y0 ? 50 : 14 + ((y - y0) / (y1 - y0)) * 68);
+        const nodes = ids.map((id) => {
+            const here = id === s.loc, stood = g.stood.has(id), can = reach.has(id) && D().places[id] && !here;
+            const state = here ? 'here' : stood ? 'stood' : 'unseen';
+            const base = { id, x: nx(POS[id][0]), y: ny(POS[id][1]), label: D().names[id] || `place ${id}`, state };
+            return can && o.walk ? { ...base, hover: `place:${id}`, act: 'travel', args: { to: id }, go: true, sub: ui.danger(G.believedDanger(s, id), { tip: false }) } : { ...base, ref: `place:${id}`, sub: o.walk && !here ? ui.danger(G.believedDanger(s, id), { tip: false }) : '' };
+        });
+        const edges = [...g.edges].filter((e) => POS[e.a] && POS[e.b]).map((e) => ({ a: e.a, b: e.b, dashed: !e.both, go: !!o.walk && (e.a === s.loc || e.b === s.loc), label: o.walk && (e.a === s.loc || e.b === s.loc) ? `${e.m} min` : '' }));
+        if (o.walk && s.stood.includes(0) && POS[0]) {
+            const town = nodes.find((n) => n.id === 0);
+            const barred = { id: 'gates', x: Math.min(92, town.x + 24), y: town.y, label: 'Gates', state: 'barred', sub: ui.badge(String(D().gates.length)), set: { gates: !ui.state.gates }, tip: 'Gates to other floors\nBarred when last seen. Click to try one.' };
+            nodes.push(barred); edges.push({ a: 0, b: 'gates', dashed: true });
+        }
+        return ui.graph({ nodes, edges, height: o.height || 180, cls: o.walk ? 'walk' : 'mini' });
+    };
+    // The right column's map: the same graph, small. A click on a place opens what you know of it.
+    ui.minimap = (s) => html`<section class="module minimap" aria-label="The map">${ui.placeGraph(s, { height: 190 })}</section>`;
 })();

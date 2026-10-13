@@ -1,24 +1,29 @@
-/* views/journal.js: what you have done, and what the realm did around you (35-journal.html). The lines are the journal's own words
-   (the client's `journal`), written as the real run wrote them. */
+/* views/journal.js: what you have done, in the pack's own words, newest first, a day at a time (five lines, then a More). It is registered after
+   world.js on purpose: this is the Journal the rail opens. Foes brought down are tiles in the right column. */
 (function () {
     'use strict';
     const G = window.G, ui = G.ui, { html } = ui, fmt = G.fmt;
+    const D = () => G.data;
+    const ME = () => D().me.name;
+    const say = (text) => { const t = text.startsWith(ME() + ' ') ? text.slice(ME().length + 1) : text; return t.charAt(0).toUpperCase() + t.slice(1); };
 
     G.views.journal = (s) => {
         const lines = s.journal.slice().reverse();
         const days = [...new Set(lines.map((l) => fmt.day(l.t)))];
-        const won = s.journal.filter((l) => /brought down/.test(l.text)).length;
-        const walked = s.journal.filter((l) => /reached/.test(l.text)).length;
+        const all = ui.state.journalAll;
+        const tally = {};
+        s.journal.forEach((l) => { const m = /brought down (.+?)(?: in a hunt| at |\.|$)/.exec(l.text); const k = m && Object.keys(D().foes).find((key) => D().foes[key].name === m[1]); if (k) tally[k] = (tally[k] || 0) + 1; });
         return {
             title: 'Journal',
-            main: html`${ui.when(s)}
-                <div class="kind" style="margin-top:var(--s3)">What you have done</div>
-                <h1 class="display" style="margin-top:var(--s2)">Journal</h1>
-                ${ui.facts([['Days lived', String(fmt.day(s.t) + 1)], ['Fights won', String(won)], ['Places reached', String(walked)], ['Entries', String(lines.length)]])}
-                ${lines.length === 0 ? html`<p class="unheard" style="margin-top:var(--s4)">Nothing yet. What you do is written here.</p>` : days.map((d) => html`<section class="section"><h2>Day ${d}</h2>
-                    ${lines.filter((l) => fmt.day(l.t) === d).map((l) => html`<div class="row dated"><span class="when">${fmt.clock(l.t)}</span><span class="detail">${l.text}</span></div>`)}</section>`)}`,
-            right: html`<section class="section"><h2>Where you have been</h2>${s.stood.map((id) => ui.row(ui.place(id), id === s.loc ? 'here' : ''))}</section>
-                <section class="section"><h2>Open and answered</h2>${s.messages.length ? s.messages.slice(-6).reverse().map((m) => ui.row(G.messageText(m), m.state)) : html`<p class="unheard">No messages yet.</p>`}</section>`,
+            main: html`<h1 class="display">Journal</h1>
+                ${lines.length === 0 ? html`<p class="unheard">Nothing yet.</p>` : days.map((d) => {
+                    const day = lines.filter((l) => fmt.day(l.t) === d), shown = all ? day : day.slice(0, 5);
+                    return html`<section class="jday"><h2>${d === fmt.day(s.t) ? 'Today' : `Day ${d}`}</h2>
+                        ${shown.map((l) => html`<div class="jrow"><span class="when">${fmt.clock(l.t)}</span><span>${say(l.text)}</span></div>`)}
+                        ${day.length > shown.length ? ui.setUi({ journalAll: true }, `+${day.length - shown.length} more`) : ''}</section>`;
+                })}
+                ${all ? ui.setUi({ journalAll: false }, 'Fewer') : ''}`,
+            right: html`${ui.minimap(s)}${Object.keys(tally).length ? html`<section class="module" aria-label="Foes brought down"><div class="tiles">${Object.entries(tally).map(([k, n]) => ui.foeTile(k, { badge: `×${n}`, size: 'lg' }))}</div></section>` : ''}`,
         };
     };
 })();

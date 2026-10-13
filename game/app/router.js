@@ -10,8 +10,9 @@
    A view is a pure function of the state: it must not change anything. Buttons call G.act(name, args) through data-act.
    A screen shows the refusal of its own act with G.failureBox(route) (an accent block; the refusal clears on the next successful act).
 
-   NAV. G.nav is the left rail's list; each item { id, label, hash, group: 'main'|'more', count?: (s) => n }. A lane that builds a
-   screen replaces its stub by assigning G.views[id]; nothing else changes. G.stubs lists the screens nobody has built.
+   NAV. G.nav is the left rail's list (at most seven); each item { id, label, glyph, hash, count?: (s) => n }. The screens not in the rail are
+   reached from where they live (G.reach, below, and the tiles of each screen). A lane that builds a screen replaces its stub by assigning
+   G.views[id]; nothing else changes. G.stubs lists the screens nobody has built.
 
    GUARDS (the protocol's shape): not seated -> #/arrival; fallen -> #/death; a fight waiting -> #/fight (every other act is refused).
 */
@@ -21,24 +22,27 @@
     const ui = G.ui, { html, raw, esc } = ui;
 
     G.nav = [
-        { id: 'here', label: 'Here', hash: '#/here', group: 'main' },
-        { id: 'map', label: 'Map', hash: '#/map', group: 'main' },
-        { id: 'pack', label: 'Pack', hash: '#/pack', group: 'main' },
-        { id: 'you', label: 'You', hash: '#/you', group: 'main' },
-        { id: 'people', label: 'People', hash: '#/people', group: 'main' },
-        { id: 'messages', label: 'Messages', hash: '#/messages', group: 'main', count: (s) => s.messages.filter((m) => m.state === 'proposed').length },
-        { id: 'journal', label: 'Journal', hash: '#/journal', group: 'main', count: (s) => s.journal.length },
-        { id: 'knowledge', label: 'What you know', hash: '#/knowledge', group: 'main', count: (s) => s.beliefs.length },
-        { id: 'mind', label: 'Mind', hash: '#/mind', group: 'main' },
-        { id: 'policy', label: 'Policy', hash: '#/policy', group: 'more' },
-        { id: 'shop', label: 'Shop', hash: '#/shop', group: 'more' },
-        { id: 'tavern', label: 'Tavern', hash: '#/tavern', group: 'more' },
-        { id: 'make', label: 'Make', hash: '#/make', group: 'more' },
-        { id: 'home', label: 'Home', hash: '#/home', group: 'more' },
-        { id: 'realm', label: 'The realm', hash: '#/realm', group: 'more' },
+        { id: 'here', label: 'Here', glyph: 'here', hash: '#/here' },
+        { id: 'map', label: 'Map', glyph: 'map', hash: '#/map' },
+        { id: 'people', label: 'People', glyph: 'people', hash: '#/people' },
+        { id: 'pack', label: 'Pack', glyph: 'pack', hash: '#/pack' },
+        { id: 'you', label: 'You', glyph: 'you', hash: '#/you' },
+        { id: 'journal', label: 'Journal', glyph: 'journal', hash: '#/journal' },
+        { id: 'messages', label: 'Messages', glyph: 'messages', hash: '#/messages', count: (s) => s.messages.filter((m) => m.state === 'proposed').length },
     ];
-    // Which nav item lights for which route (a route name that is not a nav id belongs to the item it came from).
-    G.navFor = { travel: 'here', hunt: 'here', fight: 'here', result: 'here', rest: 'here', propose: 'people' };
+    // Which rail item lights for which route: a screen that is not in the rail belongs to the one it is reached from.
+    G.navFor = { travel: 'here', hunt: 'here', fight: 'here', result: 'here', rest: 'here', shop: 'here', tavern: 'here', make: 'here',
+        propose: 'people', knowledge: 'people', home: 'you', policy: 'you', mind: 'you', realm: 'you' };
+
+    // WHERE THE OTHER SCREENS ARE REACHED FROM. The rail holds seven places; the rest are one tile away from where they belong. A route in G.reach
+    // gets a 'More' tile (ui.moreTile) at the top of its stage unless its own view already draws one; the tile opens a tray of these.
+    // The Here view builds its own tray (the verbs of the place), so it is not listed.
+    const to = (label, glyph, hash, tip) => ({ label, glyph, hash, tip });
+    G.reach = {
+        you: () => [to('Policy', 'policy', '#/policy', 'What acts for you when you do not answer'), to('Mind', 'mind', '#/mind', 'What your temperament leans towards'), to('Knowledge', 'knowledge', '#/knowledge', 'What you hold to be true'), to('Home', 'home', '#/home', 'A place of your own'), to('Realm', 'realm', '#/realm', 'The world as a person may know it')],
+        pack: (s) => [to('Shop', 'shop', '#/shop', 'Buy, sell or repair where you stand'), to('Make', 'make', '#/make', 'Cook or craft at a station')],
+        people: () => [to('Knowledge', 'knowledge', '#/knowledge', 'What you hold to be true'), to('Tavern', 'talk', '#/tavern', 'Talk and trade rumors'), to('Propose', 'messages', '#/propose', 'Ask something of someone')],
+    };
 
     G.parse = (hash) => {
         const [pathPart, queryPart] = (hash || '').replace(/^#\/?/, '').split('?');
@@ -76,7 +80,7 @@
         let out;
         try { out = view(s, route) || {}; } catch (e) { out = { main: html`<h1 class="display">This screen broke</h1><div class="now"><div class="say">${e.message}</div><div class="detail">${String(e.stack || '').split('\n').slice(0, 3).join(' / ')}</div></div>` }; console.error(e); }
         ui.closeTip();
-        document.title = `${out.title || route.name} · Aincrad (prototype)`;
+        document.title = `${out.title || route.name} · Aincrad`;
         const app = document.getElementById('app');
         app.dataset.route = route.name;
         app.dataset.bare = out.bare ? '1' : '';
@@ -84,12 +88,15 @@
         if (out.bare) {
             app.innerHTML = `<main class="stage bare">${out.main}</main>`;
         } else {
-            app.innerHTML = `<aside class="rail" aria-label="You">${G.rail(s, route)}</aside><main class="stage" id="stage">${out.main}</main><aside class="ctx" aria-label="Context">${out.right || ''}${G.ctxFoot(s, route)}</aside>`;
+            const reach = G.reach[route.name], main = String(out.main);
+            const more = reach && !main.includes('more-tile') ? html`<div class="more-top">${ui.moreTile(route.name)}${ui.moreTray(route.name, reach(s))}</div>` : '';
+            app.innerHTML = `<aside class="rail" aria-label="You">${G.rail(s, route)}</aside><main class="stage" id="stage">${more}${main}</main><aside class="ctx" aria-label="Context">${out.right || ''}${G.ctxFoot(s, route)}</aside>`;
         }
         G.tick();
     };
 
     window.addEventListener('hashchange', () => {
+        ui.state.more = null; ui.state.gates = false; // an open tray belongs to the screen it was opened on
         if (G.state && G.state.failure && G.state.failure.route !== '#/' + G.route().name) { G.state.failure = null; G.save(); }
         G.render();
     });
@@ -105,7 +112,7 @@
 
     // `index.html?play=take-seat;travel:to=1;hunt:hours=1;battle-move:ability=slash` starts a fresh run and plays those acts first
     // (a click path as a link: for a lane's screenshots and bug reports). Arguments are k=v pairs, numbers stay numbers;
-    // `go:route=travel` moves to that screen first, so a refusal is shown where it was tried.
+    // `go:route=travel` moves to that screen first, so a refusal is shown where it was tried; `ui:more=here` sets a screen-local choice (an open tray, a stepper).
     G.playScript = (text) => {
         G.state = G.fresh(); G.boot(G.state);
         const results = [];
@@ -115,6 +122,7 @@
             (rest || '').split(',').filter(Boolean).forEach((kv) => { const [k, v] = kv.split('='); args[k] = v === 'true' ? true : v === 'false' ? false : /^-?\d+$/.test(v) ? Number(v) : v; });
             // `edit:fight.vit=1` sets a number in the state (for a screenshot of a state that is hard to reach: a person nearly down).
             if (name === 'edit') { Object.entries(args).forEach(([path, v]) => { const keys = path.split('.'); const last = keys.pop(); keys.reduce((o, k) => o[k], G.state)[last] = v; }); G.save(); results.push([name, { ok: true }]); continue; }
+            if (name === 'ui') { Object.assign(G.ui.state, args); results.push([name, { ok: true }]); continue; } // `ui:more=here` opens a tray, `ui:huntHours=2` sets a stepper
             if (name === 'go') { location.hash = '#/' + args.route; results.push([name, { ok: true }]); continue; } // the screen the next act is tried on
             results.push([name, G.act(name, args)]);
         }
@@ -130,6 +138,9 @@
         if (!location.hash || location.hash === '#') location.replace(G.state.seat ? '#/here' : '#/arrival');
         G.render();
         setInterval(G.tick, 500);
+        // `?sheet=place:1;item:Herbal Draught` opens those sheets, stacked in that order (a screenshot of what a click shows).
+        const sheets = new URLSearchParams(location.search).get('sheet');
+        if (sheets) setTimeout(() => sheets.split(';').forEach((spec) => { const i = spec.indexOf(':'); G.sheet(spec.slice(0, i), spec.slice(i + 1)); }), 200);
         // `?tip=.ref` opens the tooltip of the first match (a screenshot of what a hover shows).
         const tip = new URLSearchParams(location.search).get('tip');
         if (tip) setTimeout(() => { const el = document.querySelector(tip); if (el) { const r = el.getBoundingClientRect(); el.dispatchEvent(new PointerEvent('pointerover', { bubbles: true, clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 })); } }, 300);
