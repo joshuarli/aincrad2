@@ -18,16 +18,10 @@ impl Ctx<'_> {
         let saved=self.saved;let player=&saved.world.players[id.index()];
         let content=&saved.content;let sheet=&player.sheet;
         let mut rows=Vec::new();
-        // Two axes can name a band with the same word (Curiosity and Longing both have a "Settled"); the sheet then says which axis each
-        // is, so one word is never listed twice with nothing to tell the two apart.
-        let words:Vec<(a2_base::ids::TraitId,&str)>=player.traits.iter().filter_map(|(axis,value)|character::temperament_word(content,*axis,*value).map(|(word,_)|(*axis,word))).collect();
-        let leanings:Vec<String>=words.iter().map(|&(axis,word)|{
-            if words.iter().filter(|(_,other)|*other==word).count()>1 {
-                self.mention_as(Term::Trait(axis),&format!("{word} ({})",content.traits[axis.index()].title.to_lowercase()))
-            } else {
-                self.mention_as(Term::Trait(axis),word)
-            }
-        }).collect();
+        let worded:Vec<(a2_base::ids::TraitId,&str)>=player.traits.iter().filter_map(|(axis,value)|character::temperament_word(content,*axis,*value).map(|(word,_)|(*axis,word))).collect();
+        let titles:Vec<String>=worded.iter().map(|(axis,_)|content.traits[axis.index()].title.to_lowercase()).collect();
+        let said=told_apart(&worded.iter().map(|(_,word)|*word).collect::<Vec<_>>(),&titles.iter().map(String::as_str).collect::<Vec<_>>());
+        let leanings:Vec<String>=worded.iter().zip(&said).map(|((axis,_),said)|self.mention_as(Term::Trait(*axis),said)).collect();
         let labelled=|word:Word,label:&str|html(self.mention_as(word,label));
         if !leanings.is_empty() {rows.push(context! {label=>labelled(Word::Temperament,"Temperament"),value=>html(leanings.join(" · "))});}
         // One trait can be held from more than one source (a gift they came with and the same name earned as a mark of nerve): it is
@@ -49,5 +43,22 @@ impl Ctx<'_> {
         let kind=content.items.iter().find(|def|def.name.eq_ignore_ascii_case(dish)).map(|def|def.id);
         rows.push(context! {label=>"Comfort food",value=>html(kind.map_or_else(||escape(dish),|kind|self.mention_as(Ref::Kind(kind),dish)))});
         self.assets.render("life-story.html",context! {view=>"kv",rows})
+    }
+}
+
+/// The words a person's temperament leans to, one per axis. Two axes can lean to one word (curiosity's "Settled" and longing's),
+/// and a row that said it twice would say nothing: each such word is followed by the axis it is of.
+fn told_apart(words:&[&str],axes:&[&str])->Vec<String> {
+    words.iter().zip(axes).map(|(word,axis)|if words.iter().filter(|other|*other==word).count()>1 {format!("{word} ({axis})")} else {(*word).to_owned()}).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::told_apart;
+
+    #[test]
+    fn a_word_two_axes_lean_to_names_its_axis_and_a_word_that_is_one_axis_alone_does_not() {
+        assert_eq!(told_apart(&["Unhurried","Settled","Private","Settled"],&["drive","curiosity","sociability","longing"]),
+            ["Unhurried","Settled (curiosity)","Private","Settled (longing)"]);
     }
 }

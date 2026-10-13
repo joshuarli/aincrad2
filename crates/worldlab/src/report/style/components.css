@@ -209,10 +209,9 @@
     inset: 0 auto auto 0;
     z-index: 80;
     display: grid;
-    gap: var(--space-1);
     width: max-content;
-    max-width: min(23rem, calc(100vw - 1rem));
-    padding: var(--space-2) var(--space-3) var(--space-3);
+    max-width: min(320px, calc(100vw - 1rem));
+    padding: var(--s2) var(--s3);
     /* The card's left edge is the color of what it is about: the kind of a person, place, boss or
        battle, the rarity of an item, the family of a term; anything else has the common grey. */
     --edge: var(--term, var(--rarity-common));
@@ -220,7 +219,7 @@
     border-radius: var(--radius);
     background: var(--tip-bg);
     color: var(--tip-text);
-    font: var(--text-xs) / 1.5 var(--font-sans);
+    font: 400 var(--t-small) / 1.45 var(--serif);
     box-shadow: var(--shadow-2);
 }
 .tip::before {
@@ -263,24 +262,9 @@
 .tip .effects li[data-tone="gain"] { color: var(--tip-good); }
 .tip .effects li[data-tone="loss"] { color: var(--tip-bad); }
 
-/* ── Dialogs ─────────────────────────────────────────────────────────────── */
-/* A sheet opens as a dialog over the page. Opening something from inside one
-   stacks another on top, a step down and to the right. */
-.search-dialog { height: min(38rem, 80dvh); max-height: 80dvh; }
-.search-body { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; min-height: 0; padding: var(--space-4) var(--space-5) 0; }
-.search-body > :not(.search-results) { flex: none; }
-.search-body .note { margin: 0; }
-.search-results { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; list-style: none; margin: 0 calc(-1 * var(--space-3)); padding: 0 0 var(--space-4); }
-.search-results a { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-2); color: var(--text); font-size: var(--text-sm); line-height: 1.45; text-decoration: none; }
-.search-results a:hover, .search-results a:focus-visible { background: var(--sunken); }
-.search-results strong { font-size: var(--text-md); font-weight: 600; }
-.search-results small { display: block; color: var(--text-muted); font-size: var(--text-xs); }
-.search-results .search-result-tip { margin-top: var(--s1); color: var(--text); font-size: var(--text-sm); }
-.search-results .search-result-tip:empty { display: none; }
-
 /* ── Controls ────────────────────────────────────────────────────────────── */
 /* Whatever is typed into or chosen from wears one look, wherever it stands. */
-.directory-search, #search-query {
+.directory-search {
     width: 100%;
     min-width: 0;
     padding: var(--space-2) var(--space-3);
@@ -291,11 +275,13 @@
     font: var(--text-sm) / 1.4 var(--font-sans);
     transition: border-color var(--duration-1);
 }
-:is(.directory-search, #search-query):hover { border-color: var(--text-muted); }
-:is(.directory-search, #search-query):focus-visible { outline-offset: 0; border-radius: var(--radius-2); }
-:is(.directory-search, #search-query)::placeholder { color: var(--text-muted); opacity: 1; }
-#search-query { padding: var(--space-3); font-size: var(--text-md); }
+.directory-search:hover { border-color: var(--text-muted); }
+.directory-search:focus-visible { outline-offset: 0; border-radius: var(--radius-2); }
+.directory-search::placeholder { color: var(--text-muted); opacity: 1; }
 
+/* ── Dialogs ─────────────────────────────────────────────────────────────── */
+/* A sheet opens as a dialog over the page. Opening something from inside one
+   stacks another on top, a step down and to the right. */
 .modal-layer {
     --depth: 0;
     position: fixed;
@@ -401,6 +387,33 @@
    where the sheet is wide enough, so a long sheet shows where it needs summarising. */
 .modal-body .lede { max-width: 46rem; }
 .section { margin-top: var(--s4); }
+
+/* ── Search ──────────────────────────────────────────────────────────────── */
+/* Search is a card near the top of the window, not at its middle, so that it keeps its place as
+   results come and go. A field with Esc at its right, the kinds it can be narrowed to, how many
+   hits there are, then one line per hit: its picture and name, and at the right its kind and one
+   figure. The card is as tall as about six hits and the rest scroll. */
+#search-layer { align-items: start; padding-top: var(--s5); }
+.search-dialog { width: min(640px, 100%); height: min(31rem, 80dvh); max-height: 80dvh; margin-top: var(--s5); }
+.search-body { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: var(--s3) var(--s4) var(--s4); }
+.search-body > :not(.search-results) { flex: none; }
+.search-query { display: flex; align-items: baseline; gap: var(--s2); border-bottom: 1px solid var(--rule); }
+#search-query { flex: 1; min-width: 0; padding: var(--s2) 0; border: 0; border-radius: 0; background: none; color: var(--ink); font: 400 var(--t-title) / 1.3 var(--serif); }
+#search-query::placeholder { color: var(--muted); opacity: 1; }
+/* The field is the one place to type and is focused as the dialog opens: its caret says so, and the line under it needs no ring. */
+#search-query:focus-visible { outline: none; }
+#search-query::-webkit-search-cancel-button { display: none; }
+.search-esc { padding: var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: var(--radius); background: none; color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); cursor: pointer; }
+.search-esc:hover { background: var(--sunken); color: var(--ink); }
+.search-count { margin: var(--s3) 0 0; color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); }
+.search-results { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; list-style: none; margin: 0 calc(-1 * var(--s2)); padding: 0 var(--s2); }
+.search-results li { border-bottom: 1px solid var(--rule); }
+/* The hit's own box is wider than its line, so that its hover shade reaches past the rule under it. */
+.search-results a { display: flex; align-items: baseline; margin: 0 calc(-1 * var(--s2)); padding: var(--s2); gap: var(--s2); color: var(--ink); font: 400 var(--t-body) / 1.55 var(--serif); text-decoration: none; }
+.search-results a:hover, .search-results a:focus-visible { background: var(--sunken); }
+.search-results .ic { align-self: center; }
+.search-results strong { font-weight: 600; }
+.search-what { margin-left: auto; color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); white-space: nowrap; }
 
 /* ── Sheet ───────────────────────────────────────────────────────────────── */
 /* What every sheet is made of: a kind label, a title, the one claim as a lede, a facts strip (below)
