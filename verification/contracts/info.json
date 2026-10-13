@@ -189,7 +189,7 @@
    "priority": "high",
    "profile": "reference-v1",
    "reviewer": "rv-info: verification/reviews/INF-03.md (correction made; re-review pending)",
-   "statement": "A decision should depend only on the permitted view, static knowledge, controller memory and explicit randomness. The documented recipe work-out mechanic uses static content knowledge; concrete threshold cases show a candidate change and, after a changed review plan is stored as mind state, a subsequent Turn change. Only 3 of 30 content reads have mapped coverage, so this universal claim remains inconclusive.",
+   "statement": "A decision depends only on the permitted view, the permitted static knowledge, the controller's memory and explicit randomness: changing hidden content moves no decision.",
    "status": {
     "conformance": "inconclusive"
    },
@@ -202,7 +202,7 @@
   {
    "area": "information",
    "assumptions": [
-      "The borrowed-view model clamps retrieval share to the caller's supplied value; `belief_confidence_scaled` proves the bound only under share <= 1000.",
+      "The borrowed-view model scales confidence by the caller's supplied retrieval share; `belief_confidence_scaled` proves the bound only under share <= 1000.",
       "The owned `Observation` projection does not apply recalled-confidence scaling; F09 remains outside this borrowed-view theorem.",
       "Book source projection uses `items[item].author`; authorless books become `Observed`. Production author lookup and book sources are exercised by one case."
    ],
