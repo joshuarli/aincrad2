@@ -128,8 +128,9 @@ pub(crate) fn verify_proof_gate(request: &Request, directory: &Path, output: &Pa
     }
     let inputs = directory.join("inputs"); let project = output.join("project");
     validate_proof_inputs(&inputs)?;
-    for name in PROOF_INPUTS.iter().filter(|name| **name != "lean-runtime") {
-        if dossier::digest(&inputs.join(name))? != request.inputs[*name].blake3 { return Err(format!("proof gate input differs from its subject: {name}")); }
+    for name in PROOF_INPUTS {
+        let input = &request.inputs[*name];
+        if dossier::input_digest(input, &inputs.join(name))? != input.blake3 { return Err(format!("proof gate input differs from its subject: {name}")); }
     }
     if gate.sources != proof_sources(&inputs.join("spec-source"))? || gate.sources != proof_sources(&project)?
         || gate.compiled_closure != dossier::digest(&project.join(".lake/build/lib/lean"))? || gate.audit != dossier::digest(&project.join(".lake/build/bin/audit"))? {
@@ -831,6 +832,25 @@ mod tests {
         let mut command = Command::new("/bin/sh"); command.current_dir(&scratch.0).args(["-c", "touch child-started"]);
         let stage = proof_stage("expired", command, &scratch.0, Instant::now()).unwrap();
         assert_eq!(stage.status, Status::Inconclusive); assert_eq!(stage.exit, None); assert!(!scratch.0.join("child-started").exists());
+    }
+    #[test]
+    fn proof_admission_verifier_rejects_retained_runtime_byte_drift() {
+        let scratch = dossier::tests::Scratch::new(); let request = proof_inputs_fixture(&scratch.0, "theorem proofTarget : True := True.intro\n", &"0".repeat(64));
+        let inputs = scratch.0.join("inputs"); let output = scratch.0.join("proof"); std::fs::create_dir(&output).unwrap();
+        let project = proof_project(&inputs, &output).unwrap();
+        let compiled = project.join(".lake/build/lib/lean"); std::fs::create_dir_all(&compiled).unwrap(); std::fs::write(compiled.join("Aincrad.olean"), "retained declaration fixture").unwrap();
+        let audit = project.join(".lake/build/bin/audit"); std::fs::create_dir_all(audit.parent().unwrap()).unwrap(); std::fs::write(&audit, "retained executable fixture").unwrap();
+        let mut stages = vec![];
+        for id in ["build", "audit", "kernel"] {
+            let stdout = output.join(format!("{id}.stdout")); let stderr = output.join(format!("{id}.stderr")); std::fs::write(&stdout, "retained stage output").unwrap(); std::fs::write(&stderr, "").unwrap();
+            stages.push(ProofStage { id: id.into(), status: Status::Pass, exit: Some(0), stdout: evidence::digest_file(&stdout).unwrap(), stderr: evidence::digest_file(&stderr).unwrap() });
+        }
+        let gate = ProofGate { schema: "a2-proof-gate/1".into(), subject: proof_subject(&request).unwrap(), sources: proof_sources(&project).unwrap(), compiled_closure: dossier::digest(&compiled).unwrap(), audit: dossier::digest(&audit).unwrap(), stages };
+        dossier::write(&output.join("proof-gate.json"), &gate).unwrap();
+        let result = policy::ResultRecord { command: "proof-recheck".into(), status: Status::Pass, exit: Some(0), completed: true, stdout: String::new(), stderr: String::new(), observations: std::collections::BTreeMap::from([("proof-gate".into(), gate.subject)]), reason: "unsigned artifact-integrity fixture, not an execution".into(), evidence: vec![] };
+        verify_proof_gate(&request, &scratch.0, &output, &result).unwrap();
+        std::fs::write(inputs.join("lean-runtime"), "runtime bytes changed after the gate was captured").unwrap();
+        assert!(verify_proof_gate(&request, &scratch.0, &output, &result).is_err(), "the retained runtime must not escape the independently nominated input pins");
     }
     #[test]
     #[ignore = "requires the pinned Lean runtime in A2_PROOF_TEST_RUNTIME"]

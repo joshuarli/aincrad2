@@ -239,13 +239,21 @@ pub(crate) fn retained_inputs_digest(request: &Request, directory: &Path) -> Res
 
 pub(crate) fn copy_retained_inputs(request: &Request, from: &Path, to: &Path) -> Result<(), String> {
     disjoint_copy_destination(from, to)?;
-    std::fs::create_dir(to).map_err(|e| format!("new retained input destination: {e}"))?;
-    for path in entries(from)? {
+    let paths = entries(from)?;
+    let input_for = |name: &str| if name == "release" { Ok(&request.release) } else { request.inputs.get(name).ok_or_else(|| format!("unnominated retained input: {name}")) };
+    let mut missing: BTreeSet<_> = request.inputs.keys().map(String::as_str).chain(std::iter::once("release")).collect();
+    for path in &paths {
         let name = path.file_name().and_then(|n| n.to_str()).ok_or("non-UTF-8 retained input name")?;
-        match request.inputs.get(name) {
-            Some(input) => retain_input(input, &path, &to.join(name))?,
-            None => copy_input(&path, &to.join(name))?,
-        }
+        let input = input_for(name)?; missing.remove(name);
+        if input_digest(input, path)? != input.blake3 { return Err(format!("retained input differs from nomination before copy: {name}")); }
+    }
+    if !missing.is_empty() { return Err(format!("missing nominated retained inputs: {missing:?}")); }
+    std::fs::create_dir(to).map_err(|e| format!("new retained input destination: {e}"))?;
+    for path in paths {
+        let name = path.file_name().and_then(|n| n.to_str()).ok_or("non-UTF-8 retained input name")?;
+        let input = input_for(name)?; let destination = to.join(name);
+        retain_input(input, &path, &destination)?;
+        if input_digest(input, &destination)? != input.blake3 { return Err(format!("copied retained input differs from nomination: {name}")); }
     }
     Ok(())
 }
@@ -1193,6 +1201,32 @@ pub(crate) mod tests {
         let sibling = scratch.0.join("sibling-inputs"); copy_retained_inputs(&request, &archive.join("inputs"), &sibling).unwrap();
         assert_eq!(source_snapshot_digest(&sibling.join("aa-source")).unwrap(), request.inputs["aa-source"].blake3);
         assert_eq!(retained_inputs_digest(&request, &archive).unwrap(), before);
+    }
+    #[test]
+    fn dossier_copied_inputs_reject_verified_source_byte_drift() {
+        for changed in ["lean-runtime", "release", "aa-source"] {
+            let (scratch, mut request) = archive_copy_fixture();
+            let runtime = &mut request.inputs.get_mut("lean-runtime").unwrap(); std::fs::remove_file(&runtime.path).unwrap();
+            std::fs::create_dir_all(runtime.path.join("bin")).unwrap();
+            std::fs::write(runtime.path.join("bin/checker"), "unchanged checker").unwrap(); std::fs::write(runtime.path.join("bin/lake"), "reviewed compiler").unwrap();
+            runtime.blake3 = digest(&runtime.path).unwrap(); request.bindings.insert("lean-runtime".into(), runtime.blake3.clone());
+            let from = scratch.0.join("retained"); std::fs::create_dir(&from).unwrap();
+            retain_input(&request.release, &request.release.path, &from.join("release")).unwrap();
+            for (name, input) in &request.inputs { retain_input(input, &input.path, &from.join(name)).unwrap(); }
+            let control = scratch.0.join("unchanged"); copy_retained_inputs(&request, &from, &control).unwrap();
+            assert_eq!(digest(&control.join("release")).unwrap(), request.release.blake3);
+            for (name, input) in &request.inputs { assert_eq!(input_digest(input, &control.join(name)).unwrap(), input.blake3); }
+            assert!(std::fs::symlink_metadata(control.join("aa-source/crates/worldlab/src/report/templates/battle")).unwrap().file_type().is_symlink());
+            let path = match changed {
+                "lean-runtime" => from.join("lean-runtime/bin/lake"),
+                "release" => from.join("release/release.json"),
+                _ => from.join("aa-source/crates/battle-text/src/templates/body.txt"),
+            };
+            std::fs::write(path, "bytes changed after original verification").unwrap();
+            let destination = scratch.0.join("copied");
+            assert!(copy_retained_inputs(&request, &from, &destination).is_err(), "copied changed {changed} bytes became a new immutable baseline");
+            assert!(!destination.exists(), "known source pin drift must fail before copying or starting any child");
+        }
     }
     #[test]
     fn dossier_parity_preflights_release_before_first_write_or_execution() {

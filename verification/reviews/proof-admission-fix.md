@@ -47,8 +47,9 @@ proof does not establish production implementation refinement.
 
 ## Review still required
 
-Focused adapter checks pass six admission regressions, plus the existing archive
-containment regression. The explicitly invoked real-Lean diagnostics exercise a
+Focused adapter checks pass seven admission regressions, the three-case copied
+input drift regression, and the existing copy/archive containment regressions.
+The explicitly invoked real-Lean diagnostics exercise a
 stale statement, a reviewed positive statement through all three stages, input
 and compiled-object rebinding, and genuine sorry/custom-axiom rejections. They use
 the installed pinned runtime directly in the private helper to avoid copying a
@@ -61,6 +62,15 @@ The root owner separately owns integration tests, complete proof gates, closing
 nomination/reproduction, and replacement of the existing process owner.
 The existing owner's first-signal process-group reuse gap is not repaired by this
 slice; migration to the reserved-group owner must precede further assurance runs.
+
+The independent review also found a verify-to-copy byte-drift window: reproduction
+copied whatever bytes remained after original verification and treated them as a
+new immutable baseline. A separate correction compares the exact retained roster
+and every source/destination digest with the independent nomination, including
+the release and typed source snapshots. Known source drift fails before copying
+or starting a child. The proof verifier also checks the Lean runtime pin without
+an exemption. Both byte-drift regressions were run RED before their guards changed;
+these are local integrity tests and execute no proof pipeline.
 
 No dependency, production format, Lean declaration or registered fingerprint is
 changed. No full profile qualification or performance gate is claimed; perf gate
