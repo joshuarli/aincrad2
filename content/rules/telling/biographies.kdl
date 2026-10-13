@@ -1,18 +1,18 @@
 pack "telling"
 
 // Who someone was when they arrived, which a life story opens on: the first line of their
-// background, then the two things most marked in them, then what they fear.
+// background, then the two things most marked in them, then what they fear: the background is a sentence and the traits are a second, since adjectives set after it would describe the background.
 template "biography-opening" {
     text "{background}"
 }
 template "biography-opening-marked" {
-    text "{background}, {traits}"
+    text "{background}. They were {traits}"
 }
 template "biography-opening-afraid" {
-    text "{background}, {fear}"
+    text "{background}. They were {fear}"
 }
 template "biography-opening-marked-afraid" {
-    text "{background}, {traits}, {fear}"
+    text "{background}. They were {traits}, {fear}"
 }
 // A template's `many` is how several of its kind in one life are told as one line. Each
 // token of `text` then stands for everything the single lines named, as a row; `{count}`

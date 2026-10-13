@@ -1863,7 +1863,7 @@ fn a_person_sheet_says_who_they_are_and_every_family_of_trait_opens_an_entry_tha
     // The outside story is the sheet's opening line, so it is not a row as well.
     // The sheet opens on who they were, as a sentence, and the opening line says it once: the character has no row for it.
     let capital=format!("{}{}",outside[..1].to_uppercase(),&outside[1..]);
-    assert!(unlinked(sheet).contains(&format!("<p class=\"lede\">{capital}, {} and hardy, afraid of insects.",bold.low[3].to_lowercase())),"the sheet tells the outside story once");
+    assert!(unlinked(sheet).contains(&format!("<p class=\"lede\">{capital}. They were {} and hardy, afraid of insects.",bold.low[3].to_lowercase())),"the sheet tells the outside story once");
     assert_eq!(unlinked(who),format!("<div class=\"kv\"><span class=\"k\">Temperament</span><span>{}</span></div><div class=\"kv\"><span class=\"k\">Gifts</span><span>Hardy II · Sword Aptitude III</span></div><div class=\"kv\"><span class=\"k\">Knacks</span><span>Parry I</span></div><div class=\"kv\"><span class=\"k\">Fears</span><span>Afraid of insects I</span></div><div class=\"kv\"><span class=\"k\">Comfort food</span><span>{}</span></div>",
         bold.low[3],content.comfort_foods[background.comfort_foods[0].index()]),"an axis in its middle band is not listed");
     let key=|term:Term|Ref::Term(term).key();

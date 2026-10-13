@@ -1569,14 +1569,14 @@ mod tests {
         let lives=index(&world,&content);
         let who=background.first_line.replace("{age}","19");
         let opening=lives.opening(PlayerId(0));
-        assert_eq!(opening.text,format!("{who}, {} and {}, {}",bold.levels[3].to_lowercase(),hardy.levels[0].to_lowercase(),insects.levels[0].to_lowercase()));
+        assert_eq!(opening.text,format!("{who}. They were {} and {}, {}",bold.levels[3].to_lowercase(),hardy.levels[0].to_lowercase(),insects.levels[0].to_lowercase()));
         assert_eq!(opening.mentions.iter().map(|mention|mention.entity).collect::<Vec<_>>(),[Entity::Trait(bold.id),Entity::Trait(hardy.id),Entity::Trait(insects.id)]);
         assert!(lives.lines(PlayerId(0)).is_empty(),"who someone was is not an event of their life");
         // With nothing marked and nothing feared it is the life outside alone.
         world.players[0].traits.insert(bold.id,a2_base::Permille::new(500));world.players[0].traits.insert(social.id,a2_base::Permille::new(500));world.players[0].sheet.traits=vec![(sword.id,5)];
         assert_eq!(index(&world,&content).opening(PlayerId(0)).text,who);
         world.players[0].sheet.traits=vec![(insects.id,1)];
-        assert_eq!(index(&world,&content).opening(PlayerId(0)).text,format!("{who}, {}",insects.levels[0].to_lowercase()));
+        assert_eq!(index(&world,&content).opening(PlayerId(0)).text,format!("{who}. They were {}",insects.levels[0].to_lowercase()));
     }
 
     #[test]
