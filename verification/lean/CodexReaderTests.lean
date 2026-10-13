@@ -104,4 +104,7 @@ private def successIs (result : Except Codex.ReadError Codex.View)
 #guard errorIs (Codex.read sample (limits 100 1000 999 128) { total := 960, strings := 964 })
   (.limit .stringBytes 999)
 
+#guard Err.token (.trailingPackData .codex) == "trailing-pack-data-codex"
+#guard Err.token (.decodeLimitExceeded .codex) == "decode-limit-exceeded-codex"
+
 end CodexReaderTests
