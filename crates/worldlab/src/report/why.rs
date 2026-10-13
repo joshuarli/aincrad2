@@ -304,11 +304,6 @@ impl<'a> Ctx<'a> {
         let digest=self.digest(self.event(event));
         digest.lines.iter().find(|line|line.slot==a2_analysis::motive::Slot::Want).map_or_else(String::new,|line|self.assets.render_inline("inline-why.html",&[("said",&self.told(&line.told.text,&line.told.mentions))]))
     }
-    /// The why after a line of the chronicle, where someone did what it tells and their reasons were recorded.
-    pub(super) fn why_of(&self,event:&ChronicleEvent)->String {
-        let link=self.why_mention(event.id);
-        if link.is_empty() {link} else {format!(" {link}")}
-    }
     pub(super) fn why_sheet(&self,id:EventId)->Entry {
         let event=self.event(id);let saved=self.saved;
         let kind=readable(&saved.content.chronicle_kinds[event.kind.index()].name);

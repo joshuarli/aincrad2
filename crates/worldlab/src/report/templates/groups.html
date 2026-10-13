@@ -30,7 +30,7 @@
             {% for party in parties %}
                 <div class="row dated">{{ strip(party.strip) }}<span class="what">{{ party.who }}{% for wed in party.wed %} <span class="tag">{{ wed }}</span>{% endfor %}<small>{{ party.told }}</small></span></div>
             {% endfor %}
-            {% if more_parties %}<p class="more">{{ more_parties }}</p>{% endif %}
+            {% if more_parties %}<span class="more">{{ more_parties }}</span>{% endif %}
         </section>
     {% endif %}
     {% if households %}

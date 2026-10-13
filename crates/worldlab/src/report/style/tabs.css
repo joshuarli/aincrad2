@@ -253,8 +253,6 @@ a.wb-mark:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; 
 .groups .row .what .tag { margin-left: var(--s1); }
 .groups .row .value .detail { margin-left: var(--s1); }
 .groups .row .when { flex: 0 0 96px; }
-.groups .section > h2 { display: flex; justify-content: space-between; }
-.groups .section > h2 .unit { font-weight: 400; }
 .party-strip { display: block; text-decoration: none; }
 .mini { display: block; width: 96px; height: 28px; overflow: visible; }
 .mini .hair { stroke: var(--rule); stroke-width: 1; }

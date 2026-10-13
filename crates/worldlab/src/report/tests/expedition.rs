@@ -110,8 +110,8 @@ fn a_raids_sheet_says_how_it_went_in_who_answered_what_it_took_and_what_weighed_
     assert!(sheet_in(&library,"e0").contains("<dt>Expedition</dt><dd><a class=\"ref\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"),"the fight's facts name the outing it was fought on");
     // The page lists it among the outings that stood out, in the stretch it set out in, with why it is listed.
     let (rows,told)=ctx.outing_rows(|_|true);
-    let listed=format!("{rows:?}").replace("\\\"","\"");
-    assert!(told>=1&&rows.len()==1&&listed.contains("\"day\": 3")&&listed.contains("data-ref=\"x0\""),"{listed}");
+    let listed=format!("{rows:?}");
+    assert!(told>=1&&rows.len()==1&&listed.contains("'day': 3")&&listed.contains("data-ref=\"x0\""),"{listed}");
     assert!(listed.contains("the boss fell to a raid of 3"),"a listed outing says why it is listed: {listed}");
     assert!(ctx.outing_rows(|time|time<SimTime(4000)).0.is_empty(),"an outing is listed in the stretch it set out in and no other");
     // A life that was on it names the company it mustered for beneath its columns, and the company opens each march.
@@ -139,7 +139,7 @@ fn an_outing_whose_log_was_not_kept_is_told_from_the_chronicle_and_says_so() {
     assert!(said.contains("Set out from")&&said.contains("and was driven off, having got as far as"),"{said}");
     assert!(said.contains("Out for")&&said.contains("Takingsnone"),"{said}");
     let (rows,told)=ctx.outing_rows(|_|true);
-    let listed=format!("{rows:?}").replace("\\\"","\"");
+    let listed=format!("{rows:?}");
     assert!(listed.contains("data-ref=\"x4\"")&&listed.contains("What was found"),"an outing that found several hidden things is listed even outside the labyrinth: {listed}");
     assert!(listed.contains("3 hidden things"),"{listed}");
     assert_eq!(told,1,"the count describes retained outings, rather than all five that ended");

@@ -4,7 +4,7 @@
 use minijinja::{context,Value};
 use super::assets::html;
 use std::collections::BTreeSet;
-use a2_analysis::expeditions::{self,Line,Note};
+use a2_analysis::expeditions::{self,Line};
 use a2_analysis::verdicts::Verdict;
 use a2_analysis::scales;
 use a2_base::SimTime;
@@ -33,7 +33,6 @@ const PRIOR_DAYS:u32=14;
 const PRIOR_ROWS:usize=1;
 /// How long after an outing ends what happened to its people is still told as its aftermath.
 const AFTERMATH_MINUTES:u32=1440;
-pub(super) const TITLE:&str="Notable expeditions";
 
 /// An outing's aftermath with walking away from a party said once for each who did. An outing of one person had no party to walk away
 /// from, so it says none.
@@ -123,11 +122,6 @@ impl<'a> Ctx<'a> {
     }
     /// One outing in a sentence, for the page's list, told by its leader's name.
     pub(super) fn expedition_line(&self,expedition:&Expedition)->String {self.outing_said(expedition,None,false)}
-    /// One outing in the page's list: the figure that put it under its heading, then what happened.
-    pub(super) fn expedition_listed(&self,note:Note,expedition:&Expedition)->String {
-        let facet=self.outings.facet(note,expedition);
-        format!("<strong>{}</strong> {} ",self.told(&facet.text,&facet.mentions),self.expedition_line(expedition))
-    }
 
     /// How a raid went in, in the words that follow the tag in its lede: when it was called and what it
     /// knew of the boss.

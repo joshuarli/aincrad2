@@ -51,7 +51,7 @@
             {% for outing in outings %}
                 <div class="row"><span>{% if outing.lead %}<span class="detail">{{ outing.lead }}</span> {% endif %}{{ outing.opens }}</span><span class="detail nowrap">Day&nbsp;{{ outing.day }} · {{ outing.detail }}</span></div>
             {% endfor %}
-            {% if more_outings %}<p class="more">and {{ more_outings }} more</p>{% endif %}
+            {% if more_outings %}<span class="more">and {{ more_outings }} more</span>{% endif %}
         </section>
     {% endif %}
     {% if things %}

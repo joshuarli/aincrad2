@@ -3,7 +3,7 @@ use super::*;
 use a2_sim::ledger::{Source,Loss,MoneySource,MoneySink,Service};
 
 /// The section of a story panel, if it has one.
-fn section(story:&str)->Option<&str> {story.split(" class=\"economy\">").nth(1).map(|rest|rest.split("</section>").next().unwrap())}
+fn section(story:&str)->Option<&str> {story.split(" class=\"economy\">").nth(1)}
 /// One part of the section by its heading.
 fn card<'a>(section:&'a str,heading:&str)->&'a str {
     section.split(&format!("<section class=\"section\"><h2>{heading}</h2>")).nth(1).unwrap_or_else(||panic!("a part headed {heading}")).split("</section>").next().unwrap()
@@ -110,7 +110,7 @@ fn a_rare_row_opens_the_followed_things_of_that_rarity_and_a_plainer_row_is_only
     assert!(card(section,"Crafted").contains(&format!("data-ref=\"{crafted}\"")),"the rare row opens its list");
     assert!(card(section,"Fish caught").contains(&format!("data-ref=\"{caught}\"")));
     assert_eq!(card(section,"Crafted").matches("data-ref=\"t").count(),1,"only the rare row of the crafted count is a link");
-    assert!(!card(section,"Fish caught").split("<li data-rarity=\"common\"").nth(1).unwrap().split("</li>").next().unwrap().contains("data-ref"),"a common row is only a count");
+    assert!(!card(section,"Fish caught").split("<span class=\"name\" data-rarity=\"common\">").nth(1).unwrap().split("</div>").next().unwrap().contains("data-ref"),"a common row is only a count");
     // The list names the making, with a link to its sheet and to its maker.
     let list=unlinked(sheet_in(&html,&crafted));
     assert!(list.contains("1 of rare kind")||list.contains("of rare kind"),"{list}");

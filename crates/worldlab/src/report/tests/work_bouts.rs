@@ -47,10 +47,10 @@ fn the_kitchen_and_the_line_tally_every_kept_bout_and_bar_the_dishes_that_were_k
     assert!(line.contains(&format!("In the line 2 bouts were played and 2 kept; {} slipped.",slipped(&kept[14..]))),"{line}");
     // Six dishes are barred, and the dish that does not fit is counted with its bouts.
     assert!(kitchen.contains("and 1 more dish, 2 bouts"),"{kitchen}");
-    assert_eq!(kitchen.matches("\"count\"").count(),6+5,"six dishes and five grades");
+    assert_eq!(kitchen.matches("'count'").count(),6+5,"six dishes and five grades");
     // The dish is a mention of the thing it makes, so it opens that thing's sheet.
     let a2_content::Made::Item(dish)=saved.content.recipes[match recipes[0] {Subject::Recipe(id)=>id.index(),_=>unreachable!()}].makes else {panic!("a dish")};
-    assert!(kitchen.contains(&format!("data-ref=\\\"{}\\\"",Ref::Kind(dish).key())),"{kitchen}");
+    assert!(kitchen.contains(&format!("data-ref=\"{}\"",Ref::Kind(dish).key())),"{kitchen}");
 
     // A later floor's tab tells only the bouts after the one before it fell, and cannot claim the run's count of bouts played.
     let after=kept[9].time;

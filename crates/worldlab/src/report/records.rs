@@ -82,8 +82,10 @@ impl Ctx<'_> {
         let marks:Vec<Value>=deaths.iter().enumerate().map(|(turn,event)| {
             let who=event.actors[0];
             let at=tenths(event.time)-from*10;
-            let left=turn%2==0;
+            // Names go to the left and the right by turns, and to the left where the right would run past the strip's end.
+            let mut left=turn%2==0;
             let name=self.label(Ref::Player(who));
+            if !left&&reach(at+from*10,false,&name).1>800 {left=true;}
             let (a,b)=reach(at+from*10,left,&name);
             let level=(0..LEVELS).find(|level|placed[*level as usize].iter().all(|(x,y)|b<*x||a>*y)).unwrap_or(LEVELS-1);
             placed[level as usize].push((a,b));
@@ -139,7 +141,7 @@ impl Ctx<'_> {
             })
         };
         [side("kitchen","The kitchen",("dish","dishes"),cooking,|subject|matches!(subject,Subject::Recipe(_))),
-         side("line","The line",("catch","catches"),fishing,|subject|!matches!(subject,Subject::Recipe(_)))].into_iter().flatten().collect()
+         side("line","The line",("catch","catches"),fishing,|subject|matches!(subject,Subject::Fish(_)))].into_iter().flatten().collect()
     }
 
     /// The outings that stood out, one line each: how it is listed (a boss brought down, the furthest, the richest), the outing's
@@ -166,6 +168,7 @@ impl Ctx<'_> {
 
 /// The two columns the events fall into: the first title, the third and so on at the left, the rest at the right.
 fn columns(lists:Vec<(String,Vec<Value>)>)->Vec<Value> {
+    if lists.is_empty() {return Vec::new();}
     let mut sides=vec![Vec::new(),Vec::new()];
     for (at,(title,rows)) in lists.into_iter().enumerate() {sides[at%2].push(context! {title,rows});}
     sides.into_iter().map(|lists|context! {lists}).collect()
@@ -186,7 +189,10 @@ fn chapter_lede(chapter:&Value)->(String,Vec<String>) {
     let paragraphs:Vec<String>=attr("paragraphs").and_then(|value|value.try_iter().ok().map(|items|items.map(|item|item.to_string()).collect())).unwrap_or_default();
     let inner=|paragraph:&str|->Option<(Option<String>,String)> {
         let (before,rest)=paragraph.split_once("<p>")?;
-        let text=rest.rsplit_once("</p>").map_or(rest,|(text,_)|text);
+        // The paragraph's words, without the chips that follow them: the ledger lists the outings itself.
+        let text=rest.split_once("</p>").map_or(rest,|(text,_)|text);
+        let chips=["<span class=\"fights\"","<p class=\"fights\"","<div class=\"fights\"","<a class=\"chip"].into_iter().filter_map(|marker|text.find(marker)).min();
+        let text=chips.map_or(text,|at|text[..at].trim_end());
         let head=before.strip_prefix("<h3>").and_then(|rest|rest.split_once("</h3>")).map(|(head,_)|head.to_owned());
         Some((head,text.to_owned()))
     };

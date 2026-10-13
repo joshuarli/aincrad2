@@ -518,9 +518,9 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     let ctx=context(&saved);
     // The list is one row for the work: a link to its sheet, and its day.
     let rows=ctx.shelf_rows(works::Shelf::Events,|_|true,|_|true);
-    let listed=format!("{rows:?}").replace("\\\"","\"");
+    let listed=format!("{rows:?}");
     assert_eq!(rows.iter().map(|(_,rows)|rows.len()).sum::<usize>(),1,"one work is notable: {listed}");
-    assert!(listed.contains(&format!("data-ref=\"w{}\" data-kind=\"work\" data-field=\"finds\"",opened.0))&&listed.contains("\"day\": 2")&&!listed.contains("practice bout"),"{listed}");
+    assert!(listed.contains(&format!("data-ref=\"w{}\" data-kind=\"work\" data-field=\"finds\"",opened.0))&&listed.contains("'day': 2")&&!listed.contains("practice bout"),"{listed}");
     assert!(ctx.shelf_rows(works::Shelf::Events,|time|time.0<3000,|_|true).is_empty(),"a stretch with nothing notable has no list");
     let library=ctx.library();let sheet=sheet_in(&library,&format!("w{}",opened.0));
     // Who and where are in the opening line, which says them with their links: a row would say them again.

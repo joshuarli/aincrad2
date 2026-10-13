@@ -33,8 +33,6 @@ const NAMES_LISTED:usize=5;
 #[derive(Clone,Copy,PartialEq,Eq)]
 pub(super) enum Shelf {Events,Works}
 impl Shelf {
-    pub(super) const fn title(self)->&'static str {match self {Shelf::Events=>"Notable events",Shelf::Works=>"Notable works"}}
-    pub(super) const fn anchor(self)->&'static str {match self {Shelf::Events=>"events",Shelf::Works=>"works"}}
     fn holds(self,work:&Work)->bool {work.is_tangible()==(self==Shelf::Works)}
 }
 
