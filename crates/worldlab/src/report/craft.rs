@@ -8,7 +8,7 @@ use a2_base::ids::{ItemId,ItemKindId,PlayerId,SkillId};
 use a2_content::Made;
 use super::codex::Term;
 use super::escape;
-use super::sheets::{Ctx,Entry,Ref};
+use super::sheets::{Ctx,Entry,Facts,Ref};
 
 
 /// The grade under which a made thing is not worth a line of its own: the lowest there is.
@@ -59,9 +59,24 @@ impl Ctx<'_> {
         let field=self.fields().iter().find(|field|field.skill==Some(skill));
         let placed=field.and_then(|field|field.place(who).map(|(place,placing)|(field,place,placing)));
         let craft=self.mention(Term::Skill(skill));
-        let lede=match placed {
-            Some((field,place,placing))=>self.say_plain("craft-stood",&[("{who}",self.mention(Ref::Player(who))),("{ordinal}",super::livelihood::ordinal(&self.saved.world.telling,place)),("{of}",field.placings.len().to_string()),("{craft}",craft.clone()),("{figures}",self.placing_figures(placing).join(" · "))]),
-            None=>self.say_plain("craft-no-place",&[("{who}",self.mention(Ref::Player(who))),("{craft}",craft.clone())]),
+        // A rank is a place on a line of everyone ranked, so the sheet needs the place, the field's size and how many pieces were made; the
+        // other figures of the placing stay under the line, said in the words they were counted in.
+        let (lede,standing,figures_rest)=match placed {
+            Some((field,place,placing))=>{
+                let of=field.placings.len();
+                let ordinal=|place:usize|super::livelihood::ordinal(&self.saved.world.telling,place);
+                // The pieces-made figure leads a placing's figures whenever it is there, and the figures left out for being all of the lowest
+                // grade are never it.
+                let pieces=placing.figures.first().and_then(|figure|figure.text.strip_suffix(" pieces made").or_else(||figure.text.strip_suffix(" piece made")));
+                let said=self.say_plain("life-placing",&[("{ordinal}",ordinal(place)),("{of}",of.to_string()),("{figures}",String::new()),("{link}",String::new())]);
+                let mut facts=Facts::default().add("Stood",&said);
+                if let Some(pieces)=pieces {facts=facts.add("Pieces made",pieces);}
+                // The line has a dot for each of those ranked (never fewer than two, so that its ends are two places).
+                let standing=context! {said,facts=>facts.rows(),of=>of.max(2),before=>place-1,first=>ordinal(1),last=>ordinal(of)};
+                let rest=self.placing_figures(placing).into_iter().skip(usize::from(pieces.is_some())).collect::<Vec<_>>();
+                (String::new(),Some(standing),rest)
+            },
+            None=>(self.say_plain("craft-no-place",&[("{who}",self.mention(Ref::Player(who))),("{craft}",craft.clone())]),None,Vec::new()),
         };
         let made=self.made_in(who,skill);
         // A row is a kind of thing made, its grade and its pieces beside it, and how many at the right. Pieces of one kind share a name,
@@ -77,7 +92,7 @@ impl Ctx<'_> {
         let (good,good_rest)=listed(&good);let (poor_count,poor_rest)=(poor.iter().map(|(_,held)|held.count).sum::<u32>(),poor.len().saturating_sub(KINDS_LISTED));
         let poor=poor.iter().take(KINDS_LISTED).map(|batch|row(*batch)).collect::<Vec<_>>();
         let body=self.assets.render("craft-sheet.html",context! {
-            lede=>html(lede),unexplained=>placed.is_some_and(|(_,_,placing)|placing.best.is_none_or(|best|best>LOWEST_GRADE)),poor_count=>self.say_counted("expedition-unlogged",poor_count,&[]),
+            lede=>html(lede),standing,figures_rest=>html(figures_rest.join(" · ")),unexplained=>placed.is_some_and(|(_,_,placing)|placing.best.is_none_or(|best|best>LOWEST_GRADE)),poor_count=>self.say_counted("expedition-unlogged",poor_count,&[]),
             good,good_rest=>(good_rest>0).then(||self.say_counted("sheet-more-unlisted",good_rest,&[])),poor,poor_rest=>(poor_rest>0).then(||self.say_counted("sheet-more-unlisted",poor_rest,&[])),
         });
         let gone=!self.saved.world.players[who.index()].is_alive();

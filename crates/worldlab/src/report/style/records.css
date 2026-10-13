@@ -49,12 +49,6 @@
 .figure svg [data-ground="labyrinth"] { --ground: var(--c-place); }
 .figure svg [data-ground="boss"] { --ground: var(--c-boss); }
 
-/* The days a fact spread over: who saw it themselves solid, who was told it light, the busiest day in the accent. */
-.figure svg rect.seen { fill: var(--lore); }
-.figure svg rect.told { fill: var(--lore); opacity: .45; }
-.figure svg rect.peak { fill: var(--accent); }
-.figure svg text.seen { fill: var(--lore); }
-
 /* A discovery's card: the day, its name in the story's face, and the pack's words for it. */
 .wonder .day { color: var(--accent); font: 600 var(--t-small) / 1.5 var(--serif); }
 .wonder h3 { font: 600 var(--t-body) / 1.35 var(--serif); }
@@ -65,3 +59,31 @@
 
 /* A record's rows: a kind of thing, its grade and pieces beside it, how many at the right. */
 .modal[data-kind="record"] .row > span > .detail { margin-left: var(--s2); }
+
+/* A work record's standing as a place on a line: a dot for each person ranked, the best at the left. Those ahead of them are darker
+   and they are the one dot in the accent. The dots are one gradient tiled across the line, so a hundred of them are no markup. */
+.modal[data-kind="record"] .rankline {
+    --cell: calc((100% - 5px) / (var(--of) - 1));
+    position: relative;
+    height: var(--s3);
+    margin-top: var(--s3);
+    background: radial-gradient(circle at 2.5px 50%, var(--rule) 0 2.5px, transparent 3px) 0 0 / var(--cell) 100% repeat-x;
+}
+.modal[data-kind="record"] .rankline > b {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 2.5px 50%, var(--muted) 0 2.5px, transparent 3px) 0 0 / var(--cell) 100% repeat-x;
+    clip-path: inset(0 calc(100% - 5px - (var(--before) - 1) * (100% - 5px) / (var(--of) - 1)) 0 0);
+}
+.modal[data-kind="record"] .rankline > i {
+    position: absolute;
+    top: 50%;
+    left: calc(2.5px + var(--before) * (100% - 5px) / (var(--of) - 1));
+    width: 11px;
+    height: 11px;
+    margin: -5.5px 0 0 -5.5px;
+    border-radius: 50%;
+    background: var(--accent);
+}
+.modal[data-kind="record"] .rankcap { display: flex; justify-content: space-between; margin-top: var(--s2); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.modal[data-kind="record"] .rankrest { margin-top: var(--s3); }

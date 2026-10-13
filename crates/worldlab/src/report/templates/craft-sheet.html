@@ -1,10 +1,18 @@
-{% from "ui.html" import row %}
+{% from "ui.html" import row, facts %}
 {#
-  One person's record in one craft: where they stand in it as the claim, then what the run holds
-  of their work, by kind and grade, a row each: the kind, its grade and the pieces that open, and
-  how many of them. What is above the lowest grade first, then the lowest grade.
+  One person's record in one craft: where they stand in it, as a place on the line of everyone ranked
+  (best at the left) with the one figure that earned it, then what the run holds of their work, by
+  kind and grade, a row each: the kind, its grade and the pieces that open, and how many of them.
+  What is above the lowest grade first, then the lowest grade.
 #}
-<p class="lede">{{ lede }}</p>
+{% if standing %}
+    {{ facts(standing.facts, "") }}
+    <div class="rankline" role="img" aria-label="{{ standing.said }}" style="--of: {{ standing.of }}; --before: {{ standing.before }}">{% if standing.before %}<b></b>{% endif %}<i></i></div>
+    <div class="rankcap"><span>{{ standing.first }}</span><span>{{ standing.last }}</span></div>
+    {% if figures_rest %}<p class="detail rankrest">{{ figures_rest }}</p>{% endif %}
+{% else %}
+    <p class="lede">{{ lede }}</p>
+{% endif %}
 {% if good %}
     <section class="section" data-section="made"><h2>What they made</h2>
         {% for held in good %}{{ row(held.kind, held.detail, held.count) }}{% endfor %}
