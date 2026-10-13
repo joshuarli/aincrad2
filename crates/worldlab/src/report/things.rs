@@ -405,7 +405,7 @@ impl<'a> Ctx<'a> {
         let mut told:Vec<(String,String)>=story.steps.iter().map(|step|(format!("Day {}",step.time.day()),self.lot_told(&story,step))).collect();
         told.push((format!("Day {}",world.time.day()),self.lot_rests(&story)));
         let steps=told.len();
-        sheet=sheet.section("story",escape(&capital(&self.lot_summary(&story,false))),Some(steps),self.assets.render("item-story.html",context! {lines=>told.into_iter().map(|(day,told)|context! {day,told=>html(told)}).collect::<Vec<_>>()}));
+        sheet=sheet.section("story",capital(&self.lot_summary(&story,true)),Some(steps),self.assets.render("item-story.html",context! {lines=>told.into_iter().map(|(day,told)|context! {day,told=>html(told)}).collect::<Vec<_>>()}));
         // What having one of it does, by the rule its kind is eaten or drunk under.
         if let (ItemKind::Food,Some(fare))=(kind.kind,content.fare.as_ref()) {
             let fed=&content.conditions[fare.fed.index()];
@@ -440,7 +440,8 @@ impl<'a> Ctx<'a> {
         let holds=&world.players[id.index()].larder.lots;
         let mut facts=Facts::default();let mut rows=0;
         let total=made.len()+batches.len()+catches.len()+carried.len()+holds.len();
-        let things=|stories:&[&ItemStory]|row(stories.iter().take(PER_ROW).map(|story|self.mention(Ref::Gear(story.item))).collect(),stories.len());
+        // Two copies of one piece read as one name under two links: they are told once, with how many.
+        let things=|stories:&[&ItemStory]|row(copies_once(stories.iter().take(PER_ROW).map(|story|(self.label(Ref::Gear(story.item)),self.mention(Ref::Gear(story.item)))).collect()),stories.len());
         let counts=|stories:&[&LotStory]|row(stories.iter().take(PER_ROW).map(|story|self.mention_as(Ref::Lot(story.lot),&proper_name(&self.saved.content.items[world.lots[story.lot.index()].kind.index()].name))).collect(),stories.len());
         if !made.is_empty() {facts=facts.add("Made",things(&made));rows+=1;}
         if !batches.is_empty() {facts=facts.add("Cooked, brewed and mixed",counts(&batches));rows+=1;}
@@ -529,5 +530,25 @@ impl Ctx<'_> {
     pub(super) fn death_cause_of(&self,player:PlayerId)->Option<a2_analysis::why::DeathCause> {
         let world=&self.saved.world;
         self.death_causes.get_or_init(||(0..world.players.len()).map(|at|a2_analysis::why::death_cause(world,&self.saved.content,PlayerId(u32::try_from(at).expect("a player fits")))).collect())[player.index()]
+    }
+}
+
+/// Things as (name, link): the ones that share a name are told once, as the first's link and how many there were.
+fn copies_once(named:Vec<(String,String)>)->Vec<String> {
+    let mut shown:Vec<(String,String,usize)>=Vec::new();
+    for (name,link) in named {
+        match shown.iter_mut().find(|(known,..)|*known==name) {Some(held)=>held.2+=1,None=>shown.push((name,link,1))}
+    }
+    shown.into_iter().map(|(_,link,copies)|if copies>1 {format!("{link} ×{copies}")} else {link}).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::copies_once;
+
+    #[test]
+    fn two_copies_of_one_piece_are_one_name_with_how_many() {
+        let said=copies_once(vec![("Horn At the Socket".into(),"<a g1>".into()),("Cap".into(),"<a g2>".into()),("Horn At the Socket".into(),"<a g3>".into())]);
+        assert_eq!(said,["<a g1> ×2","<a g2>"]);
     }
 }

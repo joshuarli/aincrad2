@@ -7,8 +7,17 @@
 /* A section's heading sits on its rule with no margin of its own; the page's general heading rule would give it one. */
 .modal[data-kind="player"] .section > h2, .modal[data-kind="group"] .section > h2 { margin: 0; }
 
+/* The head sits close over the lede: a kind label, eight pixels, the name; the lede's own margin is the whole gap below it. */
+.modal[data-kind="player"] .modal-title h2 { margin-top: var(--s2); }
+.modal[data-kind="player"] .modal-body { padding-top: 0; }
+/* The lede keeps the measure the sheet is drawn at, and rows of prose the rhythm its labels and figures use (1.55), not the dialog's looser 1.6. */
+.modal[data-kind="player"] .modal-body .lede { max-width: 72ch; }
+.modal[data-kind="player"] .modal-body { line-height: 1.55; }
+
 /* The two columns. */
 .cols { align-items: start; margin-top: var(--s4); }
+/* The right column carries the wider rows (items two across), so it is a little wider than the left whatever it holds. */
+.modal[data-kind="player"] .cols { grid-template-columns: minmax(0, 47fr) minmax(0, 50fr); }
 .col > .section:first-child { margin-top: 0; }
 /* A group has no heading of its own: its rows say what it is, and a rule sets it off from the one above. */
 .col > .section:not(:has(> h2)) { margin-top: var(--s4); border-top: 1px solid var(--rule); }
@@ -30,10 +39,9 @@
 .kv .k { font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
 .kv .detail { font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
 
-/* Items: a label over a two-column grid of icon items (belt, pack). */
+/* Items: a label over a two-column grid of icon items (belt, pack). A name longer than its cell wraps in it rather than run into the next. */
 .subhead { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); margin-top: var(--s3); display: flex; justify-content: space-between; }
-.items { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s1) var(--s3); margin-top: var(--s2); }
-.items > span { white-space: nowrap; }
+.items { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s1) var(--s3); margin-top: var(--s2); }
 .items .n { color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); margin-left: var(--s1); }
 
 /* Icon-only chips: the name is in the tooltip. */

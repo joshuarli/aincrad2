@@ -66,9 +66,9 @@ impl Ctx<'_> {
             sheet.html(self.assets)+&onward
         };
         // The place is the directory's first order, fighting (level and experience); the fame figure has an order of its own, so the
-        // place beside the name says which it is.
-        // A person who fell is no longer ranked: where they stood is where they stood at the end, which is not where they fell.
-        let eyebrow=if player.is_alive() {format!("Player · #{} of {} in fighting",standing.rank,self.saved.world.players.len())} else {"Player".to_owned()};
+        // place beside the name says which it is. A person who fell keeps their place in that order, and their sheet is laid out as a
+        // living person's is: only their name tells they fell.
+        let eyebrow=format!("Player · #{} of {} in fighting",standing.rank,self.saved.world.players.len());
         Entry {kind:"player",eyebrow,title:self.label(Ref::Player(id)),tip:format!("#{} in fighting · {}",standing.rank,life_line.text),body,attrs:format!("{}{}{}",self.data("size","sheet"),rank_attrs(self.assets,standing.rank),if player.is_alive() {String::new()} else {self.data("gone","true")})}
     }
 }

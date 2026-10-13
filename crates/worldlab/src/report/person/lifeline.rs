@@ -37,6 +37,17 @@ fn steps(scale:&Scale,points:&[(SimTime,i64)],y:impl Fn(i64)->i64,end:SimTime)->
 /// A lane's own part of the drawing: what it is, what its line is drawn in and where it runs.
 struct Lane {name:&'static str,note:String,class:String,said:String,height:i64,zero:Option<i64>,path:String}
 
+/// The days numbered along the foot of a life of `last` days: every few, the last always, and the day the sheet turns on
+/// (`mark`, flagged) in the accent. A number gives way to the turning day when the two would touch; a number is about
+/// a thirteenth of the axis wide, so those within two twenty-sevenths of the run's length of it give way.
+fn axis_days(last:u32,mark:Option<u32>)->Vec<(u32,bool)> {
+    let step=match last {0..=20=>2,21..=60=>5,61..=150=>10,_=>30};
+    let mut shown:Vec<u32>=(0..=last).step_by(step as usize).filter(|day|last.abs_diff(*day)>=step/2||*day==last).collect();
+    if shown.last()!=Some(&last) {shown.push(last);}
+    shown.into_iter().filter(|day|*day==last||mark.is_none_or(|turn|turn.abs_diff(*day)*27>=last*2)).map(|day|(day,false))
+        .chain(mark.map(|day|(day,true))).collect()
+}
+
 impl Ctx<'_> {
     /// The lanes of one life, with the day the sheet turns on (`mark`) ruled through each and numbered on the axis.
     pub(in crate::report) fn person_lifeline(&self,id:PlayerId,mark:Option<u32>)->String {
@@ -95,16 +106,26 @@ impl Ctx<'_> {
         let lanes:Vec<Value>=lanes.into_iter().map(|lane|context! {
             name=>lane.name,note=>lane.note,class=>lane.class,said=>lane.said,height=>lane.height,zero=>lane.zero,path=>lane.path,guides=>rule(lane.height),
         }).collect();
-        // The days numbered along the foot: every few, the last always, and none beside the day the sheet turns on.
-        let last=world.time.day();
-        let step=match last {0..=20=>2,21..=60=>5,61..=150=>10,_=>30};
         let left=|day:u32|{let x=scale.x(day_start(day));format!("{}.{:02}%",x*100/LIFE_WIDTH,x*10_000/LIFE_WIDTH%100)};
-        let mut shown:Vec<u32>=(0..=last).step_by(step as usize).filter(|day|last.abs_diff(*day)>=step/2||*day==last).collect();
-        if shown.last()!=Some(&last) {shown.push(last);}
-        // A label this near the day the sheet turns on gives way to it, and the last day is always numbered.
-        let labels:Vec<Value>=shown.into_iter().filter(|day|*day==last||mark.is_none_or(|turn|turn.abs_diff(*day)>=step/3))
-            .map(|day|context! {day,left=>left(day),accent=>false})
-            .chain(mark.map(|day|context! {day,left=>left(day),accent=>true})).collect();
+        let labels:Vec<Value>=axis_days(world.time.day(),mark).into_iter().map(|(day,accent)|context! {day,left=>left(day),accent}).collect();
         self.assets.render("lifeline.html",context! {width=>LIFE_WIDTH,lanes,labels,mark=>mark.map(|day|scale.x(day_start(day)))})
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::axis_days;
+
+    #[test]
+    fn a_number_beside_the_turning_day_gives_way_to_it_and_the_last_day_stays() {
+        // Thirty days: the fifth-day numbers are eight pixels apart, so one a day from the turn would be printed over it.
+        let days=axis_days(30,Some(26));
+        assert!(days.contains(&(26,true))&&!days.iter().any(|(day,_)|*day==25),"{days:?}");
+        assert!(days.contains(&(30,false))&&days.contains(&(20,false)),"{days:?}");
+        // Ninety days: the number beside the turn goes, its neighbours stay.
+        let days=axis_days(90,Some(71));
+        assert!(days.contains(&(71,true))&&!days.contains(&(70,false))&&days.contains(&(60,false))&&days.contains(&(80,false)),"{days:?}");
+        // No turning day, every number.
+        assert_eq!(axis_days(30,None).iter().map(|(day,_)|*day).collect::<Vec<_>>(),[0,5,10,15,20,25,30]);
     }
 }
