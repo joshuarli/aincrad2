@@ -1,11 +1,16 @@
 import Aincrad.Semantics
 import Aincrad.Foundation
+import Aincrad.Foundation.BoundaryHardening
+import Aincrad.Foundation.WidthAdmission
+import Aincrad.Foundation.TransitionRng
 import Aincrad.Information.Policy
 import Aincrad.Information.Table
 import Aincrad.Information.Projection
 import Aincrad.Information.Decisions
 import Aincrad.Information.Disclosure
 import Aincrad.Information.BattlePolicy
+import Aincrad.Information.Choices
+import Aincrad.Information.Trace
 import Aincrad.Content.Decode
 import Aincrad.Content.Json
 import Aincrad.Content.Schema
