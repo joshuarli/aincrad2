@@ -420,7 +420,7 @@ fn recorder_cost(lab: &Lab, _: bool) -> SuiteResult {
     Ok(format!("off costs {share}‰ of full per fight"))
 }
 
-/// Mechanical check that the layout blocks of `AGENTS.md` and `docs/STRUCTURE.md` name every crate.
+/// Mechanical check that both crate inventories name every crate.
 pub fn docs() -> Result<Vec<String>, String> {
     let root = root();
     let read = |path: &str| std::fs::read_to_string(root.join(path)).map_err(|error| format!("{path}: {error}"));
