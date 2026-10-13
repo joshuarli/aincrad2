@@ -18,7 +18,7 @@ Results use `pass`, `fail`, `not-run`, `inconclusive`, `unsupported` and
 not-run; a crash, wrong binding or protocol failure fails. A baseline failure remains
 visible and blocks a dependent claim. Only all required passing results yield exit 0.
 
-The dossier format `a2-verification-dossier/2` is an unsigned development evidence
+The dossier format `a2-verification-dossier/3` is an unsigned development evidence
 manifest. Its independently supplied nomination binds the release tree, release ID,
 manifest bytes, calibration bytes, actual executable, adapter, engine requirement,
 target, toolchain, profile, features, specification source, semantic closure, contract
@@ -43,6 +43,11 @@ causal snapshot hashes on at least three distinct fixed seeds using equal releas
 bytes and day horizons. This is bounded build conformance, not universal equivalence.
 
 Commands have a closed report kind and exact independently nominated case/shard IDs.
+Each requirement names its individual cases; a separately pinned reviewed profile
+map binds those exact cases to contracts. Intrinsic information-case contract tags
+must agree with that map. Pure policy checks retained case/contract/class evidence,
+not merely a command's aggregate pass flag. Earlier formats lack this boundary and
+are rejected. The map is a trusted interpretation, not a mathematical Rust proof.
 Unknown report schemas/fields, duplicate identities and changed case membership fail.
 Report commands must produce fresh typed reports with the nominated nonzero case
 count. Transition/trace reports retain valid wire prefixes, exclude diagnostic
