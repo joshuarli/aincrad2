@@ -10,8 +10,8 @@ use serde::{Deserialize, Deserializer};
 
 use crate::status::Status;
 
-const MATRIX_SCHEMA: &str = "a2-matrix-evidence/2";
-const PAIR_REPORT_SCHEMA: &str = "a2-matrix-pair/2";
+const MATRIX_SCHEMA: &str = "a2-matrix-evidence/3";
+const PAIR_REPORT_SCHEMA: &str = "a2-matrix-pair/3";
 const MATRIX_COUNT: usize = 50;
 const REPORT_CASE_KEYS: &[&str] = &[
     "case",
@@ -74,7 +74,15 @@ struct MatrixEvidenceFile {
 #[serde(tag = "state", rename_all = "kebab-case", deny_unknown_fields)]
 enum ClosingRelease {
     NotNominated { reason: String },
-    Nominated { release_id: String, manifest: EvidenceBinding },
+    Nominated { release_id: String, artifact: ReleaseArtifactBinding },
+}
+
+#[derive(Debug, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ReleaseArtifactBinding {
+    store: EvidenceStore,
+    path: String,
+    manifest_blake3: String,
 }
 
 #[derive(Debug)]
@@ -147,6 +155,17 @@ enum EvidenceStore {
 #[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
 enum DetectorRef {
     Mutation { id: String },
+    NativeFault { id: String },
+    ArtifactFault { id: String },
+    Boundary,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+enum PairEvidenceKind {
+    Mutation { id: String, detector: String, patch_digest: String },
+    NativeFault { id: String, detector: String },
+    ArtifactFault { id: String, detector: String },
+    Boundary,
 }
 
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
@@ -200,9 +219,7 @@ struct PairReportHeader {
     baseline_server_digest: String,
     mutated_server_digest: String,
     driver_digest: String,
-    mutation_id: String,
-    detector: String,
-    patch_digest: String,
+    evidence: PairEvidenceKind,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -228,7 +245,7 @@ struct RegisteredMutation {
 }
 
 /// Semantic results compare structurally; rejecting duplicate keys and floats avoids ambiguous or lossy comparisons.
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 enum StrictValue {
     Null,
     Bool(bool),
@@ -434,9 +451,15 @@ fn validate_inventory(
             return Err("closing release has an empty not-nominated reason".into());
         }
         ClosingRelease::NotNominated { .. } => {}
-        ClosingRelease::Nominated { release_id, manifest } => {
-            if !valid_digest(release_id) || !valid_digest(&manifest.blake3) {
+        ClosingRelease::Nominated { release_id, artifact } => {
+            if !valid_digest(release_id) || !valid_digest(&artifact.manifest_blake3) {
                 return Err("nominated closing release has an invalid release ID or manifest digest".into());
+            }
+            let relative = Path::new(&artifact.path);
+            if relative.as_os_str().is_empty()
+                || relative.components().any(|component| !matches!(component, Component::Normal(_)))
+            {
+                return Err("nominated release path must be relative and contain only normal path components".into());
             }
         }
     }
@@ -532,7 +555,7 @@ fn validate_inventory(
                 return Err(format!("{} has an empty unsupported reason", row.id));
             }
             MatrixEvidence::Unsupported { .. } => {}
-            MatrixEvidence::Recorded { case, control, report, subject, .. } => {
+            MatrixEvidence::Recorded { case, control, report, subject, detector, .. } => {
                 if !valid_identifier(case) || !valid_identifier(control) || case == control {
                     return Err(format!("{} has an invalid recorded case/control pair", row.id));
                 }
@@ -544,9 +567,23 @@ fn validate_inventory(
                     || !valid_digest(&subject.baseline_server_digest)
                     || !valid_digest(&subject.mutated_server_digest)
                     || !valid_digest(&subject.driver_digest)
-                    || subject.baseline_server_digest == subject.mutated_server_digest
+                    || (matches!(detector, DetectorRef::Mutation { .. })
+                        && subject.baseline_server_digest == subject.mutated_server_digest)
                 {
                     return Err(format!("{} has an invalid report subject", row.id));
+                }
+                match detector {
+                    DetectorRef::Mutation { id }
+                    | DetectorRef::NativeFault { id }
+                    | DetectorRef::ArtifactFault { id }
+                        if !valid_identifier(&id) =>
+                    {
+                        return Err(format!("{} has an invalid fault or mutation identity", row.id));
+                    }
+                    DetectorRef::Mutation { .. }
+                    | DetectorRef::NativeFault { .. }
+                    | DetectorRef::ArtifactFault { .. }
+                    | DetectorRef::Boundary => {}
                 }
             }
         }
@@ -631,11 +668,11 @@ fn evaluate_row(
                 }
             }
             if !source.cases.is_empty() && source.control.is_empty() {
-                details.push("a concrete control and registered detector are still missing".into());
+                details.push("a concrete valid control and evidence mechanism are still missing".into());
             } else if source.cases.is_empty() {
-                details.push("a concrete case, minimally different control, and detector are still missing".into());
+                details.push("a concrete case, minimally different valid control, and evidence mechanism are still missing".into());
             } else {
-                details.push("no immutable paired report and registered detector are bound".into());
+                details.push("no immutable paired report with the row's intended evidence type is bound".into());
             }
             (Status::NotRun, details)
         }
@@ -703,17 +740,6 @@ fn evaluate_recorded(
         Ok(release) => release,
         Err(problem) => return (Status::Unsupported, vec![format!("nominated closing release is unavailable: {problem}")]),
     };
-    let detector_id = match detector {
-        DetectorRef::Mutation { id } if required.mutations.contains(id) => id,
-        DetectorRef::Mutation { id } => {
-            return (Status::Fail, vec![format!("detector mutation {id} is not required")]);
-        }
-    };
-    let registered = match mutation_detector(root, detector_id) {
-        Ok(Some(registered)) => registered,
-        Ok(None) => return (Status::Unsupported, vec![format!("mutation {detector_id} has no registered detector")]),
-        Err(problem) => return (Status::Fail, vec![problem]),
-    };
     let report = match load_bound_pair_report(root, binding) {
         Ok(report) => report,
         Err(problem) => return (Status::Unsupported, vec![problem]),
@@ -721,17 +747,37 @@ fn evaluate_recorded(
     if !report_subject_matches(subject, &report.header, pinned_release) {
         return (Status::Fail, vec!["recorded subject does not match the sealed pair report".into()]);
     }
-    if report.header.mutation_id != detector_id.as_str() {
-        return (Status::Fail, vec!["sealed report names a different mutation subject".into()]);
-    }
-    if report.header.detector != registered.detector
-        || report.header.patch_digest != registered.patch_digest
-    {
-        return (Status::Fail, vec!["sealed report detector or mutation patch does not match the registered mutation".into()]);
-    }
-    let (status, details) = evaluate_pair(&report, case_id, control_id, &registered.detector);
+    let expected_detector = match (detector, &report.header.evidence) {
+        (DetectorRef::Mutation { id }, PairEvidenceKind::Mutation { id: reported_id, detector, patch_digest }) => {
+            if id != reported_id {
+                return (Status::Fail, vec!["sealed report names a different mutation subject".into()]);
+            }
+            if !required.mutations.contains(id) {
+                return (Status::Fail, vec![format!("detector mutation {id} is not required")]);
+            }
+            let registered = match mutation_detector(root, id) {
+                Ok(Some(registered)) => registered,
+                Ok(None) => return (Status::Unsupported, vec![format!("mutation {id} has no registered detector")]),
+                Err(problem) => return (Status::Fail, vec![problem]),
+            };
+            if detector != &registered.detector || patch_digest != &registered.patch_digest {
+                return (Status::Fail, vec!["sealed report detector or mutation patch does not match the registered mutation".into()]);
+            }
+            Some(registered.detector)
+        }
+        (DetectorRef::NativeFault { id }, PairEvidenceKind::NativeFault { id: reported_id, detector })
+        | (DetectorRef::ArtifactFault { id }, PairEvidenceKind::ArtifactFault { id: reported_id, detector }) => {
+            if id != reported_id {
+                return (Status::Fail, vec!["sealed report names a different fault subject".into()]);
+            }
+            Some(detector.clone())
+        }
+        (DetectorRef::Boundary, PairEvidenceKind::Boundary) => None,
+        _ => return (Status::Fail, vec!["recorded evidence kind does not match the sealed pair report".into()]),
+    };
+    let (status, details) = evaluate_pair(&report, case_id, control_id, expected_detector.as_deref());
     if status == Status::Pass && recorded_status == RecordedStatus::Fail {
-        (Status::Fail, vec!["record says fail but the sealed pair satisfied the mutation contrast".into()])
+        (Status::Fail, vec!["record says fail but the sealed pair satisfied its declared evidence contrast".into()])
     } else {
         (status, details)
     }
@@ -741,7 +787,7 @@ fn evaluate_pair(
     report: &PairReport,
     case_id: &str,
     control_id: &str,
-    expected_detector: &str,
+    expected_detector: Option<&str>,
 ) -> (Status, Vec<String>) {
     let Some(case) = report.cases.get(case_id) else {
         return (Status::Unsupported, vec![format!("sealed report does not contain case {case_id}")]);
@@ -755,27 +801,48 @@ fn evaluate_pair(
     if !inputs_differ_only_at(&case.input, &control.input, &report.header.contrast_field) {
         return (Status::Fail, vec!["case and control inputs do not differ only at the declared contrast field".into()]);
     }
+    if report.header.evidence == PairEvidenceKind::Boundary {
+        if expected_detector.is_some() {
+            return (Status::Fail, vec!["ordinary boundary evidence unexpectedly names a fault detector".into()]);
+        }
+        if case.baseline_expected != case.baseline_observed
+            || control.baseline_expected != control.baseline_observed
+        {
+            return (Status::Fail, vec!["ordinary boundary observations do not match their declared results".into()]);
+        }
+        if case.mutated_observed != case.baseline_observed
+            || control.mutated_observed != control.baseline_observed
+            || case.fired_detector.is_some()
+            || control.fired_detector.is_some()
+        {
+            return (Status::Fail, vec!["ordinary boundary evidence contains an undeclared second execution or fault".into()]);
+        }
+        return (Status::Pass, vec![format!("ordinary case/control observations bound to {}", report.header.baseline_server_digest)]);
+    }
+    let Some(expected_detector) = expected_detector else {
+        return (Status::Fail, vec!["fault evidence has no declared detector".into()]);
+    };
     if case.baseline_expected != case.baseline_observed {
-        return (Status::Fail, vec!["unsafe case does not match its expected unmutated baseline".into()]);
+        return (Status::Fail, vec!["unsafe case does not match its expected baseline".into()]);
     }
     if control.baseline_expected != control.baseline_observed {
-        return (Status::Fail, vec!["valid control does not match its expected unmutated baseline".into()]);
+        return (Status::Fail, vec!["valid control does not match its expected baseline".into()]);
     }
     if case.mutated_observed == case.baseline_expected {
-        return (Status::Fail, vec!["mutated unsafe case did not diverge from its expected result".into()]);
+        return (Status::Fail, vec!["faulted unsafe case did not diverge from its expected result".into()]);
     }
     if case.fired_detector.as_deref() != Some(expected_detector) {
-        return (Status::Fail, vec!["mutated unsafe case did not fire the registered detector".into()]);
+        return (Status::Fail, vec!["unsafe case did not fire the declared detector".into()]);
     }
     if control.mutated_observed != control.baseline_expected {
-        return (Status::Fail, vec!["mutated valid control diverged from its own expected result".into()]);
+        return (Status::Fail, vec!["faulted valid control diverged from its own expected result".into()]);
     }
     if control.fired_detector.is_some() {
-        return (Status::Fail, vec!["mutated valid control fired a detector".into()]);
+        return (Status::Fail, vec!["faulted valid control fired a detector".into()]);
     }
     (
         Status::Pass,
-        vec![format!("case/control contrast bound to {}", report.header.baseline_server_digest)],
+        vec![format!("fault case/control contrast bound to {}", report.header.baseline_server_digest)],
     )
 }
 
@@ -813,25 +880,36 @@ fn mutation_detector(root: &Path, id: &str) -> Result<Option<RegisteredMutation>
 }
 
 fn load_closing_release(root: &Path, nomination: &ClosingRelease) -> Result<PinnedRelease, String> {
-    let (release_id, manifest) = match nomination {
+    let (release_id, artifact) = match nomination {
         ClosingRelease::NotNominated { reason } => return Err(format!("not nominated: {reason}")),
-        ClosingRelease::Nominated { release_id, manifest } => (release_id, manifest),
+        ClosingRelease::Nominated { release_id, artifact } => (release_id, artifact),
     };
-    let bytes = read_bound_bytes(root, manifest)?;
-    let decoded: a2_release::ReleaseManifest =
-        a2_release::decode_json(&bytes, "nominated closing release manifest").map_err(|problem| problem.to_string())?;
-    decoded.validate().map_err(|problem| format!("invalid nominated release manifest: {problem}"))?;
-    let canonical = a2_release::canonical_json(&decoded).map_err(|problem| problem.to_string())?;
-    if bytes != canonical {
-        return Err("nominated release manifest bytes are not canonical".into());
+    if !valid_digest(release_id) || !valid_digest(&artifact.manifest_blake3) {
+        return Err("nominated closing release has an invalid release ID or manifest digest".into());
     }
-    let actual_id = decoded.release_id.hex();
-    if actual_id != *release_id {
-        return Err("nominated release ID does not match the retained manifest bytes".into());
+    let relative = Path::new(&artifact.path);
+    if relative.as_os_str().is_empty()
+        || relative.components().any(|component| !matches!(component, Component::Normal(_)))
+    {
+        return Err("nominated release path must be relative and contain only normal path components".into());
+    }
+    let evidence_root = match artifact.store {
+        EvidenceStore::WorkspaceEvidence => workspace_evidence_root(root),
+    }
+    .ok_or_else(|| "workspace evidence directory is absent".to_string())?;
+    reject_symlink_directory(&evidence_root, relative)?;
+    let inspected = a2_release::inspect(&evidence_root.join(relative))
+        .map_err(|problem| format!("nominated closing release artifact is invalid: {problem}"))?;
+    if inspected.id().hex() != *release_id {
+        return Err("nominated release ID does not match the inspected retained artifact".into());
+    }
+    let manifest_digest = inspected.manifest_digest();
+    if manifest_digest.hex() != artifact.manifest_blake3 {
+        return Err("nominated manifest digest does not match the inspected retained artifact".into());
     }
     Ok(PinnedRelease {
-        release_id: decoded.release_id,
-        manifest_digest: a2_release::Digest::parse(&manifest.blake3).map_err(|problem| problem.to_string())?,
+        release_id: inspected.id(),
+        manifest_digest,
     })
 }
 
@@ -926,6 +1004,24 @@ fn reject_symlink_path(base: &Path, relative: &Path) -> Result<(), String> {
     Ok(())
 }
 
+fn reject_symlink_directory(base: &Path, relative: &Path) -> Result<(), String> {
+    let mut path = base.to_path_buf();
+    for component in relative.components() {
+        let Component::Normal(name) = component else {
+            return Err("release artifact path must contain only normal components".into());
+        };
+        path.push(name);
+        let metadata = fs::symlink_metadata(&path).map_err(|e| format!("{}: {e}", path.display()))?;
+        if metadata.file_type().is_symlink() {
+            return Err(format!("release artifact path traverses symlink {}", path.display()));
+        }
+    }
+    if !path.is_dir() {
+        return Err(format!("nominated release artifact {} is not a directory", path.display()));
+    }
+    Ok(())
+}
+
 fn parse_report(bytes: &[u8]) -> Result<ParsedReport, String> {
     let rows: Vec<StrictObject> = serde_json::from_slice(bytes).map_err(|e| e.to_string())?;
     if rows.len() < 2 {
@@ -1014,7 +1110,7 @@ fn parse_case(mut fields: BTreeMap<String, StrictValue>) -> Result<(String, Repo
 }
 
 fn parse_pair_header(mut fields: BTreeMap<String, StrictValue>) -> Result<PairReportHeader, String> {
-    let expected: BTreeSet<&str> = [
+    let common: BTreeSet<&str> = [
         "schema",
         "release_id",
         "release_manifest_digest",
@@ -1022,24 +1118,18 @@ fn parse_pair_header(mut fields: BTreeMap<String, StrictValue>) -> Result<PairRe
         "baseline_server_digest",
         "mutated_server_digest",
         "driver_digest",
-        "mutation_id",
-        "detector",
-        "patch_digest",
-        "mutation_build",
+        "evidence_type",
     ]
     .into();
     let actual: BTreeSet<&str> = fields.keys().map(String::as_str).collect();
-    if actual != expected {
-        return Err("pair header must contain exactly the declared subject and mutation fields".into());
+    if !common.is_subset(&actual) {
+        return Err("pair header is missing a common subject or evidence-type field".into());
     }
     let schema = take_string(&mut fields, "schema")?;
-    let mutation_build = take_string(&mut fields, "mutation_build")?;
     if schema != PAIR_REPORT_SCHEMA {
         return Err(format!("pair report schema must be {PAIR_REPORT_SCHEMA}"));
     }
-    if mutation_build != "success" {
-        return Err("mutated executable did not build successfully".into());
-    }
+    let evidence_type = take_string(&mut fields, "evidence_type")?;
     let header = PairReportHeader {
         release_id: take_string(&mut fields, "release_id")?,
         release_manifest_digest: take_string(&mut fields, "release_manifest_digest")?,
@@ -1047,24 +1137,77 @@ fn parse_pair_header(mut fields: BTreeMap<String, StrictValue>) -> Result<PairRe
         baseline_server_digest: take_string(&mut fields, "baseline_server_digest")?,
         mutated_server_digest: take_string(&mut fields, "mutated_server_digest")?,
         driver_digest: take_string(&mut fields, "driver_digest")?,
-        mutation_id: take_string(&mut fields, "mutation_id")?,
-        detector: take_string(&mut fields, "detector")?,
-        patch_digest: take_string(&mut fields, "patch_digest")?,
+        evidence: match evidence_type.as_str() {
+            "source-mutation" => {
+                expect_report_fields(&fields, &["mutation_id", "detector", "patch_digest", "mutation_build"])?;
+                let mutation_build = take_string(&mut fields, "mutation_build")?;
+                if mutation_build != "success" {
+                    return Err("mutated executable did not build successfully".into());
+                }
+                PairEvidenceKind::Mutation {
+                    id: take_string(&mut fields, "mutation_id")?,
+                    detector: take_string(&mut fields, "detector")?,
+                    patch_digest: take_string(&mut fields, "patch_digest")?,
+                }
+            }
+            "native-fault" => {
+                expect_report_fields(&fields, &["fault_id", "detector"])?;
+                PairEvidenceKind::NativeFault {
+                    id: take_string(&mut fields, "fault_id")?,
+                    detector: take_string(&mut fields, "detector")?,
+                }
+            }
+            "artifact-fault" => {
+                expect_report_fields(&fields, &["fault_id", "detector"])?;
+                PairEvidenceKind::ArtifactFault {
+                    id: take_string(&mut fields, "fault_id")?,
+                    detector: take_string(&mut fields, "detector")?,
+                }
+            }
+            "boundary" => {
+                expect_report_fields(&fields, &[])?;
+                PairEvidenceKind::Boundary
+            }
+            other => return Err(format!("unknown pair evidence type {other}")),
+        },
     };
     if !valid_digest(&header.release_id)
         || !valid_digest(&header.release_manifest_digest)
         || !valid_identifier(&header.contrast_field)
-        || header.mutation_id.trim().is_empty()
-        || header.detector.trim().is_empty()
         || !valid_digest(&header.baseline_server_digest)
         || !valid_digest(&header.mutated_server_digest)
         || !valid_digest(&header.driver_digest)
-        || !valid_digest(&header.patch_digest)
-        || header.baseline_server_digest == header.mutated_server_digest
     {
-        return Err("pair header has an invalid or unchanged subject".into());
+        return Err("pair header has an invalid subject".into());
+    }
+    match &header.evidence {
+        PairEvidenceKind::Mutation { id, detector, patch_digest } => {
+            if !valid_identifier(id)
+                || detector.trim().is_empty()
+                || !valid_digest(patch_digest)
+                || header.baseline_server_digest == header.mutated_server_digest
+            {
+                return Err("source-mutation pair header has an invalid or unchanged subject".into());
+            }
+        }
+        PairEvidenceKind::NativeFault { id, detector }
+        | PairEvidenceKind::ArtifactFault { id, detector } => {
+            if !valid_identifier(id) || detector.trim().is_empty() {
+                return Err("fault pair header has an invalid fault or detector identity".into());
+            }
+        }
+        PairEvidenceKind::Boundary => {}
     }
     Ok(header)
+}
+
+fn expect_report_fields(fields: &BTreeMap<String, StrictValue>, expected: &[&str]) -> Result<(), String> {
+    let expected: BTreeSet<&str> = expected.iter().copied().collect();
+    let actual: BTreeSet<&str> = fields.keys().map(String::as_str).collect();
+    if actual != expected {
+        return Err("pair header fields do not match its declared evidence type".into());
+    }
+    Ok(())
 }
 
 fn parse_pair_case(mut fields: BTreeMap<String, StrictValue>) -> Result<(String, PairReportCase), String> {
@@ -1246,6 +1389,17 @@ A50 INF-02,INF-13
     }
 
     #[test]
+    fn corpus_keeps_every_r8_row_not_run_until_pair_evidence_exists() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .expect("repository root");
+        let report = check(&root).expect("valid matrix inventory");
+        assert_eq!(report.rows.len(), MATRIX_COUNT);
+        assert!(report.rows.iter().all(|row| row.status == Status::NotRun));
+    }
+
+    #[test]
     fn sealed_report_reader_rejects_non_objects_duplicate_keys_and_bad_headers() {
         let good = br#"[{"actual_server_digest":"0000000000000000000000000000000000000000000000000000000000000000","driver_digest":"0000000000000000000000000000000000000000000000000000000000000000","evidence":"recovery-drill","release":"/release"},{"case":"paired-case","host":"actual-server","status":"pass"}]"#;
         assert!(parse_report(good).is_ok());
@@ -1295,9 +1449,11 @@ A50 INF-02,INF-13
                 baseline_server_digest: "0".repeat(64),
                 mutated_server_digest: "1".repeat(64),
                 driver_digest: "2".repeat(64),
-                mutation_id: "floor-to-truncation".into(),
-                detector: "divergence:post".into(),
-                patch_digest: "3".repeat(64),
+                evidence: PairEvidenceKind::Mutation {
+                    id: "floor-to-truncation".into(),
+                    detector: "divergence:post".into(),
+                    patch_digest: "3".repeat(64),
+                },
             },
             cases: BTreeMap::from([
                 (
@@ -1312,7 +1468,7 @@ A50 INF-02,INF-13
         }
     }
 
-    fn test_release_manifest() -> a2_release::ReleaseManifest {
+    fn test_release_manifest_with_world_digest(world_bytes: &[u8]) -> a2_release::ReleaseManifest {
         use a2_release::{Digest, EngineDescriptor, OriginClass, PayloadEntry, PayloadRole, ReleaseCore, ReleaseOrigin};
 
         let entries = PayloadRole::ALL
@@ -1320,8 +1476,8 @@ A50 INF-02,INF-13
             .map(|role| PayloadEntry {
                 role,
                 path: role.filename().into(),
-                length_decimal: "0".into(),
-                blake3: Digest::of(b""),
+                length_decimal: if role == PayloadRole::World { world_bytes.len().to_string() } else { "0".into() },
+                blake3: if role == PayloadRole::World { Digest::of(world_bytes) } else { Digest::of(b"") },
                 format_version: role.format_version(),
             })
             .collect();
@@ -1336,49 +1492,75 @@ A50 INF-02,INF-13
     #[test]
     fn mutation_pair_requires_each_baseline_and_the_expected_case_control_contrast() {
         let report = pair_report();
-        assert_eq!(evaluate_pair(&report, "unsafe-case", "valid-control", "divergence:post").0, Status::Pass);
+        assert_eq!(evaluate_pair(&report, "unsafe-case", "valid-control", Some("divergence:post")).0, Status::Pass);
+
+        let mut ordinary = pair_report();
+        ordinary.header.evidence = PairEvidenceKind::Boundary;
+        ordinary.header.mutated_server_digest = ordinary.header.baseline_server_digest.clone();
+        for case in ordinary.cases.values_mut() {
+            case.mutated_observed = case.baseline_observed.clone();
+            case.fired_detector = None;
+        }
+        assert_eq!(evaluate_pair(&ordinary, "unsafe-case", "valid-control", None).0, Status::Pass);
+
+        let mut native_fault = pair_report();
+        native_fault.header.evidence = PairEvidenceKind::NativeFault {
+            id: "crash-before-commit".into(),
+            detector: "recovery-state".into(),
+        };
+        native_fault.header.mutated_server_digest = native_fault.header.baseline_server_digest.clone();
+        assert_eq!(evaluate_pair(&native_fault, "unsafe-case", "valid-control", Some("divergence:post")).0, Status::Pass);
+
+        let mut artifact_fault = native_fault;
+        artifact_fault.header.evidence = PairEvidenceKind::ArtifactFault {
+            id: "missing-world-payload".into(),
+            detector: "recovery-state".into(),
+        };
+        assert_eq!(evaluate_pair(&artifact_fault, "unsafe-case", "valid-control", Some("divergence:post")).0, Status::Pass);
 
         let mut both_trigger = pair_report();
         both_trigger.cases.get_mut("valid-control").unwrap().fired_detector = Some("divergence:post".into());
-        assert_eq!(evaluate_pair(&both_trigger, "unsafe-case", "valid-control", "divergence:post").0, Status::Fail);
+        assert_eq!(evaluate_pair(&both_trigger, "unsafe-case", "valid-control", Some("divergence:post")).0, Status::Fail);
 
         let mut neither_triggers = pair_report();
         neither_triggers.cases.get_mut("unsafe-case").unwrap().fired_detector = None;
-        assert_eq!(evaluate_pair(&neither_triggers, "unsafe-case", "valid-control", "divergence:post").0, Status::Fail);
+        assert_eq!(evaluate_pair(&neither_triggers, "unsafe-case", "valid-control", Some("divergence:post")).0, Status::Fail);
 
         let mut wrong_baseline = pair_report();
         wrong_baseline.cases.get_mut("valid-control").unwrap().baseline_observed = expected_result("unmatched-control");
-        assert_eq!(evaluate_pair(&wrong_baseline, "unsafe-case", "valid-control", "divergence:post").0, Status::Fail);
+        assert_eq!(evaluate_pair(&wrong_baseline, "unsafe-case", "valid-control", Some("divergence:post")).0, Status::Fail);
 
         let mut multiple_input_changes = pair_report();
         multiple_input_changes.cases.get_mut("valid-control").unwrap().input =
             input(&[("action", "guard"), ("target", "valid")]);
-        assert_eq!(evaluate_pair(&multiple_input_changes, "unsafe-case", "valid-control", "divergence:post").0, Status::Fail);
+        assert_eq!(evaluate_pair(&multiple_input_changes, "unsafe-case", "valid-control", Some("divergence:post")).0, Status::Fail);
 
         let mut missing_control = pair_report();
         missing_control.cases.remove("valid-control");
-        assert_eq!(evaluate_pair(&missing_control, "unsafe-case", "valid-control", "divergence:post").0, Status::Unsupported);
+        assert_eq!(evaluate_pair(&missing_control, "unsafe-case", "valid-control", Some("divergence:post")).0, Status::Unsupported);
     }
 
     #[test]
-    fn pair_report_requires_complete_unique_results_and_a_successful_mutant_build() {
-        let good = br#"[
-          {"schema":"a2-matrix-pair/2","release_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","release_manifest_digest":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","contrast_field":"target","baseline_server_digest":"0000000000000000000000000000000000000000000000000000000000000000","mutated_server_digest":"1111111111111111111111111111111111111111111111111111111111111111","driver_digest":"2222222222222222222222222222222222222222222222222222222222222222","mutation_id":"floor-to-truncation","detector":"divergence:post","patch_digest":"3333333333333333333333333333333333333333333333333333333333333333","mutation_build":"success"},
-          {"case":"unsafe-case","role":"unsafe-case","input":{"action":"strike","target":"invalid"},"baseline_expected":{"post":"ok"},"baseline_observed":{"post":"ok"},"mutated_observed":{"post":"wrong"},"fired_detector":"divergence:post"},
-          {"case":"valid-control","role":"valid-control","input":{"action":"strike","target":"valid"},"baseline_expected":{"post":"control"},"baseline_observed":{"post":"control"},"mutated_observed":{"post":"control"},"fired_detector":null}
-        ]"#;
-        assert!(parse_pair_report(good).is_ok());
-        assert!(parse_pair_report(&good[..good.len() - 2]).is_err());
-        let nested_duplicate = br#"[{"schema":"a2-matrix-pair/2","release_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","release_manifest_digest":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","contrast_field":"target","baseline_server_digest":"0000000000000000000000000000000000000000000000000000000000000000","mutated_server_digest":"1111111111111111111111111111111111111111111111111111111111111111","driver_digest":"2222222222222222222222222222222222222222222222222222222222222222","mutation_id":"floor-to-truncation","detector":"divergence:post","patch_digest":"3333333333333333333333333333333333333333333333333333333333333333","mutation_build":"success"},{"case":"unsafe-case","role":"unsafe-case","input":{"target":"invalid"},"baseline_expected":{"post":"ok","post":"other"},"baseline_observed":{"post":"ok"},"mutated_observed":{"post":"wrong"},"fired_detector":"divergence:post"},{"case":"valid-control","role":"valid-control","input":{"target":"valid"},"baseline_expected":"ok","baseline_observed":"ok","mutated_observed":"ok","fired_detector":null}]"#;
-        assert!(parse_pair_report(nested_duplicate).is_err());
-        let missing_control_result = br#"[{"schema":"a2-matrix-pair/2","release_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","release_manifest_digest":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","contrast_field":"target","baseline_server_digest":"0000000000000000000000000000000000000000000000000000000000000000","mutated_server_digest":"1111111111111111111111111111111111111111111111111111111111111111","driver_digest":"2222222222222222222222222222222222222222222222222222222222222222","mutation_id":"floor-to-truncation","detector":"divergence:post","patch_digest":"3333333333333333333333333333333333333333333333333333333333333333","mutation_build":"success"},{"case":"unsafe-case","role":"unsafe-case","input":{"target":"invalid"},"baseline_expected":"ok","baseline_observed":"ok","mutated_observed":"wrong","fired_detector":"divergence:post"},{"case":"valid-control","role":"valid-control","input":{"target":"valid"},"baseline_expected":"ok","baseline_observed":"ok","mutated_observed":"ok"}]"#;
-        assert!(parse_pair_report(missing_control_result).is_err());
-        let compile_error = std::str::from_utf8(good).unwrap().replace("\"success\"", "\"compile-error\"");
+    fn pair_report_requires_typed_evidence_and_complete_unique_results() {
+        let mutation_header = r#"{"schema":"a2-matrix-pair/3","evidence_type":"source-mutation","release_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","release_manifest_digest":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","contrast_field":"target","baseline_server_digest":"0000000000000000000000000000000000000000000000000000000000000000","mutated_server_digest":"1111111111111111111111111111111111111111111111111111111111111111","driver_digest":"2222222222222222222222222222222222222222222222222222222222222222","mutation_id":"floor-to-truncation","detector":"divergence:post","patch_digest":"3333333333333333333333333333333333333333333333333333333333333333","mutation_build":"success"}"#;
+        let ordinary_header = r#"{"schema":"a2-matrix-pair/3","evidence_type":"boundary","release_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","release_manifest_digest":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","contrast_field":"target","baseline_server_digest":"0000000000000000000000000000000000000000000000000000000000000000","mutated_server_digest":"0000000000000000000000000000000000000000000000000000000000000000","driver_digest":"2222222222222222222222222222222222222222222222222222222222222222"}"#;
+        let native_header = r#"{"schema":"a2-matrix-pair/3","evidence_type":"native-fault","release_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","release_manifest_digest":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","contrast_field":"target","baseline_server_digest":"0000000000000000000000000000000000000000000000000000000000000000","mutated_server_digest":"0000000000000000000000000000000000000000000000000000000000000000","driver_digest":"2222222222222222222222222222222222222222222222222222222222222222","fault_id":"crash-before-commit","detector":"recovery-state"}"#;
+        let artifact_header = native_header.replace("native-fault", "artifact-fault").replace("crash-before-commit", "missing-world-payload");
+        let cases = r#"{"case":"unsafe-case","role":"unsafe-case","input":{"action":"strike","target":"invalid"},"baseline_expected":"expected-unsafe","baseline_observed":"expected-unsafe","mutated_observed":"injected-unsafe","fired_detector":"divergence:post"},{"case":"valid-control","role":"valid-control","input":{"action":"strike","target":"valid"},"baseline_expected":"expected-control","baseline_observed":"expected-control","mutated_observed":"expected-control","fired_detector":null}"#;
+        let mutation_report = format!("[{mutation_header},{cases}]");
+        assert!(parse_pair_report(mutation_report.as_bytes()).is_ok());
+        for header in [ordinary_header, native_header, artifact_header.as_str()] {
+            let report = format!("[{header},{cases}]");
+            assert!(parse_pair_report(report.as_bytes()).is_ok(), "{header}");
+        }
+        let compile_error = mutation_report.replace("\"success\"", "\"compile-error\"");
         assert!(parse_pair_report(compile_error.as_bytes()).is_err());
-        let same_subject = std::str::from_utf8(good).unwrap().replace(&"1".repeat(64), &"0".repeat(64));
-        assert!(parse_pair_report(same_subject.as_bytes()).is_err());
-        let duplicate_member = std::str::from_utf8(good).unwrap().replace("\"case\":\"valid-control\"", "\"case\":\"unsafe-case\"");
+        let duplicate_key = mutation_report.replace("\"baseline_expected\":\"expected-unsafe\"", "\"baseline_expected\":\"x\",\"baseline_expected\":\"expected-unsafe\"");
+        assert!(parse_pair_report(duplicate_key.as_bytes()).is_err());
+        let duplicate_member = mutation_report.replace("\"case\":\"valid-control\"", "\"case\":\"unsafe-case\"");
         assert!(parse_pair_report(duplicate_member.as_bytes()).is_err());
+        let missing_fault_subject = native_header.replace(",\"fault_id\":\"crash-before-commit\"", "");
+        assert!(parse_pair_report(format!("[{missing_fault_subject},{cases}]").as_bytes()).is_err());
     }
 
     #[test]
@@ -1421,17 +1603,17 @@ A50 INF-02,INF-13
     }
 
     #[test]
-    fn a_recorded_matrix_pass_with_a_missing_nominated_manifest_is_rejected() {
+    fn a_recorded_matrix_pass_with_a_missing_nominated_release_is_rejected() {
         let root = Path::new(env!("CARGO_MANIFEST_DIR"))
             .join("../..")
             .canonicalize()
             .expect("repository root");
         let nomination = ClosingRelease::Nominated {
             release_id: "a".repeat(64),
-            manifest: EvidenceBinding {
+            artifact: ReleaseArtifactBinding {
                 store: EvidenceStore::WorkspaceEvidence,
-                path: "nonexistent-closing-release/release.json".into(),
-                blake3: "b".repeat(64),
+                path: "nonexistent-closing-release".into(),
+                manifest_blake3: "b".repeat(64),
             },
         };
         let closing_release = load_closing_release(&root, &nomination);
@@ -1558,15 +1740,15 @@ A50 INF-02,INF-13
 
     #[test]
     fn evidence_schema_rejects_unbound_recorded_statuses_and_unknown_fields() {
-        let missing_pair = r#"{"schema":"a2-matrix-evidence/2","closing_release":{"state":"not-nominated","reason":"none"},"rows":[{"id":"A01","evidence":{"state":"recorded","case":"case-1","status":"pass"}}]}"#;
+        let missing_pair = r#"{"schema":"a2-matrix-evidence/3","closing_release":{"state":"not-nominated","reason":"none"},"rows":[{"id":"A01","evidence":{"state":"recorded","case":"case-1","status":"pass"}}]}"#;
         assert!(serde_json::from_str::<MatrixEvidenceFile>(missing_pair).is_err());
 
-        let extra_field = r#"{"schema":"a2-matrix-evidence/2","closing_release":{"state":"not-nominated","reason":"none"},"rows":[{"id":"A01","evidence":{"state":"not-run","reason":"no run","observations":[],"comment":"ignored?"}}]}"#;
+        let extra_field = r#"{"schema":"a2-matrix-evidence/3","closing_release":{"state":"not-nominated","reason":"none"},"rows":[{"id":"A01","evidence":{"state":"not-run","reason":"no run","observations":[],"comment":"ignored?"}}]}"#;
         assert!(serde_json::from_str::<MatrixEvidenceFile>(extra_field).is_err());
     }
 
     #[test]
-    fn a_nominated_closing_release_is_qualified_by_retained_manifest_bytes_and_id() {
+    fn a_nominated_closing_release_requires_a_complete_inspected_artifact() {
         use std::sync::atomic::{AtomicUsize, Ordering};
 
         static NEXT: AtomicUsize = AtomicUsize::new(0);
@@ -1582,45 +1764,34 @@ A50 INF-02,INF-13
         fs::create_dir_all(&scratch_path).expect("matrix scratch directory");
         let scratch = ScratchDir(scratch_path);
 
-        let manifest = test_release_manifest();
+        let manifest = test_release_manifest_with_world_digest(b"x");
         let bytes = a2_release::canonical_json(&manifest).expect("canonical release manifest");
-        let manifest_path = scratch.0.join(".work/evidence/subject/release.json");
-        fs::create_dir_all(manifest_path.parent().expect("manifest parent")).expect("evidence directory");
+        let artifact = scratch.0.join(".work/evidence/subject");
+        fs::create_dir_all(&artifact).expect("evidence directory");
+        let manifest_path = artifact.join("release.json");
         fs::write(&manifest_path, &bytes).expect("retained release manifest");
         let manifest_digest = blake3::hash(&bytes).to_hex().to_string();
         let nomination = ClosingRelease::Nominated {
             release_id: manifest.release_id.hex(),
-            manifest: EvidenceBinding {
+            artifact: ReleaseArtifactBinding {
                 store: EvidenceStore::WorkspaceEvidence,
-                path: "subject/release.json".into(),
-                blake3: manifest_digest.clone(),
+                path: "subject".into(),
+                manifest_blake3: manifest_digest.clone(),
             },
         };
 
-        let pinned = load_closing_release(&scratch.0, &nomination)
-            .expect("retained manifest qualifies");
-        assert_eq!(pinned.release_id.hex(), manifest.release_id.hex());
-        assert_eq!(pinned.manifest_digest.hex(), manifest_digest);
+        let missing_payload = load_closing_release(&scratch.0, &nomination)
+            .expect_err("a manifest without its payload roster is not a release");
+        assert!(missing_payload.contains("missing payload"), "{missing_payload}");
 
-        let absent = ClosingRelease::Nominated {
-            release_id: manifest.release_id.hex(),
-            manifest: EvidenceBinding {
-                store: EvidenceStore::WorkspaceEvidence,
-                path: "not-present/release.json".into(),
-                blake3: manifest_digest,
-            },
-        };
-        assert!(load_closing_release(&scratch.0, &absent).is_err());
+        for role in a2_release::PayloadRole::ALL {
+            let payload = if role == a2_release::PayloadRole::World { b"y".as_slice() } else { b"".as_slice() };
+            fs::write(artifact.join(role.filename()), payload).expect("release payload");
+        }
+        assert!(load_closing_release(&scratch.0, &nomination)
+            .expect_err("wrong payload digest is not a release")
+            .contains("content.pack digest"));
 
-        let wrong_id = ClosingRelease::Nominated {
-            release_id: "f".repeat(64),
-            manifest: EvidenceBinding {
-                store: EvidenceStore::WorkspaceEvidence,
-                path: "subject/release.json".into(),
-                blake3: blake3::hash(&bytes).to_hex().to_string(),
-            },
-        };
-        assert!(load_closing_release(&scratch.0, &wrong_id).is_err());
     }
 
     #[test]

@@ -215,17 +215,22 @@ projected is recorded as omitted, with a reason, in the domain's extraction regi
   requirement per line with its status. The exit code is zero only when the aggregate is `pass`; a domain whose
   file does not exist yet is `not-run`. Required rows (obligation counts per prefix, matrix rows A01..A50, the
   mutation list) are in `corpus/required.json`. `matrix.json` rows are `{id, contracts, cases, control, status}`.
-  `matrix-evidence.json` adds a strict state per required row and an explicit closing-release nomination.
-  A nomination is accepted only when the retained canonical manifest bytes match their BLAKE3 binding and
-  their validated `release_id` matches the nomination; a pathname or scope label cannot qualify a release.
-  A `recorded` state must name a listed case, its distinct listed control, a registered mutation detector,
-  the nominated release ID and manifest-byte digest, and a BLAKE3-bound report containing both pair members.
-  The `a2-matrix-pair/2` report names that release ID and manifest digest, baseline and mutated
-  executable digests, driver, mutation and patch digest, declared one-field input contrast, and successful
-  mutant build. Each member has its role, input, expected and observed unmutated semantic result, mutated
-  semantic result, and an explicit `fired_detector` (not detector metadata). Both baseline observations must
-  match their respective expected results; only the unsafe case may diverge under mutation, and it must fire
-  the registered detector. The valid control must remain at its own expected result and fire no detector.
+  `matrix-evidence.json` (`a2-matrix-evidence/3`) adds a strict state per required row and an explicit closing-release nomination.
+  A nomination binds a retained artifact directory and its manifest digest; the adapter accepts it only when
+  `a2-release::inspect` verifies the full roster, payload digests, metadata and runtime packs, and both the
+  inspected release ID and manifest digest match the independent nomination. A pathname or scope label cannot
+  qualify a release. A `recorded` state names a listed case, its distinct listed control, an explicit evidence kind,
+  the nominated release ID and manifest digest, and a BLAKE3-bound report containing both pair members.
+  Evidence kinds are `boundary` for ordinary same-build case/control observations, `native-fault` for a declared
+  native fault injection, `artifact-fault` for a declared release/artifact fault, and source mutation (the pair
+  header's `source-mutation`) for a registered source patch. Only source mutation requires a registered mutation ID,
+  patch digest and successful mutant build;
+  fault IDs and detectors are typed in the report without inventing source patches. The `a2-matrix-pair/3` report
+  binds the release, driver, server digests, one-field input contrast and declared evidence kind. Each member has
+  its role, input, expected and baseline-observed semantic result, variant-observed result, and an explicit
+  `fired_detector` (not detector metadata). Both baseline observations must match their expected results. A
+  boundary pair has no detector or variant divergence; faulted pairs may diverge only on the unsafe case, which
+  must fire the declared detector, while the valid control remains at its expected result and fires no detector.
   Reports are read only from the workspace evidence store and reject duplicate keys or pair members. Partial
   observations remain `not-run`; only the nominated retained manifest can establish the closing subject. Missing or
   unverifiable report inputs are `unsupported`, never a pass.

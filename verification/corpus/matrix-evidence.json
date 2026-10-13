@@ -1,6 +1,6 @@
 {
-  "schema": "a2-matrix-evidence/2",
-  "closing_release": {"state":"not-nominated","reason":"No retained closing release manifest bytes have been nominated."},
+  "schema": "a2-matrix-evidence/3",
+  "closing_release": {"state":"not-nominated","reason":"No retained complete closing release artifact has been nominated."},
   "rows": [
     {"id":"A01","evidence":{"state":"not-run","reason":"No digest-bound paired report with a registered detector.","observations":[]}},
     {"id":"A02","evidence":{"state":"not-run","reason":"No digest-bound paired report with a registered detector.","observations":[]}},
