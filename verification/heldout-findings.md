@@ -37,7 +37,8 @@ malformed serialized checkpoint forms. It uses the retained development release 
 Follow-up verification:
 
 - `jaq -c . verification/corpus/heldout/session-boundaries.json >/dev/null` — passed.
-- `env PATH=/home/josh/.cargo/bin:/home/josh/.local/lib/lean4/v4.34.1/bin:$PATH TMPDIR=/home/josh/d/aincrad2/.work/tmp RUSTC_WRAPPER=kache CARGO_BUILD_JOBS=2 cargo test --manifest-path verification/adapter/Cargo.toml --profile verif --test heldout_session` — passed, 2 tests.
+- `env PATH=/home/josh/.cargo/bin:/home/josh/.local/lib/lean4/v4.34.1/bin:$PATH TMPDIR=/home/josh/d/aincrad2/.work/tmp RUSTC_WRAPPER=kache CARGO_BUILD_JOBS=2 cargo test --manifest-path verification/adapter/Cargo.toml --profile verif --test heldout_session` — passed discovery; both artifact-dependent tests are ignored by default.
+- `env PATH=/home/josh/.cargo/bin:/home/josh/.local/lib/lean4/v4.34.1/bin:$PATH A2_HELDOUT_RELEASE=/home/josh/d/aincrad2/.work/tmp/resumed-release-984f2d77 TMPDIR=/home/josh/d/aincrad2/.work/tmp RUSTC_WRAPPER=kache CARGO_BUILD_JOBS=2 cargo test --manifest-path verification/adapter/Cargo.toml --profile verif --test heldout_session -- --ignored` — passed, 2 tests.
 
 The battle detector was not rerun on this held-out branch: it predates the adapter fix whose
 result the updated assertion records. No artifact compiler was run in this follow-up.
