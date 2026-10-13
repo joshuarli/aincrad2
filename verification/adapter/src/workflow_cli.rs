@@ -287,11 +287,15 @@ fn run_make_check(root: &Path, target: &str, scratch: &mut ScratchDir) -> Result
         scratch,
         MAKE_TIMEOUT,
     )?;
-    let status = match output.exit {
-        Some(exit) if exit.success() => Status::Pass,
-        Some(_) => Status::Fail,
-        None if output.timed_out => Status::Inconclusive,
-        None => Status::Fail,
+    let status = if output.cleanup_error.is_some() {
+        Status::Fail
+    } else {
+        match output.exit {
+            Some(exit) if exit.success() => Status::Pass,
+            Some(_) => Status::Fail,
+            None if output.timed_out => Status::Inconclusive,
+            None => Status::Fail,
+        }
     };
     let row = ItemResult {
         id: format!("{target}/process"),
@@ -690,7 +694,6 @@ fn run_release_corpus(
 }
 
 fn run_release(request: workflow::ReleaseRequest, nomination: &Path) -> Result<Status, String> {
-    require_supported_dossier_v3()?;
     require_regular_file(nomination, "NOMINATION")?;
     let request = normalize_release_destination(request)?;
     match std::fs::symlink_metadata(request.evidence()) {
@@ -703,7 +706,7 @@ fn run_release(request: workflow::ReleaseRequest, nomination: &Path) -> Result<S
     let map = expected
         .inputs
         .get("case-map")
-        .ok_or("dossier /3 nomination is missing the required case-map input")?;
+        .ok_or("nomination is missing the required case-map input")?;
     require_regular_file(&map.path, "case-map input")?;
     let case_map: Value = crate::dossier::load(&map.path)
         .map_err(|error| format!("independent case-map nomination: {error}"))?;
@@ -733,9 +736,9 @@ fn run_reproduce(
     nomination: &Path,
     output: &Path,
 ) -> Result<Status, String> {
-    require_supported_dossier_v3()?;
     require_regular_file(nomination, "NOMINATION")?;
     let expected: crate::dossier::Request = crate::dossier::load(nomination)?;
+    validate_dossier_schema(&expected.schema)?;
     let evidence = require_directory(request.evidence(), "EVIDENCE")?;
     require_independent_nomination(nomination, &evidence)?;
     let output = validate_new_output(output, &evidence, &expected)?;
@@ -755,25 +758,19 @@ fn validate_nomination_subject(
     expected: &crate::dossier::Request,
     request: &workflow::ReleaseRequest,
 ) -> Result<(), String> {
-    if expected.schema != crate::dossier::SCHEMA {
-        return Err(format!(
-            "unsupported dossier nomination schema {}; expected {}",
-            expected.schema,
-            crate::dossier::SCHEMA
-        ));
-    }
+    validate_dossier_schema(&expected.schema)?;
     if expected.release.path != request.release() {
         return Err("--release path differs from the independently nominated release input".into());
     }
     let engine = expected
         .inputs
         .get("executable")
-        .ok_or("dossier /3 nomination is missing the required executable input")?;
+        .ok_or("nomination is missing the required executable input")?;
     if engine.path != request.engine() {
         return Err("--engine path differs from the independently nominated executable input".into());
     }
     if !expected.inputs.contains_key("case-map") {
-        return Err("dossier /3 nomination is missing the required case-map input".into());
+        return Err("nomination is missing the required case-map input".into());
     }
     Ok(())
 }
@@ -798,9 +795,12 @@ fn normalize_release_destination(
     )
 }
 
-fn require_supported_dossier_v3() -> Result<(), String> {
-    if crate::dossier::SCHEMA != "a2-verification-dossier/3" {
-        return Err("workflow release/reproduce requires dossier /3; this adapter has no compatible dossier implementation".into());
+fn validate_dossier_schema(actual: &str) -> Result<(), String> {
+    if actual != crate::dossier::SCHEMA {
+        return Err(format!(
+            "unsupported dossier nomination schema {actual}; expected {}",
+            crate::dossier::SCHEMA
+        ));
     }
     Ok(())
 }
@@ -1032,42 +1032,71 @@ impl Drop for OwnedDirectory {
 struct CommandOutput {
     exit: Option<ExitStatus>,
     timed_out: bool,
+    cleanup_error: Option<String>,
     details: Vec<String>,
+    #[cfg(test)]
+    child_id: u32,
 }
 
+/// Owns the spawned direct child and, on Unix, its process group. Descendants can be
+/// signaled as a group, but only the direct child can be waited on here; the OS reaper
+/// owns any descendants reparented by group termination.
 struct ChildOwner {
     child: Child,
-    cleaned: bool,
+    direct_child_reaped: bool,
+    #[cfg(unix)]
+    process_group_cleaned: bool,
 }
 
 impl ChildOwner {
     fn cleanup(&mut self) -> Result<(), String> {
-        if self.cleaned {
-            return Ok(());
-        }
-        self.cleaned = true;
         let mut errors = Vec::new();
         #[cfg(unix)]
-        match Command::new("/bin/kill")
-            .args(["-KILL", &format!("-{}", self.child.id())])
-            .env_clear()
-            .output()
-        {
-            Ok(output) if output.status.success() => {}
-            Ok(output) if String::from_utf8_lossy(&output.stderr).contains("No such process") => {}
-            other => errors.push(format!("process-group cleanup: {other:?}")),
-        }
-        if !matches!(self.child.try_wait(), Ok(Some(_))) {
-            if let Err(error) = self.child.kill() {
-                errors.push(format!("child cleanup: {error}"));
+        if !self.process_group_cleaned {
+            match Command::new("/bin/kill")
+                .args(["-KILL", &format!("-{}", self.child.id())])
+                .env_clear()
+                .env("LC_ALL", "C")
+                .output()
+            {
+                Ok(output) if output.status.success() => self.process_group_cleaned = true,
+                Ok(output) if String::from_utf8_lossy(&output.stderr).contains("No such process") => {
+                    self.process_group_cleaned = true;
+                }
+                Ok(output) => errors.push(format!(
+                    "process-group cleanup: {}",
+                    String::from_utf8_lossy(&output.stderr).trim()
+                )),
+                Err(error) => errors.push(format!("process-group cleanup: {error}")),
             }
         }
-        match self.child.wait() {
-            Ok(_) => {}
-            Err(error) => errors.push(format!("child reap: {error}")),
+        // Non-Unix targets can stop and reap only the direct child; Unix process
+        // groups additionally cover descendants, which the OS reaper ultimately reaps.
+
+        if !self.direct_child_reaped {
+            match self.child.try_wait() {
+                Ok(Some(_)) => self.direct_child_reaped = true,
+                Ok(None) | Err(_) => {
+                    let kill_error = self.child.kill().err();
+                    match self.child.wait() {
+                        Ok(_) => self.direct_child_reaped = true,
+                        Err(error) => errors.push(match kill_error {
+                            Some(kill) => format!("child cleanup kill: {kill}; child reap: {error}"),
+                            None => format!("child reap: {error}"),
+                        }),
+                    }
+                }
+            }
         }
-        if errors.is_empty() {
+
+        #[cfg(unix)]
+        let complete = self.process_group_cleaned && self.direct_child_reaped;
+        #[cfg(not(unix))]
+        let complete = self.direct_child_reaped;
+        if complete && errors.is_empty() {
             Ok(())
+        } else if errors.is_empty() {
+            Err("workflow command cleanup is incomplete".into())
         } else {
             Err(errors.join("; "))
         }
@@ -1110,7 +1139,14 @@ fn run_owned_command(
         command.process_group(0);
     }
     let child = command.spawn().map_err(|error| format!("start workflow command: {error}"))?;
-    let mut owner = ChildOwner { child, cleaned: false };
+    #[cfg(test)]
+    let child_id = child.id();
+    let mut owner = ChildOwner {
+        child,
+        direct_child_reaped: false,
+        #[cfg(unix)]
+        process_group_cleaned: false,
+    };
     let deadline = Instant::now() + timeout;
     let mut exit = None;
     let mut timed_out = false;
@@ -1139,9 +1175,6 @@ fn run_owned_command(
             Err(cleanup) => format!("workflow command wait failed: {error}; cleanup failed: {cleanup}"),
         });
     }
-    if let Err(cleanup) = cleanup {
-        return Err(format!("workflow command cleanup failed: {cleanup}"));
-    }
     let mut details = Vec::new();
     let status_text = match exit {
         Some(status) => format!("exit: {status}"),
@@ -1159,7 +1192,18 @@ fn run_owned_command(
             std::fs::metadata(&stderr_path).map_err(|error| error.to_string())?.len()
         ));
     }
-    Ok(CommandOutput { exit, timed_out, details })
+    let cleanup_error = cleanup.err();
+    if let Some(error) = &cleanup_error {
+        details.push(format!("workflow command cleanup failed: {error}"));
+    }
+    Ok(CommandOutput {
+        exit,
+        timed_out,
+        cleanup_error,
+        details,
+        #[cfg(test)]
+        child_id,
+    })
 }
 
 fn read_log_excerpt(path: &Path, label: &str) -> Result<Vec<String>, String> {
@@ -1284,6 +1328,87 @@ mod tests {
         assert_eq!(output.exit.and_then(|status| status.code()), Some(9));
         assert!(output.details.iter().any(|detail| detail.contains("failure-out")));
         assert!(output.details.iter().any(|detail| detail.contains("failure-err")));
+        scratch.cleanup().unwrap();
+    }
+
+    #[cfg(unix)]
+    fn process_is_live(pid: u32) -> bool {
+        let output = Command::new("ps")
+            .args(["-o", "stat=", "-p", &pid.to_string()])
+            .output()
+            .unwrap();
+        output.status.success()
+            && !String::from_utf8_lossy(&output.stdout)
+                .trim_start()
+                .starts_with('Z')
+    }
+
+    #[cfg(unix)]
+    fn process_stops(pid: u32) -> bool {
+        let deadline = Instant::now() + Duration::from_secs(1);
+        loop {
+            if !process_is_live(pid) {
+                return true;
+            }
+            if Instant::now() >= deadline {
+                return false;
+            }
+            std::thread::yield_now();
+        }
+    }
+
+    #[cfg(unix)]
+    fn assert_group_stopped(pid: u32, group: u32) {
+        let stopped = process_stops(pid);
+        if !stopped {
+            let _ = Command::new("/bin/kill")
+                .args(["-KILL", &format!("-{group}")])
+                .status();
+        }
+        assert!(stopped, "workflow left descendant process {pid} running");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn make_owner_cleans_group_after_success_failure_and_timeout() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .unwrap();
+        let mut scratch = ScratchDir::new(&root).unwrap().unwrap();
+        for code in [0, 9] {
+            let pid_path = scratch.path().join(format!("descendant-{code}.pid"));
+            let output = run_owned_command(
+                Command::new("sh")
+                    .arg("-c")
+                    .arg("tail -f /dev/null & echo $! > \"$1\"; printf child-output; exit \"$2\"")
+                    .arg("workflow-test")
+                    .arg(&pid_path)
+                    .arg(code.to_string()),
+                &mut scratch,
+                Duration::from_secs(5),
+            )
+            .unwrap();
+            assert_eq!(output.exit.and_then(|status| status.code()), Some(code));
+            assert!(!output.timed_out);
+            assert_eq!(output.cleanup_error, None);
+            if code != 0 {
+                assert!(output.details.iter().any(|detail| detail.contains("child-output")));
+            }
+            let descendant: u32 = std::fs::read_to_string(&pid_path).unwrap().trim().parse().unwrap();
+            assert_group_stopped(descendant, output.child_id);
+        }
+
+        let output = run_owned_command(
+            Command::new("tail").args(["-f", "/dev/null"]),
+            &mut scratch,
+            Duration::ZERO,
+        )
+        .unwrap();
+        assert!(output.exit.is_none());
+        assert!(output.timed_out);
+        assert_eq!(output.cleanup_error, None);
+        assert_group_stopped(output.child_id, output.child_id);
         scratch.cleanup().unwrap();
     }
 

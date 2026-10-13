@@ -272,22 +272,6 @@ pub struct DrillReport {
     pub stderr: String,
 }
 
-const REQUIRED_DRILL_CASES: &[&str] = &[
-    "A41-before-commit",
-    "A41-killed-before-commit",
-    "A42",
-    "A41-after-commit",
-    "A41-lost-commit-ack",
-    "A41-after-publish-before-ack",
-    "A44",
-    "A43-corrupt",
-    "A43-missing-release",
-    "A43-gap",
-    "A43-wrong-build",
-    "A43-altered-executable",
-    "A06-applied-wait-retry",
-];
-
 /// Build a temporary release, then run the actual server drills against a disposable
 /// PostgreSQL 18 container. All database bytes and the temporary release belong to an
 /// exclusive directory under the primary repository's `.work/tmp`.
@@ -437,8 +421,7 @@ fn run_drill_driver(
             stderr,
         });
     }
-    let cases = parse_drill_cases(&stdout)?;
-    let status = status::aggregate(cases.iter().map(|case| case.status));
+    let (status, cases) = seal_drill_records(&stdout_path, server, driver, release)?;
     Ok(DrillReport {
         status,
         cases,
@@ -448,69 +431,62 @@ fn run_drill_driver(
     })
 }
 
-fn parse_drill_cases(stdout: &str) -> Result<Vec<DrillCase>, String> {
-    let mut cases = Vec::new();
-    let mut seen = BTreeSet::new();
-    let mut metadata_seen = false;
-    for line in stdout.lines().filter(|line| !line.trim().is_empty()) {
-        let value: serde_json::Value = serde_json::from_str(line)
-            .map_err(|e| format!("drill stdout contains a non-JSON line: {e}"))?;
-        let Some(id) = value.get("case").and_then(serde_json::Value::as_str) else {
-            let is_metadata = value.as_object().is_some_and(|record| {
-                record.len() == 4
-                    && ["actual_server_digest", "driver_digest"].iter().all(|field| {
-                        record
-                            .get(*field)
-                            .and_then(serde_json::Value::as_str)
-                            .is_some_and(is_digest)
-                    })
-                    && record
-                        .get("release")
-                        .and_then(serde_json::Value::as_str)
-                        .is_some_and(|release| Path::new(release).is_absolute())
-                    && record.get("evidence").and_then(serde_json::Value::as_str) == Some("recovery-drill")
-            });
-            if is_metadata && !metadata_seen && cases.is_empty() {
-                metadata_seen = true;
-                continue;
-            }
-            return Err("durability drill emitted an unexpected non-case JSON record".into());
-        };
-        if !seen.insert(id.to_owned()) {
-            return Err(format!("durability drill repeated case {id}"));
-        }
-        let status = match value.get("status").and_then(serde_json::Value::as_str) {
-            Some("pass") => Status::Pass,
-            Some("fail") => Status::Fail,
-            Some("not-run") => Status::NotRun,
-            Some("inconclusive") => Status::Inconclusive,
-            Some("unsupported") => Status::Unsupported,
-            Some("not-applicable") => Status::NotApplicable,
-            _ => return Err(format!("durability drill case {id} has no recognized status")),
-        };
-        cases.push(DrillCase {
-            id: id.to_owned(),
-            status,
-            evidence: value,
-        });
-    }
-    if !metadata_seen {
-        return Err("durability drill omitted its subject metadata".into());
-    }
-    let expected: BTreeSet<_> = REQUIRED_DRILL_CASES.iter().copied().collect();
-    let actual: BTreeSet<_> = seen.iter().map(String::as_str).collect();
-    if actual != expected {
-        let missing: Vec<_> = expected.difference(&actual).copied().collect();
-        let extra: Vec<_> = actual.difference(&expected).copied().collect();
-        return Err(format!(
-            "durability drill case set is incomplete or unexpected (missing {missing:?}, extra {extra:?})"
-        ));
-    }
-    Ok(cases)
-}
+fn seal_drill_records(
+    records: &Path,
+    server: &Path,
+    driver: &Path,
+    release: &Path,
+) -> Result<(Status, Vec<DrillCase>), String> {
+    use crate::dossier::{DrillRecordsFormat, DrillSealRequest, Input};
 
-fn is_digest(value: &str) -> bool {
-    value.len() == 64 && value.bytes().all(|byte| byte.is_ascii_hexdigit())
+    let ordinary_input = |path: &Path| -> Result<Input, String> {
+        Ok(Input {
+            path: path.to_path_buf(),
+            blake3: crate::dossier::digest(path)?,
+        })
+    };
+    let request = DrillSealRequest {
+        release: ordinary_input(release)?,
+        server: ordinary_input(server)?,
+        driver: ordinary_input(driver)?,
+        records_format: DrillRecordsFormat::JsonLines,
+    };
+    let report = crate::dossier::seal_drills(&request, records, true)?;
+    let report = serde_json::to_value(report)
+        .map_err(|error| format!("serialize sealed durability drill report: {error}"))?;
+    let status = serde_json::from_value(
+        report
+            .get("status")
+            .cloned()
+            .ok_or("sealed durability drill report omitted status")?,
+    )
+    .map_err(|error| format!("sealed durability drill status: {error}"))?;
+    let sealed_cases = report
+        .get("cases")
+        .and_then(serde_json::Value::as_array)
+        .ok_or("sealed durability drill report omitted cases")?;
+    let cases = sealed_cases
+        .iter()
+        .map(|record| {
+            let id = record
+                .get("case")
+                .and_then(serde_json::Value::as_str)
+                .ok_or("sealed durability drill case omitted identity")?;
+            let status = serde_json::from_value(
+                record
+                    .get("status")
+                    .cloned()
+                    .ok_or("sealed durability drill case omitted status")?,
+            )
+            .map_err(|error| format!("sealed durability drill case status: {error}"))?;
+            Ok(DrillCase {
+                id: id.to_owned(),
+                status,
+                evidence: record.clone(),
+            })
+        })
+        .collect::<Result<Vec<_>, String>>()?;
+    Ok((status, cases))
 }
 
 fn current_exe_sibling(name: &str) -> Result<PathBuf, String> {
@@ -798,78 +774,108 @@ fn parse_loopback_binding(output: &str) -> Result<String, String> {
 
 struct ChildOwner {
     child: Child,
-    finished: bool,
+    direct_child_reaped: bool,
+    #[cfg(unix)]
+    process_group_cleaned: bool,
 }
 
 impl ChildOwner {
     fn new(child: Child) -> Self {
         Self {
             child,
-            finished: false,
+            direct_child_reaped: false,
+            #[cfg(unix)]
+            process_group_cleaned: false,
         }
     }
 
     fn wait(&mut self, timeout: Duration) -> (Option<ExitStatus>, bool, Option<String>) {
         let deadline = Instant::now() + timeout;
-        loop {
+        let (exit, timed_out, wait_error) = loop {
             match self.child.try_wait() {
                 Ok(Some(status)) => {
-                    self.finished = true;
-                    return (Some(status), false, None);
+                    self.direct_child_reaped = true;
+                    break (Some(status), false, None);
                 }
                 Ok(None) if Instant::now() < deadline => {
                     std::thread::sleep(Duration::from_millis(25));
                 }
                 Ok(None) => {
-                    let cleanup = self.stop();
-                    return (None, true, cleanup.err());
+                    break (None, true, None);
                 }
                 Err(error) => {
-                    let cleanup = self.stop();
-                    let detail = match cleanup {
-                        Ok(()) => error.to_string(),
-                        Err(cleanup) => format!("{error}; child cleanup failed: {cleanup}"),
-                    };
-                    return (None, false, Some(detail));
+                    break (None, false, Some(error.to_string()));
+                }
+            }
+        };
+        let cleanup_error = self.cleanup().err();
+        let wait_error = match (wait_error, cleanup_error) {
+            (Some(primary), Some(cleanup)) => Some(format!("{primary}; child cleanup failed: {cleanup}")),
+            (Some(primary), None) => Some(primary),
+            (None, Some(cleanup)) => Some(format!("child cleanup failed: {cleanup}")),
+            (None, None) => None,
+        };
+        (exit, timed_out, wait_error)
+    }
+
+    /// On Unix, stop the owned process group, then reap this direct child. Descendants
+    /// reparented by the group kill are reaped by the OS process reaper; this owner can
+    /// wait only for the child it spawned. Other targets stop only the direct child.
+    fn cleanup(&mut self) -> Result<(), String> {
+        let mut failures = Vec::new();
+        #[cfg(unix)]
+        if !self.process_group_cleaned {
+            match Command::new("/bin/kill")
+                .args(["-KILL", &format!("-{}", self.child.id())])
+                .env("LC_ALL", "C")
+                .output()
+            {
+                Ok(output) if output.status.success() => self.process_group_cleaned = true,
+                Ok(output) if String::from_utf8_lossy(&output.stderr).contains("No such process") => {
+                    self.process_group_cleaned = true;
+                }
+                Ok(output) => failures.push(format!(
+                    "kill drill process group: {}",
+                    String::from_utf8_lossy(&output.stderr).trim()
+                )),
+                Err(error) => failures.push(format!("kill drill process group: {error}")),
+            }
+        }
+
+        if !self.direct_child_reaped {
+            match self.child.try_wait() {
+                Ok(Some(_)) => self.direct_child_reaped = true,
+                Ok(None) | Err(_) => {
+                    let kill_error = self.child.kill().err();
+                    match self.child.wait() {
+                        Ok(_) => self.direct_child_reaped = true,
+                        Err(error) => failures.push(match kill_error {
+                            Some(kill) => format!("kill durability drill process: {kill}; reap durability drill process: {error}"),
+                            None => format!("reap durability drill process: {error}"),
+                        }),
+                    }
                 }
             }
         }
-    }
 
-    fn stop(&mut self) -> Result<(), String> {
         #[cfg(unix)]
-        {
-            let group = Command::new("/bin/kill")
-                .args(["-KILL", &format!("-{}", self.child.id())])
-                .status()
-                .map_err(|e| format!("kill drill process group: {e}"))?;
-            if !group.success() {
-                let _ = self.child.kill();
-            }
-        }
+        let complete = self.process_group_cleaned && self.direct_child_reaped;
         #[cfg(not(unix))]
-        self.child
-            .kill()
-            .map_err(|e| format!("kill durability drill process: {e}"))?;
-        let status = self
-            .child
-            .wait()
-            .map_err(|e| format!("reap durability drill process: {e}"))?;
-        self.finished = true;
-        if status.success() {
+        let complete = self.direct_child_reaped;
+        if complete && failures.is_empty() {
             Ok(())
+        } else if failures.is_empty() {
+            Err("child cleanup is incomplete".into())
         } else {
-            Ok(())
+            Err(failures.join("; "))
         }
     }
 }
 
 impl Drop for ChildOwner {
     fn drop(&mut self) {
-        if !self.finished {
-            if let Err(error) = self.stop() {
-                eprintln!("workflow child cleanup: {error}");
-            }
+        if let Err(error) = self.cleanup() {
+            eprintln!("workflow child cleanup: {error}");
         }
     }
 }
@@ -877,6 +883,8 @@ impl Drop for ChildOwner {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(unix)]
+    use std::io::{BufRead, BufReader};
 
     fn complete_result(check: FullCheck) -> CheckResult {
         if check.requires_rows() {
@@ -989,24 +997,88 @@ mod tests {
         assert!(parse_loopback_binding("localhost:49152").is_err());
     }
 
+    #[cfg(unix)]
+    fn drill_with_descendant(exit_code: Option<i32>) -> (Child, u32) {
+        use std::os::unix::process::CommandExt;
+
+        let script = match exit_code {
+            Some(code) => format!("cat >/dev/null & echo $!; exit {code}"),
+            None => "cat >/dev/null & echo $!; wait".into(),
+        };
+        let mut command = Command::new("sh");
+        command
+            .arg("-c")
+            .arg(script)
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::null())
+            .process_group(0);
+        let mut child = command.spawn().unwrap();
+        let mut output = BufReader::new(child.stdout.take().unwrap());
+        let mut line = String::new();
+        output.read_line(&mut line).unwrap();
+        let descendant = line.trim().parse().unwrap();
+        (child, descendant)
+    }
+
+    #[cfg(unix)]
+    fn process_is_live(pid: u32) -> bool {
+        let output = Command::new("ps")
+            .args(["-o", "stat=", "-p", &pid.to_string()])
+            .output()
+            .unwrap();
+        output.status.success()
+            && !String::from_utf8_lossy(&output.stdout)
+                .trim_start()
+                .starts_with('Z')
+    }
+
+    #[cfg(unix)]
+    fn process_stops(pid: u32) -> bool {
+        let deadline = Instant::now() + Duration::from_secs(1);
+        loop {
+            if !process_is_live(pid) {
+                return true;
+            }
+            if Instant::now() >= deadline {
+                return false;
+            }
+            std::thread::yield_now();
+        }
+    }
+
+    #[cfg(unix)]
+    fn assert_descendant_stopped(pid: u32, group: u32) {
+        let stopped = process_stops(pid);
+        if !stopped {
+            let _ = Command::new("/bin/kill")
+                .args(["-KILL", &format!("-{group}")])
+                .status();
+        }
+        assert!(stopped, "workflow left descendant process {pid} running");
+    }
+
+    #[cfg(unix)]
     #[test]
-    fn drill_case_report_must_contain_each_required_case_once() {
-        let digest = "a".repeat(64);
-        let metadata = serde_json::json!({
-            "actual_server_digest": digest,
-            "driver_digest": digest,
-            "release": "/release",
-            "evidence": "recovery-drill"
-        });
-        let cases = REQUIRED_DRILL_CASES
-            .iter()
-            .map(|id| serde_json::json!({"case": id, "status": "pass"}).to_string())
-            .collect::<Vec<_>>()
-            .join("\n");
-        let complete = format!("{metadata}\n{cases}");
-        assert_eq!(parse_drill_cases(&complete).unwrap().len(), REQUIRED_DRILL_CASES.len());
-        assert!(parse_drill_cases(&cases).is_err());
-        assert!(parse_drill_cases("{\"case\":\"A41-before-commit\",\"status\":\"pass\"}").is_err());
-        assert!(parse_drill_cases(&format!("{cases}\n{{\"extra\":true}}")).is_err());
+    fn child_owner_cleans_group_after_success_failure_and_timeout() {
+        for code in [0, 9] {
+            let (child, descendant) = drill_with_descendant(Some(code));
+            let group = child.id();
+            let mut owner = ChildOwner::new(child);
+            let (exit, timed_out, error) = owner.wait(Duration::from_secs(2));
+            assert_eq!(exit.and_then(|status| status.code()), Some(code));
+            assert!(!timed_out);
+            assert_eq!(error, None);
+            assert_descendant_stopped(descendant, group);
+        }
+
+        let (child, descendant) = drill_with_descendant(None);
+        let group = child.id();
+        let mut owner = ChildOwner::new(child);
+        let (exit, timed_out, error) = owner.wait(Duration::ZERO);
+        assert!(exit.is_none());
+        assert!(timed_out);
+        assert_eq!(error, None);
+        assert_descendant_stopped(descendant, group);
     }
 }
