@@ -88,16 +88,23 @@ or recovery drills. Build parity supports the nominated-build coupling claim onl
 Register-check reports are checker runs, not implementation-conformance or mutation
 certificates. The mutation report handler remains unqualified and fails closed.
 
-The strict mutation-certificate reader boundary accepts `a2-mutation-certificates/1`
-envelopes of `a2-verification-mutation-detection/3` records only when supplied with
-independent expected subjects. It compares exact named mutation IDs, detector,
-class, subject roles, patch/expect bytes and expected negative cases. Missing
-detections never pass; build failures are not detections. Oracle-compared, native
-choice-privacy, release-corpus and harness-self-test subjects remain distinct. In particular a
-clean baseline detector is not the launcher, and self-tests invent neither a
-detector-binary identity nor an oracle. Reader controls do not qualify fresh
-mutation execution; runtime admission remains disabled until baseline/source
-retention and independent subject resolution are wired together.
+Mutation certificates use `a2-mutation-certificates/2` envelopes containing
+`a2-verification-mutation-detection/3` detections and a closed, typed artifact
+inventory. Artifact references carry root-relative UTF-8 paths, byte lengths,
+BLAKE3 digests and file modes. Report-producing runs retain raw reports and process
+output; release-corpus runs retain process output without a synthetic report;
+harness self-tests retain test output without an engine binary. A reader must reject
+unknown fields, duplicate JSON keys, missing references and mismatched artifact
+roles, then revalidate the referenced bytes beneath the nominated source and evidence
+roots before considering a detection. It also needs independent expected subjects
+and compares exact named mutation IDs, detector, class, subject roles, patch/expect
+bytes and expected negative cases. Missing detections never pass; build failures are
+not detections. Oracle-compared, native choice-privacy, release-corpus and
+harness-self-test subjects remain distinct. In particular a clean baseline detector
+is not the launcher, and self-tests invent neither a detector-binary identity nor an
+oracle. Certificate import alone does not qualify fresh mutation execution; runtime
+admission remains disabled until retained artifacts and independent subject
+resolution are verified together.
 
 Actual server drills consume exactly one typed header and thirteen named object
 records. The sealed unsigned report binds actual server/driver bytes, the release

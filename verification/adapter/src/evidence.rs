@@ -10,6 +10,7 @@ use crate::compare::CaseReport;
 
 pub const SCHEMA: &str = "a2-verification-evidence/2";
 pub const MUTATION_DETECTION_SCHEMA: &str = "a2-verification-mutation-detection/3";
+pub const MUTATION_CERTIFICATES_SCHEMA: &str = "a2-mutation-certificates/2";
 
 #[derive(Serialize)]
 pub struct Binary {
@@ -102,7 +103,8 @@ pub(crate) enum RetainedMutationArtifacts {
     },
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct MutationArtifactReference {
     pub(crate) path: String,
     pub(crate) byte_len: u64,
@@ -110,27 +112,39 @@ pub(crate) struct MutationArtifactReference {
     pub(crate) mode: u32,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct MutationSourceReferences {
     pub(crate) patch: MutationArtifactReference,
     pub(crate) expect: MutationArtifactReference,
 }
 
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct MutationProcessReferences {
     pub(crate) stdout: MutationArtifactReference,
     pub(crate) stderr: MutationArtifactReference,
+    /// A signal termination is null; an absent field is malformed evidence.
+    #[serde(deserialize_with = "deserialize_required_exit_code")]
     pub(crate) exit_code: Option<i32>,
 }
 
-#[derive(Clone, Debug, Serialize)]
+fn deserialize_required_exit_code<'de, D>(deserializer: D) -> Result<Option<i32>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    Option::<i32>::deserialize(deserializer)
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct MutationReportRunReferences {
     pub(crate) report: MutationArtifactReference,
     pub(crate) output: MutationProcessReferences,
 }
 
 /// Normalized, closed-role artifact inventory for one fresh mutation execution.
-#[derive(Clone, Debug, Serialize)]
+#[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(tag = "kind", rename_all = "kebab-case", deny_unknown_fields)]
 pub(crate) enum MutationArtifactDescriptor {
     Report {
@@ -158,10 +172,18 @@ pub(crate) enum MutationArtifactDescriptor {
     },
 }
 
-#[derive(Serialize)]
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub(crate) struct MutationCertificate {
     pub(crate) detection: DetectionRecord,
     pub(crate) artifacts: MutationArtifactDescriptor,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct MutationCertificateEnvelope {
+    pub(crate) schema: String,
+    pub(crate) records: Vec<MutationCertificate>,
 }
 
 pub(crate) fn read_regular_beneath(root: &Path, path: &Path) -> Result<Vec<u8>, String> {
@@ -308,6 +330,140 @@ pub struct DetectionRecord {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    fn artifact_reference(path: &str) -> serde_json::Value {
+        serde_json::json!({"path":path,"byte_len":17,"blake3":"a".repeat(64),"mode":420})
+    }
+
+    fn process_references(prefix: &str) -> serde_json::Value {
+        serde_json::json!({
+            "stdout":artifact_reference(&format!("{prefix}.stdout")),
+            "stderr":artifact_reference(&format!("{prefix}.stderr")),
+            "exit_code":0
+        })
+    }
+
+    fn certificate_envelope() -> serde_json::Value {
+        let output = |prefix: &str| process_references(prefix);
+        serde_json::json!({
+            "schema":MUTATION_CERTIFICATES_SCHEMA,
+            "records":[{
+                "detection":{
+                    "schema":MUTATION_DETECTION_SCHEMA,
+                    "id":"sample",
+                    "class":"semantic",
+                    "detector":"result-mismatch",
+                    "detected":true,
+                    "subject":{
+                        "kind":"oracle-compared",
+                        "engine_blake3":"1".repeat(64),
+                        "engine_inputs_blake3":"2".repeat(64),
+                        "adapter_blake3":"3".repeat(64),
+                        "adapter_source_blake3":"4".repeat(64),
+                        "launcher_blake3":"5".repeat(64),
+                        "oracle_blake3":"6".repeat(64),
+                        "profile_id":"reference-v1",
+                        "profile_blake3":"7".repeat(64),
+                        "corpus_blake3":"8".repeat(64)
+                    },
+                    "patch_blake3":"9".repeat(64),
+                    "expect_blake3":"b".repeat(64),
+                    "expected_failing_cases":["case-a"],
+                    "failing_cases":["case-a"]
+                },
+                "artifacts":{
+                    "kind":"report",
+                    "source":{
+                        "patch":artifact_reference("source/patch"),
+                        "expect":artifact_reference("source/expect")
+                    },
+                    "clean_build":output("clean.build"),
+                    "mutant_build":output("mutant.build"),
+                    "clean_run":{
+                        "report":artifact_reference("clean.report"),
+                        "output":output("clean.run")
+                    },
+                    "mutant_run":{
+                        "report":artifact_reference("mutant.report"),
+                        "output":output("mutant.run")
+                    },
+                    "clean_adapter":artifact_reference("clean.adapter"),
+                    "mutated_adapter":artifact_reference("mutated.adapter")
+                }
+            }]
+        })
+    }
+
+    fn decode_certificate(value: &serde_json::Value) -> Result<MutationCertificateEnvelope, String> {
+        let bytes = serde_json::to_vec(value).map_err(|error| error.to_string())?;
+        a2_release::decode_json(&bytes, "mutation certificates").map_err(|error| error.to_string())
+    }
+
+    #[test]
+    fn mutation_certificate_wire_types_reject_unknown_duplicate_and_missing_fields() {
+        let valid = certificate_envelope();
+        let parsed = decode_certificate(&valid).unwrap();
+        assert_eq!(parsed.schema, MUTATION_CERTIFICATES_SCHEMA);
+        assert_eq!(parsed.records.len(), 1);
+
+        let mut signal_termination = valid.clone();
+        signal_termination["records"][0]["artifacts"]["clean_build"]["exit_code"] = serde_json::Value::Null;
+        let signal_termination = decode_certificate(&signal_termination).unwrap();
+        let MutationArtifactDescriptor::Report { clean_build, .. } = &signal_termination.records[0].artifacts else {
+            panic!("fixture should use the report artifact role");
+        };
+        assert_eq!(clean_build.exit_code, None);
+
+        let mut unknown_envelope = valid.clone();
+        unknown_envelope["extra"] = serde_json::json!(true);
+        assert!(decode_certificate(&unknown_envelope).is_err());
+
+        let mut unknown_certificate = valid.clone();
+        unknown_certificate["records"][0]["extra"] = serde_json::json!(true);
+        assert!(decode_certificate(&unknown_certificate).is_err());
+
+        let mut unknown_reference = valid.clone();
+        unknown_reference["records"][0]["artifacts"]["source"]["patch"]["extra"] = serde_json::json!(true);
+        assert!(decode_certificate(&unknown_reference).is_err());
+
+        let mut unknown_role = valid.clone();
+        unknown_role["records"][0]["artifacts"]["kind"] = serde_json::json!("other");
+        assert!(decode_certificate(&unknown_role).is_err());
+
+        let mut missing_reference = valid.clone();
+        missing_reference["records"][0]["artifacts"]["source"]
+            .as_object_mut()
+            .unwrap()
+            .remove("patch");
+        assert!(decode_certificate(&missing_reference).is_err());
+
+        let mut missing_process_output = valid.clone();
+        missing_process_output["records"][0]["artifacts"]["mutant_run"]["output"]
+            .as_object_mut()
+            .unwrap()
+            .remove("stderr");
+        assert!(decode_certificate(&missing_process_output).is_err());
+
+        let mut missing_exit_status = valid.clone();
+        missing_exit_status["records"][0]["artifacts"]["clean_build"]
+            .as_object_mut()
+            .unwrap()
+            .remove("exit_code");
+        assert!(decode_certificate(&missing_exit_status).is_err());
+
+        let encoded = serde_json::to_string(&valid).unwrap();
+        let duplicate_reference = encoded.replacen(
+            "\"path\":\"source/patch\"",
+            "\"path\":\"source/patch\",\"path\":\"source/other\"",
+            1,
+        );
+        assert_ne!(encoded, duplicate_reference);
+        assert!(a2_release::decode_json::<MutationCertificateEnvelope>(
+            duplicate_reference.as_bytes(),
+            "mutation certificates"
+        )
+        .is_err());
+    }
 
     #[test]
     fn old_detection_records_without_a_strict_subject_are_rejected() {
