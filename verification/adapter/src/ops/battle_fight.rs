@@ -840,6 +840,73 @@ mod tests {
     use crate::trace::parse_case;
     use crate::wire2::encode_record;
 
+    fn source_loss_events(id: &str) -> Vec<Json> {
+        let path = format!("{}/../corpus/battle/fight.trace.jsonl", env!("CARGO_MANIFEST_DIR"));
+        let text = std::fs::read_to_string(&path).unwrap_or_else(|error| panic!("{path}: {error}"));
+        let line = text
+            .lines()
+            .find(|line| line.contains(&format!("\"id\":\"{id}\"")))
+            .unwrap_or_else(|| panic!("missing fight trace {id}"));
+        let case = parse_case(line).expect("case parses");
+        let (_, state) = init_record(&CLEAN, &case.id, case.profile, &case.params).expect("init");
+        let mut state = state.expect("fight builds");
+        let mut events = Vec::new();
+        for (index, step) in case.steps.iter().enumerate() {
+            let record = step_record(
+                &CLEAN,
+                &format!("{}.s{}", case.id, index + 1),
+                case.profile,
+                &mut state,
+                &step.input,
+                &step.random,
+            )
+            .expect("step");
+            assert!(!matches!(record.result, ResultClass::IntegrityFailure(_)), "{}", case.id);
+            events.extend(record.events);
+        }
+        events
+    }
+
+    fn event_field<'a>(event: &'a Json, name: &str) -> Option<&'a Json> {
+        match event {
+            Json::Obj(fields) => fields.iter().find(|(key, _)| key == name).map(|(_, value)| value),
+            _ => None,
+        }
+    }
+
+    fn event_is(event: &Json, kind: &str, actor: i64, ability: i64) -> bool {
+        event_field(event, "kind") == Some(&Json::Str(kind.into()))
+            && event_field(event, "actor") == Some(&Json::Num(actor.to_string()))
+            && event_field(event, "ability") == Some(&Json::Num(ability.to_string()))
+    }
+
+    /// The severed clock cancels its startup action and never starts it again; its intact
+    /// source control resolves the same action normally.
+    #[test]
+    fn source_loss_cancels_startup_and_keeps_the_intact_source_control() {
+        let lost = source_loss_events("f-tail-lash-cut-in-startup");
+        let lash_starts: Vec<_> = lost
+            .iter()
+            .filter(|event| {
+                event_is(event, "action-started", 1, 1)
+                    && event_field(event, "clock") == Some(&Json::Num("1".into()))
+            })
+            .collect();
+        assert_eq!(lash_starts.len(), 1, "the lost clock starts no later action");
+        assert!(lost.iter().any(|event| {
+            event_is(event, "action-interrupted", 1, 1)
+                && event_field(event, "reason") == Some(&Json::Str("source-lost".into()))
+        }));
+        assert!(!lost
+            .iter()
+            .any(|event| event_is(event, "action-resolved", 1, 1)));
+
+        let control = source_loss_events("f-tail-lash-control");
+        assert!(control
+            .iter()
+            .any(|event| event_is(event, "action-resolved", 1, 1)));
+    }
+
     /// Debug aid: prints the events of every step of the cases in `FIGHT_TRACE`.
     #[test]
     fn print_production_events() {

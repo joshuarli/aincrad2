@@ -12,7 +12,7 @@ equipment that came back or was dropped.
 namespace Aincrad.Battle
 
 inductive Refusal where
-  | body (f : BodyDef.Fault)
+  | body (f : PackBodyFault)
   | prostheticFitsNothing
   | duplicateActor
   | invalidMount
@@ -55,7 +55,7 @@ def InjuryInit.fits (pk : Pack) (i : InjuryInit) : Bool :=
     decide (0 ≤ i.damage)
 
 def admit (pk : Pack) (actors : List ActorInit) : Option Refusal :=
-  match pk.body.firstFault with
+  match pk.bodyFault with
   | some f => some (.body f)
   | none =>
     if !(pk.prosthetics.all fun x =>

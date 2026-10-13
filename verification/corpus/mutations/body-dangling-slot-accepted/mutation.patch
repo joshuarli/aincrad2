@@ -1,0 +1,11 @@
+--- a/crates/battle/src/pack_validation.rs
++++ b/crates/battle/src/pack_validation.rs
+@@ -174,8 +174,7 @@
+                 for &(capacity, amount) in &part.capacities {
+                     self.capacity(capacity)?;
+                     require(amount >= 0, "part capacity contribution must be nonnegative")?;
+                     total[capacity.index()] = total[capacity.index()].checked_add(amount).ok_or("body capacity contributions exceed i32")?;
+                 }
+-                for &slot in &part.slots { self.slot(slot)?; }
+             }
+             require(total == body.capacity_full, "body capacity totals disagree with its parts")?;

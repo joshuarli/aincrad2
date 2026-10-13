@@ -78,6 +78,123 @@ structure Pack where
   equipment : List EquipDef
   deriving DecidableEq, Repr
 
+inductive PackBodyFault where
+  | partCount | stumpRule | invalidTagReference | danglingParent | nonpositiveIntegrity
+  | invalidCapacityReference | negativeCapacityContribution | invalidSlotReference
+  | cyclicAttachment
+  deriving DecidableEq, Repr
+
+def PackBodyFault.id : PackBodyFault → String
+  | .partCount => "part-count"
+  | .stumpRule => "stump-rule"
+  | .invalidTagReference => "invalid-tag-reference"
+  | .danglingParent => "dangling-parent"
+  | .nonpositiveIntegrity => "nonpositive-integrity"
+  | .invalidCapacityReference => "invalid-capacity-reference"
+  | .negativeCapacityContribution => "negative-capacity-contribution"
+  | .invalidSlotReference => "invalid-slot-reference"
+  | .cyclicAttachment => "cyclic-attachment"
+
+namespace Pack
+
+def partTagsValid (pk : Pack) (p : PartDef) : Bool :=
+  p.tags.all (fun t => decide (t < pk.tags.length)) &&
+  p.tissues.all (fun t => decide (t < pk.tags.length)) &&
+  p.survival.all (fun t => decide (t < pk.tags.length))
+
+def partCapacityRefsValid (pk : Pack) (p : PartDef) : Bool :=
+  p.capacities.all (fun (c, _) => decide (c < pk.capacities.length))
+
+def partCapacityAmountsValid (p : PartDef) : Bool :=
+  p.capacities.all (fun (_, amount) => decide (0 ≤ amount))
+
+def partSlotsValid (pk : Pack) (p : PartDef) : Bool :=
+  p.slots.all (fun s => decide (s < pk.slots.length))
+
+def bodyPartFault (pk : Pack) (p : PartDef) : Option PackBodyFault :=
+  if !pk.partTagsValid p then some .invalidTagReference
+  else if p.parent.any (fun parent => decide (pk.body.size ≤ parent)) then
+    some .danglingParent
+  else if p.integrity ≤ 0 then some .nonpositiveIntegrity
+  else if !pk.partCapacityRefsValid p then some .invalidCapacityReference
+  else if !partCapacityAmountsValid p then some .negativeCapacityContribution
+  else if !pk.partSlotsValid p then some .invalidSlotReference
+  else none
+
+def bodyTagsValid (pk : Pack) : Bool :=
+  !(pk.body.stumpTreat.any (fun t => !(decide (t < pk.tags.length)))) &&
+    pk.body.parts.all (pk.partTagsValid)
+
+def bodyCapacitiesValid (pk : Pack) : Bool :=
+  pk.body.parts.all fun p => pk.partCapacityRefsValid p && partCapacityAmountsValid p
+
+def bodySlotsValid (pk : Pack) : Bool :=
+  pk.body.parts.all (pk.partSlotsValid)
+
+def bodyPartsFault (pk : Pack) : Option PackBodyFault :=
+  pk.body.parts.findSome? (pk.bodyPartFault)
+
+/-- The body-local portion of pack admission represented by this model. It checks the
+same ordered references used by the runtime body validator, plus structural constraints
+on each part. Pack names, generated name tags, capacity totals and checked contact-weight
+arithmetic are not represented by `PartDef`/`Pack` and are not claimed here. -/
+def bodyFault (pk : Pack) : Option PackBodyFault :=
+  let b := pk.body
+  if b.size = 0 || 64 < b.size then some .partCount
+  else if b.stumpBleed < 0 || ((b.stumpBleed > 0) != b.stumpTreat.isSome) then
+    some .stumpRule
+  else if b.stumpTreat.any (fun t => !(decide (t < pk.tags.length))) then
+    some .invalidTagReference
+  else match pk.bodyPartsFault with
+    | some fault => some fault
+    | none => if b.acyclic then none else some .cyclicAttachment
+
+def bodyReferencesValid (pk : Pack) : Bool :=
+  pk.bodyTagsValid && pk.bodyCapacitiesValid && pk.bodySlotsValid
+
+/-- A clear per-part validation result establishes every modeled table reference and
+capacity contribution for that part. -/
+theorem bodyPartFault_none_implies_references_valid (pk : Pack) (p : PartDef)
+    (h : pk.bodyPartFault p = none) :
+    pk.partTagsValid p = true ∧ pk.partCapacityRefsValid p = true ∧
+    partCapacityAmountsValid p = true ∧ pk.partSlotsValid p = true := by
+  simp only [bodyPartFault] at h
+  cases ht : pk.partTagsValid p <;>
+    cases hp : p.parent.any (fun parent => decide (pk.body.size ≤ parent)) <;>
+    by_cases hi : p.integrity ≤ 0 <;>
+    cases hc : pk.partCapacityRefsValid p <;>
+    cases ha : partCapacityAmountsValid p <;>
+    cases hs : pk.partSlotsValid p <;>
+    simp_all
+
+theorem bodyFault_none_implies_references_valid (pk : Pack)
+    (h : pk.bodyFault = none) : pk.bodyReferencesValid = true := by
+  unfold bodyFault at h
+  by_cases hcount : pk.body.size = 0 || 64 < pk.body.size
+  · simp [hcount] at h
+  · by_cases hstump : pk.body.stumpBleed < 0 ||
+        ((pk.body.stumpBleed > 0) != pk.body.stumpTreat.isSome)
+    · simp [hcount, hstump] at h
+    · by_cases htag : pk.body.stumpTreat.any (fun t => !(decide (t < pk.tags.length)))
+      · simp [hcount, hstump, htag] at h
+      · cases hp : pk.bodyPartsFault with
+        | some fault => simp [hcount, hstump, htag, hp] at h
+        | none =>
+          have hparts := List.findSome?_eq_none_iff.mp hp
+          unfold bodyReferencesValid bodyTagsValid bodyCapacitiesValid bodySlotsValid
+          simp only [Bool.and_eq_true, List.all_eq_true]
+          simp [htag]
+          refine ⟨⟨?_, ?_⟩, ?_⟩
+          · intro p hp
+            exact (bodyPartFault_none_implies_references_valid pk p (hparts p hp)).1
+          · intro p hp
+            have refs := bodyPartFault_none_implies_references_valid pk p (hparts p hp)
+            exact ⟨refs.2.1, refs.2.2.1⟩
+          · intro p hp
+            exact (bodyPartFault_none_implies_references_valid pk p (hparts p hp)).2.2.2
+
+end Pack
+
 inductive Life where
   | active | downed | dead | fled | surrendered
   deriving DecidableEq, Repr

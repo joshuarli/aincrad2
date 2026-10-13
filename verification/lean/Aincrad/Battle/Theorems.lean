@@ -45,6 +45,45 @@ def shuffled : BodyDef :=
               { blank with parent := some 2 }],
     woundedAt := 400, crippledAt := 800, stumpBleed := 0, stumpTreat := none }
 
+def referenceBody : BodyDef :=
+  { parts := [{ blank with slots := [0] }],
+    woundedAt := 400, crippledAt := 800, stumpBleed := 0, stumpTreat := none }
+
+def referencePack : Pack :=
+  { tags := [], slots := ["main-hand", "off-hand"], capacities := [], channels := [], grip := none,
+    limb := none, vital := none, capWounded := 700, capCrippled := 200, vitalityMax := 1000,
+    bloodMax := none, bulk := 1000, downed := false, natural := [], body := referenceBody,
+    wounds := [], prosthetics := [],
+    equipment := [{ kind := .weapon 1, natural := false, slot := 0, integrity := 100 }] }
+
+def referenceActor (id side : Nat) (equipment : List GearInit) : ActorInit :=
+  { id := id, side := side, nextInjury := 0, vitality := none, equipment := equipment,
+    injuries := [] }
+
+def referenceMount : GearInit :=
+  { def_ := 0, integrity := 100, part := some 0, slot := 0 }
+
+def misplacedMount : GearInit :=
+  { def_ := 0, integrity := 100, part := some 0, slot := 1 }
+
+def referenceActors : List ActorInit :=
+  [referenceActor 0 0 [referenceMount], referenceActor 1 1 []]
+
+def misplacedMountActors : List ActorInit :=
+  [referenceActor 0 0 [misplacedMount], referenceActor 1 1 []]
+
+def danglingTagPack : Pack :=
+  { referencePack with body :=
+      { referenceBody with parts := [{ blank with tags := [0], slots := [0] }] } }
+
+def danglingCapacityPack : Pack :=
+  { referencePack with body :=
+      { referenceBody with parts := [{ blank with capacities := [(0, 1)], slots := [0] }] } }
+
+def danglingSlotPack : Pack :=
+  { referencePack with slots := [], body :=
+      { referenceBody with parts := [{ blank with slots := [0] }] } }
+
 /-! ### BTL-01: accepted anatomy is a parent forest -/
 
 /-- An accepted body names only parts of itself as parents. -/
@@ -102,6 +141,26 @@ theorem cycle_is_refused : cycleBody.firstFault = some .cyclicAttachment := by d
 /-- Witness: the fixtures with parents in a forest are accepted. -/
 theorem forest_is_accepted : neckBody.wellFormed = true ∧ twoHeads.wellFormed = true ∧
     shuffled.wellFormed = true := by decide
+
+/-- Any admitted pack has passed the modeled body-local validation gate. -/
+theorem admit_requires_body_fault_clear (pk : Pack) (actors : List ActorInit)
+    (h : admit pk actors = none) : pk.bodyFault = none := by
+  cases hf : pk.bodyFault with
+  | none => rfl
+  | some f => simp [admit, hf] at h
+
+/-- Positive and negative reference witnesses use tag, capacity and slot IDs that are
+checked against their corresponding tables before a fight is admitted. -/
+theorem body_table_references_are_checked :
+    Pack.bodyReferencesValid referencePack = true ∧
+    admit referencePack referenceActors = none ∧
+    admit referencePack misplacedMountActors = some .invalidMount ∧
+    Pack.bodyFault danglingTagPack = some .invalidTagReference ∧
+    admit danglingTagPack referenceActors = some (.body .invalidTagReference) ∧
+    Pack.bodyFault danglingCapacityPack = some .invalidCapacityReference ∧
+    admit danglingCapacityPack referenceActors = some (.body .invalidCapacityReference) ∧
+    Pack.bodyFault danglingSlotPack = some .invalidSlotReference ∧
+    admit danglingSlotPack referenceActors = some (.body .invalidSlotReference) := by decide
 
 /-! ### BTL-02: loss propagates through the subtree -/
 
