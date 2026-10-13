@@ -254,15 +254,11 @@ fn produce_a42_pair_with_after_report(
         },
     };
     let stage = PairStage::new(&root)?;
-    let binding = crate::matrix::runner::write_pair_report(
+    let binding = crate::matrix::runner::write_a42_pair_report(
         &stage.root,
         &pinned_release,
         &server_executable,
         &adapter_executable,
-        CASE_ID,
-        CASE_ID,
-        CONTROL_ID,
-        CONTRAST_FIELD,
         evidence,
     )
     .map_err(A42Error::PairReport)?;
@@ -1520,13 +1516,18 @@ fn verify_written_pair(
     let header = report.first().and_then(Value::as_object).ok_or_else(|| {
         A42Error::PairReport("written report has no header".into())
     })?;
-    if header.get("schema").and_then(Value::as_str) != Some("a2-matrix-pair/3")
+    let subject = header.get("subject").ok_or_else(|| A42Error::PairReport("missing typed execution subject".into()))?;
+    if header.get("schema").and_then(Value::as_str) != Some("a2-matrix-pair/4")
+        || header.get("producer").and_then(Value::as_str) != Some("captured-a42-server")
+        || header.get("qualification").and_then(Value::as_str) != Some("developmental-unqualified")
+        || header.get("release_usage").and_then(Value::as_str) != Some("executed-server-artifact")
+        || subject["kind"].as_str() != Some("actual-server")
         || header.get("evidence_type").and_then(Value::as_str) != Some("boundary")
         || header.get("release_id").and_then(Value::as_str) != Some(release_id.as_str())
         || header.get("release_manifest_digest").and_then(Value::as_str) != Some(release_manifest_digest.as_str())
-        || header.get("baseline_server_digest").and_then(Value::as_str) != Some(server_digest)
-        || header.get("mutated_server_digest").and_then(Value::as_str) != Some(server_digest)
-        || header.get("driver_digest").and_then(Value::as_str) != Some(adapter_digest)
+        || subject["baseline_executable_digest"].as_str() != Some(server_digest)
+        || subject["variant_executable_digest"].as_str() != Some(server_digest)
+        || subject["driver_digest"].as_str() != Some(adapter_digest)
         || header.get("contrast_field").and_then(Value::as_str) != Some(CONTRAST_FIELD)
     {
         return Err(A42Error::PairReport(
