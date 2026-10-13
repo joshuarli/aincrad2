@@ -25,7 +25,7 @@ Ring red = boss (a muster for the boss), diamond green = went in, rust = the day
 Marches are events on a calendar, so draw them on the calendar the front page already uses.
 
 ## Tokens proposed
-`.strip` (day-axis lanes: `.lane`, `.dot`, `.txt`, `.fell`, `.axis`) in `mechanics.css`; it takes `--max` for other axes.
+`.strip` (day-axis lanes: `.event`, `.dot`, `.txt`, `.fell`, `.axis`) in design.css; it takes `--max` for other axes.
 
 ## Owner review (round 3, item 10)
 

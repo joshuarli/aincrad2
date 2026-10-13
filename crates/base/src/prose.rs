@@ -5,6 +5,18 @@ const CONSONANT_SOUND:[&str;8]=["one","once","use","usu","uni","uti","eu","ubiq"
 /// Words that begin with a consonant letter but a vowel sound, so they take "an".
 const VOWEL_SOUND:[&str;5]=["hour","honest","honor","honour","heir"];
 
+/// A whole number with its thousands set apart by commas: 1,203, and -1,203 below zero.
+pub fn grouped(value:i64)->String {
+    let digits=value.unsigned_abs().to_string();
+    let mut out=String::with_capacity(digits.len()+digits.len()/3+1);
+    if value<0 {out.push('-');}
+    for (at,digit) in digits.chars().enumerate() {
+        if at>0&&(digits.len()-at)%3==0 {out.push(',');}
+        out.push(digit);
+    }
+    out
+}
+
 /// Whether a word is said with a vowel first. A figure is said by its first spoken sound:
 /// eight, eleven, eighteen and their hundreds begin with a vowel.
 /// A count in words up to twelve, and in figures past that.
@@ -77,6 +89,12 @@ mod tests {
         assert_eq!(agree_articles("Walked into a alarm wire in the Burrow."),"Walked into an alarm wire in the Burrow.");
         assert_eq!(agree_articles("Made an pit safe."),"Made a pit safe.");
         assert_eq!(agree_articles("A eel and a unicorn and an hour and a one-off"),"An eel and a unicorn and an hour and a one-off");
+    }
+
+    #[test]
+    fn a_figure_sets_its_thousands_apart() {
+        let said:Vec<String>=[0,999,1000,1203,-4500,1_000_000].into_iter().map(super::grouped).collect();
+        assert_eq!(said,["0","999","1,000","1,203","-4,500","1,000,000"]);
     }
 
     #[test]
