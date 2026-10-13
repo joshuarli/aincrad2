@@ -215,6 +215,17 @@ projected is recorded as omitted, with a reason, in the domain's extraction regi
   requirement per line with its status. The exit code is zero only when the aggregate is `pass`; a domain whose
   file does not exist yet is `not-run`. Required rows (obligation counts per prefix, matrix rows A01..A50, the
   mutation list) are in `corpus/required.json`. `matrix.json` rows are `{id, contracts, cases, control, status}`.
+  `matrix-evidence.json` adds a strict state per required row. A `recorded` state must name a listed case,
+  its distinct listed control, a registered mutation detector, an exact closing subject, and a BLAKE3-bound
+  report containing both pair members. The `a2-matrix-pair/1` report names the release, baseline and mutated
+  executable digests, driver, mutation and patch digest, declared one-field input contrast, and successful
+  mutant build. Each member has its role, input, expected and observed unmutated semantic result, mutated
+  semantic result, and an explicit `fired_detector` (not detector metadata). Both baseline observations must
+  match their respective expected results; only the unsafe case may diverge under mutation, and it must fire
+  the registered detector. The valid control must remain at its own expected result and fire no detector.
+  Reports are read only from the workspace evidence store and reject duplicate keys or pair members. Partial
+  observations remain `not-run`; a development release cannot establish the closing subject. Missing or
+  unverifiable report inputs are `unsupported`, never a pass.
   A `modeled` extraction field must appear, under its `Type.field` name, as a `Projected` field of a driver whose
   name is the domain or starts with `<domain>-`. A transition is `mapped` (with a driver), or `blocked` with a
   reason in `notes`; a blocked or unmapped transition makes a contract whose `symbols` name it unable to claim a
