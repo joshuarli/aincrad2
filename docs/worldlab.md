@@ -1015,21 +1015,21 @@ fight, a star for a notable work) opening a sheet: the line with its links, how 
 figures from the packs and what the world kept, the terms two people agreed, and the rest of the story, as of the tab's
 moment.
 
-**The kitchen and the line** (`#work-bouts`, when the run kept cooking or fishing contests, `world.work.records`) is a
-glance, not a log: a tally of kept bouts by grade 1 to 5, then a Kitchen strip and a Line strip with one row per dish or
-fish (best first, up to six a side), a mark per kept bout opening the person's sheet, and the best and worst bouts under
-each.
+**The kitchen and the line** (a part of the Records destination, `report/records.rs`, when the run kept cooking or
+fishing contests, `world.work.records`) is a glance, not a log: for each side, a histogram of its kept bouts by grade 1 to
+5 from the worst to the best, a line of how many bouts were played and kept and how many slipped, and a bar for each dish
+or fish (the most kept first, up to six, the rest counted). A person's bouts are on their own sheets.
 
 **Notable expeditions.** Every time a person or group leaves a safe place is one expedition ([architecture.md
-§3](architecture.md#expeditions)). A tab lists the notable ones of its stretch (`#expeditions`, `report/expedition.rs`,
-selected by `a2_analysis::expeditions::notable`), each heading showing at most three (`PER_NOTE`): **raids on a boss**
+§3](architecture.md#expeditions)). A tab lists the notable ones of its stretch (the Records destination's "Outings that stood out",
+`report/records.rs`, selected by `a2_analysis::expeditions::notable`), each heading showing at most three (`PER_NOTE`): **raids on a boss**
 (a march that brought down its boss, lost someone or went in force of three or more, `RAID_COMPANY`; a call signed and
 walked by one person who fought nothing is not listed); **the furthest down** (a record: deeper by floor then level than
 every earlier outing); **the deadliest** (two or more lost, `DEADLIEST_LOST`); **the richest** (a record by col taken);
 **what was found** (three hidden things or more, `FINDS_LEAST`; a chest does not count). An outing is listed once, under
 the first heading it earns, in the tab of the stretch it set out in; one still out is not listed. Each line is the
-outing's verdict sentence (`outing-<verdict>` in the telling pack; [STORY.md §6.4](STORY.md#64-the-tellers)) ending in a
-chip that opens its sheet. The wording is chosen in this order: someone did not come back (`-lost`), the leader went
+outing's own name opening its sheet, with its day and the one clause that says why it is listed (`outing-facet-*` in the telling
+pack; [STORY.md §6.4](STORY.md#64-the-tellers)). The wording is chosen in this order: someone did not come back (`-lost`), the leader went
 alone and the sentence stands in a list (`-solo`), the leader went alone (`-alone`), it went down into the labyrinth
 (`-deep`). An outing that turned back but brought something home is told as having come home; only a flight or a turn
 back with nothing to show is a retreat.
