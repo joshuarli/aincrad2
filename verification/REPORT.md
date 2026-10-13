@@ -39,20 +39,25 @@ review documents or theorem registration. The release extraction audit is
 explicitly inconclusive where source and reader observations are absent
 ([extraction-audit-findings.md](extraction-audit-findings.md)).
 
-The typed matrix pair writer is available, and an independent recheck confirmed
-that structural input replacements cannot pass as a single-leaf contrast. The
-writer cannot attest that caller-supplied observations came from the named
-execution. All 50 R8 rows therefore remain `not-run` in the current evidence
-record; historical narrow observations for A42 and A44 still lack the required
+The typed matrix pair writer is available, and the structural contrast correction
+passed its integrated checks. The writer cannot attest that caller-supplied
+observations came from the named execution. All 50 R8 rows therefore remain
+`not-run` in the current evidence record; historical narrow observations for A42
+and A44 still lack the required
 case/control/detector binding ([matrix-evidence.json](corpus/matrix-evidence.json),
 [matrix review](reviews/matrix-runner-adversarial.md)).
 
 Typed source-snapshot retention is now integrated in dossier `/4`. It preserves
 the one exact in-tree presentation alias; ordinary inputs, including releases and
-executables, still reject links. Mutation plan `/2` and certificate staging `/3`
+executables, still reject links. The actual caller now preflights archive
+containment before writes; the helper-only fix did not cover that path. The final
+independent review confirmed containment, alias, equality, ordinary/release,
+root-copy, reproduction and semantic-parity guards, plus sibling controls that
+preserve bytes and stop on later census/read/pin errors. Its integrated synthetic
+check passed 4/4. This review does not establish engine execution, a qualified
+reproduction, or export approval. Mutation plan `/2` and certificate staging `/3`
 are prepared, but runtime mutation admission remains globally disabled pending
-stable fresh mutant artifacts. The independent recheck confirms the snapshot-
-retention guards and found no new snapshot defect.
+stable fresh mutant artifacts.
 
 The full session oracle, fine-input sorting proof and entrywise transfer-balance
 proof remain parked after three failed approaches; the session handoff records
@@ -68,9 +73,11 @@ The held-out test now asserts the exact case roster, and the native choice-priva
 path asserts admission requirements ([held-out test](adapter/tests/heldout_session.rs),
 [choice-privacy adapter](adapter/src/ops/choice_privacy.rs)). The matrix
 structural-contrast false pass is fixed and independently rechecked. These
-verification updates changed no production simulation code. The qualification
-workflow is wired, but known parser defects remain assigned to their owners; no
-full workflow run has qualified the profile.
+verification updates changed no production simulation code. Workflow corrections
+remain with their owners; known parser findings WF1, WF2 and WF4, ambient default
+environment handling, and wire-v1 routing remain open. The latest workflow
+correction is not yet integrated, and no full workflow run has qualified the
+profile.
 
 ## Closing work still required
 

@@ -8,45 +8,37 @@ is a deliverable and does not exist yet.
 
 ## Current execution
 
-The integration branch `lean` includes the resumed owner baseline `3baf248a` and the documentation refresh
-published separately on `main` through `8e610c37`. Branch histories are preserved through Conventional Commit
-merges. The previous handoff below is a dated starting-state record, not the current task list.
+The integration branch `lean` includes current caller-level archive containment preflight and recent
+verification corrections. The previous handoff below is a dated starting-state record, not the current task
+list.
 
-At the owner's request, lanes refill without tranche barriers. Current work separates dossier runtime
-admission, mutation-subject hardening, full-workflow inventory, developmental reporting, and independent native
-boundary review. Closing-run preparation and targeted integrated native tests have completed independently;
-formal reviews remain separate from implementation reviews. Coherent commits are reviewed and merged as they
-finish. The developmental mutation run used four disjoint engine caches with four Cargo jobs each.
+Current work tracks bounded dossier admission, mutation-subject hardening, workflow inventory, developmental
+reporting and independent native-boundary review. Formal review remains separate from implementation review.
 
-Merged: foundation/world/battle/information/release reviews; battle B1/B2; corrected world bounds/nonbalance
-frames; initial review and mutation-evidence checks; source and case inventories; controlled R8 checker;
-connected durability model; fine session boundaries; snapshot-header and decoded bridge checks; retained-byte
-release checks; dossier primitives; body-reference admission and source-loss slices; finite effect footprints;
-and public retained-settlement tests; native choice, observation and restore runners; release extraction
-auditing; and held-out cases. Fresh scoped formal reviews are integrated. Replacement guards for seven
-independently reproduced admission defects are merged and rechecked: duplicate keys, empty proof references,
-stale reviews, stale mutation sources, unrelated contract credit, unbound matrix releases and surviving
-wrapper descendants. A new implementation review reproduced release-corpus mutation credit omitting the
-materialized release bytes; its owner is fixing that binding. Dossier request schema 4 now requires explicit
-ordinary or source-snapshot retention, preserving only the validated presentation alias in typed source
-snapshots. The mutation certificate runtime handler remains in progress. The full session
-oracle, fine-input sorting proof and entrywise transfer-balance proof are parked after their three recorded
-failed approaches, outside the accepted Lean source glob.
+The latest integrated proof gate at `39630733` passed fresh kernel replay with 720 registered theorems in 59
+modules and zero axioms outside `[propext, Classical.choice, Quot.sound]`; retained output is
+`.work/evidence/proof-check-720-integrated.log`. These bounded predicates do not prove universal settlement
+convergence. Dossier source-snapshot schema `/4` preserves the validated presentation alias, and the caller now
+preflights archive containment before writes. The helper-only fix at `cafe8992` did not cover the caller; the
+caller fix `9bfe` is integrated at `93b3c90e`. Final independent review confirmed containment, alias, equality,
+ordinary/release, root-copy, reproduction and semantic-parity guards, plus sibling controls preserving bytes
+and stopping on later census/read/pin errors. Its integrated synthetic check passed 4/4. This establishes no
+engine execution, qualified reproduction or export approval.
 
-Last integrated proof gate at `fab31c70`: 718 registered theorems, 59 modules, zero non-allow-listed axioms and
-fresh kernel replay passed. Two additional reviewed held-field predicates are centrally registered; their
-integrated audit is in progress. These bounded predicates do not prove universal settlement convergence.
-The actual development server/release passed 13 narrowly scoped recovery records twice; native/hybrid and
-diagnostic boundaries are retained, and both disposable PostgreSQL containers/data were removed. Mutation
-execution has developmental detections for all 24 canonical mutations across two recorded subjects after 156
-battle and 108 world/time baseline conformance cases passed. Earlier setup and expectation failures are
-preserved, not counted as detections; this is not one closing-subject R6 pass. The source-bound record format
-rejects those earlier unbound records, and closing-subject regeneration remains owed. Integrated targeted
-register, workflow, choice, observation, extraction, restore and held-out tests passed. Concurrent mutation
-tests exposed a shared scratch-directory collision; a serial diagnostic pass does not qualify that defect.
-All R8 rows still
-remain nonpassing pending complete, closing-subject case/control evidence. Full coverage, final nomination,
-independent dossier reproduction, performance gates and the campaign close are not claimed.
+Release-corpus admission finding R1 is closed by schema `/3`, which binds the inspected materialized release.
+This is not a fresh mutation execution: runtime mutation admission remains disabled pending stable fresh mutant
+artifacts. Historical R6 records show detections for all 24 canonical mutations across two pinned subjects,
+not one complete current-subject run. The concurrent mutation scratch-directory fix passed 10/10 normal checks
+and 13/13 integrated checks; the foundation matrix correction passed 29/29 integrated checks. These focused
+results do not qualify a closing-subject mutation or matrix run. The standard-library-only actual
+`consumer_graph` check passed 1/1.
+
+All 50 R8 rows remain `not-run`; the pair writer does not attest that caller-supplied observations came from
+the named execution. The full `reference-v1` profile remains nonpassing. The qualification workflow correction
+is not yet integrated; known open findings are WF1, WF2 and WF4, ambient default environment handling, and
+wire-v1 routing. Full workflow execution, final nomination, independent dossier reproduction, full CI and
+determinism checks, PostgreSQL closing drills, three-seed release/build comparison, O1 checks, performance
+gates and the campaign close are not claimed.
 
 ## Previous handoff (paused 2026-10-13, at the owner's request)
 
