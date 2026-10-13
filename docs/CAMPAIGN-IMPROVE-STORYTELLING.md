@@ -142,9 +142,6 @@ Open items that need a decision or work outside the plan.
   `analysis/fights.rs`, and a `recall-spouse` key in `COMPOSED_KEYS` of Cardinal and release. Also open: head-anatomy words for
   insects, a graze carrying large damage, deaths by bleeding with no cause line.
 - **Hard-coded English.** The "Companions" row label in `crates/worldlab/src/report/why.rs` is a Rust string; words are content.
-- **Dead templates** `way-lapsed` and `company-open` are no longer used; they stay in the pack and the required-template list
-  for saved-run compatibility, and removing them needs a `TELLING_FORMAT` bump. A run saved under an older telling format
-  does not load at all.
 - **The daily thief.** The longest streak is 29 days (baseline top thieves 9 to 17). No rate limit was added: it needs the
   owner's word; the integrator recommends none.
 - **Battlelab fast-check suite** was reported to need network for its dependency step; in the audit's `make ci` its

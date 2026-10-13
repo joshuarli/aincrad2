@@ -192,9 +192,6 @@ template "expedition-label-home" { text "came home" }
 template "expedition-day" { text "Day {day}" }
 template "expedition-days" { text "Days {from}–{to}" }
 template "expedition-still-out" { text "{outing} is still out." }
-template "expedition-route-fought" { text "{clock}: met {met} and {how}, {harm} HP lost" }
-template "expedition-came-here" { text "Came here {clock}" }
-template "expedition-route-said" { text "The route of {band}: {count} stop from {origin}"; many "The route of {band}: {count} stops from {origin}" }
 template "expedition-log-hp" { text "{hp} HP lost" }
 template "expedition-log-fought" { text "Met {met} at {place} and {how}: {came}." }
 template "expedition-arrive-home" { text "Came in to {place}{note}." }
@@ -202,22 +199,7 @@ template "expedition-arrive-home-who" { text "{who} came in to {place}{note}." }
 template "expedition-arrive" { text "Reached {place}{note}." }
 template "expedition-arrive-who" { text "{who} reached {place}{note}." }
 template "expedition-arrive-first" { text ", where one of them had never stood" }
-template "expedition-still-out-short" { text "still out" }
-template "expedition-came-back" { text "{back} of {went}" }
 template "expedition-nobody" { text "nobody" }
-template "expedition-outcome-won" { text "{count} won" }
-template "expedition-outcome-fled" { text "{count} run from" }
-template "expedition-outcome-lost" { text "{count} lost" }
-template "expedition-outcome-unresolved" { text "{count} unresolved" }
-template "expedition-found-chests" { text "{count} chest opened"; many "{count} chests opened" }
-template "expedition-found-hidden" { text "{count} hidden thing found"; many "{count} hidden things found" }
-template "expedition-found-sprung" { text "{count} trap sprung"; many "{count} traps sprung" }
-template "expedition-found-spotted" { text "{count} trap spotted"; many "{count} traps spotted" }
-template "expedition-found-disarmed" { text "{count} trap disarmed"; many "{count} traps disarmed" }
-template "expedition-found-chance" { text "{count} chance meeting"; many "{count} chance meetings" }
-template "expedition-found-reached" { text "{count} place first stood in"; many "{count} places first stood in" }
-template "expedition-found-left" { text "{count} thing left behind"; many "{count} things left behind" }
-template "expedition-found-nothing" { text "nothing of note" }
 template "expedition-unlogged" { text "{count} thing"; many "{count} things" }
 template "expedition-eyebrow-raid" { text "Raid · day {day}" }
 template "expedition-eyebrow-party" { text "Party expedition · day {day}" }

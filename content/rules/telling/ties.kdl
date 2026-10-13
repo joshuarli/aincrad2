@@ -10,14 +10,10 @@ template "tie-times-thrice" { text "three times" }
 template "tie-friend-against-record" { text "They still count {other} a friend, against the record." }
 
 template "tie-act-befriended" { text "They became friends, day {day}." }
-template "tie-act-hunted-with" { text "They hunted in one party, day {day}." }
 template "tie-act-saved-by" { text "{other} saved them, day {day}." }
 template "tie-act-saved" { text "They saved {other}, day {day}." }
 template "tie-act-left-behind-by" { text "{other} ran and left them on the ground, day {day}." }
 template "tie-act-left-behind" { text "They ran and left {other} on the ground, day {day}." }
-template "tie-act-traded" { text "They traded fairly, day {day}." }
-template "tie-act-sold-knowledge-to" { text "They sold {other} what they knew, day {day}." }
-template "tie-act-bought-knowledge-from" { text "They bought knowledge from {other}, day {day}." }
 template "tie-act-kept-word-to" { text "They kept their word to {other}, day {day}." }
 template "tie-act-word-kept-by" { text "{other} kept their word to them, day {day}." }
 template "tie-act-broke-word-to" { text "They broke faith with {other}, day {day}." }
@@ -38,18 +34,10 @@ template "tie-act-saved-by-from" { text "{other} saved them from a {opponent}, d
 template "tie-act-saved-by-from-boss" { text "{other} saved them from {opponent}, day {day}." }
 template "tie-act-named-heir-home" { text "They named {other} heir to their place in {home}, day {day}." }
 template "tie-act-named-heir-by-home" { text "{other} named them heir to their place in {home}, day {day}." }
-template "tie-act-turned-away" { text "They turned {other} away, day {day}." }
-template "tie-act-turned-away-by" { text "{other} turned them away, day {day}." }
-template "tie-act-moved-in-with" { text "They took a room with {other}, day {day}." }
-template "tie-act-joined-by" { text "{other} took a room with them, day {day}." }
-template "tie-act-moved-out-on" { text "They moved out on {other}, day {day}." }
-template "tie-act-left-by" { text "{other} moved out on them, day {day}." }
 template "tie-act-mourned" { text "They mourned {other}, day {day}." }
 template "tie-act-mourned-by" { text "{other} mourned them, day {day}." }
 template "tie-act-tended" { text "They tended {other}'s wounds, day {day}." }
 template "tie-act-tended-by" { text "{other} tended their wounds, day {day}." }
-template "tie-act-misled-by" { text "They found that something {other} had told them was wrong, day {day}." }
-template "tie-act-misled" { text "Something they told {other} turned out wrong, day {day}." }
 template "tie-act-wed" { text "They married {other}, day {day}." }
 template "tie-act-intimate" { text "They shared a private hour with {other}, day {day}." }
 template "tie-act-date-kept" { text "They kept a date with {other}, day {day}." }
@@ -94,8 +82,6 @@ template "tie-sort-trade" { text "trade, promises kept and word passed on" }
 template "tie-sort-harm" { text "harm: left behind, turned away, faith broken" }
 template "tie-sort-loss" { text "loss: mourning and what the dead left" }
 template "tie-others" { text "and {count} others they knew by sight" }
-template "tie-died" { text "died day {day}" }
-template "tie-outlived" { text "outlived: they died day {day}" }
 template "tie-friend" { text "friend" }
 
 // Companies and households told from their own turns.
@@ -138,7 +124,6 @@ template "household-now-none" { text "nobody lives there {when}" }
 template "household-row" { text "{home}, in {place}, has housed {people}, never more than {most} at once." }
 template "raid-row" { text "{raid}: {leader} called it and {count} answered." }
 template "raid-row-alone" { text "{raid}: {leader} went alone." }
-template "company-open" { text "its sheet" }
 // A household's sheet tells who named whom to have their place there, two lines of the same naming made one.
 template "household-heirs-each" { text "{a} and {b} named each other" }
 template "household-heirs-both" { text "{names} both named {heir}" }

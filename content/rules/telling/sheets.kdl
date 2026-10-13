@@ -1,10 +1,5 @@
 pack "telling"
 
-// Beside a way of life someone came by since the first day, from when they have held it. A way of life has no sheet of its
-// own, so it keeps no lede; "way-lapsed" is required by the pack's format and said nowhere.
-template "way-held" { text "since day {day}" }
-template "way-lapsed" { text "{who} held the way of life “{way}” for a time." }
-
 // A promise sworn to oneself: a band's leader owes their own dues to its purse.
 template "promise-to-self" { text "{who} bound themselves to their word." }
 
@@ -119,14 +114,6 @@ template "works-note-works" { text "What was made, and made well, that few in th
 
 // ── A person's sheet: the figures behind a bar, who they know, where they have been and how they have tended ──
 
-template "facts-health" { text "Health {hp} of {max} HP" }
-template "facts-fatigue" { text "Fatigue {fatigue} of 1000" }
-template "facts-stress" { text "Stress {stress} of 100 · nerve level {level}" }
-template "facts-known-career" { text " · {career}" }
-template "facts-known-seen" { text " · last seen in {place} on day {day}" }
-template "facts-known-dead" { text " · known to be dead" }
-template "facts-map" { text "{places} · {count} way known{barred}"; many "{places} · {count} ways known{barred}" }
-template "facts-map-barred" { text ", {barred} barred when last seen" }
 template "facts-injury-wound" { text "{wound} in the {part}" }
 template "facts-injury-lost" { text "the {part} lost" }
 template "facts-injury-dressed" { text ", {dressing}" }
@@ -139,19 +126,12 @@ template "facts-dressed" { text "{count} wound of their own dressed and {others}
 template "facts-staunched" { text "{count} bleed stopped"; many "{count} bleeds stopped" }
 template "facts-cured" { text "{count} infection ended"; many "{count} infections ended" }
 template "facts-limbs" { text "{count} limb taken off"; many "{count} limbs taken off" }
-template "facts-went-bad" { text "{count} wound of their own gone bad"; many "{count} wounds of their own gone bad" }
-template "facts-paid" { text "{col} col paid to be tended" }
-template "facts-forage" { text "{time} of {foraging}, {things} found{ways}" }
-template "facts-things" { text "{count} thing"; many "{count} things" }
-template "facts-forage-ways" { text " and {count} hidden way"; many " and {count} hidden ways" }
 
 template "sheet-eyebrow-boss-field" { text "Field boss" }
 template "sheet-eyebrow-boss-floor" { text "Floor boss" }
 template "sheet-eyebrow-boss-numbered" { text "Floor {number} boss" }
 template "sheet-boss-tip" { text "{count} phase\nadvised power {power}"; many "{count} phases\nadvised power {power}" }
 template "sheet-item-preview-prices" { text "Buy {buy} · sell {sell} col" }
-template "fight-title-two" { text "{first} and {second}" }
-template "fight-title-more" { text "{first}, {second} and {count} more" }
 
 // ── A person's work and living ──
 
@@ -163,25 +143,12 @@ template "ordinal-word-1" { text "first" }
 template "ordinal-word-2" { text "second" }
 template "ordinal-word-3" { text "third" }
 template "ordinal-word-4" { text "fourth" }
-template "life-trade" { text "{career} since day {day}" }
 template "life-placing" { text "{ordinal} of {of}{figures}{link}" }
 template "life-placing-figures" { text " · {figures}" }
-template "life-more" { text " · and {count} more" }
-template "life-recipes" { text "{count} recipe known"; many "{count} recipes known" }
-template "life-meals" { text "{count} meal"; many "{count} meals" }
-template "life-fed" { text "fed on {fed} of {count} day"; many "fed on {fed} of {count} days" }
-template "life-cups" { text "{count} cup"; many "{count} cups" }
-template "life-drinks" { text "{count} drink"; many "{count} drinks" }
-template "life-cups-drinks" { text "{cups} and {drinks}" }
-template "life-drunk-days" { text "{count} day ended drunk"; many "{count} days ended drunk" }
 template "life-nights-home" { text "{count} at home" }
 template "life-nights-inn" { text "{count} in an inn room" }
 template "life-nights-bunk" { text "{count} in a bunk" }
 template "life-nights-rough" { text "{count} rough" }
-template "life-spent-food" { text "{col} on food" }
-template "life-spent-drink" { text "{col} on drink" }
-template "life-spent-beds" { text "{col} on beds" }
-template "life-spent-rent" { text "{col} on rent" }
 template "craft-stood" { text "{who} stood {ordinal} of {of} at {craft}: {figures}." }
 template "craft-no-place" { text "{who} has no place at {craft}." }
 template "craft-tip" { text "{ordinal} of {of} at {field}" }
@@ -798,14 +765,8 @@ template "codex-rule-out-of-sheet-points-background" { text "{price}, out of {bu
 
 template "effect-line-from-other-draughts-meanwhile" { text "-{sick_share}% from other draughts meanwhile" }
 
-template "roster-the-gone" { text "the {part} gone" }
-template "roster-the-crippled" { text "the {part} crippled" }
-template "roster-the-hurt" { text "the {part} hurt" }
-template "roster-the-made-good" { text "the {part} made good" }
 
-template "identity-age-comfort-food" { text "{background} · age {age} · comfort food: {index}" }
 
-template "kit-durability-defense" { text "Durability {durability} / {durability2} · Defense {defense}" }
 
 template "bout-day-grade-signs-read" { text "Day {day} · {player} · {subject} · grade {grade} · {answered}/{signs} signs read" }
 template "bout-made-grade" { text " · made {qty} {name}, grade {grade}" }
@@ -821,17 +782,10 @@ template "work-row-living-there" { text "Living there {when}" }
 template "work-row-works-proposal" { text "works-proposal-{name}" }
 
 template "sheet-row-fell-day" { text "fell day {day}" }
-template "sheet-row-below-of-its-strength" { text "Below {get} of its strength" }
 template "sheet-row-of-its-guard" { text "; {adds} of its guard {arrive}" }
 template "sheet-row-of-its-guard-for-every" { text "; {adds} of its guard {arrive} for every {adds_per} who came against it" }
-template "sheet-row-ol-class-phases-ol" { text "<ol class=\"phases\">{String}</ol>{p}" }
-template "sheet-row-ol-class-attempts-ol" { text "<ol class=\"attempts\">{String}</ol>" }
 template "sheet-row-died-day" { text "fell day {day}" }
-template "sheet-row-of-the-usual-for-its" { text "{potency}% of the usual for its kind" }
-template "sheet-row-effect-for-each-grade-above" { text "±{per_grade}% effect for each grade above or below plain" }
-template "sheet-row-per-pack-place" { text "{remedy} per pack place{to_owned}" }
 template "sheet-row-per-upgrade" { text "+{per_plus} per upgrade" }
-template "sheet-row-last-on-day-by" { text "{mended}, last on day {day} by {by}" }
 
 template "why-row-read-in-a-book" { text "read in a book{when}" }
 template "why-row-their-own-eyes" { text "their own eyes{when}" }
@@ -846,7 +800,6 @@ template "why-row-a-course-already-under-way" { text "A course already under way
 template "why-row-what-decided-it-most-was" { text "What decided it most was {term}." }
 template "why-row-on-this-alone-the-chosen" { text "On this alone the chosen course led by {more} points: {term}." }
 template "why-row-why-day" { text "Why · day {day}" }
-template "why-row-of-what-day-tells" { text "of what day {day} tells: {cause}" }
 template "why-row-held-since-day" { text ", held since day {day}" }
 template "why-row-this-death-followed-from-a" { text "This death followed from a false belief. {name} took {place} for {believed} and it was {actual}. It was {whose}{learned}." }
 template "why-row-data-ref" { text "data-ref=\"{key}\"" }

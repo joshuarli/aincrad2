@@ -37,9 +37,6 @@ template "ending-none-standing" { text "No floor of this world was left standing
 template "ending-all-dead" { text "By day {day}, every player had died. {floor} remained uncleared." }
 template "ending-stalled" { text "{floor} remained uncleared when this run stopped at its {limit}-day limit." }
 template "ending-in-progress" { text "This saved history stops on day {day} while the run is still in progress." }
-template "dek-floor-fell" { text "A history of {count} player as it stood when floor {floor} fell, on day {day}."; many "A history of {count} players as it stood when floor {floor} fell, on day {day}." }
-template "dek-floor-standing" { text "A history of {count} player through day {day}, with floor {floor} still standing."; many "A history of {count} players through day {day}, with floor {floor} still standing." }
-template "dek-world" { text "A history of {count} player, through day {day}."; many "A history of {count} players, through day {day}." }
 
 // ── The timelines: what each drawing says when it is read aloud or hovered ──
 
@@ -57,24 +54,7 @@ template "timeline-floor-fell" { text "fell day {day}" }
 template "timeline-floor-standing" { text "standing" }
 template "timeline-floor-label" { text "Floor {floor} · opened day {opened} · {state}" }
 template "timeline-floor-first" { text "Day {day} · {who} was the first to stand on floor {floor}" }
-template "timeline-span-hours" { text "{count} hour"; many "{count} hours" }
-template "timeline-span-days" { text "{count} day"; many "{count} days" }
 template "timeline-day" { text "day {day}" }
-template "timeline-days" { text "days {from}–{to}" }
-template "timeline-level-said" { text "Level {first} on day {first_day}, {last} on day {last_day}" }
-template "timeline-purse-said" { text "{first} col on day {first_day}, {last} on day {last_day}; the most was {most}" }
-template "timeline-held-said" { text "{name} on {count} day: {spells}"; many "{name} on {count} days: {spells}" }
-template "timeline-stress-said" { text "Stress {last} of 100 on day {day}; the highest was {peak} on day {peak_day}" }
-template "timeline-stress-dot" { text "Day {day} · {cause} · {change} · leaving {after} of 100" }
-template "timeline-relief" { text "Relief" }
-template "timeline-karma-said" { text "Hidden karma {karma} on day {day}; it ranged from {low} to {high} of ±{limit}" }
-template "timeline-karma-dot" { text "Day {day} · {kind} · {amount} · karma {karma} of ±{limit}" }
-template "timeline-fame-said" { text "Fame {fame} ({level}) on day {day}; the highest was {highest}" }
-template "timeline-fame-dot" { text "Day {day} · {rise} since day {before} · fame {value}{heard}" }
-template "timeline-fame-heard" { text " · heard: {deed}" }
-template "timeline-longest-stay" { text "Longest in one place: {span} in {place}, {days}." }
-template "timeline-level-since" { text "Level {level} since day {day}: {count} day without another."; many "Level {level} since day {day}: {count} days without another." }
-template "timeline-silent" { text "Nothing is told of days {from}–{to}: {count} day."; many "Nothing is told of days {from}–{to}: {count} days." }
 
 // ── What was known: a fact's sheet, the tree of its hearings and the cards that name the extremes ──
 
@@ -83,7 +63,6 @@ template "knowledge-from-sold" { text "from {who} for {col}" }
 template "knowledge-from" { text "from {who}" }
 template "knowledge-from-book" { text "from a book" }
 template "knowledge-from-eyes" { text "by their own eyes" }
-template "knowledge-note" { text "Day {day}: {said}" }
 template "knowledge-tree-said" { text "The first to hold it, by day."; many "The first {count} of the {heard} to hold it, by day." }
 template "knowledge-lede-first" { text "First held by {who} on day {day}, {how}." }
 template "knowledge-came" { text "{heard} of the {count} came to hold it, {never} never heard,"; many "{heard} of the {count} came to hold it, {never} never heard," }
@@ -131,18 +110,14 @@ template "places-hunts" { text "{count} hunt"; many "{count} hunts" }
 template "places-fights" { text "{count} fight"; many "{count} fights" }
 template "places-cause-none" { text "not in a fight" }
 template "places-death-mark" { text "{who} died on day {day}, of {cause}" }
-template "places-more-died" { text "{count} more fell here" }
-template "places-fought" { text "Met {met} and {how}, {harm} HP lost, on {outing}" }
 template "fight-how-won" { text "won" }
 template "fight-how-ran" { text "ran" }
 template "fight-how-lost" { text "lost" }
 template "fight-how-broke-off" { text "broke off with nothing settled" }
 template "places-outings-stood" { text "{stood} of {count} outing stood here"; many "{stood} of {count} outings stood here" }
-template "places-corridor-said" { text "{a} and {b}: walked {count} time by the outings read; opens the weightiest, {outing}"; many "{a} and {b}: walked {count} times by the outings read; opens the weightiest, {outing}" }
 template "places-routes-said" { text "Routes through {place}: {ways} walked by {outings}" }
 template "places-routes-ways" { text "{count} way"; many "{count} ways" }
 template "places-routes-outings" { text "{count} outing"; many "{count} outings" }
-template "places-died-row" { text "day {day}, {cause}" }
 template "places-found-chest-opened" { text "a chest, {name}: opened by {who}" }
 template "places-found-chest-unopened" { text "a chest, {name}: unopened" }
 template "places-found-water" { text "{name}, a water: {hours}, {caught}{named}; rising here: {rising}" }
