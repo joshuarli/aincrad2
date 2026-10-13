@@ -54,7 +54,7 @@ const USAGE: &str = "usage: a2-verification <command> [options]
   compare --oracle PATH --cases PATH [--report PATH]
                                            compare production and oracle; exit 1 on any mismatch
   fixtures --oracle PATH [--root DIR]      check the literal wire fixtures against both sides
-  mutation-check --oracle PATH [--root DIR] [--mutation ID|all]
+  mutation-check --oracle PATH [--root DIR] [--mutation ID|all] [--cases REGISTERED-CASES]
                                            apply a mutation to a temporary engine copy and require detection
   smoke --oracle PATH [--root DIR]         fixtures, comparison, mutation, and the evidence record
   recipe --recipe PATH --oracle PATH [--workers N] [--max-cases N] [--timeout-ms N] [--report PATH]
@@ -280,7 +280,6 @@ fn main() -> ExitCode {
         },
         "mutation-check" => {
             let id = args.mutation.as_deref().unwrap_or(DEFAULT_MUTATION);
-            let cases = args.cases.clone().unwrap_or_else(|| default_cases(&root));
             let ids: Vec<String> = if id == "all" {
                 let mut v: Vec<String> = std::fs::read_dir(root.join("verification/corpus/mutations"))
                     .into_iter()
@@ -298,7 +297,7 @@ fn main() -> ExitCode {
             let mut all_detected = true;
             let mut certificates = Vec::<evidence::MutationCertificate>::new();
             for id in &ids {
-                match run_mutation(&root, id, &oracle, &cases) {
+                match run_mutation(&root, id, &oracle, args.cases.as_deref()) {
                     Ok(m) => {
                         report_mutation(&m);
                         all_detected &= m.detected;
@@ -479,10 +478,6 @@ fn main() -> ExitCode {
     }
 }
 
-fn default_cases(root: &Path) -> PathBuf {
-    root.join("verification/corpus/hand-authored/arith-slice.jsonl")
-}
-
 fn call(file: Option<&Path>) -> ExitCode {
     let mut bytes = Vec::new();
     let read = match file {
@@ -544,7 +539,7 @@ fn run_mutation(
     root: &Path,
     id: &str,
     oracle: &Path,
-    cases: &Path,
+    cases: Option<&Path>,
 ) -> Result<evidence::MutationEvidence, String> {
     let dir = root.join("verification/corpus/mutations").join(id);
     let evidence = paths::evidence_root(root)?;
@@ -578,7 +573,7 @@ fn smoke(root: &Path, oracle: &Path) -> ExitCode {
         fixture_ev.valid_sets.len(),
         fixture_ev.invalid_records.len()
     );
-    let cases_path = default_cases(root);
+    let cases_path = mutation::default_cases(root);
     let cases_text = match std::fs::read_to_string(&cases_path) {
         Ok(t) => t,
         Err(e) => return fail(format!("{}: {e}", cases_path.display())),
@@ -595,7 +590,7 @@ fn smoke(root: &Path, oracle: &Path) -> ExitCode {
         }
         return ExitCode::from(1);
     }
-    let mutation_ev = match run_mutation(root, DEFAULT_MUTATION, oracle, &cases_path) {
+    let mutation_ev = match run_mutation(root, DEFAULT_MUTATION, oracle, None) {
         Ok(m) => m,
         Err(e) => return fail(e),
     };
@@ -603,7 +598,7 @@ fn smoke(root: &Path, oracle: &Path) -> ExitCode {
     if !mutation_ev.detected {
         return ExitCode::from(1);
     }
-    match run_mutation(root, HARNESS_MUTATION, oracle, &cases_path) {
+    match run_mutation(root, HARNESS_MUTATION, oracle, None) {
         Ok(h) => {
             report_mutation(&h);
             if !h.detected {

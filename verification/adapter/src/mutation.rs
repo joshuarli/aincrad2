@@ -74,7 +74,7 @@ pub(crate) fn workload_for_expect<'a>(text: &str, shipped_release: Option<&'a Pa
 }
 
 /// Which checker judges the mutated adapter.
-#[derive(Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum CheckCommand {
     /// `compare` over an arithmetic case file; detectors are the comparison's.
     Compare,
@@ -1005,13 +1005,12 @@ fn run_selftest(tree: &Path, name: &str) -> Result<(bool, CapturedProcessOutput)
         .output()
         .map_err(|e| format!("cannot run cargo: {e}"))?;
     let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
-    if text.contains("could not compile") || (!out.status.success() && !text.contains("running ")) {
+    if text.contains("could not compile") {
         return Err("the mutated adapter's tests did not build; a build failure is not a detection".to_string());
     }
-    if !text.lines().any(|l| l.starts_with("test ") && l.contains(name)) {
-        return Err(format!("self-test {name} did not run: no such test"));
-    }
-    Ok((out.status.success(), CapturedProcessOutput::from(out)))
+    let captured = CapturedProcessOutput::from(out);
+    let passed = named_test_result(&captured.stdout, &captured.stderr, captured.exit_code, name)?;
+    Ok((passed, captured))
 }
 
 struct BuiltAdapter {
@@ -1043,46 +1042,20 @@ fn build_adapter(tree: &Path) -> Result<BuiltAdapter, String> {
 /// register checks can rehash and inspect the baseline after the mutation build replaces it.
 fn retain_clean_baseline(clean: &Path, evidence_root: &Path) -> Result<PathBuf, String> {
     use std::os::unix::fs::PermissionsExt;
-    use std::io::Write;
     let source_metadata = std::fs::symlink_metadata(clean).map_err(|e| format!("{}: {e}", clean.display()))?;
     if !source_metadata.file_type().is_file() {
         return Err(format!("clean adapter is not a regular file: {}", clean.display()));
     }
     let source_mode = source_metadata.permissions().mode() & 0o777;
-    let source_execute_bits = source_mode & 0o111;
-    if source_execute_bits == 0 {
+    if source_mode & 0o111 == 0 {
         return Err(format!("clean adapter has no execute permission: {}", clean.display()));
     }
-    let bytes = std::fs::read(clean).map_err(|e| format!("{}: {e}", clean.display()))?;
+    let bytes = evidence::read_regular_beneath(evidence_root, clean)?;
     let digest = evidence::digest_bytes(&bytes);
-    let directory = evidence_root.join("mutations/baselines");
-    std::fs::create_dir_all(&directory).map_err(|e| format!("{}: {e}", directory.display()))?;
-    let destination = directory.join(format!("{digest}.a2-verification"));
-    match std::fs::symlink_metadata(&destination) {
-        Ok(_) => {
-            verify_retained_baseline(&destination, &digest, source_execute_bits)?;
-            return Ok(destination);
-        }
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-        Err(error) => return Err(format!("{}: {error}", destination.display())),
-    }
-    let mut file = match std::fs::OpenOptions::new().write(true).create_new(true).open(&destination) {
-        Ok(file) => file,
-        Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
-            verify_retained_baseline(&destination, &digest, source_execute_bits)?;
-            return Ok(destination);
-        }
-        Err(error) => return Err(format!("create {}: {error}", destination.display())),
-    };
-    if let Err(error) = file
-        .write_all(&bytes)
-        .and_then(|()| file.set_permissions(std::fs::Permissions::from_mode(source_mode)))
-        .and_then(|()| file.sync_all())
-    {
-        let _ = std::fs::remove_file(&destination);
-        return Err(format!("write {}: {error}", destination.display()));
-    }
-    Ok(destination)
+    let relative = Path::new("mutations/baselines").join(format!("{digest}.a2-verification"));
+    let retained = retained_artifact(evidence_root, &relative, &bytes, source_mode)?;
+    verify_retained_baseline(&retained.path, &digest, source_mode & 0o111)?;
+    Ok(retained.path)
 }
 
 pub(crate) fn verify_retained_baseline(path: &Path, digest: &str, execute_bits: u32) -> Result<(), String> {
@@ -1356,7 +1329,357 @@ fn normalized_process_output(root: &Path, output: &RetainedProcessOutput) -> Res
     })
 }
 
-fn retained_run_result(expect: &Expect, run: &RetainedDetectorRun) -> Result<(Vec<String>, Vec<String>, Option<i32>), String> {
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CompareReport {
+    cases: Vec<CompareReportCase>,
+    oracle_exit: i32,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct CompareReportCase {
+    id: String,
+    request: String,
+    oracle: String,
+    production: String,
+    detector: serde_json::Value,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ConformReport {
+    status: crate::status::Status,
+    cases: Vec<ConformReportCase>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ConformReportCase {
+    id: String,
+    mode: String,
+    status: crate::status::Status,
+    diagnostic: bool,
+    steps_requested: usize,
+    steps_agreed: usize,
+    prefix: Vec<String>,
+    divergences: Vec<ConformDivergence>,
+    note: Option<String>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ConformDivergence {
+    step: usize,
+    call: String,
+    field: String,
+    model: String,
+    production: String,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ChoicePrivacyReport {
+    schema: String,
+    cases: Vec<ChoicePrivacyReportCase>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ChoicePrivacyReportCase {
+    id: String,
+    contracts: Vec<String>,
+    expectation: String,
+    observed: String,
+    surfaces: Vec<String>,
+    status: String,
+    detector: serde_json::Value,
+    note: serde_json::Value,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct InfoReport {
+    schema: String,
+    cases: Vec<InfoReportCase>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(deny_unknown_fields)]
+struct InfoReportCase {
+    id: String,
+    scenario: String,
+    contracts: Vec<String>,
+    kind: String,
+    expectation: String,
+    observed: String,
+    surfaces: Vec<String>,
+    status: String,
+    detector: serde_json::Value,
+    note: String,
+}
+
+struct ActualDetectorReport {
+    failing: Vec<String>,
+    detectors: Vec<String>,
+}
+
+fn registered_cases_path(root: &Path, expect: &Expect) -> Result<PathBuf, String> {
+    match expect.command {
+        CheckCommand::Compare => Ok(expect.cases_file.as_ref().map_or_else(|| default_cases(root), |path| root.join(path))),
+        CheckCommand::Conform => Ok(root.join(expect.corpus.as_deref().ok_or("conform has no registered corpus")?)),
+        CheckCommand::Info | CheckCommand::ChoicePrivacy | CheckCommand::ReleaseCorpus => Ok(root.to_path_buf()),
+    }
+}
+
+fn mutation_cases_path(root: &Path, expect: &Expect, requested: Option<&Path>) -> Result<PathBuf, String> {
+    match expect.command {
+        CheckCommand::Compare | CheckCommand::Conform => {
+            let registered = registered_cases_path(root, expect)?;
+            if let Some(requested) = requested {
+                let requested = root.join(requested);
+                // Resolve aliases only for identity comparison; the detector reads the
+                // expectation's path below, through the symlink-rejecting input reader.
+                let registered_identity = registered.canonicalize().map_err(|error| {
+                    format!("cannot resolve registered mutation cases {}: {error}", registered.display())
+                })?;
+                let requested_identity = requested.canonicalize().map_err(|error| {
+                    format!("mutation --cases override is not the registered input: {}: {error}", requested.display())
+                })?;
+                if requested_identity != registered_identity {
+                    return Err(format!(
+                        "mutation --cases override is not registered by this expectation; use {}",
+                        registered.display()
+                    ));
+                }
+            }
+            Ok(registered)
+        }
+        _ if requested.is_some() => Err(format!(
+            "mutation --cases is not applicable to the registered {:?} detector",
+            expect.command
+        )),
+        _ => Ok(default_cases(root)),
+    }
+}
+
+pub(crate) fn default_cases(root: &Path) -> PathBuf {
+    root.join("verification/corpus/hand-authored/arith-slice.jsonl")
+}
+
+fn expected_report_case_ids(root: &Path, expect: &Expect) -> Result<Vec<String>, String> {
+    let mut ids = match expect.command {
+        CheckCommand::Compare => {
+            let path = registered_cases_path(root, expect)?;
+            let bytes = evidence::read_regular_beneath(root, &path)?;
+            let text = String::from_utf8(bytes).map_err(|error| format!("{} is not UTF-8: {error}", path.display()))?;
+            crate::serve::records(&text)
+                .into_iter()
+                .enumerate()
+                .map(|(index, line)| {
+                    crate::wire::parse_request(line)
+                        .map(|request| request.id)
+                        .map_err(|error| format!("{} case {} is invalid: {error}", path.display(), index + 1))
+                })
+                .collect::<Result<Vec<_>, _>>()?
+        }
+        CheckCommand::Conform => {
+            let path = registered_cases_path(root, expect)?;
+            let bytes = evidence::read_regular_beneath(root, &path)?;
+            let text = String::from_utf8(bytes).map_err(|error| format!("{} is not UTF-8: {error}", path.display()))?;
+            crate::serve::records(&text)
+                .into_iter()
+                .enumerate()
+                .map(|(index, line)| {
+                    crate::trace::parse_case(line)
+                        .map(|case| case.id)
+                        .map_err(|error| format!("{} case {} is invalid: {error}", path.display(), index + 1))
+                })
+                .collect::<Result<Vec<_>, _>>()?
+        }
+        CheckCommand::Info => crate::ops::info::case_census()?,
+        CheckCommand::ChoicePrivacy => crate::ops::choice_privacy::case_census(root)?,
+        CheckCommand::ReleaseCorpus => return Err("release-corpus has no JSON detector report".into()),
+    };
+    if ids.is_empty() || ids.iter().any(String::is_empty) {
+        return Err("registered detector input has an empty case census or identity".into());
+    }
+    ids.sort();
+    if ids.windows(2).any(|pair| pair[0] == pair[1]) {
+        return Err("registered detector input repeats a case identity".into());
+    }
+    Ok(ids)
+}
+
+fn require_exact_case_census(actual: &[String], expected: &[String]) -> Result<(), String> {
+    if actual.is_empty() || actual.iter().any(String::is_empty) {
+        return Err("detector report has an empty case census or identity".into());
+    }
+    let mut actual = actual.to_vec();
+    actual.sort();
+    if actual.windows(2).any(|pair| pair[0] == pair[1]) {
+        return Err("detector report repeats a case identity".into());
+    }
+    if actual != expected {
+        return Err("detector report case census differs from its registered input".into());
+    }
+    Ok(())
+}
+
+fn report_detector(value: serde_json::Value, case_id: &str) -> Result<Option<String>, String> {
+    match value {
+        serde_json::Value::Null => Ok(None),
+        serde_json::Value::String(detector) if !detector.is_empty() => Ok(Some(detector)),
+        _ => Err(format!("detector report has an invalid detector for case {case_id}")),
+    }
+}
+
+/// Parses one command's actual report format, verifies its complete pinned input census,
+/// and checks that its reported result agrees with the child process status.
+fn actual_detector_report(root: &Path, expect: &Expect, bytes: &[u8], exit_code: Option<i32>) -> Result<ActualDetectorReport, String> {
+    let expected_ids = expected_report_case_ids(root, expect)?;
+    let mut report = ActualDetectorReport { failing: Vec::new(), detectors: Vec::new() };
+    let expected_exit = match expect.command {
+        CheckCommand::Compare => {
+            let parsed: CompareReport = serde_json::from_slice(bytes).map_err(|error| format!("invalid compare report: {error}"))?;
+            let ids: Vec<_> = parsed.cases.iter().map(|case| case.id.clone()).collect();
+            require_exact_case_census(&ids, &expected_ids)?;
+            for case in parsed.cases {
+                if case.request.is_empty() || case.oracle.is_empty() || case.production.is_empty() {
+                    return Err(format!("compare report has an incomplete row for {}", case.id));
+                }
+                let detector = report_detector(case.detector, &case.id)?;
+                if let Some(detector) = detector {
+                    if !["result-mismatch", "profile-mismatch", "id-mismatch", "oracle-protocol-error", "oracle-missing-reply"].contains(&detector.as_str()) {
+                        return Err(format!("compare report has unknown detector {detector} for {}", case.id));
+                    }
+                    report.failing.push(case.id);
+                    report.detectors.push(detector);
+                }
+                let _ = (&case.oracle, &case.production);
+            }
+            if report.failing.is_empty() && parsed.oracle_exit == 0 { 0 } else { 1 }
+        }
+        CheckCommand::Conform => {
+            let parsed: ConformReport = serde_json::from_slice(bytes).map_err(|error| format!("invalid conform report: {error}"))?;
+            let ids: Vec<_> = parsed.cases.iter().map(|case| case.id.clone()).collect();
+            require_exact_case_census(&ids, &expected_ids)?;
+            for case in &parsed.cases {
+                if case.mode != expect.mode
+                    || case.mode.is_empty()
+                    || case.diagnostic
+                    || case.steps_agreed > case.steps_requested
+                    || case.prefix.len() > case.steps_agreed.saturating_add(1)
+                    || case.prefix.iter().any(String::is_empty)
+                    || case.note.as_ref().is_some_and(String::is_empty)
+                    || case.divergences.iter().any(|divergence| {
+                        divergence.step > case.steps_requested
+                            || divergence.call.is_empty()
+                            || divergence.field.is_empty()
+                            || divergence.model.is_empty()
+                            || divergence.production.is_empty()
+                    })
+                {
+                    return Err(format!("conform report has an incomplete case {}", case.id));
+                }
+                match case.status {
+                    crate::status::Status::Pass
+                        if case.divergences.is_empty()
+                            && case.steps_agreed == case.steps_requested
+                            && (case.steps_requested == 0
+                                || case.steps_agreed.checked_add(1).is_some_and(|count| case.prefix.len() == count)) => {}
+                    crate::status::Status::Fail => {
+                        let detector = case.divergences.first().map_or_else(
+                            || "case-failure".to_string(),
+                            |divergence| format!("divergence:{}", divergence.field),
+                        );
+                        if case.divergences.iter().any(|divergence| divergence.field.is_empty()) {
+                            return Err(format!("conform report has an empty divergence field for {}", case.id));
+                        }
+                        report.failing.push(case.id.clone());
+                        report.detectors.push(detector);
+                    }
+                    _ => return Err(format!("conform report contains a not-run or inconsistent case {}", case.id)),
+                }
+            }
+            let aggregate = crate::status::aggregate(parsed.cases.iter().map(|case| case.status));
+            if aggregate != parsed.status || !matches!(parsed.status, crate::status::Status::Pass | crate::status::Status::Fail) {
+                return Err("conform report aggregate status is inconsistent or incomplete".into());
+            }
+            if (parsed.status == crate::status::Status::Pass) != report.failing.is_empty() {
+                return Err("conform report status disagrees with its case results".into());
+            }
+            u8::from(parsed.status != crate::status::Status::Pass) as i32
+        }
+        CheckCommand::ChoicePrivacy => {
+            let parsed: ChoicePrivacyReport = serde_json::from_slice(bytes).map_err(|error| format!("invalid choice-privacy report: {error}"))?;
+            if parsed.schema != "a2-verification-choice-privacy/1" {
+                return Err(format!("unknown choice-privacy report schema {}", parsed.schema));
+            }
+            let ids: Vec<_> = parsed.cases.iter().map(|case| case.id.clone()).collect();
+            require_exact_case_census(&ids, &expected_ids)?;
+            for case in parsed.cases {
+                if case.contracts.is_empty()
+                    || case.contracts.iter().any(String::is_empty)
+                    || case.expectation.is_empty()
+                    || case.observed.is_empty()
+                    || case.surfaces.iter().any(String::is_empty)
+                {
+                    return Err(format!("choice-privacy case {} has incomplete fields", case.id));
+                }
+                let detector = report_detector(case.detector, &case.id)?;
+                match (case.status.as_str(), detector) {
+                    ("pass", None) => {}
+                    ("fail" | "integrity-failure", Some(detector)) => {
+                        report.failing.push(case.id);
+                        report.detectors.push(detector);
+                    }
+                    _ => return Err(format!("choice-privacy case {} has an incomplete or inconsistent status", case.id)),
+                }
+                let _ = (&case.contracts, &case.expectation, &case.observed, &case.surfaces, &case.note);
+            }
+            i32::from(!report.failing.is_empty())
+        }
+        CheckCommand::Info => {
+            let parsed: InfoReport = serde_json::from_slice(bytes).map_err(|error| format!("invalid info report: {error}"))?;
+            if parsed.schema != "a2-verification-info/1" {
+                return Err(format!("unknown info report schema {}", parsed.schema));
+            }
+            let ids: Vec<_> = parsed.cases.iter().map(|case| case.id.clone()).collect();
+            require_exact_case_census(&ids, &expected_ids)?;
+            for case in parsed.cases {
+                if case.scenario.is_empty()
+                    || case.contracts.is_empty()
+                    || case.contracts.iter().any(String::is_empty)
+                    || case.kind.is_empty()
+                    || case.expectation.is_empty()
+                    || case.observed.is_empty()
+                    || case.surfaces.iter().any(String::is_empty)
+                {
+                    return Err(format!("info case {} has incomplete fields", case.id));
+                }
+                let detector = report_detector(case.detector, &case.id)?;
+                match (case.status.as_str(), detector) {
+                    ("pass" | "observed-divergence", None) => {}
+                    ("fail" | "integrity-failure", Some(detector)) => {
+                        report.failing.push(case.id);
+                        report.detectors.push(detector);
+                    }
+                    _ => return Err(format!("info case {} has an incomplete or inconsistent status", case.id)),
+                }
+                let _ = (&case.scenario, &case.contracts, &case.kind, &case.expectation, &case.observed, &case.surfaces, &case.note);
+            }
+            i32::from(!report.failing.is_empty())
+        }
+        CheckCommand::ReleaseCorpus => return Err("release-corpus has no JSON detector report".into()),
+    };
+    if exit_code != Some(expected_exit) {
+        return Err("detector report result disagrees with its process status".into());
+    }
+    Ok(report)
+}
+
+fn retained_run_result(root: &Path, expect: &Expect, run: &RetainedDetectorRun) -> Result<(Vec<String>, Vec<String>, Option<i32>), String> {
     match (expect.command, run) {
         (CheckCommand::ReleaseCorpus, RetainedDetectorRun::ReleaseCorpus { output }) => {
             let stdout = output.stdout.verify()?;
@@ -1384,24 +1707,8 @@ fn retained_run_result(expect: &Expect, run: &RetainedDetectorRun) -> Result<(Ve
             Err("report-producing mutation omitted its raw JSON report".into())
         }
         (_, RetainedDetectorRun::Report { report, output }) => {
-            let report: serde_json::Value = serde_json::from_slice(&report.verify()?).map_err(|error| error.to_string())?;
-            let cases = report["cases"].as_array().ok_or("retained mutation report has no cases")?;
-            let mut failing = Vec::new();
-            let mut detectors = Vec::new();
-            for case in cases {
-                let detector = if expect.command == CheckCommand::Conform {
-                    (case["status"].as_str() == Some("fail")).then(|| {
-                        format!("divergence:{}", case["divergences"][0]["field"].as_str().unwrap_or("?"))
-                    })
-                } else {
-                    case["detector"].as_str().map(str::to_string)
-                };
-                if let Some(detector) = detector {
-                    failing.push(case["id"].as_str().unwrap_or("?").to_string());
-                    detectors.push(detector);
-                }
-            }
-            Ok((failing, detectors, output.exit_code))
+            let actual = actual_detector_report(root, expect, &report.verify()?, output.exit_code)?;
+            Ok((actual.failing, actual.detectors, output.exit_code))
         }
     }
 }
@@ -1419,17 +1726,81 @@ fn normalized_detector_run(root: &Path, run: &RetainedDetectorRun) -> Result<Mut
 fn self_test_log_passed(output: &RetainedProcessOutput, test: &str) -> Result<bool, String> {
     let stdout = output.stdout.verify()?;
     let stderr = output.stderr.verify()?;
-    let mut text = String::from_utf8_lossy(&stdout).into_owned();
-    text.push_str(&String::from_utf8_lossy(&stderr));
-    let prefix = format!("test {test} ... ");
-    let matches: Vec<_> = text.lines().filter_map(|line| line.strip_prefix(&prefix)).collect();
-    if matches.len() != 1 {
-        return Err(format!("retained self-test log does not name exactly one test {test}"));
+    named_test_result(&stdout, &stderr, output.exit_code, test)
+}
+
+fn named_test_result(stdout: &[u8], stderr: &[u8], exit_code: Option<i32>, test: &str) -> Result<bool, String> {
+    let mut text = String::from_utf8_lossy(stdout).into_owned();
+    text.push_str(&String::from_utf8_lossy(stderr));
+    let running: Vec<usize> = text
+        .lines()
+        .filter_map(|line| line.strip_prefix("running "))
+        .filter_map(|line| line.split_once(' '))
+        .filter_map(|(count, unit)| (unit == "test" || unit == "tests").then(|| count.parse().ok()).flatten())
+        .collect();
+    if running.as_slice() != [1] {
+        return Err("self-test output must contain exactly one running test".into());
     }
-    match matches[0] {
-        "ok" => Ok(true),
-        "FAILED" => Ok(false),
-        other => Err(format!("retained self-test has an unknown result for {test}: {other}")),
+    let result_lines: Vec<_> = text
+        .lines()
+        .filter(|line| line.starts_with("test ") && !line.starts_with("test result: "))
+        .collect();
+    if result_lines.len() != 1 {
+        return Err("self-test output must contain exactly one named test result".into());
+    }
+    let (result_name, result) = result_lines[0]
+        .strip_prefix("test ")
+        .and_then(|line| line.split_once(" ... "))
+        .ok_or("self-test output has a malformed named test result")?;
+    if result_name != test {
+        return Err(format!("self-test output names {result_name}, expected {test}"));
+    }
+    let test_passed = match result {
+        "ok" => true,
+        "FAILED" => false,
+        other => return Err(format!("self-test output has an unknown result for {test}: {other}")),
+    };
+    let summary: Vec<_> = text.lines().filter_map(|line| line.strip_prefix("test result: ")).collect();
+    if summary.len() != 1 {
+        return Err("self-test output must contain exactly one final test summary".into());
+    }
+    let (summary_result, counts) = summary[0].split_once(". ").ok_or("self-test summary has no result separator")?;
+    let counts: Vec<_> = counts.split(';').map(str::trim).collect();
+    if counts.len() != 6 {
+        return Err("self-test summary has an incomplete result census".into());
+    }
+    let count = |at: usize, label: &str| -> Result<usize, String> {
+        let mut fields = counts[at].split_whitespace();
+        let parsed = fields.next().and_then(|value| value.parse::<usize>().ok());
+        let label_matches = fields.collect::<Vec<_>>().join(" ") == label;
+        match (parsed, label_matches) {
+            (Some(value), true) => Ok(value),
+            _ => Err(format!("self-test summary has an invalid {label} count")),
+        }
+    };
+    let passed = count(0, "passed")?;
+    let failed = count(1, "failed")?;
+    let ignored = count(2, "ignored")?;
+    let measured = count(3, "measured")?;
+    let _filtered = count(4, "filtered out")?;
+    if !counts[5].strip_prefix("finished in ").is_some_and(|duration| !duration.is_empty()) {
+        return Err("self-test summary has no finish duration".into());
+    }
+    let total = passed
+        .checked_add(failed)
+        .and_then(|count| count.checked_add(ignored))
+        .and_then(|count| count.checked_add(measured))
+        .ok_or("self-test summary count overflow")?;
+    if total != 1
+        || (summary_result == "ok" && (passed != 1 || failed != 0 || !test_passed))
+        || (summary_result == "FAILED" && (passed != 0 || failed != 1 || test_passed))
+        || !matches!(summary_result, "ok" | "FAILED")
+    {
+        return Err("self-test line and final summary disagree".into());
+    }
+    match (test_passed, exit_code) {
+        (true, Some(0)) | (false, Some(101)) => Ok(test_passed),
+        _ => Err("self-test result disagrees with its process exit status".into()),
     }
 }
 
@@ -1471,7 +1842,7 @@ impl MutationEvidence {
                 if expected_cases != self.expected_failing_cases {
                     return Err("mutation expectation cases differ from the result".into());
                 }
-                let (clean_failing, _, clean_exit) = retained_run_result(&parsed, clean_run)?;
+                let (clean_failing, _, clean_exit) = retained_run_result(source_root, &parsed, clean_run)?;
                 let actual_clean_mismatches = clean_failing.len().max(usize::from(clean_exit != Some(0)));
                 if actual_clean_mismatches != self.unmutated_mismatches {
                     return Err("retained clean run differs from the recorded mismatch count".into());
@@ -1479,7 +1850,7 @@ impl MutationEvidence {
                 if clean_build.exit_code != Some(0) || mutant_build.exit_code != Some(0) {
                     return Err("retained adapter build did not succeed".into());
                 }
-                let (mutant_failing, mutant_detectors, mutant_exit) = retained_run_result(&parsed, mutant_run)?;
+                let (mutant_failing, mutant_detectors, mutant_exit) = retained_run_result(source_root, &parsed, mutant_run)?;
                 let mut mutant_failing = mutant_failing;
                 mutant_failing.sort();
                 if mutant_failing != self.failing_cases {
@@ -1587,13 +1958,13 @@ impl RetainedMutationArtifacts {
 }
 
 /// Runs one mutation from `mutation_dir` (holding `mutation.patch` and `expect`), with the
-/// engine tree and the detection record under `evidence`. `cases_path` is the `compare`
-/// case file unless the expect file names its own.
+/// engine tree and the detection record under `evidence`. Case inputs are pinned by the
+/// expectation, or to the default comparison corpus; a caller cannot replace that subject.
 pub fn check(
     root: &Path,
     mutation_dir: &Path,
     oracle: &Path,
-    cases_path: &Path,
+    requested_cases: Option<&Path>,
     evidence: &Path,
 ) -> Result<MutationEvidence, String> {
     let id = mutation_dir.file_name().and_then(|n| n.to_str()).ok_or("bad mutation dir")?.to_string();
@@ -1605,6 +1976,10 @@ pub fn check(
     let expect_bytes = evidence::read_regular_beneath(&source_root, &expect_path)?;
     let expect_text = String::from_utf8(expect_bytes).map_err(|error| format!("mutation expectation is not UTF-8: {error}"))?;
     let expect = parse_expect(&expect_text)?;
+    let cases_path = mutation_cases_path(&source_root, &expect, requested_cases)?;
+    if expect.selftest.is_none() && expect.command != CheckCommand::ReleaseCorpus {
+        expected_report_case_ids(&source_root, &expect)?;
+    }
     let evidence = canonical_evidence_root(evidence)?;
     let selected_release = evidence.join("release/shipped");
     let workload = workload_for_expect(&expect_text, Some(&selected_release))?;
@@ -1983,26 +2358,12 @@ fn run_report(
     let report_root = report_path.parent().and_then(Path::parent).ok_or("report path is not inside a mutation tree")?;
     let report_bytes = evidence::read_regular_beneath(report_root, report_path)
         .map_err(|error| format!("the run left no regular report: {error}"))?;
-    let report: serde_json::Value = serde_json::from_slice(&report_bytes).map_err(|e| e.to_string())?;
-    let mut failing = Vec::new();
-    let mut detectors = Vec::new();
-    for case in report["cases"].as_array().ok_or("report has no cases")? {
-        let found = if expect.command == CheckCommand::Conform {
-            (case["status"].as_str() == Some("fail")).then(|| {
-                format!("divergence:{}", case["divergences"][0]["field"].as_str().unwrap_or("?"))
-            })
-        } else {
-            case["detector"].as_str().map(str::to_string)
-        };
-        if let Some(d) = found {
-            failing.push(case["id"].as_str().unwrap_or("?").to_string());
-            detectors.push(d);
-        }
-    }
+    let exit_code = ran.status.code();
+    let actual = actual_detector_report(root, expect, &report_bytes, exit_code)?;
     Ok(DetectionRun {
-        failing,
-        detectors,
-        exit_code: ran.status.code(),
+        failing: actual.failing,
+        detectors: actual.detectors,
+        exit_code,
         output: CapturedProcessOutput::from(ran),
         report: Some(report_bytes),
     })
@@ -2129,6 +2490,196 @@ mod tests {
             },
         )
         .unwrap()
+    }
+
+    fn retained_report_run(root: &Path, id: &str, report: &[u8], exit_code: i32) -> RetainedDetectorRun {
+        let report = retained_artifact(root, &Path::new("mutations/reports").join(format!("{id}.json")), report, 0o644).unwrap();
+        let output = retained_output(root, id, "run", b"choice-privacy: report retained\n", exit_code);
+        RetainedDetectorRun::Report { report, output }
+    }
+
+    #[test]
+    fn retained_choice_report_requires_the_actual_complete_case_census_and_schema() {
+        use std::process::ExitCode;
+
+        let tree = source_subject_tree();
+        let source_root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..").canonicalize().unwrap();
+        let expect = parse_expect(include_str!("../../corpus/mutations/hidden-health-legal-choice-leakage/expect")).unwrap();
+        let report_path = tree.0.join("choice-privacy-report.json");
+        assert_eq!(crate::ops::choice_privacy::run_choice_privacy(&source_root, Some(&report_path)), ExitCode::SUCCESS);
+        let actual = std::fs::read(&report_path).unwrap();
+        let parsed = retained_run_result(&source_root, &expect, &retained_report_run(&tree.0, "clean-choice", &actual, 0)).unwrap();
+        assert!(parsed.0.is_empty(), "the unmodified report writer supplies the positive control");
+
+        let mut empty: serde_json::Value = serde_json::from_slice(&actual).unwrap();
+        empty["cases"] = serde_json::json!([]);
+        let empty = serde_json::to_vec(&empty).unwrap();
+        assert!(
+            retained_run_result(&source_root, &expect, &retained_report_run(&tree.0, "empty-choice", &empty, 0)).is_err(),
+            "an empty clean report must not count as a passing comparison"
+        );
+
+        let mut unexecuted: serde_json::Value = serde_json::from_slice(&actual).unwrap();
+        unexecuted["cases"][0]["status"] = serde_json::json!("not-run");
+        let unexecuted = serde_json::to_vec(&unexecuted).unwrap();
+        assert!(
+            retained_run_result(&source_root, &expect, &retained_report_run(&tree.0, "unexecuted-choice", &unexecuted, 0)).is_err(),
+            "a report containing an unexecuted case must not count as complete"
+        );
+
+        let mut incomplete: serde_json::Value = serde_json::from_slice(&actual).unwrap();
+        incomplete["cases"][0]["expectation"] = serde_json::json!("");
+        let incomplete = serde_json::to_vec(&incomplete).unwrap();
+        assert!(
+            retained_run_result(&source_root, &expect, &retained_report_run(&tree.0, "incomplete-choice", &incomplete, 0)).is_err(),
+            "a report with an empty required field must not count as complete"
+        );
+
+        let mut unknown_schema: serde_json::Value = serde_json::from_slice(&actual).unwrap();
+        unknown_schema["schema"] = serde_json::json!("a2-verification-choice-privacy/999");
+        let unknown_schema = serde_json::to_vec(&unknown_schema).unwrap();
+        assert!(
+            retained_run_result(&source_root, &expect, &retained_report_run(&tree.0, "unknown-schema", &unknown_schema, 0)).is_err(),
+            "an unknown detector report version must fail closed"
+        );
+    }
+
+    #[test]
+    fn mutation_case_overrides_must_match_registered_inputs() {
+        let tree = source_subject_tree();
+        let root = &tree.0;
+        write(&default_cases(root), "default cases\n");
+        let custom = root.join("verification/corpus/registered.jsonl");
+        write(&custom, "registered cases\n");
+
+        let compare = parse_expect(
+            "class semantic\npaths crates/base\ndetector result-mismatch\ncommand compare\ncases a\ncases-file verification/corpus/registered.jsonl\n",
+        )
+        .unwrap();
+        assert_eq!(
+            mutation_cases_path(root, &compare, Some(Path::new("verification/corpus/registered.jsonl"))).unwrap(),
+            custom
+        );
+
+        let conform_path = root.join("verification/corpus/world/registered.jsonl");
+        write(&conform_path, "registered conform cases\n");
+        let conform = parse_expect(
+            "class semantic\npaths crates/base\ndetector divergence:post\ncommand conform\ncorpus verification/corpus/world/registered.jsonl\nmode trace\ncases a\n",
+        )
+        .unwrap();
+        assert_eq!(
+            mutation_cases_path(root, &conform, Some(Path::new("verification/corpus/world/registered.jsonl"))).unwrap(),
+            conform_path
+        );
+
+        let default_compare = parse_expect(
+            "class semantic\npaths crates/base\ndetector result-mismatch\ncommand compare\ncases a\n",
+        )
+        .unwrap();
+        let error = mutation_cases_path(root, &default_compare, Some(Path::new("verification/corpus/registered.jsonl")))
+            .unwrap_err();
+        assert!(error.contains("not registered by this expectation"));
+    }
+
+    #[test]
+    fn unregistered_mutation_cases_fail_before_creating_evidence() {
+        let tree = source_subject_tree();
+        let root = &tree.0;
+        let mutation_dir = root.join("verification/corpus/mutations/sample");
+        write(&mutation_dir.join("mutation.patch"), "patch source\n");
+        write(&default_cases(root), "default cases\n");
+        write(
+            &mutation_dir.join("expect"),
+            "class semantic\npaths crates/base\ndetector result-mismatch\ncommand compare\ncases a\n",
+        );
+        let override_path = root.join("verification/corpus/unregistered.jsonl");
+        write(&override_path, "unregistered cases\n");
+        let evidence = root.join("evidence");
+        let error = match check(root, &mutation_dir, Path::new("unused-oracle"), Some(&override_path), &evidence) {
+            Err(error) => error,
+            Ok(_) => panic!("unregistered cases unexpectedly ran"),
+        };
+        assert!(error.contains("mutation --cases override is not registered by this expectation"));
+        assert!(!evidence.exists(), "case binding must be checked before evidence or engine-tree writes");
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn self_test_result_rejects_interruption_without_a_cargo_summary() {
+        let tree = source_subject_tree();
+        let name = "mutation::tests::named_self_test";
+        let interrupted = Command::new("sh")
+            .args(["-c", &format!("printf 'running 1 test\\ntest {name} ... FAILED\\n'; kill -TERM $$")])
+            .output()
+            .unwrap();
+        assert_eq!(interrupted.status.code(), None);
+        let interrupted = retained_process_output(&tree.0, "selftest-interrupted", "test", &CapturedProcessOutput::from(interrupted)).unwrap();
+        assert!(
+            self_test_log_passed(&interrupted, name).is_err(),
+            "a named FAILED line before signal termination is not a completed failing test"
+        );
+
+        let failed = Command::new("sh")
+            .args([
+                "-c",
+                &format!(
+                    "printf 'running 1 test\\ntest {name} ... FAILED\\n\\nfailures:\\n    {name}\\n\\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 67 filtered out; finished in 0.00s\\n'; exit 101"
+                ),
+            ])
+            .output()
+            .unwrap();
+        assert_eq!(failed.status.code(), Some(101));
+        let failed = retained_process_output(&tree.0, "selftest-failed", "test", &CapturedProcessOutput::from(failed)).unwrap();
+        assert_eq!(self_test_log_passed(&failed, name).unwrap(), false);
+
+        let failure_log = format!(
+            "running 1 test\ntest {name} ... FAILED\n\nfailures:\n    {name}\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 67 filtered out; finished in 0.00s\n"
+        );
+        let duplicate_summary = format!("{failure_log}test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 67 filtered out; finished in 0.00s\n");
+        assert!(named_test_result(duplicate_summary.as_bytes(), &[], Some(101), name).is_err());
+        let contradictory_summary = failure_log.replace(
+            "test result: FAILED. 0 passed; 1 failed",
+            "test result: ok. 1 passed; 0 failed",
+        );
+        assert!(named_test_result(contradictory_summary.as_bytes(), &[], Some(101), name).is_err());
+        let unrelated_result = failure_log.replace(
+            "test result:",
+            "test mutation::tests::other ... ok\ntest result:",
+        );
+        assert!(named_test_result(unrelated_result.as_bytes(), &[], Some(101), name).is_err());
+
+        let passed = Command::new("sh")
+            .args([
+                "-c",
+                &format!(
+                    "printf 'running 1 test\\ntest {name} ... ok\\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 67 filtered out; finished in 0.00s\\n'; exit 0"
+                ),
+            ])
+            .output()
+            .unwrap();
+        let passed = retained_process_output(&tree.0, "selftest-passed", "test", &CapturedProcessOutput::from(passed)).unwrap();
+        assert!(self_test_log_passed(&passed, name).unwrap());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn clean_baseline_retention_never_writes_through_a_mutations_symlink() {
+        use std::os::unix::fs::PermissionsExt;
+
+        let tree = source_subject_tree();
+        let evidence = tree.0.join("evidence");
+        let clean = evidence.join("clean-adapter");
+        write(&clean, "clean executable bytes\n");
+        std::fs::set_permissions(&clean, std::fs::Permissions::from_mode(0o755)).unwrap();
+        let outside_mutations = tree.0.join("outside/mutations");
+        std::fs::create_dir_all(&outside_mutations).unwrap();
+        std::fs::create_dir_all(&evidence).unwrap();
+        std::os::unix::fs::symlink(&outside_mutations, evidence.join("mutations")).unwrap();
+        let digest = evidence::digest_file(&clean).unwrap();
+        let outside_baseline = outside_mutations.join("baselines").join(format!("{digest}.a2-verification"));
+
+        assert!(retain_clean_baseline(&clean, &evidence).is_err());
+        assert!(!outside_baseline.exists(), "a symlinked retention parent must be rejected before writing");
     }
 
     #[test]
@@ -2302,12 +2853,31 @@ mod tests {
         let patch = mutation_dir.join("mutation.patch");
         let expect = mutation_dir.join("expect");
         write(&patch, "patch source\n");
+        let request = r#"{"v":1,"id":"a","profile":"reference-v1","op":{"mul-div":{"a":"7","b":"3","c":"2"}}}"#;
+        write(&default_cases(&source_root), &format!("{request}\n"));
         write(
             &expect,
             "class semantic\npaths crates/base\ndetector result-mismatch\ncommand compare\ncases a\n",
         );
         let patch_blake3 = evidence::digest_file(&patch).unwrap();
         let expect_blake3 = evidence::digest_file(&expect).unwrap();
+
+        let parsed_request = crate::wire::parse_request(request).unwrap();
+        let response = crate::wire::Response {
+            id: parsed_request.id.clone(),
+            profile: parsed_request.profile,
+            implementation: "test-oracle".into(),
+            outcome: crate::serve::execute(&parsed_request),
+        };
+        let oracle = source_root.join(".work/oracle.sh");
+        write_executable(
+            &oracle,
+            &format!("#!/bin/sh\ncat >/dev/null\nprintf '%s\\n' '{}'\n", crate::wire::encode_response(&response)),
+        );
+        let clean_report = serde_json::to_vec(&crate::compare::run(&oracle, &[request]).unwrap()).unwrap();
+        let mut mutant_report: serde_json::Value = serde_json::from_slice(&clean_report).unwrap();
+        mutant_report["cases"][0]["detector"] = serde_json::json!("result-mismatch");
+        let mutant_report = serde_json::to_vec(&mutant_report).unwrap();
 
         let clean_build = retained_output(&evidence_root, "sample", "clean.build", b"clean build\n", 0);
         let mutant_build = retained_output(&evidence_root, "sample", "mutant.build", b"mutant build\n", 0);
@@ -2320,7 +2890,7 @@ mod tests {
                 detectors: Vec::new(),
                 exit_code: Some(0),
                 output: CapturedProcessOutput { stdout: b"clean run\n".to_vec(), stderr: Vec::new(), exit_code: Some(0) },
-                report: Some(br#"{"cases":[{"id":"a"}]}"#.to_vec()),
+                report: Some(clean_report),
             },
         )
         .unwrap();
@@ -2333,7 +2903,7 @@ mod tests {
                 detectors: vec!["result-mismatch".into()],
                 exit_code: Some(1),
                 output: CapturedProcessOutput { stdout: b"mutant run\n".to_vec(), stderr: Vec::new(), exit_code: Some(1) },
-                report: Some(br#"{"cases":[{"id":"a","detector":"result-mismatch"}]}"#.to_vec()),
+                report: Some(mutant_report),
             },
         )
         .unwrap();
@@ -2501,14 +3071,14 @@ mod tests {
             &evidence_root,
             test_id,
             "clean.test",
-            format!("test {test_name} ... ok\n").as_bytes(),
+            format!("running 1 test\ntest {test_name} ... ok\n\ntest result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n").as_bytes(),
             0,
         );
         let mutant_test = retained_output(
             &evidence_root,
             test_id,
             "mutant.test",
-            format!("test {test_name} ... FAILED\n").as_bytes(),
+            format!("running 1 test\ntest {test_name} ... FAILED\n\nfailures:\n    {test_name}\n\ntest result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s\n").as_bytes(),
             101,
         );
         let self_test = MutationEvidence {
@@ -2642,25 +3212,32 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
 
         let tree = source_subject_tree();
-        let clean = tree.0.join("clean-adapter");
+        let evidence = tree.0.join("evidence");
+        let clean = evidence.join("clean-adapter");
         write(&clean, "clean executable bytes\n");
         std::fs::set_permissions(&clean, std::fs::Permissions::from_mode(0o751)).unwrap();
-        let evidence = tree.0.join("evidence");
 
         let retained = retain_clean_baseline(&clean, &evidence).unwrap();
         let mode = std::fs::symlink_metadata(&retained).unwrap().permissions().mode() & 0o777;
         assert_eq!(mode, 0o751);
 
         std::fs::set_permissions(&retained, std::fs::Permissions::from_mode(0o640)).unwrap();
-        assert!(retain_clean_baseline(&clean, &evidence)
+        let digest = evidence::digest_bytes(b"clean executable bytes\n");
+        assert!(verify_retained_baseline(&retained, &digest, 0o111)
             .unwrap_err()
             .contains("execute permissions differ"));
+        assert!(retain_clean_baseline(&clean, &evidence)
+            .unwrap_err()
+            .contains("retained artifact collision differs"));
 
         std::fs::set_permissions(&retained, std::fs::Permissions::from_mode(0o751)).unwrap();
         std::fs::write(&retained, "tampered executable bytes\n").unwrap();
-        assert!(retain_clean_baseline(&clean, &evidence)
+        assert!(verify_retained_baseline(&retained, &digest, 0o111)
             .unwrap_err()
             .contains("differs from its digest name"));
+        assert!(retain_clean_baseline(&clean, &evidence)
+            .unwrap_err()
+            .contains("retained artifact collision differs"));
     }
 
     #[test]
