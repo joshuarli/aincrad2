@@ -835,9 +835,9 @@ body { background-attachment: fixed; }
 .stage > .kind, .stage > .title, .stage > .orn { flex: none; }
 .stage > .fill { flex: 1 1 0; min-height: 0; }
 .stage.enter { animation: stage-in .34s var(--ease) both; }
-.foot { position: absolute; z-index: 3; bottom: var(--foot-b); width: var(--foot-w); }
-.verso .foot { left: var(--pad-vo); }
-.recto .foot { right: var(--pad-ro); }
+.page > .foot { position: absolute; z-index: 3; bottom: var(--foot-b); width: var(--foot-w); }
+.verso > .foot { left: var(--pad-vo); }
+.recto > .foot { right: var(--pad-ro); }
 
 /* the ribbons */
 .ribs { position: absolute; z-index: 6; left: var(--rib-left); top: 0; display: flex; gap: 4px; align-items: flex-start; }
@@ -929,7 +929,7 @@ html.resizing .sundial .dial * { transition: none !important; }
 #tips .tip { max-width: 292px; font-size: 13.5px; line-height: 1.45; }
 @media (max-width: 1300px), (max-height: 799px) { #tips .tip { max-width: 250px; font-size: 12.5px; } }
 
-.recto .foot .gz { grid-template-columns: 1.5fr 1fr 1fr; }
+.recto > .foot .gz { grid-template-columns: 1.5fr 1fr 1fr; }
 /* who is here: the all-people button stands at the head's right end, in the head's line */
 .peoplehere { position: relative; display: flex; flex-direction: column; }
 .peoplehere .allbar, .gives .allbar { position: absolute; top: -6px; right: 0; padding: 0; }
@@ -961,7 +961,7 @@ html.resizing .sundial .dial * { transition: none !important; }
    and the sundial on it, move with the fold */
 .folio[data-spread="wide"] .verso { flex: 1 1 0; }
 .folio[data-spread="wide"] .recto { flex: 2 1 0; padding-left: calc(var(--pad-rg) - 20px); padding-right: calc(var(--pad-ro) - 18px); }
-.folio[data-spread="wide"] .recto .foot { right: calc(var(--pad-ro) - 18px); }
+.folio[data-spread="wide"] .recto > .foot { right: calc(var(--pad-ro) - 18px); }
 .folio[data-spread="wide"] .sundial { left: 33.333%; }
 .folio[data-spread="wide"] .verso .foot { width: calc((100vw - 2 * var(--f-x)) / 3 - var(--pad-vo) - var(--sd-w) / 2 - 12px); }
 .folio[data-spread="wide"] .verso .foot .gz { grid-template-columns: 1fr; gap: 3px; }
