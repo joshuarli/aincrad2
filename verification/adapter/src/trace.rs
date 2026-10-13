@@ -466,71 +466,42 @@ pub(crate) fn validate_initialization_prefix(case: &CaseReport) -> Result<(), St
         return Ok(());
     };
 
-    let parsed = crate::wire::parse_record_with(raw_record, crate::wire::V2_LIMITS)
+    let parsed = crate::wire2::parse_reply(raw_record)
         .map_err(|error| format!("case {} has an invalid initialization record: {error}", case.id))?;
-    if crate::wire::encode_json(&parsed) != *raw_record {
+    let crate::wire2::Reply::Record(record) = parsed else {
+        return Err(format!("case {} initialization evidence is not a record", case.id));
+    };
+    if crate::wire2::comparable(&record) != *raw_record {
         return Err(format!("case {} initialization record is not canonical", case.id));
     }
-    let crate::wire::Json::Obj(fields) = parsed else {
-        return Err(format!("case {} has a non-object initialization record", case.id));
-    };
-    crate::wire::keys_exact(
-        &fields,
-        &["v", "kind", "id", "profile", "impl", "domain", "pre", "input", "result", "events", "random", "post"],
-    )
-    .map_err(|error| format!("case {} has an invalid initialization record: {error}", case.id))?;
-
-    let string = |index: usize| match &fields[index].1 {
-        crate::wire::Json::Str(value) => Ok(value.clone()),
-        _ => Err(format!("case {} has an invalid initialization record field", case.id)),
-    };
-    let domain = string(5)?;
     if !crate::wire::valid_id(&case.id)
-        || !matches!(&fields[0].1, crate::wire::Json::Num(version) if version == "2")
-        || string(1)? != "init"
-        || string(2)? != format!("{}.init", case.id)
-        || Profile::of_id(&string(3)?).is_none()
-        || !string(4)?.is_empty()
-        || domain.is_empty()
-        || domain.len() > 64
-        || !domain.starts_with(|c: char| c.is_ascii_lowercase())
-        || !domain.bytes().all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
-        || !matches!(&fields[6].1, crate::wire::Json::Null)
+        || !crate::wire::valid_id(&record.id)
+        || record.kind != crate::wire2::Kind::Init
+        || record.id != format!("{}.init", case.id)
+        || crate::ops::find_domain(&record.domain).is_none()
+        || !matches!(&record.pre, crate::wire::Json::Null)
     {
         return Err(format!("case {} has a malformed comparable initialization record", case.id));
     }
-    crate::wire2::check_projection(&fields[7].1)
+    crate::wire2::check_projection(&record.input)
         .map_err(|error| format!("case {} initialization parameters are invalid: {error}", case.id))?;
-    if !matches!(&fields[9].1, crate::wire::Json::Arr(items) if items.is_empty())
-        || !matches!(&fields[10].1, crate::wire::Json::Arr(items) if items.is_empty())
-    {
+    if !record.events.is_empty() || !record.random.is_empty() {
         return Err(format!("case {} initialization record carries events or random draws", case.id));
     }
 
-    let valid_text_payload = |payload: &[(String, crate::wire::Json)], expected: &str| {
-        payload.len() == 1
-            && payload[0].0 == expected
-            && matches!(&payload[0].1, crate::wire::Json::Str(value) if !value.is_empty())
-    };
-    let applied = match &fields[8].1 {
-        crate::wire::Json::Obj(result) => match result.as_slice() {
-            [(variant, crate::wire::Json::Obj(payload))] if variant == "applied" && payload.is_empty() => true,
-            [(variant, crate::wire::Json::Obj(payload))]
-                if variant == "refused" && valid_text_payload(payload, "class") => false,
-            [(variant, crate::wire::Json::Obj(payload))]
-                if variant == "unsupported" && valid_text_payload(payload, "feature") => false,
-            [(variant, crate::wire::Json::Obj(payload))]
-                if variant == "integrity-failure" && valid_text_payload(payload, "class") => false,
-            _ => return Err(format!("case {} has an invalid initialization result", case.id)),
-        },
+    let applied = match &record.result {
+        crate::wire::ResultClass::Applied(crate::wire::Json::Obj(payload)) if payload.is_empty() => true,
+        crate::wire::ResultClass::Refused(class) if !class.is_empty() => false,
+        crate::wire::ResultClass::Unsupported(feature) if !feature.is_empty() => false,
+        crate::wire::ResultClass::IntegrityFailure(class) if !class.is_empty() => false,
         _ => return Err(format!("case {} has an invalid initialization result", case.id)),
     };
-    let has_state = !matches!(&fields[11].1, crate::wire::Json::Null);
+    let has_state = !matches!(&record.post, crate::wire::Json::Null);
     if applied != has_state {
         return Err(format!("case {} initialization result disagrees with its post-state", case.id));
     }
     if has_state {
-        crate::wire2::check_projection(&fields[11].1)
+        crate::wire2::check_projection(&record.post)
             .map_err(|error| format!("case {} initialization post-state is invalid: {error}", case.id))?;
     }
 
@@ -553,6 +524,9 @@ pub(crate) fn validate_initialization_prefix(case: &CaseReport) -> Result<(), St
     } else {
         if !case.prefix.is_empty() || case.steps_agreed != 0 {
             return Err(format!("case {} has a prefix after initialization produced no state", case.id));
+        }
+        if case.status == Status::Pass && matches!(&record.result, crate::wire::ResultClass::Unsupported(_)) {
+            return Err(format!("case {} passes after unsupported initialization", case.id));
         }
         if case.status == Status::Pass && case.steps_requested != 0 {
             return Err(format!("case {} passes nonempty work without an initialized state", case.id));
