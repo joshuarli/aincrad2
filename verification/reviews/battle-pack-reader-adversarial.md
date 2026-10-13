@@ -1,8 +1,11 @@
 # BattlePack format 17 independent adversarial review
 
-Status: native authority audit and independent controls prepared; committed
-reader comparison pending. This is a review of the standalone wire reader,
-not battle execution, release qualification, or a universal reader theorem.
+Status: standalone reader `faf384b3` is approved within the bounded scope
+below and matches all 1,343 independent paired
+controls. The original enum-container defect is independently reproduced
+in scratch and corrected in that checkpoint. Retained owner guards remain
+pending their separate checkpoint. This is a review of the standalone wire
+reader, not battle execution, release qualification, or a universal reader theorem.
 
 ## Authority and scope
 
@@ -13,7 +16,10 @@ Serde types in `expr.rs`, `work.rs`, `ids.rs`, `tempo.rs`, and the
 `crates/base/src/decode.rs`; Postcard 1.1.3 supplies actual primitive and enum
 decoding. These sources were compared against the cached native artifact
 family's source tree before using that family. No differences were found in
-the seven relevant files.
+the seven relevant files. The same seven-file graph has zero changes between
+main `359dbe47` and `c3940348`; the cached source tree also matches the latter
+for those files. This narrowly establishes cache applicability to this wire
+review, not qualification of a current engine executable or release.
 
 The independent executable calls actual `BattlePack::to_bytes` and
 `BattlePack::from_bytes_bounded`; it does not reimplement native deserialization.
@@ -25,10 +31,11 @@ All native `Decode` subvariants normalize to the reader's single `decode`
 variant. Magic, found/expected format, trailing-byte count, and limit kind and
 maximum are compared exactly.
 
-Only the two new owner files, `Aincrad/Content/BattlePackReader.lean` and
-`BattlePackReaderTests.lean`, are in the reader review scope. This review owns
-only this Markdown document. It does not approve existing release routing or
-change any registry, contract, profile, production source, or corpus.
+The present approval covers `Aincrad/Content/BattlePackReader.lean` only.
+The separate owner `BattlePackReaderTests.lean` remains pending and will require
+its own guard audit addendum. This review owns only this Markdown document.
+It does not approve existing release routing or change any registry, contract,
+profile, production source, or corpus.
 
 ## Independently inventoried wire contract
 
@@ -132,7 +139,39 @@ The native 131-Cmp control succeeds at 817 items, and 132 fails.
 The coordinator received the finding before any writer
 changes. The required repair opens/closes a payload container without adding
 another deserializer call. Executable Lean reproduction and the committed
-correction remain pending.
+correction were then checked against `faf384b3`.
+
+The corrected reader passes all 1,343 paired controls: 306 successful complete
+projections and 1,037 error controls, including both
+131-entry payload-container positives and their 132-entry negatives. A scratch
+copy reverts only `tupleValue` and `structValue` to the original member-parsing
+behavior, using a separate namespace and module. It compiles successfully and
+fails four of eight selected container controls: 44 and 131 Strain effects,
+and 33 and 131 Cmp predicates. Its small positives and 132-entry negatives
+still match. This is a real acceptance discrepancy, not a compile failure.
+No owner source file was changed for this check.
+
+A separate comparator control changes only the native expected full-pack
+name while preserving the bytes, expected acceptance, and accounting. The
+paired checker rejects that one-field difference. Thus complete projection
+comparison detects a wrong decoded value even when acceptance and counters
+match. These scratch controls are bounded review diagnostics, not registered
+mutation evidence.
+
+The focused paired command, run with the owner's existing compiled Lean
+package, was:
+
+```sh
+TMPDIR=/home/josh/d/aincrad2/.work/tmp \
+lake -d /home/josh/d/aincrad2/.work/wt/battle-pack-reader/verification/lean \
+  env lean --run /home/josh/d/aincrad2/.work/tmp/review-battle-pack/Paired.lean \
+  /home/josh/d/aincrad2/.work/tmp/review-battle-pack/controls.jsonl
+```
+
+The result is `paired: 1343 controls, 0 mismatches`. Successful cases compare
+the complete JSON value and exact item/text-byte counters, with zero depth and
+no open container at return. No workspace-wide Lake build or native suite was
+run.
 
 The successful-state reader interface does not represent a poisoned native
 budget's retained first failure. Error-path budget counters are also not
