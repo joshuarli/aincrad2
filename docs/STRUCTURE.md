@@ -1,10 +1,9 @@
 # Repository structure and contracts
 
-aincrad2 is one Rust monorepo: the simulation, its native tools and a local realm
-server. This document owns the crate list, the dependency boundaries, the table of
-formats and versions, and the shape of the gate. The browser build, the MCP server,
-the TypeScript toolchain and the generated TypeScript and JSON Schema contracts were
-removed (D52, D53); the observer that replaces them is in [ROADMAP.md](ROADMAP.md).
+aincrad2 is a Rust monorepo for the simulation, native tools and local realm server.
+The development-only `verification/` tree is a separate Lean and Rust workspace. This
+document owns the crate list, dependency boundaries, formats, versions and change
+checklists.
 
 ## 1. Principles
 
@@ -64,12 +63,15 @@ aincrad2/
 │   ├── apothecary/ cast/ garden/ icons/ larder/ whimsy/   floor-independent definitions
 │   └── cards/            content-card packs as received (JSON); not compiled
 ├── experiments/          content overlays, batch configs and report scripts
+├── verification/         separate Lean specification, Rust adapter and bounded evidence corpus
 ├── tests/
 │   ├── battle/           test layer over the battle rules (content/), scenarios/, floors/
 │   ├── cards/sample/     a small card pack for the card checker's tests and the pack prompt
 │   └── conformance/      protocol wire fixtures the protocol tests round-trip
 └── docs/
 ```
+
+The verification workspace and its limits are described in [verification/README.md](../verification/README.md).
 
 ## 3. Dependency boundaries
 
@@ -216,3 +218,11 @@ and make `ld.mold` available. Other targets keep their platform linker.
 - **Crate.** Only for a dependency set worth isolating or a contract other code should
   depend on without the implementation. Inherit workspace package and lints; add it to
   the layout blocks of `AGENTS.md` and this document.
+
+## 9. Code conventions
+
+- Persistent identities use typed newtype IDs; runtime identity is never a string ([architecture.md](architecture.md)).
+- Individual creature, item and floor values belong in content. Application-wide balance and runtime policy defaults belong in `crates/base/src/calibration.rs`; runtime reads compiled pack values, not profiles ([TUNING.md](TUNING.md)).
+- Fights resolve in `a2-battle`; only `a2_sim::bridge` may know both the world and battle engine ([BATTLE.md](BATTLE.md)).
+- Each authored content item has its own file. Bump the owning protocol or pack version when an old file would otherwise be misread (§4).
+- Do not add rustfmt configuration, formatter commands or format targets. Clippy is not a gate.

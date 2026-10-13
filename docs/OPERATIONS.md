@@ -1,5 +1,13 @@
 # Local realm operations
 
+## Try the laboratory from a source checkout
+
+`make setup` installs the pinned Rust toolchain. `make run SEED=1 DAYS=90` builds the
+local iteration tool and writes an offline history under a new `runs/run.*` directory;
+`make history` re-renders the newest run. For CLI inspection, use
+`target/iteration/worldlab --help`. There is no packaged end-user binary in this
+repository; the local realm server below is an operator interface, not a public service.
+
 `a2-server` owns one private `a2-runtime::GameSession` per writer. It loads an
 immutable release through `a2-release`; its production dependency graph reaches
 neither Cardinal nor Worldlab. PostgreSQL holds the recovery journal, complete
@@ -174,9 +182,12 @@ window, and no zero-loss guarantee is made.
 ## Development loop
 
 Cheapest first; each is a subset of the next, and only `make ci` is the gate.
+`make determinism` checks repeatability, not gameplay quality; judge intended behavior
+drift with multi-seed `worldlab batch` and `worldlab compare`. A single seed is only a
+smoke run. The gate keeps no pinned baseline hashes, so intentional behavior changes do
+not need an acknowledgement step ([architecture.md](architecture.md) §9).
 
-- `make quick` (about two minutes on a warm build; three to four times that while other
-  lanes compile): every test target compiles, then the core crates' tests run without the
+- `make quick`: every test target compiles, then the core crates' tests run without the
   ones listed in `tools/slow-tests.txt`. The crates it leaves out and why are named beside
   `QUICK_EXCLUDE` in the `Makefile`; nothing is weakened, `make test` runs everything.
   Crates are excluded rather than selected with `-p` because cargo resolves features over
@@ -203,11 +214,8 @@ one `REFS ...` line with the paths and the commit. After a record-format change 
 Re-render a ref with its own program: `runs/refN/worldlab history runs/refN/r3 --assets
 crates/worldlab/src/report -o runs/refN/h.html`.
 
-### Worktree disk
+### Worktree builds
 
-Each worktree has its own `target/`: 25 to 40 GB after a day of edits (38 GB measured, 24 GB after
-`make clean-incremental`). The incremental caches are the largest part and also what makes a
-rebuild after an edit take under a minute and not three, so drop them when `df` falls below
-40 GB and not before: `make clean-incremental` keeps the current builds and binaries.
-`cargo clean --profile iteration-test` drops the test builds as well; run it when a lane ends.
-Never point two worktrees at one `CARGO_TARGET_DIR`; they would rebuild each other's crates.
+Keep Cargo targets local to each worktree; a shared `CARGO_TARGET_DIR` makes builds interfere.
+`make clean-incremental` removes incremental caches while keeping built binaries. Run
+`cargo clean --profile iteration-test` to remove the iteration test artifacts.
