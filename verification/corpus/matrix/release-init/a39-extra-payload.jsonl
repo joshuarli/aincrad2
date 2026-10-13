@@ -1,0 +1,2 @@
+{"v":2,"kind":"init","id":"a39-release-init-extra-payload","profile":"reference-v1","domain":"release","params":{"release":"release/a39-extra-payload","schema":"release.params/1"}}
+{"v":2,"kind":"init","id":"a39-release-init-extra-payload-control","profile":"reference-v1","domain":"release","params":{"release":"release/a39-control","schema":"release.params/1"}}
