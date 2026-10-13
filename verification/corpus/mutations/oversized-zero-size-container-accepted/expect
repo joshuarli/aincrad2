@@ -1,0 +1,7 @@
+class semantic
+paths crates/base
+# Removing the item charge lets the bounded decoder accept an oversized zero-size sequence.
+# Detector: comparison disagrees on cases with a zero-size sequence element.
+cases-file verification/corpus/mutations/oversized-zero-size-accepted/cases.jsonl
+detector result-mismatch
+cases mut-2 mut-3 mut-4 mut-5 mut-6 mut-7 mut-8 mut-9 mut-10

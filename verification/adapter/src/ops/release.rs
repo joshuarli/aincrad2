@@ -28,6 +28,159 @@ const STATE_SCHEMA: &str = "release/1";
 const UNMODELED: [&str; 4] =
     ["calibration.identity-bytes", "calibration.players-floors", "packs.body", "profile.controls"];
 
+/// How one extracted release field reaches the adapter's transition state. This is
+/// separate from `Driver::fields`: the held state has only a path and a decoded release,
+/// while the extraction reader consumes nested fields before producing this summary.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum ExtractionProjection {
+    Exact { path: &'static str },
+    Summary { path: &'static str, reason: &'static str },
+    NotExported { reason: &'static str },
+}
+
+/// The state projection is intentionally smaller than the independent reader's decoded
+/// value. Keep every modeled extraction field classified here so coverage cannot mistake
+/// a count or digest summary for the underlying value.
+pub(crate) fn extraction_projection(field: &str) -> Option<ExtractionProjection> {
+    use ExtractionProjection as P;
+    Some(match field {
+        "BuildInputs.calibration_digest" => P::Exact { path: "build_inputs.calibration_digest" },
+        "BuildInputs.development_variant" => P::Summary {
+            path: "build_inputs.development_variant",
+            reason: "only presence is exported; variant contents are not carried",
+        },
+        "BuildInputs.floors" => P::Exact { path: "build_inputs.floors" },
+        "BuildInputs.format" => P::Exact { path: "build_inputs.format" },
+        "BuildInputs.overlays" => P::Summary {
+            path: "build_inputs.overlay_count,build_inputs.overlay_source_count",
+            reason: "counts do not preserve overlay names, paths or digests",
+        },
+        "BuildInputs.players" => P::Exact { path: "build_inputs.players" },
+        "BuildInputs.producer" => P::Summary {
+            path: "build_inputs.producer",
+            reason: "raw source commit and toolchain are replaced by digests",
+        },
+        "BuildInputs.sources" => P::Summary {
+            path: "build_inputs.source_count",
+            reason: "the source count does not preserve source paths or digests",
+        },
+        "CalibrationProfile.format" => P::Exact { path: "calibration.profile_format" },
+        "CalibrationProfile.parent_digest" => P::Exact { path: "calibration.profile_parent_digest" },
+        "CodexPack.world_fingerprint" => P::Exact { path: "packs[codex].header_fingerprint" },
+        "DevelopmentVariant.baseline_world_overlays" => P::NotExported {
+            reason: "development variant contents are reduced to a presence flag",
+        },
+        "DevelopmentVariant.disabled_subsystems" => P::NotExported {
+            reason: "development variant contents are reduced to a presence flag",
+        },
+        "DevelopmentVariant.format" => P::NotExported {
+            reason: "development variant contents are reduced to a presence flag",
+        },
+        "DevelopmentVariant.numeric_override" => P::NotExported {
+            reason: "development variant contents are reduced to a presence flag",
+        },
+        "EdgeDef.from" => P::Summary {
+            path: "packs[world].extra.edge_endpoints_blake3",
+            reason: "endpoint pairs are hashed; individual endpoints are not carried",
+        },
+        "EdgeDef.id" => P::Summary {
+            path: "packs[world].extra.edge_count",
+            reason: "the count does not preserve edge identifiers",
+        },
+        "EdgeDef.to" => P::Summary {
+            path: "packs[world].extra.edge_endpoints_blake3",
+            reason: "endpoint pairs are hashed; individual endpoints are not carried",
+        },
+        "EffectiveCalibration.battle_fingerprint" => P::Exact { path: "calibration.battle_fingerprint" },
+        "EffectiveCalibration.calibration_description" => P::Summary {
+            path: "calibration.description_bytes",
+            reason: "only the byte length is exported",
+        },
+        "EffectiveCalibration.calibration_digest" => P::Exact { path: "calibration.calibration_digest" },
+        "EffectiveCalibration.calibration_identity_hex" => P::Summary {
+            path: "calibration.identity_bytes",
+            reason: "only the decoded byte length is exported",
+        },
+        "EffectiveCalibration.floors" => P::Exact { path: "calibration.floors" },
+        "EffectiveCalibration.format" => P::Exact { path: "calibration.format" },
+        "EffectiveCalibration.players" => P::Exact { path: "calibration.players" },
+        "EffectiveCalibration.profile" => P::Summary {
+            path: "calibration.profile_format,calibration.profile_parent_digest",
+            reason: "profile controls are not carried",
+        },
+        "EffectiveCalibration.profile_digest" => P::Exact { path: "calibration.profile_digest" },
+        "EffectiveCalibration.world_fingerprint" => P::Exact { path: "calibration.world_fingerprint" },
+        "EngineDescriptor.engine_contract_version" => P::Exact { path: "manifest.engine.contract" },
+        "EngineDescriptor.required_causal_features" => P::Summary {
+            path: "manifest.engine.required_causal_features",
+            reason: "feature names are replaced by their BLAKE3 digests",
+        },
+        "EngineDescriptor.semantics_source_id" => P::Exact { path: "manifest.engine.semantics_source_id" },
+        "EngineDescriptor.supported_time_contract" => P::NotExported {
+            reason: "the reader validates the fixed time contract; transition state omits it",
+        },
+        "LocationDef.encounter_table" => P::NotExported {
+            reason: "the body reader decodes this reference but does not decode its table target; the transition projection omits it",
+        },
+        "LocationDef.id" => P::Summary {
+            path: "packs[world].extra.location_count",
+            reason: "the count does not preserve location identifiers",
+        },
+        "LocationDef.level_max" => P::NotExported {
+            reason: "the independent body reader uses the range during validation; the transition projection omits it",
+        },
+        "LocationDef.level_min" => P::NotExported {
+            reason: "the independent body reader uses the range during validation; the transition projection omits it",
+        },
+        "NumericOverride.canonical_selector" => P::NotExported {
+            reason: "numeric overrides are not carried beyond the development-variant presence flag",
+        },
+        "NumericOverride.value_decimal" => P::NotExported {
+            reason: "numeric overrides are not carried beyond the development-variant presence flag",
+        },
+        "PayloadEntry.blake3" => P::Exact { path: "manifest.entries[].blake3" },
+        "PayloadEntry.format_version" => P::Exact { path: "manifest.entries[].format_version" },
+        "PayloadEntry.length_decimal" => P::Exact { path: "manifest.entries[].length" },
+        "PayloadEntry.path" => P::Exact { path: "manifest.entries[].path" },
+        "PayloadEntry.role" => P::Exact { path: "manifest.entries[].role" },
+        "ProducerIdentity.dirty" => P::Exact { path: "build_inputs.producer.dirty" },
+        "ProducerIdentity.producer_source_id" => P::Exact { path: "build_inputs.producer.producer_source_id" },
+        "ProducerIdentity.semantics_source_id" => P::Exact { path: "build_inputs.producer.semantics_source_id" },
+        "ProducerIdentity.source_commit" => P::Summary {
+            path: "build_inputs.producer.source_commit_blake3",
+            reason: "the raw source commit is replaced by its BLAKE3 digest",
+        },
+        "ProducerIdentity.toolchain" => P::Summary {
+            path: "build_inputs.producer.toolchain_blake3",
+            reason: "the raw toolchain string is replaced by its BLAKE3 digest",
+        },
+        "ReleaseCore.engine_requirement" => P::Summary {
+            path: "manifest.engine",
+            reason: "the supported time contract is omitted and causal feature names are hashed",
+        },
+        "ReleaseCore.entries" => P::Exact { path: "manifest.entries" },
+        "ReleaseCore.origin" => P::Exact {
+            path: "manifest.origin_class,manifest.recipe_digest",
+        },
+        "ReleaseManifest.core" => P::Summary {
+            path: "manifest.engine,manifest.entries,manifest.origin_class,manifest.recipe_digest",
+            reason: "the core is projected by components; engine time is omitted and feature names are hashed",
+        },
+        "ReleaseManifest.release_format" => P::Exact { path: "manifest.release_format" },
+        "ReleaseManifest.release_id" => P::Exact { path: "manifest.release_id" },
+        "ReleaseOrigin.class" => P::Exact { path: "manifest.origin_class" },
+        "ReleaseOrigin.recipe_digest" => P::Exact { path: "manifest.recipe_digest" },
+        "SourceGroup.name" => P::NotExported { reason: "source group names are not carried; only group counts are exported" },
+        "SourceGroup.sources" => P::NotExported { reason: "source group paths and digests are not carried; only counts are exported" },
+        "SourceInput.blake3" => P::NotExported { reason: "source paths and digests are not carried; only source counts are exported" },
+        "SourceInput.path" => P::NotExported { reason: "source paths and digests are not carried; only source counts are exported" },
+        "StoryPack.world_fingerprint" => P::Exact { path: "packs[story].header_fingerprint" },
+        "TellingPack.world_fingerprint" => P::Exact { path: "packs[telling].header_fingerprint" },
+        "pack-frame.magic+format" => P::Exact { path: "packs[].magic,packs[].format" },
+        _ => return None,
+    })
+}
+
 pub struct Held {
     /// The directory the release was read from, as it was named at `init`.
     root: PathBuf,
@@ -858,6 +1011,26 @@ mod tests {
     }
 
     #[test]
+    fn every_modeled_release_field_has_an_honest_transition_projection_class() {
+        let extraction: serde_json::Value = serde_json::from_str(include_str!("../../../extraction/release.json"))
+            .expect("release extraction register parses");
+        let entries = extraction["entries"].as_array().expect("release extraction entries");
+        let modeled: Vec<_> = entries
+            .iter()
+            .filter(|entry| entry["status"] == "modeled")
+            .collect();
+        assert_eq!(modeled.len(), 63);
+        for entry in modeled {
+            let production = entry["production"].as_str().expect("production field name");
+            assert!(entry["spec"].as_str().is_some(), "{production} has no independent-reader field");
+            assert!(extraction_projection(production).is_some(), "{production} has no transition projection classification");
+        }
+        assert!(matches!(extraction_projection("EdgeDef.from"), Some(ExtractionProjection::Summary { .. })));
+        assert!(matches!(extraction_projection("DevelopmentVariant.numeric_override"), Some(ExtractionProjection::NotExported { .. })));
+        assert!(matches!(extraction_projection("PayloadEntry.blake3"), Some(ExtractionProjection::Exact { .. })));
+    }
+
+    #[test]
     fn each_projection_rule_names_its_violation() {
         let zero = || text("0".repeat(64));
         let cases: [(&[&str], Json, &str); 3] = [
@@ -890,6 +1063,24 @@ mod tests {
             class_of(&ReleaseError::PackLinkMismatch { message: "story.pack world fingerprint x, expected y".into() }),
             "pack-link-mismatch-story"
         );
+    }
+
+    #[test]
+    fn stale_attestation_reuse_is_refused() {
+        let projection = fixture_projection();
+        let manifest_digest = text("0".repeat(64));
+        let release_id = path(&projection, &["manifest", "release_id"])
+            .and_then(|value| as_str(Some(value)))
+            .expect("fixture release id")
+            .to_string();
+        let mut state = State::Projected(projection);
+        let input = Json::Obj(vec![(
+            "attest".to_string(),
+            sorted(vec![("manifest_digest", manifest_digest), ("release_id", text(release_id))]),
+        )]);
+        let mut random = Random::new(&[]);
+        let stepped = DOMAIN.step(&mut state, &input, &mut random).expect("attestation input is valid");
+        assert_eq!(stepped.result, ResultClass::Refused("stale-manifest-digest".to_string()));
     }
 
     #[test]

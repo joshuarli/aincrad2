@@ -284,6 +284,24 @@ theorem planFault_none (v : View) (h : planFault v = none) :
   · intro s hsm
     simpa using List.all_eq_true.1 hs s hsm
 
+/-- The decoded showcase body-plan entry has two independent head branches, each with
+its own eye, and the compiled capacity totals agree with those seven parts. -/
+private def showcasePlanInstance : Plan :=
+  { parts := [
+      ⟨none, [2, 3, 5], none, 26, 150, [0, 1, 26], [(7, 1000), (1, 1000), (6, 1000)]⟩,
+      ⟨some 0, [2, 3, 5, 6], none, 68, 40, [10, 24, 68], []⟩,
+      ⟨some 1, [2, 3, 5, 9], some 70, 69, 60, [7, 69], []⟩,
+      ⟨some 0, [2, 3, 5, 6], none, 71, 40, [10, 24, 71], []⟩,
+      ⟨some 3, [2, 3, 5, 9], some 70, 72, 60, [7, 72], []⟩,
+      ⟨some 2, [2, 3, 21], none, 22, 15, [8, 21, 22], [(5, 500)]⟩,
+      ⟨some 4, [2, 3, 21], none, 23, 15, [8, 21, 23], [(5, 500)]⟩],
+    capacityFull := [0, 1000, 0, 0, 0, 1000, 1000, 1000, 0],
+    stumpBleed := 4,
+    stumpTreat := some 25 }
+
+theorem showcase_plan_instance_valid : planOk 302 9 showcasePlanInstance = true := by
+  decide
+
 /-- Satisfiable: a single-part body with one capacity and one tag. -/
 theorem plan_witness :
     let part : Part := ⟨none, [], none, 0, 5, [0], [(0, 3)]⟩
