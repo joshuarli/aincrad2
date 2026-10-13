@@ -4,7 +4,10 @@
 //! projection map, the observed projection and reader inventory before passing
 //! those typed values here.
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+use serde::Serialize;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum ValueKind {
     Bool,
     Text,
@@ -20,7 +23,8 @@ pub enum ValueKind {
     JsonTree,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum Unit {
     None,
     Bytes,
@@ -32,7 +36,8 @@ pub enum Unit {
     ContentId,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum Identity {
     None,
     ReleaseId,
@@ -56,7 +61,8 @@ pub enum Identity {
     CausalFeature,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum Order {
     None,
     Preserved,
@@ -65,7 +71,8 @@ pub enum Order {
     DenseIndex,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum VariantSet {
     None,
     PayloadRole,
@@ -75,7 +82,7 @@ pub enum VariantSet {
 
 /// A normalized value shape. Rust widths and Lean bounds use the same `bits` value;
 /// this records the value domain, not either language's storage representation.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
 pub struct Shape {
     pub kind: ValueKind,
     pub bits: Option<u16>,
@@ -238,7 +245,8 @@ impl Shape {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum ProjectionClass {
     Exact,
     Summary,
@@ -593,7 +601,9 @@ pub struct CensusField {
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ProjectionObservation {
     pub path: String,
-    pub shape: Shape,
+    /// `None` means the output path was observed, but no independent evidence
+    /// establishes its semantic shape, unit, identity, or ordering.
+    pub shape: Option<Shape>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -603,7 +613,8 @@ pub struct EnumEvidence {
     pub reader_variants: Vec<String>,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "kebab-case")]
 pub enum Finding {
     CensusDrift { expected: usize, observed: usize },
     ModeledCountDrift { expected: usize, observed: usize },
@@ -627,7 +638,7 @@ pub enum Finding {
     DuplicateProjection { field: String },
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct FieldExample {
     pub field: &'static str,
     pub class: ProjectionClass,
@@ -638,7 +649,7 @@ pub struct FieldExample {
     pub note: &'static str,
 }
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize)]
 pub struct CheckReport {
     pub census_rows: usize,
     pub modeled_rows: usize,
@@ -681,13 +692,13 @@ fn projection_components(contract: &FieldContract) -> Vec<ProjectionComponent> {
 }
 
 /// Validate census coverage, the production map snapshot, projected path shapes, and
-/// the source/reader value domains. `observed_claims` and `observed_paths` are supplied
-/// from the actual release driver after its file reads have completed.
+/// the source/reader value domains. `None` for observations means that evidence was not
+/// collected; an observed path with no shape proves presence only, not semantic shape.
 pub fn check(
     census: &[CensusField],
     observed_claims: &[(String, Option<ProjectionClaim>)],
-    observed_paths: &[ProjectionObservation],
-    enum_evidence: &[EnumEvidence],
+    observed_paths: Option<&[ProjectionObservation]>,
+    enum_evidence: Option<&[EnumEvidence]>,
 ) -> CheckReport {
     let mut report = CheckReport {
         census_rows: census.len(),
@@ -807,15 +818,19 @@ pub fn check(
                         observed: contract.projected_shape.unwrap_or_else(|| Shape::new(ValueKind::JsonTree)),
                     });
                 }
-                for component in projection_components(contract) {
-                    if let Some(observed_path) = observed_paths.iter().find(|observed| observed.path == component.path) {
-                        if let Some(finding) = compare_shape(contract.production, "observed projection", component.shape, observed_path.shape) {
-                            report.findings.push(finding);
+                if let Some(observed_paths) = observed_paths {
+                    for component in projection_components(contract) {
+                        if let Some(observed_path) = observed_paths.iter().find(|observed| observed.path == component.path) {
+                            if let Some(observed_shape) = observed_path.shape {
+                                if let Some(finding) = compare_shape(contract.production, "observed projection", component.shape, observed_shape) {
+                                    report.findings.push(finding);
+                                }
+                            }
+                        } else {
+                            report.findings.push(Finding::MissingProjection {
+                                field: format!("{} at {}", contract.production, component.path),
+                            });
                         }
-                    } else {
-                        report.findings.push(Finding::MissingProjection {
-                            field: format!("{} at {}", contract.production, component.path),
-                        });
                     }
                 }
             }
@@ -830,18 +845,22 @@ pub fn check(
                 if observed.reason.is_none_or(str::is_empty) {
                     report.findings.push(Finding::MismatchedSummary { field: contract.production.to_owned(), detail: "summary has no loss reason".to_owned() });
                 }
-                for component in projection_components(contract) {
-                    if let Some(observed_path) = observed_paths.iter().find(|observed| observed.path == component.path) {
-                        if compare_shape(contract.production, "observed summary", component.shape, observed_path.shape).is_some() {
-                            report.findings.push(Finding::MismatchedSummary {
-                                field: contract.production.to_owned(),
-                                detail: format!("{} has {:?}, expected {:?}", component.path, observed_path.shape, component.shape),
+                if let Some(observed_paths) = observed_paths {
+                    for component in projection_components(contract) {
+                        if let Some(observed_path) = observed_paths.iter().find(|observed| observed.path == component.path) {
+                            if let Some(observed_shape) = observed_path.shape {
+                                if compare_shape(contract.production, "observed summary", component.shape, observed_shape).is_some() {
+                                    report.findings.push(Finding::MismatchedSummary {
+                                        field: contract.production.to_owned(),
+                                        detail: format!("{} has {:?}, expected {:?}", component.path, observed_shape, component.shape),
+                                    });
+                                }
+                            }
+                        } else {
+                            report.findings.push(Finding::MissingProjection {
+                                field: format!("{} at {}", contract.production, component.path),
                             });
                         }
-                    } else {
-                        report.findings.push(Finding::MissingProjection {
-                            field: format!("{} at {}", contract.production, component.path),
-                        });
                     }
                 }
             }
@@ -875,37 +894,39 @@ pub fn check(
         seen_claims.push(field);
     }
 
-    for set in [VariantSet::PayloadRole, VariantSet::OriginClass, VariantSet::Subsystem] {
-        let matching: Vec<&EnumEvidence> = enum_evidence.iter().filter(|evidence| evidence.set == set).collect();
-        if matching.is_empty() {
-            report.findings.push(Finding::MissingVariantEvidence { set });
-            continue;
-        }
-        if matching.len() > 1 {
-            report.findings.push(Finding::VariantSetMismatch {
-                set,
-                missing_source: Vec::new(),
-                extra_source: vec!["duplicate evidence".to_owned()],
-                missing_reader: Vec::new(),
-                extra_reader: Vec::new(),
-            });
-            continue;
-        }
-        let evidence = matching[0];
-        let Some(expected) = expected_variants(set) else { continue };
-        let (missing_source, extra_source) = diff_variants(expected, &evidence.source_variants);
-        let (missing_reader, extra_reader) = diff_variants(expected, &evidence.reader_variants);
-        if !missing_source.is_empty() || !extra_source.is_empty() || !missing_reader.is_empty() || !extra_reader.is_empty() {
-            report.findings.push(Finding::VariantSetMismatch { set, missing_source, extra_source, missing_reader, extra_reader });
-        }
-        for (side, observed) in [("source", &evidence.source_variants), ("reader", &evidence.reader_variants)] {
-            if expected != observed {
-                report.findings.push(Finding::VariantOrderMismatch {
+    if let Some(enum_evidence) = enum_evidence {
+        for set in [VariantSet::PayloadRole, VariantSet::OriginClass, VariantSet::Subsystem] {
+            let matching: Vec<&EnumEvidence> = enum_evidence.iter().filter(|evidence| evidence.set == set).collect();
+            if matching.is_empty() {
+                report.findings.push(Finding::MissingVariantEvidence { set });
+                continue;
+            }
+            if matching.len() > 1 {
+                report.findings.push(Finding::VariantSetMismatch {
                     set,
-                    side,
-                    expected: expected.iter().map(|token| (*token).to_owned()).collect(),
-                    observed: observed.clone(),
+                    missing_source: Vec::new(),
+                    extra_source: vec!["duplicate evidence".to_owned()],
+                    missing_reader: Vec::new(),
+                    extra_reader: Vec::new(),
                 });
+                continue;
+            }
+            let evidence = matching[0];
+            let Some(expected) = expected_variants(set) else { continue };
+            let (missing_source, extra_source) = diff_variants(expected, &evidence.source_variants);
+            let (missing_reader, extra_reader) = diff_variants(expected, &evidence.reader_variants);
+            if !missing_source.is_empty() || !extra_source.is_empty() || !missing_reader.is_empty() || !extra_reader.is_empty() {
+                report.findings.push(Finding::VariantSetMismatch { set, missing_source, extra_source, missing_reader, extra_reader });
+            }
+            for (side, observed) in [("source", &evidence.source_variants), ("reader", &evidence.reader_variants)] {
+                if expected != observed {
+                    report.findings.push(Finding::VariantOrderMismatch {
+                        set,
+                        side,
+                        expected: expected.iter().map(|token| (*token).to_owned()).collect(),
+                        observed: observed.clone(),
+                    });
+                }
             }
         }
     }
