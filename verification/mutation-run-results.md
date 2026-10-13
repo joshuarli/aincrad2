@@ -4,7 +4,7 @@
 
 On engine source subject `27988f215c6ae8d103c018807c2106dda9ea2fd1`, the initial batch detected 23 of 24 executable canonical mutations by their named detector: 22 semantic mutations and the harness mutation. Those 23 runs matched all 49 expected failing-case observations and had zero unmutated mismatches. A later `extra-release-file-accepted` retry, using the release-corpus adapter fix at subject `242a4fb7639032c2699e59a221e547db8179f891`, reached a semantic verdict but was not detected: the clean baseline had one unrelated mismatch, and the mutated failing-case set did not match its expectation. It is not counted as a detection.
 
-These are provisional, subject-pinned observations, not a current global R6 qualification. The individual mutation evidence records do not bind the engine, adapter, oracle, corpus, or build profile. The engine has since advanced; current-source R6 status is therefore `not-run`. Do not restamp these records as current evidence.
+The follow-up below supplies the missing developmental detection for `extra-release-file-accepted`: 23 mutations were detected at subject `27988f215c6ae8d103c018807c2106dda9ea2fd1`, and this final mutation at subject `9bd85a42f81be1b3810256fedd467755c77ebc6a`. Combined, the evidence includes developmental detections for all 24 original canonical mutations across those two explicit subjects. These remain provisional, subject-pinned observations, not a single-subject or current/closing R6 qualification: no subject has a completed 24-mutation run, and the individual mutation records do not bind the engine, adapter, oracle, corpus, or build profile. Do not restamp these records as current evidence.
 
 ## Subjects and commands
 
@@ -54,3 +54,26 @@ Patch and expectation digests are BLAKE3. Each row lists the exact expected/fail
 - The initial `harness-mutation` attempt failed because the self-test ran unfiltered `cargo test`, which also built an unrelated layout test absent from the engine-only mutation tree. After the harness selected `--bin a2-verification`, the canonical harness mutation passed as recorded above.
 - Excluded from this executable subset as semantic/scope mismatches: `health-of-another` and `hidden-health-leak` observe hidden-health data but do not test a legal-choice detector; `injury-identity-reuse` does not test repeated extraction; `stale-manifest-attestation-accepted` does not test stale dossier/attestation reuse. These remain unqualified requirements, not passes.
 - The old aliases `dead-actor-starts-action` and `refusal-reveals-hidden-purse` were retained verbatim in the result table; their tested semantics respectively match dead-actor-new-action and a refusal-message leak, not a different mutation.
+
+## Successful extra-release-file follow-up
+
+At checkout subject `9bd85a42f81be1b3810256fedd467755c77ebc6a` (with the explicit release-manifest mutation operation from prerequisite `c6b2c175da1a1ef05e995166434d70ff271c22ee`), the clean four-recipe control answered all 4/4 recipes as written and its conformance run passed 3/3 cases. The tested release ID was `69600fd752cd4d58363bf71b1c109fe158033a736b815f02554ccc215b73117a`. The corrected `pack-trailing-battle` reader expectation is `pack-decode-battle`; the three roster negatives remain `unexpected-payload` on both implementations.
+
+The canonical `extra-release-file-accepted` rerun then detected the semantic mutation with detector `recipe-class-mismatch`, exactly the three expected failing cases, and zero unmutated mismatches. This later result does not replace either earlier failed attempt above.
+
+- Follow-up record: `.work/evidence/mutation-runner-followup-mutation-efcb02c6-20261013/mutations/extra-release-file-accepted.json`.
+- Patch BLAKE3: `5fafa2e2c6170a821e907cbce9cf5dfe50d4521d69e5eca213e4da074ec2a536`.
+- Updated expectation BLAKE3: `4b09ccb61d9ed34d0fc5a6af18b95a5111f6fdb25cc2a21c7bdf667e688f37ea`.
+- Expected and observed cases: `roster-extra-directory`, `roster-extra-file`, `roster-extra-hidden-file`.
+
+The clean control used `A2_EVIDENCE_ROOT=/home/josh/d/aincrad2/.work/evidence/mutation-runner-followup-clean-efcb02c6-20261013`, the four-line recipe file `/home/josh/d/aincrad2/.work/tmp/mutation-runner-release-diagnose-recipes.jsonl`, and this command:
+
+```sh
+PATH=/home/josh/.cargo/bin:$PATH RUSTC_WRAPPER=/home/josh/.cargo/bin/kache CARGO_BUILD_JOBS=4 TMPDIR=/home/josh/d/aincrad2/.work/tmp/mutation-runner A2_EVIDENCE_ROOT=/home/josh/d/aincrad2/.work/evidence/mutation-runner-followup-clean-efcb02c6-20261013 /home/josh/d/aincrad2/.work/wt/mutation-runner/verification/adapter/target/verif/a2-verification release-corpus --oracle /home/josh/d/aincrad2/.work/wt/mutation-runner/verification/lean/.lake/build/bin/oracle --cases /home/josh/d/aincrad2/.work/tmp/mutation-runner-release-diagnose-recipes.jsonl --root /home/josh/d/aincrad2/.work/wt/mutation-runner
+```
+
+The one canonical mutation command used a separate follow-up record root and release-evidence root:
+
+```sh
+PATH=/home/josh/.cargo/bin:$PATH RUSTC_WRAPPER=/home/josh/.cargo/bin/kache CARGO_BUILD_JOBS=4 TMPDIR=/home/josh/d/aincrad2/.work/tmp/mutation-runner A2_EVIDENCE=/home/josh/d/aincrad2/.work/evidence/mutation-runner-followup-mutation-efcb02c6-20261013 A2_EVIDENCE_ROOT=/home/josh/d/aincrad2/.work/evidence/mutation-runner-followup-release-efcb02c6-20261013 A2_CARDINAL=/home/josh/d/aincrad2/.work/wt/mutation-runner/verification/adapter/target/iteration/a2-cardinal /home/josh/d/aincrad2/.work/wt/mutation-runner/verification/adapter/target/verif/a2-verification mutation-check --root /home/josh/d/aincrad2/.work/wt/mutation-runner --oracle /home/josh/d/aincrad2/.work/wt/mutation-runner/verification/lean/.lake/build/bin/oracle --mutation extra-release-file-accepted
+```
