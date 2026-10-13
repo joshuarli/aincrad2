@@ -1,0 +1,8 @@
+--- a/crates/battle/src/engine.rs
++++ b/crates/battle/src/engine.rs
+@@ -1118,5 +1118,4 @@
+                     let cause = self.st.root;
+                     self.st.actors[actor].last_attacker = victor.map(|victor| victor as u16);
+                     self.st.actors[actor].last_origin = victor.and_then(|victor|self.st.actors[victor].damage_origin);
+-                    self.die(actor, cause);
+                 }

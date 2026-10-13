@@ -564,4 +564,42 @@ theorem two_decisive_falls_emit_one_milestone_each :
     secondDecisiveFallOutcome.life 3 = .dead := by
   decide
 
+/-! ### BTL-18: settle before held-field conclusion -/
+
+def heldFieldPack : FightPack := { decisiveFallPack with decisive := [] }
+
+def heldFieldSettlement : FS :=
+  { decisiveFallWitness with
+    fs := [enterFighter referencePack (referenceActor 0 0 []),
+      { enterFighter referencePack (referenceActor 1 1 []) with life := .downed },
+      { enterFighter referencePack (referenceActor 2 1 []) with life := .downed }],
+    xs := [decisiveFallFX [decisiveFallClock], decisiveFallFX, decisiveFallFX],
+    queue := [], pending := none, work := [], over := false, deaths := [], evs := [] }
+
+def heldFieldConclusionOutcome : FS :=
+  FS.checkEnd heldFieldPack heldFieldSettlement
+
+/-- The concrete held-field fixture reaches the modeled terminal branch; this does not bind
+the Rust settle loop or prove its output actor/equipment invariants. -/
+theorem held_field_fixture_sets_over_flag :
+    heldFieldConclusionOutcome.over = true := by
+  decide
+
+def heldFieldControl : FS :=
+  { heldFieldSettlement with
+    fs := [enterFighter referencePack (referenceActor 0 0 []),
+      enterFighter referencePack (referenceActor 1 1 []),
+      enterFighter referencePack (referenceActor 2 1 [])],
+    xs := [decisiveFallFX [decisiveFallClock], decisiveFallFX [decisiveFallClock],
+      decisiveFallFX [decisiveFallClock]] }
+
+def heldFieldControlOutcome : FS := FS.checkEnd heldFieldPack heldFieldControl
+
+/-- A second active side is a positive control: held-field settlement must not end a fight
+that still has two standing sides. -/
+theorem two_standing_sides_keep_conclusion_open :
+    heldFieldControl.standingSides heldFieldPack = [0, 1] ∧
+    heldFieldControlOutcome.over = false := by
+  decide
+
 end Aincrad.Battle
