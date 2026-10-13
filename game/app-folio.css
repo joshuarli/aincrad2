@@ -910,7 +910,6 @@ html.resizing .sundial .dial * { transition: none !important; }
 .tailbody > [hidden], .pitem[hidden] { display: none !important; } /* an item the region has no room for is not drawn, whatever the item's own display */
 .allcol.day li { display: grid; }
 .allcol.day li.sep { display: block; }
-.tailbody > [hidden], .pitem[hidden] { display: none !important; } /* an item the region has no room for is not drawn, whatever the item's own display */
 .diary .unheard { margin: 6px 0 0; }
 
 /* the all-things button, and the window it opens */
@@ -1528,3 +1527,6 @@ b.col, b.xp { font-weight: 600; }
 .wl[data-rarity="poor"] .wn2 { color: var(--ink); }
 }
 }
+
+/* ---- last: what must win over the scaled copies above ---- */
+@media (min-width: 1700px) and (min-height: 1000px) { .plate > .pv, .plate > .pv > svg { height: var(--phl); } }

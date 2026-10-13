@@ -95,7 +95,7 @@
         })(root, false);
         return parts.join(' ').replace(/\s+/g, ' ').trim();
     }
-    const digestOf = (extra) => ['#strip', '.lcol', '#stage', '.ctx', ...(extra || [])].map((sel) => { const el = document.querySelector(sel); return el ? visibleText(el) : ''; }).join(' | ');
+    const digestOf = (extra) => ['.ribs', '.verso', '#stage', '.sundial', '#runfoot', ...(extra || [])].map((sel) => { const el = document.querySelector(sel); return el ? visibleText(el) : ''; }).join(' | ');
     const digest = (name, text) => log(`DIGEST ${name}\t${text}`);
 
     const act = (n, a) => G.act(n, a);
