@@ -19,12 +19,19 @@ three distinct positions (`before-cutoff`, `at-cutoff`, `after-cutoff`) and four
 distinct kinds (`truncated-header`, `wrong-magic`, `old-format`,
 `truncated-payload`)
 ([corpus](../corpus/heldout/session-boundaries.json#L1)). Replacing the
-`at-cutoff` row with a duplicate `before-cutoff` row still gives a count of
-three and runs the same before-cutoff assertion twice; replacing `old-format`
-with a duplicate `wrong-magic` row similarly preserves the count of four. The
-missing boundary or format is then no longer tested while the corresponding
-test can still pass. This is a corpus-drift coverage hole, not evidence that
-the currently authored cases fail.
+`opportunity-at-cutoff` row with a duplicate
+`opportunity-one-millisecond-before-cutoff` keeps the count three and executes
+the same branch twice. Replacing `checkpoint-old-format` with a duplicate
+`checkpoint-wrong-magic` keeps the count four and validates the same bytes and
+error twice. The missing boundary or format is then no longer tested while the
+corresponding test can still pass. These are exact copies of rows whose paths
+already pass; `id` is used for diagnostics, not as an assertion. The
+repository's heldout findings summary
+([follow-up results](../heldout-findings.md#L32)) records the two ignored tests
+passing, but does not bind their individual IDs. A separate full runner report
+could bind them independently; this finding is specifically about these Rust
+test loops and makes no claim about such an artifact. It is a corpus-drift
+coverage hole, not evidence that the currently authored cases fail.
 
 ### Hidden source refusals use an unrelated invalid target
 
@@ -43,6 +50,13 @@ anatomy; this finding is limited to the refusal subassertion. The registered
 INF-06 entry already limits conformance to listed fixtures and names uncovered
 source variants and ordering as gaps
 ([INF-06](../contracts/info.json#L514)).
+For a relevant action probe, the existing `Probe::OfferedActor(ActorId(1))`
+path used by the hearing control tests actor 0's strike against actor 1. The
+hidden-source pair could compare that valid action on both sides, retain the
+unknown-actor result as a separate negative `BadTarget` control, and add an
+actor-0-owned source control whose offer change proves the fixture can
+distinguish a source-dependent result. No policy change is inferred from the
+current check.
 
 ## Checks that held up
 
