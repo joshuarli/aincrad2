@@ -360,18 +360,22 @@
     "World.tallies counts decision work, is not read by the causal future and is excluded."
    ],
    "cases": [
-    "reading-the-views-is-inert"
+    "reading-the-views-is-inert",
+    "session-observation-decision-journal-reads-inert"
    ],
    "depends": [],
    "evidence": [
-    "conformance"
+    "conformance",
+    "checker-run"
    ],
    "formal": [],
    "gaps": [
-    "Prose generation and tracing on/off are not separately driven; the inspector reads of the server are out of scope."
+    "Prose generation and tracing on/off are not separately driven; the inspector reads of the server are out of scope.",
+    "The session fixture compares complete World snapshot and GameSession checkpoint hashes around one active read sequence; it does not cover every presentation surface or server inspection path."
    ],
    "history": [
-    "2026-10-12 opened by lane info (I1)"
+    "2026-10-12 opened by lane info (I1)",
+    "2026-10-13 added a same-session read versus unread baseline for serialized Observation, native Turn, session decisions, journal and opportunities; World::hash and GameSession::digest were unchanged"
    ],
    "id": "INF-10",
    "negatives": [],
@@ -382,7 +386,7 @@
    "statement": "Reading the observation, the journal and the native decision cannot mutate causal state or streams.",
    "status": {
     "bounded-exhaustive": "not-run",
-    "checker-run": "not-applicable",
+    "checker-run": "pass",
     "conformance": "pass",
     "instance-proof": "not-applicable",
     "model-proof": "not-run",
@@ -391,7 +395,10 @@
    },
    "symbols": [
     "a2_sim::World::observe",
-    "a2_sim::World::journal"
+    "a2_sim::World::journal",
+    "a2_runtime::GameSession::observe",
+    "a2_runtime::GameSession::decisions",
+    "a2_agent::decide"
    ],
    "witnesses": []
   },
@@ -507,17 +514,18 @@
   {
    "area": "information",
     "assumptions": [
-      "The Lean policy models offered-target equality and blind part rejection, not every engine action, pack rule or detail in a serialized external request.",
-      "Production cases use actual legal choices and `Battle::submit` rejects for two blind anatomy worlds; a visible-health control confirms authorized detail moves."
+      "The Lean model takes the complete permitted request as input and proves full modeled offer equality for equal requests; it does not establish that production derives that request without hidden reads.",
+      "Conformance compares native legal choices, source metadata, target groups, anatomical detail and exact `Battle::submit` refusals in the listed fixtures; it does not cover every action or serialized external request."
     ],
-    "cases": ["battle-hidden-health-does-not-change-view", "battle-hidden-anatomy-does-not-change-view", "battle-hidden-cooldown-does-not-change-view", "battle-visible-health-control", "blind-hearing-detects-an-unseen-target"],
-    "depends": ["Aincrad.Information.BattlePolicy.targetOffered", "Aincrad.Information.BattlePolicy.rejectPart"],
-    "evidence": ["model-proof", "conformance"],
-    "formal": ["Aincrad.Information.BattlePolicy.legal_target_noninterference", "Aincrad.Information.BattlePolicy.blindness_masks_part_rejection"],
-    "gaps": ["Membership/count and part targeting are checked in focused fixtures; other choice dimensions and the external projection have not been exhaustively paired."],
+    "cases": ["battle-hidden-health-does-not-change-view", "battle-hidden-anatomy-does-not-change-view", "battle-hidden-cooldown-does-not-change-view", "battle-visible-health-control", "blind-hearing-detects-an-unseen-target", "hidden-health-legal-choice-leakage", "hidden-anatomy-choice-detail", "hidden-clock-choice-source", "hidden-source-choice-instance", "own-health-choice-control", "visible-anatomy-choice-control", "hearing-loss-choice-control"],
+    "depends": ["Aincrad.Information.BattlePolicy.targetOffered", "Aincrad.Information.BattlePolicy.rejectPart", "Aincrad.Information.Choices.legalOffer", "Aincrad.Information.Choices.offerOf"],
+    "evidence": ["model-proof", "conformance", "mutation-detection"],
+    "formal": ["Aincrad.Information.BattlePolicy.legal_target_noninterference", "Aincrad.Information.BattlePolicy.blindness_masks_part_rejection", "Aincrad.Information.Choices.full_offer_noninterference", "Aincrad.Information.Choices.offer_count_noninterference", "Aincrad.Information.Choices.authorized_self_health_can_change_offer", "Aincrad.Information.Choices.hidden_health_leak_changes_offer"],
+    "gaps": ["Conformance covers only the listed fixtures. Other target/source variants (including Zone), multi-source ordering, generation changes and external protocol serialization remain inconclusive. Model list equality covers modeled Choice records; production compares LegalIntent membership/order, LegalChoices source/group metadata and CombatView anatomy only in named fixtures. Species/threat remain observed per the recorded policy and are not adjudicated here. The hidden-health mutation demonstrates detection of a target-health read only, not all possible leaks."],
    "history": [
     "2026-10-12 opened by lane info (I1)",
-    "2026-10-13 added paired legal-target and blind PartHidden rejection checks through public Battle::advance and Battle::submit"
+    "2026-10-13 added paired legal-target and blind PartHidden rejection checks through public Battle::advance and Battle::submit",
+    "2026-10-13 added native legal-choice membership, order, source/group, anatomy and refusal pairs with authorized controls"
    ],
    "id": "INF-06",
    "negatives": [],
@@ -528,13 +536,18 @@
    "statement": "Legal-choice presentation leaks nothing through membership, count or target detail.",
    "status": {
     "model-proof": "pass",
-    "conformance": "pass"
+    "conformance": "pass",
+    "mutation-detection": "not-run"
    },
    "symbols": [
     "a2_battle::Battle::advance",
-    "a2_battle::Battle::submit"
+    "a2_battle::Battle::submit",
+    "a2_battle::Battle::legal",
+    "a2_battle::Battle::build_view",
+    "a2_battle::Battle::sensed_targetable",
+    "a2_battle::Battle::sensed_part_reason"
    ],
-   "witnesses": []
+   "witnesses": ["Aincrad.Information.Choices.hidden_health_leak_changes_offer"]
   },
   {
    "area": "information",
@@ -615,19 +628,31 @@
   {
    "area": "information",
    "assumptions": [
-    "Not in the first information tranche."
+    "The native cases use valid eight-person worlds and one balanced coin transfer between two non-observers; only those two wallet facts differ in the initial full snapshots.",
+    "The abstract theorem proves equal policy projections only along events that do not distinguish the worlds; its policy-world mapping is not proved against GameSession.",
+    "The holder control changes the selected actor from a stranger view to the wallet holder's view after TakeControl. It exercises the own-state/holder/exact policy boundary, not server-principal authentication."
    ],
-   "cases": [],
+   "cases": [
+    "stranger-through-action-restore-revocation",
+    "holder-control-authorizes-wallet-disclosure"
+   ],
    "depends": [],
-   "evidence": [],
-   "formal": [],
+   "evidence": [
+    "model-proof",
+    "checker-run"
+   ],
+   "formal": [
+    "Aincrad.Information.observation_equal_on_quiet_trace"
+   ],
    "gaps": [
-    "No paired same-input observation trace currently connects actions, checkpoint/restore, and controller changes.",
-    "No minimally different disclosure control or native end-to-end case was run; the policy boundary after an informative event remains unspecified."
+    "The fixed native trace is not compared with a Lean session transition oracle; conformance remains not-run.",
+    "Only one bounded same-input action/restore/revoke trace and one holder-control disclosure control are covered; other actions, event kinds, control histories and delayed consequences remain outside the case set.",
+    "No universal noninterference claim applies after an authorized distinguishing event; server principal authorization and service publication are not tested."
    ],
    "history": [
     "2026-10-12 opened by lane info (I1)",
-    "2026-10-13 composition audit: INF-12 remains not-run; no composed trace or control-change/restore evidence was accepted"
+    "2026-10-13 composition audit: INF-12 remains not-run; no composed trace or control-change/restore evidence was accepted",
+    "2026-10-13 added a native fixed-case checker run across action admission, checkpoint restore, action settlement and revoke, plus an own-state holder control; this does not establish native/Lean conformance"
    ],
    "id": "INF-12",
    "negatives": [],
@@ -638,14 +663,20 @@
    "statement": "Composed observation traces satisfy the disclosure policy across actions, restore and control changes.",
    "status": {
     "bounded-exhaustive": "not-run",
-    "checker-run": "not-applicable",
+    "checker-run": "pass",
     "conformance": "not-run",
     "instance-proof": "not-applicable",
-    "model-proof": "not-run",
+    "model-proof": "inconclusive",
     "mutation-detection": "not-run",
     "recovery-drill": "not-applicable"
    },
-   "symbols": [],
+   "symbols": [
+    "a2_runtime::GameSession::submit_normalized",
+    "a2_runtime::GameSession::checkpoint",
+    "a2_runtime::GameSession::restore",
+    "a2_runtime::GameSession::observe",
+    "a2_runtime::GameSession::advance_through"
+   ],
    "witnesses": []
   }
  ]

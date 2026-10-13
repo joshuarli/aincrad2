@@ -11,6 +11,14 @@ production mutation (`verification/corpus/mutations`) and detected by conformanc
 
 namespace Aincrad.Battle
 
+/-- The old forest-only admission rule ignored references into pack tables. -/
+def weakAdmitForestOnly (pk : Pack) : Bool := pk.body.wellFormed
+
+/-- A dangling slot is admitted by the forest-only rule and refused by the hardened rule. -/
+theorem weak_admission_accepts_dangling_slot :
+    weakAdmitForestOnly danglingSlotPack = true ∧
+    admit danglingSlotPack [] = some (.body .invalidSlotReference) := by decide
+
 /-- Survival by the vital-tag shortcut: any gone part carrying the vital tag ends the body.
 It ignores survival groups. -/
 def weakSurvivalLost (b : BodyDef) (vital : Option Nat) (c : Conds) : Bool :=
@@ -120,6 +128,31 @@ def weakTideShift (step _surging bound relative sign : Int) : Int :=
 
 theorem weak_tide_has_no_surge :
     weakTideShift 25 75 100 0 1 = 25 ∧ tideShift 25 75 100 0 1 = 75 := by decide
+
+/-- The old readiness rule reopened every active clock without checking whether its anchor
+had been crippled or lost. -/
+def weakReadyWithoutAnchor (fp : FightPack) (s : FS) (a c gen : Nat) : FS :=
+  match (s.fx? a).bind (·.clock? c), s.fs[a]? with
+  | some k, some f =>
+    if k.generation != gen || f.life != .active then s
+    else
+      let s := s.modClock a c fun k => { k with phase := .idle, action := none }
+      { s with pending := some (a, c) }
+  | _, _ => s
+
+/-- Removing the anchor guard lets the controller start an action from a lost source. -/
+theorem weak_ready_starts_from_lost_anchor :
+    let lost := FS.fSetCondition sourceLossPack sourceLossStartupState 0 none 0 .crippled
+    let ready := weakReadyWithoutAnchor sourceLossPack lost 0 0 1
+    (FS.ready sourceLossPack lost 0 0 1).pending = none ∧
+      ready.pending = some (0, 0) ∧
+      match ready.submit sourceLossPack sourceLossSubmit with
+      | .error _ => False
+      | .ok begun =>
+        ((begun.fx? 0).bind (·.clock? 0)).any fun k =>
+          (k.phase = .startup && k.action.any fun act => act.ability = 0) = true := by
+  refine ⟨lost_anchor_cancels_and_blocks_future_start.2.2, by decide, ?_⟩
+  rfl
 
 end Aincrad.Battle
 

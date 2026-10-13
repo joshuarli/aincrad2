@@ -25,5 +25,6 @@ import Aincrad.Battle.Admit
 import Aincrad.Battle.Theorems
 import Aincrad.Battle.FightTheorems
 import Aincrad.World.ReviewRegressions
+import Aincrad.World.Settlement
 import Aincrad.Durability.Protocol
 import Aincrad.Durability.ConnectedControls

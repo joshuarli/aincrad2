@@ -1,0 +1,7 @@
+{"version":1,"id":"hidden-health-legal-choice-leakage","kind":"hidden-health","case":{"left_enemy_health":1000,"right_enemy_health":400}}
+{"version":1,"id":"hidden-anatomy-choice-detail","kind":"hidden-anatomy","case":{"left_enemy_part_gone":false,"right_enemy_part_gone":true}}
+{"version":1,"id":"hidden-clock-choice-source","kind":"hidden-clock","case":{"left_mount_part":0,"right_mount_part":1}}
+{"version":1,"id":"hidden-source-choice-instance","kind":"hidden-source","case":{"left_source_present":false,"right_source_present":true}}
+{"version":1,"id":"own-health-choice-control","kind":"own-health-control","case":{"left_viewer_health":1000,"right_viewer_health":400}}
+{"version":1,"id":"visible-anatomy-choice-control","kind":"visible-anatomy-control","case":{"left_enemy_part_gone":false,"right_enemy_part_gone":true}}
+{"version":1,"id":"hearing-loss-choice-control","kind":"hearing-control","case":{}}

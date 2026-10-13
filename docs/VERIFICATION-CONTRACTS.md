@@ -18,7 +18,11 @@ Results use `pass`, `fail`, `not-run`, `inconclusive`, `unsupported` and
 not-run; a crash, wrong binding or protocol failure fails. A baseline failure remains
 visible and blocks a dependent claim. Only all required passing results yield exit 0.
 
-The dossier format `a2-verification-dossier/1` is an unsigned development evidence
+Register JSON rejects duplicate object keys recursively, including keys that become
+equal after escape decoding. A `model-proof` or `instance-proof` pass requires at least
+one formal theorem name, and every named theorem must appear in `contracts/registry`.
+
+The dossier format `a2-verification-dossier/3` is an unsigned development evidence
 manifest. Its independently supplied nomination binds the release tree, release ID,
 manifest bytes, calibration bytes, actual executable, adapter, engine requirement,
 target, toolchain, profile, features, specification source, semantic closure, contract
@@ -27,9 +31,10 @@ independent reader, corpus, generators and workload. Unknown fields and duplicat
 JSON keys are rejected through the release crate's strict JSON reader. No production
 release, save, pack or controller wire format changes.
 
-For `reference-v1`, the writer and reader derive mandatory contract/evidence-class
-pairs from the retained contract register. Removing a pair from a nomination cannot
-make that profile pass. The independently pinned contract/profile inputs remain a
+For `reference-v1`, the writer and reader require exactly the contract IDs in the
+adapter's pinned `corpus/required.json` and derive mandatory evidence-class pairs
+from the retained contract register. Empty, omitted and duplicate domains/IDs fail;
+removing a pair from a nomination cannot make that profile pass. The independently pinned contract/profile inputs remain a
 reviewed policy choice: this tool does not authenticate who nominated them.
 
 Three coupling commands are mandatory: `actual-engine` executes retained worldlab
@@ -41,12 +46,33 @@ library calls never substitute for that executable. Build parity compares full f
 causal snapshot hashes on at least three distinct fixed seeds using equal release
 bytes and day horizons. This is bounded build conformance, not universal equivalence.
 
-Report commands must produce fresh harness reports with the nominated nonzero case
-count. Transition/trace reports must complete every requested step; recipe reports
-must complete every declared shard. Unsupported report formats fail closed and need
-an explicit integration with their owning harness. A process exit alone is accepted
-only for the direct executable exercise and fresh kernel checker, whose completeness
-still depends on the separately required profile obligations.
+Commands have a closed report kind and exact independently nominated case/shard IDs.
+Each requirement names its individual cases; a separately pinned reviewed profile
+map binds those exact cases to contracts. Intrinsic information-case contract tags
+must agree with that map. Pure policy checks retained case/contract/class evidence,
+not merely a command's aggregate pass flag. Earlier formats lack this boundary and
+are rejected. The map is a trusted interpretation, not a mathematical Rust proof.
+Unknown report schemas/fields, duplicate identities and changed case membership fail.
+Report commands must produce fresh typed reports with the nominated nonzero case
+count. Transition/trace reports retain valid wire prefixes, exclude diagnostic
+resynchronization and complete every requested step; recipe reports must generate
+and run every declared shard. A fresh kernel exit can establish only model/instance
+proof evidence; direct worldlab execution supplies only its execution/loading
+checker result. Neither can establish conformance, exhaustive coverage, mutations
+or recovery drills. Build parity supports the nominated-build coupling claim only.
+Register-check reports are checker runs, not implementation-conformance or mutation
+certificates. The mutation report handler remains unqualified and fails closed.
+
+Actual server drills consume exactly one typed header and thirteen named object
+records. The sealed unsigned report binds actual server/driver bytes, the release
+tree/ID/manifest, and the complete raw transcript. Fresh driver execution is distinct
+from importing developmental records, which cannot become passing assurance.
+`A43-wrong-build` is a native CLI refusal after injecting a durable build mismatch;
+`A43-altered-executable` invokes a copied binary with one appended byte. Both retain
+their exact narrow scopes. Neither establishes different engine semantics or port
+equivalence. Native/hybrid cases retain mixed library-reader scope where used, and
+the unestablished native-reader/alternate-implementation claims remain separate not-run diagnostics.
+Docker lifecycle text and nonobject JSON records are rejected, never silently skipped.
 
 Reproduction compares exits, statuses, completion, complete harness-report bytes and
 explicit semantic observations. Saved-run timing, absolute output paths and other
@@ -54,6 +80,11 @@ diagnostic log text are retained with lengths and digests for integrity but are 
 causal equivalence claims. Each observation is an exact file digest or an explicit
 JSON pointer; it never sorts away semantic event order. The direct executable must
 provide its final causal hash.
+For server-drill reruns, only the generated disposable realm label in an event ID
+is renamed, preserving committed position and ordinal. The full raw transcript stays
+byte-bound for integrity; its path-dependent digest is excluded from semantic rerun
+comparison. Every other sealed semantic field, including subject and narrow scopes,
+must reproduce exactly.
 
 Current scope: the dossier mechanism and its negative tests can run before subject
 qualification. A fresh closing release/executable, complete profile results, clean

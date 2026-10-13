@@ -6,7 +6,45 @@ use std::process::{Command, Stdio};
 #[cfg(unix)]
 use std::os::unix::process::CommandExt;
 use std::time::{Duration, Instant};
-use crate::{dossier::{self, Manifest, Request}, evidence, policy, status::Status};
+use crate::{dossier::{self, Manifest, Request, ReportKind}, evidence, policy, status::Status};
+
+/// The process group remains owned after its leader exits: wrappers may leave
+/// descendants writing evidence. Stop the group before reading any output, reap
+/// our direct child, and leave already orphaned zombies to the operating system.
+struct ExecutionOwner { child: std::process::Child, cleaned: bool }
+
+impl ExecutionOwner {
+    fn cleanup(&mut self) -> Result<(), String> {
+        if self.cleaned { return Ok(()); }
+        self.cleaned = true;
+        let mut errors = Vec::new();
+        #[cfg(unix)]
+        match Command::new("/bin/kill").args(["-KILL", &format!("-{}", self.child.id())]).env_clear().env("LC_ALL", "C").output() {
+            Ok(output) if output.status.success() => {},
+            // An empty group is ordinary completion, not a failed cancellation.
+            Ok(output) if String::from_utf8_lossy(&output.stderr).contains("No such process") => {},
+            other => errors.push(format!("process-group cancellation: {other:?}")),
+        }
+        match self.child.try_wait() {
+            Ok(Some(_)) => {},
+            _ => { if let Err(e) = self.child.kill() { errors.push(format!("leader cancellation: {e}")); } },
+        }
+        let deadline = Instant::now() + Duration::from_secs(1);
+        loop {
+            match self.child.try_wait() {
+                Ok(Some(_)) => { if let Err(e) = self.child.wait() { errors.push(format!("leader reap: {e}")); } break; },
+                Ok(None) if Instant::now() < deadline => std::thread::sleep(Duration::from_millis(10)),
+                Ok(None) => { errors.push("leader did not stop within cancellation deadline".into()); break; },
+                Err(e) => { errors.push(format!("leader reap: {e}")); break; },
+            }
+        }
+        if errors.is_empty() { Ok(()) } else { Err(errors.join("; ")) }
+    }
+}
+
+impl Drop for ExecutionOwner {
+    fn drop(&mut self) { let _ = self.cleanup(); }
+}
 
 fn expand(value: &str, request: &Request, directory: &Path, output: &Path) -> Result<String, String> {
     let mut expanded = value.replace("{release}", directory.join("inputs/release").to_str().ok_or("non-UTF-8 release path")?)
@@ -21,15 +59,46 @@ fn expand(value: &str, request: &Request, directory: &Path, output: &Path) -> Re
     Ok(expanded)
 }
 
-pub(crate) fn report_status(path: &Path, expected_cases: usize) -> Result<(Status, bool), String> {
+fn fields(value: &serde_json::Value, names: &[&str]) -> Result<(), String> {
+    let object = value.as_object().ok_or("report record must be an object")?;
+    if object.len() != names.len() || names.iter().any(|n| !object.contains_key(*n)) { return Err("unknown or missing typed report field".into()); }
+    Ok(())
+}
+
+fn identities(actual: impl Iterator<Item = String>, expected: &[String]) -> Result<(), String> {
+    let mut set = std::collections::BTreeSet::new();
+    for id in actual { if id.is_empty() || !set.insert(id) { return Err("empty or duplicate report identity".into()); } }
+    let nominated: std::collections::BTreeSet<_> = expected.iter().cloned().collect();
+    if nominated.len() != expected.len() || set != nominated { return Err("report identities differ from nomination".into()); }
+    Ok(())
+}
+
+pub(crate) fn report_status(path: &Path, command: &dossier::Command) -> Result<(Status, bool), String> {
     let report: serde_json::Value = dossier::load(path)?;
-    if report.get("schema").and_then(|v| v.as_str()) == Some("a2-verification-info/1") {
+    let expected_cases = command.expected_cases;
+    let schema = report.get("schema").and_then(|v| v.as_str());
+    match command.report_kind {
+        ReportKind::Information if schema == Some("a2-verification-info/1") => fields(&report, &["schema", "cases"])? ,
+        ReportKind::BuildParity if schema == Some("a2-nominated-build-parity/1") => fields(&report, &["schema", "status", "release", "executable", "adapter", "engine", "days", "cases"])? ,
+        ReportKind::Requirements if schema == Some("a2-verification-requirements/1") => fields(&report, &["schema", "status", "cases"])? ,
+        ReportKind::Conformance if schema.is_none() => fields(&report, &["status", "cases"])? ,
+        ReportKind::ExhaustiveRecipe | ReportKind::SeededRecipe if schema.is_none() => fields(&report, &["recipe", "generator", "version", "seed", "depth", "status", "complete", "shards"])? ,
+        ReportKind::ServerDrills if schema == Some("a2-server-drills/1") => return dossier::drill_report_status(&report, command),
+        _ => return Err("unknown or unqualified report schema/kind".into()),
+    }
+    if matches!(command.report_kind, ReportKind::ExhaustiveRecipe | ReportKind::SeededRecipe) {
+        let generator = if command.report_kind == ReportKind::ExhaustiveRecipe { "exhaustive-sequences" } else { "seeded-sequences" };
+        if report["generator"] != generator { return Err("recipe generator cannot establish the nominated evidence capability".into()); }
+    }
+    if command.report_kind == ReportKind::Information {
         let cases = report["cases"].as_array().ok_or("information report missing cases")?;
-        let mut ids = std::collections::BTreeSet::new();
+        identities(cases.iter().map(|c| c["id"].as_str().unwrap_or("").to_owned()), &command.expected_ids)?;
         let mut statuses = Vec::new();
         for case in cases {
-            let id = case["id"].as_str().ok_or("information case missing identity")?;
-            if !ids.insert(id) { return Err("duplicate information case".into()); }
+            fields(case, &["id", "scenario", "contracts", "kind", "expectation", "observed", "surfaces", "status", "detector", "note"])?;
+            let contracts: Vec<String> = serde_json::from_value(case["contracts"].clone()).map_err(|e| format!("case contracts: {e}"))?;
+            let bound = command.case_contracts.get(case["id"].as_str().ok_or("missing information case ID")?).ok_or("information case absent from contract map")?;
+            identities(contracts.into_iter(), bound)?;
             // An observed divergence remains a distinct, nonpassing finding until
             // a reviewed policy explicitly supplies its evidence interpretation.
             statuses.push(match case["status"].as_str() {
@@ -48,10 +117,44 @@ pub(crate) fn report_status(path: &Path, expected_cases: usize) -> Result<(Statu
     // Counts and completion are checked rather than treating absence of a failure
     // or an empty case list as evidence.
     let complete = if let Some(shards) = report.get("shards").and_then(|v| v.as_array()) {
+        identities(shards.iter().map(|s| s["name"].as_str().unwrap_or("").to_owned()), &command.expected_ids)?;
+        for shard in shards { fields(shard, &["name", "declared", "generated", "run", "complete", "status", "failing", "note"])?; }
+        let actual_status = crate::status::aggregate(shards.iter().map(|s| serde_json::from_value(s["status"].clone())).collect::<Result<Vec<Status>, _>>().map_err(|e| e.to_string())?);
+        if actual_status != status { return Err("recipe aggregate differs from shard statuses".into()); }
         report.get("complete").and_then(|v| v.as_bool()) == Some(true) && !shards.is_empty()
             && shards.iter().try_fold(0u64, |sum, s| sum.checked_add(s["declared"].as_u64()?)) == Some(expected_cases as u64)
-            && shards.iter().all(|s| s["complete"] == true && s["run"] == s["declared"] && s["run"].as_u64().is_some_and(|n| n > 0) && s["status"] == "pass")
+            && shards.iter().all(|s| s["complete"] == true && s["run"] == s["declared"] && s["generated"] == s["declared"] && s["run"].as_u64().is_some_and(|n| n > 0) && s["status"] == "pass" && s["failing"].as_array().is_some_and(Vec::is_empty))
     } else if let Some(cases) = report.get("cases").and_then(|v| v.as_array()) {
+        identities(cases.iter().map(|c| c["id"].as_str().unwrap_or("").to_owned()), &command.expected_ids)?;
+        for case in cases {
+            match command.report_kind {
+                ReportKind::Conformance => {
+                    fields(case, &["id", "mode", "status", "diagnostic", "steps_requested", "steps_agreed", "prefix", "divergences", "note"])?;
+                    if case["diagnostic"] != false || !["trace", "transition"].contains(&case["mode"].as_str().unwrap_or("")) { return Err("diagnostic/noncausal conformance cannot qualify".into()); }
+                    if case["status"] == "pass" && !case["divergences"].as_array().is_some_and(Vec::is_empty) { return Err("passing conformance contains divergence".into()); }
+                    let prefix = case["prefix"].as_array().ok_or("conformance prefix must be an array")?;
+                    for (index, value) in prefix.iter().enumerate() {
+                        let text = value.as_str().ok_or("conformance prefix must contain wire strings")?;
+                        let Ok(crate::wire2::Reply::Record(record)) = crate::wire2::parse_reply(text) else { return Err("conformance prefix contains an invalid wire record".into()); };
+                        let case_id = case["id"].as_str().ok_or("conformance case identity missing")?;
+                        let (id, kind) = if index == 0 { (format!("{case_id}.init"), crate::wire2::Kind::Init) } else { (format!("{case_id}.s{index}"), crate::wire2::Kind::Transition) };
+                        if record.id != id || record.kind != kind || record.profile != crate::profiles::Profile::ReferenceV1 || !record.implementation.is_empty() { return Err("conformance prefix identity/kind/profile differs from the nominated case boundary".into()); }
+                    }
+                    if case["status"] == "pass" && case["steps_agreed"].as_u64().and_then(|n| n.checked_add(1)) != Some(prefix.len() as u64) { return Err("conformance prefix does not witness every agreed boundary".into()); }
+                },
+                ReportKind::BuildParity => {
+                    fields(case, &["id", "status", "steps_requested", "steps_agreed", "actual_hash", "adapter_hash", "exit", "reason"])?;
+                    if case["status"] == "pass" && (case["actual_hash"] != case["adapter_hash"] || case["actual_hash"].as_str().is_none_or(|h| a2_release::Digest::parse(h).is_err()) || case["exit"] != 0) { return Err("passing parity has unequal/missing hash or unsuccessful exit".into()); }
+                },
+                ReportKind::Requirements => {
+                    fields(case, &["id", "status", "steps_requested", "steps_agreed", "details"])?;
+                    if case["details"].as_array().is_none_or(|v| v.iter().any(|d| !d.is_string())) { return Err("requirement details must be strings".into()); }
+                },
+                _ => return Err("case shape not qualified for report kind".into()),
+            }
+        }
+        let actual_status = crate::status::aggregate(cases.iter().map(|c| serde_json::from_value(c["status"].clone())).collect::<Result<Vec<Status>, _>>().map_err(|e| e.to_string())?);
+        if actual_status != status { return Err("report aggregate differs from case statuses".into()); }
         cases.len() == expected_cases && !cases.is_empty() && cases.iter().all(|c| c["status"] == "pass"
             && c["steps_agreed"] == c["steps_requested"]
             && c["steps_requested"].as_u64().is_some_and(|n| n > 0))
@@ -76,15 +179,17 @@ pub fn run_commands(request: &Request, directory: &Path) -> Result<Vec<policy::R
         command.env_clear().current_dir(&output).stdin(Stdio::null()).stdout(stdout).stderr(stderr);
         for arg in &recipe.args { command.arg(expand(arg, request, &directory, &output)?); }
         for (key, value) in &recipe.env { command.env(key, expand(value, request, &directory, &output)?); }
-        let mut result = policy::ResultRecord { command: recipe.id.clone(), status: Status::NotRun, exit: None, completed: false,
+        let mut result = policy::ResultRecord { evidence: vec![], command: recipe.id.clone(), status: Status::NotRun, exit: None, completed: false,
             stdout: String::new(), stderr: String::new(), observations: Default::default(), reason: String::new() };
         match command.spawn() {
             Err(e) => { result.status = Status::Fail; result.reason = format!("spawn: {e}"); },
-            Ok(mut child) => {
+            Ok(child) => {
+                let mut owner = ExecutionOwner { child, cleaned: false };
                 let started = Instant::now();
                 loop {
-                    match child.try_wait() {
+                    match owner.child.try_wait() {
                         Ok(Some(exit)) => {
+                            let cleanup = owner.cleanup();
                             result.exit = exit.code();
                             if exit.code().is_none() || exit.code().is_some_and(|code| code > 1) { result.status = Status::Fail; result.reason = format!("process exit: {exit}"); }
                             else if recipe.report == "exit" {
@@ -92,27 +197,37 @@ pub fn run_commands(request: &Request, directory: &Path) -> Result<Vec<policy::R
                                 // exercise and fresh proof checker, never corpus completeness.
                                 result.status = if exit.success() { Status::Pass } else { Status::Fail }; result.completed = exit.success(); result.reason = "direct process completed".into();
                             } else {
-                                match report_status(&output.join(&recipe.report), recipe.expected_cases) {
+                                if recipe.report_kind == ReportKind::ServerDrills {
+                                    let seal = || -> Result<(), String> {
+                                        let server = request.inputs.get("server").ok_or("server drill input missing")?;
+                                        let driver = request.inputs.get("server-driver").ok_or("server drill driver missing")?;
+                                        let pinned = dossier::DrillSealRequest { release: dossier::Input { path: directory.join("inputs/release"), blake3: request.release.blake3.clone() }, server: dossier::Input { path: directory.join("inputs/server"), blake3: server.blake3.clone() }, driver: dossier::Input { path: directory.join("inputs/server-driver"), blake3: driver.blake3.clone() }, records_format: dossier::DrillRecordsFormat::JsonLines };
+                                        let report = dossier::seal_drills(&pinned, &stdout_path, true)?;
+                                        dossier::write(&output.join(&recipe.report), &report)
+                                    };
+                                    if let Err(e) = seal() {
+                                        result.status = Status::Fail; result.reason = format!("server drill seal: {e}");
+                                        if let Err(e) = cleanup { result.reason.push_str(&format!("; cleanup: {e}")); }
+                                        break;
+                                    }
+                                }
+                                match report_status(&output.join(&recipe.report), recipe) {
                                     Ok((s, completed)) => { result.status = if s == Status::Pass && !completed { Status::Inconclusive } else if s == Status::Pass && !exit.success() { Status::Fail } else { s }; result.completed = completed; result.reason = "fresh harness report".into(); },
                                     Err(e) => { result.status = Status::Fail; result.reason = format!("report: {e}"); },
                                 }
+                            }
+                            if let Err(e) = cleanup {
+                                if result.status == Status::Pass { result.status = Status::Inconclusive; result.completed = false; }
+                                result.reason.push_str(&format!("; cleanup: {e}"));
                             }
                             break;
                         },
                         Ok(None) if started.elapsed() < Duration::from_millis(recipe.timeout_ms) => std::thread::sleep(Duration::from_millis(10)),
                         waiting => {
                             let reason = match waiting { Err(e) => format!("wait: {e}"), _ => "command timeout".into() };
-                            // Each recipe owns its process group, so a timed-out wrapper
-                            // cannot leave its checker or compiler descendants running.
-                            #[cfg(unix)]
-                            let group_kill = Command::new("/bin/kill").args(["-KILL", &format!("-{}", child.id())]).env_clear().output();
-                            let kill = child.kill(); let reap = child.wait();
+                            let cleanup = owner.cleanup();
                             result.status = Status::Inconclusive;
-                            result.reason = format!("{reason}; kill={kill:?}; reap={reap:?}");
-                            #[cfg(unix)]
-                            if !matches!(&group_kill, Ok(output) if output.status.success()) {
-                                result.reason.push_str(&format!("; process-group cleanup={group_kill:?}"));
-                            }
+                            result.reason = format!("{reason}; cleanup={cleanup:?}");
                             break;
                         },
                     }
@@ -121,7 +236,8 @@ pub fn run_commands(request: &Request, directory: &Path) -> Result<Vec<policy::R
         }
         result.stdout = evidence::digest_file(&stdout_path)?; result.stderr = evidence::digest_file(&stderr_path)?;
         if recipe.report != "exit" && output.join(&recipe.report).is_file() {
-            result.observations.insert(format!("report:{}", recipe.report), dossier::digest(&output.join(&recipe.report))?);
+            let pin = if recipe.report_kind == ReportKind::ServerDrills { dossier::drill_semantic_digest(&output.join(&recipe.report))? } else { dossier::digest(&output.join(&recipe.report))? };
+            result.observations.insert(format!("report:{}", recipe.report), pin);
         }
         for observation in &recipe.observations {
             let path = output.join(&observation.path);
@@ -140,10 +256,27 @@ pub fn run_commands(request: &Request, directory: &Path) -> Result<Vec<policy::R
         if dossier::digest(&directory.join("inputs"))? != immutable_inputs {
             result.status = Status::Fail; result.reason = "retained inputs changed during execution".into();
         }
+        result.evidence = case_evidence(recipe, &request.requirements, &result);
         dossier::write(&output.join("execution.json"), &result)?;
         results.push(result);
     }
     Ok(results)
+}
+
+/// Only completed passing executions mint case evidence. The strict report reader
+/// has established every case boundary; the independent profile map supplies the
+/// reviewed contract interpretation for formats without intrinsic contract tags.
+pub(crate) fn case_evidence(command: &dossier::Command, requirements: &[policy::Requirement], result: &policy::ResultRecord) -> Vec<policy::CaseEvidence> {
+    if result.status != Status::Pass || !result.completed || result.exit != Some(0) { return vec![]; }
+    let mut evidence = std::collections::BTreeSet::new();
+    for requirement in requirements.iter().filter(|r| r.command == command.id) {
+        for case in &requirement.case_ids {
+            if command.case_contracts.get(case).is_some_and(|contracts| contracts.contains(&requirement.contract)) {
+                evidence.insert((case.clone(), requirement.contract.clone(), requirement.class.clone()));
+            }
+        }
+    }
+    evidence.into_iter().map(|(case, contract, class)| policy::CaseEvidence { case, contract, class, status: Status::Pass }).collect()
 }
 
 pub fn reproduce(manifest_path: &Path, expected: &Request, destination: &Path) -> Result<policy::Decision, String> {
@@ -177,6 +310,7 @@ fn compare_results(original: &[policy::ResultRecord], results: &[policy::ResultR
                     }
                 }
                 if old.completed != new.completed { decision.status = Status::Fail; decision.reasons.push(format!("reproduction mismatch {}.completed", old.command)); }
+                if old.evidence != new.evidence { decision.status = Status::Fail; decision.reasons.push(format!("reproduction mismatch {}.case-evidence", old.command)); }
             },
         }
     }
@@ -185,6 +319,43 @@ fn compare_results(original: &[policy::ResultRecord], results: &[policy::ResultR
 #[cfg(test)]
 mod tests {
     use super::*;
+    fn report_command(count: usize, ids: &[&str]) -> dossier::Command {
+        dossier::Command { id: "report".into(), program: "adapter".into(), args: vec![], env: Default::default(), timeout_ms: 100, report: "report.json".into(), observations: vec![], expected_cases: count, report_kind: ReportKind::Requirements, case_contracts: Default::default(), expected_ids: ids.iter().map(|s| s.to_string()).collect() }
+    }
+    #[test]
+    fn dossier_report_rejects_unknown_schema_and_duplicate_case_identities() {
+        let root = crate::dossier::tests::Scratch::new(); let path = root.0.join("report.json");
+        for value in [serde_json::json!({"schema":"unqualified/999","status":"pass","cases":[{"id":"a","status":"pass","steps_agreed":1,"steps_requested":1}]}),
+            serde_json::json!({"schema":"a2-verification-requirements/1","status":"pass","cases":[{"id":"a","status":"pass","steps_agreed":1,"steps_requested":1},{"id":"a","status":"pass","steps_agreed":1,"steps_requested":1}]})] {
+            std::fs::write(&path, serde_json::to_vec(&value).unwrap()).unwrap();
+            let count = value["cases"].as_array().unwrap().len();
+            assert!(report_status(&path, &report_command(count, &["a"])).is_err(), "unqualified/duplicated cases passed");
+        }
+    }
+    #[test]
+    fn dossier_conformance_prefix_cannot_be_relabelled_as_another_case() {
+        let root = crate::dossier::tests::Scratch::new(); let path = root.0.join("report.json");
+        let record = |kind, id: &str| crate::wire2::encode_record(&crate::wire2::Record { kind, id: id.into(), profile: crate::profiles::Profile::ReferenceV1, implementation: String::new(), domain: "arith".into(), pre: crate::wire::Json::Null, input: crate::wire::Json::Null, result: crate::wire::ResultClass::Applied(crate::wire::Json::Obj(vec![])), events: vec![], random: vec![], post: crate::wire::Json::Null });
+        assert!(crate::wire2::parse_reply(&record(crate::wire2::Kind::Init, "other.init")).is_ok());
+        let report = serde_json::json!({"status":"pass","cases":[{"id":"case", "mode":"trace", "diagnostic":false,"status":"pass","steps_requested":1,"steps_agreed":1,"prefix":[record(crate::wire2::Kind::Init,"other.init"),record(crate::wire2::Kind::Transition,"other.s1")],"divergences":[],"note":null}]});
+        std::fs::write(&path, serde_json::to_vec(&report).unwrap()).unwrap();
+        let mut command = report_command(1, &["case"]); command.report_kind = ReportKind::Conformance;
+        assert!(report_status(&path, &command).is_err(), "unrelated case prefix was accepted under a nominated case ID");
+        let mut valid = report;
+        valid["cases"][0]["prefix"] = serde_json::json!([record(crate::wire2::Kind::Init,"case.init"),record(crate::wire2::Kind::Transition,"case.s1")]);
+        std::fs::write(&path, serde_json::to_vec(&valid).unwrap()).unwrap();
+        assert_eq!(report_status(&path, &command).unwrap(), (Status::Pass, true));
+    }
+    #[test]
+    fn dossier_seeded_recipe_cannot_claim_bounded_exhaustive_evidence() {
+        let root = crate::dossier::tests::Scratch::new(); let path = root.0.join("report.json");
+        let report = serde_json::json!({"recipe":"sample", "generator":"seeded-sequences", "version":1, "seed":"3", "depth":2, "status":"pass", "complete":true, "shards":[{"name":"s", "declared":3, "generated":3, "run":3, "complete":true, "status":"pass", "failing":[], "note":null}]});
+        std::fs::write(&path, serde_json::to_vec(&report).unwrap()).unwrap();
+        let mut command = report_command(3, &["s"]); command.report_kind = ReportKind::ExhaustiveRecipe;
+        assert!(report_status(&path, &command).is_err(), "seeded sample was accepted as exhaustive");
+        command.report_kind = ReportKind::SeededRecipe;
+        assert_eq!(report_status(&path, &command).unwrap(), (Status::Pass, true));
+    }
     #[test]
     fn dossier_reproduction_placeholders_never_default_to_source_paths() {
         let r = Request { schema: dossier::SCHEMA.into(), release: dossier::Input { path: "/old".into(), blake3: "pin".into() },
@@ -202,16 +373,17 @@ mod tests {
             serde_json::json!({"status":"pass","complete":false,"shards":[{"status":"pass","complete":false,"run":1,"declared":2}]}),
         ] {
             std::fs::write(&p, serde_json::to_vec(&value).unwrap()).unwrap();
-            assert!(!report_status(&p, 1).unwrap().1);
+            assert!(report_status(&p, &report_command(1, &["case"])).is_err());
         }
-        let pass = serde_json::json!({"status":"pass","cases":[{"status":"pass","steps_agreed":2,"steps_requested":2}]});
+        let pass = serde_json::json!({"schema":"a2-verification-requirements/1","status":"pass","cases":[{"id":"case","status":"pass","steps_agreed":2,"steps_requested":2,"details":[]}]});
         std::fs::write(&p, serde_json::to_vec(&pass).unwrap()).unwrap();
-        assert_eq!(report_status(&p, 1).unwrap(), (Status::Pass, true));
-        assert!(!report_status(&p, 2).unwrap().1);
+        assert_eq!(report_status(&p, &report_command(1, &["case"])).unwrap(), (Status::Pass, true));
+        assert!(!report_status(&p, &report_command(2, &["case"])).unwrap().1);
+        assert!(report_status(&p, &report_command(1, &["different-case"])).is_err());
     }
     #[test]
     fn dossier_rerun_diagnoses_exact_semantic_difference() {
-        let old = policy::ResultRecord { command: "case".into(), status: Status::Pass, exit: Some(0), completed: true,
+        let old = policy::ResultRecord { evidence: vec![], command: "case".into(), status: Status::Pass, exit: Some(0), completed: true,
             stdout: "timing-a".into(), stderr: "path-a".into(), observations: std::collections::BTreeMap::from([("meta/final_hash".into(), "hash-a".into())]), reason: "completed".into() };
         let mut new = old.clone(); new.stdout = "timing-b".into(); new.stderr = "path-b".into();
         let mut decision = policy::Decision { status: Status::Pass, reasons: vec![] };
@@ -221,6 +393,47 @@ mod tests {
         compare_results(&[old], &[new], &mut decision);
         assert_eq!(decision.status, Status::Fail);
         assert!(decision.reasons.iter().any(|r| r.contains("case observation meta/final_hash: expected hash-a") && r.contains("hash-b")));
+    }
+    #[test]
+    fn dossier_information_contract_metadata_cannot_be_laundered() {
+        let root = crate::dossier::tests::Scratch::new(); let path = root.0.join("report.json");
+        let report = serde_json::json!({"schema":"a2-verification-info/1","cases":[{"id":"view-equivalence","scenario":"paired-world","contracts":["INF-02"],"kind":"equivalent","expectation":"same view","observed":"same view","surfaces":[],"status":"pass","detector":null,"note":null}]});
+        std::fs::write(&path, serde_json::to_vec(&report).unwrap()).unwrap();
+        let mut command = report_command(1, &["view-equivalence"]); command.report_kind = ReportKind::Information;
+        command.case_contracts.insert("view-equivalence".into(), vec!["INF-02".into()]);
+        assert_eq!(report_status(&path, &command).unwrap(), (Status::Pass, true));
+        // This independently nominated binding is deliberately unrelated to the report.
+        command.case_contracts.insert("view-equivalence".into(), vec!["WLD-03".into()]);
+        assert!(report_status(&path, &command).is_err(), "information evidence was relabelled as a world contract");
+    }
+    #[test]
+    fn dossier_runner_cleans_descendants_after_success() {
+        let root = crate::dossier::tests::Scratch::new();
+        let inputs = root.0.join("inputs"); std::fs::create_dir(&inputs).unwrap();
+        let shell = Path::new("/bin/sh").canonicalize().unwrap();
+        dossier::copy_input(&shell, &inputs.join("sh")).unwrap();
+        let mut command = report_command(0, &[]);
+        command.id = "wrapper".into(); command.program = "sh".into(); command.report = "exit".into();
+        command.report_kind = ReportKind::SubjectExercise;
+        command.env.insert("PATH".into(), "/bin:/usr/bin".into());
+        command.args = vec!["-c".into(), "sleep 120 & echo $! > child.pid; exit 0".into()];
+        let mut control = command.clone(); control.id = "control".into(); control.args = vec!["-c".into(), "exit 0".into()];
+        let mut failed = command.clone(); failed.id = "failed".into(); failed.args = vec!["-c".into(), "sleep 120 & echo $! > child.pid; exit 1".into()];
+        let request = Request { schema: dossier::SCHEMA.into(), release: dossier::Input { path: "unused".into(), blake3: "unused".into() }, inputs: Default::default(), bindings: Default::default(), requirements: vec![], commands: vec![control, command, failed], assumptions: vec![], known_failures: vec![] };
+        let results = run_commands(&request, &root.0).unwrap();
+        assert_eq!(results[0].status, Status::Pass, "{results:?}");
+        assert_eq!(results[1].status, Status::Pass, "{results:?}");
+        assert_eq!(results[2].status, Status::Fail, "{results:?}"); assert_eq!(results[2].exit, Some(1));
+        for name in ["wrapper", "failed"] {
+        let pid = std::fs::read_to_string(root.0.join("runs").join(name).join("child.pid")).unwrap();
+        // An orphan zombie is already stopped and belongs to the OS reaper.
+        let running = || Command::new("/bin/sh").args(["-c", &format!("kill -0 {} 2>/dev/null && ! test \"$(sed -n 's/.*) \\([A-Z]\\).*/\\1/p' /proc/{}/stat 2>/dev/null)\" = Z", pid.trim(), pid.trim())]).status().unwrap().success();
+        let deadline = Instant::now() + Duration::from_millis(500);
+        while running() && Instant::now() < deadline { std::thread::sleep(Duration::from_millis(5)); }
+        let live = running();
+        if live { let _ = Command::new("/bin/kill").args(["-KILL", pid.trim()]).status(); }
+        assert!(!live, "successful wrapper left a live descendant");
+        }
     }
     #[test]
     fn dossier_runner_executes_fresh_reports_and_reaps_timeout() {
@@ -233,14 +446,14 @@ mod tests {
             inputs: std::collections::BTreeMap::from([("sh".into(), dossier::Input { path: shell.clone(), blake3: dossier::digest(&shell).unwrap() })]),
             bindings: Default::default(), requirements: vec![], commands: vec![], assumptions: vec![], known_failures: vec![] };
         request.commands.push(dossier::Command { id: "report".into(), program: "sh".into(),
-            args: vec!["-c".into(), "printf '%s' '{\"status\":\"pass\",\"cases\":[{\"status\":\"pass\",\"steps_agreed\":1,\"steps_requested\":1}]}' > result.json".into()],
-            env: Default::default(), timeout_ms: 5000, report: "result.json".into(), observations: vec![], expected_cases: 1 });
+            args: vec!["-c".into(), "printf '%s' '{\"schema\":\"a2-verification-requirements/1\",\"status\":\"pass\",\"cases\":[{\"id\":\"case\",\"status\":\"pass\",\"steps_agreed\":1,\"steps_requested\":1,\"details\":[]}]}' > result.json".into()],
+            env: Default::default(), timeout_ms: 5000, report: "result.json".into(), observations: vec![], expected_cases: 1, report_kind: ReportKind::Requirements, case_contracts: Default::default(), expected_ids: vec!["case".into()] });
         request.commands.push(dossier::Command { id: "timeout".into(), program: "sh".into(), args: vec!["-c".into(), "while :; do :; done".into()],
-            env: Default::default(), timeout_ms: 20, report: "missing.json".into(), observations: vec![], expected_cases: 1 });
+            env: Default::default(), timeout_ms: 20, report: "missing.json".into(), observations: vec![], expected_cases: 1, report_kind: ReportKind::Requirements, case_contracts: Default::default(), expected_ids: vec!["case".into()] });
         let results = run_commands(&request, &root.0).unwrap();
         assert_eq!(results[0].status, Status::Pass, "{results:?}"); assert!(results[0].completed);
         assert_eq!(results[1].status, Status::Inconclusive); assert!(!results[1].completed);
-        assert!(results[1].reason.contains("reap=Ok"));
+        assert!(results[1].reason.contains("cleanup=Ok"));
         assert!(root.0.join("runs/report/execution.json").is_file());
     }
 }

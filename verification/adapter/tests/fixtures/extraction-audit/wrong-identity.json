@@ -1,0 +1,6 @@
+{
+  "case": "wrong-identity",
+  "field": "fixture.world-fingerprint",
+  "source_identity": "WorldPack",
+  "reader_identity": "BattlePack"
+}

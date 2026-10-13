@@ -41,6 +41,8 @@ const USAGE: &str = "usage: a2-verification <command> [options]
   digest --file PATH                       compute file or directory identity for nomination
   build-parity --file RECIPE --root NEWDIR --report REPORT
                                            compare actual worldlab and adapter-linked build on fixed seeds
+  drill-report --file SUBJECT --cases RECORDS --report REPORT
+                                           seal imported typed server records as developmental, not-run evidence
   call [--file PATH]                       answer JSON Lines requests with the production helpers
   compare --oracle PATH --cases PATH [--report PATH]
                                            compare production and oracle; exit 1 on any mismatch
@@ -56,6 +58,12 @@ const USAGE: &str = "usage: a2-verification <command> [options]
                                            paired-world information-boundary cases against the policy;
                                            `info-coverage` checks the surface register against the sources;
                                            `info-table [check]` generates or checks the Lean policy table
+  info-content [--root DIR] [--report PATH]
+                                           audit selected content-read paths; unmapped paths remain inconclusive
+  choice-privacy [--root DIR] [--report PATH]
+                                           compare native legal-choice lists and authorized controls
+  session-restore --release PATH [--report PATH]
+                                           run same-implementation checkpoint suffix checks, not Lean conformance
   conform --oracle PATH --cases PATH [--mode transition|trace|diagnostic-resync] [--workers N]
           [--max-cases N] [--max-steps N] [--timeout-ms N] [--report PATH]
                                            run state-bearing cases; exit 0 only when every case passes
@@ -157,6 +165,14 @@ fn main() -> ExitCode {
         .clone()
         .unwrap_or_else(|| root.join("verification/lean/.lake/build/bin/oracle"));
     match args.command.as_str() {
+        "drill-report" => {
+            let run = || -> Result<(), String> {
+                let subject: dossier::DrillSealRequest = dossier::load(args.file.as_deref().ok_or("drill-report needs --file SUBJECT")?)?;
+                let report = dossier::seal_drills(&subject, args.cases.as_deref().ok_or("drill-report needs --cases RECORDS")?, false)?;
+                dossier::write(args.report.as_deref().ok_or("drill-report needs --report REPORT")?, &report)
+            };
+            match run() { Ok(()) => { println!("server drill import: not-run (developmental records retained)"); ExitCode::SUCCESS }, Err(e) => fail(e) }
+        }
         "build-parity" => {
             let run = || -> Result<u8, String> {
                 let mut recipe: dossier::ParityRequest = dossier::load(args.file.as_deref().ok_or("build-parity needs --file RECIPE")?)?;
@@ -315,6 +331,30 @@ fn main() -> ExitCode {
             }
         }
         "info-coverage" => ops::info::run_coverage(&root),
+        "choice-privacy" => ops::choice_privacy::run_choice_privacy(&root, args.report.as_deref()),
+        "session-restore" => {
+            let Some(release) = args.release.as_deref() else { return fail("session-restore needs --release") };
+            match ops::session_restore::run_accepted_release_corpus(release) {
+                Ok(report) => {
+                    if let Some(path) = &args.report {
+                        if let Err(error) = dossier::write(path, &report) { return fail(error) }
+                    }
+                    println!("session restore: {} same-implementation checker cases passed; Lean comparison not performed", report.cases.len());
+                    ExitCode::SUCCESS
+                },
+                Err(error) => fail(error),
+            }
+        }
+        "info-content" => {
+            let run = || -> Result<u8, String> {
+                let report = ops::info_content::check(&root)?;
+                if let Some(path) = &args.report { dossier::write(path, &report)?; }
+                let outcome: status::Status = serde_json::from_value(report["status"].clone()).map_err(|e| e.to_string())?;
+                println!("content-read inventory: {}", outcome.id());
+                Ok(status::exit_code(outcome))
+            };
+            match run() { Ok(code) => ExitCode::from(code), Err(e) => fail(e) }
+        }
         "info-table" => ops::info_table::run(&root, args.sub == "check"),
         "info" => ops::info::run_info(&ops::info::Options {
             root: root.clone(),
