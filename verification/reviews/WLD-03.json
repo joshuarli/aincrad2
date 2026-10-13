@@ -1,0 +1,58 @@
+{
+  "schema": "a2-verification-review/1",
+  "contract": "WLD-03",
+  "reviewer": "formal-world-current",
+  "decision": "approved",
+  "subject": {
+    "claim_blake3": "b731a4d15b6defe02c6a8325620d3266afbed32035b28ef041adc0888b1f749c",
+    "formal": [
+      {
+        "registry_fingerprint": "bbaa55699467ad6b410c6cca45402dec40df0f5338799bdd5e31aaaa8531ffb0",
+        "theorem": "Aincrad.World.transfer_conserves"
+      },
+      {
+        "registry_fingerprint": "057df7e210cc5bd517b314fa5e2fb26fea57e8c4357c356d81af91cb1747da72",
+        "theorem": "Aincrad.World.mint_moneyOk"
+      },
+      {
+        "registry_fingerprint": "362b936ab0a5a8c5b29f76b37bf05f1ce6d74b76e0b4b154389d02a642dab40c",
+        "theorem": "Aincrad.World.sink_moneyOk"
+      },
+      {
+        "registry_fingerprint": "8f4f07e52431f27c3a97a948bcd32cbd2b47034ab2f182eab82ce86b3ffab68f",
+        "theorem": "Aincrad.World.holdings_set"
+      },
+      {
+        "registry_fingerprint": "9e466efca89cba89b5ff2a2bd7d79d14b11958105567e52e702eb515ee3f01b0",
+        "theorem": "Aincrad.World.transfer_valid"
+      },
+      {
+        "registry_fingerprint": "645de78227452ded44b96fee1a76528b5be8b3594fa3074eeec176d04d6c30bd",
+        "theorem": "Aincrad.World.mint_valid"
+      },
+      {
+        "registry_fingerprint": "5c524810df332206cfca1a308ff3c482af2c6592f7957a0726e7943784687935",
+        "theorem": "Aincrad.World.sink_valid"
+      },
+      {
+        "registry_fingerprint": "a4832ef7957722ebcf733a60018dd9a404fdbe1ae46f81c5cfe010721440ef83",
+        "theorem": "Aincrad.World.valid_money_identity"
+      },
+      {
+        "registry_fingerprint": "8c3f6673a1f9d5e48e65b5487cb76cead7ea60fd9bdbc56f812178091b1ca137",
+        "theorem": "Aincrad.World.mint_counts_once"
+      },
+      {
+        "registry_fingerprint": "73f37074cc672e605f3b06261998f1b790eac7e51706f078cdcf091652296995",
+        "theorem": "Aincrad.World.sink_counts_once"
+      },
+      {
+        "registry_fingerprint": "90ea0c374d5e5ef4656a31ad9f963204ee03ec1b5ab85b9c1c8bdb0c3a3f1251",
+        "theorem": "Aincrad.World.transfer_frame"
+      }
+    ],
+    "profile_blake3": "0279cbebc528416a2503602c26b67434e86f921229dafdb18267c42f187a1ae6",
+    "profile_id": "reference-v1",
+    "statement_blake3": "31428ba46b404c8ddee871593fd9ecaa2afc8c257f463fe55b373a7fd5b3cabf"
+  }
+}

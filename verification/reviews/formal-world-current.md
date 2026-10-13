@@ -255,3 +255,24 @@ artifact was used for elaboration; this command does not replace the separate
 whole-closure axiom and fresh-replay gates. Exact review-subject identity binding
 and reviewer admission are separate follow-up work, required before any approval
 certificate is written.
+
+## Exact subject binding
+
+The follow-up binds the approvals above to the current exported WLD-02 and WLD-03
+subjects under reviewer `formal-world-current`. The exporter supplied the complete
+subject objects in `a2-verification-review-subjects/1`; each certificate copies its
+object exactly, including the ordered eight or eleven formal declarations and
+their semantic registry fingerprints. No identity was reconstructed manually and
+no historical approval was reused.
+
+The current contract statements, assumptions, declaration lists, dependencies,
+profile IDs and implementation-symbol mappings were compared with the reviewed
+worktree using `jaq`; both candidate records were equal. Exact subject equality,
+reviewer identity and the `a2-verification-review/1` certificate shape were checked
+with `jaq`. The only new certificates are `WLD-02.json` and `WLD-03.json`.
+
+This binding changes no verdict, claim or evidence status. In particular WLD-03's
+registered model-proof status remains unsupported, while its instance-proof status
+is the existing candidate basis. Approval of its literal aggregate mathematical
+statement does not certify an indexed frame, Native source completeness or any
+release. WLD-01, WLD-05, WLD-06 and WLD-12 still receive no approval certificate.
