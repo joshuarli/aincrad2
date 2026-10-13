@@ -1,0 +1,118 @@
+{
+  "schema": "a2-verification-review/1",
+  "contract": "FND-06",
+  "reviewer": "formal-foundation-state-current",
+  "decision": "rejected",
+  "subject": {
+    "claim_blake3": "568322005cf574e3a36387ea5fca86607800fc7d99a2e20ad465a123335c049c",
+    "formal": [
+      {
+        "registry_fingerprint": "818f5160d81d08cc66cd6c568b4a20d5285e739c39c85799eeadd0b8307610ef",
+        "theorem": "Aincrad.Foundation.plusMinutes_exact"
+      },
+      {
+        "registry_fingerprint": "7cfbf5ceb0de9de348289927338d3f98356313993475192c42e23216fb3fe31c",
+        "theorem": "Aincrad.Foundation.plusMinutes_overflow"
+      },
+      {
+        "registry_fingerprint": "26cfb62b173e7c5b6a86dbb4293bc64520d22af4bcd68379c53158d8d677d285",
+        "theorem": "Aincrad.Foundation.plusMinutes_never_clamps"
+      },
+      {
+        "registry_fingerprint": "ab400640aa19f04b6c1bd7f98fd89bd3d322dd74c2ead11ae19ab6f33347f2c1",
+        "theorem": "Aincrad.Foundation.plusMinutes_zero"
+      },
+      {
+        "registry_fingerprint": "e83fb19d935b5214c1a728b0f488eaad280e8822f52ce93c48b703e907d0b712",
+        "theorem": "Aincrad.Foundation.plusMinutes_end_of_time"
+      },
+      {
+        "registry_fingerprint": "d4ca7b3cc90ae0a23916495a286f7d57aa06d2fe2e3a348fa0a3643d69dec312",
+        "theorem": "Aincrad.Foundation.day_minute_reconstruct"
+      },
+      {
+        "registry_fingerprint": "921f0ccf3b1981e35208f8b565be57fbe500840797a245c588fd815c3e6d02e3",
+        "theorem": "Aincrad.Foundation.day_at_end_of_time"
+      },
+      {
+        "registry_fingerprint": "eeac09a95262a3ef562387c0cbb34d2804a0101bf2b440a9af9ea51eed7387da",
+        "theorem": "Aincrad.Foundation.day_boundaries"
+      },
+      {
+        "registry_fingerprint": "7e51d91000ec74b555de39ce7322d57606ed7cb72fd1aa938b4dd5f50f17789b",
+        "theorem": "Aincrad.Foundation.instantNew_canonical"
+      },
+      {
+        "registry_fingerprint": "035caf7ca6b0792d3c4bfdb845f4caffc077b75cdb6d0fc13df254fa35f8307d",
+        "theorem": "Aincrad.Foundation.instantNew_refuses"
+      },
+      {
+        "registry_fingerprint": "4c9e053de43ca8050bb08d603264bc662e9c29a526283efc44f73bcc02e3337a",
+        "theorem": "Aincrad.Foundation.instantNew_refuses_59999_60000"
+      },
+      {
+        "registry_fingerprint": "e1f0c6a65c9a5179df6773ee76a1ae03507a09911682d4d793185feca69a8b24",
+        "theorem": "Aincrad.Foundation.instantNew_applied_canonical"
+      },
+      {
+        "registry_fingerprint": "b85a5f34453e8350bfc9868121bd79ddaad66bbe21f38abddb439751e8aa8fa9",
+        "theorem": "Aincrad.Foundation.fromSimTime_canonical"
+      },
+      {
+        "registry_fingerprint": "08d6996713d0a619b69c46fc2ae079e1c9524b8f1dfd9715a61bb08ba6ede923",
+        "theorem": "Aincrad.Foundation.canonical_order_agrees"
+      },
+      {
+        "registry_fingerprint": "7d9f85f4fb3a6421ebc6f5f412fb471e417d1fa00d0ddf22caf63f470a5bba6b",
+        "theorem": "Aincrad.Foundation.literal_bypass"
+      },
+      {
+        "registry_fingerprint": "80bd0e077a27ace6efc62a07ef6578e1adae4570a278fa8bcd241fdeb47ccaf7",
+        "theorem": "Aincrad.Foundation.checkedAddMillis_contract"
+      },
+      {
+        "registry_fingerprint": "6cdc232fdb7d7b8b5e9db5a4082f0308f775a4d88598e08bb63d9da902139b53",
+        "theorem": "Aincrad.Foundation.checkedAddMillis_minutes_fit"
+      },
+      {
+        "registry_fingerprint": "16ed4eb58df1830f9b2b08ebfdfd9690dfe6b85f7abf07cb82b63295a4443bc1",
+        "theorem": "Aincrad.Foundation.checkedAddMillis_witnesses"
+      },
+      {
+        "registry_fingerprint": "64103fd28c0b142b31b72e9380fcf193cfc5e17e7ec0092dc70eaad8af483bc4",
+        "theorem": "Aincrad.Foundation.tickInstant_contract"
+      },
+      {
+        "registry_fingerprint": "24bd1ca108ccdb9827f88327959d40cafa10eb178e60dff3ccfd62ce6a7eb85e",
+        "theorem": "Aincrad.Foundation.tickInstant_minutes_can_exceed_u32"
+      },
+      {
+        "registry_fingerprint": "e2ef4acd6b6e0f5335878b73326e028e8f95971ee8401343906c080eaf942398",
+        "theorem": "Aincrad.Foundation.horizonTick_difference"
+      },
+      {
+        "registry_fingerprint": "a81d645963bac49cba8f832895914c0938922e9bc6354648488e124a7850d883",
+        "theorem": "Aincrad.Foundation.horizonTick_zero_length"
+      },
+      {
+        "registry_fingerprint": "dbd62a2bf3c08779c8578ecb7ec4a4cd999b296b7ba5692a5631c6bea90d8e95",
+        "theorem": "Aincrad.Foundation.horizonTick_precedes"
+      },
+      {
+        "registry_fingerprint": "31c2917797bff94f631aab0f582625d48dfe63e79c66fe4ea031b79246f5f309",
+        "theorem": "Aincrad.Foundation.horizonTick_canonical"
+      },
+      {
+        "registry_fingerprint": "3846b4e2875e2e2d286557198da6e97c7b5b63e53444fb73f6fe23552436b26c",
+        "theorem": "Aincrad.Foundation.horizonTick_literal_instants"
+      },
+      {
+        "registry_fingerprint": "1a5fd65b05f9f5aa1f3ec6f6431c15dfa6f4bb3813a123abed770ad4bb5089b0",
+        "theorem": "Aincrad.Foundation.tickInstant_failure_class"
+      }
+    ],
+    "profile_blake3": "0279cbebc528416a2503602c26b67434e86f921229dafdb18267c42f187a1ae6",
+    "profile_id": "reference-v1",
+    "statement_blake3": "98845c51db6ff391e2bea633cce90a6b99ea3485cd3483e19a9f9424711b9b10"
+  }
+}
