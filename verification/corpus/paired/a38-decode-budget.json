@@ -1,0 +1,28 @@
+{
+  "schema": "a2-r8-paired-operation-inputs/1",
+  "row": "A38",
+  "operation": "decode-budget",
+  "source_boundary": "decode-budget -> a2_battle::pack::unframe_bounded::<Vec<()>> -> a2_base::decode::bounded",
+  "contrast_field": "/max_container",
+  "scope": "Zero-sized sequence item accounting only; this does not exercise unknown JSON fields, escaped duplicate keys, trailing pack bytes, or release loading.",
+  "case": {
+    "id": "a38-zero-size-sequence-over-container",
+    "role": "unsafe-case",
+    "expected": "refused:container-items",
+    "args": {
+      "elements": "65",
+      "max_container": "64",
+      "max_total": "2000000"
+    }
+  },
+  "control": {
+    "id": "a38-zero-size-sequence-at-container-limit",
+    "role": "valid-control",
+    "expected": "applied",
+    "args": {
+      "elements": "65",
+      "max_container": "65",
+      "max_total": "2000000"
+    }
+  }
+}

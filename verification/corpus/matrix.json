@@ -468,8 +468,10 @@
         "REL-04",
         "REL-05"
       ],
-      "cases": [],
-      "control": "",
+      "cases": [
+        "a38-zero-size-sequence-over-container"
+      ],
+      "control": "a38-zero-size-sequence-at-container-limit",
       "status": "not-run"
     },
     {
@@ -512,7 +514,7 @@
       "cases": [
         "A42"
       ],
-      "control": "",
+      "control": "A42-current-owner",
       "status": "not-run"
     },
     {
