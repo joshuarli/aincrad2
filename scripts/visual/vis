@@ -1523,12 +1523,22 @@ def cmd_shots(args):
         capture_mocks(spec, work("mock-shots"), args.jobs or default_jobs())
 
 
+def mock_folder(name):
+    """`game` is the web client's mocks at the repository root; any other name is a folder of experiments/visual."""
+    return ROOT / "game" if name == "game" else ROOT / f"experiments/visual/{name}"
+
+
+def mock_files(folder):
+    """The mocks of a folder; in `game` the numbered screens only (the prototype shell and index are not mocks)."""
+    return sorted(mock_folder(folder).glob("[0-9][0-9]-*.html" if folder == "game" else "*.html"))
+
+
 def cmd_mocks(args):
     """Re-shoots every mock on this host with the capture code the real surfaces use and compares
     each with the owner-approved PNG committed beside it."""
     jobs = args.jobs or default_jobs()
     folder = args.dir
-    paths = sorted((ROOT / f"experiments/visual/{folder}").glob("*.html"))
+    paths = mock_files(folder)
     outdir = work("mock-shots" if folder == "after" else f"mock-shots-{folder}")
     with concurrent.futures.ThreadPoolExecutor(jobs) as pool:
         recs = list(pool.map(lambda p: capture_mock(p, p.stem, outdir, style=True, force=args.force), paths))
@@ -1935,10 +1945,27 @@ def cmd_pdf(args):
     label = args.run
     shots = work("shots", label)
     out = RUNS / "visual" / "review.pdf"
-    if not (shots / "manifest.json").exists():
+    if not args.sheet and not (shots / "manifest.json").exists():
         die(f"no current shots in {shots}: run `vis shots --run {label}` first")
     pages, surface_count, names = [], 0, []
-    if args.proposals:
+    if args.sheet:
+        outdir = work(f"mock-shots-{args.sheet}")
+        for html in mock_files(args.sheet):
+            png = outdir / f"{html.stem}.png"
+            if not png.exists():
+                print(f"vis: skipped {html.stem}: not shot yet (run `vis mocks --dir {args.sheet}`)", file=sys.stderr)
+                continue
+            surface_count += 1
+            names.append(html.stem)
+            notes = notes_html(html.with_suffix(".notes.md"))
+            for n, offset in enumerate(range(0, png_size(png)[1], PDF_CAP)):
+                head = f"{surface_count}. " + htmllib.escape(html.stem) + (" (continued)" if n else "")
+                pages.append(f'<section class="pair"><h2>{head}</h2><div class="shots">{figure("Mock", png, 1100, offset)}'
+                             f'<div class="notes" style="columns:1;width:560px">{notes if n == 0 else ""}</div></div></section>')
+        contents = "".join(f"<li value={i}>{htmllib.escape(n)}</li>" for i, n in enumerate(names, 1))
+        pages.insert(0, f'<section class="pair"><h2>Contents <span>{len(names)} screens, numbered</span></h2>'
+                        f'<ol class="toc">{contents}</ol></section>')
+    elif args.proposals:
         outdir = work(f"mock-shots-{args.proposals}")
         # tabs first, then sheets, then overlays and guides: a reader numbers them in this order
         order = lambda h: (0 if h.stem.startswith("tab-") else 1 if h.stem.startswith("sheet-") else 2, h.stem)
@@ -2192,7 +2219,7 @@ def main():
     p = add("mocks", cmd_mocks, help="re-shoot every mock and compare with its committed PNG")
     p.add_argument("--jobs", type=int, default=0)
     p.add_argument("--force", action="store_true", help="ignore cached shots")
-    p.add_argument("--dir", default="after", help="mock folder under experiments/visual (default: after, the accepted mocks; proposals live in next)")
+    p.add_argument("--dir", default="after", help="mock folder under experiments/visual (default: after, the accepted mocks; proposals live in next), or `game`")
     p = add("refs", cmd_refs, help="check the reference runs")
     p.add_argument("--verify", action="store_true", help="re-simulate each run with worldlab verify")
     p.add_argument("--regenerate", action="store_true", help="make both runs again with `make run` in the primary tree")
@@ -2220,6 +2247,7 @@ def main():
     p.add_argument("--check", action="store_true", help="fail if any budget exceeds its baseline; measures nothing")
     p = add("pdf", cmd_pdf, help="runs/visual/review.pdf: before (the page now) beside after (the mock)")
     p.add_argument("--run", default="90d")
+    p.add_argument("--sheet", metavar="DIR", help="a numbered contact sheet of the mocks in DIR (experiments/visual/DIR, or `game`): no before, one picture and its notes per page")
     p.add_argument("--proposals", metavar="DIR", help="review the mocks in experiments/visual/DIR instead: Before is the accepted mock "
                    "of the same name in after/ (else the page now), After is the proposal")
     p = add("lint", cmd_lint, help="headless sweep of a rendered page for report bugs; exit non-zero on any hit")
