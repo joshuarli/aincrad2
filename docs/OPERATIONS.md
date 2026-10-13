@@ -2,11 +2,15 @@
 
 ## Try the laboratory from a source checkout
 
-`make setup` installs the pinned Rust toolchain. `make run SEED=1 DAYS=90` builds the
-local iteration tool and writes an offline history under a new `runs/run.*` directory;
-`make history` re-renders the newest run. For CLI inspection, use
-`target/iteration/worldlab --help`. There is no packaged end-user binary in this
-repository; the local realm server below is an operator interface, not a public service.
+Install [rustup](https://rustup.rs), then run `make setup` to install the pinned toolchain.
+Cargo builds use the `kache` rustc wrapper; make sure it is installed and available on
+`PATH`, and set `RUSTC_WRAPPER=kache`. Linux also requires Mold (`ld.mold`) because
+`.cargo/config.toml` passes `-fuse-ld=mold` to `cc`.
+
+`make run SEED=1 DAYS=90` builds the local iteration tool and writes an offline history
+under a new `runs/run.*` directory; `make history` re-renders the newest run. For CLI
+inspection, use `target/iteration/worldlab --help`. The local realm server below is an
+operator interface, not a public service.
 
 `a2-server` owns one private `a2-runtime::GameSession` per writer. It loads an
 immutable release through `a2-release`; its production dependency graph reaches
@@ -197,6 +201,33 @@ not need an acknowledgement step ([architecture.md](architecture.md) §9).
   dependencies, minutes each way). Add `-- -Zunstable-options --report-time --test-threads=1`
   to see what a test costs on its own.
 - `make test`: the complete set. `make ci`: the gate.
+
+### Isolated allocation-audit tests
+
+The allocation-audit crate depends only on `std`, so its unit tests can compile without
+building or linking the workspace. They instantiate the wrapper directly rather than
+installing a global allocator, keeping test-harness allocations out of the counts. Run
+this from the repository root; `kache` must be on `PATH` and rustup must have installed
+the pinned compiler. The fourteen tests cover allocator forwarding, alignment, zeroing
+and resizing, request counts, nested phases and exclusions, reset and unwind behavior,
+thread isolation, scheduler nesting and overflow aborts.
+
+```sh
+mkdir -p .work/tmp
+export TMPDIR="$PWD/.work/tmp"
+test_compiler="$(rustup which rustc)"
+case "$(uname -s)" in
+  Linux)
+    kache "$test_compiler" --edition=2024 --test crates/allocation-audit/src/lib.rs \
+      -C link-arg=-fuse-ld=mold -o .work/tmp/a2-allocation-audit-tests
+    ;;
+  *)
+    kache "$test_compiler" --edition=2024 --test crates/allocation-audit/src/lib.rs \
+      -o .work/tmp/a2-allocation-audit-tests
+    ;;
+esac
+.work/tmp/a2-allocation-audit-tests
+```
 
 A slow test belongs in `tools/slow-tests.txt` when it costs more than about ten seconds of
 its own, or is the only reason a large shared fixture would be built. Prefer making it cheaper
