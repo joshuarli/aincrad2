@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, Instant};
+use std::os::unix::fs::MetadataExt;
 
 use serde::Serialize;
 
@@ -709,34 +710,9 @@ impl Postgres18 {
     }
 
     fn start(&mut self) -> Result<String, String> {
-        let source = self
-            .data
-            .to_str()
-            .ok_or("PostgreSQL data path must be UTF-8 for Docker bind mounts")?;
-        if source.contains(',') {
-            return Err("PostgreSQL data path cannot contain a comma for Docker bind mounts".into());
-        }
+        let mut command = self.docker_run_command()?;
         self.maybe_started = true;
-        let run = Command::new("docker")
-            .args([
-                "run",
-                "--detach",
-                "--name",
-                &self.container,
-                "--publish",
-                "127.0.0.1::5432",
-                "--mount",
-            ])
-            .arg(format!("type=bind,source={source},target=/var/lib/postgresql"))
-            .args([
-                "--env",
-                "POSTGRES_HOST_AUTH_METHOD=trust",
-                "--env",
-                "POSTGRES_USER=aincrad",
-                "--env",
-                "POSTGRES_DB=aincrad",
-                POSTGRES_IMAGE,
-            ])
+        let run = command
             .output()
             .map_err(|e| format!("cannot start disposable PostgreSQL 18: {e}"))?;
         if !run.status.success() {
@@ -751,8 +727,8 @@ impl Postgres18 {
                 let logs = docker_output(&["logs", &self.container]).unwrap_or_default();
                 return Err(format!("PostgreSQL 18 did not become ready in time: {logs}"));
             }
-            let ready = Command::new("docker")
-                .args(["exec", &self.container, "pg_isready", "-U", DATABASE_USER, "-d", DATABASE_NAME])
+            let ready = self
+                .readiness_command()
                 .stdout(Stdio::null())
                 .stderr(Stdio::null())
                 .status()
@@ -765,6 +741,63 @@ impl Postgres18 {
         let binding = docker_output(&["port", &self.container, "5432/tcp"])?;
         let address = parse_loopback_binding(&binding)?;
         Ok(format!("postgres://{DATABASE_USER}@{address}/{DATABASE_NAME}"))
+    }
+
+    // Keep the container's numeric user and entrypoint scratch files on the writable host-owned mount.
+    fn docker_run_command(&self) -> Result<Command, String> {
+        let source = self
+            .data
+            .to_str()
+            .ok_or("PostgreSQL data path must be UTF-8 for Docker bind mounts")?;
+        if source.contains(',') {
+            return Err("PostgreSQL data path cannot contain a comma for Docker bind mounts".into());
+        }
+        let metadata = std::fs::metadata(&self.data)
+            .map_err(|e| format!("inspect PostgreSQL data directory {}: {e}", self.data.display()))?;
+        let host_user = format!("{}:{}", metadata.uid(), metadata.gid());
+        let mut command = Command::new("docker");
+        command
+            .args([
+                "run",
+                "--detach",
+                "--name",
+                &self.container,
+                "--publish",
+                "127.0.0.1::5432",
+                "--mount",
+            ])
+            .arg(format!("type=bind,source={source},target=/var/lib/postgresql"))
+            .args([
+                "--user",
+                &host_user,
+                "--env",
+                "TMPDIR=/var/lib/postgresql",
+                "--env",
+                "POSTGRES_HOST_AUTH_METHOD=trust",
+                "--env",
+                "POSTGRES_USER=aincrad",
+                "--env",
+                "POSTGRES_DB=aincrad",
+                POSTGRES_IMAGE,
+            ]);
+        Ok(command)
+    }
+
+    // The entrypoint first starts a socket-only server; readiness must target the final TCP listener.
+    fn readiness_command(&self) -> Command {
+        let mut command = Command::new("docker");
+        command.args([
+            "exec",
+            &self.container,
+            "pg_isready",
+            "-h",
+            "127.0.0.1",
+            "-U",
+            DATABASE_USER,
+            "-d",
+            DATABASE_NAME,
+        ]);
+        command
     }
 
     fn cleanup(&mut self) -> Result<(), String> {
@@ -999,6 +1032,20 @@ mod tests {
     use super::*;
     #[cfg(unix)]
     use std::io::{BufRead, BufReader};
+    #[cfg(unix)]
+    use std::os::unix::fs::MetadataExt;
+
+    fn postgres_test_fixture() -> (ScratchDir, Postgres18) {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .unwrap();
+        let primary = primary_root(&repo).unwrap();
+        let temp = work_tmp(&primary).unwrap();
+        let scratch = ScratchDir::create(&temp).unwrap();
+        let postgres = Postgres18::create(&scratch.path).unwrap();
+        (scratch, postgres)
+    }
 
     fn complete_result(check: FullCheck) -> CheckResult {
         if check.requires_rows() {
@@ -1129,6 +1176,45 @@ mod tests {
         assert!(parse_loopback_binding("0.0.0.0:49152").is_err());
         assert!(parse_loopback_binding("127.0.0.1:0").is_err());
         assert!(parse_loopback_binding("localhost:49152").is_err());
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn postgres_readiness_requires_tcp_loopback() {
+        let (_scratch, postgres) = postgres_test_fixture();
+        let args = postgres
+            .readiness_command()
+            .get_args()
+            .map(|arg| arg.to_str().unwrap().to_owned())
+            .collect::<Vec<_>>();
+
+        assert!(
+            args.windows(2).any(|pair| pair == ["-h", "127.0.0.1"]),
+            "readiness must not accept Postgres' temporary Unix-socket-only startup"
+        );
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn postgres_container_uses_host_owned_data_and_mount_backed_tmpdir() {
+        let (_scratch, postgres) = postgres_test_fixture();
+        let metadata = std::fs::metadata(&postgres.data).unwrap();
+        let expected_user = format!("{}:{}", metadata.uid(), metadata.gid());
+        let args = postgres
+            .docker_run_command()
+            .unwrap()
+            .get_args()
+            .map(|arg| arg.to_str().unwrap().to_owned())
+            .collect::<Vec<_>>();
+        let user_option = args.iter().position(|arg| arg == "--user").unwrap();
+        let expected_mount = format!(
+            "type=bind,source={},target=/var/lib/postgresql",
+            postgres.data.to_str().unwrap()
+        );
+
+        assert_eq!(args.get(user_option + 1), Some(&expected_user));
+        assert!(args.iter().any(|arg| arg == &expected_mount));
+        assert!(args.iter().any(|arg| arg == "TMPDIR=/var/lib/postgresql"));
     }
 
     #[cfg(unix)]
