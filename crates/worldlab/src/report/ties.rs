@@ -428,11 +428,14 @@ impl<'a> Ctx<'a> {
         }
         let (battles,missing)=self.raid_battle_log(company);
         let marches:Vec<Value>=world.expeditions_of_raid(raid).map(|expedition| {
-            let (_,ended)=a2_analysis::expeditions::ending_words(world,&self.saved.content,expedition,self.expedition_verdict(expedition));
-            let ended=match expedition.ending {a2_sim::expedition::Ending::BossFell(fallen)=>escape(&ended).replace(&escape(&self.label(Ref::Boss(fallen))),&self.mention(Ref::Boss(fallen))),_=>escape(&ended)};
+            let (_,ended_plain)=a2_analysis::expeditions::ending_words(world,&self.saved.content,expedition,self.expedition_verdict(expedition));
+            let ended=match expedition.ending {a2_sim::expedition::Ending::BossFell(fallen)=>escape(&ended_plain).replace(&escape(&self.label(Ref::Boss(fallen))),&self.mention(Ref::Boss(fallen))),_=>escape(&ended_plain)};
             let went=self.outings.chronicled().went(world,expedition).len();
-            let counted=format!("{} · {} · {ended}",plural(i64::try_from(went).expect("people fit"),"person","people"),plural(i64::from(expedition.tally.fights()),"fight","fights"));
-            context! {link=>html(self.plain_link(Ref::Expedition(expedition.id),"expedition",&self.label(Ref::Expedition(expedition.id))).unwrap_or_else(||escape(&self.label(Ref::Expedition(expedition.id))))),said=>html(counted)}
+            let label=self.label(Ref::Expedition(expedition.id));
+            // How it ended is the end of the march's name where its name says it, and is not said again beside it.
+            let mut counted=format!("{} · {}",plural(i64::try_from(went).expect("people fit"),"person","people"),plural(i64::from(expedition.tally.fights()),"fight","fights"));
+            if !label.ends_with(&ended_plain) {counted.push_str(&format!(" · {ended}"));}
+            context! {link=>html(self.plain_link(Ref::Expedition(expedition.id),"expedition",&label).unwrap_or_else(||escape(&label))),said=>html(counted)}
         }).collect();
         let body=self.assets.render("raid-sheet.html",context! {
             lede=>html(said),badge,tone=>match company.outcome {RaidOutcome::Cleared(_)=>"good",RaidOutcome::Repelled(_)|RaidOutcome::BrokeUp=>"bad",RaidOutcome::Mustered=>""},steps,
