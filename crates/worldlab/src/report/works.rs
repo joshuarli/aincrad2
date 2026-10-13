@@ -13,6 +13,7 @@ use a2_content::runtime::{ChronicleName,FactName,ScaleName,SkillName};
 use a2_content::{IngredientNeed,ItemRarity,Made,Origin,RecipeDef};
 use a2_sim::state::ChronicleEvent;
 use super::codex::Term;
+use super::assets::html;
 use minijinja::{context,Value};
 use super::sheets::{Ctx,Entry,Facts,Ref};
 use super::skeleton::Skeleton;

@@ -199,7 +199,7 @@ fn a_death_counts_its_mourners_once_each_the_same_on_the_sheet_the_monument_and_
     // The sheet states the count as a fact and names the closest few in the line under it.
     assert!(sheet.contains("Mourned by5")&&sheet.contains("among the 5."),"{sheet}");
     let monument=bare(&ctx.monument_section("monument",crate::report::Scope::WHOLE));
-    assert!(monument.contains("Mourned by 5 people by day 8"),"{monument}");
+    assert!(monument.contains("5 mourned"),"{monument}");
     let told=chaptered(&saved);
     let card=lines(&saved,card_of(&told,&saved,1));
     assert!(card.iter().any(|line|line.starts_with("Grief five people mourned")),"{card:?}");
@@ -210,6 +210,17 @@ fn a_death_counts_its_mourners_once_each_the_same_on_the_sheet_the_monument_and_
     let said=bare(&sheet_of(&three));
     assert!(said.contains(&format!("Mourned by {}, {} and {}.",name(&three,0),name(&three,2),name(&three,3))),"{said}");
 
+}
+
+/// A loss is the dead's own chapter: who fell and how, then each answer under its label, and grief drawn as a share of everyone.
+#[test]
+fn a_loss_is_labelled_lines_and_its_grief_is_a_bar_of_everyone() {
+    let saved=mourned(&[0,2,2,3,0,4,5,5,2]);
+    let html=render(&saved);
+    let loss=html.split("class=\"read read-chapter read-loss\">").nth(1).expect("a death is a loss chapter").split("</section>").next().unwrap();
+    assert!(loss.contains("<span class=\"k\">Grief</span>"),"{loss}");
+    let share=5*100/saved.world.players.len();
+    assert!(loss.contains(&format!("class=\"qbar\" style=\"--share: {share}\"")),"five of {} people mourned: {loss}",saved.world.players.len());
 }
 
 #[test]

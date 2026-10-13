@@ -57,10 +57,17 @@
 .phases > .phase { padding: 0; border: 0; border-radius: 0; background: none; }
 .phases > .phase p { font-size: var(--t-body); }
 .phases > .phase .at { font-size: var(--t-small); }
-/* A ladder of techniques reads in the ink of the sheet: the rank is the right-hand word and the one ultimate carries the accent. */
-[data-section="techniques"] a[data-standing] { color: inherit; font-weight: 400; text-decoration-line: underline; text-decoration-style: solid; background: none; }
-[data-section="techniques"] a[data-standing]::before { content: none; }
-[data-section="techniques"] .accent a[data-standing] { color: var(--accent); }
+/* Techniques read in the ink of the sheet: a rung of the ladder, a line of the rules, a row of the list. The rank
+   is the right-hand word and the one ultimate carries the accent; the mark a mention carries elsewhere is dropped. */
+:is([data-section="techniques"], .tech, .ladder) a[data-standing] { color: inherit; font-weight: 400; text-decoration-line: underline; text-decoration-style: solid; background: none; box-shadow: none; padding: 0; }
+:is([data-section="techniques"], .tech, .ladder) a[data-standing]::before { content: none; }
+:is([data-section="techniques"], .ladder) .accent a[data-standing] { color: var(--accent); }
+/* A list of weapons stands close under its heading. */
+.modal-body .qrows { margin-top: var(--s1); }
+/* The link to the rules of the fight stands a line under what it follows, in the sheets of what is carried into one, and
+   the title of a piece of gear wears its rarity. */
+.modal:is([data-kind="item"], [data-kind="gear"]) .lede > a.more { margin-top: var(--s3); }
+.modal[data-kind="gear"] .modal-title h2 { color: var(--rarity, inherit); }
 /* The link under a lede that opens the rules of the fight stands close beneath it. */
 .lede > a.more { margin-top: var(--s2); }
 /* The link to a thing's rules is words under its lede; the picture the page puts before a mention is the thing's own, already at the head. */
@@ -88,6 +95,23 @@ a.more > .ic { display: none; }
 .modal[data-kind="directory"] { width: min(88rem, 100%); }
 /* A name that wraps in a narrow column leaves its note its own line. */
 .directory-entities > li { flex-wrap: wrap; }
+/* A ladder's rung is a small heading over its techniques, with nothing between. */
+.modal-body .ladder h3 { margin-top: 0; font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.modal-body .ladder h3 + * { margin-top: 0; }
+/* A note under a list names its weapons in words: their pictures are in the list above. */
+.remark .ic { display: none; }
+/* An amount is one line of its own, a label and its bar, laid in the figure's two columns. */
+.amounts > .amount { display: contents; }
+.amounts i[data-fill="green"] { --fill: var(--hp-high); } .amounts i[data-fill="amber"] { --fill: var(--stamina); }
+.amounts i[data-fill="blue"] { --fill: var(--nerve); } .amounts i[data-fill="red"] { --fill: var(--bad); } .amounts i[data-fill="grey"] { --fill: var(--muted); }
+/* The link to a weapon type's family stands close under the line that names it. */
+.section[data-section="family"] { margin-top: var(--s2); }
+/* The spacing scale has no hairline: startup and recovery are told apart by their colors alone. */
+.ticks { gap: 0; }
+/* A dated line of a story reads as a sentence beside its day, not as separate pieces spread across the row. */
+.story li > .told { flex: 1 1 0; min-width: 0; }
+/* A story under its heading is the heading's own list: one rule between them, not two. */
+.section > .story { margin-top: 0; border-top: 0; }
 
 /* ── What a kind of combatant fights by: its moves, its doctrine, its body plan ─────── */
 /* These sheets are drawn at the width of a creature's. */

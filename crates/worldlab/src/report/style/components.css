@@ -642,6 +642,14 @@
 .strip .axis { position: relative; height: 20px; border-top: 1px solid var(--rule); }
 .strip .axis span { position: absolute; left: calc(var(--d) / var(--max, 30) * 100%); top: var(--s1); transform: translateX(-50%); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
 .strip .axis .k { left: calc(var(--s5) * -1); top: var(--s1); transform: none; }
+/* A boss with more than three marches draws its lanes closer (a 32 px pitch for the 40 px one), so five marches stay near the height of the three the sheet was drawn for. */
+.strip.packed .event { height: 32px; }
+.strip.packed .event.tall { height: 48px; }
+.strip.packed .event::before { top: 16px; }
+.strip.packed .k { top: 9px; }
+.strip.packed .dot, .strip.packed .txt { top: 16px; }
+.strip.packed .txt + .txt { top: 34px; }
+.strip.packed .fell { bottom: 20px; }
 /* A lane of bars: startup in ink, recovery in the rule color, widths in ticks. */
 .strip .event.bar { height: 56px; }
 .strip .event.bar::before { display: none; }

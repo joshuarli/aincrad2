@@ -349,7 +349,7 @@
    "mock_height": 850,
    "baseline_real_height": 6247,
    "baseline_odiff_percent": 87.13,
-   "budget_odiff_percent": 17.5,
+   "budget_odiff_percent": 15.43,
    "subject": "Illfang the Kobold Lord",
    "subject_match": {
     "names": 0.81,
@@ -362,12 +362,7 @@
     "comparable": true
    },
    "label_words_waived": null,
-   "waivers": [
-    {
-     "gate": "height",
-     "reason": "the mock drew three marches and this world's boss has five (two more lanes, 80 px), the last blow's name is longer and wraps the lede, and the guard's clause is worded longer than the mock's"
-    }
-   ]
+   "waivers": []
   },
   {
    "name": "sheet-gear-busiest",
@@ -898,7 +893,17 @@
     "mock": 2,
     "subject": 0,
     "comparable": true
-   }
+   },
+   "waivers": [
+    {
+     "gate": "height",
+     "reason": "the mock drew this kind without the blows strip, the doctrine row and the bare-fists row, and its notes call that an inconsistency with Crag Bull, which the owner accepted with them; this world's Palm Ape has body parts and a doctrine, so the sheet draws them as Crag Bull's does"
+    },
+    {
+     "gate": "odiff-target",
+     "reason": "the same missing strip and rows push everything below the attributes down, so the picture differs in structure; the figures, moves and armor rows match the mock"
+    }
+   ]
   },
   {
    "name": "sheet-death-d51",
@@ -922,6 +927,12 @@
     "mock": 3,
     "subject": 18,
     "comparable": false
+   },
+   "label_words_waived": {
+    "battle": "the mock's fight chip is a plain tag reading 'Raid battle'; the pinned death's fight chip is a link to the fight sheet, which the label count does not read",
+    "boss": "the mock's company chip said the boss fell; the pinned death's party turned back, so no such chip is told",
+    "fell": "the mock's company chip said the boss fell; the pinned death's party turned back, so no such chip is told",
+    "bunkhouse": "the mock's dwelling is a bunkhouse by name; the pinned person's is the Stair Room, which the label takes from the dwelling's name"
    }
   },
   {
@@ -1258,6 +1269,9 @@
     "mock": 119,
     "subject": 0,
     "comparable": false
+   },
+   "label_words_waived": {
+    "hold": "the mock's person was first to hold two facts; this person was first to hold nothing, so the fact is left out where it is empty"
    }
   },
   {
@@ -1335,8 +1349,8 @@
   {
    "name": "sheet-why-y210",
    "kind": "why",
-   "address": "#world/y203",
-   "key": "y203",
+   "address": "#world/y928525",
+   "key": "y928525",
    "in_30d_run": true,
    "mock_html": "experiments/visual/after/sheet-why-y210.html",
    "mock_png": "experiments/visual/after/sheet-why-y210.png",
@@ -1344,16 +1358,22 @@
    "baseline_real_height": 506,
    "baseline_odiff_percent": 27.16,
    "budget_odiff_percent": 27.16,
-   "subject": "Keiko Watanabe: career change",
+   "subject": "Dale promised Sota Hashimoto an invitation to hunt together as a party",
    "subject_match": {
-    "names": 0.31,
-    "numbers": 0.17
+    "names": 0.38,
+    "numbers": 0.0
    },
    "size_proxy": {
     "unit": "entries (rows plus 'and N more')",
     "mock": 0,
     "subject": 0,
     "comparable": true
+   },
+   "label_words_waived": {
+    "six": "the mock's decision had six courses open; the pinned one had two, with two more drawn shut",
+    "four": "the mock's heading counted the four best of six; the pinned decision's heading counts none, since every course open is drawn",
+    "best": "the mock's heading counted the four best of six; the pinned decision's heading counts none, since every course open is drawn",
+    "apart": "the mock's top two courses were 19 apart; the pinned decision's top two tied, which the heading says so"
    }
   },
   {

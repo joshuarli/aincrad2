@@ -852,7 +852,8 @@ once. What a tab tells is its stretch, in these parts, each a destination of the
 1. **The front page**: the claim, its facts, the lead story, the others, the finds and the losses (below).
 2. **The stories** (`#chapter-N`, from 0), read from the one grouping every surface shares (`worldlab episodes`): the
    falls of a floor's lord pinned first with what each cost, headlines whose turning event carries stakes, episode cards
-   (the weightiest deaths in full, then the best of the rest), a meanwhile of notable single events and recognised
+   (the weightiest deaths in full, then the best of the rest; the front page tells at most five lines no card stands
+   behind and leaves the rest to the meanwhile), a meanwhile of the best eight notable single events and recognised
    stories no card took in, the records, the gazette (the last seven days, up to three towns a day, two things each,
    skipping what a surface above told) and the ending, which says how the floor or run ended (a stall or still-running
    boundary included).
@@ -988,7 +989,8 @@ which does not hold the sheet opens it in the first tab that does, and the addre
 **Folded terms.** Most terms of the rules are never read alone, so a technique, tell, piece of fighting gear, combatant
 kind, body part or rules term is stored as its tooltip plus the key of the sheet it belongs under (`data-parent`), and its
 explanation ends that sheet as a block under its own head (`<div class="fold" data-fold="{key}">`, `report/folds.rs`): a
-technique under the weapon family that grants it, else the item, creature or boss that carries it; gear under its item or
+technique under the item, creature or boss that carries it (one that only a weapon family grants, or every draught shares,
+is a sheet of its own, which the weapon type's sheet lists one to a line); gear under its item or
 creature; the rest under a glossary part (`glossary-conditions`, `-stats`, `-words`, `-lore`, `-fight`) or the index sheet
 `index-places`. Search finds a folded term by its own entry. Each entry is rendered once into an inert `<template>` library
 however often mentioned and however many tabs open it; a mention carries only its key, so file size grows with entities and
