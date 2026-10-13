@@ -646,20 +646,59 @@ fn compare_report_rows(relative: &str, report: crate::compare::Report) -> Vec<It
     rows
 }
 
+#[cfg(target_os = "linux")]
 fn exhaustive_prerequisite_error(root: &Path, oracle: &Path) -> Option<String> {
+    let root = match root.canonicalize() {
+        Ok(path) => path,
+        Err(error) => return Some(format!("cannot resolve repository root for exhaustive checks: {error}")),
+    };
     let adapter = root.join("verification/adapter/target/verif/a2-verification");
     let expected_oracle = root.join("verification/lean/.lake/build/bin/oracle");
-    if !adapter.is_file() {
-        return Some(format!("{} is absent; exhaustive scripts require the standard adapter build", adapter.display()));
+    if let Err(error) = require_regular_file(&adapter, "standard adapter") {
+        return Some(error);
     }
     let adapter_path = match adapter.canonicalize() {
         Ok(path) => path,
         Err(error) => return Some(format!("cannot resolve standard adapter {}: {error}", adapter.display())),
     };
-    let current = std::env::current_exe().ok().and_then(|path| path.canonicalize().ok());
-    if current.as_ref() != Some(&adapter_path) {
-        return Some("exhaustive scripts invoke the standard adapter path, not this workflow executable".into());
+    if !adapter_path.starts_with(&root) {
+        return Some("standard adapter resolves outside the repository root".into());
     }
+
+    let mut executing = match std::fs::File::open(crate::child_group::executing_driver()) {
+        Ok(file) => file,
+        Err(error) => return Some(format!("cannot read executing workflow executable: {error}")),
+    };
+    let mut standard = match std::fs::File::open(&adapter_path) {
+        Ok(file) => file,
+        Err(error) => return Some(format!("cannot read standard adapter {}: {error}", adapter_path.display())),
+    };
+    let same_bytes = match file_contents_match(&mut executing, &mut standard) {
+        Ok(same) => same,
+        Err(error) => return Some(format!("cannot compare standard adapter executable bytes: {error}")),
+    };
+    if !same_bytes {
+        return Some("standard adapter executable bytes differ from the executing workflow binary".into());
+    }
+
+    let adapter_metadata = match std::fs::symlink_metadata(&adapter) {
+        Ok(metadata) if !metadata.file_type().is_symlink() && metadata.is_file() => metadata,
+        Ok(_) => return Some(format!("standard adapter is not a regular file: {}", adapter.display())),
+        Err(error) => return Some(format!("inspect standard adapter {}: {error}", adapter.display())),
+    };
+    let opened_metadata = match standard.metadata() {
+        Ok(metadata) => metadata,
+        Err(error) => return Some(format!("inspect opened standard adapter: {error}")),
+    };
+    if !same_file(&adapter_metadata, &opened_metadata) {
+        return Some("standard adapter changed during executable identity check".into());
+    }
+    match adapter.canonicalize() {
+        Ok(path) if path == adapter_path => {}
+        Ok(_) => return Some("standard adapter path changed during executable identity check".into()),
+        Err(error) => return Some(format!("recheck standard adapter path: {error}")),
+    }
+
     let default_oracle = std::fs::canonicalize(&expected_oracle).ok();
     let selected_oracle = std::fs::canonicalize(oracle).ok();
     if default_oracle.is_none() || selected_oracle != default_oracle {
@@ -670,6 +709,40 @@ fn exhaustive_prerequisite_error(root: &Path, oracle: &Path) -> Option<String> {
         ));
     }
     None
+}
+
+#[cfg(not(target_os = "linux"))]
+fn exhaustive_prerequisite_error(_root: &Path, _oracle: &Path) -> Option<String> {
+    Some("exhaustive checks require Linux executing-inode identity".into())
+}
+
+/// Compare executable contents without materializing both images in memory.
+#[cfg(target_os = "linux")]
+fn file_contents_match(left: &mut std::fs::File, right: &mut std::fs::File) -> std::io::Result<bool> {
+    let left_len = left.metadata()?.len();
+    if right.metadata()?.len() != left_len {
+        return Ok(false);
+    }
+    let mut left_buffer = [0_u8; 64 * 1024];
+    let mut right_buffer = [0_u8; 64 * 1024];
+    let mut remaining = left_len;
+    while remaining != 0 {
+        let count = remaining.min(left_buffer.len() as u64) as usize;
+        left.read_exact(&mut left_buffer[..count])?;
+        right.read_exact(&mut right_buffer[..count])?;
+        if left_buffer[..count] != right_buffer[..count] {
+            return Ok(false);
+        }
+        remaining -= count as u64;
+    }
+    let mut trailing = [0_u8; 1];
+    Ok(left.read(&mut trailing)? == 0 && right.read(&mut trailing)? == 0)
+}
+
+#[cfg(target_os = "linux")]
+fn same_file(left: &std::fs::Metadata, right: &std::fs::Metadata) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    left.dev() == right.dev() && left.ino() == right.ino()
 }
 
 fn prepare_exhaustive_root(root: &Path, scratch: &ScratchDir) -> Result<PathBuf, String> {
@@ -3282,6 +3355,72 @@ fn next_scratch_id() -> u64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(target_os = "linux")]
+    fn exhaustive_prerequisite_fixture() -> (ScratchDir, PathBuf, PathBuf, PathBuf) {
+        let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .unwrap();
+        let scratch = ScratchDir::new(&repo).unwrap().unwrap();
+        let root = scratch.path().join("repository");
+        let adapter = root.join("verification/adapter/target/verif/a2-verification");
+        let oracle = root.join("verification/lean/.lake/build/bin/oracle");
+        std::fs::create_dir_all(adapter.parent().unwrap()).unwrap();
+        std::fs::create_dir_all(oracle.parent().unwrap()).unwrap();
+        std::fs::write(&adapter, b"previous adapter image").unwrap();
+        std::fs::write(&oracle, b"oracle image").unwrap();
+        let root = root.canonicalize().unwrap();
+        (scratch, root, adapter, oracle)
+    }
+
+    #[cfg(target_os = "linux")]
+    fn replace_file_atomically(path: &Path, contents: &[u8]) {
+        let mut replacement_name = path.file_name().unwrap().to_os_string();
+        replacement_name.push(".replacement");
+        let replacement = path.with_file_name(replacement_name);
+        std::fs::write(&replacement, contents).unwrap();
+        std::fs::rename(replacement, path).unwrap();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn exhaustive_prerequisite_accepts_same_bytes_after_standard_path_replacement() {
+        let (mut scratch, root, adapter, oracle) = exhaustive_prerequisite_fixture();
+        let executing_bytes = std::fs::read(std::env::current_exe().unwrap()).unwrap();
+
+        replace_file_atomically(&adapter, &executing_bytes);
+
+        assert_eq!(exhaustive_prerequisite_error(&root, &oracle), None);
+        scratch.cleanup().unwrap();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn exhaustive_prerequisite_rejects_different_standard_adapter_bytes() {
+        let (mut scratch, root, adapter, oracle) = exhaustive_prerequisite_fixture();
+
+        replace_file_atomically(&adapter, b"different adapter image");
+
+        let reason = exhaustive_prerequisite_error(&root, &oracle).unwrap();
+        assert!(reason.contains("standard adapter executable bytes differ"), "{reason}");
+        scratch.cleanup().unwrap();
+    }
+
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn exhaustive_prerequisite_rejects_symlinked_standard_adapter() {
+        use std::os::unix::fs::symlink;
+
+        let (mut scratch, root, adapter, oracle) = exhaustive_prerequisite_fixture();
+        let executing = std::env::current_exe().unwrap();
+        std::fs::remove_file(&adapter).unwrap();
+        symlink(executing, &adapter).unwrap();
+
+        let reason = exhaustive_prerequisite_error(&root, &oracle).unwrap();
+        assert!(reason.contains("standard adapter is not a regular file"), "{reason}");
+        scratch.cleanup().unwrap();
+    }
 
     #[test]
     fn full_checks_keep_failed_rows_without_dispatch_after_cleanup_failure() {
