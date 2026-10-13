@@ -241,7 +241,10 @@ fn heldout_battle_parent_outside_u8_is_rejected_without_aliasing() {
     assert_eq!(bad_parent["divergences"][0]["step"], 0);
     assert_eq!(bad_parent["divergences"][0]["field"], "result");
     assert_eq!(bad_parent["divergences"][0]["model"], r#"{"refused":{"class":"dangling-parent"}}"#);
-    assert_eq!(bad_parent["divergences"][0]["production"], r#"{"applied":{}}"#);
+    assert_eq!(
+        bad_parent["divergences"][0]["production"],
+        r#"{"refused":{"class":"unrepresentable-parent-id"}}"#
+    );
 }
 
 #[cfg(unix)]

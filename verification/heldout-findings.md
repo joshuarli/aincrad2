@@ -1,17 +1,19 @@
 # Held-out verification findings
 
-This tranche adds 21 independently expected cases across wire v1, state projections, traces,
-time construction, and battle anatomy. Literal and case inputs were written before running the
-readers. The battle counterexample is retained; no production code was changed.
+The original tranche adds 21 independently expected cases across wire v1, state projections,
+traces, time construction, and battle anatomy. Literal and case inputs were written before running
+the readers. The battle counterexample is retained; no production code was changed in this lane.
 
 The minimized battle pair in `verification/corpus/heldout/battle-parent.trace.jsonl` differs only
 in the second part's parent: `heldout-battle-parent-control` uses valid parent `0`, while
 `heldout-battle-parent-wraparound` uses `256`, which cannot name a part in the two-part body. The
 control passes. The edge case diverges at initialization: the Lean model refuses with
-`dangling-parent`, while the adapter applies it. This is an adapter/model wire-boundary mismatch,
-not evidence of a native battle-engine defect: `verification/adapter/src/ops/battle.rs` converts
-the parsed parent with `PartId(v as u8)`, so `256` wraps to `0` before reaching the engine. The test
-asserts and preserves this mismatch rather than matching the adapter's answer.
+`dangling-parent`, while the adapter refuses with `unrepresentable-parent-id`. This preserves the
+model/native refusal-class mismatch while both sides reject the unrepresentable parent. The
+corrected adapter checks the parsed value against `PartId`'s width before conversion; a representable
+but out-of-body parent such as `5` remains the engine validator's `dangling-parent` case. The
+held-out assertion records the corrected adapter result rather than accepting the former
+wraparound behavior.
 
 Other cases check negative floor division, narrow overflow before division versus wide and
 narrow-safe controls, malformed wide integers, duplicate keys, and a truncated final batch record;
@@ -27,7 +29,15 @@ Verification:
 - `lake build --quiet oracle` in `verification/lean` — passed.
 - `env TMPDIR=/home/josh/d/aincrad2/.work/tmp PATH=/home/josh/.cargo/bin:/home/josh/.local/lib/lean4/v4.34.1/bin:$PATH RUSTC_WRAPPER=kache CARGO_BUILD_JOBS=2 cargo test --manifest-path verification/adapter/Cargo.toml --profile verif --test heldout` — 5 tests passed, including the expected battle mismatch detector.
 
-Gaps: the time cases exercise the representable subminute boundary, not admission at a live
-session's exact opportunity cutoff. The v2 cases distinguish unsupported schema from refusal on
-state projections; they do not corrupt serialized session snapshot bytes. No artifact compiler or
-content-bound live-session setup was run.
+This follow-up adds seven independently expected native-only cases: live-session input one
+millisecond before, exactly at, and one millisecond after an opportunity cutoff, plus four
+malformed serialized checkpoint forms. It uses the retained development release at
+`.work/tmp/resumed-release-984f2d77`; these checks make no Lean comparison claim.
+
+Follow-up verification:
+
+- `jaq -c . verification/corpus/heldout/session-boundaries.json >/dev/null` — passed.
+- `env PATH=/home/josh/.cargo/bin:/home/josh/.local/lib/lean4/v4.34.1/bin:$PATH TMPDIR=/home/josh/d/aincrad2/.work/tmp RUSTC_WRAPPER=kache CARGO_BUILD_JOBS=2 cargo test --manifest-path verification/adapter/Cargo.toml --profile verif --test heldout_session` — passed, 2 tests.
+
+The battle detector was not rerun on this held-out branch: it predates the adapter fix whose
+result the updated assertion records. No artifact compiler was run in this follow-up.
