@@ -4,7 +4,7 @@
 //!
 //! The words here are the page's own and not the telling pack's: a run saved before a template
 //! was written carries the pack it was made with, and the front page must still be told.
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap,BTreeSet};
 use minijinja::{context,Value};
 use a2_analysis::{floors,timeline::RaidStep};
 use a2_base::SimTime;
@@ -79,6 +79,14 @@ pub(super) fn stories(tab:&Tab,chapters:&[Chapter])->Vec<usize> {
     chapters.iter().enumerate().filter(|(_,chapter)|!kept.contains(&chapter.title)&&!matches!(chapter.title.as_str(),"Overview"|"Ending")).map(|(index,_)|index).collect()
 }
 
+/// Whether a chapter tells nothing the lead does not: every event it rests on is one the lead rests on too.
+/// A chapter that rests on nothing is not a retelling.
+pub(super) fn restates(lead:&Chapter,other:&Chapter)->bool {
+    let held:BTreeSet<EventId>=lead.paragraphs.iter().flat_map(|paragraph|paragraph.evidence.iter().copied()).collect();
+    let mut evidence=other.paragraphs.iter().flat_map(|paragraph|paragraph.evidence.iter()).peekable();
+    evidence.peek().is_some()&&evidence.all(|id|held.contains(id))
+}
+
 /// The lead story, the others as headings, and how many more there are; and who died in the lead, whom the list of losses leaves to it.
 /// The lead is the story of the clearest loss, the one with the most mourners, and else the first story told.
 fn told(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->Option<String>)->(Value,Value,Vec<a2_base::ids::PlayerId>) {
@@ -103,7 +111,7 @@ fn told(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->Option<String
         kind=>html(ctx.where_and_when(lead,true)),title=>lead.chapter.title.clone(),key=>opens(&format!("chapter-{}",lead.index)),
         paragraphs=>paragraphs.into_iter().map(html).collect::<Vec<_>>(),
     };
-    let rest:Vec<&Story>=all.iter().enumerate().filter(|(at,_)|*at!=lead_at).map(|(_,story)|story).collect();
+    let rest:Vec<&Story>=all.iter().enumerate().filter(|(at,story)|*at!=lead_at&&!restates(lead.chapter,story.chapter)).map(|(_,story)|story).collect();
     let rows:Vec<Value>=rest.iter().take(ALSO_TOLD).map(|story|context! {title=>story.chapter.title.clone(),key=>opens(&format!("chapter-{}",story.index)),detail=>html(ctx.where_and_when(story,false))}).collect();
     let left=rest.len().saturating_sub(ALSO_TOLD);
     let more=(left>0).then(||context! {said=>format!("and {left} more {}",if left==1 {"story"} else {"stories"}),key=>opens("stories")});
