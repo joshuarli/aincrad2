@@ -56,3 +56,10 @@ All files are JSON, UTF-8, keys sorted, one entry per line group, stable IDs.
 `owner`, `reviewer`, `history`.
 
 Evidence classes are never collapsed into one flag.
+The reviewer remains an optional string. A formal `model-proof` or `instance-proof` pass needs a named
+reviewer whose review requirement passes; without one, the review requirement is `not-run`. Conformance-only
+claims may omit a reviewer. A reviewer string may name one explicit flat document under
+`verification/reviews/`; when it does, that exact document is checked, and `reviews/<id>.md` remains a separate
+canonical-document requirement. Without an explicit path, `reviews/<id>.md` is the review target. Pending or
+unreviewed declarations are `not-run` without opening a file. Review paths reject symlinks and paths outside the
+review directory.

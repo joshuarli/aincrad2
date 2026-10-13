@@ -4,7 +4,7 @@
 //! never a pass.
 
 use std::collections::BTreeSet;
-use std::path::Path;
+use std::path::{Component, Path, PathBuf};
 
 use crate::evidence::{DetectionRecord, digest_file};
 use crate::ops;
@@ -46,6 +46,222 @@ fn from_problems(name: String, problems: Vec<String>) -> Requirement {
 
 fn file_stem(p: &Path) -> String {
     p.file_stem().and_then(|s| s.to_str()).unwrap_or("?").to_string()
+}
+
+const REVIEW_PREFIX: &str = "verification/reviews/";
+const REVIEW_PENDING_MARKERS: &[&str] = &["unreviewed", "pending", "not yet reviewed", "no reviewer"];
+
+/// A parsed reviewer name cannot be empty; the raw register string is only a boundary format.
+struct ReviewerName(String);
+
+struct ReviewPath(PathBuf);
+
+enum ReviewTarget {
+    ContractId,
+    Explicit(ReviewPath),
+}
+
+enum ReviewDeclaration {
+    Missing,
+    Pending(ReviewerName),
+    Named { reviewer: ReviewerName, target: ReviewTarget },
+}
+
+impl ReviewerName {
+    fn parse(raw: &str) -> Result<Self, String> {
+        let name = raw.trim();
+        if name.is_empty() {
+            return Err("reviewer is empty".into());
+        }
+        Ok(Self(name.to_string()))
+    }
+}
+
+impl ReviewPath {
+    fn parse(raw: &str) -> Result<Self, String> {
+        let Some(filename) = raw.strip_prefix(REVIEW_PREFIX) else {
+            return Err(format!("review reference must be a flat path under {REVIEW_PREFIX}"));
+        };
+        if filename.is_empty()
+            || filename == "."
+            || filename == ".."
+            || filename.contains('/')
+            || filename.contains('\\')
+            || filename.contains(':')
+            || !filename.ends_with(".md")
+        {
+            return Err(format!("review reference is not a flat Markdown file under {REVIEW_PREFIX}"));
+        }
+        Ok(Self(PathBuf::from("verification").join("reviews").join(filename)))
+    }
+}
+
+impl ReviewDeclaration {
+    /// Pending markers are resolved before any path is opened, so an unfinished review stays NotRun.
+    fn parse(raw: Option<&str>) -> Result<Self, String> {
+        let Some(raw) = raw else { return Ok(Self::Missing) };
+        let reviewer = ReviewerName::parse(raw)?;
+        if review_is_pending(raw) {
+            return Ok(Self::Pending(reviewer));
+        }
+        let target = explicit_review_path(raw)?.map_or(ReviewTarget::ContractId, ReviewTarget::Explicit);
+        Ok(Self::Named { reviewer, target })
+    }
+}
+
+fn explicit_review_path(declaration: &str) -> Result<Option<ReviewPath>, String> {
+    let mut references = declaration.match_indices(REVIEW_PREFIX);
+    let Some((start, _)) = references.next() else { return Ok(None) };
+    if references.next().is_some() {
+        return Err("reviewer declaration contains multiple review paths".into());
+    }
+    if declaration[..start].ends_with(['/', '\\', '.']) {
+        return Err("review path reference is not relative to the repository root".into());
+    }
+    let tail = &declaration[start..];
+    let end = tail
+        .find(|ch: char| ch.is_whitespace() || matches!(ch, ')' | ']' | '}' | ',' | ';' | '"' | '\''))
+        .unwrap_or(tail.len());
+    ReviewPath::parse(&tail[..end]).map(Some)
+}
+
+fn review_is_pending(text: &str) -> bool {
+    let lower = text.to_ascii_lowercase();
+    REVIEW_PENDING_MARKERS.iter().any(|marker| lower.contains(marker))
+}
+
+fn canonical_review_path(id: &str) -> Result<ReviewPath, String> {
+    if id.is_empty()
+        || id == "."
+        || id == ".."
+        || id.contains('/')
+        || id.contains('\\')
+        || id.contains(':')
+    {
+        return Err(format!("contract ID {id:?} cannot name a flat review document"));
+    }
+    Ok(ReviewPath(PathBuf::from("verification").join("reviews").join(format!("{id}.md"))))
+}
+
+/// Review paths are flat children of the registered review directory; symlinks are rejected.
+fn review_file_metadata(root: &Path, relative: &Path) -> Result<std::fs::Metadata, String> {
+    let components: Vec<_> = relative.components().collect();
+    if components.len() != 3
+        || !matches!(components[0], Component::Normal(part) if part == "verification")
+        || !matches!(components[1], Component::Normal(part) if part == "reviews")
+        || !matches!(components[2], Component::Normal(_))
+    {
+        return Err(format!("review path {} is not a flat child of verification/reviews", relative.display()));
+    }
+    let target = root.join(relative);
+    let mut path = root.to_path_buf();
+    let mut final_metadata = None;
+    for (index, component) in components.iter().enumerate() {
+        let Component::Normal(part) = component else { unreachable!("components were validated") };
+        path.push(part);
+        let metadata = std::fs::symlink_metadata(&path).map_err(|error| {
+            if error.kind() == std::io::ErrorKind::NotFound {
+                format!("missing review file {} (path component {} is absent)", target.display(), path.display())
+            } else {
+                format!("{}: {error}", path.display())
+            }
+        })?;
+        if metadata.file_type().is_symlink() {
+            return Err(format!("review path contains symlink {}", path.display()));
+        }
+        if index < components.len() - 1 && !metadata.is_dir() {
+            return Err(format!("review path component {} is not a directory", path.display()));
+        }
+        if index == components.len() - 1 {
+            if !metadata.is_file() {
+                return Err(format!("review path {} is not a regular file", path.display()));
+            }
+            final_metadata = Some(metadata);
+        }
+    }
+    final_metadata.ok_or_else(|| format!("review path {} has no file component", relative.display()))
+}
+
+fn read_review(root: &Path, path: &ReviewPath) -> Result<String, String> {
+    review_file_metadata(root, &path.0)?;
+    let full_path = root.join(&path.0);
+    std::fs::read_to_string(&full_path).map_err(|error| format!("{}: {error}", full_path.display()))
+}
+
+fn review_document_requirement(root: &Path, id: &str, pending: bool) -> Requirement {
+    let name = format!("review-docs/{id}");
+    if pending {
+        return Requirement::new(name, Status::NotRun, vec!["reviewer declaration is pending or explicitly unreviewed".into()]);
+    }
+    match canonical_review_path(id).and_then(|path| review_file_metadata(root, &path.0).map(|_| ())) {
+        Ok(()) => Requirement::new(name, Status::Pass, vec![]),
+        Err(problem) => Requirement::new(name, Status::Fail, vec![problem]),
+    }
+}
+
+fn review_requirements(root: &Path, id: &str, raw: Option<&str>, formal_pass: bool) -> (Vec<Requirement>, Vec<String>) {
+    let review_name = format!("reviews/{id}");
+    match ReviewDeclaration::parse(raw) {
+        Ok(ReviewDeclaration::Missing) if formal_pass => (
+            vec![Requirement::new(
+                review_name,
+                Status::NotRun,
+                vec!["formal proof pass has no independent reviewer".into()],
+            )],
+            vec![],
+        ),
+        Ok(ReviewDeclaration::Missing) => (vec![], vec![]),
+        Ok(ReviewDeclaration::Pending(reviewer)) => (
+            vec![
+                Requirement::new(
+                    review_name,
+                    Status::NotRun,
+                    vec![format!("review by {} is pending or explicitly unreviewed", reviewer.0)],
+                ),
+                review_document_requirement(root, id, true),
+            ],
+            vec![],
+        ),
+        Ok(ReviewDeclaration::Named { reviewer, target }) => {
+            let path = match target {
+                ReviewTarget::ContractId => canonical_review_path(id),
+                ReviewTarget::Explicit(path) => Ok(path),
+            };
+            let mut problems = Vec::new();
+            let review = match path.and_then(|path| read_review(root, &path)) {
+                Ok(text) => {
+                    let opening = text.lines().take(6).collect::<Vec<_>>().join("\n");
+                    if review_is_pending(&opening) {
+                        Requirement::new(
+                            review_name,
+                            Status::NotRun,
+                            vec![format!("review by {} is pending or explicitly unreviewed", reviewer.0)],
+                        )
+                    } else {
+                        Requirement::new(review_name, Status::Pass, vec![])
+                    }
+                }
+                Err(problem) => {
+                    problems.push(format!("{id}: {problem}"));
+                    Requirement::new(review_name, Status::Fail, vec![problem])
+                }
+            };
+            (
+                vec![review, review_document_requirement(root, id, false)],
+                problems,
+            )
+        }
+        Err(problem) => {
+            let mut reqs = vec![Requirement::new(review_name, Status::Fail, vec![problem.clone()])];
+            let mut problems = vec![format!("{id}: {problem}")];
+            if raw.is_some_and(|reviewer| !reviewer.trim().is_empty()) {
+                reqs.push(review_document_requirement(root, id, false));
+            } else {
+                problems.push(format!("{id}: reviewer is empty"));
+            }
+            (reqs, problems)
+        }
+    }
 }
 
 pub fn contracts(root: &Path) -> Result<Vec<Requirement>, String> {
@@ -130,32 +346,12 @@ pub fn contracts(root: &Path) -> Result<Vec<Requirement>, String> {
             for class in c.status.keys().filter(|k| !c.evidence.contains(k)) {
                 problems.push(format!("{}: status for {class:?}, which is not a required class", c.id));
             }
-            if let Some(reviewer) = c.reviewer.as_deref() {
-                let review_path = v.join("reviews").join(format!("{}.md", c.id));
-                let review_status = if reviewer.trim().is_empty() {
-                    problems.push(format!("{}: reviewer is empty", c.id));
-                    Requirement::new(format!("reviews/{}", c.id), Status::Fail, vec!["reviewer is empty".into()])
-                } else if !review_path.is_file() {
-                    problems.push(format!("{}: reviewer named but reviews/{}.md is missing", c.id, c.id));
-                    Requirement::new(format!("reviews/{}", c.id), Status::Fail, vec![format!("missing {}", review_path.display())])
-                } else {
-                    let review = std::fs::read_to_string(&review_path).map_err(|e| format!("{}: {e}", review_path.display()))?;
-                    // Later review prose may mention pending domain events; only its declaration and verdict can mark the review itself pending.
-                    let opening = review.lines().take(6).collect::<Vec<_>>().join("\n");
-                    let unreviewed = [reviewer, opening.as_str()].iter().any(|s| {
-                        let lower = s.to_ascii_lowercase();
-                        ["unreviewed", "pending", "not yet reviewed", "no reviewer"]
-                            .iter()
-                            .any(|marker| lower.contains(marker))
-                    });
-                    if unreviewed {
-                        Requirement::new(format!("reviews/{}", c.id), Status::NotRun, vec!["review is pending or explicitly unreviewed".into()])
-                    } else {
-                        Requirement::new(format!("reviews/{}", c.id), Status::Pass, vec![])
-                    }
-                };
-                reqs.push(review_status);
-            }
+            let formal_pass = [EvidenceClass::ModelProof, EvidenceClass::InstanceProof]
+                .iter()
+                .any(|class| c.status.get(class) == Some(&Status::Pass));
+            let (review_reqs, review_problems) = review_requirements(root, &c.id, c.reviewer.as_deref(), formal_pass);
+            reqs.extend(review_reqs);
+            problems.extend(review_problems);
             if c.status.get(&EvidenceClass::Conformance) == Some(&Status::Pass) {
                 for s in c.symbols.iter().filter(|s| unmapped_ids.contains(*s)) {
                     problems.push(format!("{}: conformance pass needs {s}, which is not mapped", c.id));
@@ -548,6 +744,151 @@ mod tests {
         fs::write(d.join("verification/contracts/found.json"), format!(r#"{{"domain":"found","entries":[{observed}]}}"#))
             .unwrap();
         assert!(load_contracts(&d.join("verification/contracts/found.json")).is_err());
+    }
+
+    #[test]
+    fn formal_pass_without_a_reviewer_is_not_run() {
+        let d = tree("review-required");
+        let f = format!(
+            r#"{{"domain":"found","entries":[{}]}}"#,
+            contract("FND-01", "", "null", "pass")
+        );
+        fs::write(d.join("verification/contracts/found.json"), f).unwrap();
+
+        let reqs = contracts(&d).unwrap();
+
+        assert_eq!(status_of(&reqs, "reviews/FND-01"), Status::NotRun);
+        assert_ne!(aggregate(reqs.iter().map(|r| r.status)), Status::Pass);
+    }
+
+    #[test]
+    fn pending_reviewer_is_not_run_before_a_missing_review_is_read() {
+        let d = tree("review-pending");
+        let f = format!(
+            r#"{{"domain":"found","entries":[{}]}}"#,
+            contract("FND-01", "", r#""unreviewed""#, "pass")
+        );
+        fs::write(d.join("verification/contracts/found.json"), f).unwrap();
+
+        let reqs = contracts(&d).unwrap();
+        let review = reqs.iter().find(|r| r.name == "reviews/FND-01").unwrap();
+
+        assert_eq!(review.status, Status::NotRun);
+        assert!(review.details.iter().any(|detail| detail.contains("pending") || detail.contains("unreviewed")));
+        assert!(!review.details.iter().any(|detail| detail.contains("missing")));
+    }
+
+    #[test]
+    fn explicit_review_reference_is_not_replaced_by_the_old_canonical_file() {
+        let d = tree("review-reference");
+        fs::create_dir_all(d.join("verification/reviews")).unwrap();
+        fs::write(d.join("verification/reviews/FND-01.md"), "approved old review\n").unwrap();
+        let f = format!(
+            r#"{{"domain":"found","entries":[{}]}}"#,
+            contract(
+                "FND-01",
+                "",
+                r#""independent-review: verification/reviews/world-fresh-SUMMARY.md""#,
+                "pass"
+            )
+        );
+        fs::write(d.join("verification/contracts/found.json"), f).unwrap();
+
+        let reqs = contracts(&d).unwrap();
+        let review = reqs.iter().find(|r| r.name == "reviews/FND-01").unwrap();
+
+        assert_eq!(review.status, Status::Fail);
+        assert!(review.details.iter().any(|detail| detail.contains("world-fresh-SUMMARY.md")));
+        assert_eq!(status_of(&reqs, "review-docs/FND-01"), Status::Pass);
+    }
+
+    #[test]
+    fn conformance_only_contracts_do_not_need_a_formal_reviewer() {
+        let d = tree("review-conformance-only");
+        let f = contract("FND-01", "", "null", "pass")
+            .replace(r#""model-proof","conformance""#, r#""conformance""#)
+            .replace(r#""model-proof":"pass","#, "");
+        fs::write(d.join("verification/contracts/found.json"), format!(r#"{{"domain":"found","entries":[{f}]}}"#))
+            .unwrap();
+
+        let reqs = contracts(&d).unwrap();
+
+        assert_eq!(status_of(&reqs, "evidence/FND-01/conformance"), Status::Pass);
+        assert!(!reqs.iter().any(|r| r.name == "reviews/FND-01"));
+    }
+
+    #[test]
+    fn canonical_contract_review_document_remains_separate_from_the_named_review() {
+        let d = tree("review-canonical-document");
+        fs::create_dir_all(d.join("verification/reviews")).unwrap();
+        fs::write(d.join("verification/reviews/world-fresh-SUMMARY.md"), "independent review completed\n").unwrap();
+        let f = format!(
+            r#"{{"domain":"found","entries":[{}]}}"#,
+            contract(
+                "FND-01",
+                "",
+                r#""independent-review: verification/reviews/world-fresh-SUMMARY.md""#,
+                "pass"
+            )
+        );
+        fs::write(d.join("verification/contracts/found.json"), f).unwrap();
+
+        let reqs = contracts(&d).unwrap();
+
+        assert_eq!(status_of(&reqs, "reviews/FND-01"), Status::Pass);
+        assert_eq!(status_of(&reqs, "review-docs/FND-01"), Status::Fail);
+    }
+
+    #[test]
+    fn explicit_review_paths_reject_traversal_instead_of_falling_back() {
+        let d = tree("review-traversal");
+        fs::create_dir_all(d.join("verification/reviews")).unwrap();
+        fs::write(d.join("verification/reviews/FND-01.md"), "approved old review\n").unwrap();
+        let f = format!(
+            r#"{{"domain":"found","entries":[{}]}}"#,
+            contract(
+                "FND-01",
+                "",
+                r#""reviewer: verification/reviews/../outside.md""#,
+                "pass"
+            )
+        );
+        fs::write(d.join("verification/contracts/found.json"), f).unwrap();
+
+        let reqs = contracts(&d).unwrap();
+        let review = reqs.iter().find(|r| r.name == "reviews/FND-01").unwrap();
+
+        assert_eq!(review.status, Status::Fail);
+        assert!(review.details.iter().any(|detail| detail.contains("flat Markdown file")));
+        assert_eq!(status_of(&reqs, "review-docs/FND-01"), Status::Pass);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn explicit_review_paths_reject_symlinks() {
+        use std::os::unix::fs::symlink;
+
+        let d = tree("review-symlink");
+        fs::create_dir_all(d.join("verification/reviews")).unwrap();
+        let external = d.join("outside.md");
+        fs::write(&external, "approved external review\n").unwrap();
+        symlink(&external, d.join("verification/reviews/world-fresh-SUMMARY.md")).unwrap();
+        let f = format!(
+            r#"{{"domain":"found","entries":[{}]}}"#,
+            contract(
+                "FND-01",
+                "",
+                r#""independent-review: verification/reviews/world-fresh-SUMMARY.md""#,
+                "pass"
+            )
+        );
+        fs::write(d.join("verification/contracts/found.json"), f).unwrap();
+
+        let reqs = contracts(&d).unwrap();
+        let review = reqs.iter().find(|r| r.name == "reviews/FND-01").unwrap();
+
+        assert_eq!(review.status, Status::Fail);
+        assert!(review.details.iter().any(|detail| detail.contains("symlink")));
     }
 
     #[test]
