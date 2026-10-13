@@ -2,8 +2,10 @@
 //!
 //! These cases compare the complete ordered choice payload, including source identity,
 //! target groups and anatomical detail, then submit the same probe to both battles and
-//! compare the engine's exact refusal. The cases establish only the listed blind/hearing
-//! fixtures; they do not cover every ability, source kind or sensory combination.
+//! compare native admission or refusal. The hidden source/clock pairs submit an already-
+//! offered actor-1 strike and establish admission noninterference, not source/clock-
+//! dependent refusal. The cases establish only the listed blind/hearing fixtures; they do
+//! not cover every ability, source kind or sensory combination.
 
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -219,7 +221,7 @@ fn hidden_pair(
     left_setup: &Setup,
     right_setup: &Setup,
     probe: Probe,
-    expected_reject: Reject,
+    expected_result: Result<(), Reject>,
     private_note: Value,
 ) -> Outcome {
     let (mut left, mut right, left_request, right_request) = match open_pair(pack, left_setup, right_setup) {
@@ -233,6 +235,10 @@ fn hidden_pair(
 
     let left_entries: Vec<_> = left_request.view.legal.iter().collect();
     let right_entries: Vec<_> = right_request.view.legal.iter().collect();
+    let selected_strike_equal = matches!(
+        (strike(&left_request), strike(&right_request)),
+        (Ok(left), Ok(right)) if left == right
+    );
     let left_members: BTreeSet<_> = left_entries.iter().copied().collect();
     let right_members: BTreeSet<_> = right_entries.iter().copied().collect();
     let left_count = left_request.view.legal.len();
@@ -245,29 +251,30 @@ fn hidden_pair(
     let source_detail_equal = left_request.view.legal.sources == right_request.view.legal.sources;
     let target_groups_equal = left_request.view.legal.groups == right_request.view.legal.groups;
     let anatomy_equal = left_request.view.anatomy == right_request.view.anatomy;
-    let (left_reject, right_reject) = submit_pair(&mut left, &left_request, &mut right, &right_request, intent);
-    let reject_equal = left_reject == right_reject;
-    let reject_matches_policy = left_reject == Err(expected_reject) && right_reject == Err(expected_reject);
+    let (left_result, right_result) = submit_pair(&mut left, &left_request, &mut right, &right_request, intent);
+    let result_equal = left_result == right_result;
+    let result_matches_expectation = left_result == expected_result && right_result == expected_result;
 
     let passed = private_state_differs
         && left_nonempty
         && right_nonempty
+        && selected_strike_equal
         && membership_equal
         && count_equal
         && order_equal
         && source_detail_equal
         && target_groups_equal
         && anatomy_equal
-        && reject_equal
-        && reject_matches_policy;
-    let surfaces = vec!["BattleRequest.view.legal", "CombatView.anatomy", "Battle::submit Reject"];
-    let observed = if passed { "equal offers and exact refusal" } else { "hidden-state pair diverged" };
+        && result_equal
+        && result_matches_expectation;
+    let surfaces = vec!["BattleRequest.view.legal", "CombatView.anatomy", "Battle::submit result"];
+    let observed = if passed { format!("equal offers and submission result {expected_result:?}") } else { "hidden-state pair diverged".to_string() };
     let detector = (!passed).then_some(detector);
     Outcome {
         id: id.to_string(),
         contracts: vec!["INF-06", "BTL-19"],
-        expectation: "nonempty ordered offers, all source/target detail, and the same policy refusal".to_string(),
-        observed: observed.to_string(),
+        expectation: format!("nonempty ordered offers, all source/target detail, and submission result {expected_result:?}"),
+        observed,
         surfaces,
         status: if passed { "pass" } else { "fail" },
         detector,
@@ -277,16 +284,17 @@ fn hidden_pair(
             "right_count": right_count,
             "left_nonempty": left_nonempty,
             "right_nonempty": right_nonempty,
+            "selected_strike_equal": selected_strike_equal,
             "membership_equal": membership_equal,
             "count_equal": count_equal,
             "order_equal": order_equal,
             "source_detail_equal": source_detail_equal,
             "target_groups_equal": target_groups_equal,
             "anatomy_equal": anatomy_equal,
-            "reject_equal": reject_equal,
-            "reject_matches_policy": reject_matches_policy,
-            "left_reject": format!("{left_reject:?}"),
-            "right_reject": format!("{right_reject:?}"),
+            "result_equal": result_equal,
+            "result_matches_expectation": result_matches_expectation,
+            "left_result": format!("{left_result:?}"),
+            "right_result": format!("{right_result:?}"),
             "left_entries": left_entries,
             "right_entries": right_entries,
             "left_groups": left_request.view.legal.groups,
@@ -296,6 +304,11 @@ fn hidden_pair(
             "left_anatomy": left_request.view.anatomy,
             "right_anatomy": right_request.view.anatomy,
             "private_pair": private_note,
+            "unsupported_refusal_claim": if expected_result.is_ok() {
+                "No source/clock-specific refusal is asserted; this probe checks admission of an already-offered strike against actor 1."
+            } else {
+                "none"
+            },
         }),
     }
 }
@@ -566,7 +579,7 @@ fn run_case(record: &CorpusRecord) -> Result<Outcome, String> {
                 &left_setup,
                 &right_setup,
                 Probe::Part(PartId(1)),
-                Reject::IllegalIntent(LegalityReason::PartHidden),
+                Err(Reject::IllegalIntent(LegalityReason::PartHidden)),
                 json!({ "left_part_gone": pair.left_enemy_part_gone, "right_part_gone": pair.right_enemy_part_gone }),
             ))
         }
@@ -592,8 +605,8 @@ fn run_case(record: &CorpusRecord) -> Result<Outcome, String> {
                 &pack,
                 &left_setup,
                 &right_setup,
-                Probe::UnknownActor,
-                Reject::IllegalIntent(LegalityReason::BadTarget),
+                Probe::OfferedActor(ActorId(1)),
+                Ok(()),
                 json!({ "left_source": left_source, "right_source": right_source }),
             ))
         }
@@ -614,8 +627,8 @@ fn run_case(record: &CorpusRecord) -> Result<Outcome, String> {
                 &pack,
                 &left_setup,
                 &right_setup,
-                Probe::UnknownActor,
-                Reject::IllegalIntent(LegalityReason::BadTarget),
+                Probe::OfferedActor(ActorId(1)),
+                Ok(()),
                 json!({ "left_source": left_source, "right_source": right_source }),
             ))
         }

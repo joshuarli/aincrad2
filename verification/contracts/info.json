@@ -515,7 +515,7 @@
    "area": "information",
     "assumptions": [
       "The Lean model takes the complete permitted request as input and proves full modeled offer equality for equal requests; it does not establish that production derives that request without hidden reads.",
-      "Conformance compares native legal choices, source metadata, target groups, anatomical detail and exact `Battle::submit` refusals in the listed fixtures; it does not cover every action or serialized external request."
+      "Conformance compares native legal choices, source metadata, target groups, anatomical detail and selected `Battle::submit` results in the listed fixtures; the hidden source/clock pairs submit an already-offered actor-1 strike and establish admission noninterference, not source/clock-dependent refusal. It does not cover every action or serialized external request."
     ],
     "cases": ["battle-hidden-health-does-not-change-view", "battle-hidden-anatomy-does-not-change-view", "battle-hidden-cooldown-does-not-change-view", "battle-visible-health-control", "blind-hearing-detects-an-unseen-target", "hidden-health-legal-choice-leakage", "hidden-anatomy-choice-detail", "hidden-clock-choice-source", "hidden-source-choice-instance", "own-health-choice-control", "visible-anatomy-choice-control", "hearing-loss-choice-control"],
     "depends": ["Aincrad.Information.BattlePolicy.targetOffered", "Aincrad.Information.BattlePolicy.rejectPart", "Aincrad.Information.Choices.legalOffer", "Aincrad.Information.Choices.offerOf"],
@@ -525,7 +525,7 @@
    "history": [
     "2026-10-12 opened by lane info (I1)",
     "2026-10-13 added paired legal-target and blind PartHidden rejection checks through public Battle::advance and Battle::submit",
-    "2026-10-13 added native legal-choice membership, order, source/group, anatomy and refusal pairs with authorized controls"
+    "2026-10-13 added native legal-choice membership, order, source/group, anatomy and selected admission/refusal results with authorized controls"
    ],
    "id": "INF-06",
    "negatives": [],
