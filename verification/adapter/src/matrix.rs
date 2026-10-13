@@ -8,6 +8,9 @@ use std::path::{Component, Path, PathBuf};
 use serde::de::{MapAccess, Visitor};
 use serde::{Deserialize, Deserializer};
 
+#[path = "matrix_runner.rs"]
+pub(crate) mod runner;
+
 use crate::status::Status;
 
 const MATRIX_SCHEMA: &str = "a2-matrix-evidence/3";
@@ -85,10 +88,20 @@ struct ReleaseArtifactBinding {
     manifest_blake3: String,
 }
 
-#[derive(Debug)]
-struct PinnedRelease {
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct PinnedRelease {
     release_id: a2_release::Digest,
     manifest_digest: a2_release::Digest,
+}
+
+impl PinnedRelease {
+    /// Capture the identities from a complete inspected artifact for pair reports.
+    pub(crate) fn from_inspected(release: &a2_release::InspectedRelease) -> Self {
+        Self {
+            release_id: release.id(),
+            manifest_digest: release.manifest_digest(),
+        }
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -846,19 +859,88 @@ fn evaluate_pair(
     )
 }
 
-/// Requiring one changed input field makes the control a narrow test of the nominated boundary.
+/// A contrast is one top-level field name or a JSON Pointer to one nested input field.
+fn contrast_path_tokens(field: &str) -> Option<Vec<String>> {
+    if !field.starts_with('/') {
+        return valid_identifier(field).then(|| vec![field.to_owned()]);
+    }
+    let mut tokens = Vec::new();
+    for raw in field[1..].split('/') {
+        let mut token = String::new();
+        let mut chars = raw.chars();
+        while let Some(character) = chars.next() {
+            if character == '~' {
+                match chars.next()? {
+                    '0' => token.push('~'),
+                    '1' => token.push('/'),
+                    _ => return None,
+                }
+            } else {
+                token.push(character);
+            }
+        }
+        if token.is_empty() {
+            return None;
+        }
+        tokens.push(token);
+    }
+    (!tokens.is_empty()).then_some(tokens)
+}
+
+/// Requiring exactly one changed leaf makes the control a narrow test of the nominated boundary.
 fn inputs_differ_only_at(case: &StrictValue, control: &StrictValue, contrast_field: &str) -> bool {
-    let (StrictValue::Object(case), StrictValue::Object(control)) = (case, control) else {
+    let (StrictValue::Object(_), StrictValue::Object(_)) = (case, control) else {
         return false;
     };
-    if !case.contains_key(contrast_field) || case.keys().ne(control.keys()) {
+    let Some(contrast_path) = contrast_path_tokens(contrast_field) else {
+        return false;
+    };
+    let mut differences = Vec::new();
+    if !collect_input_differences(case, control, &mut Vec::new(), &mut differences) {
         return false;
     }
-    let mut differences = case
-        .iter()
-        .filter(|(key, value)| control.get(*key) != Some(*value))
-        .map(|(key, _)| key.as_str());
-    matches!(differences.next(), Some(field) if field == contrast_field) && differences.next().is_none()
+    differences.len() == 1 && differences[0] == contrast_path
+}
+
+fn collect_input_differences(
+    case: &StrictValue,
+    control: &StrictValue,
+    path: &mut Vec<String>,
+    differences: &mut Vec<Vec<String>>,
+) -> bool {
+    if case == control {
+        return true;
+    }
+    match (case, control) {
+        (StrictValue::Object(case), StrictValue::Object(control)) if case.keys().eq(control.keys()) => {
+            for (key, case_value) in case {
+                path.push(key.clone());
+                let valid = collect_input_differences(case_value, &control[key], path, differences);
+                path.pop();
+                if !valid || differences.len() > 1 {
+                    return false;
+                }
+            }
+            true
+        }
+        (StrictValue::Array(case), StrictValue::Array(control)) if case.len() == control.len() => {
+            for (index, (case_value, control_value)) in case.iter().zip(control).enumerate() {
+                path.push(index.to_string());
+                let valid = collect_input_differences(case_value, control_value, path, differences);
+                path.pop();
+                if !valid || differences.len() > 1 {
+                    return false;
+                }
+            }
+            true
+        }
+        (StrictValue::Object(_), StrictValue::Object(_))
+        | (StrictValue::Array(_), StrictValue::Array(_)) => false,
+        _ => {
+            differences.push(path.clone());
+            differences.len() <= 1
+        }
+    }
 }
 
 fn mutation_detector(root: &Path, id: &str) -> Result<Option<RegisteredMutation>, String> {
@@ -907,10 +989,7 @@ fn load_closing_release(root: &Path, nomination: &ClosingRelease) -> Result<Pinn
     if manifest_digest.hex() != artifact.manifest_blake3 {
         return Err("nominated manifest digest does not match the inspected retained artifact".into());
     }
-    Ok(PinnedRelease {
-        release_id: inspected.id(),
-        manifest_digest,
-    })
+    Ok(PinnedRelease::from_inspected(&inspected))
 }
 
 fn load_bound_observation_report(root: &Path, binding: &EvidenceBinding) -> Result<ParsedReport, String> {
@@ -1173,7 +1252,7 @@ fn parse_pair_header(mut fields: BTreeMap<String, StrictValue>) -> Result<PairRe
     };
     if !valid_digest(&header.release_id)
         || !valid_digest(&header.release_manifest_digest)
-        || !valid_identifier(&header.contrast_field)
+        || contrast_path_tokens(&header.contrast_field).is_none()
         || !valid_digest(&header.baseline_server_digest)
         || !valid_digest(&header.mutated_server_digest)
         || !valid_digest(&header.driver_digest)
@@ -1466,6 +1545,30 @@ A50 INF-02,INF-13
                 ),
             ]),
         }
+    }
+
+    #[test]
+    fn pair_contrast_accepts_one_nested_json_pointer_and_rejects_multiple_changes() {
+        let case: StrictValue = serde_json::from_str(
+            r#"{"params":{"fight":{"abilities":[{"reach":4,"startup":3}]}}}"#,
+        )
+        .unwrap();
+        let control: StrictValue = serde_json::from_str(
+            r#"{"params":{"fight":{"abilities":[{"reach":3,"startup":3}]}}}"#,
+        )
+        .unwrap();
+        assert!(inputs_differ_only_at(&case, &control, "/params/fight/abilities/0/reach"));
+        assert!(!inputs_differ_only_at(&case, &control, "/params/fight/abilities/0/startup"));
+        assert!(!inputs_differ_only_at(&case, &control, "/params/fight/missing"));
+        assert!(contrast_path_tokens("/params/a~1b/c~0d").is_some());
+        assert!(contrast_path_tokens("/params/~2field").is_none());
+
+        let multiple: StrictValue = serde_json::from_str(
+            r#"{"params":{"fight":{"abilities":[{"reach":4,"startup":2}]}}}"#,
+        )
+        .unwrap();
+        assert!(!inputs_differ_only_at(&case, &multiple, "/params/fight/abilities/0/reach"));
+        assert!(!inputs_differ_only_at(&case, &multiple, "/params/fight/abilities/0"));
     }
 
     fn test_release_manifest_with_world_digest(world_bytes: &[u8]) -> a2_release::ReleaseManifest {
