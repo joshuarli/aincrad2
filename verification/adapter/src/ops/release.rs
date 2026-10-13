@@ -208,7 +208,17 @@ fn pack_projection(rel: &InspectedRelease, role: PayloadRole) -> Json {
                         .iter()
                         .flat_map(|e| [e.from.0.to_le_bytes(), e.to.0.to_le_bytes()].concat())
                         .collect();
+                    let names: Vec<&str> = c.monsters.iter().map(|m| m.name.as_str()).collect();
+                    let stamp = c
+                        .meta
+                        .sources
+                        .iter()
+                        .find(|s| s.path == a2_base::calibration::SOURCE_PATH)
+                        .map(|s| hex32(s.blake3));
                     vec![
+                        ("monster_count", num(c.monsters.len())),
+                        ("monster_names_blake3", text(blake3_of(names.join("\n").as_bytes()))),
+                        ("stamp", opt(stamp.map(text))),
                         ("edge_count", num(c.edges.len())),
                         ("edge_endpoints_blake3", text(blake3_of(&endpoints))),
                         ("location_count", num(c.locations.len())),
@@ -222,7 +232,27 @@ fn pack_projection(rel: &InspectedRelease, role: PayloadRole) -> Json {
                 };
                 (None, ("retired", c.retired.len()), extra)
             }
-            PayloadRole::Battle => (None, ("work", packs.battle().work.len()), Vec::new()),
+            PayloadRole::Battle => {
+                let b = packs.battle();
+                let stamp = b
+                    .sources
+                    .iter()
+                    .find(|(p, _)| p == a2_base::calibration::SOURCE_PATH)
+                    .map(|(_, d)| hex32(*d));
+                (
+                    None,
+                    ("work", b.work.len()),
+                    vec![
+                        ("body_count", num(b.bodies.len())),
+                        ("capacity_count", num(b.capacities.len())),
+                        ("mirrored_species_count", num(b.species.iter().filter(|s| s.mirrors.is_some()).count())),
+                        ("part_count", num(b.bodies.iter().map(|p| p.parts.len()).sum::<usize>())),
+                        ("species_count", num(b.species.len())),
+                        ("stamp", opt(stamp.map(text))),
+                        ("tag_count", num(b.tags.len())),
+                    ],
+                )
+            }
             PayloadRole::Narration => {
                 let n = packs.narration();
                 (

@@ -15,3 +15,4 @@ import Aincrad.Content.Canon
 import Aincrad.Content.Body
 import Aincrad.World.Interfaces
 import Aincrad.Time.Session
+import Aincrad.Content.Battle
