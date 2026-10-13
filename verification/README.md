@@ -1,8 +1,15 @@
-# Verification layer
+# Verification workspace
 
-An independent Lean 4 specification of Aincrad's consequential rules, a development-only Rust adapter that calls
-the real engine, and an evidence dossier. The campaign, its decisions and its acceptance proofs are in
-`docs/CAMPAIGN-LEAN-VERIFICATION.md`. Nothing here enters the production simulation loop.
+This development-only workspace pairs Lean 4 models with a Rust adapter that exercises
+selected production helpers, plus fixtures and review records. It covers registered
+contracts, profiles and cases; it does not specify or prove the whole production engine.
+Nothing here enters the production simulation loop. The current work record is in
+[CAMPAIGN-LEAN-VERIFICATION.md](../docs/CAMPAIGN-LEAN-VERIFICATION.md).
+
+Run `make verification-check` for the registered Lean proof and audit checks,
+`make verification-negative` for rejection fixtures, `make verification-smoke` for the
+vertical slice, or `make verification-release-corpus` for the release corpus. These are
+bounded checks and are not the repository's complete simulation gate (`make ci`).
 
 ## Layout
 
