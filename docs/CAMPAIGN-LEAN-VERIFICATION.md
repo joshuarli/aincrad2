@@ -126,8 +126,12 @@ builds and World guards passed at `cc9ec802`; logs are
 
 BattlePack implementation `faf384b3` is root-integrated at `1162d640`, with
 reader-only independent approval `5f6fabc6` integrated at `4b682461`: 1,343 paired
-controls passed, including 306 complete native projections. Standalone owner
-guards remain in flight. The full-body Battle Release route is integrated at
+controls passed, including 306 complete native projections. Standalone guards
+`fe286447` and their independent review `bd87dbd4` are root-integrated at
+`91571872`/`14252fa3`. Their ten assertions pass in the parent frozen check at
+`15962e0a` (`.work/evidence/battle-reader-guards-15962e0a.log`); the original
+counter regression fails exactly three retained acceptance guards in the
+independent scratch reversion. The full-body Battle Release route is integrated at
 `f0b70b52`, with independent reviews `c1b9696d`/`78cae012` at root
 `5e15722a`/`2dcaf14e`. Eight exact reviewed closure replacements are registered
 at `9d6b9f76`; retained acceptance and trailing-byte guards are integrated at
