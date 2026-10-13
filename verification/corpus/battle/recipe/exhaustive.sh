@@ -42,6 +42,7 @@ for shard in parents loss-plain loss-grouped; do
   n=$(wc -l < "$out/exhaustive-$shard.jsonl")
   echo "shard $shard: $n cases"
   cases=$out/exhaustive-$shard.jsonl
+  # Keep the full producer transcript beside its cases for per-case completion checks.
   raw=$cases.conform.log
   if "$A2_VERIFICATION_BIN" conform --oracle "$A2_ORACLE" --cases "$cases" --mode trace --workers 8 > "$raw" 2>&1; then
     :
@@ -59,5 +60,4 @@ for shard in parents loss-plain loss-grouped; do
     exit "$status"
   fi
   echo "$result"
-  rm -f "$raw"
 done

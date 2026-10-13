@@ -146,29 +146,49 @@ exit 41
 
 fn selected_adapter_script() -> String {
     r#"#!/bin/sh
+operation=${1:-}
 oracle=
 cases=
+mode=unknown
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --oracle) oracle=$2; shift 2 ;;
     --cases) cases=$2; shift 2 ;;
+    --mode) mode=$2; shift 2 ;;
     *) shift ;;
   esac
 done
 printf '%s\t%s\n' "$oracle" "$cases" >> "$A2_ADAPTER_CALLS"
 printf '%s\n' "$$" >> "$A2_ADAPTER_PIDS"
+fail=0
+case "$cases" in
+  *"${A2_FAIL_CASE_SUFFIX:-/never-fail}" ) fail=1 ;;
+esac
 if [ -n "${A2_STARTED_FIFO:-}" ]; then
   printf started > "$A2_STARTED_FIFO"
   read token < "$A2_BLOCK_FIFO"
 fi
-printf 'synthetic result for %s\n' "$cases"
-case "$cases" in
-  *"${A2_FAIL_CASE_SUFFIX:-/never-fail}" )
+if [ "$operation" = conform ]; then
+  case "$cases" in
+    *exhaustive-parents.jsonl) case_id=parents ;;
+    *exhaustive-loss-plain.jsonl) case_id=loss-plain ;;
+    *exhaustive-loss-grouped.jsonl) case_id=loss-grouped ;;
+    *) case_id=unknown ;;
+  esac
+  if [ "$fail" -eq 1 ]; then case_status=fail; steps_agreed=0; else case_status=pass; steps_agreed=2; fi
+  if [ "$fail" -eq 1 ]; then aggregate=fail; else aggregate=pass; fi
+  printf '%-14s %s (%s of 2 steps)\n' "$case_status" "$case_id" "$steps_agreed"
+  printf 'conform: %s (1 cases, mode %s)\n' "$aggregate" "$mode"
+else
+  printf 'synthetic result for %s\n' "$cases"
+fi
+if [ "$fail" -eq 1 ]; then
     printf '%s\n' 'synthetic compare failure detail'
     exit 23
-    ;;
-esac
+fi
+if [ "$operation" != conform ]; then
 printf 'compare passed for %s\n' "$cases"
+fi
 "#
     .into()
 }
@@ -288,6 +308,16 @@ fn battle_runner_uses_selected_inputs_and_isolated_evidence() {
         fs::read_to_string(output_dir.join("exhaustive-loss-grouped.jsonl")).unwrap(),
         "{\"shard\":\"loss-grouped\"}\n"
     );
+    for shard in ["parents", "loss-plain", "loss-grouped"] {
+        let cases = output_dir.join(format!("exhaustive-{shard}.jsonl"));
+        let raw = PathBuf::from(format!("{}.conform.log", cases.display()));
+        assert!(raw.is_file(), "successful shard {shard} retains producer output");
+        assert_eq!(
+            fs::read_to_string(raw).unwrap(),
+            format!("{:<14} {} (2 of 2 steps)\nconform: pass (1 cases, mode trace)\n", "pass", shard),
+            "successful shard {shard} retains the complete producer output"
+        );
+    }
     assert!(!fixture.root.join(".work/evidence/battle").exists(), "selected evidence root receives outputs");
 }
 
