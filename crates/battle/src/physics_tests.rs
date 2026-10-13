@@ -832,3 +832,42 @@ mod literal_acceptance {
         }
     }
 }
+
+// A ground state set on a band no zone covers makes a one-band zone. The next free
+// identity is one past the largest; with the largest at 255 that is not an identity.
+#[test]
+fn a_ground_state_on_an_uncovered_band_takes_a_free_zone_identity_when_the_next_overflows() {
+    let mut pack=pack();pack.zone_tags.push(ZoneTagDef::default());
+    let mut setup=setup();
+    setup.arena=Arena {bands:2,zones:vec![ZoneDef {id:ZoneId(255),from:0,to:0,features:Vec::new(),states:Vec::new()}]};
+    assert!(setup.validate(&pack).is_ok(),"the arena is a legitimate input");
+    let mut battle=Battle::new(&pack,&setup,crate::Recorder::Log);
+    battle.apply_boundary(0,crate::engine::BoundaryEvent::Ground {state:0,present:true}).unwrap();
+    let ids:Vec<_>=battle.state().zones.iter().map(|zone|zone.def.id).collect();
+    assert_eq!(ids,[ZoneId(255),ZoneId(0)]);
+}
+
+#[test]
+fn a_ground_state_fails_loudly_when_every_zone_identity_is_used_elsewhere() {
+    let mut pack=pack();pack.zone_tags.push(ZoneTagDef::default());
+    let mut setup=setup();
+    setup.arena=Arena {bands:2,zones:(0..=u8::MAX).map(|raw|ZoneDef {id:ZoneId(raw),from:0,to:0,features:Vec::new(),states:Vec::new()}).collect()};
+    assert!(setup.validate(&pack).is_ok(),"the arena is a legitimate input");
+    let mut battle=Battle::new(&pack,&setup,crate::Recorder::Log);
+    let panic=std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        battle.apply_boundary(0,crate::engine::BoundaryEvent::Ground {state:0,present:true}).unwrap();
+    })).expect_err("the uncovered band must not silently lose its requested ground state");
+    let message=panic.downcast_ref::<String>().map(String::as_str)
+        .or_else(||panic.downcast_ref::<&str>().copied());
+    assert_eq!(message,Some("zone identity exhausted while creating an uncovered ground zone"));
+}
+
+// `Battle::new` trusts its setup: where `try_new` returns the refusal, `new` stops at an
+// assertion. Every world fight is built with `new`, from setups the bridge writes.
+#[test]
+fn new_stops_at_an_assertion_on_a_setup_try_new_refuses() {
+    let pack=pack();let mut setup=setup();setup.combatants[1].id=ActorId(0);
+    assert!(Battle::try_new(&pack,&setup,crate::Recorder::Log).is_err());
+    let built=std::panic::catch_unwind(std::panic::AssertUnwindSafe(||{Battle::new(&pack,&setup,crate::Recorder::Log);}));
+    assert!(built.is_err());
+}

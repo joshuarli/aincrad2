@@ -5,6 +5,8 @@ import Aincrad.Oracle.Ops.SyntheticCounter
 import Aincrad.Oracle.Ops.Release
 import Aincrad.Oracle.Ops.World
 import Aincrad.Oracle.Ops.Time
+import Aincrad.Oracle.Ops.Battle
+import Aincrad.Oracle.Ops.BattleFight
 
 /-!
 The one table of pure operations the oracle answers. A domain adds one import and one
@@ -21,7 +23,14 @@ def findPure (name : String) : Option OpEntry :=
 
 /-- Every stateful domain the oracle answers, in one table. -/
 def domains : List Domain :=
-  [Ops.SyntheticCounter.domain, Ops.Release.domain, Ops.WorldOps.domain, Ops.TimeOps.domain]
+  [
+    Ops.SyntheticCounter.domain,
+    Ops.Release.domain,
+    Ops.WorldOps.domain,
+    Ops.TimeOps.domain,
+    Ops.Battle.domain,
+    Ops.BattleFight.domain,
+  ]
 
 def findDomain (name : String) : Option Domain :=
   domains.find? (·.name == name)

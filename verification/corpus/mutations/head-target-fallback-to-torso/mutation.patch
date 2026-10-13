@@ -1,0 +1,11 @@
+--- a/crates/battle/src/pipeline.rs
++++ b/crates/battle/src/pipeline.rs
+@@ -333,7 +333,7 @@
+             }
+             true
+         };
+-        if let Some(part)=ctx.part {return (part.index()<body.parts.len()&&eligible(part.index())).then_some((part.index(),0,1));}
++        if let Some(part)=ctx.part && part.index()<body.parts.len()&&eligible(part.index()) {return Some((part.index(),0,1));}
+         let weight = |part: usize| -> u32 {
+             if !eligible(part) {return 0;}
+             let base = u32::from(body.parts[part].weight);

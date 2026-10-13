@@ -1,0 +1,8 @@
+class semantic
+paths crates/battle
+# A wound on a part that has been severed keeps bleeding the body. Detector: the post state (blood and wound clock).
+detector post
+cases a27-new-battle-from-carryover a27-severed-part-old-wound
+command conform
+corpus verification/corpus/battle/anatomy.trace.jsonl
+mode trace

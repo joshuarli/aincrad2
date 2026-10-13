@@ -1,0 +1,8 @@
+class semantic
+paths crates/battle
+# A fighter already dead is felled again: the milestone and the tide move twice. Detector: the events of the step.
+detector events
+cases f-boss-struck-down-then-medical-death-again
+command conform
+corpus verification/corpus/battle/fight.trace.jsonl
+mode trace

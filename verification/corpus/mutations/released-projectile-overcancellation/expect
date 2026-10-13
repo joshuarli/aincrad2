@@ -1,0 +1,8 @@
+class semantic
+paths crates/battle
+# Work whose source was lost is retired whatever its kind: a launched projectile is recalled with its source. Detector: the events of the step.
+detector events
+cases f-projectile-outlives-its-source
+command conform
+corpus verification/corpus/battle/fight.trace.jsonl
+mode trace

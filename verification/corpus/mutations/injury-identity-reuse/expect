@@ -1,0 +1,8 @@
+class semantic
+paths crates/battle
+# Injury identity allocation does not advance the counter, so identities are reissued. Detector: the post state (counter and identities).
+detector post
+cases a20-grouped-vital-observed a20-neck-over-head a20-no-vital-tag a20-redundant-heads a21-eye-destroyed-twice a21-repeated-eye-loss a25-two-handed-draw-one-hand a27-severed-part-old-wound bleed-and-treat bleed-out bleeding-vs-fracture-care destroy-head destroy-twice gear-drops-with-crippled-hand gear-lost-with-destroyed-mount stow-on-a-gone-belt-part strike-blunt-fracture strike-downed-species strike-ladder strike-vitality-death stump-bleeds-until-bound subtree-order-shuffled
+command conform
+corpus verification/corpus/battle/anatomy.trace.jsonl
+mode trace

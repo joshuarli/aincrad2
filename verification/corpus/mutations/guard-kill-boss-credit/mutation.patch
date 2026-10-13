@@ -1,0 +1,11 @@
+--- a/crates/battle/src/anatomy.rs
++++ b/crates/battle/src/anatomy.rs
+@@ -293,7 +293,7 @@
+             if sign!=0 {let relative=self.st.tempo.tide*sign;let after=(relative+self.pack.rules.tempo_tide_step).max(self.pack.rules.tempo_tide_surging).min(self.pack.rules.tempo_tide_bound);self.move_tide((after-relative)*sign,id,milestone);}
+         }
+         self.remove_from_fight(actor,event);
+-        if let Some(killer) = killer && self.st.actors[killer].side!=self.st.actors[actor].side {
++        if let Some(killer) = killer {
+             self.st.actors[killer].kills += 1;
+             self.st.actors[killer].last_hit = true;
+             for helper in self.st.actors[actor].attackers.clone() { if usize::from(helper) != killer { self.st.actors[usize::from(helper)].assists += 1; } }

@@ -1,0 +1,8 @@
+class semantic
+paths crates/battle
+# A lost part no longer takes the parts that hang from it: a vital head survives its neck. Detector: the events of the step.
+detector events
+cases a20-neck-over-head subtree-order-shuffled
+command conform
+corpus verification/corpus/battle/anatomy.trace.jsonl
+mode trace

@@ -270,7 +270,12 @@ impl Battle<'_> {
             Some(index) => index,
             None if !present => return,
             None => {
-                let id = ZoneId(self.st.zones.iter().map(|zone| zone.def.id.0 + 1).max().unwrap_or(0));
+                // One past the largest identity; when that is not an identity, the lowest free one.
+                let largest = self.st.zones.iter().map(|zone| zone.def.id.0).max();
+                let free = largest.map_or(Some(0), |largest| largest.checked_add(1))
+                    .or_else(|| (0..=u8::MAX).find(|id| self.st.zones.iter().all(|zone| zone.def.id.0 != *id)));
+                // Dropping the requested change would leave later decisions seeing stale ground.
+                let id = free.map(ZoneId).expect("zone identity exhausted while creating an uncovered ground zone");
                 self.st.zones.push(crate::state::ZoneState { def: crate::setup::ZoneDef { id, from: band, to: band, features: Vec::new(), states: Vec::new() }, states: Vec::new() });
                 self.st.zones.len() - 1
             }

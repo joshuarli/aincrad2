@@ -1,0 +1,8 @@
+class semantic
+paths crates/battle
+# A wound is accepted on a part whose tissue it does not name (bone injury on a vine). Detector: the events of the step.
+detector events
+cases a22-bone-on-vine
+command conform
+corpus verification/corpus/battle/anatomy.trace.jsonl
+mode trace

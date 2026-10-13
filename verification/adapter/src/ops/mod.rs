@@ -21,6 +21,8 @@ pub mod info;
 pub mod info_coverage;
 pub mod info_fields;
 pub mod info_table;
+pub mod battle;
+pub mod battle_fight;
 pub mod release;
 pub mod release_corpus;
 pub mod release_decode;
@@ -144,7 +146,14 @@ pub static PURE: &[&dyn PureOp] = &[
 
 /// Every stateful domain the wire knows, in one table.
 pub static DOMAINS: &[&dyn ErasedDriver] =
-    &[&synthetic_counter::CLEAN, &release::DOMAIN, &world::DRIVER, &time::DRIVER];
+    &[
+        &synthetic_counter::CLEAN,
+        &release::DOMAIN,
+        &world::DRIVER,
+        &time::DRIVER,
+        &battle::CLEAN,
+        &battle_fight::CLEAN,
+    ];
 
 pub fn find_domain(name: &str) -> Option<&'static dyn ErasedDriver> {
     DOMAINS.iter().copied().find(|d| d.name() == name)

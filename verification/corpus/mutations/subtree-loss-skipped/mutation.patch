@@ -1,0 +1,11 @@
+--- a/crates/battle/src/anatomy.rs
++++ b/crates/battle/src/anatomy.rs
+@@ -141,7 +141,7 @@
+                 let by_id = by.map(|by| self.st.actors[by].id);
+                 self.emit(EventKind::PartSevered { actor: id, part: PartId(part as u8), by: by_id }, Some(event));
+             } else {self.emit(EventKind::PartDestroyed {actor:id,part:PartId(part as u8),by:by.map(|by|self.st.actors[by].id)},Some(event));}
+-            for &child in &below[1..] {
++            for &child in &below[1..1] {
+                 let old=self.st.actors[actor].parts[child].condition;
+                 self.st.actors[actor].parts[child].condition=Condition::Gone;
+                 self.st.actors[actor].parts[child].detached=self.st.actors[actor].parts[part].detached;
