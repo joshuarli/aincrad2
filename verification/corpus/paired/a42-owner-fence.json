@@ -12,7 +12,7 @@
       "seed": 17,
       "owner_order": [
         "old",
-        "new"
+        "current"
       ],
       "advance_target": "old",
       "advance_count": 1
@@ -30,9 +30,9 @@
       "seed": 17,
       "owner_order": [
         "old",
-        "new"
+        "current"
       ],
-      "advance_target": "new",
+      "advance_target": "current",
       "advance_count": 1
     },
     "expected": {
