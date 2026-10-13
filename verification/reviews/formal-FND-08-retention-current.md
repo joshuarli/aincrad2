@@ -68,3 +68,11 @@ Aincrad.Foundation.Collections Aincrad.Foundation.retain_duplicate_order_witness
 
 This lane did not run a full Lake build, fresh whole-model kernel replay, Cargo, native conformance, exhaustive or mutation campaigns, or PostgreSQL. The coordinator must perform the appropriate proof gates after registration. A later certificate must bind the exact exported current ReviewSubject for the unchanged claim with precisely the five-name addition; this document does not issue a certificate for the old 24-name subject.
 
+## Exact current certificate binding
+
+The approved certificate in `verification/reviews/FND-08.json` copies this exporter record verbatim as its subject. Its reviewer is `formal-foundation-retention-current`; its profile is `reference-v1`; it contains 29 formal declarations. The exact exported bindings are statement `6ac018aab90c6d8e37d05a9ca8977795ea9c41c0dfbda6da245087abf7cc89f5`, profile `0279cbebc528416a2503602c26b67434e86f921229dafdb18267c42f187a1ae6`, and whole claim `c5616357ae3941846a03efba4d69d83cc851d3cbd4d6dfd9da126cf99bcf8142`.
+
+I compared the current coordinator claim at `7086cc69` with the independently reviewed claim, selecting every reviewed field: only the approved five-name formal append differs. The Collections source is byte-identical to the reviewed source, the profile files are unchanged, and every exported theorem and fingerprint matches the current register. Certificate subject equality with the exporter record was checked with `jaq`; no digest was manually reconstructed and no old certificate was reused.
+
+The coordinator proof-gate record for the matching frozen subject reports 204 successful build jobs, 728 registered theorems across 59 modules, no axioms outside the D123 allow-list, and fresh replay of Aincrad and its import closure. I inspected those reported terminal results; I did not rerun the gate. The approval and unchanged implementation-evidence gaps above remain in force.
+

@@ -1,0 +1,130 @@
+{
+  "schema": "a2-verification-review/1",
+  "contract": "FND-08",
+  "reviewer": "formal-foundation-retention-current",
+  "decision": "approved",
+  "subject": {
+    "claim_blake3": "c5616357ae3941846a03efba4d69d83cc851d3cbd4d6dfd9da126cf99bcf8142",
+    "formal": [
+      {
+        "registry_fingerprint": "252ab835637d9f95f196e0e0c8849c826ee98ac8adc9a723dd5cecf7472daf4c",
+        "theorem": "Aincrad.Foundation.tryPush_below_capacity"
+      },
+      {
+        "registry_fingerprint": "cb3baec43a96d40f9fc8525bca29579284a3b2776be760a276d6b1114face86c",
+        "theorem": "Aincrad.Foundation.tryPush_at_capacity"
+      },
+      {
+        "registry_fingerprint": "e48866dc03594bdb121994241d62e087f8f8356f8c87779c91647a01b6815baf",
+        "theorem": "Aincrad.Foundation.tryPush_applied"
+      },
+      {
+        "registry_fingerprint": "035b00c072ad31d19231cbc8e4e6d9a847d5947cb16df46e068dfcb94c2f4945",
+        "theorem": "Aincrad.Foundation.push_at_capacity"
+      },
+      {
+        "registry_fingerprint": "8cf9dabbdeb18d91ffa2c3d0ae7f99ff36fc986170876aea4501938a27f2c5ec",
+        "theorem": "Aincrad.Foundation.tryFromVec_boundary"
+      },
+      {
+        "registry_fingerprint": "db25d0fcf9de20d9428cafa535d943126432719626724d2b3f47d9748245d9ca",
+        "theorem": "Aincrad.Foundation.fromItems_no_truncation"
+      },
+      {
+        "registry_fingerprint": "ecee220243bb8c899756fd3623c6f2bbbfce3c054b6305dee3cd6f031b3e1795",
+        "theorem": "Aincrad.Foundation.tryFromVec_no_truncation"
+      },
+      {
+        "registry_fingerprint": "4b36dd3dace5faa762ebc0646b2858cddaccac0b404a2c12c54d116db4cf37c9",
+        "theorem": "Aincrad.Foundation.decodeSeq_iff"
+      },
+      {
+        "registry_fingerprint": "5ff16355f9b5f1de56ae90fdc4f4958c9c40bec4202aa16b7530a6b4e63c0d7d",
+        "theorem": "Aincrad.Foundation.insertAt_contract"
+      },
+      {
+        "registry_fingerprint": "7e9f49358afcf5ffc5bb98c352f804ab6fba6c7f14d59455e145b8f58405df3f",
+        "theorem": "Aincrad.Foundation.insertAt_failures"
+      },
+      {
+        "registry_fingerprint": "60a21187bcf9ddbc5a9d7efbe8dddabc37a4bbb7eec5da3716047e6f41b7d536",
+        "theorem": "Aincrad.Foundation.retain_sublist"
+      },
+      {
+        "registry_fingerprint": "00daab662aa6cfa6be9caa6b1cf61fb6c18f02962fc3b15960f7677e291ed29b",
+        "theorem": "Aincrad.Foundation.boundary_capacity_witnesses"
+      },
+      {
+        "registry_fingerprint": "836d062a0d355657052e8a9bd1b770f26bfb40112fe0004ee5d1559e8ac20aec",
+        "theorem": "Aincrad.Foundation.KeyLt_trans"
+      },
+      {
+        "registry_fingerprint": "04ef7307c39d7f6e5152cd870be4303deb1226f26b4091ca109d9928c6defd51",
+        "theorem": "Aincrad.Foundation.qInsert_mem_keys"
+      },
+      {
+        "registry_fingerprint": "22f504abd2ff18913a5533cc4410e0690070b4a0934925cb9c2a5f6838f94357",
+        "theorem": "Aincrad.Foundation.qInsert_sorted"
+      },
+      {
+        "registry_fingerprint": "0a498f823327b602b706a8e357e0e76de85a54f8a5e8b303583030ae957ccd58",
+        "theorem": "Aincrad.Foundation.qInsert_fresh_length"
+      },
+      {
+        "registry_fingerprint": "b688bbaa5226b13c412d0bc6327289a2971b66cf8cc587d58733f32345c85990",
+        "theorem": "Aincrad.Foundation.scheduler_key_fresh"
+      },
+      {
+        "registry_fingerprint": "52b7e4b878f220ea9ca13ccd2f6d6cc3fdb99bac4573b3cad4777ec4f2f89082",
+        "theorem": "Aincrad.Foundation.budgetItem_exact"
+      },
+      {
+        "registry_fingerprint": "0b89772d8cedfaddf3b4214ec754c768b2a6c98ca9832e29a8164817c93b7b3a",
+        "theorem": "Aincrad.Foundation.budgetItem_refuses_at_limit"
+      },
+      {
+        "registry_fingerprint": "30fbe4b2e9356140d54b1ba3e777a36358d6bc883d8c3e6362a334a7427e3864",
+        "theorem": "Aincrad.Foundation.removeAt_order"
+      },
+      {
+        "registry_fingerprint": "92f819cb0c423794b6b033f2d77a5007cd765fd69c98dae5ba497bb47b3f9614",
+        "theorem": "Aincrad.Foundation.removeAt_witness"
+      },
+      {
+        "registry_fingerprint": "15510b23f2a0400beac30b3d3d1f2bd5f847308b7ccb16f946fccf035cad0e00",
+        "theorem": "Aincrad.Foundation.schedule_writer"
+      },
+      {
+        "registry_fingerprint": "6ca3b1d7240d91e930e69ad1dc448e06df18f65a068c2568413dbe5c312ca2e5",
+        "theorem": "Aincrad.Foundation.reinsert_writer"
+      },
+      {
+        "registry_fingerprint": "421a41d953a4708edfc36dd7771d77366474f6786bc930e39adfa04c019a6382",
+        "theorem": "Aincrad.Foundation.removeAt_closes_gap"
+      },
+      {
+        "registry_fingerprint": "c6bc301e4d285cb39e7e9e6fe6ccdb0739a3ebbbc8f254937d93fd8c3afb6da4",
+        "theorem": "Aincrad.Foundation.retain_cons"
+      },
+      {
+        "registry_fingerprint": "de8b4a47afb6016838ff7594303e11b2b27d878ba66e7b3b8c6397b16c45dd90",
+        "theorem": "Aincrad.Foundation.retain_mem_iff"
+      },
+      {
+        "registry_fingerprint": "8ff8a3ab6ec4cdab2a3447e091bf0e9312334f95aa0c302bd2f68fb3add744fa",
+        "theorem": "Aincrad.Foundation.retain_all_kept"
+      },
+      {
+        "registry_fingerprint": "d73689ecfb6b0d2498e8c79cbe495b8830e470c486dd699716ad6f6fcaea6c66",
+        "theorem": "Aincrad.Foundation.retain_all_rejected"
+      },
+      {
+        "registry_fingerprint": "4d90617c134e991a410a503d08b48d9cb5b58afbb1eec5e6a33d9d46f42e5f49",
+        "theorem": "Aincrad.Foundation.retain_duplicate_order_witness"
+      }
+    ],
+    "profile_blake3": "0279cbebc528416a2503602c26b67434e86f921229dafdb18267c42f187a1ae6",
+    "profile_id": "reference-v1",
+    "statement_blake3": "6ac018aab90c6d8e37d05a9ca8977795ea9c41c0dfbda6da245087abf7cc89f5"
+  }
+}
