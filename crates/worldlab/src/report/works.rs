@@ -3,10 +3,9 @@
 //! opens a sheet saying who, where, when, how rare it was, the rule and the figures it
 //! came by, and the rest of its story. Which works are notable is `a2_analysis::works`'s
 //! to say; this only words them.
-use super::assets::html;
 use std::collections::{BTreeMap,BTreeSet};
 use a2_analysis::scales::{numeral,percent};
-use a2_analysis::works::{self,Field,Work};
+use a2_analysis::works::{self,Work};
 use a2_base::SimTime;
 use a2_base::fixed::mul_div;
 use a2_base::ids::{EventId,ItemKindId,PlayerId,SkillId,TraitId};

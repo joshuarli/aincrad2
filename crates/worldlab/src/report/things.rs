@@ -464,7 +464,6 @@ fn with_a_history<'c>(ctx:&'c Ctx,tells:&impl Fn(SimTime)->bool)->Vec<(i64,Ref,S
     found.sort_by_key(|(weight,target,..)|(std::cmp::Reverse(*weight),target.key()));
     found
 }
-pub(super) fn any(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->bool {!with_a_history(ctx,&tells).is_empty()}
 /// The rows of the records' strip of the things with the most history: each a line of summary under the thing's own name, which
 /// opens its story, with the day it began; and a last line counting the rest.
 pub(super) fn listed(ctx:&Ctx,tells:impl Fn(SimTime)->bool)->Vec<minijinja::Value> {

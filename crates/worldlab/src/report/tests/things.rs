@@ -244,8 +244,7 @@ fn the_strip_leaves_out_a_thing_whose_story_is_only_the_ordinary_traffic_of_a_ru
     let ctx=context(&saved);
     let story=ctx.noted().items.iter().find(|story|story.item==weapon).expect("a tempered thing is of note");
     assert!(story.history>0&&story.weight<crate::report::things::WORTH_LISTING,"{} of {}",story.history,story.weight);
-    assert_eq!(crate::report::things::section(&ctx,|_|true,"things"),"");
-    assert!(!crate::report::things::any(&ctx,|_|true));
+    assert!(crate::report::things::listed(&ctx,|_|true).is_empty());
 }
 
 #[test]

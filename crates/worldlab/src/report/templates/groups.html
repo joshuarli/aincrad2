@@ -3,7 +3,7 @@
   most, the households that held the most and the raids that mustered. What has dates is a span on the stretch's own days.
 #}
 {% macro strip(strip) %}
-<span class="when">{% if strip.key %}<a class="party-strip" data-ref="{{ strip.key }}" data-kind="group">{% endif %}<svg class="mini" viewBox="0 0 96 28" aria-hidden="true"><line class="hair" x1="0" x2="96" y1="6" y2="6"/><rect class="{{ 'party' if strip.key else 'span' }}" x="{{ strip.x }}" y="3.5" width="{{ strip.wide }}" height="5" rx="2.5"/>{% for mark in strip.marks %}{% if mark.kind == "muster" %}<circle class="muster" cx="{{ mark.x }}" cy="6" r="3.5"/>{% else %}<path class="fought" d="M{{ mark.x }} 2l4 4l-4 4l-4-4z"/>{% endif %}{% endfor %}<text class="lab" x="0" y="25">{{ strip.said }}</text></svg>{% if strip.key %}</a>{% endif %}</span>
+<span class="when">{% if strip.key %}<a class="party-strip" data-ref="{{ strip.key }}" data-kind="group">{% endif %}<svg class="mini" viewBox="0 0 96 28" aria-hidden="true"><line class="hair" x1="0" x2="96" y1="6" y2="6"/><rect class="{{ 'span' if strip.marks else 'party' }}" x="{{ strip.x }}" y="3.5" width="{{ strip.wide }}" height="5" rx="2.5"/>{% for mark in strip.marks %}{% if mark.kind == "muster" %}<circle class="muster" cx="{{ mark.x }}" cy="6" r="3.5"/>{% else %}<path class="fought" d="M{{ mark.x }} 2l4 4l-4 4l-4-4z"/>{% endif %}{% endfor %}<text class="lab" x="0" y="25">{{ strip.said }}</text></svg>{% if strip.key %}</a>{% endif %}</span>
 {% endmacro %}
 <section id="{{ anchor }}" class="groups">
     <h2>{{ title }}</h2>

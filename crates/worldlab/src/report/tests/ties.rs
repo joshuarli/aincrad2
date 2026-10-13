@@ -97,15 +97,16 @@ fn every_company_and_household_has_a_sheet_that_agrees_with_the_world_and_people
     for (tab,world) in [("floor-1",&saved.floors[0].world),("floor-2",&saved.world)] {
         let (guide,story)=tab_panels(html,tab);
         let companies=ties::companies(world,&saved.content);let homes=ties::households(world,&saved.content);
-        let anchor=format!("{tab}/groups");
+        let anchor=format!("{tab}/companies");
         assert!(guide.contains(">Bands and guilds</a>"),"the companies and households are part of the Bands and guilds destination");
-        let section=story.split(&format!("<section id=\"{anchor}\" class=\"groups\">")).nth(1).expect("the groups section").split("</section>").next().unwrap();
+        let section=story.split(&format!("<section id=\"{anchor}\" class=\"groups\">")).nth(1).expect("the groups section");
         // The tab lists the companies still at it in its stretch and on its floor, with the most hunts first.
         let since=(tab!="floor-1").then(||saved.floors[0].time);
         let floor=saved.content.floors.iter().find(|floor|format!("floor-{}",floor.number)==tab);
         let scoped:Vec<_>=companies.iter().filter(|company|since.is_none_or(|since|company.last>since)&&(company.grounds.is_empty()||company.grounds.iter().any(|(place,_)|floor.is_none_or(|floor|floor.locations.contains(place))))).collect();
-        match section.split("<h3>Hunting parties</h3>").nth(1) {
-            Some(listed)=>assert_eq!(opened(listed.split("</ul>").next().unwrap()),scoped.iter().take(6).map(|company|Ref::company(company).key()).collect::<Vec<_>>()),
+        // Each party's strip opens its company's sheet; the people named beside it open their own.
+        match section.split("<h2>Hunting parties</h2>").nth(1) {
+            Some(listed)=>assert_eq!(opened(listed.split("</section>").next().unwrap()).into_iter().filter(|key|key.starts_with('c')&&key[1..].chars().all(|digit|digit.is_ascii_digit())).collect::<Vec<_>>(),scoped.iter().take(6).map(|company|Ref::company(company).key()).collect::<Vec<_>>()),
             None=>assert!(scoped.is_empty(),"{tab}: companies at it in the stretch are listed"),
         }
         // A sheet is told once, as of the end of the run, so it is read against that world and not against an earlier tab's.
@@ -166,8 +167,8 @@ fn a_raids_company_has_a_sheet_that_opens_its_fight_and_says_how_it_came_out() {
     assert!(unlinked(sheet).contains(" called the first march on Illfang the Kobold Lord on day 0, after 1 call that mustered nobody.")&&unlinked(sheet).contains("They went in on day 0 and came away with Illfang the Kobold Lord still standing."),"{}",unlinked(sheet));
     assert!(sheet.contains("<h2>The fight</h2><p class=\"fights\"><a class=\"chip\" data-ref=\"e0\""),"what the company did together opens the boss fight");
     for member in [0,1] {assert!(sheet_in(&html,&format!("p{member}")).contains("<a class=\"more\" data-ref=\"r0\" data-kind=\"group\">Marches they mustered for</a>"));}
-    let section=html.split("<section id=\"groups\" class=\"groups\">").nth(1).unwrap().split("</section>").next().unwrap();
-    assert!(section.contains("<h3>Raid companies</h3>")&&opened(section).contains(&"r0"));
+    let section=html.split("<section id=\"companies\" class=\"groups\">").nth(1).unwrap();
+    assert!(section.contains("<h2>Raid companies</h2>")&&opened(section).contains(&"r0"));
 }
 
 /// A chip or mention of an outing or a raid says how it came out in the one outcome vocabulary,

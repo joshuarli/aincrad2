@@ -516,12 +516,12 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     // Thirty practice bouts among six people are nobody's news.
     for bout in 0..30 {work_event(&mut saved,"spar",vec![PlayerId(bout%6),PlayerId((bout+1)%6)],3100+bout,1,start);}
     let ctx=context(&saved);
-    let listed=works::section(&ctx,works::Shelf::Events,|_|true,|_|true,"events");
-    let finder=ctx.mention(Ref::Player(PlayerId(2)));
-    assert!(listed.contains(&format!("<span class=\"day\">Day 2</span><span class=\"told\">{finder} found {} at {} and opened it.</span>",a2_sim::life::making::chest_words(&saved.content,chest.id),ctx.mention(Ref::Location(chest.location)))),"{listed}");
-    assert_eq!(listed.matches("class=\"chip work\"").count(),1,"one work is notable: {listed}");
-    assert!(listed.contains(&format!("data-ref=\"w{}\" data-kind=\"work\" data-field=\"finds\"",opened.0))&&!listed.contains("practice bout"));
-    assert!(works::section(&ctx,works::Shelf::Events,|time|time.0<3000,|_|true,"events").is_empty(),"a stretch with nothing notable has no section");
+    // The list is one row for the work: a link to its sheet, and its day.
+    let rows=ctx.shelf_rows(works::Shelf::Events,|_|true,|_|true);
+    let listed=format!("{rows:?}").replace("\\\"","\"");
+    assert_eq!(rows.iter().map(|(_,rows)|rows.len()).sum::<usize>(),1,"one work is notable: {listed}");
+    assert!(listed.contains(&format!("data-ref=\"w{}\" data-kind=\"work\" data-field=\"finds\"",opened.0))&&listed.contains("\"day\": 2")&&!listed.contains("practice bout"),"{listed}");
+    assert!(ctx.shelf_rows(works::Shelf::Events,|time|time.0<3000,|_|true).is_empty(),"a stretch with nothing notable has no list");
     let library=ctx.library();let sheet=sheet_in(&library,&format!("w{}",opened.0));
     // Who and where are in the opening line, which says them with their links: a row would say them again.
     assert!(!sheet.contains("<dt>Who</dt>")&&!sheet.contains("<dt>Where</dt>"),"{sheet}");
@@ -540,7 +540,7 @@ fn a_rare_work_is_listed_with_its_sheet_and_a_common_one_is_left_to_the_tallies(
     // The page lists it after its chapters and names the section in its guide.
     let scores=history::significance_scores(&saved.world,&saved.content);
     let page=one_tab(&saved,&[],&scores);
-    assert!(page.contains("<section id=\"events\" class=\"works\">")&&page.contains("<a href=\"#section-records\" data-chapter=\"records\">Records</a>"),"the list is part of the Records destination");
+    assert!(page.contains("<section id=\"records\" class=\"records-ledger\">")&&page.contains("<h2>Notable events</h2>")&&page.contains("<a href=\"#section-records\" data-chapter=\"records\">Records</a>"),"the list is part of the Records destination");
 }
 #[test]
 fn a_work_is_listed_in_the_tab_of_the_stretch_it_happened_in() {
@@ -553,12 +553,12 @@ fn a_work_is_listed_in_the_tab_of_the_stretch_it_happened_in() {
     let html=render(&saved);
     // A floor's tab names its sections under its own name; the world's stand bare.
     let (guide,story)=tab_panels(&html,"world");
-    assert!(story.contains("<section id=\"events\" class=\"works\">")&&story.contains(&format!("data-ref=\"w{}\"",opened.0)));
+    assert!(story.contains("<section id=\"records\" class=\"records-ledger\">")&&story.contains("<h2>Notable events</h2>")&&story.contains(&format!("data-ref=\"w{}\"",opened.0)));
     assert!(guide.contains("<a href=\"#section-records\" data-chapter=\"records\">Records</a>"),"the list is part of the Records destination");
     let (guide,story)=tab_panels(&html,"floor-2");
-    assert!(!story.contains("<section id=\"floor-2/events\"")&&!story.contains("<section id=\"floor-2/expeditions\"")&&!guide.contains("data-chapter=\"floor-2/events\"")&&!guide.contains("data-chapter=\"floor-2/expeditions\""),"a floor's front page has no heading for notable stories");
+    assert!(!story.contains("<h2>Notable events</h2>")&&!story.contains("<h2>Outings that stood out</h2>")&&!guide.contains("data-chapter=\"floor-2/events\"")&&!guide.contains("data-chapter=\"floor-2/expeditions\""),"a floor's front page has no heading for notable stories");
     let (guide,story)=tab_panels(&html,"floor-1");
-    assert!(!story.contains("class=\"works\"")&&!guide.contains("Notable events"),"nothing notable had happened when floor 1 fell");
+    assert!(!story.contains("<h2>Notable events</h2>")&&!guide.contains("Notable events"),"nothing notable had happened when floor 1 fell");
     let key=format!("w{}",opened.0);
     let serving:Vec<_>=templates(&html).into_iter().filter(|(known,_,_)|*known==key).map(|(_,serves,_)|serves).collect();
     assert_eq!(serving.len(),1,"the sheet is stored once, whatever tabs open it");
@@ -2410,11 +2410,11 @@ fn renown_report_separates_hidden_judgment_from_delayed_public_names() {
     saved.world.players[0].renown.karma=600;
     saved.world.registries.push(a2_sim::renown::RegistryBoard {location,day:7,names:vec![a2_sim::renown::RegistryName {person,weight:900,standing:600,deed,count:1}]});
     let html=render(&saved);
-    assert!(html.contains("<dt>Fame</dt>"));assert!(html.contains("<h3>On the Registry</h3>")&&html.contains("As posted on day 7 in"));
+    assert!(html.contains("<dt>Fame</dt>"));assert!(html.contains("<th scope=\"col\">Registry · ")&&html.contains("<svg class=\"weeks\""),"a Registry's names are a column of the table beside the most famous");
     assert!(html.contains("Karma is the game&#39;s own judgment, which nobody in the world can read.")||html.contains("Karma is the game's own judgment, which nobody in the world can read."));
     assert!(!html.contains("Karma and chance"));
     assert!(html.contains("data-term=\"word-karma\"")&&html.contains("data-tip=\"Good karma leans a draw")&&html.contains("drop item: at most"));
-    assert!(html.contains("<h3>Hidden <a data-term=\"word-karma\"")&&html.contains("class=\"tl-plot karma-spread\""),"everyone's karma is one drawing");
+    assert!(html.contains("<h2>Hidden <a data-term=\"word-karma\"")&&html.contains("class=\"karma-fig\""),"everyone's karma is one drawing");
 }
 
 #[test]
@@ -2599,7 +2599,7 @@ fn a_band_has_a_roster_history_and_person_link_without_mutating_the_world() {
     let before=saved.world.hash();let ctx=context(&saved);
     let group=a2_base::ids::GroupId(0);let html=sheet(&ctx,Ref::Group(group));
     assert!(html.contains("History")&&html.contains("leader")&&html.contains("founded a band"));
-    assert!(ctx.bands_section("bands",Scope::WHOLE).contains("data-ref=\"u0\""));
+    assert!(format!("{:?}",ctx.band_listing(Scope::WHOLE).rows).replace("\\\"","\"").contains("data-ref=\"u0\""));
     // A person's bands are a sheet of their own, opened from beside the band at the head of theirs.
     let bands=ctx.bands_sheet(founder);
     assert!(bands.eyebrow=="Ledger"&&bands.body.contains("data-ref=\"u0\"")&&bands.body.contains("<span class=\"value\">member</span>"),"{}",bands.body);

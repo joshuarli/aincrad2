@@ -3,11 +3,11 @@
 //! the sheet where the telling is.
 use minijinja::{context,Value};
 use a2_analysis::expeditions::{self,Note};
-use a2_base::SimTime;
+use a2_base::{ids::EventId,SimTime};
 use a2_base::time::{MINUTES_PER_DAY,T0_MINUTE_OF_DAY};
 use a2_sim::bridge::work::{Record,Subject};
 use a2_sim::expedition::Ending;
-use super::{Tab,assets::html,grouped,sheets::{Ctx,Ref},works::{self,Shelf},things};
+use super::{Scope,Tab,assets::html,grouped,sheets::{Ctx,Ref},works::{self,Shelf},things};
 
 /// How many dishes or catches a side of the kitchen names before it counts the rest, and how many outings the ledger names.
 const DISHES:usize=6;
@@ -25,10 +25,12 @@ impl Ctx<'_> {
     pub(super) fn records_destination(&self,tab:&Tab,anchor:&str,title:&str,chapter:Option<&Value>)->Option<String> {
         let tells=|time:SimTime|tab.tells(time);
         let deaths=tab.events("death");
-        let events=self.shelf_rows(Shelf::Events,tab);
-        let works=self.shelf_rows(Shelf::Works,tab);
-        let kept=self.kept_bouts(tab);
-        let (outings,told)=self.outing_rows(tab);
+        // The notable events and outings are listed once, on the world's tab: a floor's tab holds none of them.
+        let on_the_world=tab.floor.is_none();
+        let events=if on_the_world {self.shelf_rows(Shelf::Events,tells,|id|!tab.claimed(id))} else {Vec::new()};
+        let works=self.shelf_rows(Shelf::Works,tells,|id|!tab.claimed(id));
+        let kept=self.kept_bouts(tab.scope());
+        let (outings,told)=if on_the_world {self.outing_rows(tells)} else {(Vec::new(),0)};
         let things=things::listed(self,tells);
         if deaths.is_empty()&&events.is_empty()&&works.is_empty()&&kept.is_empty()&&outings.is_empty()&&things.is_empty()&&chapter.is_none() {return None;}
         let (lede,remarks)=chapter.map_or((String::new(),Vec::new()),chapter_lede);
@@ -40,7 +42,7 @@ impl Ctx<'_> {
         Some(self.assets.render("records.html",context! {
             anchor,title,lede=>html(lede),remarks=>remarks.into_iter().map(html).collect::<Vec<_>>(),
             deaths=>deaths.len(),event_count,work_count,outing_count=>outings.len(),outings_of=>grouped(told as u64),
-            strip=>self.death_strip(tab,&deaths),
+            strip=>self.deaths_on_days(tab,&deaths),
             monument=>(monument&&!deaths.is_empty()).then(||context! {
                 said=>if deaths.len()==1 {"The Monument holds how it came about".to_owned()} else {format!("The Monument holds all {}, and how each came about",a2_base::prose::number_word(deaths.len()))},
                 key=>super::front::opens("monument"),
@@ -55,8 +57,8 @@ impl Ctx<'_> {
     }
 
     /// The notable events or works a tab tells, each field's under its title: a link that opens the work and its day.
-    fn shelf_rows(&self,shelf:Shelf,tab:&Tab)->Vec<(String,Vec<Value>)> {
-        let shown=a2_analysis::works::shown(&self.works.works,|work|work.is_tangible()==(shelf==Shelf::Works)&&tab.tells(self.chronicled(work.event).time)&&!tab.claimed(work.event),works::PER_FIELD,works::PER_KIND);
+    pub(super) fn shelf_rows(&self,shelf:Shelf,tells:impl Fn(SimTime)->bool,untold:impl Fn(EventId)->bool)->Vec<(String,Vec<Value>)> {
+        let shown=a2_analysis::works::shown(&self.works.works,|work|work.is_tangible()==(shelf==Shelf::Works)&&tells(self.chronicled(work.event).time)&&untold(work.event),works::PER_FIELD,works::PER_KIND);
         let mut lists:Vec<(a2_analysis::works::Field,Vec<Value>)>=Vec::new();
         for work in shown {
             if lists.last().is_none_or(|(last,_)|*last!=work.field) {lists.push((work.field,Vec::new()));}
@@ -68,7 +70,7 @@ impl Ctx<'_> {
 
     /// The deaths of the stretch on a strip of its days: a dot for each at its moment with the name above it, set to the left or the
     /// right by turns and raised where names would meet, and a diamond where a floor's boss fell.
-    fn death_strip(&self,tab:&Tab,deaths:&[&a2_sim::state::ChronicleEvent])->Option<Value> {
+    fn deaths_on_days(&self,tab:&Tab,deaths:&[&a2_sim::state::ChronicleEvent])->Option<Value> {
         let world=&self.saved.world;
         if deaths.is_empty() {return None;}
         let from=tab.since.map_or(0,|fall|i64::from(fall.time.day()));
@@ -103,9 +105,8 @@ impl Ctx<'_> {
 
     /// What the kitchen and the line kept: for each side, its kept bouts by grade, how many were played and slipped, and a
     /// bar for each dish or catch it was for.
-    fn kept_bouts(&self,tab:&Tab)->Vec<Value> {
+    pub(super) fn kept_bouts(&self,scope:Scope)->Vec<Value> {
         let work=&self.saved.world.work;
-        let scope=tab.scope();
         let bouts:Vec<&Record>=work.records.iter().filter(|record|scope.tells(record.time)).collect();
         if bouts.is_empty() {return Vec::new();}
         // The run's count of bouts played is not kept by day, so a part of the run does not claim one.
@@ -133,7 +134,7 @@ impl Ctx<'_> {
             };
             Some(context! {
                 title,kept=>kept.len(),said,grades=>by_grade.iter().enumerate().map(|(at,count)|context! {count,share=>count*100/by_grade.iter().copied().max().unwrap_or(1).max(1),end=>match (at,GRADES) {(0,_)=>"worst",(at,top) if at+1==usize::from(top)=>"best",_=>""}}).collect::<Vec<_>>(),
-                dishes=>stations.iter().map(|(subject,count)|context! {name=>html(self.work_subject_link(*subject)),count,share=>count*100/busiest}).collect::<Vec<_>>(),
+                dishes=>stations.iter().map(|(subject,count)|context! {name=>html(self.work_subject(*subject)),count,share=>count*100/busiest}).collect::<Vec<_>>(),
                 folded=>(!folded.is_empty()).then(||{let bouts:usize=folded.iter().map(|(_,count)|*count).sum();format!("and {} more {}, {bouts} {}",folded.len(),if folded.len()==1 {thing.0} else {thing.1},if bouts==1 {"bout"} else {"bouts"})}),
             })
         };
@@ -143,10 +144,10 @@ impl Ctx<'_> {
 
     /// The outings that stood out, one line each: how it is listed (a boss brought down, the furthest, the richest), the outing's
     /// own name and a day with what listed it. The count of every outing the stretch told comes with them.
-    fn outing_rows(&self,tab:&Tab)->(Vec<Value>,usize) {
+    pub(super) fn outing_rows(&self,tells:impl Fn(SimTime)->bool)->(Vec<Value>,usize) {
         let world=&self.saved.world;
-        let listed=expeditions::notable(world,&self.saved.content,self.outings.chronicled(),|time|tab.tells(time),super::expedition::PER_NOTE);
-        let told=world.expeditions.iter().filter(|expedition|tab.tells(expedition.started)).count();
+        let listed=expeditions::notable(world,&self.saved.content,self.outings.chronicled(),&tells,super::expedition::PER_NOTE);
+        let told=world.expeditions.iter().filter(|expedition|tells(expedition.started)).count();
         let rows=listed.into_iter().map(|(note,id)| {
             let expedition=self.expedition(id);
             let facet=self.outings.facet(note,expedition);

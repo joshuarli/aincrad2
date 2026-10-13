@@ -108,13 +108,12 @@ fn a_raids_sheet_says_how_it_went_in_who_answered_what_it_took_and_what_weighed_
     // The fight's sheet names the outing it was fought on.
     let library=ctx.library();
     assert!(sheet_in(&library,"e0").contains("<dt>Expedition</dt><dd><a class=\"ref\" data-ref=\"x0\" data-kind=\"expedition\" data-result=\"won\">"),"the fight's facts name the outing it was fought on");
-    // The page lists it among the raids, in the stretch it set out in.
-    let listed=crate::report::expedition::section(&ctx,|_|true,"expeditions");
-    assert!(listed.starts_with("<section id=\"expeditions\" class=\"works expeditions\">")&&crate::report::expedition::any(&ctx,|_|true));
-    assert!(listed.contains("<h3>Fights with a boss</h3>")&&listed.contains("<li data-note=\"raid\"><span class=\"day\">Day 3</span>")&&listed.contains("data-ref=\"x0\""));
-    assert!(plain(&listed).contains(&format!("on the raid against {boss}"))&&plain(&listed).contains(&name(0)),"{}",plain(&listed));
-    assert!(listed.contains("<strong>The boss fell to a raid of 3.</strong>"),"a listed outing says why it is listed: {listed}");
-    assert_eq!(crate::report::expedition::section(&ctx,|time|time<SimTime(4000),"expeditions"),"","an outing is listed in the stretch it set out in and no other");
+    // The page lists it among the outings that stood out, in the stretch it set out in, with why it is listed.
+    let (rows,told)=ctx.outing_rows(|_|true);
+    let listed=format!("{rows:?}").replace("\\\"","\"");
+    assert!(told>=1&&rows.len()==1&&listed.contains("\"day\": 3")&&listed.contains("data-ref=\"x0\""),"{listed}");
+    assert!(listed.contains("the boss fell to a raid of 3"),"a listed outing says why it is listed: {listed}");
+    assert!(ctx.outing_rows(|time|time<SimTime(4000)).0.is_empty(),"an outing is listed in the stretch it set out in and no other");
     // A life that was on it names the company it mustered for beneath its columns, and the company opens each march.
     let life=sheet_in(&library,"p0");
     assert!(life.contains("data-ref=\"r0\""),"the raid's company is opened from the life of someone who was on it");
@@ -139,18 +138,17 @@ fn an_outing_whose_log_was_not_kept_is_told_from_the_chronicle_and_says_so() {
     // A party is told by where it set out and how it ended; with nothing taken there is no figure of takings.
     assert!(said.contains("Set out from")&&said.contains("and was driven off, having got as far as"),"{said}");
     assert!(said.contains("Out for")&&said.contains("Takingsnone"),"{said}");
-    let listed=crate::report::expedition::section(&ctx,|_|true,"expeditions");
-    assert!(listed.contains("data-ref=\"x4\"")&&listed.contains("<h3>What was found</h3>"),"an outing that found several hidden things is listed even outside the labyrinth");
-    assert!(listed.contains("<strong>The most found: 3 hidden things.</strong>"),"{listed}");
-    assert!(plain(&listed).contains("The history keeps 1 of them in this stretch."),"the count describes retained outings, rather than all five that ended");
-    assert!(crate::report::expedition::any(&ctx,|_|true),"every listed outing has a chapter link in the guide");
-    assert!(!crate::report::expedition::any(&ctx,|time|time<SimTime(180)),"the guide only covers the outings in its stretch");
+    let (rows,told)=ctx.outing_rows(|_|true);
+    let listed=format!("{rows:?}").replace("\\\"","\"");
+    assert!(listed.contains("data-ref=\"x4\"")&&listed.contains("What was found"),"an outing that found several hidden things is listed even outside the labyrinth: {listed}");
+    assert!(listed.contains("3 hidden things"),"{listed}");
+    assert_eq!(told,1,"the count describes retained outings, rather than all five that ended");
+    assert!(ctx.outing_rows(|time|time<SimTime(180)).0.is_empty(),"only the outings of the stretch are listed");
     // The same outing with fewer finds is an ordinary one: nothing stands out, so there is no list.
     let mut ordinary=saved.clone();
     ordinary.world.expeditions[0].tally.finds=2;
     let quiet=context(&ordinary);
-    assert_eq!(crate::report::expedition::section(&quiet,|_|true,"expeditions"),"");
-    assert!(!crate::report::expedition::any(&quiet,|_|true));
+    assert!(quiet.outing_rows(|_|true).0.is_empty());
     // Only what names this outing is told: one of the two who went arrived, and is named.
     let rows=happened(&sheet);
     let name=history::player_name(&saved.world,&saved.content,PlayerId(2));
@@ -238,16 +236,6 @@ fn those_who_left_a_raid_where_it_began_are_not_counted_among_those_who_went_or_
     assert_eq!(nerve.matches("class=\"meter nerve\"").count(),2,"the gauges are of those who went: {nerve}");
     let stayed=format!("data-ref=\"{}\"",Ref::Player(PlayerId(2)).key());
     assert!(!nerve.contains(&stayed)&&!super::section_of(&sheet,"people").unwrap().contains(&stayed),"the one who stayed has no row: {sheet}");
-}
-
-/// The page's list puts a space between a sentence and the chip that opens its sheet.
-#[test]
-fn a_listed_outing_is_a_sentence_then_a_space_then_its_chip() {
-    let saved=raided();let ctx=context(&saved);
-    let listed=crate::report::expedition::section(&ctx,|_|true,"expeditions");
-    let row=listed.split("<li data-note=\"raid\">").nth(1).expect("the raid is listed");
-    let before=row.split("<a class=\"chip").next().unwrap();
-    assert!(before.trim_end_matches("</span>").ends_with(' '),"{before}");
 }
 
 /// Two outings that meet the same creature fight it together, and each outing's log holds the

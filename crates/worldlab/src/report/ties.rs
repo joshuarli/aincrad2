@@ -422,33 +422,6 @@ impl<'a> Ctx<'a> {
         Entry {kind:"group",eyebrow:"Raid company".into(),title:self.group_label(Ref::Raid(raid)),tip,body,attrs:self.data("result",self.raid_result(raid))}
     }
 
-    /// The marches mustered on one boss as a line: how many, when, how many broke up before going in, and how the one that decided it came out. A
-    /// boss mustered on once is told as that march.
-    fn raid_boss_row(&self,marches:&[&RaidCompany])->String {
-        let boss=self.mention(Ref::Boss(marches[0].boss));
-        let [only]=marches else {
-            let (first,last)=(marches[0].formed.day(),marches[marches.len()-1].formed.day());
-            let never=marches.iter().filter(|company|matches!(company.outcome,RaidOutcome::BrokeUp)).count();
-            // The march that settled it: the one that took the boss, else the last that went in, else the last mustered.
-            let deciding=marches.iter().rev().find(|company|matches!(company.outcome,RaidOutcome::Cleared(_)))
-                .or_else(||marches.iter().rev().find(|company|matches!(company.outcome,RaidOutcome::Repelled(_)))).unwrap_or(&marches[marches.len()-1]);
-            let deciding_said=self.say_html("raid-deciding",&[("{ordinal}",self.mention_as(Ref::Raid(deciding.raid),&self.raid_ordinal(deciding))),("{leader}",self.mention(Ref::Player(deciding.leader)))]);
-            let count=super::works::capital(&a2_base::prose::number_word(marches.len()));
-            let mut text=if first==last {self.say_html("raid-boss-count-day",&[("{count}",count),("{boss}",boss),("{day}",first.to_string())])} else {self.say_html("raid-boss-count",&[("{count}",count),("{boss}",boss),("{first}",first.to_string()),("{last}",last.to_string())])};
-            if never==marches.len() {text.push_str(&self.say_html("raid-boss-never-any",&[]));}
-            else if never>0 {text.push_str(&self.say_html("raid-boss-never",&[("{never}",a2_base::prose::number_word(never))]));}
-            text.push_str(&match deciding.outcome {
-                RaidOutcome::Cleared(_)=>self.say_html("raid-boss-took",&[("{deciding}",deciding_said)]),
-                RaidOutcome::Repelled(_)=>self.say_html("raid-boss-turned",&[("{deciding}",deciding_said)]),
-                RaidOutcome::Mustered=>self.say_html("raid-boss-mustered",&[("{deciding}",deciding_said)]),
-                RaidOutcome::BrokeUp=>self.say_html("raid-boss-ended",&[]),
-            });
-            return text;
-        };
-        let name=if only.mustered.len()==1 {"raid-row-alone"} else {"raid-row"};
-        self.say_html(name,&[("{raid}",self.mention(Ref::Raid(only.raid))),("{leader}",self.mention(Ref::Player(only.leader))),("{count}",only.mustered.len().to_string())])
-    }
-
     /// The bands and guilds destination: how many bands, parties and raids there were, the companies still together, the parties that
     /// hunted most, the households that held the most, and every raid that mustered. What has dates is drawn on the stretch's own
     /// days, a span for a party or a march and a ring for each muster.
@@ -503,8 +476,11 @@ impl<'a> Ctx<'a> {
                 if matches!(company.outcome,RaidOutcome::Cleared(_)|RaidOutcome::Repelled(_)) {marks.push(context! {kind=>"fought",x=>axis.x(ended(company))});}
                 marks
             }).collect();
+            // The march that settled it opens from the strip: the one that took the boss, else the last that went in, else the last mustered.
+            let deciding=marches.iter().rev().find(|company|matches!(company.outcome,RaidOutcome::Cleared(_)))
+                .or_else(||marches.iter().rev().find(|company|matches!(company.outcome,RaidOutcome::Repelled(_)))).unwrap_or(&marches[marches.len()-1]);
             context! {
-                strip=>strip(first,last,days(first.day(),last.day()),marks,None),
+                strip=>strip(first,last,days(first.day(),last.day()),marks,Some(self.key(Ref::Raid(deciding.raid)))),
                 boss=>html(self.mention(Ref::Boss(boss))),told=>html(self.raid_summary(&marches)),
             }
         }).collect();
