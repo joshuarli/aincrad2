@@ -26,6 +26,11 @@ claims, or the separately planned mutation-certificate export integration.
 
 ### R2 · P2 · Archival copies write into their own source before rejecting overlap
 
+Follow-up against `9279d71f`: its helper-level containment fix is independently
+cleared. R2 remains open at the archive-creation caller, which changes its source
+before invoking the now-correct helper. Reproduction has the same ordering gap
+by source inspection; no complete qualifying reproduction is claimed.
+
 - **Area:** Data
 - **Where:** `verification/adapter/src/dossier.rs:383`,
   `verification/adapter/src/dossier.rs:440`,
@@ -68,12 +73,46 @@ helpers; no full dossier creation or disk-exhaustion experiment is claimed.
 They ran against the code in review commit `2dcc3e0e`; scratch teardown removed
 only these probes' owned fixtures after both passing and failing assertions.
 
+The helpers at `9279d71f` resolve the physical source and existing destination
+parent before writing. The original sibling/equal/descendant probes now pass,
+and the owner tests additionally pass for alias parents, relative paths and
+paths containing `..`. Descendant refusals leave no destination node and preserve
+the source digest. The ordinary and source-snapshot modes share this guard.
+
+Caller repro `recheck_create_refuses_contained_archive_before_creating_it` uses
+actual `dossier::create` with a `/4` nomination that passes `validate_request`,
+matching physical pins for all required inputs, and the genuine inspected frozen
+release. Its extra `aa-source` input is a tiny approved-alias snapshot `S`.
+With destination `S/zz-archive`, creation returns the helper's disjointness
+error, but the archive and `inputs/release/release.json` already exist and
+`source_snapshot_digest(S)` differs from its nominated value. The pre-write
+refusal assertion exits 101. A sibling archive control copies the alias input
+with equal retained identity and leaves the original source unchanged, then
+hits the fixture's deliberately unfinished profile census. These probes test
+archival ordering; their placeholder contract inputs do not qualify a profile,
+and no command executes.
+
+The cause remains explicit in the caller: `dossier::create` at
+`verification/adapter/src/dossier.rs:821` checks only the release's containment,
+creates the archive and `inputs` directory, and writes the release before
+dispatching other inputs to the guarded copier at line 829. Likewise,
+`reproduce` at `verification/adapter/src/reproduce.rs:473` creates the output
+after a passing reader decision and before calling `copy_retained_inputs`,
+without a destination-vs-original-dossier or retained-input preflight. An
+overlapping destination can therefore mutate previously verified bytes before
+the helper gets control. Reject that relationship at both callers before the
+first directory creation; helper guards remain useful as the final boundary.
+
 ```sh
 .work/tmp/evidence-probe-copy recheck_copy_sibling_and_equal_path_controls \
   --exact --nocapture
 .work/tmp/evidence-probe-copy recheck_snapshot_descendant_is_refused_before_any_source_write \
   --exact --nocapture
 .work/tmp/evidence-probe-copy recheck_ordinary_descendant_is_refused_before_any_source_write \
+  --exact --nocapture
+.work/tmp/evidence-probe-copy-callers recheck_create_sibling_archive_preserves_original_input_control \
+  --exact --nocapture
+.work/tmp/evidence-probe-copy-callers recheck_create_refuses_contained_archive_before_creating_it \
   --exact --nocapture
 ```
 
