@@ -329,3 +329,55 @@ The author's reported 15/15 module checks were not repeated as a suite. No old
 unsafe pipeline, full native build, normal CLI production execution, PostgreSQL,
 actual fencing claim, nomination or parity ran in this continuation. Resources
 deliberately detached outside the group remain the stated supervision exception.
+
+### MP-03 correction recheck
+
+Exact A42 correction `9abd3dc8` is independently approved over `7a106775`
+within this source-consumer and private-process review scope. The original
+ownership-loss reproducer now passes with the actual corrected `child_exited`
+and `handle_child_exit_observation` methods and the current approved helper.
+Its controlled ECHILD observation returns the original protocol diagnostic with
+local child retained=false and guard active=false. The handler takes and
+transfers the child observe-only before formatting `A42Error`. Later local
+cleanup cannot poll or numerically kill that transferred handle. The unchanged
+ordinary-member control also passes. Both were selected by exact name with the
+same scratch compile command recorded above.
+
+The recheck also inspects the corrected cleanup fence against the helper's
+`record_cleanup_failure` operation. `terminate` records observed cleanup failure
+in the outer invocation and caches its original action/reason; repeated calls
+return that cached failure. `join_readers` records a fully observed reader panic
+even when no pending worker handle remains. The helper keeps the failure sticky
+through shutdown, so completed resource cleanup cannot restore qualification
+or permit a new phase.
+
+A new standard-library-only scratch probe copies the complete corrected
+`SupervisedChild` implementation and its wait/join/reader helpers, plus the
+actual A42 error definitions, and imports the current approved group helper.
+It drives an ordinary test-owned child to successful completion, joins a
+test-owned panicking reader, verifies the guard is fenced, then introduces a
+termination-reader panic. Repeated termination preserves the exact first
+cleanup result, and outer shutdown retains both observed failure contexts.
+This focused test passes 1/1:
+
+```sh
+PATH=/home/josh/.cargo/bin:/home/josh/.local/bin:$PATH \
+TMPDIR=/home/josh/d/aincrad2/.work/wt/review-matrix-producer/.work/tmp \
+kache rustc --edition=2024 --test .work/tmp/a42-cleanup-correction-probe.rs \
+  -A dead_code -C link-arg=-fuse-ld=mold -o .work/tmp/a42-cleanup-correction-probe
+.work/tmp/a42-cleanup-correction-probe \
+  --exact actual_cleanup_joined_panic_stays_fenced_and_cached --nocapture
+```
+
+The panic diagnostics in this passing test are deliberate private worker
+failures. The probe uses test-owned shell anchors and the helper's test reaping
+guard; it does not stand in for normal CLI hidden-mode dispatch or real policy
+preflight. The author's direct adapter artifact links older native/presentation
+externs and was not treated as an actual CLI or current native execution subject.
+No adapter source, Main, helper or caller file was edited by this review.
+
+MP-03 is closed; no further blocking finding remains for `7a106775` plus
+`9abd3dc8` in this bounded consumer scope. Whole-producer approval still awaits
+the coordinator's final guard integration and actual normal-CLI checks. This
+approval gives no actual PostgreSQL fencing, nominated-build, parity, native
+semantic, release or R8 qualification. No PostgreSQL or native build ran.
