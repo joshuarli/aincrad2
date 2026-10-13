@@ -5,7 +5,7 @@
   that were kept follow. Every position is a number of days; the stylesheet turns it into a place.
 #}
 {% if lanes %}
-<div class="strip" style="--max: {{ days }}">
+<div class="strip{% if rows|length > 3 %} packed{% endif %}" style="--max: {{ days }}">
     {% if fell %}<div class="fell" style="--d: {{ fell.day }}"><b>{{ fell.said }}</b></div>{% endif %}
     {% for row in rows %}
     <div class="event{% if row.with %} tall{% endif %}"><span class="k">{{ row.label }}</span><span class="dot" style="--d: {{ row.mustered }}"></span>{% if row.went is not none %}<span class="dot went" style="--d: {{ row.went }}"></span>{% endif %}<span class="txt{% if row.left %} l{% endif %}" style="--d: {{ row.day }}">{{ row.said }}</span>{% if row.with %}<span class="txt detail{% if row.left %} l{% endif %}" style="--d: {{ row.day }}">{{ row.with }}</span>{% endif %}</div>

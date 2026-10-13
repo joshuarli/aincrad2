@@ -349,7 +349,7 @@
    "mock_height": 850,
    "baseline_real_height": 6247,
    "baseline_odiff_percent": 87.13,
-   "budget_odiff_percent": 17.5,
+   "budget_odiff_percent": 15.43,
    "subject": "Illfang the Kobold Lord",
    "subject_match": {
     "names": 0.81,
@@ -362,12 +362,7 @@
     "comparable": true
    },
    "label_words_waived": null,
-   "waivers": [
-    {
-     "gate": "height",
-     "reason": "the mock drew three marches and this world's boss has five (two more lanes, 80 px), the last blow's name is longer and wraps the lede, and the guard's clause is worded longer than the mock's"
-    }
-   ]
+   "waivers": []
   },
   {
    "name": "sheet-gear-busiest",
