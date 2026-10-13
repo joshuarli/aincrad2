@@ -28,6 +28,8 @@ use a2_sim::state::MAX_BELIEFS;
 use super::sheets::{Ctx,Entry,Facts,Prose,Ref};
 use super::{escape,proper_name,readable};
 
+mod bestiary;
+
 /// A term of the game: something a pack defines, or a word for a notion no pack defines.
 #[derive(Clone,Copy,Debug,PartialEq,Eq)]
 pub(super) enum Term {
@@ -262,6 +264,7 @@ impl<'a> Ctx<'a> {
     }
     pub(super) fn term_entry(&self,term:Term)->Entry {
         if let Term::Rule(Rule::Family(family))=term {return self.family_sheet(family);}
+        if let Some(entry)=self.bestiary_entry(term) {return entry;}
         let told=self.explain(term);
         let mut facts=Facts::default();
         // Under the sheet it is folded into a term does not say what that sheet says: not what it comes with, the words the

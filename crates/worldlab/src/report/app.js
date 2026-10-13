@@ -154,7 +154,8 @@ function dressMention(mention, tab) {
     const key = keyOf(mention);
     mention.setAttribute('href', `#${addressOf(tab, key)}`);
     const icon = libraries.get(tab).get(key)?.dataset.icon;
-    if (icon && !mention.querySelector(':scope > .ic')) mention.insertAdjacentHTML('afterbegin', iconHtml(icon));
+    // A sheet's own title names it and takes the sheet's picture at the head, not another before the name.
+    if (icon && !mention.closest('.modal-title') && !mention.querySelector(':scope > .ic')) mention.insertAdjacentHTML('afterbegin', iconHtml(icon));
     const standing = mention.dataset.kind === 'player' ? standings.get(tab).get(key) : null;
     if (standing) for (const name of ['tier', 'rank', 'medal', 'gone']) if (standing[name]) mention.dataset[name] = standing[name];
 }
@@ -350,14 +351,14 @@ function buildModal(key) {
     </header><div class="modal-body"></div>`;
     dialog.querySelector('.kind').textContent = entry.dataset.eyebrow;
     dialog.querySelector('h2').textContent = entry.dataset.title;
-    // A title that names a person links the name, which is then marked as every mention of them is.
+    // A title that names a person or a creature links the name, which is then marked as every mention of them is.
     const whose = entry.dataset.titleOf ? library.get(entry.dataset.titleOf) : null;
     const at = whose ? entry.dataset.title.indexOf(whose.dataset.title) : -1;
     if (at >= 0) {
         const name = document.createElement('a');
         name.className = 'ref';
         name.dataset.ref = entry.dataset.titleOf;
-        name.dataset.kind = 'player';
+        name.dataset.kind = whose.dataset.kind;
         name.textContent = whose.dataset.title;
         dialog.querySelector('h2').replaceChildren(entry.dataset.title.slice(0, at), name, entry.dataset.title.slice(at + whose.dataset.title.length));
     }

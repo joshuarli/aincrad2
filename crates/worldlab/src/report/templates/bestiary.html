@@ -1,0 +1,105 @@
+{#
+  The sheets of what a kind of combatant fights by. One file draws four: the kind of combatant
+  (`species`), one of its moves (`move`), a doctrine (`doctrine`) and a body plan (`body`). What
+  each is given is already worded; this only lays it out.
+#}
+{% macro stat_facts(rows, class="") %}
+    <dl class="facts{% if class %} {{ class }}{% endif %}">{% for row in rows %}<div><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>{% endfor %}</dl>
+{% endmacro %}
+{% macro names(list) %}{% for one in list %}{% if not loop.first %} · {% endif %}{% if one.link %}{{ one.link }}{% else %}<span class="ref quiet" data-kind="monster">{{ one.plain }}</span>{% endif %}{% endfor %}{% endmacro %}
+
+{% if sheet == "species" %}
+    <p class="lede">{{ lede }}</p>
+    {% if facts %}{{ stat_facts(facts) }}{% endif %}
+    <dl class="facts attrs">{% for row in attributes %}<div><dt>{{ row.label }}</dt><dd>{{ row.value }}</dd></div>{% endfor %}</dl>
+    {% if zones %}
+        <section class="section" data-section="blows">
+            <h2>Where blows land</h2>
+            <div class="phases">{% for zone in zones %}<div class="phase" style="--w: {{ zone.w }}; --fill: var(--c-creature)" title="{{ zone.tip }}"><div class="at">{{ zone.label }}</div></div>{% endfor %}</div>
+            <p class="remark">Each part as wide as its share of the blows that land; hover a part for its integrity.</p>
+        </section>
+    {% endif %}
+    {% if moves %}
+        <section class="section" data-section="moves">
+            <h2>Moves, windup to recovery, on one scale of ticks</h2>
+            {% for move in moves %}
+                <div class="maneuver">
+                    <div class="head">
+                        <span><span class="name">{{ move.name }}</span>{% if move.tag %} <span class="tag">{{ move.tag }}</span>{% endif %}</span>
+                        <span>{% if move.cost %}<span class="cost{% if move.stamina %} stamina{% endif %}">{{ move.cost }}</span>{% endif %}{% if move.cost and move.cooldown %} · {% endif %}{% if move.cooldown %}cooldown {{ move.cooldown }}{% endif %}</span>
+                    </div>
+                    {% if move.effect %}<div class="effect">{{ move.effect }}</div>{% endif %}
+                    <svg viewBox="0 0 640 {{ move.height }}" width="640" height="{{ move.height }}" role="img" aria-label="{{ move.alt }}">
+                        <rect class="startup" x="0" y="{{ move.bar_y }}" width="{{ move.startup_w }}" height="10"><title>{{ move.startup_tip }}</title></rect>
+                        {% if move.active_w %}<rect class="active" x="{{ move.active_x }}" y="{{ move.bar_y }}" width="{{ move.active_w }}" height="10"><title>{{ move.active_tip }}</title></rect>{% endif %}
+                        <rect class="recovery" x="{{ move.recovery_x }}" y="{{ move.bar_y }}" width="{{ move.recovery_w }}" height="10"><title>{{ move.recovery_tip }}</title></rect>
+                        <text x="{{ move.label_x }}" y="{{ move.bar_y + 9 }}">{{ move.label }}</text>
+                        {% for tell in move.tells %}
+                            <line class="tell" x1="{{ tell.x }}" y1="{{ tell.top }}" x2="{{ tell.x }}" y2="{{ move.bar_y }}" />
+                            <circle class="tell" cx="{{ tell.x }}" cy="{{ move.bar_y }}" r="3" />
+                            <text class="tell" x="{{ tell.text_x }}" y="{{ tell.top }}">{{ tell.said }}<title>{{ tell.title }}</title></text>
+                        {% endfor %}
+                    </svg>
+                </div>
+            {% endfor %}
+            <p class="remark">The line at each sign is a tell the other side can read; hover a tell for how clear it is.</p>
+        </section>
+    {% endif %}
+    <section class="section" data-section="gear">
+        <h2>{{ gear_heading }}</h2>
+        {% for row in gear %}
+            <div class="row"><span>{{ row.name }}{% if row.detail %} <span class="detail">{{ row.detail }}</span>{% endif %}</span>{% if row.value %}<span class="detail">{{ row.value }}</span>{% endif %}</div>
+        {% endfor %}
+    </section>
+
+{% elif sheet == "doctrine" %}
+    <p class="lede">{{ lede }}</p>
+    <dl class="facts roomy">{% for row in facts %}<div><dt>{{ row.label }}</dt><dd>{{ row.value }}{% if row.share %} <span class="meter" style="--share: {{ row.share }}"></span>{% endif %}</dd></div>{% endfor %}</dl>
+    {% if rules %}
+        <section class="section" data-section="rules">
+            <h2>Its rules, in order</h2>
+            <ol class="rules">{% for rule in rules %}<li><span>{{ rule.said }}</span></li>{% endfor %}</ol>
+            {% if weights %}<p class="remark">When none of them holds it goes by weight: {{ weights }}.</p>{% endif %}
+        </section>
+    {% elif weights %}
+        <section class="section" data-section="rules"><h2>Its intents, by weight</h2><p class="remark">{{ weights }}</p></section>
+    {% endif %}
+    {% if fought_by %}
+        <section class="section" data-section="fought-by">
+            <h2>Fought by</h2>
+            <div class="row"><span>{{ names(fought_by) }}</span></div>
+        </section>
+    {% endif %}
+
+{% elif sheet == "body" %}
+    <p class="lede">{{ lede }}</p>
+    <div class="shares" aria-hidden="true">{% for zone in zones %}<i style="--w: {{ zone.w }}" title="{{ zone.tip }}"></i>{% endfor %}</div>
+    <section class="section parts" data-section="parts">
+        <h2>Parts, by where blows land</h2>
+        <div class="prow hd"><span>Part</span><span>Blows</span><span>Integrity</span><span>Vitality</span></div>
+        {% for part in parts %}
+            <div class="prow"><span class="nm">{% for _ in part.depth %}<i class="indent"></i>{% endfor %}{{ part.name }}{% if part.detail %} <span class="detail">{{ part.detail }}</span>{% endif %}</span><span>{{ part.blows }}</span><span>{{ part.integrity }}</span><span>{{ part.vitality }}</span></div>
+        {% endfor %}
+    </section>
+    {% for kind in kinds %}<a class="more" data-ref="{{ kind.key }}" data-kind="creature">{{ kind.said }}</a>{% endfor %}
+    {% if more_kinds %}<p class="remark">and {{ more_kinds }} more built on it</p>{% endif %}
+
+{% elif sheet == "move" %}
+    <p class="lede">{{ lede }}</p>
+    <dl class="facts roomy">
+        {% if used_by %}<div><dt>Used by</dt><dd>{{ names(used_by) }}</dd></div>{% endif %}
+        {% if cost %}<div><dt>Cost</dt><dd><span class="cost{% if stamina %} stamina{% endif %}">{{ cost }}</span></dd></div>{% endif %}
+        {% if cooldown %}<div><dt>Cooldown</dt><dd>{{ cooldown }}</dd></div>{% endif %}
+        {% if uses %}<div><dt>Uses</dt><dd>{{ uses }}</dd></div>{% endif %}
+    </dl>
+    <section class="section" data-section="clock">
+        <h2>What its opponent sees, tick by tick</h2>
+        <div class="strip" style="--max: {{ max }}">
+            {% for tell in tells %}
+                <div class="event"><span class="k">{{ tell.at }}</span><span class="dot tell" style="--d: {{ tell.at }}"></span><span class="txt" style="--d: {{ tell.at }}">{{ tell.name }} <span class="pips" title="{{ tell.said }}">{% for on in tell.pips %}<i{% if on %} class="on"{% endif %}></i>{% endfor %}</span></span></div>
+            {% endfor %}
+            <div class="event bar">{% for segment in segments %}<span class="seg{% if segment.rest %} rec{% endif %}{% if segment.word == "active" %} act{% endif %}" style="--a: {{ segment.at }}; --w: {{ segment.width }}"><span>{{ segment.said }}</span></span>{% endfor %}</div>
+            <div class="axis"><span class="k detail">Tick</span>{% for tick in axis %}<span style="--d: {{ tick }}">{{ tick }}</span>{% endfor %}</div>
+        </div>
+    </section>
+{% endif %}
