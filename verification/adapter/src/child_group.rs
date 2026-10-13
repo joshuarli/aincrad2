@@ -416,7 +416,16 @@ impl ReservedChildGroup<'_> {
                 },
             },
         };
-        self.shared.lock().expect("child owner poisoned").signal=SignalPermit::Available;
+        {
+            let mut state=self.shared.lock().expect("child owner poisoned");
+            if let Err(error)=&result {
+                state.policy=Policy::Failed;
+                state.failures.push(error.clone());
+            }
+            // Release the permit and fence a failure in the same critical section;
+            // no concurrent group may slip into a new phase after a failed helper.
+            state.signal=SignalPermit::Available;
+        }
         self.cleanup_anchor(anchor,input,result)
     }
 
@@ -546,10 +555,14 @@ mod tests {
     #[test]
     fn policy_rejects_real_inherited_autoreaping() {
         let executable=std::env::current_exe().unwrap();
-        let status=Command::new("/bin/bash")
-            .args(["-c","trap '' CHLD; exec \"$1\" --ignored --exact tests::policy_autoreap_child --nocapture","owned-policy-harness"])
-            .arg(executable).status().unwrap();
-        assert!(status.success());
+        let module=module_path!().split_once("::").expect("test module has a crate prefix").1;
+        let selected=format!("{module}::policy_autoreap_child");
+        let output=Command::new("/bin/bash")
+            .args(["-c","trap '' CHLD; exec \"$1\" --ignored --exact \"$2\" --nocapture","owned-policy-harness"])
+            .arg(executable).arg(&selected).output().unwrap();
+        assert!(output.status.success(),"owned auto-reap probe failed: {:?}",output);
+        let stdout=String::from_utf8(output.stdout).unwrap();
+        assert!(stdout.contains(&format!("test {selected} ... ok")),"the real selected inner control must run: {stdout}");
     }
 
     #[test]
