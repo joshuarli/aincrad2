@@ -2,6 +2,8 @@ import Aincrad.Content.Pack
 import Aincrad.Content.Body
 import Aincrad.Content.Battle
 import Aincrad.Content.Codex
+import Aincrad.Content.Narration
+import Aincrad.Content.Story
 import Aincrad.Content.Telling
 import Aincrad.Content.WorldSave
 
@@ -394,6 +396,36 @@ def readPayloads (s : Snapshot) : List Entry → Except Err (List (Role × ByteA
     let more ← readPayloads s rest
     pure ((en.role, b) :: more)
 
+/-- Map one Narration pack in native order: release-level format/header checks first, then
+the body reader. `headerFault` starts this with an empty budget, so shared accounting with
+earlier packs is not modeled. -/
+def narrationPackFault (bytes : ByteArray) (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
+  match Pack.headerError .narration bytes with
+  | some fault => some fault
+  | none =>
+    match Narration.read bytes limits initial with
+    | .ok _ => none
+    | .error (.unsupportedFormat _) => some (.unsupportedPackFormat .narration)
+    | .error .decode => some (.packDecode .narration)
+    | .error (.trailing _) => some (.trailingPackData .narration)
+    | .error (.limit _ _) => some (.decodeLimitExceeded .narration)
+    | .error .invalidBudget => some (.packDecode .narration)
+
+/-- Map one Story pack in native order: release-level format/header checks first, then
+the body reader. `headerFault` starts this with an empty budget, so shared accounting with
+earlier packs is not modeled. -/
+def storyPackFault (bytes : ByteArray) (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
+  match Pack.headerError .story bytes with
+  | some fault => some fault
+  | none =>
+    match Story.read bytes limits initial with
+    | .ok _ => none
+    | .error (.unsupportedFormat _) => some (.unsupportedPackFormat .story)
+    | .error .decode => some (.packDecode .story)
+    | .error (.trailing _) => some (.trailingPackData .story)
+    | .error (.limit _ _) => some (.decodeLimitExceeded .story)
+    | .error .invalidBudget => some (.packDecode .story)
+
 /-- Map one Telling pack in native order: release-level format/header checks first, then
 the body reader. `headerFault` starts this with an empty budget, so shared accounting with
 earlier packs is not modeled. -/
@@ -410,11 +442,13 @@ def tellingPackFault (bytes : ByteArray) (limits : Decode.Limits) (initial : Dec
     | .error .invalidBudget => some (.packDecode .telling)
 
 /-- The first refusal among the six packs, in decode order: a header fault, a fault of the
-part of the world body the reader decodes, a battle framing fault, or a Codex or Telling
-body fault. -/
+part of the world body the reader decodes, a battle framing fault, or a decoded body fault
+for Narration, Story, Codex or Telling. Body-reader budgets start locally for each pack. -/
 def headerFault (bytesOf : Role → ByteArray) : Option Err :=
   Role.packs.findSome? fun r =>
-    if r == .telling then tellingPackFault (bytesOf r) Decode.releaseLimits {}
+    if r == .narration then narrationPackFault (bytesOf r) Decode.releaseLimits {}
+    else if r == .story then storyPackFault (bytesOf r) Decode.releaseLimits {}
+    else if r == .telling then tellingPackFault (bytesOf r) Decode.releaseLimits {}
     else match Pack.headerError r (bytesOf r) with
     | some e => some e
     | none =>
