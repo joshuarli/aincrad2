@@ -13,4 +13,4 @@ Names by tier dot; Rent in col amber.
 
 ## Proposals
 
-`.names` (a wrapped run of people, in `sheet-group.css`): a list of people whose detail is all in tooltips. Also `.col-n`, `.xp-n` (amber and violet figures) there.
+`.names` (a wrapped run of people, in design.css): a list of people whose detail is all in tooltips. Also `.col-n`, `.xp-n` (amber and violet figures) there.
