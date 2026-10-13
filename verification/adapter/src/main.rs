@@ -294,15 +294,32 @@ fn main() -> ExitCode {
             } else {
                 vec![id.to_string()]
             };
+            if ids.is_empty() { return fail("mutation selection contains no executable cases"); }
             let mut all_detected = true;
+            let mut certificates = Vec::new();
             for id in &ids {
                 match run_mutation(&root, id, &oracle, &cases) {
                     Ok(m) => {
                         report_mutation(&m);
                         all_detected &= m.detected;
+                        if args.report.is_some() {
+                            let certificate = || -> Result<serde_json::Value, String> {
+                                let record: evidence::DetectionRecord = dossier::load(&paths::evidence_root(&root)?.join("mutations").join(format!("{id}.json")))?;
+                                if record.schema != evidence::MUTATION_DETECTION_SCHEMA || record.id != m.id || record.class != m.class
+                                    || record.detector != m.detector || record.detected != m.detected || record.patch_blake3 != m.patch_blake3
+                                    || record.expect_blake3 != m.expect_blake3 || record.expected_failing_cases != m.expected_failing_cases || record.failing_cases != m.failing_cases {
+                                    return Err(format!("fresh mutation certificate differs from completed execution: {id}"));
+                                }
+                                serde_json::to_value(record).map_err(|e| e.to_string())
+                            };
+                            match certificate() { Ok(record) => certificates.push(record), Err(e) => return fail(e) }
+                        }
                     }
                     Err(e) => return fail(e),
                 }
+            }
+            if let Some(path) = &args.report {
+                if let Err(e) = dossier::write(path, &serde_json::json!({"schema":"a2-mutation-certificates/1", "records":certificates})) { return fail(e); }
             }
             if all_detected { ExitCode::SUCCESS } else { ExitCode::from(1) }
         }

@@ -280,6 +280,111 @@ struct CaseMapEntry {
     cases: BTreeMap<String, Vec<String>>,
 }
 
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct MutationPlan {
+    schema: String,
+    commands: BTreeMap<String, MutationCommandPlan>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct MutationCommandPlan {
+    #[serde(deserialize_with = "required_nullable")]
+    oracle: Option<String>,
+    #[serde(deserialize_with = "required_nullable")]
+    cases: Option<String>,
+    records: BTreeMap<String, MutationSelection>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct MutationSelection {
+    #[serde(deserialize_with = "required_nullable")]
+    baseline: Option<String>,
+    #[serde(deserialize_with = "required_nullable")]
+    workload: Option<String>,
+}
+
+fn required_nullable<'de, D: serde::Deserializer<'de>, T: Deserialize<'de>>(deserializer: D) -> Result<Option<T>, D::Error> {
+    Option::<T>::deserialize(deserializer)
+}
+
+fn mutation_input<'a>(request: &'a Request, name: &str, kind: RetentionKind) -> Result<&'a Input, String> {
+    safe_name(name)?;
+    let input = request.inputs.get(name).ok_or_else(|| format!("unretained mutation input: {name}"))?;
+    if input.retention != kind || request.bindings.get(name) != Some(&input.blake3) { return Err(format!("mutation input kind/identity binding mismatch: {name}")); }
+    Ok(input)
+}
+
+fn command_flag<'a>(command: &'a Command, name: &str) -> Result<Option<&'a str>, String> {
+    if command.args.iter().any(|arg| arg.starts_with(&format!("{name}="))) { return Err(format!("joined controlled mutation argument is not allowed: {name}")); }
+    let mut value = None;
+    for (index, _) in command.args.iter().enumerate().filter(|(_, arg)| arg.as_str() == name) {
+        if value.is_some() { return Err(format!("duplicate controlled mutation argument: {name}")); }
+        value = Some(command.args.get(index + 1).ok_or_else(|| format!("missing mutation argument value: {name}"))?.as_str());
+    }
+    Ok(value)
+}
+
+fn mutation_arguments(command: &Command, entry: &MutationCommandPlan) -> Result<(), String> {
+    if command_flag(command, "--root")? != Some("{output}/mutation-root")
+        || command_flag(command, "--report")? != Some(format!("{{output}}/{}", command.report).as_str())
+        || command.env.get("A2_EVIDENCE").map(String::as_str) != Some("{output}/mutation-root/.work/evidence") {
+        return Err("mutation source/report/evidence paths must name the owned stage and retained output".into());
+    }
+    for (flag, input) in [("--oracle", &entry.oracle), ("--cases", &entry.cases)] {
+        let expected = input.as_ref().map(|name| format!("{{input:{name}}}"));
+        if command_flag(command, flag)? != expected.as_deref() { return Err(format!("mutation {flag} differs from explicit input selection")); }
+    }
+    let workloads: BTreeSet<_> = entry.records.values().filter_map(|selection| selection.workload.as_ref()).collect();
+    if workloads.len() > 1 { return Err("one mutation command cannot select multiple release workload paths".into()); }
+    let workload = workloads.first().map(|name| format!("{{input:{name}}}"));
+    if command_flag(command, "--release")? != workload.as_deref() { return Err("mutation release argument differs from explicit retained workload".into()); }
+    let mutation = command_flag(command, "--mutation")?.ok_or("mutation selection must be explicit")?;
+    if mutation != "all" && command.expected_ids.as_slice() != [mutation] { return Err("mutation command selection differs from exact nominated identities".into()); }
+    Ok(())
+}
+
+/// Expected detections are resolved from separately pinned source, baseline and
+/// launcher inputs. A certificate never chooses its own executable or workload.
+pub(crate) fn mutation_expected_records(request: &Request, directory: &Path, command: &Command) -> Result<BTreeMap<String, serde_json::Value>, String> {
+    mutation_input(request, "mutation-root", RetentionKind::SourceSnapshot)?;
+    mutation_input(request, "mutation-plan", RetentionKind::Ordinary)?;
+    let inputs = directory.join("inputs");
+    let plan: MutationPlan = load(&inputs.join("mutation-plan"))?;
+    let requested: BTreeSet<_> = request.commands.iter().filter(|c| c.report_kind == ReportKind::MutationDetection).map(|c| c.id.clone()).collect();
+    if plan.schema != "a2-verification-mutation-plan/1" || plan.commands.keys().cloned().collect::<BTreeSet<_>>() != requested { return Err("unknown/incomplete mutation plan".into()); }
+    let entry = plan.commands.get(&command.id).ok_or("mutation command absent from retained plan")?;
+    mutation_arguments(command, entry)?;
+    if entry.records.keys().collect::<BTreeSet<_>>() != command.expected_ids.iter().collect::<BTreeSet<_>>() { return Err("mutation selection map differs from exact nominated identities".into()); }
+    let known: crate::registers::Required = a2_release::decode_json(include_bytes!("../../corpus/required.json"), "known mutation identities").map_err(|e| e.to_string())?;
+    if entry.records.keys().any(|id| !known.mutations.contains(id)) { return Err("unknown mutation identity in retained plan".into()); }
+    let root = inputs.join("mutation-root");
+    let oracle = match &entry.oracle {
+        Some(name) if name == "oracle" => { mutation_input(request, name, RetentionKind::Ordinary)?; inputs.join(name) },
+        Some(_) => return Err("oracle-comparison input must use the distinct oracle role".into()),
+        None => root.join("verification/lean/.lake/build/bin/oracle"),
+    };
+    let cases = match &entry.cases {
+        Some(name) => { mutation_input(request, name, RetentionKind::Ordinary)?; inputs.join(name) },
+        None => crate::default_cases(&root),
+    };
+    let launcher = inputs.join(&command.program);
+    let mut records = BTreeMap::new();
+    for (id, selection) in &entry.records {
+        if selection.workload.is_some() { return Err("release workload subject resolver not yet integrated".into()); }
+        let baseline = match &selection.baseline {
+            Some(name) => { mutation_input(request, name, RetentionKind::Ordinary)?; Some(inputs.join(name)) },
+            None => None,
+        };
+        let expected = crate::mutation::expected_detection(&root, id, &oracle, &cases, baseline.as_deref(), &launcher)?;
+        if matches!(&expected.subject, crate::evidence::DetectionSubject::OracleCompared { .. }) && entry.oracle.is_none() { return Err("oracle-compared mutation lacks a separately retained oracle".into()); }
+        records.insert(id.clone(), serde_json::json!({"schema": crate::evidence::MUTATION_DETECTION_SCHEMA, "id": expected.id, "class": expected.class, "detector": expected.detector, "detected": true, "subject": expected.subject, "patch_blake3": expected.patch_blake3, "expect_blake3": expected.expect_blake3, "expected_failing_cases": expected.expected_failing_cases, "failing_cases": expected.expected_failing_cases}));
+    }
+    Ok(records)
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Observation {
@@ -731,7 +836,7 @@ pub fn verify(manifest: &Manifest, directory: &Path, expected: &Request) -> Resu
         let command = expected.commands.iter().find(|c| c.id == result.command).ok_or("unrequested result command")?;
         if result.evidence != reproduce::case_evidence(command, &expected.requirements, result) { return Err(format!("case evidence differs from independently nominated boundaries: {}", result.command)); }
         if result.status == crate::status::Status::Pass && command.report != "exit" {
-            let (s, complete) = reproduce::report_status(&output.join(&command.report), command)?;
+            let (s, complete) = reproduce::qualified_report_status(&output.join(&command.report), command, expected, directory)?;
             if s != crate::status::Status::Pass || !complete { return Err(format!("passing summary has incomplete/nonpassing report: {}", result.command)); }
             let pin = if command.report_kind == ReportKind::ServerDrills { drill_semantic_digest(&output.join(&command.report))? } else { digest(&output.join(&command.report))? };
             if result.observations.get(&format!("report:{}", command.report)) != Some(&pin) { return Err(format!("result report observation mismatch: {}", result.command)); }
@@ -860,6 +965,69 @@ pub(crate) mod tests {
         Request { schema: SCHEMA.into(), release: Input { retention: RetentionKind::Ordinary, path: "release".into(), blake3: "0".repeat(64) }, inputs, bindings,
             requirements: vec![policy::Requirement { contract: "REL-09".into(), class: "checker-run".into(), command: "actual-engine".into(), case_ids: vec!["execution".into()] }, policy::Requirement { contract: "CMP-06".into(), class: "conformance".into(), command: "nominated-build-parity".into(), case_ids: vec!["seed-1".into(), "seed-2".into(), "seed-3".into()] }, policy::Requirement { contract: "FND-01".into(), class: "model-proof".into(), command: "proof-recheck".into(), case_ids: vec!["execution".into()] }],
             commands: vec![command("actual-engine", "executable", vec!["run".into(), "--release".into(), "{release}".into()], "exit", 0), command("proof-recheck", "checker", vec!["--fresh".into(), "Aincrad".into()], "exit", 0), command("nominated-build-parity", "adapter", vec!["build-parity".into(), "--engine".into(), "{input:executable}".into(), "--release".into(), "{release}".into()], "report.json", 3)], assumptions: vec![], known_failures: vec![] }
+    }
+    pub(crate) fn mutation_fixture() -> (Scratch, Request) {
+        let scratch = Scratch::new(); let inputs = scratch.0.join("inputs");
+        let root = inputs.join("mutation-root"); std::fs::create_dir_all(&root).unwrap();
+        for (path, bytes) in [
+            ("Cargo.toml", "[workspace]\nmembers = [\"crates/base\"]\n[workspace.dependencies]\na2-base = { path = \"crates/base\" }\n"),
+            ("Cargo.lock", "version = 4\n"), ("rust-toolchain.toml", "[toolchain]\nchannel = \"stable\"\n"),
+            (".cargo/config.toml", "[build]\n"), ("docs/NUMERIC-ENVELOPE.md", "fixture envelope\n"),
+            ("tools/engine_identity.rs", "const CAUSAL_CRATES: &[&str] = &[\"base\"];\n"),
+            ("content/pack.kdl", "fixture pack\n"), ("crates/base/Cargo.toml", "[package]\nname = \"a2-base\"\nversion = \"0.0.0\"\n"),
+            ("crates/base/src/lib.rs", "pub fn fixture() {}\n"),
+            ("verification/adapter/Cargo.toml", "[package]\nname = \"adapter\"\nversion = \"0.0.0\"\n[dependencies]\na2-base = { path = \"../../crates/base\" }\n"),
+            ("verification/adapter/Cargo.lock", "version = 4\n"), ("verification/adapter/src/main.rs", "fn main() {}\n"),
+            ("verification/corpus/mutations/harness-mutation/expect", "class harness\npaths verification/adapter/src\nselftest comparison-boundary\n"),
+            ("verification/corpus/mutations/harness-mutation/mutation.patch", "fixture patch\n"),
+        ] {
+            let path = root.join(path); std::fs::create_dir_all(path.parent().unwrap()).unwrap(); std::fs::write(path, bytes).unwrap();
+        }
+        let mut request = valid_nomination();
+        let mut command = request.commands[2].clone(); command.id = "mutation-run".into(); command.report_kind = ReportKind::MutationDetection;
+        command.args = vec!["mutation-check".into(), "--mutation".into(), "harness-mutation".into(), "--root".into(), "{output}/mutation-root".into(), "--report".into(), "{output}/certificate.json".into()];
+        command.env.insert("A2_EVIDENCE".into(), "{output}/mutation-root/.work/evidence".into());
+        command.report = "certificate.json".into(); command.expected_cases = 1; command.expected_ids = vec!["harness-mutation".into()];
+        command.case_contracts = BTreeMap::from([("harness-mutation".into(), vec!["CMP-06".into()])]); request.commands.push(command);
+        let plan = MutationPlan { schema: "a2-verification-mutation-plan/1".into(), commands: BTreeMap::from([("mutation-run".into(), MutationCommandPlan { oracle: None, cases: None, records: BTreeMap::from([("harness-mutation".into(), MutationSelection { baseline: None, workload: None })]) })]) };
+        write(&inputs.join("mutation-plan"), &plan).unwrap(); std::fs::write(inputs.join("adapter"), "fixture launcher bytes").unwrap();
+        for (name, kind) in [("mutation-root", RetentionKind::SourceSnapshot), ("mutation-plan", RetentionKind::Ordinary), ("adapter", RetentionKind::Ordinary)] {
+            let path = inputs.join(name); let mut input = Input { path: path.clone(), blake3: String::new(), retention: kind };
+            input.blake3 = input_digest(&input, &path).unwrap(); request.bindings.insert(name.into(), input.blake3.clone()); request.inputs.insert(name.into(), input);
+        }
+        (scratch, request)
+    }
+    #[test]
+    fn dossier_mutation_plan_recomputes_physical_source_and_refuses_missing_baselines() {
+        let (scratch, request) = mutation_fixture(); let command = request.commands.last().unwrap();
+        let before = mutation_expected_records(&request, &scratch.0, command).unwrap();
+        assert_eq!(before["harness-mutation"]["subject"]["kind"], "harness-self-test");
+        assert!(before["harness-mutation"]["subject"].get("adapter_blake3").is_none());
+        std::fs::write(scratch.0.join("inputs/mutation-root/crates/base/src/lib.rs"), "changed source\n").unwrap();
+        let after = mutation_expected_records(&request, &scratch.0, command).unwrap();
+        assert_ne!(before["harness-mutation"]["subject"]["engine_inputs_blake3"], after["harness-mutation"]["subject"]["engine_inputs_blake3"]);
+        let report = serde_json::json!({"schema":"a2-mutation-certificates/1","records":[before["harness-mutation"].clone()]});
+        let error = reproduce::mutation_certificate_status(&report, command, &after).unwrap_err(); assert!(error.contains("engine_inputs_blake3"));
+        std::fs::write(scratch.0.join("inputs/mutation-root/verification/corpus/mutations/harness-mutation/expect"), "class semantic\npaths crates/base\ndetector disagreement\ncases negative-floor\n").unwrap();
+        assert!(mutation_expected_records(&request, &scratch.0, command).unwrap_err().contains("clean detector binary"));
+    }
+    #[test]
+    fn dossier_mutation_plan_rejects_implicit_selections_and_argument_overrides() {
+        let (scratch, request) = mutation_fixture(); let command = request.commands.last().unwrap();
+        let plan: MutationPlan = load(&scratch.0.join("inputs/mutation-plan")).unwrap(); let entry = &plan.commands[&command.id];
+        mutation_arguments(command, entry).unwrap();
+        let mut duplicated = command.clone(); duplicated.args.extend(["--root".into(), "{input:mutation-root}".into()]);
+        assert!(mutation_arguments(&duplicated, entry).unwrap_err().contains("duplicate"));
+        let mut joined = command.clone(); joined.args.push("--root={input:mutation-root}".into());
+        assert!(mutation_arguments(&joined, entry).is_err());
+        for field in ["oracle", "cases"] {
+            let mut missing = serde_json::to_value(&plan).unwrap(); missing["commands"][&command.id].as_object_mut().unwrap().remove(field);
+            assert!(serde_json::from_value::<MutationPlan>(missing).is_err());
+        }
+        for field in ["baseline", "workload"] {
+            let mut missing = serde_json::to_value(&plan).unwrap(); missing["commands"][&command.id]["records"]["harness-mutation"].as_object_mut().unwrap().remove(field);
+            assert!(serde_json::from_value::<MutationPlan>(missing).is_err());
+        }
     }
     #[test]
     fn dossier_cmp06_has_one_canonical_required_domain_placement() {

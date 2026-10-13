@@ -85,6 +85,23 @@ names for exhaustive recipes. Report kinds are `subject-exercise`, `kernel-repla
 `server-drills` and `mutation-detection`. The last currently fails closed because its
 handler is unqualified. Kinds bind the nominated harness entry point and the
 evidence classes it can establish; changing only a class label cannot broaden it.
+
+The guarded mutation seam uses additional pinned `mutation-root` (source-snapshot)
+and `mutation-plan` (ordinary) inputs/bindings. A plan has schema
+`a2-verification-mutation-plan/1` and `commands`, mapping each mutation command ID
+to explicit nullable `oracle`/`cases` input names and `records`. Each record ID maps
+to explicit nullable `baseline`/`workload` input names. Omission is an error, not
+null. Semantic records require separately retained clean baselines; a harness
+self-test requires null rather than an invented baseline. Workloads belong to
+individual mutations, so mixed selections do not invent a release dependency for
+other detector kinds. Source/evidence paths must use the owned writable stage,
+never retained inputs. Duplicate/joined controlled flags are refused.
+
+`mutation-check --report FILE` exports only records read after successful fresh
+check calls and matched against their returned execution results; failed builds
+cannot export a passing certificate. Runtime mutation dossier admission remains
+disabled while the explicit release-workload and lossless artifact-export seams
+are completed. These reader/stage controls do not qualify actual mutation execution.
 Seeded recipes supply conformance only; exhaustive evidence requires the actual
 exhaustive generator, complete generation and execution of every declared shard.
 Each observation has a relative `path` and `pointer` (JSON pointer,
