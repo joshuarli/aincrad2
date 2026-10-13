@@ -14,6 +14,12 @@ or engine identity inputs. Four lanes are active: the parked battle and harness 
 session obligations, and release extraction/instance proofs. Branches are merged without rewriting their
 existing history. The previous handoff below remains the starting-state record until integration completes.
 
+Resume integrations: fresh foundation and world reviews, the repaired mutation harness, and battle B1/B2
+are merged. Battle's focused checks passed; its fresh independent review is underway. The reviews keep full
+obligations distinct from narrower proved slices. The new session oracle is parked after three target build
+failures; compiled Rust/model pieces are being separated from it. World corrections, battle information,
+release instance/extraction work and the independent battle review continue. No close or release gate is claimed.
+
 ## Previous handoff (paused 2026-10-13, at the owner's request)
 
 **Resume.** Prompt: *Resume `docs/CAMPAIGN-LEAN-VERIFICATION.md` at its handoff: rebase `lean-battle` onto `lean`,
@@ -1013,6 +1019,8 @@ measured by proof lines, case counts or one coverage percentage.
 ## 11. Decision log (append only: one line per judgment call)
 
 - 2026-10-13 resume: advanced `lean` to owner `main` at `3baf248a`; preserve parked branch history with merges instead of rebases; resume battle, harness, session and release as four independent lanes. No new production change or identity rebinding is introduced by this synchronization.
+- 2026-10-13: the original ground-zone overflow fix silently dropped a requested update when all 256 identities were occupied elsewhere in an accepted arena; a failing production regression established the boundary, and a separate O1 fix now names the exhaustion with an integrity failure. This is an additional engine-identity change; paired three-seed runs and determinism remain owed at close.
+- 2026-10-13: independent world review found phase/outcome behavior that matches Rust, so retain it as observed rather than change gameplay policy; correct the model's unsupported full-contract claims and preserve the counterexamples. The foundation re-review retains raw-literal horizon rounding, runtime-width tag, retention-selection and implementation-coverage gaps.
 
 - 2026-10-13: the owner merged large changes into `main` (the history-report redesign: 59 `crates/worldlab` report files and templates; 192 unused telling templates deleted: `crates/content/src/telling.rs` `REQUIRED_TEMPLATES`, `crates/battle-text/src/sheet*.rs`, `content/rules/telling/*.kdl`). Checked: no gameplay, balance, save, pack-schema, wire or format constant changed (`PACK_FORMAT` 85, `SAVE_FORMAT` 77, `PROTOCOL_VERSION` 43, `TELLING_FORMAT` as before); no root `Cargo.toml`/`Cargo.lock`/`rust-toolchain.toml`/`docs/NUMERIC-ENVELOPE.md`/`tools/` file moved. The engine semantics ID did change (a causal crate file, `crates/content/src/telling.rs`, changed), so evidence recorded before this merge is bound to the old identity and is regenerated at the close as planned; `main` was merged into `lean` (a merge commit, so lane branches rebase onto `lean` unchanged) and the D7 reference moves to `9427d2f6`. The campaign's code facts (§4) concern base, sim, battle, runtime, protocol, model, agent and release, none of which changed.
 
