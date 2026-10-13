@@ -24,7 +24,7 @@ template "biography-recipe-handed-on" {
     text "Handed down to {other} the way they cooked {recipe}."
 }
 template "biography-recipe-handed-down" {
-    text "Learned from {other} to cook {recipe} as their family did, {hands} hands from the first who cooked it so."
+    text "Learned from {other} to cook {recipe} as their family did, {hands} from the first who cooked it so."
 }
 template "biography-first-drunk" {
     text "Got drunk in {location} for the first time."

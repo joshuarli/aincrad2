@@ -561,6 +561,29 @@ mod tests {
     }
 
     #[test]
+    fn a_figure_of_a_thousand_or_more_in_a_told_event_sets_its_thousands_apart() {
+        let (content, world) = two_people();
+        let mut bought = of_kind(&content, "buy", 1, 10, &[0], 1203);
+        bought.item = None;
+        let told = sentence(&world, &bought, &[]);
+        assert!(told.contains("paid 1,203 col for"), "{told}");
+        let pay = world.promise_terms(&a2_protocol::Proposal::Pay { amount: 2056, at: content.population.start, window: a2_protocol::Window { start: SimTime(0), end: SimTime(1440) } });
+        assert!(pay.1.contains(&("amount", "2,056".to_owned())), "{pay:?}");
+    }
+
+    #[test]
+    fn a_count_in_a_told_event_agrees_with_its_noun() {
+        let (content, world) = two_people();
+        let handed = |hands: i32| { let mut handed = of_kind(&content, "recipe-handed-down", 1, 10, &[0, 1], 0); handed.second = Some(hands); sentence(&world, &handed, &[]) };
+        assert!(handed(1).contains("1 hand from the first") && handed(3).contains("3 hands from the first"), "{} / {}", handed(1), handed(3));
+        // A route sold as one fact and one sold with others each name what they hold.
+        let fact = |a: u32| a2_protocol::Good::Fact { fact: a2_protocol::FactRef { kind: a2_base::ids::FactKindId(0), a, b: 0 } };
+        let said = |facts: Vec<a2_protocol::Good>| world.promise_terms(&a2_protocol::Proposal::Exchange { give: a2_protocol::Bundle { goods: facts }, want: a2_protocol::Bundle { goods: Vec::new() }, at: content.population.start, window: a2_protocol::Window { start: SimTime(0), end: SimTime(1440) } }).1.into_iter().find(|(name, _)| *name == "give").map(|(_, words)| words).expect("an exchange names what is given");
+        let (two, three) = (said(vec![fact(1), fact(2)]), said(vec![fact(1), fact(2), fact(3)]));
+        assert!(two.ends_with("and 1 other matter") && three.ends_with("and 2 other matters"), "{two} / {three}");
+    }
+
+    #[test]
     fn a_broken_promise_is_told_by_its_terms_for_each_kind_of_proposal() {
         use a2_protocol::{Proposal, Window};
         let (content, mut world) = two_people();

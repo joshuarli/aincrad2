@@ -209,7 +209,7 @@ impl<'a> Ctx<'a> {
         let drawn:Vec<PlayerId>=mattered.iter().map(|tie|tie.other).collect();
         let placed=known_among(&standings,&near,&best,&drawn);
         let by_sight=known.saturating_sub(placed);
-        let others=(by_sight>0).then(||context! {said=>self.say_plain("tie-others",&[("{count}",by_sight.to_string())]),key=>self.key(Ref::Directory(super::sheets::Directory::Floor))});
+        let others=(by_sight>0).then(||context! {said=>self.say_counted("tie-others",by_sight,&[]),key=>self.key(Ref::Directory(super::sheets::Directory::Floor))});
         Some(self.assets.render("ties-of.html",context! {ego,rows,knows_well=>super::works::capital(&self.say_plain("tie-knows-well",&[])),best=>html(super::list_and(&saved.world.telling,&rest)),has_best=>!rest.is_empty(),others}))
     }
 
@@ -230,7 +230,7 @@ impl<'a> Ctx<'a> {
     pub(super) fn company_sheet(&self,first_hunt:EventId)->Entry {
         let company=self.company(first_hunt);
         let span=days(company.first.day(),company.last.day());
-        let tip=format!("{} hunts together, {span} · {} fights won",company.hunts.len(),company.wins);
+        let tip=company_tip(company.hunts.len(),&span,company.wins);
         let lede=format!("{} {}",self.company_said(company,self.people(&company.members)),self.company_record(company));
         // Who hunted is the lede's own sentence; where and how it ended are the figures, and the rosters that share two of them a list.
         let mut facts=Facts::default().add("Where",company.grounds.iter().map(|(place,count)|format!("{} ×{count}",self.mention(Ref::Location(*place)))).collect::<Vec<_>>().join(" · "));
@@ -301,7 +301,7 @@ impl<'a> Ctx<'a> {
         heirs.sort_by(|a,b|(a.0,&a.1).cmp(&(b.0,&b.1)));
         let heir_rows:Vec<Value>=heirs.into_iter().take(LISTED-1).map(|(_,_,said,when)|context! {said=>html(said),when}).collect();
         let mut facts=Facts::default();
-        if let Some(rent)=def.rent_weekly {facts=facts.add("Rent",format!("{rent} {} a week",self.mention(super::codex::Word::Col)));}
+        if let Some(rent)=def.rent_weekly {facts=facts.add("Rent",format!("{} {} a week",super::grouped(u64::from(rent)),self.mention(super::codex::Word::Col)));}
         if stays_ended>0 {facts=facts.add("Stays that ended",stays_ended);}
         let body=self.assets.render("household-sheet.html",context! {
             lede=>html(lede),figures=>facts.rows(),living=>living_rows,living_more=>living.len().saturating_sub(HOUSEHOLD_ROWS),
@@ -575,4 +575,9 @@ fn days_said(days:&[u32])->String {
         [first,second]=>format!("days {first} and {second}"),
         [rest @ ..,last]=>format!("days {} and {last}",rest.iter().map(u32::to_string).collect::<Vec<_>>().join(", ")),
     }
+}
+
+/// A hunting party's tooltip: how often it hunted, over which days, and how many fights it won.
+pub(super) fn company_tip(hunts:usize,span:&str,wins:impl Into<i64>)->String {
+    format!("{} together, {span} · {}",plural(i64::try_from(hunts).expect("a count fits"),"hunt","hunts"),plural(wins,"fight won","fights won"))
 }
