@@ -14,7 +14,9 @@ Earlier verdict `says-the-contract`, 4 findings.
    `pack-link-mismatch-story` for this recipe (it does not decode bodies and does not run `Decode`), so the recipe is a
    production-only fact; it does not compare production with the Lean machine. The class token does not carry the
    limit kind, so "container, not byte, limit" rests on arithmetic, not on the recorded answer. The shared-total
-   claim has no loader-level case at all.
+   claim had no loader-level case. The current Lean `PackBodies.read` and `Release.headerFault` now share one
+   supplied budget across all six modeled readers, with real-pack guards for pooled refusals at Narration and
+   Telling. No equivalent multi-pack refusal was run through the native loader in this tranche.
 2. Enum variants cost one more transient depth than `nest` models (low). **Addressed.** `variantNest`,
    `variant_chain_depth` (`d + k + 2 ≤ L.depth`) and `variant_chain_126_allowed_127_refused` exist and elaborate.
    Re-measured with the production wrapper (`a2_base::decode::bounded` over postcard, scratch program at
@@ -86,14 +88,16 @@ only when `count` is `Some`; map values and enum identifiers are `None`; `bytes`
 `deserialize_method!` fails at `depth >= max_depth`. Constants match `DECODE_LIMITS`. Exercised: `decode-budget`
 operation (`Vec<()>` only), mutation `oversized-zero-size-accepted`, recipes `decode-limit-container-world` and
 `pack-hostile-count-codex` (the latter ends in `pack-decode-codex`: a claimed count is not trusted, the budget does
-not trip). Not exercised: total across packs through the loader, string limit, depth through the loader.
+not trip). Not exercised natively: a total or string limit split across packs, or depth through the loader. The
+independent Lean Release route exercises pooled total/string cases over the real six-pack fixture; matching
+native-loader outcomes remain unchecked here.
 
 ## Findings
 
-1. Shared-budget half of the contract has model-proof only (medium). No loader recipe has a total over 2,000,000
-   with each pack under 65,536 per container; no weakened variant or mutation constructs a budget per pack.
-   Correction: `Weakened.fresh_budget_per_pack_accepts_over_total` and a mutation that moves `DecodeBudget::new`
-   into the `decode!` macro; a recipe with the total split across two packs.
+1. Native multi-pack shared-budget behavior remains unchecked (medium). The Lean Release admission passes the
+   World stage's counters into the remaining five readers and retains pooled total/string refusal guards; no native
+   loader recipe or mutation confirms the same split over six packs. Correction: run an equivalent native
+   multi-pack boundary case and retain a reset-budget mutation that the integrated route guards detect.
 2. `decode-limit-container-world` compares production with an expected class only (low). The reader disagrees
    (`pack-link-mismatch-story`), so the recipe is outside the model; and the class does not distinguish
    container, total, string or depth. Correction: add the limit kind to the production class token, or assert it

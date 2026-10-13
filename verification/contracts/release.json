@@ -253,7 +253,7 @@
    ],
    "gaps": [
     "the model is the accounting machine over serde calls, not a decoder of the pack types: it does not state which pack type presents which calls",
-    "the item, string and depth totals of the six real packs (a2_release decode_usage) are production-computed only and recorded as a baseline in the debt register (R-F16); Release.headerFault gives every body reader a fresh local budget instead of threading one shared budget across packs",
+    "the item, string and depth totals of the six real packs (a2_release decode_usage) are production-computed only and recorded as a baseline in the debt register (R-F16); the independent PackBodies and Release routes carry one supplied budget from World through all six modeled readers, but native multi-pack budget outcomes are not established by this route",
     "the two JSON payloads are not charged to the decode budget (limits.decode_json_unbudgeted, observed)"
    ],
    "history": [
@@ -334,7 +334,7 @@
    "gaps": [
     "the JSON reader is a partial function and its refusals are shown by the corpus, not proved; its two-pass behavior of the production reader (duplicate pre-pass then typed pass) is reproduced for the faults of the corpus",
     "the typed interior of the effective profile (controls) is a JSON tree to this reader: an unknown or out-of-range control is not refused by it (production refuses with invalid-json)",
-    "all six body decode, trailing-byte and limit refusals are modeled from per-pack empty budgets; World then applies only its selected graph checks. Shared six-pack budget accounting remains outside the reader slice, and no full runtime-validity claim follows from body decoding",
+    "all six body decode, trailing-byte and limit refusals are modeled through one carried budget: the complete World stage is checked for selected graph faults before the remaining five readers receive its counters. Real-pack guards cover pooled total and string-byte refusals even though each pack fits alone. Native multi-pack parity and World phase-four/runtime validation remain unestablished",
     "the partial reader is not verified by proof: a refusal rests on the recipes"
    ],
    "history": [
@@ -751,7 +751,7 @@
    "assumptions": [
     "BLAKE3 is correct and collision resistant: the model treats the hash as an abstract function (Aincrad.Content.Hash) and never derives a content equality from a digest equality (digest_equality_is_not_content_equality)",
     "the parent directory of a release is a trusted local boundary and a file is not rewritten while one request is answered (the immutable-buffer assumption of docs/RELEASE-FORMAT.md)",
-    "this certificate-identity slice makes no claim about pack-body semantics; separately, Release.headerFault decodes all six complete pack bodies and applies selected World graph checks, without establishing full runtime validity"
+    "this certificate-identity slice makes no claim about pack-body semantics; separately, Release.headerFault decodes all six complete pack bodies with one carried modeled budget and applies selected World graph checks, without establishing native multi-pack parity, World phase-four validation or full runtime validity"
    ],
    "cases": [
     "the attest input of the release domain: an attestation names a release by identifier and manifest digest and holds only for a release with both (recipes stale-attestation-*, control-shipped)",
