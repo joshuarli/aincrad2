@@ -8,9 +8,9 @@ is a deliverable and does not exist yet.
 
 ## Current execution
 
-`main` at `359dbe47` merged `bd652fe9`; integration branch `lean` is at `df1a5af2` and includes the current
-caller-level archive containment preflight and recent verification corrections. The previous handoff below
-is a dated starting-state record, not the current task list.
+Branch `lean` at `bd652fe9` was merged into `main` at `359dbe47`; current `lean` is at `df1a5af2` and includes
+the current caller-level archive containment preflight and recent verification corrections. The previous
+handoff below is a dated starting-state record, not the current task list.
 
 Current work tracks bounded dossier admission, mutation-subject hardening, workflow inventory, developmental
 reporting and independent native-boundary review in staggered owner lanes. Formal review remains separate from
@@ -83,25 +83,27 @@ Four A11/A12/A17 pair definitions (`928`) are integrated at `50d`. The cached
 A12 both-dead comparison is historical only; current BTL-12/18 conformance has
 not been run. D128 cancels all startup/released due-now work and resets clocks on
 actor removal, while launched projectiles survive. The model root-integrated at
-`29`/`e0` and closure `11` have exact review approval; two new instances test
-dispatch only.
-The stale `FS.removeFromFight` model is being repaired in `battle_hardening`.
+`29`/`e0` has exact review approval, as do its 11 exact changed registered
+closures. Two new instances cover startup cancellation and empty-effects
+projectile dispatch/retirement.
 The verification TODO line is closed; the wireframe remains unchanged. A13 checks
 partition structure only. The older A18-F17 cached comparison is developmental:
 adapter/old CLI `0b` and oracle `09f` agree on an active 12-tick ward hitting
 protector actor 2/part 0 (arm) and an expired 3-tick ward hitting original actor
 1/part 1 (head), nine steps each. No anatomy count changes.
 
-Story reader implementation `fae`/`123` and Narration reader implementation `30`
-are root-merged at `f9`/`6a`/`13`. Final independent Story review `1a179ea9` at
-root `22d151` found zero issues. Independent Narration review `162` found no
-issues. Its suite has 1,932 finite cases; the earlier 1,620 are a subset, not
-additional, and 22 whole-typed positive projections had zero differences. Parent
-Story and Narration module builds and focused guards passed at `df1a5af2`; logs are under
-`.work/evidence/readers-build/`, `story-guards/` and
-`narration-guards-df1a5af2/`. BattlePack and World reader owners and independent
-reviewers are still running. World reader work covers 115 wire fields and a
-298-reachable source audit; this is not complete reader approval.
+Story reader implementation `fae`/`123` is root-merged at `f9`/`6a`/`13`.
+Narration reader `d3a715f8` is root-merged at `0147c236`. Final independent Story
+review `1a179ea9` at root `22dabc9f` found zero mismatches across 151 finite cases,
+after the original four EventId mismatches were corrected. The Narration suite has
+1,932 finite cases; the earlier 1,620 are a subset, not additional. Its 22
+whole-typed positive projections had zero differences after the NR1 fix. Parent
+Story and Narration module builds and focused guards passed at `df1a5af2`; logs
+are `.work/evidence/readers-build-df1a5af2.log`,
+`.work/evidence/story-guards-df1a5af2.log`, and
+`.work/evidence/narration-guards-df1a5af2.log`. BattlePack and World reader owners
+and independent reviewers are still running. World reader work covers 115 wire
+fields and a 298-reachable source audit; this is not complete reader approval.
 
 The full `reference-v1` profile remains nonpassing. Workflow corrections
 `a7`/`b0`/`e2`/`850` are integrated at `1c3c0076`; independent reviews `499`/`994`
