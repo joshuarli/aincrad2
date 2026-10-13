@@ -41,6 +41,13 @@ clone `23ba2a27` agreed on 11 valid sets and 107 invalid wire records. This
 diagnostic is not the exact `make verification-negative` build-wrapper run; see
 `.work/evidence/fresh-clone-negative-23ba2a27.log`.
 
+The current-source `make verification-check` at root `f3540193` also passed:
+all 204 jobs completed, the audit found 728 theorems in 59 modules with no
+axioms outside the allowed set, all eight guards passed, and fresh kernel
+replay covered Aincrad and every imported module. The retained log is
+`.work/evidence/closing-proof-f3540193.log`. This remains a Lean proof gate,
+not a Native conformance or profile qualification.
+
 Since that frozen proof result, copied-proof admission changed at root
 `f76d3062` to require a mandatory audited proof registry and retained Lean
 runtime from an immutable audited fresh pipeline. Copied-input pins were bound
@@ -98,8 +105,7 @@ The corrected generic matrix producer (`86ad4dcc` plus `adcdd72c`) was approved
 by independent review `9b0e2e93` and integrated at roots `859b447b` and
 `7abe0273` for developmental use. Its evidence separates source/tree stability
 from compiled provenance. The reviewed producer passed 11/11 peer checks, 2/2
-bounded-capture checks and 1/1 A42 cleanup recheck, but there is no actual
-captured producer-authored production pair report yet. Commit `882f45ce` adds
+bounded-capture checks and 1/1 A42 cleanup recheck. Commit `882f45ce` adds
 one A39 pair definition
 with two literal initialization records. A direct diagnostic used the
 `d929126a` control release
@@ -111,8 +117,14 @@ the extra-file case is refused as `unexpected-payload`. Observations are
 retained in `.work/evidence/a39-current/`; build evidence is in
 `.work/evidence/a39-current-build-current-compiler.log`. An older cached
 Cardinal check used a stale artifact missing a template; the matching compiler
-passes, so no current Native defect is claimed. This direct diagnostic
-is not a captured `/5` producer report, and A39 remains `not-run` for R8.
+passes, so no current Native defect is claimed. This direct diagnostic is
+distinct from a later actual producer capture. At root `f3540193`, an actual
+`/5` A39 pair report passed as `developmental-unqualified`; its record is
+`.work/wt/closing/.work/evidence/matrix/A39/a39-release-init-extra-payload--a39-release-init-extra-payload-control.json`.
+Six fresh-release ordinary pairs A06–A11 also passed as developmental
+captures. The remaining 27 requested pairs are unsupported at the
+battle-load boundary; the 33-pair attempt reuses the six immutable captures,
+not semantic failures. None of these captures promotes R8 qualification.
 
 The release-init ownership source, including the frozen shared group-lifecycle
 source, is integrated across all five actual consumers at root `f3540193`:
@@ -136,9 +148,13 @@ explicitly rejects macOS. The earlier Closed-state P2 is resolved by
 `shutdown(&mut self)`, borrowed guard lifetimes, a retained `Closed` fence, and
 an actual Rust E0502 negative check. These findings and controls do not establish
 a safe `/5` initialization or producer execution. The source `/5` proof-credit
-fix is merged and independently approved; frozen CLI and supervisor checks
-remain pending. The earlier `/4` raw-proof negative applies to that historical
-source and does not establish a current-source flaw. These results do not
+fix is merged and independently approved. Later executable-origin helper fixes
+(`5890f379`, with precision documentation at `d00cec53`) passed 18 standalone
+checks after the configured-Rust precondition was supplied; see
+`.work/evidence/child-group-executing-origin-configured.log`. This remains a
+bounded helper result, not complete producer execution. The earlier `/4`
+raw-proof negative applies to that historical source and does not establish a
+current-source flaw. These results do not
 promote any R8 row; the matrix register remains `not-run`. A38 and A40 remain
 open.
 
@@ -187,11 +203,13 @@ campaign-native simulation edits.
 ## Remaining qualification
 
 No passing full `reference-v1` profile is established. No closing release or
-release-profile executable has been nominated, and there is no passing full
-profile, completed dossier reproduction, current full-workflow execution,
-current-main CI or determinism result, closing drills, safe `/5` initialization,
-or O1 candidate comparison. No qualified performance, time, memory, or binary-
-size baseline is established; **perf gate deferred: host busy**. The sole
+release-profile executable has been nominated, and there is no completed
+successful full profile, dossier reproduction, current-main CI or determinism
+result, or successful closing drill. A `/5` capture exists but is
+developmental-unqualified. The three-seed O1 candidate/baseline experiment
+completed, but is exploratory and does not establish a sole O1 effect. No
+qualified performance, time, memory, or binary-size baseline is established;
+**perf gate deferred: host busy**. The sole
 captured Native `make ci` run used frozen check `58665236` before the
 presentation-main merge and ended in failure; session `43028` was reaped. Its
 log is `.work/evidence/native-closing-ci-58665236.log`. Battle checks failed
@@ -211,11 +229,61 @@ equal. Determinism passed for five seeds (the battle stage reproduced
 was no rerun against current Native source at root `f3540193`; this result is
 not current-main CI qualification.
 
-The current frozen-source Cargo CLI build is still running in the closing
-worktree; see `.work/evidence/closing-cli-build.log`. Its matching Native
-RELEASE worldlab/Cardinal build is also in progress at
-`.work/evidence/closing-native-build-f3540193.log`. Neither completed build has
-produced a current executable or gate result yet.
+At root `f3540193`, `make verification-check` passed (above), while the actual
+18-row `make verification-full` run exited 2. Proof and negative groups passed.
+The reference group failed on four nonpassing rows: an anatomy-init mismatch
+between the model's dangling-parent result and Native's unrepresentable-parent
+ID result, plus three matched time cases failing decision-guard integrity.
+Foundation and battle were not run because the standard adapter executable
+path did not identify the current executable. Release and session lacked an
+accepted shipped subject and evidence root; the small information case passed,
+but later information checks were fenced after settlement failed. The run
+ended with group-anchor `ENOENT` and settlement reported child supervision
+terminally unavailable. The executable-path replacement/removal cause remains
+under investigation; these actual reference findings are not erased by that
+workflow issue, and the run is not a passing full workflow. The retained log
+is `.work/evidence/closing-full-f3540193.log`.
+
+The frozen-source Cargo CLI build completed and reported BLAKE3 digest
+`c133a189470da3c7121beb6daa2056f26dfa0d57a15bf1abc5e04a02049f4815`;
+the matching Native RELEASE worldlab/Cardinal build also completed. Their logs
+are `.work/evidence/closing-cli-build.log` and
+`.work/evidence/closing-native-build-f3540193.log`. A normal-policy probe
+exited 0, an anchor invocation with extra arguments exited 2, and the real
+Bash inherited-`SIGCHLD` workflow exited 2 with policy-probe `ECHILD` before
+dispatch (`.work/evidence/closing-sigchld-refusal.log`). These bounded results
+do not establish a completed full workflow or a persistent current executable.
+
+The first direct smoke invocation agreed on 11 valid sets and 107 invalid
+records, with zero mismatches across 31 comparisons. The corrected-environment
+retry exited 2 because seven `include_bytes!` compile inputs were absent from
+the mutation clone; it did not produce a combined smoke result and credited no
+mutation detections. The log is
+`.work/evidence/closing-direct-smoke-retry.log`; mutation input-roster fixes
+are in progress.
+
+Contracts and coverage remain failing at 651 and 11 requirements respectively
+(`.work/evidence/closing-contracts.log` and
+`.work/evidence/closing-coverage.log`). The default mutation-register path
+still fails on a legacy record; an isolated register attempt failed 32
+requirements with missing detection records
+(`.work/evidence/closing-mutation-register-isolated.log`). The test-only
+`BufRead`/`BufReader` import correction at `c6c98f58` made the normal test
+profile build pass; a current CLI test and gate rerun remain pending. The
+Native iteration server/Cardinal build passed, but the actual closing-drills
+run exited 1 with no cases: TCP migration reset, followed by scratch cleanup
+permission denial. The drill log is `.work/evidence/closing-drills-f3540193.log`;
+a missing-database driver negative test exited 1 as expected, in
+`.work/evidence/closing-drills-missing-db.log`. The cleanup permission issue
+was repaired for the owned scratch data; the TCP readiness issue remains under
+workflow-owner investigation. Current Native determinism is running after its
+release build completed; no determinism result is yet available.
+
+Source validation also found that the real dossier obligations require
+mutation-detection evidence while the relevant handler remains unqualified.
+There is therefore no legitimate minimal `/5` nomination or reproducible Pass
+dossier at this point. The proof-admission plan is a source diagnostic, not a
+gate result.
 
 An actual unmodified baseline run for root `9427d2f6` is complete. Its release
 worldlab/Cardinal build passed in 18m29 operationally (not a performance result).
@@ -229,9 +297,17 @@ day 46; seed 42 stalled on day 60. Build and batch evidence is in
 `.work/evidence/o1-baseline-9427d2f6/release-build.log` and
 `.work/evidence/o1-baseline-9427d2f6/batch.log`. Full run files remain under
 `batch/`, including `metrics.json` and each seed's `meta.json`; metrics-only
-mode skipped rendering, not storage. The candidate batch and baseline comparison
-have not run, so this baseline alone does not establish O1 or release
-qualification.
+mode skipped rendering, not storage. The requested three-seed candidate
+experiment and baseline comparison completed. The candidate RELEASE
+worldlab/Cardinal build and three-seed batch also completed at root `f3540193`; candidate release
+ID is
+`b2776da1a72b31b426b94133ed4cc86044e3eb0ec1f0a04f565907f6534ea172`. Seeds 1
+and 42 stalled on day 60; seed 2 cleared the floor with boss 3 on day 59. The
+baseline comparison exited 0, but its pilot intervals do not establish power
+and seed noise remains unmeasured. Upstream causal changes are included, so
+the observed differences cannot be attributed solely to O1. This is exploratory
+evidence, not an O1 performance or release qualification. Comparison output is in
+`.work/evidence/o1-candidate-f3540193/compare.log`.
 
 Historical reader, workflow, dossier, and server observations remain scoped to
 their recorded subjects and are not promoted to current-main qualification.
