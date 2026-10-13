@@ -1,6 +1,5 @@
 //! The `session` domain compares GameSession ingress, paused work budgets and restore.
-//! The world projection is held fixed: this domain never claims a model for agent,
-//! scheduler, standing-plan, or retained-encounter execution.
+//! It accepts only paused inputs, so all world state must remain unchanged.
 
 use a2_base::SimTime;
 use a2_protocol::{NormalizedInput, SessionInput};
@@ -19,7 +18,7 @@ pub static DRIVER: SessionDomain = SessionDomain;
 pub struct State {
     game: GameSession,
     players: usize,
-    world: Json,
+    world_binding: Json,
 }
 
 fn value_to_json(value: serde_json::Value) -> Json {
@@ -77,11 +76,25 @@ fn project(state: &State) -> Json {
             ("spent", n(control.spent)),
         ])
     }).collect();
+    let slots = game.slots().into_iter().map(|slot| obj(vec![
+        ("opportunity", serialized(&slot.opportunity)),
+        ("wake_generation", n(slot.wake_generation)),
+    ])).collect();
+    let turns = game.turns().into_iter().map(|turn| obj(vec![
+        ("actor", n(turn.actor.0)),
+        ("generation", n(turn.generation.0)),
+        ("opportunity", n(turn.opportunity)),
+        ("order", n(turn.order)),
+        ("turn", serialized(&turn.turn)),
+    ])).collect();
     let observed_debits = Json::Arr(game.observed_debits().iter().map(n).collect());
     obj(vec![
         ("controls", Json::Arr(controls)),
         ("decisions", serialized(&game.decisions())),
-        ("encounter_resources", Json::Arr(Vec::new())),
+        ("encounter_resources", Json::Arr(game.encounter_resources().iter().map(|((encounter, player), resources)| obj(vec![
+            ("episode", n(encounter.episode.0)), ("index", n(encounter.index)),
+            ("player", n(player.0)), ("resources", serialized(resources)),
+        ])).collect())),
         ("input_log", serialized(&game.input_log())),
         ("last_order", n(game.last_order())),
         ("next_opportunity", n(game.next_opportunity())),
@@ -92,9 +105,9 @@ fn project(state: &State) -> Json {
         ("players", n(state.players)),
         ("position", n(game.position())),
         ("schema", s(STATE_SCHEMA)),
-        ("slots", Json::Arr(Vec::new())),
-        ("turns", Json::Arr(Vec::new())),
-        ("world", state.world.clone()),
+        ("slots", Json::Arr(slots)),
+        ("turns", Json::Arr(turns)),
+        ("world", crate::ops::time::project(&game.world)),
         ("world_live_encounters", Json::Bool(game.world.live_encounters)),
     ])
 }
@@ -111,6 +124,14 @@ impl Driver for SessionDomain {
     fn fields(&self) -> Vec<FieldCoverage> {
         let p = |field, key| FieldCoverage { field, status: FieldStatus::Projected(key) };
         vec![
+            p("Control.active", "controls"), p("Control.generation", "controls"),
+            p("Control.plan", "controls"), p("Control.resource_spent", "controls"),
+            p("Control.spent", "controls"),
+            p("EncounterContext.episode", "slots"), p("EncounterContext.generation", "slots"),
+            p("EncounterContext.index", "slots"),
+            p("DecisionOutcome.actor", "decisions"), p("DecisionOutcome.at", "decisions"),
+            p("DecisionOutcome.opportunity", "decisions"), p("DecisionOutcome.result", "decisions"),
+            p("DecisionOutcome.standing", "decisions"),
             p("GameSession.now", "now"), p("GameSession.controls", "controls"),
             p("GameSession.observed_debits", "observed_debits"), p("GameSession.slots", "slots"),
             p("GameSession.turns", "turns"), p("GameSession.pending_inputs", "pending_inputs"),
@@ -118,6 +139,20 @@ impl Driver for SessionDomain {
             p("GameSession.decisions", "decisions"), p("GameSession.next_opportunity", "next_opportunity"),
             p("GameSession.last_order", "last_order"), p("GameSession.position", "position"),
             p("GameSession.paused", "paused"), p("GameSession.world", "world"),
+            p("NormalizedInput.after", "input_log"), p("NormalizedInput.at", "input_log"),
+            p("NormalizedInput.input", "input_log"), p("NormalizedInput.order", "input_log"),
+            p("QueuedTurn.actor", "turns"), p("QueuedTurn.generation", "turns"),
+            p("QueuedTurn.order", "turns"), p("QueuedTurn.turn", "turns"),
+            p("SessionOpportunity.actor", "slots"), p("SessionOpportunity.category", "slots"),
+            p("SessionOpportunity.cutoff", "slots"), p("SessionOpportunity.encounter", "slots"),
+            p("SessionOpportunity.generation", "slots"), p("SessionOpportunity.id", "slots"),
+            p("SessionOpportunity.opened", "slots"), p("SessionOpportunity.revision", "slots"),
+            p("Slot.opportunity", "slots"), p("Slot.wake_generation", "slots"),
+            p("StandingPlan.allowed_activities", "controls"), p("StandingPlan.allowed_acts", "controls"),
+            p("StandingPlan.combat", "controls"), p("StandingPlan.commitments", "controls"),
+            p("StandingPlan.destinations", "controls"), p("StandingPlan.expires", "controls"),
+            p("StandingPlan.fallback", "controls"), p("StandingPlan.mode", "controls"),
+            p("StandingPlan.resources", "controls"), p("StandingPlan.spending_limit", "controls"),
             p("World.live_encounters", "world_live_encounters"),
         ]
     }
@@ -128,10 +163,10 @@ impl Driver for SessionDomain {
         keys_exact(ms, &["players", "schema", "world"]).map_err(wire)?;
         let players = small(field(ms, "players").map_err(wire)?).map_err(wire)? as usize;
         if !(2..=8).contains(&players) { return Err(unsupported("population-size")); }
-        let world = crate::ops::time::project(&fresh(players));
-        if *field(ms, "world").map_err(wire)? != world { return Err(unsupported("world-binding")); }
+        let world_binding = crate::ops::time::project(&fresh(players));
+        if *field(ms, "world").map_err(wire)? != world_binding { return Err(unsupported("world-binding")); }
         let game = GameSession::new(fresh(players));
-        let state = State { game, players, world };
+        let state = State { game, players, world_binding };
         if !state.game.controls().iter().all(|control| !control.active)
             || !state.game.slots().is_empty() || state.game.world.live_encounters == false
         {
@@ -146,14 +181,14 @@ impl Driver for SessionDomain {
         keys_exact(ms, &["controls", "decisions", "encounter_resources", "input_log", "last_order", "next_opportunity", "now", "observed_debits", "paused", "pending_inputs", "players", "position", "schema", "slots", "turns", "world", "world_live_encounters"]).map_err(wire)?;
         let players = small(field(ms, "players").map_err(wire)?).map_err(wire)? as usize;
         if !(2..=8).contains(&players) { return Err(unsupported("population-size")); }
-        let world = crate::ops::time::project(&fresh(players));
-        if *field(ms, "world").map_err(wire)? != world { return Err(unsupported("world-binding")); }
+        let world_binding = crate::ops::time::project(&fresh(players));
+        if *field(ms, "world").map_err(wire)? != world_binding { return Err(unsupported("world-binding")); }
         let log: Vec<NormalizedInput> = serde_json::from_value(json_to_value(field(ms, "input_log").map_err(wire)?).map_err(wire)?)
             .map_err(|_| wire(ErrorCode::WrongType))?;
         let pending: Vec<NormalizedInput> = serde_json::from_value(json_to_value(field(ms, "pending_inputs").map_err(wire)?).map_err(wire)?)
             .map_err(|_| wire(ErrorCode::WrongType))?;
         if pending.len() > log.len() { return Err(wire(ErrorCode::OutOfRange)); }
-        if log.iter().any(|input| input.at != SimInstant::ZERO || !matches!(input.input, SessionInput::Pause { paused: true })) {
+        if log.iter().any(|input| input.at != SimInstant::ZERO || input.after != 0 || !matches!(input.input, SessionInput::Pause { paused: true })) {
             return Err(unsupported("non-paused-session-input"));
         }
         let mut game = GameSession::new(fresh(players));
@@ -163,7 +198,7 @@ impl Driver for SessionDomain {
             let progress = game.advance_through(SimInstant::ZERO, 1).map_err(|_| wire(ErrorCode::OutOfRange))?;
             if progress.work != 1 { return Err(wire(ErrorCode::OutOfRange)); }
         }
-        let state = State { game, players, world };
+        let state = State { game, players, world_binding };
         if project(&state) != *projection { return Err(wire(ErrorCode::OutOfRange)); }
         Ok(state)
     }
@@ -171,7 +206,9 @@ impl Driver for SessionDomain {
     fn project(&self, state: &State) -> Json { project(state) }
 
     fn validity(&self, state: &State) -> Result<(), String> {
-        if state.game.world.live_encounters && state.game.controls().iter().all(|control| !control.active)
+        if state.game.world.live_encounters
+            && crate::ops::time::project(&state.game.world) == state.world_binding
+            && state.game.controls().iter().all(|control| !control.active)
             && state.game.slots().is_empty() && state.game.turns().is_empty()
         { Ok(()) } else { Err("outside-paused-session-slice".into()) }
     }
@@ -186,14 +223,27 @@ impl Driver for SessionDomain {
                 keys_exact(args, &["after", "at", "order", "paused"])?;
                 let at = members(field(args, "at")?)?;
                 keys_exact(at, &["minute", "subminute_millis"])?;
-                let input = NormalizedInput {
+                let paused = match field(args, "paused")? {
+                    Json::Bool(paused) => *paused,
+                    _ => return Err(ErrorCode::WrongType),
+                };
+                if !paused {
+                    return Ok(Stepped {
+                        input: input.clone(), result: ResultClass::Unsupported("unpaused-session-input".into()), events: Vec::new(),
+                    });
+                }
+                let normalized = NormalizedInput {
                     after: small(field(args, "after")?)?,
                     at: SimInstant { minute: SimTime(small(field(at, "minute")? )?), subminute_millis: u16::try_from(small(field(at, "subminute_millis")? )?).map_err(|_| ErrorCode::OutOfRange)? },
                     order: small(field(args, "order")?)?,
-                    input: SessionInput::Pause { paused: matches!(field(args, "paused")?, Json::Bool(true)) },
+                    input: SessionInput::Pause { paused },
                 };
-                if !matches!(field(args, "paused")?, Json::Bool(_)) { return Err(ErrorCode::WrongType); }
-                match state.game.submit_normalized(input) {
+                if normalized.at != SimInstant::ZERO || normalized.after != 0 {
+                    return Ok(Stepped {
+                        input: input.clone(), result: ResultClass::Unsupported("input-outside-zero-time-slice".into()), events: Vec::new(),
+                    });
+                }
+                match state.game.submit_normalized(normalized) {
                     Ok(()) => ResultClass::Applied(obj(Vec::new())),
                     Err(_) => refused("invalid-params"),
                 }
@@ -204,6 +254,14 @@ impl Driver for SessionDomain {
                 keys_exact(horizon, &["minute", "subminute_millis"])?;
                 let horizon = SimInstant { minute: SimTime(small(field(horizon, "minute")? )?), subminute_millis: u16::try_from(small(field(horizon, "subminute_millis")? )?).map_err(|_| ErrorCode::OutOfRange)? };
                 let budget = small(field(args, "budget")?)?;
+                let pause_is_next = state.game.pending_inputs().iter().any(|input| {
+                    input.at <= horizon && matches!(input.input, SessionInput::Pause { paused: true })
+                });
+                if horizon != SimInstant::ZERO || (!state.game.is_paused() && !pause_is_next) {
+                    return Ok(Stepped {
+                        input: input.clone(), result: ResultClass::Unsupported("advance-outside-paused-slice".into()), events: Vec::new(),
+                    });
+                }
                 match state.game.advance_through(horizon, budget) {
                     Ok(progress) => ResultClass::Applied(obj(vec![
                         ("more_due", Json::Bool(progress.more_due)), ("now", instant(progress.now.minute.0, progress.now.subminute_millis)), ("work", n(progress.work)),
@@ -263,6 +321,7 @@ mod tests {
     fn paused_inputs_keep_projection_across_budget_partition_and_checkpoint_restore() {
         let mut partitioned = DRIVER.init(&params(2)).unwrap();
         let mut combined = DRIVER.init(&params(2)).unwrap();
+        let initial_world = partitioned.game.world.snapshot();
         for state in [&mut partitioned, &mut combined] {
             submit_pause(state, 1);
             submit_pause(state, 2);
@@ -276,6 +335,7 @@ mod tests {
         let checkpoint_state = DRIVER.project(&partitioned);
         let reloaded = DRIVER.load(&checkpoint_state).unwrap();
         assert_eq!(DRIVER.project(&reloaded), checkpoint_state);
+        assert_eq!(reloaded.game.world.snapshot(), initial_world);
 
         advance(&mut partitioned, 1);
         advance(&mut combined, 2);
@@ -284,5 +344,30 @@ mod tests {
         assert_eq!(partitioned.game.position(), 2);
         assert_eq!(partitioned.game.input_log().len(), 2);
         assert!(partitioned.game.pending_inputs().is_empty());
+        assert_eq!(partitioned.game.world.snapshot(), initial_world);
+        assert_eq!(combined.game.world.snapshot(), initial_world);
+    }
+
+    #[test]
+    fn unsupported_unpause_and_unpaused_work_leave_world_unchanged() {
+        let mut state = DRIVER.init(&params(2)).unwrap();
+        let initial_world = state.game.world.snapshot();
+        let inputs = [
+            obj(vec![("submit-pause", obj(vec![
+                ("after", n(0)), ("at", instant(0, 0)), ("order", n(1)), ("paused", Json::Bool(false)),
+            ]))]),
+            obj(vec![("advance", obj(vec![
+                ("budget", n(1)), ("horizon", instant(0, 0)),
+            ]))]),
+            obj(vec![("advance", obj(vec![
+                ("budget", n(1)), ("horizon", instant(10, 0)),
+            ]))]),
+        ];
+        for input in inputs {
+            let mut random = Random::new(&[]);
+            let stepped = DRIVER.step(&mut state, &input, &mut random).unwrap();
+            assert!(matches!(stepped.result, ResultClass::Unsupported(_)));
+            assert_eq!(state.game.world.snapshot(), initial_world);
+        }
     }
 }
