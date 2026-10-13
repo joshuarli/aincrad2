@@ -203,7 +203,7 @@ fn main() -> ExitCode {
     }
     if std::env::args_os().nth(1).as_deref() == Some(std::ffi::OsStr::new("workflow")) {
         ops::install_quiet_panic_hook();
-        return workflow_cli::run();
+        return match with_reaping(|guard| Ok(workflow_cli::run(guard))) { Ok(code) => code, Err(error) => fail(error) };
     }
     let args = match parse_args() {
         Ok(a) => a,
@@ -222,7 +222,7 @@ fn main() -> ExitCode {
         "matrix-release-init" => {
             let Some(request) = args.file.as_deref() else { return fail("matrix-release-init needs --file REQUEST") };
             let Some(root) = args.root.as_deref() else { return fail("matrix-release-init needs --root REPO") };
-            match matrix::boundary::run_release_init(root,request) {
+            match with_reaping(|guard| matrix::boundary::run_release_init(root,request,guard)) {
                 Ok(binding) => {
                     println!("{}",serde_json::json!({"actual":{"path":binding.path,"blake3":binding.blake3},
                         "qualification":"developmental-unqualified"}));
@@ -234,7 +234,7 @@ fn main() -> ExitCode {
         "matrix-boundary" => {
             let Some(request) = args.file.as_deref() else { return fail("matrix-boundary needs --file REQUEST") };
             let Some(root) = args.root.as_deref() else { return fail("matrix-boundary needs --root REPO") };
-            match matrix::boundary::run(root, request) {
+            match with_reaping(|guard| matrix::boundary::run(root, request,guard)) {
                 Ok(binding) => {
                     println!("{}", serde_json::json!({"actual":{"path":binding.path,"blake3":binding.blake3},
                         "qualification":"developmental-unqualified"}));
@@ -246,7 +246,7 @@ fn main() -> ExitCode {
         "matrix-a42" => {
             let Some(request) = args.file.as_deref() else { return fail("matrix-a42 needs --file REQUEST") };
             let Some(root) = args.root.as_deref() else { return fail("matrix-a42 needs --root REPO") };
-            match matrix_server_cli::run(root, request) {
+            match with_reaping(|guard| matrix_server_cli::run(root, request,guard).map_err(|error| error.to_string())) {
                 Ok(binding) => {
                     println!("{}", serde_json::json!({
                         "actual": {
@@ -273,7 +273,7 @@ fn main() -> ExitCode {
                 if let Some(path) = &args.engine { recipe.executable.path = path.clone(); }
                 if let Some(path) = &args.release { recipe.release.path = path.clone(); }
                 let destination = args.root.as_deref().ok_or("build-parity needs --root NEWDIR")?;
-                let report = dossier::run_parity(&recipe, destination)?;
+                let report = with_reaping(|guard| dossier::run_parity(&recipe, destination,guard))?;
                 dossier::write(args.report.as_deref().ok_or("build-parity needs --report REPORT")?, &report)?;
                 let status: status::Status = serde_json::from_value(report["status"].clone()).map_err(|e| e.to_string())?;
                 println!("nominated build parity: {}", status.id());
@@ -314,13 +314,14 @@ fn main() -> ExitCode {
                 if args.command == "dossier" {
                     let request: dossier::Request = dossier::load(file)?;
                     let destination = args.report.as_deref().ok_or("dossier needs --report NEWDIR")?;
-                    let manifest = dossier::create(&request, destination)?;
+                    let manifest = with_reaping(|guard| dossier::create(&request, destination,guard))?;
                     dossier::verify(&manifest, destination, &request)
                 } else {
                     let nomination = args.cases.as_deref().ok_or("policy/reproduce needs --cases NOMINATION")?;
                     let request: dossier::Request = dossier::load(nomination)?;
                     if args.command == "reproduce" {
-                        reproduce::reproduce(file, &request, args.report.as_deref().ok_or("reproduce needs --report NEWDIR")?)
+                        let destination = args.report.as_deref().ok_or("reproduce needs --report NEWDIR")?;
+                        with_reaping(|guard| reproduce::reproduce(file, &request, destination,guard))
                     } else {
                         let manifest: dossier::Manifest = dossier::load(file)?;
                         dossier::verify(&manifest, file.parent().ok_or("manifest has no parent")?, &request)

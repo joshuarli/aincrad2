@@ -18,11 +18,12 @@ unreaped anchor reserves each group identity until its one numeric signal helper
 is reaped. This assumes no later signal-policy change or foreign child reaper.
 Pending children and pipe workers remain owned through error presentation;
 exclusive shutdown requires live borrowed group capabilities to be released.
-Failures forbid a new effectful phase and cannot be erased by eventual cleanup.
+Cleanup failures forbid a new effectful phase and cannot be erased by eventual cleanup.
 Each helper/anchor cleanup window and the invocation shutdown pass is bounded;
 these are not a measured process-tree resource bound. macOS configuration is
 rejected until concurrent descriptor creation/spawn ordering is audited. Caller
-migration remains pending; no completed pipeline qualification is claimed.
+migration is integrated; actual frozen-CLI verification remains required before
+claiming completed pipeline qualification.
 
 | Component | Assumption | Relevant evidence |
 |---|---|---|

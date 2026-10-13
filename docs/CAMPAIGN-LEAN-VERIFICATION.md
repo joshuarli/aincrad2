@@ -1187,6 +1187,8 @@ measured by proof lines, case counts or one coverage percentage.
 
 ## 11. Decision log (append only: one line per judgment call)
 
+- 2026-10-13: integrate all five reserved-group consumers and their shared CLI guard, retaining completed cleanup errors even without pending handles and transferring the first lost member wait before diagnostics. Independent re-review closes the A42 ownership and full-workflow dispatch findings; terminal cleanup now forbids later oracle work while preserving every failed required row. Pair reports use `/5` and remain developmental. Actual combined-CLI execution and closing qualification remain separate from the passing focused harnesses, whose reused Native metadata predates the latest presentation main.
+
 - 2026-10-13: D132 adopts the independently approved Linux reserved-group helper with real reaping-policy preflight, one signal-helper permit, retained pending resources and exclusive mutable shutdown; the old live-group/shutdown/later-signal sequence fails with Rust E0502. Parent verification passes twelve helper controls, including actual inherited-autoreap refusal. Peer, workflow, dossier and A42 adoption plus final CLI publication remain separate gates, not implied by helper approval.
 
 - 2026-10-13: D131 closes raw-replay proof admission and copied-input rebinding through dossier `/5`, fixed same-subject build/audit/kernel stages, retained runtime/registry and exact copied-input pins; independent review approves that slice, while actual new-CLI qualification awaits safe subprocess ownership. Main `d1c399a7` is integrated without changing causal source identity; its presentation/content changes do change producer and release inputs, so frozen native closing CI is not relabeled current-main evidence.

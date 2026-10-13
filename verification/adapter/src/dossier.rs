@@ -826,7 +826,8 @@ fn validate_case_map(request: &Request, inputs: &Path, expected_ids: &BTreeSet<S
     Ok(())
 }
 
-pub fn create(request: &Request, destination: &Path) -> Result<Manifest, String> {
+pub fn create(request: &Request, destination: &Path, reaping: &crate::child_group::ReapingGuard<'_>) -> Result<Manifest, String> {
+    reaping.ensure_active()?;
     validate_request(request)?;
     let release = a2_release::inspect(&request.release.path).map_err(|e| format!("subject release: {e}"))?;
     if digest(&request.release.path)? != request.release.blake3 { return Err("release input digest mismatch".into()); }
@@ -851,7 +852,7 @@ pub fn create(request: &Request, destination: &Path) -> Result<Manifest, String>
         if input_digest(input, &input_dir.join(name))? != input.blake3 { return Err(format!("input changed during archival: {name}")); }
     }
     validate_obligations(request, &input_dir)?;
-    let results = reproduce::run_commands(request, destination)?;
+    let results = reproduce::run_commands(request, destination, reaping)?;
     let contracts = crate::registers::json_files(&input_dir.join("contracts"))?.iter()
         .map(|p| load::<serde_json::Value>(p)).collect::<Result<Vec<_>, _>>()?;
     write(&destination.join("contracts.json"), &contracts)?;
@@ -967,7 +968,8 @@ pub struct ParityRequest {
 /// Compare the actual nominated worldlab with this adapter-linked engine on equal
 /// retained release bytes and seed/day inputs. The result is bounded conformance,
 /// not universal build equivalence. Every full causal snapshot hash participates.
-pub fn run_parity(request: &ParityRequest, destination: &Path) -> Result<serde_json::Value, String> {
+pub fn run_parity(request: &ParityRequest, destination: &Path, reaping: &crate::child_group::ReapingGuard<'_>) -> Result<serde_json::Value, String> {
+    reaping.ensure_active()?;
     use crate::status::Status;
     if request.seeds.len() < 3 || request.seeds.iter().collect::<BTreeSet<_>>().len() != request.seeds.len() {
         return Err("build parity requires at least three distinct fixed seeds".into());
@@ -996,7 +998,7 @@ pub fn run_parity(request: &ParityRequest, destination: &Path) -> Result<serde_j
         report_kind: ReportKind::SubjectExercise, case_contracts: Default::default(), expected_ids: vec![],
     }).collect();
     let run = Request { schema: SCHEMA.into(), release: request.release.clone(), inputs: BTreeMap::from([("executable".into(), request.executable.clone())]), bindings: BTreeMap::new(), requirements: vec![], commands, assumptions: vec![], known_failures: vec![] };
-    let actual = reproduce::run_commands(&run, destination)?;
+    let actual = reproduce::run_commands(&run, destination, reaping)?;
     let mut cases = Vec::new();
     for (seed, record) in request.seeds.iter().zip(actual) {
         let mut world = a2_sim::World::new_shared(release.packs().content().clone(), release.packs().battle().clone(), *seed).told_in(release.packs().telling().clone());
@@ -1019,6 +1021,8 @@ pub fn run_parity(request: &ParityRequest, destination: &Path) -> Result<serde_j
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
+    fn create(request: &Request, destination: &Path) -> Result<Manifest, String> { crate::with_reaping(|guard| super::create(request, destination, guard)) }
+    fn run_parity(request: &ParityRequest, destination: &Path) -> Result<serde_json::Value, String> { crate::with_reaping(|guard| super::run_parity(request, destination, guard)) }
     use std::sync::atomic::{AtomicUsize, Ordering};
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     pub(crate) struct Scratch(pub PathBuf);

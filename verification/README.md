@@ -34,7 +34,8 @@ missing producer output remains `not-run` rather than being inferred from struct
 matrix checks. The paired information small-state run emits separate conformance rows
 and a `bounded-exhaustive` completion row; its bound covers initial observation and
 decision pairs, not state transitions. The workflow retains every result and continues
-after failures. It succeeds only when every required result is `pass`; `not-run`, `inconclusive`,
+after ordinary evidence failures. Terminal cleanup failure prevents later effectful
+dispatch while preserving failed runner rows. It succeeds only when every required result is `pass`; `not-run`, `inconclusive`,
 `unsupported`, and `not-applicable` remain nonpassing. Mutation evidence is checked
 against each current patch and expectation digest. The workflow checks retained records;
 it does not rerun every mutation by default, and a build failure is never a mutation
@@ -197,12 +198,15 @@ cleanup failures are reported alongside the primary execution failure.
 Numeric group-signaling authority is consumed by the termination attempt. Completed
 cleanup retains its result; repeated abort or Drop does not signal that group again,
 including after a worker failure. An unreaped child may still need a later bounded
-cleanup attempt, without regaining numeric group authority. This does not establish
-universal process-group identity safety: existing supervision uses `try_wait` to
-reap a child before its first numeric group signal, leaving an unreserved
-identifier-reuse window across syscall and process-launch scheduling boundaries.
-Elapsed time does not bound that ownership risk. It has no anchored-group or pidfd
-identity mechanism.
+cleanup attempt, without regaining numeric group authority. An unreaped same-driver
+anchor reserves group identity while the signal helper may still act. A real
+status-collection probe grants the borrowed reaping guard; unknown policy cannot
+grant it. One shared permit prevents replacement signal helpers while another is
+pending. Pending children/workers and fully observed cleanup failures stay in the
+invocation owner, and exclusive shutdown requires all live guards/groups to be
+released first. This assumes no foreign child reaper or later signal-policy change;
+it is not universal process supervision. Configuration currently supports Linux
+only and explicitly refuses macOS pending descriptor-spawn ordering review.
 
 Fixture directories must already exist under private, trusted, unreplaced parents.
 Capture does not inspect, repair or materialize a malformed fixture. It records a
