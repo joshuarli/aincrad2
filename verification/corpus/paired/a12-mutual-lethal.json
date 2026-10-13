@@ -1,12 +1,12 @@
 {
   "schema": "a2-r8-paired-operation-inputs/1",
   "row": "A12",
-  "operation": "same-tick battle strikes with and without mutual lethality",
-  "source_boundary": "Battle::resolve_action and terminal settlement",
+  "operation": "same-tick battle strike before a due reply",
+  "source_boundary": "Battle::resolve_action and actor_fell",
   "trace_source": "verification/corpus/battle/fight.trace.jsonl",
   "trace_case": "f-mutual-lethal-same-tick",
   "contrast_field": "/params/anatomy/actors/1/vitality",
-  "scope": "Both cases retain the same two actors, strike definitions, same-tick submissions, and advances. Only actor 1's initial vitality changes. This distinguishes a mutual-lethal setup from one where actor 1 survives the first strike; it does not establish the full battle phase, released-effect lifecycle, or settlement-completion claims.",
+  "scope": "Both cases retain the same two actors, strike definitions, same-tick submissions, and advances. Only actor 1's initial vitality changes. At 15 vitality, actor 0's first due strike drops actor 1 and actor 1's same-tick due reply is canceled on the fall; at 1000 vitality, actor 1 survives and counteracts. This contrast does not establish the full battle phase, launched-projectile lifecycle, or settlement-completion claims.",
   "case": {
     "id": "f-mutual-lethal-same-tick",
     "role": "case",
@@ -14,7 +14,7 @@
       "source_case": "f-mutual-lethal-same-tick",
       "actor_1_vitality": 15
     },
-    "expected": "both actors begin within lethal range of the same-tick strikes"
+    "expected": "actor 1 falls to actor 0's first due strike before its same-tick due reply"
   },
   "control": {
     "id": "f-mutual-lethal-single-survivor-control",
@@ -23,6 +23,6 @@
       "source_case": "f-mutual-lethal-same-tick",
       "actor_1_vitality": 1000
     },
-    "expected": "actor 1 can survive the first strike, exposing the counteraction and terminal result"
+    "expected": "actor 1 survives the first strike and performs its same-tick counteraction"
   }
 }
