@@ -66,5 +66,13 @@
         const t = screen(n).textContent;
         check(`the ${n} screen draws`, !!document.querySelector('.ribs') && !!document.querySelector('.verso') && t.length > 400 && !/This screen broke|not built yet/.test(t), t.slice(0, 100));
     });
+    ['messages', 'people', 'tavern', 'knowledge', 'mind', 'propose'].forEach((n) => {
+        screen(n);
+        check(`the ${n} screen is drawn in the folio's own vocabulary`, document.getElementById('app').classList.contains('ported') && !!document.querySelector('.recto .title'));
+    });
+    fresh();
+    let tv = screen('tavern');
+    check('the tavern has a visible Sit button for every session', tv.querySelectorAll('[data-act="hang-out"]').length === 3);
+    check('the sessions still ahead are on the diary', /A session at The Silver Shoal, until 21:00/.test(tv.querySelector('.diary').textContent) && /A second session, until 23:00/.test(tv.querySelector('.diary').textContent));
     out.insertAdjacentHTML('beforeend', `SMOKE-PEOPLE: ${passed} passed, ${failed} failed\n`);
 })();

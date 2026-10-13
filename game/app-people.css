@@ -1,138 +1,92 @@
-/* app-people.css: the people lane's screens (messages, people, tavern, knowledge, mind, propose). Every colour and length is a token. */
-.weigh { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s3); margin-top: var(--s3); padding-top: var(--s3); border-top: 1px solid var(--rule); }
-.weigh.three { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: var(--s4); padding-top: 0; border-top: 0; }
-.weigh > div { min-width: 0; }
-.weigh dt { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.weigh dd { margin: var(--s1) 0 0; font: 600 var(--t-body) / 1.4 var(--serif); }
-.ask { align-items: center; }
-.ask .what, .pick .what { font: 600 var(--t-body) / 1.3 var(--serif); }
-.ask .cost, .pick .cost { color: var(--muted); font: 400 var(--t-small) / 1.4 var(--serif); }
-.ask .how, .know .how { color: var(--muted); font: 400 var(--t-small) / 1.45 var(--serif); margin-top: var(--s1); }
-.ask .acts { display: flex; gap: var(--s2); align-items: center; flex-wrap: wrap; justify-content: flex-end; }
-.pick { align-items: center; }
-.pick.on .what { color: var(--ink); }
-.note { margin-top: var(--s2); color: var(--muted); font: 400 var(--t-small) / 1.45 var(--serif); }
-.cols2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); align-items: start; }
-.cols2 > .section, .cols2 > div { min-width: 0; }
-h3.sub { margin: var(--s3) 0 0; font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); padding-bottom: var(--s2); border-bottom: 1px solid var(--rule); }
-.chips { display: flex; flex-wrap: wrap; gap: var(--s1); margin-top: var(--s2); }
-.tellbox .chips { margin: 0 0 var(--s2); }
-.seg .btn.on, .chips .btn.on { border-color: var(--ink); color: var(--ink); background: var(--sunken); }
+/* app-people.css: the people area's screens in the open folio (messages, people, tavern, knowledge, mind, propose). The folio's own classes (.mail, .weigh, .line2,
+   .table3, .pick, .form, .relax, .go) are drawn in app-folio.css; this file holds only what those screens add. */
 
-.winrow { display: flex; align-items: center; gap: var(--s3); margin-top: var(--s3); }
-.winbar { position: relative; flex: none; width: 160px; height: 8px; border-radius: 4px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--rule); overflow: hidden; }
-.winbar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: calc(var(--share) * 1%); background: var(--muted); }
+/* A section of a leaf: its room is set by its row count in the view (flex-grow), so a list is fitted against a size that its neighbours do not change; it is never
+   smaller than one item and its head. The 'All <things>' button stands at the head's right end. */
+body { --pg-row: 52px; --pg-mail: 224px; --pg-head: 30px; }
+.ported .pg { display: flex; flex-direction: column; flex: 1 1 0; min-height: calc(var(--pg-head) + var(--pg-row)); position: relative; }
+.ported .pg.mails { min-height: calc(var(--pg-head) + var(--pg-mail)); }
+.ported .pg.none { flex: none; min-height: 0; }
+.ported .pg > .pager { flex: 1 1 0; min-height: 0; }
+.ported .pg.top > .pager > .allbar { position: absolute; top: -6px; right: 0; padding: 0; }
+.ported .pg.top > .lh .fine { margin-right: 168px; }
+.ported .pg .pitem > .line2 { border-bottom: 1px solid var(--rule); }
+.ported .pg .pitem > .mail { margin-top: 8px; }
+.ported .pg .pitem > .relax { border-bottom: 1px solid var(--rule); }
+.ported .pg .pitem:last-child > .relax { border-bottom: 0; }
+.ported .pbody.chips { display: flex; flex-wrap: wrap; gap: 8px; align-content: flex-start; }
+.ported .toolto { display: flex; align-items: flex-start; gap: 12px; margin-top: 8px; }
+.ported .toolto .lab { padding-top: 3px; color: var(--muted); font-size: var(--c-fine); }
+.ported .toolto .pager { flex: 1 1 0; min-width: 0; flex-direction: row; align-items: flex-start; gap: 10px; }
+.ported .toolto .pbody { flex: 1 1 0; min-width: 0; max-height: 34px; }
+.ported .toolto .allbar { padding: 0; }
+.ported .mail .answers { flex-wrap: nowrap; }
 
-.tabs { display: flex; gap: var(--s4); margin: 0 0 var(--s3); border-bottom: 1px solid var(--rule); font: 400 var(--t-body) / 1 var(--serif); }
-.tabs a { padding: var(--s2) 0; color: var(--muted); text-decoration: none; }
-.tabs a.on { color: var(--ink); font-weight: 600; box-shadow: inset 0 -2px 0 var(--ink); }
+.ported .line2 .sub .ref, .ported .line2 b { font-weight: 600; }
+.ported .pg .line2 .sub { display: block; margin-left: 0; white-space: normal; overflow-wrap: anywhere; }
+.ported .line2 .muted { color: var(--muted); font-size: var(--c-fine); }
+.ported .mail .who .muted { margin-left: 6px; }
 
-.pips { display: inline-flex; gap: var(--s1); vertical-align: middle; }
-.pips i { width: 8px; height: 8px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1px var(--rule); }
-.pips i.on { background: var(--ink); box-shadow: none; }
-.phead, .prow { display: grid; grid-template-columns: minmax(150px, 1.6fr) repeat(3, minmax(100px, 1fr)) 52px 68px 92px; gap: var(--s3); align-items: baseline; padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
-.phead { margin-top: var(--s4); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.prow.sel { background: var(--sunken); }
-.prow .num, .phead .num { text-align: right; }
-.prow .rung { display: inline-flex; flex-direction: column; gap: var(--s1); align-items: flex-start; }
-.rung { display: inline-flex; gap: var(--s2); align-items: center; }
-.prow .acts2 { display: flex; gap: var(--s3); justify-content: flex-end; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.prow .detail { display: block; margin: 0; }
-.field { display: inline-block; width: 120px; padding: var(--s2) var(--s3); border: 1px solid var(--rule); border-bottom-color: var(--ink); border-radius: 4px; background: var(--surface); color: var(--ink); font: 400 var(--t-small) / 1 var(--serif); }
-.know .what { font: 400 var(--t-body) / 1.35 var(--serif); }
+/* the lists of people: a name with its sub line, the three ladders, how well you know them, the two small buttons */
+.ported .prow2 { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; column-gap: 14px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--rule); font: 400 16px / 1.3 var(--serif); }
+.ported .prow2 .nm small { margin-left: 6px; color: var(--muted); font-size: var(--c-fine); }
+.ported .prow2 .sub { grid-column: 1 / -1; margin-top: 2px; font-size: var(--c-fine); color: var(--muted); }
+.ported .krow .sub { display: block; font-size: var(--c-fine); color: var(--muted); }
+.ported .prow2.dead { color: var(--muted); }
+.ported .prow2 .kn { min-width: 36px; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); font-size: var(--c-fine); }
+.ported .lad { display: inline-flex; gap: 10px; }
+.ported .racts { display: inline-flex; gap: 6px; }
+.ported .pcol { display: block; }
+.ported .pcol .pr { gap: 8px; }
+.ported .pcol .pr .muted { margin-left: auto; margin-right: 8px; }
+.ported .pcol .pr .racts { flex: none; }
+.ported .empty.pg-empty { margin: 4px 0 0; }
+.ported .field.find { min-width: 150px; width: 170px; }
 
-.temper .axis { display: grid; grid-template-columns: 76px 64px minmax(0, 1fr) 84px; gap: var(--s2); align-items: center; padding: var(--s2) 0; border-bottom: 1px solid var(--rule); font: 400 var(--t-small) / 1.2 var(--serif); }
-.temper .axis .k { color: var(--muted); }
-.temper .axis .wl { color: var(--muted); text-align: right; }
-.temper .axis .wh { color: var(--muted); }
-.temper .axis .w { grid-column: 2 / 5; margin-top: calc(-1 * var(--s1)); font: 600 var(--t-body) / 1.2 var(--serif); }
-.temper .track { position: relative; height: 4px; border-radius: 2px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--rule); }
-.temper .track i { position: absolute; top: -4px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--surface); }
-.pick .btn.off { color: var(--muted); }
+/* beliefs: the fact and how it came, its value, how sure, how old */
+.ported .krow { display: grid; grid-template-columns: minmax(0, 1fr) auto auto 72px; column-gap: 14px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--rule); font: 400 16px / 1.3 var(--serif); }
+.ported .krow.fresh { box-shadow: inset 2px 0 0 var(--accent); padding-left: 8px; }
+.ported .krow .val { font-weight: 600; }
+.ported .krow .age { font-size: var(--c-fine); text-align: right; }
+.ported .sure { display: inline-flex; gap: 6px; align-items: center; font-size: var(--c-fine); color: var(--muted); }
+.ported .cring { width: 18px; height: 18px; flex: none; }
+.ported .cring circle { fill: none; stroke-width: 2.5; }
+.ported .cring .t { stroke: var(--sunken); }
+.ported .cring .a { stroke: var(--ink); stroke-linecap: round; }
+.ported .sc2 { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 400 var(--c-fine) / 1.4 var(--serif); color: var(--muted); }
+.ported .sc2 > span { display: inline-flex; gap: 4px; align-items: center; }
 
-/* ---- the simplified screens: cards, chips, tiles ---- */
-.cards { display: grid; gap: var(--s4); margin-top: var(--s4); }
-.card.ask .said { margin: 0; font: 400 var(--t-body) / 1.4 var(--serif); }
-.card.ask .answers { display: flex; gap: var(--s2); margin-top: var(--s3); }
-.card.ask.first { border-left: 3px solid var(--accent); }
-.gchips { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin-top: var(--s3); }
-.gchip { display: inline-flex; align-items: center; gap: var(--s1); padding: var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: 999px; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.gchip .gl { width: 14px; height: 14px; }
-.gchip b { font-weight: 400; color: var(--ink); }
-.winbar { display: block; margin-top: var(--s3); width: 100%; }
-.band { margin-top: var(--s5); }
-.band h2.tiny { margin: 0 0 var(--s2); font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); display: flex; gap: var(--s2); align-items: center; }
-.chips { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s2); align-items: center; }
-.pchip.promise .badge { margin-left: var(--s1); }
-.pgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); margin-top: var(--s4); }
-.pcell { display: grid; gap: var(--s2); padding: var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); }
-.pcell .ladders { display: flex; gap: var(--s3); align-items: center; }
-.pcell .num { margin-left: auto; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.pcell .seen { display: flex; gap: var(--s2); align-items: baseline; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.pcell .mini { margin-left: auto; display: inline-flex; gap: var(--s2); }
-.pcell .mini a { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: var(--radius); }
-.pcell .mini a:hover { background: var(--sunken); }
-.pcell .mini .gl { width: 16px; height: 16px; }
-.controls { display: flex; gap: var(--s3); flex-wrap: wrap; margin-top: var(--s4); align-items: center; }
-.field.wide { width: auto; min-width: 220px; max-width: 100%; }
-.tellrow { display: flex; gap: var(--s2); align-items: center; margin-top: var(--s3); flex-wrap: wrap; }
-.pick { display: inline-flex; align-items: center; }
-.pick.on .pchip { border-color: var(--ink); }
-.pickgo { display: inline-grid; place-items: center; width: 24px; height: 24px; color: var(--muted); }
-.pickgo .gl { width: 14px; height: 14px; }
-h1.display .sub { font-size: var(--t-body); color: var(--muted); font-weight: 400; margin-left: var(--s2); }
-.card.result .gchips { margin-top: 0; }
-.bchip { display: inline-flex; align-items: center; gap: var(--s2); padding: var(--s1) var(--s3) var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: 999px; background: var(--surface); color: var(--ink); font: 400 var(--t-small) / 1.2 var(--serif); cursor: pointer; text-align: left; }
-.bchip:hover, .bchip:focus-visible { border-color: var(--ink); }
-.bchip.fresh { box-shadow: inset 0 0 0 1px var(--accent); }
-.bchip .bn small { margin-left: var(--s2); color: var(--muted); }
-.cring { width: 18px; height: 18px; flex: none; }
-.cring circle { fill: none; stroke-width: 2.5; }
-.cring .t { stroke: var(--sunken); }
-.cring .a { stroke: var(--ink); stroke-linecap: round; }
-.adot { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); opacity: .35; flex: none; }
-.adot.a1 { opacity: .5; } .adot.a2 { opacity: .65; } .adot.a3 { opacity: .8; } .adot.a4, .adot.a5 { opacity: 1; }
-.chips.beliefs .by { font: 400 var(--t-small) / 1 var(--serif); margin-left: calc(-1 * var(--s1)); }
-.chain { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); margin-top: var(--s4); }
-.chain .arrow { color: var(--muted); display: inline-grid; place-items: center; }
-.chain .arrow .gl { width: 14px; height: 14px; }
-.terms { display: flex; gap: var(--s4); align-items: center; margin-top: var(--s5); flex-wrap: wrap; }
-.temper .axis { grid-template-columns: 76px minmax(0, 1fr) 84px; }
-.temper .axis .w { grid-column: auto; margin: 0; font: 600 var(--t-small) / 1.2 var(--serif); }
+/* the temperament: an axis from one end of a pack ladder to the other, and where you stand on it */
+.ported .temper { display: block; }
+.ported .temper .tax { display: grid; grid-template-columns: 5.4em 7em minmax(2.4em, 1fr) 7.4em 6.4em; column-gap: 8px; align-items: center; padding: 5px 0; border-bottom: 1px solid var(--rule); font: 400 var(--c-fine) / 1.2 var(--serif); }
+.ported .temper .tax .k { color: var(--muted); }
+.ported .temper .tax .lo { text-align: right; color: var(--muted); }
+.ported .temper .tax .hi { color: var(--muted); }
+.ported .temper .tax .w { font-weight: 600; text-align: right; }
+.ported .temper .track { position: relative; height: 4px; border-radius: 2px; background: var(--sunken); box-shadow: inset 0 0 0 1px var(--rule); }
+.ported .temper .track i { position: absolute; top: -4px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px var(--surface); }
 
-/* ---- instrument screens: row-cards, tables, forms ---- */
-.rowcard { margin-top: var(--s4); padding: var(--s3) var(--s4); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
-.rowcard.first { border-left: 3px solid var(--accent); }
-.rowcard header { display: flex; align-items: baseline; gap: var(--s3); }
-.rowcard header .when { margin-left: auto; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.rowcard .said { margin: var(--s2) 0 0; }
-.rowcard .winbar { margin-top: var(--s2); }
-.rowcard .weigh { margin-top: var(--s3); padding-top: var(--s2); }
-.rowcard .answers { display: flex; gap: var(--s2); margin-top: var(--s3); }
-.form { display: flex; gap: var(--s3); align-items: flex-end; flex-wrap: wrap; margin-top: var(--s3); }
-.form label { display: grid; gap: var(--s1); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-select.field { width: auto; min-width: 140px; max-width: 100%; }
-.section h2 .aside { float: right; font-weight: 400; }
-.section h2 .aside .field { padding: var(--s1) var(--s2); }
-.tbl .lad { display: inline-flex; gap: var(--s3); }
-.tbl .racts { display: inline-flex; gap: var(--s1); justify-content: flex-end; }
-.tbl tr.dim td { color: var(--muted); }
-.tbl tr.dead td { color: var(--muted); }
-.tbl tr.fresh td:first-child { box-shadow: inset 2px 0 0 var(--accent); padding-left: var(--s2); }
-.tbl .sure { display: inline-flex; gap: var(--s1); align-items: center; }
-.tbl .col { color: var(--col); }
-.tbl.temper .track { display: block; width: 120px; }
-.ref.plain { background: none; border: 0; padding: 0; font: inherit; text-align: left; cursor: pointer; color: var(--ink); }
-.ref.plain:hover { text-decoration: underline; }
-.tbl td .pchip + .pchip { margin-left: var(--s3); }
-.tbl td:first-child .pchip { white-space: nowrap; }
-.section h2 .aside { display: inline-flex; gap: var(--s2); float: right; margin-top: calc(-1 * var(--s1)); }
-.tbl td:last-child { white-space: nowrap; }
-
-/* ---- fitted screens ---- */
-.toolbar { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); flex-wrap: wrap; }
-.field.find { width: 180px; padding: var(--s1) var(--s2); }
-.form { margin-top: var(--s2); }
-.form .field.wide { max-width: 260px; }
-.rowcard { margin-top: 0; }
-.tbl.tight td, .tbl.tight th, .tbl.tight td.r, .tbl.tight th.r { padding-right: var(--s2); } .tbl.tight .lad { gap: var(--s2); }
+/* a choice drawn as the folio's radio rows: a button or a link that is a row of the pick list */
+.ported .pick button.row, .ported .pick a.row { width: 100%; border-width: 0 0 1px; border-style: solid; border-color: var(--rule); background: none; color: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.ported .pick button.row:hover, .ported .pick a.row:hover { background: color-mix(in srgb, var(--brass) 8%, transparent); }
+.ported .pick .row .sub { display: block; font-size: var(--c-fine); color: var(--muted); }
+.ported .pick .row .muted { color: var(--muted); }
+.ported .pick .row .no { font-size: var(--c-fine); }
+.ported .say { margin-top: 6px; }
+.ported .say .form { grid-template-columns: auto minmax(0, 1fr); }
+.ported .form.terms { margin-top: 4px; }
+.ported .form.terms .stepper { justify-self: start; }
+.ported .table3 .act .btn { margin: 0; }
+.ported .table3 td .ref { white-space: nowrap; }
+.ported .tellrow { justify-content: flex-start; gap: 14px; flex-wrap: nowrap; }
+.ported .tellrow .seg { margin-left: auto; }
+.ported .tellrow .field { min-width: 120px; width: 150px; }
+@media (max-width: 1300px), (max-height: 799px) {
+    body { --pg-row: 42px; --pg-mail: 178px; --pg-head: 26px; }
+    .ported .prow2, .ported .krow { font-size: 14.5px; padding: 3px 0; }
+    .ported .temper .tax { padding: 3px 0; }
+    .ported .pg .pitem > .mail { margin-top: 4px; }
+}
+@media (min-width: 1700px) and (min-height: 1000px) {
+    body { --pg-row: 62px; --pg-mail: 260px; --pg-head: 34px; }
+}
