@@ -210,8 +210,8 @@ theorem Frame.commitments {w w' : World} (f : Frame w w') (h : CommitmentsOk w) 
   exact h
 
 theorem Frame.episodes {w w' : World} (f : Frame w w') (h : EpisodesOk w) : EpisodesOk w' := by
-  unfold EpisodesOk at *
-  rw [f.nPlayers, f.episode, f.alive, f.nextEpisode, f.place]
+  unfold EpisodesOk LocationsOk at *
+  rw [f.nPlayers, f.episode, f.alive, f.nextEpisode, f.place, f.nGroups, f.address, f.nLocations]
   exact h
 
 /-- Moving an item preserves every named invariant. -/

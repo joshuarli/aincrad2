@@ -21,12 +21,18 @@ def GroupsOk (w : World) : Prop :=
       ∧ (w.dissolved g = true → w.purse g = 0 ∧ w.store g = []))
   ∧ (∀ p, p < w.nPlayers → ∀ g, w.member p = some g → g < w.nGroups ∧ p ∈ w.roster g)
 
+/-- Player positions and band addresses refer to existing content locations. -/
+def LocationsOk (w : World) : Prop :=
+  (∀ p, p < w.nPlayers → w.place p < w.nLocations)
+  ∧ (∀ g, g < w.nGroups → w.address g < w.nLocations)
+
 /-- A person in an episode is alive and the episode identity was issued; two people
 share an episode only where they are in the same place. -/
 def EpisodesOk (w : World) : Prop :=
   (∀ p, p < w.nPlayers → ∀ e, w.episode p = some e → w.alive p = true ∧ e.1 < w.nextEpisode)
   ∧ (∀ p q, p < w.nPlayers → q < w.nPlayers → ∀ e f, w.episode p = some e → w.episode q = some f →
       e.1 = f.1 → w.place p = w.place q)
+  ∧ LocationsOk w
 
 /-- A person may begin a new voluntary action only while alive and free. -/
 def World.canStart (w : World) (p : Nat) : Prop :=
@@ -63,8 +69,8 @@ theorem beginEpisode_ok (w w' : World) (p d : Nat) (hv : EpisodesOk w)
   split at h
   · rename_i hc
     injection h with h; subst h
-    obtain ⟨v1, v2⟩ := hv
-    refine ⟨?_, ?_⟩
+    obtain ⟨v1, v2, vl⟩ := hv
+    refine ⟨?_, ?_, vl⟩
     · intro q hq e he
       by_cases hqp : q = p
       · subst hqp

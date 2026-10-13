@@ -764,6 +764,7 @@ fn rule_of(message: &str) -> &'static str {
         m if m.contains("ownership") || m.contains("item identity") => "item-ownership",
         m if m.contains("group roster") || m.contains("group lifecycle") => "group-roster",
         m if m.contains("group bounds") => "group-bounds",
+        m if m.contains("player body invariant") => "player-body",
         m if m.contains("membership commitment") => "membership-commitment",
         m if m.contains("terminal commitment") => "terminal-commitment",
         _ => "unclassified",
