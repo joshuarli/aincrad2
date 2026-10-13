@@ -3,28 +3,28 @@
 Scope: the seven reproduced admission defects in `evidence-adversarial.md`, and
 the replacement register, review-certificate, mutation-subject, matrix and
 dossier execution boundaries at `c5a4e5a8`, followed by dossier `/4` source
-retention integrated from `63660312` in review merge `372df841`. This is an
+retention integrated from `63660312` in review merge `372df841`, and the
+release-corpus subject fix `65386ea5` consumed in review merge `b8227fa9`. This is an
 implementation review, not formal proof qualification or a production-engine
 audit.
 
-The review is in progress. No qualification approval certificate is created by
-this review. Only this document and disposable probes under `.work/tmp` are
+The bounded review is complete. No qualification approval certificate is created
+by this review. Only this document and disposable probes under `.work/tmp` are
 written. Synthetic certificates used by admission tests are confined to scratch.
 
 ## Findings
 
-Follow-up: release-corpus binding fix `65386ea5` is under independent recheck.
-Its `/3` detection records have a separate `release-corpus` subject variant and
-an explicit selected workload. The following R1 reproduction describes the
-pre-fix commits; its final verdict will be updated after the same admission
-probe and alternate-valid-release controls run against the fix.
-
-Verdict at the reviewed commits: fix R1 before release-corpus mutation credit is
-called current. The original seven minimized defect classes have direct
-replacement guards; the materialized release remains an uncovered execution
+No open finding remains in the reviewed admission changes. R1 is closed by the
+independently rechecked `65386ea5` fix. The original seven minimized defect
+classes have direct replacement guards, including the materialized release
 subject within E4. No additional `/4` snapshot admission defect was confirmed.
+This is not approval of a complete dossier, the production engine, formal proof
+claims, or the separately planned mutation-certificate export integration.
 
-### R1 · P2 · Release-corpus mutation credit omits the executed release
+### R1 · resolved · Release-corpus mutation credit omitted the executed release
+
+Originally P2, reproduced against `c5a4e5a8`. The source coordinates and failing
+results below refer to that pre-fix revision.
 
 - **Area:** Data
 - **Where:** `verification/adapter/src/mutation.rs:574`,
@@ -66,6 +66,38 @@ the frozen release came from
 `/home/josh/d/aincrad2/.work/evidence/mutation-runner-extra-release-pinned/release/shipped`.
 Neither source was modified.
 
+Resolution at `65386ea5`: mutation detection records now require schema `/3`;
+release-corpus has its own strict `ReleaseCorpus` subject variant and explicit
+`DetectionWorkload`. `expected_detection` at `mutation.rs:401` rejects a missing
+release workload or one attached to an unrelated command. The selected
+`release/shipped` is fully inspected and its complete tree digest is pinned at
+`mutation.rs:529`. Admission recomputes that digest from the selected evidence
+store. `wrong_recipes` at `mutation.rs:1307` uses the canonical selected root,
+overrides ambient `A2_EVIDENCE_ROOT`, removes `A2_CARDINAL`, and rechecks the
+release after child execution. No absent release can trigger an implicit rebuild
+and receive historical credit through this path.
+
+The same admission probe was adapted only to supply the required explicit
+workload and construct its `/3` specimen after copying and inspecting the
+selected release. Its final rejection assertion now passes. A current valid
+release yields `Pass`; the original corrupt payload yields
+`Fail ["invalid shipped release: content.pack length 30, expected 500008"]`.
+Source, recipe and oracle edits all yield `Fail`; restoring each restores
+`Pass`. A second genuine release, materialized by the existing content compiler
+with seven players and one floor, passes `a2_release::inspect` but invalidates
+the old record specifically on `release_blake3`. Selecting it in a different
+evidence store, while copying identical old records and baseline bytes, also
+yields `Fail`.
+
+Additional controls reject schema `/2`, a schema `/3` generic `oracle-compared`
+subject without a release role, and a release digest replaced by the adapter's
+digest. The nonempty child probe emits one named detector result and confirms
+the selected canonical evidence root and absence of `A2_CARDINAL` even when the
+outer process supplies wrong ambient paths. Selecting a different valid release
+with the original pinned digest is rejected before this command runs. These
+are real admission and subprocess-boundary probes; they do not claim a fresh
+production mutant execution.
+
 ## Checks cleared
 
 The current actual-module regressions for duplicate status keys, escaped
@@ -98,10 +130,10 @@ The original findings recheck as follows:
 - E3: changed statement, profile tree, registry fingerprint, or any other
   reviewed claim field invalidates the old certificate. Missing certificates
   remain `NotRun`; a document alone cannot mint approval.
-- E4: physical engine-source and recipe edits invalidate current semantic
-  records, and older unbound records are rejected. R1 retains the narrower
-  materialized-release omission; a source digest alone does not describe the
-  complete detector workload.
+- E4: physical engine-source, recipe, oracle and materialized-release edits
+  invalidate current semantic records, and older unbound records are rejected.
+  The complete release workload has its own role; its identity is not inferred
+  from a source or recipe digest.
 - E5: identical information bytes cannot credit a different contract. The
   nominated case-contract map, reported contract census and policy entries are
   checked separately; omitted or unknown mappings are rejected.
@@ -140,8 +172,9 @@ Probes import the current status, profiles, registers, evidence, matrix, checks,
 dossier, policy, reproduction and wire modules. Workflow was included for the
 initial group-owner test. It was excluded after `/4` because its missing
 `Input.retention` constructor migration was a known separate owner fix; no
-workspace compile success is claimed. The mutation module
-is a scratch byte copy with a private corpus-key probe exposed and one relative
+workspace compile success is claimed. The follow-up merge includes that owner
+constructor fix, but no workspace build was added to this review. The mutation module
+is a scratch byte copy with private corpus-key and command-boundary probes exposed and one relative
 fixture path adjusted; its admission and subject implementations are unchanged.
 Empty operation/coverage registry stubs satisfy unrelated compile dependencies;
 the reported checks do not call those stubs. Existing split metadata/library
@@ -164,7 +197,22 @@ The document check completed with zero errors; warnings concerned disposable
 probe references, code references containing line suffixes, and the existing
 presentation alias context.
 
-The R1 rejection assertion deliberately fails on the reviewed implementation.
+The R1 rejection assertion failed on the pre-fix implementation and passes on
+`65386ea5`. The follow-up also passed the six focused owner regressions for
+inspected release workload selection, before/after execution identity, absent
+workloads, per-expectation workload typing, non-release batch isolation and old
+unbound detection records. Its scratch compiler links the matching cached
+Cardinal library to materialize the second valid release; no Rust production
+build is needed for that operation. The exact independent follow-up command is:
+
+```sh
+A2_EVIDENCE_ROOT=/does-not-exist/ambient-release \
+A2_CARDINAL=/does-not-exist/ambient-builder \
+.work/tmp/evidence-probe-fixed \
+  recheck_mutation_admission_retains_release_corpus_after_subject_changes \
+  --exact --nocapture
+```
+
 No production build, workspace suite, live PostgreSQL, performance measurement,
 formal proof audit, complete dossier creation, second-environment replay or
 fresh full mutation execution ran. Trusted stable parents and trusted recipes
