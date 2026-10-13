@@ -304,7 +304,13 @@ fn sheet_in<'a>(html:&'a str,key:&str)->&'a str {
 /// `own` is the term's own template, which carries the tooltip.
 fn folded_sheet(kept:&str,key:&str,own:&str)->String {
     let opening=format!("<div class=\"fold\" data-fold=\"{key}\">");
-    let from=kept.find(&opening).expect("a folded term is held where it is folded")+opening.len();
+    let tip=own.split("data-tip=\"").nth(1).map_or("",|rest|rest.split('"').next().unwrap());
+    // A term the sheet it is kept under draws itself (a part of a body, a creature's natural weapon) has no block there:
+    // what it says of itself is its tooltip.
+    let Some(from)=kept.find(&opening).map(|at|at+opening.len()) else {
+        assert!(own.contains(" data-parent="),"a folded term is held where it is folded");
+        return format!("<p class=\"lede\">{tip}</p>");
+    };
     let (mut depth,mut end)=(1,from);
     while depth>0 {
         let close=kept[end..].find("</div>").expect("a block closes");
@@ -314,7 +320,6 @@ fn folded_sheet(kept:&str,key:&str,own:&str)->String {
         }
     }
     let fold=&kept[from..end-"</div>".len()];
-    let tip=own.split("data-tip=\"").nth(1).map_or("",|rest|rest.split('"').next().unwrap());
     let body=fold.split_once("</h4>").map_or(fold,|(_,rest)|rest);
     // A term whose opening line carries links keeps it in the block; the others have it in the tooltip alone.
     if body.starts_with("<p class=\"lede\">") {body.to_owned()} else {format!("<p class=\"lede\">{tip}</p>{body}")}
@@ -2818,7 +2823,7 @@ fn a_thing_and_a_creature_with_a_picture_carry_it_and_the_page_holds_it_once() {
     let library=ctx.library();
     let named:Vec<&str>=library.split("<template data-sheet=\"").skip(1).filter(|entry|entry.split('>').next().unwrap().contains("data-icon=\"0\"")).map(|entry|entry.split('"').next().unwrap()).collect();
     // The item, the piece it is in a fight, and the creature each name their picture; a thing with no file names none.
-    assert!(named.contains(&Ref::Kind(item).key().as_str())&&named.contains(&Ref::Monster(monster).key().as_str())&&!named.contains(&Ref::Kind(bare).key().as_str())&&named.len()==3,"an item's entry, its fight counterpart's and a creature's each name their picture: {named:?}");
+    assert!(named.contains(&Ref::Kind(item).key().as_str())&&named.contains(&Ref::Monster(monster).key().as_str())&&!named.contains(&Ref::Kind(bare).key().as_str())&&named.len()==4,"an item's entry, its fight counterpart's, a creature's and its kind's each name their picture: {named:?}");
     let used=ctx.icons.take();
     assert_eq!(used.len(),1,"two entries of one image are one table row");
     let table=super::icons::table(&saved.codex.lore.icons,&used);

@@ -994,6 +994,14 @@ creature; the rest under a glossary part (`glossary-conditions`, `-stats`, `-wor
 however often mentioned and however many tabs open it; a mention carries only its key, so file size grows with entities and
 terms, not mentions.
 
+**What a creature fights by.** The exceptions are the rules a kind of combatant fights by, which are sheets drawn as the
+thing they are titled with (`report/codex/bestiary.rs`, `templates/bestiary.html`): the kind itself (its blows as one
+bar, its moves as bars on one scale of ticks with their tells on them, its armor, weapons and doctrine), one move (the
+tells an opponent can read, tick by tick), a doctrine (its rules in the order the engine tries them and every kind that
+fights by it) and a body plan (the split of the blows that land and its parts as a tree). A part of a body and a
+creature's natural weapon are drawn inside the sheet they belong to, so a mention opens that sheet and no block of its
+own is folded in. A kind whose creature this tab has not reached stays a folded term.
+
 ### Notable events, works, kitchen and expeditions
 
 After its chapters a tab lists the notable things of its stretch in two sections chosen alike: **Notable events**
