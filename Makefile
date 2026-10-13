@@ -176,6 +176,7 @@ verification-check: ## Lean proofs: build, axiom and statement audit, kernel rep
 		lake env lean StoryReaderTests.lean; \
 		lake env lean NarrationReaderTests.lean; \
 		lake env lean WorldPackReaderTests.lean; \
+		lake env lean BattlePackReaderTests.lean; \
 		lake env lean ReleaseReaderTests.lean; \
 		lake exe audit --registry ../contracts/registry --closure-of Aincrad; \
 		lp=$$(lake env printenv LEAN_PATH); \
