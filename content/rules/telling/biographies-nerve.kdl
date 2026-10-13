@@ -10,6 +10,8 @@ template "biography-nerve-held-3" { text "Stood up to {cause} in {location}; it 
 template "biography-nerve-turned-back" { text "Could not face going on in {location}, and {other} turned back for them." }
 template "biography-nerve-pushed-on" { text "Asked to turn back in {location}, and {other} pushed on past them." }
 template "biography-nerve-confided" { text "Found someone to confide in: {other}."; many "Returned to {other} to confide {times}." }
+// Where the life's lines already tell the breaks and the mark they left, the course is only the level reached.
+template "biography-nerve-level" { text "Reached nerve level {level}." }
 template "biography-nerve-course" { text "Reached nerve level {level}: they broke {breaks} and held {holds}. It left its mark: {marks}." }
 template "biography-nerve-course-broke" { text "Reached nerve level {level}: they broke {breaks}. It left its mark: {marks}." }
 template "biography-nerve-course-held" { text "Reached nerve level {level}: they held {holds}. It left its mark: {marks}." }
