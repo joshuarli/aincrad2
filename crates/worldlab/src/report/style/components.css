@@ -411,7 +411,7 @@
 /* The hit's own box is wider than its line, so that its hover shade reaches past the rule under it. */
 .search-results a { display: flex; align-items: baseline; margin: 0 calc(-1 * var(--s2)); padding: var(--s2); gap: var(--s2); color: var(--ink); font: 400 var(--t-body) / 1.55 var(--serif); text-decoration: none; }
 .search-results a:hover, .search-results a:focus-visible { background: var(--sunken); }
-.search-results .ic { align-self: center; margin-right: 0; }
+.search-results .ic { align-self: center; }
 .search-results strong { font-weight: 600; }
 .search-what { margin-left: auto; color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); white-space: nowrap; }
 

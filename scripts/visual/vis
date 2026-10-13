@@ -58,6 +58,15 @@ While `mocks_world` differs from `runs.90d.final_hash` the mocks are stale: the 
 another world's picture; budgets stay enforced. Redrawing the mocks from the current world means
 recording its hash in `mocks_world`, which ends both and enforces parity and the targets.
 
+Overlays. A surface of kind `overlay` is not a stored sheet: the search dialog and a hover card are
+reached by `ui`, a recipe the probe plays on the page ({ui: search, query} types a query; {ui: tip,
+mention, gone?, like?} opens the card of the first on-screen mention of that kind, or of the one whose
+card reads most like `like`, the mock's words). The real overlay is shot in a 1440x1000 window, set at
+the window's corner and cut to its own box; the mock is shot whole and cut to `mock_element`
+({selector, index, pseudo}: the nth match, or the card a `data-tip` draws with `pseudo`). Height, text,
+labels and odiff are then judged on those two boxes with the gates every surface has. `fixed` keeps an
+overlay out of `vis pins`; an overlay has no address.
+
 Pins (`vis pins`). Each mocked sheet is pinned to the subject whose stored sheet in the pristine
 page is comparable in size to the mock (`size_proxy`: a battle's moves, otherwise entries,
 the mock's being its rows plus its "and N more"; comparable is within half the mock's count or

@@ -1408,8 +1408,10 @@
    "mock_element": {
     "selector": ".search"
    },
-   "baseline_odiff_percent": 100.0,
-   "budget_odiff_percent": 100.0
+   "baseline_odiff_percent": 45.39,
+   "budget_odiff_percent": 6.97,
+   "mock_height": 492,
+   "baseline_real_height": 608
   },
   {
    "name": "overlay-tip-player",
@@ -1430,8 +1432,17 @@
     "index": 0,
     "pseudo": "::after"
    },
-   "baseline_odiff_percent": 100.0,
-   "budget_odiff_percent": 100.0
+   "baseline_odiff_percent": 34.85,
+   "budget_odiff_percent": 34.85,
+   "mock_height": 34,
+   "baseline_real_height": 34,
+   "note": "measured before the build at 33.71% and 23.03%; the card now has the mock's side padding but keeps 'in fighting' after the place (the mock's bare '#33' predates that fix), so it is 59 px wider than the mock's and the odiff is that width and the subject's own words",
+   "waivers": [
+    {
+     "gate": "parity",
+     "reason": "the card's words are the subject's own: the nearest card to the mock's is another person's"
+    }
+   ]
   },
   {
    "name": "overlay-tip-item",
@@ -1451,8 +1462,10 @@
     "index": 1,
     "pseudo": "::after"
    },
-   "baseline_odiff_percent": 100.0,
-   "budget_odiff_percent": 100.0
+   "baseline_odiff_percent": 46.98,
+   "budget_odiff_percent": 6.79,
+   "mock_height": 51,
+   "baseline_real_height": 34
   },
   {
    "name": "overlay-tip-fallen",
@@ -1473,8 +1486,17 @@
     "index": 2,
     "pseudo": "::after"
    },
-   "baseline_odiff_percent": 100.0,
-   "budget_odiff_percent": 100.0
+   "baseline_odiff_percent": 27.23,
+   "budget_odiff_percent": 27.23,
+   "mock_height": 34,
+   "baseline_real_height": 34,
+   "note": "measured before the build at 33.71% and 23.03%; the card now has the mock's side padding but keeps 'in fighting' after the place (the mock's bare '#33' predates that fix), so it is 59 px wider than the mock's and the odiff is that width and the subject's own words",
+   "waivers": [
+    {
+     "gate": "parity",
+     "reason": "the card's words are the subject's own: the nearest card to the mock's is another person's"
+    }
+   ]
   }
  ],
  "unmocked": [
