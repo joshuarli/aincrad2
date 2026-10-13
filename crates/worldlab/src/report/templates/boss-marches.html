@@ -1,0 +1,23 @@
+{#
+  Who came for a boss, on the days of the run. With few marches each is a lane: a ring where it mustered,
+  a diamond where it went in, who called it and how it ended, and a dotted line at the day the boss fell.
+  With many, one strip of days (a ring for each march, a diamond for the one that took it) and the rows
+  that were kept follow. Every position is a number of days; the stylesheet turns it into a place.
+#}
+{% if lanes %}
+<div class="strip" style="--max: {{ days }}">
+    {% if fell %}<div class="fell" style="--d: {{ fell.day }}"><b>{{ fell.said }}</b></div>{% endif %}
+    {% for row in rows %}
+    <div class="lane{% if row.with %} tall{% endif %}"><span class="k">{{ row.label }}</span><span class="dot" style="--d: {{ row.mustered }}"></span>{% if row.went is not none %}<span class="dot went" style="--d: {{ row.went }}"></span>{% endif %}<span class="txt{% if row.left %} l{% endif %}" style="--d: {{ row.day }}">{{ row.said }}</span>{% if row.with %}<span class="txt detail{% if row.left %} l{% endif %}" style="--d: {{ row.day }}">{{ row.with }}</span>{% endif %}</div>
+    {% endfor %}
+    <div class="axis"><span class="k detail">Day</span>{% for tick in ticks %}<span style="--d: {{ tick }}">{{ tick }}</span>{% endfor %}</div>
+</div>
+{% else %}
+<div class="dstrip" style="--max: {{ days }}" role="img" aria-label="Marches against it by day">
+    {% for mark in marks %}<span class="m{% if mark.took %} boss{% else %} ring{% endif %}" style="--d: {{ mark.day }}"></span>{% endfor %}
+    {% if took %}<span class="w{% if took.left %} l{% endif %}" style="--d: {{ took.day }}">{{ took.said }}</span>{% endif %}
+    {% for word in said %}<span class="w{% if word.left %} l{% else %} r{% endif %}" style="--d: {{ word.day }}">{{ word.said }}</span>{% endfor %}
+</div>
+<div class="dtick" style="--max: {{ days }}">{% for tick in ticks %}<span style="--d: {{ tick }}">{{ tick }}</span>{% endfor %}</div>
+{{ rows }}
+{% endif %}

@@ -2,20 +2,18 @@
    Names and wounds take the meaning colors of the system; a move's working opens under its line. */
 .stacks { align-items: start; margin-top: var(--s4); }
 .stack { display: flex; flex-direction: column; gap: var(--s3); }
-/* A side of four or more is set two cards to a row, one side under the other. */
+/* A side of many is set two cards to a row, one side under the other. */
 .stacks.spread { grid-template-columns: 1fr; gap: var(--s3); }
 .stacks.spread .stack { display: block; column-count: 2; column-gap: var(--s3); }
 .stacks.spread .card { break-inside: avoid; margin-bottom: var(--s3); }
 .stacks.spread .card:last-child { margin-bottom: 0; }
 .card { border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s3); }
-.card .who { display: flex; justify-content: space-between; align-items: center; gap: var(--s2); }
+.card.foe { background: var(--sunken); }
+.card .who { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s2); }
 .card .who .name { font-weight: 600; }
 .card .detail { font: 400 var(--t-small) / 1.45 var(--serif); color: var(--muted); }
-.card .who .detail { margin-left: var(--s2); }
 .card .tags { display: flex; gap: var(--s1); flex: none; }
-/* A creature wears its picture large, in front of its name; the fallen are told by the name alone. */
-.card.foe .name .ref { display: inline-flex; align-items: center; }
-.card.foe .name .ic { width: 40px; height: 40px; margin-right: var(--s2); }
+/* The fallen are told by the name alone: muted, with a dagger. */
 .card[data-gone] .name .ref { color: var(--muted); }
 .card[data-gone] .name::after { content: "\2020"; margin-left: var(--s1); color: var(--bad); font-size: var(--t-small); vertical-align: super; }
 
@@ -24,19 +22,37 @@
 .mrow .mv { text-align: right; color: var(--ink); }
 .mrow .meter { display: block; width: 100%; }
 
-.card .tally { display: flex; gap: var(--s4); margin-top: var(--s2); }
-.card .tally .k { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
-.card .tally .v { font: 600 var(--t-body) / 1.4 var(--serif); margin-top: var(--s1); }
-
-/* Short lines inside a card: what they did, what was done to them, how they went in. */
+/* Short lines inside a card: what they did, how they went in, what was put on them. */
 .card p.line { margin-top: var(--s2); }
-.card p.line + p.line { margin-top: var(--s1); }
 .card .line .k { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); margin-right: var(--s2); }
-.card .carried { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); margin-top: var(--s2); }
-.card .carried > span { white-space: nowrap; }
+/* A status is a word in the color of what it did to the one who has it. */
+.st-bad { color: var(--bad); }
+.st-good { color: var(--good); }
+/* Carried things are pictures: the name is the tooltip, and stays in the link for whoever reads it; a count follows
+   when there are several. */
+.card .gear { display: flex; flex-wrap: wrap; gap: var(--s2) var(--s3); margin-top: var(--s2); }
+.card .gear > span { white-space: nowrap; }
+.card .gear .ic { margin-right: 0; width: 24px; height: 24px; vertical-align: -7px; }
+.card .gear .n { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); margin-left: var(--s1); }
+.card .gear .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* What each came away with, the one shared sum, in the col color. */
+.col-n { color: var(--col); font-weight: 600; }
 
-/* The log: rounds of one move to a line. A line is a sentence; a move's working opens inline
-   under it, the one disclosure the page allows. */
+/* The fight in one figure: the party's blows above a line and the opponents' below it, a column for each move, and
+   the tide under them. Sides take the colors their names take. */
+.fight-overview .bar.us { fill: var(--c-player); }
+.fight-overview .bar.them { fill: var(--c-creature); }
+.fight-overview .tide.us { fill: color-mix(in srgb, var(--c-player) 35%, var(--surface)); }
+.fight-overview .tide.them { fill: color-mix(in srgb, var(--c-creature) 35%, var(--surface)); }
+.fight-overview .brk { stroke-dasharray: 2 3; }
+.figure.fight-overview svg text.who.us { fill: var(--c-player); }
+.figure.fight-overview svg text.who.them { fill: var(--c-creature); }
+.figure.fight-overview svg text.fall { fill: var(--bad); }
+
+/* The log: rounds of one move to a line. A line is a sentence; a move's working opens inline under it, the one
+   disclosure the page allows. A closed line ends in a plus, the open one in a minus. */
+.section[data-section="log"] > h2 { display: flex; justify-content: space-between; }
+.section[data-section="log"] > h2 .hint { font-weight: 400; }
 .round { margin-top: var(--s3); }
 .round > h3 { font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); padding-bottom: var(--s2); border-bottom: 1px solid var(--rule); }
 .log { list-style: none; padding: 0; }
@@ -44,12 +60,15 @@
 .log .beat, .log .hit > summary { display: flex; gap: var(--s3); padding: var(--s1) 0; }
 .log .hit > summary { cursor: pointer; list-style: none; }
 .log .hit > summary::-webkit-details-marker { display: none; }
-.log .hit > summary::after { content: "calculation"; flex: none; margin-left: auto; padding-left: var(--s3); font: 400 var(--t-small) / 1.9 var(--serif); color: var(--muted); }
-.log .hit[open] > summary::after { content: "hide"; }
-.log .n { flex: 0 0 var(--s3); font: 400 var(--t-small) / 1.9 var(--serif); color: var(--muted); }
+.log .hit > summary::after { content: "+"; flex: none; margin-left: auto; padding-left: var(--s3); color: var(--muted); }
+.log .hit[open] > summary::after { content: "\2212"; }
+.log .n { flex: 0 0 var(--s4); font: 400 var(--t-small) / 1.9 var(--serif); color: var(--muted); }
+/* A move's number is in the color of the side that struck it, so a column of the figure finds its line. */
+.log .n.us { color: var(--c-player); font-weight: 600; }
+.log .n.them { color: var(--c-creature); }
 .log .said { flex: 1; }
-.log .tide { display: block; font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); }
-.log .turn .n, .log .turn .tide { color: var(--accent); font-weight: 600; }
+.log .beat .said { color: var(--muted); font-style: italic; }
+.log .last .n { color: var(--accent); }
 
 /* What a line says, colored by what it means: damage by its size, wounds and harmful statuses
    red, helpful statuses green, misses and grazes muted, the kill red and bold. */
@@ -63,7 +82,7 @@
 .miss, .graze, .mark { color: var(--muted); }
 .kill { color: var(--bad); font-weight: 600; }
 /* A name inside a colored word keeps the word's color: the meaning is the status or wound, not the term's kind. */
-.status a, .wound a, .kill a, .miss a, .graze a { color: inherit; }
+.status a, .wound a, .kill a, .miss a, .graze a, .st-bad a, .st-good a { color: inherit; }
 
 /* A term the log names is a link like any other in it: ink, underlined in the rule color. What the
    term is (a technique's rank, a wound's family) is the card's or the line's to say, by color words. */
@@ -85,3 +104,34 @@
 .facts.compact > div { display: grid; grid-template-columns: 120px minmax(0, 1fr); column-gap: var(--s3); padding: 0; border: 0; }
 .facts.compact dt { color: var(--muted); font-weight: 600; }
 .facts.compact dd { margin: 0; font-size: inherit; }
+
+/* Who came for a boss. With few marches, a lane for each on the days of the run: a ring where it mustered, a
+   green diamond where it went in, who called it and how it ended, and a dotted line at the day the boss fell. */
+.strip { position: relative; margin-top: var(--s4); padding-left: var(--s5); }
+.strip .lane { position: relative; height: var(--s5); }
+.strip .lane.tall { height: 56px; }
+.strip .lane::before { content: ""; position: absolute; left: 0; right: 0; top: 20px; height: 1px; background: var(--rule); }
+.strip .k { position: absolute; left: calc(var(--s5) * -1); top: 13px; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.strip .k a { color: var(--muted); }
+.strip .dot { position: absolute; left: calc(var(--d) / var(--max, 30) * 100%); top: 20px; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--c-boss); }
+.strip .dot.went { box-shadow: none; border-radius: 0; background: var(--good); transform: rotate(45deg) scale(.8); }
+.strip .txt { position: absolute; left: calc(var(--d) / var(--max, 30) * 100% + var(--s3)); top: 20px; transform: translateY(-50%); white-space: nowrap; font: 400 var(--t-body) / 1.3 var(--serif); background: var(--surface); padding: 0 var(--s1); }
+.strip .txt .detail { margin-left: var(--s1); }
+.strip .txt.detail { font-size: var(--t-small); line-height: 1.3; }
+.strip .txt + .txt { top: 42px; }
+.strip .txt.l { left: auto; right: calc(100% - var(--d) / var(--max, 30) * 100% + var(--s3)); }
+.strip .fell { position: absolute; left: calc(var(--s5) + var(--d) / var(--max, 30) * (100% - var(--s5))); top: 0; bottom: 20px; border-left: 1px dotted var(--accent); }
+.strip .fell b { position: absolute; top: -18px; left: var(--s2); white-space: nowrap; font: 600 var(--t-small) / 1 var(--serif); color: var(--accent); }
+.strip .axis { position: relative; height: 20px; border-top: 1px solid var(--rule); }
+.strip .axis span { position: absolute; left: calc(var(--d) / var(--max, 30) * 100%); top: var(--s1); transform: translateX(-50%); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.strip .axis .k { left: calc(var(--s5) * -1); top: var(--s1); transform: none; }
+/* With many marches, one strip of days: a ring for each that mustered and a diamond for the one that took it. */
+.dstrip { position: relative; height: 56px; margin-top: var(--s3); border-bottom: 1px solid var(--rule); }
+.dstrip .m { position: absolute; left: calc(var(--d) / var(--max, 30) * 100%); bottom: 0; width: 7px; height: 7px; margin: 0 0 -4px -4px; border-radius: 50%; background: var(--muted); }
+.dstrip .m.ring { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--c-boss); }
+.dstrip .m.boss { border-radius: 0; background: var(--good); transform: rotate(45deg); }
+.dstrip .w { position: absolute; left: calc(var(--d) / var(--max, 30) * 100%); bottom: 24px; transform: translateX(-50%); white-space: nowrap; font: 400 var(--t-small) / 1 var(--serif); }
+.dstrip .w.l { transform: translateX(-100%); }
+.dstrip .w.r { transform: none; }
+.dtick { position: relative; height: var(--s3); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.dtick span { position: absolute; top: var(--s1); left: calc(var(--d) / var(--max, 30) * 100%); transform: translateX(-50%); }

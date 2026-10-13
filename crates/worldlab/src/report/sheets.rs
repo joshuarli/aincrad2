@@ -969,7 +969,9 @@ impl<'a> Ctx<'a> {
             let engage=self.pack().bodies[self.pack().species[mirrored.species.index()].body.index()].engage;
             sheet=sheet.highlight("Engages",format!("{engage} at once"));
         }
-        sheet=sheet.highlight("Guarded by",self.mention(Ref::Monster(boss.sentinel))).highlight("Last blow wins",self.mention(Ref::Kind(boss.reward)));
+        // Once it has fallen the prize is a piece someone holds, and its link says whose it now is.
+        let prize=fallen.and_then(|_|saved.world.items.iter().find(|piece|piece.kind==boss.reward)).map_or(Ref::Kind(boss.reward),|piece|Ref::Gear(piece.id));
+        sheet=sheet.highlight("Guarded by",self.mention(Ref::Monster(boss.sentinel))).highlight("Last blow wins",self.mention(prize));
         // The forms of the fight as one gauge: each as wide as the share of its strength it lasts, with what it brings.
         let phases:Vec<Value>=boss.phases.iter().enumerate().map(|(index,phase)| {
             let start=if index==0 {1000} else {i64::from(phase.below_hp.get())};
@@ -991,49 +993,15 @@ impl<'a> Ctx<'a> {
                 let short=name.to_lowercase().strip_prefix(&format!("{own} ")).map(str::to_owned).filter(|_|!own.is_empty()).unwrap_or(name);
                 self.mention_as(Rule::Status(status),&short)
             });
-            let at=if index==0 {"from the start".to_owned()} else {format!("below {}",scales::percent(i64::from(phase.below_hp.get())))};
+            // The first form lasts from the start, which the gauge itself says; the later ones name where they begin.
+            let at=if index==0 {String::new()} else {format!("below {}",scales::percent(i64::from(phase.below_hp.get())))};
             let fill=match (index,start) {(0,_)=>"hp-high",(_,start) if start>=400=>"hp-mid",_=>"hp-low"};
-            context! {at,said=>html(match status {Some(status)=>format!("{}; it becomes {status}",escape(&said)),None=>escape(&said)}),width=>start-end,fill}
+            context! {at,said=>html(match status {Some(status)=>format!("{}; {status}",escape(&said)),None=>escape(&said)}),width=>start-end,fill}
         }).collect();
         sheet=sheet.section("phases","",None,self.assets.render("blocks.html",context! {blocks=>vec![context! {is=>"phases",phases}]}));
-        // Everyone who came for it: each march that mustered, then the attempts no march was behind.
-        let mut companies:Vec<&a2_analysis::ties::RaidCompany>=self.groups().raids.iter().filter(|company|company.boss==id).collect();
-        companies.sort_by_key(|company|(company.formed,company.raid));
-        let mut rows:Vec<Row>=companies.iter().enumerate().map(|(at,company)|{
-            let nth=at+1;
-            let ordinal=if (1..=10).contains(&nth) {self.say_plain(&format!("ordinal-{nth}"),&[])} else {super::livelihood::ordinal(&saved.world.telling,nth)};
-            let name=self.mention_as(Ref::Raid(company.raid),&format!("The {ordinal} march"));
-            let took=matches!(company.outcome,RaidOutcome::Cleared(_));
-            let name=if took {format!("<strong>{name}</strong>")} else {name};
-            let (day,ending)=match company.outcome {
-                RaidOutcome::Cleared(at)=>(at.day(),"<span class=\"good\">took it</span>"),
-                RaidOutcome::Repelled(at)=>(at.day(),"turned back"),
-                RaidOutcome::BrokeUp=>(company.formed.day(),"broke up"),
-                RaidOutcome::Mustered=>(company.formed.day(),"mustered"),
-            };
-            // The march that took it says who went in with its caller, where the run kept the outing.
-            let mut in_with:Vec<PlayerId>=Vec::new();
-            if took {
-                for outing in saved.world.expeditions_of_raid(company.raid) {
-                    for member in &outing.members {if *member!=company.leader&&!in_with.contains(member) {in_with.push(*member);}}
-                }
-            }
-            let said=if in_with.is_empty() {format!("called by {}, {} mustered",self.mention(Ref::Player(company.leader)),company.mustered.len())} else {
-                let names=in_with.iter().take(3).map(|member|self.mention(Ref::Player(*member))).collect::<Vec<_>>().join(" and ");
-                format!("called by {}; {names} went in with them",self.mention(Ref::Player(company.leader)))
-            };
-            Row::Plain {name,detail:format!(" {said}"),value:format!("<span class=\"detail\">Day\u{a0}{day} · {ending}</span>")}
-        }).collect();
-        for fight in saved.world.fights.iter().filter(|fight|fight.boss==Some(id)&&!companies.iter().any(|company|Some(company.raid)==fight.raid)) {
-            let who=fight.players.iter().take(3).map(|player|self.mention(Ref::Player(*player))).collect::<Vec<_>>().join(", ");
-            rows.push(Row::Plain {name:self.mention(Ref::Fight(fight.id)),detail:format!(" {who}"),value:format!("<span class=\"detail\">Day\u{a0}{} · {}</span>",fight.time.day(),super::fight::result_name(fight.result).0.to_lowercase())});
-        }
-        // The last of the five stands for the end of it, so a long list keeps what settled it.
-        let more=rows.len().saturating_sub(super::skeleton::MAX_ROWS);
-        if more>0 {rows.drain(super::skeleton::MAX_ROWS-1..rows.len()-1);}
-        let came=self.listed(rows,|_|String::new());
-        let came=if more>0 {format!("{came}<span class=\"left-out\">and {more} more before it</span>")} else {came};
-        sheet=sheet.section("came","Who came for it, march by march",None,came);
+        // Everyone who came for it, on the days of the run.
+        let marches=self.boss_marches(id);
+        sheet=sheet.section("came","Who came for it",None,marches.html);
         // After the fall: where whoever struck it ended up, who mourned them, and where its prize lies.
         if let Some((_,by)) = fallen {
             let mut after:Vec<Row>=Vec::new();
@@ -1056,7 +1024,8 @@ impl<'a> Ctx<'a> {
                         let there=if fell_at==Some(place) {", with nobody to carry it out"} else {""};
                         after.push(Self::named_row(format!("The {prize} lies at {} still{there}",self.mention(Ref::Location(place))),String::new()));
                     },
-                    a2_sim::state::ItemOwner::Player(holder)=>after.push(Self::named_row(format!("The {prize} is {}'s now",self.mention(Ref::Player(holder))),String::new())),
+                    // The lanes of the marches and the fact of the prize already say whose it is now, so it is not said again.
+                    a2_sim::state::ItemOwner::Player(holder)=>if !marches.lanes {after.push(Self::named_row(format!("The {prize} is {}'s now",self.mention(Ref::Player(holder))),String::new()));},
                     a2_sim::state::ItemOwner::Destroyed=>after.push(Self::named_row(format!("The {prize} was lost"),String::new())),
                     _=>{},
                 }

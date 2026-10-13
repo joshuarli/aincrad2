@@ -1,8 +1,8 @@
 {% from "ui.html" import meter, tag %}
 {#
-  The fighters of a kept fight as cards, a column a side: who each was and how they stood, their
-  vitality and nerve, what they dealt and earned, what they struck with and what was done to
-  them, how they went in, and what they carried.
+  The fighters of a kept fight as cards, a column a side: who each was and how they stood (vitality
+  and nerve), what they dealt and struck with, how they went in, what was put on them, and what
+  they carried, as pictures. The fallen foe is told by the name alone, as the fallen person is.
 #}
 <div class="cols stacks{% if spread %} spread{% endif %}" data-roster>
     {% for side in sides %}
@@ -10,7 +10,7 @@
             {% for fighter in side.fighters %}
                 <div class="card{% if fighter.foe %} foe{% endif %}" data-actor="{{ fighter.actor }}" data-outcome="{{ fighter.state }}"{% if fighter.foe and fighter.fell %} data-gone{% endif %}>
                     <div class="who">
-                        <span><span class="name">{{ fighter.name }}</span>{% if fighter.role %}<span class="detail">{{ fighter.role }}</span>{% endif %}</span>
+                        <span class="name">{{ fighter.name }}</span>
                         <span class="tags">
                             {% if fighter.last_blow %}<span class="tag">{{ words.last_blow }}</span>{% endif %}
                             {% if fighter.fled %}<span class="tag">fled</span>{% endif %}
@@ -18,20 +18,15 @@
                         </span>
                     </div>
                     {% if fighter.arrived is not none %}<div class="detail">came in during round {{ fighter.arrived }}</div>{% endif %}
+                    {% if not (fighter.foe and fighter.fell) %}
                     <div class="mrow"><span>{{ words.vitality }}</span>{{ meter("hp", fighter.vitality.share, fighter.vitality.label) }}<span class="mv">{{ fighter.vitality.said }}</span></div>
+                    {% endif %}
                     {% if fighter.nerve %}<div class="mrow"><span>{{ words.nerve }}</span>{{ meter("nerve", fighter.nerve.share, fighter.nerve.label) }}<span class="mv">{{ fighter.nerve.said }}</span></div>{% endif %}
-                    {# A figure that is nothing is left out, except the kills of someone who went in to fight: no kills is a figure for them. #}
-                    <div class="tally">
-                        {% if fighter.dealt or not fighter.foe %}<div><div class="k">{{ words.dealt }}</div><div class="v">{{ fighter.dealt }}</div></div>{% endif %}
-                        {% if fighter.kills or not fighter.foe %}<div><div class="k">{{ words.kills }}</div><div class="v">{{ fighter.kills }}</div></div>{% endif %}
-                        {% if fighter.earned %}<div><div class="k">Earned</div><div class="v" data-col="{{ fighter.earned.col }}">+{{ fighter.earned.col }} col</div></div>{% endif %}
-                    </div>
-                    {% if fighter.used %}<p class="line"><span class="k">Landed</span>{{ fighter.used }}</p>{% endif %}
-                    {% if fighter.wounds %}<p class="line"><span class="k">Wounds</span>{% for line in fighter.wounds %}{% if not loop.first %}; {% endif %}{{ line }}{% endfor %}.</p>{% endif %}
-                    {% if fighter.statuses %}<p class="line"><span class="k">Statuses</span>{% for line in fighter.statuses %}{% if not loop.first %}; {% endif %}{{ line }}{% endfor %}.</p>{% endif %}
-                    {% if fighter.entered %}<p class="line"><span class="k">Entered with</span>{{ fighter.entered }}.</p>{% endif %}
+                    {% if fighter.did %}<p class="line"><span class="k">{{ words.dealt }}</span>{{ fighter.did }}</p>{% endif %}
+                    {% if fighter.came %}<p class="line"><span class="k">Came in</span>{{ fighter.came }}</p>{% endif %}
+                    {% if fighter.under %}<p class="line"><span class="k">Under</span>{% for word in fighter.under %}{% if not loop.first %} · {% endif %}{{ word }}{% endfor %}</p>{% endif %}
                     {% if fighter.earned and fighter.earned.loot %}<p class="line"><span class="k">Loot</span>{% for line in fighter.earned.loot %}{% if not loop.first %}; {% endif %}{{ line }}{% endfor %}.</p>{% endif %}
-                    {% if fighter.gear %}<div class="carried">{% for piece in fighter.gear %}<span>{{ piece }}</span>{% endfor %}</div>{% endif %}
+                    {% if fighter.gear %}<div class="gear">{% for piece in fighter.gear %}<span>{{ piece }}</span>{% endfor %}</div>{% endif %}
                 </div>
             {% endfor %}
         </div>
