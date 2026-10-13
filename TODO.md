@@ -32,4 +32,5 @@ Gaps the prototype hit against the protocol, each a contract question for the ow
 - The history page spoils the world: the prototype opens its link only after death (owner to confirm).
 - Prototype data covers only the Town of Beginnings, West Field and East Hills (levels 1 to 3, one starter policy); more floors need more captures (`scripts/visual/game_capture.py`).
 - The +2 temper (50 col and 4 bone) was quoted but never tried; "hide units" per take is a guess; Steeped Draught lands all at once instead of over hours.
+- Foe health in a fight is shown only as bands, as the protocol carries it. Design idea (needs owner and a contract change): earn the numbers. Bands by default; exact or estimated foe vitality only when something reveals it (a perception skill, a bestiary book, or fighting the same creature repeatedly: "you have learned the frenzy boar has about 90 vitality"). It keeps the information game and gives knowledge a reason to exist. Option rejected for now: expose foe vitality to every controller (it changes what simulated players decide on and the world hash).
 

@@ -32,7 +32,7 @@ body { margin: 0; height: 900px; overflow: hidden; background: var(--ground); }
 /* A line of the day: the gutter holds its time (or the head of a section), the text is prose. */
 .ent { display: grid; grid-template-columns: 96px 1fr; position: relative; }
 .ent > .g { padding-right: var(--s3); text-align: right; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); padding-top: 6px; font-variant-numeric: tabular-nums; letter-spacing: .02em; }
-.ent > .g.sc, .sc { font-family: var(--serif); font-variant-caps: all-small-caps; letter-spacing: .1em; font-size: var(--t-body); color: var(--muted); font-weight: 400; }
+.ent > .g.sc, .sc { font-family: var(--serif); font-variant-caps: all-small-caps; letter-spacing: .08em; font-size: var(--t-body); color: var(--muted); font-weight: 400; }
 .ent > .g.sc { padding-top: 3px; line-height: 1.3; }
 .ent > .t { min-width: 0; }
 .past { font-size: var(--t-body); line-height: 1.5; color: var(--muted); padding-bottom: var(--s2); }
@@ -135,13 +135,13 @@ a.go.first { font-weight: 600; text-decoration-thickness: 2px; }
 .mvl.them .n { color: var(--accent); }
 .mvl .wound { color: var(--bad); }
 .opts { position: relative; margin-top: var(--s3); }
-.axis { display: grid; grid-template-columns: 96px 126px 108px 240px 1fr; align-items: end; height: 22px; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.axis { display: grid; grid-template-columns: 96px 118px 140px 216px 1fr; align-items: end; height: 34px; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
 .axis .ax { position: relative; height: 14px; border-bottom: 1px solid var(--rule); }
 .axis .ax b { position: absolute; bottom: -1px; width: 1px; height: 5px; background: var(--muted); font-weight: 400; }
 .axis .ax span { position: absolute; bottom: 7px; transform: translateX(-50%); }
 .axis .ax .blowl { color: var(--accent); font-weight: 600; transform: translateX(-100%); padding-right: 5px; white-space: nowrap; }
 .axis .tk { padding-left: var(--s2); }
-.opt { display: grid; grid-template-columns: 96px 126px 108px 240px 1fr; align-items: center; height: 22px; position: relative; }
+.opt { display: grid; grid-template-columns: 96px 118px 140px 216px 1fr; align-items: center; height: 22px; position: relative; }
 .opt.grp { margin-top: var(--s2); }
 .opt.grp.first { margin-top: 0; }
 .opt > .g { padding-right: var(--s3); text-align: right; }
@@ -211,3 +211,8 @@ a.go.first { font-weight: 600; text-decoration-thickness: 2px; }
 .step { white-space: nowrap; }
 .step i { font-style: normal; color: var(--muted); padding: 0 var(--s2); }
 .step i.off { color: var(--rule); }
+
+.blowl { position: absolute; top: 0; font: 600 var(--t-small) / 1 var(--serif); color: var(--accent); white-space: nowrap; }
+.mn .ic.lg, .leaf .ic.lg { width: 40px; height: 40px; }
+
+.doll { flex: none; }

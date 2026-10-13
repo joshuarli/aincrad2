@@ -190,10 +190,10 @@ kbd { display: inline-grid; place-items: center; min-width: 16px; height: 16px; 
 .bar { display: grid; grid-template-columns: repeat(9, 1fr); grid-template-rows: 14px 64px; gap: 2px var(--s2); }
 .rail { display: flex; align-items: center; gap: var(--s2); border-bottom: 1px solid var(--ink-line); font: 600 var(--t-small) / 1 var(--serif); letter-spacing: .08em; text-transform: uppercase; color: var(--on-ink-quiet); white-space: nowrap; overflow: hidden; }
 .rail.none { border-bottom-color: transparent; }
-.slot { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 2px; min-width: 0; padding: 6px var(--s2) 8px; background: var(--surface); color: var(--ink); border: 1px solid var(--surface); border-radius: var(--radius); overflow: hidden; }
+.slot { position: relative; display: flex; flex-direction: column; justify-content: space-between; gap: 2px; min-width: 0; padding: 6px var(--s2) 8px; background: var(--surface); color: var(--ink); border: 1px solid var(--surface); border-radius: var(--radius); }
 .slot .nm { display: flex; align-items: center; gap: 6px; font: 600 var(--t-body) / 18px var(--serif); white-space: nowrap; min-width: 0; }
 .slot .nm span { overflow: hidden; text-overflow: ellipsis; }
-.slot kbd { flex: none; background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.slot > kbd { position: absolute; top: -9px; right: 6px; z-index: 2; height: 18px; min-width: 18px; background: var(--ink); color: var(--on-ink); border-color: var(--on-ink-quiet); }
 .slot .fx { font: 400 var(--t-small) / 14px var(--serif); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .slot .cost { display: flex; align-items: center; justify-content: space-between; gap: var(--s1); font: 600 var(--t-small) / 14px var(--serif); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .slot .cost .u { display: inline-flex; align-items: center; gap: 3px; }
@@ -205,11 +205,11 @@ kbd { display: inline-grid; place-items: center; min-width: 16px; height: 16px; 
 .slot .ph i { display: block; height: 100%; }
 .slot .ph .s { background: var(--rarity-poor); } .slot .ph .w { background: var(--ink); } .slot .ph .r { background: var(--rule); }
 .slot.cursor { box-shadow: 0 0 0 2px var(--ink), 0 0 0 4px var(--accent-lit); }
-.slot.cursor kbd { background: var(--accent); border-color: var(--accent); }
+.slot.cursor > kbd { background: var(--accent); border-color: var(--accent-lit); }
 .slot.primary { background: var(--accent); border-color: var(--accent); color: var(--surface); }
 .slot.primary .fx, .slot.primary .cost .t { color: color-mix(in srgb, var(--surface) 78%, var(--accent)); }
 .slot.primary .cost .t b { color: var(--surface); }
-.slot.primary kbd { background: var(--surface); color: var(--accent); border-color: var(--surface); }
+.slot.primary > kbd { background: var(--surface); color: var(--accent); border-color: var(--accent-lit); }
 .slot.ally { background: color-mix(in srgb, var(--surface) 80%, var(--ink)); border-color: transparent; }
 .slot.ally .nm, .slot.ally .cost { color: var(--muted); }
 .slot.off { background: transparent; border: 1px dashed var(--ink-line); color: var(--on-ink-quiet); justify-content: center; align-items: center; }

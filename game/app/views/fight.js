@@ -299,6 +299,15 @@
             <div class="count"><span>Round ${f.rounds.length + 1}</span><span class="muted">tick ${f.tick}</span></div></section>`;
     }
 
+    // What the person can honestly tell of their own work: the blows they have struck, how many landed, and the bands taken off. The foe's exact
+    // vitality is not in what a person perceives, so there is no damage total to keep (the exchanges carry bands and wounds, not figures).
+    function work(f) {
+        const strikes = f.rounds.map((r) => r.lines[0]).filter((l) => l && IS_STRIKE(l.ability));
+        if (!strikes.length) return '';
+        const landed = strikes.filter((l) => l.landed).length, off = f.bands - f.foeHp;
+        return html`<p class="line"><span class="k">Your work</span><span class="v">${landed} of ${plural(strikes.length, 'blow')} landed${off > 0 ? html` · ${plural(off, 'band')} off` : ''}</span></p>`;
+    }
+
     function foeStage(s, f, c, pop) {
         const foe = D().foes[f.kind];
         const hurtLine = f.foeHurt.length ? f.foeHurt.map((h, i) => html`${i ? ', ' : ''}<span class="wound" data-severity="${severity(h[1])}">${part(h[0])}${h[1] === 'wounded' ? '' : ` (${h[1]})`}</span>`) : html`<span class="muted">nothing you know of</span>`;
@@ -311,7 +320,7 @@
                 ${c.aiming ? html`<div class="aimplate">${bodyPlate(f, c)}<p class="line muted">From above, its head to the top. Choose where the cut goes.</p></div>` : html`
                 <div class="mrow"><span>Health</span>${pips(f)}<span class="mv">${f.foeHp === 0 ? 'Down' : `${f.foeHp} of ${f.bands} bands`}</span></div>
                 <p class="line"><span class="k">Hurt</span><span class="v">${hurtLine}</span></p>
-                <p class="line"><span class="k">It shows</span><span class="v">${reading}</span></p>`}
+                <p class="line"><span class="k">It shows</span><span class="v">${reading}</span></p>${work(f)}`}
             </div></div>`;
     }
 
