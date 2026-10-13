@@ -271,10 +271,10 @@ impl<'a> Ctx<'a> {
     fn rarity(&self,work:&Work)->String {
         let people=self.saved.world.players.len();
         match (work.largest,work.times) {
-            (Some((_,middle)),times)=>self.say_plain("works-rarity-largest",&[("{times}",times.to_string()),("{middle}",col(middle))]),
+            (Some((_,middle)),times)=>self.say_plain("works-rarity-largest",&[("{times}",grouped(u64::from(times))),("{middle}",col(middle))]),
             (None,1)=>self.say_plain("works-rarity-only",&[]),
-            (None,times) if work.first=>self.say_plain("works-rarity-first",&[("{times}",times.to_string())]),
-            (None,times)=>self.say_counted("works-rarity-among",people,&[("{times}",times.to_string()),("{with}",work.people.to_string())]),
+            (None,times) if work.first=>self.say_plain("works-rarity-first",&[("{times}",grouped(u64::from(times)))]),
+            (None,times)=>self.say_counted("works-rarity-among",people,&[("{times}",grouped(u64::from(times))),("{with}",grouped(u64::from(work.people)))]),
         }
     }
 
@@ -371,7 +371,7 @@ impl<'a> Ctx<'a> {
                     facts=facts.add("Where it bites",asks.join(" · "));
                     let tally=&world.waters[water.id.index()].tally;
                     let landed:u32=tally.caught[fish.rarity as usize].iter().sum();
-                    let mut kept=self.say_plain("works-water-kept",&[("{hours}",self.say_counted("works-hours",tally.hours,&[])),("{water}",escape(&water.name)),("{when}",self.moment.when(&self.saved.world.telling).to_string()),("{empty}",tally.empty.to_string()),("{landed}",self.say_counted("works-fish",landed,&[]))]);
+                    let mut kept=self.say_plain("works-water-kept",&[("{hours}",self.say_counted("works-hours",tally.hours,&[])),("{water}",escape(&water.name)),("{when}",self.moment.when(&self.saved.world.telling).to_string()),("{empty}",grouped(u64::from(tally.empty))),("{landed}",self.say_counted("works-fish",landed,&[]))]);
                     if water.named_fish==Some(fish.id) {kept.push_str(&self.say_plain("works-water-named",&[("{fish}",escape(&fish.name)),("{times}",self.say_counted("places-times",tally.hooked,&[])),("{lost}",tally.lost.to_string()),("{landed}",tally.landed.to_string())]));}
                     facts=facts.add("The water",kept);
                     if matches!(work.kind,N::RareCatch|N::TrophyCatch) {

@@ -301,7 +301,7 @@ impl<'a> Ctx<'a> {
         heirs.sort_by(|a,b|(a.0,&a.1).cmp(&(b.0,&b.1)));
         let heir_rows:Vec<Value>=heirs.into_iter().take(LISTED-1).map(|(_,_,said,when)|context! {said=>html(said),when}).collect();
         let mut facts=Facts::default();
-        if let Some(rent)=def.rent_weekly {facts=facts.add("Rent",format!("{rent} {} a week",self.mention(super::codex::Word::Col)));}
+        if let Some(rent)=def.rent_weekly {facts=facts.add("Rent",format!("{} {} a week",super::grouped(u64::from(rent)),self.mention(super::codex::Word::Col)));}
         if stays_ended>0 {facts=facts.add("Stays that ended",stays_ended);}
         let body=self.assets.render("household-sheet.html",context! {
             lede=>html(lede),figures=>facts.rows(),living=>living_rows,living_more=>living.len().saturating_sub(HOUSEHOLD_ROWS),

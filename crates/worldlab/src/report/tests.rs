@@ -596,6 +596,21 @@ fn a_price_in_a_told_event_sets_its_thousands_apart() {
     let said=unlinked(&ctx.told_event(&saved.world.chronicle[id.index()]));
     assert!(said.contains("paid 1,203 col for"),"{said}");
 }
+/// A boss's advised power and a remedy's lasting condition are figures like any other: thousands set apart.
+#[test]
+fn a_boss_power_and_a_condition_length_set_their_thousands_apart() {
+    let mut saved=fixture();
+    saved.content.bosses[0].recommended_power=3000;
+    let boss=saved.content.bosses[0].id;
+    let said=sheet(&context(&saved),Ref::Boss(boss));
+    assert!(said.contains("advised power 3,000")&&!said.contains("advised power 3000"),"{said}");
+    let remedy=saved.content.remedies.iter().find(|remedy|remedy.condition.is_some()).expect("the shipped shelf has a remedy that leaves a condition").clone();
+    let condition=remedy.condition.expect("it leaves one");
+    saved.content.conditions[condition.index()].lasts_minutes=1440;
+    let kind=remedy.item;
+    let said=unlinked(sheet(&context(&saved),Ref::Kind(kind)).as_str());
+    assert!(said.contains("(1,440 minutes)"),"{said}");
+}
 #[test]
 fn a_fact_in_a_chronicle_keeps_the_telling_words_and_links_each_named_argument() {
     let mut saved=fixture();

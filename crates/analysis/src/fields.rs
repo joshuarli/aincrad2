@@ -8,7 +8,7 @@ use a2_base::ids::{ItemKindId,PlayerId,SkillId};
 use a2_content::{Content,DrinkKind,ItemKind,ItemRarity,Made,making::Output,runtime::{ScaleName,SkillName}};
 use a2_protocol::{Good,Proposal};
 use a2_sim::{World,life::crafting::CRAFTS,state::{CPhase,ChronicleEvent,OStatus,Player}};
-use crate::told::{Entity,Told};
+use crate::{outings::grouped,told::{Entity,Told}};
 
 /// One person in a field: the phrases that say what they did in it, the weightiest first.
 #[derive(Clone,Debug,PartialEq,Eq)]
@@ -42,7 +42,7 @@ impl Field {
 }
 
 /// "1 chest opened", "3 chests opened".
-fn counted(count:u64,one:&str,many:&str)->Told {format!("{count} {}",if count==1 {one} else {many}).into()}
+fn counted(count:u64,one:&str,many:&str)->Told {format!("{} {}",grouped(count),if count==1 {one} else {many}).into()}
 /// A pack's name for a kind of work as a heading: "smithing" is "Smithing".
 fn heading(name:&str)->String {let name=name.replace('-'," ");let mut letters=name.chars();letters.next().map_or(String::new(),|first|first.to_uppercase().chain(letters).collect())}
 fn with_kind(lead:&str,content:&Content,kind:ItemKindId)->Told {let mut told=Told::from(lead);told.push(Told::naming(&content.items[kind.index()].name,Entity::Kind(kind)));told}
@@ -154,7 +154,7 @@ impl<'a> Read<'a> {
             let mut figures=vec![Told::from(format!("{} landed in {}",angling.caught,counted(u64::from(angling.hours),"hour","hours").text))];
             for fish in &legends {figures.push(with_kind("landed ",content,*fish));}
             if let Some(best)=best.filter(|best|!legends.contains(&best.fish)) {figures.push(with_kind(if best.grade>=5 {"best: a trophy "} else {"best: "},content,best.fish));}
-            if angling.earned>0 {figures.push(format!("{} col from the catch",angling.earned).into());}
+            if angling.earned>0 {figures.push(format!("{} col from the catch",grouped(u64::from(angling.earned))).into());}
             Some((player.id,vec![legends.len() as u64,u64::from(angling.caught),best.map_or(0,|best|content.items[best.fish.index()].rarity as u64),best.map_or(0,|best|u64::from(best.grade))],figures))
         }).collect();
         Field::ranked("Fishing",content.runtime.skill(SkillName::Fishing),"named fish landed, then fish landed",entries)
@@ -192,8 +192,8 @@ impl<'a> Read<'a> {
             let biggest=shop.iter().copied().chain(dealt.iter().map(|sale|u64::from(sale.col))).max().unwrap_or(0);
             let buyers=dealt.iter().map(|sale|sale.buyer).collect::<BTreeSet<_>>().len() as u64;
             let stock:u64=dealt.iter().flat_map(|sale|sale.goods).map(|good|match good {Good::Stock {amount,..}=>u64::from(*amount),_=>0}).sum();
-            let mut figures=vec![Told::from(format!("{earned} col from selling"))];
-            if biggest>0 {figures.push(format!("biggest sale {biggest} col").into());}
+            let mut figures=vec![Told::from(format!("{} col from selling",grouped(earned)))];
+            if biggest>0 {figures.push(format!("biggest sale {} col",grouped(biggest)).into());}
             if !dealt.is_empty() {figures.push(format!("{} to {}",counted(dealt.len() as u64,"sale","sales").text,counted(buyers,"person","people").text).into());}
             if stock>0 {figures.push(counted(stock,"unit of stock moved","units of stock moved"));}
             Some((player.id,vec![earned,biggest,dealt.len() as u64],figures))
@@ -241,7 +241,7 @@ impl<'a> Read<'a> {
             let own:Vec<&ChronicleEvent>=facts[player.id.index()].iter().chain(&guides[player.id.index()]).copied().collect();
             if own.is_empty() {return None;}
             let earned=Self::sum(&own);
-            let figures=vec![Told::from(format!("{} to {}",counted(own.len() as u64,"sale","sales").text,counted(Self::others(&own,player.id),"person","people").text)),format!("{earned} col").into()];
+            let figures=vec![Told::from(format!("{} to {}",counted(own.len() as u64,"sale","sales").text,counted(Self::others(&own,player.id),"person","people").text)),format!("{} col",grouped(earned)).into()];
             Some((player.id,vec![earned,own.len() as u64],figures))
         }).collect();
         Field::ranked("Selling knowledge",None,"col earned from facts and guides sold",entries)
@@ -259,7 +259,7 @@ impl<'a> Read<'a> {
                 figures.push(format!("{}{}",content.dwellings[dwelling.index()].name,if others>0 {format!(", shared with {others}")} else {String::new()}).into());
             }
             figures.push(counted(nights,"night at home","nights at home"));
-            if home.rent_paid>0 {figures.push(format!("{} col in rent",home.rent_paid).into());}
+            if home.rent_paid>0 {figures.push(format!("{} col in rent",grouped(u64::from(home.rent_paid))).into());}
             Some((player.id,vec![nights,u64::from(home.rent_paid)],figures))
         }).collect();
         Field::ranked("Keeping a home",None,"nights slept at home, then rent paid",entries)
@@ -284,7 +284,7 @@ impl<'a> Read<'a> {
             if infections>0 {figures.push(counted(infections,"infection ended","infections ended"));}
             if taken>0 {figures.push(counted(taken,"limb taken off to save a life","limbs taken off to save a life"));}
             if tended>0 {figures.push(counted(tended,"time tending someone else","times tending someone else"));}
-            if seen>0 {figures.push(format!("{} at a practice, for {fees} col",counted(seen,"patient seen","patients seen").text).into());}
+            if seen>0 {figures.push(format!("{} at a practice, for {} col",counted(seen,"patient seen","patients seen").text,grouped(u64::from(fees))).into());}
             if fitted>0 {figures.push(counted(fitted,"limb made for another","limbs made for others"));}
             Some((player.id,vec![rescues+bleeds+infections+taken,tended,fitted],figures))
         }).collect();
@@ -445,5 +445,20 @@ mod tests {
         assert_eq!(said(&trading.placings[1]),"130 col from selling · biggest sale 90 col");
         assert_eq!(said(&trading.placings[2]),"60 col from selling","what the catch brought is col from selling too");
         assert_eq!((order(&fields[2]),said(&fields[2].placings[0])),(vec![4],"1 sale to 1 person · 500 col".to_owned()));
+    }
+    /// A figure of a thousand or more sets its thousands apart wherever the board prints it, as the rest of the page does.
+    #[test]
+    fn a_col_figure_of_a_thousand_or_more_sets_its_thousands_apart() {
+        let (content,mut world)=fixture();
+        record(&mut world,&content,"sell",&[0],1500);record(&mut world,&content,"sell",&[0],8);
+        world.players[2].home.rent_paid=1560;
+        world.players[3].larder.angling=a2_sim::life::Angling {hours:4,caught:3,traded:0,to_cooks:0,sold:3,earned:1200,records:Vec::new()};
+        let fields=board(&world,&content);
+        let trading=fields.iter().find(|field|field.title=="Trading").expect("a seller is ranked");
+        assert_eq!(said(&trading.placings[0]),"1,508 col from selling · biggest sale 1,500 col");
+        let homes=fields.iter().find(|field|field.title=="Keeping a home").expect("a renter is ranked");
+        assert!(said(&homes.placings[0]).contains("1,560 col in rent"),"{}",said(&homes.placings[0]));
+        let fishing=fields.iter().find(|field|field.title=="Fishing").expect("an angler is ranked");
+        assert!(said(&fishing.placings[0]).contains("1,200 col from the catch"),"{}",said(&fishing.placings[0]));
     }
 }

@@ -1066,7 +1066,7 @@ impl<'a> Ctx<'a> {
         let body=sheet.html(self.assets);
         // Field bosses open a labyrinth route; only the floor's completion boss clears it.
         let eyebrow=if boss.field {self.say_plain("sheet-eyebrow-boss-field",&[])} else {match a2_analysis::floors::of_boss(&saved.content,id) {Some(floor) if saved.content.floors.len()>1=>self.say_plain("sheet-eyebrow-boss-numbered",&[("{number}",floor.number.to_string())]),_=>self.say_plain("sheet-eyebrow-boss-floor",&[])}};
-        Entry {kind:"boss",eyebrow,title:self.label(Ref::Boss(id)),tip:self.say_counted("sheet-boss-tip",boss.phases.len(),&[("{power}",boss.recommended_power.to_string())]),body,attrs:String::new()}
+        Entry {kind:"boss",eyebrow,title:self.label(Ref::Boss(id)),tip:self.say_counted("sheet-boss-tip",boss.phases.len(),&[("{power}",super::grouped(u64::from(boss.recommended_power)))]),body,attrs:String::new()}
     }
     /// A kind of creature: what it is, where it is met, what it may leave behind and who fell to it. How it
     /// fights is the rules' own sheet, one link away.

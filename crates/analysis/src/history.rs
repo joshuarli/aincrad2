@@ -561,6 +561,15 @@ mod tests {
     }
 
     #[test]
+    fn a_figure_of_a_thousand_or_more_in_a_told_event_sets_its_thousands_apart() {
+        let (content, world) = two_people();
+        let mut bought = of_kind(&content, "buy", 1, 10, &[0], 1203);
+        bought.item = None;
+        let told = sentence(&world, &bought, &[]);
+        assert!(told.contains("paid 1,203 col for"), "{told}");
+    }
+
+    #[test]
     fn a_broken_promise_is_told_by_its_terms_for_each_kind_of_proposal() {
         use a2_protocol::{Proposal, Window};
         let (content, mut world) = two_people();
