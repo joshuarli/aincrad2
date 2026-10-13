@@ -24,14 +24,17 @@ remains globally disabled pending stable fresh mutant artifacts. Older
 `a2-verification-mutation-detection/2` records are rejected; see
 [mutation-run-results.md](mutation-run-results.md) and the [independent
 recheck](reviews/evidence-admission-recheck.md).
-An open R6 finding concerned omitted nominal trace steps and initialization.
-Strict conformance `/2` with an explicit shared initialization record is
-integrated at `d584`/`a8`, and the full-prefix input random chain is integrated
-at root `4d581`. The focused mutation, reproduction and trace tests are retained
-at frozen `b552614f`; they predate this integration, and two ignored reproduction
-witnesses were not rerun. Runtime mutation admission remains disabled pending
-fresh, subject-bound mutant artifacts. The dossier handler explicitly rejects
-mutation-report admission as unqualified (`adapter/src/dossier.rs:696`). Ignored-IPC
+Evidence-admission findings R6/R7 were closed by review `b6c68ada`, integrated at
+root `11781d86`; this does not close the campaign's R6 mutation qualification.
+That qualification remains open. The earlier admission concern was omitted
+nominal trace steps and initialization. Strict conformance `/2` with an explicit
+shared initialization record is integrated at `d584`/`a8`, and the full-prefix
+input random chain is integrated at root `4d581`. The focused mutation,
+reproduction and trace tests are retained at frozen `b552614f`; they predate this
+integration, and two ignored reproduction witnesses were not rerun. Runtime
+mutation admission remains disabled pending fresh, subject-bound mutant
+artifacts. The dossier handler explicitly rejects mutation-report admission as
+unqualified (`adapter/src/dossier.rs:696`). Ignored-IPC
 preparation (`c5`/`5cdf`/`a0`) is integrated. One
 harness-only real-IPC witness frozen at `1c3c0076` passed: the CLI exited 0, the
 mutant self-test failed with 101 while the clean test exited 0, a capsule `/2` was
@@ -108,8 +111,12 @@ BattlePack passed 1,343 paired controls, including 306 complete native
 projections. These counts come from distinct retained tracks and are not a
 combined coverage total. World routing review reproduced the earlier refusal-order
 failure and checked its correction; Battle routing review checked the complete
-body path and its refusal behavior. Their exact reviewed closure replacements
-are registered at `c05ecf39`/`bc395e3a` and `f0b70b52`/`c1b9696d` respectively.
+body path and its refusal behavior. The Battle full-body route implementation
+`f0b70b52` and independent reviews `c1b9696d`/`78cae012` are integrated at root
+`5e15722a`/`2dcaf14e`; its eight approved closure replacements are registered
+separately at `9d6b9f76`. The World Release route implementation `67fc4a23` and
+independent review `71ca676e` are integrated at root `c05ecf39`/`bc395e3a`; its
+seven approved closure replacements are registered separately at `56073800`.
 The proof gate above records the combined routing state. None of these bounded
 checks establishes universal reader parity or full extraction.
 
@@ -149,15 +156,17 @@ verification changes do not add crate changes relative to user `main` at
 `c3940348`; production changes already present on that main are not campaign-only
 X6/O1 changes. Relative to `9427d2f6`, that user main has 64 changed crate files
 (1,083 insertions and 206 deletions); this is not a campaign-only diff. Its
-one-line root `Cargo.toml` change is also user-main state, while `Cargo.lock` is
-unchanged. The P8 comparison against `9427d2f6`, determinism, and other D7 gates
-remain unverified. The ER script fix
+root `Cargo.toml` change is also user-main state: its comment changed from
+`Adding anything here for base/content/protocol/sim needs a DECISIONS.md entry.`
+to `Keep dependencies for base/content/protocol/sim deliberate; additions require
+explicit review.` `Cargo.lock` is unchanged. The P8 comparison against
+`9427d2f6`, determinism, and other D7 gates remain unverified. The ER script fix
 passed six central checks and seven independent probes; these are integrated at
 `984a`. Workflow corrections `a7`/`b0`/`e2`/`850` are integrated at `1c3c0076`;
 independent reviews `499`/`994` closed all WF1–WF8 focused findings. Central
 workflow CLI checks passed 29 tests. This is not a full workflow run or profile
-qualification. Native CLI/full-workflow qualification remains in progress: no
-passing full-profile result or release nomination is recorded at `69db8ffb`.
+qualification. No current native CLI/full-workflow qualification result or
+release nomination is recorded at `69db8ffb`.
 
 ## Closing work still required
 
