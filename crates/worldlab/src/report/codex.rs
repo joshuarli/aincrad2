@@ -266,7 +266,8 @@ impl<'a> Ctx<'a> {
     pub(super) fn term_entry(&self,term:Term)->Entry {
         if let Term::Rule(Rule::Family(family))=term {return self.family_sheet(family);}
         if let Term::WeaponType(kind)=term && let Some(sheet)=self.weapon_type_sheet(kind) {return sheet;}
-        if let Term::Rule(Rule::Equipment(piece))=term && let Some(sheet)=self.equipment_weapon_sheet(piece) {return sheet;}
+        // A natural weapon is a row of its kind's rules; only a weapon someone can wield has a sheet of its own.
+        if let Term::Rule(Rule::Equipment(piece))=term && self.fold_parent(term).is_none() && let Some(sheet)=self.equipment_weapon_sheet(piece) {return sheet;}
         if let Term::Consumable(draught)=term && let Some(sheet)=self.draught_sheet(draught) {return sheet;}
         if let Some(entry)=self.bestiary_entry(term) {return entry;}
         let told=self.explain(term);
