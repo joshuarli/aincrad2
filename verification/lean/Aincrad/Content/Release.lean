@@ -1,6 +1,7 @@
 import Aincrad.Content.Pack
 import Aincrad.Content.Body
 import Aincrad.Content.Battle
+import Aincrad.Content.BattlePackReader
 import Aincrad.Content.Codex
 import Aincrad.Content.Narration
 import Aincrad.Content.Story
@@ -12,10 +13,11 @@ Release acceptance as the loader orders it, over a snapshot of the directory.
 
 The stages, in the order the loader meets them: the root, the manifest (bounded, parsed,
 validated), the exact roster, each payload (length, digest), the two JSON documents, the
-recipe digest, the pack headers, the links the headers state, and the metadata the
-documents state about one another. Stages that need the body of a pack are not decided
-here: a release this function accepts is accepted *as framed*, and `Accepted.beyond`
-lists what the verdict does not cover.
+recipe digest, the pack headers and bounded body readers, the links the headers state,
+and the metadata the documents state about one another. World-body reading covers only
+the graph prefix and can leave the body opaque; the other five pack readers check their
+complete encoded bodies. These readers do not prove runtime validity for every pack, and
+`Accepted.beyond` lists what the verdict does not cover.
 
 BLAKE3 is the only hash. The loader never derives content from a digest; neither does
 this function: a payload is accepted when the digest of its retained bytes equals the
@@ -441,12 +443,29 @@ def tellingPackFault (bytes : ByteArray) (limits : Decode.Limits) (initial : Dec
     | .error (.limit _ _) => some (.decodeLimitExceeded .telling)
     | .error .invalidBudget => some (.packDecode .telling)
 
+/-- Map one Battle pack in native order: release-level format/header checks first, then
+the complete format-17 body reader. This is a data projection, not runtime validation.
+The release route passes a fresh local budget; shared six-pack accounting is not modeled. -/
+def battlePackFault (bytes : ByteArray) (limits : Decode.Limits) (initial : Decode.St) : Option Err :=
+  match Pack.headerError .battle bytes with
+  | some fault => some fault
+  | none =>
+    match BattlePackReader.read bytes limits initial with
+    | .ok _ => none
+    | .error .magic => some (.packDecode .battle)
+    | .error (.format _ _) => some (.unsupportedPackFormat .battle)
+    | .error .decode => some (.packDecode .battle)
+    | .error (.trailing _) => some (.trailingPackData .battle)
+    | .error (.limit _ _) => some (.decodeLimitExceeded .battle)
+    | .error .invalidBudget => some (.packDecode .battle)
+
 /-- The first refusal among the six packs, in decode order: a header fault, a fault of the
-part of the world body the reader decodes, a battle framing fault, or a decoded body fault
-for Narration, Story, Codex or Telling. Body-reader budgets start locally for each pack. -/
+part of the world body the reader decodes, or a complete body-reader fault for Battle,
+Narration, Story, Codex or Telling. Body-reader budgets start locally for each pack. -/
 def headerFault (bytesOf : Role → ByteArray) : Option Err :=
   Role.packs.findSome? fun r =>
-    if r == .narration then narrationPackFault (bytesOf r) Decode.releaseLimits {}
+    if r == .battle then battlePackFault (bytesOf r) Decode.releaseLimits {}
+    else if r == .narration then narrationPackFault (bytesOf r) Decode.releaseLimits {}
     else if r == .story then storyPackFault (bytesOf r) Decode.releaseLimits {}
     else if r == .telling then tellingPackFault (bytesOf r) Decode.releaseLimits {}
     else match Pack.headerError r (bytesOf r) with
@@ -457,10 +476,6 @@ def headerFault (bytesOf : Role → ByteArray) : Option Err :=
         | .fault => some (.packDecode r)
         | .opaque => none
         | .graph g => (Body.graphFault g).map fun _ => .invalidRuntimeContent r
-      else if r == .battle then
-        match Battle.read (bytesOf r) (Pack.headerLen r) with
-        | none => some (.packDecode r)
-        | some _ => none
       else if r == .codex then
         match Codex.read (bytesOf r) Decode.releaseLimits {} with
         | .ok _ => none
@@ -471,7 +486,8 @@ def headerFault (bytesOf : Role → ByteArray) : Option Err :=
         | .error .invalidBudget => some (.packDecode r)
       else none
 
-/-- A battle body framing fault is reported before later pack-link checks. -/
+/-- A full BattlePack body decode refusal is reported before later pack-link checks.
+The accepted-World conditions exclude the only earlier pack refusal. -/
 theorem headerFault_battle_decode_precedes_links (bytesOf : Role → ByteArray)
     (worldHeader : Pack.headerError .world (bytesOf .world) = none)
     (worldBodyAccepted : match Body.read (bytesOf .world) (Pack.headerLen .world) with
@@ -479,10 +495,10 @@ theorem headerFault_battle_decode_precedes_links (bytesOf : Role → ByteArray)
       | .opaque => True
       | .fault => False)
     (battleHeader : Pack.headerError .battle (bytesOf .battle) = none)
-    (battleDecode : Battle.read (bytesOf .battle) (Pack.headerLen .battle) = none) :
+    (battleDecode : BattlePackReader.read (bytesOf .battle) Decode.releaseLimits {} = .error .decode) :
     headerFault bytesOf = some (.packDecode .battle) := by
   cases worldRead : Body.read (bytesOf .world) (Pack.headerLen .world) <;>
-    simp_all [headerFault, Role.packs]
+    simp_all [headerFault, Role.packs, battlePackFault]
 
 /-- After every pack is decoded: the battle pack's own validity, then the links between
 the world and battle packs (calibration stamps, then mirrors). -/
