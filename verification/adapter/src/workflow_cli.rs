@@ -281,7 +281,7 @@ fn run_full_check(
         FullCheck::ChoicePrivacy => run_choice_privacy(root, scratch)?,
         FullCheck::ObservationTraces => run_observation_traces(root)?,
         FullCheck::ContentReadAudit => run_content_read_audit(root)?,
-        FullCheck::ExtractionAudit => run_extraction_audit(root, evidence)?,
+        FullCheck::ExtractionAudit => run_extraction_audit(root, evidence, scratch)?,
         FullCheck::ContractEvidence => check_contract_rows(crate::checks::contracts(root)?)?,
         FullCheck::Coverage => run_coverage(root)?,
         FullCheck::Matrix => run_matrix_check(root)?,
@@ -538,6 +538,14 @@ fn run_compare_corpus(root: &Path, oracle: &Path, relative: &str) -> Vec<ItemRes
         }],
     };
     let requests = crate::serve::records(&text);
+    if requests.iter().all(|line| line.trim().is_empty()) {
+        return vec![ItemResult {
+            id: format!("conformance/{relative}/empty"),
+            evidence_class: EvidenceClass::Conformance,
+            status: Status::NotRun,
+            details: vec!["required compare corpus contains no requests".into()],
+        }];
+    }
     match crate::compare::run(oracle, &requests) {
         Err(error) => vec![ItemResult {
             id: format!("conformance/{relative}/runner"),
@@ -545,26 +553,44 @@ fn run_compare_corpus(root: &Path, oracle: &Path, relative: &str) -> Vec<ItemRes
             status: Status::Fail,
             details: vec![error],
         }],
-        Ok(report) => {
-            let mut rows: Vec<_> = report.cases.into_iter().map(|case| ItemResult {
-                id: format!("conformance/{}", case.id),
+        Ok(report) => compare_report_rows(relative, report),
+    }
+}
+
+fn compare_report_rows(relative: &str, report: crate::compare::Report) -> Vec<ItemResult> {
+    let oracle_exit = report.oracle_exit;
+    let cases = report.cases;
+    let mut seen = BTreeSet::new();
+    let mut rows: Vec<_> = cases.iter().map(|case| {
+        let duplicate = !seen.insert(case.id.clone());
+        ItemResult {
+            id: format!("conformance/{relative}/{}", case.id),
+            evidence_class: EvidenceClass::Conformance,
+            status: if duplicate || case.detector.is_some() { Status::Fail } else { Status::Pass },
+            details: case.detector.map(|detector| {
+                vec![format!("{}: oracle {}, production {}", detector.id(), case.oracle, case.production)]
+            }).unwrap_or_default(),
+        }
+    }).collect();
+    for id in seen {
+        if cases.iter().filter(|case| case.id == id).count() > 1 {
+            rows.push(ItemResult {
+                id: format!("conformance/{relative}/duplicate/{id}"),
                 evidence_class: EvidenceClass::Conformance,
-                status: if case.detector.is_none() { Status::Pass } else { Status::Fail },
-                details: case.detector.map(|detector| {
-                    vec![format!("{}: oracle {}, production {}", detector.id(), case.oracle, case.production)]
-                }).unwrap_or_default(),
-            }).collect();
-            if report.oracle_exit != 0 {
-                rows.push(ItemResult {
-                    id: format!("conformance/{relative}/oracle-exit"),
-                    evidence_class: EvidenceClass::Conformance,
-                    status: Status::Fail,
-                    details: vec![format!("oracle exited with {}", report.oracle_exit)],
-                });
-            }
-            rows
+                status: Status::Fail,
+                details: vec!["compare corpus repeats this case identity".into()],
+            });
         }
     }
+    if oracle_exit != 0 {
+        rows.push(ItemResult {
+            id: format!("conformance/{relative}/oracle-exit"),
+            evidence_class: EvidenceClass::Conformance,
+            status: Status::Fail,
+            details: vec![format!("oracle exited with {oracle_exit}")],
+        });
+    }
+    rows
 }
 
 fn exhaustive_prerequisite_error(root: &Path, oracle: &Path) -> Option<String> {
@@ -634,13 +660,14 @@ fn run_foundation_exhaustive(
     if let Some(reason) = exhaustive_prerequisite_error(root, oracle) {
         return Ok(not_run_exhaustive("foundation-exhaustive", reason));
     }
+    let run_evidence = create_evidence_run_root(evidence, "foundation-exhaustive")?;
     let alias = prepare_exhaustive_root(root, scratch)?;
     let mut command = Command::new("sh");
     command
         .current_dir(&alias)
         .arg("verification/corpus/foundation/run-exhaustive.sh")
         .arg("4");
-    pin_evidence_env(&mut command, evidence);
+    pin_evidence_env(&mut command, &run_evidence);
     command
         .env("A2_ORACLE", oracle)
         .env("A2_VERIFICATION_BIN", root.join("verification/adapter/target/verif/a2-verification"));
@@ -649,7 +676,7 @@ fn run_foundation_exhaustive(
         scratch,
         MAKE_TIMEOUT,
     )?;
-    let output_dir = evidence.join("foundation");
+    let output_dir = run_evidence.join("foundation");
     let shards = read_text_if_exists(&output_dir.join("shards.txt"))?;
     let log = read_text_if_exists(&output_dir.join("exhaustive.log"))?;
     let generator = format!(
@@ -685,6 +712,9 @@ fn run_foundation_exhaustive(
     if let Some(runner) = result.rows.iter_mut().find(|row| row.id == "foundation-exhaustive/runner") {
         runner.details.extend(output.details);
     }
+    for row in &mut result.rows {
+        row.details.push(format!("run evidence root: {}", run_evidence.display()));
+    }
     Ok(CheckResult::rows(result.rows))
 }
 
@@ -697,12 +727,13 @@ fn run_battle_exhaustive(
     if let Some(reason) = exhaustive_prerequisite_error(root, oracle) {
         return Ok(not_run_exhaustive("battle-exhaustive", reason));
     }
+    let run_evidence = create_evidence_run_root(evidence, "battle-exhaustive")?;
     let alias = prepare_exhaustive_root(root, scratch)?;
     let mut command = Command::new("sh");
     command
         .current_dir(&alias)
         .arg("verification/corpus/battle/recipe/exhaustive.sh");
-    pin_evidence_env(&mut command, evidence);
+    pin_evidence_env(&mut command, &run_evidence);
     command
         .env("A2_ORACLE", oracle)
         .env("A2_VERIFICATION_BIN", root.join("verification/adapter/target/verif/a2-verification"));
@@ -711,7 +742,7 @@ fn run_battle_exhaustive(
         scratch,
         MAKE_TIMEOUT,
     )?;
-    let generated = evidence.join("battle");
+    let generated = run_evidence.join("battle");
     let mut file_cases = BTreeMap::new();
     let mut file_errors = BTreeMap::new();
     let mut file_digests = BTreeMap::new();
@@ -771,6 +802,9 @@ fn run_battle_exhaustive(
     }
     if let Some(runner) = result.rows.iter_mut().find(|row| row.id == "battle-exhaustive/runner") {
         runner.details.extend(output.details);
+    }
+    for row in &mut result.rows {
+        row.details.push(format!("run evidence root: {}", run_evidence.display()));
     }
     Ok(CheckResult::rows(result.rows))
 }
@@ -1074,11 +1108,13 @@ struct BattleSummary {
     status: Status,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 struct BattleCaseOutcome {
     status: Status,
     steps_agreed: u64,
     steps_requested: u64,
+    divergences: u64,
+    note: Option<String>,
 }
 
 #[derive(Debug)]
@@ -1099,9 +1135,9 @@ fn parse_battle_summary(line: &str) -> Option<BattleSummary> {
 }
 
 fn parse_battle_conform_log(text: &str) -> Result<BattleConformReport, String> {
-    let mut cases = BTreeMap::new();
+    let mut cases = BTreeMap::<String, BattleCaseOutcome>::new();
     let mut summary = None;
-    let mut saw_case = false;
+    let mut current_case: Option<String> = None;
     for (index, line) in text.lines().enumerate() {
         let line = line.trim();
         if line.is_empty() {
@@ -1120,9 +1156,24 @@ fn parse_battle_conform_log(text: &str) -> Result<BattleConformReport, String> {
             return Err(format!("battle conformance log has data after its summary on line {}", index + 1));
         }
         if line.starts_with("step ") {
-            if !saw_case {
-                return Err(format!("battle conformance detail precedes its case on line {}", index + 1));
+            let rest = line
+                .strip_prefix("step ")
+                .ok_or_else(|| format!("malformed battle comparison detail on line {}", index + 1))?;
+            let (step, difference) = rest
+                .split_once(' ')
+                .ok_or_else(|| format!("malformed battle comparison detail on line {}", index + 1))?;
+            step.parse::<u64>()
+                .map_err(|_| format!("malformed battle comparison step on line {}", index + 1))?;
+            if !difference.contains(": model ") || !difference.contains(" production ") {
+                return Err(format!("malformed battle comparison detail on line {}", index + 1));
             }
+            let Some(id) = current_case.as_ref() else {
+                return Err(format!("battle conformance detail precedes its case on line {}", index + 1));
+            };
+            let outcome = cases.get_mut(id).ok_or_else(|| {
+                format!("battle conformance detail has no recorded case on line {}", index + 1)
+            })?;
+            outcome.divergences += 1;
             continue;
         }
         let (status, rest) = line
@@ -1137,7 +1188,7 @@ fn parse_battle_conform_log(text: &str) -> Result<BattleConformReport, String> {
         if id.is_empty() {
             return Err(format!("empty battle case identity on line {}", index + 1));
         }
-        let (counts, _) = step_text
+        let (counts, note_text) = step_text
             .split_once(" steps)")
             .ok_or_else(|| format!("malformed battle step counts on line {}", index + 1))?;
         let (agreed, requested) = counts
@@ -1151,11 +1202,13 @@ fn parse_battle_conform_log(text: &str) -> Result<BattleConformReport, String> {
             steps_requested: requested
                 .parse()
                 .map_err(|_| format!("invalid requested step count on line {}", index + 1))?,
+            divergences: 0,
+            note: (!note_text.trim().is_empty()).then(|| note_text.trim().to_owned()),
         };
         if cases.insert(id.to_owned(), outcome).is_some() {
             return Err(format!("battle conformance log repeats case identity {id}"));
         }
-        saw_case = true;
+        current_case = Some(id.to_owned());
     }
     let summary = summary.ok_or("battle conformance log has no final summary")?;
     if summary.cases != cases.len() as u64 {
@@ -1336,9 +1389,7 @@ fn battle_exhaustive_rows(
                             problems.push(format!("battle case {id} requested {} steps, generated case has {step_count}", outcome.steps_requested));
                         }
                         completed_steps += outcome.steps_agreed.min(outcome.steps_requested);
-                        if matches!(outcome.status, Status::Pass | Status::Fail)
-                            && outcome.steps_agreed == *step_count
-                        {
+                        if battle_case_completed(outcome, *step_count) {
                             completed_cases += 1;
                         } else {
                             complete = false;
@@ -1434,6 +1485,20 @@ fn battle_exhaustive_rows(
             details,
         },
     ])
+}
+
+fn battle_case_completed(outcome: &BattleCaseOutcome, generated_steps: u64) -> bool {
+    if outcome.steps_requested != generated_steps
+        || outcome.steps_agreed != generated_steps
+        || outcome.note.is_some()
+    {
+        return false;
+    }
+    match outcome.status {
+        Status::Pass => outcome.divergences == 0,
+        Status::Fail => outcome.divergences > 0,
+        _ => false,
+    }
 }
 
 fn status_from_id(id: &str) -> Option<Status> {
@@ -1557,13 +1622,13 @@ fn run_information_cases(
             .and_then(|n| n.checked_mul(people))
             .ok_or("small-state case count overflows u64")?;
         let explored = cases.len() as u64;
-        let (status, unique_ids, terminal_cases) = small_state_completion(&cases, &expected_ids, expected)?;
+        let (status, unique_ids, completed_comparisons) = small_state_completion(&cases, &expected_ids, expected)?;
         rows.push(ItemResult {
             id: "information/small-state/bounded-exhaustive".into(),
             evidence_class: EvidenceClass::BoundedExhaustive,
             status,
             details: vec![format!(
-                "generator: run_small_state; secrets {}, subjects {}, observers {}; expected {expected}, explored {explored}, unique IDs {}, terminal outcomes {terminal_cases}; initial observation and decision only, no transition steps",
+                "generator: run_small_state; secrets {}, subjects {}, observers {}; expected {expected}, explored {explored}, unique IDs {}, completed comparisons {completed_comparisons}; initial observation and decision only, no transition steps",
                 secrets.len(), people, people, unique_ids,
             )],
         });
@@ -1581,13 +1646,7 @@ fn run_information_cases(
             .get("id")
             .and_then(Value::as_str)
             .ok_or("information case is missing its identity")?;
-        let raw_status = case.get("status").and_then(Value::as_str);
-        let status = match raw_status {
-            Some("pass") if case.get("detector").is_some_and(Value::is_null) => Status::Pass,
-            Some("observed-divergence") => Status::Inconclusive,
-            Some("fail" | "integrity-failure") => Status::Fail,
-            _ => Status::Unsupported,
-        };
+        let status = information_case_status(case);
         let details = case
             .get("note")
             .and_then(Value::as_str)
@@ -1633,23 +1692,45 @@ fn small_state_completion(
     let exact_roster = cases.len() as u64 == expected_count
         && observed_ids.len() == cases.len()
         && &observed_ids == expected_ids;
-    let terminal_cases = cases
+    let compared_cases = cases
         .iter()
-        .filter(|case| {
-            matches!(
-                case.get("status").and_then(Value::as_str),
-                Some("pass" | "fail" | "integrity-failure")
-            )
-        })
+        .filter(|case| small_state_comparison_completed(case))
         .count();
-    let status = if exact_roster && terminal_cases == cases.len() {
+    let status = if exact_roster && compared_cases == cases.len() {
         Status::Pass
     } else if exact_roster || ((cases.len() as u64) < expected_count && observed_ids.is_subset(expected_ids)) {
         Status::Inconclusive
     } else {
         Status::Fail
     };
-    Ok((status, observed_ids.len(), terminal_cases))
+    Ok((status, observed_ids.len(), compared_cases))
+}
+
+fn small_state_comparison_completed(case: &Value) -> bool {
+    let comparison_result = matches!(
+        case.get("expectation").and_then(Value::as_str),
+        Some("agree" | "may-differ")
+    ) && matches!(case.get("observed").and_then(Value::as_str), Some("equal" | "differs"));
+    if !comparison_result {
+        return false;
+    }
+    match case.get("status").and_then(Value::as_str) {
+        Some("pass") => case.get("detector").is_some_and(Value::is_null),
+        Some("fail") => matches!(
+            case.get("detector").and_then(Value::as_str),
+            Some("paired-view-differs" | "control-did-not-move")
+        ),
+        _ => false,
+    }
+}
+
+fn information_case_status(case: &Value) -> Status {
+    match case.get("status").and_then(Value::as_str) {
+        Some("pass") if case.get("detector").is_some_and(Value::is_null) => Status::Pass,
+        Some("observed-divergence") => Status::Inconclusive,
+        Some("fail" | "integrity-failure") => Status::Fail,
+        _ => Status::Unsupported,
+    }
 }
 
 fn run_session_restore(evidence: &Path) -> Result<CheckResult, String> {
@@ -1869,29 +1950,63 @@ fn run_content_read_audit(root: &Path) -> Result<CheckResult, String> {
     }]))
 }
 
-fn run_extraction_audit(root: &Path, evidence: &Path) -> Result<CheckResult, String> {
+fn run_extraction_audit(
+    root: &Path,
+    evidence: &Path,
+    scratch: &mut ScratchDir,
+) -> Result<CheckResult, String> {
     let shipped_release = evidence.join("release/shipped");
-    let release_reference = shipped_release
-        .is_dir()
-        .then_some(Path::new("release/shipped"));
-    let report = crate::extraction_cli::run(
-        root,
-        crate::extraction_cli::RunOptions {
-            release_reference,
-            report_path: None,
-        },
-    )
-    .map_err(|error| error.to_string())?;
+    let (run_evidence, release_identity) = if shipped_release.is_dir() {
+        let run_evidence = create_evidence_run_root(evidence, "extraction-audit")?;
+        let release = copy_release_into_run(&shipped_release, &run_evidence)?;
+        (run_evidence, Some(release))
+    } else {
+        (evidence.to_path_buf(), None)
+    };
+    let report_path = scratch.path().join(format!("extraction-audit-{}.json", next_scratch_id()));
+    let mut command = Command::new(std::env::current_exe().map_err(|error| format!("locate workflow executable: {error}"))?);
+    command.arg("extraction-audit").arg("--root").arg(root).arg("--report").arg(&report_path);
+    if release_identity.is_some() {
+        command.arg("--release").arg("release/shipped");
+    }
+    pin_evidence_env(&mut command, &run_evidence);
+    let output = run_owned_command(&mut command, scratch, MAKE_TIMEOUT)?;
+    let report: Value = crate::dossier::load(&report_path)?;
+    let raw_status = report
+        .get("status")
+        .and_then(Value::as_str)
+        .ok_or("extraction audit report has no status")?;
+    let report_status = status_from_id(raw_status)
+        .ok_or_else(|| format!("extraction audit report has unknown status {raw_status:?}"))?;
+    let output_status = parse_single_status_line(&output.captured_stdout, "release extraction: ")?;
+    let exit_matches = output
+        .exit
+        .and_then(|status| status.code())
+        .is_some_and(|code| code == i32::from(status::exit_code(report_status)));
+    let status = if output.timed_out || output.stdout_truncated {
+        Status::Inconclusive
+    } else if !exit_matches || output_status != report_status || output.cleanup_error.is_some() {
+        Status::Fail
+    } else {
+        report_status
+    };
+    let census = &report["census"];
+    let mut details = vec![format!(
+        "{} census rows, {} mapped modeled rows, {} findings; independent reader evidence was not collected",
+        census["census_rows"].as_u64().unwrap_or_default(),
+        census["mapped_modeled_rows"].as_u64().unwrap_or_default(),
+        census["findings"].as_array().map_or(0, |findings| findings.len()),
+    )];
+    if let Some((release_id, manifest_digest)) = release_identity {
+        details.push(format!("verified run copy release {release_id}, manifest {manifest_digest}; all payload bytes matched"));
+        details.push(format!("run evidence root: {}", run_evidence.display()));
+    }
+    details.extend(output.details);
     Ok(CheckResult::rows(vec![ItemResult {
         id: "extraction-audit/release".into(),
         evidence_class: EvidenceClass::CheckerRun,
-        status: report.status,
-        details: vec![format!(
-            "{} census rows, {} mapped modeled rows, {} findings; independent reader evidence was not collected",
-            report.census.census_rows,
-            report.census.mapped_modeled_rows,
-            report.census.findings.len()
-        )],
+        status,
+        details,
     }]))
 }
 
@@ -2107,86 +2222,359 @@ fn run_release_corpus(
     let recipes_path = root.join("verification/corpus/releases/recipes.jsonl");
     let recipes = std::fs::read_to_string(&recipes_path)
         .map_err(|error| format!("{}: {error}", recipes_path.display()))?;
-    let output_rel = format!("workflow-release-{}-{}", std::process::id(), next_scratch_id());
-    let output_path = evidence.join(&output_rel);
-    let owned_output = OwnedDirectory::create(output_path)?;
-    let report = crate::ops::release_corpus::run_with_evidence_root(
-        evidence,
-        "release/shipped",
-        &output_rel,
-        &recipes,
-        oracle,
-    )?;
-    let mut rows: Vec<_> = report
-        .outcomes
-        .iter()
-        .map(|outcome| ItemResult {
-            id: format!("release-corpus/{}", outcome.id),
-            evidence_class: EvidenceClass::CheckerRun,
-            status: if outcome.ok() { Status::Pass } else { Status::Fail },
-            details: if outcome.ok() {
-                vec![]
-            } else {
-                vec![format!(
-                    "production {} (expected {}); reader {} (expected {})",
-                    outcome.rust, outcome.expected_rust, outcome.reader, outcome.expected_reader
-                )]
-            },
-        })
-        .collect();
-    if rows.is_empty() {
-        rows.push(ItemResult {
-            id: "release-corpus/recipes".into(),
-            evidence_class: EvidenceClass::CheckerRun,
-            status: Status::NotRun,
-            details: vec!["release recipe file produced no outcomes".into()],
-        });
+    let expected_recipes = release_recipe_ids(&recipes)?;
+    let run_evidence = create_evidence_run_root(evidence, "release-corpus")?;
+    let release_identity = copy_release_into_run(&base, &run_evidence)?;
+    let executable = std::env::current_exe()
+        .map_err(|error| format!("locate workflow executable: {error}"))?;
+    let mut command = Command::new(executable);
+    command
+        .current_dir(root)
+        .arg("release-corpus")
+        .arg("--root")
+        .arg(root)
+        .arg("--oracle")
+        .arg(oracle);
+    pin_evidence_env(&mut command, &run_evidence);
+    let output = run_owned_command(&mut command, scratch, MAKE_TIMEOUT)?;
+    let cases_path = run_evidence.join("release/corpus.cases.jsonl");
+    let generated_cases = match std::fs::read_to_string(&cases_path) {
+        Ok(text) if text.trim().is_empty() => BTreeMap::new(),
+        Ok(text) => parse_battle_generated_cases(&text)
+            .map_err(|error| format!("release corpus cases {}: {error}", cases_path.display()))?,
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => BTreeMap::new(),
+        Err(error) => return Err(format!("{}: {error}", cases_path.display())),
+    };
+    let mut rows = release_corpus_rows(
+        &output.captured_stdout,
+        &expected_recipes,
+        &generated_cases,
+        output.exit.is_some_and(|status| status.success()),
+        output.timed_out,
+        output.stdout_truncated,
+    );
+    for row in &mut rows {
+        row.details.push(format!("verified run copy release {}, manifest {}; all payload bytes matched", release_identity.0, release_identity.1));
+        row.details.push(format!("run evidence root: {}", run_evidence.display()));
     }
-    if report.cases.is_empty() {
+    if output.cleanup_error.is_some() {
         rows.push(ItemResult {
-            id: "release-corpus/conformance".into(),
-            evidence_class: EvidenceClass::Conformance,
-            status: Status::NotRun,
-            details: vec!["no recipe had matching production and reader answers".into()],
-        });
-    } else {
-        let cases_path = scratch.path().join("release-corpus.cases.jsonl");
-        std::fs::write(&cases_path, report.cases.join("\n") + "\n")
-            .map_err(|error| format!("{}: {error}", cases_path.display()))?;
-        let report_path = scratch.path().join("release-corpus-conformance.json");
-        let code = crate::conform::run(&crate::conform::Options {
-            oracle: oracle.to_path_buf(),
-            cases: cases_path,
-            mode: crate::trace::Mode::Trace,
-            workers: 4,
-            budget: crate::trace::Budget::UNLIMITED,
-            timeout: Duration::from_millis(60_000),
-            report: Some(report_path.clone()),
-        })?;
-        let conformance_rows = read_suite_rows(&report_path, "release-corpus")?;
-        if code != 0
-            && !conformance_rows
-                .iter()
-                .any(|row| row.status != Status::Pass)
-        {
-            rows.push(ItemResult {
-                id: "release-corpus/conformance-runner".into(),
-                evidence_class: EvidenceClass::Conformance,
-                status: Status::Fail,
-                details: vec![format!("release conformance exited {code} despite passing rows")],
-            });
-        }
-        rows.extend(conformance_rows);
-    }
-    if let Err(error) = owned_output.cleanup() {
-        rows.push(ItemResult {
-            id: "release-corpus/output-cleanup".into(),
+            id: "release-corpus/process-cleanup".into(),
             evidence_class: EvidenceClass::CheckerRun,
             status: Status::Fail,
-            details: vec![error],
+            details: output.cleanup_error.into_iter().collect(),
         });
     }
+    if let Some(runner) = rows.iter_mut().find(|row| row.id == "release-corpus/runner") {
+        runner.details.extend(output.details);
+    }
     Ok(CheckResult::rows(rows))
+}
+
+fn release_recipe_ids(recipes: &str) -> Result<BTreeSet<String>, String> {
+    let mut ids = BTreeSet::new();
+    for (index, line) in recipes.lines().filter(|line| !line.trim().is_empty()).enumerate() {
+        let recipe: Value = serde_json::from_str(line)
+            .map_err(|error| format!("release recipe {}: {error}", index + 1))?;
+        let id = recipe
+            .get("id")
+            .and_then(Value::as_str)
+            .filter(|id| !id.is_empty())
+            .ok_or_else(|| format!("release recipe {} has no identity", index + 1))?;
+        if !ids.insert(id.to_owned()) {
+            return Err(format!("release recipe file repeats identity {id}"));
+        }
+    }
+    if ids.is_empty() {
+        return Err("required release recipe file contains no recipes".into());
+    }
+    Ok(ids)
+}
+
+fn copy_release_into_run(source: &Path, run_evidence: &Path) -> Result<(String, String), String> {
+    let original = crate::ops::release::inspect_directory(source)
+        .map_err(|error| format!("inspect selected release {}: {error}", source.display()))?;
+    let release_dir = run_evidence.join("release");
+    std::fs::create_dir(&release_dir)
+        .map_err(|error| format!("create private release evidence directory {}: {error}", release_dir.display()))?;
+    let destination = release_dir.join("shipped");
+    original
+        .write_to(&destination)
+        .map_err(|error| format!("copy verified release to {}: {error}", destination.display()))?;
+    let copied = crate::ops::release::inspect_directory(&destination)
+        .map_err(|error| format!("reinspect run release copy {}: {error}", destination.display()))?;
+    let payloads_match = a2_release::PayloadRole::ALL
+        .into_iter()
+        .all(|role| original.payload_bytes(role) == copied.payload_bytes(role));
+    if original.id() != copied.id()
+        || original.manifest_digest() != copied.manifest_digest()
+        || !payloads_match
+    {
+        return Err("verified release copy changed its identity, manifest, or payload bytes".into());
+    }
+    Ok((original.id().to_string(), original.manifest_digest().to_string()))
+}
+
+fn release_corpus_rows(
+    stdout: &str,
+    expected_recipes: &BTreeSet<String>,
+    generated_cases: &BTreeMap<String, u64>,
+    process_succeeded: bool,
+    timed_out: bool,
+    output_truncated: bool,
+) -> Vec<ItemResult> {
+    let mut outcomes = BTreeMap::<String, Status>::new();
+    let mut outcome_details = BTreeMap::<String, Vec<String>>::new();
+    let mut duplicate_outcomes = BTreeSet::new();
+    let mut conform_lines = Vec::new();
+    let mut summary = None;
+    let mut summary_count = 0_u8;
+    let mut malformed = false;
+    let mut problems = Vec::new();
+    for line in stdout.lines().map(str::trim).filter(|line| !line.is_empty()) {
+        if line.starts_with("release-corpus:") {
+            summary_count = summary_count.saturating_add(1);
+            if summary_count != 1 {
+                malformed = true;
+                problems.push("release corpus output has multiple summaries".into());
+            }
+            summary = parse_release_corpus_summary(line);
+            if summary.is_none() {
+                malformed = true;
+                problems.push("release corpus output has a malformed summary".into());
+            }
+        } else if line.starts_with("ok ") || line.starts_with("WRONG ") {
+            match parse_release_outcome(line) {
+                Some((id, status, details)) => {
+                    if outcomes.insert(id.clone(), status).is_some() {
+                        duplicate_outcomes.insert(id.clone());
+                        malformed = true;
+                        problems.push(format!("release corpus output repeats recipe {id}"));
+                    }
+                    outcome_details.insert(id, details);
+                }
+                None => {
+                    malformed = true;
+                    problems.push(format!("malformed release corpus outcome {line:?}"));
+                }
+            }
+        } else if line.starts_with("step ")
+            || line.starts_with("conform: ")
+            || line.split_once(char::is_whitespace).is_some_and(|(status, _)| status_from_id(status).is_some())
+        {
+            conform_lines.push(line.to_owned());
+        } else {
+            malformed = true;
+            problems.push(format!("unexpected release corpus output {line:?}"));
+        }
+    }
+
+    let observed_recipe_ids: BTreeSet<_> = outcomes.keys().cloned().collect();
+    if observed_recipe_ids != *expected_recipes {
+        let missing = expected_recipes.difference(&observed_recipe_ids).count();
+        let unexpected = observed_recipe_ids.difference(expected_recipes).count();
+        problems.push(format!("release recipe roster differs: {missing} missing and {unexpected} unexpected"));
+    }
+    let wrong = outcomes.values().filter(|status| **status == Status::Fail).count();
+    if let Some((reported, reported_wrong)) = summary {
+        if reported != expected_recipes.len() || reported_wrong != wrong {
+            malformed = true;
+            problems.push(format!(
+                "release summary reports {reported} recipes and {reported_wrong} wrong answers; expected {} and {wrong}",
+                expected_recipes.len()
+            ));
+        }
+    } else {
+        problems.push("release corpus output has no summary".into());
+    }
+    if generated_cases.is_empty()
+        && outcomes.len() == expected_recipes.len()
+        && outcomes.values().all(|status| *status == Status::Pass)
+    {
+        malformed = true;
+        problems.push("all release answers passed but no conformance cases were generated".into());
+    }
+    for id in expected_recipes.difference(&observed_recipe_ids) {
+        problems.push(format!("release recipe {id} has no result"));
+    }
+    for id in observed_recipe_ids.difference(expected_recipes) {
+        malformed = true;
+        problems.push(format!("unexpected release recipe {id}"));
+    }
+
+    let conform_report = if conform_lines.is_empty() {
+        None
+    } else {
+        match parse_battle_conform_log(&conform_lines.join("\n")) {
+            Ok(report) => Some(report),
+            Err(error) => {
+                malformed = true;
+                problems.push(format!("release conformance output: {error}"));
+                None
+            }
+        }
+    };
+    let generated_ids: BTreeSet<_> = generated_cases.keys().cloned().collect();
+    let conform_ids: BTreeSet<_> = conform_report
+        .as_ref()
+        .map(|report| report.cases.keys().cloned().collect())
+        .unwrap_or_default();
+    if conform_ids != generated_ids && (!generated_cases.is_empty() || conform_report.is_some()) {
+        let missing = generated_ids.difference(&conform_ids).count();
+        let unexpected = conform_ids.difference(&generated_ids).count();
+        problems.push(format!("release conformance roster differs: {missing} missing and {unexpected} unexpected cases"));
+    }
+    if let Some(report) = &conform_report {
+        for (id, steps) in generated_cases {
+            if let Some(outcome) = report.cases.get(id) {
+                if outcome.steps_requested != *steps {
+                    malformed = true;
+                    problems.push(format!("release case {id} requested {} steps, generated case has {steps}", outcome.steps_requested));
+                }
+            }
+        }
+    }
+    let complete_conformance = if generated_cases.is_empty() {
+        conform_report
+            .as_ref()
+            .map_or(true, |report| report.summary.cases == 0 && report.cases.is_empty())
+    } else {
+        conform_report.as_ref().is_some_and(|report| {
+            report.cases.len() == generated_cases.len()
+                && conform_ids == generated_ids
+                && generated_cases.iter().all(|(id, steps)| {
+                    report.cases.get(id).is_some_and(|outcome| outcome.steps_requested == *steps)
+                })
+        })
+    };
+    if !complete_conformance {
+        problems.push("release conformance did not report every generated case".into());
+    }
+    let conformance_status = if generated_cases.is_empty() {
+        Status::NotRun
+    } else if malformed || !complete_conformance {
+        Status::Fail
+    } else {
+        conform_report.as_ref().map_or(Status::Fail, |report| report.summary.status)
+    };
+
+    let mut rows: Vec<_> = expected_recipes
+        .iter()
+        .map(|id| ItemResult {
+            id: format!("release-corpus/{id}"),
+            evidence_class: EvidenceClass::CheckerRun,
+            status: if duplicate_outcomes.contains(id) {
+                Status::Fail
+            } else {
+                outcomes.get(id).copied().unwrap_or(Status::NotRun)
+            },
+            details: outcome_details.get(id).cloned().unwrap_or_default(),
+        })
+        .collect();
+    rows.extend(observed_recipe_ids.difference(expected_recipes).map(|id| ItemResult {
+        id: format!("release-corpus/unexpected/{id}"),
+        evidence_class: EvidenceClass::CheckerRun,
+        status: Status::Fail,
+        details: vec!["runner reported a recipe outside the required corpus".into()],
+    }));
+    if let Some(report) = &conform_report {
+        for (id, outcome) in &report.cases {
+            let generated_steps = generated_cases.get(id).copied();
+            rows.push(ItemResult {
+                id: format!("release-corpus/conformance/{id}"),
+                evidence_class: EvidenceClass::Conformance,
+                status: if generated_steps.is_some_and(|steps| outcome.steps_requested != steps) {
+                    Status::Fail
+                } else {
+                    outcome.status
+                },
+                details: vec![format!("{} of {} requested steps", outcome.steps_agreed, outcome.steps_requested)],
+            });
+        }
+        for id in generated_ids.difference(&conform_ids) {
+            rows.push(ItemResult {
+                id: format!("release-corpus/conformance/{id}"),
+                evidence_class: EvidenceClass::Conformance,
+                status: Status::NotRun,
+                details: vec!["generated release case has no conformance result".into()],
+            });
+        }
+    } else {
+        for id in &generated_ids {
+            rows.push(ItemResult {
+                id: format!("release-corpus/conformance/{id}"),
+                evidence_class: EvidenceClass::Conformance,
+                status: Status::NotRun,
+                details: vec!["generated release case has no conformance result".into()],
+            });
+        }
+    }
+    rows.push(ItemResult {
+        id: "release-corpus/conformance".into(),
+        evidence_class: EvidenceClass::Conformance,
+        status: conformance_status,
+        details: conform_report
+            .as_ref()
+            .map(|report| vec![format!("{} cases, {}", report.summary.cases, report.summary.status.id())])
+            .unwrap_or_else(|| vec!["no release recipe produced conformance cases".into()]),
+    });
+    let all_cases_pass = outcomes.len() == expected_recipes.len()
+        && outcomes.values().all(|status| *status == Status::Pass)
+        && conformance_status == Status::Pass;
+    let exit_matches = process_succeeded == all_cases_pass;
+    let runner_status = if timed_out || output_truncated {
+        Status::Inconclusive
+    } else if malformed || summary.is_none() || !exit_matches {
+        Status::Fail
+    } else {
+        Status::Pass
+    };
+    if timed_out {
+        problems.push("release corpus runner timed out".into());
+    }
+    if output_truncated {
+        problems.push("release corpus output exceeded the capture limit".into());
+    }
+    if !exit_matches {
+        problems.push(format!("release process success={process_succeeded} disagrees with all-passing report={all_cases_pass}"));
+    }
+    rows.push(ItemResult {
+        id: "release-corpus/runner".into(),
+        evidence_class: EvidenceClass::CheckerRun,
+        status: runner_status,
+        details: problems,
+    });
+    rows
+}
+
+fn parse_release_outcome(line: &str) -> Option<(String, Status, Vec<String>)> {
+    let fields: Vec<_> = line.split_whitespace().collect();
+    match fields.as_slice() {
+        ["ok", id, "production", _, "reader", _] if !id.is_empty() => {
+            Some(((*id).into(), Status::Pass, Vec::new()))
+        }
+        ["WRONG", id, "production", _, "(expected", _, "reader", _, "(expected", _]
+            if !id.is_empty() => Some(((*id).into(), Status::Fail, vec![line.into()])),
+        _ => None,
+    }
+}
+
+fn parse_release_corpus_summary(line: &str) -> Option<(usize, usize)> {
+    let rest = line.strip_prefix("release-corpus: ")?;
+    let (recipes, rest) = rest.split_once(" recipes, ")?;
+    Some((
+        recipes.parse().ok()?,
+        rest.strip_suffix(" answered otherwise than written")?.parse().ok()?,
+    ))
+}
+
+fn parse_single_status_line(stdout: &str, prefix: &str) -> Result<Status, String> {
+    let lines: Vec<_> = stdout.lines().map(str::trim).filter(|line| !line.is_empty()).collect();
+    let [line] = lines.as_slice() else {
+        return Err(format!("expected one status line, found {}", lines.len()));
+    };
+    status_from_id(line.strip_prefix(prefix).ok_or("unexpected status output")?)
+        .ok_or_else(|| format!("unknown status output {line:?}"))
 }
 
 fn run_release(request: workflow::ReleaseRequest, nomination: &Path) -> Result<Status, String> {
@@ -2398,6 +2786,39 @@ fn pin_evidence_env(command: &mut Command, evidence: &Path) {
         .env("A2_EVIDENCE_ROOT", evidence);
 }
 
+fn create_evidence_run_root(evidence: &Path, label: &str) -> Result<PathBuf, String> {
+    if !evidence.is_absolute() {
+        return Err(format!("evidence root must be absolute: {}", evidence.display()));
+    }
+    match std::fs::symlink_metadata(evidence) {
+        Ok(metadata) if metadata.file_type().is_symlink() || !metadata.is_dir() => {
+            return Err(format!("evidence root is not a real directory: {}", evidence.display()));
+        }
+        Ok(_) => {}
+        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+            std::fs::create_dir(evidence)
+                .map_err(|error| format!("create evidence root {}: {error}", evidence.display()))?;
+        }
+        Err(error) => return Err(format!("inspect evidence root {}: {error}", evidence.display())),
+    }
+    let evidence = evidence
+        .canonicalize()
+        .map_err(|error| format!("resolve evidence root: {error}"))?;
+    for _ in 0..16 {
+        let run = evidence.join(format!(
+            "workflow-{label}-{}-{}",
+            std::process::id(),
+            next_scratch_id()
+        ));
+        match std::fs::create_dir(&run) {
+            Ok(()) => return run.canonicalize().map_err(|error| format!("resolve run evidence root {}: {error}", run.display())),
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
+            Err(error) => return Err(format!("create run evidence root {}: {error}", run.display())),
+        }
+    }
+    Err("could not allocate a unique workflow evidence directory".into())
+}
+
 fn require_regular_file(path: &Path, name: &str) -> Result<(), String> {
     let metadata = std::fs::symlink_metadata(path)
         .map_err(|error| format!("{name} {}: {error}", path.display()))?;
@@ -2521,38 +2942,6 @@ impl Drop for ScratchDir {
     fn drop(&mut self) {
         if let Err(error) = self.cleanup() {
             eprintln!("workflow cleanup: {error}");
-        }
-    }
-}
-
-struct OwnedDirectory {
-    path: PathBuf,
-    owned: bool,
-}
-
-impl OwnedDirectory {
-    fn create(path: PathBuf) -> Result<Self, String> {
-        std::fs::create_dir(&path)
-            .map_err(|error| format!("create workflow output {}: {error}", path.display()))?;
-        Ok(Self { path, owned: true })
-    }
-
-    fn cleanup(mut self) -> Result<(), String> {
-        if self.owned {
-            std::fs::remove_dir_all(&self.path)
-                .map_err(|error| format!("remove workflow output {}: {error}", self.path.display()))?;
-            self.owned = false;
-        }
-        Ok(())
-    }
-}
-
-impl Drop for OwnedDirectory {
-    fn drop(&mut self) {
-        if self.owned {
-            if let Err(error) = std::fs::remove_dir_all(&self.path) {
-                eprintln!("workflow cleanup: remove {}: {error}", self.path.display());
-            }
         }
     }
 }
@@ -2825,6 +3214,84 @@ mod tests {
 
         let not_yet_created = scratch.path().join("future-evidence");
         assert_eq!(selected_evidence_root(&not_yet_created).unwrap(), not_yet_created);
+        scratch.cleanup().unwrap();
+    }
+
+    #[test]
+    fn exhaustive_runs_get_distinct_retained_evidence_roots() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .unwrap();
+        let mut scratch = ScratchDir::new(&root).unwrap().unwrap();
+        let evidence = scratch.path().join("evidence");
+        let first = create_evidence_run_root(&evidence, "foundation-exhaustive").unwrap();
+        std::fs::write(first.join("prior-run.txt"), "retained").unwrap();
+        let second = create_evidence_run_root(&evidence, "foundation-exhaustive").unwrap();
+        assert_ne!(first, second);
+        assert!(first.starts_with(&evidence));
+        assert!(second.starts_with(&evidence));
+        assert_eq!(std::fs::read_to_string(first.join("prior-run.txt")).unwrap(), "retained");
+
+        let mut child = Command::new("true");
+        pin_evidence_env(&mut child, &second);
+        for key in ["A2_EVIDENCE", "A2_EVIDENCE_ROOT"] {
+            assert!(child.get_envs().any(|(name, value)| {
+                name == std::ffi::OsStr::new(key) && value == Some(second.as_os_str())
+            }));
+        }
+        scratch.cleanup().unwrap();
+    }
+
+    #[test]
+    fn release_corpus_report_requires_exact_recipe_and_conformance_rosters() {
+        let expected_recipes = ["recipe-a".to_owned()].into_iter().collect();
+        let generated_cases = [("rel-recipe-a".to_owned(), 0)].into_iter().collect();
+        let stdout = concat!(
+            "ok       recipe-a production applied reader applied\n",
+            "pass rel-recipe-a (0 of 0 steps)\n",
+            "conform: pass (1 cases, mode trace)\n",
+            "release-corpus: 1 recipes, 0 answered otherwise than written\n",
+        );
+        let rows = release_corpus_rows(stdout, &expected_recipes, &generated_cases, true, false, false);
+        assert_eq!(rows.iter().find(|row| row.id == "release-corpus/recipe-a").unwrap().status, Status::Pass);
+        assert_eq!(rows.iter().find(|row| row.id == "release-corpus/conformance").unwrap().status, Status::Pass);
+        assert_eq!(rows.iter().find(|row| row.id == "release-corpus/runner").unwrap().status, Status::Pass);
+
+        let empty_cases = release_corpus_rows(
+            "ok       recipe-a production applied reader applied\nrelease-corpus: 1 recipes, 0 answered otherwise than written\n",
+            &expected_recipes,
+            &BTreeMap::new(),
+            true,
+            false,
+            false,
+        );
+        assert_eq!(empty_cases.iter().find(|row| row.id == "release-corpus/conformance").unwrap().status, Status::NotRun);
+
+        let duplicate = release_corpus_rows(
+            &format!("{stdout}release-corpus: 1 recipes, 0 answered otherwise than written\n"),
+            &expected_recipes,
+            &generated_cases,
+            true,
+            false,
+            false,
+        );
+        assert_eq!(duplicate.iter().find(|row| row.id == "release-corpus/runner").unwrap().status, Status::Fail);
+    }
+
+    #[test]
+    fn invalid_release_source_is_rejected_before_creating_a_copy() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .unwrap();
+        let mut scratch = ScratchDir::new(&root).unwrap().unwrap();
+        let source = scratch.path().join("source");
+        std::fs::create_dir(&source).unwrap();
+        let run_evidence = scratch.path().join("run");
+        std::fs::create_dir(&run_evidence).unwrap();
+        assert!(copy_release_into_run(&source, &run_evidence).is_err());
+        assert!(!run_evidence.join("release").exists());
         scratch.cleanup().unwrap();
     }
 
@@ -3142,6 +3609,9 @@ mod tests {
             let mut add = |id: String, steps: u64| {
                 shard_cases.insert(id.clone(), steps);
                 log.push_str(&format!("{status} {id} ({steps} of {steps} steps)\n"));
+                if *status == "fail" {
+                    log.push_str(&format!("  step {steps} init result: model applied production refused\n"));
+                }
             };
             if *name == "parents" {
                 for index in 0..256 {
@@ -3244,6 +3714,24 @@ mod tests {
     }
 
     #[test]
+    fn battle_exhaustive_requires_a_completed_model_comparison_for_zero_step_cases() {
+        let (stdout, cases, digests, mut logs) = synthetic_battle_output(&["fail", "pass", "pass"]);
+        let rows = battle_exhaustive_rows(&stdout, &cases, &BTreeMap::new(), &digests, &logs, "synthetic generator", false, false, false);
+        assert_eq!(rows.rows[0].status, Status::Pass);
+        assert_eq!(rows.rows[1].status, Status::Fail);
+
+        let parent_log = logs.get_mut("parents").unwrap();
+        *parent_log = parent_log.replacen(
+            "fail par-0 (0 of 0 steps)",
+            "fail par-0 (0 of 0 steps) cannot start the model: Io(missing)",
+            1,
+        );
+        let rows = battle_exhaustive_rows(&stdout, &cases, &BTreeMap::new(), &digests, &logs, "synthetic generator", false, false, false);
+        assert_eq!(rows.rows[0].status, Status::Inconclusive);
+        assert_eq!(rows.rows[1].status, Status::Fail);
+    }
+
+    #[test]
     fn battle_case_artifacts_pin_identities_and_requested_steps() {
         let generated = parse_battle_generated_cases(
             "{\"id\":\"case-a\",\"steps\":[{},{}]}\n{\"id\":\"case-b\",\"steps\":[]}\n",
@@ -3273,16 +3761,35 @@ mod tests {
     fn small_state_bounded_completion_requires_terminal_results_for_the_exact_roster() {
         let expected_ids: BTreeSet<_> = ["small-a", "small-b"].into_iter().map(str::to_owned).collect();
         let completed = vec![
-            serde_json::json!({"id":"small-a", "status":"pass", "detector":null}),
-            serde_json::json!({"id":"small-b", "status":"fail", "detector":"result-mismatch"}),
+            serde_json::json!({"id":"small-a", "status":"pass", "detector":null, "expectation":"agree", "observed":"equal"}),
+            serde_json::json!({"id":"small-b", "status":"fail", "detector":"paired-view-differs", "expectation":"agree", "observed":"differs"}),
         ];
         assert_eq!(small_state_completion(&completed, &expected_ids, 2).unwrap().0, Status::Pass);
+        assert_eq!(information_case_status(&completed[1]), Status::Fail);
 
         let incomplete = vec![
             completed[0].clone(),
             serde_json::json!({"id":"small-b", "status":"observed-divergence", "detector":null}),
         ];
         assert_eq!(small_state_completion(&incomplete, &expected_ids, 2).unwrap().0, Status::Inconclusive);
+
+        let oracle_unavailable = vec![
+            completed[0].clone(),
+            serde_json::json!({"id":"small-b", "status":"fail", "detector":"oracle-unavailable"}),
+        ];
+        assert_eq!(small_state_completion(&oracle_unavailable, &expected_ids, 2).unwrap().0, Status::Inconclusive);
+
+        let integrity_failure = vec![
+            completed[0].clone(),
+            serde_json::json!({"id":"small-b", "status":"integrity-failure", "detector":"integrity-failure"}),
+        ];
+        assert_eq!(small_state_completion(&integrity_failure, &expected_ids, 2).unwrap().0, Status::Inconclusive);
+
+        let unknown_failure = vec![
+            completed[0].clone(),
+            serde_json::json!({"id":"small-b", "status":"fail", "detector":"other", "expectation":"agree", "observed":"differs"}),
+        ];
+        assert_eq!(small_state_completion(&unknown_failure, &expected_ids, 2).unwrap().0, Status::Inconclusive);
     }
 
     #[test]
@@ -3355,6 +3862,50 @@ mod tests {
     #[test]
     fn arithmetic_wire_v1_corpus_is_not_sent_to_stateful_conformance() {
         assert!(!CONFORM_CASES.iter().any(|(path, _)| *path == "verification/corpus/hand-authored/arith-slice.jsonl"));
+        assert!(COMPARE_CASES.iter().any(|path| *path == "verification/corpus/hand-authored/arith-slice.jsonl"));
+    }
+
+    #[test]
+    fn empty_required_compare_corpus_produces_a_not_run_row() {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../..")
+            .canonicalize()
+            .unwrap();
+        let mut scratch = ScratchDir::new(&root).unwrap().unwrap();
+        let relative = "empty-required-corpus.jsonl";
+        std::fs::write(scratch.path().join(relative), "\n").unwrap();
+        let rows = run_compare_corpus(scratch.path(), Path::new("/unused-oracle"), relative);
+        assert_eq!(rows.len(), 1);
+        assert_eq!(rows[0].id, format!("conformance/{relative}/empty"));
+        assert_eq!(rows[0].status, Status::NotRun);
+        scratch.cleanup().unwrap();
+    }
+
+    #[test]
+    fn compare_rows_qualify_case_ids_by_source_and_keep_duplicates_visible() {
+        let report = crate::compare::Report {
+            cases: vec![
+                crate::compare::CaseReport {
+                    id: "same-id".into(),
+                    request: String::new(),
+                    oracle: String::new(),
+                    production: String::new(),
+                    detector: None,
+                },
+                crate::compare::CaseReport {
+                    id: "same-id".into(),
+                    request: String::new(),
+                    oracle: String::new(),
+                    production: String::new(),
+                    detector: None,
+                },
+            ],
+            oracle_exit: 0,
+        };
+        let rows = compare_report_rows("verification/corpus/a.jsonl", report);
+        assert_eq!(rows[0].id, "conformance/verification/corpus/a.jsonl/same-id");
+        assert_eq!(rows[1].id, "conformance/verification/corpus/a.jsonl/same-id");
+        assert!(rows.iter().any(|row| row.id == "conformance/verification/corpus/a.jsonl/duplicate/same-id"));
     }
 
     #[cfg(unix)]
