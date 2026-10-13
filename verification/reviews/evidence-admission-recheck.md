@@ -8,18 +8,74 @@ release-corpus subject fix `65386ea5` consumed in review merge `b8227fa9`. This 
 implementation review, not formal proof qualification or a production-engine
 audit.
 
-The bounded review is complete. No qualification approval certificate is created
+The bounded admission review and additional copy-overlap check are complete.
+No qualification approval certificate is created
 by this review. Only this document and disposable probes under `.work/tmp` are
 written. Synthetic certificates used by admission tests are confined to scratch.
 
 ## Findings
 
-No open finding remains in the reviewed admission changes. R1 is closed by the
-independently rechecked `65386ea5` fix. The original seven minimized defect
+R2 remains open: an archive destination inside its input can cause the copier to
+modify that input and recurse before rejecting the operation. R1 is closed by
+the independently rechecked `65386ea5` fix. The original seven minimized defect
 classes have direct replacement guards, including the materialized release
-subject within E4. No additional `/4` snapshot admission defect was confirmed.
+subject within E4. The additional `/4` overlap check concerns source preservation,
+not a new evidence false pass.
 This is not approval of a complete dossier, the production engine, formal proof
 claims, or the separately planned mutation-certificate export integration.
+
+### R2 · P2 · Archival copies write into their own source before rejecting overlap
+
+- **Area:** Data
+- **Where:** `verification/adapter/src/dossier.rs:383`,
+  `verification/adapter/src/dossier.rs:440`,
+  `verification/adapter/src/dossier.rs:664`,
+  `verification/adapter/src/dossier.rs:672`.
+- **Problem:** both directory copiers create the destination and then enumerate
+  the source without rejecting a destination beneath it. The new destination
+  consequently becomes part of their next traversal. This changes the input
+  they are supposed to retain. `create` rejects archives beneath the release,
+  but has no corresponding preflight for nominated source/corpus inputs before
+  creating the archive and dispatching these helpers. Trusted stable parents
+  do not exclude modifications caused by the copier itself.
+- **Evidence:** actual sibling copies of a tiny ordinary input and the exact
+  approved-alias source fixture succeed with equal destination digests and
+  unchanged source digests. Equal source/destination paths return an error
+  without writes. For a valid alias snapshot `S`, change only the destination to
+  `S/zz-copy`: `copy_source_snapshot` eventually returns
+  `source snapshot contains an unapproved alias path`, but `S/zz-copy` and
+  `S/zz-copy/zz-copy/crates/battle-text/src/templates/body.txt` already exist.
+  The previously valid `source_snapshot_digest(S)` now returns that same alias
+  error because the copier inserted aliases at new logical paths. For an
+  ordinary `S` containing only `body.txt` with `tiny payload\n`, use descendant
+  destination `S/` followed by 128 `d` characters. `copy_input` recurses until
+  `Filename too long (os error 36)`, after creating repeated descendants and
+  copying `body.txt` into them; the original ordinary source digest changes.
+  Both pre-write-refusal assertions exit 101. The long component deliberately
+  limits this probe to a few dozen tiny directories; no large tree was used.
+- **Recommendation:** reject equal or descendant destination directories before
+  any filesystem mutation, resolving the existing parent and source under the
+  declared stable-parent policy. Preflight the archive/reproduction destination
+  against all retained directory inputs before creating it, and retain the
+  sibling, equal-path and descendant regressions at the owning boundary.
+- **Fix with:** `os-boundaries`, `lifecycle-concurrency`
+- **Effort:** S
+
+The copy helper comments and verification operations/trust documentation require
+new destinations and stable trusted parents; none declares a caller precondition
+excluding descendants of retained input directories. The probes invoke real
+helpers; no full dossier creation or disk-exhaustion experiment is claimed.
+They ran against the code in review commit `2dcc3e0e`; scratch teardown removed
+only these probes' owned fixtures after both passing and failing assertions.
+
+```sh
+.work/tmp/evidence-probe-copy recheck_copy_sibling_and_equal_path_controls \
+  --exact --nocapture
+.work/tmp/evidence-probe-copy recheck_snapshot_descendant_is_refused_before_any_source_write \
+  --exact --nocapture
+.work/tmp/evidence-probe-copy recheck_ordinary_descendant_is_refused_before_any_source_write \
+  --exact --nocapture
+```
 
 ### R1 · resolved · Release-corpus mutation credit omitted the executed release
 
