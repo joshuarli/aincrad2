@@ -1,0 +1,25 @@
+name = "aincrad"
+version = "0.1.0"
+defaultTargets = ["Aincrad", "audit", "oracle"]
+
+# The accepted closure: everything the registered theorems may depend on.
+[[lean_lib]]
+name = "Aincrad"
+globs = ["Aincrad", "Aincrad.+"]
+
+# Fixtures that every gate must refuse. They are a separate library and are never
+# imported by Aincrad, so they are outside the accepted closure and outside the
+# default build.
+[[lean_lib]]
+name = "Negative"
+globs = ["Negative.+"]
+
+[[lean_exe]]
+name = "audit"
+root = "Aincrad.Audit.Main"
+# Pretty-printing a statement runs the unexpanders of imported modules in the interpreter.
+supportInterpreter = true
+
+[[lean_exe]]
+name = "oracle"
+root = "Aincrad.Oracle.Main"

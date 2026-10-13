@@ -1,0 +1,908 @@
+{
+ "clauses": [
+  {
+   "authority": "docs/BATTLE.md section 4.1 'Simultaneity' (fixed phase order at one tick) and section 7 (every tie ends in ascending ID, time never regresses)",
+   "code": [
+    "crates/battle/src/state.rs:332-340",
+    "crates/battle/src/state.rs:358-365",
+    "crates/battle/src/engine.rs:397-401",
+    "crates/battle/src/engine.rs:430-431"
+   ],
+   "contracts": [
+    "BTL-12",
+    "BTL-18",
+    "BTL-20"
+   ],
+   "id": "BTL.order.phases",
+   "matrix_rows": [
+    "A12"
+   ],
+   "statement": "Occurrences are totally ordered by (tick, phase, source, seq). Phases in declaration order: Script, Expire, Upkeep, Cue, Resolve, Finish, Ready. A decision (Ready) therefore sees every effect of its tick, and an action that resolves on a tick resolves before any decision on that tick, except an action begun with zero startup (see BTL.order.zero-startup).",
+   "status": "approved",
+   "topic": "same-tick phase order"
+  },
+  {
+   "authority": null,
+   "code": [
+    "crates/battle/src/engine.rs:395-401",
+    "crates/battle/src/state.rs:358-365",
+    "crates/battle/src/engine.rs:93"
+   ],
+   "contracts": [
+    "BTL-18",
+    "BTL-20"
+   ],
+   "debt": {
+    "kept": "code reading; no scenario can distinguish them while every causal occurrence is scheduled in event order, but a restored snapshot continues State.seq from its saved value",
+    "readings": [
+     "docs/BATTLE.md section 4.1 and the Occ doc comment (state.rs:350-356) name 'event id' as the last key",
+     "code uses the insertion counter seq"
+    ]
+   },
+   "id": "BTL.order.tiebreak",
+   "matrix_rows": [
+    "A12"
+   ],
+   "statement": "Within one tick and phase the order is ascending source = (ActorId << 8) | clock, then ascending seq, where seq is the engine's insertion counter (State.seq, incremented per schedule), not an event id. The derived Ord on What is never consulted because seq is unique. Actors are kept sorted by id, so ascending ActorId equals ascending actor index.",
+   "status": "observed",
+   "topic": "source and sequence tie-break"
+  },
+  {
+   "authority": null,
+   "code": [
+    "crates/battle/src/engine.rs:716-719",
+    "crates/battle/src/engine.rs:736"
+   ],
+   "contracts": [
+    "BTL-12",
+    "BTL-18"
+   ],
+   "debt": {
+    "kept": "code reading; recorded as finding F-06",
+    "readings": [
+     "phase order says decisions run last at a tick",
+     "a credited action resolves between two same-tick decisions"
+    ]
+   },
+   "id": "BTL.order.zero-startup",
+   "matrix_rows": [
+    "A12"
+   ],
+   "statement": "A tempo credit (Prepared Opening/Hunters/Switch) makes startup 0: the action's Resolve occurrence is scheduled at the current tick while a Ready occurrence is being processed, so it pops before the remaining Ready occurrences of that tick and before the next decision of later sources.",
+   "status": "observed",
+   "topic": "credited zero-startup action"
+  },
+  {
+   "authority": "docs/BATTLE.md section 4.1 'Simultaneity: Occurrences at one tick run in a fixed phase order; mutual kills are allowed'",
+   "code": [
+    "crates/battle/src/engine.rs:432-441",
+    "crates/battle/src/anatomy.rs:250",
+    "crates/battle/src/engine.rs:929",
+    "crates/battle/src/engine.rs:754",
+    "crates/battle/src/engine.rs:1085-1086",
+    "crates/battle/src/engine.rs:654"
+   ],
+   "contracts": [
+    "BTL-12",
+    "BTL-18"
+   ],
+   "id": "BTL.simultaneous.mutual-lethal",
+   "matrix_rows": [
+    "A12"
+   ],
+   "statement": "At the first Resolve-phase occurrence of a tick every due, unreleased startup whose grips, target, gear, source part and part target are valid and whose actor is Active is released at once (offense frozen). A released action is not cancelled by the actor's removal at that tick (clock generation is not bumped and the action is kept when released && resolve_at == now), cannot be interrupted (interrupt skips resolve_at <= now), and skips validity checks in resolve_action, so both of two mutually lethal blows land and both actors die. check_end is deferred while any Resolve occurrence of the tick is still queued or any projectile is in flight. A later Ready for a dead actor does nothing.",
+   "status": "approved",
+   "topic": "same-tick mutual lethal attacks"
+  },
+  {
+   "authority": null,
+   "code": [
+    "crates/battle/src/engine.rs:435",
+    "crates/battle/src/pipeline.rs:336",
+    "crates/battle/src/pipeline.rs:111-112"
+   ],
+   "contracts": [
+    "BTL-07",
+    "BTL-11",
+    "BTL-12"
+   ],
+   "debt": {
+    "kept": "code reading",
+    "readings": [
+     "a blow whose part disappeared this tick is cancelled (TargetLost)",
+     "a released blow becomes a Miss"
+    ]
+   },
+   "id": "BTL.simultaneous.release-set",
+   "matrix_rows": [
+    "A12",
+    "A19"
+   ],
+   "statement": "Eligibility to be released is evaluated once, before any Resolve occurrence of the tick runs. An action whose part target or source is lost by an earlier Resolve of the same tick is already released and still lands: a restricted blow whose part was destroyed by that earlier blow degrades to a Miss at locate (no part), not a cancellation.",
+   "status": "observed",
+   "topic": "release is decided at the head of the Resolve phase"
+  },
+  {
+   "authority": "docs/BATTLE.md section 4.1 (startup is the telegraphed, interruptible window) and section 4.7 (interrupt rule with refund policy)",
+   "code": [
+    "crates/battle/src/engine.rs:924-951",
+    "crates/battle/src/pipeline.rs:289"
+   ],
+   "contracts": [
+    "BTL-11",
+    "BTL-12"
+   ],
+   "id": "BTL.interrupt",
+   "matrix_rows": [
+    "A24"
+   ],
+   "statement": "Damage that reaches the target (reached > 0) and stagger interrupt actions still in Startup with resolve_at > now when the ability's interrupt flags say so; refund follows def.interrupt.refund; the interrupted actor pays the recovery of the lost action, floored by recovery_floor. Actions landing this tick are past interruption.",
+   "status": "approved",
+   "topic": "interruption of startup"
+  },
+  {
+   "authority": "docs/BATTLE.md section 4.1 ActionSource ('gone when the tail is') and section 4.4 (equipment attached to anatomy)",
+   "code": [
+    "crates/battle/src/anatomy.rs:170-173",
+    "crates/battle/src/anatomy.rs:243-256",
+    "crates/battle/src/engine.rs:752-754",
+    "crates/battle/src/engine.rs:897-908",
+    "crates/battle/src/engine.rs:656"
+   ],
+   "contracts": [
+    "BTL-10",
+    "BTL-11"
+   ],
+   "id": "BTL.source.invalidation",
+   "matrix_rows": [
+    "A23",
+    "A24",
+    "A25"
+   ],
+   "statement": "An unreleased action is cancelled (ActionInterrupted SourceLost) eagerly when set_condition leaves its granting gear unusable or its anchoring source part Crippled-or-worse, when its actor leaves the fight (remove_from_fight), or at resolve when grips, gear or source part are invalid; it is cancelled (TargetLost) at resolve or release gating when its target is no longer Active|Downed or its chosen part is no longer eligible. Cancellation refunds the paid gauges when the ability refunds, and the clock restarts at now + recovery_floor. A source anchored on a lost part never becomes ready again.",
+   "status": "approved",
+   "topic": "unreleased action and source loss"
+  },
+  {
+   "authority": null,
+   "code": [
+    "crates/battle/src/engine.rs:841-875",
+    "crates/battle/src/engine.rs:454",
+    "crates/battle/src/engine.rs:857-870",
+    "crates/battle/src/engine.rs:831-834"
+   ],
+   "contracts": [
+    "BTL-12"
+   ],
+   "debt": {
+    "kept": "code reading",
+    "readings": [
+     "campaign R1 BTL-12 example: 'projectile survives; sustained beam may not'",
+     "no DECISIONS or BATTLE.md passage states a release policy per delivery kind"
+    ]
+   },
+   "id": "BTL.work.lifecycle",
+   "matrix_rows": [
+    "A08",
+    "A24"
+   ],
+   "statement": "A projectile is delivered at its impact tick whatever became of its source (no validity check, impact uses the frozen offense); a sustained effect re-validates at every interval (no control, actor Active, grips valid, clock generation and ability generation unchanged, via gear usable and mounted on the same source part, source part not Crippled, not blocked) and is retired, with the statuses it owns, as soon as it fails, checked after every occurrence. Sustained delivery recomputes from the living actor, projectiles use the frozen payload.",
+   "status": "observed",
+   "topic": "released work after source loss"
+  },
+  {
+   "authority": "docs/CAMPAIGN-LEAN-VERIFICATION.md section 2 X8 (interception rewrites the target before locating, pipeline.rs:64-68) and docs/BATTLE.md section 4.1 (reactions: intercept)",
+   "code": [
+    "crates/battle/src/pipeline.rs:42-69",
+    "crates/battle/src/pipeline.rs:111",
+    "crates/battle/src/pipeline.rs:310-318",
+    "crates/battle/src/pipeline.rs:47-51"
+   ],
+   "contracts": [
+    "BTL-08",
+    "BTL-09"
+   ],
+   "id": "BTL.contact.interception",
+   "matrix_rows": [
+    "A18"
+   ],
+   "statement": "A same-side combatant (not the target, not the attacker) with a ward link to the target (protecting = (ward, until > now)), on the target's band, and either able to react or covering and neither helpless nor surprised, steps into the blow: the lowest actor index satisfying this wins. The blow's target is replaced before locate; the intended part and ability filters are dropped for the protector's locate (part None, aim None, ability None), so the protector is struck at a weighted-random living part. The ImpactRecord keeps intended target and part separate from the actual target and part. Unavoidable (periodic) damage is never intercepted.",
+   "status": "approved",
+   "topic": "interception rewrites the target before locating"
+  },
+  {
+   "authority": "docs/BATTLE.md section 4.6 (hit pipeline stages: aim, margin ladder, avoidance and guard, armor)",
+   "code": [
+    "crates/battle/src/pipeline.rs:110-134",
+    "crates/battle/src/pipeline.rs:196",
+    "crates/battle/src/pipeline.rs:208",
+    "crates/battle/src/pipeline.rs:301",
+    "crates/battle/src/effects.rs:37-46"
+   ],
+   "contracts": [
+    "BTL-08"
+   ],
+   "id": "BTL.contact.surface",
+   "matrix_rows": [
+    "A18"
+   ],
+   "statement": "Degree is Miss when the margin is far below, or when locate finds no eligible part; a Miss deals nothing and its contact flag is false. A blow fully absorbed by a guard reports contact = guarded; one absorbed by the barrier gauge reports contact false; otherwise contact is true unless the surface is None or Barrier. On-contact effects run only when degree != Miss and contact; on-guard effects when guarded; on-hit effects need degree >= Hit and delivered or transfer damage and the local tag/tissue filter.",
+   "status": "approved",
+   "topic": "contact distinct from intent"
+  },
+  {
+   "authority": "docs/BATTLE.md section 4.4 ('Aiming raises the chance of landing on a part, never its consequences') and docs/CAMPAIGN-LEAN-VERIFICATION.md section 2 X8 (restricted targeting: no retarget)",
+   "code": [
+    "crates/battle/src/engine.rs:724",
+    "crates/battle/src/engine.rs:435",
+    "crates/battle/src/engine.rs:753-754",
+    "crates/battle/src/pipeline.rs:322-349",
+    "crates/battle/src/contracts.rs:33-44",
+    "crates/battle/src/contracts.rs:84"
+   ],
+   "contracts": [
+    "BTL-07",
+    "BTL-09"
+   ],
+   "id": "BTL.target.restricted-vs-preferred",
+   "matrix_rows": [
+    "A17",
+    "A19"
+   ],
+   "statement": "A restricted ability (ability.restricted tag) is offered against a target only when some part of that target is sensed eligible; the part is chosen at begin as the intent's explicit Part, else the first eligible part in ascending index carrying the restricted tag (and the aim tag when given). The choice is re-checked at release and resolve against the target's current anatomy: when that part is gone, unreleased actions are cancelled (TargetLost) and released ones are Misses; there is no retarget and no fallback to another part or to the body. A preferred (aimed) part only multiplies hit-location weights by aim_focus/1000 over the eligible parts; consequences are never changed. Eligibility = not Gone, restricted tag, reach/height, not occluded by closed visor armor.",
+   "status": "approved",
+   "topic": "restricted versus preferred targeting"
+  },
+  {
+   "authority": "docs/BATTLE.md section 4.4 ('Death is a vital part failing (all of a survival group) or vitality collapse'); the grouped-vital early return is observed (docs/CAMPAIGN-LEAN-VERIFICATION.md section 2 X8 Survival)",
+   "code": [
+    "crates/battle/src/contracts.rs:113-119",
+    "crates/battle/src/anatomy.rs:185-208"
+   ],
+   "contracts": [
+    "BTL-02",
+    "BTL-03",
+    "BTL-18"
+   ],
+   "debt": {
+    "kept": "code reading; shipped data has groups only on the showcase two-headed body (content/rules/battle/showcase.kdl:11,15)",
+    "readings": [
+     "a part tagged vital inside a survival group kills when it alone is Gone (head/vital-tag shortcut)",
+     "the group decides and the tag is ignored for grouped parts"
+    ]
+   },
+   "id": "BTL.survival.rule",
+   "matrix_rows": [
+    "A20"
+   ],
+   "statement": "An Active or Downed body dies at the next settle pass when survival_lost holds: some part satisfies (it has a survival group and every member of that group is Gone) or (it has none and carries the vital tag and is Gone). A part with a survival group never reaches the vital-tag test (early return of the closure at contracts.rs:116): the group alone decides, even when the part also carries the vital tag. The test reads PartState.condition, not the effective (ancestor-limited) condition. Other deaths: blood gauge present and 0; Downed without stabilization for downed_upkeeps (+ guild rescue upkeeps); vitality 0 on a species without downed.",
+   "status": "approved",
+   "topic": "survival rule"
+  },
+  {
+   "authority": "docs/CAMPAIGN-LEAN-VERIFICATION.md section 2 X8 (subtree forced Gone in one pass without a per-child PartLost: observed)",
+   "code": [
+    "crates/battle/src/anatomy.rs:135-151",
+    "crates/battle/src/anatomy.rs:154-168",
+    "crates/battle/src/anatomy.rs:180",
+    "crates/battle/src/engine.rs:1217-1223"
+   ],
+   "contracts": [
+    "BTL-02",
+    "BTL-06",
+    "BTL-14"
+   ],
+   "debt": {
+    "kept": "code reading",
+    "readings": [
+     "a nonvital neck's loss takes its children with it and each child is lost",
+     "children are consequences of the parent: no own injury, no trigger"
+    ]
+   },
+   "id": "BTL.anatomy.subtree-loss",
+   "matrix_rows": [
+    "A20",
+    "A27"
+   ],
+   "statement": "When a part becomes Gone every descendant is forced Gone in one pass: children not already Gone emit PartConditionChanged only; they emit no PartSevered or PartDestroyed, fire no PartLost trigger, are not allocated an injury id, are not wounded or credited, and copy the parent's detached flag. vital_lost and survival are recomputed once. Gear mounted at or below the part is dropped (lost, dropped_at = band; ItemDropped unless natural). Carryover reports only the topmost lost part as an injury.",
+   "status": "observed",
+   "topic": "subtree loss without per-child events"
+  },
+  {
+   "authority": "docs/BATTLE.md section 4.4 ('Dismemberment is thresholded ... edged severs, blunt cripples'); the channel-name key 'slash' is observed",
+   "code": [
+    "crates/battle/src/anatomy.rs:85-96",
+    "crates/battle/src/anatomy.rs:139-143",
+    "crates/battle/src/effects.rs:127-135"
+   ],
+   "contracts": [
+    "BTL-04",
+    "BTL-06",
+    "BTL-15"
+   ],
+   "id": "BTL.anatomy.detach-vs-destroy",
+   "matrix_rows": [
+    "A22",
+    "A27"
+   ],
+   "statement": "detached is set when the part's accumulated structural share >= the channel's sever_at AND (the part is a prosthetic OR (severable AND channel name is 'slash' AND this blow's depth >= wounded_at)). A part that is Gone with detached && severable && no prosthetic emits PartSevered, otherwise PartDestroyed. Effect::Sever sets detached directly. Boss part extraction reads detached.",
+   "status": "approved",
+   "topic": "detached versus destroyed"
+  },
+  {
+   "authority": "docs/BATTLE.md section 4.4 (wounds generated from channel, depth, part tags; a named stream picks among equally valid variants) and the pack comment on WoundDef.destroys",
+   "code": [
+    "crates/battle/src/anatomy.rs:57-82",
+    "crates/battle/src/anatomy.rs:121",
+    "crates/battle/src/pipeline.rs:326"
+   ],
+   "contracts": [
+    "BTL-04",
+    "BTL-05"
+   ],
+   "id": "BTL.anatomy.wound-compat",
+   "matrix_rows": [
+    "A21",
+    "A22"
+   ],
+   "statement": "A named wound is a candidate for a damaged part only if the part is not a prosthetic, every wound tissue is in the part's tissues, the channel is allowed (empty = any), the blow depth lies in [depth_min, depth_max] and every wound part tag is on the part; candidates are taken in content-id order and one is drawn by the WoundVariant stream (weights >= 1) only when several remain. Gone parts are never located, so a destruction wound cannot be applied twice to one instance, and set_condition is monotone (to <= from is a no-op).",
+   "status": "approved",
+   "topic": "wound compatibility and single consumption"
+  },
+  {
+   "authority": "docs/BATTLE.md section 4.4 ('Capacities drive everything')",
+   "code": [
+    "crates/battle/src/stats.rs:394-407",
+    "crates/battle/src/stats.rs:523-535",
+    "crates/battle/src/stats.rs:49-80"
+   ],
+   "contracts": [
+    "BTL-05",
+    "BTL-13"
+   ],
+   "id": "BTL.anatomy.capability",
+   "matrix_rows": [
+    "A21",
+    "A25"
+   ],
+   "statement": "A part's working condition is the worse of its own condition and any ancestor that is Gone, or Crippled while carrying the limb tag; local capacity = authored amount scaled by that condition (capacity_wounded/capacity_crippled), reduced by wound penalties along the ancestor chain, zeroed by no-act/blinded/no-move statuses scoped over the part, and replaced by the prosthetic's listed capacities. Gear is usable only on a part below Crippled with grip capacity, in a hand not already allocated; a weapon needs weapon.hands working hands.",
+   "status": "approved",
+   "topic": "capability and effective condition"
+  },
+  {
+   "authority": "docs/CAMPAIGN-LEAN-VERIFICATION.md section 2 X8 (Sources)",
+   "code": [
+    "crates/battle/src/engine.rs:216",
+    "crates/battle/src/engine.rs:569",
+    "crates/battle/src/boundary.rs:117",
+    "crates/battle/src/perception.rs:226",
+    "crates/battle/src/engine.rs:911-920",
+    "crates/battle/src/anatomy.rs:250",
+    "crates/battle/src/engine.rs:450",
+    "crates/battle/src/engine.rs:654",
+    "crates/battle/src/engine.rs:742",
+    "crates/battle/src/engine.rs:748",
+    "crates/battle/src/engine.rs:845",
+    "crates/sim/src/verbs.rs:542"
+   ],
+   "contracts": [
+    "BTL-10",
+    "BTL-11"
+   ],
+   "id": "BTL.source.generation",
+   "matrix_rows": [
+    "A23",
+    "A28"
+   ],
+   "statement": "Known.generation is SourceGeneration(0) for every instance of every fight; restore rejects any other value and legal choices must carry 0. engine.rs validate compares intent.generation with it, so StaleSource arises only from a caller-supplied non-zero generation (honest controllers copy the offered generation). The rebinding token is the CLOCK generation: reset_clock and remove_from_fight increment it, and Cue, Resolve, Finish, Ready occurrences and ReleasedWork.source_generation compare against it; a part replaced or rebound mid-fight is not possible in this engine (see future-profile).",
+   "status": "observed",
+   "topic": "source generation constancy and clock-generation rebinding"
+  },
+  {
+   "authority": "docs/CAMPAIGN-LEAN-VERIFICATION.md section 2 X8 (Decisive death; theorem parameterized by step/surging/bound) and docs/TEMPO.md section 4.3 (the tide acts only through people; it never touches a blow; DECISIONS D72)",
+   "code": [
+    "crates/battle/src/anatomy.rs:277-304",
+    "crates/battle/src/anatomy.rs:287-294",
+    "crates/battle/src/tempo.rs:273-287",
+    "crates/battle/src/engine.rs:1081",
+    "crates/battle/src/tide_tests.rs:41-42",
+    "content/rules/battle/rules.kdl:99-100",
+    "content/rules/battle/rules.kdl:131-134"
+   ],
+   "contracts": [
+    "BTL-16"
+   ],
+   "id": "BTL.tide.decisive-death",
+   "matrix_rows": [
+    "A29",
+    "A30"
+   ],
+   "statement": "When a species with decisive=true and vitality_start > 0 dies, BossDefeated is emitted once (die returns at once for a Dead actor) and, for a body on side 0 or 1 only, the surviving side's relative tide r = tide * sign (sign -1 for side 0 dying, +1 for side 1) becomes max(r + step, surging) capped at bound, applied as a shift through move_tide (clamped to [-bound, bound]). Shipped: step 25, surging 75, bound 100 (settle 2, pressing 25). A decisive death does not end the fight while any other body of that side can act; observers of the death learn the defeat when core.defeat is bound. A Downed decisive actor that is later killed emits one milestone (the Downed event is not decisive).",
+   "status": "approved",
+   "topic": "decisive death and the tide"
+  },
+  {
+   "authority": "docs/TEMPO.md section 4.3; DECISIONS D72 ('the tide of a fight never touches a blow')",
+   "code": [
+    "crates/battle/src/tempo.rs:189-287",
+    "crates/battle/src/tempo.rs:349-364",
+    "crates/battle/src/engine.rs:377-384"
+   ],
+   "contracts": [
+    "BTL-16",
+    "BTL-17",
+    "BTL-20"
+   ],
+   "id": "BTL.tide.moves",
+   "matrix_rows": [
+    "A30"
+   ],
+   "statement": "Every emitted event passes through see_deed (also with Recorder::Off): witnessed deeds change morale/stress/momentum and move the tide by tempo_tide_step scaled by underdog/favourite shares; a tide change updates cornered status for Active actors; once per tick each upkeep settles the tide toward 0 by tempo_tide_settle. Positive tide favours side 0; a third side has no tide. Tide is clamped to [-bound, bound] and does not alter blows.",
+   "status": "approved",
+   "topic": "deeds, rallies and settling move the tide"
+  },
+  {
+   "authority": "docs/BATTLE.md section 9 Bosses (phases are a script the boss brings: doctrine, status, weapon, sentinels); upkeep-granularity entry is observed",
+   "code": [
+    "crates/battle/src/engine.rs:1020-1027",
+    "crates/battle/src/engine.rs:1061",
+    "crates/battle/src/pack.rs:151-174",
+    "crates/battle/src/contracts.rs:94-100",
+    "crates/battle/src/tempo.rs:306-328"
+   ],
+   "contracts": [
+    "BTL-16",
+    "BTL-17",
+    "INF-08"
+   ],
+   "debt": {
+    "kept": "code reading",
+    "readings": [
+     "phases begin as his life falls (instant)",
+     "phases begin at the boss's next upkeep"
+    ]
+   },
+   "id": "BTL.phase.boss",
+   "matrix_rows": [
+    "A30",
+    "A32"
+   ],
+   "statement": "A boss phase is a script step Once(boss, 0 < vitality share < threshold) evaluated only inside the boss's own Upkeep (every upkeep_ticks) while the boss is Active with vitality > 0; the step list of one phase runs Doctrine, Draw, status, spawns in that order. Several thresholds crossed between upkeeps all run at the same upkeep in script-index order. Entry is recorded once per (actor, doctrine) with observers = Active, visual, not surprised actors at that moment; a doctrine entered while the observers could not see it is not known to them. The phase script is not a decisive death.",
+   "status": "approved",
+   "topic": "boss phase entry"
+  },
+  {
+   "authority": "docs/BATTLE.md section 4.5 (guard: shield or weapon block, parry, cover)",
+   "code": [
+    "crates/battle/src/pipeline.rs:153-197",
+    "crates/battle/src/pipeline.rs:305-307"
+   ],
+   "contracts": [
+    "BTL-08"
+   ],
+   "debt": {
+    "kept": "code reading",
+    "readings": [
+     "detail 'a zero-absorb Block counts as stopped' is code-only"
+    ]
+   },
+   "id": "BTL.guard",
+   "matrix_rows": [
+    "A18"
+   ],
+   "statement": "A held guard status (earliest-applied wins) applies to non-helpless, non-unavoidable blows: Block always 'stops' and absorbs min(delivered, block * guard * 10 / 1000 per piece worth); Parry stops all-or-nothing when guard + max(0, -margin) >= attack and absorbs everything. A stop charges stamina and poise (toll), a block at empty stamina drops the guard, a parried attacker is shaken. guard_damage ablates the blocking piece and may drop it at 0. A zero-absorb block still counts as stopped.",
+   "status": "approved",
+   "topic": "guard layer"
+  },
+  {
+   "authority": "docs/BATTLE.md section 4.4 ('A severed part drops what it held'; equipment is attached to anatomy) and section 6 (gear)",
+   "code": [
+    "crates/battle/src/anatomy.rs:154-168",
+    "crates/battle/src/anatomy.rs:211-225",
+    "crates/battle/src/contracts.rs:10-32",
+    "crates/battle/src/effects.rs:219-230"
+   ],
+   "contracts": [
+    "BTL-13",
+    "BTL-06"
+   ],
+   "id": "BTL.equipment.mounts",
+   "matrix_rows": [
+    "A25"
+   ],
+   "statement": "Gear carries a mount part; a held non-natural weapon drops when its mount part's effective condition is Crippled or worse, any gear when its mount is Gone; a piece dropped lies at the band where it fell and can be taken back only there by a free hand (Rearm). draw_equipment needs exactly one live piece of that definition and enough working hands, stowing other held weapons on the belt part or dropping them. Armor on a merely Crippled part stays on and keeps covering.",
+   "status": "approved",
+   "topic": "equipment, mounts and drops"
+  },
+  {
+   "authority": "docs/BATTLE.md section 4.5 ('control protection (a pool that suppresses stun and similar effects until depleted)')",
+   "code": [
+    "crates/battle/src/statuses.rs:93-102",
+    "crates/battle/src/statuses.rs:151"
+   ],
+   "contracts": [
+    "BTL-05",
+    "BTL-12"
+   ],
+   "id": "BTL.status.control",
+   "matrix_rows": [
+    "A12"
+   ],
+   "statement": "A control status applied by an effect (not held, not carried) is refused outright while the bearer is in post-control immunity (now < immune_until, or the part's own immunity for part scope) or an instance with the same (status, scope, owner) is already present (no top-up). Otherwise, when the body has a control-protection gauge above 0, the application is refused and that gauge is drained by the status's duration (min 1 tick); only with no or an empty pool does the status take hold. Leaving a control status starts the immunity window for its scope.",
+   "status": "approved",
+   "topic": "control statuses, immunity and the control pool"
+  },
+  {
+   "authority": "DECISIONS D72 ('every crossing of an armed stress level is tested and marks are permanent and deepen'); docs/STRESS.md and docs/BATTLE.md section 6 (Stress)",
+   "code": [
+    "crates/battle/src/nerve.rs:9-54",
+    "crates/battle/src/statuses.rs:42-62",
+    "crates/battle/src/tempo.rs:330-348"
+   ],
+   "contracts": [
+    "BTL-17",
+    "BTL-20"
+   ],
+   "id": "BTL.nerve.morale",
+   "matrix_rows": [
+    "A30"
+   ],
+   "statement": "Armed stress levels are tested once per crossing on the NerveTest stream (id, per-actor counter); the test picks held or broken by hold_permille and a weighted entry, preferring unseen marks; effects: Hold, Freeze (frozen_until and all clocks reset), Run (flee), Berserk, Drop weapons. Level 5 holds the broken status and the Broken morale state. Positive stress inside a reprieve is dropped. Morale state ladder: Broken (nerve 5) > Exultant > Heartened by share thresholds.",
+   "status": "approved",
+   "topic": "nerve levels and morale"
+  },
+  {
+   "authority": "docs/BATTLE.md section 6 (a wound remembers who dealt it as an opaque origin key)",
+   "code": [
+    "crates/battle/src/anatomy.rs:277-304",
+    "crates/battle/src/anatomy.rs:102-109",
+    "crates/battle/src/engine.rs:1140-1151",
+    "crates/battle/src/engine.rs:979-1000"
+   ],
+   "contracts": [
+    "BTL-17"
+   ],
+   "id": "BTL.death.attribution",
+   "matrix_rows": [
+    "A30",
+    "A31"
+   ],
+   "statement": "A death credits killer = last_attacker (set by the last blow, by periodic effects owned by their source, by status owner, or cleared by script/world removal and medical death); a kill counts only for an enemy-side killer (kills += 1, last_hit true, assists to other attackers). Wounds and parts remember the origin key of whoever dealt them so bleeding credits the original attacker. Friendly fire is a social event, not a kill. Downed enemies of a non-merciful winner are killed at the end with last_attacker = the first able winner.",
+   "status": "approved",
+   "topic": "kill, assist and last-hit attribution"
+  },
+  {
+   "authority": "docs/BATTLE.md section 4.1 (structural limits end a stuck fight as a recorded stalemate)",
+   "code": [
+    "crates/battle/src/engine.rs:1077-1119",
+    "crates/battle/src/engine.rs:427-429"
+   ],
+   "contracts": [
+    "BTL-16",
+    "BTL-18"
+   ],
+   "id": "BTL.end.objective",
+   "matrix_rows": [
+    "A29"
+   ],
+   "statement": "The fight ends when an objective is met or at most one side has a body that can still act (Active with some source not anchored on a Crippled-or-worse part). Boss death does not end it while guards act. Projectiles in flight and same-tick Resolve occurrences defer the check. Structural limits (max_ticks, max_events) end it as a Stalemate; the occurrence that crosses the limit is discarded.",
+   "status": "approved",
+   "topic": "ending"
+  },
+  {
+   "authority": "docs/BATTLE.md section 4.6 step 11-12 (state-based checks to a fixed point; triggers within the depth cap) and section 4.1 (reactions have a bounded depth)",
+   "code": [
+    "crates/battle/src/anatomy.rs:185-208",
+    "crates/battle/src/engine.rs:19-21",
+    "crates/battle/src/statuses.rs:212-251",
+    "crates/battle/src/engine.rs:620-626"
+   ],
+   "contracts": [
+    "BTL-18"
+   ],
+   "id": "BTL.settle.termination",
+   "matrix_rows": [
+    "A12",
+    "A30"
+   ],
+   "statement": "settle repeats state-based checks over Active|Downed bodies until nothing changes (each change moves life one way or toggles the disarmed status to its fixed point); triggers nest to TRIGGER_DEPTH 4 and record TriggerCapped; a body reacts at most REACTIONS_PER_TICK 2 times per tick; a decider's illegal choice becomes Wait.",
+   "status": "approved",
+   "topic": "settlement and reaction bounds"
+  },
+  {
+   "authority": "docs/BATTLE.md section 6 (everything a fight leaves on a combatant leaves in Outcome.carryover) and section 9 'Out'",
+   "code": [
+    "crates/battle/src/engine.rs:1201-1257",
+    "crates/battle/src/setup.rs:326-355",
+    "crates/sim/src/bridge.rs:654-663"
+   ],
+   "contracts": [
+    "BTL-14",
+    "BTL-20",
+    "WLD-10"
+   ],
+   "id": "BTL.carryover",
+   "matrix_rows": [
+    "A27"
+   ],
+   "statement": "The engine keeps nothing. Outcome.carryover (per actor in setup order) holds vitality with its start and maximum, blood, persistent gauges, structural injuries (topmost lost part, wound entries, hurt parts as untreated light entries), equipment still held and lost_equipment by provenance, parts Crippled or Gone (broken), consumables used, family uses, life state, lasting statuses, kills, stabilization remainder, next_injury and nerve arming. Body, wound identity and prosthetics return unchanged except by the fight; mending is world-side.",
+   "status": "approved",
+   "topic": "what leaves the fight"
+  },
+  {
+   "authority": "docs/BATTLE.md section 6 'Reputation and loot' and section 9 'Out' / 'Bosses'; DECISIONS D47 (a boss keeps its wounds); the per-reset-epoch identity is observed",
+   "code": [
+    "crates/sim/src/boss.rs:230-240",
+    "crates/sim/src/boss.rs:137-139",
+    "crates/sim/src/world.rs:431",
+    "crates/sim/src/life/making/materials.rs:282-297",
+    "crates/sim/src/combat.rs:411-423",
+    "crates/sim/src/combat.rs:527-566",
+    "content/rules/battle/bridge.kdl:34"
+   ],
+   "contracts": [
+    "BTL-15",
+    "WLD-11"
+   ],
+   "debt": {
+    "kept": "code reading; finding F-11",
+    "readings": [
+     "a part extracted once is consumed forever",
+     "extraction identity lasts until the boss resets, which restores the part"
+    ]
+   },
+   "id": "BTL.extraction.identity",
+   "matrix_rows": [
+    "A28",
+    "A30",
+    "A31"
+   ],
+   "statement": "The engine has no loot policy. World-side: a boss part is yielded only after a party Win, only from carried injuries of the boss (structural entries and wound entries alike, one per part) whose part has detached=true and is not already in BossState.extracted, once per part id per BossReset epoch (a child of a severed part has detached copied from it, so a wound on the child also qualifies) (extracted is cleared by BossReset, which also restores the body), through the boss_drops table by part tag; harvest conditions for a fallen creature are read from that creature's own carryover (broken, or an injury with wound None at the part or an ancestor); the claimant needs damage_share >= loot_claim (600 shipped); stackable drops carry no claim; the boss prize goes to the killer if alive else to the most damage, ties to ascending player id; what the dead carried passes to the Active|Downed survivors.",
+   "status": "approved",
+   "topic": "extraction and loot identity"
+  },
+  {
+   "authority": "docs/BATTLE.md section 7 (Fast/full equivalence: identical terminal state)",
+   "code": [
+    "crates/battle/src/engine.rs:377-391",
+    "crates/battle/src/engine.rs:1259-1271",
+    "crates/battle/src/stats.rs:131-139"
+   ],
+   "contracts": [
+    "BTL-20"
+   ],
+   "id": "BTL.recorder.independence",
+   "matrix_rows": [
+    "A37"
+   ],
+   "statement": "emit advances State.next_event and runs see_deed under every Recorder; Off keeps no log and no trace; the state digest covers results, carryover, social, nerve, contribution, learned, tempo, deaths, phases, impacts, stalled and next_event, and not the log. Anatomy audience ids are 0 under Off. The world resolves every fight with Off and replays kept fights with Log or Full.",
+   "status": "approved",
+   "topic": "recorder does not alter causal results"
+  },
+  {
+   "authority": null,
+   "code": [
+    "crates/battle/src/engine.rs:482-537",
+    "crates/sim/src/bridge.rs:327-360",
+    "crates/sim/src/encounters.rs:297-350"
+   ],
+   "contracts": [
+    "BTL-14",
+    "BTL-20",
+    "WLD-10",
+    "TIM-12"
+   ],
+   "debt": {
+    "kept": "code reading",
+    "readings": [
+     "engine.rs:482 doc comment only"
+    ]
+   },
+   "id": "BTL.boundary.order",
+   "matrix_rows": [
+    "A16"
+   ],
+   "statement": "A world condition, attribute, ground, medical death, part destruction or rejected intent is applied only at a frontier no earlier than the current tick and no later than the next queued occurrence; it is recorded with event and occurrence watermarks and replays at exactly that position. Medical death clears last_attacker and last_origin; part destruction carries no attacker.",
+   "status": "observed",
+   "topic": "world-ordered boundary events"
+  },
+  {
+   "authority": "docs/BATTLE.md section 4.4 ('A downed person has a recorded rescue window; stabilization halts decline')",
+   "code": [
+    "crates/battle/src/pipeline.rs:290-293",
+    "crates/battle/src/engine.rs:1121-1152",
+    "crates/battle/src/effects.rs:200-252"
+   ],
+   "contracts": [
+    "BTL-14",
+    "BTL-18"
+   ],
+   "id": "BTL.downed.finish",
+   "matrix_rows": [
+    "A30"
+   ],
+   "statement": "A Downed body keeps its rescue window; a blow of degree >= Hit that reaches it finishes it (die); stabilization halts the decline; at fight end a non-merciful winner kills downed enemies and a victor stabilizes downed allies. Rouse wakes only a stable Downed ally.",
+   "status": "approved",
+   "topic": "downed bodies"
+  }
+ ],
+ "domain": "battle",
+ "future-profile": [
+  {
+   "contracts": [
+    "BTL-02",
+    "BTL-06",
+    "BTL-14"
+   ],
+   "id": "FP.regrowth",
+   "mechanic": "A part's condition improves within one battle (regrowth, healing of structure, Gone back to Sound).",
+   "rejects": "any trace, pack or setup in which PartState.condition decreases between two states of one battle, any content declaring a structure-restoring effect, any Lean transition that lowers a condition.",
+   "rows": [
+    "A28"
+   ],
+   "why": "set_condition is monotone (anatomy.rs:121); no engine path decreases PartState.condition; between fights only the world mends or restores (mend, BossReset)."
+  },
+  {
+   "contracts": [
+    "BTL-10",
+    "BTL-15",
+    "FND-07"
+   ],
+   "id": "FP.replacement",
+   "mechanic": "A part is replaced or rebound mid-fight and the old source/instance is distinguished from the new by a bumped SourceGeneration.",
+   "rejects": "any state with Known.generation != 0, any restore carrying one (validate_state already does), any legal choice with generation != 0, and any mid-fight prosthetic attachment. reference-v1 models rebinding only through the clock-generation path (BTL.source.generation).",
+   "rows": [
+    "A28"
+   ],
+   "why": "SourceGeneration is constant 0; prosthetics enter only through setup injuries; Known instances are immutable slots."
+  },
+  {
+   "contracts": [
+    "BTL-01",
+    "BTL-04",
+    "BTL-05"
+   ],
+   "id": "FP.dag-anatomy",
+   "mechanic": "More expressive anatomy: a part with several parents, non-tree attachment, organs inside parts as a distinct type, or eyes as an organ kind.",
+   "rejects": "any body plan whose parent relation is not a forest, any declaration of an organ type, any part with more than one parent, more than 64 parts per body.",
+   "rows": [
+    "A21"
+   ],
+   "why": "PartDef.parent is one Option<PartId>; cycles are rejected; eyes are ordinary parts with the 'eye' tag (content/rules/battle/bodies.kdl:333,336)."
+  },
+  {
+   "contracts": [
+    "BTL-03"
+   ],
+   "id": "FP.survival-thresholds",
+   "mechanic": "Survival rules beyond 'a vital part Gone' and 'all members of a group Gone': k-of-n groups, weighted groups, conditional vital parts.",
+   "rejects": "any survival group with a quorum parameter, any pack field other than PartDef.survival and the vital tag.",
+   "rows": [
+    "A20"
+   ],
+   "why": "survival_lost is exactly the two clauses (contracts.rs:113-119)."
+  },
+  {
+   "contracts": [
+    "BTL-02",
+    "BTL-06"
+   ],
+   "id": "FP.per-child-subtree-events",
+   "mechanic": "Subtree loss emits per-child PartSevered/PartDestroyed, PartLost triggers or injury identities.",
+   "rejects": "any trace where a child of a lost part carries its own injury id or trigger as the cause of its loss.",
+   "rows": [
+    "A20"
+   ],
+   "why": "children are forced Gone in one pass with PartConditionChanged only (anatomy.rs:144-149)."
+  },
+  {
+   "contracts": [
+    "BTL-04",
+    "BTL-06"
+   ],
+   "id": "FP.channel-detach",
+   "mechanic": "Detachment decided by channel capability rather than the channel name 'slash'.",
+   "rejects": "any pack that relies on a non-slash channel to detach, or renames the slash channel.",
+   "rows": [
+    "A22"
+   ],
+   "why": "anatomy.rs:88 compares channel_def.name == \"slash\"."
+  },
+  {
+   "contracts": [
+    "BTL-15",
+    "WLD-11"
+   ],
+   "id": "FP.engine-loot-policy",
+   "mechanic": "Loot, extraction or reward policy inside the engine.",
+   "rejects": "any engine transition that creates, assigns or consumes an item identity.",
+   "rows": [
+    "A28",
+    "A31"
+   ],
+   "why": "the engine returns carryover only; BridgeDef.loot_claim and extraction are world-side (combat.rs:414, boss.rs:230-238)."
+  },
+  {
+   "contracts": [
+    "BTL-15"
+   ],
+   "id": "FP.extraction-epoch",
+   "mechanic": "Extraction identity that survives a boss reset (one part, one reward, ever).",
+   "rejects": "a claim in the register that a boss part can be extracted at most once across resets.",
+   "rows": [
+    "A28"
+   ],
+   "why": "BossReset clears extracted and restores the body (world.rs:431)."
+  },
+  {
+   "contracts": [
+    "BTL-16"
+   ],
+   "id": "FP.simultaneous-phase-entry",
+   "mechanic": "Phase entry at the instant a threshold is crossed (not at the boss's next upkeep).",
+   "rejects": "any trace where the doctrine changes at a non-upkeep occurrence.",
+   "rows": [
+    "A30",
+    "A32"
+   ],
+   "why": "scripts are evaluated inside Upkeep (engine.rs:1020-1027)."
+  }
+ ],
+ "meaning": "The battle semantics as the code at this commit implements them. Each clause has file:line evidence. status approved cites a document passage; observed states what the code does where code and documents disagree or are silent (campaign decision X7). Clauses are inventories for review; they are frozen only when their reviewer accepts them.",
+ "parameters": {
+  "bounds": {
+   "ability_instances": "258*65536",
+   "gear_per_body": 256,
+   "parts_per_body": 64,
+   "reactions_per_tick": 2,
+   "sides": 64,
+   "source": "crates/battle/src/engine.rs:19-21; boundary.rs:26,46,48",
+   "sources_per_species": 256,
+   "trigger_depth": 4
+  },
+  "decisive_species": {
+   "count": 19,
+   "files": "content/floors/{1..10}/boss.kdl (10) and content/floors/{2..10}/field-boss.kdl (9)",
+   "illfang_bridge": "content/floors/1/boss.kdl:344"
+  },
+  "limits": {
+   "boss": {
+    "max_events": 160000,
+    "max_ticks": 16000,
+    "source": "crates/sim/src/boss.rs:20"
+   },
+   "fight": {
+    "max_events": 60000,
+    "max_ticks": 8000,
+    "source": "crates/sim/src/bridge.rs:30"
+   }
+  },
+  "loot_claim": {
+   "source": "content/rules/battle/bridge.kdl:34",
+   "value": 600
+  },
+  "rules_kdl": {
+   "aim_focus": 6000,
+   "crit_margin": 75,
+   "graze_band": 20,
+   "margin_spread": 30,
+   "opening_ticks": 10,
+   "recovery_floor": 2,
+   "source": "content/rules/battle/rules.kdl:27-50,84,151",
+   "tempo_credits": true,
+   "threshold_slack": 60,
+   "upkeep_ticks": 10,
+   "weapon_wear": 1
+  },
+  "tide": {
+   "bound": 100,
+   "drift": 1,
+   "pressing": 25,
+   "settle": 2,
+   "source": "content/rules/battle/rules.kdl:99-100,131-134",
+   "step": 25,
+   "surging": 75
+  }
+ },
+ "profile": "reference-v1"
+}

@@ -1,0 +1,7 @@
+class semantic
+paths crates/base
+# The mutation replaces floor division by truncating division in the fixed-point helpers.
+# Detector: the comparison reports a differing result. Cases: exactly those with a
+# negative product that the divisor does not divide.
+detector result-mismatch
+cases slice-002 slice-003 slice-004 slice-005 slice-013 slice-022 slice-023 slice-024 slice-027

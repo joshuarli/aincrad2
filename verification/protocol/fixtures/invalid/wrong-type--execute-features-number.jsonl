@@ -1,0 +1,1 @@
+{"v":2,"kind":"transition","id":"x","profile":"reference-v1","domain":"release","pre":{"schema":"release/1"},"input":{"execute":{"host":{"engine_contract_version":"1","required_causal_features":[1],"semantics_source_id":"0000000000000000000000000000000000000000000000000000000000000000","supported_time_contract":"t"}}},"random":[]}

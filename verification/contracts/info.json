@@ -1,0 +1,642 @@
+{
+ "domain": "info",
+ "entries": [
+  {
+   "area": "information",
+   "assumptions": [
+    "Field coverage is checker-run evidence: `a2-verification info-coverage` (source scan and exhaustive destructuring) and `info-table check` (the Lean table is what the register generates). No Lean theorem states coverage; the count theorems in Table.lean pin the register's class and precision counts, not production."
+   ],
+   "cases": [
+    "coverage (a2-verification coverage)",
+    "ops::info_fields::tests::the_headline_types_are_classified_field_for_field"
+   ],
+   "depends": [
+    "table (generated from surfaces.json by `a2-verification info-table`)",
+    "Field",
+    "InfoClass",
+    "Precision"
+   ],
+   "evidence": [
+    "checker-run"
+   ],
+   "formal": [],
+   "gaps": [
+    "Destructuring is exhaustive for ten headline types; the other types are read by the source scanner.",
+    "precision/ordering are present for every field but their content is not reviewed.",
+    "36 fields carry LEAK-CANDIDATE notes and are classed as authorized: the table's `leak` flag keeps them visible (Table.lean `leak_candidates`)."
+   ],
+   "history": [
+    "2026-10-12 opened by lane info (I1)",
+    "2026-10-13 corrected after rv-info review (verification/reviews/INF-01.md, verdict weaker-than-the-contract): the model-proof claim is dropped; coverage is checker-run; re-review pending"
+   ],
+   "id": "INF-01",
+   "negatives": [
+    "Receipt.item_kind was unclassified when coverage first ran (now classified)."
+   ],
+   "owner": "info",
+   "priority": "high",
+   "profile": "reference-v1",
+   "reviewer": "rv-info: verification/reviews/INF-01.md (correction made; re-review pending)",
+   "statement": "Every controller-visible field has a policy class, provenance, precision and ordering rule; a field or variant added to a registered type fails coverage until it is classified.",
+   "status": {
+    "bounded-exhaustive": "not-run",
+    "checker-run": "pass",
+    "conformance": "not-applicable",
+    "instance-proof": "not-applicable",
+    "model-proof": "not-applicable",
+    "mutation-detection": "not-run",
+    "recovery-drill": "not-applicable"
+   },
+   "symbols": [
+    "a2_protocol::Observation",
+    "a2_model::view::AgentView",
+    "a2_protocol::RelationshipStatus",
+    "a2_protocol::ReasonRef",
+    "a2_protocol::BattleRequest"
+   ],
+   "witnesses": [
+    "Aincrad.Information.witness_equivalent_but_distinct"
+   ]
+  },
+  {
+   "area": "information",
+   "assumptions": [
+    "The model world is one value, presence and count per table field; the case builders map real state to it, they are not proved.",
+    "LowEquivalent asks equal authorization and equal state at the declared precision; it is not the kernel of observe (lowEquivalent_not_relation_and_observation).",
+    "The class-to-authorization map `authorizes` is the policy; that production applies it per field is conformance evidence.",
+    "The borrowed AgentView of a wake is compared only by the owner-crate tests."
+   ],
+   "cases": [
+    "wallet-of-another",
+    "health-of-another",
+    "nerve-within-a-band",
+    "unnoticed-theft-doer-to-a-bystander",
+    "unnoticed-theft-doer-to-the-victim",
+    "unheard-telling-to-a-bystander",
+    "small-state profile: 4 secret kinds x 8 subjects x 8 observers = 256 cases, complete",
+    "relationship-between-two-others",
+    "boss-health-and-phase-unseen",
+    "wallet-of-the-observer",
+    "health-of-the-observer",
+    "nerve-across-a-band",
+    "noticed-theft-doer-to-a-witness",
+    "telling-to-its-hearer"
+   ],
+   "depends": [
+    "LowEquivalent",
+    "AgreeAt",
+    "authorizes",
+    "observe",
+    "cell",
+    "table",
+    "Sensitive"
+   ],
+   "evidence": [
+    "model-proof",
+    "conformance",
+    "mutation-detection"
+   ],
+   "formal": [
+    "Aincrad.Information.observe_noninterference",
+    "Aincrad.Information.exact_change_moves_observation",
+    "Aincrad.Information.presence_change_moves_observation",
+    "Aincrad.Information.count_change_moves_observation",
+    "Aincrad.Information.unauthorized_field_shows_nothing",
+    "Aincrad.Information.observe_sensitive",
+    "Aincrad.Information.witness_equivalent_but_distinct",
+    "Aincrad.Information.witness_controls",
+    "Aincrad.Information.lowEquivalent_not_relation_and_observation",
+    "Aincrad.Information.lowEquivalent_refl",
+    "Aincrad.Information.lowEquivalent_symm",
+    "Aincrad.Information.mustAgree_sound",
+    "Aincrad.Information.step_preserves",
+    "Aincrad.Information.trace_preserves",
+    "Aincrad.Information.consequence_discloses",
+    "Aincrad.Information.lowEquivalent_update_value"
+   ],
+   "gaps": [
+    "Battle surfaces (CombatView, BattleRequest) are the second tranche.",
+    "Concealed anatomy and hidden cooldown are not driven: a fight is not reachable through the public API without a harness."
+   ],
+   "history": [
+    "2026-10-12 opened by lane info (I1)",
+    "2026-10-13 corrected after rv-info review (verification/reviews/INF-02.md, verdict circular): equivalence is written from authorization and declared precision, with presence and count in the world; the relation-and-observation reduction is refuted; re-review pending"
+   ],
+   "id": "INF-02",
+   "negatives": [
+    "Weakened.empty_fails_positive_control",
+    "Weakened.leaky_fails_noninterference",
+    "Weakened.band_leak_fails_noninterference",
+    "Weakened.no_disclose_fails_positive_control (all outside the registry)"
+   ],
+   "owner": "info",
+   "priority": "high",
+   "profile": "reference-v1",
+   "reviewer": "rv-info: verification/reviews/INF-02.md (correction made; re-review pending)",
+   "statement": "Authorized-state equivalence, written from the classification and not from the projector, implies an equal observation, rows included.",
+   "status": {
+    "bounded-exhaustive": "pass",
+    "checker-run": "not-applicable",
+    "conformance": "pass",
+    "instance-proof": "not-applicable",
+    "model-proof": "pass",
+    "mutation-detection": "pass",
+    "recovery-drill": "not-applicable"
+   },
+   "symbols": [
+    "a2_sim::World::observe",
+    "a2_agent::decide"
+   ],
+   "witnesses": [
+    "witness_equivalent_but_distinct",
+    "witness_controls"
+   ]
+  },
+  {
+   "area": "information",
+   "assumptions": [
+    "Whether `decide_view` reads only the view, the permitted static knowledge, the controller's memory and randomness is conformance and checker-run evidence (the content-access audit and the paired content mutations), not a model proof: the decision takes the whole Content and borrows chronicle, items and stores through the view.",
+    "Decisions.lean states the inputs as a record and a decision defined over it only; it is an interface, so INF-03 claims no model-proof."
+   ],
+   "cases": [
+    "content-boss-phase-thresholds",
+    "content-recipe-the-observer-was-not-taught",
+    "boss-room-unknown-to-the-guild-marshal",
+    "wallet-of-another"
+   ],
+   "depends": [
+    "DecisionInputs (Decisions.lean, unregistered interface model)"
+   ],
+   "evidence": [
+    "conformance",
+    "checker-run"
+   ],
+   "formal": [],
+   "gaps": [
+    "transitions/info.json lists 30 content reads; two content mutations and the guild-room read are driven. The rest stay unmapped.",
+    "I-F04 fixed: a marshal read a boss room from content ungated (fix commit). The untaught-recipe read (craft.rs:168) is a recorded policy question."
+   ],
+   "history": [
+    "2026-10-12 opened by lane info (I1)",
+    "2026-10-13 corrected after rv-info review (verification/reviews/INF-03.md, verdict vacuous): model-proof set to not-applicable; the claim is carried by conformance; re-review pending"
+   ],
+   "id": "INF-03",
+   "negatives": [],
+   "owner": "info",
+   "priority": "high",
+   "profile": "reference-v1",
+   "reviewer": "rv-info: verification/reviews/INF-03.md (correction made; re-review pending)",
+   "statement": "A decision depends only on the permitted view, the permitted static knowledge, the controller's memory and explicit randomness: changing hidden content moves no decision.",
+   "status": {
+    "bounded-exhaustive": "not-run",
+    "checker-run": "not-applicable",
+    "conformance": "pass",
+    "instance-proof": "not-applicable",
+    "model-proof": "not-applicable",
+    "mutation-detection": "not-run",
+    "recovery-drill": "not-applicable"
+   },
+   "symbols": [
+    "a2_agent::decide",
+    "a2_agent::decide_view"
+   ],
+   "witnesses": []
+  },
+  {
+   "area": "information",
+   "assumptions": [
+    "Confidence recalled is floor(stored * retrieval_share / 1000), as view.rs `recalled`; clamping to a permille is not modeled and the statement assumes share <= 1000.",
+    "Wrong maps and false accusations are not driven."
+   ],
+   "cases": [
+    "own-belief-against-the-truth",
+    "rumor-held-by-another"
+   ],
+   "depends": [
+    "projectBelief",
+    "recalled",
+    "BeliefWorld"
+   ],
+   "evidence": [
+    "model-proof",
+    "conformance",
+    "mutation-detection"
+   ],
+   "formal": [
+    "Aincrad.Information.belief_value_preserved",
+    "Aincrad.Information.belief_confidence_scaled",
+    "Aincrad.Information.belief_independent_of_truth",
+    "Aincrad.Information.false_belief_stays_false"
+   ],
+   "gaps": [
+    "Wrong maps and false accusations are not driven; a false rumor from a second teller is covered by the owner-crate tests."
+   ],
+   "history": [
+    "2026-10-12 opened by lane info (I1)",
+    "2026-10-13 corrected after rv-info review (verification/reviews/INF-04.md, verdict circular): the projector scales confidence by the retrieval share as production does and preserves the value; re-review pending"
+   ],
+   "id": "INF-04",
+   "negatives": [
+    "Weakened.truth_replacing_fails_preservation",
+    "Weakened.unscaled_fails_the_share (outside the registry)"
+   ],
+   "owner": "info",
+   "priority": "high",
+   "profile": "reference-v1",
+   "reviewer": "rv-info: verification/reviews/INF-04.md (correction made; re-review pending)",
+   "statement": "Belief projection preserves belief: a held claim is shown as held, never replaced by the truth, and changing the truth moves no belief.",
+   "status": {
+    "bounded-exhaustive": "not-run",
+    "checker-run": "not-applicable",
+    "conformance": "pass",
+    "instance-proof": "not-applicable",
+    "model-proof": "pass",
+    "mutation-detection": "pass",
+    "recovery-drill": "not-applicable"
+   },
+   "symbols": [
+    "a2_model::view::Beliefs",
+    "a2_sim::World::observe"
+   ],
+   "witnesses": [
+    "false_belief_stays_false: a world where the held value is not the true one projects the held value"
+   ]
+  },
+  {
+   "area": "information",
+   "assumptions": [
+    "An event is known to its reader exactly when the reader's own journal lists it."
+   ],
+   "cases": [
+    "journal-reasons-cite-known-events"
+   ],
+   "depends": [
+    "Basis",
+    "Incident"
+   ],
+   "evidence": [
+    "conformance"
+   ],
+   "formal": [],
+   "gaps": [
+    "No model theorem: learned-event pointers and provenance are not modeled in Lean in this tranche.",
+    "I-F07 fixed in World::journal; other surfaces carrying reasons (mind plans) are not examined."
+   ],
+   "history": [
+    "2026-10-12 opened by lane info (I1)"
+   ],
+   "id": "INF-08",
+   "negatives": [],
+   "owner": "info",
+   "priority": "high",
+   "profile": "reference-v1",
+   "reviewer": null,
+   "statement": "Learning and provenance reveal only witnessed, remembered or communicated events: a journal reason may cite only an event its reader knows.",
+   "status": {
+    "bounded-exhaustive": "not-run",
+    "checker-run": "not-applicable",
+    "conformance": "pass",
+    "instance-proof": "not-applicable",
+    "model-proof": "not-run",
+    "mutation-detection": "not-run",
+    "recovery-drill": "not-applicable"
+   },
+   "symbols": [
+    "a2_sim::World::journal"
+   ],
+   "witnesses": [
+    "journal-reasons-cite-known-events failed on the unfixed engine: 476 of 2,484 cited events were unknown to their reader"
+   ]
+  },
+  {
+   "area": "information",
+   "assumptions": [
+    "Controller::Heuristic and Controller::External(0) are the two kinds."
+   ],
+   "cases": [
+    "controller-kind-does-not-change-validation"
+   ],
+   "depends": [
+    "decide"
+   ],
+   "evidence": [
+    "conformance"
+   ],
+   "formal": [],
+   "gaps": [
+    "Four turns, one illegal in three ways; not an exhaustive verb sweep."
+   ],
+   "history": [
+    "2026-10-12 opened by lane info (I1)"
+   ],
+   "id": "INF-09",
+   "negatives": [],
+   "owner": "info",
+   "priority": "high",
+   "profile": "reference-v1",
+   "reviewer": null,
+   "statement": "Equal normalized commands receive the same validation regardless of controller kind.",
+   "status": {
+    "bounded-exhaustive": "not-run",
+    "checker-run": "not-applicable",
+    "conformance": "pass",
+    "instance-proof": "not-applicable",
+    "model-proof": "not-applicable",
+    "mutation-detection": "not-run",
+    "recovery-drill": "not-applicable"
+   },
+   "symbols": [
+    "a2_sim::World::apply"
+   ],
+   "witnesses": []
+  },
+  {
+   "area": "information",
+   "assumptions": [
+    "World.tallies counts decision work, is not read by the causal future and is excluded."
+   ],
+   "cases": [
+    "reading-the-views-is-inert"
+   ],
+   "depends": [],
+   "evidence": [
+    "conformance"
+   ],
+   "formal": [],
+   "gaps": [
+    "Prose generation and tracing on/off are not separately driven; the inspector reads of the server are out of scope."
+   ],
+   "history": [
+    "2026-10-12 opened by lane info (I1)"
+   ],
+   "id": "INF-10",
+   "negatives": [],
+   "owner": "info",
+   "priority": "high",
+   "profile": "reference-v1",
+   "reviewer": null,
+   "statement": "Reading the observation, the journal and the native decision cannot mutate causal state or streams.",
+   "status": {
+    "bounded-exhaustive": "not-run",
+    "checker-run": "not-applicable",
+    "conformance": "pass",
+    "instance-proof": "not-applicable",
+    "model-proof": "not-run",
+    "mutation-detection": "not-run",
+    "recovery-drill": "not-applicable"
+   },
+   "symbols": [
+    "a2_sim::World::observe",
+    "a2_sim::World::journal"
+   ],
+   "witnesses": []
+  },
+  {
+   "area": "information",
+   "assumptions": [
+    "Told arrivals of the same act; the swap of the first root when a nearer source arrives is not modeled.",
+    "Production keeps at most four supporting roots (supportCap); pieces are at most five.",
+    "An impression is read from the holder's own held incidents, at most four, of the person it is of; production's weighing of them is not modeled."
+   ],
+   "cases": [
+    "evidence-roots-0",
+    "evidence-roots-1",
+    "evidence-roots-2",
+    "evidence-roots-3",
+    "evidence-roots-4",
+    "told-incident-is-not-the-act",
+    "boss-room-unknown-to-the-guild-marshal"
+   ],
+   "depends": [
+    "Evidence",
+    "arrive",
+    "pieces",
+    "gather",
+    "supportCap",
+    "ClaimWorld",
+    "applyClaim",
+    "impressionOf",
+    "Basis"
+   ],
+   "evidence": [
+    "model-proof",
+    "conformance",
+    "mutation-detection"
+   ],
+   "formal": [
+    "Aincrad.Information.copy_of_a_held_root_adds_nothing",
+    "Aincrad.Information.a_new_root_adds_one",
+    "Aincrad.Information.pieces_at_most_five",
+    "Aincrad.Information.told_twice_then_second_root",
+    "Aincrad.Information.truth_changes_leave_claims",
+    "Aincrad.Information.told_is_held_as_a_claim",
+    "Aincrad.Information.impression_depends_only_on_held",
+    "Aincrad.Information.impression_support_bounded",
+    "Aincrad.Information.another_answer_leaves_the_pair"
+   ],
+   "gaps": [
+    "Impressions and presumed entries are covered by the owner-crate paired-world tests; the adapter does not construct them."
+   ],
+   "history": [
+    "2026-10-12 opened by lane info (I1)",
+    "2026-10-13 corrected after rv-info review (verification/reviews/INF-13.md, verdict weaker-than-the-contract): impressions and presumed entries are modeled over an event step, and supporting roots are capped at four; re-review pending"
+   ],
+   "id": "INF-13",
+   "negatives": [],
+   "owner": "info",
+   "priority": "high",
+   "profile": "reference-v1",
+   "reviewer": "rv-info: verification/reviews/INF-13.md (correction made; re-review pending)",
+   "statement": "A told incident, an impression and a presumed entry are the holder's claim and never reveal the act's truth or another's real knowledge; copies of one root are one piece of evidence.",
+   "status": {
+    "bounded-exhaustive": "not-run",
+    "checker-run": "not-applicable",
+    "conformance": "pass",
+    "instance-proof": "not-applicable",
+    "model-proof": "pass",
+    "mutation-detection": "pass",
+    "recovery-drill": "not-applicable"
+   },
+   "symbols": [
+    "a2_model::incident::IncidentStore::take_in",
+    "a2_sim::World::apply"
+   ],
+   "witnesses": [
+    "told_twice_then_second_root: one, one, two, and six distinct roots stop at five"
+   ]
+  },
+  {
+   "area": "information",
+   "assumptions": [
+    "Not in the first information tranche."
+   ],
+   "cases": [],
+   "depends": [],
+   "evidence": [],
+   "formal": [],
+   "gaps": [
+    "Owned by a later tranche."
+   ],
+   "history": [
+    "2026-10-12 opened by lane info (I1)"
+   ],
+   "id": "INF-05",
+   "negatives": [],
+   "owner": "info",
+   "priority": "high",
+   "profile": "reference-v1",
+   "reviewer": null,
+   "statement": "Sensory loss reduces only the channels and precision the policy removes.",
+   "status": {
+    "bounded-exhaustive": "not-run",
+    "checker-run": "not-applicable",
+    "conformance": "not-run",
+    "instance-proof": "not-applicable",
+    "model-proof": "not-run",
+    "mutation-detection": "not-run",
+    "recovery-drill": "not-applicable"
+   },
+   "symbols": [],
+   "witnesses": []
+  },
+  {
+   "area": "information",
+   "assumptions": [
+    "Not in the first information tranche."
+   ],
+   "cases": [],
+   "depends": [],
+   "evidence": [],
+   "formal": [],
+   "gaps": [
+    "Owned by a later tranche."
+   ],
+   "history": [
+    "2026-10-12 opened by lane info (I1)"
+   ],
+   "id": "INF-06",
+   "negatives": [],
+   "owner": "info",
+   "priority": "high",
+   "profile": "reference-v1",
+   "reviewer": null,
+   "statement": "Legal-choice presentation leaks nothing through membership, count or target detail.",
+   "status": {
+    "bounded-exhaustive": "not-run",
+    "checker-run": "not-applicable",
+    "conformance": "not-run",
+    "instance-proof": "not-applicable",
+    "model-proof": "not-run",
+    "mutation-detection": "not-run",
+    "recovery-drill": "not-applicable"
+   },
+   "symbols": [],
+   "witnesses": []
+  },
+  {
+   "area": "information",
+   "assumptions": [
+    "Not in the first information tranche."
+   ],
+   "cases": [
+    "refusal-with-another-purse",
+    "announce-raid-for-a-fallen-boss"
+   ],
+   "depends": [],
+   "evidence": [],
+   "formal": [],
+   "gaps": [
+    "Owned by the battle tranche (I2); the engine-level refusal-leak mutation is detected by an information case and the declared AnnounceRaid disclosure is recorded as I-F03."
+   ],
+   "history": [
+    "2026-10-12 opened by lane info (I1)"
+   ],
+   "id": "INF-07",
+   "negatives": [],
+   "owner": "info",
+   "priority": "high",
+   "profile": "reference-v1",
+   "reviewer": null,
+   "statement": "Refusal and result messages disclose no more than the declared consequence policy.",
+   "status": {
+    "bounded-exhaustive": "not-run",
+    "checker-run": "not-applicable",
+    "conformance": "not-run",
+    "instance-proof": "not-applicable",
+    "model-proof": "not-run",
+    "mutation-detection": "pass",
+    "recovery-drill": "not-applicable"
+   },
+   "symbols": [],
+   "witnesses": []
+  },
+  {
+   "area": "information",
+   "assumptions": [
+    "Not in the first information tranche."
+   ],
+   "cases": [],
+   "depends": [],
+   "evidence": [],
+   "formal": [],
+   "gaps": [
+    "Owned by a later tranche. The wrong-recipient-inbox mutation covers the engine's own observation, not the server publication."
+   ],
+   "history": [
+    "2026-10-12 opened by lane info (I1)"
+   ],
+   "id": "INF-11",
+   "negatives": [],
+   "owner": "info",
+   "priority": "high",
+   "profile": "reference-v1",
+   "reviewer": null,
+   "statement": "Publication and receipts stay scoped to the principal, actor, authority generation and committed history.",
+   "status": {
+    "bounded-exhaustive": "not-run",
+    "checker-run": "not-applicable",
+    "conformance": "not-run",
+    "instance-proof": "not-applicable",
+    "model-proof": "not-run",
+    "mutation-detection": "not-run",
+    "recovery-drill": "not-applicable"
+   },
+   "symbols": [],
+   "witnesses": []
+  },
+  {
+   "area": "information",
+   "assumptions": [
+    "Not in the first information tranche."
+   ],
+   "cases": [],
+   "depends": [],
+   "evidence": [],
+   "formal": [],
+   "gaps": [
+    "Owned by a later tranche."
+   ],
+   "history": [
+    "2026-10-12 opened by lane info (I1)"
+   ],
+   "id": "INF-12",
+   "negatives": [],
+   "owner": "info",
+   "priority": "high",
+   "profile": "reference-v1",
+   "reviewer": null,
+   "statement": "Composed observation traces satisfy the disclosure policy across actions, restore and control changes.",
+   "status": {
+    "bounded-exhaustive": "not-run",
+    "checker-run": "not-applicable",
+    "conformance": "not-run",
+    "instance-proof": "not-applicable",
+    "model-proof": "not-run",
+    "mutation-detection": "not-run",
+    "recovery-drill": "not-applicable"
+   },
+   "symbols": [],
+   "witnesses": []
+  }
+ ]
+}

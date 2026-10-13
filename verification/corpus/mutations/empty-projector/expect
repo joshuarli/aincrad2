@@ -1,0 +1,7 @@
+# A mutated engine returns an emptied observation: noninterference holds, the positive controls fail.
+# Detector: control-did-not-move. Command: the information-boundary paired-world run.
+detector control-did-not-move
+class semantic
+paths crates/sim
+command info
+cases answers-given-to-the-observer nerve-across-a-band telling-to-its-hearer the-presumption-itself

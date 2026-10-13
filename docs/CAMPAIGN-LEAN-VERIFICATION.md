@@ -1,6 +1,6 @@
 # Campaign: An independent Lean specification and verification layer for Aincrad
 
-Status: **ready to run.** Written 2026-10-12 against `main` at `110a4514` (the commit that added this file; the
+Status: **winding down** (2026-10-13: in-flight lanes finish and land, nothing new starts; a handoff replaces this line). Written 2026-10-12 against `main` at `110a4514` (the commit that added this file; the
 tree is the 2026-10-12 deep-simulation merge). Every `path:line` below was read at that commit and is a place to
 start, not a promise the line has not moved: function and type names are the stable anchor. Everything under
 `verification/`, every `make verification-*` target, every theorem and every `docs/VERIFICATION-*.md` named below
@@ -136,8 +136,9 @@ The executor runs by these rules.
   (`crates/sim/src/world.rs:821-847`); `GameSession` accessors for `input_log`, `pending_inputs`, queued turns,
   `last_order` and `next_due` (`crates/runtime/src/lib.rs:25-27,326`); readers for the future-causal `World`
   fields the extraction map needs (`fame_totals`, `fame_days`, `goal_events`, `career_events`,
-  `wedding_events`); and battle counters (`next_event`, `next_uid`, clock generation, `next_injury`) behind
-  `Battle.st`. Each has a parity test showing the hook does not alter causal results. This changes the
+  `wedding_events`). Battle counters need none: `Battle::state()` is `pub` and every `State`, `Fighter` and
+  `Clock` field is `pub` (`next_event`, `next_uid`, `seq`, clock generation, `next_injury`); the inventory lists
+  the `pub(crate)` fields that are not readable (`Battle.st`, `.pack`, `.visual_audience`). Each has a parity test showing the hook does not alter causal results. This changes the
   semantics ID once; the reference build identity is recorded after it and evidence recorded earlier is
   regenerated. No other production change is pre-authorized except O1.
 - **X7 Resolution rule for ambiguity.** Where code and documents disagree and no `DECISIONS.md` entry settles it,
@@ -149,16 +150,20 @@ The executor runs by these rules.
   - Items: `ItemOwner` has five variants, Group, Player, Location, Destroyed, Dwelling
     (`crates/model/src/state.rs:52-54`). Equipped is `Player.weapon`/`armor` (`world.rs:904`); stored is a group
     store lot or a dwelling (`world.rs:839,847`); a consumed unique item becomes Destroyed (`world.rs:704`).
-    There is no escrow type; bounty and penance holdings are inside `crime_col()` of `ledger_holdings`
+    There is no escrow type; uncollected bounties are the only crime holdings, summed by `crime_col()` into
+    `ledger_holdings` (`Posting.penance` is an `EventId`, not col)
     (`crates/sim/src/ledger.rs:83-100`).
   - Sources: `Known.generation` is always `SourceGeneration(0)` (`crates/battle/src/engine.rs:216`) and the
-    `StaleSource` check (`engine.rs:569`) is unreachable; the rebinding token is the clock generation bumped at
-    `anatomy.rs:250` and checked at `engine.rs:450,654`. There is no regrowth or replacement path.
+    `StaleSource` check (`engine.rs:569`) fires only for a caller-supplied non-zero generation, which no `Act`
+    produces; the rebinding token is the clock generation bumped at `anatomy.rs:250` and in `reset_clock`
+    (`engine.rs:913`) and checked at `engine.rs:450,654,742,748,845`. There is no regrowth or replacement path.
   - Decisive death: the surviving side's tide becomes `max(relative + step, surging).min(bound)`
     (`crates/battle/src/anatomy.rs:287-295`), pinned by `tide_tests.rs:41-42`; shipped `surging` 75, `step`
     25, `bound` 100 (`content/rules/battle/rules.kdl:99-134`). The theorem is parameterized by them. Boss
-    death does not end the fight while guards live. 15 species are `decisive` across
-    `content/floors/*/boss.kdl`; the Illfang bridge is `content/floors/1/boss.kdl:315`.
+    death does not end the fight while guards live. 19 species are `decisive` (10 floor bosses and 9 field
+    bosses across `content/floors/*/boss.kdl` and `field-boss.kdl`); the Illfang species is
+    `content/floors/1/boss.kdl:315` and its bridge entry `:344`. The battle queue's last tie-break key is the
+    engine's insertion counter `seq`, not an event ID, although the documents say event ID.
   - Survival: a grouped vital part skips the vital-tag check (`crates/battle/src/contracts.rs:116`) and a
     subtree is forced Gone in one pass without a per-child `PartLost` (`anatomy.rs:145-150`): both `observed`.
   - Restricted targeting: the part is chosen at startup and re-checked at resolve; an ineligible part yields
@@ -172,8 +177,11 @@ The executor runs by these rules.
   `battlelab check` does not forbid it. Hidden facts held there are `BossDef.phases` (`below_hp`, `hp`,
   `crates/content/src/definitions.rs:208-214`) and the battle pack's `bridge` and `bosses`
   (`crates/battle/src/pack.rs:51,104,129-130`). INF-03's audit enumerates every read of those structures in
-  decision code (today: `phases.len()` at `crates/agent/src/agent/briefing.rs:65`, `raid_min_level` at
-  `roster.rs:33`, `guild_politics.rs:141`, `cohesion.rs:34`) and adds content-mutation paired-world tests, which
+  decision code (today: `phases.len()` at `crates/agent/src/agent/briefing.rs:65`; `raid_min_level` at 8 sites
+  including `roster.rs:33`, `guild_politics.rs:141`, `cohesion.rs:34`; `BossDef.location` at about 10 sites,
+  one ungated by `knows_location` at `guild_works.rs:43`; the own-location encounter table at `actions.rs:1025`;
+  untaught recipes at `craft.rs:168`; unread shop-book teachings at `materials.rs:131`; plus `actions.rs:287,363`,
+  `routes.rs:653,708`, `social.rs:340`; the full list is `verification/transitions/info.json`) and adds content-mutation paired-world tests, which
   `blindness_tests.rs` does not have.
 - **X10 Registers are sharded.** `contracts/<domain>.json`, `transitions/<domain>.json`, `surfaces.json`
   sections and `extraction/<domain>.json`, one file per domain, merged by the tool; the integrator owns only
@@ -262,8 +270,9 @@ named files.
   panic at the maximum: scheduler `seq: u64` (`world.rs:57,337`), `wake_gen` (`relationships.rs:93,173`),
   episodes (`relationships.rs:90`, `verbs.rs:504`, `social.rs:1227`, `bridge/players.rs:16`, `bridge.rs:783`),
   injuries (`bridge.rs:456`, `battle/anatomy.rs:23`, `engine.rs:167,196`). Unchecked `+= 1` (panics under
-  `overflow-checks`, generic message): `encounters.rs:69`, `bridge/nerve.rs:187,288`, `combat.rs:747`,
-  `engine.rs:380,913`, `anatomy.rs:250`, `statuses.rs:104-105`. `PartId(u8)` is cast with `as u8` unchecked
+  `overflow-checks`, generic message): `wake_gen += 1` at `social.rs:1292,1391`,
+  `engine.rs:380,913`, `anatomy.rs:250`, `statuses.rs:104-105` (`encounters.rs:69`, `bridge/nerve.rs:187,288`
+  and `combat.rs:747` are test code). `PartId(u8)` is cast with `as u8` unchecked
   (`battle/src/contracts.rs:19,28,31,56,84`). Only scheduler sequence and wake generation maxima are pinned by
   tests (`crates/sim/src/numeric_envelope_tests.rs:52-67`).
 - **RNG** (`crates/base/src/rng.rs`): `stream(seed, tag, a, b)` keys `seed ^ sm(tag) ^ rotl(sm(a),17) ^
@@ -284,7 +293,7 @@ named files.
   generating `Receipt` (`receipt.rs:97-114`).
 - **Session** (`crates/runtime/src/lib.rs`): `GameSession` has one `pub` field, `world`; future-causal private
   state is `turns`, `pending_inputs`, `input_log`, `slots`, `controls`, `last_order`, `next_opportunity`,
-  `position`, `now` (`:23-28`); admission requires `at >= now` and strictly increasing `order` (`:54-55`),
+  `position`, `now`, `paused`, `observed_debits`, `encounter_resources`, `decisions` (`:23-28`); admission requires `at >= now` and strictly increasing `order` (`:55-56`),
   accepted window `opened..=cutoff` (`:165`); checkpoint format magic `A2GS`, `SESSION_FORMAT` 2.
 - **Battle** (`crates/battle`): ordering `Occ { tick, phase, source, seq, what }` with derived `Ord`
   (`state.rs:358-364`); phases in declaration order Script, Expire, Upkeep, Cue, Resolve, Finish, Ready
@@ -309,10 +318,10 @@ named files.
 - **Release** (`docs/RELEASE-FORMAT.md`, `crates/release`): exactly nine regular files, `release.json` plus
   `build-inputs.json`, `effective-calibration.json` and the six packs `content.pack`, `battle.pack`,
   `battle-text.pack`, `story.pack`, `codex.pack`, `telling.pack` (`schema.rs:46-50`); BLAKE3, release ID domain
-  `aincrad2-release-core-v1` (`:14,110`); roster enforced at `loader.rs:154-167`; limits at `lib.rs:26-35`
+  `aincrad2-release-core-v1` (`:14,110`); roster enforced by `check_roster` (`loader.rs:251-265`, `schema.rs:113-128`); limits at `lib.rs:26-35`
   (manifest 64 KiB, JSON 8 MiB, pack 32 MiB, total 128 MiB, container 65,536, items 2,000,000, string 64 MiB,
-  depth 128); inspection does not check the engine and execution requires full descriptor equality
-  (`schema.rs:69-71`, `loader.rs:68-70`). Public API: `inspect`, `load`, `LoadedRelease`, `InspectedRelease`,
+  depth 128); inspection validates the descriptor but does not require it to equal the running engine, and
+  execution requires full descriptor equality (`schema.rs:69-71`, `into_execution` at `loader.rs:165-168`). Public API: `inspect`, `load`, `LoadedRelease`, `InspectedRelease`,
   `canonical_json`, `decode_json`, `validate_world_battle`; `a2-cardinal release build|inspect|verify|diff`.
   There is no release-level fingerprint function and no "list packs" function.
 - **Server** (`crates/server`, `docs/OPERATIONS.md`): `command_requests` primary key `(realm, principal,
@@ -431,7 +440,7 @@ recorded and met; the loop commands of the charter under their thresholds.
 1. `make ci` once, then `make verification-full PROFILE=reference-v1` and `make verification-drills`.
 2. Clean proof recheck from a fresh clone of the pinned inputs; independent rerun of the dossier
    (`make verification-reproduce`) in a second worktree.
-3. Run `ultrareview` over the diff since `110a4514`; fix its P1 and P2 findings.
+3. Run `ultrareview` over the diff since `9427d2f6`; fix its P1 and P2 findings.
 4. `make determinism` hashes equal to the baseline (R7); `battlelab check`; the compiler-free consumer graph test.
 5. Write `verification/REPORT.md`: coverage by domain, accepted theorem count, nonstandard axiom count, mapped
    versus unmapped transitions, surfaces and fields, completed exhaustive domains, mandatory-mutation
@@ -448,7 +457,7 @@ recorded and met; the loop commands of the charter under their thresholds.
 | D4 | `make verification-full PROFILE=reference-v1` exits 0; `a2-verification matrix check` (all R8 rows have evidence) and `a2-verification mutations check` (every R6 row detected by its detector, not by a compile error) exit 0 |
 | D5 | `make verification-drills` exits 0 with the container of O2 removed afterwards; a missing database configuration fails it |
 | D6 | `make verification-release RELEASE=<abs path> ENGINE=<abs path> PROFILE=reference-v1 EVIDENCE=<new dir>` exits 0; `make verification-reproduce EVIDENCE=<dir>` exits 0 from a second worktree; the negative dossier tests (wrong release, binary, spec, corpus, profile, a missing required result) exit 0 by failing the policy |
-| D7 | `make determinism` seeds hash as at P0; `cargo test --profile iteration-test -p a2-worldlab --test consumer_graph`; `battlelab check`; `git diff 110a4514 -- crates` contains only the X6 hooks, parity tests and O1 safety fixes; root `Cargo.toml`/`Cargo.lock` unchanged |
+| D7 | `make determinism` seeds hash as at P0; `cargo test --profile iteration-test -p a2-worldlab --test consumer_graph`; `battlelab check`; `git diff 9427d2f6 -- crates` contains only the X6 hooks, parity tests and O1 safety fixes; root `Cargo.toml`/`Cargo.lock` unchanged |
 | D8 | `docs/VERIFICATION-*.md` and `verification/REPORT.md` exist and each claim in the report cites a retained record; `docs/DECISIONS.md` has D122+ |
 
 A report entry is `pass`, `fail`, `not-run`, `inconclusive`, `unsupported` or `not-applicable` with a
@@ -921,7 +930,16 @@ measured by proof lines, case counts or one coverage percentage.
 
 ## 11. Decision log (append only: one line per judgment call)
 
+- 2026-10-13: the owner merged large changes into `main` (the history-report redesign: 59 `crates/worldlab` report files and templates; 192 unused telling templates deleted: `crates/content/src/telling.rs` `REQUIRED_TEMPLATES`, `crates/battle-text/src/sheet*.rs`, `content/rules/telling/*.kdl`). Checked: no gameplay, balance, save, pack-schema, wire or format constant changed (`PACK_FORMAT` 85, `SAVE_FORMAT` 77, `PROTOCOL_VERSION` 43, `TELLING_FORMAT` as before); no root `Cargo.toml`/`Cargo.lock`/`rust-toolchain.toml`/`docs/NUMERIC-ENVELOPE.md`/`tools/` file moved. The engine semantics ID did change (a causal crate file, `crates/content/src/telling.rs`, changed), so evidence recorded before this merge is bound to the old identity and is regenerated at the close as planned; `main` was merged into `lean` (a merge commit, so lane branches rebase onto `lean` unchanged) and the D7 reference moves to `9427d2f6`. The campaign's code facts (§4) concern base, sim, battle, runtime, protocol, model, agent and release, none of which changed.
+
+- 2026-10-12: the campaign starts from `main` at `a3fac59f`, not `110a4514` (owner: merged changes, start from HEAD). Since `110a4514` only `crates/worldlab` (the history-report redesign) changed under `crates/`; no causal crate, root `Cargo.toml`/`Cargo.lock`, `rust-toolchain.toml`, `docs/NUMERIC-ENVELOPE.md` or `tools/` file moved, so the semantics ID and every §4 claim hold; `git diff` since `a3fac59f` is the D7 reference.
+- 2026-10-12: decisions X1 to X14, O1 and O2 are recorded as D122 to D127; P0 inventories and the `core` lane (S1, S2) start together because their files are disjoint, which the sequence's prerequisite wording allows.
+
 ## 12. Campaign log (append only: one line per phase end)
+
+- 2026-10-12 P0 ground: inventories merged: transitions 378 world + 68 time + 180 battle + 98 info + 68 release; extraction 354 + 155 + 524 + 173 + 6,490 fields; surfaces 274 types and 1,774 fields (43 leak candidates); reference-v1 profile fragments for world (33 clauses), battle (32) and release (80); debt register opened with 12 safety candidates. Known failures reproduced from the deep-simulation close `make ci`: battle suites `morale-cascade`, `narration-reads-well`; tests `every_fast_check_suite_passes_on_the_shipped_packs`, `karma_replayed...`, `a_link_names_its_floor...`, and one new `tests::allocation_measurement_preserves_hash_and_excludes_persistence` (untriaged, not this campaign's); `make exercise` fails before measuring.
+- 2026-10-12 P1 spine: `make verification-check` (20 theorems, 0 axioms outside the allow-list, `leanchecker --fresh` replay) 48 s; `make verification-negative` 3 s (10 proof fixtures, 44 invalid wire records each refused for its intended reason); `make verification-smoke` 4 s warm (31 cases, floor-to-truncation detected on exactly the 9 expected cases). `leanchecker` rejects a stale olean and a missing module and accepts `sorry` and a custom axiom, so the audit stays the axiom gate.
+- 2026-10-12 P2 tranche 1: conformance C0 to C2 merged (op registry, wire v2 with state-bearing records, transition/trace/diagnostic modes, status aggregate, 15 adapter tests); `found`, `hooks` and conformance tranche 2 in progress; P3 domain lanes started on C1 without waiting for H1 (the world lane is told to depend on hooks only after they merge).
 
 ## 13. For the owner afterwards
 

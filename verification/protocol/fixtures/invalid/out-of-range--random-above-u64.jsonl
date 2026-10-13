@@ -1,0 +1,1 @@
+{"v":2,"kind":"transition","id":"c1","profile":"reference-v1","domain":"synthetic-counter","pre":{"count":"3","limit":"10","log":0,"schema":"synthetic-counter/1"},"input":{"wait":{}},"random":["18446744073709551616"]}

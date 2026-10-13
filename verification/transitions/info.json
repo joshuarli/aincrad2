@@ -1,0 +1,1729 @@
+{
+ "domain": "info",
+ "entries": [
+  {
+   "coverage": "mapped",
+   "driver": "public-api",
+   "effect": "observe(actor): Observation; no mutation",
+   "failures": [
+    "panic on unknown actor index"
+   ],
+   "id": "info.observe.world",
+   "kind": "public-api",
+   "notes": "Owned Observation for any player; adds opportunities (storylets x view x world seed, filtered by storylet_cooldowns) when alive and run has not ended. Paired-world test: blindness_tests::assert_blind_between compares this and the borrowed view at every wake. [info lane] driven by every paired case of `a2-verification info` (serialized Observation compared per surface, per wake)",
+   "path": "crates/sim/src/observation.rs:71",
+   "preconditions": [
+    "actor index valid"
+   ],
+   "symbol": "a2_sim::World::observe",
+   "touches": [
+    "World.players[actor]",
+    "World.chronicle (read-only)",
+    "World.items (read-only)"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "none",
+   "effect": "observe_minding with the player's own MindStatus",
+   "failures": [],
+   "id": "info.observe.state",
+   "kind": "internal",
+   "notes": "pub(crate); observe() without opportunities.",
+   "path": "crates/sim/src/observation.rs:72",
+   "preconditions": [],
+   "symbol": "a2_sim::World::observe_state",
+   "touches": [
+    "World.players[actor].mind"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "none",
+   "effect": "observe_view_minding(...).into_observation()",
+   "failures": [],
+   "id": "info.observe.minding",
+   "kind": "internal",
+   "notes": "pub(crate); the one path from AgentView to a complete owned Observation (AgentView::into_observation retain=true).",
+   "path": "crates/sim/src/observation.rs:167",
+   "preconditions": [],
+   "symbol": "a2_sim::World::observe_minding",
+   "touches": [
+    "World.players[actor]"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "borrow_projection(observe_projection(id, mind)): AgentView",
+   "failures": [],
+   "id": "info.observe.view",
+   "kind": "internal",
+   "notes": "pub(crate); native decision input. Compared in blindness_tests (borrowed arm).",
+   "path": "crates/sim/src/observation.rs:170",
+   "preconditions": [],
+   "symbol": "a2_sim::World::observe_view_minding",
+   "touches": [
+    "World.players[actor]"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "none",
+   "effect": "frozen derived perception: LocalPerception, SelfStatus scalars, inbox, commitments, battle",
+   "failures": [],
+   "id": "info.observe.projection",
+   "kind": "internal",
+   "notes": "Wrapped in allocation::phase(View). Reads other players only through attended_players (sampled) and the perceived-field helpers; reads World.content edges/vendors/quests for the location.",
+   "path": "crates/sim/src/observation.rs:136",
+   "preconditions": [
+    "actor index valid"
+   ],
+   "symbol": "a2_sim::World::observe_projection",
+   "touches": [
+    "World.players[actor]",
+    "World.parties",
+    "World.raids",
+    "World.content",
+    "World.crimes",
+    "World.standing"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "none",
+   "effect": "attended_players(observer): ascending PlayerIds",
+   "failures": [],
+   "id": "info.observe.attended",
+   "kind": "internal",
+   "notes": "Strangers beyond the curve quota are sampled by a seeded stream; the quota is a function of the total number of co-located persons (observation.rs:119-121), so the visible set depends on a hidden count (surfaces-findings F13). Tests: crowd_attention_* in observation.rs tests.",
+   "path": "crates/sim/src/observation.rs:91",
+   "preconditions": [],
+   "symbol": "a2_sim::World::attended_players",
+   "touches": [
+    "World.players",
+    "World.parties",
+    "World.raids",
+    "World.standing",
+    "rng LocalAttention(seed,observer,day)"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "none",
+   "effect": "AgentView::borrowed / borrowed_projection over Own{...}",
+   "failures": [],
+   "id": "info.observe.borrow",
+   "kind": "internal",
+   "notes": "Hands the view the whole item table and chronicle behind private enum projections; only own-keyed reads occur (view.rs:240,388,528).",
+   "path": "crates/sim/src/observation.rs:173",
+   "preconditions": [],
+   "symbol": "a2_sim::World::borrow_projection / borrow_frozen_projection",
+   "touches": [
+    "World.players[actor].{map,beliefs,incidents,impressions,relations,sheet,slots,proficiency,inventory,unique_items,explored_locations}",
+    "World.items (read-only)",
+    "World.chronicle (read-only)"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "public-api",
+   "effect": "owned Observation -> borrowed AgentView",
+   "failures": [],
+   "id": "info.observe.agentview.ofObservation",
+   "kind": "public-api",
+   "notes": "The external-controller path into native decision code (a2_agent::decide).",
+   "path": "crates/model/src/view.rs:50",
+   "preconditions": [],
+   "symbol": "a2_model::view::AgentView::from_observation",
+   "touches": []
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "public-api",
+   "effect": "AgentView -> owned Observation (beliefs, relationships, map, name, inventory, skills, incidents, impressions filled)",
+   "failures": [],
+   "id": "info.observe.agentview.intoObservation",
+   "kind": "public-api",
+   "notes": "Projection with retain=true; into_projection (view.rs:73) is the dropping variant. [info lane] covered by the owner-crate paired tests only: the borrowed view is built privately by a2-sim",
+   "path": "crates/model/src/view.rs:78",
+   "preconditions": [],
+   "symbol": "a2_model::view::AgentView::into_observation",
+   "touches": []
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "CombatView -> BattleRequest (names, bands, options, target groups)",
+   "failures": [],
+   "id": "info.observe.battle_request",
+   "kind": "internal",
+   "notes": "Test: battle_projection_preserves_local_status_and_observed_source_boundaries (observation.rs:416). Projects species name and person name regardless of visibility (F01).",
+   "path": "crates/sim/src/observation.rs:15",
+   "preconditions": [],
+   "symbol": "a2_sim::World::battle_request",
+   "touches": [
+    "PendingBattle.view",
+    "World.battle pack"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "public-api",
+   "effect": "retained-encounter choice -> BattleRequest",
+   "failures": [
+    "Err(String) on an invalid retained projection"
+   ],
+   "id": "info.observe.live_battle_request",
+   "kind": "public-api",
+   "notes": "Called by GameSession::observe and refresh_slots.",
+   "path": "crates/sim/src/encounters.rs:375",
+   "preconditions": [
+    "a live encounter holds a choice for the player"
+   ],
+   "symbol": "a2_sim::World::live_battle_request",
+   "touches": [
+    "World.active_encounters"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "public-api",
+   "effect": "ChoiceRequest of the retained engine for the player",
+   "failures": [
+    "Err(String)"
+   ],
+   "id": "info.observe.battle_choice_for",
+   "kind": "public-api",
+   "notes": "Returns the engine CombatView in full (native shape).",
+   "path": "crates/sim/src/encounters.rs:368",
+   "preconditions": [],
+   "symbol": "a2_sim::World::battle_choice_for",
+   "touches": [
+    "World.active_encounters"
+   ]
+  },
+  {
+   "coverage": "mapped",
+   "driver": "public-api",
+   "effect": "journal(player): Vec<JournalEntry> told through the telling pack",
+   "failures": [
+    "panic if a template leaves a brace unresolved (observation.rs:372)"
+   ],
+   "id": "info.journal",
+   "kind": "public-api",
+   "notes": "event_known(event, player) selects; truth diagnostics are excluded (attribution.rs:9); reasons only for first actors. Used by worldlab and tools, not by Observation. Tests in attribution.rs (journal excludes diagnostics). [info lane] driven by journal-reasons-cite-known-events; the cited-event filter is the I-F07 fix",
+   "path": "crates/sim/src/observation.rs:364",
+   "preconditions": [
+    "player index valid"
+   ],
+   "symbol": "a2_sim::World::journal",
+   "touches": [
+    "World.chronicle (read-only)",
+    "World.telling"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "public-api",
+   "effect": "chronicle event -> sentence",
+   "failures": [
+    "panic on unknown id in a typed field"
+   ],
+   "id": "info.event_words",
+   "kind": "public-api",
+   "notes": "The one reading of a chronicle template for journal and history. Deterministic and read-only; telling pack never hashed.",
+   "path": "crates/sim/src/observation.rs:233",
+   "preconditions": [],
+   "symbol": "a2_sim::World::event_words",
+   "touches": [
+    "World.content",
+    "World.items",
+    "World.telling"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "who may know a chronicle event",
+   "failures": [],
+   "id": "info.event_known",
+   "kind": "internal",
+   "notes": "Per-kind exceptions (IncidentLearned, Lie, Stole, DateKept, Affair*). Default: actors.contains(who). [info lane] read through World::journal only (pub(crate)); the owner test blindness_tests::a_journal_reason_cites_only_events_its_reader_knows calls it directly",
+   "path": "crates/sim/src/relationships.rs:16",
+   "preconditions": [],
+   "symbol": "a2_sim::World::event_known",
+   "touches": [
+    "World.crimes.ledger",
+    "World.players[].romance.evidence"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "none",
+   "effect": "storylet offers for a viewer",
+   "failures": [],
+   "id": "info.offer.opportunities",
+   "kind": "internal",
+   "notes": "Inputs: AgentView, content, seed; then offer_available (observation.rs:374) filters by the world cooldown map (own consumed offers only: key cast[0] is the actor), offered_in_words maps template names.",
+   "path": "crates/sim/src/observation.rs:378",
+   "preconditions": [
+    "viewer alive, run not ended (set by observe)"
+   ],
+   "symbol": "a2_sim::World::offer_opportunities / offer_opportunities_view",
+   "touches": [
+    "World.content.storylets",
+    "World.seed",
+    "World.storylet_cooldowns (read-only)"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "public-api",
+   "effect": "offers(&Observation, &Content, seed): Vec<Opportunity>",
+   "failures": [],
+   "id": "info.offer.storylet.offers",
+   "kind": "public-api",
+   "notes": "Pure function of observation, content and seed; role candidate selection samples with the seed (index.candidates(selector, seed)).",
+   "path": "crates/sim/src/storylet.rs:539",
+   "preconditions": [],
+   "symbol": "a2_sim::storylet::offers",
+   "touches": [
+    "Content.storylets"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "public-api",
+   "effect": "offers for one storylet (claim validation)",
+   "failures": [],
+   "id": "info.offer.storylet.for",
+   "kind": "public-api",
+   "notes": "Used to validate a claimed Opportunity against the current view.",
+   "path": "crates/sim/src/storylet.rs:543",
+   "preconditions": [],
+   "symbol": "a2_sim::storylet::offers_for_storylet",
+   "touches": [
+    "Content.storylets"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "none",
+   "effect": "cooldown filter",
+   "failures": [],
+   "id": "info.offer.available",
+   "kind": "internal",
+   "notes": "Hidden own bookkeeping (consume_storylet verbs.rs:361): list membership depends on state that is not in the view (F13).",
+   "path": "crates/sim/src/observation.rs:374",
+   "preconditions": [],
+   "symbol": "a2_sim::World::offer_available",
+   "touches": [
+    "World.storylet_cooldowns"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "public-api",
+   "effect": "AgentView, Content -> Turn",
+   "failures": [],
+   "id": "info.agent.decide_view",
+   "kind": "public-api",
+   "notes": "The native decision. Content is the only non-view input; its reads are audited in info.content.*.",
+   "path": "crates/agent/src/agent/actions.rs:1119",
+   "preconditions": [],
+   "symbol": "a2_agent::decide_view",
+   "touches": [
+    "(none: pure)"
+   ]
+  },
+  {
+   "coverage": "mapped",
+   "driver": "public-api",
+   "effect": "Observation, Content -> Turn",
+   "failures": [],
+   "id": "info.agent.decide",
+   "kind": "public-api",
+   "notes": "Wrapper over AgentView::from_observation; the external-controller twin. [info lane] driven by every paired case: the native decision on the owned observation is compared per wake",
+   "path": "crates/agent/src/agent.rs:253",
+   "preconditions": [],
+   "symbol": "a2_agent::decide",
+   "touches": [
+    "(none: pure)"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "AgentView, Content -> (Turn, belief uses)",
+   "failures": [],
+   "id": "info.agent.decide_with_evidence_view",
+   "kind": "public-api",
+   "notes": "Records DecisionBeliefUse for attribution; observer-only output (attribution.rs capture_decision_evidence).",
+   "path": "crates/agent/src/agent/actions.rs:1125",
+   "preconditions": [],
+   "symbol": "a2_agent::decide_with_evidence_view",
+   "touches": [
+    "(none: pure)"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "AgentView (mut), Content -> (MindStatus, cause, transitions)",
+   "failures": [],
+   "id": "info.agent.review_counted_in_view",
+   "kind": "public-api",
+   "notes": "Review mutates the view's mind in place and restores it (world.rs:472-480).",
+   "path": "crates/agent/src/agent/careers.rs:237",
+   "preconditions": [],
+   "symbol": "a2_agent::review_counted_in_view",
+   "touches": [
+    "(none: pure)"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "public-api",
+   "effect": "Observation, Content -> Option<LocationId>",
+   "failures": [],
+   "id": "info.agent.safety_step",
+   "kind": "public-api",
+   "notes": "Used by the session standing fallback (runtime lib.rs:247).",
+   "path": "crates/agent/src/agent.rs:244",
+   "preconditions": [],
+   "symbol": "a2_agent::safety_step",
+   "touches": [
+    "(none: pure)"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "Observation, Content -> DecisionTrace",
+   "failures": [],
+   "id": "info.agent.trace",
+   "kind": "public-api",
+   "notes": "Diagnostic.",
+   "path": "crates/agent/src/agent/careers.rs:193",
+   "preconditions": [],
+   "symbol": "a2_agent::trace_view",
+   "touches": [
+    "(none: pure)"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "none",
+   "effect": "non-causal counters written during decision",
+   "failures": [],
+   "id": "info.agent.instrumentation",
+   "kind": "internal",
+   "notes": "The only write from decision code; interior mutability. INF-10 must show it never feeds back into a Turn (agent.rs Deliberation::note/gate).",
+   "path": "crates/model/src/instrumentation.rs:126",
+   "preconditions": [],
+   "symbol": "a2_model::instrumentation::DecisionTallies::note",
+   "touches": [
+    "DecisionTallies (Cell/RefCell)"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "engine truth -> CombatView for (actor, clock)",
+   "failures": [],
+   "id": "info.battle.build_view",
+   "kind": "internal",
+   "notes": "The single projector. Reads actors, sides, tempo.tide, zones.",
+   "path": "crates/battle/src/perception.rs:261",
+   "preconditions": [],
+   "symbol": "a2_battle::Battle::build_view",
+   "touches": [
+    "Battle.st"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "viewer, target -> Perceived",
+   "failures": [],
+   "id": "info.battle.perceive",
+   "kind": "internal",
+   "notes": "Species kept for unseen targets (:399); threat computed after clearing (:419).",
+   "path": "crates/battle/src/perception.rs:364",
+   "preconditions": [],
+   "symbol": "a2_battle::Battle::perceive",
+   "touches": [
+    "Battle.st"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "offers for an actor from view and own abilities",
+   "failures": [],
+   "id": "info.battle.legal",
+   "kind": "internal",
+   "notes": "Targets by sensed_targetable; abilities by unusable() and ViewLens requires.",
+   "path": "crates/battle/src/engine.rs:1275",
+   "preconditions": [],
+   "symbol": "a2_battle::Battle::legal",
+   "touches": [
+    "Battle.st"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "admission to the perceived lists",
+   "failures": [],
+   "id": "info.battle.detects",
+   "kind": "internal",
+   "notes": "Uses true distance for hearing<=1, scent<=2, tremorsense==0.",
+   "path": "crates/battle/src/contracts.rs:101",
+   "preconditions": [],
+   "symbol": "a2_battle::Battle::detects",
+   "touches": [
+    "Battle.st"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "part availability from perceived target",
+   "failures": [],
+   "id": "info.battle.sensed_part_reason",
+   "kind": "internal",
+   "notes": "Replaces eligible_parts (truth) for offers and validation.",
+   "path": "crates/battle/src/contracts.rs:58",
+   "preconditions": [],
+   "symbol": "a2_battle::Battle::sensed_part_reason",
+   "touches": [
+    "Battle.st"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "target admission from perceived target",
+   "failures": [],
+   "id": "info.battle.sensed_targetable",
+   "kind": "internal",
+   "notes": "Uses species body and tags of the perceived target (including unseen).",
+   "path": "crates/battle/src/contracts.rs:70",
+   "preconditions": [],
+   "symbol": "a2_battle::Battle::sensed_targetable",
+   "touches": [
+    "Battle.st"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "telegraph -> ObservedIntent per watcher",
+   "failures": [],
+   "id": "info.battle.observe_cue",
+   "kind": "internal",
+   "notes": "Reads watcher perception, pattern counts and known signatures; emits ActionIntentObserved.",
+   "path": "crates/battle/src/perception.rs:586",
+   "preconditions": [],
+   "symbol": "a2_battle::Battle::observe_cue",
+   "touches": [
+    "Battle.st"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "validate intent against the freshly built view, then begin",
+   "failures": [
+    "Reject::NotYourTurn",
+    "Reject::BattleEnded",
+    "Reject::IllegalIntent(LegalityReason)"
+   ],
+   "id": "info.battle.submit",
+   "kind": "public-api",
+   "notes": "Validation is against the same subjective offers: an intent is legal exactly when listed (engine.rs:566 comment).",
+   "path": "crates/battle/src/engine.rs:552",
+   "preconditions": [
+    "pending decision for this actor",
+    "battle not over"
+   ],
+   "symbol": "a2_battle::Battle::submit",
+   "touches": [
+    "Battle.st"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "intent legality and reason",
+   "failures": [
+    "LegalityReason::*"
+   ],
+   "id": "info.battle.validate",
+   "kind": "internal",
+   "notes": "Reasons: own-state ones from the actor's own record; target/part ones from the perceived target. BadTarget is uniform.",
+   "path": "crates/battle/src/engine.rs:566",
+   "preconditions": [],
+   "symbol": "a2_battle::Battle::validate",
+   "touches": [
+    "Battle.st"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "CombatView -> ActionIntent (no state)",
+   "failures": [],
+   "id": "info.battle.doctrine",
+   "kind": "public-api",
+   "notes": "Reads BattlePack doctrines, abilities, species, bodies, rules, facts; never bridge or bosses (audited, info.content.battle.*).",
+   "path": "crates/battle/src/decide.rs:212",
+   "preconditions": [],
+   "symbol": "a2_battle::Doctrine::choose",
+   "touches": [
+    "(none: pure over view and pack)"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "public-api",
+   "effect": "BattleMove -> queued BattleInput",
+   "failures": [
+    "Failure::InvalidParams (uniform)",
+    "Failure::NotAllowedHere (no fight)"
+   ],
+   "id": "info.battle.move",
+   "kind": "internal",
+   "notes": "battle_intent_for (verbs.rs:524) rebuilds the BattleRequest and requires option, instance, target and aim to be in it; every miss is InvalidParams.",
+   "path": "crates/sim/src/verbs.rs:544",
+   "preconditions": [
+    "pending battle for the player"
+   ],
+   "symbol": "a2_sim::World::battle_move",
+   "touches": [
+    "World.pending_battle",
+    "World.battle_inputs"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "public-api",
+   "effect": "live encounter intent",
+   "failures": [
+    "Err(\"no live combat opportunity for this player\")",
+    "Err(\"stale encounter context\")",
+    "Err(\"illegal combat intention: {Failure:?}\")"
+   ],
+   "id": "info.battle.queue_live_move",
+   "kind": "public-api",
+   "notes": "Free-form strings reach receipt.reason.",
+   "path": "crates/sim/src/encounters.rs:382",
+   "preconditions": [
+    "live opportunity; context generation equal"
+   ],
+   "symbol": "a2_sim::World::queue_live_battle_move",
+   "touches": [
+    "World.active_encounters"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "public-api",
+   "effect": "Observation of an actor with live battle overlay",
+   "failures": [
+    "Err(\"unknown actor\")"
+   ],
+   "id": "info.session.observe",
+   "kind": "public-api",
+   "notes": "Not authority-checked: scoping is the host's duty (the server calls it after require_grant).",
+   "path": "crates/runtime/src/lib.rs:44",
+   "preconditions": [
+    "actor in range"
+   ],
+   "symbol": "a2_runtime::GameSession::observe",
+   "touches": [
+    "GameSession.world (read-only)"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "public-api",
+   "effect": "all open slots of all controlled actors",
+   "failures": [],
+   "id": "info.session.opportunities",
+   "kind": "public-api",
+   "notes": "Unscoped; id is a global counter. The server filters by actor (server lib.rs:199).",
+   "path": "crates/runtime/src/lib.rs:50",
+   "preconditions": [],
+   "symbol": "a2_runtime::GameSession::opportunities",
+   "touches": [
+    "GameSession.slots"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "none",
+   "effect": "open/close opportunity slots from the scheduler",
+   "failures": [
+    "panic on opportunity id exhaustion"
+   ],
+   "id": "info.session.refresh_slots",
+   "kind": "internal",
+   "notes": "cutoff = next wake time (own action end) for non-battle slots; revision = wake generation.",
+   "path": "crates/runtime/src/lib.rs:112",
+   "preconditions": [],
+   "symbol": "a2_runtime::GameSession::refresh_slots",
+   "touches": [
+    "GameSession.slots",
+    "GameSession.next_opportunity"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "public-api",
+   "effect": "advance with inputs; returns outcomes and decisions",
+   "failures": [
+    "Err on rewind, zero budget, ordering violations"
+   ],
+   "id": "info.session.advance",
+   "kind": "public-api",
+   "notes": "AdvanceResult carries every actor's DecisionOutcome and every InputOutcome; hosts must scope.",
+   "path": "crates/runtime/src/lib.rs:333",
+   "preconditions": [
+    "horizon >= now",
+    "budget > 0"
+   ],
+   "symbol": "a2_runtime::GameSession::advance_through",
+   "touches": [
+    "GameSession.*",
+    "World.*"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "public-api",
+   "effect": "admit an input at an instant",
+   "failures": [
+    "Err strings"
+   ],
+   "id": "info.session.submit_normalized",
+   "kind": "public-api",
+   "notes": "Ingress; equal normalised commands are validated identically regardless of controller kind (process_input).",
+   "path": "crates/runtime/src/lib.rs:52",
+   "preconditions": [
+    "at >= now",
+    "order increases"
+   ],
+   "symbol": "a2_runtime::GameSession::submit_normalized",
+   "touches": [
+    "GameSession.pending_inputs",
+    "GameSession.input_log"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "apply one normalised input",
+   "failures": [
+    "Err(\"stale or revoked control generation\")",
+    "Err(\"actor is dead\")",
+    "Err(\"opportunity has settled or does not exist\")",
+    "Err(\"input outside its decision opportunity\")"
+   ],
+   "id": "info.session.process_input",
+   "kind": "internal",
+   "notes": "One message for a settled and a nonexistent opportunity id (lib.rs:164).",
+   "path": "crates/runtime/src/lib.rs:141",
+   "preconditions": [
+    "generation increases for take/revoke",
+    "authorized for act/plan"
+   ],
+   "symbol": "a2_runtime::GameSession::process_input",
+   "touches": [
+    "GameSession.controls",
+    "GameSession.turns",
+    "World.external_consent"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "apply the queued turn or the standing/baseline fallback",
+   "failures": [],
+   "id": "info.session.settle_pending",
+   "kind": "internal",
+   "notes": "Standing plans with AuthorizedAutonomy call a2_agent::decide on world.observe(actor) (lib.rs:244); SeekSafety uses safety_step.",
+   "path": "crates/runtime/src/lib.rs:228",
+   "preconditions": [],
+   "symbol": "a2_runtime::GameSession::settle_pending",
+   "touches": [
+    "World.pending",
+    "GameSession.decisions"
+   ]
+  },
+  {
+   "coverage": "blocked",
+   "driver": "owner-test",
+   "effect": "read one receipt of (realm, principal, request_id)",
+   "failures": [
+    "Err(\"receipt not found for principal\")"
+   ],
+   "id": "info.server.receipt",
+   "kind": "public-api",
+   "notes": "Database tests are #[ignore]d and need A2_SERVER_TEST_DATABASE; Scoped by principal in SQL (WHERE principal=$2); not-found is uniform for a missing and a foreign request id.",
+   "path": "crates/server/src/lib.rs:105",
+   "preconditions": [
+    "principal known"
+   ],
+   "symbol": "a2_server::Store::receipt",
+   "touches": [
+    "command_requests",
+    "outbox",
+    "realm_head"
+   ]
+  },
+  {
+   "coverage": "blocked",
+   "driver": "owner-test",
+   "effect": "durably admit one command",
+   "failures": [
+    "Err(\"control grant revoked or belongs to another principal\")",
+    "Err(\"request-id conflict: original payload differs\")",
+    "Err(\"command ingress full; retry with the same request-id\")",
+    "Err(\"realm is paused, recovering, or draining\")"
+   ],
+   "id": "info.server.submit",
+   "kind": "public-api",
+   "notes": "Database tests are #[ignore]d and need A2_SERVER_TEST_DATABASE; Uniform grant error. The ingress-full and realm-mode errors disclose realm-wide state (F14).",
+   "path": "crates/server/src/lib.rs:108",
+   "preconditions": [
+    "identity charset",
+    "body <= 64 KiB",
+    "grant matches (principal, actor, generation)",
+    "realm running",
+    "pending < 1024"
+   ],
+   "symbol": "a2_server::Store::submit",
+   "touches": [
+    "command_requests",
+    "outbox",
+    "realm_head"
+   ]
+  },
+  {
+   "coverage": "blocked",
+   "driver": "owner-test",
+   "effect": "unacknowledged outbox rows of one principal",
+   "failures": [
+    "Err(\"event limit must be 1..=64\")"
+   ],
+   "id": "info.server.events",
+   "kind": "public-api",
+   "notes": "Database tests are #[ignore]d and need A2_SERVER_TEST_DATABASE; Principal-scoped.",
+   "path": "crates/server/src/lib.rs:131",
+   "preconditions": [
+    "limit 1..=64"
+   ],
+   "symbol": "a2_server::Store::events",
+   "touches": [
+    "command_requests",
+    "outbox",
+    "realm_head"
+   ]
+  },
+  {
+   "coverage": "blocked",
+   "driver": "owner-test",
+   "effect": "outbox rows after a cursor for one principal",
+   "failures": [],
+   "id": "info.server.events_since",
+   "kind": "public-api",
+   "notes": "Database tests are #[ignore]d and need A2_SERVER_TEST_DATABASE; Cursor is (position, ordinal), both global counters.",
+   "path": "crates/server/src/lib.rs:137",
+   "preconditions": [
+    "limit 1..=64"
+   ],
+   "symbol": "a2_server::Store::events_since",
+   "touches": [
+    "command_requests",
+    "outbox",
+    "realm_head"
+   ]
+  },
+  {
+   "coverage": "blocked",
+   "driver": "owner-test",
+   "effect": "all undelivered outbox rows of the realm",
+   "failures": [],
+   "id": "info.server.publications",
+   "kind": "public-api",
+   "notes": "Database tests are #[ignore]d and need A2_SERVER_TEST_DATABASE; Operator/gateway: unscoped, each row carries its principal.",
+   "path": "crates/server/src/lib.rs:141",
+   "preconditions": [
+    "limit 1..=64"
+   ],
+   "symbol": "a2_server::Store::publications",
+   "touches": [
+    "command_requests",
+    "outbox",
+    "realm_head"
+   ]
+  },
+  {
+   "coverage": "blocked",
+   "driver": "owner-test",
+   "effect": "mark one row delivered",
+   "failures": [
+    "Err(\"event not found for principal\")"
+   ],
+   "id": "info.server.acknowledge",
+   "kind": "public-api",
+   "notes": "Database tests are #[ignore]d and need A2_SERVER_TEST_DATABASE; Uniform for missing and foreign rows.",
+   "path": "crates/server/src/lib.rs:145",
+   "preconditions": [
+    "row belongs to principal"
+   ],
+   "symbol": "a2_server::Store::acknowledge",
+   "touches": [
+    "command_requests",
+    "outbox",
+    "realm_head"
+   ]
+  },
+  {
+   "coverage": "blocked",
+   "driver": "owner-test",
+   "effect": "realm head and counters",
+   "failures": [],
+   "id": "info.server.health",
+   "kind": "public-api",
+   "notes": "Database tests are #[ignore]d and need A2_SERVER_TEST_DATABASE; No principal parameter: pending and unpublished are realm-wide counts (F14).",
+   "path": "crates/server/src/lib.rs:99",
+   "preconditions": [],
+   "symbol": "a2_server::Store::health",
+   "touches": [
+    "command_requests",
+    "outbox",
+    "realm_head"
+   ]
+  },
+  {
+   "coverage": "blocked",
+   "driver": "owner-test",
+   "effect": "committed observation of an actor after fence and require_grant",
+   "failures": [
+    "Err(\"writer fenced or committed position changed\")",
+    "Err(\"control grant revoked or belongs to another principal\")"
+   ],
+   "id": "info.server.writer.observe",
+   "kind": "public-api",
+   "notes": "Returns the cached Projection.observation computed at the last commit (not a fresh read).",
+   "path": "crates/server/src/lib.rs:187",
+   "preconditions": [
+    "writer holds the epoch (fence)"
+   ],
+   "symbol": "a2_server::RealmWriter::observe",
+   "touches": [
+    "realm_head",
+    "control_grants",
+    "outbox"
+   ]
+  },
+  {
+   "coverage": "blocked",
+   "driver": "owner-test",
+   "effect": "open slots of one actor after fence and require_grant",
+   "failures": [
+    "Err(\"writer fenced or committed position changed\")",
+    "Err(\"control grant revoked or belongs to another principal\")"
+   ],
+   "id": "info.server.writer.opportunities",
+   "kind": "public-api",
+   "notes": "Filters GameSession::opportunities by actor.",
+   "path": "crates/server/src/lib.rs:194",
+   "preconditions": [
+    "writer holds the epoch (fence)"
+   ],
+   "symbol": "a2_server::RealmWriter::opportunities",
+   "touches": [
+    "realm_head",
+    "control_grants",
+    "outbox"
+   ]
+  },
+  {
+   "coverage": "blocked",
+   "driver": "owner-test",
+   "effect": "take or revoke an actor's control grant",
+   "failures": [
+    "Err(\"writer fenced or committed position changed\")",
+    "Err(\"control grant revoked or belongs to another principal\")"
+   ],
+   "id": "info.server.writer.control",
+   "kind": "public-api",
+   "notes": "Revoking requires the grant to be owned by the principal; generation increments in the same transaction as the causal input.",
+   "path": "crates/server/src/lib.rs:246",
+   "preconditions": [
+    "writer holds the epoch (fence)"
+   ],
+   "symbol": "a2_server::RealmWriter::control",
+   "touches": [
+    "realm_head",
+    "control_grants",
+    "outbox"
+   ]
+  },
+  {
+   "coverage": "blocked",
+   "driver": "owner-test",
+   "effect": "publication batch for the gateway",
+   "failures": [
+    "Err(\"writer fenced or committed position changed\")",
+    "Err(\"control grant revoked or belongs to another principal\")"
+   ],
+   "id": "info.server.writer.publications",
+   "kind": "public-api",
+   "notes": "Unscoped by design.",
+   "path": "crates/server/src/lib.rs:335",
+   "preconditions": [
+    "writer holds the epoch (fence)"
+   ],
+   "symbol": "a2_server::RealmWriter::publications",
+   "touches": [
+    "realm_head",
+    "control_grants",
+    "outbox"
+   ]
+  },
+  {
+   "coverage": "blocked",
+   "driver": "owner-test",
+   "effect": "acknowledge one publication",
+   "failures": [
+    "Err(\"writer fenced or committed position changed\")",
+    "Err(\"control grant revoked or belongs to another principal\")"
+   ],
+   "id": "info.server.writer.acknowledge_publication",
+   "kind": "public-api",
+   "notes": "Checks realm in the event id.",
+   "path": "crates/server/src/lib.rs:336",
+   "preconditions": [
+    "writer holds the epoch (fence)"
+   ],
+   "symbol": "a2_server::RealmWriter::acknowledge_publication",
+   "touches": [
+    "realm_head",
+    "control_grants",
+    "outbox"
+   ]
+  },
+  {
+   "coverage": "blocked",
+   "driver": "owner-test",
+   "effect": "session.observe(actor) for every active grant",
+   "failures": [],
+   "id": "info.server.project",
+   "kind": "internal",
+   "notes": "One observation per grant per batch; compared to the previous to decide ProjectionRef publication.",
+   "path": "crates/server/src/lib.rs:358",
+   "preconditions": [],
+   "symbol": "a2_server::project",
+   "touches": [
+    "control_grants",
+    "GameSession.world (read-only)"
+   ]
+  },
+  {
+   "coverage": "blocked",
+   "driver": "owner-test",
+   "effect": "journal batch + receipts + projection refs in one transaction",
+   "failures": [
+    "Err(\"realm publication queue full; drain gateway before resuming\")"
+   ],
+   "id": "info.server.persist_batch",
+   "kind": "internal",
+   "notes": "Receipt rows are written to the owning principal only; ProjectionRef to the grant's principal.",
+   "path": "crates/server/src/lib.rs:391",
+   "preconditions": [
+    "outbox capacity"
+   ],
+   "symbol": "a2_server::persist_batch",
+   "touches": [
+    "journal_batches",
+    "command_requests",
+    "outbox",
+    "realm_head"
+   ]
+  },
+  {
+   "coverage": "blocked",
+   "driver": "owner-test",
+   "effect": "map InputOutcome.order to (principal, request_id)",
+   "failures": [],
+   "id": "info.server.collect_outcomes",
+   "kind": "internal",
+   "notes": "Outcomes with no owning request (control inputs, pause) become no receipt.",
+   "path": "crates/server/src/lib.rs:368",
+   "preconditions": [],
+   "symbol": "a2_server::collect_outcomes",
+   "touches": [
+    "command_requests"
+   ]
+  },
+  {
+   "coverage": "blocked",
+   "driver": "owner-test",
+   "effect": "(principal, actor, generation) must match an active grant",
+   "failures": [
+    "Err(\"control grant revoked or belongs to another principal\")"
+   ],
+   "id": "info.server.require_grant",
+   "kind": "internal",
+   "notes": "One message for no grant, revoked grant and foreign grant.",
+   "path": "crates/server/src/lib.rs:469",
+   "preconditions": [],
+   "symbol": "a2_server::require_grant",
+   "touches": [
+    "control_grants"
+   ]
+  },
+  {
+   "coverage": "mapped",
+   "driver": "owner-test",
+   "effect": "read BossDef.phases.len() to bound the phase indices briefed",
+   "failures": [],
+   "id": "info.content.bosses.phases_len",
+   "kind": "internal",
+   "notes": "VERDICT policy-question (F04): the hidden phase count only filters beliefs the person already holds, but a held (told) belief about a phase beyond the true count is silently dropped, so the briefing depends on a hidden count. below_hp and hp are NOT read anywhere in decision code. [info lane] driven by content-boss-phase-thresholds (BossDef.phases hp and below_hp halved in one world)",
+   "path": "crates/agent/src/agent/briefing.rs:65",
+   "preconditions": [
+    "viewer has a raid (own RaidStatus.boss)"
+   ],
+   "symbol": "a2_agent::briefing::patterns",
+   "touches": [
+    "Content.bosses[raid.boss].phases"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read BossDef.raid_min_level",
+   "failures": [],
+   "id": "info.content.bosses.raid_min_level.roster",
+   "kind": "internal",
+   "notes": "VERDICT permitted as an authored raid ask (docs/agents.md section on raids); not in Observation, so an external controller cannot reproduce the native read (F05).",
+   "path": "crates/agent/src/agent/roster.rs:33",
+   "preconditions": [
+    "boss named by a call the person holds"
+   ],
+   "symbol": "a2_agent::roster::standing_with",
+   "touches": [
+    "Content.bosses[boss].raid_min_level"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read BossDef.raid_min_level",
+   "failures": [],
+   "id": "info.content.bosses.raid_min_level.politics",
+   "kind": "internal",
+   "notes": "VERDICT permitted as authored raid ask; same asymmetry (F05).",
+   "path": "crates/agent/src/agent/guild_politics.rs:141",
+   "preconditions": [
+    "joinable_raid(view, content) names the boss"
+   ],
+   "symbol": "a2_agent::guild_politics::acts",
+   "touches": [
+    "Content.bosses[boss].raid_min_level"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read BossDef.raid_min_level and retirement/fall state",
+   "failures": [],
+   "id": "info.content.bosses.raid_min_level.cohesion",
+   "kind": "internal",
+   "notes": "VERDICT permitted: boss from the person's own RaidStatus; fall via believes_fallen (a belief).",
+   "path": "crates/agent/src/agent/cohesion.rs:34",
+   "preconditions": [
+    "own raid, leader, guild level > 0"
+   ],
+   "symbol": "a2_agent::cohesion::raid_resolve",
+   "touches": [
+    "Content.bosses[raid.boss].raid_min_level"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read BossDef.location against own location",
+   "failures": [],
+   "id": "info.content.bosses.raid_min_level.scoring",
+   "kind": "internal",
+   "notes": "VERDICT permitted: compares with the person's own location, then asks knows_location/route before returning a need.",
+   "path": "crates/agent/src/agent/scoring.rs:99",
+   "preconditions": [
+    "believes_fallen is false"
+   ],
+   "symbol": "a2_agent::scoring::boss_navigation_needed",
+   "touches": [
+    "Content.bosses[boss].location"
+   ]
+  },
+  {
+   "coverage": "mapped",
+   "driver": "owner-test",
+   "effect": "read BossDef.location of the guild's aim and emit Act::GuildOrder{at}",
+   "failures": [],
+   "id": "info.content.bosses.location.guild_aim",
+   "kind": "internal",
+   "notes": "VERDICT candidate leak (F04, safety): the room location is read from content with no knows_location gate, so a marshal who has never learned the room tells members where it is. Compare routes.rs:761-764 which gates on knows_location. Reproducer: guild aim Boss(b), marshal with an empty map. [info lane] reproduced and fixed (I-F04): agent test a_marshal_does_not_muster_members_to_a_boss_room_they_do_not_know",
+   "path": "crates/agent/src/agent/guild_works.rs:43",
+   "preconditions": [
+    "guild aim is Boss(boss)",
+    "believes_fallen false",
+    "marshal or squad captain"
+   ],
+   "symbol": "a2_agent::guild_works::acts",
+   "touches": [
+    "Content.bosses[aim.boss].location"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read the boss selected by raid_target",
+   "failures": [],
+   "id": "info.content.bosses.location.methods",
+   "kind": "internal",
+   "notes": "VERDICT permitted: guarded by raid_target (routes.rs:656).",
+   "path": "crates/agent/src/agent/methods.rs:175",
+   "preconditions": [
+    "raid_target requires knows_location(boss.location)"
+   ],
+   "symbol": "a2_agent::methods (AnnounceRaid binding)",
+   "touches": [
+    "Content.bosses[boss]"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read BossDef.location and field against the person's current place",
+   "failures": [],
+   "id": "info.content.bosses.at_place",
+   "kind": "internal",
+   "notes": "VERDICT permitted: the person is standing there.",
+   "path": "crates/agent/src/agent/actions.rs:66",
+   "preconditions": [
+    "place is view.me.location"
+   ],
+   "symbol": "a2_agent::actions::mandatory_nerve_response",
+   "touches": [
+    "Content.bosses"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read BossDef.location floor to validate Act::AnnounceRaid",
+   "failures": [],
+   "id": "info.content.bosses.announce_valid",
+   "kind": "internal",
+   "notes": "VERDICT permitted: validity of a pre-bound act.",
+   "path": "crates/agent/src/agent/actions.rs:182",
+   "preconditions": [
+    "act already bound from a gated raid_target"
+   ],
+   "symbol": "a2_agent::actions::instant_act_fits_recovery",
+   "touches": [
+    "Content.bosses[boss].location",
+    "Content.runtime.floor_of"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read raid_min_level and retirement",
+   "failures": [],
+   "id": "info.content.bosses.preparation",
+   "kind": "internal",
+   "notes": "VERDICT permitted (own raid).",
+   "path": "crates/agent/src/agent/actions.rs:286",
+   "preconditions": [
+    "own RaidStatus"
+   ],
+   "symbol": "a2_agent::actions::raid_preparation_value",
+   "touches": [
+    "Content.bosses[raid.boss]"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read raid_min_level of the boss at the person's location or of their raid",
+   "failures": [],
+   "id": "info.content.bosses.qualification",
+   "kind": "internal",
+   "notes": "VERDICT permitted: the person is at the boss room or in the raid.",
+   "path": "crates/agent/src/agent/actions.rs:362",
+   "preconditions": [
+    "own location or own raid"
+   ],
+   "symbol": "a2_agent::actions::leaves_group",
+   "touches": [
+    "Content.bosses"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read BossDef.location to look up the LocationExists belief",
+   "failures": [],
+   "id": "info.content.bosses.call_facts",
+   "kind": "internal",
+   "notes": "VERDICT permitted: the location only keys a held-belief lookup; nothing is added unless the person holds the belief (actions.rs:891-893).",
+   "path": "crates/agent/src/agent/actions.rs:890",
+   "preconditions": [
+    "boss from a bound AnnounceRaid"
+   ],
+   "symbol": "a2_agent::actions::raid_call_facts",
+   "touches": [
+    "Content.bosses[boss].location"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read Content.runtime.boss_order() and believes_fallen",
+   "failures": [],
+   "id": "info.content.bosses.order",
+   "kind": "internal",
+   "notes": "VERDICT permitted: the authored order of fronts; the standing boss is the first not believed fallen. Also actions.rs:906 and routes.rs:669.",
+   "path": "crates/agent/src/agent/routes.rs:649",
+   "preconditions": [],
+   "symbol": "a2_agent::actions::raid_call_facts / routes::standing_boss",
+   "touches": [
+    "Content.runtime.boss_order",
+    "Content.bosses"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read raid_min_level of the standing boss",
+   "failures": [],
+   "id": "info.content.bosses.raid_level_asked",
+   "kind": "internal",
+   "notes": "VERDICT permitted as authored ask; the standing boss is the first not believed fallen.",
+   "path": "crates/agent/src/agent/routes.rs:653",
+   "preconditions": [],
+   "symbol": "a2_agent::routes::raid_level_asked",
+   "touches": [
+    "Content.bosses"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read floor of the boss room to pick a muster town",
+   "failures": [],
+   "id": "info.content.bosses.muster",
+   "kind": "internal",
+   "notes": "VERDICT permitted: guarded by raid_target at methods.rs:181.",
+   "path": "crates/agent/src/agent/routes.rs:662",
+   "preconditions": [
+    "boss from raid_target (knows_location)"
+   ],
+   "symbol": "a2_agent::routes::muster_town",
+   "touches": [
+    "Content.bosses[boss].location",
+    "Content.runtime.floor_of"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read BossDef.location and raid_min_level before the knows_location test",
+   "failures": [],
+   "id": "info.content.bosses.can_announce",
+   "kind": "internal",
+   "notes": "VERDICT permitted: result is a bool and every branch refuses, so the evaluation order only changes the diagnostic Reason.",
+   "path": "crates/agent/src/agent/routes.rs:705",
+   "preconditions": [],
+   "symbol": "a2_agent::routes::can_announce_raid",
+   "touches": [
+    "Content.bosses"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read BossDef.location",
+   "failures": [],
+   "id": "info.content.bosses.selectors",
+   "kind": "internal",
+   "notes": "VERDICT permitted.",
+   "path": "crates/agent/src/agent/routes.rs:761",
+   "preconditions": [
+    "knows_location gate (raid_target / explicit)"
+   ],
+   "symbol": "a2_agent::routes::location_selector (BossRoom, OwnRaidBossRoom)",
+   "touches": [
+    "Content.bosses"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read raid_min_level against a seen person's level",
+   "failures": [],
+   "id": "info.content.bosses.joinable",
+   "kind": "internal",
+   "notes": "VERDICT permitted as authored ask; the other person's level is perceived.",
+   "path": "crates/agent/src/agent/social.rs:340",
+   "preconditions": [
+    "person is in here.players"
+   ],
+   "symbol": "a2_agent::social::proposal_score_and_without_memory",
+   "touches": [
+    "Content.bosses"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read Content.locations[here].encounter_table and its groups to choose Act::ThrowTreat{monster}",
+   "failures": [],
+   "id": "info.content.encounter_tables.field_treat",
+   "kind": "internal",
+   "notes": "VERDICT candidate (F04, policy-question): the creature kinds a place can hold are read from content, not from any perception or belief. Gated only by a danger belief and the person's own location.",
+   "path": "crates/agent/src/agent/actions.rs:1025",
+   "preconditions": [
+    "a held ZoneDanger belief > 0 with enough confidence"
+   ],
+   "symbol": "a2_agent::actions::field_treat",
+   "touches": [
+    "Content.locations[here].encounter_table",
+    "Content.encounter_tables[].groups[].monster"
+   ]
+  },
+  {
+   "coverage": "mapped",
+   "driver": "owner-test",
+   "effect": "scan Content.runtime.recipes_for_skill(craft) including recipes not taught (best(true)) with difficulty and materials",
+   "failures": [],
+   "id": "info.content.recipes.untaught",
+   "kind": "internal",
+   "notes": "VERDICT candidate (F04, policy-question): experimentation chooses among every recipe of the craft by hidden identity and difficulty. Documented mechanic (agents.md); not available to an external controller (F05). Also model/craft.rs:46-50 and actions.rs:558, family.rs:26. [info lane] driven by content-recipe-the-observer-was-not-taught; reported as observed when decisions move",
+   "path": "crates/agent/src/agent/craft.rs:168",
+   "preconditions": [
+    "career craft held, proficiency >= difficulty + work_out_margin"
+   ],
+   "symbol": "a2_agent::craft::choose_recipe_counted",
+   "touches": [
+    "Content.recipes",
+    "Content.runtime.book_taught_recipes"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read BookDef.teaches / craft of a book on sale before reading it",
+   "failures": [],
+   "id": "info.content.books.shop_teaches",
+   "kind": "internal",
+   "notes": "VERDICT candidate (F04, policy-question): a person decides to buy on what an unread book teaches. Also materials.rs:96,145,166 for books in the pack and rewards.",
+   "path": "crates/agent/src/agent/life/making/materials.rs:131",
+   "preconditions": [
+    "book offered by a vendor here"
+   ],
+   "symbol": "a2_agent::life::making::materials::books",
+   "touches": [
+    "Content.books[].teaches"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read Content.chests[...] for chests the person believes unopened",
+   "failures": [],
+   "id": "info.content.chests.known",
+   "kind": "internal",
+   "notes": "VERDICT permitted: keyed by a held belief.",
+   "path": "crates/agent/src/agent/life/making/materials.rs:331",
+   "preconditions": [
+    "ChestUnopened belief with confidence"
+   ],
+   "symbol": "a2_agent::life::making::materials::known_chests",
+   "touches": [
+    "Content.chests"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read WaterDef.hidden and location",
+   "failures": [],
+   "id": "info.content.waters.hidden",
+   "kind": "internal",
+   "notes": "VERDICT permitted: hidden waters need a belief (water.rs:52, wants.rs:66, leisure.rs:107).",
+   "path": "crates/agent/src/agent/life/water.rs:50",
+   "preconditions": [
+    "HiddenWater belief for a hidden water; knows_location"
+   ],
+   "symbol": "a2_agent::life::wants / water::knows_water",
+   "touches": [
+    "Content.waters"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read CatchDef secret flag and named_fish",
+   "failures": [],
+   "id": "info.content.waters.lines",
+   "kind": "internal",
+   "notes": "VERDICT permitted: documented comment water.rs:54-56.",
+   "path": "crates/agent/src/agent/life/water.rs:57",
+   "preconditions": [
+    "has_a_secret(line) requires a FishRises belief; the great fish is public talk"
+   ],
+   "symbol": "a2_agent::life::water::knows_line",
+   "touches": [
+    "Content.waters[].catches",
+    "Content.waters[].named_fish"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read GameDef.stock as the estimate of head elsewhere",
+   "failures": [],
+   "id": "info.content.game.stock",
+   "kind": "internal",
+   "notes": "VERDICT permitted: authored maximum used as a planning estimate (comment game.rs:50-52); locations filtered by knows_location (game.rs:90).",
+   "path": "crates/agent/src/agent/life/game.rs:53",
+   "preconditions": [
+    "game at a location other than here"
+   ],
+   "symbol": "a2_agent::life::game::head",
+   "touches": [
+    "Content.game[].stock"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read FactKindDef.price and news",
+   "failures": [],
+   "id": "info.content.facts.price",
+   "kind": "internal",
+   "notes": "VERDICT permitted: public rules of the knowledge trade. FactKindDef.truth, secrecy and lie_allowed are not read in decision code.",
+   "path": "crates/agent/src/agent/life/bar.rs:20",
+   "preconditions": [],
+   "symbol": "a2_agent::life::bar::asked (and methods.rs:249-288, social.rs:95-101,479-481, scoring.rs:73, careers.rs:143)",
+   "touches": [
+    "Content.facts[].price",
+    "Content.facts[].news"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read Content.edges[id] for ways the person's map holds",
+   "failures": [],
+   "id": "info.content.map.edges",
+   "kind": "internal",
+   "notes": "VERDICT permitted: only edges already in Own.map; EdgeDef.hidden, difficulty and opens are not read here.",
+   "path": "crates/model/src/view.rs:148",
+   "preconditions": [
+    "map.ways() ids only"
+   ],
+   "symbol": "a2_model::view::MapView::ways",
+   "touches": [
+    "Content.edges"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read authored rules and public item/location/vendor tables",
+   "failures": [],
+   "id": "info.content.rules.bulk",
+   "kind": "internal",
+   "notes": "VERDICT permitted: the rulebook shared with every controller. Content has no field that decision code reads for truth: world state (stocks, positions, wallets) is not in Content.",
+   "path": "crates/agent/src/agent/actions.rs:1119",
+   "preconditions": [],
+   "symbol": "a2_agent / a2_model (tuning, agent_scoring, verbs, methods, goals, traits, considerations, curves, careers, items, locations, runtime ...)",
+   "touches": [
+    "Content.tuning",
+    "Content.agent_scoring",
+    "Content.methods",
+    "Content.verbs",
+    "Content.items",
+    "Content.locations"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read BattlePack.bridge / BridgeDef.bosses / BossBridge.phases (below, draw, adds, status, patterns, drops)",
+   "failures": [],
+   "id": "info.content.battle.bridge",
+   "kind": "internal",
+   "notes": "VERDICT none: no read in perception.rs, decide.rs, expr.rs, work.rs, knowledge.rs or engine.rs decision paths (grep of .bridge/.bosses/BossBridge/BossPhase). Reads exist only in pack_validation.rs:369-384, scenario.rs:245,297 (scenario building) and footprint.rs:100. Phase doctrines are applied by the world through Setup/ScriptAction::Doctrine; the engine records PhaseEntered with observers (contracts.rs:94). The decider sees no phase thresholds.",
+   "path": "crates/battle/src/pack.rs:51",
+   "preconditions": [],
+   "symbol": "a2_battle decision and perception paths",
+   "touches": [
+    "BattlePack.bridge",
+    "BattlePack.bridge.bosses"
+   ]
+  },
+  {
+   "coverage": "unmapped",
+   "driver": "owner-test",
+   "effect": "read BattlePack.species/bodies/abilities/doctrines/rules for perceived others",
+   "failures": [],
+   "id": "info.content.battle.species",
+   "kind": "internal",
+   "notes": "VERDICT candidate (F01, policy-question): species, body parts and tags of a perceived combatant are read from the pack because Perceived.species is retained for unseen combatants (perception.rs:399). Sites: perception.rs:452,479,492,509,513; decide.rs:105,107,130,221,223,242; contracts.rs:58,70.",
+   "path": "crates/battle/src/perception.rs:452",
+   "preconditions": [
+    "other from view.other(id)"
+   ],
+   "symbol": "a2_battle::{decide,perception} (ViewLens)",
+   "touches": [
+    "BattlePack.species",
+    "BattlePack.bodies",
+    "BattlePack.abilities",
+    "BattlePack.doctrines",
+    "BattlePack.rules"
+   ]
+  },
+  {
+   "coverage": "mapped",
+   "driver": "owner-test",
+   "effect": "a2-agent must not reach a2-sim through non-dev edges",
+   "failures": [
+    "battlelab check fails"
+   ],
+   "id": "info.rule.agent_no_sim",
+   "kind": "internal",
+   "notes": "Edges where every declared kind is dev are ignored (CrateGraph::from_metadata). a2-agent depends directly on a2-base, a2-content, a2-protocol, a2-model, serde (crates/agent/Cargo.toml:10-15). It also has a compile_fail doctest importing a2_sim::World (agent/src/lib.rs:5-9), which passes on any compile error.",
+   "path": "crates/battlelab/src/check.rs:84",
+   "preconditions": [],
+   "symbol": "battlelab check: (a2-agent, a2-sim)",
+   "touches": [
+    "cargo metadata graph"
+   ]
+  },
+  {
+   "coverage": "mapped",
+   "driver": "owner-test",
+   "effect": "a2-model must not reach a2-agent",
+   "failures": [
+    "battlelab check fails"
+   ],
+   "id": "info.rule.model_no_agent",
+   "kind": "internal",
+   "notes": "a2-model direct: a2-base, a2-content, a2-protocol, serde, optional a2-allocation-audit.",
+   "path": "crates/battlelab/src/check.rs:84",
+   "preconditions": [],
+   "symbol": "battlelab check: (a2-model, a2-agent)",
+   "touches": [
+    "cargo metadata graph"
+   ]
+  },
+  {
+   "coverage": "mapped",
+   "driver": "owner-test",
+   "effect": "a2-model must not reach a2-sim",
+   "failures": [
+    "battlelab check fails"
+   ],
+   "id": "info.rule.model_no_sim",
+   "kind": "internal",
+   "notes": "",
+   "path": "crates/battlelab/src/check.rs:84",
+   "preconditions": [],
+   "symbol": "battlelab check: (a2-model, a2-sim)",
+   "touches": [
+    "cargo metadata graph"
+   ]
+  },
+  {
+   "coverage": "mapped",
+   "driver": "owner-test",
+   "effect": "a2-battle direct deps in {a2-base, serde, postcard, blake3}; must not reach a2-sim, a2-content, a2-cardinal, kdl",
+   "failures": [
+    "battlelab check fails"
+   ],
+   "id": "info.rule.battle_isolated",
+   "kind": "internal",
+   "notes": "Same rule applies to a2-battle-text with {a2-base, a2-battle, serde, postcard, blake3, hashbrown, minijinja}. Consequence: the battle engine cannot read world Content at all; BattlePack is its only rulebook.",
+   "path": "crates/battlelab/src/check.rs:77",
+   "preconditions": [],
+   "symbol": "battlelab check: a2-battle direct allow-list and forbidden reach",
+   "touches": [
+    "cargo metadata graph"
+   ]
+  },
+  {
+   "coverage": "mapped",
+   "driver": "owner-test",
+   "effect": "a2-runtime direct allow-list; neither may reach a2-cardinal, a2-worldlab, kdl or tokio; runtime may not reach postgres-protocol, reqwest, a2-server",
+   "failures": [
+    "battlelab check fails"
+   ],
+   "id": "info.rule.runtime_server",
+   "kind": "internal",
+   "notes": "a2-runtime allows a2-agent and a2-sim (it embeds the standing-plan decision); a2-server allows a2-runtime, a2-release, a2-sim.",
+   "path": "crates/battlelab/src/check.rs:90",
+   "preconditions": [],
+   "symbol": "battlelab check: a2-runtime and a2-server",
+   "touches": [
+    "cargo metadata graph"
+   ]
+  },
+  {
+   "coverage": "mapped",
+   "driver": "owner-test",
+   "effect": "a2-agent and a2-model depend on a2-content normally; no pair forbids it",
+   "failures": [
+    "battlelab check fails"
+   ],
+   "id": "info.rule.gap_agent_content",
+   "kind": "internal",
+   "notes": "This is the path by which decision code reads Content (decide_view takes &Content). Not forbidden by design (X9); every read is audited in info.content.*.",
+   "path": "crates/agent/Cargo.toml:14",
+   "preconditions": [],
+   "symbol": "not checked: a2-agent -> a2-content",
+   "touches": [
+    "cargo metadata graph"
+   ]
+  },
+  {
+   "coverage": "mapped",
+   "driver": "owner-test",
+   "effect": "only (a2-agent,a2-sim), (a2-model,a2-agent), (a2-model,a2-sim) are forbidden",
+   "failures": [
+    "battlelab check fails"
+   ],
+   "id": "info.rule.gap_unlisted_reach",
+   "kind": "internal",
+   "notes": "A new dependency of a2-agent or a2-model on a2-battle (or on a2-cardinal, whose compiler holds the whole pack) would pass battlelab check. Today neither exists.",
+   "path": "crates/battlelab/src/check.rs:84",
+   "preconditions": [],
+   "symbol": "not checked: a2-agent / a2-model reaching a2-battle, a2-cardinal, a2-release, a2-analysis, a2-story",
+   "touches": [
+    "cargo metadata graph"
+   ]
+  }
+ ]
+}

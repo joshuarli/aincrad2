@@ -1,0 +1,6 @@
+{"v":1,"id":"fx-rng-001","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"16294208416658607535"}}}
+{"v":1,"id":"fx-rng-002","profile":"reference-v1","impl":"IMPL","result":{"applied":{"inc":"109","values":["2707161783","2068313097","3122475824","2211639955","3215226955","3421331566"]}}}
+{"v":1,"id":"fx-rng-003","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"0","fraction":"2748885201","raw_draws":"1"}}}
+{"v":1,"id":"fx-rng-004","profile":"reference-v1","impl":"IMPL","result":{"integrity-failure":{"class":"empty-range"}}}
+{"v":1,"id":"fx-rng-005","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"false"}}}
+{"v":1,"id":"fx-rng-006","profile":"reference-v1","impl":"IMPL","result":{"applied":{"value":"true"}}}

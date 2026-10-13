@@ -7,3 +7,7 @@ node_modules/
 .DS_Store
 __pycache__/
 /.claude/worktrees/
+
+# Verification layer
+/verification/lean/.lake/
+/verification/adapter/target/

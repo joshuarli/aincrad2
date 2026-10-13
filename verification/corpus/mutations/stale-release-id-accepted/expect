@@ -1,0 +1,10 @@
+class semantic
+paths crates/release
+# The mutation drops the comparison of a manifest's release identifier with the digest
+# of its core, so a manifest that carries a stale identifier (an attestation's subject
+# for a release since changed) is accepted.
+# Detector: the recipe that changes only the identifier is answered `applied` where
+# `release-identity-mismatch` is written.
+detector recipe-class-mismatch
+command release-corpus
+cases manifest-id-mismatch

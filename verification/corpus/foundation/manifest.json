@@ -1,0 +1,537 @@
+{
+ "classes": {
+  "inconclusive": "the fuel bound of a bounded range draw ran out; never a result",
+  "integrity-failure": "the production function panics or asserts: divisor-not-positive, product-overflow, quotient-overflow, domain-violated, rate-not-positive, duration-overflow, simulation-time-overflow, exhausted-named, overflow-generic, capacity-exceeded, index-out-of-bounds, empty-range",
+  "refused": "an ordinary Err or rejection: quotient-overflow (try_mul_div_wide), out-of-range (decoders), curve-invalid (Curve::new), subminute-out-of-range, fine-clock-overflow, timeline-overflow, push-rejected, too-long"
+ },
+ "crosschecks": [
+  {
+   "item": "splitmix64(0) = 0xe220a8397b1dcdaf",
+   "lean": "Aincrad.Foundation.splitmix64_zero",
+   "result": "agree",
+   "rust": "crates/base/src/rng.rs splitmix64_reference_vector"
+  },
+  {
+   "item": "Pcg32::new(42, 54): six outputs and increment 109",
+   "lean": "Aincrad.Foundation.pcg32_reference_vector, pcg32_reference_increment",
+   "result": "agree",
+   "rust": "crates/base/src/rng.rs pcg32_reference_vector, diagnostic_state_preserves_the_stream"
+  },
+  {
+   "item": "every record of rng-seeds.jsonl",
+   "reference": "independent reimplementation of the algorithm from the Rust source text (scratch, not committed)",
+   "result": "183 of 183 agree"
+  }
+ ],
+ "domain": "foundation",
+ "driver": {
+  "adapter": "verification/adapter/src/ops/foundation.rs",
+  "compare": "a2-verification compare --oracle verification/lean/.lake/build/bin/oracle --cases verification/corpus/foundation/requests.jsonl",
+  "driven_ops": [
+   "mul-div-wide-u64",
+   "ceil-div",
+   "ceil-div-u64",
+   "scaled",
+   "pm",
+   "share",
+   "permille-new",
+   "signed-new",
+   "permille-decode",
+   "signed-decode",
+   "score-add",
+   "curve-eval",
+   "plus-minutes",
+   "sim-day",
+   "sim-minute-of-day",
+   "instant-new",
+   "instant-decode",
+   "instant-add-millis",
+   "fixed-vec-try-from",
+   "fixed-vec-push-all",
+   "fixed-vec-try-push",
+   "splitmix64",
+   "stream-key",
+   "pcg-seed-draws",
+   "stream-draws",
+   "stream-range",
+   "stream-roll",
+   "battle-stream-draws",
+   "rng-tag-entry",
+   "mul-pm",
+   "lerp"
+  ],
+  "exhaustive_runner": "verification/corpus/foundation/run-exhaustive.sh [jobs]  (A2_EVIDENCE=<root> selects the evidence root; one result line per shard in <root>/foundation/exhaustive.log)",
+  "oracle": "verification/lean/Aincrad/Oracle/Ops/Foundation.lean",
+  "requests": "requests.jsonl: boundary.jsonl and rng-seeds.jsonl without expect and without the undriven ops; the case file of the mutation checks",
+  "requests_regenerate": "cat boundary.jsonl rng-seeds.jsonl | grep -v '\"tick-instant\"\\|\"alloc-counter\"\\|\"alloc-by-length\"' | sed 's/,\"expect\":.*$/}/' > requests.jsonl",
+  "undriven_ops": {
+   "alloc-by-length": "ItemId is allocated inside World::create_item",
+   "alloc-counter": "counters are private fields incremented inside World and Battle",
+   "tick-instant": "encounters::tick_instant is a private function"
+  }
+ },
+ "exhaustive_recipes": [
+  {
+   "cases_per_operation": 16777216,
+   "covers": [
+    "FND-01",
+    "FND-02"
+   ],
+   "domain": "a, b, c each over every integer in -128..=127 (the i8-width subdomain fed to the i64 helpers)",
+   "expected_by": "the Lean oracle operation of the same name",
+   "id": "E-i8-mul-div-family",
+   "operations": [
+    "mul-div",
+    "mul-div-wide",
+    "try-mul-div-wide"
+   ]
+  },
+  {
+   "cases": 16777216,
+   "covers": [
+    "FND-01"
+   ],
+   "domain": "a, b over -128..=127 and c over 0..=255",
+   "expected_by": "mul-div-wide-u64",
+   "id": "E-i8-mul-div-wide-u64",
+   "operations": [
+    "mul-div-wide-u64"
+   ]
+  },
+  {
+   "cases_per_operation": 2752512,
+   "covers": [
+    "FND-01",
+    "FND-02"
+   ],
+   "domain": "a over every i16, b in {-32768,-1000,-1,0,1,1000,32767}, c in {1,2,3,7,1000,32767}",
+   "expected_by": "the Lean oracle operation of the same name",
+   "id": "E-i16-axes-mul-div",
+   "operations": [
+    "mul-div",
+    "mul-div-wide"
+   ]
+  },
+  {
+   "cases_per_operation": 65536,
+   "covers": [
+    "FND-03"
+   ],
+   "domain": "a and b over every integer in 0..=255 (b = 0 included)",
+   "expected_by": "the Lean oracle operation of the same name",
+   "id": "E-u8-ceil-div",
+   "operations": [
+    "ceil-div",
+    "ceil-div-u64"
+   ]
+  },
+  {
+   "cases": 136565,
+   "covers": [
+    "FND-03"
+   ],
+   "domain": "ticks in 0..=64 and rate_permille in 0..=2100",
+   "expected_by": "scaled",
+   "id": "E-scaled-grid",
+   "operations": [
+    "scaled"
+   ]
+  },
+  {
+   "cases": [
+    65536,
+    65536,
+    8193,
+    8193
+   ],
+   "covers": [
+    "FND-04"
+   ],
+   "domain": "permille-decode: every u16; signed-decode: every i16; both constructors: every v in -4096..=4096",
+   "expected_by": "the Lean oracle operation of the same name",
+   "id": "E-permille-signed-decoders",
+   "operations": [
+    "permille-decode",
+    "signed-decode",
+    "permille-new",
+    "signed-new"
+   ]
+  },
+  {
+   "cases": 225,
+   "covers": [
+    "FND-04"
+   ],
+   "domain": "a and b each in {i32::MIN..=i32::MIN+3} union {-3..=3} union {i32::MAX-3..=i32::MAX}",
+   "expected_by": "score-add",
+   "id": "E-score-add-edges",
+   "operations": [
+    "score-add"
+   ]
+  },
+  {
+   "cases": 833976,
+   "covers": [
+    "FND-05"
+   ],
+   "domain": "n = 2 and n = 3 points, x strictly ascending in -4..=4, y in -4..=4, eval x in -6..=6",
+   "expected_by": "curve-eval (constructor refusal class included)",
+   "id": "E-curve-small",
+   "operations": [
+    "curve-eval"
+   ]
+  },
+  {
+   "cases": 1835008,
+   "covers": [
+    "FND-06"
+   ],
+   "domain": "minute in {0,1,u32::MAX-1,u32::MAX}, subminute_millis over every u16 (literal, 60000..=65535 included), millis in {0,1,59999,60000,60001,u32::MAX-1,u32::MAX}",
+   "expected_by": "instant-add-millis",
+   "id": "E-time-fine-clock",
+   "operations": [
+    "instant-add-millis"
+   ]
+  },
+  {
+   "cases": 1125,
+   "cases_per_operation": null,
+   "covers": [
+    "FND-08"
+   ],
+   "domain": "capacity in {0,1,2,3,4,6,7,8,16,32,47,48,49,63,64} and length in 0..=capacity+1",
+   "expected_by": "the Lean oracle operation of the same name",
+   "id": "E-fixed-vec-capacities",
+   "operations": [
+    "fixed-vec-try-from",
+    "fixed-vec-push-all",
+    "fixed-vec-try-push"
+   ]
+  },
+  {
+   "cases": 65568,
+   "covers": [
+    "FND-09"
+   ],
+   "domain": "seed in 0..=63 with tag 1, a 0, b 0; lo 0; hi in 1..=1024; fuel 64; compare value, fraction and raw_draws; plus hi = 2^k for k in 0..=31 (no rejection region)",
+   "expected_by": "stream-range",
+   "id": "E-range-spans",
+   "operations": [
+    "stream-range"
+   ]
+  },
+  {
+   "cases": 27648,
+   "covers": [
+    "FND-09"
+   ],
+   "domain": "each of seed, tag, a, b over 0..=255 with the other three fixed at every combination of {0,1,u64::MAX}; the 256 keys of one sweep must be pairwise distinct",
+   "expected_by": "stream-key (and the theorem of single-coordinate injectivity)",
+   "id": "E-key-single-coordinate",
+   "operations": [
+    "stream-key"
+   ]
+  },
+  {
+   "cases": 19,
+   "covers": [
+    "FND-07"
+   ],
+   "domain": "width u32 and u64, kind checked and plus-one, next in max-3..=max; len in u32::MAX-1..=u32::MAX+1",
+   "expected_by": "alloc-counter, alloc-by-length",
+   "id": "E-counter-last-values",
+   "note": "production counters have no narrower analogue; the last values are reached by setting the counter through an owner-crate test hook, never by running 2^32 allocations",
+   "operations": [
+    "alloc-counter",
+    "alloc-by-length"
+   ]
+  }
+ ],
+ "files": [
+  {
+   "covers": [
+    "FND-01",
+    "FND-02",
+    "FND-03",
+    "FND-04",
+    "FND-05",
+    "FND-06",
+    "FND-07",
+    "FND-08"
+   ],
+   "expected_values_from": "Aincrad.Foundation model (Lean); never copied from Rust",
+   "generator": "cd verification/lean && lake env lean --run ../corpus/foundation/Generate.lean boundary",
+   "ops": {
+    "alloc-by-length": 4,
+    "alloc-counter": 20,
+    "ceil-div": 48,
+    "ceil-div-u64": 42,
+    "curve-eval": 84,
+    "fixed-vec-push-all": 25,
+    "fixed-vec-try-from": 25,
+    "fixed-vec-try-push": 25,
+    "instant-add-millis": 80,
+    "instant-new": 15,
+    "mul-div": 133,
+    "mul-div-wide": 133,
+    "mul-div-wide-u64": 64,
+    "permille-decode": 6,
+    "permille-new": 10,
+    "plus-minutes": 16,
+    "scaled": 49,
+    "score-add": 25,
+    "signed-decode": 8,
+    "signed-new": 10,
+    "sim-day": 5,
+    "sim-minute-of-day": 5,
+    "tick-instant": 32,
+    "try-mul-div-wide": 133
+   },
+   "path": "boundary.jsonl",
+   "records": 1235
+  },
+  {
+   "covers": [
+    "FND-09",
+    "FND-10"
+   ],
+   "expected_values_from": "Aincrad.Foundation.Rng model (Lean); never copied from Rust",
+   "generator": "cd verification/lean && lake env lean --run ../corpus/foundation/Generate.lean rng",
+   "ops": {
+    "pcg-seed-draws": 6,
+    "splitmix64": 5,
+    "stream-draws": 12,
+    "stream-key": 12,
+    "stream-range": 88,
+    "stream-roll": 60
+   },
+   "path": "rng-seeds.jsonl",
+   "records": 183
+  },
+  {
+   "note": "request-only form of boundary.jsonl and rng-seeds.jsonl",
+   "path": "requests.jsonl",
+   "records": 1415
+  }
+ ],
+ "op_arguments": {
+  "alloc-by-length": [
+   "len:decimal"
+  ],
+  "alloc-counter": [
+   "kind:checked|plus-one",
+   "width:u32|u64",
+   "next:decimal"
+  ],
+  "ceil-div": [
+   "a:i64",
+   "b:i64"
+  ],
+  "ceil-div-u64": [
+   "a:u64",
+   "b:u64"
+  ],
+  "curve-eval": [
+   "points:[[x:i32,y:i32]]",
+   "x:i32"
+  ],
+  "fixed-vec-push-all": [
+   "capacity:usize",
+   "length:usize"
+  ],
+  "fixed-vec-try-from": [
+   "capacity:usize",
+   "length:usize"
+  ],
+  "fixed-vec-try-push": [
+   "capacity:usize",
+   "length:usize"
+  ],
+  "instant-add-millis": [
+   "minute:u32",
+   "subminute_millis:u16",
+   "stored:literal",
+   "millis:u32"
+  ],
+  "instant-new": [
+   "minute:u32",
+   "subminute_millis:u16"
+  ],
+  "mul-div": [
+   "a:i64",
+   "b:i64",
+   "c:i64"
+  ],
+  "mul-div-wide": [
+   "a:i64",
+   "b:i64",
+   "c:i64"
+  ],
+  "mul-div-wide-u64": [
+   "a:i64",
+   "b:i64",
+   "c:u64"
+  ],
+  "pcg-seed-draws": [
+   "init_state:u64",
+   "init_seq:u64",
+   "count:usize"
+  ],
+  "permille-decode": [
+   "v:u16"
+  ],
+  "permille-new": [
+   "v:i32"
+  ],
+  "plus-minutes": [
+   "t:u32",
+   "m:u32"
+  ],
+  "scaled": [
+   "ticks:u32",
+   "rate_permille:u32"
+  ],
+  "score-add": [
+   "a:i32",
+   "b:i32"
+  ],
+  "signed-decode": [
+   "v:i16"
+  ],
+  "signed-new": [
+   "v:i32"
+  ],
+  "sim-day": [
+   "t:u32"
+  ],
+  "sim-minute-of-day": [
+   "t:u32"
+  ],
+  "splitmix64": [
+   "x:u64"
+  ],
+  "stream-draws": [
+   "seed:u64",
+   "tag:u64",
+   "a:u64",
+   "b:u64",
+   "count:usize"
+  ],
+  "stream-key": [
+   "seed:u64",
+   "tag:u64",
+   "a:u64",
+   "b:u64"
+  ],
+  "stream-range": [
+   "seed:u64",
+   "tag:u64",
+   "a:u64",
+   "b:u64",
+   "lo:u32",
+   "hi:u32",
+   "fuel:usize"
+  ],
+  "stream-roll": [
+   "seed:u64",
+   "tag:u64",
+   "a:u64",
+   "b:u64",
+   "permille:u64"
+  ],
+  "tick-instant": [
+   "minute:u32",
+   "subminute_millis:u16",
+   "tick:u32",
+   "millis:u16"
+  ],
+  "try-mul-div-wide": [
+   "a:i64",
+   "b:i64",
+   "c:i64"
+  ]
+ },
+ "owner": "found",
+ "request_shape": "the verification wire request (v, id, profile, op) followed by expect; integers wider than 32 bits and every argument are decimal strings; expect is applied{value|fields}, refused{class}, integrity-failure{class} or inconclusive{}",
+ "results": {
+  "exhaustive": {
+   "E-counter-last-values": {
+    "declared": 19,
+    "run": 0,
+    "status": "not-run: counters are not drivable through a public entry point"
+   },
+   "E-curve-small": {
+    "declared": 833976,
+    "mismatches": 0,
+    "run": 833976,
+    "shards": "16 of 16 complete"
+   },
+   "E-fixed-vec-capacities": {
+    "declared": 1125,
+    "mismatches": 0,
+    "run": 1125
+   },
+   "E-i16-axes-mul-div": {
+    "declared": 5505024,
+    "mismatches": 0,
+    "run": 5505024,
+    "shards": "256 of 256 complete"
+   },
+   "E-i8-mul-div-family": {
+    "declared": 50331648,
+    "mismatches": 0,
+    "run": 50331648,
+    "shards": "256 of 256 complete"
+   },
+   "E-i8-mul-div-wide-u64": {
+    "declared": 16777216,
+    "mismatches": 0,
+    "run": 16777216,
+    "shards": "256 of 256 complete"
+   },
+   "E-key-single-coordinate": {
+    "declared": 27648,
+    "mismatches": 0,
+    "run": 27648
+   },
+   "E-permille-signed-decoders": {
+    "declared": 147458,
+    "mismatches": 0,
+    "run": 147458
+   },
+   "E-range-spans": {
+    "declared": 65568,
+    "mismatches": 0,
+    "run": 65568
+   },
+   "E-scaled-grid": {
+    "declared": 136565,
+    "mismatches": 0,
+    "run": 136565
+   },
+   "E-score-add-edges": {
+    "declared": 225,
+    "mismatches": 0,
+    "run": 225
+   },
+   "E-time-fine-clock": {
+    "declared": 1835008,
+    "mismatches": 0,
+    "run": 1835008,
+    "shards": "4 of 4 complete"
+   },
+   "E-u8-ceil-div": {
+    "declared": 131072,
+    "mismatches": 0,
+    "run": 131072
+   }
+  },
+  "total_exhaustive_cases": 75792533,
+  "vectors": {
+   "cases": 1415,
+   "mismatches": 0
+  }
+ },
+ "version": 1,
+ "wire_status": "ops other than mul-div, mul-div-wide and try-mul-div-wide are not yet in the wire registry; these files are the vectors the drivers tranche plugs in"
+}

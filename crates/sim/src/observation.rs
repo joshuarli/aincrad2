@@ -365,7 +365,9 @@ impl World {
         self.chronicle.iter().filter(|event|self.event_known(event,player)&&!self.truth_diagnostic(event.kind)).map(|event|{
             let kind=&self.content.chronicle_kinds[event.kind.index()];
             // A person's reasons are their own: only whoever an event is first of reads them.
-            let reasons=if event.actors.first()==Some(&player){event.reasons.clone()}else{Vec::new()};
+            // A reason may point at the event that moved them; the pointer is an index into the whole record,
+            // so it is shown only when the reader knows that event.
+            let reasons=if event.actors.first()==Some(&player){event.reasons.iter().filter(|reason|match &reason.reference {ReasonRef::Event(cause)=>self.event_known(&self.chronicle[cause.index()],player),_=>true}).cloned().collect()}else{Vec::new()};
             let text=self.event_words(event).replace("{reasons}",&reasons.iter().map(|reason|self.journal_reason(reason)).collect::<Vec<_>>().join(", "));
             assert!(!text.contains('{')&&!text.contains('}'),"unresolved chronicle template {}: {text}",kind.name);
             JournalEntry {event:event.id,time:event.time,kind:kind.id,text,participants:event.actors.clone(),reasons}

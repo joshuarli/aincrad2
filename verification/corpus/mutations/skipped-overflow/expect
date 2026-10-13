@@ -1,0 +1,7 @@
+# The mutation wraps the narrow product instead of checking it, so an overflowing
+# `mul-div` returns a value where the contract is an integrity failure.
+# Detector: the comparison reports a differing result.
+class semantic
+paths crates/base
+detector result-mismatch
+cases slice-011 slice-012

@@ -40,7 +40,7 @@ pub(super) fn acts(view:&Deliberation,content:&Content,acts:&mut Vec<Act>) {
         if let Some((_,aim))=choices.into_iter().max_by_key(|(score,aim)|(*score,std::cmp::Reverse(match aim {GuildAim::Boss(_)=>0,GuildAim::Chart(_)=>1,GuildAim::Purse(_)=>2,GuildAim::Recruits(_)=>3}))) {acts.push(Act::SetAim {aim:Some(aim)});return;}
     }
     if power(GuildPower::Marshal)||guild.squads.iter().any(|squad|squad.captain==view.me.id) {
-        let Some(at)=guild.aim.as_ref().and_then(|aim|match aim {GuildAim::Boss(boss) if !super::routes::believes_fallen(view,content,*boss)=>Some(content.bosses[boss.index()].location),GuildAim::Chart(at)=>Some(*at),_=>None}) else {return;};
+        let Some(at)=guild.aim.as_ref().and_then(|aim|match aim {GuildAim::Boss(boss) if !super::routes::believes_fallen(view,content,*boss)&&super::routes::knows_location(view,content,content.bosses[boss.index()].location)=>Some(content.bosses[boss.index()].location),GuildAim::Chart(at)=>Some(*at),_=>None}) else {return;};
         if at==view.me.location {return;}
         let window=Window {start:now(view),end:now(view).plus_minutes(u32::from(content.tuning.max_episode_minutes))};
         let proposal=Proposal::GuildOrder {at,window:window.clone()};
@@ -122,6 +122,21 @@ fn standard_score(view:&Deliberation,content:&Content,standard:GuildStandard)->i
                 let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
                 assert_eq!(chosen,vec![Act::GuildOrder {to:PlayerId(1),at:LocationId(1),window}],"{rank:?} claim {claim:?} does not establish this boss's fall");
             }
+        }
+    }
+
+    /// A marshal orders members to a place they hold on their map or by belief. A boss's room
+    /// that the content names but the marshal has no way to know is not a destination they have.
+    #[test] fn a_marshal_does_not_muster_members_to_a_boss_room_they_do_not_know() {
+        use a2_protocol::*;
+        for rank in [GuildRank::Officer,GuildRank::Captain] {
+            let (mut content,mut actor,_)=boss_aim_coordinator(rank);
+            actor.here.routes.clear();
+            let held=subjective(&actor,&mut content);
+            let room=content.bosses[0].location;
+            assert!(!super::super::routes::knows_location(&Deliberation::new(&held,&content),&content,room),"the fixture's marshal does not know the room");
+            let mut chosen=Vec::new();acts(&Deliberation::new(&held,&content),&content,&mut chosen);
+            assert!(!chosen.iter().any(|act|matches!(act,Act::GuildOrder {at,..} if *at==room)),"{rank:?} ordered members to a room they do not know: {chosen:?}");
         }
     }
 

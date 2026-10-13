@@ -1,0 +1,6 @@
+class semantic
+paths crates/base
+# plus_minutes saturates at the end of the clock instead of failing.
+detector result-mismatch
+cases fnd-00753 fnd-00756 fnd-00757 fnd-00759 fnd-00760 fnd-00761
+cases-file verification/corpus/foundation/requests.jsonl

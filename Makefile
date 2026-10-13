@@ -11,7 +11,8 @@ DAYS ?= 90
 RELEASE_OUT ?= dist/local.a2
 
 .PHONY: help setup check lint lint-floats lint-banned test quick \
-        content battle-content battle-check battle-dashboard determinism release run history probe exercise refs ci clean clean-runs clean-incremental
+        content battle-content battle-check battle-dashboard determinism release run history probe exercise refs ci clean clean-runs clean-incremental \
+        verification-check verification-negative verification-smoke verification-release-corpus
 
 help: ## List targets
 	@grep -hE '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN{FS=":.*## "}{printf "  \033[36m%-16s\033[0m %s\n", $$1, $$2}'
@@ -151,3 +152,63 @@ clean-runs: ## Remove generated simulation runs and batches
 clean-incremental: ## Reclaim worktree disk: drop incremental caches and timing reports (keeps builds and binaries)
 	rm -rf target/*/incremental target/*/incremental.kache-auto target/cargo-timings
 	@du -sh target 2>/dev/null || true
+
+# ── verification layer ────────────────────────────────────────────────────────
+# Development-only: nothing here is part of `make ci` or of the shipped build. The Lean
+# package is core-Lean only and the adapter is its own Cargo workspace.
+VERIF_LEAN := verification/lean
+VERIF_ADAPTER := verification/adapter/Cargo.toml
+VERIF_BIN := verification/adapter/target/verif/a2-verification
+VERIF_ORACLE := $(VERIF_LEAN)/.lake/build/bin/oracle
+
+verification-check: ## Lean proofs: build, axiom and statement audit, kernel replay of the registered modules
+	@set -eu; \
+		cd $(VERIF_LEAN); \
+		lake build; \
+		lake exe audit --registry ../contracts/registry --closure-of Aincrad; \
+		lp=$$(lake env printenv LEAN_PATH); \
+		LEAN_PATH="$$lp" timeout 600 leanchecker --fresh Aincrad </dev/null; \
+		echo "leanchecker --fresh: Aincrad and every module it imports replayed"
+
+# Every fixture lives outside the accepted closure and must be refused by its own gate and
+# by no other reason: the target fails on an accepted fixture and on a rejection whose
+# code or detail is not the one recorded in negative/expect.
+verification-negative: ## Fixtures that every gate must refuse, each for its intended reason
+	@set -eu; \
+		cargo build --quiet --manifest-path $(VERIF_ADAPTER) --profile verif; \
+		cd $(VERIF_LEAN); \
+		lake build --quiet Aincrad Negative oracle; \
+		bad=0; n=0; \
+		while read -r id reg code need extra; do \
+			case "$$id" in ''|'#'*) continue;; esac; \
+			n=$$((n + 1)); rc=0; \
+			out=$$(lake exe audit --registry negative/$$reg $$extra 2>&1) || rc=$$?; \
+			total=$$(printf '%s\n' "$$out" | grep -c '^REJECT ' || true); \
+			wanted=$$(printf '%s\n' "$$out" | grep -c "^REJECT $$code .*$$need" || true); \
+			if [ "$$rc" -eq 1 ] && [ "$$total" -ge 1 ] && [ "$$wanted" -eq "$$total" ]; then \
+				echo "refused  $$id ($$code)"; \
+			else \
+				echo "WRONG    $$id: exit $$rc, expected only 'REJECT $$code ... $$need'"; \
+				printf '%s\n' "$$out" | sed 's/^/         /'; bad=1; \
+			fi; \
+		done < negative/expect; \
+		cd ../..; \
+		$(VERIF_BIN) fixtures --oracle $(VERIF_ORACLE) || bad=1; \
+		if [ "$$bad" -ne 0 ]; then echo "verification-negative: FAILED" >&2; exit 1; fi; \
+		echo "verification-negative: $$n proof fixtures and the wire fixtures refused for their intended reasons"
+
+verification-smoke: ## Vertical slice: wire fixtures, Lean oracle against the real helpers, the floor-to-truncation mutation, evidence record, synthetic-counter trace and transition cases
+	@set -eu; \
+		cargo build --quiet --manifest-path $(VERIF_ADAPTER) --profile verif; \
+		(cd $(VERIF_LEAN) && lake build --quiet oracle); \
+		$(VERIF_BIN) smoke --oracle $(VERIF_ORACLE); \
+		$(VERIF_BIN) conform --oracle $(VERIF_ORACLE) --cases verification/corpus/hand-authored/synthetic-counter.trace.jsonl --mode trace --workers 4; \
+		$(VERIF_BIN) conform --oracle $(VERIF_ORACLE) --cases verification/corpus/hand-authored/synthetic-counter.transition.jsonl --mode transition; \
+		$(VERIF_BIN) recipe --oracle $(VERIF_ORACLE) --recipe verification/corpus/generated/synthetic-counter-depth3.json --workers 4
+		$(VERIF_BIN) compare --oracle $(VERIF_ORACLE) --cases verification/corpus/hand-authored/release-decode-budget.jsonl
+	@for set in literal scenarios; do $(VERIF_BIN) conform --oracle $(VERIF_ORACLE) --cases verification/corpus/world/$$set.jsonl --mode trace --workers 4 || exit 1; done
+verification-release-corpus: ## Release corpus: derive the recipes from the built release (A2_CARDINAL builds it under .work/evidence when absent) and check production and the independent reader
+	@set -eu; \
+		cargo build --quiet --manifest-path $(VERIF_ADAPTER) --profile verif; \
+		(cd $(VERIF_LEAN) && lake build --quiet oracle); \
+		$(VERIF_BIN) release-corpus --oracle $(VERIF_ORACLE)

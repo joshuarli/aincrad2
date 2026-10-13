@@ -1,0 +1,51 @@
+# Separate workspace: the engine's source and release identity hash the root
+# `Cargo.toml` and `Cargo.lock`, so nothing here may be a member of the root workspace.
+[workspace]
+resolver = "3"
+members = ["."]
+
+[package]
+name = "a2-verification"
+description = "Development-only adapter: runs the real engine helpers against the Lean oracle over the verification wire"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.97"
+publish = false
+
+[[bin]]
+name = "a2-verification"
+path = "src/main.rs"
+
+[dependencies]
+a2-base = { path = "../../crates/base" }
+# The information domain drives the real controller surfaces: the world, the
+# deterministic decision code and the compiler that builds a world's content.
+a2-content = { path = "../../crates/content" }
+a2-protocol = { path = "../../crates/protocol" }
+a2-model = { path = "../../crates/model" }
+a2-agent = { path = "../../crates/agent" }
+a2-sim = { path = "../../crates/sim" }
+a2-battle = { path = "../../crates/battle" }
+a2-cardinal = { path = "../../crates/cardinal" }
+a2-battle-text = { path = "../../crates/battle-text" }
+a2-story = { path = "../../crates/story" }
+a2-release = { path = "../../crates/release" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+blake3 = { version = "1.8", default-features = false }
+lexopt = "0.3"
+
+[lints.rust]
+unsafe_code = "forbid"
+unused_must_use = "deny"
+
+# Mirrors the root `iteration` profile with overflow checks stated explicitly: the
+# adapter-linked engine must keep the engine's overflow behaviour.
+[profile.verif]
+inherits = "release"
+overflow-checks = true
+opt-level = 2
+debug = 0
+codegen-units = 16
+lto = false
+incremental = true

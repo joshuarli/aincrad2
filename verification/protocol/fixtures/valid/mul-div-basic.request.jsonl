@@ -1,0 +1,6 @@
+{"v":1,"id":"fx-md-001","profile":"reference-v1","op":{"mul-div":{"a":"7","b":"3","c":"2"}}}
+{"v":1,"id":"fx-md-002","profile":"reference-v1","op":{"mul-div":{"a":"-1","b":"1","c":"1000"}}}
+{"v":1,"id":"fx-md-003","profile":"reference-v1","op":{"mul-div":{"a":"-7","b":"3","c":"2"}}}
+{"v":1,"id":"fx-md-004","profile":"reference-v1","op":{"mul-div":{"a":"9223372036854775807","b":"1","c":"1"}}}
+{"v":1,"id":"fx-md-005","profile":"reference-v1","op":{"mul-div":{"a":"-9223372036854775808","b":"1","c":"1"}}}
+{"v":1,"id":"fx-md-006","profile":"reference-v1","op":{"mul-div":{"a":"0","b":"5","c":"3"}}}

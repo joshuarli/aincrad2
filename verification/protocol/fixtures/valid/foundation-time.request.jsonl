@@ -1,0 +1,11 @@
+{"v":1,"id":"fx-tim-001","profile":"reference-v1","op":{"plus-minutes":{"t":"4294967295","m":"0"}}}
+{"v":1,"id":"fx-tim-002","profile":"reference-v1","op":{"plus-minutes":{"t":"4294967295","m":"1"}}}
+{"v":1,"id":"fx-tim-003","profile":"reference-v1","op":{"sim-day":{"t":"4294967295"}}}
+{"v":1,"id":"fx-tim-004","profile":"reference-v1","op":{"sim-minute-of-day":{"t":"4294967295"}}}
+{"v":1,"id":"fx-tim-005","profile":"reference-v1","op":{"instant-new":{"minute":"0","subminute_millis":"60000"}}}
+{"v":1,"id":"fx-tim-006","profile":"reference-v1","op":{"instant-new":{"minute":"0","subminute_millis":"59999"}}}
+{"v":1,"id":"fx-tim-007","profile":"reference-v1","op":{"instant-decode":{"minute":"7","subminute_millis":"60000"}}}
+{"v":1,"id":"fx-tim-008","profile":"reference-v1","op":{"instant-add-millis":{"minute":"0","subminute_millis":"59999","stored":"literal","millis":"1"}}}
+{"v":1,"id":"fx-tim-009","profile":"reference-v1","op":{"instant-add-millis":{"minute":"4294967295","subminute_millis":"59999","stored":"literal","millis":"1"}}}
+{"v":1,"id":"fx-tim-010","profile":"reference-v1","op":{"instant-add-millis":{"minute":"5","subminute_millis":"60000","stored":"literal","millis":"0"}}}
+{"v":1,"id":"fx-tim-011","profile":"reference-v1","op":{"instant-add-millis":{"minute":"5","subminute_millis":"60000","stored":"constructed","millis":"0"}}}

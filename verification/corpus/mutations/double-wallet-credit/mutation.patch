@@ -1,0 +1,13 @@
+diff --git a/crates/sim/src/guilds.rs b/crates/sim/src/guilds.rs
+index 66d25b3a..34e22902 100644
+--- a/crates/sim/src/guilds.rs
++++ b/crates/sim/src/guilds.rs
+@@ -198,7 +198,7 @@ impl World {
+         let group=self.guild_power(who,a2_protocol::GuildPower::Treasurer)?;if amount==0||amount>i32::MAX as u32||!self.players.get(to.index()).is_some_and(Player::is_alive){return Err(Failure::InvalidParams);}
+         if self.groups[group.index()].purse<amount {return Err(Failure::InsufficientCol);}
+         let total=self.players[to.index()].wallet.checked_add(amount).ok_or(Failure::InvalidParams)?;
+-        self.groups[group.index()].purse-=amount;self.players[to.index()].wallet=total;self.groups[group.index()].note(self.time,who,LedgerKind::Paid,amount,None);
++        self.groups[group.index()].purse-=amount;self.players[to.index()].wallet=total.checked_add(amount).ok_or(Failure::InvalidParams)?;self.groups[group.index()].note(self.time,who,LedgerKind::Paid,amount,None);
+         self.groups[group.index()].ledger.last_mut().expect("payment has a ledger entry").counterparty=Some(to);
+         let event=self.record(Receipt::PursePaid {member:who,recipient:to,promise:None,company:group,amount:amount as i32},self.players[who.index()].body.location);self.guild_open_hand(who,to,event);Ok(())
+     }
