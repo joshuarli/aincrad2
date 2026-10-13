@@ -1,10 +1,11 @@
 {% from "ui.html" import lane, plain_lane, axis, guides, mark %}
 {#
-  The run's days as the front page's strip: the floors, the raids, the kept fights with the dead as daggers over them, the notable
+  The run's days as the front page's strip: the claim they make, the floors, the living, the raids, the kept fights with the dead as daggers over them, the notable
   events and works, and the col in the purses, each in a lane of its own on one scale of days. Colour is kept for what a mark is:
   how a fight came out, a death, the kind of ground.
 #}
 <figure class="timeline compact" aria-label="Timeline">
+    <figcaption class="detail">{{ claim }}</figcaption>
     {# Floors: a bar for as long as each stood open, and a mark for each turn of its climb. #}
     {% call lane("Floors", "", width, floors.height, floors.said, "tl-floors") %}
         {{ guides(floors.falls) }}
@@ -18,6 +19,11 @@
             {% for boss in floor.field_bosses %}{% call mark(boss) %}<path class="tl-boss" d="M{{ boss.x - 4 }} {{ floor.bar + 8 }}l4-8l4 8z"/>{% endcall %}{% endfor %}
             {% if floor.fall %}{% call mark(floor.fall) %}<circle class="tl-boss" cx="{{ floor.to }}" cy="{{ floor.bar + 4 }}" r="5"/>{% endcall %}{% endif %}
         {% endfor %}
+    {% endcall %}
+    {# The living: a line that steps down at each death of the stretch. #}
+    {% call plain_lane("Alive", alive.figure, width, alive.height, alive.said) %}
+        {{ guides(alive.falls) }}
+        <path class="tl-living" d="{{ alive.line }}"/>
     {% endcall %}
     {# Raids: every call as a tick, every muster as a ring, every time a company went in as a mark that opens the outing or the fight. #}
     {% call lane("Raids", raids.figure, width, 20, raids.said) %}

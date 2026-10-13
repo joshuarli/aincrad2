@@ -126,15 +126,15 @@ test('a chapter title opens its prose above the preserved search', () => inRepor
     assert.equal(await page.locator('#search-query').inputValue(), title);
 }));
 
-test('all named overview panels, including the timeline, are searchable', () => inReport(async page => {
+test('a named destination of the guide is searchable', () => inReport(async page => {
     await page.keyboard.press('/');
-    await page.locator('#search-query').fill('Timeline');
-    const result = page.locator('#search-results a').filter({ has: page.locator('strong', { hasText: /^Timeline$/ }) });
+    await page.locator('#search-query').fill('Stories');
+    const result = page.locator('#search-results a').filter({ has: page.locator('strong', { hasText: /^Stories$/ }) });
     await result.waitFor({ timeout: 5000 });
     await result.click();
     const sheet = page.locator('.modal:not(.search-dialog)');
-    assert.equal(await sheet.locator('.modal-title h2').textContent(), 'Timeline');
-    assert.ok(await sheet.locator('.modal-body svg').count() > 0);
+    assert.equal(await sheet.locator('.modal-title h2').textContent(), 'Stories');
+    assert.ok(await sheet.locator('.modal-body .row').count() > 0);
 }));
 
 test('typing while search prepares shows the latest query', () => inReport(async page => {
@@ -203,7 +203,7 @@ for (const hash of ['#50%', '#%E0%A4%A']) {
     test(`a malformed address ${hash} opens the page with working search`, () => inReport(async page => {
         await page.keyboard.press('/');
         assert.equal(await page.locator('#search-layer').isVisible(), true);
-        await page.locator('#search-query').fill('Timeline');
+        await page.locator('#search-query').fill('Stories');
         await page.locator('#search-results a').first().waitFor({ timeout: 5000 });
     }, undefined, hash));
 }
@@ -211,10 +211,10 @@ for (const hash of ['#50%', '#%E0%A4%A']) {
 // The guide's reading lists are stories to a reader, so a search filtered to stories finds them.
 test('a destination from the reading list is filed under stories', () => inReport(async page => {
     await page.keyboard.press('/');
-    await page.locator('#search-query').fill('Timeline');
+    await page.locator('#search-query').fill('Stories');
     await page.locator('#search-results a').first().waitFor({ timeout: 5000 });
     await page.locator('.search-kind', { hasText: /^Stories/ }).click();
-    await page.locator('#search-results a').filter({ has: page.locator('strong', { hasText: /^Timeline$/ }) }).waitFor({ timeout: 5000 });
+    await page.locator('#search-results a').filter({ has: page.locator('strong', { hasText: /^Stories$/ }) }).waitFor({ timeout: 5000 });
 }));
 
 // A hit is one line: its picture and name, and at the right its kind and one figure. The sentence a tooltip tells is not here.

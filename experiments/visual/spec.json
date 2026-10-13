@@ -578,26 +578,6 @@
    }
   },
   {
-   "name": "sheet-world-timeline",
-   "kind": "section",
-   "address": "#world/section-timeline",
-   "key": "section-timeline",
-   "fixed": true,
-   "in_30d_run": true,
-   "mock_html": "experiments/visual/after/sheet-world-timeline.html",
-   "mock_png": "experiments/visual/after/sheet-world-timeline.png",
-   "mock_height": 565,
-   "baseline_real_height": 613,
-   "baseline_odiff_percent": 11.18,
-   "budget_odiff_percent": 11.18,
-   "waivers": [
-    {
-     "gate": "height",
-     "reason": "the timeline is a lane for each floor: this world has four floors and a two-line opening where the mock drew two floors"
-    }
-   ]
-  },
-  {
    "name": "sheet-world-wonders",
    "kind": "section",
    "address": "#world/section-moments",

@@ -1,7 +1,0 @@
-{# The floors reached, a map each. #}
-<section id="{{ anchor }}" class="places">
-    {% for floor in maps %}
-        {% if maps|length > 1 %}<h3>Floor {{ floor.floor }}</h3>{% endif %}
-        {{ floor.map }}
-    {% endfor %}
-</section>

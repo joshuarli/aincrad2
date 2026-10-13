@@ -84,23 +84,3 @@
 .read-also .run { margin-top: var(--s1); line-height: 1.8; }
 .read-also .run .sep { color: var(--muted); }
 
-/* The timeline: marks placed by their share of the stretch's days, on lanes of one width. */
-.read-timeline .daylane { min-height: 36px; }
-.read-timeline .lanes.dates .daylane { min-height: var(--s3); }
-.read-timeline .track { height: var(--s4); }
-.read-timeline .lanes.dates .track { height: var(--s3); }
-.read-timeline .pin { white-space: nowrap; position: absolute; left: calc(var(--p) * 1%); top: 50%; transform: translate(-50%, -50%); display: block; text-decoration: none; line-height: 1; }
-.read-timeline .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--result, var(--muted)); display: block; }
-.read-timeline .ring { width: 9px; height: 9px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--c-boss); display: block; }
-.read-timeline .dia { width: 8px; height: 8px; background: var(--good); transform: rotate(45deg); display: block; }
-.read-timeline .dia.work { background: var(--lore); }
-.read-timeline .dag { color: var(--bad); font-size: var(--t-small); line-height: 1; }
-.read-timeline svg { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; }
-.read-timeline svg path { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
-.read-timeline svg path.calls { stroke: var(--rule); stroke-width: 1; }
-.read-timeline .floor-track { height: 28px; }
-/* A lord met in the field is named above the floor's bar, so that the bar never strikes through its name. */
-.read-timeline .pin.lord { top: 0; transform: translate(-50%, 0); font-size: var(--t-small); }
-.read-timeline .floorbar { position: absolute; top: 16px; height: var(--s2); border-radius: var(--radius-pill); background: var(--c-place); }
-.read-timeline .floorbar.open { background: color-mix(in srgb, var(--c-place) 35%, var(--surface)); }
-.read-timeline .stage { position: relative; }

@@ -176,7 +176,7 @@
             {% for place in front.places %}
                 <div class="row"><span class="name">{{ place.name }}</span><span class="detail">{{ place.creatures }}</span><span class="value">{{ place.hunts }}</span></div>
             {% endfor %}
-            {% if front.places_more is defined and front.places_more %}<a class="more" data-ref="{{ front.places_key }}" data-kind="record">{{ front.places_more }}</a>{% endif %}
+            {% if front.places_more is defined and front.places_more %}<a class="more" data-ref="{{ front.places_key }}" data-kind="directory">{{ front.places_more }}</a>{% endif %}
         </section>
     {% endif %}
 </main>

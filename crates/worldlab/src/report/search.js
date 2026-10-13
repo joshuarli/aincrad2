@@ -31,11 +31,10 @@ const searchGroups = [
 ];
 const searchGroupWeight = { story: 3, person: 2, place: 1.5, event: 1, thing: 1, other: 0.8, reason: 0.25 };
 function searchGroupOf(dataset) {
-    // A destination's eyebrow is the guide's heading for the list it stands in (the stories and panels to read, the places of the
-    // floor), or Chapter for a story with an address of its own and no listing; the ledgers under "Look up" are rules and the rest.
+    // A destination's eyebrow is the guide's heading for the list it stands in (the stories and panels to read), or Chapter
+    // for a story with an address of its own and no listing; the ledgers under "Look up" are rules and the rest.
     if (dataset.kind === 'record') {
         if (['Chapter', 'Overview', 'Read'].includes(dataset.eyebrow)) return 'story';
-        if (dataset.eyebrow === 'This floor') return 'place';
     }
     switch (dataset.kind) {
         case 'player': return 'person';

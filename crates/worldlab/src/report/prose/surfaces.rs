@@ -49,8 +49,7 @@ fn panel_group(anchor:&str)->(&'static str,Voice) {
         "things"=>("notable things",Voice::Told),"groups"=>("companies",Voice::Told),"bands"=>("bands list",Voice::Told),
         "monument"=>("monument",Voice::Told),"renown"=>("fame and karma",Voice::Told),"knowledge"=>("what was known",Voice::Told),
         "moments"=>("small wonders",Voice::Told),"work-bouts"=>("kitchen and line",Voice::Told),"economy"=>("economy",Voice::Reference),
-        "places"=>("floors",Voice::Reference),"timeline"=>("timeline",Voice::Reference),
-        // A destination that holds several sections is headed by its own title and holds the others under it; the stories list is links.
+                // A destination that holds several sections is headed by its own title and holds the others under it; the stories list is links.
         "records"|"companies"|"stories"=>("destination heading",Voice::Reference),
         _=>("other panel",Voice::Reference),
     }

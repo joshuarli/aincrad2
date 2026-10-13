@@ -79,8 +79,6 @@ pub(super) fn merged_gates(mut leaving:Vec<(LocationId,bool,u8,String)>)->Vec<(L
 
 impl<'a> Ctx<'a> {
     pub(super) fn place_figures(&self)->&[PlaceFigures] {self.places.get_or_init(||places::figures(&self.saved.world,&self.saved.content))}
-    /// The floors this history tells and has reached: its own floor, or every floor the world reached.
-    fn floors_told(&self)->Vec<&'a FloorDef> {self.saved.content.floors.iter().filter(|floor|self.reached.is_none_or(|reached|floor.number<=reached)&&self.floor.is_none_or(|told|floor.number==told)).collect()}
     /// Why a way is shut, where the pack makes it wait on something.
     fn waits_on(&self,edge:&EdgeDef)->String {
         match edge.opens {Opens::Always=>String::new(),Opens::Fallen(boss)=>self.say_plain("places-closed-boss",&[("{boss}",self.label(Ref::Boss(boss)))]),Opens::Reached(floor)=>self.say_plain("places-closed-floor",&[("{floor}",floor.to_string())])}
@@ -89,15 +87,12 @@ impl<'a> Ctx<'a> {
     /// between them, and at each place how many are there and a square for each who died there.
     /// It draws the world this page tells, so a floor that has fallen is the floor as it stood at
     /// the fall (its gates open, nobody of its later days on it) and an unfinished one is the floor
-    /// as the run left it, its dead under the places they fell in. A floor with no places is "".
-    pub(super) fn floor_map(&self,floor:&FloorDef)->String {self.floor_figure(floor,false)}
-    /// The map a floor's own tab opens with. A floor still unfinished draws the way to its boss in ink and says what its
-    /// numbers count; the sheet of places leaves both to the reading around it.
-    pub(super) fn tab_floor_map(&self,floor:&FloorDef)->String {self.floor_figure(floor,true)}
-    fn floor_figure(&self,floor:&FloorDef,own_tab:bool)->String {
+    /// as the run left it, its dead under the places they fell in. An unfinished floor draws the way
+    /// to its boss in ink and says what its numbers count. A floor with no places is "".
+    pub(super) fn floor_map(&self,floor:&FloorDef)->String {
         let layout=places::layout(&self.saved.content,floor);
         if layout.spots.is_empty() {return String::new();}
-        self.drawn_floor(floor,&layout,own_tab)
+        self.drawn_floor(floor,&layout)
     }
     /// The ways of an unfinished floor that lead from where it is entered to its boss's room, the shortest in minutes, as pairs
     /// of places in both directions. Where the floor is entered is where a way from a lower floor arrives, and on the first
@@ -134,7 +129,7 @@ impl<'a> Ctx<'a> {
         }
         road
     }
-    fn drawn_floor(&self,floor:&FloorDef,layout:&Layout,own_tab:bool)->String {
+    fn drawn_floor(&self,floor:&FloorDef,layout:&Layout)->String {
         let saved=self.saved;let (world,content)=(&saved.world,&saved.content);let figures=self.place_figures();
         // A floor is as tall as its own tallest column of places.
         let rows=i64::from(layout.spots.iter().map(|spot|spot.of).max().unwrap_or(1));
@@ -150,7 +145,7 @@ impl<'a> Ctx<'a> {
         };
         let name=|place:LocationId|self.label(Ref::Location(place));
         // The road to a boss still standing is drawn in ink; every other way is the muted line.
-        let unfinished=own_tab&&a2_analysis::floors::clears(world,content).iter().all(|clear|clear.floor!=floor.number);
+        let unfinished=a2_analysis::floors::clears(world,content).iter().all(|clear|clear.floor!=floor.number);
         let road=if unfinished {self.road_to_boss(floor,layout)} else {BTreeSet::new()};
         let mut ways=Vec::new();
         // A way off the floor, as the place it leaves from, whether it is shut, the floor it leads to and what it says.
@@ -215,17 +210,6 @@ impl<'a> Ctx<'a> {
         let crop=if unfinished {TIGHT_TOP} else {0};
         self.assets.render("floor-map.html",context! {width=>WIDTH,height=>height-crop,crop,floor=>floor.number,label,here,fell,ways,gates,places=>drawn,explained})
     }
-    /// The floors told as a section of the story: a floor's tab draws its own floor, and the
-    /// world draws a map for every floor it reached.
-    pub(super) fn places_section(&self,anchor:&str)->String {
-        let maps:Vec<_>=self.floors_told().into_iter().filter_map(|floor| {
-            let map=self.floor_map(floor);
-            (!map.is_empty()).then(||context! {floor=>floor.number,map=>html(map)})
-        }).collect();
-        if maps.is_empty() {return String::new();}
-        self.assets.render("places.html",context! {anchor,maps})
-    }
-
     /// How a fight the outings met ended, as a clause that follows "met it and".
     pub(super) fn fight_how(&self,result:FightResult)->String {
         self.say_plain(match result {FightResult::Won=>"fight-how-won",FightResult::Fled=>"fight-how-ran",FightResult::Defeated=>"fight-how-lost",FightResult::Stalemate=>"fight-how-broke-off"},&[])

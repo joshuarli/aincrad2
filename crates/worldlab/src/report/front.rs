@@ -244,7 +244,7 @@ pub(super) fn world(ctx:&Ctx,tab:&Tab,chapters:&[Chapter],link:&dyn Fn(usize)->O
 }
 
 /// How a floor's boss stands: fallen on a day by a blow and a company, or not yet.
-pub(super) fn floor(ctx:&Ctx,tab:&Tab,link:&dyn Fn(usize)->Option<String>,stopped:Option<String>,map:String)->Value {
+pub(super) fn floor(ctx:&Ctx,tab:&Tab,link:&dyn Fn(usize)->Option<String>,stopped:Option<String>,strip:String,map:String)->Value {
     let (world,content)=(&ctx.saved.world,&ctx.saved.content);
     let number=tab.floor.expect("a floor's front page is of a floor");
     let definition=tab.definition();
@@ -328,8 +328,8 @@ pub(super) fn floor(ctx:&Ctx,tab:&Tab,link:&dyn Fn(usize)->Option<String>,stoppe
         context! {name=>html(ctx.mention(Ref::Location(*place))),creatures=>html(creatures),hunts=>said}
     }).collect();
     context! {
-        kind=>kind(format!("Floor {number}"),stopped),title=>html(title),facts,map=>html(map),
-        fall=>rows,places=>listed,places_headed=>headed,places_more=>(left>0).then(||format!("and {left} more {}",if left==1 {"place"} else {"places"})),places_key=>opens("places"),
+        kind=>kind(format!("Floor {number}"),stopped),title=>html(title),facts,strip=>html(strip),map=>html(map),
+        fall=>rows,places=>listed,places_headed=>headed,places_more=>(left>0).then(||format!("and {left} more {}",if left==1 {"place"} else {"places"})),places_key=>ctx.key(Ref::Directory(super::sheets::Directory::Floor)),
     }
 }
 
