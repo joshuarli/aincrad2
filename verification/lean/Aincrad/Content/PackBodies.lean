@@ -34,13 +34,17 @@ structure RemainingViews where
   telling : Telling.View
 
 /-- A successfully decoded World body that retains its source and exact budget.
-The private constructor prevents a caller from supplying a forged view or resetting
-the counters before the later packs are read.
+The proof field ties the retained bytes, limits, initial state and decoded view together;
+the retained view's budget is therefore the actual result used by later readers. A private
+constructor alone is not this invariant: callers must be unable to supply an unrelated view.
 -/
 structure WorldStage where
   private mk ::
   private source : ByteArray
+  private limits : Decode.Limits
+  private initial : Decode.St
   private decoded : WorldPackReader.View
+  private readerSucceeded : WorldPackReader.read source limits initial = .ok decoded
 
 /-- Original complete World bytes retained for selected graph checks. -/
 def WorldStage.sourceBytes (stage : WorldStage) : ByteArray := stage.source
@@ -98,8 +102,14 @@ private def tellingError : Telling.ReadError → Err
 
 /-- Decode the complete World wire body once and retain its source and resulting budget. -/
 def readWorld (bytes : ByteArray) (limits : Decode.Limits) (initial : Decode.St) : Except Err WorldStage := do
-  match WorldPackReader.read bytes limits initial with
-  | .ok view => pure { source := bytes, decoded := view }
+  match h : WorldPackReader.read bytes limits initial with
+  | .ok view => pure {
+      source := bytes
+      limits := limits
+      initial := initial
+      decoded := view
+      readerSucceeded := h
+    }
   | .error error => throw (worldError error)
 
 /-- Read one Battle body using its native release-header precedence and normalized error. -/
