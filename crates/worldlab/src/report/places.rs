@@ -39,6 +39,8 @@ const OUTINGS_READ:usize=2000;
 /// How many places stand on the way through a place, and how many of those who fell on one day the day strip names.
 const STOPS_DRAWN:usize=7;
 const FELL_NAMED:usize=3;
+/// The most rows the histogram of hunts a person made shows.
+const HUNT_ROWS:usize=4;
 /// How many places beyond where an outing got to its way shows as ground that lay ahead.
 const AHEAD_DRAWN:usize=3;
 
@@ -401,7 +403,16 @@ impl<'a> Ctx<'a> {
         if !held.hunters.is_empty() {
             let mut counts:Vec<u32>=held.hunters.iter().map(|(_,hunts)|*hunts).collect();
             counts.sort_unstable_by(|a,b|b.cmp(a));counts.dedup();
-            let rows:Vec<_>=counts.iter().map(|hunts|context! {said=>plural(i64::from(*hunts),"hunt","hunts"),people=>held.hunters.iter().filter(|(_,each)|each==hunts).count()}).collect();
+            // A busy place has many distinct totals; past four rows the top ones fold into one "N or more" row, so the
+            // histogram stays a small shape and the busiest is still named below it.
+            let rows:Vec<_>=if counts.len()>HUNT_ROWS {
+                let threshold=counts[counts.len()-HUNT_ROWS];
+                let mut rows=vec![context! {said=>format!("{threshold} or more hunts"),people=>held.hunters.iter().filter(|(_,each)|*each>=threshold).count()}];
+                rows.extend(counts[counts.len()-HUNT_ROWS+1..].iter().map(|hunts|context! {said=>plural(i64::from(*hunts),"hunt","hunts"),people=>held.hunters.iter().filter(|(_,each)|each==hunts).count()}));
+                rows
+            } else {
+                counts.iter().map(|hunts|context! {said=>plural(i64::from(*hunts),"hunt","hunts"),people=>held.hunters.iter().filter(|(_,each)|each==hunts).count()}).collect()
+            };
             let top=counts[0];
             let busiest:Vec<&PlayerId>=held.hunters.iter().filter(|(_,each)|*each==top).map(|(player,_)|player).collect();
             let named:Vec<String>=busiest.iter().take(3).map(|player|self.mention(Ref::Player(**player))).collect();
