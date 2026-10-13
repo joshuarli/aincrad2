@@ -332,3 +332,24 @@ fn expand_the_world_shards() {
         std::fs::write(Path::new(&dir).join(format!("{name}.jsonl")), text).expect("shard file");
     }
 }
+
+#[test]
+fn probe_time() {
+    let mut w = fresh(3);
+    for p in 0..3 { w.setup_external(a2_base::ids::PlayerId(p), p as u16).unwrap(); }
+    let dump = |w: &World, tag: &str| {
+        println!("{tag}: time {} seq {} pending {:?} dq {:?} sched ({},{}) ended {}", w.time.0, w.seq,
+            w.pending.as_ref().map(|p| (p.player.0, p.seq, p.attempt)), w.decision_queue.iter().map(|p| p.0).collect::<Vec<_>>(),
+            w.scheduler_minute.0, w.scheduler_decided, w.ended.is_some());
+        println!("   players {:?}", w.players.iter().map(|p| (p.wake_gen, p.activity.as_ref().map(|a| (a.id.0, a.ends.0)))).collect::<Vec<_>>());
+        for ((t, s), e) in w.queue.iter().take(14) { println!("   q {} {} {:?}", t.0, s, e); }
+    };
+    let waits = [30u16, 30, 45];
+    for step in 0..14 {
+        let who = w.advance_until_external();
+        dump(&w, &format!("step {step} who {:?}", who.map(|p| p.0)));
+        let Some(p) = who else { break };
+        let r = w.submit_external(p, a2_protocol::Turn { acts: vec![], action: a2_protocol::Action::Wait { minutes: waits[p.0 as usize] } });
+        println!("submit {} -> {:?}", p.0, r.action_failure);
+    }
+}

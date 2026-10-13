@@ -348,7 +348,7 @@ impl World {
         let cellar=self.groups[group.index()].guild.works.iter().filter(|work|work.lit&&work.kind==GuildWork::Cellar).map(|work|u32::try_from(self.content.guilds.works[work.kind as usize].effect.max(0)).expect("cellar fits")).sum::<u32>();
         let (mut drink,mut other)=(0u32,0u32);
         for good in goods {
-            let kind=match good {a2_protocol::Good::Items {kind,..}|a2_protocol::Good::Graded {kind,..}=>Some(*kind),a2_protocol::Good::Item {item}=>Some(self.items[item.index()].kind),_=>None};
+            let kind=match good {a2_protocol::Good::Items {kind,..}|a2_protocol::Good::Graded {kind,..}=>Some(*kind),a2_protocol::Good::Item {item}=>self.items.get(item.index()).map(|held|held.kind),_=>None};
             let places=crate::life::home::places(&self.content,good);
             if kind.is_some_and(|kind|self.content.items[kind.index()].kind==a2_content::ItemKind::Drink) {drink+=places;} else {other+=places;}
         }
