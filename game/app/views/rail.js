@@ -7,12 +7,17 @@
     const G = window.G, ui = G.ui, { html, raw } = ui, fmt = G.fmt;
     const D = () => G.data;
 
+    // The person's open proposal windows, as marks for the day arc.
+    G.arcWindows = (s) => s.messages.filter((m) => m.state === 'proposed').map((m) => ({ from: m.start, to: m.end, tip: `${ui.nameOfPerson(m.frm)}’s proposal is open${m.end === null ? '' : `\nUntil ${fmt.clock(m.end)}`}` }));
+    const wxOf = (s) => (D().places[s.loc] || {}).weather;
+    const PHASE_WORD = { dawn: 'Dawn', day: 'Day', dusk: 'Dusk', night: 'Night' };
+
     // ---- the strip: the brand, the stamp, the decision clock as a thin bar and one word, and three small controls ----------------------
     const HELP = 'How this works\nHover a name, tile or dot for what you know of it; click it for the full sheet.\nThe bar is the realm’s clock. When it runs out, your standing policy answers for you.\nPress / to find a person, place or thing you know.';
     G.strip = (s) => {
         const live = s.seat && !s.dead;
         const word = G.paused ? 'held' : s.fight ? 'habit' : 'policy';
-        return html`<a class="brand" href="#/here">Aincrad</a>${s.seat ? html`<span class="stamp">${fmt.stamp(s.t)}</span>` : ''}
+        return html`<a class="brand" href="#/here">Aincrad</a>${s.seat ? html`<span class="stamp" data-tip="${fmt.stamp(s.t)}\n${PHASE_WORD[ui.dayPhase(s.t)]}${wxOf(s) ? ' · ' + wxOf(s) : ''}" tabindex="0">${ui.dayArc(s.t, { size: 'small', key: 'strip', clock: !s.dead, windows: G.arcWindows(s) })}<span class="dn">Day ${fmt.day(s.t)}</span>${ui.weather(wxOf(s))}</span>` : ''}
             ${live ? html`<button type="button" class="stripclock" data-do="expire" data-tip="The decision clock\nWhen it runs out, ${s.fight ? 'your habit takes the move' : 'your standing policy answers for you'}.\nClick to let it run out."><span class="meter" data-clockbar style="--share:100"></span><span class="cw">${word}</span></button>
                 <button type="button" class="ibtn${G.paused ? ' on' : ''}" data-do="hold" data-tip="${G.paused ? 'The clock is held\nClick to let it run.' : 'Hold the clock\nPrototype only: read a screen in peace.'}" aria-label="Hold the clock">${ui.glyph('hold')}</button>` : ''}
             <span class="sp"></span>
@@ -27,7 +32,8 @@
     const SLOT_OF = (part) => (/head|neck|eye/.test(part) ? 'head' : /arm|hand/.test(part) ? 'arms' : /leg|foot/.test(part) ? 'legs' : 'torso');
     function doll(s) {
         const hurt = new Set(s.injuries.map((i) => SLOT_OF(i.part)));
-        return html`<div class="doll" aria-label="What is worn">${SLOTS.map(([key, label, area]) => {
+        const vit = s.hp / s.hpMax;
+        return html`<div class="doll" data-vit="${vit < 0.3 ? 'low' : vit < 0.6 ? 'mid' : 'high'}" aria-label="What is worn">${SLOTS.map(([key, label, area]) => {
             const name = s.equipment[key], it = name && D().items[name], bad = hurt.has(key) ? ' hurt' : '';
             if (!name) return html`<span class="slot empty${bad}" style="grid-area:${area}" data-tip="${label}: ${hurt.has(key) ? 'hurt' : 'nothing'}" tabindex="0"></span>`;
             return raw(`<button type="button" class="slot worn${bad}" style="grid-area:${area}" data-ref="item:${ui.esc(name)}" data-kind="item" data-rarity="${/Practice /.test(name) ? 'poor' : 'common'}" aria-label="${ui.esc(label + ': ' + name)}">${ui.icon(it && it.icon)}</button>`);
@@ -47,7 +53,7 @@
             <div class="yname">${ui.ref('player', D().me.name, { id: D().me.id, tier: 0 })}<span class="lv" data-tip="${G.xpToText(s)}">Lv ${s.level}</span></div>
             ${ui.meter('xp', !D().levels[s.level + 1] ? 100 : (100 * s.xp) / s.xpNext, `${fmt.n(s.xp)} XP · ${G.xpToText(s)}`)}
             <div class="dials">${ui.dial({ label: 'Health', glyph: 'heart', value: s.hp, max: s.hpMax, kind: 'hp', show: s.hp, tip: `Health\n${s.hp} / ${s.hpMax}` })}${ui.dial({ label: 'Fatigue', glyph: 'fatigue', value: s.fatigue, max: 1000, kind: 'fatigue', show: s.fatigue, tip: `Fatigue\n${s.fatigue} / 1,000` })}${ui.dial({ label: 'Stress', glyph: 'stress', value: s.stress, max: 100, kind: 'stress', show: s.stress, tip: `Stress\n${s.stress} / 100` })}</div>
-            <div class="purse">${ui.badge(`${fmt.n(s.col)} col`, { tone: 'col', tip: 'Your purse' })}${conditions.map((c) => raw(`<button type="button" class="cdot" data-ref="condition:${ui.esc(c.key)}" data-kind="status" aria-label="${ui.esc(D().conditions[c.key].title)}">${ui.glyph('check')}</button>`))}</div>
+            <div class="purse">${ui.counted('purse', s.col, { tone: 'col', tip: 'Your purse', suffix: ' col' })}${conditions.map((c) => raw(`<button type="button" class="cdot" data-ref="condition:${ui.esc(c.key)}" data-kind="status" aria-label="${ui.esc(D().conditions[c.key].title)}">${ui.glyph('check')}</button>`))}</div>
             ${G.tutorial && G.tutorial.hides('gear') ? '' : html`<div class="gearbox">${doll(s)}</div>`}
         </section>`;
     };
@@ -130,18 +136,21 @@
             return html`<span class="win" style="left:${pct(from)}%;width:${(to - from) / 1440 * 100}%" data-tip="${ui.nameOfPerson(m.frm)}’s proposal is open\n${m.end === null ? 'No end is set' : `Until ${fmt.clock(m.end)}${fmt.day(m.end) !== d ? ` on day ${fmt.day(m.end)}` : ''}`}"></span>`;
         });
         const marks = all.map((e) => html`<i class="mk k-${categoryOf(e)}" style="left:${pct(e.t)}%" data-tip="${fmt.clock(e.t)}\n${e.text}"></i>`);
+        // Entries the log has not drawn before arrive with a soft entrance (none on the first draw).
+        const seenId = ui.logSeen; ui.logSeen = s.feed.reduce((m, e) => Math.max(m, e.id || 0), 0);
+        const arcT = d === today ? s.t : (all.length ? all[all.length - 1].t : d * 1440 + 720);
         const last = d === today && entries.length ? entries[entries.length - 1] : null;
         const row = (e) => {
             const cat = categoryOf(e), hurt = !!e.hurt || e.kind === 'death';
             const body = html`<span class="lt">${fmt.clock(e.t)}</span><span class="lg">${ui.glyph(GLYPH_OF[cat])}</span><span class="lx">${ui.mentions(e.text, ix)}</span>${e.n > 1 ? html`<span class="lf" data-tip="Folded\n${e.times.map(fmt.clock).join(' · ')}">×${e.n}</span>` : ''}`;
-            const cls = `le k-${cat}${hurt ? ' hurt' : ''}${last && e === last ? ' latest' : ''}${e.fight ? ' opens' : ''}`;
+            const cls = `le k-${cat}${hurt ? ' hurt' : ''}${last && e === last ? ' latest' : ''}${e.fight ? ' opens' : ''}${seenId !== undefined && e.id > seenId ? ' fresh' : ''}`;
             return e.fight ? html`<div class="${cls}" role="button" tabindex="0" data-ref="fight:${e.id}">${body}</div>` : html`<div class="${cls}">${body}</div>`;
         };
         return html`<section class="daylog${quiet ? ' quiet' : ''}" aria-label="The day's log">
             <header class="dhead">${quiet ? '' : html`<button type="button" class="step" data-ui='${JSON.stringify({ logDay: d - 1 })}'${d <= first ? ' disabled' : ''} aria-label="The day before">${ui.glyph('prev')}</button>`}
-                <h2>Day ${d}${d === today || quiet ? '' : html` <button type="button" class="jump" data-ui='${JSON.stringify({ logDay: null })}'>today</button>`}</h2>
+                <div class="mid">${ui.dayArc(arcT, { size: 'log', key: 'log', windows: G.arcWindows(s) })}<h2>Day ${d}${d === today || quiet ? '' : html` <button type="button" class="jump" data-ui='${JSON.stringify({ logDay: null })}'>today</button>`}</h2></div>
                 ${quiet ? '' : html`<button type="button" class="step" data-ui='${JSON.stringify({ logDay: d + 1 })}'${d >= today ? ' disabled' : ''} aria-label="The day after">${ui.glyph('next')}</button>`}</header>
-            ${quiet ? '' : html`<div class="dstrip" role="img" aria-label="The day, hour by hour">${windows}${marks}${d === today ? html`<b class="needle" style="left:${pct(s.t)}%"></b>` : ''}</div>
+            ${quiet ? '' : html`<div class="daystrip" role="img" aria-label="The day, hour by hour">${windows}${marks}${d === today ? html`<b class="needle" style="left:${pct(s.t)}%"></b>` : ''}</div>
             <div class="dticks"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>`}
             <div class="entries">${entries.length ? entries.map(row) : html`<p class="unheard">Nothing yet this day.</p>`}</div>
         </section>`;
@@ -170,7 +179,7 @@
             const barred = { id: 'gates', x: Math.min(92, town.x + 24), y: town.y, label: 'Gates', state: 'barred', sub: ui.badge(String(D().gates.length)), set: { gates: !ui.state.gates }, tip: 'Gates to other floors\nBarred when last seen. Click to try one.' };
             nodes.push(barred); edges.push({ a: 0, b: 'gates', dashed: true });
         }
-        return ui.graph({ nodes, edges, height: o.height || 180, cls: o.walk ? 'walk' : 'mini' });
+        return ui.graph({ nodes, edges, height: o.height || 180, cls: o.walk ? 'walk' : 'compact' });
     };
     // The right column's map: the same graph, small. A click on a place opens what you know of it.
     ui.minimap = (s) => html`<section class="module minimap" aria-label="The map">${ui.placeGraph(s, { height: 190 })}</section>`;

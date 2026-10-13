@@ -239,6 +239,7 @@
         if (left !== null) {
             const total = G.state.fight ? G.fightClockMs : G.clockMs;
             document.querySelectorAll('[data-clockbar]').forEach((bar) => bar.style.setProperty('--share', String(Math.round((100 * left) / total))));
+            document.querySelectorAll('.dayarc[data-clock]').forEach((arc) => arc.style.setProperty('--clock', String(Math.round((100 * left) / total))));
             document.querySelectorAll('[data-clocklabel]').forEach((label) => { label.textContent = `${Math.ceil(left / 1000)} s${G.paused ? ' (held)' : ''}`; });
         }
     };

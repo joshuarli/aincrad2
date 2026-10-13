@@ -101,6 +101,12 @@
                 entries.dataset.shell = String(entries.scrollTop);
             }
         }
+        // The light of the hour behind the page, and a soft entrance when the screen changes (not when it is merely redrawn).
+        document.body.dataset.phase = s.seat ? ui.dayPhase(s.t) : 'dusk';
+        const stageEl = app.querySelector('.stage');
+        if (stageEl && ui.lastRoute !== undefined && ui.lastRoute !== route.name) stageEl.classList.add('enter');
+        ui.lastRoute = route.name;
+        ui.settle();
         G.tick();
     };
 

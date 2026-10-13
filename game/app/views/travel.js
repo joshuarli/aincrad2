@@ -15,8 +15,7 @@
         if (gates.length) rows.push([html`Gates to other floors <span class="detail">×${gates.length}</span>`, '', '', '', 'barred when last seen', ui.setUi({ gates: !ui.state.gates }, ui.state.gates ? 'Hide' : 'Try one')]);
         return {
             title: 'Choose a way',
-            main: html`${ui.kind(`Floor 1 · from ${p.name}`)}
-                <h1 class="display">Where to? ${ui.hint('Walking\nA walk takes the minutes shown and a little fatigue. The first time you stand in a place is worth experience.')}</h1>
+            main: html`${ui.banner(p.id, html`${ui.kind(`Floor 1 · from ${p.name}`)}<h1 class="display">Where to? ${ui.hint('Walking\nA walk takes the minutes shown and a little fatigue. The first time you stand in a place is worth experience.')}</h1>`)}
                 ${ui.facts([['Standing in', p.name], ['Ways out', String(p.routes.length)], ['Gates', gates.length ? `${gates.length} barred` : 'none here'], ['Fatigue', `${fmt.n(s.fatigue)} / 1,000`]])}
                 ${G.failureBox(route)}
                 ${ui.placeGraph(s, { walk: true, height: 280 })}

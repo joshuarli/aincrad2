@@ -3,7 +3,7 @@
 
     python3 scripts/visual/game_assets.py
 
-1. game/report-style/{tokens,base,components,battle}.css: the report's own shipped stylesheet partials (crates/worldlab/src/report/style/),
+1. game/report-style/{tokens,base,components,battle,person}.css: the report's own shipped stylesheet partials (crates/worldlab/src/report/style/),
    copied verbatim under a header. The app links these instead of the design.css snapshot the static mocks use; battle.css is the fighter cards and the
    move-by-move log the fight screen and the fight sheet are drawn in.
 2. game/icons/*.webp: only the pictures the app names (any quoted slug in game/app/**/*.js that is a file in content/icons/).
@@ -20,7 +20,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 GAME = ROOT / "game"
 REPORT = ROOT / "crates/worldlab/src/report"
-PARTIALS = ["tokens", "base", "components", "battle"]
+PARTIALS = ["tokens", "base", "components", "battle", "person"]
 
 
 def copy_styles():

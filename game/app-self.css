@@ -81,3 +81,14 @@
 .vtabs { margin: var(--s3) 0 var(--s4); display: flex; gap: var(--s2); flex-wrap: wrap; }
 .vtabs .vtile { min-height: 0; }
 .stage h2.sh { margin-top: var(--s5); }
+
+/* ---- You: the player sheet inside the stage ---- */
+.youpage .title { margin: var(--s2) 0 0; font: 600 var(--t-display) / 1.2 var(--serif); }
+.youpage .title .ref { color: inherit; } .youpage .title .ref::before { display: none; }
+.youpage .skl { display: inline-flex; align-items: baseline; gap: var(--s2); margin-right: var(--s3); }
+.youpage .tbtn { margin-left: var(--s1); }
+.youpage .chooser { margin: var(--s2) 0; }
+.youpage .ego a { cursor: pointer; }
+.youpage .foot { margin-top: var(--s5); padding-top: var(--s3); border-top: 1px solid var(--rule); font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); }
+.youpage .items .ref { white-space: normal; }
+.youpage .col > .group:first-child { margin-top: 0; border-top: 0; }

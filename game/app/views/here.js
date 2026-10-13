@@ -63,8 +63,7 @@
         const weapon = (x) => (D().items[x.weapon] ? ui.item(x.weapon, { label: x.weapon.replace("Recruit's Practice ", '') }) : x.weapon);
         return {
             title: p.name,
-            main: html`${ui.kind(`Floor 1 · ${G.placeKind(p)}`)}
-                <h1 class="display">${ui.place(p.id)} ${ui.hint(`${p.name}\n${fmt.first(p.lede)}\n${p.weather || ''}`)}</h1>
+            main: html`${ui.banner(p.id, html`${ui.kind(`Floor 1 · ${G.placeKind(p)}`)}<h1 class="display">${ui.place(p.id)} ${ui.hint(`${p.name}\n${fmt.first(p.lede)}\n${p.weather || ''}`)}</h1>`)}
                 ${ui.facts([['Danger', danger === null ? 'not known' : `level ${danger}`], ['People here', String(here.length)], ['A bunk', bunk ? `${bunk.col} col` : 'no inn'], ['Ways out', String(p.routes.length + (s.loc === 0 ? D().gates.length : 0))]])}
                 ${accent(s, route)}
                 ${verbs(s, p)}

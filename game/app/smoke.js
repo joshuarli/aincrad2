@@ -164,11 +164,26 @@
     // ---- the shell: every route is reachable from the seven places and the More tiles; names open sheets; cards come from what the person knows.
     // It runs last (after the hover check below): every act and route change here queues an asynchronous redraw, which would close that card.
     const shellChecks = () => {
+        // ---- vibrancy: the day arc, the weather, the place banner, rings that sweep
+        fresh(); act('take-seat', {}); history.replaceState(null, '', '#/here'); G.render();
+        const arc = (t, o) => String(G.ui.dayArc(t, o || { key: 'probe' + t }));
+        check('the strip shows a day arc, the day number and the weather instead of the plain time, the exact time in a hover card', !!document.querySelector('#strip .stamp .dayarc') && /Day 0/.test(document.querySelector('#strip .stamp .dn').textContent) && /18:00/.test(document.querySelector('#strip .stamp').dataset.tip) && !!document.querySelector('#strip .stamp .wx') && !/18:00/.test(document.querySelector('#strip .stamp').textContent));
+        check('the sun crosses the arc by day (noon at the top), the moon by night, and the phases are dawn, day, dusk, night', /data-phase="day"/.test(arc(720)) && /orb sun" data-to="-90.0deg"/.test(arc(720)) && /data-phase="night"/.test(arc(120)) && /orb moon" data-to="-60.0deg"/.test(arc(120)) && /data-phase="dusk"/.test(arc(1080)) && /data-phase="dawn"/.test(arc(390)));
+        check('an open proposal window is a mark on the arc, and a sweep to a later hour is drawn with its ghost body', /class="win"/.test(arc(1080, { key: 'w', windows: [{ from: 1080, to: 1440 }] })) && /class="sweep"/.test(arc(1080, { key: 's', until: 1440 })) && /orb ghost/.test(arc(1080, { key: 's2', until: 1440 })));
+        check('the day log header carries the arc and the 24-hour strip stays beneath it', !!document.querySelector('.daylog .dhead .dayarc') && !!document.querySelector('.daylog .daystrip'));
+        check('the place header is a banner with its hook and a tint by kind of place', !!document.querySelector('#stage .banner[data-banner="0"][data-tone="town"]') && G.ui.placeTone(1) === 'field' && G.ui.placeTone(5) === 'hills' && G.ui.placeTone(3) === 'labyrinth');
+        act('travel', { to: 1 }); history.replaceState(null, '', '#/hunt'); G.render();
+        check('Hunt and Travel carry the banner of the place', !!document.querySelector('#stage .banner[data-banner="1"][data-tone="field"] h1') && (history.replaceState(null, '', '#/travel'), G.render(), !!document.querySelector('#stage .banner[data-banner="1"]')));
+        act('travel', { to: 0 }); history.replaceState(null, '', '#/rest'); G.render();
+        check('the Rest screen shows the night as an arc with the sweep of the sleep to come', !!document.querySelector('#stage .nightarc .dayarc .sweep'));
+        check('a ring that changes is drawn at its old value with its new one to sweep to', (() => { const before = G.state.hp; G.state.hp = Math.round(before / 2); history.replaceState(null, '', '#/here'); G.render(); const arcEl = [...document.querySelectorAll('.rail .dial .arc')][0]; const ok = arcEl && arcEl.dataset.dash && true; G.state.hp = before; return !!ok; })());
+        check('the realm’s weather word is a glyph', /class="wx"/.test(String(G.ui.weather('clear'))) && String(G.ui.weather('mist')) === '');
+
         // ---- the day log: the right column on every screen
         fresh(); act('take-seat', {}); act('set-policy', { fights: 'by-hand' }); act('travel', { to: 1 }); act('hunt', { hours: 1 }); slashThrough();
         history.replaceState(null, '', '#/result'); G.render();
         const log = () => document.querySelector('#app .daylog');
-        check('every screen has the day log in the right column, with the latest entry highlighted', !!log() && !!log().querySelector('.le.latest') && log().querySelectorAll('.le').length >= 4 && !!log().querySelector('.dstrip .needle'));
+        check('every screen has the day log in the right column, with the latest entry highlighted', !!log() && !!log().querySelector('.le.latest') && log().querySelectorAll('.le').length >= 4 && !!log().querySelector('.daystrip .needle'));
         check('a fight entry opens a sheet of the fight', !!log().querySelector('.le.opens'));
         log().querySelector('.le.opens').click();
         check('the fight sheet lists the moves that were made', document.querySelectorAll('.modal-layer:not(.closing) .modal').length === 1 && document.querySelectorAll('.modal .bt-log .round > h3').length - 1 === G.state.lastFight.rounds.length);
@@ -184,7 +199,7 @@
         history.replaceState(null, '', '#/here'); G.render();
         check('earlier days stay browsable with arrows and the day’s own strip', new RegExp(`Day ${G.fmt.day(S().t)}`).test(log().querySelector('.dhead h2').textContent) && !log().querySelector('.dhead .step[disabled][aria-label="The day before"]'));
         G.ui.state.logDay = 0; G.render();
-        check('the day before shows that day’s entries and a way back to today', /Day 0/.test(log().querySelector('.dhead h2').textContent) && /Won against/.test(log().textContent) && !!log().querySelector('.jump') && !log().querySelector('.dstrip .needle'));
+        check('the day before shows that day’s entries and a way back to today', /Day 0/.test(log().querySelector('.dhead h2').textContent) && /Won against/.test(log().textContent) && !!log().querySelector('.jump') && !log().querySelector('.daystrip .needle'));
         check('names in an entry are mentions with a hover card and a sheet', !!log().querySelector('.le .ref[data-ref]'));
         G.ui.state.logDay = null; G.render();
         check('realm events are entries too: a condition wearing off, a wound mending, a proposal lapsing', S().feed.some((f) => f.kind === 'status' && /wore off/.test(f.text)) && S().feed.some((f) => f.kind === 'mend') && S().feed.some((f) => f.kind === 'message' && /lapsed/.test(f.text)));

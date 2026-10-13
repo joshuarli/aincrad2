@@ -27,7 +27,7 @@ body { padding: 0; }
 #app { display: grid; grid-template-columns: 184px minmax(0, 1fr) 320px; gap: var(--s4); max-width: 1640px; margin: 0 auto; padding: var(--s4) var(--s4) var(--s5); align-items: start; }
 #app[data-bare="1"] { display: block; max-width: 840px; padding-top: var(--s5); }
 #app .stage.bare { padding-top: var(--s3); }
-#app .rail { position: sticky; top: 68px; max-height: calc(100vh - 84px); overflow-y: auto; scrollbar-width: none; }
+#app .rail { display: block; padding: 0; border: 0; grid-template-columns: none; position: sticky; top: 68px; max-height: calc(100vh - 84px); overflow-y: auto; scrollbar-width: none; }
 #app .ctx { min-width: 0; position: sticky; top: 68px; height: calc(100vh - 84px); }
 #app .flowed { margin-top: var(--s5); padding-top: var(--s4); border-top: 1px solid var(--rule); display: grid; gap: var(--s4); }
 .stage { min-width: 0; max-width: 840px; width: 100%; margin: 0 auto; }
@@ -344,12 +344,12 @@ span.gnode { cursor: default; }
 .dhead .step:disabled { color: var(--rule); cursor: default; }
 .dhead .step .gl { width: 16px; height: 16px; }
 .dhead .jump { margin-left: var(--s2); padding: 1px var(--s2); border: 1px solid var(--rule); border-radius: var(--radius); background: none; font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); cursor: pointer; }
-.dstrip { position: relative; height: 20px; margin: var(--s3) var(--s3) 0; border-radius: 2px; background: var(--sunken); }
-.dstrip .win { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
-.dstrip .mk { position: absolute; top: 4px; bottom: 4px; width: 3px; margin-left: -1px; border-radius: 1px; background: var(--muted); }
-.dstrip .mk.k-travel { background: var(--c-place); } .dstrip .mk.k-fight { background: var(--c-battle); } .dstrip .mk.k-trade { background: var(--col); }
-.dstrip .mk.k-social { background: var(--c-player); } .dstrip .mk.k-rest { background: var(--stress); } .dstrip .mk.k-hurt { background: var(--bad); }
-.dstrip .needle { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
+.daystrip { position: relative; height: 20px; margin: var(--s3) var(--s3) 0; border-radius: 2px; background: var(--sunken); }
+.daystrip .win { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--accent) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
+.daystrip .mk { position: absolute; top: 4px; bottom: 4px; width: 3px; margin-left: -1px; border-radius: 1px; background: var(--muted); }
+.daystrip .mk.k-travel { background: var(--c-place); } .daystrip .mk.k-fight { background: var(--c-battle); } .daystrip .mk.k-trade { background: var(--col); }
+.daystrip .mk.k-social { background: var(--c-player); } .daystrip .mk.k-rest { background: var(--stress); } .daystrip .mk.k-hurt { background: var(--bad); }
+.daystrip .needle { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--ink); }
 .dticks { display: flex; justify-content: space-between; margin: var(--s1) var(--s3) var(--s2); font: 400 10px / 1 var(--serif); color: var(--muted); }
 .daylog .entries { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 0 var(--s2); scrollbar-width: thin; border-top: 1px solid var(--rule); }
 .le { display: grid; grid-template-columns: 38px 16px minmax(0, 1fr) auto; gap: var(--s2); align-items: baseline; padding: var(--s2) var(--s3); border-left: 3px solid transparent; font: 400 var(--t-small) / 1.45 var(--serif); }
@@ -408,4 +408,105 @@ span.gnode { cursor: default; }
 .jday .btn { margin-top: var(--s2); }
 .mend .split-body { max-width: 120px; }
 .minimap .graph { margin-top: 0; }
-.minimap .graph.mini .gnode { font-size: 11px; } .graph.mini .gnode .gdot { width: 10px; height: 10px; }
+.minimap .graph.compact .gnode { font-size: 11px; } .graph.compact .gnode .gdot { width: 10px; height: 10px; }
+
+/* =================================================================================================================================================
+   VIBRANCY: light, colour and motion; no words. The day arc, the hour's wash behind the page, the place banner, and a few things that breathe. All of it
+   is built from the tokens above and all of it stands still under prefers-reduced-motion (the last block).
+   ================================================================================================================================================= */
+@property --a { syntax: '<angle>'; inherits: true; initial-value: 0deg; }
+@property --wash { syntax: '<color>'; inherits: true; initial-value: transparent; }
+
+/* ---- the hour's wash: a very soft tint at the head of the page, warm at dusk, pale by day, cool at night ---- */
+body { position: relative; --wash: transparent; transition: --wash 2.4s ease; }
+body[data-phase="dawn"] { --wash: color-mix(in srgb, var(--col) 12%, transparent); }
+body[data-phase="day"] { --wash: color-mix(in srgb, var(--surface) 85%, transparent); }
+body[data-phase="dusk"] { --wash: color-mix(in srgb, var(--accent) 12%, transparent); }
+body[data-phase="night"] { --wash: color-mix(in srgb, var(--c-player) 14%, transparent); }
+body::before { content: ""; position: absolute; left: 0; right: 0; top: 44px; height: 320px; background: linear-gradient(to bottom, var(--wash), transparent); pointer-events: none; z-index: 0; }
+#app { position: relative; z-index: 1; }
+
+/* ---- the day arc: a half circle of sky; the sun crosses it by day, the moon by night ---- */
+.dayarc { display: block; overflow: visible; --s1: color-mix(in srgb, var(--col) 14%, var(--surface)); --s2: color-mix(in srgb, var(--c-player) 8%, var(--surface)); --s3: var(--s1); --g0: color-mix(in srgb, var(--col) 75%, transparent); }
+.dayarc[data-phase="dawn"] { --s1: color-mix(in srgb, var(--accent) 20%, var(--surface)); --s2: color-mix(in srgb, var(--col) 16%, var(--surface)); --s3: color-mix(in srgb, var(--c-player) 8%, var(--surface)); }
+.dayarc[data-phase="dusk"] { --s1: color-mix(in srgb, var(--c-player) 8%, var(--surface)); --s2: color-mix(in srgb, var(--col) 18%, var(--surface)); --s3: color-mix(in srgb, var(--accent) 26%, var(--surface)); --g0: color-mix(in srgb, var(--accent) 70%, transparent); }
+.dayarc[data-phase="night"] { --s1: color-mix(in srgb, var(--ink) 58%, var(--c-player)); --s2: color-mix(in srgb, var(--ink) 66%, var(--c-player)); --s3: var(--s1); --g0: color-mix(in srgb, var(--surface) 55%, transparent); }
+.dayarc .s1 { stop-color: var(--s1); } .dayarc .s2 { stop-color: var(--s2); } .dayarc .s3 { stop-color: var(--s3); }
+.dayarc .g0 { stop-color: var(--g0); } .dayarc .g1 { stop-color: transparent; }
+.dayarc .sky { stroke: none; }
+.dayarc .track { fill: none; stroke: color-mix(in srgb, var(--ink) 28%, transparent); stroke-width: 1; }
+.dayarc[data-phase="night"] .track { stroke: color-mix(in srgb, var(--surface) 35%, transparent); }
+.dayarc .win { fill: none; stroke: var(--accent); stroke-width: 3.5; opacity: .85; }
+.dayarc .sweep { fill: none; stroke: var(--ink); stroke-width: 2.4; opacity: .5; }
+.dayarc[data-phase="night"] .sweep { stroke: var(--surface); }
+.dayarc .horizon { stroke: color-mix(in srgb, var(--ink) 38%, transparent); stroke-width: 1; }
+.dayarc .star { fill: var(--surface); opacity: 0; transition: opacity 1.6s ease; }
+.dayarc[data-phase="night"] .star { opacity: .85; }
+.dayarc .orb { transform: translate(60px, 58px) rotate(var(--a)) translate(41px, 0); transition: --a 1.5s cubic-bezier(.35, .1, .2, 1); }
+.dayarc .orb .disc { fill: var(--col); }
+.dayarc .orb.moon .disc { fill: var(--surface); transform: rotate(calc(var(--a) * -1)); transform-box: fill-box; transform-origin: center; }
+.dayarc .orb .clk { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; opacity: .6; }
+.dayarc[data-phase="night"] .orb .clk { stroke: var(--surface); }
+.dayarc .orb.ghost circle { fill: none; stroke: var(--ink); stroke-width: 1; stroke-dasharray: 2 2; }
+.dayarc[data-phase="night"] .orb.ghost circle { stroke: var(--surface); }
+.dayarc.small { width: 62px; height: 33px; }
+.dayarc.log { width: 168px; height: 90px; }
+.dayarc.large { width: 100%; max-width: 320px; height: auto; }
+#strip .stamp { display: inline-flex; align-items: center; gap: var(--s2); color: var(--muted); cursor: default; }
+#strip .stamp .dn { font: 400 var(--t-small) / 1 var(--serif); }
+.wx { display: inline-grid; place-items: center; color: var(--muted); } .wx .gl { width: 15px; height: 15px; }
+
+/* ---- the day log's header carries the arc; the 24-hour strip below it is the detail ---- */
+.dhead { align-items: center; }
+.dhead .mid { display: grid; justify-items: center; gap: 2px; }
+.dhead .mid h2 { margin-top: -2px; }
+@keyframes le-in { from { opacity: 0; transform: translateY(8px); background: color-mix(in srgb, var(--accent) 16%, transparent); } to { opacity: 1; transform: none; } }
+.le.fresh { animation: le-in .7s var(--ease) both; }
+
+/* ---- a screen change settles in; the stage is not redrawn for a refresh, only for a new screen ---- */
+@keyframes stage-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.stage.enter { animation: stage-in .34s var(--ease) both; }
+
+/* ---- the place banner: a band for concept art. Art goes in through --banner-image on [data-banner="<place id>"] and nothing else changes ---- */
+.banner { position: relative; display: flex; align-items: flex-end; min-height: 120px; margin: 0 0 var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; --t1: color-mix(in srgb, var(--col) 16%, var(--sunken)); --t2: color-mix(in srgb, var(--ink) 6%, var(--sunken)); }
+.banner[data-tone="field"] { --t1: color-mix(in srgb, var(--c-place) 26%, var(--surface)); --t2: color-mix(in srgb, var(--c-place) 12%, var(--sunken)); }
+.banner[data-tone="hills"] { --t1: color-mix(in srgb, var(--col) 28%, var(--sunken)); --t2: color-mix(in srgb, var(--accent) 10%, var(--sunken)); }
+.banner[data-tone="labyrinth"] { --t1: color-mix(in srgb, var(--c-place) 44%, var(--sunken)); --t2: color-mix(in srgb, var(--c-place) 24%, var(--ink)); color: var(--surface); }
+.banner[data-tone="boss"] { --t1: color-mix(in srgb, var(--c-boss) 28%, var(--sunken)); --t2: color-mix(in srgb, var(--c-boss) 14%, var(--ink)); }
+.banner .bg { position: absolute; inset: 0; background-image: var(--banner-image, none), linear-gradient(to top, color-mix(in srgb, var(--surface) 50%, transparent), transparent 72%), repeating-linear-gradient(135deg, color-mix(in srgb, var(--ink) 5%, transparent) 0 1px, transparent 1px 13px), linear-gradient(115deg, var(--t1), var(--t2)); background-size: cover, auto, auto, auto; background-position: center; }
+.banner .bt { position: relative; width: 100%; padding: var(--s3) var(--s4); }
+.banner .kind { margin: 0 0 var(--s1); color: color-mix(in srgb, currentColor 62%, transparent); }
+.banner h1.display { margin: 0; display: flex; align-items: baseline; gap: var(--s2); flex-wrap: wrap; }
+.banner h1.display .ref { color: inherit; }
+.banner[data-tone="labyrinth"] h1 .ref { color: var(--surface); }
+.banner + .facts { margin-top: 0; }
+.banner.in-sheet { min-height: 88px; margin: 0; border-width: 0 0 1px; border-radius: 0; flex: none; }
+@media (max-height: 640px) { .banner { min-height: 0; border: 0; } .banner .bg { display: none; } .banner .bt { padding: 0; } .banner.in-sheet { display: none; } }
+
+/* ---- the rest screen: the arc beside the beds, and on the result ---- */
+.nightsplit { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.nightarc { display: grid; place-items: center; align-self: center; }
+.nightarc.wide { justify-items: start; max-width: 300px; margin-top: var(--s3); }
+
+/* ---- gentle feedback ---- */
+.vtile, .itile, .btn, .le.opens, .tbl td { transition: transform .14s var(--ease), box-shadow .14s var(--ease), border-color .14s, background .14s; }
+a.vtile:hover, button.vtile:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgb(31 36 32 / .08); }
+.vtile:active, .btn:active, .itile:active { transform: translateY(0) scale(.985); box-shadow: none; }
+.itile:hover { transform: translateY(-1px); }
+.tbl tbody tr:hover td { background: color-mix(in srgb, var(--ink) 3%, transparent); }
+.dial .arc { transition: stroke-dasharray 1s cubic-bezier(.3, .1, .2, 1); }
+
+/* ---- things that breathe, slowly ---- */
+@keyframes breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.025); } }
+@keyframes bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+@keyframes needs { 0%, 100% { box-shadow: 0 0 0 0 transparent; border-left-color: var(--accent); } 50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 11%, transparent); border-left-color: color-mix(in srgb, var(--accent) 62%, var(--surface)); } }
+.doll { --hp: var(--hp-high); animation: breathe 5.5s ease-in-out infinite; transform-origin: center; }
+.doll[data-vit="mid"] { --hp: var(--hp-mid); } .doll[data-vit="low"] { --hp: var(--hp-low); animation-duration: 3.2s; }
+.doll .slot { box-shadow: 0 0 0 1px color-mix(in srgb, var(--hp) 28%, transparent); }
+.doll .slot.empty { background: color-mix(in srgb, var(--hp) 9%, var(--sunken)); opacity: .8; }
+.now { animation: needs 4s ease-in-out infinite; }
+.fighter .itile.foe { animation: bob 3.6s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}

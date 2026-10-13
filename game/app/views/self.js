@@ -417,39 +417,125 @@
         };
     };
 
-    // ---- 20 · You ----------------------------------------------------------------------------------------------------------------------
+    // ---- 20 · You: the simulation's player sheet, adapted to a self view ---------------------------------------------------------------------
+    // The sheet's grammar: a kind line, the lede, a facts strip, then two columns. Left: Life (dated lines from the journal), the lanes of the life
+    // (level, purse, stress over the days: the game keeps no karma or fame the person could read, so those lanes are not drawn), Closest (the person's ties).
+    // Right: purse, what is worn and carried, what they are, the gauges, the body state, what they have done. Exact figures are allowed: it is the person's own sheet.
+    //
+    // The history the lanes draw is kept here: every act is followed by a snapshot of level, purse and stress (s.self.hist, [t, level, col, stress]).
+    const baseAct = G.act;
+    G.act = (name, args) => {
+        const pre = G.state;
+        if (pre && !pre.dead && pre.seat) { const h = (pre.self = pre.self || fresh()).hist = pre.self.hist || []; if (!h.length) h.push([pre.t, pre.level, pre.col, pre.stress]); }
+        const r = baseAct(name, args);
+        const s = G.state;
+        if (s && s.seat && s.self && s.self.hist) {
+            const h = s.self.hist, last = h[h.length - 1];
+            if (!last || last[1] !== s.level || last[2] !== s.col || last[3] !== s.stress || last[0] !== s.t) { h.push([s.t, s.level, s.col, s.stress]); G.save(); G.render(); }
+        }
+        return r;
+    };
+
+    // The life, in the sheet's grammar: dated lines, the minor folded. A hunt's three journal lines are one; hunts of one day on one ground are one line.
+    function lifeLines(s) {
+        const lines = [], by = new Map();
+        const skip = (j) => /^.* fought at |hunted the wilds at .*winning/.test(j.text);
+        s.journal.filter((j) => !skip(j)).forEach((j) => {
+            const m = /^(.*) brought down (.*) in a hunt at (.*)\.$/.exec(j.text);
+            if (m) {
+                const key = `${fmt.day(j.t)}|${m[3]}`;
+                if (by.has(key)) { const e = by.get(key); e.n += 1; e.foes.push(m[2]); e.t2 = j.t; return; }
+                const e = { t: j.t, t2: j.t, n: 1, foes: [m[2]], place: m[3], hunt: true };
+                by.set(key, e); lines.push(e); return;
+            }
+            lines.push({ t: j.t, text: j.text });
+        });
+        return lines.map((e) => (e.hunt ? { t: e.t, text: e.n === 1 ? `Brought down ${e.foes[0]} in a hunt at ${e.place}.` : `Brought down ${e.n} foes in hunts at ${e.place}: ${[...new Set(e.foes)].join(', ')}.` } : e));
+    }
+
+    // A lane: a step line over the days. `pts` [[t, v]], the axis [0, span] in minutes. Empty (no path) when there are fewer than two points.
+    function lane(label, note, pts, span, lo, hi, cls) {
+        const W = 470, H = 18, x = (t) => ((t / span) * W).toFixed(0), y = (v) => (hi === lo ? H - 2 : (H - 2 - ((v - lo) / (hi - lo)) * (H - 4))).toFixed(0);
+        let d = '';
+        pts.forEach(([t, v], i) => { d += i === 0 ? `M${x(t)} ${y(v)}` : `H${x(t)}V${y(v)}`; });
+        if (pts.length) d += `H${W}`;
+        return html`<div class="lane"><div class="lk"><b>${label}</b>${note ? html`<span>${note}</span>` : ''}</div><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="${label} over the days">${pts.length >= 1 ? raw(`<path class="line ${cls}" d="${d}"/>`) : ''}</svg></div>`;
+    }
+
     G.views.you = (s, route) => {
         const me = D().me, L = X().scales, sl = mine(s), here = D().places[s.loc], capped = !D().levels[s.level + 1];
-        const healthPm = Math.round((1000 * s.hp) / s.hpMax), picking = ui.state.slotPick;
-        const fatigueWord = word(L.fatigue, s.fatigue);
-        const failure = G.failureBox(route);
-        const accent = failure || (s.fatigue >= 550 ? ui.now(`You are ${fatigueWord}.`, null, here.inn ? ui.link('#/rest', 'Rest at the inn', { btn: true, quiet: false }) : ui.link('#/travel', 'Choose a way back', { btn: true, quiet: false })) : '');
-        const dial = (label, kind, value, max, glyph, words) => ui.dial({ label, kind, value, max, glyph, show: value, tip: `${label} ${fmt.n(value)} of ${fmt.n(max)}\n${words}` });
+        const picking = ui.state.slotPick, healthPm = Math.round((1000 * s.hp) / s.hpMax), failure = G.failureBox(route);
+        const today = fmt.day(s.t), days = Math.max(1, today + 1), span = days * 1440;
+        const hist = (sl.hist && sl.hist.length ? sl.hist : [[D().start.t, D().start.level, D().start.col, D().start.stress]]);
+        const series = (i) => hist.map((h) => [h[0], h[i]]).filter((p, k, a) => k === 0 || p[1] !== a[k - 1][1]);
+        const peak = Math.max(...hist.map((h) => h[3]));
+        const ticks = Array.from({ length: days + 1 }, (_, d) => d).filter((d) => days <= 10 || d % 5 === 0);
+        const life = lifeLines(s), shown = life.slice(-8);
+        // the ties: friends and the people they know best, the pack's own words (people.js keeps them in s.people.rel)
+        const rel = Object.values((s.people && s.people.rel) || {});
+        const closest = rel.slice().sort((a, b) => (b.friend - a.friend) || (b.fam - a.fam)).slice(0, 5);
+        const tie = (id) => (D().friends || []).find((f) => f.id === Number(id));
+        const eat = [...new Set(s.feed.filter((f) => /^(Ate|Drank) /.test(f.text)).map((f) => f.text.replace(/^(Ate|Drank) /, '').replace(/\.$/, '')))].filter((n) => D().items[n]);
+        const sum = (re, g = 1) => s.feed.reduce((n, f) => { const m = re.exec(f.text); return m ? n + Number(m[g]) : n; }, 0);
+        const count = (re) => s.feed.filter((f) => re.test(f.text)).length;
+        const bought = count(/^Bought /), boughtCol = sum(/^Bought .* for (\d+) col/), sold = count(/^Sold /), soldCol = sum(/^Sold .* for (\d+) col/);
+        const madeN = count(/^Made /), madeServ = sum(/^Made .*, (\d+) servings/), temp = count(/^Tempered /);
         const conds = s.conditions.filter((c) => c.until > s.t && D().conditions[c.key]);
-        const ORD = ['First', 'Second', 'Third'];
-        const aptitude = (sk) => X().traits.some((t) => t.kind === 'Aptitudes' && t.name.toLowerCase() === sk);
-        const slotRow = (i) => {
+        const parts = new Map();
+        s.injuries.forEach((i) => { const l = parts.get(i.part) || []; l.push(i); parts.set(i.part, l); });
+        const itemRow = (n, extra) => html`<span>${ui.item(n)}${extra ? html`<span class="n">${extra}</span>` : ''}</span>`;
+        const pantryNames = s.pantry.filter((e) => !s.belt.some((b) => b.item === e.item));
+        const packed = [...s.pack, ...pantryNames];
+        const skillBits = [0, 1, 2].map((i) => {
             const slot = sl.slots[i], locked = i === 2 && s.level < 2, p = profOf(s, slot);
-            const name = slot ? html`${ui.glyph(SKILL_GLYPH[slot.skill] || 'star')} <b>${fmt.cap(slot.skill)}</b>` : html`<span class="muted">${locked ? 'Closed · opens at level 2' : 'Empty'}</span>`;
-            return [ORD[i], name, slot ? `${p ? word(L.proficiency, p) : L.proficiency.below} · ${p} / 1,000` : '', locked ? '' : ui.setUi({ slotPick: picking === i ? null : i }, slot ? 'Change' : 'Slot a skill')];
-        };
-        const groups = ['Gifts', 'Flaw', 'Aptitudes', 'Knack', 'Keeping'];
-        const parts = [...new Set(s.injuries.map((i) => partName(i.part)))];
+            return html`<span class="skl">${slot ? html`${fmt.cap(slot.skill)} <small class="muted">${p ? word(L.proficiency, p) : L.proficiency.below}</small>` : html`<span class="muted">${locked ? 'closed until level 2' : 'empty'}</span>`}${locked ? '' : html` <button type="button" class="tbtn" data-ui='${JSON.stringify({ slotPick: picking === i ? null : i })}'>${slot ? 'Change' : 'Slot'}</button>`}</span>`;
+        });
+        const skillLine = (n) => html`<div class="kv"><span class="k">${n === 0 ? 'Skills' : ''}</span><span>${skillBits[n]}</span></div>`;
+        const comfort = /comfort food: ([^·]+)$/.exec(me.background);
+        const kv = (k, v) => html`<div class="kv"><span class="k">${k}</span><span>${v}</span></div>`;
+        const dot = (list) => list.map((x, i) => html`${i ? ' · ' : ''}${x}`);
+        const trait = (kind) => dot(X().traits.filter((t) => kind.includes(t.kind)).map((t) => html`${ui.trait(t.name)} <small class="muted">${t.level}</small>`));
+        const gauge = (label, shown_, kind, share, tip) => html`<div class="gauge"><div class="g-k"><span>${label}</span><b>${shown_}</b></div>${ui.meter(kind, share, tip)}</div>`;
+        const cx = 190, cy = 118, ring = closest.map((r, i) => { const a = (-90 + (360 / Math.max(closest.length, 1)) * i) * (Math.PI / 180); return { r, x: cx + 140 * Math.cos(a), y: cy + 88 * Math.sin(a), a }; });
+        const ego = closest.length ? raw(`<svg class="ego" viewBox="0 0 380 236" role="img" aria-label="The people closest to you">${ring.map(({ r, x, y }) => `<path class="${r.friend ? 'warm heavy' : 'trade light'}" d="M${cx} ${cy}L${x.toFixed(0)} ${y.toFixed(0)}"/>`).join('')}<circle class="self" cx="${cx}" cy="${cy}" r="6"/>${ring.map(({ r, x, y }) => `<a class="ref" data-ref="player:${r.id}" data-kind="player"><circle class="t0${r.dead ? ' gone' : ''}" cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" r="4.5"/><text class="${r.friend ? 'near' : ''}${r.dead ? ' gone' : ''}" x="${(x + (x >= cx ? 9 : -9)).toFixed(0)}" y="${(y + (y > cy + 40 ? 14 : 4)).toFixed(0)}" text-anchor="${x >= cx ? 'start' : 'end'}">${ui.esc(r.name)}${r.dead ? '†' : ''}</text></a>`).join('')}</svg>`) : '';
+        const wear = (k) => s.equipment[k];
         return {
             title: 'You',
-            main: html`${ui.kind(`Level ${s.level} · ${me.background.split(' · ').slice(0, 2).join(', ')}`)}
-                <h1 class="display">${ui.person(me.id)}</h1>
-                ${ui.facts([['Level', String(s.level)], ['Experience', capped ? fmt.n(s.xp) : `${fmt.n(s.xp)} / ${fmt.n(s.xpNext)}`, 'xp'], ['Health', `${s.hp} / ${s.hpMax}`], ['Purse', `${fmt.n(s.col)} col`, 'col']])}
-                ${accent}
-                <div class="selfrow"><div class="bodycol">${ui.body(s.injuries, { caption: false })}${parts.length ? html`<div class="chips">${parts.slice(0, 4).map((p) => ui.badge(p, { tone: 'bad', tip: `${p}\nMends by day ${fmt.day(Math.max(...s.injuries.filter((i) => partName(i.part) === p).map((i) => i.mendsAt)))}` }))}</div>` : ''}</div>
-                    <div class="bigdials">${dial('Health', 'hp', s.hp, s.hpMax, 'heart', word(L.health, healthPm))}${dial('Fatigue', 'fatigue', s.fatigue, 1000, 'fatigue', fatigueWord)}${dial('Stress', 'stress', s.stress, 100, 'stress', `${word(L.stress, s.stress)}\nShaken from ${X().nerve.shakenAt}`)}</div></div>
-                <h2 class="sh">Skills <span class="aside">three slots</span></h2>
-                ${ui.table(null, [0, 1, 2].map(slotRow), { align: 'lllr', cls: 'skills' })}
-                ${picking !== null && picking !== undefined && !(picking === 2 && s.level < 2) ? html`<div class="chooser">${X().skills.map((sk) => { const other = sl.slots.some((x, j) => x && x.skill === sk && j !== picking); return ui.btn('set-skill-slot', { slot: picking, skill: sk }, fmt.cap(sk) + (aptitude(sk) ? ' ·' : ''), { cls: other ? 'off' : '', tip: `${fmt.cap(sk)}${aptitude(sk) ? '\nYou have an aptitude for it' : ''}${other ? '\nAlready in another slot' : '\nA skill grows only while slotted; this erases what the slot had learned'}` }); })}</div>` : ''}
-                <h2 class="sh">As dealt</h2>
-                ${ui.table(null, groups.map((g) => [g, html`<span class="tags">${X().traits.filter((t) => t.kind === g).map((t) => html`${ui.trait(t.name)} <small class="muted">${t.level}</small>`)}</span>`]).concat(conds.length ? [['Conditions', html`<span class="tags">${conds.map((c) => html`${ui.condition(c.key)} <small class="muted">${c.until >= 1e9 ? '' : fmt.span(Math.max(1, c.until - s.t))}</small>`)}</span>`]] : []), { cls: 'dealt' })}`,
+            main: html`<article class="sheet youpage">
+                <p class="kind">You · Floor 1</p>
+                <h1 class="title">${ui.person(me.id)}</h1>
+                <p class="lede">${fmt.cap(me.outside)}.</p>
+                <dl class="facts"><div><dt>Level</dt><dd>${s.level}</dd></div><div><dt>Experience</dt><dd>${capped ? fmt.n(s.xp) : `${fmt.n(s.xp)} / ${fmt.n(s.xpNext)}`}</dd></div><div><dt>Now at</dt><dd>${ui.place(s.loc)}</dd></div>${s.band ? html`<div><dt>Band</dt><dd>${s.band}</dd></div>` : html`<div><dt>Day</dt><dd>${today}</dd></div>`}</dl>
+                ${failure}
+                <div class="cols">
+                  <div class="col">
+                    <section class="section"><h2>Life</h2>${shown.length ? shown.map((l) => html`<div class="row dated"><span class="when">${fmt.day(l.t) === today ? 'Day ' + today : 'Day ' + fmt.day(l.t)}</span><span>${ui.mentions(l.text)}</span></div>`) : html`<p class="unheard">Nothing yet.</p>`}${life.length > shown.length ? html`<span class="count-more">and ${life.length - shown.length} earlier</span>` : ''}</section>
+                    <div class="group"><div class="lanes">${lane('Level', '', series(1), span, 1, Math.max(2, s.level), 's-xp')}${lane('Purse', '', series(2), span, Math.min(...hist.map((h) => h[2])), Math.max(...hist.map((h) => h[2])) || 1, 's-col')}${lane('Stress', `peak ${peak}`, series(3), span, 0, Math.max(10, peak), 's-stress')}</div>
+                        <div class="axis">${ticks.map((d) => html`<span style="left:${(100 * d) / days}%">${d}</span>`)}</div></div>
+                    <section class="section"><h2>Closest</h2>${ego}
+                        ${closest.length ? closest.map((r) => { const t = tie(r.id); return html`<div class="row person"><span>${ui.person(r.id)}${r.occ ? html`<span class="detail">${r.occ}</span>` : ''}</span><span class="detail">${t ? `${t.tie}, ${t.warmth}` : r.friend ? 'friend' : r.warmth}</span>${r.seenAt != null ? html`<span class="said">Last seen at ${ui.place(r.seenAt)} on day ${r.seenDay}.</span>` : ''}</div>`; }) : html`<p class="unheard">No one yet.</p>`}
+                        <a class="more" href="#/people">The people you know</a></section>
+                  </div>
+                  <div class="col">
+                    <div class="group"><div class="row"><span>Purse</span><span class="value">${fmt.n(s.col)} col</span></div>
+                        <div class="subhead"><span>Equipped</span></div><div class="items">${SLOTS.filter(([k]) => wear(k)).map(([k]) => itemRow(wear(k), k === 'weapon' ? `${s.weaponWear} / ${maxOf(wear(k))}${plusOf(s) ? ' +' + plusOf(s) : ''}` : `${wearOf(s, k)} / ${maxOf(wear(k))}`))}</div>
+                        <div class="subhead"><span>Belt</span><span>${s.belt.length} of ${D().start.beltPlaces} places</span></div><div class="items">${s.belt.length ? s.belt.map((b) => itemRow(b.item, `×${b.qty}`)) : html`<span class="muted">empty</span>`}</div>
+                        <div class="subhead"><span>Pack</span><span>${packUsed(s) > PACK_PLACES() ? `carrying ${packUsed(s)}, over the ${PACK_PLACES()} places it holds` : `${packUsed(s)} of ${PACK_PLACES()} places`}</span></div><div class="items">${packed.length ? packed.map((e) => itemRow(e.item, e.qty > 1 ? `×${e.qty}` : '')) : html`<span class="muted">nothing</span>`}</div></div>
+                    <div class="group">${kv('Temperament', dot(me.temperament))}${kv('Gifts', trait(['Gifts', 'Aptitudes']))}${kv('Knacks', trait(['Knack', 'Keeping']))}${kv('Flaws', trait(['Flaw']))}${comfort ? kv('Comfort food', html`<span>${ui.icon('gyudon')}<span class="ref" data-tip="${comfort[1].trim()}\nYour comfort food: not in the pack's shops">${comfort[1].trim()}</span></span>`) : ''}${home0(s) ? kv('Home', home0(s)) : ''}</div>
+                    <div class="group"><div class="gauges">${gauge('Health', `${s.hp} / ${s.hpMax}`, 'hp', healthPm / 10, `${word(L.health, healthPm)}: ${s.hp} of ${s.hpMax}`)}${gauge('Fatigue', `${s.fatigue} / 1000`, 'fatigue', s.fatigue / 10, `${word(L.fatigue, s.fatigue)}: ${s.fatigue} of 1000`)}${gauge('Stress', `${s.stress} / 100`, 'stress', s.stress, `${word(L.stress, s.stress)}: ${s.stress} of 100; shaken from ${X().nerve.shakenAt}`)}</div>
+                        ${skillLine(0)}${skillLine(1)}${skillLine(2)}
+                        ${picking !== null && picking !== undefined && !(picking === 2 && s.level < 2) ? html`<div class="chooser">${X().skills.map((sk) => { const other = sl.slots.some((x, j) => x && x.skill === sk && j !== picking); return ui.btn('set-skill-slot', { slot: picking, skill: sk }, fmt.cap(sk), { cls: other ? 'off' : '', tip: `${fmt.cap(sk)}${other ? '\nAlready in another slot' : '\nA skill grows only while slotted; this erases what the slot had learned'}` }); })}</div>` : ''}
+                        ${kv('Conditions', conds.length ? dot(conds.map((c) => html`${ui.condition(c.key)}${c.grade ? ' ' + roman(c.grade) : ''}`)) : html`<span class="muted">none</span>`)}
+                        ${kv('Injuries', parts.size ? dot([...parts].map(([p, l]) => html`the ${p.replace(/-/g, ' ')} ${[...new Set(l.map((i) => i.wound || 'hurt'))].join(', ')} <small class="muted">mends by day ${fmt.day(Math.max(...l.map((i) => i.mendsAt)))}</small>`)) : html`<span class="muted">none</span>`)}
+                        ${s.fatigue >= 550 ? html`<div class="kv"><span class="k"></span><span>${here.inn ? ui.link('#/rest', 'Rest at the inn', { btn: true, quiet: false }) : ui.link('#/travel', 'Choose a way back', { btn: true, quiet: false })}</span></div>` : ''}</div>
+                    ${bought || sold || madeN || temp || eat.length ? html`<div class="group">${bought || sold ? kv('Trade', `${bought ? `Bought ${bought} for ${fmt.n(boughtCol)} col` : ''}${bought && sold ? '; ' : ''}${sold ? `sold ${sold} for ${fmt.n(soldCol)} col` : ''}.`) : ''}${madeN ? kv('Cooking', `${madeN} dish${madeN === 1 ? '' : 'es'} made, ${madeServ} servings.`) : ''}${temp ? kv('Smithing', `${temp} weapon${temp === 1 ? '' : 's'} tempered.`) : ''}${eat.length ? kv('Tasted', html`<span class="chips">${eat.map((n) => ui.ref('item', '', { id: n, rarity: rarityOf(n), icon: D().items[n].icon }))}</span>`) : ''}</div>` : ''}
+                  </div>
+                </div>
+                <div class="foot"><a href="#/knowledge">Everything you know</a> · <a href="#/policy">Policy</a></div>
+            </article>`,
         };
     };
+    function home0(s) { const h = mine(s).home; return h ? html`${ui.ref('place', h.name, { id: h.id, know: 'dwelling' })} <small class="muted">paid through day ${h.paidThrough}</small>` : null; }
 
     // ---- 21 · Pack ---------------------------------------------------------------------------------------------------------------------
     G.views.pack = (s, route) => {

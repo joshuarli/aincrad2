@@ -6,6 +6,9 @@
        G.views.example = (s) => ({ main: ui.html`<h1 class="display">${s.name}</h1>${ui.verb('Walk', { glyph: 'travel', act: 'travel', args: { to: 1 }, cost: '40 min' })}` });
 
    PRIMITIVES (an instrument: real art and numbers first, small labels, hairline tables; every class is styled in app.css; all return safe HTML)
+     ui.dayArc(t, {size, key, windows, until, clock})   .dayarc  the half-circle day: sun by day, moon by night, sky tinted from the tokens, windows on the arc, a sweep to `until`.
+     ui.weather(word)                            .wx     the realm's weather word as a glyph (clear overcast rain fog wind snow).   ui.counted(key, n, {suffix, tone})  a figure that counts.
+     ui.banner(placeId, inner)                   .banner  the place band: data-banner="<id>" data-tone, art through --banner-image.   ui.settle() runs after every draw.
      ui.glyph(name, cls)                         a line icon for state and verbs where there is no art (here map people pack you journal messages travel hunt
                                                  rest talk make relax wait explore shop home policy mind knowledge realm heart fatigue stress coin star gem gate
                                                  shield strike pace help leave search reset hold pause more minus plus info check bed body prev next lock)
@@ -132,6 +135,12 @@
         pace: '<path d="M4 12h14M13 7l5 5-5 5"/>',
         help: '<path d="M12 5v14M5 12h14"/>',
         leave: '<path d="M10 4H5v16h5M14 8l5 4-5 4M19 12H9"/>',
+        clear: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+        overcast: '<path d="M7 18h10a4 4 0 000-8 5.5 5.5 0 00-10.5 1.5A3.3 3.3 0 007 18z"/>',
+        rain: '<path d="M7 14h10a3.5 3.5 0 000-7 5 5 0 00-9.5 1.3A3 3 0 007 14z"/><path d="M8 17l-1 3M12 17l-1 3M16 17l-1 3"/>',
+        fog: '<path d="M4 9h16M6 13h14M4 17h12"/>',
+        wind: '<path d="M3 9h11a2.5 2.5 0 10-2.5-2.5M3 14h15a2.5 2.5 0 11-2.5 2.5M3 18h7"/>',
+        snow: '<path d="M12 3v18M4.5 7.5l15 9M19.5 7.5l-15 9"/>',
         lock: '<rect x="6" y="11" width="12" height="9" rx="1.5"/><path d="M8.5 11V8a3.5 3.5 0 017 0v3"/>',
         prev: '<path d="M15 6l-6 6 6 6"/>',
         next: '<path d="M9 6l6 6-6 6"/>',
@@ -365,12 +374,105 @@
         return raw(`<span class="meter ${kind}"${attr('data-state', state)} style="--share:${s}"${attr('data-tip', tip)} role="img"${attr('aria-label', tip && tip.replace(/\n/g, ', '))}></span>`);
     };
     const RING = { hp: 'var(--hp-high)', fatigue: 'var(--fatigue)', stress: 'var(--stress)', stamina: 'var(--stamina)', nerve: 'var(--nerve)', xp: 'var(--xp)' };
-    ui.dial = ({ label, value, max, kind, tip, show, glyph }) => {
+    // Rings and numbers that change keep their last value (by key) so a redraw can sweep from it: the markup is drawn at the old value and ui.settle()
+    // moves it to the new one after a frame. Under prefers-reduced-motion nothing sweeps.
+    ui.reducedMotion = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    ui.memory = ui.memory || {};
+    const remembered = (key, now) => { const was = ui.memory[key]; ui.memory[key] = now; return ui.reducedMotion() || was === undefined ? now : was; };
+    ui.dial = ({ label, value, max, kind, tip, show, glyph, key }) => {
         const share = Math.max(0, Math.min(1, max ? value / max : 0));
         const r = 18; const c = 2 * Math.PI * r;
         const colour = kind === 'hp' ? (share < 0.3 ? 'var(--hp-low)' : share < 0.6 ? 'var(--hp-mid)' : 'var(--hp-high)') : RING[kind] || 'var(--muted)';
-        return raw(`<span class="dial"${attr('data-tip', tip)} tabindex="0"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="track" cx="22" cy="22" r="${r}"/><circle class="arc" cx="22" cy="22" r="${r}" stroke="${colour}" stroke-dasharray="${(c * share).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 22 22)"/></svg><b>${esc(show ?? Math.round(share * 100))}</b>${glyph ? `<i class="dg" style="color:${colour}">${part(ui.glyph(glyph))}</i>` : `<i>${esc(label)}</i>`}</span>`);
+        const k = key || `dial:${label}:${kind}`;
+        const from = remembered(k, share), shown = remembered(k + '#n', typeof show === 'number' ? show : null);
+        const dash = (x) => `${(c * x).toFixed(1)} ${c.toFixed(1)}`;
+        const number = typeof show === 'number' ? `<b data-count-to="${show}">${esc(shown === null ? show : Math.round(shown))}</b>` : `<b>${esc(show ?? Math.round(share * 100))}</b>`;
+        return raw(`<span class="dial"${attr('data-tip', tip)} tabindex="0"><svg viewBox="0 0 44 44" aria-hidden="true"><circle class="track" cx="22" cy="22" r="${r}"/><circle class="arc" cx="22" cy="22" r="${r}" stroke="${colour}" style="stroke-dasharray:${dash(from)}" data-dash="${dash(share)}" transform="rotate(-90 22 22)"/></svg>${number}${glyph ? `<i class="dg" style="color:${colour}">${part(ui.glyph(glyph))}</i>` : `<i>${esc(label)}</i>`}</span>`);
     };
+    // A figure that counts up or down to its new value (the purse): the badge is drawn at the old number and ui.settle() runs it to the new one.
+    ui.counted = (key, value, o = {}) => {
+        const shown = remembered(`num:${key}`, value);
+        return raw(`<span class="badge${o.tone ? ' ' + o.tone : ''}"${attr('data-tip', o.tip)} data-count-to="${value}" data-suffix="${esc(o.suffix || '')}">${esc(fmt.n(Math.round(shown)))}${esc(o.suffix || '')}</span>`);
+    };
+
+    // ---- the day arc: a half circle of sky. The sun crosses it from 06:00 to 18:00; from 18:00 to 06:00 the moon crosses the same arc. The sky is tinted from the
+    // page's own tokens (dawn, day, dusk, night); open proposal windows are laid on the arc, and the decision clock is a ring round the sun or moon. -----------------
+    ui.dayPhase = (t) => { const h = (((t % 1440) + 1440) % 1440) / 60; return h >= 5 && h < 8 ? 'dawn' : h >= 8 && h < 17 ? 'day' : h >= 17 && h < 20 ? 'dusk' : 'night'; };
+    const WEATHER = new Set(['clear', 'overcast', 'rain', 'fog', 'wind', 'snow']);
+    // The realm's weather word (the pack's), as a glyph with its word in the hover card. Nothing is drawn for a word the glyph set does not know.
+    ui.weather = (word) => { const w = String(word || '').toLowerCase(); return WEATHER.has(w) ? raw(`<span class="wx" data-tip="Weather\n${esc(w)}" tabindex="0">${part(ui.glyph(w))}</span>`) : raw(''); };
+
+    const AX = 60, AY = 58, AR = 50; // the arc: centre, radius, in a 120 x 64 box
+    const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
+    const dayOf = (t) => Math.floor(t / 1440) * 1440;
+    // Where on the arc (0 at the left horizon, 1 at the right) the sun and the moon stand at minute t. Outside their half they wait just below the horizon.
+    const sunAt = (t) => clamp(((((t % 1440) + 1440) % 1440) - 360) / 720, -0.15, 1.15);
+    const moonAt = (t) => { const m = (((t % 1440) + 1440) % 1440); return m >= 1080 ? (m - 1080) / 720 : m < 360 ? (m + 360) / 720 : m < 720 ? 1.15 : -0.15; };
+    const isDay = (t) => { const m = (((t % 1440) + 1440) % 1440); return m >= 360 && m < 1080; };
+    const half = (t) => { const m = (((t % 1440) + 1440) % 1440), base = dayOf(t); return m >= 360 && m < 1080 ? [base + 360, base + 1080] : m >= 1080 ? [base + 1080, base + 1800] : [base - 360, base + 360]; };
+    const pOf = (t, [from]) => clamp((t - from) / 720, 0, 1);
+    const ARC_PATH = `M${AX - AR} ${AY} A${AR} ${AR} 0 0 1 ${AX + AR} ${AY}`;
+    const degOf = (p) => `${(-180 + 180 * p).toFixed(1)}deg`;
+    // opts: size 'small' | 'log' | 'large'; key (memory for the sweep); windows [{from, to, tip}] in absolute minutes; until (a sweep to a later minute: the ghost
+    // body and the stretch of arc between); clock (draw the decision clock ring).
+    ui.dayArc = (t, o = {}) => {
+        const size = o.size || 'small', key = `arc:${o.key || size}`, ph = ui.dayPhase(t), hf = half(t);
+        const sun = sunAt(t), moon = moonAt(t);
+        const prev = ui.memory[key], still = ui.reducedMotion() || !prev;
+        const near = (a, b) => (Math.abs(a - b) > 0.6 ? b : a); // a wrap from one day to the next happens below the horizon: no sweep back across the sky
+        const fromSun = still ? sun : near(prev.sun, sun), fromMoon = still ? moon : near(prev.moon, moon);
+        ui.memory[key] = { sun, moon };
+        const day = isDay(t), body = day ? sun : moon;
+        const sinA = Math.sin(Math.PI * clamp(body, 0, 1));
+        const glow = day ? (0.18 + 0.5 * (1 - sinA)).toFixed(2) : '0.12';
+        const seg = (p0, p1, cls, tip) => `<path class="${cls}" d="${ARC_PATH}" pathLength="100" stroke-dasharray="${Math.max(0.6, (p1 - p0) * 100).toFixed(1)} 200" stroke-dashoffset="${(-p0 * 100).toFixed(1)}"${tip ? ` data-tip="${esc(tip)}"` : ''}/>`;
+        const windows = (o.windows || []).map((w) => { const a = Math.max(w.from, hf[0]), b = Math.min(w.to === null || w.to === undefined ? hf[1] : w.to, hf[1]); return b > a ? seg(pOf(a, hf), pOf(b, hf), 'win', w.tip) : ''; }).join('');
+        let sweep = '', ghost = '';
+        if (o.until && o.until > t) {
+            // The stretch of sky between now and then, cut where the half of the day changes.
+            const parts = []; let a = t;
+            while (a < o.until && parts.length < 4) { const h2 = half(a), b = Math.min(o.until, h2[1]); parts.push([pOf(a, h2), pOf(b, h2), isDay(a)]); a = b; }
+            const last = parts[parts.length - 1];
+            sweep = parts.map(([p0, p1]) => seg(p0, p1, 'sweep')).join('');
+            ghost = `<g class="orb ghost ${last[2] ? 'sun' : 'moon'}" style="--a:${degOf(last[1])}"><circle r="4"/></g>`;
+        }
+        const clock = o.clock ? `<circle class="clk" r="9" pathLength="100" style="stroke-dasharray:calc(var(--clock, 100) * 1) 100" transform="rotate(-90)"/>` : '';
+        const id = `${(o.key || size)}`;
+        const sunG = `<g class="orb sun" data-to="${degOf(sun)}" style="--a:${degOf(fromSun)}"><circle class="glow" r="15" fill="url(#glow-${id})" opacity="${day ? glow : 0}"/><circle class="disc" r="5"/>${day ? clock : ''}</g>`;
+        const moonG = `<g class="orb moon" data-to="${degOf(moon)}" style="--a:${degOf(fromMoon)}"><circle class="halo" r="12" fill="url(#glow-${id})" opacity="${day ? 0 : glow}"/><path class="disc" d="M2 -5.1 A5.5 5.5 0 1 0 2 5.1 A7 7 0 0 1 2 -5.1Z"/>${day ? '' : clock}</g>`;
+        const stars = [[28, 22], [44, 12], [78, 16], [94, 30], [64, 30], [18, 40]].map(([x, y]) => `<circle class="star" cx="${x}" cy="${y}" r="0.9"/>`).join('');
+        const label = `${fmt.clock(t)}, ${ph}`;
+        return raw(`<svg class="dayarc ${size}" data-phase="${ph}"${o.clock ? ' data-clock="1"' : ''} viewBox="0 0 120 64" role="img" aria-label="${esc(label)}">
+            <defs><linearGradient id="sky-${id}" x1="0" x2="1" y1="0" y2="0"><stop offset="0" class="s1"/><stop offset=".5" class="s2"/><stop offset="1" class="s3"/></linearGradient>
+            <radialGradient id="glow-${id}"><stop offset="0" class="g0"/><stop offset="1" class="g1"/></radialGradient>
+            <clipPath id="clip-${id}"><rect x="0" y="0" width="120" height="${AY}"/></clipPath></defs>
+            <path class="sky" d="${ARC_PATH} Z" fill="url(#sky-${id})"/>
+            <g clip-path="url(#clip-${id})">${stars}<path class="track" d="${ARC_PATH}"/>${windows}${sweep}${ghost}${moonG}${sunG}</g>
+            <line class="horizon" x1="4" x2="116" y1="${AY}" y2="${AY}"/></svg>`);
+    };
+    // After a draw: move every arc's bodies, every ring and every counted figure from where they were to where they are.
+    ui.settle = () => {
+        const calm = ui.reducedMotion();
+        document.querySelectorAll('.dayarc .orb[data-to]').forEach((g) => { g.getBoundingClientRect(); g.style.setProperty('--a', g.dataset.to); });
+        document.querySelectorAll('.dial .arc[data-dash]').forEach((c) => { c.getBoundingClientRect(); c.style.strokeDasharray = c.dataset.dash; });
+        document.querySelectorAll('[data-count-to]').forEach((el) => {
+            const to = Number(el.dataset.countTo), suffix = el.dataset.suffix || '', from = Number(String(el.textContent).replace(/[^\d.-]/g, '')) || 0;
+            const say = (n) => { el.textContent = (el.dataset.suffix !== undefined ? fmt.n(n) : String(n)) + suffix; };
+            if (calm || from === to) { say(to); return; }
+            const t0 = performance.now(), dur = 700;
+            const step = (now) => { const k = Math.min(1, (now - t0) / dur); say(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)))); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
+            requestAnimationFrame(step);
+        });
+    };
+
+    // ---- the place banner: a band at the head of a place's screen and of its sheet, a tinted placeholder for concept art. The art goes in through the CSS custom
+    // property --banner-image (set on [data-banner="<place id>"]); nothing else about the band changes. Its tint follows the kind of place. ----------------------
+    ui.placeTone = (id) => {
+        const p = DD().places[id], name = (p && p.name) || DD().names[id] || '';
+        return /boss|chamber|illfang/i.test(name) ? 'boss' : /hills?\b/i.test(name) ? 'hills' : /labyrinth|dungeon|forest|cave/i.test(name) ? 'labyrinth' : p && p.inn && p.vendors && p.vendors.length ? 'town' : 'field';
+    };
+    ui.banner = (id, inner, o = {}) => raw(`<header class="banner${o.cls ? ' ' + o.cls : ''}" data-banner="${esc(id)}" data-tone="${ui.placeTone(id)}"><span class="bg" aria-hidden="true"></span><div class="bt">${part(inner)}</div></header>`);
+
     ui.col = (n) => raw(`<span class="col" style="color:var(--col)">${fmt.n(n)} col</span>`);
     ui.badge = (text, o = {}) => raw(`<span class="badge${o.tone ? ' ' + o.tone : ''}"${attr('data-tip', o.tip)}>${esc(text)}</span>`);
     // Danger as five pips: filled up to the level the person believes; hollow and dashed when they do not know.
@@ -588,7 +690,8 @@
     function sheetHtml(rec, id) {
         const sh = rec.sheet();
         const sections = (sh.sections || []).slice(0, 2);
-        return `<header class="modal-head">${rec.icon ? part(ui.icon(rec.icon)) : ''}<div class="modal-title"><p class="label kind">${esc(sh.eyebrow || '')}</p><h2 id="modal-title-${stack.length}" class="title">${esc(rec.title)}</h2></div><button class="icon-button modal-close" type="button" aria-label="Close" title="Close (Esc)">${CLOSE}</button></header>
+        const banner = rec.know === 'place' ? part(ui.banner(rec.id, '', { cls: 'in-sheet' })) : '';
+        return `${banner}<header class="modal-head">${rec.icon ? part(ui.icon(rec.icon)) : ''}<div class="modal-title"><p class="label kind">${esc(sh.eyebrow || '')}</p><h2 id="modal-title-${stack.length}" class="title">${esc(rec.title)}</h2></div><button class="icon-button modal-close" type="button" aria-label="Close" title="Close (Esc)">${CLOSE}</button></header>
             <div class="modal-body"><div class="sheet">${sh.lede ? `<p class="lede">${esc(sh.lede)}</p>` : ''}${sh.facts && sh.facts.length ? part(ui.facts(sh.facts)) : ''}${sections.map((x) => part(ui.section(x.title, x.body))).join('')}${sh.actions ? `<div class="answers">${part(sh.actions)}</div>` : ''}</div></div>`;
     }
     function openSheet(spec, opener) {

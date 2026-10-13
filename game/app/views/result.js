@@ -31,6 +31,7 @@
                 main: html`${ui.kind(`${p.name} · ${r.source === 'policy' ? 'your standing policy' : r.heal ? 'rest to heal' : 'rest'} · ${fmt.clock(r.from)} to ${fmt.clock(r.from + r.minutes)}`)}
                     <h1 class="display">${r.source === 'policy' ? 'Your policy rested you' : r.heal ? 'You kept to a bed' : 'You slept'} ${r.standing ? ui.hint(`What your policy did\\n${r.standing.said}\\nA standing policy acts for you and promises no survival.`) : ''}</h1>
                     ${ui.facts([['Time', fmt.span(r.minutes)], ['Health', `${r.hp[0]} → ${r.hp[1]}`, 'good'], ['Fatigue', `${r.fatigue[0]} → ${r.fatigue[1]}`], ['Col', r.fee ? `−${r.fee}` : 'free', r.fee ? 'col' : 'muted']])}
+                    <div class="nightarc wide" data-tip="${fmt.clock(r.from)} to ${fmt.clock(r.from + r.minutes)}">${ui.dayArc(s.t, { size: 'large', key: 'big', windows: G.arcWindows(s) })}</div>
                     ${hurt ? html`<div class="split"><section><h2 class="sh">Still mending</h2>${ui.table(null, [...new Map(s.injuries.map((i) => [i.part, i])).values()].map((i) => [i.part.replace(/-/g, ' '), `by day ${fmt.day(i.mendsAt)}`]), { align: 'lr' })}</section><section>${hurtNow}</section></div>` : html`<div class="consq good" data-tip="Whole and fresh\\nThe day is ahead of you." tabindex="0">${ui.glyph('check')}<span>Whole</span></div>`}
                     <div class="answers">${heal}${hurt ? ui.link('#/here', 'Back to the place', { btn: true }) : D().hunts[r.where] ? '' : ui.link('#/travel', 'Choose a way', { btn: true })}</div>`,
             };

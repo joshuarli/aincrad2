@@ -33,10 +33,10 @@
     check('taking the seat starts the tour: state active, a card says Tour 1 of 6', T.state().state === 'active' && /Tour 1 of 6/.test(cardText()));
     check('the ring stands on the decision clock and the card beside it never covers it', ringOn(q('#strip .stripclock')) && standsClear());
     check('the realm clock is held while the card waits, and the strip says so', G.paused === true && /held/.test(q('#strip').textContent));
-    check('the beginner view: places not yet met are locked with a hover, the strip and the paper-doll are hidden', all('nav.side a.nv.locked').length === 6 && /later/.test(q('nav.side a.nv.locked').dataset.tip) && !!q('.daylog.quiet') && !q('.doll') && !q('.daylog .dstrip'));
+    check('the beginner view: places not yet met are locked with a hover, the strip and the paper-doll are hidden', all('nav.side a.nv.locked').length === 6 && /later/.test(q('nav.side a.nv.locked').dataset.tip) && !!q('.daylog.quiet') && !q('.doll') && !q('.daylog .daystrip'));
     check('a locked place cannot be opened', (() => { const a = q('nav.side a.nv.locked[href="#/journal"]'); a.click(); return G.route().name === 'here'; })());
     for (let i = 2; i <= 5; i++) { click('#tut-card [data-tut="next"]'); }
-    check('tour step five introduces the day log: its strip appears and the ring stands on the log', /Tour 5 of 6/.test(cardText()) && !q('.daylog.quiet') && !!q('.daylog .dstrip') && ringOn(q('.daylog')));
+    check('tour step five introduces the day log: its strip appears and the ring stands on the log', /Tour 5 of 6/.test(cardText()) && !q('.daylog.quiet') && !!q('.daylog .daystrip') && ringOn(q('.daylog')));
     click('#tut-card [data-tut="next"]');
     check('tour step six asks for a hover and a click on a real name, and its button starts the first day', /Tour 6 of 6/.test(cardText()) && /Yuto Ito/.test(cardText()) && /Start the first day/.test(card().textContent));
     click('#tut-card [data-tut="next"]');

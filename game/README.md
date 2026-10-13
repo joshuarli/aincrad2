@@ -120,6 +120,19 @@ coloured). Every move's cost, timing, power and effect are the battle pack's own
 `content/rules/battle/actions.kdl` and `statuses.kdl`); what the person's own fights showed of it is counted from this life's rounds and the captured exchanges, and a move never tried says
 so. The fight sheet in the day log (`G.fightSections`) draws the same cards and log. The tour's hooks are `data-tour="move-menu"`, `"move-slash"` and `"battle-log"`.
 
+**Vibrancy** (the shell's light, colour and motion; no words). `ui.dayArc(t, {size: 'small'|'log'|'large', key, windows, until, clock})` is a half circle of sky:
+the sun crosses it 06:00 to 18:00, the moon the same arc 18:00 to 06:00, the dome tinted dawn, day, dusk or night from the tokens (`--col`, `--accent`,
+`--c-player`, `--ink`, `--surface` with `color-mix`), stars at night, open proposal windows laid on the rim, a ring round the body for the decision clock, and
+for a sleep to come (`until`) the stretch of sky it crosses with a dashed ghost body. It is in the strip (with the day number, the weather glyph from the pack's
+word, and the exact time in a hover card), in the day log's header (the 24-hour strip stays beneath it), on the Rest screen and on a rest's result. Bodies, rings
+and counted figures (`ui.counted`, the dials) are drawn at their last value and swept to the new one by `ui.settle()` after every draw: a registered `--a`
+angle transitions the sun round the dome, `stroke-dasharray` the rings, a short `requestAnimationFrame` count the numbers. The page's head carries a faint wash
+of the hour (`body[data-phase]` and `--wash`), a screen change fades in, new log entries slide in, tiles lift on hover and press, the paper-doll breathes and
+tints with vitality, the one thing that needs you pulses slowly. The place banner (`ui.banner(placeId, inner)`) heads Here, Travel, Hunt, Rest and a place's
+sheet: `header.banner[data-banner="<place id>"][data-tone="town|field|hills|labyrinth|boss"]` over a tinted gradient and a faint hatch; art goes in as
+`--banner-image: url(...)` on that element or a rule for `[data-banner="1"]`, with no layout change; below 640px of window height the band falls back to plain text.
+Under `prefers-reduced-motion` every animation and transition is off and `ui.settle()` jumps to the final value.
+
 **Where every route is reached from.** The rail holds Here, Map, People, Pack, You, Journal, Messages. The rest are one tile from where they
 live: Travel, Hunt, Rest, Talk (Tavern), Make, Relax (Tavern), Explore, Shop, Wait and Home are the verb tiles of Here (the first five are
 tiles, the rest wait behind its More tile); Policy, Mind, What you know, Home and the realm are behind the More pill at the top of You;

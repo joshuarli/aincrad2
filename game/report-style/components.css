@@ -151,7 +151,7 @@
 [data-kind="channel"], [data-term^="channel-"] { --term: var(--k-channel); }
 [data-kind="technique"], [data-term^="move-"], [data-term^="cue-"] { --term: var(--k-technique); }
 [data-kind="gear"], [data-term^="family-"], [data-term^="arm-"], [data-term^="draught-"], [data-term^="weapon-"] { --term: var(--k-gear); }
-[data-kind="creature"], [data-term^="kind-"], [data-term^="doctrine-"] { --term: var(--k-creature); }
+[data-kind="creature"], [data-kind="doctrine"], [data-term^="kind-"], [data-term^="doctrine-"] { --term: var(--k-creature); }
 [data-kind="lore"], [data-term^="lore-"], [data-term^="fact-"], [data-term^="skill-"], [data-term^="career-"], [data-term^="trait-"], [data-term^="background-"], [data-term^="pattern-"], [data-term^="habit-"], [data-term^="scale-"] { --term: var(--k-lore); }
 /* The report's own words and the engine's notions keep the colour of the text around them. */
 [data-term^="rule-"], [data-term^="word-"] { color: inherit; }
@@ -210,10 +210,9 @@
     inset: 0 auto auto 0;
     z-index: 80;
     display: grid;
-    gap: var(--space-1);
     width: max-content;
-    max-width: min(23rem, calc(100vw - 1rem));
-    padding: var(--space-2) var(--space-3) var(--space-3);
+    max-width: min(320px, calc(100vw - 1rem));
+    padding: var(--s2) var(--s3);
     /* The card's left edge is the color of what it is about: the kind of a person, place, boss or
        battle, the rarity of an item, the family of a term; anything else has the common grey. */
     --edge: var(--term, var(--rarity-common));
@@ -221,7 +220,7 @@
     border-radius: var(--radius);
     background: var(--tip-bg);
     color: var(--tip-text);
-    font: var(--text-xs) / 1.5 var(--font-sans);
+    font: 400 var(--t-small) / 1.45 var(--serif);
     box-shadow: var(--shadow-2);
 }
 .tip::before {
@@ -264,24 +263,9 @@
 .tip .effects li[data-tone="gain"] { color: var(--tip-good); }
 .tip .effects li[data-tone="loss"] { color: var(--tip-bad); }
 
-/* ── Dialogs ─────────────────────────────────────────────────────────────── */
-/* A sheet opens as a dialog over the page. Opening something from inside one
-   stacks another on top, a step down and to the right. */
-.search-dialog { height: min(38rem, 80dvh); max-height: 80dvh; }
-.search-body { display: flex; flex-direction: column; gap: var(--space-2); flex: 1; min-height: 0; padding: var(--space-4) var(--space-5) 0; }
-.search-body > :not(.search-results) { flex: none; }
-.search-body .note { margin: 0; }
-.search-results { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; list-style: none; margin: 0 calc(-1 * var(--space-3)); padding: 0 0 var(--space-4); }
-.search-results a { display: block; padding: var(--space-2) var(--space-3); border-radius: var(--radius-2); color: var(--text); font-size: var(--text-sm); line-height: 1.45; text-decoration: none; }
-.search-results a:hover, .search-results a:focus-visible { background: var(--sunken); }
-.search-results strong { font-size: var(--text-md); font-weight: 600; }
-.search-results small { display: block; color: var(--text-muted); font-size: var(--text-xs); }
-.search-results .search-result-tip { margin-top: var(--s1); color: var(--text); font-size: var(--text-sm); }
-.search-results .search-result-tip:empty { display: none; }
-
 /* ── Controls ────────────────────────────────────────────────────────────── */
 /* Whatever is typed into or chosen from wears one look, wherever it stands. */
-.directory-search, #search-query {
+.directory-search {
     width: 100%;
     min-width: 0;
     padding: var(--space-2) var(--space-3);
@@ -292,11 +276,13 @@
     font: var(--text-sm) / 1.4 var(--font-sans);
     transition: border-color var(--duration-1);
 }
-:is(.directory-search, #search-query):hover { border-color: var(--text-muted); }
-:is(.directory-search, #search-query):focus-visible { outline-offset: 0; border-radius: var(--radius-2); }
-:is(.directory-search, #search-query)::placeholder { color: var(--text-muted); opacity: 1; }
-#search-query { padding: var(--space-3); font-size: var(--text-md); }
+.directory-search:hover { border-color: var(--text-muted); }
+.directory-search:focus-visible { outline-offset: 0; border-radius: var(--radius-2); }
+.directory-search::placeholder { color: var(--text-muted); opacity: 1; }
 
+/* ── Dialogs ─────────────────────────────────────────────────────────────── */
+/* A sheet opens as a dialog over the page. Opening something from inside one
+   stacks another on top, a step down and to the right. */
 .modal-layer {
     --depth: 0;
     position: fixed;
@@ -322,7 +308,7 @@
     border-radius: var(--radius);
     background: var(--surface);
     box-shadow: var(--shadow-2);
-    font: var(--text-md) / 1.6 var(--font-serif);
+    font: var(--text-md) / 1.55 var(--font-serif);
     overflow: hidden;
     translate: var(--offset) var(--offset);
     animation: modal-in var(--duration-2) var(--ease);
@@ -347,7 +333,7 @@
     padding: var(--s4) var(--s5) 0;
 }
 .modal-title { flex: 1; min-width: 0; }
-.modal-title h2 { margin: var(--space-1) 0 0; font: 600 var(--text-lg) / 1.25 var(--font-serif); overflow-wrap: anywhere; }
+.modal-title h2 { margin: var(--s2) 0 0; font: 600 var(--text-lg) / 1.25 var(--font-serif); overflow-wrap: anywhere; }
 /* A term's sheet wears its family's colour; a fight's, how it came out. */
 .modal[data-kind] .modal-title .label { color: color-mix(in srgb, var(--term, var(--text-muted)) 70%, var(--text-muted)); }
 .modal[data-kind="item"] .modal-title h2 { color: var(--rarity, inherit); }
@@ -388,7 +374,7 @@
 }
 .icon-button:hover { background: var(--sunken); color: var(--text); }
 .icon-button svg { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.modal-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: var(--s3) var(--s5) var(--s5); }
+.modal-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 var(--s5) var(--s5); }
 .modal-body > * + * { margin-top: var(--space-4); }
 .modal-body h3:not(.headline) { margin-top: var(--space-6); font: 600 var(--text-sm) / 1.2 var(--font-serif); color: var(--text-muted); }
 .modal-body h3 + * { margin-top: var(--space-3); }
@@ -400,8 +386,35 @@
 /* The shape every sheet shares: a lede, a row of highlights, then sections each headed by a sentence that
    makes a claim, with how many things it holds at its right. Every section is shown, flowing down two columns
    where the sheet is wide enough, so a long sheet shows where it needs summarising. */
-.modal-body .lede { max-width: 46rem; }
+.modal-body .lede { max-width: var(--measure); }
 .section { margin-top: var(--s4); }
+
+/* ── Search ──────────────────────────────────────────────────────────────── */
+/* Search is a card near the top of the window, not at its middle, so that it keeps its place as
+   results come and go. A field with Esc at its right, the kinds it can be narrowed to, how many
+   hits there are, then one line per hit: its picture and name, and at the right its kind and one
+   figure. The card is as tall as about six hits and the rest scroll. */
+#search-layer { align-items: start; padding-top: var(--s5); }
+.search-dialog { width: min(640px, 100%); height: min(31rem, 80dvh); max-height: 80dvh; margin-top: var(--s5); }
+.search-body { display: flex; flex-direction: column; flex: 1; min-height: 0; padding: var(--s3) var(--s4) var(--s4); }
+.search-body > :not(.search-results) { flex: none; }
+.search-query { display: flex; align-items: baseline; gap: var(--s2); border-bottom: 1px solid var(--rule); }
+#search-query { flex: 1; min-width: 0; padding: var(--s2) 0; border: 0; border-radius: 0; background: none; color: var(--ink); font: 400 var(--t-title) / 1.3 var(--serif); }
+#search-query::placeholder { color: var(--muted); opacity: 1; }
+/* The field is the one place to type and is focused as the dialog opens: its caret says so, and the line under it needs no ring. */
+#search-query:focus-visible { outline: none; }
+#search-query::-webkit-search-cancel-button { display: none; }
+.search-esc { padding: var(--s1) var(--s2); border: 1px solid var(--rule); border-radius: var(--radius); background: none; color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); cursor: pointer; }
+.search-esc:hover { background: var(--sunken); color: var(--ink); }
+.search-count { margin: var(--s3) 0 0; color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); }
+.search-results { flex: 1; min-height: 0; overflow-y: auto; scrollbar-gutter: stable; list-style: none; margin: 0 calc(-1 * var(--s2)); padding: 0 var(--s2); }
+.search-results li { border-bottom: 1px solid var(--rule); }
+/* The hit's own box is wider than its line, so that its hover shade reaches past the rule under it. */
+.search-results a { display: flex; align-items: baseline; margin: 0 calc(-1 * var(--s2)); padding: var(--s2); gap: var(--s2); color: var(--ink); font: 400 var(--t-body) / 1.55 var(--serif); text-decoration: none; }
+.search-results a:hover, .search-results a:focus-visible { background: var(--sunken); }
+.search-results .ic { align-self: center; }
+.search-results strong { font-weight: 600; }
+.search-what { margin-left: auto; color: var(--muted); font: 400 var(--t-small) / 1 var(--serif); white-space: nowrap; }
 
 /* ── Sheet ───────────────────────────────────────────────────────────────── */
 /* What every sheet is made of: a kind label, a title, the one claim as a lede, a facts strip (below)
@@ -501,3 +514,275 @@
 .facts.wide > .description dd { margin: var(--space-2) 0 0; }
 .facts.wide dt { line-height: 1.7; }
 .facts.wide dd { line-height: 1.6; }
+
+/* ── Shared forms ────────────────────────────────────────────────────────── */
+/* Forms more than one accepted design uses, in the page's tokens. A day axis runs from day 0 to
+   --max (the run's last day, 30 unless a surface says otherwise); a mark sits at its day --d and a
+   span runs from --a to --b. A detail is a muted remark; col-n and xp-n are money and experience as
+   figures; a cluster title names a run of rows inside one section; a remark is a note under a list
+   or a figure; a tagline is a row of tags under a sheet's head. */
+.detail { color: var(--muted); font-size: var(--t-small); }
+.col-n { color: var(--col); font-weight: 600; } .xp-n { color: var(--xp); font-weight: 600; }
+.cluster-title { margin-top: var(--s3); font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.remark { margin-top: var(--s2); font: 400 var(--t-small) / 1.5 var(--serif); color: var(--muted); }
+.sheet .tagline { margin-top: var(--s3); display: flex; gap: var(--s2); align-items: center; }
+/* A section heading may carry a unit or count at its right edge. */
+.section > h2:has(> .unit) { display: flex; justify-content: space-between; }
+.section > h2 .unit { font-weight: 400; }
+/* A list with no heading of its own: its first row takes the top rule a heading would have given. */
+.section.bare .row:first-of-type { border-top: 1px solid var(--rule); }
+
+/* A memorial is quiet: no rules between its rows. */
+.memorial .row { border-bottom: 0; padding: var(--s2) 0; }
+
+/* Steps: an outing's stages in order, one column each, each a dot on a rule with what happened
+   there; the last step that mattered is the accent. */
+.steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); margin-top: var(--s4); list-style: none; padding: 0; }
+.steps li { position: relative; padding-top: var(--s3); border-top: 1px solid var(--rule); }
+.steps li::before { content: ""; position: absolute; top: -5px; left: 0; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+.steps li.end::before { background: var(--accent); }
+.steps .k { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); display: block; }
+.steps .v { font: 600 var(--t-body) / 1.4 var(--serif); display: block; margin-top: var(--s1); }
+.steps .v.end { color: var(--accent); }
+.steps p { margin-top: var(--s1); font-size: var(--t-small); line-height: 1.5; color: var(--muted); }
+.steps p a { color: inherit; }
+.steps p .ref { color: var(--c-player); } .steps p .ref[data-gone] { color: var(--muted); }
+.steps p .ref[data-kind="location"] { color: var(--c-place); }
+
+/* A rank track for a list of rankings: the track is the field, the dot where they stood. */
+.rank { position: relative; width: 120px; height: 8px; border-radius: var(--radius-pill); background: var(--sunken); box-shadow: inset 0 0 0 1px var(--rule); }
+.rank > i { position: absolute; top: -2px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; left: calc(var(--at) * 1%); background: var(--ink); }
+.rankrows .row { align-items: center; }
+.rankrows .row > .name { flex: 1 1 0; }
+.rankrows .row > .fig { width: 120px; text-align: right; font-weight: 600; white-space: nowrap; }
+.rankrows .row > .rank { flex: none; }
+.rankrows .row > .detail { flex: 2 1 0; margin-left: 0; text-align: right; }
+
+/* A day strip: the run's days on one axis with a mark where something happened on its day. A mark
+   may carry its words; the dtick row under it numbers the days. */
+.dstrip { position: relative; height: var(--s5); margin-top: var(--s3); border-bottom: 1px solid var(--rule); }
+.dstrip .m { position: absolute; left: calc(var(--d) / var(--max, 30) * 100%); bottom: 0; width: 7px; height: 7px; margin: 0 0 -4px -4px; border-radius: 50%; background: var(--muted); }
+.dstrip .m.me { width: 11px; height: 11px; margin: 0 0 -6px -6px; background: var(--accent); }
+.dstrip .m.boss { border-radius: 0; background: var(--good); transform: rotate(45deg); }
+.dstrip .w { position: absolute; left: calc(var(--d) / var(--max, 30) * 100%); bottom: var(--s3); transform: translateX(-50%); white-space: nowrap; font: 400 var(--t-small) / 1 var(--serif); }
+.dstrip .w.l { transform: translateX(-100%); } .dstrip .w.r { transform: none; }
+.dtick { position: relative; height: var(--s3); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.dtick span { position: absolute; top: var(--s1); left: calc(var(--d) / var(--max, 30) * 100%); transform: translateX(-50%); }
+
+/* Day lanes: a bar of days (a band, a floor, a stay) on the same axis, one lane to a thing, with a
+   lane of day numbers under them (.lanes.dates). */
+.daylane { position: relative; display: grid; grid-template-columns: var(--lk, 160px) 1fr; align-items: center; min-height: var(--s4); padding: var(--s1) 0; border-bottom: 1px solid var(--rule); }
+.daylane > .k { font: 400 var(--t-small) / 1.3 var(--serif); }
+.daylane > .k small { display: block; color: var(--muted); font-size: var(--t-small); }
+.daylane .track { position: relative; height: var(--s3); }
+.daylane .bar { position: absolute; left: calc(var(--a) / var(--max, 30) * 100%); width: calc((var(--b) - var(--a)) / var(--max, 30) * 100%); top: 4px; height: var(--s2); border-radius: var(--radius-pill); background: var(--c-place); }
+.daylane .bar.was { background: var(--muted); }
+.daylane .bar.now { background: var(--ink); }
+.daylane .end { position: absolute; left: calc(var(--b) / var(--max, 30) * 100%); top: -2px; margin-left: var(--s1); font-size: var(--t-small); line-height: 1; color: var(--bad); }
+.lanes.dates .daylane { border-bottom: 0; min-height: var(--s3); padding: 0; }
+.lanes.dates .track { height: var(--s3); border-top: 1px solid var(--rule); }
+.lanes.dates .track span { position: absolute; top: var(--s1); left: calc(var(--d) / var(--max, 30) * 100%); transform: translateX(-50%); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+
+/* A name index: names set as flowing lines, grouped by what orders them; no rows. */
+.index { margin-top: var(--s3); line-height: 2; }
+.index > a, .index > span { white-space: nowrap; margin-right: var(--s3); }
+
+/* The field a guide keeps for the page's own search: drawn as an empty field with its shortcut. */
+.finder { display: flex; align-items: center; justify-content: space-between; margin-top: var(--s3); padding: var(--s2) var(--s3); border: 1px solid var(--rule); border-radius: var(--radius); background: var(--surface); }
+.finder kbd { font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); border: 1px solid var(--rule); border-radius: var(--radius); padding: var(--s1) var(--s2); }
+
+/* A quiet bar beside a count: unbounded quantities are not gauges, so no hue; the track is the
+   family's own maximum. qrows sets such bars in two columns of rows. */
+.qbar { display: inline-block; width: 64px; height: 4px; border-radius: var(--radius-pill); flex: none; background: linear-gradient(to right, var(--muted) calc(var(--share) * 1%), var(--sunken) 0); vertical-align: middle; margin-right: var(--s2); }
+.qrows { display: grid; grid-template-columns: 1fr 1fr; column-gap: var(--s5); }
+.qrows .row { align-items: center; padding: var(--s1) 0; }
+.qrows .row > :last-child { display: flex; align-items: center; }
+.qrows .n { min-width: 32px; text-align: right; }
+
+/* A rail: a day in the margin, its lines to the right. */
+.rail { display: grid; grid-template-columns: 72px 1fr; column-gap: var(--s3); padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+.rail > .d { font: 600 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
+.rail p + p { margin-top: var(--s2); }
+
+/* Labelled lines: a small muted label in the margin, the line to its right. */
+.labelled { display: grid; grid-template-columns: 72px 1fr; column-gap: var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+.labelled > .k { font: 600 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
+.labelled p + p { margin-top: var(--s1); }
+
+/* A glossary entry, one after another and flat: a name and its gist, then its facts. */
+.gent { padding: var(--s3) 0; border-bottom: 1px solid var(--rule); }
+.gent .gh { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s2); align-items: baseline; }
+.gent .gh strong { font-size: var(--t-body); }
+.gent .gh .detail { color: var(--muted); }
+.gent .gf { display: grid; grid-template-columns: 150px 1fr; gap: var(--s1) var(--s3); margin-top: var(--s2); }
+.gent .gf dt { font: 400 var(--t-small) / 1.6 var(--serif); color: var(--muted); }
+.gent .gf dd { margin: 0; }
+
+/* A strip: the run's days on one axis, a lane to each event; a mark sits at its day and its words
+   follow it (a ring is mustered, a green diamond went in, a filled dot happened). The rust dotted
+   line is the day that mattered. Same vocabulary as the front page's raids. */
+.strip { position: relative; margin-top: var(--s3); padding-left: var(--s5); }
+.strip .event { position: relative; height: var(--s5); }
+.strip .event.tall { height: 56px; }
+.strip .event::before { content: ""; position: absolute; left: 0; right: 0; top: 20px; height: 1px; background: var(--rule); }
+.strip .k { position: absolute; left: calc(var(--s5) * -1); top: 13px; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.strip .k a { color: var(--muted); }
+.strip .dot { position: absolute; left: calc(var(--d) / var(--max, 30) * 100%); top: 20px; width: 12px; height: 12px; margin: -6px 0 0 -6px; border-radius: 50%; background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--c-boss); }
+.strip .dot.went { background: none; box-shadow: none; border-radius: 0; background: var(--good); width: 12px; height: 12px; transform: rotate(45deg) scale(.8); }
+.strip .dot.won { box-shadow: none; background: var(--good); }
+.strip .dot.now { box-shadow: none; background: var(--ink); }
+.strip .dot.prize { box-shadow: none; background: var(--c-boss); }
+.strip .dot.tell { box-shadow: inset 0 0 0 1.5px var(--ink); }
+.strip .txt { position: absolute; left: calc(var(--d) / var(--max, 30) * 100% + var(--s3)); top: 20px; transform: translateY(-50%); white-space: nowrap; font: 400 var(--t-body) / 1.3 var(--serif); background: var(--surface); padding: 0 var(--s1); }
+.strip .txt .detail { margin-left: var(--s1); }
+.strip .txt.detail { font-size: var(--t-small); line-height: 1.3; }
+.strip .txt + .txt { top: 42px; }
+.strip .txt.l { left: auto; right: calc(100% - var(--d) / var(--max, 30) * 100% + var(--s3)); }
+.strip .fell { position: absolute; left: calc(var(--s5) + var(--d) / var(--max, 30) * (100% - var(--s5))); top: 0; bottom: 20px; border-left: 1px dotted var(--accent); }
+.strip .fell b { position: absolute; top: -18px; left: var(--s2); white-space: nowrap; font: 600 var(--t-small) / 1 var(--serif); color: var(--accent); }
+.strip .axis { position: relative; height: 20px; border-top: 1px solid var(--rule); }
+.strip .axis span { position: absolute; left: calc(var(--d) / var(--max, 30) * 100%); top: var(--s1); transform: translateX(-50%); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.strip .axis .k { left: calc(var(--s5) * -1); top: var(--s1); transform: none; }
+/* A lane of bars: startup in ink, recovery in the rule color, widths in ticks. */
+.strip .event.bar { height: 56px; }
+.strip .event.bar::before { display: none; }
+.strip .seg { position: absolute; top: 14px; height: 12px; left: calc(var(--a) / var(--max, 30) * 100%); width: calc(var(--w) / var(--max, 30) * 100%); background: var(--ink); border-top-left-radius: var(--radius-pill); border-bottom-left-radius: var(--radius-pill); }
+.strip .seg.rec { background: var(--rule); border-radius: 0; border-top-right-radius: var(--radius-pill); border-bottom-right-radius: var(--radius-pill); }
+.strip .seg span { position: absolute; top: 18px; left: 0; font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); white-space: nowrap; }
+
+/* Pips: n filled of m, for a rank in a short ladder or a count of a small whole. */
+.pips { display: inline-flex; gap: var(--s1); align-items: center; vertical-align: middle; }
+.pips i { width: 8px; height: 8px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.pips i.on { background: var(--ink); box-shadow: none; }
+.pips.accent i { box-shadow: inset 0 0 0 1.5px var(--accent); } .pips.accent i.on { background: var(--accent); box-shadow: none; }
+
+/* A tick bar: widths are ticks of the clock; startup is ink, recovery the rule color, the
+   moment it lands the accent. */
+.ticks { display: inline-flex; gap: 1px; height: 6px; vertical-align: middle; --u: 1.4px; }
+.ticks i { display: block; height: 6px; width: calc(var(--n) * var(--u)); background: var(--ink); border-top-left-radius: var(--radius-pill); border-bottom-left-radius: var(--radius-pill); }
+.ticks i + i { background: var(--rule); border-radius: 0; border-top-right-radius: var(--radius-pill); border-bottom-right-radius: var(--radius-pill); }
+.ticks i.act { background: var(--accent); border-radius: 0; }
+
+/* A ladder: one column per rung of a short ordered scale. */
+.ladder { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--s3); margin-top: var(--s3); }
+.ladder > div { border-top: 1px solid var(--rule); padding-top: var(--s2); }
+.ladder h3 { font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--s2); }
+.ladder p { padding: var(--s1) 0; }
+.ladder p .detail { display: block; }
+
+/* Technique rows, one technique to a line: name and effect, then its figures. */
+.tech { display: grid; grid-template-columns: 1fr 120px 100px 160px 76px; gap: var(--s3); align-items: baseline; white-space: nowrap; padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+.tech.hd { padding: var(--s2) 0; border-bottom: 1px solid var(--rule); color: var(--muted); font: 600 var(--t-small) / 1 var(--serif); }
+.tech .num { text-align: right; font-variant-numeric: tabular-nums; }
+.tech .cost { color: var(--stamina); font-weight: 600; } .tech .cost .detail { font-weight: 400; margin-left: var(--s1); }
+.tech .proficiency { text-align: right; color: var(--muted); font-size: var(--t-small); }
+.tech > :first-child { white-space: normal; }
+.tech .effect { color: var(--muted); font-size: var(--t-small); margin-left: var(--s2); }
+
+/* Amounts: the few quantities an effect has, a label, a quiet bar on a shared scale and the figure. */
+.amounts { margin-top: var(--s3); display: grid; grid-template-columns: 220px 1fr; row-gap: var(--s2); align-items: center; }
+.amounts .bar { display: flex; align-items: center; gap: var(--s2); }
+.amounts .bar i { display: block; height: 8px; width: calc(var(--n) * var(--u, 4px)); border-radius: var(--radius-pill); background: var(--fill, var(--hp-high)); }
+.amounts .bar b { font-weight: 600; }
+
+/* A matrix: rows are an ordered axis (levels), columns are kinds; a cell lists names. */
+.matrix { display: grid; grid-template-columns: var(--s5) repeat(5, 1fr); margin-top: var(--s3); border-top: 1px solid var(--rule); }
+.matrix > * { padding: var(--s2) var(--s2) var(--s2) 0; border-bottom: 1px solid var(--rule); }
+.matrix .h { font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); }
+.matrix .lv { font: 400 var(--t-small) / 1.55 var(--serif); color: var(--muted); }
+.matrix .c a, .matrix .c span.ref { display: block; }
+.matrix .detail { margin-left: var(--s1); }
+
+/* Ordered rules, numbered. */
+.rules { list-style: none; padding: 0; counter-reset: r; }
+.rules li { counter-increment: r; display: flex; gap: var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+.rules li::before { content: counter(r); flex: 0 0 var(--s3); color: var(--muted); font-size: var(--t-small); padding-top: 2px; }
+
+/* People without a row each: a run of names, wrapped. Their level, trade and rank are the name's
+   tooltip, so nothing repeats them beside every name. */
+.names { display: flex; flex-wrap: wrap; gap: var(--s1) var(--s3); padding: var(--s2) 0; border-bottom: 1px solid var(--rule); }
+.names > .ref { white-space: nowrap; }
+
+/* The way of an outing or through a place: places in order, the ones it reached filled, the ones
+   ahead hollow and dashed. A fight is a dot above its place, a fall a dagger. A clocked trail puts
+   text under each stop (a raid by the clock). */
+.trail { display: flex; margin-top: var(--s4); }
+.trail .stop { position: relative; flex: 1; padding-top: var(--s4); text-align: center; font: 400 var(--t-small) / 1.3 var(--serif); }
+.trail .stop::before { content: ""; position: absolute; top: 9px; left: 0; right: 0; height: 1px; background: var(--muted); }
+.trail .stop:first-child::before { left: 50%; } .trail .stop:last-child::before { right: 50%; }
+.trail .stop.end::before { background: linear-gradient(var(--muted), var(--muted)) left / 50% 100% no-repeat, repeating-linear-gradient(to right, var(--muted) 0 4px, transparent 4px 8px) right / 50% 100% no-repeat; }
+.trail .stop.ahead::before { background: repeating-linear-gradient(to right, var(--muted) 0 4px, transparent 4px 8px); }
+.trail .stop > i { position: absolute; top: 4px; left: 50%; width: 11px; height: 11px; margin-left: -5px; border-radius: 50%; background: var(--c-place); }
+.trail .stop.ahead > i { background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--c-place); }
+.trail .stop.here > i { background: var(--accent); }
+.trail .stop > .marks { position: absolute; top: -6px; left: 0; right: 0; color: var(--bad); font-size: var(--t-small); line-height: 1; letter-spacing: var(--s1); }
+.trail .stop > .marks .fight { color: var(--c-battle); }
+.trail.clocked .stop { text-align: left; padding-right: var(--s3); font-size: var(--t-body); line-height: 1.5; }
+.trail.clocked .stop::before { left: 0; right: 0; }
+.trail.clocked .stop:last-child::before { right: 0; }
+.trail.clocked .stop > i { left: 0; margin-left: 0; }
+.trail.clocked .stop .at { display: block; font: 600 var(--t-small) / 1 var(--serif); color: var(--muted); margin-bottom: var(--s1); }
+.trail.clocked .stop p { margin-top: var(--s2); }
+.trail.clocked .stop p:first-of-type { margin-top: var(--s1); }
+
+/* A day bar chart: one column for each day of the run, a bar for how much happened that day, the
+   day numbers under it. A fallen person stands on their day, their name above the bar. */
+.daybars { position: relative; display: grid; grid-template-columns: repeat(31, 1fr); gap: 2px; align-items: end; height: 104px; margin-top: var(--s3); border-bottom: 1px solid var(--rule); }
+.daybars .d { position: relative; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+.daybars .d > i { display: block; width: 100%; height: calc(var(--h) * 6px); background: var(--c-place); border-radius: 2px 2px 0 0; }
+.daybars .d > .mark { color: var(--bad); font-size: var(--t-small); line-height: 1; }
+.daybars .d > .who { position: absolute; right: 0; bottom: calc(var(--h) * 6px + 20px); white-space: nowrap; font: 400 var(--t-small) / 1 var(--serif); }
+.dayaxis { display: grid; grid-template-columns: repeat(31, 1fr); gap: 2px; margin-top: var(--s1); font: 400 var(--t-small) / 1 var(--serif); color: var(--muted); text-align: center; }
+.dayaxis span { overflow: visible; white-space: nowrap; }
+
+/* A tiny distribution: people as dots, one row for each count. */
+.hist { display: grid; grid-template-columns: 56px 1fr; gap: var(--s1) var(--s2); align-items: center; margin-top: var(--s2); font: 400 var(--t-small) / 1.4 var(--serif); color: var(--muted); }
+.hist .dots { display: flex; flex-wrap: nowrap; gap: 3px; align-items: center; color: var(--ink); }
+.hist .dots i { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--c-player); }
+.hist .dots .who { margin-left: var(--s2); font: 400 var(--t-body) / 1.4 var(--serif); }
+.hist .dots .who .ref + .ref { margin-left: var(--s3); }
+
+/* A creature's maneuvers: each with its windup and recovery drawn to one scale, and a hit-chance strip.
+   attrs sets a facts strip of six cells. */
+.maneuver { margin-top: var(--s3); }
+.maneuver .head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); }
+.maneuver .head .name { font-weight: 600; }
+.maneuver .effect { color: var(--muted); font-size: var(--t-small); }
+.attrs { margin-top: 0; border-top: 0; padding-top: var(--s3); }
+.maneuver svg { display: block; margin-top: var(--s1); }
+.maneuver svg text { font: 400 var(--t-small) var(--serif); fill: var(--muted); }
+.maneuver svg line { stroke: var(--rule); }
+
+/* The ground a stay was on, for the strips that tell where a person was: a safe place pale, the
+   field mid, the labyrinth gray, a boss room red. */
+i.haven { background: color-mix(in srgb, var(--c-place) 30%, var(--surface)); }
+i.field { background: color-mix(in srgb, var(--c-place) 60%, var(--surface)); }
+i.lab { background: color-mix(in srgb, var(--muted) 60%, var(--surface)); }
+i.boss { background: var(--c-boss); }
+
+/* A figure's marks. One 1.5 px stroke for every mark; hairlines are the 1 px rule. Each mark takes
+   the color of what it says; the one accent is the day that mattered, a dotted line through every
+   lane. The purse is the line of col over the days. */
+.figure .hair { stroke: var(--rule); stroke-width: 1; fill: none; }
+.figure .fell { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 2 3; }
+.figure .fell-day { fill: var(--accent); font-weight: 600; }
+.figure .lab { font: 400 var(--t-small) / 1 var(--serif); fill: var(--ink); }
+.figure .lab.muted { fill: var(--muted); }
+.figure .purse { fill: none; stroke: var(--col); stroke-width: 1.5; stroke-linejoin: round; }
+.figure .purse-end { fill: var(--col); stroke: var(--surface); stroke-width: 1.5; }
+
+/* A mini: a 56 px strip of the run's days drawn in a dated row, a mark on its day with its label. */
+.mini { display: block; width: 56px; height: 28px; overflow: visible; }
+.mini .hair { stroke: var(--rule); stroke-width: 1; }
+.mini .span { stroke: var(--ink); stroke-width: 2; }
+.mini .find { fill: var(--lore); }
+.mini .story { fill: var(--ink); }
+.mini .dagger { font: 400 var(--t-small) / 1 var(--serif); fill: var(--bad); }
+.mini .lab { font: 400 var(--t-small) / 1 var(--serif); fill: var(--muted); }
+
+/* A row's own line: its days drawn in the color of what the row is, a rarity or ink. */
+.spark { width: 120px; height: 24px; flex: none; overflow: visible; }
+.spark .hair { stroke: var(--rule); stroke-width: 1; }
+.spark polyline { fill: none; stroke: var(--rarity-common); stroke-width: 1.5; stroke-linejoin: round; }
+.spark.poor polyline { stroke: var(--rarity-poor); } .spark.uncommon polyline { stroke: var(--rarity-uncommon); }
+.spark.rare polyline { stroke: var(--rarity-rare); } .spark.kind polyline { stroke: var(--ink); }

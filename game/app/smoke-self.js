@@ -169,12 +169,13 @@
         check(`the ${name} screen draws (three columns, no failure)`, !!app.querySelector('.rail') && !!app.querySelector('.ctx') && text.length > 20 && !/This screen broke|not built yet/.test(app.textContent), text.slice(0, 120));
     }
     screen('you');
-    check('You is a body, three dials, three skill-slot tiles and the traits as chips', document.querySelectorAll('#app .bigdials .dial').length === 3 && document.querySelectorAll('#app .bodycol svg').length === 1 && document.querySelectorAll('#app .skills tr').length === 3 && /Heavy-footed/.test(stage('you')) && /Steady hands/.test(stage('you')));
-    check('every trait chip carries its card and sheet', document.querySelectorAll('#app .dealt [data-ref^="trait:"]').length === 13, document.querySelectorAll('#app .traits [data-ref]').length);
-    document.querySelector('#app .skills [data-ui*="slotPick"]').click();
-    check('tapping a slot opens the skill tiles', document.querySelectorAll('#app .chooser .btn').length === 12, document.querySelectorAll('#app .chooser .btn').length);
+    check('You is the player sheet: two columns, three lanes, three gauges, the traits as dealt', document.querySelectorAll('#app .youpage .cols > .col').length === 2 && document.querySelectorAll('#app .youpage .lane').length === 3 && document.querySelectorAll('#app .youpage .gauge').length === 3 && /Heavy-footed/.test(stage('you')) && /Steady hands/.test(stage('you')) && /Closest/.test(stage('you')));
+    check('every trait on the sheet carries its card and sheet', document.querySelectorAll('#app .youpage [data-ref^="trait:"]').length === 13, document.querySelectorAll('#app .youpage [data-ref^="trait:"]').length);
+    document.querySelector('#app .youpage [data-ui*="slotPick"]').click();
+    check('Change on the Skills row opens the skill chooser', document.querySelectorAll('#app .chooser .btn').length === 12, document.querySelectorAll('#app .chooser .btn').length);
     document.querySelector('#app .chooser .btn[data-args*="mixing"]').click();
-    check('tapping a skill slots it', S().self && S().self.slots[0].skill === 'mixing', S().self);
+    check('choosing a skill slots it', S().self && S().self.slots[0].skill === 'mixing', S().self);
+    check('the lanes keep a history of level, purse and stress', S().self.hist.length >= 1 && S().self.hist[0].length === 4, S().self.hist);
     G.ui.state.slotPick = null;
     screen('shop');
     const tabs = document.querySelectorAll('#app .vtabs .vtile');

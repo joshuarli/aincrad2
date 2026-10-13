@@ -21,8 +21,7 @@
         const technique = (k) => { const m = s.beliefs.map((b) => new RegExp(`^monster-technique\\(${D().foes[k].name}\\) is yes: (\\w+)`).exec(b)).find(Boolean); return m ? (m[1] === 'leaning' ? 'lean towards it' : 'doubt it') : 'not known'; };
         return {
             title: `Hunt at ${p.name}`,
-            main: html`${ui.kind(`Floor 1 · ${G.placeKind(p)}`)}
-                <h1 class="display">Hunt at ${ui.place(p.id)}</h1>
+            main: html`${ui.banner(p.id, html`${ui.kind(`Floor 1 · ${G.placeKind(p)}`)}<h1 class="display">Hunt at ${ui.place(p.id)}</h1>`)}
                 ${ui.facts([['Danger', danger === null ? 'not known' : `level ${danger}`], ['You are', `level ${s.level}`], ['Fatigue', `${fmt.n(s.fatigue)} / 1,000`], ['Last hour cost', last ? String(per) : 'not known']])}
                 ${G.failureBox(route)}
                 <div class="split">
