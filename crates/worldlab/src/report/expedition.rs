@@ -23,7 +23,7 @@ pub(super) const PER_NOTE:usize=3;
 /// How many of what happened on an outing its sheet tells: the ones that weighed most.
 const HAPPENED:usize=5;
 /// How many lines a lone outing tells in all, what led to it and what happened on it: it has fewer people to name.
-const SOLO_ROWS:usize=4;
+const SOLO_ROWS:usize=3;
 /// What a fight weighs against the events of the chronicle, whose kinds weigh from one to a thousand: the
 /// events that say what it did to people count for more than that it was fought.
 const FIGHT_WEIGHT:u16=450;
@@ -183,6 +183,8 @@ impl<'a> Ctx<'a> {
         let mut beats:Vec<(Beat,usize)>=Vec::new();
         let mut last:Option<(SimTime,Mark)>=None;
         for line in lines {
+            // Someone who went alone and fell is told so by the tag, the title's dagger and the way's; a row for the death says it again.
+            if went==1&&matches!(line,Line::Event {mark:Mark::Death,..}) {continue;}
             let (told,fight,weight,place,short,row)=match *line {
                 Line::Fight {fight,place,monster,count,boss,result,harm,remedies,xp,col:won,..}=>{
                     let met=match boss {Some(boss)=>self.mention(Ref::Boss(boss)),None=>format!("{} ×{count}",self.mention(Ref::Monster(monster)))};

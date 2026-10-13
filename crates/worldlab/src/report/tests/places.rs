@@ -101,7 +101,11 @@ fn a_place_has_a_sheet_of_what_lives_there_and_who_hunted_and_died_there() {
                         let top=held.hunters[0].1;
                         assert_eq!(opened(rest),held.hunters.iter().filter(|(_,hunts)|*hunts==top).take(3).map(|(player,_)|Ref::Player(*player).key()).collect::<Vec<_>>());
                         assert_eq!(rest.matches("<i></i>").count(),held.hunters.len(),"one dot a person: {rest}");
-                        assert!(rest.contains(&super::super::works::plural(top,"hunt","hunts")),"{rest}");
+                        // Past four distinct totals the top ones are one row, "N or more hunts"; the busiest is still named below it.
+                        let mut totals:Vec<u32>=held.hunters.iter().map(|(_,hunts)|*hunts).collect();
+                        totals.sort_unstable();totals.dedup();
+                        if totals.len()>4 {assert!(rest.contains(&format!("{} or more hunts",totals[3])),"{rest}");}
+                        else {assert!(rest.contains(&super::super::works::plural(top,"hunt","hunts")),"{rest}");}
                         // A hunt is a fight won, so a row never counts wins apart from hunts.
                         assert!(!rest.contains(" won"),"{rest}");
                         hunted+=1;
